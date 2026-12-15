@@ -96,10 +96,13 @@ const SIZES = [
   { name: 'komputer 1920', width: 1920, height: 1080, mobile: false },
 ];
 const SCREENS = [
+  // The Postać's board of squares and its parts (#368).
+  '#/postac/plansza',
   '#/postac',
   '#/postac/statystyki',
   '#/postac/umiejetnosci',
   '#/postac/ewolucja',
+  '#/postac/osiagniecia',
   // The Walka's board of squares (1778 A).
   '#/walki',
   '#/walka',
@@ -176,10 +179,12 @@ const SCREENS = [
 // the English beta: all of them now): in English the check lists the
 // Polish words left on them, as on the screens before the game.
 const TRANSLATED = new Set([
+  '#/postac/plansza',
   '#/postac',
   '#/postac/statystyki',
   '#/postac/umiejetnosci',
   '#/postac/ewolucja',
+  '#/postac/osiagniecia',
   '#/walki',
   '#/walka',
   '#/walka/windfalls',
@@ -460,16 +465,15 @@ const SHEETS = {
   ],
   // The card of the bag's first item, the newest, of the longest name, with
   // "Wystaw na Targowisku" by "Sprzedaj" (27.11.2026), and the Targowisko's
-  // price sheet it opens; the Ustawienia after them, that sheet closed; the
-  // Osiągnięcia last, with their rewards waiting for "Odbierz" and
-  // "Odbierz wszystkie (N)" over the list (3.12.2026).
+  // price sheet it opens; the Ustawienia after them, that sheet closed. The
+  // Osiągnięcia, with their rewards waiting for "Odbierz" and "Odbierz
+  // wszystkie (N)" over the list (3.12.2026), have their own page (#368).
   '#/postac': [
     { name: 'karta przedmiotu', tap: '.bag .bag-grid > li:first-child .slot--bag', ready: `button:text-is("${said('Wystaw na Targowisku')}")`, words: true },
     { name: 'Wystaw na Targowisku', tap: `#sheet button:text-is("${said('Wystaw na Targowisku')}")`, ready: '#market-start', words: true },
     { name: 'Ustawienia', anew: true, tap: '.topbar .settings-button', ready: `h2.sheet-title:text-is("${said('Ustawienia')}")`, words: true },
     { name: 'Zgłoś błąd', tap: `#sheet button:text-is("${said('Zgłoś błąd')}")`, ready: `h2.sheet-title:text-is("${said('Zgłoś błąd')}")`, words: true },
     { name: 'zrzut ekranu', pick: '#sheet input[type="file"]', ready: '.bug-shot-preview' },
-    { name: 'Osiągnięcia', anew: true, tap: '.character-achievements', ready: '.achievements-claim-all', words: true },
   ],
 };
 

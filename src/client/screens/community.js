@@ -1,17 +1,17 @@
-// The Społeczność tab, from character level 5. A list at its top, folded to
-// the part shown, picks one of its parts (data/community.json): the Znajomi
-// with their daily Upominek (friends.js), the Ranking postaci (ranking.js),
-// the Drużyna (party.js), the Gildia (guild.js) and the Sława, the
-// character's Punkty Sławy (fame.js). The Czat is not among them (the
-// author, 10.11.2026: „Czat miał zniknąć z zakładki Społeczność a dalej tam
-// jest”, „tylko z zakładki”): on a phone it opens from the round button
-// over the game (../chat-bubble.js, screens/chat.js), on a computer it
-// stands in the side column (../side.js); mountChat below draws it there.
-// It opens on the part its address names (#/spolecznosc/znajomi, from the
-// shortcuts in the computer's menu), else on the part with news
-// (chat-news.js), else on the one last shown on the device. News in a part
-// not shown lights the folded list too. Under it waits a Wymiana proposed or
-// going on (trade.js).
+// The Społeczność tab, from character level 5: a board with a square for
+// each of its parts (data/community.json; #372, as the Walka's and the
+// Postać's): the Znajomi with their daily Upominek (friends.js), the
+// Ranking postaci (ranking.js), the Gildia (guild.js, a page of its own),
+// the Przymierze (party.js) and the Sława, the character's Punkty Sławy
+// (fame.js). Each opens on a page of its own (#/spolecznosc/znajomi, also
+// from the shortcuts in the computer's menu) with "Powrót" to the board,
+// and a square wears the gold dot while news waits in its part
+// (chat-news.js). The Czat is not among them (the author, 10.11.2026: „Czat
+// miał zniknąć z zakładki Społeczność a dalej tam jest”, „tylko z
+// zakładki”): on a phone it opens from the round button over the game
+// (../chat-bubble.js, screens/chat.js), on a computer it stands in the side
+// column (../side.js); mountChat below draws it there. Under the heading
+// waits a Wymiana proposed or going on (trade.js).
 //
 // The chat (src/server/chat.js) has a tab for each channel, Globalny and
 // Wymiana, the Gildia's of the character's guild, which only its members
@@ -92,6 +92,7 @@ import { GOODS_KINDS, goodsArt, goodsHeading, goodsKindName, ownedCount, ownedGo
 import { appendMention, matchingPeople, taggedParts, typedMention, withMention } from '../mentions.js';
 import { linkedText } from '../links.js';
 import { slideInRow } from '../slide-row.js';
+import { squareDoors } from '../square-doors.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state } from '../state.js';
 import { closeSheet, confirmAction, framedName, guildTag, openSheet, pageHeading, toast, withButton } from '../ui.js';
@@ -172,152 +173,86 @@ export function chatTabs() {
 // not drawn anew (renderTabs).
 const CHAT_SLIDE = { items: '.chat-tab[data-channel]', lifted: 'chat-tab--lifted', sliding: 'chat-tabs--sliding', key: 'channel' };
 
-const SECTION_KEY = 'insight-community-section';
-// The part whose tab opens the Gildia's own page (screens/guild.js).
+// The part whose square opens the Gildia's own page (screens/guild.js).
 const GUILD_PAGE_SECTION = 'guilds';
 // The parts' icons and lights of news, also for their shortcuts under
 // Społeczność in the computer's menu (layout.js).
 export const SECTION_ICONS = { friends: 'people', ranking: 'trophy', guilds: 'banner', party: 'swords', fame: 'star' };
 export const SECTION_NEWS = { friends: friendNews, party: partyNews, guilds: () => guildNews() || guildTodoNews() || noticeNews(), fame: fameNews };
-// The address that opens the tab at a part (app.js), for those shortcuts;
-// the Gildia has its page.
+// The board's address, and the words of each part's page under it (app.js),
+// for its square and its shortcut; the Gildia has its page.
+export const COMMUNITY_HUB = '#/spolecznosc';
 const SECTION_SLUGS = { friends: 'znajomi', ranking: 'ranking', party: 'przymierze', fame: 'slawa' };
 // Addresses of before, still opening their part: the Drużyna is the
 // Przymierze since 1.12.2026 (1290 A).
 const OLD_SLUGS = { druzyna: 'party' };
-export const sectionHash = (id) => (id === GUILD_PAGE_SECTION ? '#/gildia' : SECTION_SLUGS[id] ? `#/spolecznosc/${SECTION_SLUGS[id]}` : '#/spolecznosc');
+export const sectionHash = (id) => (id === GUILD_PAGE_SECTION ? '#/gildia' : SECTION_SLUGS[id] ? `${COMMUNITY_HUB}/${SECTION_SLUGS[id]}` : COMMUNITY_HUB);
 
+// The board (#372; the author, 15.12.2026: „Takimi samymi kwadratowymi
+// kafelkami chcemy zrobić zakładkę "Społeczność"”, „po kliknięciu w nią
+// wszystkie zakładki w formie kwadratowych kafelków”), or the page of the
+// part its address names (`params.section`), with "Powrót" to the board; a
+// word no open part has shows the board.
 export function mountCommunity(container, context) {
   if (!isUnlocked('community')) return lockedScreen('community', 'Społeczność')(container, context);
-  const MOUNTS = { friends: mountFriends, ranking: mountRanking, party: mountParty, fame: mountFame };
   const sections = state.content.community.sections;
-  // A part named in the address (a shortcut in the computer's menu), when
-  // it is open.
   const asked = OLD_SLUGS[context.params?.section] ? SECTION_SLUGS[OLD_SLUGS[context.params.section]] : context.params?.section;
-  const named = Object.keys(SECTION_SLUGS).find((id) => SECTION_SLUGS[id] === asked && sections.some((section) => section.id === id && !section.soon));
-  let current = named ?? firstSection(sections);
-  let part = null;
-  const body = h('div', { class: 'community-body' });
-  const picker = sectionPicker(sections, () => current, show);
+  const named = asked && sections.find((section) => !section.soon && SECTION_SLUGS[section.id] === asked);
+  // The Wymiana as it is now, under the heading of both.
   const trade = h('div', { class: 'community-trade' }, tradeBanner());
-  // The Discord mark by the title, opening the game's server by its invite
-  // link, when there is one (the author, 10.11.2026: „Musimy dodać ikonkę
-  // Discorda do gry.”, ../discord.js).
+  const stopTrade = onChatNews(() => fill(trade, tradeBanner()));
+  const shown = named ? sectionPage(container, named, trade, context) : communityBoard(container, sections, trade);
+  return {
+    update: shown.update,
+    unmount() {
+      shown.unmount();
+      stopTrade();
+    },
+  };
+}
+
+// The board: the Społeczność's name with the Discord mark, opening the
+// game's server by its invite link when there is one (the author,
+// 10.11.2026: „Musimy dodać ikonkę Discorda do gry.”, ../discord.js), the
+// Wymiana, and a square for each part (art/squares/community-*), with the
+// gold dot while news waits in it and "Wkrótce" under one still to come.
+// The narrator points at the squares, and at the Przymierze's from the
+// level it opens at (narrator.js).
+function communityBoard(container, sections, trade) {
   const heading = pageHeading(t('Społeczność'));
   const discord = discordButton();
-  fill(container, discord ? h('div', { class: 'community-heading' }, heading, discord) : heading, picker.element, trade, body);
-
-  // The list stays under the top bar while the page scrolls, so it is at
-  // hand under a long chat too (styles.css).
-  const topbar = $('.topbar');
-  const stick = () => picker.element.style.setProperty('--community-top', `${topbar?.offsetHeight ?? 0}px`);
-  const watcher = topbar && typeof ResizeObserver === 'function' ? new ResizeObserver(stick) : null;
-  watcher?.observe(topbar);
-  stick();
-
-  // A part shown, with the bar under the list for a row of its own.
-  function show(id) {
-    // The Gildia has a page of its own (the author: "ona powinna uruchamiać
-    // osobną stronę"), so its tab leads there.
-    if (id === GUILD_PAGE_SECTION) {
-      location.hash = '#/gildia';
-      return;
-    }
-    current = id;
-    try {
-      localStorage.setItem(SECTION_KEY, id);
-    } catch {
-      // Remembered for this visit only.
-    }
-    // Its shortcut lights in the computer's menu (app.js).
-    context.setPart?.(id);
-    part?.unmount();
-    fill(body);
-    fill(picker.bar);
-    part = MOUNTS[id](body, { bar: picker.bar, news: picker.render });
-    picker.render();
-  }
-
-  // The Wymiana as it is now.
-  const stopTrade = onChatNews(() => fill(trade, tradeBanner()));
-
-  show(current);
-  return {
-    unmount() {
-      part?.unmount();
-      picker.unmount();
-      stopTrade();
-      watcher?.disconnect();
-    },
-  };
-}
-
-function firstSection(sections) {
-  const open = sections.filter((section) => !section.soon && section.id !== GUILD_PAGE_SECTION).map((section) => section.id);
-  const news = open.find((id) => SECTION_NEWS[id]?.());
-  if (news) return news;
-  let kept = null;
-  try {
-    kept = localStorage.getItem(SECTION_KEY);
-  } catch {
-    // The first part, then.
-  }
-  return open.includes(kept) ? kept : open[0];
-}
-
-// The parts as a row of tabs scrolling sideways, each with its light of
-// news, one tap away (the author: 321 A, instead of a list to unfold). The
-// parts still to come cannot be picked yet.
-function sectionPicker(sections, current, choose) {
-  // The row the narrator's Społeczność chapter points at (narrator.js).
-  const tabs = h('div', { class: 'community-tabs', role: 'tablist', 'aria-label': t('Części Społeczności'), 'data-guide': 'community-tabs' });
-  const bar = h('div', { class: 'community-bar' });
-  const element = h('div', { class: 'community-picker' }, h('div', { class: 'community-picker-row' }, tabs), bar);
-
-  const label = (section) => [
-    icon(SECTION_ICONS[section.id] ?? 'unknown', { size: 20, className: 'community-icon' }),
-    h('span', { class: 'community-name', text: section.name }),
-    SECTION_NEWS[section.id]?.() && h('span', { class: 'community-dot', role: 'img', 'aria-label': t('nowe') }),
-    section.soon && h('span', { class: 'community-soon', text: t('Wkrótce') }),
-  ];
-
-  function render() {
-    const shown = sections.find((section) => section.id === current());
+  const doors = h('div', { class: 'community-doors', 'data-guide': 'community-doors' });
+  const render = () =>
     fill(
-      tabs,
-      sections.map((section) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            role: 'tab',
-            class: 'community-tab',
-            // A part's tab, which the narrator opens and points at (the
-            // Drużyna's, narrator.js).
-            'data-guide': `community-tab-${section.id}`,
-            disabled: Boolean(section.soon),
-            'aria-selected': String(section.id === shown.id),
-            onClick: () => {
-              if (section.id !== current()) choose(section.id);
-            },
-          },
-          label(section),
-        ),
+      doors,
+      squareDoors(
+        sections.map((section) => ({
+          id: section.id,
+          art: `community-${section.id}`,
+          name: section.name,
+          hash: sectionHash(section.id),
+          dot: !section.soon && SECTION_NEWS[section.id]?.() && t('nowe'),
+          soon: Boolean(section.soon),
+        })),
+        { label: t('Części Społeczności'), guide: 'community-door', open: () => {} },
       ),
     );
-    // The part shown stays in sight in the row.
-    tabs.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }
-
+  fill(container, discord ? h('div', { class: 'community-heading' }, heading, discord) : heading, trade, doors);
+  render();
+  // News in a part while the board is open lights its square.
   const stop = onChatNews(render);
-  return {
-    element,
-    bar,
-    render,
-    unmount() {
-      stop();
-    },
-  };
+  return { update: render, unmount: stop };
+}
+
+// A part's page: its name with "Powrót" to the board, the Wymiana, and the
+// part; its shortcut lights in the computer's menu (app.js).
+function sectionPage(container, section, trade, context) {
+  const MOUNTS = { friends: mountFriends, ranking: mountRanking, party: mountParty, fame: mountFame };
+  const body = h('div', { class: 'community-body' });
+  fill(container, pageHeading(section.name, null, { back: COMMUNITY_HUB, backGuide: 'community-back' }), trade, body);
+  context.setPart?.(section.id);
+  const part = MOUNTS[section.id](body);
+  return { update: undefined, unmount: () => part?.unmount?.() };
 }
 
 // The bell by the chat's line to write in (mountChat): it mutes the

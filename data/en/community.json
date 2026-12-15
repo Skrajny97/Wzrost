@@ -1,5 +1,5 @@
 {
-  "$comment": "English texts of data/community.json (src/engine/overlay.js): the sections of the Community's drop-down list, the System suggestions in Friends, the name of the daily Gift to a friend and the Discord texts.",
+  "$comment": "English texts of data/community.json (src/engine/overlay.js): the Community's squares (its sections), the System suggestions in Friends, the name of the daily Gift to a friend and the Discord texts.",
   "sections": {
     "friends": {
       "name": "Friends"

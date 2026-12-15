@@ -45,12 +45,11 @@ const professionLevel = (profession) =>
   profession && h('span', { class: 'ranking-profession' }, professionSprite(profession.id) ?? icon('leaf', { size: 14 }), formatNumber(profession.level));
 
 // Scrolls the page so `element` shows between the bars that stay over it
-// (the top bar and the Społeczność's row of parts above, a phone's menu
-// below): its top just below the upper ones, or with `middle` its middle
-// in the middle of what is left of the screen. An element in sight already
-// stays where it is, unless `middle`.
+// (the top bar above, a phone's menu below): its top just below the top
+// bar, or with `middle` its middle in the middle of what is left of the
+// screen. An element in sight already stays where it is, unless `middle`.
 function bringIntoSight(element, middle = false) {
-  const bars = document.querySelector('.community-picker') ?? document.getElementById('topbar');
+  const bars = document.getElementById('topbar');
   const covered = Math.max(0, bars?.getBoundingClientRect().bottom ?? 0);
   // The menu runs along the bottom of a phone's screen (on a computer, down
   // its left side).

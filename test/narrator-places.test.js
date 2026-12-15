@@ -182,13 +182,12 @@ test('"Pomiń objaśnienie" on a line of the Gildia passes all its lines, with i
   }
 });
 
-test("the Drużyna's tab is opened and pointed at on the first look at the Społeczność from level 10", async () => {
-  const tab = opener(mark('community-tab-party'), 'aria-selected');
+test("the Przymierze's square is pointed at on the first look at the Społeczność's board from level 10", async () => {
+  place(mark('community-door-party'));
   // Below its level nothing is told.
   state.character = character({ level: 9 });
   narrator.narrate('#/spolecznosc');
   assert.equal(lights().length, 0);
-  assert.equal(tab.taps, 0);
   // While Szybkie Polowanie's line waits for the narrator to take the player
   // to an inner region, it comes first.
   state.character = character({ level: 10, features: ['community', 'party'], read: pastAll.filter((id) => id !== 'community-ending') });
@@ -196,10 +195,11 @@ test("the Drużyna's tab is opened and pointed at on the first look at the Społ
   assert.equal(lights().length, 0);
   state.character = null;
   narrator.narrate();
+  // On a part's page it waits for the board (#372).
   state.character = character({ level: 10, features: ['community', 'party'] });
   narrator.narrate('#/spolecznosc/ranking');
-  assert.equal(tab.taps, 1);
-  assert.equal(tab.getAttribute('aria-selected'), 'true');
+  assert.equal(lights().length, 0);
+  narrator.narrate('#/spolecznosc');
   assert.match(told(), new RegExp(words('party-intro')));
   // A part of its own: "Dalej" only.
   assert.equal(button('guide-skip'), undefined);
@@ -215,8 +215,8 @@ test("the Drużyna's tab is opened and pointed at on the first look at the Społ
 // and from the Czat he takes the player on to Szybkie Polowanie. On a
 // computer the chat stands in the side column, and he points at it from the
 // Społeczność.
-test("after the Społeczność's tabs the narrator opens the Czat and points at the chat's rules there", async () => {
-  place(mark('community-tabs'));
+test("after the Społeczność's squares the narrator opens the Czat and points at the chat's rules there", async () => {
+  place(mark('community-doors'));
   place(mark('community-rules'));
   const read = [...pastAll.filter((id) => !id.startsWith('community-')), 'community-welcome'];
   state.character = character({ level: 5, read });

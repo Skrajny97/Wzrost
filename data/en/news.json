@@ -2356,6 +2356,10 @@
     "0.7.71": {
       "title": "Version 0.7.71",
       "body": "- The Settings now have a button to read the novel in English on Royal Road. It replaces the Wattpad button, whose novel is in Polish."
+    },
+    "0.7.72": {
+      "title": "Version 0.7.72",
+      "body": "- The Character now has a board of squares, just like Combat: Gear, Stats, Skills, Evolution, Core and Achievements. A gold dot on a square shows where something is waiting for you.\n- The bottom bar on a phone always shows the main menu: Character, Combat, Professions, Settlement and Community.\n- Achievements have a page of their own: pick a category first, then see its achievements. \"Claim all\" is right on the list of categories.\n- The Community has squares too: Friends, Ranking, Guild, Pact and Fame.\n- On a computer the side menu has new gold icons for Gear and Achievements."
     }
   }
 }

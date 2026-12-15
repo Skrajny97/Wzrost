@@ -38,6 +38,7 @@
 
 import { narratorSprite } from './art.js';
 import { COMBAT_HUB } from './combat-modes.js';
+import { CHARACTER_HUB } from './character-board.js';
 import { aim } from './camera.js';
 import { $, fill, h, icon } from './dom.js';
 import { motionOn } from './motion.js';
@@ -78,8 +79,8 @@ const skillsHere = (hash, read) => onSkills(hash) && skillsTour(hash, read);
 // The Profesje chapter: once the character reaches them, after the report
 // that brought it there, and only when the Umiejętności chapter is not
 // waiting (it always comes first). Not on the character's screens either,
-// where the skills are chosen and the main bar with the Profesje tab is
-// hidden. It leads to the Profesje tab and goes through it.
+// where the skills are chosen. It leads to the Profesje tab and goes
+// through it.
 const onProfessions = (hash) => hash === '#/profesje';
 const onCharacter = (hash) => hash.startsWith('#/postac');
 const professionsDue = (hash, read) =>
@@ -363,11 +364,10 @@ const onGuildPage = (hash) => hash === '#/gildia' || hash.startsWith('#/gildia/'
 const inGuild = (read) => Boolean(state.character.guildTag) && quietDue(read);
 const guildTab = (tab) => (hash, read) => hash === `#/gildia/${tab}` && inGuild(read);
 
-// The Drużyna (6.11.2026): on the first look at the Społeczność, at any of
-// its parts, from the level it opens at; while Szybkie Polowanie's line waits
+// The Drużyna (6.11.2026): on the first look at the Społeczność's board
+// (#372) from the level it opens at; while Szybkie Polowanie's line waits
 // for the narrator to take the player there, after it.
-const onCommunityPage = (hash) => hash === '#/spolecznosc' || hash.startsWith('#/spolecznosc/');
-const partyHere = (hash, read) => onCommunityPage(hash) && isUnlocked('party') && quietDue(read) && !quickHuntDue(read);
+const partyHere = (hash, read) => onCommunity(hash) && isUnlocked('party') && quietDue(read) && !quickHuntDue(read);
 
 // The Kamień węgielny Warowni on the camp's board (6.11.2026): once the Osada
 // is told, as the Kwatery's line, while the camp is no Warownia yet and the
@@ -480,14 +480,17 @@ const BEATS = {
   'report-fights': { place: `${mark('report-fights')}, ${mark('report-fight')}`, whole: true, browse: true, when: onReport },
   'report-items': { place: mark('report-items'), when: onReport },
   'report-account': { place: mark('report-account'), whole: true, unfold: true, when: onReport },
+  // Postać in the menu, then the Ekwipunek's square on its board (#368);
+  // its words are read aloud once over the two screens (speak).
   'lead-character': {
-    place: '.nav-item[href="#/postac"]',
-    when: (hash, read) => read.has('report') && !read.has('character') && !hash.startsWith('#/postac'),
+    place: `.nav-item[data-tab="postac"]:not([aria-current="page"]), ${mark('character-door-equipment')}`,
+    when: (hash, read) => read.has('report') && !read.has('character') && (hash === CHARACTER_HUB || !hash.startsWith('#/postac')),
   },
   character: { place: mark('slot-weapon'), when: (hash) => hash === '#/postac' },
+  // "Powrót" from the Ekwipunek to the board, then the Statystyki's square.
   'lead-stats': {
-    place: '.nav-item[href="#/postac/statystyki"]',
-    when: (hash, read) => hash === '#/postac' && read.has('character') && !read.has('stats') && isUnlocked('stats'),
+    place: `${mark('character-door-stats')}, ${mark('character-back')}`,
+    when: (hash, read) => (hash === '#/postac' || hash === CHARACTER_HUB) && read.has('character') && !read.has('stats') && isUnlocked('stats'),
   },
   stats: { place: mark('auto-points'), when: (hash, read) => hash === '#/postac/statystyki' && read.has('character') },
   'free-points': {
@@ -547,8 +550,13 @@ const BEATS = {
   'community-ending': { place: mark('quick-hunt'), go: quickHuntTrip, when: quickHuntHere },
   // The Umiejętności chapter, after the introduction.
   'skills-welcome': { when: skillsDue },
-  'skills-lead-character': { place: '.nav-item[href="#/postac"]', when: (hash, read) => skillsTour(hash, read) && !hash.startsWith('#/postac') },
-  'skills-lead': { place: '.nav-item[href="#/postac/umiejetnosci"]', when: (hash, read) => skillsTour(hash, read) && hash.startsWith('#/postac') && !onSkills(hash) },
+  'skills-lead-character': { place: '.nav-item[data-tab="postac"]:not([aria-current="page"])', when: (hash, read) => skillsTour(hash, read) && !hash.startsWith('#/postac') },
+  // The Umiejętności's square on the Postać's board, or "Powrót" to it from
+  // another part (#368).
+  'skills-lead': {
+    place: `${mark('character-door-skills')}, ${mark('character-back')}`,
+    when: (hash, read) => skillsTour(hash, read) && hash.startsWith('#/postac') && !onSkills(hash),
+  },
   'skills-intro': { place: mark('skills-intro'), when: skillsHere },
   'skills-paths': { place: mark('skills-path'), sweep: '.skill-path-name', when: skillsHere },
   'skills-card': { when: skillsHere },
@@ -570,9 +578,10 @@ const BEATS = {
     place: '.nav-item[href="#/spolecznosc"]',
     when: (hash, read) => communityTour(hash, read) && !onCommunity(hash) && !onChat(hash) && !read.has('community-rules'),
   },
-  // The tabs first (the author: "Przebuduj Samouczek społecznosci pod nowy
-  // tryb zakładek"), then the chat's rules on the Czat.
-  'community-tabs': { place: mark('community-tabs'), when: communityHere },
+  // The parts first (the author: "Przebuduj Samouczek społecznosci pod nowy
+  // tryb zakładek"), the squares of the board since #372, then the chat's
+  // rules on the Czat.
+  'community-tabs': { place: mark('community-doors'), when: communityHere },
   'community-rules': { place: mark('community-rules'), go: rulesTrip, when: rulesHere },
   // The Rzemiosło chapter, after all the others.
   'crafting-welcome': { when: craftingDue },
@@ -630,7 +639,7 @@ const BEATS = {
   'settlement-quarters': { place: mark('quarters-companions'), when: onQuarters },
   // The Ewolucja chapter, after all the others.
   'evolution-welcome': { when: evolutionDue },
-  'evolution-lead': { place: '.nav-item[href="#/postac"]', when: (hash, read) => evolutionTour(hash, read) && !hash.startsWith('#/postac') },
+  'evolution-lead': { place: '.nav-item[data-tab="postac"]:not([aria-current="page"])', when: (hash, read) => evolutionTour(hash, read) && !hash.startsWith('#/postac') },
   'evolution-choice': { place: mark('evolution-choice'), go: evolutionTrip, when: evolutionHere },
   'evolution-points': { when: evolutionHere },
   'evolution-ending': { when: evolutionHere },
@@ -711,9 +720,8 @@ const BEATS = {
   // The Warownia (647), on the first visit of the camp once it stands.
   'fortress-welcome': { when: (hash, read) => hash === '#/oboz' && Boolean(state.character.camp?.cornerstone?.fortress?.stands) && quietDue(read) },
   // The places of 6.11.2026, each a part of its own. The Drużyna: the
-  // narrator opens its tab of the Społeczność (scrolled into sight in their
-  // row) and points at it.
-  'party-intro': { place: mark('community-tab-party'), tab: mark('community-tab-party'), when: partyHere },
+  // Przymierze's square on the Społeczność's board (#372).
+  'party-intro': { place: mark('community-door-party'), when: partyHere },
   'fortress-stone': { place: mark('plot-cornerstone'), when: stoneHere },
   // The Trudna wyprawa, in the folded "Opcje wyprawy", which the narrator
   // opens; after Szybkie Polowanie's line where both are due.
@@ -1132,8 +1140,16 @@ export const lineVoice = (line) => told(line).voice;
 
 // The line's recording, over quieter music. The next line's recording is
 // fetched meanwhile, so it starts on time. `onStart` learns how long it is.
+// A lead that goes on over two screens (#368: Postać in the menu, then a
+// square of its board; "Powrót" from a part of the Postać, then the
+// square) is read aloud once: lit again on the next screen soon after its
+// tap, it shows its words without saying them again.
+let leadTapped = null; // { id, at }
+const LEAD_GOES_ON = 5000;
+
 function speak(line, onStart) {
   if (!narratorVoiceOn()) return;
+  if (line.kind === 'lead' && leadTapped?.id === line.id && performance.now() - leadTapped.at < LEAD_GOES_ON) return;
   const lines = state.content.tutorial.lines;
   const following = lines
     .slice(lines.indexOf(line) + 1)
@@ -1468,6 +1484,7 @@ function startLight(line) {
     if (line.kind === 'point' || beat.free || !light || light.line !== line) return;
     if (places(line).filter(inView).some((element) => element.contains(event.target))) {
       if (kept(line)) markRead(line.id);
+      if (line.kind === 'lead') leadTapped = { id: line.id, at: performance.now() };
       stopLight();
       setTimeout(() => narrate(), 700);
     }

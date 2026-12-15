@@ -87,7 +87,7 @@ test("animations follow the game's switch, not the phone's setting", () => {
 test('index.html loads the entry module and the screens it needs exist', () => {
   const html = readFileSync(join(CLIENT, 'index.html'), 'utf8');
   assert.match(html, /<script type="module" src="\/app\.js"><\/script>/);
-  for (const id of ['view-loading', 'view-auth', 'view-create', 'view-game', 'topbar', 'screen', 'nav-main', 'nav-character', 'sheet', 'toast']) {
+  for (const id of ['view-loading', 'view-auth', 'view-create', 'view-game', 'topbar', 'screen', 'nav-main', 'sheet', 'toast']) {
     assert.match(html, new RegExp(`id="${id}"`), `index.html has no #${id}`);
   }
 });
@@ -303,8 +303,9 @@ test('every sprite on the list has its file at its size, and every class has its
       'guild-help',
       'core-slot',
     ],
-    // The menu's tabs (1648 D).
-    nav: ['character', 'combat', 'professions', 'settlement', 'community', 'camp', 'back', 'stats', 'skills', 'evolution'],
+    // The menu's tabs (1648 D), the Ekwipunek's and the Osiągnięcia's too
+    // (#368, 1791).
+    nav: ['character', 'combat', 'professions', 'settlement', 'community', 'camp', 'back', 'stats', 'skills', 'evolution', 'equipment', 'achievements'],
     // The Stajnia's mounts and the looks a mount can wear (each with its
     // trot, and the Sklep Systemu's mount looks), and the character riding
     // them, one for each walk.
@@ -332,11 +333,16 @@ test('every sprite on the list has its file at its size, and every class has its
     boards: [...data('settlement').places.flatMap((place) => place.fightBoard ?? []), ...data('regions').flatMap((region) => region.fightBoard ?? [])],
     // The Walka's squares (combat-modes.js, 1778 A): the Eksploracja and
     // the four parts that open with an unlock; the Salon Gier's games and
-    // the Karty's pages (casino.js, cards.js, #354).
+    // the Karty's pages (casino.js, cards.js, #354); the Postać's six parts
+    // (character-board.js, #368), the Osiągnięcia's groups (achievements.js,
+    // 1793) and the Społeczność's parts (screens/community.js, #372).
     squares: [
       ...['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
       ...['lottery', 'wheel', 'cards', 'bandit'].map((id) => `casino-${id}`),
       ...['play', 'packs', 'deck'].map((id) => `cards-${id}`),
+      ...['equipment', 'stats', 'skills', 'evolution', 'core', 'achievements'].map((id) => `character-${id}`),
+      ...data('achievements').groups.map((group) => `achievements-${group.id}`),
+      ...data('community').sections.map((section) => `community-${section.id}`),
     ],
   };
   // The riders drawn in the large box (walk.rider.large in
@@ -586,11 +592,13 @@ test("the places of the narrator's lines of 6.11.2026 are marked on their screen
     assert.ok(source(...file).includes(`'data-guide': '${guide}'`), `${file.join('/')}: ${guide}`);
     assert.ok(beats.includes(`mark('${guide}')`), guide);
   }
-  // The Społeczność's tabs, the Drużyna's among them, and the Sklep Systemu's
-  // stall in the top bar.
-  assert.ok(source('screens', 'community.js').includes("'data-guide': `community-tab-${section.id}`"));
+  // The Społeczność's squares (#372), the Przymierze's among them, and the
+  // Sklep Systemu's stall in the top bar.
+  assert.ok(source('screens', 'community.js').includes("'data-guide': 'community-doors'"));
+  assert.ok(source('screens', 'community.js').includes("guide: 'community-door'"));
   assert.ok(JSON.parse(readFileSync(new URL('../data/community.json', import.meta.url), 'utf8')).sections.some((section) => section.id === 'party'));
-  assert.ok(beats.includes("mark('community-tab-party')"));
+  assert.ok(beats.includes("mark('community-doors')"));
+  assert.ok(beats.includes("mark('community-door-party')"));
   assert.match(source('layout.js'), /h\('a', \{ class: 'system-shop'/);
   assert.ok(beats.includes("'.topbar .system-shop'"));
   // The fold the narrator opens for the Trudna wyprawa says whether it is open.

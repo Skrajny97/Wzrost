@@ -13,6 +13,7 @@
 // on a learned skill opens its card. The narrator's tour of the tab
 // (narrator.js) points at the places marked data-guide.
 
+import { characterHeading } from '../character-board.js';
 import { fill, h } from '../dom.js';
 import { countOf, formatNumber, plural } from '../format.js';
 import { t } from '../i18n.js';
@@ -92,14 +93,12 @@ export function mountSkills(container) {
   function render() {
     const character = state.character;
     const view = character.skills;
-    const heading = h(
-      'div',
-      { class: 'title-row' },
-      h('h1', { class: 'page-title', tabindex: '-1', text: t('Umiejętności') }),
-      view &&
+    const heading = characterHeading(t('Umiejętności'), null, {
+      under:
+        view &&
         isUnlocked('skills') &&
         h('span', { class: `badge badge--system badge--tall${view.points > 0 ? ' badge--ready' : ''}`, 'data-guide': 'skills-points', text: t('PUNKTY: {count}', { count: formatNumber(view.points) }) }),
-    );
+    });
     if (!view || !isUnlocked('skills')) {
       const unlock = unlockInfo('skills');
       fill(container, heading, systemPanel(t('Umiejętności odblokujesz na poziomie klasy {level}. Twój poziom klasy: {own}.', { level: unlock.classLevel, own: character.classLevel })));

@@ -279,6 +279,13 @@ button {
   text-decoration: none;
 }
 
+/* A part of the Postać (#368): what stood beside its name in its own bar
+   (the free points of the Statystyki, the Skill Points of the
+   Umiejętności) under the name, as wide as its words. */
+.page-heading-text > .badge {
+  align-self: flex-start;
+}
+
 .page-title {
   margin: 0;
   font-size: 28px;
@@ -546,6 +553,22 @@ a.combat-door:active .combat-door-scene {
 @container combat-doors (min-width: 640px) {
   .combat-doors--four .combat-door {
     width: min(180px, calc((100% - 60px) / 4));
+  }
+}
+
+/* More than six squares (the Osiągnięcia's ten groups, achievements.js,
+   1793): four in a row where the board is 540 px wide, five from 680 px,
+   so both computer widths (the main column is 712 px at 1366 and 695 px
+   at 1920) show five over five. */
+@container combat-doors (min-width: 540px) {
+  .combat-doors--many .combat-door {
+    width: min(170px, calc((100% - 60px) / 4));
+  }
+}
+
+@container combat-doors (min-width: 680px) {
+  .combat-doors--many .combat-door {
+    width: min(170px, calc((100% - 80px) / 5));
   }
 }
 
@@ -1788,21 +1811,6 @@ a.combat-door:active .combat-door-scene {
   border-top-color: var(--line);
 }
 
-/* The character bar has its own bark background, as in the mockup, and as
-   many equal columns as its tabs (Ewolucja made them five). */
-.nav--character {
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  background: var(--bark);
-  border-top-color: var(--bark-line);
-}
-
-/* Five tabs: a little smaller, so "Umiejętności" fits a 360 px phone. */
-.nav--character .nav-item {
-  padding: 0 1px;
-  font-size: 12px;
-}
-
 .nav-item {
   display: flex;
   flex-direction: column;
@@ -1859,10 +1867,6 @@ a.combat-door:active .combat-door-scene {
   opacity: 0.55;
 }
 
-.nav-item--system .nav-icon {
-  color: var(--system);
-}
-
 /* Something waits behind the tab (free stat points): a gold dot by its
    icon, as on the narrator's face when a quest's reward waits. */
 .nav-item--ready .nav-icon {
@@ -1897,13 +1901,6 @@ a.combat-door:active .combat-door-scene {
   background: rgba(143, 227, 239, 0.08);
   box-shadow: inset 0 2px 0 var(--system);
   color: var(--system-text);
-  font-weight: 700;
-}
-
-.nav--character .nav-item[aria-current='page'] {
-  background: var(--bark-active);
-  box-shadow: inset 0 2px 0 var(--accent);
-  color: var(--text);
   font-weight: 700;
 }
 
@@ -11454,6 +11451,16 @@ button.skill-row {
   margin: 0;
 }
 
+/* With "Powrót" to the Postać's board (#368): the name at the bottom on
+   the left, "Powrót" at the top on the right. */
+.evolution-heading.page-heading--back {
+  justify-content: space-between;
+}
+
+.evolution-heading.page-heading--back .page-heading-text {
+  align-self: flex-end;
+}
+
 .evolution-card {
   display: flow-root;
   border-color: var(--rarity-epic, #a87fd6);
@@ -14571,9 +14578,10 @@ button.farm-plot {
   margin-top: 16px;
 }
 
-/* The Społeczność's parts (screens/community.js): a row of tabs under the
-   title, the bell muting the chat's light beside it; the parts still to come
-   are marked "Wkrótce". */
+/* A row of tabs under a page's title that stays under the top bar while the
+   page scrolls: the Czat's (screens/chat.js) and the Gildia's
+   (screens/guild.js), in the look the Społeczność's parts had before its
+   board of squares (#372). */
 .community-picker {
   position: sticky;
   top: var(--community-top, 0px);
@@ -14588,12 +14596,6 @@ button.farm-plot {
    scrolls with the page, so his camera never frames a place behind it. */
 .narrator-held .community-picker {
   position: static;
-}
-
-.community-picker-row {
-  position: relative;
-  display: flex;
-  gap: 8px;
 }
 
 /* The parts as tabs in a row scrolling sideways (321 A). */
@@ -14673,17 +14675,10 @@ button.farm-plot {
   background: var(--gold);
 }
 
-.community-soon {
-  flex: none;
-  padding: 2px 6px;
-  border: 1px solid var(--system-line);
-  border-radius: 3px;
-  color: var(--system);
-  font-family: var(--font-system);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+/* The Wymiana proposed or going on, under the Społeczność's heading
+   (screens/community.js): nothing, and no gap, while there is none. */
+.community-trade:empty {
+  display: none;
 }
 
 .community-body {
@@ -15441,12 +15436,8 @@ button.farm-plot {
   margin-top: 12px;
 }
 
-/* The chat's tabs under the list (screens/community.js): the Globalny and
-   each private conversation, in a row that scrolls sideways. */
-.community-bar:empty {
-  display: none;
-}
-
+/* The chat's tabs (screens/community.js): the Globalny and each private
+   conversation, in a row that scrolls sideways. */
 .chat-tabs {
   display: flex;
   gap: 6px;
@@ -22661,37 +22652,11 @@ button.tcard-slot {
   letter-spacing: 0.02em;
 }
 
-/* The main tabs as the menu's own rows, Postać first with the character's
-   tabs right under it. */
+/* The main tabs as the menu's own rows, Postać first, the shortcuts of
+   the part of the game open right under its tab (#368: the Postać's six
+   parts too, where its own bar stood). */
 :root[data-layout='desktop'] #nav-main {
   display: contents;
-}
-
-:root[data-layout='desktop'] #nav-main > .nav-item {
-  order: 3;
-}
-
-:root[data-layout='desktop'] #nav-main > .nav-item[href='#/postac'] {
-  order: 1;
-}
-
-:root[data-layout='desktop'] #nav-character:not([hidden]) {
-  order: 2;
-  position: static;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  height: auto;
-  margin: 2px 0 8px 22px;
-  padding: 0 0 0 10px;
-  border: 0;
-  border-left: 1px solid var(--bark-line);
-  background: none;
-}
-
-/* "Powrót" is not needed with the whole menu in sight. */
-:root[data-layout='desktop'] #nav-character button.nav-item {
-  display: none;
 }
 
 :root[data-layout='desktop'] .menu .nav-item {
@@ -22705,11 +22670,6 @@ button.tcard-slot {
   font-size: 18px;
 }
 
-:root[data-layout='desktop'] #nav-character .nav-item {
-  height: 40px;
-  font-size: 16px;
-}
-
 :root[data-layout='desktop'] .menu .nav-hint {
   margin-left: auto;
 }
@@ -22718,20 +22678,14 @@ button.tcard-slot {
   box-shadow: inset 3px 0 0 var(--system);
 }
 
-:root[data-layout='desktop'] .nav--character .nav-item[aria-current='page'] {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
 :root[data-layout='desktop'] .menu .nav-item:hover {
   background: rgba(143, 227, 239, 0.06);
   color: var(--text);
 }
 
-/* The shortcuts of the part of the game open, under its tab, as the
-   character's tabs under Postać (507 A); one the game does not open yet is
-   no link. */
+/* The shortcuts of the part of the game open, under its tab (507 A); one
+   the game does not open yet is no link. */
 :root[data-layout='desktop'] #nav-main > .nav-parts {
-  order: 3;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -23805,18 +23759,16 @@ button.tcard-slot {
   align-self: flex-start;
 }
 
-/* The bottom bars on narrow phones (tools/layout-check.cjs, 5.11.2026): a
-   long label ("Społeczność", "Umiejętności" at 320 px) gets the room it
-   needs instead of being cut, and the other tabs share the rest; below
-   310 px they cut again rather than push the page wider. */
-.nav--main,
-.nav--character {
+/* The bottom bar on narrow phones (tools/layout-check.cjs, 5.11.2026): a
+   long label ("Społeczność" at 320 px) gets the room it needs instead of
+   being cut, and the other tabs share the rest; below 310 px they cut
+   again rather than push the page wider. */
+.nav--main {
   grid-auto-columns: minmax(min-content, 1fr);
 }
 
 @media (max-width: 309px) {
-  .nav--main,
-  .nav--character {
+  .nav--main {
     grid-auto-columns: minmax(0, 1fr);
   }
 }
@@ -23841,7 +23793,7 @@ button.tcard-slot {
    kl. 150") under the name instead of beside it, so the name is not cut
    ("Rdzeń" in the narrow menu column). */
 :root[data-layout='desktop'] #nav-main > .nav-item--locked,
-:root[data-layout='desktop'] #nav-character .nav-item--locked {
+:root[data-layout='desktop'] .nav-parts .nav-item--locked {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-content: center;
@@ -23850,12 +23802,12 @@ button.tcard-slot {
 }
 
 :root[data-layout='desktop'] #nav-main > .nav-item--locked .nav-icon,
-:root[data-layout='desktop'] #nav-character .nav-item--locked .nav-icon {
+:root[data-layout='desktop'] .nav-parts .nav-item--locked .nav-icon {
   grid-row: span 2;
 }
 
 :root[data-layout='desktop'] #nav-main > .nav-item--locked .nav-hint,
-:root[data-layout='desktop'] #nav-character .nav-item--locked .nav-hint {
+:root[data-layout='desktop'] .nav-parts .nav-item--locked .nav-hint {
   margin-left: 0;
 }
 
@@ -33551,13 +33503,19 @@ button.core-socket:focus-visible {
   list-style: none;
 }
 
-.achievement-group {
-  margin: 14px 0 6px;
-  color: var(--text-muted);
-  font-family: var(--font-system);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* The board of the achievements (#368): how many are reached and the title
+   worn on the first card over the squares of the groups (1793); a group's
+   page has its achievements on one card, on a computer two in a row. */
+.achievements-summary p {
+  margin: 0;
+}
+
+.achievements-group .achievements {
+  margin: 0;
+}
+
+:root[data-layout='desktop'] .achievements-group .achievements {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .achievement {
@@ -33647,17 +33605,6 @@ button.core-socket:focus-visible {
 
 .achievement-title-now strong {
   color: var(--gold);
-}
-
-
-/* "Osiągnięcia" under the portrait on the Postać tab (1036.2). */
-.character-achievements {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  margin-top: 8px;
 }
 
 /* The title of an achievement worn (1036.3 B): in gold under the name in
