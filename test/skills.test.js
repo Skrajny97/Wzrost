@@ -377,9 +377,11 @@ describe('skills', () => {
     assert.equal(blessed.events[0].t, 0);
     // Alone, the cleric has the whole bonus of level 1.
     assert.equal(blessed.events[0].text, 'Mira: Błogosławieństwo. Do końca walki pancerz +20%, odporność na magię +20%, obrażenia +8%.');
+    // The Cień's skills ×1.1 since 0.7.60 (1770 C): 16.5% of the blow shows
+    // as 17%, and the counter is 88% (80% before).
     const coated = fight('jad', [withSkill('shadow', 'poisoned-blade')], [sturdy('boar', 12, 'e0')]);
     assert.equal(coated.events[0].skill, 'poisoned-blade');
-    assert.equal(coated.events[0].text, 'Mira: Zatrute ostrze. Do końca walki każdy cios ma 45% szans na Zatrucie: 15% obrażeń ciosu co ruch przez 3 ruchy.');
+    assert.equal(coated.events[0].text, 'Mira: Zatrute ostrze. Do końca walki każdy cios ma 45% szans na Zatrucie: 17% obrażeń ciosu co ruch przez 3 ruchy.');
     assert.ok(coated.events.some((event) => event.kind === 'effect' && event.actor === 'a0' && event.effect === 'Zatrucie'));
     // So do a mana shield and the dance of shadows when they wake.
     const shielded = fight('osłona-opis', [withSkill('mage', 'mana-shield', { hpShare: 0.45 })], [sturdy('boar', 12, 'e0')]);
@@ -387,7 +389,7 @@ describe('skills', () => {
     assert.equal(shield.text, `Mira: Osłona many. Osłona za ${shield.shield} many przyjmie ${shield.shield} obrażeń.`);
     const danced = fight('taniec-opis', [withSkill('shadow', 'shadow-dance', { hpShare: 0.45 })], [sturdy('wolf', 12, 'e0')]);
     const dance = danced.events.find((event) => event.kind === 'skill' && event.skill === 'shadow-dance');
-    assert.equal(dance.text, 'Mira: Taniec cieni. Przez 3 ciosy wrogów unik rośnie o 40 pkt proc., a każdy unik daje kontrę za 80% obrażeń.');
+    assert.equal(dance.text, 'Mira: Taniec cieni. Przez 3 ciosy wrogów unik rośnie o 40 pkt proc., a każdy unik daje kontrę za 88% obrażeń.');
   });
 
   test('a pinning shot takes a move, a frost gust slows everyone', () => {

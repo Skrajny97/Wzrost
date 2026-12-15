@@ -2890,6 +2890,11 @@
       "id": "0.7.59",
       "title": "Wersja 0.7.59",
       "body": "- Skrzynia Konta, zakładka Karty: nowy przycisk „Włóż karty spoza talii”. Wkłada naraz wszystkie karty, których nie ma w żadnej z Twoich talii, ze wszystkimi sztukami. Karty z talii i z trwającej partii zostają. Przed włożeniem gra powie, ile kart i sztuk trafi do skrzyni i czy spadnie premia kolekcji.\n- Plecak, „Rozbierz kilka”: nowy przycisk „Zaznacz wszystko”. Zaznacza naraz wszystkie przedmioty, które Stół rozbiórki może rozebrać, bez ulubionych. Gdy wszystko jest zaznaczone, przycisk zmienia się na „Odznacz wszystko”.\n- Druid: ent i niedźwiedź mają teraz różne zadania. Ent ma więcej HP i dłużej ściąga na siebie ciosy wrogów, a niedźwiedź ma teraz połowę dawnego HP, ale bije o 35% mocniej niż dotąd. Prastary dąb Arcydruida, który wyrasta z enta, też ma więcej HP."
+    },
+    {
+      "id": "0.7.60",
+      "title": "Wersja 0.7.60",
+      "body": "- Cień jest mocniejszy. Trzy umiejętności Cienia bez ewolucji (Cios w plecy, Zatrute ostrze i Taniec cieni) działają o 10% mocniej, Egzekucja Skrytobójcy o 20% mocniej, a Armia umarłych i Dotyk śmierci Licza o 10% mocniej. Skrytobójca wygrywał na Arenie najrzadziej ze wszystkich form, a Licz i Cień bez ewolucji mniej niż połowę pojedynków.\n- Ewolucja nigdy nie osłabia umiejętności, więc mocniejsze są też te, które wyrastają ze zmienionych: Czarny jad Truciciela i Taniec ostrzy Nocnego Tancerza o 10%, trucizna Legionu Nawii o 10%, a trucizna Wiecznego legionu o 2,5%.\n- Umiejętności działają wszędzie, więc te formy są mocniejsze także na wyprawach, w Wieżach i w Labiryncie.\n- Postrachy Krainy mają do 0,8% więcej Życia, a Bestie Gildii oraz strażnicy Wyprawy Gildii i Podboju do 1,7% więcej, więc padają w tym samym tempie co dotąd.\n- Stół rozbiórki: „Przerób wszystko” najpierw pyta, czy na pewno chcesz przerobić wszystko, i wypisuje materiały, które stół weźmie.\n- Kamień węgielny: Duch budowniczego płaci za nadwyżki surowców dwa razy więcej: 12 zł za 100 sztuk drewna, 18 zł za 100 kamienia i 24 zł za 100 rudy żelaza."
     }
   ]
 }

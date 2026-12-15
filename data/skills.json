@@ -236,7 +236,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 4,
-    "params": { "power": [1.3, 1.8], "alwaysCrit": true, "target": "back" }
+    "params": { "power": [1.43, 1.98], "alwaysCrit": true, "target": "back" }
   },
   {
     "id": "poisoned-blade",
@@ -253,7 +253,7 @@
     "weak": "Słabsza w krótkich walkach.",
     "kind": "coat",
     "mana": 12,
-    "params": { "dotEffect": "poisoned", "dotChance": [0.45, 0.65], "dotPower": [0.15, 0.25], "dotTicks": 3 }
+    "params": { "dotEffect": "poisoned", "dotChance": [0.45, 0.65], "dotPower": [0.165, 0.275], "dotTicks": 3 }
   },
   {
     "id": "shadow-dance",
@@ -270,6 +270,6 @@
     "weak": "Działa tylko przez kilka ciosów wroga.",
     "kind": "evade",
     "mana": 12,
-    "params": { "below": 0.5, "dodge": [0.4, 0.6], "counter": [0.8, 1.2], "hits": 3 }
+    "params": { "below": 0.5, "dodge": [0.4, 0.6], "counter": [0.88, 1.32], "hits": 3 }
   }
 ]

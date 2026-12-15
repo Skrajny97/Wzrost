@@ -2308,6 +2308,10 @@
     "0.7.59": {
       "title": "Version 0.7.59",
       "body": "- Account Chest, Cards tab: a new button, “Put in cards outside decks”. It puts in at once every card that is in none of your decks, with all its copies. Cards in a deck or in a match being played stay. Before it does, the game tells you how many cards and copies go to the chest and whether your collection bonus drops.\n- Bag, “Disassemble several”: a new button, “Mark all”. It marks at once every item the Disassembly Table can take apart, except favourites. With everything marked, the button turns into “Unmark all”.\n- Druid: the ent and the bear now have different jobs. The ent has more HP and draws the enemies' blows for longer, while the bear now has half its former HP but hits 35% harder than before. The Archdruid's Ancient Oak, which grows from the ent, has more HP too."
+    },
+    "0.7.60": {
+      "title": "Version 0.7.60",
+      "body": "- The Shadow is stronger. The three skills of the Shadow without an evolution (Backstab, Poisoned Blade and Shadow Dance) work 10% stronger, the Assassin's Execution 20% stronger, and the Lich's Army of the Dead and Touch of Death 10% stronger. The Assassin won the fewest Arena duels of all forms, and the Lich and the Shadow without an evolution less than half of theirs.\n- Evolution never weakens a skill, so the skills that grow from the changed ones are stronger too: the Poisoner's Black Venom and the Night Dancer's Blade Dance by 10%, the poison of the Legion of Nav by 10%, and the poison of the Eternal Legion by 2.5%.\n- Skills work everywhere, so these forms are also stronger on explorations, in the Towers and in the Labyrinth.\n- The World Bosses have up to 0.8% more Health, and the Guild Beasts and the guardians of the Guild Expedition and of Conquest up to 1.7% more, so they all fall as fast as before.\n- Disassembly Table: “Process all” first asks whether you really want to process everything, and lists the materials the table will take.\n- Cornerstone: the Builder Spirit pays twice as much for surplus resources: 12 gold for 100 wood, 18 gold for 100 stone and 24 gold for 100 iron ore."
     }
   }
 }
