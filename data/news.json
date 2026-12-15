@@ -2930,6 +2930,11 @@
       "id": "0.7.67",
       "title": "Wersja 0.7.67",
       "body": "- Pasek „Gildia czeka na pomoc” zniknął z Walki.\n- Gdy ktoś w gildii czeka na Twoją pomoc, na ekranie pojawia się bąbelek z ikoną pomocy i liczbą budów i prac, przy których możesz pomóc. Stuknij go, a Twoja postać pomoże od razu wszystkim: bąbelek zniknie, a u góry przeczytasz, ile pomocy trafiło do członków gildii.\n- W Sali Narad pomagasz jak dotąd: na karcie pomocy, przyciskiem „Pomóż wszystkim”. Tam bąbelek się nie pokazuje."
+    },
+    {
+      "id": "0.7.68",
+      "title": "Wersja 0.7.68",
+      "body": "- Lider i zastępcy gildii mogą dodawać linki na czacie gildii i w Dowództwie (przycisk „Dodaj link” przy polu wiadomości) oraz w ogłoszeniach w Sali Narad (wystarczy wkleić adres).\n- Członkowie gildii widzą takie linki jako podpisy albo adresy, które otwierają stronę w nowej karcie.\n- Pozostali gracze nadal nie wysyłają linków."
     }
   ]
 }

@@ -40,6 +40,7 @@ import { channelRead, checkGuildTodo, guildSeen, guildTodoNews, noticeNews, onCh
 import { $, fill, h, icon } from '../dom.js';
 import { dateTimeFormat, formatNumber, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
+import { linkedText } from '../links.js';
 import { mountGuildBeast } from '../guild-beast.js';
 import { mountGuildChest } from '../guild-chest.js';
 import { mountGuildExchange } from '../guild-exchange.js';
@@ -307,21 +308,22 @@ function mountGuild(container) {
     let messages = null;
     let failure = null;
     // The most signs of an announcement, as of a message of the chat: the
-    // admin's more, its links' addresses beyond them; counted as the server
-    // counts them (../chat-length.js).
+    // admin's more; counted as the server counts them (../chat-length.js).
+    // Those who write here, the leader and deputies, write links too (#360),
+    // their addresses beyond the length shown.
     const admin = Boolean(state.user?.author);
     const chat = state.content.chat ?? {};
     const most = (admin ? chat.adminMaxLength : chat.maxLength) ?? 500;
     const field = h('textarea', {
       class: 'bug-text guild-notice-field',
-      maxlength: String((admin ? chat.linkMaxLength : chat.maxLength) ?? most),
+      maxlength: String(chat.linkMaxLength ?? most),
       rows: '3',
       placeholder: t('Nowe ogłoszenie dla całej gildii'),
       'aria-label': t('Nowe ogłoszenie dla całej gildii'),
     });
     const count = h('p', { class: 'muted guild-notice-count', text: `0 / ${most}` });
     field.addEventListener('input', () => {
-      count.textContent = `${chatLength(field.value, admin)} / ${most}`;
+      count.textContent = `${chatLength(field.value, true)} / ${most}`;
     });
     const when = (at) => {
       const time = new Date(at);
@@ -336,7 +338,11 @@ function mountGuild(container) {
         'article',
         { class: `guild-notice${old ? ' guild-notice--old' : ''}` },
         h('p', { class: 'guild-notice-head' }, h('span', { class: 'chat-name', text: message.name }), roleOf(message) && h('span', { class: 'party-leader', text: roleOf(message) }), h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: when(message.createdAt) })),
-        h('p', { class: 'guild-notice-text', text: message.text }),
+        // Its links as their labels, opening the address in a new tab, as
+        // in the chat (#360; links.js).
+        (message.links === true || message.role === 'admin') && /https?:\/\//i.test(message.text)
+          ? h('p', { class: 'guild-notice-text' }, linkedText(message.text))
+          : h('p', { class: 'guild-notice-text', text: message.text }),
         !message.own &&
           h('button', {
             type: 'button',

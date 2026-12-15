@@ -2581,6 +2581,7 @@
   "Napisz wiadomość.": "Write a message.",
   "Wiadomość może mieć najwyżej {count} znaków.": "A message can have at most {count} characters.",
   "Linki w czacie są niedozwolone.": "Links are not allowed in the chat.",
+  "Linki na czacie gildii dodają tylko lider i zastępcy.": "Only the guild's leader and deputies add links in the guild chat.",
   "Przedmioty pokażesz tylko w kanale Wymiana.": "You can show items only in the Trade channel.",
   "Nie ma takich przedmiotów.": "There are no such items.",
   "Pokażesz tylko przedmioty z plecaka, nie założone.": "You can show only items in your bag, not equipped ones.",

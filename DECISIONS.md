@@ -3386,6 +3386,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Linki na czacie gildii dla lidera i zastępców (#360, 15.12.2026, od 0.7.68)
+
+Autor: „Pozwól liderom i zastępcom dodawać linki na czacie gildii” (15.12.2026).
+
+1. **Kto i gdzie.** Lider i zastępcy gildii dodają linki na jej kanałach: na czacie gildii, w Dowództwie i na tablicy ogłoszeń (`cleanText` i `sendChat` w `src/server/chat.js`; rolę serwer sprawdza w chwili wysłania). Link zapisuje się tak jak u admina: `[podpis](https://…)` albo sam adres, tylko http(s). Do 500 znaków liczy się podpis zamiast adresu, a słowa z filtra czatu w podpisach i wokół linków zamieniają się w gwiazdki. Adres ma najwyżej 500 znaków, a cała wiadomość razem z adresami najwyżej 6000 znaków, jak u admina (serwer przyjmuje wtedy żądanie dłuższe niż zwykłe 4 KB). Dłuższe wiadomości (do 5000 znaków) nadal pisze tylko admin.
+2. **Nikt inny.** Zwykły członek, który wpisze adres na czacie gildii, dostaje komunikat „Linki na czacie gildii dodają tylko lider i zastępcy.”. Na Globalnym, w Wymianie, na czacie angielskim, w przymierzu i w prywatnych rozmowach linki nadal dodaje tylko admin („Linki w czacie są niedozwolone.”).
+3. **Wygląd.** Lider i zastępcy widzą na kanałach gildii przycisk „Dodaj link” przy polu wiadomości, ten sam co admin (okienko z podpisem i adresem). O tym, komu go pokazać, mówi serwer (`canLink` w odpowiedzi czatu). Wszyscy członkowie widzą linki w wiadomościach kanałów gildii jako podpisy, które otwierają adres w nowej karcie (`links: true` przy wiadomości, `hasLink` w `src/client/screens/community.js`). Tablica ogłoszeń w Sali Narad nie ma przycisku: lider i zastępcy wklejają tam adres albo piszą `[podpis](adres)`, licznik liczy podpis zamiast adresu, a ogłoszenie pokazuje linki tak jak czat (`noticeBoard` w `src/client/screens/guild.js`; wcześniej pokazywało tam surowy tekst, także linki admina). W zgłoszeniach moderacja widzi pełny adres.
+4. **Teksty.** Pierwsza zasada czatu i opis okienka „Dodaj link” mówią o linkach lidera i zastępców (PL i EN).
+5. **Testy:** `test/chat-guild-links.test.js`: linki lidera i zastępcy na czacie gildii, w Dowództwie i na tablicy; odmowa dla członka, dla lidera na Globalnym i dla byłego zastępcy; `canLink` tylko dla lidera i zastępców; długość liczona z podpisem i gwiazdki w podpisach.
+
 ## Bąbelek pomocy gildii (#364, 15.12.2026, od 0.7.67)
 
 Autor: „"Gildia czeka na pomoc" z walki powinno zostać jednak usunięte. Niech będzie można to zrobić w Sali Narad oraz - gdy pojawia się opcja pomocy członkom to niech wyskakuje na ekranie bąbelek z ikonką pomocy, którego można kliknąć, on znika i jest informacja o pomocy członkom gildii” (15.12.2026).
