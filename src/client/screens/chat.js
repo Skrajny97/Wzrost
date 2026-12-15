@@ -16,14 +16,15 @@ import { onChatNews, takeConversation, takeMention } from '../chat-news.js';
 import { t } from '../i18n.js';
 import { isUnlocked } from '../state.js';
 import { pageHeading } from '../ui.js';
-import { mountChat } from './community.js';
+import { chatSettingsButton, mountChat } from './community.js';
 import { lockedScreen } from './locked.js';
 
 export function mountChatScreen(container, context) {
   if (!isUnlocked('community')) return lockedScreen('community', 'Społeczność')(container, context);
   const bar = h('div', { class: 'community-picker chat-screen-bar' });
   const body = h('div', { class: 'community-body' });
-  fill(container, h('div', { class: 'community-heading' }, pageHeading(t('Czat'))), bar, body);
+  // "Ustawienia czatu" by the title (#355).
+  fill(container, h('div', { class: 'community-heading' }, pageHeading(t('Czat')), chatSettingsButton()), bar, body);
 
   // The rooms' tabs stay under the top bar, as the Społeczność's list does.
   const topbar = $('.topbar');

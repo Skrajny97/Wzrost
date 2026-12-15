@@ -647,6 +647,31 @@ export async function acceptChatRules(context) {
   return json({ rulesAccepted: true });
 }
 
+// GET /api/chat/settings: the Ustawienia czatu of the character in play
+// (#355): whether "@wszyscy" in its guild's channel tags it (`everyone`),
+// on unless its player turned it off (mentions.js).
+export async function chatSettings(context) {
+  const { character, db } = await requireChatter(context);
+  const row = await db.prepare("SELECT CASE WHEN json_valid(prefs) THEN json_extract(prefs, '$.everyone') END AS everyone FROM characters WHERE id = ?").bind(character.id).first();
+  return json({ everyone: row?.everyone !== 0 });
+}
+
+// POST /api/chat/settings {everyone}: "@wszyscy" tags the character again,
+// or passes it over, as its name alone still tags it (the author,
+// 15.12.2026: „Daj też możliwość wyłączenia tej opcji sobie z pozycji
+// ustawień czatu”). Kept with the character, as its guild is its own, on
+// every device; its other preferences stay as they are.
+export async function setChatSettings(context) {
+  const { character, db } = await requireChatter(context);
+  const body = await readJson(context.request);
+  if (typeof body?.everyone !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
+  await db
+    .prepare("UPDATE characters SET prefs = json_set(CASE WHEN json_valid(prefs) THEN prefs ELSE '{}' END, '$.everyone', json(?)) WHERE id = ?")
+    .bind(String(body.everyone), character.id)
+    .run();
+  return json({ everyone: body.everyone });
+}
+
 // A private message goes only to a character that has the Społeczność,
 // and not between two players when either hides the other.
 async function privateAllowed(db, userId, other) {

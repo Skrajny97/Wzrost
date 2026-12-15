@@ -10265,6 +10265,16 @@ a.camp-level-button {
   white-space: nowrap;
 }
 
+/* "wszyscy" (#355): "cała gildia" beside it, at the row's right end. */
+.chat-mention-note {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 .chat-form-row {
   display: flex;
   gap: 8px;
@@ -22663,13 +22673,19 @@ button.tcard-slot {
   font-size: 18px;
 }
 
-/* The chat's title in the side column, with the bell muting the Globalny's
-   light at its right end (side.js). */
+/* The chat's title in the side column, with the gear of the Ustawienia
+   czatu (#355) at its right end (side.js); the bell stands by the line to
+   write in. */
 .side-chat-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.side-chat-head .chat-settings-button {
+  width: 40px;
+  min-height: 40px;
 }
 
 

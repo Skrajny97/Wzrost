@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { appendMention, matchingPeople, taggedParts, typedMention, withMention } from '../src/client/mentions.js';
-import { mentionKey, mentionPlaces, pickMentions } from '../src/engine/index.js';
+import { everyoneMention, mentionKey, mentionPlaces, pickMentions } from '../src/engine/index.js';
 
 // The names each "@" of `text` may be, the longest first.
 const names = (text) => mentionPlaces(text).map((place) => place.names.map((name) => name.written));
@@ -99,5 +99,30 @@ describe('tagging on the page (src/client/mentions.js)', () => {
     assert.deepEqual(taggedParts('Hej @Ola i @anna maria!', ['Ola', 'Anna Maria']), ['Hej ', { tag: '@Ola' }, ' i ', { tag: '@anna maria' }, '!']);
     assert.deepEqual(taggedParts('@Olala i ala@Ola', ['Ola']), ['@Olala i ala@Ola']);
     assert.deepEqual(taggedParts('Bez oznaczeń', []), ['Bez oznaczeń']);
+  });
+});
+
+// "@wszyscy" and "@everyone" in a guild's channel (#355): the whole guild.
+describe('"@wszyscy" in a guild\'s channel (engine)', () => {
+  const words = ['wszyscy', 'everyone'];
+  const written = (places) => places.map((place) => place.names.map((name) => name.written));
+
+  test('the word, in any letter case, stands for the whole guild, and the other places tag by name', () => {
+    const { everyone, named } = everyoneMention(mentionPlaces('@Wszyscy, zbiórka! @Ola!'), words);
+    assert.equal(everyone, 'Wszyscy');
+    assert.deepEqual(written(named), [['Ola']]);
+    // Its place tags nobody by name, even where a longer name starts with it.
+    const longer = everyoneMention(mentionPlaces('@everyone hej'), words);
+    assert.equal(longer.everyone, 'everyone');
+    assert.deepEqual(longer.named, []);
+    // The first one written counts; the next ones add nothing.
+    assert.equal(everyoneMention(mentionPlaces('@wszyscy i @EVERYONE'), words).everyone, 'wszyscy');
+  });
+
+  test('no word: every place tags by name, and no word inside a word', () => {
+    const plain = everyoneMention(mentionPlaces('@Ola i @Ewa'), words);
+    assert.equal(plain.everyone, null);
+    assert.deepEqual(written(plain.named), [['Ola i', 'Ola'], ['Ewa']]);
+    assert.equal(everyoneMention(mentionPlaces('ala@wszyscy'), words).everyone, null);
   });
 });

@@ -431,4 +431,76 @@ describe('Oznaczanie na czacie', () => {
     await call('POST', '/api/chat/block', { cookie: players.ola, body: { messageId: blocked.id } });
     assert.deepEqual(await deliver(blocked.id), []);
   });
+
+  // #355 (the author, 15.12.2026): „W gildijnym czacie daj możliwość
+  // oznaczenia wszystkich na zasadzie @everyone i w ten sposób wywołania
+  // powiadomień u każdego kto ma je włączone. Daj też możliwość wyłączenia
+  // tej opcji sobie z pozycji ustawień czatu.”
+  test('"@wszyscy" in the guild\'s channel tags every member who reads it, past the names a message tags, but not those who turned it off', async () => {
+    const database = await db();
+    await database.prepare("UPDATE characters SET level = 30, gold = 5000 WHERE name = 'Ala'").run();
+    const founded = await call('POST', '/api/guild/found', { cookie: players.ala, body: { name: 'Leśni Bracia', tag: 'LB' } });
+    assert.equal(founded.status, 200, JSON.stringify(founded.data));
+    // More members than one message tags by name.
+    const more = ['Bora', 'Cira', 'Dara', 'Eira', 'Fira'];
+    assert.ok(more.length + 1 > content.chat.mentions.perMessage);
+    const cookies = { Ola: players.ola, Ewa: players.ewa };
+    for (const name of more) cookies[name] = await player(name.toLowerCase(), { name });
+    for (const [name, cookie] of Object.entries(cookies)) {
+      await call('POST', '/api/guild/invite', { cookie: players.ala, body: { name } });
+      assert.equal((await call('POST', '/api/guild/accept', { cookie, body: { guildId: founded.data.guild.id } })).status, 200);
+    }
+
+    // The Ustawienia czatu: on until the player turns it off, for its own
+    // character only.
+    assert.deepEqual((await call('GET', '/api/chat/settings', { cookie: players.ewa })).data, { everyone: true });
+    assert.equal((await call('POST', '/api/chat/settings', { cookie: players.ewa, body: { everyone: 'nie' } })).data.error.code, 'invalid_settings');
+    assert.deepEqual((await call('POST', '/api/chat/settings', { cookie: players.ewa, body: { everyone: false } })).data, { everyone: false });
+    assert.deepEqual((await call('GET', '/api/chat/settings', { cookie: players.ewa })).data, { everyone: false });
+    assert.deepEqual((await call('GET', '/api/chat/settings', { cookie: players.ola })).data, { everyone: true });
+
+    const phone = await fakePhone('/push/ola-all');
+    assert.equal((await call('POST', '/api/push/subscribe', { cookie: players.ola, body: phone.subscription })).status, 200);
+    const rally = (await send(players.ala, '@Wszyscy zbiórka przy Bestii!', 'guild')).data.message;
+    assert.deepEqual(rally.mentions, ['Wszyscy']);
+    assert.deepEqual((await tags()).map(({ name }) => name).sort(), ['Bora', 'Cira', 'Dara', 'Eira', 'Fira', 'Ola']);
+    assert.ok((await tags()).every(({ written, push }) => written === 'Wszyscy' && push === 1));
+    assert.equal((await latest(players.ola)).mentions.guild, rally.id);
+    assert.equal((await latest(players.ewa)).mentions.guild, 0);
+    // What the tagged see: the message gilded for them; for Ewa, the word
+    // marked but not gilded.
+    const forOla = (await read(players.ola, 'guild')).messages.at(-1);
+    assert.deepEqual([forOla.mentions, forOla.mentioned], [['Wszyscy'], true]);
+    const forEwa = (await read(players.ewa, 'guild')).messages.at(-1);
+    assert.deepEqual([forEwa.mentions, forEwa.mentioned], [['Wszyscy'], undefined]);
+
+    // Its own words on the phone.
+    const run = (at) => server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(at) });
+    let clock = Date.now() + 30000;
+    await database.prepare('UPDATE chat_mentions SET created_at = ? WHERE message_id = ?').bind(clock + 10000, rally.id).run();
+    clock += 30000;
+    await run(clock);
+    const shown = await Promise.all(pushService.received.map((message) => phone.read(message.body)));
+    assert.deepEqual(
+      shown.map(({ title, body }) => [title, body]),
+      [['Czat: Gildia', 'Ala oznaczyła całą gildię na czacie: @Wszyscy zbiórka przy Bestii!']],
+    );
+
+    // Ewa's name still tags her, beside "@everyone", once each.
+    await age();
+    const named = (await send(players.ala, '@everyone i @Ewa, i jeszcze raz @Ola', 'guild')).data.message;
+    assert.deepEqual(named.mentions.sort(), ['Ewa', 'Ola', 'everyone'].sort());
+    const last = (await tags()).filter((_, index, all) => index >= all.length - 7);
+    assert.deepEqual(last.map(({ name, written }) => `${name}:${written}`).sort(), ['Bora:everyone', 'Cira:everyone', 'Dara:everyone', 'Eira:everyone', 'Ewa:Ewa', 'Fira:everyone', 'Ola:Ola']);
+
+    // Elsewhere the word is no more than a name nobody has.
+    await age();
+    assert.equal((await send(players.ala, '@wszyscy, kto idzie do Wieży?')).data.message.mentions, undefined);
+    // Nor may a new character or account take it as its name.
+    const { cookie } = await signUp('nowy');
+    for (const name of ['Wszyscy', 'EVERYONE']) {
+      const made = await call('POST', '/api/character', { cookie, body: { name, classId: 'mage', appearance: 'female' } });
+      assert.equal(made.data.error.code, 'invalid_name', name);
+    }
+  });
 });

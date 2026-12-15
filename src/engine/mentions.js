@@ -50,6 +50,32 @@ export function mentionPlaces(text) {
   return places;
 }
 
+// "@wszyscy" or "@everyone" (`words`, data/chat.json mentions.everyoneWords, in
+// any letter case) in a guild's channel tags every member of the guild
+// (#355, the author, 15.12.2026: „W gildijnym czacie daj możliwość
+// oznaczenia wszystkich na zasadzie @everyone”). The first such word as
+// written (null when there is none) and the places that tag by name, those
+// without such a word: { everyone, named }. A place where the word stands
+// tags nobody by name, even where a longer name starts with it.
+/**
+ * @param {readonly MentionPlace[]} places
+ * @param {readonly string[]} words
+ * @returns {{ everyone: string | null, named: MentionPlace[] }}
+ */
+export function everyoneMention(places, words) {
+  const keys = new Set(words.map(mentionKey));
+  /** @type {string | null} */
+  let everyone = null;
+  /** @type {MentionPlace[]} */
+  const named = [];
+  for (const place of places) {
+    const word = place.names.find((name) => keys.has(name.key));
+    if (!word) named.push(place);
+    else everyone ??= word.written;
+  }
+  return { everyone, named };
+}
+
 // The characters the places tag, in the order they first stand, each once:
 // at each place the longest of its names that `known` (Map key →
 // character) has, as { character, written }. Which of them may be tagged

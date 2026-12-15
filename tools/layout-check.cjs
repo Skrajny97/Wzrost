@@ -423,7 +423,12 @@ const SHEETS = {
   '#/postrach': [{ name: 'walka', tap: '.world-boss-attack', script: true, ready: '.arena', timeout: 30000, words: true }],
   // The Gildia tab's pinned message whole (the tab TABS opens, 1.12.2026);
   // on a computer the side column's chat stands beside the Czat's screen.
-  '#/czat': [{ name: 'przypięta wiadomość', tap: '.chat-pin-open', script: true, ready: '.chat-pin-by', words: true }],
+  // Then, that sheet closed, the Ustawienia czatu from the gear by the
+  // Czat's title, with its "@wszyscy" switch (#355).
+  '#/czat': [
+    { name: 'przypięta wiadomość', tap: '.chat-pin-open', script: true, ready: '.chat-pin-by', words: true },
+    { name: 'Ustawienia czatu', anew: true, tap: '.chat-settings-button', script: true, ready: '.chat-settings [role="switch"]', words: true },
+  ],
   // A card of the starter deck in the Encyklopedia's "Karty": its sheet.
   '#/encyklopedia/cards': [{ name: 'karta', tap: '[data-guide="encyclopedia-card"]', ready: '.encyclopedia-card-sheet', words: true }],
   // "Parametry dodatkowe" (with the side stats, 1218), then, that sheet
