@@ -2970,6 +2970,11 @@
       "id": "0.7.75",
       "title": "Wersja 0.7.75",
       "body": "- Zioła, mikstury, minerały, materiały, części i zapasy ze Spiżarni mają na swojej karcie w plecaku przycisk „Włóż do Skrzyni Konta”, tak jak przedmioty. Suwakiem wybierasz, ile sztuk włożyć.\n- Karta części też ma suwak, więc na Targowisko wystawisz tyle części, ile chcesz."
+    },
+    {
+      "id": "0.7.76",
+      "title": "Wersja 0.7.76",
+      "body": "- Profesje są teraz planszą kwadratów, jak Walka i Społeczność: każda ma swoją scenę, a pod nazwą poziom albo to, co się w niej teraz dzieje. Złota kropka znaczy, że czeka raport.\n- Awatara Systemu kupisz w osobnym kwadracie. Znika, gdy masz już oba Awatary.\n- Słowa Systemu o Profesjach są na samym dole, pod „Jak to działa?”."
     }
   ]
 }
