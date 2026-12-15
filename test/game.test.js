@@ -49,7 +49,9 @@ describe('content', () => {
     assert.deepEqual(data.classes.map((cls) => cls.short), ['Woj', 'Łuc', 'Mag', 'Kle', 'Cień']);
     // No class tells an easier or a harder start (the author, 9.12.2026).
     assert.ok(data.classes.every((cls) => cls.start === undefined));
-    assert.deepEqual(data.durations, { min: 1, step: 5, max: 240 });
+    // Explorations of up to 8 hours (the author, 15.12.2026); a character
+    // reaches the longest ones with its level (huntDurations).
+    assert.deepEqual(data.durations, { min: 1, step: 5, max: 480 });
     assert.equal(data.regions[0].name, 'Wiatrołomy');
     assert.deepEqual(data.regions[0].areas.map((area) => [area.minLevel, area.maxLevel]), [[1, 5], [6, 10], [11, 15], [16, 20], [21, 25]]);
     assert.equal(data.regions[0].areas[0].name, 'Skraj Wiatrołomów');
