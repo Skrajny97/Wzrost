@@ -1,0 +1,14 @@
+{
+  "id": "bison",
+  "tool": "pixellab generate-image-v2",
+  "description": "a huge European bison used as a riding mount, thick dark brown shaggy fur with a heavy woolly mane on the high hump, the shoulders, the neck and the chest, a short dark beard under the chin, short curved black horns, a massive head held low, slimmer hindquarters with shorter lighter brown fur and a short tail with a dark tuft, a dark leather saddle with stirrups behind the hump over a deep green saddle cloth with a red and cream Slavic folk pattern border, a leather bridle with reins, standing calmly, seen exactly from the side in profile facing right, full body from the horns to the hooves and the tail, all four legs visible, the creature alone, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11595567303233677
+  },
+  "images": 4
+}
