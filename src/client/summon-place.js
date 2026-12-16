@@ -8,17 +8,32 @@
 // fewer cards than every field ahead (the author, 1270, 26.11.2026): the
 // Ojciec Puszczy's five summons stand two, two and two beside it, not three
 // in its middle column, and the board is a card lower.
+// A tank (the ent, the oaks, the brown bear and the tur: the event's `tank`)
+// stands at the front of the board, in the frontmost field ahead of its
+// summoner, while that holds fewer than TANK_FIELD_MOST cards; it takes the
+// foes' blows before the other summons (combat.js), so it stands before them
+// (the author, #385, 16.12.2026: „I skoro Ent jest tankiem, to powinien stać
+// na Przodzie, a Niedźwiedź na środku albo też na Przodzie”). With that
+// field full it stands where any summon would: a column of four cards does
+// not fit a phone (1270).
+
+/** The most cards a field may hold for a tank to stand there too. */
+export const TANK_FIELD_MOST = 3;
 
 /**
  * The field a summon's card goes to: an index into `ahead` (how many cards
  * each field ahead of its summoner holds, the nearest first), or
  * `ahead.length` for the summoner's own field (`own` cards; null when it has
- * none to offer), or -1 when there is no field at all.
+ * none to offer), or -1 when there is no field at all. A tank's (`tank`)
+ * goes to the frontmost field ahead first (above).
  * @param {number[]} ahead
  * @param {number | null} own
+ * @param {boolean} [tank]
  * @returns {number}
  */
-export function summonField(ahead, own) {
+export function summonField(ahead, own, tank = false) {
+  const front = ahead.length - 1;
+  if (tank && front >= 0 && ahead[front] < TANK_FIELD_MOST) return front;
   const free = ahead.indexOf(0);
   if (free >= 0) return free;
   const counts = own === null ? ahead : [...ahead, own];
