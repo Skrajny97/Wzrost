@@ -572,6 +572,15 @@ function audit(frame) {
       found.push({ kind: 'name', where: label(who), text: `${name.textContent.slice(0, 40)}: ${Math.round(box.width)} px z ${name.scrollWidth} px` });
     }
   }
+  // The bag's sale bar held at the bottom of the screen (#408, 16.12.2026):
+  // a rule that made it relative instead (the pack's frame, .ornate > *)
+  // lifted it by its `bottom` over the tiles it marks, with a few items
+  // over all of them.
+  for (const bar of top.querySelectorAll('.sale-bar')) {
+    if (!shown(bar)) continue;
+    const position = getComputedStyle(bar).position;
+    if (position !== 'sticky') found.push({ kind: 'cover', where: label(bar), text: `pasek sprzedaży nie trzyma się dołu ekranu (position: ${position}) i zasłania przedmioty` });
+  }
   // A countdown's digits on one line (setTimer's .timer-run).
   for (const run of top.querySelectorAll('.timer-run')) {
     if (!shown(run)) continue;

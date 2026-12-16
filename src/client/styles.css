@@ -40408,6 +40408,17 @@ button.siege-tag {
   z-index: 1;
 }
 
+/* The bag's sale bar keeps to the bottom of the screen in the framed pack
+   too (.sale-bar): made relative by the rule above, its `bottom` lifted it
+   by the menu's height over the last row of the tiles, and with a few items
+   over all of them (#408; the author, 16.12.2026: „kliknięcie zaznacz do
+   sprzedaży w plecaku nie pozwala wybrać przedmiotów - są one zasłaniane
+   komunikatem”). */
+.ornate > .sale-bar {
+  position: sticky;
+  z-index: 4;
+}
+
 /* The figure's card: a dark green frame with a gold glow at the top. */
 .hero-card {
   display: flex;

@@ -2408,6 +2408,10 @@
     "0.7.84": {
       "title": "Version 0.7.84",
       "body": "- Your Cultivation level and its bonus are now on the Stats tab, under the Professions. Cultivation is no longer on the list of active bonuses."
+    },
+    "0.7.85": {
+      "title": "Version 0.7.85",
+      "body": "- Fixed \"Mark for sale\" in the bag: the sale bar stays at the bottom of the screen again and no longer covers your items, so you can mark them."
     }
   }
 }
