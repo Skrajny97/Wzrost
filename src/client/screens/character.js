@@ -17,7 +17,7 @@ import { fill, h, icon } from '../dom.js';
 import { fxAnvil } from '../game-fx.js';
 import { anvilEffect } from '../game-fx-plan.js';
 import { askGuildButton } from '../guild-requests.js';
-import { countOf, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
+import { countOf, formatCompact, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber, formatPrecise, plural, saleGold, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
 import { SLOT_ICONS, itemIcon } from '../icons.js';
 import { detailsFold, powerCard, powerChange, powerLine, simpleMode } from '../power.js';
@@ -331,11 +331,9 @@ export function findMark(item) {
   return owned && !owned.equipped ? verdictMark(owned.item.verdict) : null;
 }
 
-// The eye toggle is remembered while the page is open.
-let gearHidden = false;
-// Which of the backpack's tabs shows: the items, the materials, the parts,
-// the herbs, the minerals or the Spiżarnia. Remembered while the page is
-// open too.
+// Which of the backpack's pockets shows: the items, the materials, the
+// parts, the herbs, the potions, the minerals or the Spiżarnia. Remembered
+// while the page is open.
 let bagTab = 'items';
 
 // How the bag's items and materials are sorted (the author: "dodaj tez
@@ -565,36 +563,6 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const scrolled = container.querySelector('.char-switch')?.scrollLeft ?? 0;
     const character = state.character;
     const busy = onExploration(character);
-    const slots = state.content.slots;
-
-    const frame = h('div', { class: `portrait${gearHidden ? ' portrait--bare' : ''}` });
-    const eye = h(
-      'button',
-      {
-        type: 'button',
-        class: 'eye-toggle',
-        'aria-pressed': gearHidden,
-        'aria-label': gearHidden ? t('Pokaż ekwipunek') : t('Ukryj ekwipunek'),
-        onClick: () => {
-          gearHidden = !gearHidden;
-          render();
-        },
-      },
-      icon(gearHidden ? 'eye-off' : 'eye'),
-    );
-    const column = (side) =>
-      h(
-        'div',
-        { class: `slots slots--${side}` },
-        slots.filter((slot) => slot.column === side).map((slot) => slotButton(slot, character.equipment[slot.id])),
-      );
-    // The forest, or the background bought in the Sklep Systemu, and over it
-    // the class's figure in the character's look; with a frame worn, both in
-    // its window, under the frame, the slots and the eye (cosmetics.js).
-    const layers = portraitLayers(characterLook(character), character.cosmetics);
-    frame.classList.toggle('portrait--framed', layers.length > 1);
-    frame.append(...layers, column('left'), column('right'), eye);
-
     const busts = characterSwitch(characters, switchCharacter, render);
     fill(container,
       busts,
@@ -612,7 +580,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           { class: 'character-figure' },
           // What works on the character now, over its figure (the author).
           bonusList(character),
-          h('div', { class: 'portrait-wrap' }, frame),
+          heroCard(character),
           // The achievements and their titles (1036.2), with the yellow dot
           // while a reward waits there to be claimed (achievements.js).
           h(
@@ -628,6 +596,52 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       ),
     );
     if (busts) busts.scrollLeft = scrolled;
+  }
+
+  // The figure's card (1877 A, 16.12.2026): the figure in a frame with gold
+  // corners and the slots on both sides of it, so nothing covers it and no
+  // eye is needed to see it; under it the four combat values.
+  function heroCard(character) {
+    const side = (column) =>
+      h(
+        'div',
+        { class: 'slots slots--beside' },
+        state.content.slots.filter((slot) => slot.column === column).map((slot) => slotButton(slot, character.equipment[slot.id])),
+      );
+    // The forest, or the background bought in the Sklep Systemu, and over it
+    // the class's figure in the character's look; with a frame worn, both in
+    // its window, under the frame (cosmetics.js).
+    const portrait = h('div', { class: 'portrait portrait--hero' });
+    const layers = portraitLayers(characterLook(character), character.cosmetics);
+    portrait.classList.toggle('portrait--framed', layers.length > 1);
+    portrait.append(...layers);
+    return h(
+      'section',
+      { class: 'hero-card ornate', 'aria-label': t('Ekwipunek') },
+      h('div', { class: 'hero-doll' }, side('left'), h('div', { class: 'hero-portrait' }, portrait), side('right')),
+      heroValues(character),
+    );
+  }
+
+  // The combat values of the Statystyki (stats.js) in one strip, a tap away
+  // from them; none without them.
+  function heroValues(character) {
+    const combat = character.combat;
+    if (!combat) return null;
+    const values = [
+      // A break may come after the dash of a long damage range.
+      ['swords', t('Obrażenia'), combat.damage.replace('–', '–\u200b')],
+      ['shield', t('Redukcja obrażeń'), `${combat.reduction}%`],
+      ['spirit', t('Odporność na magię'), `${formatDecimal(combat.magicResist)}%`],
+      ['heart', t('Maks. HP'), formatNumber(combat.maxHp)],
+    ];
+    return h(
+      'a',
+      { class: 'hero-values', href: '#/postac/statystyki' },
+      values.map(([art, label, value]) =>
+        h('span', { class: 'hero-value' }, icon(art, { size: 18 }), h('span', { class: 'hero-value-label', text: label }), h('span', { class: 'hero-value-number', text: value })),
+      ),
+    );
   }
 
   function slotButton(slot, item) {
@@ -707,51 +721,36 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       text: `(${formatNumber(used)}/${formatNumber(capacity)})`,
     });
     if (selling) return saleSection(bag, count);
-    const tab = (id, label) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'segmented-option',
-          'aria-pressed': bagTab === id,
-          onClick: () => {
-            bagTab = id;
-            render();
-          },
-        },
-        label,
-      );
     const stacked = materials.reduce((sum, material) => sum + material.count, 0);
-    // The parts for the Warsztat have their own tab (the author: "Podzielić
+    // The parts for the Warsztat have their own pocket (the author: "Podzielić
     // na 3: Przedmioty, Materiały, Części").
     const parts = state.character.crafting.parts.filter((part) => part.count > 0);
     const partCount = parts.reduce((sum, part) => sum + part.count, 0);
-    // The herbs have their own tab after the parts (a player, 24.11.2026:
+    // The herbs have their own pocket after the parts (a player, 24.11.2026:
     // „rośliny na alchemie też powinny byc w innych zakładkach niż
     // przedmioty”) once Zielarstwo and Alchemia open, or while the character
     // has some; they take none of the bag's places (29.11.2026).
     const herbs = state.character.herbs ?? [];
     const herbCount = herbs.reduce((sum, herb) => sum + herb.count, 0);
     const showHerbs = herbCount > 0 || Boolean(state.character.professions?.gathering) || Boolean(state.character.professions?.brewing);
-    // The potions have their own tab after the herbs (#337, the author,
+    // The potions have their own pocket after the herbs (#337, the author,
     // 15.12.2026: „rozdzielamy jednak mikstury od reszty przedmiotów i
     // dostają one osobną zakładkę”) once Alchemia opens, or while the
     // character has some; they take none of the bag's places either.
     const potions = state.character.potions ?? [];
     const potionCount = potions.reduce((sum, potion) => sum + potion.count, 0);
     const showPotions = potionCount > 0 || Boolean(state.character.professions?.brewing);
-    // The gems and ores of Górnictwo have their own tab once it opens, or
+    // The gems and ores of Górnictwo have their own pocket once it opens, or
     // while the character has some.
     const minerals = state.character.minerals ?? [];
     const mineralCount = minerals.reduce((sum, mineral) => sum + mineral.count, 0);
     const showMinerals = mineralCount > 0 || Boolean(state.character.professions?.mining);
     // The Spiżarnia: the fish of Rybołówstwo (1057) and the crops of
-    // Rolnictwo (1058), its own tab once either opens, or while the
+    // Rolnictwo (1058), its own pocket once either opens, or while the
     // character has some.
     const pantry = state.character.pantry ?? [];
     const pantryCount = pantry.reduce((sum, good) => sum + good.count, 0);
     const showPantry = pantryCount > 0 || Boolean(state.character.professions?.fishing) || Boolean(state.character.professions?.farming) || Boolean(state.character.professions?.cooking);
-    const tabCount = 3 + (showHerbs ? 1 : 0) + (showPotions ? 1 : 0) + (showMinerals ? 1 : 0) + (showPantry ? 1 : 0);
     const grids = {
       items: () => [scrollsLine(), bag.length > 1 && sortRow('items'), itemsGrid(sortBag('items', bag), herbs.length > 0 || potions.length > 0)],
       materials: () => [materials.length > 1 && sortRow('materials'), materialsGrid(sortBag('materials', materials))],
@@ -762,27 +761,51 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       pantry: () => pantryGrid(pantry),
     };
     const hiddenTab = (bagTab === 'herbs' && !showHerbs) || (bagTab === 'potions' && !showPotions) || (bagTab === 'minerals' && !showMinerals) || (bagTab === 'pantry' && !showPantry);
+    const shown = hiddenTab ? 'items' : bagTab;
+    // The pockets (1878 A, 16.12.2026): what the bag holds in one row, each
+    // with its picture and how many, the chosen one named under them.
+    const pockets = [
+      ['items', t('Przedmioty'), h('img', { src: '/art/icons/space-backpack.png', alt: '', width: 32, height: 32, class: 'sprite sprite--item', draggable: 'false' }), used],
+      ['materials', t('Materiały'), materialSprite('material:unique'), stacked],
+      ['parts', t('Części'), materialIcon('scraps'), partCount],
+      showHerbs && ['herbs', t('Zioła'), herbSprite(herbs[0]?.id ?? 'nettle'), herbCount],
+      showPotions && ['potions', t('Mikstury'), potionSprite(potions[0]?.id ?? 'healing'), potionCount],
+      showMinerals && ['minerals', t('Minerały'), mineralSprite(minerals[0]?.id ?? 'quartz'), mineralCount],
+      showPantry && ['pantry', t('Spiżarnia'), pantrySprite(pantry[0]?.id ?? 'roach'), pantryCount],
+    ].filter(Boolean);
+    const pocket = ([id, label, art, amount]) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'bag-pocket',
+          'aria-pressed': shown === id,
+          'aria-label': `${label}: ${formatNumber(amount)}`,
+          onClick: () => {
+            bagTab = id;
+            render();
+          },
+        },
+        h('span', { class: 'bag-pocket-art', 'aria-hidden': 'true' }, art),
+        h('span', { class: 'bag-pocket-count', text: id === 'items' ? `${formatNumber(amount)}/${formatNumber(capacity)}` : formatCompact(amount) }),
+      );
     return h(
       'section',
-      { class: 'bag', 'aria-labelledby': 'bag-title' },
-      h(
-        'div',
-        { class: 'bag-head' },
-        h('h2', { class: 'section-title', id: 'bag-title' }, `${t('Plecak')} `, count),
-      ),
+      { class: 'bag bag--pack ornate', 'aria-labelledby': 'bag-title' },
+      h('div', { class: 'bag-head bag-head--meter' }, h('h2', { class: 'section-title', id: 'bag-title' }, `${t('Plecak')} `, count), bagMeter(used, capacity)),
       bagActions(bag),
-      h(
-        'div',
-        { class: `segmented bag-tabs${{ 4: ' bag-tabs--four', 5: ' bag-tabs--five', 6: ' bag-tabs--six', 7: ' bag-tabs--seven' }[tabCount] ?? ''}`, role: 'group', 'aria-label': t('Zawartość plecaka') },
-        tab('items', t('Przedmioty')),
-        tab('materials', stacked > 0 ? t('Materiały ({count})', { count: formatNumber(stacked) }) : t('Materiały')),
-        tab('parts', partCount > 0 ? t('Części ({count})', { count: formatNumber(partCount) }) : t('Części')),
-        showHerbs && tab('herbs', herbCount > 0 ? t('Zioła ({count})', { count: formatNumber(herbCount) }) : t('Zioła')),
-        showPotions && tab('potions', potionCount > 0 ? t('Mikstury ({count})', { count: formatNumber(potionCount) }) : t('Mikstury')),
-        showMinerals && tab('minerals', mineralCount > 0 ? t('Minerały ({count})', { count: formatNumber(mineralCount) }) : t('Minerały')),
-        showPantry && tab('pantry', pantryCount > 0 ? t('Spiżarnia ({count})', { count: formatNumber(pantryCount) }) : t('Spiżarnia')),
-      ),
-      (grids[hiddenTab ? 'items' : bagTab] ?? grids.items)(),
+      h('div', { class: 'bag-pockets', role: 'group', 'aria-label': t('Zawartość plecaka') }, pockets.map(pocket)),
+      h('p', { class: 'bag-pocket-caption', text: pockets.find(([id]) => id === shown)?.[1] ?? '' }),
+      (grids[shown] ?? grids.items)(),
+    );
+  }
+
+  // How full the bag is, a bar beside its title; red once full.
+  function bagMeter(used, capacity) {
+    return h(
+      'div',
+      { class: `bag-meter${used >= capacity ? ' bag-meter--full' : ''}`, role: 'img', 'aria-label': t('Zajęte miejsca: {used} z {capacity}', { used: formatNumber(used), capacity: formatNumber(capacity) }) },
+      h('span', { class: 'bag-meter-fill', vars: { '--fill': `${Math.min(100, (used / Math.max(1, capacity)) * 100)}%` } }),
     );
   }
 
@@ -908,7 +931,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     update();
     return h(
       'section',
-      { class: 'bag bag--sale', 'aria-labelledby': 'bag-title' },
+      { class: 'bag bag--sale bag--pack ornate', 'aria-labelledby': 'bag-title' },
       h('div', { class: 'bag-head' }, h('h2', { class: 'section-title', id: 'bag-title' }, `${t('Plecak')} `, count)),
       h('p', { class: 'bag-note', text: pick.hint }),
       bag.length > 1 && sortRow('items'),
