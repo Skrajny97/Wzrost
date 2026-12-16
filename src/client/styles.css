@@ -8116,17 +8116,14 @@ a.camp-level-button {
   text-transform: none;
 }
 
-/* The Warsztat's parts' exchange and the scrap dealer's counter (#330):
-   the buttons go under the part, so its name and counts keep the row's
-   width. On the narrowest phones "Wybierz ilość" (0.7.42) goes a line
-   lower rather than out of the card. */
-.part-exchange-row,
-.scrap-shop .shop-row {
+/* The Warsztat's parts' exchange (#330): the buttons go under the part,
+   so its name and counts keep the row's width. On the narrowest phones
+   "Wybierz ilość" (0.7.42) goes a line lower rather than out of the card. */
+.part-exchange-row {
   flex-wrap: wrap;
 }
 
-.part-exchange-row .shop-buttons,
-.scrap-shop .shop-buttons {
+.part-exchange-row .shop-buttons {
   flex-basis: 100%;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -8134,6 +8131,79 @@ a.camp-level-button {
 
 .scrap-shop {
   background: radial-gradient(ellipse at 50% 120%, rgba(190, 196, 186, 0.1), transparent 70%);
+}
+
+/* The scrap dealer's counter as tiles (#351): each part in its rarity's
+   frame, as in the bag, with its price by a coin under it; the part open
+   lit in the System's colour. A tile is as wide as its frame, the longest
+   price ("1467", divine parts) within it, so four fit in a row on the
+   narrowest phone. */
+.shop-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-tile {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 48px;
+}
+
+.shop-tile-pick {
+  cursor: pointer;
+}
+
+.shop-tile-pick[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--bg-deep),
+    0 0 0 4px var(--system),
+    0 0 14px color-mix(in srgb, var(--system) 45%, transparent);
+}
+
+.shop-tile-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* The part open under the tiles: its name, price and counts, the slider
+   and "Kup za". */
+.shop-pick {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.55);
+}
+
+.shop-pick .item-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.shop-pick .item-meta {
+  margin: 0;
+}
+
+.shop-pick .store-hint {
+  margin: 0;
+}
+
+@media (min-width: 700px) {
+  .shop-tiles {
+    gap: 12px 14px;
+  }
 }
 
 .shop-price {
@@ -27667,6 +27737,65 @@ button.core-socket:focus-visible {
 .core-resonance .small {
   margin: 0;
   font-size: 14px;
+}
+
+/* The simplified mode's Rdzeń (#341): the Moc the Rdzeń gives under its
+   sockets, the buttons of its two plans, each Artefakt's Moc and its traits
+   folded; the plans' sheets as „Załóż najlepsze”'s (.best-pick). */
+.core-power,
+.core-artifact-power {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.core-power {
+  text-align: center;
+}
+
+.core-power .simple-change,
+.core-artifact-power .simple-change,
+.best-pick > .simple-change {
+  font-size: inherit;
+}
+
+.core-artifact-next {
+  font-weight: 400;
+}
+
+.core-best {
+  display: grid;
+  gap: 6px;
+}
+
+@media (min-width: 600px) {
+  .core-best {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+.core-best .button--small {
+  white-space: normal;
+}
+
+.core-artifact > .core-ability {
+  margin: 0;
+}
+
+.core-artifact .simple-more {
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.core-numbers .simple-more {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.core-numbers .core-resonance,
+.core-numbers .core-effects {
+  display: grid;
+  gap: 8px;
 }
 
 /* "Nowi kandydaci" under the Karczma's candidates (890 B): the button and

@@ -89,6 +89,7 @@ export * from './towers.js';
 export * from './portals.js';
 export * from './labyrinth.js';
 export * from './core.js';
+export * from './core-power.js';
 export * from './cards.js';
 export * from './card-collection.js';
 export * from './card-residents.js';

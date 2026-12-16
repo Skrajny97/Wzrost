@@ -95,9 +95,20 @@ export const weaponSpell = (unit, balance) => (unit.weapon?.category === 'magica
  * @returns {number}
  */
 export function powerOf(values, content) {
+  return Math.round(exactPower(values, content));
+}
+
+// The Moc before it is rounded, for what changes it by less than a whole
+// (the Rdzeń's Artefakty and their upgrades, core-power.js).
+/**
+ * @param {Parameters<typeof powerOf>[0]} values
+ * @param {Content} content
+ * @returns {number}
+ */
+export function exactPower(values, content) {
   const attack = values.damage * (1 + values.crit * (content.balance.combat.critMultiplier - 1)) * values.speed * values.skillPower * (values.spell ?? 1);
   const taken = Math.max(0.05, 0.5 * (1 - values.reduction) * (1 - values.dodge) + 0.5 * (1 - values.magicResist));
-  return Math.round(Math.sqrt((attack * values.maxHp) / taken));
+  return Math.sqrt((attack * values.maxHp) / taken);
 }
 
 // The gear as Moc counts it: every item's numbers final (its upgrade,
