@@ -227,6 +227,7 @@
       "slowerMaterials": "material prices rise with level {percent}% more slowly",
       "premium": "pays {percent}% more than the scrap dealer",
       "hire": "hiring {percent}% cheaper",
+      "mount": "your mount shortens explorations by an extra {percent}%",
       "present": "a gift every week"
     }
   },

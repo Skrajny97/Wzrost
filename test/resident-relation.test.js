@@ -72,13 +72,22 @@ describe('the relation with a resident in the engine', () => {
   });
 
   test('a next standing that changes nothing: the line names the nearest one that does, or there is none', () => {
-    for (const resident of ['headman', 'hermit', 'groom']) {
+    for (const resident of ['headman', 'hermit']) {
       for (const points of [0, 50, 260, 700, 1399]) assert.equal(line(resident, points), 'Przyjaciel: podarek raz w tygodniu', `${resident} ${points}`);
     }
     // A resident with nothing at any standing: the bar and the points alone.
     const giftless = withSettlement((settlement) => ({ gifts: { ...settlement.gifts, residents: settlement.gifts.residents.filter((one) => one.resident !== 'hermit') } }));
     assert.deepEqual(residentRelation('hermit', 260, giftless), { points: 260, next: 700, line: null });
     assert.equal(residentRelation('hermit', 1400, giftless).line, 'Przyjaciel: najwyższy stopień');
+  });
+
+  // The author, 16.12.2026 (#394): each standing with Mirosław strengthens the mount by 1%.
+  test("Mirosław: each standing adds 1% to the mount's share, and the friend's present with the last", () => {
+    assert.equal(line('groom', 0), `${name('acquaintance')}: wierzchowiec skraca wyprawy o dodatkowe 1%`);
+    assert.equal(line('groom', 50), `${name('regular')}: wierzchowiec skraca wyprawy o dodatkowe 2%`);
+    assert.equal(line('groom', 260), `${name('trusted')}: wierzchowiec skraca wyprawy o dodatkowe 3%`);
+    assert.equal(line('groom', 700), `${name('friend')}: wierzchowiec skraca wyprawy o dodatkowe 4% i podarek raz w tygodniu`);
+    assert.equal(line('groom', 1400), `${name('friend')}: najwyższy stopień`);
   });
 
   test('Zbylut, Gościwit and Żelisław: the werbunek against the stranger\'s price, the discount to a tenth, the smith\'s rarity', () => {
@@ -124,6 +133,7 @@ describe('the relation with a resident in the engine', () => {
     assert.equal(residentRelation('merchant', 0, en).line, 'Acquaintance: goods 2.5% cheaper and material prices rise with level 15% more slowly');
     assert.equal(residentRelation('enchantress', 50, en).line, 'Trusted: 3 new affixes to choose from and Stars');
     assert.equal(residentRelation('headman', 0, en).line, 'Friend: a gift every week');
+    assert.equal(residentRelation('groom', 0, en).line, 'Acquaintance: your mount shortens explorations by an extra 1%');
     assert.equal(residentRelation('tanner', 260, en).line, 'Trusted: materials for sale up to the “epic” rarity, goods 7.5% cheaper, prices rise with level 40% more slowly and pays 25% more than the scrap dealer');
     assert.match(residentRelation('tanner', 700, en).line, /^Friend: legendary materials for sale \(up to 5 pieces a day\), /);
     assert.equal(residentRelation('herbalist', 1400, en).line, 'Friend: the highest standing');

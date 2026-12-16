@@ -3,12 +3,13 @@
 // shortens the wait of every exploration of the character's own by 5, 10 or
 // 15%, while the length chosen stays what the exploration is: its rewards,
 // XP and the report's minutes. Not a Szybkie Polowanie, which is over as it
-// starts.
+// starts. The relation with Mirosław strengthens the mount (the author,
+// 16.12.2026, #394): 1% more for each standing above the first.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { huntWait, mountBlock, mountOf, mountPrice, mountStage, mountView, standingOf } from '../src/engine/index.js';
+import { huntWait, mountBlock, mountOf, mountPrice, mountStage, mountView, relationShare, relationShorter, standingOf } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -65,6 +66,31 @@ describe('the Stajnia in the engine', () => {
     assert.deepEqual(mountView({ mount: 1 }, content), { stage: 1, id: 'pony', name: stable.mounts[0].name, shorter: 0.05 });
   });
 
+  // The author, 16.12.2026 (#394): „Niech zwiększanie relacji z Mirosławem -
+  // koniuszym w Stajni wzmacnia naszego wierzchowca i daje dodatkowy 1%
+  // skrócenia wyprawy za każdy stopień relacji.”
+  test('each standing of the relation with Mirosław above the first adds 1% to the mount, and nothing without one', () => {
+    assert.equal(stable.relationShorter, 0.01);
+    assert.deepEqual(
+      content.settlement.standings.map((standing) => relationShare(standing.points, content)),
+      [0, 0.01, 0.02, 0.03, 0.04],
+    );
+    assert.equal(relationShare(99999, content), 0.04);
+    assert.equal(relationShare(249, content), 0.01);
+    assert.equal(relationShorter({ relations: { [stable.resident]: 700 } }, content), 0.03);
+    assert.equal(relationShorter({ relations: { headman: 1400 } }, content), 0);
+    assert.equal(relationShorter(null, content), 0);
+    // The mount's share and the relation's together, and each apart.
+    assert.deepEqual(mountView({ mount: 1, relations: { [stable.resident]: 50 } }, content), { stage: 1, id: 'pony', name: stable.mounts[0].name, shorter: 0.06, own: 0.05, relation: 0.01 });
+    assert.equal(mountView({ mount: 3, relations: { [stable.resident]: 1400 } }, content).shorter, 0.19);
+    assert.equal(mountView({ relations: { [stable.resident]: 1400 } }, content), null);
+    // An hour with the Kuc and Mirosław a Przyjaciel: 9% shorter, 54 min 36 s;
+    // without a mount the relation shortens nothing.
+    assert.equal(huntWait(60, 1, content, 0, 0.04), 54 * MINUTE + 36000);
+    assert.equal(huntWait(60, 0, content, 0, 0.04), 60 * MINUTE);
+    assert.equal(huntWait(60, 2, content, 0, 0.03), 52 * MINUTE + 12000);
+  });
+
   // The author, 2.12.2026: „zwiększ po prostu cenę najdroższego konia i
   // średniego i pozwól kupować z pominięciem poprzedniego etapu”.
   test('any stage above the one owned can be bought at once, for its price less the mount owned, each from its level', () => {
@@ -108,6 +134,17 @@ describe('the Stajnia through the API', () => {
   test('the stages are bought from their levels, for their price less the mount owned, the higher in place of the lower', async () => {
     const view = (await call('GET', '/api/settlement', { cookie })).data.settlement;
     assert.equal(view.stable.stage, 0);
+    // Each mount with the share it would give: its own, and the 1% of the
+    // relation the purchase raises to Znajomy (#394).
+    assert.deepEqual([view.stable.groom, view.stable.step], ['Mirosław', 0.01]);
+    assert.deepEqual(
+      view.stable.mounts.map(({ shorter, own, relation }) => [shorter, own, relation]),
+      [
+        [0.06, 0.05, 0.01],
+        [0.11, 0.1, 0.01],
+        [0.16, 0.15, 0.01],
+      ],
+    );
     assert.deepEqual(
       view.stable.mounts.map(({ stage, gold, price, level }) => [stage, gold, price, level]),
       [
@@ -126,7 +163,8 @@ describe('the Stajnia through the API', () => {
     assert.equal(first.status, 200);
     assert.equal(first.data.character.gold, 0);
     assert.equal(first.data.settlement.stable.stage, 1);
-    assert.deepEqual(first.data.character.mount, { stage: 1, id: 'pony', name: stable.mounts[0].name, shorter: 0.05 });
+    assert.deepEqual(first.data.character.mount, { stage: 1, id: 'pony', name: stable.mounts[0].name, shorter: 0.06, own: 0.05, relation: 0.01 });
+    assert.equal(first.data.bought.shorter, 0.06);
     // Mirosław's relation grows with each mount bought, and his greeting
     // with it; no brotherhood's reputation does.
     const groom = first.data.settlement.residents.find((resident) => resident.id === stable.resident);
@@ -181,8 +219,8 @@ describe('the Stajnia through the API', () => {
     assert.equal(start.status, 201);
     const { activity } = start.data.character;
     assert.equal(activity.minutes, 30);
-    // 30 minutes less 5%: 28 minutes 30 seconds.
-    assert.equal(activity.endsAt - activity.startedAt, 28 * MINUTE + 30000);
+    // 30 minutes less 6% (the Kuc's 5% and 1% of Mirosław as a Znajomy, #394): 28 minutes 12 seconds.
+    assert.equal(activity.endsAt - activity.startedAt, 28 * MINUTE + 12000);
     const row = await (await db()).prepare('SELECT minutes, started_at, ends_at FROM activities').first();
     assert.equal(row.minutes, 30);
     // The time passes (start and end move together), and the report is of 30 minutes.
@@ -190,11 +228,31 @@ describe('the Stajnia through the API', () => {
     const claim = await call('POST', '/api/hunts/claim', { cookie });
     assert.equal(claim.status, 200);
     assert.equal(claim.data.report.minutes, 30);
-    assert.equal(claim.data.report.endsAt - claim.data.report.startedAt, 28 * MINUTE + 30000);
+    assert.equal(claim.data.report.endsAt - claim.data.report.startedAt, 28 * MINUTE + 12000);
     const summary = JSON.parse((await (await db()).prepare('SELECT summary FROM reports ORDER BY id DESC').first()).summary);
     assert.equal(summary.minutes, 30);
     // The claim keeps the mount.
     assert.equal((await stored()).mount, 1);
+  });
+
+  test('Mirosław as a Przyjaciel: the Kuc shortens by 9%, on the Stajnia and on the trip alike', async () => {
+    await set('gold = 2500');
+    assert.equal((await buy(1)).status, 200);
+    await call('POST', '/api/test/settlement', { cookie, body: { action: 'standing', standing: 'friend' } });
+    const view = (await call('GET', '/api/settlement', { cookie })).data.settlement.stable;
+    assert.deepEqual(
+      view.mounts.map(({ shorter, relation }) => [shorter, relation]),
+      [
+        [0.09, 0.04],
+        [0.14, 0.04],
+        [0.19, 0.04],
+      ],
+    );
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.mount.shorter, 0.09);
+    const start = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 30 } });
+    assert.equal(start.status, 201);
+    // 30 minutes less 9%: 27 minutes 18 seconds.
+    assert.equal(start.data.character.activity.endsAt - start.data.character.activity.startedAt, 27 * MINUTE + 18000);
   });
 
   test('the full length without a mount, and a Szybkie Polowanie stays as it was with one', async () => {

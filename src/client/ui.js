@@ -361,6 +361,10 @@ export function rerollDie({ label, rerolls, reroll, className = '' }) {
   );
 }
 
+// A bar's numbers too long to show whole ("1234567 / 9876543"): a
+// percentage instead.
+export const meterTooLong = (current, total) => `${current} / ${total}`.length > 15;
+
 export function meter({ label, value, max, kind }) {
   const fill = h('div', { class: 'meter-fill' });
   const text = h('span', { class: 'meter-value' });
@@ -370,11 +374,13 @@ export function meter({ label, value, max, kind }) {
     h('div', { class: 'meter-label' }, h('span', { text: label }), text),
     h('div', { class: 'meter-track' }, fill),
   );
-  // Long numbers (XP later on) are shown as a percentage, so the bar stays readable.
-  const set = (current, total) => {
+  // Long numbers (XP later on) are shown as a percentage, so the bar stays
+  // readable; `percent` sets the form for a bar shown beside another in the
+  // same one (the top bar's two XP bars, layout.js).
+  const set = (current, total, { percent = meterTooLong(current, total) } = {}) => {
     const share = total > 0 ? Math.max(0, Math.min(1, current / total)) : 0;
     const exact = `${current} / ${total}`;
-    text.textContent = exact.length > 15 ? `${Math.floor(share * 100)}%` : exact;
+    text.textContent = percent ? `${Math.floor(share * 100)}%` : exact;
     element.title = exact;
     fill.style.width = `${share * 100}%`;
   };

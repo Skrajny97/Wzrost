@@ -42,13 +42,15 @@ describe('registration', () => {
       password: 'tajnehaslo1',
     });
     assert.equal(status, 201);
-    assert.deepEqual(Object.keys(data.user).sort(), ['accountName', 'accountNameFrom', 'accountNameHint', 'ageRequired', 'author', 'createdAt', 'discord', 'discordRewarded', 'email', 'emailConfirmed', 'emailRequired', 'google', 'login', 'password', 'skipTutorials', 'testMode', 'tutorialTests']);
+    assert.deepEqual(Object.keys(data.user).sort(), ['accountName', 'accountNameFrom', 'accountNameHint', 'ageRequired', 'author', 'createdAt', 'discord', 'discordRewarded', 'email', 'emailConfirmed', 'emailRequired', 'google', 'login', 'password', 'ratingAsk', 'skipTutorials', 'testMode', 'tutorialTests']);
     // No Discord account linked for the draws yet, nor its Punkty Systemu
     // (discord.js).
     assert.equal(data.user.discord, null);
     assert.equal(data.user.discordRewarded, false);
     // No account name yet, the chat's hint to come (832 A, names.js).
     assert.deepEqual([data.user.accountName, data.user.accountNameFrom, data.user.accountNameHint], [null, 0, true]);
+    // To be asked once for a rating in the Sklep Play (#396, rating.js).
+    assert.equal(data.user.ratingAsk, true);
     // A password to change in the Ustawienia (838 A, password.js).
     assert.equal(data.user.password, true);
     assert.equal(data.user.author, false);

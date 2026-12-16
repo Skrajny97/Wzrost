@@ -124,6 +124,7 @@
       "slowerMaterials": "ceny materiałów rosną z poziomem o {percent}% wolniej",
       "premium": "płaci o {percent}% więcej niż złomiarz",
       "hire": "werbunek {percent}% taniej",
+      "mount": "wierzchowiec skraca wyprawy o dodatkowe {percent}%",
       "present": "podarek raz w tygodniu"
     }
   },
@@ -281,6 +282,7 @@
   "stable": {
     "resident": "groom",
     "relationGain": 50,
+    "relationShorter": 0.01,
     "mounts": [
       { "id": "pony", "name": "Kuc", "description": "Krępy i cierpliwy. Nie wygra wyścigu, ale nie zgubi ścieżki.", "shorter": 0.05, "gold": 2500, "level": 20 },
       { "id": "horse", "name": "Koń wierzchowy", "description": "Wytrwały gniadosz z Rozstajów. Idzie cały dzień bez postoju.", "shorter": 0.1, "gold": 32500, "level": 50 },

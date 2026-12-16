@@ -44,7 +44,7 @@
       "hint": "The System Collector collects the resources from the store as they come.",
       "herbHint": "The System Collector collects the herbs from the beds as they grow.",
       "owned": "You already have the System Collector.",
-      "noGold": "Not enough gold for the System Collector."
+      "noPoints": "Not enough System Points for the System Collector."
     }
   },
   "chest": {

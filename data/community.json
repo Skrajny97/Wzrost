@@ -175,5 +175,17 @@
       "partLost": "przepadł",
       "listed": "Wspólny raport · odebrany przez: {name}"
     }
+  },
+  "rating": {
+    "$comment": "Prośba o ocenę gry w Sklepie Play (#396, src/client/rating.js; autor 16.12.2026: „Dodaj prośbę o ocenę aplikacji w Sklepie Play jednorazowo”, „Niech prośba wyświetli się raz przy wejściu do gry i później nie wyświetla się sama, tylko może być aktywowana z pozycji Ustawień. Do tego niech przenosi od razu na sklep Play do oceny.”, „Jeśli zasady Google Play zabraniają nagród to wyświetl tylko jednorazowo prośbę o ocenę każdemu graczowi po wbiciu 20 lvlu.” i „Oczywiście każdemu graczowi, który korzysta z aplikacji ze Sklepu Play”). Zasady Google Play zabraniają nagród za oceny, więc prośba nic nie daje. level: od którego poziomu postaci gra prosi o ocenę, raz na konto, przy wejściu do gry w aplikacji ze Sklepu Play. texts: title, text, rate (przycisk do Sklepu Play), later (zamyka okno), hint (gdzie ocenić później), row (wiersz w Ustawieniach, tylko w aplikacji ze Sklepu Play). Bez pytania, czy gra się podoba: Google prosi, żeby przed prośbą o ocenę o nic nie pytać.",
+    "level": 20,
+    "texts": {
+      "title": "Oceń Insight w Sklepie Play",
+      "text": "Zostaw ocenę i kilka słów o grze w Sklepie Play. Pomożesz w ten sposób innym graczom znaleźć Insight.",
+      "rate": "Oceń w Sklepie Play",
+      "later": "Nie teraz",
+      "hint": "Grę ocenisz też później w Ustawieniach.",
+      "row": "Ocena gry"
+    }
   }
 }

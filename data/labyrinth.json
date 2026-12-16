@@ -65,6 +65,7 @@
   "spring": { "heal": 0.35 },
   "merchant": { "heal": 0.5, "healMinutes": 30, "blessingMinutes": 60 },
   "reset": { "perDay": 1 },
+  "walk": { "wholeFrom": 100, "blessings": ["breath", "common-cause", "vigour", "stone-skin", "blood-tithe", "might", "ward", "care", "shoulder", "mist", "keen-eye", "light-step", "first-blood"], "healBelow": 0.6 },
   "rewards": { "eliteGoldMinutes": 10, "treasureGoldMinutes": 15 },
   "reportsKept": 40,
   "blessings": [

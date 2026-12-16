@@ -51,7 +51,7 @@ import {
 } from '../state.js';
 import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
-import { formatWait, stableNote } from '../stable.js';
+import { formatWait, stableNote, stableWait } from '../stable.js';
 import { confirmAction, lockLabel, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { simpleMode } from '../power.js';
 import { openEvent } from '../event.js';
@@ -480,6 +480,10 @@ export function mountCombat(container, { params, navigate }) {
   let shownSkip = null;
   // "Przewiń" for the exploration or the rest on the screen, kept right every second.
   let skipper = null;
+  // The clock time a trip set out now would end at, under the length on a
+  // place's screen (#395), kept right every second while it is there: the
+  // function that shows it, or null.
+  let endClock = null;
   // The Wieści z wyprawy of the exploration on the screen (hunt-news.js),
   // asked again every second once due.
   let news = null;
@@ -1775,10 +1779,21 @@ export function mountCombat(container, { params, navigate }) {
     const kind = h('span', { class: 'duration-kind' });
     // With the Stajnia's mount the wait is shorter than the length (327 A),
     // on a Drużyna's trip too since 1.12.2026: the character's own mount.
-    const riding = character.mount ? h('p', { class: 'duration-lock duration-mount' }) : null;
-    const showRide = () => {
-      if (riding) riding.textContent = stableNote(minutes, character.mount);
+    // Beside it, or alone without one, the clock time the trip would end at
+    // if it set out now (a player's idea, 16.12.2026, #395: „o której
+    // dokładnie skończy się wyprawa”), by the device's own clock and
+    // calendar, „jutro” on the next day; it follows the clock while the
+    // screen stays open.
+    const riding = h('p', { class: `duration-lock duration-end${character.mount ? ' duration-mount' : ''}` });
+    const showRide = (now = serverNow()) => {
+      const end = new Date(now + (character.mount ? stableWait(minutes, character.mount) : minutes * 60000));
+      const time = timeFormat.format(end);
+      const moment = end.toDateString() === new Date(now).toDateString() ? t('o {time}', { time }) : t('jutro o {time}', { time });
+      const text = character.mount ? t('{ride} · koniec {moment}', { ride: stableNote(minutes, character.mount), moment }) : t('Koniec wyprawy {moment}', { moment });
+      if (riding.textContent !== text) riding.textContent = text;
     };
+    // Gone with the place's screen: tick lets it go.
+    endClock = (now) => (riding.isConnected ? showRide(now) : (endClock = null));
     const slider = h('input', {
       type: 'range',
       class: 'duration-slider',
@@ -2226,6 +2241,7 @@ export function mountCombat(container, { params, navigate }) {
       return;
     }
     skipper?.update(now);
+    endClock?.(now);
     if (!activity) {
       loadOptions();
       // A member of a Drużyna on a place's screen: its box asked again now

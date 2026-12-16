@@ -5,25 +5,46 @@
 // in hunts.js). The stage is kept in the character's Osada (`mount` in
 // characters.settlement, settlementOf), so it needs no table of its own.
 // Each mount bought raises the relation with Mirosław; the Stajnia gives no
-// brotherhood's reputation (the author named none).
+// brotherhood's reputation (the author named none). Each standing of that
+// relation above the first strengthens the mount (#394, relationShare).
 
-import { mountBlock, mountOf, mountPrice, mountStage } from '../engine/index.js';
+import { mountBlock, mountOf, mountPrice, mountStage, mountView, relationShare } from '../engine/index.js';
 import { content } from './content.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { ApiError, json, readJson } from './http.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 
 // The Stajnia for the page: the stage of the character's mount (0 for
-// none) and every mount with its stage, name, words, share of the wait, price
-// and level, and above the character's what it costs this character
-// (`price`: less its mount, mountPrice).
+// none), the koniuszy's name (`groom`) and what each standing of the
+// relation with him adds (`step`), and every mount with its stage, name,
+// words, price and level, and above the character's what it costs this
+// character (`price`: less its mount, mountPrice). A mount's `shorter` is
+// the whole share it would shorten the wait by with this character: its
+// own (`own`) and the relation's (`relation`, #394), for the one it has at
+// the relation it has, and for one above at the relation the purchase
+// raises; one below is the mount's own.
 export function stableView(stored) {
-  const { stable } = content().settlement;
+  const { stable, residents } = content().settlement;
   if (!stable) return null;
   const stage = mountStage(stored, content());
+  const points = stored.relations?.[stable.resident] ?? 0;
+  const now = relationShare(points, content());
+  const after = relationShare(points + stable.relationGain, content());
   return {
     stage,
-    mounts: stable.mounts.map((mount, index) => ({ stage: index + 1, ...mount, ...(index + 1 > stage && { price: mountPrice(index + 1, stage, content()) }) })),
+    groom: residents.find((resident) => resident.id === stable.resident)?.name ?? '',
+    step: stable.relationShorter ?? 0,
+    mounts: stable.mounts.map((mount, index) => {
+      const relation = index + 1 === stage ? now : index + 1 > stage ? after : 0;
+      return {
+        stage: index + 1,
+        ...mount,
+        shorter: Math.round((mount.shorter + relation) * 10000) / 10000,
+        own: mount.shorter,
+        relation,
+        ...(index + 1 > stage && { price: mountPrice(index + 1, stage, content()) }),
+      };
+    }),
   };
 }
 
@@ -55,7 +76,7 @@ export async function buyMount(context) {
   if (result.meta.changes !== 1) throw new ApiError(409, 'character_changed', 'Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
   const after = await loadPlayer(db, session.userId);
   return json({
-    bought: { stage: body.stage, name: mount.name, shorter: mount.shorter, gold: price },
+    bought: { stage: body.stage, name: mount.name, shorter: mountView(next, content())?.shorter ?? mount.shorter, gold: price },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
   });

@@ -80,6 +80,7 @@ import { offerPointsReset, openEvolutionTests } from './evolution.js';
 import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
 import { discordLinkRow, discordRow, offerDiscordLink, offerDiscordReward, takeDiscordLink } from './discord.js';
+import { offerRating, ratingRow } from './rating.js';
 import { socialRows } from './social.js';
 import { closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
@@ -510,6 +511,10 @@ function openGame() {
     // game's bot on Discord, once (discord.js).
     offerDiscordReward();
     offerDiscordLink();
+    // The request to rate the game in the Sklep Play, once, at an entry with
+    // a character of level 20 or more, after the windows above (#396,
+    // rating.js).
+    offerRating();
     // A minute with the game on the screen (993 A, play-time.js).
     watchPlayTime();
   }, 1000);
@@ -1193,6 +1198,9 @@ function openSettings() {
       discordLinkRow(),
       // The game's Facebook, TikTok and Wattpad, right below (social.js).
       socialRows(),
+      // "Ocena gry": the game's page in the Sklep Play, in the app from it
+      // (#396, rating.js).
+      ratingRow(),
       musicRows(),
       volumeRow('effects-volume', t('Efekty dźwiękowe'), effectsVolume(), setEffectsVolume, () => playSound('system')),
       h('div', { class: 'status-row' }, h('dt', { id: 'voice-label', text: t('Głos narratora') }), h('dd', {}, voiceSwitch('voice-label'))),

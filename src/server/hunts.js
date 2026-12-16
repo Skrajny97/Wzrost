@@ -81,7 +81,7 @@ import {
   yardClassXp,
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
-import { huntWait, mountStage } from '../engine/stable.js';
+import { huntWait, mountStage, relationShorter } from '../engine/stable.js';
 import { finishBrewing } from './brewing.js';
 import { content } from './content.js';
 import {
@@ -777,9 +777,11 @@ export async function beginHunt(
   // Błyskawiczne polowanie, over as they start. A Drużyna's trip takes the
   // stage the party code gives (`mount`: the character's own since
   // 1.12.2026, the slowest of those who went before), and without one goes
-  // the full length.
+  // the full length. With a mount, the character's relation with Mirosław
+  // adds its share (#394, relationShorter): its own on a trip too, as the
+  // mount is.
   const stage = quick ? 0 : (mount ?? (crew ? 0 : mountStage(kept, content())));
-  const endsAt = startsAt + huntWait(minutes, stage, content(), haste);
+  const endsAt = startsAt + huntWait(minutes, stage, content(), haste, stage > 0 ? relationShorter(kept, content()) : 0);
 
   // The Ołtarz's blessing of the day, for its first fights (fortress.js): on
   // an exploration of its own and on a trip with the copies of the others,

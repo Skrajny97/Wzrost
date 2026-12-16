@@ -699,6 +699,10 @@ export function publicContent() {
       party: {
         texts: (({ notLeader: _notLeader, self: _self, led: _led, ...shown }) => shown)(game.community.party.texts),
       },
+      // The request to rate the game in the Sklep Play (#396,
+      // src/client/rating.js): the character's level it comes from, and its
+      // words.
+      rating: { level: game.community.rating.level, texts: game.community.rating.texts },
     },
   };
 }

@@ -123,6 +123,17 @@ const blessingView = (id) => {
   return blessing ? { id, name: blessing.name, text: blessing.text } : null;
 };
 
+// „Idź dalej sam” as the page needs it (labyrinth-walk.js): whether it goes
+// through the whole Labirynt, from the character's level walk.wholeFrom
+// (#391, the author, 16.12.2026), the blessings it takes first, best first,
+// without the companions' own when no companion goes, and the share of the
+// maximum HP below which it buys the merchant's healing.
+function walkRules(level, companions) {
+  const walk = rules().walk;
+  const forParty = (id) => companions.length > 0 || blessingRules(id, content())?.target !== 'companions';
+  return { whole: level >= walk.wholeFrom, from: walk.wholeFrom, blessings: walk.blessings.filter(forParty), healBelow: walk.healBelow };
+}
+
 // The creatures waiting in a room of the map for the character (the page
 // names them before the room is entered).
 function foesOf(state, row, room, type) {
@@ -234,6 +245,7 @@ function labyrinthView(player, state, now, waiting = 0) {
     // After a fight lost: the tries left today to start again, for free.
     reset: state.over === 'fainted' ? { left: resetsLeft(state, content()) } : null,
     rooms: rules().rooms.map((room) => roomView(room.id)),
+    walk: walkRules(character.level, companions),
   };
 }
 

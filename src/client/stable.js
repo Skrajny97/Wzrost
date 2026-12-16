@@ -4,6 +4,8 @@
 // screen. The wait is counted as the server counts it (huntWait in
 // src/engine/stable.js): the length less the mount's share, to the whole
 // second. Only the wait is shorter; the rewards stay those of the length.
+// A mount's share (`shorter`) is the whole one: its own and what the
+// relation with Mirosław adds (#394), as the server gives it.
 
 import { mountArt } from './art.js';
 import { h } from './dom.js';
@@ -12,8 +14,8 @@ import { t } from './i18n.js';
 import { call, state } from './state.js';
 import { confirmAction, howItWorks, toast, withButton } from './ui.js';
 
-// The wait of an exploration of `minutes` with `mount` ({ shorter }), in
-// milliseconds; the full length without one.
+// The wait of an exploration of `minutes` with `mount` ({ shorter }, the
+// whole share), in milliseconds; the full length without one.
 export const stableWait = (minutes, mount) => Math.round(minutes * 60 * (1 - (mount?.shorter ?? 0))) * 1000;
 
 // A wait as "27 min", "28 min 30 s", "1 h 54 min" or "57 s".
@@ -36,9 +38,11 @@ const percent = (share) => `${Math.round(share * 100)}%`;
 // character has marked. Any one above it can be bought at once (the author,
 // 2.12.2026: „pozwól kupować z pominięciem poprzedniego etapu”), for its
 // price less the character's mount (`price`, mountPrice in the engine), and
-// its button says what is missing. `apply` takes the server's answer, as
-// the Osada's other places do.
-export function stableCard({ stage, mounts }, apply) {
+// its button says what is missing. A share is the whole one, with what the
+// relation with the koniuszy adds (`relation`, #394) said apart, and
+// „Jak to działa?” says what each standing of it adds (`step`). `apply`
+// takes the server's answer, as the Osada's other places do.
+export function stableCard({ stage, step = 0, mounts }, apply) {
   const { level, gold } = state.character;
   // What a mount costs this character, as the server counts it.
   const priceOf = (mount) => mount.price ?? mount.gold;
@@ -89,11 +93,15 @@ export function stableCard({ stage, mounts }, apply) {
     h('h2', { class: 'section-title', text: t('Wierzchowce') }),
     // All under "Jak to działa?" (the author: "Zdanie nad jak to działa
     // ładujemy pod jak to działa, a ostatnie o Szybkim Polowaniu wywalamy").
-    howItWorks(null, [
-      t('Wierzchowiec zostaje na stałe i skraca czekanie na koniec każdej wyprawy.'),
-      t('Nagrody, doświadczenie i walki są jak za pełny czas wyprawy.'),
-      t('Lepszego wierzchowca kupisz od razu, bez słabszych. Lepszy zastępuje słabszego, a koniuszy bierze Twojego w rozliczeniu.'),
-    ]),
+    howItWorks(
+      null,
+      [
+        t('Wierzchowiec zostaje na stałe i skraca czekanie na koniec każdej wyprawy.'),
+        t('Nagrody, doświadczenie i walki są jak za pełny czas wyprawy.'),
+        t('Lepszego wierzchowca kupisz od razu, bez słabszych. Lepszy zastępuje słabszego, a koniuszy bierze Twojego w rozliczeniu.'),
+        step > 0 && t('Każdy stopień relacji z koniuszym skraca wyprawy z wierzchowcem o dodatkowy {percent}.', { percent: percent(step) }),
+      ].filter(Boolean),
+    ),
     h(
       'ul',
       { class: 'settlement-goods' },
@@ -107,6 +115,7 @@ export function stableCard({ stage, mounts }, apply) {
           h('p', {}, h('strong', { text: mount.name }), mount.stage === stage && [' ', h('span', { class: 'chip chip--success', text: t('Twój') })]),
           h('p', { class: 'muted', text: mount.description }),
           h('p', { text: t('Wyprawy krótsze o {percent}: godzinna trwa {time}.', { percent: percent(mount.shorter), time: formatWait(stableWait(60, mount)) }) }),
+          mount.relation > 0 && h('p', { class: 'muted', text: t('W tym {percent} za relację z koniuszym.', { percent: percent(mount.relation) }) }),
           status(mount),
         ),
       ),

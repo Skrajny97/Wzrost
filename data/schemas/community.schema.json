@@ -4,7 +4,7 @@
   "description": "Działy listy rozwijanej Społeczności, Ranking postaci, Znajomi, codzienny Upominek (src/server/community.js) link zaproszenia na serwer Discord (src/client/discord.js) oraz Facebook, TikTok, Wattpad i wiki graczy (src/client/social.js) i słowa Drużyny (src/server/parties.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["sections", "ranking", "friends", "gift", "trade", "referral", "discord", "social", "party"],
+  "required": ["sections", "ranking", "friends", "gift", "trade", "referral", "discord", "social", "party", "rating"],
   "properties": {
     "$comment": { "type": "string" },
     "sections": {
@@ -210,6 +210,29 @@
                 "announceWeekly": { "type": "string", "minLength": 1 }
               }
             }
+          }
+        }
+      }
+    },
+    "rating": {
+      "description": "Prośba o ocenę gry w Sklepie Play (#396): od którego poziomu postaci gra prosi o nią raz na konto, przy wejściu do gry w aplikacji ze Sklepu Play, i jej słowa (okno i wiersz w Ustawieniach). Bez nagrody: zasady Google Play zabraniają nagród za oceny.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "level": { "type": "integer", "minimum": 1 },
+        "texts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "text", "rate", "later", "hint", "row"],
+          "properties": {
+            "title": { "type": "string", "minLength": 1 },
+            "text": { "type": "string", "minLength": 1 },
+            "rate": { "type": "string", "minLength": 1 },
+            "later": { "type": "string", "minLength": 1 },
+            "hint": { "type": "string", "minLength": 1 },
+            "row": { "type": "string", "minLength": 1 }
           }
         }
       }
