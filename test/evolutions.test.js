@@ -132,6 +132,17 @@ describe('class evolutions in fights', () => {
           assert.doesNotMatch(event.text, /undefined|NaN|\{\w+\}/, `${evolution.id}: ${event.text}`);
         }
       }
+      // A summon or a mark waits while one plain blow fells the last foe
+      // (useSkill, the skills' audit of 16.12.2026), and these foes fall to
+      // one blow soon: the Stwórca Żywiołów called its Żywiołak in 9 of 40
+      // such fights, 8 times at a foe its next blow felled. A skill not seen
+      // yet goes once more against a sturdy foe.
+      if (evolution.skills.some((skill) => !used.has(skill) && content.skillsById[skill].kind !== 'miracle')) {
+        for (const event of fight(`ewolucja:${evolution.id}:sturdy`, [evolved(evolution.id)], [sturdy('boar', 58, 'e0')]).events) {
+          if (event.skill) used.add(event.skill);
+          assert.doesNotMatch(event.text, /undefined|NaN|\{\w+\}/, `${evolution.id}: ${event.text}`);
+        }
+      }
       // A miracle waits for a faint (its own test below; Przeznaczenie's in
       // test/fifth-evolution.test.js).
       for (const id of evolution.skills.filter((skill) => content.skillsById[skill].kind !== 'miracle')) assert.ok(used.has(id), `${evolution.id}: ${id}`);
