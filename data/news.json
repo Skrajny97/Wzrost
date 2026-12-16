@@ -2975,6 +2975,11 @@
       "id": "0.7.76",
       "title": "Wersja 0.7.76",
       "body": "- Profesje są teraz planszą kwadratów, jak Walka i Społeczność: każda ma swoją scenę, a pod nazwą poziom albo to, co się w niej teraz dzieje. Złota kropka znaczy, że czeka raport.\n- Awatara Systemu kupisz w osobnym kwadracie. Znika, gdy masz już oba Awatary.\n- Słowa Systemu o Profesjach są na samym dole, pod „Jak to działa?”."
+    },
+    {
+      "id": "0.7.77",
+      "title": "Wersja 0.7.77",
+      "body": "- Lada złomiarza w Skupie złomu pokazuje teraz każdą część jako kafelek z ikoną i ceną. Stuknij część, a suwakiem wybierzesz, ile sztuk kupić.\n- W trybie uproszczonym Rdzeń pokazuje Moc zamiast liczb: ile Mocy daje postaci, ile daje każdy wchłonięty Artefakt i ile doda Artefakt ze Skrytki po wchłonięciu.\n- Nowe przyciski Rdzenia w trybie uproszczonym: „Wchłoń najlepsze” wybiera ze Skrytki Artefakty, które najbardziej podniosą Moc, a „Ulepsz najlepiej” wydaje Odłamki Rdzenia tam, gdzie dadzą najwięcej Mocy. Oba najpierw pokazują, co zrobią."
     }
   ]
 }

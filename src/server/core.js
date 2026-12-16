@@ -13,9 +13,27 @@
 // Skrzynia Konta takes them. Everything is saved in one batch only while
 // the character is as read (atomic.js).
 
-import { artifactUpgradeCost, artifactView, breakShards, coreEffectLines, coreEffects, coreGemBonus, coreSockets, dissolveShards, freeSockets, gearKey, gemView, knownArtifact, resonanceView, upgradedArtifact } from '../engine/index.js';
+import {
+  artifactUpgradeCost,
+  artifactView,
+  bestAbsorb,
+  bestUpgrades,
+  breakShards,
+  coreEffectLines,
+  coreEffects,
+  coreGemBonus,
+  corePowers,
+  coreSockets,
+  dissolveShards,
+  freeSockets,
+  gearKey,
+  gemView,
+  knownArtifact,
+  resonanceView,
+  upgradedArtifact,
+} from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { characterView, coreOf, loadPlayer, requireNotExploring, requirePlayer } from './characters.js';
+import { characterView, coreOf, engineCharacter, equippedItems, loadPlayer, requireNotExploring, requirePlayer, requireSimple, simpleOn } from './characters.js';
 import { content } from './content.js';
 import { labyrinthOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
@@ -41,11 +59,18 @@ export const artifactData = (artifact) => {
 // The Rdzeń for its tab: the sockets (all, free), the Odłamki, the gem with
 // its bonus, the Artefakty absorbed and those of the Skrytka as the page
 // shows them (with the gem's bonus on the absorbed ones' numbers), the
-// resonance of their elements and what it all gives together.
-export function coreView(row, stored) {
+// resonance of their elements and what it all gives together. In the
+// simplified mode (#341) by the Moc too (corePowers in the engine): the
+// character's (`power.now`), the Rdzeń's share of it (`power.core`), what
+// each absorbed Artefakt adds (`power`) and its next level of upgrade would
+// (`upgradePower`), and what each of the Skrytka would add absorbed
+// (`power`) and whether it fits in the free sockets (`fits`).
+export function coreView(player, stored) {
+  const { row } = player;
   const core = coreOf(row);
   const gem = coreGemBonus(core.gem, content());
   const effects = coreEffects(core, gearKey(row.class_id, row.evolution, content()), content());
+  const powers = simpleOn(row) ? corePowers(engineCharacter(row), equippedItems(player), core, stored, row.level, content()) : null;
   return {
     open: core.open,
     sockets: coreSockets(row.level, content()),
@@ -54,11 +79,18 @@ export function coreView(row, stored) {
     shards: core.shards,
     gem: gemView(core.gem, content()),
     // The trait of the class's main stat names it (core.js artifactView).
-    absorbed: core.absorbed.map((artifact) => artifactView(artifact, content(), gem, gearKey(row.class_id, row.evolution, content()))),
-    stored: stored.map((artifact) => artifactView(artifact, content(), 0, gearKey(row.class_id, row.evolution, content()))),
+    absorbed: core.absorbed.map((artifact, index) => ({
+      ...artifactView(artifact, content(), gem, gearKey(row.class_id, row.evolution, content())),
+      ...(powers && { power: powers.absorbed[index].power, upgradePower: powers.absorbed[index].upgrade }),
+    })),
+    stored: stored.map((artifact, index) => ({
+      ...artifactView(artifact, content(), 0, gearKey(row.class_id, row.evolution, content())),
+      ...(powers && { power: powers.stored[index].power, fits: powers.stored[index].fits }),
+    })),
     resonance: resonanceView(core.absorbed, content()),
     resonanceCounts: content().labyrinth.core.resonance.counts,
     effects: coreEffectLines(effects, content()),
+    ...(powers && { power: { now: powers.now, core: powers.core } }),
   };
 }
 
@@ -66,7 +98,7 @@ export async function getCore(context) {
   const { player } = await requirePlayer(context);
   requireCore(player.row);
   const db = context.env.DB;
-  return json({ core: coreView(player.row, await storedArtifacts(db, player.row.id)) });
+  return json({ core: coreView(player, await storedArtifacts(db, player.row.id)) });
 }
 
 // The id of an Artefakt a request names.
@@ -83,7 +115,7 @@ async function saved(context, session, player, statements) {
   const db = context.env.DB;
   await atomically(db, [sameVersion(db, player.row), ...statements]);
   const after = await loadPlayer(db, session.userId);
-  return json({ core: coreView(after.row, await storedArtifacts(db, after.row.id)), character: characterView(after, context.now) });
+  return json({ core: coreView(after, await storedArtifacts(db, after.row.id)), character: characterView(after, context.now) });
 }
 
 const setCore = (db, row, core) => db.prepare('UPDATE characters SET core = ?, version = version + 1 WHERE id = ?').bind(JSON.stringify(core), row.id);
@@ -171,4 +203,109 @@ export async function breakArtifact(context) {
     db.prepare('DELETE FROM core_artifacts WHERE id = ? AND character_id = ?').bind(id, row.id),
     setCore(db, row, { ...core, shards: core.shards + breakShards(artifact, content()) }),
   ]);
+}
+
+// „Wchłoń najlepsze” of the simplified mode (#341): the Artefakty of the
+// Skrytka that raise the character's Moc most, into its free sockets
+// (bestAbsorb in the engine).
+const absorbPlan = (player, stored) => bestAbsorb(engineCharacter(player.row), equippedItems(player), coreOf(player.row), stored, player.row.level, content());
+
+// What „Wchłoń najlepsze” would absorb: each Artefakt as the page shows it
+// (with the gem's bonus, as absorbed) with its share of the rise of the Moc
+// (`change`), and the Moc now (`before`) and after (`after`).
+export async function bestAbsorbPlan(context) {
+  const { player } = await requirePlayer(context);
+  const { row } = player;
+  requireCore(row);
+  requireSimple(player);
+  const { picks, before, after } = absorbPlan(player, await storedArtifacts(context.env.DB, row.id));
+  const gem = coreGemBonus(coreOf(row).gem, content());
+  const key = gearKey(row.class_id, row.evolution, content());
+  return json({ before, after, picks: picks.map(({ artifact, change }) => ({ ...artifactView(artifact, content(), gem, key), change })) });
+}
+
+// { ids }: „Wchłoń najlepsze” absorbs what bestAbsorbPlan showed, the same
+// Artefakty only: when the Rdzeń, the Skrytka or the gear changed meanwhile
+// and the picks differ, it absorbs nothing and the page asks again (409).
+// One batch, while the character is as read and every pick still in its
+// Skrytka (as absorbArtifact).
+export async function absorbBest(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireCore(row);
+  requireSimple(player);
+  requireNotExploring(player, context.now);
+  const body = await readJson(context.request);
+  const db = context.env.DB;
+  const { picks } = absorbPlan(player, await storedArtifacts(db, row.id));
+  if (picks.length === 0) throw new ApiError(409, 'nothing_better', 'Żaden Artefakt ze Skrytki nie podniesie teraz Mocy postaci.');
+  const ids = picks.map(({ artifact }) => artifact.id);
+  const asked = Array.isArray(body.ids) ? body.ids : [];
+  if (asked.length !== ids.length || !ids.every((id) => asked.includes(id))) {
+    throw new ApiError(409, 'picks_changed', 'Rdzeń, Skrytka albo założone przedmioty się zmieniły. Sprawdź jeszcze raz.');
+  }
+  const core = coreOf(row);
+  const marks = ids.map(() => '?').join(', ');
+  return saved(context, session, player, [
+    assertion(db, `(SELECT COUNT(*) FROM core_artifacts WHERE character_id = ? AND id IN (${marks})) = ?`, [row.id, ...ids, ids.length]),
+    db.prepare(`DELETE FROM core_artifacts WHERE character_id = ? AND id IN (${marks})`).bind(row.id, ...ids),
+    setCore(db, row, { ...core, absorbed: [...core.absorbed, ...picks.map(({ artifact }) => artifact)] }),
+  ]);
+}
+
+// „Ulepsz najlepiej” of the simplified mode (#341): the Odłamki spent on
+// the absorbed Artefakty where each level brings the most Moc (bestUpgrades
+// in the engine).
+const upgradePlan = (player) => bestUpgrades(engineCharacter(player.row), equippedItems(player), coreOf(player.row), content());
+
+// What „Ulepsz najlepiej” would do: each Artefakt to upgrade as the page
+// shows it now, its level before (`from`) and after (`to`), the Odłamki
+// (`cost`) and its share of the rise of the Moc (`change`); the Odłamki now
+// (`shards`) and in all (`cost`), and the Moc now (`before`) and after
+// (`after`).
+export async function bestUpgradePlan(context) {
+  const { player } = await requirePlayer(context);
+  const { row } = player;
+  requireCore(row);
+  requireSimple(player);
+  const core = coreOf(row);
+  const { steps, cost, before, after } = upgradePlan(player);
+  const gem = coreGemBonus(core.gem, content());
+  const key = gearKey(row.class_id, row.evolution, content());
+  return json({
+    before,
+    after,
+    cost,
+    shards: core.shards,
+    steps: steps.map((step) => {
+      const artifact = /** @type {any} */ (core.absorbed.find((one) => one.id === step.id));
+      return { ...artifactView(artifact, content(), gem, key), from: step.from, to: step.to, cost: step.cost, change: step.change };
+    }),
+  });
+}
+
+// { levels: { [id]: level } }: „Ulepsz najlepiej” upgrades the absorbed
+// Artefakty as bestUpgradePlan showed, the same levels only (else 409, as
+// absorbBest), for their Odłamki, while the character is as read.
+export async function upgradeBest(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireCore(row);
+  requireSimple(player);
+  requireNotExploring(player, context.now);
+  const body = await readJson(context.request);
+  const { steps, cost } = upgradePlan(player);
+  if (steps.length === 0) throw new ApiError(409, 'nothing_better', 'Odłamki nie podniosą teraz Mocy postaci.');
+  const asked = body.levels && typeof body.levels === 'object' && !Array.isArray(body.levels) ? body.levels : {};
+  if (Object.keys(asked).length !== steps.length || !steps.every((step) => asked[step.id] === step.to)) {
+    throw new ApiError(409, 'picks_changed', 'Rdzeń albo założone przedmioty się zmieniły. Sprawdź jeszcze raz.');
+  }
+  const core = coreOf(row);
+  const levels = new Map(steps.map((step) => [step.id, step.to]));
+  const absorbed = core.absorbed.map((artifact) => {
+    let one = artifact;
+    while ((one.upgrade ?? 0) < (levels.get(artifact.id) ?? 0)) one = upgradedArtifact(one, content());
+    return one;
+  });
+  return saved(context, session, player, [setCore(context.env.DB, row, { ...core, shards: core.shards - cost, absorbed })]);
 }

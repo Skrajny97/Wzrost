@@ -21,6 +21,7 @@ import { craftTableSection, materialIcon, piecesPicker } from '../craft-table.js
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { fxCampStore } from '../game-fx.js';
+import { glideIntoSight } from '../fx-kit.js';
 import { storeEffect } from '../game-fx-plan.js';
 import { leaveView, openView } from '../history.js';
 import { t } from '../i18n.js';
@@ -66,6 +67,9 @@ let fireChoice = null;
 // The resource last given at the Stół rozbiórki's exchange and the pieces
 // last picked there, the same way.
 const exchangeChoice = { from: null, amount: null };
+// The part open at the scrap dealer's counter and the pieces picked of it
+// (#351), the same way.
+const shopChoice = { partId: null, count: null };
 // The order of the Kowadło's items (a player's idea the author wants,
 // 19.11.2026: „Można by dodać sortowanie itemów np. w kowadle”), kept on the
 // device as the bag's: one of the Kowadło's `sort` in data/buildings.json,
@@ -755,6 +759,8 @@ function mountBuilding(container, id) {
   let shownBuild = null;
   fireChoice = null;
   exchangeChoice.amount = null;
+  shopChoice.partId = null;
+  shopChoice.count = null;
   // The Kwatery's companions (companions.js), mounted once and kept while
   // the screen redraws itself, so a redraw does not load them again.
   let quarters = null;
@@ -1176,116 +1182,110 @@ function mountBuilding(container, id) {
     );
   }
 
-  // The scrap dealer's counter: every part he has, with its price, how many
-  // the character has and he still sells today, "Kup 1", "Kup 10" and
-  // "Wybierz ilość" (#330), and what the next level adds.
+  // The scrap dealer's counter (#351, the author, 15.12.2026: „lada
+  // złomiarza powinna po prostu wyświetlać ikony konkretnych części i po
+  // kliknięciu danej pojawiać powinien się suwak który pozwala wybrać ile
+  // chce się kupić danych części, żeby mniej miejsca to zajmowało”): a tile
+  // for each part he has, framed in its rarity's colour as in the bag, with
+  // its price under it by a coin, as the gold at the top of the screen, so
+  // it takes no word in any language. A tap opens under the tiles that
+  // part: its price,
+  // how many the character has and he still sells today, and the slider of
+  // how many with "Kup za" (#330); a second tap folds it. The part stays
+  // open while the screen redraws after a purchase. What the next level
+  // adds stays below.
   function shopView(shop) {
-    const { gold } = state.character;
-    return h(
-      'section',
-      { class: 'fire-trade scrap-shop', 'aria-label': shop.title },
-      h('h2', { class: 'fire-trade-title', text: shop.title }),
-      h('p', { class: 'fire-trade-text', text: shop.text }),
-      h(
-        'ul',
-        { class: 'craft-list' },
-        shop.parts.map(({ id, price, daily, left }) => {
-          const part = state.character.crafting.parts.find((own) => own.id === id);
-          return h(
-            'li',
-            { class: 'craft-row shop-row' },
-            h('span', { class: 'craft-art' }, materialIcon(id, 32)),
-            h(
-              'span',
-              { class: 'craft-text' },
-              h('span', { class: 'item-name', vars: { '--rarity': part.color }, text: part.name }),
-              h(
-                'span',
-                { class: 'item-meta shop-meta' },
-                h('strong', { class: 'shop-price', text: t('{gold} złota', { gold: formatNumber(price) }) }),
-                h('span', { text: t('masz {count}', { count: formatNumber(part.count) }) }),
-              ),
-              h('span', { class: 'item-meta', text: t('Dziś zostało: {left} z {all}', { left: formatNumber(left), all: formatNumber(daily) }) }),
-            ),
-            h(
-              'span',
-              { class: 'shop-buttons' },
-              shop.counts.map((count) =>
-                h('button', {
-                  type: 'button',
-                  class: 'button button--world button--small shop-button',
-                  disabled: gold < price * count || count > left,
-                  'aria-label': t('Kup {name}: {count} za {gold} złota', { name: part.name, count: formatNumber(count), gold: formatNumber(price * count) }),
-                  text: t('Kup {count}', { count }),
-                  onClick: (event) => withButton(event.currentTarget, () => buyParts(id, count)),
-                }),
-              ),
-              h('button', {
-                type: 'button',
-                class: 'button button--world button--small shop-button',
-                'data-shop-pick': id,
-                disabled: gold < price || left === 0,
-                text: t('Wybierz ilość'),
-                onClick: () => shopSheet(part, price, left, daily),
-              }),
-            ),
-          );
-        }),
-      ),
-      shop.next && h('p', { class: 'store-hint', text: shopNextText(shop.next) }),
-    );
-  }
-
-  // Any number of parts at once (#330, the author, 14.12.2026: „przy
-  // sprzedaży i kupnie rzeczy u handlarzy powinny być suwaki poza samymi
-  // plusami”): on the Stół rozbiórki's slider (piecesPicker), from one up to
-  // as many as he still sells today and the gold allows, "najwięcej" for
-  // the most, and one "Kup za" with the gold they take.
-  function shopSheet(part, price, left, daily) {
-    const most = Math.max(1, Math.min(left, Math.floor(state.character.gold / price)));
-    let count = 1;
-    const pieces = piecesPicker(most, t('Ile części'), (next) => set(next), t('najwięcej'));
-    const go = h('button', {
-      type: 'button',
-      class: 'button button--system',
-      'data-shop-go': part.id,
-      onClick: (event) =>
-        withButton(event.currentTarget, async () => {
-          await buyParts(part.id, count);
-          closeSheet();
-        }),
-    });
-    function set(next) {
-      count = Math.min(most, Math.max(1, next));
-      pieces.show(count);
-      go.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * price) });
+    const section = h('section', { class: 'fire-trade scrap-shop', 'aria-label': shop.title });
+    const parts = shop.parts.map((offer) => ({ ...offer, part: state.character.crafting.parts.find((own) => own.id === offer.id) }));
+    function draw(glide = false) {
+      const picked = parts.find((entry) => entry.id === shopChoice.partId) ?? null;
+      const panel = picked ? shopPanel(picked) : h('p', { class: 'store-hint', text: t('Stuknij część, żeby wybrać, ile kupić.') });
+      fill(
+        section,
+        h('h2', { class: 'fire-trade-title', text: shop.title }),
+        h('p', { class: 'fire-trade-text', text: shop.text }),
+        h('ul', { class: 'shop-tiles' }, parts.map((entry) => shopTile(entry, entry === picked))),
+        panel,
+        shop.next && h('p', { class: 'store-hint', text: shopNextText(shop.next) }),
+      );
+      // A part opened low on the screen comes up into sight.
+      if (glide && picked) glideIntoSight(panel);
     }
-    set(count);
-    openSheet(
-      h(
+    function shopTile({ id, price, daily, left, part }, open) {
+      return h(
+        'li',
+        { class: 'shop-tile' },
+        h(
+          'button',
+          {
+            type: 'button',
+            class: `slot slot--bag shop-tile-pick${left === 0 ? ' slot--locked' : ''}`,
+            vars: { '--rarity': part.color },
+            'data-shop-pick': id,
+            'aria-pressed': String(open),
+            'aria-label': t('{name}: {gold} złota za sztukę, masz {count}, dziś zostało {left} z {all}', {
+              name: part.name,
+              gold: formatNumber(price),
+              count: formatNumber(part.count),
+              left: formatNumber(left),
+              all: formatNumber(daily),
+            }),
+            onClick: () => {
+              shopChoice.partId = open ? null : id;
+              shopChoice.count = null;
+              draw(!open);
+            },
+          },
+          materialIcon(id, 32),
+        ),
+        h('span', { class: 'shop-tile-price', 'aria-hidden': 'true' }, goldArt(12), formatNumber(price)),
+      );
+    }
+    // The part opened: on the Stół rozbiórki's slider (piecesPicker), from
+    // one up to as many as he still sells today and the gold allows,
+    // "najwięcej" for the most, and one "Kup za" with the gold they take.
+    function shopPanel({ id, price, daily, left, part }) {
+      const most = Math.min(left, Math.floor(state.character.gold / price));
+      const head = h(
         'div',
-        { class: 'item-details' },
+        { class: 'item-head' },
+        h('span', { class: 'item-art', vars: { '--rarity': part.color } }, materialIcon(id, 32)),
         h(
           'div',
-          { class: 'item-head' },
-          h('span', { class: 'item-art', vars: { '--rarity': part.color } }, materialIcon(part.id, 32)),
+          {},
+          h('h3', { class: 'item-title', vars: { '--rarity': part.color }, text: part.name }),
           h(
-            'div',
-            {},
-            h('h2', { class: 'item-title', vars: { '--rarity': part.color }, text: part.name }),
-            h(
-              'p',
-              { class: 'item-meta shop-meta' },
-              h('strong', { class: 'shop-price', text: t('{gold} złota', { gold: formatNumber(price) }) }),
-              h('span', { text: t('masz {count}', { count: formatNumber(part.count) }) }),
-            ),
+            'p',
+            { class: 'item-meta shop-meta' },
+            h('strong', { class: 'shop-price', text: t('{gold} złota za sztukę', { gold: formatNumber(price) }) }),
+            h('span', { text: t('masz {count}', { count: formatNumber(part.count) }) }),
           ),
         ),
-        h('p', { class: 'sheet-text', text: t('Dziś zostało: {left} z {all}', { left: formatNumber(left), all: formatNumber(daily) }) }),
-      ),
-      pieces.node,
-      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
-    );
+      );
+      const leftLine = h('p', { class: 'item-meta', text: t('Dziś zostało: {left} z {all}', { left: formatNumber(left), all: formatNumber(daily) }) });
+      if (most < 1) {
+        const why = left === 0 ? t('Na dziś złomiarz nie ma już tych części. Wróć jutro.') : t('Brakuje złota: jedna sztuka kosztuje {gold} złota.', { gold: formatNumber(price) });
+        return h('div', { class: 'shop-pick', 'data-shop-panel': id }, head, leftLine, h('p', { class: 'store-hint', text: why }));
+      }
+      let count = 1;
+      const pieces = piecesPicker(most, t('Ile części'), (next) => set(next), t('najwięcej'));
+      const go = h('button', {
+        type: 'button',
+        class: 'button button--system',
+        'data-shop-go': id,
+        onClick: (event) => withButton(event.currentTarget, () => buyParts(id, count)),
+      });
+      function set(next) {
+        count = Math.min(most, Math.max(1, next));
+        shopChoice.count = count;
+        pieces.show(count);
+        go.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * price) });
+      }
+      set(shopChoice.count ?? 1);
+      return h('div', { class: 'shop-pick', 'data-shop-panel': id }, head, leftLine, pieces.node, go);
+    }
+    draw();
+    return section;
   }
 
   // This building's levels waiting in the queue, with the times they start
