@@ -34,7 +34,9 @@ a hind paw standing a little "behind" the hip; "fold": a front leg stands
 on a straight wrist, its paw folding back under it while it swings (the
 estimate puts the front legs' middle joint halfway down; "fix" moves it to
 the wrist). "head_follow" and "head_forward" carry the head low, forward
-and still while the shoulders roll. Writes art/mount-gaits.json.
+and still while the shoulders roll. "action" is the words PixelLab gets for
+the movement (the gait's kind by default; the bison: "slow heavy walk").
+Writes art/mount-gaits.json.
 """
 import json
 import math
@@ -237,7 +239,7 @@ def main():
         estimate = json.load(open(os.path.join(folder, f'{mount_id}-skeleton.json'), encoding='utf8'))
         size = Image.open(os.path.join(ROOT, mount['start'])).size
         first, frames = gait(estimate['keypoints'], size, spec)
-        data['mounts'][mount_id] = {'template': spec['template'], 'action': spec['kind'], 'first': first, 'frames': frames}
+        data['mounts'][mount_id] = {'template': spec['template'], 'action': spec.get('action', spec['kind']), 'first': first, 'frames': frames}
         print(mount_id, spec['kind'], len(frames), 'frames')
     data['$comment'] = 'Kroki wierzchowców, szkielet po szkielecie (tools/mount-gait.py) dla PixelLab (tools/animate-mounts-skeleton.mjs): first to szkielet pierwszej klatki, frames to szkielety kolejnych klatek pętli.'
     with open(path, 'w', encoding='utf8') as file:
