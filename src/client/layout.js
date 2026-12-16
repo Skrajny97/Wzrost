@@ -19,7 +19,7 @@ import { combatHome, combatModeList, combatModeNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
 import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js';
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
-import { meter, toast } from './ui.js';
+import { meter, meterTooLong, toast } from './ui.js';
 import { newsWaiting, openNews } from './news.js';
 import { desktopLayout } from './layout-mode.js';
 import { t } from './i18n.js';
@@ -451,8 +451,12 @@ export function updateTopbar(now = serverNow()) {
   updateNavTimers(now);
   topbar.hp.set(currentHp(character, now), character.maxHp);
   topbar.mana.set(character.mana, character.maxMana);
-  topbar.xp.set(character.xp, character.xpToNext);
-  topbar.classXp.set(character.classXp, character.classXpToNext);
+  // The two XP bars in one form (the author, 16.12.2026: „jeśli jedno xp
+  // pokazuje sie w procentach to czemu drugie w liczbach”): both as a
+  // percentage once either's numbers are too long to show whole.
+  const percent = meterTooLong(character.xp, character.xpToNext) || meterTooLong(character.classXp, character.classXpToNext);
+  topbar.xp.set(character.xp, character.xpToNext, { percent });
+  topbar.classXp.set(character.classXp, character.classXpToNext, { percent });
 
   // The strengthening potions at work: the most fights one has left (they
   // go when a report is claimed).
