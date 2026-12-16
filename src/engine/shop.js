@@ -13,7 +13,7 @@
 import { laterPeriod, questPeriod } from './quests.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ goldPerPart: number, discountPerLevel: number, rarities: string[], daily: Record<string, number>, counts: number[] }} Shop `shop` of the building in data/buildings.json. */
+/** @typedef {{ goldPerPart: number, discountPerLevel: number, rarities: string[], daily: Record<string, number> }} Shop `shop` of the building in data/buildings.json. */
 /** @typedef {{ name: string, shop: Shop }} ShopBuilding */
 /** @typedef {{ id: string, name: string, rarity: string }} Part */
 
@@ -111,8 +111,7 @@ export const shopLeft = (partId, bought, content) => Math.max(0, shopOf(content)
 // Why `count` parts of a kind cannot be bought now, or null: `bought` is
 // shopBought. Any whole number of them at once, as many as he still sells
 // today and the gold allows (#330, the author, 14.12.2026: „przy sprzedaży
-// i kupnie rzeczy u handlarzy powinny być suwaki poza samymi plusami”);
-// the data's counts are the screen's quick buttons only.
+// i kupnie rzeczy u handlarzy powinny być suwaki poza samymi plusami”).
 /**
  * @param {{ level: number, gold: number, partId: unknown, count: unknown, bought?: Record<string, number> }} purchase
  * @param {Content} content

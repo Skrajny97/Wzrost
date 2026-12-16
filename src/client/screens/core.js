@@ -8,14 +8,20 @@
 // the whole Rdzeń gives; an absorbed Artefakt opens with a tap on its
 // sockets (Ulepsz, Rozpuść; 1.12.2026), and below the Artefakty of the
 // Skrytka Rdzenia (Wchłoń, Ulepsz, Rozbij), with the tabs of their sizes
-// over the list. The words are shown in the page's language (t(), i18n.js).
+// over the list. In the simplified mode (#341; the author, 15.12.2026: „W
+// trybie uproszczonym trzeba byłoby jakoś jeszcze uprościć Rdzeń.”) by the
+// Moc instead of its numbers: what the Rdzeń gives, what each Artefakt adds
+// or would add, „Wchłoń najlepsze” and „Ulepsz najlepiej” for a tap, the
+// Skrytka the best first, and the numbers under „Szczegóły”. The words are
+// shown in the page's language (t(), i18n.js).
 
 import { labyrinthArt } from '../art.js';
 import { fill, h, icon } from '../dom.js';
-import { formatNumber } from '../format.js';
+import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state } from '../state.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, systemLink, systemPanel, withButton } from '../ui.js';
+import { closeSheet, confirmAction, howItWorks, openSheet, systemLink, systemPanel, toast, withButton } from '../ui.js';
+import { detailsFold, powerChange } from '../power.js';
 import { sortButtons } from './character.js';
 import { lockedScreen } from './locked.js';
 import { artifactPlaceholder } from '../labyrinth.js';
@@ -89,6 +95,12 @@ function sortArtifacts(artifacts) {
   return [...artifacts].sort(coreSort === 'rarity' ? byRarity : (a, b) => element(a) - element(b) || byRarity(a, b));
 }
 
+// A change of the Moc the Rdzeń brings, as the page shows it: whole from ten
+// on, to the tenth from one, to the hundredth below it (an Artefakt adds less
+// than a whole Moc, a level of upgrade a tenth of that; the server gives it
+// to the hundredth).
+const coreChange = (change) => powerChange(Math.abs(change) >= 10 ? Math.round(change) : Math.abs(change) >= 1 ? Math.round(change * 10) / 10 : change);
+
 export function mountCore(container, options) {
   if (!isUnlocked('core')) return lockedScreen('core', 'Rdzeń')(container, options);
   let view = null;
@@ -103,14 +115,15 @@ export function mountCore(container, options) {
       return;
     }
     const away = buildLocked(state.character);
+    // The server counts the Rdzeń by the Moc in the simplified mode alone.
+    const simple = Boolean(view.power);
     fill(
       container,
       heading(),
-      coreCard(),
+      coreCard(simple),
       away && systemPanel(buildLockedText(state.character, t('Artefakty w Rdzeniu zmienisz'))),
-      resonanceCard(),
-      effectsCard(),
-      listCard(t('Skrytka Rdzenia'), view.stored, false, t('Skrytka jest pusta. Artefakty zostawiają strażnicy Labiryntu Systemu i czempioni Wież.')),
+      simple ? numbersCard() : [resonanceCard(), effectsCard()],
+      listCard(t('Skrytka Rdzenia'), view.stored, false, t('Skrytka jest pusta. Artefakty zostawiają strażnicy Labiryntu Systemu i czempioni Wież.'), simple),
       h(
         'section',
         { class: 'card towers-intro' },
@@ -126,7 +139,8 @@ export function mountCore(container, options) {
           t('Klejnot: klejnot oprawiony w Rdzeń w Szlifierni podnosi wartości wszystkich Artefaktów w Rdzeniu.'),
           t('Rozpuszczanie: Artefakt zostaje w Rdzeniu, dopóki go nie rozpuścisz. Wtedy znika, a Ty odzyskujesz połowę Odłamków włożonych w jego ulepszanie.'),
           t('Artefakty i Odłamki należą tylko do tej postaci.'),
-        ]),
+          simple && t('„Wchłoń najlepsze” i „Ulepsz najlepiej” wybierają za Ciebie to, co najbardziej podniesie Moc postaci.'),
+        ].filter(Boolean)),
       ),
     );
   }
@@ -140,7 +154,7 @@ export function mountCore(container, options) {
   // tylko graficznie a ich statystyki itp wyświetlane po kliknięciu w
   // zajmowane przez nie gniazda”, so that they no longer look like the
   // Skrytka's list).
-  function coreCard() {
+  function coreCard(simple = false) {
     const taken = view.absorbed.map((artifact) => {
       const chip = h(
         'button',
@@ -163,7 +177,8 @@ export function mountCore(container, options) {
       { class: 'card core-card', 'aria-label': t('Rdzeń') },
       h('div', { class: 'core-picture' }, corePicture),
       h('div', { class: 'core-sockets', role: 'group', 'aria-label': t('Gniazda Rdzenia: zajęte przez Artefakty i wolne') }, taken, free),
-      h('p', { class: 'muted small core-sockets-hint', text: view.absorbed.length > 0 ? t('Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.') : t('Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.') }),
+      h('p', { class: 'muted small core-sockets-hint', text: view.absorbed.length > 0 ? (simple ? t('Stuknij Artefakt w gnieździe, żeby zobaczyć, ile daje Mocy.') : t('Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.')) : t('Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.') }),
+      simple && view.absorbed.length > 0 && h('p', { class: 'core-power' }, h('span', { text: t('Rdzeń daje postaci Mocy:') }), ' ', coreChange(view.power.core)),
       h(
         'div',
         { class: 'core-stock' },
@@ -177,14 +192,143 @@ export function mountCore(container, options) {
         ),
       ),
       !view.gem && state.character.professions?.jewelcrafting && systemLink('#/profesje/jubilerstwo', t('Do Szlifierni')),
+      simple && bestButtons(),
     );
   }
 
-  function resonanceCard() {
+  // „Wchłoń najlepsze” while a free socket can take an Artefakt of the
+  // Skrytka that raises the Moc, and „Ulepsz najlepiej” while the Odłamki
+  // pay for a level that does (#341); each opens its plan.
+  function bestButtons() {
+    const away = buildLocked(state.character);
+    const absorb = view.free > 0 && view.stored.some((artifact) => artifact.fits && artifact.power > 0);
+    const upgrade = view.absorbed.some((artifact) => artifact.upgradePower > 0 && artifact.nextCost !== null && artifact.nextCost <= view.shards);
+    if (!absorb && !upgrade) return null;
+    return h(
+      'div',
+      { class: 'core-best' },
+      absorb && h('button', { type: 'button', class: 'button button--system button--small', disabled: away, text: t('Wchłoń najlepsze'), onClick: (event) => withButton(event.currentTarget, absorbBest) }),
+      upgrade && h('button', { type: 'button', class: 'button button--system button--small', disabled: away, text: t('Ulepsz najlepiej'), onClick: (event) => withButton(event.currentTarget, upgradeBest) }),
+    );
+  }
+
+  // An Artefakt in a plan's list: its picture, its name in its rarity's
+  // colour and a line under it.
+  function pickLine(artifact, name, line) {
+    return h(
+      'span',
+      { class: 'core-artifact-head core-pick' },
+      labyrinthArt(`artifact-${artifact.element}`, ART, artifactPlaceholder(artifact.color)),
+      h('span', { class: 'core-artifact-title' }, h('span', { class: 'item-name', vars: { '--rarity': artifact.rarityColor }, text: name }), h('span', { class: 'muted small', text: line })),
+    );
+  }
+
+  // The plan of „Wchłoń najlepsze”: the Artefakty it absorbs, each with its
+  // share of the rise, the Moc before and after; on a tap it absorbs them,
+  // or, when the Rdzeń changed meanwhile, shows the plan anew.
+  async function absorbBest() {
+    const plan = await call('GET', '/api/core/best-absorb');
+    if (plan.picks.length === 0) {
+      toast(t('Żaden Artefakt ze Skrytki nie podniesie teraz Mocy postaci.'));
+      return;
+    }
+    const absorb = async () => {
+      let result;
+      try {
+        result = await call('POST', '/api/core/best-absorb', { ids: plan.picks.map((pick) => pick.id) });
+      } catch (error) {
+        if (error.code !== 'picks_changed') throw error;
+        toast(error.message);
+        closeSheet();
+        return absorbBest();
+      }
+      view = result.core;
+      closeSheet();
+      show();
+      toast(t('Wchłonięto: {artifacts}. Moc postaci: {power}.', { artifacts: countOf(plan.picks.length, 'Artefakt', 'Artefakty', 'Artefaktów'), power: formatNumber(view.power?.now ?? plan.after) }));
+    };
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Wchłoń najlepsze') }),
+      h('p', { class: 'best-total' }, h('span', { text: t('Moc postaci: {before} → {after}', { before: formatNumber(plan.before), after: formatNumber(plan.after) }) }), ' ', powerChange(plan.after - plan.before)),
+      h(
+        'ul',
+        { class: 'item-list best-picks' },
+        plan.picks.map((pick) =>
+          h(
+            'li',
+            { class: 'best-pick' },
+            pickLine(pick, pick.upgrade > 0 ? `${pick.name} +${pick.upgrade}` : pick.name, t('{rarity} · gniazda: {sockets}', { rarity: pick.rarityName, sockets: pick.sockets })),
+            coreChange(pick.change),
+          ),
+        ),
+      ),
+      h('p', { class: 'muted', text: t('Wchłonięte Artefakty zajmą gniazda Rdzenia na stałe. Zwolnisz je, tylko rozpuszczając je.') }),
+      h(
+        'div',
+        { class: 'sheet-actions' },
+        h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
+        h('button', { type: 'button', class: 'button button--system', text: t('Wchłoń'), onClick: (event) => withButton(event.currentTarget, absorb) }),
+      ),
+    );
+  }
+
+  // The plan of „Ulepsz najlepiej”: each absorbed Artefakt it upgrades, from
+  // which level to which, for how many Odłamki and with its share of the
+  // rise; the Odłamki and the Moc before and after. On a tap as absorbBest.
+  async function upgradeBest() {
+    const plan = await call('GET', '/api/core/best-upgrade');
+    if (plan.steps.length === 0) {
+      toast(t('Odłamki nie podniosą teraz Mocy postaci.'));
+      return;
+    }
+    const upgrade = async () => {
+      let result;
+      try {
+        result = await call('POST', '/api/core/best-upgrade', { levels: Object.fromEntries(plan.steps.map((step) => [step.id, step.to])) });
+      } catch (error) {
+        if (error.code !== 'picks_changed') throw error;
+        toast(error.message);
+        closeSheet();
+        return upgradeBest();
+      }
+      view = result.core;
+      closeSheet();
+      show();
+      toast(t('Ulepszono: {artifacts}. Moc postaci: {power}.', { artifacts: countOf(plan.steps.length, 'Artefakt', 'Artefakty', 'Artefaktów'), power: formatNumber(view.power?.now ?? plan.after) }));
+    };
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Ulepsz najlepiej') }),
+      h('p', { class: 'best-total' }, h('span', { text: t('Moc postaci: {before} → {after}', { before: formatNumber(plan.before), after: formatNumber(plan.after) }) }), ' ', powerChange(plan.after - plan.before)),
+      h('p', { class: 'muted', text: t('Odłamki Rdzenia: {before} → {after}', { before: formatNumber(plan.shards), after: formatNumber(plan.shards - plan.cost) }) }),
+      h(
+        'ul',
+        { class: 'item-list best-picks' },
+        plan.steps.map((step) =>
+          h('li', { class: 'best-pick' }, pickLine(step, step.name, t('+{from} → +{to} · {cost} Odł.', { from: step.from, to: step.to, cost: formatNumber(step.cost) })), coreChange(step.change)),
+        ),
+      ),
+      h(
+        'div',
+        { class: 'sheet-actions' },
+        h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
+        h('button', { type: 'button', class: 'button button--system', text: t('Ulepsz'), onClick: (event) => withButton(event.currentTarget, upgrade) }),
+      ),
+    );
+  }
+
+  // The simplified mode's numbers of the whole Rdzeń, its resonance and what
+  // it gives, folded under „Szczegóły” (#341).
+  function numbersCard() {
+    const parts = [resonanceCard(true), effectsCard(true)].filter(Boolean);
+    if (parts.length === 0) return null;
+    return h('section', { class: 'card core-numbers' }, detailsFold(t('Szczegóły: wszystkie liczby'), parts));
+  }
+
+  function resonanceCard(folded = false) {
     if (view.resonance.length === 0) return null;
     return h(
-      'section',
-      { class: 'card core-resonance', 'aria-labelledby': 'core-resonance-title' },
+      folded ? 'div' : 'section',
+      { class: folded ? 'core-resonance' : 'card core-resonance', 'aria-labelledby': 'core-resonance-title' },
       h('h2', { class: 'section-title', id: 'core-resonance-title', text: t('Rezonans') }),
       h(
         'ul',
@@ -205,11 +349,11 @@ export function mountCore(container, options) {
     );
   }
 
-  function effectsCard() {
+  function effectsCard(folded = false) {
     if (view.effects.length === 0) return null;
     return h(
-      'section',
-      { class: 'card core-effects', 'aria-labelledby': 'core-effects-title' },
+      folded ? 'div' : 'section',
+      { class: folded ? 'core-effects' : 'card core-effects', 'aria-labelledby': 'core-effects-title' },
       h('h2', { class: 'section-title', id: 'core-effects-title', text: t('Rdzeń daje postaci') }),
       h('ul', { class: 'core-effect-list' }, view.effects.map((line) => h('li', { text: line }))),
     );
@@ -217,12 +361,23 @@ export function mountCore(container, options) {
 
   // A list of Artefakty with the tabs of their sizes over it, while it has
   // any, and "Sortuj:" under them, while it has two or more; a tap on a tab
-  // or an order draws the list anew in its place.
-  function listCard(title, artifacts, absorbed, empty) {
+  // or an order draws the list anew in its place. In the simplified mode
+  // (`simple`) neither: the Artefakty that add the most Moc come first.
+  function listCard(title, artifacts, absorbed, empty, simple = false) {
     const list = absorbed ? 'absorbed' : 'stored';
     const card = h('section', { class: `card core-list${absorbed ? '' : ' core-list--stash'}`, 'aria-label': title });
     const ofSize = (tab) => (tab.id === 'all' ? artifacts : artifacts.filter((artifact) => artifact.size === tab.id));
     function draw() {
+      if (simple) {
+        fill(
+          card,
+          h('h2', { class: 'section-title', text: artifacts.length > 0 ? `${title} (${formatNumber(artifacts.length)})` : title }),
+          artifacts.length === 0
+            ? h('p', { class: 'muted', text: empty })
+            : h('ul', { class: 'core-artifacts' }, [...artifacts].sort((a, b) => b.power - a.power).map((artifact) => artifactCard(artifact, absorbed))),
+        );
+        return;
+      }
       const chosen = SIZE_TABS.find((tab) => tab.id === sizeTab[list]) ?? SIZE_TABS[0];
       const shown = sortArtifacts(ofSize(chosen));
       const sorting =
@@ -292,8 +447,10 @@ export function mountCore(container, options) {
   }
 
   // An Artefakt: its picture, name in its rarity's colour, size, sockets and
-  // upgrade, its traits and ability, and what can be done with it.
+  // upgrade, its traits and ability, and what can be done with it. In the
+  // simplified mode by the Moc (simpleArtifactCard).
   function artifactCard(artifact, absorbed) {
+    if (view.power) return simpleArtifactCard(artifact, absorbed);
     const away = buildLocked(state.character);
     const fits = view.free >= artifact.sockets;
     const upgrade = artifact.nextCost === null
@@ -374,6 +531,121 @@ export function mountCore(container, options) {
         ),
       ),
       h('ul', { class: 'core-traits' }, artifact.traits.map((trait) => h('li', { text: trait.text })), artifact.ability && h('li', { class: 'core-ability' }, h('strong', { text: `${artifact.ability.name}: ` }), artifact.ability.text)),
+      h('div', { class: 'core-actions' }, actions),
+    );
+  }
+
+  // An Artefakt in the simplified mode (#341): the Moc it adds to the
+  // character (absorbed) or would add (in the Skrytka) and, absorbed, what
+  // its next level of upgrade would; the name of a large one's ability, its
+  // traits under „Cechy”. In the Skrytka Wchłoń and Rozbij, absorbed Ulepsz
+  // and Rozpuść, as in the normal mode.
+  function simpleArtifactCard(artifact, absorbed) {
+    const away = buildLocked(state.character);
+    const fits = view.free >= artifact.sockets;
+    const power = absorbed
+      ? artifact.power > 0
+        ? h('p', { class: 'core-artifact-power' }, h('span', { text: t('Daje postaci Mocy:') }), ' ', coreChange(artifact.power))
+        : h('p', { class: 'muted small', text: t('Nie zmienia Mocy postaci.') })
+      : artifact.power > 0
+        ? h('p', { class: 'core-artifact-power' }, h('span', { text: t('Doda postaci Mocy:') }), ' ', coreChange(artifact.power))
+        : h('p', { class: 'muted small', text: t('Nie zmieni Mocy postaci.') });
+    const next =
+      absorbed &&
+      artifact.nextCost !== null &&
+      (artifact.upgradePower > 0
+        ? h('p', { class: 'core-artifact-power core-artifact-next' }, h('span', { text: t('Następny stopień doda Mocy:') }), ' ', coreChange(artifact.upgradePower))
+        : h('p', { class: 'muted small', text: t('Następny stopień nie zmieni Mocy.') }));
+    const upgrade =
+      artifact.nextCost === null
+        ? h('button', { type: 'button', class: 'button button--world button--small', disabled: true, text: t('Ulepszony do końca') })
+        : h('button', {
+            type: 'button',
+            class: 'button button--world button--small core-upgrade',
+            disabled: view.shards < artifact.nextCost || away,
+            text: t('Ulepsz do +{level}: {cost} Odł.', { level: artifact.upgrade + 1, cost: formatNumber(artifact.nextCost) }),
+            onClick: (event) => withButton(event.currentTarget, () => act('/api/core/upgrade', artifact.id, true)),
+          });
+    const actions = absorbed
+      ? [
+          upgrade,
+          h('button', {
+            type: 'button',
+            class: 'button button--world button--small',
+            disabled: away,
+            text: t('Rozpuść'),
+            onClick: async (event) => {
+              const button = event.currentTarget;
+              const sure = await confirmAction({
+                title: t('Rozpuścić Artefakt?'),
+                text:
+                  artifact.power > 0
+                    ? t('{name} zniknie na zawsze i zwolni gniazda. Wróci połowa Odłamków włożonych w jego ulepszanie: {shards}. Moc postaci spadnie o {power}.', {
+                        name: artifact.name,
+                        shards: formatNumber(artifact.dissolveShards),
+                        power: formatNumber(artifact.power),
+                      })
+                    : t('{name} zniknie na zawsze i zwolni gniazda. Wróci połowa Odłamków włożonych w jego ulepszanie: {shards}.', { name: artifact.name, shards: formatNumber(artifact.dissolveShards) }),
+                confirmLabel: t('Rozpuść'),
+                danger: true,
+              });
+              if (sure) await withButton(button, () => act('/api/core/dissolve', artifact.id));
+            },
+          }),
+        ]
+      : [
+          h('button', {
+            type: 'button',
+            class: 'button button--system button--small',
+            disabled: !fits || away,
+            text: fits ? t('Wchłoń') : t('Za mało wolnych gniazd'),
+            onClick: async (event) => {
+              const button = event.currentTarget;
+              const sure = await confirmAction({
+                title: t('Wchłonąć Artefakt?'),
+                text: t('{name} zajmie gniazda Rdzenia na stałe. Zwolnisz je, tylko rozpuszczając go.', { name: artifact.name }),
+                confirmLabel: t('Wchłoń'),
+              });
+              if (sure) await withButton(button, () => act('/api/core/absorb', artifact.id));
+            },
+          }),
+          h('button', {
+            type: 'button',
+            class: 'button button--world button--small',
+            text: t('Rozbij: +{shards} Odł.', { shards: formatNumber(artifact.breakShards) }),
+            onClick: async (event) => {
+              const button = event.currentTarget;
+              const sure = await confirmAction({
+                title: t('Rozbić Artefakt?'),
+                text: t('{name} rozpadnie się na Odłamki Rdzenia: {shards}.', { name: artifact.name, shards: formatNumber(artifact.breakShards) }),
+                confirmLabel: t('Rozbij'),
+                danger: true,
+              });
+              if (sure) await withButton(button, () => act('/api/core/break', artifact.id));
+            },
+          }),
+        ];
+    return h(
+      'li',
+      { class: 'core-artifact' },
+      h(
+        'div',
+        { class: 'core-artifact-head' },
+        labyrinthArt(`artifact-${artifact.element}`, ART, artifactPlaceholder(artifact.color)),
+        h(
+          'div',
+          { class: 'core-artifact-title' },
+          h('span', { class: 'item-name', vars: { '--rarity': artifact.rarityColor }, text: artifact.upgrade > 0 ? `${artifact.name} +${artifact.upgrade}` : artifact.name }),
+          h('span', { class: 'muted small', text: t('{rarity} · gniazda: {sockets}', { rarity: artifact.rarityName, sockets: artifact.sockets }) }),
+        ),
+      ),
+      power,
+      next,
+      artifact.ability && h('p', { class: 'core-ability small', text: t('Zdolność: {name}', { name: artifact.ability.name }) }),
+      detailsFold(
+        t('Cechy'),
+        h('ul', { class: 'core-traits' }, artifact.traits.map((trait) => h('li', { text: trait.text })), artifact.ability && h('li', { class: 'core-ability' }, h('strong', { text: `${artifact.ability.name}: ` }), artifact.ability.text)),
+      ),
       h('div', { class: 'core-actions' }, actions),
     );
   }

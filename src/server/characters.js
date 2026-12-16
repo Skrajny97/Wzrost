@@ -1659,7 +1659,6 @@ function shopView(building, level, row, now) {
   return {
     title: building.shop.title,
     text: building.shop.text,
-    counts: building.shop.counts,
     // Each part with its price, the parts a day and those left today.
     parts: offer.map(({ partId, price }) => ({
       id: partId,

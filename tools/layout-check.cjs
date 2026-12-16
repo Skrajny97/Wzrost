@@ -340,6 +340,10 @@ const TABS = {
   // "Zaznacz do sprzedaży" with an item marked and the bar at the bottom
   // (19.11.2026; their words in data/buildings.json).
   '#/oboz/anvil': [{ name: 'Sortuj › Ulepszenie', tap: '.anvil-items .bag-sort .segmented-option:nth-child(5)' }],
+  // The Skup złomu's counter at level 10, every part on it as a tile, and
+  // its first part opened under the tiles: the slider of how many and "Kup
+  // za" the gold they take (#351, 16.12.2026).
+  '#/oboz/scrap-bench': [{ name: said('Ile części'), tap: '[data-shop-pick]', wait: 900 }],
   // The bag's Zioła and Spiżarnia tabs (24.11.2026), then "Zaznacz do
   // sprzedaży", left again for the items, whose cards SHEETS opens.
   '#/postac': [
@@ -412,10 +416,6 @@ const SHEETS = {
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
   '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good .button', ready: '.craft-pieces', words: true }],
-  // The Skup złomu's counter at level 10, every part on it, and the sheet
-  // of its first part's "Wybierz ilość": the slider of how many and "Kup
-  // za" the gold they take (#330, 14.12.2026).
-  '#/oboz/scrap-bench': [{ name: 'Wybierz ilość', tap: '[data-shop-pick] >> nth=0', ready: '.craft-pieces', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so.

@@ -3386,6 +3386,35 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Uproszczony Rdzeń: Moc zamiast liczb (#341, 1866–1868, 16.12.2026, od 0.7.77)
+
+Autor: „W trybie uproszczonym trzeba byłoby jakoś jeszcze uprościć Rdzeń.” (15.12.2026). Makiety 1866, 1867 i 1868 przyjęte 16.12.2026.
+
+1. **Tylko w trybie uproszczonym.** W zwykłym trybie Rdzeń i Skrytka zostają jak dotąd, z Rezonansem, liczbami cech, zakładkami rozmiarów i sortowaniem.
+2. **Rdzeń (1866).** Pod gniazdami jest jedna linijka „Rdzeń daje postaci Mocy: +N”. Stuknięcie Artefaktu w gnieździe mówi, ile Mocy daje on sam i ile doda jego następny stopień ulepszenia. Cechy są pod „Cechy”, a Rezonans i wszystkie liczby pod „Szczegóły: wszystkie liczby”. Pytanie przed rozpuszczeniem podaje też, o ile spadnie Moc postaci.
+3. **Skrytka (1866).** Przy każdym Artefakcie jest, ile Mocy doda po wchłonięciu, a na górze leży ten, który doda najwięcej. Bez zakładek rozmiarów i sortowania. Artefaktów w Skrytce nie da się tu ulepszać: zostają „Wchłoń” i „Rozbij”, a ulepsza się Artefakty wchłonięte do Rdzenia.
+4. **Moc** liczy się tak samo jak na karcie postaci i przy „Załóż najlepsze” (`gearPower` z `src/engine/preview.js`). Mały Artefakt potrafi dodać mniej niż 1 Mocy, więc małe zmiany mają liczbę po przecinku, np. +0,4. Wysysanie, Mana, Leczenie po walce, Wola i zdolności dużych Artefaktów Mocy nie zmieniają.
+5. **„Wchłoń najlepsze” (1867).** Wybiera ze Skrytki Artefakty, które razem najbardziej podniosą Moc i zmieszczą się w wolnych gniazdach. Okienko pokazuje Moc przed i po, wybrane Artefakty i ile każdy doda, a wchłania dopiero przycisk „Wchłoń” w okienku. Przycisk jest tylko wtedy, gdy jest wolne gniazdo i Artefakt, który podniesie Moc. Artefaktów, które Mocy nie podnoszą, nie wybiera; te można dalej wchłonąć ręcznie. Przy setkach Artefaktów waży tylko te, które same dodają najwięcej, żeby żądanie zostało szybkie.
+6. **„Ulepsz najlepiej” (1868).** Rozdziela Odłamki Rdzenia na kolejne stopnie ulepszeń wchłoniętych Artefaktów tam, gdzie każdy Odłamek da najwięcej Mocy. Okienko pokazuje Moc przed i po, ile Odłamków zostanie, a przy każdym Artefakcie stopnie, koszt i dodaną Moc. Ulepszeń, które Mocy nie podnoszą, nie kupuje. Ręczne „Ulepsz” zostaje.
+7. **Serwer** liczy oba plany jeszcze raz przy zatwierdzeniu i odmawia, gdy Rdzeń, Skrytka albo założone przedmioty zmieniły się od pokazania okienka („Sprawdź jeszcze raz”). Pliki: `src/engine/core-power.js`, `src/server/core.js` (`/api/core/best-absorb`, `/api/core/best-upgrade`), `src/client/screens/core.js`. Test: `test/core-power.test.js`.
+
+## Lada złomiarza z kafelkami (#351, 1864, 16.12.2026, od 0.7.77)
+
+Autor: „U złomiarza lada złomiarza powinna po prostu wyświetlać ikony konkretnych części i po kliknięciu danej pojawiać powinien się suwak który pozwala wybrać ile chce się kupić danych części, żeby mniej miejsca to zajmowało” (15.12.2026). Makieta 1864 przyjęta 16.12.2026.
+
+1. **Kafelki.** Każda część to kafelek z ikoną w ramce w kolorze rzadkości i ceną za sztukę pod spodem. Na telefonie lada ma około 310 px wysokości zamiast około 1300 px, a na komputerze wszystkie części mieszczą się w jednym rzędzie.
+2. **Okienko części.** Stuknięcie kafelka otwiera pod kafelkami okienko: ile tej części masz, ile złomiarz sprzeda jeszcze dziś, suwak z „−”, „+” i „najwięcej” oraz „Kup za … zł”. Ponowne stuknięcie chowa okienko, a stuknięcie innego kafelka przełącza część. Po zakupie okienko zostaje otwarte.
+3. **Granice.** Suwak sięga do tylu sztuk, ile złomiarz sprzeda jeszcze dziś i na ile starczy złota. Kafelek części wyprzedanej na dziś jest przygaszony, a okienko każe wrócić jutro. Gdy brakuje złota, okienko podaje cenę jednej sztuki.
+4. **Dane.** Szybkie przyciski ilości („counts” w `data/buildings.json`) zniknęły, bo zastąpił je suwak. Pliki: `src/client/screens/camp.js`, `src/client/styles.css`. Test: `test/game-camp.test.js`.
+
+## Trofea czekają na moduł Bractw (#343, 1869–1872, 16.12.2026)
+
+Autor przyjął 16.12.2026 zakładkę Trofea w Encyklopedii z ikonami w Bestiariuszu i tekstami listów gończych (1869), wypadanie trofeów 1 na 20, a od elity, czempiona i celu listu gończego zawsze (1870 A), oraz premię Sali trofeów +0,5% obrażeń na poziom przeciw stworom, których trofeum się ma (1871 A). Odrzucił Ścianę trofeów (1872): „na razie tego nie będzie, ale pozniej sie zrobi tylko ładniejsze graficznie”.
+
+1. **Kiedy.** Trofea wejdą do gry razem z modułem Bractw i Terenem Bractw, nie wcześniej. Autor: „Na Terenie Bractw dodamy opcję jakieś miejsce w którym będzie można "polować na trofea" dodatkowo”, „więc motyw wdrożymy razem z Terenem Bractw” i „ale to dopiero to A po zbudowaniu Modułu Bractw i trofeów jak wyżej”, a 16.12.2026: „trofeów miałeś nie wdrażać nie doczytałeś”.
+2. **Teren Bractw** dostanie miejsce, w którym da się dodatkowo polować na trofea. Premia dla całej rodziny według liczby jej trofeów (1871 B) wróci jako pomysł dopiero po zbudowaniu modułu.
+3. **Kod** czeka na gałęzi `trophies-343`. Przed wdrożeniem trzeba z niej usunąć Ścianę trofeów, a opis Sali i jej następnego poziomu przepisać pod premię z 1871 A, bez ściany.
+
 ## Profesje jako plansza kwadratów (#375, 15.12.2026, od 0.7.76)
 
 Autor: „Profesje z kolei zrób w tym nowym stylu kwadratowych kafelków z dodatkowym kafelkiem kupna Awatarów, które znika gdy oba Awatary są kupione. Do tego info ze screena o Awatarze jak jest kupiony niech przestanie występować a info systemowe i jak to działa niech zejdzie na sam dół ukryte wlasnie pod "Jak to działa?"” (15.12.2026). To nowy wygląd ekranu, więc najpierw były makiety na stronie ocen (1834–1836); autor przyjął wszystkie trzy (15.12.2026).

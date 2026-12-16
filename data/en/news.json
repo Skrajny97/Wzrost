@@ -2376,6 +2376,10 @@
     "0.7.76": {
       "title": "Version 0.7.76",
       "body": "- Professions are now a board of squares, like Combat and Community: each has its own scene, and under its name its level or what is going on there right now. A gold dot means a report is waiting.\n- You buy the System Avatar in a square of its own. It disappears once you have both Avatars.\n- The System's words about Professions are at the very bottom, under “How does it work?”."
+    },
+    "0.7.77": {
+      "title": "Version 0.7.77",
+      "body": "- The scrap dealer's counter at the Scrapyard now shows each part as a tile with its icon and price. Tap a part and pick with the slider how many to buy.\n- In simplified mode the Core shows Power instead of numbers: how much Power it gives your character, how much each absorbed Artifact gives and how much an Artifact from the Cache would add once absorbed.\n- New Core buttons in simplified mode: “Absorb best” picks the Artifacts in the Cache that raise Power the most, and “Upgrade best” spends Core Shards where they give the most Power. Both show you first what they will do."
     }
   }
 }
