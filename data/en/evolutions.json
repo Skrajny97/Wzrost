@@ -812,7 +812,7 @@
       "name": "Seraph",
       "nameFemale": "Seraph",
       "description": "The highest choir of angels comes down to earth. The white fire of six wings heals friends and burns enemies to the bone.",
-      "strong": "Heals and shields the whole party, and whoever strikes it burns.",
+      "strong": "Heals and shields the whole party, and whoever strikes it gets hit back.",
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Choir of Seraphim",
@@ -1151,7 +1151,7 @@
       "style": "defence",
       "description": "The Bastion will not bend under any blow. Wounds close, and the attacker gets back what they dealt.",
       "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
-      "brief": "Once a fight, as soon as it gets hurt, it heals wounds, braces itself and reflects blows."
+      "brief": "Once a fight, when things get dangerous, it heals wounds, braces itself and reflects blows."
     },
     "shield-wall": {
       "name": "Shield Wall",
@@ -1237,7 +1237,7 @@
       "style": "defence",
       "description": "The Winter Lord wraps up in ice. Whoever strikes it feels their hands go numb.",
       "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken. Whoever strikes the armour is slowed by {slow%}.",
-      "brief": "Once a fight, when things get dangerous, it puts on ice armour that slows attackers."
+      "brief": "Once a fight, when it starts taking hits, it puts on ice armour that slows attackers."
     },
     "ent-summon": {
       "name": "Summon Ent",
@@ -1457,7 +1457,7 @@
       "style": "defence",
       "description": "Fire, ice and lightning circle the Avatar. Whoever reaches for the Avatar will feel one of them.",
       "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
-      "brief": "Once a fight, when things get dangerous, it raises a shield that burns, slows or shocks.",
+      "brief": "Once a fight, when it starts taking hits, it raises a shield that burns, slows or shocks.",
       "params": {
         "shockLabel": "shocked"
       }
@@ -1783,8 +1783,8 @@
       "name": "Wings of Light",
       "style": "defence",
       "description": "Wings of pure light cover the party. Whoever strikes them gets burned.",
-      "effect": "For {turns|turn|turns|turns} the wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it burns with sacred fire for {retort%} of its blow’s damage.",
-      "brief": "For a few moves the wings give everyone in the party a shield, and whoever strikes it burns."
+      "effect": "For {turns|turn|turns|turns} the wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it takes back {retort%} of the damage the shield stopped.",
+      "brief": "For a few moves the wings give everyone in the party a shield, and whoever strikes it gets hit back."
     },
     "day-of-wrath": {
       "name": "Day of Wrath",
@@ -2036,8 +2036,8 @@
       "name": "Six Wings",
       "style": "defence",
       "description": "Six wings of white fire spread over the party. Whoever raises a hand against it will burn.",
-      "effect": "For {turns|turn|turns|turns} six wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it burns with sacred fire for {retort%} of its blow’s damage.",
-      "brief": "For a few moves six wings give everyone in the party a shield, and whoever strikes it burns."
+      "effect": "For {turns|turn|turns|turns} six wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it takes back {retort%} of the damage the shield stopped.",
+      "brief": "For a few moves six wings give everyone in the party a shield, and whoever strikes it gets hit back."
     },
     "breath-of-life": {
       "name": "Breath of Life",

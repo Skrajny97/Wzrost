@@ -2420,6 +2420,10 @@
     "0.7.87": {
       "title": "Version 0.7.87",
       "body": "- Opponents now show the kind of damage they deal. In the Arena next to each rival and in the Bestiary next to each creature, a \"Deals\" line shows physical damage or an element, each in its own colour. It makes choosing your resistances easier.\n- In fights, elemental damage numbers wear the element's colour, and in the fight log each blow opens with its kind of damage. The stats of the fight's combatants have a new \"Damage taken\" row showing what damage each of them took. Fights from this version on have the colours and the row.\n- Cultivation gives six times less Character XP. Each of its levels still raises the Character XP of meditation, as before.\n- The System Field shows all 16 plots at once. The locked ones have a padlock and the Farming level that opens them.\n- The growth stage line under a growing field is gone."
+    },
+    "0.7.88": {
+      "title": "Version 0.7.88",
+      "body": "- The Bastion's Unwavering now starts only when HP falls below 50%, and heals more: 30–45% of max HP instead of 14–21%. Until now it started after the first blow, and most of the heal was lost.\n- Summons and marks no longer take a move when only one foe is left and one plain blow of the character will fell it. The character simply strikes.\n- Wings of Light and Six Wings now say exactly how they work: an enemy that strikes the shield takes back damage counted from what the shield stopped, not from the whole blow.\n- The short descriptions of Ice Armour and Elemental Shield now say they start when the character starts taking hits, because that is how they work."
     }
   }
 }

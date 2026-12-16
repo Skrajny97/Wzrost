@@ -1030,6 +1030,18 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     return best;
   };
 
+  // Whether one plain blow of the actor, as it lands on average, fells the
+  // only foe still standing: a summon or a mark waits then (useSkill).
+  const fellsLast = (/** @type {Unit} */ actor, /** @type {Unit[]} */ opponents) => {
+    const standing = opponents.filter((/** @type {Unit} */ unit) => unit.hp > 0);
+    const weapon = actor.weapon;
+    if (standing.length !== 1 || !weapon) return false;
+    const [foe] = standing;
+    const physical = weapon.category === 'physical';
+    const blow = ((weapon.min + weapon.max) / 2) * actor.damageScale * (physical ? 1 : spellPower(actor, balance)) * (1 - reduction(physical ? foe.armor : foe.magicResist, actor.level, balance));
+    return foe.hp <= blow;
+  };
+
   // Monsters pick by position; Opoka draws more of their blows (aggro).
   const weightOf = evolving
     ? (/** @type {Unit} */ unit) => tuning.targetWeights[unit.position] * (unit.feat?.aggro ?? 1)
@@ -2281,6 +2293,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (skill.kind === 'summon' && (actor.summons.length + (p.pack?.length ?? 1) > summonLimit(actor) || actor.summons.some((/** @type {Unit} */ one) => one.skill === skill))) continue;
       // A duel or a lock waits until the foe it marked falls.
       if ((p.duel || p.lock) && opponents.some((/** @type {Unit} */ unit) => unit.hp > 0 && unit.focus?.source === actor)) continue;
+      // A summon or a mark does nothing for the last foe when one plain blow
+      // fells it, so the blow goes in instead of a lost move (the skills'
+      // audit, 16.12.2026: a Pojedynek, or a Druid's herd for half its mana,
+      // at a lone wolf with a few HP left).
+      if ((skill.kind === 'summon' || skill.kind === 'mark') && fellsLast(actor, opponents)) continue;
       if (!manaFor(actor, skill.mana, t)) continue;
       actor.mana -= skill.mana;
       skill.ready = actor.moves + skill.cooldown;

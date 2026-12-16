@@ -3030,6 +3030,11 @@
       "id": "0.7.87",
       "title": "Wersja 0.7.87",
       "body": "- Przeciwnicy pokazują teraz, jakie obrażenia zadają. Na Arenie przy każdym rywalu i w Bestiariuszu przy każdym stworze jest „Zadaje”: obrażenia fizyczne albo żywioł, każdy w swoim kolorze. Łatwiej dobierzesz odporności.\n- W walce liczby obrażeń od żywiołu mają jego kolor, a w przebiegu walki każdy cios zaczyna się od swojego rodzaju obrażeń. W statystykach uczestników walki nowy wiersz „Otrzymane obrażenia” pokazuje, jakie obrażenia przyjął każdy z nich. Kolory i ten wiersz mają walki stoczone od tej wersji.\n- Kultywacja daje sześć razy mniej XP postaci. Każdy jej poziom dalej zwiększa XP postaci z medytacji, tak jak dotąd.\n- Systemowe Pole pokazuje od razu wszystkie 16 grządek. Zamknięte mają kłódkę i poziom Rolnictwa, który je otworzy.\n- Pod rosnącym polem nie ma już opisu stadium."
+    },
+    {
+      "id": "0.7.88",
+      "title": "Wersja 0.7.88",
+      "body": "- Niezachwiany Bastiona rusza dopiero, gdy HP spadnie poniżej 50%, i leczy więcej: 30–45% maks. HP zamiast 14–21%. Dotąd ruszał już po pierwszym ciosie, a większość leczenia przepadała.\n- Przywołania i znaki nie zabierają już ruchu, gdy został jeden wróg, którego powali jeden zwykły cios postaci. Postać wtedy po prostu uderza.\n- Opisy Skrzydeł światłości i Sześciu skrzydeł mówią teraz dokładnie, jak działają: wróg, który uderzy w tarczę, dostaje z powrotem obrażenia liczone od tego, co zatrzymała tarcza, a nie od całego ciosu.\n- Krótkie opisy Lodowej zbroi i Tarczy żywiołów mówią, że ruszają, gdy postać zacznie obrywać, bo tak działają."
     }
   ]
 }
