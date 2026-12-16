@@ -3020,6 +3020,11 @@
       "id": "0.7.85",
       "title": "Wersja 0.7.85",
       "body": "- Naprawione „Zaznacz do sprzedaży” w plecaku: pasek sprzedaży znowu trzyma się dołu ekranu i nie zasłania przedmiotów, więc możesz je zaznaczać."
+    },
+    {
+      "id": "0.7.86",
+      "title": "Wersja 0.7.86",
+      "body": "- Naprawiona lista członków gildii: gdy awansujesz członka na zastępcę albo nowicjusza na członka, lista zostaje rozwinięta, a ekran zostaje w tym samym miejscu."
     }
   ]
 }
