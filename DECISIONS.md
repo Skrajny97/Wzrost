@@ -3386,6 +3386,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Żubr: wierzchowiec w Sklepie Systemu (#345, 16.12.2026)
+
+Autor: „Kolejną rzeczą będzie dodanie nowego wierzchowca do Sklepu Systemu, w standardowej cenie wierzchowców 1000 PS. Tym wierzchowcem będzie żubr, nad którym popracować będziesz musieć w PixelLab oraz we własnym zakresie przy ewentualnych poprawkach i animacji.”
+
+1. **Wygląd (1865 v3).** PixelLab Pro narysował żubra w stylu Rumaka (`bison` w grupie `mount-skins` w `art/prompts.json`), cztery wersje z jednego wywołania. Autor przyjął wersję 3 („1865 v3 ok”): płowa grzywa na garbie, ciemniejszy zad, zielona derka z czerwono-kremowym szlaczkiem (szkic `bison-20261216T0242-1896119523-2` na gałęzi art-drafts).
+2. **Kłus jak u koni.** Pierwsza klatka kłusu to wersja 3 na płótnie 172 × 124, z miejscem na ruch nóg (`art/references/mounts/bison.png`, `bison` w `art/mounts.json`). PixelLab odczytuje jej szkielet (`mounts-skeleton-estimate`), `tools/mount-gait.py` pisze 8 klatek kłusu, a PixelLab rysuje żubra w każdej pozie (`mounts-skeleton`).
+3. **Dalej:** jeźdźcy w siodle i film z jazdą na stronie ocen. Żubr wchodzi do gry dopiero z przyjętą jazdą, jak renifer: arkusz kłusu, obrazek karty i wpis za 1000 Punktów Systemu w `data/cosmetics.json`.
+
 ## Zakładka Postać i Plecak (#389, 16.12.2026, od 0.7.81)
 
 Autor: „Zaproponuj lepszy wygląd Zakładki Postaci, ale nie taki jak był z tymi kafelkami. Do tego pokaż też lepszy sposób na układ i wygląd Plecaka w tej zakładce. Pokaż to na makietach.” i „Pamiętaj o tym, żeby zmiana postaci była dalej dostępna na ekranie Postaci” (16.12.2026). Na stronie ocen przyjęte 1877 A i 1878 A, odrzucone 1877 B i 1878 B.
