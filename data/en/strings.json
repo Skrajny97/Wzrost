@@ -4247,5 +4247,7 @@
   "Zdolność: {name}": "Ability: {name}",
   "„Wchłoń najlepsze” i „Ulepsz najlepiej” wybierają za Ciebie to, co najbardziej podniesie Moc postaci.": "“Absorb best” and “Upgrade best” pick for you what raises your character's Power the most.",
   "Rdzeń, Skrytka albo założone przedmioty się zmieniły. Sprawdź jeszcze raz.": "Your Core, Cache or equipped items have changed. Check again.",
-  "Rdzeń albo założone przedmioty się zmieniły. Sprawdź jeszcze raz.": "Your Core or equipped items have changed. Check again."
+  "Rdzeń albo założone przedmioty się zmieniły. Sprawdź jeszcze raz.": "Your Core or equipped items have changed. Check again.",
+  "Atak żywiołem": "Elemental attack",
+  "Atak żywiołem: tym żywiołem bije stwór, a procent to dodatkowe obrażenia od niego przy każdym ciosie. Pancerz zaklęty u Zaklinaczki na ten żywioł osłabia te ciosy.": "Elemental attack: the element the creature strikes with, and the percent is the extra damage of it on every blow. Armour enchanted with that element at the Enchantress's weakens those blows."
 }

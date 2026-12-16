@@ -150,22 +150,57 @@ describe('the zaklęcie żywiołu in the engine', () => {
     }
   });
 
-  test("with `creatureAttacks` the resistance also takes a creature's blows of the element down, without it not", () => {
+  test("a creature from elementExtra's level adds damage of its blow's element on top, shown as the element's part (#342, 1874 A)", () => {
+    const extra = content.balance.monsters.elementExtra;
+    const character = newCharacter('warrior', { level: 20, classLevel: 20 });
+    const hits = (/** @type {string} */ monsterId, /** @type {number} */ level) => {
+      const ally = { ...playerCombatant({ character, equipped: [chainmail], hp: 100000, name: 'Mira' }, content), maxHp: 100000, hp: 100000 };
+      const fight = simulateFight({ allies: [ally], enemies: [{ ...monsterCombatant({ monsterId, level, id: 'e0' }, content), maxHp: 100000, hp: 100000 }], rng: createRng('ogniki'), content, record: true });
+      return fight.events.filter((event) => (event.kind === 'hit' || event.kind === 'crit') && event.actor === 'e0' && !event.absorbed).slice(0, 6);
+    };
+    assert.equal(extra.fromLevel, 20);
+    assert.ok(extra.share > 0);
+    const fiery = hits('wisp', extra.fromLevel);
+    assert.equal(fiery.length, 6);
+    for (const event of fiery) {
+      assert.equal(event.imbued.element, 'fire');
+      assert.equal(event.imbued.damage, Math.max(1, Math.round((event.damage - event.imbued.damage) * extra.share)));
+    }
+    // Below its level, and a creature whose blow has no element, add none.
+    assert.ok(hits('wisp', extra.fromLevel - 1).every((event) => event.imbued === undefined));
+    assert.ok(hits('wolf', 30).every((event) => event.imbued === undefined));
+  });
+
+  test("with `creatureAttacks` the resistance takes a creature's whole blow of the element down, without it the element's part alone", () => {
+    const extra = content.balance.monsters.elementExtra;
     const character = newCharacter('warrior', { level: 20, classLevel: 20 });
     const taken = (/** @type {Record<string, any>} */ data, /** @type {Record<string, any>} */ mail) => {
       const ally = { ...playerCombatant({ character, equipped: [mail], hp: 100000, name: 'Mira' }, data), maxHp: 100000, hp: 100000 };
       const fight = simulateFight({ allies: [ally], enemies: [{ ...monsterCombatant({ monsterId: 'wisp', level: 20, id: 'e0' }, data), maxHp: 100000, hp: 100000 }], rng: createRng('ogniki'), content: data, record: true });
-      return fight.events.filter((event) => (event.kind === 'hit' || event.kind === 'crit') && event.actor === 'e0').slice(0, 6).map((event) => event.damage);
+      return { ally, hits: fight.events.filter((event) => (event.kind === 'hit' || event.kind === 'crit') && event.actor === 'e0' && !event.absorbed).slice(0, 6) };
     };
-    const guarded = { ...content, settlement: { ...content.settlement, imbue: { ...tuning, creatureAttacks: true } } };
+    const open = { ...content, settlement: { ...content.settlement, imbue: { ...tuning, creatureAttacks: false } } };
     const fireMail = { ...chainmail, imbue: { element: 'fire' } };
+    assert.equal(tuning.creatureAttacks, true);
     assert.equal(monsterCombatant({ monsterId: 'wisp', level: 20, id: 'e0' }, content).weapon.element, 'fire');
-    const plain = taken(content, chainmail);
-    assert.equal(plain.length, 6);
-    assert.deepEqual(taken({ ...content, settlement: { ...content.settlement, imbue: { ...tuning, creatureAttacks: false } } }, fireMail), plain);
-    const less = taken(guarded, fireMail);
-    assert.equal(less.length, 6);
-    for (let i = 0; i < 6; i++) assert.ok(less[i] < plain[i], `${plain[i]} → ${less[i]}`);
+    const plain = taken(content, chainmail).hits;
+    const guarded = taken(content, fireMail);
+    const unguarded = taken(open, fireMail).hits;
+    const kept = 1 - reduction(guarded.ally.elementResist.fire, 20, content.balance);
+    assert.ok(kept < 1);
+    for (const each of [plain, guarded.hits, unguarded]) assert.equal(each.length, 6);
+    for (let i = 0; i < 6; i++) {
+      const base = plain[i].damage - plain[i].imbued.damage;
+      // The whole blow, the fire's part with it, taken down (the engine
+      // takes it from the blow before rounding, so it may be 1 off).
+      const left = guarded.hits[i].damage - guarded.hits[i].imbued.damage;
+      assert.ok(Math.abs(left - Math.max(1, Math.round(base * kept))) <= 1, `${i}: ${left}`);
+      assert.equal(guarded.hits[i].imbued.damage, Math.max(1, Math.round(left * extra.share)), `${i}`);
+      assert.ok(guarded.hits[i].damage < plain[i].damage);
+      // Without creatureAttacks the blow stays, the fire's part is less.
+      assert.equal(unguarded[i].damage - unguarded[i].imbued.damage, base);
+      assert.equal(unguarded[i].imbued.damage, Math.max(1, Math.round(base * extra.share * kept)));
+    }
   });
 
   test("it asks for gold and three parts of the item's rarity, not twice the same element, and armour changes its element too", () => {

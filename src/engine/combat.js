@@ -374,6 +374,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const tuning = balance.combat;
   const actionLimit = maxActions ?? tuning.maxActions;
   const texts = content.texts;
+  // Whether the resistances to the elements from the armour's zaklęcia
+  // żywiołu also guard against the creatures' blows of the elements (#342,
+  // 1876 A: `creatureAttacks` in settlement.json's imbue).
+  const guardsCreatures = Boolean(content.settlement?.imbue?.creatureAttacks);
   // Bez słońca (the place's trait `healMalus`): every heal of the fight, on
   // both sides (skills, potions, drained life, a spring's water), gives back
   // a share less. Elsewhere the amount stays exactly as it was.
@@ -1687,7 +1691,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // it, from the armour's zaklęcia żywiołu (#342, `creatureAttacks` in
       // settlement.json's imbue: off, the resistances guard against the
       // characters' extra damage of the elements alone).
-      const guarded = element && target.elementResist?.[element] && content.settlement?.imbue?.creatureAttacks && !(actor.isPlayer || actor.companion) ? 1 - reduction(target.elementResist[element], actor.level, balance) : 1;
+      const guarded = element && target.elementResist?.[element] && guardsCreatures && !(actor.isPlayer || actor.companion) ? 1 - reduction(target.elementResist[element], actor.level, balance) : 1;
       amount = Math.max(1, Math.round(plain * guarded));
       if (evolving) {
         const shelter = target.shelter?.[element] ? 1 - target.shelter[element] : 1;
@@ -1711,10 +1715,28 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // target and in the log as the part from the element (914).
     const imbue = weapon.imbue;
     let elemental = 0;
+    /** @type {string | null} The element of `elemental`. */
+    let elementalOf = null;
+    // Some creatures' blows of an element (#342, the author on 1874 A,
+    // 16.12.2026: „niech niektóre stwory mają dodatkowe obrażenia
+    // zadawane żywiołem”): a creature from balance.monsters.elementExtra's
+    // level up, whose blow is of an element, adds its share of the blow as
+    // damage of the element, as a character's enchanted weapon does; not a
+    // summon's blow, nor one of several elements.
+    const beastly = balance.monsters.elementExtra;
     if (imbue) {
       const fellow = target.isPlayer || target.companion;
       const factor = fellow ? 1 - reduction(target.elementResist?.[imbue.element] ?? 0, actor.level, balance) : 1 + (target.weak?.[imbue.element] ?? 0);
       elemental = Math.max(1, Math.round(amount * imbue.share * factor));
+      elementalOf = imbue.element;
+      amount += elemental;
+    } else if (beastly && actor.monsterId && !move.summoned && !spread && element && actor.level >= beastly.fromLevel) {
+      // The resistance to the element from the armour's zaklęcia takes it
+      // down: with the whole blow (`guarded` above, with creatureAttacks),
+      // or by itself without it.
+      const kept = guardsCreatures || !target.elementResist?.[element] ? 1 : 1 - reduction(target.elementResist[element], actor.level, balance);
+      elemental = Math.max(1, Math.round(amount * beastly.share * kept));
+      elementalOf = element;
       amount += elemental;
     }
     // Naelektryzowane groty: a spark of lightning on top of a blow
@@ -1770,14 +1792,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // number of its own over the target and „w tym N od natury” in the log,
     // both drawn by the client; less its share of what a shield or a cap
     // took of the blow.
-    const shown = imbue && elemental > 0 ? Math.min(elemental, Math.round((elemental * amount) / Math.max(1, struck))) : 0;
+    const shown = elementalOf && elemental > 0 ? Math.min(elemental, Math.round((elemental * amount) / Math.max(1, struck))) : 0;
     log(() => ({
       t,
       kind,
       actor: actor.id,
       target: target.id,
       damage: amount,
-      ...(shown > 0 && { imbued: { element: /** @type {{ element: string }} */ (imbue).element, damage: shown } }),
+      ...(shown > 0 && { imbued: { element: /** @type {string} */ (elementalOf), damage: shown } }),
       absorbed: absorbed || undefined,
       shield: shieldLeft(target),
       hp: target.hp,

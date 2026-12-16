@@ -573,7 +573,9 @@ describe('Jubilerstwo in the engine', () => {
     // The armor an upgrade gives a talisman, after its stats; the
     // Zaklinaczka's zaklęcie żywiołu of a weapon, which no gem raises, stays
     // as it is under the damage, at the game's share (#342); an armour
-    // piece's resistance to its element grows with its Odporność na magię.
+    // piece's resistance to its element is resistShare times its Odporność
+    // na magię (1874-A note: „Niech cały pancerz zaklęty zwiększa mocniej
+    // odporność”), so it grows with it.
     const talisman = { base: 'talisman', slot: 'talisman', level: 1, rarity: 'common', affixes: [], implicit: { stat: 'vitality', value: 2 }, upgrade: 2, gem: 'quartz' };
     assert.deepEqual(gemProperties(talisman, content), [
       { text: 'Witalność: +2', gem: '+3', rest: '' },
@@ -587,8 +589,9 @@ describe('Jubilerstwo in the engine', () => {
     const helmet = { base: 'helmet', slot: 'head', level: 30, rarity: 'common', armor: 40, affixes: [], gem: 'quartz', imbue: { element: 'frost' } };
     const [, resist, frost] = gemProperties(helmet, content);
     assert.match(resist.text, /^Odporność na magię: \+\d+$/);
-    assert.equal(frost.text, `Odporność na mróz: ${resist.text.split(': ')[1]}`);
-    assert.equal(frost.gem, resist.gem);
+    const times = (value) => `+${Math.round(Number(value.replace(/^\+/, '')) * content.settlement.imbue.resistShare)}`;
+    assert.equal(frost.text, `Odporność na mróz: ${times(resist.text.split(': ')[1])}`);
+    assert.equal(frost.gem, times(resist.gem));
     // The card gets the lines with the gem only, beside the gem itself; a
     // gem the game no longer has adds nothing and shows nothing.
     assert.deepEqual(itemView(sword, content).gemProperties, pairs);

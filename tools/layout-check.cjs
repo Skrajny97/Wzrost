@@ -427,6 +427,10 @@ const SHEETS = {
   // The sheet Tygodnie from the week's line on the Walka screen (weeks.js),
   // its whole year left as the player left it.
   '#/walka': [{ name: 'Tygodnie', tap: '.week-line', ready: '.week-card--now', words: true }],
+  // The Bestiariusz of the whole first land, from its row on the land's
+  // screen, every creature met (#342: each one's weak points, Odporność na
+  // magię and Atak żywiołem, the longest rows).
+  '#/walka/windfalls': [{ name: 'Bestiariusz', tap: '.danger-link >> nth=0', ready: '.danger-list', words: true }],
   // The sheet of the Wieża Solo's next floor on a phone (a step's `phone`;
   // a computer has its panel, opened in TABS): a champion's with its guard,
   // the most on its plate and in its sheet.
@@ -693,6 +697,9 @@ async function main() {
     { ...artifact('fire', 'small', 'legendary', ['main-stat'], null, 3), id: 900003 },
   ];
   sql(`UPDATE characters SET labyrinth = '${JSON.stringify(labyrinth)}', core = '${JSON.stringify({ open: true, shards: 123456, gem: 'diamond', absorbed })}' WHERE name = '${name}'`);
+  // Every creature met, so the Bestiariusz shows all its lines (#342).
+  const monsters = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/monsters.json'), 'utf8'));
+  sql(`UPDATE characters SET met = '${JSON.stringify(monsters.map((monster) => monster.id))}' WHERE name = '${name}'`);
   for (const one of [artifact('sacred', 'large', 'epic', ['mana', 'wisdom'], 'opening-crit', 4), artifact('poison', 'medium', 'rare', ['lifesteal', 'perception'], null, 0), artifact('water', 'small', 'common', ['recovery'], null, 0)]) {
     sql(`INSERT INTO core_artifacts (character_id, data, created_at) SELECT id, '${JSON.stringify(one)}', 1 FROM characters WHERE name = '${name}'`);
   }

@@ -284,7 +284,7 @@ function elementLine(label, kind, entries) {
     entries.map(([element, percent], index) => [
       index > 0 && ', ',
       h('span', { class: 'danger-element', text: element.name, vars: { '--element': element.color } }),
-      h('span', { class: 'danger-element-value', text: ` ${percent}` }),
+      percent && h('span', { class: 'danger-element-value', text: ` ${percent}` }),
     ]),
   );
 }
@@ -311,12 +311,19 @@ function dangersSheet(place, land = false) {
     Object.entries(danger.weak ?? {})
       .filter(([id, share]) => share > 0 && elements.has(id))
       .map(([id, share]) => [elements.get(id), `+${Math.round(share * 100)}%`]);
+  // The elements of its blows (#342), with the extra damage of them it adds
+  // to each blow, the percent left out where it adds none yet.
+  const attackOf = (danger) =>
+    Object.entries(danger.attack ?? {})
+      .filter(([id]) => elements.has(id))
+      .map(([id, share]) => [elements.get(id), share > 0 ? `+${Math.round(share * 100)}%` : '']);
   const magicOf = (danger) => {
     const value = danger.magicResist ?? 0;
     return value > 0 ? Math.max(0, Math.round(100 * (1 - (power * k) / (value + k)))) : 0;
   };
-  const said = (label, entries) => (entries.length ? `, ${label}: ${entries.map(([element, percent]) => `${element.name} ${percent}`).join(', ')}` : '');
+  const said = (label, entries) => (entries.length ? `, ${label}: ${entries.map(([element, percent]) => (percent ? `${element.name} ${percent}` : element.name)).join(', ')}` : '');
   let explained = false;
+  let attacking = false;
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Bestiariusz') }),
     h('p', { class: 'sheet-text', text: place.name }),
@@ -331,12 +338,14 @@ function dangersSheet(place, land = false) {
         const chance = danger.chance === undefined ? null : chanceText(danger.chance);
         const weak = known ? weakOf(danger) : [];
         const magic = known ? magicOf(danger) : 0;
+        const attack = known ? attackOf(danger) : [];
         if (weak.length || magic > 0) explained = true;
+        if (attack.length) attacking = true;
         return h(
           'li',
           {
             class: `danger-row${known ? '' : ' danger-row--unknown'}`,
-            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${chance ? `, ${chance}` : ''}`,
+            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${said(t('Atak żywiołem'), attack)}${chance ? `, ${chance}` : ''}`,
           },
           h('span', { class: 'danger-art' }, monsterSprite(danger.monsterId) ?? icon(danger.family, { size: 28 })),
           h(
@@ -352,6 +361,7 @@ function dangersSheet(place, land = false) {
                 h('span', { class: 'danger-elements-label', text: `${t('Odporność na magię')}: ` }),
                 h('span', { class: 'danger-element-value', text: `−${magic}%` }),
               ),
+            elementLine(t('Atak żywiołem'), 'attack', attack),
           ),
           chance && h('span', { class: 'danger-chance', text: chance }),
         );
@@ -359,6 +369,8 @@ function dangersSheet(place, land = false) {
     ),
     // What the two lines mean, under a list that has any.
     explained && h('p', { class: 'muted danger-note', text: t('Słaby punkt: tym żywiołem, czarem albo zaklętą bronią, zadasz stworowi więcej. Odporność na magię: o tyle mniej zadasz mu magią (procent na Twoim poziomie).') }),
+    // And the elements of the creatures' blows (#342).
+    attacking && h('p', { class: 'muted danger-note', text: t('Atak żywiołem: tym żywiołem bije stwór, a procent to dodatkowe obrażenia od niego przy każdym ciosie. Pancerz zaklęty u Zaklinaczki na ten żywioł osłabia te ciosy.') }),
     // The author's sentence, in the feminine for a woman, like the narrator's
     // lines (English has one for both).
     h('p', {

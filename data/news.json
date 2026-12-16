@@ -2980,6 +2980,11 @@
       "id": "0.7.77",
       "title": "Wersja 0.7.77",
       "body": "- Lada złomiarza w Skupie złomu pokazuje teraz każdą część jako kafelek z ikoną i ceną. Stuknij część, a suwakiem wybierzesz, ile sztuk kupić.\n- W trybie uproszczonym Rdzeń pokazuje Moc zamiast liczb: ile Mocy daje postaci, ile daje każdy wchłonięty Artefakt i ile doda Artefakt ze Skrytki po wchłonięciu.\n- Nowe przyciski Rdzenia w trybie uproszczonym: „Wchłoń najlepsze” wybiera ze Skrytki Artefakty, które najbardziej podniosą Moc, a „Ulepsz najlepiej” wydaje Odłamki Rdzenia tam, gdzie dadzą najwięcej Mocy. Oba najpierw pokazują, co zrobią."
+    },
+    {
+      "id": "0.7.78",
+      "title": "Wersja 0.7.78",
+      "body": "- Zaklęcie żywiołu u Zaklinaczki działa po nowemu. Zaklęta broń dodaje do każdego ciosu, fizycznego i magicznego, obrażenia od swojego żywiołu: 15% ciosu. Stwór słaby na ten żywioł dostaje je mocniej, tak jak pokazuje Bestiariusz.\n- Żywioł da się teraz zakląć w każdą część pancerza: napierśnik, hełm, rękawice, buty i tarczę. Taka część daje odporność na swój żywioł, która zmniejsza obrażenia od niego z zaklętej broni innych graczy i z ataków stworów. Cały pancerz zaklęty na jeden żywioł zmniejsza je mniej więcej o połowę.\n- Pancerz zaklęty wcześniej daje teraz odporność na swój żywioł zamiast Odporności na magię. Nowy żywioł zastępuje stary także na pancerzu.\n- U Zaklinaczki można wybrać każdy z 8 żywiołów, a nie tylko ogień, elektryczność i naturę.\n- Stwory od 20. poziomu, które biją żywiołem, dodają do każdego takiego ciosu 15% obrażeń od niego. Bestiariusz pokazuje to przy stworze w wierszu „Atak żywiołem”."
     }
   ]
 }

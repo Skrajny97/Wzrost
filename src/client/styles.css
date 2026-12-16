@@ -912,6 +912,11 @@ a.combat-door:active .combat-door-scene {
   color: #9fdc7a;
 }
 
+/* The element a creature strikes with (#342): the label in a warning red. */
+.danger-elements--attack .danger-elements-label {
+  color: #f0866a;
+}
+
 .danger-element {
   color: var(--element);
   font-weight: 600;
