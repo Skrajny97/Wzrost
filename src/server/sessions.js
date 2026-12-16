@@ -45,7 +45,7 @@ export async function getSession(db, request, now) {
     .prepare(
       `SELECT s.expires_at, u.id AS user_id, u.login, u.email, u.created_at, u.google_sub, u.email_confirmed_at, u.email_required, u.news_seen,
          u.skip_tutorials, u.language, u.age_confirmed_at, u.age_required, u.password_hash != 'google' AS has_password,
-         u.account_name, u.account_name_at, u.account_name_hint
+         u.account_name, u.account_name_at, u.account_name_hint, u.rating_asked_at
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.id = ?`,
     )
@@ -91,6 +91,10 @@ export function userView(row) {
     // account made with Google has none (NO_PASSWORD in google.js).
     password: row.has_password === 1,
     ...accountNameView(row),
+    // Whether the game still asks once for a rating in the Sklep Play
+    // (#396, src/client/rating.js): only where the row says it was not
+    // asked, so a row read without it never asks again.
+    ratingAsk: row.rating_asked_at === null,
     ...(englishOn() && { language: accountLanguage(row.language) }),
   };
 }

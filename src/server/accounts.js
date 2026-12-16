@@ -142,7 +142,7 @@ export async function register({ request, env, now }) {
     if (!(error instanceof ApiError)) throw error;
     emailSent = false;
   }
-  const user = userView({ login, email, created_at: now, google_sub: null, email_confirmed_at: null, email_required: 1, skip_tutorials: 0, language: chosenLanguage, has_password: 1 });
+  const user = userView({ login, email, created_at: now, google_sub: null, email_confirmed_at: null, email_required: 1, skip_tutorials: 0, language: chosenLanguage, has_password: 1, rating_asked_at: null });
   return json({ user: { ...user, testMode: testModeFor(env, login), tutorialTests: tutorialTestsFor(env, login), author: false, discord: null, discordRewarded: false }, emailSent }, 201, {
     'Set-Cookie': sessionCookie(session.token, session.expiresAt, now),
   });
@@ -177,7 +177,7 @@ export async function login({ request, env, now }) {
   }
 
   const columns =
-    "id, login, email, password_hash, password_hash != 'google' AS has_password, google_sub, created_at, email_confirmed_at, email_required, skip_tutorials, language, age_confirmed_at, age_required, account_name, account_name_at, account_name_hint";
+    "id, login, email, password_hash, password_hash != 'google' AS has_password, google_sub, created_at, email_confirmed_at, email_required, skip_tutorials, language, age_confirmed_at, age_required, account_name, account_name_at, account_name_hint, rating_asked_at";
   const query = identifier.includes('@') ? `SELECT ${columns} FROM users WHERE email = ?` : `SELECT ${columns} FROM users WHERE login = ?`;
   const user = await db.prepare(query).bind(identifier).first();
   // The attempt is counted already (takeLoginAttempt); a wrong password
@@ -416,4 +416,13 @@ export async function accountNameHintSeen(context) {
   const session = await requireSession(context);
   await context.env.DB.prepare('UPDATE users SET account_name_hint = 1 WHERE id = ?').bind(session.userId).run();
   return json({ accountNameHint: false });
+}
+
+// POST /api/account/rating: the game asked the account once for a rating
+// in the Sklep Play (#396, src/client/rating.js), at an entry into the game,
+// and does not again by itself. The first time is kept.
+export async function ratingAsked(context) {
+  const session = await requireSession(context);
+  await context.env.DB.prepare('UPDATE users SET rating_asked_at = ? WHERE id = ? AND rating_asked_at IS NULL').bind(context.now, session.userId).run();
+  return json({ ratingAsk: false });
 }

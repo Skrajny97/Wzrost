@@ -145,5 +145,15 @@
       "partLost": "lost",
       "listed": "Shared report · claimed by: {name}"
     }
+  },
+  "rating": {
+    "texts": {
+      "title": "Rate Insight on Google Play",
+      "text": "Leave a rating and a few words about the game on Google Play. It helps other players find Insight.",
+      "rate": "Rate on Google Play",
+      "later": "Not now",
+      "hint": "You can also rate the game later in Settings.",
+      "row": "Rate the game"
+    }
   }
 }
