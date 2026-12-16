@@ -395,7 +395,8 @@ export function mountTowerBoard(container, { navigate, heading }) {
   // material (tools/validate-data.mjs), the chances of a rarer piece. Since
   // 0.6.93 the chance of an item grows with the floor, an elite's and a
   // champion's floor leave sure items (towerFloorItems) and every win
-  // bundles of supplies (loot.goods).
+  // bundles of supplies (loot.goods); since 0.7.80 a part of a bundle is the
+  // chance of one more (#383: half a bundle on a regular floor).
   function lootText(lineup) {
     const { pieces, rarities, items, floorItems, goods } = view.loot;
     const itemChance = (items.filter((one) => one.fromFloor <= lineup.floor).at(-1) ?? items[0]).chance;
@@ -412,13 +413,19 @@ export function mountTowerBoard(container, { navigate, heading }) {
     const sureCount = sure ? sure.count + Math.floor(lineup.floor / floorItems.moreEvery) : 0;
     const least = sure && state.content.rarities.find((rarity) => rarity.id === sure.rarity)?.forms.m;
     const bundles = goods[lineup.kind] ?? 0;
+    const wholeBundles = Math.floor(bundles);
+    const bundleChance = Math.round((bundles - wholeBundles) * 100);
     return [
       odds
         ? t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra (czasem rzadsze: {odds}), a z szansą {chance}% przedmiot.', values)
         : t('Za wygraną zgarniesz: {gold} złota, {pieces} materiały stworów piętra, a z szansą {chance}% przedmiot.', values),
       sureCount === 1 && t('Na tym piętrze zgarniesz też na pewno przedmiot co najmniej {rarity}.', { rarity: least }),
       sureCount > 1 && t('Na tym piętrze zgarniesz też na pewno {count}, każdy co najmniej {rarity}.', { count: countOf(sureCount, 'przedmiot', 'przedmioty', 'przedmiotów'), rarity: least }),
-      bundles > 0 && t('Do tego {count}: zioła, ryby, plony, potrawy albo mikstury.', { count: countOf(bundles, 'paczka zapasów', 'paczki zapasów', 'paczek zapasów') }),
+      wholeBundles > 0 &&
+        (bundleChance > 0
+          ? t('Do tego {count}, a z szansą {chance}% jeszcze jedna: zioła, ryby, plony, potrawy albo mikstury.', { count: countOf(wholeBundles, 'paczka zapasów', 'paczki zapasów', 'paczek zapasów'), chance: bundleChance })
+          : t('Do tego {count}: zioła, ryby, plony, potrawy albo mikstury.', { count: countOf(wholeBundles, 'paczka zapasów', 'paczki zapasów', 'paczek zapasów') })),
+      wholeBundles === 0 && bundleChance > 0 && t('Do tego z szansą {chance}% paczka zapasów: zioła, ryby, plony, potrawy albo mikstury.', { chance: bundleChance }),
     ]
       .filter(Boolean)
       .join(' ');

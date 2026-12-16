@@ -103,7 +103,12 @@ describe('the Wieże: more items, the sure ones of the elites\' and the champion
     assert.deepEqual(towerFloorItems(moreEvery, content), { count: 3, atLeast: 'epic' });
   });
 
-  test('a sure item\'s rarity: the floor\'s weights, those below the least given to it', () => {
+  // Since 0.7.80 the rarer ones a bit more often (#383, the author:
+  // „dosłownie troszkę - rzadszych przedmiotów z wież, szczególnie na
+  // istotniejszych poziomach”): floorItems.rarer times their weight.
+  test('a sure item\'s rarity: the floor\'s weights, those below the least given to it, the rarer ones floorItems.rarer times theirs', () => {
+    const { rarer } = content.towers.loot.floorItems;
+    assert.ok(rarer > 1 && rarer < 1.5, `${rarer}`);
     for (const [floor, atLeast] of [
       [10, 'unique'],
       [25, 'epic'],
@@ -112,11 +117,31 @@ describe('the Wieże: more items, the sure ones of the elites\' and the champion
     ]) {
       const floorWeights = towerItemRarities(floor, content);
       const weights = towerItemRaritiesFrom(floor, atLeast, content);
-      const total = (table) => Object.values(table).reduce((sum, weight) => sum + weight, 0);
-      assert.ok(Math.abs(total(weights) - total(floorWeights)) < 1e-9, `${floor}`);
+      const below = Object.entries(floorWeights)
+        .filter(([id]) => index(id) <= index(atLeast))
+        .reduce((sum, [, weight]) => sum + weight, 0);
+      assert.ok(Math.abs(weights[atLeast] - below) < 1e-9, `${floor}`);
       assert.ok(Object.keys(weights).every((id) => index(id) >= index(atLeast)), `${floor}: ${Object.keys(weights)}`);
-      for (const [id, weight] of Object.entries(floorWeights)) if (index(id) > index(atLeast)) assert.equal(weights[id], weight);
+      for (const [id, weight] of Object.entries(floorWeights)) if (index(id) > index(atLeast)) assert.ok(Math.abs(weights[id] - weight * rarer) < 1e-9, `${floor} ${id}`);
     }
+  });
+
+  // Since 0.7.80 half a bundle on a regular floor (#383, the author: „Za
+  // dużo wypada ziół, potraw i wszystkich innych przedmiotów z Wież”): a
+  // win brings one about every other time, from its own seed.
+  test('a won regular floor brings a bundle of supplies about every other time', () => {
+    const { character, equipped } = strongClimber();
+    assert.equal(content.towers.loot.goods.regular, 0.5);
+    let wins = 0;
+    let bundles = 0;
+    for (let n = 0; n < 40; n++) {
+      const won = towerFight({ character, equipped, name: 'Wspinacz', floor: 11, seed: `zwykle${n}` }, content);
+      if (!won.tower.won) continue;
+      wins += 1;
+      if (won.goods) bundles += 1;
+    }
+    assert.ok(wins >= 30, `${wins}`);
+    assert.ok(bundles > wins * 0.25 && bundles < wins * 0.75, `${bundles} of ${wins}`);
   });
 
   test('a won elite\'s floor brings its sure item and supplies of the floor\'s level at most; a lost one nothing', () => {

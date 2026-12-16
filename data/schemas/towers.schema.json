@@ -142,19 +142,20 @@
             "elite": { "$ref": "#/definitions/sureItems" },
             "champion": { "$ref": "#/definitions/sureItems" },
             "boss": { "$ref": "#/definitions/sureItems" },
-            "moreEvery": { "type": "integer", "minimum": 1 }
+            "moreEvery": { "type": "integer", "minimum": 1 },
+            "rarer": { "type": "number", "minimum": 1, "description": "Ile razy większą wagę mają na pewnym przedmiocie rzadkości wyższe od jego najniższej (od 0.7.80, #383); brak to 1." }
           }
         },
         "goods": {
           "type": "object",
           "additionalProperties": false,
           "required": ["regular", "elite", "champion", "boss"],
-          "description": "Ile sztuk zapasów (professions.json rewardGoods) daje wygrana na piętrze danego rodzaju.",
+          "description": "Ile sztuk zapasów (professions.json rewardGoods) daje wygrana na piętrze danego rodzaju; część ułamkowa to szansa na jeszcze jedną sztukę (od 0.7.80, #383).",
           "properties": {
-            "regular": { "type": "integer", "minimum": 0 },
-            "elite": { "type": "integer", "minimum": 0 },
-            "champion": { "type": "integer", "minimum": 0 },
-            "boss": { "type": "integer", "minimum": 0 }
+            "regular": { "type": "number", "minimum": 0 },
+            "elite": { "type": "number", "minimum": 0 },
+            "champion": { "type": "number", "minimum": 0 },
+            "boss": { "type": "number", "minimum": 0 }
           }
         }
       }

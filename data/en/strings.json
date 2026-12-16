@@ -1277,6 +1277,8 @@
   "Na tym piętrze zgarniesz też na pewno przedmiot co najmniej {rarity}.": "On this floor you also get a sure item, at least {rarity}.",
   "Na tym piętrze zgarniesz też na pewno {count}, każdy co najmniej {rarity}.": "On this floor you also get {count} for sure, each at least {rarity}.",
   "Do tego {count}: zioła, ryby, plony, potrawy albo mikstury.": "Plus {count}: herbs, fish, crops, dishes or potions.",
+  "Do tego {count}, a z szansą {chance}% jeszcze jedna: zioła, ryby, plony, potrawy albo mikstury.": "Plus {count}, and a {chance}% chance of one more: herbs, fish, crops, dishes or potions.",
+  "Do tego z szansą {chance}% paczka zapasów: zioła, ryby, plony, potrawy albo mikstury.": "Plus a {chance}% chance of a bundle of supplies: herbs, fish, crops, dishes or potions.",
   "Minerały": "Minerals",
   "Zdejmij": "Unequip",
   "{name} wraca do plecaka.": "{name} goes back to the bag.",
