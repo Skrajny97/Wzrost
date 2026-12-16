@@ -1,0 +1,14 @@
+{
+  "id": "bandit-crest",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, the ornate crest on top of an old one-armed bandit slot machine seen straight from the front: a wide arched plate of polished gold and brass with carved scrolls along its edge, a red dragon head emblem with small golden horns in the middle, a small brass finial on each side, the crest alone with no machine below it, warm candlelit tones, no text, no letters, transparent background, centered, the whole crest visible with an empty margin on every side, nothing cut off at the edges",
+  "style": "src/client/art/squares/casino-bandit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08140106166733636
+  },
+  "images": 4
+}
