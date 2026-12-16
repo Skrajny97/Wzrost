@@ -179,6 +179,7 @@
 // (`critChance`) and of a dodge (`dodgeChance`). None of them draws a
 // random number, so a fight without them goes as before.
 
+import { damageOf } from './damage-kinds.js';
 import { armorPierce, cappedChance, reduction, spellPower } from './formulas.js';
 import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
 import { say, word } from './text.js';
@@ -1424,6 +1425,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       ...(decoy.order && { summonOrder: decoy.order }),
       summonHp: decoy.hp,
       damage: amount,
+      of: damageOf(category, element, move.elements),
       hp: owner.hp,
       text: say(texts, 'summonTaken', actions, { summon: decoy.name, attack, damage: amount }),
     }));
@@ -1472,7 +1474,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (amount <= 0) return;
     damage(target, amount, actor.id);
     const vars = { actor: actor.name, target: target.name, damage: amount };
-    log(() => ({ t, kind: 'smite', actor: actor.id, target: target.id, damage: amount, hp: target.hp, text: say(texts, 'smite', actions, vars) }));
+    log(() => ({ t, kind: 'smite', actor: actor.id, target: target.id, damage: amount, of: 'sacred', hp: target.hp, text: say(texts, 'smite', actions, vars) }));
     if (target.hp === 0 && fell(target, t, vars)) return;
     // As after any blow (throwBack, above): a guard, a shield or an evade
     // wakes, and a healing potion is drunk, the moment the HP falls below
@@ -1795,13 +1797,23 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // both drawn by the client; less its share of what a shield or a cap
     // took of the blow.
     const shown = elementalOf && elemental > 0 ? Math.min(elemental, Math.round((elemental * amount) / Math.max(1, struck))) : 0;
+    // The lightning on top of the blow (a spark, Znak gromu), likewise less
+    // its share of a shield or a cap, for the fight's sums by kind (#405).
+    const bolts = spark + thunder > 0 ? Math.min(spark + thunder, Math.round(((spark + thunder) * amount) / Math.max(1, struck))) : 0;
     log(() => ({
       t,
       kind,
       actor: actor.id,
       target: target.id,
       damage: amount,
+      // What kind of damage the blow is (#405; a player: „brakuje dokładnej
+      // informacji jakiego rodzaju obrażenia zadaje przeciwnik”), drawn by
+      // the client in its colour: 'physical', the element of a spell, the
+      // elements of a blow split between several, 'magical' for a spell of
+      // none.
+      of: damageOf(category, element, spread),
       ...(shown > 0 && { imbued: { element: /** @type {string} */ (elementalOf), damage: shown } }),
+      ...(bolts > 0 && { bolt: bolts }),
       absorbed: absorbed || undefined,
       shield: shieldLeft(target),
       hp: target.hp,
@@ -1834,7 +1846,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       const leap = bearable(unit, bolt(unit, share));
       damage(unit, leap, actor.id);
       const leapVars = { ...vars, target: unit.name, damage: leap };
-      log(() => ({ t, kind: 'hit', actor: actor.id, target: unit.id, damage: leap, hp: unit.hp, sweep: true, text: say(texts, 'sparkJump', actions, leapVars) }));
+      log(() => ({ t, kind: 'hit', actor: actor.id, target: unit.id, damage: leap, of: 'lightning', hp: unit.hp, sweep: true, text: say(texts, 'sparkJump', actions, leapVars) }));
       if (unit.hp === 0) fell(unit, t, leapVars);
       // Krew Peruna (`slowLeaps`): each leap slows the one it struck too.
       else if (feat.slowLeaps && feat.slow && stops(actor, unit)) {

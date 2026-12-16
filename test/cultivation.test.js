@@ -1,6 +1,6 @@
 // Kultywacja (DECISIONS.md, „Kultywacja (1230 A)”): while the class is
 // ahead, the character meditates for character XP, 4 times what an
-// exploration as long gives in the newest place its class opens (xpPerHour
+// exploration as long gives (a sixth of it since #411) in the newest place its class opens (xpPerHour
 // at that place's top level, as tools/level-gap-sim.mjs counts it), never
 // past the class's level; every meditation also grows the Kultywacja's own
 // level (0–100, from 4 hours for the first to 20 for the hundredth, the
@@ -40,8 +40,10 @@ const maxLevel = content.balance.progression.maxLevel;
 const fresh = { level: 0, xp: 0 };
 
 describe('Kultywacja: the character XP', () => {
-  test('the author chose 4 times an exploration (1230 A, cult4cap)', () => {
-    assert.equal(FACTOR, 4);
+  test('a sixth of the 4 times an exploration the author chose (1230 A, cult4cap; #411)', () => {
+    // The author, 16.12.2026: „Kultywacja wciąż daje za dużo XP postaci -
+    // musi dawać jeszcze z 6 razy mniej”.
+    assert.equal(FACTOR, 0.667);
   });
 
   test('the newest place a class opens is the open inner region of the highest levels', () => {
@@ -55,10 +57,10 @@ describe('Kultywacja: the character XP', () => {
     assert.equal(newestArea(23, content).maxLevel, 25);
   });
 
-  test('an hour is 4 times the XP an hour of exploring gives at the top level of the newest place', () => {
+  test('an hour is xpFactor times the XP an hour of exploring gives at the top level of the newest place', () => {
     for (const classLevel of [10, 57, 124, 320]) {
       const top = newestArea(classLevel, content).maxLevel;
-      assert.equal(cultivationRate(classLevel, content), 4 * xpPerHour(top, content));
+      assert.equal(cultivationRate(classLevel, content), FACTOR * xpPerHour(top, content));
     }
   });
 
@@ -70,14 +72,17 @@ describe('Kultywacja: the character XP', () => {
     assert.equal(cultivationRate(124, content, 0), base);
     for (const level of [1, 27, 100]) {
       assert.equal(cultivationMeditation(level, content), 1 + level / 2);
-      assert.equal(cultivationRate(124, content, level), base * (1 + level / 2));
+      // The same product in another order: equal but for the last bits of a
+      // fractional xpFactor (#411).
+      const rate = cultivationRate(124, content, level);
+      assert.ok(Math.abs(rate - base * (1 + level / 2)) <= rate * 1e-12, `level ${level}`);
     }
     // The plan counts it: the factor, the XP an hour, each length's XP and
     // the time it takes to the class's level.
     const character = { level: 100, xp: 0, classLevel: 124 };
     const plan = cultivationPlan(character, { level: 27, xp: 0 }, [60, 480], content);
     const zero = cultivationPlan(character, fresh, [60, 480], content);
-    assert.equal(plan.factor, 4 * 14.5);
+    assert.equal(plan.factor, FACTOR * 14.5);
     assert.equal(plan.rate, Math.round(base * 14.5));
     assert.equal(plan.minutes, Math.ceil((plan.cap / (base * 14.5)) * 60));
     assert.ok(plan.minutes * 10 < zero.minutes, `${plan.minutes} vs ${zero.minutes}`);
@@ -200,7 +205,7 @@ describe('Kultywacja: the plan for the card', () => {
     const cap = xpToLevel(104, 1234, 124, content);
     assert.equal(plan.open, true);
     assert.equal(plan.possible, true);
-    assert.equal(plan.factor, 4 * 2);
+    assert.equal(plan.factor, FACTOR * 2);
     assert.equal(plan.area.id, newestArea(124, content).id);
     assert.equal(plan.cap, cap);
     assert.equal(plan.minutes, Math.ceil((cap / rate) * 60));
@@ -219,13 +224,13 @@ describe('Kultywacja: the plan for the card', () => {
   });
 
   test('a length long enough is capped at the class level, never past it', () => {
-    // Three levels behind: an hour more than catches up.
+    // Three levels behind: four hours catch up (an hour did before #411).
     const character = { level: 20, xp: 0, classLevel: 23 };
     const plan = cultivationPlan(character, fresh, [1, 10, 30, 60, 240], content);
     const longest = plan.lengths.at(-1);
     assert.equal(longest.xp, plan.cap);
     assert.equal(longest.level, 23);
-    assert.ok(plan.minutes > 10 && plan.minutes <= 60, `${plan.minutes} minutes`);
+    assert.ok(plan.minutes > 60 && plan.minutes <= 240, `${plan.minutes} minutes`);
     assert.ok(plan.lengths[0].xp < plan.cap);
   });
 

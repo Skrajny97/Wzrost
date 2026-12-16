@@ -939,6 +939,7 @@
     "src/client/screens/stats.js",
     "src/client/area-art.js",
     "src/client/arena.js",
+    "src/client/damage-kinds.js",
     "src/client/arena-fx.js",
     "src/client/camp-art.js",
     "src/client/event.js",

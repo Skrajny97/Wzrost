@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
+import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
 import { arenaOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
@@ -324,14 +324,17 @@ export const firstSteps = tutorial.firstSteps;
 // `attack`: the elements of its blows (#342, the author on 1874 A), each
 // with the share of extra damage of the element its blows add
 // (balance.monsters.elementExtra), 0 where all its levels are below it.
+// `deals`: the kinds of damage of its blows as a fight's log names them
+// (#405, damageOf): 'physical' or an element.
 const dangerView = (game) => (danger) => {
   const monster = game.monstersById[danger.monsterId];
   const level = Math.round((danger.minLevel + danger.maxLevel) / 2);
   const magicResist = creatureMagicResist(monster, level, game.balance);
   const extra = game.balance.monsters.elementExtra;
   const share = extra && danger.maxLevel >= extra.fromLevel ? extra.share : 0;
-  const attacks = [monster.attack, ...(monster.shapes ?? []).map((shape) => shape.attack)];
-  const elements = [...new Set(attacks.map((attack) => attack?.element).filter(Boolean))];
+  const attacks = [monster.attack, ...(monster.shapes ?? []).map((shape) => shape.attack)].filter(Boolean);
+  const elements = [...new Set(attacks.map((attack) => attack.element).filter(Boolean))];
+  const deals = [...new Set(attacks.flatMap((attack) => damageOf(attack.category, attack.element)))];
   return {
     ...danger,
     name: monster.name,
@@ -339,6 +342,7 @@ const dangerView = (game) => (danger) => {
     ...(monster.weaknesses && { weak: monster.weaknesses }),
     ...(magicResist > 0 && { magicResist }),
     ...(elements.length > 0 && { attack: Object.fromEntries(elements.map((element) => [element, share])) }),
+    deals,
   };
 };
 

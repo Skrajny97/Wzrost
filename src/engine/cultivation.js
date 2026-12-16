@@ -19,7 +19,10 @@
 // and `meditationBonus` more to the meditation's own character XP (#363,
 // cultivationMeditation; half as much since #381): at level N it gives
 // 1 + N/2 times as much as at 0, counted in the meditation's XP and never
-// shown as a bonus of its own.
+// shown as a bonus of its own. Since #411 `xpFactor` is a sixth of the 4 it
+// was (the author, 16.12.2026: „Kultywacja wciąż daje za dużo XP postaci -
+// musi dawać jeszcze z 6 razy mniej”), so every level gives a sixth of the
+// character XP it gave: 2/3 of an exploration at level 0, as much at 1.
 // An Awatar Systemu may meditate instead of the character (DECISIONS.md,
 // „Kultywacja Awatarem (26.11.2026)”; the author: „Do tego trzeba pozwolić
 // robić Kultywację Awatarem. Ale tylko jednym na raz”): the Kultywacja's XP

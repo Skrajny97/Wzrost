@@ -57,7 +57,7 @@ describe('Kultywacja', () => {
     assert.deepEqual(own, { level: 0, xp: 0, xpToNext: 240, maxLevel: 100, bonus: 0, perLevel: 0.01, firstMinutes: 240, lastMinutes: 1200 });
     assert.equal(plan.open, true);
     assert.equal(plan.possible, true);
-    assert.equal(plan.factor, 4);
+    assert.equal(plan.factor, content.balance.cultivation.xpFactor);
     assert.equal(plan.area.id, newestArea(CLASS_LEVEL, content).id);
     assert.equal(plan.cap, xpToLevel(LEVEL, 0, CLASS_LEVEL, content));
     assert.deepEqual(
@@ -166,11 +166,15 @@ describe('Kultywacja', () => {
     await meditate('mnich', 240);
     const { xp } = JSON.parse((await activity('Mnich')).options);
     await end('Mnich');
+    // XP into the level from elsewhere meanwhile, so that the meditation's
+    // XP (a sixth since #411) still brings a new level.
+    const start = toNext(LEVEL) - 1000;
+    await (await sql('UPDATE characters SET xp = ?, version = version + 1 WHERE name = ?', start, 'Mnich')).run();
     const before = await row('Mnich');
     const claimed = await as('mnich', 'POST', '/api/hunts/claim');
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
     const { report, character } = claimed.data;
-    const expected = gainXp(LEVEL, 0, xp, toNext, maxLevel);
+    const expected = gainXp(LEVEL, start, xp, toNext, maxLevel);
     assert.equal(report.kind, 'cultivation');
     assert.equal(report.xp, xp);
     assert.equal(report.capped, false);
@@ -212,13 +216,14 @@ describe('Kultywacja', () => {
 
   test('the claim stops at the class level as it is then: never past the class', async () => {
     await meditate('mnich', 240);
-    // XP from elsewhere meanwhile brought the character a level short of
-    // its class.
-    await (await sql('UPDATE characters SET level = ?, xp = 0, version = version + 1 WHERE name = ?', CLASS_LEVEL - 1, 'Mnich')).run();
+    // XP from elsewhere meanwhile brought the character near the end of
+    // the level before its class's.
+    const near = toNext(CLASS_LEVEL - 1) - 1000;
+    await (await sql('UPDATE characters SET level = ?, xp = ?, version = version + 1 WHERE name = ?', CLASS_LEVEL - 1, near, 'Mnich')).run();
     await end('Mnich');
     const claimed = await as('mnich', 'POST', '/api/hunts/claim');
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
-    const cap = xpToLevel(CLASS_LEVEL - 1, 0, CLASS_LEVEL, content);
+    const cap = xpToLevel(CLASS_LEVEL - 1, near, CLASS_LEVEL, content);
     assert.equal(claimed.data.report.xp, cap);
     assert.equal(claimed.data.report.capped, true);
     const after = await row('Mnich');

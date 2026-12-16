@@ -25,7 +25,6 @@ import { jewelOresAt, patternCost } from '../craft-cost.js';
 import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
-import { motionOn } from '../motion.js';
 import { orbField } from '../orbs.js';
 import { workScene } from '../scenes.js';
 import { playSound } from '../sound.js';
@@ -310,10 +309,13 @@ function itemLevelPicker({ least, most, level, texts, onLevel }) {
   ];
 }
 
-// The Systemowe Pole's title: its plots, and with the next level's still
-// locked how many the board shows ("Pole · 9 z 12 grządek").
-const fieldTitle = (count, next) =>
-  next ? t('Pole · {count} z {all} grządek', { count: formatNumber(count), all: formatNumber(next.plots) }) : t('Pole · {plots}', { plots: countOf(count, 'grządka', 'grządki', 'grządek') });
+// The Systemowe Pole's title: its plots, and while later levels (`locked`)
+// give more, of how many the board shows, all of them (#412: "Pole · 6 z 16
+// grządek").
+const fieldTitle = (count, locked) =>
+  locked.length > 0
+    ? t('Pole · {count} z {all} grządek', { count: formatNumber(count), all: formatNumber(locked[locked.length - 1].plots) })
+    : t('Pole · {plots}', { plots: countOf(count, 'grządka', 'grządki', 'grządek') });
 
 // One plot of the Systemowe Pole (1005): its tilled ground and over it, by
 // `kind`, the crop chosen for it ('sown', `crop`; with `stage`, the plants
@@ -337,14 +339,19 @@ function farmPlot(kind, { crop = null, stage = 0, count = null, label = '', onCl
 }
 
 // The Systemowe Pole's board (1005): the meadow with the field's plots
-// (`cells`) and, while a later level gives more (`next`), the plots still
-// locked with that level. `small`: the report's, four plots in a row.
-function farmBoard(cells, next, { small = false } = {}) {
-  const locked = next ? Array.from({ length: Math.max(0, next.plots - cells.length) }, () => farmPlot('locked', { label: t('poz. {level}', { level: next.level }) })) : [];
+// (`cells`) and after them every plot the levels not reached yet give
+// (`locked`, the tiers of data/professions.json farming.plots above the
+// field), each locked with the level that opens it (#412, the author,
+// 16.12.2026: „Niech pokazują się zatem od razu wszystkie grządki ale
+// kolejne niech będą zablokowane w zależności od poziomu”). `small`: the
+// report's, four plots in a row.
+function farmBoard(cells, locked = [], { small = false } = {}) {
+  const shut = [];
+  for (const tier of locked) while (cells.length + shut.length < tier.plots) shut.push(farmPlot('locked', { label: t('poz. {level}', { level: tier.level }) }));
   return h(
     'div',
     { class: `farm-board${small ? ' farm-board--small' : ''}`, vars: { '--farm-board': `url("${farmArt.board}")` } },
-    h('div', { class: 'farm-grid' }, cells, locked),
+    h('div', { class: 'farm-grid' }, cells, shut),
   );
 }
 
@@ -2364,7 +2371,7 @@ export function mountProfessions(container, { params, navigate }) {
     const known = farming.crops.filter((crop) => !crop.hidden);
     const byId = new Map(known.map((crop) => [crop.id, crop]));
     const count = farming.plots;
-    const next = farming.plotLevels.find((tier) => tier.plots > count) ?? null;
+    const locked = farming.plotLevels.filter((tier) => tier.plots > count);
     // The last field, without crops no longer known, as many plots as the
     // level gives now (new ones empty); the first time, all of the first
     // crop. `crop`: the last one chosen, which "Obsiej puste" sows.
@@ -2388,7 +2395,7 @@ export function mountProfessions(container, { params, navigate }) {
       show();
     };
     const board = h('div', { class: 'farm-holder' });
-    const later = farming.plotLevels.filter((tier) => tier.plots > count).map((tier) => tier.level);
+    const later = locked.map((tier) => tier.level);
     const legend = h('p', {
       class: 'muted farm-legend',
       text: [
@@ -2500,7 +2507,7 @@ export function mountProfessions(container, { params, navigate }) {
               ? farmPlot('sown', { crop: byId.get(id), label: byId.get(id).name, ariaLabel: t('Grządka {number}: {crop}', { number: index + 1, crop: byId.get(id).name }), onClick: () => chooser(index) })
               : farmPlot('empty', { label: t('Obsiej'), ariaLabel: t('Grządka {number}: pusta', { number: index + 1 }), onClick: () => chooser(index) }),
           ),
-          next,
+          locked,
         ),
       );
       sowEmpty.textContent = t('Obsiej puste: {crop}', { crop: byId.get(crop).name });
@@ -2537,7 +2544,7 @@ export function mountProfessions(container, { params, navigate }) {
     return h(
       'section',
       { class: 'card farm-card', 'aria-labelledby': 'farm-title' },
-      h('h2', { class: 'section-title', id: 'farm-title', text: fieldTitle(count, next) }),
+      h('h2', { class: 'section-title', id: 'farm-title', text: fieldTitle(count, locked) }),
       who.element,
       board,
       legend,
@@ -2550,14 +2557,15 @@ export function mountProfessions(container, { params, navigate }) {
   }
 
   // The field while it grows (1005.3): each sown plot's plants at the stage
-  // the time gone has brought them to (four, the same for all crops), its
-  // crop's icon in the corner, and the stage in words; ripe once the work
-  // has ended. { element, update(done) }, done the share of the time gone.
+  // the time gone has brought them to (four, the same for all crops) and its
+  // crop's icon in the corner; ripe once the work has ended. No line of the
+  // stage in words under it (#413, the author, 16.12.2026: „a ten niebieski
+  // opis stadium i to co po nim to wywal”). { element, update(done) }, done
+  // the share of the time gone.
   function growingField(activity, farming) {
     const stages = farming.stages.length;
     const plots = activity.plots ?? [];
-    const next = farming.plotLevels.find((tier) => tier.plots > plots.length) ?? null;
-    const note = h('p', { class: 'farm-stage-note' });
+    const locked = farming.plotLevels.filter((tier) => tier.plots > plots.length);
     const images = [];
     const cells = plots.map((one) => {
       if (!one) return farmPlot('fallow', { label: t('pusta') });
@@ -2571,14 +2579,8 @@ export function mountProfessions(container, { params, navigate }) {
       if (stage === shown) return;
       shown = stage;
       for (const image of images) image.src = farmArt.stage(stage);
-      note.textContent = [
-        t('Stadium: {stage} ({number} z {all}).', { stage: farming.stages[stage - 1], number: stage, all: stages }),
-        motionOn() && t('Rośliny kołyszą się na wietrze.'),
-      ]
-        .filter(Boolean)
-        .join(' ');
     }
-    return { element: h('section', { class: 'card farm-card', 'aria-label': t('Pole') }, h('h2', { class: 'section-title', text: fieldTitle(plots.length, next) }), farmBoard(cells, next), note), update };
+    return { element: h('section', { class: 'card farm-card', 'aria-label': t('Pole') }, h('h2', { class: 'section-title', text: fieldTitle(plots.length, locked) }), farmBoard(cells, locked)), update };
   }
 
   // The farming under way, its field growing, or its report waiting, the
@@ -3731,7 +3733,7 @@ export function cropsReport(report, heading) {
       'section',
       { class: 'card report-summary', 'aria-label': t('Podsumowanie') },
       h('p', { class: 'herb-line', text: report.line }),
-      cells.length > 0 && farmBoard(cells, null, { small: true }),
+      cells.length > 0 && farmBoard(cells, [], { small: true }),
       h(
         'ul',
         { class: 'herb-found' },

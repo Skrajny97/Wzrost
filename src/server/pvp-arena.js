@@ -41,6 +41,7 @@ import {
   arenaRules,
   arenaWeek,
   classNameOf,
+  dealtKinds,
   defenderFight,
   drawRivals,
   duelSeason,
@@ -48,6 +49,7 @@ import {
   fightOdds,
   fightsLeft,
   leagueOfLevel,
+  playerCombatant,
   ratingChanges,
   ratingStakes,
   rerollsLeft,
@@ -214,9 +216,9 @@ async function offeredRivals(db, row, record) {
 }
 
 // A rival as the Arena shows it: its name, class (its evolution's name),
-// level, look and rating, and what a win, a loss and a draw with it would
-// bring the character's rating.
-function rivalView(rival, rating) {
+// level, look and rating, what a win, a loss and a draw with it would
+// bring the character's rating, and what it deals (`dealt`, rivalKinds).
+function rivalView(rival, rating, dealt = null) {
   const character = engineCharacter(rival);
   return {
     id: rival.id,
@@ -232,7 +234,25 @@ function rivalView(rival, rating) {
     form: character.form ?? null,
     rating: rival.arena_rating,
     stakes: ratingStakes(rating, rival.arena_rating, content()),
+    ...(dealt && { kinds: dealt.kinds, extra: dealt.extra }),
   };
+}
+
+// The items the rivals wear as saved, read for all of them at once (as the
+// guild sieges' fightersOf), or null with no rival.
+const wornStatement = (db, rivals) =>
+  rivals.length === 0
+    ? null
+    : db.prepare(`SELECT id, character_id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${rivals.map(() => '?').join(', ')}) ORDER BY id`).bind(...rivals.map((rival) => rival.id));
+
+// What each rival deals (#405, a player: „brakuje dokładnej informacji
+// jakiego rodzaju obrażenia zadaje przeciwnik (…) Ułatwi to dobór
+// odporności.”): the kinds of its blows and its enchanted weapon's element,
+// from its fighter as it is saved (dealtKinds), by its id.
+function rivalKinds(rivals, rows) {
+  const worn = new Map(rivals.map((rival) => [rival.id, []]));
+  for (const item of rows) worn.get(item.character_id)?.push({ id: item.id, equippedSlot: item.slot, ...JSON.parse(item.data) });
+  return new Map(rivals.map((rival) => [rival.id, dealtKinds(playerCombatant({ character: engineCharacter(rival), equipped: worn.get(rival.id), name: rival.name }, content()))]));
 }
 
 // A fight's result from its defender's side: a rival's win is a lost defence.
@@ -293,12 +313,15 @@ async function arenaView(db, player, record, rivals, now, defences = null) {
   const week = arenaWeek(now, content());
   const cards = await cardArenaBrief(db, row, now);
   const teams = await teamArenaBrief(db, row, now);
-  const [table, due] = await db.batch([
+  const worn = wornStatement(db, rivals);
+  const [table, due, wornRows] = await db.batch([
     db
       .prepare('SELECT r.character_id AS id, r.rating, c.name, c.class_id, c.level FROM arena_ratings r JOIN characters c ON c.id = r.character_id WHERE r.week = ?')
       .bind(week.key),
     db.prepare('SELECT week, place, league FROM arena_weeks WHERE character_id = ? AND claimed_at IS NULL ORDER BY week').bind(row.id),
+    ...(worn ? [worn] : []),
   ]);
+  const dealt = rivalKinds(rivals, wornRows?.results ?? []);
   const leagues = weekLeagues(table.results, content());
   const mine = record.week === week.key ? (leagues.get(row.id) ?? null) : null;
   const league = mine?.league ?? leagueOfLevel(table.results, leagues, row.level);
@@ -315,7 +338,7 @@ async function arenaView(db, player, record, rivals, now, defences = null) {
     place,
     league: mine?.league ?? null,
     fights: { left: fightsLeft(record, now, content()), perDay: arena.fightsPerDay, endsAt: arenaDay(now, content()).endsAt },
-    rivals: rivals.map((rival) => rivalView(rival, record.rating)),
+    rivals: rivals.map((rival) => rivalView(rival, record.rating, dealt.get(rival.id))),
     rerolls: { left: rerollsLeft(record, now, content()), perDay: arena.rivals.rerollsPerDay },
     last,
     defences,

@@ -41,6 +41,7 @@ import { createArena } from './arena.js';
 import { placeArt } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
 import { mountCardArena } from './card-arena.js';
+import { kindsLine } from './damage-kinds.js';
 import { h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatDecimal, formatHours, formatNumber } from './format.js';
 import { chestContents } from './guild-trials.js';
@@ -526,6 +527,8 @@ export function mountPvpArena(holder, place = null) {
         { class: 'pvp-arena-rival-text' },
         h('p', { class: 'pvp-arena-rival-name' }, nameButton(rival.name)),
         h('p', { class: 'pvp-arena-rival-line', text: say(texts.rival, { className: rival.className, level: rival.level, rating: rival.rating }) }),
+        // What it deals (#405): its kinds of damage, each a chip in its colour.
+        rival.kinds?.length > 0 && h('p', { class: 'pvp-arena-rival-kinds' }, kindsLine(t('Zadaje'), rival.kinds, rival.extra)),
         h('p', { class: 'muted pvp-arena-stake', text: say(texts.stake, { win: rival.stakes.win, loss: Math.abs(rival.stakes.loss) }) }),
       ),
       fights.left >= 2 ? h('div', { class: 'pvp-arena-actions' }, fight, seriesButton(rival)) : fight,
@@ -580,8 +583,20 @@ export function mountPvpArena(holder, place = null) {
       'section',
       { class: 'stack pvp-arena-rivals', 'aria-labelledby': 'pvp-arena-rivals-title', 'data-guide': 'arena-rivals' },
       h('h2', { class: 'pvp-arena-heading', id: 'pvp-arena-rivals-title' }, icon('swords', { size: 18, className: 'pvp-arena-ornament' }), h('span', { text: texts.rivals }), icon('swords', { size: 18, className: 'pvp-arena-ornament' })),
-      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), seriesNote(), rerollPart()],
+      view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), kindsNote(), seriesNote(), rerollPart()],
     );
+  }
+
+  // Under the rivals, what their „Zadaje” means and what weakens each kind
+  // (#405; the mechanics: combat.js, #342).
+  function kindsNote() {
+    if (!view.rivals.some((rival) => rival.kinds?.length > 0)) return null;
+    return h('p', {
+      class: 'muted pvp-arena-kinds-note',
+      text: t(
+        'Zadaje: rodzaj obrażeń rywala. Ciosy fizyczne osłabia Twój Pancerz, a czary Odporność na magię. Procent przy żywiole to dodatkowe obrażenia od zaklętej broni przy każdym ciosie. Osłabia je pancerz zaklęty u Zaklinaczki na ten żywioł.',
+      ),
+    });
   }
 
   // „Walcz {count} razy” (1491 B; on each rival's card since #307, a
