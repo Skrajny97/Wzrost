@@ -67,7 +67,18 @@
 // and since then the variants of tools/arena-review.mjs part 5b put to
 // the author (1770), the Cień's forms told apart too. Since 15.12.2026, 0.7.61
 // (1771 A): the other weak forms (Mistrz Łuku, Prorok, Inkwizytor,
-// Uzdrowiciel, Barbarzyńca and Pan Zimy), one change at a time.
+// Uzdrowiciel, Barbarzyńca i Pan Zimy), one change at a time. Since
+// 16.12.2026 (#414, the author: „pelen przeglad masz zrobic i nawet je od
+// nowa stworzyć najpierw na logike spróbować a pozniej symulacjami uzyskać
+// balans” and „mowilem Ci ze Archanielica wygrała z Niebiańskim
+// Łucznikiem”): only the game, with every class against every class and
+// the forms of every class, and what the characters of each form are made
+// of beside the model of tools/difficulty-sim.mjs (the levels of their two
+// skills too), so the model the skills are balanced with can be held to
+// the live characters. A proposal of new skills (tools/proposals/*.patch,
+// the game's files changed) is fought by the same characters in the same
+// pairs in the workflow's next step, run on a copy of the game with the
+// patches applied (PROPOSAL=1 skips what the characters are made of).
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
@@ -152,14 +163,16 @@ const traitPatch = (formId, patch) => (data) => {
 const together = (...changes) => (data) => {
   for (const change of changes) change(data);
 };
-const LADDER = [
-  ['Barbarzyńca: cecha Furia do +60% obrażeń zamiast +30% (sama)', ['warrior'], traitPatch('barbarian', { damage: 0.6 })],
-  ['Barbarzyńca: cecha Furia do +50% obrażeń, tyle co Szał Berserkera', ['warrior'], traitPatch('barbarian', { damage: 0.5 })],
-  ['Barbarzyńca: Furia do +60%, z nią Szał Berserkera do +60% zamiast +50%', ['warrior'], together(traitPatch('barbarian', { damage: 0.6 }), traitPatch('berserker', { damage: 0.6 }))],
-  ['Lodowy Król: cecha Wieczny lód, wychłodzeni wrogowie zadają o 35% mniej zamiast o 30%', ['mage'], traitPatch('frost-monarch', { weaken: 0.35 })],
-];
+// The questions' ladders were answered (1779, 1780); new ones go here as
+// [name, classes, change] with the helpers above.
+const LADDER = [];
+void together;
+void skillsTimes;
+void skillPatch;
+const PROPOSAL = process.env.PROPOSAL === '1';
+if (PROPOSAL) console.log('\n##### PROPOZYCJA (tools/proposals/*.patch): gra z nowymi umiejętnościami #####');
 const VARIANTS = [
-  ['gra teraz', () => {}],
+  [PROPOSAL ? 'propozycja' : 'gra teraz', () => {}],
   ...LADDER.map(([name, , change]) => [name, change]),
 ].map(([name, change]) => {
   const data = structuredClone(raw);
@@ -371,14 +384,11 @@ for (const variant of VARIANTS) {
     const mean = (key) => (tally.get(key)?.n ? pct(tally.get(key).score, tally.get(key).n) : '-');
     console.log(`  ciosy przeciw magii: ${share('kind:ciosy')}; według poziomu: ${kindBands || '-'}; dochodzi średnio: cios ${mean('land:physical')}, czar ${mean('land:magical')}`);
     console.log(`  cios: unik ${mean('dodge:physical')}, pancerz zabiera ${mean('cut:physical')} reszty; czar: Odporność na magię zabiera ${mean('cut:magical')}`);
-    console.log(`  Łucznik przeciw: ${classOrder.map((id) => `${className[id]} ${share(`archer>${id}`)}`).join(', ')}`);
-    const forms = [...tally].filter(([key, one]) => key.startsWith('archer|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
-    console.log(`  formy Łucznika: ${forms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
-    console.log(`  Kleryk przeciw: ${classOrder.map((id) => `${className[id]} ${share(`cleric>${id}`)}`).join(', ')}`);
-    const clericForms = [...tally].filter(([key, one]) => key.startsWith('cleric|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
-    console.log(`  formy Kleryka: ${clericForms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
-    const shadowForms = [...tally].filter(([key, one]) => key.startsWith('shadow|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
-    console.log(`  formy Cienia: ${shadowForms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
+    for (const id of classOrder) {
+      console.log(`  ${className[id]} przeciw: ${classOrder.map((other) => `${className[other]} ${share(`${id}>${other}`)}`).join(', ')}`);
+      const forms = [...tally].filter(([key, one]) => key.startsWith(`${id}|`) && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
+      console.log(`    formy: ${forms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
+    }
     const bands = (id) =>
       BANDS.map((_, band) => [band, tally.get(`${id}@${band}`)])
         .filter(([, one]) => one?.n)
@@ -471,14 +481,27 @@ const partsOf = ({ character, equipped }) => {
     speed: one.speed,
   };
 };
+if (PROPOSAL) process.exit(0);
 const groups = new Map();
 for (const fighter of fighters.values()) {
   const live = partsOf(fighter);
   const model = modelOf(fighter.character).map(partsOf);
   for (const key of [fighter.character.classId, formKey(fighter.character)]) {
-    const group = groups.get(key) ?? { n: 0, level: 0, live: {}, model: {} };
+    const group = groups.get(key) ?? { n: 0, level: 0, classLevel: 0, live: {}, model: {}, skills: [0, 0], top: 0 };
     group.n += 1;
     group.level += fighter.character.level;
+    group.classLevel += fighter.character.classLevel;
+    // The levels of the form's two skills as shares of their top level, and
+    // how many have both at the top.
+    const form = fighter.character.evolution ? content.evolutionsById[fighter.character.evolution] : null;
+    if (form) {
+      const shares = form.skills.map((id) => {
+        const skill = content.skillsById[id];
+        return Math.min(1, (fighter.character.skills?.[id] ?? 0) / (skill?.maxLevel ?? 1));
+      });
+      shares.forEach((value, index) => (group.skills[index] += value));
+      if (shares.every((value) => value >= 1)) group.top += 1;
+    }
     for (const [part] of PARTS) {
       group.live[part] = (group.live[part] ?? 0) + live[part];
       group.model[part] = (group.model[part] ?? 0) + model.reduce((sum, one) => sum + one[part], 0) / model.length;
@@ -494,7 +517,11 @@ for (const id of classOrder) {
   const group = groups.get(id);
   if (group && group.n >= 3) console.log(`  ${className[id]} (${group.n} postaci, średni poziom ${Math.round(group.level / group.n)}): ${describe(group)}`);
 }
-console.log('Formy Łucznika (od 3 postaci):');
-for (const [key, group] of groups) {
-  if (key.startsWith('archer|') && group.n >= 3) console.log(`  ${nameOf(...key.split('|'))} (${group.n}): ${describe(group)}`);
+console.log('Formy (od 3 postaci): średni poziom postaci i klasy, poziomy dwóch umiejętności formy jako część najwyższego, ile ma obie na najwyższym:');
+for (const id of classOrder) {
+  for (const [key, group] of groups) {
+    if (!key.startsWith(`${id}|`) || group.n < 3) continue;
+    const skills = group.skills.map((sum) => `${Math.round((100 * sum) / group.n)}%`).join(' i ');
+    console.log(`  ${nameOf(...key.split('|'))} (${group.n}, poziom ${Math.round(group.level / group.n)}, klasa ${Math.round(group.classLevel / group.n)}, umiejętności ${skills}, obie na szczycie ${group.top}): ${describe(group)}`);
+  }
 }
