@@ -3907,5 +3907,16 @@
       "future-decor-system-crystal": "in the look of a high-tech camp of the future, made of grey and white steel, glass and glowing cyan neon, a floating crystal of the System: a tall cyan-blue hexagonal crystal hovering above a small round dark steel pedestal with glowing cyan circuit lines and a thin holographic ring, a soft cyan glow around the crystal, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background",
       "future-decor-idol": "in the look of a high-tech camp of the future, made of grey and white steel, glass and glowing cyan neon, a Swiatowid pillar of the future: a tall square dark steel pillar with four glowing cyan holographic faces looking in four directions at its top, under one round steel cap, glowing circuit lines on the pillar below them, seen from the side at a slight three-quarter angle, game sprite, the object alone, no ground, no background"
     }
+  },
+  "mount-skins": {
+    "$comment": "Wierzchowce Sklepu Systemu (`mountSkin` w data/cosmetics.json; żubr #345, 16.12.2026). Rysuje PixelLab Pro w stylu Rumaka (art/references/mounts/steed.png): jedno wywołanie daje cztery wersje na płótnie 160 × 128, jak renifer z grupy winter. Wierzchowiec stoi sam, bokiem, z siodłem i uzdą, bez podłoża.",
+    "width": 160,
+    "height": 128,
+    "pixellab": {
+      "style": "art/references/mounts/steed.png"
+    },
+    "prompts": {
+      "bison": {"tool": "pro", "prompt": "a huge European bison used as a riding mount, thick dark brown shaggy fur with a heavy woolly mane on the high hump, the shoulders, the neck and the chest, a short dark beard under the chin, short curved black horns, a massive head held low, slimmer hindquarters with shorter lighter brown fur and a short tail with a dark tuft, a dark leather saddle with stirrups behind the hump over a deep green saddle cloth with a red and cream Slavic folk pattern border, a leather bridle with reins, standing calmly, seen exactly from the side in profile facing right, full body from the horns to the hooves and the tail, all four legs visible, the creature alone, no ground, no grass, no background"}
+    }
   }
 }
