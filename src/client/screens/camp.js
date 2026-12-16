@@ -31,7 +31,7 @@ import { skipControl } from '../time.js';
 import { closeSheet, confirmAction, guided, meter, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { scrapperSheet } from '../scrapper.js';
-import { blessingSection, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
+import { blessingSection, fortressPart, gearSetsSection, greenhouseSection, trainingSection, trophyWallSection } from '../fortress.js';
 import { itemOrder, itemSheet, itemSummary, salvagePicker, sortButtons } from './character.js';
 import { mountChest } from './chest.js';
 import { mountQuarters } from '../companions.js';
@@ -798,6 +798,7 @@ function mountBuilding(container, id) {
       building.blessing && blessingSection(building.blessing),
       building.greenhouse && greenhouseSection(building.greenhouse, ticks),
       building.gearSets && gearSetsSection(building.gearSets),
+      building.trophyWall && trophyWallSection(building.trophyWall),
       // The companions live in the Kwatery once they stand (the author: "Po
       // zwerbowaniu postac powinna [...] pojawić się w Kwaterach").
       id === 'quarters' && building.level > 0 && quartersPanel(),

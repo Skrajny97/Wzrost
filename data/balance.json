@@ -154,6 +154,7 @@
     "championXpMultiplier": 5,
     "championGoldMultiplier": 5,
     "championMaterialChance": 0.9,
+    "trophyChance": 0.05,
     "championItemChance": 0.5,
     "championItems": [
       { "fromLevel": 1, "rarities": { "epic": 100 } },

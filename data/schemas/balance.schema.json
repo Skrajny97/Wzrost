@@ -872,6 +872,12 @@
           "maximum": 1,
           "description": "Szansa, że pokonany czempion zostawi swój materiał (najrzadszy w regionie), niezależnie od długości wyprawy."
         },
+        "trophyChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Szansa na trofeum stwora za każdego pokonanego (#343); elita, czempion i cel listu gończego zostawiają je zawsze."
+        },
         "championItemChance": {
           "type": "number",
           "minimum": 0,

@@ -26,6 +26,7 @@ import {
   greenhouseSince,
   greenhouseStore,
   herbsPerHour,
+  keptFamilyTrophies,
   leavingRack,
   production,
   questPeriod,
@@ -128,8 +129,8 @@ describe('the Warownia', () => {
     assert.equal(effectText(building('training-yard'), 10, content), 'Trening raz dziennie przez 10 h, wart co najmniej 10% poziomu klasy, i o 10% więcej XP klasy z wypraw');
     assert.equal(effectText(building('armory'), 1, content), 'Zapisane zestawy ekwipunku: 2');
     assert.equal(effectText(building('armory'), 2, content), 'Zapisane zestawy ekwipunku: 3');
-    assert.equal(effectText(building('trophy-hall'), 1, content), 'Obrażenia +0,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu');
-    assert.equal(effectText(building('trophy-hall'), 10, content), 'Obrażenia +5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu');
+    assert.equal(effectText(building('trophy-hall'), 1, content), 'Obrażenia +0,5% przeciw każdemu stworowi, którego trofeum tu wisi');
+    assert.equal(effectText(building('trophy-hall'), 10, content), 'Obrażenia +5% przeciw każdemu stworowi, którego trofeum tu wisi');
     assert.equal(effectText(building('watchtower'), 1, content), 'Szanse na elitę, czempiona i zdarzenie przed wyprawą');
     assert.equal(effectText(building('watchtower'), 2, content), 'Szanse na elitę, czempiona i zdarzenie przed wyprawą, tropiony stwór częściej o 40%');
     assert.equal(effectText(building('watchtower'), 5, content), 'Szanse na elitę, czempiona i zdarzenie przed wyprawą, tropiony stwór częściej o 100%');
@@ -205,22 +206,29 @@ describe('the Warownia', () => {
     assert.equal(kept.xp, xp - kept.penalty);
   });
 
-  test('the Sala trofeów strikes harder at families known in full, and keeps them (422 A)', () => {
+  test('the Sala trofeów strikes harder at every creature whose trophy hangs there (422 A, #343)', () => {
     const stones = Object.values(content.monstersById).filter((monster) => monster.family === 'stone' && !content.eventFoesById[monster.id]);
     assert.ok(stones.length > 1);
     const levels = { ...campLevels({}, 0, content), 'trophy-hall': 4 };
+    const held = stones.slice(1).map((monster) => monster.id);
+    const bonuses = trophyHallBonuses(levels, held, content);
+    assert.deepEqual(Object.keys(bonuses).sort(), [...held].sort());
+    for (const bonus of Object.values(bonuses)) assert.equal(bonus, 0.02);
+    // No trophy, no bonus.
+    assert.equal(bonuses[stones[0].id], undefined);
+    // Without the hall, for an unknown id, or for other creatures, nothing.
+    assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), held, content), {});
+    assert.deepEqual(trophyHallBonuses(levels, ['no-such-creature'], content), {});
+    assert.deepEqual(trophyHallBonuses(levels, held, content, ['wolf']), {});
+  });
+
+  test('a family the Sala trofeów counted before #343 keeps all its trophies on the wall', () => {
+    const stones = Object.values(content.monstersById).filter((monster) => monster.family === 'stone' && !content.eventFoesById[monster.id]);
     // Every stone creature met: the family is known; one short, it is not.
     assert.ok(familiesKnown(stones.map((monster) => monster.id), content).includes('stone'));
     assert.ok(!familiesKnown(stones.slice(1).map((monster) => monster.id), content).includes('stone'));
-    const all = trophyHallBonuses(levels, stones.map((monster) => monster.id), [], content);
-    assert.deepEqual(Object.keys(all).sort(), stones.map((monster) => monster.id).sort());
-    for (const bonus of Object.values(all)) assert.equal(bonus, 0.02);
-    // Kept once won, though a new creature of the family is not met yet.
-    const kept = trophyHallBonuses(levels, stones.slice(1).map((monster) => monster.id), ['stone'], content);
-    assert.equal(kept[stones[0].id], 0.02);
-    // Without the hall, or for other creatures, nothing.
-    assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), stones.map((monster) => monster.id), ['stone'], content), {});
-    assert.deepEqual(trophyHallBonuses(levels, stones.map((monster) => monster.id), [], content, ['wolf']), {});
+    assert.deepEqual(keptFamilyTrophies({}, content), []);
+    assert.deepEqual(keptFamilyTrophies({ 'family:stone': 1 }, content).sort(), stones.map((monster) => monster.id).sort());
   });
 });
 
@@ -393,24 +401,21 @@ describe('the Warownia in the game', () => {
 
 describe('the Sala trofeów in the game', () => {
   const { call, db, signUp } = useServer({ SETTLEMENT: 'on', FORTRESS: 'on' });
-  test('a family met in full is written down among the discoveries, and stays when it is not whole any more', async () => {
+  test('a family the hall counted before #343 hangs all its trophies on the wall; meeting creatures alone hangs none', async () => {
     const { cookie } = await signUp('lowczy');
     await call('POST', '/api/character', { cookie, body: { name: 'Lowczy', classId: 'archer', appearance: 'female' } });
     const stones = Object.values(content.monstersById).filter((monster) => monster.family === 'stone' && !content.eventFoesById[monster.id]).map((monster) => monster.id);
     const database = await db();
-    await database.prepare('UPDATE characters SET met = ?').bind(JSON.stringify(stones.slice(1))).run();
-    await call('GET', '/api/character', { cookie });
+    await database.prepare('UPDATE characters SET met = ?').bind(JSON.stringify(stones)).run();
+    const met = await call('GET', '/api/character', { cookie });
+    assert.deepEqual(met.data.character.trophies, []);
     const before = JSON.parse((await database.prepare('SELECT discovered FROM characters').first()).discovered ?? '{}');
     assert.equal(before['family:stone'], undefined);
-    await database.prepare('UPDATE characters SET met = ?').bind(JSON.stringify(stones)).run();
-    await call('GET', '/api/character', { cookie });
+    await database.prepare('UPDATE characters SET discovered = ?').bind(JSON.stringify({ 'family:stone': 1 })).run();
+    const kept = await call('GET', '/api/character', { cookie });
+    assert.deepEqual([...kept.data.character.trophies].sort(), [...stones].sort());
     const after = JSON.parse((await database.prepare('SELECT discovered FROM characters').first()).discovered);
-    assert.equal(after['family:stone'], 1);
-    // A creature of the family not met (as when a new one joins it) leaves the family written down.
-    await database.prepare('UPDATE characters SET met = ?').bind(JSON.stringify(stones.slice(1))).run();
-    await call('GET', '/api/character', { cookie });
-    const kept = JSON.parse((await database.prepare('SELECT discovered FROM characters').first()).discovered);
-    assert.equal(kept['family:stone'], 1);
+    for (const id of stones) assert.equal(after[`trophy:${id}`], 1);
   });
 });
 

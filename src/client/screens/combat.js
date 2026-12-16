@@ -8,7 +8,7 @@
 // in the page's language (t(), i18n.js).
 
 import { areaArt } from '../area-art.js';
-import { landArt, materialSprite, monsterSprite } from '../art.js';
+import { landArt, materialSprite, monsterSprite, trophySprite } from '../art.js';
 import { bonusList } from '../bonuses.js';
 import { keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
 import { newsCard } from '../hunt-news.js';
@@ -303,6 +303,9 @@ function elementLine(label, kind, entries) {
 // the creature's level, more far below it, less far above.
 function dangersSheet(place, land = false) {
   const met = new Set(state.character.met ?? []);
+  // The creatures whose trophies the character has (#343): beside each its
+  // trophy, a shadow until won.
+  const trophies = new Set(state.character.trophies ?? []);
   const elements = new Map((state.content.elements ?? []).map((element) => [element.id, element]));
   const { resistK } = state.content;
   const k = resistK ? resistK.base + resistK.perLevel * (state.character.level ?? 1) : Infinity;
@@ -331,12 +334,13 @@ function dangersSheet(place, land = false) {
         const chance = danger.chance === undefined ? null : chanceText(danger.chance);
         const weak = known ? weakOf(danger) : [];
         const magic = known ? magicOf(danger) : 0;
+        const trophy = danger.trophy && trophies.has(danger.monsterId);
         if (weak.length || magic > 0) explained = true;
         return h(
           'li',
           {
             class: `danger-row${known ? '' : ' danger-row--unknown'}`,
-            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${chance ? `, ${chance}` : ''}`,
+            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${chance ? `, ${chance}` : ''}${trophy ? `, ${t('trofeum zdobyte')}` : ''}`,
           },
           h('span', { class: 'danger-art' }, monsterSprite(danger.monsterId) ?? icon(danger.family, { size: 28 })),
           h(
@@ -353,6 +357,7 @@ function dangersSheet(place, land = false) {
                 h('span', { class: 'danger-element-value', text: `−${magic}%` }),
               ),
           ),
+          danger.trophy && h('span', { class: `danger-trophy${trophy ? '' : ' danger-trophy--missing'}`, 'aria-hidden': 'true' }, trophySprite(danger.trophy)),
           chance && h('span', { class: 'danger-chance', text: chance }),
         );
       }),

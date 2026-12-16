@@ -4,6 +4,9 @@
     "bestiary": {
       "name": "Bestiary"
     },
+    "trophies": {
+      "name": "Trophies"
+    },
     "items": {
       "name": "Items"
     },

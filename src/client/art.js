@@ -412,9 +412,9 @@ export const SPRITES = {
   // The universal materials, one picture for each rarity (#295), the parts
   // the Stół rozbiórki makes and the treasure chest, 32×32. The pictures of
   // the creatures' own materials of before 13.12.2026 stay in
-  // art/materials/ off this list: nothing shows them since the trophies
-  // went (the author's 1758 A), and art/prompts.json draws new material
-  // icons in the style of one of them (rat-tail.png).
+  // art/materials/ off this list: since #343 they are the creatures'
+  // trophies (trophySprite, data/trophies.json), and art/prompts.json draws
+  // new material icons in the style of one of them (rat-tail.png).
   materials: {
     size: 32,
     ids: [
@@ -1140,6 +1140,12 @@ export function materialSprite(id, rarity = null) {
   const [materialId, rarityId] = at > 0 ? [id.slice(0, at), id.slice(at + 1)] : [id, rarity];
   return sprite('materials', materialId === 'material' && rarityId ? `material-${rarityId}` : materialId, 'sprite--item');
 }
+// A creature's trophy (#343): the picture its own material had before the
+// universal materials (#295), in art/materials/ by the trophy's id;
+// tools/validate-data.mjs checks each trophy of data/trophies.json has it,
+// 32×32.
+export const trophySprite = (id) =>
+  h('img', { src: `/art/materials/${id}.png`, alt: '', width: 32, height: 32, class: 'sprite sprite--item', decoding: 'async', draggable: 'false' });
 // An Andrzejki omen's wax figurine, or the candle (andrzejki.js).
 export const omenSprite = (id) => sprite('omens', id, 'sprite--item');
 // A skill's icon, a second or third form's skill's stand-in until it has

@@ -23,7 +23,7 @@
         "additionalProperties": false,
         "required": ["id", "name"],
         "properties": {
-          "id": { "type": "string", "enum": ["bestiary", "items", "potions", "herbs", "materials", "parts", "minerals", "cards"] },
+          "id": { "type": "string", "enum": ["bestiary", "trophies", "items", "potions", "herbs", "materials", "parts", "minerals", "cards"] },
           "name": { "type": "string" }
         }
       }
@@ -61,13 +61,14 @@
     "milestones": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["potions", "herbs", "materials", "parts", "minerals"],
+      "required": ["potions", "herbs", "materials", "parts", "minerals", "trophies"],
       "properties": {
         "potions": { "$ref": "#/definitions/counts" },
         "herbs": { "$ref": "#/definitions/counts" },
         "materials": { "$ref": "#/definitions/counts" },
         "parts": { "$ref": "#/definitions/counts" },
-        "minerals": { "$ref": "#/definitions/counts" }
+        "minerals": { "$ref": "#/definitions/counts" },
+        "trophies": { "$ref": "#/definitions/counts" }
       }
     },
     "texts": {

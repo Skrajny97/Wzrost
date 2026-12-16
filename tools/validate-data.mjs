@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -342,6 +342,24 @@ function checkReferences(data) {
   }
   for (const part of parts) {
     if (!rarities.has(part.rarity)) errors.push(`materials.json: część ${part.id} ma nieznaną rzadkość "${part.rarity}"`);
+  }
+  // Every creature has one trophy (#343), with the icon of its old material.
+  const { trophies } = data.trophies;
+  uniqueIds(errors, 'trophies', trophies);
+  for (const trophy of trophies) {
+    if (!monsters.has(trophy.monster)) errors.push(`trophies.json: ${trophy.id} ma nieznanego stwora "${trophy.monster}"`);
+    const icon = new URL(`art/materials/${trophy.id}.png`, CLIENT_DIR);
+    if (!existsSync(icon)) errors.push(`trophies.json: ${trophy.id} nie ma ikony w src/client/art/materials/`);
+    else if (readFileSync(icon).readUInt32BE(16) !== 32 || readFileSync(icon).readUInt32BE(20) !== 32) errors.push(`trophies.json: ikona ${trophy.id} nie ma 32 × 32 px`);
+  }
+  for (const monster of data.monsters) {
+    const count = trophies.filter((trophy) => trophy.monster === monster.id).length;
+    if (count !== 1) errors.push(`trophies.json: stwór ${monster.id} ma ${count} trofeów zamiast jednego`);
+  }
+  // Each family of the creatures once on the wall of trophies.
+  const families = uniqueIds(errors, 'trophies', data.trophies.families);
+  for (const family of new Set(data.monsters.map((monster) => monster.family))) {
+    if (!families.has(family)) errors.push(`trophies.json: rodzina ${family} nie ma nazwy na ścianie trofeów`);
   }
 
   const basesById = new Map(data['item-bases'].map((base) => [base.id, base]));

@@ -57,6 +57,7 @@ import fame from '../../data/fame.json' with { type: 'json' };
 import orbs from '../../data/orbs.json' with { type: 'json' };
 import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
 import daySigns from '../../data/day-signs.json' with { type: 'json' };
+import trophies from '../../data/trophies.json' with { type: 'json' };
 // The English texts (data/en/), by the data file they translate. A file
 // added there is named here too (tools/i18n-check.mjs checks it).
 import enAffixes from '../../data/en/affixes.json' with { type: 'json' };
@@ -105,6 +106,7 @@ import enWinter from '../../data/en/winter.json' with { type: 'json' };
 import enOrbs from '../../data/en/orbs.json' with { type: 'json' };
 import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' };
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
+import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 
 // The data files by their names, as data/en/ names its translations.
 const polishData = {
@@ -155,6 +157,7 @@ const polishData = {
   orbs,
   'world-bosses': worldBosses,
   'day-signs': daySigns,
+  trophies,
 };
 
 export const OVERLAYS = {
@@ -206,6 +209,7 @@ export const OVERLAYS = {
     orbs: enOrbs,
     'world-bosses': enWorldBosses,
     'day-signs': enDaySigns,
+    trophies: enTrophies,
   },
 };
 
@@ -330,6 +334,10 @@ const dangerView = (game) => (danger) => {
     family: monster.family,
     ...(monster.weaknesses && { weak: monster.weaknesses }),
     ...(magicResist > 0 && { magicResist }),
+    // The creature's trophy (#343), the icon of its old material: the
+    // Bestiariusz shows it beside the creature, dimmed until the character
+    // has it.
+    ...(game.trophyByMonster[danger.monsterId] && { trophy: game.trophyByMonster[danger.monsterId].id }),
   };
 };
 
@@ -577,6 +585,10 @@ export function publicContent() {
     // family for its icon and `trophy` for an elite's or a champion's.
     materials: game.materials.map(({ id, name, gender, rarity, names, description }) => ({ id, name, gender, rarity, names, description })),
     parts: game.parts.map(({ id, name, rarity, description }) => ({ id, name, rarity, description })),
+    // The creatures' trophies (#343) for the Encyclopedia's Trofea, each
+    // with its creature, and the families the Sala trofeów counts them by.
+    trophies: game.trophies.map(({ id, monster, name, description }) => ({ id, monster, name, description })),
+    trophyFamilies: game.trophyFamilies.map(({ id, name }) => ({ id, name })),
     appearances: game.appearances,
     // The skin tones: `drawn` is the portrait as drawn, the others have their
     // own recoloured files (art.js).

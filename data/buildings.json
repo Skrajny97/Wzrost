@@ -302,11 +302,11 @@
   {
     "id": "trophy-hall",
     "name": "Sala trofeów",
-    "description": "Łby, skóry i kły na ścianach długiej sali. Rodziny stworów poznane w całości w Bestiariuszu dają premię do obrażeń przeciw nim.",
-    "brief": "Rodziny stworów poznane w całości w Bestiariuszu dają premię do obrażeń przeciw nim.",
+    "description": "Łby, skóry i kły na ścianach długiej sali. Każde trofeum z Encyklopedii wisi tu na ścianie i zwiększa obrażenia przeciw swojemu stworowi.",
+    "brief": "Każde zdobyte trofeum zwiększa obrażenia przeciw swojemu stworowi.",
     "maxLevel": 10,
     "fortress": true,
-    "effect": { "kind": "trophyHall", "perLevel": 0.005, "unit": "percent", "text": "Obrażenia +{value} przeciw rodzinom stworów poznanym w całości w Bestiariuszu" },
+    "effect": { "kind": "trophyHall", "perLevel": 0.005, "unit": "percent", "text": "Obrażenia +{value} przeciw każdemu stworowi, którego trofeum tu wisi" },
     "costs": [
       { "resource": "gold", "base": 8000, "growth": 1.15 },
       { "resource": "wood", "base": 3000, "growth": 1.15 },

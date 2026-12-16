@@ -869,6 +869,67 @@ a.combat-door:active .combat-door-scene {
 }
 
 /* The chance of meeting the creature in a fight, at the row's end. */
+/* The Sala trofeów's wall (#343): each family with its count and bar. */
+.trophy-families {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trophy-family {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.trophy-family-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.trophy-family-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trophy-family-meter {
+  grid-column: 1 / -1;
+}
+
+.trophy-family-meter .meter-track {
+  background: rgba(217, 180, 90, 0.18);
+}
+
+.trophy-family-meter .meter-fill {
+  background: var(--gold);
+}
+
+/* A creature's trophy beside it (#343): a shadow until won. */
+.danger-trophy {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.danger-trophy .sprite {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.danger-trophy--missing .sprite,
+.danger-row--unknown .danger-trophy .sprite {
+  filter: brightness(0);
+  opacity: 0.35;
+}
+
 .danger-chance {
   flex: none;
   color: var(--text);
@@ -16010,6 +16071,15 @@ button.farm-plot {
 }
 
 .encyclopedia-tabs--eight .segmented-option:nth-child(7) {
+  border-left: 0;
+}
+
+/* Nine tabs with the trophies (#343): three rows of three. */
+.encyclopedia-tabs--nine .segmented-option {
+  grid-column: span 4;
+}
+
+.encyclopedia-tabs--nine .segmented-option:nth-child(7) {
   border-left: 0;
 }
 

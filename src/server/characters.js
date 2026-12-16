@@ -28,8 +28,11 @@ import {
   trainingPlan,
   trainingLevelShare,
   trainingXp,
-  familyDiscoveries,
-  keptFamilies,
+  fortressEffect,
+  heldTrophies,
+  keptFamilyTrophies,
+  trophyDiscoveries,
+  trophyFamilies,
   trophyHallBonuses,
   fortressReady,
   fortressStands,
@@ -511,8 +514,10 @@ export async function settleDiscoveries(db, player, now) {
     const result = await db.prepare('UPDATE characters SET foreign_stacks = ? WHERE id = ? AND foreign_stacks = ?').bind(kept, row.id, row.foreign_stacks ?? '{}').run();
     if (result.meta.changes === 1) row.foreign_stacks = kept;
   }
-  // The creature families known in full, for the Warownia's Sala trofeów.
-  const merged = mergeDiscoveries(JSON.parse(row.discovered ?? '{}'), { ...found, ...familyDiscoveries(JSON.parse(row.met ?? '[]'), content()) });
+  // The trophies of the creature families the Sala trofeów counted before
+  // #343, on the wall (keptFamilyTrophies).
+  const before = JSON.parse(row.discovered ?? '{}');
+  const merged = mergeDiscoveries(before, { ...found, ...trophyDiscoveries(keptFamilyTrophies(before, content()), content()) });
   if (!merged) return;
   const discovered = JSON.stringify(merged);
   const result = await db.prepare('UPDATE characters SET discovered = ? WHERE id = ? AND discovered = ?').bind(discovered, row.id, row.discovered ?? '{}').run();
@@ -949,12 +954,19 @@ export function blessingAfter(row, taken, used) {
 }
 
 // The bonus to the damage dealt to each of the creatures `ids`: the
-// Warownia's Sala trofeów (fortress.js). Up to #295 the Encyklopedia's
+// Warownia's Sala trofeów (fortress.js), against the creatures whose
+// trophies hang on its wall (trophies.js). Up to #295 the Encyklopedia's
 // trophies of the creatures' materials added theirs (1758 A: none since).
 export function trophiesFor(player, now, ids) {
   const discovered = JSON.parse(player.row.discovered ?? '{}');
-  const met = JSON.parse(player.row.met ?? '[]');
-  return trophyHallBonuses(campLevels(player.buildings, now, content()), met, keptFamilies(discovered), content(), ids);
+  return trophyHallBonuses(campLevels(player.buildings, now, content()), heldTrophies(discovered, content()), content(), ids);
+}
+
+// The Sala trofeów's wall as its screen shows it (#343): the trophies held
+// of all, the bonus against each of their creatures, and each family's.
+function trophyWallView(player, levels) {
+  const held = heldTrophies(JSON.parse(player.row.discovered ?? '{}'), content());
+  return { held: held.length, all: content().trophies.length, bonus: fortressEffect(levels, 'trophyHall', content()).value, families: trophyFamilies(held, content()) };
 }
 
 // A camp building of the Osada's (the Kwatery, `settlement` in
@@ -1569,6 +1581,8 @@ function campView(player, levels, now) {
         gearSets: building.effect.kind === 'gearSets' && level > 0 ? gearSetsView(player, levels, building) : null,
         // The Ołtarz Systemu: the blessing of the day.
         blessing: building.effect.kind === 'blessing' && level > 0 ? blessingView(player, levels, now, building) : null,
+        // The Sala trofeów: its wall of trophies (#343).
+        trophyWall: building.effect.kind === 'trophyHall' && level > 0 ? trophyWallView(player, levels) : null,
       };
     }),
   };
@@ -2369,6 +2383,8 @@ export function characterView(player, now) {
     // The creatures met in fights, by id: the others are shadows on the
     // lists of an inner region's dangers.
     met: JSON.parse(row.met ?? '[]'),
+    // The creatures whose trophies hang on the wall (#343, trophies.js).
+    trophies: heldTrophies(JSON.parse(row.discovered ?? '{}'), content()),
     // The inner regions and lands whose Bestiariusz chest is open for their
     // lists as they are now (bestiary.js).
     bestiary: openedChests(JSON.parse(row.bestiary ?? '[]'), content()),

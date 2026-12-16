@@ -431,6 +431,7 @@
   "materiał|materiały|materiałów": "material|materials",
   "część|części|części": "part|parts",
   "minerał|minerały|minerałów": "mineral|minerals",
+  "trofeum|trofea|trofeów": "trophy|trophies",
   "Zakładki Encyklopedii": "Encyclopedia tabs",
   "Encyklopedia zapisuje to, co Twoja postać zdobyła sama: na wyprawach, w walkach i w profesjach. Przedmiot zapisuje się, gdy postać ma go w plecaku, na sobie albo w Przechowalni, i zostaje zapisany na stałe. Tak samo zioła, mikstury, materiały, części i minerały.": "The Encyclopedia records what your character got by itself: on explorations, in fights and in professions. An item is recorded once the character has it in the bag, wears it or keeps it in the Storeroom, and it stays recorded for good. The same goes for herbs, potions, materials, parts and minerals.",
   "Nie liczy się nic, co postać kupiła albo dostała od innych: z Wymiany, z Targowiska, od kupców ani ze Skrzyni Konta. Dotyczy to także rzeczy przekazanych między Twoimi postaciami albo kontami.": "Nothing the character bought or got from others counts: from a Trade, the Marketplace, merchants or the Account Chest. This also goes for things passed between your own characters or accounts.",
@@ -4222,5 +4223,11 @@
   "Koło Fortuny": "Wheel of Fortune",
   "Jednoręki bandyta": "One-Armed Bandit",
   "Rozegraj partie": "Play matches",
-  "Otwórz pakiety": "Open packs"
+  "Otwórz pakiety": "Open packs",
+  "Ściana trofeów": "Trophy wall",
+  "Trofea na ścianie: {held} z {all}": "Trophies on the wall: {held} of {all}",
+  "Obrażenia +{bonus} przeciw każdemu stworowi, którego trofeum tu wisi.": "Damage +{bonus} against every creature whose trophy hangs here.",
+  "Trofea w Encyklopedii": "Trophies in the Encyclopedia",
+  "Zdobądź {count}": "Win {count}",
+  "trofeum zdobyte": "trophy won"
 }

@@ -1,10 +1,11 @@
 // The Warownia's buildings on their screens (screens/camp.js): the Plac
 // treningowy's training, the Ołtarz Systemu's blessing, the Szklarnia's herb
 // and store and the Zbrojownia's gear sets; and the camp's transformation in
-// the Kamień węgielny's window. The Sala trofeów and the Kapliczka work by
-// themselves, so their screens only say what they give; the Strażnica's
-// chances show before an exploration (screens/combat.js). The words are shown
-// in the page's language (t(), i18n.js).
+// the Kamień węgielny's window. The Sala trofeów shows its wall of trophies
+// (#343); the Kapliczka works by itself, so its screen only says what it
+// gives; the Strażnica's chances show before an exploration
+// (screens/combat.js). The words are shown in the page's language (t(),
+// i18n.js).
 
 import { herbSprite, resourceArt } from './art.js';
 import { h, icon } from './dom.js';
@@ -178,6 +179,37 @@ async function collectHerbs() {
   const { collected } = await call('POST', '/api/fortress/greenhouse/collect');
   playSound('collect');
   toast(t('Zebrano: {resource} +{amount}.', { resource: collected.name, amount: formatNumber(collected.count) }));
+}
+
+// The Sala trofeów (422 A, rebuilt in #343): the trophies on its wall of
+// all, the bonus against each of their creatures, each family's share with
+// its bar, and the way to the trophies in the Encyklopedia.
+export function trophyWallSection(wall) {
+  return part(
+    t('Ściana trofeów'),
+    h('p', {}, h('strong', { text: t('Trofea na ścianie: {held} z {all}', { held: formatNumber(wall.held), all: formatNumber(wall.all) }) })),
+    h('p', { class: 'muted', text: t('Obrażenia +{bonus} przeciw każdemu stworowi, którego trofeum tu wisi.', { bonus: `${formatDecimal(wall.bonus * 100)}%` }) }),
+    h(
+      'ul',
+      { class: 'trophy-families' },
+      wall.families.map((family) => {
+        const fill = h('div', { class: 'meter-fill' });
+        fill.style.width = `${family.all > 0 ? (family.held / family.all) * 100 : 0}%`;
+        return h(
+          'li',
+          { class: 'trophy-family' },
+          h('span', { class: 'trophy-family-name', text: family.name }),
+          h('span', { class: 'trophy-family-count', text: `${family.held} ${t('z {max}', { max: family.all })}` }),
+          h(
+            'div',
+            { class: 'meter trophy-family-meter' },
+            h('div', { class: 'meter-track', role: 'progressbar', 'aria-label': family.name, 'aria-valuemin': 0, 'aria-valuemax': family.all, 'aria-valuenow': family.held }, fill),
+          ),
+        );
+      }),
+    ),
+    h('a', { class: 'button button--world', href: '#/encyklopedia/trophies', text: t('Trofea w Encyklopedii') }),
+  );
 }
 
 // The Zbrojownia (421 A): its sets, each with what it keeps, "Załóż",

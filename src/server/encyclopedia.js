@@ -19,6 +19,8 @@ import { ApiError, json, readJson } from './http.js';
 const recordOf = (row) => ({
   discovered: JSON.parse(row.discovered ?? '{}'),
   claimed: JSON.parse(row.encyclopedia ?? '[]'),
+  // The creatures met name the creatures of the trophies (#343).
+  met: JSON.parse(row.met ?? '[]'),
   levels: { level: row.level, classLevel: row.class_level, professions: JSON.parse(row.professions ?? '{}') },
   // The patterns learned by taking items apart.
   patterns: JSON.parse(row.patterns ?? '[]'),

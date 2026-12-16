@@ -164,9 +164,9 @@
   },
   "trophy-hall": {
     "name": "Trophy Hall",
-    "description": "Heads, hides and fangs on the walls of a long hall. Creature families fully known in the Bestiary give a damage bonus against them.",
-    "brief": "Creature families fully known in the Bestiary give a damage bonus against them.",
-    "effect": { "text": "Damage +{value} against creature families fully known in the Bestiary" }
+    "description": "Heads, hides and fangs on the walls of a long hall. Every trophy from the Encyclopedia hangs here on the wall and raises your damage against its creature.",
+    "brief": "Every trophy you win raises your damage against its creature.",
+    "effect": { "text": "Damage +{value} against every creature whose trophy hangs here" }
   },
   "watchtower": {
     "name": "Watchtower",

@@ -22,6 +22,7 @@ import { professionOpen, professionState, professionUnlockLevel } from './profes
 import { shopLevelFor } from './shop.js';
 import { tannerySellsFrom } from './tannery.js';
 import { say } from './text.js';
+import { trophyBook } from './trophies.js';
 import { partSource, patternLevel, patternMade } from './workshop.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -208,6 +209,8 @@ const TALLIES = {
   materials: (discovered, content) => content.rarities.filter((/** @type {Entry} */ rarity) => discovered[`material:${stackKey(content.materials[0].id, rarity.id)}`]).length,
   parts: (discovered, content) => content.parts.filter((/** @type {Entry} */ part) => discovered[`part:${part.id}`]).length,
   minerals: (discovered, content) => content.minerals.filter((/** @type {Entry} */ mineral) => discovered[`mineral:${mineral.id}`]).length,
+  // The creatures' trophies (#343, trophies.js).
+  trophies: (discovered, content) => content.trophies.filter((/** @type {Entry} */ trophy) => discovered[`trophy:${trophy.monster}`]).length,
 };
 
 // Every chest of the Encyklopedia: the item sets with the chest of their
@@ -562,13 +565,13 @@ function currentTiers(levels, content) {
 // discovered, and the chests; the tier the character is in is `current`.
 // `levels` is the character's { level, classLevel, professions };
 // `patterns` and `hidden` lead an item to its pattern (patternWay). The
-// creatures met (`met`, characters.met) named the creature of a material up
-// to #295 and count no more.
+// creatures met (`met`, characters.met) name the creature of a trophy
+// (#343; up to #295 that of a material).
 /**
  * @param {{ discovered: Discovered, claimed: string[], met?: string[], levels?: Levels | null, patterns?: string[], hidden?: string[] }} character
  * @param {Content} content
  */
-export function encyclopediaView({ discovered, claimed, levels = null, patterns = [], hidden = [] }, content) {
+export function encyclopediaView({ discovered, claimed, met = [], levels = null, patterns = [], hidden = [] }, content) {
   const current = currentTiers(levels, content);
   const chests = chestStates(discovered, claimed, content);
   /** @param {ChestState} entry */
@@ -629,5 +632,7 @@ export function encyclopediaView({ discovered, claimed, levels = null, patterns 
     materials: { ...count(materials), entries: materials, chests: tabChests('materials') },
     parts: { ...count(parts), entries: parts, chests: tabChests('parts') },
     minerals: { ...count(minerals), tiers: byTier(minerals, (entry) => levelTier(entry.level, content), tierHeadings(content, false), 'minerals'), chests: tabChests('minerals') },
+    // The trophies (#343) by land, with the chests of their count.
+    trophies: { ...trophyBook(discovered, met, content), chests: tabChests('trophies') },
   };
 }
