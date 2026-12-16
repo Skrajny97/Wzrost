@@ -3005,6 +3005,11 @@
       "id": "0.7.82",
       "title": "Wersja 0.7.82",
       "body": "- Na planszy Labiryntu widać teraz, jak Twoja postać idzie do wybranej komnaty. Wcześniej znikała na czas przejścia i pojawiała się dopiero w komnacie."
+    },
+    {
+      "id": "0.7.83",
+      "title": "Wersja 0.7.83",
+      "body": "- Labirynt wygląda efektowniej. Po sali snuje się mgła, unoszą się drobiny Systemu, a strażnik oddycha. Drogi między komnatami są z kamiennych płyt, a za strażnikiem stoi brama, która otwiera się na Twoich oczach, gdy drużyna dojdzie do ostatniej komnaty przed nim.\n- Nowe animacje w Labiryncie: wejście na planszę przez drzwi w Sali prób, przelot nad poziomem raz dziennie, smuga światła na przebytej drodze oraz efekty walki, skarbu, źródła, ołtarza i pokonanego strażnika. Przy wyłączonych Animacjach w Ustawieniach nic się nie rusza."
     }
   ]
 }
