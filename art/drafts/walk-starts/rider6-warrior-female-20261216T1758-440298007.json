@@ -1,0 +1,23 @@
+{
+  "id": "rider6-warrior-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman of the reference picture riding: the same face, the same auburn red hair tied up in a bun, the same cream linen shirt and the same rope belt, the same patched brown trousers, nothing in the hands but the reins; sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole bare foot wrapped in cloth strips at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second foot and no second foot; the whole figure from the top of the head to the sole of the foot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/warrior-female.png",
+      "usage": "the character's look: this same young woman, her face, red hair in a bun, cream linen shirt, rope belt, patched trousers, cloth-wrapped feet and colours, drawn the same way; not her standing pose"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08146667745378283
+  },
+  "images": 4
+}

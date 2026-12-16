@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-dawn-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young priestess of dawn of the reference picture riding: the same face, the same long straight fair blond hair falling down the back, the same thin golden circlet, the same long white and gold gown with golden embroidery, the same wide golden sash, nothing in the hands but the reins, no staff; sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the thigh lying forward and level from the hip to the knee under the robe, the lower leg hanging straight down from the knee with the skirt of the robe falling straight down along it to the ankle, one whole foot in a soft brown shoe below the hem with the toes pointing right; the far leg completely hidden and not drawn at all, no second shoe and no second foot; the whole figure from the top of the head to the sole of the foot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/dawn-female.png",
+      "usage": "the character's look: this same young woman, her face, long fair blond hair, golden circlet, white and gold gown, embroidery, sash and colours, drawn the same way; not her standing pose and not the staff in her hand"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08103672085867988
+  },
+  "images": 4
+}

@@ -1,0 +1,23 @@
+{
+  "id": "rider6-shadow-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman rogue of the reference picture riding: the same face, the same shoulder-length brown hair, the same dark grey scarf over the mouth and nose, the same ragged dark grey tunic with a torn hem, the same patched olive trousers, nothing in the hands but the reins; sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole bare foot wrapped in cloth strips at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second foot and no second foot; the whole figure from the top of the head to the sole of the foot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/shadow-female.png",
+      "usage": "the character's look: this same young woman, her face, brown hair, grey scarf, ragged grey tunic, olive trousers, cloth-wrapped feet and colours, drawn the same way; not her standing pose"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08104586844974095
+  },
+  "images": 4
+}

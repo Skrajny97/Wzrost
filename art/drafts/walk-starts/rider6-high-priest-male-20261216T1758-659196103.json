@@ -1,0 +1,23 @@
+{
+  "id": "rider6-high-priest-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the old high priest of the reference picture riding: the same face and golden beard, the same tall white and gold mitre, the same long white and gold ceremonial robe with rich golden embroidery, the same long white and gold cope hanging behind from the shoulders, nothing in the hands but the reins, no staff; sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the thigh lying forward and level from the hip to the knee under the robe, the lower leg hanging straight down from the knee with the skirt of the robe falling straight down along it to the ankle, one whole foot in a golden shoe below the hem with the toes pointing right; the far leg completely hidden and not drawn at all, no second shoe and no second foot; the whole figure from the top of the mitre to the sole of the foot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/evolutions/high-priest-male.png",
+      "usage": "the character's look: this same old man, his face, golden beard, mitre, white and gold robe, cope, embroidery and colours, drawn the same way; not his standing pose and not the sun staff in his hand"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08103562275568645
+  },
+  "images": 4
+}

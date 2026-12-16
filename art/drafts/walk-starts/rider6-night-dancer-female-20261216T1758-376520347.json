@@ -1,0 +1,23 @@
+{
+  "id": "rider6-night-dancer-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the lithe woman night dancer of the reference picture riding: the same face, the same short dark hair, the same violet cloth mask over the mouth and nose, the same fitted dark violet clothes, the long violet scarves hanging straight down behind at rest and not flying, nothing in the hands but the reins, no blades; sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole soft violet boot at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/night-dancer-female.png",
+      "usage": "the character's look: this same young woman, her face, short dark hair, violet mask, fitted violet clothes, scarves and colours, drawn the same way; not her dancing pose, not the flying scarves and not the blade in her hand"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08098590193854438
+  },
+  "images": 4
+}

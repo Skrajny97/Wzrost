@@ -1,0 +1,23 @@
+{
+  "id": "rider6-gladiator-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the woman gladiator of the reference picture riding: the same face, the same red hair under the same open bronze helmet with the tall red crest, the same large steel shoulder guard on the near shoulder, the same brown leather top, the same short skirt of red leather strips, the same bronze greaves, nothing in the hands but the reins, no sword and no shield; sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg with its bronze greave hanging straight down from the knee, one whole foot in a brown sandal at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second sandal and no second foot; the whole figure from the top of the crest to the sole of the sandal inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/gladiator-female.png",
+      "usage": "the character's look: this same woman, her face, red hair, bronze helmet with the red crest, steel shoulder guard, leather top, red strip skirt, greaves and colours, drawn the same way; not her standing pose and not the sword and shield in her hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0809425122472975
+  },
+  "images": 4
+}
