@@ -2,8 +2,8 @@
 // Ranking or the Znajomi: its portrait, large, in the frame and on the
 // background it wears, with its aura and its pet (the Sklep Systemu,
 // cosmetics.js), its name in the frame's colour when so chosen, levels,
-// what it wears and the skills it has learned (characterProfile in
-// src/server/characters.js), with a
+// its player's other characters (#388), what it wears and the skills it has
+// learned (characterProfile in src/server/characters.js), with a
 // private message to it in the chat, a Wymiana (screens/trade.js) and what
 // the player can do with it as a friend (src/server/community.js), an
 // invitation to the player's guild for its leader and deputies
@@ -20,7 +20,7 @@ import { portraitBox } from './cosmetics.js';
 import { h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
-import { SLOT_ICONS } from './icons.js';
+import { CLASS_ICONS, SLOT_ICONS } from './icons.js';
 import { simpleMode } from './power.js';
 import { call, isUnlocked, state } from './state.js';
 import { closeSheet, confirmAction, framedName, guildTag, openSheet, toast, withButton } from './ui.js';
@@ -62,6 +62,7 @@ export async function openProfile(name, { onChange, mention } = {}) {
       ),
     ),
     profile.relation?.state !== 'self' && friendship(profile, onChange, mention),
+    profile.others?.length > 0 && otherCharacters(profile.others, { onChange, mention }),
     profile.inspect && inspectPart(profile.inspect),
     h('h3', { class: 'profile-section', text: t('Ekwipunek') }),
     h(
@@ -154,6 +155,39 @@ export async function openProfile(name, { onChange, mention } = {}) {
             ),
           ),
         ),
+  );
+}
+
+// The player's other characters (#388), as a row of the Znajomi names one
+// (screens/friends.js): its class, its name in its colour and its level. A
+// tap on a name opens that character's card in this one's place.
+function otherCharacters(others, options) {
+  return h(
+    'section',
+    { class: 'profile-others' },
+    h('h3', { class: 'profile-section', text: t('Inne postacie gracza') }),
+    h(
+      'ul',
+      { class: 'profile-others-list' },
+      others.map((other) =>
+        h(
+          'li',
+          { class: 'profile-other' },
+          icon(CLASS_ICONS[other.classId] ?? 'person', { size: 16, className: 'chat-class' }),
+          framedName(
+            h('button', {
+              type: 'button',
+              class: 'chat-name',
+              text: other.name,
+              'aria-label': t('{name}: zobacz postać', { name: other.name }),
+              onClick: (event) => withButton(event.currentTarget, () => openProfile(other.name, options)),
+            }),
+            other.nameColor,
+          ),
+          h('span', { class: 'chat-level', text: t('poz. {level}', { level: other.level }) }),
+        ),
+      ),
+    ),
   );
 }
 

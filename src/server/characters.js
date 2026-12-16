@@ -2428,7 +2428,8 @@ export async function getCharacter(context) {
 
 // GET /api/profile/:name: another player's character as everyone may see
 // it, from a tap on its name in the chat: its look, levels, what it wears
-// and the skills it has learned, with its account's role in the chat.
+// and the skills it has learned, with its account's role in the chat and
+// the account's other characters (#388).
 export async function characterProfile(context) {
   const session = await requirePlayable(context);
   const db = context.env.DB;
@@ -2457,6 +2458,14 @@ export async function characterProfile(context) {
         ? 'sent'
         : 'can'
       : null;
+  // The player's other characters (#388; the author, 16.12.2026: „Wchodząc
+  // na profil gracza (postaci) powinna być opcja podejrzenia innych jego
+  // postaci”), the oldest first, each as a row of the Znajomi shows one:
+  // its class, its name in its colour and its level; a tap opens its card.
+  const others = await db
+    .prepare(`SELECT name, class_id, level, cosmetics FROM characters WHERE user_id = ? AND id != ? AND ${OWN_CHARACTERS} ORDER BY id`)
+    .bind(found.user_id, found.id)
+    .all();
   const worn = (item) =>
     item && {
       name: item.name,
@@ -2526,6 +2535,12 @@ export async function characterProfile(context) {
       // world-boss.js), or null.
       worldBossTitle: (await worldBossTitleOf(db, found, context.now))?.text ?? null,
       guildInvite,
+      others: others.results.map((row) => ({
+        name: row.name,
+        classId: row.class_id,
+        level: row.level,
+        nameColor: nameColor(JSON.parse(row.cosmetics ?? '{}'), content()),
+      })),
       relation: mine ? { state: 'self' } : own ? await relationTo(db, own.id, found.id, context.now) : null,
       tradeBlocked: await tradeBlockOf(db, session.userId, found.user_id),
       // „Zagraj w karty” (908.1): a live card match, while its player is in

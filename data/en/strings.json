@@ -1076,6 +1076,7 @@
   "Rozmowy": "Conversations",
   "Zamknij rozmowę z postacią {name}": "Close the conversation with {name}",
   "{name}: zobacz postać": "{name}: view character",
+  "Inne postacie gracza": "The player's other characters",
   "Przedmioty w ofercie": "Items in the offer",
   "Zgłoszenia czekają: {count}": "Reports waiting: {count}",
   "Napisz do postaci {name}. Tę rozmowę widzicie tylko Wy dwoje.": "Write to {name}. Only the two of you can see this conversation.",
