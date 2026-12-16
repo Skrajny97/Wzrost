@@ -3386,6 +3386,65 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Labirynt: „Idź dalej sam” przez cały Labirynt (#391, 16.12.2026, od 0.7.80)
+
+Autor: „Niech "Idź dalej sam" w Labiryncie zacznie przechodzić cały Labirynt sam wybierając wszystkie opcje automatycznie, próbując wybrać najlepsze z dostępnych” i „Niech ta opcja będzie jednak dostępna od poziomu 100” (16.12.2026).
+
+1. **Od kiedy.** Od 100. poziomu postaci (`walk.wholeFrom` w `data/labyrinth.json`). Brakujący szczegół: chodzi o poziom postaci, nie klasy, tak jak przy wejściu do Labiryntu (od 30. poziomu postaci). Poniżej 100. poziomu przycisk działa jak dotąd (1492 A): idzie najbezpieczniejszą drogą i staje przy każdym wyborze, przed strażnikiem i przed groźną walką. Serwer podaje stronie w widoku Labiryntu pole `walk` (`walkRules` w `src/server/labyrinth.js`): czy przycisk przechodzi cały Labirynt, od którego poziomu, kolejność błogosławieństw i próg leczenia.
+2. **Droga.** Ta sama najbezpieczniejsza droga co dotąd (`safestStep` w `src/client/labyrinth-walk.js`: łatwa walka 1, wyrównana 20, groźna 400, silna komnata nigdy). Gra wchodzi też do strażnika poziomu, a do groźnej walki tylko wtedy, gdy każda droga do strażnika prowadzi przez groźną walkę. Silnej komnaty zawsze da się uniknąć, bo w rzędzie jest najwyżej jedna.
+3. **Błogosławieństwa.** Z trzech oferowanych gra bierze to, które stoi najwyżej na liście `walk.blessings`: Oddech Labiryntu, Wspólny cel, Żywotność, Kamienna skóra, Krwawa danina, Moc Systemu, Osłona Systemu, Opieka, Ramię w ramię, Mgła, Bystre oko, Lekki krok, Pierwsza krew. Gdy w drużynie nie ma towarzyszy, serwer usuwa z tej listy błogosławieństwa tylko dla towarzyszy.
+4. **Kupiec.** Gra kupuje leczenie, gdy ktoś w drużynie (także poległy towarzysz) ma mniej niż 60% HP (`walk.healBelow`) i wystarcza złota. Potem kupuje wybór błogosławieństwa, gdy wystarcza złota, a na koniec odchodzi. Każdą rzecz kupuje najwyżej raz, jak przy kupowaniu ręcznie.
+5. **Kiedy staje.** Dopiero gdy Labirynt na dziś się skończy: po strażniku Piekielnego poziomu albo po przegranej walce. Brakujący szczegół: po przegranej gra nie zaczyna Labiryntu od nowa, bo nowy start zabiera błogosławieństwa, a gracz może chcieć przedtem zmienić wyposażenie albo towarzyszy. Jedno stuknięcie robi najwyżej 120 kroków (cztery poziomy po siedem komnat, do tego wybory i zakupy).
+6. **Podsumowanie.** Ten sam arkusz „Przebyte komnaty”. Przy komnacie widać wybrane błogosławieństwo i zakupy („Błogosławieństwo: Oddech Labiryntu.”, „Kupione leczenie za … złota.”), a pod listą „Wydane u kupca: … złota.”. Gdy czeka wybór albo kupiec, jego przycisk zostaje na planszy obok „Idź dalej sam” (na telefonie przycisk marszu stoi w swoim wierszu nad dolnym paskiem), więc gracz może też wybrać sam. Zasady Labiryntu („Jak to działa?”) mają nowy akapit o przejściu całego Labiryntu.
+7. **Pomiar** (`tools/labyrinth-sim.mjs --player walk`, 40 dni na klasę dla każdej z pięciu klas na poziomach 100, 200 i 300, przedmioty jak u graczy). Przejście całego Labiryntu kończy poziom 3 w 95–97% dni, a Piekielny w 60–75% (średnio 65%). Gracz, który wybiera komnaty ostrożnie i patrzy na kolory planszy, kończy poziom 3 w 89–92% dni, a Piekielny w 50–64% (średnio 56%). Kolejność błogosławieństw zmienia wynik mniej niż rozrzut pomiaru: pięć zmierzonych kolejności daje na Piekielnym od 62% do 67%, a wybór losowy 62%. Zostaje kolejność z punktu 3 (65%).
+8. **Testy:** `test/labyrinth-walk.test.js` (droga, strażnik, groźna walka, błogosławieństwa, kupiec, postój) i `test/labyrinth-api.test.js` (pole `walk` od 100. poziomu).
+
+## Paski XP w jednej formie (#392, 16.12.2026, od 0.7.80)
+
+Autor: „jeśli jedno xp pokazuje sie w procentach to czemu drugie w liczbach” (zrzut górnego paska: XP POSTACI w procentach, XP KLASY w liczbach). Pasek w górnym pasku pokazuje liczby („483660 / 907376”), a procent dopiero wtedy, gdy napis ma ponad 15 znaków i nie mieści się na wąskim telefonie. Tę miarę liczył każdy pasek sam, więc XP postaci w milionach przechodził na procenty, a XP klasy jeszcze nie. Teraz oba paski XP idą razem: oba w procentach, gdy choć jeden się nie mieści, i oba w liczbach, gdy mieszczą się oba. Po najechaniu myszą każdy pasek nadal pokazuje dokładne liczby. HP i mana zostają przy własnej mierze. Kod: `meterTooLong` i opcja `percent` w `meter().set` (`src/client/ui.js`), `updateTopbar` w `src/client/layout.js`; test `test/topbar-xp-form.test.js`.
+
+## Zbieracz Systemu za Punkty Systemu (#393, 16.12.2026, od 0.7.80)
+
+Autor: „Zbieracz Systemu niech od tej pory zamiast złota kosztuje 200 Punktów Systemu. Niech ci co go kupili zawczasu mają go nadal.” (16.12.2026).
+
+1. **Cena.** `collector.price` w `data/camp.json` to teraz 200 Punktów Systemu (wcześniej 10 000 złota). Serwer (`buyCollector` w `src/server/camp.js`) pobiera punkty tak jak Sklep Systemu (`src/server/cosmetics.js`): najpierw zdobyte w grze, potem kupione (`system_points_paid`). Gdy punktów brakuje, odmawia (`no_points`, tekst `texts.noPoints`). Złoto już Zbieracza nie kupuje.
+2. **Kupieni wcześniej.** Kto kupił Zbieracza za złoto, ma go dalej: serwer nie rusza `collector_at`, a drugi zakup jest odmówiony jak dotąd (`owned`). Nikt nie dostaje złota z powrotem, bo Zbieracz zostaje i dalej zbiera.
+3. **Okienko.** Po stuknięciu Zbieracza okienko pokazuje ikonę Punktów Systemu i „200 Punktów Systemu, jednorazowo i na zawsze”, a pod spodem „Kup” albo „Brakuje: … Punktów Systemu”.
+4. **Testy:** `test/collector.test.js` (cena w punktach, najpierw punkty zdobyte w grze, złoto już nie kupuje, kupiony za złoto zostaje i zbiera).
+
+## Relacja z Mirosławem wzmacnia wierzchowca (#394, 16.12.2026, od 0.7.80)
+
+Autor: „Niech zwiększanie relacji z Mirosławem - koniuszym w Stajni wzmacnia naszego wierzchowca i daje dodatkowy 1% skrócenia wyprawy za każdy stopień relacji.” (16.12.2026).
+
+1. **Ile.** `stable.relationShorter` w `data/settlement.json` to 0,01: każdy stopień relacji z Mirosławem ponad pierwszy dodaje 1% do skrócenia wyprawy. Obcy 0%, Znajomy 1%, Stały klient 2%, Zaufany 3%, Przyjaciel 4%. Kuc z Mirosławem jako Przyjacielem skraca więc wyprawy o 9%, Rumak o 19%. Stopień Obcy to punkt wyjścia relacji, więc nic nie daje.
+2. **Tylko z wierzchowcem.** Premia wzmacnia wierzchowca, więc bez niego nic nie skraca. Działa tak samo jak sam wierzchowiec: tylko na czekanie na koniec wyprawy, a nagrody, walki i doświadczenie są jak za pełny czas. Nie działa na Szybkie i Błyskawiczne Polowanie. Na wyprawie Drużyny liczy się relacja postaci, która wyrusza, tak jak jej własny wierzchowiec.
+3. **Gdzie widać.** W Stajni przy wierzchowcu jest całe skrócenie i druga linijka „W tym 2% za relację z koniuszym.” Przy wierzchowcach do kupienia gra liczy już relację po zakupie, bo zakup podnosi ją o 50 punktów. W „Jak to działa?” jest zdanie o 1% za każdy stopień. Na karcie Mirosława linijka relacji mówi, co da następny stopień („Stały klient: wierzchowiec skraca wyprawy o dodatkowe 2%”). Pod suwakiem długości wyprawy „Z wierzchowcem: …” liczy już z premią.
+4. **Liczenie.** Silnik (`relationShare`, `relationShorter`, `huntWait` i `mountView` w `src/engine/stable.js`) dodaje premię do udziału wierzchowca i zaokrągla sumę do czterech miejsc, więc serwer i strona liczą ten sam czas co do sekundy.
+5. **Testy:** `test/stable.test.js` (1% za stopień, bez wierzchowca nic, czas wyprawy z premią, liczby w Stajni) i `test/resident-relation.test.js` (linijka relacji Mirosława po polsku i po angielsku).
+
+## Godzina końca wyprawy pod suwakiem (#395, 16.12.2026, od 0.7.80)
+
+Pomysł gracza z Discorda, przekazany przez autora: „Pod paskiem z wyborem długości wyprawy jest przeliczone ile faktycznie potrwa wyprawa z wierzchowcem, proponuję dodać obok tego jeszcze informacje o której dokładnie skończy się wyprawa.” (16.12.2026).
+
+1. **Co widać.** Pod suwakiem długości wyprawy jest godzina, o której wyprawa skończy się, jeśli wyruszy teraz. Z wierzchowcem obok czasu jazdy: „Z wierzchowcem: 28 min 12 s · koniec o 14:35”. Bez wierzchowca sama godzina: „Koniec wyprawy o 14:35”. Gdy wyprawa skończy się po północy: „jutro o 00:30”.
+2. **Czyja godzina.** Godzina jest w strefie czasowej urządzenia gracza, jak „Gotowe o” w Rzemiośle, ale liczona od czasu serwera (`serverNow`), więc źle ustawiony zegar urządzenia jej nie przesuwa.
+3. **Na bieżąco.** Godzina zmienia się z suwakiem i co sekundę, gdy ekran zostaje otwarty (`tick` ekranu Walki), więc nie zostaje stara.
+4. **Czego nie liczy.** Premii z wydarzenia Drużyny, która skraca jej wyprawę (`party_boon`), tak jak nie liczy jej czas jazdy pod suwakiem: wyprawa Drużyny z taką premią skończy się trochę wcześniej.
+5. **Bez makiet.** To jedna linijka w istniejącym ekranie, więc drobna zmiana (CLAUDE.md).
+6. **Testy:** `test/trip-end-clock-page.test.js` (bez wierzchowca, z wierzchowcem, „jutro” po północy, odświeżanie co sekundę).
+
+## Prośba o ocenę w Sklepie Play (#396, 16.12.2026, od 0.7.80)
+
+Autor: „Dodaj prośbę o ocenę aplikacji w Sklepie Play jednorazowo, za co niech dostaje się 100 Punktów Czasu i 50 Punktów Systemu”, „Niech prośba wyświetli się raz przy wejściu do gry i później nie wyświetla się sama, tylko może być aktywowana z pozycji Ustawień. Do tego niech przenosi od razu na sklep Play do oceny.”, a po sprawdzeniu zasad Google Play: „Jeśli zasady Google Play zabraniają nagród to wyświetl tylko jednorazowo prośbę o ocenę każdemu graczowi po wbiciu 20 lvlu.” i „Oczywiście każdemu graczowi, który korzysta z aplikacji ze Sklepu Play” (16.12.2026).
+
+1. **Bez nagrody.** Zasady Google Play: „Don't offer rewards or incentives for ratings or reviews” (także „incentivizing feedback” i „forced pop-ups”). Prośba nic więc nie daje, a okno da się zamknąć.
+2. **Kiedy.** Raz na konto, przy wejściu do gry (otwarcie gry albo wybór innej postaci) postacią z poziomem 20 lub wyższym (`data/community.json`, `rating.level`), tylko w aplikacji ze Sklepu Play (`inPlayApp`, jak przy zakupach). Poziom 20 zdobyty w trakcie gry nie otwiera okna od razu: okno przyjdzie przy następnym wejściu. Okno czeka 3 sekundy i aż zamkną się inne okna wejścia (nagroda za dni z rzędu, Wigilia, Discord), więc się na nie nie nakłada.
+3. **Okno.** „Oceń Insight w Sklepie Play”: krótka prośba, „Nie teraz” i „Oceń w Sklepie Play”, który otwiera stronę gry w aplikacji Sklep Play (`market://details?id=com.insightrpg.app`), a pod spodem linijka, że grę ocenisz też później w Ustawieniach. Bez pytania, czy gra się podoba: Google prosi, żeby przed prośbą o ocenę o nic nie pytać.
+4. **Tylko raz.** Serwer zapisuje chwilę prośby (`users.rating_asked_at`, migracja 0207, `POST /api/account/rating`) od razu, gdy okno się pokaże, więc nie wraca samo, cokolwiek gracz wybierze.
+5. **Ustawienia.** Wiersz „Ocena gry” z przyciskiem „Oceń w Sklepie Play”, tylko w aplikacji ze Sklepu Play. Prowadzi od razu do strony gry w Sklepie Play, bez drugiego okna po drodze.
+6. Teksty po polsku i po angielsku w `data/community.json` i `data/en/community.json` (`rating`).
+7. **Testy:** `test/rating-request.test.js` (raz na konto, pierwsza chwila zostaje, poziom i słowa dla strony), `test/rating-page.test.js` (okno w aplikacji przy wejściu od poziomu 20, nie poza aplikacją, nie poniżej 20, nie za poziom zdobyty w grze, nie przy innym oknie, raz; wiersz Ustawień), `test/api.test.js` (pole `ratingAsk` konta).
+
 ## Kultywacja w połowie drogi (#381, 16.12.2026, od 0.7.79)
 
 Autor: „Kultywacja daje aktualnie z kolei zdecydowanie za dużo XP postaci. Musisz zrobić coś po środku - między tym co było, a tym co zrobiłeś. I najlepiej nie jakieś +xx% w zależności od poziomu Kultywacji ujęte osobno, bo to absurd, to sama Kultywacja powinna to wewnętrznie liczyć i po prostu dawać mniej (w tym przypadku) expa.” (16.12.2026).
