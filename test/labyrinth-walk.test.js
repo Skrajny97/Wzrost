@@ -3,13 +3,12 @@
 // own, the first of the safest way to the level's guardian (any number of
 // easy fights lighter than one even, any number of even ones lighter than
 // one deadly, a room without a fight weighing nothing, a strong room never
-// taken), and the stops: a choice waiting, the day over, the guardian next,
-// and a deadly fight or a strong room on the safest way. From the
-// character's level 100 the whole walk (#391, the author, 16.12.2026):
-// the guardian and a deadly fight on the safest way entered too, the
-// blessing of the data's order taken, the merchant's healing bought while
-// a fighter is wounded and its blessing while the gold is there, and a stop
-// only when the day's Labirynt is over.
+// taken), and the stops: a choice waiting, the day over, and only strong
+// rooms ahead. From the character's level 100 only (#391, #398, the author,
+// 16.12.2026), through the whole Labirynt: the guardian and a deadly fight
+// on the safest way entered too, the blessing of the data's order taken,
+// the merchant's healing bought while a fighter is wounded and its blessing
+// while the gold is there, and a stop only when the day's Labirynt is over.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -63,14 +62,11 @@ describe('„Idź dalej sam” in the Labirynt (1492 A)', () => {
     assert.deepEqual(safestStep(view(map, 0, [1, 2])), { room: 1 });
   });
 
-  test('stops before the guardian, at a choice waiting, after the day is over and before a deadly fight on the safest way', () => {
+  test('stops at a choice waiting and after the day is over', () => {
     const map = [[fight([0], 'easy')], [fight([0], 'easy')], guardianRow()];
-    assert.deepEqual(safestStep(view(map, 1, [0])), { stop: 'guardian' });
     assert.deepEqual(safestStep(view(map, 0, [0], { pending: { kind: 'blessing' } })), { stop: 'choice' });
     assert.deepEqual(safestStep(view(map, 0, [0], { pending: { kind: 'merchant' } })), { stop: 'choice' });
     assert.deepEqual(safestStep(view(map, 0, [], { over: 'fainted' })), { stop: 'over' });
-    const deadly = [[fight([0, 1], 'easy')], [fight([0], 'deadly'), fight([0], 'deadly')], guardianRow()];
-    assert.deepEqual(safestStep(view(deadly, 0, [0, 1])), { stop: 'danger' });
   });
 });
 
@@ -82,7 +78,7 @@ describe('„Idź dalej sam” through the whole Labirynt (#391)', () => {
 
   test('the guardian is entered, and a deadly fight when the safest way goes through one; a strong room still never', () => {
     const map = [[fight([0], 'easy')], [fight([0], 'easy')], guardianRow()];
-    assert.deepEqual(safestStep(view(map, 1, [0]), true), { room: 0 });
+    assert.deepEqual(safestStep(view(map, 1, [0])), { room: 0 });
     assert.deepEqual(wholeStep(view(map, 1, [0], { walk: rules }), 0), { room: 0 });
     const deadly = [[fight([0, 1], 'easy')], [fight([0], 'deadly'), fight([0], 'deadly')], guardianRow()];
     assert.deepEqual(wholeStep(view(deadly, 0, [0, 1], { walk: rules }), 0), { room: 0 });

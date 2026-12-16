@@ -99,14 +99,14 @@ const buttons = (root) => root.find((node) => node.tagName === 'BUTTON');
 const chestButton = () => buttons(dialog).find((node) => /Skrzyni Konta$/.test(node.textContent));
 const slider = () => dialog.find((node) => node.tagName === 'INPUT' && node.getAttribute('type') === 'range')[0];
 
-// The bag's tab whose name starts with `tab`, then the card of the tile
-// whose label starts with `name`.
+// The bag's pocket named `tab` (its label „Zioła: 3”, 1878 A), then the
+// card of the tile whose label starts with `name`.
 async function openCard(tab, name) {
   const screen = globalThis.document.createElement('main');
   mountCharacter(screen);
   await settled();
   buttons(screen)
-    .find((node) => node.classList.contains('segmented-option') && node.textContent.startsWith(tab))
+    .find((node) => node.classList.contains('bag-pocket') && (node.getAttribute('aria-label') ?? '').startsWith(`${tab}:`))
     .click();
   await settled();
   buttons(screen)

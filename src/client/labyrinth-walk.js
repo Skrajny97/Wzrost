@@ -1,20 +1,22 @@
 // @ts-check
 // „Idź dalej sam” in the Labirynt (1492 A, the author's choice on the review
 // page, 5.12.2026, at a player's proposal: „co się da to zautomatyzować żeby
-// mniej czasu poświęcać grze”): the room the party goes into next on its own,
-// the first of the safest way to the level's guardian, or why it stops
-// (DECISIONS.md, "Labirynt: „Idź dalej sam”"). The board (labyrinth.js)
-// enters the rooms one by one as so many taps would, each answered by the
-// server as one tap's, and sums them up in one sheet.
+// mniej czasu poświęcać grze”; DECISIONS.md, "Labirynt: „Idź dalej sam”"):
+// the party's next move on its own. The board (labyrinth.js) enters the
+// rooms one by one as so many taps would, each answered by the server as one
+// tap's, and sums them up in one sheet.
 //
 // From the character's level 100 (#391, the author, 16.12.2026: „Niech "Idź
 // dalej sam" w Labiryncie zacznie przechodzić cały Labirynt sam wybierając
 // wszystkie opcje automatycznie, próbując wybrać najlepsze z dostępnych”,
 // „Niech ta opcja będzie jednak dostępna od poziomu 100”) the walk goes
-// through the whole Labirynt (wholeStep): the guardians and the deadly
-// fights too, the blessings and the merchant's wares chosen on its own,
-// until the day's Labirynt is over (DECISIONS.md, "Labirynt: „Idź dalej
-// sam” przez cały Labirynt").
+// through the whole Labirynt (wholeStep): the safest way, the guardians and
+// the deadly fights too, the blessings and the merchant's wares chosen on
+// its own, until the day's Labirynt is over (DECISIONS.md, "Labirynt: „Idź
+// dalej sam” przez cały Labirynt"). Below that level the button stands
+// locked (#398, the author, 16.12.2026: „W Labiryncie Idź dalej sam miało
+// być po prostu zablokowane do 100 poziomu postaci”), so the careful walk
+// of 1492 A, which stopped before every guardian and deadly fight, is gone.
 
 // The weight of a room on the way by the danger of its fight against the
 // party as it is now (the server's roomDanger, 899 A): any number of easy
@@ -23,10 +25,6 @@
 // strong room (strongRooms) is never taken: a row has one at most, so there
 // is always a way round it.
 export const WALK_WEIGHTS = { easy: 1, even: 20, deadly: 400 };
-
-// The rooms one tap goes through at most: a level has six rows before its
-// guardian, and the walk stops before every guardian.
-export const WALK_MOST = 12;
 
 // The moves the whole walk (#391) makes in one tap at most: four levels of
 // seven rooms, a choice or two after many of them, with room to spare. The
@@ -39,7 +37,7 @@ export const WHOLE_MOST = 120;
  * @typedef {{ hp: number, maxHp: number }} WalkFighter
  * @typedef {{ whole?: boolean, blessings?: string[], healBelow?: number }} WalkRules
  * @typedef {{ map: WalkRoom[][], row: number, reachable: number[], over?: string | null | false, pending?: WalkPending | null, fighters?: WalkFighter[], walk?: WalkRules | null }} WalkView
- * @typedef {{ room: number } | { stop: 'over' | 'choice' | 'guardian' | 'danger' }} WalkStep
+ * @typedef {{ room: number } | { stop: 'over' | 'choice' | 'danger' }} WalkStep
  * @typedef {WalkStep | { blessing: string } | { buy: 'heal' | 'blessing' } | { leave: true }} WholeStep
  */
 
@@ -49,29 +47,26 @@ export const WHOLE_MOST = 120;
  */
 const weightOf = (room) => (room.strong ? Infinity : (/** @type {Record<string, number>} */ (WALK_WEIGHTS)[room.danger ?? ''] ?? 0));
 
-// The next step of „Idź dalej sam” from the Labirynt as the page has it:
+// The next room of „Idź dalej sam” from the Labirynt as the page has it:
 // `{ room }`, the room of the next row to enter, or `{ stop }`, why the
 // party stops there: "over" (the day's Labirynt over), "choice" (a
-// blessing's choice or the merchant waits), "guardian" (the level's
-// guardian next), "danger" (the safest way goes through a deadly fight or
-// a strong room). The way: of the rooms the party may enter, the one whose
-// cheapest way to the guardian's door weighs the least (WALK_WEIGHTS), the
-// first on the board of those that weigh the same. `whole` (the whole walk,
-// #391): the guardian is entered, and a deadly fight too when the safest way
-// goes through one.
+// blessing's choice or the merchant waits), "danger" (every way on goes
+// through a strong room). The way: the level's guardian when it is next;
+// else, of the rooms the party may enter, the one whose cheapest way to the
+// guardian's door weighs the least (WALK_WEIGHTS), a deadly fight too when
+// the safest way goes through one, the first on the board of those that
+// weigh the same.
 /**
  * @param {WalkView} view
- * @param {boolean} [whole]
  * @returns {WalkStep}
  */
-export function safestStep(view, whole = false) {
+export function safestStep(view) {
   if (view.over) return { stop: 'over' };
   if (view.pending) return { stop: 'choice' };
   const rows = view.map;
   const next = view.row + 1;
   if (next >= rows.length || view.reachable.length === 0) return { stop: 'over' };
   if (rows[next].some((room) => room.type === 'guardian')) {
-    if (!whole) return { stop: 'guardian' };
     return { room: view.reachable.find((index) => rows[next][index]?.type === 'guardian') ?? view.reachable[0] };
   }
   // The weight of the cheapest way from each room of a row to the guardian's
@@ -89,7 +84,6 @@ export function safestStep(view, whole = false) {
     if (!best || weight < best.weight) best = { room, weight };
   }
   if (!best || !Number.isFinite(best.weight)) return { stop: 'danger' };
-  if (!whole && rows[next][best.room]?.danger === 'deadly') return { stop: 'danger' };
   return { room: best.room };
 }
 
@@ -132,7 +126,7 @@ export function partyWounded(view) {
  */
 export function wholeStep(view, gold) {
   const pending = view.pending;
-  if (view.over || !pending) return safestStep(view, true);
+  if (view.over || !pending) return safestStep(view);
   const choices = pending.choices ?? [];
   if (choices.length > 0) return { blessing: bestBlessing(choices, view.walk?.blessings ?? []) };
   if (pending.kind !== 'merchant') return { stop: 'choice' };

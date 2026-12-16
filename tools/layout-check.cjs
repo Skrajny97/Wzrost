@@ -79,6 +79,9 @@ const LOCALE = { pl: 'pl-PL', en: 'en-US' }[LANG];
 const ENGLISH = LANG === 'en' ? JSON.parse(fs.readFileSync(path.join(__dirname, '../data/en/strings.json'), 'utf8')) : {};
 // A text of the page as it shows in the language checked.
 const said = (polish) => ENGLISH[polish] || polish;
+// A pocket of the bag on the Postać tab (1878 A): a button with a picture
+// and a count, named by its label ("Zioła: 12").
+const pocket = (polish) => ({ name: said(polish), tap: `.bag-pocket[aria-label^="${said(polish)}:"]` });
 const BASE = args[0] ?? 'http://localhost:8787';
 const OUT = args[1] ?? null;
 // The local D1 of the folder it runs from, as tools/first-steps.cjs.
@@ -344,15 +347,16 @@ const TABS = {
   // its first part opened under the tiles: the slider of how many and "Kup
   // za" the gold they take (#351, 16.12.2026).
   '#/oboz/scrap-bench': [{ name: said('Ile części'), tap: '[data-shop-pick]', wait: 900 }],
-  // The bag's Zioła and Spiżarnia tabs (24.11.2026), then "Zaznacz do
-  // sprzedaży", left again for the items, whose cards SHEETS opens.
+  // The bag's Zioła and Spiżarnia pockets (24.11.2026; pockets named by
+  // their labels since 1878 A, 0.7.81), then "Zaznacz do sprzedaży", left
+  // again for the items, whose cards SHEETS opens.
   '#/postac': [
-    said('Zioła'),
-    said('Spiżarnia'),
+    pocket('Zioła'),
+    pocket('Spiżarnia'),
     { name: 'Zaznacz do sprzedaży', tap: '[data-guide="bag-pick"]' },
     { name: 'Zaznacz do sprzedaży › zaznaczony', tap: '.bag--sale .salvage-pick:not(.salvage-pick--favorite)' },
     { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.bag--sale .sale-bar-head .button--small' },
-    said('Przedmioty'),
+    pocket('Przedmioty'),
   ],
   // Jubilerstwo's box of the character's level off, for the slider of the
   // jewellery's level (#321, 13.12.2026); its Przechowalnia, with „Gotowe

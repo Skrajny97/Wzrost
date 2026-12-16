@@ -3386,11 +3386,22 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Zakładka Postać i Plecak (#389, 16.12.2026, od 0.7.81)
+
+Autor: „Zaproponuj lepszy wygląd Zakładki Postaci, ale nie taki jak był z tymi kafelkami. Do tego pokaż też lepszy sposób na układ i wygląd Plecaka w tej zakładce. Pokaż to na makietach.” i „Pamiętaj o tym, żeby zmiana postaci była dalej dostępna na ekranie Postaci” (16.12.2026). Na stronie ocen przyjęte 1877 A i 1878 A, odrzucone 1877 B i 1878 B.
+
+1. **Karta bohatera (1877 A).** Postać stoi w ozdobnej ramce, a miejsca na przedmioty są po obu jej stronach, więc nic jej nie zasłania i znika przełącznik „oka”, który chował przedmioty. Pod postacią pasek czterech wartości walki (obrażenia, redukcja obrażeń, odporność na magię, maksymalne HP) prowadzi do Statystyk.
+2. **Plecak (1878 A).** Skórzany plecak z miarką zapełnienia przy tytule i jednym rzędem kieszeni zamiast rzędów przycisków: obrazek i liczba w każdej kieszeni, a nazwa wybranej pod spodem. Kieszenie Ziół, Mikstur, Minerałów i Spiżarni są tylko wtedy, gdy były dotąd ich zakładki. Kafelki przedmiotów rozkładają się na całą szerokość plecaka, na poświacie swojej rzadkości.
+3. **Zmiana postaci.** Popiersia do zmiany postaci zostają na górze ekranu, jak chciał autor.
+4. **Komputer.** Kolumna postaci ma 400 px szerokości (340 px na ekranach węższych niż 1500 px).
+5. **Sprzątanie.** Znika martwy CSS „oka” i rzędów zakładek plecaka oraz sześć angielskich tekstów, których używały tylko one.
+6. **Testy:** `test/character-look-page.test.js` (karta bohatera, pasek wartości, kieszenie plecaka, zmiana postaci) i `test/bag-goods-chest-page.test.js`.
+
 ## Labirynt: „Idź dalej sam” przez cały Labirynt (#391, 16.12.2026, od 0.7.80)
 
 Autor: „Niech "Idź dalej sam" w Labiryncie zacznie przechodzić cały Labirynt sam wybierając wszystkie opcje automatycznie, próbując wybrać najlepsze z dostępnych” i „Niech ta opcja będzie jednak dostępna od poziomu 100” (16.12.2026).
 
-1. **Od kiedy.** Od 100. poziomu postaci (`walk.wholeFrom` w `data/labyrinth.json`). Brakujący szczegół: chodzi o poziom postaci, nie klasy, tak jak przy wejściu do Labiryntu (od 30. poziomu postaci). Poniżej 100. poziomu przycisk działa jak dotąd (1492 A): idzie najbezpieczniejszą drogą i staje przy każdym wyborze, przed strażnikiem i przed groźną walką. Serwer podaje stronie w widoku Labiryntu pole `walk` (`walkRules` w `src/server/labyrinth.js`): czy przycisk przechodzi cały Labirynt, od którego poziomu, kolejność błogosławieństw i próg leczenia.
+1. **Od kiedy.** Od 100. poziomu postaci (`walk.wholeFrom` w `data/labyrinth.json`). Brakujący szczegół: chodzi o poziom postaci, nie klasy, tak jak przy wejściu do Labiryntu (od 30. poziomu postaci). Poniżej 100. poziomu przycisk działa jak dotąd (1492 A): idzie najbezpieczniejszą drogą i staje przy każdym wyborze, przed strażnikiem i przed groźną walką. *Nieaktualne od 0.7.81: poniżej 100. poziomu przycisk jest zablokowany, zob. „Labirynt: „Idź dalej sam” zablokowane poniżej 100. poziomu”.* Serwer podaje stronie w widoku Labiryntu pole `walk` (`walkRules` w `src/server/labyrinth.js`): czy przycisk przechodzi cały Labirynt, od którego poziomu, kolejność błogosławieństw i próg leczenia.
 2. **Droga.** Ta sama najbezpieczniejsza droga co dotąd (`safestStep` w `src/client/labyrinth-walk.js`: łatwa walka 1, wyrównana 20, groźna 400, silna komnata nigdy). Gra wchodzi też do strażnika poziomu, a do groźnej walki tylko wtedy, gdy każda droga do strażnika prowadzi przez groźną walkę. Silnej komnaty zawsze da się uniknąć, bo w rzędzie jest najwyżej jedna.
 3. **Błogosławieństwa.** Z trzech oferowanych gra bierze to, które stoi najwyżej na liście `walk.blessings`: Oddech Labiryntu, Wspólny cel, Żywotność, Kamienna skóra, Krwawa danina, Moc Systemu, Osłona Systemu, Opieka, Ramię w ramię, Mgła, Bystre oko, Lekki krok, Pierwsza krew. Gdy w drużynie nie ma towarzyszy, serwer usuwa z tej listy błogosławieństwa tylko dla towarzyszy.
 4. **Kupiec.** Gra kupuje leczenie, gdy ktoś w drużynie (także poległy towarzysz) ma mniej niż 60% HP (`walk.healBelow`) i wystarcza złota. Potem kupuje wybór błogosławieństwa, gdy wystarcza złota, a na koniec odchodzi. Każdą rzecz kupuje najwyżej raz, jak przy kupowaniu ręcznie.
@@ -3398,6 +3409,16 @@ Autor: „Niech "Idź dalej sam" w Labiryncie zacznie przechodzić cały Labiryn
 6. **Podsumowanie.** Ten sam arkusz „Przebyte komnaty”. Przy komnacie widać wybrane błogosławieństwo i zakupy („Błogosławieństwo: Oddech Labiryntu.”, „Kupione leczenie za … złota.”), a pod listą „Wydane u kupca: … złota.”. Gdy czeka wybór albo kupiec, jego przycisk zostaje na planszy obok „Idź dalej sam” (na telefonie przycisk marszu stoi w swoim wierszu nad dolnym paskiem), więc gracz może też wybrać sam. Zasady Labiryntu („Jak to działa?”) mają nowy akapit o przejściu całego Labiryntu.
 7. **Pomiar** (`tools/labyrinth-sim.mjs --player walk`, 40 dni na klasę dla każdej z pięciu klas na poziomach 100, 200 i 300, przedmioty jak u graczy). Przejście całego Labiryntu kończy poziom 3 w 95–97% dni, a Piekielny w 60–75% (średnio 65%). Gracz, który wybiera komnaty ostrożnie i patrzy na kolory planszy, kończy poziom 3 w 89–92% dni, a Piekielny w 50–64% (średnio 56%). Kolejność błogosławieństw zmienia wynik mniej niż rozrzut pomiaru: pięć zmierzonych kolejności daje na Piekielnym od 62% do 67%, a wybór losowy 62%. Zostaje kolejność z punktu 3 (65%).
 8. **Testy:** `test/labyrinth-walk.test.js` (droga, strażnik, groźna walka, błogosławieństwa, kupiec, postój) i `test/labyrinth-api.test.js` (pole `walk` od 100. poziomu).
+
+## Labirynt: „Idź dalej sam” zablokowane poniżej 100. poziomu (#398, 16.12.2026, od 0.7.81)
+
+Autor: „W Labiryncie Idź dalej sam miało być po prostu zablokowane do 100 poziomu postaci...” (16.12.2026). W 0.7.80 przycisk poniżej 100. poziomu szedł dalej ostrożnie (1492 A), a od 100. poziomu przechodził cały Labirynt.
+
+1. **Poniżej 100. poziomu postaci** (`walk.wholeFrom`) przycisk stoi na planszy zablokowany: z kłódką, bez reakcji na stuknięcie, z napisem „Idź dalej sam: od 100. poziomu postaci”. Brakujący szczegół: przycisk nie znika, tylko stoi w tym samym miejscu i w tych samych chwilach co działający, żeby gracz wiedział, że taka możliwość jest i od kiedy.
+2. **Od 100. poziomu** wszystko jak w notatce wyżej: przycisk przechodzi cały Labirynt. Ostrożny chód z 1492 A, który stawał przed strażnikiem i przed groźną walką, zniknął z gry i z kodu (`safestStep` w `src/client/labyrinth-walk.js` zawsze wchodzi do strażnika, a do groźnej walki wtedy, gdy nie ma lżejszej drogi).
+3. **Postój.** Przejście całego Labiryntu staje przed końcem dnia tylko wtedy, gdy każda droga dalej prowadzi przez silną komnatę. Podsumowanie mówi wtedy: „Dalej prowadzą tylko silne komnaty, więc drużyna staje. Następną komnatę wybierz na planszy.” (wcześniej było tam zdanie ostrożnego chodu o groźnej walce).
+4. **Zasady Labiryntu** („Jak to działa?”) mają jeden akapit o przycisku zamiast dwóch: od którego poziomu działa, jak wybiera drogę, błogosławieństwa i zakupy, i że na koniec przychodzi podsumowanie.
+5. **Testy:** `test/labyrinth-walk.test.js` (droga, postoje, całe przejście) i `test/labyrinth-api.test.js` (pole `walk` poniżej i od 100. poziomu).
 
 ## Paski XP w jednej formie (#392, 16.12.2026, od 0.7.80)
 
@@ -5700,6 +5721,8 @@ Moderator (poz. 268) napisał na czacie gry: „W tej warowni nawet jak ma to by
 ## Labirynt: „Idź dalej sam” (1492 A, 5.12.2026, od 0.6.49)
 
 Trzecia część propozycji gracza (poz. 229) z notatek niżej („Przyciski zbiorcze na miejscu”, „Szybka partia kart”): „co się da to zautomatyzować żeby mniej czasu poświęcać grze”. Autor wybrał na stronie ocen 1492 A: „przycisk „Idź dalej sam”. Gra sama idzie przez komnaty najbezpieczniejszą drogą (najniższe zagrożenie, silne komnaty omija), aż trafi na coś do decyzji: wybór błogosławieństwa, kupca albo strażnika poziomu. Wtedy staje, a Ty decydujesz. Na koniec pokazuje jedno podsumowanie przebytych komnat.”
+
+*Od 0.7.81 przycisk działa dopiero od 100. poziomu postaci i zawsze przechodzi cały Labirynt, a opisany niżej ostrożny chód zniknął: zob. „Labirynt: „Idź dalej sam” zablokowane poniżej 100. poziomu”.*
 
 1. **Gdzie.** Na planszy Labiryntu. Na telefonie i tablecie w osobnym wierszu nad dolnym paskiem (drużyna, błogosławieństwa, nagrody, zasady), razem z nim jako jeden panel: pod podpowiedzią przycisk zasłaniał postać drużyny stojącą przy wejściu. Na komputerze, gdzie zamiast paska są panele po bokach planszy, obok podpowiedzi „Wybierz następną komnatę.”, która zostaje na swoim miejscu. Przycisk jest widoczny, gdy drużyna może wejść choć do jednej komnaty sama (punkt 3), a w czasie marszu pokazuje „Drużyna idzie…” i plansza nie przyjmuje stuknięć w komnaty.
 2. **Jak idzie.** Gra wchodzi do komnat po kolei, tak jak zrobiłyby to stuknięcia (`POST /api/labyrinth/room`), a serwer odpowiada na każde jak na pojedyncze: ta sama walka, te same nagrody, raport w Dzienniku, karty, zadania i osiągnięcia. Nie ma osobnego żądania ani zmian po stronie serwera. Po każdej komnacie postać drużyny przechodzi na planszy do nowej komnaty (0,65 s, jak po stuknięciu), a dopiero potem gra wchodzi do następnej; przy wyłączonych animacjach bez tej przerwy.

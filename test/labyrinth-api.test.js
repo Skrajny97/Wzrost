@@ -458,15 +458,16 @@ describe('the Labirynt Systemu through the API', () => {
   });
 
   // „Idź dalej sam” through the whole Labirynt (#391, the author,
-  // 16.12.2026): from the character's level walk.wholeFrom; the blessings it
-  // takes first without the companions' own while no companion goes.
+  // 16.12.2026): from the character's level walk.wholeFrom, locked below it
+  // (#398); the blessings it takes first without the companions' own while
+  // no companion goes.
   test('„Idź dalej sam” goes through the whole Labirynt from walk.wholeFrom, without the companions\' blessings when none goes', async () => {
     const { walk } = content.labyrinth;
     await set('level = ?', walk.wholeFrom - 1);
-    const careful = (await get()).walk;
-    assert.equal(careful.whole, false);
-    assert.equal(careful.from, walk.wholeFrom);
-    assert.equal(careful.healBelow, walk.healBelow);
+    const locked = (await get()).walk;
+    assert.equal(locked.whole, false);
+    assert.equal(locked.from, walk.wholeFrom);
+    assert.equal(locked.healBelow, walk.healBelow);
     await set('level = ?', walk.wholeFrom);
     const whole = (await get()).walk;
     assert.equal(whole.whole, true);

@@ -566,124 +566,10 @@ a.combat-door:active .combat-door-scene {
   }
 }
 
-/* The bag's three tabs: items, materials and parts. */
+/* Tabs in the bag's style, three in a row: the Rdzeń's Artefakty (core.js,
+   with .core-tabs). The bag itself has pockets since 1878 A. */
 .bag-tabs {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-/* With one more, the herbs, Górnictwo's minerals or the Spiżarnia, four
-   tabs: two rows of two. */
-.bag-tabs--four {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-/* With two of them, five tabs: three over two, and in one row only
-   where the bag itself is 560 px wide or more (1057). By the bag's width,
-   not the screen's: on a computer and a tablet the bag stands in a narrow
-   column beside the character, where five in a row cut "Przedmioty" (the
-   layout check, 0.3.89). */
-.bag-tabs--five {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.bag-tabs--five .segmented-option:nth-child(-n + 3) {
-  grid-column: span 2;
-}
-
-.bag-tabs--five .segmented-option:nth-child(n + 4) {
-  grid-column: span 3;
-  border-top: 1px solid var(--system-line);
-}
-
-.bag-tabs--five .segmented-option:nth-child(4) {
-  border-left: 0;
-}
-
-@container bag (min-width: 560px) {
-  .bag-tabs--five {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .bag-tabs--five .segmented-option:nth-child(n) {
-    grid-column: auto;
-    border-top: 0;
-  }
-
-  .bag-tabs--five .segmented-option:nth-child(4) {
-    border-left: 1px solid var(--system-line);
-  }
-}
-
-.bag-tabs--four .segmented-option:nth-child(3) {
-  border-left: 0;
-}
-
-.bag-tabs--four .segmented-option:nth-child(n + 3) {
-  border-top: 1px solid var(--system-line);
-}
-
-/* With all three (the herbs' own tab, 24.11.2026), six tabs: two even rows
-   of three at any width, as the bag's column on a computer has no room
-   for six in one row with their counts. */
-.bag-tabs--six {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.bag-tabs--six .segmented-option:nth-child(4) {
-  border-left: 0;
-}
-
-.bag-tabs--six .segmented-option:nth-child(n + 4) {
-  border-top: 1px solid var(--system-line);
-}
-
-/* With the potions' own tab too (#337, 15.12.2026), seven tabs: three, then
-   two and two, each as wide as in the six tabs' rows of three, so the counts
-   fit on a 320 px phone; four over three where the bag itself is 560 px
-   wide or more. */
-.bag-tabs--seven {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.bag-tabs--seven .segmented-option:nth-child(-n + 3) {
-  grid-column: span 2;
-}
-
-.bag-tabs--seven .segmented-option:nth-child(n + 4) {
-  grid-column: span 3;
-  border-top: 1px solid var(--system-line);
-}
-
-.bag-tabs--seven .segmented-option:nth-child(4),
-.bag-tabs--seven .segmented-option:nth-child(6) {
-  border-left: 0;
-}
-
-@container bag (min-width: 560px) {
-  .bag-tabs--seven {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  .bag-tabs--seven .segmented-option:nth-child(-n + 4) {
-    grid-column: span 3;
-  }
-
-  .bag-tabs--seven .segmented-option:nth-child(n + 5) {
-    grid-column: span 4;
-  }
-
-  .bag-tabs--seven .segmented-option:nth-child(4) {
-    border-top: 0;
-  }
-
-  .bag-tabs--seven .segmented-option:nth-child(4),
-  .bag-tabs--seven .segmented-option:nth-child(6) {
-    border-left: 1px solid var(--system-line);
-  }
-
-  .bag-tabs--seven .segmented-option:nth-child(5) {
-    border-left: 0;
-  }
 }
 
 .bag-tabs .segmented-option {
@@ -2528,14 +2414,6 @@ a.segmented-option {
   transition: opacity 0.25s;
 }
 
-.portrait--bare .portrait-art {
-  opacity: 1;
-}
-
-.portrait--bare .slots {
-  display: none;
-}
-
 .portrait-svg {
   display: block;
   width: 100%;
@@ -2652,23 +2530,6 @@ a.segmented-option {
    off, so the mark keeps clear of the next tile's. */
 .slot-wait svg {
   margin: 0 -2px;
-}
-
-.eye-toggle {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  transform: translateX(-50%);
-  border: 1px solid var(--bark-line);
-  border-radius: 22px;
-  background: rgba(13, 17, 11, 0.85);
-  color: var(--text);
 }
 
 .bag {
@@ -23001,8 +22862,7 @@ button.tcard-slot {
   }
 
   :root[data-layout='desktop'] .character-columns {
-    grid-template-columns: 360px minmax(0, 1fr);
-    gap: 24px;
+    grid-template-columns: 340px minmax(0, 1fr);
   }
 }
 
@@ -23049,9 +22909,9 @@ button.tcard-slot {
 
 :root[data-layout='desktop'] .character-columns {
   display: grid;
-  grid-template-columns: 420px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
   align-items: start;
-  gap: 32px;
+  gap: 24px;
 }
 
 :root[data-layout='desktop'] .character-figure {
@@ -28845,6 +28705,19 @@ button.core-socket:focus-visible {
   width: auto;
   margin: 0;
   pointer-events: auto;
+}
+
+/* The icon in the line of the words, a little apart from them, also when
+   the words take two lines on a narrow phone. */
+.lab-walk > svg {
+  margin-right: 8px;
+  vertical-align: -3px;
+}
+
+/* Below the character's level 100 (#398): the walk stays shut, with a
+   padlock and the level on it. */
+.lab-walk--locked:disabled {
+  cursor: not-allowed;
 }
 
 /* A choice waiting while the whole walk (#391) could make it: its own
@@ -39990,4 +39863,280 @@ button.siege-tag {
   .wigilia-gift-kind {
     font-size: 10px;
   }
+}
+
+/* ---- The Postać tab (1877 A and 1878 A, 16.12.2026): the figure's card
+   and the bag as a leather pack (character.js). ---- */
+
+/* Gold corners on a framed panel, drawn as the companions' corners are. */
+.ornate {
+  position: relative;
+}
+
+.ornate::before {
+  --orn-arm: 18px;
+  --orn-width: 2px;
+  --orn: linear-gradient(var(--gold) 0 0);
+  content: '';
+  position: absolute;
+  inset: 5px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    var(--orn) left top / var(--orn-arm) var(--orn-width),
+    var(--orn) left top / var(--orn-width) var(--orn-arm),
+    var(--orn) right top / var(--orn-arm) var(--orn-width),
+    var(--orn) right top / var(--orn-width) var(--orn-arm),
+    var(--orn) left bottom / var(--orn-arm) var(--orn-width),
+    var(--orn) left bottom / var(--orn-width) var(--orn-arm),
+    var(--orn) right bottom / var(--orn-arm) var(--orn-width),
+    var(--orn) right bottom / var(--orn-width) var(--orn-arm);
+  background-repeat: no-repeat;
+  opacity: 0.8;
+}
+
+.ornate > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* The figure's card: a dark green frame with a gold glow at the top. */
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 14px 14px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(217, 180, 90, 0.1), transparent 60%),
+    linear-gradient(180deg, #1c2618 0%, #121a0f 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 4px rgba(217, 180, 90, 0.07),
+    0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+/* The slots stand on both sides of the figure, which nothing covers. */
+.hero-doll {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.slots--beside {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.portrait--hero {
+  max-width: none;
+  border-color: rgba(217, 180, 90, 0.45);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 24px rgba(217, 180, 90, 0.12);
+}
+
+.portrait--hero .portrait-art {
+  opacity: 1;
+}
+
+/* The four combat values in one strip under the figure, a tap away from
+   the Statystyki. */
+.hero-values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: rgba(10, 13, 8, 0.7);
+  color: inherit;
+  text-decoration: none;
+}
+
+.hero-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 4px 9px;
+  text-align: center;
+}
+
+.hero-value + .hero-value {
+  border-left: 1px solid var(--line);
+}
+
+.hero-value svg {
+  flex: none;
+  color: var(--gold);
+}
+
+.hero-value-number {
+  order: 1;
+  color: var(--text);
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hero-value-label {
+  order: 2;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+@media (max-width: 374px) {
+  .hero-doll,
+  .slots--beside {
+    gap: 6px;
+  }
+
+  .slots--beside .slot {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* The bag as a leather pack: brown, with the same gold corners. */
+.bag--pack {
+  gap: 12px;
+  padding: 16px 14px 14px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(201, 161, 74, 0.08), transparent 60%),
+    linear-gradient(180deg, #221b14 0%, #17130e 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 4px rgba(217, 180, 90, 0.06),
+    0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+.bag-head--meter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+/* How full the bag is, a bar under the gold; red once full. */
+.bag-meter {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(217, 180, 90, 0.25);
+}
+
+.bag-meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill);
+  background: linear-gradient(90deg, #a98a3e, var(--gold));
+}
+
+.bag-meter--full .bag-meter-fill {
+  background: linear-gradient(90deg, #8f3b2a, var(--hp));
+}
+
+/* The pockets: what the bag holds, each with its picture and count. */
+.bag-pockets {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 72px);
+  justify-content: start;
+  gap: 6px;
+}
+
+.bag-pocket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 2px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(10, 8, 6, 0.55);
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bag-pocket[aria-pressed='true'] {
+  border-color: var(--gold);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(217, 180, 90, 0.24), transparent 70%),
+    rgba(10, 8, 6, 0.7);
+  box-shadow: 0 0 12px rgba(217, 180, 90, 0.2);
+  color: var(--text);
+}
+
+.bag-pocket-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.bag-pocket-art img,
+.bag-pocket-art svg {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.bag-pocket-count {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The chosen pocket's name under the pockets. */
+.bag-pocket-caption {
+  margin: -4px 0 0;
+  color: var(--gold);
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 374px) {
+  .bag-pockets {
+    gap: 4px;
+  }
+
+  .bag-pocket-art,
+  .bag-pocket-art img,
+  .bag-pocket-art svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .bag-pocket-count {
+    font-size: 10px;
+  }
+}
+
+/* The pack's tiles spread over its width, each on its rarity's glow; the
+   tiles to mark for the scrapper keep their own grid. */
+.bag--pack .bag-grid:not(.salvage-grid) {
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  justify-items: center;
+  gap: 10px 6px;
+}
+
+.bag--pack .bag-grid:not(.salvage-grid) .slot:not(.slot--empty, .slot--core) {
+  background:
+    radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--rarity, transparent) 36%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--rarity, #000) 12%, #0f130c), #0b0e09);
 }
