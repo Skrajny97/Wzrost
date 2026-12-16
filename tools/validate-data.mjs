@@ -2364,7 +2364,8 @@ function checkPortals(data) {
 // stat traits of a stat there is (or the class's main one, "main"); a size
 // with no more traits than every element has; a break's Odłamki for every
 // rarity, a cost for each level of upgrade, and the Wieże's Artefakt of a
-// level there is.
+// level there is; „Idź dalej sam”'s order of the blessings (walk, #391) each
+// of them once.
 function checkLabyrinth(data, { stats, elements, rarities }) {
   const errors = [];
   const rules = data.labyrinth;
@@ -2389,7 +2390,11 @@ function checkLabyrinth(data, { stats, elements, rarities }) {
   if (!rooms.get(rules.map.firstRow)?.weight) errors.push(`${where}: map.firstRow "${rules.map.firstRow}" to nie komnata z wagą`);
   for (const key of ['rooms', 'links']) if (rules.map[key][0] > rules.map[key][1]) errors.push(`${where}: map.${key} od większej do mniejszej`);
   if (rules.map.eliteFromRow > rules.map.rows) errors.push(`${where}: map.eliteFromRow za rzędami poziomu`);
-  uniqueIds(errors, `${where} (błogosławieństwa)`, rules.blessings);
+  const blessingIds = uniqueIds(errors, `${where} (błogosławieństwa)`, rules.blessings);
+  // „Idź dalej sam” through the whole Labirynt (#391): its order of the
+  // blessings names each of them, so that it never takes one at random.
+  for (const id of rules.walk.blessings) if (!blessingIds.has(id)) errors.push(`${where}: walk.blessings ma nieznane błogosławieństwo "${id}"`);
+  for (const id of blessingIds) if (!rules.walk.blessings.includes(id)) errors.push(`${where}: walk.blessings nie ma błogosławieństwa "${id}"`);
   const core = rules.core;
   const traits = new Map(core.traits.map((trait) => [trait.id, trait]));
   uniqueIds(errors, `${where} (cechy)`, core.traits);

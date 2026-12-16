@@ -456,6 +456,24 @@ describe('the Labirynt Systemu through the API', () => {
     assert.equal(home.data.room.won, true);
     assert.ok(home.data.report.system.some((line) => heals.has(line)), home.data.report.system.join(' | '));
   });
+
+  // „Idź dalej sam” through the whole Labirynt (#391, the author,
+  // 16.12.2026): from the character's level walk.wholeFrom; the blessings it
+  // takes first without the companions' own while no companion goes.
+  test('„Idź dalej sam” goes through the whole Labirynt from walk.wholeFrom, without the companions\' blessings when none goes', async () => {
+    const { walk } = content.labyrinth;
+    await set('level = ?', walk.wholeFrom - 1);
+    const careful = (await get()).walk;
+    assert.equal(careful.whole, false);
+    assert.equal(careful.from, walk.wholeFrom);
+    assert.equal(careful.healBelow, walk.healBelow);
+    await set('level = ?', walk.wholeFrom);
+    const whole = (await get()).walk;
+    assert.equal(whole.whole, true);
+    const own = new Set(content.labyrinth.blessings.filter((blessing) => blessing.target === 'companions').map((blessing) => blessing.id));
+    assert.ok(own.size > 0);
+    assert.deepEqual(whole.blessings, walk.blessings.filter((id) => !own.has(id)));
+  });
 });
 
 describe('the Rdzeń through the API', () => {

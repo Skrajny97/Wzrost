@@ -38,12 +38,38 @@
 import { fileURLToPath } from 'node:url';
 import * as engine from '../src/engine/index.js';
 import { companionsOf, contentWith, newestArea, playerOf, roadKit, withArea } from './difficulty-sim.mjs';
+import { bestBlessing, safestStep, wholeStep } from '../src/client/labyrinth-walk.js';
 
 const LEVELS = [30, 50, 75, 100, 150, 200];
 
 // The players who pick the rooms (--player): careful, careful reading the
 // colours, and one who just clicks.
-export const PLAYERS = ['careful', 'colours', 'random'];
+export const PLAYERS = ['careful', 'colours', 'random', 'walk'];
+
+// The blessings the whole „Idź dalej sam” takes first (#391, labyrinth.json
+// walk.blessings), as the server sends them for the party: without the
+// companions' own when no companion goes.
+export function walkOrder(content, companions) {
+  const rules = content.labyrinth;
+  return rules.walk.blessings.filter((id) => companions.length > 0 || rules.blessings.find((one) => one.id === id)?.target !== 'companions');
+}
+
+// The Labirynt as the page of the whole walk sees it (labyrinthView of the
+// server): every room still ahead with the danger of its fight, the party's
+// HP (shares of its maximum) and the merchant's wares, for wholeStep.
+function walkView(state, map, party, seed, content) {
+  const ahead = state.over || state.pending ? new Set() : engine.roomsAhead(map, state.row, state.room);
+  const danger = (row, index, type) => (ahead.has(`${row}:${index}`) ? engine.roomDanger({ state, type, row, room: index, party, seed }, content) : null);
+  return {
+    map: map.rows.map((rooms, row) => rooms.map((room, index) => ({ type: room.type, links: room.links, strong: Boolean(room.strong), danger: danger(row, index, room.type) }))),
+    row: state.row,
+    reachable: state.over || state.pending ? [] : engine.reachableRooms(map, state.row, state.room),
+    over: state.over,
+    pending: state.pending && { kind: state.pending.kind, choices: (state.pending.choices ?? []).map((id) => ({ id })), heal: state.pending.heal, blessing: state.pending.blessing, prices: { heal: 0, blessing: 0 } },
+    fighters: Object.values(state.hp).map((share) => ({ hp: share, maxHp: 1 })),
+    walk: { whole: true, blessings: party.order ?? [], healBelow: content.labyrinth.walk.healBelow },
+  };
+}
 
 // The rooms a careful player prefers, by how wounded the party is; with
 // `colourOf` (the `colours` player) only among the open rooms of the best
@@ -143,14 +169,29 @@ function lookAtBoard({ state, map, rooms, party, seed, into }, content) {
 // player who picks the rooms (PLAYERS); `confirm`: asked before a strong
 // room, the player picks another open room when there is one (--confirm);
 // `stop`: the day ends once that many levels are cleared (0: never).
-function playDay({ player, companions, day, seed, danger = null, picks = 'careful', confirm = false, stop = 0 }, content) {
+function playDay({ player, companions, day, seed, danger = null, picks = 'careful', confirm = false, stop = 0, blessings = null }, content) {
   let state = engine.newLabyrinth({ day, charLevel: engine.labyrinthCharLevel(player.character), companions, seed });
   const rng = engine.createRng(`${seed}:choices`);
   const party = { character: player.character, equipped: player.equipped, name: 'Symulacja', companions };
   // The Labirynt against the party (labyrinthFit): the same all day, as the
   // party's gear does not change here, so measured once.
   party.fit = engine.labyrinthFit(state, party, content);
-  for (let step = 0; step < 60 && !state.over && !(stop > 0 && state.cleared >= stop); step++) {
+  // The blessings taken first (--blessings, or the whole walk's own), or
+  // none: one of the three at random.
+  party.order = blessings === 'walk' || (blessings === null && picks === 'walk') ? walkOrder(content, companions) : typeof blessings === 'string' && blessings !== 'random' ? blessings.split(',') : null;
+  for (let step = 0; step < 160 && !state.over && !(stop > 0 && state.cleared >= stop); step++) {
+    if (picks === 'walk') {
+      // The whole „Idź dalej sam” (#391): its rooms, blessings and wares,
+      // the gold never short here.
+      const map = engine.labyrinthMap(state.day, state.level, content);
+      const move = wholeStep(walkView(state, map, party, `danger:${seed}`, content), Infinity);
+      if ('stop' in move) break;
+      if ('room' in move) state = engine.enterRoom(state, { row: state.row + 1, room: move.room }, party, `${seed}:${step}`, content).state;
+      else if ('blessing' in move) state = engine.chooseBlessing(state, move.blessing);
+      else if ('buy' in move) state = engine.buyAtMerchant(state, move.buy, content);
+      else state = engine.leaveMerchant(state);
+      continue;
+    }
     if (state.pending) {
       if (state.pending.kind === 'merchant') {
         if (picks === 'random') {
@@ -162,7 +203,8 @@ function playDay({ player, companions, day, seed, danger = null, picks = 'carefu
         state = bought ?? engine.leaveMerchant(state) ?? { ...state, pending: null };
         continue;
       }
-      state = engine.chooseBlessing(state, picks === 'random' ? state.pending.choices[0] : rng.pick(state.pending.choices));
+      const choices = state.pending.choices;
+      state = engine.chooseBlessing(state, party.order ? bestBlessing(choices.map((id) => ({ id })), party.order) : picks === 'random' ? choices[0] : rng.pick(choices));
       continue;
     }
     const map = engine.labyrinthMap(state.day, state.level, content);
@@ -183,7 +225,7 @@ function playDay({ player, companions, day, seed, danger = null, picks = 'carefu
 // and level. `companions`: how many go with the character (0–2); `confirm`
 // and `stop` as in playDay; `path`: the skill that leads another evolution
 // path of the class (difficulty-sim.mjs playerOf), the main one by default.
-export function measureLabyrinth({ model = 'realistic', classId, level, days, core = null, danger = null, picks = 'careful', companions: count = 2, confirm = false, stop = 0, path = null }, content) {
+export function measureLabyrinth({ model = 'realistic', classId, level, days, core = null, danger = null, picks = 'careful', companions: count = 2, confirm = false, stop = 0, path = null, blessings = null }, content) {
   const cleared = [0, 0, 0, 0, 0];
   for (let i = 0; i < days; i++) {
     const base = playerOf(model, classId, level, content, i % 8, path);
@@ -191,7 +233,7 @@ export function measureLabyrinth({ model = 'realistic', classId, level, days, co
     const plan = base.plan ?? { companions: 2, companionGear: 'rare', companionUpgrade: 0, bond: 1, variant: model };
     const companions = count > 0 ? companionsOf({ ...plan, companions: count }, level, i, content) : [];
     const day = `sim-${String(i).padStart(4, '0')}`;
-    const levels = playDay({ player, companions, level, day, seed: `labyrinth-sim:${model}:${classId}:${level}:${i}`, danger, picks, confirm, stop }, content);
+    const levels = playDay({ player, companions, level, day, seed: `labyrinth-sim:${model}:${classId}:${level}:${i}`, danger, picks, confirm, stop, blessings }, content);
     cleared[levels] += 1;
   }
   // The share of days each level was cleared (level n: n or more cleared).
@@ -231,6 +273,7 @@ function main() {
   if (![0, 1, 2].includes(companions)) throw new Error('--companions: 0, 1 or 2');
   const confirm = Boolean(options.confirm);
   const stop = options.stop === undefined ? 0 : Number(options.stop);
+  const blessings = typeof options.blessings === 'string' ? options.blessings : null;
   const pct = (value) => `${(value * 100).toFixed(0)}%`.padStart(4);
   for (const level of levels) {
     const totals = [0, 0, 0, 0];
@@ -238,7 +281,7 @@ function main() {
     // The board's colours of every class together (--danger).
     const danger = options.danger ? newDanger() : null;
     for (const classId of classes) {
-      const rates = measureLabyrinth({ model, classId, level, days, danger, picks, companions, confirm, stop }, content);
+      const rates = measureLabyrinth({ model, classId, level, days, danger, picks, companions, confirm, stop, blessings }, content);
       rates.forEach((rate, index) => (totals[index] += rate / classes.length));
       let line = `${picks === 'careful' ? model.padEnd(10) : `${model} ${picks}`.padEnd(18)} ${classId.padEnd(8)} ${String(level).padStart(3)}  poziom 1 ${pct(rates[0])}  2 ${pct(rates[1])}  3 ${pct(rates[2])}  Piekielny ${pct(rates[3])}`;
       if (options.core) {

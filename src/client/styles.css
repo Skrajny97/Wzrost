@@ -28847,6 +28847,14 @@ button.core-socket:focus-visible {
   pointer-events: auto;
 }
 
+/* A choice waiting while the whole walk (#391) could make it: its own
+   button beside „Idź dalej sam” takes the taps too. */
+.lab-prompt--walk .lab-prompt-choice {
+  width: auto;
+  margin: 0;
+  pointer-events: auto;
+}
+
 .lab-walk-row {
   display: flex;
   flex: none;
