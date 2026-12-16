@@ -15,6 +15,7 @@ import { starStanding } from './ascension.js';
 import { forgeTopRarity } from './forge.js';
 import { herbalistStock, merchantLevelGrowth } from './market.js';
 import { brotherhoodPerk, herbalistPremium, reforgeChoices, relationDiscount, standingOf } from './settlement.js';
+import { relationShare } from './stable.js';
 import { tanneryLegendaryPieces, tanneryLevelGrowth, tanneryPremium, tanneryTopRarity } from './tannery.js';
 import { counted, decimalText } from './text.js';
 
@@ -92,6 +93,9 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
   if (prices && settlement.tavern?.resident === residentId) {
     perks.hire = (points) => 1 - (prices[standings[index(points)].id] ?? 1) / (prices[standings[0].id] ?? 1);
   }
+  // Mirosław's relation strengthens the mount (#394, stable.relationShorter):
+  // the share it adds to the mount's at the standing.
+  if (settlement.stable?.relationShorter && settlement.stable.resident === residentId) perks.mount = (points) => relationShare(points, content);
   // A friend's present of the week (gifts.from, 818.2), from those who
   // leave one.
   const weekly = settlement.gifts?.residents?.find((/** @type {{ resident: string }} */ one) => one.resident === residentId)?.weekly;

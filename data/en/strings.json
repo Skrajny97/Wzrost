@@ -912,6 +912,8 @@
   "Lepszego wierzchowca kupisz od razu, bez słabszych. Lepszy zastępuje słabszego, a koniuszy bierze Twojego w rozliczeniu.": "You can buy a better mount straight away, without the weaker ones. It replaces the weaker one, and the stablemaster takes yours in part-exchange.",
   "Twój": "Yours",
   "Wyprawy krótsze o {percent}: godzinna trwa {time}.": "Explorations {percent} shorter: an hour-long one takes {time}.",
+  "W tym {percent} za relację z koniuszym.": "Of that, {percent} for your relation with the stablemaster.",
+  "Każdy stopień relacji z koniuszym skraca wyprawy z wierzchowcem o dodatkowy {percent}.": "Each standing of your relation with the stablemaster shortens explorations with a mount by an extra {percent}.",
   "Handel daje relację z nim i reputację Bractwa Łowców: dziś {today} z {daily} punktów.": "Trade builds your relationship with him and reputation with the Brotherhood of Hunters: {today} of {daily} points today.",
   "{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: na tyle starczy złota.": "{price} gold a piece. You can buy at most {most}: as many as your gold allows.",
   "Relacja ze Wszeborem i reputacja Bractwa Łowców +{points}.": "Relationship with Wszebor and reputation with the Brotherhood of Hunters +{points}.",

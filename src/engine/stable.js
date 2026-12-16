@@ -12,12 +12,22 @@
 // `shorter` share: an hour with the first (5%) takes 57 minutes. Only the
 // wait: the exploration's fights, rewards, XP and minutes stay those of the
 // length chosen (hunts.js on the server sets its end with huntWait).
+// The relation with the koniuszy strengthens the mount (the author,
+// 16.12.2026, #394: „Niech zwiększanie relacji z Mirosławem - koniuszym w
+// Stajni wzmacnia naszego wierzchowca i daje dodatkowy 1% skrócenia
+// wyprawy za każdy stopień relacji.”): each standing above the first adds
+// `relationShorter` to the share of the mount the character has, so a Kuc
+// with Mirosław a Przyjaciel shortens by 9% (relationShare). Without a
+// mount it adds nothing.
 //
 // Stored state: the stage of the mount in the character's Osada (`mount`:
-// 1 for the first, none before one is bought).
+// 1 for the first, none before one is bought); the relation with the
+// koniuszy is kept with the others (`relations`, settlement.js).
+
+import { standingOf } from './settlement.js';
 
 /** @typedef {{ id: string, name: string, level: number, gold: number, shorter: number }} Mount */
-/** @typedef {{ settlement?: { stable?: { mounts?: readonly Mount[] } } }} StableContent */
+/** @typedef {{ settlement?: { stable?: { mounts?: readonly Mount[], resident?: string, relationShorter?: number }, standings?: readonly { points: number }[] } }} StableContent */
 
 // The stages of the mounts in the data, the first at index 0.
 /**
@@ -46,33 +56,71 @@ export function mountStage(stored, content) {
  */
 export const mountOf = (stage, content) => (Number.isInteger(stage) && stage > 0 ? (mountsOf(content)[stage - 1] ?? null) : null);
 
+// A share to four places, so 0.05 and 0.03 make 0.08, not 0.08000000000000002.
+/** @param {number} share */
+const rounded = (share) => Math.round(share * 10000) / 10000;
+
+// What a relation of `points` with the koniuszy adds to the share of a
+// mount (#394): `relationShorter` for each standing above the first, so 1%
+// at Znajomy and 4% at Przyjaciel; nothing where the data has none.
+/**
+ * @param {number} points
+ * @param {StableContent} content
+ * @returns {number}
+ */
+export function relationShare(points, content) {
+  const step = content.settlement?.stable?.relationShorter ?? 0;
+  return step > 0 ? rounded(step * standingOf(points, content).index) : 0;
+}
+
+// What the character's relation with the koniuszy, as stored in its Osada,
+// adds to the share of its mount (relationShare): the same with any mount,
+// and counted only with one (huntWait, mountView).
+/**
+ * @param {{ relations?: Record<string, number> } | null | undefined} stored
+ * @param {StableContent} content
+ * @returns {number}
+ */
+export function relationShorter(stored, content) {
+  const resident = content.settlement?.stable?.resident;
+  const points = resident ? stored?.relations?.[resident] : 0;
+  return relationShare(typeof points === 'number' && points > 0 ? points : 0, content);
+}
+
 // How long the character waits for the end of an exploration of `minutes`
 // with the mount of `stage`, in milliseconds, to the whole second: the full
-// length without one (stage 0). `haste`: a Drużyna's boon from a party
-// event (party-events.js), a share shorter still, as a mount's is: only
-// the wait, never the minutes.
+// length without one (stage 0). `bonus`: what the relation with the
+// koniuszy adds to the mount's share (relationShorter), with a mount only.
+// `haste`: a Drużyna's boon from a party event (party-events.js), a share
+// shorter still, as a mount's is: only the wait, never the minutes.
 /**
  * @param {number} minutes
  * @param {number} stage
  * @param {StableContent} content
  * @param {number} [haste]
+ * @param {number} [bonus]
  * @returns {number}
  */
-export function huntWait(minutes, stage, content, haste = 0) {
-  const shorter = mountOf(stage, content)?.shorter ?? 0;
+export function huntWait(minutes, stage, content, haste = 0, bonus = 0) {
+  const mount = mountOf(stage, content);
+  const shorter = mount ? rounded(mount.shorter + bonus) : 0;
   return Math.round(minutes * 60 * (1 - shorter) * (1 - haste)) * 1000;
 }
 
 // The character's mount for the page: its stage, id (its pictures), name
-// and share, or null.
+// and whole share (`shorter`: its own and the relation's, as huntWait
+// counts it), with the two parts apart when the relation adds any (`own`,
+// `relation`); or null.
 /**
- * @param {{ mount?: unknown } | null | undefined} stored
+ * @param {{ mount?: unknown, relations?: Record<string, number> } | null | undefined} stored
  * @param {StableContent} content
  */
 export function mountView(stored, content) {
   const stage = mountStage(stored, content);
   const mount = mountOf(stage, content);
-  return mount && { stage, id: mount.id, name: mount.name, shorter: mount.shorter };
+  if (!mount) return null;
+  const relation = relationShorter(stored, content);
+  return { stage, id: mount.id, name: mount.name, shorter: rounded(mount.shorter + relation), ...(relation > 0 && { own: mount.shorter, relation }) };
 }
 
 // The gold the mount of `stage` costs a character with the mount of
