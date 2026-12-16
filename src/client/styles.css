@@ -28707,6 +28707,19 @@ button.core-socket:focus-visible {
   pointer-events: auto;
 }
 
+/* The icon in the line of the words, a little apart from them, also when
+   the words take two lines on a narrow phone. */
+.lab-walk > svg {
+  margin-right: 8px;
+  vertical-align: -3px;
+}
+
+/* Below the character's level 100 (#398): the walk stays shut, with a
+   padlock and the level on it. */
+.lab-walk--locked:disabled {
+  cursor: not-allowed;
+}
+
 /* A choice waiting while the whole walk (#391) could make it: its own
    button beside „Idź dalej sam” takes the taps too. */
 .lab-prompt--walk .lab-prompt-choice {

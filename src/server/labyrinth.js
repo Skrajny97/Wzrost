@@ -123,11 +123,12 @@ const blessingView = (id) => {
   return blessing ? { id, name: blessing.name, text: blessing.text } : null;
 };
 
-// „Idź dalej sam” as the page needs it (labyrinth-walk.js): whether it goes
+// „Idź dalej sam” as the page needs it (labyrinth-walk.js): whether it works,
 // through the whole Labirynt, from the character's level walk.wholeFrom
-// (#391, the author, 16.12.2026), the blessings it takes first, best first,
-// without the companions' own when no companion goes, and the share of the
-// maximum HP below which it buys the merchant's healing.
+// (#391, the author, 16.12.2026; locked below it, #398), the blessings it
+// takes first, best first, without the companions' own when no companion
+// goes, and the share of the maximum HP below which it buys the merchant's
+// healing.
 function walkRules(level, companions) {
   const walk = rules().walk;
   const forParty = (id) => companions.length > 0 || blessingRules(id, content())?.target !== 'companions';

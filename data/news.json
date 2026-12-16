@@ -2999,7 +2999,7 @@
     {
       "id": "0.7.81",
       "title": "Wersja 0.7.81",
-      "body": "- Zakładka Postać ma nowy wygląd. Twoja postać stoi w ozdobnej ramce, a miejsca na przedmioty są po obu jej stronach, więc nic jej nie zasłania. Pod nią widać obrażenia, redukcję obrażeń, odporność na magię i maksymalne HP. Stuknij je, a przejdziesz do Statystyk.\n- Plecak też wygląda po nowemu: przy tytule jest miarka zapełnienia, a zamiast rzędów przycisków jest jeden rząd kieszeni z obrazkiem i liczbą, na przykład Przedmioty, Materiały i Części.\n- Postać zmienisz tak jak dotąd, popiersiami na górze ekranu."
+      "body": "- Zakładka Postać ma nowy wygląd. Twoja postać stoi w ozdobnej ramce, a miejsca na przedmioty są po obu jej stronach, więc nic jej nie zasłania. Pod nią widać obrażenia, redukcję obrażeń, odporność na magię i maksymalne HP. Stuknij je, a przejdziesz do Statystyk.\n- Plecak też wygląda po nowemu: przy tytule jest miarka zapełnienia, a zamiast rzędów przycisków jest jeden rząd kieszeni z obrazkiem i liczbą, na przykład Przedmioty, Materiały i Części.\n- Postać zmienisz tak jak dotąd, popiersiami na górze ekranu.\n- W Labiryncie przycisk „Idź dalej sam” działa od 100. poziomu postaci i wtedy przechodzi cały Labirynt. Niżej stoi zablokowany, z kłódką."
     }
   ]
 }
