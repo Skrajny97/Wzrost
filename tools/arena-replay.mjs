@@ -85,6 +85,7 @@
 //
 //   node tools/arena-replay.mjs
 
+import { readFileSync } from 'node:fs';
 import { loadData } from './validate-data.mjs';
 import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
 import * as engine from '../src/engine/index.js';
@@ -170,6 +171,53 @@ void together;
 void skillsTimes;
 void skillPatch;
 const PROPOSAL = process.env.PROPOSAL === '1';
+// With a proposal, its variants too (tools/proposals/variants.json, #414): a
+// list of { name, set }, where set maps a place in the game's data to the
+// value it takes on top of the proposal: "skill:<id>.<param>" for a skill of
+// a form or a class (its params; its "cooldown" and "once" are the skill's
+// own; "pack.0.hp" reaches into a pack), "trait:<form>.<param>" for a form's
+// trait, and a plain path ("balance.combat.reflectCap") for the rest; null
+// drops the value.
+const put = (data, path, value) => {
+  const [head, ...rest] = path.split('.');
+  let target = data;
+  let keys = [head, ...rest];
+  if (head.startsWith('skill:')) {
+    const id = head.slice('skill:'.length);
+    const skill = data.evolutions.skills.find((one) => one.id === id) ?? data.skills.find((one) => one.id === id);
+    if (!skill) throw new Error(`variants.json: no skill ${id}`);
+    target = ['cooldown', 'once'].includes(rest[0]) ? skill : (skill.params ??= {});
+    keys = rest;
+  } else if (head.startsWith('trait:')) {
+    const form = data.evolutions.evolutions.find((one) => one.id === head.slice('trait:'.length));
+    if (!form?.trait) throw new Error(`variants.json: no trait in ${path}`);
+    target = form.trait.params ??= {};
+    keys = rest;
+  }
+  for (const key of keys.slice(0, -1)) {
+    if (target?.[key] === undefined) throw new Error(`variants.json: no ${path}`);
+    target = target[key];
+  }
+  if (value === null) delete target[keys.at(-1)];
+  else target[keys.at(-1)] = value;
+};
+if (PROPOSAL) {
+  let listed = [];
+  try {
+    listed = JSON.parse(readFileSync(new URL('./proposals/variants.json', import.meta.url), 'utf8'));
+  } catch {
+    listed = [];
+  }
+  for (const { name, set } of listed) {
+    LADDER.push([
+      name,
+      null,
+      (data) => {
+        for (const [path, value] of Object.entries(set)) put(data, path, value);
+      },
+    ]);
+  }
+}
 if (PROPOSAL) console.log('\n##### PROPOZYCJA (tools/proposals/*.patch): gra z nowymi umiejętnościami #####');
 const VARIANTS = [
   [PROPOSAL ? 'propozycja' : 'gra teraz', () => {}],

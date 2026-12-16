@@ -1,0 +1,8 @@
+[
+  { "name": "odbicia najwyżej połowa ciosu", "set": { "balance.combat.reflectCap": 0.5 } },
+  {
+    "name": "Archanioł leczy i osłania mniej",
+    "set": { "skill:divine-healing.heal": [0.45, 0.52], "skill:divine-healing.hot": [0.05, 0.065], "skill:wings-of-light.partyShield": [0.14, 0.2] }
+  },
+  { "name": "skrzydła bez odbicia", "set": { "skill:wings-of-light.retort": 0, "skill:six-wings.retort": 0 } }
+]
