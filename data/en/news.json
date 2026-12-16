@@ -2392,6 +2392,10 @@
     "0.7.80": {
       "title": "Version 0.7.80",
       "body": "- From character level 100, “Go on automatically” in the Labyrinth goes through the whole Labyrinth: it picks the best of the rooms on offer by itself, fights the guardians too, and goes into a dangerous fight only when there is no other way.\n- Both experience bars at the top of the screen, the character's and the class's, show progress the same way: in numbers, and when the numbers do not fit, both in percent.\n- The System Collector now costs 200 System Points instead of gold. Whoever already has it keeps it.\n- Each standing of your relation with Mirosław, the stablemaster in the Stable, shortens explorations with a mount by an extra 1%. The Stable shows by each mount how much the relation gives.\n- Under the exploration length slider you can now see what time the exploration ends, for example “The exploration ends at 14:30”, or “tomorrow at 00:30” after midnight. The idea came from a player on Discord.\n- In the app from Google Play, the game will ask you once for a rating when you enter the game with a character of level 20 or higher. You can also rate the game later in Settings, under “Rate the game”."
+    },
+    "0.7.81": {
+      "title": "Version 0.7.81",
+      "body": "- The Character tab has a new look. Your character stands in an ornate frame with the gear slots on both sides, so nothing covers it. Under it you see damage, damage reduction, magic resistance and max HP. Tap them to open the Stats.\n- The Bag looks new too: a fill meter next to its title, and instead of rows of buttons one row of pockets with a picture and a count, such as Items, Materials and Parts.\n- You switch characters as before, with the busts at the top of the screen."
     }
   }
 }

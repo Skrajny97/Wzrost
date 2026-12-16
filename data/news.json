@@ -2995,6 +2995,11 @@
       "id": "0.7.80",
       "title": "Wersja 0.7.80",
       "body": "- Od 100. poziomu postaci „Idź dalej sam” w Labiryncie przechodzi cały Labirynt: sam wybiera najlepsze z dostępnych komnat, walczy też ze strażnikami, a w groźną walkę wchodzi tylko wtedy, gdy nie ma innej drogi.\n- Oba paski doświadczenia na górze ekranu, postaci i klasy, pokazują postęp w ten sam sposób: liczbami, a gdy liczby się nie mieszczą, oba w procentach.\n- Zbieracz Systemu kosztuje teraz 200 Punktów Systemu zamiast złota. Kto już go ma, zachowuje go.\n- Każdy stopień relacji z Mirosławem, koniuszym w Stajni, skraca wyprawy z wierzchowcem o dodatkowy 1%. Ile daje relacja, widać przy wierzchowcu w Stajni.\n- Pod suwakiem długości wyprawy widać teraz, o której wyprawa się skończy, na przykład „Koniec wyprawy o 14:30”, a po północy „jutro o 00:30”. To pomysł gracza z Discorda.\n- W aplikacji ze Sklepu Play gra raz poprosi Cię o ocenę, gdy wejdziesz do gry postacią na poziomie 20 lub wyższym. Ocenę wystawisz też później w Ustawieniach, w wierszu „Ocena gry”."
+    },
+    {
+      "id": "0.7.81",
+      "title": "Wersja 0.7.81",
+      "body": "- Zakładka Postać ma nowy wygląd. Twoja postać stoi w ozdobnej ramce, a miejsca na przedmioty są po obu jej stronach, więc nic jej nie zasłania. Pod nią widać obrażenia, redukcję obrażeń, odporność na magię i maksymalne HP. Stuknij je, a przejdziesz do Statystyk.\n- Plecak też wygląda po nowemu: przy tytule jest miarka zapełnienia, a zamiast rzędów przycisków jest jeden rząd kieszeni z obrazkiem i liczbą, na przykład Przedmioty, Materiały i Części.\n- Postać zmienisz tak jak dotąd, popiersiami na górze ekranu."
     }
   ]
 }

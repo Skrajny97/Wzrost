@@ -3386,6 +3386,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Zakładka Postać i Plecak (#389, 16.12.2026, od 0.7.81)
+
+Autor: „Zaproponuj lepszy wygląd Zakładki Postaci, ale nie taki jak był z tymi kafelkami. Do tego pokaż też lepszy sposób na układ i wygląd Plecaka w tej zakładce. Pokaż to na makietach.” i „Pamiętaj o tym, żeby zmiana postaci była dalej dostępna na ekranie Postaci” (16.12.2026). Na stronie ocen przyjęte 1877 A i 1878 A, odrzucone 1877 B i 1878 B.
+
+1. **Karta bohatera (1877 A).** Postać stoi w ozdobnej ramce, a miejsca na przedmioty są po obu jej stronach, więc nic jej nie zasłania i znika przełącznik „oka”, który chował przedmioty. Pod postacią pasek czterech wartości walki (obrażenia, redukcja obrażeń, odporność na magię, maksymalne HP) prowadzi do Statystyk.
+2. **Plecak (1878 A).** Skórzany plecak z miarką zapełnienia przy tytule i jednym rzędem kieszeni zamiast rzędów przycisków: obrazek i liczba w każdej kieszeni, a nazwa wybranej pod spodem. Kieszenie Ziół, Mikstur, Minerałów i Spiżarni są tylko wtedy, gdy były dotąd ich zakładki. Kafelki przedmiotów rozkładają się na całą szerokość plecaka, na poświacie swojej rzadkości.
+3. **Zmiana postaci.** Popiersia do zmiany postaci zostają na górze ekranu, jak chciał autor.
+4. **Komputer.** Kolumna postaci ma 400 px szerokości (340 px na ekranach węższych niż 1500 px).
+5. **Sprzątanie.** Znika martwy CSS „oka” i rzędów zakładek plecaka oraz sześć angielskich tekstów, których używały tylko one.
+6. **Testy:** `test/character-look-page.test.js` (karta bohatera, pasek wartości, kieszenie plecaka, zmiana postaci) i `test/bag-goods-chest-page.test.js`.
+
 ## Labirynt: „Idź dalej sam” przez cały Labirynt (#391, 16.12.2026, od 0.7.80)
 
 Autor: „Niech "Idź dalej sam" w Labiryncie zacznie przechodzić cały Labirynt sam wybierając wszystkie opcje automatycznie, próbując wybrać najlepsze z dostępnych” i „Niech ta opcja będzie jednak dostępna od poziomu 100” (16.12.2026).
