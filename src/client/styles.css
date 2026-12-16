@@ -29432,6 +29432,11 @@ button.core-socket:focus-visible {
   }
 }
 
+/* With Animations off the open roads' slabs stand still. */
+.calm .lab-board--stone-roads .lab-road--open {
+  animation: none;
+}
+
 /* 1889: the guardian's gate behind its platform: its open doors
    (art/labyrinth/gate-open.png), and over them the shut ones (gate.png, the
    same picture but for the doorway) while it is closed. */
@@ -29505,152 +29510,6 @@ button.core-socket:focus-visible {
   mask-image: radial-gradient(circle, #000 14%, transparent 62%);
   mix-blend-mode: screen;
   opacity: 0;
-}
-
-/* 1890: each room's own light under its platform, by what waits there. */
-.lab-board--room-lights .lab-tile::before {
-  position: absolute;
-  bottom: -14%;
-  left: 50%;
-  z-index: -1;
-  width: 210%;
-  height: 115%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 55%, rgba(var(--room-light), 0.8), rgba(var(--room-light), 0.34) 40%, transparent 70%);
-  content: '';
-  transform: translateX(-50%);
-  pointer-events: none;
-  animation: lab-room-light 2.8s ease-in-out infinite;
-}
-
-.lab-board--room-lights .lab-tile--fight {
-  --room-light: 239, 154, 133;
-}
-
-.lab-board--room-lights .lab-tile--elite {
-  --room-light: 190, 120, 255;
-}
-
-.lab-board--room-lights .lab-tile--guardian {
-  --room-light: 214, 69, 97;
-}
-
-.lab-board--room-lights .lab-tile--treasure {
-  --room-light: 247, 211, 106;
-}
-
-.lab-board--room-lights .lab-tile--spring {
-  --room-light: 95, 195, 230;
-}
-
-.lab-board--room-lights .lab-tile--altar {
-  --room-light: 255, 246, 216;
-}
-
-.lab-board--room-lights .lab-tile--merchant {
-  --room-light: 167, 196, 127;
-}
-
-.lab-board--room-lights .lab-tile--done::before,
-.lab-board--room-lights .lab-tile--past::before {
-  display: none;
-}
-
-@keyframes lab-room-light {
-  50% {
-    opacity: 0.6;
-    scale: 0.9;
-  }
-}
-
-.calm .lab-board--room-lights .lab-tile::before {
-  animation: none;
-}
-
-/* 1891: a carved frame round the board, a torch at each of its sides
-   (art/settlement/torch.png, the camp's own) and their light. */
-.lab-board--framed .lab-stage-wrap::after {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border: 4px solid #2b3034;
-  background:
-    radial-gradient(circle at 0 0, #d9b45a 0 6px, #6d5a30 6px 9px, transparent 10px),
-    radial-gradient(circle at 100% 0, #d9b45a 0 6px, #6d5a30 6px 9px, transparent 10px),
-    radial-gradient(circle at 0 100%, #d9b45a 0 6px, #6d5a30 6px 9px, transparent 10px),
-    radial-gradient(circle at 100% 100%, #d9b45a 0 6px, #6d5a30 6px 9px, transparent 10px);
-  box-shadow:
-    inset 0 0 0 2px #8a7548,
-    inset 0 0 0 4px #15191b,
-    inset 0 0 40px rgba(0, 0, 0, 0.75);
-  content: '';
-  pointer-events: none;
-}
-
-.lab-board--framed.lab-board--hell .lab-stage-wrap::after {
-  border-color: #33201f;
-  box-shadow:
-    inset 0 0 0 2px #8a4a48,
-    inset 0 0 0 4px #1b0f10,
-    inset 0 0 40px rgba(0, 0, 0, 0.75);
-}
-
-.lab-torch {
-  position: absolute;
-  top: 14px;
-  z-index: 4;
-  width: 22px;
-  height: 80px;
-  background: url('/art/settlement/torch.png') center top / contain no-repeat;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-
-.lab-torch--left {
-  left: 12px;
-}
-
-.lab-torch--right {
-  right: 12px;
-}
-
-.lab-torch-flame {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 196, 100, 0.42), rgba(255, 120, 40, 0.14) 45%, transparent 70%);
-  mix-blend-mode: screen;
-  translate: -50% -50%;
-  animation: lab-flicker 1.3s ease-in-out infinite alternate;
-}
-
-@keyframes lab-flicker {
-  0% {
-    opacity: 0.75;
-    scale: 0.92;
-  }
-
-  35% {
-    opacity: 1;
-    scale: 1.06;
-  }
-
-  65% {
-    opacity: 0.82;
-    scale: 0.97;
-  }
-
-  100% {
-    opacity: 0.95;
-    scale: 1.02;
-  }
-}
-
-.calm .lab-torch-flame {
-  animation: none;
 }
 
 /* Oprawianie (912 A): the character's figure with its worn items, a gem's

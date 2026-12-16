@@ -40,7 +40,7 @@ import { characterLook } from './cosmetics.js';
 import { fill, h, icon } from './dom.js';
 import { formatCompact, formatNumber, formatShort } from './format.js';
 import { t } from './i18n.js';
-import { ambientMist, ambientMotes, blessingTaken, dealChoices, diveIn, flyOver, glideScroll, guardianGate, introDue, labFx, labLook, roomEffect, torches, walkTrail } from './labyrinth-fx.js';
+import { ambientMist, ambientMotes, blessingTaken, dealChoices, diveIn, flyOver, glideScroll, guardianGate, introDue, roomEffect, walkTrail } from './labyrinth-fx.js';
 import { WHOLE_MOST, wholeStep } from './labyrinth-walk.js';
 import { motionOn } from './motion.js';
 import { call, isUnlocked, reportCache, serverNow, state, unlockInfo } from './state.js';
@@ -131,7 +131,7 @@ function mountView(container, { navigate, board }) {
   // The platform the party's figure stood on before the last room was
   // entered, as [x %, y %] of the board, for its walk to the new one.
   let walkFrom = null;
-  // The guardian's gate on the board last drawn (#390, 1889, a proposal):
+  // The guardian's gate on the board last drawn (#390, 1889):
   // its level and whether it stood open, so that it swings open before the
   // eyes as the party reaches the row before the guardian.
   let gateWas = null;
@@ -141,15 +141,15 @@ function mountView(container, { navigate, board }) {
   let clock = null;
   // „Idź dalej sam” (1492 A) on its way: the board takes no taps on rooms.
   let walkingOn = false;
-  // A room's end playing on the board (#390, a proposal): the board is not
+  // A room's end playing on the board (#390): the board is not
   // drawn again under it.
   let effectOn = false;
   // The end of the Labirynt for today (a fight lost, the last guardian
   // beaten) waits under the board until that end has played (#390, 1883 and
-  // 1887, a proposal).
+  // 1887).
   let holdOver = false;
   // When the guardian's gate, swinging open on the board, is open (#390,
-  // 1889, a proposal): the room's sheet waits for it.
+  // 1889): the room's sheet waits for it.
   let gateSwingEnd = 0;
 
   function show(message) {
@@ -189,8 +189,9 @@ function mountView(container, { navigate, board }) {
       h('span', { class: 'labyrinth-door-label' }, icon(view.over ? 'eye' : 'swords', { size: 18 }), h('span', { text: label })),
     );
     head.style.setProperty('--place-art', `url("/art/places/${hell ? 'labyrinth-hell' : 'labyrinth'}.png")`);
-    // 1880 (#390, a proposal): through the picture's door onto the board.
-    if (labFx(1880)) {
+    // 1880 (#390): through the picture's door onto the board, with the
+    // game's animations on.
+    if (motionOn()) {
       head.addEventListener('click', (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
         event.preventDefault();
@@ -387,10 +388,9 @@ function mountView(container, { navigate, board }) {
   function boardView() {
     const hell = levelOf().hell;
     clearInterval(clock);
-    // The looks proposed in #390 (1879 the guardian breathing, 1888 stone
-    // roads, 1890 the rooms' own lights, 1891 a frame and torches), each on
-    // in this browser only.
-    const looks = [labFx(1879) && 'lab-board--alive', labLook(1888) && 'lab-board--stone-roads', labLook(1890) && 'lab-board--room-lights', labLook(1891) && 'lab-board--framed'].filter(Boolean);
+    // The board's looks from #390: the roads of stone slabs (1888), and the
+    // guardian breathing with the game's animations on (1879).
+    const looks = ['lab-board--stone-roads', motionOn() && 'lab-board--alive'].filter(Boolean);
     const root = h(
       'div',
       { class: ['lab-board', hell && 'lab-board--hell', ...looks].filter(Boolean).join(' '), role: 'region', 'aria-label': t('Plansza Labiryntu') },
@@ -433,8 +433,8 @@ function mountView(container, { navigate, board }) {
   function stage() {
     const hell = levelOf().hell;
     const rows = view.map;
-    const lanes = rows.length + 1 + GATE_LANES();
-    const lane = (row) => rows.length - 1 - row + GATE_LANES(); // the guardian's row at the top, the entrance below the first
+    const lanes = rows.length + 1 + GATE_LANES;
+    const lane = (row) => rows.length - 1 - row + GATE_LANES; // the guardian's row at the top, the entrance below the first
     const y = (row) => laneY(lane(row), lanes);
     const x = (index, count) => 50 + (index - (count - 1) / 2) * (count > 2 ? 28 : 32);
     const floor = h('div', { class: 'lab-floor' });
@@ -481,7 +481,7 @@ function mountView(container, { navigate, board }) {
     door.style.left = `${entrance[0]}%`;
     door.style.top = `${entrance[1]}%`;
     const party = partyFigure(here);
-    // 1889 (#390, a proposal): the guardian's gate behind its platform, its
+    // 1889 (#390): the guardian's gate behind its platform, its
     // doors open once the party may walk to the guardian (and after it), and
     // swinging open as the party's walk to the row before it ends.
     const top = rows.length - 1;
@@ -490,8 +490,8 @@ function mountView(container, { navigate, board }) {
     const opening = gateOpen && gateWas?.level === view.level && gateWas.open === false;
     gateWas = { level: view.level, open: gateOpen };
     const gate = keeper >= 0 ? guardianGate([x(keeper, rows[top].length), y(top)], gateOpen, opening ? (walkFrom ? WALK_MS : 0) : null) : null;
-    if (gate && opening && labFx(1889)) gateSwingEnd = performance.now() + (walkFrom ? WALK_MS : 0) + 1500;
-    // 1879 (#390, a proposal): the mist under the rooms, the motes over them.
+    if (gate && opening && motionOn()) gateSwingEnd = performance.now() + (walkFrom ? WALK_MS : 0) + 1500;
+    // 1879 (#390): the mist under the rooms, the motes over them.
     floor.append(...[ambientMist(hell), svg, gate, door, ...tiles, party, ambientMotes(hell)].filter(Boolean));
     const box = h('div', { class: 'lab-stage' }, floor);
     // Once on the page: the party's lane and the one ahead in sight.
@@ -499,19 +499,20 @@ function mountView(container, { navigate, board }) {
       const scrollFor = (point) => Math.max(0, floor.offsetHeight * Math.max(0, point[1] / 100 - 1 / lanes) - box.clientHeight * 0.45);
       const target = scrollFor(here);
       const from = walkFrom;
-      // 1881 (#390, a proposal): the level seen from above once a day, as
-      // the party stands at its way in; 1882: the view after the party as it
-      // walks, along a trail of light.
-      const intro = !walkingOn && !view.over && view.row < 0 ? `${state.character.id}:${new Date(serverNow()).toDateString()}:${view.level}` : null;
-      if (intro && introDue(intro)) flyOver({ key: intro, box, floor, target });
-      else if (from && labFx(1882)) {
+      // 1881 (#390): the level seen from above once a day, as the party
+      // stands at its way in; 1882: the view after the party as it walks,
+      // along a trail of light. Both with the game's animations on.
+      const who = state.character.id;
+      const mark = `${new Date(serverNow()).toDateString()}:${view.level}`;
+      if (!walkingOn && !view.over && view.row < 0 && introDue(who, mark)) flyOver({ who, mark, box, floor, target });
+      else if (from && motionOn()) {
         box.scrollTop = scrollFor(from);
         glideScroll(box, target, WALK_MS);
         walkTrail(floor, from, here, WALK_MS);
       } else box.scrollTop = target;
       walkIn(party, here);
     });
-    return h('div', { class: 'lab-stage-wrap' }, box, prompt(), torches());
+    return h('div', { class: 'lab-stage-wrap' }, box, prompt());
   }
 
   // A room on its platform: what waits there (the creatures of a fight, an
@@ -823,7 +824,7 @@ function mountView(container, { navigate, board }) {
           type: 'button',
           class: 'labyrinth-blessing-option',
           onClick: (event) => {
-            // 1886 (#390, a proposal): the blessing taken flies to its button.
+            // 1886 (#390): the blessing taken flies to its button.
             const from = event.currentTarget.getBoundingClientRect();
             return withButton(event.currentTarget, async () => {
               await act('/api/labyrinth/blessing', { id: blessing.id });
@@ -835,7 +836,7 @@ function mountView(container, { navigate, board }) {
         h('span', { class: 'labyrinth-blessing-text', text: blessing.text }),
       ),
     );
-    // 1886 (#390, a proposal): the three dealt one after another.
+    // 1886 (#390): the three dealt one after another.
     requestAnimationFrame(() => dealChoices(buttons));
     return h('div', { class: 'labyrinth-blessings-choice' }, buttons);
   }
@@ -921,7 +922,7 @@ function mountView(container, { navigate, board }) {
     const walking = board && walkFrom !== null && motionOn();
     view = sameLevel || !first ? result.labyrinth : onGuardian(before, row, index, result.labyrinth);
     if (first) waiting = { key: waitingKey(result.labyrinth), room: result.room, report: result.report };
-    holdOver = Boolean(board && result.labyrinth.over && (labFx(1883) || labFx(1887)));
+    holdOver = Boolean(board && result.labyrinth.over && motionOn());
     closeSheet();
     show();
     // The report, or the result, once the figure has reached the room (and
@@ -972,8 +973,8 @@ function mountView(container, { navigate, board }) {
   // where its walk to the next room starts.
   function standing(before) {
     const rows = before.map;
-    const lanes = rows.length + 1 + GATE_LANES();
-    const lane = (at) => rows.length - 1 - at + GATE_LANES();
+    const lanes = rows.length + 1 + GATE_LANES;
+    const lane = (at) => rows.length - 1 - at + GATE_LANES;
     const x = (at, count) => 50 + (at - (count - 1) / 2) * (count > 2 ? 28 : 32);
     return before.row < 0 ? [50, laneY(lanes - 1, lanes)] : [x(before.room, rows[before.row].length), laneY(lane(before.row), lanes)];
   }
@@ -1277,10 +1278,10 @@ function mountView(container, { navigate, board }) {
 // the first row than the rows stand apart, so the party waiting there
 // leaves the first row's names in sight.
 const ENTRANCE_GAP = 0.8;
-// 1889 (#390, a proposal): the guardian's gate stands over its platform, its
+// 1889 (#390): the guardian's gate stands over its platform, its
 // horns higher than the margin above the guardian's lane: room for them, in
 // lanes, above the guardian's.
-const GATE_LANES = () => (labLook(1889) ? 1.3 : 0);
+const GATE_LANES = 1.3;
 const laneY = (lane, lanes) => 9 + ((lane + 0.5 + (lane === lanes - 1 ? ENTRANCE_GAP : 0)) / (lanes + ENTRANCE_GAP)) * 82;
 
 // The time to the next Polish midnight, when a new Labirynt comes: "5 h 12

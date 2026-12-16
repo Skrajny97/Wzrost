@@ -1,10 +1,10 @@
-// Mock-ups of the Labirynt's effects and looks (#390) for the author's
-// review page (the author, 16.12.2026: „Daj propozycje animacji różnych w
-// Labiryncie i poprawienia jego wyglądu jeszcze bardziej, by wyglądał
-// jeszcze bardziej efektownie”). Each proposal is on by its number in this
-// browser's 'lab390' (a list such as "1879,1883", or "all"); in the game
-// none is. The effects play with the game's animations on only (motion.js)
-// and never take a tap; the looks change the board's styles only.
+// The Labirynt's effects and looks (#390; the author, 16.12.2026: „Daj
+// propozycje animacji różnych w Labiryncie i poprawienia jego wyglądu
+// jeszcze bardziej, by wyglądał jeszcze bardziej efektownie”), as the author
+// took them from the review page (1879–1889; the rooms' own lights, 1890,
+// and a frame with torches, 1891, were not taken). The effects play with the
+// game's animations on only (motion.js) and never take a tap; the looks
+// change the board's styles only.
 //
 //   1879 the hall alive: mist, the System's motes, the guardian breathing
 //   1880 through the door: the Sala prób's picture opens into the board
@@ -17,8 +17,7 @@
 //   1886 an altar: a beam of light, the blessings dealt, the one taken flying
 //        to its button
 //   1887 a guardian beaten: it shatters, the level's banner over the board
-//   1888 stone roads; 1889 the guardian's gate; 1890 the rooms' own lights;
-//   1891 a frame and torches round the board
+//   1888 stone roads; 1889 the guardian's gate
 
 import { labyrinthArt, monsterSprite, roomPlaceholder } from './art.js';
 import { h, icon } from './dom.js';
@@ -26,24 +25,6 @@ import { formatShort } from './format.js';
 import { EASE_IN, EASE_OUT, SPECKS, countTo, cut, flyBits, play, put, ring, shake, spot, stamp, swell } from './fx-kit.js';
 import { t } from './i18n.js';
 import { motionOn } from './motion.js';
-
-const KEY = 'lab390';
-
-// A proposal on in this browser (its look, or its effect with the game's
-// animations off too).
-export function labLook(number) {
-  try {
-    const list = String(localStorage.getItem(KEY) ?? '')
-      .split(',')
-      .map((one) => one.trim());
-    return list.includes('all') || list.includes(String(number));
-  } catch {
-    return false;
-  }
-}
-
-// An effect's proposal on, with the game's animations on.
-export const labFx = (number) => labLook(number) && motionOn();
 
 const LEAF = ['#e4f2c9', '#a7c47f', '#7fd08a'];
 const WATER = ['#e6fbff', '#9fe4f5', '#5fc3e6', '#3f8fc0'];
@@ -72,7 +53,7 @@ function floatGain(run, layer, at, art, text, tone, { rise = 34, delay = 0 } = {
 
 // Mist drifting over the floor, under the rooms.
 export function ambientMist(hell) {
-  if (!labFx(1879)) return null;
+  if (!motionOn()) return null;
   return h(
     'div',
     { class: `lab-ambient${hell ? ' lab-ambient--hell' : ''}`, 'aria-hidden': 'true' },
@@ -85,7 +66,7 @@ export function ambientMist(hell) {
 // The System's motes (the Piekielny's embers) floating up over the rooms,
 // spread by a fixed pattern.
 export function ambientMotes(hell) {
-  if (!labFx(1879)) return null;
+  if (!motionOn()) return null;
   const count = hell ? 40 : 34;
   return h(
     'div',
@@ -199,28 +180,38 @@ export function diveIn(head, go) {
 
 // --- 1881: the level from above ---------------------------------------------
 
-const introKey = (key) => `lab390-intro:${key}`;
+// The last level each character has seen from above, as "the day:the level",
+// kept in this browser (one entry a character), and on this page too, for a
+// browser without storage.
+const INTRO_KEY = 'insight.labIntro';
+const introsHere = {};
 
-// Not yet shown for this level today (`key`: the character, the day, the
-// level).
-export function introDue(key) {
-  if (!labFx(1881)) return false;
+function introsSeen() {
   try {
-    return localStorage.getItem(introKey(key)) === null;
+    const seen = JSON.parse(localStorage.getItem(INTRO_KEY) ?? '{}');
+    return seen && typeof seen === 'object' ? seen : {};
   } catch {
-    return true;
+    return {};
   }
+}
+
+// Not yet shown to the character `who` for this level today (`mark`: the
+// day and the level).
+export function introDue(who, mark) {
+  if (!motionOn()) return false;
+  return (introsHere[who] ?? introsSeen()[who]) !== mark;
 }
 
 // The view from the top of the hall (its guardian) down to the party,
 // `target` the board's scroll there; the rooms coming up out of the dark
 // row by row as it passes over them, the roads lit after them, the party
 // stepping out of the way in. `gate` holds it back (a guardian's end first).
-export async function flyOver({ key, box, floor, target, gate = null }) {
+export async function flyOver({ who, mark, box, floor, target, gate = null }) {
+  introsHere[who] = mark;
   try {
-    localStorage.setItem(introKey(key), '1');
+    localStorage.setItem(INTRO_KEY, JSON.stringify({ ...introsSeen(), [who]: mark }));
   } catch {
-    // Without storage it plays on every look.
+    // Without storage it is shown once a level while the page stays open.
   }
   const tiles = [...floor.querySelectorAll('.lab-tile')];
   const roads = floor.querySelector('.lab-roads');
@@ -347,14 +338,14 @@ export function walkTrail(floor, from, to, duration) {
 // the first creature it had, `before` and `after` the fighters before and
 // after it, `levelName` the level a guardian ends. Resolves when done.
 export function roomEffect(board, { room, foe = null, before = null, after = null, levelName = '', gold = 0 }) {
-  if (!board?.isConnected || !room) return Promise.resolve();
+  if (!board?.isConnected || !room || !motionOn()) return Promise.resolve();
   const type = room.type;
-  if (type === 'guardian' && room.won === true && labFx(1887)) return play(board, (fx) => levelCleared(fx, board, foe, levelName));
-  if ((type === 'fight' || type === 'elite') && room.won === true && labFx(1883)) return play(board, (fx) => fightWon(fx, board, room, foe));
-  if (room.won === false && labFx(1883)) return play(board, (fx) => fightLost(fx, board));
-  if (type === 'treasure' && labFx(1884)) return play(board, (fx) => treasure(fx, board, room, gold));
-  if (type === 'spring' && labFx(1885)) return play(board, (fx) => spring(fx, board, before, after));
-  if (type === 'altar' && labFx(1886)) return play(board, (fx) => altar(fx, board));
+  if (type === 'guardian' && room.won === true) return play(board, (fx) => levelCleared(fx, board, foe, levelName));
+  if ((type === 'fight' || type === 'elite') && room.won === true) return play(board, (fx) => fightWon(fx, board, room, foe));
+  if (room.won === false) return play(board, (fx) => fightLost(fx, board));
+  if (type === 'treasure') return play(board, (fx) => treasure(fx, board, room, gold));
+  if (type === 'spring') return play(board, (fx) => spring(fx, board, before, after));
+  if (type === 'altar') return play(board, (fx) => altar(fx, board));
   return Promise.resolve();
 }
 
@@ -541,7 +532,7 @@ async function altar({ run, layer, sparks }, board) {
 
 // The three blessings dealt one after another in their sheet.
 export function dealChoices(buttons) {
-  if (!labFx(1886)) return;
+  if (!motionOn()) return;
   buttons.forEach((button, index) =>
     button.animate(
       [
@@ -556,7 +547,7 @@ export function dealChoices(buttons) {
 // The blessing taken flying as a star from where it was chosen (`from`, its
 // button's box on the screen) to the blessings' button at the board's foot.
 export function blessingTaken(board, from) {
-  if (!labFx(1886) || !board?.isConnected || !from) return;
+  if (!motionOn() || !board?.isConnected || !from) return;
   const target = [...board.querySelectorAll('.lab-dock-button')].find((button) => button.offsetParent);
   if (!target) return;
   play(board, async ({ run, layer, sparks }) => {
@@ -633,7 +624,7 @@ async function levelCleared({ run, layer, sparks }, board, foe, levelName) {
   await run.wait(440);
 }
 
-// --- 1888–1891: the looks -------------------------------------------------------
+// --- 1888–1889: the looks -------------------------------------------------------
 
 // 1889: the guardian's gate behind its platform, at its place on the floor
 // ([x %, y %]), its doors open once the party may walk to the guardian. With
@@ -641,7 +632,6 @@ async function levelCleared({ run, layer, sparks }, board, foe, levelName) {
 // eyes: the gate shudders, the shut doors fade off the open ones (the two
 // pictures alike but for the doorway) and a red glow breathes out of it.
 export function guardianGate([left, top], open, opening = null) {
-  if (!labLook(1889)) return null;
   const swing = open && opening !== null && motionOn();
   const shut = !open || swing ? h('span', { class: 'lab-gate-shut' }) : null;
   const glow = h('span', { class: 'lab-gate-glow' });
@@ -685,10 +675,4 @@ export function guardianGate([left, top], open, opening = null) {
     );
   }
   return gate;
-}
-
-// 1891: a torch on each side of the board.
-export function torches() {
-  if (!labLook(1891)) return [];
-  return ['left', 'right'].map((side) => h('span', { class: `lab-torch lab-torch--${side}`, 'aria-hidden': 'true' }, h('span', { class: 'lab-torch-flame' })));
 }

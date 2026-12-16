@@ -3397,6 +3397,22 @@ Autor: „Zaproponuj lepszy wygląd Zakładki Postaci, ale nie taki jak był z t
 5. **Sprzątanie.** Znika martwy CSS „oka” i rzędów zakładek plecaka oraz sześć angielskich tekstów, których używały tylko one.
 6. **Testy:** `test/character-look-page.test.js` (karta bohatera, pasek wartości, kieszenie plecaka, zmiana postaci) i `test/bag-goods-chest-page.test.js`.
 
+## Labirynt: przyjęte efekty i wygląd (#390, 16.12.2026, od 0.7.83)
+
+Autor: „Daj propozycje animacji różnych w Labiryncie i poprawienia jego wyglądu jeszcze bardziej, by wyglądał jeszcze bardziej efektownie” i „Włączyłbym i zrobił też animację chodu z platformy na platformę jeśli nie miałeś tego w planach” (16.12.2026). Na stronie ocen przyjęte 1879–1889, odrzucone 1890 (światła komnat) i 1891 (rama z pochodniami).
+
+1. **Animacje (1879–1887)** grają tylko przy włączonych „Animacjach” w Ustawieniach (`motionOn`). Kod jest w `src/client/labyrinth-fx.js`.
+    - 1879 Żywa sala: mgła pod komnatami, drobiny Systemu nad nimi, a strażnik oddycha (klasa `lab-board--alive`).
+    - 1880 Wejście przez drzwi: stuknięcie drzwi w Sali prób przybliża obraz, a plansza otwiera się z drzwi w świetlistym kręgu.
+    - 1881 Poziom z góry: przy pierwszym wejściu na poziom danego dnia widok zaczyna się przy strażniku i zjeżdża do drużyny. Brakujący szczegół: przeglądarka pamięta to dla każdej postaci osobno (`insight.labIntro`, jeden wpis na postać: dzień i poziom), bez zapisu na serwerze. Bez pamięci przeglądarki przelot jest raz na poziom, póki strona jest otwarta.
+    - 1882 Przebyta droga: świetlny ślad i kurz na drodze, którą drużyna idzie z platformy na platformę, a widok jedzie za nią.
+    - 1883–1887: koniec walki (wygrana i przegrana), skarb, źródło, ołtarz (trzy błogosławieństwa pojawiają się po kolei, a wybrane leci do przycisku błogosławieństw) i pokonany strażnik („Poziom 1 zdobyty!”). Grają na planszy przed raportem albo oknem komnaty, a plansza nie rysuje się pod nimi na nowo. Napis o końcu Labiryntu na dziś czeka pod planszą, aż efekt się skończy.
+2. **Wygląd (1888 i 1889)** jest zawsze, także przy wyłączonych Animacjach.
+    - Drogi z kamiennych płyt (klasa `lab-board--stone-roads`). Przy wyłączonych Animacjach płyty otwartych dróg stoją.
+    - Kamienna brama za strażnikiem (`src/client/art/labyrinth/gate.png` i `gate-open.png`), zamknięta, dopóki drużyna nie wejdzie do komnaty w rzędzie przed strażnikiem. Z Animacjami brama otwiera się na oczach gracza (rozbłysk łuku, czerwone światło, promienie), a okno komnaty czeka, aż się otworzy. Bez Animacji brama stoi od razu otwarta. Nad strażnikiem jest więcej miejsca na rogi bramy (`GATE_LANES` w `src/client/labyrinth.js`).
+3. **Odrzucone 1890 i 1891**: bez świateł pod komnatami i bez ramy z pochodniami. Ich kod i style zniknęły.
+4. **Przełącznik propozycji** (`lab390` w przeglądarce) zniknął: przyjęte efekty i wygląd są dla wszystkich.
+
 ## Labirynt: „Idź dalej sam” przez cały Labirynt (#391, 16.12.2026, od 0.7.80)
 
 Autor: „Niech "Idź dalej sam" w Labiryncie zacznie przechodzić cały Labirynt sam wybierając wszystkie opcje automatycznie, próbując wybrać najlepsze z dostępnych” i „Niech ta opcja będzie jednak dostępna od poziomu 100” (16.12.2026).
