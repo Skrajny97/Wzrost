@@ -16,7 +16,10 @@ A "trot" in art/mounts.json:
   "fps": the frames a second,
   "clean": boxes [left, top, right, bottom) where reddish pixels PixelLab
            left (the steed's ears turned red) take the colour "to";
-           and specks cut off from the mount go in every frame;
+           with "match": "grey-edge" it is the saddle's greys PixelLab put
+           on the mount's outline instead (the bison's legs and tail; the
+           author: "Za dużo szarych pikseli") that take "to"; and specks
+           cut off from the mount go in every frame;
   "dir": the drafts' folder next to DRAFTS_DIR when not that one (the
          posed walks of tools/animate-mounts-skeleton.mjs are in
          mounts-skeleton);
@@ -35,6 +38,11 @@ A "trot" in art/mounts.json:
   "graft": parts of a frame drawn anew from another frame of the loop:
            {"frame": n, "from": m, "box": [left, top, right, bottom),
            "shift": [x, y]}, frames counted from 1 in the loop's order;
+  "still": {"from": n, "boxes": [[left, top, right, bottom), ...]}: the
+           parts of the mount that do not move (the back, the saddle, the
+           head) taken in every frame from the loop's frame n, so they
+           neither nod nor shimmer (the bison; the author: "za bardzo drga
+           góra-dół");
   "picture": the frame of the loop (counted from 1) that is the mount's
              picture on its card in the Stajnia and the Sklep Systemu, cut
              to the mount, so the card shows the mount as it walks.
@@ -95,6 +103,13 @@ def clean(frame, rules):
     for rule in rules:
         x0, y0, x1, y1 = rule['box']
         to = walk.rgb(rule['to'])
+        if rule.get('match') == 'grey-edge':
+            # Found first and coloured after, so one pixel's change does not
+            # decide its neighbour's.
+            edge = [(x, y) for y in range(y0, y1) for x in range(x0, x1) if grey_edge(px, x, y, W, H)]
+            for p in edge:
+                px[p] = (*to, 255)
+            continue
         for y in range(y0, y1):
             for x in range(x0, x1):
                 r, g, b, a = px[x, y]
@@ -104,6 +119,16 @@ def clean(frame, rules):
                 if (h < 0.06 or h > 0.92) and s > 0.3 and l > 0.1:
                     px[x, y] = (*to, 255)
     return frame
+
+
+def grey_edge(px, x, y, W, H):
+    """A grey like the saddle's (not the black of the outline) on the
+    mount's outline: a pixel next to a clear one."""
+    r, g, b, a = px[x, y]
+    if a < 40 or max(r, g, b) - min(r, g, b) > 16 or not 45 <= max(r, g, b) < 150:
+        return False
+    return any(not (0 <= x + dx < W and 0 <= y + dy < H) or px[x + dx, y + dy][3] < 40
+               for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
 
 def patch(frame, rules, shift):
@@ -196,6 +221,13 @@ def main():
         frames = [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
         for rule in trot.get('graft', []):
             frames[rule['frame'] - 1] = graft(frames[rule['frame'] - 1], frames[rule['from'] - 1], rule)
+        if trot.get('still'):
+            still = trot['still']
+            source = frames[still['from'] - 1]
+            for index in range(len(frames)):
+                if index != still['from'] - 1:
+                    for box in still['boxes']:
+                        frames[index] = graft(frames[index], source, {'box': box})
         width, height = frames[0].size
         if trot.get('seat_in') == 'start':
             # The posed frames (tools/animate-mounts-skeleton.mjs) are all
