@@ -1,5 +1,6 @@
 // The Zbieracz Systemu (DECISIONS.md, „Zbieracz Systemu”): a spirit by the
-// Skrzynia Konta, bought once for good for gold; from then on the game
+// Skrzynia Konta, bought once for good, from 16.12.2026 for Punkty Systemu
+// (before for gold; those who bought him then keep him); from then on the game
 // collects the camp's stores as it goes (753 A): all they made, whenever it
 // loads the player's character, at most about once a minute for a store,
 // so production never stands.
@@ -45,21 +46,22 @@ describe('Zbieracz Systemu', () => {
       Date.now() - hours * HOUR,
       name,
     );
-  const row = (name = 'Zbieraczka') => db().then((database) => database.prepare('SELECT gold, resources, collector_at FROM characters WHERE name = ?').bind(name).first());
+  const row = (name = 'Zbieraczka') =>
+    db().then((database) => database.prepare('SELECT gold, system_points, system_points_paid, resources, collector_at FROM characters WHERE name = ?').bind(name).first());
   // The Zbieracz bought `hours` ago, before the stores' times moved back:
   // a store that stood full before he came would give only one fill.
   const boughtAgo = async (hours) => {
-    await run('UPDATE characters SET gold = ? WHERE name = ?', price, 'Zbieraczka');
+    await run('UPDATE characters SET system_points = ? WHERE name = ?', price, 'Zbieraczka');
     assert.equal((await buy()).status, 200);
     await run('UPDATE characters SET collector_at = ? WHERE name = ?', Date.now() - hours * HOUR, 'Zbieraczka');
   };
 
-  test('is bought once for its price in gold, by the Skrzynia Konta', async () => {
+  test('is bought once for its price in Punkty Systemu, by the Skrzynia Konta', async () => {
     const before = await character();
     assert.deepEqual(before.camp.collector, {
       art: 'collector-spirit',
       name: 'Zbieracz Systemu',
-      price: 10000,
+      price: 200,
       everySeconds: content.camp.collector.everySeconds,
       owned: false,
       texts: {
@@ -69,32 +71,47 @@ describe('Zbieracz Systemu', () => {
         herbHint: content.camp.collector.texts.herbHint,
       },
     });
-    await run('UPDATE characters SET gold = ?', price - 1);
+    // Gold buys him no more: a rich character short of points is refused.
+    await run('UPDATE characters SET gold = ?, system_points = ?, system_points_paid = 0', 1000000, price - 1);
     const short = await buy();
-    assert.deepEqual([short.status, short.data.error.code, short.data.error.message], [409, 'no_gold', 'Brakuje złota na Zbieracza Systemu.']);
-    assert.equal((await row()).collector_at, null);
+    assert.deepEqual([short.status, short.data.error.code, short.data.error.message], [409, 'no_points', 'Brakuje Punktów Systemu na Zbieracza Systemu.']);
+    assert.deepEqual([(await row()).collector_at, (await row()).system_points], [null, price - 1]);
 
-    await run('UPDATE characters SET gold = ?', price + 250);
+    // 250 points over the price, 200 of them bought: the 50 won in the game
+    // go first, as in the System Shop, then 150 of the bought ones.
+    await run('UPDATE characters SET system_points = ?, system_points_paid = ?', price + 50, price);
     const paid = await buy();
     assert.equal(paid.status, 200);
-    assert.equal(paid.data.character.gold, 250);
+    assert.equal(paid.data.character.systemPoints, 50);
+    assert.equal(paid.data.character.gold, 1000000);
     assert.equal(paid.data.character.camp.collector.owned, true);
     const saved = await row();
-    assert.equal(saved.gold, 250);
+    assert.deepEqual([saved.system_points, saved.system_points_paid, saved.gold], [50, 50, 1000000]);
     assert.ok(saved.collector_at > Date.now() - 60000 && saved.collector_at <= Date.now());
 
     // Once only: a second purchase is refused and costs nothing.
-    await run('UPDATE characters SET gold = ?', 2 * price);
+    await run('UPDATE characters SET system_points = ?', 2 * price);
     const again = await buy();
     assert.deepEqual([again.status, again.data.error.code, again.data.error.message], [409, 'owned', 'Masz już Zbieracza Systemu.']);
-    assert.equal((await row()).gold, 2 * price);
+    assert.equal((await row()).system_points, 2 * price);
   });
 
   test('two taps at once buy him once', async () => {
-    await run('UPDATE characters SET gold = ?', 3 * price);
+    await run('UPDATE characters SET system_points = ?', 3 * price);
     const taps = await Promise.all([buy(), buy()]);
     assert.deepEqual(taps.map((tap) => tap.status).sort(), [200, 409]);
-    assert.equal((await row()).gold, 2 * price);
+    assert.equal((await row()).system_points, 2 * price);
+  });
+
+  test('one bought for gold before 16.12.2026 stays: he collects, and nothing more is asked', async () => {
+    await run('UPDATE characters SET collector_at = ?, system_points = ?', Date.now() - 6 * HOUR, price);
+    const start = await character();
+    assert.equal(start.camp.collector.owned, true);
+    await stand('sawmill', 1, 5);
+    assert.equal((await character()).resources.wood, start.resources.wood + 2 * SAWMILL.capacity + SAWMILL.perHour);
+    const again = await buy();
+    assert.deepEqual([again.status, again.data.error.code], [409, 'owned']);
+    assert.equal((await row()).system_points, price);
   });
 
   test('collects all the stores made, whole fills and the rest, and each piece once', async () => {
@@ -150,7 +167,7 @@ describe('Zbieracz Systemu', () => {
     await stand('sawmill', 1, 10);
     const start = await character();
     assert.equal(store(start).amount, SAWMILL.capacity);
-    await run('UPDATE characters SET gold = ?', price);
+    await run('UPDATE characters SET system_points = ?', price);
     const paid = await buy();
     assert.equal(paid.data.character.resources.wood, start.resources.wood + SAWMILL.capacity);
     assert.equal(store(paid.data.character).amount, 0);

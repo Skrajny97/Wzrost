@@ -2420,7 +2420,7 @@
   " −{xp} XP · łupy przepadły": " −{xp} XP · loot lost",
   " +{xp} XP · +{gold} złota": " +{xp} XP · +{gold} gold",
   "System nie wysłał jeszcze żadnych komunikatów.": "The System has not sent any messages yet.",
-  " {gold} złota, jednorazowo i na zawsze": " {gold} gold, once and for good",
+  " {points}, jednorazowo i na zawsze": " {points}, once and for good",
   "Brakuje: {missing}": "Missing: {missing}",
   "o {time}": "at {time}",
   "Z kolejki wypadnie też to, co wymaga tego poziomu, z pełnym zwrotem kosztu: {levels}.": "Anything that needs this level leaves the queue too, with its full cost back: {levels}.",

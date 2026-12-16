@@ -534,21 +534,28 @@ export async function collectProduction(context) {
 // wyświetlać się będzie opcja zakupu za sporą ilość złota [...] i wtedy on
 // znika i automatycznie w grze toczy się zbieranie max zasobów gdy się
 // wygenerują”): bought once for good, as the Awatar Systemu (avatar.js),
-// only with the gold for it, so two taps at once pay once. The camp is open
-// from the start, so every player may buy him. From then on the game
+// only with the price for it, so two taps at once pay once. The camp is
+// open from the start, so every player may buy him. From then on the game
 // collects the stores' whole fills whenever it loads the character
-// (characters.js: settleCollector), the stores full now at once.
+// (characters.js: settleCollector), the stores full now at once. The price
+// is in Punkty Systemu (the author, 16.12.2026: „Zbieracz Systemu niech od
+// tej pory zamiast złota kosztuje 200 Punktów Systemu. Niech ci co go
+// kupili zawczasu mają go nadal”), the points won in the game going first,
+// as in the System Shop (cosmetics.js); those who bought him for gold keep
+// him.
 export async function buyCollector(context) {
   const { session, player } = await requirePlayer(context);
   const { price, texts } = content().camp.collector;
   const { row } = player;
   if (row.collector_at) throw new ApiError(409, 'owned', texts.owned);
-  if (row.gold < price) throw new ApiError(409, 'no_gold', texts.noGold);
+  if (row.system_points < price) throw new ApiError(409, 'no_points', texts.noPoints);
   const db = context.env.DB;
   const now = context.now;
   const bought = await db
-    .prepare('UPDATE characters SET gold = gold - ?, collector_at = ?, version = version + 1 WHERE id = ? AND collector_at IS NULL AND gold >= ?')
-    .bind(price, now, row.id, price)
+    .prepare(
+      'UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), collector_at = ?, version = version + 1 WHERE id = ? AND collector_at IS NULL AND system_points >= ?',
+    )
+    .bind(price, price, now, row.id, price)
     .run();
   if (bought.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
   const after = await loadPlayer(db, session.userId);

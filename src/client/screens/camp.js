@@ -22,11 +22,13 @@ import { fill, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { fxCampStore } from '../game-fx.js';
 import { glideIntoSight } from '../fx-kit.js';
+import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { storeEffect } from '../game-fx-plan.js';
 import { leaveView, openView } from '../history.js';
 import { t } from '../i18n.js';
 import { simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
+import { systemPoints } from '../quests.js';
 import { call, costShortfall, serverNow, state, storeAmount, storeFullAt, testModeOn, walletEntries } from '../state.js';
 import { skipControl } from '../time.js';
 import { closeSheet, confirmAction, guided, meter, openSheet, systemPanel, toast, withButton } from '../ui.js';
@@ -127,23 +129,25 @@ function cornerstoneSheet() {
   );
 }
 
-// The Zbieracz Systemu's offer (the author: „po kliknięciu w niego
-// wyświetlać się będzie opcja zakupu za sporą ilość złota”): his name, what
-// he does, his price and "Kup", or the gold missing, as a build's button
-// says it. Once bought he leaves the board, and the game collects the full
-// stores by itself (the server's settleCollector).
+// The Zbieracz Systemu's offer: his name, what he does, his price in
+// Punkty Systemu and "Kup", or the points missing. He first cost gold (the
+// author: „po kliknięciu w niego wyświetlać się będzie opcja zakupu za sporą
+// ilość złota”), then the author (16.12.2026): „Zbieracz Systemu niech od tej
+// pory zamiast złota kosztuje 200 Punktów Systemu. Niech ci co go kupili
+// zawczasu mają go nadal.” Once bought he leaves the board, and the game
+// collects the full stores by itself (the server's settleCollector).
 function collectorSheet() {
   const collector = state.character.camp.collector;
-  const lacking = costShortfall({ gold: collector.price });
+  const short = collector.price - state.character.systemPoints;
   openSheet(
     h('div', { class: 'collector-head' }, h('span', { class: 'collector-art' }, campIcon(collector.art)), h('h2', { class: 'sheet-title', text: collector.name })),
     h('p', { class: 'sheet-text', text: collector.texts.offer }),
-    h('p', { class: 'sheet-text avatar-price' }, goldArt(20), t(' {gold} złota, jednorazowo i na zawsze', { gold: formatNumber(collector.price) })),
+    h('p', { class: 'sheet-text avatar-price' }, icon(SYSTEM_POINTS_ICON, { size: 20 }), t(' {points}, jednorazowo i na zawsze', { points: systemPoints(collector.price) })),
     h('button', {
       type: 'button',
       class: 'button button--system',
-      text: lacking.length > 0 ? t('Brakuje: {missing}', { missing: lacking.join(', ') }) : t('Kup'),
-      disabled: lacking.length > 0,
+      text: short > 0 ? t('Brakuje: {missing}', { missing: systemPoints(short) }) : t('Kup'),
+      disabled: short > 0,
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
           const { character } = await call('POST', '/api/camp/collector');
