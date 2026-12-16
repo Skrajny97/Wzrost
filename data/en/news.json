@@ -2396,6 +2396,10 @@
     "0.7.81": {
       "title": "Version 0.7.81",
       "body": "- The Character tab has a new look. Your character stands in an ornate frame with the gear slots on both sides, so nothing covers it. Under it you see damage, damage reduction, magic resistance and max HP. Tap them to open the Stats.\n- The Bag looks new too: a fill meter next to its title, and instead of rows of buttons one row of pockets with a picture and a count, such as Items, Materials and Parts.\n- You switch characters as before, with the busts at the top of the screen.\n- In the Labyrinth the “Go on automatically” button works from character level 100, and then it goes through the whole Labyrinth. Below that level it stays locked, with a padlock."
+    },
+    "0.7.82": {
+      "title": "Version 0.7.82",
+      "body": "- On the Labyrinth board you can now see your character walk to the room you chose. Before, it vanished for the walk and only showed up in the room."
     }
   }
 }

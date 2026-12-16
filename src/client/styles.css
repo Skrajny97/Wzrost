@@ -28610,9 +28610,13 @@ button.core-socket:focus-visible {
   scale: -1 1;
 }
 
+/* The walk's eight frames. The sheet is eight figures wide, so a share p of
+   background-position-x slides it by 7 × p figures: 800% / 7 steps through
+   all eight (-800% slid it out of the figure, which vanished for the whole
+   walk). */
 @keyframes lab-walk {
   to {
-    background-position-x: -800%;
+    background-position-x: calc(800% / 7);
   }
 }
 
