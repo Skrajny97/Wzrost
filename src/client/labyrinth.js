@@ -40,6 +40,7 @@ import { characterLook } from './cosmetics.js';
 import { fill, h, icon } from './dom.js';
 import { formatCompact, formatNumber, formatShort } from './format.js';
 import { t } from './i18n.js';
+import { ambientMist, ambientMotes, blessingTaken, dealChoices, diveIn, flyOver, glideScroll, guardianGate, introDue, labFx, labLook, roomEffect, torches, walkTrail } from './labyrinth-fx.js';
 import { WHOLE_MOST, wholeStep } from './labyrinth-walk.js';
 import { motionOn } from './motion.js';
 import { call, isUnlocked, reportCache, serverNow, state, unlockInfo } from './state.js';
@@ -130,12 +131,26 @@ function mountView(container, { navigate, board }) {
   // The platform the party's figure stood on before the last room was
   // entered, as [x %, y %] of the board, for its walk to the new one.
   let walkFrom = null;
+  // The guardian's gate on the board last drawn (#390, 1889, a proposal):
+  // its level and whether it stood open, so that it swings open before the
+  // eyes as the party reaches the row before the guardian.
+  let gateWas = null;
   // The fight's result under a blessing's choice (resultSheet), shown again
   // once the blessing is chosen.
   let afterChoice = null;
   let clock = null;
   // „Idź dalej sam” (1492 A) on its way: the board takes no taps on rooms.
   let walkingOn = false;
+  // A room's end playing on the board (#390, a proposal): the board is not
+  // drawn again under it.
+  let effectOn = false;
+  // The end of the Labirynt for today (a fight lost, the last guardian
+  // beaten) waits under the board until that end has played (#390, 1883 and
+  // 1887, a proposal).
+  let holdOver = false;
+  // When the guardian's gate, swinging open on the board, is open (#390,
+  // 1889, a proposal): the room's sheet waits for it.
+  let gateSwingEnd = 0;
 
   function show(message) {
     if (gone) return;
@@ -174,6 +189,14 @@ function mountView(container, { navigate, board }) {
       h('span', { class: 'labyrinth-door-label' }, icon(view.over ? 'eye' : 'swords', { size: 18 }), h('span', { text: label })),
     );
     head.style.setProperty('--place-art', `url("/art/places/${hell ? 'labyrinth-hell' : 'labyrinth'}.png")`);
+    // 1880 (#390, a proposal): through the picture's door onto the board.
+    if (labFx(1880)) {
+      head.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        diveIn(head, () => navigate(LABYRINTH_BOARD));
+      });
+    }
     return h(
       'section',
       { class: `card tower-card labyrinth-hero${hell ? ' labyrinth-hero--hell' : ''}`, 'aria-label': t('Labirynt Systemu') },
@@ -364,9 +387,13 @@ function mountView(container, { navigate, board }) {
   function boardView() {
     const hell = levelOf().hell;
     clearInterval(clock);
+    // The looks proposed in #390 (1879 the guardian breathing, 1888 stone
+    // roads, 1890 the rooms' own lights, 1891 a frame and torches), each on
+    // in this browser only.
+    const looks = [labFx(1879) && 'lab-board--alive', labLook(1888) && 'lab-board--stone-roads', labLook(1890) && 'lab-board--room-lights', labLook(1891) && 'lab-board--framed'].filter(Boolean);
     const root = h(
       'div',
-      { class: `lab-board${hell ? ' lab-board--hell' : ''}`, role: 'region', 'aria-label': t('Plansza Labiryntu') },
+      { class: ['lab-board', hell && 'lab-board--hell', ...looks].filter(Boolean).join(' '), role: 'region', 'aria-label': t('Plansza Labiryntu') },
       boardBar(true),
       h('div', { class: 'lab-body' }, sideParty(), stage(), sideDay()),
       walkBar(),
@@ -404,9 +431,10 @@ function mountView(container, { navigate, board }) {
   // their platforms and the party's figure, scrolled so that the party and
   // the rooms ahead are in sight.
   function stage() {
+    const hell = levelOf().hell;
     const rows = view.map;
-    const lanes = rows.length + 1;
-    const lane = (row) => rows.length - 1 - row; // the guardian's row at the top, the entrance below the first
+    const lanes = rows.length + 1 + GATE_LANES();
+    const lane = (row) => rows.length - 1 - row + GATE_LANES(); // the guardian's row at the top, the entrance below the first
     const y = (row) => laneY(lane(row), lanes);
     const x = (index, count) => 50 + (index - (count - 1) / 2) * (count > 2 ? 28 : 32);
     const floor = h('div', { class: 'lab-floor' });
@@ -453,15 +481,37 @@ function mountView(container, { navigate, board }) {
     door.style.left = `${entrance[0]}%`;
     door.style.top = `${entrance[1]}%`;
     const party = partyFigure(here);
-    floor.append(svg, door, ...tiles, party);
+    // 1889 (#390, a proposal): the guardian's gate behind its platform, its
+    // doors open once the party may walk to the guardian (and after it), and
+    // swinging open as the party's walk to the row before it ends.
+    const top = rows.length - 1;
+    const keeper = rows[top].findIndex((room) => room.type === 'guardian');
+    const gateOpen = view.row >= top - 1 || view.over === 'done';
+    const opening = gateOpen && gateWas?.level === view.level && gateWas.open === false;
+    gateWas = { level: view.level, open: gateOpen };
+    const gate = keeper >= 0 ? guardianGate([x(keeper, rows[top].length), y(top)], gateOpen, opening ? (walkFrom ? WALK_MS : 0) : null) : null;
+    if (gate && opening && labFx(1889)) gateSwingEnd = performance.now() + (walkFrom ? WALK_MS : 0) + 1500;
+    // 1879 (#390, a proposal): the mist under the rooms, the motes over them.
+    floor.append(...[ambientMist(hell), svg, gate, door, ...tiles, party, ambientMotes(hell)].filter(Boolean));
     const box = h('div', { class: 'lab-stage' }, floor);
     // Once on the page: the party's lane and the one ahead in sight.
     requestAnimationFrame(() => {
-      const ahead = Math.max(0, here[1] / 100 - 1 / lanes);
-      box.scrollTop = Math.max(0, floor.offsetHeight * ahead - box.clientHeight * 0.45);
+      const scrollFor = (point) => Math.max(0, floor.offsetHeight * Math.max(0, point[1] / 100 - 1 / lanes) - box.clientHeight * 0.45);
+      const target = scrollFor(here);
+      const from = walkFrom;
+      // 1881 (#390, a proposal): the level seen from above once a day, as
+      // the party stands at its way in; 1882: the view after the party as it
+      // walks, along a trail of light.
+      const intro = !walkingOn && !view.over && view.row < 0 ? `${state.character.id}:${new Date(serverNow()).toDateString()}:${view.level}` : null;
+      if (intro && introDue(intro)) flyOver({ key: intro, box, floor, target });
+      else if (from && labFx(1882)) {
+        box.scrollTop = scrollFor(from);
+        glideScroll(box, target, WALK_MS);
+        walkTrail(floor, from, here, WALK_MS);
+      } else box.scrollTop = target;
       walkIn(party, here);
     });
-    return h('div', { class: 'lab-stage-wrap' }, box, prompt());
+    return h('div', { class: 'lab-stage-wrap' }, box, prompt(), torches());
   }
 
   // A room on its platform: what waits there (the creatures of a fight, an
@@ -564,7 +614,7 @@ function mountView(container, { navigate, board }) {
     if (view.over) {
       return h(
         'div',
-        { class: 'lab-prompt lab-prompt--over' },
+        { class: `lab-prompt lab-prompt--over${holdOver ? ' lab-prompt--held' : ''}` },
         h('p', { text: view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Zdobyte nagrody już masz.') }),
         resetPart(),
         h(
@@ -766,22 +816,28 @@ function mountView(container, { navigate, board }) {
   const blessingPrompt = () => h('p', { class: 'sheet-text', text: t('Wybierz jedno z trzech błogosławieństw. Działa do końca dzisiejszego Labiryntu.') });
 
   function blessingChoices(choices) {
-    return h(
-      'div',
-      { class: 'labyrinth-blessings-choice' },
-      choices.map((blessing) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'labyrinth-blessing-option',
-            onClick: (event) => withButton(event.currentTarget, () => act('/api/labyrinth/blessing', { id: blessing.id })),
+    const buttons = choices.map((blessing) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'labyrinth-blessing-option',
+          onClick: (event) => {
+            // 1886 (#390, a proposal): the blessing taken flies to its button.
+            const from = event.currentTarget.getBoundingClientRect();
+            return withButton(event.currentTarget, async () => {
+              await act('/api/labyrinth/blessing', { id: blessing.id });
+              blessingTaken(container.querySelector('.lab-board'), from);
+            });
           },
-          h('span', { class: 'labyrinth-blessing-name', text: blessing.name }),
-          h('span', { class: 'labyrinth-blessing-text', text: blessing.text }),
-        ),
+        },
+        h('span', { class: 'labyrinth-blessing-name', text: blessing.name }),
+        h('span', { class: 'labyrinth-blessing-text', text: blessing.text }),
       ),
     );
+    // 1886 (#390, a proposal): the three dealt one after another.
+    requestAnimationFrame(() => dealChoices(buttons));
+    return h('div', { class: 'labyrinth-blessings-choice' }, buttons);
   }
 
   // A room's picture (art/labyrinth/room-<type>.png), or its placeholder.
@@ -865,10 +921,25 @@ function mountView(container, { navigate, board }) {
     const walking = board && walkFrom !== null && motionOn();
     view = sameLevel || !first ? result.labyrinth : onGuardian(before, row, index, result.labyrinth);
     if (first) waiting = { key: waitingKey(result.labyrinth), room: result.room, report: result.report };
+    holdOver = Boolean(board && result.labyrinth.over && (labFx(1883) || labFx(1887)));
     closeSheet();
     show();
-    // The report, or the result, once the figure has reached the room.
-    const then = () => {
+    // The report, or the result, once the figure has reached the room (and
+    // what the room ended with played on the board, #390).
+    const then = async () => {
+      if (gone) return;
+      try {
+        await boardEffect(before, row, index, result);
+        const gateLeft = gateSwingEnd - performance.now();
+        if (gateLeft > 0 && !gone) {
+          effectOn = true;
+          await new Promise((done) => setTimeout(done, gateLeft));
+        }
+      } finally {
+        effectOn = false;
+        holdOver = false;
+        container.querySelector('.lab-prompt--held')?.classList.remove('lab-prompt--held');
+      }
       if (gone) return;
       if (first) openReport(result.report);
       else resultSheet(result.room, result.report);
@@ -877,12 +948,32 @@ function mountView(container, { navigate, board }) {
     else then();
   }
 
+  // What a room ended with, on the board before its report or its sheet
+  // (#390, the proposals 1883–1887; roomEffect, labyrinth-fx.js).
+  async function boardEffect(before, row, index, result) {
+    const root = board && container.querySelector('.lab-board');
+    if (!root) return;
+    effectOn = true;
+    try {
+      await roomEffect(root, {
+        room: result.room,
+        foe: before.map[row]?.[index]?.foes?.[0] ?? null,
+        before: before.fighters,
+        after: result.labyrinth.fighters,
+        levelName: before.levels[before.level - 1]?.name ?? '',
+        gold: state.character.gold,
+      });
+    } finally {
+      effectOn = false;
+    }
+  }
+
   // Where the party's figure stands on the board of `before`, as [x %, y %]:
   // where its walk to the next room starts.
   function standing(before) {
     const rows = before.map;
-    const lanes = rows.length + 1;
-    const lane = (at) => rows.length - 1 - at;
+    const lanes = rows.length + 1 + GATE_LANES();
+    const lane = (at) => rows.length - 1 - at + GATE_LANES();
     const x = (at, count) => 50 + (at - (count - 1) / 2) * (count > 2 ? 28 : 32);
     return before.row < 0 ? [50, laneY(lanes - 1, lanes)] : [x(before.room, rows[before.row].length), laneY(lane(before.row), lanes)];
   }
@@ -1167,10 +1258,10 @@ function mountView(container, { navigate, board }) {
     // the merchant, its level): the panel again, as it is now, unless a
     // sheet of the Labirynt is open over it.
     refresh() {
-      if (view && !document.querySelector('#sheet[open]')) show();
+      if (view && !effectOn && !document.querySelector('#sheet[open]')) show();
     },
     update() {
-      if (board && view && !document.querySelector('#sheet[open]')) show();
+      if (board && view && !effectOn && !document.querySelector('#sheet[open]')) show();
     },
     unmount() {
       gone = true;
@@ -1186,6 +1277,10 @@ function mountView(container, { navigate, board }) {
 // the first row than the rows stand apart, so the party waiting there
 // leaves the first row's names in sight.
 const ENTRANCE_GAP = 0.8;
+// 1889 (#390, a proposal): the guardian's gate stands over its platform, its
+// horns higher than the margin above the guardian's lane: room for them, in
+// lanes, above the guardian's.
+const GATE_LANES = () => (labLook(1889) ? 1.3 : 0);
 const laneY = (lane, lanes) => 9 + ((lane + 0.5 + (lane === lanes - 1 ? ENTRANCE_GAP : 0)) / (lanes + ENTRANCE_GAP)) * 82;
 
 // The time to the next Polish midnight, when a new Labirynt comes: "5 h 12
