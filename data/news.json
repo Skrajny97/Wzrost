@@ -3015,6 +3015,11 @@
       "id": "0.7.84",
       "title": "Wersja 0.7.84",
       "body": "- Poziom Kultywacji i jej premia są teraz w zakładce Statystyki, pod Profesjami. Z listy aktywnych bonusów Kultywacja zniknęła."
+    },
+    {
+      "id": "0.7.85",
+      "title": "Wersja 0.7.85",
+      "body": "- Naprawione „Zaznacz do sprzedaży” w plecaku: pasek sprzedaży znowu trzyma się dołu ekranu i nie zasłania przedmiotów, więc możesz je zaznaczać."
     }
   ]
 }
