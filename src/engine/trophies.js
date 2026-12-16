@@ -137,3 +137,63 @@ export function trophyBook(discovered, met, content) {
   const all = lands.reduce((sum, land) => sum + land.trophies.length, 0);
   return { found, all, summary: text(content, 'found', { found, all }), how: [text(content, 'how'), text(content, 'drop', { one })], lands };
 }
+
+// The creatures beaten in won fights (an exploration's, a tower floor's,
+// a portal's run's, the Sala prób's: each fight keeps its enemies): an
+// elite and a champion (monsters.json marks them, and no land meets them
+// among its ordinary creatures) and a wanted poster's target, alone in its
+// fight, leave their trophies for sure; on a tower's elite floor its
+// ordinary creatures do not. The people of an event's fight are no
+// creatures.
+/**
+ * @param {Record<string, any>[]} fights
+ * @param {TrophyContent} content
+ * @returns {{ monsterId: string, sure: boolean }[]}
+ */
+export const fightsBeaten = (fights, content) =>
+  fights
+    .filter((fight) => fight.won === true)
+    .flatMap((fight) =>
+      fight.enemies
+        .filter((/** @type {Record<string, any>} */ enemy) => !content.eventFoesById[enemy.monsterId])
+        .map((/** @type {Record<string, any>} */ enemy) => {
+          const monster = content.monstersById[enemy.monsterId];
+          return { monsterId: enemy.monsterId, sure: Boolean(fight.wanted || monster?.elite || monster?.champion) };
+        }),
+    );
+
+// The trophies won (#343, 1870 A): of each creature beaten, its trophy
+// with the chance balance.rewards.trophyChance (1 in 20, so of n of one
+// creature beaten with 1 − (1 − p)^n), and for sure of an elite, a
+// champion and a wanted poster's target; only those the character does
+// not hold yet (`discovered`), each once, in the order they fell. `rng`:
+// the drawing's own, seeded by the server, so that the other draws stay
+// as they were.
+/**
+ * @param {{ monsterId: string, sure?: boolean }[]} beaten
+ * @param {Record<string, unknown>} discovered
+ * @param {import('./rng.js').Rng} rng
+ * @param {TrophyContent} content
+ * @returns {string[]} The creatures whose trophies were won.
+ */
+export function trophyDrops(beaten, discovered, rng, content) {
+  const chance = content.balance.rewards.trophyChance;
+  /** @type {Set<string>} */
+  const won = new Set();
+  for (const { monsterId, sure } of beaten) {
+    if (!content.trophyByMonster[monsterId] || discovered[trophyKey(monsterId)] || won.has(monsterId)) continue;
+    if (sure || rng.chance(chance)) won.add(monsterId);
+  }
+  return [...won];
+}
+
+// The report's line of the trophies won, by their names; null for none.
+/**
+ * @param {string[]} monsterIds
+ * @param {TrophyContent} content
+ * @returns {string | null}
+ */
+export const trophiesWonLine = (monsterIds, content) =>
+  monsterIds.length === 0
+    ? null
+    : text(content, monsterIds.length === 1 ? 'won' : 'wonMany', { trophies: monsterIds.map((id) => content.trophyByMonster[id].name).join(', ') });

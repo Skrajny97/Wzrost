@@ -79,6 +79,7 @@ import {
   unknownCreatures,
   withBoon,
   yardClassXp,
+  fightsBeaten,
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
 import { huntWait, mountStage } from '../engine/stable.js';
@@ -103,6 +104,7 @@ import {
   requirePlayer,
   settlementOpen,
   trophiesFor,
+  trophiesWon,
 } from './characters.js';
 import { toHex } from './encoding.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
@@ -1635,6 +1637,10 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   const eventLine = partyEvent && tripLine(partyEvent);
   if (eventLine) report.system = [...report.system, eventLine];
   if (trip?.boon) report.system = [...report.system, ...boonLines(trip.boon, content())];
+  // The trophies of the creatures beaten (#343), each character drawing its
+  // own; none after a faint (faintForfeit).
+  const trophyGain = trophiesWon(row, hunt.forfeit ? [] : fightsBeaten(hunt.fights, content()), `${activity.seed}:${row.id}`);
+  if (trophyGain.line) report.system = [...report.system, trophyGain.line];
   const summary = {
     areaName: report.areaName,
     regionName: report.regionName,
@@ -1742,7 +1748,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     trimReports(db, row.id, 'hunt'),
     db
       .prepare(
-        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ? + ${storedPrice.sql})${setResources}${setMaterials}${setHerbs}${setGems.sql},
+        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ? + ${storedPrice.sql})${setResources}${setMaterials}${setHerbs}${setGems.sql}${trophyGain.sql},
            time_points = time_points + ?, hp = ?, hp_at = ?, met = ?, quests = CASE WHEN quests = ? THEN ? ELSE quests END${potionsChanged ? ', potions = ?' : ''}${event ? ', event_test = NULL' : ''}${eventBuffs ? ', buffs = ?' : ''}${eventPoints > 0 ? ', bonus_points = bonus_points + ?' : ''}${settlementAfter ? ', settlement = ?' : ''}${fortressAfter ? ', fortress = ?' : ''}${winterGain.sql},
            version = version + 1
          WHERE id = ?`,
@@ -1760,6 +1766,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
         ...left.flatMap(([key, count]) => [resourcePath(key), resourcePath(key), count]),
         ...storedHerbs.flatMap(([id, count]) => [resourcePath(id), resourcePath(id), count]),
         ...setGems.binds,
+        ...trophyGain.binds,
         applied.timePoints,
         hp,
         activity.ends_at,

@@ -24,9 +24,10 @@ import {
   trialHallFights,
   trialHallOf,
   trialTarget,
+  fightsBeaten,
 } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
-import { characterView, engineCharacter, equippedItems, loadPlayer, questsNow, requireNotExploring, requirePlayer, trophiesFor } from './characters.js';
+import { characterView, engineCharacter, equippedItems, loadPlayer, questsNow, requireNotExploring, requirePlayer, trophiesFor, trophiesWon } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { trialProgress } from './guild-trials.js';
@@ -126,6 +127,9 @@ export async function enterTrialHall(context) {
     resultText: hunt.hall.text,
     hall: { areaId: area.id, areaName: area.name, won, fights: hunt.hall.fights },
   };
+  // The trophies of the creatures beaten (#343).
+  const trophyGain = trophiesWon(row, fightsBeaten(hunt.fights, content()), `${seed}:${row.id}`);
+  if (trophyGain.line) report.system = [...report.system, trophyGain.line];
   const summary = {
     hall: { areaName: area.name, won },
     areaName: report.areaName,
@@ -167,7 +171,7 @@ export async function enterTrialHall(context) {
       .bind(row.id, `${row.id}:trial-hall:${seed}`, 'trial-hall', now, JSON.stringify(summary), JSON.stringify(report)),
     db
       .prepare(
-        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ?)${setMaterials},
+        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ?)${setMaterials}${trophyGain.sql},
            time_points = time_points + ?, met = ?, potions = ?, quests = CASE WHEN quests = ? THEN ? ELSE quests END, trial_hall = ?${healed !== null ? ', hp = ?, hp_at = ?' : ''},
            version = version + 1
          WHERE id = ?`,
@@ -179,6 +183,7 @@ export async function enterTrialHall(context) {
         applied.classXp,
         hunt.gold,
         ...found.flatMap(([key, count]) => [path(key), path(key), count]),
+        ...trophyGain.binds,
         applied.timePoints,
         JSON.stringify(met),
         JSON.stringify(potions),

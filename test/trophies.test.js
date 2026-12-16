@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { encyclopediaView, heldTrophies, trophyBook, trophyDiscoveries, trophyFamilies, trophyKey } from '../src/engine/index.js';
+import { createRng, encyclopediaView, fightsBeaten, heldTrophies, trophiesWonLine, trophyBook, trophyDiscoveries, trophyDrops, trophyFamilies, trophyKey } from '../src/engine/index.js';
+import { rngOf } from '../src/engine/rng.js';
 import { content } from './helpers/content.js';
 
 // The trophies of the creatures (#343): one for each creature, kept in the
@@ -74,5 +75,62 @@ describe('trophies', () => {
     assert.equal(view.trophies.all, creatures.length);
     assert.ok(view.trophies.chests.length > 0);
     assert.ok(content.encyclopedia.tabs.some((tab) => tab.id === 'trophies'));
+  });
+});
+
+// How trophies fall (#343, 1870 A): 1 in 20 for each creature beaten, for
+// sure of an elite, a champion and a wanted poster's target, only those not
+// held yet, each once.
+describe('trophies won in fights', () => {
+  const ordinary = content.trophies.map((trophy) => trophy.monster).filter((id) => !content.monstersById[id].elite && !content.monstersById[id].champion);
+  const elite = content.trophies.map((trophy) => trophy.monster).find((id) => content.monstersById[id].elite);
+  const champion = content.trophies.map((trophy) => trophy.monster).find((id) => content.monstersById[id].champion);
+  const never = rngOf(() => 0.999);
+  const always = rngOf(() => 0);
+
+  test('an elite, a champion and a wanted target always leave their trophies, others by chance', () => {
+    const beaten = [{ monsterId: ordinary[0] }, { monsterId: elite, sure: true }, { monsterId: champion, sure: true }, { monsterId: ordinary[1], sure: true }];
+    assert.deepEqual(trophyDrops(beaten, {}, never, content), [elite, champion, ordinary[1]]);
+    assert.deepEqual(trophyDrops(beaten, {}, always, content), [ordinary[0], elite, champion, ordinary[1]]);
+  });
+
+  test('a trophy held does not fall again, nor one twice, nor one of a creature without a trophy', () => {
+    const held = trophyDiscoveries([elite], content);
+    const beaten = [{ monsterId: elite, sure: true }, { monsterId: ordinary[0] }, { monsterId: ordinary[0] }, { monsterId: 'no-such-creature', sure: true }];
+    assert.deepEqual(trophyDrops(beaten, held, always, content), [ordinary[0]]);
+  });
+
+  test('each creature beaten has the chance of the balance', () => {
+    const rng = createRng('trophy-chance');
+    const tries = 20000;
+    let won = 0;
+    for (let i = 0; i < tries; i += 1) won += trophyDrops([{ monsterId: ordinary[0] }], {}, rng, content).length;
+    const chance = content.balance.rewards.trophyChance;
+    assert.ok(Math.abs(won / tries - chance) < chance * 0.15, `${won / tries}`);
+  });
+
+  test('only won fights count, the elite of a floor for sure but not its company, no people of an event', () => {
+    const foe = Object.keys(content.eventFoesById)[0];
+    const fights = [
+      { won: true, elite: true, enemies: [{ monsterId: elite }, { monsterId: ordinary[0] }] },
+      { won: false, enemies: [{ monsterId: ordinary[1] }] },
+      { won: true, wanted: true, enemies: [{ monsterId: ordinary[2] }] },
+      { won: true, enemies: [{ monsterId: foe }, { monsterId: champion }] },
+    ];
+    assert.deepEqual(fightsBeaten(fights, content), [
+      { monsterId: elite, sure: true },
+      { monsterId: ordinary[0], sure: false },
+      { monsterId: ordinary[2], sure: true },
+      { monsterId: champion, sure: true },
+    ]);
+  });
+
+  test("the report's line names the trophies won", () => {
+    assert.equal(trophiesWonLine([], content), null);
+    const one = trophiesWonLine([elite], content);
+    assert.ok(one?.includes(content.trophyByMonster[elite].name), one ?? '');
+    const two = trophiesWonLine([elite, champion], content);
+    assert.ok(two?.includes(`${content.trophyByMonster[elite].name}, ${content.trophyByMonster[champion].name}`), two ?? '');
+    assert.notEqual(one?.split(':')[0], two?.split(':')[0]);
   });
 });

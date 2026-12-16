@@ -32,8 +32,10 @@ import {
   heldTrophies,
   keptFamilyTrophies,
   trophyDiscoveries,
+  trophyDrops,
   trophyFamilies,
   trophyHallBonuses,
+  trophiesWonLine,
   fortressReady,
   fortressStands,
   buildingTop,
@@ -960,6 +962,22 @@ export function blessingAfter(row, taken, used) {
 export function trophiesFor(player, now, ids) {
   const discovered = JSON.parse(player.row.discovered ?? '{}');
   return trophyHallBonuses(campLevels(player.buildings, now, content()), heldTrophies(discovered, content()), content(), ids);
+}
+
+// The trophies the character wins of the creatures it beat (#343, 1870 A;
+// `beaten` as trophyDrops takes them, none of a lost or forfeited run), by
+// the drawing seeded with `seed`: the creatures, the report's line (null
+// for none) and the record's update, one bind however many fell (D1 takes
+// up to 100 binds a statement). They join the record as it is when the
+// statement runs, so nothing written meanwhile is undone.
+export function trophiesWon(row, beaten, seed) {
+  const won = trophyDrops(beaten, JSON.parse(row.discovered ?? '{}'), createRng(`${seed}:trophies`), content());
+  return {
+    won,
+    line: trophiesWonLine(won, content()),
+    sql: won.length > 0 ? ", discovered = json_patch(COALESCE(discovered, '{}'), ?)" : '',
+    binds: won.length > 0 ? [JSON.stringify(trophyDiscoveries(won, content()))] : [],
+  };
 }
 
 // The Sala trofeów's wall as its screen shows it (#343): the trophies held

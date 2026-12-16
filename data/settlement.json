@@ -1307,7 +1307,7 @@
         "Stąd od dawna nikt nie wrócił żywy. Z listu gończego: {enemies}."
       ],
       "won": ["[Poszukiwana pokonana|Poszukiwany pokonany]. Nagroda czeka u sołtysa."],
-      "trophy": ["Trofeum: {material}."],
+      "trophy": ["Za list gończy: {material}."],
       "loot": ["W jukach wyjętego spod prawa: {item}."]
     }
   },
