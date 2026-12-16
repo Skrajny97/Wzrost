@@ -3397,6 +3397,15 @@ Autor przy filmie 1895 (żubr): „Dopiero dzięki temu filmikowi zobaczyłem, �
 5. **Od nowa w PixelLab (19 jeźdźców).** Wskazani przez autora: Gladiator (mężczyzna), Berserker i Berserkerka, Arcykapłan i Arcykapłanka, Strój Leśnego Pana (obie płcie), Płaszcz Nocnego Kruka (kobieta) i Szaty Świtu (obie płcie). Wytypowani przy przeglądzie wszystkich 200 jeźdźców na Rumaku: Nocny Tancerz (obie płcie, biegną zamiast siedzieć), Gladiator (kobieta, kuca jak mężczyzna) oraz pierwsza forma Wojownika, Łucznika i Cienia (mężczyźni kucają z kolanem wysoko, a kobiety idą razem z nimi, żeby para wyglądała tak samo). Każdy ma w `art/prompts.json` (rodzaj `walk-starts`) wpis `rider6-<wygląd>`: przyjęty portret postaci jako wzór wyglądu i makieta jako wzór pozy, wielkości i miejsca, bez obrazka stylu, jedno wywołanie (4 wersje) na jeźdźca. Na stronę ocen idą dwie najlepsze wersje każdego.
 6. **Na później.** Nowy jeździec powstaje w PixelLab z przyjętego portretu i makiety jeźdźca (wpis `rider6-…`). Potem jego wiersz oka i podeszwy trafia do `tools/rider-size.json`, a `python3 tools/rider-size.py --write` daje mu skalę (zasada w CLAUDE.md).
 
+## Wszyscy jeźdźcy na makiecie (#410, 16.12.2026)
+
+Autor po ocenach 1896–1915: „poza tymi jeźdźcami sprawdź wszystkich, których nie robiliśmy w oparciu o makietę i zrób ich od nowa tą makietą właśnie, bo będą odstawać”.
+
+1. **Kogo.** Na makiecie jeźdźca (#409) powstało dotąd 19 jeźdźców. Pozostałych 171 wyglądów (wszystkie formy klas i skórki) idzie od nowa w PixelLab, wpisami `rider6-<wygląd>` jak w #409: przyjęty portret jako wzór wyglądu i makieta jako wzór pozy, wielkości i miejsca, bez obrazka stylu, jedno wywołanie (4 wersje) na jeźdźca. Dwie najlepsze wersje każdego trafiają na stronę ocen jako wybór 1/2.
+2. **Towarzysze zostają.** Ich 10 jeźdźców (1560–1569) to wzór, z którego jest makieta, więc siedzą tak jak ona.
+3. **Opis wyglądu** każdego jeźdźca jest wzięty z polecenia klatki startowej chodu albo starego jeźdźca tej postaci, bez broni, tarczy, kostura, księgi, kołczana i wszystkiego, co postać trzyma albo nosi na plecach: jeździec ma w rękach tylko wodze, jak przyjęci jeźdźcy z #409.
+4. **Berserker i Berserkerka** (1906, 1907: „nie siedzi całkiem bokiem”, „nie trzyma lejców i nie siedzi bokiem”) dostają trzeci wzór: przyjętego jeźdźca o podobnej sylwetce (Gladiator 1903 wersja 1 dla mężczyzny, Wojowniczka 1896 wersja 2 dla kobiety, `art/references/riders/pose-rider-*.png`), tylko jako wzór siedzenia i trzymania wodzy.
+
 ## Chowańce Kot i Pies (#406, 2102–2103, 17.12.2026, od 0.7.91)
 
 Autor 16.12.2026: „kolejne zadanie w kolejce to będzie stworzenie kolejnych dwóch chowańców - kota i psa”. Oba przyjęte na stronie ocen 17.12.2026 bez uwag (2102, 2103).
