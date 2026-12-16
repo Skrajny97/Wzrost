@@ -17332,6 +17332,512 @@ button.farm-plot {
 }
 
 
+/* The Jednoręki bandyta (casino.js, bandit-machine.js, #350): the machine
+   beside its controls on a computer, above them on a phone. The machine is
+   drawn by code around the PixelLab crest, lever and tray, and grows and
+   shrinks as one with its width (cqw): a gold cabinet with rivets, a crimson
+   face, the window of three ivory reels shaded as cylinders with the lines'
+   numbers at its sides, lit for the lines played, and the paytable on dark
+   glass under it; the lever at the right, the tray below. A spin pulls the
+   lever down about its hub; a winning line is drawn in gold across the
+   window, its pictures pulse and coins fall into the tray; a big win flashes
+   the machine. */
+.casino-bandit {
+  container: bandit-card / inline-size;
+}
+
+.bandit-layout {
+  display: grid;
+  gap: 16px;
+}
+
+@container bandit-card (min-width: 600px) {
+  .bandit-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+  }
+}
+
+.bandit-controls {
+  min-width: 0;
+}
+
+.bandit {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bandit img {
+  image-rendering: pixelated;
+}
+
+.bandit-crest {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: 62cqw;
+  height: auto;
+  margin: 0 0 -4.5cqw 13.5cqw;
+  filter: drop-shadow(0 1cqw 1cqw rgba(0, 0, 0, 0.55));
+}
+
+.bandit-cabinet {
+  position: relative;
+  margin-right: 11cqw;
+  padding: 3.2cqw;
+  border-radius: 4.5cqw 4.5cqw 3cqw 3cqw;
+  background:
+    radial-gradient(circle at 2.1cqw 2.1cqw, #fff4c8 0 0.55cqw, #7a4f1c 0.7cqw, transparent 0.95cqw),
+    radial-gradient(circle at calc(100% - 2.1cqw) 2.1cqw, #fff4c8 0 0.55cqw, #7a4f1c 0.7cqw, transparent 0.95cqw),
+    radial-gradient(circle at 2.1cqw calc(100% - 2.1cqw), #fff4c8 0 0.55cqw, #7a4f1c 0.7cqw, transparent 0.95cqw),
+    radial-gradient(circle at calc(100% - 2.1cqw) calc(100% - 2.1cqw), #fff4c8 0 0.55cqw, #7a4f1c 0.7cqw, transparent 0.95cqw),
+    linear-gradient(180deg, #f8de8f 0%, #d9a748 16%, #b07a2c 52%, #82531d 100%);
+  box-shadow:
+    inset 0 0 0 0.5cqw rgba(255, 240, 180, 0.4),
+    inset 0 -1.2cqw 2cqw rgba(60, 30, 5, 0.45),
+    0 2.5cqw 5cqw rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.4s;
+}
+
+.bandit--won .bandit-cabinet {
+  box-shadow:
+    inset 0 0 0 0.5cqw rgba(255, 240, 180, 0.55),
+    inset 0 -1.2cqw 2cqw rgba(60, 30, 5, 0.45),
+    0 0 4cqw rgba(255, 205, 90, 0.55),
+    0 2.5cqw 5cqw rgba(0, 0, 0, 0.6);
+}
+
+.bandit-face {
+  display: grid;
+  gap: 2.4cqw;
+  padding: 2.4cqw 1.8cqw;
+  border-radius: 2.6cqw;
+  background: radial-gradient(130% 85% at 50% 0%, #8e1d26 0%, #5e0e15 55%, #3a060b 100%);
+  box-shadow:
+    inset 0 0 0 0.5cqw #2a0407,
+    inset 0 0.9cqw 1.8cqw rgba(0, 0, 0, 0.55);
+}
+
+.bandit-window {
+  display: grid;
+  grid-template-columns: 6.4cqw minmax(0, 1fr) 6.4cqw;
+  gap: 1cqw;
+}
+
+.bandit-reels {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1cqw;
+  padding: 1.1cqw;
+  border-radius: 1.8cqw;
+  background: #1b0b05;
+  box-shadow:
+    inset 0 0 0 0.5cqw #d2a14a,
+    inset 0 0 0 0.9cqw #3b2209,
+    0 0 0 0.35cqw rgba(0, 0, 0, 0.55);
+}
+
+.bandit--spinning .bandit-reels {
+  cursor: pointer;
+}
+
+.bandit-reel {
+  position: relative;
+  aspect-ratio: 1 / 3;
+  overflow: hidden;
+  border-radius: 1cqw;
+  background: linear-gradient(90deg, #c9b483 0%, #efe2bf 26%, #f8efd5 50%, #efe2bf 74%, #c9b483 100%);
+}
+
+/* The reel's cylinder: darker toward its top and bottom. */
+.bandit-reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(48, 18, 4, 0.6) 0%, rgba(48, 18, 4, 0) 24%, rgba(48, 18, 4, 0) 76%, rgba(48, 18, 4, 0.6) 100%);
+}
+
+.bandit-strip {
+  display: grid;
+  will-change: transform;
+}
+
+.bandit-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+
+.bandit-cell .sprite {
+  width: 82%;
+  height: auto;
+}
+
+.bandit-cell--win {
+  background: radial-gradient(circle, rgba(255, 214, 102, 0.6) 0%, rgba(255, 214, 102, 0) 70%);
+  animation: bandit-pulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes bandit-pulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.bandit-lines {
+  position: absolute;
+  inset: 1.1cqw;
+  width: calc(100% - 2.2cqw);
+  height: calc(100% - 2.2cqw);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bandit-line {
+  fill: none;
+  stroke: #ffd766;
+  stroke-width: 4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px rgba(255, 190, 60, 0.95));
+  opacity: 0;
+  animation: bandit-line 0.5s ease-out forwards;
+}
+
+@keyframes bandit-line {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+/* The lines' numbers: dark while not played, gold while played, and
+   pulsing for a winning line. */
+.bandit-marks {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  padding-block: 1.1cqw;
+}
+
+.bandit-mark-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9cqw;
+}
+
+.bandit-mark {
+  display: grid;
+  place-items: center;
+  width: 5.8cqw;
+  height: 5.8cqw;
+  border-radius: 50%;
+  background: #3d200d;
+  box-shadow: inset 0 0 0 0.35cqw #6b4419;
+  color: rgba(255, 222, 150, 0.4);
+  font-family: var(--font-system);
+  font-size: max(9px, 3.4cqw);
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+
+.bandit-mark--on {
+  background: radial-gradient(circle at 35% 30%, #fff3bf 0%, #e3ab40 58%, #9a6318 100%);
+  box-shadow:
+    inset 0 0 0 0.35cqw #fff0b0,
+    0 0 1.2cqw rgba(255, 210, 100, 0.55);
+  color: #3b1f05;
+}
+
+.bandit-mark--win {
+  animation: bandit-mark 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes bandit-mark {
+  to {
+    transform: scale(1.25);
+    box-shadow:
+      inset 0 0 0 0.35cqw #fff0b0,
+      0 0 2.4cqw rgba(255, 220, 120, 0.95);
+  }
+}
+
+/* The paytable on the glass under the window: the pictures from the best,
+   each with its multiplier, the wild in a gold ring. */
+.bandit-pays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.8cqw;
+  padding: 1.5cqw 1.2cqw 1.3cqw;
+  border-radius: 1.8cqw;
+  background: linear-gradient(180deg, rgba(18, 5, 3, 0.9), rgba(44, 10, 8, 0.9));
+  box-shadow:
+    inset 0 0 0 0.4cqw #b98a36,
+    inset 0 0 2.4cqw rgba(255, 200, 120, 0.12);
+}
+
+.bandit-pay {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.5cqw;
+  min-width: 0;
+  padding: 0.5cqw 0;
+  border-radius: 1cqw;
+}
+
+.bandit-pay .sprite {
+  width: 100%;
+  max-width: 9cqw;
+  height: auto;
+}
+
+.bandit-pay span {
+  color: #ffd766;
+  font-family: var(--font-system);
+  font-size: clamp(9px, 3.1cqw, 14px);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bandit-pay--wild {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 214, 102, 0.35), rgba(255, 214, 102, 0) 70%);
+  box-shadow: inset 0 0 0 0.3cqw rgba(255, 214, 102, 0.75);
+}
+
+/* The lever at the cabinet's right, its axle into the cabinet's side: the
+   rod and ball turn down about the hub's middle, the hub stays. */
+.bandit-lever {
+  position: absolute;
+  z-index: 3;
+  left: 88cqw;
+  top: 33cqw;
+  width: 12cqw;
+  aspect-ratio: 70 / 158;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bandit-lever img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0.6cqw 0.8cqw 0.8cqw rgba(0, 0, 0, 0.5));
+}
+
+.bandit-lever-rod {
+  z-index: 2;
+}
+
+.bandit-lever--pull .bandit-lever-rod {
+  animation: bandit-pull 0.75s ease-in-out;
+}
+
+@keyframes bandit-pull {
+  0% {
+    transform: perspective(240px) rotateX(0deg);
+  }
+  28% {
+    transform: perspective(240px) rotateX(-64deg);
+  }
+  50% {
+    transform: perspective(240px) rotateX(-64deg);
+  }
+  78% {
+    transform: perspective(240px) rotateX(8deg);
+  }
+  100% {
+    transform: perspective(240px) rotateX(0deg);
+  }
+}
+
+.bandit-tray {
+  position: relative;
+  z-index: 1;
+  width: 60cqw;
+  margin: -3.5cqw 0 0 14.5cqw;
+}
+
+.bandit-tray > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1.2cqw 1.2cqw rgba(0, 0, 0, 0.5));
+}
+
+.bandit-coins {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bandit-coin {
+  position: absolute;
+  left: calc(50% + var(--x, 0%));
+  top: 4%;
+  opacity: 0;
+  animation: bandit-coin 0.8s cubic-bezier(0.45, 0, 0.85, 0.55) forwards;
+}
+
+.bandit-coin .sprite,
+.bandit-coin svg {
+  width: 4.4cqw;
+  height: 4.4cqw;
+}
+
+@keyframes bandit-coin {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -4cqw) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 14cqw) rotate(220deg);
+  }
+}
+
+.bandit-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 236, 160, 0.85) 0%, rgba(255, 200, 80, 0) 72%);
+}
+
+.bandit--big .bandit-flash {
+  animation: bandit-flash 1.2s ease-out 2;
+}
+
+@keyframes bandit-flash {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The spin's win on a plate over the tray (bandit-machine.js), in sight on
+   a phone where the result's words lie under the controls: it springs up
+   at the spin's end and stays till the next; for a big win larger, and it
+   glows three times. */
+.bandit-plate {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  z-index: 2;
+  margin: 0;
+  padding: 0.6cqw 3cqw;
+  border: 0.5cqw solid #d9a748;
+  border-radius: 2cqw;
+  background: linear-gradient(180deg, #4a2d12 0%, #22140a 100%);
+  box-shadow:
+    0 0 0 0.3cqw rgba(0, 0, 0, 0.55),
+    0 1cqw 2cqw rgba(0, 0, 0, 0.5);
+  color: #ffe08a;
+  font-size: 5cqw;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 0.3cqw 0 rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  pointer-events: none;
+}
+
+.bandit-plate--on {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  animation: bandit-plate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bandit-plate--big {
+  border-color: #f8de8f;
+  color: #fff1b8;
+  font-size: 6.4cqw;
+  animation:
+    bandit-plate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    bandit-plate-glow 1.2s ease-in-out 0.45s 3;
+}
+
+@keyframes bandit-plate {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes bandit-plate-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0.3cqw rgba(0, 0, 0, 0.55),
+      0 1cqw 2cqw rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 0 0 0.3cqw rgba(0, 0, 0, 0.55),
+      0 0 5cqw rgba(255, 214, 102, 0.9);
+  }
+}
+
+/* Without the game's animations the lines and pictures stand still. */
+.calm .bandit-cell--win,
+.calm .bandit-mark--win,
+.calm .bandit--big .bandit-flash,
+.calm .bandit-plate--on {
+  animation: none;
+}
+
+.calm .bandit-line {
+  animation: none;
+  opacity: 0.95;
+}
+
 /* Talia Systemu, the Salon Gier's third tab (src/client/cards.js; 871–877).
    Szczęsny's table on the Salon's picture, as the Arena's plaque on its own:
    his bust and words, the day's staked matches on a gold-edged plaque. A

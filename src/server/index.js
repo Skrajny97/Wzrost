@@ -141,7 +141,7 @@ import {
   tutorialTests,
 } from './testing.js';
 import { buyScrolls, raiseAtForge } from './forge.js';
-import { buyTicket, drawLotteries, getCasino, spinCasinoWheel } from './casino.js';
+import { buyTicket, drawLotteries, getCasino, spinCasinoBandit, spinCasinoWheel } from './casino.js';
 import { buyPack, getCards, getDecks, nameDeck, openFoundPack, playCardTurn, quickCards, redrawCards, saveDeck, startMatch, surrenderCards, takeStarter, useDeck } from './cards.js';
 import { answerDuel, challengeDuel, duelOffer, duelRedrawReserve, duelTurn, readDuel, surrenderDuelMatch, withdrawDuel, withoutDuel } from './card-duel.js';
 import { enterTrialHall } from './trial-hall.js';
@@ -441,7 +441,8 @@ const routes = [
   ['POST', '/api/settlement/stars', ascendAtEnchantress],
   ['POST', '/api/settlement/forge/scrolls', buyScrolls],
   ['POST', '/api/settlement/forge/raise', raiseAtForge],
-  // The Salon Gier: the Loteria and the Koło Fortuny (casino.js).
+  // The Salon Gier: the Loteria, the Koło Fortuny and the Jednoręki bandyta
+  // (casino.js).
   ['GET', '/api/settlement/casino', getCasino],
   ['POST', '/api/settlement/trial-hall', enterTrialHall],
   // The Arena: fights with other players' characters (pvp-arena.js, 762 A).
@@ -472,6 +473,7 @@ const routes = [
   ['POST', '/api/cards/arena/claim', claimCardArenaReward],
   ['POST', '/api/settlement/casino/ticket', buyTicket],
   ['POST', '/api/settlement/casino/spin', spinCasinoWheel],
+  ['POST', '/api/settlement/casino/bandit', spinCasinoBandit],
   // Talia Systemu, the Salon Gier's card game (cards.js; 871–877), where
   // CARDS is on.
   ['GET', '/api/cards', getCards],

@@ -11,11 +11,13 @@
 // 'Jak to działa?'"):
 // the Loteria, with today's pot, the choice of the ticket ×1, ×10 or ×100
 // (1453 A) and the ticket of the day, and the last draw,
-// and the Koło Fortuny, with the stake, stepping through the day's stakes,
+// the Koło Fortuny, with the stake, stepping through the day's stakes,
 // the chances at the stake, the spin and the day's one pool, the same at
 // every stake (the author on 4.11.2026: "Ma jedną pulę codziennie losowaną
-// niezależnie od stawki"). The rules wait under "Jak to
-// działa?". The words are the data's (data/settlement.json, casino.texts).
+// niezależnie od stawki"), and the Jednoręki bandyta (#350), its machine
+// (bandit-machine.js) over the number of lines and the stake per line.
+// The rules wait under "Jak to działa?". The words are the data's
+// (data/settlement.json, casino.texts).
 //
 // The games happen on the screen too (the author: "Trzeba zrobić animację
 // jeszcze do koła fortuny wyświetlającą się na ekranie i do kupowania losu,
@@ -38,6 +40,8 @@ import { call, serverNow, state } from './state.js';
 import { guildTag, howItWorks, systemPanel, toast, withButton } from './ui.js';
 import { itemEntry, stackButton } from './screens/market.js';
 import { mountCards } from './cards.js';
+import { banditMachine } from './bandit-machine.js';
+import { glideIntoSight } from './fx-kit.js';
 import { squareDoors } from './square-doors.js';
 
 // The Salon's board and the Karty's, by their addresses.
@@ -196,6 +200,15 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   let asked = 0;
   // The last spin, for its words over the pool: { win, text, words }.
   let result = null;
+  // The Jednoręki bandyta (#350): the stake per line and the number of
+  // lines chosen, kept while the panel redraws, at first the lowest, so a
+  // tap never stakes more unasked (as the Loteria's ticket); its machine,
+  // made once and kept; its last spin's words; and whether its reels run.
+  let banditStake = null;
+  let banditLines = null;
+  let machine = null;
+  let banditResult = null;
+  let spinning = false;
   const opened = new Set();
   // Whether today's players are unfolded, kept while the panel redraws.
   let playersOpen = false;
@@ -206,6 +219,8 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     casino = answer.casino;
     if (!casino.wheel.stakes.includes(stake)) stake = casino.wheel.stake;
     if (!casino.lottery.multipliers.some((one) => one.multiplier === multiplier)) multiplier = casino.lottery.multipliers[0].multiplier;
+    if (!casino.bandit.stakes.includes(banditStake)) banditStake = casino.bandit.stakes[0];
+    if (!casino.bandit.lineChoices.includes(banditLines)) banditLines = casino.bandit.lineChoices[0];
   }
 
   async function load() {
@@ -248,14 +263,14 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
 
   // The board (#354): the Loteria, the Koło Fortuny with a dot while the
   // day's free spin waits, Talia Systemu's Karty (876 A) where the game has
-  // them, and the Jednoręki bandyta, grey until it opens (#350).
+  // them, and the Jednoręki bandyta (#350).
   function board() {
-    const { lottery, wheel, texts } = casino;
+    const { lottery, wheel, bandit, texts } = casino;
     const doors = [
       { id: 'lottery', art: 'casino-lottery', name: lottery.name, hash: `${BOARD}/lottery` },
       { id: 'wheel', art: 'casino-wheel', name: wheel.name, hash: `${BOARD}/wheel`, dot: wheel.left > 0 && wheel.free ? texts.wheelFree : null },
       casino.cards && { id: 'cards', art: 'casino-cards', name: t('Karty'), hash: CARDS_BOARD },
-      { id: 'bandit', art: 'casino-bandit', name: t('Jednoręki bandyta'), soon: true },
+      { id: 'bandit', art: 'casino-bandit', name: bandit.name, hash: `${BOARD}/bandit` },
     ].filter(Boolean);
     return squareDoors(doors, { label: t('Salon Gier'), guide: 'casino-door', open });
   }
@@ -273,6 +288,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   function pageHeading() {
     if (tab === 'lottery') return heading(casino?.lottery.name ?? t('Loteria'), t('Salon Gier'), BOARD);
     if (tab === 'wheel') return heading(casino?.wheel.name ?? t('Koło Fortuny'), t('Salon Gier'), BOARD);
+    if (tab === 'bandit') return heading(casino?.bandit.name ?? t('Jednoręki bandyta'), t('Salon Gier'), BOARD);
     const page = { play: t('Rozegraj partie'), packs: t('Otwórz pakiety'), deck: t('Ułóż talię') }[sub];
     return page ? heading(page, t('Karty'), CARDS_BOARD) : heading(t('Karty'), t('Salon Gier'), BOARD);
   }
@@ -533,8 +549,174 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     ];
   }
 
+  // Another stake per line or number of lines for the Jednoręki bandyta;
+  // none while its reels run.
+  function chooseBandit({ stake: nextStake = banditStake, lines: nextLines = banditLines }) {
+    if (spinning || nextStake === undefined) return;
+    if (nextStake === banditStake && nextLines === banditLines) return;
+    banditStake = nextStake;
+    banditLines = nextLines;
+    render();
+  }
+
+  // A spin of the Jednoręki bandyta at the stake and lines chosen: the
+  // server spins it, the machine shows the spin, and only then the gold on
+  // the bar and the words below tell how it ended (call's `hold`).
+  async function spinBandit() {
+    if (spinning || !casino) return;
+    const perLine = banditStake;
+    const count = banditLines;
+    if (state.character.gold < perLine * count) {
+      toast(t('Brakuje złota'));
+      return;
+    }
+    spinning = true;
+    banditResult = null;
+    render();
+    // On a phone the controls lie under the machine: the reels brought into
+    // sight with the spin's button, while the server answers.
+    if (motionOn()) glideIntoSight(machine.element.querySelector('.bandit-reels'), { then: document.querySelector('.bandit-spin') });
+    let answer = null;
+    try {
+      answer = await call('POST', '/api/settlement/casino/bandit', { stake: perLine, lines: count, wheelStake: stake }, { hold: true });
+      const { texts, bandit, show } = casino;
+      const { win, total, wins, stops } = answer.bandit;
+      const big = win >= bandit.bigWin * total;
+      await machine.spin(stops, { wins, big, prize: win > 0 ? `+${t('{gold} zł', { gold: formatNumber(win) })}` : null });
+      banditResult = {
+        win: win > 0,
+        text: win > 0 ? say(big ? texts.banditBigWon : texts.banditWon, { win }) : null,
+        words: oneOf(win > 0 ? (big ? texts.banditBig : texts.banditWin) : texts.banditLoss),
+      };
+      if (win > 0) playSound(big ? 'chest' : show.sounds.win);
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      answer?.showCharacter?.();
+      spinning = false;
+      if (answer) apply(answer);
+      else if (!gone) render();
+    }
+  }
+
+  // The Jednoręki bandyta (#350): its machine (bandit-machine.js), the
+  // number of lines side by side, the stake per line with a step either way
+  // and a slider through the stakes at the character's level, what a spin
+  // costs, the spin, the last spin's words, and the rules folded. On a
+  // computer the machine stands beside the rest.
+  function banditCard() {
+    const { texts, bandit, show } = casino;
+    const { stakes, lineChoices } = bandit;
+    const gold = state.character.gold;
+    machine ??= banditMachine(bandit, show, { pull: () => spinBandit() });
+    machine.setLines(banditLines);
+    const at = Math.max(0, stakes.indexOf(banditStake));
+    const stakeText = (value) => say(texts.banditStake, { stake: value });
+    const totalText = (value) => say(texts.banditTotal, { total: value * banditLines });
+    const fill = (index) => `${(index / Math.max(1, stakes.length - 1)) * 100}%`;
+    const label = h('p', { class: 'casino-chance', text: stakeText(banditStake) });
+    const total = h('p', { class: 'casino-odds', text: totalText(banditStake) });
+    // The slider names the stake and the spin's cost under the finger, and
+    // chooses the stake when let go.
+    const slider = h('input', {
+      type: 'range',
+      class: 'duration-slider',
+      min: 0,
+      max: stakes.length - 1,
+      step: 1,
+      value: at,
+      disabled: spinning,
+      'aria-label': t('Stawka na linię'),
+      'aria-valuetext': t('{gold} zł', { gold: formatNumber(banditStake) }),
+      vars: { '--fill': fill(at) },
+      onInput: () => {
+        const index = Number(slider.value);
+        label.textContent = stakeText(stakes[index]);
+        total.textContent = totalText(stakes[index]);
+        slider.style.setProperty('--fill', fill(index));
+        slider.setAttribute('aria-valuetext', t('{gold} zł', { gold: formatNumber(stakes[index]) }));
+      },
+      onChange: () => chooseBandit({ stake: stakes[Number(slider.value)] }),
+    });
+    const stepButton = (sign, text) =>
+      h('button', {
+        type: 'button',
+        class: 'button button--world duration-step',
+        'aria-label': text,
+        text: sign < 0 ? '−' : '+',
+        disabled: spinning || stakes[at + sign] === undefined,
+        onClick: () => chooseBandit({ stake: stakes[at + sign] }),
+      });
+    const lineChoice = h(
+      'div',
+      { class: `segmented${lineChoices.length === 3 ? ' segmented--three' : ''} bandit-line-choice`, role: 'group', 'aria-label': texts.banditLinesPick, 'data-guide': 'casino-bandit-lines' },
+      lineChoices.map((count, index) =>
+        h('button', {
+          type: 'button',
+          class: 'segmented-option',
+          'aria-pressed': String(count === banditLines),
+          disabled: spinning,
+          text: texts.banditLineNames[index] ?? String(count),
+          onClick: () => chooseBandit({ lines: count }),
+        }),
+      ),
+    );
+    const cost = banditStake * banditLines;
+    const short = gold < cost;
+    const wild = bandit.symbols.find((one) => one.wild);
+    return h(
+      'section',
+      { class: 'card casino-game casino-bandit', 'data-guide': 'casino-bandit' },
+      h(
+        'div',
+        { class: 'bandit-layout' },
+        machine.element,
+        h(
+          'div',
+          { class: 'stack bandit-controls' },
+          lineChoice,
+          label,
+          // With one stake at the character's level there is nothing to
+          // step through.
+          stakes.length > 1 && h('div', { class: 'duration-row' }, stepButton(-1, t('Mniejsza stawka')), slider, stepButton(1, t('Większa stawka'))),
+          total,
+          h('button', {
+            type: 'button',
+            class: 'button button--world bandit-spin',
+            'data-guide': 'casino-bandit-spin',
+            text: short ? t('Brakuje złota') : say(texts.banditSpin, { total: cost }),
+            disabled: short || spinning,
+            onClick: () => spinBandit(),
+          }),
+          banditResult &&
+            h(
+              'div',
+              { class: `casino-result${banditResult.win ? ' casino-result--win' : ''}`, role: 'status' },
+              h('p', { class: 'settlement-greeting', text: t('„{line}”', { line: banditResult.words }) }),
+              banditResult.text && h('p', { class: 'casino-result-text', text: banditResult.text }),
+            ),
+          howItWorks(null, [
+            texts.banditAbout,
+            texts.banditLinesAbout,
+            texts.banditPaysAbout,
+            wild && say(texts.banditWildAbout, { name: wild.name }),
+            say(texts.banditOdds, { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) }),
+            texts.banditStakeAbout,
+          ].filter(Boolean)),
+        ),
+      ),
+    );
+  }
+
   function render() {
     clearTimeout(timer);
+    // Where the page stands, read before the redraw and kept after it
+    // (#350): while the new panel is built the bandit's machine, kept
+    // between redraws, has left the page, and a tapped button going with
+    // the old panel makes the browser measure the page short for a moment
+    // and take it back to its top, away from the controls under the
+    // machine.
+    const y = window.scrollY;
     // The Karty where the game has them not: the board instead.
     if (tab === 'cards' && casino && !casino.cards) {
       location.replace(BOARD);
@@ -555,8 +737,11 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
             ? lotteryCard()
             : tab === 'wheel'
               ? wheelCard()
-              : board();
+              : tab === 'bandit'
+                ? banditCard()
+                : board();
     holder.replaceChildren(h('div', { class: 'stack' }, top, body));
+    if (window.scrollY !== y) window.scrollTo(0, y);
     if (!casino) return;
     // At midnight the draw comes and the pools are new: the Salon is asked
     // again then.

@@ -445,8 +445,8 @@
     "casino": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Salon Gier (prośba autora z 3.11.2026, odpowiedzi 523–526; src/engine/casino.js): gospodarz (resident) prowadzi Loterię (lottery) i Koło Fortuny (wheel). Opis zasad w $comment bloku w data/settlement.json.",
-      "required": ["resident", "relationGain", "lottery", "wheel", "texts"],
+      "description": "Salon Gier (prośba autora z 3.11.2026, odpowiedzi 523–526; src/engine/casino.js): gospodarz (resident) prowadzi Loterię (lottery), Koło Fortuny (wheel) i Jednorękiego bandytę (bandit). Opis zasad w $comment bloku w data/settlement.json.",
+      "required": ["resident", "relationGain", "lottery", "wheel", "bandit", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "resident": { "type": "string", "description": "Gospodarz Salonu: id mieszkańca, przy którym rośnie relacja o relationGain za każdy los Loterii." },
@@ -516,10 +516,50 @@
             "mythicChance": { "type": "number", "minimum": 0, "maximum": 1 }
           }
         },
+        "bandit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "symbols", "reels", "lines", "lineChoices", "stakes", "bigWin"],
+          "description": "Jednoręki bandyta (#350; src/engine/bandit.js): trzy bębny z wizerunkami stworów, linie do wyboru, stawka na linię do złota z godziny wypraw.",
+          "properties": {
+            "$comment": { "type": "string" },
+            "name": { "type": "string", "minLength": 1 },
+            "symbols": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["monster", "pays"],
+                "properties": {
+                  "monster": { "type": "string", "description": "Stwór z data/monsters.json, którego wizerunek jest na bębnach." },
+                  "pays": { "type": "integer", "minimum": 1, "description": "Ile razy stawkę linii zgarnia linia trzech takich wizerunków." },
+                  "wild": { "type": "boolean", "description": "Zastępuje każdy inny wizerunek; trzy na linii to jego własna wygrana." }
+                }
+              }
+            },
+            "reels": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "type": "array", "minItems": 3, "items": { "type": "string" } },
+              "description": "Taśmy trzech bębnów: wizerunki (monster z symbols) w kolejności na bębnie."
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "integer", "minimum": 0, "maximum": 2 } },
+              "description": "Linie w kolejności grania: rząd na każdym bębnie (0 górny, 1 środkowy, 2 dolny)."
+            },
+            "lineChoices": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 }, "description": "Na ilu pierwszych liniach można grać." },
+            "stakes": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 }, "description": "Stawki na linię, od najniższej." },
+            "bigWin": { "type": "number", "minimum": 1, "description": "Wygrana co najmniej tyle razy większa od całej stawki to wielka wygrana na ekranie." }
+          }
+        },
         "show": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["wheel", "lottery", "sounds"],
+          "required": ["wheel", "lottery", "bandit", "sounds"],
           "description": "Gry Salonu na ekranie: Koło Fortuny kręcące się pod strzałką i los wpadający do bębna Loterii.",
           "properties": {
             "$comment": { "type": "string" },
@@ -547,6 +587,21 @@
                 "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 }
               }
             },
+            "bandit": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["crest", "lever", "pivot", "hub", "tray", "seconds", "stagger", "spin"],
+              "properties": {
+                "crest": { "type": "string" },
+                "lever": { "type": "string" },
+                "tray": { "type": "string" },
+                "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "description": "Po ilu sekundach staje pierwszy bęben." },
+                "stagger": { "type": "number", "minimum": 0, "maximum": 5, "description": "O ile sekund później staje każdy kolejny bęben." },
+                "spin": { "type": "integer", "minimum": 3, "description": "Ile wizerunków przewija bęben, zanim stanie." },
+                "pivot": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Środek tarczy dźwigni w pikselach obrazka: wokół niego drążek opada przy pociągnięciu." },
+                "hub": { "type": "number", "minimum": 0, "description": "Wiersz obrazka dźwigni, od którego w dół jest tarcza, która się nie rusza." }
+              }
+            },
             "sounds": {
               "type": "object",
               "additionalProperties": false,
@@ -558,7 +613,7 @@
         "texts": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["lotteryAbout", "lotteryMultipliersAbout", "lotteryToday", "lotteryPick", "lotteryTicket", "lotteryWin", "lotteryBuy", "lotteryHas", "lotteryHasWin", "lotteryBought", "lotteryYesterday", "lotteryEarlier", "lotteryMine", "lotteryNone", "lotteryPlayers", "announce", "announceMultiplied", "wheelAbout", "wheelPool", "wheelPoolAbout", "wheelStake", "wheelSpin", "wheelFree", "wheelFreeAbout", "wheelGoneFree", "lostFree", "wheelEmpty", "wheelOdds", "wheelGone", "wheelWon", "wheelBag", "won", "lost", "win", "loss", "lossFree"],
+          "required": ["lotteryAbout", "lotteryMultipliersAbout", "lotteryToday", "lotteryPick", "lotteryTicket", "lotteryWin", "lotteryBuy", "lotteryHas", "lotteryHasWin", "lotteryBought", "lotteryYesterday", "lotteryEarlier", "lotteryMine", "lotteryNone", "lotteryPlayers", "announce", "announceMultiplied", "wheelAbout", "wheelPool", "wheelPoolAbout", "wheelStake", "wheelSpin", "wheelFree", "wheelFreeAbout", "wheelGoneFree", "lostFree", "wheelEmpty", "wheelOdds", "wheelGone", "wheelWon", "wheelBag", "won", "lost", "win", "loss", "lossFree", "banditStake", "banditLinesPick", "banditLineNames", "banditTotal", "banditSpin", "banditLever", "banditWon", "banditBigWon", "banditPays", "banditPaysAbout", "banditWildAbout", "banditAbout", "banditLinesAbout", "banditOdds", "banditStakeAbout", "banditWin", "banditLoss", "banditBig"],
           "properties": {
             "lotteryAbout": { "type": "string", "minLength": 1 },
             "lotteryMultipliersAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o wyższym losie (1453 A), pod lotteryAbout; {higher} to mnożniki powyżej ×1 („×10 lub ×100”), które wstawia gra." },
@@ -595,7 +650,25 @@
             "lost": { "type": "string", "minLength": 1 },
             "win": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po wygranej." },
             "loss": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po przegranej." },
-            "lossFree": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po przegranym darmowym zakręceniu (bez stawki)." }
+            "lossFree": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po przegranym darmowym zakręceniu (bez stawki)." },
+            "banditStake": { "type": "string", "minLength": 1, "description": "Stawka na linię; {stake} w zł." },
+            "banditLinesPick": { "type": "string", "minLength": 1, "description": "Nazwa wyboru liczby linii (dla czytnika ekranu)." },
+            "banditLineNames": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Nazwy wyborów liczby linii, w kolejności lineChoices." },
+            "banditTotal": { "type": "string", "minLength": 1, "description": "Cała stawka zakręcenia; {total} w zł." },
+            "banditSpin": { "type": "string", "minLength": 1, "description": "Przycisk zakręcenia; {total} to cała stawka." },
+            "banditLever": { "type": "string", "minLength": 1, "description": "Dźwignia automatu (dla czytnika ekranu)." },
+            "banditWon": { "type": "string", "minLength": 1, "description": "Wynik zakręcenia z wygraną; {win} w zł." },
+            "banditBigWon": { "type": "string", "minLength": 1, "description": "Wynik zakręcenia z wielką wygraną (bigWin); {win} w zł." },
+            "banditPays": { "type": "string", "minLength": 1, "description": "Nagłówek tabeli wygranych." },
+            "banditPaysAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o tabeli wygranych." },
+            "banditWildAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o wildzie; {name} to jego stwór." },
+            "banditAbout": { "type": "string", "minLength": 1, "description": "Zasady automatu pod „Jak to działa?”." },
+            "banditLinesAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o liniach." },
+            "banditOdds": { "type": "string", "minLength": 1, "description": "Szansa linii na wygraną ({chance} w %) i średni zwrot ({back} zł ze 100 zł)." },
+            "banditStakeAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o najwyższej stawce." },
+            "banditWin": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po wygranej w automacie." },
+            "banditLoss": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po przegranej w automacie." },
+            "banditBig": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po wielkiej wygranej w automacie." }
           }
         }
       }

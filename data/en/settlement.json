@@ -388,6 +388,9 @@
     "lottery": {
       "name": "Lottery"
     },
+    "bandit": {
+      "name": "One-Armed Bandit"
+    },
     "wheel": {
       "name": "Wheel of Fortune",
       "tiers": {
@@ -452,6 +455,39 @@
       "lossFree": [
         "The Wheel is fickle today. Maybe tomorrow.",
         "That was close. Luck favours the stubborn."
+      ],
+      "banditStake": "Stake per line: {stake} gold",
+      "banditLinesPick": "Lines played",
+      "banditLineNames": [
+        "1 line",
+        "3 lines",
+        "5 lines"
+      ],
+      "banditTotal": "Total per spin: {total} gold",
+      "banditSpin": "Spin ({total} gold)",
+      "banditLever": "Pull the lever",
+      "banditWon": "You win {win} gold.",
+      "banditBigWon": "Big win: {win} gold!",
+      "banditPays": "Paytable",
+      "banditPaysAbout": "Three of the same picture on a line win the line's stake times the number in the table.",
+      "banditWildAbout": "The {name} stands for any other picture, and three on one line win the top prize.",
+      "banditAbout": "Choose your stake per line and how many lines to play, then spin. A line wins when it shows three of the same picture from left to right. A spin costs the stake times the number of lines, and the wins of all lines add up.",
+      "banditLinesAbout": "1 line is the middle row, 3 lines are all three rows, and 5 lines add the two diagonals.",
+      "banditOdds": "A line wins in {chance}% of spins. On average the machine gives back {back} gold of every 100 gold staked.",
+      "banditStakeAbout": "The highest stake per line grows with your level: it is the gold an hour of exploring brings at your level.",
+      "banditWin": [
+        "The coins are pouring into the tray. Congratulations!",
+        "The line matches! That is the kind of spin I like best.",
+        "The bandit is generous today. Take the gold while luck is watching."
+      ],
+      "banditLoss": [
+        "The bandit has to live on something too. Maybe next time.",
+        "That was close. Luck favours the stubborn.",
+        "The reels are fickle today. The stake stays in the machine."
+      ],
+      "banditBig": [
+        "What a win! I have not heard such jingling in here for ages!",
+        "A tray full of gold! Congratulations, that does not happen every day."
       ]
     }
   },
