@@ -109,6 +109,19 @@ export function cardRatingStakes(attackerRating, defenderRating, content) {
  */
 export const deckStrength = (cards, content) => cards.reduce((sum, card) => sum + cardStrength(card.id, card.level, content), 0);
 
+// The rival the next match of „Rozegraj pozostałe partie” goes to (#387,
+// the author, 16.12.2026: „powinno brać tych przeciwników, z którymi gracz
+// ma największe szanse wygrać - liczone od siły talii nie oceny na
+// Arenie”): the one whose deck is the weakest (deckStrength, as the rivals
+// show it), whatever card rating a match with it puts at stake; of equal
+// decks, the lower level, then the lower id. Null with none.
+/**
+ * @template {{ id: number, level: number, strength: number }} T
+ * @param {T[]} rivals
+ * @returns {T | null}
+ */
+export const cardSeriesRival = (rivals) => [...rivals].sort((a, b) => a.strength - b.strength || a.level - b.level || a.id - b.id)[0] ?? null;
+
 // How many cards of each type a deck has, in the order of the types, each
 // with its name and icon.
 /**

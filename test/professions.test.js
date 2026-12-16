@@ -129,8 +129,10 @@ describe('herbalism in the engine', () => {
 
   test('work gives the character a small share of the XP of exploring, and a level heals', () => {
     // The author: the XP from a profession is a small bonus, so exploring stays the choice.
-    assert.equal(workXp(10, 60, content), Math.round(xpPerHour(10, content) * 0.025));
-    assert.ok(workXp(12, 480, content) < xpToNext(12, content));
+    // Since 0.7.79 a tenth of an hour's exploring (#382, was a fortieth): eight hours
+    // of work still give less than one hour of exploring.
+    assert.equal(workXp(10, 60, content), Math.round(xpPerHour(10, content) * 0.1));
+    assert.ok(workXp(12, 480, content) < xpPerHour(12, content));
     const character = newCharacter('archer', { level: 10, xp: xpToNext(10, content) - 100 });
     const work = applyWork(character, workXp(10, 480, content), content);
     assert.ok(work.level > 10);

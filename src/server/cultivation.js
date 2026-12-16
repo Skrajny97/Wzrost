@@ -34,7 +34,6 @@ import {
   cultivationBonus,
   cultivationGain,
   cultivationKept,
-  cultivationMeditation,
   cultivationMinutes,
   cultivationPlan,
   cultivationProgress,
@@ -142,21 +141,17 @@ export function cultivationView(player) {
   const { row, activity } = player;
   if (!isUnlocked(CULTIVATION, row.level, content())) return null;
   const progress = progressOf(row);
-  const { maxLevel, levelBonus, meditationBonus } = content().balance.cultivation;
+  const { maxLevel, levelBonus } = content().balance.cultivation;
   const base = {
     level: progress.level,
     xp: progress.xp,
     xpToNext: cultivationXpToNext(progress.level, content()),
     maxLevel,
     bonus: cultivationBonus(progress.level, content()),
-    // How many times more character XP its meditation gives at its level
-    // (#363, cultivationMeditation), for its card.
-    meditation: cultivationMeditation(progress.level, content()),
-    // A level's shares, of the explorations' character XP and of the
-    // meditation's, and the first and the last level's minutes, for
-    // "Jak to działa?".
+    // A level's share more of the explorations' character XP, and the first
+    // and the last level's minutes, for "Jak to działa?". The meditation's
+    // own growth with the level is in its XP alone (#381).
     perLevel: levelBonus,
-    meditationPerLevel: meditationBonus,
     firstMinutes: cultivationXpToNext(0, content()),
     lastMinutes: cultivationXpToNext(maxLevel - 1, content()),
     // Once an Awatar is bought, its share of the character XP, for the
@@ -285,11 +280,11 @@ export async function finishCultivation(db, player, now, { avatar = false } = {}
     classLevel: row.class_level,
     // The Kultywacja's own XP and levels, and its share more character XP
     // from explorations at its level now.
-    cultivation: { xp: grown.gained, levelBefore: progress.level, levelAfter: grown.level, bonus: cultivationBonus(grown.level, content()), meditation: cultivationMeditation(grown.level, content()) - 1 },
+    cultivation: { xp: grown.gained, levelBefore: progress.level, levelAfter: grown.level, bonus: cultivationBonus(grown.level, content()) },
     summary,
     system: [
       ...after.messages,
-      ...(grown.level > progress.level ? [say(content().texts, 'cultivationLevelUp', 0, { level: grown.level, share: percent(cultivationBonus(grown.level, content())), meditation: percent(cultivationMeditation(grown.level, content()) - 1) })] : []),
+      ...(grown.level > progress.level ? [say(content().texts, 'cultivationLevelUp', 0, { level: grown.level, share: percent(cultivationBonus(grown.level, content())) })] : []),
     ],
   };
   const listed = {

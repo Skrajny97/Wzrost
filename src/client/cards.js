@@ -55,7 +55,7 @@ import { t } from './i18n.js';
 import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
 import { desktopLayout } from './layout-mode.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { afterSheet, closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { squareDoors } from './square-doors.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -365,6 +365,13 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
     if (table) return { id: table.id, name: table.name, line: table.deck, of: table.of };
     return { id: 'gamehost', name: t('Szczęsny'), line: view?.tiers?.find((one) => one.number === match?.tier)?.name ?? null, of: null };
   }
+  // Who gives a match's card and why (904 B): Szczęsny for a tier's first
+  // win, a resident for its first staked win or its chance at a later one.
+  function rewardOf(end) {
+    const who = whoOf(end);
+    if (!end.resident) return t('Za pierwsze pokonanie stopnia Szczęsny daje Ci kartę:');
+    return end.first ? t('Za pierwszą wygraną o stawkę {name} daje Ci kartę:', { name: who.name }) : t('{name} daje Ci też kartę ze swojej talii:', { name: who.name });
+  }
   // The rival's words after a match: a resident's own, or Szczęsny's.
   function wordsFor(end) {
     const key = { won: 'win', lost: 'loss', drawn: 'draw' }[end.result];
@@ -500,21 +507,60 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
         .filter(Boolean)
         .join(' ');
     const net = done.reduce((sum, end) => sum + end.gold + end.daily + (end.cardGold ?? 0) - end.stake, 0);
-    bulkSheet({
-      title: t('Partie o stawkę'),
-      rows: done.map((end, index) => ({
-        badge: badges[end.result],
-        title: t('Partia {number} z {count}', { number: index + 1, count: done.length }),
-        text: paid(end),
-        sub: brought(end) || null,
-      })),
-      total: t('Razem: {gold}.', { gold: net < 0 ? t('−{gold} zł', { gold: formatNumber(-net) }) : plus(net) }),
-      notes: [
-        short && t('Zabrakło złota na stawkę kolejnej partii.'),
-        view.staked.today >= view.staked.limit && t('Na dziś to już wszystkie partie o stawkę. Trening jest bez limitu.'),
-      ],
-      error,
-    });
+    // The cards the matches brought (#379, the author, 16.12.2026: „Przy
+    // stoczeniu pozostałych walk kartami z mieszkańcami Osady/ze Szczęsnym
+    // niech pokazuje się okienko z informacją jeśli dropnęło jakąś kartę
+    // nam”): a window of their own before the summary, each card as one
+    // match's end shows it, with the match it came from. „Dalej” brings the
+    // summary, and so does the window closed any other way.
+    const drops = done.flatMap((end, index) => [
+      end.card && { index, card: end.card, text: rewardOf(end) },
+      end.effectCard && { index, card: end.effectCard, text: filled(view.effects?.texts.firstWin, { card: end.effectCard.name }) },
+    ]).filter(Boolean);
+    // The summary: each match's result and gold, the cards it brought, and
+    // the gold of them all (#338), once.
+    let summed = false;
+    const summary = () => {
+      if (summed) return;
+      summed = true;
+      bulkSheet({
+        title: t('Partie o stawkę'),
+        rows: done.map((end, index) => ({
+          badge: badges[end.result],
+          title: t('Partia {number} z {count}', { number: index + 1, count: done.length }),
+          text: paid(end),
+          sub: brought(end) || null,
+        })),
+        total: t('Razem: {gold}.', { gold: net < 0 ? t('−{gold} zł', { gold: formatNumber(-net) }) : plus(net) }),
+        notes: [
+          short && t('Zabrakło złota na stawkę kolejnej partii.'),
+          view.staked.today >= view.staked.limit && t('Na dziś to już wszystkie partie o stawkę. Trening jest bez limitu.'),
+        ],
+        error,
+      });
+    };
+    if (drops.length === 0) {
+      summary();
+      return;
+    }
+    openSheet(
+      h('h2', { class: 'sheet-title', text: drops.length > 1 ? t('Nowe karty!') : t('Nowa karta!') }),
+      h(
+        'div',
+        { class: 'cards-drops' },
+        drops.map(({ index, card, text }) =>
+          h(
+            'div',
+            { class: 'cards-reward' },
+            h('p', { class: 'muted', text: t('Partia {number} z {count}', { number: index + 1, count: done.length }) }),
+            h('p', { class: 'cards-reward-text', text }),
+            face(card),
+          ),
+        ),
+      ),
+      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Dalej'), onClick: summary })),
+    );
+    afterSheet(summary);
   }
 
   // „Rozegraj pozostałe partie ({count})” under a table's „Szybko o … zł”
@@ -1002,11 +1048,6 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
     // At a resident's table (904 B): its name and deck, and the card of its
     // first staked win or of its chance at a later one.
     const who = whoOf(ended);
-    const reward = !ended.resident
-      ? t('Za pierwsze pokonanie stopnia Szczęsny daje Ci kartę:')
-      : ended.first
-        ? t('Za pierwszą wygraną o stawkę {name} daje Ci kartę:', { name: who.name })
-        : t('{name} daje Ci też kartę ze swojej talii:', { name: who.name });
     const rows = [
       ended.mode === 'staked' && ended.result === 'won' && [t('Za wygraną zgarniasz'), t('+{gold} zł', { gold: formatNumber(ended.gold) })],
       ended.mode === 'staked' && ended.result === 'drawn' && [t('Stawka wraca'), t('+{gold} zł', { gold: formatNumber(ended.gold) })],
@@ -1024,7 +1065,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
       words && h('p', { class: 'settlement-greeting', text: words }),
       h('dl', { class: 'status-list' }, rows.map(([label, value]) => h('div', { class: 'status-row' }, h('dt', { text: label }), h('dd', { text: value })))),
       quickEnd(ended, ended.played, view.types),
-      ended.card && h('div', { class: 'cards-reward' }, h('p', { class: 'cards-reward-text', text: reward }), face(ended.card)),
+      ended.card && h('div', { class: 'cards-reward' }, h('p', { class: 'cards-reward-text', text: rewardOf(ended) }), face(ended.card)),
       ended.effectCard && h('div', { class: 'cards-reward' }, h('p', { class: 'cards-reward-text', text: filled(view.effects?.texts.firstWin, { card: ended.effectCard.name }) }), face(ended.effectCard)),
       // The first win's card already at its top level: its gold instead (919 B).
       ended.cardGold > 0 &&

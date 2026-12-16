@@ -62,27 +62,29 @@ describe('Kultywacja: the character XP', () => {
     }
   });
 
-  test("each of the Kultywacja's levels gives its meditation 100% more character XP (#363): level + 1 times as much", () => {
-    assert.equal(content.balance.cultivation.meditationBonus, 1);
+  test("each of the Kultywacja's levels gives its meditation half of level 0's character XP more (#363, #381): 1 + level/2 times as much", () => {
+    // Half of #363's +100% a level (#381, the author, 16.12.2026: „Musisz
+    // zrobić coś po środku - między tym co było, a tym co zrobiłeś”).
+    assert.equal(content.balance.cultivation.meditationBonus, 0.5);
     const base = cultivationRate(124, content);
     assert.equal(cultivationRate(124, content, 0), base);
     for (const level of [1, 27, 100]) {
-      assert.equal(cultivationMeditation(level, content), level + 1);
-      assert.equal(cultivationRate(124, content, level), base * (level + 1));
+      assert.equal(cultivationMeditation(level, content), 1 + level / 2);
+      assert.equal(cultivationRate(124, content, level), base * (1 + level / 2));
     }
     // The plan counts it: the factor, the XP an hour, each length's XP and
     // the time it takes to the class's level.
     const character = { level: 100, xp: 0, classLevel: 124 };
     const plan = cultivationPlan(character, { level: 27, xp: 0 }, [60, 480], content);
     const zero = cultivationPlan(character, fresh, [60, 480], content);
-    assert.equal(plan.factor, 4 * 28);
-    assert.equal(plan.rate, Math.round(base * 28));
-    assert.equal(plan.minutes, Math.ceil((plan.cap / (base * 28)) * 60));
-    assert.ok(plan.minutes * 20 < zero.minutes, `${plan.minutes} vs ${zero.minutes}`);
-    assert.equal(plan.lengths[0].xp, Math.min(plan.cap, Math.round(base * 28)));
+    assert.equal(plan.factor, 4 * 14.5);
+    assert.equal(plan.rate, Math.round(base * 14.5));
+    assert.equal(plan.minutes, Math.ceil((plan.cap / (base * 14.5)) * 60));
+    assert.ok(plan.minutes * 10 < zero.minutes, `${plan.minutes} vs ${zero.minutes}`);
+    assert.equal(plan.lengths[0].xp, Math.min(plan.cap, Math.round(base * 14.5)));
     // An Awatar's quarter of it, at the same level.
     const avatar = cultivationPlan(character, { level: 27, xp: 0 }, [60], content, 0.25);
-    assert.equal(avatar.rate, Math.round(base * 28 * 0.25));
+    assert.equal(avatar.rate, Math.round(base * 14.5 * 0.25));
   });
 
   test('a length gives its share of the hour, rounded, at most the cap', () => {
@@ -193,12 +195,12 @@ describe('Kultywacja: the plan for the card', () => {
     const durations = huntDurations(104, content);
     const progress = { level: 2, xp: 600 };
     const plan = cultivationPlan(character, progress, durations, content);
-    // At the Kultywacja's level 2, three times as much (#363).
+    // At the Kultywacja's level 2, twice as much: 1 + 2/2 (#363, #381).
     const rate = cultivationRate(124, content, 2);
     const cap = xpToLevel(104, 1234, 124, content);
     assert.equal(plan.open, true);
     assert.equal(plan.possible, true);
-    assert.equal(plan.factor, 4 * 3);
+    assert.equal(plan.factor, 4 * 2);
     assert.equal(plan.area.id, newestArea(124, content).id);
     assert.equal(plan.cap, cap);
     assert.equal(plan.minutes, Math.ceil((cap / rate) * 60));

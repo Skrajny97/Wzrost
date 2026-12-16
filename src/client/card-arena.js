@@ -223,9 +223,9 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
 
   // „Rozegraj pozostałe partie” (#338): the day's matches left, one after
   // another as so many „Szybka partia” taps would play them, the first with
-  // `first`, each after it with the rival the server finds worth the most
-  // card rating points ({ pick: 'best' }, as „Walcz {count} razy” in the
-  // duels, #322); one sheet sums them up. A refusal ends them with those
+  // `first`, each after it with the rival of the weakest deck the server
+  // finds ({ pick: 'best' }, #387; before 0.7.79 the one worth the most card
+  // rating points); one sheet sums them up. A refusal ends them with those
   // played before it, and the Karty come anew (with a match begun and not
   // played out on its table, where „Dokończ szybko” waits).
   async function playRest(first) {
@@ -457,7 +457,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     return h(
       'div',
       { class: 'pvp-arena-bulk' },
-      h('p', { class: 'muted pvp-arena-bulk-note', text: t('„Rozegraj pozostałe partie” przy rywalu: pierwsza partia z nim, a każda następna z rywalem, z którym masz szansę zgarnąć najwięcej punktów oceny kart.') }),
+      h('p', { class: 'muted pvp-arena-bulk-note', text: t('„Rozegraj pozostałe partie” przy rywalu: pierwsza partia z nim, a każda następna z rywalem o najsłabszej talii, z którym masz największe szanse wygrać.') }),
     );
   }
 

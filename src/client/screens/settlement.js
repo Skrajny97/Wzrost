@@ -2088,9 +2088,6 @@ export function mountSettlement(container, { params = {} } = {}) {
         h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(SETTLEMENT, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
       ),
       place.soon && systemPanel(t('{name} otworzy się w jednej z kolejnych aktualizacji gry.', { name: place.name })),
-      // The Salon Gier's board (#354): its games as squares first, in sight
-      // at once as on the Walka's board, Szczęsny's card under them.
-      place.id === 'casino' && !place.soon && casinoPanel(),
       // Andrzejki's fortune evening at the Zaklinaczka's, first on her
       // screen, while an evening is on (andrzejki.js; the author, 24.11.2026:
       // „To powinno pojawić się w zakładce Osada jak się wejdzie do
@@ -2098,6 +2095,10 @@ export function mountSettlement(container, { params = {} } = {}) {
       place.id === 'enchanter' && !place.soon && !compact && andrzejkiCard(state.character),
       // While Talia Systemu's match is on, its table instead (cards.js).
       resident && !compact && residentCard(resident, place.backdrop, plays),
+      // The Salon Gier's board (#354): its games as squares, right under
+      // Szczęsny's card (#380, the author, 16.12.2026: „W Salonie Gier
+      // powinny się kafelki wyświetlać pod Szczęsnym nie nad nim”).
+      place.id === 'casino' && !place.soon && casinoPanel(),
       // The resident's card table under its bust (904 B, mock-up 910.2).
       plays && cardsOpen && residentCardsPanel(resident),
       !place.soon && resident && !compact && services(resident),

@@ -70,11 +70,14 @@ describe('the Garbarnia in the engine', () => {
     assert.ok(premiums.at(-1) > premiums[0]);
   });
 
-  test("he sells the material in each rarity up to the standing's top, the same every day: a stranger the common, a friend up to the epic (#262, #295)", () => {
+  test("he sells the material in each rarity up to the standing's top, the same every day: a stranger the common, from Zaufany up to the epic (#262, #295, #378)", () => {
     const { topRarity } = tuning.sell;
     assert.deepEqual(rarities, ['common', 'rare', 'unique', 'epic']);
     assert.deepEqual(standings.map((standing) => tanneryTopRarity(standing.points, content)), topRarity);
-    assert.deepEqual(topRarity, ['common', 'rare', 'unique', 'unique', 'epic']);
+    // The epic one from Zaufany (#378, the author, 16.12.2026: „Wszebor
+    // miał sprzedawać epickie od stopnia zaufany, bo legendarne sprzedaje od
+    // stopnia Przyjaciel”; up to 0.7.78 from Przyjaciel).
+    assert.deepEqual(topRarity, ['common', 'rare', 'unique', 'epic', 'epic']);
     // Up to #295 three kinds of the creatures' materials of each rarity,
     // drawn for the day.
     const stocks = standings.map((standing) => tanneryGoods(standing.points, content));
@@ -88,8 +91,8 @@ describe('the Garbarnia in the engine', () => {
       [
         { standing: standings[1].name, rarity: 'rare' },
         { standing: standings[2].name, rarity: 'unique' },
-        { standing: standings[4].name, rarity: 'epic' },
-        { standing: standings[4].name, rarity: 'epic' },
+        { standing: standings[3].name, rarity: 'epic' },
+        null,
         null,
       ],
     );
@@ -101,7 +104,7 @@ describe('the Garbarnia in the engine', () => {
     // the mythic and divine never.
     assert.deepEqual(
       content.rarities.map((rarity) => tannerySellsFrom(rarity.id, content)),
-      [standings[0].name, standings[1].name, standings[2].name, standings[4].name, standings[4].name, null, null],
+      [standings[0].name, standings[1].name, standings[2].name, standings[3].name, standings[4].name, null, null],
     );
   });
 

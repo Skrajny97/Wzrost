@@ -42,6 +42,7 @@ import {
   cardRatingStakes,
   cardRerollsLeft,
   cardSeasonFactor,
+  cardSeriesRival,
   classNameOf,
   courseView,
   deckBlock,
@@ -49,7 +50,6 @@ import {
   deckStrength,
   deckTypeCounts,
   drawCardRivals,
-  fightOdds,
   heroSkill,
   isCard,
   matchView,
@@ -58,7 +58,6 @@ import {
   playTurn,
   redrawBlock,
   redrawReserve,
-  seriesRival,
   surrenderMatch,
   turnBlock,
 } from '../engine/index.js';
@@ -426,32 +425,13 @@ const matchWith = (row, mine, rival, theirs, effects, seed) =>
   );
 
 // The rival of those offered (`record`'s) the next match of „Rozegraj
-// pozostałe partie” goes to (#338, as „Walcz {count} razy” in the duels,
-// #322): the chances of the character's deck against each rival's deck as
-// it is saved now, counted in rivals.seriesSamples matches the game plays
-// to their end as „Szybka partia” plays them (playOut), with seeds of the
-// two characters, so the same decks give the same chances, and what each
-// result brings the card rating (cardRatingStakes); the id of the one
-// seriesRival picks, or null with none offered.
+// pozostałe partie” goes to (#338): since 0.7.79 the one with the weakest
+// deck as it is saved now, the strength each rival shows (cardSeriesRival,
+// #387), no longer the one a match with is worth the most card rating
+// points on average; its id, or null with none offered.
 async function seriesPick(db, row, record) {
   const offered = await rivalsOf(db, row, record);
-  if (offered.length === 0) return null;
-  const [decks, effects] = await Promise.all([decksOf(db, [row.id], []), effectDecksOf(db, [row.id, ...offered.map((rival) => rival.id)])]);
-  const mine = decks.get(row.id);
-  // With no deck of the character's, the start itself says so (no_deck).
-  if (!mine) return offered[0].id;
-  const samples = rules().rivals.seriesSamples;
-  const rivals = offered.map((rival) => ({
-    id: rival.id,
-    level: rival.level,
-    stakes: cardRatingStakes(record.rating, rival.card_rating, content()).attacker,
-    odds: fightOdds(
-      (seed) => cardArenaOutcome(playOut(matchWith(row, mine, rival, rival.deck, effects, seed), content()).match.result) ?? 'draw',
-      samples,
-      `card-odds:${row.id}:${rival.id}`,
-    ),
-  }));
-  return seriesRival(rivals)?.id ?? null;
+  return cardSeriesRival(offered.map((rival) => ({ id: rival.id, level: rival.level, strength: deckStrength(rival.deck, content()) })))?.id ?? null;
 }
 
 // POST /api/cards/arena/match { rivalId }: a match with one of the rivals

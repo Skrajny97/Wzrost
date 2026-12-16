@@ -18731,6 +18731,16 @@ button.tcard-slot {
   text-align: center;
 }
 
+/* The window of the cards from „Rozegraj pozostałe partie” (#379): each
+   card under the match it came from, side by side where they fit. */
+.cards-drops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: start;
+  gap: 16px;
+  margin: 8px 0 4px;
+}
+
 /* The deck builder. */
 .cards-builder-bar {
   display: flex;

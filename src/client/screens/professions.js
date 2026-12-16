@@ -348,6 +348,20 @@ function farmBoard(cells, next, { small = false } = {}) {
   );
 }
 
+// The worker a new work starts with (#377, the author, 16.12.2026: „Niech
+// system wybiera domyślnie przy profesji najpierw awatara”): a free Awatar,
+// the one chosen last of the two when it is free, else the first free one;
+// the character when no Awatar is free. `ids` in the picker's order.
+/**
+ * @param {string[]} ids
+ * @param {Record<string, boolean>} free
+ * @param {string | undefined} remembered
+ */
+export function firstWorker(ids, free, remembered) {
+  const avatars = ids.filter((id) => id !== 'character' && free[id]);
+  return remembered && avatars.includes(remembered) ? remembered : (avatars[0] ?? 'character');
+}
+
 export function mountProfessions(container, { params, navigate }) {
   const locked = lockedScreen('professions', 'Profesje');
   // null on the Awatar's page too, so no pattern asked for is taken there.
@@ -707,10 +721,13 @@ export function mountProfessions(container, { params, navigate }) {
   }
 
   // Who takes a new work, over its start button: with the Awatar bought,
-  // the character or the Awatar when both are free (the last choice is
-  // remembered), otherwise the one that is free; with the second Awatar too
-  // (1066), three: Postać, Awatar and Drugi Awatar (1070.4). `body` adds
-  // the choice to the start's request.
+  // the character or the Awatar when both are free, otherwise the one that
+  // is free; with the second Awatar too (1066), three: Postać, Awatar and
+  // Drugi Awatar (1070.4). A free Awatar first (firstWorker, #377), and
+  // Postać chosen while an Awatar is free asks first, saying the Awatar can
+  // do the work (the author, 16.12.2026: „gdy gracz wybierze opcje Postac
+  // mimo Awatara wolnego niech pyta go i informuje ze Awatar moze
+  // pracować”). `body` adds the choice to the start's request.
   function workerPicker(character) {
     const { avatar } = character.professions;
     const free = freeWorkers(character);
@@ -721,7 +738,7 @@ export function mountProfessions(container, { params, navigate }) {
     const names = second ? { avatar: t('Awatar'), avatar2: t('Drugi Awatar') } : { avatar: avatar.name };
     const options = [['character', t('Postać')], ['avatar', names.avatar], ...(second ? [['avatar2', names.avatar2]] : [])];
     const remembered = loadChoice(WORKER_CHOICE).worker;
-    let worker = options.some(([id]) => id === remembered) && free[remembered] ? remembered : options.find(([id]) => free[id])?.[0] ?? 'character';
+    let worker = firstWorker(options.map(([id]) => id), free, remembered);
     const row = h('div', { class: `segmented${second ? ' segmented--three' : ''}`, role: 'group', 'aria-label': t('Kto pracuje') });
     const show = () =>
       fill(
@@ -733,7 +750,17 @@ export function mountProfessions(container, { params, navigate }) {
             'aria-pressed': worker === id,
             disabled: !free[id],
             text: name,
-            onClick: () => {
+            onClick: async () => {
+              const idle = worker !== 'character' && free[worker] ? names[worker] : null;
+              if (id === 'character' && idle) {
+                const sure = await confirmAction({
+                  title: t('{name} jest wolny', { name: idle }),
+                  text: t('{name} może wykonać tę pracę za postać, a postać będzie w tym czasie wolna, na przykład na wyprawę. Czy mimo to ma pracować postać?', { name: idle }),
+                  confirmLabel: t('Niech pracuje postać'),
+                  cancelLabel: t('Niech pracuje {name}', { name: idle }),
+                });
+                if (!sure) return;
+              }
               worker = id;
               saveChoice(WORKER_CHOICE, { worker });
               show();
