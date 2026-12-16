@@ -1,0 +1,23 @@
+{
+  "id": "rider6-seraph-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the highest of all angels, a man with tan skin, short dark brown hair and a short dark brown beard, a gentle strong face, eyes glowing white, a blazing golden sun disk close behind the head, large wings of white-hot fire with golden and orange flames folded close behind the back, ornate golden armour with a burning sun on the chest, dark red sleeves, a long robe of orange and crimson flames, golden greaves and boots, the wings staying folded close behind the back, this same man from the reference picture, riding: the same face, hair, clothes, armour and colours as in the reference picture, nothing in the hands but the reins, no weapon anywhere, nothing held and nothing strapped on the back; seated on horseback, not standing, not crouching, no lunge and no wide stance: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second foot; the whole figure from the top of the head to the sole of the foot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/evolutions/seraph-male.png",
+      "usage": "the character's look: this same man, the face, hair, clothes, armour and colours, drawn the same way; not the standing pose and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0810023885038164
+  },
+  "images": 4
+}
