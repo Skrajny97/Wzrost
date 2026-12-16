@@ -13,7 +13,7 @@
 // plans never pick an Artefakt for them alone. Pure: the server gives the
 // character, its gear, its Rdzeń and its Skrytka.
 
-import { artifactSize, artifactUpgradeCost, freeSockets, upgradedArtifact } from './core.js';
+import { artifactRoll, artifactSize, artifactUpgradeCost, freeSockets, upgradedArtifact } from './core.js';
 import { combatValues, exactPower, powerGear } from './preview.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -53,10 +53,12 @@ function powerWith(character, equipped, core, content) {
   return (absorbed) => exactPower(combatValues({ ...character, core: absorbed.length > 0 ? { absorbed, gem } : null }, gear, content), content);
 }
 
-// Two Artefakty with the same element, size, rarity, traits, ability and
-// upgrade give the same numbers: one count of the Moc serves them all.
+// Two Artefakty with the same element, size, rarity, place in its range
+// (artifactRoll), traits, ability and upgrade give the same numbers: one
+// count of the Moc serves them all.
 /** @param {PowerArtifact} artifact */
-const sameKey = (artifact) => [artifact.element, artifact.size, artifact.rarity, [...artifact.traits].sort().join('+'), artifact.ability ?? '', artifact.upgrade ?? 0].join('|');
+const sameKey = (artifact) =>
+  [artifact.element, artifact.size, artifact.rarity, artifactRoll(artifact), [...artifact.traits].sort().join('+'), artifact.ability ?? '', artifact.upgrade ?? 0].join('|');
 
 // What the Rdzeń adds to the Moc, for the page: the Moc now (`now`) and its
 // share the Rdzeń gives (`core`); for each absorbed Artefakt, in the order of

@@ -228,7 +228,7 @@
     "core": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sockets", "sizes", "traits", "elements", "abilities", "resonance", "upgrade", "break", "dissolveRefund", "tower", "texts"],
+      "required": ["sockets", "sizes", "traits", "elements", "abilities", "resonance", "ranges", "upgrade", "break", "dissolveRefund", "tower", "texts"],
       "properties": {
         "sockets": {
           "type": "object",
@@ -319,6 +319,12 @@
           "additionalProperties": false,
           "required": ["counts"],
           "properties": { "counts": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 } } }
+        },
+        "ranges": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/definitions/pair" },
+          "description": "Zakres liczb Artefaktu każdej rzadkości: [dół, góra] mnożnika wartości cech (value), w miejsce budżetu rzadkości. Każdy Artefakt losuje przy zdobyciu swoje miejsce w zakresie (roll). Zakresy rosną z rzadkością i na siebie nie zachodzą."
         },
         "upgrade": {
           "type": "object",

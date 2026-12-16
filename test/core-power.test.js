@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { artifactUpgradeCost, bestAbsorb, bestUpgrades, corePowers, createRng, gearPower, generateItem, upgradedArtifact } from '../src/engine/index.js';
+import { artifactRoll, artifactUpgradeCost, bestAbsorb, bestUpgrades, corePowers, createRng, gearPower, generateItem, upgradedArtifact } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -24,7 +24,8 @@ const moc = (absorbed, gem = null) => gearPower({ ...character, core: absorbed.l
 describe('the Rdzeń by the Moc (engine)', () => {
   test('what the Rdzeń and each Artefakt add; a Mana-only one adds nothing; the Skrytka by the free sockets', () => {
     const core = { open: true, shards: 50, gem: null, absorbed: [fire(1), mana(2)] };
-    const stored = [earth(3), large(4), mana(5), earth(6)];
+    // The last one alike the first, at the same place in its rarity's range.
+    const stored = [earth(3), large(4), mana(5), { ...earth(6), roll: artifactRoll(earth(3)) }];
     // Level 60: 6 sockets, 3 taken.
     const view = corePowers(character, worn, core, stored, 60, content);
     assert.equal(view.now, moc(core.absorbed));
@@ -39,6 +40,10 @@ describe('the Rdzeń by the Moc (engine)', () => {
     assert.equal(view.stored[2].power, 0);
     // Two alike: counted once, the same.
     assert.equal(view.stored[3].power, view.stored[0].power);
+    // Two of a kind at other places in the range (16.12.2026): counted apart,
+    // the higher place adds more.
+    const places = corePowers(character, worn, core, [{ ...earth(3), roll: 0 }, { ...earth(6), roll: 1 }], 60, content);
+    assert.ok(places.stored[1].power > places.stored[0].power, JSON.stringify(places.stored));
     // A full Rdzeń: nothing fits.
     const full = corePowers(character, worn, { ...core, absorbed: [fire(1), fire(7), fire(8)] }, stored, 60, content);
     assert.ok(full.stored.every((one) => one.fits === false));

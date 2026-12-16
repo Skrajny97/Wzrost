@@ -7,12 +7,13 @@
 // Artefakt opening the Rdzeń and the next level, Piekielny after the third,
 // a new Labirynt at midnight; the Rdzeń's Skrytka with its Wchłoń, Ulepsz,
 // Rozpuść and Rozbij, a gem set in it in the Szlifiernia, and a champion of
-// the Wieże leaving an Artefakt.
+// the Wieże leaving an Artefakt; an Artefakt's place in its rarity's range,
+// drawn or, kept from before the ranges, from its id (16.12.2026).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { artifactUpgradeCost, breakShards, completionLine, coreEffects, labyrinthMap, makeArtifact, createRng, playerCombatant, xpToNext } from '../src/engine/index.js';
+import { artifactRoll, artifactUpgradeCost, artifactView, breakShards, completionLine, coreEffects, labyrinthMap, makeArtifact, createRng, playerCombatant, traitValue, xpToNext } from '../src/engine/index.js';
 import { makeClimber } from './helpers/climb.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -342,6 +343,9 @@ describe('the Labirynt Systemu through the API', () => {
     assert.ok(won.character.features.includes('core'));
     const rows = await (await db()).prepare('SELECT data FROM core_artifacts').all();
     assert.equal(rows.results.length, 1);
+    // It keeps the place in its rarity's range it drew (16.12.2026).
+    const { roll } = JSON.parse(rows.results[0].data);
+    assert.ok(roll >= 0 && roll <= 1 && Math.round(roll * 100) / 100 === roll, String(roll));
     // The Artefakt waits in the Skrytka, and the page says so (940); absorbed
     // in the Rdzeń, it waits no more.
     assert.equal(won.labyrinth.waiting, 1);
@@ -546,6 +550,27 @@ describe('the Rdzeń through the API', () => {
     assert.equal(broken.stored.length, 0);
     assert.equal(broken.shards, dissolved.shards + breakShards(large, content));
     assert.equal((await post('/api/core/break', { id: second })).data.error.code, 'artifact_not_found');
+  });
+
+  // The author, 16.12.2026: „Zakresy powinny być różne i wraz z poziomem
+  // rzadkości - Artefakty silniejsze”.
+  test('an Artefakt kept from before the ranges (no roll) has one place from its id: the same numbers at every request, in the Skrytka and absorbed, never below its old ones; each number with its range, the gem in them once absorbed', async () => {
+    await set(`core = '{"open":true,"shards":20,"gem":"diamond"}'`);
+    const id = await store(medium);
+    const first = (await call('GET', '/api/core', { cookie })).data.core.stored[0];
+    assert.deepEqual((await call('GET', '/api/core', { cookie })).data.core.stored[0], first);
+    // As the engine counts it by its id, without the gem in the Skrytka.
+    assert.deepEqual(first.traits, artifactView({ ...medium, id }, content, 0, 'warrior').traits);
+    assert.equal(first.gem, 0);
+    assert.ok(first.traits.every((trait) => /^\d+(,\d+)?–\d+(,\d+)?%$/.test(trait.range)), JSON.stringify(first.traits));
+    for (const trait of medium.traits) assert.ok(traitValue({ ...medium, id }, trait, 0, content) >= traitValue(medium, trait, 0, content));
+    // Absorbed: the same place, now with the diamond in its numbers and ranges.
+    const absorbed = (await post('/api/core/absorb', { id })).data.core.absorbed[0];
+    assert.deepEqual(absorbed.traits, artifactView({ ...medium, id }, content, 0.35, 'warrior').traits);
+    assert.equal(absorbed.gem, 0.35);
+    // Written again, it keeps that place.
+    assert.deepEqual([(await coreRow()).absorbed[0].id, (await coreRow()).absorbed[0].roll], [id, artifactRoll({ id })]);
+    assert.deepEqual((await call('GET', '/api/core', { cookie })).data.core.absorbed[0], absorbed);
   });
 
   test('the Rdzeń waits for the character back from an exploration; the Skrytka does not', async () => {

@@ -6,6 +6,8 @@
 // spring, the altar, the merchant and the blessings in the fights; the
 // guardians' Artefakty by the levels' rarities, their sizes and elements;
 // the sockets; the numbers of the traits with the upgrades and the gem;
+// the ranges of the rarities, each Artefakt's place in its range and the
+// ranges on its card (16.12.2026);
 // the costs of the upgrades, the Odłamki of a break and of a dissolved
 // Artefakt; the resonance; the Rdzeń in the stats and the fights; the
 // danger of the rooms ahead on the board (899 A); the Labirynt measured
@@ -20,8 +22,10 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+  abilityRange,
   abilityValue,
   artifactName,
+  artifactRoll,
   artifactUpgradeCost,
   artifactView,
   blessingChoices,
@@ -56,6 +60,8 @@ import {
   merchantPrices,
   newLabyrinth,
   playerCombatant,
+  rarityFactor,
+  rarityRange,
   reachableRooms,
   resetLabyrinth,
   resetsLeft,
@@ -65,10 +71,12 @@ import {
   singleBlows,
   spentRoom,
   strongRoom,
+  traitRange,
   traitValue,
   upgradedArtifact,
 } from '../src/engine/index.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
+import { loadData, validateData } from '../tools/validate-data.mjs';
 import { strongClimber } from './helpers/climb.js';
 import { content, newCharacter } from './helpers/content.js';
 
@@ -928,6 +936,139 @@ describe('the Artefakty', () => {
     // Below 1% two decimals, from 1% one, as before.
     assert.equal(artifactView({ element: 'fire', size: 'small', rarity: 'rare', traits: ['damage'], ability: null, upgrade: 2 }, content).traits[0].text, '+0,81% obrażeń');
     assert.equal(artifactView({ element: 'fire', size: 'large', rarity: 'divine', traits: ['damage'], ability: null, upgrade: 0 }, content).traits[0].text, '+2,5% obrażeń');
+  });
+
+  // A moderator, 16.12.2026: a pospolity Mały Artefakt trucizny in the Rdzeń
+  // (with its gem) and a rzadki one in the Skrytka both at 0,20% („Czy to
+  // normalne?”); the author: „Zakresy powinny być różne i wraz z poziomem
+  // rzadkości - Artefakty silniejsze”.
+  test('each rarity has its range, from its budget (the numbers before the ranges) to just under the next one\'s: a rarer Artefakt always has the bigger number, before the gem', () => {
+    const ids = content.rarities.map((rarity) => rarity.id);
+    for (const [index, id] of ids.entries()) {
+      const [bottom, top] = rarityRange(id, content);
+      assert.equal(bottom, content.raritiesById[id].budget, id);
+      assert.ok(top > bottom, id);
+      const next = ids[index + 1] ? rarityRange(ids[index + 1], content)[0] : null;
+      if (next !== null) assert.ok(top < next && next - top < 0.011, `${id}: ${top}, then ${next}`);
+    }
+    // The top rarity's range as wide as the one under it.
+    const width = (id) => rarityRange(id, content)[1] / rarityRange(id, content)[0];
+    assert.ok(Math.abs(width('divine') - width('mythic')) < 0.01);
+    // Every trait and the abilities, of every size, at every upgrade: the top
+    // of a rarity's range under the bottom of the next one's.
+    for (const size of rules.core.sizes) {
+      for (let upgrade = 0; upgrade <= rules.core.upgrade.max; upgrade++) {
+        const kinds = [
+          ...rules.core.traits.map((trait) => [trait.id, (rarity) => traitRange({ element: 'fire', size: size.id, rarity, traits: [trait.id], upgrade }, trait.id, 0, content)]),
+          ...['shield', 'rally'].map((ability) => [ability, (rarity) => abilityRange({ element: 'fire', size: size.id, rarity, traits: ['damage'], ability, upgrade }, 0, content)]),
+        ];
+        for (const [kind, rangeOf] of kinds) {
+          const ranges = ids.map(rangeOf);
+          for (const [index, [bottom, top]] of ranges.entries()) {
+            assert.ok(bottom < top, `${kind} ${size.id} +${upgrade} ${ids[index]}`);
+            if (index > 0) assert.ok(ranges[index - 1][1] < bottom, `${kind} ${size.id} +${upgrade}: ${ids[index - 1]} under ${ids[index]}`);
+          }
+        }
+      }
+    }
+    // The report's Mały Artefakt trucizny: the best pospolity under the worst rzadki.
+    const poison = (rarity, roll) => ({ element: 'poison', size: 'small', rarity, traits: ['lifesteal'], ability: null, upgrade: 0, roll });
+    assert.ok(traitValue(poison('common', 1), 'lifesteal', 0, content) < traitValue(poison('rare', 0), 'lifesteal', 0, content));
+    assert.deepEqual(
+      ids.map((rarity) => artifactView(poison(rarity, 0.5), content).traits[0].range),
+      ['0,15–0,20%', '0,20–0,25%', '0,26–0,31%', '0,32–0,39%', '0,39–0,48%', '0,48–0,60%', '0,60–0,75%'],
+    );
+  });
+
+  test('a new Artefakt draws its place in its rarity\'s range, in hundredths, and each of its numbers lies in that range', () => {
+    const rng = createRng('places');
+    const rolls = [];
+    for (let i = 0; i < 3000; i++) {
+      const artifact = makeArtifact(rules.levels[3].artifact, rng, content);
+      const roll = /** @type {number} */ (artifact.roll);
+      rolls.push(roll);
+      assert.ok(roll >= 0 && roll <= 1);
+      assert.equal(Math.round(roll * 100) / 100, roll);
+      for (const id of artifact.traits) {
+        const [bottom, top] = traitRange(artifact, id, 0, content);
+        const value = traitValue(artifact, id, 0, content);
+        assert.ok(value >= bottom - 1e-15 && value <= top + 1e-15, `${artifact.rarity} ${id}`);
+      }
+      if (abilityValue(artifact, 0, content) > 0) {
+        const [bottom, top] = abilityRange(artifact, 0, content);
+        const value = abilityValue(artifact, 0, content);
+        assert.ok(value >= bottom - 1e-15 && value <= top + 1e-15, `${artifact.rarity} ${artifact.ability}`);
+      }
+    }
+    // Over the whole range alike.
+    assert.equal(Math.min(...rolls), 0);
+    assert.equal(Math.max(...rolls), 1);
+    const mean = rolls.reduce((sum, roll) => sum + roll, 0) / rolls.length;
+    assert.ok(Math.abs(mean - 0.5) < 0.03, String(mean));
+    // The rarity's factor: the range's bottom at 0, its top at 1.
+    const epic = { element: 'fire', size: 'small', rarity: 'epic', traits: ['damage'], upgrade: 0 };
+    assert.equal(rarityFactor({ ...epic, roll: 0 }, content), 2.1);
+    assert.ok(Math.abs(rarityFactor({ ...epic, roll: 1 }, content) - 2.59) < 1e-12);
+    assert.ok(Math.abs(rarityFactor({ ...epic, roll: 0.5 }, content) - 2.345) < 1e-12);
+  });
+
+  test('an Artefakt from before the ranges (no roll) takes its place from its id: the same every time, never below its old numbers; with neither, the bottom', () => {
+    const old = { element: 'poison', size: 'small', rarity: 'rare', traits: ['lifesteal'], ability: null, upgrade: 2, spent: 4 };
+    // Neither a roll nor an id: the bottom, the numbers before the ranges.
+    const before = traitValue(old, 'lifesteal', 0, content);
+    assert.ok(Math.abs(before - 0.0015 * 1.35 * 1.2) < 1e-15);
+    const places = Array.from({ length: 1000 }, (_, index) => artifactRoll({ ...old, id: index + 1 }));
+    for (const [index, place] of places.entries()) {
+      const id = index + 1;
+      assert.equal(artifactRoll({ ...old, id }), place);
+      assert.ok(place >= 0 && place <= 1 && Math.round(place * 100) / 100 === place);
+      assert.ok(traitValue({ ...old, id }, 'lifesteal', 0, content) >= before);
+    }
+    // Spread over the whole range, not at its bottom.
+    const mean = places.reduce((sum, place) => sum + place, 0) / places.length;
+    assert.ok(mean > 0.45 && mean < 0.55, String(mean));
+    // The same after an upgrade (the id stays); a roll of its own goes first.
+    assert.equal(artifactRoll(upgradedArtifact({ ...old, id: 7 }, content)), places[6]);
+    assert.equal(artifactRoll({ ...old, id: 7, roll: 0.25 }), 0.25);
+  });
+
+  test('the card gives each number its rarity\'s range at the Artefakt\'s size and upgrade, with the same gem as the number; an ability with a number too', () => {
+    const large = { id: 12, element: 'nature', size: 'large', rarity: 'epic', traits: ['hp', 'vitality'], ability: 'rally', upgrade: 3, roll: 0.4 };
+    const lines = (view) => ({ traits: view.traits.map((trait) => [trait.text, trait.range]), ability: view.ability && [view.ability.text, view.ability.range], gem: view.gem });
+    assert.deepEqual(lines(artifactView(large, content)), {
+      traits: [
+        ['+2,2% maks. HP', '2–2,5%'],
+        ['+3% Witalności', '2,7–3,4%'],
+      ],
+      ability: ['Raz na walkę, gdy HP postaci spadnie poniżej 30% maks. HP, wraca jej 9,8% maks. HP.', '9,4–10%'],
+      gem: 0,
+    });
+    // Absorbed, with the Rdzeń's diamond in the numbers and in their ranges.
+    assert.deepEqual(lines(artifactView(large, content, 0.35)), {
+      traits: [
+        ['+3% maks. HP', '2,8–3,4%'],
+        ['+4% Witalności', '3,7–4,5%'],
+      ],
+      ability: ['Raz na walkę, gdy HP postaci spadnie poniżej 30% maks. HP, wraca jej 13% maks. HP.', '13–14%'],
+      gem: 0.35,
+    });
+    // An ability without a number has no range.
+    assert.equal(artifactView({ ...large, ability: 'sure-first' }, content).ability?.range, null);
+    // In English with a decimal point.
+    const poison = { element: 'poison', size: 'small', rarity: 'rare', traits: ['lifesteal'], ability: null, upgrade: 0, roll: 0.5 };
+    assert.equal(artifactView(poison, { ...content, language: 'en' }).traits[0].range, '0.20–0.25%');
+  });
+
+  test('the data check: a range for every rarity, from its bottom up, each over the one below it', () => {
+    const data = loadData();
+    const { divine: _, ...ranges } = data.labyrinth.core.ranges;
+    data.labyrinth.core.ranges = { ...ranges, rare: [1.3, 1.69], epic: [2.59, 2.1], ancient: [5, 6] };
+    assert.deepEqual(validateData(data), [
+      'labyrinth.json: ranges ma nieznaną rzadkość "ancient"',
+      'labyrinth.json: zakres rzadkości rare musi zaczynać się powyżej zakresu common',
+      'labyrinth.json: zakres rzadkości epic od większej do mniejszej',
+      'labyrinth.json: ranges nie ma zakresu rzadkości "divine"',
+    ]);
   });
 
   test('resonance: 2, 4 and 6 of one element give its growing bonus (861 A)', () => {

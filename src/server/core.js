@@ -31,6 +31,7 @@ import {
   knownArtifact,
   resonanceView,
   upgradedArtifact,
+  withRoll,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { characterView, coreOf, engineCharacter, equippedItems, loadPlayer, requireNotExploring, requirePlayer, requireSimple, simpleOn } from './characters.js';
@@ -44,10 +45,15 @@ function requireCore(row) {
   if (!coreOf(row).open) throw new ApiError(403, 'locked', content().unlocksById.core.locked ?? 'Rdzeń jest jeszcze zamknięty.');
 }
 
-// The Artefakty of the Skrytka, the oldest first, each with its own id.
+// The Artefakty of the Skrytka, the oldest first, each with its own id and
+// its place in its rarity's range (withRoll: one from before the ranges
+// takes it from its id, 16.12.2026).
 export async function storedArtifacts(db, characterId) {
   const { results } = await db.prepare('SELECT id, data FROM core_artifacts WHERE character_id = ? ORDER BY id').bind(characterId).all();
-  return results.map((row) => ({ ...JSON.parse(row.data), id: row.id })).filter((artifact) => knownArtifact(artifact, content()));
+  return results
+    .map((row) => ({ ...JSON.parse(row.data), id: row.id }))
+    .filter((artifact) => knownArtifact(artifact, content()))
+    .map(withRoll);
 }
 
 // An Artefakt's row of the Skrytka (its data without the id).

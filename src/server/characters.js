@@ -133,6 +133,7 @@ import {
   freeSockets,
   gemView,
   knownArtifact,
+  withRoll,
   gendered,
   wantedName,
   wantedOf,
@@ -1250,7 +1251,8 @@ export function earlyAreaOf(row) {
 // The character's Rdzeń (src/server/core.js; 858–865): whether it is
 // open, the Odłamki, the gem set in it and the Artefakty absorbed, each a
 // kind the game knows (a row from before a change of the data does
-// nothing).
+// nothing), each with its place in its rarity's range (withRoll: one
+// absorbed before the ranges takes it from its id, 16.12.2026).
 export function coreOf(row) {
   let stored;
   try {
@@ -1262,7 +1264,7 @@ export function coreOf(row) {
     open: stored.open === true,
     shards: Number.isSafeInteger(stored.shards) && stored.shards > 0 ? stored.shards : 0,
     gem: typeof stored.gem === 'string' ? stored.gem : null,
-    absorbed: (Array.isArray(stored.absorbed) ? stored.absorbed : []).filter((artifact) => knownArtifact(artifact, content())),
+    absorbed: (Array.isArray(stored.absorbed) ? stored.absorbed : []).filter((artifact) => knownArtifact(artifact, content())).map(withRoll),
     // A gem waiting for the character's return (settlePendingGems), kept
     // by every write of the Rdzeń made from this; in no fight before then.
     ...(typeof stored.pendingGem === 'string' && { pendingGem: stored.pendingGem }),

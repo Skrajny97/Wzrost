@@ -9,13 +9,24 @@
 // traits fit the element and help every class (860 A): fire raises the
 // damage, earth the armour, nature the HP, water the healing after a fight
 // of an exploration, and so on (core.elements). A trait's number is its
-// value (for one socket's worth of a common Artefakt) times the rarity's
-// budget (rarities.json), the size's traitFactor, 1 + upgrade.bonus for
-// each level of upgrade (862 A: +10% a level, up to +10, no failure; the
-// cost of each level grows) and 1 + the setBonus of the gem set in the
-// Rdzeń (863 A), so an Artefakt never ages with the character's level. Two,
-// four and six absorbed Artefakty of one element give a growing bonus of
-// that element (861 A, the resonance). Absorbed Artefakty feed the
+// value (for one socket's worth of a common Artefakt at the bottom of its
+// range) times the Artefakt's rarity factor, the size's traitFactor,
+// 1 + upgrade.bonus for each level of upgrade (862 A: +10% a level, up to
+// +10, no failure; the cost of each level grows) and 1 + the setBonus of
+// the gem set in the Rdzeń (863 A), so an Artefakt never ages with the
+// character's level. The rarity factor lies in its rarity's range
+// (core.ranges; the author, 16.12.2026: „Zakresy powinny być różne i wraz
+// z poziomem rzadkości - Artefakty silniejsze”): each range starts at the
+// rarity's budget (rarities.json), the factor of every Artefakt before the
+// ranges, and ends just under the next rarity's start, so the same trait is
+// always bigger on a rarer Artefakt of the same size and upgrade (before
+// the gem). Each Artefakt draws its place in the range when it is made, one
+// for all its numbers (`roll`, from 0 to 1 in hundredths); one made before
+// the ranges has none and takes its place from its id (artifactRoll), the
+// same at every request and never below its old numbers. A large one's
+// ability grows with the square root of the factor. Two, four and six
+// absorbed Artefakty of one element give a growing bonus of that element
+// (861 A, the resonance). Absorbed Artefakty feed the
 // character's `core` stat source (stats.js) and its fights (combatant.js,
 // combat.js), never a companion's. An Artefakt absorbed stays until it is
 // dissolved (859 A: half of the Odłamki spent on upgrading it come back);
@@ -24,14 +35,16 @@
 // server keeps them and gives the seeds.
 
 import { autoPointsOf } from './gear.js';
+import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {import('./rng.js').Rng} Rng */
 /**
  * An Artefakt as the character keeps it: its element, size and rarity, the
- * ids of its traits and of its ability (a large one), its level of upgrade
- * and the Odłamki spent on it. Its numbers come from the data.
- * @typedef {{ id?: number, element: string, size: string, rarity: string, traits: string[], ability?: string | null, upgrade?: number, spent?: number }} Artifact
+ * ids of its traits and of its ability (a large one), its place in its
+ * rarity's range (`roll`, none on one made before the ranges), its level of
+ * upgrade and the Odłamki spent on it. Its numbers come from the data.
+ * @typedef {{ id?: number, element: string, size: string, rarity: string, traits: string[], ability?: string | null, roll?: number, upgrade?: number, spent?: number }} Artifact
  */
 /**
  * The Rdzeń as the character keeps it: open or not, the Odłamki, the gem
@@ -139,9 +152,15 @@ export const freeSockets = (core, level, content) => coreSockets(level, content)
  */
 export const artifactRarity = (weights, rng) => rng.weighted(Object.entries(weights), ([, weight]) => weight)[0];
 
+// An Artefakt's place in its rarity's range goes in hundredths: from 0, the
+// bottom, to 1, the top.
+const ROLL_STEPS = 100;
+
 // A new Artefakt: its rarity drawn by `weights`, its size by the sizes'
 // weights, its element any of the eight alike, its traits those of its
-// element (a small one one of them), and a large one's ability.
+// element (a small one one of them), a large one's ability, and its place
+// in its rarity's range (`roll`), drawn last, so the rest is what the same
+// seed gave before the ranges.
 /**
  * @param {Record<string, number>} weights
  * @param {Rng} rng
@@ -162,7 +181,64 @@ export function makeArtifact(weights, rng, content) {
   const traits = [];
   while (traits.length < size.traits && pool.length > 0) traits.push(pool.splice(rng.int(0, pool.length - 1), 1)[0]);
   const ability = size.ability ? rng.pick(rules(content).abilities).id : null;
-  return { element: element.id, size: size.id, rarity, traits, ability, upgrade: 0, spent: 0 };
+  const roll = rng.int(0, ROLL_STEPS) / ROLL_STEPS;
+  return { element: element.id, size: size.id, rarity, traits, ability, roll, upgrade: 0, spent: 0 };
+}
+
+// The range of a rarity's factor of the numbers (core.ranges): its bottom
+// and its top. A rarity without one has its budget (rarities.json) for both.
+/**
+ * @param {string} rarityId
+ * @param {Content} content
+ * @returns {[number, number]}
+ */
+export function rarityRange(rarityId, content) {
+  const range = rules(content).ranges?.[rarityId];
+  if (Array.isArray(range) && range.length === 2) return [range[0], range[1]];
+  const budget = content.raritiesById[rarityId]?.budget ?? 1;
+  return [budget, budget];
+}
+
+// An Artefakt's place in its rarity's range, from 0 (the bottom) to 1 (the
+// top): the one it drew when it was made (`roll`). One made before the
+// ranges has none: its place comes from its id, which the Skrytka gives
+// once and never again (core_artifacts) and an absorbed one keeps, so it
+// is the same at every request, and the bottom is its old numbers. One
+// with neither (only outside the game's rows) is at the bottom.
+/**
+ * @param {Artifact} artifact
+ * @returns {number}
+ */
+export function artifactRoll(artifact) {
+  const { roll, id } = artifact;
+  if (typeof roll === 'number' && roll >= 0 && roll <= 1) return roll;
+  if (typeof id === 'number' && Number.isSafeInteger(id) && id > 0) return createRng(`core-roll:${id}`).int(0, ROLL_STEPS) / ROLL_STEPS;
+  return 0;
+}
+
+// An Artefakt with its place in its range written in (`roll`, as
+// artifactRoll finds it). The server reads every Artefakt so: one kept from
+// before the ranges has its place counted from its id once, not at every
+// number, and keeps it in its row once the row is written again.
+/**
+ * @param {Artifact} artifact
+ * @returns {Artifact}
+ */
+export function withRoll(artifact) {
+  const roll = artifactRoll(artifact);
+  return artifact.roll === roll ? artifact : { ...artifact, roll };
+}
+
+// The rarity's factor of an Artefakt's numbers: its place in its rarity's
+// range.
+/**
+ * @param {Artifact} artifact
+ * @param {Content} content
+ * @returns {number}
+ */
+export function rarityFactor(artifact, content) {
+  const [bottom, top] = rarityRange(artifact.rarity, content);
+  return bottom + (top - bottom) * artifactRoll(artifact);
 }
 
 // The gem's share more of every number of the absorbed Artefakty (863 A),
@@ -174,8 +250,8 @@ export function makeArtifact(weights, rng, content) {
  */
 export const coreGemBonus = (gemId, content) => (gemId ? (content.mineralsById[gemId]?.setBonus ?? 0) : 0);
 
-// The factor of an Artefakt's numbers: its rarity's budget, its upgrade and
-// the gem's bonus.
+// The factor of an Artefakt's numbers: its rarity's (rarityFactor), its
+// upgrade and the gem's bonus.
 /**
  * @param {Artifact} artifact
  * @param {number} gemBonus
@@ -183,8 +259,7 @@ export const coreGemBonus = (gemId, content) => (gemId ? (content.mineralsById[g
  * @returns {number}
  */
 function artifactFactor(artifact, gemBonus, content) {
-  const budget = content.raritiesById[artifact.rarity]?.budget ?? 1;
-  return budget * (1 + rules(content).upgrade.bonus * (artifact.upgrade ?? 0)) * (1 + gemBonus);
+  return rarityFactor(artifact, content) * (1 + rules(content).upgrade.bonus * (artifact.upgrade ?? 0)) * (1 + gemBonus);
 }
 
 // A trait's number on an Artefakt, as a share (0.05 for +5%).
@@ -203,8 +278,9 @@ export function traitValue(artifact, traitId, gemBonus, content) {
 
 // The number of a large Artefakt's ability (a share of the maximum HP),
 // or 0 for one without a number: as a trait's, but with the square root
-// of the rarity's budget, so a boski one at +10 with a diamond heals or
-// shields about a quarter of the HP, not a half.
+// of the rarity's factor, so a boski one at +10 with a diamond heals or
+// shields about a quarter of the HP (at the top of its range under a
+// third), not a half.
 /**
  * @param {Artifact} artifact
  * @param {number} gemBonus
@@ -214,9 +290,30 @@ export function traitValue(artifact, traitId, gemBonus, content) {
 export function abilityValue(artifact, gemBonus, content) {
   const ability = artifact.ability ? abilityOf(artifact.ability, content) : null;
   if (!ability?.value) return 0;
-  const budget = content.raritiesById[artifact.rarity]?.budget ?? 1;
-  return (ability.value * artifactFactor(artifact, gemBonus, content) * Math.sqrt(budget)) / budget;
+  const rarity = rarityFactor(artifact, content);
+  return (ability.value * artifactFactor(artifact, gemBonus, content) * Math.sqrt(rarity)) / rarity;
 }
+
+// The range of a trait's number on an Artefakt of its rarity, size and
+// upgrade with the gem's bonus `gemBonus`: the number at the bottom of the
+// rarity's range and at its top.
+/**
+ * @param {Artifact} artifact
+ * @param {string} traitId
+ * @param {number} gemBonus
+ * @param {Content} content
+ * @returns {[number, number]}
+ */
+export const traitRange = (artifact, traitId, gemBonus, content) => [traitValue({ ...artifact, roll: 0 }, traitId, gemBonus, content), traitValue({ ...artifact, roll: 1 }, traitId, gemBonus, content)];
+
+// The same of a large Artefakt's ability's number (abilityValue).
+/**
+ * @param {Artifact} artifact
+ * @param {number} gemBonus
+ * @param {Content} content
+ * @returns {[number, number]}
+ */
+export const abilityRange = (artifact, gemBonus, content) => [abilityValue({ ...artifact, roll: 0 }, gemBonus, content), abilityValue({ ...artifact, roll: 1 }, gemBonus, content)];
 
 // The resonance of the absorbed Artefakty (861 A): for every element with
 // at least the first count of them, its tier (1–3), the trait it raises
@@ -384,6 +481,14 @@ function percent(share, content) {
   return content.language === 'en' ? text : text.replace('.', ',');
 }
 
+// A range of numbers as the page shows it: "0,15–0,20%".
+/**
+ * @param {[number, number]} range
+ * @param {Content} content
+ * @returns {string}
+ */
+const rangeText = ([bottom, top], content) => `${percent(bottom, content)}–${percent(top, content)}%`;
+
 // A trait's line with its number: "+2,4% obrażeń".
 /**
  * @param {string} traitId
@@ -409,10 +514,12 @@ export function artifactName(artifact, content) {
 
 // An Artefakt as the page shows it: its name, element with its colour,
 // size and sockets, rarity with its colour, its traits and ability with
-// their numbers (with the gem of the Rdzeń: `gemBonus`), its upgrade, the
-// Odłamki its next level costs, and what breaking and dissolving it give.
-// For a character of `classId` the trait of the class's main stat names
-// that stat (a player: „jak sprawdzić która to jest główna?”, 15.11.2026).
+// their numbers (with the gem of the Rdzeń: `gemBonus`, given back as
+// `gem`) and under each number its rarity's range at the Artefakt's size
+// and upgrade with the same gem (`range`), its upgrade, the Odłamki its
+// next level costs, and what breaking and dissolving it give. For a
+// character of `classId` the trait of the class's main stat names that
+// stat (a player: „jak sprawdzić która to jest główna?”, 15.11.2026).
 /**
  * @param {Artifact} artifact
  * @param {Content} content
@@ -440,15 +547,18 @@ export function artifactView(artifact, content, gemBonus = 0, classId = null) {
     traits: artifact.traits.map((id) => {
       const text = traitText(id, traitValue(artifact, id, gemBonus, content), content);
       const main = classId && traitOf(id, content)?.stat === 'main' ? content.statsById[mainStatOf(classId, content)]?.name : null;
-      return { id, name: traitOf(id, content)?.name ?? id, text: main ? `${text} (${main})` : text };
+      return { id, name: traitOf(id, content)?.name ?? id, text: main ? `${text} (${main})` : text, range: rangeText(traitRange(artifact, id, gemBonus, content), content) };
     }),
     ability: ability
       ? {
           id: ability.id,
           name: ability.name,
           text: ability.text.replace('{value}', percent(value, content)).replace('{below}', percent(ability.below ?? 0, content)),
+          // Only an ability with a number has a range.
+          range: value > 0 ? rangeText(abilityRange(artifact, gemBonus, content), content) : null,
         }
       : null,
+    gem: gemBonus,
     upgrade: artifact.upgrade ?? 0,
     maxUpgrade: rules(content).upgrade.max,
     nextCost: artifactUpgradeCost(artifact, content),

@@ -3386,6 +3386,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Artefakty: zakresy wartości rzadkości (#415, 16.12.2026, od 0.7.89)
+
+Moderator (poz. 246), 16.12.2026: Artefakt pospolity i rzadki pokazywały tę samą liczbę (0,20% Wysysania), choć rzadki powinien być mocniejszy. Autor: „Zakresy powinny być różne i wraz z poziomem rzadkości - Artefakty silniejsze”.
+
+1. To nie był błąd liczenia. Rdzeń pokazuje wartości z klejnotem (np. Diament +35%), a Skrytka bez niego, i karta tego nie mówiła: pospolity w Rdzeniu z Diamentem miał dokładnie tyle co rzadki w Skrytce (0,2025%).
+2. Każda rzadkość ma zakres mnożnika wartości (labyrinth.json, core.ranges): pospolity 1,00–1,34, rzadki 1,35–1,69, unikalny 1,70–2,09, epicki 2,10–2,59, legendarny 2,60–3,19, mityczny 3,20–3,99, boski 4,00–4,99. Dół zakresu to dawny budżet rzadkości, a góra leży tuż pod dołem następnej, więc rzadszy Artefakt tej samej wielkości i z tym samym ulepszeniem ma zawsze większe liczby (przed klejnotem). Zdolność dużego Artefaktu rośnie z pierwiastkiem mnożnika, jak wcześniej z pierwiastkiem budżetu.
+3. Artefakt losuje przy zdobyciu jedno miejsce w zakresie (roll, od 0 do 1 co 0,01) na wszystkie swoje liczby. To ostatnie losowanie, więc żywioł, wielkość, rzadkość, cechy i zdolność z tego samego ziarna są jak dawniej.
+4. Artefakty sprzed zakresów nie mają roll: miejsce wylicza się z ich numeru w Skrytce (id), więc jest zawsze to samo, a serwer zapisuje je przy najbliższym zapisie. Żaden nie osłabł, bo dół zakresu to dawne liczby; średnio pospolite zyskały ok. 17%, pozostałe 11–13%. Bez migracji.
+5. Karta Artefaktu pokazuje pod każdą liczbą „Zakres rzadkości: …” przy tej samej wielkości, ulepszeniu i klejnocie. Gdy Rdzeń ma klejnot, karta dopisuje w Rdzeniu „Wartości z klejnotem Rdzenia: +35%.”, a w Skrytce „Wartości bez klejnotu Rdzenia: po wchłonięciu wzrosną o 35%.”. W „Jak to działa?” Rdzenia doszedł punkt o rzadkości.
+6. Przy dwóch miejscach po przecinku koniec jednego zakresu i początek następnego mogą wyglądać tak samo (np. 0,20%), choć prawdziwe liczby na siebie nie zachodzą.
+
 ## Umiejętności: Niezachwiany Bastiona i przegląd wszystkich umiejętności (#414, 16.12.2026, od 0.7.88)
 
 Autor: „Bastion ma umiejętność Niezachwiany, która działa gdy HP spadnie poniżej 90% i leczy 21% oraz daje pancerz to praktycznie na starcie ją zużywa w takim razie i marnuje częściowo? Absurdalne i poszukaj takich absurdów więcej za te skille itp. trzeba się wziąć na poważnie bo to jakieś jaja są” (16.12.2026).
