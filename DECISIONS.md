@@ -3422,7 +3422,8 @@ Autor: „Wszebor na stopniu relacji Zaufany powinien sprzedawać epickie materi
 
 1. **Reguła.** `sell.topRarity` Garbarni: pospolity, rzadki, unikalny, epicki, epicki (Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel). Wcześniej Zaufany sprzedawał najwyżej unikalne. Legendarne materiały (do 5 sztuk dziennie) zostają od stopnia Przyjaciel.
 2. **Tekst.** Opis stopnia Zaufany: „materiały na sprzedaż do rzadkości „epicki””.
-3. **Testy:** `test/tannery.test.js` i `test/resident-relation.test.js`.
+3. **Upominek Bractwa Łowców.** Upominek za wejście na stopień Bractwa Łowców to materiały najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (`standingRewards` w `data/settlement.json`), więc na stopniu Zaufany stał się epicki i wart dwa razy tyle co upominki innych Bractw (ok. 3840 złota wobec ok. 2000). Zasada 593 B mówi o upominkach mniej więcej równej wartości, więc na Zaufanym jest teraz 6 epickich materiałów zamiast 12 (ok. 1920 złota). Złapał to test przed wdrożeniem 0.7.79.
+4. **Testy:** `test/tannery.test.js`, `test/resident-relation.test.js` i `test/brotherhood-rewards.test.js`.
 
 ## Wygrane karty po „Rozegraj pozostałe partie” (#379, 16.12.2026, od 0.7.79)
 

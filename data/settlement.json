@@ -178,12 +178,12 @@
     "tanneryPremium": { "brotherhood": "hunters", "byStanding": [0, 0.02, 0.04, 0.06, 0.08] }
   },
   "standingRewards": {
-    "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” w panelu „Akceptacja Bractw”. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk materiału najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (tannery.sell.topRarity, od #262: src/engine/tannery.js, tanneryRarest; do #295 po 2, 2, 4 i 5 sztuk każdego z 3 rodzajów materiałów stworów, od #295 tyle samo sztuk razem: 6, 6, 12 i 15); parts to części Warsztatu; gold to złoto.",
+    "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” w panelu „Akceptacja Bractw”. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk materiału najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (tannery.sell.topRarity, od #262: src/engine/tannery.js, tanneryRarest; do #295 po 2, 2, 4 i 5 sztuk każdego z 3 rodzajów materiałów stworów, od #295 tyle samo sztuk razem: 6, 6, 12 i 15, a od 0.7.79, gdy Wszebor sprzedaje epickie materiały już od stopnia Zaufany (#378), 6, 6, 6 i 15, żeby upominek na Zaufanym był wart tyle co w innych Bractwach); parts to części Warsztatu; gold to złoto.",
     "systemPoints": [0, 1, 2, 3, 5],
     "gifts": {
       "herbalists": { "herbs": [0, 15, 25, 20, 20] },
       "smiths": { "parts": [{}, { "straps": 10 }, { "fittings": 10 }, { "shards": 10 }, { "amber": 14 }] },
-      "hunters": { "materials": [0, 6, 6, 12, 15] },
+      "hunters": { "materials": [0, 6, 6, 6, 15] },
       "merchants": { "gold": [0, 400, 1000, 2000, 5000] }
     }
   },
