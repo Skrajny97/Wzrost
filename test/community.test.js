@@ -184,6 +184,27 @@ describe('Społeczność: Ranking, Znajomi i Upominek', () => {
     assert.equal((await call('GET', '/api/profile/Ola', { cookie: players.ala })).data.profile.relation, null);
   });
 
+  // #388 (the author, 16.12.2026: „Wchodząc na profil gracza (postaci)
+  // powinna być opcja podejrzenia innych jego postaci”).
+  test("a character's card names its player's other characters, the oldest first, and none of another account", async () => {
+    const database = await db();
+    // A second character of Ala's account, set aside.
+    const { id: _, ...ala } = await database.prepare("SELECT * FROM characters WHERE name = 'Ala'").first();
+    const aside = { ...ala, name: 'Ala Druga', name_key: 'ala druga', role: 'aside', level: 30 };
+    const columns = Object.keys(aside);
+    await database
+      .prepare(`INSERT INTO characters (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`)
+      .bind(...columns.map((column) => aside[column]))
+      .run();
+    const others = async (name, cookie) =>
+      (await call('GET', `/api/profile/${encodeURIComponent(name)}`, { cookie })).data.profile.others.map(({ name: other, classId, level }) => [other, classId, level]);
+    assert.deepEqual(await others('Ala', players.ola), [['Ala Druga', ala.class_id, 30]]);
+    assert.deepEqual(await others('Ala Druga', players.ola), [['Ala', ala.class_id, 12]]);
+    // Her own card names her other one as well; Ola's account has no other.
+    assert.deepEqual(await others('Ala', players.ala), [['Ala Druga', ala.class_id, 30]]);
+    assert.deepEqual(await others('Ola', players.ala), []);
+  });
+
   // The author's 921 A (13.11.2026): as with a guild's and a party's
   // invitation, none while either of the two has hidden the other in chat.
   test('no friend invitation while either of the two has hidden the other in the chat', async () => {

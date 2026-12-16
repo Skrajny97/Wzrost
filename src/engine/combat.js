@@ -1387,9 +1387,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // summoner and takes the foes' blows meant for it: it cannot dodge, it has
   // the summoner's armour and magic resistance, and when its HP runs out it falls
   // (the slime bursts and poisons every foe). Of several summons (the
-  // Druid's line) the one called first stands in front; when it falls, the
-  // next takes its place. The events name the summon's skill (summonSkill)
-  // and, in a pack, its place (summonOrder), so the playback finds its card.
+  // Druid's line, the hunter's) a tank stands in front of the others (the
+  // ent, the oaks, the brown bear and the tur: `tank`, #385), then the one
+  // called first; when it falls, the next takes its place. The events name
+  // the summon's skill (summonSkill) and, in a pack, its place
+  // (summonOrder), so the playback finds its card.
   // A blow at many takes no other way: a sweep's blow meant for the summoner
   // (Deszcz meteorów at a Nekromanta, a cloud's, a cleave's) lands on the
   // summon in front, the summoner keeps its HP, and the summon loses the
@@ -2431,8 +2433,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             ...(m.element && { element: m.element }),
             ...(m.returns && { returns: m.returns, figure: m.summon, order: order > 0 ? order : 1 }),
             ...(order > 0 && { order }),
+            ...(m.tank && { tank: true }),
           };
-          actor.summons.push(summon);
+          // A tank (the Druid line's ent and oaks, the hunter's brown bear and tur)
+          // stands before the summons that are not, whenever it was called,
+          // and takes the foes' blows first (the author, #385, 16.12.2026:
+          // „I skoro Ent jest tankiem, to powinien stać na Przodzie, a
+          // Niedźwiedź na środku albo też na Przodzie”).
+          const behind = m.tank ? actor.summons.findIndex((/** @type {Unit} */ one) => !one.tank) : -1;
+          if (behind >= 0) actor.summons.splice(behind, 0, summon);
+          else actor.summons.push(summon);
           // Legion Nawii: more of the same at once, as many as may stand (the
           // event says how many stood, so the playback gives each its card).
           let count = 1;
@@ -2450,6 +2460,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             summonHp: hp,
             ...(count > 1 && { count }),
             ...(order > 0 && { order }),
+            // A tank's card stands at the front of the board (#385).
+            ...(m.tank && { tank: true }),
             // The Druid's line: its summons draw the foes' blows (`lure`,
             // lured above), which the log says and the playback shows.
             ...(grove?.lure && { lure: true }),

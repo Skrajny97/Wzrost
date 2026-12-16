@@ -297,7 +297,7 @@
   "pushCultivationBody": ["Kultywacja zakończona. Raport czeka na odbiór."],
   "cultivationBonus": ["Kultywacja (poziom {level}): +{share}% XP postaci z wyprawy, +{xp} XP."],
   "yardClassXp": ["Plac treningowy (poziom {level}): +{share}% XP klasy z wyprawy, +{xp} XP."],
-  "cultivationLevelUp": ["Kultywacja osiągnęła poziom {level}: +{share}% XP postaci z wypraw i +{meditation}% XP postaci z medytacji."],
+  "cultivationLevelUp": ["Kultywacja osiągnęła poziom {level}: +{share}% XP postaci z wypraw i więcej XP postaci z medytacji."],
   "pushBuildTitle": ["Koniec budowy"],
   "pushBuildBody": ["{building}: poziom {level} gotowy."],
   "pushStoreTitle": ["Pełny magazyn"],

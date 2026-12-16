@@ -151,6 +151,7 @@
             "type": "object",
             "properties": {
               "loneAny": { "const": true, "description": "1271 B: wyrok (cios z below) trafia jedynego wroga przy każdym jego HP, a nie dopiero poniżej below (wyroki Inkwizytorów): jeden na jednego nie czeka połowy walki." },
+              "tank": { "const": true, "description": "#385 (16.12.2026): przywołaniec-tank (ent, dęby, niedźwiedź brunatny, tur) staje przed resztą przywołańców postaci i pierwszy przyjmuje ciosy wrogów, a na planszy walki stoi na przodzie." },
               "single": { "anyOf": [{ "type": "number" }, { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }], "description": "Siła ciosu w jedynego wroga: zamachu (sweep) i, od 1271 B, chmury (stance z cloud, Stos), zamiast power." },
               "pack": {
                 "type": "array",

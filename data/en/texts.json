@@ -298,7 +298,7 @@
   "pushCultivationBody": ["Cultivation complete. Your report is ready to collect."],
   "cultivationBonus": ["Cultivation (level {level}): +{share}% Character XP from the exploration, +{xp} XP."],
   "yardClassXp": ["Training Yard (level {level}): +{share}% Class XP from the exploration, +{xp} XP."],
-  "cultivationLevelUp": ["Cultivation reached level {level}: +{share}% Character XP from explorations and +{meditation}% Character XP from meditation."],
+  "cultivationLevelUp": ["Cultivation reached level {level}: +{share}% Character XP from explorations and more Character XP from meditation."],
   "pushBuildTitle": ["Build complete"],
   "pushBuildBody": ["{building}: level {level} ready."],
   "pushStoreTitle": ["Store full"],

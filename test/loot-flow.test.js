@@ -80,10 +80,14 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
     const top = RARITIES.slice(4);
     // At 150 (levels 140–160) 4.75 materials since 1452 A (3.12.2026): the
     // Portal Materiałów pays two pieces from stage 100, so 4.39 → 4.65 a day;
-    // 4.5 before it.
+    // 4.5 before it. Items at 150 0.33 and 0.066 since 0.7.80 (#383, the
+    // author, 16.12.2026: „można trochę zwiększyć jednak częstotliwość
+    // wypadania, dosłownie troszkę - rzadszych przedmiotów z wież”): the
+    // Wieże's items 0.29 → 0.32 legendary or rarer a day, 0.054 → 0.060
+    // mythic or divine; 0.3 and 0.06 before it.
     const bounds = {
       60: { materials: 3, share: 0.04, mythic: 0.5, items: 0.15, mythicItems: 0.015 },
-      150: { materials: 4.75, share: 0.05, mythic: 2, items: 0.3, mythicItems: 0.06 },
+      150: { materials: 4.75, share: 0.05, mythic: 2, items: 0.33, mythicItems: 0.066 },
     };
     for (const [level, bound] of Object.entries(bounds)) {
       const { materials, items } = flows[level].total;

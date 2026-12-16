@@ -17,7 +17,9 @@
 // hundredth (the author's 1248 B, cultivationXpToNext), each one
 // `levelBonus` more character XP from explorations (applyHunt in hunt.js),
 // and `meditationBonus` more to the meditation's own character XP (#363,
-// cultivationMeditation): at level N it gives N + 1 times as much as at 0.
+// cultivationMeditation; half as much since #381): at level N it gives
+// 1 + N/2 times as much as at 0, counted in the meditation's XP and never
+// shown as a bonus of its own.
 // An Awatar Systemu may meditate instead of the character (DECISIONS.md,
 // „Kultywacja Awatarem (26.11.2026)”; the author: „Do tego trzeba pozwolić
 // robić Kultywację Awatarem. Ale tylko jednym na raz”): the Kultywacja's XP
@@ -51,8 +53,13 @@ export function newestArea(classLevel, content) {
  * How many times more character XP a meditation gives at a Kultywacja level
  * than at level 0 (#363; the author, 15.12.2026: „Kultywacja potrzebuje
  * boosta jak widać na wyższych jej poziomach powinna dawać o wiele więcej i
- * szybciej XP postaci”): `meditationBonus` more for each level, so level + 1
- * times as much at 1.
+ * szybciej XP postaci”): `meditationBonus` more for each level. Since #381
+ * half of #363's (the author, 16.12.2026: „Musisz zrobić coś po środku -
+ * między tym co było, a tym co zrobiłeś. I najlepiej nie jakieś +xx% w
+ * zależności od poziomu Kultywacji ujęte osobno, bo to absurd, to sama
+ * Kultywacja powinna to wewnętrznie liczyć i po prostu dawać mniej (w tym
+ * przypadku) expa”): 1 + level/2 times as much, which the game shows only as
+ * the meditation's XP, never as a bonus.
  * @param {number} level
  * @param {Content} content
  * @returns {number}

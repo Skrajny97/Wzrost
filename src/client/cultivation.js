@@ -120,8 +120,9 @@ export const cultivationBusy = (activity) =>
   );
 
 // The Kultywacja's own level, as a profession's: the level of the top one,
-// the bar to the next, the meditation it still takes and its bonuses: to
-// the explorations' character XP and to the meditation's own (#363).
+// the bar to the next, the meditation it still takes and its bonus to the
+// explorations' character XP. What it adds to the meditation's own is in
+// the meditation's XP alone, never a bonus of its own (#381).
 function levelCard(view) {
   const top = view.xpToNext === 0;
   const share = top ? 100 : (view.xp / view.xpToNext) * 100;
@@ -136,7 +137,7 @@ function levelCard(view) {
     ),
     h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${share}%` } })),
     h('p', { class: 'muted', text: top ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} medytacji.', { time: formatMinutes(view.xpToNext - view.xp) }) }),
-    h('p', { class: 'cultivation-bonus', text: t('Premia: {bonus} i {meditation} XP postaci z medytacji.', { bonus: bonusText(view), meditation: percent(view.meditation - 1) }) }),
+    h('p', { class: 'cultivation-bonus', text: t('Premia: {bonus}.', { bonus: bonusText(view) }) }),
   );
 }
 
@@ -160,11 +161,10 @@ function levelsList(character, plan) {
 // one short line of what it gives and what it does not, with the whole first
 // paragraph first under "Jak to działa?" (#299).
 const about = (view, plan) => {
-  const lead = t('Twoja postać medytuje zamiast wyprawy. Póki klasa ją wyprzedza, zdobywa XP postaci: {factor} razy tyle, ile dałaby jej wyprawa tej samej długości w miejscu {place}. Każda medytacja rozwija też poziom Kultywacji, a każdy poziom daje {per} XP postaci z wypraw i {more} XP postaci z medytacji.', {
+  const lead = t('Twoja postać medytuje zamiast wyprawy. Póki klasa ją wyprzedza, zdobywa XP postaci: {factor} razy tyle, ile dałaby jej wyprawa tej samej długości w miejscu {place}. Każda medytacja rozwija też poziom Kultywacji, a każdy poziom daje {per} XP postaci z wypraw i więcej XP postaci z medytacji.', {
     factor: plan.factor,
     place: plan.area.name,
     per: percent(view.perLevel),
-    more: percent(view.meditationPerLevel),
   });
   const rest = [
     t('Kultywacja trwa od {min} do {max}, jak praca w profesji. W tym czasie postać nie wyrusza na wyprawy, także z przymierzem, i nie pracuje w profesji, ale odpoczywa. Nie zdobywa XP klasy, łupów ani złota.', {
@@ -536,8 +536,9 @@ export function cultivationReport(report, heading, points = null) {
     summary.timePoints > 0 && [t('Punkty Czasu'), `+${formatNumber(summary.timePoints)}`],
     grown && [t('XP Kultywacji'), t('+{xp} XP', { xp: formatNumber(grown.xp) })],
     grown && [t('Poziom Kultywacji'), grown.levelAfter > grown.levelBefore ? `${formatNumber(grown.levelBefore)} → ${formatNumber(grown.levelAfter)}` : formatNumber(grown.levelAfter)],
-    // Reports saved before #363 lack the meditation's bonus.
-    grown && [t('Premia z Kultywacji'), grown.meditation == null ? bonusText(grown) : t('{bonus} i {meditation} XP postaci z medytacji', { bonus: bonusText(grown), meditation: percent(grown.meditation) })],
+    // The bonus to the explorations alone: the meditation's growth is in its
+    // XP (#381; reports of 0.7.70 to 0.7.78 also kept it as a percent).
+    grown && [t('Premia z Kultywacji'), bonusText(grown)],
   ].filter(Boolean);
   return [
     heading(t('Raport z Kultywacji'), `${formatMinutes(report.minutes)} · ${dateTimeFormat.format(new Date(report.endsAt))}`),

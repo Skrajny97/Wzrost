@@ -33,6 +33,7 @@ import {
   cardRatingStakes,
   cardRerollsLeft,
   cardSeasonRating,
+  cardSeriesRival,
   cardStats,
   cardType,
   deckStrength,
@@ -520,41 +521,60 @@ describe('the Karty of the Arena through the API', () => {
     assert.equal((await look(ala)).matches.left, 5);
   });
 
-  // Cezary is rated far above Ala, Bolek and Darek far below her: whatever
-  // her chances, a match with Cezary brings her card rating more (a win
-  // there brings nearly all the points and a loss none; with the others a
-  // win next to none and a loss all), as with „Walcz N razy” (#322).
-  test('„Rozegraj pozostałe partie”: each match after the first goes to the rival a match with brings the most card rating points on average, played as any other (#338)', async () => {
-    const cezary = await player('kartycezary', 'Cezary', 'archer', 30, { appearance: 'male' });
+  // Cezary is rated far above Ala, so a match with him would bring her the
+  // most card rating points, but his deck is the strongest of the three (no
+  // deck of his own, three octopuses of Siła in his collection); Bolek's is
+  // a little stronger than the starter (three wolves), Darek's the starter:
+  // after the first match, with Bolek, the next goes to Darek, whose deck is
+  // the weakest (#387; before it, to Cezary, as „Walcz N razy”, #322).
+  test('„Rozegraj pozostałe partie”: each match after the first goes to the rival with the weakest deck, not the one worth the most card rating points, played as any other (#338, #387)', async () => {
+    const cezary = await player('kartycezary', 'Cezary', 'archer', 30, { appearance: 'male', deck: false });
     const darek = await player('kartydarek', 'Darek', 'shadow', 30, { appearance: 'male' });
+    await run("INSERT INTO cards (character_id, monster_id, copies, created_at) VALUES (?, 'octopus', 3, 0)", cezary.id);
+    await run("UPDATE cards SET copies = 3 WHERE character_id = ? AND monster_id = 'wolf'", bolek.id);
     for (const who of [bolek, cezary, darek]) await look(who);
     await run('UPDATE card_arena_ratings SET rating = 1800 WHERE character_id = ?', cezary.id);
     await run('UPDATE card_arena_ratings SET rating = 200 WHERE character_id IN (?, ?)', bolek.id, darek.id);
     const byId = (a, b) => a - b;
-    assert.deepEqual((await look(ala)).rivals.map((rival) => rival.id).sort(byId), [bolek.id, cezary.id, darek.id].sort(byId));
+    const offered = (await look(ala)).rivals;
+    assert.deepEqual(offered.map((rival) => rival.id).sort(byId), [bolek.id, cezary.id, darek.id].sort(byId));
+    const strength = (who) => offered.find((rival) => rival.id === who.id).strength;
+    assert.ok(strength(darek) < strength(bolek) && strength(bolek) < strength(cezary), JSON.stringify(offered.map((rival) => [rival.name, rival.strength])));
     const quick = () => call('POST', '/api/cards/arena/quick', { cookie: ala.cookie });
-    assert.equal((await play(ala, darek.id)).status, 200);
+    assert.equal((await play(ala, bolek.id)).status, 200);
     const opening = await quick();
     assert.equal(opening.status, 200, JSON.stringify(opening.data).slice(0, 300));
     assert.deepEqual(opening.data.arena.rivals.map((rival) => rival.id).sort(byId), [bolek.id, cezary.id, darek.id].sort(byId));
     const next = await call('POST', '/api/cards/arena/match', { cookie: ala.cookie, body: { pick: 'best' } });
     assert.equal(next.status, 200, JSON.stringify(next.data).slice(0, 300));
-    assert.equal((await first('SELECT rival_id FROM card_arena_matches WHERE character_id = ?', ala.id)).rival_id, cezary.id);
+    assert.equal((await first('SELECT rival_id FROM card_arena_matches WHERE character_id = ?', ala.id)).rival_id, darek.id);
     // Played as any other: the day's count, both ratings moved by the stakes.
     assert.equal(next.data.arena.matches.left, rules.matchesPerDay - 2);
     const last = await quick();
     assert.equal(last.status, 200, JSON.stringify(last.data).slice(0, 300));
     const { end } = last.data;
-    assert.equal(end.rival.name, 'Cezary');
+    assert.equal(end.rival.name, 'Darek');
     assert.equal(end.before, opening.data.end.after);
-    const stakes = cardRatingStakes(end.before, 1800, content);
+    const stakes = cardRatingStakes(end.before, 200, content);
     const result = { won: 'win', lost: 'loss', drawn: 'draw' }[end.result];
     assert.equal(end.change, stakes.attacker[result]);
-    assert.equal(await ratingOf(cezary), 1800 + stakes.defender[result]);
+    assert.equal(await ratingOf(darek), 200 + stakes.defender[result]);
     // With no match left, none; and none with a match running.
     await run('UPDATE card_arena_ratings SET matches = ? WHERE character_id = ?', rules.matchesPerDay, ala.id);
     const used = await call('POST', '/api/cards/arena/match', { cookie: ala.cookie, body: { pick: 'best' } });
     assert.deepEqual([used.status, used.data.error.code], [409, 'used']);
+  });
+
+  test('the weakest deck first, then the lower level, then the lower id (cardSeriesRival, #387)', () => {
+    const rivals = [
+      { id: 7, level: 40, strength: 300 },
+      { id: 3, level: 50, strength: 120 },
+      { id: 5, level: 45, strength: 120 },
+      { id: 2, level: 45, strength: 120 },
+    ];
+    assert.equal(cardSeriesRival(rivals).id, 2);
+    assert.equal(cardSeriesRival(rivals.slice(0, 2)).id, 3);
+    assert.equal(cardSeriesRival([]), null);
   });
 
   test('a match ended moves both ratings by its stakes, the defender\'s by less, and the defender sees it, new once', async () => {

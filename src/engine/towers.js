@@ -28,7 +28,7 @@ import { portalArea } from './portals.js';
 import { rewardGoods, rewardGoodsEmpty, rewardGoodsText } from './reward-goods.js';
 import { lowLevelMultiplier, monsterXp } from './progression.js';
 import { zoneClock, zoneMidnight } from './quests.js';
-import { createRng } from './rng.js';
+import { countEvents, createRng } from './rng.js';
 import { say, word } from './text.js';
 import { weekChance, weekFactor, weekFighter } from './weeks.js';
 import { gearKey } from './gear.js';
@@ -484,7 +484,11 @@ export function towerFloorItems(floor, content) {
 
 // The rarity weights of a sure item on floor `floor`: the floor's
 // (towerItemRarities), the rarities below `atLeast` giving their weight to
-// it, so the rarer ones keep their odds (1370–1375).
+// it, so the rarer ones keep their odds (1370–1375), and since 0.7.80 the
+// rarities above it floorItems.rarer times their weight (#383, the author,
+// 16.12.2026: „można trochę zwiększyć jednak częstotliwość wypadania,
+// dosłownie troszkę - rzadszych przedmiotów z wież, szczególnie na
+// istotniejszych poziomach”).
 /**
  * @param {number} floor
  * @param {string} atLeast
@@ -494,11 +498,13 @@ export function towerFloorItems(floor, content) {
 export function towerItemRaritiesFrom(floor, atLeast, content) {
   const order = content.rarities.map((/** @type {{ id: string }} */ rarity) => rarity.id);
   const least = order.indexOf(atLeast);
+  const rarer = content.towers.loot.floorItems.rarer ?? 1;
   /** @type {Record<string, number>} */
   const weights = { [atLeast]: 0 };
   for (const [id, weight] of Object.entries(towerItemRarities(floor, content))) {
-    const key = order.indexOf(id) < least ? atLeast : id;
-    weights[key] = (weights[key] ?? 0) + weight;
+    const rank = order.indexOf(id);
+    const key = rank < least ? atLeast : id;
+    weights[key] = (weights[key] ?? 0) + (rank > least ? weight * rarer : weight);
   }
   if (weights[atLeast] <= 0) delete weights[atLeast];
   return weights;
@@ -663,7 +669,8 @@ export function towerSides({ character, equipped, name, floor, partners = [], co
 // rarity of towerItemRarities. An elite's, a champion's and several
 // champions' floor leaves its sure items too (towerFloorItems), and every
 // win supplies of the professions (loot.goods pieces of rewardGoods, at the
-// character's level, at most the floor's; `goods`). A champion leaves its trophy (its
+// character's level, at most the floor's, a part of a piece by chance since
+// 0.7.80, #383; `goods`). A champion leaves its trophy (its
 // material) only at the first win of its floor in this tower
 // (`championTrophy`, the server knows; the author: 483 A), and then for
 // certain, else none, and only from the floor's level of trophiesFrom on
@@ -756,7 +763,9 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
         items.push(item);
       }
     }
-    goods = rewardGoods({ level: Math.min(character.level, plan.level), pieces: content.towers.loot.goods[plan.kind] ?? 0, seed }, content);
+    // Half a piece on a regular floor is one every other win (#383).
+    const goodsPieces = countEvents(content.towers.loot.goods[plan.kind] ?? 0, createRng(`${seed}:goods-pieces`));
+    goods = rewardGoods({ level: Math.min(character.level, plan.level), pieces: goodsPieces, seed }, content);
   }
 
   const enemyList = enemies.map((/** @type {{ name: string, level: number }} */ enemy) => word(content, '{name} (poz. {level})', { name: enemy.name, level: enemy.level })).join(', ');

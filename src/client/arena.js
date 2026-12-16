@@ -488,17 +488,18 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
     const own = event.summonOrder ? squad.find((decoy) => decoy.order === event.summonOrder) : null;
     return own ?? squad.find((decoy) => !decoy.down && !passed?.has(decoy.unit.id)) ?? squad[0] ?? summonsOf(event.target)[0] ?? null;
   };
-  function summonPlace(owner, card) {
+  function summonPlace(owner, card, tank = false) {
     const at = FIELDS.findIndex(([position]) => position === owner.position);
     const ahead = FIELDS.slice(0, Math.max(0, at)).reverse().map(([position]) => fields.get(`${owner.side} ${position}`));
     // The first free field ahead; with every field ahead taken, the one with
     // the fewest cards, the nearest of equals (the Pradruid's four stand two
     // by two, 21.11.2026), or the summoner's own where it has fewer than
     // all of them (1270: the Ojciec Puszczy's five two, two and two),
-    // summon-place.js.
+    // summon-place.js. A tank (the ent, the oaks, the brown bear, the tur)
+    // stands at the front first (#385).
     const own = at >= 0 ? (fields.get(`${owner.side} ${owner.position}`) ?? null) : null;
     const count = (field) => field.querySelectorAll('.unit').length;
-    const index = summonField(ahead.map(count), own && count(own));
+    const index = summonField(ahead.map(count), own && count(own), tank);
     if (index >= 0 && index < ahead.length) ahead[index].append(card);
     // In its summoner's own field (and with no field at all): before it.
     else cards.get(owner.id)?.card.before(card);
@@ -516,7 +517,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
         const unit = { id: `${owner.id}~summon~${event.skill}${order > 1 ? `~${order}` : ''}`, side: owner.side, name: event.summon, level: owner.level, maxHp: event.summonHp, strike: 'magic', summon: event.skill, figure: event.figure };
         decoy = { unit, card: unitCard(unit), skill: event.skill, owner: owner.id, down: false, order };
         summoned.set(summonKey(owner.id, event.skill, order), decoy);
-        summonPlace(owner, decoy.card);
+        summonPlace(owner, decoy.card, Boolean(event.tank));
       }
       decoy.down = false;
       // A knight of the Wieczny legion that rises again keeps its card's

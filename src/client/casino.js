@@ -261,8 +261,8 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   }
 
   // A page's heading: its name, where it lies, and „Powrót” to the page
-  // above. The board has the Osada's own, with Szczęsny's card under it
-  // (screens/settlement.js).
+  // above. The board has the Osada's own, its squares under Szczęsny's
+  // card (screens/settlement.js, #380).
   const heading = (title, where, up) =>
     h(
       'div',
