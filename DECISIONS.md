@@ -3386,6 +3386,108 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Kultywacja w połowie drogi (#381, 16.12.2026, od 0.7.79)
+
+Autor: „Kultywacja daje aktualnie z kolei zdecydowanie za dużo XP postaci. Musisz zrobić coś po środku - między tym co było, a tym co zrobiłeś. I najlepiej nie jakieś +xx% w zależności od poziomu Kultywacji ujęte osobno, bo to absurd, to sama Kultywacja powinna to wewnętrznie liczyć i po prostu dawać mniej (w tym przypadku) expa.” (16.12.2026).
+
+1. **Reguła.** `meditationBonus` 0,5 zamiast 1 (`balance.json` `cultivation`). Na poziomie N medytacja daje 1 + N/2 razy tyle XP postaci co na poziomie 0, czyli 4 + 2N razy tyle co wyprawa tej samej długości w najnowszym miejscu klasy (przed 0.7.70: 4 razy, w 0.7.70–0.7.78: 4 × (N + 1)). To dokładnie średnia z tych dwóch: postać 278 z klasą 302 i Kultywacją 27 dostaje z 8 godzin medytacji 163 mln XP zamiast 314,7 mln (0.7.70) albo 11,2 mln (przed 0.7.70).
+2. **Bez osobnej premii.** Gra nie pokazuje już „+xx% XP postaci z medytacji”. Karta poziomu i raport podają tylko premię do wypraw („Premia: +27% XP postaci z wypraw.”), a komunikat o nowym poziomie i opis Kultywacji mówią „więcej XP postaci z medytacji”. Przyrost liczy sama Kultywacja: widać go w „{factor} razy tyle” w opisie i w XP na godzinę w planie. Widok `/api/cultivation` nie wysyła już `meditation` ani `meditationPerLevel`, a raport nie zapisuje `cultivation.meditation` (starsze raporty mają to pole, ale klient go nie czyta).
+3. **Pomiar** (`cultivationPlan`, postać bez XP w bieżącym poziomie; w nawiasach 0.7.70–0.7.78):
+   - Postać 278, klasa 302, Kultywacja 27: sama postać dogoni klasę po 90 h (47 h), Awatar po 362 h (187 h). Awatar przez 8 godzin daje 40 747 519 XP postaci (78 684 864).
+   - Ta sama postać przy Kultywacji 50: 50 h i 202 h. Przy Kultywacji 100: 26 h i 103 h.
+   - Postać 150, klasa 170, Kultywacja 10: 15 h i 61 h (8 h i 33 h).
+   - Postać 60, klasa 70, Kultywacja 5: 5 h i 21 h (3 h i 12 h).
+4. **Bez zmian:** +1% XP postaci z wypraw za poziom, czas zdobywania poziomów Kultywacji, ćwierć XP postaci z medytacji Awatara.
+5. **Testy:** `test/cultivation.test.js`, `test/cultivation-api.test.js` i `test/cultivation-avatar.test.js`.
+
+## Więcej XP postaci z Profesji (#382, 16.12.2026, od 0.7.79)
+
+Autor: „Do tego trzeba też zwiększyć PD postaci jakie otrzymuje się z Profesji. Nie jakoś giga dużo, ale trochę. O wiele mniej musi dawać niż Kultywacja, ale więcej niż teraz.” (16.12.2026).
+
+1. **Reguła.** `characterXpShare` 0,1 zamiast 0,025 (`data/professions.json` `rules`): godzina pracy daje postaci dziesiątą część XP godziny wyprawy na jej poziomie (wcześniej czterdziestą). Awatar dalej daje ćwierć tego. Osiem godzin pracy daje mniej niż godzina wyprawy.
+2. **Pomiar** (8 godzin pracy postaci): poziom 60 — 47 tys. XP zamiast 12 tys. (poziom potrzebuje 495 tys.), poziom 150 — 129 tys. zamiast 32 tys. (2,98 mln), poziom 278 — 254 tys. zamiast 63 tys. (58,6 mln). Kultywacja, póki klasa wyprzedza postać, daje w tym samym czasie co najmniej 40 razy tyle.
+3. **Testy:** `test/professions.test.js`. Testy Awatara i profesji liczą XP z `workXp`.
+
+## Awatar pierwszy przy pracy w profesji (#377, 16.12.2026, od 0.7.79)
+
+Autor: „Niech system wybiera domyślnie przy profesji najpierw awatara, a gdy gracz wybierze opcje Postac mimo Awatara wolnego niech pyta go i informuje ze Awatar moze pracować” (16.12.2026).
+
+1. **Domyślny wybór.** Wybór, kto pracuje, zaczyna się od wolnego Awatara: ostatnio wybranego, jeśli jest wolny, a inaczej pierwszego wolnego (`firstWorker` w `src/client/screens/professions.js`). Postać jest domyślna tylko wtedy, gdy żaden Awatar nie jest wolny. Wcześniej gra pamiętała ostatni wybór, także Postać.
+2. **Pytanie.** Gdy gracz wybierze Postać, a Awatar jest wolny, gra pyta: „{Awatar} jest wolny. {Awatar} może wykonać tę pracę za postać, a postać będzie w tym czasie wolna, na przykład na wyprawę. Czy mimo to ma pracować postać?”, z przyciskami „Niech pracuje postać” i „Niech pracuje {Awatar}”. Druga odpowiedź zostawia wybrany Awatar.
+3. **Test:** `test/professions-worker-page.test.js`.
+
+## Wszebor: epickie materiały od stopnia Zaufany (#378, 16.12.2026, od 0.7.79)
+
+Autor: „Wszebor na stopniu relacji Zaufany powinien sprzedawać epickie materiały, jeśli jeszcze tego nie robi” i „Wszebor miał sprzedawać epickie od stopnia zaufany, bo legendarne sprzedaje od stopnia Przyjaciel” (16.12.2026).
+
+1. **Reguła.** `sell.topRarity` Garbarni: pospolity, rzadki, unikalny, epicki, epicki (Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel). Wcześniej Zaufany sprzedawał najwyżej unikalne. Legendarne materiały (do 5 sztuk dziennie) zostają od stopnia Przyjaciel.
+2. **Tekst.** Opis stopnia Zaufany: „materiały na sprzedaż do rzadkości „epicki””.
+3. **Testy:** `test/tannery.test.js` i `test/resident-relation.test.js`.
+
+## Wygrane karty po „Rozegraj pozostałe partie” (#379, 16.12.2026, od 0.7.79)
+
+Autor: „Przy stoczeniu pozostałych walk kartami z mieszkańcami Osady/ze Szczęsnym niech pokazuje się okienko z informacją jeśli dropnęło jakąś kartę nam” (16.12.2026).
+
+1. **Okienko.** Gdy któraś z partii rozegranych naraz dała kartę (z talii mieszkańca, za pierwszą wygraną o stawkę albo kartę efektu), najpierw pokazuje się okienko „Nowa karta!” albo „Nowe karty!”: każda karta z numerem partii („Partia 2 z 3”) i tym samym zdaniem co po pojedynczej partii. Po „Dalej” albo zamknięciu okienka pokazuje się podsumowanie „Partie o stawkę”, jak dotąd. Bez kart od razu podsumowanie.
+2. **Test:** `test/cards-rest-drops-page.test.js`.
+
+## Salon Gier: kafelki pod Szczęsnym (#380, 16.12.2026, od 0.7.79)
+
+Autor: „W Salonie Gier powinny się kafelki wyświetlać pod Szczęsnym nie nad nim” (16.12.2026).
+
+1. Plansza kwadratów Salonu Gier (#354) stoi pod kartą Szczęsnego (`src/client/screens/settlement.js`). To drobna zmiana istniejącego ekranu: bez makiet, układ sprawdzony `tools/layout-check.cjs`.
+
+## Arena kart: „Rozegraj pozostałe partie” z najsłabszymi taliami (#387, 16.12.2026, od 0.7.79)
+
+Autor: „Rozegraj pozostałe partie w Kartach na Arenie powinno brać tych przeciwników, z którymi gracz ma największe szanse wygrać - liczone od siły talii nie oceny na Arenie” (16.12.2026).
+
+1. **Reguła.** Pierwsza partia jest dalej z rywalem, przy którym gracz kliknął przycisk. Każda następna idzie do tego z oferowanych rywali, który ma najsłabszą talię: jej siłę (Atak i Życie kart na ich poziomach) gracz widzi przy rywalu. Przy równych taliach decyduje niższy poziom, potem kolejność postaci (`cardSeriesRival` w `src/engine/card-arena.js`). Wcześniej gra wybierała rywala, z którym średnio zgarnie się najwięcej punktów oceny kart (szanse z 16 próbnych partii, jak przy „Walcz N razy”, #322), więc często silną talię o wysokiej ocenie.
+2. **Dane.** `seriesSamples` kart na Arenie zniknęło z `settlement.json` i schematu, bo wybór nie rozgrywa już próbnych partii. Pojedynki i Arena drużynowa dalej wybierają po punktach oceny (#322).
+3. **Tekst.** Notka pod rywalami: „„Rozegraj pozostałe partie” przy rywalu: pierwsza partia z nim, a każda następna z rywalem o najsłabszej talii, z którym masz największe szanse wygrać.”
+4. **Testy:** `test/card-arena.test.js` (najsłabsza talia zamiast najwyżej ocenianego rywala; kolejność przy równych taliach).
+
+## Łupy z Wież: mniej zapasów, więcej materiałów i przedmiotów (#383, 16.12.2026, od 0.7.79)
+
+Autor (16.12.2026): „Za dużo wypada ziół, potraw i wszystkich innych przedmiotów z Wież a za mało materiałów i przedmiotów ekwipowalnych. Powinno się to trochę zbalansować na korzyść tych drugich. Do tego można trochę zwiększyć jednak częstotliwość wypadania, dosłownie troszkę - rzadszych przedmiotów z wież, szczególnie na istotniejszych poziomach.”
+
+„Istotniejsze poziomy” czytam jako piętra elit, czempionów i kilku czempionów: to one mają pewne przedmioty (`floorItems`), a autor już 10.12.2026 pisał o nich „Chodzi szczególnie o poziomy elit i czempionów”.
+
+Zmiany w `data/towers.json` (`loot`):
+
+- **Zapasy** (`goods`): 0,5, 1, 2 i 3 paczki na piętrze zwykłym, elity, czempiona i kilku czempionów zamiast 1, 2, 3 i 4. Część ułamkowa to szansa na jeszcze jedną paczkę (`countEvents`), losowana z osobnego ziarna (`…:goods-pieces`), więc nic innego w walce się nie zmienia. Na zwykłym piętrze paczka wypada średnio co drugą wygraną, a tablica piętra pisze „Do tego z szansą 50% paczka zapasów…”.
+- **Materiały** (`materials.pieces`): 4 sztuki za każdą wygraną zamiast 3, a wagi rzadszych sztuk (legendarnych, mitycznych i boskich) to 3/4 dawnych. Rzadszych materiałów na wygraną jest więc tyle co dotąd, a dochodzi jedna sztuka materiału stwora. Tak zostają progi z 1.12.2026 („Za dużo też zewsząd leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów”), których pilnuje `test/loot-flow.test.js`: przy poz. 150 jest dalej 4,65 legendarnych i rzadszych materiałów dziennie (próg 4,75).
+- **Szansa na przedmiot** (`items[].chance`): o 0,05 większa na każdym progu, od 0,2 na 1. piętrze (było 0,15) do 0,35 od 1001. piętra (było 0,3). Wagi rzadkości zwykłego przedmiotu zostają, więc rzadsze rosną tu tylko razem z szansą.
+- **Pewne przedmioty pięter elit, czempionów i kilku czempionów**: rzadkości wyższe od najniższej mają 1,3 raza większą wagę (`floorItems.rarer`, nowe pole; brak to 1). Niższe rzadkości dalej oddają wagę najniższej.
+
+Pomiar na 100 pięter (analitycznie, ze skrzyniami i pewnymi przedmiotami):
+
+| Piętra | Zapasy (sztuki) | Materiały | Przedmioty | Epickie i rzadsze | Legendarne i rzadsze (z tego pewne) |
+|---|---|---|---|---|---|
+| 1–100 | 298 → 155 | 300 → 400 | 38,5 → 43,5 | 8,9 → 9,7 | 0,4 → 0,5 (0,1 → 0,2) |
+| 201–300 | 298 → 155 | 300 → 400 | 42 → 47 | 12,6 → 14,0 | 1,7 → 2,0 (0,5 → 0,7) |
+| 401–500 | 298 → 155 | 300 → 400 | 46 → 51 | 16,0 → 17,7 | 2,5 → 3,0 (0,8 → 1,0) |
+| 901–1000 | 298 → 155 | 300 → 400 | 64 → 69 | 26,7 → 29,2 | 4,8 → 5,6 (1,9 → 2,4) |
+
+Zapasów jest o połowę mniej, materiałów o jedną trzecią więcej (rzadszych tyle co dotąd), przedmiotów o 8–13% więcej. Legendarnych i rzadszych przedmiotów z Wież jest o 15–20% więcej, a na piętrach elit i czempionów o około 25–30%. Na cały dzień gry (`tools/loot-flow.mjs`) to przy poz. 150 0,32 legendarnych i rzadszych przedmiotów zamiast 0,29 oraz 0,060 mitycznych i boskich zamiast 0,054, przy poz. 400 0,70 zamiast 0,64. Progi testu przy poz. 150 przesunąłem więc z 0,3 na 0,33 i z 0,06 na 0,066, z cytatem autora: to jego „dosłownie troszkę” wbrew wcześniejszemu „One raczej nie są aż tak wcześnie potrzebne”. Test pilnuje też, żeby `rarer` było między 1 a 1,5.
+
+## Przywołańce-tanki na Przodzie (#385, 16.12.2026, od 0.7.79)
+
+Autor (16.12.2026): „I skoro Ent jest tankiem, to powinien stać na Przodzie, a Niedźwiedź na środku albo też na Przodzie”.
+
+- Tankami są przywołańce umiejętności obronnych: linii Druida i linii Łowcy (Pan Zwierząt, Bóg Łowów): Ent (Przywołanie enta), Prastary dąb (Przebudzenie dębu), Niedźwiedź brunatny (Zew niedźwiedzia), dwa Dęby wieków (Gaj wieków), Tur (Zew tura) i dwa Odwieczne dęby (Odwieczny gaj). W danych mają `"tank": true` w `params` umiejętności (`data/evolutions.json`, opis w schemacie).
+- W walce tank staje przed pozostałymi przywołańcami postaci, kiedykolwiek go przywołano, i to on pierwszy przyjmuje ciosy wrogów (`src/engine/combat.js`). Dotąd ciosy przyjmował zawsze przywołaniec przywołany najwcześniej: gdy Pan Zwierząt albo Bóg Łowów przywołał najpierw wilki, to one padały pierwsze, a niedźwiedź brunatny i tur stały za nimi bez ciosów.
+- Na planszy walki karta tanka staje w polu „przód”, czyli najdalej przed przywołującym, a pozostałe przywołańce jak dotąd w najbliższym wolnym polu przed nim: Druid z tyłu ma enta z przodu, a niedźwiedzia na środku (`src/client/summon-place.js`). Gdy w polu „przód” stoją już 3 karty (np. dwóch Wojowników i pierwszy dąb), kolejny tank staje tam, gdzie każdy inny przywołaniec: wyższa kolumna nie mieści się na ekranie telefonu (1270). Pięć przywołańców Ojca Puszczy nadal stoi po dwa w każdym polu, a w drużynie trzech postaci trzy, trzy i dwa.
+- Opisy umiejętności zostają: już mówią, że przywołaniec staje przed postacią i ściąga na siebie ciosy.
+- Pomiar na Arenie (`tools/pvp-arena-sim.mjs`, gracze realistyczni, każda para form, 2 ziarna, te same dane z tankami i bez): na poz. 300 Pan Zwierząt 66,7% → 66,9% wygranych, Pradruid 40,7% → 40,2%; na poz. 500 Ojciec Puszczy bez zmian (35,5%), a Bóg Łowów 64,4% → 58,0%, bo jego tur przyjmuje teraz ciosy przed wilkami i krócej ogłusza wroga z przodu. Bóg Łowów zostaje powyżej środka, więc nic nie wyrównuję. Testy przywoływaczy (wyprawy, Wieże, Arena, 4. i 5. formy) przechodzą bez zmiany progów.
+
+## Inne postacie gracza na karcie postaci (#388, 16.12.2026, od 0.7.79)
+
+Autor: „Wchodząc na profil gracza (postaci) powinna być opcja podejrzenia innych jego postaci”.
+
+- Karta postaci (otwierana z czatu, Rankingu, Znajomych, Areny i innych list) ma pod przyciskami sekcję „Inne postacie gracza”: pozostałe postacie tego samego konta, od najstarszej, każda tak jak w wierszu Znajomych (ikona klasy, imię w jego kolorze, poziom). Stuknięcie imienia otwiera kartę tamtej postaci w miejscu obecnej.
+- Na liście jest postać grana i odłożone (`OWN_CHARACTERS`, te same, których kartę można otworzyć z czatu). Konto bez innych postaci nie pokazuje sekcji. Na własnej karcie gracz widzi tak samo swoje pozostałe postacie.
+- To nic nie odkrywa: lista graczy online już pokazuje nazwę konta przed imieniem postaci.
+
 ## Żywioły jako dodatkowe obrażenia i odporności (#342, 1873–1876, 16.12.2026, od 0.7.78)
 
 Autor (15.12.2026): „Trzeba też jakoś rozwiązać zaklinanie żywiołu i w ogóle obrażenia od żywiołów, skoro weszła odporność na magię i te odporności na żywioły zniknęły”, „żywioły i obrażenia oraz odporności na nie powinny być jako podkategoria, a nie osobna kategoria, czyli i obrażenia fizyczne i magiczne powinny móc bić żywiołem”, „to powinny być dodatkowe obrażenia (i odporności na pancerzu) liczone od danego przedmiotu”. Oceny 16.12.2026: 1873 przyjęte, 1874 B, 1875 A i 1876 A. Uwaga autora przy 1874 A: „Niech cały pancerz zaklęty zwiększa mocniej odporność, do tego niech niektóre stwory mają dodatkowe obrażenia zadawane żywiołem”.
