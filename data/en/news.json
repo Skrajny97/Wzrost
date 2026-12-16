@@ -2412,6 +2412,10 @@
     "0.7.85": {
       "title": "Version 0.7.85",
       "body": "- Fixed \"Mark for sale\" in the bag: the sale bar stays at the bottom of the screen again and no longer covers your items, so you can mark them."
+    },
+    "0.7.86": {
+      "title": "Version 0.7.86",
+      "body": "- Fixed the guild's member list: when you promote a member to deputy or a novice to member, the list stays open and the screen stays where it was."
     }
   }
 }

@@ -270,6 +270,12 @@ function mountGuild(container) {
   // The Bohaterowie tygodnia (guild-heroes.js, 1198 A), under the members,
   // made once for the guild too.
   let heroes = null;
+  // The members' list as the player left it (#407, the author: „Jeśli mam
+  // rozwiniętą listę członków w gildii i awansuję członka na zastępcę …
+  // lista członków się zwija a widok ekranu rzuca na sam dół”): it stays
+  // open as the cards are drawn anew after an action, so the page keeps its
+  // height and the screen its place. Folded again on the next visit.
+  let membersOpen = false;
   const body = h('div', { class: 'friends guild' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   fill(container, body);
 
@@ -614,7 +620,13 @@ function mountGuild(container) {
       // rozwijana"), their count in sight.
       h(
         'details',
-        { class: 'guild-members' },
+        {
+          class: 'guild-members',
+          open: membersOpen,
+          onToggle: (event) => {
+            membersOpen = event.currentTarget.open;
+          },
+        },
         h('summary', { class: 'guild-members-toggle', text: t('Członkowie ({count}/{size})', { count: guild.members.length, size: guild.size }) }),
         sorter,
         memberList,
