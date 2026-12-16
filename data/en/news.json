@@ -2416,6 +2416,10 @@
     "0.7.86": {
       "title": "Version 0.7.86",
       "body": "- Fixed the guild's member list: when you promote a member to deputy or a novice to member, the list stays open and the screen stays where it was."
+    },
+    "0.7.87": {
+      "title": "Version 0.7.87",
+      "body": "- Opponents now show the kind of damage they deal. In the Arena next to each rival and in the Bestiary next to each creature, a \"Deals\" line shows physical damage or an element, each in its own colour. It makes choosing your resistances easier.\n- In fights, elemental damage numbers wear the element's colour, and in the fight log each blow opens with its kind of damage. The stats of the fight's combatants have a new \"Damage taken\" row showing what damage each of them took. Fights from this version on have the colours and the row.\n- Cultivation gives six times less Character XP. Each of its levels still raises the Character XP of meditation, as before.\n- The System Field shows all 16 plots at once. The locked ones have a padlock and the Farming level that opens them.\n- The growth stage line under a growing field is gone."
     }
   }
 }

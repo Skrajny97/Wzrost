@@ -10,6 +10,7 @@
 import { createFx } from './arena-fx.js';
 import { boardArt, companionBust, companionPortrait, formShown, monsterSprite, portraitSprite, summonSprite } from './art.js';
 import { classArt } from './class-art.js';
+import { kindChip, kindColor, takenBar, takenByKind } from './damage-kinds.js';
 import { h, icon } from './dom.js';
 import { manaChanges, manaStart } from './fight-mana.js';
 import { formatNumber } from './format.js';
@@ -150,7 +151,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
   const banner = h('div', { class: 'arena-banner', 'aria-hidden': 'true' });
   const log = h('ol', { class: 'fight-log', 'aria-label': t('Przebieg walki') });
   const controls = h('div', { class: 'arena-controls' });
-  const statsBox = h('div', { class: 'participants', hidden: true }, participantsTable(units));
+  const statsBox = h('div', { class: 'participants', hidden: true }, participantsTable(units, fight.events));
 
   function unitCard(unit) {
     const hpFill = h('div', { class: 'unit-hp-fill' });
@@ -355,23 +356,30 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
     wordsRoom: fxs.wordsRoom,
   });
 
-  // A line of the log. A blow of a weapon with a zaklęcie żywiołu says,
-  // right after its damage and in the element's colour, how much of it the
-  // element made: „Kormoran traci 231 HP, w tym 35 od natury.” (914).
+  // A line of the log. A blow opens with its kind of damage, a chip in its
+  // colour, and its damage stands in that colour (#405): „[ogień] Mag:
+  // Kula ognia. Kormoran traci 231 HP.” A blow of a weapon with a zaklęcie
+  // żywiołu says, right after its damage and in the element's colour, how
+  // much of it the element made: „Kormoran traci 231 HP, w tym 35 od
+  // natury.” (914). The damage is found with the space before it, so 12 HP
+  // is not taken for the end of 112 HP.
   const logLine = (event) => {
     const line = h('li', { class: `log-line log-line--${event.kind}` });
+    const kind = event.of && event.damage > 0 ? event.of : null;
     const part = event.imbued;
     const words = part && elementFrom(part.element);
-    const after = words ? `${event.damage} HP` : '';
-    const at = after ? event.text.indexOf(after) : -1;
-    if (at < 0) {
-      line.textContent = event.text;
+    const after = `${event.damage} HP`;
+    const found = kind || words ? event.text.indexOf(` ${after}`) : -1;
+    if (kind) line.append(kindChip(kind, { className: 'log-kind' }), ' ');
+    if (found < 0) {
+      line.append(event.text);
       return line;
     }
-    const cut = at + after.length;
-    const clause = h('span', { class: 'log-elemental', text: t(', w tym {damage} {from}', { damage: part.damage, from: words }) });
-    clause.style.color = elementColor(part.element);
-    line.append(event.text.slice(0, cut), clause, event.text.slice(cut));
+    const at = found + 1;
+    const number = kind ? h('span', { class: 'log-damage', text: after, vars: { '--kind': kindColor(kind) } }) : after;
+    const clause = words ? h('span', { class: 'log-elemental', text: t(', w tym {damage} {from}', { damage: part.damage, from: words }) }) : '';
+    if (clause) clause.style.color = elementColor(part.element);
+    line.append(event.text.slice(0, at), number, clause, event.text.slice(at + after.length));
     return line;
   };
 
@@ -834,7 +842,9 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
         // (The Ścięcie dusz's blade catching the foe beside is its sweep's
         // blow, with a look of its own, and so is the Ostatnie żniwo's.)
         if (look && (!event.sweep || look.echo || look.reaper || look.harvest)) skills.impact(event);
-        float(target.id, strong ? `−${event.damage}!` : `−${event.damage}`, strong ? 'crit' : 'hit');
+        // A blow of an element pops its number in the element's colour, a
+        // physical one in the usual (#405).
+        float(target.id, strong ? `−${event.damage}!` : `−${event.damage}`, strong ? 'crit' : 'hit', 0, event.of && event.of !== 'physical' ? kindColor(event.of) : null);
         // The part of the blow from the weapon's element, in its colour,
         // under the damage (914).
         if (event.imbued) float(target.id, `−${event.imbued.damage}`, 'element', 0, elementColor(event.imbued.element));
@@ -1114,7 +1124,11 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
   };
 }
 
-function participantsTable(units) {
+function participantsTable(units, events = []) {
+  // The damage each one took in the fight by its kind (#405), so the player
+  // sees what to resist: a bar of the kinds' shares in their colours and
+  // each kind's share under it.
+  const taken = takenByKind(events);
   const rows = [
     ['HP', (unit) => `${unit.maxHp}`],
     [t('Atak'), (unit) => `${unit.attack}, ${unit.damage}`],
@@ -1136,6 +1150,13 @@ function participantsTable(units) {
         'tbody',
         {},
         rows.map(([label, value]) => h('tr', {}, h('th', { scope: 'row', text: label }), units.map((unit) => h('td', { text: value(unit) })))),
+        taken.size > 0 &&
+          h(
+            'tr',
+            { class: 'participants-taken' },
+            h('th', { scope: 'row', text: t('Otrzymane obrażenia') }),
+            units.map((unit) => h('td', {}, takenBar(taken.get(unit.id) ?? new Map()))),
+          ),
       ),
     ),
   );

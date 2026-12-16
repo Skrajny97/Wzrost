@@ -798,11 +798,6 @@ a.combat-door:active .combat-door-scene {
   color: #9fdc7a;
 }
 
-/* The element a creature strikes with (#342): the label in a warning red. */
-.danger-elements--attack .danger-elements-label {
-  color: #f0866a;
-}
-
 .danger-element {
   color: var(--element);
   font-weight: 600;
@@ -814,6 +809,16 @@ a.combat-door:active .combat-door-scene {
 
 .danger-note {
   font-size: 13px;
+}
+
+/* What a known creature deals (#405): its kinds as chips under its levels,
+   in the size of the lines above. */
+.danger-text .damage-kinds {
+  margin-top: 2px;
+}
+
+.danger-text .damage-kinds-label {
+  font-size: 12px;
 }
 
 /* The lock and its level always under the name, whatever the name's length. */
@@ -6311,6 +6316,104 @@ summary {
 .log-line--effect,
 .log-line--tick {
   color: #d8c49a;
+}
+
+/* A kind of damage (#405, damage-kinds.js): a chip in its colour with a
+   glowing dot, before a blow's line in the log and wherever an opponent's
+   kinds are listed; a blow of several elements wears all their colours in
+   the dot. The blow's damage in the log stands in the same colour. */
+.damage-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px 0 5px;
+  border: 1px solid color-mix(in srgb, var(--kind) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kind) 14%, var(--bg-deep));
+  color: var(--kind);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 17px;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.damage-kind::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--kinds, var(--kind));
+  box-shadow: 0 0 5px var(--kind);
+}
+
+.log-damage {
+  color: var(--kind);
+  font-weight: 700;
+}
+
+/* An opponent's kinds of damage before the fight: "Zadaje: [fizyczne]
+   [ogień]" on a rival's card and a creature's row of the Bestiariusz. */
+.damage-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.damage-kinds-label {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* The damage each one took by kind, in the participants' table: a bar of
+   the kinds' shares in their colours, each kind's share under it. */
+.participants-taken td {
+  vertical-align: top;
+}
+
+.damage-taken {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 128px;
+}
+
+.damage-taken-bar {
+  display: flex;
+  height: 9px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-deep);
+}
+
+.damage-taken-part {
+  flex: var(--share) 0 0;
+  background: var(--kind);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.damage-taken-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.damage-taken-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.damage-taken-share {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
 }
 
 .participants-scroll {
@@ -12950,13 +13053,6 @@ button.farm-plot {
 
 .farm-actions .button {
   flex: 1 1 160px;
-}
-
-.farm-stage-note {
-  margin: 0;
-  color: var(--system-text);
-  font-family: var(--font-system);
-  font-size: 13px;
 }
 
 .calm .farm-plot-ground > .farm-stage {
@@ -24297,6 +24393,19 @@ a.social-button {
 
 .pvp-arena-rival-text p {
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* What a rival deals (#405): its kinds as chips under its class and level,
+   and what they mean under the list, like the note of „Walcz N razy”. */
+.pvp-arena-rival-text .pvp-arena-rival-kinds {
+  margin: 2px 0;
+}
+
+.pvp-arena-kinds-note {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 

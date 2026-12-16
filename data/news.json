@@ -3025,6 +3025,11 @@
       "id": "0.7.86",
       "title": "Wersja 0.7.86",
       "body": "- Naprawiona lista członków gildii: gdy awansujesz członka na zastępcę albo nowicjusza na członka, lista zostaje rozwinięta, a ekran zostaje w tym samym miejscu."
+    },
+    {
+      "id": "0.7.87",
+      "title": "Wersja 0.7.87",
+      "body": "- Przeciwnicy pokazują teraz, jakie obrażenia zadają. Na Arenie przy każdym rywalu i w Bestiariuszu przy każdym stworze jest „Zadaje”: obrażenia fizyczne albo żywioł, każdy w swoim kolorze. Łatwiej dobierzesz odporności.\n- W walce liczby obrażeń od żywiołu mają jego kolor, a w przebiegu walki każdy cios zaczyna się od swojego rodzaju obrażeń. W statystykach uczestników walki nowy wiersz „Otrzymane obrażenia” pokazuje, jakie obrażenia przyjął każdy z nich. Kolory i ten wiersz mają walki stoczone od tej wersji.\n- Kultywacja daje sześć razy mniej XP postaci. Każdy jej poziom dalej zwiększa XP postaci z medytacji, tak jak dotąd.\n- Systemowe Pole pokazuje od razu wszystkie 16 grządek. Zamknięte mają kłódkę i poziom Rolnictwa, który je otworzy.\n- Pod rosnącym polem nie ma już opisu stadium."
     }
   ]
 }

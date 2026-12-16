@@ -39,6 +39,7 @@ export * from './play-time.js';
 export * from './progression.js';
 export * from './combatant.js';
 export { sharedBonus, simulateFight } from './combat.js';
+export * from './damage-kinds.js';
 export * from './hunt.js';
 export * from './threat.js';
 export * from './unlocks.js';

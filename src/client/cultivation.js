@@ -26,7 +26,7 @@
 
 import { combatHeading } from './combat-modes.js';
 import { fill, h, setTimer } from './dom.js';
-import { dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from './format.js';
+import { dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { simpleMode } from './power.js';
 import { loopScene } from './scenes.js';
@@ -153,7 +153,7 @@ function levelsList(character, plan) {
 // paragraph first under "Jak to działa?" (#299).
 const about = (view, plan) => {
   const lead = t('Twoja postać medytuje zamiast wyprawy. Póki klasa ją wyprzedza, zdobywa XP postaci: {factor} razy tyle, ile dałaby jej wyprawa tej samej długości w miejscu {place}. Każda medytacja rozwija też poziom Kultywacji, a każdy poziom daje {per} XP postaci z wypraw i więcej XP postaci z medytacji.', {
-    factor: plan.factor,
+    factor: formatDecimal(plan.factor),
     place: plan.area.name,
     per: percent(view.perLevel),
   });
@@ -173,7 +173,7 @@ const about = (view, plan) => {
     t('Punkty Czasu przewijają ją jak wyprawę. Przerwana nie daje nic.'),
   ].filter(Boolean);
   return simpleMode()
-    ? howItWorks(t('Medytacja daje {factor} razy więcej XP postaci niż wyprawa, póki klasa wyprzedza postać. Nie daje XP klasy, łupów ani złota.', { factor: plan.factor }), [lead, ...rest])
+    ? howItWorks(t('Medytacja daje {factor} razy tyle XP postaci co wyprawa, póki klasa wyprzedza postać. Nie daje XP klasy, łupów ani złota.', { factor: formatDecimal(plan.factor) }), [lead, ...rest])
     : howItWorks(lead, rest);
 };
 
