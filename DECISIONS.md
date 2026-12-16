@@ -3423,6 +3423,14 @@ Autor: „Daj propozycje animacji różnych w Labiryncie i poprawienia jego wygl
 3. **Odrzucone 1890 i 1891**: bez świateł pod komnatami i bez ramy z pochodniami. Ich kod i style zniknęły.
 4. **Przełącznik propozycji** (`lab390` w przeglądarce) zniknął: przyjęte efekty i wygląd są dla wszystkich.
 
+## Kultywacja w Statystykach (#400, 16.12.2026, od 0.7.84)
+
+Autor: „info o aktywnym bonusie kultywacji usuń i wrzuć po prostu krótką linię poziomu kultywacji wraz z bonusem krótko opisanym pod poziomy Profesji w zakładce Statystyki w odpowiednim stylu” (16.12.2026).
+
+1. **Bez Kultywacji wśród aktywnych bonusów.** Lista aktywnych bonusów (nad postacią w zakładce Postać, przed „Wyrusz” i w rozwijanej liście w górnym pasku) pokazuje już tylko posiłek i czasowe bonusy. Wiersz „Kultywacja (poziom N)” z medytującą postacią zniknął razem ze swoim stylem i trzema angielskimi tekstami.
+2. **Linia w Statystykach.** W karcie poziomów, pod wierszem „Profesje”, jest wiersz „Kultywacja” w tym samym stylu: znaczek „poz. N”, a od 1. poziomu drugi znaczek z premią, np. „+7% XP postaci z wypraw”. Przed odblokowaniem Kultywacji wiersz ma przerywany znaczek „od poz. N”, jak zablokowane profesje.
+3. **Bez zmian:** ekran Kultywacji, karta w Walce, suwak medytacji i raport. Punkt 6 „Kultywacji (1230 A)” niżej opisuje stan sprzed 0.7.84 w części o aktywnych bonusach.
+
 ## Labirynt: „Idź dalej sam” przez cały Labirynt (#391, 16.12.2026, od 0.7.80)
 
 Autor: „Niech "Idź dalej sam" w Labiryncie zacznie przechodzić cały Labirynt sam wybierając wszystkie opcje automatycznie, próbując wybrać najlepsze z dostępnych” i „Niech ta opcja będzie jednak dostępna od poziomu 100” (16.12.2026).
