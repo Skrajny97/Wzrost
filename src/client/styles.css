@@ -27718,6 +27718,12 @@ button.core-socket:focus-visible {
   color: var(--system-text);
 }
 
+/* The rarity's range under each number of an Artefakt (16.12.2026), on a
+   line of its own. */
+.core-range {
+  display: block;
+}
+
 .core-actions {
   display: grid;
   gap: 6px;

@@ -12,7 +12,9 @@
 // trybie uproszczonym trzeba byłoby jakoś jeszcze uprościć Rdzeń.”) by the
 // Moc instead of its numbers: what the Rdzeń gives, what each Artefakt adds
 // or would add, „Wchłoń najlepsze” and „Ulepsz najlepiej” for a tap, the
-// Skrytka the best first, and the numbers under „Szczegóły”. The words are
+// Skrytka the best first, and the numbers under „Szczegóły”. Under each
+// number of an Artefakt its rarity's range, and on its card whether its
+// numbers have the gem of the Rdzeń in them (16.12.2026). The words are
 // shown in the page's language (t(), i18n.js).
 
 import { labyrinthArt } from '../art.js';
@@ -101,6 +103,30 @@ function sortArtifacts(artifacts) {
 // to the hundredth).
 const coreChange = (change) => powerChange(Math.abs(change) >= 10 ? Math.round(change) : Math.abs(change) >= 1 ? Math.round(change * 10) / 10 : change);
 
+// An Artefakt's traits and ability with their numbers, each number with its
+// rarity's range under it, at the Artefakt's size and upgrade, as the
+// server gives it (the author, 16.12.2026: „Zakresy powinny być różne i
+// wraz z poziomem rzadkości - Artefakty silniejsze”).
+function traitList(artifact) {
+  const range = (text) => text && h('span', { class: 'core-range muted small', text: t('Zakres rzadkości: {range}', { range: text }) });
+  return h(
+    'ul',
+    { class: 'core-traits' },
+    artifact.traits.map((trait) => h('li', {}, trait.text, range(trait.range))),
+    artifact.ability && h('li', { class: 'core-ability' }, h('strong', { text: `${artifact.ability.name}: ` }), artifact.ability.text, range(artifact.ability.range)),
+  );
+}
+
+// Whether an Artefakt's numbers have the gem of the Rdzeń in them, where the
+// Rdzeń has one: those absorbed have, those of the Skrytka not yet (a
+// moderator, 16.12.2026, of a pospolity Artefakt in the Rdzeń and a rzadki
+// one in the Skrytka, both at 0,20%: „Czy to normalne?”).
+function gemNote(artifact, gem) {
+  if (artifact.gem > 0) return h('p', { class: 'muted small core-gem-note', text: t('Wartości z klejnotem Rdzenia: +{bonus}%.', { bonus: Math.round(artifact.gem * 100) }) });
+  if (gem?.bonus > 0) return h('p', { class: 'muted small core-gem-note', text: t('Wartości bez klejnotu Rdzenia: po wchłonięciu wzrosną o {bonus}%.', { bonus: Math.round(gem.bonus * 100) }) });
+  return null;
+}
+
 export function mountCore(container, options) {
   if (!isUnlocked('core')) return lockedScreen('core', 'Rdzeń')(container, options);
   let view = null;
@@ -134,6 +160,7 @@ export function mountCore(container, options) {
         howItWorks(t('Artefakty z Labiryntu Systemu wchłaniasz do Rdzenia na stałe. Każdy daje postaci cechy swojego żywiołu.'), [
           t('Gniazda: Rdzeń ma jedno gniazdo na każde {per} poziomów postaci.', { per: view.perSockets }),
           t('Wielkość: mały Artefakt zajmuje 1 gniazdo i ma 1 cechę. Średni zajmuje 2 gniazda i ma 2 cechy. Duży zajmuje 3 gniazda i ma 2 cechy oraz zdolność.'),
+          t('Rzadkość: każda rzadkość ma swój zakres wartości, a im wyższa rzadkość, tym wyższy zakres. Wartości Artefaktu losują się z tego zakresu, gdy go zdobywasz.'),
           t('Ulepszanie: Odłamki ulepszają Artefakt aż do +10 i to zawsze się udaje. Każdy stopień to +10% do jego wartości. Odłamki zdobędziesz z Labiryntu lub dodatkowe – rozbijając Artefakt ze Skrytki.'),
           t('Rezonans: 2, 4 i 6 Artefaktów tego samego żywiołu dają coraz większą premię tego żywiołu.'),
           t('Klejnot: klejnot oprawiony w Rdzeń w Szlifierni podnosi wartości wszystkich Artefaktów w Rdzeniu.'),
@@ -530,7 +557,8 @@ export function mountCore(container, options) {
           h('span', { class: 'muted small', text: t('{rarity} · {element} · gniazda: {sockets}', { rarity: artifact.rarityName, element: artifact.elementName, sockets: artifact.sockets }) }),
         ),
       ),
-      h('ul', { class: 'core-traits' }, artifact.traits.map((trait) => h('li', { text: trait.text })), artifact.ability && h('li', { class: 'core-ability' }, h('strong', { text: `${artifact.ability.name}: ` }), artifact.ability.text)),
+      traitList(artifact),
+      gemNote(artifact, view.gem),
       h('div', { class: 'core-actions' }, actions),
     );
   }
@@ -642,10 +670,7 @@ export function mountCore(container, options) {
       power,
       next,
       artifact.ability && h('p', { class: 'core-ability small', text: t('Zdolność: {name}', { name: artifact.ability.name }) }),
-      detailsFold(
-        t('Cechy'),
-        h('ul', { class: 'core-traits' }, artifact.traits.map((trait) => h('li', { text: trait.text })), artifact.ability && h('li', { class: 'core-ability' }, h('strong', { text: `${artifact.ability.name}: ` }), artifact.ability.text)),
-      ),
+      detailsFold(t('Cechy'), [traitList(artifact), gemNote(artifact, view.gem)]),
       h('div', { class: 'core-actions' }, actions),
     );
   }

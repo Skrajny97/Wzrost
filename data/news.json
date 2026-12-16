@@ -3035,6 +3035,11 @@
       "id": "0.7.88",
       "title": "Wersja 0.7.88",
       "body": "- Niezachwiany Bastiona rusza dopiero, gdy HP spadnie poniżej 50%, i leczy więcej: 30–45% maks. HP zamiast 14–21%. Dotąd ruszał już po pierwszym ciosie, a większość leczenia przepadała.\n- Przywołania i znaki nie zabierają już ruchu, gdy został jeden wróg, którego powali jeden zwykły cios postaci. Postać wtedy po prostu uderza.\n- Opisy Skrzydeł światłości i Sześciu skrzydeł mówią teraz dokładnie, jak działają: wróg, który uderzy w tarczę, dostaje z powrotem obrażenia liczone od tego, co zatrzymała tarcza, a nie od całego ciosu.\n- Krótkie opisy Lodowej zbroi i Tarczy żywiołów mówią, że ruszają, gdy postać zacznie obrywać, bo tak działają."
+    },
+    {
+      "id": "0.7.89",
+      "title": "Wersja 0.7.89",
+      "body": "- Każda rzadkość Artefaktu ma teraz swój zakres wartości, a im rzadszy Artefakt, tym wyższy zakres. Rzadszy Artefakt tej samej wielkości i z tym samym ulepszeniem ma więc zawsze większe liczby niż mniej rzadki.\n- Wartości nowego Artefaktu losują się z zakresu jego rzadkości, gdy go zdobywasz. Artefakty zdobyte wcześniej dostały swoje miejsce w zakresie i żaden nie osłabł.\n- Karta Artefaktu pokazuje pod każdą wartością zakres jego rzadkości. Gdy Rdzeń ma klejnot, karta mówi też, czy wartości są już z klejnotem: w Rdzeniu tak, w Skrytce jeszcze nie."
     }
   ]
 }

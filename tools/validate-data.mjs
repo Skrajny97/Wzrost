@@ -2362,10 +2362,11 @@ function checkPortals(data) {
 // elements exactly the game's eight, each with traits there are and its
 // resonance a trait of its own with a value for each count, growing; the
 // stat traits of a stat there is (or the class's main one, "main"); a size
-// with no more traits than every element has; a break's Odłamki for every
-// rarity, a cost for each level of upgrade, and the Wieże's Artefakt of a
-// level there is; „Idź dalej sam”'s order of the blessings (walk, #391) each
-// of them once.
+// with no more traits than every element has; a break's Odłamki and a range
+// of the numbers for every rarity, the ranges rising with the rarities and
+// never overlapping, a cost for each level of upgrade, and the Wieże's
+// Artefakt of a level there is; „Idź dalej sam”'s order of the blessings
+// (walk, #391) each of them once.
 function checkLabyrinth(data, { stats, elements, rarities }) {
   const errors = [];
   const rules = data.labyrinth;
@@ -2414,6 +2415,21 @@ function checkLabyrinth(data, { stats, elements, rarities }) {
   }
   for (const size of core.sizes) if (size.traits > fewestTraits) errors.push(`${where}: rozmiar ${size.id} ma więcej cech niż żywioły`);
   for (const id of rarities) if (core.break[id] === undefined) errors.push(`${where}: rozbicie nie ma Odłamków rzadkości "${id}"`);
+  // The ranges of the Artefakty's numbers (core.ranges): one for every
+  // rarity, from its bottom up to its top, each above the one below it in
+  // the game's order of rarities, so they never overlap.
+  for (const id of Object.keys(core.ranges)) if (!rarities.has(id)) errors.push(`${where}: ranges ma nieznaną rzadkość "${id}"`);
+  let below = null;
+  for (const { id } of data.rarities) {
+    const range = core.ranges[id];
+    if (!range) {
+      errors.push(`${where}: ranges nie ma zakresu rzadkości "${id}"`);
+      continue;
+    }
+    if (range[0] > range[1]) errors.push(`${where}: zakres rzadkości ${id} od większej do mniejszej`);
+    if (below && range[0] <= below.range[1]) errors.push(`${where}: zakres rzadkości ${id} musi zaczynać się powyżej zakresu ${below.id}`);
+    below = { id, range };
+  }
   if (core.upgrade.costs.length !== core.upgrade.max) errors.push(`${where}: upgrade.costs musi mieć ${core.upgrade.max} kosztów`);
   if (!levelIds.has(core.tower.level)) errors.push(`${where}: tower.level "${core.tower.level}" to nie poziom Labiryntu`);
   return errors;
