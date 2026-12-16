@@ -1,0 +1,14 @@
+{
+  "id": "gate",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game board piece seen from the front and slightly above: a massive ancient gate of black stone, a tall pointed archway with jagged dark horn-like spikes along its top, two heavy closed doors of dark iron-bound stone, a thin line of glowing red runes along the seam between the doors and around the arch, short broken black stone walls on both sides, a single isolated object, centred, no background, no text",
+  "style": "src/client/art/labyrinth/board-guardian-tile.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08076455940140619
+  },
+  "images": 4
+}
