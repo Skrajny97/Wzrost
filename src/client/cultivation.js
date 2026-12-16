@@ -92,24 +92,15 @@ const avatarName = (avatar) =>
 // Profesje's notes say it.
 const busyNote = (one, name) => (activityFinished(one.activity) ? t('{name} czeka na odbiór raportu.', { name }) : `${name} ${t(DOING[one.activity.kind])}.`);
 
-// The meditating figure cut out of the scene's first frame at its own size,
-// for the Kultywacja's bonus among the others (bonuses.js).
-export function cultivationMark() {
-  const art = sheet();
-  if (!art) return null;
-  const mark = h('span', { class: 'cultivation-mark', 'aria-hidden': 'true' });
-  mark.style.setProperty('--sheet', `url("/${art.file}")`);
-  return mark;
-}
-
 // "+7%": a share in percent.
 const percent = (share) => `+${formatNumber(Math.round(share * 1000) / 10)}%`;
 
 // " · poziom 120 → 131" after the XP, or nothing without a new level.
 const newLevels = (before, after) => (after > before ? ` · ${t('poziom {before} → {after}', { before, after })}` : '');
 
-// The Kultywacja's bonus, "+7% XP postaci z wypraw".
-const bonusText = (view) => t('{share} XP postaci z wypraw', { share: percent(view.bonus) });
+// The Kultywacja's bonus, "+7% XP postaci z wypraw", here and on the
+// Statystyki under the Profesje (screens/stats.js, #400).
+export const cultivationBonusText = (view) => t('{share} XP postaci z wypraw', { share: percent(view.bonus) });
 
 // The Eksploracja's line while a Kultywacja runs or its report waits, as a
 // profession's work has its own, with the way to its tab.
@@ -137,7 +128,7 @@ function levelCard(view) {
     ),
     h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${share}%` } })),
     h('p', { class: 'muted', text: top ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} medytacji.', { time: formatMinutes(view.xpToNext - view.xp) }) }),
-    h('p', { class: 'cultivation-bonus', text: t('Premia: {bonus}.', { bonus: bonusText(view) }) }),
+    h('p', { class: 'cultivation-bonus', text: t('Premia: {bonus}.', { bonus: cultivationBonusText(view) }) }),
   );
 }
 
@@ -538,7 +529,7 @@ export function cultivationReport(report, heading, points = null) {
     grown && [t('Poziom Kultywacji'), grown.levelAfter > grown.levelBefore ? `${formatNumber(grown.levelBefore)} → ${formatNumber(grown.levelAfter)}` : formatNumber(grown.levelAfter)],
     // The bonus to the explorations alone: the meditation's growth is in its
     // XP (#381; reports of 0.7.70 to 0.7.78 also kept it as a percent).
-    grown && [t('Premia z Kultywacji'), bonusText(grown)],
+    grown && [t('Premia z Kultywacji'), cultivationBonusText(grown)],
   ].filter(Boolean);
   return [
     heading(t('Raport z Kultywacji'), `${formatMinutes(report.minutes)} · ${dateTimeFormat.format(new Date(report.endsAt))}`),

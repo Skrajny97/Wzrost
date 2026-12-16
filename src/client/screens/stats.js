@@ -3,6 +3,7 @@
 // with the Parametry dodatkowe window behind them.
 
 import { scrollArt } from '../art.js';
+import { cultivationBonusText } from '../cultivation.js';
 import { fill, h, icon } from '../dom.js';
 import { formatDecimal, formatHours, formatNumber, formatPrecise, plural } from '../format.js';
 import { t } from '../i18n.js';
@@ -323,6 +324,33 @@ export function mountStats(container) {
               ? h('span', { class: 'chip chip--dashed', text: t('wkrótce') })
               : h('span', { class: 'chip chip--dashed', text: t('od poz. {level}', { level: professions.level }) }),
         ),
+      ),
+      cultivationRow(character),
+    );
+  }
+
+  // The Kultywacja under the Profesje, as they are: its level and, from
+  // its first level, its share more character XP from explorations; before
+  // its unlock, the level it opens at (the author, 16.12.2026: „wrzuć po
+  // prostu krótką linię poziomu kultywacji wraz z bonusem krótko opisanym
+  // pod poziomy Profesji w zakładce Statystyki w odpowiednim stylu”).
+  function cultivationRow(character) {
+    const cultivation = isUnlocked('cultivation') ? character.cultivation : null;
+    const unlock = unlockInfo('cultivation');
+    if (!cultivation && !unlock) return null;
+    return h(
+      'div',
+      { class: 'level-professions' },
+      h('span', { text: t('Kultywacja') }),
+      h(
+        'span',
+        { class: 'level-profession-chips' },
+        cultivation
+          ? [
+              h('span', { class: 'chip', text: t('poz. {level}', { level: cultivation.level }) }),
+              cultivation.level > 0 && h('span', { class: 'chip chip--wrap', text: cultivationBonusText(cultivation) }),
+            ]
+          : h('span', { class: 'chip chip--dashed', text: t('od poz. {level}', { level: unlock.level }) }),
       ),
     );
   }

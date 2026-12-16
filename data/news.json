@@ -3010,6 +3010,11 @@
       "id": "0.7.83",
       "title": "Wersja 0.7.83",
       "body": "- Labirynt wygląda efektowniej. Po sali snuje się mgła, unoszą się drobiny Systemu, a strażnik oddycha. Drogi między komnatami są z kamiennych płyt, a za strażnikiem stoi brama, która otwiera się na Twoich oczach, gdy drużyna dojdzie do ostatniej komnaty przed nim.\n- Nowe animacje w Labiryncie: wejście na planszę przez drzwi w Sali prób, przelot nad poziomem raz dziennie, smuga światła na przebytej drodze oraz efekty walki, skarbu, źródła, ołtarza i pokonanego strażnika. Przy wyłączonych Animacjach w Ustawieniach nic się nie rusza."
+    },
+    {
+      "id": "0.7.84",
+      "title": "Wersja 0.7.84",
+      "body": "- Poziom Kultywacji i jej premia są teraz w zakładce Statystyki, pod Profesjami. Z listy aktywnych bonusów Kultywacja zniknęła."
     }
   ]
 }

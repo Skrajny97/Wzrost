@@ -2404,6 +2404,10 @@
     "0.7.83": {
       "title": "Version 0.7.83",
       "body": "- The Labyrinth looks more spectacular. Mist drifts over the hall, the System's motes float up and the guardian breathes. The roads between the rooms are made of stone slabs, and behind the guardian stands a gate that opens before your eyes when your party reaches the last room before it.\n- New animations in the Labyrinth: stepping onto the board through the door in the Trial Hall, a flight over the level once a day, a trail of light along the way you walked, and effects for fights, treasure, springs, altars and the beaten guardian. With Animations off in Settings nothing moves."
+    },
+    "0.7.84": {
+      "title": "Version 0.7.84",
+      "body": "- Your Cultivation level and its bonus are now on the Stats tab, under the Professions. Cultivation is no longer on the list of active bonuses."
     }
   }
 }

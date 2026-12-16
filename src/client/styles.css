@@ -3044,6 +3044,13 @@ a.segmented-option {
   min-width: 0;
 }
 
+/* The Kultywacja's bonus under the Profesje (#400): on a narrow phone its
+   longer words wrap in the chip instead of running under the row's name. */
+.level-profession-chips .chip--wrap {
+  white-space: normal;
+  text-align: right;
+}
+
 .stat-actions {
   display: flex;
   flex-wrap: wrap;
@@ -3620,17 +3627,6 @@ a.segmented-option {
 
 .cultivation-gain--level {
   color: var(--system);
-}
-
-/* The meditating figure from the scene's first frame, beside its bonus
-   among the others (bonuses.js). */
-.cultivation-mark {
-  display: block;
-  width: 32px;
-  height: 32px;
-  border-radius: 4px;
-  background: var(--sheet) -112px -150px no-repeat;
-  image-rendering: pixelated;
 }
 
 /* Inner regions as circles with a picture of the place, two in a row and
