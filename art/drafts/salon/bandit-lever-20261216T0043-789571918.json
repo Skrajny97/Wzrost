@@ -1,0 +1,14 @@
+{
+  "id": "bandit-lever",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, the lever of an old one-armed bandit slot machine seen from the front: a long straight polished brass rod standing upright from a round brass hub with a rivet, a big glossy red ball knob on its top, the lever alone with no machine, warm candlelit tones, no text, no letters, transparent background, centered, fills the frame from top to bottom",
+  "style": "src/client/art/squares/casino-bandit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08179652243190341
+  },
+  "images": 4
+}

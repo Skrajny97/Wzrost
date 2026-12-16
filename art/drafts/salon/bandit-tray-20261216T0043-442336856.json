@@ -1,0 +1,14 @@
+{
+  "id": "bandit-tray",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, the coin tray at the bottom of an old one-armed bandit slot machine seen straight from the front: a wide curved tray of polished brass with carved edges, a dark opening above it, a heap of shiny gold coins lying in the tray, the tray alone with no machine above it, warm candlelit tones, no text, no letters, transparent background, centered, fills the frame",
+  "style": "src/client/art/squares/casino-bandit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
