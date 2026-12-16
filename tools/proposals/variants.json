@@ -1,8 +1,20 @@
 [
-  { "name": "odbicia najwyżej połowa ciosu", "set": { "balance.combat.reflectCap": 0.5 } },
+  { "name": "skrzydła: odbicie o połowę mniejsze", "set": { "skill:wings-of-light.retort": [0.06, 0.1], "skill:six-wings.retort": [0.1, 0.14] } },
+  { "name": "skrzydła bez odbicia", "set": { "skill:wings-of-light.retort": 0, "skill:six-wings.retort": 0 } },
   {
-    "name": "Archanioł leczy i osłania mniej",
-    "set": { "skill:divine-healing.heal": [0.45, 0.52], "skill:divine-healing.hot": [0.05, 0.065], "skill:wings-of-light.partyShield": [0.14, 0.2] }
+    "name": "linia Uzdrowiciela leczy o 20% więcej",
+    "set": {
+      "skill:renewal.heal": [0.5, 0.6],
+      "skill:renewal.hot": [0.06, 0.084],
+      "skill:great-renewal.heal": [0.6, 0.67],
+      "skill:great-renewal.hot": [0.084, 0.108],
+      "skill:life-aura.heal": [0.12, 0.156],
+      "skill:miraculous-healing.heal": [0.67, 0.74],
+      "skill:miraculous-healing.hot": [0.108, 0.132],
+      "skill:divine-healing.heal": [0.72, 0.79],
+      "skill:divine-healing.hot": [0.12, 0.144]
+    }
   },
-  { "name": "skrzydła bez odbicia", "set": { "skill:wings-of-light.retort": 0, "skill:six-wings.retort": 0 } }
+  { "name": "Kapłan, Arcykapłan i Prorok regenerują mniej", "set": { "skill:psalm.heal": [0.03, 0.05], "skill:choir.heal": [0.05, 0.06], "skill:hymn.heal": [0.055, 0.065] } },
+  { "name": "przywołańce na Arenie z 55% siły zamiast 70%", "set": { "settlement.arena.duel.summonPower": 0.55 } }
 ]
