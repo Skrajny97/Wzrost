@@ -1,0 +1,14 @@
+{
+  "id": "gate-open",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the open doorway of a massive black stone gate seen from the front and slightly above, its two heavy dark iron-bound doors swung wide open inward and seen edge-on at the sides of the doorway, a deep dark passage beyond the doorway lit by a strong red glow from inside, faint red mist and a few glowing red rune marks on the stone floor of the passage, the same dark outline, shading, colours and pixel art style as the stone arch around it, only the doorway, nothing else",
+  "style": "src/client/art/monsters/aurochs.png",
+  "input": "art/inputs/labyrinth-board/gate.png",
+  "mask": "art/inputs/labyrinth-board/gate-open-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08071218268076578
+  },
+  "images": 1
+}
