@@ -60,7 +60,7 @@ const percent = (value) => `${formatDecimal(value * 100)}%`;
 // on where it comes from or what it does.
 function openExtra(character) {
   const extra = character.combat.extra;
-  const { armor, magicResist: magic, dodge, crit, effectResist, potions } = extra;
+  const { armor, magicResist: magic, dodge, crit, effectResist, potions, elements } = extra;
   const row = (label, value, ...notes) =>
     h(
       'div',
@@ -138,6 +138,19 @@ function openExtra(character) {
           t('redukcja obrażeń od magii {percent}', { percent: percent(magic.reduction) }),
           ...magic.shelter.map((one) => t('cecha: o {percent}% mniej obrażeń {from}', { percent: formatDecimal(one.share * 100), from: one.from })),
         ),
+      // The armour's zaklęcia żywiołu (#342, preview.js): a resistance to
+      // each element, against the extra damage of its element of an enchanted
+      // weapon (and of the creatures' attacks, when the rule says so).
+      ...(elements?.resist ?? []).map((one) =>
+        row(
+          one.name,
+          formatNumber(one.value),
+          t('z zaklętego pancerza'),
+          elements.creatures
+            ? t('o {percent} mniej obrażeń od tego żywiołu: z zaklętej broni i z ataków stworów', { percent: percent(one.reduction) })
+            : t('o {percent} mniej obrażeń od tego żywiołu z zaklętej broni przeciwnika', { percent: percent(one.reduction) }),
+        ),
+      ),
       row(t('Unik'), percent(dodge.chance), rating(dodge.rating, agile, dodge.cap), fromCore(dodge.core)),
       row(t('Odporność na efekty'), percent(effectResist.chance), rating(effectResist.rating, t('Wola'), effectResist.cap), fromCore(effectResist.core)),
     ),
@@ -159,6 +172,15 @@ function openExtra(character) {
         ),
       // Moc czarów (1689, preview.js): the magic strikes harder.
       extra.spellPower > 1 && row(t('Moc czarów'), `+${formatDecimal((extra.spellPower - 1) * 100)}%`, t('o tyle mocniej biją Twoje czary i inne obrażenia magiczne')),
+      // The weapon's zaklęcie żywiołu (#342, preview.js): extra damage of its
+      // element on top of every blow.
+      elements?.damage &&
+        row(
+          elements.damage.name,
+          `+${formatDecimal(elements.damage.share * 100)}%`,
+          t('z zaklętej broni, dodatkowo do każdego ciosu'),
+          t('stwór słaby na ten żywioł dostaje więcej, a przeciwnik odporny na niego mniej'),
+        ),
       row(t('Szybkość'), formatPrecise(extra.speed), t('im wyższa, tym częściej postać rusza się w walce ({stat})', { stat: agile }), fromCore(extra.speedCore)),
     ),
     group(
@@ -568,8 +590,10 @@ export function mountStats(container) {
   }
 
   function combatValues(character) {
+    // The weapon's zaklęcie żywiołu under the damage (#342, preview.js).
+    const elemental = character.combat.extra?.elements?.damage;
     const values = [
-      [t('Obrażenia'), character.combat.damage, character.combat.damageKind],
+      [t('Obrażenia'), character.combat.damage, character.combat.damageKind, elemental && `${elemental.name} +${formatDecimal(elemental.share * 100)}%`],
       [t('Redukcja obrażeń'), `${character.combat.reduction}%`, t('fizycznych')],
       // Odporność na magię (#193), what it takes off magic damage.
       character.combat.magicResist !== undefined && [t('Odporność na magię'), `${formatDecimal(character.combat.magicResist)}%`, t('mniej obrażeń od magii')],
@@ -586,13 +610,14 @@ export function mountStats(container) {
       h(
         'div',
         { class: 'value-grid' },
-        values.filter(Boolean).map(([label, value, note], index) =>
+        values.filter(Boolean).map(([label, value, note, more], index) =>
           h(
             'div',
             { class: `value-card${index === 0 ? ' value-card--wide' : ''}` },
             h('span', { class: 'value-label', text: label }),
             h('span', { class: 'value-number', text: value }),
             note && h('span', { class: 'value-note', text: note }),
+            more && h('span', { class: 'value-note value-note--element', text: more }),
           ),
         ),
       ),

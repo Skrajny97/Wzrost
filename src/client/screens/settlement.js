@@ -538,9 +538,9 @@ export function mountSettlement(container, { params = {} } = {}) {
   // ingameowy"): the item, then its affix with what it takes, then what
   // the affix became, or the affixes she drew to keep one of.
   // The zaklęcie żywiołu in a sheet (part III, question 101 A): a weapon or
-  // a body armour, then its element, each with what it gives and costs:
-  // gold and parts of the item's rarity (#308; up to 0.7.36 the element's
-  // material, or parts chosen above the elements in its place).
+  // an armour piece (#342), then its element, each with what it gives and
+  // costs: gold and parts of the item's rarity (#308; up to 0.7.36 the
+  // element's material, or parts chosen above the elements in its place).
   function imbueSheet() {
     const body = h('div', { class: 'settlement-reforge' });
     const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -556,7 +556,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         items.length === 0
           ? h('p', { class: 'muted', text: t('Nie masz broni ani pancerza do zaklęcia.') })
           : [
-              h('p', { class: 'sheet-text', text: t('Wybierz broń albo pancerz. Broń zamieni część obrażeń na żywioł, a pancerz dostanie odporność na magię.') }),
+              h('p', { class: 'sheet-text', text: t('Wybierz broń albo część pancerza. Broń doda do każdego ciosu obrażenia od żywiołu, a pancerz da odporność na ten żywioł.') }),
               h(
                 'ul',
                 { class: 'item-list' },
@@ -576,29 +576,23 @@ export function mountSettlement(container, { params = {} } = {}) {
       const item = data.imbue.items.find((one) => one.id === itemId);
       if (!item) return pickItem();
       const now = item.element && data.imbue.elements.find((one) => one.element === item.element);
-      const armour = item.slot !== 'weapon';
       fill(
         body,
         h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
         h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
-        // A body armour's zaklęcie gives the Odporność na magię whatever the
-        // element (#193), so one already there stays.
-        now &&
-          h('p', {
-            class: 'muted',
-            text: armour ? t('Ma już zaklęty żywioł: {element}, a z nim odporność na magię. Inny żywioł nic nie zmieni.', { element: now.name }) : t('Ma już żywioł: {element}. Nowy zastąpi stary.', { element: now.name }),
-          }),
+        // A new element takes the place of the old one, on a weapon and on
+        // armour alike (#342; from #193 armour kept its first).
+        now && h('p', { class: 'muted', text: t('Ma już żywioł: {element}. Nowy zastąpi stary.', { element: now.name }) }),
         // Where the parts come from, while they are short (#308).
         item.part.have < item.part.count &&
           h('p', { class: 'system-hint', text: t('Części tej rzadkości kupisz na Ladzie złomiarza i na Targowisku, a Stół rozbiórki robi je z rozebranych przedmiotów tej rzadkości.') }),
         data.imbue.elements.map((element) => {
-          const effect = item.effects[element.element];
-          const gives = effect.share
-            ? t('{percent}% obrażeń jako {element}', { percent: Math.round(effect.share * 100), element: element.name })
-            : t('odporność na magię +{value}', { value: effect.value });
+          // What it gives (#342): a weapon extra damage of the element on top
+          // of every blow, an armour piece resistance to it.
+          const gives = item.gives.share !== undefined ? `${element.damage} +${Math.round(item.gives.share * 100)}%` : `${element.resist} +${formatNumber(item.gives.resist)}`;
           // The same parts of the item's rarity, whatever the element (#308).
           const cost = item.part;
-          const ready = cost.have >= cost.count && state.character.gold >= item.gold && item.element !== element.element && !(armour && item.element);
+          const ready = cost.have >= cost.count && state.character.gold >= item.gold && item.element !== element.element;
           return h(
             'div',
             { class: 'settlement-choice' },

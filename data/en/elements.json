@@ -2,34 +2,50 @@
   "$comment": "English texts of data/elements.json, by the element's id (src/engine/overlay.js).",
   "fire": {
     "name": "fire",
-    "from": "from fire"
+    "from": "from fire",
+    "damage": "Fire damage",
+    "resist": "Fire resistance"
   },
   "frost": {
     "name": "frost",
-    "from": "from frost"
+    "from": "from frost",
+    "damage": "Frost damage",
+    "resist": "Frost resistance"
   },
   "water": {
     "name": "water",
-    "from": "from water"
+    "from": "from water",
+    "damage": "Water damage",
+    "resist": "Water resistance"
   },
   "lightning": {
     "name": "lightning",
-    "from": "from lightning"
+    "from": "from lightning",
+    "damage": "Lightning damage",
+    "resist": "Lightning resistance"
   },
   "earth": {
     "name": "earth",
-    "from": "from earth"
+    "from": "from earth",
+    "damage": "Earth damage",
+    "resist": "Earth resistance"
   },
   "nature": {
     "name": "nature",
-    "from": "from nature"
+    "from": "from nature",
+    "damage": "Nature damage",
+    "resist": "Nature resistance"
   },
   "poison": {
     "name": "poison",
-    "from": "from poison"
+    "from": "from poison",
+    "damage": "Poison damage",
+    "resist": "Poison resistance"
   },
   "sacred": {
     "name": "sacred",
-    "from": "from the sacred"
+    "from": "from the sacred",
+    "damage": "Sacred damage",
+    "resist": "Sacred resistance"
   }
 }

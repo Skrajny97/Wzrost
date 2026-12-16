@@ -1677,28 +1677,18 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // blows against its creature hit harder.
     const trophy = actor.trophies?.[target.monsterId] ?? 0;
     let amount;
-    // The weapon's zaklęcie żywiołu: its element and what share of the blow
-    // it made, for the part shown over the target and in the log (914).
-    let imbuedElement = null;
-    let imbuedShare = 0;
     if (spread) {
       const resisted = reduction(target.magicResist, actor.level, balance);
       const share = spread.reduce((/** @type {number} */ sum, /** @type {string} */ each) => sum + (1 - resisted) * (1 + (target.weak?.[each] ?? 0)), 0) / spread.length;
       amount = Math.max(1, Math.round(raw * power * critFactor * share * (1 - ward) * (1 + trophy) * (evolving ? evolved(actor, target, move, category, spread) : 1)));
     } else {
       const plain = raw * (category === 'physical' ? 1 : power) * critFactor * (1 - reduction(defense, actor.level, balance)) * (1 + weak) * (1 - ward) * (1 + trophy);
-      // A weapon's zaklęcie żywiołu turns a share of the blow into its
-      // element, against the target's resistance and weakness to it.
-      const imbue = weapon.imbue;
-      const imbued = imbue
-        ? raw * power * critFactor * (1 - reduction(target.magicResist, actor.level, balance)) * (1 + (target.weak?.[imbue.element] ?? 0)) * (1 - ward) * (1 + trophy)
-        : 0;
-      amount = Math.max(1, Math.round(imbue ? plain * (1 - imbue.share) + imbued * imbue.share : plain));
-      if (imbue) {
-        const whole = plain * (1 - imbue.share) + imbued * imbue.share;
-        imbuedElement = imbue.element;
-        imbuedShare = whole > 0 ? (imbued * imbue.share) / whole : 0;
-      }
+      // A creature's blow of an element against a character's resistance to
+      // it, from the armour's zaklęcia żywiołu (#342, `creatureAttacks` in
+      // settlement.json's imbue: off, the resistances guard against the
+      // characters' extra damage of the elements alone).
+      const guarded = element && target.elementResist?.[element] && content.settlement?.imbue?.creatureAttacks && !(actor.isPlayer || actor.companion) ? 1 - reduction(target.elementResist[element], actor.level, balance) : 1;
+      amount = Math.max(1, Math.round(plain * guarded));
       if (evolving) {
         const shelter = target.shelter?.[element] ? 1 - target.shelter[element] : 1;
         amount = Math.max(1, Math.round(amount * evolved(actor, target, move, category, [element]) * shelter));
@@ -1707,6 +1697,26 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Czary Welesa (the place's trait `spellBonus`): a spell, on both sides,
     // strikes harder by the share.
     if (category === 'magical' && trait?.spellBonus) amount = Math.max(1, Math.round(amount * (1 + trait.spellBonus)));
+    // The weapon's zaklęcie żywiołu (#342, 16.12.2026): extra damage of its
+    // element on top of the blow, physical or magic, its share of what the
+    // blow did (the author: „to powinny być dodatkowe obrażenia (…)
+    // liczone od danego przedmiotu”; up to #342 that share of the blow
+    // turned into the element). A creature's weak point to the element
+    // makes it so much more (as the Bestiariusz shows it: „jak któryś ma
+    // brak odporności to bije się takiego mocniej”); a character's or a
+    // companion's resistance to the element, from its armour, takes it down
+    // („w starciu z graczami powinno to być po prostu tymi dodatkowymi
+    // obrażeniami hamowanymi przez odpowiednie odporności”). Neither the
+    // armour nor the Odporność na magię guard against it. Shown over the
+    // target and in the log as the part from the element (914).
+    const imbue = weapon.imbue;
+    let elemental = 0;
+    if (imbue) {
+      const fellow = target.isPlayer || target.companion;
+      const factor = fellow ? 1 - reduction(target.elementResist?.[imbue.element] ?? 0, actor.level, balance) : 1 + (target.weak?.[imbue.element] ?? 0);
+      elemental = Math.max(1, Math.round(amount * imbue.share * factor));
+      amount += elemental;
+    }
     // Naelektryzowane groty: a spark of lightning on top of a blow
     // (Gromowe groty: and the one it struck slows down; Grom Peruna: and it
     // jumps on to another foe).
@@ -1729,6 +1739,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Władza nad duszami (`killBelow` of the trait): so does every own blow.
     const below = Math.max(move.killBelow ?? 0, feat?.kind === 'precision' && feat.killBelow && ownBlow(move) ? feat.killBelow : 0);
     const slain = below > 0 && !target.champion && target.hp < below * target.maxHp && !unstoppable(target);
+    // The whole blow before a shield and a cap take their share of it.
+    const struck = amount;
     const absorbed = target.shield && !slain ? absorb(target, amount) : 0;
     shieldTook(actor.id, absorbed);
     amount -= absorbed;
@@ -1754,17 +1766,18 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const shred = move.armorShred && target.hp > 0 ? Math.round(target.armor * move.armorShred) : 0;
     if (shred) target.armor -= shred;
     const kind = critical ? 'crit' : 'hit';
-    // The part of the damage from the weapon's element (914), the spark and
-    // the lightning aside: a number of its own over the target and „w tym N
-    // od natury” in the log, both drawn by the client.
-    const elemental = imbuedElement ? Math.round(imbuedShare * Math.max(0, amount - spark - thunder)) : 0;
+    // The part of the damage from the weapon's element (914, #342): a
+    // number of its own over the target and „w tym N od natury” in the log,
+    // both drawn by the client; less its share of what a shield or a cap
+    // took of the blow.
+    const shown = imbue && elemental > 0 ? Math.min(elemental, Math.round((elemental * amount) / Math.max(1, struck))) : 0;
     log(() => ({
       t,
       kind,
       actor: actor.id,
       target: target.id,
       damage: amount,
-      ...(elemental > 0 && { imbued: { element: imbuedElement, damage: elemental } }),
+      ...(shown > 0 && { imbued: { element: /** @type {{ element: string }} */ (imbue).element, damage: shown } }),
       absorbed: absorbed || undefined,
       shield: shieldLeft(target),
       hp: target.hp,

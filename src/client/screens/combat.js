@@ -358,7 +358,7 @@ function dangersSheet(place, land = false) {
       }),
     ),
     // What the two lines mean, under a list that has any.
-    explained && h('p', { class: 'muted danger-note', text: t('Słaby punkt: tym żywiołem zadasz stworowi więcej. Odporność na magię: o tyle mniej zadasz mu magią (procent na Twoim poziomie).') }),
+    explained && h('p', { class: 'muted danger-note', text: t('Słaby punkt: tym żywiołem, czarem albo zaklętą bronią, zadasz stworowi więcej. Odporność na magię: o tyle mniej zadasz mu magią (procent na Twoim poziomie).') }),
     // The author's sentence, in the feminine for a woman, like the narrator's
     // lines (English has one for both).
     h('p', {

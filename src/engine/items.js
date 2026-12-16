@@ -208,6 +208,57 @@ export function baseResist(item, content) {
   return share > 0 ? Math.max(1, Math.round(item.armor * share)) : 0;
 }
 
+// What the Zaklinaczka's zaklęcie żywiołu takes (settlement.js): a weapon,
+// and a piece of armour in one of the slots of `imbue.slots` in
+// settlement.json, not an off-hand that is no shield (#342: every armour
+// piece; up to it the body armour alone).
+/**
+ * @param {Item} item
+ * @param {Content} content
+ */
+export function imbuable(item, content) {
+  const slots = /** @type {string[] | undefined} */ (content.settlement?.imbue?.slots);
+  if (!slots?.includes(item.slot)) return false;
+  return item.slot === 'weapon' || content.basesById[item.base]?.kind === 'armor';
+}
+
+// The resistance to an element a piece of armour gets from a zaklęcie
+// żywiołu (#342, 16.12.2026, the author: „to powinny być dodatkowe
+// obrażenia (i odporności na pancerzu) liczone od danego przedmiotu”):
+// resistShare of the piece's own Odporność na magię (baseResist), so it
+// grows with its level, rarity and upgrades; none for a weapon.
+/**
+ * @param {Item} item the item, its numbers upgraded
+ * @param {Content} content
+ */
+export function imbueResist(item, content) {
+  if (item.slot === 'weapon') return 0;
+  const share = /** @type {number | undefined} */ (content.settlement?.imbue?.resistShare) ?? 1;
+  return Math.max(0, Math.round(baseResist(item, content) * share));
+}
+
+// The resistance to the element of its zaklęcie żywiołu an armour piece
+// gives (imbueResist). One enchanted before #342 (the Odporność na magię of
+// a rare affix, whatever the element) gives it the same way.
+/**
+ * @param {Item} item the item, its numbers upgraded
+ * @param {Content} content
+ */
+export function elementResistOf(item, content) {
+  return item.imbue?.element ? imbueResist(item, content) : 0;
+}
+
+// The share of every blow a weapon's zaklęcie żywiołu adds in its element
+// (#342): the game's (`weaponShare`), also for a weapon enchanted when it
+// was another, as the share is a rule of the fights and not the item's.
+/**
+ * @param {Item} item
+ * @param {Content} content
+ */
+export function imbueShare(item, content) {
+  return /** @type {number | undefined} */ (content.settlement?.imbue?.weaponShare) ?? item.imbue?.share ?? 0;
+}
+
 // Weapons, off-hands and the armour of the head and chest belong to classes
 // (weapons, offhands and armor in classes.json, by family); what no class
 // lists, such as gloves, boots and jewellery, fits anyone. Returns the
@@ -980,6 +1031,10 @@ function propertyParts(item, raw, content) {
     const kind =
       base.category === 'physical' ? word(content, 'fizyczne') : word(content, 'magiczne, {element}', { element: content.elementsById[item.element].name });
     add(word(content, 'Obrażenia: {min}–{max} ({kind})', { min, max: `${max}${NUMBER_END}`, kind }), `${min}–${max}`);
+    // Its zaklęcie żywiołu right under it (#342): the element's extra
+    // damage on top of every blow, which no gem raises.
+    const imbued = item.imbue?.element ? content.elementsById[item.imbue.element] : null;
+    if (imbued) add(`${imbued.damage}: +${Math.round(imbueShare(item, content) * 100)}%`, null);
   }
   // An item's own armor comes first; the armor an upgrade gives an item
   // without any, like a talisman, after its stats.
@@ -989,16 +1044,15 @@ function propertyParts(item, raw, content) {
     // Its own Odporność na magię right under it (baseResist).
     const resist = baseResist(item, content);
     if (resist) add(word(content, 'Odporność na magię: +{resist}', { resist: `${resist}${NUMBER_END}` }), `+${resist}`, 'resist.magic');
+    // Its zaklęcie żywiołu right under it (#342): the element's resistance,
+    // which a gem raises with the piece's own Odporność na magię.
+    const imbued = elementResistOf(item, content);
+    if (imbued) add(`${content.elementsById[/** @type {string} */ (item.imbue?.element)].resist}: +${imbued}${NUMBER_END}`, `+${imbued}`);
   }
   for (const { stat, value } of [...(item.implicit ? [item.implicit] : []), ...item.affixes]) {
     add(`${propertyName(stat, content)}: +${value}`, `+${value}`, stat);
   }
   if (armor && !raw.armor) add(armor, `+${item.armor}`, 'armor');
-  // The Zaklinaczka's zaklęcie żywiołu (settlement.js), which no gem raises.
-  if (item.imbue?.share) {
-    add(word(content, 'Zaklęcie żywiołu: {percent}% obrażeń jako {element}', { percent: Math.round(item.imbue.share * 100), element: content.elementsById[item.imbue.element].name }), null);
-  }
-  if (item.imbue?.stat) add(word(content, 'Zaklęcie żywiołu: {stat} +{value}', { stat: propertyName(item.imbue.stat, content), value: item.imbue.value }), null, item.imbue.stat);
   return parts;
 }
 
@@ -1022,11 +1076,20 @@ export function itemLines(raw, content) {
   const stats = new Map(item.armor ? [['armor', item.armor]] : []);
   const resist = baseResist(item, content);
   if (resist) stats.set('resist.magic', resist);
-  for (const { stat, value } of [...(item.implicit ? [item.implicit] : []), ...item.affixes, ...(item.imbue?.stat ? [item.imbue] : [])]) {
+  for (const { stat, value } of [...(item.implicit ? [item.implicit] : []), ...item.affixes]) {
     const key = statKey(stat);
     stats.set(key, (stats.get(key) ?? 0) + value);
   }
   for (const [stat, value] of stats) lines.push({ id: stat, label: propertyName(stat, content), value, text: `+${value}` });
+  // The zaklęcie żywiołu (#342): a weapon's extra damage of its element, an
+  // armour piece's resistance to it, each a line of its own by the element.
+  const element = item.imbue?.element ? content.elementsById[item.imbue.element] : null;
+  if (element && item.damage) {
+    const percent = Math.round(imbueShare(item, content) * 100);
+    lines.push({ id: `imbue.damage.${element.id}`, label: element.damage, value: percent, text: `+${percent}%` });
+  }
+  const resisted = elementResistOf(item, content);
+  if (element && resisted) lines.push({ id: `imbue.resist.${element.id}`, label: element.resist, value: resisted, text: `+${resisted}` });
   return lines;
 }
 
@@ -1150,7 +1213,7 @@ export function itemView(item, content, { sellBonus = 0, upgradeCap, materials =
     // in an item at +10 with stars still to take.
     enchant: {
       reforge: (item.affixes?.length ?? 0) > 0,
-      imbue: Boolean(content.settlement?.imbue?.slots?.includes(item.slot)),
+      imbue: imbuable(item, content),
       stars: (item.upgrade ?? 0) >= maxUpgrade(content) && (item.stars ?? 0) < maxStars(content),
     },
     ...(upgradeCap === undefined ? {} : { anvil: upgradeView(item, upgradeCap, content, materials, anvilDiscount, anvilWeek) }),

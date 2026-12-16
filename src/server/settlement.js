@@ -63,6 +63,9 @@ import {
   imbueBlock,
   imbueCost,
   imbueEffect,
+  imbueResist,
+  imbueShare,
+  imbuable,
   isAnyMaterial,
   itemName,
   itemView,
@@ -462,16 +465,21 @@ export function settlementView(player, stored, board, now) {
 }
 
 // The Zaklinaczka's zaklęcie żywiołu for the page (part III, 101 A): the
-// elements, and the weapons and body armours it can go on, worn, worn by a
-// hired companion (1.12.2026) or in the bag, each with its element now, the
-// price in gold and the parts of its rarity it takes, with how many of them
-// the character holds (#308).
+// elements, and the weapons and armour pieces it can go on (#342; up to it
+// the body armour alone), worn, worn by a hired companion (1.12.2026) or in
+// the bag, each with its element now, what the zaklęcie gives it (a weapon
+// its share of every blow in the element, an armour piece its resistance),
+// the price in gold and the parts of its rarity it takes, with how many of
+// them the character holds (#308).
 function imbueView(player, stored) {
   const { imbue } = content().settlement;
   const parts = JSON.parse(player.row.parts ?? '{}');
-  const entries = serviceItems(player, stored).filter(({ item }) => imbue.slots.includes(item.slot));
+  const entries = serviceItems(player, stored).filter(({ item }) => imbuable(item, content()));
   return {
-    elements: imbue.elements.map(({ element }) => ({ element, name: content().elementsById[element].name })),
+    elements: imbue.elements.map(({ element }) => {
+      const { name, damage, resist } = content().elementsById[element];
+      return { element, name, damage, resist };
+    }),
     items: entries.map((entry) => {
       const { item } = entry;
       const cost = imbueCost(item, content());
@@ -483,15 +491,15 @@ function imbueView(player, stored) {
         element: item.imbue?.element ?? null,
         gold: cost.gold,
         part: { id: cost.part, name: content().partsById[cost.part].name, count: cost.count, have: parts[cost.part] ?? 0 },
-        effects: Object.fromEntries(imbue.elements.map(({ element }) => [element, imbueEffect(item, element, content())])),
+        gives: item.slot === 'weapon' ? { share: imbueShare(item, content()) } : { resist: imbueResist(upgradedItem(item, content()), content()) },
       };
     }),
   };
 }
 
-// { itemId, element }: the Zaklinaczka puts an element on a weapon or a
-// body armour, a worn one at home as every change of the gear, one in the
-// bag also while away; one already there gives way. Gold and parts of the
+// { itemId, element }: the Zaklinaczka puts an element on a weapon or an
+// armour piece (#342), a worn one at home as every change of the gear, one
+// in the bag also while away; one already there gives way. Gold and parts of the
 // item's rarity pay (#308). With { companionId, slot } in place of the
 // item, on the one a hired companion wears (imbueOnCompanion).
 export async function imbueAtEnchantress(context) {

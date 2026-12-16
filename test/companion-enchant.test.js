@@ -296,12 +296,12 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal(character.gold, GOLD - cost.gold);
     assert.deepEqual([JSON.parse(character.parts), JSON.parse(character.materials)], [{ [cost.part]: cost.count + 1 }, { 'material:rare': 4 }]);
     assert.equal(JSON.parse(character.settlement).relations.enchantress, content.settlement.imbue.relationGain);
+    // The mail gives a resistance to fire, no longer the Odporność na magię
+    // (#342; from #193 it did).
     const now = await hired();
-    assert.ok(now.stats.magicRating > before.stats.magicRating, `${before.stats.magicRating} → ${now.stats.magicRating}`);
+    assert.equal(now.stats.magicRating, before.stats.magicRating);
     assert.deepEqual(now.stats, await counted());
     assert.equal((await post('imbue', on('chest', { element: 'fire' }))).data.error.code, 'same_element');
-    // Another element gives a body armour the same Odporność na magię (#193).
-    assert.equal((await post('imbue', on('chest', { element: 'lightning' }))).data.error.code, 'same_effect');
 
     // The sword takes the parts of its rarity too, as the character's own items.
     const paid = await post('imbue', on('weapon', { element: 'lightning' }));
