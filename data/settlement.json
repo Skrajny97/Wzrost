@@ -647,17 +647,24 @@
     }
   },
   "imbue": {
+    "$comment": "Zaklęcie żywiołu u Zaklinaczki (101 A; #342, 16.12.2026, autor: „żywioły i obrażenia oraz odporności na nie powinny być jako podkategoria, a nie osobna kategoria, czyli i obrażenia fizyczne i magiczne powinny móc bić żywiołem”, „to powinny być dodatkowe obrażenia (i odporności na pancerzu) liczone od danego przedmiotu”). Broń (slots: weapon) dodaje do każdego ciosu, fizycznego i magicznego, obrażenia od swojego żywiołu: weaponShare tego, co zadał cios (src/engine/combat.js). Stwór ze słabym punktem na ten żywioł dostaje je mocniej, o tyle, ile pokazuje Bestiariusz; postać i towarzysz słabiej, o swoją odporność na ten żywioł. Pancerz ani Odporność na magię ich nie zmniejszają. Część pancerza (pozostałe slots, tylko przedmioty pancerza, tarcza tak, ogniskowa nie) dostaje odporność na swój żywioł: resistShare jej własnej Odporności na magię (elementResistOf w src/engine/items.js). creatureAttacks: czy ta odporność słabi też ataki stworów tym żywiołem (false: tylko dodatkowe obrażenia od żywiołu postaci i towarzyszy). elements: żywioły do wyboru, każdy za tę samą cenę. Oceny 16.12.2026: 1873 przyjęte, 1874 B (weaponShare 0,15), 1875 A (wszystkie 8 żywiołów), 1876 A (creatureAttacks: odporność chroni też przed stworami). Uwaga autora do 1874 A: „Niech cały pancerz zaklęty zwiększa mocniej odporność, do tego niech niektóre stwory mają dodatkowe obrażenia zadawane żywiołem”: resistShare 2 zamiast 1 (cały pancerz na jeden żywioł zmniejsza jego obrażenia średnio o 48% zamiast 32%, sam napierśnik o 23% zamiast 13%), a stwory atakujące żywiołem zadają dodatkowe obrażenia od niego (balance.json, monsters.elementExtra).",
     "resident": "enchantress",
     "relationGain": 5,
     "goldPerLevel": 4,
     "partCount": 3,
     "weaponShare": 0.15,
-    "resistRarity": "rare",
-    "slots": ["weapon", "chest"],
+    "resistShare": 2,
+    "creatureAttacks": true,
+    "slots": ["weapon", "chest", "head", "hands", "feet", "offhand"],
     "elements": [
       { "element": "fire" },
+      { "element": "frost" },
+      { "element": "water" },
       { "element": "lightning" },
-      { "element": "nature" }
+      { "element": "earth" },
+      { "element": "nature" },
+      { "element": "poison" },
+      { "element": "sacred" }
     ]
   },
   "ascension": {

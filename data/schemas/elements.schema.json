@@ -6,11 +6,13 @@
   "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "name", "from", "color"],
+    "required": ["id", "name", "from", "damage", "resist", "color"],
     "properties": {
       "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
       "name": { "type": "string", "minLength": 1 },
       "from": { "type": "string", "minLength": 1, "description": "Część ciosu od żywiołu w przebiegu walki: „w tym 35 od natury” (914)." },
+      "damage": { "type": "string", "minLength": 1, "description": "Dodatkowe obrażenia od żywiołu z zaklęcia broni u Zaklinaczki, na karcie przedmiotu i w statystykach: „Obrażenia od ognia: +15%” (#342)." },
+      "resist": { "type": "string", "minLength": 1, "description": "Odporność na żywioł z zaklęcia części pancerza u Zaklinaczki: „Odporność na ogień: +358” (#342)." },
       "color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }
     }
   }

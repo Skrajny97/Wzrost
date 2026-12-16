@@ -320,16 +320,25 @@ export const firstSteps = tutorial.firstSteps;
 // damage from an element, `magicResist` its magic resistance at the middle
 // of its levels as in a fight (creatureMagicResist, 1689 A), which the page
 // turns into a percent at the character's level (resistK).
+//
+// `attack`: the elements of its blows (#342, the author on 1874 A), each
+// with the share of extra damage of the element its blows add
+// (balance.monsters.elementExtra), 0 where all its levels are below it.
 const dangerView = (game) => (danger) => {
   const monster = game.monstersById[danger.monsterId];
   const level = Math.round((danger.minLevel + danger.maxLevel) / 2);
   const magicResist = creatureMagicResist(monster, level, game.balance);
+  const extra = game.balance.monsters.elementExtra;
+  const share = extra && danger.maxLevel >= extra.fromLevel ? extra.share : 0;
+  const attacks = [monster.attack, ...(monster.shapes ?? []).map((shape) => shape.attack)];
+  const elements = [...new Set(attacks.map((attack) => attack?.element).filter(Boolean))];
   return {
     ...danger,
     name: monster.name,
     family: monster.family,
     ...(monster.weaknesses && { weak: monster.weaknesses }),
     ...(magicResist > 0 && { magicResist }),
+    ...(elements.length > 0 && { attack: Object.fromEntries(elements.map((element) => [element, share])) }),
   };
 };
 

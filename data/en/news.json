@@ -2380,6 +2380,10 @@
     "0.7.77": {
       "title": "Version 0.7.77",
       "body": "- The scrap dealer's counter at the Scrapyard now shows each part as a tile with its icon and price. Tap a part and pick with the slider how many to buy.\n- In simplified mode the Core shows Power instead of numbers: how much Power it gives your character, how much each absorbed Artifact gives and how much an Artifact from the Cache would add once absorbed.\n- New Core buttons in simplified mode: “Absorb best” picks the Artifacts in the Cache that raise Power the most, and “Upgrade best” spends Core Shards where they give the most Power. Both show you first what they will do."
+    },
+    "0.7.78": {
+      "title": "Version 0.7.78",
+      "body": "- Elemental enchantment at the Enchantress's works in a new way. An enchanted weapon adds damage of its element to every blow, physical or magic: 15% of the blow. A creature weak to that element takes more of it, as the Bestiary shows.\n- You can now enchant an element into any piece of armour: chest, helmet, gloves, boots and shield. Such a piece gives resistance to its element, which lowers damage of it from other players' enchanted weapons and from creature attacks. Armour enchanted with one element in every piece cuts that damage roughly in half.\n- Armour enchanted earlier now gives resistance to its element instead of Magic resistance. A new element replaces the old one on armour too.\n- The Enchantress offers all 8 elements, not just fire, lightning and nature.\n- Creatures from level 20 that strike with an element add 15% of each such blow as damage of it. The Bestiary shows this for each creature in the “Elemental attack” line."
     }
   }
 }

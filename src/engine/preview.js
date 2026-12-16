@@ -330,8 +330,32 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
       reduction: reduction(unit.magicResist, level, balance),
       shelter: Object.entries(unit.shelter ?? {}).map(([id, share]) => ({ id, from: content.elementsById[id].from, share })),
     },
+    // The zaklęcia żywiołu (#342): the extra damage of the element of the
+    // weapon's on top of every blow, and the resistances to the elements the
+    // armour's give, by the order of the elements, each with what it takes
+    // off the extra damage of its element of a weapon of the same level
+    // (and with `creatures`, off the attacks of that element of creatures).
+    elements: elementValues(unit, level, content),
     side: { ...side, rule: balance.sideStats },
     potions: { bonus: unit.potionBonus ?? 0, wisdom: Math.round(totals.wisdom), rule: balance.potionWisdom ?? null },
+  };
+}
+
+// The zaklęcia żywiołu in the Parametry dodatkowe (#342, extraValues).
+/**
+ * @param {Record<string, any>} unit the character as playerCombatant makes it
+ * @param {number} level
+ * @param {Content} content
+ */
+function elementValues(unit, level, content) {
+  const imbue = unit.weapon?.imbue;
+  const resists = /** @type {Record<string, number>} */ (unit.elementResist ?? {});
+  return {
+    damage: imbue ? { id: imbue.element, name: content.elementsById[imbue.element].damage, share: imbue.share } : null,
+    resist: content.elements
+      .filter((/** @type {Record<string, any>} */ element) => resists[element.id] > 0)
+      .map((/** @type {Record<string, any>} */ element) => ({ id: element.id, name: element.resist, value: resists[element.id], reduction: reduction(resists[element.id], level, content.balance) })),
+    creatures: Boolean(content.settlement?.imbue?.creatureAttacks),
   };
 }
 

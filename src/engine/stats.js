@@ -5,13 +5,13 @@
 import { coreEffects } from './core.js';
 import { classSpans, levelsIn } from './evolutions.js';
 import { autoPointsOf, gearKey, statAsOf } from './gear.js';
-import { baseResist, upgradedItem, wornNow } from './items.js';
+import { baseResist, elementResistOf, upgradedItem, wornNow } from './items.js';
 import { professionStats } from './professions.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character as the engine gets it (classId, level, classLevel, points…). */
 /** @typedef {{ class: number, character: number, professions: number, equipment: number, core: number }} Source Where a stat's points come from. */
-/** @typedef {{ armor: number, magicResist: number }} Bonuses */
+/** @typedef {{ armor: number, magicResist: number, elementResist: Record<string, number> }} Bonuses */
 /**
  * The points of a stat the character's form counts as another (`as`, 988):
  * `to`, that other stat, and the points by where they come from, all of
@@ -61,7 +61,7 @@ export function computeStats(character, equipped, content) {
   }
 
   /** @type {Bonuses} */
-  const bonuses = { armor: 0, magicResist: 0 };
+  const bonuses = { armor: 0, magicResist: 0, elementResist: {} };
   // Of an item's properties only the affix "Pancerz" gives armour, and by
   // the rules of a fight it counts balance.combat.armorAffixWeight times
   // (1572; the author, 8.12.2026: „nie z pozycji przedmiotu tylko zasady
@@ -75,9 +75,16 @@ export function computeStats(character, equipped, content) {
     // An armour item's own Odporność na magię, a share of its Pancerz
     // (baseResist in items.js; the author, 9.12.2026).
     bonuses.magicResist += baseResist(item, content);
-    // A body armour's zaklęcie żywiołu adds its resistance (settlement.js).
+    // An armour piece's zaklęcie żywiołu: resistance to its element, a share
+    // of the piece's own Odporność na magię (#342, elementResistOf in
+    // items.js), no longer the Odporność na magię (from #193 to #342).
+    const resisted = elementResistOf(item, content);
+    if (resisted > 0) {
+      const element = /** @type {string} */ (item.imbue?.element);
+      bonuses.elementResist[element] = (bonuses.elementResist[element] ?? 0) + resisted;
+    }
     /** @type {{ stat: string, value: number }[]} */
-    const properties = [...(item.implicit ? [item.implicit] : []), ...item.affixes, ...(item.imbue?.stat ? [item.imbue] : [])];
+    const properties = [...(item.implicit ? [item.implicit] : []), ...item.affixes];
     for (const { stat, value } of properties) {
       if (stat in sources) sources[stat].equipment += value;
       else if (stat === 'armor') bonuses.armor += value * affixArmor;

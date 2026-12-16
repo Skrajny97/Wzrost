@@ -571,13 +571,27 @@ describe('Jubilerstwo in the engine', () => {
     const staff = { base: 'staff', slot: 'weapon', level: 3, rarity: 'common', element: 'frost', damage: { min: 9, max: 14 }, affixes: [], gem: 'quartz' };
     assert.deepEqual(gemProperties(staff, content), [{ text: 'Obrażenia: 9–14', gem: '10–15', rest: ' (magiczne, mróz)' }]);
     // The armor an upgrade gives a talisman, after its stats; the
-    // Zaklinaczka's zaklęcie żywiołu, which no gem raises, stays as it is.
+    // Zaklinaczka's zaklęcie żywiołu of a weapon, which no gem raises, stays
+    // as it is under the damage, at the game's share (#342); an armour
+    // piece's resistance to its element is resistShare times its Odporność
+    // na magię (1874-A note: „Niech cały pancerz zaklęty zwiększa mocniej
+    // odporność”), so it grows with it.
     const talisman = { base: 'talisman', slot: 'talisman', level: 1, rarity: 'common', affixes: [], implicit: { stat: 'vitality', value: 2 }, upgrade: 2, gem: 'quartz' };
     assert.deepEqual(gemProperties(talisman, content), [
       { text: 'Witalność: +2', gem: '+3', rest: '' },
       { text: 'Pancerz: +2', gem: '+3', rest: '' },
     ]);
-    assert.deepEqual(gemProperties({ ...sword, imbue: { element: 'fire', share: 0.2 } }, content).at(-1), { text: 'Zaklęcie żywiołu: 20% obrażeń jako ogień', gem: null, rest: '' });
+    assert.deepEqual(gemProperties({ ...sword, imbue: { element: 'fire', share: 0.2 } }, content)[1], {
+      text: `Obrażenia od ognia: +${Math.round(content.settlement.imbue.weaponShare * 100)}%`,
+      gem: null,
+      rest: '',
+    });
+    const helmet = { base: 'helmet', slot: 'head', level: 30, rarity: 'common', armor: 40, affixes: [], gem: 'quartz', imbue: { element: 'frost' } };
+    const [, resist, frost] = gemProperties(helmet, content);
+    assert.match(resist.text, /^Odporność na magię: \+\d+$/);
+    const times = (value) => `+${Math.round(Number(value.replace(/^\+/, '')) * content.settlement.imbue.resistShare)}`;
+    assert.equal(frost.text, `Odporność na mróz: ${times(resist.text.split(': ')[1])}`);
+    assert.equal(frost.gem, times(resist.gem));
     // The card gets the lines with the gem only, beside the gem itself; a
     // gem the game no longer has adds nothing and shows nothing.
     assert.deepEqual(itemView(sword, content).gemProperties, pairs);

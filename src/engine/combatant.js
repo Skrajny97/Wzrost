@@ -6,7 +6,7 @@ import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
 import { budget, cappedChance, creatureMagicResist, damageScale, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
 import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
-import { upgradedItem, wornNow } from './items.js';
+import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
 import { learnedSkills, manaCostRule, skillMana } from './skills.js';
 import { sideStats } from './side-stats.js';
@@ -192,6 +192,10 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     damageScale: damageScale(totals[weapon.scaling], character.level, balance),
     armor: Math.round(armor),
     magicResist,
+    // The resistances to the elements from the armour's zaklęcia żywiołu
+    // (#342): against the extra damage of the elements of a character's
+    // weapon (combat.js).
+    ...(Object.keys(bonuses.elementResist).length > 0 && { elementResist: bonuses.elementResist }),
     ...(shelter && { shelter: { [shelter]: feat.resist } }),
     // 3 a point of Zręczność since 20.11.2026 (2 before; the creatures keep
     // theirs, balance.monsters.dodgePerDexterity).
@@ -288,9 +292,9 @@ function itemWeapon(worn, content) {
     scaling: base.scaling,
     min: item.damage.min,
     max: item.damage.max,
-    // The Zaklinaczka's zaklęcie żywiołu: a share of every blow in an
-    // element (settlement.js, combat.js).
-    ...(item.imbue?.share && { imbue: item.imbue }),
+    // The Zaklinaczka's zaklęcie żywiołu: extra damage of its element on top
+    // of every blow, the game's share of it (#342, settlement.js, combat.js).
+    ...(item.imbue?.element && { imbue: { element: item.imbue.element, share: imbueShare(item, content) } }),
   };
 }
 

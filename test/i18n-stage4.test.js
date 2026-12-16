@@ -133,7 +133,7 @@ describe("the engine's errors, by their text or their shape", () => {
       assert.equal(reforge(pl), `Brakuje ${count} szt. materiałów o rzadkości „${pl.raritiesById[rarity].name}”.`);
       assert.equal(english(reforge(en)), `You need ${count} more materials of rarity “${en.raritiesById[rarity].name}”.`);
     }
-    assert.equal(english(imbueBlock({ ...item, slot: 'ring' }, 'fire', { gold: 0, parts: {} }, pl).message), 'An element can be enchanted only into a weapon or body armour.');
+    assert.equal(english(imbueBlock({ ...item, slot: 'ring' }, 'fire', { gold: 0, parts: {} }, pl).message), 'An element can be enchanted only into a weapon or a piece of armour.');
     const companion = { classId: 'warrior', level: 1 };
     const block = companionWearBlock(companion, { ...item, base: 'broadsword' }, pl);
     assert.equal(block.message, `Ten przedmiot towarzysz założy od poziomu klasy ${pl.basesById.broadsword.classLevel}.`);

@@ -1,10 +1,10 @@
 [
-  { "id": "fire", "name": "ogień", "from": "od ognia", "color": "#ff8a3d" },
-  { "id": "frost", "name": "mróz", "from": "od mrozu", "color": "#8fd3ff" },
-  { "id": "water", "name": "woda", "from": "od wody", "color": "#4fa3e0" },
-  { "id": "lightning", "name": "elektryczność", "from": "od elektryczności", "color": "#f2e36b" },
-  { "id": "earth", "name": "ziemia", "from": "od ziemi", "color": "#c49a6c" },
-  { "id": "nature", "name": "natura", "from": "od natury", "color": "#8bc34a" },
-  { "id": "poison", "name": "trucizna", "from": "od trucizny", "color": "#9ccc65" },
-  { "id": "sacred", "name": "sakrum", "from": "od sakrum", "color": "#f2d675" }
+  { "id": "fire", "name": "ogień", "from": "od ognia", "damage": "Obrażenia od ognia", "resist": "Odporność na ogień", "color": "#ff8a3d" },
+  { "id": "frost", "name": "mróz", "from": "od mrozu", "damage": "Obrażenia od mrozu", "resist": "Odporność na mróz", "color": "#8fd3ff" },
+  { "id": "water", "name": "woda", "from": "od wody", "damage": "Obrażenia od wody", "resist": "Odporność na wodę", "color": "#4fa3e0" },
+  { "id": "lightning", "name": "elektryczność", "from": "od elektryczności", "damage": "Obrażenia od elektryczności", "resist": "Odporność na elektryczność", "color": "#f2e36b" },
+  { "id": "earth", "name": "ziemia", "from": "od ziemi", "damage": "Obrażenia od ziemi", "resist": "Odporność na ziemię", "color": "#c49a6c" },
+  { "id": "nature", "name": "natura", "from": "od natury", "damage": "Obrażenia od natury", "resist": "Odporność na naturę", "color": "#8bc34a" },
+  { "id": "poison", "name": "trucizna", "from": "od trucizny", "damage": "Obrażenia od trucizny", "resist": "Odporność na truciznę", "color": "#9ccc65" },
+  { "id": "sacred", "name": "sakrum", "from": "od sakrum", "damage": "Obrażenia od sakrum", "resist": "Odporność na sakrum", "color": "#f2d675" }
 ]

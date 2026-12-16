@@ -15,7 +15,7 @@
 import { knownPotions, potionPrice, recipeTaught, teachingPoints } from './brewing.js';
 import { heldOfRarity, knownStack, materialPrice, parseStack, piecesOfRarity, stackKey } from './crafting.js';
 import { fireBuilding, fireTrade } from './fire.js';
-import { affixShare, affixValue, sellPrice, statKey } from './items.js';
+import { affixShare, affixValue, imbuable, sellPrice, statKey } from './items.js';
 import { easyPlace } from './hunt.js';
 import { knownHerbs, professionOpen, professionState } from './professions.js';
 import { laterPeriod, questPeriod, samePeriod } from './quests.js';
@@ -1214,21 +1214,22 @@ export function tradeView(stored, level, now, content, tuning = content.settleme
   return { today: points, daily: tuning.daily, perPoint: per, toNext: points >= tuning.daily ? null : per - (today ? (stored?.gold ?? 0) : 0) };
 }
 
-// The Zaklinaczka's zaklęcie żywiołu (part III, question 101 A): a weapon
-// turns weaponShare of every blow's damage into the element (combat.js), a
-// body armour gets the Odporność na magię of a resistRarity affix at its
-// level (stats.js), whatever the element since #193 (9.12.2026; before it,
-// that element's resistance). Stored on the item as `imbue`.
+// The Zaklinaczka's zaklęcie żywiołu (part III, question 101 A; #342,
+// 16.12.2026, the author: „to powinny być dodatkowe obrażenia (i odporności
+// na pancerzu) liczone od danego przedmiotu”): a weapon strikes with extra
+// damage of the element on top of every blow, weaponShare of it
+// (combat.js; up to #342 it turned that share of the blow into the
+// element), and an armour piece gets resistance to the element, resistShare
+// of its own Odporność na magię (elementResistOf in items.js; from #193 to
+// #342 the Odporność na magię whatever the element). Stored on the item as
+// `imbue`: { element, share } on a weapon, { element } on armour.
 /**
  * @param {Item} item
  * @param {string} element
  * @param {Content} content
  */
 export function imbueEffect(item, element, content) {
-  const { weaponShare, resistRarity } = content.settlement.imbue;
-  if (item.slot === 'weapon') return { element, share: weaponShare };
-  const stat = 'resist.magic';
-  return { element, stat, value: affixValue(stat, affixShare(item.level, resistRarity, content), content.balance.items) };
+  return item.slot === 'weapon' ? { element, share: content.settlement.imbue.weaponShare } : { element };
 }
 
 // What the zaklęcie costs: goldPerLevel gold for each level of the item
@@ -1255,12 +1256,10 @@ export function imbueCost(item, content) {
  * @param {Content} content
  */
 export function imbueBlock(item, element, { gold, parts = {} }, content) {
-  const { slots, elements } = content.settlement.imbue;
-  if (!slots.includes(item.slot)) return { code: 'wrong_slot', message: 'Żywioł da się zakląć tylko w broń i w pancerz.' };
+  const { elements } = content.settlement.imbue;
+  if (!imbuable(item, content)) return { code: 'wrong_slot', message: 'Żywioł da się zakląć tylko w broń i w część pancerza.' };
   if (!elements.some((/** @type {Record<string, any>} */ one) => one.element === element)) return { code: 'invalid_element', message: 'Wybierz żywioł.' };
   if (item.imbue?.element === element) return { code: 'same_element', message: 'Ten przedmiot ma już ten żywioł.' };
-  // A body armour's zaklęcie gives the same whatever the element (#193).
-  if (item.imbue && item.slot !== 'weapon') return { code: 'same_effect', message: 'Ten pancerz ma już odporność na magię z zaklęcia.' };
   const cost = imbueCost(item, content);
   if (gold < cost.gold) return { code: 'not_enough_gold', message: 'Brakuje złota na zaklęcie.' };
   if ((parts[cost.part] ?? 0) < cost.count) return { code: 'not_enough_parts', message: `Brakuje części: ${content.partsById[cost.part].name} (potrzeba ${cost.count}).` };
