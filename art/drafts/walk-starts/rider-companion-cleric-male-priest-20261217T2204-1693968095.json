@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-cleric-male-priest",
+  "tool": "pixellab generate-image-v2",
+  "description": "the old man priest of the reference picture riding: the same face, the same long white hair and the same long full white beard, the same long white and cream robe with gold trim, the same ornate gold shoulder armour and gold collar, the same glowing golden sun emblem on the chest, a brown boot, nothing in the hands but the reins, no mace and no shield; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the robe falling over the upper leg but the lower leg and the boot showing below it; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/cleric-male-priest.png",
+      "usage": "the character's look: this same old man, his face, white hair, long white beard, white and gold robe, gold shoulder armour, sun emblem and colours, drawn the same way; not his standing pose and not the mace and shield in his hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08082404282357958
+  },
+  "images": 4
+}
