@@ -457,7 +457,7 @@ describe('the Warsztat through the API', () => {
       formNames: ['Wielki Inkwizytor', 'Pogromca Demonów'],
       classLevel: null,
     });
-    assert.deepEqual(broadsword, { id: 'broadsword', level: 10, hidden: true, hint: 'Ukryte przez System do 10. poziomu Rzemiosła.' });
+    assert.deepEqual(broadsword, { id: 'broadsword', level: 10, hidden: true, hint: 'Ukryte przez System do 10. poziomu Rzemiosła.', family: 'sword', classIds: ['warrior'] });
     assert.deepEqual(workshop.levelCost, { fullCostLevel: content.workshop.fullCostLevel, partsLevelStep: content.workshop.partsLevelStep });
     assert.equal(workshop.slots[5].patterns[0].classNames, null);
     const [common, rare] = workshop.rarities;

@@ -12533,6 +12533,73 @@ button.skill-row {
   filter: brightness(0);
 }
 
+/* What the character can do in a profession, to read (#445,
+   profession-catalog.js): a row for each one known with its picture, its
+   name and the level it came at, and its lines under them; what it lacks
+   in red; a rarity's name in its colour. */
+.catalog-body {
+  gap: 10px;
+}
+
+.catalog-rows {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-deep);
+}
+
+.catalog-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+}
+
+.catalog-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.catalog-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.catalog-head .choice-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.catalog-level {
+  flex: none;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.catalog-short {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.catalog-rarity {
+  color: var(--rarity);
+}
+
+.catalog-rarity::first-letter {
+  text-transform: uppercase;
+}
+
+/* What the System still hides: a quiet fold under the list, its title as
+   small as the card's subtitles. */
+.catalog-hidden .fold-part-title {
+  font-size: 15px;
+}
+
 .herb-art {
   display: flex;
   align-items: center;

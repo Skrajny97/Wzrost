@@ -42,6 +42,7 @@ import { bareCompare, bareOf, bareTitle, classFits, compareTable, findMark, item
 import { detailsFold, powerBox, powerChange, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 import { squareDoors } from '../square-doors.js';
+import { catalogCard } from '../profession-catalog.js';
 
 const HOME = '#/profesje';
 // The addresses of the professions with a screen.
@@ -629,6 +630,7 @@ export function mountProfessions(container, { params, navigate }) {
       placeCard(gathering.place),
       levelCard(profession, t('zbierania')),
       anyFree(character) && gatherForm(character, gathering),
+      catalogCard(character, 'herbalism'),
     );
   }
 
@@ -643,6 +645,7 @@ export function mountProfessions(container, { params, navigate }) {
       placeCard(brewing.place),
       levelCard(profession, t('warzenia')),
       anyFree(character) && brewForm(character, brewing),
+      catalogCard(character, 'alchemy'),
     );
   }
 
@@ -687,6 +690,7 @@ export function mountProfessions(container, { params, navigate }) {
             anyFree(character) && craftForm(character, workshop),
             anyFree(character) && scrollForm(character, workshop),
             anyFree(character) && workshop.steadyScroll && scrollForm(character, workshop, 'steadyScroll'),
+            catalogCard(character, 'crafting'),
           ],
     );
   }
@@ -2098,6 +2102,7 @@ export function mountProfessions(container, { params, navigate }) {
       placeCard(mining.place, mining.about),
       levelCard(profession, t('kopania')),
       anyFree(character) && mineForm(character, mining),
+      catalogCard(character, 'mining'),
     );
   }
 
@@ -2215,6 +2220,7 @@ export function mountProfessions(container, { params, navigate }) {
       placeCard(fishing.place, fishing.about),
       levelCard(profession, t('łowienia')),
       anyFree(character) && fishForm(character, fishing),
+      catalogCard(character, 'fishing'),
     );
   }
 
@@ -2358,6 +2364,7 @@ export function mountProfessions(container, { params, navigate }) {
       placeCard(farming.place, farming.about),
       levelCard(profession, t('uprawy')),
       anyFree(character) && farmForm(character, farming),
+      catalogCard(character, 'farming'),
     );
   }
 
@@ -2630,6 +2637,7 @@ export function mountProfessions(container, { params, navigate }) {
       placeCard(cooking.place, cooking.about),
       levelCard(profession, t('gotowania')),
       anyFree(character) && cookForm(character, cooking),
+      catalogCard(character, 'cooking'),
     );
   }
 
@@ -2866,6 +2874,7 @@ export function mountProfessions(container, { params, navigate }) {
               // The Oprawianie's figure and „Z plecaka” show also with no
               // one free, dim (21.11.2026).
               setting ? setForm(character, jewelcrafting) : anyFree(character) && jewelForm(character, jewelcrafting),
+              !setting && catalogCard(character, 'jewelcrafting'),
             ],
     );
   }

@@ -688,7 +688,10 @@ function workshopView(level, row) {
           .map((base) => {
             const from = patternLevel(base, content());
             const taught = from > level && learned.includes(base.id);
-            if (from > level && !taught) return { id: base.id, level: from, hidden: true, hint: hint(from) };
+            // A hidden one keeps its kind and classes, so that the list of
+            // what the character can make shows only its own class's
+            // (src/client/profession-catalog.js, #445).
+            if (from > level && !taught) return { id: base.id, level: from, hidden: true, hint: hint(from), family: baseFamily(base), classIds: baseClasses(base.id, content()) };
             const one = craftCost(base, 'common', 1, row.level, content());
             // Of one part of its slot, for what one item takes at another
             // item level (src/client/craft-cost.js).

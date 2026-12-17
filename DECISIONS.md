@@ -3386,6 +3386,23 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Podgląd „Co możesz…” w każdej Profesji (#445, 17.12.2026, od 0.8.1)
+
+Autor: „Trzeba stworzyć możliwość przeglądania listy dostępnych do stworzenia przedmiotów itd. wszystkie Profesje żeby pokazywało co może dany gracz robić, bez możliwości ich robienia”. Wybór 445 A: w każdej Profesji karta tylko do oglądania, z pełnymi listami, poziomami i składnikami, widoczna zawsze, także gdy postać jest zajęta. Makiety na stronie ocen: 2185.
+
+1. **Gdzie i kiedy.** Na ekranie każdej z ośmiu Profesji, pod formularzem, stoi zwijana karta: „Co możesz zebrać” (Zielarstwo), „Co możesz uwarzyć” (Alchemia), „Co możesz wykonać” (Rzemiosło i Jubilerstwo), „Co możesz wydobyć” (Górnictwo), „Co możesz złowić” (Rybołówstwo), „Co możesz wyhodować” (Rolnictwo) i „Co możesz ugotować” (Gotowanie) (`catalogCard` w `src/client/profession-catalog.js`). Widać ją także wtedy, gdy postać jest zajęta i formularza nie ma. Na karcie nie ma przycisku robienia, są same listy. Pod tytułem jest jedna linia, np. „Przepisy: znasz 12 z 30.”, a gra pamięta na urządzeniu, czy karta jest zwinięta, jak inne zwijane części.
+2. **Co pokazuje każda lista.** Każda znana rzecz ma obrazek, nazwę, poziom Profesji, od którego jest, i to, co mówią o niej formularze:
+    - Zielarstwo, Górnictwo i Rybołówstwo: ile zbierzesz na godzinę (przy rzadkich szansę na godzinę) i ile masz (zioła i minerały w plecaku, ryby w Spiżarni), oraz ile rodzajów zbierasz naraz (w Kopalni wszystkie znane minerały naraz).
+    - Alchemia: zioła na jedną miksturę z tym, ile ich masz, na ile mikstur starczy, ile mikstur masz i czego brakuje, tymi samymi zdaniami co formularz warzenia, oraz czas jednej mikstury.
+    - Rzemiosło: wzory z rodzajem przedmiotu, klasami i kosztem jednego przedmiotu, z tym samym wyborem „Dla Twojej klasy” i „Wszystkie klasy” co przy wyborze wzoru; rzadkości z częściami i czasem oraz zwoje.
+    - Jubilerstwo: wzory biżuterii, kamienie i kruszce na sztukę z tym, ile ich masz, oraz kamienie do Oprawiania z premią.
+    - Rolnictwo: uprawy z plonem z grządki na godzinę, tym, ile masz w Spiżarni, i liczbą grządek pola.
+    - Gotowanie: potrawy z premią posiłku, składnikami na jedną potrawę, tym, na ile starczy i ile masz, oraz czas gotowania jednej potrawy i to, przez ile godzin wypraw działa posiłek.
+3. **Ukryte przez System** (brakujący szczegół). Rzeczy, których postać jeszcze nie zna, leżą w osobnej, zwiniętej części „Ukryte przez System” pod listą, jako cienie pogrupowane po poziomie, od którego System je pokaże, z tym samym zdaniem co w formularzach („Ukryte przez System do 10. poziomu Rzemiosła.”). Nazw i składników nie widać, jak w formularzach.
+4. **„Dla Twojej klasy” dotyczy też ukrytych wzorów** (brakujący szczegół). Serwer przysyła przy ukrytym wzorze Rzemiosła także jego rodzaj i klasy (`family`, `classIds` w `src/server/professions-view.js`), więc przy „Dla Twojej klasy” wśród ukrytych są tylko wzory klasy postaci, a nie łuki czy kostury innych klas.
+5. **Teksty po polsku i po angielsku** (`data/en/strings.json`). Czasy w rodzaju „4 h” nie łamią się między wierszami.
+6. **Testy:** `test/workshop.test.js` (ukryty wzór przychodzi z rodzajem i klasami). Wygląd sprawdzony na zrzutach (telefon 320 i 390 px, także z zajętą postacią, komputer 1366 i 1920 px) i `tools/layout-check.cjs`.
+
 ## Przedmiot zdjęty z zestawu wraca na stojak, a gra o tym mówi (#444, 17.12.2026, od 0.8.0)
 
 Autor przysłał zrzut czatu: graczowi (poz. 217) zniknął przedmiot zdjęty przy zakładaniu nowego, około 18:18–18:19. Gracz: „Patrzyłem w każdym miejscu, w którym mogło być”. Autor: „jest to możliwe?” i „Czy to możliwe że zakładał ten przedmiot podczas wdrożenia i się nie zapisało?”

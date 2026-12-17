@@ -1064,6 +1064,7 @@
     "src/client/screens/encyclopedia.js",
     "src/client/transmute.js",
     "src/client/screens/professions.js",
+    "src/client/profession-catalog.js",
     "src/client/screens/skills.js",
     "src/server/translate.js",
     "src/engine/weeks.js",
