@@ -29,7 +29,7 @@ describe('Rybołówstwo in the engine', () => {
     assert.equal(knownFish(180, content).length, 18);
     assert.deepEqual([1, 9, 10, 24, 25, 49, 50, 200].map((level) => fishSlots(level, content)), [1, 1, 2, 2, 3, 3, 4, 4]);
     assert.deepEqual(fishingMinutes(content).slice(0, 2), [10, 20]);
-    assert.equal(fishingMinutes(content).at(-1), 480);
+    assert.equal(fishingMinutes(content).at(-1), 720);
     // Every fish has its name, its genitive and a price for the innkeeper.
     for (const fish of content.fish) assert.ok(fish.name && fish.genitive && fish.price > 0 && fish.perHour > 0, fish.id);
   });

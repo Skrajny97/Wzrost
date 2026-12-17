@@ -6,6 +6,7 @@
 import { alphabetOf, alphabetsOf, blockedName, nameLook } from '../engine/index.js';
 import { content } from './content.js';
 import { ApiError } from './http.js';
+import { language } from './i18n.js';
 
 const DAY = 24 * 3600000;
 
@@ -143,6 +144,14 @@ export const OTHER_CHARACTERS = { table: 'characters', column: 'name', key: 'nam
 export function chatAccountName(account, characterName) {
   if (typeof account !== 'string' || account === '' || blockedName(account, content())) return null;
   return nameKey(account) === nameKey(String(characterName ?? '')) ? null : account;
+}
+
+// A text of a name's change for Punkty Systemu (#434, data/chat.json
+// names and accounts) with its {price} and {points}, as the request's
+// language writes numbers.
+export function withPoints(text, price, points = 0) {
+  const number = new Intl.NumberFormat(language() === 'en' ? 'en-GB' : 'pl-PL');
+  return text.replace('{price}', () => number.format(price)).replace('{points}', () => number.format(points));
 }
 
 // The account's name as the page sees it (sessions.js userView), from the

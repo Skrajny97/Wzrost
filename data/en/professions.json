@@ -287,7 +287,7 @@
       "description": "The water here is so still that the sky shows in it. The System reveals fish only when it judges that you can catch them."
     },
     "about": [
-      "You choose the fish and the time of the fishing, from 10 minutes to 8 hours. With each Fishing level the System reveals new fish and lets you catch several kinds at once.",
+      "You choose the fish and the time of the fishing, from 10 minutes to 12 hours. With each Fishing level the System reveals new fish and lets you catch several kinds at once.",
       "Fish take no room in the bag: you keep them in the Pantry. Zbylut the innkeeper will buy them, and they are also used in Cooking and Alchemy."
     ],
     "texts": {
@@ -331,7 +331,7 @@
       "description": "The black, rich soil here is already ploughed. The System shows new crops when it judges that you can grow them."
     },
     "about": [
-      "You tap a plot and choose what will grow on it: each plot can have a different crop. Then you choose how long to farm, from 10 minutes to 8 hours. Each sown plot gives its own crops, so the more plots you sow, the more you harvest.",
+      "You tap a plot and choose what will grow on it: each plot can have a different crop. Then you choose how long to farm, from 10 minutes to 12 hours. Each sown plot gives its own crops, so the more plots you sow, the more you harvest.",
       "With each Farming level the System reveals new crops and gives more plots. The harvest goes to the Pantry: Zbylut the innkeeper buys it, and it is also used in Cooking and Alchemy."
     ],
     "texts": {

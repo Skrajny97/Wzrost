@@ -4,15 +4,21 @@
 // kolejnym wejściu do gry z komunikatem niepomijalnym").
 
 import { h } from './dom.js';
+import { formatNumber } from './format.js';
 import { call, state } from './state.js';
 import { closeSheet, openDecision, openSheet, toast, withButton } from './ui.js';
 
+// A text of the names with its {price} and {points} (#434).
+const priced = (text, price, points = 0) => text.replace('{price}', () => formatNumber(price)).replace('{points}', () => formatNumber(points));
+
 // The field for the new name and the button under it, which sends it and
-// then closes the window with a word of the new name.
-function nameForm(t) {
+// then closes the window with a word of the new name. `paid`: the change
+// for Punkty Systemu (#434), its price on the button, which waits while
+// the character has too few (`short`).
+function nameForm(t, { paid = false, short = false } = {}) {
   const input = h('input', { id: 'rename-name', type: 'text', maxlength: '20', autocomplete: 'off', spellcheck: 'false', required: true });
   const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
-  const submit = h('button', { type: 'submit', class: 'button button--system', text: t.button });
+  const submit = h('button', { type: 'submit', class: 'button button--system', disabled: short, text: paid ? priced(t.paid, t.price) : t.button });
   return h(
     'form',
     {
@@ -22,7 +28,7 @@ function nameForm(t) {
         error.hidden = true;
         withButton(submit, async () => {
           try {
-            const { character } = await call('POST', '/api/character/name', { name: input.value });
+            const { character } = await call('POST', '/api/character/name', { name: input.value, ...(paid && { paid: true }) });
             closeSheet();
             toast(t.done.replace('{name}', character.name));
           } catch (failure) {
@@ -38,11 +44,25 @@ function nameForm(t) {
   );
 }
 
-// The one change of the name the Ustawienia offer every character (the
-// author: "jednorazowo, po czym opcja się blokuje").
+// The change of the name the Ustawienia offer every character: the first
+// one free (the author: "jednorazowo, po czym opcja się blokuje"), every
+// next one for Punkty Systemu (#434, the author: "zmiany nazwy postaci
+// [...] za Punkty Systemu"), with what the character has when too few.
 export function openNameChange() {
   const t = state.content.chat.names;
-  openSheet(h('h2', { class: 'sheet-title', text: t.change }), h('p', { class: 'sheet-text', text: t.once }), nameForm(t));
+  const title = h('h2', { class: 'sheet-title', text: t.change });
+  if (state.character.canRename) {
+    openSheet(title, h('p', { class: 'sheet-text', text: priced(t.once, t.price) }), nameForm(t));
+    return;
+  }
+  const points = state.character.systemPoints ?? 0;
+  const short = points < t.price;
+  openSheet(
+    title,
+    h('p', { class: 'sheet-text', text: priced(t.locked, t.price) }),
+    short && h('p', { class: 'sheet-text form-error', text: priced(t.poor, t.price, points) }),
+    nameForm(t, { paid: true, short }),
+  );
 }
 
 // The System's word after it gave the character a new name itself, once.

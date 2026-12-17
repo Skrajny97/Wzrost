@@ -62,7 +62,7 @@ describe('names through the API', () => {
     const chosen = await call('POST', '/api/character/name', { cookie, body: { name: 'Inna' } });
     assert.deepEqual([chosen.status, chosen.data.character.name, chosen.data.character.canRename], [200, 'Inna', false]);
     const again2 = await call('POST', '/api/character/name', { cookie, body: { name: 'Jeszcze Inna' } });
-    assert.deepEqual([again2.status, again2.data.error.code, again2.data.error.message], [409, 'name_locked', content.chat.names.locked]);
+    assert.deepEqual([again2.status, again2.data.error.code, again2.data.error.message], [409, 'name_locked', content.chat.names.locked.replace('{price}', '100')]);
   });
 
   test('any character changes its name once in the Ustawienia, then the option locks; a taken name is refused', async () => {
@@ -75,6 +75,34 @@ describe('names through the API', () => {
     const changed = await call('POST', '/api/character/name', { cookie, body: { name: 'Druga' } });
     assert.deepEqual([changed.data.character.name, changed.data.character.canRename], ['Druga', false]);
     assert.equal((await call('POST', '/api/character/name', { cookie, body: { name: 'Trzecia' } })).data.error.code, 'name_locked');
+  });
+
+  test('after the free change every next one costs 100 Punkty Systemu, only when asked to pay (#434)', async () => {
+    const names = content.chat.names;
+    assert.equal(names.price, 100);
+    assert.equal((await call('POST', '/api/character', { cookie, body: { name: 'Pierwsza', classId: 'mage', appearance: 'female' } })).status, 201);
+    const database = await db();
+    const row = async () => ({ ...(await database.prepare('SELECT name, name_changed, system_points, system_points_paid FROM characters').first()) });
+    // The same name is no change, and takes nothing.
+    assert.equal((await call('POST', '/api/character/name', { cookie, body: { name: 'Pierwsza' } })).data.error.code, 'same_name');
+    // The free one takes no points, even when asked to pay.
+    await database.prepare('UPDATE characters SET system_points = 40').run();
+    const free = await call('POST', '/api/character/name', { cookie, body: { name: 'Druga', paid: true } });
+    assert.deepEqual([free.status, free.data.character.canRename, free.data.character.systemPoints], [200, false, 40]);
+    const pay = (name) => call('POST', '/api/character/name', { cookie, body: { name, paid: true } });
+    const poor = await pay('Trzecia');
+    assert.deepEqual([poor.status, poor.data.error.code, poor.data.error.message], [409, 'not_enough_points', 'Zmiana nazwy kosztuje 100 Punktów Systemu, a ta postać ma 40.']);
+    await database.prepare('UPDATE characters SET system_points = 1250, system_points_paid = 1200').run();
+    const unasked = await call('POST', '/api/character/name', { cookie, body: { name: 'Trzecia' } });
+    assert.deepEqual([unasked.status, unasked.data.error.code], [409, 'name_locked']);
+    const third = await pay('Trzecia');
+    assert.equal(third.status, 200, JSON.stringify(third.data));
+    assert.deepEqual([third.data.character.name, third.data.character.systemPoints], ['Trzecia', 1150]);
+    // And again, each time for the price; the points won in the game go first.
+    assert.equal((await pay('Czwarta')).status, 200);
+    assert.deepEqual(await row(), { name: 'Czwarta', name_changed: 3, system_points: 1050, system_points_paid: 1050 });
+    assert.equal((await pay('Czwarta')).data.error.code, 'same_name');
+    assert.equal((await row()).system_points, 1050);
   });
 });
 

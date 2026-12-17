@@ -100,11 +100,13 @@ describe('herbalism in the engine', () => {
     assert.deepEqual([1, 9, 10, 24, 25, 50].map((level) => herbSlots(level, content)), [1, 1, 2, 2, 3, 4]);
   });
 
-  test('the slider goes from 10 minutes to 8 hours in steps of 10', () => {
+  // Up to 12 hours since 0.7.98 (#420): the gathering professions need no
+  // materials, so a work can last the night or a working day.
+  test('the slider goes from 10 minutes to 12 hours in steps of 10', () => {
     const minutes = gatheringMinutes(content);
     assert.equal(minutes[0], 10);
-    assert.equal(minutes.at(-1), 480);
-    assert.equal(minutes.length, 48);
+    assert.equal(minutes.at(-1), 720);
+    assert.equal(minutes.length, 72);
   });
 
   test('about 6 Żywokost an hour at level 1, twice as many at 50, the time shared among the herbs', () => {
@@ -309,8 +311,9 @@ describe('herbalism through the API', () => {
     await (await db()).prepare(`UPDATE characters SET professions = '{"herbalism":{"level":5,"xp":0}}'`).run();
     assert.equal((await gather({ herbs: ['comfrey', 'nettle'], minutes: 60 })).data.error.code, 'too_many_herbs');
     assert.equal((await gather({ herbs: ['nettle'], minutes: 45 })).data.error.code, 'invalid_duration');
-    assert.equal((await gather({ herbs: ['nettle'], minutes: 490 })).data.error.code, 'invalid_duration');
-    assert.equal((await gather({ herbs: ['nettle'], minutes: 480 })).status, 201);
+    assert.equal((await gather({ herbs: ['nettle'], minutes: 730 })).data.error.code, 'invalid_duration');
+    // Up to 12 hours since 0.7.98 (#420).
+    assert.equal((await gather({ herbs: ['nettle'], minutes: 720 })).status, 201);
   });
 
   // The code review, 13.11.2026: the start saved the HP rested so far with

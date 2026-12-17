@@ -2460,6 +2460,10 @@
     "0.7.97": {
       "title": "Version 0.7.97",
       "body": "- The raven now sits on the shoulder in every look of your character, skins and evolutions included, and no longer covers the face.\n- Herbs at Jagna's and at Gościwit's on the Marketplace get dearer from character level 30, like Wszebor's goods. A better relation with Jagna slows the rise.\n- On the System Field each sown plot now gives its own crops, so the more plots you sow, the more you harvest. Four plots give what the whole field gave so far, and each further plot adds its own. Farming begun before this version ends under the old rules.\n- Orders from the Order Board pay more at higher levels: on top of the gold for the goods comes a reward for your character's level, five times larger for the week's order.\n- In the chat, a tab with a new message moves to the front of the row, and when there are several, the one with the newest comes first. Once read, it goes back to its place. Global stays where it was.\n- The Guild Chest has “All” and “For your class” buttons and “Sort: Default / Type / Rarity”.\n- A guild left with one member dissolves by itself once that member hasn't played their character for a week. The items in its chest then go to that member's Account Chest."
+    },
+    "0.7.98": {
+      "title": "Version 0.7.98",
+      "body": "- In the Settings you can rename your character after the first, free change too: each further change costs 100 System Points. You can change your account name for free once every 30 days, and sooner for 100 System Points from the character you play.\n- Herbalism, Mining, Fishing and Farming have a time slider up to 12 hours (8 so far). They give as much per hour as before, so you can set the work for a whole night.\n- The One-Armed Bandit remembers the last stake and number of lines of each character, so you no longer set them at every visit.\n- The One-Armed Bandit wins less often: a line wins about once in 24 spins (once in 14 so far), and the machine gives back 77 gold of every 100 staked on average (88.5 so far). The pay table stays the same."
     }
   }
 }

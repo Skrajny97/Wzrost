@@ -8,7 +8,7 @@ import { LANGUAGES, language } from './i18n.js';
 import { englishOn } from './features.js';
 import { cardRemoval } from './cards.js';
 import { duelRemoval } from './card-duel.js';
-import { detachedRows } from './characters.js';
+import { characterView, detachedRows, loadPlayer, requirePlayer } from './characters.js';
 import { accountDiscord } from './discord.js';
 import { marketRemoval } from './market.js';
 import { guildRemoval } from './guilds.js';
@@ -17,7 +17,8 @@ import { hashPassword, needsRehash, verifyPassword } from './passwords.js';
 import { testModeFor, tutorialTestsFor } from './test-mode.js';
 import { isAuthor, openBugReports } from './author.js';
 import { content } from './content.js';
-import { ACCOUNT_NAMES, OTHER_CHARACTERS, accountNameView, checkedName, looksLike, looksTaken, nameKey } from './names.js';
+import { ACCOUNT_NAMES, OTHER_CHARACTERS, accountNameView, checkedName, looksLike, looksTaken, nameKey, withPoints } from './names.js';
+import { assertion, atomically } from './atomic.js';
 import { OWN_CHARACTERS } from './roles.js';
 import {
   clearedSessionCookie,
@@ -369,8 +370,12 @@ const fromFormats = { pl: new Intl.DateTimeFormat('pl-PL', fromOptions), en: new
 // another account's name or another player's character's (no two players
 // share a name), nor the account's login, and it changes at most once in
 // accounts.days days (data/chat.json); the first choice, and the change of
-// a name the filter blocks now, at once. The answer is the account's name
-// as the page sees it (accountNameView).
+// a name the filter blocks now, at once. Before the days are up it changes
+// for accounts.price Punkty Systemu of the character played now (#434, the
+// author, 17.12.2026: "zmiany nazwy postaci (i nazwy konta [...]) za
+// Punkty Systemu"), only when the page asked to pay (`paid`), and the days
+// count again from the change. The answer is the account's name as the
+// page sees it (accountNameView), with the character that paid.
 export async function setAccountName(context) {
   const session = await requirePlayable(context);
   const body = await readJson(context.request);
@@ -384,9 +389,12 @@ export async function setAccountName(context) {
   // (the security review of 12.11.2026).
   if (looksLike(name, row.login)) throw new ApiError(400, 'account_name_login', words.login);
   const { accountNameFrom } = accountNameView(row);
+  let payer = null;
   if (context.now < accountNameFrom) {
     const date = (fromFormats[language()] ?? fromFormats.pl).format(new Date(accountNameFrom));
-    throw new ApiError(409, 'account_name_locked', words.locked.replace('{date}', () => date));
+    if (body.paid !== true) throw new ApiError(409, 'account_name_locked', withPoints(words.locked.replace('{date}', () => date), words.price));
+    payer = (await requirePlayer(context)).player.row;
+    if (payer.system_points < words.price) throw new ApiError(409, 'not_enough_points', withPoints(words.poor, words.price, payer.system_points));
   }
   const key = nameKey(name);
   const taken = () => new ApiError(409, 'account_name_taken', words.taken);
@@ -395,19 +403,40 @@ export async function setAccountName(context) {
   // the same letters but for some of another alphabet (names.js looksTaken,
   // as for the characters' names since the code review of 12.11.2026).
   if ((await looksTaken(db, OTHER_CHARACTERS, name, [session.userId])) || (await looksTaken(db, ACCOUNT_NAMES, name, [session.userId]))) throw taken();
-  let saved;
+  const changed = () => new ApiError(409, 'account_changed', 'Konto zmieniło się w międzyczasie. Spróbuj jeszcze raz.');
+  const rename = db
+    .prepare('UPDATE users SET account_name = ?, account_name_key = ?, account_name_at = ?, account_name_hint = 1 WHERE id = ? AND account_name_at IS ?')
+    .bind(name, key, context.now, session.userId, row.account_name_at ?? null);
   try {
-    // Over the name read above only: of two changes at once one is saved.
-    saved = await db
-      .prepare('UPDATE users SET account_name = ?, account_name_key = ?, account_name_at = ?, account_name_hint = 1 WHERE id = ? AND account_name_at IS ?')
-      .bind(name, key, context.now, session.userId, row.account_name_at ?? null)
-      .run();
+    // Over the name read above only: of two changes at once one is saved;
+    // a paid one also only from the character's row as it was read.
+    if (payer) {
+      const price = words.price;
+      await atomically(
+        db,
+        [
+          assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT system_points FROM characters WHERE id = ?) >= ? AND (SELECT account_name_at FROM users WHERE id = ?) IS ?', [
+            payer.id,
+            payer.version,
+            payer.id,
+            price,
+            session.userId,
+            row.account_name_at ?? null,
+          ]),
+          rename,
+          db
+            .prepare('UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), version = version + 1 WHERE id = ?')
+            .bind(price, price, payer.id),
+        ],
+        changed,
+      );
+    } else if ((await rename.run()).meta.changes !== 1) throw changed();
   } catch (error) {
     if (String(error?.message).includes('account_name_key')) throw taken();
     throw error;
   }
-  if (saved.meta.changes !== 1) throw new ApiError(409, 'account_changed', 'Konto zmieniło się w międzyczasie. Spróbuj jeszcze raz.');
-  return json(accountNameView({ account_name: name, account_name_at: context.now, account_name_hint: 1 }));
+  const view = accountNameView({ account_name: name, account_name_at: context.now, account_name_hint: 1 });
+  return json(payer ? { ...view, character: characterView(await loadPlayer(db, session.userId), context.now) } : view);
 }
 
 // POST /api/account/name/hint: the chat told the player once where to set

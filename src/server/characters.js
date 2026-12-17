@@ -164,7 +164,7 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { bagMarket, marketRemoval, teamOf, teamView } from './market.js';
-import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName } from './names.js';
+import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName, withPoints } from './names.js';
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
@@ -2768,11 +2768,16 @@ export async function chooseCharacter(context) {
   return json({ ok: true });
 }
 
-// POST /api/character/name { name }: the new name, checked as a new
+// POST /api/character/name { name, paid }: the new name, checked as a new
 // character's is; the chat's messages it wrote take it too. A character
 // whose name the filter blocks (names.js) must take one, and any character
-// may change its name once in the Ustawienia (the author: "jednorazowo, po
-// czym opcja się blokuje"); the change the filter forces does not count.
+// may change its name once in the Ustawienia for free (the author:
+// "jednorazowo, po czym opcja się blokuje"); the change the filter forces
+// does not count. Every next change costs chat.names.price Punkty Systemu
+// (#434, the author, 17.12.2026: "Wprowadźmy też możliwość zmiany nazwy
+// postaci [...] za Punkty Systemu. Powiedzmy 100 Punktów Systemu"), paid
+// only when the page asked to pay (`paid`), so no tap pays unawares, and
+// only from the row as it was read, the points won in the game first.
 // What shows a character's name besides its own row, once it has `name`
 // (`renamed`: { sql, binds }, true only when the row took it): its chat
 // messages and its offers open on the Targowisko, whose seller everyone
@@ -2787,18 +2792,27 @@ const nameShown = (db, characterId, name, renamed = { sql: '1', binds: [] }) => 
 export async function renameCharacter(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
-  const forced = blockedName(player.row.name, content());
-  if (!forced && player.row.name_changed) throw new ApiError(409, 'name_locked', content().chat.names.locked);
+  const words = content().chat.names;
+  const { row } = player;
+  const forced = blockedName(row.name, content());
+  const price = forced || !row.name_changed ? 0 : words.price;
+  if (price > 0 && body.paid !== true) throw new ApiError(409, 'name_locked', withPoints(words.locked, price));
   const name = validateName(body.name);
+  if (name === row.name) throw new ApiError(409, 'same_name', words.same);
+  if (row.system_points < price) throw new ApiError(409, 'not_enough_points', withPoints(words.poor, price, row.system_points));
   const db = context.env.DB;
-  await refuseLookAlike(db, name, player.row.id);
+  await refuseLookAlike(db, name, row.id);
   if (await accountNameTaken(db, name, session.userId)) throw accountNameError();
+  const pay = price > 0 ? ', system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?))' : '';
   try {
-    await db.batch([
+    await atomically(db, [
+      ...(price > 0
+        ? [assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT system_points FROM characters WHERE id = ?) >= ?', [row.id, row.version, row.id, price])]
+        : []),
       db
-        .prepare('UPDATE characters SET name = ?, name_key = ?, name_changed = name_changed + ?, name_notice = NULL, version = version + 1 WHERE id = ?')
-        .bind(name, nameKey(name), forced ? 0 : 1, player.row.id),
-      ...nameShown(db, player.row.id, name),
+        .prepare(`UPDATE characters SET name = ?, name_key = ?, name_changed = name_changed + ?, name_notice = NULL${pay}, version = version + 1 WHERE id = ?`)
+        .bind(name, nameKey(name), forced ? 0 : 1, ...(price > 0 ? [price, price] : []), row.id),
+      ...nameShown(db, row.id, name),
     ]);
   } catch (error) {
     if (String(error?.message).includes('name_key')) throw new ApiError(409, 'name_taken', 'To imię nosi już inna postać w grze. Wybierz inne.');
