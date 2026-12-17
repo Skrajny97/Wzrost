@@ -18,7 +18,10 @@
 #   bit, in the colours of that end, drawn on the screen's pixels (the
 #   sheet's size times its scale, the size the scene shows it at) where the
 #   rider stands in each frame, at its own scale (walk.rider.scales), so the
-#   straps meet the rider's to the pixel.
+#   straps meet the rider's to the pixel. An end with a third item ("fist")
+#   is a point inside a fist that holds no strand of its own, higher than
+#   the common reins reach: a strap in the common reins' colours starts
+#   there, under the fist, so the reins come out of the hand.
 #
 # Writes the pictures under src/client/; with --check, the trot with the
 # reins and each rider over them, frame by frame, into OUT_DIR.
@@ -121,8 +124,12 @@ def main():
             # The bit: the pixel of the common reins' end as the scene shows it.
             bx, by = reins['bits'][f]
             bit = (int((bx + 0.5) * sx_scale), int((by + 0.5) * sy_scale))
-            for end_x, end_y in ends:
-                end_top, colours = strand_end(rider, end_x, end_y)
+            for end in ends:
+                end_x, end_y = end[0], end[1]
+                if len(end) > 2:
+                    end_top, colours = end_y, [BROWN, DARK]
+                else:
+                    end_top, colours = strand_end(rider, end_x, end_y)
                 # The end's pixel in the picture as the scene scales it.
                 start = (left + math.floor((end_x + 0.5) * rw / box['width']), top + math.floor((end_top + 0.5) * rh / box['height']))
                 for x, y in line(start[0], start[1], bit[0], bit[1]):
