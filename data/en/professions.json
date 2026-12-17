@@ -331,7 +331,7 @@
       "description": "The black, rich soil here is already ploughed. The System shows new crops when it judges that you can grow them."
     },
     "about": [
-      "You tap a plot and choose what will grow on it: each plot can have a different crop. Then you choose how long to farm, from 10 minutes to 8 hours. The time is shared evenly among the sown plots.",
+      "You tap a plot and choose what will grow on it: each plot can have a different crop. Then you choose how long to farm, from 10 minutes to 8 hours. Each sown plot gives its own crops, so the more plots you sow, the more you harvest.",
       "With each Farming level the System reveals new crops and gives more plots. The harvest goes to the Pantry: Zbylut the innkeeper buys it, and it is also used in Cooking and Alchemy."
     ],
     "texts": {

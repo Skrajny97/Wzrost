@@ -3727,7 +3727,7 @@
   "Wyczyść pole": "Clear the field",
   "Zacznij uprawę": "Start farming",
   "Rośliny": "Crops",
-  "od poz. {level} · ok. {count} szt. na godzinę": "from lvl {level} · about {count} an hour",
+  "od poz. {level} · ok. {count} szt. na godzinę z grządki": "from lvl {level} · about {count} an hour per plot",
   "Obsiej: {crop}": "Sow: {crop}",
   "Grządka {number}: co tu wyrośnie?": "Plot {number}: what will grow here?",
   "Grządka {number}: {crop}": "Plot {number}: {crop}",

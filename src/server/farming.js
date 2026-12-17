@@ -50,10 +50,12 @@ export async function startFarming(context) {
   const { row } = player;
   // The field as many plots long as the level gives, the rest left empty;
   // `begun`, when it really began; `levels`, for its Kulki Profesji
-  // (startLevels); `week`, the week of the year it begins in (weeks.js).
+  // (startLevels); `week`, the week of the year it begins in (weeks.js);
+  // `perPlot`, each sown plot growing its own crops (since 0.7.97; a farming
+  // begun before shares the field's time among its plots, harvest).
   const field = Array.from({ length: count }, (_, index) => plots[index] ?? null);
   const week = weekFor(row, now);
-  const options = JSON.stringify({ plots: field, begun: now, ...startLevels(row), ...(week && { week }) });
+  const options = JSON.stringify({ plots: field, begun: now, perPlot: true, ...startLevels(row), ...(week && { week }) });
   // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
   const ends = now + workSpan(body.minutes, workHaste(player));
   try {
@@ -103,7 +105,7 @@ export async function finishFarming(db, player, now, { avatar = false, minigame 
   const plots = (options.plots ?? []).map((id) => (typeof id === 'string' && content().cropsById[id] ? id : null));
   const week = weekFactor(keptWeek(options), 'crops');
   const sown = plots.some((id) => id !== null);
-  const { found, lucky, byPlot } = sown ? harvest({ plots, minutes: activity.minutes, level: before.level, seed: activity.seed, week }, content()) : { found: {}, lucky: {}, byPlot: plots.map(() => null) };
+  const { found, lucky, byPlot } = sown ? harvest({ plots, minutes: activity.minutes, level: before.level, seed: activity.seed, week, shared: options.perPlot !== true }, content()) : { found: {}, lucky: {}, byPlot: plots.map(() => null) };
   // The mini-game's hits (minigame.js; 1006): their share more of the
   // crops, at the first plot of each, as the mastery's.
   for (const [id, more] of Object.entries(minigameExtra(found, minigame?.share ?? 0, activity.seed))) {

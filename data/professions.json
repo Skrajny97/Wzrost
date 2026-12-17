@@ -463,6 +463,7 @@
       "max": 480
     },
     "yieldPerLevel": 0.02,
+    "plotShare": 0.25,
     "spread": 0.15,
     "plots": [
       {
@@ -493,7 +494,7 @@
       "chance": 0.1
     },
     "about": [
-      "Stukasz grządkę i wybierasz, co na niej wyrośnie: każda grządka może mieć inną roślinę. Potem wybierasz czas uprawy, od 10 minut do 8 godzin. Czas dzieli się po równo między obsiane grządki.",
+      "Stukasz grządkę i wybierasz, co na niej wyrośnie: każda grządka może mieć inną roślinę. Potem wybierasz czas uprawy, od 10 minut do 8 godzin. Każda obsiana grządka daje własne plony, więc im więcej grządek obsiejesz, tym więcej zbierzesz.",
       "Z poziomem Rolnictwa System odsłania nowe rośliny i daje więcej grządek. Plony trafiają do Spiżarni: kupi je karczmarz Zbylut, a przydadzą się też w Gotowaniu i Alchemii."
     ],
     "texts": {

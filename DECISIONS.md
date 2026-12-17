@@ -3438,6 +3438,15 @@ Prośba z kolejki autora: przedmioty w Skrzyni Gildii sortowane według rodzaju 
 2. **Pod nimi „Sortuj: Kolejność / Rodzaj / Rzadkość”**, te same przyciski co w Plecaku (`sortButtons`, `itemOrder` w `src/client/screens/character.js`). Kolejność to dotychczasowa kolejność skrzyni. W każdym sortowaniu przedmioty czekające na postać zostają na początku, a towary ze Spiżarni idą na koniec (brakujący szczegół).
 3. Wybór sortowania i filtra zostaje na urządzeniu (`insight-guild-chest-sort`). Przełączniki pojawiają się, gdy w skrzyni leżą co najmniej dwa przedmioty. Drobna zmiana istniejącego ekranu, więc bez makiet: sprawdzona na zrzutach i `tools/layout-check.cjs`.
 
+## Każda grządka na polu rodzi osobno (#440, 17.12.2026, od 0.7.97)
+
+Autor: „błąd taka sama ilość przy o wiele wiekszej ilosci zasianych grządek tym samym” (zrzuty: jedna grządka rzepy i dziewięć grządek rzepy, w obu „Spodziewane plony: Rzepa 61–83”).
+
+1. **Każda obsiana grządka daje własne plony.** Dotąd czas uprawy dzielił się po równo między obsiane grządki, więc liczba grządek zmieniała tylko to, co rośnie, a nie ile. Teraz jedna grządka daje ćwierć plonów rośliny na godzinę (`farming.plotShare: 0.25` w `data/professions.json`, `plotShareOf` w `src/engine/farming.js`).
+2. **Cztery grządki dają tyle, co dotąd całe pole** (brakujący szczegół, najprostsze rozwiązanie): pełne pole 1. poziomu Rolnictwa zbiera tyle co wcześniej, a każda grządka z kolejnych poziomów dokłada swoje: 6 grządek (10. poziom) 1,5 raza dawnego plonu, 9 (25.) 2,25 raza, 12 (50.) 3 razy, 16 (100.) 4 razy. Jedna obsiana grządka daje ćwierć dawnego plonu. Pole autora (25. poziom, 9 grządek rzepy, 8 godzin): około 160 sztuk zamiast około 71.
+3. **Uprawy zaczęte przed 0.7.97 kończą się po staremu** (brakujący szczegół): nowa uprawa zapisuje w opcjach `perPlot`, a uprawa bez tego znacznika dzieli czas między grządki jak dotąd, żeby zbiór zgadzał się z prognozą widzianą przy starcie.
+4. **Teksty.** Wybór rośliny pokazuje „ok. N szt. na godzinę z grządki”, „Spodziewane plony” liczą każdą grządkę osobno, a „Jak to działa?” mówi: „Każda obsiana grządka daje własne plony, więc im więcej grządek obsiejesz, tym więcej zbierzesz.” Plony liczone dla Podboju (`cropsPerHour` w `src/engine/conquest.js`) bez zmian.
+
 ## Kultywacja Awatara daje tyle samo co postaci (#437, 17.12.2026, od 0.7.94)
 
 Autor: „Niech Kultywacja wykonywana przez Awatara daje tyle samo co wykonywana przez Postać”. Zmienia punkt 4 „Kultywacji Awatarem (26.11.2026)”.
