@@ -1,0 +1,14 @@
+{
+  "id": "dog-sit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small friendly tame dog, a loyal animal companion, with short warm chestnut-brown fur, a cream chest, a cream muzzle and cream front paws, long floppy brown ears, a black nose, kind dark eyes, a red collar with a small gold tag around its neck, sitting upright on its haunches, seen from the side in profile facing right, its tail curled beside its hind legs, cute and friendly, the dog alone, no ground, no background, the whole dog inside the image, forest fantasy",
+  "style": "art/references/pets/portrait/fox-sit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023746448285208808
+  },
+  "images": 1
+}
