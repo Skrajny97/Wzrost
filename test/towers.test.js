@@ -539,11 +539,11 @@ describe('an entry\'s fight', () => {
     assert.equal(won.gold, towerGold(3, content));
   });
 
-  test('the higher the floor, the rarer the items and the materials, capped at the last step (1395 A); the steps up to the 351st are the 0.5.91 ones by the floor\'s level', () => {
+  test('the higher the floor, the rarer the items and the materials, capped at the last step (1395 A); the steps up to the 351st are the 0.5.91 ones by the floor\'s level, with epic items 1.25 and rarer ones 1.5 times as likely since 0.8.3 (#446)', () => {
     const steps = rules.loot.items;
     assert.deepEqual(steps.map((step) => step.fromFloor), [1, 51, 101, 151, 251, 351, 501, 701, 1001]);
     assert.deepEqual(rules.loot.materials.rarities.map((step) => step.fromFloor), [1, 51, 101, 151, 251, 351, 501, 701, 1001]);
-    assert.deepEqual(towerItemRarities(1, content), { rare: 60, unique: 30, epic: 9.5, legendary: 0.5 });
+    assert.deepEqual(towerItemRarities(1, content), { rare: 57.375, unique: 30, epic: 11.875, legendary: 0.75 });
     assert.deepEqual(towerItemRarities(100, content), steps[1].rarities);
     assert.deepEqual(towerItemRarities(300, content), steps[4].rarities);
     assert.deepEqual(towerItemRarities(500, content), steps[5].rarities);
@@ -557,9 +557,10 @@ describe('an entry\'s fight', () => {
       assert.ok(item >= items && piece >= pieces, `${floor}`);
       [items, pieces] = [item, piece];
     }
-    // Even at the cap a legendary or rarer item is one in some eleven, and
-    // a piece rarer than its species' one in seven.
-    assert.ok(items < 0.09 && pieces < 0.14, `${items} ${pieces}`);
+    // Even at the cap a legendary or rarer item is one in some eight (one
+    // in some eleven before 0.8.3), and a piece rarer than its species' one
+    // in seven.
+    assert.ok(items < 0.13 && pieces < 0.14, `${items} ${pieces}`);
     // A mythic or divine item below the 51st floor never, below the 101st
     // never divine.
     assert.equal(shareFrom(towerItemRarities(50, content), 'mythic'), 0);

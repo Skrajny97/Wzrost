@@ -225,7 +225,7 @@
     "speedPerLevel": 0.01,
     "fastest": 0.5,
     "laterPatternLevel": 10,
-    "patternsUpTo": 500,
+    "patternsUpTo": 250,
     "partsLevelStep": 10,
     "fullCostLevel": 100,
     "upgrades": [
@@ -238,7 +238,7 @@
     "scroll": {
       "id": "ward-scroll",
       "name": "Zwój ochronny",
-      "level": 25,
+      "level": 40,
       "part": "shards",
       "parts": 2,
       "minutes": 60,
@@ -247,7 +247,7 @@
     "steadyScroll": {
       "id": "steady-scroll",
       "name": "Zwój utrwalenia",
-      "level": 10,
+      "level": 20,
       "part": "fittings",
       "parts": 5,
       "minutes": 30,
@@ -266,10 +266,10 @@
       { "id": "common", "level": 1, "chance": 1 },
       { "id": "rare", "level": 5, "chance": 1 },
       { "id": "unique", "level": 15, "chance": 1 },
-      { "id": "epic", "level": 25, "chance": 1 },
-      { "id": "legendary", "level": 40, "chance": 1 },
-      { "id": "mythic", "level": 60, "chance": 1 },
-      { "id": "divine", "level": 80, "chance": 1 }
+      { "id": "epic", "level": 30, "chance": 1 },
+      { "id": "legendary", "level": 50, "chance": 1 },
+      { "id": "mythic", "level": 80, "chance": 1 },
+      { "id": "divine", "level": 120, "chance": 1 }
     ],
     "texts": {
       "report": [
@@ -386,7 +386,7 @@
     "speedPerLevel": 0.01,
     "fastest": 0.5,
     "laterPatternLevel": 10,
-    "patternsUpTo": 500,
+    "patternsUpTo": 250,
     "chances": { "common": 1, "rare": 1, "unique": 1, "epic": 1, "legendary": 1, "mythic": 1, "divine": 1 },
     "chancePerLevel": 0.005,
     "maxChance": 0.95,

@@ -646,7 +646,7 @@
         "patternsUpTo": {
           "type": "integer",
           "minimum": 1,
-          "description": "Najwyższy poziom klasy (classLevel w item-bases.json), do którego Warsztat zna wzory. Bazy wyższych tierów tylko wypadają: ich wzorów nie odsłania ani poziom profesji, ani rozebranie przedmiotu (1086.0 A: Tier X od 200. poziomu klasy do czasu nowych krain). Wzór bazy z poziomem klasy wyższym niż ostatni poziom profesji (maxLevel) odsłania ten ostatni poziom (1246 A: Tiery XI i XII z krainami Drzewa Świata na 200. poziomie, a tak samo Tier XIII z Prawią)."
+          "description": "Najwyższy poziom klasy (classLevel w item-bases.json), do którego Warsztat zna wzory. Bazy wyższych tierów tylko wypadają: ich wzorów nie odsłania ani poziom profesji, ani rozebranie przedmiotu (1086.0 A: Tier X od 200. poziomu klasy do czasu nowych krain). Wzór bazy z poziomem klasy wyższym niż ostatni poziom profesji (maxLevel) odsłania ten ostatni poziom (1246 A: Tiery XI i XII z krainami Drzewa Świata na 200. poziomie). Tier XIII (500. poziom klasy) tylko wypada, na stałe: żadna Profesja go nie wytwarza (#418, 17.12.2026), więc granica stoi na 250."
         },
         "partsLevelStep": {
           "type": "integer",
@@ -1300,7 +1300,7 @@
         "patternsUpTo": {
           "type": "integer",
           "minimum": 1,
-          "description": "Jak w Warsztacie: najwyższy poziom klasy, do którego Szlifiernia zna wzory biżuterii."
+          "description": "Jak w Warsztacie: najwyższy poziom klasy, do którego Szlifiernia zna wzory biżuterii. Biżuteria Tieru XIII tylko wypada (#418)."
         },
         "chances": {
           "type": "object",

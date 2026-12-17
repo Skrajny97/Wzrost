@@ -353,9 +353,9 @@ export function mountGuildChest(container) {
     );
   }
 
-  // The bag's items with "Włóż": shut while the chest is full, and for an
-  // item a gem is being set in (the server's `setting`). Unfolded at first
-  // while the chest is empty.
+  // The bag's items with "Włóż": shut while the chest is full, for an item
+  // a gem is being set in (the server's `setting`) and for one bound to the
+  // character (#418). Unfolded at first while the chest is empty.
   function bagPart() {
     const { texts, capacity, count, setting } = view;
     const { bag } = state.character;
@@ -381,12 +381,13 @@ export function mountGuildChest(container) {
                     { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false, chest: false }) },
                     itemSummary(item),
                     busy.has(item.id) && h('span', { class: 'chest-note', text: texts.setting }),
+                    item.bound && h('span', { class: 'chest-note', text: t('Przypisany do postaci') }),
                   ),
                   h('button', {
                     type: 'button',
                     class: 'button button--world button--small',
                     text: texts.put,
-                    disabled: room <= 0 || busy.has(item.id),
+                    disabled: room <= 0 || busy.has(item.id) || item.bound,
                     onClick: () => (view.locked ? toast(texts.level) : openPutSheet(item)),
                   }),
                 ),

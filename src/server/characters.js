@@ -627,6 +627,25 @@ export function requireNotInSetting(player, ...items) {
   }
 }
 
+// An item bound to its character (#418, the author 17.12.2026: made in a
+// Profession, or worn once by the character or a companion of it) never
+// leaves the character for another: no Wymiana, Targowisko, Skrzynia Konta
+// or Skrzynia Gildii. The character may still sell it to a merchant, take
+// it apart, throw it away, keep it in the Przechowalnia or give it to its
+// own companions. `UNBOUND` is the same test in SQL, for the statements
+// that move an item, so one bound between the look and the move stays.
+export function requireUnbound(...items) {
+  if (items.some((item) => item?.bound)) {
+    throw new ApiError(409, 'item_bound', 'Ten przedmiot jest przypisany do postaci i nie może jej opuścić.');
+  }
+}
+export const UNBOUND = "json_extract(data, '$.bound') IS NULL";
+
+// The statement that puts an item on: in its slot, and bound to the
+// character from then on (#418: „przedmiot z wypraw czy innych skrzyń niech
+// tak samo przypisuje się do postaci po założeniu”).
+export const WEAR_ITEM = "UPDATE items SET slot = ?, data = json_set(data, '$.bound', json('true')) WHERE id = ? AND character_id = ?";
+
 // The bag's places taken: one an item. Herbs take none since 29.11.2026
 // (the author: „zioła muszą przestać zajmować miejsce w plecaku”), potions
 // none since 15.12.2026 (#337, the author: „nie będą liczone do pojemności

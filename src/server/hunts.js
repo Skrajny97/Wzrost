@@ -1804,8 +1804,9 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     // The exploration's items after it: the database may give a new item
     // the id of an item gone from the bag meanwhile, which the scrapper's
     // price, gems and deletion, counted by the ids read, would then take
-    // for the one they sell (the code review, 12.11.2026).
-    ...hunt.items.flatMap((item, index) => (soldFound.includes(index) ? [] : [insertItem.bind(row.id, autoEquipped.includes(index) ? item.slot : null, JSON.stringify(item), now)])),
+    // for the one they sell (the code review, 12.11.2026). One put on at
+    // once in an empty slot is bound to the character, as any worn (#418).
+    ...hunt.items.flatMap((item, index) => (soldFound.includes(index) ? [] : [insertItem.bind(row.id, autoEquipped.includes(index) ? item.slot : null, JSON.stringify(autoEquipped.includes(index) ? { ...item, bound: true } : item), now)])),
     // The cards the creatures left, a copy each (cards.js).
     ...cardUpserts(db, row.id, cardsWon, now),
     ...packGains(db, row.id, packsWon),

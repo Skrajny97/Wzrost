@@ -4329,5 +4329,10 @@
   "Jedna potrawa gotuje się {time}. Posiłek działa przez {meal} wypraw.": "One dish takes {time} to cook. A meal lasts for {meal} of explorations.",
   "nieznana uprawa|nieznane uprawy|nieznanych upraw": "unknown crop|unknown crops",
   "grządkę|grządki|grządek": "plot|plots",
-  "potrawę|potrawy|potraw": "dish|dishes"
+  "potrawę|potrawy|potraw": "dish|dishes",
+  "Ten przedmiot jest przypisany do postaci i nie może jej opuścić.": "This item is bound to the character and cannot leave it.",
+  "Przypisany do postaci: nie trafi do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.": "Bound to the character: it can't go to a Trade, the Marketplace, the Account Chest or the Guild Chest.",
+  "Po założeniu przypisze się do postaci: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.": "Once equipped it binds to the character: it can no longer go to a Trade, the Marketplace, the Account Chest or the Guild Chest.",
+  "Przedmiotów przypisanych do postaci nie wymienisz.": "Items bound to the character can't be traded.",
+  "Przypisany do postaci": "Bound to the character"
 }

@@ -21,7 +21,7 @@ import { canonicalCounts, cardAfter, isUnlocked, itemView, knownStack, materialV
 import { assertion, characterChanged } from './atomic.js';
 import { busyCards, cardNames, faceOf, freeManyCondition, goodsWords, heldCards, heldManyCondition, knownCard, ownedCards, setManyCopies } from './card-goods.js';
 import { cardCollection, cardsHere, effectCollection } from './cards.js';
-import { bagCapacityOf, bagItems, characterView, loadPlayer, requireNotInSetting, requireOffRack } from './characters.js';
+import { bagCapacityOf, bagItems, characterView, loadPlayer, requireNotInSetting, requireOffRack, requireUnbound, UNBOUND } from './characters.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
 import { withoutFavorites } from './favorites.js';
@@ -311,9 +311,9 @@ export async function answerTrade(context) {
   return json({ trade: await tradeView(db, { ...trade, state: 'open', updated_at: now, version: trade.version + 1 }, character, now) });
 }
 
-// An offer as kept: gold, items from the bag (not worn), herbs, potions,
-// materials, parts, minerals and the camp's resources the character has,
-// none of them more than it has.
+// An offer as kept: gold, items from the bag (not worn, nor bound to the
+// character, #418), herbs, potions, materials, parts, minerals and the
+// camp's resources the character has, none of them more than it has.
 function cleanOffer(raw, player) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new ApiError(400, 'invalid_offer', 'Nieprawidłowa oferta.');
   const offer = emptyOffer();
@@ -330,6 +330,7 @@ function cleanOffer(raw, player) {
     if (item.equippedSlot) throw new ApiError(409, 'worn', 'Założonego przedmiotu nie wymienisz. Najpierw go zdejmij.');
     requireOffRack(player, item);
     requireNotInSetting(player, item);
+    requireUnbound(item);
   }
   offer.items = ids;
   const named = (table) => (id) => (Object.hasOwn(table, id) ? table[id].name : null);
@@ -454,8 +455,8 @@ function exchange(db, trade, now, sides, cards) {
       const exact = Array.isArray(offer.itemData) && offer.itemData.length === offer.items.length;
       conditions.push(
         exact
-          ? `(SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND (${offer.items.map(() => '(id = ? AND data = ?)').join(' OR ')})) = ?`
-          : `(SELECT COUNT(*) FROM items WHERE id IN (${offer.items.map(() => '?').join()}) AND character_id = ? AND slot IS NULL) = ?`,
+          ? `(SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND ${UNBOUND} AND (${offer.items.map(() => '(id = ? AND data = ?)').join(' OR ')})) = ?`
+          : `(SELECT COUNT(*) FROM items WHERE id IN (${offer.items.map(() => '?').join()}) AND character_id = ? AND slot IS NULL AND ${UNBOUND}) = ?`,
       );
       binds.push(...(exact ? [id, ...offer.items.flatMap((item, index) => [item, offer.itemData[index]]), offer.items.length] : [...offer.items, id, offer.items.length]));
     }

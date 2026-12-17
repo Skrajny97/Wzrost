@@ -54,8 +54,8 @@ describe('the Zwój utrwalenia in the engine', () => {
     assert.equal(scrollPrice(points('friend'), content), Math.round(2000 * (1 - forge.discount.at(-1))));
   });
 
-  test('the Warsztat: from level 10 of the profession, 5 Okucia and 30 minutes a scroll, as fast as the profession makes it', () => {
-    assert.deepEqual([steadyScroll.level, steadyScroll.part, steadyScroll.parts, steadyScroll.minutes], [10, 'fittings', 5, 30]);
+  test('the Warsztat: from level 20 of the profession (0.8.3), 5 Okucia and 30 minutes a scroll, as fast as the profession makes it', () => {
+    assert.deepEqual([steadyScroll.level, steadyScroll.part, steadyScroll.parts, steadyScroll.minutes], [20, 'fittings', 5, 30]);
     assert.deepEqual(scrollCost(3, content, steadyScroll), { parts: { fittings: 15 } });
     assert.equal(scrollMinutes(1, content, 0, steadyScroll), 30);
     assert.ok(scrollMinutes(40, content, 0, steadyScroll) < 30);
@@ -134,12 +134,12 @@ describe('the Zwój utrwalenia through the API', () => {
     assert.equal((await character()).steadyScrolls, 40 - tries);
   });
 
-  test('the Warsztat makes Zwoje utrwalenia from level 10 of the profession, and they go to the Kowadło', async () => {
-    await set(`professions = '{"crafting":{"level":9,"xp":0}}'`);
+  test('the Warsztat makes Zwoje utrwalenia from level 20 of the profession, and they go to the Kowadło', async () => {
+    await set(`professions = '{"crafting":{"level":19,"xp":0}}'`);
     const locked = await call('POST', '/api/professions/craft', { cookie, body: { scroll: 'steady', count: 2 } });
     assert.equal(locked.status, 403);
     assert.equal((await character()).professions.workshop.steadyScroll.hidden, true);
-    await set(`professions = '{"crafting":{"level":10,"xp":0}}'`);
+    await set(`professions = '{"crafting":{"level":20,"xp":0}}'`);
     const view = (await character()).professions.workshop.steadyScroll;
     assert.deepEqual([view.name, view.part.name, view.parts, view.owned], ['Zwój utrwalenia', 'Okucia', 5, 0]);
     const started = await call('POST', '/api/professions/craft', { cookie, body: { scroll: 'steady', count: 2 } });

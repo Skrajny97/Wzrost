@@ -41,6 +41,7 @@ import {
   requireUnworn,
   simpleOn,
   walletOf,
+  WEAR_ITEM,
 } from './characters.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { markedIds } from './crafting.js';
@@ -194,7 +195,7 @@ export async function equipItem(context) {
       player.row.id,
     ]),
     db.prepare('UPDATE items SET slot = NULL WHERE character_id = ? AND slot = ?').bind(player.row.id, item.slot),
-    db.prepare('UPDATE items SET slot = ? WHERE id = ? AND character_id = ?').bind(item.slot, item.id, player.row.id),
+    db.prepare(WEAR_ITEM).bind(item.slot, item.id, player.row.id),
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(player.row.id),
   ]);
   return respond(context, session, replaced && racked.has(replaced.id) ? [replaced] : []);
@@ -284,7 +285,7 @@ export async function equipBest(context) {
     ]),
     ...picks.flatMap(({ item }) => [
       db.prepare('UPDATE items SET slot = NULL WHERE character_id = ? AND slot = ?').bind(row.id, item.slot),
-      db.prepare('UPDATE items SET slot = ? WHERE id = ? AND character_id = ?').bind(item.slot, item.id, row.id),
+      db.prepare(WEAR_ITEM).bind(item.slot, item.id, row.id),
     ]),
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
   ]);

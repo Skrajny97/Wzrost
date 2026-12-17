@@ -44,7 +44,7 @@
 
 import { canUse, countedForm, gearKey, itemName, itemView, wearFromOf, wearersOf } from '../engine/index.js';
 import { assertion, raced, sameVersion } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, itemPowers, itemsInSetting, loadPlayer, requireOffRack } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, itemPowers, itemsInSetting, loadPlayer, requireOffRack, requireUnbound, UNBOUND } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
@@ -259,6 +259,8 @@ export async function putInGuildChest(context) {
   if (item.equippedSlot) throw new ApiError(409, 'equipped', errors().worn);
   requireOffRack(player, item);
   if (inSetting(player, item.id)) throw new ApiError(409, 'setting_under_way', errors().setting);
+  // One bound to the character stays with it (#418).
+  requireUnbound(item);
   let forMember = null;
   if (body.forId !== undefined && body.forId !== null) {
     if (!Number.isInteger(body.forId)) throw new ApiError(400, 'invalid_member', errors().noMember);
@@ -283,7 +285,7 @@ export async function putInGuildChest(context) {
         db,
         `EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
          AND (SELECT COUNT(*) FROM guild_chest WHERE guild_id = ?) < ?
-         AND EXISTS (SELECT 1 FROM items WHERE id = ? AND character_id = ? AND slot IS NULL)
+         AND EXISTS (SELECT 1 FROM items WHERE id = ? AND character_id = ? AND slot IS NULL AND ${UNBOUND})
          AND (? IS NULL OR EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?))`,
         [row.id, guild.id, guild.id, capacity, item.id, row.id, forId, forId, guild.id],
       ),

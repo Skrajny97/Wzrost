@@ -2480,6 +2480,10 @@
     "0.8.2": {
       "title": "Version 0.8.2",
       "body": "- Three companions now walk in the same outfit as on their portrait and in the saddle: the archer with her hood up and her bow on her back, the female mage in her cream dress and the male mage with a shorter beard.\n- A companion in a Cleric form whose healing strikes creatures, or whose blows heal it, now does so at half strength beside its own character, as its form's trait says. Until now its own character counted as another player's echo, so it worked at a quarter.\n- In the Team Arena the summons of a companion in a form of the 4th or 5th stage fight at full strength, like those of a character in that form. Until now they were 30% weaker, as for forms of stages 1 to 3."
+    },
+    "0.8.3": {
+      "title": "Version 0.8.3",
+      "body": "- An item made in the Workshop or the Gem Workshop is bound at once to the character who made it: it cannot go into a Trade, onto the Marketplace or into the Account Chest or the Guild Chest. You can still sell it to the scrap dealer, take it apart, upgrade it and give it to your own companions.\n- An item from expeditions, Towers, chests, merchants or the Marketplace binds to the character when the character or one of its companions puts it on. Until then you can trade it as before. Items you already have are not bound, including the ones you are wearing.\n- Tier XIII is no longer made in the Workshop or the Gem Workshop: you can only get it as loot. Orders placed earlier finish as usual.\n- Expeditions and Towers give epic, legendary, mythic and divine items more often.\n- Crafting takes longer to reach the rarer items: epic from level 30, legendary from 50, mythic from 80 and divine from 120.\n- The Workshop makes Steady Scrolls from Crafting level 20 and Ward Scrolls from level 40."
     }
   }
 }

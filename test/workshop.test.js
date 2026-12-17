@@ -29,6 +29,7 @@ import {
   partSource,
   patternFrom,
   patternLevel,
+  patternMade,
   questPeriod,
   questText,
   rollUpgrade,
@@ -93,30 +94,39 @@ describe('the Warsztat in the engine', () => {
     assert.ok(at175.length === 171 && at175.includes('szczerbiec') && at175.includes('waligora-boots') && !at175.includes('jurata-necklace'));
     // Tier X (1086) at the 200th since Nawia's lands came (1086.0 A: until
     // the lands from level 276 it only dropped): its 19 items of the
-    // Warsztat, none of its jewels; taken apart, earlier. Tiers XI, XII and
-    // XIII open there too (below), 19 each.
+    // Warsztat, none of its jewels; taken apart, earlier. Tiers XI and XII
+    // open there too (below), 19 each; Tier XIII never (#418).
     assert.equal(knownPatterns(199, [], content).length, 171);
     const at200 = knownPatterns(200, [], content).map((pattern) => pattern.id);
-    assert.ok(at200.length === 190 + 3 * 19 && at200.includes('grunwald-sword') && at200.includes('walgierz-boots') && !at200.includes('rzepicha-necklace'));
+    assert.ok(at200.length === 190 + 2 * 19 && at200.includes('grunwald-sword') && at200.includes('walgierz-boots') && !at200.includes('rzepicha-necklace'));
     assert.ok(knownPatterns(199, ['grunwald-sword'], content).some((pattern) => pattern.id === 'grunwald-sword'));
     assert.equal(patternFrom({ base: 'grunwald-sword' }, [], content), 'grunwald-sword');
     // Tiers XI and XII (DECISIONS.md, „Tiery XI i XII przedmiotów”, 1246 A)
-    // since the World Tree's lands came, and Tier XIII since Prawia's: of
-    // class levels 225, 250 and 500, past the profession's last level, so
-    // they open at that last level, the 200th, with Tier X (19 items of the
-    // Warsztat each); taken apart, earlier.
+    // since the World Tree's lands came: of class levels 225 and 250, past
+    // the profession's last level, so they open at that last level, the
+    // 200th, with Tier X (19 items of the Warsztat each); taken apart,
+    // earlier.
     const last = content.professionsById[content.workshop.profession].maxLevel;
     assert.deepEqual(
-      ['rugievit-sword', 'arkona-sword', 'wolodyjowski-sabre'].map((id) => patternLevel(content.basesById[id], content)),
-      [last, last, last],
+      ['rugievit-sword', 'arkona-sword'].map((id) => patternLevel(content.basesById[id], content)),
+      [last, last],
     );
     assert.ok(knownPatterns(199, [], content).every((pattern) => pattern.classLevel === undefined || pattern.classLevel < 200));
     const atLast = knownPatterns(last, [], content).map((pattern) => pattern.id);
-    assert.ok(atLast.length === 228 + 19 && atLast.includes('rugievit-sword') && atLast.includes('kmicic-gloves') && atLast.includes('wolodyjowski-sabre') && !atLast.includes('barbara-ring'));
-    for (const id of ['rugievit-sword', 'pozvizd-boots', 'chodkiewicz-armor']) {
+    assert.ok(atLast.length === 228 && atLast.includes('rugievit-sword') && atLast.includes('kmicic-gloves') && !atLast.includes('barbara-ring'));
+    for (const id of ['rugievit-sword', 'pozvizd-boots', 'bathory-armor']) {
       assert.equal(patternFrom({ base: id }, [], content), id);
       assert.equal(patternFrom({ base: id }, [id], content), null);
       assert.ok(knownPatterns(60, [id], content).some((pattern) => pattern.id === id), id);
+    }
+    // Tier XIII (class level 500) only drops (#418, the author 17.12.2026:
+    // „Tier XIII nie może być wytworzony w Rzemiośle ani Profesji innej”):
+    // no level of the profession opens its patterns, and taking such an item
+    // apart teaches none, nor does one learned before 0.8.3 count.
+    for (const id of ['wolodyjowski-sabre', 'chodkiewicz-armor', 'ondraszek-boots']) {
+      assert.equal(patternMade(content.basesById[id], content), false, id);
+      assert.equal(patternFrom({ base: id }, [], content), null, id);
+      assert.ok(!knownPatterns(last, [id], content).some((pattern) => pattern.id === id), id);
     }
     // Taking one apart teaches it earlier.
     assert.ok(knownPatterns(10, ['estoc'], content).some((pattern) => pattern.id === 'estoc'));
@@ -124,8 +134,8 @@ describe('the Warsztat in the engine', () => {
     assert.ok(knownPatterns(100, ['maximilian-armor'], content).some((pattern) => pattern.id === 'maximilian-armor'));
   });
 
-  test('an item of Tier XI, XII and XIII comes out as any other, for the parts and resources of its slot and family, the same as Tier X\'s (1246 A)', () => {
-    for (const [baseId, level] of [['rugievit-sword', 360], ['arkona-sword', 360], ['wolodyjowski-sabre', 500]]) {
+  test('an item of Tier XI and XII comes out as any other, for the parts and resources of its slot and family, the same as Tier X\'s (1246 A)', () => {
+    for (const [baseId, level] of [['rugievit-sword', 360], ['arkona-sword', 360]]) {
       assert.deepEqual(craftCost(content.basesById[baseId], 'epic', 2, level, content), craftCost(content.basesById['grunwald-sword'], 'epic', 2, level, content));
       const [result] = craftItems({ baseId, rarityId: 'common', count: 1, level, professionLevel: 200, seed: `tier:${baseId}` }, content);
       assert.ok(result.made, baseId);
@@ -140,12 +150,20 @@ describe('the Warsztat in the engine', () => {
     assert.deepEqual(craftLevels(base('estoc'), 40), { least: 40, most: 40 });
   });
 
-  test('the rarities open with the level: rare at 5, unique at 15 and divine at 80', () => {
+  // Since 0.8.3 (#446) the rarer the item, the longer the way to it:
+  // epic at 30, legendary at 50, mythic at 80 and divine at 120.
+  test('the rarities open with the level: rare at 5, unique at 15, epic at 30, legendary at 50, mythic at 80 and divine at 120', () => {
     assert.deepEqual(craftRarities(1, content).map((rarity) => rarity.id), ['common']);
     assert.deepEqual(craftRarities(5, content).map((rarity) => rarity.id), ['common', 'rare']);
     assert.deepEqual(craftRarities(15, content).map((rarity) => rarity.id), ['common', 'rare', 'unique']);
-    assert.equal(craftRarities(79, content).length, 6);
-    assert.equal(craftRarities(80, content).length, 7);
+    assert.equal(craftRarities(29, content).length, 3);
+    assert.equal(craftRarities(30, content).length, 4);
+    assert.equal(craftRarities(49, content).length, 4);
+    assert.equal(craftRarities(50, content).length, 5);
+    assert.equal(craftRarities(79, content).length, 5);
+    assert.equal(craftRarities(80, content).length, 6);
+    assert.equal(craftRarities(119, content).length, 6);
+    assert.equal(craftRarities(120, content).length, 7);
   });
 
   // At the 250th item level, past fullCostLevel: all the parts of the slot,
@@ -618,7 +636,7 @@ describe('the Warsztat through the API', () => {
   });
 
   test('a failed item loses its parts and gives back its resources', async () => {
-    await set(`professions = '{"crafting":{"level":80,"xp":0}}', parts = '{"star-shard":30}', resources = '{"wood":100,"stone":2000,"iron-ore":500}'`);
+    await set(`professions = '{"crafting":{"level":120,"xp":0}}', parts = '{"star-shard":30}', resources = '{"wood":100,"stone":2000,"iron-ore":500}'`);
     await craft({ baseId: 'helmet', rarity: 'divine', count: 5 });
     await age(10000);
     const { report, character: after } = (await call('POST', '/api/hunts/claim', { cookie })).data;
@@ -902,21 +920,21 @@ describe('the Warsztat, step 2, through the API', () => {
       .bind(buildingId, level)
       .run();
 
-  test('Zwoje ochronne from level 25 of the profession: shards only, always made, kept for the Kowadło', async () => {
+  test('Zwoje ochronne from level 40 of the profession (0.8.3): shards only, always made, kept for the Kowadło', async () => {
     const locked = await craft({ scroll: true, count: 2 });
     assert.equal(locked.status, 403);
-    assert.equal(locked.data.error.message, 'Ukryte przez System do 25. poziomu Rzemiosła.');
+    assert.equal(locked.data.error.message, 'Ukryte przez System do 40. poziomu Rzemiosła.');
     const hidden = (await character()).professions.workshop.scroll;
     assert.deepEqual([hidden.hidden, hidden.owned, hidden.name], [true, 0, 'Zwój ochronny']);
 
-    await set(`professions = '{"crafting":{"level":25,"xp":0}}'`);
+    await set(`professions = '{"crafting":{"level":40,"xp":0}}'`);
     const { scroll } = (await character()).professions.workshop;
-    assert.deepEqual([scroll.part.name, scroll.parts, scroll.minutes], ['Okruchy kryształu', 2, 45.6]);
+    assert.deepEqual([scroll.part.name, scroll.parts, scroll.minutes], ['Okruchy kryształu', 2, 36.6]);
     const started = await craft({ scroll: true, count: 3 });
     assert.equal(started.status, 201);
     const { activity } = started.data.character;
-    assert.deepEqual([activity.base.name, activity.scroll, activity.count, activity.minutes], ['Zwój ochronny', true, 3, 137]);
-    await age(137);
+    assert.deepEqual([activity.base.name, activity.scroll, activity.count, activity.minutes], ['Zwój ochronny', true, 3, 110]);
+    await age(110);
     const { report, character: after } = (await call('POST', '/api/hunts/claim', { cookie })).data;
     assert.equal(report.made, 'Wykonano: 3 × Zwój ochronny.');
     assert.deepEqual([report.scrolls, report.items.length, report.failed, report.rarity], [3, 0, 0, null]);
@@ -928,7 +946,7 @@ describe('the Warsztat, step 2, through the API', () => {
   });
 
   test('a scroll order called back early keeps the scrolls done and gives back the shards for the rest', async () => {
-    await set(`professions = '{"crafting":{"level":25,"xp":0}}'`);
+    await set(`professions = '{"crafting":{"level":40,"xp":0}}'`);
     await craft({ scroll: true, count: 3 });
     await age(50);
     const { report, character: after } = (await call('POST', '/api/hunts/cancel', { cookie })).data;

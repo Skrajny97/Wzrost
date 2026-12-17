@@ -173,8 +173,10 @@ function goodLines(kind, inChest, own) {
   return [...lines.values()];
 }
 
-// The bag's item a gem is being set in stays in the bag (chestView).
+// The bag's item a gem is being set in stays in the bag (chestView), and
+// so does one bound to the character (#418).
 const busyItems = (chest) => new Set(chest.setting ?? []);
+const puttable = (chest, item) => !item.bound && !busyItems(chest).has(item.id);
 
 // `onBack` leads back to the camp's board.
 export function mountChest(container, onBack) {
@@ -272,7 +274,7 @@ export function mountChest(container, onBack) {
     const putting = marking?.tab === 'items' && marking.put;
     const busy = busyItems(chest);
     const bag = sortBag('items', character.bag);
-    const ready = bag.filter((item) => !busy.has(item.id));
+    const ready = bag.filter((item) => !busy.has(item.id) && !item.bound);
     const used = character.bagUsed ?? character.bag.length;
     const capacity = character.bagCapacity;
     const inChest = h(
@@ -309,7 +311,7 @@ export function mountChest(container, onBack) {
       character.bag.length === 0
         ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów.') })
         : [
-            putting ? h('p', { class: 'bag-note', text: t('Wybierz przedmioty do włożenia. Ponowny wybór odznacza przedmiot.') }) : putButtons('items', { all: 'items' }, room <= 0),
+            putting ? h('p', { class: 'bag-note', text: t('Wybierz przedmioty do włożenia. Ponowny wybór odznacza przedmiot.') }) : putButtons('items', { all: 'items' }, room <= 0 || ready.length === 0),
             h(
               'ul',
               { class: 'bag-grid chest-grid' },
@@ -1140,7 +1142,7 @@ export function mountChest(container, onBack) {
   function markable(character) {
     if (!chest || chest.locked || !character) return [];
     const { tab, put } = marking;
-    if (tab === 'items') return put ? character.bag.filter((item) => !busyItems(chest).has(item.id)).map((item) => item.id) : chest.items.map((item) => item.id);
+    if (tab === 'items') return put ? character.bag.filter((item) => puttable(chest, item)).map((item) => item.id) : chest.items.map((item) => item.id);
     if (put) return (ownGoods(character)[tab] ?? []).map(goodKey);
     return chest.goods.filter((good) => (tab === 'card' ? isCard(good) : good.kind === tab)).map(goodKey);
   }

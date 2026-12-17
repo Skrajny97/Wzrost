@@ -437,7 +437,10 @@ export function mountTrade(container, { backHash }) {
       count.textContent = t('Wybrane: {count} z {max}.', { count: picked.size, max: maxItems });
     };
     showCount();
-    const items = character.bag.map((item) => {
+    // Only the bag's items not bound to the character (#418).
+    const tradable = character.bag.filter((item) => !item.bound);
+    const bound = character.bag.length - tradable.length;
+    const items = tradable.map((item) => {
       const row = h(
         'button',
         {
@@ -494,8 +497,13 @@ export function mountTrade(container, { backHash }) {
       section(
         'item',
         t('Przedmioty z plecaka'),
-        character.bag.length,
-        character.bag.length === 0 ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów. Założonych nie wymienisz.') }) : [count, h('ul', { class: 'item-list' }, items)],
+        tradable.length,
+        character.bag.length === 0
+          ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów. Założonych nie wymienisz.') })
+          : [
+              bound > 0 && h('p', { class: 'muted', text: t('Przedmiotów przypisanych do postaci nie wymienisz.') }),
+              tradable.length > 0 && [count, h('ul', { class: 'item-list' }, items)],
+            ],
       ),
       herbs.length > 0 && section('herb', t('Zioła'), herbs.length, herbs.map((entry) => entry.element)),
       potions.length > 0 && section('potion', t('Mikstury'), potions.length, potions.map((entry) => entry.element)),

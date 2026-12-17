@@ -3105,6 +3105,11 @@
       "id": "0.8.2",
       "title": "Wersja 0.8.2",
       "body": "- Troje Towarzyszy idzie teraz pieszo w tym samym stroju co na portrecie i w siodle: łuczniczka ma kaptur na głowie i łuk na plecach, czarodziejka kremową suknię, a mag krótszą brodę.\n- Towarzysz w formie Kleryka, którego leczenie rani stwory albo którego ciosy leczą jego samego, robi to obok swojej postaci o połowę słabiej, tak jak mówi cecha jego formy. Dotąd jego własna postać liczyła się jak echo innego gracza, więc działało to czterokrotnie słabiej.\n- W Arenie drużynowej przywołańce Towarzysza w formie 4. albo 5. etapu walczą z pełną siłą, tak jak przywołańce postaci w tej formie. Dotąd były o 30% słabsze, jak u form od 1. do 3. etapu."
+    },
+    {
+      "id": "0.8.3",
+      "title": "Wersja 0.8.3",
+      "body": "- Przedmiot wykonany w Warsztacie albo w Szlifierni jest od razu przypisany do postaci, która go zrobiła: nie trafi do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii. Możesz go dalej sprzedać złomiarzowi, rozebrać, ulepszać i dać własnym Towarzyszom.\n- Przedmiot z wypraw, Wież, skrzyń, od kupców czy z Targowiska przypisuje się do postaci, gdy założy go ona albo jej Towarzysz. Do tego czasu możesz nim handlować jak dotąd. Przedmioty, które już masz, nie są przypisane, także te założone.\n- Tier XIII nie powstaje już w Warsztacie ani w Szlifierni: zdobędziesz go tylko z łupów. Zamówienia złożone wcześniej kończą się normalnie.\n- Wyprawy i Wieże częściej dają przedmioty epickie, legendarne, mityczne i boskie.\n- Rzemiosło dłużej dochodzi do rzadszych przedmiotów: epickie robi od 30. poziomu, legendarne od 50., mityczne od 80., a boskie od 120.\n- Zwój utrwalenia powstaje w Warsztacie od 20. poziomu Rzemiosła, a Zwój ochronny od 40."
     }
   ]
 }

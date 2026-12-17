@@ -329,11 +329,11 @@ describe('the Encyklopedia in the engine', () => {
 
   // Tier XIII (DECISIONS.md, „Tier XIII przedmiotów”): from class level 500
   // (the author, 3.12.2026). Since Prawia's lands (426–500) it drops from
-  // their last place, Perunowy Szczyt, and the Warsztat and the Szlifiernia
-  // make its patterns at the professions' last level, as the Tiers XI and XII
-  // since the World Tree's lands (1246 A). The potions and herbs keep their
-  // tiers by level (the materials have none since #295).
-  test('Tier XIII: its items from class level 500 with a set for every class and the accessories and its chest; it drops from Perunowy Szczyt, and the Warsztat and the Szlifiernia make it', () => {
+  // their last place, Perunowy Szczyt, and only drops: neither the Warsztat
+  // nor the Szlifiernia makes it (#418, the author 17.12.2026: „Tier XIII
+  // nie może być wytworzony w Rzemiośle ani Profesji innej”). The potions and
+  // herbs keep their tiers by level (the materials have none since #295).
+  test('Tier XIII: its items from class level 500 with a set for every class and the accessories and its chest; it drops from Perunowy Szczyt, and neither the Warsztat nor the Szlifiernia makes it (#418)', () => {
     const levels = { level: 500, classLevel: 500, professions: {} };
     const view = encyclopediaView({ discovered: {}, claimed: [], met: [], levels }, content);
     const [twelfth, thirteenth] = view.items.tiers.slice(-2);
@@ -361,15 +361,13 @@ describe('the Encyklopedia in the engine', () => {
       'Wyprawy: wypada od regionu Perunowy Szczyt (poz. 496–500).',
       'Dla klas: Wojownik, Wielki Inkwizytor, Pogromca Demonów, Mściciel Niebios, Miecz Niebios.',
       'Założysz od 500. poziomu klasy.',
-      'Warsztat: wzór od 200. poziomu Rzemiosła.',
     ]);
     assert.deepEqual(thirteenth.entries.find((entry) => entry.id === 'water-of-life').sources, [
       'Wyprawy: wypada od regionu Perunowy Szczyt (poz. 496–500).',
       'Dla każdej klasy.',
       'Założysz od 500. poziomu klasy.',
-      'Szlifiernia: wzór od 200. poziomu Jubilerstwa.',
     ]);
-    assert.ok(thirteenth.entries.every((entry) => entry.craft && entry.sources.some((line) => /^(Warsztat|Szlifiernia): wzór od 200\. poziomu /.test(line))));
+    assert.ok(thirteenth.entries.every((entry) => !entry.craft && !entry.sources.some((line) => /^(Warsztat|Szlifiernia)/.test(line))));
     // Tier XII still drops from its place: Zaklęty Dwór (246–250).
     assert.equal(twelfth.entries.find((entry) => entry.id === 'arkona-sword').sources[0], 'Wyprawy: wypada od regionu Zaklęty Dwór (poz. 246–250).');
     for (const tab of [view.potions, view.herbs, view.minerals]) assert.ok(tab.tiers.every((tier) => tier.name !== 'Tier XIII'));

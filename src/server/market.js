@@ -54,7 +54,7 @@ import {
   wearersOf,
   wearFromOf,
 } from '../engine/index.js';
-import { bagCapacityOf, bagItems, bagPlaces, characterView, itemPowers, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagItems, bagPlaces, characterView, itemPowers, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer, requireUnbound, UNBOUND } from './characters.js';
 import { content } from './content.js';
 import { assertion, atomically as atomicBatch, raced } from './atomic.js';
 import { featGains } from './achievements.js';
@@ -406,7 +406,8 @@ function knownGood(kind, key) {
 // author: "Niech przy wyborze czegoś do wystawienia na licytacji pokazuje za
 // ile dany przedmiot idzie u złomiarza"); and its cards of Talia Systemu
 // (`cards`, ownedCards in card-goods.js), each with whether a match running
-// now holds it (`busy`).
+// now holds it (`busy`). An item bound to the character (#418) never goes
+// up, so it is not on the list.
 function sellable(player, now, cards = []) {
   const { row } = player;
   const sellBonus = campBonus(campLevels(player.buildings, now, content()), 'sellPrice', content());
@@ -417,7 +418,9 @@ function sellable(player, now, cards = []) {
   // its star shows on the list.
   const favorites = favoriteIds(row);
   return {
-    items: bagItems(player).map((item) => ({ id: item.id, ...itemView(item, content(), { sellBonus }), ...(favorites.has(item.id) && { favorite: true }) })),
+    items: bagItems(player)
+      .filter((item) => !item.bound)
+      .map((item) => ({ id: item.id, ...itemView(item, content(), { sellBonus }), ...(favorites.has(item.id) && { favorite: true }) })),
     stacks: [
       ...STACKS.flatMap((kind) =>
         Object.entries(stacks[kind])
@@ -758,6 +761,8 @@ export async function listOffer(context) {
   const item = kind === 'item' ? player.items.find((one) => one.id === Number(body.itemId) && !one.equippedSlot) : null;
   requireOffRack(player, item);
   requireNotInSetting(player, item);
+  // An item bound to the character is not for sale to others (#418).
+  requireUnbound(item);
   const column = COLUMNS[kind];
   const key = typeof body.key === 'string' ? body.key : null;
   // A scroll is kept in a number column of its own (1061).
@@ -784,7 +789,7 @@ export async function listOffer(context) {
   const endsAt = now + hours * 3600000;
   const data = item ? JSON.stringify(Object.fromEntries(Object.entries(item).filter(([field]) => field !== 'id' && field !== 'equippedSlot'))) : null;
   const still = item
-    ? ['(SELECT COUNT(*) FROM items WHERE id = ? AND character_id = ? AND slot IS NULL) = 1', [item.id, row.id]]
+    ? [`(SELECT COUNT(*) FROM items WHERE id = ? AND character_id = ? AND slot IS NULL AND ${UNBOUND}) = 1`, [item.id, row.id]]
     : scroll
       ? [`(SELECT ${scroll} FROM characters WHERE id = ?) >= ?`, [row.id, count]]
       : [`COALESCE((SELECT json_extract(${column}, ?) FROM characters WHERE id = ?), 0) >= ?`, [jsonPath(key), row.id, count]];

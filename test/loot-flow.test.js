@@ -84,10 +84,15 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
     // author, 16.12.2026: „można trochę zwiększyć jednak częstotliwość
     // wypadania, dosłownie troszkę - rzadszych przedmiotów z wież”): the
     // Wieże's items 0.29 → 0.32 legendary or rarer a day, 0.054 → 0.060
-    // mythic or divine; 0.3 and 0.06 before it.
+    // mythic or divine; 0.3 and 0.06 before it. Since 0.8.3 (#446, the
+    // author, 17.12.2026: „zwiększysz trochę drop przedmiotów
+    // ekwipowalnych rzadszych z wypraw i Wież”) legendary and rarer items
+    // weigh 1.5 times more on trips and in the Wieże: at 60 0.139 → 0.193
+    // legendary or rarer a day and 0.014 → 0.020 mythic or divine, at 150
+    // 0.318 → 0.432 and 0.060 → 0.081; 0.15, 0.015, 0.33 and 0.066 before it.
     const bounds = {
-      60: { materials: 3, share: 0.04, mythic: 0.5, items: 0.15, mythicItems: 0.015 },
-      150: { materials: 4.75, share: 0.05, mythic: 2, items: 0.33, mythicItems: 0.066 },
+      60: { materials: 3, share: 0.04, mythic: 0.5, items: 0.2, mythicItems: 0.021 },
+      150: { materials: 4.75, share: 0.05, mythic: 2, items: 0.45, mythicItems: 0.085 },
     };
     for (const [level, bound] of Object.entries(bounds)) {
       const { materials, items } = flows[level].total;

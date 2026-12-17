@@ -38,7 +38,8 @@ import { madeWhere, metNames, professionLastLevel } from './workshop.js';
 export const jewelBases = (content) => content.bases.filter((/** @type {Base} */ base) => content.jewelcrafting.ores[base.slot] && jewelPatternMade(base, content));
 
 // Whether the Szlifiernia makes a jewel's pattern at all, as in the Warsztat
-// (patternMade in workshop.js): not above patternsUpTo.
+// (patternMade in workshop.js): not above patternsUpTo, so never of Tier
+// XIII (#418).
 /**
  * @param {Base} base
  * @param {Content} content
@@ -227,7 +228,8 @@ export function jewelMaxCount(rarityId, level, content) {
 // each came out and, if so, the item, of the gem's rarity at the order's
 // level (the character's, or one chosen lower, 13.12.2026), with affixes
 // named by the creatures met. An order stopped early keeps the draws of
-// the jewels it made.
+// the jewels it made. A made jewel is bound to the character that made it,
+// as the Warsztat's items (`bound`, #418, craftItems in workshop.js).
 /**
  * @param {{ baseId: string, rarityId: string, count: number, level: number, professionLevel: number, met?: string[], seed: string, luck?: number }} order
  * @param {Content} content
@@ -245,7 +247,7 @@ export function craftJewels({ baseId, rarityId, count, level, professionLevel, m
     // above, drawn only with some, so the jewels without it come as ever.
     const lucky = made && luck > 0 && rng.chance(luck);
     const rarity = lucky ? content.rarities[Math.min(content.rarities.length - 1, content.rarities.findIndex((/** @type {{ id: string }} */ one) => one.id === rarityId) + 1)].id : rarityId;
-    results.push(made ? { made, item: generateItem({ baseId, level, rarityId: rarity, area }, rng, content) } : { made });
+    results.push(made ? { made, item: { ...generateItem({ baseId, level, rarityId: rarity, area }, rng, content), bound: true } } : { made });
   }
   return results;
 }

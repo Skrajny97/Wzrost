@@ -31,7 +31,9 @@ import { say } from './text.js';
 // Whether the workshop makes a base's pattern at all: not of a class level
 // above patternsUpTo, a Tier that only drops until its lands come (1086.0 A:
 // Tier X from class level 200), which neither the profession's level nor
-// taking such an item apart opens.
+// taking such an item apart opens. Tier XIII (class level 500) only drops,
+// for good (#418, the author 17.12.2026: „Tier XIII nie może być wytworzony
+// w Rzemiośle ani Profesji innej”): patternsUpTo stays at 250.
 /**
  * @param {Base} base
  * @param {Content} content
@@ -410,7 +412,10 @@ function rollCraftUpgrade(level, rng, content) {
 // upgrade it came with (`crafted`) for the scrapper's price and the Stół
 // rozbiórki. An order stopped early keeps the draws of the items it made.
 // `luck`: the Bractwo Kowali's extra chance of one rarity up, kept with the
-// order when it was given (590).
+// order when it was given (590). A made item is bound to the character that
+// made it (`bound`, #418, the author 17.12.2026: „każdy przedmiot
+// ekwipowalny wytworzony w Profesji będzie przypisany do danej postaci”):
+// it never goes to another, by the Wymiana, the Targowisko or a chest.
 /**
  * @param {{ baseId: string, rarityId: string, count: number, level: number, professionLevel: number, met?: string[], seed: string | number, luck?: number }} order
  * @param {Content} content
@@ -431,7 +436,7 @@ export function craftItems({ baseId, rarityId, count, level, professionLevel, me
     }
     const item = generateItem({ baseId, level, rarityId: luckyRarity(rarityId, professionLevel, rng, content, luck), area }, rng, content);
     const upgrade = rollCraftUpgrade(professionLevel, rng, content);
-    results.push({ made, item: { ...item, ...(upgrade > 0 && { upgrade }), crafted: { parts, rarity: rarityId, upgrade } } });
+    results.push({ made, item: { ...item, ...(upgrade > 0 && { upgrade }), crafted: { parts, rarity: rarityId, upgrade }, bound: true } });
   }
   return results;
 }

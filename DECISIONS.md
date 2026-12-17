@@ -3386,6 +3386,44 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Rzadsze przedmioty częściej, wyższe progi Rzemiosła i zwojów (#446, 17.12.2026, od 0.8.3)
+
+Autor: „gdy zrobisz już 418 to zwiększysz trochę drop przedmiotów ekwipowalnycy rzadszych z wypraw i Wież a zwiększysz poziomy na jakie trzeba wbić Rzemiosło by robić konkretnej rzadkości przedmioty, tak by nowa rzadkość była z początku szybciej zdobywana ale boska nawet na 120 albo 140 poziomie Rzemiosła. Dodatkowo zwiększysz poziomy od których można tworzyć zwoje utrwalenia i ochronne na odpowiednio 20 i 40 poziom Rzemiosła”. Wchodzi razem z przypisaniem przedmiotów do postaci (#418): wytworzonego przedmiotu nie da się już oddać innej postaci, więc rzadsze przedmioty trochę częściej przychodzą z wypraw i Wież, a Rzemiosło dochodzi do nich dłużej.
+
+1. **Wyprawy.** Wagi rzadkości losowych przedmiotów z wypraw (`dropWeight` w `data/rarities.json`: walki, skrzynie po elitach, zdarzenia): epicka ×1,25 (16 → 20), legendarna i rzadsze ×1,5 (legendarna 3 → 4,5, mityczna 0,5 → 0,75, boska 0,1 → 0,15). Zwykła (700), rzadka (220) i unikatowa (60) bez zmian.
+2. **Wieże.** W tabeli rzadkości przedmiotów z pięter (`loot.items` w `data/towers.json`) na każdym progu pięter epicka ×1,25, a legendarna i rzadsze ×1,5; rzadka traci tyle, ile one zyskały, żeby suma została 100. Od 1. piętra: rzadka 60 → 57,375, epicka 9,5 → 11,875, legendarna 0,5 → 0,75. Od 351. piętra: rzadka 44 → 36,375, epicka 19,5 → 24,375, legendarna 4,2 → 6,3, mityczna 1 → 1,5, boska 0,3 → 0,45. Szansa na przedmiot z piętra bez zmian. Od 701. piętra unikatowych jest w tabeli więcej niż rzadkich, a od 1001. epickich trochę więcej niż unikatowych; to piętra daleko ponad dzisiejszymi poziomami.
+3. **Czemu epicka tylko ×1,25.** Przy ×1,5 na 400. poziomie epickich przedmiotów na dzień wychodziło więcej niż unikatowych (3,67 do 3,61), a piramida rzadkości z 0.5.89 (każda rzadkość rzadsza od niższej) by się odwróciła. Przy ×1,25 zostaje: 3,67 unikatowych do 3,32 epickich.
+4. **Bez zmian:** pewne przedmioty z pięter z elitami i czempionami w Wieżach (`floorItems`) oraz przedmioty z nagród czempionów, Bossa Świata i gildii (`balance.rewards.championItems`).
+5. **Ile to daje** (`node tools/loot-flow.mjs`, średnio przedmiotów na dzień ze wszystkich źródeł, przed → po):
+
+    | Poziom | Epickie | Legendarne | Mityczne | Boskie |
+    |---|---|---|---|---|
+    | 60 | 2,54 → 2,75 | 0,125 → 0,173 | 0,012 → 0,017 | 0,002 → 0,003 |
+    | 150 | 2,74 → 2,99 | 0,258 → 0,351 | 0,050 → 0,067 | 0,010 → 0,013 |
+    | 250 | 2,79 → 3,05 | 0,380 → 0,499 | 0,082 → 0,106 | 0,021 → 0,027 |
+    | 400 | 2,99 → 3,32 | 0,528 → 0,697 | 0,133 → 0,172 | 0,038 → 0,049 |
+
+    Wzrost jest mniejszy niż same wagi, bo pewne przedmioty z pięter i nagrody czempionów zostają takie same. Granice „do 150. poziomu legendarne i rzadsze są rzadkie” w `test/loot-flow.test.js` rosną razem z tą zmianą (na 60. poziomie 0,15 → 0,2 legendarnych lub rzadszych przedmiotów na dzień, na 150. 0,33 → 0,45).
+6. **Progi Rzemiosła** (`workshop.rarities` w `data/professions.json`): zwykła od 1., rzadka od 5. i unikatowa od 15. poziomu jak dotąd, epicka od 30. (było 25.), legendarna od 50. (było 40.), mityczna od 80. (było 60.), boska od 120. (było 80.). Odstępy między progami rosną (4, 10, 15, 20, 30 i 40 poziomów), więc pierwsze rzadkości przychodzą szybko, a boska dopiero na 120. poziomie, na dolnej granicy tego, co podał autor. Jubilerstwo bez zmian, bo tam rzadkość klejnotu wynika z kamienia, a nie z poziomu. Ulepszenia w Warsztacie bez zmian.
+7. **Zwoje:** Zwój utrwalenia od 20. poziomu Rzemiosła (było 10.), Zwój ochronny od 40. (było 25.). Zrobione już zwoje zostają i działają na Kowadle jak dotąd.
+8. **Postacie ponad starymi progami.** Postać, która ma np. 25.–29. poziom Rzemiosła, nie zamówi epickich przedmiotów aż do 30. poziomu; tak samo przy pozostałych progach i zwojach. Zamówienia złożone przed 0.8.3 kończą się normalnie, bo próg sprawdza się tylko przy zamawianiu.
+9. **Testy:** zmienione `test/workshop.test.js`, `test/steady-scroll.test.js`, `test/towers.test.js` i `test/loot-flow.test.js`.
+
+## Przedmioty przypisane do postaci i Tier XIII tylko z łupów (#418, 17.12.2026, od 0.8.3)
+
+Autor (17.12.2026), po propozycji gracza z Discorda o zamierającym Targowisku i wytwarzaniu przedmiotów na kilku kontach: „Niech każdy przedmiot ekwipowalny wytworzony w Profesji będzie przypisany do danej postaci nawet nie konta. Do tego Tier XIII nie może być wytworzony w Rzemiośle ani Profesji innej. Do tego przedmiot z wypraw czy innych skrzyń niech tak samo przypisuje się do postaci po założeniu.”
+
+1. **Co jest przypisane.** Przedmiot wytworzony w Warsztacie (Rzemiosło) albo w Szlifierni (Jubilerstwo) jest przypisany do postaci, która go wytworzyła, od razu (`bound` w danych przedmiotu, `craftItems` i `craftJewels`). Każdy inny przedmiot (z wypraw, Wież, skrzyń, od kupców, z Targowiska i Wymiany) przypisuje się, gdy postać go założy: sama, zestawem ze Zbrojowni, gdy łup zakłada się sam po walce, albo na Towarzysza. Startowy ekwipunek Towarzysza jest przypisany od razu, bo Towarzysz go nosi.
+2. **Co znaczy przypisany.** Taki przedmiot nie trafi do Wymiany, na Targowisko, do Skrzyni Konta ani do Skrzyni Gildii. Serwer odmawia z komunikatem „Ten przedmiot jest przypisany do postaci i nie może jej opuścić.”, także gdy ktoś ominie przyciski gry. Wolno go dalej: sprzedać złomiarzowi, rozebrać na Stole rozbiórki, wyrzucić, odłożyć do Przechowalni, dać własnym Towarzyszom, ulepszać, zaklinać, oprawiać i przekuwać. Przypisanie zostaje po każdej z tych zmian i po zdjęciu przedmiotu.
+3. **Co widać w grze.**
+    - Karta przedmiotu: „Przypisany do postaci: nie trafi do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.”
+    - Karta przedmiotu w plecaku, który postać może założyć, a który nie jest jeszcze przypisany: „Po założeniu przypisze się do postaci: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.”
+    - Przypisanych przedmiotów nie ma na liście „Wystaw” Targowiska ani w ofercie Wymiany (tam linia „Przedmiotów przypisanych do postaci nie wymienisz.”). Na ich karcie nie ma przycisków „Wystaw na Targowisku” i „Włóż do Skrzyni Konta”.
+    - Skrzynia Konta nie daje ich zaznaczyć, a „Włóż wszystko” je pomija. W Skrzyni Gildii mają znaczek „Przypisany do postaci” i wyszarzone „Włóż”.
+4. **Bez przypisywania wstecz.** Przedmioty sprzed 0.8.3 nie są przypisane, także wytworzone wcześniej i te, które postać ma na sobie. Założony przedmiot przypisze się, gdy postać założy go ponownie. To najprostsze i nie zabiera graczom niczego, co już mają.
+5. **Tier XIII tylko wypada.** Warsztat i Szlifiernia mają wzory do Tieru XII włącznie (`patternsUpTo` 250 w `data/professions.json`). Do 0.8.2 wzory Tieru XIII otwierały się na 200. poziomie Rzemiosła i Jubilerstwa albo po rozebraniu takiego przedmiotu. Teraz żaden poziom ich nie otwiera, rozebranie nie uczy wzoru, a wzór poznany wcześniej przez rozebranie przestaje działać. Zamówienie Tieru XIII złożone przed 0.8.3 kończy się normalnie, a jego przedmioty są przypisane do postaci. Encyklopedia przy przedmiotach Tieru XIII nie pokazuje już wzoru ani drogi do Warsztatu czy Szlifierni.
+6. **Testy:** `test/item-binding.test.js` oraz zmienione `test/workshop.test.js`, `test/mining.test.js`, `test/encyclopedia.test.js`, `test/bag-chest-page.test.js`, `test/guild-chest.test.js`, `test/market-bag-page.test.js` i `test/review-towers-crafting.test.js`.
+
 ## Umiejętności Towarzyszy jak umiejętności postaci (#416, 17.12.2026, od 0.8.2)
 
 Autor (16.12.2026): „to z umiejetnosciami oceniłem i tyczy sie wszystkich umiejetnosci takze tych towarzyszy bo tam podobne bledy są i leczenie marnowane”. Towarzysz walczy formą wyznaczoną przez swoją pierwszą wylosowaną umiejętność (896 A), a od 1287 B tymi samymi umiejętnościami i wzorami co postać (`companionCombatant` woła `playerCombatant`), więc zmiany z 0.7.90 (#414) działają u Towarzyszy tak samo jak u postaci. Przegląd znalazł dwa błędy, które dotyczyły tylko Towarzyszy:
@@ -3394,6 +3432,10 @@ Autor (16.12.2026): „to z umiejetnosciami oceniłem i tyczy sie wszystkich umi
 2. **Leczenie razi i Ciosy leczą obok własnej postaci.** Ta cecha form Kleryka działa obok towarzyszy w połowie, a obok ech innych graczy w ćwierci (`balance.json` `combat.soloShare`). Towarzysz w takiej formie liczył własną postać jako echo innego gracza, więc działała u niego tylko w ćwierci. Teraz własna postać Towarzysza się nie liczy: obok niej działa w połowie, a gdy obok jest echo innego gracza (Przymierze, Wieża Przymierzy), w ćwierci, tak jak u postaci.
 3. **Leczenie bez zmian.** Pomiar 4-godzinnych wypraw z Towarzyszami każdej formy (poziomy od 30 do 430, po 75 wypraw): część leczenia, która przepada, jest taka jak u postaci po 0.7.90 albo mniejsza (Psalm ok. 37%, chóry od 66% do 84%, rzadko rzucane wielkie leczenia od 77% do 83%), a powody są te same i zostają z decyzji 0.7.90: chóry z obrażeniami śpiewają w swoim czasie, a wielkie leczenia leczą od razu. Umiejętności, które w łatwych walkach nie ruszyły ani razu, czekają na rany (Odnowa, Cudowne uzdrowienie, Odwrócenie losu, tarcze z progiem HP) albo działają same od początku walki (płaszcze, wzmocnienia, riposta, harmonia).
 4. **Zostaje z wcześniejszych decyzji:** Towarzysz zaczyna każdą walkę z pełną maną (1220 B) i bez mikstur, jego wzmocnienie (`companionBoost`) nie podnosi części liczonych od many, Samotność u Towarzysza nie działa, bo nigdy nie walczy sam, a jego forma wynika z pierwszej wylosowanej umiejętności (896 A).
+
+## Cztery chody Towarzyszy przyjęte, do gry razem z ewolucjami (2196–2199, 17.12.2026)
+
+Przyjęte, każdy w wersji 2: Łucznik, mężczyzna (2196), Kleryk, kobieta (2197), Kleryk, mężczyzna (2198) i Cień, mężczyzna (2199). Arkusze czekają w `art/references/companions/walks-accepted/` i trafią do gry (`src/client/art/companion-walkers/`) jednym wdrożeniem razem z całą grafiką ewolucji Towarzyszy (#371: jeźdźcy, chody i wersje kobiece wszystkich form), bo autor: „ale pamiętaj że Ty musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy i wdrożyć wszystkie na raz” (17.12.2026).
 
 ## Trzy chody Towarzyszy w grze, cztery od nowa (2189–2195, 17.12.2026, od 0.8.2)
 
@@ -3406,15 +3448,6 @@ Wybór 2186 B: chody siedmiu Towarzyszy rysuję od nowa, żeby wyglądały jak i
 1. **Nowe klatki startowe** (`art/references/walks/start/companion-*.png`) rysuje PixelLab z portretów Towarzyszy i szarego manekina; opisy postaci w `art/prompts.json` i `art/walks.json` mówią to, co widać na portretach.
 2. **Puste dłonie.** W 14 pierwszych szkicach animacji (po dwa na Towarzysza) łuki, laski i sztylet przeskakiwały między dłońmi albo znikały w części klatek, tak jak łuk w starym chodzie Łuczniczki. Chody Towarzyszy idą więc za zasadą przyjętych chodów trzecich form: puste dłonie, łuk z kołczanem na plecach, a laski i sztylet zostają na portretach i w walce. Klatki startowe z pustymi dłońmi powstają z bocznych klatek z łukiem albo laską, portretów i manekina.
 3. **Do gry** chody trafiają dopiero po akceptacji filmów na stronie ocen.
-
-## Na później: po #418 rzadsze przedmioty częściej i wyższe progi Rzemiosła (17.12.2026)
-
-Autor: „gdy zrobisz już 418 to zwiększysz trochę drop przedmiotów ekwipowalnycy rzadszych z wypraw i Wież a zwiększysz poziomy na jakie trzeba wbić Rzemiosło by robić konkretnej rzadkości przedmioty, tak by nowa rzadkość była z początku szybciej zdobywana ale boska nawet na 120 albo 140 poziomie Rzemiosła. Dodatkowo zwiększysz poziomy od których można tworzyć zwoje utrwalenia i ochronne na odpowiednio 20 i 40 poziom Rzemiosła”.
-
-1. **Kiedy:** zaraz po #418 (przedmioty przypisane do postaci).
-2. **Wyprawy i Wieże** dają trochę częściej rzadsze przedmioty do założenia.
-3. **Progi Rzemiosła dla rzadkości** rosną: kolejne rzadkości przychodzą z początku szybko, a boska dopiero około 120.–140. poziomu Rzemiosła.
-4. **Zwoje:** zwoje utrwalenia od 20., a ochronne od 40. poziomu Rzemiosła.
 
 ## Podgląd „Co możesz…” w każdej Profesji (#445, 17.12.2026, od 0.8.1)
 

@@ -133,7 +133,8 @@ describe("the code review: the bag's moves", () => {
   // exploration's report, sameVersion in atomic.js) asks for a retry
   // instead of selling, wearing or giving back what is no longer there.
   // "Załóż", "Zdejmij", the Skrzynia Konta's "Włóż" and "Wyjmij" and
-  // "Wyrzuć" of an item without a gem did not move it.
+  // "Wyrzuć" of an item without a gem did not move it. „Załóż” binds the
+  // sword to the character (#418), so the Skrzynia Konta takes another item.
   test('putting on, taking off, the Skrzynia Konta and throwing away move the character\'s version', async () => {
     const { cookie } = await signUp('nosiciel');
     await call('POST', '/api/character', { cookie, body: { name: 'Nosiciel', classId: 'warrior', appearance: 'male' } });
@@ -144,6 +145,7 @@ describe("the code review: the bag's moves", () => {
       (await database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)').bind(id, JSON.stringify(generateItem({ baseId: 'sword', level: 5, rarityId: 'common' }, createRng(seed), content))).run()).meta.last_row_id;
     const sword = await insert('nosiciel-1');
     const other = await insert('nosiciel-2');
+    const boxed = await insert('nosiciel-3');
     const version = async () => (await database.prepare('SELECT version FROM characters WHERE id = ?').bind(id).first()).version;
     const moved = [];
     const step = async (name, action) => {
@@ -154,9 +156,9 @@ describe("the code review: the bag's moves", () => {
     };
     await step('Załóż', () => call('POST', `/api/items/${sword}/equip`, { cookie }));
     await step('Zdejmij', () => call('POST', `/api/items/${sword}/unequip`, { cookie }));
-    await step('Włóż do Skrzyni Konta', () => call('POST', '/api/chest/put', { cookie, body: { itemId: sword } }));
-    const [boxed] = (await call('GET', '/api/chest', { cookie })).data.chest.items;
-    await step('Wyjmij ze Skrzyni Konta', () => call('POST', '/api/chest/take', { cookie, body: { id: boxed.id } }));
+    await step('Włóż do Skrzyni Konta', () => call('POST', '/api/chest/put', { cookie, body: { itemId: boxed } }));
+    const [kept] = (await call('GET', '/api/chest', { cookie })).data.chest.items;
+    await step('Wyjmij ze Skrzyni Konta', () => call('POST', '/api/chest/take', { cookie, body: { id: kept.id } }));
     await step('Wyrzuć', () => call('POST', `/api/items/${other}/discard`, { cookie }));
     assert.deepEqual(moved, [], `these left the version as it was: ${moved.join(', ')}`);
   });

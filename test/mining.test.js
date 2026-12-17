@@ -28,6 +28,7 @@ import {
   jewelOres,
   jewelPatternFrom,
   jewelPatternLevel,
+  jewelPatternMade,
   jewelReport,
   knownGems,
   knownJewelPatterns,
@@ -209,7 +210,7 @@ describe('Górnictwo in the engine', () => {
     );
   });
 
-  test('the Encyklopedia: every jewel stands in the Tier its Szlifiernia pattern opens at, and says so; those of Tiers XI, XII and XIII in their own, open at the profession\'s last level (1246 A)', () => {
+  test('the Encyklopedia: every jewel stands in the Tier its Szlifiernia pattern opens at, and says so; those of Tiers XI and XII in their own, open at the profession\'s last level (1246 A), and those of Tier XIII only drop (#418)', () => {
     const { items } = encyclopediaView({ discovered: {}, claimed: [], met: [] }, content);
     const tierOf = new Map(items.tiers.flatMap((tier) => tier.entries.map((entry) => [entry.id, tier])));
     const rows = jewelBases(content).map((base) => {
@@ -230,7 +231,6 @@ describe('Górnictwo in the engine', () => {
       ['Naszyjnik Rzepichy', 'Tier X', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
       ['Naszyjnik Syrenki', 'Tier XI', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
       ['Naszyjnik Dzidzileli', 'Tier XII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Naszyjnik Świtezianki', 'Tier XIII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
       ['Pierścień', 'Tier I', 'Dodatki', 'Szlifiernia: wzór od 1. poziomu Jubilerstwa.'],
       ['Sygnet', 'Tier II', 'Dodatki', 'Szlifiernia: wzór od 10. poziomu Jubilerstwa.'],
       ['Obrączka', 'Tier III', 'Dodatki', 'Szlifiernia: wzór od 25. poziomu Jubilerstwa.'],
@@ -243,7 +243,6 @@ describe('Górnictwo in the engine', () => {
       ['Pierścień Bony', 'Tier X', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
       ['Pierścień Barbary', 'Tier XI', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
       ['Pierścień Króla Węży', 'Tier XII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Pierścień Halszki', 'Tier XIII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
       ['Talizman', 'Tier I', 'Dodatki', 'Szlifiernia: wzór od 1. poziomu Jubilerstwa.'],
       ['Otoczak', 'Tier II', 'Dodatki', 'Szlifiernia: wzór od 10. poziomu Jubilerstwa.'],
       ['Kieł', 'Tier III', 'Dodatki', 'Szlifiernia: wzór od 25. poziomu Jubilerstwa.'],
@@ -256,14 +255,18 @@ describe('Górnictwo in the engine', () => {
       ['Złota kaczka', 'Tier X', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
       ['Złote jabłko', 'Tier XI', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
       ['Piorunowa strzałka', 'Tier XII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
-      ['Żywa woda', 'Tier XIII', 'Dodatki', 'Szlifiernia: wzór od 200. poziomu Jubilerstwa.'],
     ]);
     // The jewels of Tiers XI and XII stand in their Tiers, with a pattern of
     // the Szlifiernia at the profession's last level since the World Tree's
-    // lands came (1246 A), and those of Tier XIII since Prawia's.
-    for (const [id, tier] of [['syrenka-necklace', 'Tier XI'], ['barbara-ring', 'Tier XI'], ['golden-apple', 'Tier XI'], ['dzidzilela-necklace', 'Tier XII'], ['snake-king-ring', 'Tier XII'], ['thunderstone', 'Tier XII'], ['switezianka-necklace', 'Tier XIII'], ['halszka-ring', 'Tier XIII'], ['water-of-life', 'Tier XIII']]) {
+    // lands came (1246 A); those of Tier XIII stand in theirs with no
+    // pattern: they only drop (#418).
+    for (const [id, tier] of [['syrenka-necklace', 'Tier XI'], ['barbara-ring', 'Tier XI'], ['golden-apple', 'Tier XI'], ['dzidzilela-necklace', 'Tier XII'], ['snake-king-ring', 'Tier XII'], ['thunderstone', 'Tier XII']]) {
       assert.equal(tierOf.get(id).name, tier, id);
       assert.ok(tierOf.get(id).entries.find((entry) => entry.id === id).sources.includes('Szlifiernia: wzór od 200. poziomu Jubilerstwa.'), id);
+    }
+    for (const id of ['switezianka-necklace', 'halszka-ring', 'water-of-life']) {
+      assert.equal(tierOf.get(id).name, 'Tier XIII', id);
+      assert.ok(!tierOf.get(id).entries.find((entry) => entry.id === id).sources.some((line) => line.startsWith('Szlifiernia')), id);
     }
     // A jewel's card names the same Tier, and no Warsztat base says Szlifiernia.
     for (const base of jewelBases(content)) {
@@ -337,7 +340,7 @@ describe('Jubilerstwo in the engine', () => {
     }
   });
 
-  test('rings, amulets and talismans, the first of each family at once and the later ones from 10, 25, 50, 75, 100, 125, 150, 175 and 200 (Tiers X to XIII); the Warsztat makes none of them', () => {
+  test('rings, amulets and talismans, the first of each family at once and the later ones from 10, 25, 50, 75, 100, 125, 150, 175 and 200 (Tiers X to XII, while Tier XIII only drops); the Warsztat makes none of them', () => {
     assert.deepEqual(knownJewelPatterns(1, [], content).map((base) => base.id), ['amulet', 'ring', 'talisman']);
     assert.equal(knownJewelPatterns(10, [], content).length, 6);
     assert.ok(knownJewelPatterns(25, [], content).some((base) => base.id === 'band-ring'));
@@ -384,26 +387,35 @@ describe('Jubilerstwo in the engine', () => {
     assert.deepEqual([at175.length, ['jurata-necklace', 'kinga-ring', 'golden-horn'].every((id) => at175.includes(id))], [27, true]);
     // Tier X (1086) at the 200th since Nawia's lands came (1086.0 A: until
     // the lands from level 276 its jewels only dropped), or earlier when
-    // taken apart; Tiers XI, XII and XIII open there too (below), 3 each.
+    // taken apart; Tiers XI and XII open there too (below), 3 each, and
+    // Tier XIII never (#418).
     assert.equal(knownJewelPatterns(199, [], content).length, 27);
     const at200 = knownJewelPatterns(200, [], content).map((base) => base.id);
-    assert.deepEqual([at200.length, ['rzepicha-necklace', 'bona-ring', 'golden-duck'].every((id) => at200.includes(id))], [30 + 3 * 3, true]);
+    assert.deepEqual([at200.length, ['rzepicha-necklace', 'bona-ring', 'golden-duck'].every((id) => at200.includes(id))], [30 + 2 * 3, true]);
     assert.ok(knownJewelPatterns(199, ['rzepicha-necklace'], content).some((base) => base.id === 'rzepicha-necklace'));
     assert.equal(jewelPatternFrom({ base: 'rzepicha-necklace' }, [], content), 'rzepicha-necklace');
     // Tiers XI and XII (DECISIONS.md, „Tiery XI i XII przedmiotów”, 1246 A)
-    // since the World Tree's lands came, and Tier XIII since Prawia's: of
-    // class levels 225, 250 and 500, past the profession's last level, so
-    // they open at that last level, the 200th, with Tier X, or earlier when
-    // taken apart.
+    // since the World Tree's lands came: of class levels 225 and 250, past
+    // the profession's last level, so they open at that last level, the
+    // 200th, with Tier X, or earlier when taken apart.
     const last = content.professionsById[content.jewelcrafting.profession].maxLevel;
     assert.deepEqual(
-      ['barbara-ring', 'thunderstone', 'halszka-ring'].map((id) => jewelPatternLevel(content.basesById[id], content)),
-      [last, last, last],
+      ['barbara-ring', 'thunderstone'].map((id) => jewelPatternLevel(content.basesById[id], content)),
+      [last, last],
     );
     const atLast = knownJewelPatterns(last, [], content).map((base) => base.id);
-    const tiers = ['syrenka-necklace', 'barbara-ring', 'golden-apple', 'dzidzilela-necklace', 'snake-king-ring', 'thunderstone', 'switezianka-necklace', 'halszka-ring', 'water-of-life'];
-    assert.deepEqual([atLast.length, tiers.every((id) => atLast.includes(id))], [36 + 3, true]);
-    for (const id of ['barbara-ring', 'snake-king-ring', 'halszka-ring']) {
+    const tiers = ['syrenka-necklace', 'barbara-ring', 'golden-apple', 'dzidzilela-necklace', 'snake-king-ring', 'thunderstone'];
+    assert.deepEqual([atLast.length, tiers.every((id) => atLast.includes(id))], [36, true]);
+    // Tier XIII (class level 500) only drops (#418, the author 17.12.2026:
+    // „Tier XIII nie może być wytworzony w Rzemiośle ani Profesji innej”):
+    // no level opens its patterns, and taking one apart teaches none, nor
+    // does one learned before 0.8.3 count.
+    for (const id of ['switezianka-necklace', 'halszka-ring', 'water-of-life']) {
+      assert.equal(jewelPatternMade(content.basesById[id], content), false, id);
+      assert.equal(jewelPatternFrom({ base: id }, [], content), null, id);
+      assert.ok(!knownJewelPatterns(last, [id], content).some((base) => base.id === id), id);
+    }
+    for (const id of ['barbara-ring', 'snake-king-ring']) {
       assert.equal(jewelPatternFrom({ base: id }, [], content), id);
       assert.equal(jewelPatternFrom({ base: id }, [id], content), null);
       assert.ok(knownJewelPatterns(60, [id], content).some((base) => base.id === id), id);

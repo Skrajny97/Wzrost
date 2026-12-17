@@ -82,10 +82,12 @@ test("a bag item's card puts it in the Skrzynia Konta: the sheet closes and the 
   await settled();
   const button = chestButton();
   assert.ok(button, 'Włóż do Skrzyni Konta');
-  // Over the row of "Wyrzuć" and "Załóż".
+  // Over the row of "Wyrzuć" and "Załóż", with only the line on binding
+  // between: the amulet binds to the character once put on (#418).
   const body = dialog.children[0].children;
   const at = (node) => body.findIndex((one) => one === node || one.contains(node));
-  assert.equal(at(button) + 1, at(buttonNamed('Wyrzuć')));
+  assert.equal(at(button) + 2, at(buttonNamed('Wyrzuć')));
+  assert.equal(body[at(button) + 1].textContent, 'Po założeniu przypisze się do postaci: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.');
   button.click();
   await settled();
   assert.deepEqual(
@@ -117,5 +119,16 @@ test('no button below the chest\'s level, on a worn item, on a report\'s copy, n
   itemSheet(AMULET, { equipped: false, chest: false });
   await settled();
   assert.equal(chestButton(), undefined);
+
+  // Nor on an item bound to the character (#418), whose card says so, with
+  // no "Wystaw na Targowisku" either and no line on binding before „Załóż”.
+  itemSheet({ ...AMULET, bound: true }, { equipped: false });
+  await settled();
+  assert.equal(chestButton(), undefined);
+  assert.equal(buttonNamed('Wystaw na Targowisku'), undefined);
+  assert.ok(buttonNamed('Wyrzuć'));
+  const lines = dialog.find((node) => node.tagName === 'LI' || node.tagName === 'P').map((node) => node.textContent);
+  assert.ok(lines.includes('Przypisany do postaci: nie trafi do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.'), lines.join(' | '));
+  assert.ok(!lines.some((line) => line.startsWith('Po założeniu przypisze się')), lines.join(' | '));
   assert.equal(sent.filter((one) => one.path === '/api/chest/put').length, 0);
 });

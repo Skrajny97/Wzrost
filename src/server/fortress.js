@@ -31,7 +31,7 @@ import {
 } from '../engine/index.js';
 import { content } from './content.js';
 import { fortressOn } from './features.js';
-import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, gearSetsOf, loadPlayer, requireNotExploring, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, gearSetsOf, loadPlayer, requireNotExploring, requirePlayer, WEAR_ITEM } from './characters.js';
 import { herbsOf } from './professions-view.js';
 import { atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
@@ -245,7 +245,7 @@ export async function wearGearSet(context) {
   await atomically(db, [
     sameVersion(db, row),
     db.prepare('UPDATE items SET slot = NULL WHERE character_id = ? AND slot IS NOT NULL').bind(row.id),
-    ...wear.map((item) => db.prepare('UPDATE items SET slot = ? WHERE id = ? AND character_id = ?').bind(item.slot, item.id, row.id)),
+    ...wear.map((item) => db.prepare(WEAR_ITEM).bind(item.slot, item.id, row.id)),
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
   ]);
   return json({ character: characterView(await loadPlayer(db, session.userId), now) });

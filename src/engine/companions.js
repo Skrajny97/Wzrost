@@ -240,7 +240,8 @@ export function trackerMaterials(character, companions, content) {
 
 // The gear a candidate comes with (question 108 B for the start; the
 // player's items later): a common weapon of its class and the class's body
-// armour, both at its level (its character's, 1287 B).
+// armour, both at its level (its character's, 1287 B), bound to the
+// character as all a companion wears (#418).
 /**
  * @param {string} classId
  * @param {number} level
@@ -256,7 +257,7 @@ function startingGear(classId, level, rng, content) {
     content.bases.find((/** @type {Record<string, any>} */ base) => (base.family ?? base.id) === family);
   const weapon = firstOf(cls.weapons[0]);
   const body = firstOf(cls.armor.at(-1));
-  return [weapon, body].filter(Boolean).map((base) => generateItem(/** @type {any} */ ({ baseId: base.id, level }), rng, content));
+  return [weapon, body].filter(Boolean).map((base) => ({ ...generateItem(/** @type {any} */ ({ baseId: base.id, level }), rng, content), bound: true }));
 }
 
 // This week's candidates (question 106: "czterech tylko"), the same all
@@ -950,7 +951,9 @@ export function companionBetterSlots(companion, items, owner, content, verdicts 
 }
 
 // The companion wearing `item` (marked as given) in its slot, and what it
-// wore there, which goes back to the bag (`off`).
+// wore there, which goes back to the bag (`off`). Worn by a companion of
+// the character, the item is bound to the character as when it wears it
+// itself (`bound`, #418).
 /**
  * @param {Companion} companion
  * @param {Item} item
@@ -959,7 +962,7 @@ export function companionBetterSlots(companion, items, owner, content, verdicts 
 export function wearOnCompanion(companion, item) {
   /** @type {Item[]} */
   const off = companion.gear.filter((/** @type {Item} */ worn) => worn.slot === item.slot);
-  return { companion: { ...companion, gear: [...companion.gear.filter((/** @type {Item} */ worn) => !off.includes(worn)), { ...item, given: true }] }, off };
+  return { companion: { ...companion, gear: [...companion.gear.filter((/** @type {Item} */ worn) => !off.includes(worn)), { ...item, given: true, bound: true }] }, off };
 }
 
 // The companion taking off what it wears in `slot` (the author: "Brakuje
