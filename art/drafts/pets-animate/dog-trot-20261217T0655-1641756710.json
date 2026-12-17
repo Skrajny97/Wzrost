@@ -1,0 +1,15 @@
+{
+  "id": "dog-trot",
+  "payload": {
+    "first_frame": "art/references/pets/dog-trot.png",
+    "action": "trotting at a steady pace in place, seen from the side and facing right, the four legs with their cream paws moving in a smooth seamless trot loop, the bushy tail held up and wagging gently, the head held level and steady, only moving up and down by one pixel with the trot, the face exactly the same in every frame: the same dark eye in the same place, the same black nose, the mouth open with the same pink tongue out in every frame, the floppy ear hanging in the same place in every frame, the red collar and its gold tag staying around the neck in every frame, the brown body solid in every frame",
+    "frame_count": 8,
+    "seed": 1641756710,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.0148101996117168
+  },
+  "frames": 9
+}
