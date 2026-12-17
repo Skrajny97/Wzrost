@@ -801,6 +801,18 @@ console.log(`\n=== 5. Te same postacie w każdej formie swojej klasy (punkty roz
 const swapsNow = swapTable(classOrder);
 printSwaps(swapsNow, classOrder);
 console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(swapsNow), 1)} (etapy z co najmniej 3 postaciami)`);
+// The game's middle of each class's stage (its forms' mean here), for the
+// proposal's tuning in the same job (part 5c, GAME_STAGES): written to the
+// runner's own disk, never published; shares of groups only.
+if (!PROPOSAL && process.env.STAGES_OUT) {
+  const { writeFileSync } = await import('node:fs');
+  const middles = {};
+  for (const [key, one] of swapsNow) {
+    const scores = [...one.byPath.values()].map((sums) => sums.score / sums.n);
+    if (scores.length) middles[key] = { n: one.n, mean: scores.reduce((total, score) => total + score, 0) / scores.length };
+  }
+  writeFileSync(process.env.STAGES_OUT, JSON.stringify(middles));
+}
 
 // --- Part 5c (TUNE=1 with PROPOSAL=1): the proposal's skills tuned here ---
 
@@ -817,14 +829,38 @@ console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(
 // fewer characters keep the proposal's numbers but for the ladder. The best
 // round's scales are printed (SKALE) to be baked into the proposal; the
 // repository is public, so nothing but the scales and shares of groups.
-const TUNE_LEAST = 5;
+// Since the proposal's first three stages are no longer tuned on the model
+// players at all (17.12.2026: the model's Kapłan won 93% of its duels where
+// these characters in its form win 47%), the middle a form is moved towards
+// is the game's own middle of its class's stage on these characters
+// (GAME_STAGES, written by the review of the game in the same job): the
+// forms of a stage come level with each other, and each class's stage keeps
+// the strength it has in the game against the other classes.
+const TUNE_LEAST = 4;
 if (PROPOSAL && process.env.TUNE === '1') {
   const { readFileSync } = await import('node:fs');
   const { apply } = await import('./proposals/skills-knobs.mjs');
   const game = process.env.REFERENCE;
   const reference = { evolutions: JSON.parse(readFileSync(`${game}/data/evolutions.json`, 'utf8')), skills: JSON.parse(readFileSync(`${game}/data/skills.json`, 'utf8')) };
   const rounds = Number(process.env.TUNE_ROUNDS ?? 12);
+  const { existsSync } = await import('node:fs');
+  const middles = process.env.GAME_STAGES && existsSync(process.env.GAME_STAGES) ? JSON.parse(readFileSync(process.env.GAME_STAGES, 'utf8')) : {};
   const scale = {};
+  // How far the tuned stages' forms are from where they are moved: the
+  // game's middle of their class's stage, or their own middle without it.
+  const offTarget = (swaps) => {
+    let sum = 0;
+    let weight = 0;
+    for (const [key, one] of swaps) {
+      const scores = [...one.byPath.values()].map((sums) => sums.score / sums.n);
+      if (one.n < TUNE_LEAST || scores.length < 2) continue;
+      const mean = scores.reduce((total, score) => total + score, 0) / scores.length;
+      const target = middles[key]?.mean ?? mean;
+      sum += (one.n * scores.reduce((total, score) => total + Math.abs(score - target), 0)) / scores.length;
+      weight += one.n;
+    }
+    return weight ? sum / weight : null;
+  };
   const knobsOf = (scales) => {
     const knobs = {};
     for (const skill of raw.evolutions.skills) {
@@ -854,23 +890,35 @@ if (PROPOSAL && process.env.TUNE === '1') {
     const tuned = engine.buildContent(data);
     const swaps = swapTable(classOrder, tuned);
     const spreadNow = stageSpread(swaps);
+    const off = offTarget(swaps);
     const moved = Object.values(scale).filter((s) => Math.abs(s - 1) > 0.005).length;
-    console.log(`  runda ${r}: formy etapu średnio od środka ${pct(spreadNow, 1)}; form ze zmienioną skalą ${moved}, liczb podniesionych przez drabinkę ${raised.length} (${seconds()} od startu)`);
-    if (!best || spreadNow < best.spread) best = { spread: spreadNow, round: r, swaps, content: tuned, scale: { ...scale } };
+    console.log(`  runda ${r}: formy etapu średnio od środka ${pct(spreadNow, 1)}, od środka etapu w grze ${pct(off, 1)}; form ze zmienioną skalą ${moved}, liczb podniesionych przez drabinkę ${raised.length} (${seconds()} od startu)`);
+    if (!best || off < best.off) best = { spread: spreadNow, off, round: r, swaps, content: tuned, scale: { ...scale } };
     if (r === rounds) break;
-    for (const one of swaps.values()) {
+    for (const [key, one] of swaps) {
       if (one.n < TUNE_LEAST) continue;
       const scores = [...one.byPath.values()].map((sums) => [sums.form, sums.score / sums.n]);
       if (scores.length < 2) continue;
       const mean = scores.reduce((total, [, score]) => total + score, 0) / scores.length;
+      const target = middles[key]?.mean ?? mean;
       for (const [form, score] of scores) {
-        const gap = score - mean;
+        const gap = score - target;
         const step = Math.max(-0.12, Math.min(0.12, -Math.sign(gap) * Math.max(0, Math.abs(gap) - 0.02)));
         scale[form] = Math.max(0.5, Math.min(2, (scale[form] ?? 1) * Math.exp(step)));
       }
     }
   }
-  console.log(`\n  najlepsza runda ${best.round}: formy etapu średnio od środka ${pct(best.spread, 1)} (przed strojeniem ${pct(stageSpread(swapsNow), 1)})`);
+  console.log(`\n  najlepsza runda ${best.round}: formy etapu średnio od środka ${pct(best.spread, 1)}, od środka etapu w grze ${pct(best.off, 1)} (przed strojeniem ${pct(stageSpread(swapsNow), 1)} i ${pct(offTarget(swapsNow), 1)})`);
+  const stageLine = (swaps) =>
+    [...swaps]
+      .filter(([key, one]) => one.n >= TUNE_LEAST && middles[key])
+      .map(([key, one]) => {
+        const scores = [...one.byPath.values()].map((sums) => sums.score / sums.n);
+        const [classId, stage] = key.split('|');
+        return `${className[classId]} ${stage}. forma: gra ${pct(middles[key].mean, 1)}, propozycja ${pct(scores.reduce((total, score) => total + score, 0) / scores.length, 1)}`;
+      })
+      .join('; ');
+  if (Object.keys(middles).length) console.log(`  środki etapów (średnia form): ${stageLine(best.swaps)}; przed strojeniem: ${stageLine(swapsNow)}`);
   printSwaps(best.swaps, classOrder);
   const scaled = Object.entries(best.scale).filter(([, s]) => Math.abs(s - 1) > 0.005);
   console.log(`  skale form: ${scaled.map(([form, s]) => `${formName[form] ?? form} ×${s.toFixed(2)}`).join(', ') || '-'}`);
