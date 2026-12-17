@@ -29,15 +29,44 @@ import { CLASS_ICONS } from './icons.js';
 import { powerBox, simpleMode } from './power.js';
 import { call, onCharacterChange, state } from './state.js';
 import { closeSheet, foldPart, framedName, howItWorks, openSheet, toast, withButton } from './ui.js';
-import { bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemSummary, levelLocked } from './screens/character.js';
+import { bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemOrder, itemSheet, itemSummary, levelLocked, sortButtons } from './screens/character.js';
 import { companionCompare, wearersFrame } from './screens/market.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const when = (at) => dateTimeFormat.format(new Date(at));
 
+// The order of the chest's items, "Sortuj:" as in the Plecak: the chest's
+// own (those for the character first, then the newest), by the gear's slot
+// or the rarest first, those for the character first in each; and whether
+// only the items the character's class can wear show ("Dla Twojej
+// klasy"). Both kept on the device (#421; DECISIONS.md, "Skrzynia Gildii:
+// sortowanie i filtr klasy").
+const SORTS = [
+  { id: 'order', label: 'Kolejność' },
+  { id: 'slot', label: 'Rodzaj' },
+  { id: 'rarity', label: 'Rzadkość' },
+];
+const TOOLS_KEY = 'insight-guild-chest-sort';
+function keptTools() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(TOOLS_KEY) ?? '{}');
+    return { sort: SORTS.some((one) => one.id === kept?.sort) ? kept.sort : 'order', classOnly: kept?.classOnly === true };
+  } catch {
+    return { sort: 'order', classOnly: false };
+  }
+}
+function keepTools(tools) {
+  try {
+    localStorage.setItem(TOOLS_KEY, JSON.stringify(tools));
+  } catch {
+    // Kept while the page is open.
+  }
+}
+
 export function mountGuildChest(container) {
   let view = null;
   let gone = false;
+  const tools = keptTools();
   const card = h('section', { class: 'card guild-stash', 'aria-labelledby': 'guild-stash-title' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   container.append(card);
 
@@ -166,23 +195,75 @@ export function mountGuildChest(container) {
     );
   }
 
-  function itemsPart() {
-    const { items, texts } = view;
-    if (items.length === 0) return h('p', { class: 'muted', text: texts.empty });
+  // The chest's items in the order chosen, only those for the class with
+  // "Dla Twojej klasy"; a lot of the Spiżarnia's goods is no gear, so it
+  // goes to the end of an order and out with the filter.
+  function shownItems() {
+    const listed = tools.classOnly ? view.items.filter((item) => !item.goods && item.usable) : view.items;
+    if (tools.sort === 'order') return listed;
+    const order = itemOrder(tools.sort);
+    return [...listed].sort((a, b) => Number(b.forYou) - Number(a.forYou) || Number(Boolean(a.goods)) - Number(Boolean(b.goods)) || (a.goods || b.goods ? 0 : order(a, b)));
+  }
+
+  // "Wszystko" and "Dla Twojej klasy" with their counts, as the Targowisko's
+  // chips, and "Sortuj:" under them.
+  function toolsPart() {
+    const usable = view.items.filter((item) => !item.goods && item.usable).length;
+    const set = (next) => {
+      Object.assign(tools, next);
+      keepTools(tools);
+      render();
+    };
     return h(
-      'ul',
-      { class: 'chest-list guild-stash-list' },
-      items.map((item) =>
-        h(
-          'li',
-          { class: `chest-row guild-stash-row${item.forYou ? ' guild-stash-row--yours' : ''}` },
-          item.goods
-            ? h('div', { class: 'chest-item chest-item--bag' }, goodsSummary(item.goods), h('span', { class: 'chest-note', text: note(item) }))
-            : h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => openItem(item) }, itemSummary(item), h('span', { class: 'chest-note', text: note(item) })),
-          takePart(item),
+      'div',
+      { class: 'guild-stash-tools' },
+      h(
+        'div',
+        { class: 'market-filters', role: 'group', 'aria-label': t('Przedmioty w Skrzyni Gildii') },
+        [
+          [false, t('Wszystko'), view.items.length],
+          [true, t('Dla Twojej klasy'), usable],
+        ].map(([classOnly, name, count]) =>
+          h(
+            'button',
+            { type: 'button', class: 'market-filter', 'aria-pressed': String(tools.classOnly === classOnly), onClick: () => tools.classOnly !== classOnly && set({ classOnly }) },
+            name,
+            ' ',
+            h('span', { class: 'market-filter-count', text: formatNumber(count) }),
+          ),
         ),
       ),
+      sortButtons({
+        orders: SORTS.map((one) => ({ id: one.id, label: t(one.label) })),
+        chosen: tools.sort,
+        label: t('Kolejność przedmiotów w Skrzyni Gildii'),
+        onPick: (sort) => sort !== tools.sort && set({ sort }),
+      }),
     );
+  }
+
+  function itemsPart() {
+    const { texts } = view;
+    if (view.items.length === 0) return h('p', { class: 'muted', text: texts.empty });
+    const items = shownItems();
+    const list =
+      items.length === 0
+        ? h('p', { class: 'muted', text: t('W skrzyni nie ma przedmiotów, które może nosić Twoja klasa.') })
+        : h(
+            'ul',
+            { class: 'chest-list guild-stash-list' },
+            items.map((item) =>
+              h(
+                'li',
+                { class: `chest-row guild-stash-row${item.forYou ? ' guild-stash-row--yours' : ''}` },
+                item.goods
+                  ? h('div', { class: 'chest-item chest-item--bag' }, goodsSummary(item.goods), h('span', { class: 'chest-note', text: note(item) }))
+                  : h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => openItem(item) }, itemSummary(item), h('span', { class: 'chest-note', text: note(item) })),
+                takePart(item),
+              ),
+            ),
+          );
+    return [view.items.length > 1 && toolsPart(), list];
   }
 
   // A lot of the Spiżarnia's goods in one line: its picture, name and how

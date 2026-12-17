@@ -39,7 +39,7 @@ import { enterTower, getTowerChance, getTowerFloors, getTowers } from './towers.
 import { enterPortal, getPortals, sweepAllPortals, sweepPortal } from './portals.js';
 import { chooseLabyrinthBlessing, enterLabyrinth, getLabyrinth, labyrinthMerchant, resetLabyrinthDay } from './labyrinth.js';
 import { absorbArtifact, absorbBest, bestAbsorbPlan, bestUpgradePlan, breakArtifact, dissolveArtifact, getCore, upgradeArtifact, upgradeBest } from './core.js';
-import { acceptGuildInvite, cancelGuildInvite, declineGuildInvite, foundGuild, getGuild, handGuildLead, inviteToGuild, kickFromGuild, leaveGuild, promoteGuildNovice, setGuildRole } from './guilds.js';
+import { acceptGuildInvite, cancelGuildInvite, declineGuildInvite, dissolveAbandonedGuilds, foundGuild, getGuild, handGuildLead, inviteToGuild, kickFromGuild, leaveGuild, promoteGuildNovice, setGuildRole } from './guilds.js';
 import { attackGuildBeast, claimGuildBeastChest, getGuildBeast } from './guild-beast.js';
 import { attackWorldBoss, claimWorldBossChest, getWorldBoss } from './world-boss.js';
 import { attackGuildGuardian, claimGuildExpeditionChest, getGuildExpedition } from './guild-expedition.js';
@@ -826,6 +826,10 @@ export default {
       // seconds before the universal materials took over (#295), moved to
       // them at the top of every hour (legacy-materials.js).
       () => sweepLegacyMaterials(env.DB, controller.scheduledTime),
+      // The guilds of one member away for a week dissolved at the top of
+      // every hour, their chests' items into the member's Skrzynia Konta
+      // (guilds.js, #403).
+      () => dissolveAbandonedGuilds(env.DB, controller.scheduledTime),
     ];
     for (const job of jobs) {
       try {

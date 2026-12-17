@@ -2421,12 +2421,11 @@ export function mountProfessions(container, { params, navigate }) {
     });
 
     // A plot's sheet (1005.2): the crops known, each with its level and
-    // about how many it brings an hour from this plot, the field as it would
-    // be then (the time is shared evenly among the sown plots); the next
-    // crops the System still hides, as shadows; "Anuluj" and "Obsiej: …".
+    // about how many it brings an hour from this plot (each sown plot grows
+    // on its own, since 0.7.97); the next crops the System still hides, as
+    // shadows; "Anuluj" and "Obsiej: …".
     function chooser(index) {
       let picked = plots[index] ?? crop;
-      const sownAfter = plots.filter((id, other) => id && other !== index).length + 1;
       const rows = h('ul', { class: 'choice-rows farm-choices', 'aria-label': t('Rośliny') });
       const confirm = h('button', {
         type: 'button',
@@ -2478,7 +2477,7 @@ export function mountProfessions(container, { params, navigate }) {
                   // Spiżarni”).
                   h('span', {
                     class: 'choice-meta',
-                    text: `${t('od poz. {level} · ok. {count} szt. na godzinę', { level: one.level, count: formatDecimal(one.perHour / sownAfter) })} · ${t('w Spiżarni: {count}', { count: formatNumber(one.count ?? 0) })}`,
+                    text: `${t('od poz. {level} · ok. {count} szt. na godzinę z grządki', { level: one.level, count: formatDecimal(one.perHour) })} · ${t('w Spiżarni: {count}', { count: formatNumber(one.count ?? 0) })}`,
                   }),
                 ),
                 one.id === picked && icon('check', { size: 18 }),
@@ -2518,11 +2517,11 @@ export function mountProfessions(container, { params, navigate }) {
         estimate.textContent = t('Obsiej co najmniej jedną grządkę.');
         return;
       }
-      // Each crop's share of the time: its plots of those sown.
+      // Each crop's plots, each growing on its own (perHour: one plot's).
       const counts = new Map();
       for (const id of plots) if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
       const expected = [...counts].map(([id, many]) => {
-        const middle = (((byId.get(id).perHour * minutes) / 60) * many) / sown;
+        const middle = ((byId.get(id).perHour * minutes) / 60) * many;
         const low = Math.max(0, Math.floor(middle * (1 - farming.spread)));
         const high = Math.ceil(middle * (1 + farming.spread));
         return `${byId.get(id).name} ${low === high ? formatNumber(low) : `${formatNumber(low)}–${formatNumber(high)}`}`;

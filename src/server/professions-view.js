@@ -472,8 +472,8 @@ function cookingView(level, row) {
 // The Systemowe Pole at a level of Rolnictwo (1005): its place, the slider,
 // how many plots the field has now and from which levels more, the words
 // under "Jak to działa?", past its mastery the chance of a crop twice, and
-// each crop, known (with how many an hour for a field of it alone and in
-// the Spiżarnia) or hidden by the System.
+// each crop, known (with how many an hour one plot of it grows, each plot
+// on its own, and how many are in the Spiżarnia) or hidden by the System.
 function farmingView(level, row) {
   const { farming } = content();
   const pantry = pantryOf(row);
@@ -489,7 +489,7 @@ function farmingView(level, row) {
     mastery: masteryText(farming, farming.texts, level),
     crops: content().crops.map((crop) =>
       crop.level <= level
-        ? { id: crop.id, name: crop.name, description: crop.description, level: crop.level, perHour: cropsPerHour(crop, level, content()), count: pantry[crop.id] ?? 0 }
+        ? { id: crop.id, name: crop.name, description: crop.description, level: crop.level, perHour: cropsPerHour(crop, level, content()) * farming.plotShare, count: pantry[crop.id] ?? 0 }
         : { id: crop.id, level: crop.level, hidden: true, hint: say(farming.texts, 'hidden', 0, { level: crop.level }) },
     ),
   };

@@ -1,7 +1,7 @@
 // Rolnictwo (999.2, the board of 1005, 1058): the Systemowe Pole farmed plot
-// by plot, each plot with the crop chosen for it, the time shared among the
-// sown plots, the crops kept in the Spiżarnia as the fish; in the engine and
-// through the API.
+// by plot, each plot with the crop chosen for it and growing its own crops
+// (since 0.7.97; before, the time was shared among the sown plots), the
+// crops kept in the Spiżarnia as the fish; in the engine and through the API.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -51,18 +51,33 @@ describe('Rolnictwo in the engine', () => {
     assert.equal(content.pantryById.roach.group, 'fish');
   });
 
-  test('the time is shared among the sown plots: a field of one crop brings what one plot of it would, empty plots bring nothing', () => {
+  test('each sown plot grows its own crops: the four plots of the first level a crop\'s hour, one plot a quarter, nine plots 2.25 times, empty plots nothing', () => {
     const turnip = content.cropsById.turnip;
+    const share = content.farming.plotShare;
+    assert.equal(share, 0.25);
     assert.ok(Math.abs(cropsPerHour(turnip, 51, content) - turnip.perHour * 2) < 1e-9);
     const one = expectedHarvest(['turnip', null, null, null], 60, 1, content);
     const all = expectedHarvest(['turnip', 'turnip', 'turnip', 'turnip'], 60, 1, content);
-    assert.ok(Math.abs(one.turnip.expected - all.turnip.expected) < 1e-9);
-    // Two crops, a plot each and two of the turnip: a third and two thirds.
+    assert.ok(Math.abs(all.turnip.expected - cropsPerHour(turnip, 1, content)) < 1e-9);
+    assert.ok(Math.abs(one.turnip.expected - all.turnip.expected / 4) < 1e-9);
+    // The author's field: nine plots of the turnip bring 2.25 times the
+    // first level's field, not what one plot brings.
+    const nine = expectedHarvest(Array(9).fill('turnip'), 480, 25, content);
+    assert.ok(Math.abs(nine.turnip.expected - cropsPerHour(turnip, 25, content) * 8 * 2.25) < 1e-9);
+    assert.ok(nine.turnip.low > expectedHarvest(['turnip', ...Array(8).fill(null)], 480, 25, content).turnip.high);
+    // Two crops, a plot each and two of the turnip: each plot its own.
     const mixed = expectedHarvest(['turnip', 'turnip', 'peas', null], 60, 3, content);
-    assert.ok(Math.abs(mixed.turnip.expected - (cropsPerHour(turnip, 3, content) * 2) / 3) < 1e-9);
-    assert.ok(Math.abs(mixed.peas.expected - cropsPerHour(content.cropsById.peas, 3, content) / 3) < 1e-9);
+    assert.ok(Math.abs(mixed.turnip.expected - cropsPerHour(turnip, 3, content) * 2 * share) < 1e-9);
+    assert.ok(Math.abs(mixed.peas.expected - cropsPerHour(content.cropsById.peas, 3, content) * share) < 1e-9);
     let grown = 0;
     for (let index = 0; index < 400; index += 1) grown += harvest({ plots: ['turnip', 'turnip', null, 'turnip'], minutes: 60, level: 1, seed: `r${index}` }, content).found.turnip ?? 0;
+    near(grown / 400, turnip.perHour * 3 * share, 0.1);
+  });
+
+  test('a farming begun before 0.7.97 (shared) still shares the time among its sown plots', () => {
+    const turnip = content.cropsById.turnip;
+    let grown = 0;
+    for (let index = 0; index < 400; index += 1) grown += harvest({ plots: ['turnip', 'turnip', null, 'turnip'], minutes: 60, level: 1, seed: `s${index}`, shared: true }, content).found.turnip ?? 0;
     near(grown / 400, turnip.perHour, 0.1);
   });
 

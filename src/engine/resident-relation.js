@@ -13,7 +13,7 @@
 
 import { starStanding } from './ascension.js';
 import { forgeTopRarity } from './forge.js';
-import { herbalistStock, merchantLevelGrowth } from './market.js';
+import { herbalistLevelGrowth, herbalistStock, merchantLevelGrowth } from './market.js';
 import { brotherhoodPerk, herbalistPremium, reforgeChoices, relationDiscount, standingOf } from './settlement.js';
 import { relationShare } from './stable.js';
 import { tanneryLegendaryPieces, tanneryLevelGrowth, tanneryPremium, tanneryTopRarity } from './tannery.js';
@@ -62,7 +62,13 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
   // that reputation).
   if (settlement.herbalist?.resident === residentId) {
     perks.premium = (points) => herbalistPremium(points, content);
-    if (settlement.herbalist.sell) perks.herbs = (points) => herbalistStock(points, content).herbs.length;
+    if (settlement.herbalist.sell) {
+      // How many herbs she sells does not hang on the character's level.
+      perks.herbs = (points) => herbalistStock(points, 1, content).herbs.length;
+      // Her prices rise with the character's level the slower, the better
+      // the relation (#428), as Wszebor's.
+      perks.slower = (points) => 1 - herbalistLevelGrowth(points, content);
+    }
     const known = Math.max(0, ...(settlement.herbalist.teaching ?? []).filter((/** @type {{ kind: string }} */ way) => way.kind === 'reputation').map((/** @type {{ id: string }} */ way) => reputation[way.id] ?? 0));
     const taughtFrom = (/** @type {{ taught?: string }} */ potion) => standings[from(potion.taught ?? '')]?.points ?? Infinity;
     perks.recipes = (points) => content.potions.filter((/** @type {{ taught?: string }} */ potion) => potion.taught && taughtFrom(potion) <= points && taughtFrom(potion) > known).length;
@@ -78,8 +84,8 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
       perks.slower = (points) => 1 - tanneryLevelGrowth(points, content);
     }
   }
-  // Gościwit's material prices rise with the character's level the slower,
-  // the better the relation (1658), as Wszebor's.
+  // Gościwit's material and herb prices rise with the character's level the
+  // slower, the better the relation (1658, #428), as Wszebor's.
   if (settlement.market?.resident === residentId && settlement.market.merchant?.levelGrowth) {
     perks.slowerMaterials = (points) => 1 - merchantLevelGrowth(points, content);
   }

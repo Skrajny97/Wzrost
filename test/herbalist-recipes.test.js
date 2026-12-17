@@ -93,7 +93,7 @@ describe("Jagna's rare recipes in the engine", () => {
 
   test('her shelf holds the herbs of every recipe she teaches from its standing on, so the rule needs nothing more', () => {
     for (const potion of content.potions.filter((one) => one.taught)) {
-      const shelf = new Set(herbalistStock(points(potion.taught), content).herbs.map((herb) => herb.id));
+      const shelf = new Set(herbalistStock(points(potion.taught), 1, content).herbs.map((herb) => herb.id));
       for (const id of Object.keys(potion.herbs)) assert.ok(shelf.has(id), `${potion.id}: ${id}`);
     }
   });

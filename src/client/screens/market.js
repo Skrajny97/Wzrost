@@ -1210,18 +1210,18 @@ export function mountMarket(holder) {
         'section',
         { class: 'stack' },
         h('h2', { class: 'section-title', text: t('Kupiec') }),
-        h('p', { class: 'muted' }, t('Towar i ceny zmieniają się codziennie. Nowe za '), clock(merchant.endsAt), '. ', t('Na wyższych poziomach postaci ceny materiałów rosną.')),
+        h('p', { class: 'muted' }, t('Towar i ceny zmieniają się codziennie. Nowe za '), clock(merchant.endsAt), '. ', t('Na wyższych poziomach postaci ceny materiałów i ziół rosną.')),
         // The relation with him lowers his prices (287 A) and slows the
-        // rise of his material prices with the level (1658).
+        // rise of his material and herb prices with the level (1658, #428).
         h('p', {
           class: 'muted',
           text:
             merchant.discount > 0
-              ? t('Dzięki relacji z Gościwitem ceny są niższe o {discount}%, a ceny materiałów rosną z poziomem o {slower}% wolniej.', {
+              ? t('Dzięki relacji z Gościwitem ceny są niższe o {discount}%, a ceny materiałów i ziół rosną z poziomem o {slower}% wolniej.', {
                   discount: formatDecimal(merchant.discount * 100),
                   slower: formatDecimal(merchant.slower * 100),
                 })
-              : t('Z lepszą relacją z Gościwitem ceny będą niższe, a ceny materiałów będą wolniej rosnąć z poziomem.'),
+              : t('Z lepszą relacją z Gościwitem ceny będą niższe, a ceny materiałów i ziół będą wolniej rosnąć z poziomem.'),
         }),
         h(
           'ul',

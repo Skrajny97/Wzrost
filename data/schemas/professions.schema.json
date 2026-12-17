@@ -1881,6 +1881,7 @@
         "place",
         "profession",
         "plots",
+        "plotShare",
         "stages",
         "spread",
         "texts",
@@ -1941,6 +1942,12 @@
         "yieldPerLevel": {
           "type": "number",
           "minimum": 0
+        },
+        "plotShare": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Jaką część plonów rośliny na godzinę (perHour) daje jedna obsiana grządka: każda grządka rodzi osobno, a pole czterech grządek, jak na 1. poziomie, daje perHour (autor, 17.12.2026)."
         },
         "spread": {
           "type": "number",

@@ -121,7 +121,7 @@
       "legendary": "legendarne materiały na sprzedaż (do {count|sztuki|sztuk|sztuk} dziennie)",
       "discount": "towar o {percent}% tańszy",
       "slower": "ceny rosną z poziomem o {percent}% wolniej",
-      "slowerMaterials": "ceny materiałów rosną z poziomem o {percent}% wolniej",
+      "slowerMaterials": "ceny materiałów i ziół rosną z poziomem o {percent}% wolniej",
       "premium": "płaci o {percent}% więcej niż złomiarz",
       "hire": "werbunek {percent}% taniej",
       "mount": "wierzchowiec skraca wyprawy o dodatkowe {percent}%",
@@ -204,6 +204,7 @@
     "resourceGold": 4,
     "partGold": 40,
     "overScrap": 1.2,
+    "levelReward": 0.1,
     "partRarity": "rare",
     "materialStep": 0.5,
     "anyMaterial": {
@@ -780,11 +781,12 @@
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 }
   },
   "herbalist": {
+    "$comment": "Od 0.7.97 ceny ziół u Jagny rosną z poziomem postaci jak u Wszebora (#428, autor 17.12.2026: „Zioła u Zielarki Jagny też powinny drożeć wraz ze wzrostem poziomu tak jak u Wszebora”; src/engine/market.js, herbalistPrice): do sell.levelFrom poziomu cena bez zmian (margin nad buyCeiling po zniżce relacji), a wyżej dochodzi sell.levelGrowth (według stopnia relacji z Jagną: Obcy całość, Przyjaciel połowę) wzrostu ceny bez zniżki razem ze złotem z godziny wypraw ponad poziom sell.levelFrom.",
     "resident": "herbalist",
     "brotherhood": "herbalists",
     "premium": [0.1, 0.15, 0.2, 0.25, 0.3],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 },
-    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13] },
+    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13], "levelFrom": 30, "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5] },
     "teaching": [
       { "kind": "relation", "id": "herbalist" },
       { "kind": "reputation", "id": "herbalists" }
@@ -832,7 +834,7 @@
     "kinds": ["item", "herb", "potion", "material", "part", "mineral", "scroll", "pantry", "card", "effect-card"],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 30 },
     "merchant": {
-      "$comment": "Kupiec Gościwit na Targowisku (242 A). Od 0.7.19 ceny materiałów rosną z poziomem postaci jak u Wszebora (1658, autor przyjął 11.12.2026; src/engine/market.js, merchantPrice): cena dnia (margin nad buyCeiling, razy wahanie dnia swing) po zniżce relacji, a gdy minutesPerSell minut wypraw na poziomie postaci za każdy stopień sell rzadkości (razy to samo wahanie dnia) daje więcej, cena rośnie o levelGrowth tej różnicy według stopnia relacji z Gościwitem (Obcy całą, Przyjaciel połowę). Zioła i części bez zmian.",
+      "$comment": "Kupiec Gościwit na Targowisku (242 A). Od 0.7.19 ceny materiałów rosną z poziomem postaci jak u Wszebora (1658, autor przyjął 11.12.2026; src/engine/market.js, merchantPrice): cena dnia (margin nad buyCeiling, razy wahanie dnia swing) po zniżce relacji, a gdy minutesPerSell minut wypraw na poziomie postaci za każdy stopień sell rzadkości (razy to samo wahanie dnia) daje więcej, cena rośnie o levelGrowth tej różnicy według stopnia relacji z Gościwitem (Obcy całą, Przyjaciel połowę). Od 0.7.97 zioła rosną tak jak u Jagny (#428, herbalist.sell.levelFrom), z tym samym levelGrowth Gościwita. Części bez zmian.",
       "goods": { "herb": 2, "material": 2, "part": 2 },
       "materialRarities": ["rare", "unique", "epic"],
       "partRarities": ["common", "rare", "unique", "epic"],

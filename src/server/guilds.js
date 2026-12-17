@@ -295,6 +295,57 @@ export async function awayLeaderHandover(db, guildId, now) {
   return true;
 }
 
+// A guild whose only member has not played that character for the days of
+// the rules (characters.seen_at, as for the leader's handover) goes by
+// itself (the author, #403, 17.12.2026: „Niech gildie, w których jest 1
+// członek, nieaktywny dłużej niż tydzień będą rozwiązywane
+// automatycznie.”), looked for at the top of every hour by the cron
+// (index.js). It goes as when that member leaves (guildRemoval), only its
+// Skrzynia Gildii need not be empty: its items wait in the Skrzynia Konta of
+// the member's account, as that member would take them out of the guild's
+// chest (those another put in marked as from a trade, data.traded), over
+// the chest's places if need be (the chest refuses only putting in while
+// full), so no item is lost. Each guild in a batch of its own with the
+// member still the only one and still away at its head: one who comes back
+// or joins meanwhile keeps it. Returns the guilds dissolved.
+export async function dissolveAbandonedGuilds(db, now) {
+  if (new Date(now).getUTCMinutes() !== 0) return 0;
+  const before = now - rules().soloAway.days * DAY;
+  const { results } = await db
+    .prepare(
+      `SELECT m.guild_id, m.character_id, c.user_id FROM guild_members m JOIN characters c ON c.id = m.character_id
+       WHERE c.seen_at < ? AND (SELECT COUNT(*) FROM guild_members o WHERE o.guild_id = m.guild_id) = 1`,
+    )
+    .bind(before)
+    .all();
+  let dissolved = 0;
+  for (const row of results) {
+    try {
+      await db.batch([
+        assertion(
+          db,
+          '(SELECT COUNT(*) FROM guild_members WHERE guild_id = ?) = 1 AND EXISTS (SELECT 1 FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ? AND m.character_id = ? AND c.seen_at < ?)',
+          [row.guild_id, row.guild_id, row.character_id, before],
+        ),
+        // item_id 0: no item of the bag went in (chest.js matches the bag's
+        // ids only while putting one in).
+        db
+          .prepare(
+            `INSERT INTO chest_items (user_id, character_id, item_id, data, created_at, put_at)
+             SELECT ?, ?, 0, CASE WHEN put_by = ? THEN data ELSE json_set(data, '$.traded', 1) END, created_at, ? FROM guild_chest WHERE guild_id = ? ORDER BY id`,
+          )
+          .bind(row.user_id, row.character_id, row.character_id, now, row.guild_id),
+        ...guildRemoval(db, '?', [row.character_id], now),
+      ]);
+      dissolved += 1;
+    } catch (error) {
+      if (raced(error)) continue;
+      throw error;
+    }
+  }
+  return dissolved;
+}
+
 // GET /api/guild: the character's offers in the Wymiana whose time is up
 // give their pieces back first (guild-exchange.js), and the character comes
 // with the answer when they did. The first look of a new week freezes the

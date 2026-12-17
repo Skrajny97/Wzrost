@@ -2456,6 +2456,10 @@
     "0.7.96": {
       "title": "Version 0.7.96",
       "body": "- A One-Armed Bandit stands in the Games Parlour. Its three reels spin pictures of seven creatures from the game. Choose 1, 3 or 5 lines and a stake per line, then pull the lever.\n- A line wins when it shows three pictures of one creature from left to right. For a win you take the stake per line times the multiplier: Rat ×5, Fox ×7, Stag ×10, Shriekwing ×20, Basilisk ×40, Goldmane ×75, and three Wyrms ×250. The Wyrm stands for any other picture.\n- You play with gold only. The stake per line runs from 10 gold up to the gold an hour of exploring brings at your level. The short rules stand under the machine, and the full ones are under “How does it work?”."
+    },
+    "0.7.97": {
+      "title": "Version 0.7.97",
+      "body": "- The raven now sits on the shoulder in every look of your character, skins and evolutions included, and no longer covers the face.\n- Herbs at Jagna's and at Gościwit's on the Marketplace get dearer from character level 30, like Wszebor's goods. A better relation with Jagna slows the rise.\n- On the System Field each sown plot now gives its own crops, so the more plots you sow, the more you harvest. Four plots give what the whole field gave so far, and each further plot adds its own. Farming begun before this version ends under the old rules.\n- Orders from the Order Board pay more at higher levels: on top of the gold for the goods comes a reward for your character's level, five times larger for the week's order.\n- In the chat, a tab with a new message moves to the front of the row, and when there are several, the one with the newest comes first. Once read, it goes back to its place. Global stays where it was.\n- The Guild Chest has “All” and “For your class” buttons and “Sort: Default / Type / Rarity”.\n- A guild left with one member dissolves by itself once that member hasn't played their character for a week. The items in its chest then go to that member's Account Chest."
     }
   }
 }

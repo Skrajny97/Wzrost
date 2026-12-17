@@ -1057,7 +1057,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('h2', { class: 'section-title', text: t('Zioła Jagny') }),
       h('p', {
         class: 'muted',
-        text: `${t('Jagna sprzedaje zioła drożej, niż je skupuje.')} ${shop.discount > 0 ? t('Dzięki relacji z nią ceny są niższe o {discount}%.', { discount: formatDecimal(shop.discount * 100) }) : t('Z lepszą relacją ceny będą niższe.')} ${t('Handel daje relację z nią i reputację Bractwa Zielarzy: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
+        text: `${t('Jagna sprzedaje zioła drożej, niż je skupuje, a na wyższych poziomach postaci jej ceny rosną.')} ${shop.discount > 0 ? t('Dzięki relacji z nią ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(shop.discount * 100), slower: formatDecimal(shop.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${t('Handel daje relację z nią i reputację Bractwa Zielarzy: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
       }),
       h(
         'ul',

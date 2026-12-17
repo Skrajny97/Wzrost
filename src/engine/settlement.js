@@ -20,6 +20,7 @@ import { easyPlace } from './hunt.js';
 import { knownHerbs, professionOpen, professionState } from './professions.js';
 import { laterPeriod, questPeriod, samePeriod } from './quests.js';
 import { createRng } from './rng.js';
+import { exploringHourGold } from './pvp-arena.js';
 import { partPrice, shopBuilding } from './shop.js';
 import { countedForm, decimalText, say, word } from './text.js';
 import { areaUnlocked } from './unlocks.js';
@@ -346,10 +347,26 @@ export function orderCeiling({ kind, key }, level, weekly, content) {
 const ORDER_RULES = 2;
 const REDRAWN = ['material', 'resource'];
 
+// The gold an order adds for the character's level (#404, the author,
+// 17.12.2026: „Nagrody ze zleceń z tablicy zleceń niech też trochę rosną
+// wraz z poziomem postaci”): levelReward of the gold of an hour of
+// exploring at that level (exploringHourGold), the week's order its
+// weekly.reward times. It is paid for the order, not for its pieces, so the
+// residents' prices, kept above the most anyone pays for a piece
+// (buyCeiling, market.js), stay as they were.
+/**
+ * @param {number} level
+ * @param {boolean} weekly
+ * @param {Content} content
+ */
+export const orderLevelGold = (level, weekly, content) =>
+  Math.round(content.settlement.orders.levelReward * exploringHourGold(level, content) * (weekly ? content.settlement.orders.weekly.reward : 1));
+
 // An order drawn from `seed`: a brotherhood, each as likely as another, so
 // each one's reputation grows at the same pace; one of its kinds of goods;
 // a good of that kind; the count for the character's level and the good's
-// share (goodShare), the gold (`pay` times the market price) and the
+// share (goodShare), the gold (`pay` times the market price, and the
+// level's reward besides, orderLevelGold) and the
 // reputation, a quality one from the brotherhood's quality standing on
 // (question 90 A), and one sentence of the one who orders (question 94 A).
 // `weekly` makes the week's big order. `avoid`, the order a die draws anew
@@ -393,7 +410,8 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
   // above the most anyone pays (buyCeiling), so a piece paid more in one
   // order would raise their prices. A quality order gives more reputation.
   const rate = weekly && kind !== 'material' ? orders.weekly.reward / orders.weekly.count : 1;
-  const gold = Math.max(1, Math.round(count * goodPrice({ kind, key }, content, character.level) * orders.pay[kind] * rate));
+  const levelGold = orderLevelGold(character.level, weekly, content);
+  const gold = Math.max(1, Math.round(count * goodPrice({ kind, key }, content, character.level) * orders.pay[kind] * rate)) + levelGold;
   // From the special standing a brotherhood's order may be special
   // (question 82): more reputation and Punkty Systemu for the same goods
   // and gold, so it never pays for buying them.
@@ -404,6 +422,9 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
     brotherhood: brotherhood.id,
     count,
     gold,
+    // The level's reward within the gold (#404), kept apart so the
+    // scrapper's floor (orderGold) never swallows it.
+    levelGold,
     reputation: (weekly ? orders.weekly.reputation : orders.reputation * (special ? orders.special.reputation : 1)) * (quality ? orders.quality.reputation : 1),
     story: rng.pick(orderStories(kind, good.key, content)),
     // The rules an order of materials or resources was drawn by, so one
@@ -669,7 +690,10 @@ export function deliverBlock(board, orderId, stocks, content) {
 export function orderGold(order, sellBonus, content) {
   if (!['herb', 'potion', 'material'].includes(order.kind)) return order.gold;
   const scrap = goodPrice(order, content) * (1 + sellBonus) * order.count;
-  return Math.max(order.gold, Math.ceil(scrap * content.settlement.orders.overScrap));
+  // The level's reward (#404) on top of whichever is more; an order drawn
+  // before it has none.
+  const levelGold = order.levelGold ?? 0;
+  return Math.max(order.gold - levelGold, Math.ceil(scrap * content.settlement.orders.overScrap)) + levelGold;
 }
 
 // The Punkty Systemu an order pays whenever it is delivered, for its

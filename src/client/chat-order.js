@@ -32,3 +32,16 @@ export function ordered(channels) {
     .sort((a, b) => a.rank - b.rank)
     .map(({ channel }) => channel);
 }
+
+// The chat's tabs with news waiting in front of all, the one with the
+// newest message first, each marked `ahead`, then the others in their own
+// order (#433; the author, 17.12.2026: „wyświetla się zawsze zakładka z
+// najnowszą wiadomością (pomijając czat ogólny)”). `tabs`: { news, newest,
+// keepsPlace } in their order, `newest` the number of the tab's newest
+// message (the chat numbers them in one row across its channels), and
+// `keepsPlace` for the Globalny's, which stays where it is.
+export function newsFirst(tabs) {
+  const ahead = tabs.filter((tab) => tab.news && !tab.keepsPlace).sort((a, b) => b.newest - a.newest);
+  const front = new Set(ahead);
+  return [...ahead.map((tab) => ({ ...tab, ahead: true })), ...tabs.filter((tab) => !front.has(tab)).map((tab) => ({ ...tab, ahead: false }))];
+}
