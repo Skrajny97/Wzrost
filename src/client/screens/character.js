@@ -1568,6 +1568,14 @@ export const levelLockText = (item) => t('Założysz go od {level}. poziomu post
 export const classFits = (item, character) =>
   !item.classIds || (character.gear && item.family ? character.gear.includes(item.family) : item.classIds.includes(character.classId));
 
+// Where items taken off went when a saved set of the Zbrojownia keeps them:
+// back onto its racks, not into the bag (`racked` of the answer, inventory.js;
+// #444, 17.12.2026: a player looked everywhere for such an item).
+const rackedText = (racked) =>
+  racked.length === 1
+    ? t('„{item}” należy do zapisanego zestawu, więc wisi teraz na stojaku w Zbrojowni, a nie w plecaku.', { item: racked[0].name })
+    : t('Rzeczy z zapisanych zestawów wróciły na stojaki w Zbrojowni, a nie do plecaka: {items}.', { items: racked.map((one) => one.name).join(', ') });
+
 // An equipment slot under a tap (the author, 10.11.2026: "Niech klikanie w
 // slot ekwipunku wyświetla zakładkę z możliwymi do założenia z plecaka
 // przedmiotami na to miejsce. Z porównywarką itp."): the item worn there on
@@ -1593,8 +1601,9 @@ function slotSheet(slot) {
   const card = worn && itemCard(worn, { equipped: true, preview: false, reopen: () => reopenSlot(slot) });
   const put = (item) => (event) =>
     withButton(event.currentTarget, async () => {
-      await call('POST', `/api/items/${item.id}/equip`);
+      const { racked } = await call('POST', `/api/items/${item.id}/equip`);
       closeSheet();
+      if (racked) toast(rackedText(racked));
     });
   // In the simplified mode each with its Moc in place of its numbers, and
   // unfolded the Moc's card over the comparison, which waits under
@@ -1673,8 +1682,9 @@ async function bestSheet() {
     return;
   }
   const putOn = async () => {
+    let racked;
     try {
-      await call('POST', '/api/items/best', { ids: picks.map((pick) => pick.id) });
+      ({ racked } = await call('POST', '/api/items/best', { ids: picks.map((pick) => pick.id) }));
     } catch (error) {
       if (error.code !== 'picks_changed') throw error;
       toast(error.message);
@@ -1682,7 +1692,8 @@ async function bestSheet() {
       return bestSheet();
     }
     closeSheet();
-    toast(t('Założono: {items}. Moc postaci: {power}.', { items: countOf(picks.length, 'przedmiot', 'przedmioty', 'przedmiotów'), power: formatNumber(plan.after) }));
+    const done = t('Założono: {items}. Moc postaci: {power}.', { items: countOf(picks.length, 'przedmiot', 'przedmioty', 'przedmiotów'), power: formatNumber(plan.after) });
+    toast(racked ? `${done} ${rackedText(racked)}` : done);
   };
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Załóż najlepsze') }),
@@ -1704,7 +1715,12 @@ async function bestSheet() {
         ),
       ),
     ),
-    h('p', { class: 'muted', text: t('Zdjęte przedmioty trafią do plecaka.') }),
+    h('p', {
+      class: 'muted',
+      text: picks.some((pick) => pick.off?.inSet)
+        ? t('Zdjęte przedmioty trafią do plecaka, a te z zapisanych zestawów na stojaki w Zbrojowni.')
+        : t('Zdjęte przedmioty trafią do plecaka.'),
+    }),
     h(
       'div',
       { class: 'sheet-actions' },
@@ -1790,8 +1806,9 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   const worn = equipped ? null : character.equipment[item.slot];
   const act = (path) => async (event) =>
     withButton(event.currentTarget, async () => {
-      await call('POST', `/api/items/${item.id}/${path}`);
+      const { racked } = await call('POST', `/api/items/${item.id}/${path}`);
       closeSheet();
+      if (racked) toast(rackedText(racked));
     });
 
   const discard = async (event) => {
@@ -1968,6 +1985,16 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       // item in the bag, not one worn or a report's copy.
       !equipped && inBag(item) && bagListing({ kind: 'item', itemId: item.id, name: itemTitle(item), count: 1, scrap: item.price }),
       toChest,
+      // An item of a saved set comes off onto the Zbrojownia's rack, not
+      // into the bag (#444): so it says before „Zdejmij”, and an item that
+      // would take its place says it of the one worn.
+      equipped && item.inSet && h('p', { class: 'muted', text: t('Należy do zapisanego zestawu: po zdjęciu wróci na stojak w Zbrojowni, a nie do plecaka.') }),
+      !equipped &&
+        usable &&
+        !early &&
+        !high &&
+        worn?.inSet &&
+        h('p', { class: 'muted', text: t('„{item}” należy do zapisanego zestawu: po zamianie wróci na stojak w Zbrojowni, a nie do plecaka.', { item: worn.name }) }),
       h(
         'div',
         { class: 'sheet-actions' },

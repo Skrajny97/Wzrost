@@ -895,7 +895,9 @@ describe('the Salon Gier through the API', () => {
       assert.equal(answer.status, 200);
       const { bandit: spin, character } = answer.data;
       assert.deepEqual([spin.stake, spin.lines, spin.total], [100, 5, 500]);
-      assert.deepEqual(spin.wins, banditWins(banditWindow(spin.stops, content), 5, content));
+      // The window the reels stopped on goes with the answer (#443).
+      assert.deepEqual(spin.window, banditWindow(spin.stops, content));
+      assert.deepEqual(spin.wins, banditWins(spin.window, 5, content));
       assert.equal(
         spin.win,
         spin.wins.reduce((sum, line) => sum + line.pays * 100, 0),

@@ -21,22 +21,28 @@ describe('towerChance', () => {
   const weak = newCharacter('warrior', { level: 60, classLevel: 50 });
   const chanceOn = (floor, extra = {}) => towerChance({ character: climber, equipped: gear, name: 'Wspinacz', floor, ...extra }, content);
   const mates = [companion('c1', 'Bratomir'), companion('c2', 'Dobrosław')];
+  // A floor between a sure win and a sure loss with those two beside the
+  // climber: without gear they have a seventh of its Moc and count by it
+  // since #435 (towerHelp), and the Wieża Przymierzy keeps the late game's
+  // whole growth, so they win about two fights in three there, while the
+  // climber alone, in the Wieża Solo, wins every one.
+  const middle = 127;
 
   test('the same climbers always get the same chance', () => {
-    assert.deepEqual(chanceOn(100, { companions: mates }), chanceOn(100, { companions: mates }));
+    assert.deepEqual(chanceOn(middle, { companions: mates }), chanceOn(middle, { companions: mates }));
   });
 
   test('a sure win and a sure loss stand on more fights, a chance between them on the first ones', () => {
     const all = TOWER_CHANCE_SAMPLES + TOWER_CHANCE_MORE;
     assert.deepEqual(chanceOn(1), { won: all, fights: all });
     assert.deepEqual(towerChance({ character: weak, equipped: [], name: 'Słaby', floor: 300 }, content), { won: 0, fights: all });
-    const between = chanceOn(100, { companions: mates });
+    const between = chanceOn(middle, { companions: mates });
     assert.equal(between.fights, TOWER_CHANCE_SAMPLES);
     assert.ok(between.won > 1 && between.won < TOWER_CHANCE_SAMPLES - 1, JSON.stringify(between));
   });
 
   test('companions beside the character count, as in the entry: the creatures grow with them', () => {
-    assert.notDeepEqual(chanceOn(100), chanceOn(100, { companions: mates }));
+    assert.notDeepEqual(chanceOn(middle), chanceOn(middle, { companions: mates }));
   });
 });
 

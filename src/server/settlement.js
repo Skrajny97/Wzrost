@@ -1485,17 +1485,26 @@ export async function dismissCompanion(context) {
   const next = { ...stored, companions: hired.filter((one) => one !== companion), dismissed: [...(stored.dismissed ?? []), body.companionId] };
   const saved = JSON.stringify(next);
   const db = context.env.DB;
-  const [result] = await db.batch([
-    db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(saved, row.id, row.version),
-    ...given.map((item) => backToBag(db, row, item, saved, context.now)),
-  ]);
+  const [, result] = await atomically(
+    db,
+    [
+      sameVersion(db, row),
+      db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(saved, row.id, row.version),
+      ...given.map((item) => backToBag(db, row, item, saved, context.now)),
+    ],
+    changed,
+  );
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });
 }
 
-// An item a companion wore goes back to the bag, only after the change of
-// the Osada saved as `saved` (the batch's first statement) went through.
+// An item a companion wore goes back to the bag, only after the batch's
+// change of the Osada, saved as `saved`, went through. Each such batch
+// begins with the assertion that the character is as read (sameVersion,
+// atomic.js): another tap at the same moment saves the very same Osada, so
+// this guard alone let the item come back once for each tap (#444's search,
+// 17.12.2026).
 const backToBag = (db, row, item, saved, now) => {
   const { given, ...data } = item;
   return db
@@ -1529,15 +1538,20 @@ export async function equipCompanion(context) {
   const next = { ...stored, companions: hired.map((one) => (one === companion ? dressed : one)) };
   const saved = JSON.stringify(next);
   const db = context.env.DB;
-  const [result] = await db.batch([
-    db
-      .prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND EXISTS (SELECT 1 FROM items WHERE id = ? AND character_id = ? AND slot IS NULL)')
-      .bind(saved, row.id, row.version, item.id, row.id),
-    db
-      .prepare('DELETE FROM items WHERE id = ? AND character_id = ? AND slot IS NULL AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND settlement = ?)')
-      .bind(item.id, row.id, row.id, row.version + 1, saved),
-    ...off.map((one) => backToBag(db, row, one, saved, context.now)),
-  ]);
+  const [, result] = await atomically(
+    db,
+    [
+      sameVersion(db, row),
+      db
+        .prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND EXISTS (SELECT 1 FROM items WHERE id = ? AND character_id = ? AND slot IS NULL)')
+        .bind(saved, row.id, row.version, item.id, row.id),
+      db
+        .prepare('DELETE FROM items WHERE id = ? AND character_id = ? AND slot IS NULL AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND settlement = ?)')
+        .bind(item.id, row.id, row.id, row.version + 1, saved),
+      ...off.map((one) => backToBag(db, row, one, saved, context.now)),
+    ],
+    changed,
+  );
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });
@@ -1617,15 +1631,20 @@ export async function equipCompanionBest(context) {
   const saved = JSON.stringify(next);
   const marks = ids.map(() => '?').join(', ');
   const db = context.env.DB;
-  const [result] = await db.batch([
-    db
-      .prepare(`UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND (SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${marks})) = ?`)
-      .bind(saved, row.id, row.version, row.id, ...ids, ids.length),
-    db
-      .prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${marks}) AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND settlement = ?)`)
-      .bind(row.id, ...ids, row.id, row.version + 1, saved),
-    ...off.map((one) => backToBag(db, row, one, saved, context.now)),
-  ]);
+  const [, result] = await atomically(
+    db,
+    [
+      sameVersion(db, row),
+      db
+        .prepare(`UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND (SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${marks})) = ?`)
+        .bind(saved, row.id, row.version, row.id, ...ids, ids.length),
+      db
+        .prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${marks}) AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND settlement = ?)`)
+        .bind(row.id, ...ids, row.id, row.version + 1, saved),
+      ...off.map((one) => backToBag(db, row, one, saved, context.now)),
+    ],
+    changed,
+  );
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });
@@ -1696,10 +1715,15 @@ export async function unequipCompanion(context) {
   const next = { ...stored, companions: hired.map((one) => (one === companion ? bare : one)) };
   const saved = JSON.stringify(next);
   const db = context.env.DB;
-  const [result] = await db.batch([
-    db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(saved, row.id, row.version),
-    ...off.map((one) => backToBag(db, row, one, saved, context.now)),
-  ]);
+  const [, result] = await atomically(
+    db,
+    [
+      sameVersion(db, row),
+      db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(saved, row.id, row.version),
+      ...off.map((one) => backToBag(db, row, one, saved, context.now)),
+    ],
+    changed,
+  );
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });

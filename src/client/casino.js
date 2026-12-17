@@ -612,9 +612,9 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     try {
       answer = await call('POST', '/api/settlement/casino/bandit', { stake: perLine, lines: count, wheelStake: stake }, { hold: true });
       const { texts, bandit, show } = casino;
-      const { win, total, wins, stops } = answer.bandit;
+      const { win, total, wins, stops, window: columns } = answer.bandit;
       const big = win >= bandit.bigWin * total;
-      await machine.spin(stops, { wins, big, prize: win > 0 ? `+${t('{gold} zł', { gold: formatNumber(win) })}` : null });
+      await machine.spin(stops, { window: columns, wins, big, prize: win > 0 ? `+${t('{gold} zł', { gold: formatNumber(win) })}` : null });
       banditResult = {
         win: win > 0,
         text: win > 0 ? say(big ? texts.banditBigWon : texts.banditWon, { win }) : null,
@@ -649,6 +649,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     const cost = banditStake * banditLines;
     const short = gold < cost;
     machine ??= banditMachine(bandit, show, { pull: () => spinBandit() });
+    machine.update(bandit);
     machine.setLines(banditLines);
     machine.setLever({ label: short ? texts.banditShort : say(texts.banditSpin, { total: cost }), ready: !short && !spinning });
     const at = Math.max(0, stakes.indexOf(banditStake));

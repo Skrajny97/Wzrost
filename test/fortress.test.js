@@ -954,6 +954,43 @@ describe('the Zbrojownia in the game', () => {
     assert.ok(await (await db()).prepare('SELECT id FROM items WHERE id = ?').bind(armour).first());
   });
 
+  // A player looked everywhere for an item „Załóż” had taken off (#444,
+  // 17.12.2026): one a saved set keeps goes onto its rack, not into the
+  // bag, so the answer names it, and the worn item's card says it before.
+  test('an item of a set taken off by „Załóż”, „Zdejmij” or „Załóż najlepsze” is named as gone onto its rack (#444)', async () => {
+    assert.equal((await save(0, 'Pierwszy')).status, 201);
+    const before = await view();
+    assert.equal(before.equipment.chest.inSet, true);
+    const { name } = before.equipment.chest;
+    const swapped = await equip(spare);
+    assert.equal(swapped.status, 200);
+    assert.deepEqual(swapped.data.racked, [{ id: armour, name }]);
+    assert.equal(swapped.data.character.equipment.chest.inSet, undefined);
+    // The spare armour, in no set, comes off into the bag: nothing to name.
+    const off = await call('POST', `/api/items/${spare}/unequip`, { cookie });
+    assert.equal(off.status, 200);
+    assert.equal(off.data.racked, undefined);
+    assert.ok(off.data.character.bag.some((one) => one.id === spare));
+    // The set's armour taken off goes onto the rack, named.
+    assert.equal((await wear(0)).status, 200);
+    const unworn = await call('POST', `/api/items/${armour}/unequip`, { cookie });
+    assert.equal(unworn.status, 200);
+    assert.deepEqual(unworn.data.racked, [{ id: armour, name }]);
+    assert.ok(!unworn.data.character.bag.some((one) => one.id === armour));
+    // „Załóż najlepsze” of the simplified mode puts a stronger spare armour on.
+    assert.equal((await wear(0)).status, 200);
+    await (await db()).prepare("UPDATE items SET data = json_set(data, '$.armor', 60) WHERE id = ?").bind(spare).run();
+    assert.equal((await call('POST', '/api/character/simple', { cookie, body: { on: true } })).status, 200);
+    const plan = await call('GET', '/api/items/best', { cookie });
+    assert.deepEqual(
+      plan.data.picks.map((pick) => [pick.id, pick.off]),
+      [[spare, armour]],
+    );
+    const best = await call('POST', '/api/items/best', { cookie, body: { ids: [spare] } });
+    assert.equal(best.status, 200);
+    assert.deepEqual(best.data.racked, [{ id: armour, name }]);
+  });
+
   test('without the Zbrojownia there are no sets', async () => {
     await (await db()).prepare("DELETE FROM buildings WHERE building_id = 'armory'").run();
     assert.equal((await save(0, 'Pierwszy')).data.error.code, 'no_armory');

@@ -12,7 +12,6 @@ import {
   createRng,
   equipBlock,
   gearKey,
-  gearSetIds,
   valueChanges,
   gearVerdict,
   heldOfRarity,
@@ -138,8 +137,15 @@ function findItem(player, id) {
   return item;
 }
 
-async function respond(context, session) {
-  return json({ character: characterView(await loadPlayer(context.env.DB, session.userId), context.now) });
+// The character as it is now; `racked`, the items taken off that went back
+// onto the Zbrojownia's racks and not into the bag, each with its id and
+// name, so the page says where they went (#444, 17.12.2026: a player looked
+// everywhere for an item of a saved set that „Załóż” had taken off).
+async function respond(context, session, racked = []) {
+  return json({
+    character: characterView(await loadPlayer(context.env.DB, session.userId), context.now),
+    ...(racked.length > 0 && { racked: racked.map((item) => ({ id: item.id, name: itemName(item, content()) })) }),
+  });
 }
 
 // Worn and taken off at home or at a profession's work; an exploration
@@ -191,7 +197,7 @@ export async function equipItem(context) {
     db.prepare('UPDATE items SET slot = ? WHERE id = ? AND character_id = ?').bind(item.slot, item.id, player.row.id),
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(player.row.id),
   ]);
-  return respond(context, session);
+  return respond(context, session, replaced && racked.has(replaced.id) ? [replaced] : []);
 }
 
 export async function unequipItem(context) {
@@ -201,7 +207,8 @@ export async function unequipItem(context) {
   if (!item.equippedSlot) throw new ApiError(409, 'not_equipped', 'Ten przedmiot nie jest założony.');
   const capacity = bagCapacityOf(player, context.now);
   // An item of a saved set goes back onto the Zbrojownia's rack.
-  if (!gearSetIds(gearSetsOf(player.row)).has(item.id) && bagPlaces(player) >= capacity) {
+  const racked = rackedIds(player.row).has(item.id);
+  if (!racked && bagPlaces(player) >= capacity) {
     throw new ApiError(409, 'bag_full', 'Plecak jest pełny.');
   }
   const db = context.env.DB;
@@ -212,7 +219,7 @@ export async function unequipItem(context) {
     db.prepare('UPDATE items SET slot = NULL WHERE id = ? AND character_id = ?').bind(item.id, player.row.id),
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(player.row.id),
   ]);
-  return respond(context, session);
+  return respond(context, session, racked ? [item] : []);
 }
 
 // „Załóż najlepsze” in the simplified mode (#287): what bestGear in the
@@ -264,6 +271,8 @@ export async function equipBest(context) {
     throw new ApiError(409, 'picks_changed', 'Plecak albo założone przedmioty się zmieniły. Sprawdź jeszcze raz.');
   }
   const { row } = player;
+  const racked = rackedIds(row);
+  const off = picks.map(({ item }) => player.items.find((one) => one.equippedSlot === item.slot)).filter((one) => one && racked.has(one.id));
   const db = context.env.DB;
   await atomically(db, [
     assertion(db, `(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${ids.map(() => '?').join(', ')})) = ?`, [
@@ -279,7 +288,7 @@ export async function equipBest(context) {
     ]),
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
   ]);
-  return respond(context, session);
+  return respond(context, session, off);
 }
 
 // A favourite stays (favorites.js): its star comes off first. So it does

@@ -372,7 +372,11 @@ export async function spinCasinoWheel(context) {
 // the Wheel's shown, for the answer). The stake on every line goes whatever
 // comes, and the winning lines' gold comes in the same batch, so two taps
 // never pay twice. Gold only: no item, no relation, no word in the chat.
-// Also while the character is away, as the Wheel.
+// Also while the character is away, as the Wheel. The answer has the window
+// the reels stopped on, so the page shows those very pictures even when its
+// strips are older than the server's (#443: a page open since before 0.7.98
+// drew the stops on the 36 places of before and showed three foxes where
+// none had won).
 export async function spinCasinoBandit(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -394,7 +398,7 @@ export async function spinCasinoBandit(context) {
     ],
     changed,
   );
-  return respond(context, session, body?.wheelStake, { bandit: { stake, lines, total, stops: spin.stops, wins: spin.wins, win: spin.win } });
+  return respond(context, session, body?.wheelStake, { bandit: { stake, lines, total, stops: spin.stops, window: spin.window, wins: spin.wins, win: spin.win } });
 }
 
 // The draw of each day gone by with tickets, at the minute's cron, so at

@@ -2468,6 +2468,10 @@
     "0.7.99": {
       "title": "Version 0.7.99",
       "body": "- The Pact Tower is easier when those fighting beside you are weaker than you. Each of them strengthens the creatures by at most half of the floor's strength, and proportionally less if their Power is lower than yours. Until now each counted as your equal, even a much weaker companion.\n- From class level 250, the players of your pact no longer strengthen the creatures of the Pact Tower by an extra 25% each, so with your pact you will climb higher there.\n- A floor's card in the Pact Tower shows how strong the creatures are with your team."
+    },
+    "0.8.0": {
+      "title": "Version 0.8.0",
+      "body": "- The One-Armed Bandit always shows on its reels what really came up, even when the game updated while you were spinning. Until now a page opened before an update could show a winning line that was not there.\n- The reels can no longer get stuck halfway through a spin: each one stops a moment after its time at the latest.\n- An item of a set saved in the Armoury goes back to its rack in the Armoury when you unequip or swap it, not to your bag. Now the game tells you at once where it is, and the card of such an item warns you before you unequip it.\n- If you tap “Unequip”, “Equip”, “Equip best” or “Dismiss” at a companion several times at once, only the first tap counts. Until now the companion's item could then land in your bag twice."
     }
   }
 }
