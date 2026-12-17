@@ -1,0 +1,27 @@
+{
+  "id": "rider6-colossus-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "an enormous broad man guardian in massive dark steel plate armour with gold trim, huge layered pauldrons, an open-faced heavy helmet with a small blue crest, a short dark beard, a deep blue tabard with a golden fortress, this same man from the reference picture, riding: the same face, hair, clothes, armour and colours as in the reference picture, nothing in the hands but the reins, no weapon anywhere, nothing held and nothing strapped on the back; seated on horseback exactly like the rider in the second pose picture, not standing, not crouching, no lunge and no wide stance: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile like a coin, facing right, the face, chest, belly and hips turned fully to the right and not towards the viewer, only one eye showing; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second foot; only one armoured leg and one armoured boot in the whole picture, the knees together, the far leg exactly behind the near leg and not visible; the whole figure from the top of the head to the sole of the foot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/evolutions/colossus-male.png",
+      "usage": "the character's look: this same man, the face, hair, clothes, armour and colours, drawn the same way; not the standing pose and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    },
+    {
+      "path": "art/references/riders/pose-rider-male.png",
+      "usage": "only how the rider sits and holds the reins: a man on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg straight down, both fists together on short reins; copy the pose, the size and the place, never the face, clothes or colours"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08084883663389418
+  },
+  "images": 4
+}
