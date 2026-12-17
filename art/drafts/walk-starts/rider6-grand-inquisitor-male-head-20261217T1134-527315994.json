@@ -1,0 +1,14 @@
+{
+  "id": "rider6-grand-inquisitor-male-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the head and neck of a stern middle-aged inquisitor seen exactly from the side, turned fully to the right in a strict profile like a head on a coin: short dark brown-black hair combed straight back from the forehead over the top of the head to the nape, tanned skin, a high forehead, a heavy dark eyebrow, one clearly visible eye with a light white of the eye and a dark pupil in front of it, a strong straight nose sticking out to the right, thin closed lips, a square strong jaw and chin, clean-shaven, a small ear behind the cheek, the neck going down into the high collar of golden armour; the head big enough to fill the whole marked area from the top of the hair to the chin; looking straight ahead to the right, never at the viewer; dark outline and the same colours and shading as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/grand-inquisitor-male.png",
+  "mask": "art/inputs/riders/grand-inquisitor-male-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803818133936988
+  },
+  "images": 1
+}
