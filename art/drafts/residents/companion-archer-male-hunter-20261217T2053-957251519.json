@@ -1,0 +1,23 @@
+{
+  "id": "companion-archer-male-hunter",
+  "tool": "pixellab generate-image-v2",
+  "description": "a lean slavic man hunter for hire in his thirties, short messy brown hair, a weathered face with stubble and a scar across one eyebrow, now a hunter: a reddish-brown leather hunting coat with a thick shaggy light grey-beige fur collar around the shoulders, a dark leather strap across the chest, a brown falcon with spread wings perched on his raised brown leather-gloved fist beside his head, no wolf pelt and no wolf head, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, his shoulders fill the whole bottom of the picture from the left edge to the right edge, facing the viewer, three-quarter view, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/archer-male.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, beard, skin tone and build; dress him in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/archer-male-hunter.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as he wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0805845996538798
+  },
+  "images": 4
+}

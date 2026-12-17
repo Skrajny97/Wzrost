@@ -1,0 +1,27 @@
+{
+  "id": "companion-cleric-male-priest",
+  "tool": "pixellab generate-image-v2",
+  "description": "an old slavic priest for hire, long white hair combed back, a long full white beard, bushy white eyebrows, gentle grey eyes, now a priest: a white and cream robe with gold trim, ornate gold shoulder armour with round gold studs and a gold collar, a glowing golden sun emblem on the chest, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, his shoulders fill the whole bottom of the picture from the left edge to the right edge, the head and body turned to the right in three-quarter view like the first reference portrait, looking to the right, not straight at the viewer, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/cleric-male.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, beard, skin tone and build; dress him in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-male-priest.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as he wears them now; not this small full-body figure, its pose or its framing"
+    },
+    {
+      "path": "art/references/companions/busts/cleric-male-priest.png",
+      "usage": "the outfit the author chose for this bust: the same gold shoulder armour with round gold studs, the gold collar, the white and cream robe and the glowing golden sun on the chest; copy only these clothes, not this straight-on pose: turn him like the first portrait"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08101244759559631
+  },
+  "images": 4
+}
