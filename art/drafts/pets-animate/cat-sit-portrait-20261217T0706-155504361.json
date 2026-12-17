@@ -1,0 +1,15 @@
+{
+  "id": "cat-sit-portrait",
+  "payload": {
+    "first_frame": "art/references/pets/portrait/cat-sit.png",
+    "action": "sitting still in place, seen from the side and facing right, breathing slowly, the tip of the tail flicking gently and the ears twitching a little, the green eye open and the same in every frame, the white chest and the white paws the same in every frame, the black body solid in every frame, a calm seamless idle loop",
+    "frame_count": 8,
+    "seed": 155504361,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.015494111014737022
+  },
+  "frames": 9
+}
