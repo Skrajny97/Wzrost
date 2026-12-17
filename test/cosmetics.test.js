@@ -33,6 +33,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['sabertooth', 'mountSkin', 'Tygrys szablozębny', 1000],
         // The reindeer (1059 C, 1064): sold only in December (1049 A).
         ['reindeer', 'mountSkin', 'Renifer', 1000],
+        // The bison (345, its walk 1894 B and its riders 1895).
+        ['bison', 'mountSkin', 'Żubr', 1000],
         ['aura-system', 'aura', 'Aura Systemu', 500],
         ['aura-ember', 'aura', 'Aura Żaru', 500],
         ['trail-light', 'trail', 'Świetliste ślady', 300],

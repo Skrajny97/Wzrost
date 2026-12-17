@@ -53,6 +53,10 @@
       "name": "Reindeer",
       "description": "The character rides a reindeer in a red saddle cloth with little bells instead of the mount from the Stable. On sale only in December."
     },
+    "bison": {
+      "name": "European Bison",
+      "description": "The character rides a European bison in a green saddle cloth with a folk pattern border instead of the mount from the Stable."
+    },
     "aura-system": {
       "name": "System Aura",
       "description": "The System's cool light shines around the character, and bright motes drift in the air."

@@ -122,6 +122,14 @@
       "season": "winter"
     },
     {
+      "id": "bison",
+      "kind": "mountSkin",
+      "name": "Żubr",
+      "description": "Postać jedzie na żubrze w zielonej derce z ludowym szlaczkiem zamiast na wierzchowcu ze Stajni.",
+      "price": 1000,
+      "art": "bison"
+    },
+    {
       "id": "aura-system",
       "kind": "aura",
       "name": "Aura Systemu",
