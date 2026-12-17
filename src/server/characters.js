@@ -2084,6 +2084,10 @@ export function characterView(player, now) {
   // założyć przedmiot pokazuje się tylko wtedy, gdy ten przedmiot jest
   // lepszy od założonego”).
   const bag = bagItems(player).reverse();
+  // The worn items a saved set of the Zbrojownia keeps (`inSet` below):
+  // taken off, they go back onto its rack and not into the bag, as their
+  // cards say (#444, 17.12.2026).
+  const kept = rackedIds(row);
   const wearing = new Map(
     companions.length > 0
       ? bag.map((item) => {
@@ -2266,7 +2270,10 @@ export function characterView(player, now) {
     equipment: Object.fromEntries(
       content().slots.map((slot) => {
         const item = equipped.find((candidate) => candidate.equippedSlot === slot.id);
-        return [slot.id, item ? { ...withAnvilPower(item, toItem(item)), ...(judge && !slot.locked && { power: { item: judge.worn(slot.id) } }) } : null];
+        return [
+          slot.id,
+          item ? { ...withAnvilPower(item, toItem(item)), ...(judge && !slot.locked && { power: { item: judge.worn(slot.id) } }), ...(kept.has(item.id) && { inSet: true }) } : null,
+        ];
       }),
     ),
     // The kinds of weapons, off-hands and armour its gear takes, its class's

@@ -21,7 +21,13 @@
 // glows. A tap on the reels while they run stops them at once.
 //
 // The machine is made once for the page and kept while the page redraws
-// (casino.js), so a spin goes on whatever redraws the page meanwhile.
+// (casino.js), so a spin goes on whatever redraws the page meanwhile. The
+// pictures a spin stops on are the server's window, not the page's strips
+// at the stops, and every answer brings the server's strips and prizes
+// (update): a page open since before a deploy that changed them showed
+// three foxes on the old strips where the server's had stopped on no win
+// (#443, 17.12.2026). A spin ends a moment after its longest reel whatever
+// keeps the animations from ending, so the machine never hangs.
 
 import { goldArt, monsterSprite, salonArt } from './art.js';
 import { h } from './dom.js';
@@ -34,12 +40,16 @@ const SVG = 'http://www.w3.org/2000/svg';
 const round = (index, length) => ((index % length) + length) % length;
 
 export function banditMachine(bandit, show, { pull = () => {} } = {}) {
-  const { reels, lines, symbols } = bandit;
+  let { reels, lines, symbols } = bandit;
   const art = show.bandit;
-  const wild = symbols.find((one) => one.wild)?.monster;
-  const nameOf = Object.fromEntries(symbols.map((one) => [one.monster, one.name]));
+  let wild = symbols.find((one) => one.wild)?.monster;
+  let nameOf = Object.fromEntries(symbols.map((one) => [one.monster, one.name]));
   // Where each reel stands: at first anywhere.
   let stops = reels.map((strip) => Math.floor(Math.random() * strip.length));
+  // The pictures in the window, each reel's three from the top, as the
+  // server's last spin stopped on them; none before the first spin, when the
+  // strips' own show.
+  let columns = null;
   // The run going on, which a tap or the page's end finishes.
   let running = null;
 
@@ -47,14 +57,16 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
     h('div', { class: `bandit-cell${monster === wild ? ' bandit-cell--wild' : ''}${highlight ? ' bandit-cell--win' : ''}` }, monsterSprite(monster));
 
   // A reel standing at `stop`: its picture before the one above and after
-  // the one below too, for the bounce and the pull back at a spin's start.
+  // the one below too, for the bounce and the pull back at a spin's start;
+  // the window's three are the server's (`columns`) once a spin gave them.
   const strips = reels.map(() => h('div', { class: 'bandit-strip' }));
   const place = (strip, shift, count) => {
     strip.style.transform = `translateY(${(-shift / count) * 100}%)`;
   };
   function stand(index, stop) {
     const strip = reels[index];
-    strips[index].replaceChildren(...[-2, -1, 0, 1, 2].map((shift) => cell(strip[round(stop + shift, strip.length)])));
+    const shown = columns?.[index];
+    strips[index].replaceChildren(...[-2, -1, 0, 1, 2].map((shift) => cell((Math.abs(shift) <= 1 && shown?.[shift + 1]) || strip[round(stop + shift, strip.length)])));
     place(strips[index], 1, 5);
   }
   reels.forEach((strip, index) => stand(index, stops[index]));
@@ -83,9 +95,8 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
   }
 
   const window_ = h('div', { class: 'bandit-reels', role: 'img' }, strips.map((strip) => h('div', { class: 'bandit-reel' }, strip)), overlay);
-  const glass = h(
-    'div',
-    { class: 'bandit-pays' },
+  // The paytable on the glass, the highest first.
+  const plates = () =>
     [...symbols].reverse().map((one) =>
       h(
         'div',
@@ -93,8 +104,8 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
         monsterSprite(one.monster),
         h('span', { text: `×${one.pays}` }),
       ),
-    ),
-  );
+    );
+  const glass = h('div', { class: 'bandit-pays' }, plates());
   const coins = h('div', { class: 'bandit-coins', 'aria-hidden': 'true' });
   const plate = h('p', { class: 'bandit-plate', 'aria-hidden': 'true' });
   const flash = h('div', { class: 'bandit-flash', 'aria-hidden': 'true' });
@@ -127,9 +138,26 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
 
   // The picture names for a reader: the middle row from the left.
   const describe = () => {
-    window_.setAttribute('aria-label', reels.map((strip, index) => nameOf[strip[stops[index]]] ?? strip[stops[index]]).join(', '));
+    const middle = reels.map((strip, index) => columns?.[index]?.[1] ?? strip[round(stops[index], strip.length)]);
+    window_.setAttribute('aria-label', middle.map((monster) => nameOf[monster] ?? monster).join(', '));
   };
   describe();
+
+  // The server's strips, lines and prizes, from each answer of the page: when
+  // a deploy changed them, the machine takes the new ones, the window keeping
+  // its pictures until the next spin (#443).
+  let known = JSON.stringify([reels, lines, symbols]);
+  function update(next) {
+    const fresh = JSON.stringify([next.reels, next.lines, next.symbols]);
+    if (fresh === known) return;
+    known = fresh;
+    ({ reels, lines, symbols } = next);
+    wild = symbols.find((one) => one.wild)?.monster;
+    nameOf = Object.fromEntries(symbols.map((one) => [one.monster, one.name]));
+    glass.replaceChildren(...plates());
+    if (!running) reels.forEach((strip, index) => stand(index, stops[index]));
+    describe();
+  }
 
   // The lines played: when their number changes, they cross the window for
   // a moment, the last spin's look taken away first.
@@ -203,13 +231,15 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
     lever.classList.add('bandit-lever--pull');
   }
 
-  // A spin to `target` (each reel's stop): the reels run and stop one after
-  // another; resolves when the last stands, its winning lines shown and the
-  // win's gold (`prize`, as words) on the plate. With the game's animations
-  // off, at once.
-  function spin(target, { wins = [], big = false, prize = null } = {}) {
+  // A spin to `target` (each reel's stop) and the server's `window` there:
+  // the reels run and stop one after another; resolves when the last stands,
+  // its winning lines shown and the win's gold (`prize`, as words) on the
+  // plate. With the game's animations off, at once.
+  function spin(target, { window: shown = null, wins = [], big = false, prize = null } = {}) {
     clear();
     coins.replaceChildren();
+    const before = columns;
+    columns = shown;
     if (!motionOn()) {
       stops = [...target];
       reels.forEach((strip, index) => stand(index, stops[index]));
@@ -230,9 +260,16 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
       const want = Math.round((least * duration) / (seconds * 1000));
       let travel = round(from - to, strip.length);
       while (travel < want) travel += strip.length;
-      // The strip from two above the stop down to two below where it stands.
+      // The strip from two above the stop down to two below where it stands,
+      // the window's pictures at the stop the server's and where it stands
+      // those it shows.
       const count = travel + 5;
-      strips[index].replaceChildren(...Array.from({ length: count }, (_, at) => cell(strip[round(to - 2 + at, strip.length)])));
+      const picture = (at) => {
+        if (at >= 1 && at <= 3 && columns?.[index]) return columns[index][at - 1];
+        if (at >= travel + 1 && at <= travel + 3 && before?.[index]) return before[index][at - travel - 1];
+        return strip[round(to - 2 + at, strip.length)];
+      };
+      strips[index].replaceChildren(...Array.from({ length: count }, (_, at) => cell(picture(at))));
       const at = (shift) => `translateY(${(-shift / count) * 100}%)`;
       place(strips[index], 1, count);
       const motion = strips[index].animate(
@@ -244,8 +281,13 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
         ],
         { duration },
       );
-      return motion.finished.then(
+      // Ended, or a moment after it should have: never left running.
+      const late = new Promise((resolve) => {
+        setTimeout(resolve, duration + 1500);
+      });
+      return Promise.race([motion.finished, late]).then(
         () => {
+          motion.cancel();
           stand(index, to);
           playSound('tick');
         },
@@ -271,6 +313,7 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
     setLines,
     setLever,
     spin,
+    update,
     // Whether the reels run now.
     get running() {
       return running !== null;

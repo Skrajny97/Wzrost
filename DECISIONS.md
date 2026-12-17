@@ -3386,7 +3386,25 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
-## Wieża Przymierzy bliżej Wieży Solo (#435, 17.12.2026, od 0.7.99)
+## Przedmiot zdjęty z zestawu wraca na stojak, a gra o tym mówi (#444, 17.12.2026, od 0.8.0)
+
+Autor przysłał zrzut czatu: graczowi (poz. 217) zniknął przedmiot zdjęty przy zakładaniu nowego, około 18:18–18:19. Gracz: „Patrzyłem w każdym miejscu, w którym mogło być”. Autor: „jest to możliwe?” i „Czy to możliwe że zakładał ten przedmiot podczas wdrożenia i się nie zapisało?”
+
+1. **Co sprawdzone.** Żadna droga w kodzie nie kasuje przedmiotu zdjętego przy „Załóż”. Zamiana to jedna paczka zapisu w bazie, która przechodzi cała albo wcale, także w trakcie wdrożenia. Wersja 0.7.98 weszła zresztą do gry o 18:31, czyli kilkanaście minut po zamianie. Najpewniej przedmiot należał do zestawu zapisanego w Zbrojowni: taki przedmiot po zdjęciu wraca na stojak (421 A), a stojak widać tylko w Zbrojowni Warowni (napis „na stojaku”), nie w Plecaku. Druga możliwość: przedmiot leży na dole Plecaka, który układa rzeczy od najnowszych.
+2. **Gra mówi, gdzie poszedł przedmiot** (brakujący szczegół). Po „Załóż”, „Zdejmij” i „Załóż najlepsze” serwer odsyła nazwy przedmiotów, które wróciły na stojak (`racked` w `src/server/inventory.js`), a strona mówi: „„{nazwa}” należy do zapisanego zestawu, więc wisi teraz na stojaku w Zbrojowni, a nie w plecaku.” Karta założonego przedmiotu z zestawu uprzedza o tym przed zdjęciem („Należy do zapisanego zestawu: po zdjęciu wróci na stojak w Zbrojowni, a nie do plecaka.”, `inSet` w widoku postaci), a karta przedmiotu z plecaka, który by go zastąpił, mówi to samo o założonym. Okno „Załóż najlepsze” pisze wtedy: „Zdjęte przedmioty trafią do plecaka, a te z zapisanych zestawów na stojaki w Zbrojowni.” Teksty po polsku i po angielsku.
+3. **Kilka kliknięć naraz przy towarzyszu** (znalezione przy szukaniu). Dwa kliknięcia „Zdejmij”, „Załóż”, „Załóż najlepsze” albo „Odpraw” przy towarzyszu w tej samej chwili mogły oddać jego przedmiot do plecaka dwa razy, bo zapis sprawdzał tylko, czy Osada wygląda jak po zmianie, a obie prośby zapisywały taką samą. Teraz każda taka paczka zaczyna się sprawdzeniem, że postać jest taka, jaką serwer odczytał (`sameVersion` w `src/server/atomic.js`). Spóźnione kliknięcie niczego nie zmienia, a gracz widzi „Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.” (`src/server/settlement.js`). Przedmiotu to nie gubiło, więc nie tłumaczy zgłoszenia z punktu 1.
+4. **Testy:** `test/fortress.test.js` (nazwy przedmiotów, które wróciły na stojak, i oznaczenie przedmiotu z zestawu) i `test/companions.test.js` (drugie kliknięcie w tej samej chwili niczego nie oddaje drugi raz).
+
+## Jednoręki bandyta pokazuje to, co wylosował serwer (#443, 17.12.2026, od 0.8.0)
+
+Zgłoszenie błędu z 17.12.2026, 18:34 (gracz, wersja 0.7.98): przy 5 liniach w górnym rzędzie automatu stały trzy Lisy, a w dolnym Lis, Żmij i Lis, a automat pokazał przegraną. Autor: „czemu przy takiej konfiguracji nie było wygranej i pilnuj żeby się tak nie zwieszało”.
+
+1. **Przyczyna.** Wersja 0.7.98 weszła do gry o 18:31 i zmieniła bębny (40 miejsc zamiast 36 i jeden Żmij zamiast dwóch, #441). Strona gracza była otwarta wcześniej i nie zmieniała ekranu, więc nie przeładowała się na nową wersję (`reloadIfNewer` w `src/client/app.js` sprawdza wersję tylko przy powrocie do strony i przy zmianie ekranu). Serwer losował już na nowych bębnach i odsyłał same miejsca zatrzymania (0, 20 i 29), a stara strona rysowała je na swoich starych bębnach. Tam w tych miejscach stoją Lis, Złotogrzywy i Lis, potem Lis, Jeleń i Żmij, potem Lis, Bazyliszek i Lis. Na nowych bębnach w tych samych miejscach nie ma żadnej wygranej linii, więc przegrana i złoto były policzone dobrze: błędny był tylko obrazek.
+2. **Poprawka.** Odpowiedź serwera na zakręcenie niesie całe okno, czyli trzy obrazki każdego bębna (`window` w `spinCasinoBandit`, `src/server/casino.js`). Automat (`src/client/bandit-machine.js`) zatrzymuje bębny dokładnie na tych obrazkach, a nie na obrazkach ze swoich pasków. Każda odpowiedź serwera przynosi też aktualne bębny, linie i tabelę wygranych, a automat podmienia je u siebie (`update`), gdy wdrożenie je zmieniło. Strona otwarta przed wdrożeniem pokazuje więc zawsze to, co naprawdę wypadło.
+3. **Bez zawieszania** (brakujący szczegół): każdy bęben staje najpóźniej 1,5 s po swoim czasie, nawet gdy przeglądarka wstrzyma animację, np. przy stronie w tle. Automat nie zostaje więc w połowie zakręcenia z zablokowaną dźwignią.
+4. **Testy:** `test/casino.test.js` (okno w odpowiedzi to okno bębnów w miejscach zatrzymania, a wygrane linie liczą się z niego).
+
+## Wieża Przymierzy bliżej Wieży Solo (#435, 17.12.2026, od 0.8.0)
 
 Autor: „Wieże Przymierzy są troche za trudne w stosunku do tych Solo. Nie mają być idealnie takie same w trudności, Przymierzy ma być trudniejsze ze wzgledu na złożoność to wiadomo, ale nie może być aż takiej przepaści”. Do tego zrzut czatu: gracz (poz. 290) sam doszedł do 500. piętra, a z towarzyszami do 350. Z dwoma innymi graczami też szło mu dużo gorzej niż samemu.
 
@@ -3402,7 +3420,7 @@ Autor: „Wieże Przymierzy są troche za trudne w stosunku do tych Solo. Nie ma
    - przeciętna postać z dwoma towarzyszami: 183 → 188, 259 → 269, 379 → 399, 399 → 399;
    - najsilniejsza postać na 290. poziomie z towarzyszami 349 → 379, z drugim takim graczem 374 → 399 (sama 442); na 400. poziomie z towarzyszami 399 → 481, z drugim takim graczem 399 → 499 (sama 580), czyli 83–90% piętra Solo zamiast 69–85%.
    - Odrzucone warianty: samo zdjęcie dopłaty za graczy dawało z drugim graczem 75–92%, sama Moc pomocników z dopłatą 75–93%, a Moc z mniejszym wzrostem późnej gry wynosiła najsilniejszą postać z towarzyszami wyżej niż samą (580 na 400. poziomie).
-7. **Testy:** `test/towers.test.js`, `test/party-tower-companions.test.js` i `test/myth-game.test.js`.
+7. **Testy:** `test/towers.test.js`, `test/party-tower-companions.test.js`, `test/myth-game.test.js` i `test/tower-chance.test.js`. Wersja 0.7.99 z tą zmianą nie przeszła testów przed wdrożeniem: test szansy na piętrze sprawdzał piętro 100., które z pomocnikami bez ekwipunku stało się pewną wygraną. Test sprawdza teraz piętro 127., a zmiana weszła do gry w 0.8.0.
 
 ## Zmiana nazwy postaci i konta za Punkty Systemu (#434, 17.12.2026, od 0.7.98)
 

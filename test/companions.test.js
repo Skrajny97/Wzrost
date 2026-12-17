@@ -43,6 +43,9 @@ import {
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
+import { meanwhile, posted } from './helpers/meanwhile.js';
+import { readFeatures } from '../src/server/features.js';
+import { dismissCompanion, equipCompanion, unequipCompanion } from '../src/server/settlement.js';
 
 const NOW = Date.UTC(2026, 9, 30, 10, 0);
 const WEEK = 7 * 86400000;
@@ -917,6 +920,40 @@ describe('companions through the API', () => {
     const again = await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: back.id } });
     assert.equal(again.status, 200, JSON.stringify(again.data).slice(0, 300));
     assert.equal((await storedItem('weapon')).baseId, own.baseId);
+  });
+
+  // Another tap's request let in between this tap's read and its save
+  // (#444's search, 17.12.2026): the late tap read the companion as before
+  // and gave its item back to the bag a second time, as the guard of its
+  // insert asked only for the Osada as both taps saved it.
+  test('a second tap on "Zdejmij", "Załóż" or "Odpraw" at the same moment gives no item back twice', async () => {
+    readFeatures({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on' });
+    const candidate = await hireFirst();
+    const database = await db();
+    const bagCount = async () => (await database.prepare('SELECT COUNT(*) AS n FROM items WHERE slot IS NULL').first()).n;
+    const save = /^UPDATE characters SET settlement = \?, version = version \+ 1 WHERE id = \? AND version = \?/;
+    const twice = async (handler, path, body) => {
+      const racing = meanwhile(database, save, () => call('POST', path, { cookie, body }));
+      await assert.rejects(handler({ request: posted(path, cookie, body), env: { DB: racing }, now: Date.now(), params: {} }), (error) => error.status === 409);
+      assert.ok(racing.done);
+    };
+    // "Zdejmij": its weapon comes back to the bag once.
+    const before = await bagCount();
+    await twice(unequipCompanion, '/api/settlement/unequip', { companionId: candidate.id, slot: 'weapon' });
+    assert.equal(await bagCount(), before + 1);
+    // "Załóż": it wears that weapon again, then another one goes on in its
+    // place, and the first comes back once.
+    const [back] = (await database.prepare('SELECT id, data FROM items WHERE slot IS NULL').all()).results;
+    assert.equal((await call('POST', '/api/settlement/equip', { cookie, body: { companionId: candidate.id, itemId: back.id } })).status, 200);
+    const own = JSON.parse(back.data);
+    const other = generateItem({ baseId: own.base, level: own.level }, createRng('second weapon'), content);
+    const { meta } = await database.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(other)).run();
+    const middle = await bagCount();
+    await twice(equipCompanion, '/api/settlement/equip', { companionId: candidate.id, itemId: meta.last_row_id });
+    assert.equal(await bagCount(), middle);
+    // "Odpraw": the weapon it got from the bag comes back once.
+    await twice(dismissCompanion, '/api/settlement/dismiss', { companionId: candidate.id });
+    assert.equal(await bagCount(), middle + 1);
   });
 
   test('the companions who went walk beside the character on the Walka screen, in their looks; one who stays in the Kwatery does not (640 A, 648)', async () => {
