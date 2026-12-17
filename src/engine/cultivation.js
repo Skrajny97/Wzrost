@@ -108,7 +108,8 @@ export const cultivationXp = (rate, minutes, cap = Infinity) => Math.min(cap, Ma
 /**
  * The character XP a Kultywacja of `minutes` keeps at its start, at `rate`
  * XP an hour: all of it for the character's own (`share` 1), and an Awatar
- * Systemu's `share` of it for the Awatar's (avatar.share, a quarter),
+ * Systemu's `share` of it for the Awatar's (avatar.cultivationShare: all
+ * of it since #437, a quarter before),
  * rounded as the Awatar's share of a profession's work is (workGains in
  * src/server/professions.js). The claim caps it at the class
  * (cultivationGain).

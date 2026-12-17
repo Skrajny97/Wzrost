@@ -2294,6 +2294,7 @@
   "Kultywacja Awatara": "the Avatar's Cultivation",
   "Kto medytuje": "Who meditates",
   "Postać {doing}, więc medytować będzie {name}.": "The character {doing}, so the {name} will meditate.",
+  "Medytacja Awatara daje Twojej postaci tyle samo XP postaci i XP Kultywacji, co jej własna medytacja.": "The Avatar's meditation gives your character as much Character XP and Cultivation XP as its own meditation.",
   "Postać dostaje z medytacji Awatara całe XP Kultywacji i {share} XP postaci, które dałaby jej ta sama medytacja.": "From the Avatar's meditation the character gets all the Cultivation XP and {share} of the Character XP the same meditation would give it.",
   "Zamiast postaci może medytować Awatar Systemu. Postać jest wtedy wolna, a Awatar nie pracuje w profesjach. Naraz medytuje tylko jeden.": "A System Avatar can meditate instead of your character. The character is free meanwhile, and the Avatar does no profession work. Only one meditates at a time.",
   "Postać {doing}, a Awatar jest zajęty. Kultywację zaczniesz, gdy któreś z nich będzie wolne.": "The character {doing} and the Avatar is busy. You can start Cultivation once either of them is free.",

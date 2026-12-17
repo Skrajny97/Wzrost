@@ -2444,6 +2444,10 @@
     "0.7.93": {
       "title": "Version 0.7.93",
       "body": "- On the tiles of the Combat tab a yellow dot shows what is waiting for you: an Exploration report, a finished Cultivation or World Boss chests to collect. The Combat tab itself has a dot too when something waits in one of its tiles.\n- 9 more character looks have new riders, drawn the same way as in version 0.7.92: the Healer, the All-Seeing, the Hunter, the Kingslayer, the Horde Slayer, the Bowmaster, the Unstoppable, the Lady of Souls and the Robe of the Eclipse."
+    },
+    "0.7.94": {
+      "title": "Version 0.7.94",
+      "body": "- When the System Avatar or the Second System Avatar meditates, your character now gets as much Character XP as from its own meditation, not a quarter. The Cultivation XP is whole, as before.\n- Avatar meditations started before this version end under the old rules."
     }
   }
 }

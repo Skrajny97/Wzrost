@@ -5,8 +5,9 @@
 // robić”): POST /api/cultivation with `avatar` (true, or 2 for the second)
 // puts the Kultywacja in the Awatar's slot of the Profesje
 // (avatar_activities, avatar2_activities) while the character is free; it
-// brings the Kultywacja's XP whole and a quarter of the character XP
-// (avatar.share), under the cap at the claim. One meditates at a time,
+// brings the Kultywacja's XP whole and as much of the character XP as
+// the character's own (avatar.cultivationShare, #437; a quarter before),
+// under the cap at the claim. One meditates at a time,
 // the character or an Awatar, and an Awatar meditating takes no work, nor
 // one at work a Kultywacja. Its claim, "Przerwij" and Punkty Czasu are its
 // work's (/api/avatar/claim, /api/avatar/cancel, target avatar or avatar2),
@@ -22,12 +23,13 @@ import { useServer } from './helpers/server.js';
 const LEVEL = 104;
 const CLASS_LEVEL = 124;
 const MINUTE = 60000;
-const SHARE = content.avatar.share;
+const SHARE = content.avatar.cultivationShare;
 const toNext = (level) => xpToNext(level, content);
 const maxLevel = content.balance.progression.maxLevel;
 const rate = cultivationRate(CLASS_LEVEL, content);
-// The character XP an Awatar's Kultywacja of `minutes` keeps: a quarter.
-const quarter = (minutes) => Math.round(cultivationXp(rate, minutes) * SHARE);
+// The character XP an Awatar's Kultywacja of `minutes` keeps: as much as
+// the character's own (#437).
+const avatarXp = (minutes) => Math.round(cultivationXp(rate, minutes) * SHARE);
 
 describe('Kultywacja by an Awatar Systemu', () => {
   const { call, db, signUp } = useServer({ PROFESSIONS: 'on' });
@@ -66,7 +68,10 @@ describe('Kultywacja by an Awatar Systemu', () => {
     await (await sql("INSERT INTO reports (character_id, activity_key, kind, created_at, summary, data) SELECT id, 'earlier-' || id, 'hunt', 0, '{}', '{}' FROM characters")).run();
   });
 
-  test('an Awatar meditates while the character explores: its slot, a quarter of the character XP kept, the Kultywacja whole', async () => {
+  test('an Awatar meditates while the character explores: its slot, the character XP kept as for the character, the Kultywacja whole', async () => {
+    // The author (#437): „Niech Kultywacja wykonywana przez Awatara daje
+    // tyle samo co wykonywana przez Postać”.
+    assert.equal(SHARE, 1);
     await buy();
     assert.equal((await as('POST', '/api/hunts', { areaId: 'windfalls-edge', minutes: 30 })).status, 201);
     // Away, the character has no plan; the Awatar free has its own.
@@ -81,7 +86,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
       cultivationMinutes(content),
     );
     for (const length of avatarPlan.lengths) {
-      assert.equal(length.xp, Math.min(avatarPlan.cap, quarter(length.minutes)), `${length.minutes} min`);
+      assert.equal(length.xp, Math.min(avatarPlan.cap, avatarXp(length.minutes)), `${length.minutes} min`);
       assert.equal(length.cultivationXp, length.minutes);
     }
 
@@ -92,7 +97,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     assert.equal(started.minutes, 60);
     assert.equal(started.ends_at - started.started_at, 60 * MINUTE);
     const options = JSON.parse(started.options);
-    assert.equal(options.xp, quarter(60));
+    assert.equal(options.xp, avatarXp(60));
     assert.equal(options.xp, cultivationKept(rate, 60, SHARE));
     assert.deepEqual(options.levels, { level: LEVEL, classLevel: CLASS_LEVEL });
     const { activity, professions, cultivation } = answer.data.character;
@@ -101,8 +106,8 @@ describe('Kultywacja by an Awatar Systemu', () => {
     assert.equal(professions.avatar.activity.kind, 'cultivation');
     assert.equal(professions.avatar.activity.placeName, 'Kultywacja');
     assert.deepEqual(cultivation.running, {
-      xp: quarter(60),
-      level: gainXp(LEVEL, 0, quarter(60), toNext, maxLevel).level,
+      xp: avatarXp(60),
+      level: gainXp(LEVEL, 0, avatarXp(60), toNext, maxLevel).level,
       capped: false,
       cultivationXp: 60,
       cultivationLevel: 0,
@@ -112,7 +117,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     assert.equal(cultivation.avatarPlan, undefined);
   });
 
-  test("the claim gives the Kultywacja's XP whole and a quarter of the character XP, in a report naming the Awatar", async () => {
+  test("the claim gives the Kultywacja's XP whole and the character XP as the character's own would, in a report naming the Awatar", async () => {
     await buy();
     assert.equal((await meditate(240, true)).status, 201);
     assert.equal((await as('POST', '/api/avatar/claim')).data.error.message, 'Kultywacja jeszcze trwa.');
@@ -121,7 +126,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     const claimed = await as('POST', '/api/avatar/claim');
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
     const { report, character: after } = claimed.data;
-    const xp = quarter(240);
+    const xp = avatarXp(240);
     const expected = gainXp(LEVEL, 0, xp, toNext, maxLevel);
     assert.equal(report.kind, 'cultivation');
     assert.equal(report.avatar, true);
@@ -153,7 +158,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     assert.equal((await as('POST', '/api/avatar/claim')).data.error.code, 'no_activity');
   });
 
-  test('the quarter stays under the cap: never past the class, as it is at the claim', async () => {
+  test('the character XP stays under the cap: never past the class, as it is at the claim', async () => {
     await buy();
     assert.equal((await meditate(480, true)).status, 201);
     // XP from elsewhere meanwhile brought the character near its class.
@@ -243,7 +248,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     assert.equal(answer.status, 201, JSON.stringify(answer.data));
     const started = await work('avatar2_activities');
     assert.equal(started.kind, 'cultivation');
-    assert.equal(JSON.parse(started.options).xp, quarter(60));
+    assert.equal(JSON.parse(started.options).xp, avatarXp(60));
     assert.equal(await work('avatar_activities'), null);
     const { professions, cultivation } = answer.data.character;
     assert.equal(professions.avatar.second.activity.kind, 'cultivation');
@@ -256,7 +261,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     await end('avatar2_activities');
     const claimed = await as('POST', '/api/avatar/claim', { avatar: 2 });
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
-    assert.deepEqual([claimed.data.report.kind, claimed.data.report.avatar, claimed.data.report.xp], ['cultivation', 2, quarter(60)]);
+    assert.deepEqual([claimed.data.report.kind, claimed.data.report.avatar, claimed.data.report.xp], ['cultivation', 2, avatarXp(60)]);
     assert.deepEqual(claimed.data.report.cultivation, { xp: 60, levelBefore: 0, levelAfter: 0, bonus: 0 });
     const stored = await (await sql("SELECT activity_key, summary FROM reports WHERE kind = 'cultivation'")).first();
     assert.match(stored.activity_key, /:avatar2:/);
