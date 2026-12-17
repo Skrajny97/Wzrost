@@ -15,7 +15,7 @@ import { $, fill, h, icon, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { CULTIVATION_HASH } from './cultivation.js';
-import { combatHome, combatModeList, combatModeNews } from './combat-modes.js';
+import { combatHome, combatModeList, combatModeNews, combatNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
 import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js';
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
@@ -558,7 +558,11 @@ const achievementsWaiting = () => Boolean(state.character) && (state.achievement
 // While the character explores or works in a profession, the tab of that
 // activity counts its time down in the System's light, as the camp counts a
 // build; then a dot says the report waits (updateNavTimers, every second).
-// The Awatar Systemu's work, once done, lights the Profesje tab too.
+// The Awatar Systemu's work, once done, lights the Profesje tab too. The
+// Walka tab lights while any square of its board does (combatNews: an
+// exploration's or a Kultywacja's report, the Awatar's too, or a Skrzynia
+// Bossa; #423), so an Awatar's Kultywacja, whose report waits in the
+// Walka, lights the Walka and not the Profesje, where no square would.
 const TIMED = {
   walka: { label: 'Walka', kinds: ['hunt', 'cultivation'], doing: 'eksploracja' },
   profesje: { label: 'Profesje', kinds: Object.keys(WORK_SCREENS), doing: 'praca' },
@@ -580,7 +584,7 @@ function tabTime(id, now = serverNow()) {
   const avatarRunning = Boolean(avatar);
   const byAvatar = !ownRunning && avatarRunning;
   const work = byAvatar ? avatar : own;
-  const ready = (Boolean(own) && !ownRunning) || avatars.some((one) => activityFinished(one, now));
+  const ready = id === 'walka' ? Boolean(combatNews()) : (Boolean(own) && !ownRunning) || avatars.some((one) => one.kind !== 'cultivation' && activityFinished(one, now));
   return { work, running: ownRunning || avatarRunning, ready, byAvatar };
 }
 // The build under way in the camp and whether a production building's
@@ -603,9 +607,10 @@ const WAITING = {
   profesje: () => tabTime('profesje').ready,
   oboz: () => Boolean(state.character) && campNow().ready,
 };
-const WAITING_TEXTS = { walka: 'raport czeka', profesje: 'raport czeka', evolution: 'ewolucja czeka', osada: 'zlecenie czeka', oboz: 'pełny magazyn' };
+const WAITING_TEXTS = { profesje: 'raport czeka', evolution: 'ewolucja czeka', osada: 'zlecenie czeka', oboz: 'pełny magazyn' };
 function waitingText(id) {
   if (id === 'spolecznosc') return communityNewsText();
+  if (id === 'walka') return combatNews() ?? t('raport czeka');
   if (WAITING_TEXTS[id]) return t(WAITING_TEXTS[id]);
   if (id === 'postac' && !pointsWaiting() && !skillsWaiting()) return evolutionWaiting() ? t(WAITING_TEXTS.evolution) : t('czeka do odebrania');
   return id === 'skills' || (id === 'postac' && !pointsWaiting()) ? t('umiejętność czeka') : t('wolne punkty do rozdania');
@@ -646,16 +651,12 @@ const PROFESSION_ICONS = { herbalism: 'leaf', alchemy: 'flask', crafting: 'hamme
 const PLACE_ICONS = { board: 'check', enchanter: 'skills', hermitage: 'hood', stable: 'beast', tavern: 'chat', market: 'coin', tannery: 'pouch', herbalist: 'leaf', forge: 'hammer', casino: 'dice', arena: 'swords' };
 const PARTS = {
   // Eksploracja, Portale, Wieże, Postrach Krainy and Kultywacja, as on the
-  // Walka's board (combat-modes.js), with the dots of its squares; the
-  // Eksploracja's own lights while an exploration's report waits.
-  walka: () => {
-    const activity = state.character.activity;
-    const report = activity?.kind === 'hunt' && activityFinished(activity) && t('raport czeka');
-    return combatModeList().map((mode) => {
-      const news = mode.id === 'explore' ? report : combatModeNews(mode.id);
+  // Walka's board (combat-modes.js), with the dots of its squares.
+  walka: () =>
+    combatModeList().map((mode) => {
+      const news = combatModeNews(mode.id);
       return { id: mode.id, label: t(mode.label), icon: mode.icon, href: mode.hash, lock: mode.lock, ready: Boolean(news), readyText: news };
-    });
-  },
+    }),
   // The professions as their squares on the tab (screens/professions.js),
   // a work's report lighting its own.
   profesje: () => {
@@ -769,7 +770,7 @@ export function updateNavTimers(now = serverNow()) {
     else label.textContent = t(tab.label);
     // An Awatar meditating counts down on Profesje too, as its slot's.
     const whose = byAvatar ? (work.kind === 'cultivation' ? t('Kultywacja Awatara') : t('praca Awatara')) : t(tab.doing);
-    item.setAttribute('aria-label', [t(tab.label), running && `${whose}: ${label.textContent}`, ready && t('raport czeka')].filter(Boolean).join(', '));
+    item.setAttribute('aria-label', [t(tab.label), running && `${whose}: ${label.textContent}`, ready && waitingText(id)].filter(Boolean).join(', '));
   }
   const camp = $(`#nav-main > .nav-item[href="${CAMP_TAB.href}"]`);
   const label = camp && $('.nav-label', camp);

@@ -3386,6 +3386,13 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Kropki na kafelkach Walki (#423, 17.12.2026, od 0.7.93)
+
+Autor: „Brakuje żółtej kropki powiadomienia przy kafelkach w zakładce Walki - nie wiadomo która opcja i czy w ogóle się skończyła (Czy Eksploracja, czy Kultywacja itp.)”.
+
+1. **Kafelki.** Żółtą kropkę ma Eksploracja, gdy wyprawa się skończyła i czeka raport, Kultywacja, gdy skończyła się medytacja, i Postrach Krainy, gdy czekają skrzynie do odebrania (`MODE_NEWS` w `src/client/combat-modes.js`). Zamknięty kafelek kropki nie ma.
+2. **Zakładka Walka** ma kropkę, gdy ma ją którykolwiek kafelek (`combatNews`), a czytnik ekranu czyta słowa pierwszego z nich, np. „Walka, raport czeka”.
+
 ## Jeźdźcy: jedna wielkość i makieta jeźdźca (#409, 16.12.2026)
 
 Autor przy filmie 1895 (żubr): „Dopiero dzięki temu filmikowi zobaczyłem, że ogólnie jeździec gladiatora mężczyzna jest do poprawy według nowej makiety jeźdźca […] Dodatkowo trzeba przejrzeć wszystkich jeźdźców i ustawić jakoś ich wielkość, bo niektóre skiny są większe inne mniejsze, przez co nie ma zachowanej jednolitej proporcji postaci. Trzeba też te proporcje zachowac na później i przy generowaniu nowych jeźdźców zawsze korzystać z makiety jeźdźca […] Przed wdrożeniem żubra ogarnij wyżej wymieniony temat.” oraz „dodatkowo namierz tych jeźdźców, którzy wyglądają paskudnie i też ich zleć PixelLab od nowa”.
@@ -3401,6 +3408,9 @@ Autor przy filmie 1895 (żubr): „Dopiero dzięki temu filmikowi zobaczyłem, �
     - Własne wodze na reniferze (`walk.mounts.reindeer.reins.riders`): końce wodzy w dłoni każdego jeźdźca wskazane na powiększeniu, obrazki wodzy z `tools/reindeer-reins.py`.
     - Dawne obrysy drugiej nogi tych wyglądów (`tools/rider-legs.json`) zniknęły: nowi jeźdźcy mają jedną nogę już na rysunku.
 8. **Odcienie skóry nowych jeźdźców.** `tools/rider-tones.py` szuka skóry po kolorach portretu. U 26 nowych jeźdźców łapała też złotą zbroję, poroże, hełm, koronę albo włosy, a u 9 nie znalazła twarzy. `tools/rider-tones.json` daje tym 35 ramki twarzy i dłoni (`only`), a tym 9 także kolory skóry wskazane na twarzy (`add`). Bez zmiany koloru skóry zostali jeźdźcy w zamkniętych hełmach i maskach oraz ci, których skóra jest częścią wyglądu (zjawa, demon w pełnej zbroi, mroczne elfy).
+9. **Kolejnych 9 jeźdźców (2108–2116, 0.7.93).** Autor przyjął 17.12.2026: Uzdrowiciel (wersja 2), Wszechwidząca (1), Łowca (1), Królobójczyni (2), Pogromca Hord (1), Mistrzyni Łuku (2), Niepowstrzymany (2), Pani Dusz (2) i Szata Zaćmienia (mężczyzna, 2). Weszli do gry tak jak 125 jeźdźców z 0.7.92: duże płótno, własne wodze na reniferze i odcienie skóry.
+    - Ramki skóry (`only`) mają Uzdrowiciel, Wszechwidząca, Łowca i Niepowstrzymany (u niego tors, dłoń, udo i twarz między oczami, bez złotych okuć i brązowych włosów). Pogromca Hord ma wyłączone buty (`not`), a Królobójczyni kolory skóry wokół oczu nad maską (`add`).
+    - Pani Dusz ma szarą twarz nieumarłej, więc zostaje bez zmiany koloru skóry, jak jej dawny jeździec.
 
 ## Wszyscy jeźdźcy na makiecie (#410, 16.12.2026)
 
