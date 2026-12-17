@@ -161,7 +161,7 @@
       "name": "Systemowy Zagajnik",
       "description": "Rośnie tu więcej, niż widzisz. System odsłania zioła dopiero wtedy, gdy uzna, że umiesz je rozpoznać."
     },
-    "minutes": { "min": 10, "step": 10, "max": 480 },
+    "minutes": { "min": 10, "step": 10, "max": 720 },
     "yieldPerLevel": 0.02,
     "spread": 0.15,
     "slots": [
@@ -302,7 +302,7 @@
       "name": "Systemowa Kopalnia",
       "description": "Ścieżki schodzą głęboko pod puszczę, a w ścianach lśnią żyły kruszców. System odsłania kamienie dopiero wtedy, gdy uzna, że umiesz je wydobyć."
     },
-    "minutes": { "min": 10, "step": 10, "max": 480 },
+    "minutes": { "min": 10, "step": 10, "max": 720 },
     "yieldPerLevel": 0.02,
     "spread": 0.15,
     "mastery": { "from": 100, "to": 200, "chance": 0.1 },
@@ -344,7 +344,7 @@
       "name": "Systemowy Staw",
       "description": "Woda jest tu tak spokojna, że widać w niej niebo. System odsłania ryby dopiero wtedy, gdy uzna, że umiesz je złowić."
     },
-    "minutes": { "min": 10, "step": 10, "max": 480 },
+    "minutes": { "min": 10, "step": 10, "max": 720 },
     "yieldPerLevel": 0.02,
     "spread": 0.15,
     "slots": [
@@ -355,7 +355,7 @@
     ],
     "mastery": { "from": 100, "to": 200, "chance": 0.1 },
     "about": [
-      "Wybierasz ryby i czas połowu, od 10 minut do 8 godzin. Z poziomem Rybołówstwa System odsłania nowe ryby i pozwala łowić kilka rodzajów naraz.",
+      "Wybierasz ryby i czas połowu, od 10 minut do 12 godzin. Z poziomem Rybołówstwa System odsłania nowe ryby i pozwala łowić kilka rodzajów naraz.",
       "Ryby nie zajmują miejsca w plecaku: trzymasz je w Spiżarni. Kupi je karczmarz Zbylut, a przydadzą się też w Gotowaniu i Alchemii."
     ],
     "texts": {
@@ -460,7 +460,7 @@
     "minutes": {
       "min": 10,
       "step": 10,
-      "max": 480
+      "max": 720
     },
     "yieldPerLevel": 0.02,
     "plotShare": 0.25,
@@ -494,7 +494,7 @@
       "chance": 0.1
     },
     "about": [
-      "Stukasz grządkę i wybierasz, co na niej wyrośnie: każda grządka może mieć inną roślinę. Potem wybierasz czas uprawy, od 10 minut do 8 godzin. Każda obsiana grządka daje własne plony, więc im więcej grządek obsiejesz, tym więcej zbierzesz.",
+      "Stukasz grządkę i wybierasz, co na niej wyrośnie: każda grządka może mieć inną roślinę. Potem wybierasz czas uprawy, od 10 minut do 12 godzin. Każda obsiana grządka daje własne plony, więc im więcej grządek obsiejesz, tym więcej zbierzesz.",
       "Z poziomem Rolnictwa System odsłania nowe rośliny i daje więcej grządek. Plony trafiają do Spiżarni: kupi je karczmarz Zbylut, a przydadzą się też w Gotowaniu i Alchemii."
     ],
     "texts": {

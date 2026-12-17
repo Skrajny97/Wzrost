@@ -10,7 +10,7 @@ import { $, $$, clear, fill, h, icon } from './dom.js';
 import { legalLinks, mustConfirmAge, renderAge } from './age.js';
 import { emailRow, hideInvite, inviteToConfirm, mustConfirm, renderConfirm, takeEmailResult } from './email.js';
 import { openForgotPassword, openResetPassword, passwordRow, takeResetToken } from './password.js';
-import { countOf } from './format.js';
+import { countOf, formatNumber } from './format.js';
 import { preloadPortraits } from './art.js';
 import { inAppBrowser, installBlock, installButton } from './install.js';
 import { buildTopbar, showWallet, updateNav, updateTopbar } from './layout.js';
@@ -925,8 +925,9 @@ function lookRow() {
   );
 }
 
-// The character's name, with its one change (the author: "jednorazowo, po
-// czym opcja się blokuje"), greyed out once used.
+// The character's name, with its one free change (the author:
+// "jednorazowo, po czym opcja się blokuje") and then every next one for
+// Punkty Systemu, its price on the button (#434).
 function nameRow() {
   const names = state.content.chat.names;
   return h(
@@ -940,8 +941,7 @@ function nameRow() {
       h('button', {
         type: 'button',
         class: 'button button--world button--small status-rename',
-        disabled: !state.character.canRename,
-        text: state.character.canRename ? names.change : names.used,
+        text: state.character.canRename ? names.change : names.used.replace('{price}', () => formatNumber(names.price)),
         onClick: openNameChange,
       }),
     ),

@@ -44,7 +44,7 @@ describe('the account name', () => {
     assert.equal((await choose(ala, 'Wędrowiec')).data.error.code, 'same_account_name');
     const locked = await choose(ala, 'Tułacz');
     assert.deepEqual([locked.status, locked.data.error.code], [409, 'account_name_locked']);
-    assert.match(locked.data.error.message, /^Nazwę konta zmienisz od \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}\.$/);
+    assert.match(locked.data.error.message, /^Nazwę konta zmienisz za darmo od \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2} albo teraz za 100 Punktów Systemu\.$/);
     // 30 days on, the next change.
     await (await db()).prepare('UPDATE users SET account_name_at = account_name_at - ?').bind(30 * DAY + 1000).run();
     const changed = await choose(ala, 'Tułacz');
@@ -52,6 +52,34 @@ describe('the account name', () => {
     // The old name is free again for anyone.
     const ola = await player('ola', 'Bogumiła');
     assert.equal((await choose(ola, 'wędrowiec')).status, 200);
+  });
+
+  test('before the 30 days are up the name changes for 100 Punkty Systemu of the character played, only when asked to pay (#434)', async () => {
+    assert.equal(words.price, 100);
+    assert.equal((await choose(ala, 'Wędrowiec')).status, 200);
+    const database = await db();
+    const points = async () => (await database.prepare("SELECT system_points FROM characters WHERE name = 'Radomira'").first()).system_points;
+    await database.prepare("UPDATE characters SET system_points = 99 WHERE name = 'Radomira'").run();
+    const pay = (name) => call('POST', '/api/account/name', { cookie: ala, body: { name, paid: true } });
+    const poor = await pay('Tułacz');
+    assert.deepEqual([poor.status, poor.data.error.code, poor.data.error.message], [409, 'not_enough_points', 'Zmiana nazwy konta kosztuje 100 Punktów Systemu, a ta postać ma 99.']);
+    await database.prepare("UPDATE characters SET system_points = 150, system_points_paid = 120 WHERE name = 'Radomira'").run();
+    // Not without the page asking to pay.
+    assert.equal((await choose(ala, 'Tułacz')).data.error.code, 'account_name_locked');
+    assert.equal(await points(), 150);
+    const paid = await pay('Tułacz');
+    assert.equal(paid.status, 200, JSON.stringify(paid.data));
+    assert.equal(paid.data.accountName, 'Tułacz');
+    assert.equal(paid.data.character.systemPoints, 50);
+    assert.ok(paid.data.accountNameFrom > Date.now() + 29 * DAY);
+    // The points won in the game go first: of 50 left, 50 bought.
+    assert.deepEqual({ ...(await database.prepare("SELECT system_points, system_points_paid FROM characters WHERE name = 'Radomira'").first()) }, { system_points: 50, system_points_paid: 50 });
+    assert.equal((await me(ala)).accountName, 'Tułacz');
+    // A free change needs no points and takes none, even when asked to pay.
+    await database.prepare('UPDATE users SET account_name_at = account_name_at - ?').bind(30 * DAY + 1000).run();
+    const free = await pay('Wędrowiec');
+    assert.deepEqual([free.status, free.data.accountName, free.data.character], [200, 'Wędrowiec', undefined]);
+    assert.equal(await points(), 50);
   });
 
   test('the rules of a character name, and no name of another player', async () => {

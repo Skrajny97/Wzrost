@@ -106,7 +106,7 @@ describe('Górnictwo in the engine', () => {
     assert.deepEqual(knownMinerals(25, content).map((mineral) => mineral.id), ['quartz', 'agate', 'amethyst', 'emerald', 'silver-ore', 'gold-ore']);
     assert.equal(knownMinerals(80, content).length, 10);
     assert.deepEqual(miningMinutes(content).slice(0, 2), [10, 20]);
-    assert.equal(miningMinutes(content).at(-1), 480);
+    assert.equal(miningMinutes(content).at(-1), 720);
   });
 
   test('each level digs 2% more, and a digging brings about the expected pieces, always at least one', () => {

@@ -74,6 +74,28 @@ const either = (words) =>
 // Szczęsny's words after a spin, one of the data's.
 const oneOf = (lines) => lines[Math.floor(Math.random() * lines.length)];
 
+// The Jednoręki bandyta's stake per line and number of lines last chosen,
+// for each character, kept in this browser, so the machine opens as it was
+// left (#441: a player, via the author on 17.12.2026, asked for it, as both
+// had to be set again at every visit). Without storage they are kept only
+// while the page is open.
+const BANDIT_KEY = 'insight-bandit';
+function keptBandits() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(BANDIT_KEY) ?? '{}');
+    return kept && typeof kept === 'object' ? kept : {};
+  } catch {
+    return {};
+  }
+}
+function keepBandit(id, stake, lines) {
+  try {
+    localStorage.setItem(BANDIT_KEY, JSON.stringify({ ...keptBandits(), [id]: { stake, lines } }));
+  } catch {
+    // Kept while the page is open.
+  }
+}
+
 // A game on the screen over the page, gone after `seconds` or at a tap:
 // `stage` is what it shows, `start` sets it going, `end` brings it to its
 // last look at once (a tap), `close` plays its ending. Resolves when it is
@@ -200,9 +222,11 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   // The last spin, for its words over the pool: { win, text, words }.
   let result = null;
   // The Jednoręki bandyta (#350): the stake per line and the number of
-  // lines chosen, kept while the panel redraws, at first the lowest, so a
-  // tap never stakes more unasked (as the Loteria's ticket); its machine,
-  // made once and kept; its last spin's words; and whether its reels run.
+  // lines chosen, kept while the panel redraws and in this browser
+  // (keptBandits, #441), at first as the character left them, else the
+  // lowest, so a tap never stakes more unasked (as the Loteria's ticket);
+  // its machine, made once and kept; its last spin's words; and whether
+  // its reels run.
   let banditStake = null;
   let banditLines = null;
   let machine = null;
@@ -218,8 +242,16 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     casino = answer.casino;
     if (!casino.wheel.stakes.includes(stake)) stake = casino.wheel.stake;
     if (!casino.lottery.multipliers.some((one) => one.multiplier === multiplier)) multiplier = casino.lottery.multipliers[0].multiplier;
-    if (!casino.bandit.stakes.includes(banditStake)) banditStake = casino.bandit.stakes[0];
-    if (!casino.bandit.lineChoices.includes(banditLines)) banditLines = casino.bandit.lineChoices[0];
+    // The Jednoręki bandyta as the character left it (#441); a stake it may
+    // not play any more becomes the highest below it, never a higher one.
+    if (banditStake === null) {
+      const kept = keptBandits()[state.character.id];
+      banditStake = kept?.stake ?? null;
+      banditLines = kept?.lines ?? null;
+    }
+    const { stakes: playable, lineChoices } = casino.bandit;
+    if (!playable.includes(banditStake)) banditStake = playable.filter((one) => one <= banditStake).at(-1) ?? playable[0];
+    if (!lineChoices.includes(banditLines)) banditLines = lineChoices[0];
   }
 
   async function load() {
@@ -556,6 +588,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     banditStake = nextStake;
     banditLines = nextLines;
     banditResult = null;
+    keepBandit(state.character.id, banditStake, banditLines);
     render();
   }
 

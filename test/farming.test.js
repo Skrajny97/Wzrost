@@ -43,7 +43,7 @@ describe('Rolnictwo in the engine', () => {
     assert.deepEqual([1, 9, 10, 24, 25, 49, 50, 99, 100, 200].map((level) => plotCount(level, content)), [4, 4, 6, 6, 9, 9, 12, 12, 16, 16]);
     assert.deepEqual([nextPlots(1, content), nextPlots(30, content), nextPlots(100, content)], [{ level: 10, plots: 6 }, { level: 50, plots: 12 }, null]);
     assert.deepEqual(farmingMinutes(content).slice(0, 2), [10, 20]);
-    assert.equal(farmingMinutes(content).at(-1), 480);
+    assert.equal(farmingMinutes(content).at(-1), 720);
     // Every crop has its name, its genitive and a price for the innkeeper,
     // and no id of a fish: the Spiżarnia holds both.
     for (const crop of content.crops) assert.ok(crop.name && crop.genitive && crop.price > 0 && crop.perHour > 0 && !content.fishById[crop.id], crop.id);

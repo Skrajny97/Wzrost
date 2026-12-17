@@ -65,7 +65,7 @@
       "type": "object",
       "description": "Filtr imion postaci (src/engine/names.js) z listą words: niepomijalny komunikat dla postaci, której imię łamie zasady, i odmowa przy tworzeniu postaci.",
       "additionalProperties": false,
-      "required": ["blocked", "refused", "label", "button", "done", "renameAt", "renamed", "seen", "change", "once", "used", "locked", "generated"],
+      "required": ["blocked", "refused", "label", "button", "done", "renameAt", "renamed", "seen", "change", "once", "used", "locked", "price", "paid", "poor", "same", "generated"],
       "properties": {
         "blocked": { "type": "string", "minLength": 1 },
         "refused": { "type": "string", "minLength": 1 },
@@ -79,6 +79,10 @@
         "once": { "type": "string", "minLength": 1 },
         "used": { "type": "string", "minLength": 1 },
         "locked": { "type": "string", "minLength": 1 },
+        "price": { "type": "integer", "minimum": 1, "description": "Ile Punktów Systemu kosztuje każda zmiana nazwy postaci po pierwszej, darmowej (#434)." },
+        "paid": { "type": "string", "minLength": 1 },
+        "poor": { "type": "string", "minLength": 1 },
+        "same": { "type": "string", "minLength": 1 },
         "generated": {
           "type": "object",
           "additionalProperties": false,
@@ -95,7 +99,7 @@
       "type": "object",
       "description": "Nazwa konta na czacie (832 A, src/server/names.js, accounts.js setAccountName): teksty Ustawień, czatu i odpowiedzi serwera; {name} imię postaci, {example} przykładowa nazwa konta, {days} dni między zmianami, {date} dzień następnej zmiany, {sign} znak niedozwolony.",
       "additionalProperties": false,
-      "required": ["days", "title", "none", "set", "change", "example", "lead", "rules", "every", "next", "label", "button", "done", "same", "taken", "takenByAccount", "locked", "length", "sign", "invisible", "alphabet", "start", "end", "refused", "reserved", "login", "hint", "hintSet", "hintSeen"],
+      "required": ["days", "title", "none", "set", "change", "example", "lead", "rules", "every", "next", "label", "button", "done", "same", "taken", "takenByAccount", "locked", "price", "paid", "poor", "length", "sign", "invisible", "alphabet", "start", "end", "refused", "reserved", "login", "hint", "hintSet", "hintSeen"],
       "properties": {
         "days": { "type": "integer", "minimum": 1, "description": "Najwyżej jedna zmiana nazwy konta na tyle dni." },
         "title": { "type": "string", "minLength": 1 },
@@ -114,6 +118,9 @@
         "taken": { "type": "string", "minLength": 1 },
         "takenByAccount": { "type": "string", "minLength": 1 },
         "locked": { "type": "string", "minLength": 1 },
+        "price": { "type": "integer", "minimum": 1, "description": "Ile Punktów Systemu kosztuje zmiana nazwy konta przed upływem days dni od poprzedniej (#434)." },
+        "paid": { "type": "string", "minLength": 1 },
+        "poor": { "type": "string", "minLength": 1 },
         "length": { "type": "string", "minLength": 1 },
         "sign": { "type": "string", "minLength": 1 },
         "invisible": { "type": "string", "minLength": 1 },

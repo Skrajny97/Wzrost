@@ -3080,6 +3080,11 @@
       "id": "0.7.97",
       "title": "Wersja 0.7.97",
       "body": "- Kruk siedzi teraz na ramieniu przy każdym wyglądzie postaci, także przy skórkach i ewolucjach, i nie zasłania twarzy.\n- Zioła u Zielarki Jagny i u Gościwita na Targowisku drożeją od 30. poziomu postaci, tak jak towary Wszebora. Lepsza relacja z Jagną spowalnia ten wzrost.\n- Na Systemowym Polu każda obsiana grządka daje teraz własne plony, więc im więcej grządek obsiejesz, tym więcej zbierzesz. Cztery grządki dają tyle, co dotąd całe pole, a każda następna dokłada swoje. Uprawy zaczęte przed tą wersją kończą się po staremu.\n- Zlecenia z Tablicy zleceń płacą więcej na wyższych poziomach: do złota za towar dochodzi premia za poziom postaci, a przy zleceniu tygodnia pięć razy większa.\n- Na czacie zakładka z nową wiadomością staje na początku rzędu, a gdy jest ich kilka, pierwsza jest ta z najnowszą. Po przeczytaniu wraca na swoje miejsce. Globalny zostaje tam, gdzie był.\n- W Skrzyni Gildii są przyciski „Wszystko” i „Dla Twojej klasy” oraz „Sortuj: Kolejność / Rodzaj / Rzadkość”.\n- Gildia, w której został jeden członek, rozwiązuje się sama, gdy ten od tygodnia nie gra swoją postacią. Przedmioty z jej skrzyni trafiają wtedy do jego Skrzyni Konta."
+    },
+    {
+      "id": "0.7.98",
+      "title": "Wersja 0.7.98",
+      "body": "- W Ustawieniach zmienisz imię postaci także po pierwszej, darmowej zmianie: każda następna kosztuje 100 Punktów Systemu. Nazwę konta zmienisz za darmo raz na 30 dni, a wcześniej za 100 Punktów Systemu z postaci, którą grasz.\n- Zielarstwo, Górnictwo, Rybołówstwo i Rolnictwo mają suwak czasu do 12 godzin (dotąd do 8). Na godzinę dają tyle co dotąd, więc pracę ustawisz na całą noc.\n- Jednoręki bandyta pamięta ostatnią stawkę i liczbę linii każdej postaci, więc nie trzeba ich ustawiać przy każdej wizycie.\n- Jednoręki bandyta wygrywa rzadziej: linia wygrywa mniej więcej raz na 24 zakręcenia (dotąd raz na 14), a automat oddaje średnio 77 zł ze 100 zł stawki (dotąd 88,5 zł). Tabela wygranych się nie zmienia."
     }
   ]
 }
