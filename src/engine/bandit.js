@@ -157,7 +157,7 @@ export function banditChances(content) {
   const symbols = banditSymbols(content);
   const wild = symbols.find((one) => one.wild)?.monster;
   /** @param {(picture: string) => boolean} counted */
-  const all = (counted) => reels.reduce((product, /** @type {string[]} */ strip) => product * (strip.filter(counted).length / strip.length), 1);
+  const all = (counted) => reels.reduce((/** @type {number} */ product, /** @type {string[]} */ strip) => product * (strip.filter(counted).length / strip.length), 1);
   const wilds = all((picture) => picture === wild);
   return symbols.map((symbol) => ({
     monster: symbol.monster,
