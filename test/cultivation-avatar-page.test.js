@@ -14,7 +14,7 @@ import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
-const SHARE = content.avatar.share;
+const SHARE = content.avatar.cultivationShare;
 const levels = { level: 104, xp: 0, classLevel: 124 };
 const fresh = { level: 0, xp: 0 };
 const lengths = cultivationMinutes(content);
@@ -86,7 +86,7 @@ describe("the Kultywacja's screen with Awatary", () => {
     assert.ok(byClass(picker(root), 'segmented--three').length === 1);
     assert.deepEqual(notes(root), [
       'Postać jest na wyprawie, więc medytować będzie Awatar.',
-      'Postać dostaje z medytacji Awatara całe XP Kultywacji i 25% XP postaci, które dałaby jej ta sama medytacja.',
+      'Medytacja Awatara daje Twojej postaci tyle samo XP postaci i XP Kultywacji, co jej własna medytacja.',
     ]);
     const index = startAt(avatarPlan);
     assert.ok(gain(root).startsWith(xpLine(avatarPlan, index)), gain(root));
@@ -103,7 +103,7 @@ describe("the Kultywacja's screen with Awatary", () => {
     assert.deepEqual((await start(root)).body, { minutes: lengths[index], avatar: 2 });
   });
 
-  test('the character at home: Postać first, its own plan; an Awatar chosen shows its share of the XP', async () => {
+  test('the character at home: Postać first, its own plan; an Awatar chosen shows that it gives as much', async () => {
     const root = show({ professions: avatars({ first: { kind: 'minerals', placeName: 'Kopalnia', startedAt: Date.now(), endsAt: Date.now() + HOUR } }), cultivation: { ...base, plan, avatarPlan } });
     assert.deepEqual(
       options(root).map(({ name, off, on }) => [name, off, on]),
@@ -120,8 +120,9 @@ describe("the Kultywacja's screen with Awatary", () => {
     assert.deepEqual((await start(root)).body, { minutes: lengths[own] });
     options(root)[2].button.click();
     assert.ok(gain(root).startsWith(xpLine(avatarPlan, own)), gain(root));
-    assert.ok(avatarPlan.lengths[own].xp < plan.lengths[own].xp);
-    assert.deepEqual(notes(root), ['Awatar kopie w Kopalni.', 'Postać dostaje z medytacji Awatara całe XP Kultywacji i 25% XP postaci, które dałaby jej ta sama medytacja.']);
+    // As much as the character's own (#437).
+    assert.equal(avatarPlan.lengths[own].xp, plan.lengths[own].xp);
+    assert.deepEqual(notes(root), ['Awatar kopie w Kopalni.', 'Medytacja Awatara daje Twojej postaci tyle samo XP postaci i XP Kultywacji, co jej własna medytacja.']);
   });
 
   test('one Awatar is named whole, as on the Profesje; without one there is no choice', async () => {

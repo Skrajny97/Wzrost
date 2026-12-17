@@ -2432,6 +2432,26 @@
     "0.7.90": {
       "title": "Version 0.7.90",
       "body": "- Every skill of characters, their forms and companions has been recalculated from scratch. Healing, shields and rising again count from the HP the character has in that fight, also in the Arena, where HP is several times bigger than on the card.\n- Healing starts only when it is needed: when someone is missing at least as much HP as it restores, or when someone is below half HP.\n- The traits of the Healer, Miracle Worker, Saint, Archangel and Seraph no longer make healing stronger: a skill's own numbers say how much it heals. In return, the healing of the Miracle Worker, Archangel and Seraph smites creatures harder.\n- Stance shields (Wings of Light, Six Wings, Stronghold, Cloak of Winter) last as long as the stance.\n- In the Arena, from the 20th move not only healing but also every new shield fades. A reflection gives back at most three quarters of a blow in every fight.\n- The Son of Perun's Eye of the Storm now shelters the character itself, so it takes less damage. The Titan's Wrath of the Mountain goes through most armour instead of all of it, and the Berserker's Roar heals from blows like Blood Frenzy.\n- In the System Towers the roots of the Elder Druid's Oaks of Ages slow enemies twice as much.\n- The numbers of all skills were set by simulated fights in the Arena, the Towers and on explorations, so the forms of one stage are much closer to each other. An evolution never weakens a skill."
+    },
+    "0.7.91": {
+      "title": "Version 0.7.91",
+      "body": "- Two new familiars are in the System Shop, each for 1000 System Points: the Cat and the Dog. A black cat in white socks and a brown dog in a red collar run beside your character in the Combat scene, and on the portrait they sit at their feet."
+    },
+    "0.7.92": {
+      "title": "Version 0.7.92",
+      "body": "- The riders of 125 character looks are drawn anew: they sit strictly side-on, one leg down the side of the mount, and all are the same size in the saddle. The game draws them pixel for pixel, without blur.\n- On the reindeer each of them holds reins of their own, and your character's skin tone shows on the rider too."
+    },
+    "0.7.93": {
+      "title": "Version 0.7.93",
+      "body": "- On the tiles of the Combat tab a yellow dot shows what is waiting for you: an Exploration report, a finished Cultivation or World Boss chests to collect. The Combat tab itself has a dot too when something waits in one of its tiles.\n- 9 more character looks have new riders, drawn the same way as in version 0.7.92: the Healer, the All-Seeing, the Hunter, the Kingslayer, the Horde Slayer, the Bowmaster, the Unstoppable, the Lady of Souls and the Robe of the Eclipse."
+    },
+    "0.7.94": {
+      "title": "Version 0.7.94",
+      "body": "- When the System Avatar or the Second System Avatar meditates, your character now gets as much Character XP as from its own meditation, not a quarter. The Cultivation XP is whole, as before.\n- Avatar meditations started before this version end under the old rules."
+    },
+    "0.7.95": {
+      "title": "Version 0.7.95",
+      "body": "- The remaining riders are drawn anew too, the same way as in version 0.7.92: 17 more character looks, among them the Colossus, the Druid, the Lich and the Godslayer. They sit strictly side-on, one leg down the side of the mount, and are the same size as the rest.\n- 26 riders from versions 0.7.92 and 0.7.93 have their faces, eyes, hair and glows fixed.\n- On the reindeer all the new riders hold reins of their own, and your character's skin tone shows on them too."
     }
   }
 }

@@ -54,6 +54,11 @@ describe('the Sklep Systemu in the engine', () => {
         // author, 11.12.2026: „Ognisty ognik powinien być za 800 Punktów
         // Systemu”).
         ['ember-wisp', 'pet', 'Chowaniec: Ognisty ognik', 800],
+        // The cat and the dog (#406; the author, 16.12.2026: „kolejne zadanie w
+        // kolejce to będzie stworzenie kolejnych dwóch chowańców - kota i psa”),
+        // as dear as the other new familiars.
+        ['cat', 'pet', 'Chowaniec: Kot', 1000],
+        ['dog', 'pet', 'Chowaniec: Pies', 1000],
         // The outfits (skórki, 763 A: about 800 PS), the Cień's first.
         ['night-raven', 'outfit', 'Płaszcz Nocnego Kruka', 800],
         ['forest-lord', 'outfit', 'Strój Leśnego Pana', 800],

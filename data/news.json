@@ -3045,6 +3045,31 @@
       "id": "0.7.90",
       "title": "Wersja 0.7.90",
       "body": "- Wszystkie umiejętności postaci, ich form i towarzyszy są przeliczone od nowa. Leczenie, osłony i powstania liczą się od HP, które postać ma w danej walce, także na Arenie, gdzie HP jest kilka razy większe niż na karcie.\n- Leczenie rusza dopiero wtedy, gdy jest potrzebne: gdy komuś brakuje co najmniej tyle HP, ile ono przywraca, albo gdy ktoś ma mniej niż połowę HP.\n- Cechy Uzdrowiciela, Cudotwórcy, Świętego, Archanioła i Serafina nie wzmacniają już leczenia: ile leczy umiejętność, mówią jej własne liczby. Za to leczenie Cudotwórcy, Archanioła i Serafina mocniej razi stwory.\n- Osłony postaw (Skrzydła światłości, Sześć skrzydeł, Ostoja, Płaszcz zimy) trwają tyle, co postawa.\n- Na Arenie od 20. ruchu słabnie nie tylko leczenie, ale też każda nowa osłona. Odbicie oddaje najwyżej trzy czwarte ciosu w każdej walce.\n- Oko burzy Syna Peruna osłania teraz samą postać, więc przyjmuje ona mniej obrażeń. Gniew góry Tytana przebija większość pancerza zamiast całego, a Ryk berserkera leczy z ciosów jak Krwawy szał.\n- W Wieżach Systemu korzenie Dębów wieków Pradruida spowalniają wrogów dwa razy mocniej.\n- Liczby wszystkich umiejętności są ustawione symulacjami walk na Arenie, w Wieżach i na wyprawach, więc formy jednego etapu są dużo bliżej siebie. Ewolucja nigdy nie osłabia umiejętności."
+    },
+    {
+      "id": "0.7.91",
+      "title": "Wersja 0.7.91",
+      "body": "- W Sklepie Systemu są dwa nowe chowańce, każdy za 1000 Punktów Systemu: Kot i Pies. Czarny kot w białych skarpetkach i brązowy pies w czerwonej obroży biegną przy Twojej postaci w scenie Walki, a na portrecie siedzą u jej stóp."
+    },
+    {
+      "id": "0.7.92",
+      "title": "Wersja 0.7.92",
+      "body": "- Jeźdźcy 125 wyglądów postaci są narysowani od nowa: siedzą ściśle bokiem, z jedną nogą wzdłuż boku wierzchowca, i wszyscy są tej samej wielkości w siodle. Gra rysuje ich piksel w piksel, bez rozmycia.\n- Na reniferze każdy z nich trzyma własne wodze, a odcień skóry Twojej postaci widać też na jeźdźcu."
+    },
+    {
+      "id": "0.7.93",
+      "title": "Wersja 0.7.93",
+      "body": "- Na kafelkach w zakładce Walka żółta kropka pokazuje, co czeka na Ciebie: raport z Eksploracji, skończona Kultywacja albo skrzynie z Postrachu Krainy do odebrania. Kropkę ma też sama zakładka Walka, gdy w którymś kafelku coś czeka.\n- Kolejnych 9 wyglądów postaci ma nowych jeźdźców, narysowanych tak jak w wersji 0.7.92: Uzdrowiciel, Wszechwidząca, Łowca, Królobójczyni, Pogromca Hord, Mistrzyni Łuku, Niepowstrzymany, Pani Dusz i Szata Zaćmienia."
+    },
+    {
+      "id": "0.7.94",
+      "title": "Wersja 0.7.94",
+      "body": "- Gdy medytuje Awatar Systemu albo Drugi Awatar Systemu, Twoja postać dostaje teraz tyle samo XP postaci, co z własnej medytacji, a nie ćwierć. XP Kultywacji jest całe, jak dotąd.\n- Medytacje Awatarów rozpoczęte przed tą wersją kończą się na starych zasadach."
+    },
+    {
+      "id": "0.7.95",
+      "title": "Wersja 0.7.95",
+      "body": "- Pozostali jeźdźcy są już narysowani od nowa, tak jak w wersji 0.7.92: kolejnych 17 wyglądów postaci, wśród nich Kolos, Druid, Licz i Bogobójczyni. Siedzą ściśle bokiem, z jedną nogą wzdłuż boku wierzchowca, i są tej samej wielkości co reszta.\n- U 26 jeźdźców z wersji 0.7.92 i 0.7.93 są poprawione twarze, oczy, włosy i poświaty.\n- Na reniferze wszyscy nowi jeźdźcy trzymają własne wodze, a odcień skóry Twojej postaci widać też na nich."
     }
   ]
 }

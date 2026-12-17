@@ -452,19 +452,44 @@ test("every mount's trot has its sheet, a saddle in each frame and the rider's s
 });
 
 // Every rider is drawn at its own scale (walk.rider.scales, scenes.js ride),
-// so that each look sits on its mount as big as a person beside it: a scale
-// for every look that has a rider, and none for a look that has none.
-test('every rider look has its scale to a person beside it', () => {
+// so that all riders are of one size (the author, 16.12.2026: „przeskaluj
+// proporcje tak, by wszystkie postaci były tej samej wielkości”): a scale for
+// every look that has a rider, a companion's too, and none for a look that
+// has none, each the one tools/rider-size.py gives from the rows of the
+// rider's eye and sole in tools/rider-size.json.
+test('every rider look has its scale to one size for all riders', () => {
   const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
   const appearances = data('appearances').map((look) => look.id);
   const outfits = data('cosmetics').items.filter((item) => item.kind === 'outfit').map((item) => ({ id: item.look }));
-  const riders = [...data('classes'), ...data('evolutions').evolutions, ...outfits].flatMap((owner) => appearances.map((look) => `${owner.id}-${look}`));
-  const scales = data('animations').walk.rider.scales;
+  const companions = readdirSync(join(CLIENT, 'art/companion-riders'))
+    .filter((file) => file.endsWith('.png'))
+    .map((file) => `companion-${file.slice(0, -4)}`);
+  const riders = [...[...data('classes'), ...data('evolutions').evolutions, ...outfits].flatMap((owner) => appearances.map((look) => `${owner.id}-${look}`)), ...companions];
+  const rider = data('animations').walk.rider;
+  const sizes = JSON.parse(readFileSync(new URL('../tools/rider-size.json', import.meta.url), 'utf8'));
+  const baked = sizes.baked ?? [];
   for (const look of riders) {
-    assert.equal(typeof scales[look], 'number', `${look}: no scale in walk.rider.scales`);
-    assert.ok(scales[look] >= 0.75 && scales[look] <= 1.15, `${look}: scale ${scales[look]}`);
+    assert.equal(typeof rider.scales[look], 'number', `${look}: no scale in walk.rider.scales`);
+    // A rider drawn on the rider mannequin has its size in its picture
+    // (tools/rider-bake.py): the large box, scale 1.
+    if (baked.includes(look)) {
+      assert.ok(!sizes.looks[look], `${look}: baked and measured in tools/rider-size.json`);
+      assert.ok(rider.large.ids.includes(look), `${look}: baked, not on the large box`);
+      assert.equal(rider.scales[look], 1, `${look}: baked, scale ${rider.scales[look]}`);
+      const png = readFileSync(join(CLIENT, 'art/riders', `${look}.png`));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [rider.large.width, rider.large.height], `${look}: picture size`);
+      continue;
+    }
+    assert.ok(sizes.looks[look], `${look}: no eye and sole in tools/rider-size.json`);
+    const [eye, sole] = sizes.looks[look];
+    const seat = (look.startsWith('companion-') || rider.large.ids.includes(look) ? rider.large : rider).seat[1];
+    const scale = Math.sqrt((sizes.target.eyeToSole / (sole - eye)) * (sizes.target.eyeToSeat / (seat - eye)));
+    assert.ok(Math.abs(rider.scales[look] - scale) <= 0.005 + 1e-9, `${look}: scale ${rider.scales[look]}, not ${scale.toFixed(2)} (tools/rider-size.py --write)`);
+    assert.ok(rider.scales[look] >= 0.7 && rider.scales[look] <= 1.2, `${look}: scale ${rider.scales[look]}`);
   }
-  assert.deepEqual(Object.keys(scales).filter((look) => !riders.includes(look)), []);
+  assert.deepEqual(Object.keys(rider.scales).filter((look) => !riders.includes(look)), []);
+  assert.deepEqual(Object.keys(sizes.looks).filter((look) => !riders.includes(look)), []);
+  assert.deepEqual(baked.filter((look) => !riders.includes(look)), []);
 });
 
 // The Renifer's reins, a layer over its trot (tools/reindeer-reins.py): the
