@@ -1,0 +1,23 @@
+{
+  "id": "rider-companion-warrior-male-guardian",
+  "tool": "pixellab generate-image-v2",
+  "description": "the broad warrior of the reference picture riding, drawn exactly as big as the grey rider of the pose picture and no bigger, the top of the helmet as high as its head top and the sole of the boot as low as its sole: the same face, the same long blond beard in two braids falling over the mail, the same steel nasal helmet over a chainmail hood, the same heavy chainmail shirt under a dark red tabard, the same wide leather belt with pouches, thick brown leather gloves, dark grey trousers, a brown leather boot, the round wooden shield with an iron rim hanging on his back, nothing in the hands but the reins, no sword; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/warrior-male-guardian.png",
+      "usage": "the character's look: this same broad man, his face, braided beard, nasal helmet, mail hood, chainmail, dark red tabard, belt, shield and colours, drawn the same way; not his standing pose and not the sword in his hand"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08158053059048123
+  },
+  "images": 4
+}
