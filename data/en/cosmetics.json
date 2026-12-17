@@ -93,6 +93,14 @@
       "name": "Familiar: Ember Wisp",
       "description": "An ember wisp flies all over the Combat scene, and on the portrait it burns by the character's shoulder. It goes well with the Ember Aura."
     },
+    "cat": {
+      "name": "Familiar: Cat",
+      "description": "A black cat in white socks runs beside the character in the Combat scene, and on the portrait it sits at their feet."
+    },
+    "dog": {
+      "name": "Familiar: Dog",
+      "description": "A loyal brown dog in a red collar runs beside the character in the Combat scene, and on the portrait it sits at their feet."
+    },
     "snowman": {
       "name": "Familiar: Snowman",
       "description": "A little snowman in a cap hops about the character in the Combat scene, and on the portrait it stands at their feet. Only from Santa's gift on Christmas Eve."
