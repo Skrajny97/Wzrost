@@ -3065,6 +3065,11 @@
       "id": "0.7.94",
       "title": "Wersja 0.7.94",
       "body": "- Gdy medytuje Awatar Systemu albo Drugi Awatar Systemu, Twoja postać dostaje teraz tyle samo XP postaci, co z własnej medytacji, a nie ćwierć. XP Kultywacji jest całe, jak dotąd.\n- Medytacje Awatarów rozpoczęte przed tą wersją kończą się na starych zasadach."
+    },
+    {
+      "id": "0.7.95",
+      "title": "Wersja 0.7.95",
+      "body": "- Pozostali jeźdźcy są już narysowani od nowa, tak jak w wersji 0.7.92: kolejnych 17 wyglądów postaci, wśród nich Kolos, Druid, Licz i Bogobójczyni. Siedzą ściśle bokiem, z jedną nogą wzdłuż boku wierzchowca, i są tej samej wielkości co reszta.\n- U 26 jeźdźców z wersji 0.7.92 i 0.7.93 są poprawione twarze, oczy, włosy i poświaty.\n- Na reniferze wszyscy nowi jeźdźcy trzymają własne wodze, a odcień skóry Twojej postaci widać też na nich."
     }
   ]
 }

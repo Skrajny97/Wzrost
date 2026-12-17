@@ -2448,6 +2448,10 @@
     "0.7.94": {
       "title": "Version 0.7.94",
       "body": "- When the System Avatar or the Second System Avatar meditates, your character now gets as much Character XP as from its own meditation, not a quarter. The Cultivation XP is whole, as before.\n- Avatar meditations started before this version end under the old rules."
+    },
+    "0.7.95": {
+      "title": "Version 0.7.95",
+      "body": "- The remaining riders are drawn anew too, the same way as in version 0.7.92: 17 more character looks, among them the Colossus, the Druid, the Lich and the Godslayer. They sit strictly side-on, one leg down the side of the mount, and are the same size as the rest.\n- 26 riders from versions 0.7.92 and 0.7.93 have their faces, eyes, hair and glows fixed.\n- On the reindeer all the new riders hold reins of their own, and your character's skin tone shows on them too."
     }
   }
 }
