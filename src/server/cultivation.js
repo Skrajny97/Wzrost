@@ -26,8 +26,10 @@
 // anything. Its claim and its "Przerwij" are the Awatar's (avatar.js), and
 // Punkty Czasu rewind it as its work (time.js, `avatar`, `avatar2`). It
 // brings the Kultywacja's XP whole and its share of the character XP
-// (avatar.share, a quarter; cultivationKept), under the same cap at the
-// claim. One meditates at a time, the character or an Awatar
+// (avatar.cultivationShare; cultivationKept), under the same cap at the
+// claim: as much as the character's own since #437 (the author: „Niech
+// Kultywacja wykonywana przez Awatara daje tyle samo co wykonywana przez
+// Postać”), a quarter before (avatar.share, as its work). One meditates at a time, the character or an Awatar
 // (meditationOf, cultivationTaken).
 
 import {
@@ -156,7 +158,7 @@ export function cultivationView(player) {
     lastMinutes: cultivationXpToNext(maxLevel - 1, content()),
     // Once an Awatar is bought, its share of the character XP, for the
     // words of its meditation.
-    ...(professionsOn() && row.avatar_at && { avatarShare: content().avatar.share }),
+    ...(professionsOn() && row.avatar_at && { avatarShare: content().avatar.cultivationShare }),
   };
   const character = engineCharacter(row);
   const meditation = meditationOf(player);
@@ -169,7 +171,7 @@ export function cultivationView(player) {
   return {
     ...base,
     ...(!activity && { plan: cultivationPlan(character, progress, lengths, content()) }),
-    ...(avatarFree(player) && { avatarPlan: cultivationPlan(character, progress, lengths, content(), content().avatar.share) }),
+    ...(avatarFree(player) && { avatarPlan: cultivationPlan(character, progress, lengths, content(), content().avatar.cultivationShare) }),
   };
 }
 
@@ -201,7 +203,7 @@ export async function startCultivation(context) {
   if (!cultivationMinutes(content()).includes(body?.minutes)) throw new ApiError(400, 'invalid_duration', 'Wybierz czas Kultywacji.');
   const other = meditationOf(player);
   if (other) throw cultivationTaken(other, now);
-  const share = avatar ? content().avatar.share : 1;
+  const share = avatar ? content().avatar.cultivationShare : 1;
   const plan = cultivationPlan(engineCharacter(row), progressOf(row), [body.minutes], content(), share);
   if (!plan.possible) {
     throw new ApiError(409, 'nothing_to_gain', 'Twoja postać dogoniła klasę, a Kultywacja ma najwyższy poziom: medytacja nic teraz nie da.');

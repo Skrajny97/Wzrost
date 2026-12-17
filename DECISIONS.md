@@ -3386,6 +3386,14 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Kultywacja Awatara daje tyle samo co postaci (#437, 17.12.2026, od 0.7.94)
+
+Autor: „Niech Kultywacja wykonywana przez Awatara daje tyle samo co wykonywana przez Postać”. Zmienia punkt 4 „Kultywacji Awatarem (26.11.2026)”.
+
+1. **Całe XP postaci.** Medytacja Awatara Systemu albo Drugiego Awatara Systemu daje postaci tyle samo XP postaci, co jej własna medytacja tej samej długości, a nie ćwierć (`avatar.cultivationShare` 1 w `data/professions.json`). Praca Awatara w profesjach daje dalej ćwierć XP postaci (`share` 0,25). XP Kultywacji było i jest całe. Limit bez zmian: nigdy ponad poziom klasy, liczony przy odbiorze raportu.
+2. **Medytacje rozpoczęte przed 0.7.94 kończą się na starych zasadach** (brakujący szczegół): XP postaci zapisuje się na początku medytacji, więc taka medytacja daje jeszcze ćwierć.
+3. **Ekran Kultywacji** mówi przy wybranym Awatarze i w „Jak to działa?”: „Medytacja Awatara daje Twojej postaci tyle samo XP postaci i XP Kultywacji, co jej własna medytacja.” Gdyby udział spadł kiedyś poniżej 1, wraca dawne zdanie z procentem.
+
 ## Kropki na kafelkach Walki (#423, 17.12.2026, od 0.7.93)
 
 Autor: „Brakuje żółtej kropki powiadomienia przy kafelkach w zakładce Walki - nie wiadomo która opcja i czy w ogóle się skończyła (Czy Eksploracja, czy Kultywacja itp.)”.
@@ -8433,7 +8441,7 @@ Autor: „Do tego trzeba pozwolić robić Kultywację Awatarem. Ale tylko jednym
 1. **Jeden naraz.** Kultywację robi postać, Awatar Systemu albo Drugi Awatar Systemu, ale naraz tylko jeden z nich. Gdy medytuje postać, żaden Awatar nie zacznie Kultywacji, a gdy medytuje Awatar, nie zacznie jej ani postać, ani drugi Awatar. Brakujący szczegół: miejsce zajmuje też Kultywacja, której raport czeka na odbiór, jak dotąd przy postaci.
 2. **To samo miejsce co praca w profesji.** Awatar medytuje tam, gdzie pracuje (`avatar_activities`, `avatar2_activities`, `kind` = `cultivation`, bez migracji), więc medytujący Awatar nie podejmie pracy w profesji, a pracujący nie zacznie Kultywacji.
 3. **Postać jest wtedy wolna:** wyprawy, profesje, Drużyna, Wieże i wszystko inne. Drużyna, najemnicy i reszta zasad samej postaci patrzą tylko na jej własne zajęcie, nie na Awatara.
-4. **Co daje (brakujący szczegół, jak praca Awatara w profesji):** całe XP Kultywacji (minuta to punkt, jak `professionShare` 1) i ćwierć XP postaci, które dałaby ta sama medytacja postaci (`share` 0,25, zaokrąglone jak udział Awatara w pracy). To XP ma ten sam limit: nigdy ponad poziom klasy, liczony przy odbiorze jak dotąd.
+4. **Co daje (brakujący szczegół, jak praca Awatara w profesji; od 0.7.94 całe XP postaci, zob. „Kultywacja Awatara daje tyle samo co postaci”):** całe XP Kultywacji (minuta to punkt, jak `professionShare` 1) i ćwierć XP postaci, które dałaby ta sama medytacja postaci (`share` 0,25, zaokrąglone jak udział Awatara w pracy). To XP ma ten sam limit: nigdy ponad poziom klasy, liczony przy odbiorze jak dotąd.
 5. **Reszta jak dotąd.** Ten sam suwak, od 10 minut do 8 godzin. Punkty Czasu przewijają ją jak pracę Awatara (cel `avatar` albo `avatar2`), a przewinięte minuty liczą się w całości do XP Kultywacji. „Przerwij Kultywację” kończy ją bez niczego. Odbiór i przerwanie idą jak przy pracy Awatara (`/api/avatar/claim`, `/api/avatar/cancel`). Raport mówi „Awatar Systemu medytował {czas}.” (albo „Drugi Awatar Systemu medytował {czas}.”) i ma wiersz „Wykonawca: Awatar Systemu”, a w Dzienniku przed XP stoi „Awatar Systemu · ”. Powiadomienie ma tytuł z nazwą wykonawcy („Koniec Kultywacji Awatara Systemu”, „Koniec Kultywacji Drugiego Awatara Systemu”) i tę samą treść co przy postaci, z przejściem na zakładkę Kultywacji.
 6. **Odmowy:**
    - medytujący Awatar dostaje pracę albo Kultywację: „Awatar Systemu medytuje. Poczekaj na koniec jego Kultywacji.”, a po jej końcu „Awatar Systemu skończył Kultywację. Najpierw odbierz jego raport.” (u drugiego: „Drugi Awatar Systemu…”);

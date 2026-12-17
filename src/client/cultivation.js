@@ -83,6 +83,13 @@ const scene = (avatar = false) => loopScene(sheet(), 'cultivation-scene', { avat
 // "25%": an Awatar's share of the character XP.
 const shareText = (share) => `${formatNumber(Math.round(share * 100))}%`;
 
+// What an Awatar's meditation gives the character: as much as its own
+// (avatar.cultivationShare 1, #437), or its share of the character XP.
+const avatarGives = (share) =>
+  share >= 1
+    ? t('Medytacja Awatara daje Twojej postaci tyle samo XP postaci i XP Kultywacji, co jej własna medytacja.')
+    : t('Postać dostaje z medytacji Awatara całe XP Kultywacji i {share} XP postaci, które dałaby jej ta sama medytacja.', { share: shareText(share) });
+
 // An Awatar's whole name, from the Profesje's view: "Awatar Systemu",
 // "Drugi Awatar Systemu".
 const avatarName = (avatar) =>
@@ -169,7 +176,7 @@ const about = (view, plan) => {
       last: formatMinutes(view.lastMinutes),
     }),
     view.avatarShare !== undefined && t('Zamiast postaci może medytować Awatar Systemu. Postać jest wtedy wolna, a Awatar nie pracuje w profesjach. Naraz medytuje tylko jeden.'),
-    view.avatarShare !== undefined && t('Postać dostaje z medytacji Awatara całe XP Kultywacji i {share} XP postaci, które dałaby jej ta sama medytacja.', { share: shareText(view.avatarShare) }),
+    view.avatarShare !== undefined && avatarGives(view.avatarShare),
     t('Punkty Czasu przewijają ją jak wyprawę. Przerwana nie daje nic.'),
   ].filter(Boolean);
   return simpleMode()
@@ -248,7 +255,7 @@ function picker(character, view) {
         t('Postać {doing}, więc medytować będzie {name}.', { doing: t(DOING[character.activity.kind] ?? 'jest na wyprawie'), name: names[worker] ?? names.avatar }),
       avatar.activity && busyNote(avatar, names.avatar),
       second?.activity && busyNote(second, names.avatar2),
-      worker !== 'character' && t('Postać dostaje z medytacji Awatara całe XP Kultywacji i {share} XP postaci, które dałaby jej ta sama medytacja.', { share: shareText(plan.share) }),
+      worker !== 'character' && avatarGives(plan.share),
     ].filter(Boolean);
     fill(
       who,
