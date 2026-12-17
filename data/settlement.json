@@ -390,6 +390,8 @@
       "banditTotal": "razem {total} zł",
       "banditSpin": "Zakręć ({total} zł)",
       "banditLever": "Pociągnij za dźwignię, żeby zakręcić.",
+      "banditRuleThree": "= stawka × {pays}",
+      "banditRuleWild": "= każdy stwór",
       "banditShort": "Brakuje złota na zakręcenie.",
       "banditWon": "Wygrana: {win} zł.",
       "banditBigWon": "Wielka wygrana: {win} zł!",
@@ -400,9 +402,9 @@
       "banditLinesAbout": "1 linia to środkowy rząd, 3 linie to wszystkie trzy rzędy, a 5 linii to jeszcze dwie przekątne.",
       "banditOdds": "Jedna linia wygrywa w {chance}% zakręceń. Średnio automat oddaje {back} zł z każdych 100 zł stawki.",
       "banditStakeAbout": "Najwyższa stawka na linię rośnie z poziomem postaci: to tyle złota, ile przynosi godzina wypraw na Twoim poziomie.",
-      "banditWin": ["Monety same lecą do tacy. Gratuluję!", "Linia się zgadza! Takie obroty lubię najbardziej.", "Bandyta jest dziś hojny. Bierz złoto, póki szczęście patrzy."],
-      "banditLoss": ["Bandyta też musi z czegoś żyć. Może następnym razem.", "Blisko było. Szczęście lubi upartych.", "Bębny są dziś kapryśne. Stawka zostaje w automacie."],
-      "banditBig": ["Ależ wygrana! Takiego brzęku dawno tu nie słyszałem!", "Taca pełna złota! Gratuluję, to się nie zdarza co dzień."]
+      "banditWin": ["Monety same lecą do tacy!", "Linia się zgadza! Lubię takie obroty.", "Bandyta jest dziś hojny. Bierz złoto!"],
+      "banditLoss": ["Bandyta też musi z czegoś żyć.", "Blisko było. Szczęście lubi upartych.", "Bębny są dziś kapryśne."],
+      "banditBig": ["Ależ wygrana! Co za brzęk!", "Taca pełna złota! Gratuluję!"]
     }
   },
   "trialHall": {

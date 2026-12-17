@@ -17336,9 +17336,9 @@ button.farm-plot {
    beside its controls on a computer, above them on a phone. The machine is
    drawn by code around the PixelLab crest, lever and tray, and grows and
    shrinks as one with its width (cqw): a gold cabinet with rivets, a crimson
-   face, the window of three ivory reels shaded as cylinders with the lines'
-   numbers at its sides, lit for the lines played, and the paytable on dark
-   glass under it; the lever at the right, the tray below. The lever is the
+   face, the window of three ivory reels shaded as cylinders, and the
+   paytable on dark glass under it; the lever at the right, the tray below.
+   Under the machine the rules in short (2104). The lever is the
    spin (1862): while a spin can go its ball glows and now and then it dips
    a little. A spin pulls the lever down about its hub; a winning line is
    drawn in gold across the window, its pictures pulse and coins fall into
@@ -17349,7 +17349,7 @@ button.farm-plot {
      page's heading, the settings and the line under them, the settings
      ending above the round chat button (measured with
      tools/layout-check.cjs's phones). */
-  --bandit-rest: 508px;
+  --bandit-rest: 528px;
 }
 
 .bandit-layout {
@@ -17384,11 +17384,11 @@ button.farm-plot {
    under them on the screen at the page's top, so a spin needs no scrolling
    (1862, the author: „Super ale niepotrzebnie ten ekran jest tak rozjechany
    że trzeba scrollować”): its width from the screen's height (the machine
-   is about 1.3 times as tall as wide), but 208 px at least. */
+   is about 1.46 times as tall as wide), but 176 px at least. */
 @container bandit-card (max-width: 599px) {
   .bandit {
-    width: min(100%, max(208px, calc((100vh - var(--bandit-rest)) / 1.3)));
-    width: min(100%, max(208px, calc((100svh - var(--bandit-rest)) / 1.3)));
+    width: min(100%, max(176px, calc((100vh - var(--bandit-rest)) / 1.46)));
+    width: min(100%, max(176px, calc((100svh - var(--bandit-rest)) / 1.46)));
   }
 }
 
@@ -17445,8 +17445,6 @@ button.farm-plot {
 
 .bandit-window {
   display: grid;
-  grid-template-columns: 6.4cqw minmax(0, 1fr) 6.4cqw;
-  gap: 1cqw;
 }
 
 .bandit-reels {
@@ -17544,58 +17542,26 @@ button.farm-plot {
   }
 }
 
-/* The lines' numbers: dark while not played, gold while played, and
-   pulsing for a winning line. */
-.bandit-marks {
-  display: grid;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  padding-block: 1.1cqw;
+/* The lines played, across the window for a moment when their number
+   changes (bandit-machine.js): thinner and paler than a win's, coming and
+   going. */
+.bandit-line--played {
+  stroke: #fff1c4;
+  stroke-width: 2.5px;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+  animation: bandit-played 1.9s ease-in-out forwards;
 }
 
-.bandit-mark-row {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0.9cqw;
-}
-
-.bandit-mark {
-  display: grid;
-  place-items: center;
-  width: 5.8cqw;
-  height: 5.8cqw;
-  border-radius: 50%;
-  background: #3d200d;
-  box-shadow: inset 0 0 0 0.35cqw #6b4419;
-  color: rgba(255, 222, 150, 0.4);
-  font-family: var(--font-system);
-  font-size: max(9px, 3.4cqw);
-  font-weight: 700;
-  line-height: 1;
-  transition:
-    background 0.25s,
-    color 0.25s;
-}
-
-.bandit-mark--on {
-  background: radial-gradient(circle at 35% 30%, #fff3bf 0%, #e3ab40 58%, #9a6318 100%);
-  box-shadow:
-    inset 0 0 0 0.35cqw #fff0b0,
-    0 0 1.2cqw rgba(255, 210, 100, 0.55);
-  color: #3b1f05;
-}
-
-.bandit-mark--win {
-  animation: bandit-mark 0.5s ease-in-out infinite alternate;
-}
-
-@keyframes bandit-mark {
-  to {
-    transform: scale(1.25);
-    box-shadow:
-      inset 0 0 0 0.35cqw #fff0b0,
-      0 0 2.4cqw rgba(255, 220, 120, 0.95);
+@keyframes bandit-played {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -17900,6 +17866,44 @@ button.farm-plot {
   }
 }
 
+/* The rules in short under the machine (2104, casino.js): two plaques in a
+   row, each a creature's pictures and what they mean, one under the other
+   on the narrowest phones. */
+.bandit-rules {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.casino-game .bandit-rule {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  margin: 0;
+  padding: 2px 9px 2px 5px;
+  border: 1px solid var(--system-line);
+  background: var(--system-fill);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bandit-rule-pictures {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.bandit-rule-pictures .sprite {
+  width: 22px;
+  height: auto;
+  image-rendering: pixelated;
+}
+
 /* The settings under the machine in one row (1862), each under its small
    caption: the lines played side by side, and the stake on a line between
    a step down and up, with the whole spin's stake under it; on a narrow
@@ -18024,7 +18028,6 @@ button.farm-plot {
 /* Without the game's animations the lines and pictures stand still, and
    the lever's glow too. */
 .calm .bandit-cell--win,
-.calm .bandit-mark--win,
 .calm .bandit--big .bandit-flash,
 .calm .bandit-plate--on,
 .calm .bandit-lever--ready .bandit-lever-rod {

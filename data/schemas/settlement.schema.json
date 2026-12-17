@@ -613,7 +613,7 @@
         "texts": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["lotteryAbout", "lotteryMultipliersAbout", "lotteryToday", "lotteryPick", "lotteryTicket", "lotteryWin", "lotteryBuy", "lotteryHas", "lotteryHasWin", "lotteryBought", "lotteryYesterday", "lotteryEarlier", "lotteryMine", "lotteryNone", "lotteryPlayers", "announce", "announceMultiplied", "wheelAbout", "wheelPool", "wheelPoolAbout", "wheelStake", "wheelSpin", "wheelFree", "wheelFreeAbout", "wheelGoneFree", "lostFree", "wheelEmpty", "wheelOdds", "wheelGone", "wheelWon", "wheelBag", "won", "lost", "win", "loss", "lossFree", "banditStake", "banditLinesLabel", "banditLinesPick", "banditLineNames", "banditTotal", "banditSpin", "banditLever", "banditShort", "banditWon", "banditBigWon", "banditPays", "banditPaysAbout", "banditWildAbout", "banditAbout", "banditLinesAbout", "banditOdds", "banditStakeAbout", "banditWin", "banditLoss", "banditBig"],
+          "required": ["lotteryAbout", "lotteryMultipliersAbout", "lotteryToday", "lotteryPick", "lotteryTicket", "lotteryWin", "lotteryBuy", "lotteryHas", "lotteryHasWin", "lotteryBought", "lotteryYesterday", "lotteryEarlier", "lotteryMine", "lotteryNone", "lotteryPlayers", "announce", "announceMultiplied", "wheelAbout", "wheelPool", "wheelPoolAbout", "wheelStake", "wheelSpin", "wheelFree", "wheelFreeAbout", "wheelGoneFree", "lostFree", "wheelEmpty", "wheelOdds", "wheelGone", "wheelWon", "wheelBag", "won", "lost", "win", "loss", "lossFree", "banditStake", "banditLinesLabel", "banditLinesPick", "banditLineNames", "banditTotal", "banditSpin", "banditLever", "banditRuleThree", "banditRuleWild", "banditShort", "banditWon", "banditBigWon", "banditPays", "banditPaysAbout", "banditWildAbout", "banditAbout", "banditLinesAbout", "banditOdds", "banditStakeAbout", "banditWin", "banditLoss", "banditBig"],
           "properties": {
             "lotteryAbout": { "type": "string", "minLength": 1 },
             "lotteryMultipliersAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o wyższym losie (1453 A), pod lotteryAbout; {higher} to mnożniki powyżej ×1 („×10 lub ×100”), które wstawia gra." },
@@ -659,6 +659,8 @@
             "banditSpin": { "type": "string", "minLength": 1, "description": "Dźwignia, która kręci (dla czytnika ekranu); {total} to cała stawka." },
             "banditShort": { "type": "string", "minLength": 1, "description": "Pod przyciskami i na dźwigni, gdy brakuje złota na zakręcenie." },
             "banditLever": { "type": "string", "minLength": 1, "description": "Wskazówka pod przyciskami: automat kręci dźwignia (1862)." },
+            "banditRuleThree": { "type": "string", "minLength": 1, "description": "Zasady w skrócie pod automatem (2104), za trzema wizerunkami najtańszego stwora: ile daje linia; {pays}." },
+            "banditRuleWild": { "type": "string", "minLength": 1, "description": "Zasady w skrócie pod automatem (2104), za wizerunkiem Żmija: że zastępuje każdego stwora." },
             "banditWon": { "type": "string", "minLength": 1, "description": "Wynik zakręcenia z wygraną; {win} w zł." },
             "banditBigWon": { "type": "string", "minLength": 1, "description": "Wynik zakręcenia z wielką wygraną (bigWin); {win} w zł." },
             "banditPays": { "type": "string", "minLength": 1, "description": "Nagłówek tabeli wygranych." },
@@ -668,9 +670,9 @@
             "banditLinesAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o liniach." },
             "banditOdds": { "type": "string", "minLength": 1, "description": "Szansa linii na wygraną ({chance} w %) i średni zwrot ({back} zł ze 100 zł)." },
             "banditStakeAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o najwyższej stawce." },
-            "banditWin": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po wygranej w automacie." },
-            "banditLoss": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po przegranej w automacie." },
-            "banditBig": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po wielkiej wygranej w automacie." }
+            "banditWin": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "description": "Słowa gospodarza po wygranej w automacie, krótkie, żeby razem z wygraną mieściły się na telefonie w dwóch wierszach pod automatem." },
+            "banditLoss": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "description": "Słowa gospodarza po przegranej w automacie, krótkie, żeby razem z wygraną mieściły się na telefonie w dwóch wierszach pod automatem." },
+            "banditBig": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "description": "Słowa gospodarza po wielkiej wygranej w automacie, krótkie, żeby razem z wygraną mieściły się na telefonie w dwóch wierszach pod automatem." }
           }
         }
       }

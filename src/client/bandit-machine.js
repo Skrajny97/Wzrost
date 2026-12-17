@@ -5,9 +5,11 @@
 // the crest on top, the lever at the right and the coin tray below.
 //
 // The cabinet holds the window of three reels, three creatures' pictures
-// each (the server's strips, casino.bandit.reels), with the lines' numbers
-// at its sides, lit for the lines played, and under it the paytable on a
-// plate of glass. The lever is the spin (1862, the author: „można by kręcić
+// each (the server's strips, casino.bandit.reels), and under it the
+// paytable on a plate of glass. No numbers stand by the window (2104, the
+// author: „nie rozumiem tych zasad”): when the number of lines played
+// changes, the lines played cross the window for a moment, thin and pale,
+// so nobody takes them for a win. The lever is the spin (1862, the author: „można by kręcić
 // klikając wajchę”): while a spin can go its ball glows and now and then it
 // dips a little, as if asking to be pulled. A spin pulls the lever, and the
 // reels run down their strips, each a turn or more, and stop one after
@@ -57,46 +59,24 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
   }
   reels.forEach((strip, index) => stand(index, stops[index]));
 
-  // The lines' numbers at the window's sides: each line's at the row it
-  // starts in on the left and ends in on the right, two in a row one over
-  // the other.
-  const marks = [];
-  const side = (end) => {
-    const column = h('div', { class: `bandit-marks bandit-marks--${end}` });
-    [0, 1, 2].forEach((row) => {
-      const here = lines.map((rows, line) => ({ line, row: end === 'left' ? rows[0] : rows[2] })).filter((one) => one.row === row);
-      column.append(
-        h(
-          'div',
-          { class: 'bandit-mark-row' },
-          here.map(({ line }) => {
-            const mark = h('span', { class: 'bandit-mark', text: String(line + 1), 'aria-hidden': 'true' });
-            marks.push({ line, mark });
-            return mark;
-          }),
-        ),
-      );
-    });
-    return column;
-  };
-
-  // The winning lines over the window, drawn through the middles of their
-  // pictures from edge to edge.
+  // Lines over the window, drawn through the middles of their pictures
+  // from edge to edge: a spin's winning lines, or for a moment the lines
+  // played.
   const overlay = document.createElementNS(SVG, 'svg');
   overlay.setAttribute('class', 'bandit-lines');
   overlay.setAttribute('viewBox', '0 0 300 300');
   overlay.setAttribute('preserveAspectRatio', 'none');
   overlay.setAttribute('aria-hidden', 'true');
   const middle = (row) => 50 + row * 100;
-  function drawLines(wins) {
+  function drawLines(indexes, kind = 'bandit-line', step = 0.22) {
     overlay.replaceChildren(
-      ...wins.map(({ line }, order) => {
+      ...indexes.map((line, order) => {
         const rows = lines[line];
         const path = document.createElementNS(SVG, 'polyline');
         path.setAttribute('points', `0,${middle(rows[0])} 50,${middle(rows[0])} 150,${middle(rows[1])} 250,${middle(rows[2])} 300,${middle(rows[2])}`);
         path.setAttribute('pathLength', '1');
-        path.setAttribute('class', 'bandit-line');
-        path.style.animationDelay = `${order * 0.22}s`;
+        path.setAttribute('class', kind);
+        path.style.animationDelay = `${order * step}s`;
         return path;
       }),
     );
@@ -125,7 +105,7 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
     'div',
     { class: 'bandit', 'data-guide': 'casino-bandit-machine' },
     h('img', { class: 'bandit-crest', src: salonArt(art.crest), alt: '', draggable: 'false' }),
-    h('div', { class: 'bandit-cabinet' }, h('div', { class: 'bandit-face' }, h('div', { class: 'bandit-window' }, side('left'), window_, side('right')), glass), flash),
+    h('div', { class: 'bandit-cabinet' }, h('div', { class: 'bandit-face' }, h('div', { class: 'bandit-window' }, window_), glass), flash),
     lever,
     h('div', { class: 'bandit-tray' }, h('img', { src: salonArt(art.tray), alt: '', draggable: 'false' }), coins, plate),
   );
@@ -151,9 +131,21 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
   };
   describe();
 
-  // The lines played lit at the sides.
+  // The lines played: when their number changes, they cross the window for
+  // a moment, the last spin's look taken away first.
+  let played = null;
+  let shown = 0;
   function setLines(count) {
-    for (const { line, mark } of marks) mark.classList.toggle('bandit-mark--on', line < count);
+    if (played !== null && count !== played && !running) {
+      clear();
+      drawLines(
+        lines.slice(0, count).map((_, line) => line),
+        'bandit-line bandit-line--played',
+        0.08,
+      );
+      shown = setTimeout(() => overlay.replaceChildren(), 1900);
+    }
+    played = count;
   }
 
   // The lever's words for a reader (what a pull costs, or that the gold is
@@ -166,24 +158,22 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
 
   // The last spin's look taken away: no lines, no pulsing pictures.
   function clear() {
+    clearTimeout(shown);
     overlay.replaceChildren();
     element.classList.remove('bandit--won', 'bandit--big');
     plate.classList.remove('bandit-plate--on', 'bandit-plate--big');
-    for (const { mark } of marks) mark.classList.remove('bandit-mark--win');
     window_.querySelectorAll('.bandit-cell--win').forEach((one) => one.classList.remove('bandit-cell--win'));
   }
 
   // A spin's end shown: its winning lines drawn and their pictures pulsing,
-  // their numbers lit, coins into the tray, the flash for a big win.
+  // coins into the tray, the flash for a big win.
   function showWins(wins, big, prize) {
-    drawLines(wins);
+    drawLines(wins.map((one) => one.line));
     if (prize) {
       plate.textContent = prize;
       plate.classList.add('bandit-plate--on');
       plate.classList.toggle('bandit-plate--big', big);
     }
-    const won = new Set(wins.map((one) => one.line));
-    for (const { line, mark } of marks) mark.classList.toggle('bandit-mark--win', won.has(line));
     for (const { line } of wins) {
       lines[line].forEach((row, index) => {
         // The standing strip's pictures: the window's rows are its 2nd to 4th.

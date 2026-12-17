@@ -29,7 +29,7 @@
 // redraws itself and goes from page to page, as the Targowisko's, so
 // neither asks the server again.
 
-import { resourceArt, salonArt } from './art.js';
+import { monsterSprite, resourceArt, salonArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatShort } from './format.js';
 import { language, t } from './i18n.js';
@@ -599,13 +599,16 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   }
 
   // The Jednoręki bandyta (#350): its machine (bandit-machine.js), spun by
-  // its lever, and under it, on a computer beside it, one row of its
+  // its lever, and under it, on a computer beside it, the rules in short
+  // (2104, the author: „nie rozumiem tych zasad … jak to działa”) on two
+  // plaques in a row: three of the cheapest creature, the stake times its
+  // multiplier, and the wild, any creature. Then one row of the
   // settings (1862: „niepotrzebnie ten ekran jest tak rozjechany że trzeba
   // scrollować”): the number of lines side by side, and the stake per line
   // with a step either way and what the whole spin costs under it. Then a
   // line that the lever spins, or the last spin's win and words, and the
-  // rules folded. On a phone the machine is as large as leaves all this on
-  // the screen (styles.css).
+  // rules in full folded. On a phone the machine is as large as leaves all
+  // this but the folded rules on the screen (styles.css).
   function banditCard() {
     const { texts, bandit, show } = casino;
     const { stakes, lineChoices } = bandit;
@@ -673,6 +676,20 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
       );
     };
     const wild = bandit.symbols.find((one) => one.wild);
+    const [cheapest] = bandit.symbols;
+    // The pictures read out by their creature's name and count.
+    const pictures = (symbol, count) =>
+      h(
+        'span',
+        { class: 'bandit-rule-pictures', role: 'img', 'aria-label': count > 1 ? `${count} × ${symbol.name}` : symbol.name },
+        Array.from({ length: count }, () => monsterSprite(symbol.monster)),
+      );
+    const rules = h(
+      'div',
+      { class: 'bandit-rules', 'data-guide': 'casino-bandit-rules' },
+      h('p', { class: 'bandit-rule' }, pictures(cheapest, 3), h('span', { text: say(texts.banditRuleThree, { pays: cheapest.pays }) })),
+      wild && h('p', { class: 'bandit-rule' }, pictures(wild, 1), h('span', { text: texts.banditRuleWild })),
+    );
     return h(
       'section',
       { class: 'card casino-game casino-bandit', 'data-guide': 'casino-bandit' },
@@ -683,6 +700,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
         h(
           'div',
           { class: 'stack bandit-controls' },
+          rules,
           h('div', { class: 'bandit-deck' }, group(texts.banditLinesLabel, lineChoice), group(texts.banditStake, stakeChoice)),
           status(),
           howItWorks(null, [

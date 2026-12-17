@@ -467,6 +467,8 @@
       "banditTotal": "total {total} gold",
       "banditSpin": "Spin ({total} gold)",
       "banditLever": "Pull the lever to spin.",
+      "banditRuleThree": "= stake × {pays}",
+      "banditRuleWild": "= any creature",
       "banditShort": "Not enough gold for a spin.",
       "banditWon": "You win {win} gold.",
       "banditBigWon": "Big win: {win} gold!",
@@ -478,18 +480,18 @@
       "banditOdds": "A line wins in {chance}% of spins. On average the machine gives back {back} gold of every 100 gold staked.",
       "banditStakeAbout": "The highest stake per line grows with your level: it is the gold an hour of exploring brings at your level.",
       "banditWin": [
-        "The coins are pouring into the tray. Congratulations!",
-        "The line matches! That is the kind of spin I like best.",
-        "The bandit is generous today. Take the gold while luck is watching."
+        "The coins pour into the tray!",
+        "The line matches! I like that.",
+        "The bandit is generous today!"
       ],
       "banditLoss": [
-        "The bandit has to live on something too. Maybe next time.",
-        "That was close. Luck favours the stubborn.",
-        "The reels are fickle today. The stake stays in the machine."
+        "The bandit has to eat too.",
+        "So close. Luck loves the stubborn.",
+        "The reels are fickle today."
       ],
       "banditBig": [
-        "What a win! I have not heard such jingling in here for ages!",
-        "A tray full of gold! Congratulations, that does not happen every day."
+        "What a win! Hear that jingle!",
+        "A tray full of gold! Well done!"
       ]
     }
   },
