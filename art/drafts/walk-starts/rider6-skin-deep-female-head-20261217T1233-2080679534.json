@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-deep-female-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the face and neck of a young woman sea priestess seen exactly from the side, turned fully to the right in a strict profile like a head on a coin: long straight pale blonde hair falling from the top of the head down behind her back, the large cream seashell crest behind her head stays as it is outside the marked area, fair skin, a thin light brown eyebrow, one clearly visible eye with a light white of the eye and a dark blue pupil in front of it, a small straight nose, soft closed lips, a small rounded chin, the slim neck going down into the high collar of her sea-green robe with golden trim; a pretty, natural young face; looking straight ahead to the right, never at the viewer; dark outline and the same colours and shading as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/skin-deep-female.png",
+  "mask": "art/inputs/riders/skin-deep-female-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025943915049236
+  },
+  "images": 1
+}

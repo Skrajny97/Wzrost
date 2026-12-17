@@ -1,0 +1,14 @@
+{
+  "id": "rider6-celestial-archer-male-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the head and neck of a young man celestial archer seen exactly from the side, turned fully to the right in a strict profile like a head on a coin: black hair combed back and tied into a long ponytail behind his head, a white and silver headband around the forehead, warm brown skin, a dark straight eyebrow, one clearly visible eye with a light white of the eye and a dark pupil in front of it, a straight nose of normal length, closed lips, a clean-shaven firm jaw and chin, a small ear behind the cheek, the neck going down into shining silver armour; a handsome, natural face; the head only as big as a normal head on this body, filling the marked area; looking straight ahead to the right, never at the viewer; dark outline and the same colours and shading as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/celestial-archer-male.png",
+  "mask": "art/inputs/riders/celestial-archer-male-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08049994884596931
+  },
+  "images": 1
+}

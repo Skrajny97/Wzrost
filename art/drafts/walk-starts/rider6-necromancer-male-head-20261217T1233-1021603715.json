@@ -1,0 +1,14 @@
+{
+  "id": "rider6-necromancer-male-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the head and neck of a gaunt pale necromancer seen exactly from the side, turned fully to the right in a strict profile like a head on a coin: long straight black hair falling from the top of the head down behind his back over the shoulders, no hood, pale grey-green skin like a corpse, a high forehead, a heavy dark brow, a sunken cheek, one clearly visible eye with a light white of the eye and a dark pupil in front of it, a thin straight nose of normal length, thin closed lips, a narrow bony chin, clean-shaven, the neck going down into the high collar of his dark purple robe with bone-white trim; a clear, readable face; the head only as big as a normal head on this body, filling the marked area from the top of the hair to the chin; looking straight ahead to the right, never at the viewer; dark outline and the same colours and shading as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/necromancer-male.png",
+  "mask": "art/inputs/riders/necromancer-male-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08040405302577548
+  },
+  "images": 1
+}

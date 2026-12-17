@@ -1,0 +1,14 @@
+{
+  "id": "rider6-elementalist-female-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the head and neck of a young woman fire mage seen exactly from the side, turned fully to the right in a strict profile like a head on a coin: long wavy warm light brown hair falling from the top of the head down behind her back, a few locks framing the forehead, fair warm skin with a soft blush, a smooth forehead, a thin brown eyebrow, one clearly visible eye with a light white of the eye and a dark brown pupil in front of it, a small straight nose that sticks out only a little, soft closed lips, a small rounded chin, the ear hidden under the hair, the slim neck going down into the high collar of her red and orange hooded robe; a pretty, natural young face; the head only as big as a normal head on this body, filling the marked area from the top of the hair to the chin; looking straight ahead to the right, never at the viewer; dark outline and the same colours and shading as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/elementalist-female.png",
+  "mask": "art/inputs/riders/elementalist-female-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025312172042
+  },
+  "images": 1
+}
