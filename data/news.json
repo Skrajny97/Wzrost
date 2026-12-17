@@ -3050,6 +3050,11 @@
       "id": "0.7.91",
       "title": "Wersja 0.7.91",
       "body": "- W Sklepie Systemu są dwa nowe chowańce, każdy za 1000 Punktów Systemu: Kot i Pies. Czarny kot w białych skarpetkach i brązowy pies w czerwonej obroży biegną przy Twojej postaci w scenie Walki, a na portrecie siedzą u jej stóp."
+    },
+    {
+      "id": "0.7.92",
+      "title": "Wersja 0.7.92",
+      "body": "- Jeźdźcy 125 wyglądów postaci są narysowani od nowa: siedzą ściśle bokiem, z jedną nogą wzdłuż boku wierzchowca, i wszyscy są tej samej wielkości w siodle. Gra rysuje ich piksel w piksel, bez rozmycia.\n- Na reniferze każdy z nich trzyma własne wodze, a odcień skóry Twojej postaci widać też na jeźdźcu."
     }
   ]
 }

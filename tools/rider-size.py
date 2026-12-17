@@ -20,9 +20,12 @@ the looks it lists and for the companions).
     python3 tools/rider-size.py           # each rider's scale; the ones that differ from data/animations.json marked
     python3 tools/rider-size.py --write   # writes the scales into data/animations.json
 
-A new rider is drawn on the rider mannequin (tools/rider-mannequin.py,
-art/prompts.json walk-starts rider6-*), its eye and sole rows go into
-tools/rider-size.json and --write gives it its scale.
+A rider drawn on the rider mannequin (tools/rider-mannequin.py,
+art/prompts.json walk-starts rider6-*) has that size in its picture itself:
+tools/rider-place.py puts it on the large box and measures it, and
+tools/rider-bake.py scales it about the saddle by whole rows and columns, so
+it goes into tools/rider-size.json baked, not looks, on the large box
+(walk.rider.large), and is drawn at scale 1: the browser resamples nothing.
 """
 import json
 import math
@@ -41,11 +44,15 @@ def scales():
     large = set(rider['large']['ids'])
     target = sizes['target']
     out = {}
+    for look in sizes.get('baked', []):
+        if look not in large:
+            sys.exit(f'{look}: baked, but not on the large box (walk.rider.large.ids)')
+        out[look] = 1
     for look, (eye, sole) in sorted(sizes['looks'].items()):
         box = rider['large'] if look in large or look.startswith('companion-') else rider
         seat = box['seat'][1]
         out[look] = round(math.sqrt(target['eyeToSole'] / (sole - eye) * target['eyeToSeat'] / (seat - eye)), 2)
-    return out, rider.get('scales', {})
+    return dict(sorted(out.items())), rider.get('scales', {})
 
 
 def main():
