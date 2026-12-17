@@ -14,20 +14,24 @@ lowest pixel in front of the knee less 14. The eye rows are read by hand
 OUT_DIR/measures.json with the eye and sole rows on the box and the scale
 that gives every rider one size (tools/rider-size.json, target).
 
-    python3 -I tools/rider-place.py DRAFT_DIR PICKS_JSON EYES_JSON OUT_DIR
+    python3 -I tools/rider-place.py DRAFT_DIR PICKS_JSON EYES_JSON OUT_DIR [KEEP_JSON]
 
 DRAFT_DIR holds the drafts as the art workflow drew them (art-drafts branch,
 art/drafts/walk-starts/rider6-<look>-<stamp>-<seed>-<n>.png; downloads, so
 run with -I). PICKS_JSON gives each look's picked versions, their places
 among its drafts sorted by name, from 1 ({"barbarian-male": [1, 3]}), and
 EYES_JSON the eye row of each on its draft ({"barbarian-male": {"1": 24,
-"3": 25}}).
+"3": 25}}). KEEP_JSON, if given, names for a look a box on its drafts
+[left, top, right, bottom] where nothing is taken away, for a look whose
+own small pieces would count as specks: the runes of a ring of light
+({"all-seeing-female": [18, 8, 66, 48]}).
 """
 import glob, json, math, os, sys
 from collections import deque
 from PIL import Image
 
 drafts, picks_path, eyes_path, out = sys.argv[1:5]
+keeps = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {}
 os.makedirs(out, exist_ok=True)
 picks = json.load(open(picks_path))
 eyes = json.load(open(eyes_path))
@@ -73,9 +77,14 @@ for look, versions in picks.items():
         alpha = im.getchannel('A').load()
         eye = eyes[look][str(v)]
         log = {'source': os.path.basename(src), 'version': v}
+        kx0, ky0, kx1, ky1 = keeps.get(look, (0, 0, 0, 0))
+
+        def kept(p):
+            return kx0 <= p[0] < kx1 and ky0 <= p[1] < ky1
+
         specks = 0
         for c in components(alpha, w, h)[1:]:
-            if len(c) <= 3:
+            if len(c) <= 3 and not any(kept(p) for p in c):
                 for p in c:
                     px[p] = (0, 0, 0, 0)
                 specks += len(c)
@@ -90,13 +99,13 @@ for look, versions in picks.items():
             near = {(x + dx, y + dy) for (x, y) in E for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
             for y in range(0, bottom - 10):
                 for x in range(fist + 9, w):
-                    if alpha[x, y] and (x, y) not in near:
+                    if alpha[x, y] and (x, y) not in near and not kept((x, y)):
                         px[x, y] = (0, 0, 0, 0)
                         cut += 1
             # specks the cut left behind
             alpha = im.getchannel('A').load()
             for c in components(alpha, w, h)[1:]:
-                if len(c) <= 6:
+                if len(c) <= 6 and not any(kept(p) for p in c):
                     for p in c:
                         px[p] = (0, 0, 0, 0)
                     cut += len(c)
