@@ -1,0 +1,14 @@
+{
+  "id": "cat-sit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small friendly tame black-and-white cat, a loyal animal companion, with glossy black fur, a white chest, a white muzzle and white front paws, big bright green eyes, pointed black ears with pink insides, sitting upright on its haunches, seen from the side in profile facing right, its long black tail curled around its front paws, cute and friendly, the cat alone, no ground, no background, the whole cat inside the image, forest fantasy",
+  "style": "art/references/pets/portrait/fox-sit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023526443687438968
+  },
+  "images": 1
+}
