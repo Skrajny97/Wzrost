@@ -3075,6 +3075,11 @@
       "id": "0.7.96",
       "title": "Wersja 0.7.96",
       "body": "- W Salonie Gier stoi Jednoręki bandyta. Na trzech bębnach kręcą się wizerunki siedmiu stworów z gry. Wybierz 1, 3 albo 5 linii i stawkę na linię, a potem pociągnij za dźwignię.\n- Linia wygrywa, gdy od lewej do prawej leżą na niej trzy wizerunki jednego stwora. Za wygraną zgarniesz stawkę na linię razy mnożnik: Szczur ×5, Lis ×7, Jeleń ×10, Strzyga ×20, Bazyliszek ×40, Złotogrzywy ×75, a trzy Żmije ×250. Żmij zastępuje każdy inny wizerunek.\n- Grasz tylko złotem. Stawka na linię to od 10 zł do tyle, ile złota przynosi godzina wypraw na Twoim poziomie. Zasady w skrócie stoją pod automatem, a pełne są pod „Jak to działa?”."
+    },
+    {
+      "id": "0.7.97",
+      "title": "Wersja 0.7.97",
+      "body": "- Kruk siedzi teraz na ramieniu przy każdym wyglądzie postaci, także przy skórkach i ewolucjach, i nie zasłania twarzy.\n- Zioła u Zielarki Jagny i u Gościwita na Targowisku drożeją od 30. poziomu postaci, tak jak towary Wszebora. Lepsza relacja z Jagną spowalnia ten wzrost.\n- Na Systemowym Polu każda obsiana grządka daje teraz własne plony, więc im więcej grządek obsiejesz, tym więcej zbierzesz. Cztery grządki dają tyle, co dotąd całe pole, a każda następna dokłada swoje. Uprawy zaczęte przed tą wersją kończą się po staremu.\n- Zlecenia z Tablicy zleceń płacą więcej na wyższych poziomach: do złota za towar dochodzi premia za poziom postaci, a przy zleceniu tygodnia pięć razy większa.\n- Na czacie zakładka z nową wiadomością staje na początku rzędu, a gdy jest ich kilka, pierwsza jest ta z najnowszą. Po przeczytaniu wraca na swoje miejsce. Globalny zostaje tam, gdzie był.\n- W Skrzyni Gildii są przyciski „Wszystko” i „Dla Twojej klasy” oraz „Sortuj: Kolejność / Rodzaj / Rzadkość”.\n- Gildia, w której został jeden członek, rozwiązuje się sama, gdy ten od tygodnia nie gra swoją postacią. Przedmioty z jej skrzyni trafiają wtedy do jego Skrzyni Konta."
     }
   ]
 }
