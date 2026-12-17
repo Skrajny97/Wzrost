@@ -76,8 +76,13 @@ const SHARES = {
   'all-seeing': 1.5,
 };
 // Leczenie razi (1487 B): the share of the HP given back by the form's own
-// healing that strikes a foe, by form: the Uzdrowiciel's line alone.
-const SMITES = { 'miracle-worker': 0.5, saint: 1, archangel: 0.5, seraph: 1 };
+// healing that strikes a foe, by form: the Uzdrowiciel's line alone. Since
+// #414 in halves up to six times, never less than in the form before: the
+// census's tuning on the live characters and the model's (0.7.90).
+const SMITES = { 'miracle-worker': 1, saint: 1, archangel: 3, seraph: 4 };
+// How the trait's text says it.
+const SMITE_PL = { 0.5: 'połowę tego, co przywróciło', 1: 'tyle HP, ile przywróciło', 1.5: 'półtora raza tyle, ile przywróciło', 2: 'dwa razy tyle, ile przywróciło', 2.5: 'dwa i pół raza tyle, ile przywróciło', 3: 'trzy razy tyle, ile przywróciło', 3.5: 'trzy i pół raza tyle, ile przywróciło', 4: 'cztery razy tyle, ile przywróciło', 4.5: 'cztery i pół raza tyle, ile przywróciło', 5: 'pięć razy tyle, ile przywróciło', 5.5: 'pięć i pół raza tyle, ile przywróciło', 6: 'sześć razy tyle, ile przywróciło' };
+const SMITE_EN = { 0.5: 'half the HP restored', 1: 'the HP restored', 1.5: 'one and a half times the HP restored', 2: 'twice the HP restored', 2.5: 'two and a half times the HP restored', 3: 'three times the HP restored', 3.5: 'three and a half times the HP restored', 4: 'four times the HP restored', 4.5: 'four and a half times the HP restored', 5: 'five times the HP restored', 5.5: 'five and a half times the HP restored', 6: 'six times the HP restored' };
 // Ciosy leczą (1489 B): the share of what the form deals that heals it.
 const STEALS = { 'demon-slayer': 0.2, prophet: 0.15, 'heaven-avenger': 0.1 };
 // The part of both beside companions and beside other players' echoes.
@@ -148,8 +153,8 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
         : !smite
         ? [`, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.`, `, except the World Boss, the Guild Beast and the Guild Expedition's guardians.`]
         : [
-            `, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum ${smite === 1 ? 'tyle HP, ile przywróciło' : 'połowę tego, co przywróciło'}. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.`,
-            `, and its healing also strikes the creature with the least HP for sacred damage equal to ${smite === 1 ? 'the HP restored' : 'half the HP restored'}. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians.`,
+            `, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum ${SMITE_PL[smite]}. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.`,
+            `, and its healing also strikes the creature with the least HP for sacred damage equal to ${SMITE_EN[smite]}. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians.`,
           ];
       assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń${pl}${DUEL_PL}`), id);
       assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures${en}${DUEL_EN}`), id);
@@ -511,8 +516,11 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // stay. Since the spells strike half as hard again instead of their
     // pierce (1689 A, 0.7.26) all three counts stay. Without the
     // Encyklopedia's trophies (#295, 1758 A) the Prorok's becomes 2 → 16,
-    // the other two stay.
-    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 256], ['exorcism', 300, 268]]) {
+    // the other two stay. Since every skill is designed anew (#414, 0.7.90)
+    // the Prorok wins only 7 on floor 256, so its floor is 253 (Słonik,
+    // Latawiec, Poczwara, Jemiołak, Promień; level 302): 0 → 15; the
+    // Mściciel on floor 268: 5 → 16.
+    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 253], ['exorcism', 300, 268]]) {
       const wins = (data) => {
         let won = 0;
         for (let i = 0; i < 16; i++) {
@@ -526,7 +534,7 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
-  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 254 (level 303) far more often than before", () => {
+  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 253 (level 302) far more often than before", () => {
     // Measured first in the towers of before, on the Rarog's floor 200
     // (level 249), 25 fights a draw of the gear over the 8 draws: the
     // Święty 8% → 94%, the Prorok 21% → 90%, the other classes' forms 77%
@@ -558,8 +566,12 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // 303), which took its place: the Święty 0 → 16, the Prorok 1 → 16.
     // Since the spells strike half as hard again instead of their pierce
     // (1689 A, 0.7.26) both counts stay. Without the Encyklopedia's trophies
-    // (#295, 1758 A): the Święty 0 → 15, the Prorok 0 → 15.
-    const floor = 254;
+    // (#295, 1758 A): the Święty 0 → 15, the Prorok 0 → 15. Since every
+    // skill is designed anew (#414, 0.7.90) the Święty wins only 5 there and
+    // the Prorok 10, and floor 253 (Słonik, Latawiec, Poczwara, Jemiołak,
+    // Promień; level 302) took its place: the Święty 0 → 16, the Prorok 0 →
+    // 16.
+    const floor = 253;
     for (const path of [null, 'blessing']) {
       const wins = (data) => {
         let won = 0;

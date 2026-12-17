@@ -98,7 +98,7 @@
     "name": "Prayer for Health",
     "style": "healing",
     "description": "The cleric whispers a prayer, and the wounds begin to close.",
-    "effect": "Once per fight, when HP falls below {below%}, heals {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom.",
+    "effect": "Once per fight, when the character is missing at least as much HP as this prayer restores, or is below half its HP, heals {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom.",
     "brief": "Once a fight, when things get dangerous, it heals wounds strongly.",
     "strong": "Helps you survive hard fights.",
     "weak": "Deals no damage."

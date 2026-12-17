@@ -765,7 +765,7 @@
         "duel": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["tempo", "maxMoves", "drawMargin", "healFade", "reflectCap"],
+          "required": ["tempo", "maxMoves", "drawMargin", "healFade"],
           "properties": {
             "tempo": {
               "type": "array",
@@ -785,7 +785,7 @@
                 "perMove": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
               }
             },
-            "reflectCap": { "type": "number", "minimum": 0, "maximum": 1, "description": "W pojedynkach odbicie oddaje najwyżej taką część ciosu (1498 A: połowę, 1710 A: 75%); odwet tarczy (Serafin, Archanioł) zostaje cały." },
+            "reflectCap": { "type": "number", "minimum": 0, "maximum": 1, "description": "Własny limit odbicia pojedynków, ponad limit każdej walki z balance.json (combat.reflectCap, #414). W grze brak: od #414 jeden limit dla wszystkich walk (wcześniej 1498 A: połowa, 1710 A: 75%, tylko w pojedynkach)." },
             "solo": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaka część Samotności, Leczenie razi i Ciosów leczą form Kleryka działa w pojedynkach z graczami (src/engine/combat.js). Bez tego pola nic z nich. W grze ćwierć (1709 A, 12.12.2026; przegląd Areny #284, tools/arena-review.mjs)." },
             "summonHp": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część swojego HP ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całe (tak jest w grze; przegląd Areny #284 odradził połowę HP)." },
             "summonPower": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część siły ciosów i trucizny ma przywołaniec w pojedynkach z graczami (src/engine/combat.js). Bez tego pola całą. W grze 70% (1711 A, 12.12.2026), tylko u form do etapu summonStages." },

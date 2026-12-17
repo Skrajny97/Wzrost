@@ -450,10 +450,13 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
   // towerSummonRoot; a half until the gear of Tiers XI and XII, 0.5.13).
   // 1271 B took Wisdom out of its summons' blows and halved its oaks'
   // roots everywhere: with the roots' full strength it climbed 15% below
-  // the best other fourth form, so in the Wieże they now slow 15% more
+  // the best other fourth form, so in the Wieże they slowed 15% more
   // (1.15), and the Ojciec Puszczy's at 37% of their strength (0.37; with
-  // more it climbed without end at level 400). `whole`: the game without
-  // the Pradruid's share.
+  // more it climbed without end at level 400). Since #414 (17.12.2026),
+  // whose Gaj wieków heals the party less for the Arena, where healing
+  // counts from the duel's larger HP, they slow twice as much (2): with
+  // 1.15 it climbed to the 254th floor against the best other form's 286th.
+  // `whole`: the game without the Pradruid's share.
   const whole = (() => {
     const raw = loadData();
     delete raw.evolutions.evolutions.find((form) => form.id === 'elder-druid').towerSummonRoot;
@@ -462,14 +465,14 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
   const share = content.evolutionsById['elder-druid'].towerSummonRoot;
   const pradruid = { ...druidAt(300), name: 'Pradruid' };
 
-  test('only the Pradruid and the Ojciec Puszczy have a share of their roots\' strength in the Wieże, 1.15 and 0.37, and their traits say so in Polish and in English', () => {
-    assert.equal(share, 1.15);
+  test('only the Pradruid and the Ojciec Puszczy have a share of their roots\' strength in the Wieże, 2 and 0.37, and their traits say so in Polish and in English', () => {
+    assert.equal(share, 2);
     // The fifth form of the line has its own (test/fifth-evolution.test.js).
-    assert.deepEqual(content.evolutions.filter((form) => form.towerSummonRoot !== undefined).map((form) => [form.id, form.towerSummonRoot]), [['elder-druid', 1.15], ['wilds-father', 0.37]]);
+    assert.deepEqual(content.evolutions.filter((form) => form.towerSummonRoot !== undefined).map((form) => [form.id, form.towerSummonRoot]), [['elder-druid', 2], ['wilds-father', 0.37]]);
     assert.equal(pradruid.character.evolution, 'elder-druid');
-    assert.ok(content.evolutionsById['elder-druid'].trait.text.endsWith('W Wieżach Systemu korzenie Dębów wieków spowalniają wrogów o 15% mocniej.'));
+    assert.ok(content.evolutionsById['elder-druid'].trait.text.endsWith('W Wieżach Systemu korzenie Dębów wieków spowalniają wrogów dwa razy mocniej.'));
     const english = JSON.parse(readFileSync(new URL('../data/en/evolutions.json', import.meta.url), 'utf8'));
-    assert.ok(english.evolutions['elder-druid'].trait.text.endsWith("In the System Towers the Oaks of Ages' roots slow enemies 15% more."));
+    assert.ok(english.evolutions['elder-druid'].trait.text.endsWith("In the System Towers the Oaks of Ages' roots slow enemies twice as much."));
   });
 
   test('a rooted foe moves again later with the Pradruid\'s share (above 1) and sooner with the Ojciec Puszczy\'s (below 1) than at the roots\' full strength', () => {
@@ -578,7 +581,9 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
         // a point, 10.12.2026): its healing then keeps up with the creatures'
         // weaker magic blows and it climbs 48 floors above the next fourth
         // form (329 against 281). The author kept it so (1647 A), and the
-        // Pradruid is measured against the best form but it.
+        // Pradruid is measured against the best form but it. Since #414
+        // (17.12.2026) it climbs to the 251st floor, below the middle of the
+        // fourth forms, so leaving it out changes nothing.
         if (form !== 'elder-druid' && form !== 'archangel') others.push(climbs(cls.id, path, content));
       }
     }
@@ -588,7 +593,9 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     // Within 9% since 0.7.2: the Mściciel Niebios, whose Słup światła grew
     // by a quarter for the Arena (1640 D, 10.12.2026), climbs to 283.5 (263
     // until then) and the Pradruid to 259 (260), 8.6% below it and 6%
-    // below the next form, the Gromowładny's 275.5.
+    // below the next form, the Gromowładny's 275.5. Since #414 (17.12.2026)
+    // the Mściciel Niebios and the Gromowładny climb to 286 and the
+    // Pradruid to 260.5, 8.9% below them.
     assert.ok(Math.abs(now / best - 1) <= 0.09, `the Pradruid ${now}, the best other fourth form ${best}`);
     // With its roots' full strength (1271 B: Wisdom no longer in its
     // summons' blows, its oaks' roots halved) it was more than 7% lower in

@@ -356,15 +356,16 @@ async function arenaView(db, player, record, rivals, now, defences = null) {
     season: { endsAt: season.endsAt },
     // The numbers the rules name: how many times slower a duel goes for two
     // characters of the character's own level (duelTempo, 1495 A), the move
-    // healing starts to fade on and the one it is gone from, and the share
-    // of a blow reflection gives back at most (1498 A).
+    // healing and new shields start to fade on and the one they are gone
+    // from (1498 A, #414), and the share of a blow reflection gives back at
+    // most (every fight's since #414, balance.json combat.reflectCap).
     numbers: {
       perDay: arena.fightsPerDay,
       rerolls: arena.rivals.rerollsPerDay,
       tempo: Math.round(duelTempo(row.level, row.level, content()) * 10) / 10,
       fadeFrom: arena.duel.healFade.from,
       fadeEnd: Math.ceil(arena.duel.healFade.from + 1 / arena.duel.healFade.perMove),
-      reflect: Math.round(arena.duel.reflectCap * 100),
+      reflect: Math.round((arena.duel.reflectCap ?? content().balance.combat.reflectCap) * 100),
       moves: arena.duel.maxMoves,
       start: arena.rating.start,
       share: Math.round(arena.season.share * 100),

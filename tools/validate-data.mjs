@@ -435,7 +435,8 @@ function checkReferences(data) {
   const SKILL_NEEDS = {
     strike: ['power'],
     sweep: ['power'],
-    heal: ['below', 'heal', 'wisdomPerHp'],
+    // A heal waits for someone missing what it gives (#414), with no mark.
+    heal: ['heal', 'wisdomPerHp'],
     guard: ['below', 'heal', 'armor', 'turns'],
     buff: ['armor', 'resist', 'damage'],
     coat: ['dotEffect', 'dotChance', 'dotPower', 'dotTicks'],

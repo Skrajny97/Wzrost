@@ -120,6 +120,18 @@
           "type": "number",
           "minimum": 0
         },
+        "reflectCap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Odbicie oddaje najwyżej taką część ciosu, w każdej walce, razem z odwetem tarczy (Skrzydła światłości, Sześć skrzydeł) i lustrem many (#414, 16.12.2026; wcześniej 1498 A i 1710 A tylko w pojedynkach). Brak pola: bez limitu."
+        },
+        "healDanger": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Leczenie, które czeka, aż komuś brakuje tyle HP, ile przywraca (#414), rusza też, gdy ktoś ma mniej niż tę część HP: duże leczenie nie czeka, aż cel prawie padnie (strojenie umiejętności, 17.12.2026). Brak pola: tylko brakujące HP."
+        },
         "willPerPoint": {
           "type": "number",
           "minimum": 0

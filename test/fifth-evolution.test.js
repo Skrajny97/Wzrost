@@ -463,7 +463,7 @@ describe('the fifth forms in fights', () => {
     assert.deepEqual([father.trait.params.wisdomPower, elder.trait.params.wisdomPower], [false, false]);
     assert.deepEqual([father.duelPower, father.duelSummonPower], [undefined, undefined]);
     // In the Wieże its oaks' roots slow at 37% of their strength, a share of
-    // its own since 1271 B (the Pradruid's 1.15; both a fifth before), so it
+    // its own since 1271 B (the Pradruid's 1.15, 2 since #414; both a fifth before), so it
     // climbs about as high as the best other fifth form, and its trait says
     // so.
     assert.equal(father.towerSummonRoot, 0.37);
