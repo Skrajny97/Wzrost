@@ -1,0 +1,14 @@
+{
+  "id": "rider6-godslayer-female-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the hooded head and neck of a young woman assassin seen exactly from the side, turned fully to the right in a strict profile like a head on a coin: a deep black-grey hood over the whole head with a thin dark red edge around the face opening, a black cloth mask covering the nose, the mouth and the chin, and between the hood and the mask a clearly visible strip of warm light skin with one clearly visible eye with a light white of the eye and a dark pupil in front of it and a thin dark eyebrow above it; the eye open and looking straight ahead to the right, never at the viewer; the head only as big as a normal head on this body, filling the marked area; the back of the hood falling down behind the head onto the black cloak on her shoulders; dark outline and the same colours and shading as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/godslayer-female.png",
+  "mask": "art/inputs/riders/godslayer-female-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08014780484305488
+  },
+  "images": 1
+}
