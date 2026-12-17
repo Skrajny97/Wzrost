@@ -1,0 +1,23 @@
+{
+  "id": "companion-mage-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman mage of the reference picture: the same face with pale violet eyes, the same long straight silver-white hair tied back with red ribbons and falling down her back, the same long cream dress down to the ankles with a thin red border at the hem and a brown belt, the same long dark green cloak with a gold edge and a small orange clasp hanging down her back, brown boots, a tall wooden staff with a curled top in her hand; the dress cream, not red and not brown, seen from the side, facing and walking to the right, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/mage-female.png",
+      "usage": "the character's look: face, hair, clothes, colours and what the hands hold"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen from the side, facing right, upright mid-step; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08097927655114068
+  },
+  "images": 4
+}
