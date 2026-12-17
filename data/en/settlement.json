@@ -388,6 +388,9 @@
     "lottery": {
       "name": "Lottery"
     },
+    "bandit": {
+      "name": "One-Armed Bandit"
+    },
     "wheel": {
       "name": "Wheel of Fortune",
       "tiers": {
@@ -452,6 +455,43 @@
       "lossFree": [
         "The Wheel is fickle today. Maybe tomorrow.",
         "That was close. Luck favours the stubborn."
+      ],
+      "banditStake": "Stake per line",
+      "banditLinesLabel": "Lines",
+      "banditLinesPick": "Lines played",
+      "banditLineNames": [
+        "1 line",
+        "3 lines",
+        "5 lines"
+      ],
+      "banditTotal": "total {total} gold",
+      "banditSpin": "Spin ({total} gold)",
+      "banditLever": "Pull the lever to spin.",
+      "banditRuleThree": "= stake × {pays}",
+      "banditRuleWild": "= any creature",
+      "banditShort": "Not enough gold for a spin.",
+      "banditWon": "You win {win} gold.",
+      "banditBigWon": "Big win: {win} gold!",
+      "banditPays": "Paytable",
+      "banditPaysAbout": "Three of the same picture on a line win the line's stake times the number in the table.",
+      "banditWildAbout": "The {name} stands for any other picture, and three on one line win the top prize.",
+      "banditAbout": "Choose how many lines to play and your stake per line, then pull the lever. A line wins when it shows three of the same picture from left to right. A spin costs the stake times the number of lines, and the wins of all lines add up.",
+      "banditLinesAbout": "1 line is the middle row, 3 lines are all three rows, and 5 lines add the two diagonals.",
+      "banditOdds": "A line wins in {chance}% of spins. On average the machine gives back {back} gold of every 100 gold staked.",
+      "banditStakeAbout": "The highest stake per line grows with your level: it is the gold an hour of exploring brings at your level.",
+      "banditWin": [
+        "The coins pour into the tray!",
+        "The line matches! I like that.",
+        "The bandit is generous today!"
+      ],
+      "banditLoss": [
+        "The bandit has to eat too.",
+        "So close. Luck loves the stubborn.",
+        "The reels are fickle today."
+      ],
+      "banditBig": [
+        "What a win! Hear that jingle!",
+        "A tray full of gold! Well done!"
       ]
     }
   },

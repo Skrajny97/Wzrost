@@ -99,7 +99,11 @@ export const handleSessionLost = (handler) => {
 let actionsShown = 0;
 
 // An API call; a character in the answer replaces the one the page shows.
-export async function call(method, path, body) {
+// With `hold` it waits until the page shows it itself (`showCharacter()` on
+// the answer), as when the Jednoręki bandyta's reels stop (casino.js), so the
+// gold on the bar never tells how a spin ends before the reels do; a
+// character shown meanwhile, as new as it or newer, stays.
+export async function call(method, path, body, { hold = false } = {}) {
   const sentAt = Date.now();
   const action = method !== 'GET';
   const shownBefore = actionsShown;
@@ -135,7 +139,15 @@ export async function call(method, path, body) {
   if (data?.character && (action || actionsShown === shownBefore)) {
     if (action) actionsShown += 1;
     state.offset = data.character.serverTime - (sentAt + Date.now()) / 2;
-    setCharacter(data.character);
+    if (hold) {
+      const before = state.character;
+      const { character } = data;
+      Object.defineProperty(data, 'showCharacter', {
+        value: () => {
+          if (state.character === before) setCharacter(character);
+        },
+      });
+    } else setCharacter(data.character);
   } else if (waitingChanged) for (const listener of waitingListeners) listener();
   return data;
 }

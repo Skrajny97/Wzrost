@@ -1,5 +1,6 @@
 // The Salon Gier in the Osada (answers 523–526; the rules are in the
-// engine's casino.js): Szczęsny's Loteria and Koło Fortuny.
+// engine's casino.js and bandit.js): Szczęsny's Loteria, Koło Fortuny and
+// Jednoręki bandyta (#350).
 //
 // The Loteria's tickets wait in their own table, one a character a day, each
 // with its multiplier (×1, ×10 or ×100, 1453 A), and the minute's cron draws
@@ -14,6 +15,11 @@
 // win twice.
 
 import {
+  banditBlock,
+  banditHitChance,
+  banditReturn,
+  banditStakes,
+  banditSymbols,
   brotherhoodPerk,
   campBonus,
   campLevels,
@@ -31,6 +37,7 @@ import {
   materialView,
   prizeWorth,
   prizesLeft,
+  spinBandit,
   spinBlock,
   spinWheel,
   tanneryPremium,
@@ -188,9 +195,28 @@ async function lotteryView(db, row, now) {
   };
 }
 
+// The Jednoręki bandyta for the page (bandit.js): the stakes per line at the
+// character's level, the numbers of lines, the lines' rows and the reels'
+// strips (the page turns them), the pictures with their creatures' names and
+// what their lines take, how often a line wins and what it gives back.
+function banditView(row) {
+  const tuned = tuning().bandit;
+  return {
+    name: tuned.name,
+    stakes: banditStakes(row.level, content()),
+    lineChoices: tuned.lineChoices,
+    lines: tuned.lines,
+    reels: tuned.reels,
+    symbols: banditSymbols(content()).map(({ monster, pays, wild }) => ({ monster, pays, wild: wild === true, name: content().monstersById[monster]?.name ?? monster })),
+    hit: banditHitChance(content()),
+    back: banditReturn(content()),
+    bigWin: tuned.bigWin,
+  };
+}
+
 // The Salon for the page: its words, the Loteria and the Wheel with the
 // day's stakes, the chances at each of them, the stake shown and the day's
-// pool.
+// pool, and the Jednoręki bandyta.
 async function casinoView(db, player, stored, wheel, stake, now) {
   const bonuses = bonusesOf(player, stored, now);
   const { wheel: tuned, texts } = tuning();
@@ -220,6 +246,7 @@ async function casinoView(db, player, stored, wheel, stake, now) {
       // Today's free spin, at the lowest stake's chances, not used yet.
       free: wheel.free !== true,
     },
+    bandit: banditView(player.row),
   };
 }
 
@@ -337,6 +364,37 @@ export async function spinCasinoWheel(context) {
   await atomically(db, statements, changed);
   const bonuses = bonusesOf(player, stored, now);
   return respond(context, session, free ? body?.stake : stake, { spin: { stake, free, win: result.win, tier: result.tier, prize: prize && prizeView(prize, true, bonuses) } });
+}
+
+// POST /api/settlement/casino/bandit { stake, lines, wheelStake }: the
+// Jednoręki bandyta on `lines` lines (1, 3 or 5) at `stake` gold each, one
+// of the stakes at the character's level (bandit.js; `wheelStake` is only
+// the Wheel's shown, for the answer). The stake on every line goes whatever
+// comes, and the winning lines' gold comes in the same batch, so two taps
+// never pay twice. Gold only: no item, no relation, no word in the chat.
+// Also while the character is away, as the Wheel.
+export async function spinCasinoBandit(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  const body = await readJson(context.request).catch(() => null);
+  const stake = body?.stake;
+  const lines = body?.lines;
+  const block = banditBlock(stake, lines, { gold: row.gold, stakes: banditStakes(row.level, content()) }, content());
+  if (block) throw new ApiError(block.code === 'not_enough_gold' ? 409 : 400, block.code, block.message);
+  const total = stake * lines;
+  // The spin's own seed, which nobody knows before it.
+  const spin = spinBandit(lines, stake, newSeed(), content());
+  const db = context.env.DB;
+  await atomically(
+    db,
+    [
+      assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT gold FROM characters WHERE id = ?) >= ?', [row.id, row.version, row.id, total]),
+      db.prepare('UPDATE characters SET gold = gold - ? + ?, version = version + 1 WHERE id = ?').bind(total, spin.win, row.id),
+    ],
+    changed,
+  );
+  return respond(context, session, body?.wheelStake, { bandit: { stake, lines, total, stops: spin.stops, wins: spin.wins, win: spin.win } });
 }
 
 // The draw of each day gone by with tickets, at the minute's cron, so at

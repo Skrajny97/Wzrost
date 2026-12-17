@@ -939,6 +939,15 @@ export const SPRITES = {
     size: 64,
     ids: ['lottery-ticket', 'wheel-pointer'],
   },
+  // The Jednoręki bandyta's machine (casino.show.bandit, #350; PixelLab):
+  // its crest, its lever and its coin tray, each cut to its picture, at
+  // most 160×160.
+  bandit: {
+    width: 160,
+    height: 160,
+    fit: true,
+    ids: ['bandit-crest', 'bandit-lever', 'bandit-tray'],
+  },
   residents: {
     width: 96,
     height: 128,
@@ -1397,7 +1406,14 @@ export const settlementTorchArt = (lit = true) => {
   return available.settlement.has(id) ? h('img', { src: `/art/settlement/${id}.png`, alt: '', class: 'sprite settlement-torch-art', decoding: 'async', draggable: 'false' }) : null;
 };
 // A picture of the Salon Gier's games, by its name, or null while there is none.
-export const salonArt = (id) => (available.salon.has(id) ? `/art/salon/${id}.png` : available['salon-small'].has(id) ? `/art/salon-small/${id}.png` : null);
+export const salonArt = (id) =>
+  available.salon.has(id)
+    ? `/art/salon/${id}.png`
+    : available['salon-small'].has(id)
+      ? `/art/salon-small/${id}.png`
+      : available.bandit.has(id)
+        ? `/art/bandit/${id}.png`
+        : null;
 // A god of the Kącina (1201 A) as a bust, or null while it has none.
 export const godBust = (godId) =>
   available['guild/gods'].has(godId)
