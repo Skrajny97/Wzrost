@@ -365,7 +365,7 @@
     "companion-archer-female": {
       "start": "art/references/walks/start/companion-archer-female.png",
       "pose": 2,
-      "description": "a young slavic woman archer for hire, long black hair under a moss-green hood worn up on her head, freckles, green eyes, a long moss-green hooded cloak, brown leather armour with a belt and bracers, dark trousers and brown leather boots, a quiver of fletched arrows and a wooden longbow strapped upright on her back behind the shoulder, the whole bow above the waist and behind the body, never in front of the legs, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young slavic woman archer for hire, long black hair under a moss-green hood worn up on her head, freckles, green eyes, a long moss-green hooded cloak, brown leather armour with a belt and bracers, dark trousers and brown leather boots, a quiver of fletched arrows and a long wooden longbow strapped on her back, the upper end of the bow above her shoulder behind the hood, the bow always behind the body and never in front of the legs, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-archer-male": {
       "start": "art/references/walks/start/companion-archer-male.png",
