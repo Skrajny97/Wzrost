@@ -365,32 +365,32 @@
     "companion-archer-female": {
       "start": "art/references/walks/start/companion-archer-female.png",
       "pose": 2,
-      "description": "a young slavic woman archer for hire, long black hair under a moss-green hood worn up on her head, freckles, green eyes, a long moss-green hooded cloak, brown leather armour with a belt and bracers, dark trousers and brown leather boots, a quiver of fletched arrows on her back, a wooden longbow in her hand"
+      "description": "a young slavic woman archer for hire, long black hair under a moss-green hood worn up on her head, freckles, green eyes, a long moss-green hooded cloak, brown leather armour with a belt and bracers, dark trousers and brown leather boots, a quiver of fletched arrows and a wooden longbow strapped upright on her back behind the shoulder, the whole bow above the waist and behind the body, never in front of the legs, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-archer-male": {
       "start": "art/references/walks/start/companion-archer-male.png",
       "pose": 2,
-      "description": "a lean slavic hunter for hire, short dark brown hair and stubble, a long grey-brown hooded coat with leather straps and a belt, the fur-lined hood down in thick folds on his shoulders, the fur grey-brown like the coat, dark trousers and brown boots, a quiver on his back, a hunting bow in his hand"
+      "description": "a lean slavic hunter for hire, short dark brown hair and stubble, a long grey-brown hooded coat with leather straps and a belt, the fur-lined hood down in thick folds on his shoulders, the fur grey-brown like the coat, dark trousers and brown boots, a quiver and a hunting bow strapped upright on his back behind the shoulder, the whole bow above the waist and behind the body, never in front of the legs, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-mage-female": {
       "start": "art/references/walks/start/companion-mage-female.png",
       "pose": 2,
-      "description": "a young slavic woman mage for hire, long straight silver-white hair tied back with red ribbons, pale violet eyes, a long cream dress with a thin red hem border and a brown belt, a long dark green cloak with a gold edge and an orange clasp, brown boots, a tall wooden staff with a curled top in her hand"
+      "description": "a young slavic woman mage for hire, long straight silver-white hair tied back with red ribbons, pale violet eyes, a long cream dress with a thin red hem border and a brown belt, a long dark green cloak with a gold edge and an orange clasp, brown boots, no staff, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-mage-male": {
       "start": "art/references/walks/start/companion-mage-male.png",
       "pose": 2,
-      "description": "a slavic mage for hire, long ginger hair tied back in a small bun, a short neat ginger beard close to the jaw, green eyes, a long deep blue hooded robe with light blue trim and silver runes, the hood down on his shoulders, a small glowing blue crystal pendant, dark trousers and brown boots, a wooden staff topped with a glowing blue crystal in his hand"
+      "description": "a slavic mage for hire, long ginger hair tied back in a small bun, a short neat ginger beard close to the jaw, green eyes, a long deep blue hooded robe with light blue trim and silver runes, the hood down on his shoulders, a small glowing blue crystal pendant, dark trousers and brown boots, no staff, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-cleric-female": {
       "start": "art/references/walks/start/companion-cleric-female.png",
       "pose": 2,
-      "description": "a kind old slavic woman healer for hire, greying hair under a white linen headscarf, a dark green shawl over a white blouse with a red embroidered collar and an orange bead necklace, a long dark brown skirt to the ankles, dark shoes, a tall wooden staff topped with a bronze sun in her hand"
+      "description": "a kind old slavic woman healer for hire, greying hair under a white linen headscarf, a dark green shawl over a white blouse with a red embroidered collar and an orange bead necklace, a long dark brown skirt to the ankles, dark shoes, no staff, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-cleric-male": {
       "start": "art/references/walks/start/companion-cleric-male.png",
       "pose": 2,
-      "description": "an old slavic wandering monk for hire, full white hair combed back and a long white beard, bushy white eyebrows, a long brown monk robe with the hood down and a rope belt, sandals, a tall wooden staff topped with a bronze sun in his hand"
+      "description": "an old slavic wandering monk for hire, full white hair combed back and a long white beard, bushy white eyebrows, a long brown monk robe with the hood down and a rope belt, sandals, no staff, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-shadow-female": {
       "start": "art/references/walks/start/companion-shadow-female.png",
@@ -400,7 +400,7 @@
     "companion-shadow-male": {
       "start": "art/references/walks/start/companion-shadow-male.png",
       "pose": 2,
-      "description": "a wiry young slavic rogue for hire, short messy black hair, a thin moustache, dark brown leather armour with straps and buckles, a snug dark grey cowl around the neck, no scarf ends, dark trousers and dark leather boots, a short dagger in his hand with the blade pointing down"
+      "description": "a wiry young slavic rogue for hire, short messy black hair, a thin moustache, dark brown leather armour with straps and buckles, a snug dark grey cowl around the neck, no scarf ends, dark trousers and dark leather boots, no dagger, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "skin-dawn-female": {
       "start": "art/references/walks/start/skin-dawn-female.png",
