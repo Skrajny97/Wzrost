@@ -22,7 +22,8 @@
 // wild's own prize, the highest. A winning line takes its creature's
 // `pays` times the stake per line, and all of a spin's winning lines add
 // up. On average a line gives back less than it takes (banditReturn: about
-// 92 gold of every 100) and wins about once in 13 spins (banditHitChance).
+// 88 gold of every 100) and wins about once in 14 spins (banditHitChance;
+// 1863, the author: „Troszkę słabiej jeszcze niech wygrywa”).
 
 import { exploringHourGold } from './pvp-arena.js';
 import { createRng } from './rng.js';
@@ -165,7 +166,7 @@ export function banditChances(content) {
   }));
 }
 
-// The chance that a line wins anything (about 8%).
+// The chance that a line wins anything (about 7%).
 /**
  * @param {Content} content
  * @returns {number}
@@ -173,7 +174,7 @@ export function banditChances(content) {
 export const banditHitChance = (content) => banditChances(content).reduce((sum, one) => sum + one.chance, 0);
 
 // What a line gives back on average for each gold staked on it: below 1, so
-// the bandit takes more than it gives (about 0.92).
+// the bandit takes more than it gives (about 0.88).
 /**
  * @param {Content} content
  * @returns {number}

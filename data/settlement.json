@@ -318,7 +318,7 @@
       "mythicChance": 0.1
     },
     "bandit": {
-      "$comment": "Jednoręki bandyta (#350; autor, 15.12.2026: „Stwórzmy też jednorękiego bandytę w Salonie Gier, na którym zamiast ikonek warzyw i owoców czy czegokolwiek będą wizerunki stworów z typowymi zasadami dla jednorękiego bandyty i względnie niską szansą na wygraną z możliwością gry wyłącznie złotem i do wygrania odpowiednio skalowanymi nagrodami złota w zależności od stawki i ustawienia jednorękiego bandyty”; zasady w src/engine/bandit.js). Trzy bębny (reels), każdy z 32 miejscami i tymi samymi wizerunkami w innej kolejności, stają każdy w losowym miejscu; okno pokazuje po trzy wizerunki bębna. Ustawienie to liczba linii (lineChoices): środkowy rząd, potem górny i dolny, potem dwie przekątne (lines: rząd na każdym bębnie, 0 to górny). Stawka na linię (stakes) do złota z godziny wypraw na poziomie postaci, zawsze co najmniej pierwsza. Trzy takie same wizerunki na linii zgarniają pays razy stawkę linii; wild (Żmij) zastępuje każdy, a trzy wildy to jego własna, najwyższa wygrana. Linia wygrywa średnio w 7,95% zakręceń i oddaje średnio 91,8% stawki. bigWin: wygrana co najmniej tyle razy większa od całej stawki to „wielka wygrana” na ekranie.",
+      "$comment": "Jednoręki bandyta (#350; autor, 15.12.2026: „Stwórzmy też jednorękiego bandytę w Salonie Gier, na którym zamiast ikonek warzyw i owoców czy czegokolwiek będą wizerunki stworów z typowymi zasadami dla jednorękiego bandyty i względnie niską szansą na wygraną z możliwością gry wyłącznie złotem i do wygrania odpowiednio skalowanymi nagrodami złota w zależności od stawki i ustawienia jednorękiego bandyty”; zasady w src/engine/bandit.js). Trzy bębny (reels), każdy z 36 miejscami i tymi samymi wizerunkami w innej kolejności, stają każdy w losowym miejscu; okno pokazuje po trzy wizerunki bębna. Ustawienie to liczba linii (lineChoices): środkowy rząd, potem górny i dolny, potem dwie przekątne (lines: rząd na każdym bębnie, 0 to górny). Stawka na linię (stakes) do złota z godziny wypraw na poziomie postaci, zawsze co najmniej pierwsza. Trzy takie same wizerunki na linii zgarniają pays razy stawkę linii; wild (Żmij) zastępuje każdy, a trzy wildy to jego własna, najwyższa wygrana. Linia wygrywa średnio w 7,03% zakręceń (mniej więcej raz na 14) i oddaje średnio 88,5% stawki (1863: „Troszkę słabiej jeszcze niech wygrywa”, 16.12.2026; wcześniej 32 miejsca, 7,95% i 91,8%). bigWin: wygrana co najmniej tyle razy większa od całej stawki to „wielka wygrana” na ekranie.",
       "name": "Jednoręki bandyta",
       "symbols": [
         { "monster": "giant-rat", "pays": 5 },
@@ -330,9 +330,9 @@
         { "monster": "zmij", "pays": 250, "wild": true }
       ],
       "reels": [
-        ["basilisk", "stag", "strzyga", "fox", "strzyga", "zmij", "fox", "giant-rat", "fox", "goldmane", "stag", "fox", "stag", "strzyga", "stag", "giant-rat", "strzyga", "basilisk", "giant-rat", "fox", "stag", "goldmane", "giant-rat", "fox", "giant-rat", "zmij", "giant-rat", "basilisk", "giant-rat", "stag", "fox", "giant-rat"],
-        ["goldmane", "giant-rat", "goldmane", "strzyga", "zmij", "fox", "giant-rat", "fox", "stag", "basilisk", "stag", "giant-rat", "fox", "giant-rat", "stag", "strzyga", "giant-rat", "stag", "fox", "giant-rat", "stag", "basilisk", "strzyga", "fox", "zmij", "giant-rat", "fox", "stag", "fox", "basilisk", "giant-rat", "strzyga"],
-        ["fox", "goldmane", "basilisk", "stag", "giant-rat", "strzyga", "fox", "giant-rat", "zmij", "stag", "fox", "stag", "fox", "giant-rat", "stag", "strzyga", "fox", "stag", "giant-rat", "basilisk", "fox", "giant-rat", "basilisk", "strzyga", "zmij", "giant-rat", "fox", "strzyga", "giant-rat", "stag", "goldmane", "giant-rat"]
+        ["goldmane", "fox", "basilisk", "stag", "fox", "giant-rat", "goldmane", "giant-rat", "strzyga", "stag", "zmij", "strzyga", "fox", "giant-rat", "fox", "stag", "giant-rat", "strzyga", "fox", "stag", "fox", "basilisk", "fox", "giant-rat", "zmij", "stag", "strzyga", "giant-rat", "basilisk", "giant-rat", "stag", "giant-rat", "goldmane", "stag", "strzyga", "fox"],
+        ["zmij", "fox", "strzyga", "goldmane", "stag", "giant-rat", "fox", "goldmane", "giant-rat", "strzyga", "stag", "fox", "stag", "giant-rat", "fox", "stag", "basilisk", "strzyga", "giant-rat", "fox", "stag", "zmij", "fox", "giant-rat", "fox", "giant-rat", "fox", "strzyga", "stag", "strzyga", "goldmane", "basilisk", "stag", "giant-rat", "basilisk", "giant-rat"],
+        ["stag", "giant-rat", "zmij", "giant-rat", "fox", "giant-rat", "basilisk", "stag", "strzyga", "giant-rat", "stag", "giant-rat", "stag", "goldmane", "giant-rat", "fox", "strzyga", "fox", "giant-rat", "strzyga", "stag", "strzyga", "fox", "zmij", "fox", "giant-rat", "fox", "stag", "fox", "basilisk", "fox", "strzyga", "basilisk", "goldmane", "stag", "goldmane"]
       ],
       "lines": [[1, 1, 1], [0, 0, 0], [2, 2, 2], [0, 1, 2], [2, 1, 0]],
       "lineChoices": [1, 3, 5],
@@ -383,18 +383,20 @@
       "win": ["Koło wybrało ciebie! Bierz, póki szczęście patrzy.", "No proszę! Nagroda twoja.", "Takie obroty lubię najbardziej. Gratuluję!"],
       "loss": ["Koło jest dziś kapryśne. Może następnym razem.", "Blisko było. Szczęście lubi upartych.", "Tym razem stawka zostaje u mnie."],
       "lossFree": ["Koło jest dziś kapryśne. Może jutro.", "Blisko było. Szczęście lubi upartych."],
-      "banditStake": "Stawka na linię: {stake} zł",
+      "banditStake": "Stawka na linię",
+      "banditLinesLabel": "Linie",
       "banditLinesPick": "Na ilu liniach grasz",
       "banditLineNames": ["1 linia", "3 linie", "5 linii"],
-      "banditTotal": "Razem za zakręcenie: {total} zł",
+      "banditTotal": "razem {total} zł",
       "banditSpin": "Zakręć ({total} zł)",
-      "banditLever": "Pociągnij za dźwignię",
+      "banditLever": "Pociągnij za dźwignię, żeby zakręcić.",
+      "banditShort": "Brakuje złota na zakręcenie.",
       "banditWon": "Wygrana: {win} zł.",
       "banditBigWon": "Wielka wygrana: {win} zł!",
       "banditPays": "Tabela wygranych",
       "banditPaysAbout": "Za trzy takie same wizerunki na linii zgarniesz stawkę linii razy tyle, ile podaje tabela.",
       "banditWildAbout": "{name} zastępuje każdy inny wizerunek, a trzy na jednej linii dają najwyższą wygraną.",
-      "banditAbout": "Wybierz stawkę na linię i liczbę linii, a potem zakręć. Linia wygrywa, gdy od lewej do prawej leżą na niej trzy takie same wizerunki. Zakręcenie kosztuje stawkę razy liczbę linii, a wygrane ze wszystkich linii się sumują.",
+      "banditAbout": "Wybierz liczbę linii i stawkę na linię, a potem pociągnij za dźwignię. Linia wygrywa, gdy od lewej do prawej leżą na niej trzy takie same wizerunki. Zakręcenie kosztuje stawkę razy liczbę linii, a wygrane ze wszystkich linii się sumują.",
       "banditLinesAbout": "1 linia to środkowy rząd, 3 linie to wszystkie trzy rzędy, a 5 linii to jeszcze dwie przekątne.",
       "banditOdds": "Jedna linia wygrywa w {chance}% zakręceń. Średnio automat oddaje {back} zł z każdych 100 zł stawki.",
       "banditStakeAbout": "Najwyższa stawka na linię rośnie z poziomem postaci: to tyle złota, ile przynosi godzina wypraw na Twoim poziomie.",

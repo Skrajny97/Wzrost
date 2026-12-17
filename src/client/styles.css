@@ -17338,17 +17338,23 @@ button.farm-plot {
    shrinks as one with its width (cqw): a gold cabinet with rivets, a crimson
    face, the window of three ivory reels shaded as cylinders with the lines'
    numbers at its sides, lit for the lines played, and the paytable on dark
-   glass under it; the lever at the right, the tray below. A spin pulls the
-   lever down about its hub; a winning line is drawn in gold across the
-   window, its pictures pulse and coins fall into the tray; a big win flashes
-   the machine. */
+   glass under it; the lever at the right, the tray below. The lever is the
+   spin (1862): while a spin can go its ball glows and now and then it dips
+   a little. A spin pulls the lever down about its hub; a winning line is
+   drawn in gold across the window, its pictures pulse and coins fall into
+   the tray; a big win flashes the machine. */
 .casino-bandit {
   container: bandit-card / inline-size;
+  /* What a phone's screen holds besides the machine: the game's bars, the
+     page's heading, the settings and the line under them, the settings
+     ending above the round chat button (measured with
+     tools/layout-check.cjs's phones). */
+  --bandit-rest: 508px;
 }
 
 .bandit-layout {
   display: grid;
-  gap: 16px;
+  gap: 10px;
 }
 
 @container bandit-card (min-width: 600px) {
@@ -17361,6 +17367,7 @@ button.farm-plot {
 
 .bandit-controls {
   min-width: 0;
+  gap: 8px;
 }
 
 .bandit {
@@ -17373,6 +17380,18 @@ button.farm-plot {
   -webkit-user-select: none;
 }
 
+/* On a phone the machine is as large as leaves its settings and the line
+   under them on the screen at the page's top, so a spin needs no scrolling
+   (1862, the author: „Super ale niepotrzebnie ten ekran jest tak rozjechany
+   że trzeba scrollować”): its width from the screen's height (the machine
+   is about 1.3 times as tall as wide), but 208 px at least. */
+@container bandit-card (max-width: 599px) {
+  .bandit {
+    width: min(100%, max(208px, calc((100vh - var(--bandit-rest)) / 1.3)));
+    width: min(100%, max(208px, calc((100svh - var(--bandit-rest)) / 1.3)));
+  }
+}
+
 .bandit img {
   image-rendering: pixelated;
 }
@@ -17381,16 +17400,16 @@ button.farm-plot {
   display: block;
   position: relative;
   z-index: 2;
-  width: 62cqw;
+  width: 48cqw;
   height: auto;
-  margin: 0 0 -4.5cqw 13.5cqw;
+  margin: 0 0 -3.5cqw 20.5cqw;
   filter: drop-shadow(0 1cqw 1cqw rgba(0, 0, 0, 0.55));
 }
 
 .bandit-cabinet {
   position: relative;
   margin-right: 11cqw;
-  padding: 3.2cqw;
+  padding: 2.8cqw;
   border-radius: 4.5cqw 4.5cqw 3cqw 3cqw;
   background:
     radial-gradient(circle at 2.1cqw 2.1cqw, #fff4c8 0 0.55cqw, #7a4f1c 0.7cqw, transparent 0.95cqw),
@@ -17415,8 +17434,8 @@ button.farm-plot {
 
 .bandit-face {
   display: grid;
-  gap: 2.4cqw;
-  padding: 2.4cqw 1.8cqw;
+  gap: 2cqw;
+  padding: 2cqw 1.6cqw;
   border-radius: 2.6cqw;
   background: radial-gradient(130% 85% at 50% 0%, #8e1d26 0%, #5e0e15 55%, #3a060b 100%);
   box-shadow:
@@ -17586,7 +17605,7 @@ button.farm-plot {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.8cqw;
-  padding: 1.5cqw 1.2cqw 1.3cqw;
+  padding: 1.2cqw 1.2cqw 1cqw;
   border-radius: 1.8cqw;
   background: linear-gradient(180deg, rgba(18, 5, 3, 0.9), rgba(44, 10, 8, 0.9));
   box-shadow:
@@ -17606,7 +17625,7 @@ button.farm-plot {
 
 .bandit-pay .sprite {
   width: 100%;
-  max-width: 9cqw;
+  max-width: 8cqw;
   height: auto;
 }
 
@@ -17626,12 +17645,13 @@ button.farm-plot {
 }
 
 /* The lever at the cabinet's right, its axle into the cabinet's side: the
-   rod and ball turn down about the hub's middle, the hub stays. */
+   rod and ball turn down about the hub's middle, the hub stays. It takes a
+   tap also a little around it. */
 .bandit-lever {
   position: absolute;
   z-index: 3;
   left: 88cqw;
-  top: 33cqw;
+  top: 27.4cqw;
   width: 12cqw;
   aspect-ratio: 70 / 158;
   padding: 0;
@@ -17652,6 +17672,62 @@ button.farm-plot {
 
 .bandit-lever-rod {
   z-index: 2;
+}
+
+.bandit-lever::before {
+  content: '';
+  position: absolute;
+  inset: -4cqw -3cqw -2cqw -5cqw;
+}
+
+/* While a spin can go (casino.js): a warm glow behind the ball, breathing,
+   and every few seconds the lever dips a little and springs back. */
+.bandit-lever::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 57%;
+  top: 12.7%;
+  width: 110%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 150, 110, 0.8) 0%, rgba(255, 90, 60, 0.4) 34%, rgba(255, 80, 50, 0) 68%);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.bandit-lever--ready::after {
+  opacity: 1;
+  animation: bandit-glow 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes bandit-glow {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.bandit-lever--ready .bandit-lever-rod {
+  animation: bandit-dip 3.6s ease-in-out 1s infinite;
+}
+
+@keyframes bandit-dip {
+  0%,
+  76%,
+  100% {
+    transform: perspective(240px) rotateX(0deg);
+  }
+  84% {
+    transform: perspective(240px) rotateX(-16deg);
+  }
+  91% {
+    transform: perspective(240px) rotateX(4deg);
+  }
 }
 
 .bandit-lever--pull .bandit-lever-rod {
@@ -17679,8 +17755,8 @@ button.farm-plot {
 .bandit-tray {
   position: relative;
   z-index: 1;
-  width: 60cqw;
-  margin: -3.5cqw 0 0 14.5cqw;
+  width: 46cqw;
+  margin: -2.7cqw 0 0 21.5cqw;
 }
 
 .bandit-tray > img {
@@ -17753,10 +17829,9 @@ button.farm-plot {
   }
 }
 
-/* The spin's win on a plate over the tray (bandit-machine.js), in sight on
-   a phone where the result's words lie under the controls: it springs up
-   at the spin's end and stays till the next; for a big win larger, and it
-   glows three times. */
+/* The spin's win on a plate over the tray (bandit-machine.js): it springs
+   up at the spin's end and stays till the next; for a big win larger, and
+   it glows three times. */
 .bandit-plate {
   position: absolute;
   left: 50%;
@@ -17825,12 +17900,140 @@ button.farm-plot {
   }
 }
 
-/* Without the game's animations the lines and pictures stand still. */
+/* The settings under the machine in one row (1862), each under its small
+   caption: the lines played side by side, and the stake on a line between
+   a step down and up, with the whole spin's stake under it; on a narrow
+   phone one under the other. */
+.bandit-deck {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+}
+
+.bandit-group {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bandit-group:first-child {
+  flex: 1 1 100px;
+}
+
+.bandit-group:last-child {
+  flex: 1.7 1 180px;
+}
+
+.bandit-caption {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.bandit-line-choice .segmented-option {
+  padding: 0;
+  font-size: 16px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bandit-stake {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 4px;
+}
+
+.bandit-stake .duration-step {
+  min-height: 44px;
+}
+
+.casino-game .bandit-stake-value {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 2px 4px;
+  border: 1px solid var(--system-line);
+  background: var(--system-fill);
+  font-family: var(--font-system);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.bandit-stake-gold {
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bandit-stake-total {
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* The line under the settings, two lines' room kept so nothing below it
+   moves: what the lever does, the last spin's win in gold and Szczęsny's
+   words, or in red that the gold is short. */
+.casino-game .bandit-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.7em;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.bandit-status-win {
+  display: block;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bandit-status-words {
+  font-style: italic;
+}
+
+.casino-game .bandit-status--short {
+  color: var(--danger);
+}
+
+/* The round chat button stands by the line's right end on a phone
+   (chat-bubble.js: 52 px wide, 10 px from the screen's edge, so over the
+   card's last 31 px): the words keep clear of it, in the middle. */
+:root.with-chat-bubble:not([data-layout='desktop']) .casino-game .bandit-status {
+  padding-inline: 36px;
+}
+
+/* Without the game's animations the lines and pictures stand still, and
+   the lever's glow too. */
 .calm .bandit-cell--win,
 .calm .bandit-mark--win,
 .calm .bandit--big .bandit-flash,
-.calm .bandit-plate--on {
+.calm .bandit-plate--on,
+.calm .bandit-lever--ready .bandit-lever-rod {
   animation: none;
+}
+
+.calm .bandit-lever--ready::after {
+  animation: none;
+  opacity: 0.85;
 }
 
 .calm .bandit-line {

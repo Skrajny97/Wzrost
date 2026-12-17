@@ -41,7 +41,6 @@ import { guildTag, howItWorks, systemPanel, toast, withButton } from './ui.js';
 import { itemEntry, stackButton } from './screens/market.js';
 import { mountCards } from './cards.js';
 import { banditMachine } from './bandit-machine.js';
-import { glideIntoSight } from './fx-kit.js';
 import { squareDoors } from './square-doors.js';
 
 // The Salon's board and the Karty's, by their addresses.
@@ -550,18 +549,21 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   }
 
   // Another stake per line or number of lines for the Jednoręki bandyta;
-  // none while its reels run.
+  // none while its reels run. The last spin's words go with the old setting.
   function chooseBandit({ stake: nextStake = banditStake, lines: nextLines = banditLines }) {
     if (spinning || nextStake === undefined) return;
     if (nextStake === banditStake && nextLines === banditLines) return;
     banditStake = nextStake;
     banditLines = nextLines;
+    banditResult = null;
     render();
   }
 
-  // A spin of the Jednoręki bandyta at the stake and lines chosen: the
-  // server spins it, the machine shows the spin, and only then the gold on
-  // the bar and the words below tell how it ended (call's `hold`).
+  // A spin of the Jednoręki bandyta at the stake and lines chosen, from its
+  // lever: the server spins it, the machine shows the spin, and only then
+  // the gold on the bar and the words under the machine tell how it ended
+  // (call's `hold`). The page stays where it is (1862: the machine and its
+  // controls fit on a phone's screen together).
   async function spinBandit() {
     if (spinning || !casino) return;
     const perLine = banditStake;
@@ -573,9 +575,6 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     spinning = true;
     banditResult = null;
     render();
-    // On a phone the controls lie under the machine: the reels brought into
-    // sight with the spin's button, while the server answers.
-    if (motionOn()) glideIntoSight(machine.element.querySelector('.bandit-reels'), { then: document.querySelector('.bandit-spin') });
     let answer = null;
     try {
       answer = await call('POST', '/api/settlement/casino/bandit', { stake: perLine, lines: count, wheelStake: stake }, { hold: true });
@@ -599,45 +598,24 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     }
   }
 
-  // The Jednoręki bandyta (#350): its machine (bandit-machine.js), the
-  // number of lines side by side, the stake per line with a step either way
-  // and a slider through the stakes at the character's level, what a spin
-  // costs, the spin, the last spin's words, and the rules folded. On a
-  // computer the machine stands beside the rest.
+  // The Jednoręki bandyta (#350): its machine (bandit-machine.js), spun by
+  // its lever, and under it, on a computer beside it, one row of its
+  // settings (1862: „niepotrzebnie ten ekran jest tak rozjechany że trzeba
+  // scrollować”): the number of lines side by side, and the stake per line
+  // with a step either way and what the whole spin costs under it. Then a
+  // line that the lever spins, or the last spin's win and words, and the
+  // rules folded. On a phone the machine is as large as leaves all this on
+  // the screen (styles.css).
   function banditCard() {
     const { texts, bandit, show } = casino;
     const { stakes, lineChoices } = bandit;
     const gold = state.character.gold;
+    const cost = banditStake * banditLines;
+    const short = gold < cost;
     machine ??= banditMachine(bandit, show, { pull: () => spinBandit() });
     machine.setLines(banditLines);
+    machine.setLever({ label: short ? texts.banditShort : say(texts.banditSpin, { total: cost }), ready: !short && !spinning });
     const at = Math.max(0, stakes.indexOf(banditStake));
-    const stakeText = (value) => say(texts.banditStake, { stake: value });
-    const totalText = (value) => say(texts.banditTotal, { total: value * banditLines });
-    const fill = (index) => `${(index / Math.max(1, stakes.length - 1)) * 100}%`;
-    const label = h('p', { class: 'casino-chance', text: stakeText(banditStake) });
-    const total = h('p', { class: 'casino-odds', text: totalText(banditStake) });
-    // The slider names the stake and the spin's cost under the finger, and
-    // chooses the stake when let go.
-    const slider = h('input', {
-      type: 'range',
-      class: 'duration-slider',
-      min: 0,
-      max: stakes.length - 1,
-      step: 1,
-      value: at,
-      disabled: spinning,
-      'aria-label': t('Stawka na linię'),
-      'aria-valuetext': t('{gold} zł', { gold: formatNumber(banditStake) }),
-      vars: { '--fill': fill(at) },
-      onInput: () => {
-        const index = Number(slider.value);
-        label.textContent = stakeText(stakes[index]);
-        total.textContent = totalText(stakes[index]);
-        slider.style.setProperty('--fill', fill(index));
-        slider.setAttribute('aria-valuetext', t('{gold} zł', { gold: formatNumber(stakes[index]) }));
-      },
-      onChange: () => chooseBandit({ stake: stakes[Number(slider.value)] }),
-    });
     const stepButton = (sign, text) =>
       h('button', {
         type: 'button',
@@ -647,22 +625,53 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
         disabled: spinning || stakes[at + sign] === undefined,
         onClick: () => chooseBandit({ stake: stakes[at + sign] }),
       });
+    const group = (caption, control) => h('div', { class: 'bandit-group' }, h('p', { class: 'bandit-caption', 'aria-hidden': 'true', text: caption }), control);
     const lineChoice = h(
       'div',
-      { class: `segmented${lineChoices.length === 3 ? ' segmented--three' : ''} bandit-line-choice`, role: 'group', 'aria-label': texts.banditLinesPick, 'data-guide': 'casino-bandit-lines' },
+      { class: 'segmented segmented--three bandit-line-choice', role: 'group', 'aria-label': texts.banditLinesPick, 'data-guide': 'casino-bandit-lines' },
       lineChoices.map((count, index) =>
         h('button', {
           type: 'button',
           class: 'segmented-option',
           'aria-pressed': String(count === banditLines),
+          'aria-label': texts.banditLineNames[index] ?? String(count),
           disabled: spinning,
-          text: texts.banditLineNames[index] ?? String(count),
+          text: String(count),
           onClick: () => chooseBandit({ lines: count }),
         }),
       ),
     );
-    const cost = banditStake * banditLines;
-    const short = gold < cost;
+    const stakeChoice = h(
+      'div',
+      { class: 'bandit-stake', role: 'group', 'aria-label': texts.banditStake, 'data-guide': 'casino-bandit-stake' },
+      stepButton(-1, t('Mniejsza stawka')),
+      h(
+        'p',
+        { class: 'bandit-stake-value', 'aria-live': 'polite' },
+        h('span', { class: 'bandit-stake-gold', text: t('{gold} zł', { gold: formatNumber(banditStake) }) }),
+        h('span', { class: 'bandit-stake-total', text: say(texts.banditTotal, { total: cost }) }),
+      ),
+      stepButton(1, t('Większa stawka')),
+    );
+    // Under the settings one paragraph of two lines' room, so nothing moves
+    // when it changes: what the lever does before the first spin, nothing
+    // while the reels run, after a spin its win and Szczęsny's words, or that
+    // the gold is short.
+    const status = () => {
+      if (short) return h('p', { class: 'bandit-status bandit-status--short', role: 'status', text: texts.banditShort });
+      if (!banditResult) return h('p', { class: 'bandit-status', text: spinning ? '' : texts.banditLever });
+      return h(
+        'p',
+        { class: `bandit-status${banditResult.win ? ' bandit-status--win' : ''}`, role: 'status' },
+        h(
+          'span',
+          {},
+          banditResult.text && h('strong', { class: 'bandit-status-win', text: banditResult.text }),
+          banditResult.text && ' ',
+          h('span', { class: 'bandit-status-words', text: t('„{line}”', { line: banditResult.words }) }),
+        ),
+      );
+    };
     const wild = bandit.symbols.find((one) => one.wild);
     return h(
       'section',
@@ -674,27 +683,8 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
         h(
           'div',
           { class: 'stack bandit-controls' },
-          lineChoice,
-          label,
-          // With one stake at the character's level there is nothing to
-          // step through.
-          stakes.length > 1 && h('div', { class: 'duration-row' }, stepButton(-1, t('Mniejsza stawka')), slider, stepButton(1, t('Większa stawka'))),
-          total,
-          h('button', {
-            type: 'button',
-            class: 'button button--world bandit-spin',
-            'data-guide': 'casino-bandit-spin',
-            text: short ? t('Brakuje złota') : say(texts.banditSpin, { total: cost }),
-            disabled: short || spinning,
-            onClick: () => spinBandit(),
-          }),
-          banditResult &&
-            h(
-              'div',
-              { class: `casino-result${banditResult.win ? ' casino-result--win' : ''}`, role: 'status' },
-              h('p', { class: 'settlement-greeting', text: t('„{line}”', { line: banditResult.words }) }),
-              banditResult.text && h('p', { class: 'casino-result-text', text: banditResult.text }),
-            ),
+          h('div', { class: 'bandit-deck' }, group(texts.banditLinesLabel, lineChoice), group(texts.banditStake, stakeChoice)),
+          status(),
           howItWorks(null, [
             texts.banditAbout,
             texts.banditLinesAbout,

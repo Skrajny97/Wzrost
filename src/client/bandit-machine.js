@@ -7,15 +7,16 @@
 // The cabinet holds the window of three reels, three creatures' pictures
 // each (the server's strips, casino.bandit.reels), with the lines' numbers
 // at its sides, lit for the lines played, and under it the paytable on a
-// plate of glass. A spin pulls the lever, and the reels run down their
-// strips, each a turn or more, and stop one after another, the left first,
-// each with a little bounce, on the stops the server gave. Then each
-// winning line is drawn across the window in gold and its pictures pulse,
-// and coins fall into the tray, more of them for a bigger win, with the
-// win's gold on a plate over it, in sight on a phone where the result's
-// words lie under the controls; a big win (bigWin times the spin's stake or
-// more) flashes the whole machine and its plate glows. A tap on the reels
-// while they run stops them at once.
+// plate of glass. The lever is the spin (1862, the author: „można by kręcić
+// klikając wajchę”): while a spin can go its ball glows and now and then it
+// dips a little, as if asking to be pulled. A spin pulls the lever, and the
+// reels run down their strips, each a turn or more, and stop one after
+// another, the left first, each with a little bounce, on the stops the
+// server gave. Then each winning line is drawn across the window in gold and
+// its pictures pulse, and coins fall into the tray, more of them for a
+// bigger win, with the win's gold on a plate over it; a big win (bigWin
+// times the spin's stake or more) flashes the whole machine and its plate
+// glows. A tap on the reels while they run stops them at once.
 //
 // The machine is made once for the page and kept while the page redraws
 // (casino.js), so a spin goes on whatever redraws the page meanwhile.
@@ -119,7 +120,7 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
   const flash = h('div', { class: 'bandit-flash', 'aria-hidden': 'true' });
   const rod = h('img', { class: 'bandit-lever-rod', src: salonArt(art.lever), alt: '', draggable: 'false' });
   const hub = h('img', { class: 'bandit-lever-hub', src: salonArt(art.lever), alt: '', draggable: 'false' });
-  const lever = h('button', { type: 'button', class: 'bandit-lever', onClick: () => pull() }, rod, hub);
+  const lever = h('button', { type: 'button', class: 'bandit-lever', 'data-guide': 'casino-bandit-lever', onClick: () => pull() }, rod, hub);
   const element = h(
     'div',
     { class: 'bandit', 'data-guide': 'casino-bandit-machine' },
@@ -139,6 +140,10 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
   };
   rod.addEventListener('load', sized);
   sized();
+  // The pull done, the lever free again to dip while it waits.
+  rod.addEventListener('animationend', (event) => {
+    if (event.animationName === 'bandit-pull') lever.classList.remove('bandit-lever--pull');
+  });
 
   // The picture names for a reader: the middle row from the left.
   const describe = () => {
@@ -149,6 +154,14 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
   // The lines played lit at the sides.
   function setLines(count) {
     for (const { line, mark } of marks) mark.classList.toggle('bandit-mark--on', line < count);
+  }
+
+  // The lever's words for a reader (what a pull costs, or that the gold is
+  // short), and whether a pull can go now: then its ball glows.
+  function setLever({ label, ready }) {
+    lever.setAttribute('aria-label', label);
+    lever.title = label;
+    lever.classList.toggle('bandit-lever--ready', ready);
   }
 
   // The last spin's look taken away: no lines, no pulsing pictures.
@@ -266,6 +279,7 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
   return {
     element,
     setLines,
+    setLever,
     spin,
     // Whether the reels run now.
     get running() {

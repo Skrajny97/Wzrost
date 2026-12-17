@@ -29,7 +29,7 @@ import { content } from './helpers/content.js';
 const { bandit } = content.settlement.casino;
 
 describe('the Jednoręki bandyta in the engine', () => {
-  test('seven creatures from the cheapest, Żmij the wild with the top prize, on three strips of 32 with each creature as often on each', () => {
+  test('seven creatures from the cheapest, Żmij the wild with the top prize, on three strips of 36 with each creature as often on each', () => {
     const symbols = banditSymbols(content);
     assert.deepEqual(
       symbols.map((one) => [one.monster, one.pays]),
@@ -51,17 +51,17 @@ describe('the Jednoręki bandyta in the engine', () => {
     const counts = (strip) => Object.fromEntries(symbols.map((one) => [one.monster, strip.filter((picture) => picture === one.monster).length]));
     assert.equal(bandit.reels.length, 3);
     for (const strip of bandit.reels) {
-      assert.equal(strip.length, 32);
+      assert.equal(strip.length, 36);
       assert.deepEqual(counts(strip), counts(bandit.reels[0]));
       // No picture beside itself, round the strip.
       strip.forEach((picture, index) => assert.notEqual(picture, strip[(index + 1) % strip.length], `${index}`));
     }
   });
 
-  test('a line wins in about one spin of 13 and gives back about 92 gold of every 100', () => {
-    assert.equal(banditHitChance(content), 2606 / 32768);
+  test('a line wins in about one spin of 14 and gives back about 88 gold of every 100 (1863: „Troszkę słabiej jeszcze niech wygrywa”)', () => {
+    assert.ok(Math.abs(banditHitChance(content) - 3282 / 46656) < 1e-12, String(banditHitChance(content)));
     const back = banditReturn(content);
-    assert.ok(back > 0.9 && back < 0.93, String(back));
+    assert.ok(back > 0.875 && back < 0.89, String(back));
   });
 
   test("the chances are those of every stop of the three reels counted, on every line alike", () => {
@@ -87,7 +87,7 @@ describe('the Jednoręki bandyta in the engine', () => {
           }
         }
       }
-      assert.equal(hits / total, banditHitChance(content), `line ${line}`);
+      assert.ok(Math.abs(hits / total - banditHitChance(content)) < 1e-12, `line ${line}`);
       assert.ok(Math.abs(paid / total - banditReturn(content)) < 1e-12, `line ${line}`);
       for (const one of banditChances(content)) assert.ok(Math.abs((tally[one.monster] ?? 0) / total - one.chance) < 1e-12, one.monster);
     }
@@ -154,7 +154,7 @@ describe('the Jednoręki bandyta in the engine', () => {
       spin.stops.forEach((stop, reel) => seen[reel].add(stop));
       if (spin.wins.length > 0) hits += 1;
     }
-    for (const places of seen) assert.equal(places.size, 32);
+    for (const places of seen) assert.equal(places.size, 36);
     assert.ok(Math.abs(hits / spins - banditHitChance(content)) < 0.01, String(hits / spins));
   });
 
