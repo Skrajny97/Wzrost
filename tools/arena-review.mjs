@@ -32,6 +32,13 @@ import { playerOf } from './difficulty-sim.mjs';
 import * as engine from '../src/engine/index.js';
 
 const FAKE = process.env.ARENA_REVIEW_FAKE === '1';
+// PROPOSAL=1: run in a copy of the game with tools/proposals/*.patch applied
+// (.github/workflows/arena-census.yml, #414): the same characters' duels at
+// nearly their level (part 2), what they are made of (part 3) and the same
+// characters in each form of their class (part 5) under the proposal, and
+// nothing more (part 1 reads the same duels, the rest measures the rules).
+const PROPOSAL = process.env.PROPOSAL === '1';
+if (PROPOSAL) console.log('\n##### PROPOZYCJA (tools/proposals/*.patch): przegląd z nowymi umiejętnościami #####');
 const STARTED = performance.now();
 const seconds = () => `${((performance.now() - STARTED) / 1000).toFixed(0)} s`;
 const raw = loadData();
@@ -164,6 +171,7 @@ const PERIODS = [
   ['od 0.7.23 (11.12)', '2026-12-11T21:38:24Z'],
   ['od 0.7.28 (12.12)', '2026-12-12T08:46:52Z'],
   ['od 0.7.32 (12.12, 20:03)', '2026-12-12T19:02:55Z'],
+  ['od 0.7.50 (13.12, 20:46)', '2026-12-13T19:46:12Z'],
 ];
 const fakeDuels = () => {
   const rng = engine.createRng('fake-duels').next;
@@ -201,7 +209,7 @@ const SCORE = { win: 1, draw: 0.5, loss: 0 };
 // The forms' strength at equal levels from the duels of each period; kept
 // for part 2's comparison (the first period's).
 const fought = new Map();
-for (const [label, from] of PERIODS) {
+for (const [label, from] of PROPOSAL ? [] : PERIODS) {
   const duels = (await readDuels(from)).filter((one) => one.ac && one.dc && one.al > 0 && one.dl > 0 && one.result in SCORE);
   console.log(`\n=== 1. Prawdziwe pojedynki ${label}: ${duels.length} ===`);
   if (duels.length < 30) continue;
@@ -515,7 +523,10 @@ function addMade(made, key, duel, side) {
 }
 
 const now = round(content, { keepRows: true });
-console.log(`(runda: ${now.rows.length} walk, ${seconds()} od startu)`);
+console.log(`(runda: ${now.rows.length} walk, ${seconds()} od startu; sędzia kończy ${pct(now.totals.judged, now.totals.duels)} walk, ruchów średnio ${fixed(now.totals.moves / now.totals.duels, 1)})`);
+// How many of the characters now have a form: a form's own lines need at
+// least 3 of them (the repository is public, its logs too).
+const charactersOf = (key) => named.filter((fighter) => formKey(fighter.character.classId, fighter.character.evolution) === key).length;
 // The forms' strength from the same duels by a model: at equal levels (the
 // pairs differ a little) and at equal Moc (what a form wins beyond what its
 // Moc tells: its stuns, summons, poisons, healing).
@@ -527,10 +538,11 @@ const formLine = (perForm, least) =>
   [...perForm]
     .filter(([, one]) => one.n >= least)
     .sort(([, one], [, two]) => two.score / two.n - one.score / one.n);
-console.log('Formy z co najmniej 16 walkami: wynik przy prawie równym poziomie (walki); z modelu przy równym poziomie; przy równej Mocy; z prawdziwych pojedynków przy równym poziomie');
+console.log('Formy z co najmniej 16 walkami i 3 postaciami: wynik przy prawie równym poziomie (walki); z modelu przy równym poziomie; przy równej Mocy; z prawdziwych pojedynków przy równym poziomie');
 for (const [key, one] of formLine(now.perForm, 16)) {
   const real = fought.get(key);
-  const characters = named.filter((fighter) => formKey(fighter.character.classId, fighter.character.evolution) === key).length;
+  const characters = charactersOf(key);
+  if (characters < 3) continue;
   console.log(
     `  ${nameOfKey(key)} [postaci ${characters}]: ${pct(one.score, one.n)} (${one.n}); model ${pct(sigmoid(atLevel.form.get(key).value), 1)}; równa Moc ${pct(sigmoid(atMoc.form.get(key).value), 1)}; prawdziwe ${real ? `${pct(real.level, 1)} z ${real.n}` : 'brak'}`,
   );
@@ -619,9 +631,9 @@ console.log(`Rywale z puli gry według różnicy poziomów i wynik wyższego: ${
 // --- Part 3: what the duels are made of ---
 
 const recorded = round(content, { record: true, seeds: 1 });
-console.log('\n=== 3. Z czego są te pojedynki (formy z co najmniej 12 walkami; średnio na walkę) ===');
+console.log('\n=== 3. Z czego są te pojedynki (formy z co najmniej 12 walkami i 3 postaciami; średnio na walkę) ===');
 console.log('  forma: wynik; ruchów; sędzia; zadane obrażenia w tys. HP [z tego: własne ciosy i czary / trucizny i oparzenia / przywołańce / odbite]; otrzymane; przyjęte przez przywołańce; leczenie; ogłuszenia rywala; ogłuszony; przywołań');
-for (const [key, one] of [...recorded.made].filter(([, one]) => one.duels >= 12).sort(([a], [b]) => (nameOfKey(a) < nameOfKey(b) ? -1 : 1))) {
+for (const [key, one] of [...recorded.made].filter(([key, one]) => one.duels >= 12 && charactersOf(key) >= 3).sort(([a], [b]) => (nameOfKey(a) < nameOfKey(b) ? -1 : 1))) {
   const form = recorded.perForm.get(key);
   // In HP per duel (thousands), each kind as a share of all dealt.
   const dealt = one.own + one.dot + one.summons + one.reflect + one.other;
@@ -657,7 +669,7 @@ const spread = (perForm) => {
   const deviation = Math.sqrt(shares.reduce((sum, share) => sum + (share - mean) ** 2, 0) / shares.length);
   return `rozrzut form ${pct(deviation, 1)}, od ${pct(Math.min(...shares), 1)} do ${pct(Math.max(...shares), 1)}`;
 };
-console.log(`\ngra teraz: ${spread(now.perForm)}`);
+console.log(`\n${PROPOSAL ? 'propozycja' : 'gra teraz'}: ${spread(now.perForm)}`);
 for (const [name, change] of VARIANTS) {
   if (performance.now() - STARTED > BUDGET_MS) {
     console.log(`\n--- ${name}: pominięty (czas) ---`);
@@ -763,7 +775,7 @@ function printSwaps(swaps, classIds) {
   for (const classId of classIds) {
     for (const stage of [1, 2, 3, 4, 5]) {
       const one = swaps.get(`${classId}|${stage}`);
-      if (!one) continue;
+      if (!one || one.n < 3) continue;
       const paths = [...one.byPath.values()].map((sums) => `${formName[sums.form] ?? sums.form} ${pct(sums.score, sums.n)}`);
       const chosen = [...one.ownPath].map(([path, count]) => `${formName[formAt(content.evolutions.find((form) => form.classId === classId && !form.from && form.path === path), stage)?.id] ?? path} ${count}`);
       console.log(`  ${className[classId]}, ${stage}. forma (postaci ${one.n}; jak są ${pct(one.asIs, one.n)}; wybrały: ${chosen.join(', ')}): ${paths.join('; ')}`);
@@ -789,24 +801,169 @@ console.log(`\n=== 5. Te same postacie w każdej formie swojej klasy (punkty roz
 const swapsNow = swapTable(classOrder);
 printSwaps(swapsNow, classOrder);
 console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(swapsNow), 1)} (etapy z co najmniej 3 postaciami)`);
+// The game's middle of each class's stage (its forms' mean here), for the
+// proposal's tuning in the same job (part 5c, GAME_STAGES): written to the
+// runner's own disk, never published; shares of groups only.
+if (!PROPOSAL && process.env.STAGES_OUT) {
+  const { writeFileSync } = await import('node:fs');
+  const middles = {};
+  for (const [key, one] of swapsNow) {
+    const scores = [...one.byPath.values()].map((sums) => sums.score / sums.n);
+    if (scores.length) middles[key] = { n: one.n, mean: scores.reduce((total, score) => total + score, 0) / scores.length };
+  }
+  writeFileSync(process.env.STAGES_OUT, JSON.stringify(middles));
+}
 
-// --- Part 5b: rules of the duels that move whole kinds of forms ---
+// --- Part 5c (TUNE=1 with PROPOSAL=1): the proposal's skills tuned here ---
 
-// The forms of a stage drift apart by their kind (part 5, 12.12.2026):
-// those whose summons strike and take the rival's blows (the Arkanista's
-// and the Truciciel's lines) high, the healing Kleryk's and the shield's
-// (Bastion, Kolos) low. With duel multipliers of single forms ruled out
-// (1271 B), each kind is moved by a rule of the duels, for all of its
-// forms at once and only in the duels (the Arena, the Team Arena and the
-// guild wars, duelRules in pvp-arena.js): a Kleryk form's Samotność,
-// Leczenie razi and Ciosy leczą in part (duel.solo; combat.js keeps them
-// off against players), the heals fading later (healFade.from), a higher
-// cap of a reflection (reflectCap: the Bastion's guard throws back 160–240%
-// of a blow and the Kolos' 300–340%, both cut to the cap) and the summons'
-// HP and blows (duel.summonHp, duel.summonPower). Each on the pairs of
-// part 2 (the forms it moved, the classes, the duels the judge ended and
-// their length) and on the forms swapped on the same characters (part 5),
-// with how far the forms of a stage are from its middle.
+// #414: the simulations tuned the proposal's skills on model players, whose
+// duels part 5 found too unlike these characters' (17.12.2026: a form of a
+// stage up to 14 points off its stage's middle here, the game's own 3.7).
+// So the same characters in each form of their class, against the same
+// rivals as in part 5, tune it further: each round moves the skills of a
+// form whose score is more than 2 points off the middle of its stage's forms
+// (a class's stage with at least TUNE_LEAST characters) by one scale on all
+// its skills' numbers (the knobs of tools/proposals/skills-knobs.mjs, with
+// its caps, its floors and its ladder: an evolution never weakens a skill),
+// as much as the gap, at most 12% a round. The forms of the stages with
+// fewer characters keep the proposal's numbers but for the ladder. The best
+// round's scales are printed (SKALE) to be baked into the proposal; the
+// repository is public, so nothing but the scales and shares of groups.
+// Since the proposal's first three stages are no longer tuned on the model
+// players at all (17.12.2026: the model's Kapłan won 93% of its duels where
+// these characters in its form win 47%), the middle a form is moved towards
+// is the game's own middle of its class's stage on these characters
+// (GAME_STAGES, written by the review of the game in the same job): the
+// forms of a stage come level with each other, and each class's stage keeps
+// the strength it has in the game against the other classes.
+const TUNE_LEAST = 4;
+if (PROPOSAL && process.env.TUNE === '1') {
+  const { readFileSync } = await import('node:fs');
+  const { apply } = await import('./proposals/skills-knobs.mjs');
+  const game = process.env.REFERENCE;
+  const reference = { evolutions: JSON.parse(readFileSync(`${game}/data/evolutions.json`, 'utf8')), skills: JSON.parse(readFileSync(`${game}/data/skills.json`, 'utf8')) };
+  const rounds = Number(process.env.TUNE_ROUNDS ?? 12);
+  const { existsSync } = await import('node:fs');
+  const middles = process.env.GAME_STAGES && existsSync(process.env.GAME_STAGES) ? JSON.parse(readFileSync(process.env.GAME_STAGES, 'utf8')) : {};
+  const scale = {};
+  // How far the tuned stages' forms are from where they are moved: the
+  // game's middle of their class's stage, or their own middle without it.
+  const offTarget = (swaps) => {
+    let sum = 0;
+    let weight = 0;
+    for (const [key, one] of swaps) {
+      const scores = [...one.byPath.values()].map((sums) => sums.score / sums.n);
+      if (one.n < TUNE_LEAST || scores.length < 2) continue;
+      const mean = scores.reduce((total, score) => total + score, 0) / scores.length;
+      const target = middles[key]?.mean ?? mean;
+      sum += (one.n * scores.reduce((total, score) => total + Math.abs(score - target), 0)) / scores.length;
+      weight += one.n;
+    }
+    return weight ? sum / weight : null;
+  };
+  const knobsOf = (scales) => {
+    const knobs = {};
+    for (const skill of raw.evolutions.skills) {
+      const s = scales[skill.evolution] ?? 1;
+      if (s !== 1) knobs[skill.id] = { A: [s, s], B: [s, s], C: [s, s] };
+    }
+    for (const [form, s] of Object.entries(scales)) if (s !== 1) knobs[`trait:${form}`] = { B: [s, s] };
+    return knobs;
+  };
+  const sharesOf = (perClassBand) =>
+    classOrder
+      .map((classId) => {
+        let score = 0;
+        let n = 0;
+        for (const [key, one] of perClassBand) {
+          if (!key.startsWith(`${classId}@`)) continue;
+          score += one.score;
+          n += one.n;
+        }
+        return `${className[classId]} ${pct(score, n)}`;
+      })
+      .join(', ');
+  console.log(`\n=== 5c. Strojenie umiejętności propozycji na tych postaciach (${rounds} rund, etapy z co najmniej ${TUNE_LEAST} postaciami; ${seconds()} od startu) ===`);
+  let best = null;
+  for (let r = 0; r <= rounds; r++) {
+    const { data, raised } = apply(raw, knobsOf(scale), reference);
+    const tuned = engine.buildContent(data);
+    const swaps = swapTable(classOrder, tuned);
+    const spreadNow = stageSpread(swaps);
+    const off = offTarget(swaps);
+    const moved = Object.values(scale).filter((s) => Math.abs(s - 1) > 0.005).length;
+    console.log(`  runda ${r}: formy etapu średnio od środka ${pct(spreadNow, 1)}, od środka etapu w grze ${pct(off, 1)}; form ze zmienioną skalą ${moved}, liczb podniesionych przez drabinkę ${raised.length} (${seconds()} od startu)`);
+    if (!best || off < best.off) best = { spread: spreadNow, off, round: r, swaps, content: tuned, scale: { ...scale } };
+    if (r === rounds) break;
+    for (const [key, one] of swaps) {
+      if (one.n < TUNE_LEAST) continue;
+      const scores = [...one.byPath.values()].map((sums) => [sums.form, sums.score / sums.n]);
+      if (scores.length < 2) continue;
+      const mean = scores.reduce((total, [, score]) => total + score, 0) / scores.length;
+      const target = middles[key]?.mean ?? mean;
+      for (const [form, score] of scores) {
+        const gap = score - target;
+        const step = Math.max(-0.12, Math.min(0.12, -Math.sign(gap) * Math.max(0, Math.abs(gap) - 0.02)));
+        scale[form] = Math.max(0.5, Math.min(2, (scale[form] ?? 1) * Math.exp(step)));
+      }
+    }
+  }
+  console.log(`\n  najlepsza runda ${best.round}: formy etapu średnio od środka ${pct(best.spread, 1)}, od środka etapu w grze ${pct(best.off, 1)} (przed strojeniem ${pct(stageSpread(swapsNow), 1)} i ${pct(offTarget(swapsNow), 1)})`);
+  const stageLine = (swaps) =>
+    [...swaps]
+      .filter(([key, one]) => one.n >= TUNE_LEAST && middles[key])
+      .map(([key, one]) => {
+        const scores = [...one.byPath.values()].map((sums) => sums.score / sums.n);
+        const [classId, stage] = key.split('|');
+        return `${className[classId]} ${stage}. forma: gra ${pct(middles[key].mean, 1)}, propozycja ${pct(scores.reduce((total, score) => total + score, 0) / scores.length, 1)}`;
+      })
+      .join('; ');
+  if (Object.keys(middles).length) console.log(`  środki etapów (średnia form): ${stageLine(best.swaps)}; przed strojeniem: ${stageLine(swapsNow)}`);
+  printSwaps(best.swaps, classOrder);
+  const scaled = Object.entries(best.scale).filter(([, s]) => Math.abs(s - 1) > 0.005);
+  console.log(`  skale form: ${scaled.map(([form, s]) => `${formName[form] ?? form} ×${s.toFixed(2)}`).join(', ') || '-'}`);
+  const after = round(best.content);
+  console.log(`  pary jak w części 2 po strojeniu: ${spread(after.perForm)}; klasy: ${sharesOf(after.perClassBand)} (przed strojeniem: ${spread(now.perForm)}; klasy: ${sharesOf(now.perClassBand)})`);
+  console.log(`SKALE ${JSON.stringify(Object.fromEntries(scaled.map(([form, s]) => [form, Number(s.toPrecision(6))])))}`);
+}
+if (PROPOSAL) process.exit(0);
+
+// --- Part 5b: the weak forms one by one ---
+
+// Question 1769 (the Cień's skills ×1.1 on the whole class) was rejected
+// on 15.12.2026, the author: „Sprawdź problem z podziałem na poszczególne
+// formy danych klas, bo na różnych stopniach ewolucji te wyniki mogą się
+// różnić.” 1770 C strengthened the Cień's weakest forms alone (0.7.60).
+// Questions 1779 and 1780 (15.12.2026). 1773 A (the Barbarzyńca's Furia
+// at +60%) was accepted but held back from 0.7.63: the Berserker it grows
+// into has the Szał at +50%, and the author's rule is „Czemu ewolucja ma
+// zadawać mniej niż przed Ewolucją?” (30.10.2026). So the Furia alone, the
+// Furia at +50% (as much as the Szał) and the Furia with the Szał both at
+// +60% (the Szał bez granic stays at +70%). 0.7.63 put the Pan Zimy's
+// Wieczna zima at 35%, above the 30% of the Lodowy Król's Wieczny lód it
+// grows into: the Wieczny lód at 35%.
+// Each variant on the pairs of part 2 and swapped on the same characters of
+// its class (part 5).
+const SKILL_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'counter', 'chorus', 'heal', 'hot', 'partyHeal'];
+const scaled = (params, factor) => {
+  for (const key of SKILL_KEYS) {
+    const value = params[key];
+    if (Array.isArray(value)) params[key] = value.map((one) => one * factor);
+    else if (typeof value === 'number') params[key] = value * factor;
+  }
+  if (Array.isArray(params.pack)) for (const one of params.pack) scaled(one, factor);
+};
+const skillsTimes = (factors) => (data) => {
+  for (const skill of data.evolutions.skills) if (factors[skill.id] && skill.params) scaled(skill.params, factors[skill.id]);
+};
+const skillPatch = (skillId, patch) => (data) => {
+  const skill = data.evolutions.skills.find((one) => one.id === skillId);
+  skill.params = { ...skill.params, ...patch };
+};
+const traitPatch = (formId, patch) => (data) => {
+  const form = data.evolutions.evolutions.find((one) => one.id === formId);
+  form.trait.params = { ...form.trait.params, ...patch };
+};
 const classShares = (perClassBand) =>
   classOrder
     .map((classId) => {
@@ -821,89 +978,48 @@ const classShares = (perClassBand) =>
     })
     .join(', ');
 const judgeLine = (result) => `sędzia kończy ${pct(result.totals.judged, result.totals.duels)} walk, ruchów średnio ${fixed(result.totals.moves / result.totals.duels, 1)}`;
-const RULES = [
-  ['Samotność, Leczenie razi i Ciosy leczą Kleryka w 25% także w pojedynkach', (duel) => (duel.solo = 0.25), ['cleric']],
-  ['to samo w 35%', (duel) => (duel.solo = 0.35), ['cleric']],
-  ['to samo w 50%', (duel) => (duel.solo = 0.5), ['cleric']],
-  ['leczenie słabnie od 30. ruchu (dziś od 20.)', (duel) => (duel.healFade = { ...duel.healFade, from: 30 }), ['cleric', 'warrior']],
-  ['leczenie słabnie od 40. ruchu', (duel) => (duel.healFade = { ...duel.healFade, from: 40 }), ['cleric', 'warrior']],
-  ['leczenie słabnie od 60. ruchu', (duel) => (duel.healFade = { ...duel.healFade, from: 60 }), ['cleric', 'warrior']],
-  ['odbicie oddaje najwyżej 75% ciosu (dziś 50%)', (duel) => (duel.reflectCap = 0.75), ['warrior']],
-  ['odbicie oddaje najwyżej cały cios', (duel) => (duel.reflectCap = 1), ['warrior']],
-  ['przywołańce w pojedynkach z połową HP', (duel) => (duel.summonHp = 0.5), ['mage', 'shadow']],
-  ['przywołańce w pojedynkach z 70% siły ciosów i trucizny', (duel) => (duel.summonPower = 0.7), ['mage', 'shadow']],
-  [
-    'przywołańce w pojedynkach z połową HP i 80% siły',
-    (duel) => {
-      duel.summonHp = 0.5;
-      duel.summonPower = 0.8;
-    },
-    ['mage', 'shadow'],
-  ],
-  [
-    'razem: Kleryk w 35%, przywołańce z połową HP, odbicie najwyżej 75%',
-    (duel) => {
-      duel.solo = 0.35;
-      duel.summonHp = 0.5;
-      duel.reflectCap = 0.75;
-    },
-    classOrder,
-  ],
-  [
-    'razem: Kleryk w 35%, przywołańce z połową HP, odbicie najwyżej 75%, leczenie słabnie od 40. ruchu',
-    (duel) => {
-      duel.solo = 0.35;
-      duel.summonHp = 0.5;
-      duel.reflectCap = 0.75;
-      duel.healFade = { ...duel.healFade, from: 40 };
-    },
-    classOrder,
-  ],
-  // The variants the review's page recommends, all at once, and the stronger
-  // ones beside them (#284): whether they pull against each other.
-  [
-    'polecane razem: Kleryk w 25%, przywołańce z 70% siły, odbicie najwyżej 75%',
-    (duel) => {
-      duel.solo = 0.25;
-      duel.summonPower = 0.7;
-      duel.reflectCap = 0.75;
-    },
-    classOrder,
-  ],
-  [
-    'mocniejsze razem: Kleryk w 50%, przywołańce z połową HP i 80% siły, odbicie najwyżej cały cios',
-    (duel) => {
-      duel.solo = 0.5;
-      duel.summonHp = 0.5;
-      duel.summonPower = 0.8;
-      duel.reflectCap = 1;
-    },
-    classOrder,
-  ],
+const bandsOf = (result, classId) =>
+  LEVEL_BANDS.map((_, band) => [band, result.perClassBand.get(`${classId}@${band}`)])
+    .filter(([, one]) => one?.n)
+    .map(([band, one]) => `${bandName(band)} ${pct(one.score, one.n)} (${one.n})`)
+    .join(', ') || '-';
+const outOfTime = () => performance.now() - STARTED > BUDGET_MS;
+const together = (...changes) => (data) => {
+  for (const change of changes) change(data);
+};
+const VARIANTS_5B = [
+  ['Barbarzyńca: cecha Furia do +60% obrażeń zamiast +30% (sama)', ['warrior'], traitPatch('barbarian', { damage: 0.6 })],
+  ['Barbarzyńca: cecha Furia do +50% obrażeń, tyle co Szał Berserkera', ['warrior'], traitPatch('barbarian', { damage: 0.5 })],
+  ['Barbarzyńca: Furia do +60%, z nią Szał Berserkera do +60% zamiast +50%', ['warrior'], together(traitPatch('barbarian', { damage: 0.6 }), traitPatch('berserker', { damage: 0.6 }))],
+  ['Lodowy Król: cecha Wieczny lód, wychłodzeni wrogowie zadają o 35% mniej zamiast o 30%', ['mage'], traitPatch('frost-monarch', { weaken: 0.35 })],
 ];
-console.log(`\n=== 5b. Zasady pojedynków dla całych rodzajów form (${seconds()} od startu) ===`);
+const OURS_5B = ['warrior', 'archer', 'mage', 'cleric'];
+console.log(`\n=== 5b. Słabe formy osobno (${seconds()} od startu) ===`);
 console.log(`  dziś: ${spread(now.perForm)}; klasy: ${classShares(now.perClassBand)}; ${judgeLine(now)}`);
-for (const [name, change, swapClasses] of RULES) {
-  if (performance.now() - STARTED > BUDGET_MS) {
+for (const classId of OURS_5B) console.log(`  ${className[classId]} według poziomu dziś: ${bandsOf(now, classId)}`);
+for (const [name, classes, change] of VARIANTS_5B) {
+  if (outOfTime()) {
     console.log(`\n--- ${name}: pominięte (czas) ---`);
     continue;
   }
   const data = structuredClone(raw);
-  change(data.settlement.arena.duel);
+  change(data);
   const variant = engine.buildContent(data);
   const result = round(variant);
-  const swaps = swapTable(swapClasses, variant);
-  const before = new Map([...swapsNow].filter(([key]) => swapClasses.includes(key.split('|')[0])));
+  const swaps = swapTable(classes, variant);
+  const mine = (key) => classes.some((classId) => key.startsWith(`${classId}|`));
+  const watchedNow = new Map([...swapsNow].filter(([key]) => mine(key)));
   console.log(`\n--- ${name}: ${spread(result.perForm)}; klasy: ${classShares(result.perClassBand)}; ${judgeLine(result)} (${seconds()} od startu) ---`);
-  console.log(`  formy etapu średnio od środka etapu (te klasy): ${pct(stageSpread(swaps), 1)}, dziś ${pct(stageSpread(before), 1)}`);
+  for (const classId of classes) console.log(`  ${className[classId]} według poziomu: ${bandsOf(result, classId)}`);
+  console.log(`  formy etapu średnio od środka etapu (${classes.map((classId) => className[classId]).join(', ')}): ${pct(stageSpread(swaps), 1)}, dziś ${pct(stageSpread(watchedNow), 1)}`);
   for (const [key, one] of formLine(result.perForm, 16)) {
     const was = now.perForm.get(key);
-    if (Math.abs(one.score / one.n - was.score / was.n) < 0.01) continue;
+    if (!mine(key) && Math.abs(one.score / one.n - was.score / was.n) < 0.01) continue;
     const judgedNow = now.judged.get(key);
     const judgedThen = result.judged.get(key);
     console.log(`  ${nameOfKey(key)}: ${pct(one.score, one.n)} (dziś ${pct(was.score, was.n)}); sędzia ${pct(judgedThen.score, judgedThen.n)} (dziś ${pct(judgedNow.score, judgedNow.n)})`);
   }
-  printSwaps(swaps, swapClasses);
+  printSwaps(swaps, classes);
 }
 
 // --- Part 6: ways of drawing the rivals ---

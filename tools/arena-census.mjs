@@ -43,7 +43,10 @@ const PERIODS = [
   ['0.7.26 (spells ×1.5 instead of the pierce, the Łucznik pierces up to 30%, nine forms evened out) → 0.7.27', '2026-12-12T02:15:25Z', '2026-12-12T08:19:21Z', 2],
   ['0.7.27 (weapon forms ×1.1, six magic forms ×0.9) → 0.7.28', '2026-12-12T08:19:21Z', '2026-12-12T08:46:52Z', 2],
   ['0.7.28 (the nine test-driven magic buffs of 0.7.26 taken back) → 0.7.32', '2026-12-12T08:46:52Z', '2026-12-12T19:02:55Z', 2],
-  ['0.7.32 (rivals of a similar level, leagues, the Kleryk and reflection in duels, summons at 70%) → now', '2026-12-12T19:02:55Z', null, 2],
+  ['0.7.32 (rivals of a similar level, leagues, the Kleryk and reflection in duels, summons at 70%) → 0.7.50', '2026-12-12T19:02:55Z', '2026-12-13T19:46:12Z', 2],
+  ['0.7.50 (the Kleryk\'s skills ×1.1) → 0.7.60', '2026-12-13T19:46:12Z', '2026-12-15T11:51:31Z', 2],
+  ['0.7.60 (Skrytobójca ×1.2, Licz and the Cień without an evolution ×1.1) → 0.7.63', '2026-12-15T11:51:31Z', '2026-12-15T13:35:42Z', 2],
+  ['0.7.63 (Mistrz Łuku, Inkwizytor ×1.2, Prorok ×1.11, Pan Zimy\'s Wieczna zima 35%) → now', '2026-12-15T13:35:42Z', null, 2],
 ];
 
 const evolutions = JSON.parse(readFileSync(new URL('../data/evolutions.json', import.meta.url), 'utf8'));

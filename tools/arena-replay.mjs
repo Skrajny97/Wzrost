@@ -49,12 +49,43 @@
 // magowie to jedne z silniejszych form”): the game, where the skills of the
 // nine magic forms that 0.7.26 made stronger only to fit the model of the
 // duel tests are taken back, beside the game as it was in 0.7.27.
+// Since 0.7.50 (#327, the author, 13.12.2026: „Wzmocnijmy lekko Kleryka
+// na Arenie”) the Kleryk's own skills are ×1.1 (their blows' and spells'
+// numbers and their healing's, the class's paths and its forms' own; the
+// workflow's run 49152002574 measured ×1.05, ×1.1 and ×1.15): the game
+// beside the Kleryk as in 0.7.49, in the pairs of the duels since 0.7.32
+// (rivals of a similar level, 1706 A) and against the pool the game draws
+// the rivals from now, until 15.12.2026.
+// Since 15.12.2026 (#339; question 1769, the Cień's skills ×1.1 on the
+// whole class, was rejected, the author: „Sprawdź problem z podziałem na
+// poszczególne formy danych klas, bo na różnych stopniach ewolucji te
+// wyniki mogą się różnić”): the game beside the own skills of single forms
+// changed (the workflow's run 49509466665 measured a ladder of factors:
+// the Cień without an evolution, Skrytobójca, Nocny Tancerz and Licz up,
+// the Łucznik's first forms down; run 49511255894 the Łucznik's first
+// stage as a whole and Łowca's stun, which moved it 1–2 points at most),
+// and since then the variants of tools/arena-review.mjs part 5b put to
+// the author (1770), the Cień's forms told apart too. Since 15.12.2026, 0.7.61
+// (1771 A): the other weak forms (Mistrz Łuku, Prorok, Inkwizytor,
+// Uzdrowiciel, Barbarzyńca i Pan Zimy), one change at a time. Since
+// 16.12.2026 (#414, the author: „pelen przeglad masz zrobic i nawet je od
+// nowa stworzyć najpierw na logike spróbować a pozniej symulacjami uzyskać
+// balans” and „mowilem Ci ze Archanielica wygrała z Niebiańskim
+// Łucznikiem”): only the game, with every class against every class and
+// the forms of every class, and what the characters of each form are made
+// of beside the model of tools/difficulty-sim.mjs (the levels of their two
+// skills too), so the model the skills are balanced with can be held to
+// the live characters. A proposal of new skills (tools/proposals/*.patch,
+// the game's files changed) is fought by the same characters in the same
+// pairs in the workflow's next step, run on a copy of the game with the
+// patches applied (PROPOSAL=1 skips what the characters are made of).
 // The repository is public: it prints only classes, forms, counts, shares
 // and averages of groups of at least 3 characters, nothing of a player.
 // Run by .github/workflows/arena-census.yml, or by hand with the variables.
 //
 //   node tools/arena-replay.mjs
 
+import { readFileSync } from 'node:fs';
 import { loadData } from './validate-data.mjs';
 import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
 import * as engine from '../src/engine/index.js';
@@ -96,29 +127,101 @@ const classOrder = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
 const nameOf = (classId, form) => (form ? `${formName[form] ?? form} (${className[classId] ?? classId})` : `${className[classId] ?? classId}, bez ewolucji`);
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
-// The variants: each a change of a copy of the game's data. „jak w 0.7.27”
-// gives back the own skills of the nine magic forms that 0.7.26 made
-// stronger only to fit the model of the duel tests and 0.7.28 took back
-// (DECISIONS.md, „Cofnięte wzmocnienia form magicznych z 0.7.26”): their
-// numbers of 0.7.27, Dotyk śmierci's and Lodowa nawałnica's with the ×0.9
-// that 0.7.27 gave their forms.
-const AS_IN_0727 = {
-  'meteor-shower': { power: [1.905, 2.963], single: [2.75, 4.124] },
-  cataclysm: { power: [2.544, 3.522], single: [3.374, 4.639] },
-  elemental: { power: [6.429, 12.31] },
-  'ice-storm': { power: [1.508, 2.127], single: [2.745, 3.715] },
-  'ice-eternity': { power: [6.352, 12.17] },
-  'world-genesis': { power: [3.946, 8.67], single: [4.822, 10.6] },
-  'great-frost': { power: [7.549, 16.62] },
-  'death-touch': { power: [1.27, 1.814], dotPower: [0.2267, 0.3174] },
-  pestilence: { power: [1.121, 2.467], dotPower: [0.2803, 0.6167] },
+// The variants: each a change of a copy of the game's data. Single skills
+// of the forms (data/evolutions.json): the numbers of their blows and
+// spells as a form's multiplier grows them (poweredParams in
+// src/engine/combatant.js, a pack's summons too), a counter's blow, the
+// choir's bonus to its side's damage and those of their healing, times the
+// factor; another number of a skill (skillPatch); a form's trait's numbers.
+const SKILL_KEYS = ['power', 'single', 'dotPower', 'chainPower', 'charge', 'counter', 'chorus', 'heal', 'hot', 'partyHeal'];
+const scaled = (params, factor) => {
+  for (const key of SKILL_KEYS) {
+    const value = params[key];
+    if (Array.isArray(value)) params[key] = value.map((one) => one * factor);
+    else if (typeof value === 'number') params[key] = value * factor;
+  }
+  if (Array.isArray(params.pack)) for (const one of params.pack) scaled(one, factor);
 };
-const asIn0727 = (data) => {
-  for (const skill of data.evolutions.skills) if (AS_IN_0727[skill.id]) skill.params = { ...skill.params, ...AS_IN_0727[skill.id] };
+const skillsTimes = (factors) => (data) => {
+  for (const skill of data.evolutions.skills) if (factors[skill.id] && skill.params) scaled(skill.params, factors[skill.id]);
 };
+const skillPatch = (skillId, patch) => (data) => {
+  const skill = data.evolutions.skills.find((one) => one.id === skillId);
+  skill.params = { ...skill.params, ...patch };
+};
+const traitPatch = (formId, patch) => (data) => {
+  const form = data.evolutions.evolutions.find((one) => one.id === formId);
+  form.trait.params = { ...form.trait.params, ...patch };
+};
+// Questions 1779 and 1780 (15.12.2026). 1773 A (the Barbarzyńca's Furia
+// at +60%) was accepted but held back from 0.7.63: the Berserker it grows
+// into has the Szał at +50%, and the author's rule is „Czemu ewolucja ma
+// zadawać mniej niż przed Ewolucją?” (30.10.2026). So the Furia alone, the
+// Furia at +50% (as much as the Szał) and the Furia with the Szał both at
+// +60% (the Szał bez granic stays at +70%). 0.7.63 put the Pan Zimy's
+// Wieczna zima at 35%, above the 30% of the Lodowy Król's Wieczny lód it
+// grows into: the Wieczny lód at 35%.
+const together = (...changes) => (data) => {
+  for (const change of changes) change(data);
+};
+// The questions' ladders were answered (1779, 1780); new ones go here as
+// [name, classes, change] with the helpers above.
+const LADDER = [];
+void together;
+void skillsTimes;
+void skillPatch;
+const PROPOSAL = process.env.PROPOSAL === '1';
+// With a proposal, its variants too (tools/proposals/variants.json, #414): a
+// list of { name, set }, where set maps a place in the game's data to the
+// value it takes on top of the proposal: "skill:<id>.<param>" for a skill of
+// a form or a class (its params; its "cooldown" and "once" are the skill's
+// own; "pack.0.hp" reaches into a pack), "trait:<form>.<param>" for a form's
+// trait, and a plain path ("balance.combat.reflectCap") for the rest; null
+// drops the value.
+const put = (data, path, value) => {
+  const [head, ...rest] = path.split('.');
+  let target = data;
+  let keys = [head, ...rest];
+  if (head.startsWith('skill:')) {
+    const id = head.slice('skill:'.length);
+    const skill = data.evolutions.skills.find((one) => one.id === id) ?? data.skills.find((one) => one.id === id);
+    if (!skill) throw new Error(`variants.json: no skill ${id}`);
+    target = ['cooldown', 'once'].includes(rest[0]) ? skill : (skill.params ??= {});
+    keys = rest;
+  } else if (head.startsWith('trait:')) {
+    const form = data.evolutions.evolutions.find((one) => one.id === head.slice('trait:'.length));
+    if (!form?.trait) throw new Error(`variants.json: no trait in ${path}`);
+    target = form.trait.params ??= {};
+    keys = rest;
+  }
+  for (const key of keys.slice(0, -1)) {
+    if (target?.[key] === undefined) throw new Error(`variants.json: no ${path}`);
+    target = target[key];
+  }
+  if (value === null) delete target[keys.at(-1)];
+  else target[keys.at(-1)] = value;
+};
+if (PROPOSAL) {
+  let listed = [];
+  try {
+    listed = JSON.parse(readFileSync(new URL('./proposals/variants.json', import.meta.url), 'utf8'));
+  } catch {
+    listed = [];
+  }
+  for (const { name, set } of listed) {
+    LADDER.push([
+      name,
+      null,
+      (data) => {
+        for (const [path, value] of Object.entries(set)) put(data, path, value);
+      },
+    ]);
+  }
+}
+if (PROPOSAL) console.log('\n##### PROPOZYCJA (tools/proposals/*.patch): gra z nowymi umiejętnościami #####');
 const VARIANTS = [
-  ['gra teraz', () => {}],
-  ['jak w 0.7.27', asIn0727],
+  [PROPOSAL ? 'propozycja' : 'gra teraz', () => {}],
+  ...LADDER.map(([name, , change]) => [name, change]),
 ].map(([name, change]) => {
   const data = structuredClone(raw);
   change(data);
@@ -187,26 +290,37 @@ const wearing = [...fighters.values()].filter((fighter) => fighter.equipped.leng
 console.log(`\n=== Pojedynki od nowa: ${fighters.size} postaci Areny (${wearing} w czymś), takich jak teraz ===`);
 if (fighters.size === 0) process.exit(0);
 
-// The pairs: those of the duels since 0.6.74, and each character against
-// the 12 nearest by Arena Points of other accounts.
-const SINCE = '2026-12-09T10:34:37Z';
+// The pairs: those of the duels since 0.7.32 (rivals of a similar level,
+// 1706 A), and each character against the pool the game draws its rivals
+// from (rivalCandidates in src/server/pvp-arena.js): the 12 nearest by
+// Arena Points of other accounts among those whose level differs by at most
+// the larger of rivals.levelMin levels and rivals.levelShare of the higher
+// one, filled with the nearest by level when there are fewer.
+const SINCE = '2026-12-12T19:02:55Z';
 const fought = (await sql('SELECT attacker_id AS a, defender_id AS d FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL', [Date.parse(SINCE)])).filter(
   (pair) => fighters.has(pair.a) && fighters.has(pair.d),
 );
-const POOL = content.settlement.arena.rivals.pool;
+const { pool: POOL, levelShare, levelMin } = content.settlement.arena.rivals;
 const nearest = [];
 for (const [id, fighter] of fighters) {
+  const level = fighter.character.level;
+  const near = (one) => Math.abs(one.character.level - level) <= Math.max(levelMin, levelShare * Math.max(one.character.level, level));
   const rivals = [...fighters]
     .filter(([other, one]) => other !== id && one.user !== fighter.user)
-    .sort(([a, one], [b, two]) => Math.abs(one.rating - fighter.rating) - Math.abs(two.rating - fighter.rating) || a - b)
+    .sort(
+      ([a, one], [b, two]) =>
+        (near(one) ? 0 : Math.abs(one.character.level - level)) - (near(two) ? 0 : Math.abs(two.character.level - level)) ||
+        Math.abs(one.rating - fighter.rating) - Math.abs(two.rating - fighter.rating) ||
+        a - b,
+    )
     .slice(0, POOL);
   for (const [other] of rivals) nearest.push({ a: id, d: other });
 }
 const SETS = [
-  ['pary z pojedynków od 0.6.74', fought, 6],
-  [`każdy z ${POOL} najbliższymi w Punktach Areny`, nearest, 2],
+  ['pary z pojedynków od 0.7.32', fought, 6],
+  [`każdy ze swoją pulą rywali (${POOL})`, nearest, 2],
 ];
-console.log(`${fought.length} par z pojedynków od 0.6.74 (po 6 walk) i ${nearest.length} par z najbliższymi w Punktach Areny (po 2 walki)`);
+console.log(`${fought.length} par z pojedynków od 0.7.32 (po 6 walk) i ${nearest.length} par z pul rywali (po 2 walki)`);
 
 const formKey = (character) => `${character.classId}|${character.evolution ?? ''}`;
 const bucketOf = (share) => (share < 0.3 ? 'poniżej 30%' : share < 0.5 ? '30–50%' : share < 0.7 ? '50–70%' : '70% i więcej');
@@ -215,7 +329,7 @@ const BANDS = [0, 200, 250, 300];
 const bandOf = (level) => BANDS.findLastIndex((least) => level >= least);
 const bandName = (index) => (index === 0 ? `do ${BANDS[1] - 1}` : index === BANDS.length - 1 ? `${BANDS[index]}+` : `${BANDS[index]}–${BANDS[index + 1] - 1}`);
 // Forms besides the Archer's watched in every variant.
-const WATCHED = ['lich', 'necromancer', 'prophet', 'saint', 'miracle-worker', 'frost-monarch', 'elemental-avatar', 'druid', 'archmage', 'horde-slayer', 'arena-legend', 'arena-champion', 'bastion', 'colossus', 'berserker', 'kingslayer', 'godslayer', 'phantom', 'shadow-lord'];
+const WATCHED = ['lich', 'necromancer', 'prophet', 'saint', 'miracle-worker', 'healer', 'inquisitor', 'grand-inquisitor', 'winter-lord', 'frost-monarch', 'elemental-avatar', 'druid', 'archmage', 'barbarian', 'horde-slayer', 'arena-legend', 'arena-champion', 'bastion', 'colossus', 'berserker', 'kingslayer', 'godslayer', 'phantom', 'shadow-lord'];
 // Which blows a character's form deals mostly: spells for the Mag and the
 // Kleryk (their weapons strike with magic) and for the lines whose stat
 // counts as Intelekt (the Nekromanta's and the Strzelec Burzy's, `as`), blows
@@ -318,9 +432,11 @@ for (const variant of VARIANTS) {
     const mean = (key) => (tally.get(key)?.n ? pct(tally.get(key).score, tally.get(key).n) : '-');
     console.log(`  ciosy przeciw magii: ${share('kind:ciosy')}; według poziomu: ${kindBands || '-'}; dochodzi średnio: cios ${mean('land:physical')}, czar ${mean('land:magical')}`);
     console.log(`  cios: unik ${mean('dodge:physical')}, pancerz zabiera ${mean('cut:physical')} reszty; czar: Odporność na magię zabiera ${mean('cut:magical')}`);
-    console.log(`  Łucznik przeciw: ${classOrder.map((id) => `${className[id]} ${share(`archer>${id}`)}`).join(', ')}`);
-    const forms = [...tally].filter(([key, one]) => key.startsWith('archer|') && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
-    console.log(`  formy Łucznika: ${forms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
+    for (const id of classOrder) {
+      console.log(`  ${className[id]} przeciw: ${classOrder.map((other) => `${className[other]} ${share(`${id}>${other}`)}`).join(', ')}`);
+      const forms = [...tally].filter(([key, one]) => key.startsWith(`${id}|`) && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
+      console.log(`    formy: ${forms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
+    }
     const bands = (id) =>
       BANDS.map((_, band) => [band, tally.get(`${id}@${band}`)])
         .filter(([, one]) => one?.n)
@@ -413,14 +529,27 @@ const partsOf = ({ character, equipped }) => {
     speed: one.speed,
   };
 };
+if (PROPOSAL) process.exit(0);
 const groups = new Map();
 for (const fighter of fighters.values()) {
   const live = partsOf(fighter);
   const model = modelOf(fighter.character).map(partsOf);
   for (const key of [fighter.character.classId, formKey(fighter.character)]) {
-    const group = groups.get(key) ?? { n: 0, level: 0, live: {}, model: {} };
+    const group = groups.get(key) ?? { n: 0, level: 0, classLevel: 0, live: {}, model: {}, skills: [0, 0], top: 0 };
     group.n += 1;
     group.level += fighter.character.level;
+    group.classLevel += fighter.character.classLevel;
+    // The levels of the form's two skills as shares of their top level, and
+    // how many have both at the top.
+    const form = fighter.character.evolution ? content.evolutionsById[fighter.character.evolution] : null;
+    if (form) {
+      const shares = form.skills.map((id) => {
+        const skill = content.skillsById[id];
+        return Math.min(1, (fighter.character.skills?.[id] ?? 0) / (skill?.maxLevel ?? 1));
+      });
+      shares.forEach((value, index) => (group.skills[index] += value));
+      if (shares.every((value) => value >= 1)) group.top += 1;
+    }
     for (const [part] of PARTS) {
       group.live[part] = (group.live[part] ?? 0) + live[part];
       group.model[part] = (group.model[part] ?? 0) + model.reduce((sum, one) => sum + one[part], 0) / model.length;
@@ -436,7 +565,11 @@ for (const id of classOrder) {
   const group = groups.get(id);
   if (group && group.n >= 3) console.log(`  ${className[id]} (${group.n} postaci, średni poziom ${Math.round(group.level / group.n)}): ${describe(group)}`);
 }
-console.log('Formy Łucznika (od 3 postaci):');
-for (const [key, group] of groups) {
-  if (key.startsWith('archer|') && group.n >= 3) console.log(`  ${nameOf(...key.split('|'))} (${group.n}): ${describe(group)}`);
+console.log('Formy (od 3 postaci): średni poziom postaci i klasy, poziomy dwóch umiejętności formy jako część najwyższego, ile ma obie na najwyższym:');
+for (const id of classOrder) {
+  for (const [key, group] of groups) {
+    if (!key.startsWith(`${id}|`) || group.n < 3) continue;
+    const skills = group.skills.map((sum) => `${Math.round((100 * sum) / group.n)}%`).join(' i ');
+    console.log(`  ${nameOf(...key.split('|'))} (${group.n}, poziom ${Math.round(group.level / group.n)}, klasa ${Math.round(group.classLevel / group.n)}, umiejętności ${skills}, obie na szczycie ${group.top}): ${describe(group)}`);
+  }
 }

@@ -16,7 +16,10 @@ A "trot" in art/mounts.json:
   "fps": the frames a second,
   "clean": boxes [left, top, right, bottom) where reddish pixels PixelLab
            left (the steed's ears turned red) take the colour "to";
-           and specks cut off from the mount go in every frame;
+           with "match": "grey-edge" it is the saddle's greys PixelLab put
+           on the mount's outline instead (the bison's legs and tail; the
+           author: "Za dużo szarych pikseli") that take "to"; and specks
+           cut off from the mount go in every frame;
   "dir": the drafts' folder next to DRAFTS_DIR when not that one (the
          posed walks of tools/animate-mounts-skeleton.mjs are in
          mounts-skeleton);
@@ -35,6 +38,33 @@ A "trot" in art/mounts.json:
   "graft": parts of a frame drawn anew from another frame of the loop:
            {"frame": n, "from": m, "box": [left, top, right, bottom),
            "shift": [x, y]}, frames counted from 1 in the loop's order;
+  "still": {"from": n, "boxes": [[left, top, right, bottom), ...]}: the
+           parts of the mount that do not move (the back, the saddle, the
+           head) taken in every frame from the loop's frame n, so they
+           neither nod nor shimmer (the bison; the author: "za bardzo drga
+           góra-dół");
+  "bob": the mount's body sinking a little with its steps (the bison; the
+         author about 1893: "żubr w ogóle nie rusza ciałem"):
+         {"rows": [r1, r2], "body": [px per frame], "head": {"from": x0,
+         "to": x1, "bottom": y, "nod": [px per frame]}}. In each frame
+         everything above row r1 goes "body" pixels down (one row dropped
+         at r1, then one at r2 for a second pixel, low in the legs under
+         the knees), so the hooves stay on the ground and the legs bend a
+         little; before that the head (the columns from x0 on, above row y)
+         goes "nod" pixels down, eased in over the neck from x0 to x1. With
+         "seat": [x, y], the saddle as PixelLab drew it in every frame (the
+         bison's stands still), the rider sits there, sunk with the body,
+         rather than where the saddle is looked for frame by frame (a pixel
+         to the side now and then: the rider would shake);
+  "specks": {"box": [left, top, right, bottom), "keep": share}: single
+            pixels that flicker, light or red ones PixelLab put in a few of
+            the loop's frames only (the bison's bridle ring and girth buckle,
+            red specks by its horns; the author about 1892: "Za dużo szarych
+            pikseli"), take the colour most of their neighbours have, unless
+            a like pixel is near the same place (a pixel to the side, two up
+            or down) in at least "keep" of the frames (three quarters when
+            not given). Made before "bob", so the body's sinking keeps them
+            in step;
   "picture": the frame of the loop (counted from 1) that is the mount's
              picture on its card in the Stajnia and the Sklep Systemu, cut
              to the mount, so the card shows the mount as it walks.
@@ -50,7 +80,7 @@ import importlib.util
 import json
 import os
 import sys
-from collections import deque
+from collections import Counter, deque
 
 from PIL import Image
 
@@ -95,6 +125,13 @@ def clean(frame, rules):
     for rule in rules:
         x0, y0, x1, y1 = rule['box']
         to = walk.rgb(rule['to'])
+        if rule.get('match') == 'grey-edge':
+            # Found first and coloured after, so one pixel's change does not
+            # decide its neighbour's.
+            edge = [(x, y) for y in range(y0, y1) for x in range(x0, x1) if grey_edge(px, x, y, W, H)]
+            for p in edge:
+                px[p] = (*to, 255)
+            continue
         for y in range(y0, y1):
             for x in range(x0, x1):
                 r, g, b, a = px[x, y]
@@ -104,6 +141,16 @@ def clean(frame, rules):
                 if (h < 0.06 or h > 0.92) and s > 0.3 and l > 0.1:
                     px[x, y] = (*to, 255)
     return frame
+
+
+def grey_edge(px, x, y, W, H):
+    """A grey like the saddle's (not the black of the outline) on the
+    mount's outline: a pixel next to a clear one."""
+    r, g, b, a = px[x, y]
+    if a < 40 or max(r, g, b) - min(r, g, b) > 16 or not 45 <= max(r, g, b) < 150:
+        return False
+    return any(not (0 <= x + dx < W and 0 <= y + dy < H) or px[x + dx, y + dy][3] < 40
+               for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
 
 def patch(frame, rules, shift):
@@ -181,6 +228,75 @@ def graft(frame, source, rule):
     return out
 
 
+def speck(pixel):
+    """A light pixel (a buckle's or a ring's grey) or a red one."""
+    r, g, b, a = pixel
+    if a < 128:
+        return False
+    _, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    return (s < 0.3 and v > 0.5) or (r > 110 and r > 1.6 * g and r > 1.6 * b)
+
+
+def specks(frames, rule):
+    """The loop's frames with the flickering specks of "specks" gone (see
+    the top of this file)."""
+    x0, y0, x1, y1 = rule['box']
+    need = rule.get('keep', 0.75) * len(frames)
+    W, H = frames[0].size
+    drawn = [frame.load() for frame in frames]
+    marks = [{(x, y) for y in range(max(0, y0 - 2), min(H, y1 + 2)) for x in range(max(0, x0 - 1), min(W, x1 + 1))
+              if speck(px[x, y])} for px in drawn]
+    out = []
+    for frame, px, mark in zip(frames, drawn, marks):
+        frame = frame.copy()
+        put = frame.load()
+        for (x, y) in sorted(mark):
+            if not (x0 <= x < x1 and y0 <= y < y1):
+                continue
+            near = sum(any((x + dx, y + dy) in other for dx in (-1, 0, 1) for dy in (-2, -1, 0, 1, 2)) for other in marks)
+            if near >= need:
+                continue
+            # The colour most of its neighbours have, specks and the clear
+            # around the mount aside.
+            around = Counter(px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                             if (dx or dy) and 0 <= x + dx < W and 0 <= y + dy < H
+                             and (x + dx, y + dy) not in mark and px[x + dx, y + dy][3] >= 128)
+            if around:
+                put[x, y] = around.most_common(1)[0][0]
+        out.append(frame)
+    return out
+
+
+def sink(frame, column, top, bottom, by):
+    """Column `column` of `frame` from row `top` to row `bottom` moved `by`
+    pixels down: the rows it moves over are lost, the ones it leaves clear."""
+    if by <= 0:
+        return
+    px = frame.load()
+    for y in range(bottom - 1, top - 1, -1):
+        px[column, y + by] = px[column, y]
+    for y in range(top, top + by):
+        px[column, y] = (0, 0, 0, 0)
+
+
+def bob(frame, rule, index):
+    """The frame `index` of the loop with the body and the head sunk as
+    "bob" says (see the top of this file)."""
+    out = frame.copy()
+    W, H = out.size
+    head = rule.get('head')
+    nod = head['nod'][index] if head else 0
+    if nod:
+        x0, x1 = head['from'], head['to']
+        for x in range(x0, W):
+            share = min(1, (x - x0) / max(1, x1 - x0))
+            sink(out, x, 0, head['bottom'], int(nod * share + 0.5))
+    for row in rule['rows'][:rule['body'][index]]:
+        for x in range(W):
+            sink(out, x, 0, row, 1)
+    return out
+
+
 def main():
     drafts = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'art', 'drafts', 'mounts-pixellab')
     config = json.load(open(os.path.join(ROOT, 'art', 'mounts.json'), encoding='utf8'))
@@ -196,6 +312,17 @@ def main():
         frames = [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
         for rule in trot.get('graft', []):
             frames[rule['frame'] - 1] = graft(frames[rule['frame'] - 1], frames[rule['from'] - 1], rule)
+        if trot.get('still'):
+            still = trot['still']
+            source = frames[still['from'] - 1]
+            for index in range(len(frames)):
+                if index != still['from'] - 1:
+                    for box in still['boxes']:
+                        frames[index] = graft(frames[index], source, {'box': box})
+        if trot.get('specks'):
+            frames = specks(frames, trot['specks'])
+        if trot.get('bob'):
+            frames = [bob(frame, trot['bob'], index) for index, frame in enumerate(frames)]
         width, height = frames[0].size
         if trot.get('seat_in') == 'start':
             # The posed frames (tools/animate-mounts-skeleton.mjs) are all
@@ -204,6 +331,9 @@ def main():
             seats = ride.seats([start] + frames, tuple(trot['seat']))[1:]
         else:
             seats = ride.seats(frames, tuple(trot['seat']))
+        if trot.get('bob', {}).get('seat'):
+            sx, sy = trot['bob']['seat']
+            seats = [(sx, sy + sunk) for sunk in trot['bob']['body']]
         if trot.get('patch'):
             sx, sy = trot['seat'] if trot.get('seat_in') == 'start' else seats[0]
             frames = [patch(frame, trot['patch'], (x - sx, y - sy)) for frame, (x, y) in zip(frames, seats)]

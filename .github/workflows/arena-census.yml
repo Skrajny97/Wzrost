@@ -1,8 +1,13 @@
 # How the live game's Arena goes, class by class and form by form
 # (tools/arena-census.mjs), and its duels fought again by its characters as
 # they are now under variants of the rules (tools/arena-replay.mjs), and the
-# review of the Arena's balance (tools/arena-review.mjs, #284): run on a push
-# of any of them to the work branch,
+# review of the Arena's balance (tools/arena-review.mjs, #284), and a
+# proposal of the game's files changed (tools/proposals/*.patch, #414)
+# replayed by the same characters on a copy of the game with the patches
+# applied, its skills then tuned on the same characters (TUNE=1, part 5c
+# of tools/arena-review.mjs, towards the game's own middle of each class's
+# stage, which the review of the game writes first to the runner's disk):
+# run on a push of any of them to the work branch,
 # and again with "Re-run" (or the API's rerun) later. Only reads; prints
 # classes, forms, counts and shares, no names (the repository is public).
 name: Arena w liczbach
@@ -10,7 +15,7 @@ name: Arena w liczbach
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/arena-census.mjs, tools/arena-replay.mjs, tools/arena-review.mjs, .github/workflows/arena-census.yml]
+    paths: [tools/arena-census.mjs, tools/arena-replay.mjs, tools/arena-review.mjs, 'tools/proposals/**', .github/workflows/arena-census.yml]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +24,7 @@ permissions:
 jobs:
   census:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -43,4 +48,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node tools/arena-review.mjs
+        run: STAGES_OUT="$RUNNER_TEMP/game-stages.json" node tools/arena-review.mjs
+      - name: Pojedynki od nowa z propozycją umiejętności (tools/proposals)
+        if: hashFiles('tools/proposals/*.patch') != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          rm -rf ../proposal
+          cp -a . ../proposal
+          cd ../proposal
+          for patch in tools/proposals/*.patch; do git apply "$patch"; done
+          PROPOSAL=1 node tools/arena-replay.mjs
+          PROPOSAL=1 TUNE=1 TUNE_ROUNDS=16 REFERENCE="$GITHUB_WORKSPACE" GAME_STAGES="$RUNNER_TEMP/game-stages.json" node tools/arena-review.mjs
