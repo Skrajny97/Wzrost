@@ -46,8 +46,9 @@ export const challengeMode = (hard, level, content) => (hard ? (challengeAt(leve
 // potion of focus, potions.js). A character in a fight of a week that
 // raises or lowers a stat (`weekStats`, weekFighter in weeks.js) has those
 // shares too. `statBase`: whether a share of its blow base comes from its main stat
-// (balance.combat.statDamage), as for every character; false for a
-// companion (companionCombatant), whose blow is all its weapon's.
+// (balance.combat.statDamage), as for every character and, since 1287 B,
+// every companion (companionCombatant); false gives a blow all from the
+// weapon.
 /**
  * @param {{ character: Character, equipped: Item[], hp?: number | null, name: string, area?: Area | null, id?: string, side?: string, statBoost?: Record<string, number> | null, statBase?: boolean }} fighter
  * @param {Content} content
@@ -85,7 +86,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // from the weapon, before the form's share above (a form that counts two
   // stats as one has its own part of each point, statDamageOf). Every blow
   // and skill that goes by the weapon's damage goes by this base. Fists as
-  // they were, and a companion's blow (statBase false) all from its weapon.
+  // they were, and a blow with statBase false all from its weapon.
   const blend =
     held && statBase
       ? statBlend(

@@ -110,6 +110,31 @@ describe("the Arena drużynowa's rules", () => {
     assert.ok(battle.fight.events.every((event) => event.kind !== 'potion'));
   });
 
+  test("a companion's summons fight by its form's stage, as a character's (#416): from the fourth stage at full strength, up to the third at the duels' share", () => {
+    // The duels' rules with every summon at full strength.
+    const full = { ...content, settlement: { ...content.settlement, arena: { ...content.settlement.arena, duel: { ...content.settlement.arena.duel, summonPower: 1 } } } };
+    const { summonPower, summonStages } = content.settlement.arena.duel;
+    assert.ok(summonPower < 1 && summonStages === 3);
+    const stages = (fighter) => fighter.companions.map((one) => companionCombatant(one, { level: fighter.character.level, classLevel: fighter.character.classLevel }, content).formStage);
+    // Level 310: the second companion of the first draw is a druid's form of
+    // the fourth stage, the rival's a summoner of the fourth stage too, so
+    // every summon in the battle fights at full strength. Before #416 a
+    // companion's summons fought at the duels' share whatever its stage.
+    const attacker = team('warrior', 310, 'Ala', 2, 1);
+    const defender = team('warrior', 310, 'Bolek', 2, 5);
+    assert.deepEqual([stages(attacker), stages(defender)], [[4, 4], [4, 4]]);
+    const battle = teamBattle({ attacker, defender, seed: 'summons' }, content);
+    assert.ok(battle.fight.events.some((event) => event.kind === 'summon' && event.state === 'up' && event.actor === 'a2'));
+    assert.deepEqual(teamBattle({ attacker, defender, seed: 'summons' }, full), battle);
+    // Level 230: a druid's form of the third stage, its summons at the share.
+    const third = team('warrior', 230, 'Ala', 2, 1);
+    const rival = team('warrior', 230, 'Bolek', 2, 5);
+    assert.deepEqual(stages(third), [3, 3]);
+    const weaker = teamBattle({ attacker: third, defender: rival, seed: 'summons' }, content);
+    assert.ok(weaker.fight.events.some((event) => event.kind === 'summon' && event.state === 'up' && event.actor === 'a2'));
+    assert.notDeepEqual(teamBattle({ attacker: third, defender: rival, seed: 'summons' }, full), weaker);
+  });
+
   test('the judge ends a battle after the moves for each fighter: the team with more of its HP bars left wins, about as much is a draw', () => {
     const attacker = team('warrior', 100, 'Ala');
     const defender = team('cleric', 100, 'Bolek');

@@ -292,6 +292,53 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
+  test("a companion of such a form beside its own character heals by its blows and strikes by its heals at the companions' part, beside another player's echo at the players' (#416)", () => {
+    // The companion (marked as companionCombatant marks one, the form's
+    // trait with it) of a Mistrz Łuku, wounded at the start. Before #416 its
+    // own character counted as another player's echo: a quarter, not half.
+    const owner = form('bow-master');
+    const echo = { ...form('bow-master', content, 'a2'), id: 'a2' };
+    const mate = (id) => {
+      const unit = form(id, content, 'a1');
+      return { ...unit, id: 'a1', isPlayer: false, companion: true, hp: Math.round(unit.maxHp * 0.3) };
+    };
+    const sides = (id) => [
+      ['companions', [owner, mate(id)]],
+      ['players', [owner, mate(id), echo]],
+    ];
+    for (const [id, share] of Object.entries(STEALS)) {
+      const maxHp = mate(id).maxHp;
+      for (const [kind, allies] of sides(id)) {
+        const part = share * PARTS[kind];
+        const result = fight(`companion-steal:${id}:${kind}`, allies, [sturdy('wolf', 160, 'e0'), sturdy('boar', 160, 'e1')]);
+        const drains = result.events.filter((event) => event.kind === 'drain' && event.actor === 'a1');
+        assert.ok(drains.length > 0, `${id} ${kind}`);
+        for (const drain of drains) {
+          const index = result.events.indexOf(drain);
+          const blow = result.events.slice(0, index).findLast((event) => event.actor === 'a1' && (event.kind === 'hit' || event.kind === 'crit'));
+          assert.ok(blow && blow.t === drain.t, `${id} ${kind}`);
+          assert.ok(drain.amount === Math.max(1, Math.round(blow.damage * part)) || drain.hp === maxHp, `${id} ${kind}: ${drain.amount} of ${blow.damage}`);
+        }
+        const start = result.events.find((event) => event.t === 0 && event.actor === 'a1' && event.kind === 'skill' && /Leczy się o/.test(event.text ?? ''));
+        assert.match(start?.text ?? '', new RegExp(`: .+\\. Leczy się o ${Math.round(part * 100)}% obrażeń zadanych stworom\\.$`), `${id} ${kind}`);
+      }
+    }
+    for (const [id, share] of Object.entries(SMITES)) {
+      for (const [kind, allies] of sides(id)) {
+        const result = fight(`companion-smite:${id}:${kind}`, allies, [bare(sturdy('wolf', 160, 'e0')), bare(sturdy('boar', 160, 'e1'))]);
+        const smites = result.events.filter((event) => event.kind === 'smite' && event.actor === 'a1');
+        assert.ok(smites.length > 0, `${id} ${kind}`);
+        result.events.forEach((event, index) => {
+          if (event.kind !== 'smite' || event.actor !== 'a1') return;
+          const heal = result.events[index - 1];
+          assert.equal(heal.kind, 'heal', `${id} ${kind}`);
+          assert.equal(heal.actor, 'a1', `${id} ${kind}`);
+          assert.equal(event.damage, Math.max(1, Math.round(heal.amount * (share * PARTS[kind]) * POWER)), `${id} ${kind}`);
+        });
+      }
+    }
+  });
+
   test('alone against creatures every blow of the form is that share stronger, from the first one, and the fight says so', () => {
     for (const [id, share] of Object.entries(SHARES)) {
       const enemies = () => [sturdy('wolf', 60, 'e0')];

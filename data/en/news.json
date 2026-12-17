@@ -2476,6 +2476,10 @@
     "0.8.1": {
       "title": "Version 0.8.1",
       "body": "- At the bottom of every Profession's screen there is a “What you can…” card: a list of everything your character can do there, with the Profession level you know it from and what it takes. The card has no button to make anything, so you can always see it, even while your character is busy.\n- What the System has not revealed yet is in the folded “Hidden by the System”, with the level it will be revealed at.\n- There is a new mount in the System Shop: the European Bison in a green saddle cloth with a folk pattern border, for 1000 System Points. It walks slowly and heavily, with a gait of its own."
+    },
+    "0.8.2": {
+      "title": "Version 0.8.2",
+      "body": "- Three companions now walk in the same outfit as on their portrait and in the saddle: the archer with her hood up and her bow on her back, the female mage in her cream dress and the male mage with a shorter beard.\n- A companion in a Cleric form whose healing strikes creatures, or whose blows heal it, now does so at half strength beside its own character, as its form's trait says. Until now its own character counted as another player's echo, so it worked at a quarter.\n- In the Team Arena the summons of a companion in a form of the 4th or 5th stage fight at full strength, like those of a character in that form. Until now they were 30% weaker, as for forms of stages 1 to 3."
     }
   }
 }

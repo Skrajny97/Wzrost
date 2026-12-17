@@ -607,7 +607,7 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
   // wears all a character wears at the character's levels. Before, with
   // three items, a class level of its own and its strength set by
   // classLevelCurve, all of it from its weapon.
-  const { evolution: _form, ...unit } = playerCombatant({ character, equipped: at.gear, hp, name: at.name, area, id, statBase: true }, content);
+  const { evolution: form, ...unit } = playerCombatant({ character, equipped: at.gear, hp, name: at.name, area, id, statBase: true }, content);
   const bonus = traitBonuses(at, content);
   const bond = bondBonus(at, content);
   // Its blows (its weapon, as a creature's grow) and its HP, `boost` times.
@@ -618,6 +618,12 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
     ...unit,
     isPlayer: false,
     companion: true,
+    // Its form's stage without the form's look: the duels' rules weaken the
+    // summons of the forms up to a stage (combat.js summonShare), a
+    // companion's as a character's (#416: a companion of the fourth stage
+    // fought the Arena Drużyn with its summons 30% weaker, as a first
+    // form's).
+    ...(form && { formStage: content.evolutionsById[form]?.stage ?? 1 }),
     weapon,
     maxHp,
     hp: Math.min(hp ?? maxHp, maxHp),

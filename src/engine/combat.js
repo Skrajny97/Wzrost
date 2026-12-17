@@ -379,10 +379,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // The share of a summoner's summons' blows and poison in a players' duel
   // (`duel.summonPower`, 1711 A): its form's stage up to
   // `duel.summonStages` (all stages where the rules name none), 1 outside
-  // the duels.
+  // the duels. A companion's stage is its form's (`formStage`, as it keeps
+  // its own look, companionCombatant).
   const summonShare = (/** @type {any} */ summoner) => {
     if (!duel?.summonPower) return 1;
-    const stage = summoner.evolution ? (content.evolutionsById[summoner.evolution]?.stage ?? 1) : 1;
+    const stage = summoner.formStage ?? (summoner.evolution ? (content.evolutionsById[summoner.evolution]?.stage ?? 1) : 1);
     return stage <= (duel.summonStages ?? Infinity) ? duel.summonPower : 1;
   };
   const tuning = balance.combat;
@@ -2965,7 +2966,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (!share) continue;
     const mates = units.filter((other) => other !== unit && other.side === unit.side);
     const lone = mates.length === 0;
-    const part = (lone ? 1 : (balance.combat.soloShare?.[mates.some((other) => other.isPlayer) ? 'players' : 'companions'] ?? 0)) * share;
+    // A companion's own character is no other player's echo: beside it the
+    // companion's share is the companions' (#416), as the character's beside
+    // its companions.
+    const others = mates.filter((other) => other.isPlayer).length - (unit.companion ? 1 : 0);
+    const part = (lone ? 1 : (balance.combat.soloShare?.[others > 0 ? 'players' : 'companions'] ?? 0)) * share;
     if (lone) unit.aloneBonus = alone * share;
     unit.soloSmite = smites * part;
     unit.aloneSteal = steals * part;
