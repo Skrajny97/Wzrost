@@ -1,0 +1,14 @@
+{
+  "id": "dog-trot",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a friendly tame dog, a loyal animal companion, with short warm chestnut-brown fur, a cream chest, a cream muzzle and four cream paws, long floppy brown ears, a black nose, kind dark eyes, a red leather collar around its neck, a bushy tail raised high, seen from the side in profile facing right, trotting mid-stride with one front paw raised, a happy friendly face, cute and friendly, the dog alone, no ground, no background, the whole dog from the ears to the tip of the tail inside the image, forest fantasy",
+  "style": "art/references/pets/fox-trot.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023922143231921728
+  },
+  "images": 1
+}
