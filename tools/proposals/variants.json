@@ -1,20 +1,7 @@
 [
-  { "name": "skrzydła: odbicie o połowę mniejsze", "set": { "skill:wings-of-light.retort": [0.06, 0.1], "skill:six-wings.retort": [0.1, 0.14] } },
-  { "name": "skrzydła bez odbicia", "set": { "skill:wings-of-light.retort": 0, "skill:six-wings.retort": 0 } },
-  {
-    "name": "linia Uzdrowiciela leczy o 20% więcej",
-    "set": {
-      "skill:renewal.heal": [0.5, 0.6],
-      "skill:renewal.hot": [0.06, 0.084],
-      "skill:great-renewal.heal": [0.6, 0.67],
-      "skill:great-renewal.hot": [0.084, 0.108],
-      "skill:life-aura.heal": [0.12, 0.156],
-      "skill:miraculous-healing.heal": [0.67, 0.74],
-      "skill:miraculous-healing.hot": [0.108, 0.132],
-      "skill:divine-healing.heal": [0.72, 0.79],
-      "skill:divine-healing.hot": [0.12, 0.144]
-    }
-  },
-  { "name": "Kapłan, Arcykapłan i Prorok regenerują mniej", "set": { "skill:psalm.heal": [0.03, 0.05], "skill:choir.heal": [0.05, 0.06], "skill:hymn.heal": [0.055, 0.065] } },
-  { "name": "przywołańce na Arenie z 55% siły zamiast 70%", "set": { "settlement.arena.duel.summonPower": 0.55 } }
+  { "name": "Archanioł i Serafin: Leczenie razi 4× zamiast 6×", "set": {"trait:archangel.aloneSmite": 4, "trait:seraph.aloneSmite": 4} },
+  { "name": "skrzydła: odbicie o jedną trzecią mniejsze", "set": {"skill:wings-of-light.retort": [0.1425,0.3077], "skill:six-wings.retort": [0.2133,0.3333]} },
+  { "name": "linia Uzdrowiciela leczy o 15% mniej", "set": {"skill:renewal.heal": [0.3168,0.3706], "skill:renewal.hot": [0.02349,0.0323], "skill:great-renewal.heal": [0.353,0.3907], "skill:great-renewal.hot": [0.02952,0.03547], "skill:miraculous-healing.heal": [0.3505,0.4122], "skill:miraculous-healing.hot": [0.02971,0.03855], "skill:divine-healing.heal": [0.1144,0.238], "skill:divine-healing.hot": [0.01827,0.04145], "skill:breath-of-life.heal": [0.0561,0.3295], "skill:breath-of-life.hot": [0.0102,0.06406], "skill:life-aura.heal": [0.0085,0.17]} },
+  { "name": "chór i hymn wzmacniają o 20% mniej", "set": {"skill:choir.chorus": [0.2395,0.4912], "skill:hymn.chorus": [0.172,0.661]} },
+  { "name": "Niebiańska strzała o 10% słabsza", "set": {"skill:heaven-arrow.power": [3.241,4.293]} }
 ]
