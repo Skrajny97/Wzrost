@@ -8,7 +8,18 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { buyCeiling, herbalistPremium, herbalistStock, saleGold, tradePoints, tradeView, tradedHerbs } from '../src/engine/index.js';
+import {
+  buyCeiling,
+  exploringHourGold,
+  herbalistPremium,
+  herbalistPrice,
+  herbalistStock,
+  relationDiscount,
+  saleGold,
+  tradePoints,
+  tradeView,
+  tradedHerbs,
+} from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -74,7 +85,7 @@ describe('the Chata zielarki in the engine', () => {
   const byLevel = [...content.herbs].sort((a, b) => a.level - b.level);
 
   test('she sells the three simplest herbs at first, and more with each standing, all of them to a friend', () => {
-    const stocks = standings.map((standing) => herbalistStock(standing.points, content));
+    const stocks = standings.map((standing) => herbalistStock(standing.points, 1, content));
     assert.deepEqual(
       stocks[0].herbs.map((herb) => herb.id),
       byLevel.slice(0, 3).map((herb) => herb.id),
@@ -94,19 +105,49 @@ describe('the Chata zielarki in the engine', () => {
   });
 
   test('her price is always above the most anyone in the game pays for the herb, and falls with the relation (287 A)', () => {
-    for (const { id, price } of herbalistStock(standings.at(-1).points, content).herbs) {
+    for (const { id, price } of herbalistStock(standings.at(-1).points, 1, content).herbs) {
       assert.ok(price > buyCeiling({ kind: 'herb', key: id }, content), id);
       // Jagna herself at her best, with the Skup złomu at its top.
       assert.ok(price > content.herbsById[id].price * 2 * (1 + Math.max(...tuning.premium)), id);
-      const prices = standings.map((standing) => herbalistStock(standing.points, content).herbs.find((herb) => herb.id === id)?.price).filter(Boolean);
+      const prices = standings.map((standing) => herbalistStock(standing.points, 1, content).herbs.find((herb) => herb.id === id)?.price).filter(Boolean);
       prices.forEach((one, index) => index > 0 && assert.ok(one <= prices[index - 1], id));
       // A herb she has from a lower standing on costs less with a better one.
       if (prices.length > 1) assert.ok(prices[0] > prices.at(-1), id);
     }
   });
 
+  // #428 (the author, 17.12.2026: „Zioła u Zielarki Jagny też powinny drożeć
+  // wraz ze wzrostem poziomu tak jak u Wszebora”).
+  test('her prices hold up to the level they start rising at, then grow with the gold of an hour of exploring, the slower the better the relation (#428)', () => {
+    const { margin, levelFrom, levelGrowth } = tuning.sell;
+    assert.equal(levelGrowth[0], 1);
+    for (const { id } of tradedHerbs(content)) {
+      const top = buyCeiling({ kind: 'herb', key: id }, content) * margin;
+      for (const [index, standing] of standings.entries()) {
+        // The price before #428, for any level up to levelFrom.
+        const before = Math.ceil(top * (1 - relationDiscount(standing.points, content)));
+        for (const level of [1, 20, levelFrom]) assert.equal(herbalistPrice(id, standing.points, level, content), before, `${id} ${standing.id} ${level}`);
+        let last = before;
+        for (const level of [levelFrom + 1, 50, 100, 200, 300, 500]) {
+          const price = herbalistPrice(id, standing.points, level, content);
+          assert.ok(price >= last, `${id} ${standing.id} ${level}`);
+          last = price;
+        }
+        assert.ok(last > before, `${id} ${standing.id}`);
+        // The standing's share of the stranger's rise, on top of its own price.
+        const rise = top * (exploringHourGold(300, content) / exploringHourGold(levelFrom, content) - 1);
+        assert.equal(herbalistPrice(id, standing.points, 300, content), Math.ceil(top * (1 - relationDiscount(standing.points, content)) + rise * levelGrowth[Math.min(index, levelGrowth.length - 1)]), `${id} ${standing.id}`);
+      }
+      // A better standing never pays more, at any level.
+      for (const level of [1, levelFrom + 1, 50, 100, 300, 500]) {
+        const prices = standings.map((standing) => herbalistPrice(id, standing.points, level, content));
+        prices.forEach((one, index) => index > 0 && assert.ok(one <= prices[index - 1], `${id} ${level}`));
+      }
+    }
+  });
+
   test('a potion brewed from her herbs brings no more than the herbs cost', () => {
-    const prices = Object.fromEntries(herbalistStock(standings.at(-1).points, content).herbs.map((herb) => [herb.id, herb.price]));
+    const prices = Object.fromEntries(herbalistStock(standings.at(-1).points, 1, content).herbs.map((herb) => [herb.id, herb.price]));
     // Those of the mastery's herbs (952.2) take a herb she never sells.
     const fromHers = content.potions.filter((potion) => Object.keys(potion.herbs).every((id) => Object.hasOwn(prices, id)));
     assert.ok(fromHers.length > 0 && fromHers.length < content.potions.length);
@@ -187,6 +228,25 @@ describe('the Chata zielarki through the API', () => {
     const stored = JSON.parse(row.settlement);
     assert.equal(stored.relations[tuning.resident] ?? 0, bought.data.bought.points);
     assert.equal(stored.reputation[tuning.brotherhood] ?? 0, bought.data.bought.points);
+  });
+
+  test('at a higher level her herbs cost more, the shop shows what a purchase takes, and a friend of hers pays less (#428)', async () => {
+    await (await db()).prepare('UPDATE characters SET level = 100, class_level = 100, gold = 1000000, herbs = ?').bind('{}').run();
+    const { shop } = (await call('GET', '/api/settlement', { cookie })).data.settlement.herbalist;
+    const good = shop.goods.find((one) => one.key === herb.id);
+    assert.equal(good.price, herbalistPrice(herb.id, 0, 100, content));
+    assert.ok(good.price > herbalistPrice(herb.id, 0, tuning.sell.levelFrom, content));
+    assert.equal(shop.slower, 0);
+    const bought = await call('POST', '/api/settlement/herbalist/buy', { cookie, body: { id: herb.id, count: 3 } });
+    assert.equal(bought.status, 200);
+    assert.equal(bought.data.bought.gold, good.price * 3);
+    assert.equal(bought.data.character.gold, 1000000 - good.price * 3);
+    const friend = content.settlement.standings.at(-1).points;
+    await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ relations: { [tuning.resident]: friend } })).run();
+    const after = (await call('GET', '/api/settlement', { cookie })).data.settlement.herbalist.shop;
+    assert.equal(after.slower, 1 - tuning.sell.levelGrowth.at(-1));
+    assert.equal(after.goods.find((one) => one.key === herb.id).price, herbalistPrice(herb.id, friend, 100, content));
+    assert.ok(after.goods.find((one) => one.key === herb.id).price < good.price);
   });
 
   test('she sells only what she has at the relation, for gold the character has, into any bag', async () => {

@@ -55,6 +55,7 @@ import {
   gearKey,
   statWeightsOf,
   goodStock,
+  herbalistLevelGrowth,
   herbalistPremium,
   herbalistRecipes,
   herbalistStock,
@@ -628,16 +629,17 @@ function taughtWith(before, after) {
 // The Chata zielarki for the page: each herb and potion in the bag with
 // Jagna's price of one and the scrapper's beside it, her premium, and the
 // trade's reputation today out of the day's limit (120 A). `shop` has the
-// herbs she sells at the relation with her, each with its price (no bag
-// room to count: herbs take none of its places since 29.11.2026), and the
-// standing that brings more; `recipes` the rare recipes she teaches (121 A).
+// herbs she sells at the relation with her, each with its price for the
+// character's level (#428; no bag room to count: herbs take none of its
+// places since 29.11.2026), and the standing that brings more; `recipes`
+// the rare recipes she teaches (121 A).
 function herbalistView(player, stored, now) {
   const { premium, scrap, price } = herbalistPrices(player, stored, now);
   const held = { herb: JSON.parse(player.row.herbs ?? '{}'), potion: JSON.parse(player.row.potions ?? '{}') };
   const goods = (kind, list) =>
     list.filter((good) => (held[kind][good.id] ?? 0) > 0).map((good) => ({ kind, id: good.id, name: good.name, count: held[kind][good.id], price: price(kind, good.id), scrap: scrap(kind, good.id) }));
   const points = stored.relations[content().settlement.herbalist.resident] ?? 0;
-  const { herbs, next } = herbalistStock(points, content());
+  const { herbs, next } = herbalistStock(points, player.row.level, content());
   return {
     premium,
     // At her best price already: no "more with a better relation".
@@ -651,6 +653,9 @@ function herbalistView(player, stored, now) {
       }),
       next: next && { standing: next.standing, herbs: next.herbs.map((id) => content().herbsById[id].name) },
       discount: relationDiscount(points, content()),
+      // How much slower than a stranger's her prices rise with the
+      // character's level (#428), as Gościwit's material prices.
+      slower: 1 - herbalistLevelGrowth(points, content()),
     },
     recipes: recipesView(stored, player.row),
   };
@@ -713,7 +718,7 @@ export async function buyFromHerbalist(context) {
   const body = await readJson(context.request);
   const stored = settlementOf(row);
   const { herbalist } = content().settlement;
-  const good = herbalistStock(stored.relations[herbalist.resident] ?? 0, content()).herbs.find((one) => one.id === body.id);
+  const good = herbalistStock(stored.relations[herbalist.resident] ?? 0, row.level, content()).herbs.find((one) => one.id === body.id);
   if (!good) throw new ApiError(404, 'no_goods', 'Jagna nie sprzedaje Ci jeszcze tego zioła.');
   if (!Number.isInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Podaj, ile sztuk kupić.');
   const gold = good.price * body.count;

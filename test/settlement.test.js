@@ -20,6 +20,7 @@ import {
   deliverOrder,
   drawOrder,
   orderGold,
+  orderLevelGold,
   drawQuests,
   currentQuests,
   emptyBoard,
@@ -177,13 +178,17 @@ describe('the Osada in the engine', () => {
     for (let i = 0; i < 200; i++) {
       for (const weekly of [false, true]) {
         const order = drawOrder({ character, seed: `pay:${i}`, weekly }, content);
+        // The goods' gold, without the level's reward (#404): that one is
+        // for the whole order, so buying the goods for it never earns more.
+        const goods = order.gold - order.levelGold;
+        assert.equal(order.levelGold, orderLevelGold(character.level, weekly, content));
         if (order.kind === 'resource' || order.kind === 'part') {
           const buy = cheapest(order) * order.count;
-          assert.ok(order.gold <= buy, `${order.kind} ${order.gold} > ${buy}`);
+          assert.ok(goods <= buy, `${order.kind} ${goods} > ${buy}`);
         } else if (order.kind === 'craft') {
           // A Warsztat's item: more than the scrapper's, less than making it from bought parts.
-          assert.ok(order.gold < craftBuyCost(order.key, character.level, content) * order.count, `craft ${order.gold}`);
-          assert.ok(order.gold > craftSellPrice(character.level, content) * order.count, `craft ${order.gold}`);
+          assert.ok(goods < craftBuyCost(order.key, character.level, content) * order.count, `craft ${goods}`);
+          assert.ok(goods > craftSellPrice(character.level, content) * order.count, `craft ${goods}`);
         } else {
           const market = goodPrice(order, content) * order.count;
           assert.ok(order.gold > market, `${order.kind} ${order.gold} ≤ ${market}`);
@@ -335,8 +340,9 @@ describe('the Osada in the engine', () => {
           assert.ok(order.count >= 1 && order.count <= 3 * (week ? weekly.count : 1), `${level} ${order.key} ${order.count}`);
           const rarityId = order.key.slice(4);
           const base = goodPrice(order, content);
-          assert.equal(order.gold, order.count * base * pay.material, `${level} ${order.key}`);
-          const piece = orderGold(order, topBonus, content) / order.count;
+          assert.equal(order.gold, order.count * base * pay.material + orderLevelGold(level, week, content), `${level} ${order.key}`);
+          // A piece without the level's reward, which is for the whole order (#404).
+          const piece = (orderGold(order, topBonus, content) - order.levelGold) / order.count;
           assert.ok(piece < sold[rarityId], `${level} ${order.key}: ${piece} ≥ ${sold[rarityId]}`);
           assert.ok(piece > base * (1 + topBonus) * (1 + Math.max(...tannery.premium)), `${level} ${order.key}: ${piece}`);
           // A quality order: more reputation, never more gold for a piece.

@@ -164,6 +164,27 @@ export const channelNews = (id) =>
           : id === globalId()
             ? globalNews()
             : mentionNews(id);
+// The newest message of a channel's tab (#433): the newest one of the
+// Globalny, the guild, its leaders, the party and the moderation, the
+// newest tag of the character in another channel. The chat's messages are
+// numbered in one row across all its channels, so of two tabs the one with
+// the higher number holds the newer message.
+export const channelNewest = (id) =>
+  id === 'guild'
+    ? (guild?.latest ?? 0)
+    : id === 'lead'
+      ? (guild?.lead ?? 0)
+      : id === 'party'
+        ? (party?.latest ?? 0)
+        : id === 'staff'
+          ? (staff?.latest ?? 0)
+          : id === globalId()
+            ? Math.max(latest, tagged[id] ?? 0)
+            : (tagged[id] ?? 0);
+// The newest tag of the character in the private conversation with `other`.
+export const conversationTagged = (other) => tagged.private[other] ?? 0;
+// The Globalny's tab keeps its place when news waits there (#433).
+export const isGlobalChannel = (id) => id === globalId();
 // The channel where the newest tag waits unread, for the chat to open on:
 // its id ('guild' for the guild's), or null; private conversations light
 // their own tabs.

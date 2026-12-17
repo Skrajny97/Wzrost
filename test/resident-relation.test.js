@@ -96,20 +96,20 @@ describe('the relation with a resident in the engine', () => {
     assert.equal(line('innkeeper', 0), 'Znajomy: werbunek 20% taniej');
     assert.equal(line('innkeeper', 50), 'Stały klient: werbunek 35% taniej');
     assert.equal(line('innkeeper', 700), 'Przyjaciel: werbunek 50% taniej i podarek raz w tygodniu');
-    // His material prices rise with the level the slower, the better the
-    // relation (1658).
-    assert.equal(line('merchant', 0), 'Znajomy: towar o 2,5% tańszy i ceny materiałów rosną z poziomem o 15% wolniej');
-    assert.equal(line('merchant', 260), 'Zaufany: towar o 7,5% tańszy i ceny materiałów rosną z poziomem o 40% wolniej');
+    // His material and herb prices rise with the level the slower, the
+    // better the relation (1658, #428).
+    assert.equal(line('merchant', 0), 'Znajomy: towar o 2,5% tańszy i ceny materiałów i ziół rosną z poziomem o 15% wolniej');
+    assert.equal(line('merchant', 260), 'Zaufany: towar o 7,5% tańszy i ceny materiałów i ziół rosną z poziomem o 40% wolniej');
     const rarity = (id) => content.raritiesById[id].name;
     assert.equal(line('smith', 0), `Znajomy: przekucie do rzadkości „${rarity(content.settlement.forge.topRarity[1])}”`);
     assert.equal(line('smith', 700), `Przyjaciel: przekucie do rzadkości „${rarity('divine')}” i podarek raz w tygodniu`);
   });
 
   test("Jagna and Wszebor: their goods for sale, the discount and what they pay; Jagna's recipes only those not taught yet", () => {
-    const herbs = herbalistStock(700, content).herbs.length;
-    assert.equal(line('herbalist', 260), `Zaufany: 3 rzadkie przepisy Alchemii, ${herbs} ziół na sprzedaż, towar o 7,5% tańszy i płaci o 25% więcej niż złomiarz`);
+    const herbs = herbalistStock(700, 1, content).herbs.length;
+    assert.equal(line('herbalist', 260), `Zaufany: 3 rzadkie przepisy Alchemii, ${herbs} ziół na sprzedaż, towar o 7,5% tańszy, ceny rosną z poziomem o 40% wolniej i płaci o 25% więcej niż złomiarz`);
     // The Bractwo Zielarzy's reputation at Zaufany taught them already.
-    assert.equal(line('herbalist', 260, { reputation: { herbalists: 700 } }), `Zaufany: ${herbs} ziół na sprzedaż, towar o 7,5% tańszy i płaci o 25% więcej niż złomiarz`);
+    assert.equal(line('herbalist', 260, { reputation: { herbalists: 700 } }), `Zaufany: ${herbs} ziół na sprzedaż, towar o 7,5% tańszy, ceny rosną z poziomem o 40% wolniej i płaci o 25% więcej niż złomiarz`);
     // From Znajomy he sells the rare materials too (#262); his prices rise
     // with the level the slower, the better the relation (#261).
     assert.equal(line('tanner', 0), `Znajomy: materiały na sprzedaż do rzadkości „${content.raritiesById.rare.name}”, towar o 2,5% tańszy, ceny rosną z poziomem o 15% wolniej i płaci o 15% więcej niż złomiarz`);
@@ -130,7 +130,7 @@ describe('the relation with a resident in the engine', () => {
   test('in English: the standings, the words and the numbers as English writes them', () => {
     const en = contentIn('en');
     assert.equal(residentRelation('gamehost', 180, en).line, 'Regular: card packs 20% cheaper');
-    assert.equal(residentRelation('merchant', 0, en).line, 'Acquaintance: goods 2.5% cheaper and material prices rise with level 15% more slowly');
+    assert.equal(residentRelation('merchant', 0, en).line, 'Acquaintance: goods 2.5% cheaper and material and herb prices rise with level 15% more slowly');
     assert.equal(residentRelation('enchantress', 50, en).line, 'Trusted: 3 new affixes to choose from and Stars');
     assert.equal(residentRelation('headman', 0, en).line, 'Friend: a gift every week');
     assert.equal(residentRelation('groom', 0, en).line, 'Acquaintance: your mount shortens explorations by an extra 1%');

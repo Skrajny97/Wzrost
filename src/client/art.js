@@ -19,6 +19,69 @@ const WISP_SPOTS = {
   'phantom-male': [2, 8], 'sniper-male': [-3, 52],
 };
 
+// The raven's own place on every portrait (SPRITES.portraits.petSpots): the
+// top left corner of its frame, on a shoulder beside the head, never over the
+// face or on the hair, a hood or a crown, picked look by look on enlarged
+// portraits (the author: „Trzeba ustawić odpowiednio pozycję chowańca - kruka
+// na wszystkich postaciach i skinach, by nie zasłaniał twarzy i pasował do
+// danego skina”). Where the figure holds something at its left shoulder (the
+// Łowca's falcon, the Władczyni Puszczy's eagle, the staff's head of the Szaty
+// Świtu, the Szata Zaćmienia and the Serafin), the raven sits on the other one.
+const RAVEN_SPOTS = {
+  'all-seeing-female': [16, 14], 'all-seeing-male': [17, 13], 'arcanist-female': [15, 4], 'arcanist-male': [19, 11],
+  'archangel-female': [15, 11], 'archangel-male': [16, 5], 'archdruid-female': [21, 20], 'archdruid-male': [17, 13],
+  'archer-female': [15, 24], 'archer-male': [18, 13], 'archmage-female': [18, 5], 'archmage-male': [18, 5],
+  'arena-champion-female': [16, 14], 'arena-champion-male': [18, 23], 'arena-legend-female': [19, 6],
+  'arena-legend-male': [20, 6], 'assassin-female': [20, 5], 'assassin-male': [19, 4], 'barbarian-female': [20, 11],
+  'barbarian-male': [17, 6], 'bastion-female': [13, 7], 'bastion-male': [15, 6], 'beast-lord-female': [15, 25],
+  'beast-lord-male': [17, 13], 'berserker-female': [17, 16], 'berserker-male': [16, 7], 'bow-master-female': [19, 9],
+  'bow-master-male': [20, 17], 'celestial-archer-female': [15, 28], 'celestial-archer-male': [21, 0],
+  'cleric-female': [13, 26], 'cleric-male': [14, 27], 'colossus-female': [19, 6], 'colossus-male': [14, 11],
+  'dark-king-female': [18, 12], 'dark-king-male': [19, 7], 'dark-prince-female': [17, 12], 'dark-prince-male': [18, 5],
+  'demiurge-female': [16, 16], 'demiurge-male': [16, 7], 'demon-slayer-female': [19, -2], 'demon-slayer-male': [22, -1],
+  'druid-female': [19, 9], 'druid-male': [16, 10], 'elder-druid-female': [19, 15], 'elder-druid-male': [18, 12],
+  'elemental-avatar-female': [22, 6], 'elemental-avatar-male': [20, 4], 'elementalist-female': [19, 8],
+  'elementalist-male': [14, 15], 'frost-god-female': [18, 11], 'frost-god-male': [16, 9], 'frost-monarch-female': [18, 10],
+  'frost-monarch-male': [18, 8], 'gladiator-female': [15, 11], 'gladiator-male': [14, 12], 'gods-champion-female': [17, 12],
+  'gods-champion-male': [20, 6], 'godslayer-female': [18, 18], 'godslayer-male': [21, 15],
+  'grand-inquisitor-female': [18, 6], 'grand-inquisitor-male': [18, 3], 'guardian-female': [17, 9],
+  'guardian-male': [17, 13], 'healer-female': [12, 22], 'healer-male': [7, 20], 'heaven-avenger-female': [18, 6],
+  'heaven-avenger-male': [18, 3], 'heaven-sword-female': [16, 14], 'heaven-sword-male': [18, 5],
+  'high-priest-female': [19, 9], 'high-priest-male': [17, 9], 'horde-slayer-female': [18, 4], 'horde-slayer-male': [17, 3],
+  'hunt-god-female': [19, 9], 'hunt-god-male': [16, 10], 'hunter-female': [5, 13], 'hunter-male': [9, 12],
+  'ice-lord-female': [16, 14], 'ice-lord-male': [18, 3], 'immortal-female': [19, 7], 'immortal-male': [17, 25],
+  'inquisitor-female': [8, 17], 'inquisitor-male': [12, 13], 'kingslayer-female': [22, 7], 'kingslayer-male': [19, 4],
+  'lich-female': [20, 6], 'lich-male': [21, 12], 'mage-female': [15, 27], 'mage-male': [13, 30], 'marksman-female': [11, 3],
+  'marksman-male': [13, 2], 'master-hunter-female': [16, 9], 'master-hunter-male': [16, 15],
+  'miracle-worker-female': [15, 12], 'miracle-worker-male': [9, 20], 'navia-emperor-female': [18, 10],
+  'navia-emperor-male': [19, 10], 'navia-king-female': [20, 8], 'navia-king-male': [20, 7], 'necromancer-female': [12, 13],
+  'necromancer-male': [18, 18], 'night-dancer-female': [15, 15], 'night-dancer-male': [17, 7],
+  'perun-chosen-female': [21, 4], 'perun-chosen-male': [19, 9], 'perun-son-female': [17, 11], 'perun-son-male': [17, 7],
+  'phantom-female': [15, 21], 'phantom-male': [14, 28], 'poisoner-female': [19, 5], 'poisoner-male': [18, 4],
+  'priest-female': [16, 15], 'priest-male': [16, 16], 'primordial-female': [20, 5], 'primordial-male': [17, 6],
+  'prophet-female': [18, 21], 'prophet-male': [16, 3], 'ravager-female': [18, 8], 'ravager-male': [13, 7],
+  'saint-female': [19, 16], 'saint-male': [21, 10], 'seer-female': [18, 20], 'seer-male': [18, 8], 'seraph-female': [53, 15],
+  'seraph-male': [53, 13], 'shadow-female': [16, 16], 'shadow-lord-female': [18, 8], 'shadow-lord-male': [18, 5],
+  'shadow-male': [20, 10], 'skin-dawn-female': [52, 16], 'skin-dawn-male': [56, 21], 'skin-deep-female': [19, 14],
+  'skin-deep-male': [18, 20], 'skin-dragon-scale-female': [16, 17], 'skin-dragon-scale-male': [17, 17],
+  'skin-eclipse-female': [51, 13], 'skin-eclipse-male': [51, 8], 'skin-forest-lord-female': [18, 27],
+  'skin-forest-lord-male': [17, 26], 'skin-fox-female': [28, 28], 'skin-fox-male': [16, 12],
+  'skin-night-raven-female': [18, 14], 'skin-night-raven-male': [17, 12], 'skin-paladin-female': [19, 9],
+  'skin-paladin-male': [18, 10], 'skin-perun-female': [17, 12], 'skin-perun-male': [17, 26], 'skin-steppe-female': [17, 23],
+  'skin-steppe-male': [18, 18], 'skin-winter-archer-female': [17, 20], 'skin-winter-archer-male': [17, 20],
+  'skin-winter-cleric-female': [16, 21], 'skin-winter-cleric-male': [17, 20], 'skin-winter-mage-female': [18, 17],
+  'skin-winter-mage-male': [18, 19], 'skin-winter-shadow-female': [15, 7], 'skin-winter-shadow-male': [18, 3],
+  'skin-winter-warrior-female': [20, 5], 'skin-winter-warrior-male': [19, 5], 'sniper-female': [12, 11],
+  'sniper-male': [13, 8], 'soul-lord-female': [14, 7], 'soul-lord-male': [14, 8], 'soul-reaper-female': [15, 14],
+  'soul-reaper-male': [16, 9], 'star-lord-female': [18, 9], 'star-lord-male': [15, 8], 'storm-archer-female': [11, 12],
+  'storm-archer-male': [17, 5], 'thunder-lord-female': [18, 12], 'thunder-lord-male': [19, 3], 'thunderer-female': [20, 7],
+  'thunderer-male': [18, 7], 'titan-female': [21, 5], 'titan-male': [18, 3], 'unstoppable-female': [19, 3],
+  'unstoppable-male': [19, 7], 'warrior-female': [17, 12], 'warrior-male': [16, 20], 'wild-lord-female': [56, 14],
+  'wild-lord-male': [20, 4], 'wilds-father-female': [18, 11], 'wilds-father-male': [18, 6],
+  'winter-incarnate-female': [20, 6], 'winter-incarnate-male': [21, 4], 'winter-lord-female': [19, 10],
+  'winter-lord-male': [17, 3], 'world-shield-female': [20, 10], 'world-shield-male': [19, 2]
+};
+
 // The ids with a sprite file, and the size it was drawn at.
 export const SPRITES = {
   monsters: {
@@ -310,19 +373,7 @@ export const SPRITES = {
     // są źle ustawione przy Łowcy"). The wisp floats there, mostly behind the
     // head; the raven perches beside the Łowca's head, not on its hair.
     petSpots: {
-      // The Szaty Świtu and the Szata Zaćmienia hold a staff's head at the
-      // shoulder where the raven perches: it sits on the other shoulder.
-      raven: {
-        'hunter-female': [5, 13], 'hunter-male': [9, 12],
-        // The Władczyni Puszczy's eagle sits on the shoulder where the raven
-        // perches: it sits on the other one, on the white wolf's pelt.
-        'wild-lord-female': [56, 14],
-        'skin-dawn-female': [51, 14], 'skin-dawn-male': [50, 12], 'skin-eclipse-female': [49, 10], 'skin-eclipse-male': [49, 8],
-        // The Serafin's and the Serafina's staff holds its sun at the
-        // shoulder where the raven perches: it sits on the other shoulder,
-        // by the halo.
-        'seraph-female': [53, 15], 'seraph-male': [53, 13],
-      },
+      raven: RAVEN_SPOTS,
       wisp: WISP_SPOTS,
       'ember-wisp': WISP_SPOTS,
     },

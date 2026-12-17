@@ -31,8 +31,8 @@ describe('the rewards for a new standing, in the engine', () => {
   test('each gift is of its brotherhood’s goods and grows with the standing, about as much worth in each', () => {
     for (let index = 1; index < standings.length; index += 1) {
       const herbs = standingReward('herbalists', index, content);
-      const before = new Set(herbalistStock(standings[index - 1].points, content).herbs.map((herb) => herb.id));
-      const added = herbalistStock(standings[index].points, content).herbs.filter((herb) => !before.has(herb.id)).map((herb) => herb.id);
+      const before = new Set(herbalistStock(standings[index - 1].points, 1, content).herbs.map((herb) => herb.id));
+      const added = herbalistStock(standings[index].points, 1, content).herbs.filter((herb) => !before.has(herb.id)).map((herb) => herb.id);
       assert.deepEqual(Object.keys(herbs.herbs), added, 'the herbs the standing puts on Jagna’s shelf');
       const hunters = standingReward('hunters', index, content);
       // Since #295 one stack, of the universal material in the rarest

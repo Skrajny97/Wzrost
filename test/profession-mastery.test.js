@@ -276,7 +276,7 @@ describe('the professions past their mastery in the engine (952)', () => {
     );
     assert.ok(MASTERY_HERBS.every((id) => !tradedHerbs(content).some((herb) => herb.id === id)));
     for (const standing of content.settlement.standings) {
-      assert.ok(herbalistStock(standing.points, content).herbs.every((herb) => content.herbsById[herb.id].level < mastery), standing.id);
+      assert.ok(herbalistStock(standing.points, 1, content).herbs.every((herb) => content.herbsById[herb.id].level < mastery), standing.id);
     }
     const day = 86400000;
     const start = Date.UTC(2026, 10, 1, 12);

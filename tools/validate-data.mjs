@@ -2206,7 +2206,11 @@ function checkTannery(data) {
     if (legendary.pieces.length > standings.length) errors.push('settlement.json: tannery.sell.legendary.pieces ma więcej liczb niż stopni');
     if (legendary.pieces.some((count, index) => index > 0 && count < legendary.pieces[index - 1])) errors.push('settlement.json: tannery.sell.legendary.pieces nie może maleć ze stopniem');
   }
-  // The same of Gościwit's material prices (1658).
+  // The same of Jagna's herb prices (#428).
+  const herbGrowth = data.settlement.herbalist?.sell?.levelGrowth ?? [];
+  if (herbGrowth.length > standings.length) errors.push('settlement.json: herbalist.sell.levelGrowth ma więcej liczb niż stopni');
+  if (herbGrowth.some((share, index) => index > 0 && share > herbGrowth[index - 1])) errors.push('settlement.json: herbalist.sell.levelGrowth nie może rosnąć ze stopniem');
+  // And of Gościwit's material and herb prices (1658, #428).
   const merchantGrowth = data.settlement.market?.merchant?.levelGrowth ?? [];
   if (merchantGrowth.length > standings.length) errors.push('settlement.json: market.merchant.levelGrowth ma więcej liczb niż stopni');
   if (merchantGrowth.some((share, index) => index > 0 && share > merchantGrowth[index - 1])) errors.push('settlement.json: market.merchant.levelGrowth nie może rosnąć ze stopniem');

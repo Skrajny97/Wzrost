@@ -44,8 +44,9 @@ export function standingReward(brotherhoodId, index, content) {
   Object.assign(reward.parts, at(gift.parts, index) ?? {});
   const herbs = at(gift.herbs, index) ?? 0;
   if (herbs > 0) {
-    const before = new Set(herbalistStock(standings[index - 1].points, content).herbs.map((/** @type {{ id: string }} */ herb) => herb.id));
-    for (const herb of herbalistStock(standings[index].points, content).herbs) if (!before.has(herb.id)) reward.herbs[herb.id] = herbs;
+    // Which herbs she sells, not their prices, so any level does.
+    const before = new Set(herbalistStock(standings[index - 1].points, 1, content).herbs.map((/** @type {{ id: string }} */ herb) => herb.id));
+    for (const herb of herbalistStock(standings[index].points, 1, content).herbs) if (!before.has(herb.id)) reward.herbs[herb.id] = herbs;
   }
   const materials = at(gift.materials, index) ?? 0;
   if (materials > 0) reward.materials[tanneryRarest(standings[index].points, content)] = materials;

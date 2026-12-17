@@ -3386,6 +3386,58 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Zioła u Jagny drożeją z poziomem (#428, 17.12.2026, od 0.7.97)
+
+Autor: „Zioła u Zielarki Jagny też powinny drożeć wraz ze wzrostem poziomu tak jak u Wszebora”.
+
+1. **Cena rośnie ze złotem z wypraw.** Do 30. poziomu postaci ceny ziół u Jagny się nie zmieniają (`herbalist.sell.levelFrom` w `data/settlement.json`). Wyżej rosną tak jak złoto z godziny wypraw na poziomie postaci w porównaniu z 30. poziomem (`herbLevelFactor` w `src/engine/market.js`): Obcy płaci za zioło na 100. poziomie około 3,6 raza więcej niż na 30., na 200. około 9 razy, a na 300. około 16 razy. Zioło kosztuje więc mniej więcej tyle samo minut wypraw na każdym poziomie, jak towar Wszebora.
+2. **Relacja z Jagną spowalnia wzrost**, jak u Wszebora: Obcy płaci cały wzrost, a kolejne stopnie 85%, 70%, 60% i 50% (`sell.levelGrowth`). Zniżka z relacji liczy się od ceny z 30. poziomu, więc lepsza relacja nigdy nie płaci więcej (brakujący szczegół).
+3. **Zioła u Gościwita** (brakujący szczegół): kupiec na Targowisku też sprzedaje zioła, więc drożeją tak samo, od 30. poziomu, z jego spowolnieniem z relacji (`merchant.levelGrowth`, jak przy materiałach). Części u Gościwita i skup ziół (ile płaci Jagna) bez zmian.
+4. **Teksty.** Sklep Jagny: „Jagna sprzedaje zioła drożej, niż je skupuje, a na wyższych poziomach postaci jej ceny rosną.”, a z relacją: „Dzięki relacji z nią ceny są niższe o X% i rosną z poziomem o Y% wolniej.” Na Targowisku zdania o Gościwicie mówią o „cenach materiałów i ziół”, a karta Jagny wymienia wśród korzyści relacji „ceny rosną z poziomem o Y% wolniej”.
+
+## Kruk na każdym wyglądzie (#430, 17.12.2026, od 0.7.97)
+
+Autor: „Trzeba ustawić odpowiednio pozycję chowańca - kruka na wszystkich postaciach i skinach, by nie zasłaniał twarzy i pasował do danego skina” (pytanie gracza z Discorda).
+
+1. **Każdy ze 190 portretów ma własne miejsce kruka** (wszystkie klasy, ewolucje i skórki, obie płcie): `RAVEN_SPOTS` w `src/client/art.js`, lewy górny róg klatki kruka w pikselach portretu. Kruk siedzi na ramieniu obok głowy, nigdy na twarzy, włosach, kapturze ani koronie.
+2. **Gdy postać trzyma coś przy lewym ramieniu** (sokół Łowcy, orzeł Władczyni Puszczy, głowica kostura Szaty Świtu, Szaty Zaćmienia i Serafina), kruk siada na drugim ramieniu.
+3. Miejsca dobrane na powiększonych portretach i sprawdzone na zestawieniu wszystkich 190 wyglądów. Pozostałe chowańce bez zmian.
+
+## Zakładka czatu z najnowszą wiadomością na początku (#433, 17.12.2026, od 0.7.97)
+
+Autor: „Chat powinien działać tak, że wyświetla się zawsze zakładka z najnowszą wiadomością (pomijając czat ogólny), czyli jeśli ktoś coś napisał na Gildii to wyświetla się przed wszystkim i po odczytaniu wraca na swoje miejsce, jeśli ktoś coś napisał w prywatnej wiadomości to tak samo itp.”
+
+1. **Zakładka z nieprzeczytaną wiadomością staje na początku rzędu**, przed wszystkimi innymi: Gildia, Dowództwo, Przymierze, Wymiana, English i rozmowy prywatne. Gdy czeka ich kilka, pierwsza jest ta z najnowszą wiadomością (`newsFirst` w `src/client/chat-order.js`).
+2. **Globalny zostaje na swoim miejscu**, nawet z nową wiadomością: świeci się jak dotąd, ale nie przeskakuje.
+3. **Po przeczytaniu zakładka wraca na swoje miejsce**: to z kolejności ustawionej przez gracza (1039), a bez niej z kolejności gry. Zakładki przesuniętej na początek nie da się przeciągać, dopóki tam stoi; przeciąganie pozostałych zachowuje jej miejsce w kolejności gracza (brakujący szczegół).
+4. Czat, który się otwiera po wejściu, i kropki powiadomień bez zmian.
+
+## Gildie jednoosobowe nieaktywne ponad tydzień rozwiązują się same (#403, 17.12.2026, od 0.7.97)
+
+Autor: „Niech gildie, w których jest 1 członek, nieaktywny dłużej niż tydzień będą rozwiązywane automatycznie.”
+
+1. **Nieaktywny to ten, kto od 7 dni nie gra postacią z gildii** (`characters.seen_at`, ta sama miara co przy oddawaniu przywództwa nieobecnego lidera; `soloAway.days` w `data/guilds.json`). Gildia z dwoma członkami i więcej się nie rozwiązuje, nawet gdy nikt z nich nie gra.
+2. **Sprawdza to zegar serwera co pełną godzinę** (`dissolveAbandonedGuilds` w `src/server/guilds.js`). Rozwiązanie idzie tą samą drogą co odejście ostatniego członka: jego oferty w Wymianie gildii wracają do niego, a znikają zaproszenia, czat gildii z przypiętą wiadomością, Siedziba, Sława, prośby o pomoc i Kącina.
+3. **Przedmioty ze Skrzyni Gildii nie przepadają** (brakujący szczegół): trafiają do Skrzyni Konta tego członka, także ponad jej miejsca, tak jak przy wyjmowaniu ze skrzyni. Przedmiot włożony przez kogoś innego dostaje znak wymiany, jak przy zwykłym wyjęciu ze Skrzyni Gildii. Dobrowolne odejście ostatniego członka nadal wymaga pustej skrzyni.
+4. Gdy członek wróci do gry albo ktoś dołączy w tej samej chwili, gildia zostaje (serwer sprawdza to jeszcze raz w tej samej zmianie bazy).
+
+## Nagrody z tablicy zleceń rosną z poziomem (#404, 17.12.2026, od 0.7.97)
+
+Autor: „Nagrody ze zleceń z tablicy zleceń niech też trochę rosną wraz z poziomem postaci”.
+
+1. **Do złota każdego zlecenia dochodzi premia za poziom**: 10% złota z godziny wyprawy na poziomie postaci (`orders.levelReward` w `data/settlement.json`, `orderLevelGold` w `src/engine/settlement.js`), a do zlecenia tygodnia pięć razy tyle (`weekly.reward`). Premia liczy się w chwili losowania zlecenia, jak reszta jego złota.
+2. **Premia jest za całe zlecenie, nie za sztukę towaru** (brakujący szczegół): ceny u mieszkańców Osady i na Targowisku (`buyCeiling`) zostają, jakie były, a kupowanie towaru pod zlecenie daje najwyżej tę premię. Dolna granica zapłaty za zioła, mikstury i materiały (20% ponad skup) liczy się bez premii, a premia dochodzi na wierzch (`levelGold` w zleceniu).
+3. **Średnie złoto zlecenia** (3000 losowań na poziom): na 10. poziomie 110 zamiast 96, na 100. 337 zamiast 198, na 300. 1034 zamiast 392, na 500. 1674 zamiast 604. To 24% złota z godziny wyprawy na 100. poziomie (było 14%) i 16% na 300. (było 6%).
+4. Zlecenia wylosowane przed zmianą płacą jak dotąd; nowe już z premią.
+
+## Skrzynia Gildii: sortowanie i filtr klasy (#421, 17.12.2026, od 0.7.97)
+
+Prośba z kolejki autora: przedmioty w Skrzyni Gildii sortowane według rodzaju i rzadkości oraz filtr „Dla Twojej klasy”.
+
+1. **Nad przedmiotami dwa przełączniki, jak kategorie na Targowisku**: „Wszystko” i „Dla Twojej klasy”, każdy z liczbą przedmiotów. „Dla Twojej klasy” zostawia tylko przedmioty, które klasa postaci może nosić, także te, które założy dopiero od wyższego poziomu. Partie towarów ze Spiżarni nie są ekwipunkiem, więc filtr je chowa (brakujący szczegół).
+2. **Pod nimi „Sortuj: Kolejność / Rodzaj / Rzadkość”**, te same przyciski co w Plecaku (`sortButtons`, `itemOrder` w `src/client/screens/character.js`). Kolejność to dotychczasowa kolejność skrzyni. W każdym sortowaniu przedmioty czekające na postać zostają na początku, a towary ze Spiżarni idą na koniec (brakujący szczegół).
+3. Wybór sortowania i filtra zostaje na urządzeniu (`insight-guild-chest-sort`). Przełączniki pojawiają się, gdy w skrzyni leżą co najmniej dwa przedmioty. Drobna zmiana istniejącego ekranu, więc bez makiet: sprawdzona na zrzutach i `tools/layout-check.cjs`.
+
 ## Kultywacja Awatara daje tyle samo co postaci (#437, 17.12.2026, od 0.7.94)
 
 Autor: „Niech Kultywacja wykonywana przez Awatara daje tyle samo co wykonywana przez Postać”. Zmienia punkt 4 „Kultywacji Awatarem (26.11.2026)”.

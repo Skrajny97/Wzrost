@@ -224,7 +224,7 @@
       "legendary": "legendary materials for sale (up to {count|piece|pieces|pieces} a day)",
       "discount": "goods {percent}% cheaper",
       "slower": "prices rise with level {percent}% more slowly",
-      "slowerMaterials": "material prices rise with level {percent}% more slowly",
+      "slowerMaterials": "material and herb prices rise with level {percent}% more slowly",
       "premium": "pays {percent}% more than the scrap dealer",
       "hire": "hiring {percent}% cheaper",
       "mount": "your mount shortens explorations by an extra {percent}%",

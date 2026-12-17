@@ -1175,6 +1175,10 @@
     "$comment": "Lider, który nie zagląda do gry swoją postacią przez tyle dni, oddaje gildię zastępcy, który grał ostatnio w tych dniach, i sam zostaje zastępcą (autor, 14.11.2026: „Spraw by 4-dniowa nieobecność Lidera Gildii przekazywała dowodzenie jednemu z zastępców, a samemu Liderowi nadawała rolę Zastępcy”). Sprawdzane, gdy ktoś z gildii otworzy jej stronę; bez obecnego zastępcy nic się nie zmienia.",
     "days": 4
   },
+  "soloAway": {
+    "$comment": "Gildia, w której jest tylko jeden członek, a ten nie zagląda do gry swoją postacią przez tyle dni, rozwiązuje się sama (autor, #403, 17.12.2026: „Niech gildie, w których jest 1 członek, nieaktywny dłużej niż tydzień będą rozwiązywane automatycznie.”). Sprawdza to zegar serwera co godzinę (guilds.js, dissolveAbandonedGuilds). Przedmioty ze Skrzyni Gildii nie przepadają: trafiają do Skrzyni Konta tego członka, nawet ponad jej miejsca.",
+    "days": 7
+  },
   "board": {
     "$comment": "Gildia jako plansza, jak Osada i Obóz (1348 A; src/server/guild-board.js, screens/guild.js, src/client/guild-board-art.js), tylko tam, gdzie GUILD_BOARD jest włączone (na razie lokalnie, do makiet). Zakładki znikają, a każde miejsce na planszy grodu otwiera to, co dawały zakładki: parts to części strony (id zakładek z tabs oraz siege, Oblężenie Grodów, i shrine, Kącina), po kolei; miejsce z kilkoma częściami ma je w swoich zakładkach. art: obrazek grodu (src/client/art/guild-board/<art>.png, 320 × 512, 1368), a przy miejscu obrazek miejsca (guild-board/<art>.png, 128 × 96, 1355–1361; Kącina ma swój dotychczasowy obrazek z guild/, 1348 A). line: kilka słów pod nazwą miejsca. partNames: nazwy części, których nie ma w tabs, i tej, która na planszy ma inną nazwę niż jej zakładka: war, gdy nie toczy się już liga wojen, to same Krainy pod sztandarem, bo ligę zastępują Oblężenia (1382 A). Póki toczy się liga wylosowana przed Oblężeniami, część pokazuje ją jak dawna zakładka, pod nazwą zakładki. texts: słowa planszy; {…} wypełnia gra.",
     "art": "guild-court",

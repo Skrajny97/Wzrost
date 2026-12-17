@@ -26,6 +26,7 @@
     "fame",
     "members",
     "leaderAway",
+    "soloAway",
     "ranks",
     "heroes",
     "lands",
@@ -75,6 +76,23 @@
     },
     "leaderAway": {
       "description": "Nieobecność lidera: po tylu dniach bez gry jego postacią gildię przejmuje zastępca, który grał ostatnio (guilds.js).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "days"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "soloAway": {
+      "description": "Gildia jednego członka: po tylu dniach bez gry jego postacią rozwiązuje się sama, a przedmioty z jej skrzyni trafiają do jego Skrzyni Konta (guilds.js, dissolveAbandonedGuilds).",
       "type": "object",
       "additionalProperties": false,
       "required": [

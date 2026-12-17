@@ -56,21 +56,24 @@
 // pin with "Przypnij" in a message's sheet, their own messages' too, and
 // unpin with "Odepnij"; the others see it with the chat's next asking.
 
-import { chatOrder, ordered, setChatOrder } from '../chat-order.js';
+import { chatOrder, newsFirst, ordered, setChatOrder } from '../chat-order.js';
 import { $, fill, h, icon } from '../dom.js';
 import { dateTimeFormat, formatNumber, timeFormat } from '../format.js';
 import {
   channelNews,
+  channelNewest,
   channelRead,
   chatMuted,
   conversationNews,
   conversationsSeen,
+  conversationTagged,
   fameNews,
   friendNews,
   guildChannel,
   guildNews,
   guildRead,
   guildTodoNews,
+  isGlobalChannel,
   leadChannel,
   mentionChannel,
   mentionNews,
@@ -170,8 +173,9 @@ export function chatTabs() {
 // zakładki na czacie”; slide-row.js): held still a moment it lifts and
 // follows the finger (or the mouse); let go, it stays there, and the
 // channels' new order is kept (keepOrder). While a tab slides, the bar is
-// not drawn anew (renderTabs).
-const CHAT_SLIDE = { items: '.chat-tab[data-channel]', lifted: 'chat-tab--lifted', sliding: 'chat-tabs--sliding', key: 'channel' };
+// not drawn anew (renderTabs). A tab shown in front for its news
+// (chat-tab--ahead, #433) does not slide.
+const CHAT_SLIDE = { items: '.chat-tab[data-channel]:not(.chat-tab--ahead)', lifted: 'chat-tab--lifted', sliding: 'chat-tabs--sliding', key: 'channel' };
 
 // The part whose square opens the Gildia's own page (screens/guild.js).
 const GUILD_PAGE_SECTION = 'guilds';
@@ -956,34 +960,43 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   fill(container, notices, room);
 
   // A tab, its light saying "Oznaczono Cię" when a message there tags the
-  // player (`mentioned`).
-  const tab = (label, selected, news, choose, mentioned = false, channelId = null) =>
+  // player (`mentioned`); `ahead` while it shows in front for its news.
+  const tab = (label, selected, news, choose, mentioned = false, channelId = null, ahead = false) =>
     h(
       'button',
-      { type: 'button', class: 'chat-tab', role: 'tab', 'aria-selected': String(selected), dataset: channelId ? { channel: channelId } : null, onClick: choose },
+      {
+        type: 'button',
+        class: ahead ? 'chat-tab chat-tab--ahead' : 'chat-tab',
+        role: 'tab',
+        'aria-selected': String(selected),
+        dataset: channelId ? { channel: channelId } : null,
+        onClick: choose,
+      },
       h('span', { class: 'chat-tab-name', text: label }),
       news && h('span', { class: 'community-dot', role: 'img', 'aria-label': mentioned ? tagWords.tagged : t('nowe') }),
     );
   // The channels' order slid into, kept on this device with the places of
   // the channels the character has not now (the party's out of a Drużyna).
+  // A tab shown in front for its news did not slide and keeps its own place
+  // among the others (#433).
   const keepOrder = (ids) => {
-    const shown = new Set(ids);
-    setChatOrder([...ids, ...chatOrder().filter((id) => !shown.has(id))]);
+    const slid = new Set(ids);
+    const next = [...ids];
+    const all = chatTabs().map((entry) => (slid.has(entry.id) ? next.shift() : entry.id));
+    const shown = new Set(all);
+    setChatOrder([...all, ...chatOrder().filter((id) => !shown.has(id))]);
     renderTabs();
   };
 
+  // News waits in a private conversation not shown.
+  const talkNews = (entry) => entry.id !== talk?.id && (conversationNews(entry.id, entry.latest) || mentionNews(null, entry.id));
+
   // A private conversation's tab, with the × that closes it.
-  const privateTab = (entry) =>
+  const privateTab = (entry, ahead = false) =>
     h(
       'span',
       { class: 'chat-tab-wrap' },
-      tab(
-        entry.name,
-        entry.id === talk?.id,
-        entry.id !== talk?.id && (conversationNews(entry.id, entry.latest) || mentionNews(null, entry.id)),
-        () => switchTo(channel, entry),
-        mentionNews(null, entry.id),
-      ),
+      tab(entry.name, entry.id === talk?.id, talkNews(entry), () => switchTo(channel, entry), mentionNews(null, entry.id), null, ahead),
       h(
         'button',
         {
@@ -1000,20 +1013,29 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // character is in one, then the conversations, the most recent first; one
   // opened from a sheet shows before its first message too. The Globalny's,
   // the guild's and the party's tabs light for their news, every channel's
-  // for a message that tags the player (chat-news.js).
+  // for a message that tags the player (chat-news.js). A lit tab, the
+  // Globalny's aside, shows in front of all, the one with the newest message
+  // first, and goes back to its place once read (#433; the author,
+  // 17.12.2026: „jeśli ktoś coś napisał na Gildii to wyświetla się przed
+  // wszystkim i po odczytaniu wraca na swoje miejsce, jeśli ktoś coś napisał
+  // w prywatnej wiadomości to tak samo”).
   function renderTabs() {
     if (tabs.classList.contains('chat-tabs--sliding')) return;
     const entries = talk && !conversations.some((entry) => entry.id === talk.id) ? [{ ...talk, latest: 0 }, ...conversations] : conversations;
     const channels = chatTabs();
     const elsewhere = (entry) => Boolean(talk) || channel.id !== entry.id;
+    const shown = newsFirst([
+      ...channels.map((entry) => ({ entry, news: elsewhere(entry) && channelNews(entry.id), newest: channelNewest(entry.id), keepsPlace: isGlobalChannel(entry.id) })),
+      ...entries.map((entry) => ({ entry, other: true, news: talkNews(entry), newest: Math.max(entry.latest ?? 0, conversationTagged(entry.id)) })),
+    ]);
     fill(
       tabs,
-      channels.map((entry) => {
-        const element = tab(entry.name, !talk && entry.id === channel.id, elsewhere(entry) && channelNews(entry.id), () => switchTo(entry, null), mentionNews(entry.id), entry.id);
-        slideInRow(element, tabs, CHAT_SLIDE, keepOrder, renderTabs);
+      shown.map(({ entry, other, news, ahead }) => {
+        if (other) return privateTab(entry, ahead);
+        const element = tab(entry.name, !talk && entry.id === channel.id, news, () => switchTo(entry, null), mentionNews(entry.id), entry.id, ahead);
+        if (!ahead) slideInRow(element, tabs, CHAT_SLIDE, keepOrder, renderTabs);
         return element;
       }),
-      entries.map(privateTab),
     );
   }
 
