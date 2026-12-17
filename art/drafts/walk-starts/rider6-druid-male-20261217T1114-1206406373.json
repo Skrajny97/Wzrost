@@ -1,0 +1,27 @@
+{
+  "id": "rider6-druid-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "an old druid with a long brown beard and a crown of antlers, a mantle of green leaves over a brown bark-like robe with a wide belt and pouches; his head turned fully to the right in a strict side view like a face on a coin: the nose pointing right, the face drawn in profile with only one eye, the mouth and the long beard seen from the side, the beard hanging down in front of his chest, the antlers seen from the side; he looks straight ahead to the right, never at the viewer, this same man from the reference picture, riding: the same face, hair, clothes, armour and colours as in the reference picture, nothing in the hands but the reins, no weapon anywhere, nothing held and nothing strapped on the back; seated on horseback exactly like the rider in the second pose picture, not standing, not crouching, no lunge and no wide stance: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile like a coin, facing right, the face, chest, belly and hips turned fully to the right and not towards the viewer, only one eye showing; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second foot; the long robe covers both legs down to the ankles and below its hem exactly one shoe shows, right under the knee at the front of the robe, toes pointing right; no second shoe anywhere, nothing else under the hem; the whole figure from the top of the head to the sole of the foot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/evolutions/druid-male.png",
+      "usage": "the character's look: this same man, the face, hair, clothes, armour and colours, drawn the same way; not the standing pose and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    },
+    {
+      "path": "art/references/riders/pose-rider-male.png",
+      "usage": "only how the rider sits, holds the reins and turns his head: a man on a horse that is not drawn, seen exactly from the side, facing right, the head in strict profile with the nose pointing right, the thigh forward and level, the lower leg straight down, both fists together on short reins; copy the pose, the head turned in profile, the size and the place, never the face, clothes or colours"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08144646146562365
+  },
+  "images": 4
+}
