@@ -1,0 +1,14 @@
+{
+  "id": "cat-trot",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a friendly tame black-and-white cat, a small loyal animal companion, with glossy black fur, a white chest, a white muzzle and four white paws, big bright green eyes, pointed black ears with pink insides, white whiskers, a long black tail held up high with a gentle curl at the tip, seen from the side in profile facing right, trotting mid-stride with one front paw raised, cute and friendly, the cat alone, no ground, no background, the whole cat from the ears to the tip of the tail inside the image, forest fantasy",
+  "style": "art/references/pets/fox-trot.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024061524039798315
+  },
+  "images": 1
+}
