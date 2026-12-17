@@ -1,0 +1,15 @@
+{
+  "id": "dog-sit-portrait",
+  "payload": {
+    "first_frame": "art/references/pets/portrait/dog-sit.png",
+    "action": "sitting still in place, seen from the side and facing right, breathing slowly, the tail wagging gently on the ground and the floppy ear swaying a little, the dark eye open and the same in every frame, the black nose, the cream muzzle and the red collar with its gold tag the same in every frame, the brown body solid in every frame, a calm seamless idle loop",
+    "frame_count": 8,
+    "seed": 40980102,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.015475575135813819
+  },
+  "frames": 9
+}
