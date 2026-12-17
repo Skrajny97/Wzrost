@@ -222,10 +222,20 @@ describe('the quests of the professions and the Szybkie polowania through the AP
   test('a Szybkie and a Błyskawiczne polowanie, each once', async () => {
     await ask('quickHunts', 'explore');
     for (const kind of ['quick', 'flash']) {
-      await set('hp = 99999');
-      const done = await call('POST', '/api/hunts/quick', { cookie, body: { areaId: 'windfalls-edge', ...(kind === 'flash' && { kind }) } });
-      assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
-      assert.equal(done.data.report.forfeit, undefined);
+      // A fight lost on the Skraj Wiatrołomów, rare for this character, is a
+      // faint, which counts neither the hunt nor its minutes (faintForfeit;
+      // the report says so in its `result`): such a hunt goes again, with
+      // the hunts given back, so each kind counts once (main run of 0.7.93:
+      // one of the two fainted, and the test read a field no report has).
+      for (let tries = 1; ; tries += 1) {
+        const before = await progress();
+        await set('hp = 99999, quick_hunts = NULL');
+        const done = await call('POST', '/api/hunts/quick', { cookie, body: { areaId: 'windfalls-edge', ...(kind === 'flash' && { kind }) } });
+        assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
+        if (done.data.report.result !== 'fainted') break;
+        assert.deepEqual(await progress(), before);
+        assert.ok(tries < 5, 'five faints in a row');
+      }
     }
     const { quickHunts, explore } = await progress();
     assert.equal(quickHunts, 2);
