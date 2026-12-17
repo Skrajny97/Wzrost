@@ -1,0 +1,27 @@
+{
+  "id": "companion-archer-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman archer of the reference picture: the same face with freckles and green eyes, the same long black hair, the same moss-green hood pulled up and worn on her head over the hair, the same long moss-green hooded cloak hanging down her back, the same brown leather armour with a belt and leather bracers, dark trousers and brown leather boots, the quiver of fletched arrows and the wooden longbow strapped upright on her back behind the shoulder, the whole bow above the waist and behind the body; the hood up on her head, not down on her shoulders; the near arm hanging down freely at her side, both hands empty and loosely closed, holding nothing, seen from the side, facing and walking to the right, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/companion-archer-female.png",
+      "usage": "the same character seen from the side: face, hair, headwear, clothes, colours and drawing style; leave out the longbow in the hand: the hands are empty, the bow is on the back"
+    },
+    {
+      "path": "src/client/art/companion-portraits/archer-female.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the longbow in the hand: the bow is on the back"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0808417681588067
+  },
+  "images": 4
+}

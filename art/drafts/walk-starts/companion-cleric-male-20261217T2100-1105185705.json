@@ -1,0 +1,27 @@
+{
+  "id": "companion-cleric-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the old monk of the reference picture: the same face with bushy white eyebrows, the same full head of white hair combed back down to the neck and the same long white beard, not bald, the same long brown monk robe with the hood down on his shoulders and a rope belt, sandals on bare feet, no staff, the near arm hanging down freely at his side, both hands empty and loosely closed, holding nothing, seen from the side, facing and walking to the right, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/companion-cleric-male.png",
+      "usage": "the same character seen from the side: face, hair, headwear, clothes, colours and drawing style; leave out the staff in the hand: the hands are empty"
+    },
+    {
+      "path": "src/client/art/companion-portraits/cleric-male.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the staff in the hand"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08068335024515788
+  },
+  "images": 4
+}

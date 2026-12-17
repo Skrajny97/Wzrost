@@ -1,0 +1,27 @@
+{
+  "id": "companion-archer-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young man archer of the reference picture: the same face with stubble, the same short dark brown hair, the same long grey-brown hooded coat with leather straps across the chest and a belt, the hood down and lying in thick folds on his shoulders and back, the hood lined with grey-brown fur of the same colour as the coat, no white fur, dark trousers and brown leather boots, the quiver of arrows and the hunting bow strapped upright on his back behind the shoulder, the whole bow above the waist and behind the body, the near arm hanging down freely at his side, both hands empty and loosely closed, holding nothing, seen from the side, facing and walking to the right, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/companion-archer-male.png",
+      "usage": "the same character seen from the side: face, hair, headwear, clothes, colours and drawing style; leave out the bow in the hand: the hands are empty, the bow is on the back"
+    },
+    {
+      "path": "src/client/art/companion-portraits/archer-male.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the bow in the hand: the bow is on the back"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08114684314197965
+  },
+  "images": 4
+}
