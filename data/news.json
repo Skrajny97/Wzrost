@@ -3060,6 +3060,11 @@
       "id": "0.7.93",
       "title": "Wersja 0.7.93",
       "body": "- Na kafelkach w zakładce Walka żółta kropka pokazuje, co czeka na Ciebie: raport z Eksploracji, skończona Kultywacja albo skrzynie z Postrachu Krainy do odebrania. Kropkę ma też sama zakładka Walka, gdy w którymś kafelku coś czeka.\n- Kolejnych 9 wyglądów postaci ma nowych jeźdźców, narysowanych tak jak w wersji 0.7.92: Uzdrowiciel, Wszechwidząca, Łowca, Królobójczyni, Pogromca Hord, Mistrzyni Łuku, Niepowstrzymany, Pani Dusz i Szata Zaćmienia."
+    },
+    {
+      "id": "0.7.94",
+      "title": "Wersja 0.7.94",
+      "body": "- Gdy medytuje Awatar Systemu albo Drugi Awatar Systemu, Twoja postać dostaje teraz tyle samo XP postaci, co z własnej medytacji, a nie ćwierć. XP Kultywacji jest całe, jak dotąd.\n- Medytacje Awatarów rozpoczęte przed tą wersją kończą się na starych zasadach."
     }
   ]
 }
