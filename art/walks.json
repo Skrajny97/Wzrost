@@ -380,7 +380,7 @@
     "companion-mage-male": {
       "start": "art/references/walks/start/companion-mage-male.png",
       "pose": 2,
-      "description": "a slavic mage for hire, long ginger hair tied back in a small bun, a short neat ginger beard close to the jaw, green eyes, a long deep blue hooded robe with light blue trim and silver runes, the hood down on his shoulders, a small glowing blue crystal pendant, dark trousers and brown boots, no staff, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a slavic mage for hire, long ginger hair tied back in a small bun, a short neat ginger beard close to the jaw, green eyes, a long deep blue hooded robe with light blue trim and silver runes, closed and belted, the hood down on his shoulders, a small glowing blue crystal pendant, dark trousers and brown boots, no staff, the body in strict profile in every frame, the chest never turned towards the viewer, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-cleric-female": {
       "start": "art/references/walks/start/companion-cleric-female.png",
