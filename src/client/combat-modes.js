@@ -13,12 +13,15 @@
 // name with "Powrót" to the board, where a switch with the five names stood
 // before. Until a second part opens (the Portale, at character level 3) the
 // tab goes straight to the Eksploracja under the Walka's name, so the start
-// of the game takes no tap more. A gold dot lights the Postrach Krainy while
-// a Skrzynia Bossa waits to be opened and the Kultywacja once a meditation
-// has ended, as the Społeczność lights its parts (SECTION_NEWS,
-// screens/community.js); the computer's menu lights their shortcuts under
-// Walka the same way (layout.js). Its words are shown in the page's language
-// (t(), i18n.js).
+// of the game takes no tap more. A gold dot lights the Eksploracja while an
+// exploration's report waits, the Postrach Krainy while a Skrzynia Bossa
+// waits to be opened and the Kultywacja once a meditation has ended, as the
+// Społeczność lights its parts (SECTION_NEWS, screens/community.js); the
+// Walka tab lights while any of them does, and the computer's menu lights
+// their shortcuts under Walka the same way (layout.js; #423, 17.12.2026, the
+// author: „Brakuje żółtej kropki powiadomienia przy kafelkach w zakładce
+// Walki - nie wiadomo która opcja i czy w ogóle się skończyła”). Its words
+// are shown in the page's language (t(), i18n.js).
 
 import { squareArt } from './art.js';
 import { $$, fill, h, icon } from './dom.js';
@@ -40,12 +43,14 @@ export const COMBAT_MODES = [
   { id: 'cultivation', label: 'Kultywacja', hash: '#/kultywacja', icon: 'spirit', unlock: 'cultivation' },
 ];
 
-// What lights a part, in a few words for a screen reader, or nothing: a
-// Skrzynia Bossa to open (state.worldBossChests, from GET /api/character
-// and the World Boss's answers) and a Kultywacja's report.
-// The Kultywacja's report is the character's or an Awatar's (meditationOf,
-// 26.11.2026): either waits on its tab.
+// What lights a part, in a few words for a screen reader, or nothing: an
+// exploration's report to claim, a Skrzynia Bossa to open
+// (state.worldBossChests, from GET /api/character and the World Boss's
+// answers) and a Kultywacja's report. The Kultywacja's report is the
+// character's or an Awatar's (meditationOf, 26.11.2026): either waits on
+// its tab.
 const MODE_NEWS = {
+  explore: () => state.character.activity?.kind === 'hunt' && activityFinished(state.character.activity) && t('raport czeka'),
   'world-boss': () => (state.worldBossChests ?? 0) > 0 && t('czeka do odebrania'),
   cultivation: () => activityFinished(meditationOf(state.character)?.activity) && t('raport czeka'),
 };
@@ -65,6 +70,10 @@ export function combatModeNews(id) {
   if (!state.character || !MODE_NEWS[id] || (mode?.unlock && !isUnlocked(mode.unlock))) return null;
   return MODE_NEWS[id]() || null;
 }
+
+// The words of the first lit part, or null: the Walka tab's own dot
+// (layout.js).
+export const combatNews = () => COMBAT_MODES.map((mode) => combatModeNews(mode.id)).find(Boolean) ?? null;
 
 const newsDot = (words) => h('span', { class: 'community-dot', role: 'img', 'aria-label': words });
 

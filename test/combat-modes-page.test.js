@@ -5,10 +5,13 @@
 // (helpers/narrator-page.js): its five parts in their order, each a square
 // with its scene and its name under it, leading to its own address; a part
 // still locked grey with its lock and level, and no link; a gold dot on
-// the Postrach Krainy while a Skrzynia Bossa waits and on the Kultywacja
-// once a meditation has ended, never on a part still locked; a part whose
-// unlock the deployment lacks left out. An Awatar's Kultywacja ended
-// lights the Kultywacja as the character's does (26.11.2026). A part's
+// the Eksploracja while an exploration's report waits, on the Postrach
+// Krainy while a Skrzynia Bossa waits and on the Kultywacja once a
+// meditation has ended, never on a part still locked; a part whose unlock
+// the deployment lacks left out. An Awatar's Kultywacja ended lights the
+// Kultywacja as the character's does (26.11.2026). The Walka tab lights
+// while any square does, an Awatar's Kultywacja the Walka and not the
+// Profesje (#423, 17.12.2026). A part's
 // screen has its name with "Powrót" to the board; until a second part
 // opens, the Walka tab goes straight to the Eksploracja under the Walka's
 // name, and the board's address leads there.
@@ -112,7 +115,7 @@ describe("the Walka's board of squares", () => {
     state.worldBossChests = 0;
   });
 
-  test('a dot on the Postrach Krainy while a chest waits, on the Kultywacja once a meditation has ended', () => {
+  test('a dot on the Eksploracja while its report waits, on the Postrach Krainy while a chest waits, on the Kultywacja once a meditation has ended', () => {
     character(ALL);
     state.worldBossChests = 0;
     assert.ok(shown().doors.every((one) => one.dot === null));
@@ -131,8 +134,66 @@ describe("the Walka's board of squares", () => {
       doors.filter((one) => one.dot).map((one) => one.mode),
       ['cultivation'],
     );
-    character(ALL, { kind: 'hunt', endsAt: Date.now() - 5000 });
+    // An exploration under way lights nothing; one ended lights the
+    // Eksploracja alone (#423).
+    character(ALL, { kind: 'hunt', endsAt: Date.now() + 60000 });
     assert.ok(shown().doors.every((one) => one.dot === null));
+    character(ALL, { kind: 'hunt', endsAt: Date.now() - 5000 });
+    ({ doors } = shown());
+    assert.deepEqual(
+      doors.filter((one) => one.dot).map((one) => [one.mode, one.dot]),
+      [['explore', 'raport czeka']],
+    );
+  });
+
+  test("the Walka tab lights while any square does; an Awatar's Kultywacja ended lights the Walka, not the Profesje (#423)", async () => {
+    const layout = await import('../src/client/layout.js');
+    page.places.set('#nav-main', [globalThis.document.createElement('nav')]);
+    page.places.set('#nav-character', [globalThis.document.createElement('nav')]);
+    const tabs = () => {
+      layout.updateNav({ kind: 'main', active: 'postac' });
+      const all = globalThis.document.querySelector('#nav-main').children;
+      const tab = (id) => all.find((node) => node.getAttribute('data-tab') === id);
+      return { walka: tab('walka'), profesje: tab('profesje') };
+    };
+    const lit = (node) => node.classList.contains('nav-item--ready');
+    const setUp = (activity = null, avatar = null) => {
+      character([...ALL, 'stats', 'skills', 'professions', 'settlement', 'community'], activity);
+      state.character.professions = { avatar: { owned: true, activity: avatar, second: { owned: false, activity: null } } };
+    };
+    state.worldBossChests = 0;
+    setUp();
+    assert.equal(modes.combatNews(), null);
+    let { walka, profesje } = tabs();
+    assert.equal(lit(walka), false);
+    assert.equal(lit(profesje), false);
+    // An exploration ended.
+    setUp({ kind: 'hunt', endsAt: Date.now() - 5000 });
+    assert.equal(modes.combatNews(), 'raport czeka');
+    ({ walka } = tabs());
+    assert.equal(lit(walka), true);
+    assert.equal(walka.getAttribute('aria-label'), 'Walka, raport czeka');
+    // A Skrzynia Bossa to open.
+    setUp();
+    state.worldBossChests = 2;
+    assert.equal(modes.combatNews(), 'czeka do odebrania');
+    ({ walka } = tabs());
+    assert.equal(lit(walka), true);
+    assert.equal(walka.getAttribute('aria-label'), 'Walka, czeka do odebrania');
+    state.worldBossChests = 0;
+    // The Awatar's Kultywacja ended: the Walka lights, the Profesje not;
+    // its work in a profession ended lights the Profesje alone.
+    setUp(null, { kind: 'cultivation', endsAt: Date.now() - 5000 });
+    ({ walka, profesje } = tabs());
+    assert.equal(lit(walka), true);
+    assert.equal(lit(profesje), false);
+    setUp(null, { kind: 'herbs', endsAt: Date.now() - 5000 });
+    ({ walka, profesje } = tabs());
+    assert.equal(lit(walka), false);
+    assert.equal(lit(profesje), true);
+    // A part still locked never lights the tab.
+    character(['stats', 'skills', 'professions', 'settlement', 'community'], { kind: 'cultivation', endsAt: Date.now() - 5000 });
+    assert.equal(modes.combatNews(), null);
   });
 
   test("an Awatar's Kultywacja ended lights the Kultywacja too, its work ended not (26.11.2026)", () => {

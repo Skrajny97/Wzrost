@@ -3055,6 +3055,11 @@
       "id": "0.7.92",
       "title": "Wersja 0.7.92",
       "body": "- Jeźdźcy 125 wyglądów postaci są narysowani od nowa: siedzą ściśle bokiem, z jedną nogą wzdłuż boku wierzchowca, i wszyscy są tej samej wielkości w siodle. Gra rysuje ich piksel w piksel, bez rozmycia.\n- Na reniferze każdy z nich trzyma własne wodze, a odcień skóry Twojej postaci widać też na jeźdźcu."
+    },
+    {
+      "id": "0.7.93",
+      "title": "Wersja 0.7.93",
+      "body": "- Na kafelkach w zakładce Walka żółta kropka pokazuje, co czeka na Ciebie: raport z Eksploracji, skończona Kultywacja albo skrzynie z Postrachu Krainy do odebrania. Kropkę ma też sama zakładka Walka, gdy w którymś kafelku coś czeka.\n- Kolejnych 9 wyglądów postaci ma nowych jeźdźców, narysowanych tak jak w wersji 0.7.92: Uzdrowiciel, Wszechwidząca, Łowca, Królobójczyni, Pogromca Hord, Mistrzyni Łuku, Niepowstrzymany, Pani Dusz i Szata Zaćmienia."
     }
   ]
 }
