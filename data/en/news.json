@@ -2464,6 +2464,10 @@
     "0.7.98": {
       "title": "Version 0.7.98",
       "body": "- In the Settings you can rename your character after the first, free change too: each further change costs 100 System Points. You can change your account name for free once every 30 days, and sooner for 100 System Points from the character you play.\n- Herbalism, Mining, Fishing and Farming have a time slider up to 12 hours (8 so far). They give as much per hour as before, so you can set the work for a whole night.\n- The One-Armed Bandit remembers the last stake and number of lines of each character, so you no longer set them at every visit.\n- The One-Armed Bandit wins less often: a line wins about once in 24 spins (once in 14 so far), and the machine gives back 77 gold of every 100 staked on average (88.5 so far). The pay table stays the same."
+    },
+    "0.7.99": {
+      "title": "Version 0.7.99",
+      "body": "- The Pact Tower is easier when those fighting beside you are weaker than you. Each of them strengthens the creatures by at most half of the floor's strength, and proportionally less if their Power is lower than yours. Until now each counted as your equal, even a much weaker companion.\n- From class level 250, the players of your pact no longer strengthen the creatures of the Pact Tower by an extra 25% each, so with your pact you will climb higher there.\n- A floor's card in the Pact Tower shows how strong the creatures are with your team."
     }
   }
 }

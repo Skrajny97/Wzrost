@@ -14,13 +14,15 @@
 // 1397 C), and one group factor per floor evens out how many they are
 // (towerGroupFactor). Both towers have the same floors (1400 B), the Wieża
 // Przymierzy its creatures stronger with each fighter beside the character
-// by perFighter. open.floors floors are open at the start, and
+// by perFighter, by its share of the character's Moc since #435
+// (towerHelp). open.floors floors are open at the start, and
 // open.perMonth more with each month (towerOpenFloors, 1396 A).
 // Pure: the seed of a fight and the moment of an entry are the server's.
 
 import { classLevelFactor, combatantView, fightingClassLevel, monsterCombatant, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
-import { companionAt, companionCombatant, companionForm, trackerMaterials } from './companions.js';
+import { companionAt, companionCombatant, companionForm, companionPower, trackerMaterials } from './companions.js';
+import { gearPower } from './preview.js';
 import { addCounts, materialDrops, materialsText, stackKey, trophiesAt } from './crafting.js';
 import { areaDangers, encounterCombatants, expectedExploration, explorationPace, placeMaterialWeights } from './hunt.js';
 import { itemName, randomItem } from './items.js';
@@ -267,15 +269,39 @@ export function towerGroupFactor(members, level, content) {
 }
 
 // How many times stronger the creatures of the Wieża Przymierzy are with
-// `fighters` on the character's side, itself counted: perFighter more with
-// each one beside it, ×1.5 with two, ×2 with three (1400 B; until then as
-// many times as there were fighters).
+// the character's helpers beside it (#435, 17.12.2026; the author: „Wieże
+// Przymierzy są troche za trudne w stosunku do tych Solo. Nie mają być
+// idealnie takie same w trudności, Przymierzy ma być trudniejsze ze wzgledu
+// na złożoność to wiadomo, ale nie może być aż takiej przepaści”): each
+// player of its Przymierze and each companion adds perFighter by its share
+// of the character's Moc (gearPower and companionPower, the simplified
+// mode's number, without the week's bonus), its whole at most. A helper as
+// strong as the character or stronger counts as every fighter did from
+// 1400 B on (×1.5 with two fighters, ×2 with three; before that, as many
+// times as there were fighters), a weaker one less: a companion with a
+// fifth of the character's Moc adds a tenth, not a half. `shares`: each
+// helper's share, the players first, then the companions, as towerSides
+// puts them; `times`: the creatures' strength by them, 1 alone.
 /**
- * @param {number} fighters
+ * @param {{
+ *   character: Record<string, any>,
+ *   equipped: Record<string, any>[],
+ *   partners?: { character: Record<string, any>, equipped: Record<string, any>[] }[],
+ *   companions?: Record<string, any>[],
+ * }} side
  * @param {Content} content
- * @returns {number}
+ * @returns {{ shares: number[], times: number }}
  */
-export const towerFighters = (fighters, content) => 1 + content.towers.perFighter * Math.max(0, fighters - 1);
+export function towerHelp({ character, equipped, partners = [], companions = [] }, content) {
+  if (partners.length + companions.length === 0) return { shares: [], times: 1 };
+  const own = gearPower(character, equipped, content);
+  const owner = { level: character.level, classLevel: character.classLevel };
+  const shares = [
+    ...partners.map((partner) => gearPower(partner.character, partner.equipped, content)),
+    ...companions.map((companion) => companionPower(/** @type {any} */ (companion), owner, content)),
+  ].map((power) => (own > 0 ? Math.min(1, Math.max(0, power / own)) : 1));
+  return { shares, times: 1 + content.towers.perFighter * shares.reduce((sum, share) => sum + share, 0) };
+}
 
 // The month of `ms` on the towers' clock (Polish time) and the first month
 // open.since names, counted in months.
@@ -633,18 +659,20 @@ export function towerSides({ character, equipped, name, floor, partners = [], co
   // late and end game's growth, as no companion helps (the author: 438.3 A).
   const alone = allies.length === 1;
   // The System's strength of the floor (1397 C), for blows and HP alike, in
-  // the Wieża Przymierzy towerFighters times over (1400 B). From class
-  // level 250 of the highest of its players the creatures are stronger (the
-  // myth game), and the players of the Drużyna make them stronger still,
-  // beyond that, as on a trip (fightingClassLevel and partyStrength in
-  // combatant.js; the author, 19.11.2026: „szczególnie z drużyną”).
-  const power = towerStrength(floor, content) * towerFighters(allies.length, content);
+  // the Wieża Przymierzy towerHelp's times over (1400 B, by the helpers' Moc
+  // since #435). From class level 250 of the highest of its players the
+  // creatures are stronger (the myth game, fightingClassLevel in
+  // combatant.js), but here no more for each player of the Drużyna beside
+  // the character, as on a trip (partyStrength; the author, 19.11.2026:
+  // „szczególnie z drużyną”): towerHelp counts every helper already, and
+  // the two together left the Wieża Przymierzy with players far harder
+  // than the Wieża Solo (#435).
+  const power = towerStrength(floor, content) * towerHelp({ character, equipped, partners, companions }, content).times;
   const classLevel = fightingClassLevel([character, ...partners.map((partner) => partner.character)]);
   const enemies = encounterCombatants(plan.encounter, content, {
     growth: alone ? content.balance.monsters.soloGrowth : 1,
     strength: [power, power],
     classLevel,
-    players: 1 + partners.length,
     groupFactor: towerGroupFactor(plan.encounter.members, plan.level, content),
   });
   return { plan, player, allies, enemies };
@@ -657,7 +685,7 @@ export function towerSides({ character, equipped, name, floor, partners = [], co
 // companions. The floor's group is towerFloor's, at its level, each
 // creature with the floor's group factor (towerGroupFactor) and the
 // System's strength of the floor (towerStrength) for its blows and its HP,
-// in the Wieża Przymierzy towerFighters times that; a mixed floor has no
+// in the Wieża Przymierzy towerHelp's times that; a mixed floor has no
 // land, so no land's trait counts. A win pays far more than a portal (the
 // author: "zmodyfikować Wieże by dawały więcej niż Portale, o wiele
 // więcej"): the XP of one fight of an exploration of rewardMinutes, the

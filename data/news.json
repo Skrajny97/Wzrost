@@ -3085,6 +3085,11 @@
       "id": "0.7.98",
       "title": "Wersja 0.7.98",
       "body": "- W Ustawieniach zmienisz imię postaci także po pierwszej, darmowej zmianie: każda następna kosztuje 100 Punktów Systemu. Nazwę konta zmienisz za darmo raz na 30 dni, a wcześniej za 100 Punktów Systemu z postaci, którą grasz.\n- Zielarstwo, Górnictwo, Rybołówstwo i Rolnictwo mają suwak czasu do 12 godzin (dotąd do 8). Na godzinę dają tyle co dotąd, więc pracę ustawisz na całą noc.\n- Jednoręki bandyta pamięta ostatnią stawkę i liczbę linii każdej postaci, więc nie trzeba ich ustawiać przy każdej wizycie.\n- Jednoręki bandyta wygrywa rzadziej: linia wygrywa mniej więcej raz na 24 zakręcenia (dotąd raz na 14), a automat oddaje średnio 77 zł ze 100 zł stawki (dotąd 88,5 zł). Tabela wygranych się nie zmienia."
+    },
+    {
+      "id": "0.7.99",
+      "title": "Wersja 0.7.99",
+      "body": "- Wieża Przymierzy jest łatwiejsza, gdy obok Ciebie walczą słabsi od Ciebie. Każdy, kto walczy obok Ciebie, wzmacnia stwory najwyżej o połowę siły piętra, a gdy ma mniejszą Moc niż Ty, odpowiednio mniej. Dotąd każdy liczył się jak równy Tobie, nawet dużo słabszy towarzysz.\n- Od 250. poziomu klasy gracze przymierza nie wzmacniają już stworów w Wieży Przymierzy dodatkowo o 25% każdy, więc z przymierzem wejdziesz tam wyżej.\n- Karta piętra w Wieży Przymierzy pokazuje, jak silne są stwory z Twoim składem."
     }
   ]
 }
