@@ -77,7 +77,7 @@ const TRIAL_HALL_TABS = ['labyrinth', 'trials'];
 // Koło Fortuny and Talia Systemu's Karty (cards.js), each opened from its
 // square on the Salon's board (casino.js), and the Karty's own pages
 // (#/osada/casino/cards/play). With none named, the board.
-const CASINO_TABS = ['lottery', 'wheel', 'cards'];
+const CASINO_TABS = ['lottery', 'wheel', 'cards', 'bandit'];
 const CARDS_PAGES = ['play', 'packs', 'deck'];
 // The Tablica zleceń's tabs (boardTabs), the first without a name in the
 // address.

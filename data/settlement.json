@@ -317,10 +317,33 @@
       "mythicRarity": "mythic",
       "mythicChance": 0.1
     },
+    "bandit": {
+      "$comment": "Jednoręki bandyta (#350; autor, 15.12.2026: „Stwórzmy też jednorękiego bandytę w Salonie Gier, na którym zamiast ikonek warzyw i owoców czy czegokolwiek będą wizerunki stworów z typowymi zasadami dla jednorękiego bandyty i względnie niską szansą na wygraną z możliwością gry wyłącznie złotem i do wygrania odpowiednio skalowanymi nagrodami złota w zależności od stawki i ustawienia jednorękiego bandyty”; zasady w src/engine/bandit.js). Trzy bębny (reels), każdy z 36 miejscami i tymi samymi wizerunkami w innej kolejności, stają każdy w losowym miejscu; okno pokazuje po trzy wizerunki bębna. Ustawienie to liczba linii (lineChoices): środkowy rząd, potem górny i dolny, potem dwie przekątne (lines: rząd na każdym bębnie, 0 to górny). Stawka na linię (stakes) do złota z godziny wypraw na poziomie postaci, zawsze co najmniej pierwsza. Trzy takie same wizerunki na linii zgarniają pays razy stawkę linii; wild (Żmij) zastępuje każdy, a trzy wildy to jego własna, najwyższa wygrana. Linia wygrywa średnio w 7,03% zakręceń (mniej więcej raz na 14) i oddaje średnio 88,5% stawki (1863: „Troszkę słabiej jeszcze niech wygrywa”, 16.12.2026; wcześniej 32 miejsca, 7,95% i 91,8%). bigWin: wygrana co najmniej tyle razy większa od całej stawki to „wielka wygrana” na ekranie.",
+      "name": "Jednoręki bandyta",
+      "symbols": [
+        { "monster": "giant-rat", "pays": 5 },
+        { "monster": "fox", "pays": 7 },
+        { "monster": "stag", "pays": 10 },
+        { "monster": "strzyga", "pays": 20 },
+        { "monster": "basilisk", "pays": 40 },
+        { "monster": "goldmane", "pays": 75 },
+        { "monster": "zmij", "pays": 250, "wild": true }
+      ],
+      "reels": [
+        ["goldmane", "fox", "basilisk", "stag", "fox", "giant-rat", "goldmane", "giant-rat", "strzyga", "stag", "zmij", "strzyga", "fox", "giant-rat", "fox", "stag", "giant-rat", "strzyga", "fox", "stag", "fox", "basilisk", "fox", "giant-rat", "zmij", "stag", "strzyga", "giant-rat", "basilisk", "giant-rat", "stag", "giant-rat", "goldmane", "stag", "strzyga", "fox"],
+        ["zmij", "fox", "strzyga", "goldmane", "stag", "giant-rat", "fox", "goldmane", "giant-rat", "strzyga", "stag", "fox", "stag", "giant-rat", "fox", "stag", "basilisk", "strzyga", "giant-rat", "fox", "stag", "zmij", "fox", "giant-rat", "fox", "giant-rat", "fox", "strzyga", "stag", "strzyga", "goldmane", "basilisk", "stag", "giant-rat", "basilisk", "giant-rat"],
+        ["stag", "giant-rat", "zmij", "giant-rat", "fox", "giant-rat", "basilisk", "stag", "strzyga", "giant-rat", "stag", "giant-rat", "stag", "goldmane", "giant-rat", "fox", "strzyga", "fox", "giant-rat", "strzyga", "stag", "strzyga", "fox", "zmij", "fox", "giant-rat", "fox", "stag", "fox", "basilisk", "fox", "strzyga", "basilisk", "goldmane", "stag", "goldmane"]
+      ],
+      "lines": [[1, 1, 1], [0, 0, 0], [2, 2, 2], [0, 1, 2], [2, 1, 0]],
+      "lineChoices": [1, 3, 5],
+      "stakes": [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000],
+      "bigWin": 20
+    },
     "show": {
-      "$comment": "Gry Salonu na ekranie (autor: „Trzeba zrobić animację jeszcze do koła fortuny wyświetlającą się na ekranie i do kupowania losu, żeby nadać temu estetyki”); grafiki z PixelLab (550.1 C, 550.2 B) w src/client/art/salon i salon-small. wheel: koło (art) pod strzałką (pointer) kręci się co najmniej turns razy przez seconds sekund, coraz wolniej, i staje na klinie wygranej albo przegranej; kliny (wedges, równe) idą na zmianę, a środek pierwszego klinu wygranej leży winAt stopni od góry obrazka, zgodnie ze wskazówkami zegara; pivot to środek koła w pikselach obrazka. lottery: los (ticket) wpada do bębna (drum), a bęben się kołysze, razem przez seconds sekund. sounds: nagrania z data/sounds.json (effects) na zakręcenie, wygraną, przegraną i los; bez nagrania gra cisza.",
+      "$comment": "Gry Salonu na ekranie (autor: „Trzeba zrobić animację jeszcze do koła fortuny wyświetlającą się na ekranie i do kupowania losu, żeby nadać temu estetyki”); grafiki z PixelLab (550.1 C, 550.2 B) w src/client/art/salon i salon-small. wheel: koło (art) pod strzałką (pointer) kręci się co najmniej turns razy przez seconds sekund, coraz wolniej, i staje na klinie wygranej albo przegranej; kliny (wedges, równe) idą na zmianę, a środek pierwszego klinu wygranej leży winAt stopni od góry obrazka, zgodnie ze wskazówkami zegara; pivot to środek koła w pikselach obrazka. lottery: los (ticket) wpada do bębna (drum), a bęben się kołysze, razem przez seconds sekund. sounds: nagrania z data/sounds.json (effects) na zakręcenie, wygraną, przegraną i los; bez nagrania gra cisza. bandit: bębny jednorękiego bandyty (#350) kręcą się w oknie automatu i stają jeden po drugim: pierwszy po seconds sekundach, każdy kolejny stagger później, każdy przewija spin wizerunków; zwieńczenie (crest), dźwignia (lever) i taca (tray) z PixelLab w src/client/art/bandit.",
       "wheel": { "art": "fortune-wheel", "pointer": "wheel-pointer", "wedges": 8, "winAt": 22.5, "pivot": [64, 65.5], "turns": 5, "seconds": 3.2 },
       "lottery": { "drum": "lottery-drum", "ticket": "lottery-ticket", "seconds": 1.9 },
+      "bandit": { "crest": "bandit-crest", "lever": "bandit-lever", "pivot": [38, 127], "hub": 98, "tray": "bandit-tray", "seconds": 1.6, "stagger": 0.45, "spin": 22 },
       "sounds": { "spin": "casino-spin", "win": "casino-win", "lose": "casino-lose", "ticket": "casino-ticket" }
     },
     "texts": {
@@ -359,7 +382,29 @@
       "lostFree": "Tym razem nic. Kolejne darmowe zakręcenie jutro.",
       "win": ["Koło wybrało ciebie! Bierz, póki szczęście patrzy.", "No proszę! Nagroda twoja.", "Takie obroty lubię najbardziej. Gratuluję!"],
       "loss": ["Koło jest dziś kapryśne. Może następnym razem.", "Blisko było. Szczęście lubi upartych.", "Tym razem stawka zostaje u mnie."],
-      "lossFree": ["Koło jest dziś kapryśne. Może jutro.", "Blisko było. Szczęście lubi upartych."]
+      "lossFree": ["Koło jest dziś kapryśne. Może jutro.", "Blisko było. Szczęście lubi upartych."],
+      "banditStake": "Stawka na linię",
+      "banditLinesLabel": "Linie",
+      "banditLinesPick": "Na ilu liniach grasz",
+      "banditLineNames": ["1 linia", "3 linie", "5 linii"],
+      "banditTotal": "razem {total} zł",
+      "banditSpin": "Zakręć ({total} zł)",
+      "banditLever": "Pociągnij za dźwignię, żeby zakręcić.",
+      "banditRuleThree": "= stawka × {pays}",
+      "banditRuleWild": "= każdy stwór",
+      "banditShort": "Brakuje złota na zakręcenie.",
+      "banditWon": "Wygrana: {win} zł.",
+      "banditBigWon": "Wielka wygrana: {win} zł!",
+      "banditPays": "Tabela wygranych",
+      "banditPaysAbout": "Za trzy takie same wizerunki na linii zgarniesz stawkę linii razy tyle, ile podaje tabela.",
+      "banditWildAbout": "{name} zastępuje każdy inny wizerunek, a trzy na jednej linii dają najwyższą wygraną.",
+      "banditAbout": "Wybierz liczbę linii i stawkę na linię, a potem pociągnij za dźwignię. Linia wygrywa, gdy od lewej do prawej leżą na niej trzy takie same wizerunki. Zakręcenie kosztuje stawkę razy liczbę linii, a wygrane ze wszystkich linii się sumują.",
+      "banditLinesAbout": "1 linia to środkowy rząd, 3 linie to wszystkie trzy rzędy, a 5 linii to jeszcze dwie przekątne.",
+      "banditOdds": "Jedna linia wygrywa w {chance}% zakręceń. Średnio automat oddaje {back} zł z każdych 100 zł stawki.",
+      "banditStakeAbout": "Najwyższa stawka na linię rośnie z poziomem postaci: to tyle złota, ile przynosi godzina wypraw na Twoim poziomie.",
+      "banditWin": ["Monety same lecą do tacy!", "Linia się zgadza! Lubię takie obroty.", "Bandyta jest dziś hojny. Bierz złoto!"],
+      "banditLoss": ["Bandyta też musi z czegoś żyć.", "Blisko było. Szczęście lubi upartych.", "Bębny są dziś kapryśne."],
+      "banditBig": ["Ależ wygrana! Co za brzęk!", "Taca pełna złota! Gratuluję!"]
     }
   },
   "trialHall": {

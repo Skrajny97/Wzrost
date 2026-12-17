@@ -17,6 +17,11 @@ import { beforeEach, describe, test } from 'node:test';
 
 import {
   bagCapacity,
+  banditHitChance,
+  banditReturn,
+  banditStakes,
+  banditWindow,
+  banditWins,
   campLevels,
   canUse,
   casinoDay,
@@ -849,5 +854,79 @@ describe('the Salon Gier through the API', () => {
     // The draw finds nothing.
     await run(today().endsAt + 30000);
     assert.deepEqual(await all('SELECT * FROM lottery_draws'), []);
+  });
+
+  // The Jednoręki bandyta (#350, bandit.test.js): a spin of `lines` lines at
+  // `stake` gold each.
+  const pull = (stake, lines, who = cookie) => call('POST', '/api/settlement/casino/bandit', { cookie: who, body: { stake, lines } });
+
+  test("the Jednoręki bandyta: the stakes per line at the character's level, 1, 3 or 5 lines; each spin takes the stake on every line and gives its winning lines' prizes", async () => {
+    await set('level = 100, gold = 0');
+    const { bandit } = await salon();
+    const stakes = banditStakes(100, content);
+    assert.deepEqual(bandit.stakes, stakes);
+    assert.deepEqual([bandit.lineChoices, bandit.lines, bandit.reels], [casino.bandit.lineChoices, casino.bandit.lines, casino.bandit.reels]);
+    assert.deepEqual(
+      bandit.symbols.map((one) => [one.monster, one.pays, one.wild]),
+      casino.bandit.symbols.map((one) => [one.monster, one.pays, one.wild === true]),
+    );
+    assert.equal(bandit.symbols.find((one) => one.wild).name, 'Żmij');
+    assert.deepEqual([bandit.hit, bandit.back], [banditHitChance(content), banditReturn(content)]);
+    // Only the character's stakes, 1, 3 or 5 lines, and the gold for the
+    // stake on every line.
+    for (const stake of [0, 15, stakes.at(-1) * 2, '10', null]) {
+      const answer = await pull(stake, 1);
+      assert.deepEqual([answer.status, answer.data.error.code], [400, 'invalid_stake'], String(stake));
+    }
+    for (const lines of [0, 2, 4, 6, '5', null]) {
+      const answer = await pull(10, lines);
+      assert.deepEqual([answer.status, answer.data.error.code], [400, 'invalid_lines'], String(lines));
+    }
+    await set('gold = 49');
+    const short = await pull(10, 5);
+    assert.deepEqual([short.status, short.data.error.code], [409, 'not_enough_gold']);
+    assert.equal((await row()).gold, 49);
+    // A hundred spins at 100 zł on each of 5 lines.
+    await set('gold = 1000000');
+    let gold = 1000000;
+    let won = 0;
+    for (let index = 0; index < 100; index += 1) {
+      const answer = await pull(100, 5);
+      assert.equal(answer.status, 200);
+      const { bandit: spin, character } = answer.data;
+      assert.deepEqual([spin.stake, spin.lines, spin.total], [100, 5, 500]);
+      assert.deepEqual(spin.wins, banditWins(banditWindow(spin.stops, content), 5, content));
+      assert.equal(
+        spin.win,
+        spin.wins.reduce((sum, line) => sum + line.pays * 100, 0),
+      );
+      gold += spin.win - 500;
+      if (spin.win > 0) won += 1;
+      assert.equal(character.gold, gold);
+    }
+    assert.equal((await row()).gold, gold);
+    assert.ok(won > 0);
+  });
+
+  test('taps at once on the Jednoręki bandyta: each spin that goes through takes its stake and gives its win once, and none takes gold without a spin', async () => {
+    await salon();
+    await set('level = 100, gold = 500');
+    const taps = await Promise.all([pull(100, 5), pull(100, 5)]);
+    assert.ok(
+      taps.every((tap) => tap.status === 200 || tap.status === 409),
+      JSON.stringify(taps.map((tap) => tap.status)),
+    );
+    const net = (done) => done.reduce((sum, tap) => sum + tap.data.bandit.win - tap.data.bandit.total, 0);
+    const first = taps.filter((tap) => tap.status === 200);
+    assert.ok(first.length >= 1);
+    assert.equal((await row()).gold, 500 + net(first));
+    // With gold for all.
+    await set('gold = 100000');
+    const more = await Promise.all([pull(10, 1), pull(20, 3), pull(50, 5), pull(100, 1)]);
+    assert.ok(
+      more.every((tap) => tap.status === 200 || tap.status === 409),
+      JSON.stringify(more.map((tap) => tap.status)),
+    );
+    assert.equal((await row()).gold, 100000 + net(more.filter((tap) => tap.status === 200)));
   });
 });
