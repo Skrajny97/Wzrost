@@ -59,8 +59,8 @@ export const teamCompanions = (companions, content) => (companions ?? []).filter
 
 // A companion in a battle, beside the character it fights for (`owner`,
 // its level and class level, companionCombatant), as slow as a duelist:
-// `tempo` times its HP, all it heals and shields counted from its own HP
-// (`realHp`, duelist).
+// `tempo` times its HP, all it heals and shields counted from that HP
+// (duelist, #414), its summons' HP from its own HP (`realHp`).
 /**
  * @param {Record<string, any>} companion
  * @param {Record<string, any>} owner

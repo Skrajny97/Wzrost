@@ -2428,6 +2428,10 @@
     "0.7.89": {
       "title": "Version 0.7.89",
       "body": "- Each Artifact rarity now has its own range of values, and the rarer the Artifact, the higher the range. A rarer Artifact of the same size and upgrade always has bigger numbers than a less rare one.\n- A new Artifact's values are drawn from its rarity's range when you get it. Artifacts you already had got their own place in the range, and none of them got weaker.\n- An Artifact's card shows its rarity's range under each value. When the Core has a gem, the card also says whether the values include it: in the Core they do, in the Cache not yet."
+    },
+    "0.7.90": {
+      "title": "Version 0.7.90",
+      "body": "- Every skill of characters, their forms and companions has been recalculated from scratch. Healing, shields and rising again count from the HP the character has in that fight, also in the Arena, where HP is several times bigger than on the card.\n- Healing starts only when it is needed: when someone is missing at least as much HP as it restores, or when someone is below half HP.\n- The traits of the Healer, Miracle Worker, Saint, Archangel and Seraph no longer make healing stronger: a skill's own numbers say how much it heals. In return, the healing of the Miracle Worker, Archangel and Seraph smites creatures harder.\n- Stance shields (Wings of Light, Six Wings, Stronghold, Cloak of Winter) last as long as the stance.\n- In the Arena, from the 20th move not only healing but also every new shield fades. A reflection gives back at most three quarters of a blow in every fight.\n- The Son of Perun's Eye of the Storm now shelters the character itself, so it takes less damage. The Titan's Wrath of the Mountain goes through most armour instead of all of it, and the Berserker's Roar heals from blows like Blood Frenzy.\n- In the System Towers the roots of the Elder Druid's Oaks of Ages slow enemies twice as much.\n- The numbers of all skills were set by simulated fights in the Arena, the Towers and on explorations, so the forms of one stage are much closer to each other. An evolution never weakens a skill."
     }
   }
 }

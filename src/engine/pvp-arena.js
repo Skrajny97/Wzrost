@@ -82,14 +82,16 @@ function curveAt(curve, level) {
 // skills and evolution as they are on its card, and nothing else: no
 // companions or potions (none are given), in no place (no place's trait).
 // The duel goes `tempo` times slower (duelTempo, 1495 A): the side has
-// that many times its HP, while all it heals, every shield and rise and
-// each summon's HP count from its HP on the card (`realHp`, combat.js), so
-// blows, effects, healing and shields alike take or give `tempo` times
-// less of it. Every form fights by the same rules: since 1271 B no form
-// has a strength of its own in duels (the author: „trzeba rozwiązać balans
-// postaci inaczej niż przez te modyfikatory na arenie”), the forms are
-// evened out by their skills and traits, which work alike everywhere. The
-// guild wars' battles (guild-wars.js) make their fighters so too.
+// that many times its HP, and all it heals, every shield and rise count
+// from that HP, as everywhere from the HP a unit has in its fight (#414,
+// the author, 16.12.2026: „te Umiejetności powinny sie skalowac wraz ze
+// skalowanym HP”), while each summon's HP is a share of its HP on the card
+// (`realHp`, combat.js; 1271 B). Every form fights by the same rules:
+// since 1271 B no form has a strength of its own in duels (the author:
+// „trzeba rozwiązać balans postaci inaczej niż przez te modyfikatory na
+// arenie”), the forms are evened out by their skills and traits, which work
+// alike everywhere. The guild wars' battles (guild-wars.js) make their
+// fighters so too.
 /**
  * @param {Fighter} fighter
  * @param {string} id
@@ -107,9 +109,11 @@ export function duelist({ character, equipped, name }, id, side, tempo, content)
 }
 
 // The players' duels' own rules for the fight (simulateFight's `duel`,
-// 1498 A): the heals fading from duel.healFade.from on and the cap of a
-// reflection (duel.reflectCap). The Arena's, its sieges' fights and the
-// guild wars' battles. duel.solo: the share of a Kleryk form's Samotność,
+// 1498 A): the heals and, since #414, the new shields fading from
+// duel.healFade.from on; a reflection's cap is every fight's since #414
+// (balance.json combat.reflectCap), duel.reflectCap only if a duel ever
+// needs its own. The Arena's, its sieges' fights and the guild wars'
+// battles. duel.solo: the share of a Kleryk form's Samotność,
 // Leczenie razi and Ciosy leczą that works against players too (a quarter,
 // 1709 A); duel.summonHp and duel.summonPower: the share of a summon's HP
 // or blows and poison in a duel, duel.summonStages: for the summoners of
@@ -117,13 +121,13 @@ export function duelist({ character, equipped, name }, id, side, tempo, content)
 // 1711 A; combat.js).
 /**
  * @param {Content} content
- * @returns {{ healFade: { from: number, perMove: number } | null, reflectCap: number | null, solo?: number, summonHp?: number, summonPower?: number, summonStages?: number }}
+ * @returns {{ healFade: { from: number, perMove: number } | null, reflectCap?: number, solo?: number, summonHp?: number, summonPower?: number, summonStages?: number }}
  */
 export function duelRules(content) {
   const { duel } = arenaRules(content);
   return {
     healFade: duel.healFade ?? null,
-    reflectCap: duel.reflectCap ?? null,
+    ...(duel.reflectCap ? { reflectCap: duel.reflectCap } : {}),
     ...(duel.solo ? { solo: duel.solo } : {}),
     ...(duel.summonHp ? { summonHp: duel.summonHp } : {}),
     ...(duel.summonPower ? { summonPower: duel.summonPower } : {}),

@@ -244,7 +244,7 @@ describe('the third evolution in the engine', () => {
     assert.equal(ready.next.fromName, 'Berserker');
     assert.equal(ready.next.description, 'Sam staje naprzeciw całej hordy i to horda się cofa. Rany tylko go rozjuszają.');
     assert.equal(ready.next.skills[0].from, 'Kruszący cios');
-    assert.equal(ready.next.skills[0].effect, 'Cios za 433% obrażeń, który pomija 85% pancerza celu. Cel ma 55% szans stracić 2 najbliższe ruchy. Trafia też wroga stojącego za celem, za 160% obrażeń.');
+    assert.equal(ready.next.skills[0].effect, 'Cios za 464% obrażeń, który pomija 85% pancerza celu. Cel ma 55% szans stracić 2 najbliższe ruchy. Trafia też wroga stojącego za celem, za 160% obrażeń.');
     assert.equal(ready.next.skills[1].from, null);
     assert.deepEqual(ready.next.growth.map((entry) => `${entry.name} ${entry.value}`), ['Siła 5', 'Witalność 4', 'Wytrzymałość 2']);
     assert.equal(ready.next.trait.name, 'Szał bez granic');
@@ -659,7 +659,9 @@ describe('the third forms in fights', () => {
     const raised = rescued.events.filter((event) => event.kind === 'heal' && /wstaje z \d+ HP/.test(event.text));
     assert.equal(raised.length, 1);
     const friend = form('horde-slayer', { only: [], id: 'a1' });
-    assert.equal(raised[0].amount, Math.round(friend.maxHp * 0.4));
+    // A share of the HP it has in that fight (the trait's revive: 0.4 until
+    // #414, 0.3 since, when it also counts from the duel's bigger HP).
+    assert.equal(raised[0].amount, Math.round(friend.maxHp * content.evolutionsById.saint.trait.params.revive));
     // Poisoned by a spider and burned by a wisp, the Święty's heal takes both off.
     const cleansed = many(12, 'uzdrowienie', (seed) => fight(seed, [form('saint', { only: ['miraculous-healing'], hpShare: 0.75 })], [sturdy('spider', 'e0'), sturdy('wisp', 'e1')])).find((result) => {
       const heal = result.events.findIndex((event) => event.skill === 'miraculous-healing');
@@ -667,7 +669,8 @@ describe('the third forms in fights', () => {
     });
     assert.ok(cleansed, 'a heal that took two effects off at once');
     const healed = cleansed.events.find((event) => event.skill === 'miraculous-healing' && event.kind === 'skill');
-    assert.match(healed.text, /Przez 5 kolejnych ruchów/);
+    // Its heal over the next moves for the skill's hotTurns (4 since #414, 5 before).
+    assert.match(healed.text, new RegExp(`Przez ${content.skillsById['miraculous-healing'].params.hotTurns} kolejn(?:y ruch|e ruchy|ych ruchów)`));
     const light = fight('swiatlo', [form('saint', { only: ['holy-light'], hpShare: 0.5 }), form('horde-slayer', { only: [], id: 'a1', hpShare: 0.5 })], [sturdy('boar', 'e0')]);
     const cast = light.events.findIndex((event) => event.skill === 'holy-light' && event.kind === 'skill');
     const heals = light.events.slice(cast).filter((event) => event.skill === 'holy-light' && event.kind === 'heal');

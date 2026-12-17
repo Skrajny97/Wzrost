@@ -3040,6 +3040,11 @@
       "id": "0.7.89",
       "title": "Wersja 0.7.89",
       "body": "- Każda rzadkość Artefaktu ma teraz swój zakres wartości, a im rzadszy Artefakt, tym wyższy zakres. Rzadszy Artefakt tej samej wielkości i z tym samym ulepszeniem ma więc zawsze większe liczby niż mniej rzadki.\n- Wartości nowego Artefaktu losują się z zakresu jego rzadkości, gdy go zdobywasz. Artefakty zdobyte wcześniej dostały swoje miejsce w zakresie i żaden nie osłabł.\n- Karta Artefaktu pokazuje pod każdą wartością zakres jego rzadkości. Gdy Rdzeń ma klejnot, karta mówi też, czy wartości są już z klejnotem: w Rdzeniu tak, w Skrytce jeszcze nie."
+    },
+    {
+      "id": "0.7.90",
+      "title": "Wersja 0.7.90",
+      "body": "- Wszystkie umiejętności postaci, ich form i towarzyszy są przeliczone od nowa. Leczenie, osłony i powstania liczą się od HP, które postać ma w danej walce, także na Arenie, gdzie HP jest kilka razy większe niż na karcie.\n- Leczenie rusza dopiero wtedy, gdy jest potrzebne: gdy komuś brakuje co najmniej tyle HP, ile ono przywraca, albo gdy ktoś ma mniej niż połowę HP.\n- Cechy Uzdrowiciela, Cudotwórcy, Świętego, Archanioła i Serafina nie wzmacniają już leczenia: ile leczy umiejętność, mówią jej własne liczby. Za to leczenie Cudotwórcy, Archanioła i Serafina mocniej razi stwory.\n- Osłony postaw (Skrzydła światłości, Sześć skrzydeł, Ostoja, Płaszcz zimy) trwają tyle, co postawa.\n- Na Arenie od 20. ruchu słabnie nie tylko leczenie, ale też każda nowa osłona. Odbicie oddaje najwyżej trzy czwarte ciosu w każdej walce.\n- Oko burzy Syna Peruna osłania teraz samą postać, więc przyjmuje ona mniej obrażeń. Gniew góry Tytana przebija większość pancerza zamiast całego, a Ryk berserkera leczy z ciosów jak Krwawy szał.\n- W Wieżach Systemu korzenie Dębów wieków Pradruida spowalniają wrogów dwa razy mocniej.\n- Liczby wszystkich umiejętności są ustawione symulacjami walk na Arenie, w Wieżach i na wyprawach, więc formy jednego etapu są dużo bliżej siebie. Ewolucja nigdy nie osłabia umiejętności."
     }
   ]
 }

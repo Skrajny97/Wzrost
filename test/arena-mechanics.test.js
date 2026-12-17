@@ -86,28 +86,37 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // Since 0.7.50 the blows and heals of all the Kleryk's skills, his
     // forms' and his class's, are ×1.1, Stos and Słup światła among them
     // (the author, 13.12.2026: „Wzmocnijmy lekko Kleryka na Arenie”;
-    // DECISIONS.md, „Kleryk mocniejszy na Arenie”).
+    // DECISIONS.md, „Kleryk mocniejszy na Arenie”). Since 0.7.90 every
+    // skill is designed anew (#414; DECISIONS.md, „Umiejętności od nowa”):
+    // by logic first, then by the simulations, on the live characters of the
+    // Arena census and on the model players, so these are the redesign's
+    // numbers. The Bastion's Niezachwiany throws back a fifth to a third of
+    // the blows taken (a reflection takes at most 75% of a blow,
+    // balance.combat.reflectCap) and holds about four times its armour
+    // instead, Gniew góry ignores part of the armour, the Mistrz Łowów's
+    // Harpun comes every 4th move and the Archanioł's Boskie uzdrowienie,
+    // healing from the HP of the fight, every 12th.
     const numbers = [
-      ['thunder-orb', 'power', [0.2096, 0.4193]],
-      ['sky-thunder', 'single', [2.034, 3]],
+      ['thunder-orb', 'power', [0.2939, 0.5879]],
+      ['sky-thunder', 'single', [2.627, 3.875]],
       ['perun-storm', 'stunChance', [0.12, 0.23]],
-      ['ball-lightning', 'power', [0.8147, 1.5612]],
-      ['unbending', 'reflect', [1.6, 2.4]],
-      ['pyre', 'single', [1.539, 3.078]],
-      ['pillar-of-light', 'single', [10.26, 19.35]],
-      ['mountain-wrath', 'single', [3.007, 5.764]],
-      ['mountain-wrath', 'armorIgnore', 1],
-      ['earth-wrath', 'single', [3.473, 7.641]],
+      ['ball-lightning', 'power', [2.434, 3.763]],
+      ['unbending', 'reflect', [0.2016, 0.3528]],
+      ['pyre', 'single', [1.465, 2.93]],
+      ['pillar-of-light', 'single', [15.26, 23.6]],
+      ['mountain-wrath', 'single', [6.338, 9.795]],
+      ['mountain-wrath', 'armorIgnore', [0.6, 0.8]],
+      ['earth-wrath', 'single', [4.981, 11.04]],
       ['earth-wrath', 'armorIgnore', 1],
-      ['glory-hurricane', 'dotPower', [0.09359, 0.1778]],
-      ['gods-hurricane', 'dotPower', [0.1686, 0.3688]],
-      ['last-harvest', 'power', [6.521, 14.4]],
-      ['oak-of-ages', 'root', [0.15, 0.28]],
-      ['blade-storm', 'power', [1.319, 1.738]],
+      ['glory-hurricane', 'dotPower', [0.1812, 0.2997]],
+      ['gods-hurricane', 'dotPower', [0.1676, 0.3338]],
+      ['last-harvest', 'power', [7.824, 14.07]],
+      ['oak-of-ages', 'root', [0.2061, 0.3187]],
+      ['blade-storm', 'power', [1.517, 1.999]],
     ];
     for (const [id, key, value] of numbers) assert.deepEqual(skill(id).params[key], value, `${id} ${key}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);
-    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [5, 2, 2, 6]);
+    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 12]);
     assert.equal(skill('divine-healing').once, undefined);
     assert.equal(content.evolutionsById.thunderer.trait.params.slow, 0.2);
     assert.deepEqual(['elder-druid', 'wilds-father'].map((id) => content.evolutionsById[id].trait.params.wisdomPower), [false, false]);
@@ -122,12 +131,21 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     }
     assert.ok(skill('pyre').effect.endsWith('każdy wróg dostaje {power%} obrażeń sakrum, a jedyny wróg {single%}.'));
     assert.ok(english.skills.pyre.effect.endsWith('every enemy takes {power%} sacred damage, and a lone enemy {single%}.'));
-    for (const id of ['mountain-wrath', 'earth-wrath']) {
-      assert.match(skill(id).effect, /bez chybień i przez cały pancerz/, id);
-      assert.match(english.skills[id].effect, /without a miss and through all armour/, id);
+    assert.match(skill('earth-wrath').effect, /bez chybień i przez cały pancerz/);
+    assert.match(english.skills['earth-wrath'].effect, /without a miss and through all armour/);
+    // Gniew góry since #414: part of the armour, more with its level.
+    assert.match(skill('mountain-wrath').effect, /bez chybień, a jednemu wrogowi \{single%\}\. Pomija przy tym \{armorIgnore%\} pancerza trafionych\./);
+    assert.match(english.skills['mountain-wrath'].effect, /without a miss, and a single enemy \{single%\}, ignoring \{armorIgnore%\} of the armour of those struck\./);
+    // Since #414 a heal goes out when it would not be wasted: someone misses
+    // at least what it gives back, or is below half HP (balance.combat.healDanger).
+    assert.match(skill('fate-reversal').effect, /^Raz na walkę, gdy komuś z drużyny brakuje co najmniej tyle HP, ile przywraca to leczenie, albo gdy ktoś ma mniej niż połowę HP,/);
+    assert.match(english.skills['fate-reversal'].effect, /^Once a fight, when someone in the party is missing at least as much HP as this heal restores, or is below half HP,/);
+    // A heal of at least half the HP at once cannot find anyone missing that
+    // much before they are below half HP, so its card says only the latter.
+    for (const id of ['renewal', 'great-renewal', 'miraculous-healing', 'divine-healing', 'breath-of-life']) {
+      assert.match(skill(id).effect, /^(Raz na walkę, gdy|Gdy) ktoś z drużyny ma mniej niż połowę HP,/, id);
+      assert.match(english.skills[id].effect, /^(Once per fight, when|When) someone in the party is below half HP,/, id);
     }
-    assert.match(skill('divine-healing').effect, /^Gdy ktoś z drużyny spadnie poniżej/);
-    assert.match(english.skills['divine-healing'].effect, /^When someone in the party falls below/);
     assert.match(content.evolutionsById.thunderer.trait.text, /traci wtedy 20% szybkości/);
     assert.match(english.evolutions.thunderer.trait.text, /loses 20% speed/);
     for (const [id, points] of [['elder-druid', 20], ['wilds-father', 15]]) {
@@ -158,22 +176,36 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     assert.equal(crowd(inquisitor), crowd(withParam(inquisitor, 'pyre', 'single', undefined)));
   });
 
-  test('the Tytan\'s and the Tarcza Świata\'s shockwave passes all armour', () => {
+  // Since #414 the Tytan's Gniew góry ignores 60–80% of the armour, more
+  // with its level: through all of it the Tytan won 65% of his duels at
+  // level 300. The Tarcza Świata's Gniew ziemi, grown from it, still passes
+  // all of it.
+  test('the Tarcza Świata\'s shockwave passes all armour, the Tytan\'s most of it', () => {
     for (const [evolutionId, wave] of [['titan', 'mountain-wrath'], ['world-shield', 'earth-wrath']]) {
       const unit = form(evolutionId, { only: [wave] });
       const blow = (armor) => fight(`fala:${wave}`, [unit], [sturdy('boar', unit.level, 'e0', { armor })], 12).events.find((event) => event.skill === wave && BLOWS.includes(event.kind)).damage;
       const bare = blow(0);
       assert.ok(bare > 0);
-      assert.equal(blow(5000), bare, evolutionId);
       // A blow that minds armour would lose much of it.
       const minded = (armor) => fight(`fala:${wave}`, [withParam(unit, wave, 'armorIgnore', undefined)], [sturdy('boar', unit.level, 'e0', { armor })], 12).events.find((event) => event.skill === wave && BLOWS.includes(event.kind)).damage;
       assert.ok(minded(5000) < 0.8 * minded(0), evolutionId);
+      const share = unit.skills.find((one) => one.id === wave).params.armorIgnore;
+      if (wave === 'earth-wrath') {
+        assert.equal(share, 1);
+        assert.equal(blow(5000), bare, evolutionId);
+      } else {
+        assert.ok(share >= 0.6 && share <= 0.8, String(share));
+        assert.ok(blow(5000) < bare && blow(5000) > minded(5000), evolutionId);
+      }
     }
   });
 
-  test('the Archanioł\'s Boskie uzdrowienie comes again whenever HP falls below its mark, at most every 6th move, not once a fight', () => {
+  // Since #414 (0.7.90) at most every 12th move, its heal from the HP of
+  // the fight: against a boar of full strength 30 levels above it the
+  // Archanioł falls before a second one, so against one a quarter as strong.
+  test('the Archanioł\'s Boskie uzdrowienie comes again whenever HP falls below its mark, at most every 12th move, not once a fight', () => {
     const archangel = form('archangel', { only: ['divine-healing'] });
-    const result = fight('uzdrowienie', [archangel], [sturdy('boar', archangel.level + 30, 'e0', { soft: false, hp: 1e7, maxHp: 1e7 })], 80);
+    const result = fight('uzdrowienie', [archangel], [sturdy('boar', archangel.level + 30, 'e0', { hp: 1e7, maxHp: 1e7 })], 120);
     const healings = result.events.filter((event) => event.actor === 'a0' && event.skill === 'divine-healing' && event.kind === 'skill');
     assert.ok(healings.length >= 2, `${healings.length} healings`);
   });

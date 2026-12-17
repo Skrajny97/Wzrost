@@ -472,7 +472,8 @@ describe('the fourth forms in fights', () => {
     const healer = fight('boskie', [form('archangel', { only: ['divine-healing'], hpShare: 0.6 })], line());
     const heal = healer.events.find((event) => event.skill === 'divine-healing' && event.kind === 'heal');
     assert.ok(heal && heal.amount > 0);
-    assert.ok(healer.events.some((event) => event.skill === 'divine-healing' && /kolejnych ruchów/.test(event.text ?? '')));
+    // „Przez 4 kolejne ruchy…” since #414 (6 moves before).
+    assert.ok(healer.events.some((event) => event.skill === 'divine-healing' && /Przez \d+ kolejn(?:y ruch|e ruchy|ych ruchów)/.test(event.text ?? '')));
   });
 
   test('Ogień niebios blinds some foes it strikes, once; Słup światła blinds every foe; Dzień gniewu falls on another foe when its target falls', () => {

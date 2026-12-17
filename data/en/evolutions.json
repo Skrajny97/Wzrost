@@ -97,8 +97,8 @@
       "weak": "Does worse in long fights.",
       "trait": {
         "name": "Caretaker",
-        "text": "Healing is 20% stronger and removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
-        "brief": "Heals more, and each heal removes one harmful effect, such as poison."
+        "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
+        "brief": "Each heal removes one harmful effect, such as poison."
       }
     },
     "inquisitor": {
@@ -266,8 +266,8 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Grace",
-        "text": "Healing is 35% stronger and removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
-        "brief": "Heals more, removes all harmful effects, and healing smites creatures."
+        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Healing removes all harmful effects and smites creatures."
       }
     },
     "grand-inquisitor": {
@@ -448,8 +448,8 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Healing 50% stronger, and once per fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
-        "brief": "Heals more, raises a fallen ally once a fight, and healing smites creatures."
+        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Raises a fallen ally once a fight, and healing smites creatures."
       }
     },
     "demon-slayer": {
@@ -534,7 +534,7 @@
       "weak": "Does worse in a long fight against one strong enemy.",
       "trait": {
         "name": "Eternal Glory",
-        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
+        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
         "brief": "Hits harder and heals with each enemy it defeats; once a fight it escapes death."
       }
     },
@@ -621,7 +621,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Roots of the World",
-        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 40% more HP and deal 40% more damage. Every 20 points of Wisdom give the summons another 1% HP. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies 15% more.",
+        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 40% more HP and deal 40% more damage. Every 20 points of Wisdom give the summons another 1% HP. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies twice as much.",
         "brief": "Has more mana, four summons fight together, and Wisdom gives them more HP."
       }
     },
@@ -633,8 +633,8 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Healing is 70% stronger, and once a fight raises a fallen member of the party: they rise with 60% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to half the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
-        "brief": "Heals more, raises a fallen ally once a fight, and overhealing becomes a shield."
+        "text": "Once a fight raises a fallen member of the party: they rise with 35% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Raises a fallen ally once a fight, and overhealing becomes a shield."
       }
     },
     "heaven-avenger": {
@@ -720,7 +720,7 @@
       "weak": "Does worse against one strong enemy.",
       "trait": {
         "name": "Divine Glory",
-        "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 50% of max HP.",
+        "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
         "brief": "Strengthens and heals the party as enemies fall; once a fight it escapes death."
       }
     },
@@ -816,8 +816,8 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Healing is 85% stronger, and once a fight raises every fallen member of the party: each rises with 75% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
-        "brief": "Heals more, raises every fallen ally once a fight, and healing smites creatures."
+        "text": "Once a fight raises every fallen member of the party: each rises with 40% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "brief": "Raises every fallen ally once a fight, and healing smites creatures."
       }
     },
     "heaven-sword": {
@@ -1029,7 +1029,7 @@
       "name": "Renewal",
       "style": "healing",
       "description": "The prayer does not end with a single word. Strength keeps returning long after it.",
-      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
+      "effect": "Once per fight, when someone in the party is below half HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
       "brief": "Once a fight, when things get dangerous, it heals the party at once and over a few moves."
     },
     "miracle": {
@@ -1067,7 +1067,7 @@
       "name": "Psalm",
       "style": "healing",
       "description": "The chant carries over the battlefield and seals wounds.",
-      "effect": "When someone in the party has less than {below%} HP: for {turns} of their own turns the character sings a psalm, and the whole party recovers {heal%} of max HP every turn.",
+      "effect": "When someone in the party is missing at least as much HP as the whole psalm restores, or is below half HP: for {turns} of their own turns the character sings a psalm, and the whole party recovers {heal%} of max HP every turn.",
       "brief": "For a few moves it sings a psalm that heals the whole party every turn."
     },
     "execution": {
@@ -1129,8 +1129,8 @@
       "name": "Berserker's Roar",
       "style": "empowerment",
       "description": "The roar carries across the battlefield. The enemies step back, and the Berserker charges forward.",
-      "effect": "For {turns} of the character's turns, enemies deal {weaken%} less damage, and the character deals {damage%} more.",
-      "brief": "For a few moves it hits harder, and enemies deal less damage."
+      "effect": "For {turns} of the character's turns, enemies deal {weaken%} less damage, and the character deals {damage%} more and heals by {lifesteal%} of the damage dealt.",
+      "brief": "For a few moves it hits harder and heals from its blows, and enemies deal less damage."
     },
     "steel-whirl": {
       "name": "Steel Whirl",
@@ -1263,14 +1263,14 @@
       "name": "Great Renewal",
       "style": "healing",
       "description": "The Miracle Worker's prayer raises the whole party from its knees. Wounds keep healing long after it.",
-      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
+      "effect": "Once per fight, when someone in the party is below half HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
       "brief": "Once a fight, when things get dangerous, it heals the party at once and long after."
     },
     "life-aura": {
       "name": "Aura of Life",
       "style": "healing",
       "description": "A warm light hovers around the Miracle Worker. Whoever stands in it regains strength with every breath.",
-      "effect": "When someone in the party has less than {below%} HP: for {turns} of the character's turns, the whole party recovers {heal%} of max HP every turn.",
+      "effect": "When someone in the party is missing at least as much HP as the whole aura restores, or is below half HP: for {turns} of the character's turns, the whole party recovers {heal%} of max HP every turn.",
       "brief": "For a few moves a warm light heals the whole party every turn."
     },
     "final-verdict": {
@@ -1382,7 +1382,7 @@
       "style": "defence",
       "description": "The Colossus takes blows that would bring down a wall. Wounds close, and the attacker falls by their own strength.",
       "effect": "Once per fight, when HP falls below {below%}, recovers {heal%} of max HP and gains {armor%} more armour for {turns} of their own turns. Meanwhile, reflects {reflect%} of the damage taken.",
-      "brief": "Once a fight, when it gets hurt, it heals wounds strongly, holds firm and reflects blows."
+      "brief": "Once a fight, when things get dangerous, it heals wounds strongly, holds firm and reflects blows."
     },
     "earthquake": {
       "name": "Earthquake",
@@ -1511,7 +1511,7 @@
       "name": "Miraculous Healing",
       "style": "healing",
       "description": "The Saint raises their hands, and the party rises from its knees stronger than before the fight.",
-      "effect": "Once per fight, when someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom, and removes harmful effects from it. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
+      "effect": "Once per fight, when someone in the party is below half HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom, and removes harmful effects from it. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
       "brief": "Once a fight, when things get dangerous, it heals and cleanses the party at once and long after."
     },
     "holy-light": {
@@ -1629,8 +1629,8 @@
       "name": "Wrath of the Mountain",
       "style": "area",
       "description": "The Titan strikes the ground with the shield like an avalanche. The earth cracks under the whole enemy line.",
-      "effect": "A blow of the shield at the ground deals every enemy {power%} damage, without a miss and through all armour, and a single enemy {single%}. Every enemy struck may lose its next turn ({stunChance%} chance).",
-      "brief": "A shield blow to the ground that hits every enemy through armour and may stun them.",
+      "effect": "A blow of the shield at the ground deals every enemy {power%} damage, without a miss, and a single enemy {single%}, ignoring {armorIgnore%} of the armour of those struck. Every enemy struck may lose its next turn ({stunChance%} chance).",
+      "brief": "A shield blow to the ground that hits every enemy, largely through armour, and may stun them.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -1776,7 +1776,7 @@
       "name": "Divine Healing",
       "style": "healing",
       "description": "The Archangel spreads their arms, and light falls on the party like rain.",
-      "effect": "When someone in the party falls below {below%} HP, heals the whole party by {heal%.1} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals each by {hot%} of max HP.",
+      "effect": "When someone in the party is below half HP, heals the whole party by {heal%.1} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals each by {hot%} of max HP.",
       "brief": "Every so often, when things get dangerous, it heals and cleanses the party at once and long after."
     },
     "wings-of-light": {
@@ -1811,7 +1811,7 @@
       "name": "Reversal of Fate",
       "style": "control",
       "description": "When the party’s fate hangs by a thread, the seer turns it over like an hourglass.",
-      "effect": "Once a fight, when someone in the party falls below {below%} HP, the character reverses fate: all enemies lose their next turn, and the whole party recovers {heal%} of max HP.",
+      "effect": "Once a fight, when someone in the party is missing at least as much HP as this heal restores, or is below half HP, the character reverses fate: all enemies lose their next turn, and the whole party recovers {heal%} of max HP.",
       "brief": "Once a fight, when things get dangerous, every enemy loses a move and the whole party heals.",
       "params": {
         "stunLabel": "dazed"
@@ -1935,8 +1935,8 @@
       "name": "Eye of the Storm",
       "style": "empowerment",
       "description": "The Son of Perun stands in the eye of the storm. A tempest rages all around, and in the middle there is calm and a steady hand.",
-      "effect": "For {turns|turn|turns|turns} the character stands in the eye of the storm: they deal {damage%} more damage, and every turn the storm strikes every enemy for {power%} lightning damage.",
-      "brief": "For a few moves it deals more damage, and a storm strikes every enemy each move."
+      "effect": "For {turns|turn|turns|turns} the character stands in the eye of the storm: they deal {damage%} more damage and take {shelter%} less, and every turn the storm strikes every enemy for {power%} lightning damage.",
+      "brief": "For a few moves it deals more damage and takes less, and a storm strikes every enemy each move."
     },
     "white-pack": {
       "name": "White Pack",
@@ -2043,7 +2043,7 @@
       "name": "Breath of Life",
       "style": "healing",
       "description": "The Seraph breathes the warmth of the sun into the party. Wounds close, and the weary rise as if the fight had only begun.",
-      "effect": "When someone in the party falls below {below%} HP, heals the whole party by {heal%} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of max HP each turn.",
+      "effect": "When someone in the party is below half HP, heals the whole party by {heal%} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of max HP each turn.",
       "brief": "Every so often, when things get dangerous, it heals and cleanses the whole party."
     },
     "fiery-sword": {

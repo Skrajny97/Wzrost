@@ -194,10 +194,11 @@ describe("the Arena's rules", () => {
   });
 
   test('in a duel the heals fade from the 20th move on and are gone from the 70th (1498 A)', () => {
-    // A side that heals a share of its card's HP at each of its moves (a
-    // spring's `regen`), far from full, against a boar that cannot fall.
+    // A side that heals a share of its HP at each of its moves (a spring's
+    // `regen`), far from full, against a boar that cannot fall. Since #414
+    // the share is of the HP the side has in the fight.
     const card = playerCombatant(fighter('warrior', 40, 'Ala'), content);
-    const unit = { ...card, skills: [], maxHp: 1e7, hp: 5e6, realHp: 1000, regen: 0.1 };
+    const unit = { ...card, skills: [], maxHp: 1e6, hp: 5e5, regen: 0.0001 };
     const heals = (duel) => {
       const boar = { ...monsterCombatant({ monsterId: 'boar', level: 40, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
       const { events } = simulateFight({ allies: [{ ...unit }], enemies: [boar], rng: createRng('heal-fade'), content, record: true, maxActions: 100, duel });
@@ -219,23 +220,24 @@ describe("the Arena's rules", () => {
     assert.ok(faded.length >= 30);
   });
 
-  test('in a duel a reflection gives back at most three quarters of the blow (1498 A, 1710 A)', () => {
+  test('a reflection gives back at most three quarters of the blow, in a duel and in every other fight (1498 A, 1710 A, #414)', () => {
     const card = playerCombatant(fighter('warrior', 100, 'Ala'), content);
     const backs = (unit, duel) => {
       const boar = { ...monsterCombatant({ monsterId: 'boar', level: 100, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
       const { events } = simulateFight({ allies: [unit], enemies: [boar], rng: createRng('reflect-cap'), content, record: true, maxActions: 20, duel });
       return events.flatMap((event, index) => (event.kind === 'reflect' ? [{ back: event.damage, blow: events.slice(0, index).findLast((one) => (one.kind === 'hit' || one.kind === 'crit') && one.actor === 'e0') }] : []));
     };
-    // Thorns that give back twice the blow. (A shield's own retort, the
-    // Serafin's and the Archanioł's, stays whole: combat.js, throwBack.)
+    // Thorns that would give back twice the blow. Since #414 the cap is
+    // every fight's (balance.json combat.reflectCap), a shield's retort
+    // included (the Serafin's and the Archanioł's wings, combat.js).
     const thorny = { ...card, skills: [], maxHp: 1e9, hp: 1e9, feat: { thorns: 2 } };
-    const free = backs({ ...thorny }, null);
-    assert.ok(free.length > 0);
-    for (const { back, blow } of free) assert.equal(back, blow.damage * 2);
-    const capped = backs({ ...thorny }, duelRules(content));
-    assert.ok(capped.length > 0);
-    assert.equal(content.settlement.arena.duel.reflectCap, 0.75);
-    for (const { back, blow } of capped) assert.equal(back, Math.round(blow.damage * 0.75));
+    assert.equal(content.balance.combat.reflectCap, 0.75);
+    assert.equal(content.settlement.arena.duel.reflectCap, undefined);
+    for (const duel of [null, duelRules(content)]) {
+      const capped = backs({ ...thorny }, duel);
+      assert.ok(capped.length > 0);
+      for (const { back, blow } of capped) assert.equal(back, Math.round(blow.damage * 0.75));
+    }
   });
 
   test("in a duel magic strikes as hard as anywhere else, against the armour items' whole Odporność na magię (the author, 9.12.2026)", () => {
@@ -245,7 +247,7 @@ describe("the Arena's rules", () => {
     // teraz”. Since 0.6.79 the duels' rules are the fading heals and the
     // reflection's cap alone.
     assert.equal(content.settlement.arena.duel.magicScale, undefined);
-    assert.deepEqual(Object.keys(duelRules(content)).sort(), ['healFade', 'reflectCap', 'solo', 'summonPower', 'summonStages']);
+    assert.deepEqual(Object.keys(duelRules(content)).sort(), ['healFade', 'solo', 'summonPower', 'summonStages']);
     const blows = (classId, duel) => {
       const unit = { ...playerCombatant(fighter(classId, 100, 'Ala'), content), skills: [], maxHp: 1e9, hp: 1e9 };
       const boar = { ...monsterCombatant({ monsterId: 'boar', level: 100, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };

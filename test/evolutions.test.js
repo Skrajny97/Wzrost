@@ -170,7 +170,7 @@ describe('class evolutions in fights', () => {
     assert.ok(meanwhile.some((event) => event.kind === 'hit' && event.actor === 'a0' && event.skill === 'elemental-summon'));
   });
 
-  test('934 A: the elemental is called out of mana, half of the maximum (a quarter twice since 20.11.2026), and has 64% of the maximum mana as its HP (40% until 2.12.2026, 45% until the forms\' own multipliers of 8.12.2026, 54% until Zręczność\'s armour pierce of 9.12.2026)', () => {
+  test('934 A: the elemental is called out of mana, half of the maximum (a quarter twice since 20.11.2026), and has 59% of the maximum mana as its HP (40% until 2.12.2026, 45% until the forms\' own multipliers of 8.12.2026, 54% until Zręczność\'s armour pierce of 9.12.2026, 64% until the skills redesign of 17.12.2026)', () => {
     const arcanist = evolved('arcanist', { only: ['elemental-summon'] });
     const skill = arcanist.skills.find((one) => one.id === 'elemental-summon');
     // Its data's quarter, times manaCost.manaShareFactor (2).
@@ -178,16 +178,16 @@ describe('class evolutions in fights', () => {
     assert.equal(skill.mana, Math.round(arcanist.maxMana * 0.5));
     const result = fight('przywołanie z many', [arcanist], [sturdy('wolf', 58, 'e0')]);
     const up = result.events.find((event) => event.kind === 'summon' && event.state === 'up');
-    assert.equal(up.summonHp, Math.round(arcanist.maxMana * 0.6426));
+    assert.equal(up.summonHp, Math.round(arcanist.maxMana * 0.5923));
     // More Wisdom, more mana: a sturdier elemental, the HP of the summoner
     // aside.
     const wiser = { ...arcanist, maxMana: arcanist.maxMana * 2, mana: arcanist.maxMana * 2 };
     const upWiser = fight('przywołanie z many', [wiser], [sturdy('wolf', 58, 'e0')]).events.find((event) => event.kind === 'summon' && event.state === 'up');
-    assert.equal(upWiser.summonHp, Math.round(arcanist.maxMana * 2 * 0.6426));
+    assert.equal(upWiser.summonHp, Math.round(arcanist.maxMana * 2 * 0.5923));
     // The card: its cost as a share of the maximum mana.
     const card = skillView(content.skillsById['elemental-summon'], 30, content);
     assert.equal(card.cost, 'Koszt: 50% maks. many, najwyżej co 8. ruch.');
-    assert.match(card.effect, /z HP równym 64% jej maks\. many/);
+    assert.match(card.effect, /z HP równym 59% jej maks\. many/);
   });
 
   test('a challenge draws every foe\'s blow to the challenger, who throws a share of each back', () => {
@@ -220,7 +220,7 @@ describe('class evolutions in fights', () => {
     assert.ok(gladiator.events.some((event) => event.kind === 'effect' && event.effect === 'Krwawienie'));
   });
 
-  test('Riposta raises the dodge by 15 percentage points for the whole fight', () => {
+  test('Riposta raises the dodge by 13 percentage points for the whole fight (15 until the skills redesign of 17.12.2026)', () => {
     // The share of the wolf's blows at the gladiator that miss, over a few fights.
     const missed = (only) => {
       let dodges = 0;
@@ -236,7 +236,7 @@ describe('class evolutions in fights', () => {
     };
     assert.ok(missed(['riposte']) - missed([]) > 0.08);
     const start = fight('riposta-tekst', [evolved('gladiator', { only: ['riposte'] })], [sturdy('wolf', 58, 'e0')]).events.find((event) => event.kind === 'skill' && event.skill === 'riposte');
-    assert.match(start.text, /unik rośnie o 15 pkt proc\./);
+    assert.match(start.text, /unik rośnie o 13 pkt proc\./);
   });
 
   test('Zimna krew makes the first blow that lands critical; a mark of death strikes its echo', () => {
