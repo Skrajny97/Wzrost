@@ -801,6 +801,83 @@ console.log(`\n=== 5. Te same postacie w każdej formie swojej klasy (punkty roz
 const swapsNow = swapTable(classOrder);
 printSwaps(swapsNow, classOrder);
 console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(swapsNow), 1)} (etapy z co najmniej 3 postaciami)`);
+
+// --- Part 5c (TUNE=1 with PROPOSAL=1): the proposal's skills tuned here ---
+
+// #414: the simulations tuned the proposal's skills on model players, whose
+// duels part 5 found too unlike these characters' (17.12.2026: a form of a
+// stage up to 14 points off its stage's middle here, the game's own 3.7).
+// So the same characters in each form of their class, against the same
+// rivals as in part 5, tune it further: each round moves the skills of a
+// form whose score is more than 2 points off the middle of its stage's forms
+// (a class's stage with at least TUNE_LEAST characters) by one scale on all
+// its skills' numbers (the knobs of tools/proposals/skills-knobs.mjs, with
+// its caps, its floors and its ladder: an evolution never weakens a skill),
+// as much as the gap, at most 12% a round. The forms of the stages with
+// fewer characters keep the proposal's numbers but for the ladder. The best
+// round's scales are printed (SKALE) to be baked into the proposal; the
+// repository is public, so nothing but the scales and shares of groups.
+const TUNE_LEAST = 5;
+if (PROPOSAL && process.env.TUNE === '1') {
+  const { readFileSync } = await import('node:fs');
+  const { apply } = await import('./proposals/skills-knobs.mjs');
+  const game = process.env.REFERENCE;
+  const reference = { evolutions: JSON.parse(readFileSync(`${game}/data/evolutions.json`, 'utf8')), skills: JSON.parse(readFileSync(`${game}/data/skills.json`, 'utf8')) };
+  const rounds = Number(process.env.TUNE_ROUNDS ?? 12);
+  const scale = {};
+  const knobsOf = (scales) => {
+    const knobs = {};
+    for (const skill of raw.evolutions.skills) {
+      const s = scales[skill.evolution] ?? 1;
+      if (s !== 1) knobs[skill.id] = { A: [s, s], B: [s, s], C: [s, s] };
+    }
+    for (const [form, s] of Object.entries(scales)) if (s !== 1) knobs[`trait:${form}`] = { B: [s, s] };
+    return knobs;
+  };
+  const sharesOf = (perClassBand) =>
+    classOrder
+      .map((classId) => {
+        let score = 0;
+        let n = 0;
+        for (const [key, one] of perClassBand) {
+          if (!key.startsWith(`${classId}@`)) continue;
+          score += one.score;
+          n += one.n;
+        }
+        return `${className[classId]} ${pct(score, n)}`;
+      })
+      .join(', ');
+  console.log(`\n=== 5c. Strojenie umiejętności propozycji na tych postaciach (${rounds} rund, etapy z co najmniej ${TUNE_LEAST} postaciami; ${seconds()} od startu) ===`);
+  let best = null;
+  for (let r = 0; r <= rounds; r++) {
+    const { data, raised } = apply(raw, knobsOf(scale), reference);
+    const tuned = engine.buildContent(data);
+    const swaps = swapTable(classOrder, tuned);
+    const spreadNow = stageSpread(swaps);
+    const moved = Object.values(scale).filter((s) => Math.abs(s - 1) > 0.005).length;
+    console.log(`  runda ${r}: formy etapu średnio od środka ${pct(spreadNow, 1)}; form ze zmienioną skalą ${moved}, liczb podniesionych przez drabinkę ${raised.length} (${seconds()} od startu)`);
+    if (!best || spreadNow < best.spread) best = { spread: spreadNow, round: r, swaps, content: tuned, scale: { ...scale } };
+    if (r === rounds) break;
+    for (const one of swaps.values()) {
+      if (one.n < TUNE_LEAST) continue;
+      const scores = [...one.byPath.values()].map((sums) => [sums.form, sums.score / sums.n]);
+      if (scores.length < 2) continue;
+      const mean = scores.reduce((total, [, score]) => total + score, 0) / scores.length;
+      for (const [form, score] of scores) {
+        const gap = score - mean;
+        const step = Math.max(-0.12, Math.min(0.12, -Math.sign(gap) * Math.max(0, Math.abs(gap) - 0.02)));
+        scale[form] = Math.max(0.5, Math.min(2, (scale[form] ?? 1) * Math.exp(step)));
+      }
+    }
+  }
+  console.log(`\n  najlepsza runda ${best.round}: formy etapu średnio od środka ${pct(best.spread, 1)} (przed strojeniem ${pct(stageSpread(swapsNow), 1)})`);
+  printSwaps(best.swaps, classOrder);
+  const scaled = Object.entries(best.scale).filter(([, s]) => Math.abs(s - 1) > 0.005);
+  console.log(`  skale form: ${scaled.map(([form, s]) => `${formName[form] ?? form} ×${s.toFixed(2)}`).join(', ') || '-'}`);
+  const after = round(best.content);
+  console.log(`  pary jak w części 2 po strojeniu: ${spread(after.perForm)}; klasy: ${sharesOf(after.perClassBand)} (przed strojeniem: ${spread(now.perForm)}; klasy: ${sharesOf(now.perClassBand)})`);
+  console.log(`SKALE ${JSON.stringify(Object.fromEntries(scaled.map(([form, s]) => [form, Number(s.toPrecision(6))])))}`);
+}
 if (PROPOSAL) process.exit(0);
 
 // --- Part 5b: the weak forms one by one ---
