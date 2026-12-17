@@ -3386,6 +3386,23 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Chody Towarzyszy od nowa, z pustymi dłońmi (2186 B, 17.12.2026)
+
+Wybór 2186 B: chody siedmiu Towarzyszy rysuję od nowa, żeby wyglądały jak ich portrety i jeźdźcy. W starych chodach Łuczniczka szła bez kaptura (na portrecie i u jeźdźca ma go na głowie), Łucznik miał białe futro zamiast szarobrązowego kaptura opuszczonego na ramiona, Kleryczka czerwoną spódnicę zamiast ciemnobrązowej, Kleryk łysą głowę zamiast pełnych siwych włosów, Czarodziejka rdzawą suknię zamiast kremowej, Cień powiewający szal zamiast obcisłego kaptura wokół szyi, a Mag dłuższą brodę niż krótka broda z portretu.
+
+1. **Nowe klatki startowe** (`art/references/walks/start/companion-*.png`) rysuje PixelLab z portretów Towarzyszy i szarego manekina; opisy postaci w `art/prompts.json` i `art/walks.json` mówią to, co widać na portretach.
+2. **Puste dłonie.** W 14 pierwszych szkicach animacji (po dwa na Towarzysza) łuki, laski i sztylet przeskakiwały między dłońmi albo znikały w części klatek, tak jak łuk w starym chodzie Łuczniczki. Chody Towarzyszy idą więc za zasadą przyjętych chodów trzecich form: puste dłonie, łuk z kołczanem na plecach, a laski i sztylet zostają na portretach i w walce. Klatki startowe z pustymi dłońmi powstają z bocznych klatek z łukiem albo laską, portretów i manekina.
+3. **Do gry** chody trafiają dopiero po akceptacji filmów na stronie ocen.
+
+## Na później: po #418 rzadsze przedmioty częściej i wyższe progi Rzemiosła (17.12.2026)
+
+Autor: „gdy zrobisz już 418 to zwiększysz trochę drop przedmiotów ekwipowalnycy rzadszych z wypraw i Wież a zwiększysz poziomy na jakie trzeba wbić Rzemiosło by robić konkretnej rzadkości przedmioty, tak by nowa rzadkość była z początku szybciej zdobywana ale boska nawet na 120 albo 140 poziomie Rzemiosła. Dodatkowo zwiększysz poziomy od których można tworzyć zwoje utrwalenia i ochronne na odpowiednio 20 i 40 poziom Rzemiosła”.
+
+1. **Kiedy:** zaraz po #418 (przedmioty przypisane do postaci).
+2. **Wyprawy i Wieże** dają trochę częściej rzadsze przedmioty do założenia.
+3. **Progi Rzemiosła dla rzadkości** rosną: kolejne rzadkości przychodzą z początku szybko, a boska dopiero około 120.–140. poziomu Rzemiosła.
+4. **Zwoje:** zwoje utrwalenia od 20., a ochronne od 40. poziomu Rzemiosła.
+
 ## Podgląd „Co możesz…” w każdej Profesji (#445, 17.12.2026, od 0.8.1)
 
 Autor: „Trzeba stworzyć możliwość przeglądania listy dostępnych do stworzenia przedmiotów itd. wszystkie Profesje żeby pokazywało co może dany gracz robić, bez możliwości ich robienia”. Wybór 445 A: w każdej Profesji karta tylko do oglądania, z pełnymi listami, poziomami i składnikami, widoczna zawsze, także gdy postać jest zajęta. Makiety na stronie ocen: 2185.
