@@ -1,0 +1,15 @@
+{
+  "id": "cat-trot",
+  "payload": {
+    "first_frame": "art/references/pets/cat-trot.png",
+    "action": "trotting at a steady pace in place, seen from the side and facing right, the four legs with their white paws moving in a smooth seamless trot loop, the long tail held up high and swaying gently with its curled tip, the head steady, the face, the green eye, the pink ears and the white muzzle the same in every frame, the white chest staying in the same place in every frame, the black body solid in every frame",
+    "frame_count": 8,
+    "seed": 1424263644,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.014957941042052374
+  },
+  "frames": 9
+}
