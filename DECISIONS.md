@@ -3386,6 +3386,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Chowańce Kot i Pies (#406, 2102–2103, 17.12.2026, od 0.7.91)
+
+Autor 16.12.2026: „kolejne zadanie w kolejce to będzie stworzenie kolejnych dwóch chowańców - kota i psa”. Oba przyjęte na stronie ocen 17.12.2026 bez uwag (2102, 2103).
+
+1. **W Sklepie Systemu** za 1000 PS, jak Popielica i Mchowiec: „Chowaniec: Kot” (`cat`): „Czarny kot w białych skarpetkach biegnie przy postaci w scenie Walki, a na portrecie siedzi u jej stóp.” i „Chowaniec: Pies” (`dog`): „Wierny brązowy pies w czerwonej obroży biegnie przy postaci w scenie Walki, a na portrecie siedzi u jej stóp.” Po angielsku „Familiar: Cat” i „Familiar: Dog” (`data/en/cosmetics.json`).
+2. **Rysunek z PixelLab.** Klatki startowe biegu i siedzenia narysował Pro Flash (`art/prompts.json`, `art/references/pets/cat-trot.png` i `dog-trot.png`, `art/references/pets/portrait/cat-sit.png` i `dog-sit.png`), a ruch PixelLab z opisów w `art/pets.json`. Bieg to 8 klatek po 64 px, 8 na sekundę (`src/client/art/pets/cat-trot.png`, `dog-trot.png`), siedzenie na portrecie 8 klatek po 32 px (`cat-portrait.png`, `dog-portrait.png`).
+3. **Ta sama głowa psa w każdej klatce.** PixelLab w każdej animacji biegu psa zmieniał między klatkami otwarty pysk, język i oko, więc w każdą klatkę biegu jest wklejona głowa z klatki startowej, o piksel niżej tam, gdzie pies opada w kłusie (`tools/pet-head-paste.py`).
+4. **Miejsce.** W scenie Walki oba biegną przed postacią tam, gdzie Lis (przednia krawędź, x −36, dół −10; w czasie jazdy x −14), a na portrecie siedzą u stóp postaci (x 66, y 98).
+
 ## Umiejętności od nowa: najpierw logika, potem symulacje (#414, #358, 17.12.2026, od 0.7.90)
 
 Autor o przeglądzie umiejętności z 0.7.88 (strona ocen, 16.12.2026): „konstrukcja umiejetnosci jest tragiczna jesli trzeba takie fikołki robić” (2096), „to nie może być tak liczone, bo te Umiejętności powinny sie skalowac wraz ze skalowanym HP, absurdalnie to jest zrobione wszystko” (2097), „te umiejetnosci wszystkie pelen przeglad masz zrobic i nawet je od nowa stworzyć najpierw na logike spróbować a pozniej symulacjami uzyskać balans” i „WSZYSTKIE” (2098). O ewolucjach form (1860): „To nie mają być mnożniki jakieś tylko inne wartości i sposób działania jeśli trzeba Umiejętności” oraz „mowilem Ci ze Archanielica wygrała z Niebiańskim Łucznikiem”. Dalej: „tyczy sie wszystkich umiejetnosci takze tych towarzyszy bo tam podobne bledy są i leczenie marnowane” i „to Niebiański Łucznik był bez szans z Archaniołem” (17.12.2026). Całość na stronie ocen: 2100.

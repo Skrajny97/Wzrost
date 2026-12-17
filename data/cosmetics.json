@@ -232,6 +232,32 @@
       }
     },
     {
+      "id": "cat",
+      "kind": "pet",
+      "name": "Chowaniec: Kot",
+      "description": "Czarny kot w białych skarpetkach biegnie przy postaci w scenie Walki, a na portrecie siedzi u jej stóp.",
+      "price": 1000,
+      "pet": {
+        "walk": { "file": "art/pets/cat-trot.png", "size": 64, "frames": 8, "fps": 8 },
+        "foot": { "edge": "front", "x": -36, "bottom": -10 },
+        "ride": { "edge": "front", "x": -14, "bottom": -10 },
+        "portrait": { "file": "art/pets/cat-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 66, "y": 98 }
+      }
+    },
+    {
+      "id": "dog",
+      "kind": "pet",
+      "name": "Chowaniec: Pies",
+      "description": "Wierny brązowy pies w czerwonej obroży biegnie przy postaci w scenie Walki, a na portrecie siedzi u jej stóp.",
+      "price": 1000,
+      "pet": {
+        "walk": { "file": "art/pets/dog-trot.png", "size": 64, "frames": 8, "fps": 8 },
+        "foot": { "edge": "front", "x": -36, "bottom": -10 },
+        "ride": { "edge": "front", "x": -14, "bottom": -10 },
+        "portrait": { "file": "art/pets/dog-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 66, "y": 98 }
+      }
+    },
+    {
       "id": "snowman",
       "kind": "pet",
       "name": "Chowaniec: Bałwanek",

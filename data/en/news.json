@@ -2432,6 +2432,10 @@
     "0.7.90": {
       "title": "Version 0.7.90",
       "body": "- Every skill of characters, their forms and companions has been recalculated from scratch. Healing, shields and rising again count from the HP the character has in that fight, also in the Arena, where HP is several times bigger than on the card.\n- Healing starts only when it is needed: when someone is missing at least as much HP as it restores, or when someone is below half HP.\n- The traits of the Healer, Miracle Worker, Saint, Archangel and Seraph no longer make healing stronger: a skill's own numbers say how much it heals. In return, the healing of the Miracle Worker, Archangel and Seraph smites creatures harder.\n- Stance shields (Wings of Light, Six Wings, Stronghold, Cloak of Winter) last as long as the stance.\n- In the Arena, from the 20th move not only healing but also every new shield fades. A reflection gives back at most three quarters of a blow in every fight.\n- The Son of Perun's Eye of the Storm now shelters the character itself, so it takes less damage. The Titan's Wrath of the Mountain goes through most armour instead of all of it, and the Berserker's Roar heals from blows like Blood Frenzy.\n- In the System Towers the roots of the Elder Druid's Oaks of Ages slow enemies twice as much.\n- The numbers of all skills were set by simulated fights in the Arena, the Towers and on explorations, so the forms of one stage are much closer to each other. An evolution never weakens a skill."
+    },
+    "0.7.91": {
+      "title": "Version 0.7.91",
+      "body": "- Two new familiars are in the System Shop, each for 1000 System Points: the Cat and the Dog. A black cat in white socks and a brown dog in a red collar run beside your character in the Combat scene, and on the portrait they sit at their feet."
     }
   }
 }

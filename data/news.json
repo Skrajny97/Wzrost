@@ -3045,6 +3045,11 @@
       "id": "0.7.90",
       "title": "Wersja 0.7.90",
       "body": "- Wszystkie umiejętności postaci, ich form i towarzyszy są przeliczone od nowa. Leczenie, osłony i powstania liczą się od HP, które postać ma w danej walce, także na Arenie, gdzie HP jest kilka razy większe niż na karcie.\n- Leczenie rusza dopiero wtedy, gdy jest potrzebne: gdy komuś brakuje co najmniej tyle HP, ile ono przywraca, albo gdy ktoś ma mniej niż połowę HP.\n- Cechy Uzdrowiciela, Cudotwórcy, Świętego, Archanioła i Serafina nie wzmacniają już leczenia: ile leczy umiejętność, mówią jej własne liczby. Za to leczenie Cudotwórcy, Archanioła i Serafina mocniej razi stwory.\n- Osłony postaw (Skrzydła światłości, Sześć skrzydeł, Ostoja, Płaszcz zimy) trwają tyle, co postawa.\n- Na Arenie od 20. ruchu słabnie nie tylko leczenie, ale też każda nowa osłona. Odbicie oddaje najwyżej trzy czwarte ciosu w każdej walce.\n- Oko burzy Syna Peruna osłania teraz samą postać, więc przyjmuje ona mniej obrażeń. Gniew góry Tytana przebija większość pancerza zamiast całego, a Ryk berserkera leczy z ciosów jak Krwawy szał.\n- W Wieżach Systemu korzenie Dębów wieków Pradruida spowalniają wrogów dwa razy mocniej.\n- Liczby wszystkich umiejętności są ustawione symulacjami walk na Arenie, w Wieżach i na wyprawach, więc formy jednego etapu są dużo bliżej siebie. Ewolucja nigdy nie osłabia umiejętności."
+    },
+    {
+      "id": "0.7.91",
+      "title": "Wersja 0.7.91",
+      "body": "- W Sklepie Systemu są dwa nowe chowańce, każdy za 1000 Punktów Systemu: Kot i Pies. Czarny kot w białych skarpetkach i brązowy pies w czerwonej obroży biegną przy Twojej postaci w scenie Walki, a na portrecie siedzą u jej stóp."
     }
   ]
 }
