@@ -2452,6 +2452,10 @@
     "0.7.95": {
       "title": "Version 0.7.95",
       "body": "- The remaining riders are drawn anew too, the same way as in version 0.7.92: 17 more character looks, among them the Colossus, the Druid, the Lich and the Godslayer. They sit strictly side-on, one leg down the side of the mount, and are the same size as the rest.\n- 26 riders from versions 0.7.92 and 0.7.93 have their faces, eyes, hair and glows fixed.\n- On the reindeer all the new riders hold reins of their own, and your character's skin tone shows on them too."
+    },
+    "0.7.96": {
+      "title": "Version 0.7.96",
+      "body": "- A One-Armed Bandit stands in the Games Parlour. Its three reels spin pictures of seven creatures from the game. Choose 1, 3 or 5 lines and a stake per line, then pull the lever.\n- A line wins when it shows three pictures of one creature from left to right. For a win you take the stake per line times the multiplier: Rat ×5, Fox ×7, Stag ×10, Shriekwing ×20, Basilisk ×40, Goldmane ×75, and three Wyrms ×250. The Wyrm stands for any other picture.\n- You play with gold only. The stake per line runs from 10 gold up to the gold an hour of exploring brings at your level. The short rules stand under the machine, and the full ones are under “How does it work?”."
     }
   }
 }

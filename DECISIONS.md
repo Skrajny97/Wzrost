@@ -3788,7 +3788,7 @@ Autor przyjął 16.12.2026 zakładkę Trofea w Encyklopedii z ikonami w Bestiari
 2. **Teren Bractw** dostanie miejsce, w którym da się dodatkowo polować na trofea. Premia dla całej rodziny według liczby jej trofeów (1871 B) wróci jako pomysł dopiero po zbudowaniu modułu.
 3. **Kod** czeka na gałęzi `trophies-343`. Przed wdrożeniem trzeba z niej usunąć Ścianę trofeów, a opis Sali i jej następnego poziomu przepisać pod premię z 1871 A, bez ściany.
 
-## Jednoręki bandyta w Salonie Gier (#350, 16.12.2026)
+## Jednoręki bandyta w Salonie Gier (#350, 16.12.2026, od 0.7.96)
 
 Autor: „Stwórzmy też jednorękiego bandytę w Salonie Gier, na którym zamiast ikonek warzyw i owoców czy czegokolwiek będą wizerunki stworów z typowymi zasadami dla jednorękiego bandyty i względnie niską szansą na wygraną z możliwością gry wyłącznie złotem i do wygrania odpowiednio skalowanymi nagrodami złota w zależności od stawki i ustawienia jednorękiego bandyty. Trzeba będzie zrobić też odpowiednie animacje do tego. Najlepiej żebyś je chyba robił ręcznie, albo kodem albo w formie .mp4 zobaczysz jak lepiej” (15.12.2026). To nowy ekran, więc najpierw były makiety i nagranie na stronie ocen (1861–1863). Autor przyjął wygląd automatu (1861), ale odrzucił ekran: „Super ale niepotrzebnie ten ekran jest tak rozjechany że trzeba scrollować, można by kręcić klikając wajchę” (1862), i szansę: „Troszkę słabiej jeszcze niech wygrywa” (1863). Stąd zwarty ekran, na którym kręci się dźwignią (punkt 7), i rzadsze wygrane (punkt 4). Nowe makiety i nagranie: 2104–2106.
 
@@ -3807,7 +3807,7 @@ Autor: „Stwórzmy też jednorękiego bandytę w Salonie Gier, na którym zamia
     - Pod automatem, nad „Linie” i „Stawka na linię”, stoją dwie tabliczki z zasadami w skrócie: trzy wizerunki Szczura „= stawka × 5” i wizerunek Żmija „= każdy stwór”. Pełne zasady zostają pod „Jak to działa?”.
     - Bez cyfr automat jest węższy w stosunku do wysokości (wysokość to ok. 1,46 szerokości). Na telefonie ma najmniej 176 px szerokości i razem z tabliczkami nadal mieści się bez przewijania od 360 × 780 px wzwyż.
     - Słowa Szczęsnego po zakręceniu są krótkie, najwyżej 40 znaków (`maxLength` w schemacie), żeby razem z wygraną mieściły się pod automatem w dwóch wierszach i nie chowały pod dolnym paskiem telefonu.
-    - Linie zostają poziome (3) i na skos (2), jak w prawdziwym jednorękim bandycie. Czy dodać linie pionowe, rozstrzyga autor (2184).
+    - Linie zostają poziome (3) i na skos (2), jak w prawdziwym jednorękim bandycie, bez pionowych: autor wybrał 5 linii (2184 A, 17.12.2026), a film z zasadami pod automatem przyjął (2183).
 
 ## Profesje jako plansza kwadratów (#375, 15.12.2026, od 0.7.76)
 
