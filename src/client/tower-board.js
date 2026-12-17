@@ -110,10 +110,11 @@ export function mountTowerBoard(container, { navigate, heading }) {
   // Przymierze beside it, and companions who could go instead (`alone`).
   const choosing = () => Boolean(tower().alone);
   const wayNow = () => (choosing() ? way : 'party');
-  // Those who go in the way chosen, and why they may not (`missing`).
+  // Those who go in the way chosen, how many times stronger they make the
+  // creatures (`help`, #435) and why they may not go in (`missing`).
   const climb = () => {
     const own = tower();
-    return wayNow() === 'companions' ? { partners: [], companions: own.alone.companions, missing: own.alone.missing } : own;
+    return wayNow() === 'companions' ? { partners: [], companions: own.alone.companions, help: own.alone.help, missing: own.alone.missing } : own;
   };
   const chanceKey = () => `${tower().id}:${wayNow()}:${tower().top}`;
   const startOf = (floor) => Math.floor((floor - 1) / CHUNK) * CHUNK + 1;
@@ -501,14 +502,21 @@ export function mountTowerBoard(container, { navigate, heading }) {
     ];
   }
 
-  // The System's strength on a floor: in the Wieża Przymierzy (two or three
-  // fighters, the character counted) towerFighters times the floor's, with
-  // two and with three of them (1400 B), as the fight takes it.
+  // The System's strength on a floor, and in the Wieża Przymierzy how each
+  // helper adds to it (perFighter by its share of the character's Moc,
+  // towerHelp in the engine, #435) and what it comes to with those who go
+  // in the way chosen, as the fight takes it.
   function strengthText(strength) {
-    const [least, most] = tower().size ?? [1, 1];
-    const times = (fighters) => formatDecimal(strength * (1 + view.perFighter * (fighters - 1)));
-    if (least === 2 && most === 3) return t('Gdy walczycie we dwoje, System wzmacnia tu stwory ×{two}, a gdy we troje ×{three}.', { two: times(2), three: times(3) });
-    return t('System wzmacnia tu stwory ×{strength}.', { strength: formatDecimal(strength) });
+    const base = t('System wzmacnia tu stwory ×{strength}.', { strength: formatDecimal(strength) });
+    if ((tower().size ?? [1, 1])[1] === 1) return base;
+    const going = climb();
+    return [
+      base,
+      t('Każdy, kto walczy obok Ciebie, dokłada do tego najwyżej {share}%, a gdy ma mniejszą Moc niż Ty, odpowiednio mniej.', { share: formatNumber(Math.round(view.perFighter * 100)) }),
+      !going.missing && going.help > 1 && t('Z Twoim składem: ×{now}.', { now: formatDecimal(strength * going.help) }),
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
   // Into the tower, on the first floor not won yet (the server picks it):

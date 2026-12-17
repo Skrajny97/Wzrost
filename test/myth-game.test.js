@@ -10,7 +10,8 @@
 // the creature's own level, and balance.rewards.lateRewards by the class
 // level of the character paid. Neither for one player with its companions
 // (or the mercenary of an exploration from before 1.12.2026) as a party,
-// nor below class level 250 (612 C). The Bestia
+// nor below class level 250 (612 C); perPlayer not in the Wieża
+// Przymierzy since #435, where every helper counts by its Moc. The Bestia
 // Gildii and the cards of Talia Systemu keep their own measure.
 
 import assert from 'node:assert/strict';
@@ -33,6 +34,7 @@ import {
   simulateHunt,
   towerFight,
   towerGold,
+  towerHelp,
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 
@@ -136,17 +138,20 @@ describe('against a Drużyna\'s players fighting together, from class level 250'
     );
   });
 
-  test('in the Wieża Drużyn a partner of class level 250 makes them stronger; a companion\'s level does not count', () => {
+  test('in the Wieża Przymierzy a partner of class level 250 makes them stronger, with no Drużyna\'s surcharge since #435; a companion\'s level does not count', () => {
     const floor = 3;
     const companion = (id, name, level) => ({ id, name, classId: 'warrior', level, gear: [], traits: [], skills: [], relation: 0 });
     const climber = newCharacter('warrior', { level: 60, classLevel: 60 });
-    const enemy = (extra) => towerFight({ character: climber, equipped: [], name: 'Wspinacz', floor, seed: 'moc', ...extra }, content).fights[0].enemiesView[0].maxHp;
+    // The creature's HP without the helpers' strength (towerHelp, by their Moc).
+    const enemy = (extra) =>
+      towerFight({ character: climber, equipped: [], name: 'Wspinacz', floor, seed: 'moc', ...extra }, content).fights[0].enemiesView[0].maxHp /
+      towerHelp({ character: climber, equipped: [], ...extra }, content).times;
     const partner = (classLevel) => ({ character: newCharacter('cleric', { level: 60, classLevel }), equipped: [], name: 'Druh' });
     const companions = enemy({ companions: [companion('c1', 'Bratomir', 300), companion('c2', 'Dobrosław', 300)] });
     const lowPartner = enemy({ partners: [partner(60)], companions: [companion('c1', 'Bratomir', 300)] });
     const highPartner = enemy({ partners: [partner(250)], companions: [companion('c1', 'Bratomir', 300)] });
-    assert.equal(lowPartner, companions);
-    assert.ok(near(highPartner / companions, (1 + mythGame.hp) * partyStrength(250, 2, content)[1], 0.01), `${highPartner} / ${companions}`);
+    assert.ok(near(lowPartner / companions, 1, 0.01), `${lowPartner} / ${companions}`);
+    assert.ok(near(highPartner / companions, 1 + mythGame.hp, 0.01), `${highPartner} / ${companions}`);
   });
 
   test('in a party event\'s fight the highest class level of the players decides', () => {

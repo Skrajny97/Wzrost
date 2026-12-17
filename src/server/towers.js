@@ -46,6 +46,7 @@ import {
   towerFight,
   towerFloor,
   towerGold,
+  towerHelp,
   towerMet,
   towerNextFloors,
   towerOpenFloors,
@@ -121,7 +122,8 @@ function recordOf(row) {
 // także z towarzyszami.”): the tower asks only for the fewest fighters of
 // `size` on its side, players and companions together, and the fewest
 // players of `members`, itself counted. The creatures' strength grows with
-// every fighter (towerFighters in the engine). `top` is the floor the climb
+// every fighter by its share of the character's Moc (towerHelp in the
+// engine, #435). `top` is the floor the climb
 // goes on at (one above the highest the character has won in this tower),
 // `missing` why the tower is shut: its floor not open yet (`shut`, 1396 A),
 // or too few beside the character. No class level holds the climb back
@@ -199,12 +201,16 @@ const openView = (now) => ({ floors: towerOpenFloors(now, content()), next: towe
 // and each tower with the floor its climb goes on at (`top`, and `next`,
 // that floor as floorView shows it), the highest won, the chests taken, the
 // champions' floors won (their trophies taken) and who climbs with the
-// character.
+// character, with how many times stronger they make the creatures (`help`,
+// towerHelp's times, #435).
 async function towersView(db, player, now) {
   const row = player.row;
   const record = recordOf(row);
   const { towers, chestEvery, loot, floors } = rules();
   const climbs = await Promise.all(towers.map((tower) => climbersFor(db, player, tower, now)));
+  const character = engineCharacter(row);
+  const equipped = equippedItems(player);
+  const helpOf = (climbers) => Math.round(towerHelp({ character, equipped, partners: climbers.partners, companions: climbers.companions }, content()).times * 1000) / 1000;
   // With players of the Przymierze beside it, the climb with its companions
   // alone too, for the choice before „Wejdź” (#325), where it has any.
   const alone = await Promise.all(
@@ -251,10 +257,11 @@ async function towersView(db, player, now) {
         champions: record.champions[tower.id] ?? [],
         partners: climbers.partners.map((partner) => ({ name: partner.name, level: partner.level })),
         companions: climbers.companions.map((companion) => companion.name),
+        help: helpOf(climbers),
         missing: climbers.missing,
         // The climb with the companions alone, when the player may choose it
         // instead of the one with the Przymierze (#325), else null.
-        alone: alone[index] && { companions: alone[index].companions.map((companion) => companion.name), missing: alone[index].missing },
+        alone: alone[index] && { companions: alone[index].companions.map((companion) => companion.name), help: helpOf(alone[index]), missing: alone[index].missing },
       };
     }),
   };

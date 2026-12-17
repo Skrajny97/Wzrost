@@ -71,7 +71,7 @@
         "reference": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Stwór miary (zwykły stwór z monsters.json)." }
       }
     },
-    "perFighter": { "type": "number", "minimum": 0, "description": "W Wieży Przymierzy stwory są o tyle silniejsze z każdym walczącym obok postaci (1400 B: 0,5, czyli 1,5 raza przy dwóch i 2 razy przy trzech)." },
+    "perFighter": { "type": "number", "minimum": 0, "description": "W Wieży Przymierzy stwory są najwyżej o tyle silniejsze z każdym walczącym obok postaci: o tyle, gdy ma co najmniej Moc postaci, a słabszy w proporcji do swojej Mocy (#435; 1400 B: 0,5, czyli 1,5 raza przy dwóch równych walczących i 2 razy przy trzech)." },
     "open": {
       "type": "object",
       "additionalProperties": false,

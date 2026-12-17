@@ -6,7 +6,8 @@
 // floor, at most 500, the System's strength of curve C and one group factor
 // a floor (1397 C), the floors drawn again where their creatures made them
 // walls (floors.rerolls), the Wieża Przymierzy's creatures stronger by
-// perFighter (1400 B); the floors open by the month (1396 A); a win's item
+// perFighter for each helper (1400 B), by its share of the character's Moc
+// (#435); the floors open by the month (1396 A); a win's item
 // of the character's level and rarer by the floor (1395 A); the creatures
 // of the lands its level has reached into the Bestiariusz (1399 A); a
 // realistic climb near curve C's measure; and the towers through the API,
@@ -31,10 +32,10 @@ import {
   portalById,
   towerChestFloor,
   towerFight,
-  towerFighters,
   towerFloor,
   towerGold,
   towerGroupFactor,
+  towerHelp,
   towerItemChance,
   towerItemRarities,
   towerKind,
@@ -311,22 +312,46 @@ describe('the endless Wieże: floors, strength and groups', () => {
     }
   });
 
-  test('in the Wieża Przymierzy the creatures grow by perFighter: ×1.5 with two fighters, ×2 with three, +0.5 for each more (1400 B)', () => {
+  test('in the Wieża Przymierzy each helper makes the creatures stronger by perFighter times its share of the character\'s Moc, its whole at most (1400 B, #435)', () => {
     assert.equal(rules.perFighter, 0.5);
-    assert.deepEqual([1, 2, 3, 4, 5].map((fighters) => towerFighters(fighters, content)), [1, 1.5, 2, 2.5, 3]);
     const climber = newCharacter('warrior', { level: 60, classLevel: 50 });
-    const fighter = (classId) => ({ character: newCharacter(classId, { level: 60, classLevel: 50 }), equipped: [], name: classId });
+    const fighter = (classId, level = 60, classLevel = 50) => ({ character: newCharacter(classId, { level, classLevel }), equipped: [], name: classId });
     const companion = { id: 'c1', name: 'Bratomir', classId: 'warrior', level: 60, gear: [], traits: [], skills: [], relation: 0 };
+    const help = (extra) => towerHelp({ character: climber, equipped: [], ...extra }, content);
+    // Alone, as in the Wieża Solo.
+    assert.deepEqual(help({}), { shares: [], times: 1 });
+    // As strong as the character, or stronger: its whole, ×1.5 with two
+    // fighters and ×2 with three, as every fighter counted from 1400 B on.
+    const twin = { character: climber, equipped: [], name: 'Bliźniak' };
+    assert.deepEqual(help({ partners: [twin] }), { shares: [1], times: 1.5 });
+    assert.deepEqual(help({ partners: [twin, fighter('warrior', 90)] }), { shares: [1, 1], times: 2 });
+    // Weaker: by its share of the character's Moc.
+    const weak = help({ partners: [fighter('warrior', 20, 20)] });
+    assert.ok(weak.shares[0] > 0 && weak.shares[0] < 0.8, `${weak.shares[0]}`);
+    assert.equal(weak.times, 1 + rules.perFighter * weak.shares[0]);
+    // A companion without gear beside a character in the gear of its level
+    // adds far less than half: the case of gracz (poz. 290), who climbed
+    // some 150 floors lower with companions than alone.
+    const strong = strongClimber(200);
+    const bare = towerHelp({ ...strong, companions: [companion, { ...companion, id: 'c2', name: 'Dobrosław' }] }, content);
+    assert.ok(bare.shares.every((share) => share < 0.5), `${bare.shares}`);
+    assert.ok(bare.times < 1.5, `${bare.times}`);
+    // The creatures as the fight has them: the floor's strength times
+    // towerHelp's, and no Drużyna's surcharge for the players (players 1).
     const floor = 3;
     const plan = towerFloor(floor, content);
     const groupFactor = towerGroupFactor(plan.encounter.members, plan.level, content);
     const strength = towerStrength(floor, content);
     const enemy = (extra) => towerFight({ character: climber, equipped: [], name: 'Wspinacz', floor, seed: 'moc', ...extra }, content).fights[0].enemiesView[0].maxHp;
-    const expected = (times, players) => encounterCombatants(plan.encounter, content, { strength: [strength * times, strength * times], classLevel: 50, players, groupFactor })[0].maxHp;
-    assert.equal(enemy({ partners: [fighter('cleric')] }), expected(1.5, 2));
-    assert.equal(enemy({ partners: [fighter('cleric'), fighter('mage')] }), expected(2, 3));
-    assert.equal(enemy({ companions: [companion] }), expected(1.5, 1));
-    assert.equal(enemy({ partners: [fighter('cleric')], companions: [companion] }), expected(2, 2));
+    const expected = (times) => encounterCombatants(plan.encounter, content, { strength: [strength * times, strength * times], classLevel: 50, groupFactor })[0].maxHp;
+    const ways = [
+      { partners: [fighter('cleric')] },
+      { partners: [fighter('cleric'), fighter('mage')] },
+      { companions: [companion] },
+      { partners: [fighter('cleric')], companions: [companion] },
+      { partners: [fighter('warrior', 20, 20)] },
+    ];
+    for (const extra of ways) assert.equal(enemy(extra), expected(help(extra).times), JSON.stringify(Object.keys(extra)));
   });
 });
 
