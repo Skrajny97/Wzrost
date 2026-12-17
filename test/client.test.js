@@ -466,8 +466,19 @@ test('every rider look has its scale to one size for all riders', () => {
   const riders = [...[...data('classes'), ...data('evolutions').evolutions, ...outfits].flatMap((owner) => appearances.map((look) => `${owner.id}-${look}`)), ...companions];
   const rider = data('animations').walk.rider;
   const sizes = JSON.parse(readFileSync(new URL('../tools/rider-size.json', import.meta.url), 'utf8'));
+  const baked = sizes.baked ?? [];
   for (const look of riders) {
     assert.equal(typeof rider.scales[look], 'number', `${look}: no scale in walk.rider.scales`);
+    // A rider drawn on the rider mannequin has its size in its picture
+    // (tools/rider-bake.py): the large box, scale 1.
+    if (baked.includes(look)) {
+      assert.ok(!sizes.looks[look], `${look}: baked and measured in tools/rider-size.json`);
+      assert.ok(rider.large.ids.includes(look), `${look}: baked, not on the large box`);
+      assert.equal(rider.scales[look], 1, `${look}: baked, scale ${rider.scales[look]}`);
+      const png = readFileSync(join(CLIENT, 'art/riders', `${look}.png`));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [rider.large.width, rider.large.height], `${look}: picture size`);
+      continue;
+    }
     assert.ok(sizes.looks[look], `${look}: no eye and sole in tools/rider-size.json`);
     const [eye, sole] = sizes.looks[look];
     const seat = (look.startsWith('companion-') || rider.large.ids.includes(look) ? rider.large : rider).seat[1];
@@ -477,6 +488,7 @@ test('every rider look has its scale to one size for all riders', () => {
   }
   assert.deepEqual(Object.keys(rider.scales).filter((look) => !riders.includes(look)), []);
   assert.deepEqual(Object.keys(sizes.looks).filter((look) => !riders.includes(look)), []);
+  assert.deepEqual(baked.filter((look) => !riders.includes(look)), []);
 });
 
 // The Renifer's reins, a layer over its trot (tools/reindeer-reins.py): the
