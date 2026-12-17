@@ -1,7 +1,1 @@
-[
-  { "name": "Archanioł i Serafin: Leczenie razi 4× zamiast 6×", "set": {"trait:archangel.aloneSmite": 4, "trait:seraph.aloneSmite": 4} },
-  { "name": "skrzydła: odbicie o jedną trzecią mniejsze", "set": {"skill:wings-of-light.retort": [0.1425,0.3077], "skill:six-wings.retort": [0.2133,0.3333]} },
-  { "name": "linia Uzdrowiciela leczy o 15% mniej", "set": {"skill:renewal.heal": [0.3168,0.3706], "skill:renewal.hot": [0.02349,0.0323], "skill:great-renewal.heal": [0.353,0.3907], "skill:great-renewal.hot": [0.02952,0.03547], "skill:miraculous-healing.heal": [0.3505,0.4122], "skill:miraculous-healing.hot": [0.02971,0.03855], "skill:divine-healing.heal": [0.1144,0.238], "skill:divine-healing.hot": [0.01827,0.04145], "skill:breath-of-life.heal": [0.0561,0.3295], "skill:breath-of-life.hot": [0.0102,0.06406], "skill:life-aura.heal": [0.0085,0.17]} },
-  { "name": "chór i hymn wzmacniają o 20% mniej", "set": {"skill:choir.chorus": [0.2395,0.4912], "skill:hymn.chorus": [0.172,0.661]} },
-  { "name": "Niebiańska strzała o 10% słabsza", "set": {"skill:heaven-arrow.power": [3.241,4.293]} }
-]
+[]
