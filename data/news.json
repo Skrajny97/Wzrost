@@ -3095,6 +3095,11 @@
       "id": "0.8.0",
       "title": "Wersja 0.8.0",
       "body": "- Jednoręki bandyta zawsze pokazuje na bębnach to, co naprawdę wypadło, także gdy gra zaktualizowała się w trakcie zakręcania. Dotąd strona otwarta przed aktualizacją mogła pokazać wygraną linię, której nie było.\n- Bębny automatu nie mogą już stanąć w połowie zakręcenia: każdy zatrzymuje się najpóźniej chwilę po swoim czasie.\n- Przedmiot z zestawu zapisanego w Zbrojowni po zdjęciu albo zamianie wraca na stojak w Zbrojowni, a nie do plecaka. Teraz gra od razu mówi, gdzie jest, a karta takiego przedmiotu uprzedza o tym, zanim go zdejmiesz.\n- Gdy klikniesz kilka razy naraz „Zdejmij”, „Załóż”, „Załóż najlepsze” albo „Odpraw” przy towarzyszu, liczy się tylko pierwsze kliknięcie. Dotąd przedmiot towarzysza mógł wtedy trafić do plecaka dwa razy."
+    },
+    {
+      "id": "0.8.1",
+      "title": "Wersja 0.8.1",
+      "body": "- Na dole ekranu każdej Profesji jest karta „Co możesz…”: lista wszystkiego, co Twoja postać może tam zrobić, z poziomem Profesji, od którego to znasz, i z tym, czego do tego potrzeba. Karta nie ma przycisku robienia, więc widać ją zawsze, także wtedy, gdy postać jest zajęta.\n- To, czego System jeszcze nie odsłonił, leży w zwiniętym „Ukryte przez System”, z poziomem, od którego się odsłoni.\n- W Sklepie Systemu jest nowy wierzchowiec: Żubr w zielonej derce z ludowym szlaczkiem, za 1000 Punktów Systemu. Idzie wolno i ciężko, własnym krokiem."
     }
   ]
 }
