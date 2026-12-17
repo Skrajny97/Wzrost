@@ -52,6 +52,7 @@ jobs:
           cd ../proposal
           for patch in tools/proposals/*.patch; do git apply "$patch"; done
           PROPOSAL=1 node tools/arena-replay.mjs
+          PROPOSAL=1 node tools/arena-review.mjs
       - name: Przegląd balansu Areny
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

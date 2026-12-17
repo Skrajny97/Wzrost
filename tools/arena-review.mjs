@@ -32,6 +32,13 @@ import { playerOf } from './difficulty-sim.mjs';
 import * as engine from '../src/engine/index.js';
 
 const FAKE = process.env.ARENA_REVIEW_FAKE === '1';
+// PROPOSAL=1: run in a copy of the game with tools/proposals/*.patch applied
+// (.github/workflows/arena-census.yml, #414): the same characters' duels at
+// nearly their level (part 2), what they are made of (part 3) and the same
+// characters in each form of their class (part 5) under the proposal, and
+// nothing more (part 1 reads the same duels, the rest measures the rules).
+const PROPOSAL = process.env.PROPOSAL === '1';
+if (PROPOSAL) console.log('\n##### PROPOZYCJA (tools/proposals/*.patch): przegląd z nowymi umiejętnościami #####');
 const STARTED = performance.now();
 const seconds = () => `${((performance.now() - STARTED) / 1000).toFixed(0)} s`;
 const raw = loadData();
@@ -202,7 +209,7 @@ const SCORE = { win: 1, draw: 0.5, loss: 0 };
 // The forms' strength at equal levels from the duels of each period; kept
 // for part 2's comparison (the first period's).
 const fought = new Map();
-for (const [label, from] of PERIODS) {
+for (const [label, from] of PROPOSAL ? [] : PERIODS) {
   const duels = (await readDuels(from)).filter((one) => one.ac && one.dc && one.al > 0 && one.dl > 0 && one.result in SCORE);
   console.log(`\n=== 1. Prawdziwe pojedynki ${label}: ${duels.length} ===`);
   if (duels.length < 30) continue;
@@ -516,7 +523,10 @@ function addMade(made, key, duel, side) {
 }
 
 const now = round(content, { keepRows: true });
-console.log(`(runda: ${now.rows.length} walk, ${seconds()} od startu)`);
+console.log(`(runda: ${now.rows.length} walk, ${seconds()} od startu; sędzia kończy ${pct(now.totals.judged, now.totals.duels)} walk, ruchów średnio ${fixed(now.totals.moves / now.totals.duels, 1)})`);
+// How many of the characters now have a form: a form's own lines need at
+// least 3 of them (the repository is public, its logs too).
+const charactersOf = (key) => named.filter((fighter) => formKey(fighter.character.classId, fighter.character.evolution) === key).length;
 // The forms' strength from the same duels by a model: at equal levels (the
 // pairs differ a little) and at equal Moc (what a form wins beyond what its
 // Moc tells: its stuns, summons, poisons, healing).
@@ -528,10 +538,11 @@ const formLine = (perForm, least) =>
   [...perForm]
     .filter(([, one]) => one.n >= least)
     .sort(([, one], [, two]) => two.score / two.n - one.score / one.n);
-console.log('Formy z co najmniej 16 walkami: wynik przy prawie równym poziomie (walki); z modelu przy równym poziomie; przy równej Mocy; z prawdziwych pojedynków przy równym poziomie');
+console.log('Formy z co najmniej 16 walkami i 3 postaciami: wynik przy prawie równym poziomie (walki); z modelu przy równym poziomie; przy równej Mocy; z prawdziwych pojedynków przy równym poziomie');
 for (const [key, one] of formLine(now.perForm, 16)) {
   const real = fought.get(key);
-  const characters = named.filter((fighter) => formKey(fighter.character.classId, fighter.character.evolution) === key).length;
+  const characters = charactersOf(key);
+  if (characters < 3) continue;
   console.log(
     `  ${nameOfKey(key)} [postaci ${characters}]: ${pct(one.score, one.n)} (${one.n}); model ${pct(sigmoid(atLevel.form.get(key).value), 1)}; równa Moc ${pct(sigmoid(atMoc.form.get(key).value), 1)}; prawdziwe ${real ? `${pct(real.level, 1)} z ${real.n}` : 'brak'}`,
   );
@@ -620,9 +631,9 @@ console.log(`Rywale z puli gry według różnicy poziomów i wynik wyższego: ${
 // --- Part 3: what the duels are made of ---
 
 const recorded = round(content, { record: true, seeds: 1 });
-console.log('\n=== 3. Z czego są te pojedynki (formy z co najmniej 12 walkami; średnio na walkę) ===');
+console.log('\n=== 3. Z czego są te pojedynki (formy z co najmniej 12 walkami i 3 postaciami; średnio na walkę) ===');
 console.log('  forma: wynik; ruchów; sędzia; zadane obrażenia w tys. HP [z tego: własne ciosy i czary / trucizny i oparzenia / przywołańce / odbite]; otrzymane; przyjęte przez przywołańce; leczenie; ogłuszenia rywala; ogłuszony; przywołań');
-for (const [key, one] of [...recorded.made].filter(([, one]) => one.duels >= 12).sort(([a], [b]) => (nameOfKey(a) < nameOfKey(b) ? -1 : 1))) {
+for (const [key, one] of [...recorded.made].filter(([key, one]) => one.duels >= 12 && charactersOf(key) >= 3).sort(([a], [b]) => (nameOfKey(a) < nameOfKey(b) ? -1 : 1))) {
   const form = recorded.perForm.get(key);
   // In HP per duel (thousands), each kind as a share of all dealt.
   const dealt = one.own + one.dot + one.summons + one.reflect + one.other;
@@ -658,7 +669,7 @@ const spread = (perForm) => {
   const deviation = Math.sqrt(shares.reduce((sum, share) => sum + (share - mean) ** 2, 0) / shares.length);
   return `rozrzut form ${pct(deviation, 1)}, od ${pct(Math.min(...shares), 1)} do ${pct(Math.max(...shares), 1)}`;
 };
-console.log(`\ngra teraz: ${spread(now.perForm)}`);
+console.log(`\n${PROPOSAL ? 'propozycja' : 'gra teraz'}: ${spread(now.perForm)}`);
 for (const [name, change] of VARIANTS) {
   if (performance.now() - STARTED > BUDGET_MS) {
     console.log(`\n--- ${name}: pominięty (czas) ---`);
@@ -764,7 +775,7 @@ function printSwaps(swaps, classIds) {
   for (const classId of classIds) {
     for (const stage of [1, 2, 3, 4, 5]) {
       const one = swaps.get(`${classId}|${stage}`);
-      if (!one) continue;
+      if (!one || one.n < 3) continue;
       const paths = [...one.byPath.values()].map((sums) => `${formName[sums.form] ?? sums.form} ${pct(sums.score, sums.n)}`);
       const chosen = [...one.ownPath].map(([path, count]) => `${formName[formAt(content.evolutions.find((form) => form.classId === classId && !form.from && form.path === path), stage)?.id] ?? path} ${count}`);
       console.log(`  ${className[classId]}, ${stage}. forma (postaci ${one.n}; jak są ${pct(one.asIs, one.n)}; wybrały: ${chosen.join(', ')}): ${paths.join('; ')}`);
@@ -790,6 +801,7 @@ console.log(`\n=== 5. Te same postacie w każdej formie swojej klasy (punkty roz
 const swapsNow = swapTable(classOrder);
 printSwaps(swapsNow, classOrder);
 console.log(`  formy etapu średnio od środka swojego etapu: ${pct(stageSpread(swapsNow), 1)} (etapy z co najmniej 3 postaciami)`);
+if (PROPOSAL) process.exit(0);
 
 // --- Part 5b: the weak forms one by one ---
 
