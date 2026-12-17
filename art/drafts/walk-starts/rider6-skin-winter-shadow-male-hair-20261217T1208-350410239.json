@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-winter-shadow-male-hair",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the hair of a young rogue seen exactly from the side, his head turned fully to the right in a strict profile like a head on a coin: thick messy jet-black hair with a few dark steel-blue highlights, drawn as a few smooth clumps of hair, short spiky tufts sticking up and back over the top of the head, a few strands of the fringe falling forward over the forehead down to the eyebrow, the back of the hair reaching down to the nape behind the ear; nothing on the head: no hat, no hood, no headband; the hair only as big as a normal head of hair, the face, the eye and the red scarf below stay as they are; dark outline and the same colours and shading as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/skin-winter-shadow-male.png",
+  "mask": "art/inputs/riders/skin-winter-shadow-male-hair-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08014811775419448
+  },
+  "images": 1
+}
