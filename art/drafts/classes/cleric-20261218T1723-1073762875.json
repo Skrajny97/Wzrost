@@ -1,0 +1,14 @@
+{
+  "id": "cleric",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a flanged steel mace crossed with a short staff topped by a golden sun emblem glowing with warm holy light, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023182068692737156
+  },
+  "images": 1
+}
