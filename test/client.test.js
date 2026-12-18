@@ -334,14 +334,16 @@ test('every sprite on the list has its file at its size, and every class has its
     // The Walka's squares (combat-modes.js, 1778 A): the Eksploracja and
     // the four parts that open with an unlock; the Salon Gier's games and
     // the Karty's pages (casino.js, cards.js, #354), the Społeczność's
-    // parts (screens/community.js, #372) and the Profesje's professions with
-    // the Awatar's (screens/professions.js, #375).
+    // parts (screens/community.js, #372), the Profesje's professions with
+    // the Awatar's (screens/professions.js, #375) and the Arena's parts
+    // (pvp-arena.js, #386).
     squares: [
       ...['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
       ...['lottery', 'wheel', 'cards', 'bandit'].map((id) => `casino-${id}`),
       ...['play', 'packs', 'deck'].map((id) => `cards-${id}`),
       ...data('community').sections.map((section) => `community-${section.id}`),
       ...[...data('professions').professions.map((profession) => profession.id), 'avatar'].map((id) => `professions-${id}`),
+      ...['fights', 'teams', 'cards', 'table'].map((id) => `arena-${id}`),
     ],
   };
   // The riders drawn in the large box (walk.rider.large in

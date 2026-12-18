@@ -1,9 +1,9 @@
 // The Arena drużynowa (#233; the author, 10.12.2026: „Wprowadźmy też nowy
 // moduł Areny, … moduł Areny drużynowej, w której gracz walczy z innymi
 // graczami wraz z posiadanymj towarzyszami. To da więcej sensu istnienia
-// modułowi towarzyszy.”; src/server/team-arena.js): the Arena's tab
+// modułowi towarzyszy.”; src/server/team-arena.js): the Arena's page
 // "Drużyny" and its table on the switch of the week's table (pvp-arena.js),
-// in the shape of the duels'. The tab: the team's rating, its place this
+// in the shape of the duels'. The page: the team's rating, its place this
 // week and the fights left today on the Arena's picture (pvp-arena.js
 // statusCard); the team, the character's face and those of the companions
 // who go on explorations with it, or what it needs to fight; the last
@@ -17,7 +17,7 @@
 // działa?". The words are the data's (data/settlement.json, arena.teams.texts),
 // in the page's language; the panel's own few go through t().
 //
-// The Arena's panel mounts this one at the first look at its tab or its
+// The Arena's panel mounts this one at the first look at its page or its
 // table and keeps it while it lives, as the Karty's (card-arena.js).
 
 import { createArena } from './arena.js';
@@ -57,7 +57,7 @@ const matesKey = (companions) => {
 
 // `place`: the Arena's place of the Osada, whose backdrop is the status
 // card's picture; `onDue(count)`: told the weeks whose team rewards wait,
-// for the dots on the Arena's table tab and switch.
+// for the dots on the Arena's table square and switch.
 export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) {
   let view = null;
   let failure = null;
@@ -485,7 +485,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
       return;
     }
     holder.replaceChildren(h('div', { class: 'stack team-arena' }, part === 'table' ? tablePart() : playPart()));
-    // The weeks whose rewards wait, for the dots on the Arena's table tab
+    // The weeks whose rewards wait, for the dots on the Arena's table square
     // and switch.
     if (view.rewards.due.length !== due) {
       due = view.rewards.due.length;
@@ -501,7 +501,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
   load();
   return {
     holder,
-    // Which part to show: the tab "Drużyny" ("play") or the week's team
+    // Which part to show: the page "Drużyny" ("play") or the week's team
     // table ("table").
     show(next) {
       if (next === part) return;
