@@ -89,7 +89,7 @@ describe("the Arena's rules", () => {
     assert.equal(first.fight.won, first.result === 'win' ? true : first.result === 'loss' ? false : null);
   });
 
-  test('both sides fight with exactly what is on their cards, at their HP times the tempo of their average level, without potions or companions (1495 A)', () => {
+  test('both sides fight with exactly what is on their cards, their HP too, every blow weaker by the tempo of their average level, without potions or companions (1495 A, #469)', () => {
     const attacker = fighter('cleric', 40, 'Ala');
     const defender = fighter('shadow', 60, 'Bolek');
     const duel = arenaDuel({ attacker, defender, seed: 'hp' }, content);
@@ -100,16 +100,19 @@ describe("the Arena's rules", () => {
       [duel.fight.enemies[0], defender],
     ]) {
       const card = playerCombatant({ ...one }, content);
-      assert.equal(view.maxHp, Math.round(card.maxHp * tempo));
+      // The HP on the card (#469; from 1495 A it was the card's times the
+      // tempo).
+      assert.equal(view.maxHp, card.maxHp);
       // Every other stat as on the card: the armour and the blows (until
       // 1495 A the armour counted at a share, 772).
       assert.equal(view.armor, card.armor);
       assert.equal(view.damage, combatantView(card, view.level, content).damage);
     }
     assert.ok(duel.fight.events.every((event) => event.kind !== 'potion'));
-    // The side's own HP for its healing, shields and summons.
+    // Every blow of the side `tempo` times weaker (#469), at full HP.
     const side = duelist(attacker, 'a0', 'ally', tempo, content);
-    assert.equal(side.realHp, playerCombatant({ ...attacker }, content).maxHp);
+    assert.equal(side.blow, 1 / tempo);
+    assert.equal(side.maxHp, playerCombatant({ ...attacker }, content).maxHp);
     assert.equal(side.hp, side.maxHp);
     // The curve: as its first point below it, as its last past it, straight
     // between, and never slower for a lower level.
@@ -260,11 +263,13 @@ describe("the Arena's rules", () => {
     assert.deepEqual(blows('warrior', duelRules(content)), blows('warrior', null));
   });
 
-  test('in a duel every summon has the HP it has outside duels: its share of the HP on its summoner\'s card (1271 B, 1495 A)', () => {
+  test('in a duel every summon takes as many blows as outside duels: its share of the HP on its summoner\'s card, less by as much as every blow (1271 B, 1495 A, #469)', () => {
     // Until 1271 B a wolf's, a skeleton's or a knight's share of the duel's
     // grown HP stood several times as long as anywhere else. Each path's
     // realistic player at levels 100 and 300: its first summon in a fight
-    // at the duel's tempo and without.
+    // at the duel's tempo and without. Since #469 the summoner fights with
+    // the HP of its card and every blow is `tempo` times weaker, so its
+    // summons' HP is that much less.
     const summoners = new Set();
     for (const level of [100, 300]) {
       for (const cls of content.classes) {
@@ -278,7 +283,7 @@ describe("the Arena's rules", () => {
           };
           const plain = summonHp(1);
           if (plain === undefined) continue;
-          assert.equal(summonHp(4), plain, `${level} ${one.character.evolution}`);
+          assert.ok(Math.abs(summonHp(4) - plain / 4) <= 1, `${level} ${one.character.evolution}: ${summonHp(4)} against ${plain}`);
           summoners.add(one.character.evolution);
         }
       }

@@ -899,8 +899,8 @@ export function plotMarkup(buildingId, { level, building = false, tier: own, sty
   return `${campArt(buildingId, tier, style) ? '' : GROUND}${look(buildingId, tier, false, undefined, style)}${frame}`;
 }
 
-// `range` [from, to] shows only that part of the board's height, as the
-// Warownia's two parts side by side on a computer (FORTRESS_HALVES).
+// `range` [from, to] shows only that part of the board's height (until
+// 0.8.12 the Warownia's two parts side by side on a computer, #467).
 // `winter`: the board under the winter camp's snow (Szczodre Gody).
 // `style`: the look of the whole camp worn (#292).
 export const boardArt = (level = 1, tall = false, range = null, winter = false, style = null) =>
@@ -917,17 +917,6 @@ export function campTouchesArt(tall, decorations = [], range = null, winter = fa
   const view = range ? `0 ${range[0]} ${BOARD_WIDTH} ${range[1] - range[0]}` : `0 0 ${BOARD_WIDTH} ${boardHeight(tall)}`;
   return [svgElement(view, 'camp-touches-art', things), lights ? svgElement(view, 'camp-touches-art camp-touches-lights', lights) : null];
 }
-
-// The Warownia's board on a computer (screens/camp.js) in two parts side by
-// side: the camp's and the Osada's, then the Warownia's own bands with the
-// bottom gate. They share a strip of 12 units, so that the names under the
-// Kwatery and the Kamień węgielny and the top of the Ołtarz Systemu stay
-// whole; a plot stands in the part that holds its middle.
-export const FORTRESS_HALVES = [
-  [0, 474],
-  [462, 827],
-];
-export const fortressHalf = (y) => (y < (FORTRESS_HALVES[0][1] + FORTRESS_HALVES[1][0]) / 2 ? 0 : 1);
 
 export const plotArt = (buildingId, state) => svgElement('0 0 100 80', 'camp-plot-art', plotMarkup(buildingId, state));
 

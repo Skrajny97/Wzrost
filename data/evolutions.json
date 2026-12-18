@@ -2591,7 +2591,7 @@
       "kind": "summon",
       "mana": 24,
       "cooldown": 8,
-      "params": { "turns": 7, "count": 2, "hp": [0.05165, 0.4908], "power": [0.3852, 3.649], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.07105, 0.669], "dotTicks": 3 }
+      "params": { "turns": 7, "count": 2, "hp": [0.3, 0.65], "power": [0.3852, 3.649], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.07105, 0.669], "dotTicks": 3 }
     },
     {
       "id": "navia-mist",
@@ -3020,7 +3020,7 @@
       "kind": "summon",
       "mana": 26,
       "cooldown": 11,
-      "params": { "turns": 6, "count": 2, "hp": [0.3193, 0.5741], "power": [2.29, 4.121], "physical": true, "summon": "skeleton", "summonName": "Umarły rycerz", "dotEffect": "poisoned", "dotPower": [0.417, 0.7497], "dotTicks": 3, "returns": 0.5 }
+      "params": { "turns": 6, "count": 2, "hp": [0.3991, 0.7176], "power": [2.29, 4.121], "physical": true, "summon": "skeleton", "summonName": "Umarły rycerz", "dotEffect": "poisoned", "dotPower": [0.417, 0.7497], "dotTicks": 3, "returns": 0.5 }
     },
     {
       "id": "pestilence",

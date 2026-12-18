@@ -2520,6 +2520,10 @@
     "0.8.12": {
       "title": "Version 0.8.12",
       "body": "- Level curve: from level 250 every level again needs as much XP as before version 0.8.10, and fainting there takes a quarter of a level, as it did then. There is still no jump at level 250: levels from 200 get dearer step by step, so reaching level 250 takes longer than before. The levels and XP you have earned stay.\n- The One-Armed Bandit pays back 88 gold of every 100 staked on average (77 until now). It wins just as rarely, but the wins are bigger: from the Rat ×6 to the Wyrm ×300.\n- Arena: the Prophet's Hymn comes every 8 moves (every 7 until now).\n- In “Disassemble several” in the Bag and at the Disassembly Table, one tap marks a whole rarity, e.g. all common items. Favourites are not marked."
+    },
+    "0.8.13": {
+      "title": "Version 0.8.13",
+      "body": "- Arena: both characters fight with the HP on their character card, and every blow, spell and poison hits less hard than on explorations, the same for both sides. So the Arena table shows the real HP, and fights end the same as before.\n- The character card (e.g. after tapping a rival's name in the Arena) has a “Stats” section: HP, mana, damage, armour, magic resistance, dodge, crit, speed and attributes, each with where it comes from (class, points spent, professions, gear, Core).\n- The Hellish exploration gives +125% XP (+50% until now, as much as the Hard one), so every fight brings you 1.5 times the XP of a Hard exploration.\n- King of Nav: the Legion of Nav's knights have more HP. Right after the evolution as much as the Lich's knight, and with the skill's level up to 65% of the character's max HP. The Emperor of Nav's Eternal Legion knights grow with them, up to 72% of the character's max HP.\n- On a computer the Stronghold is one board that you scroll down, not two parts side by side.\n- Marketplace: in “List” the goods are tiles with names, as in the Bag. A tap shows the whole card and the price, and dishes and ingredients have filters of their own."
     }
   }
 }

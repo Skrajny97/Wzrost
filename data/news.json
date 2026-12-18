@@ -3155,6 +3155,11 @@
       "id": "0.8.12",
       "title": "Wersja 0.8.12",
       "body": "- Krzywa poziomów: od 250. poziomu każdy poziom wymaga znowu tyle doświadczenia co przed wersją 0.8.10, a omdlenie zabiera tam ćwierć poziomu, jak wtedy. Skoku na 250. poziomie dalej nie ma: poziomy od 200. drożeją stopniowo, więc do 250. poziomu idzie się dłużej niż dotąd. Zdobyte poziomy i doświadczenie zostają.\n- Jednoręki bandyta oddaje średnio 88 zł ze 100 zł stawki (dotąd 77 zł). Wygrywa tak samo rzadko, ale wygrane są wyższe: od Szczura ×6 do Żmija ×300.\n- Arena: Hymn Proroka rusza co 8 ruchów (dotąd co 7).\n- W „Rozbierz kilka” w Plecaku i przy Stole rozbiórki zaznaczysz jednym stuknięciem całą rzadkość, np. wszystkie pospolite przedmioty. Ulubionych nie zaznacza."
+    },
+    {
+      "id": "0.8.13",
+      "title": "Wersja 0.8.13",
+      "body": "- Arena: obie postacie walczą z HP z karty postaci, a każdy cios, czar i trucizna bije słabiej niż na wyprawach, u obu stron tak samo. Tabela Areny pokazuje więc prawdziwe HP, a walki kończą się tak samo jak dotąd.\n- Karta postaci (np. po stuknięciu w imię rywala na Arenie) ma sekcję „Statystyki”: HP, manę, obrażenia, pancerz, odporność na magię, unik, krytyk, szybkość i cechy, każdą z tym, skąd się bierze (klasa, rozdane punkty, Profesje, ekwipunek, Rdzeń).\n- Piekielna wyprawa daje +125% XP (dotąd +50%, tyle co Trudna), więc za każdą walkę zgarniesz 1,5 raza więcej XP niż na Trudnej.\n- Król Nawii: rycerze Legionu Nawii mają więcej HP. Świeżo po ewolucji tyle co rycerz Licza, a z poziomem umiejętności do 65% maks. HP postaci. Rycerze Wiecznego legionu Cesarza Nawii rosną razem z nimi, do 72% maks. HP postaci.\n- Na komputerze Warownia jest jedną planszą, którą przewijasz w dół, a nie dwiema częściami obok siebie.\n- Targowisko: w „Wystaw” towary są kafelkami z nazwami, jak w Plecaku. Stuknięcie pokazuje całą kartę i cenę, a potrawy i składniki mają osobne filtry."
     }
   ]
 }

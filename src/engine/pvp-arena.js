@@ -51,7 +51,13 @@ const rounded = (value) => Math.sign(value) * Math.round(Math.abs(value));
 // moves, won by whoever struck first: the duel goes that many times
 // slower instead, for both sides alike (duelist), so that it lasts about
 // thirty moves at every level (tools/pvp-arena-sim.mjs) and 10% more of a
-// stat gives 10% more in it.
+// stat gives 10% more in it. Since #469 (the author, 18.12.2026: „Ja nie
+// rozumiem jaki jest problem z tym żeby to zbalansować tak by wszystkie
+// statystyki były rzeczywiste … tak żeby wszystkie ciosy biły troche
+// słabiej”) every blow of the duel hits that many times weaker, with the
+// HP of the card on the bar; from 1495 A to #469 the HP grew that many
+// times instead, which went the same way but showed a bar of several times
+// the card's HP.
 /**
  * @param {number} levelA
  * @param {number} levelB
@@ -79,19 +85,17 @@ function curveAt(curve, level) {
 }
 
 // One side of a duel: the character as it is saved, with its stats, gear,
-// skills and evolution as they are on its card, and nothing else: no
-// companions or potions (none are given), in no place (no place's trait).
-// The duel goes `tempo` times slower (duelTempo, 1495 A): the side has
-// that many times its HP, and all it heals, every shield and rise count
-// from that HP, as everywhere from the HP a unit has in its fight (#414,
-// the author, 16.12.2026: „te Umiejetności powinny sie skalowac wraz ze
-// skalowanym HP”), while each summon's HP is a share of its HP on the card
-// (`realHp`, combat.js; 1271 B). Every form fights by the same rules:
-// since 1271 B no form has a strength of its own in duels (the author:
-// „trzeba rozwiązać balans postaci inaczej niż przez te modyfikatory na
-// arenie”), the forms are evened out by their skills and traits, which work
-// alike everywhere. The guild wars' battles (guild-wars.js) make their
-// fighters so too.
+// skills and evolution as they are on its card, its HP too (#469), and
+// nothing else: no companions or potions (none are given), in no place (no
+// place's trait). The duel goes `tempo` times slower (duelTempo, 1495 A):
+// its blows hit that many times weaker (`blow`, combat.js: with them its
+// summons' HP and its mana shield's points, which count in blows), while
+// all it heals, every shield and rise count from its HP, as everywhere
+// (#414). Every form fights by the same rules: since 1271 B no form has a
+// strength of its own in duels (the author: „trzeba rozwiązać balans
+// postaci inaczej niż przez te modyfikatory na arenie”), the forms are
+// evened out by their skills and traits, which work alike everywhere. The
+// guild wars' battles (guild-wars.js) make their fighters so too.
 /**
  * @param {Fighter} fighter
  * @param {string} id
@@ -104,8 +108,7 @@ export function duelist({ character, equipped, name }, id, side, tempo, content)
   // combatant.js is not checked yet: its options are typed by their
   // defaults alone (hp, area).
   const unit = playerCombatant(/** @type {any} */ ({ character, equipped, name, id, side }), content);
-  const maxHp = Math.max(1, Math.round(unit.maxHp * tempo));
-  return { ...unit, maxHp, hp: maxHp, realHp: unit.maxHp };
+  return tempo === 1 ? unit : { ...unit, blow: 1 / tempo };
 }
 
 // The players' duels' own rules for the fight (simulateFight's `duel`,

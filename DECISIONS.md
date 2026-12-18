@@ -3386,6 +3386,76 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Arena: HP z karty, słabsze ciosy (#469, 18.12.2026, od 0.8.13)
+
+Gracz zgłosił tabelę Areny: Wojownik 39. poziomu w szarym ekwipunku miał tam 9741 HP i 3934 pancerza, a gracz 42. poziomu 4106 HP i 873 pancerza. Autor: „Ja nie rozumiem jaki jest problem z tym żeby to zbalansować tak by wszystkie statystyki były rzeczywiste. Ty mówisz że za mało HP to przecież można zbalansować to inna mechaniką tak żeby wszystkie ciosy biły troche słabiej (np. zwiekszyc działania Pancerza i Odporności na magię) a jeśli to spowoduje ze z potworami bedzie łatwiej/trudniej to zmodyfikować je wszystkie w opraciu o to”.
+
+1. **Dotąd.** Żeby pojedynek trwał kilka rund, obie postacie miały HP z karty pomnożone przez tempo pojedynku (1495 A, `duel.tempo`, krzywa po średnim poziomie obu postaci: np. 1,79 raza przy 39. i 42. poziomie). Tabela pokazywała to większe HP (9741 = 5454 × 1,79), więc wyglądało na nieprawdziwe. Pancerz był prawdziwy: Wojownik miał go dużo z Profesji (każdy poziom Górnictwa i Rolnictwa daje 8 Wytrzymałości, a każdy punkt Wytrzymałości 3 pancerza) i ze swojej klasy.
+2. **Teraz.** Obie postacie walczą z HP z karty, a każdy cios, czar, trucizna i odbicie bije tyle razy słabiej, ile wynosi tempo, u obu stron tak samo (`blow` = 1 / tempo w `src/engine/pvp-arena.js` i `src/engine/team-arena.js`, `duelBlow` w `src/engine/combat.js`). Pancerz i Odporność na magię działają jak wszędzie, bez osobnych mnożników.
+3. **Wynik walki ten sam co dotąd.** HP, ciosy, leczenie i osłony mają między sobą te same proporcje co przy HP × tempo: leczenie i osłony liczone od maks. HP liczą się od HP z karty, jak wszędzie, a osłona z many przyjmuje tyle samo ciosów. Przywołańce, wskrzeszeni (Licz, Król Nawii), przywołańce z many (Arkanista) i z życia (Druid) mają tyle samo razy mniej HP (`summonHpShare`), więc wytrzymują tyle ciosów co dotąd. Dlatego stwory i wyprawy zostają bez zmian, a balans form na Arenie z 0.8.11 i 0.8.12 (#460, #465) dalej obowiązuje.
+4. **Gdzie.** Pojedynki i walki drużyn na Arenie, Oblężenia i bitwy wojen gildii, czyli wszędzie, gdzie działało tempo.
+5. **Tabela Areny** pokazuje HP i obrażenia z karty (`combatantView` z postaci bez tempa). Zasady Areny mówią: „Obie postacie walczą dokładnie tym, co mają na karcie, także z HP z karty. Żeby walka trwała kilka rund, każdy cios, czar i trucizna biją słabiej niż na wyprawach, u obu stron tak samo: dla dwóch postaci na Twoim poziomie {tempo} razy. Przywołańce mają tyle samo razy mniej HP, więc wytrzymują tyle ciosów co na wyprawach.” Zasady walk drużyn tak samo, krócej. Po angielsku tak samo.
+6. **Testy:** `test/pvp-arena.test.js`, `test/team-arena.test.js`, `test/arena-summons.test.js`, `test/druid-summons.test.js`, `test/second-evolution.test.js` (HP z karty, `blow` = 1 / tempo, przywołańce z HP × `blow`), razem z `test/third-evolution.test.js` 145 z 145.
+
+## Statystyki w karcie postaci (#473, 18.12.2026, od 0.8.13)
+
+Autor (18.12.2026, po pytaniu, skąd u rywala z Areny tyle pancerza): „Juz wiem skad ten pancerz - profesje i staty pewnie, daj graczom wgląd na Arenie w statystyki przeciwnika”.
+
+1. Karta postaci (otwierana po stuknięciu w imię rywala na Arenie, w Rankingu, w Sławie, na czacie i na liście graczy online) ma nową sekcję „Statystyki”, przed „Ekwipunkiem”: Maks. HP, Maks. mana, Obrażenia (z rodzajem), Pancerz, Odporność na magię, Unik, Krytyk, Szybkość i osiem cech.
+2. Pod pancerzem jest, skąd się bierze: „ekwipunek 721 · Wytrzymałość 3213”, a jeśli są, także cecha formy i Rdzeń w procentach. Pod każdą cechą jej punkty według źródła: klasa, postać (rozdane punkty), profesje, ekwipunek, Rdzeń, np. „klasa 82 · postać 45 · profesje 944”. Źródła z zerem nie ma.
+3. Liczby są te same co na własnej karcie postaci i, od #469, te same, którymi postać walczy na Arenie (`profileStats` w `src/server/characters.js`, z tego samego widoku postaci).
+4. To drobna zmiana w istniejącym oknie, więc idzie bez makiet. Sprawdziłem ją na zrzutach z 320, 390, 1366 i 1920 px: bez przewijania na boki i bez tekstu wychodzącego z wierszy.
+5. **Test:** `test/profile-stats.test.js` (wartości walki i cechy ze źródłami takie jak na własnej karcie, punkty z Profesji, pancerz z Wytrzymałości).
+
+## Piekielna wyprawa: +125% XP (#466, 18.12.2026, od 0.8.13)
+
+Moderator (poz. 237), przekazane przez autora 18.12.2026 („do tego info od moderatora”): „Piekielna wyprawa daje mniej expa od trudnej”.
+
+1. **Przyczyna.** Piekielna dawała za walkę tyle samo XP co Trudna (+50%, 0.4.58), a jej walki trwają dłużej (stwory mają 3 razy więcej HP, a nie 1,5 raza) i częściej kończą się omdleniem, więc na godzinę wychodziło mniej XP niż na Trudnej.
+2. **Teraz** +125% XP (`challenge.hell.xp` 1,25), tak jak złoto: 1,5 raza więcej niż na Trudnej (1,5 × 1,5 = 2,25). Notatka z 0.4.58 przewidywała właśnie tę jedną liczbę.
+3. **Pomiar** (`tools/difficulty-sim.mjs`, gracz realistyczny z towarzyszami, najnowsze miejsce poziomu, 60 wypraw, średnia klas, XP na godzinę wypraw 1 h / 4 h):
+
+| Poziom | Trudna | Piekielna dotąd (+50%) | Piekielna teraz (+125%) | Omdlenia na Piekielnej 1 h / 4 h |
+|---|---|---|---|---|
+| 60 | 88 415 / 100 196 | 65 435 / 53 126 | 98 154 / 79 285 | 45% / 71% |
+| 100 | 152 008 / 179 228 | 132 583 / 127 877 | 198 875 / 191 807 | 25% / 47% |
+| 150 | 244 111 / 281 435 | 205 889 / 189 886 | 308 833 / 284 828 | 31% / 57% |
+| 200 | 340 332 / 388 413 | 286 288 / 266 938 | 429 433 / 400 407 | 35% / 55% |
+
+   Na godzinnej wyprawie Piekielna daje teraz 11–31% więcej XP niż Trudna, na czterogodzinnej 1–7% więcej, poza 60. poziomem, gdzie w najnowszym miejscu mdleje się w 71% czterogodzinnych wypraw. Na Piekielnej o miejsce niżej omdleń prawie nie ma, a XP jest 1,5 raza więcej niż na Trudnej w tym samym miejscu.
+4. Linijka w „Opcjach wyprawy” liczy się z danych, więc mówi sama: „Nagroda: +125% XP, +125% złota i 1,5 raza więcej przedmiotów i materiałów.”
+5. **Test:** `test/challenge.test.js` (Piekielna daje 1,5 raza tyle XP i złota co Trudna).
+
+## Król Nawii: mocniejsi rycerze Legionu Nawii (#466, 18.12.2026, od 0.8.13)
+
+Moderator (poz. 237), przekazane przez autora 18.12.2026: „Król nawii jest za słaby, mam dwa szkielety ale są na hita. Fajnie jakby zamiast szkieletów coś bardziej cool przywoływał np jakieś duchy albo te upiory co ma na pasywce”.
+
+1. **Przyczyna.** Każdy z dwóch rycerzy Legionu Nawii miał 5–49% maks. HP postaci, zależnie od poziomu umiejętności: świeżo po ewolucji (145. poziom umiejętności) około 38%, a rycerz Armii umarłych Licza na najwyższym poziomie 58%. Na wyprawach to wystarczało (realistyczny Król Nawii na 290. i 310. poziomie kończy godzinne wyprawy z pełnym HP i zdobywa tyle XP co Żniwiarz Dusz i Książę Ciemności), ale tam, gdzie stwory biją mocno, rycerze padali po jednym, dwóch ciosach. W Wieży (realistyczna postać, 8 losowań ekwipunku) Król Nawii na 320. poziomie stawał na 286. piętrze, a Żniwiarz Dusz i Książę Ciemności dochodzili do 349. i 348.; na 287. piętrze mocny cios stwora zabierał rycerzowi 65–90% HP.
+2. **Teraz** każdy rycerz ma 30–65% maks. HP postaci (`hp` umiejętności `navia-legion` w `data/evolutions.json`): świeżo po ewolucji około 56%, czyli tyle co rycerz Licza, na 171. poziomie umiejętności 61%, na najwyższym 65%. Ciosy, trucizna, liczba rycerzy i czas ich trwania bez zmian.
+3. **Pomiar w Wieży** (mediana piętra na 320. poziomie): 20–60% HP: 286; 30–60%: 286; 30–65%: 342; 40–75%: 349. Wybrałem 30–65%, najmniejszą zmianę, przy której Król Nawii dochodzi tam, gdzie pozostałe czwarte formy Cienia. Na 300. poziomie dalej staje na 286. piętrze (Żniwiarz Dusz i Książę Ciemności: 299).
+4. **Arena** (`tools/pvp-arena-sim.mjs --levels 320 --paths all`): Król Nawii wygrywa 56,6% pojedynków z pozostałymi czwartymi formami zamiast 50,4%, dalej w środku stawki (od 24,6% do 83,6%).
+5. **Wieczny legion** Cesarza Nawii (piąta forma), który wyrasta z Legionu Nawii, rośnie razem z nim, tak jak przy wcześniejszych zmianach Legionu (rozwinięta umiejętność nie może spaść poniżej swojego korzenia, `test/fifth-evolution.test.js`): jego rycerze mają 40–72% maks. HP postaci zamiast 32–57% (`hp` umiejętności `eternal-legion` ×1,25), świeżo po piątej ewolucji (195. poziom umiejętności) 65%, tyle co rycerz Legionu Nawii na najwyższym poziomie. Po upadku dalej wstają znowu z połową HP.
+6. **Wygląd bez zmian:** rycerze dalej są szkieletami. Upiory zamiast szkieletów (propozycja moderatora) to nowy wygląd umiejętności, więc najpierw pokażę go autorowi na stronie ocen.
+7. **Testy:** `test/fourth-evolution.test.js`, `test/necro-line.test.js`, `test/counted-stats.test.js`, `test/sweep-summons.test.js` (46 z 46).
+
+## Obóz na komputerze: Warownia w jednej planszy (#467, 18.12.2026, od 0.8.13)
+
+Autor (18.12.2026, ze zrzutem planszy Warowni w dwóch częściach obok siebie): „Nie powinno tak być to już lepiej scrollować Warownię albo nie wiem co”.
+
+1. Na komputerze plansza Warowni jest jedna, jak na telefonie, a jej dolna część przewija się razem ze stroną. Do 0.8.12 stała w dwóch częściach obok siebie (punkt 7 sekcji „Plansza Warowni w grze”, `FORTRESS_HALVES`).
+2. **Szerokość:** jak każda z dawnych części, więc budynki mają tę samą wielkość co dotąd: na ekranie mieści się górne 474 z 827 jednostek wysokości planszy (obóz z Osadą), a pasy Warowni z dolną bramą są niżej. Na 1920 × 1080 plansza ma 545 px szerokości, na 1366 × 768 około 310–390 px, zależnie od tego, co stoi nad nią.
+3. Obóz i Osada bez zmian: dalej mieszczą się na ekranie bez przewijania.
+4. To drobna zmiana istniejącego ekranu, bez makiet. Zrzuty z 390, 1366 i 1920 px: bez przewijania na boki.
+5. **Kod:** `fitBoard` w `src/client/screens/camp.js`; bez `FORTRESS_HALVES` w `src/client/camp-art.js` i bez `.camp-board-split` w `src/client/styles.css`.
+
+## Targowisko: wystawianie na kafelkach (#462, 18.12.2026, od 0.8.13)
+
+Autor (18.12.2026): „Wystawiając przedmioty na Targowisku też powinny być ikonami wyświetlane z samymi nazwami, żeby nie trzeba było tyle scrollować” i „Spiżarnia nie razem a potrawy oddzielone od składników”. Wygląd przyjęty na stronie ocen (2270).
+
+1. Okno „Wystaw na Targowisku” pokazuje towary jako kafelki, jak Plecak: obrazek w ramce rzadkości, liczba sztuk w rogu i ulepszenie przedmiotu, a pod spodem sama nazwa. Stuknięcie otwiera pod kafelkami całą kartę (przy przedmiocie z porównaniem z tym, co postać nosi), to, ile płaci złomiarz albo karczmarz, średnią cenę i „Wybierz”, które prowadzi dalej do liczby sztuk i ceny.
+2. Spiżarnia ma dwa filtry: „Potrawy” i „Składniki” (ryby i plony, z których się gotuje). Wyszukiwanie ofert trzyma je razem, tak jak liczy serwer.
+3. **Kod:** `src/client/screens/market.js`, `src/client/shop-tiles.js`, style `.shop-tiles--named`, `.shop-tile--named` i `.shop-tile-name`.
+
 ## Poziomy od 250. tak trudne jak przed 0.8.10 (#471, 18.12.2026, od 0.8.12)
 
 Autor (18.12.2026, ze zrzutem pytania gracza, czy XP zebrane od 250. poziomu wróci przy następnym awansie): „nie może tak być i nie miało być łatwiej 250 miał być tak jak jest trudny we wbijaniu i w ogole tylko krzywa gładka zeby do 250 sie dochodzilo wolniej a nie ze później nagle spadek jest, namieszałeś w chuj”.
@@ -3412,6 +3482,7 @@ Autor (18.12.2026, ze zrzutem pytania gracza, czy XP zebrane od 250. poziomu wr�
 5. **Omdlenie od 250. poziomu** zabiera ćwierć XP poziomu (`hunt.lateFaint`), jak przed 0.8.10, gdy brało połowę poziomu liczonego bez podwojenia od 250. (0.5.52). Połowa dawnego kosztu byłaby dwa razy większą karą niż przed 0.8.10. Poniżej 250. poziomu dalej połowa (`hunt.faintXpPenalty`).
 6. **Postacie w grze** zachowują poziom i XP. Kto w 0.8.10–0.8.11 szybciej przeszedł poziomy od 250., zostaje przy nich, a XP nie wraca ani nie przepada: od teraz kolejne poziomy kosztują jak przed 0.8.10, a pasek pokazuje, ile z nowego kosztu już jest. Poziom ekwipunku i pancerz stworów (`gearLevel`) bez zmian względem 0.8.10.
 7. **Testy:** `test/engine.test.js` (250. poziom około 78 godzin, od 250. do 499. jak przed 0.8.10 z dokładnością do 0,7%, dojście do 250. o 5–12% dłuższe niż przed 0.8.10, od 250. do 500. tyle samo godzin z dokładnością do 0,2%, przyrost rośnie do 296. poziomu) i `test/gift-codes.test.js` (kara za omdlenie od 250. jak przed 0.8.10).
+8. **Test wspinaczki w Wieży** (`test/towers.test.js`) zatrzymał pierwsze wdrożenie 0.8.12: przy nowej krzywej typowa postać 200. poziomu ma 232. poziom klasy zamiast 234., jej ekwipunek i umiejętności idą za nim, a mediana wspinaczki wypada na 199. piętrze, o włos ponad 30% od 153. piętra krzywej C. Próg dla 200. poziomu to teraz 35%.
 
 ## Jednoręki bandyta oddaje około 88 złota ze 100 (#470, 18.12.2026, od 0.8.12)
 
@@ -3437,6 +3508,7 @@ Autor (18.12.2026, ze zgłoszeniem gracza: „Brak możliwości rozbioru całej 
 2. Jak „Zaznacz wszystko”: ulubionych nie zaznacza. Rząd jest tylko przy co najmniej dwóch rzadkościach, bo przy jednej robi to „Zaznacz wszystko”.
 3. Rozbiórka dalej idzie dopiero po „Rozbierz”, z podsumowaniem, co zrobi stół.
 4. To drobna zmiana w istniejącym oknie, więc idzie bez makiet. Wygląd sprawdziłem na zrzutach z telefonu (390 px) i komputera (1366 px).
+5. Od 0.8.13 napis „Cała rzadkość:” jest przygaszony jak inne podpisy. W 0.8.12 brał kolor z nieistniejącej zmiennej stylu (`--muted` zamiast `--text-muted`), więc był jasny; ta sama poprawka w tytułach grup Wymiany Gildii.
 
 ## Tablica zleceń: wszystkie Profesje i ikony (#459, 18.12.2026, od 0.8.11)
 
@@ -3989,7 +4061,7 @@ Autor o przeglądzie umiejętności z 0.7.88 (strona ocen, 16.12.2026): „konst
 
 1. **Zakres.** Od nowa przeliczone wszystkie umiejętności strony gracza: 15 klasowych, 150 umiejętności form z rozwinięciami i 75 cech form. Towarzysze walczą tymi samymi umiejętnościami, więc wszystko niżej działa też u nich. Siła formy idzie tylko z wartości i działania jej umiejętności: bez mnożników form i bez osobnych liczb na Arenę (1860 A, 1271 B).
 2. **Zasady.**
-    - **HP walki.** Leczenie, osłony, powstania i progi liczą się od HP, które postać ma w danej walce, także w pojedynku na Arenie, gdzie to HP jest kilka razy większe niż na karcie (na poziomie 300 6,5 raza). Od 1495 A liczyły się tam od HP z karty, więc na Arenie trzeba było leczenia ponad 100% HP z karty, które wszędzie indziej przepadało. HP przywołańców zostaje częścią HP z karty (1271 B), żeby przyjmowały tyle ciosów co wszędzie.
+    - **HP walki.** Leczenie, osłony, powstania i progi liczą się od HP, które postać ma w danej walce, także w pojedynku na Arenie, gdzie to HP jest kilka razy większe niż na karcie (na poziomie 300 6,5 raza). Od 1495 A liczyły się tam od HP z karty, więc na Arenie trzeba było leczenia ponad 100% HP z karty, które wszędzie indziej przepadało. HP przywołańców zostaje częścią HP z karty (1271 B), żeby przyjmowały tyle ciosów co wszędzie. *Od 0.8.13 pojedynek bierze HP z karty, a każdy cios bije tyle razy słabiej (#469), więc proporcje zostają: zob. „Arena: HP z karty, słabsze ciosy”.*
     - **Leczenie wtedy, gdy jest potrzebne.** Umiejętność leczenia rusza, gdy komuś z drużyny brakuje co najmniej tyle HP, ile ona przywraca od razu, albo gdy ktoś ma mniej niż połowę HP (`balance.json` `combat.healDanger` 0,5; bez tego duże leczenie czekało prawie do śmierci celu). Leczenie, które od razu przywraca co najmniej połowę maks. HP (Odnowa, Wielka odnowa, Cudowne uzdrowienie, Boskie uzdrowienie, Tchnienie życia), nie znajdzie nikogo, komu brakuje tyle HP, zanim ten spadnie poniżej połowy, więc jego opis mówi tylko o połowie HP. Umiejętności raz na walkę z własnym progiem (`below`, np. Niezachwiany i Nieprzełamany) go zachowują. Modlitwa o zdrowie traci próg 60%: leczy 30–40% maks. HP, gdy tyle brakuje albo poniżej połowy HP. Regeneracje bez obrażeń (Psalm, Aura życia) czekają, aż komuś zabraknie tyle, ile dają przez wszystkie swoje ruchy; chór z obrażeniami śpiewa od razu.
     - **Nic ponad pełne HP.** Leczenie od razu przywraca najwyżej 100% maks. HP. Gdy drabinka ewolucji (niżej) wymagałaby więcej, rośnie leczenie przez kolejne ruchy: Cudowne uzdrowienie Świętego, Boskie uzdrowienie Archanioła i Tchnienie życia Serafina leczą od razu 100% maks. HP (w grze 131,6%, 183,6% i 217%), a potem po 21%, 27% i 33% maks. HP na ruch. Archanioł i Serafin zamieniają resztę w tarczę swoją cechą. Liczy się tylko to, co leczenie naprawdę przywróciło (po wygaszaniu w pojedynku), także w Leczeniu razi i w tarczy z nadmiaru leczenia (Anielska opieka, Chór serafinów).
     - **Bez mnożników leczenia.** Cechy opiekunów (Uzdrowiciel, Cudotwórca, Święty, Archanioł, Serafin) już nie wzmacniają leczenia o 20–85%: ile umiejętność leczy, mówią jej własne liczby. Zostaje zdejmowanie złych efektów i reszta cech.
@@ -6379,7 +6451,7 @@ Autor: „Gra jest już w sklepie Play, trzeba by było podpiąć ją pod grę w
 Autor (7.12.2026, zamiast 1494): „musimy zrobić całkowity rework Areny i podejścia do niej. Przede wszystkim w czasie walki gracze muszą korzystać z dokładnie takiego ekwipunku jaki jest w ich posiadaniu oraz mają mieć nieprzeskalowane statystyki tylko takie jakie w rzeczywistości. Można zmodyfikować zależności, czyli ogólne zasady oraz umiejętności nawet wszystkich postaci, żeby znaleźć jakiś balans. Chcemy, by każda postać z przewagą statystyk i eq mogła praktycznie zawsze wygrywać z innymi postaciami, niezależnie od ich klasy. Jedyny wyjątek to sytuacja, w której słabsze radzenie sobie na Arenie jest jakimś cudem rekompensowane lepszym radzeniem sobie w Wieżach czy na Wyprawach.” Wybory autora na stronie ocen: 1495 A, 1496 A, 1497 A i 1498 A (8.12.2026).
 
 1. **Prawdziwe statystyki (1495 A).** W pojedynkach Areny, w walkach Oblężeń i w bitwach wojen gildii każda postać walczy tym, co ma na karcie: cały pancerz, odporności, obrażenia, mana, koszt umiejętności i siła umiejętności jak na wyprawach. Znikają krzywa HP pojedynku (`duel.hpCurve`), krzywa pancerza (`duel.armorCurve`) z jej zdaniem w zasadach Areny, mnożnik HP trzecich form (`thirdFormHp`), część odbicia (`reflectShare`), osobny koszt umiejętności w pojedynkach (`balance.skills.duelManaCost`) i pojedyncza waga statystyki ewolucji w pojedynkach (`balance.skills.duelSkillStatWeight`).
-2. **Tempo pojedynku (1495 A).** Na prawdziwych statystykach umiejętności postaci, mierzone na stworach o kilka razy większym HP, zabierały rywalowi od 100. poziomu całe HP w jednym albo dwóch ciosach, a połowa pojedynków kończyła się w trzech ruchach, wygrana przez tego, kto uderzył pierwszy. Pojedynek idzie więc wolniej, u obu stron tak samo: każda strona ma tyle razy więcej HP (`duel.tempo`, krzywa po średnim poziomie obu postaci: 1,6 na 25. poziomie, 2 na 50., 2,4 na 75., 2,7 na 100.–150., 4,875 na 200., 6 na 250., 7,5 na 300., 8,25 na 400. i 9 od 500.), a leczenie, osłony, powstania i HP przywołańców liczą się od HP z karty (`realHp` w `src/engine/combat.js`). Ciosy, efekty, leczenie i osłony zabierają albo dają więc tyle samo razy mniej, a 10% więcej statystyki daje w pojedynku 10% więcej. Przy równym ekwipunku pojedynek trwa w połowie przypadków 31–37 ruchów, a sędzia kończy 7–16% pojedynków od 100. poziomu. Zasady Areny mówią to graczowi z liczbą dla jego poziomu.
+2. **Tempo pojedynku (1495 A).** Na prawdziwych statystykach umiejętności postaci, mierzone na stworach o kilka razy większym HP, zabierały rywalowi od 100. poziomu całe HP w jednym albo dwóch ciosach, a połowa pojedynków kończyła się w trzech ruchach, wygrana przez tego, kto uderzył pierwszy. Pojedynek idzie więc wolniej, u obu stron tak samo: każda strona ma tyle razy więcej HP (`duel.tempo`, krzywa po średnim poziomie obu postaci: 1,6 na 25. poziomie, 2 na 50., 2,4 na 75., 2,7 na 100.–150., 4,875 na 200., 6 na 250., 7,5 na 300., 8,25 na 400. i 9 od 500.), a leczenie, osłony, powstania i HP przywołańców liczą się od HP z karty (`realHp` w `src/engine/combat.js`). Ciosy, efekty, leczenie i osłony zabierają albo dają więc tyle samo razy mniej, a 10% więcej statystyki daje w pojedynku 10% więcej. Przy równym ekwipunku pojedynek trwa w połowie przypadków 31–37 ruchów, a sędzia kończy 7–16% pojedynków od 100. poziomu. Zasady Areny mówią to graczowi z liczbą dla jego poziomu. *Od 0.8.13 zamiast większego HP każdy cios bije tyle razy słabiej (#469): zob. „Arena: HP z karty, słabsze ciosy”.*
 3. **Sędzia (1496 A).** Po 80 ruchach wygrywa postać, której zostało więcej HP. Ciosy, które przyjęły jej przywołańce, liczą się tak, jakby trafiły w nią samą (`judgeShare` w `src/engine/pvp-arena.js`, `summonTook` w wyniku `simulateFight`), a leczenie i osłony się liczą, bo trzymały jej HP. Remis przy różnicy do 2 punktów procentowych. W bitwach wojen gildii tak samo, dla całych drużyn. Według 1271 B sędzia liczył zadane obrażenia, więc uzdrowiciel, który przetrwał, przegrywał prawie każdy taki pojedynek, a przywoływacz wygrywał, chowając się za przywołańcami. Od 0.6.91 ciosy przyjęte przez przywołańce się nie liczą, a przywoływacze są słabsi przez swoje umiejętności (1632, sekcja „Sędzia patrzy tylko na paski HP…”).
 4. **Odporności ×8, wszędzie (1497 A).** Odporności postaci liczą się 8 razy (`balance.combat.resistWeight`). Pancerz i odporność idą tym samym wzorem, ale przedmioty dają 15–30 razy więcej pancerza niż odporności, więc przy typowym ekwipunku pancerz zdejmował 50–83% ciosu broni, a odporność 0–14% czaru. Liczby na przedmiotach zostają, zmienia się to, ile chronią. Stwory bez zmian. Gracz na Discordzie: „odporność w grze nie istnieje”.
 5. **Zasady samych pojedynków (1498 A).** W Arenie, w walkach Oblężeń i w bitwach wojen gildii (`duelRules`, `settlement.json` `arena.duel`):
@@ -12130,7 +12202,7 @@ Autor: „Dodaj też opcje Piekielnej wyprawy - 2 razy trudniejsza niz Trudna wy
 
 1. **Liczby** (`challenge.hell` w `data/balance.json`):
    - stwory: obrażenia ×3 i HP ×3, czyli dwa razy więcej niż ×1,5 Trudnej wyprawy;
-   - XP: +50%, tyle samo co na Trudnej, bo według autora postacie na wysokich poziomach i tak awansują za szybko;
+   - XP: +50%, tyle samo co na Trudnej, bo według autora postacie na wysokich poziomach i tak awansują za szybko; *od 0.8.13 +125% (#466): zob. „Piekielna wyprawa: +125% XP”*;
    - złoto: +125%, czyli 1,5 raza więcej niż +50% Trudnej (1,5 × 1,5 = 2,25);
    - łupy („drop”, `drop` 0,5): szansa na skrzynię z przedmiotem wśród znalezisk i materiały ze stworów ×1,5.
 2. **Od 250. poziomu postaci** zostaje połowa złota, skrzyń i materiałów, jak na każdej wyprawie (`lateRewards`). Siła Piekielnej wyprawy dochodzi do wzrostu stworów od 250. poziomu (0.4.57), tak jak siła Trudnej.
@@ -16321,7 +16393,7 @@ Autor: „W gildii też trzeba przepatrzec i pokminic nad GUI zeby dalo sie zwij
 4. **Ścieżki (687).** Od drogi odchodzi ścieżka do każdego budynku obok niej i do Kapliczki. Sala trofeów (wyglądy 2 i 3), Szklarnia (1 i 2) i Kapliczka (1) są odbite w poziomie, żeby wejście patrzyło na ścieżkę.
 5. **Wyglądy (581 B).** Budynek ma trzy wyglądy: na poziomy 1–3, 4–7 i 8–10. Zbrojownia ma dwa (poziomy 1 i 2), a Strażnica trzy: na poziomy 1–2, 3–4 i 5 (`looks` w `data/buildings.json`). Obrazki są przycięte do obrysu (`src/client/art/camp/<id>-<wygląd>.png`). Plac treningowy w wyglądach 2 i 3 ma dorysowane brzegi (608 A, 609 A), więc obrazek budynku może mieć do 160 × 128 px.
 6. **Przed wejściem do gry** autor dostał zrzuty planszy z budynkami na najwyższych poziomach i zaraz po przemianie. Autor: „610 A”.
-7. **Na komputerze.** Autor: „Pamiętaj by dostosować jakoś ekran tego na PCty”. Plansza Warowni stoi tam w dwóch częściach obok siebie (`FORTRESS_HALVES` w `src/client/camp-art.js`): po lewej obóz z Osadą, po prawej pasy Warowni z dolną bramą. Obie mają wspólny pasek 12 jednostek, żeby napisy pod Kwaterami i Kamieniem węgielnym oraz szczyt Ołtarza Systemu były całe. Cała plansza mieści się na ekranie bez przewijania, także na 1366 × 768, a budynki są większe niż na jednej wąskiej planszy. Na telefonie zostaje jedna długa plansza.
+7. **Na komputerze.** Autor: „Pamiętaj by dostosować jakoś ekran tego na PCty”. Plansza Warowni stoi tam w dwóch częściach obok siebie (`FORTRESS_HALVES` w `src/client/camp-art.js`): po lewej obóz z Osadą, po prawej pasy Warowni z dolną bramą. Obie mają wspólny pasek 12 jednostek, żeby napisy pod Kwaterami i Kamieniem węgielnym oraz szczyt Ołtarza Systemu były całe. Cała plansza mieści się na ekranie bez przewijania, także na 1366 × 768, a budynki są większe niż na jednej wąskiej planszy. Na telefonie zostaje jedna długa plansza. *Od 0.8.13 także na komputerze jedna plansza, przewijana w dół (#467): zob. „Obóz na komputerze: Warownia w jednej planszy”.*
 8. **Testy (brakujący szczegół).** Serwer testów ma `FORTRESS` wyłączony, jak `SETTLEMENT`, chyba że test go włącza. Dzięki temu dawne testy liczą się tak samo jak przed Warownią.
 
 ## Uwagi autora z wieczoru 4.11.2026 (na później)

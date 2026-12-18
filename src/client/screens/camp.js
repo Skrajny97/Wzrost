@@ -15,7 +15,7 @@
 
 import { campIcon, goldArt, materialSprite, resourceArt } from '../art.js';
 import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
-import { BOARD_WIDTH, FORTRESS_HALVES, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, fortressHalf, plotArt, stretchY } from '../camp-art.js';
+import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, plotArt, stretchY } from '../camp-art.js';
 import { campDecorationsPart } from '../camp-decorations.js';
 import { craftTableSection, materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon, setTimer } from '../dom.js';
@@ -440,47 +440,25 @@ function mountBoard(container, backHash) {
 
   // The glade in the light of the hour in Poland, its palisade growing with
   // the camp's level, taller once the character has the Osada, with walls
-  // once it is a Warownia. On a computer the Warownia's board stands in two
-  // parts side by side (camp-art.js: FORTRESS_HALVES; the author: „Pamiętaj
-  // by dostosować jakoś ekran tego na PCty”), its buildings as big as the
-  // camp's were, with no scrolling. Under snow in the winter look (December,
-  // or the switch in the Ustawienia), with the decorations kept on all year.
-  const split = () => desktopLayout() && tall() === 'fortress';
+  // once it is a Warownia. Under snow in the winter look (December, or the
+  // switch in the Ustawienia), with the decorations kept on all year.
   function campBoard(character, running) {
     const winter = Boolean(character.winterLook);
     const shown = (character.campDecorations ?? []).filter((decoration) => decoration.on).map(({ spot, art }) => ({ spot, art }));
-    if (!split()) {
-      return h(
-        'div',
-        {
-          class: `camp-board camp-board--${dayPart()}${tall() ? ' camp-board--tall' : ''}${tall() === 'fortress' ? ' camp-board--fortress' : ''}${campStyle() ? ` camp-board--style-${campStyle()}` : ''}`,
-          role: 'group',
-          'aria-label': tall() === 'fortress' ? t('Plansza Warowni') : t('Plansza obozu'),
-        },
-        boardArt(campOf().level, tall(), null, winter, campStyle()),
-        character.camp.buildings.map((building) => plot(building, running)),
-        campTouchesArt(tall(), shown, null, winter, campStyle()),
-        chestLink(),
-        collectorLink(),
-        tall() && cornerstone(),
-        campLevelButton(running),
-      );
-    }
     return h(
       'div',
-      { class: 'camp-board-split', role: 'group', 'aria-label': t('Plansza Warowni') },
-      FORTRESS_HALVES.map((range, index) =>
-        h(
-          'div',
-          { class: `camp-board camp-board--${dayPart()} camp-board--part${campStyle() ? ` camp-board--style-${campStyle()}` : ''}`, style: { aspectRatio: `${BOARD_WIDTH} / ${range[1] - range[0]}` } },
-          boardArt(campOf().level, tall(), range, winter, campStyle()),
-          character.camp.buildings.filter((building) => fortressHalf(spotOf(building.id).y) === index).map((building) => plot(building, running, range)),
-          campTouchesArt(tall(), shown, range, winter, campStyle()),
-          index === fortressHalf(FORTRESS_CHEST_SPOT.y) && [chestLink(range), collectorLink(range)],
-          index === fortressHalf(CORNERSTONE_SPOT.y) && cornerstone(range),
-          index === 0 && campLevelButton(running),
-        ),
-      ),
+      {
+        class: `camp-board camp-board--${dayPart()}${tall() ? ' camp-board--tall' : ''}${tall() === 'fortress' ? ' camp-board--fortress' : ''}${campStyle() ? ` camp-board--style-${campStyle()}` : ''}`,
+        role: 'group',
+        'aria-label': tall() === 'fortress' ? t('Plansza Warowni') : t('Plansza obozu'),
+      },
+      boardArt(campOf().level, tall(), null, winter, campStyle()),
+      character.camp.buildings.map((building) => plot(building, running)),
+      campTouchesArt(tall(), shown, null, winter, campStyle()),
+      chestLink(),
+      collectorLink(),
+      tall() && cornerstone(),
+      campLevelButton(running),
     );
   }
 
@@ -489,24 +467,22 @@ function mountBoard(container, backHash) {
   // wydłużył"): as wide as its shape allows in the room from its top down
   // to the screen's bottom, past the page's own margin there. styles.css
   // keeps it between the narrowest phone's board and its usual width. The
-  // Warownia's two parts the same way, by the taller of them.
+  // Warownia's board is one, its lower part scrolling with the page (#467;
+  // the author: „Nie powinno tak być to już lepiej scrollować Warownię”),
+  // where until 0.8.12 it stood in two parts side by side: as wide as each
+  // of those parts was, so its buildings keep their size, with the top
+  // FORTRESS_FIT units of its height on the screen.
+  const FORTRESS_FIT = 474;
   function fitBoard() {
-    const board = container.querySelector('.camp-board-split') ?? container.querySelector('.camp-board');
+    const board = container.querySelector('.camp-board');
     if (!board || !desktopLayout()) return;
     const page = container.closest('.screen--game');
     const below = page ? parseFloat(getComputedStyle(page).paddingBottom) || 0 : 0;
     const room = window.innerHeight - (board.getBoundingClientRect().top + window.scrollY) - below;
-    if (board.classList.contains('camp-board-split')) {
-      const tallest = Math.max(...FORTRESS_HALVES.map(([from, to]) => to - from));
-      board.style.setProperty('--split-fit', `${Math.floor((2 * room * BOARD_WIDTH) / tallest + 16)}px`);
-      return;
-    }
-    board.style.setProperty('--board-fit', `${Math.floor((room * BOARD_WIDTH) / boardHeight(tall()))}px`);
+    board.style.setProperty('--board-fit', `${Math.floor((room * BOARD_WIDTH) / (tall() === 'fortress' ? FORTRESS_FIT : boardHeight(tall())))}px`);
   }
   window.addEventListener('resize', fitBoard);
-  // Between a phone's and a computer's layout the Warownia's board changes
-  // its shape, so the board is drawn anew.
-  const stopLayout = onLayoutChange(() => (Boolean(container.querySelector('.camp-board-split')) === split() ? fitBoard() : render()));
+  const stopLayout = onLayoutChange(fitBoard);
   // The page's letters, loaded after the first look, may move the board.
   document.fonts?.ready.then(fitBoard);
 

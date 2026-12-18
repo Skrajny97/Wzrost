@@ -295,9 +295,10 @@ export function matchFights({ duelsA, duelsB, triosA, triosB }, _content) {
 // the characters as they are saved), `sideA` at the bottom of its playback
 // and `sideB` at the top, from the server's `seed`: the same fighters and
 // seed, the same battle. Each fights as at the Arena (duelist): without
-// companions or potions, with its stats as they are on its card, the
+// companions or potions, with its stats and HP as they are on its card, the
 // battle going as many times slower as a duel at the average level of all
-// of them (duelTempo, 1495 A), by the duels' own rules (duelRules, 1498 A).
+// of them (duelTempo, 1495 A; its blows that many times weaker since #469),
+// by the duels' own rules (duelRules, 1498 A).
 // The side with someone still standing wins; one that goes on and on is
 // ended by the judge after battle.movesPerFighter moves for each fighter,
 // the side with the bigger share of its fighters' HP bars left together

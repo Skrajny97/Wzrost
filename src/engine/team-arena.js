@@ -59,8 +59,7 @@ export const teamCompanions = (companions, content) => (companions ?? []).filter
 
 // A companion in a battle, beside the character it fights for (`owner`,
 // its level and class level, companionCombatant), as slow as a duelist:
-// `tempo` times its HP, all it heals and shields counted from that HP
-// (duelist, #414), its summons' HP from its own HP (`realHp`).
+// with its own HP, its blows `tempo` times weaker (duelist, #469).
 /**
  * @param {Record<string, any>} companion
  * @param {Record<string, any>} owner
@@ -73,8 +72,7 @@ export const teamCompanions = (companions, content) => (companions ?? []).filter
 function teamMate(companion, owner, id, side, tempo, content) {
   // companions.js is not checked yet.
   const unit = companionCombatant(/** @type {any} */ (companion), { id, level: owner.level, classLevel: owner.classLevel }, content);
-  const maxHp = Math.max(1, Math.round(unit.maxHp * tempo));
-  return { ...unit, side, maxHp, hp: maxHp, realHp: unit.maxHp };
+  return { ...unit, side, ...(tempo !== 1 && { blow: 1 / tempo }) };
 }
 
 // A battle of the attacker's team (`attacker`: { character, equipped, name,
