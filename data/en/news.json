@@ -2500,6 +2500,10 @@
     "0.8.7": {
       "title": "Version 0.8.7",
       "body": "- From class level 250 you get the whole rewards, not half: gold, materials, resources, parts and chests with items from explorations, Towers, the Labyrinth, quests and every other pursuit.\n- Tower XP grows with the floor: every higher floor gives more XP, past floor 451 too. Up to floor 450 it adds up to as much as before, just spread evenly.\n- Every higher Tower floor also gives more gold than the floor below it."
+    },
+    "0.8.8": {
+      "title": "Version 0.8.8",
+      "body": "- The Settlement's shops and the Guild Stall show their goods as icon tiles, like the Bag. Tap a tile to see what it is and buy it: the scrolls in the Forge, Jagna's herbs, Gościwit's goods and the travelling merchant's items at the Marketplace, Wszebor's materials in the Tannery.\n- The Arena has a board of squares instead of tabs: Fights, Teams, Cards and the Week's table.\n- Summons strike their own way: the bear bites and claws, the ent lashes and pounds, the bison charges. The skill's name no longer pops up at each of their blows.\n- The System Shop has four new auras: Forest, Wrath, Spell and Radiant, and the Shadow Trail too.\n- A private message puts a gold envelope with the number of conversations on the round chat button, and a new one shows by the button in a bubble. In the chat, a bar under the tabs says who wrote in another conversation.\n- Friends now show under the players online count: how many of your friends are playing, and “Write” opens a conversation."
     }
   }
 }
