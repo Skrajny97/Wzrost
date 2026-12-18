@@ -2,7 +2,8 @@
   "archer-male-sniper": {
     "1": {
       "draft": "companion-archer-male-sniper-20261218T0055-1153676808",
-      "run": 50196672580
+      "run": 50196672580,
+      "handFix": "face (2220, the author: blurred): the start frame's head, the hood and the face down to the chin, put into every frame where the frame's own hood sits (offsets dx 0/-1, dy -2..+1), the frame's old head cleared above the shoulders"
     },
     "2": {
       "draft": "companion-archer-male-sniper-20261218T0055-1547691808",
