@@ -1,0 +1,23 @@
+{
+  "id": "companion-warrior-male-arena-champion",
+  "tool": "pixellab generate-image-v2",
+  "description": "big burly man warrior in his forties, shaved head, a long blond beard in two braids, calm hazel eyes, now an arena champion: a polished bronze helmet with a tall red crest that leaves the face bare, an ornate gilded shoulder guard on the sword arm, a bronze breastplate with a lion face, a skirt of red leather strips with gold edges, bronze greaves and sandals, a short red cape, holding a broad curved sword and a round bronze shield with a laurel wreath, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/warrior-male.png",
+      "usage": "the same person as in this figure: the same face, age, hair, beard, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "src/client/art/portraits/arena-champion-male.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit; not this face, hair or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08039414411120945
+  },
+  "images": 4
+}
