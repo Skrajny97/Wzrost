@@ -144,6 +144,7 @@ const SCREENS = [
   '#/osada/casino/cards/play',
   '#/osada/casino/cards/packs',
   '#/osada/casino/cards/deck',
+  '#/osada/herbalist',
   '#/osada/herbalist/cards',
   '#/osada/market',
   '#/osada/market/cards',
@@ -227,6 +228,7 @@ const TRANSLATED = new Set([
   '#/osada/casino/cards/play',
   '#/osada/casino/cards/packs',
   '#/osada/casino/cards/deck',
+  '#/osada/herbalist',
   '#/osada/herbalist/cards',
   '#/osada/market',
   '#/osada/market/cards',
@@ -322,6 +324,7 @@ const TABS = {
   // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
   // (#258).
   '#/osada/tannery': [
+    { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery"] [data-shop-pick]', wait: 900 },
     { name: said('Sprzedaj'), tap: '[data-guide="tannery-tab-sell"]', wait: 800 },
     { name: said('Przeszyj'), tap: '[data-guide="tannery-tab-stitch"]', wait: 800 },
   ],
@@ -353,6 +356,21 @@ const TABS = {
   // its first part opened under the tiles: the slider of how many and "Kup
   // za" the gold they take (#351, 16.12.2026).
   '#/oboz/scrap-bench': [{ name: said('Ile części'), tap: '[data-shop-pick]', wait: 900 }],
+  // Every other shop as tiles too (#429, shop-tiles.js), its first good
+  // opened under them: the Kuźnia's scrolls ("Kup wszystkie" over the
+  // slider of how many and "Kup za" the gold they take, #330), Jagna's
+  // herbs, the Targowisko's Mieszkańcy (the merchant's goods and the
+  // wandering trader's items on his day), then its players' offers again
+  // for FOLDS, and the Kram of the Gildia; Wszebor's materials with his
+  // tabs above.
+  '#/osada/forge': [{ name: 'Zwoje ochronne', tap: '[data-guide="forge-scrolls"] [data-shop-pick]', wait: 900 }],
+  '#/osada/herbalist': [{ name: said('Ile sztuk'), tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 }],
+  '#/osada/market': [
+    { name: said('Mieszkańcy'), tap: '[data-guide="market-tab-residents"]', wait: 1500 },
+    { name: `${said('Mieszkańcy')} › ${said('Kupiec')}`, tap: '[data-shop="merchant"] [data-shop-pick]', wait: 900 },
+    { name: said('Oferty graczy'), tap: '[data-guide="market-tab-offers"]', wait: 1500 },
+  ],
+  '#/gildia/stall': [{ name: 'Kram', tap: '[data-shop="stall"] [data-shop-pick]', wait: 900 }],
   // The bag's Zioła and Spiżarnia pockets (24.11.2026; pockets named by
   // their labels since 1878 A, 0.7.81), then "Zaznacz do sprzedaży", left
   // again for the items, whose cards SHEETS opens.
@@ -415,13 +433,8 @@ const SHEETS = {
     { name: 'Zaklnij żywioł', anew: true, tap: '[data-guide="enchanter-services"] > button.button:last-of-type', ready: '.item-list:has(.chip)', words: true },
   ],
   // The Kuźnia's list of the raise of rarity, with the companion's items
-  // (1.12.2026), then the sheet of its first scroll: "Kup wszystkie" over
-  // the slider of how many and "Kup za" the gold they take (#330,
-  // 14.12.2026).
-  '#/osada/forge': [
-    { name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true },
-    { name: 'Zwoje ochronne', anew: true, tap: '[data-guide="forge-scrolls"] .button >> nth=0', ready: '.craft-pieces', words: true },
-  ],
+  // (1.12.2026); its scrolls in TABS.
+  '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
