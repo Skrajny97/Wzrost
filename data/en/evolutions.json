@@ -1834,11 +1834,11 @@
     "navia-legion": {
       "name": "Legion of Nav",
       "style": "poison",
-      "description": "The ground cracks open, and out come knights who long ago forgot how to die.",
-      "effect": "For {turns|turn|turns|turns} two skeleton knights rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each.",
-      "brief": "For a few moves two skeleton knights rise: they take blows, strike and poison enemies.",
+      "description": "The ground cracks open, and out crawl the wraiths of Nav, who long ago forgot how to die.",
+      "effect": "For {turns|turn|turns|turns} two wraiths of Nav rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each.",
+      "brief": "For a few moves two wraiths of Nav rise: they take blows, strike and poison enemies.",
       "params": {
-        "summonName": "Skeleton knight"
+        "summonName": "Wraith of Nav"
       }
     },
     "navia-mist": {
@@ -2098,10 +2098,10 @@
       "name": "Eternal Legion",
       "style": "poison",
       "description": "The knights of Nav do not remember how to die. Cut down, they rise again as long as the Emperor needs them.",
-      "effect": "For {turns|turn|turns|turns} two dead knights rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each. Whenever a knight falls, it rises again on the character’s next turn with {returns%} of its HP.",
-      "brief": "Two dead knights rise: they take blows, strike and poison enemies, and return when slain.",
+      "effect": "For {turns|turn|turns|turns} two wraith knights rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each. Whenever a knight falls, it rises again on the character’s next turn with {returns%} of its HP.",
+      "brief": "Two wraith knights rise: they take blows, strike and poison enemies, and return when slain.",
       "params": {
-        "summonName": "Dead knight"
+        "summonName": "Wraith knight"
       }
     },
     "pestilence": {

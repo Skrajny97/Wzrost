@@ -3386,6 +3386,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Król i Cesarz Nawii: upiory zamiast szkieletów (#466, 2276, 18.12.2026, od 0.8.16)
+
+Moderator (poz. 237): „Fajnie jakby zamiast szkieletów coś bardziej cool przywoływał np jakieś duchy albo te upiory co ma na pasywce”. Strona ocen 2276: przyjęte A (upiór Nawii z cechy „Władca Nawii”) i B1 (upiorny rycerz, nowy stwór z PixelLab), odrzucone B2 (druga wersja rysunku rycerza).
+
+1. **Dwie przyjęte wersje, dwie formy.** Autor przyjął dwie wersje, choć strona prosiła o jedną, więc każda dostała swoją formę: Legion Nawii Króla Nawii (czwarta forma) przywołuje dwa upiory Nawii, takie same, jakimi wstają pokonani wrogowie z cechy „Władca Nawii”, a Wieczny legion Cesarza Nawii (piąta forma) dwóch upiornych rycerzy, bo kolejna forma ma wyglądać okazalej.
+2. **Dane** (`data/evolutions.json`, `data/en/evolutions.json`): Legion Nawii ma `summon` „upior” i `summonName` „Upiór Nawii” (po angielsku „Wraith of Nav”, jak w cesze), a opis i teksty umiejętności mówią o upiorach. Wieczny legion ma `summonName` „Upiorny rycerz” („Wraith knight”) i teksty o upiornych rycerzach. Siła, liczba przywołańców, czas trwania i powroty bez zmian.
+3. **Grafika.** Upiór Nawii to istniejący stwór `monsters/upior.png`. Upiorny rycerz to szkic PixelLab `navia-wraith-20261218T1802-2081487760` (polecenie `navia-wraith` w bloku `monsters` w `art/prompts.json`: sam stwór, bez ziemi i tła), w grze jako własny obrazek umiejętności `src/client/art/summons/eternal-legion.png` (`SPRITES.summons`).
+4. **Efekty** (`src/client/skill-fx.js`) zostają, zmienia się tylko powrót poległego rycerza Wiecznego legionu: zamiast kości zbiera się w nim zielona mgła.
+5. **Stare raporty walk:** Legion Nawii pokazuje w nich dalej szkielety (obrazek idzie za stworem zapisanym w walce), a Wieczny legion już upiornych rycerzy (własny obrazek umiejętności), ze starą nazwą w dzienniku walki.
+6. **Testy:** `test/client.test.js`, `test/necro-line.test.js`, `test/fourth-evolution.test.js`, `test/fifth-evolution.test.js`, `test/sweep-summons.test.js`, `test/third-evolution.test.js` i `test/skill-texts.test.js` (138 z 138). Walki pokazowe obu umiejętności sprawdzone na zrzutach z telefonu.
+
 ## Ikony klas w Rzemiośle (#468, 18.12.2026, od 0.8.15)
 
 Autor 18.12.2026: „wygeneruj ikony zamiast tych placeholderów w PixelLab” (zrzut: kafelki klas w kroku „1. Klasa” Rzemiosła z zastępczymi postaciami w kapturach).
@@ -3466,7 +3477,7 @@ Moderator (poz. 237), przekazane przez autora 18.12.2026: „Król nawii jest za
 4. **Arena** (`tools/pvp-arena-sim.mjs --levels 320 --paths all`): Król Nawii wygrywa 56,6% pojedynków z pozostałymi czwartymi formami zamiast 50,4%, dalej w środku stawki (od 24,6% do 83,6%).
 5. **Wyprawy:** Król Nawii jako towarzysz lepiej osłania teraz drużynę. W najnowszym miejscu na 300. poziomie (wojownik i mag z towarzyszami prosto z Karczmy, czterogodzinne wyprawy) omdlenie kończy 8,4% wypraw zamiast 10%, a miejsce niżej dalej żadna. Test `test/newest-place.test.js` mierzy to teraz na 60 wyprawach każdej klasy zamiast 30: na 30 wychodziło 3,3% (2 omdlenia zamiast 4), poniżej progu 5%, przez co pierwsze wdrożenie 0.8.13 nie przeszło.
 6. **Wieczny legion** Cesarza Nawii (piąta forma), który wyrasta z Legionu Nawii, rośnie razem z nim, tak jak przy wcześniejszych zmianach Legionu (rozwinięta umiejętność nie może spaść poniżej swojego korzenia, `test/fifth-evolution.test.js`): jego rycerze mają 40–72% maks. HP postaci zamiast 32–57% (`hp` umiejętności `eternal-legion` ×1,25), świeżo po piątej ewolucji (195. poziom umiejętności) 65%, tyle co rycerz Legionu Nawii na najwyższym poziomie. Po upadku dalej wstają znowu z połową HP.
-7. **Wygląd bez zmian:** rycerze dalej są szkieletami. Upiory zamiast szkieletów (propozycja moderatora) to nowy wygląd umiejętności, więc najpierw pokażę go autorowi na stronie ocen.
+7. **Wygląd bez zmian:** rycerze dalej są szkieletami. Upiory zamiast szkieletów (propozycja moderatora) to nowy wygląd umiejętności, więc najpierw pokażę go autorowi na stronie ocen. *Od 0.8.16 upiory: zob. „Król i Cesarz Nawii: upiory zamiast szkieletów”.*
 8. **Testy:** `test/fourth-evolution.test.js`, `test/necro-line.test.js`, `test/counted-stats.test.js`, `test/sweep-summons.test.js` (46 z 46), `test/fifth-evolution.test.js` i pozostałe testy Cesarza Nawii (63 z 63), `test/newest-place.test.js` (10 z 10).
 
 ## Obóz na komputerze: Warownia w jednej planszy (#467, 18.12.2026, od 0.8.13)

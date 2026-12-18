@@ -497,8 +497,8 @@ SKILL_LOOKS['fate-reversal'].fate = true;
 SKILL_LOOKS['soul-harvest'].reaper = true;
 Object.assign(SKILL_LOOKS['scythe-dance'], { crescent: false, reaping: true });
 // The Król Nawii: the ground cracking open in the green fire of Nawia and
-// two skeleton knights climbing out, their blades burning green (Legion
-// Nawii); the green mist of the underworld over the foes, their life
+// two upiory Nawii crawling out, their claws burning green (Legion Nawii,
+// 2276 A); the green mist of the underworld over the foes, their life
 // flowing to the king (Mgła Nawii).
 Object.assign(SKILL_LOOKS['navia-legion'], { arrival: 'navia', orb: 'lunge', knights: true });
 Object.assign(SKILL_LOOKS['navia-mist'], { mist: true, struck: true });
@@ -590,9 +590,9 @@ SKILL_LOOKS['book-of-fate'].fatebook = true;
 // flying at every foe (Lament dusz).
 SKILL_LOOKS['last-harvest'].harvest = true;
 Object.assign(SKILL_LOOKS['soul-lament'], { crescent: false, lament: true, struck: true });
-// The Cesarz Nawii: the dead knights out of a gate of green fire, rising
-// again when they fall (Wieczny legion); a plague wind over every foe
-// (Pomór).
+// The Cesarz Nawii: the wraith knights out of a gate of green fire, rising
+// again when they fall (Wieczny legion, 2276 B1); a plague wind over every
+// foe (Pomór).
 Object.assign(SKILL_LOOKS['eternal-legion'], { arrival: 'navia', orb: 'lunge', undying: true });
 Object.assign(SKILL_LOOKS.pestilence, { plague: true, struck: true });
 // The Król Ciemności: its shadows at every foe at once, in the shadow
@@ -8872,7 +8872,7 @@ export function skillEffects(kit) {
 
   // The Legion Nawii's coming (the fourth forms): the ground under the
   // knight's feet trembles and cracks open, the green fire of Nawia, the
-  // underworld, bursting up out of the crack; the skeleton knight climbs
+  // underworld, bursting up out of the crack; the upiór or the knight climbs
   // out of it in two heaves, wreathed in the fire, and its eyes light up
   // green.
   function naviaRise({ card, box, art, figure, x, ground, circle }) {
@@ -12036,9 +12036,10 @@ export function skillEffects(kit) {
     await wait(120);
   }
 
-  // The Legion Nawii: the ground cracks open under both knights' cards at
-  // once, the green fire of Nawia bursts out (naviaRise()) and a skeleton
-  // knight climbs out of each crack, side by side.
+  // The Legion Nawii: the ground cracks open under both summons' cards at
+  // once, the green fire of Nawia bursts out (naviaRise()) and an upiór
+  // (the Wieczny legion's: a wraith knight) climbs out of each crack, side
+  // by side.
   async function legionRise(event, look) {
     const knights = [...cards.values()].filter((entry) => entry.unit.summon === event.skill && entry.unit.id.startsWith(`${event.target}~`));
     if (knights.length === 0) {
@@ -12057,8 +12058,8 @@ export function skillEffects(kit) {
     await Promise.all(rising);
   }
 
-  // A skeleton knight of the Legion Nawii strikes: its blade cuts with the
-  // green fire of Nawia, the foe flares green and venom drips from it.
+  // An upiór of the Legion Nawii strikes: its claws cut with the green fire
+  // of Nawia, the foe flares green and venom drips from it.
   function legionCut(event, color) {
     const entry = cards.get(event.target);
     if (!entry) return;
@@ -15268,10 +15269,10 @@ export function skillEffects(kit) {
   // The Wieczny legion (the Legion Nawii, grown): the sky darkens green, a
   // gate of Nawia's green fire opens on the ground under each knight's
   // place, green fire bursting out of it, the ground cracks open there and
-  // the dead knights climb out together (legionRise()), their eyes burning
+  // the wraith knights climb out together (legionRise()), their eyes burning
   // green. A knight that
   // fell rises again where it fell: green fire flares under its grey card,
-  // its bones gather back into it and it stands up whole.
+  // the green mist of its body gathers back into it and it stands up whole.
   async function eternalLegion(event, look) {
     // (A knight rising again: one card, named by its place.)
     if (event.order && !event.count) {
@@ -15322,8 +15323,8 @@ export function skillEffects(kit) {
   }
 
   // A knight of the Wieczny legion rising again where it fell: green fire
-  // flares under its grey card, bones gather back into it, and it stands
-  // up whole with a ring of green fire.
+  // flares under its grey card, the green mist of its body gathers back
+  // into it, and it stands up whole with a ring of green fire.
   async function knightReturns(event, look) {
     const entry = summonedCard(event);
     if (!entry || reduced() || !particles) {
@@ -15339,7 +15340,7 @@ export function skillEffects(kit) {
     const mark = anchor(1600);
     particles.burst({ x: middle.x, y: ground, area: { width: box.width * 0.7, height: 6 }, count: 14, colors: NAVIA_FIRE, angle: -Math.PI / 2, spread: 0.6, speed: [40, 130], gravity: -40, drag: 1.4, life: [500, 900], size: [1.2, 2.4], shape: 'ember' });
     flames(card, { flameArt: NAVIA_FLAME, holy: false, count: 4, tall: 0.4, duration: 900 });
-    after(120, mark, () => gatherTo(middle, figure * 0.9, ['#efe8d8', '#cfc6a8', '#9dffb0'], { count: 16, life: 360 }));
+    after(120, mark, () => gatherTo(middle, figure * 0.9, ['#d9ffe6', '#3dd47a', '#9dffb0'], { count: 16, life: 360 }));
     animate(
       card,
       [

@@ -2585,13 +2585,13 @@
       "from": "army-of-dead",
       "name": "Legion Nawii",
       "style": "trucizna",
-      "description": "Ziemia pęka i wychodzą z niej rycerze, którzy dawno zapomnieli, jak się umiera.",
-      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwaj szkieletowi rycerze. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu.",
-      "brief": "Na kilka ruchów wstają dwaj szkieletowi rycerze: przyjmują ciosy, biją i zatruwają wrogów.",
+      "description": "Ziemia pęka i wypełzają z niej upiory Nawii, które dawno zapomniały, jak się umiera.",
+      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwa upiory Nawii. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu.",
+      "brief": "Na kilka ruchów wstają dwa upiory Nawii: przyjmują ciosy, biją i zatruwają wrogów.",
       "kind": "summon",
       "mana": 24,
       "cooldown": 8,
-      "params": { "turns": 7, "count": 2, "hp": [0.3, 0.65], "power": [0.3852, 3.649], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.07105, 0.669], "dotTicks": 3 }
+      "params": { "turns": 7, "count": 2, "hp": [0.3, 0.65], "power": [0.3852, 3.649], "physical": true, "summon": "upior", "summonName": "Upiór Nawii", "dotEffect": "poisoned", "dotPower": [0.07105, 0.669], "dotTicks": 3 }
     },
     {
       "id": "navia-mist",
@@ -3015,12 +3015,12 @@
       "name": "Wieczny legion",
       "style": "trucizna",
       "description": "Rycerze Nawii nie pamiętają, jak się umiera. Ścięci, wstają znowu, dopóki Cesarz ich potrzebuje.",
-      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwaj umarli rycerze. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu. Ilekroć rycerz padnie, w najbliższym ruchu postaci wstaje znowu z {returns%} swojego HP.",
-      "brief": "Wstają dwaj umarli rycerze: przyjmują ciosy, biją i zatruwają wrogów, a gdy padną, wracają.",
+      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwaj upiorni rycerze. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu. Ilekroć rycerz padnie, w najbliższym ruchu postaci wstaje znowu z {returns%} swojego HP.",
+      "brief": "Wstają dwaj upiorni rycerze: przyjmują ciosy, biją i zatruwają wrogów, a gdy padną, wracają.",
       "kind": "summon",
       "mana": 26,
       "cooldown": 11,
-      "params": { "turns": 6, "count": 2, "hp": [0.3991, 0.7176], "power": [2.29, 4.121], "physical": true, "summon": "skeleton", "summonName": "Umarły rycerz", "dotEffect": "poisoned", "dotPower": [0.417, 0.7497], "dotTicks": 3, "returns": 0.5 }
+      "params": { "turns": 6, "count": 2, "hp": [0.3991, 0.7176], "power": [2.29, 4.121], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.417, 0.7497], "dotTicks": 3, "returns": 0.5 }
     },
     {
       "id": "pestilence",
