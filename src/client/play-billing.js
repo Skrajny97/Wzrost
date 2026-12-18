@@ -13,25 +13,53 @@ export const PLAY_METHOD = 'https://play.google.com/billing';
 // Whether the page runs in the app from the Sklep Play. Google Play's rules
 // let the app sell only through Google Play and never point to another way
 // of paying, so there the game's page hides its own purchase on Stripe's
-// page (1589 B; screens/shop-points.js). The app opens the game with its
-// package as the referrer, which a reload of the page loses, so the tab
-// keeps it (sessionStorage; the app's tabs are its own); an Android page in
-// a window of its own is taken as the app too, as is one with Google Play
-// Billing (playBilling).
-const PLAY_APP_KEY = 'insight-play-app';
+// page (1589 B; screens/shop-points.js). How the page was opened says it
+// (openedBy); when nothing says it, an Android page in a window of its own
+// is taken as the app, as is one with Google Play Billing (playBilling).
 export function inPlayApp() {
-  const fromApp = String(globalThis.document?.referrer ?? '').startsWith('android-app://com.insightrpg.app');
-  try {
-    if (fromApp) sessionStorage.setItem(PLAY_APP_KEY, '1');
-    else if (sessionStorage.getItem(PLAY_APP_KEY) === '1') return true;
-  } catch {}
-  if (fromApp) return true;
+  const opened = openedBy();
+  if (opened) return opened === 'app';
   const android = /Android/i.test(String(globalThis.navigator?.userAgent ?? ''));
   const media = (query) => typeof globalThis.window?.matchMedia === 'function' && globalThis.window.matchMedia(query).matches;
   return android && (media('(display-mode: standalone)') || media('(display-mode: fullscreen)') || media('(display-mode: minimal-ui)'));
 }
-// As the page loads, while the referrer still says it.
-inPlayApp();
+
+// How the page was opened: 'app' by the app from the Sklep Play, 'icon' by
+// an icon added to the home screen from the browser, null when nothing says.
+// The app opens the game with its package as the referrer (and its own
+// address, PWABuilder's Start URL "/"). An icon from the browser (the game's
+// own „Zainstaluj jako aplikację” until 0.6.58, or the browser's menu) opens
+// the manifest's start_url, which carries ICON_MARK (#477); such a window
+// looks just like the app, so without the mark the icon lost every purchase.
+// The referrer wins over the mark. A reload of the page loses both, so the
+// tab keeps them (sessionStorage; the app's tabs are its own), and the
+// address drops the mark.
+const PLAY_APP_KEY = 'insight-play-app';
+const ICON_KEY = 'insight-home-screen-icon';
+export const ICON_MARK = 'installed';
+export function openedBy() {
+  const fromApp = String(globalThis.document?.referrer ?? '').startsWith('android-app://com.insightrpg.app');
+  let marked = false;
+  try {
+    const address = new URL(String(globalThis.location?.href ?? ''));
+    marked = address.searchParams.get(ICON_MARK) === 'browser';
+    if (marked) {
+      address.searchParams.delete(ICON_MARK);
+      globalThis.history?.replaceState(globalThis.history.state, '', address.pathname + address.search + address.hash);
+    }
+  } catch {}
+  try {
+    if (fromApp) {
+      sessionStorage.setItem(PLAY_APP_KEY, '1');
+      sessionStorage.removeItem(ICON_KEY);
+    } else if (marked) sessionStorage.setItem(ICON_KEY, '1');
+    if (sessionStorage.getItem(PLAY_APP_KEY) === '1') return 'app';
+    if (sessionStorage.getItem(ICON_KEY) === '1') return 'icon';
+  } catch {}
+  return fromApp ? 'app' : marked ? 'icon' : null;
+}
+// As the page loads, while the referrer and the address still say it.
+openedBy();
 
 // Whether the purchase on Stripe's page may be offered here: not in the app
 // from the Sklep Play (inPlayApp), nor where Google Play Billing is.

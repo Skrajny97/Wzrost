@@ -1,10 +1,13 @@
 // The Sklep Systemu's "Kup Punkty Systemu" by the points (screens/shop.js,
-// #477): a player on Android saw no purchase at all, as in the app from the
-// Sklep Play (or a shortcut taken for it) Google Play's billing did not
-// answer and the purchase on Stripe's page is never offered there. In its
-// place the shop now says why and what to do, with no word of another way
-// of paying (Google Play's rules); in a browser the button stays. On just
-// enough of a page (helpers/narrator-page.js).
+// #477): a player on Android saw no purchase at all. An icon added to the
+// home screen from the browser (the game's „Zainstaluj jako aplikację” until
+// 0.6.58) opens in a window just like the app from the Sklep Play, so it was
+// taken for that app: the purchase on Stripe's page hidden (Google Play's
+// rules) and no Google Play there. The icon now opens with a mark of its own
+// (the manifest's start_url) and keeps its purchase; where Google Play does
+// not answer in the app, or in a window only taken for it, the shop says why
+// and what to do, with no word of another way of paying. In a browser the
+// button stays. On just enough of a page (helpers/narrator-page.js).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -70,16 +73,82 @@ async function shop(load) {
 }
 const named = (root, className) => root.find((node) => node.classList.contains(className));
 
+// An Android phone's window of its own: the user agent and the display mode
+// the page sees there, for one test.
+async function onAndroidWindow(run) {
+  const keptNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const keptMedia = globalThis.window.matchMedia;
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36' }, configurable: true, writable: true });
+  globalThis.window.matchMedia = (query) => ({ matches: query === '(display-mode: standalone)', addEventListener() {} });
+  try {
+    return await run();
+  } finally {
+    if (keptNavigator) Object.defineProperty(globalThis, 'navigator', keptNavigator);
+    else delete globalThis.navigator;
+    globalThis.window.matchMedia = keptMedia;
+  }
+}
+const noOtherWay = /Stripe|kartą|BLIK|w przeglądarce/i;
+
 test('in the app from the Sklep Play without Google Play billing the shop says why there is no purchase, naming no other way of paying', async () => {
   stored.clear();
   globalThis.document.referrer = 'android-app://com.insightrpg.app/';
-  const screen = await shop('play');
+  const screen = await onAndroidWindow(() => shop('play'));
   assert.equal(named(screen, 'shop-buy-points').length, 0);
   const note = named(screen, 'shop-points-note');
   assert.equal(note.length, 1);
-  assert.match(note[0].textContent, /przez Google Play w aplikacji Insight ze Sklepu Play/);
-  assert.match(note[0].textContent, /Zaktualizuj Sklep Play i Chrome/);
-  assert.doesNotMatch(note[0].textContent, /Stripe|kartą|BLIK|w przeglądarce/i);
+  assert.match(note[0].textContent, /^Punkty Systemu kupujesz tu przez Google Play/);
+  assert.match(note[0].textContent, /Zaktualizuj aplikację Insight, Sklep Play i Chrome/);
+  assert.doesNotMatch(note[0].textContent, noOtherWay);
+});
+
+test('an Android window that nothing names is taken for the app: no purchase, and the note sends an icon from the browser to the app from the Sklep Play', async () => {
+  stored.clear();
+  globalThis.document.referrer = '';
+  const screen = await onAndroidWindow(() => shop('unsure'));
+  assert.equal(named(screen, 'shop-buy-points').length, 0);
+  const note = named(screen, 'shop-points-note');
+  assert.equal(note.length, 1);
+  assert.match(note[0].textContent, /Grasz z ikony dodanej z przeglądarki\? Zainstaluj tę aplikację\./);
+  assert.match(note[0].textContent, /Grasz już w niej\? Zaktualizuj ją, Sklep Play i Chrome/);
+  assert.doesNotMatch(note[0].textContent.replace('Grasz z ikony dodanej z przeglądarki?', ''), noOtherWay);
+});
+
+test('an icon added from the browser opens with its mark: the button stays, the address drops the mark, and the tab remembers it', async () => {
+  stored.clear();
+  globalThis.document.referrer = '';
+  const keptLocation = globalThis.location;
+  const keptReplace = globalThis.history.replaceState;
+  const addresses = [];
+  globalThis.location = { ...keptLocation, href: 'https://insightrpg.com/?installed=browser#/sklep' };
+  globalThis.history.replaceState = (state, title, address) => addresses.push(address);
+  try {
+    const screen = await onAndroidWindow(() => shop('icon'));
+    assert.equal(named(screen, 'shop-buy-points').length, 1);
+    assert.equal(named(screen, 'shop-points-note').length, 0);
+    assert.deepEqual(addresses, ['/#/sklep']);
+    // A reload loses the mark from the address; the tab still knows the icon.
+    globalThis.location = { ...keptLocation, href: 'https://insightrpg.com/#/sklep' };
+    const again = await onAndroidWindow(() => shop('icon-reload'));
+    assert.equal(named(again, 'shop-buy-points').length, 1);
+  } finally {
+    globalThis.location = keptLocation;
+    globalThis.history.replaceState = keptReplace;
+  }
+});
+
+test('the app from the Sklep Play wins over the mark: its referrer hides the purchase on Stripe even with the mark in the address', async () => {
+  stored.clear();
+  globalThis.document.referrer = 'android-app://com.insightrpg.app/';
+  const keptLocation = globalThis.location;
+  globalThis.location = { ...keptLocation, href: 'https://insightrpg.com/?installed=browser' };
+  try {
+    const screen = await onAndroidWindow(() => shop('app-marked'));
+    assert.equal(named(screen, 'shop-buy-points').length, 0);
+    assert.match(named(screen, 'shop-points-note')[0].textContent, /^Punkty Systemu kupujesz tu przez Google Play/);
+  } finally {
+    globalThis.location = keptLocation;
+  }
 });
 
 test('in a browser the button "Kup Punkty Systemu" stays, with no note', async () => {

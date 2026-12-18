@@ -4,7 +4,7 @@
   "description": "Wejrzyj do miejsca pełnego wyzwań dla śmiałków",
   "lang": "pl",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/?installed=browser",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
