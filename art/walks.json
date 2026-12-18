@@ -462,6 +462,21 @@
       "pose": 2,
       "description": "a wiry young slavic poisoner for hire, messy black hair, a dark green cloth mask over the nose and mouth, a long dark green leather coat with the hood down, belts of small glass vials of green poison across the chest, brown trousers and dark brown leather boots, no dagger, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
+    "companion-archer-male-hunter": {
+      "start": "art/references/walks/start/companion-archer-male-hunter.png",
+      "pose": 2,
+      "description": "a rugged slavic hunter for hire, stubble and a scar across one eyebrow, short messy brown hair, a reddish-brown leather hunting coat with a thick shaggy light fur collar, a dark strap across the chest and a belt with pouches, brown trousers and brown leather boots with fur tops, a short bow and a quiver on his back, the whole bow behind the body and never in front of the legs, a brown falcon with folded wings sitting on his near shoulder and moving with the shoulder, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-ice-lord": {
+      "start": "art/references/walks/start/companion-mage-male-ice-lord.png",
+      "pose": 2,
+      "description": "a slavic ice lord mage for hire, long ginger hair tied in a neat round top knot, a short ginger beard, a long deep blue robe with gold trim and a black sash, a dark grey cloak with a thick grey fur collar and the hood down, hanging behind his back and moving with the shoulders, dark grey boots, no staff, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-assassin": {
+      "start": "art/references/walks/start/companion-shadow-male-assassin.png",
+      "pose": 2,
+      "description": "a wiry young slavic assassin for hire, a thin moustache, a black hood up over the head with the face showing, a black cloth mask pulled down around the neck, fitted black leather armour with many straps and buckles, black gloves, black trousers and soft black boots, clear dark grey highlights along the arm, the leg and the boot, no daggers, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
     "skin-dawn-female": {
       "start": "art/references/walks/start/skin-dawn-female.png",
       "pose": 2,
