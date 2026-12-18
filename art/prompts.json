@@ -2121,6 +2121,21 @@
     },
     "pixellab": {"style": "src/client/art/professions/herbalism.png"}
   },
+  "classes": {
+    "$comment": "Ikony pięciu klas (#468, 18.12.2026) zamiast wektorowych popiersi w kapturach (src/client/class-art.js), np. w kafelkach klas w Rzemiośle: symbol klasy, 48 × 48 jak ikony Profesji. Pro Flash (jedna wersja z wywołania, cztery wywołania na klasę), a wzorem stylu jest przyjęta ikona Rzemiosła. Klasa po klasie, po cztery wersje.",
+    "style": "rd_pro__fantasy",
+    "width": 48,
+    "height": 48,
+    "references": [],
+    "prompts": {
+      "warrior": "a broad steel longsword crossed behind a round wooden shield with an iron rim and an iron boss, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
+      "archer": "a curved wooden longbow with a taut string and a nocked arrow with red fletching, a small leather quiver of arrows behind it, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
+      "mage": "a gnarled wooden staff topped with a glowing blue crystal, beside a thick closed spellbook with a brass clasp, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
+      "cleric": "a flanged steel mace crossed with a short staff topped by a golden sun emblem glowing with warm holy light, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
+      "shadow": "two curved black daggers crossed over a dark hooded mask with wisps of purple smoke around them, fantasy RPG class icon, bold readable shape, isolated on a plain flat background"
+    },
+    "pixellab": {"style": "src/client/art/professions/crafting.png", "tool": "flash"}
+  },
   "places": {
     "style": "rd_pro__fantasy",
     "width": 192,
