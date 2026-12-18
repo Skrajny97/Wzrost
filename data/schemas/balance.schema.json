@@ -1238,14 +1238,9 @@
       "additionalProperties": false,
       "required": [
         "maxLevel",
-        "firstLevelMinutes",
-        "flatLevels",
-        "levelTimeExponent",
+        "levelHours",
         "xpPerHourScale",
         "classXpFactor",
-        "midGame",
-        "lateLevels",
-        "lateXpToNext",
         "earlyXpFactors",
         "freeResetMaxLevel",
         "classEvolutionLevels"
@@ -1255,19 +1250,19 @@
           "type": "number",
           "minimum": 0
         },
-        "firstLevelMinutes": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "Minuty eksploracji na każdy z pierwszych poziomów. Poziom L trwa firstLevelMinutes × max(1, L / flatLevels)^levelTimeExponent minut."
-        },
-        "flatLevels": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "Do tego poziomu każdy poziom trwa firstLevelMinutes. Dobrany tak, żeby dalsza krzywa była jak przy 4 minutach i 5 poziomach: poziom 100 ok. 3 godzin, poziom 500 ok. doby."
-        },
-        "levelTimeExponent": {
-          "type": "number",
-          "minimum": 0
+        "levelHours": {
+          "type": "array",
+          "description": "Krzywa poziomów (#461, 18.12.2026): punkty (poziom, godziny eksploracji na tym poziomie), rosnąco po poziomach, a między nimi gładka krzywa przez nie (monotoniczna krzywa sześcienna logarytmu godzin względem logarytmu poziomu, monotoneCurve w src/engine/progression.js), więc żaden poziom nie trwa krócej od poprzedniego, a ani godziny, ani XP na poziom nie skaczą. Za ostatnim punktem krzywa idzie dalej tak, jak się kończy. XP na poziom to xpPerHour × te godziny (× earlyXpFactors na początku).",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level", "hours"],
+            "properties": {
+              "level": { "type": "integer", "minimum": 1 },
+              "hours": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
         },
         "xpPerHourScale": {
           "type": "number",
@@ -1279,43 +1274,7 @@
             "type": "number",
             "exclusiveMinimum": 0
           },
-          "description": "Mnożniki XP potrzebnego na pierwsze poziomy (od poziomu 1). W pierwszym regionie wewnętrznym potwory mają głównie poziomy 1–2, więc bez nich poziomy 3–5 trwałyby 2–4 razy dłużej niż według krzywej. Poziomy 2–5 wymagają po tyle samo XP."
-        },
-        "midGame": {
-          "type": "object",
-          "description": "Środek gry: od fromLevel poziom trwa dłużej, rosnąco do levelTimeFactor razy dłużej na toLevel, potem coraz mniej, aż na fadeLevel krzywa wraca do zwykłej (każdy poziom i tak trwa dłużej od poprzedniego). Wcześniejsze poziomy bez zmian.",
-          "additionalProperties": false,
-          "required": ["fromLevel", "toLevel", "fadeLevel", "levelTimeFactor"],
-          "properties": {
-            "fromLevel": { "type": "integer", "minimum": 1 },
-            "toLevel": { "type": "integer", "minimum": 2 },
-            "fadeLevel": { "type": "integer", "minimum": 3 },
-            "levelTimeFactor": { "type": "number", "minimum": 1 }
-          }
-        },
-        "lateLevels": {
-          "type": "array",
-          "description": "Późne poziomy: punkty (poziom, ile razy dłużej trwa poziom postaci i klasy niż według reszty krzywej), między punktami równo, przed pierwszym bez zmian, po ostatnim tyle co w nim. Autor 19.11.2026: „Zwiększ dramatycznie bardzo lvl curve od 250 w górę” (3 razy na 250., 10 razy od 300.) i „Lvl curve od 100 do 250 też zwiększ, gdzieś tak o połowę tego co zwiększysz w zakresie 250-500” (od 1 raz na 100. do 3 razy na 250.).",
-          "minItems": 2,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["level", "factor"],
-            "properties": {
-              "level": { "type": "integer", "minimum": 2 },
-              "factor": { "type": "number", "minimum": 1 }
-            }
-          }
-        },
-        "lateXpToNext": {
-          "type": "object",
-          "description": "Próg w połowie drogi do maksymalnego poziomu (DECISIONS.md, „Dwa razy więcej doświadczenia na poziom od 250. (29.11.2026)”; autor: „Niech od 250ego poziomu klasy (a zatem i postaci) exp rośnie jej 2 razy wolniej niż obecnie. Niech to będzie taki checkpoint - bo 250 to połowa maksymalnego.”, a potem „Niech nie dostaje mniej tylko 2 razy wiecej potrzebuje.”): od fromLevel każdy poziom postaci potrzebuje factor razy więcej XP postaci, a każdy poziom klasy od fromLevel poziomu klasy factor razy więcej XP klasy (xpToNext i classXpToNext w src/engine/progression.js). Wszystkie źródła dają tyle XP co dotąd, a kara za upadek liczy się z XP poziomu bez tego mnożnika (baseXpToNext). Towarzysze idą krzywą postaci, więc także od fromLevel potrzebują factor razy więcej.",
-          "additionalProperties": false,
-          "required": ["fromLevel", "factor"],
-          "properties": {
-            "fromLevel": { "type": "integer", "minimum": 2 },
-            "factor": { "type": "number", "minimum": 1 }
-          }
+          "description": "Mnożniki XP potrzebnego na pierwsze poziomy (od poziomu 1). W pierwszym regionie wewnętrznym potwory mają głównie poziomy 1–2, więc bez nich poziomy 3–5 trwałyby 2–4 razy dłużej niż według krzywej. Poziomy 2–5 wymagają po tyle samo XP (400), a od 6. poziomu XP rośnie od nich gładko do krzywej na 13. poziomie (#461), bez skoku z 400 na 1555 XP."
         },
         "classXpFactor": {
           "type": "number",

@@ -94,11 +94,9 @@ import {
   unlockMessages,
   nextHuntUnlock,
   huntingHours,
+  xpPerHour,
   huntReport,
-  lateSlowdown,
   lateRewards,
-  lateXpFactor,
-  baseXpToNext,
   applyWork,
   workXp,
   expectedExploration as expectedExplorationOf,
@@ -1426,94 +1424,46 @@ describe('inner regions', () => {
 });
 
 describe('progression', () => {
-  test('the first levels take about 20 minutes, level 249 about 39 hours, level 500 about ten days', () => {
+  test('the first levels take about 20 minutes, level 250 about 50 hours, level 500 about a month', () => {
     assert.ok(xpToNext(2, content) > xpToNext(1, content));
     // A slow burn: a 30-minute exploration gives one or two levels at first.
     for (const level of [1, 2, 5, 10]) assert.ok(Math.abs(huntingHours(level, content) * 60 - 20) < 0.5, `level ${level}`);
     assert.ok(huntingHours(25, content) * 60 > 30);
-    assert.ok(huntingHours(100, content) > 8 && huntingHours(100, content) < 12);
-    // From level 100 the levels take evenly longer, up to 3 times at 250
-    // (0.4.46), and from 250 3 to 10 times longer (0.4.44).
-    assert.ok(huntingHours(249, content) > 35 && huntingHours(249, content) < 42);
-    assert.ok(huntingHours(500, content) > 200 && huntingHours(500, content) < 300);
+    assert.ok(huntingHours(100, content) > 12 && huntingHours(100, content) < 14);
+    assert.ok(huntingHours(250, content) > 45 && huntingHours(250, content) < 55);
+    assert.ok(huntingHours(300, content) > 140 && huntingHours(300, content) < 165);
+    assert.ok(huntingHours(500, content) > 700 && huntingHours(500, content) < 760);
     assert.equal(content.balance.progression.maxLevel, 500);
     // Class levels need less XP, so they come faster.
     assert.ok(classXpToNext(1, content) < xpToNext(1, content));
   });
 
-  // The author, 19.11.2026: „Zwiększ dramatycznie bardzo lvl curve od 250 w
-  // górę, bo już w grze ktos ma praktycznie 250” (0.4.44).
-  test('from level 100 each level takes longer, evenly up to 3 times at 250 and 10 times at 300 and after', () => {
-    const late = content.balance.progression.lateLevels;
-    assert.deepEqual(late, [
-      { level: 100, factor: 1 },
-      { level: 250, factor: 3 },
-      { level: 300, factor: 10 },
-    ]);
-    const without = { ...content, balance: { ...content.balance, progression: { ...content.balance.progression, lateLevels: undefined } } };
-    const ratio = (level) => huntingHours(level, content) / huntingHours(level, without);
-    for (const level of [1, 50, 99, 100]) assert.equal(ratio(level), 1, `level ${level}`);
-    assert.ok(Math.abs(ratio(175) - 2) < 1e-9);
-    assert.ok(Math.abs(ratio(249) - (1 + (2 * 149) / 150)) < 1e-9);
-    assert.ok(Math.abs(ratio(250) - 3) < 1e-9);
-    assert.ok(Math.abs(ratio(275) - 6.5) < 1e-9);
-    for (const level of [300, 400, 500]) assert.ok(Math.abs(ratio(level) - 10) < 1e-9, `level ${level}`);
+  // The author, 18.12.2026: „z tego co wiem są jakieś hardcapy pozakładane
+  // że krzywa wzrostu poziomu nie wygląda jak krzywa tylko ma uskoki około
+  // 250 lvla i pewnie wcześniej. Musimy to wygładzić mniej więcej tak jak Ci
+  // narysowalem a nie z uskokami” (#461): no step at 250 (from 29.11.2026
+  // twice the XP from there), no bend at 50, 100 and 300.
+  test('the XP a level needs grows smoothly and ever faster, with no step anywhere, and the game takes as long as before', () => {
+    const xp = (level) => xpToNext(level, content);
+    const { maxLevel } = content.balance.progression;
+    for (let level = 6; level < maxLevel - 1; level++) {
+      // Every level needs more than the one before it, and more more:
+      // the curve bends only up, as drawn.
+      assert.ok(xp(level + 1) > xp(level), `level ${level + 1}`);
+      assert.ok(xp(level + 1) - xp(level) >= xp(level) - xp(level - 1), `level ${level}`);
+      // No step: from one level to the next at most half as much again, and
+      // past the first levels the growth changes by little from level to level.
+      assert.ok(xp(level + 1) / xp(level) <= 1.5, `level ${level + 1}`);
+      if (level >= 13) assert.ok(Math.abs(xp(level + 1) / xp(level) - xp(level) / xp(level - 1)) < 0.02, `level ${level}`);
+    }
     // The class's levels follow, as their XP is the character's curve's.
-    for (const level of [160, 260]) assert.ok(Math.abs(classXpToNext(level, content) / classXpToNext(level, without) - ratio(level)) < 0.001, `class level ${level}`);
-  });
-
-  // The author, 29.11.2026: „Niech od 250ego poziomu klasy (a zatem i
-  // postaci) exp rośnie jej 2 razy wolniej niż obecnie. Niech to będzie taki
-  // checkpoint - bo 250 to połowa maksymalnego.”, then „Niech nie dostaje
-  // mniej tylko 2 razy wiecej potrzebuje.”
-  test('from level 250 each character and class level needs twice the XP, and what a character earns or loses stays as it was', () => {
-    assert.deepEqual(content.balance.progression.lateXpToNext, { fromLevel: 250, factor: 2 });
-    const without = { ...content, balance: { ...content.balance, progression: { ...content.balance.progression, lateXpToNext: undefined } } };
-    for (const level of [1, 100, 249]) {
-      assert.equal(lateXpFactor(level, content), 1, `level ${level}`);
-      assert.equal(xpToNext(level, content), xpToNext(level, without), `level ${level}`);
-      assert.equal(classXpToNext(level, content), classXpToNext(level, without), `class level ${level}`);
-      assert.equal(hoursToNext(level, 0, content), hoursToNext(level, 0, without), `level ${level}`);
+    for (const level of [160, 249, 250, 260]) assert.equal(classXpToNext(level, content), Math.round(xp(level) * content.balance.progression.classXpFactor), `class level ${level}`);
+    // The hours to reach the first evolutions' levels, the 250th and the
+    // 500th stay as the curve before had them (77, 566, 4092 and 92 338).
+    const hoursTo = (level) => Array.from({ length: level - 1 }, (_, index) => huntingHours(index + 1, content)).reduce((sum, hours) => sum + hours, 0);
+    for (const [level, before] of [[44, 77.2], [100, 565.8], [250, 4092], [500, 92338]]) {
+      assert.ok(Math.abs(hoursTo(level) / before - 1) < 0.06, `level ${level}: ${hoursTo(level)} h`);
     }
-    for (const level of [250, 300, 499]) {
-      assert.equal(lateXpFactor(level, content), 2, `level ${level}`);
-      assert.ok(Math.abs(xpToNext(level, content) - 2 * xpToNext(level, without)) <= 1, `level ${level}`);
-      assert.ok(Math.abs(classXpToNext(level, content) - 2 * classXpToNext(level, without)) <= 2, `class level ${level}`);
-      assert.ok(Math.abs(hoursToNext(level, 0, content) / hoursToNext(level, 0, without) - 2) < 1e-6, `level ${level}`);
-      // A share of a level counts from its XP as before: fainting costs as
-      // much as it did.
-      assert.equal(baseXpToNext(level, content), xpToNext(level, without), `level ${level}`);
-      assert.equal(faintPenalty(level, xpToNext(level, content) - 1, content), faintPenalty(level, xpToNext(level, without) - 1, without), `level ${level}`);
-    }
-    // An exploration's XP: the same at class level 250 as without the
-    // checkpoint (in a place the typical character wins).
-    const { character, equipped } = typicalCharacter('warrior', 250, content);
-    const hunt = (data) => simulateHunt({ character: { ...character, classLevel: 250 }, equipped, hp: 1e9, name: 'Próba', areaId: 'crane-meadows', minutes: 60, seed: 'checkpoint' }, data);
-    const [late, plain] = [hunt(content), hunt(without)];
-    assert.ok(late.xp > 0);
-    assert.equal(late.xp, plain.xp);
-    // The XP of a level as it was brings level 250 from 249, but at 250 only
-    // half of the next one: the character's from an exploration and from
-    // work, the class's from an exploration.
-    const at = (level) => newCharacter('warrior', { level, xp: 0, classLevel: level, classXp: 0 });
-    const options = { evolutionGate: false };
-    const from249 = applyHunt(at(249), { xp: xpToNext(249, without), result: 'success' }, content, options);
-    assert.equal(from249.level, 250);
-    assert.equal(from249.classLevel, 250);
-    const from250 = applyHunt(at(250), { xp: xpToNext(250, without), result: 'success' }, content, options);
-    assert.equal(from250.level, 250);
-    assert.equal(from250.xp, xpToNext(250, without));
-    const class250 = applyHunt(at(250), { xp: classXpToNext(250, without), result: 'success' }, content, options);
-    assert.equal(class250.classLevel, 250);
-    assert.equal(class250.classXp, classXpToNext(250, without));
-    assert.equal(applyHunt(at(250), { xp: classXpToNext(250, content), result: 'success' }, content, options).classLevel, 251);
-    assert.equal(applyHunt(at(250), { xp: xpToNext(250, content), result: 'success' }, content, options).level, 251);
-    assert.equal(workXp(250, 60, content), workXp(250, 60, without));
-    assert.equal(applyWork(at(249), xpToNext(249, without), content).level, 250);
-    const work = applyWork(at(250), xpToNext(250, without), content);
-    assert.equal(work.level, 250);
-    assert.equal(work.xp, xpToNext(250, without));
-    assert.equal(applyWork(at(250), xpToNext(250, content), content).level, 251);
   });
 
   test('from class level 250 a character earns the whole gold, materials, resources, parts and chests, as below it (#456, 18.12.2026; from 19.11.2026 until 0.8.7 half of it)', () => {
@@ -1564,15 +1514,12 @@ describe('progression', () => {
     }
   });
 
-  test('the mid-game levels take longer, twice as long at its end, and none takes less than the one before', () => {
-    const { firstLevelMinutes, flatLevels, levelTimeExponent, midGame } = content.balance.progression;
-    const plain = (level) => (firstLevelMinutes / 60) * Math.max(1, level / flatLevels) ** levelTimeExponent;
-    assert.ok(Math.abs(huntingHours(midGame.fromLevel, content) - plain(midGame.fromLevel)) < 1e-9);
-    assert.ok(huntingHours(35, content) > plain(35) * 1.3);
-    assert.ok(Math.abs(huntingHours(midGame.toLevel, content) / plain(midGame.toLevel) - midGame.levelTimeFactor) < 1e-9);
-    // Past the mid-game the slowdown fades; at its fadeLevel only the late
-    // levels' slowdown (0.4.44) is left.
-    assert.ok(Math.abs(huntingHours(midGame.fadeLevel, content) / plain(midGame.fadeLevel) - lateSlowdown(midGame.fadeLevel, content.balance.progression.lateLevels)) < 1e-9);
+  test('the mid-game levels take longer and none takes less than the one before', () => {
+    // From the 10th level each level takes longer, the 50th about 19 times
+    // as long as the first ones (DECISIONS.md, „Środek gry” and „Jeszcze
+    // wolniejsze poziomy”, smoothed in #461).
+    assert.ok(huntingHours(35, content) > 6 * huntingHours(10, content));
+    assert.ok(huntingHours(50, content) > 15 * huntingHours(10, content));
     for (let level = 2; level <= content.balance.progression.maxLevel; level++) {
       assert.ok(huntingHours(level, content) >= huntingHours(level - 1, content), `level ${level}`);
     }
@@ -1588,13 +1535,19 @@ describe('progression', () => {
     assert.ok(Math.abs(bear(midGame.toLevel, content).weapon.max / bear(midGame.toLevel, plainContent).weapon.max - (1 + midGame.damage)) < 1e-9);
   });
 
-  test('levels 2 to 5 need the same XP, and later ones more', () => {
+  test('levels 2 to 5 need the same XP, and later ones more, smoothly up to the curve', () => {
     // In the first inner region monsters are mostly of levels 1–2, so levels
     // 2–5 need the same, smaller XP (earlyXpFactors): about 20 minutes each.
-    const needed = [1, 2, 3, 4, 5, 6, 7].map((level) => xpToNext(level, content));
+    // From the 6th the need climbs to the curve's by the 13th, each step
+    // bigger than the one before (#461; before, 400 XP jumped to 1555).
+    const needed = Array.from({ length: 16 }, (_, index) => xpToNext(index + 1, content));
     assert.deepEqual(needed.slice(1, 5), [needed[1], needed[1], needed[1], needed[1]]);
     for (let i = 1; i < needed.length; i++) assert.ok(needed[i] >= needed[i - 1], `level ${i + 1}`);
-    assert.ok(needed[5] > needed[4]);
+    assert.ok(needed[5] > needed[4] && needed[5] < 2 * needed[4]);
+    for (let i = 5; i < needed.length - 1; i++) assert.ok(needed[i + 1] - needed[i] >= needed[i] - needed[i - 1], `level ${i + 1}`);
+    const { earlyXpFactors } = content.balance.progression;
+    assert.equal(earlyXpFactors.length, 12);
+    assert.equal(needed[12], Math.round(xpPerHour(13, content) * huntingHours(13, content)));
   });
 
   test('worn gear lags behind the level by at most 45 minutes of exploring', () => {

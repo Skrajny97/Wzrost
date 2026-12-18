@@ -40,6 +40,7 @@ import { typicalCharacter } from '../tools/simulate.mjs';
 import { loadData } from '../tools/validate-data.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
+import { progressionBefore } from './helpers/curve-before.js';
 
 const FORMS = [
   'unstoppable', 'gods-champion', 'world-shield', 'star-lord', 'perun-son', 'hunt-god', 'demiurge', 'winter-incarnate',
@@ -72,7 +73,7 @@ const tuned = (data) => ({
   ...data,
   balance: {
     ...data.balance,
-    progression: { ...data.balance.progression, lateLevels: undefined, lateXpToNext: undefined },
+    progression: progressionBefore(data.balance.progression),
     rewards: { ...data.balance.rewards, lateRewards: undefined },
     monsters: { ...data.balance.monsters, mythGame: { ...data.balance.monsters.mythGame, damage: 0, hp: 0 }, classLevelCurve: [], newestPlace: null },
   },

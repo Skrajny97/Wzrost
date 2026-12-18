@@ -523,6 +523,7 @@ export function mountConquest(container) {
         ),
       ),
       h('p', { class: 'conquest-note muted', text: filled(texts.levelNote, { level: view.level }) }),
+      loot.known && h('p', { class: 'conquest-note muted', text: filled(texts.knownNote, { profession: loot.known.profession, level: loot.known.level }) }),
       h(
         'div',
         { class: 'conquest-bonus' },
