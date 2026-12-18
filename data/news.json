@@ -3135,6 +3135,11 @@
       "id": "0.8.8",
       "title": "Wersja 0.8.8",
       "body": "- Sklepy w Osadzie i Kram Gildii pokazują towar jako kafelki z ikonami, jak Plecak. Stuknij kafelek, a zobaczysz, co to jest, i kupisz: zwoje w Kuźni, zioła Jagny, towar Gościwita i wędrownego handlarza na Targowisku, materiały Wszebora w Garbarni.\n- Arena ma planszę kwadratów zamiast zakładek: Walki, Drużyny, Karty i Tabela tygodnia.\n- Przywołańce biją po swojemu: niedźwiedź gryzie i drapie, ent smaga i grzmoci, żubr szarżuje. Nazwa umiejętności nie wyskakuje już przy każdym ich ciosie.\n- W Sklepie Systemu są cztery nowe aury: Puszczy, Gniewu, Czarów i Jasności, a do tego Cieniste ślady.\n- Prywatna wiadomość stawia na kółku czatu złotą kopertę z liczbą rozmów, a nowa pokazuje się przy kółku w dymku. W czacie pasek pod kartami podaje, kto napisał w innej rozmowie.\n- Pod liczbą graczy online są teraz Znajomi: ilu Twoich znajomych jest w grze, a „Napisz” otwiera rozmowę."
+    },
+    {
+      "id": "0.8.9",
+      "title": "Wersja 0.8.9",
+      "body": "- W Rzemiośle i Jubilerstwie wybierasz po kolei małe kafelki: klasę, miejsce przedmiotu, a potem ikonę przedmiotu z poziomem klasy pod spodem. Stuknij ikonę, a pod nią pojawi się opis, a niżej rzadkość, poziom i start.\n- Alchemia i Gotowanie pokazują mikstury i potrawy jako ikony: pod każdą poziom Profesji, a w rogu, ile ich masz.\n- Na górze formularzy Zielarstwa, Górnictwa, Rybołówstwa, Rolnictwa, Alchemii i Gotowania widać, ile czego masz w plecaku albo w Spiżarni.\n- Osobne karty „Co możesz…” zniknęły: formularz Profesji jest zawsze na miejscu. Gdy wszyscy są zajęci, jest zablokowany i mówi, kto co robi, a kafelki można dalej przeglądać.\n- Listy wyboru w Rankingu, na Targowisku i przy Rogu zbiórki w Gildii rozwijają się w wyglądzie gry, a nie jako lista telefonu."
     }
   ]
 }
