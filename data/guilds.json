@@ -1071,7 +1071,7 @@
     }
   },
   "lands": {
-    "$comment": "Krainy pod sztandarem (1200 A, 19.11.2026; src/engine/guild-lands.js, src/server/guild-lands.js, src/client/guild-lands.js; DECISIONS.md, „Krainy pod sztandarem (1200 A, 19.11.2026)”). Co tydzień każda kraina (region z data/regions.json, od Wiatrołomów do Krainy bez Słońca, te same co w Wyprawie Gildii) należy do gildii, której członkowie spędzili w niej najwięcej minut wypraw. Minuty liczą się jak w Wyprawie Gildii: przy odbiorze raportu, dla gildii, w której postać wtedy jest; na wyprawie drużyny każdy członek liczy swoje minuty. W poniedziałek o północy zwycięzca stawia sztandar na cały tydzień: jego skrót widzą na karcie krainy wszyscy gracze, gildia zgarnia fame Sławy za każdą krainę (Sława tego tygodnia, w którym stoi sztandar), dzieloną między członków według ich minut w tej krainie, a członkowie gildii dostają +bonus złota i materiałów ze stworów w tej krainie, na wyprawach rozpoczętych w tym tygodniu. Od 250. poziomu klasy, gdy nagrody są o połowę mniejsze, premia mnoży się z tą połową. Przy remisie wygrywa starsza gildia, a gdzie nikt nie był, sztandaru nie ma. texts: słowa karty w zakładce Wojna i na karcie krainy; {…} wypełnia gra.",
+    "$comment": "Krainy pod sztandarem (1200 A, 19.11.2026; src/engine/guild-lands.js, src/server/guild-lands.js, src/client/guild-lands.js; DECISIONS.md, „Krainy pod sztandarem (1200 A, 19.11.2026)”). Co tydzień każda kraina (region z data/regions.json, od Wiatrołomów do Krainy bez Słońca, te same co w Wyprawie Gildii) należy do gildii, której członkowie spędzili w niej najwięcej minut wypraw. Minuty liczą się jak w Wyprawie Gildii: przy odbiorze raportu, dla gildii, w której postać wtedy jest; na wyprawie drużyny każdy członek liczy swoje minuty. W poniedziałek o północy zwycięzca stawia sztandar na cały tydzień: jego skrót widzą na karcie krainy wszyscy gracze, gildia zgarnia fame Sławy za każdą krainę (Sława tego tygodnia, w którym stoi sztandar), dzieloną między członków według ich minut w tej krainie, a członkowie gildii dostają +bonus złota i materiałów ze stworów w tej krainie, na wyprawach rozpoczętych w tym tygodniu. Przy remisie wygrywa starsza gildia, a gdzie nikt nie był, sztandaru nie ma. texts: słowa karty w zakładce Wojna i na karcie krainy; {…} wypełnia gra.",
     "fame": 30,
     "bonus": 0.05,
     "texts": {
@@ -1097,7 +1097,7 @@
         "W poniedziałek o północy krainę dostaje gildia, która ma w niej najwięcej minut. Przy remisie wygrywa starsza gildia, a gdzie nikt nie był, sztandaru nie ma.",
         "Sztandar stoi cały tydzień, a skrót gildii widzą na karcie krainy wszyscy gracze.",
         "Za każdą krainę gildia zgarnia {fame} Sławy, a członkowie dzielą ją według swoich minut w tej krainie.",
-        "Członkowie gildii ze sztandarem mają w tej krainie +{bonus}% złota i materiałów ze stworów. Od 250. poziomu klasy premia liczy się od połowy nagród."
+        "Członkowie gildii ze sztandarem mają w tej krainie +{bonus}% złota i materiałów ze stworów."
       ],
       "howFame": "Krainy pod sztandarem: {landFame} za każdą krainę, w której gildia stawia sztandar, w tygodniu, w którym on stoi.",
       "howMembers": "Krainy pod sztandarem: {landFame} za krainę ze sztandarem, dzielone według minut członków w tej krainie."

@@ -104,21 +104,19 @@ describe('Kulki Systemu', () => {
     assert.equal((await row()).gold, after.gold);
   });
 
-  test('from the 250th class level half the gold, by the class level the exploration set out with (0.4.60)', async () => {
+  test('from the 250th class level the whole gold, as below it (#456, 18.12.2026; from 0.4.60 until 0.8.7 half of it, by the class level the exploration set out with)', async () => {
     await sql("UPDATE characters SET class_level = 250 WHERE name = 'Łowczyni'");
     await setOut();
     await sql("UPDATE activities SET seed = ? WHERE character_id = (SELECT id FROM characters WHERE name = 'Łowczyni')", seedFor('gold'));
-    // The class's level after setting out counts for nothing.
-    await sql("UPDATE characters SET class_level = ? WHERE name = 'Łowczyni'", LEVEL + 2);
     const hunt = await activity();
     const { at } = await orbs();
     const drawn = (classLevel) => orbReward({ seed: hunt.seed, index: 0, level: LEVEL, classLevel, area: areaFor(hunt.region_id, LEVEL, content) }, content);
-    const half = drawn(250);
-    assert.equal(half.kind, 'gold');
-    assert.ok(Math.abs(half.gold * 2 - drawn(LEVEL + 2).gold) <= 2, `${half.gold} of ${drawn(LEVEL + 2).gold}`);
+    const whole = drawn(250);
+    assert.equal(whole.kind, 'gold');
+    assert.equal(whole.gold, drawn(249).gold);
     const answer = await claim(0, at[0] + SECOND);
     assert.equal(answer.status, 200, JSON.stringify(answer.data));
-    assert.equal(answer.data.orb.gold, half.gold);
+    assert.equal(answer.data.orb.gold, whole.gold);
   });
 
   test('Punkty Czasu and a material of the place, as the engine draws them', async () => {

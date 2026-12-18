@@ -1,14 +1,15 @@
 // From class level 250 the creatures are at least three times as strong,
-// and stronger still against a Drużyna's players fighting together, and
-// the rewards are halved (the author, 19.11.2026: „grę od 250tego trzeba
+// and stronger still against a Drużyna's players fighting together (the
+// author, 19.11.2026: „grę od 250tego trzeba
 // zrobić też jeszcze trudniejszą, tam wchodzą juz potezne przedmioty i
 // wszystko, tak z 2 razy trudniej, szczególnie z drużyną”, „Od 250ego
 // wzrost 3-krotny minimum”, „to miało byc od 250 poziomu klasy” and
 // „wszystkie te obwarowania trudnosci sa od poziomu klasy co podałem”):
 // balance.monsters.mythGame and perPlayer by the class level of those who
 // fight (fightingClassLevel, the highest of a Drużyna's players), whatever
-// the creature's own level, and balance.rewards.lateRewards by the class
-// level of the character paid. Neither for one player with its companions
+// the creature's own level. Until 0.8.7 the rewards were halved too
+// (balance.rewards.lateRewards, by the class level of the character paid),
+// since then never (#456). Neither for one player with its companions
 // (or the mercenary of an exploration from before 1.12.2026) as a party,
 // nor below class level 250 (612 C); perPlayer not in the Wieża
 // Przymierzy since #435, where every helper counts by its Moc. The Bestia
@@ -173,19 +174,15 @@ describe('against a Drużyna\'s players fighting together, from class level 250'
   });
 });
 
-describe('half the rewards from class level 250, whatever the character\'s or the place\'s level', () => {
-  test('the Wieże and the Labirynt pay by the class level of the character, and so do the Portale with their lateRewards on (since 1450 A, 3.12.2026, off: their whole loot)', () => {
-    const { factor } = content.balance.rewards.lateRewards;
+describe('the whole rewards from class level 250 too (#456, 18.12.2026; until 0.8.7 half)', () => {
+  test('the Wieże, the Labirynt and the Portale pay a character of class level 250 and more as one below it', () => {
+    assert.equal(content.balance.rewards.lateRewards, undefined);
     const gold = portalById('gold', content);
-    const halved = { ...content, portals: { ...content.portals, lateRewards: true } };
-    const whole = { ...content, portals: { ...content.portals, lateRewards: false } };
-    for (const stage of [40, 260]) {
-      const [low, high] = [portalAmount(gold, stage, false, halved, 249), portalAmount(gold, stage, false, halved, 250)];
-      assert.ok(Math.abs(high - low * factor) <= 1, `stage ${stage}: ${low} → ${high}`);
-      assert.equal(portalAmount(gold, stage, false, whole, 250), portalAmount(gold, stage, false, whole, 249), `stage ${stage}`);
+    for (const classLevel of [250, 500]) {
+      for (const stage of [40, 260]) assert.equal(portalAmount(gold, stage, false, content, classLevel), portalAmount(gold, stage, false, content, 249), `stage ${stage}`);
+      for (const floor of [3, 230, 600]) assert.equal(towerGold(floor, content, classLevel), towerGold(floor, content, 249), `floor ${floor}`);
+      for (const charLevel of [100, 260]) assert.equal(labyrinthGold(60, charLevel, content, classLevel), labyrinthGold(60, charLevel, content, 249), `labyrinth ${charLevel}`);
     }
-    for (const floor of [3, 230]) assert.ok(Math.abs(towerGold(floor, content, 250) - towerGold(floor, content, 249) * factor) <= 1, `floor ${floor}`);
-    for (const charLevel of [100, 260]) assert.ok(Math.abs(labyrinthGold(60, charLevel, content, 250) - labyrinthGold(60, charLevel, content, 249) * factor) <= 1, `labyrinth ${charLevel}`);
   });
 });
 

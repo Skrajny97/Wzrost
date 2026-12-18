@@ -10,10 +10,11 @@
 // each portal, also during an exploration, and their reports kept in the
 // Dziennik apart from the others; and a few stages at one tap (×5, ×10, "Do
 // oporu", 19.11.2026), each fight a single entry's, until the first loss,
-// with one report for them all. At the high levels (1450–1452, 3.12.2026),
-// each switched by data/portals.json alone, so each is tried both ways: the
-// whole loot from class level 250 on (lateRewards false), rarer parts on
-// higher stages (parts) and more materials every 100 stages (piecesEvery).
+// with one report for them all. At the high levels (1450–1452, 3.12.2026):
+// the whole loot from class level 250 on (since 0.8.7, #456, as everywhere),
+// and, each switched by data/portals.json alone, so each tried both ways,
+// rarer parts on higher stages (parts) and more materials every 100 stages
+// (piecesEvery).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -237,39 +238,23 @@ describe('the Portale at the high levels (1450–1452)', () => {
   const pieces = (counts) => Object.values(counts).reduce((sum, count) => sum + count, 0);
   const top = (odds) => ['legendary', 'mythic', 'divine'].reduce((sum, id) => sum + (odds[id] ?? 0), 0);
 
-  test('1450 A: with lateRewards false the portals pay their whole loot from class level 250 on too, a sweep as much as the page shows; with it true or absent half, as before', () => {
-    const { fromClassLevel, factor } = content.balance.rewards.lateRewards;
-    const { lateRewards, ...plain } = rules;
-    const whole = { ...content, portals: { ...plain, lateRewards: false } };
-    const halved = [
-      { ...content, portals: { ...plain, lateRewards: true } },
-      { ...content, portals: plain },
-    ];
+  test('1450 A: the portals pay their whole loot from class level 250 on too, a sweep as much as the page shows (since 0.8.7, #456, nothing in the game pays half from class level 250)', () => {
     for (const id of ['gold', 'wood', 'parts']) {
       for (const stage of [100, 263, rules.maxStage]) {
-        const full = portalAmount(portal(id), stage, false, whole, 0);
-        for (const classLevel of [fromClassLevel - 1, fromClassLevel, 279, 500]) assert.equal(portalAmount(portal(id), stage, false, whole, classLevel), full, `${id} ${stage} class ${classLevel}`);
-        for (const data of halved) {
-          assert.equal(portalAmount(portal(id), stage, false, data, fromClassLevel - 1), full, `${id} ${stage}`);
-          const half = portalAmount(portal(id), stage, false, data, fromClassLevel);
-          assert.ok(Math.abs(half - full * factor) <= 1, `${id} ${stage}: ${full} → ${half}`);
-        }
+        const full = portalAmount(portal(id), stage, false, content, 0);
+        for (const classLevel of [249, 250, 279, 500]) assert.equal(portalAmount(portal(id), stage, false, content, classLevel), full, `${id} ${stage} class ${classLevel}`);
       }
     }
     // The moderator's portals: stage 263 at class level 279 swept for less
-    // gold than stage 200 at 231 (typical characters of levels 263 and 200),
-    // and pays more with the whole loot.
+    // gold than stage 200 at 231 (typical characters of levels 263 and 200)
+    // while the late class levels got half of it; whole, it pays more.
     const gold = portal('gold');
-    assert.ok(portalAmount(gold, 263, false, halved[0], 279) < portalAmount(gold, 200, false, halved[0], 231));
-    assert.ok(portalAmount(gold, 263, false, whole, 279) > portalAmount(gold, 200, false, whole, 231));
+    assert.ok(portalAmount(gold, 263, false, content, 279) > portalAmount(gold, 200, false, content, 231));
     // What the page shows is what a sweep, all sweeps at once and a fight's
-    // loot pay, either way.
-    for (const data of [whole, ...halved]) {
-      const shown = portalAmount(gold, 263, false, data, 279);
-      assert.equal(portalSweep('gold', 263, 'late', data, 279).gold, shown);
-      assert.equal(portalLoot(gold, 263, true, createRng('late'), data, null, 279).gold, portalAmount(gold, 263, true, data, 279));
-      assert.equal(pieces(portalSweep('parts', 263, 'late', data, 279).parts), portalAmount(portal('parts'), 263, false, data, 279));
-    }
+    // loot pay.
+    assert.equal(portalSweep('gold', 263, 'late', content, 279).gold, portalAmount(gold, 263, false, content, 279));
+    assert.equal(portalLoot(gold, 263, true, createRng('late'), content, null, 279).gold, portalAmount(gold, 263, true, content, 279));
+    assert.equal(pieces(portalSweep('parts', 263, 'late', content, 279).parts), portalAmount(portal('parts'), 263, false, content, 279));
   });
 
   test('1451 A: the Portal Części pays ścinki up to stage 149, rzemienie from 150 and okucia from 300, each piece now and then rarer; with ścinki alone from stage 1 the same rarities on every stage from 101 on, as before', () => {
@@ -598,7 +583,7 @@ describe('the Portale through the API', () => {
     assert.deepEqual([of('parts').part, of('gold').part], [of('parts').nextPart, null]);
     // As the data holds it: the whole gold (1450 A), three pieces of
     // materials on stage 263 (1452 A).
-    if (rules.lateRewards === false) assert.equal(of('gold').sweepLoot, portalAmount(portal('gold'), 263, false, content));
+    assert.equal(of('gold').sweepLoot, portalAmount(portal('gold'), 263, false, content));
     if (portal('materials').piecesEvery === 100) assert.equal(of('materials').sweepLoot, 3);
     const before = await row();
     for (const id of ['gold', 'materials', 'parts']) assert.equal((await sweep(id)).status, 200, id);
@@ -756,7 +741,7 @@ describe('the Portale through the API', () => {
     assert.equal((await series('gold', 'five', lost - 1)).data.error.code, 'stale_stage');
   });
 
-  test('a series at a high class level pays each stage\'s first win as the page shows it (1450 A: whole, while the portals\' lateRewards is false)', async () => {
+  test('a series at a high class level pays each stage\'s first win as the page shows it (1450 A: whole; since 0.8.7, #456, at every class level)', async () => {
     // Of class level 279, far stronger than stages 1–5 even with their
     // creatures three times as strong from class level 250 (the myth game).
     await set('level = 300, class_level = 279, points = ?', JSON.stringify({ strength: 4000, vitality: 4000, endurance: 2000, dexterity: 1000 }));
@@ -768,7 +753,7 @@ describe('the Portale through the API', () => {
     const paid = [1, 2, 3, 4, 5].reduce((sum, stage) => sum + portalAmount(portal('gold'), stage, true, content, 279), 0);
     assert.equal((await row()).gold - before.gold, paid);
     assert.equal(fought.data.report.portal.series.loot, `${paid} złota`);
-    if (rules.lateRewards === false) assert.equal(paid, goldOf(1, 5));
+    assert.equal(paid, goldOf(1, 5));
   });
 
   test('"Do oporu" goes up to the character\'s level, ×10 too when fewer are open; then nothing is left to fight', async () => {

@@ -194,6 +194,30 @@ export function expectedExploration(area, level, minutes, content, classLevel = 
   };
 }
 
+// The XP one fight of an exploration in `area` at `level` brings on
+// average, as its encounters come (their share and the group's factor),
+// each creature as a regular one (no elite's or champion's multiplier),
+// before the character's own shares (the low level, the party, the hour).
+// The Wieże pay it for a win (towerXp in towers.js).
+/**
+ * @param {Area} area
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export function expectedFightXp(area, level, content) {
+  const open = encountersFor(area, level);
+  /** @type {Encounter[]} */
+  const encounters = open.length > 0 ? open : area.encounters;
+  const weights = encounters.reduce((sum, encounter) => sum + (encounter.weight ?? 1), 0);
+  let xp = 0;
+  for (const encounter of encounters) {
+    const share = ((encounter.weight ?? 1) / weights) * content.balance.hunt.groupFactors[encounter.monsters.length - 1];
+    for (const id of encounter.monsters) xp += share * monsterXp({ ...content.monstersById[id], elite: false, champion: false }, level, content);
+  }
+  return xp;
+}
+
 // The ordinary creatures of a place whose materials its fights leave, each
 // with its weight: the pieces of its material a fight leaves on average,
 // as expectedExploration counts them (its encounters' share, the group's

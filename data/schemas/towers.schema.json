@@ -88,9 +88,11 @@
     "loot": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["goldMultiplier", "materials", "items", "floorItems", "goods"],
+      "required": ["goldMultiplier", "xpMultiplier", "minRisePerFloor", "materials", "items", "floorItems", "goods"],
       "properties": {
         "goldMultiplier": { "type": "number", "exclusiveMinimum": 0, "description": "Wygrana płaci złotem tyle, ile średnio cała wyprawa rewardMinutes minut na poziomie piętra, razy tyle." },
+        "xpMultiplier": { "type": "number", "exclusiveMinimum": 0, "description": "Wygrana daje tyle doświadczenia, ile średnio jedna walka wyprawy na poziomie piętra (bez levelCap), razy tyle, i nigdy mniej niż piętro niżej (#456, 18.12.2026). 1,25 trzyma razem doświadczenie pięter 1–450 takie jak przed 0.8.7, gdy wygrana dawała doświadczenie stworów piętra." },
+        "minRisePerFloor": { "type": "integer", "minimum": 1, "description": "Każde piętro daje co najmniej o tyle więcej złota i doświadczenia niż piętro niżej, także tam, gdzie samo dałoby tyle samo albo mniej, bo zaczyna się nowe miejsce (#456, 18.12.2026; autor: „po prostu na wyższym poziomie Wieży ma być więcej złota i nagród niż niżej, tyle”)." },
         "goldCurve": {
           "type": "array",
           "description": "Ile razy więcej złota płaci wygrana według poziomu piętra: punkty [poziom, mnożnik] rosnąco po poziomie, między punktami po prostej, przed pierwszym razy 1, za ostatnim jak w nim. Od 10.12.2026 ta sama krzywa co lootCurve Portalu Złota (portals.json), bo Portal Złota płaci na wyższych stopniach kilka razy więcej, a wygrana w Wieży ma dalej płacić o wiele więcej niż jego czyszczenie (0.2.7, autor: „zmodyfikować Wieże by dawały więcej niż Portale, o wiele więcej”). Bez tego pola razy 1.",
