@@ -1,0 +1,10 @@
+# Gradle's work and the built packages; the signed bundle comes from the
+# workflow (.github/workflows/android.yml), never from the repository.
+.gradle/
+build/
+app/build/
+local.properties
+*.keystore
+*.jks
+*.aab
+*.apk
