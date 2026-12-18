@@ -3790,6 +3790,14 @@ Autor: „Niech od odblokowania Labiryntu pojawiaja sie tez zadania dzienne i ty
 6. **Na ekranie zadań** stoi obrazek komnaty walki albo strażnika z planszy Labiryntu, a „Idź” prowadzi do Labiryntu w Sali prób. To drobna zmiana istniejącego ekranu, więc idzie bez makiet; wygląd sprawdziłem na zrzutach (320, 390, 1366 i 1920 px, po polsku i angielsku).
 7. **Nagrody** jak za każde inne zadanie (złoto, zasób albo części według poziomu postaci), bez mnożnika, bo zadania są łatwe, a Labirynt ma własne nagrody.
 
+## Chody 12 form Towarzyszy do oceny (2217–2228, 18.12.2026)
+
+Klatki startowe 12 przyjętych form (bez Łowcy, Władcy Lodu i Skrytobójcy, których jeźdźcy czekają jeszcze na ocenę) narysował PixelLab z przyjętej formy, przyjętego jeźdźca i szarego manekina w pozie 2 (`art/walks.json`, `art/references/walks/start/companion-<klasa>-male-<forma>.png`). Z każdej klatki startowej są dwie animacje po szkielecie (przebieg „Grafiki (szkice)” 50196672580), przejrzane klatka po klatce w powiększeniu.
+
+- **Poprawki ręczne.** Strzelec Burzy: w obu wersjach ręka zostawiała przy pasie szary ślad. W wersji 1 (klatki 3 i 7) cienki pas wystawał z płaszcza, więc jest ucięty do brzegu płaszcza. W wersji 2 (klatki 3, 4 i 7) przedramię było w kolorze tego śladu, a przed pasem wystawał klin: klin jest ucięty, a przedramię ma kolor rękawa. Gladiator, wersja 1, klatka 2: dwa szare piksele odstawały od pleców i zniknęły.
+- **Obrys.** Każda klatka przeszła `tools/walk-palette.py` (kolory klatki startowej), a arkusz `tools/walk-outline.py` i `tools/walk-dark-outline.py`, jak chody postaci. Klatki startowe mają czarny obrys dookoła (jasnych pikseli na brzegu 0–3%, u Inkwizytora 13% w siwych włosach), a PixelLab rysował w chodzie brzeg miejscami jaśniej (do 36% jasnych pikseli), więc obrys migał. Po czyszczeniu jasnych pikseli na brzegu jest 0–9%: zostają te w powietrzu, np. końce szarf.
+- **Pliki.** Arkusze (8 klatek 128 × 128 w rzędzie, z własną paletą) czekają na ocenę w `art/references/companions/walks-pending/<klasa>-male-<forma>-<wersja>.png`, a `picks.json` obok mówi, z którego szkicu jest każda wersja i co poprawiono ręcznie. Na stronie ocen są jako 2217–2228: film z przyjętym portretem i jeźdźcem obok obu wersji chodu. Przyjęte trafią do gry razem z całą grafiką ewolucji Towarzyszy (#371).
+
 ## Sala Narad: zakładka „Członkowie” (#448, 18.12.2026, od 0.8.4)
 
 Gracz (poz. 234) na czacie gildii prosił, żeby lista członków stała na górze, a nie zwinięta na dole zakładki: „Bez pomocy jest to niemal nie do znalezienia”. Autor: „członkowie gildii jako osobna zakładka może całkowicie? w Sali Narad jako główna” (18.12.2026).
