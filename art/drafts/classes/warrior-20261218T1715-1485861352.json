@@ -1,0 +1,14 @@
+{
+  "id": "warrior",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a broad steel longsword crossed behind a round wooden shield with an iron rim and an iron boss, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023128723320855037
+  },
+  "images": 1
+}
