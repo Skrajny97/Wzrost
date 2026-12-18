@@ -31,7 +31,7 @@ import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { playBilling, webPurchaseHere } from '../play-billing.js';
+import { inPlayApp, playBilling, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
 import { confirmAction, howItWorks, lockLabel, pageHeading, toast, withButton } from '../ui.js';
@@ -71,7 +71,10 @@ const forCharacter = (item, character) =>
   (inSeason(item, character) || character.cosmetics.owned.includes(item.id));
 
 // Whether this account can buy Punkty Systemu here, asked once a page load:
-// null until the server answers.
+// null until the server answers, then 'open', 'play-missing' (#477: on
+// Android in the app from the Sklep Play, or in a shortcut taken for it,
+// Google Play's billing did not answer, so neither way is offered and the
+// shop says why instead) or 'none'.
 let paymentsOpen = null;
 
 export function mountShop(container, { params }) {
@@ -86,13 +89,16 @@ export function mountShop(container, { params }) {
     // page only in a browser, never in that app (1589 B).
     call('GET', '/api/payments')
       .then(
-        async (shop) =>
-          (shop.provider === 'google-play' ? (await playBilling()) !== null : Boolean(shop.provider)) || (Boolean(shop.web) && (await webPurchaseHere())),
-        () => false,
+        async (shop) => {
+          const play = shop.provider === 'google-play' ? (await playBilling()) !== null : Boolean(shop.provider);
+          if (play || (Boolean(shop.web) && (await webPurchaseHere()))) return 'open';
+          return shop.provider === 'google-play' && inPlayApp() ? 'play-missing' : 'none';
+        },
+        () => 'none',
       )
       .then((open) => {
         paymentsOpen = open;
-        if (open && container.isConnected) render();
+        if (open !== 'none' && container.isConnected) render();
       });
   }
 
@@ -122,7 +128,13 @@ export function mountShop(container, { params }) {
         h('span', { text: t('Punkty Systemu:') }),
         h('strong', { text: formatNumber(character.systemPoints) }),
       ),
-      paymentsOpen && h('a', { class: 'button button--system shop-buy-points', href: '#/sklep/punkty' }, icon(SYSTEM_POINTS_ICON, { size: 18 }), h('span', { text: t('Kup Punkty Systemu') })),
+      paymentsOpen === 'open' && h('a', { class: 'button button--system shop-buy-points', href: '#/sklep/punkty' }, icon(SYSTEM_POINTS_ICON, { size: 18 }), h('span', { text: t('Kup Punkty Systemu') })),
+      // Google Play's rules: in the app no word of another way of paying.
+      paymentsOpen === 'play-missing' &&
+        h('p', {
+          class: 'shop-points-note',
+          text: t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play, ale na tym telefonie Google Play teraz nie odpowiada. Zaktualizuj Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.'),
+        }),
       howItWorks(texts.lead, texts.rules),
       h('div', { class: 'segmented shop-tabs', role: 'group', 'aria-label': t('Działy Sklepu Systemu') }, tabs.map(tabButton)),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),

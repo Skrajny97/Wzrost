@@ -3386,6 +3386,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Sklep Systemu: gdy nie da się kupić Punktów, sklep mówi dlaczego (#477, 18.12.2026)
+
+Autor 18.12.2026: „czemu graczowi nie wyswietla sie zakup punktow systemu” (zrzut: gracz na Androidzie, gra otwarta jak aplikacja, bez przycisku „Kup Punkty Systemu”).
+
+1. **Przyczyna.** Przycisk jest tylko tam, gdzie da się zapłacić. W aplikacji ze Sklepu Play płaci się przez Google Play, a płatności na stronie Stripe gra tam nie pokazuje (1589 B, zasady Google). Gdy Google Play nie odpowiada grze, np. gdy aplikacja otwiera się w innej przeglądarce niż Chrome albo Chrome lub Sklep Play są nieaktualne, nie było żadnego zakupu ani słowa wyjaśnienia. Tak samo przy skrócie do gry dodanym z przeglądarki na Androidzie: gra bierze go za aplikację ze Sklepu Play (`inPlayApp` w `src/client/play-billing.js`), więc chowa Stripe, a Google Play tam nie ma. Serwer daje płatności każdemu kontu (`PAYMENTS` „google-play” i `PAYMENTS_WEB` „stripe”, oba dla wszystkich).
+2. **Teraz** w miejscu przycisku stoi zdanie: „Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play, ale na tym telefonie Google Play teraz nie odpowiada. Zaktualizuj Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.” Nie ma w nim słowa o innych sposobach płacenia, bo w aplikacji ze Sklepu Play zasady Google na to nie pozwalają. W przeglądarce przycisk bez zmian.
+3. **Rozpoznawanie aplikacji bez zmian.** Skrótu z przeglądarki nie da się pewnie odróżnić od aplikacji ze Sklepu Play, a pokazanie Stripe w tej aplikacji złamałoby zasady Google. Dlatego skrót dalej liczy się jak aplikacja, a zdanie kieruje jego gracza do aplikacji ze Sklepu Play.
+4. **Test:** `test/shop-points-note-page.test.js`.
+
 ## Arena: HP z karty, słabsze ciosy (#469, 18.12.2026, od 0.8.13)
 
 Gracz zgłosił tabelę Areny: Wojownik 39. poziomu w szarym ekwipunku miał tam 9741 HP i 3934 pancerza, a gracz 42. poziomu 4106 HP i 873 pancerza. Autor: „Ja nie rozumiem jaki jest problem z tym żeby to zbalansować tak by wszystkie statystyki były rzeczywiste. Ty mówisz że za mało HP to przecież można zbalansować to inna mechaniką tak żeby wszystkie ciosy biły troche słabiej (np. zwiekszyc działania Pancerza i Odporności na magię) a jeśli to spowoduje ze z potworami bedzie łatwiej/trudniej to zmodyfikować je wszystkie w opraciu o to”.
