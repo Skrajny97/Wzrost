@@ -4,7 +4,7 @@
   "description": "Look into a place full of challenges for the daring",
   "lang": "en",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/?installed=browser",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

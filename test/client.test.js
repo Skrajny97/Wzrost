@@ -676,7 +676,10 @@ test('the page can be added to the home screen as an app', () => {
   const manifest = JSON.parse(readFileSync(join(CLIENT, 'manifest.webmanifest'), 'utf8'));
   assert.equal(manifest.name, 'Insight');
   assert.equal(manifest.display, 'standalone');
-  assert.equal(manifest.start_url, '/');
+  // An icon added from the browser opens with a mark the app from the Sklep
+  // Play never has, so its purchase is not hidden as in that app (#477).
+  assert.equal(manifest.start_url, '/?installed=browser');
+  assert.equal(manifest.id, '/');
   // Chrome needs a 192 and a 512 px icon; each file has the size it claims.
   const pngSize = (file) => {
     const png = readFileSync(join(CLIENT, file));

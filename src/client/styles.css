@@ -22937,6 +22937,13 @@ button.tcard-slot {
   gap: 8px;
 }
 
+/* In its place where Google Play's billing does not answer (#477). */
+.shop-points-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
 .points-packs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
