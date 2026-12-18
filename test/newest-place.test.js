@@ -194,17 +194,23 @@ describe('on an exploration', () => {
     // explorations with companions; DECISIONS.md, „Towarzysze: pełny
     // ekwipunek, poziom postaci i własna strona”). So the newest place's
     // own risk is measured with the companions as they come from the
-    // Karczma (`-nocompgear`), whose player has given them nothing.
+    // Karczma (`-nocompgear`), whose player has given them nothing. On 60
+    // explorations each since 0.8.13 (#466, 18.12.2026): the Legion of
+    // Nav's stronger knights shield a party whose companion is a King of
+    // Nav: on 30 explorations each the newest place's risk fell to 3% (2
+    // faints in 60 where there were 4), on 60 each it is 8% (10% before),
+    // and a place lower still none.
     const level = 300;
     const model = 'realistic-nocompgear';
+    const hunts = 60;
     const rate = (offset, party = 1) =>
-      ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model, classId, level, minutes: 240, hunts: 30, offset, party }, content).faintRate, 0) / 2;
+      ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model, classId, level, minutes: 240, hunts, offset, party }, content).faintRate, 0) / 2;
     const newestRate = rate(0);
     assert.ok(newestRate >= 0.05, `the newest place: ${newestRate}`);
     assert.ok(rate(-1) <= 0.02, `one place lower: ${rate(-1)}`);
     assert.equal(rate(-2), 0);
     // Before, the newest place was as safe as the lower ones.
-    const was = ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model, classId, level, minutes: 240, hunts: 30, offset: 0 }, before).faintRate, 0) / 2;
+    const was = ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model, classId, level, minutes: 240, hunts, offset: 0 }, before).faintRate, 0) / 2;
     assert.ok(was <= 0.02, `before: ${was}`);
   });
 });
