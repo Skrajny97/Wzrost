@@ -15581,9 +15581,10 @@ export function skillEffects(kit) {
     const targets = event.targets ?? [];
     // (The Odwrócenie losu's name was called over its heal: its foes'
     // stopped moves come with no second call; so do the Przeznaczenie's.)
+    // (#384: a summon's own move, the slime's spit, calls out no name.)
     if (!((look.fate || look.destiny) && targets.length > 0)) {
       playSkill(artChain(event.skill), look.cast === 'sweep' ? 'swing' : look.cast === 'rain' ? 'shot' : 'magic');
-      callout(event.actor, event.skillName, look.color);
+      if (!event.summoned) callout(event.actor, event.skillName, look.color);
     }
     // 961: a stance that wakes a creature of its own (the Sokół's falcon,
     // the Kula piorunów), and the Namierzenie's sight on its foe.
@@ -15872,13 +15873,16 @@ export function skillEffects(kit) {
   }
 
   // Before a skill's own blow travels: its sound and name, and a mark on the
-  // target.
+  // target. (#384, the author: „nie powinna się wyświetlać nazwa
+  // Umiejętności przy każdym ich ataku”: a summon's blow has neither; its
+  // summoning's sound played as it came and its hit sounds as its
+  // creature's, arena.js.)
   function before(event) {
     const look = lookOf(event);
-    playSkill(artChain(event.skill));
+    if (!event.summoned) playSkill(artChain(event.skill));
     // (A Dzień gniewu going on to the next foe is the same verdict: no new
     // call; so is an Ognisty miecz.)
-    if (!(look.wrath && wrathGoesOn(event)) && !(look.fierysword && swordGoesOn(event))) callout(event.actor, event.skillName, look.color);
+    if (!event.summoned && !(look.wrath && wrathGoesOn(event)) && !(look.fierysword && swordGoesOn(event))) callout(event.actor, event.skillName, look.color);
     // 961: the Strzał w serce's beating heart, the Mistrzowski strzał's
     // line through the formation, the Strzał z ukrycia's hiding.
     if (look.heart) heartMark(event.target, look.color);
