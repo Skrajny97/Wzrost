@@ -3130,6 +3130,11 @@
       "id": "0.8.7",
       "title": "Wersja 0.8.7",
       "body": "- Od 250. poziomu klasy dostajesz całe nagrody, a nie połowę: złoto, materiały, zasoby, części i skrzynie z przedmiotami z wypraw, Wież, Labiryntu, zadań i wszystkich innych zajęć.\n- Doświadczenie z Wież rośnie z piętrem: każde wyższe piętro daje więcej doświadczenia, także za 451. piętrem. Do 450. piętra w sumie tyle samo co dotąd, tylko równo rozłożone.\n- Każde wyższe piętro Wieży daje też więcej złota niż piętro niżej."
+    },
+    {
+      "id": "0.8.8",
+      "title": "Wersja 0.8.8",
+      "body": "- Sklepy w Osadzie i Kram Gildii pokazują towar jako kafelki z ikonami, jak Plecak. Stuknij kafelek, a zobaczysz, co to jest, i kupisz: zwoje w Kuźni, zioła Jagny, towar Gościwita i wędrownego handlarza na Targowisku, materiały Wszebora w Garbarni.\n- Arena ma planszę kwadratów zamiast zakładek: Walki, Drużyny, Karty i Tabela tygodnia.\n- Przywołańce biją po swojemu: niedźwiedź gryzie i drapie, ent smaga i grzmoci, żubr szarżuje. Nazwa umiejętności nie wyskakuje już przy każdym ich ciosie.\n- W Sklepie Systemu są cztery nowe aury: Puszczy, Gniewu, Czarów i Jasności, a do tego Cieniste ślady.\n- Prywatna wiadomość stawia na kółku czatu złotą kopertę z liczbą rozmów, a nowa pokazuje się przy kółku w dymku. W czacie pasek pod kartami podaje, kto napisał w innej rozmowie.\n- Pod liczbą graczy online są teraz Znajomi: ilu Twoich znajomych jest w grze, a „Napisz” otwiera rozmowę."
     }
   ]
 }

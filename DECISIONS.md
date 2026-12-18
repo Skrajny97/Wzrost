@@ -3386,6 +3386,29 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Sklepy jako kafelki (#429, 2229–2234, 18.12.2026, od 0.8.8)
+
+Autor: „sklepy powinny być zrobione tak że są po prostu ikony przedmiotów jak w Plecaku i dopiero po kliknięciu danej ikony pojawia się nazwa, opcja zakupu itp.” (17.12.2026). To nowy wygląd kilku ekranów, więc najpierw makiety na stronie ocen (2229–2234), przyjęte 18.12.2026.
+
+1. **Wygląd Lady złomiarza.** Każdy sklep pokazuje towary jako kafelki w ramce ich rzadkości, z ceną pod każdym (`src/client/shop-tiles.js`). Stuknięty kafelek otwiera pod kafelkami to, co to jest, i zakup.
+2. **Kuźnia (2229):** jedna ramka „Zwoje Żelisława” z dwoma kafelkami, Zwój ochronny i Zwój utrwalenia; po stuknięciu co robi zwój, cena, ile masz, ile kowal sprzeda jeszcze dziś, „Kup wszystkie”, suwak i „Kup za … zł”. Zwój, którego na dziś nie ma, jest przygaszony.
+3. **Chata zielarki (2230):** zioła Jagny z ceną; po stuknięciu nazwa, cena, rodzaj, opis, do czego służy, ile płaci za nie złomiarz, od którego poziomu Zielarstwa je zbierzesz, ile masz, suwak z „najwięcej” i „Kup za … zł”. Gdy brakuje złota, okienko podaje cenę sztuki.
+4. **Targowisko, kupiec Gościwit (2231):** towar z ceną, cena w tysiącach poszerza swój kafelek; po stuknięciu nazwa, cena, rodzaj i rzadkość, opis, ile masz, ile zostało na dziś, „Kup wszystkie”, suwak i „Kup za … zł”. Towar wykupiony na dziś jest przygaszony.
+5. **Targowisko, wędrowny handlarz (2232):** przedmioty z ceną; po stuknięciu karta przedmiotu z porównaniem z tym, co nosi postać i jej Towarzysze, i „Kup za … zł”. Wystarczą dwa stuknięcia, więc pytanie „Kupić przedmiot?” znika. Kupiony przedmiot jest przygaszony.
+6. **Garbarnia (2233):** materiały Wszebora od pospolitego do legendarnego; po stuknięciu nazwa, cena, rodzaj i rzadkość, opis, ile płaci złomiarz, ile masz, przy legendarnym ile zostało na dziś, suwak i „Kup za … zł”. Zakładki Sprzedaj i Przeszyj bez zmian.
+7. **Kram gildii (2234):** towary w Znakach Gildii; po stuknięciu nazwa, cena, limit w tygodniu albo „raz”, opis i „Kup za …” albo powód, dla którego teraz nie kupisz. Towar kupiony raz na zawsze i ten z wyczerpanym limitem są przygaszone.
+
+## Czat: prywatne wiadomości i znajomi (#397, 2260–2264, 18.12.2026, od 0.8.8)
+
+Sugestia gracza przesłana przez autora 16.12.2026: „poszukaj dobrych rozwiązań problemów wspomnianych i daj propozycje”. Gracz pisał, że prywatne wiadomości giną (kółko czatu świeci tak samo przy Globalnym, przy kilku rozmowach trzeba przewijać karty), chciał znajomych pod liczbą graczy online i widzieć, czy rozmówca jest w grze. Pięć osobnych propozycji, każda do osobnej oceny. Autor przyjął 2260, 2261 i 2263, a 2262 i 2264 odrzucił (18.12.2026), więc do gry weszły trzy:
+
+1. **Koperta na kółku czatu (2260).** Na kółku czatu złota koperta z liczbą rozmów, w których czeka prywatna wiadomość albo oznaczenie; kropka zostaje dla reszty nowości. Stuknięcie kółka z kopertą otwiera najnowszą z tych rozmów. Prywatna wiadomość, która przyszła w trakcie gry, pokazuje przy kółku na 6 s dymek z imieniem i początkiem wiadomości, a stuknięcie dymka otwiera rozmowę. Przy schowanym kółku i na komputerze (czat w kolumnie z boku) dymków nie ma. To, co czekało przed otwarciem strony, nie wyskakuje (chat-news.js, onPrivateMessage).
+2. **Pasek w czacie (2261).** Pod kartami czatu, na telefonie i w kolumnie na komputerze, pasek najnowszej prywatnej wiadomości z rozmowy, której nie widać: imię, początek wiadomości, „i jeszcze N”, „Otwórz”; × chowa go do następnej wiadomości. Serwer dokłada do rozmów (`conversations` w GET /api/chat i /api/chat/latest) ostatnią wiadomość: `last`, `text` (do 80 znaków, w jednej linii) i `mine`, dla paska i dymka.
+3. **Odrzucone:** jedna karta „Prywatne” z listą rozmów (2262) i to, kto jest w grze, nad rozmową (2264). Każda prywatna rozmowa ma dalej swoją kartę, jak przedtem.
+4. **Znajomi pod liczbą graczy online (2263).** Po wysunięciu liczby graczy online pod nią, nad „Listą”, karta „Znajomi” z liczbą znajomych w grze (GET /api/online zwraca `friends`), tylko z otwartą Społecznością. Otwiera arkusz znajomych (GET /api/friends): najpierw ci w grze, potem według ostatniej obecności; kropki jak w Znajomych; „Napisz” otwiera prywatną rozmowę i chowa karty z krawędzi.
+5. **Kolory kropek** w arkuszu znajomych jak w Znajomych: zielona w grze, czerwona poza grą.
+6. **Testy:** test/chat-private-news.test.js (koperta i dymek), test/online.test.js (znajomi w grze), test/chat.test.js (ostatnia wiadomość rozmowy).
+
 ## Nowe aury i Cieniste ślady (#431, #432, 2235–2242, 18.12.2026, od 0.8.8)
 
 Autor 17.12.2026: „Kolejną sprawą jest opcja dodania nowych aur do Sklepu Systemu oraz ode mnie sprawa - Ślady, bo są tylko świetliste, a trzeba by dodać inne.”
@@ -3489,17 +3512,6 @@ Gracz (poz. 234) na czacie gildii prosił, żeby lista członków stała na gór
 3. **Co zostaje w „Gildii”.** Ogłoszenia, pomoc przy budowach, bohaterowie tygodnia i Ranking członków. Kropka tej zakładki świeci jak dotąd (nowe ogłoszenie, pomoc do dania), a przycisk z Laboratorium nadal prowadzi do Rankingu (`#/gildia/guild`).
 4. **Bez planszy bez zmian.** Tam, gdzie gildia ma zakładki zamiast planszy (GUILD_BOARD wyłączone), zakładka „Gildia” wygląda jak przedtem, ze zwiniętą listą członków.
 5. **Bez makiet.** To drobna zmiana w istniejącym miejscu (nowa zakładka obok dwóch starych, te same karty), więc wygląd sprawdziłem sam na zrzutach i w `tools/layout-check.cjs`, który odwiedza teraz też `#/gildia/members`.
-
-## Czat: prywatne wiadomości i znajomi (#397, 2260–2264, 18.12.2026, od 0.8.8)
-
-Sugestia gracza przesłana przez autora 16.12.2026: „poszukaj dobrych rozwiązań problemów wspomnianych i daj propozycje”. Gracz pisał, że prywatne wiadomości giną (kółko czatu świeci tak samo przy Globalnym, przy kilku rozmowach trzeba przewijać karty), chciał znajomych pod liczbą graczy online i widzieć, czy rozmówca jest w grze. Pięć osobnych propozycji, każda do osobnej oceny. Autor przyjął 2260, 2261 i 2263, a 2262 i 2264 odrzucił (18.12.2026), więc do gry weszły trzy:
-
-1. **Koperta na kółku czatu (2260).** Na kółku czatu złota koperta z liczbą rozmów, w których czeka prywatna wiadomość albo oznaczenie; kropka zostaje dla reszty nowości. Stuknięcie kółka z kopertą otwiera najnowszą z tych rozmów. Prywatna wiadomość, która przyszła w trakcie gry, pokazuje przy kółku na 6 s dymek z imieniem i początkiem wiadomości, a stuknięcie dymka otwiera rozmowę. Przy schowanym kółku i na komputerze (czat w kolumnie z boku) dymków nie ma. To, co czekało przed otwarciem strony, nie wyskakuje (chat-news.js, onPrivateMessage).
-2. **Pasek w czacie (2261).** Pod kartami czatu, na telefonie i w kolumnie na komputerze, pasek najnowszej prywatnej wiadomości z rozmowy, której nie widać: imię, początek wiadomości, „i jeszcze N”, „Otwórz”; × chowa go do następnej wiadomości. Serwer dokłada do rozmów (`conversations` w GET /api/chat i /api/chat/latest) ostatnią wiadomość: `last`, `text` (do 80 znaków, w jednej linii) i `mine`, dla paska i dymka.
-3. **Odrzucone:** jedna karta „Prywatne” z listą rozmów (2262) i to, kto jest w grze, nad rozmową (2264). Każda prywatna rozmowa ma dalej swoją kartę, jak przedtem.
-4. **Znajomi pod liczbą graczy online (2263).** Po wysunięciu liczby graczy online pod nią, nad „Listą”, karta „Znajomi” z liczbą znajomych w grze (GET /api/online zwraca `friends`), tylko z otwartą Społecznością. Otwiera arkusz znajomych (GET /api/friends): najpierw ci w grze, potem według ostatniej obecności; kropki jak w Znajomych; „Napisz” otwiera prywatną rozmowę i chowa karty z krawędzi.
-5. **Kolory kropek** w arkuszu znajomych jak w Znajomych: zielona w grze, czerwona poza grą.
-6. **Testy:** test/chat-private-news.test.js (koperta i dymek), test/online.test.js (znajomi w grze), test/chat.test.js (ostatnia wiadomość rozmowy).
 
 ## Podbój: mniejsze nagrody (#419, 18.12.2026, od 0.8.4)
 
