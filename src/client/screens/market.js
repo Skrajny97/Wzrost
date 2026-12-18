@@ -26,17 +26,19 @@
 // the buyer has it at. Their words come from the data (cards.json
 // texts.goods), with the Targowisko's answer.
 
-import { herbSprite, mineralSprite, pantrySprite, potionSprite, scrollArt } from '../art.js';
+import { herbSprite, itemSprite, mineralSprite, pantrySprite, potionSprite, scrollArt } from '../art.js';
 import { ALL, BIDDING, FOR_ME, categoriesOf, goodsCategory, inCategory, shownCategory } from '../categories.js';
 import { cardFace, cardThumb } from '../cards.js';
-import { materialIcon, piecesPicker } from '../craft-table.js';
+import { materialIcon } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from '../format.js';
 import { t } from '../i18n.js';
+import { itemIcon } from '../icons.js';
 import { powerBox, simpleMode } from '../power.js';
+import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 import { call, serverNow, state } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from '../ui.js';
-import { bareCompare, bareOf, bareTitle, classFits, classLines, compareTable, gemFold, itemSummary, levelLocked, levelLockText, propertyLines, starsLine } from './character.js';
+import { bareCompare, bareOf, bareTitle, classFits, classLines, compareTable, gemFold, itemSummary, itemTitleParts, levelLocked, levelLockText, propertyLines, starsLine } from './character.js';
 
 // The tabs and the names of kinds and reasons below are Polish, shown
 // through t(). The Rejestr of the character's trade (the author,
@@ -250,7 +252,7 @@ function cardFacts(goods) {
 // scrapper (or the innkeeper, for the Spiżarnia's goods) pays for a piece,
 // the Zielarstwo level that gathers a herb, the Górnictwo level that digs
 // a gem or an ore, and how many the character has.
-function goodsFacts(goods) {
+export function goodsFacts(goods) {
   if (isCardKind(goods.kind)) return cardFacts(goods);
   return [
     goods.description && h('p', { class: 'sheet-text', text: goods.description }),
@@ -274,9 +276,14 @@ function goodsFacts(goods) {
   ];
 }
 
+// What a stack is, in a line under its name: its kind and rarity.
+export const goodsMeta = (goods) => [goodsKind(goods), rarityName(goods, rarityOf(goods.rarity))].filter(Boolean).join(' · ');
+
+// A stack's rarity's colour, for its frame, or null.
+export const goodsColor = (goods) => rarityOf(goods.rarity)?.color ?? null;
+
 // A stack's card (the author: "bym mogl kliknac przedmiot i go sprawdzić u
-// kupca"): its picture, what it is and goodsFacts; `actions` below, as the
-// merchant's "Kup".
+// kupca"): its picture, what it is and goodsFacts; `actions` below.
 function goodsSheet(goods, actions = null) {
   const rarity = rarityOf(goods.rarity);
   const colour = rarity ? { '--rarity': rarity.color } : {};
@@ -292,7 +299,7 @@ function goodsSheet(goods, actions = null) {
           'div',
           {},
           h('h2', { class: 'item-title', vars: colour, text: goods.name }),
-          h('p', { class: 'item-meta', text: [goodsKind(goods), rarityName(goods, rarity)].filter(Boolean).join(' · ') }),
+          h('p', { class: 'item-meta', text: goodsMeta(goods) }),
         ),
       ),
       goodsFacts(goods),
@@ -344,8 +351,9 @@ export const stackButton = (goods, options, actions) =>
 // scrapper pays for an item put up (listSheet). In the simplified mode
 // (1690 A) the item's Moc for each of them in place of the comparisons,
 // which wait under "Szczegóły", asked of the server by `power` as the card
-// unfolds (powerBox).
-export function itemEntry(item, key, opened, { notes: noted = true, wearers = null, wearFrom = null, team = [], first = 'me', under = null, power = null } = {}) {
+// unfolds (powerBox). With `fold: false` the card's body alone, unfolded,
+// under a head of its own (a shop's good open under its tile, #429).
+export function itemEntry(item, key, opened, { notes: noted = true, wearers = null, wearFrom = null, team = [], first = 'me', under = null, power = null, fold = true } = {}) {
   const character = state.character;
   const usable = classFits(item, character);
   const worn = character.equipment?.[item.slot] ?? null;
@@ -394,6 +402,11 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
   // (simpleHead); an item that neither the character nor any of them can
   // put on keeps them in sight, as the bag's does.
   const moc = power && simpleMode() && (usable || companions.length > 0) ? powerBox(power, { team, first, details: [properties, compared] }) : null;
+  const notesShown = notes.map((note) => h('p', { class: 'region-warning trade-note', text: note }));
+  if (!fold) {
+    moc?.start();
+    return [!moc && properties, wearersFrame(team, wearers, wearFrom), moc ? moc.box : compared, notesShown];
+  }
   if (moc && opened.has(key)) moc.start();
   return [
     h(
@@ -412,7 +425,7 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
       wearersFrame(team, wearers, wearFrom),
       moc ? moc.box : compared,
     ),
-    notes.map((note) => h('p', { class: 'region-warning trade-note', text: note })),
+    notesShown,
   ];
 }
 
@@ -904,20 +917,22 @@ export function mountMarket(holder) {
     if (!gone && tab === 'log') render();
   }
 
-  // An action's answer is the Targowisko after it, with the page's search.
-  const act = (button, path, body, done) =>
-    withButton(button, async () => {
-      const answer = await call('POST', path, { ...body, view: asked() });
-      asks += 1;
-      searching = false;
-      market = answer.market;
-      powers.clear();
-      cards = market.cards ?? null;
-      answered(market.view);
-      closeSheet();
-      if (done) toast(typeof done === 'function' ? done(answer) : done);
-      if (!gone) render();
-    });
+  // An action's answer is the Targowisko after it, with the page's search;
+  // `send` for a button that already waits on it (a shop's open good,
+  // shop-tiles.js), `act` for any other.
+  async function send(path, body, done) {
+    const answer = await call('POST', path, { ...body, view: asked() });
+    asks += 1;
+    searching = false;
+    market = answer.market;
+    powers.clear();
+    cards = market.cards ?? null;
+    answered(market.view);
+    closeSheet();
+    if (done) toast(typeof done === 'function' ? done(answer) : done);
+    if (!gone) render();
+  }
+  const act = (button, path, body, done) => withButton(button, () => send(path, body, done));
 
   // Reads a sheet's fields and acts, or says what is wrong with them.
   const submit = (path, read, done) => (event) => {
@@ -1154,57 +1169,75 @@ export function mountMarket(holder) {
     ];
   }
 
-  // The merchant's goods: as many as today's stock and the gold allow, on a
-  // slider beside "−" and "+" (#330), or the most at once under "Kup
-  // wszystkie" (a moderator's idea the author passed on, 4.12.2026, as in
-  // the Kuźnia), which leaves the slider without its own link to the most.
-  function merchantSheet(good) {
-    const most = Math.min(good.left, Math.max(1, Math.floor(state.character.gold / good.price)));
-    let count = 1;
-    const go = h('button', { type: 'button', class: 'button button--system' });
-    const pieces = piecesPicker(most, t('Ile sztuk'), (next) => set(next), null);
-    function set(next) {
-      count = Math.min(most, Math.max(1, next));
-      pieces.show(count);
-      go.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * good.price) });
-    }
-    set(count);
-    const buy = (amount) =>
-      submit('/api/market/resident', () => ({ from: 'merchant', id: good.id, count: amount() }), ({ bought }) =>
-        t('Kupione: {name} ×{count}.', { name: bought.name, count: formatNumber(bought.count) }),
-      );
-    go.addEventListener('click', buy(() => count));
-    openSheet(
-      h('h2', { class: 'sheet-title', text: good.name }),
-      h('p', { class: 'sheet-text', text: t('{gold} zł za sztukę. Dziś możesz kupić jeszcze {left} szt.', { gold: formatNumber(good.price), left: formatNumber(good.left) }) }),
-      most > 1 &&
-        h('button', {
-          type: 'button',
-          class: 'button button--system',
-          'data-buy-all': '',
-          text:
-            most === good.left
-              ? t('Kup wszystkie ({count} szt.) za {gold} zł', { count: formatNumber(most), gold: formatNumber(most * good.price) })
-              : t('Kup {count} szt. za {gold} zł', { count: formatNumber(most), gold: formatNumber(most * good.price) }),
-          onClick: buy(() => most),
-        }),
-      pieces.node,
-      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
-    );
+  // The merchant's goods as tiles, as the Lada złomiarza's (#429): a tap
+  // opens one under them with what it is, as many as today's stock and the
+  // gold allow on a slider beside "−" and "+" (#330), "Kup wszystkie" for
+  // the most at once (a moderator's idea the author passed on, 4.12.2026,
+  // as in the Kuźnia) and "Kup za".
+  function merchantPanel(good) {
+    const most = Math.min(good.left, Math.floor(state.character.gold / good.price));
+    const words = { count: formatNumber(most), gold: formatNumber(most * good.price) };
+    return buyPanel('merchant', {
+      art: stackArt(good, 32),
+      color: goodsColor(good),
+      name: good.name,
+      meta: [h('strong', { class: 'shop-price', text: t('{gold} złota za sztukę', { gold: formatNumber(good.price) }) }), h('span', { text: goodsMeta(good) })],
+      facts: goodsFacts(good),
+      left: good.left > 0 ? t('Dziś jeszcze {left} szt.', { left: formatNumber(good.left) }) : null,
+      most,
+      price: good.price,
+      all: most === good.left ? t('Kup wszystkie ({count} szt.) za {gold} zł', words) : t('Kup {count} szt. za {gold} zł', words),
+      why: good.left < 1 ? t('Na dziś wykupione.') : t('Brakuje złota: jedna sztuka kosztuje {gold} złota.', { gold: formatNumber(good.price) }),
+      buy: (count) =>
+        send('/api/market/resident', { from: 'merchant', id: good.id, count }, ({ bought }) => t('Kupione: {name} ×{count}.', { name: bought.name, count: formatNumber(bought.count) })),
+    });
   }
 
-  async function buyItem(good, button) {
-    const sure = await confirmAction({
-      title: t('Kupić przedmiot?'),
-      text: t('{name} za {gold} zł. Trafi prosto do plecaka.', { name: good.name, gold: formatNumber(good.price) }),
-      confirmLabel: t('Kup'),
-    });
-    if (sure) act(button, '/api/market/resident', { from: 'wanderer', id: good.id }, ({ bought }) => t('{name}: w plecaku.', { name: bought.name }));
+  // The wandering trader's items as tiles too: a tap opens one under them
+  // with its picture, name and price over its card (its numbers and the
+  // comparisons with what the character and the companions wear) and "Kup
+  // za", which puts it in the bag.
+  function wandererPanel(good) {
+    const { item } = good;
+    const gold = formatNumber(good.price);
+    const tint = { '--rarity': item.color };
+    return h(
+      'div',
+      { class: 'shop-pick', 'data-shop-panel': 'wanderer' },
+      h(
+        'div',
+        { class: 'item-head' },
+        h('span', { class: 'item-art', vars: tint }, itemSprite(item) ?? icon(itemIcon(item), { size: 32 })),
+        h(
+          'div',
+          {},
+          h('h3', { class: 'item-title', vars: tint }, itemTitleParts(item)),
+          h(
+            'p',
+            { class: 'item-meta shop-meta' },
+            h('strong', { class: 'shop-price', text: t('{gold} złota', { gold }) }),
+            h('span', { text: [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier].filter(Boolean).join(' · ') }),
+          ),
+        ),
+      ),
+      itemEntry(item, `wanderer:${good.id}`, opened, { wearers: good.wearers, wearFrom: good.wearFrom, team: market.team ?? [], power: () => wandererPower(good.id), fold: false }),
+      good.bought
+        ? h('p', { class: 'store-hint', text: t('Kupione') })
+        : state.character.gold < good.price
+          ? h('p', { class: 'store-hint', text: t('Brakuje złota: przedmiot kosztuje {gold} złota.', { gold }) })
+          : h('button', {
+              type: 'button',
+              class: 'button button--system',
+              'data-shop-go': 'wanderer',
+              text: t('Kup za {gold} zł', { gold }),
+              onClick: (event) =>
+                withButton(event.currentTarget, () => send('/api/market/resident', { from: 'wanderer', id: good.id }, ({ bought }) => t('{name}: w plecaku.', { name: bought.name }))),
+            }),
+    );
   }
 
   function residentsTab() {
     const { merchant, wanderer } = market;
-    const gold = state.character.gold;
     return [
       h(
         'section',
@@ -1223,33 +1256,18 @@ export function mountMarket(holder) {
                 })
               : t('Z lepszą relacją z Gościwitem ceny będą niższe, a ceny materiałów i ziół będą wolniej rosnąć z poziomem.'),
         }),
-        h(
-          'ul',
-          { class: 'stack market-list' },
-          merchant.goods.map((good) =>
-            h(
-              'li',
-              { class: 'card market-offer' },
-              stackButton(good, { count: false }, () => [
-                h('p', { class: 'market-price', text: t('Kupiec: {gold} zł za sztukę, dziś jeszcze {left} szt.', { gold: formatNumber(good.price), left: formatNumber(good.left) }) }),
-                h('button', {
-                  type: 'button',
-                  class: 'button button--world',
-                  text: t('Kup'),
-                  disabled: good.left < 1 || state.character.gold < good.price,
-                  onClick: () => merchantSheet(good),
-                }),
-              ]),
-              h('p', { class: 'market-price', text: t('{gold} zł za sztukę', { gold: formatNumber(good.price) }) }),
-              h('p', { class: 'muted', text: good.left > 0 ? t('Dziś jeszcze {left} szt.', { left: formatNumber(good.left) }) : t('Na dziś wykupione.') }),
-              h(
-                'div',
-                { class: 'settlement-actions' },
-                h('button', { type: 'button', class: 'button button--world button--small', text: t('Kup'), disabled: good.left < 1 || gold < good.price, onClick: () => merchantSheet(good) }),
-              ),
-            ),
-          ),
-        ),
+        shopTiles('merchant', merchant.goods, {
+          key: (good) => good.id,
+          art: (good) => stackArt(good, 32),
+          color: goodsColor,
+          price: (good) => goldPrice(good.price),
+          out: (good) => good.left < 1,
+          label: (good) =>
+            good.left > 0
+              ? t('{name}: {gold} złota za sztukę, dziś jeszcze {left} szt.', { name: good.name, gold: formatNumber(good.price), left: formatNumber(good.left) })
+              : t('{name}: na dziś wykupione', { name: good.name }),
+          panel: merchantPanel,
+        }),
       ),
       h(
         'section',
@@ -1258,25 +1276,19 @@ export function mountMarket(holder) {
         wanderer.goods
           ? [
               h('p', { class: 'muted' }, t('Przyszedł tylko na dziś. Odejdzie za '), clock(wanderer.endsAt), '.'),
-              h(
-                'ul',
-                { class: 'stack market-list' },
-                wanderer.goods.map((good) =>
-                  h(
-                    'li',
-                    { class: 'card market-offer' },
-                    itemEntry(good.item, `wanderer:${good.id}`, opened, { wearers: good.wearers, wearFrom: good.wearFrom, team: market.team ?? [], power: () => wandererPower(good.id) }),
-                    h('p', { class: 'market-price', text: t('{gold} zł', { gold: formatNumber(good.price) }) }),
-                    h(
-                      'div',
-                      { class: 'settlement-actions' },
-                      good.bought
-                        ? h('span', { class: 'market-leading', text: t('Kupione') })
-                        : h('button', { type: 'button', class: 'button button--world button--small', text: t('Kup'), disabled: gold < good.price, onClick: (event) => buyItem(good, event.currentTarget) }),
-                    ),
-                  ),
-                ),
-              ),
+              shopTiles('wanderer', wanderer.goods, {
+                key: (good) => good.id,
+                art: (good) => itemSprite(good.item) ?? icon(itemIcon(good.item), { size: 24 }),
+                color: (good) => good.item.color ?? null,
+                price: (good) => goldPrice(good.price),
+                out: (good) => good.bought,
+                label: (good) =>
+                  good.bought
+                    ? t('{name}: kupione', { name: good.name })
+                    : t('{name}, {rarity}: {gold} złota', { name: good.name, rarity: good.item.rarityName, gold: formatNumber(good.price) }),
+                hint: t('Stuknij przedmiot, żeby zobaczyć, co to jest, i go kupić.'),
+                panel: wandererPanel,
+              }),
             ]
           : wanderer.startsAt > serverNow()
             ? h('p', { class: 'muted' }, t('Przychodzi raz w tygodniu na jeden dzień. Będzie za '), clock(wanderer.startsAt), '.')

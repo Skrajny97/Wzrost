@@ -8102,7 +8102,7 @@ a.camp-level-button {
    frame, as in the bag, with its price by a coin under it; the part open
    lit in the System's colour. A tile is as wide as its frame, the longest
    price ("1467", divine parts) within it, so four fit in a row on the
-   narrowest phone. */
+   narrowest phone; every shop's tiles since #429. */
 .shop-tiles {
   display: flex;
   flex-wrap: wrap;
@@ -8116,7 +8116,15 @@ a.camp-level-button {
   display: grid;
   justify-items: center;
   gap: 4px;
-  width: 48px;
+  min-width: 48px;
+}
+
+/* The tiles of any shop (#429, shop-tiles.js) and the good open under
+   them; a price wider than its frame (thousands of gold at the Targowisko)
+   widens its tile, so it never runs into the next one. */
+.shop-tiles-box {
+  display: grid;
+  gap: 10px;
 }
 
 .shop-tile-pick {
@@ -20178,23 +20186,6 @@ button.tcard-slot {
   display: grid;
   gap: 6px;
   font-style: italic;
-}
-
-/* Jagna's herbs and Wszebor's hides for sale, one to a row: the herb or
-   the hide with its price, opening its card under a tap, and "Kup" beside
-   it. */
-.herbalist-good,
-.tannery-good {
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 14px;
-}
-
-.herbalist-good .market-goods-button,
-.tannery-good .market-goods-button {
-  flex: 1;
-  min-width: 0;
 }
 
 /* Words to act on inside a muted line (the author: "ładnie wytłuszczyć,
@@ -36078,64 +36069,14 @@ button.core-socket:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.stall-goods {
-  display: grid;
-  gap: 8px;
-  margin: 8px 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stall-good {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 10px;
-  padding: 8px;
-  border: 1px solid var(--bark-line);
-  background: rgba(13, 17, 11, 0.45);
-}
-
-.stall-good--owned {
-  border-color: rgba(167, 196, 127, 0.55);
-}
-
-.stall-art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+/* The Kram's goods as tiles (#429): the trophy and the coffer in gold. */
+.stall-art,
+[data-shop='stall'] .shop-tile-pick {
   color: var(--gold);
 }
 
 .stall-art-image {
   image-rendering: pixelated;
-}
-
-.stall-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.stall-name {
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.stall-description {
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.stall-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 12px;
-  font-size: 13px;
 }
 
 .stall-price {
@@ -36168,24 +36109,9 @@ button.core-socket:focus-visible {
 .stall-buy {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   white-space: nowrap;
-}
-
-/* On a narrow phone the button goes under the words, at the full width. */
-@media (max-width: 399px) {
-  .stall-good {
-    grid-template-columns: 44px minmax(0, 1fr);
-  }
-
-  .stall-action {
-    grid-column: 1 / -1;
-  }
-
-  .stall-action .stall-buy {
-    width: 100%;
-    justify-content: center;
-  }
 }
 
 .stall-slots {

@@ -36,7 +36,8 @@ import { timePointsButton } from '../hermit-time.js';
 import { residentGifts } from '../resident-gifts.js';
 import { itemSummary, piecesText, starWords } from './character.js';
 import { playSound } from '../sound.js';
-import { mountMarket, stackArt, stackButton } from './market.js';
+import { goodsFacts, goodsMeta, mountMarket, stackArt } from './market.js';
+import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 
 // Whether "Akceptacja Bractw" over the board is open, kept on the device.
 const STANDINGS_KEY = 'insight-standings-open';
@@ -1005,52 +1006,39 @@ export function mountSettlement(container, { params = {} } = {}) {
     );
   }
 
-  // Jagna's herb for sale: as many as the gold allows, on a slider beside
-  // "−" and "+" (#330) and the gold they take on "Kup" (herbs take none of
-  // the bag's places since 29.11.2026).
-  function herbalistBuySheet(good) {
-    const afford = Math.floor(state.character.gold / good.price);
-    const most = Math.max(1, afford);
-    let count = 1;
-    const buy = h('button', { type: 'button', class: 'button button--system' });
-    const pieces = piecesPicker(most, t('Ile sztuk'), (next) => set(next), t('najwięcej'));
-    function set(next) {
-      count = Math.min(most, Math.max(1, next));
-      pieces.show(count);
-      buy.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * good.price) });
-    }
-    set(count);
-    buy.addEventListener('click', (event) =>
-      withButton(event.currentTarget, async () => {
+  // Jagna's herb open under its tile (#429): its price, what it is and gives
+  // and how many the character has, and as many as the gold allows on a
+  // slider beside "−" and "+" (#330) with the gold they take on "Kup za"
+  // (herbs take none of the bag's places since 29.11.2026).
+  function herbPanel(good) {
+    return buyPanel('herbalist', {
+      art: stackArt(good, 32),
+      color: rarityColor(good.rarity),
+      name: good.name,
+      meta: [h('strong', { class: 'shop-price', text: t('{gold} złota za sztukę', { gold: formatNumber(good.price) }) }), h('span', { text: goodsMeta(good) })],
+      facts: goodsFacts(good),
+      most: Math.floor(state.character.gold / good.price),
+      price: good.price,
+      why: t('Brakuje złota: jedna sztuka kosztuje {gold} złota.', { gold: formatNumber(good.price) }),
+      buy: async (count) => {
         const answer = await call('POST', '/api/settlement/herbalist/buy', { id: good.key, count });
-        closeSheet();
         apply(answer);
         // `taught`: the rare recipes the trade made her teach (121 A).
         const { name, count: bought, gold, points, taught } = answer.bought;
         toast(
           `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Jagną i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}${taught ? ` ${taught}` : ''}`,
         );
-      }),
-    );
-    openSheet(
-      h('h2', { class: 'sheet-title', text: good.name }),
-      h('p', {
-        class: 'sheet-text',
-        text: t('{price} zł. za sztukę. Możesz kupić najwyżej {most} szt.: na tyle starczy złota.', { price: formatNumber(good.price), most: formatNumber(afford) }),
-      }),
-      pieces.node,
-      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), buy),
-    );
+      },
+    });
   }
 
   // Jagna's Kup tab: the herbs she sells at the relation with her (the
   // author: "Niech ma na początku 3 podstawowe zioła, a w miarę zwiekszania
-  // znajomości coraz więcej"), each opening its card under a tap, dearer
-  // than anyone buys them ("Kup oczywiście zawsze drożej"), and the standing
-  // that brings more.
+  // znajomości coraz więcej"), as tiles that open under a tap (#429),
+  // dearer than anyone buys them ("Kup oczywiście zawsze drożej"), and the
+  // standing that brings more.
   function herbalistShop() {
     const { shop, trade } = data.herbalist;
-    const gold = state.character.gold;
     return h(
       'section',
       { class: 'stack', 'data-guide': 'herbalist-buy' },
@@ -1059,27 +1047,14 @@ export function mountSettlement(container, { params = {} } = {}) {
         class: 'muted',
         text: `${t('Jagna sprzedaje zioła drożej, niż je skupuje, a na wyższych poziomach postaci jej ceny rosną.')} ${shop.discount > 0 ? t('Dzięki relacji z nią ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(shop.discount * 100), slower: formatDecimal(shop.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${t('Handel daje relację z nią i reputację Bractwa Zielarzy: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
       }),
-      h(
-        'ul',
-        { class: 'stack market-list' },
-        shop.goods.map((good) => {
-          const button = (small) =>
-            h('button', {
-              type: 'button',
-              class: `button button--world${small ? ' button--small' : ''}`,
-              text: t('Kup'),
-              disabled: gold < good.price,
-              onClick: () => herbalistBuySheet(good),
-            });
-          const price = t('{gold} zł. za sztukę', { gold: formatNumber(good.price) });
-          return h(
-            'li',
-            { class: 'card herbalist-good' },
-            stackButton(good, { count: false, meta: price }, () => [h('p', { class: 'market-price', text: `Jagna: ${price}.` }), button(false)]),
-            button(true),
-          );
-        }),
-      ),
+      shopTiles('herbalist', shop.goods, {
+        key: (good) => good.key,
+        art: (good) => stackArt(good, 32),
+        color: (good) => rarityColor(good.rarity),
+        price: (good) => goldPrice(good.price),
+        label: (good) => t('{name}: {gold} złota za sztukę', { name: good.name, gold: formatNumber(good.price) }),
+        panel: herbPanel,
+      }),
       shop.next && h('p', { class: 'muted', text: t('Od stopnia relacji {standing} dojdą: {herbs}.', { standing: shop.next.standing, herbs: shop.next.herbs.join(', ') }) }),
       herbalistRecipes(),
     );
@@ -1241,45 +1216,40 @@ export function mountSettlement(container, { params = {} } = {}) {
     },
   };
 
-  // A scroll of the Kuźnia: as many as today's left and the gold allow, on
-  // a slider beside "−" and "+" (#330), or the most at once under "Kup
-  // wszystkie" (a moderator's idea the author passed on, 4.12.2026: "Na
-  // ogół i tak się kupuje cały zapas"), which leaves the slider without
-  // its own link to the most.
-  function scrollSheet(which = 'scroll') {
+  // A scroll of the Kuźnia open under its tile (#429): what it does, its
+  // price and how many the character has, how many the kowal still sells
+  // today, and as many as that and the gold allow on a slider beside "−"
+  // and "+" (#330), or the most at once under "Kup wszystkie" (a
+  // moderator's idea the author passed on, 4.12.2026: "Na ogół i tak się
+  // kupuje cały zapas"), which leaves the slider without its own link to
+  // the most.
+  function scrollPanel(which) {
     const scroll = data.forge[which];
     const words = SCROLLS[which];
     const most = Math.min(scroll.left, Math.floor(state.character.gold / scroll.price));
-    let count = 1;
-    const go = h('button', { type: 'button', class: 'button button--system' });
-    const pieces = piecesPicker(Math.max(1, most), t('Ile zwojów'), (next) => set(next), null);
-    function set(next) {
-      count = Math.min(Math.max(1, most), Math.max(1, next));
-      pieces.show(count);
-      go.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * scroll.price) });
-    }
-    set(count);
-    const buy = (amount) => (event) =>
-      withButton(event.currentTarget, async () => {
-        const answer = await call('POST', '/api/settlement/forge/scrolls', { count: amount(), kind: words.kind });
-        closeSheet();
+    return buyPanel('forge', {
+      art: scrollArt(words.icon, 32),
+      name: t(words.name),
+      meta: [
+        h('strong', { class: 'shop-price', text: t('{gold} złota za sztukę', { gold: formatNumber(scroll.price) }) }),
+        h('span', { text: t('masz {count}', { count: formatNumber(scroll.have) }) }),
+      ],
+      facts: h('p', { class: 'sheet-text', text: t((simpleMode() && words.short) || words.does) }),
+      left: t('Dziś zostało: {left} z {all}', { left: formatNumber(scroll.left), all: formatNumber(scroll.daily) }),
+      most,
+      price: scroll.price,
+      all: buyAllText(most, scroll.left, scroll.price),
+      count: t('Ile zwojów'),
+      why: scroll.left === 0 ? t('Na dziś kowal nie ma już tych zwojów. Wróć jutro.') : t('Brakuje złota: jedna sztuka kosztuje {gold} złota.', { gold: formatNumber(scroll.price) }),
+      buy: async (count) => {
+        const answer = await call('POST', '/api/settlement/forge/scrolls', { count, kind: words.kind });
         apply(answer);
         const { count: bought, gold, points } = answer.bought;
         toast(
           `${t('Kupione: {name} ×{count} za {gold} zł.', { name: t(words.name), count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Żelisławem i reputacja Bractwa Kowali +{points}.', { points })}` : ''}`,
         );
-      });
-    go.addEventListener('click', buy(() => count));
-    openSheet(
-      h('h2', { class: 'sheet-title forge-scroll-title' }, scrollArt(words.icon, 32), t(words.plural)),
-      h('p', {
-        class: 'sheet-text',
-        text: t('{price} zł. za sztukę. Możesz kupić najwyżej {most}: tyle kowal ma dziś dla Ciebie i na tyle starczy złota.', { price: formatNumber(scroll.price), most: formatNumber(most) }),
-      }),
-      most > 1 && h('button', { type: 'button', class: 'button button--system', 'data-buy-all': '', text: buyAllText(most, scroll.left, scroll.price), onClick: buy(() => most) }),
-      pieces.node,
-      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
-    );
+      },
+    });
   }
 
   // The raise of an item's rarity in a sheet, as the Zaklinaczka's
@@ -1440,34 +1410,33 @@ export function mountSettlement(container, { params = {} } = {}) {
   function forgeCard() {
     const { topName, best, discount, trade, items } = data.forge;
     const raisable = items.some((item) => item.gold !== undefined);
-    // A scroll's card; the Zwój utrwalenia's waits for a Kuźnia that sells it.
-    const scrollCard = (which, guide) => {
-      const scroll = data.forge[which];
-      if (!scroll) return null;
-      const words = SCROLLS[which];
-      const most = Math.min(scroll.left, Math.floor(state.character.gold / scroll.price));
-      return h(
-        'section',
-        { class: 'card stack', ...(guide && { 'data-guide': guide }) },
-        h('h2', { class: 'section-title forge-scroll-title' }, scrollArt(words.icon, 32), t(words.plural)),
-        h('p', {
-          class: 'muted',
-          text: `${t((simpleMode() && words.short) || words.does)} ${t('{price} zł. za sztukę. Dziś kowal sprzeda jeszcze {left} z {daily}. Masz: {have}.', { price: formatNumber(scroll.price), left: scroll.left, daily: scroll.daily, have: formatNumber(scroll.have) })}`,
-        }),
-        h('button', {
-          type: 'button',
-          class: 'button button--world',
-          text: scroll.left === 0 ? t('Na dziś koniec zwojów') : most < 1 ? t('Brakuje złota') : t('Kup zwoje'),
-          disabled: most < 1,
-          onClick: () => scrollSheet(which),
-        }),
-      );
-    };
+    // The scrolls as tiles (#429), as the Lada złomiarza's: each its icon
+    // with its price under it, dimmed once the kowal has none left today;
+    // the Zwój utrwalenia's waits for a Kuźnia that sells it.
+    const scrolls = Object.keys(SCROLLS).filter((which) => data.forge[which]);
     return h(
       'div',
       { class: 'stack' },
-      scrollCard('scroll', 'forge-scrolls'),
-      scrollCard('steadyScroll', 'forge-scrolls'),
+      h(
+        'section',
+        { class: 'card stack', 'data-guide': 'forge-scrolls' },
+        h('h2', { class: 'section-title', text: t('Zwoje Żelisława') }),
+        shopTiles('forge', scrolls, {
+          key: (which) => which,
+          art: (which) => scrollArt(SCROLLS[which].icon, 32),
+          price: (which) => goldPrice(data.forge[which].price),
+          out: (which) => data.forge[which].left === 0,
+          label: (which) =>
+            t('{name}: {gold} złota za sztukę, masz {count}, dziś zostało {left} z {all}', {
+              name: t(SCROLLS[which].name),
+              gold: formatNumber(data.forge[which].price),
+              count: formatNumber(data.forge[which].have),
+              left: formatNumber(data.forge[which].left),
+              all: formatNumber(data.forge[which].daily),
+            }),
+          panel: scrollPanel,
+        }),
+      ),
       h(
         'section',
         { class: 'card stack', 'data-guide': 'forge-raise' },
