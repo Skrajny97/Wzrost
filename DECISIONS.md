@@ -3386,6 +3386,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowe aury i Ślady (#431, #432, 2235–2242, 18.12.2026)
+
+Autor 17.12.2026: „Kolejną sprawą jest opcja dodania nowych aur do Sklepu Systemu oraz ode mnie sprawa - Ślady, bo są tylko świetliste, a trzeba by dodać inne.”
+
+1. **Cztery aury** za 500 PS, jak Aura Systemu i Aura Żaru: „Aura Puszczy” (`aura-forest`, zielona, wokół postaci opadają świecące liście), „Aura Gniewu” (`aura-wrath`, czerwona, poświata pulsuje jak serce, a w górę strzelają iskry), „Aura Czarów” (`aura-spell`, fioletowa, wokół postaci krążą drobinki) i „Aura Jasności” (`aura-radiance`, biała, rozbłyskują i gasną gwiazdki). Po angielsku Forest Aura, Wrath Aura, Spell Aura i Radiant Aura.
+2. **Cztery rodzaje Śladów** za 300 PS, jak Świetliste ślady: „Ślady Puszczy” (`trail-forest`, w śladzie wyrasta kępka trawy i więdnie), „Ogniste ślady” (`trail-fire`, w śladzie zapala się płomyk i przygasa), „Cieniste ślady” (`trail-shadow`, ze śladu unosi się kłąb fioletowego dymu) i „Szronowe ślady” (`trail-frost`, oszroniony ślad, w którym skrzy się lód). Po angielsku Forest Trail, Fiery Trail, Shadow Trail i Frost Trail.
+3. **Rysowane kodem, jak dotychczasowe.** Aura to dalej poświata (`glow`) i drobinki (`spark`, `sparks`), z czterema nowymi ruchami drobinek: `leaves`, `flare`, `orbit` i `twinkle` (`cosmetics.js` `moteWay`, `scenes.js` `walkerMote`). Ślad ma nowe pole `style`: `glow` (bez pola, jak Świetliste ślady), `flame`, `frost`, `smoke` i `grass`. Odcisk dostaje z niego klasę `scene-step--…` w scenie Walki i `shop-trail-step--…` w podglądzie Sklepu Systemu.
+4. **Widoczne na ciemnej ścieżce.** Źdźbła trawy mają po 2 px, jak piksele sceny, i lekką poświatę, a dym jest jaśniejszy od koloru śladu i lekko świeci. Cienkie źdźbła i ciemny dym ginęły na ścieżce lasu.
+5. **Bez animacji** (Ustawienia, Animacje) aury i odciski stoją w miejscu, jak dotychczasowe.
+6. **Do gry po akceptacji** na stronie ocen (2235–2242), razem z przyjętymi sklepami na kafelkach (#429).
+
 ## Sala Narad: zakładka „Członkowie” (#448, 18.12.2026, od 0.8.4)
 
 Gracz (poz. 234) na czacie gildii prosił, żeby lista członków stała na górze, a nie zwinięta na dole zakładki: „Bez pomocy jest to niemal nie do znalezienia”. Autor: „członkowie gildii jako osobna zakładka może całkowicie? w Sali Narad jako główna” (18.12.2026).

@@ -65,6 +65,22 @@
       "name": "Ember Aura",
       "description": "A glow like that of a campfire surrounds the character, and sparks fly upwards."
     },
+    "aura-forest": {
+      "name": "Forest Aura",
+      "description": "The green light of the forest surrounds the character, and glowing leaves slowly fall around it."
+    },
+    "aura-wrath": {
+      "name": "Wrath Aura",
+      "description": "The character burns with a red glow that beats like a heart, and crimson sparks shoot upwards."
+    },
+    "aura-spell": {
+      "name": "Spell Aura",
+      "description": "Violet motes of magic circle the character, and its outline shines like a spell being cast."
+    },
+    "aura-radiance": {
+      "name": "Radiant Aura",
+      "description": "The character shines pure white, and little stars flash and fade around it."
+    },
     "aura-sniezyca": {
       "name": "Snowstorm",
       "description": "Snow falls around the character, and its outline gleams in frosty blue. Only from the Generous Feast calendar."
@@ -72,6 +88,22 @@
     "trail-light": {
       "name": "Luminous Trail",
       "description": "Glowing tracks stay behind the character in the Combat scene and slowly fade."
+    },
+    "trail-fire": {
+      "name": "Fiery Trail",
+      "description": "Behind the character in the Combat scene, a small flame flares up in every footprint and soon dies down."
+    },
+    "trail-frost": {
+      "name": "Frost Trail",
+      "description": "Frosted footprints stay behind the character in the Combat scene, with ice glinting in them before it melts."
+    },
+    "trail-shadow": {
+      "name": "Shadow Trail",
+      "description": "A puff of violet smoke rises from each of the character's steps in the Combat scene and slowly drifts away."
+    },
+    "trail-forest": {
+      "name": "Forest Trail",
+      "description": "Wherever the character steps in the Combat scene, a tuft of grass springs up and soon disappears."
     },
     "fox": {
       "name": "Familiar: Fox",

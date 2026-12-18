@@ -23066,6 +23066,216 @@ button.tcard-slot {
   bottom: 17px;
 }
 
+/* The trails of #432, on the way (scenes.js footprints) and in the shop's
+   preview (shop.js trailPreview), not glowing as the Świetliste ślady: a
+   scorched print with a small flame that flickers and dies down (flame), a
+   frosted print with a glint of ice (frost), a dark print with a puff of
+   smoke rising and spreading (smoke), and a tuft of grass springing up and
+   wilting (grass). The print drifts away and fades with the path as any
+   (.scene-step); the shop's stand still, as the scene's with the
+   animations off (.scene-step--still). */
+.scene-step--flame,
+.shop-trail-step--flame {
+  background: color-mix(in srgb, var(--trail) 45%, #2a0f05);
+  box-shadow: 0 0 3px color-mix(in srgb, var(--trail) 60%, transparent);
+}
+
+.scene-step--flame::before,
+.shop-trail-step--flame::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  bottom: 1px;
+  width: 6px;
+  height: 10px;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 78%, #fff4b8 0 18%, #ffc24a 34%, var(--trail) 58%, transparent 74%);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 2px var(--trail));
+}
+
+.scene-step--flame:not(.scene-step--still)::before {
+  animation:
+    trail-flame var(--life) ease-in forwards,
+    trail-flicker 0.36s steps(3) infinite;
+}
+
+@keyframes trail-flame {
+  0% {
+    scale: 0.4;
+  }
+  10% {
+    scale: 1.1;
+  }
+  45% {
+    scale: 0.9;
+  }
+  100% {
+    scale: 0;
+  }
+}
+
+@keyframes trail-flicker {
+  0% {
+    transform: skewX(-7deg) scaleY(1);
+  }
+  50% {
+    transform: skewX(6deg) scaleY(0.88);
+  }
+  100% {
+    transform: skewX(-3deg) scaleY(1.06);
+  }
+}
+
+.scene-step--frost,
+.shop-trail-step--frost {
+  background: color-mix(in srgb, var(--trail) 65%, #ffffff);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.scene-step--frost::after,
+.shop-trail-step--frost::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 3px);
+  top: -6px;
+  width: 7px;
+  height: 7px;
+  background:
+    radial-gradient(circle, #ffffff 0 1px, transparent 1.5px),
+    linear-gradient(#ffffff, #ffffff) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(#ffffff, #ffffff) 0 50% / 100% 1px no-repeat;
+  filter: drop-shadow(0 0 2px var(--trail));
+}
+
+.scene-step--frost:not(.scene-step--still)::after {
+  opacity: 0;
+  animation: trail-glint 1.1s ease-in-out 0.2s 2 both;
+}
+
+@keyframes trail-glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+.scene-step--smoke,
+.shop-trail-step--smoke {
+  background: color-mix(in srgb, var(--trail) 40%, #0b0710);
+  box-shadow: 0 0 3px color-mix(in srgb, var(--trail) 80%, transparent);
+}
+
+/* The smoke is lighter than the trail's colour and glows a little, so it
+   stays seen on a dark path. */
+.scene-step--smoke::before,
+.scene-step--smoke::after,
+.shop-trail-step--smoke::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--trail) 80%, #ffffff) 0 30%,
+    color-mix(in srgb, var(--trail) 65%, transparent) 50%,
+    transparent 72%
+  );
+  filter: drop-shadow(0 0 2px var(--trail));
+  opacity: 0.95;
+  translate: 2px -7px;
+  scale: 1.4;
+}
+
+.scene-step--smoke::after {
+  left: 2px;
+}
+
+.scene-step--smoke:not(.scene-step--still)::before,
+.scene-step--smoke:not(.scene-step--still)::after {
+  animation: trail-smoke var(--life) ease-out both;
+}
+
+.scene-step--smoke:not(.scene-step--still)::after {
+  animation-delay: 0.3s;
+}
+
+@keyframes trail-smoke {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 0.5;
+  }
+  40% {
+    opacity: 0.85;
+    translate: 2px -9px;
+    scale: 1.6;
+  }
+  100% {
+    opacity: 0;
+    translate: 5px -22px;
+    scale: 2.6;
+  }
+}
+
+.scene-step--grass,
+.shop-trail-step--grass {
+  --blade: color-mix(in srgb, var(--trail) 80%, #ffffff);
+  background: color-mix(in srgb, var(--trail) 45%, #1d2b12);
+  box-shadow: none;
+}
+
+/* Four blades two pixels wide, as thick as the scene's own pixels, with a
+   light glow so the grass stands out from the path's. */
+.scene-step--grass::before,
+.shop-trail-step--grass::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  bottom: 1px;
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(var(--trail), var(--trail)) 0 5px / 2px 7px no-repeat,
+    linear-gradient(var(--blade), var(--blade)) 3px 0 / 2px 12px no-repeat,
+    linear-gradient(var(--trail), var(--trail)) 6px 2px / 2px 10px no-repeat,
+    linear-gradient(var(--blade), var(--blade)) 9px 5px / 2px 7px no-repeat;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--trail) 75%, transparent));
+  transform-origin: 50% 100%;
+}
+
+.scene-step--grass:not(.scene-step--still)::before {
+  animation: trail-grass var(--life) ease-out both;
+}
+
+@keyframes trail-grass {
+  0% {
+    scale: 1 0;
+  }
+  14% {
+    scale: 1 1.2;
+  }
+  24% {
+    scale: 1 1;
+  }
+  70% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1 0.5;
+  }
+}
+
 .shop-switch {
   display: flex;
   align-items: center;
@@ -23179,6 +23389,145 @@ button.tcard-slot {
   100% {
     opacity: 0;
     transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* The auras of #431, each moving otherwise (cosmetics.js moteWay, scenes.js
+   walkerMote). Leaves (the Aura Puszczy): small leaves falling slowly,
+   swaying from side to side as they turn. */
+.aura-motes--leaves span {
+  width: 4px;
+  height: 2px;
+  border-radius: 2px 0;
+  animation: aura-leaf 6.2s ease-in-out infinite;
+}
+
+@keyframes aura-leaf {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(var(--dx), calc(var(--dy) * 0.35)) rotate(55deg);
+  }
+  65% {
+    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * 0.7)) rotate(-35deg);
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, var(--dy)) rotate(25deg);
+  }
+}
+
+/* Flare (the Aura Gniewu): sparks shooting up fast and high, over a halo
+   that beats as a heart, twice and a rest. */
+.aura-motes--flare span {
+  width: 2px;
+  height: 4px;
+  animation-duration: 1.8s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.aura-art--flare .aura-halo {
+  animation: aura-beat 1.4s ease-in-out infinite;
+}
+
+@keyframes aura-beat {
+  0%,
+  48%,
+  100% {
+    opacity: 0.4;
+  }
+  12% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.55;
+  }
+  34% {
+    opacity: 0.95;
+  }
+}
+
+/* Orbit (the Aura Czarów): motes circling the figure, each at its own
+   height: bigger and brighter in front of it, small and faint behind. */
+.aura-motes--orbit span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  animation: aura-orbit 3.8s linear infinite;
+}
+
+@keyframes aura-orbit {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate(calc(var(--dx) * -1), 0) scale(0.75);
+  }
+  12.5% {
+    opacity: 0.75;
+    transform: translate(calc(var(--dx) * -0.71), calc(var(--dy) * 0.71)) scale(1.05);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(0, var(--dy)) scale(1.3);
+  }
+  37.5% {
+    opacity: 0.75;
+    transform: translate(calc(var(--dx) * 0.71), calc(var(--dy) * 0.71)) scale(1.05);
+  }
+  50% {
+    opacity: 0.45;
+    transform: translate(var(--dx), 0) scale(0.75);
+  }
+  62.5% {
+    opacity: 0.2;
+    transform: translate(calc(var(--dx) * 0.71), calc(var(--dy) * -0.71)) scale(0.55);
+  }
+  75% {
+    opacity: 0.1;
+    transform: translate(0, calc(var(--dy) * -1)) scale(0.45);
+  }
+  87.5% {
+    opacity: 0.2;
+    transform: translate(calc(var(--dx) * -0.71), calc(var(--dy) * -0.71)) scale(0.55);
+  }
+}
+
+/* Twinkle (the Aura Jasności): four-pointed stars flashing out in their
+   places and fading. */
+.aura-motes--twinkle span {
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 -3px;
+  background:
+    radial-gradient(circle, var(--aura-spark) 0 1px, transparent 1.5px),
+    linear-gradient(var(--aura-spark), var(--aura-spark)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--aura-spark), var(--aura-spark)) 0 50% / 100% 1px no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 0 2px var(--aura-spark));
+  animation: aura-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes aura-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+  60% {
+    opacity: 0.85;
+    transform: scale(0.75) rotate(70deg);
   }
 }
 

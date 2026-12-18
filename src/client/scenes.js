@@ -242,14 +242,28 @@ function lightWalker(holder, figure, { glow, spark, sparks }) {
   if (riding) for (const name of ['--ride-width', '--ride-height']) motes.style.setProperty(name, figure.style.getPropertyValue(name));
   for (let index = 0; index < 8; index += 1) {
     const mote = h('span');
-    mote.style.left = `${20 + ((index * 37) % 60)}%`;
-    mote.style.top = `${15 + ((index * 53) % 70)}%`;
-    mote.style.setProperty('--dx', `${(index % 2 ? 1 : -1) * (4 + (index % 3) * 3)}px`);
-    mote.style.setProperty('--dy', `${sparks === 'rise' ? -40 - (index % 4) * 10 : -10 - (index % 3) * 6}px`);
+    const { x, y, dx, dy } = walkerMote(sparks, index);
+    mote.style.left = `${x}%`;
+    mote.style.top = `${y}%`;
+    mote.style.setProperty('--dx', `${dx}px`);
+    mote.style.setProperty('--dy', `${dy}px`);
     mote.style.animationDelay = `${(-index * 0.6).toFixed(1)}s`;
     motes.append(mote);
   }
   figure.after(motes);
+}
+
+// A mote about the walker, as on the portrait (cosmetics.js moteWay), in
+// pixels: up (rise, and flare higher), down and swaying (leaves), round the
+// figure (orbit) or about its place (drift, fall, twinkle).
+function walkerMote(sparks, index) {
+  const x = 20 + ((index * 37) % 60);
+  const y = 15 + ((index * 53) % 70);
+  const side = index % 2 ? 1 : -1;
+  if (sparks === 'flare') return { x, y: Math.min(95, y + 10), dx: side * (2 + (index % 3) * 2), dy: -60 - (index % 4) * 12 };
+  if (sparks === 'leaves') return { x, y: Math.max(0, y - 20), dx: 6 + (index % 3) * 3, dy: 30 + (index % 4) * 8 };
+  if (sparks === 'orbit') return { x: 50, y, dx: 30 + (index % 3) * 4, dy: side * 4 };
+  return { x, y, dx: side * (4 + (index % 3) * 3), dy: sparks === 'rise' ? -40 - (index % 4) * 10 : -10 - (index % 3) * 6 };
 }
 
 // The trail on the way: a glowing footprint under the figure at each step
@@ -257,12 +271,17 @@ function lightWalker(holder, figure, { glow, spark, sparks }) {
 // fell as the path drifts on, fading. Only while the scene is on the screen,
 // the page in view and the animations on; with the animations off a few
 // footprints stand behind the figure. They go in the walker's holder, so
-// each member of a Drużyna leaves its own.
-function footprints(holder, { color }, walk, riding) {
+// each member of a Drużyna leaves its own. The trails of #432 (the author,
+// 17.12.2026: „Ślady, bo są tylko świetliste, a trzeba by dodać inne”)
+// leave otherwise: a small flame (flame), frost with a glint of ice
+// (frost), a puff of smoke (smoke) or a tuft of grass (grass), each its
+// `style` in styles.css.
+function footprints(holder, { color, style = 'glow' }, walk, riding) {
   holder.style.setProperty('--trail', color);
   const bottom = riding ? 'var(--ride-bottom) + 2px' : 'var(--walker-bottom)';
+  const kind = style === 'glow' ? '' : ` scene-step--${style}`;
   const step = (offset, age = 0) => {
-    const print = h('span', { class: `scene-step${offset % 2 ? ' scene-step--far' : ''}` });
+    const print = h('span', { class: `scene-step${kind}${offset % 2 ? ' scene-step--far' : ''}` });
     print.style.bottom = `calc(${bottom} + ${offset % 2 ? 4 : 0}px)`;
     print.style.setProperty('--away', `${-walk.pathSpeed * STEP_LIFE}px`);
     print.style.setProperty('--life', `${STEP_LIFE}s`);
