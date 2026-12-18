@@ -4,7 +4,8 @@
 // (helpers/narrator-page.js), through the Rolnictwo's page: all 16 plots at
 // once, the ones still locked each with the level of Rolnictwo that opens
 // it, the title counting to all of them; the field while it grows the same,
-// with no line of the stage in words under it.
+// with no line of the stage in words under it, and the form of the next
+// sowing under it locked.
 
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
@@ -110,8 +111,15 @@ describe("the Systemowe Pole's board", () => {
   test('the field while it grows: the same board, and no stage in words under it (#413)', () => {
     const growing = { kind: 'crops', placeName: 'Systemowe Pole', minutes: 60, plots: [TURNIP, TURNIP, null, TURNIP, TURNIP, TURNIP], startedAt: Date.now() - HOUR / 2, endsAt: Date.now() + HOUR / 2 };
     const root = show(10, growing);
-    assert.deepEqual(board(root), { all: 16, locked: locks({ 25: 3, 50: 3, 100: 4 }) });
-    assert.equal(title(root), 'Pole · 6 z 16 grządek');
+    // The growing field first; under it the form of the next sowing, locked
+    // while no one is free, saying what the character does (the author,
+    // 18.12.2026: „Niech po prostu Rzemiosło będzie zablokowane bo Awatar,
+    // Postać itd. coś robi”).
+    const [field, form] = byClass(root, 'farm-card');
+    assert.deepEqual(board(field), { all: 16, locked: locks({ 25: 3, 50: 3, 100: 4 }) });
+    assert.equal(title(field), 'Pole · 6 z 16 grządek');
+    assert.equal(byClass(form, 'work-locked').length, 1);
+    assert.notEqual(form.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Zacznij uprawę')[0].getAttribute('disabled'), null);
     assert.equal(byClass(root, 'farm-stage-note').length, 0);
     assert.equal(root.find((node) => /Stadium|kołyszą/.test(node.textContent ?? '') && node.children.length === 0).length, 0);
   });

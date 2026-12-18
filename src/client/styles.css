@@ -2852,21 +2852,6 @@ a.segmented-option {
   font-weight: 600;
 }
 
-/* Which material of the item's rarity an upgrade from +5 takes. */
-.anvil-material {
-  width: 100%;
-  min-height: 44px;
-  margin-top: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg-deep);
-  color: var(--text);
-  font-family: var(--font-system);
-  /* 16 px: a smaller list makes an iPhone zoom the page in. */
-  font-size: 16px;
-}
-
 .anvil .preview-list li {
   color: var(--leaf);
 }
@@ -12557,73 +12542,6 @@ button.skill-row {
   filter: brightness(0);
 }
 
-/* What the character can do in a profession, to read (#445,
-   profession-catalog.js): a row for each one known with its picture, its
-   name and the level it came at, and its lines under them; what it lacks
-   in red; a rarity's name in its colour. */
-.catalog-body {
-  gap: 10px;
-}
-
-.catalog-rows {
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg-deep);
-}
-
-.catalog-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px;
-}
-
-.catalog-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.catalog-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.catalog-head .choice-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.catalog-level {
-  flex: none;
-  color: var(--text-muted);
-  font-family: var(--font-system);
-  font-size: 12px;
-}
-
-.catalog-short {
-  color: var(--danger);
-  font-size: 12px;
-}
-
-.catalog-rarity {
-  color: var(--rarity);
-}
-
-.catalog-rarity::first-letter {
-  text-transform: uppercase;
-}
-
-/* What the System still hides: a quiet fold under the list, its title as
-   small as the card's subtitles. */
-.catalog-hidden .fold-part-title {
-  font-size: 15px;
-}
-
 .herb-art {
   display: flex;
   align-items: center;
@@ -21381,29 +21299,12 @@ button.tcard-slot {
   gap: 6px 8px;
 }
 
-.guild-rally-label {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.guild-rally-form .guild-rally-select {
-  min-height: 48px;
-  margin-top: 0;
-}
-
-/* On a phone the hour over the button, each the whole width, so "jutro
-   23:00" is never cut; side by side where there is room. */
+/* The hour's list over the button, the whole width, so "jutro 23:00" is
+   never cut and its options unfold under it; the button as wide as its
+   words where there is room. */
 @media (min-width: 480px) {
-  .guild-rally-form {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-
-  .guild-rally-label {
-    grid-column: 1 / -1;
-  }
-
   .guild-rally-set {
+    justify-self: start;
     width: auto;
   }
 }
@@ -26707,11 +26608,6 @@ a.social-button {
   display: grid;
   gap: 4px;
   min-width: 0;
-}
-
-.market-choice-list {
-  min-width: 0;
-  margin-top: 0;
 }
 
 .market-who {
@@ -42217,4 +42113,105 @@ button.siege-tag {
   .craft-items--hidden {
     gap: 8px 8px;
   }
+}
+
+/* What a tapped thing still lacks, in red, in its panel under the tiles. */
+.craft-item-panel .catalog-short {
+  color: var(--danger);
+}
+
+/* How many the character has, in the corner of a recipe's icon, as a
+   stack in the bag. */
+.craft-item-count {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 11px;
+  line-height: 1.2;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 2px #000,
+    0 0 2px #000;
+  pointer-events: none;
+}
+
+/* What the character has of each, high on a gathering's, the Pole's, the
+   Kuchnia's and the Alchemia's forms: small pictures in a row, each with
+   its count; none left of one, it dims. */
+.stock-strip {
+  display: grid;
+  gap: 6px;
+}
+
+.stock-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stock-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stock-item--none {
+  opacity: 0.5;
+}
+
+.stock-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.stock-art .sprite,
+.stock-art svg {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.stock-count {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+/* No one free for a new work: in place of who works, what each does, the
+   form still there to look through (the author, 18.12.2026). */
+.work-locked {
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.work-locked p {
+  margin: 0;
+}
+
+.work-locked-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* A list to open in the game's look (pick-list.js) in place of the
+   phone's own: its button and its options keep to the top of their place,
+   whatever the height of the list beside it. */
+.pick-list {
+  align-content: start;
+}
+
+.pick-list-options {
+  margin-top: 2px;
 }

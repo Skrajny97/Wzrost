@@ -50,8 +50,9 @@ export function stepTiles(title, options, picked, onPick) {
 // The things to make as icons with their level under each (`note` tells
 // what that level is), and under them what the one picked is (`panel()`),
 // or a hidden one's words after a tap on its shadow. `entries` [{ id, art,
-// level, label, on }]; `hidden` [{ art, hint }] as shadows after them;
-// `onPick(id)` takes one.
+// level, label, on, count }], `count` where given how many the character
+// has, in the icon's corner as in the bag; `hidden` [{ art, hint }] as
+// shadows after them; `onPick(id)` takes one.
 export function itemTiles(title, note, entries, hidden, panel, onPick) {
   const box = h('div', { class: 'craft-items-box' });
   let shadow = null;
@@ -84,6 +85,7 @@ export function itemTiles(title, note, entries, hidden, panel, onPick) {
                 },
               },
               entry.art,
+              entry.count !== undefined && h('span', { class: 'craft-item-count', 'aria-hidden': 'true', text: formatNumber(entry.count) }),
             ),
             h('span', { class: 'craft-item-level', 'aria-hidden': 'true', text: t('poz. {level}', { level: formatNumber(entry.level) }) }),
           ),
@@ -126,14 +128,42 @@ export function itemTiles(title, note, entries, hidden, panel, onPick) {
   return box;
 }
 
+// What the character has of each (`entries` [{ id, art, name, count }]),
+// high on the form (the author, 18.12.2026: „niech w tych zbierackich i
+// gotowaniu rolnictwie itp. pokazuje ile czego jest w spiżarni czy
+// gdziekolwiek dość wysoko”): their pictures in a row, each with its count
+// beside it, under `title`, which says where they are kept.
+export function stockStrip(title, entries) {
+  if (entries.length === 0) return null;
+  return h(
+    'div',
+    { class: 'stock-strip' },
+    h('p', { class: 'craft-step-title', text: title }),
+    h(
+      'ul',
+      { class: 'stock-items', 'aria-label': title },
+      entries.map((each) =>
+        h(
+          'li',
+          { class: each.count > 0 ? 'stock-item' : 'stock-item stock-item--none', title: each.name, 'aria-label': `${each.name}: ${formatNumber(each.count)}` },
+          h('span', { class: 'stock-art', 'aria-hidden': 'true' }, each.art),
+          h('span', { class: 'stock-count', 'aria-hidden': 'true', text: formatNumber(each.count) }),
+        ),
+      ),
+    ),
+  );
+}
+
 // The panel of the one picked: its picture in a frame, its name and under
-// it `lines`, each a line of what it is.
-export function itemPanel({ art, name, lines }) {
+// it `lines`, each a line of what it is, and `short` in red, what it still
+// lacks.
+export function itemPanel({ art, name, lines, short = null }) {
   return h(
     'div',
     { class: 'craft-item-panel' },
     h('div', { class: 'item-head' }, h('span', { class: 'item-art' }, art), h('h3', { class: 'item-title', text: name })),
     lines.filter(Boolean).map((line) => h('p', { class: 'item-meta', text: line })),
+    short && h('p', { class: 'item-meta catalog-short', text: short }),
   );
 }
 

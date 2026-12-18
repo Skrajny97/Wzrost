@@ -20,6 +20,7 @@ import { h, icon } from './dom.js';
 import { formatMinutes, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
+import { pickList } from './pick-list.js';
 import { call, serverNow } from './state.js';
 import { confirmAction, howItWorks, toast, withButton } from './ui.js';
 
@@ -151,16 +152,20 @@ export function rallyCard(rally, { onChange }) {
   // The leader and the deputies set the next rally while none is on or
   // set ahead.
   if (rally.canSet && !current && rally.slots.length > 0) {
-    const select = h(
-      'select',
-      { class: 'anvil-material guild-rally-select', id: 'guild-rally-hour' },
-      rally.slots.map((slot) => h('option', { value: String(slot.at), text: slot.at === 'now' ? texts.now : `${dayWord(slot.at)} ${hour(slot.at)}` })),
-    );
+    // The hour picked, the first at first, in a list of the game's look
+    // (pick-list.js).
+    let picked = String(rally.slots[0].at);
+    const select = pickList({
+      id: 'guild-rally-hour',
+      label: texts.hourLabel,
+      options: rally.slots.map((slot) => ({ id: String(slot.at), name: slot.at === 'now' ? texts.now : `${dayWord(slot.at)} ${hour(slot.at)}` })),
+      picked,
+      onPick: (id) => (picked = id),
+    });
     parts.push(
       h(
         'div',
         { class: 'guild-rally-form' },
-        h('label', { class: 'guild-rally-label', for: 'guild-rally-hour', text: texts.hourLabel }),
         select,
         h('button', {
           type: 'button',
@@ -168,7 +173,7 @@ export function rallyCard(rally, { onChange }) {
           text: texts.set,
           onClick: (event) =>
             withButton(event.currentTarget, async () => {
-              const at = select.value === 'now' ? 'now' : Number(select.value);
+              const at = picked === 'now' ? 'now' : Number(picked);
               const answer = await call('POST', '/api/guild/rally', { at });
               toast(answer.text);
               onChange(answer.rally);

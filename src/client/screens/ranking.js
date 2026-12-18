@@ -23,6 +23,7 @@ import { fill, h, icon } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
+import { pickList } from '../pick-list.js';
 import { openProfile } from '../profile.js';
 import { rankingPage } from '../ranking-pages.js';
 import { call, state } from '../state.js';
@@ -229,20 +230,10 @@ function mountCharacterRanking(container) {
   const asked = () => [by === 'profession' && profession ? `by=profession&profession=${profession}` : `by=${by}`, classId && `class=${classId}`].filter(Boolean).join('&');
   const list = pagedList({ ask: (offset) => `/api/ranking?${asked()}&offset=${offset}`, key: asked, draw: show, board });
 
-  // A list to open as on the Targowisko (975 B), its label over it: the
-  // options ({ id, name }, the first with the id null), the one picked now
-  // and what a pick does.
-  const choiceList = (id, label, options, picked, choose) =>
-    h(
-      'div',
-      { class: 'market-choice' },
-      h('label', { class: 'bag-sort-label', for: id, text: label }),
-      h(
-        'select',
-        { id, class: 'anvil-material market-choice-list', onChange: (event) => choose(event.currentTarget.value || null) },
-        options.map((option) => h('option', { value: option.id ?? '', selected: option.id === picked, text: option.name })),
-      ),
-    );
+  // A list to open as on the Targowisko (975 B), in the game's look
+  // (pick-list.js), its label over it: the options ({ id, name }, the first
+  // with the id null), the one picked now and what a pick does.
+  const choiceList = (id, label, options, picked, choose) => pickList({ id, label, options, picked, onPick: choose });
 
   // The lists over the table in the page's language: the class, "Wszystkie
   // klasy" or one of the game's (its content), and under "Poziom Profesji",

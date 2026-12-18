@@ -34,6 +34,7 @@ import { fill, h, icon } from '../dom.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from '../format.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
+import { pickList } from '../pick-list.js';
 import { powerBox, simpleMode } from '../power.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 import { call, serverNow, state } from '../state.js';
@@ -1315,18 +1316,10 @@ export function mountMarket(holder) {
       ),
     );
 
-  // A list to choose from with its name over it; '' is "any".
+  // A list to choose from with its name over it, in the game's look
+  // (pick-list.js); '' is "any".
   const choice = (id, label, value, options, choose) =>
-    h(
-      'div',
-      { class: 'market-choice' },
-      h('label', { class: 'bag-sort-label', for: id, text: label }),
-      h(
-        'select',
-        { id, class: 'anvil-material market-choice-list', onChange: (event) => choose(event.currentTarget.value || null) },
-        options.map((option) => h('option', { value: option.value, selected: option.value === (value ?? ''), text: option.text })),
-      ),
-    );
+    pickList({ id, label, options: options.map((option) => ({ id: option.value, name: option.text })), picked: value ?? '', onPick: (picked) => choose(picked || null) });
 
   // The search's controls over the players' offers (a player's remarks
   // passed on by the author, 11.11.2026): under "Wszystko" the kinds of
