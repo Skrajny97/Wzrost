@@ -99,7 +99,7 @@
             }
           },
           "aura": {
-            "description": "Światło aury: kolor poświaty (glow), kolor drobinek (spark) i ich ruch (sparks: drift krąży, rise leci w górę, fall prószy w dół).",
+            "description": "Światło aury: kolor poświaty (glow), kolor drobinek (spark) i ich ruch (sparks: drift krąży, rise leci w górę, fall prószy w dół, leaves opada liśćmi na boki, flare strzela w górę przy bijącej poświacie, orbit okrąża postać, twinkle rozbłyskuje gwiazdkami w miejscu).",
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -120,13 +120,17 @@
                 "enum": [
                   "drift",
                   "rise",
-                  "fall"
+                  "fall",
+                  "leaves",
+                  "flare",
+                  "orbit",
+                  "twinkle"
                 ]
               }
             }
           },
           "trail": {
-            "description": "Kolor świecących śladów.",
+            "description": "Kolor śladów i ich rodzaj (style: glow świecące, jak bez niego; smoke kłąb dymu).",
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -136,6 +140,12 @@
               "color": {
                 "type": "string",
                 "pattern": "^#[0-9a-f]{6}$"
+              },
+              "style": {
+                "enum": [
+                  "glow",
+                  "smoke"
+                ]
               }
             }
           },

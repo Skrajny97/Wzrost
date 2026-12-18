@@ -202,25 +202,48 @@ async function partnerOf(db, character, id, userId) {
   return other;
 }
 
+// The beginning of a message, as the bar over the chat and the bubble of
+// a new private message show it (#397), on one line, cut between whole
+// signs (an emoji is not split).
+const PREVIEW = 80;
+function preview(text) {
+  const signs = Array.from(shownText(text ?? '').replace(/\s+/g, ' ').trim());
+  return signs.length > PREVIEW ? `${signs.slice(0, PREVIEW - 1).join('')}…` : signs.join('');
+}
+
 // The private conversations of a character, the most recent first, each
 // with the other character and the newest message that one wrote, without
 // the players it hides and those it closed, until a newer message comes.
+// Each also with its last message either way, for the bar over the chat
+// and the bubble of a new private message (#397).
 const conversationsOf = (db, userId, characterId) =>
   db
     .prepare(
-      `SELECT c.id, c.name, c.class_id, s.latest
+      `SELECT c.id, c.name, c.class_id, s.latest, s.last, l.text AS last_text, l.character_id AS last_from
        FROM (SELECT CASE WHEN m.character_id = ? THEN m.recipient_id ELSE m.character_id END AS other,
                     MAX(m.id) AS last, MAX(CASE WHEN m.character_id != ? THEN m.id END) AS latest
              FROM chat_messages m
              WHERE m.channel = '${PRIVATE}' AND (m.character_id = ? OR m.recipient_id = ?) AND m.hidden_at IS NULL
              GROUP BY other) s
        JOIN characters c ON c.id = s.other
+       JOIN chat_messages l ON l.id = s.last
        LEFT JOIN chat_closed x ON x.character_id = ? AND x.other_id = s.other
        WHERE c.${OWN_CHARACTERS} AND c.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?) AND (x.last_id IS NULL OR s.last > x.last_id)
        ORDER BY s.last DESC LIMIT ?`,
     )
     .bind(characterId, characterId, characterId, characterId, characterId, userId, content().chat.rules.conversations);
-const conversationView = (row) => ({ id: row.id, name: row.name, classId: row.class_id, latest: row.latest ?? 0 });
+// A conversation for the tabs: the other character, the newest message it
+// wrote (`latest`) and the conversation's last message: its id, its
+// beginning and whether the reader wrote it (`mine`).
+const conversationView = (row, characterId) => ({
+  id: row.id,
+  name: row.name,
+  classId: row.class_id,
+  latest: row.latest ?? 0,
+  last: row.last,
+  text: preview(row.last_text),
+  mine: row.last_from === characterId,
+});
 
 // Why a silenced account cannot write, in the request's language, which
 // writes the date its own way.
@@ -523,7 +546,7 @@ export async function readChat(context) {
     with: other && { id: other.id, name: other.name },
     messages: messages.results.reverse().map((row) => messageView(row, userId, context.env, character.id)),
     hidden: hidden.results.map((row) => row.id),
-    conversations: conversations.results.map(conversationView),
+    conversations: conversations.results.map((row) => conversationView(row, character.id)),
     rulesAccepted: Boolean(account.chat_rules_at),
     mutedUntil: account.chat_muted_until > context.now ? account.chat_muted_until : null,
     blocked: blocked.results,
@@ -599,7 +622,7 @@ export async function latestChat(context) {
   ]);
   return json({
     latest: row.id ?? 0,
-    conversations: conversations.results.map(conversationView),
+    conversations: conversations.results.map((one) => conversationView(one, character.id)),
     mentions,
     ...friends,
     partyInvites,

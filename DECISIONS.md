@@ -3386,6 +3386,69 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Sklepy jako kafelki (#429, 2229–2234, 18.12.2026, od 0.8.8)
+
+Autor: „sklepy powinny być zrobione tak że są po prostu ikony przedmiotów jak w Plecaku i dopiero po kliknięciu danej ikony pojawia się nazwa, opcja zakupu itp.” (17.12.2026). To nowy wygląd kilku ekranów, więc najpierw makiety na stronie ocen (2229–2234), przyjęte 18.12.2026.
+
+1. **Wygląd Lady złomiarza.** Każdy sklep pokazuje towary jako kafelki w ramce ich rzadkości, z ceną pod każdym (`src/client/shop-tiles.js`). Stuknięty kafelek otwiera pod kafelkami to, co to jest, i zakup.
+2. **Kuźnia (2229):** jedna ramka „Zwoje Żelisława” z dwoma kafelkami, Zwój ochronny i Zwój utrwalenia; po stuknięciu co robi zwój, cena, ile masz, ile kowal sprzeda jeszcze dziś, „Kup wszystkie”, suwak i „Kup za … zł”. Zwój, którego na dziś nie ma, jest przygaszony.
+3. **Chata zielarki (2230):** zioła Jagny z ceną; po stuknięciu nazwa, cena, rodzaj, opis, do czego służy, ile płaci za nie złomiarz, od którego poziomu Zielarstwa je zbierzesz, ile masz, suwak z „najwięcej” i „Kup za … zł”. Gdy brakuje złota, okienko podaje cenę sztuki.
+4. **Targowisko, kupiec Gościwit (2231):** towar z ceną, cena w tysiącach poszerza swój kafelek; po stuknięciu nazwa, cena, rodzaj i rzadkość, opis, ile masz, ile zostało na dziś, „Kup wszystkie”, suwak i „Kup za … zł”. Towar wykupiony na dziś jest przygaszony.
+5. **Targowisko, wędrowny handlarz (2232):** przedmioty z ceną; po stuknięciu karta przedmiotu z porównaniem z tym, co nosi postać i jej Towarzysze, i „Kup za … zł”. Wystarczą dwa stuknięcia, więc pytanie „Kupić przedmiot?” znika. Kupiony przedmiot jest przygaszony.
+6. **Garbarnia (2233):** materiały Wszebora od pospolitego do legendarnego; po stuknięciu nazwa, cena, rodzaj i rzadkość, opis, ile płaci złomiarz, ile masz, przy legendarnym ile zostało na dziś, suwak i „Kup za … zł”. Zakładki Sprzedaj i Przeszyj bez zmian.
+7. **Kram gildii (2234):** towary w Znakach Gildii; po stuknięciu nazwa, cena, limit w tygodniu albo „raz”, opis i „Kup za …” albo powód, dla którego teraz nie kupisz. Towar kupiony raz na zawsze i ten z wyczerpanym limitem są przygaszone.
+
+## Czat: prywatne wiadomości i znajomi (#397, 2260–2264, 18.12.2026, od 0.8.8)
+
+Sugestia gracza przesłana przez autora 16.12.2026: „poszukaj dobrych rozwiązań problemów wspomnianych i daj propozycje”. Gracz pisał, że prywatne wiadomości giną (kółko czatu świeci tak samo przy Globalnym, przy kilku rozmowach trzeba przewijać karty), chciał znajomych pod liczbą graczy online i widzieć, czy rozmówca jest w grze. Pięć osobnych propozycji, każda do osobnej oceny. Autor przyjął 2260, 2261 i 2263, a 2262 i 2264 odrzucił (18.12.2026), więc do gry weszły trzy:
+
+1. **Koperta na kółku czatu (2260).** Na kółku czatu złota koperta z liczbą rozmów, w których czeka prywatna wiadomość albo oznaczenie; kropka zostaje dla reszty nowości. Stuknięcie kółka z kopertą otwiera najnowszą z tych rozmów. Prywatna wiadomość, która przyszła w trakcie gry, pokazuje przy kółku na 6 s dymek z imieniem i początkiem wiadomości, a stuknięcie dymka otwiera rozmowę. Przy schowanym kółku i na komputerze (czat w kolumnie z boku) dymków nie ma. To, co czekało przed otwarciem strony, nie wyskakuje (chat-news.js, onPrivateMessage).
+2. **Pasek w czacie (2261).** Pod kartami czatu, na telefonie i w kolumnie na komputerze, pasek najnowszej prywatnej wiadomości z rozmowy, której nie widać: imię, początek wiadomości, „i jeszcze N”, „Otwórz”; × chowa go do następnej wiadomości. Serwer dokłada do rozmów (`conversations` w GET /api/chat i /api/chat/latest) ostatnią wiadomość: `last`, `text` (do 80 znaków, w jednej linii) i `mine`, dla paska i dymka.
+3. **Odrzucone:** jedna karta „Prywatne” z listą rozmów (2262) i to, kto jest w grze, nad rozmową (2264). Każda prywatna rozmowa ma dalej swoją kartę, jak przedtem.
+4. **Znajomi pod liczbą graczy online (2263).** Po wysunięciu liczby graczy online pod nią, nad „Listą”, karta „Znajomi” z liczbą znajomych w grze (GET /api/online zwraca `friends`), tylko z otwartą Społecznością. Otwiera arkusz znajomych (GET /api/friends): najpierw ci w grze, potem według ostatniej obecności; kropki jak w Znajomych; „Napisz” otwiera prywatną rozmowę i chowa karty z krawędzi.
+5. **Kolory kropek** w arkuszu znajomych jak w Znajomych: zielona w grze, czerwona poza grą.
+6. **Testy:** test/chat-private-news.test.js (koperta i dymek), test/online.test.js (znajomi w grze), test/chat.test.js (ostatnia wiadomość rozmowy).
+
+## Nowe aury i Cieniste ślady (#431, #432, 2235–2242, 18.12.2026, od 0.8.8)
+
+Autor 17.12.2026: „Kolejną sprawą jest opcja dodania nowych aur do Sklepu Systemu oraz ode mnie sprawa - Ślady, bo są tylko świetliste, a trzeba by dodać inne.”
+
+1. **Cztery aury** za 500 PS, jak Aura Systemu i Aura Żaru: „Aura Puszczy” (`aura-forest`, zielona, wokół postaci opadają świecące liście), „Aura Gniewu” (`aura-wrath`, czerwona, poświata pulsuje jak serce, a w górę strzelają iskry), „Aura Czarów” (`aura-spell`, fioletowa, wokół postaci krążą drobinki) i „Aura Jasności” (`aura-radiance`, biała, rozbłyskują i gasną gwiazdki). Po angielsku Forest Aura, Wrath Aura, Spell Aura i Radiant Aura.
+2. **Cieniste ślady** za 300 PS, jak Świetliste ślady: „Cieniste ślady” (`trail-shadow`, ze śladu unosi się kłąb fioletowego dymu), po angielsku Shadow Trail. Trzy inne Ślady z oceny, Ślady Puszczy (2239), Ogniste (2240) i Szronowe (2242), autor odrzucił: „to mają być poziome ślady raczej ładne a nie takie pionowe nie wiadomo co” i „ładniej to trzeba zrobić efekt musi być naprawdę dobrze zrobiony” (18.12.2026). Wrócą na stronę ocen przerobione (#432), więc do gry nie weszły.
+3. **Rysowane kodem, jak dotychczasowe.** Aura to dalej poświata (`glow`) i drobinki (`spark`, `sparks`), z czterema nowymi ruchami drobinek: `leaves`, `flare`, `orbit` i `twinkle` (`cosmetics.js` `moteWay`, `scenes.js` `walkerMote`). Ślad ma nowe pole `style`: `glow` (bez pola, jak Świetliste ślady) albo `smoke`. Odcisk dostaje z niego klasę `scene-step--…` w scenie Walki i `shop-trail-step--…` w podglądzie Sklepu Systemu.
+4. **Widoczne na ciemnej ścieżce.** Dym jest jaśniejszy od koloru śladu i lekko świeci, bo ciemny dym ginął na ścieżce lasu.
+5. **Bez animacji** (Ustawienia, Animacje) aury i odciski stoją w miejscu, jak dotychczasowe.
+6. **Do gry w 0.8.8,** po akceptacji na stronie ocen (aury 2235–2238, Cieniste ślady 2241), razem z przyjętymi sklepami na kafelkach (#429).
+
+## Arena jako plansza kwadratów (#386, 2257–2259, 18.12.2026, od 0.8.8)
+
+Autor: „Arena musi dostać takie same kafelki jak Profesje, Społeczność czy Salon gier, zamiast zakładek” (16.12.2026). To nowy wygląd ekranu, więc najpierw makiety na stronie ocen (2257–2259).
+
+1. **Plansza.** Arena w Osadzie otwiera pod swoim nagłówkiem („Arena”, „Osada: …”, „Powrót”) planszę kwadratów w miejsce czterech zakładek: Walki, Drużyny, Karty i Tabela tygodnia. Drużyny i Karty stoją tylko tam, gdzie Arena je ma, jak dotąd zakładki. Na telefonie kwadraty stoją dwa nad dwoma, na komputerze cztery w rzędzie, jak w Salonie Gier.
+2. **Strony.** Każdy kwadrat otwiera swoją stronę o widok głębiej (`#/osada/arena/fights`, `/teams`, `/cards`, `/table`), z nazwą u góry, „Arena” pod nią i „Powrót” na planszę. Strona pokazuje to samo co dawna zakładka, w tej samej kolejności: Walki z oceną na obrazie Areny, ostatnią walką, obronami i rywalami; Drużyny i Karty ze swoimi kartami; Tabela tygodnia z nagrodami do odebrania, tabelą i nagrodami miejsc. Strona, której Arena nie ma (np. Karty przy wyłączonych Kartach), prowadzi na planszę.
+3. **Przełącznik tabel zostaje.** Na stronie Tabeli tygodnia zostaje przełącznik „Pojedynki | Drużyny | Karty”: to trzy tabele jednej strony, jak zakładki Rankingu w Społeczności.
+4. **Kropka.** Złota kropka przy Tabeli tygodnia świeci, gdy czeka nagroda za któryś tydzień (pojedynków, drużyn albo kart), jak dotąd przy zakładce. Przełącznik tabel ma swoje kropki jak dotąd.
+5. **Bez nowego ładowania.** Przejście między planszą a stronami Areny nie ładuje Osady od nowa (`follow` w `src/client/screens/settlement.js`, jak w Salonie Gier), więc Arena nie pyta serwera drugi raz, a rozgrywana partia kart zostaje.
+6. **Zadanie.** Zadanie „Stocz N pojedynków na Arenie” prowadzi prosto na stronę Walk.
+7. **Tła.** Cztery sceny 128 × 128 narysował PixelLab w stylu obrazu Areny (las o zmierzchu, piasek, płot z pali, pochodnie): skrzyżowane miecze z tarczą, sztandar z trzema tarczami, sześć kart na kamiennej płycie i puchar z wieńcem przed tablicą. Karty i tabelę rysował dwa razy: pierwsze karty były za drobne na kafelku, a tabela wyszła z białymi pasami. W grze mają 126 × 126, jak inne kwadraty (opisy w `art/prompts.json`, `places`, `arena-*`).
+8. **Testy.** `test/arena-squares-page.test.js` (kwadraty, kropka, strona z nagłówkiem, powrót na planszę), `test/client.test.js` (pliki scen); `tools/layout-check.cjs` odwiedza planszę i cztery strony.
+
+## Ciosy przywołańców (#384, 2251–2256, 18.12.2026, od 0.8.8)
+
+Autor: „przywołańce Druida, a także wiele innych powinny mieć inne, dostosowane animacje, na przykład Niedźwiedź ugryzienie czy coś i nie powinna się wyświetlać nazwa Umiejętności przy każdym ich ataku” (16.12.2026).
+
+1. **Nazwa tylko przy przywołaniu.** Przy ciosach przywołańców i przy pluciu szlamu nad kartą nie wyskakuje już nazwa umiejętności. Pokazuje się raz, gdy postać przywołuje (`src/client/skill-fx.js`: `before` i `cast`; ruchy przywołańca mają znacznik `summoned` w `src/client/arena.js`).
+2. **Dźwięk ciosu zamiast dźwięku przywołania.** Nagrany dźwięk umiejętności (wycie watahy, ryk niedźwiedzia, powstające szkielety) gra przy przywołaniu, a cios przywołańca brzmi jak cios stwora: wilki i basiory gryzą („bite”), niedźwiedź rwie pazurami („claw”), żubr, tur i łoś szarżują („charge”), ent i dęby biją („fist”), szkielety i świetliści rycerze tną („blade”), a żywiołak ma dźwięk czaru (`summonSound` w `src/client/creature-fx.js`). Plucie szlamu zostaje przy swoim dźwięku.
+3. **Ataki stworów dla przywołańców bez własnego ciosu.** Sześć umiejętności, których przywołańce biły dotąd samym błyskiem, dostało ataki z zestawu stworów (te same, co potwory, `SUMMON_BLOWS` w `creature-fx.js`), kolejno na zmianę:
+    - Przywołanie niedźwiedzia: Kły (ugryzienie), potem Cios łapą;
+    - Przywołanie enta: Smagnięcie (witki), potem Grzmotnięcie (konar), jak drzewne stwory gry (Wierzbowy duch, Zwęglak);
+    - Przebudzenie dębu: Pnącza (korzenie oplatają wroga), potem Smagnięcie;
+    - Zew zwierząt i Pradawne stado: żubr Szarża (jego pierwszy cios, ten ogłuszający), potem Rogi; niedźwiedź jak w Przywołaniu niedźwiedzia;
+    - Przywołanie żywiołaka: żywioł, na który wróg jest najsłabszy: Ognista kula, Mroźny oddech albo Porażenie.
+4. **Bez zmian** zostają przywołańce z własnymi ciosami: wilki, basiory Wodza watahy i Białej watahy, niedźwiedź Zewu niedźwiedzia, dęby Gaju wieków i Odwiecznego gaju, tur, Odwieczne stado, Żywiołak Stwórcy Żywiołów, szkielety i rycerze Nawii, Zastęp niebios. Tracą tylko nazwę i dźwięk przywołania przy każdym ciosie.
+5. **Bez animacji** (Ustawienia, Animacje) przywołańce biją spokojnie, jak potwory: krótki pocisk i błysk w kolorze ciosu.
+6. **Sprawdzone** na nagraniach walk pokazowych z telefonu (strona ocen 2251–2256) i na zrzutach przy 1366 i 1920 px, a test `test/creature-fx.test.js` pilnuje, żeby każdy przywołaniec miał albo własny cios, albo atak stwora.
+
 ## Bez połowy nagród od 250. poziomu klasy; doświadczenie z Wież rośnie z piętrem (#456, 18.12.2026, od 0.8.7)
 
 Autor: „Co Ty masz z tym ze postać od 250 poziomu klasy dostaje połowę xD wypierdol to”, a przy pytaniu 2265 o Wieże: „Nie rozumiem o czym Ty piszesz, po prostu na wyższym poziomie Wieży ma być więcej złota i nagród niż niżej, tyle.” (18.12.2026).

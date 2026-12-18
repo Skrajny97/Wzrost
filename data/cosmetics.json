@@ -146,6 +146,38 @@
       "aura": { "glow": "#ec7828", "spark": "#ffc45a", "sparks": "rise" }
     },
     {
+      "id": "aura-forest",
+      "kind": "aura",
+      "name": "Aura Puszczy",
+      "description": "Postać otacza zielone światło lasu, a wokół niej wolno opadają świecące liście.",
+      "price": 500,
+      "aura": { "glow": "#5fd068", "spark": "#bff59a", "sparks": "leaves" }
+    },
+    {
+      "id": "aura-wrath",
+      "kind": "aura",
+      "name": "Aura Gniewu",
+      "description": "Postać płonie czerwonym blaskiem, który bije jak serce, a w górę strzelają szkarłatne iskry.",
+      "price": 500,
+      "aura": { "glow": "#e8323e", "spark": "#ff9e86", "sparks": "flare" }
+    },
+    {
+      "id": "aura-spell",
+      "kind": "aura",
+      "name": "Aura Czarów",
+      "description": "Wokół postaci krążą fioletowe drobinki magii, a jej zarys lśni jak rzucane zaklęcie.",
+      "price": 500,
+      "aura": { "glow": "#a66bff", "spark": "#e9d6ff", "sparks": "orbit" }
+    },
+    {
+      "id": "aura-radiance",
+      "kind": "aura",
+      "name": "Aura Jasności",
+      "description": "Postać lśni czystą bielą, a wokół niej rozbłyskują i gasną gwiazdki.",
+      "price": 500,
+      "aura": { "glow": "#fff4d6", "spark": "#ffffff", "sparks": "twinkle" }
+    },
+    {
       "id": "aura-sniezyca",
       "kind": "aura",
       "name": "Śnieżyca",
@@ -160,6 +192,14 @@
       "description": "Za postacią w scenie Walki zostają świecące ślady, które powoli gasną.",
       "price": 300,
       "trail": { "color": "#8fe3ef" }
+    },
+    {
+      "id": "trail-shadow",
+      "kind": "trail",
+      "name": "Cieniste ślady",
+      "description": "Z każdego kroku postaci w scenie Walki unosi się kłąb fioletowego dymu i powoli się rozwiewa.",
+      "price": 300,
+      "trail": { "color": "#7a58b0", "style": "smoke" }
     },
     {
       "id": "fox",

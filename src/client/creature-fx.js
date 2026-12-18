@@ -189,6 +189,43 @@ export function creatureTone(actor, kind, palettes) {
   return CREATURE_BLOWS[kind]?.tone ?? 'physical';
 }
 
+// #384, the author (16.12.2026): „przywołańce Druida, a także wiele innych
+// powinny mieć inne, dostosowane animacje, na przykład Niedźwiedź
+// ugryzienie”. A summon whose skill draws no blow of its own strikes as a
+// creature, by the figure on its card, its kinds in turn (`turn`, its
+// blows so far): the bear bites, then swipes with its paw; the ent lashes
+// with its branches, then slams down; the awakened oak's roots burst up
+// and wrap, then its branches lash; the bison charges (its first blow, the
+// charge that stuns), then gores; the Arkanista's elemental casts the
+// element its foe is weakest to (combat.js summonActs). (The wolves, the
+// fourth and fifth forms' beasts and oaks, the dead and the knights keep
+// their own blows, skill-fx.js.)
+const HERD = { aurochs: ['charge', 'gore'], bear: ['fangs', 'maul'] };
+const SUMMON_BLOWS = {
+  'elemental-summon': { elemental: 'element' },
+  'ent-summon': { ent: ['lash', 'smash'] },
+  'bear-summon': { bear: HERD.bear },
+  'oak-awakening': { oak: ['vines', 'lash'] },
+  'bison-call': HERD,
+  'ancient-herd': HERD,
+};
+export function summonKind(actor, event, turn = 0) {
+  const kinds = actor?.summon ? SUMMON_BLOWS[event.skill]?.[actor.figure] : null;
+  if (!kinds) return null;
+  if (kinds === 'element') return BY_ELEMENT[event.of] ?? 'ray';
+  return kinds[turn % kinds.length];
+}
+
+// The recorded hit (sound.js playHit) of a summon's blow: its kind's, else
+// its figure's (the summoning's own sound plays as it comes, not at every
+// blow, skill-fx.js before()).
+const KIND_SOUNDS = { fangs: 'bite', maul: 'claw', lash: 'fist', smash: 'fist', charge: 'charge', gore: 'charge' };
+const FIGURE_SOUNDS = { wolf: 'bite', 'alpha-wolf': 'bite', bear: 'claw', aurochs: 'charge', elk: 'charge', ent: 'fist', oak: 'fist', skeleton: 'blade', 'radiant-knight': 'blade' };
+export function summonSound(actor, kind = null) {
+  if (!actor?.summon) return actor?.sound;
+  return (kind && KIND_SOUNDS[kind]) ?? FIGURE_SOUNDS[actor.figure];
+}
+
 // ——— The pictures (SVG, drawn in code) ———
 
 // A rodent's incisors: two long front teeth over two short ones.

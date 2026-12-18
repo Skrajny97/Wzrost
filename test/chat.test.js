@@ -352,7 +352,12 @@ describe('Czat', () => {
     const seen = (await call('GET', `/api/chat?with=${ala}`, { cookie: players.ola })).data;
     assert.deepEqual(seen.with, { id: ala, name: 'Ala' });
     assert.deepEqual(seen.messages.map(({ name, text, own }) => [name, text, own]), [['Ala', 'Tylko dla Ciebie', false]]);
-    assert.deepEqual(seen.conversations, [{ id: ala, name: 'Ala', classId: 'mage', latest: sent.data.message.id }]);
+    // The tab, also with the conversation's last message for the bar over
+    // the chat and the bubble of a new one (#397).
+    assert.deepEqual(seen.conversations, [{ id: ala, name: 'Ala', classId: 'mage', latest: sent.data.message.id, last: sent.data.message.id, text: 'Tylko dla Ciebie', mine: false }]);
+    // Ala's own tab says she wrote the last message.
+    const own = (await call('GET', `/api/chat?with=${ola}`, { cookie: players.ala })).data.conversations;
+    assert.deepEqual(own.map(({ id: other, latest, mine, text }) => [other, latest, mine, text]), [[ola, 0, true, 'Tylko dla Ciebie']]);
     const light = (await call('GET', '/api/chat/latest', { cookie: players.ola })).data;
     assert.deepEqual([light.latest, light.conversations.map(({ id: other, latest }) => [other, latest])], [0, [[ala, sent.data.message.id]]]);
     // Nobody else sees it, in the Globalny or with either of them.

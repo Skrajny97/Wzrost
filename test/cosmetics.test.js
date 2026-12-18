@@ -37,7 +37,16 @@ describe('the Sklep Systemu in the engine', () => {
         ['bison', 'mountSkin', 'Żubr', 1000],
         ['aura-system', 'aura', 'Aura Systemu', 500],
         ['aura-ember', 'aura', 'Aura Żaru', 500],
+        // The auras of #431 (the author, 17.12.2026: „opcja dodania nowych
+        // aur do Sklepu Systemu”): green, red, purple and white.
+        ['aura-forest', 'aura', 'Aura Puszczy', 500],
+        ['aura-wrath', 'aura', 'Aura Gniewu', 500],
+        ['aura-spell', 'aura', 'Aura Czarów', 500],
+        ['aura-radiance', 'aura', 'Aura Jasności', 500],
         ['trail-light', 'trail', 'Świetliste ślady', 300],
+        // The trail of #432 (the author, 17.12.2026: „Ślady, bo są tylko
+        // świetliste, a trzeba by dodać inne”).
+        ['trail-shadow', 'trail', 'Cieniste ślady', 300],
         // The pets (413, 414, "415 A"): each for 600 PS, the
         // will-o'-the-wisp too from 0.4.6 (till then 800; the author, 16.11.2026).
         ['fox', 'pet', 'Chowaniec: Lis', 600],
@@ -179,6 +188,11 @@ describe('the Sklep Systemu in the engine', () => {
     assert.deepEqual(item('aura-system').aura, { glow: '#8fe3ef', spark: '#d6f6fa', sparks: 'drift' });
     assert.deepEqual(item('aura-ember').aura, { glow: '#ec7828', spark: '#ffc45a', sparks: 'rise' });
     assert.deepEqual(item('trail-light').trail, { color: '#8fe3ef' });
+    assert.deepEqual(
+      ['aura-forest', 'aura-wrath', 'aura-spell', 'aura-radiance'].map((id) => item(id).aura.sparks),
+      ['leaves', 'flare', 'orbit', 'twinkle'],
+    );
+    assert.deepEqual(item('trail-shadow').trail, { color: '#7a58b0', style: 'smoke' });
   });
 
   test('a pet is worn in its own place, one at a time, only when owned, and needs no mount', () => {

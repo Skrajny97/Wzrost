@@ -1,7 +1,8 @@
 // The Kram tab of the Gildia's page (1202 A; the server's guild-stall.js;
 // DECISIONS.md, "Znaki Gildii i Kram"): the character's Znaki Gildii, a Znak
-// for each point of Sława it brings its guild, and the Kram's goods, each
-// with its price, its limit this week (or once) and what keeps it from the
+// for each point of Sława it brings its guild, and the Kram's goods as tiles
+// with their prices (#429), each opening under a tap with what it is, its
+// limit this week (or once) and its purchase or what keeps it from the
 // purchase now. The item opens a sheet of the slots, each with what the
 // character wears there, and buys for the one chosen. Outside a guild, the
 // Znaki and the words that the Kram is for members. The words come with
@@ -14,6 +15,7 @@ import { t } from './i18n.js';
 import { SLOT_ICONS } from './icons.js';
 import { call } from './state.js';
 import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { shopTiles } from './shop-tiles.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 
@@ -116,37 +118,55 @@ export function mountGuildStall(container) {
     return text && h('p', { class: 'stall-reason', text });
   }
 
-  function goodRow(good) {
+  // A good open under the tiles (#429, as the Lada złomiarza's): its
+  // picture, name, price and limit, what it is, and its purchase, or why it
+  // cannot be bought now.
+  function goodPanel(good) {
     const { texts } = view;
     const button =
-      view.member && !good.owned
-        ? h(
-            'button',
-            {
-              type: 'button',
-              class: 'button button--system button--small stall-buy',
-              disabled: Boolean(good.block),
-              onClick: (event) => (good.id === 'item' ? chooseSlot(good) : withButton(event.currentTarget, () => buy(good))),
-            },
-            guildMarkArt(16),
-            h('span', { text: filled(texts.buy, { price: formatNumber(good.price) }) }),
-          )
-        : null;
-    return h(
-      'li',
-      { class: `stall-good${good.block && good.block !== 'no_guild' ? ' stall-good--blocked' : ''}${good.owned ? ' stall-good--owned' : ''}`, dataset: { good: good.id } },
-      h('span', { class: 'stall-art' }, goodArt(good)),
+      view.member &&
+      !good.owned &&
+      !good.block &&
       h(
-        'span',
-        { class: 'stall-text' },
-        h('strong', { class: 'stall-name', text: good.name }),
-        h('span', { class: 'stall-description', text: good.description }),
-        h('span', { class: 'stall-meta' }, h('span', { class: 'stall-price' }, guildMarkArt(14), h('span', { text: good.priceText })), limitLine(good)),
-        reasonLine(good),
+        'button',
+        {
+          type: 'button',
+          class: 'button button--system stall-buy',
+          'data-shop-go': 'stall',
+          onClick: (event) => (good.id === 'item' ? chooseSlot(good) : withButton(event.currentTarget, () => buy(good))),
+        },
+        guildMarkArt(16),
+        h('span', { text: filled(texts.buy, { price: formatNumber(good.price) }) }),
+      );
+    return h(
+      'div',
+      { class: 'shop-pick', 'data-shop-panel': 'stall' },
+      h(
+        'div',
+        { class: 'item-head' },
+        h('span', { class: 'item-art stall-art' }, goodArt(good)),
+        h(
+          'div',
+          {},
+          h('h3', { class: 'item-title', text: good.name }),
+          h('p', { class: 'item-meta shop-meta' }, h('span', { class: 'stall-price' }, guildMarkArt(14), h('span', { text: good.priceText })), limitLine(good)),
+        ),
       ),
-      button && h('span', { class: 'stall-action' }, button),
+      h('p', { class: 'sheet-text', text: good.description }),
+      good.block ? reasonLine(good) : button,
     );
   }
+
+  // The goods as tiles, each its picture and its price by a Znak.
+  const goodTiles = () =>
+    shopTiles('stall', view.goods, {
+      key: (good) => good.id,
+      art: goodArt,
+      price: (good) => [guildMarkArt(12), formatNumber(good.price)],
+      out: (good) => good.owned || good.block === 'limit',
+      label: (good) => [good.name, good.priceText, good.owned && view.texts.owned].filter(Boolean).join(', '),
+      panel: goodPanel,
+    });
 
   function render() {
     if (gone || !view) return;
@@ -165,7 +185,7 @@ export function mountGuildStall(container) {
           h('span', { class: 'stall-balance-text' }, h('span', { class: 'stall-balance-label', text: texts.balance }), h('strong', { class: 'stall-balance-count', text: formatNumber(view.marks.left) })),
         ),
         h('p', { class: view.member ? 'muted' : 'stall-outside', text: view.member ? texts.growing : texts.outside }),
-        h('ul', { class: 'stall-goods' }, view.goods.map(goodRow)),
+        goodTiles(),
         howItWorks(null, texts.how),
       ),
     );

@@ -134,7 +134,12 @@ const SCREENS = [
   '#/osada/trial-hall',
   '#/osada/trial-hall/trials',
   '#/labirynt',
+  // The Arena's board of squares and the pages behind them (#386).
   '#/osada/arena',
+  '#/osada/arena/fights',
+  '#/osada/arena/teams',
+  '#/osada/arena/cards',
+  '#/osada/arena/table',
   // The Salon Gier's board of squares and the pages behind them (#354).
   '#/osada/casino',
   '#/osada/casino/lottery',
@@ -144,6 +149,7 @@ const SCREENS = [
   '#/osada/casino/cards/play',
   '#/osada/casino/cards/packs',
   '#/osada/casino/cards/deck',
+  '#/osada/herbalist',
   '#/osada/herbalist/cards',
   '#/osada/market',
   '#/osada/market/cards',
@@ -217,7 +223,12 @@ const TRANSLATED = new Set([
   '#/osada/trial-hall',
   '#/osada/trial-hall/trials',
   '#/labirynt',
+  // The Arena's board of squares and the pages behind them (#386).
   '#/osada/arena',
+  '#/osada/arena/fights',
+  '#/osada/arena/teams',
+  '#/osada/arena/cards',
+  '#/osada/arena/table',
   // The Salon Gier's board of squares and the pages behind them (#354).
   '#/osada/casino',
   '#/osada/casino/lottery',
@@ -227,6 +238,7 @@ const TRANSLATED = new Set([
   '#/osada/casino/cards/play',
   '#/osada/casino/cards/packs',
   '#/osada/casino/cards/deck',
+  '#/osada/herbalist',
   '#/osada/herbalist/cards',
   '#/osada/market',
   '#/osada/market/cards',
@@ -295,18 +307,15 @@ const FOLDS = {
   // character's companions can wear it (1.12.2026, market.js wearersFrame).
   '#/osada/market': '.market-list .market-offer > details.profile-item:not([open]) > summary',
 };
-// The Arena's Karty (card-arena.js, 900 A, where CARDS is on): its tab, the
-// week's table, and on it the switch to the cards' table, named in
-// data/settlement.json; the tab and the switch found by their marks (the
-// switch's "Karty" is the tab's name too), each given the time the Karty
-// take to come from the server the first time. The Arena drużynowa
-// (team-arena.js, #233, where TEAM_ARENA is on: npm run dev) the same way,
-// its tab first and its table on the switch („Drużyny” both).
+// The Arena's week's table (#386, its page #/osada/arena/table): on it the
+// switch to the cards' table (card-arena.js, 900 A, where CARDS is on),
+// named in data/settlement.json and found by its mark, given the time the
+// Karty take to come from the server the first time. The Arena drużynowa's
+// table (team-arena.js, #233, where TEAM_ARENA is on: npm run dev) the same
+// way, first on the switch. Their own pages, as the duels', are screens of
+// their own (SCREENS).
 const ARENA = JSON.parse(fs.readFileSync(path.join(__dirname, `../data/${LANG === 'en' ? 'en/' : ''}settlement.json`), 'utf8')).arena;
-const TEAM_TABS = [
-  { name: ARENA.teams.texts.tab, tap: '[data-guide="arena-tab-teams"]', wait: 2000 },
-  { name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.board}`, tap: '[data-guide="arena-board-teams"]', wait: 1000 },
-];
+const TEAM_TABS = [{ name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.board}`, tap: '[data-guide="arena-board-teams"]', wait: 1500 }];
 const TABS = {
   '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
   '#/osada/board': [said('Poszukiwani')],
@@ -322,15 +331,13 @@ const TABS = {
   // The Garbarnia's Sprzedaj and Przeszyj, Wszebor's Przeszywanie materiału
   // (#258).
   '#/osada/tannery': [
+    { name: `${said('Kup')} › ${said('Ile sztuk')}`, tap: '[data-shop="tannery"] [data-shop-pick]', wait: 900 },
     { name: said('Sprzedaj'), tap: '[data-guide="tannery-tab-sell"]', wait: 800 },
     { name: said('Przeszyj'), tap: '[data-guide="tannery-tab-stitch"]', wait: 800 },
   ],
-  '#/osada/arena': [
+  '#/osada/arena/table': [
     TEAM_TABS[0],
-    { name: ARENA.cards.texts.tab, tap: '[data-guide="arena-tab-cards"]', wait: 2000 },
-    ARENA.texts.tabTable,
-    TEAM_TABS[1],
-    { name: `${ARENA.texts.tabTable} › ${ARENA.cards.texts.boardCards}`, tap: '[data-guide="arena-board-cards"]', wait: 1000 },
+    { name: `${ARENA.texts.tabTable} › ${ARENA.cards.texts.boardCards}`, tap: '[data-guide="arena-board-cards"]', wait: 1500 },
   ],
   // "Poziom Profesji" with its list of professions (975 B), then the guilds.
   '#/spolecznosc/ranking': [said('Poziom Profesji'), GUILDS_TAB],
@@ -353,6 +360,21 @@ const TABS = {
   // its first part opened under the tiles: the slider of how many and "Kup
   // za" the gold they take (#351, 16.12.2026).
   '#/oboz/scrap-bench': [{ name: said('Ile części'), tap: '[data-shop-pick]', wait: 900 }],
+  // Every other shop as tiles too (#429, shop-tiles.js), its first good
+  // opened under them: the Kuźnia's scrolls ("Kup wszystkie" over the
+  // slider of how many and "Kup za" the gold they take, #330), Jagna's
+  // herbs, the Targowisko's Mieszkańcy (the merchant's goods and the
+  // wandering trader's items on his day), then its players' offers again
+  // for FOLDS, and the Kram of the Gildia; Wszebor's materials with his
+  // tabs above.
+  '#/osada/forge': [{ name: 'Zwoje ochronne', tap: '[data-guide="forge-scrolls"] [data-shop-pick]', wait: 900 }],
+  '#/osada/herbalist': [{ name: said('Ile sztuk'), tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 }],
+  '#/osada/market': [
+    { name: said('Mieszkańcy'), tap: '[data-guide="market-tab-residents"]', wait: 1500 },
+    { name: `${said('Mieszkańcy')} › ${said('Kupiec')}`, tap: '[data-shop="merchant"] [data-shop-pick]', wait: 900 },
+    { name: said('Oferty graczy'), tap: '[data-guide="market-tab-offers"]', wait: 1500 },
+  ],
+  '#/gildia/stall': [{ name: 'Kram', tap: '[data-shop="stall"] [data-shop-pick]', wait: 900 }],
   // The bag's Zioła and Spiżarnia pockets (24.11.2026; pockets named by
   // their labels since 1878 A, 0.7.81), then "Zaznacz do sprzedaży", left
   // again for the items, whose cards SHEETS opens.
@@ -415,13 +437,8 @@ const SHEETS = {
     { name: 'Zaklnij żywioł', anew: true, tap: '[data-guide="enchanter-services"] > button.button:last-of-type', ready: '.item-list:has(.chip)', words: true },
   ],
   // The Kuźnia's list of the raise of rarity, with the companion's items
-  // (1.12.2026), then the sheet of its first scroll: "Kup wszystkie" over
-  // the slider of how many and "Kup za" the gold they take (#330,
-  // 14.12.2026).
-  '#/osada/forge': [
-    { name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true },
-    { name: 'Zwoje ochronne', anew: true, tap: '[data-guide="forge-scrolls"] .button >> nth=0', ready: '.craft-pieces', words: true },
-  ],
+  // (1.12.2026); its scrolls in TABS.
+  '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
@@ -831,9 +848,9 @@ async function main() {
   // lost against the character's deck, among its deck's defences; and the
   // character's card rating in five digits, on this week's card table (its
   // Monday and month in Polish time, as src/engine/quests.js counts them).
-  if (!SHEETS['#/encyklopedia/cards']) delete TABS['#/osada/arena'];
-  else if ((await api('GET', '/api/settlement/arena/teams')) >= 400) TABS['#/osada/arena'] = TABS['#/osada/arena'].filter((one) => !TEAM_TABS.includes(one));
-  if (TABS['#/osada/arena']) {
+  if (!SHEETS['#/encyklopedia/cards']) delete TABS['#/osada/arena/table'];
+  else if ((await api('GET', '/api/settlement/arena/teams')) >= 400) TABS['#/osada/arena/table'] = TABS['#/osada/arena/table'].filter((one) => !TEAM_TABS.includes(one));
+  if (TABS['#/osada/arena/table']) {
     const starter = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/cards.json'), 'utf8')).starter.monsters;
     const rival = `(SELECT id FROM characters WHERE name = 'Rezerwowy${stamp}0')`;
     const own = `(SELECT id FROM characters WHERE name = '${name}')`;
@@ -857,7 +874,7 @@ async function main() {
     // The Arena drużynowa (where TEAM_ARENA is on): the team rating in five
     // digits on this week's team table, and a defence the team won against
     // the first reserve's, with no fight kept to play back.
-    if (TABS['#/osada/arena'].includes(TEAM_TABS[0])) {
+    if (TABS['#/osada/arena/table'].includes(TEAM_TABS[0])) {
       sql(
         [
           `INSERT OR REPLACE INTO team_arena_ratings (character_id, rating, season, week) VALUES (${own}, 12345, ${year * 12 + month - 1}, '${monday.toISOString().slice(0, 10)}')`,

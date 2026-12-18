@@ -131,7 +131,7 @@ const WAYS = {
   quickHunts: '#/walka',
   wanted: '#/osada/board/wanted',
   orders: '#/osada/board',
-  arena: '#/osada/arena',
+  arena: '#/osada/arena/fights',
   cards: '#/osada/casino/cards/play',
   labyrinthFights: '#/osada/trial-hall/labyrinth',
   labyrinthLevels: '#/osada/trial-hall/labyrinth',
