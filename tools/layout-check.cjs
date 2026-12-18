@@ -386,12 +386,15 @@ const TABS = {
     { name: 'Zaznacz do sprzedaży › Anuluj', tap: '.bag--sale .sale-bar-head .button--small' },
     pocket('Przedmioty'),
   ],
-  // Jubilerstwo's box of the character's level off, for the slider of the
-  // jewellery's level (#321, 13.12.2026); its Przechowalnia, with „Gotowe
-  // przedmioty trafiają:” at „Do plecaka” and the line under it
-  // (30.11.2026), then „Oprawianie”: the figure and „Z plecaka” under it
-  // (20.11.2026), last, for its sheet.
+  // Jubilerstwo's steps, shown one by one (#457, 18.12.2026): the first
+  // place of an item, then its first known item; then the box of the
+  // character's level off, for the slider of the jewellery's level (#321,
+  // 13.12.2026); its Przechowalnia, with „Gotowe przedmioty trafiają:” at
+  // „Do plecaka” and the line under it (30.11.2026), then „Oprawianie”: the
+  // figure and „Z plecaka” under it (20.11.2026), last, for its sheet.
   '#/profesje/jubilerstwo': [
+    { name: said('Miejsce przedmiotu'), tap: '.craft-steps .craft-step-tile' },
+    { name: said('Przedmiot'), tap: '.craft-steps .craft-item-pick[data-pattern]' },
     { name: said('Poziom biżuterii'), tap: '#jewel-top-level' },
     said('Przechowalnia'),
     { name: `${said('Przechowalnia')} › ${said('Do plecaka')}`, tap: '#storage-title ~ .worker-picker .segmented-option:last-child', wait: 1000 },

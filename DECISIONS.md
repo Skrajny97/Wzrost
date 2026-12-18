@@ -3386,6 +3386,22 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Formularze Profesji na kafelkach, zawsze widoczne (#457, 2266–2269, 18.12.2026, od 0.8.9)
+
+Autor: „Niech Rzemiosło będzie łatwiejsze w operowaniu, bo teraz trzeba scrollować bardzo nisko wybierając przedmiot który chce się robić. Niech to będzie tak że w Rzemiośle, Jubilerstwie itp. klika się kolejne kafelki małe najpierw wybierając klasę później miejsce przedmiotu i pozniej ikonamj z lvlem przypisanym dany przedmiot (po kliknięciu ikony wyświetla się więcej informacji)” i „I to z tym Rzemioslem lepiej operowalnym #457 zrób jako pierwsze przed resztą rzeczy”. Makiety 2266–2269 przyjęte z uwagą: „niech w tych zbierackich i gotowaniu rolnictwie itp. pokazuje ile czego jest w spiżarni czy gdziekolwiek dość wysoko i niech w Rzemiośle i Jubilerstwie pokazują się kolejne etapy wyboru dopiero jak się poprzedni wybierze (klasa -> miejsce przedmiotu itd.)”. O „Co możesz wykonać” z systemową listą klas: „Co możesz zrobić powinno wygladac tak jak Rzemiosło i nie może się otwierać zewnętrzna lista spoza menu wygladajacego jak z gry”, „Najlepiej to Co możesz zrobić niech się wyświetla jako takie same okno co Rzemiosło i reszta nie dodatkowe okno” i „Niech po prostu Rzemiosło będzie zablokowane bo Awatar, Postać itd. coś robi” (wszystko 18.12.2026).
+
+1. Warsztat (Rzemiosło): trzy kroki z małymi kafelkami: „1. Klasa” (pięć kafelków z popiersiami klas), „2. Miejsce przedmiotu” (sześć kafelków z obrazkiem pierwszego wzoru tej klasy, na telefonie dwa rzędy po trzy) i „3. Przedmiot”: ikony wzorów w ramkach jak w Plecaku, a pod każdą „poz. N”, czyli poziom klasy, od którego przedmiot się zakłada (Tier: 1, 10, 25 i tak dalej do 500).
+2. Kroki pokazują się po kolei: na początku tylko klasy, po wyborze klasy miejsca przedmiotu, po wyborze miejsca ikony wzorów, a po stuknięciu ikony jej opis i reszta formularza (rzadkość, poziom przedmiotów, liczba i start). Zmiana klasy zostawia miejsce przedmiotu, ale wzór trzeba wybrać od nowa. Gra pamięta klasę, miejsce i wzór (`craftChoice`), więc przy następnej wizycie widać ostatni wybór. Wzór wskazany z innego miejsca gry (np. z Encyklopedii) sam ustawia swoje miejsce i klasę.
+3. Klasa postaci pokazuje wzory, które nosi jej forma (`classFits`, 988: Nekromanta widzi kostury), inna klasa wzory dla niej i wzory dla każdej klasy.
+4. Opis po stuknięciu ikony: dla jakich klas (z formami), od którego poziomu klasy się go zakłada, na jakim poziomie się go robi i czy wzór poznano z rozbiórki. Drugie stuknięcie tej samej ikony niczego nie zmienia.
+5. Wzory, które System jeszcze ukrywa, stoją w osobnym rzędzie pod znanymi jako małe cienie z kłódką w rogu. Stuknięcie cienia pokazuje, na którym poziomie się odkryje.
+6. Szlifiernia (Jubilerstwo): biżuteria jest dla każdej klasy, więc nie ma kroku klasy: „1. Miejsce przedmiotu” (Pierścień, Amulet, Talizman), potem „2. Przedmiot” i reszta, też po kolei.
+7. Alchemia i Gotowanie: mikstury i potrawy to ikony, pod nimi poziom Profesji, od którego zna się przepis, a w rogu ikony, ile się ich ma. Opis po stuknięciu zaczyna się od tego, ile ich jest w plecaku albo w Spiżarni, potem co robią i co zużywa jedna sztuka.
+8. Zapasy wysoko: zaraz pod tytułem formularza rząd małych obrazków, każdy z liczbą: w Zielarstwie i Górnictwie „W plecaku” (zioła, minerały), w Rybołówstwie i Rolnictwie „W Spiżarni” (ryby, uprawy), w Alchemii i Gotowaniu „Twoje składniki” (składniki znanych przepisów). Czego brak, ten obrazek jest przygaszony.
+9. Osobne karty „Co możesz zebrać / uwarzyć / wykonać / wydobyć / złowić / wyhodować / ugotować” (#445) znikają: to samo pokazuje formularz Profesji, który stoi zawsze, także gdy nikt nie jest wolny. Wtedy w miejscu „Kto pracuje” jest „Zablokowane, bo wszyscy są zajęci:” i co robi Postać i każdy Awatar, a przycisk startu jest wyłączony; kafelki i listę można przeglądać. Panel „Postać … po powrocie” nad formularzem znika, bo mówi to blokada. Na Polu w czasie wzrostu pod rosnącym polem stoi zablokowany plan następnego siewu.
+10. Nigdzie w grze nie otwiera się już systemowa lista telefonu (`<select>`). Klasa i Profesja w Rankingu, listy na Targowisku i godzina Rogu zbiórki w Gildii to przycisk z wybraną opcją i strzałką, który rozwija pod sobą opcje w ramkach jak lista mikstur i posiłków przed wyprawą (959 B). To wciąż lista do otwarcia, jak w 975 B.
+11. Kod: `src/client/craft-tiles.js` (kafelki, opis, rząd zapasów), `src/client/pick-list.js` (lista w stylu gry), `src/client/screens/professions.js`.
+
 ## Sklepy jako kafelki (#429, 2229–2234, 18.12.2026, od 0.8.8)
 
 Autor: „sklepy powinny być zrobione tak że są po prostu ikony przedmiotów jak w Plecaku i dopiero po kliknięciu danej ikony pojawia się nazwa, opcja zakupu itp.” (17.12.2026). To nowy wygląd kilku ekranów, więc najpierw makiety na stronie ocen (2229–2234), przyjęte 18.12.2026.
@@ -3474,6 +3490,8 @@ Autor (18.12.2026): „Zmień to gdzie jest przypisanie przedmiotu do postaci ws
 4. **Testy:** `test/item-binding.test.js` (przypisany przedmiot przechodzi przez Skrzynię Konta do drugiej postaci konta i zostaje przypisany), `test/guild-chest.test.js`, `test/bag-chest-page.test.js`, `test/market-bag-page.test.js`.
 
 ## „Co możesz wykonać”: wybór klasy (#452, 18.12.2026, od 0.8.6)
+
+Od 0.8.9 osobnych kart „Co możesz…” nie ma: zastąpił je zawsze widoczny formularz Profesji na kafelkach (#457, wyżej, w sekcji „Formularze Profesji na kafelkach, zawsze widoczne”).
 
 Autor przesłał prośbę gracza (18.12.2026): „Skoro to już jest dodane to może dałoby się zrobić filtrowanie, żeby nie trzeba było za każdym razem przewijać przez wszystkie itemy, tylko wybrać np mag i żeby tylko pokazywało te itemy, które mogę zrobić dla danej klasy?”, z dopiskiem „Chodzi o "Co możesz zrobić" w Profesjach”.
 
@@ -3595,6 +3613,8 @@ Wybór 2186 B: chody siedmiu Towarzyszy rysuję od nowa, żeby wyglądały jak i
 3. **Do gry** chody trafiają dopiero po akceptacji filmów na stronie ocen.
 
 ## Podgląd „Co możesz…” w każdej Profesji (#445, 17.12.2026, od 0.8.1)
+
+Od 0.8.9 osobnych kart „Co możesz…” nie ma: zastąpił je zawsze widoczny formularz Profesji na kafelkach (#457, wyżej, w sekcji „Formularze Profesji na kafelkach, zawsze widoczne”).
 
 Autor: „Trzeba stworzyć możliwość przeglądania listy dostępnych do stworzenia przedmiotów itd. wszystkie Profesje żeby pokazywało co może dany gracz robić, bez możliwości ich robienia”. Wybór 445 A: w każdej Profesji karta tylko do oglądania, z pełnymi listami, poziomami i składnikami, widoczna zawsze, także gdy postać jest zajęta. Makiety na stronie ocen: 2185.
 
