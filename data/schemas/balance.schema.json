@@ -786,6 +786,17 @@
           "type": "number",
           "minimum": 0
         },
+        "lateFaint": {
+          "type": "object",
+          "description": "Od fromLevel omdlenie zabiera `penalty` XP poziomu zamiast faintXpPenalty (#471: ćwierć poziomu od 250., jak przed 0.8.10).",
+          "additionalProperties": false,
+          "required": ["fromLevel", "penalty"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "fromLevel": { "type": "integer", "minimum": 1 },
+            "penalty": { "type": "number", "minimum": 0 }
+          }
+        },
         "hpAfterFaint": {
           "type": "number",
           "minimum": 0

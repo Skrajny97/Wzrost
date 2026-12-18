@@ -6220,6 +6220,24 @@ summary {
   flex: 1 1 14em;
   min-width: 0;
 }
+/* „Cała rzadkość” (#472): a button for each rarity in the bag, in its
+   colour, as the Warsztat's rarities (.rarity-option). */
+.salvage-rarities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.salvage-rarities-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+.salvage-rarity {
+  min-height: 40px;
+  padding: 0 12px;
+}
 /* „Załóż najlepsze” (#287): each pick with what it replaces, its share of
    the rise beside it. */
 .best-total {

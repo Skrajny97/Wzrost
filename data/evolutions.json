@@ -2107,7 +2107,7 @@
       "brief": "Na kilka ruchów hymn co ruch leczy całą drużynę i mocno wzmacnia jej ciosy.",
       "kind": "stance",
       "mana": 20,
-      "cooldown": 7,
+      "cooldown": 8,
       "params": { "turns": 5, "regen": true, "heal": [0.08043, 0.109], "chorus": [0.4922, 0.6767], "words": "stanceChoir" }
     },
     {

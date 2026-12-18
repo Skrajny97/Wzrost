@@ -3150,6 +3150,11 @@
       "id": "0.8.11",
       "title": "Wersja 0.8.11",
       "body": "- Zadania narratora dają więcej rodzajów nagród: oprócz złota, surowców i części także zioła i minerały (tylko te, które znasz ze swoich Profesji), materiały stworów z Twojej krainy, a zadania tygodniowe i miesięczne także Zwój utrwalenia. Gdy masz otwarty Rdzeń, zadania dają też Odłamki Rdzenia. Nowe nagrody przyjdą z najbliższymi nowymi zadaniami.\n- Tablica zleceń w Osadzie prosi też o ryby, plony, potrawy, minerały i biżuterię od jubilera, czyli o to, co dają wszystkie Profesje. Bractwo Zielarzy zamawia też plony, Bractwo Łowców ryby i potrawy, a Bractwo Kowali minerały i biżuterię. Zlecenia powtarzają się więc dużo rzadziej.\n- Przy każdym zleceniu jest ikona tego, o co prosi.\n- Zlecenie na biżuterię bierze tylko tę zrobioną u jubilera od tej wersji, a nie znalezioną na wyprawach.\n- Gdy czegoś Ci brakuje do zlecenia na minerały, ryby, plony albo potrawy, możesz poprosić o to gildię.\n- Arena: Hymn Proroka rusza co 7 ruchów zamiast co 5. Prorok wygrywał ponad 80% pojedynków z rywalami swojego poziomu, najwięcej ze wszystkich form.\n- W Rzemiośle i Jubilerstwie kafelki miejsca przedmiotu stoją na środku."
+    },
+    {
+      "id": "0.8.12",
+      "title": "Wersja 0.8.12",
+      "body": "- Krzywa poziomów: od 250. poziomu każdy poziom wymaga znowu tyle doświadczenia co przed wersją 0.8.10, a omdlenie zabiera tam ćwierć poziomu, jak wtedy. Skoku na 250. poziomie dalej nie ma: poziomy od 200. drożeją stopniowo, więc do 250. poziomu idzie się dłużej niż dotąd. Zdobyte poziomy i doświadczenie zostają.\n- Jednoręki bandyta oddaje średnio 88 zł ze 100 zł stawki (dotąd 77 zł). Wygrywa tak samo rzadko, ale wygrane są wyższe: od Szczura ×6 do Żmija ×300.\n- Arena: Hymn Proroka rusza co 8 ruchów (dotąd co 7).\n- W „Rozbierz kilka” w Plecaku i przy Stole rozbiórki zaznaczysz jednym stuknięciem całą rzadkość, np. wszystkie pospolite przedmioty. Ulubionych nie zaznacza."
     }
   ]
 }

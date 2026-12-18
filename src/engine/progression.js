@@ -12,6 +12,11 @@
 // cubic of ln(hours) over ln(level) (monotoneCurve), so that no level takes
 // less than the one before it and neither the hours nor the XP a level needs
 // jump or bend at once anywhere. Past the last point it goes on as it ends.
+// From the 250th level the points are the levels' hours before 0.8.10, so
+// they need what they did then (#471, the author, 18.12.2026: „250 miał być
+// tak jak jest trudny we wbijaniu i w ogole tylko krzywa gładka zeby do 250
+// sie dochodzilo wolniej”), and from the 200th the hours climb smoothly to
+// them instead of doubling at the 250th.
 // XP per hour grows like monster XP (level^xpExponent); xpPerHourScale is set
 // from the balance simulation (tools/simulate.mjs).
 /**
@@ -228,17 +233,19 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
 }
 
 // Half of the XP of the current level, but never below the start of it;
-// `share` of it with the Warownia's Kapliczka (faintShare). Since the smooth
-// curve (#461) there is no late multiplier to leave out: from 0.5.52 to it,
-// from the 250th level the half was of the level's XP without the step
-// (baseXpToNext), a quarter of what the level needed.
+// `share` of it with the Warownia's Kapliczka (faintShare). From the 250th
+// level a quarter (balance.hunt.lateFaint, #471): from 0.5.52 to the smooth
+// curve (#461, 0.8.10) the half was of the level's XP without its doubling
+// there, and since #471 the levels from the 250th need what they did then.
 /**
  * @param {number} level
  * @param {number} xp
  * @param {Content} content
  */
 export function faintPenalty(level, xp, content, share = 1) {
-  return Math.min(xp, Math.floor(share * content.balance.hunt.faintXpPenalty * xpToNext(level, content)));
+  const { faintXpPenalty, lateFaint } = content.balance.hunt;
+  const penalty = lateFaint && level >= lateFaint.fromLevel ? lateFaint.penalty : faintXpPenalty;
+  return Math.min(xp, Math.floor(share * penalty * xpToNext(level, content)));
 }
 
 /**

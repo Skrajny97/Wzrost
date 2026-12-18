@@ -172,10 +172,11 @@ describe('gift codes in the engine', () => {
 
   test('ECHA gives back to one character the XP a faint took on a trip that went without its pact\'s echoes, with the levels it brings', () => {
     // The author, 2.12.2026: „możesz wrócić graczowi z tym problemem exp”.
-    // 6 646 639 was the most a faint took at level 254 (half its level's XP)
-    // on the curve of then, before the smooth one of #461 (with its late
-    // levels' slowdown, test/helpers/curve-before.js).
-    const then = { ...content, balance: { ...content.balance, progression: progressionBefore(content.balance.progression, { late: true }) } };
+    // 6 646 639 was the most a faint took at level 254 (half its level's XP
+    // without its doubling from the 250th, a quarter of the level, as since
+    // #471 again) on the curve of then, before the smooth one of #461 (with
+    // its late levels' slowdown, test/helpers/curve-before.js).
+    const then = { ...content, balance: { ...content.balance, progression: progressionBefore(content.balance.progression, { late: true, checkpoint: true }) } };
     const gift = content.giftCodes.find((each) => each.id === 'echoes-xp-2026-12');
     assert.equal(gift.code, 'ECHA');
     assert.match(gift.for, /^[0-9a-f]{64}$/);

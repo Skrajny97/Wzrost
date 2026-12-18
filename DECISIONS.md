@@ -3386,6 +3386,58 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Poziomy od 250. tak trudne jak przed 0.8.10 (#471, 18.12.2026, od 0.8.12)
+
+Autor (18.12.2026, ze zrzutem pytania gracza, czy XP zebrane od 250. poziomu wróci przy następnym awansie): „nie może tak być i nie miało być łatwiej 250 miał być tak jak jest trudny we wbijaniu i w ogole tylko krzywa gładka zeby do 250 sie dochodzilo wolniej a nie ze później nagle spadek jest, namieszałeś w chuj”.
+
+1. **Błąd 0.8.10.** Gładka krzywa (#461) zachowała łączny czas dojścia do 250. i 500. poziomu, ale rozłożyła go inaczej: poziomy od 250. do około 390. zrobiły się nawet dwa razy tańsze (275.: 91,9 zamiast 173,1 godziny wypraw), a wyższe droższe. Autor chciał tylko wygładzić dojście do 250., a koszt poziomów od 250. zostawić.
+2. **Teraz.** Od 250. poziomu każdy poziom kosztuje tyle co przed 0.8.10, najwyżej o 0,6% więcej (punkty krzywej zaokrąglam w górę): 250. poziom 77,7 godziny wypraw. Do 200. poziomu wszystko jak w 0.8.10. Od 200. do 250. koszt poziomu rośnie stopniowo z 24,7 do 77,7 godziny, bez skoku i bez spadku. Dojście do 250. trwa więc dłużej niż dotąd: 184 dni wypraw zamiast 171 przed 0.8.10 i 170 w 0.8.10. Od 250. do 500. tyle samo godzin co przed 0.8.10 (88 292 zamiast 88 246).
+
+| Poziom | XP na poziom (przed 0.8.10 → 0.8.10 → teraz) | Godziny wypraw na poziom | Dni wypraw do poziomu |
+|---|---|---|---|
+| 200 | 6 234 960 → 5 454 354 → 5 454 354 | 28,2 → 24,7 → 24,7 | 101 → 104 → 104 |
+| 220 | 7 939 260 → 6 959 432 → 7 566 408 | 32,4 → 28,4 → 30,9 | 126 → 126 → 126 |
+| 240 | 9 887 531 → 10 264 692 → 13 918 800 | 36,6 → 38,0 → 51,6 | 155 → 152 → 158 |
+| 249 | 10 846 279 → 13 620 456 → 20 855 686 | 38,6 → 48,5 → 74,2 | 169 → 168 → 181 |
+| 250 | 21 912 008 → 14 066 923 → 21 920 777 | 77,6 → 49,8 → 77,7 | 171 → 170 → 184 |
+| 260 | 33 951 602 → 19 037 791 → 33 965 364 | 115,2 → 64,6 → 115,3 | 210 → 193 → 224 |
+| 275 | 54 253 035 → 28 803 385 → 54 274 934 | 173,1 → 91,9 → 173,1 | 299 → 241 → 312 |
+| 300 | 94 278 935 → 52 948 677 → 94 316 944 | 273,3 → 153,5 → 273,4 | 529 → 367 → 543 |
+| 350 | 136 485 641 → 118 927 200 → 136 540 278 | 334,0 → 291,0 → 334,1 | 1160 → 826 → 1174 |
+| 400 | 188 047 532 → 196 438 878 → 188 123 123 | 397,3 → 415,0 → 397,4 | 1919 → 1560 → 1934 |
+| 499 | 319 716 439 → 436 477 103 → 319 844 924 | 529,6 → 723,0 → 529,8 | 3825 → 3833 → 3841 |
+
+3. **Jak.** Punkty `balance.progression.levelHours` do 160. poziomu zostają z 0.8.10, a od 250. poziomu są godzinami dawnej krzywej (gęsto przy 250.–260., żeby gładka krzywa między punktami szła po dawnej). Punkty 180.–245. prowadzą koszt poziomu gładko od krzywej z 0.8.10 do dawnego kosztu 250. poziomu. Do 296. poziomu przyrost kosztu z poziomu na poziom stale rośnie.
+4. **Załamanie przy 300. poziomie zostaje.** Dawna krzywa od 300. poziomu rosła wolniej (koszt poziomu dalej rośnie, tylko mniej z poziomu na poziom), więc przy 297.–306. poziomie przyrost na chwilę maleje. Nie ma tam skoku ani spadku kosztu, a autor chciał, żeby od 250. było jak dotąd, więc zostawiłem to bez zmian.
+5. **Omdlenie od 250. poziomu** zabiera ćwierć XP poziomu (`hunt.lateFaint`), jak przed 0.8.10, gdy brało połowę poziomu liczonego bez podwojenia od 250. (0.5.52). Połowa dawnego kosztu byłaby dwa razy większą karą niż przed 0.8.10. Poniżej 250. poziomu dalej połowa (`hunt.faintXpPenalty`).
+6. **Postacie w grze** zachowują poziom i XP. Kto w 0.8.10–0.8.11 szybciej przeszedł poziomy od 250., zostaje przy nich, a XP nie wraca ani nie przepada: od teraz kolejne poziomy kosztują jak przed 0.8.10, a pasek pokazuje, ile z nowego kosztu już jest. Poziom ekwipunku i pancerz stworów (`gearLevel`) bez zmian względem 0.8.10.
+7. **Testy:** `test/engine.test.js` (250. poziom około 78 godzin, od 250. do 499. jak przed 0.8.10 z dokładnością do 0,7%, dojście do 250. o 5–12% dłuższe niż przed 0.8.10, od 250. do 500. tyle samo godzin z dokładnością do 0,2%, przyrost rośnie do 296. poziomu) i `test/gift-codes.test.js` (kara za omdlenie od 250. jak przed 0.8.10).
+
+## Jednoręki bandyta oddaje około 88 złota ze 100 (#470, 18.12.2026, od 0.8.12)
+
+Autor (18.12.2026): „jednoręki bandyta jednak za mało oddaje, powinno być z 0,88 z każdej sztuki złota”.
+
+1. Wyższe wygrane za trzy takie same stwory na linii (`bandit.pays` w `data/settlement.json`): Szczur ×6 (dotąd ×5), Lis ×8 (×7), Jeleń ×11 (×10), Strzyga ×23 (×20), Bazyliszek ×46 (×40), Złotogrzywy ×85 (×75), Żmij ×300 (×250).
+2. Szansa na wygraną bez zmian (4,1% obrotów, bębny te same). Zwrot to 87,9% postawionego złota (dotąd 77%), policzony dokładnie ze wszystkich układów bębnów (`banditReturn` w `src/engine/bandit.js`).
+3. **Testy:** `test/bandit.test.js` (wygrane, zwrot między 87,5% a 88,5%).
+
+## Arena: Hymn Proroka co 8 ruchów (#465, 18.12.2026, od 0.8.12)
+
+Autor (18.12.2026): „osłab jeszcze Proroka troche, bo 73% to wciaz dużo”.
+
+1. Hymn Proroka rusza co 8 ruchów zamiast co 7 (`cooldown` w `data/evolutions.json`). Trwa 5 ruchów, więc w długiej walce drużyna gra bez niego 3 ruchy z każdych 8. Leczenie i wzmocnienie ciosów zostają.
+2. W powtórce „Arena w liczbach” z 0.8.11 (#460) odmiana co 8 ruchów dawała Prorokowi 60% wygranych w parach i 61% w puli (co 7 ruchów: 64% i 68%). Wynik 73% z rywalami swojego poziomu liczył tylko 4 postacie, więc ważniejsze są pary i pula.
+3. Wyprawy bez zmian: walka na wyprawie kończy się, zanim hymn wygaśnie, więc rusza w niej raz.
+
+## Rozbiórka całej rzadkości naraz (#472, 18.12.2026, od 0.8.12)
+
+Autor (18.12.2026, ze zgłoszeniem gracza: „Brak możliwości rozbioru całej grupy rzadkości przedmiotów naraz, tak jak jest ze sprzedażą”): „Trzeba dodać rozbiórkę całej kategorii rzadkości przedmiotów”.
+
+1. Okno „Rozbierz kilka” (z Plecaka i przy Stole rozbiórki) ma rząd „Cała rzadkość:” z przyciskiem dla każdej rzadkości wśród przedmiotów, które stół teraz przyjmie, z liczbą sztuk, np. „Pospolite (12)”, w kolorze rzadkości. Dotknięcie zaznacza wszystkie przedmioty tej rzadkości, a gdy wszystkie są już zaznaczone, odznacza je. Pozostałe zaznaczenia zostają.
+2. Jak „Zaznacz wszystko”: ulubionych nie zaznacza. Rząd jest tylko przy co najmniej dwóch rzadkościach, bo przy jednej robi to „Zaznacz wszystko”.
+3. Rozbiórka dalej idzie dopiero po „Rozbierz”, z podsumowaniem, co zrobi stół.
+4. To drobna zmiana w istniejącym oknie, więc idzie bez makiet. Wygląd sprawdziłem na zrzutach z telefonu (390 px) i komputera (1366 px).
+
 ## Tablica zleceń: wszystkie Profesje i ikony (#459, 18.12.2026, od 0.8.11)
 
 Autor (18.12.2026): „Do tego zlecenia na tablicy zlecen musza tez obejmować inne Profesje jak Gotowanie czy Rybołówstwo bo sie powtarzaja mocno te zlecenia, niech też przy każdym zleceniu będzie ikona danego przedmiotu który jest oczekiwany”.
@@ -3427,6 +3479,7 @@ Autor (18.12.2026): „Gracz skarży się na zbyt silne leczenie. Sprawdź po os
    - Szersza propozycja z symulacji (osłabienie także Świętego światła i wskrzeszenia Świętego, Aury życia Cudotwórcy oraz obronnych umiejętności Bastionu i Kolosa) dawała Prorokowi podobne 73% / 64% / 68%, ale spychała Świętego do 27% i Cudotwórcę do 33% z rywalami swojego poziomu, więc odpadła.
 4. **Wyprawy bez zmian:** walka na wyprawie kończy się, zanim hymn wygaśnie, więc rusza w niej raz, jak dotąd (`tools/class-balance-sim.mjs`, 200. i 250. poziom: te same liczby co przy 5 ruchach). Przerwa w hymnie zdarza się tylko w długich walkach.
 5. **Formy z przewagą bez leczenia zostają na razie bez zmian** i są do obserwacji w kolejnych powtórkach: Strażnik 71%, Wielki Inkwizytor 70% i Arkanista 70% z rywalami swojego poziomu (Prorok przed zmianą 82%, najwięcej ze wszystkich form z co najmniej 3 postaciami). Najsłabsze: Mistrz Łuku 17%, Barbarzyńca 25%.
+6. Od 0.8.12 hymn rusza co 8 ruchów (#465).
 
 ## Kafelki kroków w Warsztacie i u Jubilera na środku (#464, 18.12.2026, od 0.8.11)
 
@@ -3465,6 +3518,7 @@ Autor: „Do tego z tego co wiem są jakieś hardcapy pozakładane że krzywa wz
 7. **Nagrody się nie zmieniają.** Doświadczenie za godzinę wypraw i pracy liczy się jak dotąd (`xpPerHour`). Nagrody liczone jako część poziomu (np. trening w Warowni) dalej dają tę samą część poziomu. Poziom ekwipunku i pancerz stworów liczą się z tych samych godzin na poziom (`gearLevel`) i zmieniają się tylko na 13. i 20. poziomie, o jeden poziom ekwipunku w dół.
 8. **Postacie w grze** zachowują poziom i zebrane XP. Kto ma na swoim poziomie już więcej XP, niż ten poziom teraz wymaga (głównie w okolicy 250.–330. poziomu), awansuje przy najbliższym zdobytym doświadczeniu (`gainXp`), a pasek do tego czasu stoi na 100%.
 9. **Testy ewolucji** (druga, czwarta i piąta ewolucja, przywołańcy Druida) liczą się na dawnej krzywej (`test/helpers/curve-before.js`), bo ich walki dobrano do niej. Ta kopia dawnej krzywej daje dokładnie dawne XP na wszystkich 499 poziomach.
+10. **Poprawka w 0.8.12 (#471):** zachowanie łącznego czasu (punkt 3) było błędem, bo poziomy od 250. zrobiły się łatwiejsze. Od 0.8.12 kosztują znowu tyle co przed 0.8.10, a dojście do 250. jest wolniejsze.
 
 ## Skrzynie Podboju: więcej ziół, ryb, plonów i kruszców, tylko odkrytych (#463, 18.12.2026, od 0.8.10)
 

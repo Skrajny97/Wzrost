@@ -348,16 +348,16 @@
       "mythicChance": 0.1
     },
     "bandit": {
-      "$comment": "Jednoręki bandyta (#350; autor, 15.12.2026: „Stwórzmy też jednorękiego bandytę w Salonie Gier, na którym zamiast ikonek warzyw i owoców czy czegokolwiek będą wizerunki stworów z typowymi zasadami dla jednorękiego bandyty i względnie niską szansą na wygraną z możliwością gry wyłącznie złotem i do wygrania odpowiednio skalowanymi nagrodami złota w zależności od stawki i ustawienia jednorękiego bandyty”; zasady w src/engine/bandit.js). Trzy bębny (reels), każdy z 40 miejscami i tymi samymi wizerunkami w innej kolejności, stają każdy w losowym miejscu; okno pokazuje po trzy wizerunki bębna. Ustawienie to liczba linii (lineChoices): środkowy rząd, potem górny i dolny, potem dwie przekątne (lines: rząd na każdym bębnie, 0 to górny). Stawka na linię (stakes) do złota z godziny wypraw na poziomie postaci, zawsze co najmniej pierwsza. Trzy takie same wizerunki na linii zgarniają pays razy stawkę linii; wild (Żmij) zastępuje każdy, a trzy wildy to jego własna, najwyższa wygrana. Linia wygrywa średnio w 4,14% zakręceń (mniej więcej raz na 24) i oddaje średnio 76,9% stawki (autor, 17.12.2026: „musi mniej dawać, bo się za często wygrywa”; wcześniej 36 miejsc z dwoma Żmijami na bębnie: 7,03% i 88,5%, a przy ocenie 1863 32 miejsca: 7,95% i 91,8%). bigWin: wygrana co najmniej tyle razy większa od całej stawki to „wielka wygrana” na ekranie.",
+      "$comment": "Jednoręki bandyta (#350; autor, 15.12.2026: „Stwórzmy też jednorękiego bandytę w Salonie Gier, na którym zamiast ikonek warzyw i owoców czy czegokolwiek będą wizerunki stworów z typowymi zasadami dla jednorękiego bandyty i względnie niską szansą na wygraną z możliwością gry wyłącznie złotem i do wygrania odpowiednio skalowanymi nagrodami złota w zależności od stawki i ustawienia jednorękiego bandyty”; zasady w src/engine/bandit.js). Trzy bębny (reels), każdy z 40 miejscami i tymi samymi wizerunkami w innej kolejności, stają każdy w losowym miejscu; okno pokazuje po trzy wizerunki bębna. Ustawienie to liczba linii (lineChoices): środkowy rząd, potem górny i dolny, potem dwie przekątne (lines: rząd na każdym bębnie, 0 to górny). Stawka na linię (stakes) do złota z godziny wypraw na poziomie postaci, zawsze co najmniej pierwsza. Trzy takie same wizerunki na linii zgarniają pays razy stawkę linii; wild (Żmij) zastępuje każdy, a trzy wildy to jego własna, najwyższa wygrana. Linia wygrywa średnio w 4,14% zakręceń (mniej więcej raz na 24; autor, 17.12.2026: „musi mniej dawać, bo się za często wygrywa”) i oddaje średnio 87,9% stawki (#470, autor, 18.12.2026: „jednoręki bandyta jednak za mało oddaje, powinno być z 0,88 z każdej sztuki złota”; od 0.7.98 do #470 76,9%, wcześniej 36 miejsc z dwoma Żmijami na bębnie: 7,03% i 88,5%, a przy ocenie 1863 32 miejsca: 7,95% i 91,8%). bigWin: wygrana co najmniej tyle razy większa od całej stawki to „wielka wygrana” na ekranie.",
       "name": "Jednoręki bandyta",
       "symbols": [
-        { "monster": "giant-rat", "pays": 5 },
-        { "monster": "fox", "pays": 7 },
-        { "monster": "stag", "pays": 10 },
-        { "monster": "strzyga", "pays": 20 },
-        { "monster": "basilisk", "pays": 40 },
-        { "monster": "goldmane", "pays": 75 },
-        { "monster": "zmij", "pays": 250, "wild": true }
+        { "monster": "giant-rat", "pays": 6 },
+        { "monster": "fox", "pays": 8 },
+        { "monster": "stag", "pays": 11 },
+        { "monster": "strzyga", "pays": 23 },
+        { "monster": "basilisk", "pays": 46 },
+        { "monster": "goldmane", "pays": 85 },
+        { "monster": "zmij", "pays": 300, "wild": true }
       ],
       "reels": [
         ["giant-rat", "basilisk", "strzyga", "fox", "basilisk", "giant-rat", "stag", "fox", "stag", "basilisk", "goldmane", "stag", "giant-rat", "fox", "stag", "basilisk", "fox", "giant-rat", "goldmane", "fox", "giant-rat", "strzyga", "zmij", "strzyga", "fox", "strzyga", "stag", "giant-rat", "fox", "strzyga", "basilisk", "goldmane", "giant-rat", "stag", "goldmane", "strzyga", "giant-rat", "goldmane", "basilisk", "stag"],

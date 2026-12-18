@@ -22,10 +22,13 @@
 // wild's own prize, the highest. A winning line takes its creature's
 // `pays` times the stake per line, and all of a spin's winning lines add
 // up. On average a line gives back less than it takes (banditReturn: about
-// 77 gold of every 100) and wins about once in 24 spins (banditHitChance;
-// 1863, the author: „Troszkę słabiej jeszcze niech wygrywa”, and #441 on
-// 17.12.2026: „musi mniej dawać, bo się za często wygrywa”, so since 0.7.98
-// each reel has 40 places and one Żmij, no longer 36 and two).
+// 88 gold of every 100 since #470, the author, 18.12.2026: „jednoręki
+// bandyta jednak za mało oddaje, powinno być z 0,88 z każdej sztuki
+// złota”; 77 from 0.7.98) and wins about once in 24 spins
+// (banditHitChance; 1863, the author: „Troszkę słabiej jeszcze niech
+// wygrywa”, and #441 on 17.12.2026: „musi mniej dawać, bo się za często
+// wygrywa”, so since 0.7.98 each reel has 40 places and one Żmij, no
+// longer 36 and two).
 
 import { exploringHourGold } from './pvp-arena.js';
 import { createRng } from './rng.js';
