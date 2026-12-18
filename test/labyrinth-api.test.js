@@ -573,6 +573,47 @@ describe('the Rdzeń through the API', () => {
     assert.deepEqual((await call('GET', '/api/core', { cookie })).data.core.absorbed[0], absorbed);
   });
 
+  test('the Synteza (#422): Artefakty of one rarity by threes, each three into a random one of the next rarity, with half of the Odłamki spent on them back; never of two rarities, not by threes, nor of the top one', async () => {
+    await set(`core = '{"open":true,"shards":5}'`);
+    const common = { ...medium, rarity: 'common' };
+    const commons = [];
+    for (let index = 0; index < 6; index += 1) commons.push(await store(index === 0 ? { ...common, upgrade: 2, spent: 5 } : common));
+    const rare = await store(medium);
+    const divines = [await store({ ...medium, rarity: 'divine' }), await store({ ...medium, rarity: 'divine' }), await store({ ...medium, rarity: 'divine' })];
+    const view = (await call('GET', '/api/core', { cookie })).data.core;
+    assert.deepEqual(
+      [...new Set(view.stored.map((artifact) => `${artifact.rarity}>${artifact.nextRarity}`))],
+      ['common>rare', 'rare>unique', 'divine>null'],
+    );
+    // Not by threes, of two rarities, of the top one, twice the same, none.
+    const refused = async (ids) => (await post('/api/core/synthesize', { ids })).data.error.code;
+    assert.equal(await refused(commons.slice(0, 2)), 'synthesis_count');
+    assert.equal(await refused([commons[0], commons[1], rare]), 'synthesis_rarity');
+    assert.equal(await refused(divines), 'synthesis_top');
+    assert.equal(await refused([commons[0], commons[0], commons[1]]), 'invalid_artifact');
+    assert.equal(await refused([]), 'invalid_artifact');
+    assert.equal(await refused([commons[0], commons[1], 999999]), 'artifact_not_found');
+    // Six commons: two new rare ones, the last of the Skrytka; 2 of the 5
+    // Odłamki spent on the upgraded one come back.
+    const done = await post('/api/core/synthesize', { ids: commons });
+    assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
+    assert.equal(done.data.made.length, 2);
+    assert.equal(done.data.shards, 2);
+    assert.equal(done.data.core.shards, 7);
+    const made = done.data.core.stored.filter((artifact) => done.data.made.includes(artifact.id));
+    assert.deepEqual(made.map((artifact) => artifact.rarity), ['rare', 'rare']);
+    assert.ok(made.every((artifact) => artifact.upgrade === 0 && artifact.traits.length > 0));
+    assert.deepEqual(
+      done.data.core.stored.map((artifact) => artifact.rarity).sort(),
+      ['divine', 'divine', 'divine', 'rare', 'rare', 'rare'],
+    );
+    const rows = (await (await db()).prepare('SELECT COUNT(*) AS n FROM core_artifacts WHERE character_id = ?').bind(characterId).first()).n;
+    assert.equal(rows, 6);
+    // Gone: the same ones again are not there.
+    assert.equal(await refused(commons.slice(0, 3)), 'artifact_not_found');
+    assert.equal((await coreRow()).shards, 7);
+  });
+
   test('the Rdzeń waits for the character back from an exploration; the Skrytka does not', async () => {
     await set(`core = '{"open":true,"shards":20}'`);
     const id = await store(medium);

@@ -29027,6 +29027,175 @@ button.core-socket:focus-visible {
   }
 }
 
+/* The Synteza (#422, screens/core.js) over the Skrytka: "Synteza" under
+   its title; then the rarities to choose from in their colours, what three
+   of one make, the Artefakty as the bag's tiles, the sockets each takes in
+   its corner and under it a bar of how high in its rarity's range it was
+   rolled, and the bar of the bag's sale at the bottom with "Połącz". */
+.core-synthesis-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.core-synthesis-entry .button {
+  flex: none;
+  width: auto;
+}
+
+.core-synthesis-entry p {
+  flex: 1 1 160px;
+  min-width: 0;
+  margin: 0;
+}
+
+.core-synthesis-rarities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(30%, 96px), 1fr));
+  gap: 6px;
+}
+
+.core-synthesis-rarity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 1px solid var(--system-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--rarity, var(--text));
+  font-family: var(--font-system);
+  font-size: clamp(11px, 3.4vw, 13px);
+  font-weight: 600;
+}
+
+.core-synthesis-rarity[aria-pressed='true'] {
+  border-color: var(--rarity, var(--system));
+  background: color-mix(in srgb, var(--rarity, var(--system)) 16%, transparent);
+  box-shadow: inset 0 -2px 0 var(--rarity, var(--system));
+}
+
+.core-synthesis-rarity-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.core-synthesis-rarity-count {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.core-synthesis-way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 10px;
+  margin: 2px 0;
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.core-synthesis-arrow {
+  color: var(--system-text);
+}
+
+/* In the bar, under how many are marked: what they make. */
+.core-synthesis-gain {
+  margin: 0;
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.core-synthesis-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.core-synthesis-tools:empty,
+.core-synthesis-note,
+.core-synthesis-hint {
+  margin: 0;
+}
+
+.core-synthesis-tools:empty {
+  display: none;
+}
+
+.core-synthesis-grid {
+  row-gap: 14px;
+  margin-bottom: 4px;
+}
+
+.core-synthesis-cell {
+  display: grid;
+  gap: 7px;
+}
+
+.core-synthesis-tile .labyrinth-art {
+  margin-top: 4px;
+}
+
+.core-synthesis-sockets {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: flex;
+  gap: 2px;
+}
+
+.core-synthesis-socket {
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--bg-deep);
+  background: var(--system);
+  transform: rotate(45deg);
+}
+
+.core-synthesis-roll {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.core-synthesis-made {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.core-synthesis-made li {
+  display: grid;
+  gap: 4px;
+}
+
+.core-synthesis-traits {
+  padding-left: 42px;
+  overflow-wrap: anywhere;
+}
+
+.core-synthesis-roll::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--roll, 0%);
+  min-width: 2px;
+  background: var(--rarity, var(--system));
+}
+
 .core-resonance-list,
 .core-effect-list,
 .core-artifacts,

@@ -150,6 +150,7 @@
     "upgrade": { "max": 10, "bonus": 0.1, "costs": [2, 3, 4, 6, 8, 11, 15, 20, 26, 34] },
     "break": { "common": 1, "rare": 2, "unique": 3, "epic": 5, "legendary": 8, "mythic": 12, "divine": 18 },
     "dissolveRefund": 0.5,
+    "synthesis": { "count": 3, "most": 30 },
     "tower": { "level": "third" },
     "texts": {
       "name": ["{size} {name}"],

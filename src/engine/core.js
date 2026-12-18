@@ -444,6 +444,68 @@ export function breakShards(artifact, content) {
   return each * artifactSize(artifact.size, content).sockets + dissolveShards(artifact, content);
 }
 
+// The Synteza (#422; the author, 17.12.2026: „Zróbmy też w Rdzeniu opcję
+// Syntezy - łączenie jakiejś ilości (np. 3, czy ile tam sensownie by było
+// musisz pomyśleć) jednej rzadkości artefaktów w nową rzadkość. Mogłyby być
+// różnego typu ale wyższa rzadkość też byłaby losowa”): Artefakty of the
+// Skrytka of one rarity, of any size and element, by threes
+// (core.synthesis.count), each three into one new Artefakt of the next
+// rarity, made as one from the Labirynt is (makeArtifact: its size,
+// element, traits, ability and place in the range drawn anew). Three a
+// step: on the Labirynt's hardest level each rarity from the epic on drops
+// two to three and a third times as often as the next, so the Synteza
+// never makes the rarer ones much faster than the Labirynt gives them.
+// Half of the Odłamki spent on upgrading those combined come back, as on
+// breaking or dissolving them. The top rarity has no next.
+
+// The rarity a Synteza of Artefakty of `rarityId` makes: the next of the
+// game's rarities with a range in the Rdzeń (core.ranges), or null.
+/**
+ * @param {string} rarityId
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function synthesisRarity(rarityId, content) {
+  /** @type {string[]} */
+  const order = content.rarities.map((/** @type {{ id: string }} */ rarity) => rarity.id).filter((/** @type {string} */ id) => Boolean(rules(content).ranges?.[id]));
+  const at = order.indexOf(rarityId);
+  return at >= 0 && at + 1 < order.length ? order[at + 1] : null;
+}
+
+// Why Artefakty cannot be combined, or null: none or not by threes
+// (`count`), more than the most at once (`most`), of more than one rarity
+// (`rarity`) or of the top one (`top`).
+/**
+ * @param {Artifact[]} artifacts
+ * @param {Content} content
+ * @returns {'count' | 'most' | 'rarity' | 'top' | null}
+ */
+export function synthesisBlock(artifacts, content) {
+  const { count, most } = rules(content).synthesis;
+  if (artifacts.length === 0 || artifacts.length % count !== 0) return 'count';
+  if (artifacts.length > most) return 'most';
+  const { rarity } = artifacts[0];
+  if (artifacts.some((one) => one.rarity !== rarity)) return 'rarity';
+  if (!synthesisRarity(rarity, content)) return 'top';
+  return null;
+}
+
+// The Synteza of Artefakty: a new Artefakt of the next rarity for each
+// three of them, and the Odłamki that come back; null where it cannot be
+// (synthesisBlock).
+/**
+ * @param {Artifact[]} artifacts
+ * @param {Rng} rng
+ * @param {Content} content
+ * @returns {{ artifacts: Artifact[], shards: number } | null}
+ */
+export function synthesize(artifacts, rng, content) {
+  if (synthesisBlock(artifacts, content)) return null;
+  const next = /** @type {string} */ (synthesisRarity(artifacts[0].rarity, content));
+  const made = Array.from({ length: artifacts.length / rules(content).synthesis.count }, () => makeArtifact({ [next]: 1 }, rng, content));
+  return { artifacts: made, shards: artifacts.reduce((sum, artifact) => sum + dissolveShards(artifact, content), 0) };
+}
+
 // Whether an Artefakt kept by a character is one the game knows (its
 // element, size, rarity and traits in the data), so a row from a day the
 // data had others does nothing.
@@ -560,6 +622,11 @@ export function artifactView(artifact, content, gemBonus = 0, classId = null) {
       : null,
     gem: gemBonus,
     upgrade: artifact.upgrade ?? 0,
+    // Its place in its rarity's range (0 the bottom, 1 the top), by which
+    // the Synteza marks the weakest first.
+    roll: artifactRoll(artifact),
+    // The rarity a Synteza of it makes (#422), none at the top.
+    nextRarity: synthesisRarity(artifact.rarity, content),
     maxUpgrade: rules(content).upgrade.max,
     nextCost: artifactUpgradeCost(artifact, content),
     breakShards: breakShards(artifact, content),

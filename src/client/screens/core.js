@@ -24,6 +24,7 @@ import { t } from '../i18n.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, systemLink, systemPanel, toast, withButton } from '../ui.js';
 import { detailsFold, powerChange } from '../power.js';
+import { playSound } from '../sound.js';
 import { sortButtons } from './character.js';
 import { lockedScreen } from './locked.js';
 import { artifactPlaceholder } from '../labyrinth.js';
@@ -131,6 +132,11 @@ export function mountCore(container, options) {
   if (!isUnlocked('core')) return lockedScreen('core', 'Rdzeń')(container, options);
   let view = null;
   let gone = false;
+  // The Synteza (#422) while it is open over the Skrytka: the rarity shown
+  // and the ids of the Artefakty marked; null while the Skrytka shows its
+  // list. The Skrytka's card draws itself anew (redrawStash).
+  let synthesis = null;
+  let redrawStash = null;
 
   const heading = () => h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Rdzeń') }));
 
@@ -395,10 +401,18 @@ export function mountCore(container, options) {
     const card = h('section', { class: `card core-list${absorbed ? '' : ' core-list--stash'}`, 'aria-label': title });
     const ofSize = (tab) => (tab.id === 'all' ? artifacts : artifacts.filter((artifact) => artifact.size === tab.id));
     function draw() {
+      if (!absorbed) redrawStash = draw;
+      if (!absorbed && synthesis && view.synthesis) {
+        card.classList.add('core-synthesis');
+        fill(card, synthesisParts());
+        return;
+      }
+      card.classList.remove('core-synthesis');
       if (simple) {
         fill(
           card,
           h('h2', { class: 'section-title', text: artifacts.length > 0 ? `${title} (${formatNumber(artifacts.length)})` : title }),
+          !absorbed && synthesisEntry(artifacts),
           artifacts.length === 0
             ? h('p', { class: 'muted', text: empty })
             : h('ul', { class: 'core-artifacts' }, [...artifacts].sort((a, b) => b.power - a.power).map((artifact) => artifactCard(artifact, absorbed))),
@@ -447,6 +461,7 @@ export function mountCore(container, options) {
       fill(
         card,
         h('h2', { class: 'section-title', text: artifacts.length > 0 ? `${title} (${formatNumber(artifacts.length)})` : title }),
+        !absorbed && synthesisEntry(artifacts),
         tabs,
         sorting,
         artifacts.length === 0
@@ -458,6 +473,266 @@ export function mountCore(container, options) {
     }
     draw();
     return card;
+  }
+
+  // The Synteza (#422; the author, 17.12.2026: „Zróbmy też w Rdzeniu opcję
+  // Syntezy - łączenie jakiejś ilości (np. 3, czy ile tam sensownie by było
+  // musisz pomyśleć) jednej rzadkości artefaktów w nową rzadkość”): over the
+  // Skrytka, its Artefakty of one rarity as tiles, the weakest first, marked
+  // with a tap as in "Rozbierz kilka", and a bar at the bottom with what
+  // they make, "Zakończ" and "Połącz"; the new ones in a sheet after.
+
+  // The Skrytka's Artefakty a Synteza takes, by rarity, in the game's order
+  // of rarities (not those of the top one).
+  function synthesisGroups(artifacts) {
+    return state.content.rarities
+      .map((rarity) => ({ rarity, artifacts: artifacts.filter((artifact) => artifact.rarity === rarity.id && artifact.nextRarity) }))
+      .filter((group) => group.artifacts.length > 0);
+  }
+
+  // "Synteza" under the Skrytka's title, once a rarity has enough Artefakty
+  // for it, and before that what it needs.
+  function synthesisEntry(artifacts) {
+    if (!view.synthesis) return null;
+    const { count } = view.synthesis;
+    const groups = synthesisGroups(artifacts);
+    if (groups.length === 0) return null;
+    const ready = groups.filter((group) => group.artifacts.length >= count);
+    const needed = countOf(count, 'Artefakt', 'Artefakty', 'Artefaktów');
+    return h(
+      'div',
+      { class: 'core-synthesis-entry' },
+      h('button', {
+        type: 'button',
+        class: 'button button--system button--small',
+        disabled: ready.length === 0,
+        text: t('Synteza'),
+        onClick: () => {
+          synthesis = { rarity: ready[0].rarity.id, chosen: new Set() };
+          redrawStash?.();
+          container.querySelector('.core-synthesis')?.scrollIntoView?.({ block: 'start' });
+        },
+      }),
+      h('p', {
+        class: 'muted small',
+        text: ready.length > 0 ? t('Połącz po {needed} jednej rzadkości w jeden rzadszy.', { needed }) : t('Zbierz {needed} jednej rzadkości, a w Syntezie połączysz je w jeden rzadszy.', { needed }),
+      }),
+    );
+  }
+
+  // The weakest first: by the Moc it would add in the simplified mode, else
+  // the smallest, the least upgraded and the lowest in its rarity's range.
+  function weakestFirst(artifacts) {
+    const weakness = (artifact) => (view.power ? [artifact.power ?? 0] : [artifact.sockets, artifact.upgrade, artifact.roll ?? 0]);
+    return [...artifacts].sort((a, b) => {
+      const [x, y] = [weakness(a), weakness(b)];
+      const at = x.findIndex((value, index) => value !== y[index]);
+      return at < 0 ? a.id - b.id : x[at] - y[at];
+    });
+  }
+
+  // The Synteza over the Skrytka: the rarities to choose from, what three
+  // of the chosen one make, "Zaznacz najsłabsze", the tiles, and the bar.
+  function synthesisParts() {
+    const { count, most } = view.synthesis;
+    const groups = synthesisGroups(view.stored);
+    const group = groups.find((one) => one.rarity.id === synthesis.rarity) ?? groups[0];
+    const close = (small) =>
+      h('button', {
+        type: 'button',
+        class: small ? 'button button--world button--small' : 'button button--world',
+        text: t('Zakończ'),
+        onClick: () => {
+          synthesis = null;
+          redrawStash?.();
+        },
+      });
+    if (!group) {
+      return [h('h2', { class: 'section-title', text: t('Synteza') }), h('p', { class: 'muted', text: t('W Skrytce nie ma już Artefaktów do połączenia.') }), close(false)];
+    }
+    synthesis.rarity = group.rarity.id;
+    const next = state.content.rarities.find((rarity) => rarity.id === group.artifacts[0].nextRarity);
+    const sorted = weakestFirst(group.artifacts);
+    const chosen = sorted.filter((artifact) => synthesis.chosen.has(artifact.id));
+    synthesis.chosen = new Set(chosen.map((artifact) => artifact.id));
+    const made = Math.floor(chosen.length / count);
+    const shards = chosen.reduce((sum, artifact) => sum + (artifact.dissolveShards ?? 0), 0);
+    const weakest = Math.floor(Math.min(sorted.length, most) / count) * count;
+    const ready = chosen.length > 0 && chosen.length % count === 0 && chosen.length <= most;
+    const redraw = () => redrawStash?.();
+    const plural = (rarity) => {
+      const words = rarity.forms?.pl ?? rarity.name;
+      return words.charAt(0).toUpperCase() + words.slice(1);
+    };
+    const gain = ready
+      ? [t('Dostaniesz: {made} × Artefakt {rarity}', { made: formatNumber(made), rarity: next.forms?.m ?? next.name }), shards > 0 && t('Odłamki: +{shards}', { shards: formatNumber(shards) })]
+          .filter(Boolean)
+          // The dot stays at the end of a line, not at the start of the next.
+          .join('\u00a0· ')
+      : null;
+    const hint =
+      chosen.length > most
+        ? t('Naraz połączysz najwyżej {most}.', { most: formatNumber(most) })
+        : chosen.length % count !== 0
+          ? t('Łączysz po {count}: zaznacz jeszcze {missing}.', { count, missing: count - (chosen.length % count) })
+          : null;
+    // A tile as the bag's, with the sockets the Artefakt takes in its corner
+    // and under it the bar of its roll in its rarity's range.
+    const tile = (artifact) => {
+      const marked = synthesis.chosen.has(artifact.id);
+      const sockets = Array.from({ length: artifact.sockets }, () => h('span', { class: 'core-synthesis-socket' }));
+      const button = h(
+        'button',
+        {
+          type: 'button',
+          class: 'slot slot--bag salvage-pick core-synthesis-tile',
+          vars: { '--rarity': artifact.rarityColor },
+          'aria-pressed': String(marked),
+          'aria-label': [artifact.upgrade > 0 ? `${artifact.name} +${artifact.upgrade}` : artifact.name, artifact.sizeName, ...artifact.traits.map((trait) => trait.text)].join(', '),
+          onClick: () => {
+            if (marked) synthesis.chosen.delete(artifact.id);
+            else synthesis.chosen.add(artifact.id);
+            redraw();
+          },
+        },
+        labyrinthArt(`artifact-${artifact.element}`, ART, artifactPlaceholder(artifact.color)),
+        artifact.upgrade > 0 && h('span', { class: 'slot-level', text: `+${artifact.upgrade}` }),
+        h('span', { class: 'core-synthesis-sockets', 'aria-hidden': 'true' }, sockets),
+        h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
+      );
+      return h('li', { class: 'core-synthesis-cell' }, button, h('span', { class: 'core-synthesis-roll', vars: { '--rarity': artifact.rarityColor, '--roll': `${Math.round((artifact.roll ?? 0) * 100)}%` }, 'aria-hidden': 'true' }));
+    };
+    return [
+      h('h2', { class: 'section-title', text: t('Synteza') }),
+      h('p', {
+        class: 'muted',
+        text: t('Za każde {needed} jednej rzadkości dostaniesz 1 losowy Artefakt rzadkości wyższej. Żywioł, wielkość i cechy wylosują się na nowo.', {
+          needed: countOf(count, 'Artefakt', 'Artefakty', 'Artefaktów'),
+        }),
+      }),
+      groups.length > 1 &&
+        h(
+          'div',
+          { class: 'core-synthesis-rarities', role: 'group', 'aria-label': t('Rzadkość Artefaktów do Syntezy') },
+          groups.map((one) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'core-synthesis-rarity',
+                vars: { '--rarity': one.rarity.color },
+                'aria-pressed': String(one === group),
+                onClick: () => {
+                  synthesis = { rarity: one.rarity.id, chosen: new Set() };
+                  redraw();
+                },
+              },
+              h('span', { class: 'core-synthesis-rarity-name', text: plural(one.rarity) }),
+              h('span', { class: 'core-synthesis-rarity-count', text: formatNumber(one.artifacts.length) }),
+            ),
+          ),
+        ),
+      h(
+        'p',
+        { class: 'core-synthesis-way' },
+        h('span', { class: 'item-name', vars: { '--rarity': group.rarity.color }, text: `${count} × ${group.rarity.forms?.m ?? group.rarity.name}` }),
+        h('span', { class: 'core-synthesis-arrow', 'aria-hidden': 'true', text: '→' }),
+        h('span', { class: 'item-name', vars: { '--rarity': next.color }, text: `1 × ${next.forms?.m ?? next.name}` }),
+      ),
+      h(
+        'div',
+        { class: 'core-synthesis-tools' },
+        weakest >= count &&
+          h('button', {
+            type: 'button',
+            class: 'link-button',
+            text: t('Zaznacz najsłabsze: {count}', { count: formatNumber(weakest) }),
+            onClick: () => {
+              synthesis.chosen = new Set(sorted.slice(0, weakest).map((artifact) => artifact.id));
+              redraw();
+            },
+          }),
+        chosen.length > 0 &&
+          h('button', {
+            type: 'button',
+            class: 'link-button',
+            text: t('Odznacz wszystkie'),
+            onClick: () => {
+              synthesis.chosen = new Set();
+              redraw();
+            },
+          }),
+      ),
+      group.artifacts.length < count && h('p', { class: 'muted small', text: t('Potrzebujesz co najmniej {count} Artefaktów tej rzadkości.', { count }) }),
+      h('p', { class: 'muted small core-synthesis-note', text: t('Najsłabsze są na początku. Pasek pod Artefaktem pokazuje, jak wysoko w zakresie swojej rzadkości wylosowały się jego wartości.') }),
+      h('ul', { class: 'bag-grid salvage-grid core-synthesis-grid' }, sorted.map(tile)),
+      h(
+        'div',
+        { class: 'sale-bar core-synthesis-bar' },
+        h('div', { class: 'sale-bar-head' }, h('p', { class: 'sale-bar-sum', role: 'status', text: t('Zaznaczone: {count}', { count: formatNumber(chosen.length) }) }), close(true)),
+        gain && h('p', { class: 'core-synthesis-gain', text: gain }),
+        hint && h('p', { class: 'muted small core-synthesis-hint', text: hint }),
+        h('button', {
+          type: 'button',
+          class: 'button button--system',
+          disabled: !ready,
+          text: ready ? t('Połącz zaznaczone ({count})', { count: formatNumber(chosen.length) }) : t('Połącz zaznaczone'),
+          onClick: (event) => combine(event.currentTarget, chosen, group, next, made, shards),
+        }),
+      ),
+    ];
+  }
+
+  // "Połącz": asked first, then the new Artefakty in a sheet, as the plan of
+  // "Wchłoń najlepsze" lists them, with their traits; the Synteza stays open
+  // for more, and the Skrytka has them for the rest.
+  async function combine(button, chosen, group, next, made, shards) {
+    const sure = await confirmAction({
+      title: t('Połączyć Artefakty?'),
+      text: [
+        t('Zaznaczone Artefakty ({count}) znikną na zawsze. W ich miejsce dostaniesz: {made} × losowy Artefakt {rarity}.', {
+          count: formatNumber(chosen.length),
+          made: formatNumber(made),
+          rarity: next.forms?.m ?? next.name,
+        }),
+        shards > 0 && t('Wróci połowa Odłamków włożonych w ich ulepszanie: {shards}.', { shards: formatNumber(shards) }),
+      ]
+        .filter(Boolean)
+        .join(' '),
+      confirmLabel: t('Połącz zaznaczone'),
+      danger: true,
+    });
+    if (!sure) return;
+    await withButton(button, async () => {
+      const result = await call('POST', '/api/core/synthesize', { ids: chosen.map((artifact) => artifact.id) });
+      view = result.core;
+      // On with the same rarity while it has enough for one more, else with
+      // the one just made, once there are enough of it (common, then rare…).
+      const left = synthesisGroups(view.stored);
+      const enough = (id) => (left.find((one) => one.rarity.id === id)?.artifacts.length ?? 0) >= view.synthesis.count;
+      synthesis = { rarity: enough(group.rarity.id) || !enough(next.id) ? group.rarity.id : next.id, chosen: new Set() };
+      show();
+      playSound('collect');
+      const fresh = view.stored.filter((artifact) => result.made.includes(artifact.id));
+      openSheet(
+        h('h2', { class: 'sheet-title', text: t('Synteza udana') }),
+        h('p', { class: 'sheet-text', text: fresh.length === 1 ? t('Nowy Artefakt czeka w Skrytce:') : t('Nowe Artefakty czekają w Skrytce:') }),
+        h(
+          'ul',
+          { class: 'item-list core-synthesis-made' },
+          fresh.map((artifact) =>
+            h(
+              'li',
+              {},
+              pickLine(artifact, artifact.name, t('{rarity} · {element} · gniazda: {sockets}', { rarity: artifact.rarityName, element: artifact.elementName, sockets: artifact.sockets })),
+              h('span', { class: 'small core-synthesis-traits', text: [...artifact.traits.map((trait) => trait.text), artifact.ability?.name].filter(Boolean).join(' · ') }),
+            ),
+          ),
+        ),
+        result.shards > 0 && h('p', { class: 'muted small core-sheet-shards', text: t('Wróciło Odłamków: {shards}. Masz ich teraz: {count}.', { shards: formatNumber(result.shards), count: formatNumber(view.shards) }) }),
+        h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
+      );
+    });
   }
 
   // An absorbed Artefakt's sheet: its card as the Skrytka's are, with

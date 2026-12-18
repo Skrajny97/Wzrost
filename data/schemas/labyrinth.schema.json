@@ -228,7 +228,7 @@
     "core": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sockets", "sizes", "traits", "elements", "abilities", "resonance", "ranges", "upgrade", "break", "dissolveRefund", "tower", "texts"],
+      "required": ["sockets", "sizes", "traits", "elements", "abilities", "resonance", "ranges", "upgrade", "break", "dissolveRefund", "synthesis", "tower", "texts"],
       "properties": {
         "sockets": {
           "type": "object",
@@ -338,6 +338,16 @@
         },
         "break": { "$ref": "#/definitions/weights", "description": "Odłamki z rozbicia za każde gniazdo Artefaktu, po rzadkości." },
         "dissolveRefund": { "$ref": "#/definitions/share" },
+        "synthesis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "most"],
+          "description": "Synteza (#422): ile Artefaktów jednej rzadkości daje jeden losowy Artefakt kolejnej rzadkości (count) i ile najwięcej łączy się naraz (most).",
+          "properties": {
+            "count": { "type": "integer", "minimum": 2 },
+            "most": { "type": "integer", "minimum": 2 }
+          }
+        },
         "tower": {
           "type": "object",
           "additionalProperties": false,

@@ -24,18 +24,22 @@ import {
   coreGemBonus,
   corePowers,
   coreSockets,
+  createRng,
   dissolveShards,
   freeSockets,
   gearKey,
   gemView,
   knownArtifact,
   resonanceView,
+  synthesisBlock,
+  synthesize,
   upgradedArtifact,
   withRoll,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { characterView, coreOf, engineCharacter, equippedItems, loadPlayer, requireNotExploring, requirePlayer, requireSimple, simpleOn } from './characters.js';
 import { content } from './content.js';
+import { toHex } from './encoding.js';
 import { labyrinthOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 
@@ -95,6 +99,8 @@ export function coreView(player, stored) {
     })),
     resonance: resonanceView(core.absorbed, content()),
     resonanceCounts: content().labyrinth.core.resonance.counts,
+    // The Synteza's numbers (#422): by how many, and the most at once.
+    synthesis: content().labyrinth.core.synthesis,
     effects: coreEffectLines(effects, content()),
     ...(powers && { power: { now: powers.now, core: powers.core } }),
   };
@@ -209,6 +215,55 @@ export async function breakArtifact(context) {
     db.prepare('DELETE FROM core_artifacts WHERE id = ? AND character_id = ?').bind(id, row.id),
     setCore(db, row, { ...core, shards: core.shards + breakShards(artifact, content()) }),
   ]);
+}
+
+// Why a Synteza cannot be, in the player's words (synthesisBlock).
+const SYNTHESIS_ERRORS = {
+  count: () => `Łączysz po ${content().labyrinth.core.synthesis.count} Artefakty jednej rzadkości.`,
+  most: () => `Naraz połączysz najwyżej ${content().labyrinth.core.synthesis.most} Artefaktów.`,
+  rarity: () => 'Połączysz tylko Artefakty jednej rzadkości.',
+  top: () => 'Artefaktów najwyższej rzadkości nie połączysz.',
+};
+
+// { ids }: the Synteza (#422): Artefakty of the Skrytka of one rarity, by
+// threes, each three into one new Artefakt of the next rarity (synthesize
+// in the engine, its draw from the server's seed), with half of the
+// Odłamki spent on upgrading them back. At any time, as breaking: the
+// Skrytka's Artefakty are not in the fights. The answer has the new ones'
+// ids (`made`), the last of the Skrytka.
+export async function synthesizeArtifacts(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireCore(row);
+  const body = await readJson(context.request);
+  const ids = Array.isArray(body.ids) ? body.ids : [];
+  if (ids.length === 0 || ids.some((id) => !Number.isSafeInteger(id) || id <= 0) || new Set(ids).size !== ids.length) {
+    throw new ApiError(400, 'invalid_artifact', 'Wybierz Artefakty.');
+  }
+  const db = context.env.DB;
+  const stored = await storedArtifacts(db, row.id);
+  const chosen = ids.map((id) => stored.find((one) => one.id === id));
+  if (chosen.some((one) => !one)) throw notFound();
+  const block = synthesisBlock(chosen, content());
+  if (block) throw new ApiError(409, `synthesis_${block}`, SYNTHESIS_ERRORS[block]());
+  const result = synthesize(chosen, createRng(toHex(crypto.getRandomValues(new Uint8Array(16)))), content());
+  const core = coreOf(row);
+  const marks = ids.map(() => '?').join(', ');
+  await atomically(db, [
+    sameVersion(db, row),
+    assertion(db, `(SELECT COUNT(*) FROM core_artifacts WHERE character_id = ? AND id IN (${marks})) = ?`, [row.id, ...ids, ids.length]),
+    db.prepare(`DELETE FROM core_artifacts WHERE character_id = ? AND id IN (${marks})`).bind(row.id, ...ids),
+    ...result.artifacts.map((artifact) => db.prepare('INSERT INTO core_artifacts (character_id, data, created_at) VALUES (?, ?, ?)').bind(row.id, artifactData(artifact), context.now)),
+    setCore(db, row, { ...core, shards: core.shards + result.shards }),
+  ]);
+  const after = await loadPlayer(db, session.userId);
+  const left = await storedArtifacts(db, after.row.id);
+  return json({
+    core: coreView(after, left),
+    made: left.slice(-result.artifacts.length).map((artifact) => artifact.id),
+    shards: result.shards,
+    character: characterView(after, context.now),
+  });
 }
 
 // „Wchłoń najlepsze” of the simplified mode (#341): the Artefakty of the
