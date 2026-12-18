@@ -188,7 +188,6 @@ describe('the Piekielna wyprawa in the engine', () => {
   // from a seed of its own, so the fights go the same and only the loot
   // tells the two apart.
   const even = { ...content, balance: { ...content.balance, challenge: { ...challenge, hell: { ...challenge.hell, damage: 1, hp: 1 } } } };
-  const withoutLate = (data) => ({ ...data, balance: { ...data.balance, rewards: { ...data.balance.rewards, lateRewards: { ...data.balance.rewards.lateRewards, fromClassLevel: Infinity } } } });
   // What `count` explorations of four hours bring: their fights and finds,
   // the chests among the finds and the pieces of materials.
   function loot(data, build, areaId, prefix, hard, count) {
@@ -205,7 +204,7 @@ describe('the Piekielna wyprawa in the engine', () => {
   }
 
   test('its finds hold a chest and its creatures leave materials half as often again', () => {
-    // Past the young levels' chests and before the late levels' part.
+    // Past the young levels' chests.
     const build = typicalCharacter('warrior', 100, content);
     const plain = loot(even, build, 'mossy-boulders', 'łupy', false, 200);
     const hellish = loot(even, build, 'mossy-boulders', 'łupy', 'hell', 200);
@@ -214,30 +213,6 @@ describe('the Piekielna wyprawa in the engine', () => {
     for (const kind of ['chests', 'pieces']) {
       const ratio = hellish[kind] / plain[kind];
       assert.ok(Math.abs(ratio - (1 + hell.drop)) < 0.15, `${kind}: ${plain[kind]} → ${hellish[kind]}`);
-    }
-  });
-
-  test('from the late levels on its gold, chests and materials are a part of what they would be, as on every exploration', () => {
-    const late = content.balance.rewards.lateRewards;
-    const old = typicalCharacter('warrior', late.fromClassLevel, content);
-    // One fight before any find: its gold that part, its XP all of it.
-    const setOut = (data) => simulateHunt({ ...old, hp: 99999, name: 'Mira', areaId: 'beaver-dams', minutes: 15, seed: 'późna', lootSeed: 'łup', hard: 'hell' }, data);
-    const halved = setOut(content);
-    const full = setOut(withoutLate(content));
-    assert.equal(halved.hell, true);
-    assert.equal(halved.entries[0].type, 'fight');
-    assert.equal(halved.fights[0].won, true);
-    assert.equal(halved.fights[0].xp, full.fights[0].xp);
-    assert.ok(full.fights[0].gold >= 50, `${full.fights[0].gold}`);
-    assert.ok(Math.abs(halved.fights[0].gold - full.fights[0].gold * late.factor) <= 1, `${full.fights[0].gold} → ${halved.fights[0].gold}`);
-    // Its chests and materials over many explorations: the hell's drop and
-    // the late levels' part, both.
-    const kept = loot(even, old, 'mossy-boulders', 'późne', 'hell', 100);
-    const all = loot(withoutLate(even), old, 'mossy-boulders', 'późne', 'hell', 100);
-    assert.equal(kept.finds, all.finds);
-    for (const kind of ['chests', 'pieces']) {
-      const ratio = kept[kind] / all[kind];
-      assert.ok(Math.abs(ratio - late.factor) < 0.1, `${kind}: ${all[kind]} → ${kept[kind]}`);
     }
   });
 });

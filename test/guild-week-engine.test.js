@@ -194,7 +194,7 @@ describe('the Krainy pod sztandarem (1200 A)', () => {
     assert.deepEqual(again.gold, simulateHunt({ character, equipped, hp: 99999, name: 'Mira', areaId: 'boar-thicket', minutes: 240, seed: 'sztandar:0', banner: 0 }, content).gold);
   });
 
-  test('from class level 250 the banner multiplies the halved rewards: 5% of the half, not of the whole', () => {
+  test('from class level 250 too the banner adds its 5% to the rewards (whole since 0.8.7, #456; before, 5% of the half)', () => {
     const { character, equipped } = typicalCharacter('warrior', 24, content);
     const late = { ...character, classLevel: 260 };
     let gold = 0;

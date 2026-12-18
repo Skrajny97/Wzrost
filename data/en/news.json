@@ -2496,6 +2496,10 @@
     "0.8.6": {
       "title": "Version 0.8.6",
       "body": "- Tower gold keeps growing past floor 451: every higher floor gives more gold, even though the creatures stay at level 500. No floor gives less gold than the floor below it either.\n- Items are now bound to the account, not to the character: you can pass them to another of your characters through the Account Chest. They still can't go to a Trade, the Marketplace or the Guild Chest.\n- In the Professions, in Crafting, “What you can make” has a “Class” list: pick, say, the Mage and you'll see only the patterns for it.\n- The quest “Defeat … creatures in total” has its own picture."
+    },
+    "0.8.7": {
+      "title": "Version 0.8.7",
+      "body": "- From class level 250 you get the whole rewards, not half: gold, materials, resources, parts and chests with items from explorations, Towers, the Labyrinth, quests and every other pursuit.\n- Tower XP grows with the floor: every higher floor gives more XP, past floor 451 too. Up to floor 450 it adds up to as much as before, just spread evenly.\n- Every higher Tower floor also gives more gold than the floor below it."
     }
   }
 }

@@ -3426,6 +3426,17 @@ Autor: „przywołańce Druida, a także wiele innych powinny mieć inne, dostos
 5. **Bez animacji** (Ustawienia, Animacje) przywołańce biją spokojnie, jak potwory: krótki pocisk i błysk w kolorze ciosu.
 6. **Sprawdzone** na nagraniach walk pokazowych z telefonu (strona ocen 2251–2256) i na zrzutach przy 1366 i 1920 px, a test `test/creature-fx.test.js` pilnuje, żeby każdy przywołaniec miał albo własny cios, albo atak stwora.
 
+## Bez połowy nagród od 250. poziomu klasy; doświadczenie z Wież rośnie z piętrem (#456, 18.12.2026, od 0.8.7)
+
+Autor: „Co Ty masz z tym ze postać od 250 poziomu klasy dostaje połowę xD wypierdol to”, a przy pytaniu 2265 o Wieże: „Nie rozumiem o czym Ty piszesz, po prostu na wyższym poziomie Wieży ma być więcej złota i nagród niż niżej, tyle.” (18.12.2026).
+
+1. **Połowy nie ma nigdzie.** Od 19.11.2026 postać od 250. poziomu klasy dostawała połowę złota, materiałów, zasobów, części i skrzyń z przedmiotami (autor 19.11.2026: „Zmniejsz też zdobywane złoto i inne rzeczy od 250ego tak dwukrotnie gdzieś”; `balance.rewards.lateRewards`). To była jedna zasada dla całej gry, więc znika wszędzie naraz: wyprawy, Wieże, Labirynt, zdarzenia wypraw, Sala prób, zadania, listy gończe, Kulki Systemu i Profesji, wyprawy gildii i złoto gier karcianych. Portale były z niej zwolnione od 3.12.2026 (1450 A), więc ich przełącznik `lateRewards` w `data/portals.json` też znika. Funkcja `lateRewards` zostaje w silniku jako miejsce na takie dane, ale bez nich zawsze daje całość.
+2. **Premia gildii za sztandar** liczy się od całej nagrody, więc z jej opisu w Wojnie gildii znika zdanie o połowie.
+3. **Doświadczenie z Wież rośnie z piętrem.** Wygrana dawała doświadczenie stworów piętra. Piętro pięciu stworów dawało więcej niż piętro wyżej z dwoma, a od 451. piętra (stwory na 500. poziomie) doświadczenie już nie rosło. Teraz piętro daje tyle doświadczenia, ile średnio daje jedna walka wyprawy na poziomie piętro + 49 bez ograniczenia do 500 (jak złoto od 0.8.6, #451), razy 1,25 (`loot.xpMultiplier` w `data/towers.json`). Dalej liczy się jak dotąd: mniej dla postaci dużo wyżej od stworów piętra, premia za samotną walkę, udziały towarzyszy i drużyny, tydzień.
+4. **Tyle samo w sumie do 450. piętra.** Mnożnik 1,25 trzyma razem doświadczenie pięter 1–450 takie jak w 0.8.6: w każdej pięćdziesiątce pięter średnio od 0,96 do 1,02 dawnego. Postać sama, bez kary za wyższy poziom, dostaje teraz za 380. piętro 108 208 PD (dotąd 60 055), za 451. 126 126 (dotąd 163 083, bo było tam wielu stworów), za 500. 138 685 (51 465), za 599. 166 431 (123 005), a za 1000. 282 718 (44 743).
+5. **Każde wyższe piętro daje więcej.** Tam, gdzie zaczyna się nowe miejsce, pierwsze piętra wyszłyby niżej niż ostatnie piętra miejsca przed nim. Takie piętro dostaje złoto i doświadczenie piętra niżej i co najmniej 1 więcej (`loot.minRisePerFloor`). Wzrost o ułamek, np. 0,1% na piętro, rósłby na bardzo wysokich piętrach szybciej niż sama nagroda, a 0,01% nie podnosi złota najniższych pięter po zaokrągleniu, dlatego stała 1.
+6. **Złoto z Wież** jest takie samo na każdym poziomie klasy: 380. piętro 62 031, 451. 76 354, 599. 98 955, 1000. 160 192 (dotąd od 250. poziomu klasy połowa).
+
 ## Przedmioty przypisane do konta, nie do postaci (#453, 18.12.2026, od 0.8.6)
 
 Autor (18.12.2026): „Zmień to gdzie jest przypisanie przedmiotu do postaci wszędzie na przypisanie do konta”. To zmienia punkty 2 i 3 sekcji „Przedmioty przypisane do postaci i Tier XIII tylko z łupów” (#418, od 0.8.3). Co i kiedy się przypisuje, zostaje bez zmian.
@@ -3453,9 +3464,9 @@ Autor przesłał wiadomość gracza: „I dlaczego wieża na 380 lv daje 56k gol
 
 1. **Przyczyny.** Złoto za piętro liczyło się na poziomie jego stworów, a ten od 451. piętra stoi na 500 (1397 C: 49 + piętro, najwyżej 500), więc piętra od 451. do 1000. dawały po 76 354 złota. Do tego od 250. poziomu klasy Wieże, jak wyprawy i Labirynt, dają połowę złota (`balance.rewards.lateRewards`; autor 19.11.2026: „Zmniejsz też zdobywane złoto i inne rzeczy od 250ego tak dwukrotnie gdzieś”), stąd 38 177 na 599. piętrze. Na pierwszych piętrach nowej krainy złoto było też trochę niższe niż na ostatnich piętrach poprzedniej (np. 2. piętro 1 329 przy 1 540 na 1.).
 2. **Poprawka.** Złoto piętra liczy się na poziomie piętro + 49 bez ograniczenia do 500, tą samą regułą co dotąd: cała godzinna wyprawa na tym poziomie, razy 2, razy krzywa złota, która od 500. poziomu stoi na 5,5. Stwory zostają na 500. poziomie, a doświadczenie się nie zmienia. Każde nowe piętro daje więcej złota, jak w 1396 A („co miesiąc dochodzi 100 nowych, trudniejszych i z lepszymi nagrodami”).
-3. **Żadne piętro nie daje mniej niż niższe.** Piętro, na którym wyprawa dałaby mniej złota niż piętro niżej, dostaje złoto piętra niżej. Do 451. piętra są 23 takie miejsca, po 1–7 pięter.
+3. **Żadne piętro nie daje mniej niż niższe.** Piętro, na którym wyprawa dałaby mniej złota niż piętro niżej, dostaje złoto piętra niżej. Do 451. piętra są 23 takie miejsca, po 1–7 pięter. Od 0.8.7 takie piętro dostaje o 1 złota więcej (#456).
 4. **Liczby** (cała nagroda / od 250. poziomu klasy): 380. piętro 62 031 / 31 016 (bez zmian), 451. 76 354 / 38 177, 500. 83 837 / 41 919, 599. 98 955 / 49 478, 1000. 160 192 / 80 096. Za 451. piętrem każde piętro daje około 150 złota więcej.
-5. **Połowa od 250. poziomu klasy zostaje**, bo to decyzja autora. Wieże mogłyby być z niej zwolnione jak Portale (1450 A): to pytanie 2265 na stronie ocen.
+5. **Połowa od 250. poziomu klasy** zostawała, bo to była decyzja autora, a pytanie 2265 dotyczyło zwolnienia z niej Wież. Od 0.8.7 połowy nie ma nigdzie (#456, wyżej).
 
 ## Zadania Labiryntu (#401, 18.12.2026, od 0.8.5)
 
