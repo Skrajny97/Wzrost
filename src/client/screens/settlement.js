@@ -79,6 +79,11 @@ const TRIAL_HALL_TABS = ['labyrinth', 'trials'];
 // (#/osada/casino/cards/play). With none named, the board.
 const CASINO_TABS = ['lottery', 'wheel', 'cards', 'bandit'];
 const CARDS_PAGES = ['play', 'packs', 'deck'];
+// The Arena's pages the address may name (#386): Walki, Drużyny, Karty and
+// the Tabela tygodnia (#/osada/arena/table), each opened from its square on
+// the Arena's board (pvp-arena.js). With none named, the board; a page the
+// Arena does not have leads there.
+const ARENA_TABS = ['fights', 'teams', 'cards', 'table'];
 // The Tablica zleceń's tabs (boardTabs), the first without a name in the
 // address.
 const BOARD_TABS = ['orders', 'wanted'];
@@ -192,13 +197,23 @@ export function mountSettlement(container, { params = {} } = {}) {
   };
   // Whether the place's resident plays cards there (904 B).
   const playsCards = (place, resident) => Boolean(resident?.cards) && !place.soon && place.id !== 'casino';
-  // The Arena (pvp-arena.js, 762 A), kept so too.
+  // The Arena (pvp-arena.js, 762 A), kept so too: its board of squares, or
+  // the page the address names (#386), each a view deeper, which it follows
+  // while the Arena is on the screen, as the Salon Gier's.
+  let arenaAt = { tab: params.tab ?? null, sub: params.sub ?? null };
   let pvpArena = null;
   const pvpArenaPanel = (place) => {
     if (!pvpArena) {
       const holder = h('div', { class: 'pvp-arena-holder' });
-      pvpArena = { holder, ...mountPvpArena(holder, place) };
-    } else pvpArena.refresh();
+      pvpArena = {
+        holder,
+        ...mountPvpArena(holder, place, {
+          at: arenaAt.tab,
+          open: (event, hash) => openView(event, hash, HISTORY_KEY),
+          back: (hash) => leaveView(hash, 1, HISTORY_KEY),
+        }),
+      };
+    } else pvpArena.go(arenaAt.tab);
     return pvpArena.holder;
   };
 
@@ -2069,6 +2084,11 @@ export function mountSettlement(container, { params = {} } = {}) {
       fill(container, casinoPanel());
       return;
     }
+    // A page of the Arena's (#386) the same way (pvp-arena.js).
+    if (place.id === 'arena' && !place.soon && arenaAt.tab) {
+      fill(container, pvpArenaPanel(place));
+      return;
+    }
     const resident = data.residents.find((one) => one.id === place.resident);
     const plays = playsCards(place, resident);
     // While a card match is on, its table alone under the heading: the
@@ -2110,7 +2130,8 @@ export function mountSettlement(container, { params = {} } = {}) {
       // The Sala prób: the Labirynt Systemu, and the trial of the day (620 B)
       // with its report at once, each in its tab.
       place.id === 'trial-hall' && !place.soon && trialHallTabs(place),
-      // The Arena's fights, table and rewards (762 A).
+      // The Arena's board (762 A, #386): its fights, teams, cards and the
+      // week's table as squares.
       place.id === 'arena' && !place.soon && pvpArenaPanel(place),
     );
     if (place.id === 'enchanter') showBroughtStar();
@@ -2133,14 +2154,16 @@ export function mountSettlement(container, { params = {} } = {}) {
           ? TRIAL_HALL_TABS
           : place?.id === 'casino'
             ? CASINO_TABS
-            : place?.id === 'board' && data.wanted
-              ? BOARD_TABS
-              : [];
+            : place?.id === 'arena'
+              ? ARENA_TABS
+              : place?.id === 'board' && data.wanted
+                ? BOARD_TABS
+                : [];
     // A resident who plays cards there: its table by the address (904 B).
     const tabs = place && playsCards(place, data.residents.find((one) => one.id === place.resident)) ? [...placeTabs, RESIDENT_CARDS] : placeTabs;
-    // The Salon's page as it follows the address (casinoAt); a page deeper
-    // only the Karty have.
-    const { tab, sub } = place?.id === 'casino' ? casinoAt : params;
+    // The Salon's page and the Arena's as they follow the address (casinoAt,
+    // arenaAt); a page deeper only the Karty have.
+    const { tab, sub } = place?.id === 'casino' ? casinoAt : place?.id === 'arena' ? arenaAt : params;
     if (place && tab && !tabs.includes(tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
     if (place && sub && !(place.id === 'casino' && tab === 'cards' && CARDS_PAGES.includes(sub))) return location.replace(`${SETTLEMENT}/${place.id}${tab ? `/${tab}` : ''}`);
     if (place) placeView(place);
@@ -2157,11 +2180,15 @@ export function mountSettlement(container, { params = {} } = {}) {
   return {
     update: render,
     tick: (now) => slotClocks.forEach((clock) => showSlotClock(clock, now)),
-    // Another page of the Salon Gier's on its own screen (app.js): drawn at
-    // once, without the Osada mounted anew. Any other address mounts it anew.
+    // Another page of the Salon Gier's or of the Arena's on its own screen
+    // (app.js): drawn at once, without the Osada mounted anew, so neither
+    // asks the server again and a card match being laid stays. Any other
+    // address mounts it anew.
     follow(next) {
-      if (gone || placeId !== 'casino' || next.place !== 'casino' || !data || !casino) return false;
-      casinoAt = { tab: next.tab ?? null, sub: next.sub ?? null };
+      if (gone || !data || next.place !== placeId) return false;
+      if (placeId === 'casino' && casino) casinoAt = { tab: next.tab ?? null, sub: next.sub ?? null };
+      else if (placeId === 'arena' && pvpArena) arenaAt = { tab: next.tab ?? null, sub: next.sub ?? null };
+      else return false;
       render();
       return true;
     },

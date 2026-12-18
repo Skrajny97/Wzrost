@@ -1,9 +1,9 @@
 // The Arena's "Karty" (src/server/card-arena.js; DECISIONS.md, "Karty z
 // innymi graczami, z mieszkańcami Osady i z nowych źródeł", 900 A; the
 // mock-ups 907.1–907.3 the author accepted), mounted by the Arena's panel
-// (pvp-arena.js) in two parts, as its tabs ask for them.
+// (pvp-arena.js) in two parts, as its pages ask for them.
 //
-// "play", the tab "Karty" (907.1): the card rating on its plaque with the
+// "play", the page "Karty" (907.1): the card rating on its plaque with the
 // place in the week's table and the day's matches as card backs, on the
 // Arena's picture; the player's deck, which defends it while it is away,
 // with its strength, the saved decks to play another with a tap (938), its
@@ -1209,7 +1209,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     else body = [endCard(), statusCard(), deckCard(), defencesCard(), rivalsPart(), rules()];
     fx.cancelFlights();
     holder.replaceChildren(h('div', { class: `stack cards-tab card-arena${fx.on() ? ' cfx-on' : ''}` }, body));
-    // The weeks whose rewards wait, for the dot on the Arena's table tab.
+    // The weeks whose rewards wait, for the dot on the Arena's table square.
     if (view.rewards.due.length !== due) {
       due = view.rewards.due.length;
       onDue(due);
@@ -1224,7 +1224,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
   load();
   return {
     holder,
-    // Which part to show: the tab "Karty" ("play") or the week's card table
+    // Which part to show: the page "Karty" ("play") or the week's card table
     // ("table").
     show(next) {
       if (next === part) return;

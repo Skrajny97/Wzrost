@@ -1,7 +1,11 @@
 // The Arena in the Osada (src/server/pvp-arena.js; the author's 762 A:
 // „Musimy zacząć też pracować nad Areną PvP, bo rośnie baza graczy”), under
-// its place's heading on the Osada's place screen (screens/settlement.js),
-// in two tabs as the Salon Gier's. "Walki": the character's rating, its
+// its place's heading on the Osada's place screen (screens/settlement.js):
+// a board of squares as the Salon Gier's (#386; the author, 16.12.2026:
+// „Arena musi dostać takie same kafelki jak Profesje, Społeczność czy Salon
+// gier, zamiast zakładek”), each part on a page of its own a view deeper,
+// under its name and „Powrót” to the board (#/osada/arena/fights, /teams,
+// /cards and /table). "Walki": the character's rating, its
 // place on the week's table and the fights left today, on the Arena's
 // picture with the rating on a plaque and the fights as crossed swords (789,
 // 788 C); its last fight with the result and the rating's move, its playback
@@ -24,17 +28,18 @@
 // in the page's language; the panel's own few go through t().
 //
 // The Osada's place screen mounts the panel once and keeps it while it
-// redraws itself, as the Salon Gier's, so a redraw never asks the server
-// again; the defences new at a look stay marked while the panel lives.
+// redraws itself and goes from page to page, as the Salon Gier's, so a
+// redraw never asks the server again; the defences new at a look stay
+// marked while the panel lives.
 //
 // Where the Arena has its Karty (card-arena.js, 900 A; the server's
-// `cards`), a third tab "Karty" stands between the two, and the week's
+// `cards`), a square "Karty" stands before the table's, and the week's
 // table has a switch "Pojedynki | Karty" (907.3); the Karty's panel is
 // mounted at the first look at either and kept while this one lives, so a
-// match being laid survives the tabs.
+// match being laid survives the way to the board and back.
 //
 // Where the Arena has its Arena drużynowa (team-arena.js, #233; the
-// server's `teams`), a tab "Drużyny" stands after "Walki", and the week's
+// server's `teams`), a square "Drużyny" stands after "Walki", and the week's
 // table's switch has its table too, mounted and kept as the Karty's.
 
 import { createArena } from './arena.js';
@@ -51,11 +56,15 @@ import { openProfile } from './profile.js';
 import { call, serverNow } from './state.js';
 import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
+import { squareDoors } from './square-doors.js';
 import { mountTeamArena } from './team-arena.js';
 
-// The Arena's tabs: its Arena drużynowa and its Karty in the middle where
-// it has them (907.1).
-const tabsOf = (view) => ['fights', view.teams && 'teams', view.cards && 'cards', 'table'].filter(Boolean);
+// The Arena's board, by its address; its pages lie under it.
+const ARENA = '#/osada/arena';
+
+// The Arena's pages, in the order of their squares: its Arena drużynowa and
+// its Karty in the middle where it has them (907.1).
+const pagesOf = (view) => ['fights', view.teams && 'teams', view.cards && 'cards', 'table'].filter(Boolean);
 
 // One of the Arena's texts with its {…} filled in: numbers as the game
 // writes them, words as they are.
@@ -201,13 +210,17 @@ export function rewardsCard(view) {
 }
 
 // `place`: the Arena's place of the Osada, whose backdrop (788 C) is the
-// status card's picture.
-export function mountPvpArena(holder, place = null) {
+// status card's picture; `at`: the page the address names (null for the
+// board), `open(event, hash)` a square's page a view deeper and
+// `back(hash)` „Powrót” to the board (screens/settlement.js, history.js).
+export function mountPvpArena(holder, place = null, { at = null, open = () => {}, back = (hash) => location.replace(hash) } = {}) {
   let view = null;
   let failure = null;
   let gone = false;
   let timer = null;
-  let tab = 'fights';
+  // The page on the screen, as the address names it (go): "fights",
+  // "teams", "cards", "table", or null for the board.
+  let tab = at;
   // The last defences of the newest look, and the ids of those new at any
   // look while the panel lives: the server tells each one new only once,
   // so a look again at midnight keeps them marked. Whether their fold is
@@ -285,39 +298,41 @@ export function mountPvpArena(holder, place = null) {
     if (!gone) render();
   };
 
-  // Four tabs, with the Arena drużynowa and the Karty, all in sight as the
-  // Targowisko's: two by two, in one row where the row is wide enough.
-  function tabs() {
-    const names = { fights: view.texts.tabFights, teams: view.teams?.texts.tab, cards: view.cards?.texts.tab, table: view.texts.tabTable };
-    const ids = tabsOf(view);
+  // The pages' names: the data's, in the page's language.
+  const pageName = (id) => ({ fights: view.texts.tabFights, teams: view.teams?.texts.tab, cards: view.cards?.texts.tab, table: view.texts.tabTable })[id];
+
+  // The board (#386): Walki, Drużyny and Karty where the Arena has them,
+  // and the Tabela tygodnia, each a square with its scene (art/squares/),
+  // two by two on a phone and four in a row where the board is wide
+  // enough; a gold dot by the table's name while a reward of a week waits
+  // there, of the duels, the teams or the cards, as by its tab before.
+  function doors() {
+    const due = view.rewards.due.length > 0 || cardsDue > 0 || teamsDue > 0;
+    const doors = pagesOf(view).map((id) => ({ id, art: `arena-${id}`, name: pageName(id), hash: `${ARENA}/${id}`, dot: id === 'table' && due ? t('czeka do odebrania') : null }));
+    return squareDoors(doors, { label: t('Arena'), guide: 'arena-door', open });
+  }
+
+  // A page's heading: its name, the Arena under it, and „Powrót” to the
+  // board, as a game's page in the Salon Gier (casino.js). While the Arena
+  // is on its way, the place's name.
+  function pageHeading() {
     return h(
       'div',
-      { class: `chat-tabs market-tabs${ids.length === 4 ? ' market-tabs--four' : ''}`, role: 'tablist', 'aria-label': t('Arena') },
-      ids.map((id) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'chat-tab',
-            role: 'tab',
-            'data-guide': `arena-tab-${id}`,
-            'aria-selected': String(tab === id),
-            onClick: () => {
-              tab = id;
-              render();
-            },
-          },
-          h('span', { class: 'chat-tab-name', text: names[id] }),
-          id === 'table' && (view.rewards.due.length > 0 || cardsDue > 0 || teamsDue > 0) && h('span', { class: 'community-dot', role: 'img', 'aria-label': t('czeka do odebrania') }),
-        ),
+      { class: 'page-heading page-heading--back' },
+      h(
+        'div',
+        { class: 'page-heading-text' },
+        h('h1', { class: 'page-title', tabindex: '-1', text: view ? pageName(tab) : t('Arena') }),
+        h('p', { class: 'page-subtitle', text: view ? t('Arena') : t('Osada') }),
       ),
+      h('button', { type: 'button', class: 'button button--system back-button', onClick: () => back(ARENA) }, icon('back', { size: 20 }), t('Powrót')),
     );
   }
 
-  // The Karty's panel (card-arena.js), mounted at the first look at its tab
-  // or its table and kept; `part`: "play" for the tab, "table" for the
+  // The Karty's panel (card-arena.js), mounted at the first look at its page
+  // or its table and kept; `part`: "play" for its page, "table" for the
   // week's card table. It tells the weeks whose card rewards wait, for the
-  // dots on the table's tab and switch.
+  // dots on the table's square and switch.
   function cardsPart(part) {
     if (!cardArena) {
       cardArena = mountCardArena(h('div', { class: 'card-arena-holder' }), {
@@ -334,7 +349,7 @@ export function mountPvpArena(holder, place = null) {
   }
 
   // The Arena drużynowa's panel (team-arena.js), mounted and kept as the
-  // Karty's: "play" for its tab, "table" for the week's team table.
+  // Karty's: "play" for its page, "table" for the week's team table.
   function teamsPart(part) {
     if (!teamArena) {
       teamArena = mountTeamArena(h('div', { class: 'team-arena-holder' }), {
@@ -716,20 +731,25 @@ export function mountPvpArena(holder, place = null) {
 
   function render() {
     clearTimeout(timer);
+    // A page the Arena does not have (its Karty or its Arena drużynowa
+    // switched off) leads to the board, and a table it no longer has to
+    // the duels'.
+    if (view && tab && !pagesOf(view).includes(tab)) {
+      location.replace(ARENA);
+      return;
+    }
+    const top = tab ? pageHeading() : null;
     if (failure) {
-      holder.replaceChildren(systemPanel(failure.message));
+      holder.replaceChildren(h('div', { class: 'stack' }, top, systemPanel(failure.message)));
       return;
     }
     if (!view) {
-      holder.replaceChildren(h('p', { class: 'muted', text: t('Wczytywanie Areny…') }));
+      holder.replaceChildren(h('div', { class: 'stack' }, top, h('p', { class: 'muted', text: t('Wczytywanie Areny…') })));
       return;
     }
-    // A tab or a table the Arena no longer has (its Karty or its Arena
-    // drużynowa switched off) leads back.
-    if (!tabsOf(view).includes(tab)) tab = 'fights';
     if (!boardsOf().includes(board)) board = 'duels';
-    const body = tab === 'fights' ? fightsTab() : tab === 'teams' ? teamsPart('play') : tab === 'cards' ? cardsPart('play') : tableTab();
-    holder.replaceChildren(h('div', { class: 'stack pvp-arena' }, tabs(), body));
+    const body = !tab ? doors() : tab === 'fights' ? fightsTab() : tab === 'teams' ? teamsPart('play') : tab === 'cards' ? cardsPart('play') : tableTab();
+    holder.replaceChildren(h('div', { class: 'stack pvp-arena' }, top, body));
     // At midnight the fights come back, on Monday the table closes: the
     // Arena is asked again then.
     const next = Math.min(view.fights.endsAt, view.table.endsAt);
@@ -739,8 +759,11 @@ export function mountPvpArena(holder, place = null) {
   render();
   load();
   return {
-    refresh: () => {
-      if (!gone) render();
+    // The page the address names now (screens/settlement.js, follow).
+    go(next) {
+      if (gone) return;
+      tab = next ?? null;
+      render();
     },
     unmount() {
       gone = true;

@@ -124,7 +124,7 @@ const WAYS = {
   quickHunts: '#/walka',
   wanted: '#/osada/board/wanted',
   orders: '#/osada/board',
-  arena: '#/osada/arena',
+  arena: '#/osada/arena/fights',
   cards: '#/osada/casino/cards/play',
   'winter-explore': '#/walka',
   'winter-fish': '#/profesje/rybolowstwo',

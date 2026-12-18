@@ -801,7 +801,7 @@ export const SPRITES = {
   // 15.12.2026; the Salon Gier's games and the Karty's pages, casino.js,
   // cards.js, #354; the Społeczność's five parts, screens/community.js,
   // #372; the Profesje's eight and the Awatar's, screens/professions.js,
-  // #375), 126×126.
+  // #375; the Arena's four parts, pvp-arena.js, #386), 126×126.
   squares: {
     width: 126,
     height: 126,
@@ -832,6 +832,10 @@ export const SPRITES = {
       'professions-farming',
       'professions-cooking',
       'professions-avatar',
+      'arena-fights',
+      'arena-teams',
+      'arena-cards',
+      'arena-table',
     ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;

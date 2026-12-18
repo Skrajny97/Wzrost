@@ -3386,6 +3386,19 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Arena jako plansza kwadratów (#386, 2257–2259, 18.12.2026)
+
+Autor: „Arena musi dostać takie same kafelki jak Profesje, Społeczność czy Salon gier, zamiast zakładek” (16.12.2026). To nowy wygląd ekranu, więc najpierw makiety na stronie ocen (2257–2259).
+
+1. **Plansza.** Arena w Osadzie otwiera pod swoim nagłówkiem („Arena”, „Osada: …”, „Powrót”) planszę kwadratów w miejsce czterech zakładek: Walki, Drużyny, Karty i Tabela tygodnia. Drużyny i Karty stoją tylko tam, gdzie Arena je ma, jak dotąd zakładki. Na telefonie kwadraty stoją dwa nad dwoma, na komputerze cztery w rzędzie, jak w Salonie Gier.
+2. **Strony.** Każdy kwadrat otwiera swoją stronę o widok głębiej (`#/osada/arena/fights`, `/teams`, `/cards`, `/table`), z nazwą u góry, „Arena” pod nią i „Powrót” na planszę. Strona pokazuje to samo co dawna zakładka, w tej samej kolejności: Walki z oceną na obrazie Areny, ostatnią walką, obronami i rywalami; Drużyny i Karty ze swoimi kartami; Tabela tygodnia z nagrodami do odebrania, tabelą i nagrodami miejsc. Strona, której Arena nie ma (np. Karty przy wyłączonych Kartach), prowadzi na planszę.
+3. **Przełącznik tabel zostaje.** Na stronie Tabeli tygodnia zostaje przełącznik „Pojedynki | Drużyny | Karty”: to trzy tabele jednej strony, jak zakładki Rankingu w Społeczności.
+4. **Kropka.** Złota kropka przy Tabeli tygodnia świeci, gdy czeka nagroda za któryś tydzień (pojedynków, drużyn albo kart), jak dotąd przy zakładce. Przełącznik tabel ma swoje kropki jak dotąd.
+5. **Bez nowego ładowania.** Przejście między planszą a stronami Areny nie ładuje Osady od nowa (`follow` w `src/client/screens/settlement.js`, jak w Salonie Gier), więc Arena nie pyta serwera drugi raz, a rozgrywana partia kart zostaje.
+6. **Zadanie.** Zadanie „Stocz N pojedynków na Arenie” prowadzi prosto na stronę Walk.
+7. **Tła.** Cztery sceny 128 × 128 narysował PixelLab w stylu obrazu Areny (las o zmierzchu, piasek, płot z pali, pochodnie): skrzyżowane miecze z tarczą, sztandar z trzema tarczami, sześć kart na kamiennej płycie i puchar z wieńcem przed tablicą. Karty i tabelę rysował dwa razy: pierwsze karty były za drobne na kafelku, a tabela wyszła z białymi pasami. W grze mają 126 × 126, jak inne kwadraty (opisy w `art/prompts.json`, `places`, `arena-*`).
+8. **Testy.** `test/arena-squares-page.test.js` (kwadraty, kropka, strona z nagłówkiem, powrót na planszę), `test/client.test.js` (pliki scen); `tools/layout-check.cjs` odwiedza planszę i cztery strony.
+
 ## Sala Narad: zakładka „Członkowie” (#448, 18.12.2026, od 0.8.4)
 
 Gracz (poz. 234) na czacie gildii prosił, żeby lista członków stała na górze, a nie zwinięta na dole zakładki: „Bez pomocy jest to niemal nie do znalezienia”. Autor: „członkowie gildii jako osobna zakładka może całkowicie? w Sali Narad jako główna” (18.12.2026).
