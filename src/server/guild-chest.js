@@ -259,7 +259,7 @@ export async function putInGuildChest(context) {
   if (item.equippedSlot) throw new ApiError(409, 'equipped', errors().worn);
   requireOffRack(player, item);
   if (inSetting(player, item.id)) throw new ApiError(409, 'setting_under_way', errors().setting);
-  // One bound to the character stays with it (#418).
+  // One bound to the account stays in it (#418, #453).
   requireUnbound(item);
   let forMember = null;
   if (body.forId !== undefined && body.forId !== null) {

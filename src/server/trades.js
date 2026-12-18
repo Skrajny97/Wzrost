@@ -312,7 +312,7 @@ export async function answerTrade(context) {
 }
 
 // An offer as kept: gold, items from the bag (not worn, nor bound to the
-// character, #418), herbs, potions, materials, parts, minerals and the
+// account, #418, #453), herbs, potions, materials, parts, minerals and the
 // camp's resources the character has, none of them more than it has.
 function cleanOffer(raw, player) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new ApiError(400, 'invalid_offer', 'Nieprawidłowa oferta.');

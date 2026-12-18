@@ -3386,6 +3386,37 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Przedmioty przypisane do konta, nie do postaci (#453, 18.12.2026, od 0.8.6)
+
+Autor (18.12.2026): „Zmień to gdzie jest przypisanie przedmiotu do postaci wszędzie na przypisanie do konta”. To zmienia punkty 2 i 3 sekcji „Przedmioty przypisane do postaci i Tier XIII tylko z łupów” (#418, od 0.8.3). Co i kiedy się przypisuje, zostaje bez zmian.
+
+1. **Co znaczy przypisany.** Przedmiot jest przypisany do konta: przez Skrzynię Konta przechodzi do innych postaci tego konta (sam, zaznaczony albo z „Włóż wszystko”) i u nich dalej jest przypisany. Nie trafi do Wymiany, na Targowisko ani do Skrzyni Gildii, bo stamtąd przechodzi do innych kont (Wymiana działa tylko między różnymi kontami). Serwer odmawia z komunikatem „Ten przedmiot jest przypisany do konta i nie może go opuścić.”
+2. **Teksty.**
+    - Karta przedmiotu: „Przypisany do konta: nie trafi do Wymiany, na Targowisko ani do Skrzyni Gildii, ale przez Skrzynię Konta przekażesz go innej swojej postaci.”
+    - Przed „Załóż”: „Po założeniu przypisze się do konta: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii.”
+    - Wymiana: „Przedmiotów przypisanych do konta nie wymienisz.” Skrzynia Gildii: znaczek „Przypisany do konta”.
+    - Na karcie przypisanego przedmiotu jest znowu „Włóż do Skrzyni Konta”, a w Skrzyni Konta da się go zaznaczyć.
+3. **Dane bez zmian.** Przedmioty mają ten sam znacznik `bound`, więc wszystko, co od 0.8.3 było przypisane do postaci, jest od razu przypisane do konta.
+4. **Testy:** `test/item-binding.test.js` (przypisany przedmiot przechodzi przez Skrzynię Konta do drugiej postaci konta i zostaje przypisany), `test/guild-chest.test.js`, `test/bag-chest-page.test.js`, `test/market-bag-page.test.js`.
+
+## „Co możesz wykonać”: wybór klasy (#452, 18.12.2026, od 0.8.6)
+
+Autor przesłał prośbę gracza (18.12.2026): „Skoro to już jest dodane to może dałoby się zrobić filtrowanie, żeby nie trzeba było za każdym razem przewijać przez wszystkie itemy, tylko wybrać np mag i żeby tylko pokazywało te itemy, które mogę zrobić dla danej klasy?”, z dopiskiem „Chodzi o "Co możesz zrobić" w Profesjach”.
+
+1. W Rzemiośle, w „Co możesz wykonać”, dwa przyciski „Dla Twojej klasy” i „Wszystkie klasy” zastępuje lista „Klasa”, taka jak w Rankingu i na Targowisku: „Dla Twojej klasy”, „Wszystkie klasy” i po kolei każda klasa gry. Po wybraniu klasy lista pokazuje wzory dla tej klasy i te dla każdej klasy, a pod nią nieznane jeszcze wzory tej klasy.
+2. Przy wyborze innym niż „Dla Twojej klasy” wiersz wzoru mówi, dla kogo jest, jak dotąd przy „Wszystkich klasach”. Wybór zostaje przy zmianie rodzaju przedmiotu, póki strona jest otwarta.
+3. To drobna zmiana istniejącego ekranu, więc idzie bez makiet. Wygląd sprawdziłem na zrzutach (320, 390, 1366 i 1920 px, po polsku i angielsku).
+
+## Wieże: złoto rośnie dalej za 451. piętrem (#451, 18.12.2026, od 0.8.6)
+
+Autor przesłał wiadomość gracza: „I dlaczego wieża na 380 lv daje 56k golda a na 599 38k”, z dopiskiem „dziwne” (18.12.2026).
+
+1. **Przyczyny.** Złoto za piętro liczyło się na poziomie jego stworów, a ten od 451. piętra stoi na 500 (1397 C: 49 + piętro, najwyżej 500), więc piętra od 451. do 1000. dawały po 76 354 złota. Do tego od 250. poziomu klasy Wieże, jak wyprawy i Labirynt, dają połowę złota (`balance.rewards.lateRewards`; autor 19.11.2026: „Zmniejsz też zdobywane złoto i inne rzeczy od 250ego tak dwukrotnie gdzieś”), stąd 38 177 na 599. piętrze. Na pierwszych piętrach nowej krainy złoto było też trochę niższe niż na ostatnich piętrach poprzedniej (np. 2. piętro 1 329 przy 1 540 na 1.).
+2. **Poprawka.** Złoto piętra liczy się na poziomie piętro + 49 bez ograniczenia do 500, tą samą regułą co dotąd: cała godzinna wyprawa na tym poziomie, razy 2, razy krzywa złota, która od 500. poziomu stoi na 5,5. Stwory zostają na 500. poziomie, a doświadczenie się nie zmienia. Każde nowe piętro daje więcej złota, jak w 1396 A („co miesiąc dochodzi 100 nowych, trudniejszych i z lepszymi nagrodami”).
+3. **Żadne piętro nie daje mniej niż niższe.** Piętro, na którym wyprawa dałaby mniej złota niż piętro niżej, dostaje złoto piętra niżej. Do 451. piętra są 23 takie miejsca, po 1–7 pięter.
+4. **Liczby** (cała nagroda / od 250. poziomu klasy): 380. piętro 62 031 / 31 016 (bez zmian), 451. 76 354 / 38 177, 500. 83 837 / 41 919, 599. 98 955 / 49 478, 1000. 160 192 / 80 096. Za 451. piętrem każde piętro daje około 150 złota więcej.
+5. **Połowa od 250. poziomu klasy zostaje**, bo to decyzja autora. Wieże mogłyby być z niej zwolnione jak Portale (1450 A): to pytanie 2265 na stronie ocen.
+
 ## Zadania Labiryntu (#401, 18.12.2026, od 0.8.5)
 
 Autor: „Niech od odblokowania Labiryntu pojawiaja sie tez zadania dzienne i tygodniowe z nim związane (raczej łatwe)” (16.12.2026). Szczegóły to moje rozstrzygnięcia, najprostsze zgodne z resztą zadań.

@@ -3120,6 +3120,11 @@
       "id": "0.8.5",
       "title": "Wersja 0.8.5",
       "body": "- Po odblokowaniu Labiryntu (30. poziom postaci) narrator daje też zadania dzienne i tygodniowe z Labiryntu: wygraj w nim kilka walk albo ukończ jego poziom. Są łatwe: na dzień 3 walki albo 1 poziom.\n- Liczą się walki i poziomy, za które dostajesz nagrody, więc po rozpoczęciu Labiryntu od nowa komnaty przed miejscem porażki się nie liczą. Gdy dzisiejszy Labirynt jest już skończony, przelosowanie nie da Ci zadania Labiryntu na dziś.\n- „Idź” przy zadaniu Labiryntu prowadzi prosto do niego, do Sali prób."
+    },
+    {
+      "id": "0.8.6",
+      "title": "Wersja 0.8.6",
+      "body": "- Złoto z Wież rośnie dalej za 451. piętrem: każde wyższe piętro daje więcej złota, choć stwory zostają na 500. poziomie. Żadne piętro nie daje też mniej złota niż piętro niżej.\n- Przedmioty są teraz przypisane do konta, a nie do postaci: przez Skrzynię Konta przekażesz je innej swojej postaci. Do Wymiany, na Targowisko i do Skrzyni Gildii dalej nie trafią.\n- W Profesjach, w Rzemiośle, „Co możesz wykonać” ma listę „Klasa”: wybierz np. Maga, a zobaczysz tylko wzory dla niego.\n- Zadanie „Pokonaj łącznie … stworów” ma własny obrazek."
     }
   ]
 }

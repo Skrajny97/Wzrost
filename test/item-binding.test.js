@@ -1,12 +1,16 @@
-// Items bound to the character (#418, the author 17.12.2026: „Niech każdy
-// przedmiot ekwipowalny wytworzony w Profesji będzie przypisany do danej
-// postaci nawet nie konta. […] Do tego przedmiot z wypraw czy innych skrzyń
-// niech tak samo przypisuje się do postaci po założeniu.”): an item made in
+// Bound items (#418, the author 17.12.2026: „Niech każdy przedmiot
+// ekwipowalny wytworzony w Profesji będzie przypisany do danej postaci
+// nawet nie konta. […] Do tego przedmiot z wypraw czy innych skrzyń niech
+// tak samo przypisuje się do postaci po założeniu.”), bound to the account
+// since #453 (the author 18.12.2026: „Zmień to gdzie jest przypisanie
+// przedmiotu do postaci wszędzie na przypisanie do konta”): an item made in
 // the Warsztat or the Szlifiernia is bound at once (`bound`), any other once
-// the character or a companion puts it on, and a bound one never leaves the
-// character: not by the Wymiana, the Targowisko, the Skrzynia Konta nor the
-// Skrzynia Gildii (guild-chest.test.js). It stays bound when taken off.
-// DECISIONS.md, „Przedmioty przypisane do postaci i Tier XIII tylko z łupów”.
+// a character or a companion puts it on, and a bound one never leaves the
+// account: not by the Wymiana, the Targowisko nor the Skrzynia Gildii
+// (guild-chest.test.js), but through the Skrzynia Konta to the account's
+// other characters. It stays bound when taken off. DECISIONS.md,
+// „Przedmioty przypisane do postaci i Tier XIII tylko z łupów” and
+// „Przedmioty przypisane do konta, nie do postaci”.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -15,7 +19,7 @@ import { craftItems, craftJewels, drawCandidates, itemView, wearOnCompanion } fr
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
-const BOUND = 'Ten przedmiot jest przypisany do postaci i nie może jej opuścić.';
+const BOUND = 'Ten przedmiot jest przypisany do konta i nie może go opuścić.';
 const amulet = (level, extra = {}) => ({ base: 'amulet', slot: 'amulet', level, rarity: 'rare', affixes: [], implicit: { stat: 'will', value: 2 }, ...extra });
 
 describe('bound items in the engine', () => {
@@ -80,20 +84,8 @@ describe('bound items on the server', () => {
     assert.equal(off.data.character.bag.find((item) => item.id === id).bound, true);
   });
 
-  test('a bound item goes neither into the Skrzynia Konta nor onto the Targowisko nor into the Wymiana; an unbound one still does', async () => {
+  test('a bound item goes neither onto the Targowisko nor into the Wymiana; an unbound one still does', async () => {
     const bound = await give('Wiazka', amulet(20, { bound: true }));
-    const free = await give('Wiazka', amulet(21));
-    // The Skrzynia Konta: refused alone and among the marked, skipped by
-    // „Włóż wszystko”.
-    const one = await as('Wiazka', 'POST', '/api/chest/put', { itemId: bound });
-    assert.deepEqual([one.status, one.data.error.code, one.data.error.message], [409, 'item_bound', BOUND]);
-    const marked = await as('Wiazka', 'POST', '/api/chest/put-many', { items: [free, bound] });
-    assert.deepEqual([marked.status, marked.data.error.code], [409, 'item_bound']);
-    const everything = await as('Wiazka', 'POST', '/api/chest/put-many', { all: 'items' });
-    assert.equal(everything.status, 200, JSON.stringify(everything.data).slice(0, 300));
-    assert.deepEqual(everything.data.put, { count: 1, of: 1 });
-    assert.deepEqual(everything.data.character.bag.map((item) => item.id), [bound]);
-    assert.equal(await first('SELECT id FROM items WHERE id = ?', free), null);
     // The Targowisko: not among the goods to put up, and refused.
     const market = (await as('Wiazka', 'GET', '/api/market')).data.market;
     assert.ok(!market.sellable.items.some((item) => item.id === bound));
@@ -110,6 +102,33 @@ describe('bound items on the server', () => {
     // Still in the bag, bound.
     assert.equal((await dataOf(bound)).bound, true);
     assert.equal((await first('SELECT character_id FROM items WHERE id = ?', bound)).character_id, await idOf('Wiazka'));
+  });
+
+  test('a bound item goes through the Skrzynia Konta to another character of the account and stays bound (#453)', async () => {
+    const bound = await give('Wiazka', amulet(20, { bound: true }));
+    const one = await as('Wiazka', 'POST', '/api/chest/put', { itemId: bound });
+    assert.equal(one.status, 200, JSON.stringify(one.data).slice(0, 300));
+    assert.deepEqual(one.data.chest.items.map((item) => item.bound), [true]);
+    // Another character of the same account takes it out, bound.
+    const made = await as('Wiazka', 'POST', '/api/character', { name: 'Druga', classId: 'warrior', appearance: 'female' });
+    assert.equal(made.status, 201, JSON.stringify(made.data).slice(0, 300));
+    await run('UPDATE characters SET level = 30, class_level = 30 WHERE name = ?', 'Druga');
+    const seen = (await as('Wiazka', 'GET', '/api/chest')).data.chest;
+    const taken = await as('Wiazka', 'POST', '/api/chest/take', { id: seen.items[0].id });
+    assert.equal(taken.status, 200, JSON.stringify(taken.data).slice(0, 300));
+    const item = taken.data.character.bag.find((one) => one.base === 'amulet');
+    assert.equal(item.bound, true);
+    assert.equal((await dataOf(item.id)).bound, true);
+    assert.equal((await first('SELECT character_id FROM items WHERE id = ?', item.id)).character_id, await idOf('Druga'));
+    // Among the marked and with „Włóż wszystko” too.
+    const free = await give('Druga', amulet(21));
+    const marked = await as('Wiazka', 'POST', '/api/chest/put-many', { items: [item.id] });
+    assert.equal(marked.status, 200, JSON.stringify(marked.data).slice(0, 300));
+    const another = await give('Druga', amulet(22, { bound: true }));
+    const everything = await as('Wiazka', 'POST', '/api/chest/put-many', { all: 'items' });
+    assert.equal(everything.status, 200, JSON.stringify(everything.data).slice(0, 300));
+    assert.deepEqual(everything.data.put, { count: 2, of: 2 });
+    assert.deepEqual(everything.data.character.bag.filter((one) => [free, another].includes(one.id)), []);
   });
 
   test('an item bound after it went into a Wymiana offer does not change hands', async () => {

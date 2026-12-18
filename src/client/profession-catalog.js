@@ -16,6 +16,7 @@ import { fill, h, icon } from './dom.js';
 import { countOf, formatDecimal, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { classFits } from './screens/character.js';
+import { state } from './state.js';
 import { foldPart } from './ui.js';
 
 // The pictures, as on the profession's screen.
@@ -100,6 +101,22 @@ const list = (label, ...rows) => h('ul', { class: 'choice-rows catalog-rows', 'a
 const subtitle = (text) => h('h3', { class: 'workshop-subtitle', text });
 const note = (text) => text && h('p', { class: 'muted', text });
 
+// A list to open as on the Targowisko and in the Ranking (975 B), its label
+// over it: the options ({ id, name }), the one picked now and what a pick
+// does.
+function choiceList(id, label, options, picked, choose) {
+  return h(
+    'div',
+    { class: 'market-choice' },
+    h('label', { class: 'bag-sort-label', for: id, text: label }),
+    h(
+      'select',
+      { id, class: 'anvil-material market-choice-list', onChange: (event) => choose(event.currentTarget.value) },
+      options.map((option) => h('option', { value: option.id, selected: option.id === picked, text: option.name })),
+    ),
+  );
+}
+
 // A row of buttons to pick what the list shows (`options`: [id, words]),
 // in rows of three as the forms' kinds of items, or of two (`pair`).
 function tabs(options, chosen, label, pick, { pair = false } = {}) {
@@ -119,10 +136,13 @@ const unknownCrops = (count) => countOf(count, 'nieznana uprawa', 'nieznane upra
 const unknownGems = (count) => countOf(count, 'nieznany kamień', 'nieznane kamienie', 'nieznanych kamieni');
 
 // The kind of item shown in the Warsztat's and the Szlifiernia's lists,
-// and whether the Warsztat's shows the patterns of every class, while the
-// page is open.
+// and whose patterns the Warsztat's shows, while the page is open: the
+// character's class's ('mine'), every class's ('all') or one class's, by
+// its id (#452, a player through the author, 18.12.2026: „tylko wybrać np
+// mag i żeby tylko pokazywało te itemy, które mogę zrobić dla danej
+// klasy”).
 const shownSlot = {};
-let allClasses = false;
+let shownClass = 'mine';
 
 // Zielarstwo: the herbs, how many an hour each and how many are in the bag,
 // under how many kinds the character gathers at once (the form says when
@@ -267,13 +287,16 @@ function crafting(character, { workshop }) {
     });
   const draw = () => {
     const slot = workshop.slots.find((each) => each.id === shownSlot.crafting) ?? workshop.slots[0];
-    const known = slot.patterns.filter((pattern) => !pattern.hidden);
-    const mine = known.filter((pattern) => classFits(pattern, character));
-    // Other classes' patterns, known or still hidden, make the two lists.
+    // Other classes' patterns, known or still hidden, make the choice of
+    // class; a class no longer in the game's list counts as 'mine'.
     const others = slot.patterns.some((pattern) => !classFits(pattern, character));
-    const every = allClasses || !others;
-    const shown = every ? known : mine;
-    const hidden = slot.patterns.filter((pattern) => pattern.hidden && (every || classFits(pattern, character)));
+    const classes = state.content?.classes ?? [];
+    const picked = shownClass === 'all' || classes.some((cls) => cls.id === shownClass) ? shownClass : 'mine';
+    const every = picked === 'all' || !others;
+    const fits = (pattern) => every || (picked === 'mine' ? classFits(pattern, character) : !pattern.classIds || pattern.classIds.includes(picked));
+    const shown = slot.patterns.filter((pattern) => !pattern.hidden && fits(pattern));
+    const hidden = slot.patterns.filter((pattern) => pattern.hidden && fits(pattern));
+    const className = classes.find((cls) => cls.id === picked)?.name;
     const costs = shown.map(costOf);
     const shared = shown.length > 1 && shown.every((pattern, at) => costs[at] === costs[0] && pattern.levels.most === shown[0].levels.most);
     fill(
@@ -288,25 +311,29 @@ function crafting(character, { workshop }) {
         },
       ),
       others &&
-        tabs(
-          [
-            ['mine', t('Dla Twojej klasy')],
-            ['all', t('Wszystkie klasy')],
-          ],
-          allClasses ? 'all' : 'mine',
-          t('Klasy'),
+        choiceList(
+          'catalog-class',
+          t('Klasa'),
+          [{ id: 'mine', name: t('Dla Twojej klasy') }, { id: 'all', name: t('Wszystkie klasy') }, ...classes.map((cls) => ({ id: cls.id, name: cls.name }))],
+          picked,
           (id) => {
-            allClasses = id === 'all';
+            shownClass = id;
             draw();
           },
-          { pair: true },
         ),
-      shown.length === 0 && note(t('Nie znasz jeszcze wzoru tego rodzaju dla Twojej klasy.')),
+      shown.length === 0 &&
+        note(
+          every
+            ? t('Nie znasz jeszcze wzoru tego rodzaju.')
+            : className
+              ? t('Nie znasz jeszcze wzoru tego rodzaju dla klasy {name}.', { name: className })
+              : t('Nie znasz jeszcze wzoru tego rodzaju dla Twojej klasy.'),
+        ),
       shared && note(t('Każdy z tych przedmiotów na poziomie {level} to {used}.', { level: formatNumber(shown[0].levels.most), used: costs[0] })),
       shown.length > 0 &&
         list(
           t('Wzory'),
-          shown.map((pattern) => patternRow(pattern, allClasses && others, shared)),
+          shown.map((pattern) => patternRow(pattern, picked !== 'mine' && others, shared)),
         ),
       hiddenFold('crafting', hidden, patternIcon, unknownPatterns),
       subtitle(t('Rzadkości')),

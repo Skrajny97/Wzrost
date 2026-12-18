@@ -28,7 +28,7 @@ import { areaDangers, encounterCombatants, expectedExploration, explorationPace,
 import { itemName, randomItem } from './items.js';
 import { portalArea } from './portals.js';
 import { rewardGoods, rewardGoodsEmpty, rewardGoodsText } from './reward-goods.js';
-import { lowLevelMultiplier, monsterXp } from './progression.js';
+import { lateRewards, lowLevelMultiplier, monsterXp } from './progression.js';
 import { zoneClock, zoneMidnight } from './quests.js';
 import { countEvents, createRng } from './rng.js';
 import { say, word } from './text.js';
@@ -381,14 +381,17 @@ export const towerTrophyFloor = (floor, content) => ['champion', 'boss'].include
 export const towerPlace = (level, content) => portalArea(level, content);
 
 // The gold a win on floor `floor` pays: what a whole exploration of
-// rewardMinutes brings on average at the floor's level, in the place of
+// rewardMinutes brings on average at the floor's gold level, in the place of
 // that level, loot.goldMultiplier times (the author: "zmodyfikować Wieże by
 // dawały więcej niż Portale, o wiele więcej"), and since 10.12.2026 as
-// many times more as loot.goldCurve gives at the floor's level (the same
-// curve as the Portal Złota's lootCurve, so a win stays far above its
-// sweep); for a character of class level `classLevel`, a part of it from
-// the late class levels on (lateRewards in expectedExploration), 0 for all
-// of it.
+// many times more as loot.goldCurve gives at that level (the same curve as
+// the Portal Złota's lootCurve, so a win stays far above its sweep). The
+// gold level is the floor's level without levelCap (#451, 18.12.2026): the
+// creatures stop at level 500 on floor 451, but every next floor still pays
+// more (1396 A: the new floors "trudniejsze i z lepszymi nagrodami"), and
+// no floor pays less than the one below it, where the place changes
+// (towerBaseGold). For a character of class level `classLevel`, a part of
+// it from the late class levels on (lateRewards), 0 for all of it.
 /**
  * @param {number} floor
  * @param {Content} content
@@ -396,9 +399,45 @@ export const towerPlace = (level, content) => portalArea(level, content);
  * @returns {number}
  */
 export function towerGold(floor, content, classLevel = 0) {
+  return Math.round(towerBaseGold(floor, content) * lateRewards(classLevel, content));
+}
+
+// The level a floor's gold is measured at: its creatures' level without
+// levelCap.
+/**
+ * @param {number} floor
+ * @param {Content} content
+ */
+const towerGoldLevel = (floor, content) => floor + content.towers.firstFloorLevel - 1;
+
+// The whole gold of floor `floor` by its gold level alone (towerGold).
+/**
+ * @param {number} floor
+ * @param {Content} content
+ */
+function towerLevelGold(floor, content) {
   const { rewardMinutes, loot } = content.towers;
-  const level = towerLevel(floor, content);
-  return Math.round(expectedExploration(towerPlace(level, content), level, rewardMinutes, content, classLevel).gold * loot.goldMultiplier * classLevelFactor(level, loot.goldCurve));
+  const level = towerGoldLevel(floor, content);
+  return expectedExploration(towerPlace(level, content), level, rewardMinutes, content).gold * loot.goldMultiplier * classLevelFactor(level, loot.goldCurve);
+}
+
+// The whole gold of floor `floor`: towerLevelGold, but never less than the
+// floor below (a new place's first levels bring a little less than the last
+// levels of the place before it). Kept per content from floor 1 up, so a
+// floor is worked out once.
+/** @type {WeakMap<Content, number[]>} */
+const towerGoldTables = new WeakMap();
+/**
+ * @param {number} floor
+ * @param {Content} content
+ * @returns {number}
+ */
+function towerBaseGold(floor, content) {
+  const at = Math.max(1, Math.floor(floor));
+  let table = towerGoldTables.get(content);
+  if (!table) towerGoldTables.set(content, (table = [0]));
+  for (let next = table.length; next <= at; next++) table.push(Math.max(table[next - 1], towerLevelGold(next, content)));
+  return table[at];
 }
 
 // The step of a table by the floor (loot.materials.rarities, loot.items):

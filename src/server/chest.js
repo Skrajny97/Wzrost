@@ -26,7 +26,7 @@
 
 import { CHEST_GOODS, canUse, chestTakes, gearKey, itemView, knownStack, materialView, tradedLeaving } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
-import { bagCapacityOf, bagItems, bagPlaces, characterView, chestLock, chestSlots, itemsInSetting, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer, requireUnbound, UNBOUND } from './characters.js';
+import { bagCapacityOf, bagItems, bagPlaces, characterView, chestLock, chestSlots, itemsInSetting, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
 import { cardGoodView, cardsTaken, chestCards, isCardGood, putCardInChest, putSpareCardsInChest, takeCardFromChest } from './chest-cards.js';
 import { content } from './content.js';
 import { withoutFavorites } from './favorites.js';
@@ -181,7 +181,6 @@ export async function putInChest(context) {
   if (item.equippedSlot) throw new ApiError(409, 'equipped', 'Najpierw zdejmij ten przedmiot.');
   requireOffRack(player, item);
   requireNotInSetting(player, item);
-  requireUnbound(item);
   const db = context.env.DB;
   const full = () => new ApiError(409, 'chest_full', `Skrzynia Konta mieści ${slots(player, context.now)} przedmiotów. Wyjmij coś, żeby włożyć nowy.`);
   const now = context.now;
@@ -190,7 +189,7 @@ export async function putInChest(context) {
       .prepare(
         `INSERT INTO chest_items (user_id, character_id, item_id, data, created_at, put_at)
          SELECT ?, character_id, id, data, created_at, ? FROM items
-         WHERE id = ? AND character_id = ? AND slot IS NULL AND ${UNBOUND} AND (SELECT COUNT(*) FROM chest_items WHERE user_id = ?) < ?`,
+         WHERE id = ? AND character_id = ? AND slot IS NULL AND (SELECT COUNT(*) FROM chest_items WHERE user_id = ?) < ?`,
       )
       .bind(session.userId, now, item.id, player.row.id, session.userId, slots(player, now)),
     db
@@ -651,18 +650,17 @@ export async function putManyInChest(context) {
   const db = context.env.DB;
   const user = session.userId;
   const now = context.now;
-  // The bag's items as the bag lists them, the newest first. "Włóż
-  // wszystko" leaves those bound to the character in the bag (#418).
+  // The bag's items as the bag lists them, the newest first, those bound
+  // to the account too (#453): the chest is the account's.
   const bag = bagItems(player).reverse();
   const setting = itemsInSetting(player);
   let items = [];
-  if (asked.all === 'items') items = bag.filter((item) => !setting.has(item.id) && !item.bound);
+  if (asked.all === 'items') items = bag.filter((item) => !setting.has(item.id));
   else if (asked.items.length > 0) {
     const marked = new Set(asked.items);
     items = bag.filter((item) => marked.has(item.id));
     if (items.length !== marked.size) throw changed();
     requireNotInSetting(player, ...items);
-    requireUnbound(...items);
   }
   const held = asked.all === 'items' ? [] : heldGoods(row);
   let goods = held;
@@ -705,10 +703,10 @@ export async function putManyInChest(context) {
               .prepare(
                 `INSERT INTO chest_items (user_id, character_id, item_id, data, created_at, put_at)
                  SELECT ?, i.character_id, i.id, i.data, i.created_at, ? FROM json_each(?) AS j JOIN items i ON i.id = j.value
-                 WHERE i.character_id = ? AND i.slot IS NULL AND json_extract(i.data, '$.bound') IS NULL ORDER BY j.key`,
+                 WHERE i.character_id = ? AND i.slot IS NULL ORDER BY j.key`,
               )
               .bind(user, now, JSON.stringify(putItems), row.id),
-            db.prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND ${UNBOUND} AND id IN (SELECT value FROM json_each(?))`).bind(row.id, JSON.stringify(putItems)),
+            db.prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))`).bind(row.id, JSON.stringify(putItems)),
           ]
         : []),
       ...(rows.length > 0

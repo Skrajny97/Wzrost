@@ -437,7 +437,7 @@ export function mountTrade(container, { backHash }) {
       count.textContent = t('Wybrane: {count} z {max}.', { count: picked.size, max: maxItems });
     };
     showCount();
-    // Only the bag's items not bound to the character (#418).
+    // Only the bag's items not bound to the account (#418, #453).
     const tradable = character.bag.filter((item) => !item.bound);
     const bound = character.bag.length - tradable.length;
     const items = tradable.map((item) => {
@@ -501,7 +501,7 @@ export function mountTrade(container, { backHash }) {
         character.bag.length === 0
           ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów. Założonych nie wymienisz.') })
           : [
-              bound > 0 && h('p', { class: 'muted', text: t('Przedmiotów przypisanych do postaci nie wymienisz.') }),
+              bound > 0 && h('p', { class: 'muted', text: t('Przedmiotów przypisanych do konta nie wymienisz.') }),
               tradable.length > 0 && [count, h('ul', { class: 'item-list' }, items)],
             ],
       ),

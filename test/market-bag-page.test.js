@@ -129,7 +129,7 @@ describe("the bag's „Wystaw na Targowisku” on the page", () => {
     const at = (node) => body.findIndex((one) => one === node || one.contains(node));
     assert.equal(at(button), at(buttonNamed('Sprzedaj za 60 złota')) + 1);
     assert.equal(at(button) + 2, at(buttonNamed('Wyrzuć')));
-    assert.match(body[at(button) + 1].textContent, /^Po założeniu przypisze się do postaci/);
+    assert.match(body[at(button) + 1].textContent, /^Po założeniu przypisze się do konta/);
     button.click();
     // The price sheet: the item's name, what the scrapper pays, what the
     // Targowisko's list says, and no count for an item.

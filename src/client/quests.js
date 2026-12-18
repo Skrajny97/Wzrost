@@ -71,11 +71,13 @@ function rewardChip(reward) {
   );
 }
 
-// The picture of a quest: the creature to beat (a shadow until met), or what
-// the work is done with (the professions' catch, crop and dish, the hunts'
-// hourglass, the wanted poster, the Arena's trophy and the cards' dice).
+// The picture of a quest: the creature to beat (a shadow until met), any
+// creature's for beating many, or what the work is done with (the
+// professions' catch, crop and dish, the hunts' hourglass, the wanted
+// poster, the Arena's trophy and the cards' dice).
 const QUEST_ICONS = {
   explore: 'swords',
+  killAny: 'beast',
   unlock: 'unlocked',
   mineAny: 'ore',
   jewelAny: 'ring',

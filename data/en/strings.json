@@ -4297,8 +4297,9 @@
   "{part} (masz {have})": "{part} (you have {have})",
   "zasoby ×{step}": "resources ×{step}",
   "{time} na przedmiot": "{time} per item",
-  "Klasy": "Classes",
   "Nie znasz jeszcze wzoru tego rodzaju dla Twojej klasy.": "You don't know a pattern of this kind for your class yet.",
+  "Nie znasz jeszcze wzoru tego rodzaju.": "You don't know a pattern of this kind yet.",
+  "Nie znasz jeszcze wzoru tego rodzaju dla klasy {name}.": "You don't know a pattern of this kind for the {name} class yet.",
   "Rzadkości": "Rarities",
   "Każda rzadkość zużywa swoje części, a wyższa także więcej zasobów.": "Each rarity uses its own parts, and a higher one also more resources.",
   "Co możesz wykonać": "What you can make",
@@ -4330,9 +4331,9 @@
   "nieznana uprawa|nieznane uprawy|nieznanych upraw": "unknown crop|unknown crops",
   "grządkę|grządki|grządek": "plot|plots",
   "potrawę|potrawy|potraw": "dish|dishes",
-  "Ten przedmiot jest przypisany do postaci i nie może jej opuścić.": "This item is bound to the character and cannot leave it.",
-  "Przypisany do postaci: nie trafi do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.": "Bound to the character: it can't go to a Trade, the Marketplace, the Account Chest or the Guild Chest.",
-  "Po założeniu przypisze się do postaci: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.": "Once equipped it binds to the character: it can no longer go to a Trade, the Marketplace, the Account Chest or the Guild Chest.",
-  "Przedmiotów przypisanych do postaci nie wymienisz.": "Items bound to the character can't be traded.",
-  "Przypisany do postaci": "Bound to the character"
+  "Ten przedmiot jest przypisany do konta i nie może go opuścić.": "This item is bound to the account and cannot leave it.",
+  "Przypisany do konta: nie trafi do Wymiany, na Targowisko ani do Skrzyni Gildii, ale przez Skrzynię Konta przekażesz go innej swojej postaci.": "Bound to the account: it can't go to a Trade, the Marketplace or the Guild Chest, but you can pass it to another of your characters through the Account Chest.",
+  "Po założeniu przypisze się do konta: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii.": "Once equipped it binds to the account: it can no longer go to a Trade, the Marketplace or the Guild Chest.",
+  "Przedmiotów przypisanych do konta nie wymienisz.": "Items bound to the account can't be traded.",
+  "Przypisany do konta": "Bound to the account"
 }

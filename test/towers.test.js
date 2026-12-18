@@ -23,6 +23,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import {
   buildContent,
+  classLevelFactor,
   createRng,
   expectedExploration,
   materialDrops,
@@ -526,17 +527,45 @@ describe('an entry\'s fight', () => {
     const { rewardMinutes, loot } = rules;
     assert.equal(loot.goldMultiplier, 2);
     assert.deepEqual(loot.goldCurve, portalById('gold', content).lootCurve);
-    // Floor 1 is level 50, floor 251 level 300 and from 451 on level 500.
-    for (const [floor, times] of [[1, 1], [3, 1.028], [50, 1.686], [126, 2.75], [251, 4.5], [351, 5], [451, 5.5], [1000, 5.5]]) {
-      const level = towerLevel(floor, content);
+    // Floor 1 is level 50, floor 251 level 300 and from 451 on the creatures
+    // stay at level 500, but the gold goes on by the floor (#451): floor
+    // 1000 pays as level 1049 would.
+    for (const [floor, times] of [[1, 1], [10, 1.126], [50, 1.686], [126, 2.75], [251, 4.5], [351, 5], [451, 5.5], [1000, 5.5]]) {
+      const level = floor + rules.firstFloorLevel - 1;
       assert.equal(towerGold(floor, content), Math.round(expectedExploration(towerPlace(level, content), level, rewardMinutes, content).gold * loot.goldMultiplier * times), `${floor}`);
       if (level <= content.portals.maxStage) assert.ok(towerGold(floor, content) > portalAmount(portalById('gold', content), level, false, content) * 2, `${floor}`);
     }
     assert.ok(towerGold(100, content) > towerGold(50, content));
-    assert.equal(towerGold(1000, content), towerGold(451, content));
+    assert.ok(towerGold(1000, content) > towerGold(451, content) * 2);
     const won = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 3, seed: 'a' }, content);
     assert.equal(won.tower.won, true);
     assert.equal(won.gold, towerGold(3, content));
+  });
+
+  // #451 (18.12.2026), a player: "dlaczego wieża na 380 lv daje 56k golda a
+  // na 599 38k". From floor 451 on every floor paid the same, and where a
+  // new place began the first floors paid a little less than the last ones
+  // of the place before it.
+  test('no floor pays less gold than the one below it, and past floor 451 every floor pays more (1396 A: the new floors with better rewards)', () => {
+    let below = 0;
+    for (let floor = 1; floor <= 1200; floor++) {
+      const gold = towerGold(floor, content);
+      assert.ok(gold >= below, `${floor}: ${gold} < ${below}`);
+      if (floor > 451) assert.ok(gold > below, `${floor}`);
+      below = gold;
+    }
+    // Floor 2 is the first of a new place (level 51), worth less than floor
+    // 1 by its exploration alone: it keeps floor 1's gold.
+    const levelGold = (floor) => {
+      const level = floor + rules.firstFloorLevel - 1;
+      return expectedExploration(towerPlace(level, content), level, rules.rewardMinutes, content).gold * rules.loot.goldMultiplier * classLevelFactor(level, rules.loot.goldCurve);
+    };
+    assert.ok(levelGold(2) < levelGold(1));
+    assert.equal(towerGold(2, content), towerGold(1, content));
+    // Half of it from class level 250 on (lateRewards), on every floor alike.
+    const { fromClassLevel, factor } = content.balance.rewards.lateRewards;
+    for (const floor of [2, 380, 599, 1000]) assert.equal(towerGold(floor, content, fromClassLevel), Math.round(towerGold(floor, content) * factor), `${floor}`);
+    assert.ok(towerGold(599, content, fromClassLevel) > towerGold(380, content, fromClassLevel));
   });
 
   test('the higher the floor, the rarer the items and the materials, capped at the last step (1395 A); the steps up to the 351st are the 0.5.91 ones by the floor\'s level, with epic items 1.25 and rarer ones 1.5 times as likely since 0.8.3 (#446)', () => {
