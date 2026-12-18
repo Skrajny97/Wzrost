@@ -1,0 +1,23 @@
+{
+  "id": "companion-shadow-female-assassin",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman rogue, short dark red hair, now an assassin: a black hood up with the face fully visible, a black cloth mask pulled down around the neck, fitted black leather armour with many straps and buckles, all her clothes black and dark charcoal with no brown at all, black gloves and soft black boots, holding a long dagger in each hand, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/heads/shadow-female.png",
+      "usage": "the same woman as this head: the same face, age, short dark red hair and skin tone; nothing else of this picture"
+    },
+    {
+      "path": "art/references/companions/forms/shadow-male-assassin.png",
+      "usage": "the clothes, armour, weapons and colours of this outfit, all black, worn by a woman; not this man's face, moustache, hair or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08065213992860583
+  },
+  "images": 4
+}
