@@ -4336,5 +4336,17 @@
   "{name}: {gold} złota za sztukę, dziś jeszcze {left} szt.": "{name}: {gold} gold a piece, {left} more today",
   "{name}: na dziś wykupione": "{name}: sold out for today",
   "{name}: kupione": "{name}: bought",
-  "{name}, {rarity}: {gold} złota": "{name}, {rarity}: {gold} gold"
+  "{name}, {rarity}: {gold} złota": "{name}, {rarity}: {gold} gold",
+  "Czat, prywatne wiadomości czekają: {count}": "Chat, private messages waiting: {count}",
+  "Nowa wiadomość od postaci {name}. Otwórz rozmowę.": "New message from {name}. Open the conversation.",
+  "Nowa wiadomość": "New message",
+  "Napisz do postaci {name}": "Write to {name}",
+  "Napisz": "Write",
+  "Znajomi": "Friends",
+  "W grze teraz: {count} z {all}. „Napisz” otwiera prywatną rozmowę na czacie.": "Playing now: {count} of {all}. “Write” opens a private conversation in the chat.",
+  "Nie masz jeszcze znajomych. Zaprosisz ich w Społeczności, w części Znajomi.": "You have no friends yet. You can invite them in the Community, under Friends.",
+  "Wszyscy znajomi": "All friends",
+  "Znajomi w grze": "Friends playing now",
+  "i jeszcze {count}": "and {count} more",
+  "Ukryj powiadomienie": "Hide the notice"
 }

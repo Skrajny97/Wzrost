@@ -82,6 +82,7 @@ import {
   noticeNews,
   partyNews,
   onChatNews,
+  privateNews,
   privateRead,
   setChatMuted,
 } from '../chat-news.js';
@@ -956,7 +957,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
 
   // On a computer the tabs wrap into rows (styles.css, .chat-tabs--rooms).
   const tabs = h('div', { class: 'chat-tabs chat-tabs--rooms', role: 'tablist', 'aria-label': t('Rozmowy') });
-  fill(bar, tabs, pinBar);
+  // Under the tabs, a private message waiting in another conversation
+  // (renderMail, #397), in sight however far the messages go.
+  const mailBar = h('div', { class: 'chat-mail', hidden: true });
+  fill(bar, tabs, pinBar, mailBar);
   fill(container, notices, room);
 
   // A tab, its light saying "Oznaczono Cię" when a message there tags the
@@ -1008,6 +1012,54 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
         icon('close', { size: 12 }),
       ),
     );
+
+  // Under the tabs, a private message waiting in a conversation not shown
+  // (#397, the player who asked for it: „dymki na czacie globalnym jeżeli
+  // chodzi o powiadomienia wiadomości prywatnych”): its writer and its
+  // beginning, the number of the other conversations waiting, a tap opening
+  // the newest; × hides it until a newer message comes.
+  let mailHidden = 0;
+  function renderMail() {
+    const waiting = privateNews().filter((entry) => entry.id !== talk?.id);
+    const newest = Math.max(0, ...waiting.map((entry) => entry.latest ?? 0));
+    const there = waiting.length > 0 && newest > mailHidden;
+    mailBar.hidden = !there;
+    if (!changed('mail', there ? JSON.stringify(waiting.map((entry) => [entry.id, entry.latest, entry.text])) : '') || !there) return;
+    const [first] = waiting;
+    fill(
+      mailBar,
+      h(
+        'button',
+        { type: 'button', class: 'chat-mail-open', onClick: () => switchTo(channel, first) },
+        icon('mail', { size: 18, className: 'chat-mail-icon' }),
+        h(
+          'span',
+          { class: 'chat-mail-body' },
+          h(
+            'span',
+            { class: 'chat-mail-who' },
+            h('strong', { class: 'chat-mail-name', text: first.name }),
+            waiting.length > 1 && h('span', { class: 'chat-mail-more', text: t('i jeszcze {count}', { count: waiting.length - 1 }) }),
+          ),
+          h('span', { class: 'chat-mail-text', text: !first.mine && first.text ? first.text : t('Nowa wiadomość') }),
+        ),
+        h('span', { class: 'chat-mail-go', text: t('Otwórz') }),
+      ),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'chat-mail-close',
+          'aria-label': t('Ukryj powiadomienie'),
+          onClick: () => {
+            mailHidden = newest;
+            renderMail();
+          },
+        },
+        icon('close', { size: 14 }),
+      ),
+    );
+  }
 
   // The channels first, the guild's and the party's among them while the
   // character is in one, then the conversations, the most recent first; one
@@ -1386,7 +1438,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
 
   // Each part changes only when what it shows changes, so the typed message,
   // an open list or a pressed button stay as they are between askings.
-  const shown = { notices: null, footer: null, pin: null };
+  const shown = { notices: null, footer: null, pin: null, mail: null };
   const changed = (part, key) => shown[part] !== key && ((shown[part] = key), true);
 
   function render() {
@@ -1406,6 +1458,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     }
     leadNote.hidden = Boolean(talk) || channel.id !== LEAD.id;
     renderPin();
+    renderMail();
     empty.hidden = messages.length > 0;
     empty.textContent = !loaded
       ? t('Wczytywanie…')
@@ -1687,7 +1740,12 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   }
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('resize', fit);
-  const stopNews = onChatNews(renderTabs);
+  // The lights and the bar of a private message as the chat's checks hear
+  // them.
+  const stopNews = onChatNews(() => {
+    renderTabs();
+    renderMail();
+  });
 
   renderAttached();
   renderTabs();

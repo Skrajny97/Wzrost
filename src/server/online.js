@@ -30,11 +30,26 @@ async function seen(context) {
   return { session, db, since: now - content().community.trade.onlineSeconds * 1000 };
 }
 
-// GET /api/online: { count }.
+// The friends of the character in play whose players play them now, as
+// the Znajomi's dots light green or yellow (community.js, friendStatus).
+const FRIENDS_ONLINE = `WITH me AS (SELECT id FROM characters WHERE user_id = ? AND role = 'player')
+  SELECT COUNT(*) AS count FROM me
+  JOIN friends f ON (f.character_id = me.id OR f.friend_id = me.id) AND f.accepted_at IS NOT NULL
+  JOIN characters o ON o.id = CASE WHEN f.character_id = me.id THEN f.friend_id ELSE f.character_id END
+  JOIN users u ON u.id = o.user_id
+  WHERE o.role = 'player' AND u.seen_at >= ?`;
+
+// GET /api/online: { count, friends }: also how many of the character's
+// friends play now, for the tab „Znajomi” under the count (the player who
+// asked for it, 16.12.2026, #397: „umieścić listę znajomych zaraz pod
+// informacją ilości graczy online”).
 export async function getOnline(context) {
-  const { db, since } = await seen(context);
-  const row = await db.prepare('SELECT COUNT(*) AS count FROM users WHERE seen_at >= ?').bind(since).first();
-  return json({ count: row?.count ?? 0 });
+  const { session, db, since } = await seen(context);
+  const [counted, friends] = await db.batch([
+    db.prepare('SELECT COUNT(*) AS count FROM users WHERE seen_at >= ?').bind(since),
+    db.prepare(FRIENDS_ONLINE).bind(session.userId, since),
+  ]);
+  return json({ count: counted.results[0]?.count ?? 0, friends: friends.results[0]?.count ?? 0 });
 }
 
 // GET /api/online/players: { count, players }: the count as above and the
