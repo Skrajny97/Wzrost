@@ -166,10 +166,12 @@ describe('the Warownia', () => {
     const plan = /** @type {any} */ (trainingPlan({ ...campLevels({}, 0, content), 'training-yard': 10 }, content));
     assert.deepEqual(plan, { hours: 10, share: 0.25, levelShare: 0.1 });
     // A class past the checkpoint of 250: a tenth of its level, much more
-    // than a quarter of 10 hours of exploring gave it.
+    // than a quarter of 10 hours of exploring gave it (3.3 times as much
+    // with the smooth curve of #461, whose levels around 290 cost less; 4
+    // times and more before).
     const late = trainingXp(268, 290, plan, content);
     assert.equal(late, Math.round(classXpToNext(290, content) * 0.1));
-    assert.ok(late > 4 * Math.round(xpPerHour(268, content) * 10 * 0.25));
+    assert.ok(late > 3 * Math.round(xpPerHour(268, content) * 10 * 0.25));
     assert.equal(trainingLevelShare(290, late, content), late / classXpToNext(290, content));
     // A young class: a quarter of an exploration as long, as it was, which
     // is more than a tenth of its level.

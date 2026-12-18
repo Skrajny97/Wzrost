@@ -1325,8 +1325,10 @@ describe('hunts', () => {
     const long = levelsAfter(240);
     // Four hours give clearly less than eight half-hours would at the same
     // pace (about 73% of it since the creatures stand halfway, 25.11.2026;
-    // 80% with the weaker creatures of 24.11.2026, about 63% before them).
-    assert.ok(long - 2 < (short - 2) * 8 * 0.85, `30 min: ${short}, 4 h: ${long}`);
+    // 80% with the weaker creatures of 24.11.2026, about 63% before them;
+    // about 86% with the smooth curve of #461, whose levels 6–12 cost less:
+    // 500 XP at level 6 instead of 1555).
+    assert.ok(long - 2 < (short - 2) * 8 * 0.9, `30 min: ${short}, 4 h: ${long}`);
     assert.ok(long < 11, `4 h: level ${long}`);
   });
 
