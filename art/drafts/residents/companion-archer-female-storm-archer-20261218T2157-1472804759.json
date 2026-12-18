@@ -1,0 +1,23 @@
+{
+  "id": "companion-archer-female-storm-archer",
+  "tool": "pixellab generate-image-v2",
+  "description": "a young slavic huntress for hire, long black hair in a loose braid, freckles, sharp green eyes, now a storm archer: a long slate-blue cloak with silver lightning embroidery and the hood down on her shoulders, a grey leather jacket, a quiver of arrows with glowing blue tips over her shoulder, a few small blue sparks in the air, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, her shoulders fill the whole bottom of the picture from the left edge to the right edge, facing the viewer, three-quarter view, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/archer-female.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, skin tone and build; dress her in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/archer-female-storm-archer.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as she wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08069761064317492
+  },
+  "images": 4
+}

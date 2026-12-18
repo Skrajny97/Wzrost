@@ -1,0 +1,23 @@
+{
+  "id": "companion-archer-female-sniper",
+  "tool": "pixellab generate-image-v2",
+  "description": "a young slavic huntress for hire, long black hair in a loose braid, freckles, sharp green eyes, now a sniper: a dark green hood up over her head with the face fully visible, a fitted brown leather jacket with straps and buckles, the fletching of arrows from a quiver over her shoulder, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, her shoulders fill the whole bottom of the picture from the left edge to the right edge, facing the viewer, three-quarter view, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/archer-female.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, skin tone and build; dress her in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/archer-female-sniper.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as she wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0804357266161177
+  },
+  "images": 4
+}
