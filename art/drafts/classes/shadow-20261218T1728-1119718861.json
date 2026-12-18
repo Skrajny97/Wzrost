@@ -1,0 +1,14 @@
+{
+  "id": "shadow",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two curved black daggers crossed, a small glass vial of glowing green poison between their hilts, wisps of purple shadow smoke curling around the blades, no hood, no face, no figure, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/professions/crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02318503520901998
+  },
+  "images": 1
+}
