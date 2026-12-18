@@ -2132,7 +2132,7 @@
       "archer": "a curved wooden longbow with a taut string and a nocked arrow with red fletching, a small leather quiver of arrows behind it, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
       "mage": "a gnarled wooden staff topped with a glowing blue crystal, beside a thick closed spellbook with a brass clasp, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
       "cleric": "a flanged steel mace crossed with a short staff topped by a golden sun emblem glowing with warm holy light, fantasy RPG class icon, bold readable shape, isolated on a plain flat background",
-      "shadow": "two curved black daggers crossed over a dark hooded mask with wisps of purple smoke around them, fantasy RPG class icon, bold readable shape, isolated on a plain flat background"
+      "shadow": "two curved black daggers crossed, a small glass vial of glowing green poison between their hilts, wisps of purple shadow smoke curling around the blades, no hood, no face, no figure, fantasy RPG class icon, bold readable shape, isolated on a plain flat background"
     },
     "pixellab": {"style": "src/client/art/professions/crafting.png", "tool": "flash"}
   },
