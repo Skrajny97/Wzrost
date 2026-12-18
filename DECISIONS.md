@@ -3813,6 +3813,10 @@ Autor: „Niech od odblokowania Labiryntu pojawiaja sie tez zadania dzienne i ty
 6. **Na ekranie zadań** stoi obrazek komnaty walki albo strażnika z planszy Labiryntu, a „Idź” prowadzi do Labiryntu w Sali prób. To drobna zmiana istniejącego ekranu, więc idzie bez makiet; wygląd sprawdziłem na zrzutach (320, 390, 1366 i 1920 px, po polsku i angielsku).
 7. **Nagrody** jak za każde inne zadanie (złoto, zasób albo części według poziomu postaci), bez mnożnika, bo zadania są łatwe, a Labirynt ma własne nagrody.
 
+## Chody wszystkich 15 form pierwszego etapu przyjęte (2278–2280, 18.12.2026)
+
+Przyjęte: Łowca (2278, wersja 2), Władca Lodu (2279, wersja 2) i Skrytobójca (2280, wersja 1). Razem z 2217–2228 i 2277 wszystkie 15 form pierwszego etapu (mężczyźni) ma przyjęty chód w `art/references/companions/walks-accepted/`, a `picks.json` obok mówi, skąd jest każdy. Odrzucone wersje i `walks-pending/` są usunięte. Dalej kobiece formy pierwszego etapu, potem kolejne etapy; wszystko trafi do gry jednym wdrożeniem (#371).
+
 ## Chody Łowcy, Władcy Lodu i Skrytobójcy do oceny (2278–2280, 18.12.2026)
 
 Ostatnie trzy chody pierwszego etapu ewolucji Towarzyszy (mężczyźni), z klatek startowych narysowanych z przyjętej formy, przyjętego jeźdźca i szarego manekina. Z każdej klatki startowej dwie animacje (przebieg „Grafiki (szkice)” 50364453988), przejrzane klatka po klatce w powiększeniu: Łowca ma sokoła na ramieniu i łuk na plecach w każdej klatce, Władca Lodu płaszcz z futrem, Skrytobójca czarny strój z kapturem. Każda klatka przeszła `tools/walk-palette.py`, a arkusz `tools/walk-outline.py` i `tools/walk-dark-outline.py` (u Skrytobójcy z `--dark-edges`, bo ciemny strój). Po czyszczeniu żadnych odstających pikseli i 0–1% jasnych pikseli na brzegu; głowa kołysze się równo (o 2–4 piksele w rytmie kroku). Arkusze czekają w `art/references/companions/walks-pending/<klasa>-male-<forma>-<wersja>.png`, a `picks.json` obok mówi, z którego szkicu jest każda wersja. Na stronie ocen jako 2278–2280.
