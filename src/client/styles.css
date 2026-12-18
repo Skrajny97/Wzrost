@@ -42075,6 +42075,18 @@ button.siege-tag {
   border-radius: 50%;
 }
 
+/* A class's icon (#468) at its own 48 px, the pixels sharp. */
+.craft-step-art:has(.sprite--class) {
+  width: 48px;
+  height: 48px;
+}
+
+.craft-step-art .sprite.sprite--class {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
 .craft-step-art .sprite {
   width: 32px;
   height: 32px;

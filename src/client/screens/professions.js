@@ -18,7 +18,7 @@
 // works beside the character in its own card. Locked, or hidden in this
 // deployment, the tab says so as before.
 
-import { companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, scrollArt, squareArt } from '../art.js';
+import { classSprite, companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, scrollArt, squareArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
@@ -1467,7 +1467,7 @@ export function mountProfessions(container, { params, navigate }) {
         classes.length > 1 &&
           stepTiles(
             t('1. Klasa'),
-            classes.map((one) => ({ id: one.id, art: classArt(one.id) ?? icon(CLASS_ICONS[one.id] ?? 'unknown', { size: 22 }), name: one.name })),
+            classes.map((one) => ({ id: one.id, art: classSprite(one.id) ?? classArt(one.id) ?? icon(CLASS_ICONS[one.id] ?? 'unknown', { size: 22 }), name: one.name })),
             classId,
             (id) =>
               choose(() => {

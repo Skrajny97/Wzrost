@@ -760,6 +760,13 @@ export const SPRITES = {
     size: 48,
     ids: ['herbalism', 'alchemy', 'crafting', 'mining', 'jewelcrafting', 'fishing', 'farming', 'cooking'],
   },
+  // The classes' icons (#468; the author, 18.12.2026: „wygeneruj ikony
+  // zamiast tych placeholderów w PixelLab”), 48×48 as the professions',
+  // drawn in PixelLab in their style: the class tiles of the Rzemiosło.
+  classes: {
+    size: 48,
+    ids: ['warrior', 'archer', 'mage', 'cleric', 'shadow'],
+  },
   // The gems and ores of Górnictwo (data/professions.json, minerals), 32×32,
   // drawn in PixelLab (545).
   minerals: {
@@ -1275,6 +1282,7 @@ export const farmArt = {
   stage: (stage) => `/art/farm/stage-${stage}.png`,
 };
 export const professionSprite = (id) => sprite('professions', id, 'sprite--profession');
+export const classSprite = (id) => sprite('classes', id, 'sprite--class');
 // Gold or a resource where a line icon stood: the resource's sprite, never
 // under 24 px, where its detail still reads (at 14 px in the camp's bubbles
 // the author took it for the old icon), or its line icon at `size` while it

@@ -246,6 +246,8 @@ test('every sprite on the list has its file at its size, and every class has its
     herbs: data('professions').herbs.map((herb) => herb.id),
     potions: data('professions').potions.map((potion) => potion.id),
     professions: data('professions').professions.map((profession) => profession.id),
+    // The five classes' icons (#468), as in the Rzemiosło's class tiles.
+    classes: data('classes').map((cls) => cls.id),
     // Górnictwo's gems and ores.
     minerals: data('professions').minerals.map((mineral) => mineral.id),
     // Rybołówstwo's fish.
