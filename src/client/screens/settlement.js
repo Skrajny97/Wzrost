@@ -9,7 +9,7 @@
 // Where the deployment has no Osada yet, or the character is below its
 // level, the tab says so as the other locked modules do.
 
-import { placeArt, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
+import { cropSprite, dishSprite, fishSprite, herbSprite, itemSprite, materialSprite, mineralSprite, placeArt, potionSprite, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
@@ -264,6 +264,36 @@ export function mountSettlement(container, { params = {} } = {}) {
     fill(container, pageHeading(t('Osada')), systemPanel(message));
   }
 
+  // The picture of what an order asks for (#459; the author, 18.12.2026:
+  // „niech też przy każdym zleceniu będzie ikona danego przedmiotu który
+  // jest oczekiwany”): an order for any materials of a rarity shows the
+  // material of that rarity, a Warsztat's or a jeweler's one the pattern.
+  function orderArt({ kind, key }) {
+    const art =
+      kind === 'herb'
+        ? herbSprite(key)
+        : kind === 'potion'
+          ? potionSprite(key)
+          : kind === 'material'
+            ? materialSprite(key.startsWith('any:') ? `material:${key.slice(4)}` : key)
+            : kind === 'part'
+              ? materialSprite(key)
+              : kind === 'resource'
+                ? resourceArt(key, 32)
+                : kind === 'fish'
+                  ? fishSprite(key)
+                  : kind === 'crop'
+                    ? cropSprite(key)
+                    : kind === 'dish'
+                      ? dishSprite(key)
+                      : kind === 'mineral'
+                        ? mineralSprite(key)
+                        : kind === 'craft' || kind === 'jewel'
+                          ? itemSprite({ base: key })
+                          : null;
+    return art && h('span', { class: 'settlement-order-art', 'aria-hidden': 'true' }, art);
+  }
+
   function orderCard(order) {
     const enough = order.have >= order.count;
     const deliver = h('button', {
@@ -318,6 +348,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       h(
         'summary',
         { class: 'settlement-fold-head' },
+        orderArt(order),
         h(
           'span',
           { class: 'settlement-fold-name' },
@@ -346,6 +377,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         }),
         order.expiresAt && h('p', { class: 'muted', text: t('Termin: jeszcze {time}', { time: timeLeft(order.expiresAt - serverNow()) }) }),
         order.kind === 'craft' && h('p', { class: 'muted', text: t('Wyroby z Warsztatu oddajesz z plecaka, najpierw najsłabsze. Z Przechowalni włożysz je do plecaka w Warsztacie.') }),
+        order.kind === 'jewel' && h('p', { class: 'muted', text: t('Biżuterię od jubilera oddajesz z plecaka, najpierw najsłabszą. Liczy się ta zrobiona od wersji 0.8.11.') }),
         // Materials of a rarity: what delivering takes, once there are
         // enough (#295: the one material of the rarity; „Pasuje każdy…”
         // went with the creatures' own materials).
@@ -362,7 +394,9 @@ export function mountSettlement(container, { params = {} } = {}) {
   // material, or for materials of a rarity the material of that rarity.
   function orderAsk(order) {
     const missing = order.count - order.have;
-    if (order.kind === 'herb' || order.kind === 'potion') return askGuildButton({ kind: order.kind, key: order.key, name: order.label, missing });
+    if (order.kind === 'herb' || order.kind === 'potion' || order.kind === 'mineral') return askGuildButton({ kind: order.kind, key: order.key, name: order.label, missing });
+    // Fish, crops and dishes as the guild's requests name them (#459).
+    if (order.kind === 'fish' || order.kind === 'crop' || order.kind === 'dish') return askGuildButton({ kind: 'pantry', key: order.key, name: order.label, missing });
     if (order.kind !== 'material') return null;
     const rarity = order.key.slice(order.key.lastIndexOf(':') + 1);
     return order.forms ? askGuildButton({ kind: 'material', rarity, missing }) : askGuildButton({ kind: 'material', key: order.key, name: order.label, missing });

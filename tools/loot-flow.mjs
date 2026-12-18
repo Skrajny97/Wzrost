@@ -437,22 +437,44 @@ function conquest(player, assumptions, content) {
   return { conquest: source };
 }
 
-// The narrator's quests (quests.js): a part reward in one of every
-// rewards.weights of the quests, of the level band's part (or its odds),
-// and the weekly chest's item.
+// The narrator's quests (quests.js): of every period, its quests' rewards
+// in the shares of the kinds it can bring (questRewardKinds, #458; the
+// Odłamki Rdzenia left out, as if the Rdzeń were not open yet, so the
+// other kinds count a little more): the level band's part (or its odds),
+// the pieces of the land's creatures at their species' rarity, each place
+// of the land alike (as the Ołtarz's in Podbój below), and the gems among
+// the minerals the character knows from Górnictwo, at the level the
+// mining assumes there; and the weekly chest's item.
 function quests(player, assumptions, content) {
   const source = empty();
   const { rewards, periods } = content.quests;
   const band = engine.questLevel(player.level, content);
-  const weights = Object.values(rewards.weights).reduce((sum, weight) => sum + weight, 0);
-  const partShare = (rewards.weights.part ?? 0) / weights;
   const late = engine.lateRewards(player.classLevel, content);
   const days = { daily: 1, weekly: 7, monthly: 30 };
+  const craft = Math.min(player.level, content.professionsById[content.mining?.profession]?.maxLevel ?? player.level);
+  const rank = (rarity) => content.rarities.findIndex((entry) => entry.id === rarity);
+  const minerals = engine.knownMinerals(craft, content).filter((mineral) => mineral.kind !== 'gem' || rank(mineral.rarity) <= rank(rewards.mineralTop));
+  const places = content.regionsById[player.area.regionId]?.areas ?? [];
   let parts = 0;
   for (const [periodId, period] of Object.entries(periods)) {
-    const reward = rewards[periodId]?.part;
-    if (!reward) continue;
-    parts += (period.count * partShare * Math.max(1, (reward.base + reward.perLevel * player.level) * (period.rewardFactor ?? 1) * late)) / days[periodId];
+    const kinds = engine.questRewardKinds(periodId, player, content);
+    const weights = kinds.reduce((sum, [, weight]) => sum + weight, 0);
+    // The period's quests a day that bring `kind`, and one's amount.
+    const quests = (kind) => (period.count * (kinds.find(([id]) => id === kind)?.[1] ?? 0)) / weights / days[periodId];
+    const amount = (value) => Math.max(1, value * (period.rewardFactor ?? 1) * late);
+    const numbers = rewards[periodId] ?? {};
+    if (numbers.part) parts += quests('part') * amount(numbers.part.base + numbers.part.perLevel * player.level);
+    if (numbers.material) {
+      const pieces = quests('material') * amount(numbers.material.base + numbers.material.perLevel * player.level);
+      for (const place of places) {
+        const found = engine.placeMaterialWeights(place, player.level, content).filter(({ monsterId }) => content.materialsByMonster[monsterId]);
+        const total = found.reduce((sum, one) => sum + one.weight, 0);
+        for (const { monsterId, weight } of found) add(source.materials, content.materialsByMonster[monsterId].rarity, (pieces * weight) / total / places.length);
+      }
+    }
+    if (numbers.mineral) {
+      for (const mineral of minerals.filter((entry) => entry.kind === 'gem')) add(source.gems, mineral.rarity, (quests('mineral') / minerals.length) * amount((engine.mineralsPerHour(mineral, craft, content) * numbers.mineral.minutes) / 60));
+    }
   }
   addOdds(source.parts, engine.questPartOdds(player.level, content), parts);
   if (periods.weekly.chest.item) addOdds(source.items, shares(band.chestRarities), 1 / 7);

@@ -28,9 +28,12 @@
 // "ustaw na robienie do końca czasu pozostałego").
 
 import { knownPotions } from './brewing.js';
+import { parseStack } from './crafting.js';
 import { easyPlace, encountersFor } from './hunt.js';
 import { randomItem } from './items.js';
-import { knownHerbs, professionState, professionUnlockLevel } from './professions.js';
+import { landPiece } from './land.js';
+import { knownMinerals, mineralsPerHour } from './mining.js';
+import { herbsPerHour, knownHerbs, professionState, professionUnlockLevel } from './professions.js';
 import { lateRewards } from './progression.js';
 import { createRng } from './rng.js';
 import { countedForm } from './text.js';
@@ -542,29 +545,84 @@ export function questPart(level, rng, content) {
   return rng.weighted(/** @type {[string, number][]} */ (Object.entries(band.parts)), ([, weight]) => weight)[0];
 }
 
-// A quest's reward: gold, a resource or parts, more at a higher level, and
-// `factor` times as much for a rarer kind (rewardFactor in quests.json);
-// from the late class levels a part of it (lateRewards).
+// The kinds of reward a quest of `periodId` can bring the character, with
+// their weights: those the period has numbers for (the Zwój utrwalenia only
+// in the weekly and monthly quests), the Odłamki Rdzenia only with the
+// character's Rdzeń open (`coreOpen`, #458).
 /**
  * @param {string} periodId
- * @param {number} level
- * @param {number} classLevel
+ * @param {Character} character
+ * @param {Content} content
+ * @returns {[string, number][]}
+ */
+export function questRewardKinds(periodId, character, content) {
+  const { rewards } = content.quests;
+  return /** @type {[string, number][]} */ (Object.entries(rewards.weights)).filter(([kind]) => rewards[periodId]?.[kind] && (kind !== 'shards' || character.coreOpen === true));
+}
+
+// The level a gathering profession counts at for a quest's reward of its
+// goods: the character's own, at most the profession's last (as Podbój's,
+// conquest.js), and the goods it knows from it: those up to the
+// character's level of the profession (1 for one never practised, #463).
+/**
+ * @param {string} professionId
+ * @param {Character} character
+ * @param {Content} content
+ */
+const gathering = (professionId, character, content) => ({
+  craft: Math.min(character.level, content.professionsById[professionId]?.maxLevel ?? character.level),
+  known: professionState(character.professions, professionId).level,
+});
+
+// A quest's reward: gold, a resource, parts, herbs, minerals, materials of
+// the land, Odłamki Rdzenia or a Zwój utrwalenia (#458; the author,
+// 18.12.2026: „Niech zadania dzienne/tygodniowe/miesięczne dają więcej
+// roznych nagród może nawet odłamki do rdzenia (szczególnie te z
+// Labiryntu) ogólnie dużo różnych opcji”), more at a higher level, and
+// `factor` times as much for a rarer kind (rewardFactor in quests.json);
+// from the late class levels a part of it (lateRewards). Herbs and
+// minerals are `minutes` of the profession at the character's level, of one
+// good it knows from it; materials pieces of one creature of its land, as
+// the Ołtarz's.
+/**
+ * @param {string} periodId
+ * @param {Character} character
  * @param {Rng} rng
  * @param {Content} content
  * @param {number} [factor]
  * @returns {{ kind: string, id?: string, amount: number }}
  */
-function questReward(periodId, level, classLevel, rng, content, factor = 1) {
+function questReward(periodId, character, rng, content, factor = 1) {
   const { rewards } = content.quests;
-  const [kind] = rng.weighted(/** @type {[string, number][]} */ (Object.entries(rewards.weights)), ([, weight]) => weight);
-  const { base, perLevel } = rewards[periodId][kind];
+  const { level } = character;
+  const [kind] = rng.weighted(questRewardKinds(periodId, character, content), ([, weight]) => weight);
+  const numbers = rewards[periodId][kind];
   const spread = rng.float(1 - rewards.spread, 1 + rewards.spread);
-  const amount = (share = 1) => Math.max(1, Math.round((base + perLevel * level) * share * spread * factor * lateRewards(classLevel, content)));
-  if (kind === 'gold') return { kind, amount: amount() };
+  const scale = spread * factor * lateRewards(character.classLevel ?? 0, content);
+  const amount = (share = 1) => Math.max(1, Math.round((numbers.base + numbers.perLevel * level) * share * scale));
+  if (kind === 'gold' || kind === 'shards') return { kind, amount: amount() };
   if (kind === 'resource') {
     const [id, share] = rng.pick(/** @type {[string, number][]} */ (Object.entries(rewards.resources)));
     return { kind, id, amount: amount(share) };
   }
+  if (kind === 'herb') {
+    const { craft, known } = gathering('herbalism', character, content);
+    const herb = rng.pick(knownHerbs(known, content));
+    return { kind, id: herb.id, amount: Math.max(1, Math.round(((herbsPerHour(herb, craft, content) * numbers.minutes) / 60) * scale)) };
+  }
+  if (kind === 'mineral') {
+    const { craft, known } = gathering('mining', character, content);
+    const top = content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === rewards.mineralTop);
+    const minerals = knownMinerals(known, content).filter((/** @type {Record<string, any>} */ mineral) => mineral.kind !== 'gem' || content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === mineral.rarity) <= top);
+    const mineral = rng.pick(minerals);
+    return { kind, id: mineral.id, amount: Math.max(1, Math.round(((mineralsPerHour(mineral, craft, content) * numbers.minutes) / 60) * scale)) };
+  }
+  if (kind === 'material') {
+    const id = landPiece(level, rng, content);
+    if (id) return { kind, id, amount: amount() };
+    return { kind: 'gold', amount: Math.max(1, Math.round((rewards[periodId].gold.base + rewards[periodId].gold.perLevel * level) * scale)) };
+  }
+  if (kind === 'scroll') return { kind, id: rewards.scroll, amount: amount() };
   return { kind, id: questPart(level, rng, content), amount: amount() };
 }
 
@@ -587,7 +645,7 @@ const newQuest = (option, periodId, character, rng, content, share = 1) => {
     ...(option.target && { target: option.target }),
     count: questCount(option, periodId, rng, share, period.targetFactor ?? 1),
     progress: 0,
-    reward: questReward(periodId, character.level, character.classLevel ?? 0, rng, content, (option.kind.rewardFactor ?? 1) * (period.rewardFactor ?? 1)),
+    reward: questReward(periodId, character, rng, content, (option.kind.rewardFactor ?? 1) * (period.rewardFactor ?? 1)),
     claimed: false,
   };
 };
@@ -1124,6 +1182,26 @@ export function questText(quest, content, met = null) {
  */
 export const chestGold = (chest, level) => (chest.gold ? Math.round(chest.gold.base + chest.gold.perLevel * level) : 0);
 
+// A quest's reward as the window and the message of its claim show it: the
+// herbs, minerals, materials and scrolls with their names (#458).
+/**
+ * @param {{ kind: string, id?: string, amount: number }} reward
+ * @param {Content} content
+ */
+export function questRewardView(reward, content) {
+  const scrolls = [content.workshop?.scroll, content.workshop?.steadyScroll, content.settlement?.hermit?.scroll];
+  if (reward.kind === 'herb') return { ...reward, name: content.herbsById[reward.id ?? '']?.name ?? reward.id };
+  if (reward.kind === 'mineral') return { ...reward, name: content.mineralsById[reward.id ?? '']?.name ?? reward.id };
+  if (reward.kind === 'scroll') return { ...reward, name: scrolls.find((scroll) => scroll?.id === reward.id)?.name ?? reward.id };
+  if (reward.kind === 'material') {
+    // Named by its rarity, as the Plecak and the Garbarnia name it (materialView).
+    const { materialId, rarityId } = parseStack(reward.id ?? '');
+    const material = content.materialsById[materialId];
+    return { ...reward, name: material ? (material.names?.[rarityId] ?? material.name) : reward.id };
+  }
+  return reward;
+}
+
 // The quests as the page shows them: each period with its name, its end,
 // its quests (`index`: the place to claim it by) and its chest, its gold
 // for a character of `level`. A quest of a kind or a creature no longer in
@@ -1162,7 +1240,7 @@ export function questsView(quests, now, content, met = null, level = 1) {
                     count: quest.count,
                     done: questDone(quest),
                     claimed: quest.claimed,
-                    reward: quest.reward,
+                    reward: questRewardView(quest.reward, content),
                     // Drawn anew already, on its own (rerolledQuest).
                     rerolled: Boolean(quest.rerolled),
                   },

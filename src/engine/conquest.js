@@ -30,6 +30,7 @@ import { herbsPerHour, professionState } from './professions.js';
 import { fishPerHour } from './fishing.js';
 import { cropsPerHour } from './farming.js';
 import { knownMinerals, mineralsPerHour } from './mining.js';
+import { areaOfLevel, landPiece } from './land.js';
 import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -163,17 +164,6 @@ export function conquestPayout({ from, to, members }, content) {
       return { id: member.id, hours: Math.round(hours * 100) / 100, bonus: whole >= bonusHours && hours >= bonusHours };
     })
     .filter((member) => member.hours > 0);
-}
-
-// The inner region a character of `level` explores, past the last its last.
-/**
- * @param {number} level
- * @param {Content} content
- */
-function areaOfLevel(level, content) {
-  /** @type {{ minLevel: number, maxLevel: number, regionId: string }[]} */
-  const areas = content.areas;
-  return areas.find((area) => area.minLevel <= level && level <= area.maxLevel) ?? areas.reduce((last, area) => (area.maxLevel > last.maxLevel ? area : last));
 }
 
 // The level a profession counts at for a character of `level`: its own, at
@@ -405,26 +395,6 @@ function put(into, key, count) {
  * @param {{ next: () => number }} rng
  */
 const whole = (value, rng) => Math.floor(value) + (rng.next() < value - Math.floor(value) ? 1 : 0);
-
-// One piece of the materials of the land of a character of `level`: a place
-// of the land drawn alike, a creature as its fights leave materials, at the
-// species' own rarity (the Ołtarz's hourly pieces, common to epic).
-/**
- * @param {number} level
- * @param {{ next: () => number, pick: <T>(list: readonly T[]) => T, weighted: <T>(list: readonly T[], weightOf?: (item: T) => number) => T }} rng
- * @param {Content} content
- * @returns {string | null}
- */
-function landPiece(level, rng, content) {
-  const region = content.regionsById[areaOfLevel(level, content).regionId];
-  const places = region?.areas ?? [];
-  if (places.length === 0) return null;
-  const weights = placeMaterialWeights(rng.pick(places), level, content);
-  if (weights.length === 0) return null;
-  const { monsterId } = rng.weighted(weights);
-  const material = content.materialsByMonster[monsterId];
-  return material ? stackKey(material.id, material.rarity) : null;
-}
 
 // The rare bonus piece of a kind, of `rarity`: of the Ołtarz a piece of the
 // universal material (#295; before it, the creature's own) at that rarity,

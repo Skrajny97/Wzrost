@@ -184,6 +184,9 @@
         "resources"
       ],
       "properties": {
+        "$comment": {
+          "type": "string"
+        },
         "weights": {
           "type": "object",
           "additionalProperties": false,
@@ -199,8 +202,36 @@
             "part": {
               "type": "number",
               "minimum": 0
+            },
+            "herb": {
+              "type": "number",
+              "minimum": 0
+            },
+            "mineral": {
+              "type": "number",
+              "minimum": 0
+            },
+            "material": {
+              "type": "number",
+              "minimum": 0
+            },
+            "shards": {
+              "type": "number",
+              "minimum": 0
+            },
+            "scroll": {
+              "type": "number",
+              "minimum": 0
             }
           }
+        },
+        "scroll": {
+          "type": "string",
+          "description": "Zwój nagrody scroll (#458): Zwój utrwalenia."
+        },
+        "mineralTop": {
+          "type": "string",
+          "description": "Najrzadsze kamienie szlachetne w nagrodzie mineral (#458)."
         },
         "spread": {
           "type": "number",
@@ -529,6 +560,35 @@
         },
         "part": {
           "$ref": "#/definitions/amount"
+        },
+        "herb": {
+          "$ref": "#/definitions/minutes"
+        },
+        "mineral": {
+          "$ref": "#/definitions/minutes"
+        },
+        "material": {
+          "$ref": "#/definitions/amount"
+        },
+        "shards": {
+          "$ref": "#/definitions/amount"
+        },
+        "scroll": {
+          "$ref": "#/definitions/amount"
+        }
+      }
+    },
+    "minutes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minutes"
+      ],
+      "properties": {
+        "minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Minuty Profesji na poziomie postaci, z których liczy się ilość nagrody (#458)."
         }
       }
     }

@@ -3386,6 +3386,55 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Tablica zleceń: wszystkie Profesje i ikony (#459, 18.12.2026, od 0.8.11)
+
+Autor (18.12.2026): „Do tego zlecenia na tablicy zlecen musza tez obejmować inne Profesje jak Gotowanie czy Rybołówstwo bo sie powtarzaja mocno te zlecenia, niech też przy każdym zleceniu będzie ikona danego przedmiotu który jest oczekiwany”.
+
+1. **Nowe rodzaje zleceń.** Oprócz ziół, mikstur, materiałów, surowców, części i wyrobów Warsztatu tablica prosi o ryby (Rybołówstwo), plony (Rolnictwo), potrawy (Gotowanie), minerały (Górnictwo) i biżuterię od jubilera (Jubilerstwo). Każdy rodzaj tylko wtedy, gdy jego Profesja jest otwarta, i tylko o to, co zna jej poziom (`orderGoods` w `src/engine/settlement.js`). Minerały: każda ruda i kamienie szlachetne najwyżej epickie (`orders.mineralTop`), żeby żadne zlecenie nie prosiło o diament, który kopie się ponad 30 godzin.
+2. **Bractwa.** Każde Bractwo dalej wypada tak samo często, więc reputacja rośnie jak dotąd. Bractwo Zielarzy zamawia też plony, Bractwo Łowców ryby i potrawy (prowiant na łowy), a Bractwo Kowali minerały i biżuterię. Kompania Kupców dalej zarabia reputację na Targowisku. Jedenaście rodzajów zamiast sześciu: w symulacji (60. poziom Profesji) każdy rodzaj Zielarzy i Łowców wypada w około 11% zleceń, a każdy rodzaj Kowali w około 6,5%.
+3. **Ile i za ile.** Ryby i plony jak zioła (4–10 sztuk i 2 więcej na każde 10 poziomów postaci, mniej szybko zbieranych), potrawy jak mikstury (1–3 i 1 więcej na 10 poziomów, mniej dłużej gotowanych), minerały jak zioła, a biżuteria jak wyroby Warsztatu (1–2 sztuki od poziomu postaci w górę). Zapłata to cena towaru razy `orders.pay`: ryby i plony 1,6, potrawy 1,4, minerały 3, biżuteria 4 (cena biżuterii to jej kamień i ruda), plus nagroda za poziom (#404). Minerały i biżuteria mają wyższy mnożnik, bo ich ceny są niskie na godzinę pracy: z nim zlecenie na minerały płaci niewiele mniej niż na zioła, a na biżuterię tyle co na wyrób Warsztatu (na 100. poziomie średnio 245 i 497 złota wobec 302 za zioła i 631 za wyrób Warsztatu). Mieszkańcy nie sprzedają minerałów ani towarów Spiżarni, więc wyższa zapłata nie pozwala zarobić na kupowaniu u nich.
+4. **Biżuteria od jubilera.** Jubiler oznacza każdy swój wyrób (`jewel: true`, `craftJewels` w `src/engine/jewelcraft.js`), tak jak Warsztat swoje (`crafted`). Zlecenie bierze tylko oznaczone, najpierw najsłabsze, nigdy ulubionych ani założonych. Biżuteria zrobiona przed 0.8.11 nie ma oznaczenia, a gra nie odróżni jej od znalezionej na wyprawie, więc się nie liczy: mówi o tym karta zlecenia.
+5. **Ikona przy każdym zleceniu.** Zwinięte zlecenie pokazuje przed nazwą ikonę towaru w ramce jak w Plecaku: zioło, miksturę, materiał w rzadkości zlecenia, surowiec, część, rybę, plon, potrawę, minerał albo wzór wyrobu.
+6. **Prośba do gildii.** Przy zleceniu na minerały, ryby, plony i potrawy, których brakuje, jest „Poproś gildię”, jak przy ziołach i miksturach.
+7. **Testy:** `test/settlement.test.js` (rodzaje według Profesji, minerały do `mineralTop`, Bractwa, zdania, zapłata, zapasy, tylko biżuteria od jubilera; oddanie ryb, plonów, potraw i minerałów oraz biżuterii przez API).
+
+## Więcej rodzajów nagród za zadania: zioła, minerały, materiały, Odłamki Rdzenia i Zwój utrwalenia (#458, 18.12.2026, od 0.8.11)
+
+Autor (18.12.2026): „Niech zadania dzienne/tygodniowe/miesięczne dają więcej roznych nagród może nawet odłamki do rdzenia (szczególnie te z Labiryntu) ogólnie dużo różnych opcji”.
+
+1. **Rodzaje.** Zadanie narratora daje jedną z ośmiu nagród, losowaną według wag (`rewards.weights` w `data/quests.json`): złoto 2, surowiec 2, części 1, zioła 1, minerały 1, materiały krainy 1, Odłamki Rdzenia 1,5 i Zwój utrwalenia 0,5. Dotąd były tylko złoto, surowce i części (2, 2, 1). Rodzaj wchodzi do losowania tylko w okresie, który ma dla niego liczby (`questRewardKinds` w `src/engine/quests.js`).
+2. **Zioła i minerały** to tyle, ile Zielarstwo albo Górnictwo daje w 20 minut (dzienne), 80 minut (tygodniowe) i 320 minut (miesięczne) zbierania na poziomie postaci (najwyżej na ostatnim poziomie Profesji), jednego rodzaju, który postać zna ze swojej Profesji, jak w skrzyniach Podboju (#463). Kamienie szlachetne najwyżej epickie (`mineralTop`). Postać, która nie zbierała, zna pierwsze zioło (Żywokost) oraz Kwarc i Srebrny kruszec.
+3. **Materiały krainy** to kawałki stwora z krainy postaci, w rzadkości jego gatunku, jak z Ołtarza Pradawnych w Podboju: 1 (dzienne), 3 (tygodniowe) i 8 (miesięczne) przed mnożnikami okresu. Losowanie kawałka jest teraz w `src/engine/land.js`, wspólne dla Podboju i zadań.
+4. **Odłamki Rdzenia** wchodzą do losowania tylko wtedy, gdy postać ma otwarty Rdzeń (Labirynt włączony i Rdzeń otwarty): 2 (dzienne), 5 (tygodniowe) i 12 (miesięczne) przed mnożnikami. Dla porównania przebieg Labiryntu na pierwszym poziomie trudności daje 3 Odłamki za elitę i 2 za skarb, a ulepszenia Rdzenia kosztują od 2 do 34.
+5. **Zwój utrwalenia** wypada tylko w zadaniach tygodniowych (1) i miesięcznych (2).
+6. **Mnożniki zostają:** tygodniowe ×1,5, miesięczne ×2, mnożnik rodzaju zadania (`rewardFactor`) i rozrzut ±20%.
+7. **Stare zadania.** Już wylosowane zadania zostają ze swoją nagrodą. Nowe rodzaje przychodzą z najbliższym losowaniem (nowy dzień, tydzień, miesiąc albo przelosowanie).
+8. **Okno zadań** pokazuje przy nagrodzie ikonę zioła, minerału, materiału, Odłamków albo zwoju, a jej nazwę także w komunikacie po odbiorze (serwer dodaje nazwy: `questRewardView`).
+9. **Model łupów** (`tools/loot-flow.mjs`) liczy części, materiały i kamienie szlachetne z zadań według udziałów rodzajów w każdym okresie. Odłamki pomija, jakby Rdzeń był jeszcze zamknięty, więc pozostałe rodzaje liczą się w nim trochę mocniej.
+10. **Testy:** `test/engine.test.js` (rodzaje, zioła i minerały tylko znane, Odłamki tylko z otwartym Rdzeniem, zwój tylko w tygodniowych i miesięcznych, nazwy w oknie) i `test/game-quests.test.js` (odbiór dopisuje zioła, minerały, materiały, Odłamki i zwój tam, gdzie trzeba, z nazwami w odpowiedzi).
+
+## Arena: Hymn Proroka co 7 ruchów (#460, 18.12.2026, od 0.8.11)
+
+Autor (18.12.2026): „Gracz skarży się na zbyt silne leczenie. Sprawdź po ostatnich zmianach umiejętności balans na Arenie - pojedynki i zobacz czy jakieś klasy lub ich ewolucje mają potężną przewagę. Szczególnie przyjrzyj się klasom i ich ewolucjom, które mają umiejetnosci leczące”.
+
+1. **Sprawdzenie na prawdziwych postaciach.** Powtórka „Arena w liczbach” (`.github/workflows/arena-census.yml`, tylko liczby zbiorcze): 280 postaci Areny takich, jakie są teraz, walczy na obecnych umiejętnościach z rywalami prawie swojego poziomu, w parach z prawdziwych pojedynków od 0.7.32 i każda z pulą 12 rywali.
+   - Prorok wygrywał 82% pojedynków z rywalami swojego poziomu (4 postacie), 81% w parach i 79% w puli, najwięcej ze wszystkich form leczących.
+   - Pozostałe formy leczące przewagi nie mają: Święty 36% i Cudotwórca 36% z rywalami swojego poziomu (45% i 63% w parach). Te same postacie Kleryka przerobione na każdą formę trzeciej ewolucji: Prorok 66%, Święty 56%, Pogromca Demonów 56%.
+   - W zapisanych pojedynkach od 0.6.74 Prorok wygrał 54% przy równym poziomie (181 udziałów), ale większość z nich odbyła się przed ostatnimi zmianami umiejętności.
+2. **Zmiana:** Hymn Proroka rusza co 7 ruchów zamiast co 5 (`cooldown` w `data/evolutions.json`). Trwa 5 ruchów, więc dotąd grał prawie bez przerwy, a teraz w długiej walce drużyna gra 2 ruchy z każdych 7 bez niego. Leczenie i wzmocnienie ciosów zostają.
+3. **Liczby po zmianie** (ta sama powtórka): Prorok 73% z rywalami swojego poziomu, 64% w parach i 68% w puli. Święty i Cudotwórca prawie bez zmian (36% i 39% z rywalami swojego poziomu).
+   - Odmiany sprawdzone obok (pary / pula): hymn co 6 ruchów 71% / 71%, co 8 ruchów 60% / 61%, co 7 i leczenie o 15% słabsze 61% / 65%, co 7 i chór o 15% słabszy 62% / 64%. Co 7 ruchów sprowadza Proroka do poziomu innych mocnych form, a nie poniżej nich.
+   - Szersza propozycja z symulacji (osłabienie także Świętego światła i wskrzeszenia Świętego, Aury życia Cudotwórcy oraz obronnych umiejętności Bastionu i Kolosa) dawała Prorokowi podobne 73% / 64% / 68%, ale spychała Świętego do 27% i Cudotwórcę do 33% z rywalami swojego poziomu, więc odpadła.
+4. **Wyprawy bez zmian:** walka na wyprawie kończy się, zanim hymn wygaśnie, więc rusza w niej raz, jak dotąd (`tools/class-balance-sim.mjs`, 200. i 250. poziom: te same liczby co przy 5 ruchach). Przerwa w hymnie zdarza się tylko w długich walkach.
+5. **Formy z przewagą bez leczenia zostają na razie bez zmian** i są do obserwacji w kolejnych powtórkach: Strażnik 71%, Wielki Inkwizytor 70% i Arkanista 70% z rywalami swojego poziomu (Prorok przed zmianą 82%, najwięcej ze wszystkich form z co najmniej 3 postaciami). Najsłabsze: Mistrz Łuku 17%, Barbarzyńca 25%.
+
+## Kafelki kroków w Warsztacie i u Jubilera na środku (#464, 18.12.2026, od 0.8.11)
+
+Autor (18.12.2026, ze zrzutem Rzemiosła z zaznaczonym krokiem „2. Miejsce przedmiotu”): „to co zaznaczone powinno być wyśrodkowane”.
+
+1. Rząd kafelków węższy niż okno (np. sześć miejsc przedmiotu w dwóch rzędach po trzy na telefonie, pięć klas na komputerze) stoi na środku okna, a nie przy jego lewej krawędzi. Dotyczy to wszystkich kroków z kafelkami (`.craft-step-tiles` w `src/client/styles.css`), w Rzemiośle i w Jubilerstwie.
+2. To drobna zmiana w istniejącym ekranie, więc idzie bez makiet. Wygląd sprawdziłem na zrzutach z telefonu (390 px) i komputera (1366 px).
+
 ## Gładka krzywa poziomów (#461, 18.12.2026, od 0.8.10)
 
 Autor: „Do tego z tego co wiem są jakieś hardcapy pozakładane że krzywa wzrostu poziomu nie wygląda jak krzywa tylko ma uskoki około 250 lvla i pewnie wcześniej. Musimy to wygładzić mniej więcej tak jak Ci narysowalem a nie z uskokami” (18.12.2026, z rysunkiem: doświadczenie na poziom rośnie gładko i coraz szybciej).

@@ -90,9 +90,9 @@
     { "id": "gamehost", "name": "Szczęsny", "title": "gospodarz Salonu Gier", "story": "Mówią, że za młodu wygrał w kości całą karczmę, a tydzień później przegrał ją w karty. Dziś prowadzi Salon Gier na Rozstajach: sprzedaje losy na Loterię i kręci Kołem Fortuny dla każdego, kto się odważy.", "brief": "Prowadzi Loterię i Koło Fortuny i sprzedaje pakiety kart.", "greetings": ["Wchodź śmiało, szczęście nie gryzie. Los na Loterię czy obrót Kołem?", "O, znowu ty. Koło kręci się dziś lekko, czuję to w kościach.", "Stałym gościom nalewam kwasu na koszt domu. To jak, gramy?", "Tobie zdradzę sekret: Koło lubi tych, którzy wracają.", "Dla przyjaciół Rozstajów zawsze trzymam najlepsze miejsce przy stole."] }
   ],
   "brotherhoods": [
-    { "id": "herbalists", "name": "Bractwo Zielarzy", "short": "Zielarze", "goods": ["herb", "potion"] },
-    { "id": "smiths", "name": "Bractwo Kowali", "short": "Kowale", "goods": ["part", "resource", "craft"] },
-    { "id": "hunters", "name": "Bractwo Łowców", "short": "Łowcy", "goods": ["material"] },
+    { "id": "herbalists", "name": "Bractwo Zielarzy", "short": "Zielarze", "goods": ["herb", "potion", "crop"] },
+    { "id": "smiths", "name": "Bractwo Kowali", "short": "Kowale", "goods": ["part", "resource", "craft", "mineral", "jewel"] },
+    { "id": "hunters", "name": "Bractwo Łowców", "short": "Łowcy", "goods": ["material", "fish", "dish"] },
     { "id": "merchants", "name": "Kompania Kupców", "short": "Kupcy", "goods": [] }
   ],
   "relationDiscount": [0, 0.025, 0.05, 0.075, 0.1],
@@ -200,12 +200,13 @@
     "reputation": 10,
     "relationGain": 2,
     "weekly": { "count": 4, "reward": 5, "reputation": 50 },
-    "pay": { "herb": 1.6, "potion": 1.4, "material": 4, "resource": 0.2667, "part": 0.45, "craft": 0.75 },
+    "pay": { "herb": 1.6, "potion": 1.4, "material": 4, "resource": 0.2667, "part": 0.45, "craft": 0.75, "fish": 1.6, "crop": 1.6, "dish": 1.4, "mineral": 3, "jewel": 4 },
     "resourceGold": 4,
     "partGold": 40,
     "overScrap": 1.2,
     "levelReward": 0.1,
     "partRarity": "rare",
+    "mineralTop": "epic",
     "materialStep": 0.5,
     "anyMaterial": {
       "common": ["materiał pospolity", "materiały pospolite", "materiałów pospolitych"],
@@ -219,7 +220,12 @@
       "material": { "min": 1, "max": 3, "perTenLevels": 0 },
       "resource": { "min": 30, "max": 90, "perTenLevels": 15 },
       "part": { "min": 2, "max": 5, "perTenLevels": 1 },
-      "craft": { "min": 1, "max": 2, "perTenLevels": 0 }
+      "craft": { "min": 1, "max": 2, "perTenLevels": 0 },
+      "fish": { "min": 4, "max": 10, "perTenLevels": 2 },
+      "crop": { "min": 4, "max": 10, "perTenLevels": 2 },
+      "dish": { "min": 1, "max": 3, "perTenLevels": 1 },
+      "mineral": { "min": 4, "max": 10, "perTenLevels": 2 },
+      "jewel": { "min": 1, "max": 2, "perTenLevels": 0 }
     },
     "quality": { "from": "regular", "chance": 0.3, "reputation": 2 },
     "special": { "from": "trusted", "chance": 0.25, "reputation": 2, "systemPoints": 1 },
@@ -250,6 +256,29 @@
       "craft": [
         "Młody Radek idzie pierwszy raz za palisadę. Niech ma porządny sprzęt.",
         "Kupiec z miasta bierze wszystko, co wyjdzie spod dobrej ręki."
+      ],
+      "fish": [
+        "W piątek post, a w spiżarni pusto.",
+        "Wędzarnia stoi zimna od tygodnia. Rybacy nie wrócili z jeziora.",
+        "Kupiec z miasta weźmie każdą rybę, byle świeżą."
+      ],
+      "crop": [
+        "Grad zbił nam pół pola. Bez tego nie przetrwamy zimy.",
+        "Młyn czeka, a ziarna jak na lekarstwo.",
+        "Na dożynki chcemy mieć pełne kosze."
+      ],
+      "dish": [
+        "Łowcy ruszają na kilka dni w puszczę. Bez prowiantu nigdzie nie pójdą.",
+        "Wesele w sobotę, a kucharka leży chora.",
+        "Strażnicy na palisadzie od dwóch dni jedzą suchy chleb."
+      ],
+      "mineral": [
+        "Sztolnię znowu zalało, a kuźnia czeka na kruszec.",
+        "Złotnik z miasta skupuje wszystko, co wyjdzie z kopalni."
+      ],
+      "jewel": [
+        "Córka sołtysa wychodzi za mąż. Potrzebny jest prezent, którego nie powstydzi się cała Osada.",
+        "Kupiec z miasta mówi, że takiej roboty nie widział od lat. Chce więcej."
       ]
     },
     "craftStories": [

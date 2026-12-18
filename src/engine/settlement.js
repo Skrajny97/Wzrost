@@ -13,10 +13,15 @@
 // and the seed.
 
 import { knownPotions, potionPrice, recipeTaught, teachingPoints } from './brewing.js';
+import { knownDishes } from './cooking.js';
 import { heldOfRarity, knownStack, materialPrice, parseStack, piecesOfRarity, stackKey } from './crafting.js';
+import { knownCrops } from './farming.js';
 import { fireBuilding, fireTrade } from './fire.js';
+import { knownFish } from './fishing.js';
 import { affixShare, affixValue, imbuable, sellPrice, statKey } from './items.js';
 import { easyPlace } from './hunt.js';
+import { jewelCost, knownJewelPatterns } from './jewelcraft.js';
+import { knownMinerals } from './mining.js';
 import { knownHerbs, professionOpen, professionState } from './professions.js';
 import { laterPeriod, questPeriod, samePeriod } from './quests.js';
 import { createRng } from './rng.js';
@@ -198,7 +203,25 @@ export function goodPrice({ kind, key }, content, level = 1) {
   if (kind === 'material') return materialPrice(parseStack(key).rarityId, content);
   if (kind === 'resource') return orders.resourceGold;
   if (kind === 'craft') return craftBuyCost(key, level, content);
+  // The other Professions' goods (#459): a fish's, a crop's and a dish's
+  // price in the Spiżarnia, a mineral's own, and a jewel at what its gem
+  // and ore cost at the commonest rarity.
+  if (kind === 'fish' || kind === 'crop' || kind === 'dish') return content.pantryById[key].price;
+  if (kind === 'mineral') return content.mineralsById[key].price;
+  if (kind === 'jewel') return jewelBuyCost(key, level, content);
   return orders.partGold * content.raritiesById[content.partsById[key].rarity].sell;
+}
+
+// What the gem and the ore of a common jewel of a pattern at `level` cost
+// (#459), as a Warsztat's item is priced at its parts (craftBuyCost).
+/**
+ * @param {string} baseId
+ * @param {number} level
+ * @param {Content} content
+ */
+export function jewelBuyCost(baseId, level, content) {
+  const cost = jewelCost(content.basesById[baseId], 'common', 1, content, level);
+  return Object.entries(cost).reduce((sum, [mineralId, count]) => sum + content.mineralsById[mineralId].price * count, 0);
 }
 
 // What the scrapper pays for a common Warsztat's item of a pattern at `level`.
@@ -245,6 +268,23 @@ export function orderGoods(character, content) {
     const level = professionState(character.professions, content.brewing.profession).level;
     for (const potion of knownPotions(level, content, character.settlement)) goods.push({ kind: 'potion', key: potion.id });
   }
+  // The other Professions (#459; the author, 18.12.2026: „zlecenia na
+  // tablicy zlecen musza tez obejmować inne Profesje jak Gotowanie czy
+  // Rybołówstwo bo sie powtarzaja mocno te zlecenia”): the fish, crops,
+  // dishes and minerals their levels know, minerals up to mineralTop.
+  const top = rarityIndex(content.settlement.orders.mineralTop, content);
+  /** @type {[Record<string, any>, string, (level: number, content: Content) => Record<string, any>[]][]} */
+  const gathered = [
+    [content.fishing, 'fish', knownFish],
+    [content.farming, 'crop', knownCrops],
+    [content.cooking, 'dish', knownDishes],
+    [content.mining, 'mineral', (level, all) => knownMinerals(level, all).filter((/** @type {Record<string, any>} */ mineral) => !mineral.rarity || rarityIndex(mineral.rarity, all) <= top)],
+  ];
+  for (const [profession, kind, known] of gathered) {
+    if (!open(profession)) continue;
+    const level = professionState(character.professions, profession.profession).level;
+    for (const good of known(level, content)) goods.push({ kind, key: good.id });
+  }
   // The author: "Te zlecenie powinny być losowane dla danej postaci na dany
   // poziom, powinno ich być albo dużo albo ogólne (raczej ogólne)".
   const met = new Set();
@@ -262,9 +302,15 @@ export function orderGoods(character, content) {
     const level = professionState(character.professions, content.workshop.profession).level;
     for (const base of knownPatterns(level, character.patterns ?? [], content)) goods.push({ kind: 'craft', key: base.id });
   }
+  // The jeweler's patterns it knows (#459): its jewels made from 0.8.11
+  // on (`jewel`, craftJewels in jewelcraft.js).
+  if (open(content.jewelcrafting)) {
+    const level = professionState(character.professions, content.jewelcrafting.profession).level;
+    for (const base of knownJewelPatterns(level, character.patterns ?? [], content)) goods.push({ kind: 'jewel', key: base.id });
+  }
   for (const resource of content.resources) goods.push({ kind: 'resource', key: resource.id });
-  const top = rarityIndex(content.settlement.orders.partRarity, content);
-  for (const part of content.parts) if (rarityIndex(part.rarity, content) <= top) goods.push({ kind: 'part', key: part.id });
+  const partTop = rarityIndex(content.settlement.orders.partRarity, content);
+  for (const part of content.parts) if (rarityIndex(part.rarity, content) <= partTop) goods.push({ kind: 'part', key: part.id });
   return goods.filter((good) => brotherhoodOf(good.kind, content));
 }
 
@@ -321,8 +367,26 @@ export function goodShare({ kind, key }, content) {
   if (kind === 'potion') return Math.min(...content.potions.map((/** @type {Record<string, any>} */ potion) => potionHours(potion, content))) / potionHours(content.potionsById[key], content);
   if (kind === 'material') return orders.materialStep ** rarityIndex(parseStack(key).rarityId, content);
   if (kind === 'part') return orders.materialStep ** rarityIndex(content.partsById[key].rarity, content);
+  // A fish, a crop and a mineral as a herb, against the quickest of their
+  // own kind; a dish as a potion, by the hours of its ingredients and its
+  // cooking (#459).
+  if (kind === 'fish' || kind === 'crop' || kind === 'mineral') {
+    const list = /** @type {Record<string, Record<string, any>[]>} */ ({ fish: content.fish, crop: content.crops, mineral: content.minerals })[kind];
+    const good = /** @type {Record<string, any>} */ (list.find((one) => one.id === key));
+    return good.perHour / Math.max(...list.map((one) => one.perHour));
+  }
+  if (kind === 'dish') return Math.min(...content.dishes.map((/** @type {Record<string, any>} */ dish) => dishHours(dish, content))) / dishHours(content.dishesById[key], content);
   return 1;
 }
+
+// The hours one dish takes at the first level of the professions: gathering
+// its ingredients at their perHour (a fish, a crop or a herb) and cooking it.
+/**
+ * @param {Record<string, any>} dish
+ * @param {Content} content
+ */
+const dishHours = (dish, content) =>
+  Object.entries(dish.ingredients).reduce((hours, [id, count]) => hours + count / (content.pantryById[id] ?? content.herbsById[id]).perHour, 0) + content.cooking.dishMinutes / 60;
 
 // The most of a good an order asks for at the character's level, the
 // week's or another.
@@ -433,7 +497,7 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
     // The level a Warsztat's order pays for its items at, the character's,
     // so only items from it up count (3.12.2026: an item may be made at a
     // lower level, for less; craftLevels in workshop.js).
-    ...(kind === 'craft' && { level: character.level }),
+    ...((kind === 'craft' || kind === 'jewel') && { level: character.level }),
     ...(weekly && { weekly: true }),
     ...(special && { special: true }),
   };
@@ -599,7 +663,18 @@ function freshStory(order, content) {
 export function goodStock({ kind, key, level = 0 }, stocks, content) {
   if (isAnyMaterial({ kind, key })) return anyMaterialStacks(key, stocks.materials ?? {}, content).reduce((sum, [, count]) => sum + count, 0);
   if (kind === 'craft') return (stocks.crafted?.[key] ?? []).filter((/** @type {number} */ one) => one >= level).length;
-  const store = /** @type {Record<string, any>} */ ({ herb: stocks.herbs, potion: stocks.potions, material: stocks.materials, resource: stocks.resources, part: stocks.parts })[kind];
+  if (kind === 'jewel') return (stocks.jewels?.[key] ?? []).filter((/** @type {number} */ one) => one >= level).length;
+  const store = /** @type {Record<string, any>} */ ({
+    herb: stocks.herbs,
+    potion: stocks.potions,
+    material: stocks.materials,
+    resource: stocks.resources,
+    part: stocks.parts,
+    fish: stocks.pantry,
+    crop: stocks.pantry,
+    dish: stocks.pantry,
+    mineral: stocks.minerals,
+  })[kind];
   return store?.[key] ?? 0;
 }
 
@@ -641,18 +716,21 @@ export function materialsTaken({ key, count }, materials, content) {
 
 // The Warsztat's items of a pattern an order takes from the bag: the
 // weakest first (rarity, upgrade, level), never one worn, nor one below the
-// order's level (`least`, the level it pays for; goodStock).
+// order's level (`least`, the level it pays for; goodStock). `mark` the
+// field that tells them: `crafted` for the Warsztat's, `jewel` for the
+// jeweler's (#459).
 /**
  * @param {Item[]} items
  * @param {string} baseId
  * @param {number} count
  * @param {Content} content
  * @param {number} [least]
+ * @param {'crafted' | 'jewel'} [mark]
  */
-export function craftedFor(items, baseId, count, content, least = 0) {
+export function craftedFor(items, baseId, count, content, least = 0, mark = 'crafted') {
   const rank = (/** @type {Item} */ item) => content.rarities.findIndex((/** @type {Record<string, any>} */ rarity) => rarity.id === item.rarity);
   return items
-    .filter((/** @type {Item} */ item) => item.crafted && item.base === baseId && !item.equippedSlot && item.level >= least)
+    .filter((/** @type {Item} */ item) => /** @type {Record<string, any>} */ (item)[mark] && item.base === baseId && !item.equippedSlot && item.level >= least)
     .sort((/** @type {Item} */ a, /** @type {Item} */ b) => rank(a) - rank(b) || (a.upgrade ?? 0) - (b.upgrade ?? 0) || a.level - b.level || a.id - b.id)
     .slice(0, count);
 }
@@ -688,7 +766,7 @@ export function deliverBlock(board, orderId, stocks, content) {
  * @param {Content} content
  */
 export function orderGold(order, sellBonus, content) {
-  if (!['herb', 'potion', 'material'].includes(order.kind)) return order.gold;
+  if (!['herb', 'potion', 'material', 'fish', 'crop', 'dish', 'mineral'].includes(order.kind)) return order.gold;
   const scrap = goodPrice(order, content) * (1 + sellBonus) * order.count;
   // The level's reward (#404) on top of whichever is more; an order drawn
   // before it has none.

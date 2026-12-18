@@ -314,6 +314,29 @@
       "craft": [
         "Young Radek is going beyond the palisade for the first time. Let him have proper gear.",
         "The merchant from the town takes anything made by a skilled hand."
+      ],
+      "fish": [
+        "It's a fast day on Friday, and the pantry is empty.",
+        "The smokehouse has stood cold for a week. The fishermen haven't come back from the lake.",
+        "The merchant from the town will take any fish, as long as it's fresh."
+      ],
+      "crop": [
+        "Hail flattened half our field. Without this we won't last the winter.",
+        "The mill is waiting, and grain is scarce.",
+        "We want full baskets for the harvest festival."
+      ],
+      "dish": [
+        "The hunters set off into the forest for a few days. They won't go anywhere without provisions.",
+        "The wedding is on Saturday, and the cook is down sick.",
+        "The guards on the palisade have eaten nothing but dry bread for two days."
+      ],
+      "mineral": [
+        "The adit has flooded again, and the forge is waiting for ore.",
+        "The goldsmith from the town buys up everything that comes out of the mine."
+      ],
+      "jewel": [
+        "The headman's daughter is getting married. She needs a gift the whole Settlement won't be ashamed of.",
+        "The merchant from the town says he hasn't seen work like this in years. He wants more."
       ]
     },
     "craftStories": [

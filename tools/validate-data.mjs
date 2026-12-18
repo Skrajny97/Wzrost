@@ -2116,6 +2116,7 @@ function checkSettlement(data, { rarities }) {
     if (before && (standingAt(step.from) <= standingAt(before.from) || step.count <= before.count)) errors.push('settlement.json: reforge.choices muszą rosnąć ze stopniem');
   });
   if (!rarities.has(orders.partRarity)) errors.push(`settlement.json: orders.partRarity to nieznana rzadkość ${orders.partRarity}`);
+  if (!rarities.has(orders.mineralTop)) errors.push(`settlement.json: orders.mineralTop to nieznana rzadkość ${orders.mineralTop}`);
   // Orders for any materials of a rarity (the author: "oddaj 32 materiały
   // pospolite/ileś rzadkich/unikalnych"): a name for each species rarity of
   // the ordinary creatures (the universal material they leave, #295), and

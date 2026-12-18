@@ -4,13 +4,14 @@
 // its quests are. Each saves only if the character is as read (its version),
 // so two taps give one reward.
 
-import { QUEST_PERIODS, chestGold, chestItem, chestReady, createRng, gearKey, itemName, questDone, rerolledQuest, rerolledQuests, withChest, withClaimed } from '../engine/index.js';
+import { QUEST_PERIODS, chestGold, chestItem, chestReady, createRng, gearKey, itemName, questDone, questRewardView, rerolledQuest, rerolledQuests, withChest, withClaimed } from '../engine/index.js';
 import { content } from './content.js';
 import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer, questContext, questsNow, requirePlayer } from './characters.js';
 import { atomically, sameVersion } from './atomic.js';
 import { questFamePoints } from './fame.js';
 import { claimAllWinterQuests, claimWinterQuest, openWinterChest } from './winter.js';
 import { ApiError, json, readJson } from './http.js';
+import { SCROLL_COLUMNS } from './scroll-goods.js';
 
 // A JSON path for an id with a hyphen ("iron-ore").
 const jsonPath = (id) => `$."${id}"`;
@@ -22,29 +23,41 @@ function periodOf(body) {
   return body.period;
 }
 
-// What rewards add to the character's row: gold, resources and parts, those
-// of one kind and id summed, so each column is set once.
+// What rewards add to the character's row: gold, resources, parts, herbs,
+// minerals, materials, the Rdzeń's Odłamki and scrolls (#458), those of one
+// kind and id summed, so each column is set once.
 function rewardsSql(rewards) {
   const sets = [];
   const binds = [];
-  const gold = rewards.filter((reward) => reward.kind === 'gold');
-  if (gold.length > 0) {
+  const sum = (kind) => rewards.filter((reward) => reward.kind === kind).reduce((total, reward) => total + reward.amount, 0);
+  if (sum('gold') > 0) {
     sets.push('gold = gold + ?');
-    binds.push(gold.reduce((total, reward) => total + reward.amount, 0));
+    binds.push(sum('gold'));
   }
-  for (const [kind, column] of [['resource', 'resources'], ['part', 'parts']]) {
+  for (const [kind, column] of [['resource', 'resources'], ['part', 'parts'], ['herb', 'herbs'], ['mineral', 'minerals'], ['material', 'materials']]) {
     const totals = new Map();
     for (const reward of rewards.filter((entry) => entry.kind === kind)) totals.set(reward.id, (totals.get(reward.id) ?? 0) + reward.amount);
     if (totals.size === 0) continue;
-    sets.push(`${column} = json_set(${column}, ${[...totals.keys()].map(() => `?, COALESCE(json_extract(${column}, ?), 0) + ?`).join(', ')})`);
+    sets.push(`${column} = json_set(COALESCE(${column}, '{}'), ${[...totals.keys()].map(() => `?, COALESCE(json_extract(COALESCE(${column}, '{}'), ?), 0) + ?`).join(', ')})`);
     for (const [id, amount] of totals) binds.push(jsonPath(id), jsonPath(id), amount);
+  }
+  if (sum('shards') > 0) {
+    sets.push("core = json_set(COALESCE(core, '{}'), '$.shards', COALESCE(json_extract(COALESCE(core, '{}'), '$.shards'), 0) + ?)");
+    binds.push(sum('shards'));
+  }
+  const scrolls = new Map();
+  for (const reward of rewards.filter((entry) => entry.kind === 'scroll' && Object.hasOwn(SCROLL_COLUMNS, entry.id))) scrolls.set(reward.id, (scrolls.get(reward.id) ?? 0) + reward.amount);
+  for (const [id, amount] of scrolls) {
+    sets.push(`${SCROLL_COLUMNS[id]} = ${SCROLL_COLUMNS[id]} + ?`);
+    binds.push(amount);
   }
   return { sql: sets.join(', '), binds };
 }
 
 // Saves the rewards of the quests at the indexes, with the quests marked as
 // claimed and their Punkty Sławy (fame.js), and answers with the rewards
-// and the character.
+// (with the names of the herbs, minerals, materials and scrolls, #458) and
+// the character.
 async function saveClaims(context, session, player, quests, periodId, indexes) {
   const rewards = indexes.map((index) => quests[periodId].quests[index].reward);
   const claimed = indexes.reduce((next, index) => withClaimed(next, periodId, index), quests);
@@ -61,7 +74,7 @@ async function saveClaims(context, session, player, quests, periodId, indexes) {
     changed,
   );
   if (result.meta.changes !== 1) throw changed();
-  return { rewards, character: characterView(await loadPlayer(db, session.userId), context.now) };
+  return { rewards: rewards.map((reward) => questRewardView(reward, content())), character: characterView(await loadPlayer(db, session.userId), context.now) };
 }
 
 // { period: "daily" | "weekly" | "monthly", index }: the reward of a quest done.
@@ -78,7 +91,7 @@ export async function claimQuest(context) {
   if (quest.claimed) throw new ApiError(409, 'claimed', 'Ta nagroda jest już odebrana.');
   if (!questDone(quest)) throw new ApiError(409, 'not_done', 'To zadanie nie jest jeszcze wykonane.');
   const { character } = await saveClaims(context, session, player, quests, periodId, [body.index]);
-  return json({ reward: quest.reward, character });
+  return json({ reward: questRewardView(quest.reward, content()), character });
 }
 
 // { period }: the rewards of every quest of the period done and not claimed

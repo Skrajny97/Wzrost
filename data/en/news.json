@@ -2512,6 +2512,10 @@
     "0.8.10": {
       "title": "Version 0.8.10",
       "body": "- The level curve is smooth: the XP the next level needs grows evenly and ever faster, with no jumps. The doubling from level 250 is gone, and so is the jump at level 6 (from 400 to 1555 XP, now 500). Reaching level 250 and level 500 takes as long as before, but levels 250 to 350 are faster (up to level 300 by almost a third) and levels from 400 slower. You keep the XP you have. If it is already more than your level needs, you level up with your next XP.\n- Conquest: the Wilds, the Lake, the Fields and the Mine give twice the herbs, fish, crops and minerals, but only those you have discovered in Professions (Herbalism, Fishing, Farming, Mining). Under the loot, the territory window tells you up to which profession level they count."
+    },
+    "0.8.11": {
+      "title": "Version 0.8.11",
+      "body": "- The narrator's quests bring more kinds of rewards: besides gold, resources and parts, also herbs and minerals (only those you know from your Professions), materials of the creatures of your land, and the weekly and monthly quests also a Steady Scroll. With your Core open, quests also give Core Shards. The new rewards come with your next new quests.\n- The order board in the Settlement also asks for fish, crops, dishes, minerals and jewels from the jeweler: what every Profession gives. The Brotherhood of Herbalists also orders crops, the Brotherhood of Hunters fish and dishes, and the Brotherhood of Smiths minerals and jewels. Orders repeat much less often.\n- Every order shows an icon of what it asks for.\n- A jewel order takes only jewels made at the jeweler from this version on, not those found on explorations.\n- When you are short of minerals, fish, crops or dishes for an order, you can ask your guild for them.\n- Arena: the Prophet's Hymn starts every 7 moves instead of every 5. The Prophet won over 80% of duels against rivals of its level, the most of all forms.\n- In Crafting and Jewelcrafting the item slot tiles stand in the middle."
     }
   }
 }

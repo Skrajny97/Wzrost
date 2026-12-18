@@ -309,9 +309,9 @@ describe('the Punkty Sławy through the API', () => {
       await run("DELETE FROM guild_trials WHERE state = 'active'");
       await as('soltys', 'GET', '/api/guild/trials');
       await run("UPDATE guild_trials SET count = 1 WHERE state = 'active'");
-      const STORE = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts' };
+      const STORE = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts', fish: 'pantry', crop: 'pantry', dish: 'pantry', mineral: 'minerals' };
       const { settlement } = (await as('soltys', 'GET', '/api/settlement')).data;
-      const order = settlement.board.slots.map((slot) => slot.order).find((one) => one && one.kind !== 'craft');
+      const order = settlement.board.slots.map((slot) => slot.order).find((one) => one && one.kind !== 'craft' && one.kind !== 'jewel');
       const key = order.kind === 'material' && order.key.startsWith('any:') ? `${content.materialsByMonster.wolf.id}:${order.key.slice(4)}` : order.key;
       await run(`UPDATE characters SET ${STORE[order.kind]} = json_set(${STORE[order.kind]}, ?, ?)`, `$."${key}"`, order.count);
       const taps = await Promise.all([1, 2].map(() => as('soltys', 'POST', '/api/settlement/deliver', { orderId: order.id })));

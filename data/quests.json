@@ -287,24 +287,41 @@
     }
   ],
   "rewards": {
-    "weights": { "gold": 2, "resource": 2, "part": 1 },
+    "$comment": "Nagroda zadania to jeden rodzaj wylosowany według weights. Od #458 (autor 18.12.2026: „Niech zadania dzienne/tygodniowe/miesięczne dają więcej roznych nagród może nawet odłamki do rdzenia (szczególnie te z Labiryntu) ogólnie dużo różnych opcji”) obok złota, zasobów i części także: zioła (herb) i minerały (mineral) jako minutes minut Profesji na poziomie postaci, jeden znany rodzaj (do poziomu postaci w Zielarstwie i Górnictwie, kamienie szlachetne najwyżej mineralTop), materiały krainy postaci (material, sztuki jednego stwora, jak z Ołtarza Pradawnych), Odłamki Rdzenia (shards, tylko z otwartym Rdzeniem) i Zwój utrwalenia (scroll, tylko tygodniowe i miesięczne: rodzaj przychodzi tylko w okresach, które mają dla niego liczby).",
+    "weights": { "gold": 2, "resource": 2, "part": 1, "herb": 1, "mineral": 1, "material": 1, "shards": 1.5, "scroll": 0.5 },
     "spread": 0.2,
     "daily": {
       "gold": { "base": 10, "perLevel": 4 },
       "resource": { "base": 5, "perLevel": 2 },
-      "part": { "base": 2, "perLevel": 0 }
+      "part": { "base": 2, "perLevel": 0 },
+      "herb": { "minutes": 20 },
+      "mineral": { "minutes": 20 },
+      "material": { "base": 1, "perLevel": 0 },
+      "shards": { "base": 2, "perLevel": 0 }
     },
     "weekly": {
       "gold": { "base": 40, "perLevel": 16 },
       "resource": { "base": 20, "perLevel": 8 },
-      "part": { "base": 6, "perLevel": 0 }
+      "part": { "base": 6, "perLevel": 0 },
+      "herb": { "minutes": 80 },
+      "mineral": { "minutes": 80 },
+      "material": { "base": 3, "perLevel": 0 },
+      "shards": { "base": 5, "perLevel": 0 },
+      "scroll": { "base": 0.7, "perLevel": 0 }
     },
     "monthly": {
       "gold": { "base": 160, "perLevel": 64 },
       "resource": { "base": 80, "perLevel": 32 },
-      "part": { "base": 24, "perLevel": 0 }
+      "part": { "base": 24, "perLevel": 0 },
+      "herb": { "minutes": 320 },
+      "mineral": { "minutes": 320 },
+      "material": { "base": 8, "perLevel": 0 },
+      "shards": { "base": 12, "perLevel": 0 },
+      "scroll": { "base": 1, "perLevel": 0 }
     },
-    "resources": { "wood": 1, "stone": 0.6, "iron-ore": 0.4 }
+    "resources": { "wood": 1, "stone": 0.6, "iron-ore": 0.4 },
+    "scroll": "steady-scroll",
+    "mineralTop": "epic"
   },
   "levels": [
     { "fromLevel": 1, "part": "scraps", "chestRarities": { "rare": 70, "unique": 25, "epic": 5 } },

@@ -725,7 +725,7 @@ describe('the Próby Gildii through the API', () => {
 
 describe('the Próby Gildii and the Osada', () => {
   const { call, db, signUp } = useServer({ SETTLEMENT: 'on' });
-  const STORE = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts' };
+  const STORE = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts', fish: 'pantry', crop: 'pantry', dish: 'pantry', mineral: 'minerals' };
 
   test('an order delivered moves a trial of orders on with its own save; a second tap that saves nothing moves nothing', async () => {
     const { cookie } = await signUp('soltys');
@@ -742,7 +742,7 @@ describe('the Próby Gildii and the Osada', () => {
     // An order of goods kept in a column, held in full: an order for any
     // materials of a rarity takes the wolves'.
     const { settlement } = (await call('GET', '/api/settlement', { cookie })).data;
-    const order = settlement.board.slots.map((slot) => slot.order).find((one) => one && one.kind !== 'craft');
+    const order = settlement.board.slots.map((slot) => slot.order).find((one) => one && one.kind !== 'craft' && one.kind !== 'jewel');
     const key = order.kind === 'material' && order.key.startsWith('any:') ? `${content.materialsByMonster.wolf.id}:${order.key.slice(4)}` : order.key;
     await run(`UPDATE characters SET ${STORE[order.kind]} = json_set(${STORE[order.kind]}, ?, ?)`, `$."${key}"`, order.count);
     const taps = await Promise.all([1, 2].map(() => call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } })));
