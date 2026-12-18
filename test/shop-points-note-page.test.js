@@ -8,6 +8,12 @@
 // not answer in the app, or in a window only taken for it, the shop says why
 // and what to do, with no word of another way of paying. In a browser the
 // button stays. On just enough of a page (helpers/narrator-page.js).
+//
+// The game's own app (android/, #480) opens the game in Chrome whenever the
+// phone has it and marks the address with its build (app=2). The package
+// from PWABuilder runs in the phone's default browser: there the note names
+// that browser and sends the player to the app's update, never to another
+// default browser.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -78,6 +84,7 @@ const named = (root, className) => root.find((node) => node.classList.contains(c
 const CHROME = 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const SAMSUNG = 'Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36';
 const WEBVIEW = 'Mozilla/5.0 (Linux; Android 14; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36';
+const FIREFOX = 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0';
 async function onAndroidWindow(run, userAgent = CHROME) {
   const keptNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   const keptMedia = globalThis.window.matchMedia;
@@ -101,7 +108,8 @@ test('in the app from the Sklep Play without Google Play billing the shop says w
   const note = named(screen, 'shop-points-note');
   assert.equal(note.length, 1);
   assert.match(note[0].textContent, /^Punkty Systemu kupujesz tu przez Google Play/);
-  assert.match(note[0].textContent, /Zaktualizuj aplikację Insight, Sklep Play i Chrome/);
+  assert.match(note[0].textContent, /Zaktualizuj aplikację Insight, Sklep Play oraz Chrome i uruchom grę ponownie\.$/);
+  assert.doesNotMatch(note[0].textContent, /domyślną przeglądarkę/);
   assert.doesNotMatch(note[0].textContent, noOtherWay);
 });
 
@@ -113,7 +121,7 @@ test('an Android window that nothing names is taken for the app: no purchase, an
   const note = named(screen, 'shop-points-note');
   assert.equal(note.length, 1);
   assert.match(note[0].textContent, /Grasz z ikony dodanej z przeglądarki\? Zainstaluj tę aplikację\./);
-  assert.match(note[0].textContent, /Grasz już w niej\? Zaktualizuj ją, Sklep Play i Chrome/);
+  assert.match(note[0].textContent, /Grasz już w niej\? Zaktualizuj ją, Sklep Play oraz Chrome i uruchom grę ponownie\.$/);
   assert.doesNotMatch(note[0].textContent.replace('Grasz z ikony dodanej z przeglądarki?', ''), noOtherWay);
 });
 
@@ -162,24 +170,34 @@ test('in a browser the button "Kup Punkty Systemu" stays, with no note', async (
   assert.equal(named(screen, 'shop-points-note').length, 0);
 });
 
-test('in the app run by Samsung Internet the note names it: Google Play payments work only in Chrome', async () => {
+test('in the app from PWABuilder run by Samsung Internet the note names it and sends the player to the app\'s update, not to another default browser', async () => {
   stored.clear();
   globalThis.document.referrer = 'android-app://com.insightrpg.app/';
   const screen = await onAndroidWindow(() => shop('samsung'), SAMSUNG);
   assert.equal(named(screen, 'shop-buy-points').length, 0);
   const note = named(screen, 'shop-points-note')[0].textContent;
-  assert.match(note, /^Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome\. Ustaw Chrome jako domyślną przeglądarkę/);
+  assert.match(note, /^Płatności Google Play działają w aplikacji tylko w Chrome, a ta wersja aplikacji Insight otwiera grę w domyślnej przeglądarce telefonu \(Samsung Internet\)\. Nowa wersja sama otworzy grę w Chrome: zaktualizuj aplikację w Sklepie Play/);
+  assert.doesNotMatch(note, /domyślną przeglądarkę|Ustaw Chrome/);
   // Naming the browser the app runs in is no other way of paying.
-  assert.doesNotMatch(note.replace('w przeglądarce Samsung Internet', ''), noOtherWay);
+  assert.doesNotMatch(note, noOtherWay);
 });
 
-test('a window only taken for the app, run by Samsung Internet, gets both: install the app, or set Chrome in it', async () => {
+test('a window only taken for the app, run by Samsung Internet, gets both: install the app, or update it', async () => {
   stored.clear();
   globalThis.document.referrer = '';
   const screen = await onAndroidWindow(() => shop('samsung-unsure'), SAMSUNG);
   const note = named(screen, 'shop-points-note')[0].textContent;
   assert.match(note, /Grasz z ikony dodanej z przeglądarki\? Zainstaluj tę aplikację\./);
-  assert.match(note, /Gra otwiera się w przeglądarce Samsung Internet/);
+  assert.match(note, /Grasz już w niej\? Płatności Google Play działają w niej tylko w Chrome, a ta wersja otwiera grę w domyślnej przeglądarce telefonu \(Samsung Internet\)\./);
+  assert.doesNotMatch(note, /domyślną przeglądarkę/);
+});
+
+test('in the app from PWABuilder run by Firefox the note names Firefox', async () => {
+  stored.clear();
+  globalThis.document.referrer = 'android-app://com.insightrpg.app/';
+  const screen = await onAndroidWindow(() => shop('firefox'), FIREFOX);
+  const note = named(screen, 'shop-points-note')[0].textContent;
+  assert.match(note, /otwiera grę w domyślnej przeglądarce telefonu \(Firefox\)\. Nowa wersja sama otworzy grę w Chrome/);
 });
 
 test('in the app with no browser to run it (a WebView) the note asks for Chrome', async () => {
@@ -189,4 +207,49 @@ test('in the app with no browser to run it (a WebView) the note asks for Chrome'
   const note = named(screen, 'shop-points-note')[0].textContent;
   assert.match(note, /^Aplikacja nie znalazła na tym telefonie Chrome/);
   assert.match(note, /Zainstaluj albo zaktualizuj Chrome w Sklepie Play/);
+});
+
+// The game's own app (android/, #480). These come last: once the page has
+// seen the app's build it keeps it for the whole load, as the app's tab does.
+test('the game\'s own app opens with app=2: the address drops the mark, the page is the app, and the note asks only to update the Sklep Play and Chrome', async () => {
+  stored.clear();
+  globalThis.document.referrer = '';
+  const keptLocation = globalThis.location;
+  const keptReplace = globalThis.history.replaceState;
+  const addresses = [];
+  globalThis.location = { ...keptLocation, href: 'https://insightrpg.com/?app=2#/sklep' };
+  globalThis.history.replaceState = (state, title, address) => {
+    addresses.push(address);
+    globalThis.location = { ...globalThis.location, href: new URL(address, 'https://insightrpg.com').href };
+  };
+  try {
+    const screen = await onAndroidWindow(() => shop('own-app'));
+    assert.equal(named(screen, 'shop-buy-points').length, 0);
+    assert.deepEqual(addresses, ['/#/sklep']);
+    assert.equal(stored.get('insight-play-app-build'), '2');
+    const note = named(screen, 'shop-points-note')[0].textContent;
+    assert.match(note, /^Punkty Systemu kupujesz tu przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada\. Zaktualizuj Sklep Play oraz Chrome i uruchom grę ponownie\.$/);
+    assert.doesNotMatch(note, noOtherWay);
+  } finally {
+    globalThis.location = keptLocation;
+    globalThis.history.replaceState = keptReplace;
+  }
+});
+
+test('the game\'s own app run by another browser means a phone without Chrome, or with it turned off', async () => {
+  stored.clear();
+  globalThis.document.referrer = 'android-app://com.insightrpg.app/';
+  const keptLocation = globalThis.location;
+  globalThis.location = { ...keptLocation, href: 'https://insightrpg.com/?app=2' };
+  try {
+    for (const [load, agent] of [['own-app-samsung', SAMSUNG], ['own-app-webview', WEBVIEW]]) {
+      const screen = await onAndroidWindow(() => shop(load), agent);
+      const note = named(screen, 'shop-points-note')[0].textContent;
+      assert.match(note, /^Płatności Google Play działają w aplikacji tylko w Chrome, a na tym telefonie go nie ma albo jest wyłączony\. Zainstaluj albo włącz Chrome w Sklepie Play i uruchom grę ponownie\.$/);
+      assert.doesNotMatch(note, /domyślną przeglądarkę/);
+      assert.doesNotMatch(note, noOtherWay);
+    }
+  } finally {
+    globalThis.location = keptLocation;
+  }
 });

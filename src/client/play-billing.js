@@ -31,27 +31,37 @@ export function inPlayApp() {
 // own „Zainstaluj jako aplikację” until 0.6.58, or the browser's menu) opens
 // the manifest's start_url, which carries ICON_MARK (#477); such a window
 // looks just like the app, so without the mark the icon lost every purchase.
-// The referrer wins over the mark. A reload of the page loses both, so the
-// tab keeps them (sessionStorage; the app's tabs are its own), and the
-// address drops the mark.
+// The app's own build (android/, #480) also puts APP_MARK with its number
+// on the address. The app wins over the icon's mark. A reload of the page
+// loses them all, so the tab keeps them (sessionStorage; the app's tabs are
+// its own), and the address drops the marks.
 const PLAY_APP_KEY = 'insight-play-app';
+const APP_BUILD_KEY = 'insight-play-app-build';
 const ICON_KEY = 'insight-home-screen-icon';
 export const ICON_MARK = 'installed';
+export const APP_MARK = 'app';
+let seenBuild = null;
 export function openedBy() {
-  const fromApp = String(globalThis.document?.referrer ?? '').startsWith('android-app://com.insightrpg.app');
   let marked = false;
+  let build = null;
   try {
     const address = new URL(String(globalThis.location?.href ?? ''));
     marked = address.searchParams.get(ICON_MARK) === 'browser';
-    if (marked) {
+    const number = Number(address.searchParams.get(APP_MARK));
+    if (Number.isInteger(number) && number >= 2) build = number;
+    if (marked || address.searchParams.has(APP_MARK)) {
       address.searchParams.delete(ICON_MARK);
+      address.searchParams.delete(APP_MARK);
       globalThis.history?.replaceState(globalThis.history.state, '', address.pathname + address.search + address.hash);
     }
   } catch {}
+  if (build) seenBuild = build;
+  const fromApp = String(globalThis.document?.referrer ?? '').startsWith('android-app://com.insightrpg.app') || build !== null;
   try {
     if (fromApp) {
       sessionStorage.setItem(PLAY_APP_KEY, '1');
       sessionStorage.removeItem(ICON_KEY);
+      if (build) sessionStorage.setItem(APP_BUILD_KEY, String(build));
     } else if (marked) sessionStorage.setItem(ICON_KEY, '1');
     if (sessionStorage.getItem(PLAY_APP_KEY) === '1') return 'app';
     if (sessionStorage.getItem(ICON_KEY) === '1') return 'icon';
@@ -60,6 +70,18 @@ export function openedBy() {
 }
 // As the page loads, while the referrer and the address still say it.
 openedBy();
+
+// The build of the app from the Sklep Play that opened the page: 2 and on
+// for the game's own (android/, #480), which opens the game in Chrome
+// whenever the phone has it; null for the package from PWABuilder, which
+// opens it in the default browser.
+export function appBuild() {
+  try {
+    const kept = Number(sessionStorage.getItem(APP_BUILD_KEY));
+    if (Number.isInteger(kept) && kept >= 2) return kept;
+  } catch {}
+  return seenBuild;
+}
 
 // Whether the purchase on Stripe's page may be offered here: not in the app
 // from the Sklep Play (inPlayApp), nor where Google Play Billing is.

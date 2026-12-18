@@ -31,7 +31,7 @@ import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billing.js';
+import { appBuild, inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
 import { confirmAction, howItWorks, lockLabel, pageHeading, toast, withButton } from '../ui.js';
@@ -80,25 +80,49 @@ const forCharacter = (item, character) =>
 // start_url carried the mark; play-billing.js).
 let paymentsOpen = null;
 
-// What to do where Google Play's billing did not answer (#477). The app
-// from the Sklep Play runs in the phone's default browser when that browser
-// can host it: Samsung Internet can, but Google Play's payments work only
-// in Chrome; with no such browser at all the app falls back to a WebView,
-// which has no payments either (#478). The user agent tells both.
+// The browsers other than Chrome that can run the app from the Sklep Play,
+// by the mark in their user agent, and their names.
+const OTHER_BROWSERS = [
+  [/SamsungBrowser\//, 'Samsung Internet'],
+  [/Firefox\//, 'Firefox'],
+  [/OPR\//, 'Opera'],
+  [/EdgA\//, 'Edge'],
+  [/YaBrowser\//, 'Yandex'],
+  [/DuckDuckGo\//, 'DuckDuckGo'],
+  [/MiuiBrowser\//, 'Mi Browser'],
+  [/HuaweiBrowser\//, 'Huawei Browser'],
+];
+
+// What to do where Google Play's billing did not answer (#477). Google
+// Play's payments reach the page only in Chrome. The app from PWABuilder
+// runs the game in the phone's default browser when that browser can host
+// it (Samsung Internet, Firefox and others): its players get the app's new
+// version, which opens the game in Chrome whenever the phone has it, so no
+// one has to change the default browser (#480, the author: „nie moze tak
+// byc”). With the new version (appBuild) another browser or a WebView means
+// a phone without Chrome, or with it turned off. With no browser at all the
+// app from PWABuilder falls back to a WebView, which has no payments either
+// (#478). The user agent tells them apart.
 function playNote(kind) {
   const agent = String(globalThis.navigator?.userAgent ?? '');
-  if (/; wv\)/.test(agent)) {
+  const webView = /; wv\)/.test(agent);
+  const browser = OTHER_BROWSERS.find(([mark]) => mark.test(agent))?.[1] ?? null;
+  if (appBuild() !== null) {
+    return webView || browser
+      ? t('Płatności Google Play działają w aplikacji tylko w Chrome, a na tym telefonie go nie ma albo jest wyłączony. Zainstaluj albo włącz Chrome w Sklepie Play i uruchom grę ponownie.')
+      : t('Punkty Systemu kupujesz tu przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada. Zaktualizuj Sklep Play oraz Chrome i uruchom grę ponownie.');
+  }
+  if (webView) {
     return t('Aplikacja nie znalazła na tym telefonie Chrome, a bez niego płatności Google Play nie działają. Zainstaluj albo zaktualizuj Chrome w Sklepie Play i uruchom grę ponownie.');
   }
-  const samsung = /SamsungBrowser/i.test(agent);
   if (kind === 'play-silent') {
-    return samsung
-      ? t('Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome. Ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.')
-      : t('Punkty Systemu kupujesz tu przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada. Zaktualizuj aplikację Insight, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.');
+    return browser
+      ? t('Płatności Google Play działają w aplikacji tylko w Chrome, a ta wersja aplikacji Insight otwiera grę w domyślnej przeglądarce telefonu ({browser}). Nowa wersja sama otworzy grę w Chrome: zaktualizuj aplikację w Sklepie Play, gdy tylko pojawi się aktualizacja.', { browser })
+      : t('Punkty Systemu kupujesz tu przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada. Zaktualizuj aplikację Insight, Sklep Play oraz Chrome i uruchom grę ponownie.');
   }
-  return samsung
-    ? t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome: ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.')
-    : t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Zaktualizuj ją, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.');
+  return browser
+    ? t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Płatności Google Play działają w niej tylko w Chrome, a ta wersja otwiera grę w domyślnej przeglądarce telefonu ({browser}). Nowa wersja sama otworzy grę w Chrome: zaktualizuj aplikację, gdy tylko pojawi się aktualizacja.', { browser })
+    : t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Zaktualizuj ją, Sklep Play oraz Chrome i uruchom grę ponownie.');
 }
 
 export function mountShop(container, { params }) {
