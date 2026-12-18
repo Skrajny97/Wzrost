@@ -43,11 +43,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+      # Maven Central answers GitHub's runners with 429 (Too Many Requests)
+      # at busy times: the libraries come first from Google's copy of it
+      # (android/build.gradle) and from the cache, and a failed build waits
+      # and tries again, keeping what it already downloaded.
       - name: Budowanie paczki
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon bundleRelease -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "::warning::Budowanie nie wyszło (próba $attempt), kolejna za $((attempt * 90)) s."
+            sleep $((attempt * 90))
+          done
           ls -l app/build/outputs/bundle/release
       - name: Podpis kluczem przesyłania
         id: sign

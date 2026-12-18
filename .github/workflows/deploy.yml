@@ -13,10 +13,13 @@ on:
     # Notes alone (DECISIONS.md, README.md) change nothing in the game, and
     # neither do the prompts and references for drafts (art/, audio/): the
     # game's own pictures and sounds live in src/client.
+    # The app for the Sklep Play (android/) has its own workflow.
     paths-ignore:
       - '**.md'
       - 'art/**'
       - 'audio/**'
+      - 'android/**'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 
 permissions:
