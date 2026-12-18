@@ -45,6 +45,7 @@ import { measure } from '../tools/pvp-arena-sim.mjs';
 import { areaForLevel, typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
+import { progressionBefore } from './helpers/curve-before.js';
 
 const FORMS = [
   'berserker', 'arena-champion', 'bastion', 'marksman', 'thunder-lord', 'master-hunter', 'archmage', 'winter-lord',
@@ -597,7 +598,7 @@ describe('the second forms in fights', () => {
     // such exploration with either form, so the comparison keeps them.
     const level = 90;
     const RUNS = 200;
-    const tunedCurve = { ...content, balance: { ...content.balance, progression: { ...content.balance.progression, lateLevels: undefined } } };
+    const tunedCurve = { ...content, balance: { ...content.balance, progression: progressionBefore(content.balance.progression) } };
     const area = areaForLevel(level + 8, content);
     const { lateGame, endGame } = content.balance.monsters;
     // Nor the class-level curve of 19.11.2026 (1207 A): from class level 100

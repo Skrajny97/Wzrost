@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { faintPenalty, giftCodeOf, giftMovePair, giftRewardsText, giftXp, itemName, normalCode, sellPrice, withGiftResources, xpToNext } from '../src/engine/index.js';
 import { characterKey, looseKey, moveGiftRewards, returnGiftItems, usedCodes } from '../src/server/gift-codes.js';
 import { content } from './helpers/content.js';
+import { progressionBefore } from './helpers/curve-before.js';
 import { useServer } from './helpers/server.js';
 
 const tester = content.giftCodes.find((gift) => gift.id === 'testers-2026-11');
@@ -171,12 +172,15 @@ describe('gift codes in the engine', () => {
 
   test('ECHA gives back to one character the XP a faint took on a trip that went without its pact\'s echoes, with the levels it brings', () => {
     // The author, 2.12.2026: „możesz wrócić graczowi z tym problemem exp”.
-    // 6 646 639 is the most a faint takes at level 254 (half its level's XP).
+    // 6 646 639 was the most a faint took at level 254 (half its level's XP)
+    // on the curve of then, before the smooth one of #461 (with its late
+    // levels' slowdown, test/helpers/curve-before.js).
+    const then = { ...content, balance: { ...content.balance, progression: progressionBefore(content.balance.progression, { late: true }) } };
     const gift = content.giftCodes.find((each) => each.id === 'echoes-xp-2026-12');
     assert.equal(gift.code, 'ECHA');
     assert.match(gift.for, /^[0-9a-f]{64}$/);
     assert.deepEqual(gift.rewards, { xp: 6646639 });
-    assert.equal(faintPenalty(254, 1e12, content), 6646639);
+    assert.equal(faintPenalty(254, 1e12, then), 6646639);
     assert.equal(giftRewardsText(gift.rewards, content), 'XP postaci +6\u00a0646\u00a0639');
     assert.equal(giftCodeOf('echa', Date.parse('2026-12-16T23:59:00+01:00'), [], content, gift.for).gift, gift);
     assert.equal(giftCodeOf('ECHA', Date.parse('2026-12-17T00:00:00+01:00'), [], content, gift.for).reason, 'expired');

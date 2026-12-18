@@ -815,6 +815,7 @@
           "properties": {
             "$comment": { "type": "string" },
             "minutes": { "type": "number", "exclusiveMinimum": 0 },
+            "professionMinutes": { "type": "number", "exclusiveMinimum": 0, "description": "Minutes of the profession an hour held gives of the herbs, fish, crops and minerals the member knows from it (#463); minutes when missing." },
             "topRarity": { "enum": ["common", "rare", "unique", "epic", "legendary", "mythic", "divine"] },
             "materials": { "type": "number", "exclusiveMinimum": 0 },
             "parts": {
@@ -894,7 +895,7 @@
           "required": [
             "title", "lead", "board", "places", "legend", "plate", "held", "attacksLeft", "newAttacks", "system", "yours", "heldSince", "ownSince", "endsIn", "shield",
             "guardian", "level", "bar", "barLine", "race", "attack", "defenders", "defendersLead", "ownDefenders", "ownDefendersLead", "broken", "challenge", "brokenCount",
-            "kindTaken", "full", "shielded", "loot", "hourly", "gold", "landMaterials", "otherHerbs", "otherFish", "otherCrops", "perHour", "perDay", "levelNote", "bonus", "bonusRare", "rareLater", "bonusHours", "bonusReached", "bonusIn",
+            "kindTaken", "full", "shielded", "loot", "hourly", "gold", "landMaterials", "otherHerbs", "otherFish", "otherCrops", "perHour", "perDay", "levelNote", "knownNote", "bonus", "bonusRare", "rareLater", "bonusHours", "bonusReached", "bonusIn",
             "summary", "slotFree", "slotFreeLine", "collected", "chests", "chestLine", "chestOpen", "noGuild", "how",
             "barNew", "raceNone", "occupy", "emptied", "fightTitle", "echoGone", "chestBonus", "nothing", "raceOthers", "notQualified", "struck", "taken", "takenBack", "duelTitle", "duelWon", "duelLost", "duelDraw", "backTo", "opened", "goldCount", "raceForms", "errors"
           ],
@@ -919,6 +920,7 @@
             "full": { "type": "string", "pattern": "\\{max\\}" },
             "loot": { "type": "string", "pattern": "\\{loot\\}" },
             "levelNote": { "type": "string", "pattern": "\\{level\\}" },
+            "knownNote": { "type": "string", "pattern": "\\{profession\\}.*\\{level\\}" },
             "bonus": { "type": "string", "pattern": "\\{hours\\}" },
             "bonusRare": { "type": "string", "pattern": "\\{odds\\}" },
             "bonusHours": { "type": "string", "pattern": "\\{hours\\}" },

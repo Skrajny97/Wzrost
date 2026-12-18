@@ -3140,6 +3140,11 @@
       "id": "0.8.9",
       "title": "Wersja 0.8.9",
       "body": "- W Rzemiośle i Jubilerstwie wybierasz po kolei małe kafelki: klasę, miejsce przedmiotu, a potem ikonę przedmiotu z poziomem klasy pod spodem. Stuknij ikonę, a pod nią pojawi się opis, a niżej rzadkość, poziom i start.\n- Alchemia i Gotowanie pokazują mikstury i potrawy jako ikony: pod każdą poziom Profesji, a w rogu, ile ich masz.\n- Na górze formularzy Zielarstwa, Górnictwa, Rybołówstwa, Rolnictwa, Alchemii i Gotowania widać, ile czego masz w plecaku albo w Spiżarni.\n- Osobne karty „Co możesz…” zniknęły: formularz Profesji jest zawsze na miejscu. Gdy wszyscy są zajęci, jest zablokowany i mówi, kto co robi, a kafelki można dalej przeglądać.\n- Listy wyboru w Rankingu, na Targowisku i przy Rogu zbiórki w Gildii rozwijają się w wyglądzie gry, a nie jako lista telefonu."
+    },
+    {
+      "id": "0.8.10",
+      "title": "Wersja 0.8.10",
+      "body": "- Krzywa poziomów jest gładka: doświadczenie potrzebne na kolejny poziom rośnie równo i coraz szybciej, bez skoków. Zniknęło podwojenie od 250. poziomu i skok na 6. poziomie (z 400 na 1555 XP, teraz 500). Do 250. i do 500. poziomu idzie się łącznie tyle samo co dotąd, ale poziomy od 250. do 350. są szybsze (do 300. poziomu prawie o jedną trzecią), a od 400. wolniejsze. Zebrane doświadczenie zostaje. Jeśli masz go już więcej, niż wymaga Twój poziom, awansujesz przy najbliższym zdobytym doświadczeniu.\n- Podbój: Puszcza, Jezioro, Łany i Kopalnia dają dwa razy więcej ziół, ryb, plonów i kruszców, ale tylko tych, które odkryłeś w Profesjach (Zielarstwo, Rybołówstwo, Rolnictwo, Górnictwo). Okno terytorium mówi pod łupem, do którego poziomu Profesji się liczą."
     }
   ]
 }

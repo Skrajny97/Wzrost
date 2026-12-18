@@ -131,6 +131,10 @@ describe('Podbój on', () => {
     assert.deepEqual(mine.race, { others: 0, leader: 0 });
     assert.equal(map.chests.length, 0);
     assert.ok(map.loot.mine.hourly.length > 0 && map.loot.altar.bonus.rare.length > 0);
+    // #463: the Puszcza's herbs are those Zielarstwo revealed, and the view
+    // says so; the Ołtarz's materials do not depend on a profession.
+    assert.deepEqual(map.loot.forest.known, { profession: content.professionsById.herbalism.name, level: 1 });
+    assert.equal(map.loot.altar.known, null);
 
     const struck = await attack('wodz', mine);
     assert.equal(struck.status, 200, JSON.stringify(struck.data).slice(0, 300));

@@ -3386,6 +3386,48 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Gładka krzywa poziomów (#461, 18.12.2026, od 0.8.10)
+
+Autor: „Do tego z tego co wiem są jakieś hardcapy pozakładane że krzywa wzrostu poziomu nie wygląda jak krzywa tylko ma uskoki około 250 lvla i pewnie wcześniej. Musimy to wygładzić mniej więcej tak jak Ci narysowalem a nie z uskokami” (18.12.2026, z rysunkiem: doświadczenie na poziom rośnie gładko i coraz szybciej).
+
+1. **Uskoki dawnej krzywej.** Doświadczenie na poziom składało się z kilku kawałków: płaskie pierwsze poziomy (2.–5. po 400 XP, a 6. od razu 1555), środek gry z własnym spowolnieniem (szczyt na 50. poziomie i załamanie przy 100.), poziomy od 250. dwa razy droższe (0.4.44, „połowa drogi”) i jeszcze jedno spowolnienie od 300.
+2. **Teraz jedna krzywa.** `balance.progression.levelHours` podaje w kilkunastu punktach (1., 10., 20., …, 500.), ile godzin wypraw zajmuje poziom. Między punktami godziny idą gładką krzywą (monotoniczna krzywa sześcienna w skali logarytmicznej, `monotoneCurve` w `src/engine/progression.js`), a XP poziomu to XP za godzinę wypraw na tym poziomie razy te godziny (`xpToNext`). Od 5. do 499. poziomu każdy poziom wymaga więcej niż poprzedni i przyrost rośnie: najwyżej 1,5 raza więcej niż poprzedni (6. → 7.), a od 13. poziomu ten mnożnik zmienia się z poziomu na poziom o mniej niż 2%.
+3. **Ten sam czas gry łącznie.** Punkty dobrałem tak, żeby dojście do 44., 100., 250. i 500. poziomu zajmowało tyle godzin wypraw co dotąd. Rysunek autora nie mówił o tempie, więc to założenie jest moje: zmienia się tylko rozkład między tymi poziomami. Dni to godziny wypraw bez przerwy, po 24 na dobę.
+
+| Poziom | XP na poziom (było → jest) | Godziny wypraw na poziom | Dni wypraw do poziomu |
+|---|---|---|---|
+| 6 | 1555 → 500 | 0,33 → 0,11 | 0 → 0 |
+| 50 | 383 683 → 308 543 | 8,0 → 6,4 | 5 → 5 |
+| 100 | 1 012 546 → 1 349 537 | 9,8 → 13,1 | 24 → 25 |
+| 150 | 2 977 086 → 3 063 453 | 18,5 → 19,0 | 53 → 58 |
+| 200 | 6 234 960 → 5 454 354 | 28,2 → 24,7 | 101 → 104 |
+| 249 | 10 846 279 → 13 620 456 | 38,6 → 48,5 | 169 → 168 |
+| 250 | 21 912 008 → 14 066 923 | 77,6 → 49,8 | 171 → 170 |
+| 275 | 54 253 035 → 28 803 385 | 173,1 → 91,9 | 299 → 241 |
+| 300 | 94 278 935 → 52 948 677 | 273,3 → 153,5 | 529 → 367 |
+| 350 | 136 485 641 → 118 927 200 | 334,0 → 291,0 | 1160 → 826 |
+| 400 | 188 047 532 → 196 438 878 | 397,3 → 415,0 | 1919 → 1560 |
+| 450 | 249 478 825 → 293 120 384 | 463,0 → 544,0 | 2814 → 2552 |
+| 499 | 319 716 439 → 436 477 103 | 529,6 → 723,0 | 3825 → 3833 |
+
+4. **Pierwsze poziomy.** 2.–5. jak dotąd po 400 XP (`earlyXpFactors`), potem 500, 750, 1125, 1615 i tak dalej, aż od 13. poziomu sama krzywa. Dotąd 6. poziom od razu wymagał 1555 XP.
+5. **Klasa** dalej wymaga 0,6 XP poziomu postaci (`classXpFactor`), więc jej krzywa też jest gładka.
+6. **Omdlenie** zabiera połowę XP poziomu (`hunt.faintXpPenalty`), najwyżej tyle, ile zebrano na tym poziomie. Od 0.5.52 do teraz od 250. poziomu brało połowę poziomu bez podwojenia (`baseXpToNext`), czyli ćwierć poziomu. Podwojenia już nie ma, więc i tego wyjątku. Do 300. poziomu kara w godzinach wypraw wychodzi podobnie jak dotąd (od 0,87 do 1,33 raza tyle), a wyżej rośnie razem z długością poziomu: na 400. poziomie dwa razy tyle co dotąd (207 zamiast 99 godzin wypraw), na 499. 2,7 raza. Na razie nikt tak wysoko nie gra. Gdyby tam kara okazała się za duża, można ją od wybranego poziomu zmniejszyć.
+7. **Nagrody się nie zmieniają.** Doświadczenie za godzinę wypraw i pracy liczy się jak dotąd (`xpPerHour`). Nagrody liczone jako część poziomu (np. trening w Warowni) dalej dają tę samą część poziomu. Poziom ekwipunku i pancerz stworów liczą się z tych samych godzin na poziom (`gearLevel`) i zmieniają się tylko na 13. i 20. poziomie, o jeden poziom ekwipunku w dół.
+8. **Postacie w grze** zachowują poziom i zebrane XP. Kto ma na swoim poziomie już więcej XP, niż ten poziom teraz wymaga (głównie w okolicy 250.–330. poziomu), awansuje przy najbliższym zdobytym doświadczeniu (`gainXp`), a pasek do tego czasu stoi na 100%.
+9. **Testy ewolucji** (druga, czwarta i piąta ewolucja, przywołańcy Druida) liczą się na dawnej krzywej (`test/helpers/curve-before.js`), bo ich walki dobrano do niej. Ta kopia dawnej krzywej daje dokładnie dawne XP na wszystkich 499 poziomach.
+
+## Skrzynie Podboju: więcej ziół, ryb, plonów i kruszców, tylko odkrytych (#463, 18.12.2026, od 0.8.10)
+
+Autor: „Niech skrzynie z Podbojów dają wieksze ilości (np. ziół czy kruszców) ale tylko te które gracz ma już odkryte przy pomocy Profesji” (18.12.2026).
+
+1. Puszcza (zioła), Jezioro (ryby), Łany (plony) i Kopalnia (minerały) dają za godzinę władania tyle, ile 10 minut Profesji na poziomie postaci (`package.professionMinutes`), czyli dwa razy więcej niż od 0.8.4 (5 minut, #419). Złoto, drewno, kamień i łupy pozostałych terytoriów zostają przy 5 minutach (`package.minutes`).
+2. Tylko to, co członek gildii odkrył w Profesji: zioła do jego poziomu Zielarstwa, ryby do poziomu Rybołówstwa, plony do poziomu Rolnictwa, minerały do poziomu Górnictwa (kamienie szlachetne jak dotąd najwyżej epickie). Kto Profesji nie ćwiczył, dostaje to, co zna się od 1. poziomu. Godzina Profesji dzieli się na mniej rodzajów, więc każdego jest więcej. W Kopalni każdy odkryty minerał przychodzi w swojej ilości, jak przy kopaniu, więc kto zna więcej minerałów, dostaje ich więcej.
+3. Ilość liczy się jak dotąd od poziomu postaci (najwyżej od ostatniego poziomu Profesji). Premia za władanie z rzędu to najrzadsze z odkrytych.
+4. Okno terytorium mówi pod tabelą łupu: „Tylko to, co odkryłeś w Profesjach (Zielarstwo: poziom 12). Wyższy poziom odkryje więcej.”
+5. Skrzynia losuje łup przy otwarciu, więc także zdobyte wcześniej, a jeszcze nieotwarte skrzynie dostaną nowe zasady.
+6. Model przepływu łupów (`tools/loot-flow.mjs`) zakłada Górnictwo na poziomie postaci, jak przy samym kopaniu.
+
 ## Formularze Profesji na kafelkach, zawsze widoczne (#457, 2266–2269, 18.12.2026, od 0.8.9)
 
 Autor: „Niech Rzemiosło będzie łatwiejsze w operowaniu, bo teraz trzeba scrollować bardzo nisko wybierając przedmiot który chce się robić. Niech to będzie tak że w Rzemiośle, Jubilerstwie itp. klika się kolejne kafelki małe najpierw wybierając klasę później miejsce przedmiotu i pozniej ikonamj z lvlem przypisanym dany przedmiot (po kliknięciu ikony wyświetla się więcej informacji)” i „I to z tym Rzemioslem lepiej operowalnym #457 zrób jako pierwsze przed resztą rzeczy”. Makiety 2266–2269 przyjęte z uwagą: „niech w tych zbierackich i gotowaniu rolnictwie itp. pokazuje ile czego jest w spiżarni czy gdziekolwiek dość wysoko i niech w Rzemiośle i Jubilerstwie pokazują się kolejne etapy wyboru dopiero jak się poprzedni wybierze (klasa -> miejsce przedmiotu itd.)”. O „Co możesz wykonać” z systemową listą klas: „Co możesz zrobić powinno wygladac tak jak Rzemiosło i nie może się otwierać zewnętrzna lista spoza menu wygladajacego jak z gry”, „Najlepiej to Co możesz zrobić niech się wyświetla jako takie same okno co Rzemiosło i reszta nie dodatkowe okno” i „Niech po prostu Rzemiosło będzie zablokowane bo Awatar, Postać itd. coś robi” (wszystko 18.12.2026).

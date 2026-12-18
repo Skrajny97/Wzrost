@@ -2508,6 +2508,10 @@
     "0.8.9": {
       "title": "Version 0.8.9",
       "body": "- In Crafting and Jewelcrafting you pick small tiles one after another: the class, the item slot, and then the item's icon with the class level under it. Tap the icon to see its description under it, and below that the rarity, the level and the start.\n- Alchemy and Cooking show potions and dishes as icons: the profession level under each, and in the corner how many you have.\n- At the top of the Herbalism, Mining, Fishing, Farming, Alchemy and Cooking forms you can see how much of each you have in the bag or the Pantry.\n- The separate “What you can…” cards are gone: the profession's form is always there. When everyone is busy it is locked and says who is doing what, and you can still browse its tiles.\n- The pick lists in the Ranking, at the Marketplace and at the Guild's Rally horn unfold in the game's own look instead of the phone's list."
+    },
+    "0.8.10": {
+      "title": "Version 0.8.10",
+      "body": "- The level curve is smooth: the XP the next level needs grows evenly and ever faster, with no jumps. The doubling from level 250 is gone, and so is the jump at level 6 (from 400 to 1555 XP, now 500). Reaching level 250 and level 500 takes as long as before, but levels 250 to 350 are faster (up to level 300 by almost a third) and levels from 400 slower. You keep the XP you have. If it is already more than your level needs, you level up with your next XP.\n- Conquest: the Wilds, the Lake, the Fields and the Mine give twice the herbs, fish, crops and minerals, but only those you have discovered in Professions (Herbalism, Fishing, Farming, Mining). Under the loot, the territory window tells you up to which profession level they count."
     }
   }
 }

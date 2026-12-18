@@ -64,6 +64,7 @@ import { measureClass } from '../tools/class-balance-sim.mjs';
 import { GEAR_SETS, companionsOf, newestArea, playerOf, withArea } from '../tools/difficulty-sim.mjs';
 import { loadData } from '../tools/validate-data.mjs';
 import { content } from './helpers/content.js';
+import { progressionBefore } from './helpers/curve-before.js';
 
 const FORMS = ['druid', 'archdruid', 'elder-druid'];
 const SINGLES = ['ent-summon', 'bear-summon', 'oak-awakening'];
@@ -569,7 +570,7 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     // fourth and fifth evolutions' tests: a character of level 300 of class
     // level 327, not 322; the forms are compared at the class level they
     // were tuned at.
-    const tuned = (data) => ({ ...data, balance: { ...data.balance, progression: { ...data.balance.progression, lateXpToNext: undefined } } });
+    const tuned = (data) => ({ ...data, balance: { ...data.balance, progression: progressionBefore(data.balance.progression, { late: true }) } });
     const climbs = (classId, path, data) => median(Array.from({ length: GEAR_SETS }, (_, set) => climb(playerOf('realistic', classId, level, tuned(data), set, path), set, data)));
     const others = [];
     for (const cls of content.classes) {

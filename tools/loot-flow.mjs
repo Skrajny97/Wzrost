@@ -409,13 +409,15 @@ function guildWars(player, assumptions, content) {
 // Ołtarz's pieces of the land's ordinary creatures at their own rarity, each
 // place of the land alike, as conquestChest draws them; the Kuźnia's parts;
 // the Kopalnia's gems) and, held bonusHours in a row, one rare piece of
-// each a day (conquestRareOdds).
+// each a day (conquestRareOdds). The Kopalnia's gems are those the member
+// knows from Górnictwo (#463), at the level the mining below assumes.
 function conquest(player, assumptions, content) {
   const source = empty();
   const rules = content.guilds.conquest;
   const hours = assumptions.conquestHours ?? 0;
   if (!rules || hours <= 0) return { conquest: source };
-  const hourly = (kind) => engine.conquestHourly(kind, player.level, player.classLevel, content);
+  const mining = { level: Math.min(player.level, content.professionsById[content.mining?.profession]?.maxLevel ?? player.level) };
+  const hourly = (kind) => engine.conquestHourly(kind, player.level, player.classLevel, content, { mining });
   const altar = hourly('altar').reduce((sum, entry) => sum + entry.count, 0) * hours;
   const places = content.regionsById[player.area.regionId]?.areas ?? [];
   for (const place of places) {

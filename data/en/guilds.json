@@ -1492,6 +1492,7 @@
       "perHour": "1 h",
       "perDay": "24 h",
       "levelNote": "Counted from your character's level ({level}).",
+      "knownNote": "Only what you have discovered in Professions ({profession}: level {level}). A higher level reveals more.",
       "bonus": "Bonus after {hours} hours of holding in a row",
       "bonusRare": "1 piece: {odds}",
       "rareLater": "From level 150 it can be mythic or divine.",

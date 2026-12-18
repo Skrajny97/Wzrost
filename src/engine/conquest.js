@@ -26,7 +26,7 @@ import { beastAttackDamage, guildBeastFight } from './guild-beast.js';
 import { strikeHpGrowth } from './guild-strike.js';
 import { expectedExploration, placeMaterialWeights } from './hunt.js';
 import { stackKey } from './crafting.js';
-import { herbsPerHour } from './professions.js';
+import { herbsPerHour, professionState } from './professions.js';
 import { fishPerHour } from './fishing.js';
 import { cropsPerHour } from './farming.js';
 import { knownMinerals, mineralsPerHour } from './mining.js';
@@ -184,6 +184,30 @@ function areaOfLevel(level, content) {
  */
 const craftLevel = (level, content) => Math.min(level, ...['herbalism', 'fishing', 'farming', 'mining'].map((id) => content.professionsById[id]?.maxLevel ?? level));
 
+// The profession that finds a territory's goods: the Puszcza's herbs, the
+// Jezioro's fish, the Łany's crops and the Kopalnia's minerals.
+/** @type {Record<string, string>} */
+const FINDS = { forest: 'herbalism', lake: 'fishing', fields: 'farming', mine: 'mining' };
+
+// The level up to which a member knows a territory's goods: that of its
+// profession (#463, 18.12.2026; the author: „Niech skrzynie z Podbojów dają
+// wieksze ilości (np. ziół czy kruszców) ale tylko te które gracz ma już
+// odkryte przy pomocy Profesji”), 1 for one never practised, as the
+// profession's own screen knows them (knownHerbs and the others).
+/**
+ * @param {string} kindId
+ * @param {Record<string, any>} professions the character's, as kept (professionState)
+ */
+const knownLevel = (kindId, professions) => professionState(professions, FINDS[kindId]).level;
+
+// The profession whose goods a territory of `kindId` gives (#463), null for
+// the others.
+/**
+ * @param {string} kindId
+ * @returns {string | null}
+ */
+export const conquestProfession = (kindId) => FINDS[kindId] ?? null;
+
 // The rarity index of an id.
 /**
  * @param {string} id
@@ -191,12 +215,13 @@ const craftLevel = (level, content) => Math.min(level, ...['herbalism', 'fishing
  */
 const rank = (id, content) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === id);
 
-// The goods of a profession known at `level`: the three rarest by name,
-// then the others together, `share` of an hour of the profession at
-// `level` gathering all of them, the hour shared evenly among them as the
-// profession shares it (expectedHerbs, expectedFish; #419: before 0.8.4
-// each good had the whole share, so a held Puszcza, Jezioro or Łany gave
-// as much as hours of the profession; `other`: the words of the others).
+// The goods of a profession known up to `known` (the member's level in it,
+// knownLevel): the three rarest by name, then the others together, `share`
+// of an hour of the profession at `level` gathering all of them, the hour
+// shared evenly among them as the profession shares it (expectedHerbs,
+// expectedFish; #419: before 0.8.4 each good had the whole share, so a held
+// Puszcza, Jezioro or Łany gave as much as hours of the profession; `other`:
+// the words of the others). Fewer goods known, more of each (#463).
 /**
  * @param {string} kind
  * @param {{ id: string, name: string, level: number }[]} list
@@ -205,10 +230,11 @@ const rank = (id, content) => content.rarities.findIndex((/** @type {{ id: strin
  * @param {number} share
  * @param {string} other
  * @param {Content} content
+ * @param {number} [knownUpTo]
  * @returns {LootEntry[]}
  */
-function professionGoods(kind, list, perHour, level, share, other, content) {
-  const known = list.filter((good) => good.level <= level);
+function professionGoods(kind, list, perHour, level, share, other, content, knownUpTo = level) {
+  const known = list.filter((good) => good.level <= knownUpTo);
   const each = known.length > 0 ? share / known.length : 0;
   const rarest = known.slice(-3).reverse();
   const rest = known.slice(0, -3).reduce((sum, good) => sum + perHour(good, level, content), 0) * each;
@@ -216,25 +242,29 @@ function professionGoods(kind, list, perHour, level, share, other, content) {
 }
 
 // What an hour of holding a territory of `kindId` brings a member of
-// character level `level` (class level `classLevel`), on average: the
-// pieces of its package, each with how many an hour (package, 1424 A).
-// Gold and resources as `minutes` of exploring give them, herbs, fish,
-// crops and minerals as `minutes` of the profession at the character's
-// level (gems only up to topRarity); the Ołtarz's materials of the
-// character's land's ordinary creatures, the Kuźnia's parts, the Obelisk's
-// scrolls.
+// character level `level` (class level `classLevel`, professions
+// `professions`, as kept), on average: the pieces of its package, each with
+// how many an hour (package, 1424 A). Gold and resources as `minutes` of
+// exploring give them; herbs, fish, crops and minerals as
+// `professionMinutes` of the profession at the character's level, but only
+// those the member knows from the profession (#463: knownLevel; gems only
+// up to topRarity); the Ołtarz's materials of the character's land's
+// ordinary creatures, the Kuźnia's parts, the Obelisk's scrolls.
 /**
  * @param {string} kindId
  * @param {number} level
  * @param {number} classLevel
  * @param {Content} content
+ * @param {Record<string, any>} [professions]
  * @returns {LootEntry[]}
  */
-export function conquestHourly(kindId, level, classLevel, content) {
+export function conquestHourly(kindId, level, classLevel, content, professions = {}) {
   const rules = conquestRules(content);
   const loot = rules.package;
   const texts = rules.texts;
   const share = loot.minutes / 60;
+  const goods = (loot.professionMinutes ?? loot.minutes) / 60;
+  const knows = knownLevel(kindId, professions);
   const craft = craftLevel(level, content);
   // An hour of exploring as a 4-hour exploration gives it (as the day's
   // loot is measured, tools/loot-flow.mjs), times the package's share.
@@ -247,13 +277,13 @@ export function conquestHourly(kindId, level, classLevel, content) {
     case 'mine': {
       const top = rank(loot.topRarity, content);
       /** @type {(import('./mining.js').Mineral & { rarity?: string })[]} */
-      const known = knownMinerals(craft, content);
+      const known = knownMinerals(knows, content);
       return known
         .filter((mineral) => mineral.kind !== 'gem' || rank(mineral.rarity ?? '', content) <= top)
-        .map((mineral) => ({ kind: 'mineral', id: mineral.id, name: mineral.name, count: mineralsPerHour(mineral, craft, content) * share }));
+        .map((mineral) => ({ kind: 'mineral', id: mineral.id, name: mineral.name, count: mineralsPerHour(mineral, craft, content) * goods }));
     }
     case 'forest':
-      return [resource('wood', exploring().resources), ...professionGoods('herb', content.herbs, herbsPerHour, craft, share, texts.otherHerbs, content)];
+      return [resource('wood', exploring().resources), ...professionGoods('herb', content.herbs, herbsPerHour, craft, goods, texts.otherHerbs, content, knows)];
     case 'quarry': {
       const { resources } = exploring();
       return [resource('stone', resources / 2), resource('iron-ore', resources / 2)];
@@ -267,9 +297,9 @@ export function conquestHourly(kindId, level, classLevel, content) {
     case 'treasury':
       return [{ kind: 'gold', id: 'gold', name: texts.gold, count: exploring().gold }];
     case 'lake':
-      return professionGoods('fish', content.fish, fishPerHour, craft, share, texts.otherFish, content);
+      return professionGoods('fish', content.fish, fishPerHour, craft, goods, texts.otherFish, content, knows);
     case 'fields':
-      return professionGoods('crop', content.crops, cropsPerHour, craft, share, texts.otherCrops, content);
+      return professionGoods('crop', content.crops, cropsPerHour, craft, goods, texts.otherCrops, content, knows);
     case 'obelisk':
       return [{ kind: 'scroll', id: loot.scroll.id, name: scrollName(loot.scroll.id, content), count: loot.scroll.perHour }];
     default:
@@ -319,19 +349,19 @@ export function conquestRareOdds(level, content) {
 
 // The bonus after bonusHours in a row, as a member of `level` sees it: the
 // odds of the rare piece (Ołtarz, Kuźnia, Kopalnia), hours of loot more
-// (Skarbiec, Kamieniołom), or pieces (the rarest herb, fish or crop known;
-// the Obelisk's scroll).
+// (Skarbiec, Kamieniołom), or pieces (the rarest herb, fish or crop the
+// member knows from the profession, #463; the Obelisk's scroll).
 /**
  * @param {string} kindId
  * @param {number} level
  * @param {Content} content
+ * @param {Record<string, any>} [professions]
  * @returns {{ rare?: { rarity: string, share: number }[], hours?: number, items?: LootEntry[] }}
  */
-export function conquestBonus(kindId, level, content) {
+export function conquestBonus(kindId, level, content, professions = {}) {
   const { bonus } = conquestRules(content).package;
-  const craft = craftLevel(level, content);
   const best = (/** @type {string} */ kind, /** @type {{ id: string, name: string, level: number }[]} */ list) => {
-    const good = list.filter((one) => one.level <= craft).at(-1) ?? list[0];
+    const good = list.filter((one) => one.level <= knownLevel(kindId, professions)).at(-1) ?? list[0];
     return { items: [{ kind, id: good.id, name: good.name, count: bonus.best }] };
   };
   switch (kindId) {
@@ -442,18 +472,19 @@ function rarePiece(kindId, rarity, level, rng, content, goods) {
 }
 
 // A member's chest of a hold (1424 A): `hours` of the territory's package at
-// the character's level, whole pieces drawn from the expected numbers, and
-// the bonus when it came. The same seed, the same chest.
+// the character's level and of the goods its professions know, whole
+// pieces drawn from the expected numbers, and the bonus when it came. The
+// same seed, the same chest.
 /**
- * @param {{ kind: string, level: number, classLevel: number, hours: number, bonus: boolean, seed: unknown }} chest
+ * @param {{ kind: string, level: number, classLevel: number, hours: number, bonus: boolean, seed: unknown, professions?: Record<string, any> }} chest
  * @param {Content} content
  * @returns {Goods}
  */
-export function conquestChest({ kind, level, classLevel, hours, bonus, seed }, content) {
+export function conquestChest({ kind, level, classLevel, hours, bonus, seed, professions = {} }, content) {
   const rng = createRng(`${seed}:conquest-chest`);
   const goods = emptyGoods();
-  const hourly = conquestHourly(kind, level, classLevel, content);
-  const extra = bonus ? conquestBonus(kind, level, content) : {};
+  const hourly = conquestHourly(kind, level, classLevel, content, professions);
+  const extra = bonus ? conquestBonus(kind, level, content, professions) : {};
   const times = hours + (extra.hours ?? 0);
   const craft = craftLevel(level, content);
   for (const entry of hourly) {
@@ -476,7 +507,7 @@ export function conquestChest({ kind, level, classLevel, hours, bonus, seed }, c
         // The others together: each known one by its share of them.
         const list = entry.kind === 'herb' ? content.herbs : entry.kind === 'fish' ? content.fish : content.crops;
         const perHour = entry.kind === 'herb' ? herbsPerHour : entry.kind === 'fish' ? fishPerHour : cropsPerHour;
-        const others = list.filter((/** @type {{ level: number }} */ good) => good.level <= craft).slice(0, -3);
+        const others = list.filter((/** @type {{ level: number }} */ good) => good.level <= knownLevel(kind, professions)).slice(0, -3);
         const total = others.reduce((/** @type {number} */ sum, /** @type {any} */ good) => sum + perHour(good, craft, content), 0);
         for (const good of others) put(into, good.id, whole((count * perHour(good, craft, content)) / total, rng));
       }

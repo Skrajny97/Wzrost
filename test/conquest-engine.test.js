@@ -36,6 +36,9 @@ import { content } from './helpers/content.js';
 const rules = content.guilds.conquest;
 const HOUR = 3600000;
 const rank = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
+// A member who practised the four gathering professions up to `level`
+// (#463: the chests give only the goods the professions revealed).
+const skilled = (level) => Object.fromEntries(['herbalism', 'fishing', 'farming', 'mining'].map((id) => [id, { level }]));
 
 describe('Podbój: the map, the guardians and the defenders', () => {
   // Every started 9 guilds (1427 C) till 0.6.83, every started 5 since (the
@@ -138,11 +141,13 @@ describe("Podbój's loot (1424 A)", () => {
   test("an hour of each kind at the character's level: the Kopalnia's gems only up to epic, the Kuźnia's two parts, the Ołtarz's quarter of a piece, the Obelisk's eighth of a scroll", () => {
     const top = rank(rules.package.topRarity);
     for (const level of [1, 60, 150, 400]) {
+      const craft = Math.min(level, content.professionsById.herbalism.maxLevel);
+      const known = skilled(craft);
       for (const kind of rules.kinds) {
-        const hourly = conquestHourly(kind.id, level, level, content);
+        const hourly = conquestHourly(kind.id, level, level, content, known);
         assert.ok(hourly.length > 0 && hourly.every((entry) => entry.count > 0 && entry.name), `${level} ${kind.id}`);
       }
-      for (const entry of conquestHourly('mine', level, level, content)) {
+      for (const entry of conquestHourly('mine', level, level, content, known)) {
         const mineral = content.mineralsById[entry.id];
         assert.ok(mineral.kind !== 'gem' || rank(mineral.rarity) <= top, `${level} ${entry.id}`);
       }
@@ -155,15 +160,15 @@ describe("Podbój's loot (1424 A)", () => {
       );
       assert.deepEqual(conquestHourly('obelisk', level, level, content), [{ kind: 'scroll', id: 'steady-scroll', name: content.workshop.steadyScroll.name, count: 0.125 }]);
       // #419: the Puszcza's herbs, the Jezioro's fish and the Łany's crops
-      // are `minutes` of the profession's hour shared among all the goods
-      // known, as the profession shares it, not each good's whole share.
-      const craft = Math.min(level, content.professionsById.herbalism.maxLevel);
-      const total = (kind) => conquestHourly(kind, level, level, content).filter((entry) => entry.kind !== 'resource').reduce((sum, entry) => sum + entry.count, 0);
+      // are `professionMinutes` of the profession's hour shared among all
+      // the goods known, as the profession shares it, not each good's whole
+      // share.
+      const total = (kind) => conquestHourly(kind, level, level, content, known).filter((entry) => entry.kind !== 'resource').reduce((sum, entry) => sum + entry.count, 0);
       const gathered = (expected) => Object.values(expected).reduce((sum, one) => sum + one.expected, 0);
       const herbIds = content.herbs.filter((herb) => herb.level <= craft).map((herb) => herb.id);
-      assert.ok(Math.abs(total('forest') - gathered(expectedHerbs(herbIds, rules.package.minutes, craft, content))) < 1e-9, `${level} forest`);
+      assert.ok(Math.abs(total('forest') - gathered(expectedHerbs(herbIds, rules.package.professionMinutes, craft, content))) < 1e-9, `${level} forest`);
       const fishIds = content.fish.filter((fish) => fish.level <= craft).map((fish) => fish.id);
-      assert.ok(Math.abs(total('lake') - gathered(expectedFish(fishIds, rules.package.minutes, craft, content))) < 1e-9, `${level} lake`);
+      assert.ok(Math.abs(total('lake') - gathered(expectedFish(fishIds, rules.package.professionMinutes, craft, content))) < 1e-9, `${level} lake`);
     }
     // More gold, wood and stone a level higher.
     assert.ok(conquestHourly('treasury', 200, 200, content)[0].count > conquestHourly('treasury', 100, 100, content)[0].count);
@@ -179,10 +184,56 @@ describe("Podbój's loot (1424 A)", () => {
     }
     assert.deepEqual(conquestBonus('treasury', 100, content), { hours: rules.package.bonus.hours });
     assert.deepEqual(conquestBonus('quarry', 100, content), { hours: rules.package.bonus.hours });
-    const [herb] = conquestBonus('forest', 100, content).items;
+    const [herb] = conquestBonus('forest', 100, content, skilled(100)).items;
     assert.equal(herb.id, content.herbs.filter((one) => one.level <= 100).at(-1).id);
     assert.equal(herb.count, rules.package.bonus.best);
     assert.deepEqual(conquestBonus('obelisk', 100, content).items.map((item) => [item.id, item.count]), [['ward-scroll', 1]]);
+  });
+
+  test('#463: twice the herbs, fish, crops and minerals, but only those the member found in the profession', () => {
+    // The author: „Niech skrzynie z Podbojów dają wieksze ilości (np. ziół
+    // czy kruszców) ale tylko te które gracz ma już odkryte przy pomocy
+    // Profesji” (18.12.2026).
+    assert.equal(rules.package.professionMinutes, 2 * rules.package.minutes);
+    const level = 200;
+    const craft = Math.min(level, content.professionsById.herbalism.maxLevel);
+    const lists = { forest: content.herbs, lake: content.fish, fields: content.crops };
+    for (const [profession, low] of [['herbalism', 1], ['herbalism', 12], ['fishing', 20]]) {
+      const kind = { herbalism: 'forest', fishing: 'lake' }[profession];
+      const known = lists[kind].filter((good) => good.level <= low);
+      const hourly = conquestHourly(kind, level, level, content, { [profession]: { level: low } });
+      const goods = hourly.filter((entry) => entry.kind !== 'resource');
+      // Only the goods found up to the member's level of the profession,
+      // the rarest one of them by name, the others together.
+      assert.ok(goods.every((entry) => entry.id === null || known.some((good) => good.id === entry.id)), `${profession} ${low}: ${goods.map((entry) => entry.id)}`);
+      assert.equal(goods[0].id, known.at(-1).id, `${profession} ${low}`);
+      // The same profession's hour, shared among fewer goods.
+      const expected = (kind === 'forest' ? expectedHerbs : expectedFish)(known.map((good) => good.id), rules.package.professionMinutes, craft, content);
+      const sum = Object.values(expected).reduce((total, one) => total + one.expected, 0);
+      assert.ok(Math.abs(goods.reduce((total, entry) => total + entry.count, 0) - sum) < 1e-9, `${profession} ${low}`);
+      // The bonus: the rarest the member knows.
+      assert.equal(conquestBonus(kind, level, content, { [profession]: { level: low } }).items[0].id, known.at(-1).id);
+    }
+    // Never practised: the profession's first goods only.
+    assert.ok(conquestHourly('fields', level, level, content).every((entry) => entry.id === null || content.cropsById[entry.id].level <= 1));
+    // The Kopalnia: each mineral found in Górnictwo, twice what the
+    // package's minutes of digging give, none the member has not found.
+    for (const mining of [1, 30, craft]) {
+      const hourly = conquestHourly('mine', level, level, content, { mining: { level: mining } });
+      assert.ok(hourly.length > 0, `${mining}`);
+      for (const entry of hourly) {
+        const mineral = content.mineralsById[entry.id];
+        assert.ok(mineral.level <= mining, `${mining} ${entry.id}`);
+      }
+    }
+    const few = conquestHourly('mine', level, level, content, { mining: { level: 1 } }).length;
+    const many = conquestHourly('mine', level, level, content, { mining: { level: craft } }).length;
+    assert.ok(many > few, `${few} ${many}`);
+    // A chest of the Puszcza of a member at herbalism 1: only its herbs.
+    for (let n = 0; n < 20; n++) {
+      const { herbs } = conquestChest({ kind: 'forest', level, classLevel: level, hours: 24, bonus: true, seed: `puszcza${n}`, professions: { herbalism: { level: 1 } } }, content);
+      assert.ok(Object.keys(herbs).length > 0 && Object.keys(herbs).every((id) => content.herbsById[id].level <= 1), Object.keys(herbs).join());
+    }
   });
 
   test('a chest: whole pieces of its hours, the same for the same seed; the bonus with it when it came', () => {

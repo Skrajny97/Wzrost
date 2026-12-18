@@ -44,11 +44,13 @@ import {
   conquestGuardianHp,
   conquestHourly,
   conquestKind,
+  conquestProfession,
   conquestRace,
   conquestTerritoryName,
   conquestPayout,
   goodsEmpty,
   materialsText,
+  professionState,
   questPeriod,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
@@ -238,10 +240,20 @@ const defendersStatement = (db) =>
 // it would have), the podcięcia waiting on it and the race (1435 B), a held
 // one's defenders with those the guild has broken; the guild's part; the
 // character's attacks left, its strike's bonuses and its chests; and the
-// loot of each kind at its level, an hour and the bonus.
+// The profession a territory's goods come from, by name, and the member's
+// level in it: only the goods it revealed come in the chests (#463).
+function knownGoods(kindId, professions, game) {
+  const id = conquestProfession(kindId);
+  if (!id) return null;
+  return { profession: game.professionsById[id]?.name ?? id, level: professionState(professions, id).level };
+}
+
+// loot of each kind at its level, an hour and the bonus (of the goods its
+// professions know, #463).
 export async function conquestView(db, player, guild, now) {
   const { row } = player;
   const game = content();
+  const professions = JSON.parse(row.professions ?? '{}');
   const conquest = rules();
   const day = questPeriod('daily', now, game).key;
   const [{ results: territories }, { results: bars }, { results: defenders }, { results: breaks }, used, { results: chests }] = await db.batch([
@@ -319,7 +331,7 @@ export async function conquestView(db, player, guild, now) {
           ),
       };
     }),
-    loot: Object.fromEntries(conquest.kinds.map((kind) => [kind.id, { hourly: conquestHourly(kind.id, row.level, row.class_level, game), bonus: conquestBonus(kind.id, row.level, game) }])),
+    loot: Object.fromEntries(conquest.kinds.map((kind) => [kind.id, { hourly: conquestHourly(kind.id, row.level, row.class_level, game, professions), bonus: conquestBonus(kind.id, row.level, game, professions), known: knownGoods(kind.id, professions, game) }])),
     chests: chests.map((chest) => ({
       id: chest.id,
       kind: chest.kind,
@@ -683,7 +695,7 @@ export async function claimConquestChest(context) {
   const chest = Number.isInteger(id) ? await db.prepare('SELECT * FROM conquest_chests WHERE id = ? AND character_id = ? AND created_at >= ?').bind(id, row.id, row.created_at).first() : null;
   if (!chest) throw new ApiError(404, 'no_chest', errors().noChest);
   if (chest.opened_at !== null) throw new ApiError(409, 'claimed', errors().claimed);
-  const goods = conquestChest({ kind: chest.kind, level: row.level, classLevel: row.class_level, hours: chest.hours, bonus: Boolean(chest.bonus), seed: `${row.id}:conquest:${chest.id}` }, content());
+  const goods = conquestChest({ kind: chest.kind, level: row.level, classLevel: row.class_level, hours: chest.hours, bonus: Boolean(chest.bonus), seed: `${row.id}:conquest:${chest.id}`, professions: JSON.parse(row.professions ?? '{}') }, content());
   // Each JSON column of stacks with its counts added one by one, so what
   // changed meanwhile elsewhere stays.
   const sets = [];

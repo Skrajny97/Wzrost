@@ -3,44 +3,84 @@
 // the Punkty Czasu that come with time.
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ fromLevel: number, toLevel: number, fadeLevel: number, levelTimeFactor: number }} MidGame balance.progression.midGame */
-/** @typedef {{ level: number, factor: number }[]} LateLevels balance.progression.lateLevels */
+/** @typedef {{ level: number, hours: number }[]} LevelHours balance.progression.levelHours */
 
-// The level length is measured in hours of exploring at that level. The first
-// levels take firstLevelMinutes each (a 5-minute exploration is enough), then
-// the time grows like (level / flatLevels)^levelTimeExponent, and through the
-// mid-game (midGame) by up to levelTimeFactor more. XP per hour grows like
-// monster XP (level^xpExponent); xpPerHourScale is set from the balance
-// simulation (tools/simulate.mjs).
+// The level length is measured in hours of exploring at that level
+// (balance.progression.levelHours; #461, 18.12.2026, the author: „Musimy to
+// wygładzić mniej więcej tak jak Ci narysowalem a nie z uskokami”): set at
+// some levels, and between them a smooth curve through them, a monotone
+// cubic of ln(hours) over ln(level) (monotoneCurve), so that no level takes
+// less than the one before it and neither the hours nor the XP a level needs
+// jump or bend at once anywhere. Past the last point it goes on as it ends.
+// XP per hour grows like monster XP (level^xpExponent); xpPerHourScale is set
+// from the balance simulation (tools/simulate.mjs).
 /**
  * @param {number} level
  * @param {Content} content
  * @returns {number}
  */
 export function huntingHours(level, content) {
-  const { firstLevelMinutes, flatLevels, levelTimeExponent, midGame, lateLevels } = content.balance.progression;
-  const base = (firstLevelMinutes / 60) * Math.max(1, level / flatLevels) ** levelTimeExponent;
-  return base * midGameSlowdown(level, midGame) * lateSlowdown(level, lateLevels);
+  return Math.exp(levelCurve(content)(Math.log(Math.max(1, level))));
 }
 
-// How many times longer a late level takes (the author, 19.11.2026: „Zwiększ
-// dramatycznie bardzo lvl curve od 250 w górę, bo już w grze ktos ma
-// praktycznie 250”, then „Lvl curve od 100 do 250 też zwiększ, gdzieś tak o
-// połowę tego co zwiększysz w zakresie 250-500”): the points' factors, evenly
-// between two points, none before the first and the last one's after it. The
-// class's levels follow, as their XP is the character's curve's
-// (classXpToNext).
+/** @type {WeakMap<Content, (x: number) => number>} */
+const levelCurves = new WeakMap();
+
+// ln(hours) over ln(level), built once per content.
 /**
- * @param {number} level
- * @param {LateLevels | undefined} points
+ * @param {Content} content
+ * @returns {(x: number) => number}
  */
-export function lateSlowdown(level, points) {
-  if (!points || points.length === 0 || level < points[0].level) return 1;
-  const next = points.findIndex((point) => level < point.level);
-  if (next === -1) return points[points.length - 1].factor;
-  const from = points[next - 1];
-  const to = points[next];
-  return from.factor + ((to.factor - from.factor) * (level - from.level)) / (to.level - from.level);
+function levelCurve(content) {
+  let curve = levelCurves.get(content);
+  if (!curve) {
+    /** @type {LevelHours} */
+    const points = content.balance.progression.levelHours;
+    curve = monotoneCurve(
+      points.map((point) => Math.log(point.level)),
+      points.map((point) => Math.log(point.hours)),
+    );
+    levelCurves.set(content, curve);
+  }
+  return curve;
+}
+
+// A monotone cubic Hermite curve through points (xs rising): at an inner
+// point the weighted harmonic mean of the slopes on both sides (flat where
+// they differ in sign: Fritsch–Butland, so it never overshoots a point), at
+// an end the slope of the end piece, and straight on with it outside them.
+/**
+ * @param {number[]} xs
+ * @param {number[]} ys
+ * @returns {(x: number) => number}
+ */
+export function monotoneCurve(xs, ys) {
+  const last = xs.length - 1;
+  const widths = xs.slice(1).map((x, k) => x - xs[k]);
+  const slopes = widths.map((width, k) => (ys[k + 1] - ys[k]) / width);
+  const tangents = xs.map((_, k) => {
+    if (k === 0) return slopes[0];
+    if (k === last) return slopes[last - 1];
+    const [before, after] = [slopes[k - 1], slopes[k]];
+    if (before * after <= 0) return 0;
+    const w1 = 2 * widths[k] + widths[k - 1];
+    const w2 = widths[k] + 2 * widths[k - 1];
+    return (w1 + w2) / (w1 / before + w2 / after);
+  });
+  return (x) => {
+    if (x <= xs[0]) return ys[0] + tangents[0] * (x - xs[0]);
+    if (x >= xs[last]) return ys[last] + tangents[last] * (x - xs[last]);
+    let k = 0;
+    while (x > xs[k + 1]) k += 1;
+    const width = widths[k];
+    const s = (x - xs[k]) / width;
+    return (
+      (2 * s ** 3 - 3 * s ** 2 + 1) * ys[k] +
+      (s ** 3 - 2 * s ** 2 + s) * width * tangents[k] +
+      (-2 * s ** 3 + 3 * s ** 2) * ys[k + 1] +
+      (s ** 3 - s ** 2) * width * tangents[k + 1]
+    );
+  };
 }
 
 // How much of what it earns a character of class level `classLevel` gets
@@ -61,26 +101,12 @@ export function lateRewards(classLevel, content) {
   return late && classLevel >= late.fromClassLevel ? late.factor : 1;
 }
 
-// How many times longer a level takes for the mid-game: evenly more from
-// fromLevel to levelTimeFactor at toLevel, then less again, geometrically,
-// to none at fadeLevel, so that each level still takes longer than the one
-// before it and the late game keeps its pace (about a day a level at 500).
-/**
- * @param {number} level
- * @param {MidGame} midGame
- */
-function midGameSlowdown(level, midGame) {
-  const { toLevel, fadeLevel, levelTimeFactor } = midGame;
-  if (level <= toLevel) return 1 + (levelTimeFactor - 1) * midGameShare(level, midGame);
-  return levelTimeFactor ** Math.max(0, 1 - Math.log(level / toLevel) / Math.log(fadeLevel / toLevel));
-}
-
 // How far a level is into the mid-game of `range` ({ fromLevel, toLevel }):
 // 0 up to fromLevel, 1 from toLevel on, evenly between. The author: "krzywą
 // wzrostu wyzwania musimy bardzo delikatnie podwyższyć … I oczywiscie chodzi
 // o midgame, bo early musi byc latwiejssze", so the first levels keep their
-// pace and monsters, and the mid-game levels take a little longer and their
-// monsters hit a little harder (balance.monsters.midGame).
+// monsters, and the mid-game monsters hit a little harder
+// (balance.monsters.midGame); the levels' own length is in levelHours.
 /**
  * @param {number} level
  * @param {{ fromLevel: number, toLevel: number }} range
@@ -132,59 +158,22 @@ export function gearLevel(level, content) {
   return table[Math.min(level, table.length - 1)];
 }
 
-// The XP a level needs. The first levels need less (earlyXpFactors): in the
-// first inner region the monsters are mostly of levels 1–2, so a level 3–5
-// character earns less than the curve assumes. The late ones need
-// lateXpFactor times as much. A class's level needs classXpFactor of it, by
-// the class level (classXpToNext).
+// The XP a level needs: XP an hour of exploring at that level gives
+// (xpPerHour) times the hours the level takes (huntingHours). The first
+// levels need less (earlyXpFactors): in the first inner region the monsters
+// are mostly of levels 1–2, so a level 2–5 character earns less than the
+// curve assumes, and from the 6th level the need climbs smoothly to the
+// curve's by the 13th (#461: before, it jumped from 400 to 1555 XP at the
+// 6th level). A class's level needs classXpFactor of it, by the class level
+// (classXpToNext).
 /**
  * @param {number} level
  * @param {Content} content
  * @returns {number}
  */
 export function xpToNext(level, content) {
-  return levelXp(level, content, lateXpFactor(level, content));
-}
-
-// The XP of a level without lateXpFactor, as the levels needed it before
-// 29.11.2026: what a share of a level counts from (the fainting penalty),
-// so that from the late levels on only the XP a level needs grows, and
-// what a character earns or loses stays as it was.
-/**
- * @param {number} level
- * @param {Content} content
- * @returns {number}
- */
-export function baseXpToNext(level, content) {
-  return levelXp(level, content, 1);
-}
-
-/**
- * @param {number} level
- * @param {Content} content
- * @param {number} factor
- * @returns {number}
- */
-function levelXp(level, content, factor) {
   const early = content.balance.progression.earlyXpFactors[level - 1] ?? 1;
-  return Math.max(1, Math.round(xpPerHour(level, content) * huntingHours(level, content) * early * factor));
-}
-
-// How many times more XP a level needs from the checkpoint on (the author,
-// 29.11.2026: „Niech od 250ego poziomu klasy (a zatem i postaci) exp rośnie
-// jej 2 razy wolniej niż obecnie. Niech to będzie taki checkpoint - bo 250
-// to połowa maksymalnego.”, then „Niech nie dostaje mniej tylko 2 razy
-// wiecej potrzebuje.”): `factor` from fromLevel on, 1 before
-// (balance.progression.lateXpToNext). A character's level counts by its
-// own level, a class's by the class level. The XP a character earns stays
-// as it was, so the levels come twice as slowly.
-/**
- * @param {number} level
- * @param {Content} content
- */
-export function lateXpFactor(level, content) {
-  const late = content.balance.progression.lateXpToNext;
-  return late && level >= late.fromLevel ? late.factor : 1;
+  return Math.max(1, Math.round(xpPerHour(level, content) * huntingHours(level, content) * early));
 }
 
 // XP per hour of hunting at a level, in a region that suits it: the scale the
@@ -239,16 +228,17 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
 }
 
 // Half of the XP of the current level, but never below the start of it;
-// `share` of it with the Warownia's Kapliczka (faintShare). The level's XP
-// without lateXpFactor (baseXpToNext), so a late level that needs twice as
-// much XP costs as much as before.
+// `share` of it with the Warownia's Kapliczka (faintShare). Since the smooth
+// curve (#461) there is no late multiplier to leave out: from 0.5.52 to it,
+// from the 250th level the half was of the level's XP without the step
+// (baseXpToNext), a quarter of what the level needed.
 /**
  * @param {number} level
  * @param {number} xp
  * @param {Content} content
  */
 export function faintPenalty(level, xp, content, share = 1) {
-  return Math.min(xp, Math.floor(share * content.balance.hunt.faintXpPenalty * baseXpToNext(level, content)));
+  return Math.min(xp, Math.floor(share * content.balance.hunt.faintXpPenalty * xpToNext(level, content)));
 }
 
 /**
