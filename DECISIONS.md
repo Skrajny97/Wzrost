@@ -3541,6 +3541,16 @@ Autor (18.12.2026, ze zgłoszeniem gracza: „Brak możliwości rozbioru całej 
 4. To drobna zmiana w istniejącym oknie, więc idzie bez makiet. Wygląd sprawdziłem na zrzutach z telefonu (390 px) i komputera (1366 px).
 5. Od 0.8.13 napis „Cała rzadkość:” jest przygaszony jak inne podpisy. W 0.8.12 brał kolor z nieistniejącej zmiennej stylu (`--muted` zamiast `--text-muted`), więc był jasny; ta sama poprawka w tytułach grup Wymiany Gildii.
 
+## Ślady wzdłuż ziemi: Ogniste, Szronowe i Puszczy (#432, 18.12.2026)
+
+Autor o pierwszym podejściu (2239, 2240 i 2242, 18.12.2026): „to mają być poziome ślady raczej ładne a nie takie pionowe nie wiadomo co” i „ładniej to trzeba zrobić efekt musi być naprawdę dobrze zrobiony”.
+
+1. **Wstęga od pięty.** Każdy krok zostawia na ziemi pas pikseli długi na jeden krok (48 px), który odpływa ze ścieżką. Pas pokazuje tylko to, co już minęło piętę (`trail-band-reveal` w `styles.css`), więc pasy kolejnych kroków łączą się w jedną wstęgę, która zaczyna się przy pięcie i ciągnie do tyłu. Przy pięcie ślad jest świeży, dalej starszy: płomienie gasną, szron topnieje, trawa więdnie, a koniec wstęgi blednie.
+2. **Ogniste ślady** (`trail-fire`, Fire Trail): płomyki pochylone do tyłu nad żarem, migoczą, w górę lecą iskry, potem gasną w żar i szary popiół. **Szronowe ślady** (`trail-frost`, Frost Trail): skorupa szronu z kryształkami lodu (igły i gwiazdki), po których przebiegają błyski, potem topnieje. **Ślady Puszczy** (`trail-forest`, Forest Trail): z mchu wyrastają kępki trawy i kwiaty, kołyszą się, nad nimi przelatuje świetlik, potem więdną. Ogień i szron lekko świecą na ciemnej ścieżce. Każdy ma trzy odmiany pasa, żeby wstęga się nie powtarzała.
+3. **Rysowane kodem** (`src/client/trail-bands.js`): pas to cienie (`box-shadow`) jednego kwadratu, piksel po 2 px, klatki odgrywa Web Animations API. Bez animacji (Ustawienia, Animacje) za postacią leżą cztery pasy w pełni, a w Sklepie Systemu dwa.
+4. **Cena** jak innych Śladów: 300 Punktów Systemu.
+5. **Ocena:** autor przyjął wszystkie trzy (2271–2273, 18.12.2026), w grze od 0.8.15. Test: `test/cosmetics.test.js`.
+
 ## Tablica zleceń: wszystkie Profesje i ikony (#459, 18.12.2026, od 0.8.11)
 
 Autor (18.12.2026): „Do tego zlecenia na tablicy zlecen musza tez obejmować inne Profesje jak Gotowanie czy Rybołówstwo bo sie powtarzaja mocno te zlecenia, niech też przy każdym zleceniu będzie ikona danego przedmiotu który jest oczekiwany”.

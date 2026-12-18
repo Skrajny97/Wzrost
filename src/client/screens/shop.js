@@ -35,6 +35,7 @@ import { inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billi
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
 import { confirmAction, howItWorks, lockLabel, pageHeading, toast, withButton } from '../ui.js';
+import { bandPrint, isBand } from '../trail-bands.js';
 import { mountShopPoints } from './shop-points.js';
 
 const HOME = '#/sklep';
@@ -368,9 +369,18 @@ export function mountShop(container, { params }) {
     const box = h('div', { class: 'shop-trail', 'aria-hidden': 'true' });
     box.style.setProperty('--trail', item.trail.color);
     box.style.setProperty('--path', `url("/${state.content.animations.walk.path}")`);
-    // Its kind (#432): the smoke of the Cieniste ślady.
+    // Its kind (#432): the smoke of the Cieniste ślady, or two bands of a
+    // ribbon along the ground (trail-bands.js), the further fainter.
+    if (isBand(item.trail.style)) {
+      for (let index = 0; index < 2; index += 1) {
+        const print = h('span', { class: 'shop-trail-step shop-trail-step--band' }, bandPrint(item.trail.style, index));
+        print.style.left = `calc(50% - ${48 * (index + 1) - 4}px)`;
+        print.style.opacity = String(1 - index * 0.35);
+        box.append(print);
+      }
+    }
     const style = item.trail.style && item.trail.style !== 'glow' ? ` shop-trail-step--${item.trail.style}` : '';
-    for (let index = 0; index < 4; index += 1) {
+    for (let index = 0; index < (isBand(item.trail.style) ? 0 : 4); index += 1) {
       const print = h('span', { class: `shop-trail-step${style}${index % 2 ? ' shop-trail-step--far' : ''}` });
       print.style.left = `${46 - index * 12}%`;
       print.style.opacity = String(1 - index * 0.22);

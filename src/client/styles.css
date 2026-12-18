@@ -23249,6 +23249,71 @@ button.tcard-slot {
   }
 }
 
+/* The trails of #432 lying along the ground (fire, frost and forest,
+   trail-bands.js): each print a band of pixels as long as a stride, its
+   left end under the heel, drawn as the box-shadows of one small square
+   (.trail-band). It shows what of it has drifted past the heel
+   (trail-band-reveal, over the time the path takes to move it by its
+   length, --reveal), so the bands of the steps join into one ribbon from
+   the heel back. A band keeps its colours for three quarters of its life
+   and fades then; the shop's two stand still. */
+.scene-step--band,
+.shop-trail-step--band {
+  left: calc(50% - 6px);
+  width: 48px;
+  height: 2px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.scene-step--band:not(.scene-step--still) {
+  animation:
+    scene-step-band var(--life) linear forwards,
+    trail-band-reveal var(--reveal) linear both;
+}
+
+@keyframes trail-band-reveal {
+  from {
+    clip-path: inset(-32px 100% -6px -6px);
+  }
+  to {
+    clip-path: inset(-32px -6px -6px -6px);
+  }
+}
+
+@keyframes scene-step-band {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  75% {
+    transform: translateX(calc(var(--away) * 0.75));
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--away));
+    opacity: 0;
+  }
+}
+
+.trail-band {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 2px;
+}
+
+/* The flames and the frost glow a little on the dark path. */
+.trail-band--fire {
+  filter: drop-shadow(0 0 2px rgb(255 122 26 / 85%));
+}
+
+.trail-band--frost {
+  filter: drop-shadow(0 0 2px rgb(180 225 255 / 80%));
+}
+
 .shop-switch {
   display: flex;
   align-items: center;

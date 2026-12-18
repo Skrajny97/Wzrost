@@ -93,6 +93,18 @@
       "name": "Shadow Trail",
       "description": "A puff of violet smoke rises from each of the character's steps in the Combat scene and slowly drifts away."
     },
+    "trail-fire": {
+      "name": "Fire Trail",
+      "description": "A low band of flames trails behind the character in the Combat scene. The flames die down to embers, and the embers to ash."
+    },
+    "trail-frost": {
+      "name": "Frost Trail",
+      "description": "Frost grips the ground behind the character in the Combat scene. Small icicles grow from it, glint, then melt."
+    },
+    "trail-forest": {
+      "name": "Forest Trail",
+      "description": "Grass and small flowers grow behind the character in the Combat scene. They sway in the wind, then wilt."
+    },
     "fox": {
       "name": "Familiar: Fox",
       "description": "A russet fox runs beside the character in the Combat scene, and on the portrait it sits at their feet."
