@@ -3790,6 +3790,12 @@ Autor: „Niech od odblokowania Labiryntu pojawiaja sie tez zadania dzienne i ty
 6. **Na ekranie zadań** stoi obrazek komnaty walki albo strażnika z planszy Labiryntu, a „Idź” prowadzi do Labiryntu w Sali prób. To drobna zmiana istniejącego ekranu, więc idzie bez makiet; wygląd sprawdziłem na zrzutach (320, 390, 1366 i 1920 px, po polsku i angielsku).
 7. **Nagrody** jak za każde inne zadanie (złoto, zasób albo części według poziomu postaci), bez mnożnika, bo zadania są łatwe, a Labirynt ma własne nagrody.
 
+## Chody 12 form Towarzyszy przyjęte (2217–2228, 2277, 18.12.2026)
+
+Przyjęte: Barbarzyńca (2217, wersja 2), Gladiator (2218, wersja 1), Strażnik (2219, 1), Strzelec Burzy (2221, 1), Elementalista (2222, 2), Arkanista (2223, 1), Uzdrowiciel (2224, 1), Inkwizytor (2225, 1), Kapłan (2226, 1), Truciciel (2227, 2) i Nocny Tancerz (2228, 2). Snajper: obie wersje z 2220 odrzucone (rozmyta twarz), przyjęta wersja 1 z twarzą z klatki startowej wklejoną w każdą klatkę (2277).
+
+Arkusze czekają w `art/references/companions/walks-accepted/<klasa>-male-<forma>.png`, a `picks.json` obok mówi, z którego szkicu i przebiegu jest każdy, co w nim poprawiono ręcznie i pod którym numerem go przyjęto. Odrzucone wersje są usunięte z `walks-pending/`. Wszystko trafi do gry jednym wdrożeniem z całą grafiką ewolucji Towarzyszy (#371).
+
 ## Chody 12 form Towarzyszy do oceny (2217–2228, 18.12.2026)
 
 Klatki startowe 12 przyjętych form (bez Łowcy, Władcy Lodu i Skrytobójcy, których jeźdźcy czekają jeszcze na ocenę) narysował PixelLab z przyjętej formy, przyjętego jeźdźca i szarego manekina w pozie 2 (`art/walks.json`, `art/references/walks/start/companion-<klasa>-male-<forma>.png`). Z każdej klatki startowej są dwie animacje po szkielecie (przebieg „Grafiki (szkice)” 50196672580), przejrzane klatka po klatce w powiększeniu.
