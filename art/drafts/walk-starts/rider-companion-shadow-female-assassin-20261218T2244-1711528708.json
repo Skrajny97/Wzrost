@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-shadow-female-assassin",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman rogue of the reference picture riding: the same face, the same short dark red hair, the same black hood up over the head with the face showing, the same fitted black leather armour with many straps and buckles, black gloves, black trousers, a soft black boot, nothing in the hands but the reins, no daggers; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/shadow-female-assassin.png",
+      "usage": "the character's look: this same young woman, her face, dark red hair, black hood, black leather armour and colours, drawn the same way; not her standing pose and not the daggers in her hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08144721171591017
+  },
+  "images": 4
+}

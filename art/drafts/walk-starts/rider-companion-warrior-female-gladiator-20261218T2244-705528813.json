@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-warrior-female-gladiator",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman warrior of the reference picture riding: the same face, the same open bronze helmet with a tall red crest, one iron shoulder guard and a quilted arm guard, the same fitted brown leather breastplate, the same short skirt of red leather strips, a bronze greave on the shin and a sandal on the foot, nothing in the hands but the reins, no sword and no buckler; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole sandalled foot at the bottom with the toes pointing right; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second sandal and no second foot; the whole figure from the top of the head to the sole of the sandal inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/warrior-female-gladiator.png",
+      "usage": "the character's look: this same young woman, her face, crested bronze helmet, shoulder guard, breastplate, skirt of red strips, greaves, sandals and colours, drawn the same way; not her standing pose and not the sword and buckler in her hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08101257766617669
+  },
+  "images": 4
+}
