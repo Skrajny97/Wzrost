@@ -36,13 +36,14 @@ import { transmuteForm } from '../transmute.js';
 import { settingLines } from '../jewel-setting.js';
 import { playMinigame } from '../minigame.js';
 import { characterLook, portraitLayers } from '../cosmetics.js';
-import { SLOT_ICONS } from '../icons.js';
+import { CLASS_ICONS, SLOT_ICONS } from '../icons.js';
 import { itemTip } from '../item-tip.js';
 import { bareCompare, bareOf, bareTitle, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
 import { detailsFold, powerBox, powerChange, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 import { squareDoors } from '../square-doors.js';
-import { catalogCard } from '../profession-catalog.js';
+import { classArt } from '../class-art.js';
+import { itemPanel, itemTiles, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
 
 const HOME = '#/profesje';
 // The addresses of the professions with a screen.
@@ -122,6 +123,12 @@ const fishIcon = (id) => fishSprite(id) ?? icon('fish', { size: 24 });
 const cropIcon = (id) => cropSprite(id) ?? icon('sprout', { size: 24 });
 const dishIcon = (id) => dishSprite(id) ?? icon('pot', { size: 24 });
 const jewelIcon = (id) => itemSprite({ base: id }) ?? icon('ring', { size: 24 });
+// An ingredient's picture by its group: a herb, a fish, a crop or a part.
+const supplyIcon = (one) => (one.group === 'herb' ? herbIcon(one.id) : one.group === 'fish' ? fishIcon(one.id) : one.group === 'crop' ? cropIcon(one.id) : materialIcon(one.id, 24));
+// What the character has of each, for the row high on a form (stockStrip).
+const stockOf = (list, art, count = (each) => each.count) => list.map((each) => ({ id: each.id, art: art(each), name: each.name, count: count(each) }));
+// The ingredients of `known` recipes, each once, in their order.
+const suppliesOf = (lists) => [...new Map(lists.flat().map((one) => [one.id, one])).values()];
 const percentText = (share) => `${formatNumber(Math.round(share * 100))}%`;
 
 // A work of `count` potions or items of `each` minutes in whole minutes, as
@@ -625,12 +632,11 @@ export function mountProfessions(container, { params, navigate }) {
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
       // What the character and the Awatar are doing comes first, so a
       // report to claim is always at the top, above the place (the author).
-      works(character, 'herbs', gatheringCard, 'Postać {doing}. Do Zagajnika wyruszy po powrocie.'),
+      works(character, 'herbs', gatheringCard),
       testTools(character, 'herbs', t('Tryb testowy: zbieranie skończy się od razu, z tym samym wynikiem.')),
       placeCard(gathering.place),
       levelCard(profession, t('zbierania')),
-      anyFree(character) && gatherForm(character, gathering),
-      catalogCard(character, 'herbalism'),
+      gatherForm(character, gathering),
     );
   }
 
@@ -640,12 +646,11 @@ export function mountProfessions(container, { params, navigate }) {
     fill(
       container,
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
-      works(character, 'potions', brewingCard, 'Postać {doing}. Warzenie możliwe po powrocie.'),
+      works(character, 'potions', brewingCard),
       testTools(character, 'potions', t('Tryb testowy: warzenie skończy się od razu, z tym samym wynikiem.')),
       placeCard(brewing.place),
       levelCard(profession, t('warzenia')),
-      anyFree(character) && brewForm(character, brewing),
-      catalogCard(character, 'alchemy'),
+      brewForm(character, brewing),
     );
   }
 
@@ -671,7 +676,7 @@ export function mountProfessions(container, { params, navigate }) {
     fill(
       container,
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
-      works(character, 'items', craftingCard, 'Postać {doing}. Wyrób możliwy po powrocie.'),
+      works(character, 'items', craftingCard),
       testTools(character, 'items', t('Tryb testowy: wyrób skończy się od razu, z tym samym wynikiem.')),
       h(
         'div',
@@ -687,10 +692,9 @@ export function mountProfessions(container, { params, navigate }) {
         : [
             placeCard(workshop.place),
             levelCard(profession, t('wyrobu')),
-            anyFree(character) && craftForm(character, workshop),
-            anyFree(character) && scrollForm(character, workshop),
-            anyFree(character) && workshop.steadyScroll && scrollForm(character, workshop, 'steadyScroll'),
-            catalogCard(character, 'crafting'),
+            craftForm(character, workshop),
+            scrollForm(character, workshop),
+            workshop.steadyScroll && scrollForm(character, workshop, 'steadyScroll'),
           ],
     );
   }
@@ -706,15 +710,14 @@ export function mountProfessions(container, { params, navigate }) {
     return free.character || free.avatar || free.avatar2;
   };
 
-  // The works of `kind` here, by `card`: the character's, or what it does
-  // elsewhere while no one can take this work (`busy`, a text of t() with
-  // {doing}, says it and when it can come; null where the tab's form says
-  // it), and the Awatar's under its name. A report to claim comes first.
-  function works(character, kind, card, busy) {
+  // The works of `kind` here, by `card`: the character's and the Awatar's
+  // under its name. A report to claim comes first. What the character does
+  // elsewhere while no one can take this work the form says, locked
+  // (workerPicker).
+  function works(character, kind, card) {
     const { avatar } = character.professions;
     const activity = character.activity;
-    const free = freeWorkers(character);
-    const own = activity?.kind === kind ? card(activity, false) : activity && !free.avatar && !free.avatar2 && busy && busyPanel(activity, busy);
+    const own = activity?.kind === kind ? card(activity, false) : null;
     // Each Awatar's (the second's too, 1066) under its name.
     const theirs = (one, which) => {
       const work = one?.activity?.kind === kind ? one.activity : null;
@@ -726,9 +729,21 @@ export function mountProfessions(container, { params, navigate }) {
     return [...all.filter((one) => one.finished), ...all.filter((one) => !one.finished)].map((one) => one.element);
   }
 
-  // What the character does elsewhere, and when it comes here.
-  function busyPanel(activity, busy) {
-    return systemPanel(t(busy, { doing: t(DOING[activity.kind] ?? 'jest na wyprawie') }));
+  // Why no one can start a new work: what the character and each Awatar
+  // does, in place of the choice of who works. The names and what they do
+  // are joined here, as in busyNote below.
+  function lockNote(character) {
+    const { avatar } = character.professions;
+    const second = avatar.second?.owned ? avatar.second : null;
+    const names = second ? { avatar: t('Awatar'), avatar2: t('Drugi Awatar') } : { avatar: avatar.name };
+    const doing = (one, name) => (activityFinished(one.activity) ? t('{name} czeka na odbiór raportu.', { name }) : `${name} ${t(DOING[one.activity.kind] ?? 'jest na wyprawie')}.`);
+    const lines = [character.activity && doing(character, t('Postać')), avatar.owned && avatar.activity && doing(avatar, names.avatar), second?.activity && doing(second, names.avatar2)];
+    return h(
+      'div',
+      { class: 'stack work-locked' },
+      h('p', { class: 'work-locked-title' }, icon('lock', { size: 14 }), h('span', { text: t('Zablokowane, bo wszyscy są zajęci:') })),
+      lines.filter(Boolean).map((line) => h('p', { class: 'muted', text: line })),
+    );
   }
 
   // Who takes a new work, over its start button: with the Awatar bought,
@@ -742,6 +757,11 @@ export function mountProfessions(container, { params, navigate }) {
   function workerPicker(character) {
     const { avatar } = character.professions;
     const free = freeWorkers(character);
+    // No one free for a new work: the form stays, to look through, its
+    // start locked, and this says why (the author, 18.12.2026: „Niech po
+    // prostu Rzemiosło będzie zablokowane bo Awatar, Postać itd. coś
+    // robi”).
+    if (!free.character && !free.avatar && !free.avatar2) return { element: lockNote(character), body: () => ({}), locked: true };
     if (!avatar.owned) return { element: null, body: () => ({}) };
     const second = avatar.second?.owned ? avatar.second : null;
     // With two Awatary the options and the notes name them shortly, as in
@@ -1135,6 +1155,7 @@ export function mountProfessions(container, { params, navigate }) {
     const start = h('button', {
       type: 'button',
       class: 'button button--system',
+      disabled: who.locked,
       text: t('Wyrusz po zioła'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
@@ -1147,6 +1168,7 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'herbs-title' },
       h('h2', { class: 'section-title', id: 'herbs-title', text: t('Zioła') }),
+      stockStrip(t('W plecaku'), stockOf(known, (herb) => herbIcon(herb.id))),
       who.element,
       list.element,
       slotsHint,
@@ -1174,9 +1196,9 @@ export function mountProfessions(container, { params, navigate }) {
     let recipe = known.find((candidate) => candidate.id === brewChoice.recipe) ?? known[0];
     let count = 1;
 
-    const list = choiceList(t('Przepisy'), { unknown: (count) => countOf(count, 'nieznany przepis', 'nieznane przepisy', 'nieznanych przepisów') });
-    const about = h('p', { class: 'muted' });
-    const needs = h('p', { class: 'herb-estimate' });
+    // The recipes as icons with their level, and what the one picked is
+    // under them, as the Warsztat's patterns (#457).
+    const tiles = h('div', { class: 'craft-steps' });
     const picker = h('div', { class: 'stack' });
     const lucky = h('p', { class: 'muted' });
 
@@ -1233,14 +1255,26 @@ export function mountProfessions(container, { params, navigate }) {
     }
 
     function show() {
-      list.show(
-        { art: potionIcon(recipe.id), name: recipe.name, meta: recipeMeta(recipe) },
-        known.map((each) => ({ id: each.id, art: potionIcon(each.id), name: each.name, meta: recipeMeta(each), on: each.id === recipe.id })),
-        brewing.recipes.filter((each) => each.hidden).map((each) => ({ art: potionIcon(each.id), level: each.level, hint: each.hint })),
-        choose,
+      fill(
+        tiles,
+        itemTiles(
+          t('Mikstura'),
+          t('Pod ikoną: poziom Alchemii, od którego znasz przepis, a w rogu ikony: ile takich mikstur masz. Stuknij ikonę, żeby zobaczyć więcej.'),
+          known.map((each) => ({ id: each.id, art: potionIcon(each.id), level: each.level, label: `${each.name}. ${recipeMeta(each)}`, on: each.id === recipe.id, count: each.count })),
+          brewing.recipes.filter((each) => each.hidden).map((each) => ({ art: potionIcon(each.id), hint: each.hint })),
+          () =>
+            itemPanel({
+              art: potionIcon(recipe.id),
+              name: recipe.name,
+              lines: [
+                t('W plecaku: {count}.', { count: formatNumber(recipe.count) }),
+                recipe.description,
+                t('Na jedną miksturę: {herbs}.', { herbs: [...recipe.herbs, ...ingredientsOf(recipe)].map(held).join(', ') }),
+              ],
+            }),
+          choose,
+        ),
       );
-      about.textContent = recipe.description;
-      needs.textContent = t('Na jedną miksturę: {herbs}.', { herbs: [...recipe.herbs, ...ingredientsOf(recipe)].map(held).join(', ') });
       lucky.textContent = t('Każda uwarzona mikstura ma {chance}% szans na jedną dodatkową.', { chance: formatNumber(Math.round(brewing.bonusChance * 100)) });
       if (recipe.most === 0) {
         fill(picker, shortage());
@@ -1297,6 +1331,7 @@ export function mountProfessions(container, { params, navigate }) {
       const start = h('button', {
         type: 'button',
         class: 'button button--system',
+        disabled: who.locked,
         text: t('Warz mikstury'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
@@ -1322,10 +1357,9 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'recipes-title' },
       h('h2', { class: 'section-title', id: 'recipes-title', text: t('Przepisy') }),
+      stockStrip(t('Twoje składniki'), stockOf(suppliesOf(known.map((each) => [...each.herbs.map((herb) => ({ ...herb, group: 'herb' })), ...ingredientsOf(each)])), supplyIcon, (one) => one.have)),
       who.element,
-      list.element,
-      about,
-      needs,
+      tiles,
       lucky,
       picker,
     );
@@ -1336,14 +1370,31 @@ export function mountProfessions(container, { params, navigate }) {
   // the time, and the start.
   function craftForm(character, workshop) {
     const who = workerPicker(character);
-    const known = (slot) => slot.patterns.filter((pattern) => !pattern.hidden);
-    // A slot's pattern for the character's gear comes first: its class's, or
-    // its form's own (988: a Nekromanta's kostur, not the Cień's sztylet),
-    // by the pattern's kind (classFits).
-    const firstFor = (slot) => known(slot).find((pattern) => classFits(pattern, character)) ?? known(slot)[0];
+    // The class whose patterns show, as tiles (#457): the one picked last,
+    // at first none; the character's own shows the patterns its gear takes
+    // (classFits: a form's own kinds too, 988: a Nekromanta's kostur, not
+    // the Cień's sztylet), another class's those made for it and those for
+    // every class.
+    const classes = state.content?.classes ?? [];
+    const ownClass = character.classId;
+    const fitsClass = (each, classId) => (classId === ownClass || !classes.some((one) => one.id === classId) ? classFits(each, character) : !each.classIds || each.classIds.includes(classId));
+    let classId = classes.some((one) => one.id === craftChoice.classId) ? craftChoice.classId : null;
+    const known = (slot) => slot.patterns.filter((pattern) => !pattern.hidden && fitsClass(pattern, classId));
+    const shadows = (slot) => slot.patterns.filter((pattern) => pattern.hidden && fitsClass(pattern, classId));
     const rarities = workshop.rarities.filter((rarity) => !rarity.hidden);
-    let slot = workshop.slots.find((candidate) => candidate.id === craftChoice.slot) ?? workshop.slots[0];
-    let pattern = known(slot).find((candidate) => candidate.id === craftChoice.pattern) ?? firstFor(slot);
+    let slot = workshop.slots.find((candidate) => candidate.id === craftChoice.slot) ?? null;
+    // A pattern asked for elsewhere (the Encyklopedia) or chosen last brings
+    // its class: the character's own where it fits, else its first.
+    const asked = slot?.patterns.find((candidate) => candidate.id === craftChoice.pattern && !candidate.hidden);
+    if (asked && (!classId || !fitsClass(asked, classId))) classId = classFits(asked, character) ? ownClass : (asked.classIds?.[0] ?? ownClass);
+    // The steps come one by one (the author, 18.12.2026: „niech w Rzemiośle
+    // i Jubilerstwie pokazują się kolejne etapy wyboru dopiero jak się
+    // poprzedni wybierze (klasa -> miejsce przedmiotu itd.)”): the slots
+    // once a class is picked, the patterns once a slot is, the rest once a
+    // pattern is; those picked last come back on the next visit.
+    const classPicked = () => classes.length < 2 || Boolean(classId);
+    if (!classPicked()) slot = null;
+    let pattern = (slot && known(slot).find((candidate) => candidate.id === craftChoice.pattern)) ?? null;
     let rarity = rarities.find((candidate) => candidate.id === craftChoice.rarity) ?? rarities[0];
     let count = 1;
     // The items' level: the character's own, or lower down to the pattern's
@@ -1359,15 +1410,16 @@ export function mountProfessions(container, { params, navigate }) {
     // What one item of the pattern takes at the items' level.
     const costOf = () => patternCost(pattern, itemLevel, workshop.levelCost);
 
-    const slotRow = h('div', { class: 'segmented workshop-slots', role: 'group', 'aria-label': t('Rodzaj przedmiotu') });
-    const list = choiceList(t('Wzory'), { unknown: (count) => countOf(count, 'nieznany wzór', 'nieznane wzory', 'nieznanych wzorów') });
+    const steps = h('div', { class: 'craft-steps' });
+    const rest = h('div', { class: 'stack' });
     const rarityRow = h('div', { class: 'workshop-rarities', role: 'group', 'aria-label': t('Rzadkość') });
     const levelBox = h('div', { class: 'stack' });
     const picker = h('div', { class: 'stack' });
 
     const remember = () => {
-      craftChoice.slot = slot.id;
-      craftChoice.pattern = pattern.id;
+      craftChoice.classId = classId;
+      craftChoice.slot = slot?.id ?? null;
+      craftChoice.pattern = pattern?.id ?? null;
       craftChoice.rarity = rarity.id;
       craftChoice.count = count;
       saveChoice(CRAFT_CHOICE, craftChoice);
@@ -1390,40 +1442,68 @@ export function mountProfessions(container, { params, navigate }) {
       return { byParts, byResources, most: Math.min(byParts, byResources) };
     }
 
-    // For whom a pattern is, from which class level, and whether it came from
-    // an item taken apart.
-    const forWhom = (each) =>
-      [
-        each.classNames ? [...each.classNames, ...(each.formNames ?? [])].join(', ') : t('każda klasa'),
-        each.classLevel && t('od poz. klasy {level}', { level: each.classLevel }),
-        each.learned && t('z rozbiórki'),
-      ]
-        .filter(Boolean)
-        .join(' · ');
+    // What the pattern picked is, under the icons (#457): for whom, from
+    // which class level, at which levels it is made, and whether it came
+    // from an item taken apart.
+    const patternPanel = () =>
+      itemPanel({
+        art: patternIcon(pattern.id),
+        name: pattern.name,
+        lines: [
+          pattern.classNames ? t('Dla klas: {names}.', { names: [...pattern.classNames, ...(pattern.formNames ?? [])].join(', ') }) : t('Dla każdej klasy.'),
+          tierLine(pattern),
+          pattern.levels.least < pattern.levels.most
+            ? t('Zrobisz go na poziomie od {least} do {most}.', { least: formatNumber(pattern.levels.least), most: formatNumber(pattern.levels.most) })
+            : t('Zrobisz go na poziomie {level}.', { level: formatNumber(pattern.levels.most) }),
+          pattern.learned && t('Wzór poznany z rozbiórki.'),
+        ],
+      });
+    // A slot's tile: the first pattern of the class there, or its icon.
+    const slotArt = (each) => (known(each)[0] ? patternIcon(known(each)[0].id) : icon(SLOT_ICONS[each.id] ?? 'unknown', { size: 22 }));
 
     function show() {
       fill(
-        slotRow,
-        workshop.slots.map((each) =>
-          h('button', {
-            type: 'button',
-            class: 'segmented-option',
-            'aria-pressed': each.id === slot.id,
-            text: each.name,
-            onClick: () =>
+        steps,
+        classes.length > 1 &&
+          stepTiles(
+            t('1. Klasa'),
+            classes.map((one) => ({ id: one.id, art: classArt(one.id) ?? icon(CLASS_ICONS[one.id] ?? 'unknown', { size: 22 }), name: one.name })),
+            classId,
+            (id) =>
               choose(() => {
-                slot = each;
-                pattern = firstFor(each);
+                classId = id;
+                pattern = null;
               }),
-          }),
-        ),
+          ),
+        classPicked() &&
+          stepTiles(
+            classes.length > 1 ? t('2. Miejsce przedmiotu') : t('1. Miejsce przedmiotu'),
+            workshop.slots.map((each) => ({ id: each.id, art: slotArt(each), name: each.name })),
+            slot?.id,
+            (id) =>
+              choose(() => {
+                slot = workshop.slots.find((each) => each.id === id);
+                pattern = null;
+              }),
+          ),
+        slot &&
+          itemTiles(
+            classes.length > 1 ? t('3. Przedmiot') : t('2. Przedmiot'),
+            t('Pod ikoną: poziom klasy, od którego założysz przedmiot. Stuknij ikonę, żeby zobaczyć więcej.'),
+            known(slot).map((each) => ({
+              id: each.id,
+              art: patternIcon(each.id),
+              level: patternTierLevel(each),
+              label: `${each.name}. ${tierLine(each)}`,
+              on: each.id === pattern?.id,
+            })),
+            shadows(slot).map((each) => ({ art: patternIcon(each.id), hint: each.hint })),
+            () => (pattern ? patternPanel() : known(slot).length === 0 && h('p', { class: 'craft-items-hint', text: t('Nie znasz jeszcze wzoru tego rodzaju dla tej klasy.') })),
+            (id) => choose(() => (pattern = known(slot).find((each) => each.id === id))),
+          ),
       );
-      list.show(
-        { art: patternIcon(pattern.id), name: pattern.name, meta: forWhom(pattern) },
-        known(slot).map((each) => ({ id: each.id, art: patternIcon(each.id), name: each.name, meta: forWhom(each), on: each.id === pattern.id })),
-        slot.patterns.filter((each) => each.hidden).map((each) => ({ art: patternIcon(each.id), level: each.level, hint: each.hint })),
-        (id) => choose(() => (pattern = known(slot).find((each) => each.id === id))),
-      );
+      rest.hidden = !pattern;
+      if (!pattern) return;
       fill(
         rarityRow,
         rarities.map((each) =>
@@ -1539,6 +1619,7 @@ export function mountProfessions(container, { params, navigate }) {
       const start = h('button', {
         type: 'button',
         class: 'button button--system',
+        disabled: who.locked,
         text: t('Zacznij wyrób'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
@@ -1585,13 +1666,8 @@ export function mountProfessions(container, { params, navigate }) {
       { class: 'card gather-card', 'aria-labelledby': 'patterns-title', 'data-guide': 'workshop-patterns' },
       h('h2', { class: 'section-title', id: 'patterns-title', text: t('Wzory') }),
       who.element,
-      slotRow,
-      list.element,
-      h('h3', { class: 'workshop-subtitle', text: t('Rzadkość') }),
-      rarityRow,
-      hiddenRarities(workshop.rarities, 'crafting'),
-      levelBox,
-      picker,
+      steps,
+      fill(rest, h('h3', { class: 'workshop-subtitle', text: t('Rzadkość') }), rarityRow, hiddenRarities(workshop.rarities, 'crafting'), levelBox, picker),
     );
   }
 
@@ -1995,6 +2071,7 @@ export function mountProfessions(container, { params, navigate }) {
     const start = h('button', {
       type: 'button',
       class: 'button button--system',
+      disabled: who.locked,
       text: t('Zrób zwoje'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
@@ -2097,12 +2174,11 @@ export function mountProfessions(container, { params, navigate }) {
     fill(
       container,
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
-      works(character, 'minerals', miningCard, 'Postać {doing}. Do Kopalni zejdzie po powrocie.'),
+      works(character, 'minerals', miningCard),
       testTools(character, 'minerals', t('Tryb testowy: kopanie skończy się od razu, z tym samym wynikiem.')),
       placeCard(mining.place, mining.about),
       levelCard(profession, t('kopania')),
-      anyFree(character) && mineForm(character, mining),
-      catalogCard(character, 'mining'),
+      mineForm(character, mining),
     );
   }
 
@@ -2155,6 +2231,7 @@ export function mountProfessions(container, { params, navigate }) {
     const begin = h('button', {
       type: 'button',
       class: 'button button--system',
+      disabled: who.locked,
       text: t('Zejdź do Kopalni'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
@@ -2167,6 +2244,7 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'mine-title', 'data-guide': 'mining-form' },
       h('h2', { class: 'section-title', id: 'mine-title', text: t('Kopanie') }),
+      stockStrip(t('W plecaku'), stockOf(known, (mineral) => mineralIcon(mineral.id))),
       who.element,
       picker.element,
       h('p', { class: 'duration-title', text: t('Spodziewany urobek') }),
@@ -2215,12 +2293,11 @@ export function mountProfessions(container, { params, navigate }) {
     fill(
       container,
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
-      works(character, 'fish', fishingCard, 'Postać {doing}. Nad Staw wyruszy po powrocie.'),
+      works(character, 'fish', fishingCard),
       testTools(character, 'fish', t('Tryb testowy: połów skończy się od razu, z tym samym wynikiem.')),
       placeCard(fishing.place, fishing.about),
       levelCard(profession, t('łowienia')),
-      anyFree(character) && fishForm(character, fishing),
-      catalogCard(character, 'fishing'),
+      fishForm(character, fishing),
     );
   }
 
@@ -2304,6 +2381,7 @@ export function mountProfessions(container, { params, navigate }) {
     const begin = h('button', {
       type: 'button',
       class: 'button button--system',
+      disabled: who.locked,
       text: t('Wyrusz nad Staw'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
@@ -2316,6 +2394,7 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'fish-title' },
       h('h2', { class: 'section-title', id: 'fish-title', text: t('Ryby') }),
+      stockStrip(t('W Spiżarni'), stockOf(known, (fish) => fishIcon(fish.id))),
       who.element,
       list.element,
       slotsHint,
@@ -2359,12 +2438,11 @@ export function mountProfessions(container, { params, navigate }) {
     fill(
       container,
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
-      works(character, 'crops', (activity, avatar) => farmingCard(activity, avatar, farming), 'Postać {doing}. Na Pole wyjdzie po powrocie.'),
+      works(character, 'crops', (activity, avatar) => farmingCard(activity, avatar, farming)),
       testTools(character, 'crops', t('Tryb testowy: uprawa skończy się od razu, z tym samym wynikiem.')),
       placeCard(farming.place, farming.about),
       levelCard(profession, t('uprawy')),
-      anyFree(character) && farmForm(character, farming),
-      catalogCard(character, 'farming'),
+      farmForm(character, farming),
     );
   }
 
@@ -2418,6 +2496,7 @@ export function mountProfessions(container, { params, navigate }) {
     const begin = h('button', {
       type: 'button',
       class: 'button button--system',
+      disabled: who.locked,
       text: t('Zacznij uprawę'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
@@ -2519,7 +2598,7 @@ export function mountProfessions(container, { params, navigate }) {
       sowEmpty.textContent = t('Obsiej puste: {crop}', { crop: byId.get(crop).name });
       sowEmpty.disabled = plots.every(Boolean);
       clear.disabled = sown === 0;
-      begin.disabled = sown === 0;
+      begin.disabled = who.locked || sown === 0;
       if (sown === 0) {
         estimate.textContent = t('Obsiej co najmniej jedną grządkę.');
         return;
@@ -2551,6 +2630,7 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card farm-card', 'aria-labelledby': 'farm-title' },
       h('h2', { class: 'section-title', id: 'farm-title', text: fieldTitle(count, locked) }),
+      stockStrip(t('W Spiżarni'), stockOf(known, (crop) => cropIcon(crop.id))),
       who.element,
       board,
       legend,
@@ -2632,12 +2712,11 @@ export function mountProfessions(container, { params, navigate }) {
     fill(
       container,
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
-      works(character, 'dishes', cookingCard, 'Postać {doing}. Gotowanie możliwe po powrocie.'),
+      works(character, 'dishes', cookingCard),
       testTools(character, 'dishes', t('Tryb testowy: gotowanie skończy się od razu, z tym samym wynikiem.')),
       placeCard(cooking.place, cooking.about),
       levelCard(profession, t('gotowania')),
-      anyFree(character) && cookForm(character, cooking),
-      catalogCard(character, 'cooking'),
+      cookForm(character, cooking),
     );
   }
 
@@ -2651,10 +2730,9 @@ export function mountProfessions(container, { params, navigate }) {
     const known = cooking.dishes.filter((dish) => !dish.hidden);
     let recipe = known.find((candidate) => candidate.id === cookChoice.recipe) ?? known[0];
     let count = 1;
-    const list = choiceList(t('Przepisy'), { unknown: (many) => countOf(many, 'nieznany przepis', 'nieznane przepisy', 'nieznanych przepisów') });
-    const about = h('p', { class: 'muted' });
-    const bonus = h('p', { class: 'herb-estimate cook-bonus' });
-    const needs = h('p', { class: 'herb-estimate' });
+    // The dishes as icons with their level, and what the one picked is
+    // under them, as the Warsztat's patterns (#457).
+    const tiles = h('div', { class: 'craft-steps' });
     const picker = h('div', { class: 'stack' });
     const remember = () => {
       cookChoice.recipe = recipe.id;
@@ -2677,15 +2755,27 @@ export function mountProfessions(container, { params, navigate }) {
     }
 
     function show() {
-      list.show(
-        { art: dishIcon(recipe.id), name: recipe.name, meta: recipeMeta(recipe) },
-        known.map((each) => ({ id: each.id, art: dishIcon(each.id), name: each.name, meta: recipeMeta(each), on: each.id === recipe.id })),
-        cooking.dishes.filter((each) => each.hidden).map((each) => ({ art: dishIcon(each.id), level: each.level, hint: each.hint })),
-        choose,
+      fill(
+        tiles,
+        itemTiles(
+          t('Potrawa'),
+          t('Pod ikoną: poziom Gotowania, od którego znasz przepis, a w rogu ikony: ile takich potraw masz. Stuknij ikonę, żeby zobaczyć więcej.'),
+          known.map((each) => ({ id: each.id, art: dishIcon(each.id), level: each.level, label: `${each.name}. ${recipeMeta(each)}`, on: each.id === recipe.id, count: each.count })),
+          cooking.dishes.filter((each) => each.hidden).map((each) => ({ art: dishIcon(each.id), hint: each.hint })),
+          () =>
+            itemPanel({
+              art: dishIcon(recipe.id),
+              name: recipe.name,
+              lines: [
+                t('W Spiżarni: {count}.', { count: formatNumber(recipe.count) }),
+                recipe.description,
+                t('Posiłek: {bonus} przez {time} wypraw.', { bonus: recipe.bonus, time: formatMinutes(cooking.mealMinutes) }),
+                t('Na jedną potrawę: {ingredients}.', { ingredients: recipe.ingredients.map(held).join(', ') }),
+              ],
+            }),
+          choose,
+        ),
       );
-      about.textContent = recipe.description;
-      bonus.textContent = t('Posiłek: {bonus} przez {time} wypraw.', { bonus: recipe.bonus, time: formatMinutes(cooking.mealMinutes) });
-      needs.textContent = t('Na jedną potrawę: {ingredients}.', { ingredients: recipe.ingredients.map(held).join(', ') });
       if (recipe.most === 0) {
         const missing = [...new Set(recipe.ingredients.filter((ingredient) => ingredient.have < ingredient.need).map((ingredient) => ingredient.group))].filter((group) => SOURCES[group]);
         fill(
@@ -2745,6 +2835,7 @@ export function mountProfessions(container, { params, navigate }) {
       const start = h('button', {
         type: 'button',
         class: 'button button--system',
+        disabled: who.locked,
         text: t('Gotuj potrawy'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
@@ -2772,11 +2863,9 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'dishes-title' },
       h('h2', { class: 'section-title', id: 'dishes-title', text: t('Przepisy') }),
+      stockStrip(t('Twoje składniki'), stockOf(suppliesOf(known.map((each) => each.ingredients)), supplyIcon, (one) => one.have)),
       who.element,
-      list.element,
-      about,
-      bonus,
-      needs,
+      tiles,
       cooking.mastery && h('p', { class: 'muted', text: cooking.mastery }),
       picker,
     );
@@ -2844,7 +2933,7 @@ export function mountProfessions(container, { params, navigate }) {
       container,
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
       // On the Oprawianie tab its form says why no one can work (setForm).
-      works(character, 'jewels', jewelsCard, setting ? null : 'Postać {doing}. Praca w Szlifierni możliwa po powrocie.'),
+      works(character, 'jewels', jewelsCard),
       testTools(character, 'jewels', t('Tryb testowy: praca skończy się od razu, z tym samym wynikiem.')),
       h(
         'div',
@@ -2873,8 +2962,7 @@ export function mountProfessions(container, { params, navigate }) {
               levelCard(profession, t('pracy')),
               // The Oprawianie's figure and „Z plecaka” show also with no
               // one free, dim (21.11.2026).
-              setting ? setForm(character, jewelcrafting) : anyFree(character) && jewelForm(character, jewelcrafting),
-              !setting && catalogCard(character, 'jewelcrafting'),
+              setting ? setForm(character, jewelcrafting) : jewelForm(character, jewelcrafting),
             ],
     );
   }
@@ -2886,8 +2974,10 @@ export function mountProfessions(container, { params, navigate }) {
     const who = workerPicker(character);
     const known = (slot) => slot.patterns.filter((pattern) => !pattern.hidden);
     const rarities = jewelcrafting.rarities.filter((rarity) => !rarity.hidden);
-    let slot = jewelcrafting.slots.find((candidate) => candidate.id === jewelChoice.slot) ?? jewelcrafting.slots[0];
-    let pattern = known(slot).find((candidate) => candidate.id === jewelChoice.pattern) ?? known(slot)[0];
+    // The steps one by one, as in the Warsztat: the patterns once a slot is
+    // picked, the rest once a pattern is.
+    let slot = jewelcrafting.slots.find((candidate) => candidate.id === jewelChoice.slot) ?? null;
+    let pattern = (slot && known(slot).find((candidate) => candidate.id === jewelChoice.pattern)) ?? null;
     let rarity = rarities.find((candidate) => candidate.id === jewelChoice.rarity) ?? rarities[0];
     let count = 1;
     // The jewels' level: the character's own, or lower down to the
@@ -2900,16 +2990,18 @@ export function mountProfessions(container, { params, navigate }) {
     // The ore one jewel takes at the jewels' level.
     const oresEach = () => jewelOresAt(slot, itemLevel, jewelcrafting.oreLevelStep);
 
-    const slotRow = h('div', { class: 'segmented workshop-slots', role: 'group', 'aria-label': t('Rodzaj biżuterii') });
-    const list = choiceList(t('Wzory'), { unknown: (count) => countOf(count, 'nieznany wzór', 'nieznane wzory', 'nieznanych wzorów') });
+    // The slots and their patterns as tiles, as in the Warsztat (#457);
+    // jewellery is for every class, so no class to pick.
+    const steps = h('div', { class: 'craft-steps' });
+    const rest = h('div', { class: 'stack' });
     const rarityRow = h('div', { class: 'workshop-rarities', role: 'group', 'aria-label': t('Kamień') });
     const levelBox = h('div', { class: 'stack' });
     const needs = h('p', { class: 'herb-estimate' });
     const picker = h('div', { class: 'stack' });
 
     const remember = () => {
-      jewelChoice.slot = slot.id;
-      jewelChoice.pattern = pattern.id;
+      jewelChoice.slot = slot?.id ?? null;
+      jewelChoice.pattern = pattern?.id ?? null;
       jewelChoice.rarity = rarity.id;
       jewelChoice.count = count;
       saveChoice(JEWEL_CHOICE, jewelChoice);
@@ -2928,33 +3020,48 @@ export function mountProfessions(container, { params, navigate }) {
       const byTime = rarity.maxCount ?? Infinity;
       return { byGems, byOre, byTime, most: Math.min(byGems, byOre, byTime) };
     }
-    // For whom, from which class level, and whether the pattern came from a
-    // jewel taken apart, as in the Warsztat.
-    const forWhom = (each) => [t('każda klasa'), each.classLevel && t('od poz. klasy {level}', { level: each.classLevel }), each.learned && t('z rozbiórki')].filter(Boolean).join(' · ');
+    // What the pattern picked is, under the icons (#457), as in the
+    // Warsztat: for every class, from which class level, at which levels it
+    // is made, and whether it came from a jewel taken apart.
+    const patternPanel = () =>
+      itemPanel({
+        art: jewelIcon(pattern.id),
+        name: pattern.name,
+        lines: [
+          t('Dla każdej klasy.'),
+          tierLine(pattern),
+          pattern.levels.least < pattern.levels.most
+            ? t('Zrobisz go na poziomie od {least} do {most}.', { least: formatNumber(pattern.levels.least), most: formatNumber(pattern.levels.most) })
+            : t('Zrobisz go na poziomie {level}.', { level: formatNumber(pattern.levels.most) }),
+          pattern.learned && t('Wzór poznany z rozbiórki.'),
+        ],
+      });
 
     function show() {
       fill(
-        slotRow,
-        jewelcrafting.slots.map((each) =>
-          h('button', {
-            type: 'button',
-            class: 'segmented-option',
-            'aria-pressed': each.id === slot.id,
-            text: each.name,
-            onClick: () =>
-              choose(() => {
-                slot = each;
-                pattern = known(each)[0];
-              }),
-          }),
+        steps,
+        stepTiles(
+          t('1. Miejsce przedmiotu'),
+          jewelcrafting.slots.map((each) => ({ id: each.id, art: known(each)[0] ? jewelIcon(known(each)[0].id) : icon(SLOT_ICONS[each.id] ?? 'unknown', { size: 22 }), name: each.name })),
+          slot?.id,
+          (id) =>
+            choose(() => {
+              slot = jewelcrafting.slots.find((each) => each.id === id);
+              pattern = null;
+            }),
         ),
+        slot &&
+          itemTiles(
+            t('2. Przedmiot'),
+            t('Pod ikoną: poziom klasy, od którego założysz przedmiot. Stuknij ikonę, żeby zobaczyć więcej.'),
+            known(slot).map((each) => ({ id: each.id, art: jewelIcon(each.id), level: patternTierLevel(each), label: `${each.name}. ${tierLine(each)}`, on: each.id === pattern?.id })),
+            slot.patterns.filter((each) => each.hidden).map((each) => ({ art: jewelIcon(each.id), hint: each.hint })),
+            () => pattern && patternPanel(),
+            (id) => choose(() => (pattern = known(slot).find((each) => each.id === id))),
+          ),
       );
-      list.show(
-        { art: jewelIcon(pattern.id), name: pattern.name, meta: forWhom(pattern) },
-        known(slot).map((each) => ({ id: each.id, art: jewelIcon(each.id), name: each.name, meta: forWhom(each), on: each.id === pattern.id })),
-        slot.patterns.filter((each) => each.hidden).map((each) => ({ art: jewelIcon(each.id), level: each.level, hint: each.hint })),
-        (id) => choose(() => (pattern = known(slot).find((each) => each.id === id))),
-      );
+      rest.hidden = !pattern;
+      if (!pattern) return;
       fill(
         rarityRow,
         rarities.map((each) =>
@@ -3074,6 +3181,7 @@ export function mountProfessions(container, { params, navigate }) {
       const start = h('button', {
         type: 'button',
         class: 'button button--system',
+        disabled: who.locked,
         text: t('Zacznij wyrób'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
@@ -3117,14 +3225,8 @@ export function mountProfessions(container, { params, navigate }) {
       { class: 'card gather-card', 'aria-labelledby': 'jewels-title', 'data-guide': 'jewel-patterns' },
       h('h2', { class: 'section-title', id: 'jewels-title', text: t('Wzory') }),
       who.element,
-      slotRow,
-      list.element,
-      h('h3', { class: 'workshop-subtitle', text: t('Kamień') }),
-      rarityRow,
-      hiddenRarities(jewelcrafting.rarities, 'jewelcrafting'),
-      levelBox,
-      needs,
-      picker,
+      steps,
+      fill(rest, h('h3', { class: 'workshop-subtitle', text: t('Kamień') }), rarityRow, hiddenRarities(jewelcrafting.rarities, 'jewelcrafting'), levelBox, needs, picker),
     );
   }
 

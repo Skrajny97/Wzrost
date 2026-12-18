@@ -2852,21 +2852,6 @@ a.segmented-option {
   font-weight: 600;
 }
 
-/* Which material of the item's rarity an upgrade from +5 takes. */
-.anvil-material {
-  width: 100%;
-  min-height: 44px;
-  margin-top: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg-deep);
-  color: var(--text);
-  font-family: var(--font-system);
-  /* 16 px: a smaller list makes an iPhone zoom the page in. */
-  font-size: 16px;
-}
-
 .anvil .preview-list li {
   color: var(--leaf);
 }
@@ -12557,73 +12542,6 @@ button.skill-row {
   filter: brightness(0);
 }
 
-/* What the character can do in a profession, to read (#445,
-   profession-catalog.js): a row for each one known with its picture, its
-   name and the level it came at, and its lines under them; what it lacks
-   in red; a rarity's name in its colour. */
-.catalog-body {
-  gap: 10px;
-}
-
-.catalog-rows {
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg-deep);
-}
-
-.catalog-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px;
-}
-
-.catalog-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.catalog-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.catalog-head .choice-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.catalog-level {
-  flex: none;
-  color: var(--text-muted);
-  font-family: var(--font-system);
-  font-size: 12px;
-}
-
-.catalog-short {
-  color: var(--danger);
-  font-size: 12px;
-}
-
-.catalog-rarity {
-  color: var(--rarity);
-}
-
-.catalog-rarity::first-letter {
-  text-transform: uppercase;
-}
-
-/* What the System still hides: a quiet fold under the list, its title as
-   small as the card's subtitles. */
-.catalog-hidden .fold-part-title {
-  font-size: 15px;
-}
-
 .herb-art {
   display: flex;
   align-items: center;
@@ -21381,29 +21299,12 @@ button.tcard-slot {
   gap: 6px 8px;
 }
 
-.guild-rally-label {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.guild-rally-form .guild-rally-select {
-  min-height: 48px;
-  margin-top: 0;
-}
-
-/* On a phone the hour over the button, each the whole width, so "jutro
-   23:00" is never cut; side by side where there is room. */
+/* The hour's list over the button, the whole width, so "jutro 23:00" is
+   never cut and its options unfold under it; the button as wide as its
+   words where there is room. */
 @media (min-width: 480px) {
-  .guild-rally-form {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-  }
-
-  .guild-rally-label {
-    grid-column: 1 / -1;
-  }
-
   .guild-rally-set {
+    justify-self: start;
     width: auto;
   }
 }
@@ -26707,11 +26608,6 @@ a.social-button {
   display: grid;
   gap: 4px;
   min-width: 0;
-}
-
-.market-choice-list {
-  min-width: 0;
-  margin-top: 0;
 }
 
 .market-who {
@@ -41999,4 +41895,323 @@ button.siege-tag {
   background:
     radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--rarity, transparent) 36%, transparent), transparent 72%),
     linear-gradient(180deg, color-mix(in srgb, var(--rarity, #000) 12%, #0f130c), #0b0e09);
+}
+
+/* Choosing what to make as tiles (#457, craft-tiles.js): each step a title
+   and a row of small tiles, a picture over a short name, sharing the width
+   evenly (the six slots of the Warsztat in two rows of three on a phone);
+   then the things to make as icons in frames, as in the bag and the shops,
+   each with its level under it as a shop's tile has its price, and the one
+   picked told of under them. */
+.craft-steps {
+  display: grid;
+  gap: 14px;
+}
+
+.craft-step,
+.craft-items-box {
+  display: grid;
+  gap: 8px;
+}
+
+.craft-step-title {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.craft-step-tiles {
+  --cols: var(--count, 5);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 6px;
+  max-width: calc(var(--cols) * 92px + (var(--cols) - 1) * 6px);
+}
+
+.craft-step-tiles[data-count='6'] {
+  --cols: 3;
+}
+
+@media (min-width: 560px) {
+  .craft-step-tiles[data-count='6'] {
+    --cols: 6;
+  }
+}
+
+.craft-step-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 1px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.7);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.craft-step-tile[aria-pressed='true'] {
+  border-color: var(--system);
+  background: color-mix(in srgb, var(--system) 12%, rgba(13, 17, 11, 0.85));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--system) 35%, transparent);
+}
+
+.craft-step-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.craft-step-art .class-art {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.craft-step-art .sprite {
+  width: 32px;
+  height: 32px;
+}
+
+/* A class's name whole on the narrowest phone too ("Wojownik" in five
+   tiles across 320 px), a two-word slot ("Druga ręka") on two lines. */
+.craft-step-name {
+  max-width: 100%;
+  font-family: var(--font-system);
+  font-size: clamp(10px, 3.2vw, 12px);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.craft-step-tile[aria-pressed='true'] .craft-step-name {
+  color: var(--system);
+}
+
+.craft-items-note {
+  margin: -2px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.craft-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.craft-item {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 48px;
+}
+
+.craft-item-pick {
+  cursor: pointer;
+}
+
+.craft-item-pick[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--bg-deep),
+    0 0 0 4px var(--system),
+    0 0 14px color-mix(in srgb, var(--system) 45%, transparent);
+}
+
+.craft-items--hidden {
+  gap: 8px 6px;
+}
+
+.craft-items--hidden .craft-item {
+  min-width: 34px;
+}
+
+.craft-items--hidden .slot {
+  width: 34px;
+  height: 34px;
+}
+
+.craft-item-shadow .choice-shadow .sprite {
+  width: 26px;
+  height: 26px;
+}
+
+.craft-item-level {
+  display: inline-flex;
+  align-items: center;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* A shadow's lock in its top right corner, as a bag tile's level lock. */
+.craft-item-lock {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: flex;
+  padding: 1px;
+  border: 1px solid var(--bark-line);
+  background: var(--bg-deep);
+  color: var(--icon-muted);
+}
+
+.craft-items-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.55);
+  color: var(--text-muted);
+}
+
+.craft-item-panel {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.55);
+}
+
+.craft-item-panel .item-head {
+  margin-bottom: 4px;
+  padding-right: 0;
+}
+
+.craft-item-panel .item-art {
+  width: 56px;
+  height: 56px;
+}
+
+.craft-item-panel .item-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.craft-item-panel .item-meta {
+  margin: 0;
+}
+
+@media (min-width: 700px) {
+  .craft-items {
+    gap: 12px 14px;
+  }
+
+  .craft-items--hidden {
+    gap: 8px 8px;
+  }
+}
+
+/* What a tapped thing still lacks, in red, in its panel under the tiles. */
+.craft-item-panel .catalog-short {
+  color: var(--danger);
+}
+
+/* How many the character has, in the corner of a recipe's icon, as a
+   stack in the bag. */
+.craft-item-count {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 11px;
+  line-height: 1.2;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 2px #000,
+    0 0 2px #000;
+  pointer-events: none;
+}
+
+/* What the character has of each, high on a gathering's, the Pole's, the
+   Kuchnia's and the Alchemia's forms: small pictures in a row, each with
+   its count; none left of one, it dims. */
+.stock-strip {
+  display: grid;
+  gap: 6px;
+}
+
+.stock-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stock-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stock-item--none {
+  opacity: 0.5;
+}
+
+.stock-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.stock-art .sprite,
+.stock-art svg {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.stock-count {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+/* No one free for a new work: in place of who works, what each does, the
+   form still there to look through (the author, 18.12.2026). */
+.work-locked {
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.work-locked p {
+  margin: 0;
+}
+
+.work-locked-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* A list to open in the game's look (pick-list.js) in place of the
+   phone's own: its button and its options keep to the top of their place,
+   whatever the height of the list beside it. */
+.pick-list {
+  align-content: start;
+}
+
+.pick-list-options {
+  margin-top: 2px;
 }
