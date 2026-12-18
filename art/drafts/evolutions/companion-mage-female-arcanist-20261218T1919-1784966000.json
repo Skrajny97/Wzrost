@@ -1,0 +1,23 @@
+{
+  "id": "companion-mage-female-arcanist",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman mage, long straight silver-white hair, pale skin, violet eyes, now an arcanist: a long deep purple robe with silver star embroidery and a high collar, a purple sash, an open grimoire with glowing violet pages floating beside one hand, faint violet runes circling the other hand, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/mage-female.png",
+      "usage": "the same person as in this figure: the same face, age, hair, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/mage-male-arcanist.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit, worn by a woman; not this man's face, hair, beard or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08063761740260654
+  },
+  "images": 4
+}
