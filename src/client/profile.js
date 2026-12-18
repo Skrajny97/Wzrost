@@ -3,8 +3,8 @@
 // background it wears, with its aura and its pet (the Sklep Systemu,
 // cosmetics.js), its name in the frame's colour when so chosen, levels,
 // its player's other characters (#388), what it wears and the skills it has
-// learned, and its numbers with where they come from (#473)
-// (characterProfile in src/server/characters.js), with a
+// learned (characterProfile in src/server/characters.js); its numbers only
+// in a fight on the Arena since #479 (pvp-arena.js, rivalStats), with a
 // private message to it in the chat, a Wymiana (screens/trade.js) and what
 // the player can do with it as a friend (src/server/community.js), an
 // invitation to the player's guild for its leader and deputies
@@ -19,7 +19,7 @@ import { coreSlotArt, formShown } from './art.js';
 import { friendsSeen, wantConversation, wantMention } from './chat-news.js';
 import { portraitBox } from './cosmetics.js';
 import { h, icon } from './dom.js';
-import { dateTimeFormat, formatNumber, formatPrecise, timeFormat } from './format.js';
+import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS, SLOT_ICONS } from './icons.js';
 import { simpleMode } from './power.js';
@@ -65,7 +65,6 @@ export async function openProfile(name, { onChange, mention } = {}) {
     profile.relation?.state !== 'self' && friendship(profile, onChange, mention),
     profile.others?.length > 0 && otherCharacters(profile.others, { onChange, mention }),
     profile.inspect && inspectPart(profile.inspect),
-    profile.stats && statsPart(profile.stats),
     h('h3', { class: 'profile-section', text: t('Ekwipunek') }),
     h(
       'ul',
@@ -188,63 +187,6 @@ function otherCharacters(others, options) {
           ),
           h('span', { class: 'chat-level', text: t('poz. {level}', { level: other.level }) }),
         ),
-      ),
-    ),
-  );
-}
-
-// The character's numbers, for everyone (#473; the author, 18.12.2026, of a
-// rival on the Arena whose armour came from its professions: „daj graczom
-// wgląd na Arenie w statystyki przeciwnika”): its combat values as the
-// Arena's table and its own Statystyki show them, the armour with its
-// items' share and its Wytrzymałość's, then the eight stats, each with its
-// points by where they come from, with the words of the Statystyki's legend
-// (klasa, postać, profesje, ekwipunek, Rdzeń), those it has none from left
-// out.
-const SOURCE_WORDS = [
-  ['class', 'klasa'],
-  ['character', 'postać'],
-  ['professions', 'profesje'],
-  ['equipment', 'ekwipunek'],
-  ['core', 'Rdzeń'],
-];
-
-function statsPart(stats) {
-  const statName = (id) => state.content.stats.find((stat) => stat.id === id)?.name ?? id;
-  const share = (value) => `+${Math.round(value * 100)}%`;
-  const { armor } = stats;
-  const armorFrom = [
-    `${t('ekwipunek')} ${formatNumber(armor.equipment)}`,
-    `${statName('endurance')} ${formatNumber(armor.endurance)}`,
-    armor.trait && `${armor.trait.name} ${share(armor.trait.share)}`,
-    armor.core > 0 && `${t('Rdzeń')} ${share(armor.core)}`,
-  ];
-  const values = [
-    [t('Maks. HP'), formatNumber(stats.maxHp)],
-    [t('Maks. mana'), formatNumber(stats.maxMana)],
-    [t('Obrażenia'), `${stats.damage} (${stats.damageKind})`],
-    [t('Pancerz'), formatNumber(armor.total), armorFrom.filter(Boolean).join(' · ')],
-    [t('Odporność na magię'), formatNumber(stats.magicResist)],
-    [t('Unik'), `${Math.round(stats.dodge * 100)}%`],
-    [t('Krytyk'), `${Math.round(stats.crit * 100)}%`],
-    [t('Szybkość'), formatPrecise(Math.round(stats.speed * 100) / 100)],
-    ...stats.attributes.map((stat) => [
-      stat.name,
-      formatNumber(stat.total),
-      SOURCE_WORDS.filter(([id]) => (stat.sources[id] ?? 0) !== 0)
-        .map(([id, word]) => `${t(word)} ${formatNumber(stat.sources[id])}`)
-        .join(' · '),
-    ]),
-  ];
-  return h(
-    'section',
-    { class: 'profile-stats', 'aria-label': t('Statystyki') },
-    h('h3', { class: 'profile-section', text: t('Statystyki') }),
-    h(
-      'dl',
-      { class: 'profile-stats-list' },
-      values.map(([label, value, from]) =>
-        h('div', { class: 'profile-stat' }, h('dt', { text: label }), h('dd', { text: value }), from && h('dd', { class: 'profile-stat-from', text: from })),
       ),
     ),
   );

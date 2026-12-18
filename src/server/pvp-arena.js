@@ -61,7 +61,7 @@ import { assertion, atomically } from './atomic.js';
 import { featGains } from './achievements.js';
 import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
 import { cardArenaBrief } from './card-arena.js';
-import { characterView, engineCharacter, equippedItems, loadCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
+import { characterView, engineCharacter, equippedItems, fightStats, loadCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn } from './features.js';
@@ -258,6 +258,14 @@ function rivalKinds(rivals, rows) {
 // A fight's result from its defender's side: a rival's win is a lost defence.
 const DEFENDER = { win: 'loss', loss: 'win', draw: 'draw' };
 
+// A duel's fight with the attacker's numbers and the defender's (`stats`,
+// in that order) on their units (#479).
+const withStats = (fight, [attacker, defender]) => ({
+  ...fight,
+  allies: fight.allies.map((unit) => ({ ...unit, stats: attacker })),
+  enemies: fight.enemies.map((unit) => ({ ...unit, stats: defender })),
+});
+
 // What a defence is told by (defenceView): the fight's row in arena_fights,
 // whether its log is kept, and its attacker's character.
 const DEFENCE_COLUMNS = 'f.id, f.created_at, f.result, f.defender_change, f.defender_rating, f.fight IS NOT NULL AS replay, c.name, c.class_id, c.level, c.evolution, c.appearance';
@@ -451,6 +459,11 @@ export async function arenaFight(context) {
 
   const seed = newSeed();
   const duel = arenaDuel({ attacker: fighterOf(player), defender: fighterOf(rival), seed }, content());
+  // Each side with its numbers as it fought (fightStats), for the playback
+  // alone: a rival's are seen only in a fight, no longer on its card
+  // (#479). The defender's playback turns the sides (defenderFight), and
+  // its rival's numbers with them.
+  const fight = withStats(duel.fight, [fightStats(player, now), fightStats(rival, now)]);
   const before = { attacker: record.rating, defender: rivalRecord?.rating ?? rules().rating.start };
   const changes = ratingChanges(before.attacker, before.defender, duel.result, content());
   const after = { attacker: before.attacker + changes.attacker, defender: before.defender + changes.defender };
@@ -465,7 +478,7 @@ export async function arenaFight(context) {
     before: before.attacker,
     after: after.attacker,
     change: changes.attacker,
-    fight: duel.fight,
+    fight,
   };
   const week = arenaWeek(now, content()).key;
   const ratingNow = '(SELECT rating FROM arena_ratings WHERE character_id = ?)';
@@ -491,7 +504,7 @@ export async function arenaFight(context) {
           `INSERT INTO arena_fights (attacker_id, defender_id, created_at, result, attacker_change, defender_change, attacker_rating, defender_rating, seed, fight)
            VALUES (?, ?, ?, ?, ?, ?, ${ratingNow}, ${ratingNow}, ?, ?)`,
         )
-        .bind(row.id, rivalId, now, duel.result, changes.attacker, changes.defender, row.id, rivalId, seed, JSON.stringify(duel.fight)),
+        .bind(row.id, rivalId, now, duel.result, changes.attacker, changes.defender, row.id, rivalId, seed, JSON.stringify(fight)),
       // A duel won counts for the achievements (achievements.js).
       ...featGains(db, row.id, { arenaWins: duel.result === 'win' ? 1 : 0 }),
       // And every duel fought for the narrator's quests (arena), whatever

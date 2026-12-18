@@ -3175,6 +3175,11 @@
       "id": "0.8.16",
       "title": "Wersja 0.8.16",
       "body": "- Król Nawii: Legion Nawii przywołuje teraz dwa upiory Nawii zamiast szkieletowych rycerzy, a Wieczny legion Cesarza Nawii dwóch upiornych rycerzy."
+    },
+    {
+      "id": "0.8.17",
+      "title": "Wersja 0.8.17",
+      "body": "- Arena: statystyki rywala widać już tylko w walce, pod przyciskiem „Statystyki uczestników” w odtworzeniu pojedynku, a nie na karcie postaci. Przed walką znów nie wiesz, jak rywal zbudował postać."
     }
   ]
 }

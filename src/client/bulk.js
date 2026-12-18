@@ -92,7 +92,9 @@ export function bulkSheet({ title, rows, total = null, notes = [], error = null,
   function watch(row, index) {
     stop();
     row.onWatch?.();
-    playing = createArena(row.fight, { autoplay: 'now', board: row.board ?? null });
+    // `more`, what else its „Statystyki uczestników” show: the rival's
+    // numbers on the Arena (pvp-arena.js, rivalStats, #479).
+    playing = createArena(row.fight, { autoplay: 'now', board: row.board ?? null, more: row.more?.() ?? null });
     openSheet(
       h('h2', { class: 'sheet-title', text: row.fightTitle ?? t('Walka {number} z {count}', { number: index + 1, count: rows.length }) }),
       row.fightText && h('p', { class: 'sheet-text', text: row.fightText }),

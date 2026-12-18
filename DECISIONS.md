@@ -3438,11 +3438,23 @@ Gracz zgłosił tabelę Areny: Wojownik 39. poziomu w szarym ekwipunku miał tam
 5. **Tabela Areny** pokazuje HP i obrażenia z karty (`combatantView` z postaci bez tempa). Zasady Areny mówią: „Obie postacie walczą dokładnie tym, co mają na karcie, także z HP z karty. Żeby walka trwała kilka rund, każdy cios, czar i trucizna biją słabiej niż na wyprawach, u obu stron tak samo: dla dwóch postaci na Twoim poziomie {tempo} razy. Przywołańce mają tyle samo razy mniej HP, więc wytrzymują tyle ciosów co na wyprawach.” Zasady walk drużyn tak samo, krócej. Po angielsku tak samo.
 6. **Testy:** `test/pvp-arena.test.js`, `test/team-arena.test.js`, `test/arena-summons.test.js`, `test/druid-summons.test.js`, `test/second-evolution.test.js` (HP z karty, `blow` = 1 / tempo, przywołańce z HP × `blow`), razem z `test/third-evolution.test.js` 145 z 145.
 
+## Statystyki rywala tylko w walce (#479, 18.12.2026, od 0.8.17)
+
+Gracz, przekazane przez autora 18.12.2026 („do poprawy”): „te pełne statystyki po kliknięciu na gracza to jakaś pomyłka czy specjalnie tak zrobiłeś? każdy każdego może „podglądać”. To był ten jedyny rąbek tajemnicy kto jak buduje postać żeby mieć „przewagę” na arenie np.”, „zawsze było jakieś ryzyko przegranej a tak klikasz sprawdzasz i decydujesz” i „trochę za dużo tego jest”. Autor: „zrobię tak by to było widoczne dopiero w trakcie walki”.
+
+1. Karta postaci (po stuknięciu w imię na Arenie, w Rankingu, w Sławie, na czacie i na liście graczy online) nie ma już sekcji „Statystyki” z #473, a serwer nie wysyła tych liczb z kartą (`characterProfile` w `src/server/characters.js`).
+2. Te liczby widać dopiero w walce na Arenie, pod przyciskiem „Statystyki uczestników”, który odtworzenie walki ma od dawna: pod tabelą uczestników (HP, Atak, Pancerz, Unik, Krytyk, Szybkość, Otrzymane obrażenia) jest „Statystyki rywala: {imię}” z linijką „Liczby z tej walki i skąd się biorą”, a w niej to, czego tabela nie pokazuje: Maks. mana, Obrażenia z rodzajem, Pancerz ze źródłami, Odporność na magię i osiem cech z punktami według źródła, jak w #473. Bez nowego przycisku ani panelu: przed stuknięciem w „Statystyki uczestników” nic z tego nie widać (gracz: „trochę za dużo tego jest”).
+3. Liczby są z chwili walki: serwer zapisuje je przy obu stronach pojedynku (`fightStats`, `withStats` w `src/server/pvp-arena.js`) razem z zapisem walki, więc ostatnia walka, „Walcz N razy” (podsumowanie, „Obejrzyj walkę”) i obrona oglądana przez obrońcę pokazują rywala takim, jakim walczył, także gdy potem zmienił ekwipunek.
+4. Walki sprzed 0.8.17 nie mają zapisanych liczb, więc pod ich odtworzeniem tej sekcji nie ma.
+5. Nazwy cech, rodzaj obrażeń i cecha formy są zapisane w języku, w jakim grał atakujący, tak jak reszta zapisu walki.
+6. To drobna zmiana w istniejących oknach (karta postaci traci sekcję, „Statystyki uczestników” zyskują część pod tabelą), więc idzie bez makiet. Sprawdziłem ją na zrzutach z 320, 390, 1366 i 1920 px, także w odtworzeniu z podsumowania „Walcz N razy”.
+7. **Test:** `test/profile-stats.test.js` (karta bez liczb; walka i obrona z liczbami obu stron takimi jak na ich własnych kartach, z punktami z Profesji).
+
 ## Statystyki w karcie postaci (#473, 18.12.2026, od 0.8.13)
 
 Autor (18.12.2026, po pytaniu, skąd u rywala z Areny tyle pancerza): „Juz wiem skad ten pancerz - profesje i staty pewnie, daj graczom wgląd na Arenie w statystyki przeciwnika”.
 
-1. Karta postaci (otwierana po stuknięciu w imię rywala na Arenie, w Rankingu, w Sławie, na czacie i na liście graczy online) ma nową sekcję „Statystyki”, przed „Ekwipunkiem”: Maks. HP, Maks. mana, Obrażenia (z rodzajem), Pancerz, Odporność na magię, Unik, Krytyk, Szybkość i osiem cech.
+1. Karta postaci (otwierana po stuknięciu w imię rywala na Arenie, w Rankingu, w Sławie, na czacie i na liście graczy online) ma nową sekcję „Statystyki”, przed „Ekwipunkiem”: Maks. HP, Maks. mana, Obrażenia (z rodzajem), Pancerz, Odporność na magię, Unik, Krytyk, Szybkość i osiem cech. *Od 0.8.17 tylko w walce na Arenie: zob. „Statystyki rywala tylko w walce” (#479).*
 2. Pod pancerzem jest, skąd się bierze: „ekwipunek 721 · Wytrzymałość 3213”, a jeśli są, także cecha formy i Rdzeń w procentach. Pod każdą cechą jej punkty według źródła: klasa, postać (rozdane punkty), profesje, ekwipunek, Rdzeń, np. „klasa 82 · postać 45 · profesje 944”. Źródła z zerem nie ma.
 3. Liczby są te same co na własnej karcie postaci i, od #469, te same, którymi postać walczy na Arenie (`profileStats` w `src/server/characters.js`, z tego samego widoku postaci).
 4. To drobna zmiana w istniejącym oknie, więc idzie bez makiet. Sprawdziłem ją na zrzutach z 320, 390, 1366 i 1920 px: bez przewijania na boki i bez tekstu wychodzącego z wierszy.

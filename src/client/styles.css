@@ -11186,15 +11186,38 @@ a.camp-level-button {
   overflow-wrap: anywhere;
 }
 
-/* A character's numbers on its card, for everyone (#473): a row for each,
-   its name and its number, and under them, small, what it comes from. */
-.profile-stats-list {
+/* A rival's numbers on the Arena under the table of a fight's „Statystyki
+   uczestników” (#473, #479; pvp-arena.js, rivalStats), in the table's
+   letters: its name over a line of what they are, then a row for each, its
+   name and its number, and under them, small, what it comes from. */
+.rival-stats {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.rival-stats-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.rival-stats-line {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.rival-stats-list {
   display: grid;
   gap: 2px;
   margin: 0;
 }
 
-.profile-stat {
+.rival-stat {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 12px;
@@ -11202,13 +11225,13 @@ a.camp-level-button {
   border-bottom: 1px solid var(--line);
 }
 
-.profile-stat dt {
+.rival-stat dt {
   min-width: 0;
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 
-.profile-stat dd {
+.rival-stat dd {
   margin: 0;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -11216,10 +11239,10 @@ a.camp-level-button {
   overflow-wrap: anywhere;
 }
 
-.profile-stat dd.profile-stat-from {
+.rival-stat dd.rival-stat-from {
   grid-column: 1 / -1;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12px;
   text-align: left;
 }
 

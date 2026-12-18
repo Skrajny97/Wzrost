@@ -48,12 +48,12 @@ import { bulkSheet, repeated } from './bulk.js';
 import { mountCardArena } from './card-arena.js';
 import { kindsLine } from './damage-kinds.js';
 import { h, icon } from './dom.js';
-import { countOf, dateTimeFormat, formatDecimal, formatHours, formatNumber } from './format.js';
+import { countOf, dateTimeFormat, formatDecimal, formatHours, formatNumber, formatPrecise } from './format.js';
 import { chestContents } from './guild-trials.js';
 import { language, t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
-import { call, serverNow } from './state.js';
+import { call, serverNow, state } from './state.js';
 import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
 import { squareDoors } from './square-doors.js';
@@ -103,6 +103,65 @@ export const nameButton = (name) =>
 // A league's name (1707 B), by its number; none for the Arena drużynowa,
 // whose table has no leagues.
 const leagueName = (texts, number) => texts.leagues?.[number - 1] ?? '';
+
+// The rival's numbers in a fight's playback (#479; a player: „To był ten
+// jedyny rąbek tajemnicy kto jak buduje postać żeby mieć „przewagę” na
+// arenie”, and the author: „zrobię tak by to było widoczne dopiero w trakcie
+// walki”): no longer on its card (#473), only under the table of the
+// playback's „Statystyki uczestników” (arena.js, `more`), as it fought (the
+// server's fightStats): what the table does not show, its mana and the kind
+// of its blows, the armour with its items' share and its Wytrzymałość's,
+// the Odporność na magię, then the eight stats, each with its points by
+// where they come from, with the words of the Statystyki's legend (klasa,
+// postać, profesje, ekwipunek, Rdzeń), those it has none from left out.
+// Fights from before #479 have none, and no part.
+const SOURCE_WORDS = [
+  ['class', 'klasa'],
+  ['character', 'postać'],
+  ['professions', 'profesje'],
+  ['equipment', 'ekwipunek'],
+  ['core', 'Rdzeń'],
+];
+
+export function rivalStats(fight) {
+  const stats = fight?.enemies?.[0]?.stats;
+  if (!stats) return null;
+  const statName = (id) => state.content.stats.find((stat) => stat.id === id)?.name ?? id;
+  const share = (value) => `+${Math.round(value * 100)}%`;
+  const { armor } = stats;
+  const armorFrom = [
+    `${t('ekwipunek')} ${formatNumber(armor.equipment)}`,
+    `${statName('endurance')} ${formatNumber(armor.endurance)}`,
+    armor.trait && `${armor.trait.name} ${share(armor.trait.share)}`,
+    armor.core > 0 && `${t('Rdzeń')} ${share(armor.core)}`,
+  ];
+  const values = [
+    [t('Maks. mana'), formatNumber(stats.maxMana)],
+    [t('Obrażenia'), `${stats.damage} (${stats.damageKind})`],
+    [t('Pancerz'), formatNumber(armor.total), armorFrom.filter(Boolean).join(' · ')],
+    [t('Odporność na magię'), formatNumber(stats.magicResist)],
+    ...stats.attributes.map((stat) => [
+      statName(stat.id),
+      formatNumber(stat.total),
+      SOURCE_WORDS.filter(([id]) => (stat.sources[id] ?? 0) !== 0)
+        .map(([id, word]) => `${t(word)} ${formatNumber(stat.sources[id])}`)
+        .join(' · '),
+    ]),
+  ];
+  return h(
+    'section',
+    { class: 'rival-stats', 'aria-label': t('Statystyki rywala') },
+    h('h3', { class: 'rival-stats-title', text: `${t('Statystyki rywala')}: ${fight.enemies[0].name}` }),
+    h('p', { class: 'rival-stats-line', text: t('Liczby z tej walki i skąd się biorą') }),
+    h(
+      'dl',
+      { class: 'rival-stats-list' },
+      values.map(([label, value, from]) =>
+        h('div', { class: 'rival-stat' }, h('dt', { text: label }), h('dd', { text: value }), from && h('dd', { class: 'rival-stat-from', text: from })),
+      ),
+    ),
+  );
+}
 
 // The character's rating (or its team's, team-arena.js), its place this
 // week (and the league it is in, 1707 B) and the fights left today, or why
@@ -405,7 +464,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
   // A fight played back in a sheet (787 B) under its title and result, on
   // the Arena's sand (790 B), stopped once the sheet closes or the panel goes.
   function playInSheet(title, result, fight) {
-    const playback = createArena(fight, { autoplay: 'now', board: place?.fightBoard ?? null });
+    const playback = createArena(fight, { autoplay: 'now', board: place?.fightBoard ?? null, more: rivalStats(fight) });
     watching = playback;
     openSheet(h('h2', { class: 'sheet-title', text: title }), h('p', { class: 'pvp-arena-result', text: result }), playback.element);
     afterSheet(() => {
@@ -653,6 +712,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
         board: place?.fightBoard ?? null,
         fightTitle: t('Walka {number} z {count}', { number: index + 1, count: done.length }),
         fightText: say(texts[fight.result], { name: fight.rival.name }),
+        more: () => rivalStats(fight.fight),
       })),
       total: say(texts.change, { before: done[0].before, after: done.at(-1).after, change: signed(change) }),
       notes: [current.fights.left === 0 && texts.used],

@@ -131,7 +131,9 @@ function hpWidths(maxHp) {
 
 // `board`: a place's picture under the fight's formation (790 B, the Arena's
 // sand; the author: „tła planszy walki… chociaż pod Arenę zacząć”).
-export function createArena(fight, { autoplay = 'visible', board = null } = {}) {
+// `more`: what else the „Statystyki uczestników” show under their table (the
+// rival's numbers on the Arena, pvp-arena.js, rivalStats, #479).
+export function createArena(fight, { autoplay = 'visible', board = null, more = null } = {}) {
   const units = [...fight.enemies, ...fight.allies];
   preloadVoices(units.map(voiceOf));
   const byId = new Map(units.map((unit) => [unit.id, unit]));
@@ -151,7 +153,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
   const banner = h('div', { class: 'arena-banner', 'aria-hidden': 'true' });
   const log = h('ol', { class: 'fight-log', 'aria-label': t('Przebieg walki') });
   const controls = h('div', { class: 'arena-controls' });
-  const statsBox = h('div', { class: 'participants', hidden: true }, participantsTable(units, fight.events));
+  const statsBox = h('div', { class: 'participants', hidden: true }, participantsTable(units, fight.events), more);
 
   function unitCard(unit) {
     const hpFill = h('div', { class: 'unit-hp-fill' });

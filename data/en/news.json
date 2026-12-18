@@ -2536,6 +2536,10 @@
     "0.8.16": {
       "title": "Version 0.8.16",
       "body": "- King of Nav: Legion of Nav now summons two wraiths of Nav instead of skeleton knights, and the Emperor of Nav’s Eternal Legion two wraith knights."
+    },
+    "0.8.17": {
+      "title": "Version 0.8.17",
+      "body": "- Arena: a rival’s stats now show only in a fight, under the “Combatants' stats” button of the duel’s playback, no longer on the character card. Before a fight you again don’t know how your rival built their character."
     }
   }
 }
