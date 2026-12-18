@@ -2532,6 +2532,10 @@
     "0.8.15": {
       "title": "Version 0.8.15",
       "body": "- System Shop: three new trails along the ground, 300 System Points each. Fire Trail: flames and sparks that die down into embers and ash. Frost Trail: rime with ice crystals that then melts. Forest Trail: moss, grass and flowers with a firefly flying over them.\n- Tavern: tapping a candidate opens their card, like a companion's card in the Quarters: gear, stats, skills, traits and hiring.\n- Crafting: the classes in step “1. Class” have their own icons.\n- System Shop: when the game runs in the Samsung Internet browser or on a phone without Chrome, the shop says so plainly and tells you what to change."
+    },
+    "0.8.16": {
+      "title": "Version 0.8.16",
+      "body": "- King of Nav: Legion of Nav now summons two wraiths of Nav instead of skeleton knights, and the Emperor of Nav’s Eternal Legion two wraith knights."
     }
   }
 }
