@@ -23063,6 +23063,73 @@ button.tcard-slot {
   bottom: 17px;
 }
 
+/* The trail of #432 not glowing as the Świetliste ślady, on the way
+   (scenes.js footprints) and in the shop's preview (shop.js): a dark print
+   with a puff of smoke rising and spreading (smoke, the Cieniste ślady). The
+   print drifts away and fades with the path as any (.scene-step); the
+   shop's stands still, as the scene's with the animations off
+   (.scene-step--still). */
+.scene-step--smoke,
+.shop-trail-step--smoke {
+  background: color-mix(in srgb, var(--trail) 40%, #0b0710);
+  box-shadow: 0 0 3px color-mix(in srgb, var(--trail) 80%, transparent);
+}
+
+/* The smoke is lighter than the trail's colour and glows a little, so it
+   stays seen on a dark path. */
+.scene-step--smoke::before,
+.scene-step--smoke::after,
+.shop-trail-step--smoke::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--trail) 80%, #ffffff) 0 30%,
+    color-mix(in srgb, var(--trail) 65%, transparent) 50%,
+    transparent 72%
+  );
+  filter: drop-shadow(0 0 2px var(--trail));
+  opacity: 0.95;
+  translate: 2px -7px;
+  scale: 1.4;
+}
+
+.scene-step--smoke::after {
+  left: 2px;
+}
+
+.scene-step--smoke:not(.scene-step--still)::before,
+.scene-step--smoke:not(.scene-step--still)::after {
+  animation: trail-smoke var(--life) ease-out both;
+}
+
+.scene-step--smoke:not(.scene-step--still)::after {
+  animation-delay: 0.3s;
+}
+
+@keyframes trail-smoke {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 0.5;
+  }
+  40% {
+    opacity: 0.85;
+    translate: 2px -9px;
+    scale: 1.6;
+  }
+  100% {
+    opacity: 0;
+    translate: 5px -22px;
+    scale: 2.6;
+  }
+}
+
 .shop-switch {
   display: flex;
   align-items: center;
@@ -23176,6 +23243,145 @@ button.tcard-slot {
   100% {
     opacity: 0;
     transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* The auras of #431, each moving otherwise (cosmetics.js moteWay, scenes.js
+   walkerMote). Leaves (the Aura Puszczy): small leaves falling slowly,
+   swaying from side to side as they turn. */
+.aura-motes--leaves span {
+  width: 4px;
+  height: 2px;
+  border-radius: 2px 0;
+  animation: aura-leaf 6.2s ease-in-out infinite;
+}
+
+@keyframes aura-leaf {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(var(--dx), calc(var(--dy) * 0.35)) rotate(55deg);
+  }
+  65% {
+    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * 0.7)) rotate(-35deg);
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, var(--dy)) rotate(25deg);
+  }
+}
+
+/* Flare (the Aura Gniewu): sparks shooting up fast and high, over a halo
+   that beats as a heart, twice and a rest. */
+.aura-motes--flare span {
+  width: 2px;
+  height: 4px;
+  animation-duration: 1.8s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.aura-art--flare .aura-halo {
+  animation: aura-beat 1.4s ease-in-out infinite;
+}
+
+@keyframes aura-beat {
+  0%,
+  48%,
+  100% {
+    opacity: 0.4;
+  }
+  12% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.55;
+  }
+  34% {
+    opacity: 0.95;
+  }
+}
+
+/* Orbit (the Aura Czarów): motes circling the figure, each at its own
+   height: bigger and brighter in front of it, small and faint behind. */
+.aura-motes--orbit span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  animation: aura-orbit 3.8s linear infinite;
+}
+
+@keyframes aura-orbit {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate(calc(var(--dx) * -1), 0) scale(0.75);
+  }
+  12.5% {
+    opacity: 0.75;
+    transform: translate(calc(var(--dx) * -0.71), calc(var(--dy) * 0.71)) scale(1.05);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(0, var(--dy)) scale(1.3);
+  }
+  37.5% {
+    opacity: 0.75;
+    transform: translate(calc(var(--dx) * 0.71), calc(var(--dy) * 0.71)) scale(1.05);
+  }
+  50% {
+    opacity: 0.45;
+    transform: translate(var(--dx), 0) scale(0.75);
+  }
+  62.5% {
+    opacity: 0.2;
+    transform: translate(calc(var(--dx) * 0.71), calc(var(--dy) * -0.71)) scale(0.55);
+  }
+  75% {
+    opacity: 0.1;
+    transform: translate(0, calc(var(--dy) * -1)) scale(0.45);
+  }
+  87.5% {
+    opacity: 0.2;
+    transform: translate(calc(var(--dx) * -0.71), calc(var(--dy) * -0.71)) scale(0.55);
+  }
+}
+
+/* Twinkle (the Aura Jasności): four-pointed stars flashing out in their
+   places and fading. */
+.aura-motes--twinkle span {
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 -3px;
+  background:
+    radial-gradient(circle, var(--aura-spark) 0 1px, transparent 1.5px),
+    linear-gradient(var(--aura-spark), var(--aura-spark)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--aura-spark), var(--aura-spark)) 0 50% / 100% 1px no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 0 2px var(--aura-spark));
+  animation: aura-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes aura-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+  60% {
+    opacity: 0.85;
+    transform: scale(0.75) rotate(70deg);
   }
 }
 

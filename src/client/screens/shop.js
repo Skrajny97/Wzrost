@@ -336,8 +336,10 @@ export function mountShop(container, { params }) {
     const box = h('div', { class: 'shop-trail', 'aria-hidden': 'true' });
     box.style.setProperty('--trail', item.trail.color);
     box.style.setProperty('--path', `url("/${state.content.animations.walk.path}")`);
+    // Its kind (#432): the smoke of the Cieniste ślady.
+    const style = item.trail.style && item.trail.style !== 'glow' ? ` shop-trail-step--${item.trail.style}` : '';
     for (let index = 0; index < 4; index += 1) {
-      const print = h('span', { class: `shop-trail-step${index % 2 ? ' shop-trail-step--far' : ''}` });
+      const print = h('span', { class: `shop-trail-step${style}${index % 2 ? ' shop-trail-step--far' : ''}` });
       print.style.left = `${46 - index * 12}%`;
       print.style.opacity = String(1 - index * 0.22);
       box.append(print);

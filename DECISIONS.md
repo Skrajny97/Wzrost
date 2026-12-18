@@ -3386,6 +3386,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Nowe aury i Cieniste ślady (#431, #432, 2235–2242, 18.12.2026, od 0.8.8)
+
+Autor 17.12.2026: „Kolejną sprawą jest opcja dodania nowych aur do Sklepu Systemu oraz ode mnie sprawa - Ślady, bo są tylko świetliste, a trzeba by dodać inne.”
+
+1. **Cztery aury** za 500 PS, jak Aura Systemu i Aura Żaru: „Aura Puszczy” (`aura-forest`, zielona, wokół postaci opadają świecące liście), „Aura Gniewu” (`aura-wrath`, czerwona, poświata pulsuje jak serce, a w górę strzelają iskry), „Aura Czarów” (`aura-spell`, fioletowa, wokół postaci krążą drobinki) i „Aura Jasności” (`aura-radiance`, biała, rozbłyskują i gasną gwiazdki). Po angielsku Forest Aura, Wrath Aura, Spell Aura i Radiant Aura.
+2. **Cieniste ślady** za 300 PS, jak Świetliste ślady: „Cieniste ślady” (`trail-shadow`, ze śladu unosi się kłąb fioletowego dymu), po angielsku Shadow Trail. Trzy inne Ślady z oceny, Ślady Puszczy (2239), Ogniste (2240) i Szronowe (2242), autor odrzucił: „to mają być poziome ślady raczej ładne a nie takie pionowe nie wiadomo co” i „ładniej to trzeba zrobić efekt musi być naprawdę dobrze zrobiony” (18.12.2026). Wrócą na stronę ocen przerobione (#432), więc do gry nie weszły.
+3. **Rysowane kodem, jak dotychczasowe.** Aura to dalej poświata (`glow`) i drobinki (`spark`, `sparks`), z czterema nowymi ruchami drobinek: `leaves`, `flare`, `orbit` i `twinkle` (`cosmetics.js` `moteWay`, `scenes.js` `walkerMote`). Ślad ma nowe pole `style`: `glow` (bez pola, jak Świetliste ślady) albo `smoke`. Odcisk dostaje z niego klasę `scene-step--…` w scenie Walki i `shop-trail-step--…` w podglądzie Sklepu Systemu.
+4. **Widoczne na ciemnej ścieżce.** Dym jest jaśniejszy od koloru śladu i lekko świeci, bo ciemny dym ginął na ścieżce lasu.
+5. **Bez animacji** (Ustawienia, Animacje) aury i odciski stoją w miejscu, jak dotychczasowe.
+6. **Do gry w 0.8.8,** po akceptacji na stronie ocen (aury 2235–2238, Cieniste ślady 2241), razem z przyjętymi sklepami na kafelkach (#429).
+
 ## Arena jako plansza kwadratów (#386, 2257–2259, 18.12.2026, od 0.8.8)
 
 Autor: „Arena musi dostać takie same kafelki jak Profesje, Społeczność czy Salon gier, zamiast zakładek” (16.12.2026). To nowy wygląd ekranu, więc najpierw makiety na stronie ocen (2257–2259).

@@ -134,11 +134,18 @@ function frameLayer(item) {
 // An aura (the Sklep Systemu; the author: "416 akcept", "417 akcept"): its
 // light around the figure's outline, a halo behind it that swells and fades,
 // and its motes drifting about the figure (drift), sparks rising from it
-// (rise) or snow falling about it (fall, the Śnieżyca of Szczodre Gody). The halo is the figure again, under it, all in the light; the game's
+// (rise) or snow falling about it (fall, the Śnieżyca of Szczodre Gody). The
+// auras of #431 (the author, 17.12.2026: „opcja dodania nowych aur do
+// Sklepu Systemu”) move otherwise: leaves falling and swaying (leaves, the
+// Aura Puszczy), sparks shooting up over a halo that beats as a heart
+// (flare, the Aura Gniewu), motes circling the figure (orbit, the Aura
+// Czarów) and stars flashing in their places (twinkle, the Aura Jasności).
+// The halo is the figure again, under it, all in the light; the game's
 // switch of animations stills it all (.calm in styles.css).
 export function light(art, figure, { glow, spark, sparks }) {
   art.style.setProperty('--aura-glow', glow);
   art.style.setProperty('--aura-spark', spark);
+  art.classList.add(`aura-art--${sparks}`);
   figure.classList.add('aura-figure');
   const halo = figure.cloneNode(true);
   halo.classList.replace('aura-figure', 'aura-halo');
@@ -146,18 +153,31 @@ export function light(art, figure, { glow, spark, sparks }) {
   const motes = h('div', { class: `aura-motes aura-motes--${sparks}` });
   // Snow falls thicker: the motes twice, the second time mirrored.
   const spots = sparks === 'fall' ? [...MOTES, ...MOTES.map(([x, y, dx, dy]) => [100 - x, Math.min(96, y + 8), -dx, dy])] : MOTES;
-  spots.forEach(([x, y, dx, dy], index) => {
+  spots.forEach((spot, index) => {
     const mote = h('span');
-    const fall = sparks === 'fall';
+    const { x, y, dx, dy } = moteWay(sparks, spot, index);
     mote.style.left = `${x}%`;
-    // Snow starts higher and falls the more the lower it starts.
-    mote.style.top = `${fall ? Math.max(0, y - 24) : y}%`;
-    mote.style.setProperty('--dx', `${fall ? dx / 2 : dx}cqw`);
-    mote.style.setProperty('--dy', `${sparks === 'rise' ? -14 - (index % 4) * 4 : fall ? 16 + (index % 4) * 5 : dy}cqh`);
+    mote.style.top = `${y}%`;
+    mote.style.setProperty('--dx', `${dx}cqw`);
+    mote.style.setProperty('--dy', `${dy}cqh`);
     mote.style.animationDelay = `${(-index * 0.53).toFixed(2)}s`;
     motes.append(mote);
   });
   art.append(motes);
+}
+
+// Where a mote of the portrait starts and where it goes (in hundredths of
+// the portrait): about its place (drift, twinkle in it), up (rise, and
+// flare higher), down from higher up, snow (fall) and swaying leaves
+// (leaves, --dx its sway), or round the figure at its height (orbit, --dx
+// the round's half width, --dy how far it tilts).
+function moteWay(sparks, [x, y, dx, dy], index) {
+  if (sparks === 'rise') return { x, y, dx, dy: -14 - (index % 4) * 4 };
+  if (sparks === 'flare') return { x, y: Math.min(96, y + 6), dx: dx / 2, dy: -24 - (index % 4) * 6 };
+  if (sparks === 'fall') return { x, y: Math.max(0, y - 24), dx: dx / 2, dy: 16 + (index % 4) * 5 };
+  if (sparks === 'leaves') return { x, y: Math.max(0, y - 30), dx: 4 + (index % 3) * 2, dy: 24 + (index % 4) * 5 };
+  if (sparks === 'orbit') return { x: 50, y, dx: 30 + (index % 3) * 5, dy: (index % 2 ? 1 : -1) * 3 };
+  return { x, y, dx, dy };
 }
 
 // A pet on the portrait (the Sklep Systemu's chowaniec; the author: "541.1,
