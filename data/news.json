@@ -3145,6 +3145,11 @@
       "id": "0.8.10",
       "title": "Wersja 0.8.10",
       "body": "- Krzywa poziomów jest gładka: doświadczenie potrzebne na kolejny poziom rośnie równo i coraz szybciej, bez skoków. Zniknęło podwojenie od 250. poziomu i skok na 6. poziomie (z 400 na 1555 XP, teraz 500). Do 250. i do 500. poziomu idzie się łącznie tyle samo co dotąd, ale poziomy od 250. do 350. są szybsze (do 300. poziomu prawie o jedną trzecią), a od 400. wolniejsze. Zebrane doświadczenie zostaje. Jeśli masz go już więcej, niż wymaga Twój poziom, awansujesz przy najbliższym zdobytym doświadczeniu.\n- Podbój: Puszcza, Jezioro, Łany i Kopalnia dają dwa razy więcej ziół, ryb, plonów i kruszców, ale tylko tych, które odkryłeś w Profesjach (Zielarstwo, Rybołówstwo, Rolnictwo, Górnictwo). Okno terytorium mówi pod łupem, do którego poziomu Profesji się liczą."
+    },
+    {
+      "id": "0.8.11",
+      "title": "Wersja 0.8.11",
+      "body": "- Zadania narratora dają więcej rodzajów nagród: oprócz złota, surowców i części także zioła i minerały (tylko te, które znasz ze swoich Profesji), materiały stworów z Twojej krainy, a zadania tygodniowe i miesięczne także Zwój utrwalenia. Gdy masz otwarty Rdzeń, zadania dają też Odłamki Rdzenia. Nowe nagrody przyjdą z najbliższymi nowymi zadaniami.\n- Arena: Hymn Proroka rusza co 7 ruchów zamiast co 5. Prorok wygrywał ponad 80% pojedynków z rywalami swojego poziomu, najwięcej ze wszystkich form.\n- W Rzemiośle i Jubilerstwie kafelki miejsca przedmiotu stoją na środku."
     }
   ]
 }

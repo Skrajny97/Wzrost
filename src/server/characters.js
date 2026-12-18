@@ -1061,7 +1061,9 @@ export function questContext(player, now) {
   return {
     // With its relations and reputation in the Osada, for the herbalist's
     // rare recipes (121 A).
-    character: { ...engineCharacter(player.row), settlement: settlementPointsOf(player.row) },
+    // With whether its Rdzeń is open: only then may a quest bring Odłamki
+    // Rdzenia (#458).
+    character: { ...engineCharacter(player.row), settlement: settlementPointsOf(player.row), ...(labyrinthOn() && coreOf(player.row).open && { coreOpen: true }) },
     hasTable: craftTable(campLevels(player.buildings, now, content()), content()).pace > 0,
     hasProfessions,
     hasCrafting: hasProfessions && craftingOn() && professionOpen(crafting, player.row.level, content()),

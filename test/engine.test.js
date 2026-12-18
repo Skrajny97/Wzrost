@@ -164,6 +164,7 @@ import {
   questText,
   questsStale,
   questsView,
+  parseStack,
   timePointsOffer,
   rerolledQuest,
   rerolledQuests,
@@ -3768,7 +3769,8 @@ describe('quests from the narrator', () => {
         .map((quest) => quest.reward);
     const daily = rewards('daily', 10);
     const weekly = rewards('weekly', 10);
-    assert.deepEqual([...new Set(daily.map((reward) => reward.kind))].sort(), ['gold', 'part', 'resource']);
+    // Herbs, minerals and the land's materials too (#458); no scroll a day, no Odłamki with the Rdzeń still shut.
+    assert.deepEqual([...new Set(daily.map((reward) => reward.kind))].sort(), ['gold', 'herb', 'material', 'mineral', 'part', 'resource']);
     const gold = (list) => list.filter((reward) => reward.kind === 'gold').map((reward) => reward.amount);
     assert.ok(Math.min(...gold(weekly)) > Math.max(...gold(daily)), 'a weekly quest pays more');
     assert.ok(Math.min(...gold(rewards('daily', 40))) > Math.max(...gold(daily)), 'a higher level pays more');
@@ -3778,6 +3780,57 @@ describe('quests from the narrator', () => {
     assert.ok(rewards('daily', 30).filter((reward) => reward.kind === 'part').every((reward) => reward.id === 'straps'));
     assert.equal(questLevel(1, content).part, 'scraps');
     assert.equal(questLevel(499, content).fromLevel, 400);
+  });
+
+  test('#458: herbs and minerals the character knows from its professions, the land\'s materials, Odłamki Rdzenia only with the Rdzeń open, a Zwój utrwalenia only weekly or monthly', () => {
+    const draw = (periodId, extra = {}, level = 120) =>
+      Array.from({ length: 80 }, (_, seed) => drawQuests(periodId, { character: { ...newCharacter('warrior', { level, classLevel: level }), ...extra }, hasTable: true, seed }, content))
+        .flat()
+        .map((quest) => quest.reward);
+    const professions = { herbalism: { level: 30 }, mining: { level: 45 } };
+    const kindsOf = (list) => new Set(list.map((reward) => reward.kind));
+    // No Odłamki before the Rdzeń opens, then some; the scroll never in a day's quests.
+    assert.ok(!kindsOf(draw('monthly', { professions })).has('shards'));
+    const open = draw('monthly', { professions, coreOpen: true });
+    assert.ok(kindsOf(open).has('shards') && kindsOf(open).has('scroll'));
+    assert.ok(!kindsOf(draw('daily', { professions, coreOpen: true })).has('scroll'));
+    for (const reward of open.filter((entry) => entry.kind === 'scroll')) assert.equal(reward.id, content.quests.rewards.scroll);
+    for (const reward of open.filter((entry) => entry.kind === 'shards')) assert.ok(reward.amount >= content.quests.rewards.monthly.shards.base * 0.5);
+    // Herbs and minerals only those its professions' levels found, gems up to the top rarity.
+    const weekly = draw('weekly', { professions });
+    const herbs = weekly.filter((reward) => reward.kind === 'herb');
+    const minerals = weekly.filter((reward) => reward.kind === 'mineral');
+    assert.ok(herbs.length > 0 && minerals.length > 0);
+    for (const reward of herbs) assert.ok(content.herbsById[reward.id].level <= 30, reward.id);
+    const top = content.rarities.findIndex((rarity) => rarity.id === content.quests.rewards.mineralTop);
+    for (const reward of minerals) {
+      const mineral = content.mineralsById[reward.id];
+      assert.ok(mineral.level <= 45, reward.id);
+      if (mineral.kind === 'gem') assert.ok(content.rarities.findIndex((rarity) => rarity.id === mineral.rarity) <= top, reward.id);
+    }
+    // A higher level of the profession knows more, never less.
+    const known = (list) => new Set(list.filter((reward) => reward.kind === 'herb').map((reward) => reward.id));
+    assert.ok(known(draw('weekly', { professions: { herbalism: { level: 1 } } })).size <= known(weekly).size);
+    // The land's materials: pieces of the creatures of the character's land.
+    for (const reward of weekly.filter((entry) => entry.kind === 'material')) {
+      const { materialId } = parseStack(reward.id);
+      assert.ok(content.materialsById[materialId], reward.id);
+      assert.ok(reward.amount >= 1);
+    }
+    // The window shows them with their names.
+    const now = at('2026-12-18T12:00:00Z');
+    const named = new Set();
+    for (let seed = 0; seed < 40; seed++) {
+      const context = { character: { ...newCharacter('warrior', { level: 120, classLevel: 120 }), professions, coreOpen: true }, hasTable: true, seed };
+      for (const period of Object.values(questsView(currentQuests({}, context, now, content), now, content, null, 120))) {
+        for (const { reward } of period.quests) {
+          if (!['herb', 'mineral', 'material', 'scroll'].includes(reward.kind)) continue;
+          assert.ok(reward.name && reward.name !== reward.id, JSON.stringify(reward));
+          named.add(reward.kind);
+        }
+      }
+    }
+    assert.deepEqual([...named].sort(), ['herb', 'material', 'mineral', 'scroll']);
   });
 
   test('a period keeps its quests until midnight, then new ones come', () => {

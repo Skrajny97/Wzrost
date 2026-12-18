@@ -41924,12 +41924,17 @@ button.siege-tag {
   text-transform: uppercase;
 }
 
+/* A row narrower than the card stands in its middle (#464; the author,
+   18.12.2026, of the slots in two rows of three: „to co zaznaczone powinno
+   być wyśrodkowane”). */
 .craft-step-tiles {
   --cols: var(--count, 5);
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: 6px;
+  width: 100%;
   max-width: calc(var(--cols) * 92px + (var(--cols) - 1) * 6px);
+  margin-inline: auto;
 }
 
 .craft-step-tiles[data-count='6'] {

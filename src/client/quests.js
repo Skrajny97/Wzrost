@@ -6,7 +6,7 @@
 // are written in Polish and shown in the page's language (t(), i18n.js); the
 // quests' own words come from the server in it.
 
-import { dishSprite, firBranchArt, fishSprite, labyrinthArt, materialSprite, monsterSprite, resourceArt, roomPlaceholder, timePointsArt } from './art.js';
+import { dishSprite, firBranchArt, fishSprite, herbSprite, labyrinthArt, materialSprite, mineralSprite, monsterSprite, resourceArt, roomPlaceholder, scrollArt, timePointsArt } from './art.js';
 import { $, fill, h, icon, setTimer } from './dom.js';
 import { countOf, formatCountdown, formatNumber } from './format.js';
 import { fxQuestChest, fxQuestsClaimed } from './game-fx.js';
@@ -41,12 +41,38 @@ function untilNew(ms) {
   return days > 0 ? `${countOf(days, 'dzień', 'dni', 'dni')} ${rest}` : rest;
 }
 
-// A reward as its icon and amount, and as words for a message.
+// A reward as its icon and amount, and as words for a message; the herbs,
+// minerals, materials and scrolls (#458) come with their names.
 function rewardName(reward) {
   if (reward.kind === 'gold') return t('Złoto');
   if (reward.kind === 'timePoints') return t('Punkty Czasu');
+  if (reward.kind === 'shards') return t('Odłamki Rdzenia');
+  if (reward.name) return reward.name;
   const list = reward.kind === 'resource' ? state.content.resources : state.content.parts;
   return list.find((entry) => entry.id === reward.id)?.name ?? reward.id;
+}
+
+// The picture of a reward (#458: the herbs, minerals, materials of the
+// land, the Rdzeń's Odłamki and the Zwój utrwalenia too).
+function rewardArt(reward) {
+  switch (reward.kind) {
+    case 'part':
+      return materialSprite(reward.id) ?? icon('hammer', { size: 20 });
+    case 'timePoints':
+      return timePointsArt(18);
+    case 'herb':
+      return herbSprite(reward.id) ?? icon('leaf', { size: 18 });
+    case 'mineral':
+      return mineralSprite(reward.id) ?? icon('ore', { size: 18 });
+    case 'material':
+      return materialSprite(reward.id) ?? icon('hammer', { size: 18 });
+    case 'shards':
+      return labyrinthArt('shards', 18, icon('core', { size: 18 }));
+    case 'scroll':
+      return scrollArt(reward.id, 18);
+    default:
+      return resourceArt(reward.kind === 'gold' ? 'gold' : reward.id, 18);
+  }
 }
 
 // Rewards in words, those of one name added up: "Drewno +6, Złoto +16".
@@ -57,12 +83,7 @@ function rewardsText(rewards) {
 }
 
 function rewardChip(reward) {
-  const art =
-    reward.kind === 'part'
-      ? (materialSprite(reward.id) ?? icon('hammer', { size: 20 }))
-      : reward.kind === 'timePoints'
-        ? timePointsArt(18)
-        : resourceArt(reward.kind === 'gold' ? 'gold' : reward.id, 18);
+  const art = rewardArt(reward);
   return h(
     'span',
     { class: `quest-reward quest-reward--${reward.kind}`, title: rewardName(reward) },

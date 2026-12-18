@@ -704,6 +704,36 @@ describe('Zadania od narratora', () => {
     assert.equal((await claim('daily', '0')).status, 404);
   });
 
+  test('#458: herbs, minerals, the land\'s materials, Odłamki Rdzenia and a Zwój utrwalenia go where they belong', async () => {
+    const quests = await stored();
+    const [material] = Object.values(content.materialsByMonster);
+    const piece = `${material.id}:${material.rarity}`;
+    const rewards = [
+      { kind: 'herb', id: 'comfrey', amount: 5 },
+      { kind: 'mineral', id: 'quartz', amount: 3 },
+      { kind: 'material', id: piece, amount: 2 },
+      { kind: 'shards', amount: 4 },
+      { kind: 'scroll', id: content.quests.rewards.scroll, amount: 1 },
+    ];
+    quests.daily.quests = quests.daily.quests.map((quest, index) => ({ ...quest, progress: quest.count, reward: rewards[index] }));
+    await store(quests);
+    const row = async () => (await db()).prepare('SELECT herbs, minerals, materials, core, steady_scrolls FROM characters').first();
+    const before = await row();
+    const response = await claimAll('daily');
+    assert.equal(response.status, 200);
+    // The message names them.
+    for (const reward of response.data.rewards.filter((one) => one.kind !== 'shards')) assert.ok(reward.name && reward.name !== reward.id, JSON.stringify(reward));
+    const after = await row();
+    const count = (text, id) => JSON.parse(text ?? '{}')[id] ?? 0;
+    assert.equal(count(after.herbs, 'comfrey'), count(before.herbs, 'comfrey') + 5);
+    assert.equal(count(after.minerals, 'quartz'), count(before.minerals, 'quartz') + 3);
+    assert.equal(count(after.materials, piece), count(before.materials, piece) + 2);
+    assert.equal(JSON.parse(after.core).shards, (JSON.parse(before.core).shards ?? 0) + 4);
+    assert.equal(after.steady_scrolls, before.steady_scrolls + 1);
+    // Taken once.
+    assert.equal((await claim('daily', 0)).data.error.code, 'claimed');
+  });
+
   test('"Odbierz wszystkie" takes every reward of the period done and not taken yet, summed', async () => {
     const quests = await stored();
     const rewards = [
