@@ -11,27 +11,41 @@
 // zieloną kropka ilu graczy online jest"): the character each of them plays
 // now, as the chat names its writer, the highest level first; a tap on a
 // name shows that character (profile.js).
+// Between them, with the Społeczność open, "Znajomi" with how many of the
+// character's friends play now opens the friends in a sheet, those playing
+// first, each with its dot and "Napisz", which opens their private
+// conversation in the chat (#397, the player who asked for it, 16.12.2026:
+// „Fajnie by było mieć łatwiejszy dostęp do znajomych i umieścić listę
+// znajomych zaraz pod informacją ilości graczy online wtedy o wiele
+// prościej byłoby zacząć czat”).
 
 import { request } from './api.js';
+import { wantConversation } from './chat-news.js';
 import { h, icon } from './dom.js';
 import { formatNumber, plural } from './format.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
-import { call } from './state.js';
-import { framedName, guildTag, openSheet, withButton } from './ui.js';
+import { seenTag } from './screens/friends.js';
+import { call, isUnlocked } from './state.js';
+import { closeSheet, framedName, guildTag, openSheet, withButton } from './ui.js';
 
 const EVERY_MS = 60000;
 
 let tab = null;
 let listTab = null;
+let friendsTab = null;
 let count = null;
+// How many of the character's friends play now.
+let friendsCount = null;
 let askedAt = 0;
 
 async function ask() {
   askedAt = Date.now();
   try {
-    count = (await request('GET', '/api/online')).count;
+    const answer = await request('GET', '/api/online');
+    count = answer.count;
+    friendsCount = answer.friends ?? null;
   } catch {
     return;
   }
@@ -44,6 +58,7 @@ function show() {
   // The words in the count's form: "1 gracz", "2 gracze", "5 graczy" (the
   // code review of 13.11.2026: "1 graczy online" when one played).
   if (count !== null) tab.querySelector('.online-label').textContent = plural(count, 'gracz online', 'gracze online', 'graczy online');
+  friendsTab.querySelector('.online-friends-count').textContent = friendsCount === null ? '' : formatNumber(friendsCount);
 }
 
 // One player in the list, as a chat line names its writer: the class, the
@@ -88,6 +103,94 @@ async function openList() {
   );
 }
 
+// A friend's dot in words, as in the Znajomi (screens/friends.js).
+const STATUS = { online: 'online', busy: 'zajęty, teraz bez wymiany', offline: 'offline' };
+
+// The count slid back in, with the tabs under it.
+function fold() {
+  tab.setAttribute('aria-expanded', 'false');
+  listTab.hidden = true;
+  friendsTab.hidden = true;
+}
+
+// "Napisz": the friend's private conversation in the chat, the side
+// column's on a computer, else the Czat's own screen (chat-news.js), the
+// tabs slid back in so they do not stand over it.
+function write(person) {
+  closeSheet();
+  fold();
+  if (!wantConversation({ id: person.characterId, name: person.name })) location.hash = '#/czat';
+}
+
+// A friend in the sheet: its dot, as the Znajomi show it, its class, name
+// to tap, guild's tag, level and last time online, and "Napisz".
+function friendRow(person) {
+  return h(
+    'li',
+    { class: 'online-player online-friend' },
+    h('span', { class: `friend-status friend-status--${person.status}`, role: 'img', 'aria-label': t(STATUS[person.status]), title: t(STATUS[person.status]) }),
+    icon(CLASS_ICONS[person.classId] ?? 'person', { size: 16, className: 'chat-class' }),
+    framedName(
+      h('button', {
+        type: 'button',
+        class: 'chat-name',
+        text: person.name,
+        'aria-label': t('{name}: zobacz postać', { name: person.name }),
+        onClick: (event) => withButton(event.currentTarget, () => openProfile(person.name)),
+      }),
+      person.nameColor,
+      person.name,
+    ),
+    guildTag(person.guildTag),
+    h('span', { class: 'friend-level online-player-level' }, h('span', { class: 'chat-level', text: t('poz. {level}', { level: person.level }) }), seenTag(person.lastSeen, person.status !== 'offline')),
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'button button--system button--small online-friend-write',
+        'aria-label': t('Napisz do postaci {name}', { name: person.name }),
+        onClick: () => write(person),
+      },
+      icon('mail', { size: 15 }),
+      h('span', { text: t('Napisz') }),
+    ),
+  );
+}
+
+// The friends in a sheet: those whose players play now first, then by
+// when they were last online, the latest first.
+async function openFriends() {
+  const view = await call('GET', '/api/friends');
+  const playing = (person) => person.status !== 'offline';
+  const friends = [...view.friends].sort((a, b) => Number(playing(b)) - Number(playing(a)) || (b.lastSeen ?? 0) - (a.lastSeen ?? 0));
+  friendsCount = friends.filter(playing).length;
+  show();
+  openSheet(
+    h('h2', { class: 'sheet-title', text: t('Znajomi') }),
+    h('p', {
+      class: 'sheet-text',
+      text:
+        friends.length > 0
+          ? t('W grze teraz: {count} z {all}. „Napisz” otwiera prywatną rozmowę na czacie.', { count: formatNumber(friendsCount), all: formatNumber(friends.length) })
+          : t('Nie masz jeszcze znajomych. Zaprosisz ich w Społeczności, w części Znajomi.'),
+    }),
+    friends.length > 0 && h('ul', { class: 'online-players online-friends' }, friends.map(friendRow)),
+    h(
+      'div',
+      { class: 'sheet-actions' },
+      h('button', {
+        type: 'button',
+        class: 'button button--world',
+        text: t('Wszyscy znajomi'),
+        onClick: () => {
+          closeSheet();
+          location.hash = '#/spolecznosc/znajomi';
+        },
+      }),
+    ),
+  );
+}
+
 // Puts the tab into the game view once; `checkOnline` keeps it fresh.
 export function mountOnline(view) {
   if (tab) return;
@@ -102,6 +205,7 @@ export function mountOnline(view) {
         const open = tab.getAttribute('aria-expanded') !== 'true';
         tab.setAttribute('aria-expanded', String(open));
         listTab.hidden = !open;
+        friendsTab.hidden = !open || !isUnlocked('community');
         if (open) ask();
       },
     },
@@ -120,7 +224,20 @@ export function mountOnline(view) {
     icon('people', { size: 18 }),
     h('span', { text: t('Lista') }),
   );
-  view.append(h('div', { class: 'edge-tabs', id: 'edge-tabs' }, tab, listTab));
+  friendsTab = h(
+    'button',
+    {
+      type: 'button',
+      class: 'online-list-tab online-friends-tab',
+      hidden: true,
+      'aria-label': t('Znajomi w grze'),
+      onClick: (event) => withButton(event.currentTarget, openFriends),
+    },
+    icon('person', { size: 18 }),
+    h('span', { text: t('Znajomi') }),
+    h('strong', { class: 'online-friends-count' }),
+  );
+  view.append(h('div', { class: 'edge-tabs', id: 'edge-tabs' }, tab, friendsTab, listTab));
   ask();
 }
 

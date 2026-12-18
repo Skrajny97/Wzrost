@@ -145,10 +145,15 @@ export async function friendsView(context) {
 // turned off or blocked between the two), offline otherwise, also when the
 // character waits aside.
 function friendStatus(row, now) {
-  const { onlineSeconds } = content().community.trade;
-  if (row.role !== 'player' || !((row.seen_at ?? 0) >= now - onlineSeconds * 1000)) return 'offline';
+  if (!playsNow(row, now)) return 'offline';
   return row.away || row.trading || row.trade_off || row.blocked ? 'busy' : 'online';
 }
+
+// Whether a character's player plays it now: the character in play
+// (`role`) and its account heard from within trade.onlineSeconds
+// (`seen_at`), as the players online count it (online.js). Also by the
+// other character of a private conversation (chat.js, #397).
+export const playsNow = (row, now) => row.role === 'player' && (row.seen_at ?? 0) >= now - content().community.trade.onlineSeconds * 1000;
 
 // A character in a row of the Znajomi: `id` its friendship's or
 // invitation's, null for one the System suggests (none yet), and

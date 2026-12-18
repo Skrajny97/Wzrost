@@ -350,9 +350,21 @@ describe('Czat', () => {
     assert.equal(sent.data.message.own, true);
     // Ola reads it in the conversation with Ala, and has a tab for it.
     const seen = (await call('GET', `/api/chat?with=${ala}`, { cookie: players.ola })).data;
-    assert.deepEqual(seen.with, { id: ala, name: 'Ala' });
+    // Over the conversation, whether Ala's player plays now (#397): Ala
+    // just wrote.
+    assert.deepEqual({ ...seen.with, level: typeof seen.with.level, seenAt: typeof seen.with.seenAt }, { id: ala, name: 'Ala', level: 'number', classId: 'mage', online: true, seenAt: 'number' });
     assert.deepEqual(seen.messages.map(({ name, text, own }) => [name, text, own]), [['Ala', 'Tylko dla Ciebie', false]]);
-    assert.deepEqual(seen.conversations, [{ id: ala, name: 'Ala', classId: 'mage', latest: sent.data.message.id }]);
+    // The tab, also with the conversation's last message for the list of
+    // conversations and the bubble of a new one (#397).
+    const [tab] = seen.conversations;
+    assert.equal(seen.conversations.length, 1);
+    assert.deepEqual(
+      { ...tab, level: typeof tab.level, seenAt: typeof tab.seenAt, at: typeof tab.at },
+      { id: ala, name: 'Ala', level: 'number', classId: 'mage', online: true, seenAt: 'number', latest: sent.data.message.id, last: sent.data.message.id, text: 'Tylko dla Ciebie', at: 'number', mine: false },
+    );
+    // Ala's own tab says she wrote the last message.
+    const own = (await call('GET', `/api/chat?with=${ola}`, { cookie: players.ala })).data.conversations;
+    assert.deepEqual(own.map(({ id: other, latest, mine, text }) => [other, latest, mine, text]), [[ola, 0, true, 'Tylko dla Ciebie']]);
     const light = (await call('GET', '/api/chat/latest', { cookie: players.ola })).data;
     assert.deepEqual([light.latest, light.conversations.map(({ id: other, latest }) => [other, latest])], [0, [[ala, sent.data.message.id]]]);
     // Nobody else sees it, in the Globalny or with either of them.

@@ -18,8 +18,16 @@
 // a computer with the chat's column (side.js), before the narrator has told
 // the chat's rules, on the Czat itself, nor while the narrator points at a
 // place on the screen, which it could cover.
+// A private message waiting puts an envelope on it with the number of
+// conversations where one waits, apart from the dot of the other news, and
+// a tap then opens the newest of them; a new one coming shows its writer
+// and its beginning in a bubble by the button for a few seconds, a tap on
+// which opens its conversation (#397, the player who asked for it,
+// 16.12.2026: „Często u góry nie zauważam wiadomości prywatnej”, „choć
+// przychodzą powiadomienia z czatu globalnego to zazwyczaj tyczy się to
+// rozmów na czacie globalnym a nie prywatnych”).
 
-import { anyMentionNews, chatNews, onChatNews } from './chat-news.js';
+import { anyMentionNews, chatNews, onChatNews, onPrivateMessage, privateNews, wantConversation } from './chat-news.js';
 import { $, h, icon } from './dom.js';
 import { t } from './i18n.js';
 import { isUnlocked, state } from './state.js';
@@ -33,6 +41,8 @@ const EDGE = 10;
 const DRAG = 8;
 // How close to the × the button's middle comes to hide it there.
 const BIN_REACH = 56;
+// How long the bubble of a new private message stays.
+const SAY_MS = 6000;
 
 function read(key) {
   try {
@@ -128,9 +138,16 @@ function light() {
   }
   if (!shown) return;
   shown.button.classList.toggle('chat-bubble--news', news);
+  // The conversations where a private message waits, on the envelope.
+  const letters = privateNews().length;
+  shown.mail.hidden = letters === 0;
+  shown.mail.lastChild.textContent = letters > 9 ? '9+' : String(letters);
   // A tag waiting says so (data/chat.json, mentions.texts.news).
   const tag = news && anyMentionNews() ? state.content?.chat?.mentions?.texts.news : null;
-  shown.button.setAttribute('aria-label', tag ? `${t('Czat')}, ${tag}` : news ? t('Czat, nowe wiadomości') : t('Czat'));
+  shown.button.setAttribute(
+    'aria-label',
+    letters > 0 ? t('Czat, prywatne wiadomości czekają: {count}', { count: letters }) : tag ? `${t('Czat')}, ${tag}` : news ? t('Czat, nowe wiadomości') : t('Czat'),
+  );
 }
 
 // The middles of the button and the × within reach of each other.
@@ -140,12 +157,58 @@ function overBin() {
   return Math.hypot(a.left + a.width / 2 - (b.left + b.width / 2), a.top + a.height / 2 - (b.top + b.height / 2)) < BIN_REACH;
 }
 
-function open() {
+// The Czat, on the conversation of `person` ({ id, name }) when given.
+function openChat(person = null) {
+  if (person) wantConversation({ id: person.id, name: person.name });
   location.hash = '#/czat';
 }
 
+// A tap on the button: with a private message waiting, the Czat opens on
+// its conversation, the newest first.
+const open = () => openChat(privateNews()[0] ?? null);
+
+// The bubble of a new private message by the button: the writer and the
+// message's beginning, on the side of the button away from its edge, level
+// with it, upwards from its bottom in the lower half of the screen.
+let say = null; // { element, timer } while it shows
+
+function hideSay() {
+  if (!say) return;
+  clearTimeout(say.timer);
+  say.element.remove();
+  say = null;
+}
+
+function showSay(entry) {
+  if (!shown || shown.dragged()) return;
+  hideSay();
+  const element = h(
+    'button',
+    {
+      type: 'button',
+      class: 'chat-say',
+      'aria-label': t('Nowa wiadomość od postaci {name}. Otwórz rozmowę.', { name: entry.name }),
+      onClick: () => {
+        hideSay();
+        openChat(entry);
+      },
+    },
+    h('span', { class: 'chat-say-head' }, icon('mail', { size: 15 }), h('strong', { class: 'chat-say-name', text: entry.name })),
+    h('span', { class: 'chat-say-text', text: !entry.mine && entry.text ? entry.text : t('Nowa wiadomość') }),
+  );
+  const rect = shown.button.getBoundingClientRect();
+  const width = document.documentElement.clientWidth;
+  if (rect.top + SIZE / 2 > window.innerHeight / 2) element.style.bottom = `${Math.round(window.innerHeight - rect.bottom)}px`;
+  else element.style.top = `${Math.round(rect.top)}px`;
+  if (rect.left + SIZE / 2 > width / 2) element.style.right = `${Math.round(width - rect.left + 8)}px`;
+  else element.style.left = `${Math.round(rect.right + 8)}px`;
+  document.body.append(element);
+  say = { element, timer: setTimeout(hideSay, SAY_MS) };
+}
+
 function show() {
-  const button = h('button', { type: 'button', class: 'chat-bubble', 'aria-label': t('Czat') }, icon('chat', { size: 26 }), h('span', { class: 'chat-bubble-dot', 'aria-hidden': 'true' }));
+  const mail = h('span', { class: 'chat-bubble-mail', 'aria-hidden': 'true', hidden: true }, icon('mail', { size: 12 }), h('span', { class: 'chat-bubble-mail-count' }));
+  const button = h('button', { type: 'button', class: 'chat-bubble', 'aria-label': t('Czat') }, icon('chat', { size: 26 }), h('span', { class: 'chat-bubble-dot', 'aria-hidden': 'true' }), mail);
   const bin = h('div', { class: 'chat-bubble-bin', 'aria-hidden': 'true', hidden: true }, icon('close', { size: 22 }));
   let drag = null;
   button.addEventListener('pointerdown', (event) => {
@@ -161,6 +224,7 @@ function show() {
     if (!drag.moving && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG) return;
     if (!drag.moving) {
       drag.moving = true;
+      hideSay();
       button.classList.add('chat-bubble--dragging');
       bin.hidden = false;
     }
@@ -199,7 +263,7 @@ function show() {
     if (event.detail === 0) open();
   });
   document.body.append(bin, button);
-  shown = { button, bin, dragged: () => Boolean(drag?.moving) };
+  shown = { button, bin, mail, dragged: () => Boolean(drag?.moving) };
   // The screens leave room under their last row for the button (styles.css),
   // so it covers no button at the end of a page (993).
   document.documentElement.classList.add('with-chat-bubble');
@@ -208,6 +272,7 @@ function show() {
 }
 
 function hide() {
+  hideSay();
   if (!shown) return;
   shown.button.remove();
   shown.bin.remove();
@@ -266,6 +331,7 @@ export function updateChatBubble() {
 }
 
 onChatNews(light);
+onPrivateMessage(showSay);
 window.addEventListener('hashchange', updateChatBubble);
 window.addEventListener('resize', stand);
 // The narrator's pointing comes and goes as an element of the page's body.

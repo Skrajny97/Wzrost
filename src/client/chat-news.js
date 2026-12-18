@@ -270,7 +270,10 @@ const lights = () =>
     JSON.stringify(guildTodo),
     guildHelp,
     trade && `${trade.id}:${trade.state}:${trade.proposer}`,
-    ...conversations.map((entry) => `${entry.id}:${conversationNews(entry.id, entry.latest)}`),
+    // A conversation's other character coming into the game or leaving it,
+    // and its last message, show in the list of conversations and over the
+    // conversation (#397).
+    ...conversations.map((entry) => `${entry.id}:${conversationNews(entry.id, entry.latest)}:${entry.online}:${entry.last}`),
   ].join();
 
 // Runs `change` and tells the listeners if a light changed.
@@ -307,6 +310,8 @@ onCharacterChange((character) => {
     partyInvites = 0;
     trade = null;
   });
+  heardLatest.clear();
+  heardOnce = false;
   askedAt = 0;
   todoAskedAt = 0;
   keep(null);
@@ -317,6 +322,44 @@ export function conversationsSeen(list) {
   update(() => {
     conversations = list;
   });
+  hear(list);
+}
+
+// The private conversations as the chat last heard them, each with its
+// other character, whether its player plays now and the conversation's
+// last message (src/server/chat.js, conversationView): for the list of
+// conversations (screens/community.js) and the round chat button (#397).
+export const privateConversations = () => (open() ? conversations : []);
+
+// The conversations where something new waits, a message of the other
+// character not read yet or one that tags this one, the newest first: the
+// envelope on the round chat button counts them (chat-bubble.js) and the
+// bar over the chat names them (screens/community.js; #397, the player who
+// asked for it, 16.12.2026: „Często u góry nie zauważam wiadomości
+// prywatnej”).
+const newestOf = (entry) => Math.max(entry.latest ?? 0, conversationTagged(entry.id));
+export const privateNews = () =>
+  privateConversations()
+    .filter((entry) => conversationNews(entry.id, entry.latest) || mentionNews(null, entry.id))
+    .sort((a, b) => newestOf(b) - newestOf(a));
+
+// A new private message as it comes, for the bubble by the round chat
+// button (chat-bubble.js, #397): the newest message of the other character
+// of each conversation as last heard, and whether the list was heard since
+// the page opened, so what waited before does not pop up as it opens. The
+// returned function stops it.
+const heardLatest = new Map();
+let heardOnce = false;
+const messageListeners = new Set();
+export function onPrivateMessage(callback) {
+  messageListeners.add(callback);
+  return () => messageListeners.delete(callback);
+}
+function hear(list) {
+  const fresh = heardOnce ? list.filter((entry) => (entry.latest ?? 0) > (heardLatest.get(entry.id) ?? 0) && conversationNews(entry.id, entry.latest)) : [];
+  for (const entry of list) heardLatest.set(entry.id, Math.max(heardLatest.get(entry.id) ?? 0, entry.latest ?? 0));
+  heardOnce = true;
+  for (const entry of fresh) for (const listener of messageListeners) listener(entry);
 }
 
 // Keeps the marks read on this device, and with `tell` on the server too,
@@ -498,6 +541,7 @@ export async function checkChat({ now = false } = {}) {
     for (const [other, id] of Object.entries(answer.seen?.private ?? {})) privateSeen = { ...privateSeen, [other]: Math.max(privateSeen[other] ?? 0, id) };
   });
   if (answer.seen) keep(null);
+  hear(conversations);
   // A live card match challenged or going on (card-duel.js).
   duelSeen(answer.duel ?? null);
   if (answer.activityEndsAt !== undefined) activityListener?.(answer.activityEndsAt);

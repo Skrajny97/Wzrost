@@ -335,7 +335,11 @@ const TABS = {
   // "Poziom Profesji" with its list of professions (975 B), then the guilds.
   '#/spolecznosc/ranking': [said('Poziom Profesji'), GUILDS_TAB],
   // The Czat's Gildia tab, with its pinned message under the tabs (1.12.2026).
-  '#/czat': [{ name: said('Gildia'), tap: '.chat-tab[data-channel="guild"]', wait: 1500 }],
+  // The guild's channel, and the list of private conversations (#397).
+  '#/czat': [
+    { name: said('Gildia'), tap: '.chat-tab[data-channel="guild"]', wait: 1500 },
+    { name: said('Prywatne'), tap: '.chat-tab--private', wait: 1500 },
+  ],
   // The Ranking członków on the Gildia's part, which the board (GUILD_BOARD)
   // has at #/gildia/guild and the tabs at #/gildia too.
   '#/gildia/guild': [MEMBERS.views.donations, MEMBERS.periods.all],
