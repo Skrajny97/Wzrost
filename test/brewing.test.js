@@ -43,16 +43,18 @@ describe('brewing in the engine', () => {
     assert.equal(brewMinutes(10, 2, content), 99);
     assert.equal(brewMinutes(1, 2, content), 10);
     assert.equal(brewMinutes(48, 1, content), 480);
+    assert.equal(brewMinutes(72, 1, content), 720);
   });
 
-  test('the recipes show with the level, and a brewing takes what the herbs and 8 hours allow', () => {
+  test('the recipes show with the level, and a brewing takes what the herbs and 12 hours allow', () => {
     assert.deepEqual(knownPotions(1, content).map((potion) => potion.id), ['lesser-healing']);
     assert.deepEqual(knownPotions(5, content).map((potion) => potion.id), ['lesser-healing', 'lesser-mana', 'lesser-speed']);
     assert.equal(mostPotions(healing, 1, { comfrey: 2 }, content), 0);
     assert.equal(mostPotions(healing, 1, { comfrey: 31 }, content), 10);
-    assert.equal(mostPotions(healing, 1, { comfrey: 300 }, content), 48);
-    assert.equal(mostPotions(healing, 51, { comfrey: 300 }, content), 96);
-    for (const level of [2, 7, 33]) assert.ok(brewMinutes(mostPotions(healing, level, { comfrey: 999 }, content), level, content) <= 480);
+    assert.equal(mostPotions(healing, 1, { comfrey: 300 }, content), 72);
+    assert.equal(mostPotions(healing, 51, { comfrey: 300 }, content), 100);
+    assert.equal(mostPotions(healing, 51, { comfrey: 999 }, content), 144);
+    for (const level of [2, 7, 33]) assert.ok(brewMinutes(mostPotions(healing, level, { comfrey: 999 }, content), level, content) <= 720);
   });
 
   test('potions come one after another, and each has 5% of a second one, the same for the first potions of a longer brewing', () => {
@@ -96,12 +98,12 @@ describe('brewing in the engine', () => {
     });
     assert.ok(content.potions.every((potion) => !('catalyst' in potion)));
     assert.ok(!('catalystStep' in content.brewing));
-    // As many as the herbs and the ingredient allow, and the 8 hours.
+    // As many as the herbs and the ingredient allow, and the 12 hours.
     const antidote = content.potionsById.antidote;
     assert.equal(mostPotions(antidote, 18, { calamus: 30 }, content), 0);
     assert.equal(mostPotions(antidote, 18, { calamus: 30, onion: 4 }, content), 4);
     assert.equal(mostPotions(antidote, 18, { calamus: 30, onion: 400 }, content), 10);
-    assert.equal(mostPotions(antidote, 18, { calamus: 3000, onion: 400 }, content), 57);
+    assert.equal(mostPotions(antidote, 18, { calamus: 3000, onion: 400 }, content), 86);
     assert.equal(mostPotions(antidote, 18, { onion: 400 }, content), 0);
     assert.deepEqual(potionIngredients(antidote, 4), { onion: 4 });
     assert.deepEqual(potionIngredients(healing, 4), {});

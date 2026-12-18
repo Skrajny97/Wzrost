@@ -3386,6 +3386,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Alchemia i Gotowanie do 12 godzin (#482, 18.12.2026, od 0.8.21)
+
+Gracz (poz. 248) napisał na czacie, że to dziwne, że część profesji da się ustawić najwyżej na 8 godzin, a część na 12. Autor: „nie powinno tak być”.
+
+1. **Jeden limit.** Alchemia i Gotowanie warzą i gotują najwyżej 12 godzin naraz, tak jak Zielarstwo, Górnictwo, Rybołówstwo i Rolnictwo zbierają (`maxMinutes` 720 w `brewing` i `cooking` w `data/professions.json`, dotąd 480). Suwak liczby mikstur i potraw sięga więc dalej: na 1. poziomie 72 mikstury albo potrawy zamiast 48, a od 51. poziomu 144 zamiast 96, o ile starczy składników.
+2. **Na godzinę nic się nie zmienia.** Czas jednej mikstury i potrawy, zużycie składników, XP profesji i szanse z mistrzostwa liczą się jak dotąd. Awatar Systemu i Drugi Awatar warzą i gotują z tym samym limitem.
+3. **Bez zmian:** Rzemiosło nie ma limitu czasu (tylko materiały), zlecenie Jubilerstwa trwa najwyżej 48 godzin (autor, 1.12.2026), a Kultywacja zostaje przy 8 godzinach, bo to nie profesja.
+4. **Testy:** `test/brewing.test.js`, `test/cooking.test.js`.
+
 ## Wymiana jak Plecak (#417, 2296–2297, 18.12.2026, od 0.8.20)
 
 Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę między postaciami zrobić”. Makiety na stronie ocen (2296–2297).
@@ -3461,6 +3470,7 @@ Autor 18.12.2026 (zrzut: gracz z aplikacją ze Sklepu Play nie chce mieć Chrome
 5. **Po aktualizacji** gracze, którym gra otwierała się w innej przeglądarce, zalogują się raz jeszcze, bo sesja i ustawienia z karty zostają w tamtej przeglądarce.
 6. **Android od 7.0:** Bubblewrap nie buduje już paczek dla starszych wersji.
 7. **Sklep (od 0.8.18).** Gra rozpoznaje nową paczkę po `app=2`: zdejmuje znak z adresu, traktuje kartę jak aplikację i pamięta numer paczki do końca karty (`appBuild` w `src/client/play-billing.js`). Gdy Google Play nie odpowiada, sklep podpowiada w nowej paczce, żeby zaktualizować Sklep Play i Chrome, a gdy gra działa mimo to w innej przeglądarce albo w WebView, żeby zainstalować albo włączyć Chrome (telefon go nie ma albo jest wyłączony). W starej paczce z PWABuilder sklep nazywa przeglądarkę, w której działa gra (Samsung Internet, Firefox, Opera, Edge i inne), i każe zaktualizować aplikację, gdy tylko pojawi się aktualizacja. Żaden napis nie każe już zmieniać domyślnej przeglądarki. Test: `test/shop-points-note-page.test.js`.
+8. **W Sklepie Play (18.12.2026).** Autor wgrał paczkę 1.1.0 (version code 100) i Google ją przyjął tego samego dnia. Od 0.8.21 sklep w starej paczce nie każe już czekać na aktualizację, tylko zaktualizować aplikację Insight w Sklepie Play i uruchomić grę ponownie.
 
 ## Karczma: karta kandydata na osobnej stronie (#454, 18.12.2026, od 0.8.15)
 
@@ -4028,7 +4038,7 @@ Autor: „Wprowadźmy też możliwość zmiany nazwy postaci (i nazwy konta, je�
 
 Autor: „Do tego Profesje zbierackie niewymagające materiałów powinny mieć suwak do 12 godzin” (pomysł gracza z Discorda: z premiami skracającymi pracę o 30% praca ustawiona na 8 h kończy się po 5,5 h, więc przepada noc albo dzień w pracy).
 
-1. **Zielarstwo, Górnictwo, Rybołówstwo i Rolnictwo** mają suwak od 10 minut do 12 godzin (`minutes.max` 720 w `gathering`, `mining`, `fishing` i `farming` w `data/professions.json`). Żadna z nich nie zużywa materiałów. Alchemia, Rzemiosło, Jubilerstwo i Gotowanie biorą składniki, więc zostają przy swoich limitach (8 h, a zlecenie Jubilerstwa 48 h). Kultywacja też zostaje przy 8 godzinach (`balance.cultivation.minutes`), bo to nie profesja.
+1. **Zielarstwo, Górnictwo, Rybołówstwo i Rolnictwo** mają suwak od 10 minut do 12 godzin (`minutes.max` 720 w `gathering`, `mining`, `fishing` i `farming` w `data/professions.json`). Żadna z nich nie zużywa materiałów. Alchemia, Rzemiosło, Jubilerstwo i Gotowanie biorą składniki, więc zostają przy swoich limitach (8 h, a zlecenie Jubilerstwa 48 h). Od 0.8.21 Alchemia i Gotowanie też idą do 12 godzin: zob. „Alchemia i Gotowanie do 12 godzin” (#482). Kultywacja też zostaje przy 8 godzinach (`balance.cultivation.minutes`), bo to nie profesja.
 2. **Na godzinę nic się nie zmienia.** Zioła, kamienie, ryby, plony, XP profesji i XP postaci, Sława gildii i szanse z mistrzostwa liczą się od czasu pracy jak dotąd, więc 12 godzin daje półtora raza tyle co 8. Premie, które skracają pracę, działają jak dotąd: praca na 12 h z czasem krótszym o 30% kończy się po 8 h 24 min.
 3. **Awatar Systemu i Drugi Awatar** pracują w tych profesjach na tym samym suwaku (brakujący szczegół).
 4. **Teksty.** „Jak to działa?” Rybołówstwa i Rolnictwa mówi „od 10 minut do 12 godzin” (po polsku i po angielsku), a suwak sam podpisuje koniec skali „12 h”.

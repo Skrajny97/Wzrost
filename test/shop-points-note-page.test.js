@@ -176,7 +176,7 @@ test('in the app from PWABuilder run by Samsung Internet the note names it and s
   const screen = await onAndroidWindow(() => shop('samsung'), SAMSUNG);
   assert.equal(named(screen, 'shop-buy-points').length, 0);
   const note = named(screen, 'shop-points-note')[0].textContent;
-  assert.match(note, /^Płatności Google Play działają w aplikacji tylko w Chrome, a ta wersja aplikacji Insight otwiera grę w domyślnej przeglądarce telefonu \(Samsung Internet\)\. Nowa wersja sama otworzy grę w Chrome: zaktualizuj aplikację w Sklepie Play/);
+  assert.match(note, /^Płatności Google Play działają w aplikacji tylko w Chrome, a ta wersja aplikacji Insight otwiera grę w domyślnej przeglądarce telefonu \(Samsung Internet\)\. Nowa wersja sama otwiera grę w Chrome: zaktualizuj aplikację Insight w Sklepie Play i uruchom grę ponownie\.$/);
   assert.doesNotMatch(note, /domyślną przeglądarkę|Ustaw Chrome/);
   // Naming the browser the app runs in is no other way of paying.
   assert.doesNotMatch(note, noOtherWay);
@@ -197,7 +197,7 @@ test('in the app from PWABuilder run by Firefox the note names Firefox', async (
   globalThis.document.referrer = 'android-app://com.insightrpg.app/';
   const screen = await onAndroidWindow(() => shop('firefox'), FIREFOX);
   const note = named(screen, 'shop-points-note')[0].textContent;
-  assert.match(note, /otwiera grę w domyślnej przeglądarce telefonu \(Firefox\)\. Nowa wersja sama otworzy grę w Chrome/);
+  assert.match(note, /otwiera grę w domyślnej przeglądarce telefonu \(Firefox\)\. Nowa wersja sama otwiera grę w Chrome/);
 });
 
 test('in the app with no browser to run it (a WebView) the note asks for Chrome', async () => {

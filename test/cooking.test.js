@@ -72,13 +72,14 @@ describe('Gotowanie in the engine', () => {
     assert.equal(content.pantryById.zurek.group, 'dish');
   });
 
-  test('a dish takes 10 minutes, each level 1% less down to half; the most at once by 8 hours and the ingredients', () => {
+  test('a dish takes 10 minutes, each level 1% less down to half; the most at once by 12 hours and the ingredients', () => {
     assert.equal(dishMinutes(1, content), 10);
     assert.ok(Math.abs(dishMinutes(51, content) - 5) < 1e-9);
     assert.equal(dishMinutes(150, content), 5);
     assert.equal(cookMinutes(48, 1, content), 480);
+    assert.equal(cookMinutes(72, 1, content), 720);
     const turnip = content.dishesById['baked-turnip'];
-    assert.equal(mostDishes(turnip, 1, { turnip: 300 }, content), 48);
+    assert.equal(mostDishes(turnip, 1, { turnip: 300 }, content), 72);
     assert.equal(mostDishes(turnip, 1, { turnip: 10 }, content), 3);
     assert.deepEqual(dishIngredients(content.dishesById['golden-carp-herbs'], 2), { 'golden-carp': 2, 'giant-turnip': 2, 'st-johns-wort': 4 });
   });

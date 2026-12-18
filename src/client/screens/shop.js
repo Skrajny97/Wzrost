@@ -117,11 +117,11 @@ function playNote(kind) {
   }
   if (kind === 'play-silent') {
     return browser
-      ? t('Płatności Google Play działają w aplikacji tylko w Chrome, a ta wersja aplikacji Insight otwiera grę w domyślnej przeglądarce telefonu ({browser}). Nowa wersja sama otworzy grę w Chrome: zaktualizuj aplikację w Sklepie Play, gdy tylko pojawi się aktualizacja.', { browser })
+      ? t('Płatności Google Play działają w aplikacji tylko w Chrome, a ta wersja aplikacji Insight otwiera grę w domyślnej przeglądarce telefonu ({browser}). Nowa wersja sama otwiera grę w Chrome: zaktualizuj aplikację Insight w Sklepie Play i uruchom grę ponownie.', { browser })
       : t('Punkty Systemu kupujesz tu przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada. Zaktualizuj aplikację Insight, Sklep Play oraz Chrome i uruchom grę ponownie.');
   }
   return browser
-    ? t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Płatności Google Play działają w niej tylko w Chrome, a ta wersja otwiera grę w domyślnej przeglądarce telefonu ({browser}). Nowa wersja sama otworzy grę w Chrome: zaktualizuj aplikację, gdy tylko pojawi się aktualizacja.', { browser })
+    ? t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Płatności Google Play działają w niej tylko w Chrome, a ta wersja otwiera grę w domyślnej przeglądarce telefonu ({browser}). Nowa wersja sama otwiera grę w Chrome: zaktualizuj aplikację w Sklepie Play i uruchom grę ponownie.', { browser })
     : t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Zaktualizuj ją, Sklep Play oraz Chrome i uruchom grę ponownie.');
 }
 

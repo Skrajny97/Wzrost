@@ -2552,6 +2552,10 @@
     "0.8.20": {
       "title": "Version 0.8.20",
       "body": "- Trade: both offers now look like the Bag: gold, and below it the items and goods as tiles with the number of pieces. Tap a tile to see the item. You put your offer together right on the trade screen: pockets like in the Bag, a tap marks an item, and a slider picks how many pieces of goods you add. The trade buttons sit on a bar at the bottom of the screen.\n- Core: the Core Cache has a new Synthesis. Combine three Artifacts of one rarity into one random Artifact of the next rarity, up to 30 at once. You get back half of the Shards you put into upgrading the combined Artifacts. “Mark the weakest” picks the ones you will miss the least."
+    },
+    "0.8.21": {
+      "title": "Version 0.8.21",
+      "body": "- Professions: Alchemy and Cooking now work up to 12 hours at once, just like Herbalism, Mining, Fishing and Farming. So you can brew or cook more potions and dishes at once, as long as you have the ingredients.\n- The Insight app on Google Play has a new version: it always opens the game in Chrome, so you can buy System Points through Google Play without changing your default browser. If the game used to open in another browser for you, log in once more after the update."
     }
   }
 }
