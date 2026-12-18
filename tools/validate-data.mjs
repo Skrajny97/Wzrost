@@ -2002,6 +2002,8 @@ function checkQuests(data, { resources, rarities }) {
     }
     if (kind.id === 'unlock' && !kind.untilClassLevel) errors.push('quests.json: rodzaj unlock nie ma untilClassLevel');
     if (kind.profession && !data.professions.professions.some((profession) => profession.id === kind.profession)) errors.push(`quests.json: rodzaj ${kind.id} ma nieznaną profesję ${kind.profession}`);
+    // A limit of its own only for a kind of an activity (the Labirynt's levels).
+    if (kind.limit && !kind.activity) errors.push(`quests.json: rodzaj ${kind.id} ma limit bez activity`);
   }
   for (const id of Object.keys(quests.rewards.resources)) {
     if (!resources.has(id)) errors.push(`quests.json: nagroda z nieznanym zasobem "${id}"`);

@@ -76,7 +76,9 @@
               "quickHunts",
               "wanted",
               "arena",
-              "cards"
+              "cards",
+              "labyrinthFights",
+              "labyrinthLevels"
             ]
           },
           "text": {
@@ -131,9 +133,16 @@
               "quick-hunts",
               "wanted",
               "arena",
-              "cards"
+              "cards",
+              "labyrinth"
             ],
             "description": "Tylko z tą czynnością, gdy postać już ją ma (listę daje serwer), nie poniżej poziomu odblokowania o tym samym id w unlocks.json i nie więcej, niż da się jeszcze zrobić do końca okresu przy dziennych limitach."
+          },
+          "limit": {
+            "enum": [
+              "labyrinth-levels"
+            ],
+            "description": "Pod jaką nazwą serwer podaje, ile jeszcze można zrobić do końca okresu, gdy czynność ma rodzaje liczone w czym innym (poziomy Labiryntu obok jego walk). Bez niej limit czynności."
           },
           "rewardFactor": {
             "type": "number",

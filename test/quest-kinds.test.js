@@ -5,7 +5,8 @@
 // Poszukiwanego z Listu gończego […], zagranie partii w karty, walka na
 // Arenie”). Each comes only once the character can do it, asks no more
 // than the day's limits let it do before its period ends, and is moved by
-// its own activity; in the engine and through the API.
+// its own activity; in the engine and through the API. The Labirynt's
+// quests (#401) have their own tests too (labyrinth-quests.test.js).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -28,7 +29,7 @@ const PROFESSION_KINDS = {
   cooking: ['cookAny'],
 };
 const NEW_KINDS = ['fishAny', 'farmAny', 'cookAny', 'quickHunts', 'wanted', 'arena', 'cards'];
-const ACTIVITIES = ['quick-hunts', 'wanted', 'arena', 'cards'];
+const ACTIVITIES = ['quick-hunts', 'wanted', 'arena', 'cards', 'labyrinth'];
 const ACTIVITY_KINDS = content.quests.kinds.filter((kind) => kind.activity).map((kind) => kind.id);
 const allProfessions = content.professions.map((profession) => profession.id);
 const kindOf = (id) => content.quests.kinds.find((kind) => kind.id === id);
@@ -88,7 +89,7 @@ describe('the quests of the professions and the activities in the engine', () =>
   });
 
   test("an activity's quests come only with the activity, never below its unlock level", () => {
-    assert.deepEqual([...ACTIVITY_KINDS].sort(), ['arena', 'cards', 'quickHunts', 'wanted']);
+    assert.deepEqual([...ACTIVITY_KINDS].sort(), ['arena', 'cards', 'labyrinthFights', 'labyrinthLevels', 'quickHunts', 'wanted']);
     for (const periodId of QUEST_PERIODS) {
       // Without the activities (the server gives none): none of their quests.
       assert.ok(!questKinds(periodId, drawAt(60, { activities: [] }), content).some((id) => ACTIVITY_KINDS.includes(id)), periodId);
@@ -115,26 +116,37 @@ describe('the quests of the professions and the activities in the engine', () =>
   });
 
   test("no quest asks for more than the day's limits still let the character do before the period ends", () => {
-    const left = (activity, periodId, count) => ({ left: { [activity]: { [periodId]: count } } });
+    // The limit of a kind: its activity's, or its own (`limit`: the
+    // Labirynt's levels beside its fights).
+    const left = (key, periodId, count) => ({ left: { [key]: { [periodId]: count } } });
     for (const id of ACTIVITY_KINDS) {
-      const { activity, daily } = kindOf(id);
-      const [least] = daily.count;
-      assert.ok(!questKinds('daily', drawAt(60, left(activity, 'daily', least - 1)), content).includes(id), id);
-      assert.ok(questKinds('daily', drawAt(60, left(activity, 'daily', least)), content).includes(id), id);
+      const kind = kindOf(id);
+      const key = kind.limit ?? kind.activity;
+      const [least] = kind.daily.count;
+      assert.ok(!questKinds('daily', drawAt(60, left(key, 'daily', least - 1)), content).includes(id), id);
+      assert.ok(questKinds('daily', drawAt(60, left(key, 'daily', least)), content).includes(id), id);
       // A week or a month with nothing left: none either; with no limit
       // given, as many as the kind asks.
-      assert.ok(!questKinds('weekly', drawAt(60, left(activity, 'weekly', 0)), content).includes(id), id);
-      assert.ok(!questKinds('monthly', drawAt(60, left(activity, 'monthly', 0)), content).includes(id), id);
-      assert.ok(questKinds('monthly', drawAt(60, left(activity, 'daily', 0)), content).includes(id), id);
+      for (const periodId of ['weekly', 'monthly'].filter((one) => kind[one])) {
+        assert.ok(!questKinds(periodId, drawAt(60, left(key, periodId, 0)), content).includes(id), `${id}: ${periodId}`);
+        assert.ok(questKinds(periodId, drawAt(60, left(key, 'daily', 0)), content).includes(id), `${id}: ${periodId}`);
+      }
     }
     // Every period's least count fits the activity's whole days: the Arena's
     // five duels and the five Karty matches a day, four posters, ten matches
-    // for a stake (a month of 28 days, a week of 7).
-    const perDay = { arena: content.settlement.arena.fightsPerDay, wanted: content.settlement.wanted.creatures + 1, cards: content.cards.stakes.perDay };
+    // for a stake, the Labirynt's four levels of seven rooms each (a month
+    // of 28 days, a week of 7).
+    const perDay = {
+      arena: content.settlement.arena.fightsPerDay,
+      wanted: content.settlement.wanted.creatures + 1,
+      cards: content.cards.stakes.perDay,
+      labyrinth: content.labyrinth.levels.length * (content.labyrinth.map.rows + 1),
+      'labyrinth-levels': content.labyrinth.levels.length,
+    };
     const days = { daily: 1, weekly: 7, monthly: 28 };
-    for (const [activity, most] of Object.entries(perDay)) {
-      const kind = content.quests.kinds.find((one) => one.activity === activity);
-      for (const periodId of QUEST_PERIODS) assert.ok(kind[periodId].count[1] * (content.quests.periods[periodId].targetFactor ?? 1) <= most * days[periodId], `${kind.id}: ${periodId}`);
+    for (const kind of content.quests.kinds.filter((one) => (one.limit ?? one.activity) in perDay)) {
+      const most = perDay[kind.limit ?? kind.activity];
+      for (const periodId of QUEST_PERIODS.filter((one) => kind[one])) assert.ok(kind[periodId].count[1] * (content.quests.periods[periodId].targetFactor ?? 1) <= most * days[periodId], `${kind.id}: ${periodId}`);
     }
   });
 

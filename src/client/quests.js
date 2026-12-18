@@ -6,7 +6,7 @@
 // are written in Polish and shown in the page's language (t(), i18n.js); the
 // quests' own words come from the server in it.
 
-import { dishSprite, firBranchArt, fishSprite, materialSprite, monsterSprite, resourceArt, timePointsArt } from './art.js';
+import { dishSprite, firBranchArt, fishSprite, labyrinthArt, materialSprite, monsterSprite, resourceArt, roomPlaceholder, timePointsArt } from './art.js';
 import { $, fill, h, icon, setTimer } from './dom.js';
 import { countOf, formatCountdown, formatNumber } from './format.js';
 import { fxQuestChest, fxQuestsClaimed } from './game-fx.js';
@@ -90,9 +90,14 @@ const QUEST_ICONS = {
 
 // The winter quests' pictures: the fir branch, the carp, the kutia.
 const WINTER_ART = { 'winter-explore': () => firBranchArt(24), 'winter-fish': () => fishSprite('carp'), 'winter-cook': () => dishSprite('kutia') };
+// The Labirynt's quests (#401): the room of a fight and of a guardian, as on
+// its board, at their own size.
+const LABYRINTH_ROOMS = { labyrinthFights: 'fight', labyrinthLevels: 'guardian' };
 
 function questArt(quest) {
   if (WINTER_ART[quest.kind]) return h('span', { class: 'quest-art', 'aria-hidden': 'true' }, WINTER_ART[quest.kind]() ?? icon('hammer', { size: 24 }));
+  const room = LABYRINTH_ROOMS[quest.kind];
+  if (room) return h('span', { class: 'quest-art', 'aria-hidden': 'true' }, labyrinthArt(`room-${room}`, 32, roomPlaceholder(room)));
   if (quest.kind === 'kill') {
     const known = (state.character.met ?? []).includes(quest.monsterId);
     const sprite = monsterSprite(quest.monsterId);
@@ -126,6 +131,8 @@ const WAYS = {
   orders: '#/osada/board',
   arena: '#/osada/arena',
   cards: '#/osada/casino/cards/play',
+  labyrinthFights: '#/osada/trial-hall/labyrinth',
+  labyrinthLevels: '#/osada/trial-hall/labyrinth',
   'winter-explore': '#/walka',
   'winter-fish': '#/profesje/rybolowstwo',
   'winter-cook': '#/profesje/gotowanie',

@@ -3386,6 +3386,18 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Zadania Labiryntu (#401, 18.12.2026, od 0.8.5)
+
+Autor: „Niech od odblokowania Labiryntu pojawiaja sie tez zadania dzienne i tygodniowe z nim związane (raczej łatwe)” (16.12.2026). Szczegóły to moje rozstrzygnięcia, najprostsze zgodne z resztą zadań.
+
+1. **Dwa nowe rodzaje zadań** (`data/quests.json`): „Wygraj {liczba} walk w Labiryncie” (zwykłe walki, elity i strażnicy) i „Ukończ {liczba} poziom(y) Labiryntu” (pokonany strażnik poziomu, także Piekielnego). Losują się jak inne zadania czynności, z wagą 1, tylko w zadaniach dziennych i tygodniowych, nie w miesięcznych.
+2. **Od kiedy.** Od odblokowania Labiryntu (30. poziom postaci, `data/unlocks.json`), tam, gdzie działa Labirynt (przełącznik LABYRINTH), i z otwartą Osadą, bo wejście do Labiryntu stoi w Sali prób.
+3. **Łatwe.** Dziennie 3 walki albo 1 poziom: sam 1. poziom ma co najmniej 2 walki (pierwszy rząd i strażnik), a zwykle da się iść przez same walki. Tygodniowo jak inne zadania tygodnia: udział z krzywej tygodnia według poziomu postaci, razy 2. Na 30. poziomie to 6 walk albo 2 poziomy, od 200. poziomu 16 walk albo 6 poziomów, czyli mniej więcej 1. poziom w 6 dni tygodnia.
+4. **Co się liczy.** Tylko wygrane walki i ukończone poziomy, które dają nagrody. Po rozpoczęciu Labiryntu od nowa komnaty przed miejscem porażki nie liczą się do zadań, tak jak nie dają nagród i nie liczą stworów do zadań i Prób Gildii. Inaczej darmowy restart pozwalałby nabijać zadania.
+5. **Zawsze do zrobienia.** Zadanie Labiryntu nie wylosuje się, także przy przelosowaniu, gdy w dzisiejszym Labiryncie nie da się już zrobić tyle, ile żąda: po ukończeniu Piekielnego albo po porażce bez restartu nic, a przed restartem i po nim tylko poziomy od miejsca porażki. W tygodniu każdy kolejny dzień to cały Labirynt (4 poziomy, po 7 komnat na drodze przez każdy). Walki i poziomy mają osobne limity (`limit` rodzaju w `data/quests.json`, `labyrinthLeft` w `src/engine/labyrinth.js`).
+6. **Na ekranie zadań** stoi obrazek komnaty walki albo strażnika z planszy Labiryntu, a „Idź” prowadzi do Labiryntu w Sali prób. To drobna zmiana istniejącego ekranu, więc idzie bez makiet; wygląd sprawdziłem na zrzutach (320, 390, 1366 i 1920 px, po polsku i angielsku).
+7. **Nagrody** jak za każde inne zadanie (złoto, zasób albo części według poziomu postaci), bez mnożnika, bo zadania są łatwe, a Labirynt ma własne nagrody.
+
 ## Sala Narad: zakładka „Członkowie” (#448, 18.12.2026, od 0.8.4)
 
 Gracz (poz. 234) na czacie gildii prosił, żeby lista członków stała na górze, a nie zwinięta na dole zakładki: „Bez pomocy jest to niemal nie do znalezienia”. Autor: „członkowie gildii jako osobna zakładka może całkowicie? w Sali Narad jako główna” (18.12.2026).
