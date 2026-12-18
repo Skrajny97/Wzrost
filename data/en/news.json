@@ -2544,6 +2544,10 @@
     "0.8.18": {
       "title": "Version 0.8.18",
       "body": "- System Shop: in the Insight app from the Play Store that opens the game in a browser other than Chrome (e.g. Samsung Internet), the shop no longer asks you to change your default browser. Google Play payments work only in Chrome, so the app’s new version will open the game in Chrome by itself, whatever your default browser. Update the app as soon as the update shows up in the Play Store."
+    },
+    "0.8.19": {
+      "title": "Version 0.8.19",
+      "body": "- Crafting: a class tile now always shows that class's items. A character in a form that wears its own kind of weapons and armour (e.g. a Grand Inquisitor with swords and axes) gets an extra tile for that form next to its class's tile, with the character's bust and the items it can put on. Until now, a Grand Inquisitor's Cleric tile showed swords and axes instead of the Cleric's items."
     }
   }
 }

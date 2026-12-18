@@ -3185,6 +3185,11 @@
       "id": "0.8.18",
       "title": "Wersja 0.8.18",
       "body": "- Sklep Systemu: w aplikacji ze Sklepu Play, która otwiera grę w innej przeglądarce niż Chrome (np. Samsung Internet), sklep nie każe już zmieniać domyślnej przeglądarki. Płatności Google Play działają tylko w Chrome, więc nowa wersja aplikacji sama otworzy grę w Chrome, bez względu na domyślną przeglądarkę. Zaktualizuj aplikację, gdy tylko pojawi się w Sklepie Play."
+    },
+    {
+      "id": "0.8.19",
+      "title": "Wersja 0.8.19",
+      "body": "- Rzemiosło: kafelek klasy pokazuje zawsze przedmioty tej klasy. Postać w formie, która nosi własny rodzaj broni i zbroi (np. Wielki Inkwizytor z mieczami i toporami), ma obok kafelka swojej klasy dodatkowy kafelek tej formy, z jej popiersiem i przedmiotami, które założy. Dotąd u Wielkiego Inkwizytora kafelek „Kleryk” pokazywał miecze i topory zamiast przedmiotów Kleryka."
     }
   ]
 }

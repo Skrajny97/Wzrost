@@ -3406,7 +3406,7 @@ Autor 18.12.2026: „wygeneruj ikony zamiast tych placeholderów w PixelLab” (
 3. **Strona ocen:** 2275, przyjęte 18.12.2026, w grze od 0.8.15.
 4. **Test:** `test/client.test.js` (każda ikona ma plik o swoim rozmiarze).
 
-## Kafelek formy w Rzemiośle (#481, 18.12.2026)
+## Kafelek formy w Rzemiośle (#481, 18.12.2026, od 0.8.19)
 
 Autor (18.12.2026, zrzut z Rzemiosła): „taki błąd ze sie źle wyświetlają czasem itemy (tutaj dla wojownika zamiast kleryka)”. Postać na zrzucie to Wielki Inkwizytor, forma Kleryka, która walczy mieczami i toporami (własny zestaw `gear` w `data/evolutions.json`). Kafelek „Kleryk” pokazywał przedmioty, które założy ta postać, czyli broń jej formy, a nie Kleryka. „Czasem”, bo tylko u postaci w formie z własnym zestawem: Wielki Inkwizytor i dalsze formy jego linii, Nekromanta i jego linia, Strzelec Burzy, Łowca i ich linie.
 
