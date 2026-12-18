@@ -14,16 +14,15 @@
 import { goldArt, herbSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { cardThumb } from '../cards.js';
 import { liveTrade, tradeSeen } from '../chat-news.js';
-import { materialIcon } from '../craft-table.js';
+import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
-import { foldGroup } from '../fold.js';
-import { formatCountdown, formatNumber } from '../format.js';
+import { formatCompact, formatCountdown, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { narratorIdle } from '../narrator.js';
 import { playSound } from '../sound.js';
 import { call, serverNow, state, walletEntries } from '../state.js';
 import { closeSheet, confirmAction, openSheet, pageHeading, toast, withButton } from '../ui.js';
-import { classFits, classLines, gemFold, itemSummary, itemTitle, levelLocked, levelLockText, materialTitle, propertyLines, starsLine } from './character.js';
+import { bagItemTile, classFits, itemDetails, itemTitle, levelLocked, levelLockText, materialTitle, waitBadge } from './character.js';
 
 const HASH = '#/wymiana';
 const EVERY_MS = 2000;
@@ -192,6 +191,10 @@ export function mountTrade(container, { backHash }) {
     const text = JSON.stringify(view);
     if (text === seen) return;
     seen = text;
+    // The offer being put together stays as the player left it while the
+    // trade is open; the other's changes show once it is saved or left.
+    if (editing && view?.state === 'open') return;
+    editing = null;
     render();
   }
 
@@ -247,6 +250,11 @@ export function mountTrade(container, { backHash }) {
     }
   }
 
+  // The player's offer while it is put together on the screen (#417), null
+  // while the screen shows both offers: the pocket shown, the gold, the
+  // items picked and how many of each stack.
+  let editing = null;
+
   function render() {
     if (!view) {
       fill(
@@ -256,6 +264,10 @@ export function mountTrade(container, { backHash }) {
       );
       return;
     }
+    if (editing) {
+      renderEditor();
+      return;
+    }
     const live = LIVE.includes(view.state);
     fill(
       body,
@@ -263,257 +275,369 @@ export function mountTrade(container, { backHash }) {
       h('p', { class: 'trade-status', role: 'status', text: statusText() }),
       view.state === 'proposed' && countdown,
       live && !view.other.online && h('p', { class: 'region-warning', text: t('Gracz {name} nie jest teraz online.', { name: view.other.name }) }),
-      ['open', 'locked', 'done'].includes(view.state) && [offerCard(true), offerCard(false)],
+      ['open', 'locked', 'done'].includes(view.state) && h('div', { class: 'trade-offers' }, offerCard(true), offerCard(false)),
       actions(),
     );
     tick(serverNow());
   }
 
+  // An offer as the bag shows its goods (#417): the gold over a grid of
+  // tiles, the items on the glow of their rarity and the stacks with their
+  // count; a tap shows what a tile is.
   function offerCard(mine) {
     const offer = mine ? view.mine : view.theirs;
     const stacks = stacksOf(offer);
+    const warned = !mine && offer.items.some((item) => itemNotes(item).length > 0);
     return h(
       'section',
-      { class: 'card trade-offer' },
+      { class: `card ornate trade-offer${mine ? ' trade-offer--mine' : ''}` },
       h('h2', {
         class: 'card-title',
         text: view.state === 'done' ? (mine ? t('Oddano') : t('Otrzymano')) : mine ? t('Twoja oferta') : t('Oferta: {name}', { name: view.other.name }),
       }),
       isEmpty(offer) && h('p', { class: 'muted', text: t('Na razie pusto.') }),
       offer.gold > 0 && h('p', { class: 'trade-gold' }, goldArt(20), t('{gold} złota', { gold: formatNumber(offer.gold) })),
-      offer.items.length > 0 && h('ul', { class: 'item-list' }, offer.items.map((item) => h('li', {}, itemEntry(item, mine)))),
-      stacks.length > 0 && h('ul', { class: 'trade-stacks' }, stacks.map((stack) => stackEntry(stack, mine))),
+      (offer.items.length > 0 || stacks.length > 0) &&
+        h(
+          'ul',
+          { class: 'bag-grid trade-grid' },
+          offer.items.map((item) => h('li', {}, bagItemTile(item, { onClick: () => itemSheet(item, mine) }))),
+          stacks.map((stack) => h('li', {}, stackTile(stack, mine))),
+        ),
+      warned && h('p', { class: 'region-warning trade-note', text: t('Nie każdy przedmiot z tej oferty założysz od razu. Stuknij go, żeby zobaczyć dlaczego.') }),
       // Cards got in a trade: their level, not the Encyklopedia (the
       // author, 19.11.2026), said once under the other's offer.
       !mine && (offer.cards ?? []).length > 0 && view.cards?.texts?.rule && h('p', { class: 'muted trade-note', text: view.cards.texts.rule }),
-      mine && view.state === 'open' && h('button', { type: 'button', class: 'button button--world', text: isEmpty(offer) ? t('Dodaj do oferty') : t('Zmień ofertę'), onClick: editOffer }),
+      mine && view.state === 'open' && h('button', { type: 'button', class: 'button button--world trade-edit', text: isEmpty(offer) ? t('Dodaj do oferty') : t('Zmień ofertę'), onClick: startEditing }),
     );
   }
 
-  // An item of an offer, its properties under a tap; one the character
-  // gets says when it can wear it: from its Tier and its own level (the
-  // level lock), as every item (src/server/inventory.js).
-  function itemEntry(item, mine) {
+  // When the character could not wear an item it gets: from its Tier and
+  // its own level (the level lock), as every item (src/server/inventory.js).
+  function itemNotes(item) {
     const character = state.character;
-    const notes = mine
-      ? []
-      : [
-          !classFits(item, character) && t('Twoja klasa nie może go używać.'),
-          // From its Tier's level of the class on, as every item is.
-          character.classLevel < (item.classLevel ?? 1) && t('Założysz go od poziomu klasy {level}.', { level: item.classLevel }),
-          // And its own level, for the level lock.
-          classFits(item, character) && levelLocked(item, character) && levelLockText(item),
-        ].filter(Boolean);
     return [
-      h(
-        'details',
-        { class: 'profile-item' },
-        h('summary', {}, itemSummary(item)),
-        h(
-          'ul',
-          { class: 'item-properties' },
-          // Its numbers and the gem set in it, as on the item's own card:
-          // with a gem, each number without it and with it (906 B).
-          propertyLines(item),
-          item.gem && gemFold(item.gem),
-          item.stars > 0 && starsLine(item),
-          classLines(item),
-          item.price !== undefined && h('li', { class: 'item-price', text: t('U złomiarza: {gold} złota', { gold: formatNumber(item.price) }) }),
-        ),
-      ),
-      notes.map((note) => h('p', { class: 'region-warning trade-note', text: note })),
-    ];
+      !classFits(item, character) && t('Twoja klasa nie może go używać.'),
+      // From its Tier's level of the class on, as every item is.
+      character.classLevel < (item.classLevel ?? 1) && t('Założysz go od poziomu klasy {level}.', { level: item.classLevel }),
+      // And its own level, for the level lock.
+      classFits(item, character) && levelLocked(item, character) && levelLockText(item),
+    ].filter(Boolean);
   }
 
-  // Herbs, potions, materials, parts, minerals or camp resources of an offer; a
-  // potion the character could not use yet says from which level of the
-  // character, or of Alchemia, it may (1272).
-  function stackEntry(stack, mine) {
-    const art = stack.card
-      ? cardThumb(stack.face)
-      : stack.material
-      ? materialIcon(stack.id, 20)
-      : stack.part
-        ? materialIcon(stack.id, 20)
-      : stack.scroll
-        ? scrollArt(stack.id, 20)
-      : stack.pantry
-        ? (pantrySprite(stack.id) ?? icon('fish', { size: 20 }))
-      : stack.resource
-        ? resourceArt(stack.id, 20)
-        : stack.mineral
-          ? (mineralSprite(stack.id) ?? icon('ore', { size: 20 }))
-          : ((stack.herb ? herbSprite(stack.id) : potionSprite(stack.id)) ?? icon(stack.herb ? 'leaf' : 'flask', { size: 20 }));
-    return h(
-      'li',
-      { class: 'trade-stack' },
-      h('span', { class: 'potion-pick-art' }, art),
-      h('span', { class: 'trade-stack-name', text: stack.name }),
-      h('span', { class: 'trade-stack-count', text: `×${formatNumber(stack.count)}` }),
-      !mine && stack.potion && stack.usable === false && h('p', { class: 'region-warning trade-note', text: t('Tej mikstury użyjesz od {level}. poziomu postaci albo gdy poznasz jej przepis w Alchemii.', { level: stack.level }) }),
+  // An item of an offer, as on its own card; one the character gets says
+  // when it can wear it.
+  function itemSheet(item, mine) {
+    openSheet(
+      itemDetails(item),
+      !mine && itemNotes(item).map((note) => h('p', { class: 'region-warning trade-note', text: note })),
+      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
     );
   }
 
+  // The picture of a stack of an offer, or of the bag's goods.
+  const stackArt = (stack) =>
+    stack.card
+      ? cardThumb(stack.face)
+      : stack.material || stack.part
+        ? materialIcon(stack.id, 32)
+        : stack.scroll
+          ? scrollArt(stack.id, 32)
+          : stack.pantry
+            ? (pantrySprite(stack.id) ?? icon('fish', { size: 24 }))
+            : stack.resource
+              ? resourceArt(stack.id, 32)
+              : stack.mineral
+                ? (mineralSprite(stack.id) ?? icon('ore', { size: 24 }))
+                : ((stack.herb ? herbSprite(stack.id) : potionSprite(stack.id)) ?? icon(stack.herb ? 'leaf' : 'flask', { size: 24 }));
+
+  // Herbs, potions, materials, parts, minerals, scrolls, the Spiżarnia's
+  // goods, camp resources or cards of an offer: a tile with the count, its
+  // name and, for a potion the character could not use yet, from which
+  // level of the character, or of Alchemia, it may (1272) under a tap.
+  function stackTile(stack, mine) {
+    const late = !mine && stack.potion && stack.usable === false;
+    return h(
+      'button',
+      {
+        type: 'button',
+        class: `slot slot--bag trade-tile${late ? ' trade-tile--late' : ''}`,
+        'aria-label': t('{name}, {count} szt.', { name: stack.name, count: formatNumber(stack.count) }),
+        onClick: () =>
+          openSheet(
+            h('div', { class: 'item-head' }, h('span', { class: 'item-art' }, stackArt(stack)), h('div', {}, h('h2', { class: 'item-title', text: stack.name }), h('p', { class: 'item-meta', text: t('{count} szt.', { count: formatNumber(stack.count) }) }))),
+            late && h('p', { class: 'region-warning trade-note', text: t('Tej mikstury użyjesz od {level}. poziomu postaci albo gdy poznasz jej przepis w Alchemii.', { level: stack.level }) }),
+            h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
+          ),
+      },
+      stackArt(stack),
+      h('span', { class: 'slot-level', text: formatCompact(stack.count) }),
+      late && waitBadge({ level: stack.level }),
+    );
+  }
+
+  // The buttons of a trade going on, in a bar at the bottom of the screen
+  // (#417), as the bag's "Zaznacz do sprzedaży".
   function actions() {
-    const row = (...buttons) => h('div', { class: 'sheet-actions' }, buttons);
+    const bar = (...buttons) => h('div', { class: 'sale-bar trade-bar' }, h('div', { class: 'trade-bar-buttons' }, buttons));
     switch (view.state) {
       case 'proposed':
-        return view.proposer ? row(button(t('Cofnij propozycję'), 'world', end)) : row(button(t('Odrzuć'), 'world', reply(false)), button(t('Przyjmij'), 'system', reply(true)));
+        return view.proposer ? bar(button(t('Cofnij propozycję'), 'world', end)) : bar(button(t('Odrzuć'), 'world', reply(false)), button(t('Przyjmij'), 'system', reply(true)));
       case 'open':
-        return row(button(t('Odrzuć wymianę'), 'world', end), button(t('Zatwierdź wymianę'), 'system', confirm, { disabled: isEmpty(view.mine) && isEmpty(view.theirs) }));
+        return bar(button(t('Odrzuć wymianę'), 'world', end), button(t('Zatwierdź wymianę'), 'system', confirm, { disabled: isEmpty(view.mine) && isEmpty(view.theirs) }));
       case 'locked':
-        return row(button(t('Odrzuć wymianę'), 'world', end), view.lockedBy === 'them' && button(t('Przyjmij wymianę'), 'system', confirm));
+        return bar(button(t('Odrzuć wymianę'), 'world', end), view.lockedBy === 'them' && button(t('Przyjmij wymianę'), 'system', confirm));
       default:
-        return row(h('a', { class: 'button button--world', href: backHash ?? '#/spolecznosc', text: t('Wróć') }));
+        return h('div', { class: 'sheet-actions' }, h('a', { class: 'button button--world', href: backHash ?? '#/spolecznosc', text: t('Wróć') }));
     }
   }
 
-  // The player's offer in a sheet: gold, the camp's resources, items from the
-  // bag (not those worn), herbs, potions, materials, parts and minerals, saved at
-  // once for the other to see.
-  function editOffer() {
+  // A stack of an offer as the editor counts it: its pocket and its id.
+  const stackKey = (stack) =>
+    stack.card
+      ? `cards:${stack.kind}:${stack.id}`
+      : `${stack.herb ? 'herbs' : stack.potion ? 'potions' : stack.material ? 'materials' : stack.part ? 'parts' : stack.mineral ? 'minerals' : stack.resource ? 'resources' : stack.pantry ? 'pantry' : 'scrolls'}:${stack.id}`;
+
+  // "Dodaj do oferty" or "Zmień ofertę": the offer as saved, to change on
+  // the screen itself (#417), not in a sheet over it.
+  function startEditing() {
     const character = state.character;
-    const { maxItems } = state.content.community.trade;
-    const picked = new Set(view.mine.items.map((item) => item.id).filter((id) => character.bag.some((item) => item.id === id)));
-    const counts = Object.fromEntries(stacksOf(view.mine).map((stack) => [stack.id, stack.count]));
-    const field = (id, label, value, most, art) => {
-      const input = h('input', { type: 'number', id, class: 'trade-number', min: '0', max: String(most), step: '1', inputmode: 'numeric', value: String(Math.min(value, most)) });
-      const element = h(
-        'div',
-        { class: 'trade-field' },
-        art && h('span', { class: 'potion-pick-art' }, art),
-        h('label', { for: id, class: 'trade-field-label', text: label }),
-        input,
-        h('span', { class: 'muted trade-field-most', text: t('z {max}', { max: formatNumber(most) }) }),
-      );
-      const read = () => {
-        const value = input.value.trim() === '' ? 0 : Number(input.value);
-        if (!Number.isInteger(value) || value < 0 || value > most) throw new Error(t('{name}: wpisz od 0 do {max}.', { name: label, max: formatNumber(most) }));
-        return value;
-      };
-      return { element, read };
+    editing = {
+      pocket: 'items',
+      gold: Math.min(view.mine.gold, character.gold),
+      items: new Set(view.mine.items.map((item) => item.id).filter((id) => character.bag.some((item) => item.id === id))),
+      counts: new Map(stacksOf(view.mine).map((stack) => [stackKey(stack), stack.count])),
     };
-    const gold = field('trade-gold', t('Złoto'), view.mine.gold, character.gold, goldArt(20));
-    const stackFields = (entries, kind, art) =>
-      entries.map((entry) => ({ id: entry.id, ...field(`trade-${kind}-${entry.id.replace(':', '-')}`, entry.name, counts[entry.id] ?? 0, entry.count, art(entry)) }));
-    const herbs = stackFields(character.herbs ?? [], 'herb', (entry) => herbSprite(entry.id) ?? icon('leaf', { size: 20 }));
-    const potions = stackFields(character.potions ?? [], 'potion', (entry) => potionSprite(entry.id) ?? icon('flask', { size: 20 }));
-    const owned = (character.crafting?.materials ?? []).map((material) => ({ id: material.key, name: materialTitle(material), count: material.count }));
-    // One row for each rarity of the material (#295), its picture by the key.
-    const materials = stackFields(owned, 'material', (entry) => materialIcon(entry.id, 20));
-    // The Stół rozbiórki's parts the character has.
-    const parts = stackFields((character.crafting?.parts ?? []).filter((part) => part.count > 0), 'part', (entry) => materialIcon(entry.id, 20));
-    const minerals = stackFields(character.minerals ?? [], 'mineral', (entry) => mineralSprite(entry.id) ?? icon('ore', { size: 20 }));
-    // The scrolls the character holds (1061).
-    const scrolls = stackFields(character.scrollGoods ?? [], 'scroll', (entry) => scrollArt(entry.id, 20));
-    // The Spiżarnia's fish, crops and dishes.
-    const pantry = stackFields(character.pantry ?? [], 'pantry', (entry) => pantrySprite(entry.id) ?? icon('fish', { size: 20 }));
-    // The camp's resources the character has, by gold (state.js).
+    render();
+    globalThis.scrollTo?.(0, 0);
+  }
+
+  // What the character could give, in the bag's pockets (1878 A): its items
+  // (not those worn, nor those bound to the account), and each kind of its
+  // goods with the picture and the count of each.
+  function pocketsOf() {
+    const character = state.character;
+    const of = (pocket, entries, extra = {}) =>
+      entries.map((entry) => ({ ...extra, ...entry, key: `${pocket}:${entry.id}`, have: entry.count }));
     const stores = walletEntries(character)
       .filter((entry) => entry.id !== 'gold' && entry.amount > 0)
       .map((entry) => ({ id: entry.id, name: entry.name, count: entry.amount }));
-    const resources = stackFields(stores, 'resource', (entry) => resourceArt(entry.id, 20));
-    // Talia Systemu's cards of the collection (the trade's `cards`, while it
-    // is open): a field for each, the copies offered already in it; a card a
-    // match running now plays stays, and says so.
-    const words = view.cards?.texts ?? {};
-    const offeredCards = Object.fromEntries((view.mine.cards ?? []).map((card) => [`${card.kind}:${card.id}`, card.count]));
-    const ownCards = view.cards?.own ?? [];
-    const cardFields = ownCards
-      .filter((entry) => !entry.busy)
-      .map((entry) => {
-        const one = field(`trade-${entry.kind}-${entry.id}`, entry.cardName, offeredCards[`${entry.kind}:${entry.id}`] ?? 0, entry.copies, cardThumb(entry.face));
-        // A few copies: a narrower box leaves the card's name its room.
-        one.element.querySelector('input').classList.add('trade-number--short');
-        return { kind: entry.kind, id: entry.id, ...one };
-      });
-    const busyCards = ownCards
-      .filter((entry) => entry.busy)
-      .map((entry) =>
-        h('div', { class: 'trade-field' }, h('span', { class: 'potion-pick-art' }, cardThumb(entry.face)), h('span', { class: 'trade-field-label', text: entry.cardName }), h('span', { class: 'muted trade-field-most', text: words.busy })),
-      );
-    const count = h('p', { class: 'muted' });
-    const showCount = () => {
-      count.textContent = t('Wybrane: {count} z {max}.', { count: picked.size, max: maxItems });
-    };
-    showCount();
-    // Only the bag's items not bound to the account (#418, #453).
+    const materials = (character.crafting?.materials ?? []).map((material) => ({ id: material.key, name: materialTitle(material), count: material.count }));
+    const parts = (character.crafting?.parts ?? []).filter((part) => part.count > 0).map((part) => ({ id: part.id, name: part.name, count: part.count }));
+    // Talia Systemu's cards of the collection (the trade's `cards`); a card
+    // a match running now plays stays, and says so.
+    const cards = (view.cards?.own ?? []).map((entry) => ({ id: `${entry.kind}:${entry.id}`, kind: entry.kind, name: entry.cardName, count: entry.copies, face: entry.face, busy: entry.busy }));
+    const goods = [
+      ['resources', t('Zasoby obozu'), of('resources', stores, { resource: true })],
+      ['materials', t('Materiały'), of('materials', materials, { material: true })],
+      ['parts', t('Części'), of('parts', parts, { part: true })],
+      ['herbs', t('Zioła'), of('herbs', character.herbs ?? [], { herb: true })],
+      ['potions', t('Mikstury'), of('potions', character.potions ?? [], { potion: true })],
+      ['minerals', t('Minerały'), of('minerals', character.minerals ?? [], { mineral: true })],
+      ['scrolls', t('Zwoje'), of('scrolls', character.scrollGoods ?? [], { scroll: true })],
+      ['pantry', t('Spiżarnia'), of('pantry', character.pantry ?? [], { pantry: true })],
+      view.cards && ['cards', view.cards.texts?.group ?? t('Karty'), cards.map((entry) => ({ ...entry, card: true, key: `cards:${entry.id}`, have: entry.count, id: entry.id.slice(entry.kind.length + 1) }))],
+    ]
+      .filter((pocket) => pocket && pocket[2].length > 0)
+      // The cards' pocket shows the deck's back, as the Skrzynia Konta does;
+      // a card's face is taller than the pocket.
+      .map(([id, label, entries]) => ({ id, label, entries, art: () => (id === 'cards' ? h('span', { class: 'trade-cards-back', 'aria-hidden': 'true' }) : stackArt(entries[0])) }));
     const tradable = character.bag.filter((item) => !item.bound);
-    const bound = character.bag.length - tradable.length;
-    const items = tradable.map((item) => {
-      const row = h(
+    return [
+      { id: 'items', label: t('Przedmioty'), items: tradable, bound: character.bag.length - tradable.length, art: () => h('img', { src: '/art/icons/space-backpack.png', alt: '', width: 32, height: 32, class: 'sprite sprite--item', draggable: 'false' }) },
+      ...goods,
+    ];
+  }
+
+  // The offer being put together: the gold, the bag's pockets with what is
+  // in the offer marked, and a bar at the bottom with what the offer holds,
+  // "Anuluj" and "Zapisz ofertę".
+  function renderEditor() {
+    const character = state.character;
+    const pockets = pocketsOf();
+    const shown = pockets.find((pocket) => pocket.id === editing.pocket) ?? pockets[0];
+    const sum = h('p', { class: 'sale-bar-sum', role: 'status' });
+    const showSum = () => {
+      sum.textContent = t('Przedmioty: {items} · Inne: {stacks} · Złoto: {gold}', { items: formatNumber(editing.items.size), stacks: formatNumber(editing.counts.size), gold: formatNumber(editing.gold) });
+    };
+    const goldInput = h('input', {
+      type: 'number',
+      id: 'trade-gold',
+      class: 'trade-number',
+      min: '0',
+      max: String(character.gold),
+      step: '1',
+      inputmode: 'numeric',
+      value: String(editing.gold),
+      onInput: () => {
+        const value = Number(goldInput.value);
+        editing.gold = Number.isInteger(value) && value >= 0 ? Math.min(value, character.gold) : 0;
+        showSum();
+      },
+    });
+    const pocketButton = (pocket) => {
+      const chosen = pocket.items ? editing.items.size : pocket.entries.filter((entry) => editing.counts.has(entry.key)).length;
+      const have = pocket.items ? pocket.items.length : pocket.entries.reduce((total, entry) => total + entry.have, 0);
+      return h(
         'button',
         {
           type: 'button',
-          class: 'item-row trade-pick',
-          'aria-pressed': String(picked.has(item.id)),
+          class: 'bag-pocket',
+          'aria-pressed': String(pocket === shown),
+          'aria-label': `${pocket.label}: ${formatNumber(have)}`,
           onClick: () => {
-            if (picked.has(item.id)) picked.delete(item.id);
-            else if (picked.size >= maxItems) {
-              toast(t('W jednej wymianie najwyżej {count} przedmiotów.', { count: maxItems }));
-              return;
-            } else picked.add(item.id);
-            row.setAttribute('aria-pressed', String(picked.has(item.id)));
-            showCount();
+            editing.pocket = pocket.id;
+            render();
           },
         },
-        itemSummary(item),
-        h('span', { class: 'trade-pick-mark', 'aria-hidden': 'true' }, icon('check', { size: 18 })),
+        h('span', { class: 'bag-pocket-art', 'aria-hidden': 'true' }, pocket.art()),
+        h('span', { class: 'bag-pocket-count', text: formatCompact(have) }),
+        chosen > 0 && h('span', { class: 'trade-pocket-chosen', 'aria-hidden': 'true' }, icon('check', { size: 10 }), formatNumber(chosen)),
       );
-      return h('li', {}, row);
-    });
+    };
     const save = async () => {
-      let offer;
-      try {
-        const kept = (fields) => Object.fromEntries(fields.map((entry) => [entry.id, entry.read()]).filter(([, value]) => value > 0));
-        offer = { gold: gold.read(), resources: kept(resources), items: [...picked], herbs: kept(herbs), potions: kept(potions), materials: kept(materials), parts: kept(parts), minerals: kept(minerals), pantry: kept(pantry), scrolls: kept(scrolls) };
-        if (view.cards) {
-          offer.cards = kept(cardFields.filter((entry) => entry.kind === 'card'));
-          offer.effectCards = kept(cardFields.filter((entry) => entry.kind === 'effect-card'));
-        }
-      } catch (error) {
-        toast(error.message);
+      const gold = goldInput.value.trim() === '' ? 0 : Number(goldInput.value);
+      if (!Number.isInteger(gold) || gold < 0 || gold > character.gold) {
+        toast(t('{name}: wpisz od 0 do {max}.', { name: t('Złoto'), max: formatNumber(character.gold) }));
         return;
+      }
+      const group = (pocket) =>
+        Object.fromEntries([...editing.counts].filter(([key]) => key.startsWith(`${pocket}:`)).map(([key, count]) => [key.slice(pocket.length + 1), count]));
+      const offer = { gold, resources: group('resources'), items: [...editing.items], herbs: group('herbs'), potions: group('potions'), materials: group('materials'), parts: group('parts'), minerals: group('minerals'), pantry: group('pantry'), scrolls: group('scrolls') };
+      if (view.cards) {
+        offer.cards = group('cards:card');
+        offer.effectCards = group('cards:effect-card');
       }
       try {
         const { trade } = await call('POST', '/api/trade/offer', { id: view.id, offer });
-        closeSheet();
+        editing = null;
+        seen = '';
         show(trade);
       } catch (error) {
-        closeSheet();
         toast(error.message);
         refresh();
       }
     };
-    // Each kind folds under its heading, as the player left it (fold.js).
-    // The materials' groups by rarity (9.12.2026) went with #295: one
-    // material in each rarity is one row each.
-    const section = (kind, title, count, ...children) => foldGroup(`trade-${kind}`, title, count, ...children);
-    openSheet(
-      h('h2', { class: 'sheet-title', text: t('Twoja oferta') }),
-      h('p', { class: 'sheet-text', text: t('Co dasz postaci {name}? Zapisana oferta od razu pokaże się po drugiej stronie.', { name: view.other.name }) }),
-      gold.element,
-      resources.length > 0 && section('resource', t('Zasoby obozu'), resources.length, resources.map((entry) => entry.element)),
-      section(
-        'item',
-        t('Przedmioty z plecaka'),
-        tradable.length,
-        character.bag.length === 0
-          ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów. Założonych nie wymienisz.') })
-          : [
-              bound > 0 && h('p', { class: 'muted', text: t('Przedmiotów przypisanych do konta nie wymienisz.') }),
-              tradable.length > 0 && [count, h('ul', { class: 'item-list' }, items)],
-            ],
+    showSum();
+    fill(
+      body,
+      h('div', { class: 'trade-editor-head' }, h('h2', { class: 'section-title', text: t('Twoja oferta') }), h('p', { class: 'muted', text: t('Co dasz postaci {name}? Zapisana oferta od razu pokaże się po drugiej stronie.', { name: view.other.name }) })),
+      h(
+        'div',
+        { class: 'trade-field trade-field--gold' },
+        h('span', { class: 'potion-pick-art' }, goldArt(20)),
+        h('label', { for: 'trade-gold', class: 'trade-field-label', text: t('Złoto') }),
+        goldInput,
+        h('span', { class: 'muted trade-field-most', text: t('z {max}', { max: formatNumber(character.gold) }) }),
       ),
-      herbs.length > 0 && section('herb', t('Zioła'), herbs.length, herbs.map((entry) => entry.element)),
-      potions.length > 0 && section('potion', t('Mikstury'), potions.length, potions.map((entry) => entry.element)),
-      materials.length > 0 && section('material', t('Materiały'), materials.length, materials.map((entry) => entry.element)),
-      parts.length > 0 && section('part', t('Części'), parts.length, parts.map((entry) => entry.element)),
-      minerals.length > 0 && section('mineral', t('Minerały'), minerals.length, minerals.map((entry) => entry.element)),
-      scrolls.length > 0 && section('scroll', t('Zwoje'), scrolls.length, scrolls.map((entry) => entry.element)),
-      pantry.length > 0 && section('pantry', t('Spiżarnia'), pantry.length, pantry.map((entry) => entry.element)),
-      ownCards.length > 0 && section('card', words.group, ownCards.length, cardFields.map((entry) => entry.element), busyCards, h('p', { class: 'muted', text: words.rule })),
-      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), button(t('Zapisz ofertę'), 'system', save)),
+      h(
+        'section',
+        { class: 'bag bag--pack ornate trade-pack', 'aria-label': t('Twoja oferta') },
+        h('div', { class: 'bag-pockets', role: 'group', 'aria-label': t('Zawartość plecaka') }, pockets.map(pocketButton)),
+        h('p', { class: 'bag-pocket-caption', text: shown.label }),
+        shown.items ? itemsPocket(shown) : stacksPocket(shown),
+      ),
+      h(
+        'div',
+        { class: 'sale-bar trade-bar' },
+        h('div', { class: 'sale-bar-head' }, sum),
+        h(
+          'div',
+          { class: 'trade-bar-buttons' },
+          h('button', {
+            type: 'button',
+            class: 'button button--world',
+            text: t('Anuluj'),
+            onClick: () => {
+              editing = null;
+              render();
+            },
+          }),
+          button(t('Zapisz ofertę'), 'system', save),
+        ),
+      ),
+    );
+  }
+
+  // The bag's items: a tap puts one in the offer or takes it out, up to the
+  // trade's most, as the bag's "Zaznacz do sprzedaży" marks them.
+  function itemsPocket(pocket) {
+    const { maxItems } = state.content.community.trade;
+    if (pocket.items.length === 0 && pocket.bound === 0) return h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów. Założonych nie wymienisz.') });
+    const toggle = (item) => {
+      if (editing.items.has(item.id)) editing.items.delete(item.id);
+      else if (editing.items.size >= maxItems) {
+        toast(t('W jednej wymianie najwyżej {count} przedmiotów.', { count: maxItems }));
+        return;
+      } else editing.items.add(item.id);
+      render();
+    };
+    return [
+      h('p', { class: 'bag-note', text: t('Wybrane: {count} z {max}.', { count: editing.items.size, max: maxItems }) }),
+      pocket.bound > 0 && h('p', { class: 'bag-note', text: t('Przedmiotów przypisanych do konta nie wymienisz.') }),
+      h('ul', { class: 'bag-grid salvage-grid trade-picks' }, pocket.items.map((item) => h('li', {}, bagItemTile(item, { pick: editing.items.has(item.id), onClick: () => toggle(item) })))),
+    ];
+  }
+
+  // A pocket of goods: a tap asks how many go in the offer.
+  function stacksPocket(pocket) {
+    const words = view.cards?.texts ?? {};
+    const tile = (entry) => {
+      const chosen = editing.counts.get(entry.key) ?? 0;
+      return h(
+        'button',
+        {
+          type: 'button',
+          class: `slot slot--bag salvage-pick trade-tile${entry.busy ? ' salvage-pick--favorite' : ''}`,
+          'aria-pressed': String(chosen > 0),
+          'aria-disabled': entry.busy ? 'true' : null,
+          'aria-label':
+            chosen > 0
+              ? t('{name}: w ofercie {count} z {have}', { name: entry.name, count: formatNumber(chosen), have: formatNumber(entry.have) })
+              : t('{name}, {count} szt.', { name: entry.name, count: formatNumber(entry.have) }),
+          onClick: () => (entry.busy ? toast(words.busy) : pickStack(entry)),
+        },
+        stackArt(entry),
+        h('span', { class: 'slot-level', text: formatCompact(entry.have) }),
+        chosen > 0 && h('span', { class: 'trade-tile-chosen', text: `×${formatCompact(chosen)}` }),
+        h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
+      );
+    };
+    return [
+      pocket.id === 'cards' && words.rule && h('p', { class: 'bag-note', text: words.rule }),
+      h('ul', { class: 'bag-grid salvage-grid trade-picks' }, pocket.entries.map((entry) => h('li', {}, tile(entry)))),
+    ];
+  }
+
+  // How many of a stack go in the offer: one to start with, or as many as
+  // are in it already, on the slider of the merchants (piecesPicker).
+  function pickStack(entry) {
+    const current = editing.counts.get(entry.key) ?? 0;
+    let count = Math.max(1, Math.min(current, entry.have));
+    const pieces = piecesPicker(entry.have, t('Ile sztuk'), (next) => set(next));
+    const set = (next) => {
+      count = Math.min(entry.have, Math.max(1, next));
+      pieces.show(count);
+    };
+    set(count);
+    const done = (next) => () => {
+      if (next > 0) editing.counts.set(entry.key, next);
+      else editing.counts.delete(entry.key);
+      closeSheet();
+      render();
+    };
+    openSheet(
+      h('div', { class: 'item-head' }, h('span', { class: 'item-art' }, stackArt(entry)), h('div', {}, h('h2', { class: 'item-title', text: entry.name }), h('p', { class: 'item-meta', text: t('Masz: {count} szt.', { count: formatNumber(entry.have) }) }))),
+      h('p', { class: 'sheet-text', text: t('Ile dasz postaci {name}?', { name: view.other.name }) }),
+      pieces.node,
+      h(
+        'div',
+        { class: 'sheet-actions' },
+        current > 0
+          ? h('button', { type: 'button', class: 'button button--world', text: t('Zabierz z oferty'), onClick: () => done(0)() })
+          : h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }),
+        h('button', { type: 'button', class: 'button button--system', text: current > 0 ? t('Zmień') : t('Dodaj do oferty'), onClick: () => done(count)() }),
+      ),
     );
   }
 

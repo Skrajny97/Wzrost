@@ -3386,6 +3386,17 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Wymiana jak Plecak (#417, 2296–2297, 18.12.2026)
+
+Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę między postaciami zrobić”. Makiety na stronie ocen (2296–2297).
+
+1. **Oferty.** Obie oferty to ramki jak Plecak: złoto, a pod nim kafelki przedmiotów (`bagItemTile`) i towarów z liczbą sztuk w rogu. Stuknięcie kafelka otwiera kartę przedmiotu albo opis towaru. W ofercie drugiej postaci karta mówi, czemu postać czegoś jeszcze nie założy albo nie wypije, a pod samą ofertą raz pada „Nie każdy przedmiot z tej oferty założysz od razu. Stuknij go, żeby zobaczyć dlaczego.”. Na komputerze oferty stoją obok siebie.
+2. **Przyciski** wymiany („Odrzuć wymianę”, „Zatwierdź wymianę”, „Przyjmij wymianę”, „Cofnij propozycję”) stoją na pasku na dole ekranu (`.sale-bar`), jak sprzedaż w Plecaku.
+3. **Układanie oferty** dzieje się na ekranie, a nie w okienku: złoto, a pod nim kieszenie jak w Plecaku (przedmioty, zasoby obozu, materiały, części, zioła, mikstury, minerały, zwoje, Spiżarnia, karty), przy kieszeni ✓ z liczbą rzeczy z niej w ofercie. Kieszeń z kartami ma obrazek grzbietu talii, jak w Skrzyni Konta. Przedmiot zaznacza się stuknięciem (najwyżej `maxItems`), a towar otwiera okienko z suwakiem kupców (`piecesPicker`). Przedmiotów przypisanych do konta nie ma na liście. Na pasku na dole jest podsumowanie oferty, „Anuluj” i „Zapisz ofertę”.
+4. **W trakcie układania** zmiana oferty drugiej strony nie przerywa pracy: widać ją po zapisaniu albo anulowaniu. Zatwierdzenie wymiany przez drugą stronę kończy układanie, bo obie oferty są już zamrożone.
+5. Zasady wymiany się nie zmieniają (serwer jak dotąd, `src/server/trades.js`).
+6. **Kod:** `src/client/screens/trade.js`, style `.trade-*` w `src/client/styles.css`, test `test/trade-page.test.js`.
+
 ## Król i Cesarz Nawii: upiory zamiast szkieletów (#466, 2276, 18.12.2026, od 0.8.16)
 
 Moderator (poz. 237): „Fajnie jakby zamiast szkieletów coś bardziej cool przywoływał np jakieś duchy albo te upiory co ma na pasywce”. Strona ocen 2276: przyjęte A (upiór Nawii z cechy „Władca Nawii”) i B1 (upiorny rycerz, nowy stwór z PixelLab), odrzucone B2 (druga wersja rysunku rycerza).

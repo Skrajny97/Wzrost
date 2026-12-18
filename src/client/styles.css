@@ -42441,3 +42441,123 @@ button.siege-tag {
 .pick-list-options {
   margin-top: 2px;
 }
+
+/* The Wymiana as the bag (#417): both offers as grids of tiles, side by
+   side on a computer; the offer put together on the screen itself in the
+   bag's pockets, what is in it marked with the System's frame and tick and
+   how many on a badge, and the buttons in a bar at the bottom of the
+   screen, as the bag's "Zaznacz do sprzedaży". */
+.trade-offers {
+  display: grid;
+  gap: 12px;
+}
+
+:root[data-layout='desktop'] .trade-offers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.trade-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.trade-offer .card-title {
+  margin: 0;
+}
+
+.trade-grid,
+.trade-picks {
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  justify-items: center;
+  gap: 14px 6px;
+  padding: 7px 2px 4px;
+}
+
+.trade-edit {
+  align-self: flex-start;
+  width: auto;
+}
+
+.trade-tile {
+  position: relative;
+}
+
+.bag-pocket {
+  position: relative;
+}
+
+.trade-tile-chosen,
+.trade-pocket-chosen {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--system);
+  color: var(--bg-deep);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.trade-pocket-chosen {
+  top: -6px;
+  right: -6px;
+  left: auto;
+}
+
+.trade-editor-head {
+  display: grid;
+  gap: 4px;
+}
+
+.trade-editor-head .section-title,
+.trade-editor-head p {
+  margin: 0;
+}
+
+.trade-field--gold {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--bg-deep);
+}
+
+.trade-bar-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.trade-bar-buttons .button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+/* The cards' pocket: the deck's back as in the Skrzynia Konta
+   (.chest-cards-back), the pocket's height. */
+.trade-cards-back {
+  width: 23px;
+  height: 32px;
+  background: url('/art/cards/back.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 374px) {
+  .trade-cards-back {
+    width: 19px;
+    height: 26px;
+  }
+}
