@@ -629,23 +629,26 @@ export function requireNotInSetting(player, ...items) {
   }
 }
 
-// An item bound to its character (#418, the author 17.12.2026: made in a
-// Profession, or worn once by the character or a companion of it) never
-// leaves the character for another: no Wymiana, Targowisko, Skrzynia Konta
-// or Skrzynia Gildii. The character may still sell it to a merchant, take
-// it apart, throw it away, keep it in the Przechowalnia or give it to its
-// own companions. `UNBOUND` is the same test in SQL, for the statements
-// that move an item, so one bound between the look and the move stays.
+// An item bound to the account (#418, the author 17.12.2026: made in a
+// Profession, or worn once by a character or a companion; since #453, the
+// author 18.12.2026: „Zmień to gdzie jest przypisanie przedmiotu do postaci
+// wszędzie na przypisanie do konta”) never leaves the account: no Wymiana,
+// Targowisko or Skrzynia Gildii. It goes through the Skrzynia Konta to the
+// account's other characters, and may still be sold to a merchant, taken
+// apart, thrown away, kept in the Przechowalnia or given to companions.
+// `UNBOUND` is the same test in SQL, for the statements that move an item
+// to another account, so one bound between the look and the move stays.
 export function requireUnbound(...items) {
   if (items.some((item) => item?.bound)) {
-    throw new ApiError(409, 'item_bound', 'Ten przedmiot jest przypisany do postaci i nie może jej opuścić.');
+    throw new ApiError(409, 'item_bound', 'Ten przedmiot jest przypisany do konta i nie może go opuścić.');
   }
 }
 export const UNBOUND = "json_extract(data, '$.bound') IS NULL";
 
 // The statement that puts an item on: in its slot, and bound to the
-// character from then on (#418: „przedmiot z wypraw czy innych skrzyń niech
-// tak samo przypisuje się do postaci po założeniu”).
+// account from then on (#418: „przedmiot z wypraw czy innych skrzyń niech
+// tak samo przypisuje się do postaci po założeniu”, to the account since
+// #453).
 export const WEAR_ITEM = "UPDATE items SET slot = ?, data = json_set(data, '$.bound', json('true')) WHERE id = ? AND character_id = ?";
 
 // The bag's places taken: one an item. Herbs take none since 29.11.2026

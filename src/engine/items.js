@@ -1202,10 +1202,11 @@ export function itemView(item, content, { sellBonus = 0, upgradeCap, materials =
     // Konta: worn from its own level on (src/server/inventory.js).
     ...(item.traded ? { traded: true } : {}),
     ...(item.chest ? { chest: true } : {}),
-    // Bound to its character (#418): made in a Profession, or worn once by
-    // the character or a companion of it. It stays with the character for
-    // good: no Wymiana, Targowisko, Skrzynia Konta or Skrzynia Gildii
-    // (requireUnbound in src/server/characters.js); its card says so.
+    // Bound to the account (#418, since #453 not to the character): made in
+    // a Profession, or worn once by a character or a companion. It stays
+    // with the account for good: no Wymiana, Targowisko or Skrzynia Gildii,
+    // but the Skrzynia Konta (requireUnbound in src/server/characters.js);
+    // its card says so.
     ...(item.bound ? { bound: true } : {}),
     // Raised one rarity step by the Kowal in the Osada, which he does once
     // per item (src/server/forge.js): its card says so, to a buyer on the

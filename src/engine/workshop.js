@@ -412,10 +412,11 @@ function rollCraftUpgrade(level, rng, content) {
 // upgrade it came with (`crafted`) for the scrapper's price and the Stół
 // rozbiórki. An order stopped early keeps the draws of the items it made.
 // `luck`: the Bractwo Kowali's extra chance of one rarity up, kept with the
-// order when it was given (590). A made item is bound to the character that
-// made it (`bound`, #418, the author 17.12.2026: „każdy przedmiot
-// ekwipowalny wytworzony w Profesji będzie przypisany do danej postaci”):
-// it never goes to another, by the Wymiana, the Targowisko or a chest.
+// order when it was given (590). A made item is bound to the account of
+// the character that made it (`bound`, #418, the author 17.12.2026: „każdy
+// przedmiot ekwipowalny wytworzony w Profesji będzie przypisany do danej
+// postaci”, to the account since #453): it never goes to another account,
+// by the Wymiana, the Targowisko or the Skrzynia Gildii.
 /**
  * @param {{ baseId: string, rarityId: string, count: number, level: number, professionLevel: number, met?: string[], seed: string | number, luck?: number }} order
  * @param {Content} content

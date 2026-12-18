@@ -83,11 +83,11 @@ test("a bag item's card puts it in the Skrzynia Konta: the sheet closes and the 
   const button = chestButton();
   assert.ok(button, 'Włóż do Skrzyni Konta');
   // Over the row of "Wyrzuć" and "Załóż", with only the line on binding
-  // between: the amulet binds to the character once put on (#418).
+  // between: the amulet binds to the account once put on (#418, #453).
   const body = dialog.children[0].children;
   const at = (node) => body.findIndex((one) => one === node || one.contains(node));
   assert.equal(at(button) + 2, at(buttonNamed('Wyrzuć')));
-  assert.equal(body[at(button) + 1].textContent, 'Po założeniu przypisze się do postaci: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.');
+  assert.equal(body[at(button) + 1].textContent, 'Po założeniu przypisze się do konta: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii.');
   button.click();
   await settled();
   assert.deepEqual(
@@ -120,15 +120,19 @@ test('no button below the chest\'s level, on a worn item, on a report\'s copy, n
   await settled();
   assert.equal(chestButton(), undefined);
 
-  // Nor on an item bound to the character (#418), whose card says so, with
-  // no "Wystaw na Targowisku" either and no line on binding before „Załóż”.
+});
+
+// An item bound to the account (#418; since #453 not to the character) has
+// the button too, as its card says, but no "Wystaw na Targowisku" and no
+// line on binding before „Załóż”.
+test('an item bound to the account has the button, and its card says where it may go', async () => {
+  state.character = character();
   itemSheet({ ...AMULET, bound: true }, { equipped: false });
   await settled();
-  assert.equal(chestButton(), undefined);
+  assert.ok(chestButton());
   assert.equal(buttonNamed('Wystaw na Targowisku'), undefined);
   assert.ok(buttonNamed('Wyrzuć'));
   const lines = dialog.find((node) => node.tagName === 'LI' || node.tagName === 'P').map((node) => node.textContent);
-  assert.ok(lines.includes('Przypisany do postaci: nie trafi do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.'), lines.join(' | '));
+  assert.ok(lines.includes('Przypisany do konta: nie trafi do Wymiany, na Targowisko ani do Skrzyni Gildii, ale przez Skrzynię Konta przekażesz go innej swojej postaci.'), lines.join(' | '));
   assert.ok(!lines.some((line) => line.startsWith('Po założeniu przypisze się')), lines.join(' | '));
-  assert.equal(sent.filter((one) => one.path === '/api/chest/put').length, 0);
 });

@@ -173,10 +173,10 @@ function goodLines(kind, inChest, own) {
   return [...lines.values()];
 }
 
-// The bag's item a gem is being set in stays in the bag (chestView), and
-// so does one bound to the character (#418).
+// The bag's item a gem is being set in stays in the bag (chestView). One
+// bound to the account goes in like any other (#453).
 const busyItems = (chest) => new Set(chest.setting ?? []);
-const puttable = (chest, item) => !item.bound && !busyItems(chest).has(item.id);
+const puttable = (chest, item) => !busyItems(chest).has(item.id);
 
 // `onBack` leads back to the camp's board.
 export function mountChest(container, onBack) {
@@ -274,7 +274,7 @@ export function mountChest(container, onBack) {
     const putting = marking?.tab === 'items' && marking.put;
     const busy = busyItems(chest);
     const bag = sortBag('items', character.bag);
-    const ready = bag.filter((item) => !busy.has(item.id) && !item.bound);
+    const ready = bag.filter((item) => !busy.has(item.id));
     const used = character.bagUsed ?? character.bag.length;
     const capacity = character.bagCapacity;
     const inChest = h(

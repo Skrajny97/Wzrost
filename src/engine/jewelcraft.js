@@ -228,8 +228,8 @@ export function jewelMaxCount(rarityId, level, content) {
 // each came out and, if so, the item, of the gem's rarity at the order's
 // level (the character's, or one chosen lower, 13.12.2026), with affixes
 // named by the creatures met. An order stopped early keeps the draws of
-// the jewels it made. A made jewel is bound to the character that made it,
-// as the Warsztat's items (`bound`, #418, craftItems in workshop.js).
+// the jewels it made. A made jewel is bound to the account, as the
+// Warsztat's items (`bound`, #418, #453, craftItems in workshop.js).
 /**
  * @param {{ baseId: string, rarityId: string, count: number, level: number, professionLevel: number, met?: string[], seed: string, luck?: number }} order
  * @param {Content} content

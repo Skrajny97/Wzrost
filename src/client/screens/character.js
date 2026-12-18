@@ -1854,13 +1854,12 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   // Into the Skrzynia Konta from the item's card (a player through the
   // author, 9.12.2026: „przydałby się przycisk włóż do skrzyni jak wejdziesz
   // w przedmiot”): an item in the bag, once the chest opens to the
-  // character (its level, `chestLevel`), as its own "Włóż" (chest.js).
-  // Not one bound to the character (#418).
+  // character (its level, `chestLevel`), as its own "Włóż" (chest.js),
+  // one bound to the account too (#453).
   const toChest =
     chest &&
     !equipped &&
     inBag(item) &&
-    !item.bound &&
     character.level >= (state.content.chestLevel ?? Infinity) &&
     h('button', {
       type: 'button',
@@ -1985,7 +1984,7 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       // Put up at the Targowisko, as its own "Wystaw" takes the bag's items
       // (bagListing in market.js; a player's proposal, 27.11.2026): only an
       // item in the bag, not one worn or a report's copy, nor one bound to
-      // the character (#418).
+      // the account (#418, #453).
       !equipped && inBag(item) && !item.bound && bagListing({ kind: 'item', itemId: item.id, name: itemTitle(item), count: 1, scrap: item.price }),
       toChest,
       // An item of a saved set comes off onto the Zbrojownia's rack, not
@@ -1998,15 +1997,15 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
         !high &&
         worn?.inSet &&
         h('p', { class: 'muted', text: t('„{item}” należy do zapisanego zestawu: po zamianie wróci na stojak w Zbrojowni, a nie do plecaka.', { item: worn.name }) }),
-      // Put on, an item binds to the character (#418): so it says before
-      // „Załóż”, of one the character can wear now.
+      // Put on, an item binds to the account (#418, #453): so it says
+      // before „Załóż”, of one the character can wear now.
       !equipped &&
         inBag(item) &&
         !item.bound &&
         usable &&
         !early &&
         !high &&
-        h('p', { class: 'muted', text: t('Po założeniu przypisze się do postaci: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.') }),
+        h('p', { class: 'muted', text: t('Po założeniu przypisze się do konta: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii.') }),
       h(
         'div',
         { class: 'sheet-actions' },
@@ -2920,7 +2919,7 @@ export function requirementLines(item) {
     // Raised by the Kowal, once per item (the author, 12.11.2026).
     item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
     // Bound to its character (#418): made in a Profession or worn once.
-    item.bound && h('li', { class: 'item-classes', text: t('Przypisany do postaci: nie trafi do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii.') }),
+    item.bound && h('li', { class: 'item-classes', text: t('Przypisany do konta: nie trafi do Wymiany, na Targowisko ani do Skrzyni Gildii, ale przez Skrzynię Konta przekażesz go innej swojej postaci.') }),
   ];
 }
 

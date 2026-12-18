@@ -2492,6 +2492,10 @@
     "0.8.5": {
       "title": "Version 0.8.5",
       "body": "- Once you unlock the Labyrinth (character level 30), the narrator also gives daily and weekly Labyrinth quests: win a few fights in it or complete one of its levels. They are easy: 3 fights or 1 level a day.\n- Only the fights and levels that give you rewards count, so after you start the Labyrinth again, the rooms before the place of your defeat do not count. Once today’s Labyrinth is over, a reroll will not give you a Labyrinth quest for today.\n- “Go” on a Labyrinth quest takes you straight to it, in the Trial Hall."
+    },
+    "0.8.6": {
+      "title": "Version 0.8.6",
+      "body": "- Tower gold keeps growing past floor 451: every higher floor gives more gold, even though the creatures stay at level 500. No floor gives less gold than the floor below it either.\n- Items are now bound to the account, not to the character: you can pass them to another of your characters through the Account Chest. They still can't go to a Trade, the Marketplace or the Guild Chest.\n- In the Professions, in Crafting, “What you can make” has a “Class” list: pick, say, the Mage and you'll see only the patterns for it.\n- The quest “Defeat … creatures in total” has its own picture."
     }
   }
 }

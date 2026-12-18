@@ -182,12 +182,12 @@ describe('Skrzynia Gildii', () => {
   // An item bound to the character (#418, item-binding.test.js): made in
   // the Warsztat or the Szlifiernia, or put on once, it never goes in, and
   // stays in the bag with all it had.
-  test('an item bound to the character stays out', async () => {
+  test('an item bound to the account stays out', async () => {
     const bound = await inBag('Mistrz', amulet(10, { bound: true }));
     const refused = await put('mistrz', bound);
     assert.deepEqual(
       [refused.status, refused.data.error.code, refused.data.error.message],
-      [409, 'item_bound', 'Ten przedmiot jest przypisany do postaci i nie może jej opuścić.'],
+      [409, 'item_bound', 'Ten przedmiot jest przypisany do konta i nie może go opuścić.'],
     );
     assert.equal((await view('mistrz')).count, 0);
     assert.deepEqual(await bag('Mistrz'), [{ ...amulet(10, { bound: true }), made: 1234 }]);

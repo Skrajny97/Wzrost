@@ -241,7 +241,7 @@ export function trackerMaterials(character, companions, content) {
 // The gear a candidate comes with (question 108 B for the start; the
 // player's items later): a common weapon of its class and the class's body
 // armour, both at its level (its character's, 1287 B), bound to the
-// character as all a companion wears (#418).
+// account as all a companion wears (#418, #453).
 /**
  * @param {string} classId
  * @param {number} level
@@ -952,8 +952,8 @@ export function companionBetterSlots(companion, items, owner, content, verdicts 
 
 // The companion wearing `item` (marked as given) in its slot, and what it
 // wore there, which goes back to the bag (`off`). Worn by a companion of
-// the character, the item is bound to the character as when it wears it
-// itself (`bound`, #418).
+// the character, the item is bound to the account as when the character
+// wears it itself (`bound`, #418, #453).
 /**
  * @param {Companion} companion
  * @param {Item} item

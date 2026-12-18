@@ -406,8 +406,8 @@ function knownGood(kind, key) {
 // author: "Niech przy wyborze czegoś do wystawienia na licytacji pokazuje za
 // ile dany przedmiot idzie u złomiarza"); and its cards of Talia Systemu
 // (`cards`, ownedCards in card-goods.js), each with whether a match running
-// now holds it (`busy`). An item bound to the character (#418) never goes
-// up, so it is not on the list.
+// now holds it (`busy`). An item bound to the account (#418, #453) never
+// goes up, so it is not on the list.
 function sellable(player, now, cards = []) {
   const { row } = player;
   const sellBonus = campBonus(campLevels(player.buildings, now, content()), 'sellPrice', content());
@@ -761,7 +761,7 @@ export async function listOffer(context) {
   const item = kind === 'item' ? player.items.find((one) => one.id === Number(body.itemId) && !one.equippedSlot) : null;
   requireOffRack(player, item);
   requireNotInSetting(player, item);
-  // An item bound to the character is not for sale to others (#418).
+  // An item bound to the account is not for sale to others (#418, #453).
   requireUnbound(item);
   const column = COLUMNS[kind];
   const key = typeof body.key === 'string' ? body.key : null;
