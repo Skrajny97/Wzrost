@@ -1,0 +1,14 @@
+{
+  "id": "arena-teams",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a tall crimson war banner on a wooden pole planted in the trampled sand of a round village fighting arena at dusk, three different weapons leaning against its pole: a sword, a hunting bow and a wooden staff with a small glowing blue crystal, three round wooden shields of different colours side by side at its foot, a low fence of sharpened wooden stakes and burning torches behind, dark forest trees in the background, the banner with the weapons in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of teal greens, browns and sand with crimson and gold accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/arena.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

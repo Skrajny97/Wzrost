@@ -1,0 +1,14 @@
+{
+  "id": "arena-fights",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, two crossed swords stuck point-down in the trampled sand of a round village fighting arena at dusk, a round wooden shield with an iron boss leaning against them, a low fence of sharpened wooden stakes behind, two burning torches on tall poles with a warm glow, dark forest trees and a red banner with crossed swords in the background, the crossed swords in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of teal greens, browns and sand with crimson and gold accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/arena.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

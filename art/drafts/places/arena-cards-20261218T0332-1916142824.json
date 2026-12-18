@@ -1,0 +1,14 @@
+{
+  "id": "arena-cards",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a card duel on a flat grey stone slab standing in the trampled sand of a round village fighting arena at dusk, seen from slightly above, two rows of fantasy playing cards with small monster pictures in ornate golden frames facing each other across the slab, a burning torch on a tall pole beside it with a warm glow, a low fence of sharpened wooden stakes and dark forest trees behind, the cards in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of teal greens, browns and sand with crimson and gold accents, no text, no border, no people, no animals",
+  "style": "src/client/art/places/arena.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
