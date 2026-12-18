@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-cleric-female-miracle-worker",
+  "tool": "pixellab generate-image-v2",
+  "description": "the older woman of the reference picture riding: the same face, the same white kerchief, the same golden halo behind her head, the same long white linen robe with a rope belt, the same golden olive mantle over the shoulders, a brown sandal, nothing in the hands but the reins, no staff; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole sandalled foot at the bottom with the toes pointing right; the robe falling over the upper leg but the lower leg and the sandal showing below it; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second sandal and no second foot; the whole figure from the top of the head to the sole of the sandal inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/cleric-female-miracle-worker.png",
+      "usage": "the character's look: this same older woman, her face, white kerchief, halo, white robe, olive mantle and colours, drawn the same way; not her standing pose and not the staff in her hand"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08144593209690518
+  },
+  "images": 4
+}

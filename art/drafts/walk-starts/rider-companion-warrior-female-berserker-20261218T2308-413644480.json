@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-warrior-female-berserker",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman warrior of the reference picture riding: the same face with red war paint across the eyes, the same bear skull worn as a helmet with the brown bear pelt hanging down her back, the same fur-trimmed dark leather breastplate, bare arms with red war paint and iron arm rings, the same heavy fur kilt with a wide studded belt, dark trousers, a fur-wrapped boot, nothing in the hands but the reins, no axes; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/warrior-female-berserker.png",
+      "usage": "the character's look: this same young woman, her face, war paint, bear skull and pelt, leather breastplate, arm rings, fur kilt and colours, drawn the same way; not her standing pose and not the axes in her hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08149455104933845
+  },
+  "images": 4
+}
