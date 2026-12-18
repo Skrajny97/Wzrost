@@ -32,16 +32,18 @@ export const goldPrice = (gold) => [goldArt(12), formatNumber(gold)];
 
 // The tiles of a shop's goods and, under them, the good open or a hint to
 // tap one. `how` tells of a good: its `key`, its picture (`art`, 32 px), its
-// rarity's `color` for the frame, its `price` under the tile, whether it is
-// `out` (sold out today, owned: the tile dims), the words of its tile for a
-// screen reader (`label`) and its `panel` when open.
-export function shopTiles(shop, goods, { key, art, color = () => null, price, out = () => false, label, panel, hint = t('Stuknij towar, żeby zobaczyć, co to jest, i go kupić.') }) {
+// rarity's `color` for the frame, its `price` under the tile (or its
+// `caption`, its name, where the tiles are the character's own goods, as
+// the Targowisko's "Wystaw", #462), whether it is `out` (sold out today,
+// owned: the tile dims), the words of its tile for a screen reader
+// (`label`) and its `panel` when open.
+export function shopTiles(shop, goods, { key, art, color = () => null, price = () => null, caption = null, out = () => false, label, panel, hint = t('Stuknij towar, żeby zobaczyć, co to jest, i go kupić.') }) {
   const box = h('div', { class: 'shop-tiles-box', 'data-shop': shop });
   function draw(glide = false) {
     const open = picks.get(shop)?.key ?? null;
     const picked = goods.find((good) => key(good) === open) ?? null;
     const part = picked ? panel(picked) : h('p', { class: 'store-hint', text: hint });
-    fill(box, h('ul', { class: 'shop-tiles' }, goods.map((good) => tile(good, good === picked))), part);
+    fill(box, h('ul', { class: caption ? 'shop-tiles shop-tiles--named' : 'shop-tiles' }, goods.map((good) => tile(good, good === picked))), part);
     // A good opened low on the screen comes up into sight.
     if (glide && picked) glideIntoSight(part);
   }
@@ -49,7 +51,7 @@ export function shopTiles(shop, goods, { key, art, color = () => null, price, ou
     const rarity = color(good);
     return h(
       'li',
-      { class: 'shop-tile' },
+      { class: caption ? 'shop-tile shop-tile--named' : 'shop-tile' },
       h(
         'button',
         {
@@ -66,7 +68,7 @@ export function shopTiles(shop, goods, { key, art, color = () => null, price, ou
         },
         art(good),
       ),
-      h('span', { class: 'shop-tile-price', 'aria-hidden': 'true' }, price(good)),
+      caption ? h('span', { class: 'shop-tile-name', 'aria-hidden': 'true', text: caption(good) }) : h('span', { class: 'shop-tile-price', 'aria-hidden': 'true' }, price(good)),
     );
   }
   draw();

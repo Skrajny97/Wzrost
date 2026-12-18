@@ -92,7 +92,7 @@ describe("the Arena drużynowa's rules", () => {
     assert.deepEqual(alone.fight.enemies.map((unit) => unit.name), ['Bolek']);
   });
 
-  test('everyone fights at its HP times the tempo of the two characters, the companions at their characters\' levels, without potions', () => {
+  test('everyone fights with the HP of its card, every blow weaker by the tempo of the two characters (#469), the companions at their characters\' levels, without potions', () => {
     const attacker = team('cleric', 40, 'Ala');
     const defender = team('shadow', 60, 'Bolek', 1);
     const battle = teamBattle({ attacker, defender, seed: 'hp' }, content);
@@ -104,7 +104,7 @@ describe("the Arena drużynowa's rules", () => {
       [battle.fight.enemies[1], defender.companions[0], defender.character],
     ]) {
       const card = companionCombatant(companion, { level: owner.level, classLevel: owner.classLevel }, content);
-      assert.equal(view.maxHp, Math.round(card.maxHp * tempo));
+      assert.equal(view.maxHp, card.maxHp);
       assert.equal(view.hp, view.maxHp);
     }
     assert.ok(battle.fight.events.every((event) => event.kind !== 'potion'));

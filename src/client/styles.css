@@ -6231,7 +6231,7 @@ summary {
   min-width: 0;
 }
 .salvage-rarities-label {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 14px;
 }
 .salvage-rarity {
@@ -6694,25 +6694,6 @@ a.camp-level-button {
 /* The Warownia's board: two bands of the courtyard more for its buildings. */
 .camp-board--fortress {
   aspect-ratio: 360 / 827;
-}
-
-/* On a computer the Warownia's board stands in two parts side by side
-   (screens/camp.js, camp-art.js: FORTRESS_HALVES), each part as wide as the
-   room allows for the taller of them, from the screen's height. */
-.camp-board-split {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  width: 100%;
-  max-width: min(1120px, max(576px, var(--split-fit, 1120px)));
-  margin: 0 auto;
-}
-
-:root[data-layout='desktop'] .camp-board-split > .camp-board {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: none;
-  margin: 0;
 }
 
 .camp-board-art {
@@ -8151,6 +8132,38 @@ a.camp-level-button {
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
+}
+
+/* The character's own goods as tiles with their names under them (the
+   Targowisko's "Wystaw", #462): a tile as wide as a short name, a long one
+   on up to three lines, cut with an ellipsis; its whole name stands in the
+   card a tap opens. Three in a row on the narrowest phone, the columns in
+   the middle of the sheet (#464; the author, 18.12.2026: „to co zaznaczone
+   powinno być wyśrodkowane”), the last row as full as it comes. */
+.shop-tiles--named {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 76px);
+  justify-content: center;
+}
+
+.shop-tile--named {
+  width: 76px;
+  align-content: start;
+}
+
+.shop-tile-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  max-width: 100%;
+  color: var(--text);
+  font-size: 11.5px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 /* The part open under the tiles: its name, price and counts, the slider
@@ -11171,6 +11184,43 @@ a.camp-level-button {
   color: var(--text);
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+/* A character's numbers on its card, for everyone (#473): a row for each,
+   its name and its number, and under them, small, what it comes from. */
+.profile-stats-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.profile-stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-stat dt {
+  min-width: 0;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.profile-stat dd {
+  margin: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.profile-stat dd.profile-stat-from {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: left;
 }
 
 .profile-items,
@@ -21889,7 +21939,7 @@ button.tcard-slot {
 
 .guild-exchange-group-title {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 13px;
   letter-spacing: 0.04em;
   text-transform: uppercase;

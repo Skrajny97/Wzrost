@@ -278,13 +278,14 @@ describe('the second forms in the Arena (992 A, 1271 B)', () => {
     for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= (summoners.has(id) ? 0.01 : 0.05) && share <= 0.95, `${id} wins ${share}`);
   });
 
-  test('no form has a strength of its own in duels: a duelist strikes as on an exploration, its HP grown by the duel\'s tempo alone', () => {
+  test('no form has a strength of its own in duels: a duelist strikes as on an exploration, with the HP on its card, every blow weaker by the duel\'s tempo alone', () => {
     for (const form of content.evolutions) {
       for (const key of ['duelPower', 'duelHp', 'duelSummonPower']) assert.equal(form[key], undefined, `${form.id} ${key}`);
     }
     // The Wielki Inkwizytor struck twice as hard in duels until 1271 B, the
-    // Pogromca Demonów 1.2 times, and the Bastion had 80% of the HP. Since
-    // 1495 A (8.12.2026) the duel's tempo grows both sides' HP alike.
+    // Pogromca Demonów 1.2 times, and the Bastion had 80% of the HP. From
+    // 1495 A (8.12.2026) the duel's tempo grew both sides' HP alike; since
+    // #469 it makes both sides' blows weaker alike.
     const tempo = duelTempo(100, 100, content);
     const { character, equipped } = typicalCharacter('cleric', 100, content);
     const warrior = typicalCharacter('warrior', 100, content);
@@ -297,7 +298,8 @@ describe('the second forms in the Arena (992 A, 1271 B)', () => {
       const duel = duelist(fighter, 'a0', 'ally', tempo, content);
       assert.equal(duel.damageScale, plain.damageScale, fighter.name);
       assert.deepEqual([duel.armor, duel.magicResist], [plain.armor, plain.magicResist], fighter.name);
-      assert.equal(duel.maxHp, Math.round(plain.maxHp * tempo), fighter.name);
+      assert.equal(duel.maxHp, plain.maxHp, fighter.name);
+      assert.equal(duel.blow, 1 / tempo, fighter.name);
     }
   });
 });

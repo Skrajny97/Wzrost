@@ -126,11 +126,12 @@ describe('the challenge in the engine', () => {
 describe('the Piekielna wyprawa in the engine', () => {
   const hell = challenge.hell;
 
-  test('its numbers are the author\'s: twice the Trudna\'s creatures, its XP, half as much gold again and half as much loot again', () => {
+  test('its numbers are the author\'s: twice the Trudna\'s creatures, half as much XP and gold again and half as much loot again', () => {
     close(hell.damage, 2 * challenge.hard.damage);
     close(hell.hp, 2 * challenge.hard.hp);
-    // No more XP than the Trudna gives: the high levels come fast enough.
-    close(hell.xp, challenge.hard.xp);
+    // Half as much XP again as the Trudna since 0.8.13 (#466): with the
+    // Trudna's own XP its longer fights and faints gave less XP an hour.
+    close(1 + hell.xp, 1.5 * (1 + challenge.hard.xp));
     close(1 + hell.gold, 1.5 * (1 + challenge.hard.gold));
     close(1 + hell.drop, 1.5);
   });

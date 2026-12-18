@@ -39,7 +39,7 @@ import { powerBox, simpleMode } from '../power.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 import { call, serverNow, state } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from '../ui.js';
-import { bareCompare, bareOf, bareTitle, classFits, classLines, compareTable, gemFold, itemSummary, itemTitleParts, levelLocked, levelLockText, propertyLines, starsLine } from './character.js';
+import { bareCompare, bareOf, bareTitle, classFits, classLines, compareTable, gemFold, itemSummary, itemTitleParts, levelLocked, levelLockText, propertyLines, starsLine, upgradeBadge } from './character.js';
 
 // The tabs and the names of kinds and reasons below are Polish, shown
 // through t(). The Rejestr of the character's trade (the author,
@@ -69,7 +69,11 @@ const KIND_NAMES = { herb: 'zioło', potion: 'mikstura', material: 'materiał', 
 // crops and dishes on the Targowisko too).
 const PANTRY_KINDS = { fish: 'ryba', crop: 'plon', dish: 'potrawa' };
 // The same kinds as the filters name them, in their order.
-const KIND_GROUPS = { herb: 'Zioła', potion: 'Mikstury', material: 'Materiały', part: 'Części', mineral: 'Minerały', scroll: 'Zwoje', pantry: 'Spiżarnia' };
+// The Spiżarnia's goods put up as two (#462; the author, 18.12.2026:
+// „Spiżarnia nie razem a potrawy oddzielone od składników”): the dishes,
+// and the fish and crops they are cooked from; the offers' search keeps
+// them together, as the server counts them.
+const KIND_GROUPS = { herb: 'Zioła', potion: 'Mikstury', material: 'Materiały', part: 'Części', mineral: 'Minerały', scroll: 'Zwoje', pantry: 'Spiżarnia', dish: 'Potrawy', ingredient: 'Składniki' };
 // The kinds of goods as tabs of their own under "Wszystko", items first (a
 // player's remark, 11.11.2026: "osobne zakładki na mikstury, zioła i
 // materiały"), each with what it holds when it holds nothing.
@@ -135,7 +139,7 @@ const cardKinds = () => (cards ? [{ id: 'card', name: cardWord('marketTab'), non
 const CARD_WORDS = { card: 'kind', 'effect-card': 'effectKind' };
 const kindName = (kind) => (KIND_NAMES[kind] ? t(KIND_NAMES[kind]) : CARD_WORDS[kind] ? cardWord(CARD_WORDS[kind]) : null);
 // A good's category among the goods to put up: an effect card's the cards'.
-const sellCategory = (goods) => (goods.kind === 'effect-card' ? 'card' : goodsCategory(goods));
+const sellCategory = (goods) => (goods.kind === 'effect-card' ? 'card' : goods.kind === 'pantry' ? (goods.group === 'dish' ? 'dish' : 'ingredient') : goodsCategory(goods));
 // What a stack is: its kind, or what a good of the Spiżarnia is.
 const goodsKind = (goods) => (goods.kind === 'pantry' ? t(PANTRY_KINDS[goods.group] ?? 'Spiżarnia') : kindName(goods.kind));
 const rarityOf = (id) => state.content?.rarities?.find((rarity) => rarity.id === id);
@@ -1043,55 +1047,62 @@ export function mountMarket(holder) {
 
   // "Wystaw": the goods first, then the count and the prices (priceSheet).
   const listed = (button, body) => act(button, '/api/market/list', body, t('Wystawione na Targowisku.'));
+  // The goods to put up as tiles (#462; the author, 18.12.2026:
+  // „Wystawiając przedmioty na Targowisku też powinny być ikonami
+  // wyświetlane z samymi nazwami, żeby nie trzeba było tyle scrollować”):
+  // each its picture in its rarity's frame, a stack's count in its corner
+  // and an item's upgrade, as in the bag, and its name under it. A tap
+  // opens under the tiles its whole card (an item's with the comparisons
+  // with what is worn, 13.11.2026; a stack's description, 18.11.2026), what
+  // the scrapper or the innkeeper pays, the average price and "Wybierz",
+  // which goes on to the count and the prices.
   function listSheet() {
     const { items, stacks } = market.sellable;
-    const choose = (goods) => h('button', { type: 'button', class: 'button button--world button--small', text: t('Wybierz'), onClick: () => priceSheet(goods, market, { send: listed, opened }) });
+    const choose = (goods) => h('button', { type: 'button', class: 'button button--system', 'data-shop-go': 'market-sell', text: t('Wybierz'), onClick: () => priceSheet(goods, market, { send: listed, opened }) });
     // The bag's items as goods, so that the filters sort them with the stacks.
     const goods = [...items.map((item) => ({ kind: 'item', item })), ...stacks];
-    const picks = (shown) => {
-      const bag = shown.filter((one) => one.kind === 'item');
-      const others = shown.filter((one) => one.kind !== 'item');
-      return [
-        bag.length > 0 &&
-          h(
-            'ul',
-            { class: 'market-picks' },
-            // An item's whole card unfolds under a tap, with the comparison
-            // to the one worn (a player's remark passed on by the author,
-            // 13.11.2026: only the name, level and Tier told items apart);
-            // what the scrapper pays stays under its name.
-            bag.map(({ item }) =>
-              h(
-                'li',
-                { class: 'market-pick market-pick--item' },
-                itemEntry({ ...item, price: undefined }, `sell:${item.id}`, opened, { notes: false, under: scrapText(item.price), power: bagPower(item.id) }),
-                choose({ kind: 'item', itemId: item.id, name: item.name, count: 1, scrap: item.price }),
-              ),
-            ),
-          ),
-        // A stack's card unfolds under a tap as an item's does (the author,
-        // 18.11.2026: „Przy wystawianiu czegoś na Targowisku niech da się
-        // kliknąć ikonkę danego przedmiotu i niech wyświetla się pełny
-        // opis”): its description, what it gives and what it fetches.
-        others.length > 0 &&
-          h(
-            'ul',
-            { class: 'market-picks' },
-            others.map((stack) =>
-              h(
-                'li',
-                { class: 'market-pick market-pick--item' },
-                stackEntry(stack, `sell:${stack.kind}:${stack.key}`, opened, {
-                  under: stack.busy ? cardWord('busy') : [scrapText(stack.scrap, true, stack.kind === 'pantry'), averageText(stack)],
-                }),
-                stack.busy
-                  ? h('button', { type: 'button', class: 'button button--world button--small', text: t('Wybierz'), 'aria-disabled': 'true', onClick: () => toast(cardWord('inMatch')) })
-                  : choose(stack),
-              ),
-            ),
-          ),
-      ];
-    };
+    const nameOf = (one) => (one.kind === 'item' ? one.item.name : one.name);
+    const itemArt = (item) => itemSprite(item) ?? icon(itemIcon(item), { size: 32 });
+    const head = (art, tint, title, meta) => h('div', { class: 'item-head' }, h('span', { class: 'item-art', vars: tint }, art), h('div', {}, h('h3', { class: 'item-title', vars: tint }, title), h('p', { class: 'item-meta', text: meta })));
+    const lines = (texts) => [texts].flat().filter(Boolean).map((text) => h('p', { class: 'muted market-scrap', text }));
+    function panel(one) {
+      if (one.kind === 'item') {
+        const { item } = one;
+        const tint = { '--rarity': item.color };
+        return h(
+          'div',
+          { class: 'shop-pick', 'data-shop-panel': 'market-sell' },
+          head(itemArt(item), tint, itemTitleParts(item), [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier].filter(Boolean).join(' · ')),
+          itemEntry({ ...item, price: undefined }, `sell:${item.id}`, opened, { notes: false, power: bagPower(item.id), fold: false }),
+          lines(scrapText(item.price)),
+          choose({ kind: 'item', itemId: item.id, name: item.name, count: 1, scrap: item.price }),
+        );
+      }
+      const rarity = rarityOf(one.rarity);
+      return h(
+        'div',
+        { class: 'shop-pick', 'data-shop-panel': 'market-sell' },
+        head(stackArt(one, 32), rarity ? { '--rarity': rarity.color } : {}, one.name, goodsMeta(one)),
+        goodsFacts(one),
+        // goodsFacts tells already what the scrapper or the innkeeper pays,
+        // but of a card.
+        one.busy ? lines(cardWord('busy')) : lines([isCardKind(one.kind) && scrapText(one.scrap, true, false), averageText(one)]),
+        one.busy
+          ? h('button', { type: 'button', class: 'button button--system', text: t('Wybierz'), 'aria-disabled': 'true', onClick: () => toast(cardWord('inMatch')) })
+          : choose(one),
+      );
+    }
+    const picks = (shown) =>
+      shopTiles('market-sell', shown, {
+        key: (one) => (one.kind === 'item' ? `item:${one.item.id}` : `${one.kind}:${one.key}`),
+        art: (one) => (one.kind === 'item' ? [itemArt(one.item), upgradeBadge(one.item)] : [stackArt(one, 32), one.count > 1 && h('span', { class: 'slot-level', text: formatNumber(one.count) })]),
+        color: (one) => (one.kind === 'item' ? one.item.color : (rarityOf(one.rarity)?.color ?? null)),
+        caption: nameOf,
+        out: (one) => Boolean(one.busy),
+        label: (one) => (one.kind === 'item' || one.count <= 1 ? nameOf(one) : `${nameOf(one)}, ${formatNumber(one.count)}`),
+        panel,
+        hint: t('Stuknij przedmiot, żeby zobaczyć jego opis i go wystawić.'),
+      });
     openSheet(
       h('h2', { class: 'sheet-title', text: t('Wystaw na Targowisku') }),
       h('p', { class: 'sheet-text', text: listingText(market) }),

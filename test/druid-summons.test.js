@@ -354,27 +354,34 @@ describe('the Druid line in duels', () => {
       assert.equal(duel.damageScale, plain.damageScale, character.evolution);
       assert.equal(combatantView(duel, level, content).damage, combatantView(plain, level, content).damage);
       assert.equal(duel.summonScale, undefined);
-      assert.equal(duel.realHp, plain.maxHp);
+      // The HP on its card, every blow weaker by the duel's tempo (#469).
+      assert.equal(duel.maxHp, plain.maxHp);
+      assert.equal(duel.blow, 1 / duelTempo(level, level, content));
       // Its summons strike in a duel.
       const result = arenaDuel({ attacker: { character, equipped, name: 'Druid' }, defender: { ...playerOf('realistic', 'warrior', level, content, 1), name: 'Rywal' }, seed: `druid-power:${level}` }, content);
       assert.ok(result.fight.events.some((event) => event.actor === 'a0' && ['hit', 'crit'].includes(event.kind) && content.skillsById[event.skill]?.kind === 'summon'));
     }
   });
 
-  test('in a duel its summons take 75% of the HP on the Druid\'s card on top of their share of the mana, as on an exploration (1495 A)', () => {
+  test('in a duel its summons take 75% of the HP on the Druid\'s card on top of their share of the mana, as on an exploration, less by as much as every blow of the duel (1495 A, #469)', () => {
     const { character, equipped } = druidAt(100);
-    // The duel's HP (its tempo) and the HP on the card.
-    const [duel, even] = [duelTempo(100, 100, content), 1].map((tempo) => duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', tempo, content));
+    // In the duel (its tempo, every blow weaker, #469) and without a tempo.
+    const tempo = duelTempo(100, 100, content);
+    const [duel, even] = [tempo, 1].map((one) => duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', one, content));
     const summonHp = (unit) => {
       const rival = { ...monsterCombatant({ monsterId: 'boar', level: 98, id: 'e0' }, content), hp: 1e6, maxHp: 1e6 };
       const result = simulateFight({ allies: [unit], enemies: [rival], rng: createRng('druid-duel-summon'), content, record: true, maxActions: 20 });
       return result.events.find((event) => event.kind === 'summon' && event.state === 'up' && event.skill === 'ent-summon').summonHp;
     };
     const share = duel.skills.find((one) => one.id === 'ent-summon').params.hp;
-    // Not the duel's grown HP.
-    assert.equal(summonHp(duel), Math.max(1, Math.round(duel.maxMana * share * 1.3 + duel.realHp * 0.75)));
-    assert.equal(summonHp(duel), summonHp(even));
-    assert.ok(duel.maxHp > 2.5 * duel.realHp);
+    // The HP on the card on both sides of a duel (#469).
+    assert.equal(duel.maxHp, even.maxHp);
+    assert.equal(summonHp(even), Math.max(1, Math.round(even.maxMana * share * 1.3 + even.maxHp * 0.75)));
+    // In the duel less by as much as every blow, so that a summon takes as
+    // many blows as anywhere.
+    assert.equal(duel.blow, 1 / tempo);
+    assert.equal(summonHp(duel), Math.max(1, Math.round((duel.maxMana * share * 1.3 + duel.maxHp * 0.75) * duel.blow)));
+    assert.ok(tempo > 2.5);
   });
 
   test('no one-sided burst: at levels 90 and 130 a Druid\'s biggest blow takes under a third of a rival\'s duel HP and it never kills in fewer than four of its moves, with its points in Intelekt or in Mądrość too', () => {

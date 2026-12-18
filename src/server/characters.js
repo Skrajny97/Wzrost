@@ -2489,6 +2489,30 @@ export async function getCharacter(context) {
   return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting });
 }
 
+// A character's numbers as everyone may see them on its card (#473; the
+// author, 18.12.2026, of a rival on the Arena whose armour came from its
+// professions: „daj graczom wgląd na Arenie w statystyki przeciwnika”): its
+// combat values as its own Statystyki and Parametry dodatkowe show them,
+// the armour with what it comes from, and the eight stats with their points
+// from the class, the character's points, the professions, the gear and the
+// Rdzeń.
+const profileStats = (/** @type {any} */ view) => {
+  const { combat } = view;
+  const { armor, magicResist, dodge, crit, speed } = combat.extra;
+  return {
+    maxHp: combat.maxHp,
+    maxMana: combat.maxMana,
+    damage: combat.damage,
+    damageKind: combat.damageKind,
+    armor: { total: armor.total, equipment: armor.equipment, endurance: armor.endurance, trait: armor.trait, core: armor.core },
+    magicResist: magicResist.total,
+    dodge: dodge.chance,
+    crit: crit.chance,
+    speed,
+    attributes: view.stats.map((/** @type {any} */ stat) => ({ id: stat.id, name: stat.name, total: stat.total, sources: stat.sources })),
+  };
+};
+
 // GET /api/profile/:name: another player's character as everyone may see
 // it, from a tap on its name in the chat: its look, levels, what it wears
 // and the skills it has learned, with its account's role in the chat and
@@ -2609,6 +2633,8 @@ export async function characterProfile(context) {
       // „Zagraj w karty” (908.1): a live card match, while its player is in
       // the game now (card-duel.js); never with one's own characters.
       cardDuel: !mine && duelOpen(found, context.now),
+      // Its numbers, for everyone (#473, profileStats).
+      stats: profileStats(view),
       // The Rdzeń once open, with the gem set in it (the author, 10.12.2026:
       // „Na karcie postaci nie pokazuje się teraz kamień oprawiony w Rdzeń a
       // powinien”), in its slot's place.

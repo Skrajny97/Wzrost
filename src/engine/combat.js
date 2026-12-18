@@ -143,9 +143,9 @@
 // The Arena through its mechanics (1271 B) adds a verdict that strikes a
 // lone foe at any HP (`loneAny`), a cloud's stronger blow at a lone foe
 // (`single`, as a sweep's) and summons whose Wisdom bonus is HP only (a
-// trait's `wisdomPower` false); in a players' duel every summon's HP counts
-// from the HP on the summoner's card (`realHp`, 1495 A), and what a shield
-// took counts as dealt (`dealt`, the duel's judge).
+// trait's `wisdomPower` false); in a players' duel every blow hits weaker
+// (a unit's `blow`, #469), and what a shield took counts as dealt (`dealt`,
+// the duel's judge).
 //
 // Samotność (2.12.2026) adds a Kleryk form's trait `alone`: more damage to
 // creatures for a form that starts the fight with nobody on its side, but
@@ -361,15 +361,16 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 // summons of the forms up to that stage (1711 A, 12.12.2026: the blows and
 // poison of the summons of the forms of stages 1–3 at 70%, their HP whole;
 // the forms of stages 4 and 5 untouched until they fight on the Arena).
-// Everything a unit heals, shields or rises with counts from the HP it has
-// in this fight (`maxHp`): in the players' duels, which go `tempo` times
-// slower (duelist in pvp-arena.js), from that grown HP too (#414, the
-// author, 16.12.2026: „te Umiejetności powinny sie skalowac wraz ze
-// skalowanym HP”; 1495 A counted them from the HP on the card, so that a
-// heal over 100% of it was needed on the Arena and lost everywhere else).
-// A summon's HP alone stays a share of the HP on the summoner's card there
-// (`realHp`, 1271 B), so that it takes as many blows as anywhere else.
-const realHp = (/** @type {any} */ unit) => unit.realHp ?? unit.maxHp;
+// Everything a unit heals, shields or rises with counts from its HP (#414).
+// A unit's `blow` (#469, the author, 18.12.2026: „tak żeby wszystkie ciosy
+// biły troche słabiej”): the share of each of its blows, poisons and spells,
+// and its summons', in a players' duel, which goes `tempo` times slower so
+// (duelist in pvp-arena.js), each fighter with the HP of its card. What
+// counts in blows rather than in HP shrinks with them: its mana shield's
+// points and its summons' HP, so that a summon takes as many blows as
+// anywhere else (1271 B) and a duel goes as it went when the duelists' HP
+// grew `tempo` times instead (1495 A to #469).
+const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
 
 /**
  * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null, solo?: number, summonHp?: number, summonPower?: number, summonStages?: number } | null }} fight
@@ -386,6 +387,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const stage = summoner.formStage ?? (summoner.evolution ? (content.evolutionsById[summoner.evolution]?.stage ?? 1) : 1);
     return stage <= (duel.summonStages ?? Infinity) ? duel.summonPower : 1;
   };
+  // The share of a summoner's summons' HP in a players' duel: the rules'
+  // (`duel.summonHp`) and as much less as its blows (`blow`, #469).
+  const summonHpShare = (/** @type {any} */ summoner) => (duel?.summonHp ?? 1) * duelBlow(summoner);
   const tuning = balance.combat;
   const actionLimit = maxActions ?? tuning.maxActions;
   const texts = content.texts;
@@ -428,6 +432,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   /** @type {Unit[]} */
   const units = [...allies, ...enemies].map((unit, order) => ({
     ...unit,
+    // Every blow of a unit, and of its summons, goes by its damageScale.
+    ...(unit.blow && { damageScale: unit.damageScale * unit.blow }),
     ...(gale > 0 && unit.position === 'front' && { armor: Math.round(unit.armor * (1 - gale)) }),
     order,
     dots: [],
@@ -882,7 +888,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           const taken = Math.min(unit.mana, Math.round((unit.maxMana ?? 0) * p.pool));
           unit.mana -= taken;
           unit.shield = {
-            points: Math.round(taken * p.ratio * faded()),
+            points: Math.round(taken * p.ratio * faded() * duelBlow(unit)),
             reflect: p.reflect,
             ...(p.slow && { slow: p.slow }),
             ...(p.retort && { retort: { burn: p.burn, burnTicks: p.burnTicks, frost: p.frost, shock: p.shock, label: p.shockLabel } }),
@@ -996,9 +1002,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const source = king ?? killer;
     const feat = source?.feat;
     if (!source || feat?.kind !== 'toxins' || !feat.raise || source.hp <= 0 || source.summons.length >= summonLimit(source)) return;
-    // In a players' duel of the HP on the card, as every summon's
-    // (`realHp`, 1271 B).
-    const hp = Math.max(1, Math.round(realHp(source) * feat.raiseHp * (duel?.summonHp ?? 1)));
+    // In a players' duel less with the blows, as every summon's (#469).
+    const hp = Math.max(1, Math.round(source.maxHp * feat.raiseHp * summonHpShare(source)));
     const name = feat.raiseName;
     // The summon's blows go under the trait's name.
     source.summons.push({
@@ -2466,11 +2471,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // Wisdom no longer adds to them without a limit.
         const wise = grove?.wisdomPer ? (actor.wisdom ?? 0) / grove.wisdomPer / 100 : 0;
         // In a players' duel (the Arena, the guild wars) every summon's HP is
-        // a share of the HP on the summoner's card (`realHp`, duelist in
-        // pvp-arena.js; 1271 B, 1495 A), so a summon takes as many blows
-        // there as anywhere: a wolf's or a knight's share of the duel's
-        // grown HP stood several times as long.
-        const hpBase = realHp(actor);
+        // less by as much as the blows (`summonHpShare`, #469; 1271 B, 1495
+        // A), so a summon takes as many blows there as anywhere.
+        const hpBase = actor.maxHp;
         // The Arkanista's line calls its summons out of mana (934 A, 935 A):
         // their HP is a share of the summoner's maximum mana, not its HP.
         const pool = p.hpFrom === 'mana' ? (actor.maxMana ?? 0) : hpBase;
@@ -2489,7 +2492,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // only with room for the whole pack (above).
         const members = p.pack ? p.pack.map((/** @type {Record<string, any>} */ one) => ({ ...p, ...one })) : [p];
         const called = members.map((/** @type {Record<string, any>} */ m, /** @type {number} */ index) => {
-          const hp = Math.max(1, Math.round((pool * m.hp * (1 + (grove?.summonHp ?? 0) + wise) + life) * (duel?.summonHp ?? 1)));
+          const hp = Math.max(1, Math.round((pool * m.hp * (1 + (grove?.summonHp ?? 0) + wise) + life) * summonHpShare(actor)));
           const name = m.summonName;
           const order = p.pack ? index + 1 : 0;
           const summon = {
