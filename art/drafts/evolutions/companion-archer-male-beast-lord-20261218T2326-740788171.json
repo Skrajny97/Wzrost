@@ -1,0 +1,23 @@
+{
+  "id": "companion-archer-male-beast-lord",
+  "tool": "pixellab generate-image-v2",
+  "description": "rugged man in his thirties, short messy dark brown hair, stubble, a scar across one eyebrow, now a lord of beasts: a white wolf head hood with a big pair of antlers, a necklace of fangs and claws, green leaf and leather armour overgrown with moss, a ghostly glowing white spirit wolf walking at his feet, holding a big curved bow made of antler, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/archer-male.png",
+      "usage": "the same person as in this figure: the same face, age, hair, beard, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "src/client/art/portraits/beast-lord-male.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit; not this face, hair or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041658504803975
+  },
+  "images": 4
+}

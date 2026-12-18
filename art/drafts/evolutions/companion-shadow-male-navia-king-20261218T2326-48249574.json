@@ -1,0 +1,23 @@
+{
+  "id": "companion-shadow-male-navia-king",
+  "tool": "pixellab generate-image-v2",
+  "description": "wiry young man, messy black hair, a thin moustache, quick dark eyes, now the king of Nawia: a dark crown of twisted antlers and bones, a long tattered black and dark green robe with glowing green runes, a cloak of green ghostly mist, holding a tall staff topped with an antlered skull, green soul fire in his other hand, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/shadow-male.png",
+      "usage": "the same person as in this figure: the same face, age, hair, beard, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "src/client/art/portraits/navia-king-male.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit; not this face, hair or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08045401210255093
+  },
+  "images": 4
+}
