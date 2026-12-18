@@ -3386,16 +3386,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
-## Ikony klas w Rzemiośle (#468, 18.12.2026)
+## Ikony klas w Rzemiośle (#468, 18.12.2026, od 0.8.15)
 
 Autor 18.12.2026: „wygeneruj ikony zamiast tych placeholderów w PixelLab” (zrzut: kafelki klas w kroku „1. Klasa” Rzemiosła z zastępczymi postaciami w kapturach).
 
 1. **Pięć ikon 48 × 48 z PixelLab** (Pro Flash, styl ikon profesji, `art/prompts.json` „classes”, przebieg „Grafiki (szkice)” z rodzajem `classes-pixellab`): Wojownik (miecz i tarcza), Łucznik (łuk, strzała i kołczan), Mag (kostur z kryształem i księga), Kleryk (buzdygan i kostur ze słońcem), Cień (skrzyżowane sztylety, fiolka trucizny i fioletowy dym). Cień był rysowany drugi raz: pierwsze cztery wersje miały kaptur i świecące oczy, zbyt podobne do starych zastępczych postaci.
 2. **W grze:** pliki `src/client/art/classes/<klasa>.png` w `SPRITES.classes` (`src/client/art.js`, `classSprite`). Kafelki klas w Rzemiośle (`screens/professions.js`) biorą ikonę, a bez niej dawny rysunek klasy. Ikona ma 48 px, jak ikony profesji.
-3. **Strona ocen:** 2275. Do gry wchodzi po akceptacji.
+3. **Strona ocen:** 2275, przyjęte 18.12.2026, w grze od 0.8.15.
 4. **Test:** `test/client.test.js` (każda ikona ma plik o swoim rozmiarze).
 
-## Sklep Systemu: ikona dodana z przeglądarki znów ma zakup, a gdzie zakupu nie ma, sklep mówi dlaczego (#477, 18.12.2026)
+## Sklep Systemu: ikona dodana z przeglądarki znów ma zakup, a gdzie zakupu nie ma, sklep mówi dlaczego (#477, 18.12.2026, od 0.8.14)
 
 Autor 18.12.2026: „czemu graczowi nie wyswietla sie zakup punktow systemu” (zrzut: gracz (poz. 13) na Androidzie, gra otwarta jak aplikacja, bez przycisku „Kup Punkty Systemu”), potem: „No ale to co się dzieje z tym zakupem jak to rozwiązać”.
 
@@ -3405,7 +3405,7 @@ Autor 18.12.2026: „czemu graczowi nie wyswietla sie zakup punktow systemu” (
 4. **Nowa paczka z PWABuilder:** pole Start URL ma zostać „/”, bez `?installed=browser`, które PWABuilder podpowiada z manifestu. Inaczej aplikacja otwarta bez źródła mogłaby pokazać zakup na stronie Stripe. To samo stoi w instrukcji Sklepu Play.
 5. **Ten gracz od razu** może kupić Punkty w przeglądarce albo w aplikacji ze Sklepu Play (odpowiedź autorowi 18.12.2026). Punkty są na koncie, więc działają wszędzie.
 6. **Testy:** `test/shop-points-note-page.test.js` (aplikacja bez Google Play, okno bez znaku, ikona ze znakiem, źródło aplikacji wygrywa ze znakiem) i `test/client.test.js` (manifest).
-7. **Samsung Internet i brak Chrome (#478, od następnej wersji po 0.8.14).** Gracz napisał potem, że jego zrzut jest z aplikacji na Androida. Aplikacja ze Sklepu Play działa w domyślnej przeglądarce telefonu, jeśli ta umie ją otworzyć. Samsung Internet (domyślny na Samsungach) umie, ale płatności Google Play w grze działają tylko w Chrome. Gdy nie ma żadnej takiej przeglądarki, aplikacja otwiera grę w okienku Androida (WebView), też bez płatności. Gra poznaje oba przypadki po nazwie przeglądarki (user agent) i mówi wprost: „Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome. Ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.” albo „Aplikacja nie znalazła na tym telefonie Chrome, a bez niego płatności Google Play nie działają. Zainstaluj albo zaktualizuj Chrome w Sklepie Play i uruchom grę ponownie.” W oknie, o którym nic nie wiadomo, zdanie o Samsung Internet stoi po „Grasz już w niej?”. Testy w tym samym pliku.
+7. **Samsung Internet i brak Chrome (#478, od 0.8.15).** Gracz napisał potem, że jego zrzut jest z aplikacji na Androida. Aplikacja ze Sklepu Play działa w domyślnej przeglądarce telefonu, jeśli ta umie ją otworzyć. Samsung Internet (domyślny na Samsungach) umie, ale płatności Google Play w grze działają tylko w Chrome. Gdy nie ma żadnej takiej przeglądarki, aplikacja otwiera grę w okienku Androida (WebView), też bez płatności. Gra poznaje oba przypadki po nazwie przeglądarki (user agent) i mówi wprost: „Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome. Ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.” albo „Aplikacja nie znalazła na tym telefonie Chrome, a bez niego płatności Google Play nie działają. Zainstaluj albo zaktualizuj Chrome w Sklepie Play i uruchom grę ponownie.” W oknie, o którym nic nie wiadomo, zdanie o Samsung Internet stoi po „Grasz już w niej?”. Testy w tym samym pliku.
 
 ## Karczma: karta kandydata na osobnej stronie (#454, 18.12.2026, od 0.8.15)
 

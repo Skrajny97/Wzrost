@@ -3165,6 +3165,11 @@
       "id": "0.8.14",
       "title": "Wersja 0.8.14",
       "body": "- Sklep Systemu: gdy nie widać zakupu Punktów Systemu, sklep mówi teraz dlaczego i co zrobić."
+    },
+    {
+      "id": "0.8.15",
+      "title": "Wersja 0.8.15",
+      "body": "- Sklep Systemu: trzy nowe Ślady wzdłuż ziemi, każdy za 300 Punktów Systemu. Ogniste: płomyki i iskry, które gasną w żar i popiół. Szronowe: szron z kryształkami lodu, który potem topnieje. Puszczy: mech, trawa i kwiaty, nad którymi przelatuje świetlik.\n- Karczma: stuknięcie kandydata otwiera jego kartę, taką jak karta towarzysza w Kwaterach: ekwipunek, statystyki, umiejętności, cechy i werbunek.\n- Rzemiosło: klasy w kroku „1. Klasa” mają własne ikony.\n- Sklep Systemu: gdy gra działa w przeglądarce Samsung Internet albo na telefonie bez Chrome, sklep mówi to wprost i podpowiada, co zmienić."
     }
   ]
 }
