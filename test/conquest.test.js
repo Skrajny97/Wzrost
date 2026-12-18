@@ -341,11 +341,11 @@ describe('Podbój on', () => {
     const before = await first('SELECT scrolls, steady_scrolls FROM characters WHERE name = ?', 'Wódz');
     const opened = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: map.chests[0].id });
     assert.equal(opened.status, 200, JSON.stringify(opened.data).slice(0, 300));
-    // A quarter of a Zwój Pewności an hour, a Zwój Ochrony for the bonus.
-    assert.deepEqual(opened.data.chest.goods.scrolls, { 'steady-scroll': 6, 'ward-scroll': 1 });
-    assert.match(opened.data.chest.text, /^Skrzynia z terytorium Obelisk Systemu I otwarta\. W środku: 6 × .+, 1 × .+\.$/);
+    // An eighth of a Zwój Pewności an hour, a Zwój Ochrony for the bonus.
+    assert.deepEqual(opened.data.chest.goods.scrolls, { 'steady-scroll': 3, 'ward-scroll': 1 });
+    assert.match(opened.data.chest.text, /^Skrzynia z terytorium Obelisk Systemu I otwarta\. W środku: 3 × .+, 1 × .+\.$/);
     const now = await first('SELECT scrolls, steady_scrolls FROM characters WHERE name = ?', 'Wódz');
-    assert.deepEqual([now.steady_scrolls - before.steady_scrolls, now.scrolls - before.scrolls], [6, 1]);
+    assert.deepEqual([now.steady_scrolls - before.steady_scrolls, now.scrolls - before.scrolls], [3, 1]);
     assert.equal(opened.data.conquest.chests.length, 0);
     assert.equal(opened.data.character.name, 'Wódz');
     const again = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: map.chests[0].id });

@@ -192,8 +192,11 @@ const craftLevel = (level, content) => Math.min(level, ...['herbalism', 'fishing
 const rank = (id, content) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === id);
 
 // The goods of a profession known at `level`: the three rarest by name,
-// then the others together, an hour of the profession at `level` times
-// `share` (`other`: the words of the others).
+// then the others together, `share` of an hour of the profession at
+// `level` gathering all of them, the hour shared evenly among them as the
+// profession shares it (expectedHerbs, expectedFish; #419: before 0.8.4
+// each good had the whole share, so a held Puszcza, Jezioro or Łany gave
+// as much as hours of the profession; `other`: the words of the others).
 /**
  * @param {string} kind
  * @param {{ id: string, name: string, level: number }[]} list
@@ -206,9 +209,10 @@ const rank = (id, content) => content.rarities.findIndex((/** @type {{ id: strin
  */
 function professionGoods(kind, list, perHour, level, share, other, content) {
   const known = list.filter((good) => good.level <= level);
+  const each = known.length > 0 ? share / known.length : 0;
   const rarest = known.slice(-3).reverse();
-  const rest = known.slice(0, -3).reduce((sum, good) => sum + perHour(good, level, content), 0) * share;
-  return [...rarest.map((good) => ({ kind, id: good.id, name: good.name, count: perHour(good, level, content) * share })), ...(rest > 0 ? [{ kind, id: null, name: other, count: rest }] : [])];
+  const rest = known.slice(0, -3).reduce((sum, good) => sum + perHour(good, level, content), 0) * each;
+  return [...rarest.map((good) => ({ kind, id: good.id, name: good.name, count: perHour(good, level, content) * each })), ...(rest > 0 ? [{ kind, id: null, name: other, count: rest }] : [])];
 }
 
 // What an hour of holding a territory of `kindId` brings a member of

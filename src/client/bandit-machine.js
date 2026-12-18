@@ -20,6 +20,11 @@
 // times the spin's stake or more) flashes the whole machine and its plate
 // glows. A tap on the reels while they run stops them at once.
 //
+// Beside the tray stands the machine's own button, Auto (#447, the author:
+// „kręci kolejne próby aż nie wyczerpie się kasa lub gracz nie kliknie
+// Stop”): crimson in gold like the face, it reads Stop and glows while the
+// machine spins by itself (casino.js keeps the spins going).
+//
 // The machine is made once for the page and kept while the page redraws
 // (casino.js), so a spin goes on whatever redraws the page meanwhile. The
 // pictures a spin stops on are the server's window, not the page's strips
@@ -39,7 +44,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 // A whole place of a strip, round its length.
 const round = (index, length) => ((index % length) + length) % length;
 
-export function banditMachine(bandit, show, { pull = () => {} } = {}) {
+export function banditMachine(bandit, show, { pull = () => {}, auto: toggle = () => {} } = {}) {
   let { reels, lines, symbols } = bandit;
   const art = show.bandit;
   let wild = symbols.find((one) => one.wild)?.monster;
@@ -112,6 +117,7 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
   const rod = h('img', { class: 'bandit-lever-rod', src: salonArt(art.lever), alt: '', draggable: 'false' });
   const hub = h('img', { class: 'bandit-lever-hub', src: salonArt(art.lever), alt: '', draggable: 'false' });
   const lever = h('button', { type: 'button', class: 'bandit-lever', 'data-guide': 'casino-bandit-lever', onClick: () => pull() }, rod, hub);
+  const auto = h('button', { type: 'button', class: 'bandit-auto', 'data-guide': 'casino-bandit-auto', onClick: () => toggle() });
   const element = h(
     'div',
     { class: 'bandit', 'data-guide': 'casino-bandit-machine' },
@@ -119,6 +125,7 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
     h('div', { class: 'bandit-cabinet' }, h('div', { class: 'bandit-face' }, h('div', { class: 'bandit-window' }, window_), glass), flash),
     lever,
     h('div', { class: 'bandit-tray' }, h('img', { src: salonArt(art.tray), alt: '', draggable: 'false' }), coins, plate),
+    auto,
   );
   // The lever turns down about its hub's middle; the hub stays.
   const [px, py] = art.pivot;
@@ -182,6 +189,16 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
     lever.setAttribute('aria-label', label);
     lever.title = label;
     lever.classList.toggle('bandit-lever--ready', ready);
+  }
+
+  // The Auto button's word (Auto, or Stop while the machine spins by
+  // itself), its longer words for a reader, and whether it can be pressed.
+  function setAuto({ on, label, title, disabled }) {
+    auto.textContent = label;
+    auto.title = title;
+    auto.setAttribute('aria-label', title);
+    auto.classList.toggle('bandit-auto--on', on);
+    auto.disabled = disabled;
   }
 
   // The last spin's look taken away: no lines, no pulsing pictures.
@@ -312,6 +329,7 @@ export function banditMachine(bandit, show, { pull = () => {} } = {}) {
     element,
     setLines,
     setLever,
+    setAuto,
     spin,
     update,
     // Whether the reels run now.

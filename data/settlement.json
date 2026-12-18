@@ -403,6 +403,11 @@
       "banditLinesAbout": "1 linia to środkowy rząd, 3 linie to wszystkie trzy rzędy, a 5 linii to jeszcze dwie przekątne.",
       "banditOdds": "Jedna linia wygrywa w {chance}% zakręceń. Średnio automat oddaje {back} zł z każdych 100 zł stawki.",
       "banditStakeAbout": "Najwyższa stawka na linię rośnie z poziomem postaci: to tyle złota, ile przynosi godzina wypraw na Twoim poziomie.",
+      "banditAuto": "Auto",
+      "banditStop": "Stop",
+      "banditAutoHint": "Auto: automat kręci raz za razem, aż zabraknie złota albo naciśniesz Stop.",
+      "banditStopHint": "Stop: automat przestanie kręcić po tym zakręceniu.",
+      "banditAutoAbout": "Przycisk „Auto” na automacie kręci raz za razem za tę samą stawkę, aż zabraknie złota, naciśniesz „Stop” albo wyjdziesz z tego ekranu.",
       "banditWin": ["Monety same lecą do tacy!", "Linia się zgadza! Lubię takie obroty.", "Bandyta jest dziś hojny. Bierz złoto!"],
       "banditLoss": ["Bandyta też musi z czegoś żyć.", "Blisko było. Szczęście lubi upartych.", "Bębny są dziś kapryśne."],
       "banditBig": ["Ależ wygrana! Co za brzęk!", "Taca pełna złota! Gratuluję!"]

@@ -156,6 +156,8 @@ const SCREENS = [
   '#/spolecznosc/slawa',
   '#/czat',
   '#/gildia',
+  // The Sala Narad's Członkowie, its first part (#448).
+  '#/gildia/members',
   '#/gildia/guild',
   '#/gildia/seat',
   '#/gildia/shrine',
@@ -237,6 +239,8 @@ const TRANSLATED = new Set([
   '#/spolecznosc/slawa',
   '#/czat',
   '#/gildia',
+  // The Sala Narad's Członkowie, its first part (#448).
+  '#/gildia/members',
   '#/gildia/guild',
   '#/gildia/seat',
   '#/gildia/shrine',

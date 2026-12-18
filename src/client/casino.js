@@ -232,6 +232,11 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   let machine = null;
   let banditResult = null;
   let spinning = false;
+  // Auto (#447, the author: „kręci kolejne próby aż nie wyczerpie się kasa
+  // lub gracz nie kliknie Stop”): whether the machine spins on by itself,
+  // and the wait before its next spin.
+  let banditAuto = false;
+  let autoTimer = null;
   const opened = new Set();
   // Whether today's players are unfolded, kept while the panel redraws.
   let playersOpen = false;
@@ -581,9 +586,10 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   }
 
   // Another stake per line or number of lines for the Jednoręki bandyta;
-  // none while its reels run. The last spin's words go with the old setting.
+  // none while its reels run or Auto spins. The last spin's words go with
+  // the old setting.
   function chooseBandit({ stake: nextStake = banditStake, lines: nextLines = banditLines }) {
-    if (spinning || nextStake === undefined) return;
+    if (spinning || banditAuto || nextStake === undefined) return;
     if (nextStake === banditStake && nextLines === banditLines) return;
     banditStake = nextStake;
     banditLines = nextLines;
@@ -602,9 +608,12 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     const perLine = banditStake;
     const count = banditLines;
     if (state.character.gold < perLine * count) {
+      stopAuto();
       toast(t('Brakuje złota'));
       return;
     }
+    clearTimeout(autoTimer);
+    autoTimer = null;
     spinning = true;
     banditResult = null;
     render();
@@ -622,6 +631,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
       };
       if (win > 0) playSound(big ? 'chest' : show.sounds.win);
     } catch (error) {
+      banditAuto = false;
       toast(error.message);
     } finally {
       answer?.showCharacter?.();
@@ -629,7 +639,55 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
       if (answer) apply(answer);
       else if (!gone) render();
     }
+    if (answer) spinOn(answer.bandit);
   }
+
+  // Auto's next spin (#447), a moment after this one ended so its win
+  // shows, longer after a win and longest after a big one, while the page
+  // is the bandit's, in sight, and the gold lasts for the stake; when it
+  // does not, Auto stops (and the words under the machine say when the gold
+  // is short).
+  function spinOn({ win, total }) {
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    if (!banditAuto || gone) return;
+    if (tab !== 'bandit' || document.hidden || state.character.gold < banditStake * banditLines) {
+      stopAuto();
+      return;
+    }
+    const pause = win <= 0 ? 700 : win >= casino.bandit.bigWin * total ? 2500 : 1500;
+    autoTimer = setTimeout(() => {
+      autoTimer = null;
+      if (banditAuto && !gone && tab === 'bandit') spinBandit();
+    }, pause);
+  }
+
+  // Auto on: a spin now, unless one runs (its end starts the next); off:
+  // the spin that runs ends and no other follows.
+  function toggleAuto() {
+    if (banditAuto) {
+      stopAuto();
+      return;
+    }
+    banditAuto = true;
+    render();
+    if (!spinning) spinBandit();
+  }
+
+  function stopAuto() {
+    clearTimeout(autoTimer);
+    autoTimer = null;
+    if (!banditAuto) return;
+    banditAuto = false;
+    if (!gone) render();
+  }
+
+  // Auto stops when the game goes out of sight (the phone's screen off,
+  // another app): nobody would watch the gold go.
+  const outOfSight = () => {
+    if (document.hidden) stopAuto();
+  };
+  document.addEventListener('visibilitychange', outOfSight);
 
   // The Jednoręki bandyta (#350): its machine (bandit-machine.js), spun by
   // its lever, and under it, on a computer beside it, the rules in short
@@ -648,10 +706,18 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     const gold = state.character.gold;
     const cost = banditStake * banditLines;
     const short = gold < cost;
-    machine ??= banditMachine(bandit, show, { pull: () => spinBandit() });
+    machine ??= banditMachine(bandit, show, { pull: () => spinBandit(), auto: () => toggleAuto() });
     machine.update(bandit);
     machine.setLines(banditLines);
-    machine.setLever({ label: short ? texts.banditShort : say(texts.banditSpin, { total: cost }), ready: !short && !spinning });
+    machine.setLever({ label: short ? texts.banditShort : say(texts.banditSpin, { total: cost }), ready: !short && !spinning && !banditAuto });
+    // Auto (#447): Stop while the machine spins by itself; with the gold
+    // short for a spin it cannot start.
+    machine.setAuto({
+      on: banditAuto,
+      label: banditAuto ? texts.banditStop : texts.banditAuto,
+      title: banditAuto ? texts.banditStopHint : texts.banditAutoHint,
+      disabled: !banditAuto && short,
+    });
     const at = Math.max(0, stakes.indexOf(banditStake));
     const stepButton = (sign, text) =>
       h('button', {
@@ -659,7 +725,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
         class: 'button button--world duration-step',
         'aria-label': text,
         text: sign < 0 ? '−' : '+',
-        disabled: spinning || stakes[at + sign] === undefined,
+        disabled: spinning || banditAuto || stakes[at + sign] === undefined,
         onClick: () => chooseBandit({ stake: stakes[at + sign] }),
       });
     const group = (caption, control) => h('div', { class: 'bandit-group' }, h('p', { class: 'bandit-caption', 'aria-hidden': 'true', text: caption }), control);
@@ -672,7 +738,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           class: 'segmented-option',
           'aria-pressed': String(count === banditLines),
           'aria-label': texts.banditLineNames[index] ?? String(count),
-          disabled: spinning,
+          disabled: spinning || banditAuto,
           text: String(count),
           onClick: () => chooseBandit({ lines: count }),
         }),
@@ -744,6 +810,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
             wild && say(texts.banditWildAbout, { name: wild.name }),
             say(texts.banditOdds, { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) }),
             texts.banditStakeAbout,
+            texts.banditAutoAbout,
           ].filter(Boolean)),
         ),
       ),
@@ -799,11 +866,19 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
       if (gone) return;
       tab = next.tab ?? null;
       sub = next.sub ?? null;
+      // Auto spins only on the bandit's own page (#447).
+      if (tab !== 'bandit') {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+        banditAuto = false;
+      }
       render();
     },
     unmount() {
       gone = true;
       clearTimeout(timer);
+      clearTimeout(autoTimer);
+      document.removeEventListener('visibilitychange', outOfSight);
       cards?.unmount();
     },
   };

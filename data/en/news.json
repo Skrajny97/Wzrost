@@ -2484,6 +2484,10 @@
     "0.8.3": {
       "title": "Version 0.8.3",
       "body": "- An item made in the Workshop or the Gem Workshop is bound at once to the character who made it: it cannot go into a Trade, onto the Marketplace or into the Account Chest or the Guild Chest. You can still sell it to the scrap dealer, take it apart, upgrade it and give it to your own companions.\n- An item from expeditions, Towers, chests, merchants or the Marketplace binds to the character when the character or one of its companions puts it on. Until then you can trade it as before. Items you already have are not bound, including the ones you are wearing.\n- Tier XIII is no longer made in the Workshop or the Gem Workshop: you can only get it as loot. Orders placed earlier finish as usual.\n- Expeditions and Towers give epic, legendary, mythic and divine items more often.\n- Crafting takes longer to reach the rarer items: epic from level 30, legendary from 50, mythic from 80 and divine from 120.\n- The Workshop makes Steady Scrolls from Crafting level 20 and Ward Scrolls from level 40."
+    },
+    "0.8.4": {
+      "title": "Version 0.8.4",
+      "body": "- The One-Armed Bandit has an “Auto” button beside its tray: the machine spins again and again at the same stake until you run out of gold or press “Stop”. It also stops when you leave the machine’s screen.\n- Conquest gives less loot, so that Professions pay off again. Herbs from the Wilds, fish from the Lake and crops from the Fields are counted as in a Profession: an hour of holding is shared among everything you know instead of giving a full portion of each. All the loot of an hour of holding is also halved. The bonus after 12 hours of holding in a row stays, and the Conquest chests you have not opened yet will open under the new rules.\n- In the Council Hall the guild’s members have a tab of their own, “Members”, the first from the left: it opens as soon as you go in, with the list unfolded, the invitations and leaving the guild. The “Guild” tab keeps the announcements, the help, the heroes of the week and the ranking."
     }
   }
 }

@@ -3110,6 +3110,11 @@
       "id": "0.8.3",
       "title": "Wersja 0.8.3",
       "body": "- Przedmiot wykonany w Warsztacie albo w Szlifierni jest od razu przypisany do postaci, która go zrobiła: nie trafi do Wymiany, na Targowisko ani do Skrzyni Konta czy Gildii. Możesz go dalej sprzedać złomiarzowi, rozebrać, ulepszać i dać własnym Towarzyszom.\n- Przedmiot z wypraw, Wież, skrzyń, od kupców czy z Targowiska przypisuje się do postaci, gdy założy go ona albo jej Towarzysz. Do tego czasu możesz nim handlować jak dotąd. Przedmioty, które już masz, nie są przypisane, także te założone.\n- Tier XIII nie powstaje już w Warsztacie ani w Szlifierni: zdobędziesz go tylko z łupów. Zamówienia złożone wcześniej kończą się normalnie.\n- Wyprawy i Wieże częściej dają przedmioty epickie, legendarne, mityczne i boskie.\n- Rzemiosło dłużej dochodzi do rzadszych przedmiotów: epickie robi od 30. poziomu, legendarne od 50., mityczne od 80., a boskie od 120.\n- Zwój utrwalenia powstaje w Warsztacie od 20. poziomu Rzemiosła, a Zwój ochronny od 40."
+    },
+    {
+      "id": "0.8.4",
+      "title": "Wersja 0.8.4",
+      "body": "- Jednoręki bandyta ma przycisk „Auto” obok tacy: automat kręci raz za razem za tę samą stawkę, aż zabraknie złota albo naciśniesz „Stop”. Staje też, gdy wyjdziesz z ekranu automatu.\n- Podbój daje mniej łupu, żeby Profesje znów się opłacały. Zioła z Puszczy, ryby z Jeziora i plony z Łanów liczą się jak w Profesji: godzina władania dzieli się między wszystko, co znasz, zamiast dawać pełną porcję każdej rzeczy. Cały łup za godzinę władania jest też o połowę mniejszy. Premia po 12 godzinach władania z rzędu zostaje, a nieotwarte jeszcze skrzynie z Podboju otworzą się już według nowych zasad.\n- W Sali Narad lista członków gildii ma własną zakładkę „Członkowie”, pierwszą od lewej: otwiera się od razu po wejściu, z rozwiniętą listą, zaproszeniami i wyjściem z gildii. W zakładce „Gildia” zostają ogłoszenia, pomoc, bohaterowie tygodnia i ranking."
     }
   ]
 }

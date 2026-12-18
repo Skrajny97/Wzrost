@@ -10947,6 +10947,16 @@ a.camp-level-button {
   margin-bottom: 8px;
 }
 
+/* The count over the members unfolded in the Sala Narad's Członkowie
+   (#448), as the fold's line is elsewhere. */
+.guild-members-title {
+  margin: 0 0 8px;
+  padding: 6px 0 0;
+  font-family: var(--font-world);
+  font-size: 17px;
+  font-weight: 400;
+}
+
 /* The lines under the members' list (the ranks' rule, the leader away)
    apart from each other (1062). */
 .guild-members > p {
@@ -17933,6 +17943,82 @@ button.farm-plot {
   }
 }
 
+/* Auto (#447, bandit-machine.js): the machine's own button beside its tray,
+   at the right under the lever, crimson in gold like the face, its word as
+   large as a phone reads it even on the smallest machine and a finger's
+   room round it. While the machine spins by itself it reads Stop, lit and
+   breathing; with the gold short for a spin it stands dim. */
+.bandit-auto {
+  position: absolute;
+  z-index: 3;
+  right: 1.5cqw;
+  bottom: 4.5cqw;
+  display: grid;
+  place-items: center;
+  min-width: 26cqw;
+  height: 12cqw;
+  min-height: 22px;
+  margin: 0;
+  padding: 0 2.4cqw;
+  border: 0.8cqw solid #d9a748;
+  border-radius: 2.6cqw;
+  background: radial-gradient(130% 110% at 50% 0%, #a8222e 0%, #6c1018 58%, #3a060b 100%);
+  box-shadow:
+    inset 0 0.5cqw 0 rgba(255, 214, 190, 0.28),
+    0 0 0 0.35cqw rgba(0, 0, 0, 0.55),
+    0 1.2cqw 1.8cqw rgba(0, 0, 0, 0.55);
+  color: #f8efd5;
+  font-family: var(--font-system);
+  font-size: max(11px, 4.8cqw);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0.3cqw 0 rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The finger's room: up, down and towards the tray, never past the right
+   edge, so the button is no wider than its word (tools/layout-check.cjs). */
+.bandit-auto::before {
+  content: '';
+  position: absolute;
+  inset: -3cqw 0 -4cqw -3cqw;
+}
+
+.bandit-auto:active:not(:disabled) {
+  transform: translateY(0.3cqw);
+}
+
+.bandit-auto--on {
+  border-color: #f8de8f;
+  background: radial-gradient(130% 110% at 50% 0%, #ff6a4f 0%, #c0283a 55%, #6c1018 100%);
+  color: #fff7e0;
+  animation: bandit-auto 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes bandit-auto {
+  from {
+    box-shadow:
+      inset 0 0.5cqw 0 rgba(255, 228, 200, 0.4),
+      0 0 0 0.35cqw rgba(0, 0, 0, 0.55),
+      0 0 1.5cqw rgba(255, 110, 70, 0.45);
+  }
+  to {
+    box-shadow:
+      inset 0 0.5cqw 0 rgba(255, 228, 200, 0.4),
+      0 0 0 0.35cqw rgba(0, 0, 0, 0.55),
+      0 0 4.5cqw rgba(255, 110, 70, 0.9);
+  }
+}
+
+.bandit-auto:disabled {
+  cursor: default;
+  filter: saturate(0.35) brightness(0.65);
+}
+
 /* The rules in short under the machine (2104, casino.js): two plaques in a
    row, each a creature's pictures and what they mean, one under the other
    on the narrowest phones. */
@@ -18096,6 +18182,7 @@ button.farm-plot {
    the lever's glow too. */
 .calm .bandit-cell--win,
 .calm .bandit--big .bandit-flash,
+.calm .bandit-auto--on,
 .calm .bandit-plate--on,
 .calm .bandit-lever--ready .bandit-lever-rod {
   animation: none;

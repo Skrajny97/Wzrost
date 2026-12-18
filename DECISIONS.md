@@ -3386,6 +3386,34 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Sala Narad: zakładka „Członkowie” (#448, 18.12.2026, od 0.8.4)
+
+Gracz (poz. 234) na czacie gildii prosił, żeby lista członków stała na górze, a nie zwinięta na dole zakładki: „Bez pomocy jest to niemal nie do znalezienia”. Autor: „członkowie gildii jako osobna zakładka może całkowicie? w Sali Narad jako główna” (18.12.2026).
+
+1. **Nowa zakładka.** Sala Narad ma trzy zakładki: „Członkowie”, „Gildia” i „Kram” (`parts` w `board.places` w `data/guilds.json`, nazwa w `board.partNames`). Wejście do Sali Narad otwiera od razu „Członków” (`#/gildia/members`).
+2. **Co jest w „Członkach”.** Karta gildii z nazwą i znacznikiem, pod nią lista członków od razu rozwinięta, z liczbą członków nad nią, kolejnością, rangami i przyciskami lidera i zastępców, a dalej zasady rang, zasada nieobecnego lidera, „Zaproś do gildii”, wysłane zaproszenia i „Opuść gildię” (`mountGuild(…, { part: 'members' })` w `src/client/screens/guild.js`).
+3. **Co zostaje w „Gildii”.** Ogłoszenia, pomoc przy budowach, bohaterowie tygodnia i Ranking członków. Kropka tej zakładki świeci jak dotąd (nowe ogłoszenie, pomoc do dania), a przycisk z Laboratorium nadal prowadzi do Rankingu (`#/gildia/guild`).
+4. **Bez planszy bez zmian.** Tam, gdzie gildia ma zakładki zamiast planszy (GUILD_BOARD wyłączone), zakładka „Gildia” wygląda jak przedtem, ze zwiniętą listą członków.
+5. **Bez makiet.** To drobna zmiana w istniejącym miejscu (nowa zakładka obok dwóch starych, te same karty), więc wygląd sprawdziłem sam na zrzutach i w `tools/layout-check.cjs`, który odwiedza teraz też `#/gildia/members`.
+
+## Podbój: mniejsze nagrody (#419, 18.12.2026, od 0.8.4)
+
+Autor: „Za duże są też nagrody z Podboju - Profesje tracą sens, szczególnie te zbierackie” (17.12.2026).
+
+1. **Błąd w ziołach, rybach i plonach.** Godzina władania Puszczą, Jeziorem albo Łanami miała dawać tyle, ile 10 minut Profesji (1424 A), ale silnik dawał każde znane zioło, rybę i plon tak, jakby Profesja przez całe te 10 minut zbierała tylko je (`professionGoods` w `src/engine/conquest.js`). Profesja dzieli swój czas równo między wybrane rzeczy (`expectedHerbs`, `expectedFish`), więc godzina władania była warta od 0,7 godziny Profesji na 10. poziomie (4 znane rzeczy) do 3 godzin od 200. poziomu (18 znanych), a doba władania tyle, co 72 godziny zbierania. Teraz paczka liczy się jak w Profesji: czas dzielony równo między wszystkie znane rzeczy.
+2. **Paczka o połowę mniejsza** (`conquest.package` w `data/guilds.json`). Godzina władania daje 5 minut zamiast 10 (złoto i drewno, kamień albo rudę jak z wyprawy, minerały Kopalni, zioła, ryby i plony), Ołtarz ćwierć sztuki materiału zamiast połowy, Kuźnia 2 części zamiast 4, a Obelisk 1/8 Zwoju Pewności zamiast 1/4. Doba władania Puszczą, Jeziorem albo Łanami daje tyle, co 2 godziny Profesji zbierającej wszystko, co postać zna, a Kopalnią tyle, co 2 godziny Górnictwa.
+3. **Premia zostaje.** Po 12 godzinach władania z rzędu dalej przychodzi rzadka sztuka Ołtarza, Kuźni i Kopalni, 3 najrzadsze zioła, ryby albo plony i Zwój Ochrony z Obeliska. Premia Skarbca i Kamieniołomu to dalej 6 godzin łupu więcej, więc maleje razem z paczką.
+4. **Skrzynie jeszcze nieotwarte** otwierają się według nowych zasad, bo łup losuje się przy otwarciu (`conquestChest`).
+
+## Jednoręki bandyta: przycisk „Auto” (#447, 18.12.2026, od 0.8.4)
+
+Autor: „Do jednorękiego bandyty dodaj funkcję Auto - że kręci kolejne próby aż nie wyczerpie się kasa lub gracz nie kliknie Stop” (17.12.2026).
+
+1. **Gdzie stoi.** Przycisk „Auto” jest na samym automacie, w prawym dolnym rogu obok tacy, pod dźwignią: karmazynowy w złotej ramce jak front automatu (`.bandit-auto`, `src/client/bandit-machine.js`). Pod automatem na telefonie nie ma już miejsca (1862: automat i ustawienia mieszczą się na ekranie bez przewijania), a osobny rząd z przyciskiem zmniejszyłby automat o ok. 35 px szerokości. To drobna zmiana istniejącego ekranu, więc idzie bez makiet, a wygląd sprawdzają zrzuty i `tools/layout-check.cjs`.
+2. **Jak działa.** „Auto” kręci od razu (albo zaraz po zakręceniu, które już trwa), a potem raz za razem za tę samą stawkę i liczbę linii (`spinOn` w `src/client/casino.js`). Przerwa między zakręceniami: 0,7 s po przegranej, 1,5 s po wygranej i 2,5 s po wielkiej wygranej, żeby było widać wynik i słowa Szczęsnego. Przycisk pokazuje wtedy „Stop”, świeci i pulsuje, a liczba linii i stawka są zablokowane. Dźwignią można dalej zakręcić ręcznie.
+3. **Kiedy staje.** Gdy złota nie starczy na kolejne zakręcenie (pod automatem stoi wtedy „Brakuje złota na zakręcenie.”), po „Stop” (bieżące zakręcenie się kończy, następne nie rusza) i po błędzie serwera. Moje uzupełnienie: staje też po wyjściu z ekranu bandyty i gdy gra zniknie z oczu (wygaszony ekran telefonu, inna aplikacja), żeby nikt nie tracił złota, nie patrząc na automat.
+4. **Serwer bez zmian.** Każde zakręcenie to to samo żądanie co pociągnięcie dźwigni, więc szanse, stawki i wygrane są te same co przy ręcznym kręceniu.
+
 ## Rzadsze przedmioty częściej, wyższe progi Rzemiosła i zwojów (#446, 17.12.2026, od 0.8.3)
 
 Autor: „gdy zrobisz już 418 to zwiększysz trochę drop przedmiotów ekwipowalnycy rzadszych z wypraw i Wież a zwiększysz poziomy na jakie trzeba wbić Rzemiosło by robić konkretnej rzadkości przedmioty, tak by nowa rzadkość była z początku szybciej zdobywana ale boska nawet na 120 albo 140 poziomie Rzemiosła. Dodatkowo zwiększysz poziomy od których można tworzyć zwoje utrwalenia i ochronne na odpowiednio 20 i 40 poziom Rzemiosła”. Wchodzi razem z przypisaniem przedmiotów do postaci (#418): wytworzonego przedmiotu nie da się już oddać innej postaci, więc rzadsze przedmioty trochę częściej przychodzą z wypraw i Wież, a Rzemiosło dochodzi do nich dłużej.

@@ -140,6 +140,10 @@ const BOARD_MOUNTS = {
   war: (container, { redrawTabs } = {}) => mountGuildWar(container, { landsAlone: true, onLeague: redrawTabs }),
   siege: mountGuildSiege,
   conquest: mountConquest,
+  // The Sala Narad's first part, the Członkowie (#448), and its Gildia
+  // without them (mountGuild).
+  members: (container) => mountGuild(container, { part: 'members' }),
+  guild: (container) => mountGuild(container, { part: 'notices' }),
 };
 
 export function mountGuildPage(container, context) {
@@ -255,7 +259,13 @@ export function mountGuildPage(container, context) {
   };
 }
 
-function mountGuild(container) {
+// The Gildia's tab of before, whole (`part` "whole"), or, on the board, the
+// Sala Narad's two parts of it (#448; gracz, poz. 234: „Bez pomocy jest to
+// niemal nie do znalezienia”, the author: „członkowie gildii jako osobna
+// zakładka może całkowicie? w Sali Narad jako główna”): "members", the
+// guild's card with its members unfolded, the invitations and leaving it,
+// and "notices", the announcements, the help, the heroes and the ranking.
+function mountGuild(container, { part: shown = 'whole' } = {}) {
   let view = null;
   let gone = false;
   // The Ranking członków (guild-ranking.js, 897 A), under the guild's card:
@@ -297,7 +307,10 @@ function mountGuild(container) {
       heroes = guildHeroesCard();
       heroes.dataset.guild = String(view.guild.id);
     }
-    fill(body, invitesCard(), view.guild ? [board, help, guildCard(), heroes, ranking, inviteCard(), sentCard(), leaveCard()] : foundCard());
+    if (!view.guild) fill(body, invitesCard(), foundCard());
+    else if (shown === 'members') fill(body, invitesCard(), guildCard(), inviteCard(), sentCard(), leaveCard());
+    else if (shown === 'notices') fill(body, board, help, heroes, ranking);
+    else fill(body, invitesCard(), board, help, guildCard(), heroes, ranking, inviteCard(), sentCard(), leaveCard());
   }
 
   // The guild's board of announcements (998.1, accepted by the author on
@@ -609,6 +622,16 @@ function mountGuild(container) {
           drawMembers();
         },
       });
+    const count = t('Członkowie ({count}/{size})', { count: guild.members.length, size: guild.size });
+    const members = [
+      sorter,
+      memberList,
+      // The ranks R4-R1 and the Nowicjusz's days (1062).
+      guild.ranksRule && h('p', { class: 'muted', text: guild.ranksRule }),
+      // The rule of a leader away (the author, 14.11.2026).
+      guild.leaderAwayDays &&
+        h('p', { class: 'muted', text: t('Gdy lider nie zagląda do gry przez {days} dni, gildię przejmuje zastępca, który grał ostatnio, a lider zostaje zastępcą.', { days: guild.leaderAwayDays }) }),
+    ];
     return h(
       'section',
       { class: 'card', 'aria-labelledby': 'guild-title' },
@@ -616,25 +639,23 @@ function mountGuild(container) {
       // week, which its page names so (380 C).
       h('h2', { class: 'card-title', id: 'guild-title' }, icon('banner', { size: 22 }), `${guild.name} `, guildTag(guild.tag)),
       guild.champion && h('p', { class: 'guild-champion' }, icon('trophy', { size: 18 }), state.content.guildFame.champion),
-      // The members folded (the author: "lista członków Gildii powinna być
-      // rozwijana"), their count in sight.
-      h(
-        'details',
-        {
-          class: 'guild-members',
-          open: membersOpen,
-          onToggle: (event) => {
-            membersOpen = event.currentTarget.open;
-          },
-        },
-        h('summary', { class: 'guild-members-toggle', text: t('Członkowie ({count}/{size})', { count: guild.members.length, size: guild.size }) }),
-        sorter,
-        memberList,
-        // The ranks R4-R1 and the Nowicjusz's days (1062).
-        guild.ranksRule && h('p', { class: 'muted', text: guild.ranksRule }),
-        // The rule of a leader away (the author, 14.11.2026).
-        guild.leaderAwayDays && h('p', { class: 'muted', text: t('Gdy lider nie zagląda do gry przez {days} dni, gildię przejmuje zastępca, który grał ostatnio, a lider zostaje zastępcą.', { days: guild.leaderAwayDays }) }),
-      ),
+      // In the Członkowie part the members stand unfolded under their count
+      // (#448); in the Gildia's whole tab folded (the author: "lista
+      // członków Gildii powinna być rozwijana"), their count in sight.
+      shown === 'members'
+        ? h('div', { class: 'guild-members guild-members--open' }, h('h3', { class: 'guild-members-title', text: count }), members)
+        : h(
+            'details',
+            {
+              class: 'guild-members',
+              open: membersOpen,
+              onToggle: (event) => {
+                membersOpen = event.currentTarget.open;
+              },
+            },
+            h('summary', { class: 'guild-members-toggle', text: count }),
+            members,
+          ),
       h('p', { class: 'muted', text: t('Kanał gildii czeka w Czacie, w zakładce „Gildia”.') }),
     );
   }

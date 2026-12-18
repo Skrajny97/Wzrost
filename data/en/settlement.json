@@ -479,6 +479,11 @@
       "banditLinesAbout": "1 line is the middle row, 3 lines are all three rows, and 5 lines add the two diagonals.",
       "banditOdds": "A line wins in {chance}% of spins. On average the machine gives back {back} gold of every 100 gold staked.",
       "banditStakeAbout": "The highest stake per line grows with your level: it is the gold an hour of exploring brings at your level.",
+      "banditAuto": "Auto",
+      "banditStop": "Stop",
+      "banditAutoHint": "Auto: the machine spins again and again until you run out of gold or press Stop.",
+      "banditStopHint": "Stop: the machine stops spinning after this spin.",
+      "banditAutoAbout": "The “Auto” button on the machine spins again and again at the same stake until you run out of gold, press “Stop” or leave this screen.",
       "banditWin": [
         "The coins pour into the tray!",
         "The line matches! I like that.",

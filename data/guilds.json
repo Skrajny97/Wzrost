@@ -1183,7 +1183,7 @@
     "$comment": "Gildia jako plansza, jak Osada i Obóz (1348 A; src/server/guild-board.js, screens/guild.js, src/client/guild-board-art.js), tylko tam, gdzie GUILD_BOARD jest włączone (na razie lokalnie, do makiet). Zakładki znikają, a każde miejsce na planszy grodu otwiera to, co dawały zakładki: parts to części strony (id zakładek z tabs oraz siege, Oblężenie Grodów, i shrine, Kącina), po kolei; miejsce z kilkoma częściami ma je w swoich zakładkach. art: obrazek grodu (src/client/art/guild-board/<art>.png, 320 × 512, 1368), a przy miejscu obrazek miejsca (guild-board/<art>.png, 128 × 96, 1355–1361; Kącina ma swój dotychczasowy obrazek z guild/, 1348 A). line: kilka słów pod nazwą miejsca. partNames: nazwy części, których nie ma w tabs, i tej, która na planszy ma inną nazwę niż jej zakładka: war, gdy nie toczy się już liga wojen, to same Krainy pod sztandarem, bo ligę zastępują Oblężenia (1382 A). Póki toczy się liga wylosowana przed Oblężeniami, część pokazuje ją jak dawna zakładka, pod nazwą zakładki. texts: słowa planszy; {…} wypełnia gra.",
     "art": "guild-court",
     "places": [
-      { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["guild", "stall"], "line": "Członkowie, ogłoszenia, ranking i Kram" },
+      { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["members", "guild", "stall"], "line": "Członkowie, ogłoszenia, ranking i Kram" },
       { "id": "shrine", "name": "Kącina", "art": "guild-shrine", "parts": ["shrine"], "line": "Opiekun tygodnia i głosowanie" },
       { "id": "laboratory", "name": "Laboratorium", "art": "guild-laboratory", "parts": ["seat"], "line": "Technologie z premiami dla każdego członka" },
       { "id": "notice", "name": "Tablica", "art": "guild-notice", "parts": ["trials", "requests"], "line": "Próby i Prośby Gildii" },
@@ -1193,6 +1193,7 @@
       { "id": "gate", "name": "Brama Wypraw", "art": "guild-gate", "parts": ["expedition"], "line": "Wyprawa Gildii" }
     ],
     "partNames": {
+      "members": "Członkowie",
       "siege": "Oblężenie",
       "shrine": "Kącina",
       "war": "Krainy",
@@ -1633,12 +1634,12 @@
     "minActive": 3,
     "activeDays": 7,
     "package": {
-      "$comment": "Łup terytorium dla członka gildii za każdą godzinę władania (1424 A z uwagą autora: „Muszą być nagrody skalowane pod poziom postaci”), liczony od poziomu postaci członka, tak jak łupy wypraw na tym poziomie. minutes: tyle minut zajęcia na godzinę władania: złoto i zasoby obozu jak z wypraw (Skarbiec złoto; Kamieniołom kamień i rudę żelaza po połowie; Puszcza drewno), a zioła, ryby, plony i kamienie jak z Zielarstwa, Rybołówstwa, Uprawy i Górnictwa na poziomie postaci (najwyżej ostatnim poziomie profesji), kamienie szlachetne najwyżej do topRarity. materials: materiały zwykłych stworów krainy postaci na godzinę (Ołtarz), w ich własnej rzadkości. parts: części na godzinę (Kuźnia) z wagami. scroll: zwój na godzinę (Obelisk). bonus: premia po bonusHours godzinach władania z rzędu: hours godzin łupu więcej (Skarbiec, Kamieniołom), best sztuk najrzadszego znanego zioła, ryby albo plonu (Puszcza, Jezioro, Łany), item (zwój z Obelisku), a z Ołtarza, Kuźni i Kopalni jedna sztuka o rzadkości z wag rare według poziomu postaci (od fromLevel); mityczne i boskie dopiero od 150. poziomu, jak trofea od 0.5.91. Liczby sprawdzone tools/loot-flow.mjs z dodanym źródłem Podboju: limity z 0.5.91 trzymają się nawet przy Ołtarzu, Kuźni i Kopalni w gildii przez całą dobę każdego dnia.",
-      "minutes": 10,
+      "$comment": "Łup terytorium dla członka gildii za każdą godzinę władania (1424 A z uwagą autora: „Muszą być nagrody skalowane pod poziom postaci”), liczony od poziomu postaci członka, tak jak łupy wypraw na tym poziomie. minutes: tyle minut zajęcia na godzinę władania: złoto i zasoby obozu jak z wypraw (Skarbiec złoto; Kamieniołom kamień i rudę żelaza po połowie; Puszcza drewno), a zioła, ryby, plony i kamienie jak z Zielarstwa, Rybołówstwa, Uprawy i Górnictwa na poziomie postaci (najwyżej ostatnim poziomie profesji), kamienie szlachetne najwyżej do topRarity. materials: materiały zwykłych stworów krainy postaci na godzinę (Ołtarz), w ich własnej rzadkości. parts: części na godzinę (Kuźnia) z wagami. scroll: zwój na godzinę (Obelisk). bonus: premia po bonusHours godzinach władania z rzędu: hours godzin łupu więcej (Skarbiec, Kamieniołom), best sztuk najrzadszego znanego zioła, ryby albo plonu (Puszcza, Jezioro, Łany), item (zwój z Obelisku), a z Ołtarza, Kuźni i Kopalni jedna sztuka o rzadkości z wag rare według poziomu postaci (od fromLevel); mityczne i boskie dopiero od 150. poziomu, jak trofea od 0.5.91. Liczby sprawdzone tools/loot-flow.mjs z dodanym źródłem Podboju: limity z 0.5.91 trzymają się nawet przy Ołtarzu, Kuźni i Kopalni w gildii przez całą dobę każdego dnia. Od 0.8.4 (#419, autor 17.12.2026: „Za duże są też nagrody z Podboju - Profesje tracą sens, szczególnie te zbierackie”) paczka na godzinę o połowę mniejsza (minutes 10 → 5, materials 0,5 → 0,25, parts 4 → 2, scroll 0,25 → 0,125), a zioła, ryby i plony to minutes godziny Profesji dzielone równo między wszystkie znane, jak w samej Profesji (dotąd każde znane dostawało całe minutes, więc godzina Puszczy, Jeziora albo Łanów była warta od 0,7 do 3 godzin Profesji). Premia po bonusHours bez zmian.",
+      "minutes": 5,
       "topRarity": "epic",
-      "materials": 0.5,
-      "parts": { "count": 4, "weights": { "scraps": 50, "straps": 30, "fittings": 15, "shards": 5 } },
-      "scroll": { "id": "steady-scroll", "perHour": 0.25 },
+      "materials": 0.25,
+      "parts": { "count": 2, "weights": { "scraps": 50, "straps": 30, "fittings": 15, "shards": 5 } },
+      "scroll": { "id": "steady-scroll", "perHour": 0.125 },
       "bonus": {
         "hours": 6,
         "best": 3,
