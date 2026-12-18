@@ -4348,5 +4348,22 @@
   "Wszyscy znajomi": "All friends",
   "Znajomi w grze": "Friends playing now",
   "i jeszcze {count}": "and {count} more",
-  "Ukryj powiadomienie": "Hide the notice"
+  "Ukryj powiadomienie": "Hide the notice",
+  "1. Klasa": "1. Class",
+  "1. Miejsce przedmiotu": "1. Item slot",
+  "2. Miejsce przedmiotu": "2. Item slot",
+  "2. Przedmiot": "2. Item",
+  "3. Przedmiot": "3. Item",
+  "Pod ikoną: poziom klasy, od którego założysz przedmiot. Stuknij ikonę, żeby zobaczyć więcej.": "Under each icon: the class level you can wear the item from. Tap an icon to see more.",
+  "Dla klas: {names}.": "For classes: {names}.",
+  "Dla każdej klasy.": "For every class.",
+  "Założysz go od {level}. poziomu klasy.": "You can wear it from class level {level}.",
+  "Zrobisz go na poziomie od {least} do {most}.": "You can make it at level {least} to {most}.",
+  "Zrobisz go na poziomie {level}.": "You can make it at level {level}.",
+  "Wzór poznany z rozbiórki.": "Pattern learned by taking an item apart.",
+  "Nie znasz jeszcze wzoru tego rodzaju dla tej klasy.": "You don't know a pattern of this kind for this class yet.",
+  "Pod ikoną: poziom Alchemii, od którego znasz przepis. Stuknij ikonę, żeby zobaczyć więcej.": "Under each icon: the Alchemy level you know the recipe from. Tap an icon to see more.",
+  "Pod ikoną: poziom Gotowania, od którego znasz przepis. Stuknij ikonę, żeby zobaczyć więcej.": "Under each icon: the Cooking level you know the recipe from. Tap an icon to see more.",
+  "W plecaku: {count}.": "In the bag: {count}.",
+  "W Spiżarni: {count}.": "In the Pantry: {count}."
 }

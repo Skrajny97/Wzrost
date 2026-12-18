@@ -42000,3 +42000,221 @@ button.siege-tag {
     radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--rarity, transparent) 36%, transparent), transparent 72%),
     linear-gradient(180deg, color-mix(in srgb, var(--rarity, #000) 12%, #0f130c), #0b0e09);
 }
+
+/* Choosing what to make as tiles (#457, craft-tiles.js): each step a title
+   and a row of small tiles, a picture over a short name, sharing the width
+   evenly (the six slots of the Warsztat in two rows of three on a phone);
+   then the things to make as icons in frames, as in the bag and the shops,
+   each with its level under it as a shop's tile has its price, and the one
+   picked told of under them. */
+.craft-steps {
+  display: grid;
+  gap: 14px;
+}
+
+.craft-step,
+.craft-items-box {
+  display: grid;
+  gap: 8px;
+}
+
+.craft-step-title {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.craft-step-tiles {
+  --cols: var(--count, 5);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 6px;
+  max-width: calc(var(--cols) * 92px + (var(--cols) - 1) * 6px);
+}
+
+.craft-step-tiles[data-count='6'] {
+  --cols: 3;
+}
+
+@media (min-width: 560px) {
+  .craft-step-tiles[data-count='6'] {
+    --cols: 6;
+  }
+}
+
+.craft-step-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 1px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.7);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.craft-step-tile[aria-pressed='true'] {
+  border-color: var(--system);
+  background: color-mix(in srgb, var(--system) 12%, rgba(13, 17, 11, 0.85));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--system) 35%, transparent);
+}
+
+.craft-step-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.craft-step-art .class-art {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.craft-step-art .sprite {
+  width: 32px;
+  height: 32px;
+}
+
+/* A class's name whole on the narrowest phone too ("Wojownik" in five
+   tiles across 320 px), a two-word slot ("Druga ręka") on two lines. */
+.craft-step-name {
+  max-width: 100%;
+  font-family: var(--font-system);
+  font-size: clamp(10px, 3.2vw, 12px);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.craft-step-tile[aria-pressed='true'] .craft-step-name {
+  color: var(--system);
+}
+
+.craft-items-note {
+  margin: -2px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.craft-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.craft-item {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 48px;
+}
+
+.craft-item-pick {
+  cursor: pointer;
+}
+
+.craft-item-pick[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--bg-deep),
+    0 0 0 4px var(--system),
+    0 0 14px color-mix(in srgb, var(--system) 45%, transparent);
+}
+
+.craft-items--hidden {
+  gap: 8px 6px;
+}
+
+.craft-items--hidden .craft-item {
+  min-width: 34px;
+}
+
+.craft-items--hidden .slot {
+  width: 34px;
+  height: 34px;
+}
+
+.craft-item-shadow .choice-shadow .sprite {
+  width: 26px;
+  height: 26px;
+}
+
+.craft-item-level {
+  display: inline-flex;
+  align-items: center;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* A shadow's lock in its top right corner, as a bag tile's level lock. */
+.craft-item-lock {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: flex;
+  padding: 1px;
+  border: 1px solid var(--bark-line);
+  background: var(--bg-deep);
+  color: var(--icon-muted);
+}
+
+.craft-items-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.55);
+  color: var(--text-muted);
+}
+
+.craft-item-panel {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.55);
+}
+
+.craft-item-panel .item-head {
+  margin-bottom: 4px;
+  padding-right: 0;
+}
+
+.craft-item-panel .item-art {
+  width: 56px;
+  height: 56px;
+}
+
+.craft-item-panel .item-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.craft-item-panel .item-meta {
+  margin: 0;
+}
+
+@media (min-width: 700px) {
+  .craft-items {
+    gap: 12px 14px;
+  }
+
+  .craft-items--hidden {
+    gap: 8px 8px;
+  }
+}
