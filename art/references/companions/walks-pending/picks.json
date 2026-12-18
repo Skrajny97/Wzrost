@@ -1,1 +1,32 @@
-{}
+{
+  "archer-male-hunter": {
+    "1": {
+      "draft": "companion-archer-male-hunter-20261218T1849-2090671093",
+      "run": 50364453988
+    },
+    "2": {
+      "draft": "companion-archer-male-hunter-20261218T1849-885233307",
+      "run": 50364453988
+    }
+  },
+  "mage-male-ice-lord": {
+    "1": {
+      "draft": "companion-mage-male-ice-lord-20261218T1849-2053340142",
+      "run": 50364453988
+    },
+    "2": {
+      "draft": "companion-mage-male-ice-lord-20261218T1849-554452798",
+      "run": 50364453988
+    }
+  },
+  "shadow-male-assassin": {
+    "1": {
+      "draft": "companion-shadow-male-assassin-20261218T1849-1792965081",
+      "run": 50364453988
+    },
+    "2": {
+      "draft": "companion-shadow-male-assassin-20261218T1849-419910722",
+      "run": 50364453988
+    }
+  }
+}
