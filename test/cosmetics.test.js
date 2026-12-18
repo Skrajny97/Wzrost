@@ -47,6 +47,11 @@ describe('the Sklep Systemu in the engine', () => {
         // The trail of #432 (the author, 17.12.2026: „Ślady, bo są tylko
         // świetliste, a trzeba by dodać inne”).
         ['trail-shadow', 'trail', 'Cieniste ślady', 300],
+        // The trails along the ground (#432; the author accepted 2271–2273,
+        // 18.12.2026): fire, frost and the forest's moss.
+        ['trail-fire', 'trail', 'Ogniste ślady', 300],
+        ['trail-frost', 'trail', 'Szronowe ślady', 300],
+        ['trail-forest', 'trail', 'Ślady Puszczy', 300],
         // The pets (413, 414, "415 A"): each for 600 PS, the
         // will-o'-the-wisp too from 0.4.6 (till then 800; the author, 16.11.2026).
         ['fox', 'pet', 'Chowaniec: Lis', 600],

@@ -13,6 +13,7 @@ import { characterLook, cosmeticOf } from './cosmetics.js';
 import { h } from './dom.js';
 import { motionOn } from './motion.js';
 import { state } from './state.js';
+import { BAND_WIDTH, bandPrint, isBand } from './trail-bands.js';
 
 // Sheets and lands are drawn at twice their size (a sheet with its own
 // scale at that), the path at three times.
@@ -274,16 +275,26 @@ function walkerMote(sparks, index) {
 // each member of a Drużyna leaves its own. The trails of #432 (the author,
 // 17.12.2026: „Ślady, bo są tylko świetliste, a trzeba by dodać inne”)
 // leave otherwise, each its `style` in styles.css: a puff of smoke (smoke,
-// the Cieniste ślady).
+// the Cieniste ślady), or a band along the ground as long as a stride
+// (fire, frost and forest, trail-bands.js), the bands of the steps joined
+// into one ribbon behind the walker.
 function footprints(holder, { color, style = 'glow' }, walk, riding) {
   holder.style.setProperty('--trail', color);
   const bottom = riding ? 'var(--ride-bottom) + 2px' : 'var(--walker-bottom)';
-  const kind = style === 'glow' ? '' : ` scene-step--${style}`;
+  const band = isBand(style);
+  const kind = style === 'glow' ? '' : ` scene-step--${band ? 'band' : style}`;
   const step = (offset, age = 0) => {
-    const print = h('span', { class: `scene-step${kind}${offset % 2 ? ' scene-step--far' : ''}` });
-    print.style.bottom = `calc(${bottom} + ${offset % 2 ? 4 : 0}px)`;
+    const far = !band && offset % 2;
+    const print = h('span', { class: `scene-step${kind}${far ? ' scene-step--far' : ''}` });
+    print.style.bottom = `calc(${bottom} + ${far ? 4 : 0}px)`;
     print.style.setProperty('--away', `${-walk.pathSpeed * STEP_LIFE}px`);
     print.style.setProperty('--life', `${STEP_LIFE}s`);
+    // A band shows what of it has passed the heel, so the ribbon starts
+    // at the heel however far the newest band has drifted.
+    if (band) {
+      print.style.setProperty('--reveal', `${BAND_WIDTH / walk.pathSpeed}s`);
+      print.append(bandPrint(style, offset, age ? null : STEP_LIFE));
+    }
     if (age) {
       print.style.transform = `translateX(${-walk.pathSpeed * age}px)`;
       print.style.opacity = String(Math.max(0.15, 1 - age / STEP_LIFE));
