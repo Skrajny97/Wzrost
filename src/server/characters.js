@@ -69,6 +69,8 @@ import {
   canonicalForeign,
   hoursToNext,
   isUnlocked,
+  labyrinthDay,
+  labyrinthLeft,
   huntDurations,
   itemView,
   materialPrice,
@@ -1087,10 +1089,13 @@ function ordersLeft(row, now) {
 // day's wanted posters whose target still stands, the Arena's duels where
 // it is on (from its level, which the drawing checks too) and the matches
 // of cards for a stake, at the tables of Szczęsny and the residents, and
-// on the Arena from its level, where Talia Systemu is on. Each day after
-// today brings a whole day's worth. The matches with other players for a
-// stake count too, but have no limit to give here: they need a player at
-// the other side.
+// on the Arena from its level, where Talia Systemu is on, and the Labirynt
+// Systemu's fights (`labyrinth`) and levels (`labyrinth-levels`, the limit
+// of its kind of levels) where it is on (from its level, which the drawing
+// checks): what its day still holds (labyrinthLeft), none once it is over.
+// Each day after today brings a whole day's worth. The matches with other
+// players for a stake count too, but have no limit to give here: they need
+// a player at the other side.
 function activitiesLeft(player, now) {
   const { row } = player;
   const today = questPeriod('daily', now, content());
@@ -1121,7 +1126,26 @@ function activitiesLeft(player, now) {
     const arenaPerDay = onArena ? cardArenaRules(content()).matchesPerDay : 0;
     left.cards = byPeriod(staked + (onArena ? cardMatchesLeft(player.cardArenaDay, now, content()) : 0), perDay + arenaPerDay);
   }
+  if (labyrinthOn() && content().labyrinth) {
+    activities.push('labyrinth');
+    const today = labyrinthLeft(labyrinthToday(row, now), content());
+    const day = labyrinthLeft(null, content());
+    left.labyrinth = byPeriod(today.fights, day.fights);
+    left['labyrinth-levels'] = byPeriod(today.levels, day.levels);
+  }
   return { activities, left };
+}
+
+// The character's Labirynt of today as kept in its row, or null before its
+// first room (storedState in labyrinth.js).
+function labyrinthToday(row, now) {
+  let stored;
+  try {
+    stored = JSON.parse(row.labyrinth ?? 'null');
+  } catch {
+    return null;
+  }
+  return stored?.day === labyrinthDay(now, content()) ? stored : null;
 }
 
 // How many Szybkie (`kind` "quick") or Błyskawiczne ("flash") polowania the

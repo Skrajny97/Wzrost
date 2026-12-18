@@ -2488,6 +2488,10 @@
     "0.8.4": {
       "title": "Version 0.8.4",
       "body": "- The One-Armed Bandit has an “Auto” button beside its tray: the machine spins again and again at the same stake until you run out of gold or press “Stop”. It also stops when you leave the machine’s screen.\n- Conquest gives less loot, so that Professions pay off again. Herbs from the Wilds, fish from the Lake and crops from the Fields are counted as in a Profession: an hour of holding is shared among everything you know instead of giving a full portion of each. All the loot of an hour of holding is also halved. The bonus after 12 hours of holding in a row stays, and the Conquest chests you have not opened yet will open under the new rules.\n- In the Council Hall the guild’s members have a tab of their own, “Members”, the first from the left: it opens as soon as you go in, with the list unfolded, the invitations and leaving the guild. The “Guild” tab keeps the announcements, the help, the heroes of the week and the ranking."
+    },
+    "0.8.5": {
+      "title": "Version 0.8.5",
+      "body": "- Once you unlock the Labyrinth (character level 30), the narrator also gives daily and weekly Labyrinth quests: win a few fights in it or complete one of its levels. They are easy: 3 fights or 1 level a day.\n- Only the fights and levels that give you rewards count, so after you start the Labyrinth again, the rooms before the place of your defeat do not count. Once today’s Labyrinth is over, a reroll will not give you a Labyrinth quest for today.\n- “Go” on a Labyrinth quest takes you straight to it, in the Trial Hall."
     }
   }
 }

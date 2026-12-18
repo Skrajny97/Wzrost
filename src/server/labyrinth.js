@@ -407,11 +407,14 @@ export async function enterLabyrinth(context) {
   // The creatures fought join those the character has met (the Bestiariusz),
   // and the quests and the Próby Gildii count those beaten, but not before
   // the place of the defeat: a free try again would be a way to farm them.
+  // So too the quests of the Labirynt (#401): a fight won, and a level
+  // completed with its guardian beaten.
   const fought = hunt ? hunt.fights.flatMap((fight) => fight.enemies.map((enemy) => enemy.monsterId)) : [];
   const met = [...new Set([...JSON.parse(row.met ?? '[]'), ...fought])];
   const kills = hunt && !spent ? huntKills(hunt, content()) : {};
   const opened = applied ? areasOpened(character.classLevel, applied.classLevel, content()) : 0;
-  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { kills, opened }));
+  const won = Boolean(hunt?.labyrinth.won) && !spent;
+  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { kills, opened, labyrinthWins: won ? 1 : 0, labyrinthLevels: won && type === 'guardian' ? 1 : 0 }));
   const healed = applied?.levelled && !away ? hpAfterHunt({ character, applied, hunt, equipped, name: row.name }, content()) : null;
 
   const statements = [

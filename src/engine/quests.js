@@ -12,7 +12,10 @@
 // the wanted posters, the Arena's duels and the matches of cards (since
 // 10.12.2026, the author: „Na pewno wszystkie profesje powinny wchodzić w
 // grę, można dodać na przykład pokonanie Poszukiwanego z Listu gończego
-// […], zagranie partii w karty, walka na Arenie”), each with a reward of
+// […], zagranie partii w karty, walka na Arenie”), and the Labirynt
+// Systemu's fights and levels once it is open (since 18.12.2026, the
+// author: „Niech od odblokowania Labiryntu pojawiaja sie tez zadania
+// dzienne i tygodniowe z nim związane (raczej łatwe)”), each with a reward of
 // gold, a resource or parts. Claimed explorations, the professions' work,
 // the table's orders and the activities move them on; a quest
 // done gives its reward when claimed, and all of a period's quests done open
@@ -43,7 +46,7 @@ export const QUEST_PERIODS = ['daily', 'weekly', 'monthly'];
 /** @typedef {Record<string, Kept>} Quests The quests of each period, by its id. */
 /** @typedef {{ key: string, startsAt: number, endsAt: number }} Period A period: the date it starts on, its start and its end. */
 /** @typedef {{ kind: Record<string, any>, weight: number, target?: string, perFight?: number, most?: number }} Option What can be drawn. */
-/** @typedef {{ character: Character, hasTable?: boolean, hasProfessions?: boolean, hasCrafting?: boolean, hasSettlement?: boolean, openProfessions?: string[], ordersLeft?: Record<string, number>, ordersReady?: number, activities?: string[], left?: Record<string, Record<string, number>>, seed?: string }} Draw What the drawing of quests knows of the character; `ordersLeft`: how many orders the Osada's board can still give before each period ends (ordersBefore in settlement.js); `ordersReady`: how many wait on it now (ordersReady); `activities`: the activities of the kinds' `activity` the character has now (the server's questContext); `left`: how many times it can still do each of them before each period ends, by the activity and the period. */
+/** @typedef {{ character: Character, hasTable?: boolean, hasProfessions?: boolean, hasCrafting?: boolean, hasSettlement?: boolean, openProfessions?: string[], ordersLeft?: Record<string, number>, ordersReady?: number, activities?: string[], left?: Record<string, Record<string, number>>, seed?: string }} Draw What the drawing of quests knows of the character; `ordersLeft`: how many orders the Osada's board can still give before each period ends (ordersBefore in settlement.js); `ordersReady`: how many wait on it now (ordersReady); `activities`: the activities of the kinds' `activity` the character has now (the server's questContext); `left`: how many times it can still do each of them before each period ends, by the activity (or the kind's `limit`, for an activity of more kinds counted in other things, as the Labirynt's fights and levels) and the period. */
 /** @typedef {import('./rng.js').Rng} Rng */
 
 // The zone's wall clock. Intl knows the zone's rules (summer time), so the
@@ -373,15 +376,18 @@ function questOptions(periodId, { character, hasTable, hasProfessions = false, h
     // 25).
     if (kind.profession && !openProfessions.includes(kind.profession)) return [];
     // A kind of an activity (the Szybkie and Błyskawiczne polowania, the
-    // wanted posters, the Arena, the cards) only while the character has it
-    // (`activities`), never below the level of the unlock of its name
-    // (unlocks.json: the Szybkie Polowanie from level 2, the Arena from 25),
-    // and, as the Osada's orders below, only as much as the day's limits
-    // still let it do before the period ends (`left`), drawn or drawn anew.
+    // wanted posters, the Arena, the cards, the Labirynt) only while the
+    // character has it (`activities`), never below the level of the unlock
+    // of its name (unlocks.json: the Szybkie Polowanie from level 2, the
+    // Arena from 25, the Labirynt from 30), and, as the Osada's orders
+    // below, only as much as the day's limits still let it do before the
+    // period ends (`left`, by the kind's `limit` where the activity has
+    // kinds of different things: the Labirynt's fights and its levels),
+    // drawn or drawn anew.
     if (kind.activity) {
       if (!activities.includes(kind.activity)) return [];
       if (content.unlocksById[kind.activity] && !isUnlocked(kind.activity, character.level ?? 1, content, character.classLevel ?? 0)) return [];
-      const most = left?.[kind.activity]?.[periodId];
+      const most = left?.[kind.limit ?? kind.activity]?.[periodId];
       if (most !== undefined && most < leastCount(kind, periodId, share, content)) return [];
     }
     if ((kind.id === 'kill' || kind.id === 'killAny') && areas.length === 0) return [];
@@ -908,18 +914,22 @@ const TABLE_WORK = new Set(['process', 'salvage']);
 // cooked in the Kuchnia (all of them, the Awatar's too), Szybkie and
 // Błyskawiczne polowania gone on (`quickHunts`), wanted posters' targets
 // beaten (`wanted`), the Arena's duels fought (`duels`, whatever their
-// result) and matches of cards played for a stake or on the Arena
-// (`cardGames`, the same). A quest stops at its count; one of the Stół
+// result), matches of cards played for a stake or on the Arena
+// (`cardGames`, the same), and the Labirynt's fights won
+// (`labyrinthWins`: its fights, elites and guardians) and levels completed
+// (`labyrinthLevels`: their guardians beaten), neither before the place of
+// the defeat after it started again (spentRoom in labyrinth.js), as its
+// creatures. A quest stops at its count; one of the Stół
 // rozbiórki's work keeps what came over it (`over`), so an order taken off
 // the table's queue takes back exactly its own (takeQuestProgress).
 /**
  * @param {Quests} quests
- * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, minerals?: number, jewels?: number, opened?: number, orders?: number, fish?: number, crops?: number, dishes?: number, quickHunts?: number, wanted?: number, duels?: number, cardGames?: number }} work
+ * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, minerals?: number, jewels?: number, opened?: number, orders?: number, fish?: number, crops?: number, dishes?: number, quickHunts?: number, wanted?: number, duels?: number, cardGames?: number, labyrinthWins?: number, labyrinthLevels?: number }} work
  * @returns {Quests}
  */
 export function addQuestProgress(
   quests,
-  { kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, minerals = 0, jewels = 0, opened = 0, orders = 0, fish = 0, crops = 0, dishes = 0, quickHunts = 0, wanted = 0, duels = 0, cardGames = 0 },
+  { kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, minerals = 0, jewels = 0, opened = 0, orders = 0, fish = 0, crops = 0, dishes = 0, quickHunts = 0, wanted = 0, duels = 0, cardGames = 0, labyrinthWins = 0, labyrinthLevels = 0 },
 ) {
   const total = (/** @type {Record<string, number>} */ counts) => Object.values(counts).reduce((sum, count) => sum + count, 0);
   const gathered = total(herbs);
@@ -947,6 +957,8 @@ export function addQuestProgress(
     wanted: () => wanted,
     arena: () => duels,
     cards: () => cardGames,
+    labyrinthFights: () => labyrinthWins,
+    labyrinthLevels: () => labyrinthLevels,
   };
   return Object.fromEntries(
     Object.entries(quests).map(([periodId, period]) => [

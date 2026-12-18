@@ -3115,6 +3115,11 @@
       "id": "0.8.4",
       "title": "Wersja 0.8.4",
       "body": "- Jednoręki bandyta ma przycisk „Auto” obok tacy: automat kręci raz za razem za tę samą stawkę, aż zabraknie złota albo naciśniesz „Stop”. Staje też, gdy wyjdziesz z ekranu automatu.\n- Podbój daje mniej łupu, żeby Profesje znów się opłacały. Zioła z Puszczy, ryby z Jeziora i plony z Łanów liczą się jak w Profesji: godzina władania dzieli się między wszystko, co znasz, zamiast dawać pełną porcję każdej rzeczy. Cały łup za godzinę władania jest też o połowę mniejszy. Premia po 12 godzinach władania z rzędu zostaje, a nieotwarte jeszcze skrzynie z Podboju otworzą się już według nowych zasad.\n- W Sali Narad lista członków gildii ma własną zakładkę „Członkowie”, pierwszą od lewej: otwiera się od razu po wejściu, z rozwiniętą listą, zaproszeniami i wyjściem z gildii. W zakładce „Gildia” zostają ogłoszenia, pomoc, bohaterowie tygodnia i ranking."
+    },
+    {
+      "id": "0.8.5",
+      "title": "Wersja 0.8.5",
+      "body": "- Po odblokowaniu Labiryntu (30. poziom postaci) narrator daje też zadania dzienne i tygodniowe z Labiryntu: wygraj w nim kilka walk albo ukończ jego poziom. Są łatwe: na dzień 3 walki albo 1 poziom.\n- Liczą się walki i poziomy, za które dostajesz nagrody, więc po rozpoczęciu Labiryntu od nowa komnaty przed miejscem porażki się nie liczą. Gdy dzisiejszy Labirynt jest już skończony, przelosowanie nie da Ci zadania Labiryntu na dziś.\n- „Idź” przy zadaniu Labiryntu prowadzi prosto do niego, do Sali prób."
     }
   ]
 }

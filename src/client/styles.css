@@ -9652,6 +9652,12 @@ a.camp-level-button {
   filter: brightness(0);
 }
 
+/* A room of the Labirynt (#401) at its own size, as on its board. */
+.quest-art .labyrinth-art-image {
+  width: 100%;
+  height: 100%;
+}
+
 .quest-text {
   margin: 0;
   font-size: 16px;

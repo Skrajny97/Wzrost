@@ -600,6 +600,28 @@ export function spentRoom(state, level, row) {
   return level < lost.level || (level === lost.level && row < lost.row);
 }
 
+// What a character can still do in its Labirynt of the day for the narrator's
+// quests (quests.js; activitiesLeft in the server's characters.js): the
+// levels it can still complete and, at most, the fights it can still win,
+// one a room on the way through each of those levels (a room a row and the
+// guardian). The levels before the place of the defeat after the Labirynt
+// started again count for nothing (spentRoom), so neither for the quests;
+// nothing is left once the day's Labirynt is done or lost with no new start
+// left. `state` is the day's, or null before its first room: a whole day's.
+/**
+ * @param {LabyrinthState | null} state
+ * @param {Content} content
+ * @returns {{ levels: number, fights: number }}
+ */
+export function labyrinthLeft(state, content) {
+  const levels = labyrinthLevels(content).length;
+  const perLevel = rules(content).map.rows + 1;
+  if (!state) return { levels, fights: levels * perLevel };
+  if (state.over === 'done' || (state.over === 'fainted' && resetsLeft(state, content) <= 0)) return { levels: 0, fights: 0 };
+  const left = Math.max(0, levels - Math.max(state.level, state.lost?.level ?? 1) + 1);
+  return { levels: left, fights: left * perLevel };
+}
+
 // The reward for a level completed, its guardian beaten (a player, level
 // 228: „Jeszcze można ogarnąć coś dodatkowego za labirynt, ukończenie
 // całego”, „bo teraz bardziej się opłaca wywalić przed i zrobić jeszcze raz

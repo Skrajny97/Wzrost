@@ -114,6 +114,14 @@
     "cards": {
       "text": "Play {count} {noun} for a stake or in the Arena.",
       "counted": ["card match", "card matches", "card matches"]
+    },
+    "labyrinthFights": {
+      "text": "Win {count} {noun} in the Labyrinth.",
+      "counted": ["fight", "fights", "fights"]
+    },
+    "labyrinthLevels": {
+      "text": "Complete {count} {noun} of the Labyrinth.",
+      "counted": ["level", "levels", "levels"]
     }
   }
 }
