@@ -38,7 +38,7 @@ import { sweepLegacyMaterials } from './legacy-materials.js';
 import { enterTower, getTowerChance, getTowerFloors, getTowers } from './towers.js';
 import { enterPortal, getPortals, sweepAllPortals, sweepPortal } from './portals.js';
 import { chooseLabyrinthBlessing, enterLabyrinth, getLabyrinth, labyrinthMerchant, resetLabyrinthDay } from './labyrinth.js';
-import { absorbArtifact, absorbBest, bestAbsorbPlan, bestUpgradePlan, breakArtifact, dissolveArtifact, getCore, upgradeArtifact, upgradeBest } from './core.js';
+import { absorbArtifact, absorbBest, bestAbsorbPlan, bestUpgradePlan, breakArtifact, dissolveArtifact, getCore, synthesizeArtifacts, upgradeArtifact, upgradeBest } from './core.js';
 import { acceptGuildInvite, cancelGuildInvite, declineGuildInvite, dissolveAbandonedGuilds, foundGuild, getGuild, handGuildLead, inviteToGuild, kickFromGuild, leaveGuild, promoteGuildNovice, setGuildRole } from './guilds.js';
 import { attackGuildBeast, claimGuildBeastChest, getGuildBeast } from './guild-beast.js';
 import { attackWorldBoss, claimWorldBossChest, getWorldBoss } from './world-boss.js';
@@ -666,6 +666,7 @@ const routes = [
   ['POST', '/api/core/upgrade', upgradeArtifact],
   ['POST', '/api/core/dissolve', dissolveArtifact],
   ['POST', '/api/core/break', breakArtifact],
+  ['POST', '/api/core/synthesize', synthesizeArtifacts],
   ['GET', '/api/core/best-absorb', bestAbsorbPlan],
   ['POST', '/api/core/best-absorb', absorbBest],
   ['GET', '/api/core/best-upgrade', bestUpgradePlan],

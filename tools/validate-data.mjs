@@ -2439,6 +2439,11 @@ function checkLabyrinth(data, { stats, elements, rarities }) {
     below = { id, range };
   }
   if (core.upgrade.costs.length !== core.upgrade.max) errors.push(`${where}: upgrade.costs musi mieć ${core.upgrade.max} kosztów`);
+  // The Synteza (#422): by a whole number of Artefakty, at least two, and
+  // at most a whole number of times as many.
+  const { synthesis } = core;
+  if (!Number.isInteger(synthesis?.count) || synthesis.count < 2) errors.push(`${where}: synthesis.count musi być liczbą całkowitą od 2`);
+  else if (!Number.isInteger(synthesis.most) || synthesis.most < synthesis.count || synthesis.most % synthesis.count !== 0) errors.push(`${where}: synthesis.most musi być wielokrotnością synthesis.count`);
   if (!levelIds.has(core.tower.level)) errors.push(`${where}: tower.level "${core.tower.level}" to nie poziom Labiryntu`);
   return errors;
 }
