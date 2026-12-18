@@ -1,0 +1,23 @@
+{
+  "id": "companion-warrior-male-arena-champion",
+  "tool": "pixellab generate-image-v2",
+  "description": "a broad-shouldered slavic man warrior for hire in his forties, a shaved head and a thick fair beard braided in two, a once broken nose, calm hazel eyes, now an arena champion: a polished bronze helmet with a tall red crest that leaves the face bare, the whole helmet and its crest inside the picture, a golden bronze breastplate with an embossed lion face, an ornate gilded shoulder guard, a short red cape over one shoulder, the braided beard falling over the breastplate, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, his shoulders fill the whole bottom of the picture from the left edge to the right edge, facing the viewer, three-quarter view, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/warrior-male.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, beard, skin tone and build; dress him in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/warrior-male-arena-champion.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as he wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0806908377011617
+  },
+  "images": 4
+}
