@@ -16,7 +16,7 @@ let conversations = [];
 let chat;
 let setCharacter;
 
-const talk = (id, name, latest, text = `Wiadomość ${latest}`) => ({ id, name, classId: 'mage', level: 30, online: true, seenAt: 1, latest, last: latest, text, at: 1, mine: false });
+const talk = (id, name, latest, text = `Wiadomość ${latest}`) => ({ id, name, classId: 'mage', latest, last: latest, text, mine: false });
 
 before(async () => {
   await page.ready;

@@ -15,11 +15,9 @@
 //
 // The chat (src/server/chat.js) has a tab for each channel, Globalny and
 // Wymiana, the Gildia's of the character's guild, which only its members
-// see (guilds.js), and „Prywatne” for the private conversations, which only
-// their two characters see (#397): its list of conversations, a tap on one
-// opening it; "Prywatna wiadomość" on a character's sheet opens one
-// (profile.js), and its × in the list closes it until a newer message
-// comes. In the
+// see (guilds.js), and one for each private conversation, which only its two
+// characters see; "Prywatna wiadomość" on a character's sheet opens one
+// (profile.js), and its × closes it until a newer message comes. In the
 // Wymiana a message can show up to three items of the bag and up to five
 // kinds of materials, minerals, herbs, potions and camp resources, each with
 // its number of pieces (goods.js), picked under the line to write in, for
@@ -66,7 +64,6 @@ import {
   channelNewest,
   channelRead,
   chatMuted,
-  checkChat,
   conversationNews,
   conversationsSeen,
   conversationTagged,
@@ -85,7 +82,6 @@ import {
   noticeNews,
   partyNews,
   onChatNews,
-  privateConversations,
   privateNews,
   privateRead,
   setChatMuted,
@@ -106,7 +102,7 @@ import { call, isUnlocked, serverNow, state } from '../state.js';
 import { closeSheet, confirmAction, framedName, guildTag, openSheet, pageHeading, toast, withButton } from '../ui.js';
 import { itemDetails, itemSummary } from './character.js';
 import { mountFame } from './fame.js';
-import { mountFriends, seenTag } from './friends.js';
+import { mountFriends } from './friends.js';
 import { mountParty } from './party.js';
 import { lockedScreen } from './locked.js';
 import { mountRanking } from './ranking.js';
@@ -421,17 +417,6 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   const tagged = person || mention ? null : mentionChannel();
   let channel = (tagged === GUILD.id && guildChannel() ? GUILD : chat.channels.find((entry) => entry.id === tagged)) ?? chatTabs()[0];
   let talk = person && { id: person.id, name: person.name };
-  // The private conversations have one tab, „Prywatne” (#397, the player who
-  // asked for it, 16.12.2026: „zdarza się, że mam otwartych kilka rozmów i
-  // zazwyczaj muszę przewijać aby zobaczyć czy są jakieś nowe wiadomości”):
-  // its list of conversations shows in place of the messages (`inbox`) until
-  // one is opened, and „Rozmowy” over a conversation goes back to it.
-  let inbox = false;
-  // The other character of the conversation shown, as the chat's last answer
-  // sent it: whether its player plays now and when it was last seen (#397).
-  let partner = null;
-  // Each tab opened anew, so an answer asked for before is not shown.
-  let turn = 0;
   // The items of the bag the next message in the Wymiana shows, and its
   // goods with the number of pieces of each (goods.js).
   let attached = [];
@@ -719,7 +704,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // front, at once or as soon as it shows. A private conversation tags only
   // its other one, so another name goes to the Globalny.
   function tag(name) {
-    if (inbox || (talk && talk.name.toLowerCase() !== name.toLowerCase())) switchTo(chatTabs()[0], null);
+    if (talk && talk.name.toLowerCase() !== name.toLowerCase()) switchTo(chatTabs()[0], null);
     text.value = appendMention(text.value, name);
     countSigns();
     closeSuggestions();
@@ -968,19 +953,14 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     );
   // The narrator points here at the chat's rules (narrator.js).
   const footer = h('div', { class: 'chat-footer', 'data-guide': 'community-rules' });
-  // The list of private conversations (`inbox`, #397).
-  const inboxList = h('ol', { class: 'chat-inbox', 'aria-label': t('Prywatne rozmowy'), hidden: true });
-  const room = h('div', { class: 'chat-room' }, leadNote, inboxList, empty, list, footer);
+  const room = h('div', { class: 'chat-room' }, leadNote, empty, list, footer);
 
   // On a computer the tabs wrap into rows (styles.css, .chat-tabs--rooms).
   const tabs = h('div', { class: 'chat-tabs chat-tabs--rooms', role: 'tablist', 'aria-label': t('Rozmowy') });
   // Under the tabs, a private message waiting in another conversation
-  // (renderMail), and over a conversation the way back to the list with its
-  // other character (renderTalkHead), both in sight however far the
-  // messages go (#397).
+  // (renderMail, #397), in sight however far the messages go.
   const mailBar = h('div', { class: 'chat-mail', hidden: true });
-  const talkHead = h('div', { class: 'chat-talk-head', hidden: true });
-  fill(bar, tabs, pinBar, mailBar, talkHead);
+  fill(bar, tabs, pinBar, mailBar);
   fill(container, notices, room);
 
   // A tab, its light saying "Oznaczono Cię" when a message there tags the
@@ -1012,158 +992,35 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     renderTabs();
   };
 
-  // News waits in a private conversation: a message of its other character
-  // not read yet, or one that tags the player.
-  const talkNews = (entry) => conversationNews(entry.id, entry.latest) || mentionNews(null, entry.id);
+  // News waits in a private conversation not shown.
+  const talkNews = (entry) => entry.id !== talk?.id && (conversationNews(entry.id, entry.latest) || mentionNews(null, entry.id));
 
-  // The private conversations' tab (#397): an envelope, „Prywatne” and the
-  // number of the conversations not shown where news waits.
-  const privatesTab = (waiting, ahead) =>
+  // A private conversation's tab, with the × that closes it.
+  const privateTab = (entry, ahead = false) =>
     h(
-      'button',
-      {
-        type: 'button',
-        class: ahead ? 'chat-tab chat-tab--private chat-tab--ahead' : 'chat-tab chat-tab--private',
-        role: 'tab',
-        'aria-selected': String(inbox || Boolean(talk)),
-        onClick: showInbox,
-      },
-      icon('mail', { size: 16, className: 'chat-tab-icon' }),
-      h('span', { class: 'chat-tab-name', text: t('Prywatne') }),
-      waiting.length > 0 &&
-        h('span', {
-          class: 'chat-tab-count',
-          role: 'img',
-          'aria-label': waiting.some((entry) => mentionNews(null, entry.id)) ? tagWords.tagged : t('nowe rozmowy: {count}', { count: waiting.length }),
-          text: waiting.length > 9 ? '9+' : String(waiting.length),
-        }),
-    );
-
-  // Whether the other character of a private conversation plays now: a
-  // green dot, else a red one, as the Znajomi's (#397).
-  const presence = (person) =>
-    h('span', {
-      class: person?.online ? 'chat-presence chat-presence--online' : 'chat-presence',
-      role: 'img',
-      'aria-label': person?.online ? t('w grze') : t('poza grą'),
-      title: person?.online ? t('w grze') : t('poza grą'),
-    });
-
-  // A message's time: the hour today, else the day too.
-  const stampOf = (ms) => {
-    const time = new Date(ms);
-    return (time.toDateString() === new Date(serverNow()).toDateString() ? timeFormat : dateTimeFormat).format(time);
-  };
-
-  // A conversation in the list: whether its other character plays now, its
-  // class, name and level, when and how its last message went ("Ty: …"
-  // when the player wrote it) and its light, a tap opening it; the × closes
-  // it, as the tabs' did.
-  const inboxRow = (entry, news) =>
-    h(
-      'li',
-      { class: news ? 'chat-inbox-row chat-inbox-row--news' : 'chat-inbox-row' },
+      'span',
+      { class: 'chat-tab-wrap' },
+      tab(entry.name, entry.id === talk?.id, talkNews(entry), () => switchTo(channel, entry), mentionNews(null, entry.id), null, ahead),
       h(
         'button',
         {
           type: 'button',
-          class: 'chat-inbox-open',
-          'aria-label': news ? t('Rozmowa z postacią {name}, nowe wiadomości', { name: entry.name }) : t('Rozmowa z postacią {name}', { name: entry.name }),
-          onClick: () => switchTo(channel, entry),
-        },
-        presence(entry),
-        icon(CLASS_ICONS[entry.classId] ?? 'person', { size: 18, className: 'chat-class' }),
-        h(
-          'span',
-          { class: 'chat-inbox-main' },
-          h(
-            'span',
-            { class: 'chat-inbox-top' },
-            h('strong', { class: 'chat-inbox-name', text: entry.name }),
-            entry.level && h('span', { class: 'chat-level', text: t('poz. {level}', { level: entry.level }) }),
-            entry.at && h('time', { class: 'chat-time chat-inbox-when', datetime: new Date(entry.at).toISOString(), text: stampOf(entry.at) }),
-          ),
-          h('span', { class: 'chat-inbox-text', text: entry.mine ? t('Ty: {text}', { text: entry.text }) : entry.text }),
-        ),
-        news && h('span', { class: 'community-dot', role: 'img', 'aria-label': t('nowe') }),
-      ),
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'chat-inbox-close',
+          class: 'chat-tab-close',
           'aria-label': t('Zamknij rozmowę z postacią {name}', { name: entry.name }),
           onClick: (event) => withButton(event.currentTarget, () => closeTalk(entry)),
         },
-        icon('close', { size: 14 }),
+        icon('close', { size: 12 }),
       ),
     );
-
-  // The list of private conversations, those with news first, then by their
-  // last message, the newest first; kept fresh by the chat's checks every 15
-  // seconds (chat-news.js).
-  function renderInbox() {
-    inboxList.hidden = !inbox;
-    if (!inbox) return;
-    const entries = [...privateConversations()].sort((a, b) => Number(talkNews(b)) - Number(talkNews(a)) || (b.last ?? 0) - (a.last ?? 0));
-    const key = JSON.stringify(entries.map((entry) => [entry.id, talkNews(entry), entry.online, entry.last, entry.level]));
-    if (!changed('inbox', key)) return;
-    fill(
-      inboxList,
-      entries.length === 0
-        ? h('li', { class: 'muted chat-inbox-empty', text: t('Nie masz otwartych rozmów. Stuknij imię postaci na czacie, w Znajomych albo na liście graczy online i wybierz „Prywatna wiadomość”.') })
-        : entries.map((entry) => inboxRow(entry, talkNews(entry))),
-    );
-  }
-
-  // Over a private conversation: „Rozmowy” back to the list, and its other
-  // character, whether its player plays now and else when it was last seen
-  // (#397, the player who asked for it: „żeby w razie czego nie musieć czekać
-  // na wiadomość jeśli ktoś wyjdzie z gry”), as the chat's last answer tells.
-  function renderTalkHead() {
-    talkHead.hidden = !talk;
-    if (!talk) {
-      changed('talk', '');
-      return;
-    }
-    const who = partner?.id === talk.id ? partner : (privateConversations().find((entry) => entry.id === talk.id) ?? null);
-    const seen = who && !who.online ? seenTag(who.seenAt, false) : null;
-    const status = !who ? '' : who.online ? t('w grze') : seen ? t('poza grą · {when}', { when: seen.textContent }) : t('poza grą');
-    if (!changed('talk', JSON.stringify([talk.id, talk.name, who?.online, who?.level, status]))) return;
-    const name = talk.name;
-    fill(
-      talkHead,
-      h('button', { type: 'button', class: 'chat-talk-back', onClick: showInbox }, icon('back', { size: 16 }), h('span', { text: t('Rozmowy') })),
-      h(
-        'span',
-        { class: 'chat-talk-who' },
-        h(
-          'span',
-          { class: 'chat-talk-line' },
-          presence(who),
-          h('button', {
-            type: 'button',
-            class: 'chat-name chat-talk-name',
-            text: name,
-            'aria-label': t('{name}: zobacz postać', { name }),
-            onClick: (event) => withButton(event.currentTarget, () => openProfile(name)),
-          }),
-          who?.level && h('span', { class: 'chat-level', text: t('poz. {level}', { level: who.level }) }),
-        ),
-        status && h('span', { class: who?.online ? 'chat-talk-status chat-talk-status--online' : 'chat-talk-status', text: status }),
-      ),
-    );
-  }
 
   // Under the tabs, a private message waiting in a conversation not shown
   // (#397, the player who asked for it: „dymki na czacie globalnym jeżeli
   // chodzi o powiadomienia wiadomości prywatnych”): its writer and its
   // beginning, the number of the other conversations waiting, a tap opening
-  // the newest; × hides it until a newer message comes. Not over the list
-  // of conversations, which shows them all.
+  // the newest; × hides it until a newer message comes.
   let mailHidden = 0;
   function renderMail() {
-    const waiting = inbox ? [] : privateNews().filter((entry) => entry.id !== talk?.id);
+    const waiting = privateNews().filter((entry) => entry.id !== talk?.id);
     const newest = Math.max(0, ...waiting.map((entry) => entry.latest ?? 0));
     const there = waiting.length > 0 && newest > mailHidden;
     mailBar.hidden = !there;
@@ -1216,19 +1073,18 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // w prywatnej wiadomości to tak samo”).
   function renderTabs() {
     if (tabs.classList.contains('chat-tabs--sliding')) return;
+    const entries = talk && !conversations.some((entry) => entry.id === talk.id) ? [{ ...talk, latest: 0 }, ...conversations] : conversations;
     const channels = chatTabs();
-    const elsewhere = (entry) => inbox || Boolean(talk) || channel.id !== entry.id;
-    // The conversations not shown where news waits, for the „Prywatne” tab.
-    const waiting = privateNews().filter((entry) => entry.id !== talk?.id);
+    const elsewhere = (entry) => Boolean(talk) || channel.id !== entry.id;
     const shown = newsFirst([
       ...channels.map((entry) => ({ entry, news: elsewhere(entry) && channelNews(entry.id), newest: channelNewest(entry.id), keepsPlace: isGlobalChannel(entry.id) })),
-      { entry: null, other: true, news: waiting.length > 0, newest: Math.max(0, ...waiting.map((entry) => Math.max(entry.latest ?? 0, conversationTagged(entry.id)))) },
+      ...entries.map((entry) => ({ entry, other: true, news: talkNews(entry), newest: Math.max(entry.latest ?? 0, conversationTagged(entry.id)) })),
     ]);
     fill(
       tabs,
       shown.map(({ entry, other, news, ahead }) => {
-        if (other) return privatesTab(waiting, ahead);
-        const element = tab(entry.name, !talk && !inbox && entry.id === channel.id, news, () => switchTo(entry, null), mentionNews(entry.id), entry.id, ahead);
+        if (other) return privateTab(entry, ahead);
+        const element = tab(entry.name, !talk && entry.id === channel.id, news, () => switchTo(entry, null), mentionNews(entry.id), entry.id, ahead);
         if (!ahead) slideInRow(element, tabs, CHAT_SLIDE, keepOrder, renderTabs);
         return element;
       }),
@@ -1237,12 +1093,9 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
 
   // Another tab: its messages from the start, asked for at once.
   function switchTo(nextChannel, next) {
-    if (!inbox && (next ? next.id === talk?.id : !talk && nextChannel.id === channel.id)) return;
-    inbox = false;
-    turn += 1;
+    if (next ? next.id === talk?.id : !talk && nextChannel.id === channel.id) return;
     channel = nextChannel;
     talk = next && { id: next.id, name: next.name };
-    partner = null;
     attached = [];
     goods = [];
     closeSuggestions();
@@ -1263,33 +1116,6 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   }
   const talkTo = (next) => switchTo(next ? channel : chatTabs()[0], next);
 
-  // The list of private conversations in place of the messages: nothing is
-  // asked for here, the chat's checks keep the list fresh (chat-news.js),
-  // the first at once.
-  function showInbox() {
-    if (inbox) return;
-    inbox = true;
-    turn += 1;
-    clearTimeout(timer);
-    talk = null;
-    partner = null;
-    attached = [];
-    goods = [];
-    closeSuggestions();
-    messages = [];
-    fill(list);
-    pin = null;
-    canPin = false;
-    canLink = false;
-    renderLinks();
-    error = null;
-    text.placeholder = placeholder();
-    renderAttached();
-    renderTabs();
-    render();
-    checkChat({ now: true });
-  }
-
   // The tab's messages asked for anew, as after a new name of the account
   // (../account-name.js): those shown keep the names they came with.
   function shownAgain() {
@@ -1302,12 +1128,9 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   async function closeTalk(entry) {
     await call('POST', '/api/chat/close', { with: entry.id });
     conversations = conversations.filter((other) => other.id !== entry.id);
-    conversationsSeen(privateConversations().filter((other) => other.id !== entry.id));
-    if (talk?.id === entry.id) showInbox();
-    else {
-      renderTabs();
-      render();
-    }
+    conversationsSeen(conversations);
+    if (talk?.id === entry.id) switchTo(channel, null);
+    else renderTabs();
   }
 
   // The room is as tall as the screen under where it starts (styles.css),
@@ -1500,7 +1323,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // name and its words, two lines at most, a tap showing them whole
   // (openPin), and "Odepnij" for the leader and the deputies.
   function renderPin() {
-    const over = !talk && !inbox && channel.id === GUILD.id ? pin : null;
+    const over = !talk && channel.id === GUILD.id ? pin : null;
     if (!changed('pin', over ? JSON.stringify([over, canPin]) : '')) return;
     pinBar.hidden = !over;
     fill(
@@ -1615,7 +1438,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
 
   // Each part changes only when what it shows changes, so the typed message,
   // an open list or a pressed button stay as they are between askings.
-  const shown = { notices: null, footer: null, pin: null, inbox: null, talk: null, mail: null };
+  const shown = { notices: null, footer: null, pin: null, mail: null };
   const changed = (part, key) => shown[part] !== key && ((shown[part] = key), true);
 
   function render() {
@@ -1633,14 +1456,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
           }),
       );
     }
-    leadNote.hidden = inbox || Boolean(talk) || channel.id !== LEAD.id;
+    leadNote.hidden = Boolean(talk) || channel.id !== LEAD.id;
     renderPin();
     renderMail();
-    renderTalkHead();
-    renderInbox();
-    list.hidden = inbox;
-    footer.hidden = inbox;
-    empty.hidden = inbox || messages.length > 0;
+    empty.hidden = messages.length > 0;
     empty.textContent = !loaded
       ? t('Wczytywanie…')
       : talk
@@ -1845,12 +1664,11 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   // The messages of the tab after the last one shown, and what was taken
   // down since.
   async function ask() {
-    if (asking || gone || inbox) return;
+    if (asking || gone) return;
     asking = true;
     clearTimeout(timer);
     const asked = talk;
     const askedChannel = channel;
-    const askedTurn = turn;
     const askedPin = pinned;
     let answer = null;
     let failure = null;
@@ -1866,7 +1684,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     }
     if (gone) return;
     // Another tab was opened meanwhile: this answer is not for it.
-    if (asked !== talk || askedChannel !== channel || askedTurn !== turn) {
+    if (asked !== talk || askedChannel !== channel) {
       ask();
       return;
     }
@@ -1900,7 +1718,6 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       error = null;
       conversations = answer.conversations;
       conversationsSeen(conversations);
-      partner = answer.with ?? null;
     }
     renderTabs();
     render();
@@ -1923,12 +1740,11 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   }
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('resize', fit);
-  // The lights and the private conversations as the chat's checks hear them.
+  // The lights and the bar of a private message as the chat's checks hear
+  // them.
   const stopNews = onChatNews(() => {
     renderTabs();
     renderMail();
-    renderTalkHead();
-    renderInbox();
   });
 
   renderAttached();

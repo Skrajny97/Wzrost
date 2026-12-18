@@ -270,10 +270,8 @@ const lights = () =>
     JSON.stringify(guildTodo),
     guildHelp,
     trade && `${trade.id}:${trade.state}:${trade.proposer}`,
-    // A conversation's other character coming into the game or leaving it,
-    // and its last message, show in the list of conversations and over the
-    // conversation (#397).
-    ...conversations.map((entry) => `${entry.id}:${conversationNews(entry.id, entry.latest)}:${entry.online}:${entry.last}`),
+    // A conversation's last message shows in the bar over the chat (#397).
+    ...conversations.map((entry) => `${entry.id}:${conversationNews(entry.id, entry.latest)}:${entry.last}`),
   ].join();
 
 // Runs `change` and tells the listeners if a light changed.
@@ -326,10 +324,10 @@ export function conversationsSeen(list) {
 }
 
 // The private conversations as the chat last heard them, each with its
-// other character, whether its player plays now and the conversation's
-// last message (src/server/chat.js, conversationView): for the list of
-// conversations (screens/community.js) and the round chat button (#397).
-export const privateConversations = () => (open() ? conversations : []);
+// other character and the conversation's last message (src/server/chat.js,
+// conversationView): for the bar over the chat (screens/community.js) and
+// the round chat button (#397).
+const privateConversations = () => (open() ? conversations : []);
 
 // The conversations where something new waits, a message of the other
 // character not read yet or one that tags this one, the newest first: the

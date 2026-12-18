@@ -31,7 +31,7 @@ async function seen(context) {
 }
 
 // The friends of the character in play whose players play them now, as
-// the Znajomi's dots light green or yellow (community.js, playsNow).
+// the Znajomi's dots light green or yellow (community.js, friendStatus).
 const FRIENDS_ONLINE = `WITH me AS (SELECT id FROM characters WHERE user_id = ? AND role = 'player')
   SELECT COUNT(*) AS count FROM me
   JOIN friends f ON (f.character_id = me.id OR f.friend_id = me.id) AND f.accepted_at IS NOT NULL
