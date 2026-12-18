@@ -79,6 +79,27 @@ const forCharacter = (item, character) =>
 // start_url carried the mark; play-billing.js).
 let paymentsOpen = null;
 
+// What to do where Google Play's billing did not answer (#477). The app
+// from the Sklep Play runs in the phone's default browser when that browser
+// can host it: Samsung Internet can, but Google Play's payments work only
+// in Chrome; with no such browser at all the app falls back to a WebView,
+// which has no payments either (#478). The user agent tells both.
+function playNote(kind) {
+  const agent = String(globalThis.navigator?.userAgent ?? '');
+  if (/; wv\)/.test(agent)) {
+    return t('Aplikacja nie znalazła na tym telefonie Chrome, a bez niego płatności Google Play nie działają. Zainstaluj albo zaktualizuj Chrome w Sklepie Play i uruchom grę ponownie.');
+  }
+  const samsung = /SamsungBrowser/i.test(agent);
+  if (kind === 'play-silent') {
+    return samsung
+      ? t('Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome. Ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.')
+      : t('Punkty Systemu kupujesz tu przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada. Zaktualizuj aplikację Insight, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.');
+  }
+  return samsung
+    ? t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome: ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.')
+    : t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Zaktualizuj ją, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.');
+}
+
 export function mountShop(container, { params }) {
   if (params.tab === 'punkty') return mountShopPoints(container);
   let tab = TABS.find((each) => each.id === params.tab) ?? TABS[0];
@@ -133,16 +154,7 @@ export function mountShop(container, { params }) {
       ),
       paymentsOpen === 'open' && h('a', { class: 'button button--system shop-buy-points', href: '#/sklep/punkty' }, icon(SYSTEM_POINTS_ICON, { size: 18 }), h('span', { text: t('Kup Punkty Systemu') })),
       // Google Play's rules: in the app no word of another way of paying.
-      paymentsOpen === 'play-silent' &&
-        h('p', {
-          class: 'shop-points-note',
-          text: t('Punkty Systemu kupujesz tu przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada. Zaktualizuj aplikację Insight, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.'),
-        }),
-      paymentsOpen === 'play-unsure' &&
-        h('p', {
-          class: 'shop-points-note',
-          text: t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Zaktualizuj ją, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.'),
-        }),
+      (paymentsOpen === 'play-silent' || paymentsOpen === 'play-unsure') && h('p', { class: 'shop-points-note', text: playNote(paymentsOpen) }),
       howItWorks(texts.lead, texts.rules),
       h('div', { class: 'segmented shop-tabs', role: 'group', 'aria-label': t('Działy Sklepu Systemu') }, tabs.map(tabButton)),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
