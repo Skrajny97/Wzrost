@@ -402,6 +402,66 @@
       "pose": 2,
       "description": "a wiry young slavic rogue for hire, short messy black hair, a thin moustache, dark brown leather armour with straps and buckles, a snug dark grey cowl around the neck, no scarf ends, dark trousers and dark leather boots, no dagger, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
+    "companion-warrior-male-barbarian": {
+      "start": "art/references/walks/start/companion-warrior-male-barbarian.png",
+      "pose": 2,
+      "description": "a big burly bald slavic barbarian for hire, red war paint across the eyes, a long blond beard in two braids, a grey wolf fur mantle over the shoulders that moves together with the arms, a sleeveless dark leather jerkin with straps and a wide belt, bare muscular arms with leather bracers, dark trousers and fur-wrapped boots, no axe, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-gladiator": {
+      "start": "art/references/walks/start/companion-warrior-male-gladiator.png",
+      "pose": 2,
+      "description": "a big burly slavic gladiator for hire, an open bronze helmet with a tall red crest, a long blond beard in two braids, one large iron shoulder guard that moves together with its arm, a quilted arm guard, a fitted brown leather breastplate, a short skirt of red leather strips, bare thighs, bronze greaves and sandals, no sword and no buckler, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-guardian": {
+      "start": "art/references/walks/start/companion-warrior-male-guardian.png",
+      "pose": 2,
+      "description": "a broad slavic guardian for hire, a long blond beard in two braids over the mail, a steel nasal helmet over a chainmail hood, a heavy chainmail shirt under a dark red tabard, a wide leather belt with pouches, thick brown leather gloves, dark grey trousers and brown leather boots, a round wooden shield with an iron rim strapped on his back, always behind the body, no sword, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-sniper": {
+      "start": "art/references/walks/start/companion-archer-male-sniper.png",
+      "pose": 2,
+      "description": "a lean slavic sniper for hire, stubble and a scar across one eyebrow, a dark green hood up over the head with the face showing, a fitted brown leather jacket with straps and buckles, a belt with a pouch, dark green trousers and brown leather boots, a longbow and a quiver of arrows strapped on his back, the whole bow behind the body and never in front of the legs, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-storm-archer": {
+      "start": "art/references/walks/start/companion-archer-male-storm-archer.png",
+      "pose": 2,
+      "description": "a lean slavic storm archer for hire, stubble and a scar across one eyebrow, short messy dark brown hair, a long slate-blue cloak with silver lightning embroidery and the hood down, a grey leather jacket and bracers, dark grey trousers and dark grey boots, a recurve bow and a quiver of arrows with glowing blue tips on his back, the whole bow behind the body and never in front of the legs, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-arcanist": {
+      "start": "art/references/walks/start/companion-mage-male-arcanist.png",
+      "pose": 2,
+      "description": "a slavic arcanist for hire, long ginger hair tied in a top knot and a short ginger beard, a long deep purple robe with silver star embroidery, a high collar and a purple sash, dark purple boots, no book and no staff, the body in strict profile in every frame, the chest never turned towards the viewer, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-elementalist": {
+      "start": "art/references/walks/start/companion-mage-male-elementalist.png",
+      "pose": 2,
+      "description": "a slavic elementalist for hire, long ginger hair tied in a top knot and a short ginger beard, a long red and orange robe with amber trim and a dark sash, brown boots, no staff and no fire, the body in strict profile in every frame, the chest never turned towards the viewer, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-healer": {
+      "start": "art/references/walks/start/companion-cleric-male-healer.png",
+      "pose": 2,
+      "description": "a kind old slavic healer for hire, long white hair and a long full white beard, a long white linen robe with a soft green hooded mantle over the shoulders and the hood down, a brown satchel of herbs on the belt, brown shoes, no staff, walking upright with a straight back, both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-inquisitor": {
+      "start": "art/references/walks/start/companion-cleric-male-inquisitor.png",
+      "pose": 2,
+      "description": "a stern old slavic inquisitor for hire, long white hair and a long full white beard, a long dark crimson coat with a high collar over a black cassock with silver buckles, a silver holy symbol on a heavy chain, black boots, no mace and no censer, walking upright with a straight back, both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-priest": {
+      "start": "art/references/walks/start/companion-cleric-male-priest.png",
+      "pose": 2,
+      "description": "an old slavic priest for hire, long white hair and a long full white beard, a long white and cream robe with gold trim, ornate gold shoulder armour that moves together with the arms and a gold collar, a glowing golden sun emblem on the chest, brown boots, no mace and no shield, walking upright with a straight back, both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-night-dancer": {
+      "start": "art/references/walks/start/companion-shadow-male-night-dancer.png",
+      "pose": 2,
+      "description": "a wiry young slavic night dancer for hire, a thin moustache and messy black hair, light dark violet garments, a snug violet scarf wound close around the neck with short ends tucked in, nothing loose and nothing flying, dark violet trousers and soft dark violet boots, no blades, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-poisoner": {
+      "start": "art/references/walks/start/companion-shadow-male-poisoner.png",
+      "pose": 2,
+      "description": "a wiry young slavic poisoner for hire, messy black hair, a dark green cloth mask over the nose and mouth, a long dark green leather coat with the hood down, belts of small glass vials of green poison across the chest, brown trousers and dark brown leather boots, no dagger, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
     "skin-dawn-female": {
       "start": "art/references/walks/start/skin-dawn-female.png",
       "pose": 2,
