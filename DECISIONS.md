@@ -3418,6 +3418,17 @@ Autor 18.12.2026: „czemu graczowi nie wyswietla sie zakup punktow systemu” (
 6. **Testy:** `test/shop-points-note-page.test.js` (aplikacja bez Google Play, okno bez znaku, ikona ze znakiem, źródło aplikacji wygrywa ze znakiem) i `test/client.test.js` (manifest).
 7. **Samsung Internet i brak Chrome (#478, od 0.8.15).** Gracz napisał potem, że jego zrzut jest z aplikacji na Androida. Aplikacja ze Sklepu Play działa w domyślnej przeglądarce telefonu, jeśli ta umie ją otworzyć. Samsung Internet (domyślny na Samsungach) umie, ale płatności Google Play w grze działają tylko w Chrome. Gdy nie ma żadnej takiej przeglądarki, aplikacja otwiera grę w okienku Androida (WebView), też bez płatności. Gra poznaje oba przypadki po nazwie przeglądarki (user agent) i mówi wprost: „Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome. Ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.” albo „Aplikacja nie znalazła na tym telefonie Chrome, a bez niego płatności Google Play nie działają. Zainstaluj albo zaktualizuj Chrome w Sklepie Play i uruchom grę ponownie.” W oknie, o którym nic nie wiadomo, zdanie o Samsung Internet stoi po „Grasz już w niej?”. Testy w tym samym pliku.
 
+## Aplikacja otwiera grę w Chrome (#480, 18.12.2026)
+
+Autor 18.12.2026 (zrzut: gracz z aplikacją ze Sklepu Play nie chce mieć Chrome jako domyślnej przeglądarki): „dlaczego wymuszasz chrome jako domyślną przeglądarkę”, „nie moze tak byc”, „musi byc kupno na kazdej przeglądarce”, potem: „zrobimy te nową paczkę bo ten gracz rzeczywiscie pobieral ze sklepu play”.
+
+1. **Przyczyna.** Paczka z PWABuilder otwiera grę w domyślnej przeglądarce telefonu, jeśli ta to umie (Samsung Internet, Firefox, Opera i inne). Google Play daje stronie płatności (Digital Goods API) tylko w Chrome. Przy innej domyślnej przeglądarce zakupu w aplikacji więc nie było, a sklep (#477, #478) radził ustawić Chrome jako domyślną. Stripe w aplikacji ze Sklepu Play nie wchodzi w grę (1589 B, zasady Google).
+2. **Własna paczka.** `android/` to projekt Bubblewrap (narzędzie Google, na którym stoi też PWABuilder) z ustawieniami paczki ze Sklepu Play: com.insightrpg.app, „Insight”, Start URL „/”, płatności Google Play i powiadomienia włączone, kolory i ikony gry (`android/twa-manifest.json`). `LauncherActivity` otwiera grę w Chrome (stabilnym, a bez niego w wersji Beta, Dev albo Canary), gdy telefon go ma i jest włączony, bez względu na domyślną przeglądarkę. Bez Chrome gra otwiera się jak dotąd w domyślnej przeglądarce.
+3. **Znak paczki.** Ta paczka dopisuje do adresu gry `app=2`, żeby sklep wiedział, która wersja aplikacji go otworzyła.
+4. **Budowanie.** Przebieg „Aplikacja na Androida” (`.github/workflows/android.yml`) buduje paczkę .aab i podpisuje ją kluczem przesyłania z sekretów repozytorium: ANDROID_KEYSTORE (plik signing.keystore z zipa PWABuilder zamieniony na tekst) i ANDROID_KEY_INFO (cała treść signing-key-info.txt). Bez sekretów buduje tylko na próbę. Podpisaną paczkę pobiera się ze strony przebiegu (Artifacts). Version code domyślnie 100, Version name 1.1.0. Sekrety GitHuba są zaszyfrowane i nie trafiają do repozytorium ani do logów: to nie jest wrzucenie klucza do GitHuba, przed którym ostrzega instrukcja Sklepu Play.
+5. **Po aktualizacji** gracze, którym gra otwierała się w innej przeglądarce, zalogują się raz jeszcze, bo sesja i ustawienia z karty zostają w tamtej przeglądarce.
+6. **Android od 7.0:** Bubblewrap nie buduje już paczek dla starszych wersji.
+
 ## Karczma: karta kandydata na osobnej stronie (#454, 18.12.2026, od 0.8.15)
 
 Autor (#454): stuknięty kandydat w Karczmie ma pokazywać swoją kartę towarzysza (popiersie, umiejętności, cechy) tak jak w Kwaterach. Przyjęte jako 2274 (18.12.2026).
@@ -3801,6 +3812,14 @@ Autor: „Niech od odblokowania Labiryntu pojawiaja sie tez zadania dzienne i ty
 5. **Zawsze do zrobienia.** Zadanie Labiryntu nie wylosuje się, także przy przelosowaniu, gdy w dzisiejszym Labiryncie nie da się już zrobić tyle, ile żąda: po ukończeniu Piekielnego albo po porażce bez restartu nic, a przed restartem i po nim tylko poziomy od miejsca porażki. W tygodniu każdy kolejny dzień to cały Labirynt (4 poziomy, po 7 komnat na drodze przez każdy). Walki i poziomy mają osobne limity (`limit` rodzaju w `data/quests.json`, `labyrinthLeft` w `src/engine/labyrinth.js`).
 6. **Na ekranie zadań** stoi obrazek komnaty walki albo strażnika z planszy Labiryntu, a „Idź” prowadzi do Labiryntu w Sali prób. To drobna zmiana istniejącego ekranu, więc idzie bez makiet; wygląd sprawdziłem na zrzutach (320, 390, 1366 i 1920 px, po polsku i angielsku).
 7. **Nagrody** jak za każde inne zadanie (złoto, zasób albo części według poziomu postaci), bez mnożnika, bo zadania są łatwe, a Labirynt ma własne nagrody.
+
+## Chody wszystkich 15 form pierwszego etapu przyjęte (2278–2280, 18.12.2026)
+
+Przyjęte: Łowca (2278, wersja 2), Władca Lodu (2279, wersja 2) i Skrytobójca (2280, wersja 1). Razem z 2217–2228 i 2277 wszystkie 15 form pierwszego etapu (mężczyźni) ma przyjęty chód w `art/references/companions/walks-accepted/`, a `picks.json` obok mówi, skąd jest każdy. Odrzucone wersje i `walks-pending/` są usunięte. Dalej kobiece formy pierwszego etapu, potem kolejne etapy; wszystko trafi do gry jednym wdrożeniem (#371).
+
+## Chody Łowcy, Władcy Lodu i Skrytobójcy do oceny (2278–2280, 18.12.2026)
+
+Ostatnie trzy chody pierwszego etapu ewolucji Towarzyszy (mężczyźni), z klatek startowych narysowanych z przyjętej formy, przyjętego jeźdźca i szarego manekina. Z każdej klatki startowej dwie animacje (przebieg „Grafiki (szkice)” 50364453988), przejrzane klatka po klatce w powiększeniu: Łowca ma sokoła na ramieniu i łuk na plecach w każdej klatce, Władca Lodu płaszcz z futrem, Skrytobójca czarny strój z kapturem. Każda klatka przeszła `tools/walk-palette.py`, a arkusz `tools/walk-outline.py` i `tools/walk-dark-outline.py` (u Skrytobójcy z `--dark-edges`, bo ciemny strój). Po czyszczeniu żadnych odstających pikseli i 0–1% jasnych pikseli na brzegu; głowa kołysze się równo (o 2–4 piksele w rytmie kroku). Arkusze czekają w `art/references/companions/walks-pending/<klasa>-male-<forma>-<wersja>.png`, a `picks.json` obok mówi, z którego szkicu jest każda wersja. Na stronie ocen jako 2278–2280.
 
 ## Chody 12 form Towarzyszy przyjęte (2217–2228, 2277, 18.12.2026)
 

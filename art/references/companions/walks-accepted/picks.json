@@ -1,4 +1,10 @@
 {
+  "archer-male-hunter": {
+    "draft": "companion-archer-male-hunter-20261218T1849-885233307",
+    "run": 50364453988,
+    "version": "2",
+    "review": 2278
+  },
   "archer-male-sniper": {
     "draft": "companion-archer-male-sniper-20261218T0055-1153676808",
     "run": 50196672580,
@@ -42,6 +48,18 @@
     "run": 50196672580,
     "version": "2",
     "review": 2222
+  },
+  "mage-male-ice-lord": {
+    "draft": "companion-mage-male-ice-lord-20261218T1849-554452798",
+    "run": 50364453988,
+    "version": "2",
+    "review": 2279
+  },
+  "shadow-male-assassin": {
+    "draft": "companion-shadow-male-assassin-20261218T1849-1792965081",
+    "run": 50364453988,
+    "version": "1",
+    "review": 2280
   },
   "shadow-male-night-dancer": {
     "draft": "companion-shadow-male-night-dancer-20261218T0055-801209537",
