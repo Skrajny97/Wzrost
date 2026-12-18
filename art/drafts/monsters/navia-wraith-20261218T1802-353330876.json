@@ -1,0 +1,14 @@
+{
+  "id": "navia-wraith",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Upior Nawii, a spectral knight risen from the land of the dead: a tall ghostly knight whose body is translucent glowing pale green spirit light, a battered dark iron helmet with an open visor showing a pale ghostly skull face with two bright green glowing eyes, dark rusted iron armour on the chest and shoulders, a ragged dark green tattered cloak, a long ghostly sword of green spectral flame raised in one hand, the lower body fading into swirling green mist instead of legs, floating a little above the ground, eerie and menacing, full body, three-quarter view facing right, a bold simple silhouette filling the whole picture, few big readable shapes, strong light and dark contrast, a crisp dark outline, little fine detail, the creature alone, no ground, no rocks, no graves, no background, the whole figure and the whole sword inside the picture",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024593407910029095
+  },
+  "images": 1
+}
