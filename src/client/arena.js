@@ -624,8 +624,9 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
   async function show(event) {
     const target = byId.get(event.target);
     const actor = actorOf(event);
-    // The event as its actor's: the summon's own under its card.
-    const acting = actor && actor.id !== event.actor ? { ...event, actor: actor.id } : event;
+    // The event as its actor's: the summon's own under its card (#384:
+    // marked, so its blows and spit call out no skill's name, skill-fx.js).
+    const acting = actor && actor.id !== event.actor ? { ...event, actor: actor.id, summoned: Boolean(actor.summon) } : event;
     release(event);
     // The mana an event spent or gave shows as its move begins.
     for (const [id, mana] of manaChanges(event)) setMana(id, mana);
@@ -818,8 +819,9 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
       }
       if (event.counter) skills.callout(actor.id, t('Kontra'), '#a690e8');
       // (961: a shot that goes on through its target into the next is not
-      // aimed again there.)
-      if (look && !(event.pierced && look.through)) {
+      // aimed again there. #384: a summon striking as its creature is no
+      // skill's blow.)
+      if (look && !blow?.creature && !(event.pierced && look.through)) {
         skills.before(acting);
         fxs.charge(actor.id, look.color);
       }
@@ -832,7 +834,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
         fxs.slowMotion(true);
       }
       await land(() => {
-        playHit(actor.sound, strong);
+        playHit(blow?.sound ?? actor.sound, strong);
         // Not every blow draws a cry: every critical one, half of the others.
         if (strong || Math.random() < 0.5) playVoice(voiceOf(target), 'hurt');
         setHp(target.id, event.hp);
@@ -841,7 +843,7 @@ export function createArena(fight, { autoplay = 'visible', board = null } = {}) 
         // with a look of their own.)
         // (The Ścięcie dusz's blade catching the foe beside is its sweep's
         // blow, with a look of its own, and so is the Ostatnie żniwo's.)
-        if (look && (!event.sweep || look.echo || look.reaper || look.harvest)) skills.impact(event);
+        if (look && !blow?.creature && (!event.sweep || look.echo || look.reaper || look.harvest)) skills.impact(event);
         // A blow of an element pops its number in the element's colour, a
         // physical one in the usual (#405).
         float(target.id, strong ? `−${event.damage}!` : `−${event.damage}`, strong ? 'crit' : 'hit', 0, event.of && event.of !== 'physical' ? kindColor(event.of) : null);

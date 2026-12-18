@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { combatantView, monsterCombatant } from '../src/engine/combatant.js';
-import { CREATURE_BLOWS, creatureKind, creatureTone, TONES } from '../src/client/creature-fx.js';
+import { CREATURE_BLOWS, creatureKind, creatureTone, summonKind, summonSound, TONES } from '../src/client/creature-fx.js';
+import { SKILL_LOOKS } from '../src/client/skill-fx.js';
 import { content } from './helpers/content.js';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -68,4 +69,45 @@ test('the playback reads a creature’s kind and tone from its unit, a summon an
   assert.equal(creatureTone(view, view.fx, palettes), tinted.attack.fxTone);
   assert.equal(creatureTone({ element: 'frost' }, 'fangs', palettes), 'frost');
   assert.equal(creatureTone({}, 'fangs', palettes), CREATURE_BLOWS.fangs.tone);
+});
+
+// #384, the author (16.12.2026): „przywołańce Druida, a także wiele innych
+// powinny mieć inne, dostosowane animacje, na przykład Niedźwiedź
+// ugryzienie”.
+test('a summon whose skill draws no blow of its own strikes as its creature, its kinds in turn, and sounds as one', () => {
+  const evolutions = read('../data/evolutions.json');
+  const recorded = Object.keys(read('../data/sounds.json').sounds);
+  // The summons that strike (the slime only spits).
+  const striking = evolutions.skills.filter((skill) => skill.kind === 'summon' && skill.id !== 'toxic-slime');
+  assert.ok(striking.length >= 20);
+  for (const skill of striking) {
+    const figures = skill.params.pack ? skill.params.pack.map((one) => one.summon) : [skill.params.summon];
+    const look = SKILL_LOOKS[skill.id];
+    const own = Boolean(look?.orb || look?.prism);
+    for (const figure of figures) {
+      const unit = { summon: skill.id, figure };
+      const kind = summonKind(unit, { skill: skill.id, of: skill.params.physical ? 'physical' : 'fire' }, 0);
+      if (own) {
+        assert.equal(kind, null, `${skill.id}: its own blow`);
+      } else {
+        assert.ok(CREATURE_BLOWS[kind], `${skill.id}: ${figure} strikes as a creature`);
+        assert.ok(recorded.includes(summonSound(unit, kind)) || ['vines', 'fireball'].includes(kind), `${skill.id}: ${figure} sounds as one`);
+      }
+      const sound = summonSound(unit);
+      if (sound) assert.ok(recorded.includes(sound), `${figure}: a recorded hit`);
+    }
+  }
+  // The bear bites, then swipes; the bison charges first, then gores; the
+  // elemental casts the element its foe is weakest to.
+  const bear = { summon: 'bear-summon', figure: 'bear' };
+  assert.deepEqual([0, 1, 2].map((turn) => summonKind(bear, { skill: 'bear-summon' }, turn)), ['fangs', 'maul', 'fangs']);
+  assert.equal(summonSound(bear, 'fangs'), 'bite');
+  assert.equal(summonSound(bear, 'maul'), 'claw');
+  assert.equal(summonKind({ summon: 'ancient-herd', figure: 'aurochs' }, { skill: 'ancient-herd' }, 0), 'charge');
+  assert.equal(summonKind({ summon: 'ancient-herd', figure: 'aurochs' }, { skill: 'ancient-herd' }, 1), 'gore');
+  const elemental = { summon: 'elemental-summon', figure: 'elemental' };
+  assert.deepEqual(['fire', 'frost', 'lightning'].map((of) => summonKind(elemental, { skill: 'elemental-summon', of })), ['fireball', 'frost-breath', 'shock']);
+  // Not a summon: none, and a creature's or a character's own sound.
+  assert.equal(summonKind({ monsterId: 'bear', figure: 'bear' }, { skill: 'bear-summon' }), null);
+  assert.equal(summonSound({ monsterId: 'wolf', sound: 'bite' }), 'bite');
 });

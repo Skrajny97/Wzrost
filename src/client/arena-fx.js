@@ -37,7 +37,7 @@ import { itemSprite, monsterSprite } from './art.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { birdFrames, boltArt, BONE_HAND, curve, FANGS, FLICKER, HARPOON, HOLY_SPEAR, ICE_LANCE, ICE_STAR, ORB_ARCS, SENTENCE_SWORD, SUN } from './skill-fx.js';
-import { creatureFx, creatureKind, creatureTone, TONES } from './creature-fx.js';
+import { creatureFx, creatureKind, creatureTone, summonKind, summonSound, TONES } from './creature-fx.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // At most so many specks at once in an arena, so a phone keeps up.
@@ -895,9 +895,10 @@ export function createFx(kit) {
 
   // What a blow is, for the strike and its impact. A creature's blow plays
   // in its own kind (`creature`; Weles's in its shape's, `fx`) and lights
-  // its target in its tone.
+  // its target in its tone; so does a summon's whose skill draws no blow
+  // of its own (#384), and its hit sounds as its creature's (`sound`).
   function blow(event, actor, target, look, { killing = false, final = false, fx: shape = null } = {}) {
-    const creature = look ? null : creatureKind(actor, shape);
+    const creature = look ? summonBlow(event, actor) : creatureKind(actor, shape);
     const kind = creature ? creatureTone(actor, creature, PALETTES) : kindOf(actor, look);
     const palette = PALETTES[kind];
     const glow = look?.color && (kind === 'physical' || kind === 'arcane') ? look.color : palette.glow;
@@ -908,7 +909,17 @@ export function createFx(kit) {
     // The moment stops for a few frames as the blow lands (none for a miss,
     // a sweep's blows or with the animations off).
     const stop = motion() && !missed && !event.sweep ? (strong || killing ? 85 : heavy ? 65 : 45) : 0;
-    return { event, actor, target, look, kind, palette, glow, strong, heavy, melee, missed, killing, final, stop, creature };
+    return { event, actor, target, look, kind, palette, glow, strong, heavy, melee, missed, killing, final, stop, creature, sound: summonSound(actor, creature) };
+  }
+  // A summon's blows so far, for its kinds in turn (creature-fx.js
+  // summonKind; a summon called again is a new unit, arena.js summonUp).
+  const summonTurns = new WeakMap();
+  function summonBlow(event, actor) {
+    if (!actor?.summon || event.sweep) return null;
+    const turn = summonTurns.get(actor) ?? 0;
+    const kind = summonKind(actor, event, turn);
+    if (kind) summonTurns.set(actor, turn + 1);
+    return kind;
   }
 
   // A blow lands: everything that happens on its target.

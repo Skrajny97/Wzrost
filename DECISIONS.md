@@ -3386,6 +3386,22 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Ciosy przywołańców (#384, 2251–2256, 18.12.2026)
+
+Autor: „przywołańce Druida, a także wiele innych powinny mieć inne, dostosowane animacje, na przykład Niedźwiedź ugryzienie czy coś i nie powinna się wyświetlać nazwa Umiejętności przy każdym ich ataku” (16.12.2026).
+
+1. **Nazwa tylko przy przywołaniu.** Przy ciosach przywołańców i przy pluciu szlamu nad kartą nie wyskakuje już nazwa umiejętności. Pokazuje się raz, gdy postać przywołuje (`src/client/skill-fx.js`: `before` i `cast`; ruchy przywołańca mają znacznik `summoned` w `src/client/arena.js`).
+2. **Dźwięk ciosu zamiast dźwięku przywołania.** Nagrany dźwięk umiejętności (wycie watahy, ryk niedźwiedzia, powstające szkielety) gra przy przywołaniu, a cios przywołańca brzmi jak cios stwora: wilki i basiory gryzą („bite”), niedźwiedź rwie pazurami („claw”), żubr, tur i łoś szarżują („charge”), ent i dęby biją („fist”), szkielety i świetliści rycerze tną („blade”), a żywiołak ma dźwięk czaru (`summonSound` w `src/client/creature-fx.js`). Plucie szlamu zostaje przy swoim dźwięku.
+3. **Ataki stworów dla przywołańców bez własnego ciosu.** Sześć umiejętności, których przywołańce biły dotąd samym błyskiem, dostało ataki z zestawu stworów (te same, co potwory, `SUMMON_BLOWS` w `creature-fx.js`), kolejno na zmianę:
+    - Przywołanie niedźwiedzia: Kły (ugryzienie), potem Cios łapą;
+    - Przywołanie enta: Smagnięcie (witki), potem Grzmotnięcie (konar), jak drzewne stwory gry (Wierzbowy duch, Zwęglak);
+    - Przebudzenie dębu: Pnącza (korzenie oplatają wroga), potem Smagnięcie;
+    - Zew zwierząt i Pradawne stado: żubr Szarża (jego pierwszy cios, ten ogłuszający), potem Rogi; niedźwiedź jak w Przywołaniu niedźwiedzia;
+    - Przywołanie żywiołaka: żywioł, na który wróg jest najsłabszy: Ognista kula, Mroźny oddech albo Porażenie.
+4. **Bez zmian** zostają przywołańce z własnymi ciosami: wilki, basiory Wodza watahy i Białej watahy, niedźwiedź Zewu niedźwiedzia, dęby Gaju wieków i Odwiecznego gaju, tur, Odwieczne stado, Żywiołak Stwórcy Żywiołów, szkielety i rycerze Nawii, Zastęp niebios. Tracą tylko nazwę i dźwięk przywołania przy każdym ciosie.
+5. **Bez animacji** (Ustawienia, Animacje) przywołańce biją spokojnie, jak potwory: krótki pocisk i błysk w kolorze ciosu.
+6. **Sprawdzone** na nagraniach walk pokazowych z telefonu (strona ocen 2251–2256) i na zrzutach przy 1366 i 1920 px, a test `test/creature-fx.test.js` pilnuje, żeby każdy przywołaniec miał albo własny cios, albo atak stwora.
+
 ## Sala Narad: zakładka „Członkowie” (#448, 18.12.2026, od 0.8.4)
 
 Gracz (poz. 234) na czacie gildii prosił, żeby lista członków stała na górze, a nie zwinięta na dole zakładki: „Bez pomocy jest to niemal nie do znalezienia”. Autor: „członkowie gildii jako osobna zakładka może całkowicie? w Sali Narad jako główna” (18.12.2026).
