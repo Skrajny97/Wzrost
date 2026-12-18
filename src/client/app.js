@@ -54,7 +54,7 @@ import { mountJournal } from './screens/journal.js';
 import { mountTutorials } from './screens/tutorials.js';
 import { mountSettlement } from './screens/settlement.js';
 import { mountLabyrinthBoard } from './labyrinth.js';
-import { mountCompanionPage } from './companion-page.js';
+import { mountCandidatePage, mountCompanionPage } from './companion-page.js';
 import { mountShop } from './screens/shop.js';
 import { takePaymentReturn } from './screens/shop-points.js';
 import { settlePlayPurchases } from './play-billing.js';
@@ -165,6 +165,9 @@ const ROUTES = [
   // „karta Towarzyszy będzie musiala być osobną stroną jak Labirynt”), from
   // its card in the camp's Kwatery, a view below them.
   { pattern: /^#\/towarzysz\/(?<id>[^/]+)$/, nav: 'main', tab: null, lit: 'oboz', music: 'camp', mount: mountCompanionPage },
+  // A candidate of the Karczma on a page of its own, as a hired companion's
+  // (companion-page.js, #454), a view below the Karczma.
+  { pattern: /^#\/kandydat\/(?<id>[^/]+)$/, nav: 'main', tab: 'osada', part: () => 'tavern', mount: mountCandidatePage },
   // The Encyklopedia, from its book in the top bar, at one of its tabs.
   { pattern: /^#\/encyklopedia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'encyklopedia', mount: mountEncyclopedia },
   // The Sklep Systemu, from its stall in the top bar, at one of its tabs.

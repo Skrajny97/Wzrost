@@ -628,3 +628,175 @@ export function mountCompanionPage(container, { params }) {
     },
   };
 }
+
+// A candidate of the Karczma's werbunek on a page of its own, as a hired
+// companion's (#454; the author, 18.12.2026: „po kliknięciu danego
+// wyświetla się jego karta towarzysza porównywalna do tego co później mamy
+// w Kwaterach? Czyli popiersie + umiejętności i cechy wszystkie?”): its
+// equipment over its big bust, to look at only, its skills and traits, who
+// it is with its story and the werbunek, and its numbers as it would fight
+// once hired, all as the Kwatery's page shows a hired one's. "Powrót" and a
+// werbunek lead back to the Karczma.
+// The Karczma's tab of the werbunek.
+const TAVERN = '#/osada/tavern/companions';
+const OSADA_HISTORY = 'osada';
+
+export function mountCandidatePage(container, { params }) {
+  const id = decodeURIComponent(params.id ?? '');
+  let companions = null;
+  let failure = null;
+  let gone = false;
+
+  async function load() {
+    try {
+      companions = (await call('GET', '/api/settlement')).settlement.companions;
+      failure = null;
+    } catch (error) {
+      failure = error;
+    }
+    if (!gone) render();
+  }
+  const current = () => companions?.candidates.find((one) => String(one.id) === id) ?? null;
+  const leave = () => leaveView(TAVERN, 1, OSADA_HISTORY);
+
+  function heading(title, subtitle) {
+    return h(
+      'div',
+      { class: 'page-heading page-heading--back' },
+      h('div', { class: 'page-heading-text' }, h('div', { class: 'page-title-row' }, h('h1', { class: 'page-title', tabindex: '-1', text: title })), subtitle && h('p', { class: 'page-subtitle', text: subtitle })),
+      h('button', { type: 'button', class: 'button button--system back-button', onClick: leave }, icon('back', { size: 20 }), t('Powrót')),
+    );
+  }
+
+  function render() {
+    if (failure) {
+      fill(container, heading(t('Kandydat'), null), systemPanel(failure.message));
+      return;
+    }
+    if (!companions) {
+      fill(container, heading(t('Kandydat'), null), h('p', { class: 'muted', text: t('Wczytywanie kandydatów…') }));
+      return;
+    }
+    const candidate = current();
+    if (!candidate) {
+      fill(container, heading(t('Kandydat'), null), systemPanel(t('Tego kandydata nie ma już w Karczmie.')), h('a', { class: 'button button--world', href: TAVERN, text: t('Do Karczmy') }));
+      return;
+    }
+    fill(
+      container,
+      heading(candidate.name, t('{className} · poz. {level} · poz. klasy {classLevel}', { className: classLine(candidate), level: formatNumber(candidate.level), classLevel: formatNumber(candidate.classLevel) })),
+      h(
+        'div',
+        { class: 'companion-page' },
+        h('div', { class: 'companion-side' }, candidateGear(candidate), skillsCard(candidate)),
+        h('div', { class: 'companion-main' }, hireCard(candidate), statsCard(candidate)),
+      ),
+    );
+  }
+
+  // Its equipment as a hired one's Ekwipunek shows it, its big bust in the
+  // frame; a slot opens its item's card to read.
+  function candidateGear(candidate) {
+    const bust = companionBust(candidate.classId, candidate.appearance);
+    const scenery = portrait(candidate.classId, { figure: false });
+    scenery.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    const slots = state.content.slots.filter((slot) => candidate.wear.some((place) => place.slot === slot.id));
+    const slotView = (slot) => {
+      const item = candidate.wear.find((place) => place.slot === slot.id)?.item ?? null;
+      if (!item) return h('span', { class: 'slot slot--empty', 'aria-label': t('{slot}: pusty slot', { slot: slot.name }) }, icon(SLOT_ICONS[slot.id], { size: 24 }));
+      return itemTip(
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'slot',
+            vars: { '--rarity': item.color },
+            'aria-label': [`${slot.name}: ${itemTitle(item)}`, item.rarityName].filter(Boolean).join(', '),
+            onClick: () => openSheet(h('h2', { class: 'sheet-title', text: t('{slot}: {name}', { slot: slot.name, name: candidate.name }) }), itemSummary(item, { stats: true }), itemProperties(item)),
+          },
+          itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
+          upgradeBadge(item),
+          slotGem(item.gem),
+        ),
+        item,
+      );
+    };
+    const column = (side) => h('div', { class: `slots slots--${side}` }, slots.filter((slot) => slot.column === side).map(slotView));
+    return h(
+      'section',
+      { class: 'card companion-gear', 'aria-labelledby': 'companion-gear-title' },
+      h('h2', { class: 'card-title', id: 'companion-gear-title', text: t('Ekwipunek') }),
+      h(
+        'div',
+        { class: 'portrait-wrap' },
+        h(
+          'div',
+          { class: 'portrait companion-portrait' },
+          h('div', { class: 'portrait-art' }, scenery),
+          bust && h('div', { class: 'companion-portrait-stage', 'aria-hidden': 'true' }, bust),
+          column('left'),
+          column('right'),
+        ),
+      ),
+      h('p', { class: 'muted small', text: t('Stuknij miejsce, żeby zobaczyć przedmiot.') }),
+    );
+  }
+
+  // Who it is, its profession and story, and the werbunek: its price, the
+  // beds of the Kwatery and the gold.
+  function hireCard(candidate) {
+    const { places, hired } = companions;
+    const full = hired.length >= places;
+    const female = candidate.appearance === 'female';
+    const why = places === 0 ? t('Najpierw zbuduj Kwatery w obozie.') : full ? t('Wszystkie posłania w Kwaterach są zajęte.') : state.character.gold < candidate.price ? t('Brakuje złota.') : null;
+    return h(
+      'section',
+      { class: 'card companion-status', 'aria-label': candidate.name },
+      h(
+        'div',
+        { class: 'companion-status-head' },
+        h(
+          'div',
+          { class: 'companion-status-text' },
+          candidate.profession && h('p', { text: t('Profesja: {name}.', { name: candidate.profession }) }),
+          h('p', { class: 'muted companion-story', text: candidate.story }),
+        ),
+      ),
+      h(
+        'p',
+        { class: 'muted small' },
+        female
+          ? t('Walczy na poziomie Twojej postaci. Po werbunku założysz jej przedmioty we wszystkich miejscach, jak postaci, poza Rdzeniem.')
+          : t('Walczy na poziomie Twojej postaci. Po werbunku założysz mu przedmioty we wszystkich miejscach, jak postaci, poza Rdzeniem.'),
+      ),
+      h(
+        'div',
+        { class: 'settlement-actions companion-actions' },
+        h('button', {
+          type: 'button',
+          class: 'button button--world',
+          text: t('Zwerbuj ({gold} zł.)', { gold: formatNumber(candidate.price) }),
+          disabled: Boolean(why),
+          onClick: (event) =>
+            withButton(event.currentTarget, async () => {
+              const answer = await call('POST', '/api/settlement/hire', { candidateId: candidate.id });
+              toast(answer.text ?? (female ? t('{name} zamieszkała w Kwaterach w obozie.', { name: candidate.name }) : t('{name} zamieszkał w Kwaterach w obozie.', { name: candidate.name })));
+              leave();
+            }),
+        }),
+      ),
+      why && h('p', { class: 'muted small', text: why }),
+    );
+  }
+
+  render();
+  load();
+  return {
+    update: () => {
+      if (!gone) render();
+    },
+    unmount() {
+      gone = true;
+    },
+  };
+}

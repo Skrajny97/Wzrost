@@ -3386,6 +3386,15 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Karczma: karta kandydata na osobnej stronie (#454, 18.12.2026, od 0.8.15)
+
+Autor (#454): stuknięty kandydat w Karczmie ma pokazywać swoją kartę towarzysza (popiersie, umiejętności, cechy) tak jak w Kwaterach. Przyjęte jako 2274 (18.12.2026).
+
+1. **Lista** „Szukają pracy w tym tygodniu”: jeden wiersz na kandydata (imię, klasa, poziom, cena i strzałka), odnośnik `#/kandydat/<id>`. Dotąd (316 A) karta rozwijała się pod wierszem.
+2. **Strona kandydata** (`mountCandidatePage` w `src/client/companion-page.js`) jest taka jak strona towarzysza w Kwaterach: popiersie z ekwipunkiem (stuknięcie miejsca pokazuje przedmiot), Profesja i kilka słów o kandydacie, „Zwerbuj” z ceną, statystyki z atrybutami, a niżej umiejętności i cechy z opisami. „Powrót” wraca do Karczmy. Gdy kandydata już nie ma (zwerbowany albo minął tydzień): „Tego kandydata nie ma już w Karczmie.” i przycisk „Do Karczmy”.
+3. **Werbunek** sprawdza to samo co dotąd: Kwatery w obozie i wolne posłanie.
+4. **Test:** `test/tavern-candidate-page.test.js`.
+
 ## Arena: HP z karty, słabsze ciosy (#469, 18.12.2026, od 0.8.13)
 
 Gracz zgłosił tabelę Areny: Wojownik 39. poziomu w szarym ekwipunku miał tam 9741 HP i 3934 pancerza, a gracz 42. poziomu 4106 HP i 873 pancerza. Autor: „Ja nie rozumiem jaki jest problem z tym żeby to zbalansować tak by wszystkie statystyki były rzeczywiste. Ty mówisz że za mało HP to przecież można zbalansować to inna mechaniką tak żeby wszystkie ciosy biły troche słabiej (np. zwiekszyc działania Pancerza i Odporności na magię) a jeśli to spowoduje ze z potworami bedzie łatwiej/trudniej to zmodyfikować je wszystkie w opraciu o to”.
