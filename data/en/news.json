@@ -2548,6 +2548,10 @@
     "0.8.19": {
       "title": "Version 0.8.19",
       "body": "- Crafting: a class tile now always shows that class's items. A character in a form that wears its own kind of weapons and armour (e.g. a Grand Inquisitor with swords and axes) gets an extra tile for that form next to its class's tile, with the character's bust and the items it can put on. Until now, a Grand Inquisitor's Cleric tile showed swords and axes instead of the Cleric's items."
+    },
+    "0.8.20": {
+      "title": "Version 0.8.20",
+      "body": "- Trade: both offers now look like the Bag: gold, and below it the items and goods as tiles with the number of pieces. Tap a tile to see the item. You put your offer together right on the trade screen: pockets like in the Bag, a tap marks an item, and a slider picks how many pieces of goods you add. The trade buttons sit on a bar at the bottom of the screen.\n- Core: the Core Cache has a new Synthesis. Combine three Artifacts of one rarity into one random Artifact of the next rarity, up to 30 at once. You get back half of the Shards you put into upgrading the combined Artifacts. “Mark the weakest” picks the ones you will miss the least."
     }
   }
 }

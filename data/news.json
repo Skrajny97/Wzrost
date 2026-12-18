@@ -3190,6 +3190,11 @@
       "id": "0.8.19",
       "title": "Wersja 0.8.19",
       "body": "- Rzemiosło: kafelek klasy pokazuje zawsze przedmioty tej klasy. Postać w formie, która nosi własny rodzaj broni i zbroi (np. Wielki Inkwizytor z mieczami i toporami), ma obok kafelka swojej klasy dodatkowy kafelek tej formy, z jej popiersiem i przedmiotami, które założy. Dotąd u Wielkiego Inkwizytora kafelek „Kleryk” pokazywał miecze i topory zamiast przedmiotów Kleryka."
+    },
+    {
+      "id": "0.8.20",
+      "title": "Wersja 0.8.20",
+      "body": "- Wymiana: obie oferty wyglądają teraz jak Plecak: złoto, a pod nim przedmioty i towary jako kafelki z liczbą sztuk. Stuknij kafelek, żeby zobaczyć przedmiot. Ofertę układasz na ekranie wymiany: kieszenie jak w Plecaku, przedmioty zaznaczasz stuknięciem, a liczbę sztuk towaru wybierasz suwakiem. Przyciski wymiany stoją na pasku na dole ekranu.\n- Rdzeń: w Skrytce Rdzenia jest nowa Synteza. Połącz trzy Artefakty jednej rzadkości w jeden losowy Artefakt rzadkości o stopień wyższej, najwyżej 30 naraz. Wraca połowa Odłamków włożonych w ulepszanie połączonych Artefaktów. „Zaznacz najsłabsze” wybierze za Ciebie te, których najmniej szkoda."
     }
   ]
 }

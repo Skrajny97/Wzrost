@@ -3386,7 +3386,7 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
-## Wymiana jak Plecak (#417, 2296–2297, 18.12.2026)
+## Wymiana jak Plecak (#417, 2296–2297, 18.12.2026, od 0.8.20)
 
 Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę między postaciami zrobić”. Makiety na stronie ocen (2296–2297).
 
@@ -3408,7 +3408,7 @@ Moderator (poz. 237): „Fajnie jakby zamiast szkieletów coś bardziej cool prz
 5. **Stare raporty walk:** Legion Nawii pokazuje w nich dalej szkielety (obrazek idzie za stworem zapisanym w walce), a Wieczny legion już upiornych rycerzy (własny obrazek umiejętności), ze starą nazwą w dzienniku walki.
 6. **Testy:** `test/client.test.js`, `test/necro-line.test.js`, `test/fourth-evolution.test.js`, `test/fifth-evolution.test.js`, `test/sweep-summons.test.js`, `test/third-evolution.test.js` i `test/skill-texts.test.js` (138 z 138). Walki pokazowe obu umiejętności sprawdzone na zrzutach z telefonu.
 
-## Synteza Artefaktów (#422, 2298–2299, 18.12.2026)
+## Synteza Artefaktów (#422, 2298–2299, 18.12.2026, od 0.8.20)
 
 Autor (17.12.2026): „Zróbmy też w Rdzeniu opcję Syntezy - łączenie jakiejś ilości (np. 3, czy ile tam sensownie by było musisz pomyśleć) jednej rzadkości artefaktów w nową rzadkość. Mogłyby być różnego typu ale wyższa rzadkość też byłaby losowa”. Pomysł gracza (poz. 230): Labirynt daje dużo słabych Artefaktów, których nie ma gdzie podziać.
 
