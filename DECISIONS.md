@@ -3407,6 +3407,15 @@ Autor 18.12.2026: „czemu graczowi nie wyswietla sie zakup punktow systemu” (
 6. **Testy:** `test/shop-points-note-page.test.js` (aplikacja bez Google Play, okno bez znaku, ikona ze znakiem, źródło aplikacji wygrywa ze znakiem) i `test/client.test.js` (manifest).
 7. **Samsung Internet i brak Chrome (#478, od następnej wersji po 0.8.14).** Gracz napisał potem, że jego zrzut jest z aplikacji na Androida. Aplikacja ze Sklepu Play działa w domyślnej przeglądarce telefonu, jeśli ta umie ją otworzyć. Samsung Internet (domyślny na Samsungach) umie, ale płatności Google Play w grze działają tylko w Chrome. Gdy nie ma żadnej takiej przeglądarki, aplikacja otwiera grę w okienku Androida (WebView), też bez płatności. Gra poznaje oba przypadki po nazwie przeglądarki (user agent) i mówi wprost: „Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome. Ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.” albo „Aplikacja nie znalazła na tym telefonie Chrome, a bez niego płatności Google Play nie działają. Zainstaluj albo zaktualizuj Chrome w Sklepie Play i uruchom grę ponownie.” W oknie, o którym nic nie wiadomo, zdanie o Samsung Internet stoi po „Grasz już w niej?”. Testy w tym samym pliku.
 
+## Karczma: karta kandydata na osobnej stronie (#454, 18.12.2026, od 0.8.15)
+
+Autor (#454): stuknięty kandydat w Karczmie ma pokazywać swoją kartę towarzysza (popiersie, umiejętności, cechy) tak jak w Kwaterach. Przyjęte jako 2274 (18.12.2026).
+
+1. **Lista** „Szukają pracy w tym tygodniu”: jeden wiersz na kandydata (imię, klasa, poziom, cena i strzałka), odnośnik `#/kandydat/<id>`. Dotąd (316 A) karta rozwijała się pod wierszem.
+2. **Strona kandydata** (`mountCandidatePage` w `src/client/companion-page.js`) jest taka jak strona towarzysza w Kwaterach: popiersie z ekwipunkiem (stuknięcie miejsca pokazuje przedmiot), Profesja i kilka słów o kandydacie, „Zwerbuj” z ceną, statystyki z atrybutami, a niżej umiejętności i cechy z opisami. „Powrót” wraca do Karczmy. Gdy kandydata już nie ma (zwerbowany albo minął tydzień): „Tego kandydata nie ma już w Karczmie.” i przycisk „Do Karczmy”.
+3. **Werbunek** sprawdza to samo co dotąd: Kwatery w obozie i wolne posłanie.
+4. **Test:** `test/tavern-candidate-page.test.js`.
+
 ## Arena: HP z karty, słabsze ciosy (#469, 18.12.2026, od 0.8.13)
 
 Gracz zgłosił tabelę Areny: Wojownik 39. poziomu w szarym ekwipunku miał tam 9741 HP i 3934 pancerza, a gracz 42. poziomu 4106 HP i 873 pancerza. Autor: „Ja nie rozumiem jaki jest problem z tym żeby to zbalansować tak by wszystkie statystyki były rzeczywiste. Ty mówisz że za mało HP to przecież można zbalansować to inna mechaniką tak żeby wszystkie ciosy biły troche słabiej (np. zwiekszyc działania Pancerza i Odporności na magię) a jeśli to spowoduje ze z potworami bedzie łatwiej/trudniej to zmodyfikować je wszystkie w opraciu o to”.

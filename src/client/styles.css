@@ -20795,7 +20795,8 @@ button.tcard-slot {
   text-transform: uppercase;
 }
 
-/* The Karczma's candidates, one line each (settlement.js). */
+/* The Karczma's candidates, one line each, each opening its card on a page
+   of its own (settlement.js, #454): a row, not an underlined link. */
 .tavern-candidate-line {
   display: flex;
   align-items: center;
@@ -20806,15 +20807,23 @@ button.tcard-slot {
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
   cursor: pointer;
 }
 
-.tavern-candidate[open] > .tavern-candidate-line {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+.tavern-candidate-line:hover,
+.tavern-candidate-line:focus-visible {
+  border-color: var(--accent);
+}
+
+.tavern-candidate-line > svg {
+  flex: none;
+  color: var(--text-muted);
 }
 
 .tavern-candidate-name {
+  flex: 1 1 auto;
   font-weight: 600;
   min-width: 0;
   overflow-wrap: anywhere;

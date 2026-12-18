@@ -129,56 +129,6 @@ export function woundedText(companion) {
 // class's beside it.
 export const classLine = (companion) => (companion.baseClassName ? t('{name} (z klasy: {base})', { name: companion.className, base: companion.baseClassName }) : companion.className);
 
-// A candidate in the Karczma, under a tap of its line: who it is, its
-// numbers as it would fight once hired (at the character's levels, 1287 B),
-// its traits, its skills, the gear it comes with and its story, with the
-// werbunek (`action`).
-export function companionCard(companion, action) {
-  // Its own face (question 107 B) beside who it is, as a resident's.
-  const bust = companionBust(companion.classId, companion.appearance);
-  return h(
-    'article',
-    { class: 'card settlement-companion' },
-    h(
-      'div',
-      { class: 'settlement-resident-head' },
-      bust && h('span', { class: 'settlement-resident-bust' }, bust),
-      h(
-        'div',
-        {},
-        h('p', { class: 'settlement-resident-name', text: t('{name}, {className}, poz. {level}', { name: companion.name, className: classLine(companion), level: companion.level }) }),
-        h('p', {
-          class: 'muted',
-          // In the simplified mode its Moc in place of the numbers (#287).
-          text: `${
-            simpleMode() && companion.power !== undefined
-              ? t('Moc {power}', { power: formatNumber(companion.power) })
-              : t('HP {hp} · pancerz {armor}', { hp: formatNumber(companion.maxHp), armor: formatNumber(companion.armor) })
-          }${companion.profession ? ` · ${companion.profession}` : ''}`,
-        }),
-        h('p', { class: 'muted settlement-resident-story', text: companion.story }),
-      ),
-    ),
-    h(
-      'ul',
-      { class: 'settlement-companion-list' },
-      companion.traits.map((trait) => h('li', {}, h('strong', { text: trait.name }), `: ${trait.text}`)),
-      companion.skills.map((skill) =>
-        h('li', { text: skill.level > 0 ? t('{name}, poz. {level}', { name: skill.name, level: skill.level }) : t('{name}, jeszcze nie umie', { name: skill.name }) }),
-      ),
-      h('li', { class: 'muted', text: t('Sprzęt: {gear}', { gear: companion.gear.join(', ') }) }),
-    ),
-    h('p', {
-      class: 'muted',
-      text:
-        companion.appearance === 'female'
-          ? t('Walczy na poziomie Twojej postaci. Po werbunku założysz jej przedmioty we wszystkich miejscach, jak postaci, poza Rdzeniem.')
-          : t('Walczy na poziomie Twojej postaci. Po werbunku założysz mu przedmioty we wszystkich miejscach, jak postaci, poza Rdzeniem.'),
-    }),
-    action,
-  );
-}
-
 // "Odpraw": the companion leaves for good, giving back what it got from the
 // bag; asked first. `done` after it left (its page goes back to the
 // Kwatery).

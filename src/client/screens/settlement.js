@@ -22,7 +22,7 @@ import { setMusicPlace } from '../music.js';
 import { dayPart } from '../scenes.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, pageHeading, rerollDie, rerollsText, systemPanel, toast, withButton } from '../ui.js';
-import { companionCard, companionItemId } from '../companions.js';
+import { companionItemId } from '../companions.js';
 import { askGuildButton } from '../guild-requests.js';
 import { mountCasino } from '../casino.js';
 import { mountCards } from '../cards.js';
@@ -968,26 +968,6 @@ export function mountSettlement(container, { params = {} } = {}) {
         `${t('Posłania: {count} z {all}.', { count: hired.length, all: places })}${full && moreBeds ? ` ${t('Kolejne da rozbudowa Kwater.')}` : ''} `,
         hired.length > 0 && h('a', { href: '#/oboz/quarters', text: hired.length === 1 ? t('Twój towarzysz czeka w Kwaterach.') : t('Twoi towarzysze czekają w Kwaterach.') }),
       );
-    const hire = (candidate) =>
-      h('button', {
-        type: 'button',
-        class: 'button button--world button--small',
-        text: t('Zwerbuj ({gold} zł.)', { gold: formatNumber(candidate.price) }),
-        disabled: full || state.character.gold < candidate.price,
-        onClick: (event) =>
-          withButton(event.currentTarget, async () => {
-            const answer = await call('POST', '/api/settlement/hire', { candidateId: candidate.id });
-            apply(answer);
-            // A reserve, hired while two go on the explorations, has the
-            // server's words (the third bed of the Kwatery's 3rd level).
-            toast(
-              answer.text ??
-                (candidate.appearance === 'female'
-                  ? t('{name} zamieszkała w Kwaterach w obozie.', { name: candidate.name })
-                  : t('{name} zamieszkał w Kwaterach w obozie.', { name: candidate.name })),
-            );
-          }),
-      });
     // "Nowi kandydaci" (890 B; the players' idea passed on by the author,
     // 12.11.2026): four others for the rest of the week, for gold, a few
     // times a week, each dearer; the companions hired stay.
@@ -1030,27 +1010,25 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('h2', { class: 'section-title', text: t('Szukają pracy w tym tygodniu') }),
       candidates.length === 0
         ? h('p', { class: 'muted', text: t('Nikt więcej nie szuka pracy. Nowi przyjdą w poniedziałek.') })
-        : candidates.map((candidate) =>
-            // One line each, the whole card under a tap (316 A).
-            h(
-              'details',
-              { class: 'tavern-candidate' },
+        : candidates.map((candidate) => {
+            // One line each, its whole card on a page of its own as a hired
+            // companion's in the Kwatery (#454; 316 A had it under a tap).
+            const hash = `#/kandydat/${encodeURIComponent(candidate.id)}`;
+            return h(
+              'a',
+              { class: 'tavern-candidate tavern-candidate-line', href: hash, onClick: (event) => openView(event, hash, HISTORY_KEY) },
               h(
-                'summary',
-                { class: 'tavern-candidate-line' },
-                h(
-                  'span',
-                  { class: 'tavern-candidate-name' },
-                  t('{name}, {className}, poz. {level}', { name: candidate.name, className: candidate.className, level: candidate.level }),
-                  // In the simplified mode its Moc on the line, to compare
-                  // the candidates at a glance (#287).
-                  simpleMode() && candidate.power !== undefined && h('span', { class: 'tavern-candidate-power', text: t('Moc {power}', { power: formatNumber(candidate.power) }) }),
-                ),
-                h('span', { class: 'tavern-candidate-price', text: t('{gold} zł.', { gold: formatNumber(candidate.price) }) }),
+                'span',
+                { class: 'tavern-candidate-name' },
+                t('{name}, {className}, poz. {level}', { name: candidate.name, className: candidate.className, level: candidate.level }),
+                // In the simplified mode its Moc on the line, to compare
+                // the candidates at a glance (#287).
+                simpleMode() && candidate.power !== undefined && h('span', { class: 'tavern-candidate-power', text: t('Moc {power}', { power: formatNumber(candidate.power) }) }),
               ),
-              companionCard(candidate, hire(candidate)),
-            ),
-          ),
+              h('span', { class: 'tavern-candidate-price', text: t('{gold} zł.', { gold: formatNumber(candidate.price) }) }),
+              icon('chevron', { size: 18 }),
+            );
+          }),
       redrawRow,
     );
   }

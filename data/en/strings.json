@@ -603,7 +603,6 @@
   "Odbierz prezent": "Claim gift",
   "Odebrano: {count} × {name}.": "Claimed: {count} × {name}.",
   "{name} nosi teraz: {item}.": "{name} now wears {item}.",
-  "Sprzęt: {name}": "Gear: {name}",
   "Porównanie z tym, co nosi {name}": "Compared with what {name} wears",
   "Nosi": "Worn",
   "W tym miejscu {name} nic teraz nie nosi.": "{name} wears nothing in this slot now.",
@@ -623,10 +622,6 @@
   "Ranna. Wróci do sił, gdy postać po wyprawie odpocznie do pełna HP.": "Wounded. Back on their feet once the character rests to full HP after the exploration.",
   "Ranny. Wróci do sił, gdy postać po wyprawie odpocznie do pełna HP.": "Wounded. Back on their feet once the character rests to full HP after the exploration.",
   "{name}, {className}, poz. {level}": "{name}, {className}, lvl {level}",
-  "HP {hp} · pancerz {armor}": "HP {hp} · armour {armor}",
-  "{name}, poz. {level}": "{name}, lvl {level}",
-  "{name}, jeszcze nie umie": "{name}, not learnt yet",
-  "Sprzęt: {gear}": "Gear: {gear}",
   "Odpraw": "Dismiss",
   "{name} odejdzie na dobre.": "{name} will leave for good.",
   "{name} odejdzie na dobre i odda wszystko, co od Ciebie dostała.": "{name} will leave for good and give back everything you gave them.",
@@ -4314,5 +4309,12 @@
   "Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Zaktualizuj ją, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.": "You buy System Points through Google Play in the Insight app from the Play Store. Playing from an icon added from the browser? Install that app. Already playing in it? Update it, the Play Store and Chrome, make Chrome your default browser and start the game again.",
   "Aplikacja nie znalazła na tym telefonie Chrome, a bez niego płatności Google Play nie działają. Zainstaluj albo zaktualizuj Chrome w Sklepie Play i uruchom grę ponownie.": "The app found no Chrome on this phone, and Google Play payments do not work without it. Install or update Chrome in the Play Store and start the game again.",
   "Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome. Ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.": "The game opens in the Samsung Internet browser, and Google Play payments work only in Chrome. Make Chrome your default browser and start the game again.",
-  "Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome: ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.": "You buy System Points through Google Play in the Insight app from the Play Store. Playing from an icon added from the browser? Install that app. Already playing in it? The game opens in the Samsung Internet browser, and Google Play payments work only in Chrome: make Chrome your default browser and start the game again."
+  "Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome: ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.": "You buy System Points through Google Play in the Insight app from the Play Store. Playing from an icon added from the browser? Install that app. Already playing in it? The game opens in the Samsung Internet browser, and Google Play payments work only in Chrome: make Chrome your default browser and start the game again.",
+  "Kandydat": "Candidate",
+  "Wczytywanie kandydatów…": "Loading the candidates…",
+  "Tego kandydata nie ma już w Karczmie.": "This candidate is no longer at the Tavern.",
+  "Do Karczmy": "To the Tavern",
+  "Stuknij miejsce, żeby zobaczyć przedmiot.": "Tap a slot to see the item.",
+  "Najpierw zbuduj Kwatery w obozie.": "Build the Quarters in the camp first.",
+  "Wszystkie posłania w Kwaterach są zajęte.": "All the beds in the Quarters are taken."
 }
