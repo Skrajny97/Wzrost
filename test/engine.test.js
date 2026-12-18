@@ -184,6 +184,7 @@ import {
 } from '../src/engine/index.js';
 import { simulateMany, typicalCharacter } from '../tools/simulate.mjs';
 import { content, newCharacter } from './helpers/content.js';
+import { progressionBefore } from './helpers/curve-before.js';
 
 // The game's rules without a young character's extra chests
 // (rewards.youngChests): the finds as they come from character level 25 on.
@@ -1427,15 +1428,15 @@ describe('inner regions', () => {
 });
 
 describe('progression', () => {
-  test('the first levels take about 20 minutes, level 250 about 50 hours, level 500 about a month', () => {
+  test('the first levels take about 20 minutes, level 250 about 78 hours, level 500 about three weeks', () => {
     assert.ok(xpToNext(2, content) > xpToNext(1, content));
     // A slow burn: a 30-minute exploration gives one or two levels at first.
     for (const level of [1, 2, 5, 10]) assert.ok(Math.abs(huntingHours(level, content) * 60 - 20) < 0.5, `level ${level}`);
     assert.ok(huntingHours(25, content) * 60 > 30);
     assert.ok(huntingHours(100, content) > 12 && huntingHours(100, content) < 14);
-    assert.ok(huntingHours(250, content) > 45 && huntingHours(250, content) < 55);
-    assert.ok(huntingHours(300, content) > 140 && huntingHours(300, content) < 165);
-    assert.ok(huntingHours(500, content) > 700 && huntingHours(500, content) < 760);
+    assert.ok(huntingHours(250, content) > 75 && huntingHours(250, content) < 80);
+    assert.ok(huntingHours(300, content) > 265 && huntingHours(300, content) < 280);
+    assert.ok(huntingHours(500, content) > 520 && huntingHours(500, content) < 545);
     assert.equal(content.balance.progression.maxLevel, 500);
     // Class levels need less XP, so they come faster.
     assert.ok(classXpToNext(1, content) < xpToNext(1, content));
@@ -1445,28 +1446,40 @@ describe('progression', () => {
   // że krzywa wzrostu poziomu nie wygląda jak krzywa tylko ma uskoki około
   // 250 lvla i pewnie wcześniej. Musimy to wygładzić mniej więcej tak jak Ci
   // narysowalem a nie z uskokami” (#461): no step at 250 (from 29.11.2026
-  // twice the XP from there), no bend at 50, 100 and 300.
-  test('the XP a level needs grows smoothly and ever faster, with no step anywhere, and the game takes as long as before', () => {
+  // twice the XP from there), no bend at 50 and 100. Then (#471): „250 miał
+  // być tak jak jest trudny we wbijaniu i w ogole tylko krzywa gładka zeby do
+  // 250 sie dochodzilo wolniej a nie ze później nagle spadek jest”: from the
+  // 250th level every level needs what it did before 0.8.10, its pace past
+  // the 300th too (slower there than between the 250th and the 300th).
+  test('the XP a level needs grows smoothly, ever faster up to the 296th level, with no step anywhere; from the 250th as before 0.8.10, so the 250th comes later', () => {
     const xp = (level) => xpToNext(level, content);
     const { maxLevel } = content.balance.progression;
     for (let level = 6; level < maxLevel - 1; level++) {
-      // Every level needs more than the one before it, and more more:
-      // the curve bends only up, as drawn.
+      // Every level needs more than the one before it, and up to the 296th
+      // more more: the curve bends only up, as drawn.
       assert.ok(xp(level + 1) > xp(level), `level ${level + 1}`);
-      assert.ok(xp(level + 1) - xp(level) >= xp(level) - xp(level - 1), `level ${level}`);
+      if (level <= 296) assert.ok(xp(level + 1) - xp(level) >= xp(level) - xp(level - 1), `level ${level}`);
       // No step: from one level to the next at most half as much again, and
       // past the first levels the growth changes by little from level to level.
       assert.ok(xp(level + 1) / xp(level) <= 1.5, `level ${level + 1}`);
       if (level >= 13) assert.ok(Math.abs(xp(level + 1) / xp(level) - xp(level) / xp(level - 1)) < 0.02, `level ${level}`);
     }
+    // From the 250th level as before 0.8.10 (test/helpers/curve-before.js):
+    // never less, at most 0.7% more where the curve rounds off the 300th.
+    const before = { ...content, balance: { ...content.balance, progression: progressionBefore(content.balance.progression, { late: true, checkpoint: true }) } };
+    for (let level = 250; level < maxLevel; level++) {
+      const then = xpToNext(level, before);
+      assert.ok(xp(level) >= then && xp(level) <= then * 1.007, `level ${level}: ${xp(level)} / ${then}`);
+    }
     // The class's levels follow, as their XP is the character's curve's.
     for (const level of [160, 249, 250, 260]) assert.equal(classXpToNext(level, content), Math.round(xp(level) * content.balance.progression.classXpFactor), `class level ${level}`);
-    // The hours to reach the first evolutions' levels, the 250th and the
-    // 500th stay as the curve before had them (77, 566, 4092 and 92 338).
+    // The hours to reach the first evolutions' levels as before 0.8.10 (77
+    // and 566), the 250th about 8% later (4092 then), and from it to the
+    // 500th as long as then (88 246).
     const hoursTo = (level) => Array.from({ length: level - 1 }, (_, index) => huntingHours(index + 1, content)).reduce((sum, hours) => sum + hours, 0);
-    for (const [level, before] of [[44, 77.2], [100, 565.8], [250, 4092], [500, 92338]]) {
-      assert.ok(Math.abs(hoursTo(level) / before - 1) < 0.06, `level ${level}: ${hoursTo(level)} h`);
-    }
+    for (const [level, then] of [[44, 77.2], [100, 565.8]]) assert.ok(Math.abs(hoursTo(level) / then - 1) < 0.06, `level ${level}: ${hoursTo(level)} h`);
+    assert.ok(hoursTo(250) > 4092 * 1.05 && hoursTo(250) < 4092 * 1.12, `level 250: ${hoursTo(250)} h`);
+    assert.ok(Math.abs((hoursTo(500) - hoursTo(250)) / 88246 - 1) < 0.002, `250 → 500: ${hoursTo(500) - hoursTo(250)} h`);
   });
 
   test('from class level 250 a character earns the whole gold, materials, resources, parts and chests, as below it (#456, 18.12.2026; from 19.11.2026 until 0.8.7 half of it)', () => {

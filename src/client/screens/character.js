@@ -2278,6 +2278,7 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
     takeApart.textContent = items.length > 0 ? t('Rozbierz ({count})', { count: formatNumber(items.length) }) : t('Rozbierz');
     takeApart.disabled = items.length === 0 || tooMany;
     markAll.textContent = allMarked() ? t('Odznacz wszystko') : t('Zaznacz wszystko ({count})', { count: formatNumber(markable.length) });
+    for (const [id, button] of rarityMarks) button.setAttribute('aria-pressed', String(ofRarity(id).every((item) => marked.has(item.id))));
   };
   /** @type {Map<string, HTMLElement>} */
   const tiles = new Map();
@@ -2365,12 +2366,52 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
       update();
     },
   });
+  // A whole rarity at once (#472, the author, 18.12.2026: „Trzeba dodać
+  // rozbiórkę całej kategorii rzadkości przedmiotów”, after a player's
+  // ticket: „Brak możliwości rozbioru całej grupy rzadkości przedmiotów
+  // naraz, tak jak jest ze sprzedażą”): a button for each rarity among the
+  // items the table takes now, which marks every one of that rarity, never
+  // a favourite, or unmarks them when all of them are marked. Only with two
+  // rarities or more: with one, "Zaznacz wszystko" does it.
+  const ofRarity = (id) => markable.filter((item) => item.rarity === id);
+  /** @type {Map<string, HTMLElement>} */
+  const rarityMarks = new Map(
+    state.content.rarities
+      .filter((rarity) => markable.some((item) => item.rarity === rarity.id))
+      .map((rarity) => {
+        const items = ofRarity(rarity.id);
+        const words = rarity.forms?.pl ?? rarity.name;
+        const button = h('button', {
+          type: 'button',
+          class: 'rarity-option salvage-rarity',
+          vars: { '--rarity': rarity.color },
+          'data-salvage-rarity': rarity.id,
+          'aria-pressed': 'false',
+          text: `${words.charAt(0).toUpperCase()}${words.slice(1)} (${formatNumber(items.length)})`,
+          onClick: () => {
+            const unmark = items.every((item) => marked.has(item.id));
+            for (const item of items) {
+              if (unmark) marked.delete(item.id);
+              else if (!marked.has(item.id)) {
+                marked.add(item.id);
+                last = item.id;
+              }
+              tiles.get(item.id)?.setAttribute('aria-pressed', String(!unmark));
+            }
+            update();
+          },
+        });
+        return [rarity.id, button];
+      }),
+  );
   const tools =
     (markable.length > 1 || worse.length > 0) &&
     h(
       'div',
       { class: 'salvage-tools' },
       markable.length > 1 && markAll,
+      rarityMarks.size > 1 &&
+        h('div', { class: 'salvage-rarities', role: 'group', 'aria-label': t('Zaznacz całą rzadkość') }, h('span', { class: 'salvage-rarities-label', text: t('Cała rzadkość:') }), [...rarityMarks.values()]),
       worse.length > 0 && [
         h('button', { type: 'button', class: 'button button--system button--small', onClick: markWorse, text: t('Zaznacz gorsze ({count})', { count: formatNumber(worse.length) }) }),
         h('p', { class: 'muted', text: t('Zaznacza przedmioty gorsze od tych, które nosi postać, jeśli żaden towarzysz nie dostałby z nimi więcej Mocy. Ulubionych nie zaznacza.') }),

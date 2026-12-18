@@ -34,13 +34,13 @@ describe('the Jednoręki bandyta in the engine', () => {
     assert.deepEqual(
       symbols.map((one) => [one.monster, one.pays]),
       [
-        ['giant-rat', 5],
-        ['fox', 7],
-        ['stag', 10],
-        ['strzyga', 20],
-        ['basilisk', 40],
-        ['goldmane', 75],
-        ['zmij', 250],
+        ['giant-rat', 6],
+        ['fox', 8],
+        ['stag', 11],
+        ['strzyga', 23],
+        ['basilisk', 46],
+        ['goldmane', 85],
+        ['zmij', 300],
       ],
     );
     assert.deepEqual(
@@ -61,10 +61,10 @@ describe('the Jednoręki bandyta in the engine', () => {
     }
   });
 
-  test('a line wins in about one spin of 24 and gives back about 77 gold of every 100 (#441, the author: „musi mniej dawać, bo się za często wygrywa”)', () => {
+  test('a line wins in about one spin of 24 (#441, the author: „musi mniej dawać, bo się za często wygrywa”) and gives back about 88 gold of every 100 (#470: „powinno być z 0,88 z każdej sztuki złota”)', () => {
     assert.ok(Math.abs(banditHitChance(content) - 2650 / 64000) < 1e-12, String(banditHitChance(content)));
     const back = banditReturn(content);
-    assert.ok(back > 0.765 && back < 0.775, String(back));
+    assert.ok(back > 0.875 && back < 0.885, String(back));
   });
 
   test("the chances are those of every stop of the three reels counted, on every line alike", () => {
@@ -121,11 +121,11 @@ describe('the Jednoręki bandyta in the engine', () => {
       ['fox', 'stag', 'basilisk'],
       ['fox', 'zmij', 'basilisk'],
     ];
-    assert.deepEqual(banditWins(rows, 1, content), [{ line: 0, monster: 'stag', pays: 10 }]);
+    assert.deepEqual(banditWins(rows, 1, content), [{ line: 0, monster: 'stag', pays: 11 }]);
     assert.deepEqual(banditWins(rows, 3, content), [
-      { line: 0, monster: 'stag', pays: 10 },
-      { line: 1, monster: 'fox', pays: 7 },
-      { line: 2, monster: 'basilisk', pays: 40 },
+      { line: 0, monster: 'stag', pays: 11 },
+      { line: 1, monster: 'fox', pays: 8 },
+      { line: 2, monster: 'basilisk', pays: 46 },
     ]);
     assert.deepEqual(banditWins(rows, 5, content).length, 3);
     const diagonal = [
@@ -134,7 +134,7 @@ describe('the Jednoręki bandyta in the engine', () => {
       ['giant-rat', 'stag', 'fox'],
     ];
     assert.deepEqual(banditWins(diagonal, 3, content), []);
-    assert.deepEqual(banditWins(diagonal, 5, content), [{ line: 3, monster: 'fox', pays: 7 }]);
+    assert.deepEqual(banditWins(diagonal, 5, content), [{ line: 3, monster: 'fox', pays: 8 }]);
   });
 
   test('a spin: each reel stops at a place of its strip from the seed, the same for the same seed, and its lines take the stake times their prizes', () => {
