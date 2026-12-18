@@ -172,7 +172,7 @@ const jsonPath = (key) => `$."${key}"`;
 const changed = () => new ApiError(409, 'character_changed', 'Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
 
 // The column a kind of goods is kept in; the Warsztat's items are rows.
-const COLUMNS = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts', craft: 'crafted' };
+const COLUMNS = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts', craft: 'crafted', fish: 'pantry', crop: 'pantry', dish: 'pantry', mineral: 'minerals' };
 
 // The relations after a service: its resident's grows by its relationGain.
 const grow = (relations, { resident, relationGain }) => ({ ...relations, [resident]: (relations[resident] ?? 0) + relationGain });
@@ -330,6 +330,10 @@ function goodLabel({ kind, key, level }) {
   }
   if (kind === 'resource') return content().resourcesById[key].name;
   // From its level up, where the order has one (3.12.2026).
+  // A jewel from the jeweler (#459), from its level up.
+  if (kind === 'jewel') return t('{name} od jubilera, od poz. {level}', { name: content().basesById[key].name, level });
+  if (kind === 'fish' || kind === 'crop' || kind === 'dish') return content().pantryById[key].name;
+  if (kind === 'mineral') return content().mineralsById[key].name;
   if (kind === 'craft') return level ? t('{name} z Warsztatu, od poz. {level}', { name: content().basesById[key].name, level }) : t('{name} z Warsztatu', { name: content().basesById[key].name });
   return content().partsById[key].name;
 }
@@ -1291,7 +1295,7 @@ export async function deliverSettlementOrder(context) {
   // two taps at once (the week's order makes the same Osada for both).
   // The order's Punkty Sławy too (fame.js), under the same condition.
   const trial = (where) => [...trialProgress(db, row.id, { orders: 1 }, context.now, where), ...sourceFamePoints(db, row.id, 'order', 1, context.now, where)];
-  if (done.take.kind === 'craft') {
+  if (done.take.kind === 'craft' || done.take.kind === 'jewel') {
     await deliverCrafted(db, player, done, { settlement: JSON.stringify(next), quests, trial });
     const after = await loadPlayer(db, session.userId);
     if (after.row.settlement !== JSON.stringify(next)) throw changed();
@@ -1348,7 +1352,8 @@ export async function deliverSettlementOrder(context) {
   });
 }
 
-// Delivering the Warsztat's items: they leave the bag, the weakest first,
+// Delivering the Warsztat's items, or the jeweler's jewels (#459): they
+// leave the bag, the weakest first,
 // and the order pays, all of it or nothing. A favourite is never taken
 // (favorites.js), and a gem set in a delivered item falls out and goes back
 // to the minerals (757 B), in the payment's statement. The payment goes only
@@ -1359,7 +1364,7 @@ export async function deliverSettlementOrder(context) {
 async function deliverCrafted(db, player, done, { settlement, quests, trial = () => [] }) {
   const { row } = player;
   const favorites = favoriteIds(row);
-  const items = craftedFor(bagItems(player).filter((item) => !favorites.has(item.id)), done.take.key, done.take.count, content(), done.take.level);
+  const items = craftedFor(bagItems(player).filter((item) => !favorites.has(item.id)), done.take.key, done.take.count, content(), done.take.level, done.take.kind === 'jewel' ? 'jewel' : 'crafted');
   const ids = items.map((item) => item.id);
   if (ids.length < done.take.count) throw new ApiError(409, 'not_enough', 'Brakuje Ci jeszcze tego, o co proszą.');
   const gems = addTo('minerals', fallenGems(items));

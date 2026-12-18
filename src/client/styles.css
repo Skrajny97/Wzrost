@@ -16778,6 +16778,24 @@ button.farm-plot {
   grid-template-columns: 2fr 1fr auto;
 }
 
+/* The picture of what an order asks for (#459), framed as in the Plecak. */
+.settlement-order-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.85);
+}
+
+.settlement-order-art .sprite,
+.settlement-order-art img {
+  width: 32px;
+  height: 32px;
+}
+
 /* An order folded to its name; a tap unfolds the rest. */
 .settlement-fold-head {
   display: flex;

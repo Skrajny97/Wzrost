@@ -997,12 +997,18 @@ export const buildingOpen = (building, row, stored = null, now = 0) =>
 // (`crafted`, their levels: an order counts them from its own level up),
 // but for its favourites, which no order takes (favorites.js).
 export function settlementGoods(row, items, now) {
-  const stocks = Object.fromEntries(['herbs', 'potions', 'materials', 'resources'].map((column) => [column, JSON.parse(row[column] ?? '{}')]));
+  const stocks = Object.fromEntries(['herbs', 'potions', 'materials', 'resources', 'pantry', 'minerals'].map((column) => [column, JSON.parse(row[column] ?? '{}')]));
   stocks.parts = settleCrafting(craftingState(row), now).parts;
   const favorites = favoriteIds(row);
   const crafted = {};
-  for (const item of bagItems({ row, items })) if (item.crafted && !favorites.has(item.id)) crafted[item.base] = [...(crafted[item.base] ?? []), item.level];
-  return { ...stocks, crafted };
+  // The jeweler's jewels too (#459), by their pattern, as the Warsztat's items.
+  const jewels = {};
+  for (const item of bagItems({ row, items })) {
+    if (favorites.has(item.id)) continue;
+    if (item.crafted) crafted[item.base] = [...(crafted[item.base] ?? []), item.level];
+    if (item.jewel) jewels[item.base] = [...(jewels[item.base] ?? []), item.level];
+  }
+  return { ...stocks, crafted, jewels };
 }
 
 // The character as an order of the Osada and a companion's gift see it: what

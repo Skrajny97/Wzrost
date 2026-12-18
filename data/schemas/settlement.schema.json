@@ -16,18 +16,23 @@
       }
     },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-    "goodKind": { "enum": ["herb", "potion", "material", "resource", "part", "craft"] },
+    "goodKind": { "enum": ["herb", "potion", "material", "resource", "part", "craft", "fish", "crop", "dish", "mineral", "jewel"] },
     "perKind": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["herb", "potion", "material", "resource", "part", "craft"],
+      "required": ["herb", "potion", "material", "resource", "part", "craft", "fish", "crop", "dish", "mineral", "jewel"],
       "properties": {
         "herb": { "$ref": "#/definitions/kindValue" },
         "potion": { "$ref": "#/definitions/kindValue" },
         "material": { "$ref": "#/definitions/kindValue" },
         "resource": { "$ref": "#/definitions/kindValue" },
         "part": { "$ref": "#/definitions/kindValue" },
-        "craft": { "$ref": "#/definitions/kindValue" }
+        "craft": { "$ref": "#/definitions/kindValue" },
+        "fish": { "$ref": "#/definitions/kindValue" },
+        "crop": { "$ref": "#/definitions/kindValue" },
+        "dish": { "$ref": "#/definitions/kindValue" },
+        "mineral": { "$ref": "#/definitions/kindValue" },
+        "jewel": { "$ref": "#/definitions/kindValue" }
       }
     },
     "kindValue": {}
@@ -243,7 +248,7 @@
     "orders": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["resident", "open", "refillMinutes", "expireDays", "reroll", "reputation", "relationGain", "weekly", "pay", "resourceGold", "partGold", "overScrap", "levelReward", "partRarity", "materialStep", "anyMaterial", "counts", "quality", "special", "systemPoints", "stories", "craftStories"],
+      "required": ["resident", "open", "refillMinutes", "expireDays", "reroll", "reputation", "relationGain", "weekly", "pay", "resourceGold", "partGold", "overScrap", "levelReward", "partRarity", "mineralTop", "materialStep", "anyMaterial", "counts", "quality", "special", "systemPoints", "stories", "craftStories"],
       "properties": {
         "open": { "type": "integer", "minimum": 1 },
         "refillMinutes": { "type": "integer", "minimum": 1 },
@@ -271,6 +276,7 @@
         "overScrap": { "type": "number", "minimum": 1, "description": "Za zioła, mikstury i materiały zlecenie płaci co najmniej tyle razy więcej, niż daje złomiarz postaci." },
         "levelReward": { "type": "number", "minimum": 0, "description": "Premia zlecenia za poziom postaci (#404, autor 17.12.2026: „Nagrody ze zleceń z tablicy zleceń niech też trochę rosną wraz z poziomem postaci”): do złota każdego zlecenia dochodzi taka część złota z godziny wyprawy na poziomie postaci (exploringHourGold), a do zlecenia tygodnia tyle razy więcej, ile wynosi weekly.reward. Premia jest za całe zlecenie, nie za sztukę towaru, więc ceny mieszkańców (buyCeiling) zostają, jakie były." },
         "partRarity": { "$ref": "#/definitions/id" },
+        "mineralTop": { "$ref": "#/definitions/id", "description": "Najrzadszy kamień szlachetny, o który proszą zlecenia na minerały (#459); rudy zawsze." },
         "materialStep": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Zlecenie na dowolne materiały danej rzadkości: co rzadkość ponad pospolitą tyle razy mniej sztuk (0,5: o połowę mniej)." },
         "anyMaterial": {
           "type": "object",

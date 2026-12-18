@@ -44,6 +44,7 @@ import {
   craftBuyCost,
   craftSellPrice,
   craftedFor,
+  craftJewels,
   partPrice,
   pathResetCost,
   questPeriod,
@@ -166,6 +167,59 @@ describe('the Osada in the engine', () => {
     // Before the professions open, no herbs and no potions.
     const young = orderGoods({ ...character, level: 1 }, content);
     assert.ok(!young.some((good) => good.kind === 'herb' || good.kind === 'potion'));
+  });
+
+  // #459 (the author, 18.12.2026: „zlecenia na tablicy zlecen musza tez
+  // obejmować inne Profesje jak Gotowanie czy Rybołówstwo”).
+  test('#459: orders ask for the fish, crops, dishes, minerals and jewels the Professions know', () => {
+    const at = (level) => ({ level, xp: 0 });
+    const skilled = { ...character, level: 60, professions: { fishing: at(5), farming: at(5), cooking: at(5), mining: at(200), jewelcrafting: at(1) } };
+    const goods = orderGoods(skilled, content);
+    const of = (kind) => goods.filter((good) => good.kind === kind).map((good) => good.key);
+    assert.deepEqual(of('fish'), content.fish.filter((fish) => fish.level <= 5).map((fish) => fish.id));
+    assert.deepEqual(of('crop'), content.crops.filter((crop) => crop.level <= 5).map((crop) => crop.id));
+    assert.deepEqual(of('dish'), content.dishes.filter((dish) => dish.level <= 5).map((dish) => dish.id));
+    // Every ore, the gems up to mineralTop.
+    const rank = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
+    const top = rank(content.settlement.orders.mineralTop);
+    assert.ok(of('mineral').some((id) => content.mineralsById[id].kind === 'ore'));
+    assert.ok(of('mineral').some((id) => content.mineralsById[id].kind === 'gem'));
+    for (const id of of('mineral')) assert.ok(!content.mineralsById[id].rarity || rank(content.mineralsById[id].rarity) <= top, id);
+    assert.ok(content.minerals.some((mineral) => mineral.rarity && rank(mineral.rarity) > top && !of('mineral').includes(mineral.id)));
+    assert.ok(of('jewel').length > 0);
+    // Before their Professions open, none of them.
+    const young = orderGoods({ ...skilled, level: 20 }, content);
+    assert.ok(!young.some((good) => ['fish', 'crop', 'dish', 'mineral', 'jewel'].includes(good.kind)));
+    // Each kind has its brotherhood and its sentences, and comes on the board.
+    const drawn = new Map();
+    for (let i = 0; i < 600; i++) {
+      const order = drawOrder({ character: skilled, seed: `459:${i}` }, content);
+      drawn.set(order.kind, order);
+    }
+    for (const kind of ['fish', 'crop', 'dish', 'mineral', 'jewel']) {
+      const order = drawn.get(kind);
+      assert.ok(order, kind);
+      assert.equal(order.brotherhood, content.settlement.brotherhoods.find((one) => one.goods.includes(kind)).id);
+      assert.ok(orderStories(kind, order.key, content).includes(order.story), kind);
+      assert.ok(order.gold > goodPrice(order, content, skilled.level) * order.count, kind);
+    }
+    // A jewel order counts from the character's level up, the jeweler's
+    // jewels only (`jewel`), not the Warsztat's items of the pattern.
+    const jewelOrder = drawn.get('jewel');
+    assert.equal(jewelOrder.level, skilled.level);
+    const key = jewelOrder.key;
+    assert.equal(goodStock({ ...jewelOrder, count: 1 }, { jewels: { [key]: [59, 60, 75] }, crafted: { [key]: [90] } }, content), 2);
+    const [fish] = of('fish');
+    assert.equal(goodStock({ kind: 'fish', key: fish }, { pantry: { [fish]: 7 } }, content), 7);
+    assert.equal(goodStock({ kind: 'mineral', key: 'quartz' }, { minerals: { quartz: 3 } }, content), 3);
+    const jewel = { id: 1, base: key, level: 60, rarity: 'common', jewel: true };
+    const loot = { id: 2, base: key, level: 60, rarity: 'common' };
+    assert.deepEqual(craftedFor([loot, jewel], key, 2, content, 60, 'jewel').map((item) => item.id), [1]);
+    assert.deepEqual(craftedFor([loot, jewel], key, 2, content, 60).map((item) => item.id), []);
+    // The jeweler marks what it makes.
+    const made = craftJewels({ baseId: key, rarityId: 'common', count: 4, level: 60, professionLevel: 200, seed: 'jubiler' }, content).filter((one) => one.made);
+    assert.ok(made.length > 0);
+    assert.ok(made.every((one) => one.item.jewel === true && one.item.bound === true));
   });
 
   test('an order is the same for the same seed, pays above the market and below what it costs to buy', () => {
@@ -618,7 +672,7 @@ describe('the Osada through the API', () => {
 
   const set = async (sql, ...binds) => (await db()).prepare(`UPDATE characters SET ${sql}`).bind(...binds).run();
   const view = async () => (await call('GET', '/api/settlement', { cookie })).data.settlement;
-  const STORE = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts' };
+  const STORE = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts', fish: 'pantry', crop: 'pantry', dish: 'pantry', mineral: 'minerals' };
   const hold = (order, count = order.count) => set(`${STORE[order.kind]} = json_set(${STORE[order.kind]}, ?, ?)`, `$."${heldKey(order)}"`, count);
 
   test('the Osada opens at its level, with three orders and the week\'s', async () => {
@@ -639,7 +693,7 @@ describe('the Osada through the API', () => {
 
   // The first order of a good kept in a column (not the Warsztat's items) and its slot.
   const columnOrder = (settlement) => {
-    const index = settlement.board.slots.findIndex((slot) => slot.order.kind !== 'craft');
+    const index = settlement.board.slots.findIndex((slot) => slot.order.kind !== 'craft' && slot.order.kind !== 'jewel');
     return { order: settlement.board.slots[index].order, index };
   };
 
@@ -752,6 +806,52 @@ describe('the Osada through the API', () => {
     assert.equal(done.status, 200);
     const row = await (await db()).prepare('SELECT materials FROM characters').first();
     assert.deepEqual(JSON.parse(row.materials), { [stack]: 1, [other]: 7 });
+  });
+
+  // #459: the other Professions' orders through the API.
+  const orderOf = async (kinds) => {
+    for (let i = 0; i < 60; i++) {
+      await call('POST', '/api/test/settlement', { cookie, body: { action: 'orders' } });
+      const order = (await view()).board.slots.map((slot) => slot.order).find((one) => one && kinds.includes(one.kind));
+      if (order) return order;
+    }
+    return null;
+  };
+
+  test('#459: an order for fish, crops, dishes or minerals takes them from the Spiżarnia or the minerals', async () => {
+    await set('level = 30, class_level = 25');
+    const order = await orderOf(['fish', 'crop', 'dish', 'mineral']);
+    assert.ok(order, 'such an order comes');
+    const column = STORE[order.kind];
+    await set(`${column} = json_set(${column}, ?, ?)`, `$."${order.key}"`, order.count + 2);
+    const shown = (await view()).board.slots.find((slot) => slot.order?.id === order.id).order;
+    assert.equal(shown.have, order.count + 2);
+    assert.equal(shown.label, order.kind === 'mineral' ? content.mineralsById[order.key].name : content.pantryById[order.key].name);
+    const done = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
+    assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
+    const row = await (await db()).prepare(`SELECT ${column} AS stock FROM characters`).first();
+    assert.equal(JSON.parse(row.stock)[order.key], 2);
+  });
+
+  test('#459: a jewel order takes the jeweler\'s jewels from the bag, never a jewel from an exploration', async () => {
+    await set('level = 30, class_level = 25');
+    const order = await orderOf(['jewel']);
+    assert.ok(order, 'a jewel order comes');
+    assert.equal(order.level, 30);
+    const database = await db();
+    const { id } = await database.prepare('SELECT id FROM characters').first();
+    const insert = async (item) => (await database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)').bind(id, JSON.stringify(item)).run()).meta.last_row_id;
+    const loot = await insert(generateItem({ baseId: order.key, level: 30, rarityId: 'common', area: content.areas[0] }, createRng('loot'), content));
+    const low = await insert({ ...generateItem({ baseId: order.key, level: 29, rarityId: 'common', area: content.areas[0] }, createRng('low'), content), bound: true, jewel: true });
+    assert.equal((await view()).board.slots.find((slot) => slot.order?.id === order.id).order.have, 0);
+    const jewels = [];
+    for (let n = 0; n < order.count; n++) jewels.push(await insert({ ...generateItem({ baseId: order.key, level: 30, rarityId: 'common', area: content.areas[0] }, createRng(`j${n}`), content), bound: true, jewel: true }));
+    assert.equal((await view()).board.slots.find((slot) => slot.order?.id === order.id).order.have, order.count);
+    const done = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
+    assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
+    const left = (await database.prepare('SELECT id FROM items WHERE character_id = ?').bind(id).all()).results.map((row) => row.id);
+    assert.ok(left.includes(loot) && left.includes(low));
+    assert.ok(jewels.every((one) => !left.includes(one)));
   });
 
   test('a Warsztat order takes the weakest of the pattern\'s items from the bag, never a worn one', async () => {
