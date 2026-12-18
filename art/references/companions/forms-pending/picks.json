@@ -1,0 +1,93 @@
+{
+  "$comment": "The female first-stage companion forms on the review page (2281-2295, 18.12.2026): for each item the two drafts shown as Wersja 1 and Wersja 2, from art/drafts/evolutions/ on the art-drafts branch. The accepted one goes to ../forms/<class>-female-<form>.png.",
+  "2281": {
+    "cls": "warrior",
+    "form": "barbarian",
+    "version1": "companion-warrior-female-barbarian-20261218T1919-1342247308-0.png",
+    "version2": "companion-warrior-female-barbarian-20261218T1919-1342247308-1.png"
+  },
+  "2282": {
+    "cls": "warrior",
+    "form": "gladiator",
+    "version1": "companion-warrior-female-gladiator-20261218T1919-552863044-0.png",
+    "version2": "companion-warrior-female-gladiator-20261218T1919-552863044-2.png"
+  },
+  "2283": {
+    "cls": "warrior",
+    "form": "guardian",
+    "version1": "companion-warrior-female-guardian-20261218T1919-545454683-2.png",
+    "version2": "companion-warrior-female-guardian-20261218T1919-545454683-3.png"
+  },
+  "2284": {
+    "cls": "archer",
+    "form": "sniper",
+    "version1": "companion-archer-female-sniper-20261218T1919-470740240-0.png",
+    "version2": "companion-archer-female-sniper-20261218T1919-470740240-3.png"
+  },
+  "2285": {
+    "cls": "archer",
+    "form": "storm-archer",
+    "version1": "companion-archer-female-storm-archer-20261218T1919-353006112-0.png",
+    "version2": "companion-archer-female-storm-archer-20261218T1919-353006112-2.png"
+  },
+  "2286": {
+    "cls": "archer",
+    "form": "hunter",
+    "version1": "companion-archer-female-hunter-20261218T1919-2028620174-1.png",
+    "version2": "companion-archer-female-hunter-20261218T1919-2028620174-2.png"
+  },
+  "2287": {
+    "cls": "mage",
+    "form": "elementalist",
+    "version1": "companion-mage-female-elementalist-20261218T1919-1410762302-0.png",
+    "version2": "companion-mage-female-elementalist-20261218T1919-1410762302-3.png"
+  },
+  "2288": {
+    "cls": "mage",
+    "form": "ice-lord",
+    "version1": "companion-mage-female-ice-lord-20261218T1919-328956547-0.png",
+    "version2": "companion-mage-female-ice-lord-20261218T1919-328956547-1.png"
+  },
+  "2289": {
+    "cls": "mage",
+    "form": "arcanist",
+    "version1": "companion-mage-female-arcanist-20261218T1919-1784966000-2.png",
+    "version2": "companion-mage-female-arcanist-20261218T1919-1784966000-3.png"
+  },
+  "2290": {
+    "cls": "cleric",
+    "form": "healer",
+    "version1": "companion-cleric-female-healer-20261218T1919-978968808-1.png",
+    "version2": "companion-cleric-female-healer-20261218T1919-978968808-2.png"
+  },
+  "2291": {
+    "cls": "cleric",
+    "form": "inquisitor",
+    "version1": "companion-cleric-female-inquisitor-20261218T1919-1266738474-0.png",
+    "version2": "companion-cleric-female-inquisitor-20261218T1919-1266738474-3.png"
+  },
+  "2292": {
+    "cls": "cleric",
+    "form": "priest",
+    "version1": "companion-cleric-female-priest-20261218T1919-113519256-0.png",
+    "version2": "companion-cleric-female-priest-20261218T1919-113519256-2.png"
+  },
+  "2293": {
+    "cls": "shadow",
+    "form": "poisoner",
+    "version1": "companion-shadow-female-poisoner-20261218T1919-945085055-0.png",
+    "version2": "companion-shadow-female-poisoner-20261218T1919-945085055-2.png"
+  },
+  "2294": {
+    "cls": "shadow",
+    "form": "night-dancer",
+    "version1": "companion-shadow-female-night-dancer-20261218T1919-827261087-0.png",
+    "version2": "companion-shadow-female-night-dancer-20261218T1919-827261087-2.png"
+  },
+  "2295": {
+    "cls": "shadow",
+    "form": "assassin",
+    "version1": "companion-shadow-female-assassin-20261218T2012-1996222678-2.png",
+    "version2": "companion-shadow-female-assassin-20261218T2012-1996222678-3.png"
+  }
+}
