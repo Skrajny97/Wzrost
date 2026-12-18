@@ -1,0 +1,23 @@
+{
+  "id": "rider-companion-mage-male-ice-lord",
+  "tool": "pixellab generate-image-v2",
+  "description": "the man mage of the reference picture riding: the same face, the same long ginger hair tied in a top knot and the same short ginger beard, the same long deep blue robe with gold trim and a black sash, its skirt open over the thigh for riding, with plain dark grey trousers under it, the same dark grey cloak with a thick grey fur collar and the hood down, hanging behind his back, a dark grey boot, nothing in the hands but the reins, no staff and no crystal; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; the face in profile with the nose pointing right and only one eye showing, only the near shoulder and the near arm showing, the robe and the fur collar seen from the side, the gold-trimmed front edge of the robe at the right edge of the chest, the cloak and the back on the left; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the robe parted over the thigh, its front falling beside the knee and its back and the cloak hanging behind the leg, straight down without blowing, so the whole lower leg in dark grey trousers and the boot show clearly below the knee, one leg of normal thickness, not a wide skirt over the horse; the top knot neat and round; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/mage-male-ice-lord.png",
+      "usage": "the character's look: this same man, his face, ginger top knot, beard, blue robe, fur-collared cloak and colours, drawn the same way; not his standing pose and not the staff in his hand"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08146931028366089
+  },
+  "images": 4
+}
