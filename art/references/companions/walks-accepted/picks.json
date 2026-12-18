@@ -1,0 +1,77 @@
+{
+  "archer-male-sniper": {
+    "draft": "companion-archer-male-sniper-20261218T0055-1153676808",
+    "run": 50196672580,
+    "handFix": "face (2220, the author: blurred): the start frame's head, the hood and the face down to the chin, put into every frame where the frame's own hood sits (offsets dx 0/-1, dy -2..+1), the frame's old head cleared above the shoulders",
+    "version": "1",
+    "review": 2277
+  },
+  "archer-male-storm-archer": {
+    "draft": "companion-archer-male-storm-archer-20261218T0055-1234619442",
+    "run": 50196672580,
+    "handFix": "frames 3 and 7: grey strip cut off at the coat edge (x 75 and further, rows 61-69)",
+    "version": "1",
+    "review": 2221
+  },
+  "cleric-male-healer": {
+    "draft": "companion-cleric-male-healer-20261218T0055-1874436411",
+    "run": 50196672580,
+    "version": "1",
+    "review": 2224
+  },
+  "cleric-male-inquisitor": {
+    "draft": "companion-cleric-male-inquisitor-20261218T0055-1118035937",
+    "run": 50196672580,
+    "version": "1",
+    "review": 2225
+  },
+  "cleric-male-priest": {
+    "draft": "companion-cleric-male-priest-20261218T0055-1174411442",
+    "run": 50196672580,
+    "version": "1",
+    "review": 2226
+  },
+  "mage-male-arcanist": {
+    "draft": "companion-mage-male-arcanist-20261218T0055-1124245359",
+    "run": 50196672580,
+    "version": "1",
+    "review": 2223
+  },
+  "mage-male-elementalist": {
+    "draft": "companion-mage-male-elementalist-20261218T0055-299179256",
+    "run": 50196672580,
+    "version": "2",
+    "review": 2222
+  },
+  "shadow-male-night-dancer": {
+    "draft": "companion-shadow-male-night-dancer-20261218T0055-801209537",
+    "run": 50196672580,
+    "version": "2",
+    "review": 2228
+  },
+  "shadow-male-poisoner": {
+    "draft": "companion-shadow-male-poisoner-20261218T0055-312492072",
+    "run": 50196672580,
+    "version": "2",
+    "review": 2227
+  },
+  "warrior-male-barbarian": {
+    "draft": "companion-warrior-male-barbarian-20261218T0055-1869008364",
+    "run": 50196672580,
+    "version": "2",
+    "review": 2217
+  },
+  "warrior-male-gladiator": {
+    "draft": "companion-warrior-male-gladiator-20261218T0055-1384389029",
+    "run": 50196672580,
+    "handFix": "frame 2: grey pixels (47, 60) and (47, 62) removed",
+    "version": "1",
+    "review": 2218
+  },
+  "warrior-male-guardian": {
+    "draft": "companion-warrior-male-guardian-20261218T0055-1349111843",
+    "run": 50196672580,
+    "version": "1",
+    "review": 2219
+  }
+}
