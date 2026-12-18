@@ -74,11 +74,14 @@ async function shop(load) {
 const named = (root, className) => root.find((node) => node.classList.contains(className));
 
 // An Android phone's window of its own: the user agent and the display mode
-// the page sees there, for one test.
-async function onAndroidWindow(run) {
+// the page sees there, for one test (Chrome's unless another is given).
+const CHROME = 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+const SAMSUNG = 'Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/27.0 Chrome/125.0.0.0 Mobile Safari/537.36';
+const WEBVIEW = 'Mozilla/5.0 (Linux; Android 14; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36';
+async function onAndroidWindow(run, userAgent = CHROME) {
   const keptNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   const keptMedia = globalThis.window.matchMedia;
-  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36' }, configurable: true, writable: true });
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent }, configurable: true, writable: true });
   globalThis.window.matchMedia = (query) => ({ matches: query === '(display-mode: standalone)', addEventListener() {} });
   try {
     return await run();
@@ -157,4 +160,33 @@ test('in a browser the button "Kup Punkty Systemu" stays, with no note', async (
   const screen = await shop('web');
   assert.equal(named(screen, 'shop-buy-points').length, 1);
   assert.equal(named(screen, 'shop-points-note').length, 0);
+});
+
+test('in the app run by Samsung Internet the note names it: Google Play payments work only in Chrome', async () => {
+  stored.clear();
+  globalThis.document.referrer = 'android-app://com.insightrpg.app/';
+  const screen = await onAndroidWindow(() => shop('samsung'), SAMSUNG);
+  assert.equal(named(screen, 'shop-buy-points').length, 0);
+  const note = named(screen, 'shop-points-note')[0].textContent;
+  assert.match(note, /^Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome\. Ustaw Chrome jako domyślną przeglądarkę/);
+  // Naming the browser the app runs in is no other way of paying.
+  assert.doesNotMatch(note.replace('w przeglądarce Samsung Internet', ''), noOtherWay);
+});
+
+test('a window only taken for the app, run by Samsung Internet, gets both: install the app, or set Chrome in it', async () => {
+  stored.clear();
+  globalThis.document.referrer = '';
+  const screen = await onAndroidWindow(() => shop('samsung-unsure'), SAMSUNG);
+  const note = named(screen, 'shop-points-note')[0].textContent;
+  assert.match(note, /Grasz z ikony dodanej z przeglądarki\? Zainstaluj tę aplikację\./);
+  assert.match(note, /Gra otwiera się w przeglądarce Samsung Internet/);
+});
+
+test('in the app with no browser to run it (a WebView) the note asks for Chrome', async () => {
+  stored.clear();
+  globalThis.document.referrer = 'android-app://com.insightrpg.app/';
+  const screen = await onAndroidWindow(() => shop('webview'), WEBVIEW);
+  const note = named(screen, 'shop-points-note')[0].textContent;
+  assert.match(note, /^Aplikacja nie znalazła na tym telefonie Chrome/);
+  assert.match(note, /Zainstaluj albo zaktualizuj Chrome w Sklepie Play/);
 });

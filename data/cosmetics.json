@@ -202,6 +202,30 @@
       "trail": { "color": "#7a58b0", "style": "smoke" }
     },
     {
+      "id": "trail-fire",
+      "kind": "trail",
+      "name": "Ogniste ślady",
+      "description": "Za postacią w scenie Walki ciągnie się niski pas płomieni. Płomienie gasną w żar, a żar w popiół.",
+      "price": 300,
+      "trail": { "color": "#ff8a24", "style": "fire" }
+    },
+    {
+      "id": "trail-frost",
+      "kind": "trail",
+      "name": "Szronowe ślady",
+      "description": "Za postacią w scenie Walki ziemię skuwa szron. Wyrastają z niego drobne sople, lśnią, a potem topnieją.",
+      "price": 300,
+      "trail": { "color": "#a8dcff", "style": "frost" }
+    },
+    {
+      "id": "trail-forest",
+      "kind": "trail",
+      "name": "Ślady Puszczy",
+      "description": "Za postacią w scenie Walki wyrasta trawa i drobne kwiaty. Kołyszą się na wietrze, a potem więdną.",
+      "price": 300,
+      "trail": { "color": "#6fd35c", "style": "forest" }
+    },
+    {
       "id": "fox",
       "kind": "pet",
       "name": "Chowaniec: Lis",

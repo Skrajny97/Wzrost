@@ -3386,7 +3386,16 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
-## Sklep Systemu: ikona dodana z przeglądarki znów ma zakup, a gdzie zakupu nie ma, sklep mówi dlaczego (#477, 18.12.2026)
+## Ikony klas w Rzemiośle (#468, 18.12.2026, od 0.8.15)
+
+Autor 18.12.2026: „wygeneruj ikony zamiast tych placeholderów w PixelLab” (zrzut: kafelki klas w kroku „1. Klasa” Rzemiosła z zastępczymi postaciami w kapturach).
+
+1. **Pięć ikon 48 × 48 z PixelLab** (Pro Flash, styl ikon profesji, `art/prompts.json` „classes”, przebieg „Grafiki (szkice)” z rodzajem `classes-pixellab`): Wojownik (miecz i tarcza), Łucznik (łuk, strzała i kołczan), Mag (kostur z kryształem i księga), Kleryk (buzdygan i kostur ze słońcem), Cień (skrzyżowane sztylety, fiolka trucizny i fioletowy dym). Cień był rysowany drugi raz: pierwsze cztery wersje miały kaptur i świecące oczy, zbyt podobne do starych zastępczych postaci.
+2. **W grze:** pliki `src/client/art/classes/<klasa>.png` w `SPRITES.classes` (`src/client/art.js`, `classSprite`). Kafelki klas w Rzemiośle (`screens/professions.js`) biorą ikonę, a bez niej dawny rysunek klasy. Ikona ma 48 px, jak ikony profesji.
+3. **Strona ocen:** 2275, przyjęte 18.12.2026, w grze od 0.8.15.
+4. **Test:** `test/client.test.js` (każda ikona ma plik o swoim rozmiarze).
+
+## Sklep Systemu: ikona dodana z przeglądarki znów ma zakup, a gdzie zakupu nie ma, sklep mówi dlaczego (#477, 18.12.2026, od 0.8.14)
 
 Autor 18.12.2026: „czemu graczowi nie wyswietla sie zakup punktow systemu” (zrzut: gracz (poz. 13) na Androidzie, gra otwarta jak aplikacja, bez przycisku „Kup Punkty Systemu”), potem: „No ale to co się dzieje z tym zakupem jak to rozwiązać”.
 
@@ -3396,6 +3405,16 @@ Autor 18.12.2026: „czemu graczowi nie wyswietla sie zakup punktow systemu” (
 4. **Nowa paczka z PWABuilder:** pole Start URL ma zostać „/”, bez `?installed=browser`, które PWABuilder podpowiada z manifestu. Inaczej aplikacja otwarta bez źródła mogłaby pokazać zakup na stronie Stripe. To samo stoi w instrukcji Sklepu Play.
 5. **Ten gracz od razu** może kupić Punkty w przeglądarce albo w aplikacji ze Sklepu Play (odpowiedź autorowi 18.12.2026). Punkty są na koncie, więc działają wszędzie.
 6. **Testy:** `test/shop-points-note-page.test.js` (aplikacja bez Google Play, okno bez znaku, ikona ze znakiem, źródło aplikacji wygrywa ze znakiem) i `test/client.test.js` (manifest).
+7. **Samsung Internet i brak Chrome (#478, od 0.8.15).** Gracz napisał potem, że jego zrzut jest z aplikacji na Androida. Aplikacja ze Sklepu Play działa w domyślnej przeglądarce telefonu, jeśli ta umie ją otworzyć. Samsung Internet (domyślny na Samsungach) umie, ale płatności Google Play w grze działają tylko w Chrome. Gdy nie ma żadnej takiej przeglądarki, aplikacja otwiera grę w okienku Androida (WebView), też bez płatności. Gra poznaje oba przypadki po nazwie przeglądarki (user agent) i mówi wprost: „Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome. Ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.” albo „Aplikacja nie znalazła na tym telefonie Chrome, a bez niego płatności Google Play nie działają. Zainstaluj albo zaktualizuj Chrome w Sklepie Play i uruchom grę ponownie.” W oknie, o którym nic nie wiadomo, zdanie o Samsung Internet stoi po „Grasz już w niej?”. Testy w tym samym pliku.
+
+## Karczma: karta kandydata na osobnej stronie (#454, 18.12.2026, od 0.8.15)
+
+Autor (#454): stuknięty kandydat w Karczmie ma pokazywać swoją kartę towarzysza (popiersie, umiejętności, cechy) tak jak w Kwaterach. Przyjęte jako 2274 (18.12.2026).
+
+1. **Lista** „Szukają pracy w tym tygodniu”: jeden wiersz na kandydata (imię, klasa, poziom, cena i strzałka), odnośnik `#/kandydat/<id>`. Dotąd (316 A) karta rozwijała się pod wierszem.
+2. **Strona kandydata** (`mountCandidatePage` w `src/client/companion-page.js`) jest taka jak strona towarzysza w Kwaterach: popiersie z ekwipunkiem (stuknięcie miejsca pokazuje przedmiot), Profesja i kilka słów o kandydacie, „Zwerbuj” z ceną, statystyki z atrybutami, a niżej umiejętności i cechy z opisami. „Powrót” wraca do Karczmy. Gdy kandydata już nie ma (zwerbowany albo minął tydzień): „Tego kandydata nie ma już w Karczmie.” i przycisk „Do Karczmy”.
+3. **Werbunek** sprawdza to samo co dotąd: Kwatery w obozie i wolne posłanie.
+4. **Test:** `test/tavern-candidate-page.test.js`.
 
 ## Arena: HP z karty, słabsze ciosy (#469, 18.12.2026, od 0.8.13)
 
@@ -3521,6 +3540,16 @@ Autor (18.12.2026, ze zgłoszeniem gracza: „Brak możliwości rozbioru całej 
 3. Rozbiórka dalej idzie dopiero po „Rozbierz”, z podsumowaniem, co zrobi stół.
 4. To drobna zmiana w istniejącym oknie, więc idzie bez makiet. Wygląd sprawdziłem na zrzutach z telefonu (390 px) i komputera (1366 px).
 5. Od 0.8.13 napis „Cała rzadkość:” jest przygaszony jak inne podpisy. W 0.8.12 brał kolor z nieistniejącej zmiennej stylu (`--muted` zamiast `--text-muted`), więc był jasny; ta sama poprawka w tytułach grup Wymiany Gildii.
+
+## Ślady wzdłuż ziemi: Ogniste, Szronowe i Puszczy (#432, 18.12.2026)
+
+Autor o pierwszym podejściu (2239, 2240 i 2242, 18.12.2026): „to mają być poziome ślady raczej ładne a nie takie pionowe nie wiadomo co” i „ładniej to trzeba zrobić efekt musi być naprawdę dobrze zrobiony”.
+
+1. **Wstęga od pięty.** Każdy krok zostawia na ziemi pas pikseli długi na jeden krok (48 px), który odpływa ze ścieżką. Pas pokazuje tylko to, co już minęło piętę (`trail-band-reveal` w `styles.css`), więc pasy kolejnych kroków łączą się w jedną wstęgę, która zaczyna się przy pięcie i ciągnie do tyłu. Przy pięcie ślad jest świeży, dalej starszy: płomienie gasną, szron topnieje, trawa więdnie, a koniec wstęgi blednie.
+2. **Ogniste ślady** (`trail-fire`, Fire Trail): płomyki pochylone do tyłu nad żarem, migoczą, w górę lecą iskry, potem gasną w żar i szary popiół. **Szronowe ślady** (`trail-frost`, Frost Trail): skorupa szronu z kryształkami lodu (igły i gwiazdki), po których przebiegają błyski, potem topnieje. **Ślady Puszczy** (`trail-forest`, Forest Trail): z mchu wyrastają kępki trawy i kwiaty, kołyszą się, nad nimi przelatuje świetlik, potem więdną. Ogień i szron lekko świecą na ciemnej ścieżce. Każdy ma trzy odmiany pasa, żeby wstęga się nie powtarzała.
+3. **Rysowane kodem** (`src/client/trail-bands.js`): pas to cienie (`box-shadow`) jednego kwadratu, piksel po 2 px, klatki odgrywa Web Animations API. Bez animacji (Ustawienia, Animacje) za postacią leżą cztery pasy w pełni, a w Sklepie Systemu dwa.
+4. **Cena** jak innych Śladów: 300 Punktów Systemu.
+5. **Ocena:** autor przyjął wszystkie trzy (2271–2273, 18.12.2026), w grze od 0.8.15. Test: `test/cosmetics.test.js`.
 
 ## Tablica zleceń: wszystkie Profesje i ikony (#459, 18.12.2026, od 0.8.11)
 

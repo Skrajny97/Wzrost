@@ -35,6 +35,7 @@ import { inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billi
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
 import { confirmAction, howItWorks, lockLabel, pageHeading, toast, withButton } from '../ui.js';
+import { bandPrint, isBand } from '../trail-bands.js';
 import { mountShopPoints } from './shop-points.js';
 
 const HOME = '#/sklep';
@@ -78,6 +79,27 @@ const forCharacter = (item, character) =>
 // taken for the app (it may be an icon added from the browser before its
 // start_url carried the mark; play-billing.js).
 let paymentsOpen = null;
+
+// What to do where Google Play's billing did not answer (#477). The app
+// from the Sklep Play runs in the phone's default browser when that browser
+// can host it: Samsung Internet can, but Google Play's payments work only
+// in Chrome; with no such browser at all the app falls back to a WebView,
+// which has no payments either (#478). The user agent tells both.
+function playNote(kind) {
+  const agent = String(globalThis.navigator?.userAgent ?? '');
+  if (/; wv\)/.test(agent)) {
+    return t('Aplikacja nie znalazła na tym telefonie Chrome, a bez niego płatności Google Play nie działają. Zainstaluj albo zaktualizuj Chrome w Sklepie Play i uruchom grę ponownie.');
+  }
+  const samsung = /SamsungBrowser/i.test(agent);
+  if (kind === 'play-silent') {
+    return samsung
+      ? t('Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome. Ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.')
+      : t('Punkty Systemu kupujesz tu przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada. Zaktualizuj aplikację Insight, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.');
+  }
+  return samsung
+    ? t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Gra otwiera się w przeglądarce Samsung Internet, a płatności Google Play działają tylko w Chrome: ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.')
+    : t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Zaktualizuj ją, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.');
+}
 
 export function mountShop(container, { params }) {
   if (params.tab === 'punkty') return mountShopPoints(container);
@@ -133,16 +155,7 @@ export function mountShop(container, { params }) {
       ),
       paymentsOpen === 'open' && h('a', { class: 'button button--system shop-buy-points', href: '#/sklep/punkty' }, icon(SYSTEM_POINTS_ICON, { size: 18 }), h('span', { text: t('Kup Punkty Systemu') })),
       // Google Play's rules: in the app no word of another way of paying.
-      paymentsOpen === 'play-silent' &&
-        h('p', {
-          class: 'shop-points-note',
-          text: t('Punkty Systemu kupujesz tu przez Google Play, ale Google Play na tym telefonie teraz nie odpowiada. Zaktualizuj aplikację Insight, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.'),
-        }),
-      paymentsOpen === 'play-unsure' &&
-        h('p', {
-          class: 'shop-points-note',
-          text: t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Zaktualizuj ją, Sklep Play i Chrome, ustaw Chrome jako domyślną przeglądarkę i uruchom grę ponownie.'),
-        }),
+      (paymentsOpen === 'play-silent' || paymentsOpen === 'play-unsure') && h('p', { class: 'shop-points-note', text: playNote(paymentsOpen) }),
       howItWorks(texts.lead, texts.rules),
       h('div', { class: 'segmented shop-tabs', role: 'group', 'aria-label': t('Działy Sklepu Systemu') }, tabs.map(tabButton)),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
@@ -356,9 +369,18 @@ export function mountShop(container, { params }) {
     const box = h('div', { class: 'shop-trail', 'aria-hidden': 'true' });
     box.style.setProperty('--trail', item.trail.color);
     box.style.setProperty('--path', `url("/${state.content.animations.walk.path}")`);
-    // Its kind (#432): the smoke of the Cieniste ślady.
+    // Its kind (#432): the smoke of the Cieniste ślady, or two bands of a
+    // ribbon along the ground (trail-bands.js), the further fainter.
+    if (isBand(item.trail.style)) {
+      for (let index = 0; index < 2; index += 1) {
+        const print = h('span', { class: 'shop-trail-step shop-trail-step--band' }, bandPrint(item.trail.style, index));
+        print.style.left = `calc(50% - ${48 * (index + 1) - 4}px)`;
+        print.style.opacity = String(1 - index * 0.35);
+        box.append(print);
+      }
+    }
     const style = item.trail.style && item.trail.style !== 'glow' ? ` shop-trail-step--${item.trail.style}` : '';
-    for (let index = 0; index < 4; index += 1) {
+    for (let index = 0; index < (isBand(item.trail.style) ? 0 : 4); index += 1) {
       const print = h('span', { class: `shop-trail-step${style}${index % 2 ? ' shop-trail-step--far' : ''}` });
       print.style.left = `${46 - index * 12}%`;
       print.style.opacity = String(1 - index * 0.22);

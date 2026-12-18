@@ -144,7 +144,10 @@
               "style": {
                 "enum": [
                   "glow",
-                  "smoke"
+                  "smoke",
+                  "fire",
+                  "frost",
+                  "forest"
                 ]
               }
             }
