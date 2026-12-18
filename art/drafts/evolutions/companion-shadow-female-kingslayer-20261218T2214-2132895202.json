@@ -1,0 +1,23 @@
+{
+  "id": "companion-shadow-female-kingslayer",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman rogue, short dark red hair, now a kingslayer: a dark crimson and black hooded cloak with the hood up and the face fully visible, ornate blackened leather armour with silver filigree, a broken golden crown hanging at the belt, two long curved daggers glowing with a faint red light, crouched ready stance, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/shadow-female.png",
+      "usage": "the same person as in this figure: the same face, age, hair, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/shadow-male-kingslayer.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit, worn by a woman; not this man's face, hair, beard or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08062360178099738
+  },
+  "images": 4
+}

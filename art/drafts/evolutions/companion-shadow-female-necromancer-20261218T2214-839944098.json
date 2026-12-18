@@ -1,0 +1,23 @@
+{
+  "id": "companion-shadow-female-necromancer",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman rogue, short dark red hair, now a necromancer: a tattered black robe with dark purple and bone-white trim, a hooded mantle with the hood down and a high collar, a necklace of small bones, holding a tall dark staff topped with a horned skull, a small glowing green flame over the other hand, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/shadow-female.png",
+      "usage": "the same person as in this figure: the same face, age, hair, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/shadow-male-necromancer.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit, worn by a woman; not this man's face, hair, beard or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08050266189045377
+  },
+  "images": 4
+}
