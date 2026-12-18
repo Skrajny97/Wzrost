@@ -1,0 +1,60 @@
+diff --git a/data/evolutions.json b/data/evolutions.json
+index 64246bb22..36ee5e94f 100644
+--- a/data/evolutions.json
++++ b/data/evolutions.json
+@@ -516,7 +516,7 @@
+       "strong": "Leczy całą drużynę, a blaskiem rani wszystkich wrogów.",
+       "weak": "Z kimś u boku zadaje mniej obrażeń.",
+       "growth": { "intellect": 4, "wisdom": 3, "vitality": 2 },
+-      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 30% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.3, "alone": 1.25, "aloneSmite": 1 } },
++      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 20% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.2, "alone": 1.25, "aloneSmite": 1 } },
+       "skills": ["miraculous-healing", "holy-light"]
+     },
+     {
+@@ -1452,7 +1452,7 @@
+       "brief": "Raz na walkę, gdy robi się groźnie, leczy rany, mocniej się broni i odbija ciosy.",
+       "kind": "guard",
+       "mana": 16,
+-      "params": { "below": 0.5, "heal": [0.1814, 0.252], "armor": [2.972, 3.586], "turns": [5, 6], "reflect": [0.2016, 0.3528] }
++      "params": { "below": 0.5, "heal": [0.16, 0.21], "armor": [2.972, 3.586], "turns": [5, 6], "reflect": [0.2016, 0.3528] }
+     },
+     {
+       "id": "shield-wall",
+@@ -1654,7 +1654,7 @@
+       "kind": "stance",
+       "mana": 16,
+       "cooldown": 5,
+-      "params": { "turns": 3, "regen": true, "heal": [0.1824, 0.22], "words": "stanceAura" }
++      "params": { "turns": 3, "regen": true, "heal": [0.05, 0.22], "words": "stanceAura" }
+     },
+     {
+       "id": "final-verdict",
+@@ -1855,7 +1855,7 @@
+       "brief": "Raz na walkę, gdy robi się groźnie, mocno leczy rany, twardo się broni i odbija ciosy.",
+       "kind": "guard",
+       "mana": 18,
+-      "params": { "below": 0.5, "heal": [0.4233, 0.5738], "armor": [4.06, 5.5], "turns": [6, 7], "reflect": [0.4872, 0.66] }
++      "params": { "below": 0.5, "heal": [0.17, 0.25], "armor": [4.06, 5.5], "turns": [5, 6], "reflect": [0.33, 0.42] }
+     },
+     {
+       "id": "earthquake",
+@@ -2066,8 +2066,8 @@
+       "brief": "Blask, który rani wszystkich wrogów i leczy całą drużynę.",
+       "kind": "sweep",
+       "mana": 18,
+-      "cooldown": 3,
+-      "params": { "power": [2.535, 3.62], "single": [3.981, 5.792], "category": "magical", "element": "sacred", "partyHeal": [0.04967, 0.06954] }
++      "cooldown": 4,
++      "params": { "power": [2.535, 3.62], "single": [3.981, 5.792], "category": "magical", "element": "sacred", "partyHeal": [0.0225, 0.03] }
+     },
+     {
+       "id": "last-judgment",
+@@ -2107,7 +2107,7 @@
+       "brief": "Na kilka ruchów hymn co ruch leczy całą drużynę i mocno wzmacnia jej ciosy.",
+       "kind": "stance",
+       "mana": 20,
+-      "cooldown": 5,
++      "cooldown": 7,
+       "params": { "turns": 5, "regen": true, "heal": [0.08043, 0.109], "chorus": [0.4922, 0.6767], "words": "stanceChoir" }
+     },
+     {

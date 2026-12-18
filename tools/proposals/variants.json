@@ -1,1 +1,7 @@
-[]
+[
+  { "name": "Kolos jak w grze (Nieprzełamany bez zmian)", "set": {"skill:unbroken.heal": [0.4233, 0.5738], "skill:unbroken.turns": [6, 7], "skill:unbroken.reflect": [0.4872, 0.66]} },
+  { "name": "Kolos łagodniej: leczy 25–35%, odbija 40–50%", "set": {"skill:unbroken.heal": [0.25, 0.35], "skill:unbroken.turns": [6, 7], "skill:unbroken.reflect": [0.4, 0.5]} },
+  { "name": "Święty: Święta światłość co 3 ruchy", "set": {"skill:holy-light.cooldown": 3} },
+  { "name": "Prorok: hymn co 6 ruchów", "set": {"skill:hymn.cooldown": 6} },
+  { "name": "Bastion jak w grze (Niezachwiany bez zmian)", "set": {"skill:unbending.heal": [0.1814, 0.252]} }
+]
