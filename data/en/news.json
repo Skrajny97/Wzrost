@@ -2540,6 +2540,10 @@
     "0.8.17": {
       "title": "Version 0.8.17",
       "body": "- Arena: a rival’s stats now show only in a fight, under the “Combatants' stats” button of the duel’s playback, no longer on the character card. Before a fight you again don’t know how your rival built their character."
+    },
+    "0.8.18": {
+      "title": "Version 0.8.18",
+      "body": "- System Shop: in the Insight app from the Play Store that opens the game in a browser other than Chrome (e.g. Samsung Internet), the shop no longer asks you to change your default browser. Google Play payments work only in Chrome, so the app’s new version will open the game in Chrome by itself, whatever your default browser. Update the app as soon as the update shows up in the Play Store."
     }
   }
 }

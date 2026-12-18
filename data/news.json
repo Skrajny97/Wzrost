@@ -3180,6 +3180,11 @@
       "id": "0.8.17",
       "title": "Wersja 0.8.17",
       "body": "- Arena: statystyki rywala widać już tylko w walce, pod przyciskiem „Statystyki uczestników” w odtworzeniu pojedynku, a nie na karcie postaci. Przed walką znów nie wiesz, jak rywal zbudował postać."
+    },
+    {
+      "id": "0.8.18",
+      "title": "Wersja 0.8.18",
+      "body": "- Sklep Systemu: w aplikacji ze Sklepu Play, która otwiera grę w innej przeglądarce niż Chrome (np. Samsung Internet), sklep nie każe już zmieniać domyślnej przeglądarki. Płatności Google Play działają tylko w Chrome, więc nowa wersja aplikacji sama otworzy grę w Chrome, bez względu na domyślną przeglądarkę. Zaktualizuj aplikację, gdy tylko pojawi się w Sklepie Play."
     }
   ]
 }
