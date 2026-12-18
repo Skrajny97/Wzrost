@@ -18,7 +18,7 @@
 // works beside the character in its own card. Locked, or hidden in this
 // deployment, the tab says so as before.
 
-import { classSprite, companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, potionSprite, scrollArt, squareArt } from '../art.js';
+import { classSprite, companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, portraitSprite, potionSprite, scrollArt, squareArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
@@ -123,6 +123,35 @@ const fishIcon = (id) => fishSprite(id) ?? icon('fish', { size: 24 });
 const cropIcon = (id) => cropSprite(id) ?? icon('sprout', { size: 24 });
 const dishIcon = (id) => dishSprite(id) ?? icon('pot', { size: 24 });
 const jewelIcon = (id) => itemSprite({ base: id }) ?? icon('ring', { size: 24 });
+// The Rzemiosło's class tiles (#457) for a character and its Warsztat's
+// slots: their ids, and whether a pattern shows under one. A class's tile
+// shows the patterns made for it and those for every class. A character
+// whose form wears kinds of its own (988: a Nekromanta's kostur, not the
+// Cień's sztylet; a Wielki Inkwizytor's miecze and topory, not the Kleryk's
+// kropidła) has a tile of its form beside its class (FORM_TILE), showing
+// what its gear takes (classFits). Before, the class's own tile showed the
+// form's: the Kleryk's the Inkwizytor's swords (#481; the author,
+// 18.12.2026: „taki błąd ze sie źle wyświetlają czasem itemy (tutaj dla
+// wojownika zamiast kleryka)”).
+export const FORM_TILE = 'form';
+export function craftClasses(character, classes, slots) {
+  const ownClass = character.classId;
+  const ownGear = slots.some((slot) => slot.patterns.some((pattern) => pattern.classIds && classFits(pattern, character) !== pattern.classIds.includes(ownClass)));
+  const isClass = (id) => classes.some((one) => one.id === id);
+  return {
+    ids: classes.flatMap((one) => (ownGear && one.id === ownClass ? [one.id, FORM_TILE] : [one.id])),
+    ownGear,
+    // A pattern under the tile `id`; with none picked, the character's own.
+    fits: (pattern, id) => (id === FORM_TILE || !isClass(id) ? classFits(pattern, character) : !pattern.classIds || pattern.classIds.includes(id)),
+    pickable: (id) => isClass(id) || (ownGear && id === FORM_TILE),
+  };
+}
+
+// The form's tile's picture: its bust, else the class's icon.
+const formBust = (character) => {
+  const look = characterLook(character);
+  return portraitSprite(look.classId, look.appearance, { bust: true, skin: look.skin, evolution: look.evolution, outfit: look.outfit }) ?? classSprite(character.classId) ?? icon(CLASS_ICONS[character.classId] ?? 'unknown', { size: 22 });
+};
 // An ingredient's picture by its group: a herb, a fish, a crop or a part.
 const supplyIcon = (one) => (one.group === 'herb' ? herbIcon(one.id) : one.group === 'fish' ? fishIcon(one.id) : one.group === 'crop' ? cropIcon(one.id) : materialIcon(one.id, 24));
 // What the character has of each, for the row high on a form (stockStrip).
@@ -1370,15 +1399,12 @@ export function mountProfessions(container, { params, navigate }) {
   // the time, and the start.
   function craftForm(character, workshop) {
     const who = workerPicker(character);
-    // The class whose patterns show, as tiles (#457): the one picked last,
-    // at first none; the character's own shows the patterns its gear takes
-    // (classFits: a form's own kinds too, 988: a Nekromanta's kostur, not
-    // the Cień's sztylet), another class's those made for it and those for
-    // every class.
+    // The class whose patterns show, as tiles (#457, craftClasses): the one
+    // picked last, at first none.
     const classes = state.content?.classes ?? [];
     const ownClass = character.classId;
-    const fitsClass = (each, classId) => (classId === ownClass || !classes.some((one) => one.id === classId) ? classFits(each, character) : !each.classIds || each.classIds.includes(classId));
-    let classId = classes.some((one) => one.id === craftChoice.classId) ? craftChoice.classId : null;
+    const { ids: classTiles, ownGear, fits: fitsClass, pickable } = craftClasses(character, classes, workshop.slots);
+    let classId = pickable(craftChoice.classId) ? craftChoice.classId : null;
     const known = (slot) => slot.patterns.filter((pattern) => !pattern.hidden && fitsClass(pattern, classId));
     const shadows = (slot) => slot.patterns.filter((pattern) => pattern.hidden && fitsClass(pattern, classId));
     const rarities = workshop.rarities.filter((rarity) => !rarity.hidden);
@@ -1386,7 +1412,7 @@ export function mountProfessions(container, { params, navigate }) {
     // A pattern asked for elsewhere (the Encyklopedia) or chosen last brings
     // its class: the character's own where it fits, else its first.
     const asked = slot?.patterns.find((candidate) => candidate.id === craftChoice.pattern && !candidate.hidden);
-    if (asked && (!classId || !fitsClass(asked, classId))) classId = classFits(asked, character) ? ownClass : (asked.classIds?.[0] ?? ownClass);
+    if (asked && (!classId || !fitsClass(asked, classId))) classId = classFits(asked, character) ? (ownGear ? FORM_TILE : ownClass) : (asked.classIds?.[0] ?? ownClass);
     // The steps come one by one (the author, 18.12.2026: „niech w Rzemiośle
     // i Jubilerstwie pokazują się kolejne etapy wyboru dopiero jak się
     // poprzedni wybierze (klasa -> miejsce przedmiotu itd.)”): the slots
@@ -1467,7 +1493,11 @@ export function mountProfessions(container, { params, navigate }) {
         classes.length > 1 &&
           stepTiles(
             t('1. Klasa'),
-            classes.map((one) => ({ id: one.id, art: classSprite(one.id) ?? classArt(one.id) ?? icon(CLASS_ICONS[one.id] ?? 'unknown', { size: 22 }), name: one.name })),
+            classTiles.map((id) => {
+              if (id === FORM_TILE) return { id, art: formBust(character), name: character.className };
+              const one = classes.find((each) => each.id === id);
+              return { id, art: classSprite(id) ?? classArt(id) ?? icon(CLASS_ICONS[id] ?? 'unknown', { size: 22 }), name: one.name };
+            }),
             classId,
             (id) =>
               choose(() => {

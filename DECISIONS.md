@@ -3406,6 +3406,15 @@ Autor 18.12.2026: „wygeneruj ikony zamiast tych placeholderów w PixelLab” (
 3. **Strona ocen:** 2275, przyjęte 18.12.2026, w grze od 0.8.15.
 4. **Test:** `test/client.test.js` (każda ikona ma plik o swoim rozmiarze).
 
+## Kafelek formy w Rzemiośle (#481, 18.12.2026)
+
+Autor (18.12.2026, zrzut z Rzemiosła): „taki błąd ze sie źle wyświetlają czasem itemy (tutaj dla wojownika zamiast kleryka)”. Postać na zrzucie to Wielki Inkwizytor, forma Kleryka, która walczy mieczami i toporami (własny zestaw `gear` w `data/evolutions.json`). Kafelek „Kleryk” pokazywał przedmioty, które założy ta postać, czyli broń jej formy, a nie Kleryka. „Czasem”, bo tylko u postaci w formie z własnym zestawem: Wielki Inkwizytor i dalsze formy jego linii, Nekromanta i jego linia, Strzelec Burzy, Łowca i ich linie.
+
+1. **Kafelek klasy pokazuje zawsze przedmioty tej klasy**, także kafelek własnej klasy postaci: „Kleryk” pokazuje kropidła Kleryka.
+2. **Postać w formie z własnym zestawem ma dodatkowy kafelek tej formy**, zaraz po kafelku swojej klasy: z nazwą formy (np. „Wielki Inkwizytor”) i popiersiem postaci, a pod nim przedmioty, które ta postać założy (np. miecze i topory). Sześć kafelków układa się na telefonie w dwa rzędy po trzy, jak miejsca przedmiotów.
+3. **Wzór wybrany ostatnio albo otwarty z Encyklopedii** wybiera kafelek formy, gdy postać może go założyć, a inaczej pierwszą klasę, dla której jest.
+4. Logika jest w `craftClasses` (`src/client/screens/professions.js`), test: `test/craft-classes-page.test.js`.
+
 ## Sklep Systemu: ikona dodana z przeglądarki znów ma zakup, a gdzie zakupu nie ma, sklep mówi dlaczego (#477, 18.12.2026, od 0.8.14)
 
 Autor 18.12.2026: „czemu graczowi nie wyswietla sie zakup punktow systemu” (zrzut: gracz (poz. 13) na Androidzie, gra otwarta jak aplikacja, bez przycisku „Kup Punkty Systemu”), potem: „No ale to co się dzieje z tym zakupem jak to rozwiązać”.
