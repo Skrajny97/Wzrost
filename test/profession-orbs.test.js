@@ -147,15 +147,11 @@ describe('what a work\'s orb gives', () => {
     }
   });
 
-  test('from the 250th class level half the resources, as the gold of a Kulka Systemu; the rest as before', () => {
+  test('from the 250th class level the same resources as below it, as the gold of a Kulka Systemu (#456, 18.12.2026; until 0.8.7 half of them)', () => {
     const before = draw('minerals', 217, { classLevel: 249 });
     const after = draw('minerals', 217, { classLevel: 250 });
-    const mean = (rewards) => {
-      const amounts = rewards.filter((reward) => reward.kind === 'resources').map((reward) => reward.amount);
-      return amounts.reduce((sum, amount) => sum + amount, 0) / amounts.length;
-    };
-    assert.ok(Math.abs(mean(after) / mean(before) - 0.5) < 0.03, `${mean(after)} of ${mean(before)}`);
-    assert.deepEqual(after.map((reward) => reward.kind), before.map((reward) => reward.kind));
+    assert.deepEqual(after, before);
+    assert.ok(after.some((reward) => reward.kind === 'resources'));
   });
 });
 

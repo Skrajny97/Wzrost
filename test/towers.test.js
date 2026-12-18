@@ -26,6 +26,8 @@ import {
   classLevelFactor,
   createRng,
   expectedExploration,
+  explorationPace,
+  lowLevelMultiplier,
   materialDrops,
   monsterXp,
   parseStack,
@@ -53,6 +55,7 @@ import {
   towerTop,
   towerTrophyChampion,
   towerTrophyFloor,
+  towerXp,
 } from '../src/engine/index.js';
 import { encounterCombatants } from '../src/engine/hunt.js';
 import { GEAR_SETS, playerOf } from '../tools/difficulty-sim.mjs';
@@ -420,11 +423,16 @@ describe('an entry\'s fight', () => {
     if (!lost.tower.won) assert.match(lost.entries[0].text, /z Wieży: Słaby\./);
   });
 
-  test('a won floor pays the XP of a fight of an hour\'s exploration, an elite and a champion as a regular creature; the same seed, the same fight', () => {
+  test('a won floor pays the floor\'s XP (towerXp) by the character\'s shares, a champion\'s floor no more; the same seed, the same fight', () => {
+    // Alone, as an hour of exploring pays a fight's XP, less for a character
+    // far above the floor's creatures; no week in these fights.
+    const pace = explorationPace(rules.rewardMinutes, content);
+    const paid = (floor) => Math.round(towerXp(floor, content) * lowLevelMultiplier(climber.level, towerLevel(floor, content), content) * (1 + content.balance.hunt.soloXpBonus) * pace.timeFactor * (1 + pace.lengthBonus));
     const won = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 3, seed: 'a' }, content);
     assert.equal(won.tower.won, true);
     assert.equal(won.result, 'success');
     assert.ok(won.xp > 0 && won.gold > 0);
+    assert.equal(won.xp, paid(3));
     assert.equal(won.fights.length, 1);
     // Its place is the character's level's, which names its items.
     assert.equal(won.areaId, towerPlace(climber.level, content).id);
@@ -433,6 +441,7 @@ describe('an entry\'s fight', () => {
     const champion = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 25, seed: 'b' }, content);
     assert.equal(champion.tower.won, true);
     assert.equal(champion.fights[0].champion, true);
+    assert.equal(champion.xp, paid(25));
     const enemy = champion.fights[0].enemies.find((one) => content.monstersById[one.monsterId].champion);
     const monster = content.monstersById[enemy.monsterId];
     assert.ok(champion.xp < monsterXp(monster, enemy.level, content) / 2, `${champion.xp} vs ${monsterXp(monster, enemy.level, content)}`);
@@ -546,26 +555,51 @@ describe('an entry\'s fight', () => {
   // na 599 38k". From floor 451 on every floor paid the same, and where a
   // new place began the first floors paid a little less than the last ones
   // of the place before it.
-  test('no floor pays less gold than the one below it, and past floor 451 every floor pays more (1396 A: the new floors with better rewards)', () => {
+  test('every floor pays more gold than the one below it, past floor 451 too (1396 A: the new floors with better rewards; #456)', () => {
     let below = 0;
     for (let floor = 1; floor <= 1200; floor++) {
       const gold = towerGold(floor, content);
-      assert.ok(gold >= below, `${floor}: ${gold} < ${below}`);
-      if (floor > 451) assert.ok(gold > below, `${floor}`);
+      assert.ok(gold > below, `${floor}: ${gold} ≤ ${below}`);
       below = gold;
     }
     // Floor 2 is the first of a new place (level 51), worth less than floor
-    // 1 by its exploration alone: it keeps floor 1's gold.
+    // 1 by its exploration alone: it pays floor 1's gold, loot.minRisePerFloor
+    // more.
     const levelGold = (floor) => {
       const level = floor + rules.firstFloorLevel - 1;
       return expectedExploration(towerPlace(level, content), level, rules.rewardMinutes, content).gold * rules.loot.goldMultiplier * classLevelFactor(level, rules.loot.goldCurve);
     };
     assert.ok(levelGold(2) < levelGold(1));
-    assert.equal(towerGold(2, content), towerGold(1, content));
-    // Half of it from class level 250 on (lateRewards), on every floor alike.
-    const { fromClassLevel, factor } = content.balance.rewards.lateRewards;
-    for (const floor of [2, 380, 599, 1000]) assert.equal(towerGold(floor, content, fromClassLevel), Math.round(towerGold(floor, content) * factor), `${floor}`);
-    assert.ok(towerGold(599, content, fromClassLevel) > towerGold(380, content, fromClassLevel));
+    assert.equal(towerGold(2, content), towerGold(1, content) + rules.loot.minRisePerFloor);
+    // The same at every class level (#456; until 0.8.7 half of it from class
+    // level 250 on).
+    for (const floor of [2, 380, 599, 1000]) for (const classLevel of [250, 500]) assert.equal(towerGold(floor, content, classLevel), towerGold(floor, content), `${floor}, class ${classLevel}`);
+  });
+
+  // #456 (18.12.2026), the author: „po prostu na wyższym poziomie Wieży ma
+  // być więcej złota i nagród niż niżej, tyle”. A win paid its own
+  // creatures' XP: a floor of five creatures paid more than the one above it
+  // of two, and from floor 451 on (their levelCap) it grew no more.
+  test('every floor pays more XP than the one below it, past floor 451 too, and floors 1 to 450 pay together as much as their creatures did (#456)', () => {
+    let below = 0;
+    for (let floor = 1; floor <= 1200; floor++) {
+      const xp = towerXp(floor, content);
+      assert.ok(xp > below, `${floor}: ${xp} ≤ ${below}`);
+      below = xp;
+    }
+    // Their creatures' XP together as 0.8.6 paid it, the elite and the
+    // champions as regular creatures (loot.xpMultiplier).
+    let before = 0;
+    let now = 0;
+    for (let floor = 1; floor <= 450; floor++) {
+      const plan = towerFloor(floor, content);
+      const group = towerGroupFactor(plan.encounter.members, plan.level, content);
+      before += plan.encounter.members.reduce((sum, member) => sum + monsterXp({ ...content.monstersById[member.monsterId], elite: false, champion: false }, plan.level, content) * group, 0);
+      now += towerXp(floor, content);
+    }
+    assert.ok(Math.abs(now / before - 1) < 0.03, `${now / before}`);
+    // The player's floors of #451: floor 599 above floor 380 in XP too.
+    assert.ok(towerXp(599, content) > towerXp(380, content));
   });
 
   test('the higher the floor, the rarer the items and the materials, capped at the last step (1395 A); the steps up to the 351st are the 0.5.91 ones by the floor\'s level, with epic items 1.25 and rarer ones 1.5 times as likely since 0.8.3 (#446)', () => {

@@ -1516,50 +1516,32 @@ describe('progression', () => {
     assert.equal(applyWork(at(250), xpToNext(250, content), content).level, 251);
   });
 
-  test('from class level 250 a character earns half the gold, materials, resources, parts and chests (the author, 19.11.2026: „wszystkie te obwarowania trudnosci sa od poziomu klasy”)', () => {
-    assert.deepEqual(content.balance.rewards.lateRewards, { fromClassLevel: 250, factor: 0.5 });
-    assert.equal(lateRewards(249, content), 1);
-    assert.equal(lateRewards(250, content), 0.5);
-    assert.equal(lateRewards(500, content), 0.5);
-    const without = { ...content, balance: { ...content.balance, rewards: { ...content.balance.rewards, lateRewards: undefined } } };
+  test('from class level 250 a character earns the whole gold, materials, resources, parts and chests, as below it (#456, 18.12.2026; from 19.11.2026 until 0.8.7 half of it)', () => {
+    assert.equal(content.balance.rewards.lateRewards, undefined);
+    for (const classLevel of [1, 249, 250, 500, 1000]) assert.equal(lateRewards(classLevel, content), 1);
     const area = content.areas.find((one) => one.minLevel <= 250 && one.maxLevel >= 250) ?? content.areas[content.areas.length - 1];
-    // The estimates (Wieże, Labirynt, the card games' gold, and the Portale
-    // unless their lateRewards is false, 1450 A): by the class level of the
-    // character they pay, whatever the place's level.
-    for (const [level, classLevel, factor] of [[249, 249, 1], [249, 250, 0.5], [300, 249, 1], [300, 300, 0.5], [120, 260, 0.5]]) {
-      const late = expectedExplorationOf(area, level, 60, content, classLevel);
-      const plain = expectedExplorationOf(area, level, 60, without, classLevel);
-      for (const key of ['gold', 'resources', 'materials', 'parts']) assert.ok(Math.abs(late[key] - plain[key] * factor) < 1e-9, `${key} at ${level}, class ${classLevel}`);
-    }
-    // A wanted's bounty follows the class level of the character the poster
-    // is for.
+    // The estimates (Wieże, Labirynt, the card games' gold, the Portale):
+    // the class level of the character they pay changes nothing.
+    for (const [level, classLevel] of [[249, 250], [300, 300], [120, 260]]) assert.deepEqual(expectedExplorationOf(area, level, 60, content, classLevel), expectedExplorationOf(area, level, 60, content, 0), `${level}, class ${classLevel}`);
+    // A wanted's bounty neither.
     const late = content.areas.find((one) => one.minLevel >= 250);
-    const bounty = wantedGoldOf(late, content, 250) / wantedGoldOf(late, without, 250);
-    assert.ok(bounty > 0.4 && bounty < 0.6, `bounty ${bounty}`);
-    assert.equal(wantedGoldOf(late, content, 249), wantedGoldOf(late, without, 249));
-    const early = content.areas.find((one) => one.maxLevel < 250 && one.minLevel > 200);
-    assert.ok(wantedGoldOf(early, content, 260) < wantedGoldOf(early, without, 260));
-    // An exploration's fights and finds: about half the gold, fewer chests,
-    // from the class level of 250, whatever the character's level; the
-    // creatures as strong at both class levels (the myth game off).
+    assert.equal(wantedGoldOf(late, content, 250), wantedGoldOf(late, content, 249));
+    // An exploration's fights and finds: the same gold and chests at class
+    // levels 249 and 250 (the myth game off, so the creatures are as
+    // strong).
     const calm = { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, mythGame: { ...content.balance.monsters.mythGame, damage: 0, hp: 0 } } } };
-    const calmWithout = { ...calm, balance: { ...calm.balance, rewards: { ...calm.balance.rewards, lateRewards: undefined } } };
-    const hunts = (from, classLevel) => {
+    const hunts = (classLevel) => {
       let gold = 0;
       let chests = 0;
       for (let seed = 0; seed < 40; seed++) {
-        const { character, equipped } = typicalCharacter('warrior', 250, from);
-        const hunt = simulateHunt({ character: { ...character, classLevel }, equipped, hp: 1e9, name: 'Próba', areaId: area.id, minutes: 240, seed: `late:${seed}` }, from);
+        const { character, equipped } = typicalCharacter('warrior', 250, calm);
+        const hunt = simulateHunt({ character: { ...character, classLevel }, equipped, hp: 1e9, name: 'Próba', areaId: area.id, minutes: 240, seed: `late:${seed}` }, calm);
         gold += hunt.gold;
         chests += hunt.items.length;
       }
       return { gold, chests };
     };
-    const [half, full] = [hunts(calm, 250), hunts(calmWithout, 250)];
-    assert.ok(half.gold > full.gold * 0.4 && half.gold < full.gold * 0.6, `gold ${half.gold} of ${full.gold}`);
-    assert.ok(half.chests < full.chests, `chests ${half.chests} of ${full.chests}`);
-    const [below, belowWithout] = [hunts(calm, 249), hunts(calmWithout, 249)];
-    assert.deepEqual(below, belowWithout);
+    assert.deepEqual(hunts(250), hunts(249));
   });
 
   test('from level 100 on an exploration pays more gold, half as much again from level 300 (the author, 10.12.2026: „z wypraw dać trochę więcej złota”)', () => {

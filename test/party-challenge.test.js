@@ -21,7 +21,6 @@ import { useServer } from './helpers/server.js';
 
 const challenge = content.balance.challenge;
 const { mythGame, perPlayer } = content.balance.monsters;
-const late = content.balance.rewards.lateRewards;
 // Each mode: its name, the engine's `hard` and its numbers.
 const MODES = [
   ['Trudna', true, challenge.hard],
@@ -135,9 +134,10 @@ describe("a Drużyna's trip in the Trudna or the Piekielna wyprawa, in the engin
     }
   });
 
-  test('from class level 250 a member gets its part of the gold, by its own class level, with the bonus on top', () => {
-    // One loot seed for both, so their gold differs only by their class level.
-    const pair = [member('lider', 'warrior', 60, { classLevel: late.fromClassLevel + 5 }), member('druh', 'cleric', 60, { classLevel: late.fromClassLevel - 4 })];
+  test('from class level 250 a member gets the whole gold, as one below it, with the bonus on top (#456, 18.12.2026; until 0.8.7 a part of it, by its own class level)', () => {
+    // One loot seed for both, so their gold could differ only by their class
+    // level.
+    const pair = [member('lider', 'warrior', 60, { classLevel: 255 }), member('druh', 'cleric', 60, { classLevel: 246 })];
     const fight = (self, hard) => tripOf(pair, self, hard, { lootSeed: 'wspólny' }).fights[0];
     for (const [, hard, numbers] of MODES) {
       for (const self of ['lider', 'druh']) {
@@ -146,7 +146,7 @@ describe("a Drużyna's trip in the Trudna or the Piekielna wyprawa, in the engin
         assert.ok(plain.gold >= 10, `${plain.gold}`);
         near(harder.gold, plain.gold * (1 + numbers.gold), 1.5);
       }
-      near(fight('lider', hard).gold, fight('druh', hard).gold * late.factor, 1);
+      near(fight('lider', hard).gold, fight('druh', hard).gold, 1);
       // XP whole for both.
       assert.equal(fight('lider', hard).xp, fight('druh', hard).xp);
     }

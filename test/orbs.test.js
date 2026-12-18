@@ -119,24 +119,15 @@ describe('what an orb gives', () => {
     assert.deepEqual(new Set(orbMaterials(content.areasById['windfalls-edge'], content).map((material) => material.rarity)), new Set(['common']));
   });
 
-  test('from the 250th class level (0.4.60, not the character\'s) half the gold, the material half as often (its rest to gold), Punkty Czasu as before', () => {
-    assert.equal(lateRewards(249, content), 1);
-    assert.equal(lateRewards(250, content), 0.5);
+  test('from the 250th class level the same gold, materials and Punkty Czasu as below it (#456, 18.12.2026; from 0.4.60 until 0.8.7 half the gold and the material half as often)', () => {
+    for (const classLevel of [249, 250, 500]) assert.equal(lateRewards(classLevel, content), 1);
     // A character of the 217th level, its class at 249 and at 250.
     const before = draw(217, 3000, 249);
     const after = draw(217, 3000, 250);
+    assert.deepEqual(after, before);
     const golds = (rewards) => rewards.filter((reward) => reward.kind === 'gold').map((reward) => reward.gold);
-    const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length;
-    const ratio = mean(golds(after)) / mean(golds(before));
-    assert.ok(Math.abs(ratio - 0.5) < 0.03, `gold ${ratio} of before`);
-    assert.ok(Math.max(...golds(after)) <= Math.round(content.balance.rewards.findGoldPerLevel * 217 * rules.goldShare[1] * 0.5));
-    // The character's own level alone halves nothing: its class decides.
-    const lowClass = draw(260, 3000, 240);
-    assert.ok(Math.abs(share(lowClass, 'material') - rules.kinds.material) < 0.03, `material ${share(lowClass, 'material')}`);
-    assert.ok(Math.min(...golds(lowClass)) >= Math.round(content.balance.rewards.findGoldPerLevel * 260 * rules.goldShare[0]));
-    assert.ok(Math.abs(share(after, 'material') - rules.kinds.material / 2) < 0.02, `material ${share(after, 'material')}`);
-    assert.ok(Math.abs(share(after, 'gold') - (rules.kinds.gold + rules.kinds.material / 2)) < 0.03, `gold ${share(after, 'gold')}`);
-    assert.ok(Math.abs(share(after, 'time') - share(before, 'time')) < 0.03);
+    assert.ok(Math.min(...golds(after)) >= Math.round(content.balance.rewards.findGoldPerLevel * 217 * rules.goldShare[0]));
+    assert.ok(Math.abs(share(after, 'material') - rules.kinds.material) < 0.03, `material ${share(after, 'material')}`);
     assert.deepEqual(new Set(after.filter((reward) => reward.kind === 'time').map((reward) => reward.timePoints)), new Set([1, 2, 3]));
   });
 

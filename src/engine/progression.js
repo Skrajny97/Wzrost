@@ -49,7 +49,9 @@ export function lateSlowdown(level, points) {
 // sa od poziomu klasy co podałem”): `factor` of it from fromClassLevel on,
 // all of it before (balance.rewards.lateRewards). An exploration's gold,
 // materials, resources, parts and chests with items, and the gold of the
-// other pursuits.
+// other pursuits. Since 0.8.7 the data has none (#456, 18.12.2026; the
+// author: „Co Ty masz z tym ze postać od 250 poziomu klasy dostaje połowę
+// xD wypierdol to”), so every class level gets all of it.
 /**
  * @param {number} classLevel
  * @param {Content} content

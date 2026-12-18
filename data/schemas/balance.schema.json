@@ -832,7 +832,7 @@
       "properties": {
         "lateRewards": {
           "type": "object",
-          "description": "Nagrody późnych poziomów (autor 19.11.2026: „Zmniejsz też zdobywane złoto i inne rzeczy od 250ego tak dwukrotnie gdzieś”, a potem „wszystkie te obwarowania trudnosci sa od poziomu klasy co podałem”): postać od fromClassLevel poziomu klasy dostaje factor złota, materiałów, zasobów, części i skrzyń z przedmiotami, które daje wyprawa, i złota z innych zajęć. Krzywe XP bez zmian.",
+          "description": "Nagrody późnych poziomów (autor 19.11.2026: „Zmniejsz też zdobywane złoto i inne rzeczy od 250ego tak dwukrotnie gdzieś”, a potem „wszystkie te obwarowania trudnosci sa od poziomu klasy co podałem”): postać od fromClassLevel poziomu klasy dostaje factor złota, materiałów, zasobów, części i skrzyń z przedmiotami, które daje wyprawa, i złota z innych zajęć. Krzywe XP bez zmian. Od 0.8.7 (#456, 18.12.2026) gra nie ma tych danych: autor kazał tę połowę usunąć, więc każdy poziom klasy dostaje wszystko (DECISIONS.md).",
           "additionalProperties": false,
           "required": ["fromClassLevel", "factor"],
           "properties": {

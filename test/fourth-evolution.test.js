@@ -65,11 +65,12 @@ const thirdOnly = (() => {
 // level 260 is usually of class level 275; the simulations below keep the
 // curve they were tuned with (without the late levels' slowdown, nor the
 // twice as much XP a level needs from level 250 of 29.11.2026), so that
-// they still compare the forms at those class levels. Since 0.4.46 a
-// character from level 250 also earns half the gold, materials and chests
-// (balance.rewards.lateRewards): fewer chests among the finds change the
-// draws of the fights after them, so the simulations keep the rewards they
-// were tuned with too. Since 19.11.2026 the creatures from level 250 are
+// they still compare the forms at those class levels. From 0.4.46 until
+// 0.8.7 (#456) a character from level 250 also earned half the gold,
+// materials and chests (balance.rewards.lateRewards): fewer chests among the
+// finds change the draws of the fights after them, so the simulations keep
+// the whole rewards they were tuned with, as the game has them again. Since
+// 19.11.2026 the creatures from level 250 are
 // twice as strong (balance.monsters.mythGame), from class level 100 they
 // grow by the class level (classLevelCurve, 1207 A), and the newest place's
 // are stronger again (newestPlace): the forms are compared against the

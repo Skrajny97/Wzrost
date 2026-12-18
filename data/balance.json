@@ -184,7 +184,6 @@
     "materialRarityStepRatio": 0.1,
     "materialRaritySteps": 2,
     "materialRarityStepEvery": 25,
-    "lateRewards": { "fromClassLevel": 250, "factor": 0.5 },
     "huntGold": [[100, 1], [300, 1.5]]
   },
   "crafting": {

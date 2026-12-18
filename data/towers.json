@@ -59,6 +59,8 @@
   "chestEvery": 10,
   "loot": {
     "goldMultiplier": 2,
+    "xpMultiplier": 1.25,
+    "minRisePerFloor": 1,
     "goldCurve": [[50, 1], [300, 4.5], [500, 5.5]],
     "materials": {
       "pieces": 4,

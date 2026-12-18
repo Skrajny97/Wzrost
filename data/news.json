@@ -3125,6 +3125,11 @@
       "id": "0.8.6",
       "title": "Wersja 0.8.6",
       "body": "- Złoto z Wież rośnie dalej za 451. piętrem: każde wyższe piętro daje więcej złota, choć stwory zostają na 500. poziomie. Żadne piętro nie daje też mniej złota niż piętro niżej.\n- Przedmioty są teraz przypisane do konta, a nie do postaci: przez Skrzynię Konta przekażesz je innej swojej postaci. Do Wymiany, na Targowisko i do Skrzyni Gildii dalej nie trafią.\n- W Profesjach, w Rzemiośle, „Co możesz wykonać” ma listę „Klasa”: wybierz np. Maga, a zobaczysz tylko wzory dla niego.\n- Zadanie „Pokonaj łącznie … stworów” ma własny obrazek."
+    },
+    {
+      "id": "0.8.7",
+      "title": "Wersja 0.8.7",
+      "body": "- Od 250. poziomu klasy dostajesz całe nagrody, a nie połowę: złoto, materiały, zasoby, części i skrzynie z przedmiotami z wypraw, Wież, Labiryntu, zadań i wszystkich innych zajęć.\n- Doświadczenie z Wież rośnie z piętrem: każde wyższe piętro daje więcej doświadczenia, także za 451. piętrem. Do 450. piętra w sumie tyle samo co dotąd, tylko równo rozłożone.\n- Każde wyższe piętro Wieży daje też więcej złota niż piętro niżej."
     }
   ]
 }

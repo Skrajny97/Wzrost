@@ -24,11 +24,11 @@ import { simulateFight } from './combat.js';
 import { companionAt, companionCombatant, companionForm, companionPower, trackerMaterials } from './companions.js';
 import { gearPower } from './preview.js';
 import { addCounts, materialDrops, materialsText, stackKey, trophiesAt } from './crafting.js';
-import { areaDangers, encounterCombatants, expectedExploration, explorationPace, placeMaterialWeights } from './hunt.js';
+import { areaDangers, encounterCombatants, expectedExploration, expectedFightXp, explorationPace, placeMaterialWeights } from './hunt.js';
 import { itemName, randomItem } from './items.js';
 import { portalArea } from './portals.js';
 import { rewardGoods, rewardGoodsEmpty, rewardGoodsText } from './reward-goods.js';
-import { lateRewards, lowLevelMultiplier, monsterXp } from './progression.js';
+import { lateRewards, lowLevelMultiplier } from './progression.js';
 import { zoneClock, zoneMidnight } from './quests.js';
 import { countEvents, createRng } from './rng.js';
 import { say, word } from './text.js';
@@ -389,8 +389,8 @@ export const towerPlace = (level, content) => portalArea(level, content);
 // gold level is the floor's level without levelCap (#451, 18.12.2026): the
 // creatures stop at level 500 on floor 451, but every next floor still pays
 // more (1396 A: the new floors "trudniejsze i z lepszymi nagrodami"), and
-// no floor pays less than the one below it, where the place changes
-// (towerBaseGold). For a character of class level `classLevel`, a part of
+// since 0.8.7 every floor pays more than the one below it, also where the
+// place changes (towerBaseGold). For a character of class level `classLevel`, a part of
 // it from the late class levels on (lateRewards), 0 for all of it.
 /**
  * @param {number} floor
@@ -421,24 +421,64 @@ function towerLevelGold(floor, content) {
   return expectedExploration(towerPlace(level, content), level, rewardMinutes, content).gold * loot.goldMultiplier * classLevelFactor(level, loot.goldCurve);
 }
 
-// The whole gold of floor `floor`: towerLevelGold, but never less than the
-// floor below (a new place's first levels bring a little less than the last
-// levels of the place before it). Kept per content from floor 1 up, so a
-// floor is worked out once.
+// A floor's measure by `of`, but at least loot.minRisePerFloor (a gold or
+// an XP) more than the floor below's (a new place's first levels bring a little less than
+// the last levels of the place before it; #456, the author: „na wyższym
+// poziomie Wieży ma być więcej złota i nagród niż niżej”). Kept in `tables`
+// per content from floor 1 up, so a floor is worked out once.
+/**
+ * @param {WeakMap<Content, number[]>} tables
+ * @param {(floor: number, content: Content) => number} of
+ * @param {number} floor
+ * @param {Content} content
+ * @returns {number}
+ */
+function risingByFloor(tables, of, floor, content) {
+  const at = Math.max(1, Math.floor(floor));
+  let table = tables.get(content);
+  if (!table) tables.set(content, (table = [0]));
+  const rise = content.towers.loot.minRisePerFloor;
+  for (let next = table.length; next <= at; next++) table.push(Math.max(table[next - 1] + rise, of(next, content)));
+  return table[at];
+}
+
+// The whole gold of floor `floor`: towerLevelGold, more than the floor
+// below's.
 /** @type {WeakMap<Content, number[]>} */
 const towerGoldTables = new WeakMap();
 /**
  * @param {number} floor
  * @param {Content} content
+ */
+const towerBaseGold = (floor, content) => risingByFloor(towerGoldTables, towerLevelGold, floor, content);
+
+// The XP a win on floor `floor` pays before the character's own shares
+// (towerFight): what one fight of an exploration brings on average at the
+// floor's gold level (towerGoldLevel, without levelCap) in the place of that
+// level (expectedFightXp), loot.xpMultiplier times, and more than the floor
+// below's (#456, 18.12.2026; the author: „po prostu na wyższym poziomie
+// Wieży ma być więcej złota i nagród niż niżej, tyle”). Until
+// 0.8.7 a win paid its own creatures' XP: a floor of five creatures paid
+// more than the one above it of two, and from floor 451 on (the creatures'
+// levelCap) it grew no more. loot.xpMultiplier keeps the XP of floors 1 to
+// 450 together as it was (tools: the sum of their creatures' XP over the
+// sum of expectedFightXp).
+/** @type {WeakMap<Content, number[]>} */
+const towerXpTables = new WeakMap();
+/**
+ * @param {number} floor
+ * @param {Content} content
+ */
+const towerLevelXp = (floor, content) => {
+  const level = towerGoldLevel(floor, content);
+  return expectedFightXp(towerPlace(level, content), level, content) * content.towers.loot.xpMultiplier;
+};
+/**
+ * @param {number} floor
+ * @param {Content} content
  * @returns {number}
  */
-function towerBaseGold(floor, content) {
-  const at = Math.max(1, Math.floor(floor));
-  let table = towerGoldTables.get(content);
-  if (!table) towerGoldTables.set(content, (table = [0]));
-  for (let next = table.length; next <= at; next++) table.push(Math.max(table[next - 1], towerLevelGold(next, content)));
-  return table[at];
-}
+export const towerXp = (floor, content) => risingByFloor(towerXpTables, towerLevelXp, floor, content);
 
 // The step of a table by the floor (loot.materials.rarities, loot.items):
 // the last one whose fromFloor the floor has reached, so the higher the
@@ -727,10 +767,9 @@ export function towerSides({ character, equipped, name, floor, partners = [], co
 // in the Wieża Przymierzy towerHelp's times that; a mixed floor has no
 // land, so no land's trait counts. A win pays far more than a portal (the
 // author: "zmodyfikować Wieże by dawały więcej niż Portale, o wiele
-// więcej"): the XP of one fight of an exploration of rewardMinutes, the
-// elite and the champions as regular creatures (the companions and the
-// other players take their shares of it as on an exploration), the gold of
-// towerGold, the materials of towerMaterials and, by towerItemChance, an
+// więcej"): the XP of towerXp, rising with the floor (the companions and
+// the other players take their shares of it as on an exploration), the
+// gold of towerGold, the materials of towerMaterials and, by towerItemChance, an
 // item of the character's class it can wear, of the character's level
 // (1395 A: "przedmioty z Wież mają poziom postaci, a nie piętra") and of a
 // rarity of towerItemRarities. An elite's, a champion's and several
@@ -792,16 +831,16 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
   const sureItems = [];
   let goods = null;
   if (won) {
-    let fightXp = 0;
     const trophyFrom = towerTrophyChampion(plan.encounter);
     for (const enemy of enemies) {
       const monster = content.monstersById[enemy.monsterId];
-      fightXp += monsterXp({ ...monster, elite: false, champion: false }, enemy.level, content) * enemy.groupFactor * lowLevelMultiplier(character.level, enemy.level, content);
       // A champion's trophy, its own material (483 A), from the floor's
       // level of trophiesFrom on (crafting.js), one a floor.
       if (monster.champion && enemy.monsterId === trophyFrom) materials = addCounts(materials, materialDrops(enemy.monsterId, enemy.level, 1, rng, content, /** @type {any} */ (championTrophy && trophiesAt(plan.level, content))));
     }
-    xp = Math.round(fightXp * (1 + tuning.soloXpBonus) * lengthed * partyXp * weekFactor(week, 'xp'));
+    // The floor's XP (towerXp), less for a character far above the level of
+    // its creatures, as on an exploration.
+    xp = Math.round(towerXp(floor, content) * lowLevelMultiplier(character.level, plan.level, content) * (1 + tuning.soloXpBonus) * lengthed * partyXp * weekFactor(week, 'xp'));
     // The tower's loot (towerGold, towerMaterials), far above a portal's.
     gold = Math.round(towerGold(floor, content, character.classLevel ?? 0) * weekFactor(week, 'gold'));
     materials = addCounts(materials, towerMaterials(floor, enemies, rng, content, moreMaterials));
