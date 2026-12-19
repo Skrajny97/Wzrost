@@ -1473,7 +1473,7 @@
     "companion-mage-male-archdruid": {
       "start": "art/references/walks/start/companion-mage-male-archdruid.png",
       "pose": 2,
-      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, crown of huge branching antlers grown with glowing green leaves and small white flowers, mantle of living bark, roots and moss over the shoulders and body, long moss green robe, small green lights floating around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, crown of huge branching antlers with a few plain dark green leaves on them, the leaves dull and not glowing, no flowers, mantle of plain brown bark, roots and moss over the shoulders and body without any flowers or lights on it, long moss green robe, brown boots, no staff, no green lights, no glowing dots and no sparkles anywhere, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-mage-male-demiurge": {
       "start": "art/references/walks/start/companion-mage-male-demiurge.png",
