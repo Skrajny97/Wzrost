@@ -1,0 +1,27 @@
+{
+  "id": "companion-cleric-male-heaven-avenger",
+  "tool": "pixellab generate-image-v2",
+  "description": "the old man of the reference pictures: the same face, the same long white hair and the same long full white beard, the same polished white and silver plate armour, the same red tabard with a golden sun, the same long white cape, brown boots, no sword, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, the near arm hanging down freely at his side, both hands empty and loosely closed, holding nothing, the whole body seen exactly from the side in strict profile like the mannequin and like the rider picture, the face in profile with only one eye visible, the chest and the front of the armour not turned towards the viewer, facing and walking to the right, upright mid-step in the pose of the grey mannequin with a straight back, not hunched, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/riders/cleric-male-heaven-avenger.png",
+      "usage": "the same person seen exactly from the side in profile: the face in profile, hair, headwear, clothes, colours and drawing style; walking on foot, not sitting, no horse and no reins, the hands empty; nothing behind the head and nothing floating around the figure"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-male-heaven-avenger.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the sword in the hands; but without the halo, ring, glow, lightning or floating things around the figure in this picture: only the figure itself"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0810525787141588
+  },
+  "images": 4
+}
