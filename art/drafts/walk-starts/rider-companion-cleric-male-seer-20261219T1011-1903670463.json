@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-cleric-male-seer",
+  "tool": "pixellab generate-image-v2",
+  "description": "the old man of the reference picture riding: the same face, drawn clearly in profile with one eye plainly visible under the brow, the same long full white beard, the same tall pointed hood of the night sky over his head, deep midnight blue with tiny glowing silver stars, the same third eye glowing pale blue on his forehead, the same long midnight blue robe with glowing silver constellations, the same great cloak of the starry night sky spreading wide behind him, the same ring of small glowing stars and moons circling around his body, the same old open book of prophecies floating in the air beside him with glowing pages, a brown boot, nothing in the hands but the reins, no staff; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the vestments falling over the upper leg but the lower leg and the boot showing below it; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/cleric-male-seer.png",
+      "usage": "the character's look: this same old man, his face, hair, clothes, armour and colours, drawn the same way; not his standing pose and not the staff in his hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08107769282658896
+  },
+  "images": 4
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-mage-male-frost-god",
+  "tool": "pixellab generate-image-v2",
+  "description": "the man mage of the reference picture riding: the same face, drawn clearly in profile with one eye plainly visible under the brow, the same long ginger hair tied in a top knot and the same short ginger beard, the same tall crown of glowing ice spikes, the same long flowing robes of pale blue and white ice crystals, jagged ice shards on the shoulders, the same frosty pale blue glow and drifting snowflakes around him, a brown boot, nothing in the hands but the reins, no staff; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the robe and the cloak falling over the upper leg and hanging straight down without blowing, the lower leg and the boot showing below them; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/mage-male-frost-god.png",
+      "usage": "the character's look: this same man, his face, hair, clothes, armour and colours, drawn the same way; not his standing pose and not the staff in his hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0809533953136868
+  },
+  "images": 4
+}
