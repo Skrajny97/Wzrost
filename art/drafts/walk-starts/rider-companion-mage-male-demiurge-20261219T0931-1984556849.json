@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-mage-male-demiurge",
+  "tool": "pixellab generate-image-v2",
+  "description": "the man mage of the reference picture riding: the same face, drawn clearly in profile with one dark eye plainly visible under the brow, the same long ginger hair tied in a top knot and the same short ginger beard, the same glowing golden circle of runes behind his head and shoulders, the whole circle inside the picture, the same dark robe full of stars with golden embroidery, the same golden sash, the same small glowing flames of fire, ice and light floating above his open hands, a brown boot, nothing in the hands but the reins; sitting astride a saddle that is not drawn, tall and upright with a straight back, not hunched and not leaning forward, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the robe falling over the upper leg but the lower leg and the boot showing below it; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/mage-male-demiurge.png",
+      "usage": "the character's look: this same man, his face, hair, clothes, armour and colours, drawn the same way; not his standing pose and not what he holds in his hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08146132103602091
+  },
+  "images": 4
+}
