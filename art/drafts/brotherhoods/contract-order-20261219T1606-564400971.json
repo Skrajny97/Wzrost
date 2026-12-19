@@ -1,0 +1,14 @@
+{
+  "id": "contract-order",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, bright vivid colours, front view, a rolled parchment order letter tied with a red string and closed with a round royal-blue wax seal, the item alone, no hands, no background, no letters, no text",
+  "style": "src/client/art/icons/ward-scroll.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023293203359603883
+  },
+  "images": 1
+}

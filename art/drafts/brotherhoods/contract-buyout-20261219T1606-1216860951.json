@@ -1,0 +1,14 @@
+{
+  "id": "contract-buyout",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, bright vivid colours, front view, a small brass balance scale with a stack of gold coins on one pan and a little brown leather sack on the other, the item alone, no hands, no background, no letters, no text",
+  "style": "src/client/art/icons/ward-scroll.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02315338248507182
+  },
+  "images": 1
+}

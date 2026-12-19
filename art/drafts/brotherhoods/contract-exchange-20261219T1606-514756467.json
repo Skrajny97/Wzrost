@@ -1,0 +1,14 @@
+{
+  "id": "contract-exchange",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, bright vivid colours, front view, two thick curved arrows chasing each other in a circle, one copper and one silver, around a small iron gear in the middle, the item alone, no hands, no background, no letters, no text",
+  "style": "src/client/art/icons/ward-scroll.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023206176103379994
+  },
+  "images": 1
+}
