@@ -3386,6 +3386,52 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Moduł Bractw: plan przyjęty do budowy (#366, 2243–2250, 18.12.2026)
+
+Autor 18.12.2026 przyjął trzecią propozycję modułu: plan (2243), opowieści jako krótkie sceny (2244), cztery opowieści mistrzów (2245–2248) i Kontrakty Kupców (2250). Przy Łowisku odrzucił wszystkie trzy wersje, ale przy B dopisał: „To, ale to nie ma dotyczyć elity, a wszystkich stworów”. O kolejności prac: „No to leć, nie zatrzymuj sie, tylko Bractwa daj na koniec” (18.12.2026). Moduł buduję jako ostatni, po wszystkich innych zadaniach. Niżej jest cały przyjęty projekt w jednym miejscu, z numerami ocen.
+
+1. **Zasady (1797, 2243).** Wszystko liczy się samo z tego, co i tak robisz w grze. Na Teren Bractw zaglądasz tylko po to, żeby odebrać nagrodę za rozdział, przeczytać scenę i zajrzeć na Łowisko. Nic nie trzeba śledzić, zapamiętywać ani wybierać. Nic nie przepada, a nieobecność niczego nie odbiera. Nie ma nowej waluty, sklepu Bractw, tygodni ani rywalizacji. Bractwo nigdy nie bierze od gracza jego towaru po to, żeby oddać mu go z powrotem (1785 A: „bez sensu to jest płacisz ziołami dostajesz zioła”). Punkty reputacji, które gracze mają dziś, zostają.
+2. **Świat (1797).** Przycisk Osada na dolnym pasku zmienia się w Świat. Świat to plansza kwadratów jak Walka: Osada (taka jak dziś) i Teren Bractw. Kwadraty mają tła z PixelLab. Na komputerze menu po lewej dostaje te same dwa skróty.
+3. **Teren Bractw (1797, 1798 A, 2243).** Polana za Rozstajami. Stoją na niej cztery siedziby: Ogród Zielarzy (mistrzyni Wiesna), Huta Kowali (mistrz Twardosz), Strażnica Łowców (mistrz Jarogniew) i Faktoria Kompanii (mistrzyni Sobiesława). Pośrodku jest Krąg Bractw, a za Strażnicą Łowców Łowisko. Siedziby rosną razem ze stopniem gracza w swoim Bractwie, w pięciu wyglądach: Obcy i Znajomy, Stały klient, Zaufany, Przyjaciel i Brat, Mistrz (najokazalsza, z poświatą). Razem to 20 rysunków z PixelLab w stylu budynków Obozu i tło polany.
+4. **Mistrzowie (1790 B).** Bractwa prowadzi czterech nowych mistrzów, a mieszkańcy Osady zostają przy swoich miejscach. Przyjęte popiersia: Wiesna (1805, wersja 2), Twardosz (1844, wersja 1), Jarogniew (1807, wersja 1) i Sobiesława (1808, wersja 1). W siedzibie pod popiersiem mistrza jest wszystko o jego Bractwie, także dzisiejszy panel „Akceptacja Bractw”, który przenosi się tu z Osady.
+5. **Stopnie (1788 C, 1797).** Do dzisiejszych Obcego, Znajomego, Stałego klienta, Zaufanego i Przyjaciela dochodzą Brat (u postaci kobiecej Siostra) i Mistrz (Mistrzyni). Progi punktów dobieram tak, żeby aktywny gracz doszedł do Przyjaciela w około 6 tygodni, do Brata w około 3 miesiące, a do Mistrza w około pół roku.
+6. **Rangi (1788 A, 1813).** Po stopniu Przyjaciel co 1000 pkt przychodzi kolejna ranga (pierwsza przy 2400 pkt, druga przy 3400 pkt i tak bez końca). Każda ranga daje +2% towaru Bractwa z własnej pracy gracza: Zielarze ziół z Zielarstwa i Szklarni, Kowale części ze Stołu rozbiórki, Łowcy materiałów ze stworów, Kupcy złota z wypraw. Ranga stoi przy stopniu, np. „Przyjaciel, ranga 3”.
+7. **Korzyści stopni rosną dalej (1812), Przyjaciel → Brat → Mistrz.**
+    - Zielarze: Zielarstwo zbiera więcej ziół 20% → 25% → 30%, Alchemia trwa krócej 20% → 25% → 30%, mikstury na czas działają dłużej o 2 → 3 → 4 walki.
+    - Kowale: Kowadło taniej 20% → 25% → 30%, Warsztat krócej 20% → 25% → 30%, szansa na przedmiot o rzadkość wyżej +4 → +5 → +6 pkt proc.
+    - Łowcy: ze stworów więcej materiałów 20% → 25% → 30%, elity i czempioni częściej 20% → 25% → 30%, Garbarnia płaci więcej o 8 → 10 → 12 pkt proc.
+    - Kupcy: opłata Targowiska 0,2% → 0,1% → 0%, Wędrowny handlarz wykłada 5 → 6 → 7 przedmiotów, aukcje do 48 → 60 → 72 godzin.
+8. **Nagrody za stopień (1812).** 8 Punktów Systemu za Brata i 12 za Mistrza (dziś 1, 2, 3 i 5 za niższe stopnie). Upominki: Zielarze 30 i 40 ziół, Kowale 10 Krwawników i 5 Gwiezdnych odprysków, Łowcy 20 i 25 materiałów, Kupcy 10 000 i 20 000 złota.
+9. **Opowieści mistrzów (1800 A, 2244–2248).** Każdy mistrz ma 7 rozdziałów, po jednym na stopień, razem 28. Rozdział to krótka scena przy popiersiu mistrza, dwa, trzy zdania, i Próba, która sama liczy to, co gracz i tak robi, zawsze z tego, co postać ma już odblokowane. Każda opowieść stoi osobno: bez wspólnej tajemnicy, wyborów i odsyłania do innych mistrzów. Gdy Próba jest gotowa, przy Świecie i przy siedzibie świeci kropka, a nagrodę odbiera się jednym „Odbierz”. Scenę można pominąć: zostaje w Księdze Bractw. Za rozdział jest reputacja (od 25 pkt w pierwszym do 300 pkt w ostatnim) i strona w Księdze. Teksty scen i Próby są w 2245–2248. Liczby w Próbach były przykładowe: każda ma zajmować zwykłą grę z jednego, dwóch dni.
+10. **Dary mistrzów (1812, rozdziały Brat i Mistrz).**
+    - Wiesna: Wianek z ruty (odpoczynek między wyprawami 15% krótszy), Zielnik Wiesny (mikstury leczenia i many o 15% mocniejsze).
+    - Twardosz: Gromowy młot (Stół rozbiórki daje 10% więcej części), Znak Twardosza (Kowadło +3 pkt proc. szansy na każde ulepszenie).
+    - Jarogniew: Rysi pazur (za poszukiwanych z listów gończych 25% więcej złota i Punktów Czasu), Róg Jarogniewa (Postrach Krainy daje 15% większe nagrody).
+    - Sobiesława: Bursztynowa pieczęć (Skup złomu płaci 10% więcej), Szlak Sobiesławy (z wypraw 5% więcej złota).
+11. **Wydarzenia Bractw na wyprawach (1810 A).** 24 nowe wydarzenia, po 6 na Bractwo, z opisem i wyborem jak dzisiejsze. Wybór nigdy nie odbiera reputacji. Autor: „Ważne żeby te 24 wydarzenia nie były generyczne i żeby się nie mogły powtórzyć”. Każde wydarzenie trafia się postaci raz i zostaje w Księdze Bractw.
+12. **Receptury (1786 A, 1814–1816), z nagrodą za stopień Znajomy, Stały klient, Zaufany i Przyjaciel.**
+    - Zielarze (Alchemia): Wywar dwóch ziół, Napar długiej drogi, Rosa z paproci, Eliksir Wiesny.
+    - Kowale (Rzemiosło): Zwój hartowania, Wzór kowalski, Zwój podwójny, Zwój Twardosza.
+    - Łowcy (Gotowanie): Przynęta z tropu, Wędzonka łowcy, Przynęta na zwierza, Uczta Jarogniewa.
+    - Moc mikstur, zwojów i potraw dobieram tak, żeby nie psuła balansu.
+13. **Kontrakty Kupców (2250), bez limitów, na zawsze, z nagrodą za stopień.**
+    - Znajomy, Kontrakt skupu: materiały i części o 10% drożej niż w Garbarni i Skupie złomu.
+    - Stały klient, Kontrakt na zamówienie: towar sprzedany na Targowisku w ostatnich 30 dniach, po średniej cenie z tych 30 dni plus 50%.
+    - Zaufany, Kontrakt karawanowy: z każdej wyprawy 5% więcej złota.
+    - Przyjaciel, Kontrakt wymienny: 3 części za 1 materiał tej samej rzadkości.
+    - Kontrakty sumują się z korzyściami stopni i Darami, np. Kontrakt karawanowy i Szlak Sobiesławy dają razem 10% więcej złota z wypraw.
+14. **Tytuły, sztandary i pamiątki (1818 A).** Na stopniu Brat tytuł („Brat Łowców”, „Siostra Zielarzy”) i sztandar Bractwa do Obozu. Na stopniu Mistrz tytuł („Mistrz Kowali”, „Mistrzyni Kompanii”) i pamiątka po mistrzu do Obozu: kwiat paproci pod szklanym kloszem, kowadło z gromowego żelaza, róg Jarogniewa, bursztynowa waga. Tytuły widać w profilu i w Rankingu, jak tytuły z Osiągnięć. To 8 rysunków z PixelLab.
+15. **Krąg Bractw (2243).** Leży w nim tylko Księga Bractw z przeczytanymi rozdziałami i spotkaniami z wypraw.
+16. **Łowisko (2249 B ze zmianą autora).** Las za Strażnicą Łowców, osobne miejsce na Terenie Bractw, otwarte od pierwszego wejścia. Postać idzie na godzinne łowy na wybranego stwora z Bestiariusza, którego trofeum jeszcze nie ma, jak na krótką wyprawę, i walczy z tym stworem, nie z jego elitą („nie ma dotyczyć elity, a wszystkich stworów”). Za wygraną zgarnie trofeum na pewno, a do tego materiały i XP jak z godziny wyprawy. W tym czasie postać nie wyrusza na inną wyprawę. Trofea z walk zostają jak w 1870 A.
+17. **Trofea (#343: 1869, 1870 A, 1871 A)** wchodzą razem z modułem, z kodem z gałęzi `trophies-343`, bez Ściany trofeów (1872). Zob. „Trofea czekają na moduł Bractw”.
+18. **Wypada:** wyprawy Bractw (1785), wspólna tajemnica, Długa Zima i Zjazd Bractw (1799, 1837), Czyny (1809), spory Bractw (1811, 1842) i Kontrakty z 1817 i 1843. Reputację dają zlecenia z Tablicy, handel z mieszkańcami, rozdziały i wydarzenia Bractw.
+19. **Kolejność prac.**
+    - Grafiki z PixelLab (kwadraty Świata, polana, siedziby, Krąg, Łowisko, sztandary, pamiątki) idą na stronę ocen.
+    - Makiety ekranów z telefonu, 1366 i 1920 px też idą na stronę ocen; tak zapowiedziałem w 1797.
+    - Tekst narratora na pierwsze wejście na Teren Bractw daję autorowi do zatwierdzenia przed nagraniem.
+    - Do tego czasu kod stoi w grze za wyłącznikiem, a moduł z trofeami wchodzi do gry naraz.
+    - Gdy przyjdą oceny form Towarzyszy (#371), Towarzysze idą przed Bractwami.
+
 ## Końcowy przegląd zmian z 17–18.12 (#370, 19.12.2026, od 0.8.22)
 
 Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targowisko i sklepy; Profesje, Rdzeń i zadania; poziomy, nagrody, Areny i walka; czat, Osada, Gildia i wygląd. Każde zgłoszenie sprawdziłem w kodzie, zanim je poprawiłem.
