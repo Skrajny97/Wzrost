@@ -3432,6 +3432,22 @@ Autor 18.12.2026 przyjął trzecią propozycję modułu: plan (2243), opowieści
     - Do tego czasu kod stoi w grze za wyłącznikiem, a moduł z trofeami wchodzi do gry naraz.
     - Gdy przyjdą oceny form Towarzyszy (#371), Towarzysze idą przed Bractwami.
 
+## Moduł Bractw w kodzie: rozstrzygnięcia (#366, 19.12.2026)
+
+Szczegóły, których plan (2243–2250) nie rozstrzygał, rozstrzygam najprostszym rozwiązaniem zgodnym z filarami gry. Wszystko stoi za wyłącznikiem `BROTHERHOODS` (`src/server/features.js`), wyłączonym w grze i na wersji testowej, aż moduł wejdzie razem z trofeami.
+
+1. **Stopnie Bractw osobno od relacji z mieszkańcami.** Brat i Mistrz są tylko stopniami Bractw (`brotherhoodsModule.standings`). Relacje z mieszkańcami Osady zostają przy pięciu stopniach, więc zniżki u Jagny, Wszebora i reszty liczą się jak dotąd. Targowisko na stopniach Brat i Mistrz wykłada tyle ofert co przy Przyjacielu.
+2. **Upominek Zielarzy za Brata i Mistrza.** Półka Jagny po Przyjacielu już nie rośnie, więc Zielarze dają 30 i 40 sztuk każdego zioła, które Przyjaciel kładzie na jej półce.
+3. **Rangi.** Ranga dodaje swoje 2% do korzyści stopnia: Brat u Łowców to 25% więcej materiałów, a z dwiema rangami 29%. Na Stole rozbiórki 2% od kilku części ginęłoby w zaokrągleniu, więc ranga Kowali dodaje swoje 2% do szansy Stołu na dodatkowe części.
+4. **Próby liczą się z liczników postaci.** Postać ma liczniki tego, co robi: zebrane zioła, uwarzone mikstury, ugotowane potrawy, zbiory w Rolnictwie, złowione ryby, wydobyte rudy i kamienie, wyroby Warsztatu i Szlifierni, przedmioty rozebrane na Stole rozbiórki, udane ulepszenia na Kowadle, pokonane stwory, elity i czempionów, poszukiwanych z listów gończych, minuty i złoto wypraw, zlecenia z Tablicy, złoto ze sprzedaży Jagnie i Wszeborowi oraz oferty wystawione na Targowisku. Liczniki rosną zawsze, także bez modułu, jak liczniki Osiągnięć, a praca Awatara liczy się tak samo jak praca postaci. Próba rozdziału liczy to, co przybyło od chwili, gdy rozdział się otworzył.
+5. **Kiedy rozdział się otwiera.** Pierwszy rozdział każdego mistrza otwiera się przy pierwszym wejściu do Osady albo na Teren Bractw. Następny otwiera się od razu po „Odbierz”, jeśli postać ma już jego stopień, a jeśli nie, przy pierwszym wejściu po zdobyciu stopnia. Dzięki temu Próba zajmuje zwykłą grę z jednego, dwóch dni po zdobyciu stopnia, jak chce plan, i nie spełnia się sama przez tygodnie czekania na stopień.
+6. **Próba zastępcza.** Gdy Próba liczy coś, czego postać jeszcze nie ma (zamknięta profesja, Górnictwo i Jubilerstwo przed 25. poziomem, niezbudowany Stół rozbiórki albo Kowadło), rozdział dostaje Próbę „Spędź na wyprawach N godzin”: 2 godziny w pierwszych dwóch rozdziałach, 4 w trzecim i czwartym, 6 w piątym i 10 w dwóch ostatnich (`brotherhoodsModule.fallbacks`). Rozdział zostaje przy Próbie, z którą się otworzył.
+7. **Teksty Prób.** „Oszlifuj 5 kamieni w Szlifierni” liczy wyroby Szlifierni, więc brzmi „Zrób 5 wyrobów w Szlifierni”. „Wydobądź 100 rud” liczy wszystko z Górnictwa, więc brzmi „Wydobądź 100 rud i kamieni”. „Ulepsz przedmioty na Kowadle N razy” liczy udane ulepszenia. „Sprzedaj towar w Osadzie” liczy złoto ze sprzedaży Jagnie (zioła i mikstury) i Wszeborowi (materiały).
+8. **Nagroda za rozdział** to reputacja z planu, kolejno 25, 50, 75, 100, 150, 200 i 300 pkt (`chapterReputation`). Dary mistrzów przychodzą z rozdziałami Brat i Mistrz, a ich działanie wchodzi w kolejnym kawałku modułu.
+9. **Kropka.** Gotowa Próba zapala kropkę przy Osadzie, tak jak nagroda za stopień. Gdy Osada zmieni się w Świat, kropka będzie przy Świecie i przy siedzibie mistrza.
+10. **Księga Bractw** ma rozdziały odebrane i ten, który trwa, bo jego scenę gracz już widział u mistrza.
+11. **API.** `GET /api/brotherhoods` pokazuje mistrzów, ich rozdziały, Próby z postępem, dary i Księgę; `POST /api/brotherhoods/chapter` z `{ master }` odbiera nagrodę za rozdział. Bez wyłącznika obu adresów nie ma (404).
+
 ## Końcowy przegląd zmian z 17–18.12 (#370, 19.12.2026, od 0.8.22)
 
 Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targowisko i sklepy; Profesje, Rdzeń i zadania; poziomy, nagrody, Areny i walka; czat, Osada, Gildia i wygląd. Każde zgłoszenie sprawdziłem w kodzie, zanim je poprawiłem.

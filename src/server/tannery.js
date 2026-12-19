@@ -31,6 +31,7 @@ import {
   tradePoints,
   tradeView,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
@@ -167,15 +168,22 @@ export async function sellToTanner(context) {
   const gold = saleGold(tanneryPrices(player, stored, context.now).price(body.key), body.count);
   const next = traded(row, stored, gold, context.now);
   const key = jsonPath(body.key);
-  const result = await context.env.DB.prepare(
-    `UPDATE characters SET gold = gold + ?, settlement = ?,
-       materials = CASE WHEN json_extract(materials, ?) > ? THEN json_set(materials, ?, json_extract(materials, ?) - ?) ELSE json_remove(materials, ?) END,
-       version = version + 1
-     WHERE id = ? AND version = ? AND COALESCE(json_extract(materials, ?), 0) >= ?`,
-  )
-    .bind(gold, JSON.stringify(next.stored), key, body.count, key, key, body.count, key, row.id, row.version, key, body.count)
-    .run();
-  if (result.meta.changes !== 1) throw changed();
+  const db = context.env.DB;
+  // The gold of the sale for the masters' trials (the Bractwa module, #366),
+  // first, under the sale's own condition, so it counts only with it.
+  const sale = featGains(db, row.id, { sales: gold }, { sql: 'version = ? AND COALESCE(json_extract(materials, ?), 0) >= ?', binds: [row.version, key, body.count] });
+  const saved = await db.batch([
+    ...sale,
+    db
+      .prepare(
+        `UPDATE characters SET gold = gold + ?, settlement = ?,
+           materials = CASE WHEN json_extract(materials, ?) > ? THEN json_set(materials, ?, json_extract(materials, ?) - ?) ELSE json_remove(materials, ?) END,
+           version = version + 1
+         WHERE id = ? AND version = ? AND COALESCE(json_extract(materials, ?), 0) >= ?`,
+      )
+      .bind(gold, JSON.stringify(next.stored), key, body.count, key, key, body.count, key, row.id, row.version, key, body.count),
+  ]);
+  if (saved.at(-1).meta.changes !== 1) throw changed();
   return answer(context, session, next.stored, { sold: { name: goodView(body.key, body.count).name, count: body.count, gold, points: next.points } });
 }
 

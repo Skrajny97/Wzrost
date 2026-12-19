@@ -818,6 +818,8 @@ export async function listOffer(context) {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(row.id, row.user_id, row.name, kind, item ? null : key, count, data, body.startPrice, buyNow, now, endsAt, fee, foreignCount),
+    // An offer put up, for the masters' trials (the Bractwa module, #366).
+    ...featGains(db, row.id, { listings: 1 }),
   ]);
   return respond(db, session, now, {}, askedView(body.view));
 }
@@ -877,6 +879,8 @@ async function listCard(context, session, player, body) {
          VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(row.id, row.user_id, row.name, kind, key, count, body.startPrice, buyNow, now, now + hours * 3600000, brotherhoodPerk('marketFee', reputation, content()), foreign),
+    // An offer put up, for the masters' trials (the Bractwa module, #366).
+    ...featGains(db, row.id, { listings: 1 }),
   ]);
   return respond(db, session, now, {}, askedView(body.view));
 }
@@ -917,6 +921,8 @@ export async function relistParcel(context) {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(row.id, row.user_id, row.name, parcel.kind, parcel.good, parcel.count, parcel.item, body.startPrice, buyNow, now, now + hours * 3600000, brotherhoodPerk('marketFee', reputation, content()), parcel.foreign_count ?? 0),
+    // An offer put up, for the masters' trials (the Bractwa module, #366).
+    ...featGains(db, row.id, { listings: 1 }),
   ]);
   return respond(db, session, now, {}, askedView(body.view));
 }

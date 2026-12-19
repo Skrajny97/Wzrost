@@ -31,6 +31,7 @@ import {
   workshopReport,
   workElapsed,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { content } from './content.js';
 import { avatarMark, characterView, craftingState, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, walletOf, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
@@ -308,6 +309,9 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
       end,
+      // What the masters' trials count (the Bractwa module, #366), last, so
+      // the batch's results keep their places.
+      ...featGains(db, row.id, { made: made.length }),
     ]);
   } catch (error) {
     if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();

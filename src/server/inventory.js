@@ -23,6 +23,7 @@ import {
   upgradeView,
   wearLevelFor,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { content } from './content.js';
 import {
   bagCapacityOf,
@@ -613,6 +614,9 @@ export async function upgradeItem(context) {
     }),
     // Its Punkty Sławy (fame.js), the same way.
     ...upgradeFamePoints(db, row.id, outcome, context.now, { sql: "EXISTS (SELECT 1 FROM items WHERE id = ? AND json_extract(data, '$.lastRoll') = ?)", binds: [item.id, roll] }),
+    // An upgrade that came off, for the masters' trials (the Bractwa module,
+    // #366), the same way.
+    ...featGains(db, row.id, { upgrades: outcome.result === 'success' ? 1 : 0 }, { sql: "EXISTS (SELECT 1 FROM items WHERE id = ? AND json_extract(data, '$.lastRoll') = ?)", binds: [item.id, roll] }),
   ];
   if (outcome.result === 'broken') {
     statements.push(db.prepare("DELETE FROM items WHERE id = ? AND json_extract(data, '$.lastRoll') = ?").bind(item.id, roll));

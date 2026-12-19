@@ -303,7 +303,7 @@ const areaLocked = (area) =>
 // What an exploration adds to the achievements' counts (achievements.js):
 // the creatures beaten (`kills`, as the quests count them), the champions
 // and wanted beaten, and its gold; nothing for one lost (forfeit).
-function huntFeats(hunt, kills) {
+function huntFeats(hunt, kills, minutes) {
   if (hunt.forfeit) return {};
   const won = hunt.fights.filter((fight) => fight.won === true);
   return {
@@ -311,6 +311,11 @@ function huntFeats(hunt, kills) {
     champions: won.filter((fight) => fight.champion).length,
     wanted: won.filter((fight) => fight.wanted).length,
     gold: Math.max(0, Math.round(hunt.gold ?? 0)),
+    // For the masters' trials (the Bractwa module, #366): the elites and
+    // champions beaten and the exploration's minutes, as its quests count
+    // them.
+    rare: won.filter((fight) => fight.elite || fight.champion).length,
+    huntMinutes: Math.max(0, Math.round(minutes ?? 0)),
   };
 }
 
@@ -1809,7 +1814,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     ...huntFamePoints(db, row.id, hunt, activity.minutes, now),
     // The achievements' counts (achievements.js): the creatures, champions
     // and wanted beaten, and the exploration's gold; none for a lost one.
-    ...featGains(db, row.id, huntFeats(hunt, progress.kills)),
+    // The masters' trials' too: its elites and champions and its minutes.
+    ...featGains(db, row.id, huntFeats(hunt, progress.kills, progress.minutes)),
     // Bag items the scrapper bought: paid for above, while they were still there.
     ...(soldStored.length > 0
       ? [db.prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${soldStored.map(() => '?').join(', ')})`).bind(row.id, ...soldStored)]

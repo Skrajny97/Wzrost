@@ -8,6 +8,7 @@
 // dish makes is eaten as an exploration sets out (hunts.js, mealAtStart).
 
 import { addQuestProgress, cookDishes, cookingReport, cookMinutes, dishesDone, dishIngredients, minigameExtra, mostDishes, professionState, workElapsed } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { content } from './content.js';
 import { avatarMark, characterView, currentHp, loadPlayer, questsNow, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
@@ -195,6 +196,9 @@ export async function finishCooking(db, player, now, { stop = false, avatar = fa
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
       end,
+      // What the masters' trials count (the Bractwa module, #366), last, so
+      // the batch's results keep their places.
+      ...featGains(db, row.id, { dishes: made.count }),
     ]);
   } catch (error) {
     if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();

@@ -6,6 +6,7 @@
 // innkeeper Zbylut buys them, as the fish (fishing.js).
 
 import { addQuestProgress, farmingMinutes, farmingReport, harvest, knownCrops, minigameExtra, plotCount, professionState, weekFactor, workSpan } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { content } from './content.js';
 import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, questsNow, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
@@ -160,6 +161,9 @@ export async function finishFarming(db, player, now, { avatar = false, minigame 
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
       db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at),
+      // What the masters' trials count (the Bractwa module, #366), last, so
+      // the batch's results keep their places.
+      ...featGains(db, row.id, { harvests: 1 }),
     ]);
   } catch (error) {
     if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();

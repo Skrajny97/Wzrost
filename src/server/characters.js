@@ -64,6 +64,7 @@ import {
   gainedTimePoints,
   goodStock,
   standingRewardsDue,
+  talesWaiting,
   ownDiscoveries,
   canonicalCounts,
   canonicalForeign,
@@ -160,9 +161,9 @@ import { chatRole } from './chat.js';
 import { isAuthor } from './author.js';
 import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
-import { achievementsWaiting, titleText } from './achievements.js';
+import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { arenaOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
@@ -937,6 +938,9 @@ export async function settleTable(db, player, now) {
           assertion(db, 'EXISTS (SELECT 1 FROM characters WHERE id = ? AND parts IS ? AND crafting IS ? AND quests IS ?)', [row.id, row.parts, row.crafting, row.quests]),
           db.prepare('UPDATE characters SET parts = ?, crafting = ?, quests = ?, version = version + 1 WHERE id = ?').bind(next.parts, next.crafting, quests, row.id),
           ...work.flatMap((one) => trialProgress(db, row.id, gains(one), now, takenBefore(one.orderedAt))),
+          // The items taken apart, for the masters' trials (the Bractwa
+          // module, #366).
+          ...featGains(db, row.id, { salvaged: pieces('salvage') }),
         ]);
         Object.assign(row, { ...next, quests, version: row.version + 1 });
         return;
@@ -1038,8 +1042,8 @@ export function settlementReroll(row, stored, board, orderId, now) {
 
 // Whether an order on the board, the week's included, can be delivered
 // now, something waits at the Targowisko, a brotherhood's reward for a
-// new standing (593 A and B) or a wanted poster's bounty waits: the dot on
-// the Osada tab. The bag stays
+// new standing (593 A and B), a master's chapter (#366) or a wanted
+// poster's bounty waits: the dot on the Osada tab. The bag stays
 // at hand while the character is away, so every order counts then too.
 function settlementWaiting(row, items, now, parcels = 0) {
   if (!settlementOpen(row)) return false;
@@ -1049,6 +1053,9 @@ function settlementWaiting(row, items, now, parcels = 0) {
   if (stored.wanted?.taken?.beaten) return true;
   const rewarded = stored.rewarded ?? {};
   if (content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, stored.reputation?.[one.id] ?? 0, rewarded[one.id] ?? 0, content()))) return true;
+  // A master's chapter whose trial is done, its reward waiting (the Bractwa
+  // module, #366: brotherhood-tales.js).
+  if (brotherhoodsOn() && talesWaiting(stored, JSON.parse(row.feats ?? '{}'), content())) return true;
   const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {} }, now);
   const goods = settlementGoods(row, items, now);
   const weekly = board.weekly && !board.weekly.done ? board.weekly.order : null;

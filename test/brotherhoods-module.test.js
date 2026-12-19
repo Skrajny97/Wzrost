@@ -10,23 +10,32 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import {
+  bookOf,
   brotherhoodPerk,
   brotherhoodPerks,
   brotherhoodRank,
   brotherhoodStandingOf,
   brotherhoodStandings,
+  claimChapter,
   craftTable,
+  giftsOf,
   greenhouseStore,
   herbalistStock,
   herbsPerHour,
+  mastersOf,
   offerLimit,
+  openChapters,
   rankGoods,
   simulateHunt,
   standingName,
   standingOf,
   standingReward,
   standingRewardsDue,
+  talesOf,
+  talesWaiting,
   tanneryRarest,
+  TRIAL_NEEDS,
+  trialFor,
   withBrotherhoodsModule,
 } from '../src/engine/index.js';
 import { content as built } from './helpers/content.js';
@@ -202,6 +211,105 @@ describe('the Bractwa module in the engine', () => {
   });
 });
 
+describe('the masters’ tales in the engine (1800 A, 2244–2248)', () => {
+  const masters = mastersOf(withModule);
+  const all = new Set(Object.values(TRIAL_NEEDS));
+  const herbalists = (points, extra = {}) => ({ reputation: { herbalists: points }, ...extra });
+
+  test('four masters of seven chapters, one a standing, the gifts in the chapters of Brat and Mistrz', () => {
+    assert.deepEqual(
+      masters.map((one) => [one.id, one.brotherhood, one.chapters.length]),
+      [
+        ['wiesna', 'herbalists', 7],
+        ['twardosz', 'smiths', 7],
+        ['jarogniew', 'hunters', 7],
+        ['sobieslawa', 'merchants', 7],
+      ],
+    );
+    assert.deepEqual(new Set(masters.map((one) => one.brotherhood)), new Set(brotherhoods.map((one) => one.id)));
+    for (const master of masters) {
+      assert.deepEqual(master.chapters.map((chapter) => Boolean(chapter.gift)), [false, false, false, false, false, true, true], master.id);
+      // Each trial's count is in its text, as the player reads it.
+      for (const chapter of master.chapters) assert.ok(chapter.trial.text.replace(/\s/g, '').includes(String(chapter.trial.count)) || chapter.trial.fact === 'huntMinutes', chapter.id);
+    }
+    const reputation = withModule.settlement.brotherhoodsModule.chapterReputation;
+    assert.deepEqual([reputation[0], reputation.at(-1)], [25, 300]);
+    assert.ok(reputation.every((points, index) => index === 0 || points > reputation[index - 1]));
+    assert.deepEqual(giftsOf({ masters: { wiesna: { done: 7 }, twardosz: { done: 7 }, jarogniew: { done: 7 }, sobieslawa: { done: 7 } } }, withModule).length, 8);
+  });
+
+  test('a chapter opens at its standing and its trial counts from then on', () => {
+    // Nothing is open before a look.
+    assert.equal(talesOf(herbalists(0), { herbs: 100 }, withModule)[0].opened, false);
+    const opened = openChapters(herbalists(0), { herbs: 100 }, all, withModule, 5);
+    assert.deepEqual(opened.wiesna, { done: 0, open: { fact: 'herbs', base: 100, at: 5 } });
+    // Every master's first chapter opens at Obcy.
+    assert.deepEqual(Object.keys(opened), ['wiesna', 'twardosz', 'jarogniew', 'sobieslawa']);
+    const stored = herbalists(0, { masters: opened });
+    // An open chapter opens no second time.
+    assert.equal(openChapters(stored, { herbs: 500 }, all, withModule, 9), null);
+    const at = (feats) => talesOf(stored, feats, withModule)[0];
+    assert.deepEqual([at({ herbs: 100 }).progress, at({ herbs: 115 }).progress, at({ herbs: 115 }).ready], [0, 15, false]);
+    assert.deepEqual([at({ herbs: 120 }).progress, at({ herbs: 120 }).ready, at({ herbs: 400 }).progress], [20, true, 20]);
+    assert.equal(talesWaiting(stored, { herbs: 119 }, withModule), false);
+    assert.equal(talesWaiting(stored, { herbs: 120 }, withModule), true);
+  });
+
+  test('a trial whose profession is not open yet counts hours on explorations instead', () => {
+    const opened = openChapters(herbalists(0), {}, new Set(), withModule, 0);
+    assert.deepEqual(opened.wiesna.open, { fact: 'huntMinutes', base: 0, fallback: true, at: 0 });
+    const tale = talesOf(herbalists(0, { masters: opened }), { huntMinutes: 90 }, withModule)[0];
+    assert.deepEqual([tale.trial.text, tale.trial.count, tale.progress, tale.ready], ['Spędź na wyprawach 2 godziny.', 120, 90, false]);
+    // The first chapters of Jarogniew and Sobiesława need nothing more.
+    assert.deepEqual([opened.jarogniew.open.fact, opened.sobieslawa.open.fact], ['monsters', 'orders']);
+    assert.equal(trialFor(1, masters[1].chapters[1], new Set(['herbalism']), withModule).text, 'Spędź na wyprawach 2 godziny.');
+    assert.equal(trialFor(1, masters[1].chapters[1], new Set(['mining']), withModule).text, masters[1].chapters[1].trial.text);
+  });
+
+  test('„Odbierz” gives the chapter’s reputation, and the next chapter opens only at its standing', () => {
+    const stored = herbalists(0, { masters: openChapters(herbalists(0), { herbs: 0 }, all, withModule, 0) });
+    assert.equal(claimChapter(stored, 'wiesna', { herbs: 19 }, all, withModule, 1), null);
+    const claimed = claimChapter(stored, 'wiesna', { herbs: 20 }, all, withModule, 1);
+    assert.deepEqual([claimed.reputation, claimed.chapter.id, claimed.gift, claimed.next.reputation.herbalists], [25, 'mint', null, 25]);
+    // Znajomy comes at 50 points: the second chapter waits for it.
+    assert.deepEqual(claimed.next.masters.wiesna, { done: 1 });
+    const tale = talesOf(claimed.next, { herbs: 20 }, withModule)[0];
+    assert.deepEqual([tale.index, tale.reached, tale.opened, tale.ready], [1, false, false, false]);
+    // The other masters' chapters stay as they were.
+    assert.deepEqual(claimed.next.masters.jarogniew, stored.masters.jarogniew);
+    // At 50 points it opens, counting the potions from then on.
+    const later = openChapters({ ...claimed.next, reputation: { herbalists: 50 } }, { herbs: 20, potions: 3 }, all, withModule, 2);
+    assert.deepEqual(later.wiesna, { done: 1, open: { fact: 'potions', base: 3, at: 2 } });
+    // A chapter whose reward its claim reached opens the next at once.
+    const friend = herbalists(1400, { masters: { wiesna: { done: 3, open: { fact: 'harvests', base: 0, at: 0 } } } });
+    const next = claimChapter(friend, 'wiesna', { harvests: 3, herbs: 40 }, all, withModule, 7);
+    assert.deepEqual([next.reputation, next.next.masters.wiesna], [100, { done: 4, open: { fact: 'herbs', base: 40, at: 7 } }]);
+  });
+
+  test('the gifts of Brat and Mistrz, and the Księga Bractw of the chapters read', () => {
+    const brother = herbalists(3000, { masters: { wiesna: { done: 5, open: { fact: 'potions', base: 0, at: 0 } } } });
+    const claimed = claimChapter(brother, 'wiesna', { potions: 20 }, all, withModule, 1);
+    assert.deepEqual([claimed.reputation, claimed.gift.id, claimed.gift.name], [200, 'rue-wreath', 'Wianek z ruty']);
+    assert.deepEqual(giftsOf(claimed.next, withModule), ['rue-wreath']);
+    // Mistrz comes at 6000: the last chapter waits for it.
+    assert.equal(talesOf(claimed.next, { potions: 20 }, withModule)[0].reached, false);
+    const book = bookOf(brother, withModule);
+    assert.deepEqual(book[0].chapters.map((one) => one.id), ['mint', 'sickle', 'goats', 'kupala', 'zorka', 'rue']);
+    assert.deepEqual(book[1].chapters, []);
+    // All seven done: nothing more to count.
+    const all7 = talesOf({ reputation: { herbalists: 9000 }, masters: { wiesna: { done: 7 } } }, {}, withModule)[0];
+    assert.deepEqual([all7.chapter, all7.ready], [null, false]);
+  });
+
+  test('without the module there are no masters: nothing opens and nothing waits', () => {
+    const friend = { reputation: { herbalists: 9000 }, masters: { wiesna: { done: 5, open: { fact: 'potions', base: 0, at: 0 } } } };
+    assert.deepEqual(mastersOf(without), []);
+    assert.equal(openChapters({ reputation: {} }, {}, all, without, 0), null);
+    assert.equal(talesWaiting(friend, { potions: 100 }, without), false);
+    assert.equal(talesWaiting(friend, { potions: 100 }, withModule), true);
+  });
+});
+
 describe('the Bractwa module through the API', () => {
   for (const on of [true, false]) {
     describe(on ? 'with BROTHERHOODS on' : 'with BROTHERHOODS off', () => {
@@ -262,6 +370,101 @@ describe('the Bractwa module through the API', () => {
         }
         assert.deepEqual([hunters.standing.name, hunters.standing.next], ['Mistrzyni', null]);
         assert.deepEqual(hunters.reward.standings, ['Siostra', 'Mistrzyni']);
+      });
+
+      test('the masters’ chapters: a look opens them, the trial counts from then on, „Odbierz” gives the reputation', async () => {
+        await start('male');
+        const feats = (value) => db().then((one) => one.prepare('UPDATE characters SET feats = ?').bind(JSON.stringify(value)).run());
+        const stored = async () => JSON.parse((await row()).settlement);
+        const claim = (master) => call('POST', '/api/brotherhoods/chapter', { cookie, body: { master } });
+        const waiting = async () => (await call('GET', '/api/character', { cookie })).data.character.settlementWaiting;
+        await feats({ herbs: 7 });
+        await repute({ herbalists: 0 });
+        const look = await call('GET', '/api/brotherhoods', { cookie });
+        if (!on) {
+          // Without the module there is no Teren Bractw, and the Osada's look
+          // opens no chapter.
+          assert.equal(look.status, 404);
+          assert.equal((await claim('wiesna')).status, 404);
+          await call('GET', '/api/settlement', { cookie });
+          assert.equal((await stored()).masters, undefined);
+          return;
+        }
+        assert.equal(look.status, 200, JSON.stringify(look.data));
+        const { masters } = look.data.brotherhoods;
+        assert.deepEqual(masters.map((one) => [one.id, one.done, one.chapters]), [['wiesna', 0, 7], ['twardosz', 0, 7], ['jarogniew', 0, 7], ['sobieslawa', 0, 7]]);
+        const first = masters[0].chapter;
+        assert.deepEqual([first.title, first.trial.text, first.trial.count, first.trial.progress, first.reputation, first.ready], ['Mięta czy melisa', 'Zbierz 20 ziół.', 20, 0, 25, false]);
+        assert.match(first.scene, /^Wiesna wysypuje na stół/);
+        assert.deepEqual((await stored()).masters.wiesna.open, { fact: 'herbs', base: 7, at: (await stored()).masters.wiesna.open.at });
+        assert.equal((await claim('wiesna')).data.error.code, 'trial_not_done');
+        assert.equal((await claim('nobody')).data.error.code, 'no_master');
+        // 20 herbs gathered since: the dot at the Osada, and „Odbierz”.
+        await feats({ herbs: 27 });
+        assert.equal(await waiting(), true);
+        const claimed = await claim('wiesna');
+        assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
+        assert.deepEqual([claimed.data.claimed.title, claimed.data.claimed.reputation, claimed.data.claimed.gift], ['Mięta czy melisa', 25, null]);
+        assert.match(claimed.data.claimed.scene, /^Wiesna wysypuje na stół/);
+        assert.equal((await stored()).reputation.herbalists, 25);
+        assert.deepEqual((await stored()).masters.wiesna, { done: 1 });
+        // The second chapter waits for Znajomy, its scene unread.
+        const next = claimed.data.brotherhoods.masters[0];
+        assert.deepEqual([next.done, next.chapter.index, next.chapter.reached, next.chapter.scene, next.chapter.standing.name], [1, 1, false, null, 'Znajomy']);
+        assert.deepEqual(claimed.data.brotherhoods.book.map((page) => [page.master, page.chapters.map((one) => one.title)]), [
+          ['wiesna', ['Mięta czy melisa']],
+          ['twardosz', ['Obcęgi']],
+          ['jarogniew', ['Cicho']],
+          ['sobieslawa', ['Cudzy towar']],
+        ]);
+        assert.equal(await waiting(), false);
+        assert.equal((await claim('wiesna')).status, 409);
+        // At Znajomy the Osada's look opens it, counting from then on.
+        await (await db()).prepare("UPDATE characters SET settlement = json_set(settlement, '$.reputation.herbalists', 50)").run();
+        await feats({ herbs: 27, potions: 4 });
+        await call('GET', '/api/settlement', { cookie });
+        assert.deepEqual([(await stored()).masters.wiesna.done, (await stored()).masters.wiesna.open.fact, (await stored()).masters.wiesna.open.base], [1, 'potions', 4]);
+      });
+
+      test('a trial counts what the character can do: below Górnictwo’s level, hours on explorations', async () => {
+        await start('male');
+        await (await db()).prepare('UPDATE characters SET level = 20, class_level = 20, settlement = ?').bind(JSON.stringify({ reputation: { smiths: 50 }, masters: { twardosz: { done: 1 } } })).run();
+        const look = await call('GET', '/api/brotherhoods', { cookie });
+        if (!on) {
+          assert.equal(look.status, 404);
+          return;
+        }
+        const twardosz = look.data.brotherhoods.masters.find((one) => one.id === 'twardosz');
+        assert.deepEqual(
+          [twardosz.chapter.title, twardosz.chapter.trial.text, twardosz.chapter.trial.count, twardosz.chapter.trial.fallback, twardosz.chapter.trial.minutes],
+          ['Broda', 'Spędź na wyprawach 2 godziny.', 120, true, true],
+        );
+        // Górnictwo opening later leaves the trial as it opened.
+        await (await db()).prepare('UPDATE characters SET level = 25, class_level = 25').run();
+        const again = (await call('GET', '/api/brotherhoods', { cookie })).data.brotherhoods.masters.find((one) => one.id === 'twardosz');
+        assert.equal(again.chapter.trial.text, 'Spędź na wyprawach 2 godziny.');
+      });
+
+      test('what the trials count: the gold of sales to Jagna and an exploration’s minutes and creatures', async () => {
+        await start('male');
+        await repute({ herbalists: 0 });
+        const herb = built.herbs[0].id;
+        await (await db()).prepare('UPDATE characters SET herbs = ?').bind(JSON.stringify({ [herb]: 10 })).run();
+        const sold = await call('POST', '/api/settlement/herbalist', { cookie, body: { kind: 'herb', id: herb, count: 4 } });
+        assert.equal(sold.status, 200, JSON.stringify(sold.data));
+        assert.equal(JSON.parse((await row()).feats).sales, sold.data.sold.gold);
+        // A sale refused counts nothing.
+        assert.equal((await call('POST', '/api/settlement/herbalist', { cookie, body: { kind: 'herb', id: herb, count: 40 } })).status, 409);
+        assert.equal(JSON.parse((await row()).feats).sales, sold.data.sold.gold);
+        const area = built.regions[0].areas?.[0]?.id ?? built.areas[0].id;
+        assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: area, minutes: 30 } })).status, 201);
+        await (await db()).prepare("UPDATE activities SET started_at = started_at - 86400000, ends_at = ?, seed = 'test-seed'").bind(Date.now() - 1).run();
+        const report = await call('POST', '/api/hunts/claim', { cookie });
+        assert.equal(report.status, 200, JSON.stringify(report.data));
+        const after = JSON.parse((await row()).feats);
+        assert.equal(after.huntMinutes, 30);
+        assert.ok(after.monsters > 0, JSON.stringify(after));
+        assert.equal(after.rare ?? 0, report.data.report.fights.filter((fight) => fight.won === true && (fight.elite || fight.champion)).length);
       });
     });
   }

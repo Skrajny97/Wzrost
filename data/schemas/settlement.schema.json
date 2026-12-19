@@ -183,7 +183,43 @@
         "standings": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "female", "points"], "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "type": "string", "minLength": 1 }, "female": { "type": "string", "minLength": 1 }, "points": { "type": "integer", "minimum": 0 } } } },
         "ranks": { "type": "object", "additionalProperties": false, "required": ["from", "every", "goodsPerRank"], "properties": { "from": { "type": "integer", "minimum": 1 }, "every": { "type": "integer", "minimum": 1 }, "goodsPerRank": { "type": "number", "minimum": 0 } } },
         "perks": { "type": "object", "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 } } },
-        "rewards": { "type": "object", "additionalProperties": false, "required": ["systemPoints", "gifts"], "properties": { "systemPoints": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "gifts": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "herbs": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "materials": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "gold": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "parts": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } } } } } } } }
+        "rewards": { "type": "object", "additionalProperties": false, "required": ["systemPoints", "gifts"], "properties": { "systemPoints": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "gifts": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "herbs": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "materials": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "gold": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "parts": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } } } } } } } },
+        "chapterReputation": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "integer", "minimum": 1 } },
+        "fallbacks": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "object", "additionalProperties": false, "required": ["id", "fact", "count", "text"], "properties": { "id": { "$ref": "#/definitions/id" }, "fact": { "enum": ["huntMinutes", "monsters", "gold"] }, "count": { "type": "integer", "minimum": 1 }, "text": { "type": "string", "minLength": 1 } } } },
+        "masters": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "brotherhood", "name", "title", "seat", "description", "chapters"],
+            "properties": {
+              "id": { "$ref": "#/definitions/id" },
+              "brotherhood": { "$ref": "#/definitions/id" },
+              "name": { "type": "string", "minLength": 1 },
+              "title": { "type": "string", "minLength": 1 },
+              "seat": { "type": "string", "minLength": 1 },
+              "description": { "type": "string", "minLength": 1 },
+              "chapters": {
+                "type": "array",
+                "minItems": 7,
+                "maxItems": 7,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "title", "story", "trial"],
+                  "properties": {
+                    "id": { "$ref": "#/definitions/id" },
+                    "title": { "type": "string", "minLength": 1 },
+                    "story": { "type": "string", "minLength": 1 },
+                    "trial": { "type": "object", "additionalProperties": false, "required": ["fact", "count", "text"], "properties": { "fact": { "enum": ["herbs", "potions", "dishes", "harvests", "fish", "minerals", "jewels", "made", "salvaged", "upgrades", "monsters", "wanted", "rare", "huntMinutes", "orders", "sales", "listings", "gold"] }, "count": { "type": "integer", "minimum": 1 }, "text": { "type": "string", "minLength": 1 } } },
+                    "gift": { "type": "object", "additionalProperties": false, "required": ["id", "name", "text"], "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 } } }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "standingRewards": {

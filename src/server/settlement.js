@@ -123,6 +123,7 @@ import {
   residentRelation,
   residentTable,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { trialHallView } from './trial-hall.js';
 import { content, contentIn } from './content.js';
 import {
@@ -155,6 +156,7 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { wantedToKeep, wantedView } from './wanted.js';
 import { forgeView } from './forge.js';
+import { withTalesOpened } from './brotherhoods.js';
 import { ascensionView } from './ascension.js';
 import { trialProgress } from './guild-trials.js';
 import { sourceFamePoints, upgradeFamePoints } from './fame.js';
@@ -255,6 +257,9 @@ export function settlementOf(row) {
     // The events met first in one case, so the next brings the other
     // (events.js: eventCase; Jagna once, then the Topielica, 817.1).
     ...(stored.events && { events: stored.events }),
+    // The masters' tales of the Bractwa module: the chapters claimed and the
+    // open chapter's trial of each master (brotherhood-tales.js, #366).
+    ...(stored.masters && { masters: stored.masters }),
     ...(stored.test && { test: true }),
   };
 }
@@ -701,15 +706,22 @@ export async function sellToHerbalist(context) {
   const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts[id] ?? 0) + gain });
   const next = { ...stored, relations: add(stored.relations, herbalist.resident), reputation: add(stored.reputation, herbalist.brotherhood, gained), trade };
   const key = jsonPath(body.id);
-  const result = await context.env.DB.prepare(
-    `UPDATE characters SET gold = gold + ?, settlement = ?,
-       ${column} = CASE WHEN json_extract(${column}, ?) > ? THEN json_set(${column}, ?, json_extract(${column}, ?) - ?) ELSE json_remove(${column}, ?) END,
-       version = version + 1
-     WHERE id = ? AND version = ? AND COALESCE(json_extract(${column}, ?), 0) >= ?`,
-  )
-    .bind(gold, JSON.stringify(next), key, body.count, key, key, body.count, key, row.id, row.version, key, body.count)
-    .run();
-  if (result.meta.changes !== 1) throw changed();
+  const db = context.env.DB;
+  // The gold of the sale for the masters' trials (the Bractwa module, #366),
+  // first, under the sale's own condition, so it counts only with it.
+  const sale = featGains(db, row.id, { sales: gold }, { sql: `version = ? AND COALESCE(json_extract(${column}, ?), 0) >= ?`, binds: [row.version, key, body.count] });
+  const saved = await db.batch([
+    ...sale,
+    db
+      .prepare(
+        `UPDATE characters SET gold = gold + ?, settlement = ?,
+           ${column} = CASE WHEN json_extract(${column}, ?) > ? THEN json_set(${column}, ?, json_extract(${column}, ?) - ?) ELSE json_remove(${column}, ?) END,
+           version = version + 1
+         WHERE id = ? AND version = ? AND COALESCE(json_extract(${column}, ?), 0) >= ?`,
+      )
+      .bind(gold, JSON.stringify(next), key, body.count, key, key, body.count, key, row.id, row.version, key, body.count),
+  ]);
+  if (saved.at(-1).meta.changes !== 1) throw changed();
   const after = await loadPlayer(context.env.DB, session.userId);
   return json({
     sold: { count: body.count, gold, points, ...taughtWith(stored, next) },
@@ -1249,7 +1261,7 @@ export async function claimStandingReward(context) {
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(context.env.DB, session.userId);
   return json({
-    reward: { brotherhood: brotherhood.name, ...rewardView(due) },
+    reward: { brotherhood: brotherhood.name, ...rewardView(due, row.appearance === 'female') },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
   });
@@ -1275,7 +1287,9 @@ export async function getSettlement(context) {
   // The day's first look keeps what the day's wanted posters are drawn
   // from, with the board (wanted.js).
   const wanted = wantedToKeep(player.row, read, context.now);
-  const stored = wanted ? { ...read, wanted } : read;
+  // And the masters' chapters whose standing the character has reached open,
+  // their trials counting from now (the Bractwa module, #366).
+  const stored = withTalesOpened(player, wanted ? { ...read, wanted } : read, context.now);
   await saveBoard(context.env.DB, player.row, stored, board);
   return json({ settlement: settlementView(player, stored, board, context.now), character: characterView(player, context.now) });
 }
@@ -1306,8 +1320,13 @@ export async function deliverSettlementOrder(context) {
   // batch just before its save, under that save's own condition (`where`,
   // about the character as read), so it moves only with the save, once for
   // two taps at once (the week's order makes the same Osada for both).
-  // The order's Punkty Sławy too (fame.js), under the same condition.
-  const trial = (where) => [...trialProgress(db, row.id, { orders: 1 }, context.now, where), ...sourceFamePoints(db, row.id, 'order', 1, context.now, where)];
+  // The order's Punkty Sławy too (fame.js), under the same condition, and
+  // the masters' trials' count (the Bractwa module, #366).
+  const trial = (where) => [
+    ...trialProgress(db, row.id, { orders: 1 }, context.now, where),
+    ...sourceFamePoints(db, row.id, 'order', 1, context.now, where),
+    ...featGains(db, row.id, { orders: 1 }, where),
+  ];
   if (done.take.kind === 'craft' || done.take.kind === 'jewel') {
     await deliverCrafted(db, player, done, { settlement: JSON.stringify(next), quests, trial });
     const after = await loadPlayer(db, session.userId);

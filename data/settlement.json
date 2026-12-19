@@ -179,7 +179,7 @@
     "tanneryPremium": { "brotherhood": "hunters", "byStanding": [0, 0.02, 0.04, 0.06, 0.08] }
   },
   "brotherhoodsModule": {
-    "$comment": "Moduł Bractw (#366; DECISIONS.md, „Moduł Bractw: plan przyjęty do budowy”), w grze tylko tam, gdzie BROTHERHOODS jest „on” (src/server/features.js); gdzie indziej Osada jak przed nim. standings: stopnie po Przyjacielu, Brat przy 3000 pkt i Mistrz przy 6000 pkt (1788 C), z nazwą u postaci kobiecej (female: Siostra, Mistrzyni). ranks: po Przyjacielu ranga przy from punktów i kolejna co every punktów, bez końca (1788 A, 1813); każda daje goodsPerRank więcej towaru Bractwa z własnej pracy (Zielarze ziół z Zielarstwa i Szklarni, Kowale części ze Stołu rozbiórki, Łowcy materiałów ze stworów, Kupcy złota z wypraw). perks: liczby korzyści na stopniach Brat i Mistrz, dopisywane do brotherhoodPerks.byStanding (1812). rewards: nagrody za stopień Brat i Mistrz, dopisywane do standingRewards (1812): 8 i 12 Punktów Systemu, Zielarze 30 i 40 ziół, Kowale 10 Krwawników i 5 Gwiezdnych odprysków, Łowcy 20 i 25 materiałów, Kupcy 10 000 i 20 000 złota.",
+    "$comment": "Moduł Bractw (#366; DECISIONS.md, „Moduł Bractw: plan przyjęty do budowy”), w grze tylko tam, gdzie BROTHERHOODS jest „on” (src/server/features.js); gdzie indziej Osada jak przed nim. standings: stopnie po Przyjacielu, Brat przy 3000 pkt i Mistrz przy 6000 pkt (1788 C), z nazwą u postaci kobiecej (female: Siostra, Mistrzyni). ranks: po Przyjacielu ranga przy from punktów i kolejna co every punktów, bez końca (1788 A, 1813); każda daje goodsPerRank więcej towaru Bractwa z własnej pracy (Zielarze ziół z Zielarstwa i Szklarni, Kowale części ze Stołu rozbiórki, Łowcy materiałów ze stworów, Kupcy złota z wypraw). perks: liczby korzyści na stopniach Brat i Mistrz, dopisywane do brotherhoodPerks.byStanding (1812). rewards: nagrody za stopień Brat i Mistrz, dopisywane do standingRewards (1812): 8 i 12 Punktów Systemu, Zielarze 30 i 40 ziół, Kowale 10 Krwawników i 5 Gwiezdnych odprysków, Łowcy 20 i 25 materiałów, Kupcy 10 000 i 20 000 złota. masters: opowieści czterech mistrzów, po 7 rozdziałów, jeden na stopień (1800 A, 2244–2248): scena (story), Próba (trial; fact to licznik z feats postaci, src/engine/brotherhood-tales.js) i dar w rozdziałach Brat i Mistrz (1812). chapterReputation: reputacja za kolejne rozdziały, od 25 do 300 pkt. fallbacks: Próba zastępcza w rozdziale, gdy postać nie ma jeszcze tego, co liczy jego Próba (np. Górnictwa przed 25. poziomem), żeby Próba zawsze liczyła to, co postać już może robić.",
     "standings": [
       { "id": "brother", "name": "Brat", "female": "Siostra", "points": 3000 },
       { "id": "master", "name": "Mistrz", "female": "Mistrzyni", "points": 6000 }
@@ -199,7 +199,71 @@
         "hunters": { "materials": [20, 25] },
         "merchants": { "gold": [10000, 20000] }
       }
-    }
+    },
+    "chapterReputation": [25, 50, 75, 100, 150, 200, 300],
+    "fallbacks": [
+      { "id": "f1", "fact": "huntMinutes", "count": 120, "text": "Spędź na wyprawach 2 godziny." },
+      { "id": "f2", "fact": "huntMinutes", "count": 120, "text": "Spędź na wyprawach 2 godziny." },
+      { "id": "f3", "fact": "huntMinutes", "count": 240, "text": "Spędź na wyprawach 4 godziny." },
+      { "id": "f4", "fact": "huntMinutes", "count": 240, "text": "Spędź na wyprawach 4 godziny." },
+      { "id": "f5", "fact": "huntMinutes", "count": 360, "text": "Spędź na wyprawach 6 godzin." },
+      { "id": "f6", "fact": "huntMinutes", "count": 600, "text": "Spędź na wyprawach 10 godzin." },
+      { "id": "f7", "fact": "huntMinutes", "count": 600, "text": "Spędź na wyprawach 10 godzin." }
+    ],
+    "masters": [
+      {
+        "id": "wiesna", "brotherhood": "herbalists", "name": "Wiesna", "title": "mistrzyni Zielarzy", "seat": "Ogród Zielarzy",
+        "description": "Zielarka po czterdziestce, z jasnym warkoczem i wiankiem z paproci.",
+        "chapters": [
+          { "id": "mint", "title": "Mięta czy melisa", "story": "Wiesna wysypuje na stół dwie garści liści i każe Ci wskazać miętę. Pomyłka jej nie dziwi, bo sama myliła je przez cały pierwszy rok nauki.", "trial": { "fact": "herbs", "count": 20, "text": "Zbierz 20 ziół." } },
+          { "id": "sickle", "title": "Sierp babki", "story": "Pokazuje mały brązowy sierp, który nosi u pasa. To sierp jej babki, która ścinała zioła tylko o świcie, bo wtedy, jak mówiła, mają najwięcej siły.", "trial": { "fact": "potions", "count": 5, "text": "Uwarz 5 mikstur." } },
+          { "id": "goats", "title": "Kozy sąsiada", "story": "Sąsiad przyprowadza dwie chore kozy, a Wiesna stawia je na nogi naparem z rumianku. Mówi, że kozy to najlepsi pacjenci, bo nie pytają, czy będzie gorzkie.", "trial": { "fact": "dishes", "count": 5, "text": "Ugotuj 5 potraw." } },
+          { "id": "kupala", "title": "Noc Kupały", "story": "Przy suszeniu ziół na strychu przyznaje, że jako dziewczyna znalazła w noc Kupały kwiat paproci. Nikt jej nie uwierzył, więc nigdy go nikomu nie pokazała, a wianek z paproci nosi na pamiątkę.", "trial": { "fact": "harvests", "count": 3, "text": "Zbierz plony w Rolnictwie 3 razy." } },
+          { "id": "zorka", "title": "Zorka", "story": "Do Ogrodu przychodzi Zorka, córka młynarza, i chce się uczyć. Wiesna oddaje Ci ją na kilka dni nauki, bo, jak mówi, najlepiej tłumaczy ten, kto niedawno sam zaczynał.", "trial": { "fact": "herbs", "count": 60, "text": "Zbierz 60 ziół." } },
+          { "id": "rue", "title": "Wianek z ruty", "story": "Wiesna wije Ci wianek z ruty, tak jak dawniej witano nowych w Bractwie, a Zorka niesie go przez cały Ogród.", "trial": { "fact": "potions", "count": 20, "text": "Uwarz 20 mikstur." }, "gift": { "id": "rue-wreath", "name": "Wianek z ruty", "text": "Odpoczynek między wyprawami jest o 15% krótszy." } },
+          { "id": "herbarium", "title": "Zielnik", "story": "Wiesna oddaje Ci zielnik z przepisami, które zbierała przez dwadzieścia lat. Między kartami leży zasuszony kwiat paproci z tamtej nocy. Mówi, że teraz Ty uczysz Zorkę, a ona wreszcie ma czas na swój ogród.", "trial": { "fact": "potions", "count": 30, "text": "Uwarz 30 mikstur." }, "gift": { "id": "herbarium", "name": "Zielnik Wiesny", "text": "Mikstury leczenia i many są o 15% mocniejsze." } }
+        ]
+      },
+      {
+        "id": "twardosz", "brotherhood": "smiths", "name": "Twardosz", "title": "mistrz Kowali", "seat": "Huta Kowali",
+        "description": "Łysy kowal z rudą brodą i blizną po piorunie, w czarnej skórzanej kamizelce.",
+        "chapters": [
+          { "id": "tongs", "title": "Obcęgi", "story": "Twardosz podaje Ci obcęgi z rozgrzanym prętem i patrzy, czy go upuścisz. Obcych nie wpuszcza dalej niż do progu Huty.", "trial": { "fact": "salvaged", "count": 10, "text": "Rozbierz 10 przedmiotów na Stole rozbiórki." } },
+          { "id": "beard", "title": "Broda", "story": "Śmieje się, że w Hucie nikt nie ma włosów na głowie, bo wszystko wypalają iskry. Brodę ocalił tylko dlatego, że co rano moczy ją w cebrze.", "trial": { "fact": "minerals", "count": 100, "text": "Wydobądź 100 rud i kamieni." } },
+          { "id": "scar", "title": "Blizna", "story": "Opowiada, jak piorun trafił w kowadło, przy którym kuł w czasie burzy. Przeżył, a od tamtej pory w burzę nawet nie rozpala paleniska.", "trial": { "fact": "made", "count": 2, "text": "Zrób 2 przedmioty w Warsztacie." } },
+          { "id": "lump", "title": "Gruda", "story": "Tam, gdzie trafił piorun, kowadło stopiło się w grudę żelaza. Twardosz trzyma ją pod ławą i mówi, że twardszego żelaza nie widział.", "trial": { "fact": "upgrades", "count": 5, "text": "Ulepsz przedmioty na Kowadle 5 razy." } },
+          { "id": "knife", "title": "Pierwszy nóż", "story": "Pokazuje krzywy nóż, który wykuł jako chłopiec. Ojciec kazał mu go nosić, dopóki nie wykuje lepszego, a Twardosz nosi go do dziś, choć lepszych wykuł setki.", "trial": { "fact": "jewels", "count": 5, "text": "Zrób 5 wyrobów w Szlifierni." } },
+          { "id": "hammer", "title": "Gromowy młot", "story": "Z grudy żelaza z pioruna kujecie razem młot. Twardosz oddaje go Tobie, bo, jak mówi, sam ma już dość piorunów na jedno życie.", "trial": { "fact": "made", "count": 10, "text": "Zrób 10 przedmiotów w Warsztacie." }, "gift": { "id": "thunder-hammer", "name": "Gromowy młot", "text": "Stół rozbiórki daje 10% więcej części." } },
+          { "id": "mark", "title": "Znak na kowadle", "story": "Twardosz wybija swój znak na Twoim kowadle, co robi się tylko mistrzom, a z resztek żelaza z pioruna kuje małe kowadło do Twojego Obozu.", "trial": { "fact": "upgrades", "count": 20, "text": "Ulepsz przedmioty na Kowadle 20 razy." }, "gift": { "id": "twardosz-mark", "name": "Znak Twardosza", "text": "Kowadło: +3 pkt proc. szansy na każde ulepszenie." } }
+        ]
+      },
+      {
+        "id": "jarogniew", "brotherhood": "hunters", "name": "Jarogniew", "title": "mistrz Łowców", "seat": "Strażnica Łowców",
+        "description": "Siwy łowca po sześćdziesiątce, w kapturze z rysiego futra, z rogiem tura na piersi.",
+        "chapters": [
+          { "id": "quiet", "title": "Cicho", "story": "Jarogniew każe Ci przejść przez Strażnicę tak, żeby nie skrzypnęła żadna deska. Za pierwszym razem skrzypi siedem.", "trial": { "fact": "monsters", "count": 30, "text": "Pokonaj 30 stworów." } },
+          { "id": "lynx", "title": "Ryś", "story": "Przez całą zimę tropił rysia, który pokazywał mu się tylko na chwilę i znikał. Futro nosi do dziś i mówi, że ten ryś nauczył go cierpliwości lepiej niż ojciec.", "trial": { "fact": "fish", "count": 10, "text": "Złów 10 ryb." } },
+          { "id": "aurochs", "title": "Róg tura", "story": "Róg na jego piersi to róg tura, którego upolował jeszcze jego dziadek. Jarogniew dmie w niego raz w roku, gdy łowcy wracają z jesiennych łowów.", "trial": { "fact": "wanted", "count": 2, "text": "Pokonaj 2 poszukiwanych z listów gończych." } },
+          { "id": "tracks", "title": "Tropy", "story": "Na skraju lasu uczy Cię czytać tropy: lis stawia łapy w jednej linii, a pies szeroko. Mówi, że kto umie czytać ślady, ten nie zabłądzi.", "trial": { "fact": "huntMinutes", "count": 600, "text": "Spędź na wyprawach 10 godzin." } },
+          { "id": "night", "title": "Pusta noc", "story": "Zabiera Cię na nocną zasiadkę. Do świtu nic nie przychodzi, a Jarogniew i tak mówi, że to była dobra noc, bo las był spokojny.", "trial": { "fact": "rare", "count": 3, "text": "Pokonaj 3 elity albo czempionów." } },
+          { "id": "claw", "title": "Rysi pazur", "story": "Odcina pazur z rysiego futra i wiesza Ci go na rzemieniu. Od dziś, jak mówi, ryś pilnuje także Ciebie.", "trial": { "fact": "monsters", "count": 300, "text": "Pokonaj 300 stworów." }, "gift": { "id": "lynx-claw", "name": "Rysi pazur", "text": "Za poszukiwanych z listów gończych zgarniesz 25% więcej złota i Punktów Czasu." } },
+          { "id": "horn", "title": "Róg", "story": "Oddaje Ci róg tura. W tym roku to Ty zadmiesz na powrót łowców z jesiennych łowów.", "trial": { "fact": "wanted", "count": 10, "text": "Pokonaj 10 poszukiwanych z listów gończych." }, "gift": { "id": "jarogniew-horn", "name": "Róg Jarogniewa", "text": "Nagrody za Postrach Krainy są o 15% większe." } }
+        ]
+      },
+      {
+        "id": "sobieslawa", "brotherhood": "merchants", "name": "Sobiesława", "title": "mistrzyni Kompanii", "seat": "Faktoria Kompanii",
+        "description": "Kupcowa po pięćdziesiątce, w czerwonym kaftanie i bursztynach.",
+        "chapters": [
+          { "id": "goods", "title": "Cudzy towar", "story": "Sobiesława stawia przed Tobą bursztynową wagę. W Kompanii każdy zaczyna od ważenia cudzego towaru, a do własnego dochodzi dopiero po roku.", "trial": { "fact": "orders", "count": 2, "text": "Wykonaj 2 zlecenia z Tablicy." } },
+          { "id": "amber", "title": "Mucha w bursztynie", "story": "Pokazuje bursztyn, w którym siedzi mucha. To jej pierwszy zarobek: jako dziewczyna kupiła go od rybaka za grosz, bo ten myślał, że to zwykły kamień.", "trial": { "fact": "sales", "count": 1000, "text": "Sprzedaj towar w Osadzie za 1000 złota." } },
+          { "id": "fog", "title": "Mgła", "story": "Opowiada, jak jej pierwsza karawana zgubiła drogę we mgle i dotarła na jarmark trzy dni po czasie. Towar i tak sprzedała, bo inni kupcy zdążyli już wyjechać.", "trial": { "fact": "listings", "count": 3, "text": "Wystaw 3 oferty na Targowisku." } },
+          { "id": "candle", "title": "Jedna świeca", "story": "Rachunki Kompanii prowadzi sama, wieczorami, przy jednej świecy. Mówi, że świeca to najtańszy strażnik, bo przy niej nikt nie dopisze sobie złota.", "trial": { "fact": "sales", "count": 5000, "text": "Sprzedaj towar w Osadzie za 5000 złota." } },
+          { "id": "supper", "title": "Kolacja", "story": "Na kolacji z kupcami z nizin sadza Cię obok siebie i przedstawia jako wspólnika Kompanii, choć w księgach jeszcze Cię nie ma.", "trial": { "fact": "orders", "count": 5, "text": "Wykonaj 5 zleceń z Tablicy." } },
+          { "id": "seal", "title": "Pieczęć", "story": "Daje Ci bursztynową pieczęć Kompanii. Od dziś Twoja pieczęć na umowie znaczy tyle co jej.", "trial": { "fact": "gold", "count": 20000, "text": "Zarób na wyprawach 20 000 złota." }, "gift": { "id": "amber-seal", "name": "Bursztynowa pieczęć", "text": "Skup złomu płaci 10% więcej." } },
+          { "id": "partner", "title": "Wspólnik", "story": "Wpisuje Cię do ksiąg Kompanii jako wspólnika, a towar z Twoich wypraw jedzie od dziś jej szlakiem. Na pamiątkę oddaje Ci swoją bursztynową wagę, bo wspólnik waży już sam.", "trial": { "fact": "orders", "count": 15, "text": "Wykonaj 15 zleceń z Tablicy." }, "gift": { "id": "sobieslawa-route", "name": "Szlak Sobiesławy", "text": "Z wypraw zgarniesz 5% więcej złota." } }
+        ]
+      }
+    ]
   },
   "standingRewards": {
     "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” w panelu „Akceptacja Bractw”. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk materiału najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (tannery.sell.topRarity, od #262: src/engine/tannery.js, tanneryRarest; do #295 po 2, 2, 4 i 5 sztuk każdego z 3 rodzajów materiałów stworów, od #295 tyle samo sztuk razem: 6, 6, 12 i 15, a od 0.7.79, gdy Wszebor sprzedaje epickie materiały już od stopnia Zaufany (#378), 6, 6, 6 i 15, żeby upominek na Zaufanym był wart tyle co w innych Bractwach); parts to części Warsztatu; gold to złoto.",
