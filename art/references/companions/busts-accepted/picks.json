@@ -728,5 +728,25 @@
   "stage": 4,
   "source": "companion-archer-female-celestial-archer-20261219T1159-196620782-1.png",
   "accepted": "2811, version 1 (19.12.2026)"
+ },
+ "mage-female-frost-monarch": {
+  "stage": 3,
+  "source": "companion-mage-female-frost-monarch-20261219T1232-114334879-2.png",
+  "accepted": "2821, version 2 (19.12.2026)"
+ },
+ "cleric-female-prophet": {
+  "stage": 3,
+  "source": "companion-cleric-female-prophet-20261219T1232-841965636-1.png",
+  "accepted": "2822, version 1 (19.12.2026)"
+ },
+ "mage-female-frost-god": {
+  "stage": 4,
+  "source": "companion-mage-female-frost-god-20261219T1232-1055247609-1.png",
+  "accepted": "2823, version 1 (19.12.2026)"
+ },
+ "cleric-female-seer": {
+  "stage": 4,
+  "source": "companion-cleric-female-seer-20261219T1232-1648312660-0.png",
+  "accepted": "2824, version 1 (19.12.2026)"
  }
 }
