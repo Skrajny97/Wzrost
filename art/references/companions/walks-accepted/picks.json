@@ -563,5 +563,305 @@
   "run": 50489923558,
   "version": "1",
   "review": 2877
+ },
+ "warrior-male-colossus": {
+  "draft": "companion-warrior-male-colossus-20261219T1319-1621135231",
+  "run": 50491460941,
+  "version": "1",
+  "review": 2888
+ },
+ "warrior-female-colossus": {
+  "draft": "companion-warrior-female-colossus-20261219T1342-1224233462",
+  "run": 50494420996,
+  "version": "1",
+  "review": 2889
+ },
+ "warrior-female-gods-champion": {
+  "draft": "companion-warrior-female-gods-champion-20261219T1342-1981056279",
+  "run": 50494420996,
+  "version": "2",
+  "review": 2890
+ },
+ "warrior-male-unstoppable": {
+  "draft": "companion-warrior-male-unstoppable-20261219T1319-1165759712",
+  "run": 50491460941,
+  "version": "1",
+  "review": 2891
+ },
+ "warrior-female-unstoppable": {
+  "draft": "companion-warrior-female-unstoppable-20261219T1319-1962303447",
+  "run": 50491460941,
+  "version": "2",
+  "review": 2892
+ },
+ "archer-male-bow-master": {
+  "draft": "companion-archer-male-bow-master-20261219T1319-1474294225",
+  "run": 50491460941,
+  "version": "1",
+  "review": 2893
+ },
+ "archer-male-perun-chosen": {
+  "draft": "companion-archer-male-perun-chosen-20261219T1319-1250309488",
+  "run": 50491460941,
+  "version": "1",
+  "review": 2894
+ },
+ "archer-female-perun-chosen": {
+  "draft": "companion-archer-female-perun-chosen-20261219T1342-945722445",
+  "run": 50494420996,
+  "version": "2",
+  "review": 2895
+ },
+ "archer-male-wild-lord": {
+  "draft": "companion-archer-male-wild-lord-20261219T1319-1137753485",
+  "run": 50491460941,
+  "version": "1",
+  "review": 2896
+ },
+ "archer-female-beast-lord": {
+  "draft": "companion-archer-female-beast-lord-20261219T1342-1049960306",
+  "run": 50494420996,
+  "version": "1",
+  "review": 2897
+ },
+ "archer-male-celestial-archer": {
+  "draft": "companion-archer-male-celestial-archer-20261219T1328-1020664568",
+  "run": 50492363744,
+  "version": "1",
+  "review": 2898
+ },
+ "archer-male-thunderer": {
+  "draft": "companion-archer-male-thunderer-20261219T1406-1866973556",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2899
+ },
+ "archer-female-hunt-god": {
+  "draft": "companion-archer-female-hunt-god-20261219T1319-1781067971",
+  "run": 50491460941,
+  "version": "1",
+  "review": 2900
+ },
+ "mage-female-frost-monarch": {
+  "draft": "companion-mage-female-frost-monarch-20261219T1342-653770504",
+  "run": 50494420996,
+  "version": "2",
+  "review": 2901
+ },
+ "mage-female-frost-god": {
+  "draft": "companion-mage-female-frost-god-20261219T1342-1190805426",
+  "run": 50494420996,
+  "version": "1",
+  "review": 2902
+ },
+ "mage-male-demiurge": {
+  "draft": "companion-mage-male-demiurge-20261219T1406-1523922326",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2903
+ },
+ "cleric-male-prophet": {
+  "draft": "companion-cleric-male-prophet-20261219T1406-1077049687",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2904
+ },
+ "cleric-female-prophet": {
+  "draft": "companion-cleric-female-prophet-20261219T1406-1333182207",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2905
+ },
+ "cleric-female-saint": {
+  "draft": "companion-cleric-female-saint-20261219T1406-1772087091",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2906
+ },
+ "cleric-male-archangel": {
+  "draft": "companion-cleric-male-archangel-20261219T1406-1185166354",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2907
+ },
+ "cleric-female-seer": {
+  "draft": "companion-cleric-female-seer-20261219T1342-912304819",
+  "run": 50494420996,
+  "version": "2",
+  "review": 2908
+ },
+ "cleric-female-all-seeing": {
+  "draft": "companion-cleric-female-all-seeing-20261219T1406-203027582",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2909
+ },
+ "cleric-male-heaven-sword": {
+  "draft": "companion-cleric-male-heaven-sword-20261219T1406-1338701168",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2910
+ },
+ "cleric-male-seraph": {
+  "draft": "companion-cleric-male-seraph-20261219T1342-1503292920",
+  "run": 50494420996,
+  "version": "2",
+  "review": 2911
+ },
+ "cleric-female-seraph": {
+  "draft": "companion-cleric-female-seraph-20261219T1406-448504492",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2912
+ },
+ "shadow-male-godslayer": {
+  "draft": "companion-shadow-male-godslayer-20261219T1319-1443150079",
+  "run": 50491460941,
+  "version": "1",
+  "review": 2913
+ },
+ "shadow-male-lich": {
+  "draft": "companion-shadow-male-lich-20261219T1406-1141498572",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2914
+ },
+ "shadow-female-dark-prince": {
+  "draft": "companion-shadow-female-dark-prince-20261219T1342-1600005121",
+  "run": 50494420996,
+  "version": "1",
+  "review": 2915
+ },
+ "shadow-male-navia-king": {
+  "draft": "companion-shadow-male-navia-king-20261219T1319-1646827889",
+  "run": 50491460941,
+  "version": "1",
+  "review": 2916
+ },
+ "shadow-female-navia-king": {
+  "draft": "companion-shadow-female-navia-king-20261219T1319-220072619",
+  "run": 50491460941,
+  "version": "2",
+  "review": 2917
+ },
+ "shadow-male-dark-king": {
+  "draft": "companion-shadow-male-dark-king-20261219T1406-251227773",
+  "run": 50496655589,
+  "version": "1",
+  "review": 2918
+ },
+ "archer-female-celestial-archer": {
+  "draft": "companion-archer-female-celestial-archer-20261219T1441-1919589613",
+  "run": 50500119921,
+  "version": "2",
+  "review": 2929
+ },
+ "archer-female-thunderer": {
+  "draft": "companion-archer-female-thunderer-20261219T1443-1397436051",
+  "run": 50500400574,
+  "version": "1",
+  "review": 2930
+ },
+ "archer-male-perun-son": {
+  "draft": "companion-archer-male-perun-son-20261219T1443-1399783376",
+  "run": 50500400574,
+  "version": "1",
+  "review": 2931
+ },
+ "mage-female-elemental-avatar": {
+  "draft": "companion-mage-female-elemental-avatar-20261219T1441-1025713455",
+  "run": 50500119921,
+  "version": "1",
+  "review": 2932
+ },
+ "mage-male-elder-druid": {
+  "draft": "companion-mage-male-elder-druid-20261219T1441-633944197",
+  "run": 50500119921,
+  "version": "2",
+  "review": 2933
+ },
+ "mage-female-primordial": {
+  "draft": "companion-mage-female-primordial-20261219T1443-1079410476",
+  "run": 50500400574,
+  "version": "1",
+  "review": 2934
+ },
+ "mage-female-demiurge": {
+  "draft": "companion-mage-female-demiurge-20261219T1443-1007780456",
+  "run": 50500400574,
+  "version": "1",
+  "review": 2935
+ },
+ "cleric-male-saint": {
+  "draft": "companion-cleric-male-saint-20261219T1443-1981479250",
+  "run": 50500400574,
+  "version": "1",
+  "review": 2936
+ },
+ "cleric-male-heaven-avenger": {
+  "draft": "companion-cleric-male-heaven-avenger-20261219T1443-1931249559",
+  "run": 50500400574,
+  "version": "2",
+  "review": 2937
+ },
+ "cleric-female-heaven-avenger": {
+  "draft": "companion-cleric-female-heaven-avenger-20261219T1443-794540033",
+  "run": 50500400574,
+  "version": "2",
+  "review": 2938
+ },
+ "cleric-male-all-seeing": {
+  "draft": "companion-cleric-male-all-seeing-20261219T1443-2105471683",
+  "run": 50500400574,
+  "version": "1",
+  "review": 2939
+ },
+ "cleric-female-heaven-sword": {
+  "draft": "companion-cleric-female-heaven-sword-20261219T1441-473107578",
+  "run": 50500119921,
+  "version": "1",
+  "review": 2940
+ },
+ "warrior-male-immortal": {
+  "draft": "companion-warrior-male-immortal-20261219T1448-1874796302",
+  "run": 50500821502,
+  "version": "2",
+  "review": 2941
+ },
+ "warrior-female-immortal": {
+  "draft": "companion-warrior-female-immortal-20261219T1448-972718696",
+  "run": 50500821502,
+  "version": "2",
+  "review": 2942
+ },
+ "mage-male-elemental-avatar": {
+  "draft": "companion-mage-male-elemental-avatar-20261219T1448-1706332139",
+  "run": 50500821502,
+  "version": "2",
+  "review": 2943
+ },
+ "mage-male-primordial": {
+  "draft": "companion-mage-male-primordial-20261219T1448-212938950",
+  "run": 50500821502,
+  "version": "2",
+  "review": 2944
+ },
+ "shadow-male-soul-reaper": {
+  "draft": "companion-shadow-male-soul-reaper-20261219T1448-1605584439",
+  "run": 50500821502,
+  "version": "1",
+  "review": 2945
+ },
+ "shadow-female-soul-reaper": {
+  "draft": "companion-shadow-female-soul-reaper-20261219T1448-504590693",
+  "run": 50500821502,
+  "version": "2",
+  "review": 2946
+ },
+ "shadow-female-dark-king": {
+  "draft": "companion-shadow-female-dark-king-20261219T1448-1349607549",
+  "run": 50500821502,
+  "version": "1",
+  "review": 2947
  }
 }

@@ -79,9 +79,9 @@
  },
  "archer-male-perun-son": {
   "stage": 5,
-  "draft": "rider-companion-archer-male-perun-son-20261219T0931-1608300199",
-  "draftVersion": 4,
-  "accepted": "2680, version 2 (19.12.2026)"
+  "draft": "rider-companion-archer-male-perun-son-20261219T1413-309000141",
+  "draftVersion": 2,
+  "accepted": "2884 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "archer-male-star-lord": {
   "stage": 5,
@@ -145,9 +145,9 @@
  },
  "cleric-male-all-seeing": {
   "stage": 5,
-  "draft": "rider-companion-cleric-male-all-seeing-20261219T0613-1718101427",
-  "draftVersion": 1,
-  "accepted": "2601, version 1 (19.12.2026)"
+  "draft": "rider-companion-cleric-male-all-seeing-20261219T1413-1405932504",
+  "draftVersion": 2,
+  "accepted": "2885, version 1 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "cleric-male-archangel": {
   "stage": 4,
@@ -170,9 +170,9 @@
  },
  "cleric-male-heaven-avenger": {
   "stage": 4,
-  "draft": "rider-companion-cleric-male-heaven-avenger-20261219T0613-727717823",
-  "draftVersion": 3,
-  "accepted": "2587, version 2 (19.12.2026)"
+  "draft": "rider-companion-cleric-male-heaven-avenger-20261219T1433-794274849",
+  "draftVersion": 0,
+  "accepted": "2923, version 1 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "cleric-male-heaven-sword": {
   "stage": 5,
@@ -195,9 +195,9 @@
  },
  "cleric-male-saint": {
   "stage": 3,
-  "draft": "rider-companion-cleric-male-saint-20261219T0613-132958147",
-  "draftVersion": 1,
-  "accepted": "2576, version 1 (19.12.2026)"
+  "draft": "rider-companion-cleric-male-saint-20261219T1433-2124552712",
+  "draftVersion": 0,
+  "accepted": "2925, version 1 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "mage-female-arcanist": {
   "stage": 1,
@@ -276,9 +276,9 @@
  },
  "mage-male-primordial": {
   "stage": 4,
-  "draft": "rider-companion-mage-male-primordial-20261219T0613-164330431",
-  "draftVersion": 1,
-  "accepted": "2584, version 1 (19.12.2026)"
+  "draft": "rider-companion-mage-male-primordial-20261219T1433-101292413",
+  "draftVersion": 2,
+  "accepted": "2922, version 1 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "mage-male-wilds-father": {
   "stage": 5,
@@ -402,9 +402,9 @@
  },
  "shadow-male-soul-reaper": {
   "stage": 4,
-  "draft": "rider-companion-shadow-male-soul-reaper-20261219T0613-1002006159",
+  "draft": "rider-companion-shadow-male-soul-reaper-20261219T1433-1008415446",
   "draftVersion": 1,
-  "accepted": "2588, version 1 (19.12.2026)"
+  "accepted": "2927, version 1 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "warrior-female-arena-champion": {
   "stage": 2,
@@ -486,9 +486,9 @@
  },
  "warrior-male-immortal": {
   "stage": 4,
-  "draft": "rider-companion-warrior-male-immortal-20261219T0931-2147155660",
-  "draftVersion": 2,
-  "accepted": "2686, version 1 (19.12.2026), the eye and the brow drawn by hand"
+  "draft": "rider-companion-warrior-male-immortal-20261219T1433-674878584",
+  "draftVersion": 3,
+  "accepted": "2919, version 2 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "warrior-male-ravager": {
   "stage": 4,
@@ -609,9 +609,9 @@
  },
  "warrior-female-immortal": {
   "stage": 4,
-  "draft": "rider6-companion-warrior-female-immortal-20261219T1016-565967793",
-  "draftVersion": 1,
-  "accepted": "2756, version 1 (19.12.2026)"
+  "draft": "rider-companion-warrior-female-immortal-20261219T1433-770251684",
+  "draftVersion": 3,
+  "accepted": "2920, version 2 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "warrior-female-titan": {
   "stage": 4,
@@ -627,15 +627,15 @@
  },
  "archer-female-thunderer": {
   "stage": 4,
-  "draft": "rider6-companion-archer-female-thunderer-20261219T1016-263835252",
-  "draftVersion": 0,
-  "accepted": "2759, version 1 (19.12.2026)"
+  "draft": "rider-companion-archer-female-thunderer-20261219T1433-1827892729",
+  "draftVersion": 2,
+  "accepted": "2921, version 2 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "mage-female-primordial": {
   "stage": 4,
-  "draft": "rider6-companion-mage-female-primordial-20261219T1016-761254752",
-  "draftVersion": 0,
-  "accepted": "2761, version 1 (19.12.2026)"
+  "draft": "rider-companion-mage-female-primordial-20261219T1413-97798903",
+  "draftVersion": 2,
+  "accepted": "2887, version 2 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "mage-female-elder-druid": {
   "stage": 4,
@@ -645,15 +645,15 @@
  },
  "cleric-female-heaven-avenger": {
   "stage": 4,
-  "draft": "rider6-companion-cleric-female-heaven-avenger-20261219T1016-1709822088",
+  "draft": "rider-companion-cleric-female-heaven-avenger-20261219T1433-584132055",
   "draftVersion": 3,
-  "accepted": "2764, version 2 (19.12.2026)"
+  "accepted": "2924, version 2 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "shadow-female-soul-reaper": {
   "stage": 4,
-  "draft": "rider6-companion-shadow-female-soul-reaper-20261219T1016-483850333",
+  "draft": "rider-companion-shadow-female-soul-reaper-20261219T1433-1470035458",
   "draftVersion": 0,
-  "accepted": "2765, version 1 (19.12.2026)"
+  "accepted": "2928, version 1 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "shadow-female-navia-king": {
   "stage": 4,
@@ -693,9 +693,9 @@
  },
  "mage-female-demiurge": {
   "stage": 5,
-  "draft": "rider6-companion-mage-female-demiurge-20261219T1016-1625863925",
-  "draftVersion": 0,
-  "accepted": "2774, version 1 (19.12.2026)"
+  "draft": "rider-companion-mage-female-demiurge-20261219T1413-213068076",
+  "draftVersion": 2,
+  "accepted": "2886, version 2 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "mage-female-winter-incarnate": {
   "stage": 5,
@@ -737,9 +737,9 @@
  },
  "shadow-female-dark-king": {
   "stage": 5,
-  "draft": "rider6-companion-shadow-female-dark-king-20261219T1016-1894518518",
+  "draft": "rider-companion-shadow-female-dark-king-20261219T1433-1409096467",
   "draftVersion": 0,
-  "accepted": "2782, version 1 (19.12.2026)"
+  "accepted": "2926, version 1 (19.12.2026), drawn anew without the halo, ring, orbs or soul fire of the earlier rider"
  },
  "cleric-male-seraph": {
   "stage": 5,
