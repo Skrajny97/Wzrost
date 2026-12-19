@@ -1,0 +1,23 @@
+{
+  "id": "companion-archer-male-celestial-archer",
+  "tool": "pixellab generate-image-v2",
+  "description": "a lean slavic man hunter for hire in his thirties, short messy brown hair, a weathered face with stubble and a scar across one eyebrow, now a celestial archer: large white feathered wings on his back, a silver circlet, gleaming white and silver armour with gold trim, a long midnight blue cloak full of tiny glowing stars, a quiver of arrows made of light, the whole headdress inside the picture, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, his shoulders fill the whole bottom of the picture from the left edge to the right edge, facing the viewer, three-quarter view, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/archer-male.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, beard, skin tone and build; dress him in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/archer-male-celestial-archer.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as he wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080701679415173
+  },
+  "images": 4
+}

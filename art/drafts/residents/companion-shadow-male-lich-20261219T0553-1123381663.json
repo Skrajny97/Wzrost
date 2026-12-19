@@ -1,0 +1,23 @@
+{
+  "id": "companion-shadow-male-lich",
+  "tool": "pixellab generate-image-v2",
+  "description": "a wiry young slavic man for hire, messy black hair, a thin moustache, quick dark eyes, now a lich lord: a spiked black crown, a tall black robe with glowing green runes and a high spiked collar, bone ornaments on the shoulders, a green ghostly glow around him, the whole headdress inside the picture, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, his shoulders fill the whole bottom of the picture from the left edge to the right edge, facing the viewer, three-quarter view, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/shadow-male.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, beard, skin tone and build; dress him in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/shadow-male-lich.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as he wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08070821981959873
+  },
+  "images": 4
+}
