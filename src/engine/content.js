@@ -220,6 +220,12 @@ export function buildContent(raw) {
     ),
     parts: raw.materials.parts,
     partsById: byId(raw.materials.parts),
+    // Each creature's trophy (#343): the icon and name of its own material
+    // of before #295, in the Encyklopedia's tab Trofea (trophies.js), by
+    // creature. The server keeps them only with the Bractwa module.
+    trophies: raw.trophies?.trophies ?? [],
+    trophyByMonster: lookup((raw.trophies?.trophies ?? []).map((/** @type {Entry} */ trophy) => [trophy.monster, trophy])),
+    trophyTexts: raw.trophies?.texts ?? {},
     partsByRarity: lookup(raw.materials.parts.map((/** @type {Entry} */ part) => [part.rarity, part])),
     appearances: raw.appearances ?? [],
     appearancesById: byId(raw.appearances ?? []),

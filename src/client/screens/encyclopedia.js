@@ -10,9 +10,11 @@
 // (CARDS) the last tab, "Karty", is the cards collected (card-collection.js
 // in the engine): the count and its bonus, then every land's cards, a card
 // not found yet as its creature's shadow. An item's sheet leads to its
-// pattern in the Warsztat or the Szlifiernia, or says when it opens.
+// pattern in the Warsztat or the Szlifiernia, or says when it opens. The
+// trophies (#343, trophies.js in the engine) hang by land as in the
+// Bestiariusz, each in the picture of its creature's old material.
 
-import { herbSprite, itemSprite, materialSprite, mineralSprite, potionSprite } from '../art.js';
+import { herbSprite, itemSprite, materialSprite, mineralSprite, potionSprite, trophySprite } from '../art.js';
 import { bestiaryReady, placeReady } from '../bestiary.js';
 import { cardFace } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
@@ -67,6 +69,7 @@ const COUNTS = {
   materials: (count) => countOf(count, 'materiał', 'materiały', 'materiałów'),
   parts: (count) => countOf(count, 'część', 'części', 'części'),
   minerals: (count) => countOf(count, 'minerał', 'minerały', 'minerałów'),
+  trophies: (count) => countOf(count, 'trofeum', 'trofea', 'trofeów'),
 };
 
 // The picture of an entry, by tab.
@@ -77,6 +80,7 @@ const ART = {
   materials: (entry) => materialIcon(entry.id, 28),
   parts: (entry) => materialSprite(entry.id) ?? icon('hammer', { size: 28 }),
   minerals: (entry) => mineralSprite(entry.id) ?? icon('ore', { size: 28 }),
+  trophies: (entry) => trophySprite(entry.id),
 };
 
 export function mountEncyclopedia(container, { params }) {
@@ -117,7 +121,7 @@ export function mountEncyclopedia(container, { params }) {
     return new Set(
       [
         ready(book.items.tiers.flatMap((tier) => tier.sets)) && 'items',
-        ...['potions', 'herbs', 'materials', 'parts', 'minerals'].filter((kind) => book[kind] && ready(book[kind].chests)),
+        ...['potions', 'herbs', 'materials', 'parts', 'minerals', 'trophies'].filter((kind) => book[kind] && ready(book[kind].chests)),
         bestiaryReady(state.character, state.content) > 0 && 'bestiary',
       ].filter(Boolean),
     );
@@ -125,8 +129,10 @@ export function mountEncyclopedia(container, { params }) {
 
   function renderTabs() {
     const ready = readyTabs();
-    // With the cards' tab, eight: three, three and two (styles.css).
+    // Eight tabs: three, three and two; nine, with the cards' and the
+    // trophies' (#343): three rows of three (styles.css).
     tabs.classList.toggle('encyclopedia-tabs--eight', book.tabs.length === 8);
+    tabs.classList.toggle('encyclopedia-tabs--nine', book.tabs.length === 9);
     fill(
       tabs,
       book.tabs.map((each) =>
@@ -159,6 +165,7 @@ export function mountEncyclopedia(container, { params }) {
       materials: () => flatTab('materials'),
       parts: () => flatTab('parts'),
       minerals: () => tieredTab('minerals', true),
+      trophies: trophiesTab,
       cards: cardsTab,
     };
     fill(body, (views[tab] ?? itemsTab)());
@@ -254,7 +261,12 @@ export function mountEncyclopedia(container, { params }) {
         'ul',
         { class: 'encyclopedia-count-list' },
         chests.map((entry) =>
-          h('li', { class: 'encyclopedia-count' }, chestButton(entry, t('Odkryj {count}', { count: COUNTS[kind](entry.need) })), h('span', { class: 'muted', text: COUNTS[kind](entry.need) })),
+          h(
+            'li',
+            { class: 'encyclopedia-count' },
+            chestButton(entry, kind === 'trophies' ? t('Zdobądź {count}', { count: COUNTS[kind](entry.need) }) : t('Odkryj {count}', { count: COUNTS[kind](entry.need) })),
+            h('span', { class: 'muted', text: COUNTS[kind](entry.need) }),
+          ),
         ),
       ),
     );
@@ -384,6 +396,35 @@ export function mountEncyclopedia(container, { params }) {
         ),
       );
     });
+  }
+
+  // The creatures' trophies (#343, trophies.js in the engine): how many
+  // are won and how a trophy comes, the chests of the count, then every
+  // land's trophies in the order of its Bestiariusz, each won one in its
+  // picture and the colour of its creature's rarity, each other one its
+  // shadow, a tap showing its sheet. The land of the character's level
+  // starts unfolded.
+  function trophiesTab() {
+    const part = book.trophies;
+    if (!part) return itemsTab();
+    const { level } = state.character;
+    return [
+      h('p', { class: 'encyclopedia-summary' }, h('strong', { text: part.summary })),
+      part.how.map((line) => h('p', { class: 'muted', text: line })),
+      countChests('trophies', part.chests),
+      part.lands.map((land) =>
+        foldable(
+          `trophies:${land.id}`,
+          level >= land.minLevel && level <= land.maxLevel,
+          'card encyclopedia-land',
+          [
+            h('h2', { class: 'card-title' }, land.name, h('span', { class: 'muted', text: ` · ${t('poz. {min}–{max}', { min: land.minLevel, max: land.maxLevel })}` })),
+            h('span', { class: 'encyclopedia-fold-count', text: land.count }),
+          ],
+          h('ul', { class: 'bag-grid' }, land.trophies.map((trophy) => tile('trophies', trophy, trophy.found ? rarityColor(trophy.rarity) : null))),
+        ),
+      ),
+    ];
   }
 
   // Talia Systemu's cards (cards.js, card-collection.js in the engine): the

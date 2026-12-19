@@ -425,6 +425,22 @@
         "name": "Exchange Contract",
         "text": "You can trade parts for materials of the same rarity, 3 parts for 1 material, in any amount."
       }
+    },
+    "trophies": {
+      "encyclopediaTab": {
+        "name": "Trophies"
+      },
+      "hall": {
+        "description": "Heads, hides and fangs on the walls of a long hall. Every trophy of yours in the Encyclopedia raises your damage against its creature.",
+        "brief": "Every trophy you win raises your damage against its creature.",
+        "effect": "Damage +{value} against every creature whose trophy you have"
+      },
+      "wantedTexts": {
+        "footer": "For defeating the wanted one, the headman pays a reward: gold, Time Points and reputation with the Brotherhood of Hunters. A creature leaves its trophy, which goes to the Encyclopedia, and a material of the same rarity as itself. An outlaw leaves rare loot. One poster at a time, new posters every day.",
+        "trophy": [
+          "For the wanted poster: {material}."
+        ]
+      }
     }
   },
   "orders": {

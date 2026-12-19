@@ -283,7 +283,21 @@
       { "id": "order", "standing": 2, "name": "Kontrakt na zamówienie", "text": "Kompania sprowadzi Ci dowolną ilość zioła, materiału, części, rudy albo kamienia, które ktoś sprzedał na Targowisku w ostatnich 30 dniach, po średniej cenie z tych 30 dni plus 50%. Drożej niż na Targowisku, ale od ręki.", "value": 0.5 },
       { "id": "caravan", "standing": 3, "name": "Kontrakt karawanowy", "text": "Z każdej wyprawy zgarniesz 5% więcej złota.", "value": 0.05 },
       { "id": "exchange", "standing": 4, "name": "Kontrakt wymienny", "text": "Wymienisz części na materiały tej samej rzadkości, 3 części za 1 materiał, w dowolnej ilości.", "value": 3 }
-    ]
+    ],
+    "trophies": {
+      "$comment": "Trofea stworów (#343, data/trophies.json) wchodzą razem z modułem: zakładka Trofea w Encyklopedii z jej skrzyniami (encyclopediaTab, milestones), Sala trofeów z premią 1871 A (hall: opis, krótki opis i tekst premii w miejsce dzisiejszych z data/buildings.json) i słowa listów gończych o nich (wantedTexts w miejsce tych z wanted.texts: materiał za list to już nie trofeum). Bez modułu wszystko zostaje jak przed nim.",
+      "encyclopediaTab": { "id": "trophies", "name": "Trofea" },
+      "milestones": [10, 25, 50, 100, 150, 200, 275, 360],
+      "hall": {
+        "description": "Łby, skóry i kły na ścianach długiej sali. Każde Twoje trofeum z Encyklopedii zwiększa obrażenia przeciw swojemu stworowi.",
+        "brief": "Każde zdobyte trofeum zwiększa obrażenia przeciw swojemu stworowi.",
+        "effect": "Obrażenia +{value} przeciw każdemu stworowi, którego trofeum masz"
+      },
+      "wantedTexts": {
+        "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto, Punkty Czasu i reputacja Bractwa Łowców. Stwór zostawia swoje trofeum, które trafia do Encyklopedii, i materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Jeden list naraz, nowe listy co dzień.",
+        "trophy": ["Za list gończy: {material}."]
+      }
+    }
   },
   "standingRewards": {
     "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” w panelu „Akceptacja Bractw”. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk materiału najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (tannery.sell.topRarity, od #262: src/engine/tannery.js, tanneryRarest; do #295 po 2, 2, 4 i 5 sztuk każdego z 3 rodzajów materiałów stworów, od #295 tyle samo sztuk razem: 6, 6, 12 i 15, a od 0.7.79, gdy Wszebor sprzedaje epickie materiały już od stopnia Zaufany (#378), 6, 6, 6 i 15, żeby upominek na Zaufanym był wart tyle co w innych Bractwach); parts to części Warsztatu; gold to złoto.",

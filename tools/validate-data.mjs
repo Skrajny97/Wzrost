@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -342,6 +342,19 @@ function checkReferences(data) {
   }
   for (const part of parts) {
     if (!rarities.has(part.rarity)) errors.push(`materials.json: część ${part.id} ma nieznaną rzadkość "${part.rarity}"`);
+  }
+  // Every creature has one trophy (#343), with the icon of its old material.
+  const { trophies } = data.trophies;
+  uniqueIds(errors, 'trophies', trophies);
+  for (const trophy of trophies) {
+    if (!monsters.has(trophy.monster)) errors.push(`trophies.json: ${trophy.id} ma nieznanego stwora "${trophy.monster}"`);
+    const icon = new URL(`art/materials/${trophy.id}.png`, CLIENT_DIR);
+    if (!existsSync(icon)) errors.push(`trophies.json: ${trophy.id} nie ma ikony w src/client/art/materials/`);
+    else if (readFileSync(icon).readUInt32BE(16) !== 32 || readFileSync(icon).readUInt32BE(20) !== 32) errors.push(`trophies.json: ikona ${trophy.id} nie ma 32 × 32 px`);
+  }
+  for (const monster of data.monsters) {
+    const count = trophies.filter((trophy) => trophy.monster === monster.id).length;
+    if (count !== 1) errors.push(`trophies.json: stwór ${monster.id} ma ${count} trofeów zamiast jednego`);
   }
 
   const basesById = new Map(data['item-bases'].map((base) => [base.id, base]));
@@ -1904,12 +1917,16 @@ function checkEncyclopedia(data) {
     materials: data.rarities.length,
     parts: data.materials.parts.length,
     minerals: data.professions.minerals.length,
+    // The creatures' trophies (#343), whose tab the Bractwa module adds.
+    trophies: data.trophies.trophies.length,
   };
-  for (const [tab, counts] of Object.entries(milestones)) {
+  const module = data.settlement.brotherhoodsModule?.trophies;
+  for (const [tab, counts] of Object.entries({ ...milestones, ...(module && { trophies: module.milestones }) })) {
+    const file = tab === 'trophies' ? 'settlement.json (brotherhoodsModule.trophies)' : 'encyclopedia.json';
     counts.forEach((count, index) => {
-      if (index > 0 && count <= counts[index - 1]) errors.push(`encyclopedia.json: progi ${tab} muszą rosnąć`);
+      if (index > 0 && count <= counts[index - 1]) errors.push(`${file}: progi ${tab} muszą rosnąć`);
     });
-    if (counts.at(-1) > totals[tab]) errors.push(`encyclopedia.json: próg ${counts.at(-1)} w ${tab} jest większy niż liczba wpisów (${totals[tab]})`);
+    if (counts.at(-1) > totals[tab]) errors.push(`${file}: próg ${counts.at(-1)} w ${tab} jest większy niż liczba wpisów (${totals[tab]})`);
   }
   for (const key of ENCYCLOPEDIA_TEXTS) if (!texts[key]) errors.push(`encyclopedia.json: brak tekstu ${key}`);
   return errors;

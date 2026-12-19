@@ -16,6 +16,7 @@ import {
   faintPenalty,
   faintShare,
   familiesKnown,
+  familyHallCreatures,
   fortressReady,
   fortressStands,
   gearSetCount,
@@ -207,22 +208,24 @@ describe('the Warownia', () => {
     assert.equal(kept.xp, xp - kept.penalty);
   });
 
-  test('the Sala trofeów strikes harder at families known in full, and keeps them (422 A)', () => {
+  test('without the Bractwa module the Sala trofeów strikes harder at families known in full, and keeps them (422 A)', () => {
     const stones = Object.values(content.monstersById).filter((monster) => monster.family === 'stone' && !content.eventFoesById[monster.id]);
     assert.ok(stones.length > 1);
     const levels = { ...campLevels({}, 0, content), 'trophy-hall': 4 };
     // Every stone creature met: the family is known; one short, it is not.
     assert.ok(familiesKnown(stones.map((monster) => monster.id), content).includes('stone'));
     assert.ok(!familiesKnown(stones.slice(1).map((monster) => monster.id), content).includes('stone'));
-    const all = trophyHallBonuses(levels, stones.map((monster) => monster.id), [], content);
+    const all = trophyHallBonuses(levels, familyHallCreatures(stones.map((monster) => monster.id), [], content), content);
     assert.deepEqual(Object.keys(all).sort(), stones.map((monster) => monster.id).sort());
     for (const bonus of Object.values(all)) assert.equal(bonus, 0.02);
     // Kept once won, though a new creature of the family is not met yet.
-    const kept = trophyHallBonuses(levels, stones.slice(1).map((monster) => monster.id), ['stone'], content);
+    const kept = trophyHallBonuses(levels, familyHallCreatures(stones.slice(1).map((monster) => monster.id), ['stone'], content), content);
     assert.equal(kept[stones[0].id], 0.02);
     // Without the hall, or for other creatures, nothing.
-    assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), stones.map((monster) => monster.id), ['stone'], content), {});
-    assert.deepEqual(trophyHallBonuses(levels, stones.map((monster) => monster.id), [], content, ['wolf']), {});
+    assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), familyHallCreatures(stones.map((monster) => monster.id), ['stone'], content), content), {});
+    assert.deepEqual(trophyHallBonuses(levels, familyHallCreatures(stones.map((monster) => monster.id), [], content), content, ['wolf']), {});
+    // No family known, none held: nothing.
+    assert.deepEqual(familyHallCreatures(stones.slice(1).map((monster) => monster.id), [], content), []);
   });
 });
 

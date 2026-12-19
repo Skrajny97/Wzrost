@@ -22,6 +22,7 @@ import { professionOpen, professionState, professionUnlockLevel } from './profes
 import { shopLevelFor } from './shop.js';
 import { tannerySellsFrom } from './tannery.js';
 import { say } from './text.js';
+import { trophyBook } from './trophies.js';
 import { partSource, patternLevel, patternMade } from './workshop.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -166,18 +167,22 @@ export const baseTier = (baseId, content) => content.encyclopedia.tiers.findInde
 
 // Built once for each content, as the game's data does not change while it
 // runs (the code review: the sets and the chests were built anew for every
-// character view). What comes back is shared: callers only read it.
+// character view), or for each part of it that `keyOf` gives, where the
+// server's content switches that part (as the Bractwa module the
+// Encyklopedia's tabs). What comes back is shared: callers only read it.
 /**
  * @template T
  * @param {(content: Content) => T} build
+ * @param {(content: Content) => object} [keyOf]
  * @returns {(content: Content) => T}
  */
-const once = (build) => {
-  /** @type {WeakMap<Content, T>} */
+const once = (build, keyOf = (content) => content) => {
+  /** @type {WeakMap<object, T>} */
   const built = new WeakMap();
   return (content) => {
-    if (!built.has(content)) built.set(content, build(content));
-    return /** @type {T} */ (built.get(content));
+    const key = keyOf(content);
+    if (!built.has(key)) built.set(key, build(content));
+    return /** @type {T} */ (built.get(key));
   };
 };
 
@@ -208,10 +213,14 @@ const TALLIES = {
   materials: (discovered, content) => content.rarities.filter((/** @type {Entry} */ rarity) => discovered[`material:${stackKey(content.materials[0].id, rarity.id)}`]).length,
   parts: (discovered, content) => content.parts.filter((/** @type {Entry} */ part) => discovered[`part:${part.id}`]).length,
   minerals: (discovered, content) => content.minerals.filter((/** @type {Entry} */ mineral) => discovered[`mineral:${mineral.id}`]).length,
+  // The creatures' trophies (#343, trophies.js).
+  trophies: (discovered, content) => content.trophies.filter((/** @type {Entry} */ trophy) => discovered[`trophy:${trophy.monster}`]).length,
 };
 
 // Every chest of the Encyklopedia: the item sets with the chest of their
-// tier, and each tab's thresholds with its chests in turn.
+// tier, and each tab's thresholds with its chests in turn (those of the
+// tab Trofea only with the Bractwa module, so they are built for each
+// encyclopedia).
 export const encyclopediaChests = once((content) => {
   const { chests, milestones } = content.encyclopedia;
   /** @param {number} index */
@@ -222,7 +231,7 @@ export const encyclopediaChests = once((content) => {
     ...Object.entries(milestones).flatMap(([tab, counts]) => counts.map((/** @type {number} */ count, /** @type {number} */ step) => ({ id: `${tab}:${count}`, tab, count, chest: chestAt(step) }))),
   ];
   return all;
-});
+}, (content) => content.encyclopedia);
 
 // How far a chest's list is: what is discovered of it and what it asks for.
 // `tally` counts a tab's discoveries.
@@ -562,13 +571,13 @@ function currentTiers(levels, content) {
 // discovered, and the chests; the tier the character is in is `current`.
 // `levels` is the character's { level, classLevel, professions };
 // `patterns` and `hidden` lead an item to its pattern (patternWay). The
-// creatures met (`met`, characters.met) named the creature of a material up
-// to #295 and count no more.
+// creatures met (`met`, characters.met) name the creature of a trophy
+// (#343; up to #295 that of a material).
 /**
  * @param {{ discovered: Discovered, claimed: string[], met?: string[], levels?: Levels | null, patterns?: string[], hidden?: string[] }} character
  * @param {Content} content
  */
-export function encyclopediaView({ discovered, claimed, levels = null, patterns = [], hidden = [] }, content) {
+export function encyclopediaView({ discovered, claimed, met = [], levels = null, patterns = [], hidden = [] }, content) {
   const current = currentTiers(levels, content);
   const chests = chestStates(discovered, claimed, content);
   /** @param {ChestState} entry */
@@ -629,5 +638,8 @@ export function encyclopediaView({ discovered, claimed, levels = null, patterns 
     materials: { ...count(materials), entries: materials, chests: tabChests('materials') },
     parts: { ...count(parts), entries: parts, chests: tabChests('parts') },
     minerals: { ...count(minerals), tiers: byTier(minerals, (entry) => levelTier(entry.level, content), tierHeadings(content, false), 'minerals'), chests: tabChests('minerals') },
+    // The trophies (#343) by land, with the chests of their count, where
+    // the tabs have them (the Bractwa module's).
+    trophies: content.encyclopedia.tabs.some((/** @type {Entry} */ tab) => tab.id === 'trophies') ? { ...trophyBook(discovered, met, content), chests: tabChests('trophies') } : undefined,
   };
 }

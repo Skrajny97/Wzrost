@@ -754,6 +754,28 @@ a.combat-door:active .combat-door-scene {
   gap: 2px;
 }
 
+/* A creature's trophy beside it (#343): a shadow until won. */
+.danger-trophy {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.danger-trophy .sprite {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.danger-trophy--missing .sprite,
+.danger-row--unknown .danger-trophy .sprite {
+  filter: brightness(0);
+  opacity: 0.35;
+}
+
 /* The chance of meeting the creature in a fight, at the row's end. */
 .danger-chance {
   flex: none;
@@ -16279,6 +16301,15 @@ button.farm-plot {
 }
 
 .encyclopedia-tabs--eight .segmented-option:nth-child(7) {
+  border-left: 0;
+}
+
+/* Nine tabs with the trophies (#343): three rows of three. */
+.encyclopedia-tabs--nine .segmented-option {
+  grid-column: span 4;
+}
+
+.encyclopedia-tabs--nine .segmented-option:nth-child(7) {
   border-left: 0;
 }
 

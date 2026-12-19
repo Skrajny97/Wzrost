@@ -96,6 +96,7 @@ export * from './core.js';
 export * from './core-power.js';
 export * from './cards.js';
 export * from './card-collection.js';
+export * from './trophies.js';
 export * from './card-residents.js';
 export * from './trial-hall.js';
 export * from './pvp-arena.js';

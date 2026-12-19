@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, trophyHallWithTrophies, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
@@ -57,6 +57,7 @@ import fame from '../../data/fame.json' with { type: 'json' };
 import orbs from '../../data/orbs.json' with { type: 'json' };
 import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
 import daySigns from '../../data/day-signs.json' with { type: 'json' };
+import trophies from '../../data/trophies.json' with { type: 'json' };
 // The English texts (data/en/), by the data file they translate. A file
 // added there is named here too (tools/i18n-check.mjs checks it).
 import enAffixes from '../../data/en/affixes.json' with { type: 'json' };
@@ -105,6 +106,7 @@ import enWinter from '../../data/en/winter.json' with { type: 'json' };
 import enOrbs from '../../data/en/orbs.json' with { type: 'json' };
 import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' };
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
+import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 
 // The data files by their names, as data/en/ names its translations.
 const polishData = {
@@ -155,6 +157,7 @@ const polishData = {
   orbs,
   'world-bosses': worldBosses,
   'day-signs': daySigns,
+  trophies,
 };
 
 export const OVERLAYS = {
@@ -206,6 +209,7 @@ export const OVERLAYS = {
     orbs: enOrbs,
     'world-bosses': enWorldBosses,
     'day-signs': enDaySigns,
+    trophies: enTrophies,
   },
 };
 
@@ -287,6 +291,28 @@ function prepare(built, lang) {
       const achievementParts = { on: { ...built.achievements, groups: [...built.achievements.groups, brotherhoodsModule.achievements] }, off: built.achievements };
       Object.defineProperty(built, 'achievements', { get: () => achievementParts[brotherhoodsOn() ? 'on' : 'off'] });
     }
+    // The creatures' trophies (#343) come with it (the module's `trophies`):
+    // what the creatures leave, the Encyklopedia's tab Trofea after the
+    // Bestiariusz with the chests of its thresholds, and the Sala trofeów's
+    // words of them (1871 A). Without it no creature leaves one, and the
+    // Sala counts the families known in full, as before (characters.js).
+    const { trophies } = brotherhoodsModule;
+    if (trophies && built.encyclopedia) {
+      const buildingsOn = built.buildings.map((building) => trophyHallWithTrophies(building, trophies));
+      const trophyParts = {
+        on: {
+          trophies: built.trophies,
+          trophyByMonster: built.trophyByMonster,
+          encyclopedia: encyclopediaWithTrophies(built.encyclopedia, trophies),
+          buildings: buildingsOn,
+          buildingsById: Object.assign(Object.create(null), built.buildingsById, Object.fromEntries(buildingsOn.filter((building) => building.effect?.kind === 'trophyHall').map((building) => [building.id, building]))),
+        },
+        off: { trophies: [], trophyByMonster: Object.create(null), encyclopedia: built.encyclopedia, buildings: built.buildings, buildingsById: built.buildingsById },
+      };
+      for (const key of Object.keys(trophyParts.on)) {
+        Object.defineProperty(built, key, { get: () => trophyParts[brotherhoodsOn() ? 'on' : 'off'][key] });
+      }
+    }
   }
   return built;
 }
@@ -358,6 +384,10 @@ const dangerView = (game) => (danger) => {
     ...(magicResist > 0 && { magicResist }),
     ...(elements.length > 0 && { attack: Object.fromEntries(elements.map((element) => [element, share])) }),
     deals,
+    // The creature's trophy (#343), the icon of its old material: the
+    // Bestiariusz shows it beside the creature, dimmed until the character
+    // has it.
+    ...(game.trophyByMonster[danger.monsterId] && { trophy: game.trophyByMonster[danger.monsterId].id }),
   };
 };
 
@@ -605,6 +635,9 @@ export function publicContent() {
     // family for its icon and `trophy` for an elite's or a champion's.
     materials: game.materials.map(({ id, name, gender, rarity, names, description }) => ({ id, name, gender, rarity, names, description })),
     parts: game.parts.map(({ id, name, rarity, description }) => ({ id, name, rarity, description })),
+    // The creatures' trophies (#343) for the Encyclopedia's Trofea, each
+    // with its creature: none without the Bractwa module.
+    trophies: game.trophies.map(({ id, monster, name, description }) => ({ id, monster, name, description })),
     appearances: game.appearances,
     // The skin tones: `drawn` is the portrait as drawn, the others have their
     // own recoloured files (art.js).

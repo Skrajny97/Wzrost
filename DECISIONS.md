@@ -3465,6 +3465,13 @@ Szczegóły, których plan (2243–2250) nie rozstrzygał, rozstrzygam najprosts
     - Handel na Kontraktach nie daje reputacji ani relacji i nie liczy się do Prób mistrzów (złoto ze sprzedaży), bo Kontrakty są korzyścią ze stopnia, a nie drogą do niego.
     - API: `GET /api/brotherhoods/contracts` pokazuje Kontrakty ze stopniem, który każdy otwiera, ceny skupu materiałów i części postaci, towary do zamówienia z ceną i części do wymiany. `POST /api/brotherhoods/contracts/sell` z `{ kind, key, count }` sprzedaje, `…/order` z `{ kind, key, count }` zamawia, a `…/exchange` z `{ key, count }` wymienia części na `count` materiałów. Bez wyłącznika tych adresów nie ma (404). Ekran Kontraktów powstanie razem z Terenem Bractw, po makietach.
 
+15. **Trofea za wyłącznikiem (#343).** Kod z gałęzi `trophies-343` jest w kodzie gry, ale działa tylko z modułem (`brotherhoodsModule.trophies` w `data/settlement.json`).
+    - Z modułem stwory zostawiają trofea (1 na 20, a elita, czempion i cel listu gończego zawsze, 1870 A). Encyklopedia ma zakładkę Trofea zaraz po Bestiariuszu, ze skrzyniami za 10, 25, 50, 100, 150, 200, 275 i 360 trofeów, a Bestiariusz pokazuje przy stworze ikonę jego trofeum. Sala trofeów daje +0,5% obrażeń na poziom przeciw każdemu stworowi, którego trofeum postać ma (1871 A), z opisem „Łby, skóry i kły na ścianach długiej sali. Każde Twoje trofeum z Encyklopedii zwiększa obrażenia przeciw swojemu stworowi.” Stopka listów gończych mówi, że stwór zostawia swoje trofeum, które trafia do Encyklopedii, i materiał tej samej rzadkości co on, a raport pisze „Za list gończy: {materiał}.”, bo materiał za list to już nie trofeum.
+    - Bez modułu gra jest taka jak dotąd: żaden stwór nie zostawia trofeum, Encyklopedia nie ma zakładki Trofea, a Sala trofeów liczy rodziny stworów poznane w całości w Bestiariuszu, ze starym opisem i starymi tekstami listów gończych.
+    - Rodzina, którą Sala już liczyła („family:<id>” w odkryciach postaci), daje po włączeniu modułu trofea wszystkich swoich stworów, więc nikt nie traci premii. Rodzina poznana w całości dopiero z modułem trofeów nie daje: te zdobywa się w walkach.
+    - Ściany trofeów (1872, odrzucona) nie ma ani w Sali trofeów, ani w danych (bez `families` w `data/trophies.json`).
+    - Testy: `test/trophies.test.js`, `test/trophies-api.test.js` (z modułem i bez niego) i `test/fortress.test.js`.
+
 ## Końcowy przegląd zmian z 17–18.12 (#370, 19.12.2026, od 0.8.22)
 
 Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targowisko i sklepy; Profesje, Rdzeń i zadania; poziomy, nagrody, Areny i walka; czat, Osada, Gildia i wygląd. Każde zgłoszenie sprawdziłem w kodzie, zanim je poprawiłem.
@@ -4676,7 +4683,7 @@ Autor przyjął 16.12.2026 zakładkę Trofea w Encyklopedii z ikonami w Bestiari
 
 1. **Kiedy.** Trofea wejdą do gry razem z modułem Bractw i Terenem Bractw, nie wcześniej. Autor: „Na Terenie Bractw dodamy opcję jakieś miejsce w którym będzie można "polować na trofea" dodatkowo”, „więc motyw wdrożymy razem z Terenem Bractw” i „ale to dopiero to A po zbudowaniu Modułu Bractw i trofeów jak wyżej”, a 16.12.2026: „trofeów miałeś nie wdrażać nie doczytałeś”.
 2. **Teren Bractw** dostanie miejsce, w którym da się dodatkowo polować na trofea. Premia dla całej rodziny według liczby jej trofeów (1871 B) wróci jako pomysł dopiero po zbudowaniu modułu.
-3. **Kod** czeka na gałęzi `trophies-343`. Przed wdrożeniem trzeba z niej usunąć Ścianę trofeów, a opis Sali i jej następnego poziomu przepisać pod premię z 1871 A, bez ściany.
+3. **Kod** czeka na gałęzi `trophies-343`. Przed wdrożeniem trzeba z niej usunąć Ścianę trofeów, a opis Sali i jej następnego poziomu przepisać pod premię z 1871 A, bez ściany. *Od 19.12.2026 kod jest w kodzie gry, bez Ściany trofeów i z opisem Sali pod 1871 A, ale działa tylko z modułem Bractw: zob. „Moduł Bractw w kodzie: rozstrzygnięcia”, punkt 15.*
 
 ## Jednoręki bandyta w Salonie Gier (#350, 16.12.2026, od 0.7.96)
 

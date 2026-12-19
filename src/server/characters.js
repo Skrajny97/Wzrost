@@ -30,8 +30,14 @@ import {
   trainingLevelShare,
   trainingXp,
   familyDiscoveries,
+  familyHallCreatures,
   keptFamilies,
+  heldTrophies,
+  keptFamilyTrophies,
+  trophyDiscoveries,
+  trophyDrops,
   trophyHallBonuses,
+  trophiesWonLine,
   fortressReady,
   fortressStands,
   buildingTop,
@@ -517,8 +523,12 @@ export async function settleDiscoveries(db, player, now) {
     const result = await db.prepare('UPDATE characters SET foreign_stacks = ? WHERE id = ? AND foreign_stacks = ?').bind(kept, row.id, row.foreign_stacks ?? '{}').run();
     if (result.meta.changes === 1) row.foreign_stacks = kept;
   }
-  // The creature families known in full, for the Warownia's Sala trofeów.
-  const merged = mergeDiscoveries(JSON.parse(row.discovered ?? '{}'), { ...found, ...familyDiscoveries(JSON.parse(row.met ?? '[]'), content()) });
+  // For the Warownia's Sala trofeów: with the Bractwa module the trophies
+  // of the creature families it counted before (keptFamilyTrophies, #343),
+  // without it the families known in full now, as before.
+  const before = JSON.parse(row.discovered ?? '{}');
+  const hall = brotherhoodsOn() ? trophyDiscoveries(keptFamilyTrophies(before, content()), content()) : familyDiscoveries(JSON.parse(row.met ?? '[]'), content());
+  const merged = mergeDiscoveries(before, { ...found, ...hall });
   if (!merged) return;
   const discovered = JSON.stringify(merged);
   const result = await db.prepare('UPDATE characters SET discovered = ? WHERE id = ? AND discovered = ?').bind(discovered, row.id, row.discovered ?? '{}').run();
@@ -980,12 +990,33 @@ export function blessingAfter(row, taken, used) {
 }
 
 // The bonus to the damage dealt to each of the creatures `ids`: the
-// Warownia's Sala trofeów (fortress.js). Up to #295 the Encyklopedia's
-// trophies of the creatures' materials added theirs (1758 A: none since).
+// Warownia's Sala trofeów (fortress.js), with the Bractwa module against
+// the creatures whose trophies the character holds (#343, 1871 A),
+// without it against the families known in full in the Bestiariusz. Up to
+// #295 the Encyklopedia's trophies of the creatures' materials added
+// theirs (1758 A: none since).
 export function trophiesFor(player, now, ids) {
   const discovered = JSON.parse(player.row.discovered ?? '{}');
-  const met = JSON.parse(player.row.met ?? '[]');
-  return trophyHallBonuses(campLevels(player.buildings, now, content()), met, keptFamilies(discovered), content(), ids);
+  const held = brotherhoodsOn()
+    ? heldTrophies(discovered, content())
+    : familyHallCreatures(JSON.parse(player.row.met ?? '[]'), keptFamilies(discovered), content());
+  return trophyHallBonuses(campLevels(player.buildings, now, content()), held, content(), ids);
+}
+
+// The trophies the character wins of the creatures it beat (#343, 1870 A;
+// `beaten` as trophyDrops takes them, none of a lost or forfeited run), by
+// the drawing seeded with `seed`: the creatures, the report's line (null
+// for none) and the record's update, one bind however many fell (D1 takes
+// up to 100 binds a statement). They join the record as it is when the
+// statement runs, so nothing written meanwhile is undone.
+export function trophiesWon(row, beaten, seed) {
+  const won = trophyDrops(beaten, JSON.parse(row.discovered ?? '{}'), createRng(`${seed}:trophies`), content());
+  return {
+    won,
+    line: trophiesWonLine(won, content()),
+    sql: won.length > 0 ? ", discovered = json_patch(COALESCE(discovered, '{}'), ?)" : '',
+    binds: won.length > 0 ? [JSON.stringify(trophyDiscoveries(won, content()))] : [],
+  };
 }
 
 // A camp building of the Osada's (the Kwatery, `settlement` in
@@ -2454,6 +2485,9 @@ export function characterView(player, now) {
     // The creatures met in fights, by id: the others are shadows on the
     // lists of an inner region's dangers.
     met: JSON.parse(row.met ?? '[]'),
+    // The creatures whose trophies the character holds (#343, trophies.js):
+    // none without the Bractwa module.
+    trophies: heldTrophies(JSON.parse(row.discovered ?? '{}'), content()),
     // The inner regions and lands whose Bestiariusz chest is open for their
     // lists as they are now (bestiary.js).
     bestiary: openedChests(JSON.parse(row.bestiary ?? '[]'), content()),

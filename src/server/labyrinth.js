@@ -53,12 +53,13 @@ import {
   roomRules,
   roomsAhead,
   spentRoom,
+  fightsBeaten,
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
 import { atomically, sameVersion } from './atomic.js';
 import { featGains } from './achievements.js';
 import { cardsDropFor, cardSummary, cardUpserts, dropCollection, droppedCards, droppedEffect, effectChance, effectFoundLine, effectUpserts, maxedCards, packGains, packViews } from './cards.js';
-import { characterView, coreOf, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, trophiesFor } from './characters.js';
+import { characterView, coreOf, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, trophiesFor, trophiesWon } from './characters.js';
 import { content } from './content.js';
 import { artifactData } from './core.js';
 import { toHex } from './encoding.js';
@@ -357,6 +358,10 @@ export async function enterLabyrinth(context) {
     else if (labyrinthLevel(next.level, content()).hell) lines.push(say(texts, 'hellOpen', 0));
   }
   if (opensCore) lines.push(say(texts, 'coreOpen', 0));
+  // The trophies of the creatures beaten (#343), as the quests count them:
+  // none of a fight at the place of a defeat (`spent`).
+  const trophyGain = trophiesWon(row, hunt && !spent ? fightsBeaten(hunt.fights, content()) : [], `${seed}:${row.id}`);
+  if (trophyGain.line) lines.push(trophyGain.line);
 
   // A new level heals fully, unless an exploration's report settles the HP;
   // then the report says nothing of a heal either.
@@ -424,7 +429,7 @@ export async function enterLabyrinth(context) {
     db
       .prepare(
         `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = gold + ?, time_points = time_points + ?, met = ?,
-           quests = CASE WHEN quests = ? THEN ? ELSE quests END, labyrinth = ?, core = ?${healed !== null ? ', hp = ?, hp_at = ?' : ''}, version = version + 1
+           quests = CASE WHEN quests = ? THEN ? ELSE quests END, labyrinth = ?, core = ?${trophyGain.sql}${healed !== null ? ', hp = ?, hp_at = ?' : ''}, version = version + 1
          WHERE id = ?`,
       )
       .bind(
@@ -439,6 +444,7 @@ export async function enterLabyrinth(context) {
         quests,
         JSON.stringify(next),
         JSON.stringify(nextCore),
+        ...trophyGain.binds,
         ...(healed !== null ? [healed, now] : []),
         row.id,
       ),

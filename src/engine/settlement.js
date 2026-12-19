@@ -118,9 +118,10 @@ export const rankGoods = (points, content) => Math.round(brotherhoodRank(points,
 
 // The Osada's data with the Bractwa module laid in (#366, BROTHERHOODS):
 // the brotherhoods' standings past Przyjaciel (brotherhoodStandings), each
-// perk's numbers for them after its own (brotherhoodPerks byStanding) and
-// their rewards after the others' (standingRewards). Without a module,
-// the data as it is.
+// perk's numbers for them after its own (brotherhoodPerks byStanding),
+// their rewards after the others' (standingRewards) and the wanted
+// posters' words of the creatures' trophies (#343, trophies.wantedTexts).
+// Without a module, the data as it is.
 /**
  * @param {Record<string, any>} settlement
  * @returns {Record<string, any>}
@@ -134,6 +135,7 @@ export function withBrotherhoodsModule(settlement) {
    */
   const each = (object, change) => Object.fromEntries(Object.entries(object).map(([key, value]) => [key, key === '$comment' ? value : change(value, key)]));
   const rewards = settlement.standingRewards;
+  const wantedTexts = module.trophies?.wantedTexts;
   return {
     ...settlement,
     brotherhoodStandings: [...settlement.standings, ...module.standings],
@@ -145,6 +147,7 @@ export function withBrotherhoodsModule(settlement) {
         gifts: each(rewards.gifts ?? {}, (gift, id) => each(gift, (list, kind) => [...list, ...(module.rewards.gifts[id]?.[kind] ?? [])])),
       },
     }),
+    ...(settlement.wanted && wantedTexts && { wanted: { ...settlement.wanted, texts: { ...settlement.wanted.texts, ...wantedTexts } } }),
   };
 }
 

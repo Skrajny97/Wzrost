@@ -18,9 +18,9 @@
 // Everything is saved in one batch only while the character is as read
 // (atomic.js).
 
-import { applyHunt, areaDangers, companionReady, companionsGoingMost, companionStays, huntReport, isUnlocked, laterPeriod, portalAmount, portalArea, portalById, portalFight, portalNext, portalPart, portalSeries, portalSweep, portalSweepAll, questPeriod } from '../engine/index.js';
+import { applyHunt, areaDangers, companionReady, companionsGoingMost, companionStays, fightsBeaten, huntReport, isUnlocked, laterPeriod, portalAmount, portalArea, portalById, portalFight, portalNext, portalPart, portalSeries, portalSweep, portalSweepAll, questPeriod } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
-import { characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
+import { characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor, trophiesWon } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
@@ -227,6 +227,9 @@ export async function enterPortal(context) {
     report.resultText = run.result;
     report.portal.series = { id: series.id, from: run.from, to: run.to, won: run.won, range: run.range, loot: run.loot, stop: run.stop };
   }
+  // The trophies of the creatures beaten in every fight of the series (#343).
+  const trophyGain = trophiesWon(row, fights.flatMap((one) => fightsBeaten(one.hunt.fights, content())), `${last.seed}:${row.id}`);
+  if (trophyGain.line) report.system = [...report.system, trophyGain.line];
   const summary = {
     portal: { id: portal.id, name: portal.name, stage: fought.stage, loot: run ? run.loot : fought.loot, ...(run && { series: { range: run.range, chip: run.chip } }) },
     areaName: report.areaName,
@@ -254,8 +257,8 @@ export async function enterPortal(context) {
       .bind(row.id, `${row.id}:portal:${last.seed}`, 'portal', now, JSON.stringify(summary), JSON.stringify(report)),
     trimReports(db, row.id, 'portal'),
     db
-      .prepare(`UPDATE characters SET gold = gold + ?${stores.sql}, met = ?, portals = ?, version = version + 1 WHERE id = ?`)
-      .bind(hunt.gold, ...stores.binds, JSON.stringify([...met]), JSON.stringify(next), row.id),
+      .prepare(`UPDATE characters SET gold = gold + ?${stores.sql}${trophyGain.sql}, met = ?, portals = ?, version = version + 1 WHERE id = ?`)
+      .bind(hunt.gold, ...stores.binds, ...trophyGain.binds, JSON.stringify([...met]), JSON.stringify(next), row.id),
   ]);
   const after = await loadPlayer(db, session.userId);
   return json({

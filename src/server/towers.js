@@ -53,6 +53,7 @@ import {
   towerTop,
   towerTrophyFloor,
   trialTowerFloor,
+  fightsBeaten,
 } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import {
@@ -67,6 +68,7 @@ import {
   requireNotExploring,
   requirePlayer,
   trophiesFor,
+  trophiesWon,
 } from './characters.js';
 import { content } from './content.js';
 import { sha256Hex, toHex } from './encoding.js';
@@ -455,6 +457,12 @@ export async function enterTower(context) {
   const gemsBack = fallenGems(storedSold);
   if (Object.keys(gemsBack).length > 0) report.system = [...report.system, ...gemLines(gemsBack)];
   const setGems = gemsBackSql(row.id, storedSold);
+  // The trophies of the creatures beaten (#343), only of those the
+  // Bestiariusz takes from a floor (towerMet, 1399 A): a floor mixes
+  // creatures of every land.
+  const reached = new Set(towerMet(hunt.fights.flatMap((fight) => fight.enemies.map((enemy) => enemy.monsterId)), row.level, content()));
+  const trophyGain = trophiesWon(row, fightsBeaten(hunt.fights, content()).filter((one) => reached.has(one.monsterId)), `${seed}:${row.id}`);
+  if (trophyGain.line) report.system = [...report.system, trophyGain.line];
   const summary = {
     tower: { name: tower.name, floor },
     areaName: report.areaName,
@@ -502,7 +510,7 @@ export async function enterTower(context) {
     trimReports(db, row.id, 'tower'),
     db
       .prepare(
-        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ? + ${storedPrice.sql})${setMaterials}${setGems.sql}${goods.sql},
+        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ? + ${storedPrice.sql})${setMaterials}${setGems.sql}${goods.sql}${trophyGain.sql},
            time_points = time_points + ?, met = ?, quests = CASE WHEN quests = ? THEN ? ELSE quests END, towers = ?${healed !== null ? ', hp = ?, hp_at = ?' : ''},
            version = version + 1
          WHERE id = ?`,
@@ -517,6 +525,7 @@ export async function enterTower(context) {
         ...found.flatMap(([key, count]) => [path(key), path(key), count]),
         ...setGems.binds,
         ...goods.binds,
+        ...trophyGain.binds,
         applied.timePoints,
         JSON.stringify(met),
         row.quests,
