@@ -3230,6 +3230,11 @@
       "id": "0.8.27",
       "title": "Wersja 0.8.27",
       "body": "- Siedem stworów ma nowe obrazki bez kamieni, gałęzi i ziemi pod sobą: Dzik, Popielica, Chochlik, Świstak, Słowik Rozbójnik, Puszczyk i Topik. Na obrazku jest teraz sam stwór, tak jak u Ognika od wersji 0.8.25."
+    },
+    {
+      "id": "0.8.28",
+      "title": "Wersja 0.8.28",
+      "body": "- Karta przedmiotu z oprawionym kamieniem pokazuje teraz w nawiasie tylko to, co dodaje kamień, a nie całą wartość razem z kamieniem. Na przykład „Witalność: +163 (+41)” zamiast „+163 (+204)”, a przy obrażeniach „58–90 (+6–9)”. Pomysł zgłosił gracz, dzięki!"
     }
   ]
 }

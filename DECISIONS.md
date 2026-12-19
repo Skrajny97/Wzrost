@@ -3601,6 +3601,11 @@ Po Ogniku (2688) przejrzałem obrazki pozostałych stworów. Siedem miało pod s
 2. **Kierunek.** Przyjęte wersje Dzika i Popielicy patrzyły w lewo, więc są odbite w poziomie i stoją w grze jak dotąd, przodem w prawo.
 3. **Pliki:** `src/client/art/monsters/` (boar, dormouse, imp, marmot, nightingale-robber, owl, water-spider), 48 × 48 jak dotąd. Szkice na gałęzi `art-drafts` w `art/drafts/monsters/`: `boar-20261219T1153-954321521-0.png`, `dormouse-20261219T1153-324656768-0.png`, `imp-20261219T1153-735295953-0.png`, `marmot-20261219T1153-705679945-0.png`, `nightingale-robber-20261219T1153-1479162551-0.png`, `owl-20261219T1153-1375994128-0.png`, `water-spider-20261219T1153-1148765380-0.png`.
 
+## Oprawiony kamień: w nawiasie to, co dodaje kamień (#518, 19.12.2026, od 0.8.28)
+
+- Gracz zaproponował, a autor przekazał („mądre zgłoszenie … najlepiej pokazywać ile dodaje oprawianie a nie sumę”): karta przedmiotu z oprawionym kamieniem pokazuje każdą wartość bez kamienia, a obok w nawiasie, w kolorze kamienia, tylko to, co kamień dodaje: „Witalność: +163 (+41)” zamiast „+163 (+204)”, „Obrażenia: 58–90 (+6–9)”, a gdy oba końce rosną o tyle samo, „Obrażenia: 9–14 (+1)”. Zmienia to zasadę 906 B, w której nawias pokazywał wartość z kamieniem.
+- Pomoc kamienia mówi teraz: „Liczby w nawiasie, w kolorze kamienia, pokazują, ile dodaje kamień.” (po angielsku „The numbers in brackets, in the stone's colour, show what the stone adds.”). Krótkie listy i porównania dalej liczą wartości z kamieniem.
+
 ## Wymiana jak Plecak (#417, 2296–2297, 18.12.2026, od 0.8.20)
 
 Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę między postaciami zrobić”. Makiety na stronie ocen (2296–2297).
