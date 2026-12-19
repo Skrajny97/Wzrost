@@ -140,9 +140,9 @@ describe('five characters on one account', () => {
     assert.equal(gems.length, 1);
     assert.equal(gems[0].item.gem.id, 'agate');
     assert.ok(gems[0].item.gem.line.includes('Agat'));
-    // With its numbers without the gem and with it, as on the item's own
-    // card (906 B).
-    assert.deepEqual(gems[0].item.gemProperties, [{ text: 'Obrażenia: 7–10', gem: '8–11', rest: ' (fizyczne)' }]);
+    // With its numbers without the gem and what the gem adds, as on the
+    // item's own card (906 B, #518).
+    assert.deepEqual(gems[0].item.gemProperties, [{ text: 'Obrażenia: 7–10', gem: '+1', rest: ' (fizyczne)' }]);
     // Everything its own card tells, its Tier too (#365; the author,
     // 15.12.2026: „wszystko włącznie z tierem tego przedmiotu”): what
     // wearing it asks for, and whether Żelisław raised it.

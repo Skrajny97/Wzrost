@@ -533,7 +533,7 @@ describe('Jubilerstwo in the engine', () => {
       bonus: 0.2,
       color: content.raritiesById.epic.color,
       line: 'Szmaragd: +20% do wszystkich wartości',
-      help: 'Kamień oprawiony w Szlifierni podnosi o 20% każdą wartość tego przedmiotu: obrażenia, pancerz i każdą cechę z listy, każdą co najmniej o 1. Wartości w kolorze kamienia już to uwzględniają.',
+      help: 'Kamień oprawiony w Szlifierni podnosi o 20% każdą wartość tego przedmiotu: obrażenia, pancerz i każdą cechę z listy, każdą co najmniej o 1. Liczby w nawiasie, w kolorze kamienia, pokazują, ile dodaje kamień.',
     });
     assert.equal(itemView(item, content).gem, undefined);
     // A gem the game no longer has adds nothing.
@@ -542,8 +542,9 @@ describe('Jubilerstwo in the engine', () => {
 
   // 906 B (the author: „Niech pokazują itemki bazowe statystyki i obok w
   // kolorze oprawionego kamienia zmienione statystyki”): the card writes each
-  // number without the gem and beside it, in brackets, the number with it.
-  test("an item's card has each number without its gem and with it, cut where the number ends", () => {
+  // number without the gem and beside it, in brackets, what the gem adds
+  // (#518, 19.12.2026: „ile dodaje oprawianie a nie sumę”).
+  test("an item's card has each number without its gem and what the gem adds, cut where the number ends", () => {
     const sword = {
       base: 'sword',
       slot: 'weapon',
@@ -560,9 +561,9 @@ describe('Jubilerstwo in the engine', () => {
     // nothing and so grows by 1, and a resistance (one kept from before #193
     // with its element, read as the Odporność na magię).
     assert.deepEqual(gemProperties(sword, content), [
-      { text: 'Obrażenia: 20–31', gem: '22–34', rest: ' (fizyczne)' },
-      { text: 'Siła: +4', gem: '+5', rest: '' },
-      { text: 'Odporność na magię: +30', gem: '+33', rest: '' },
+      { text: 'Obrażenia: 20–31', gem: '+2–3', rest: ' (fizyczne)' },
+      { text: 'Siła: +4', gem: '+1', rest: '' },
+      { text: 'Odporność na magię: +30', gem: '+3', rest: '' },
     ]);
     // Read without the gem, the lines are the card's without it; the numbers
     // with it are those itemProperties gives, which short lists keep.
@@ -575,13 +576,13 @@ describe('Jubilerstwo in the engine', () => {
     // On top of an upgrade from the Kowadło: the gem raises the upgraded
     // numbers, as the fights count them (upgradedItem).
     assert.deepEqual(gemProperties({ ...sword, upgrade: 5 }, content), [
-      { text: 'Obrażenia: 26–40', gem: '29–44', rest: ' (fizyczne)' },
-      { text: 'Siła: +5', gem: '+6', rest: '' },
-      { text: 'Odporność na magię: +39', gem: '+43', rest: '' },
+      { text: 'Obrażenia: 26–40', gem: '+3–4', rest: ' (fizyczne)' },
+      { text: 'Siła: +5', gem: '+1', rest: '' },
+      { text: 'Odporność na magię: +39', gem: '+4', rest: '' },
     ]);
     // A magical weapon's damage, with its element after the range.
     const staff = { base: 'staff', slot: 'weapon', level: 3, rarity: 'common', element: 'frost', damage: { min: 9, max: 14 }, affixes: [], gem: 'quartz' };
-    assert.deepEqual(gemProperties(staff, content), [{ text: 'Obrażenia: 9–14', gem: '10–15', rest: ' (magiczne, mróz)' }]);
+    assert.deepEqual(gemProperties(staff, content), [{ text: 'Obrażenia: 9–14', gem: '+1', rest: ' (magiczne, mróz)' }]);
     // The armor an upgrade gives a talisman, after its stats; the
     // Zaklinaczka's zaklęcie żywiołu of a weapon, which no gem raises, stays
     // as it is under the damage, at the game's share (#342); an armour
@@ -590,8 +591,8 @@ describe('Jubilerstwo in the engine', () => {
     // odporność”), so it grows with it.
     const talisman = { base: 'talisman', slot: 'talisman', level: 1, rarity: 'common', affixes: [], implicit: { stat: 'vitality', value: 2 }, upgrade: 2, gem: 'quartz' };
     assert.deepEqual(gemProperties(talisman, content), [
-      { text: 'Witalność: +2', gem: '+3', rest: '' },
-      { text: 'Pancerz: +2', gem: '+3', rest: '' },
+      { text: 'Witalność: +2', gem: '+1', rest: '' },
+      { text: 'Pancerz: +2', gem: '+1', rest: '' },
     ]);
     assert.deepEqual(gemProperties({ ...sword, imbue: { element: 'fire', share: 0.2 } }, content)[1], {
       text: `Obrażenia od ognia: +${Math.round(content.settlement.imbue.weaponShare * 100)}%`,
@@ -603,7 +604,10 @@ describe('Jubilerstwo in the engine', () => {
     assert.match(resist.text, /^Odporność na magię: \+\d+$/);
     const times = (value) => `+${Math.round(Number(value.replace(/^\+/, '')) * content.settlement.imbue.resistShare)}`;
     assert.equal(frost.text, `Odporność na mróz: ${times(resist.text.split(': ')[1])}`);
-    assert.equal(frost.gem, times(resist.gem));
+    // What the gem adds to it: the resistance with the gem, less without.
+    const plainResist = Number(resist.text.split(': +')[1]);
+    const share = (value) => Math.round(value * content.settlement.imbue.resistShare);
+    assert.equal(frost.gem, `+${share(plainResist + Number(resist.gem.slice(1))) - share(plainResist)}`);
     // The card gets the lines with the gem only, beside the gem itself; a
     // gem the game no longer has adds nothing and shows nothing.
     assert.deepEqual(itemView(sword, content).gemProperties, pairs);
@@ -611,8 +615,8 @@ describe('Jubilerstwo in the engine', () => {
     assert.equal('gemProperties' in itemView({ ...sword, gem: 'nothing' }, content), false);
     // In English, as the English card writes its lines.
     const english = contentIn('en');
-    assert.deepEqual(gemProperties(sword, english)[0], { text: 'Damage: 20–31', gem: '22–34', rest: ' (physical)' });
-    assert.match(itemView(sword, english).gem.help, /The values in the stone's colour already include it\.$/);
+    assert.deepEqual(gemProperties(sword, english)[0], { text: 'Damage: 20–31', gem: '+2–3', rest: ' (physical)' });
+    assert.match(itemView(sword, english).gem.help, /show what the stone adds\.$/);
   });
 
   test('an item with a gem is kept as an upgraded one when the bag overflows', () => {
@@ -1008,7 +1012,7 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
       bonus: 0.05,
       color: '#9b9b9b',
       line: 'Kwarc: +5% do wszystkich wartości',
-      help: 'Kamień oprawiony w Szlifierni podnosi o 5% każdą wartość tego przedmiotu: obrażenia, pancerz i każdą cechę z listy, każdą co najmniej o 1. Wartości w kolorze kamienia już to uwzględniają.',
+      help: 'Kamień oprawiony w Szlifierni podnosi o 5% każdą wartość tego przedmiotu: obrażenia, pancerz i każdą cechę z listy, każdą co najmniej o 1. Liczby w nawiasie, w kolorze kamienia, pokazują, ile dodaje kamień.',
     });
     assert.notDeepEqual(worn.properties, weapon.properties);
     assert.equal((await jewel({ set: true, itemId: weapon.id, gem: 'quartz' })).data.error.code, 'same_gem');

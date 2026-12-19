@@ -955,12 +955,15 @@ export function itemProperties(raw, content) {
 // The lines of an item's numbers on its card when a gem is set in it (906 B;
 // the author: „Niech pokazują itemki bazowe statystyki i obok w kolorze
 // oprawionego kamienia zmienione statystyki”): each line as it reads without
-// the gem, cut where its number ends (`text`, then `rest`), and `gem`, that
-// number with the gem, which the card writes in brackets in between, in the
-// gem's colour: "Obrażenia: 58–90 (64–99) (fizyczne)", "Percepcja: +26
-// (+29)". `gem` is null in a line the gem leaves as it is, like the
-// Zaklinaczka's zaklęcie żywiołu. The lines are itemProperties' own, in its
-// order; short lists and the comparisons keep those, with the gem counted.
+// the gem, cut where its number ends (`text`, then `rest`), and `gem`, what
+// the gem adds to that number, which the card writes in brackets in between,
+// in the gem's colour: "Obrażenia: 58–90 (+6–9) (fizyczne)", "Percepcja: +26
+// (+3)" (#518; a gracz's idea the author passed on, 19.12.2026: „najlepiej
+// pokazywać ile dodaje oprawianie a nie sumę”; before, the brackets held the
+// sum, "+163 (+204)"). `gem` is null in a line the gem leaves as it is, like
+// the Zaklinaczka's zaklęcie żywiołu. The lines are itemProperties' own, in
+// its order; short lists and the comparisons keep those, with the gem
+// counted.
 /**
  * @param {Item} raw
  * @param {Content} content
@@ -972,8 +975,25 @@ export function gemProperties(raw, content) {
   const gemmed = propertyParts(withGemBonus(plain, content), raw, content);
   return propertyParts(plain, raw, content).map(({ text, number, rest }, index) => {
     const raised = gemmed[index].number;
-    return { text, gem: number !== null && raised !== number ? raised : null, rest };
+    return { text, gem: number !== null && raised !== null && raised !== number ? gemAdds(number, raised) : null, rest };
   });
+}
+
+// What a gem adds to a line's number, from the number without it and with
+// it, as the card writes it: "+3" from "+26" and "+29", "+6–9" from "58–90"
+// and "64–99" (each end of a range by itself), "+1" from "9–14" and "10–15"
+// (both ends by as much).
+/**
+ * @param {string} plain
+ * @param {string} raised
+ * @returns {string}
+ */
+function gemAdds(plain, raised) {
+  const before = (plain.match(/\d+/g) ?? []).map(Number);
+  const after = (raised.match(/\d+/g) ?? []).map(Number);
+  if (before.length === 0 || before.length !== after.length) return raised;
+  const adds = after.map((value, index) => value - before[index]);
+  return `+${adds.every((value) => value === adds[0]) ? adds[0] : adds.join('–')}`;
 }
 
 // What each line of an item's numbers counts as for a gear key whose form

@@ -2966,9 +2966,10 @@ export function requirementLines(item) {
 
 // The lines of an item's numbers on its card. With a gem set in it, each
 // number as it is without the gem, and beside it in brackets, in the gem's
-// colour, as it is with it (906 B, the author: „Niech pokazują itemki bazowe
-// statystyki i obok w kolorze oprawionego kamienia zmienione statystyki”):
-// „Obrażenia: 58–90 (64–99) (fizyczne)” (gemProperties in items.js). Short
+// colour, what the gem adds (906 B, the author: „Niech pokazują itemki
+// bazowe statystyki i obok w kolorze oprawionego kamienia zmienione
+// statystyki”; #518, 19.12.2026: what the gem adds, not the sum):
+// „Obrażenia: 58–90 (+6–9) (fizyczne)” (gemProperties in items.js). Short
 // lists and the comparisons keep the numbers with the gem alone
 // (`properties`), and so does a card kept from before, without the pairs.
 // A line of a stat the character's form counts as another ends with that

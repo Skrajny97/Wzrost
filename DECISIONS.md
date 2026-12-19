@@ -3658,6 +3658,11 @@ Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę międ
 - U 9 przyjętych jeźdźców (Święta, Archanioł, Prorok, Serafina, Demiurg, Król Ciemności, Miecz Niebios, Gromowładny, Wszechwidząca) usunąłem te dodatki ręcznie, więc twarz i strój zostają te same; zapis zmian w `art/references/companions/riders/picks.json` (pole `edited`). Jeźdźca Córki Peruna PixelLab rysuje od nowa z portretu i popiersia, bo złote koło zlewa się z jej złotą zbroją. Klatki startowe chodów tych form PixelLab rysuje od nowa, z poprawionym jeźdźcem jako wzorem i z poleceniem bez aureoli i dodatków; u Licza także z wyraźnym okiem.
 - Kolejne formy (kolejka 18): Prorokini, Miecz Niebios (kobieta), Serafin, Lodowa Bogini i Mroczna Księżniczka mają w jeźdźcu aureolę, aurę, latające odłamki albo dym. Ich jeźdźców poprawiam ręcznie tak samo, a polecenia klatek startowych są bez tych dodatków. Serafin i Lodowa Bogini dostali już czyste klatki startowe (u Lodowej Bogini dwa latające odłamki lodu usunięte ręcznie), Prorokini i Miecz Niebios (kobieta) rysuje PixelLab od nowa. Słoneczna korona Czempionki Bogów zostaje, bo autor przyjął ją u Czempiona Bogów (2834). Archanielica na koniu (2878) jest bez aureoli od razu.
 
+## Oprawiony kamień: w nawiasie to, co dodaje kamień (#518, 19.12.2026)
+
+- Gracz zaproponował, a autor przekazał („mądre zgłoszenie … najlepiej pokazywać ile dodaje oprawianie a nie sumę”): karta przedmiotu z oprawionym kamieniem pokazuje każdą wartość bez kamienia, a obok w nawiasie, w kolorze kamienia, tylko to, co kamień dodaje: „Witalność: +163 (+41)” zamiast „+163 (+204)”, „Obrażenia: 58–90 (+6–9)”, a gdy oba końce rosną o tyle samo, „Obrażenia: 9–14 (+1)”. Zmienia to zasadę 906 B, w której nawias pokazywał wartość z kamieniem.
+- Pomoc kamienia mówi teraz: „Liczby w nawiasie, w kolorze kamienia, pokazują, ile dodaje kamień.” (po angielsku „The numbers in brackets, in the stone's colour, show what the stone adds.”). Krótkie listy i porównania dalej liczą wartości z kamieniem.
+
 ## Rdzeń: rzadkość i ulepszenie Artefaktu w gnieździe (#510, 19.12.2026, od 0.8.25)
 
 Moderator (poz. 253) w wiadomości przekazanej przez autora: „panel rdzenia jest trochę nieintuicyjny. Dało by radę wprowadzić jakieś oznaczenie na jakim poziomie ulepszenia jest założony artefakt i jakiej rzadkości, żeby było łatwiej je wymieniać”.
