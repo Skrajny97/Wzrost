@@ -1734,6 +1734,16 @@
       "start": "art/references/walks/start/companion-cleric-female-heaven-sword.png",
       "pose": 2,
       "description": "an older woman cleric for hire, a kind, calm older woman's face, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, warm, lightly tanned skin on the face and the hands as in the reference pictures, one even mid tone, not pale pink and not dark brown, cream headscarf over the greying hair, gleaming white and silver plate armour, long white cape, brown boots, no sword, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-female-healer": {
+      "start": "art/references/walks/start/companion-cleric-female-healer.png",
+      "pose": 2,
+      "description": "an older woman healer for hire, kind wrinkled face, cream white headscarf, long white linen robe with soft green hooded mantle over the shoulders and the hood down, brown satchel of herbs and the rope belt with small bottles, brown shoes, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-phantom": {
+      "start": "art/references/walks/start/companion-shadow-female-phantom.png",
+      "pose": 2,
+      "description": "a young woman rogue for hire, short dark red hair, dark grey shadowy cloak with the hood down and its ragged edges fading to grey, no smoke and nothing floating around her, dark grey leather armour with straps and belts, dark grey trousers and dark grey boots, no blades and no weapon, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     }
   }
 }
