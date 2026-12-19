@@ -239,7 +239,8 @@
   "stage": 3,
   "draft": "rider-companion-mage-male-archdruid-20261219T0613-1814136760",
   "draftVersion": 3,
-  "accepted": "2575, version 2 (19.12.2026)"
+  "accepted": "2575, version 2 (19.12.2026)",
+  "edited": "the floating green lights removed by hand from the accepted rider (the author's rule from the notes to the walks 2839-2855, 19.12.2026)"
  },
  "mage-male-archmage": {
   "stage": 2,
@@ -270,7 +271,8 @@
   "stage": 3,
   "draft": "rider-companion-mage-male-elemental-avatar-20261219T0613-1269022677",
   "draftVersion": 1,
-  "accepted": "2574, version 1 (19.12.2026)"
+  "accepted": "2574, version 1 (19.12.2026)",
+  "edited": "the floating flames removed by hand from the accepted rider (the author's rule from the notes to the walks 2839-2855, 19.12.2026)"
  },
  "mage-male-primordial": {
   "stage": 4,
@@ -565,7 +567,8 @@
   "stage": 3,
   "draft": "rider6-companion-mage-female-elemental-avatar-20261219T1016-1624320841",
   "draftVersion": 3,
-  "accepted": "2749, version 2 (19.12.2026)"
+  "accepted": "2749, version 2 (19.12.2026)",
+  "edited": "the floating ice shard removed by hand from the accepted rider (the author's rule from the notes to the walks 2839-2855, 19.12.2026)"
  },
  "mage-female-archdruid": {
   "stage": 3,
@@ -678,9 +681,9 @@
  },
  "archer-female-perun-son": {
   "stage": 5,
-  "draft": "rider6-companion-archer-female-perun-son-20261219T1016-414096661",
-  "draftVersion": 1,
-  "accepted": "2772, version 1 (19.12.2026)"
+  "draft": "rider-companion-archer-female-perun-son-20261219T1332-2105869156",
+  "draftVersion": 3,
+  "accepted": "2880, version 1 (19.12.2026)"
  },
  "archer-female-hunt-god": {
   "stage": 5,
@@ -808,5 +811,18 @@
   "draft": "rider6-companion-cleric-female-seer-20261219T1235-394479776",
   "draftVersion": 3,
   "accepted": "2828, version 2 without the three grey stars and moon floating around her, confirmed as 2830 (19.12.2026)"
+ },
+ "cleric-female-archangel": {
+  "stage": 4,
+  "draft": "rider-companion-cleric-female-archangel-20261219T1310-1337620569",
+  "draftVersion": 3,
+  "accepted": "2878, version 2 (19.12.2026)",
+  "edited": "the golden halo removed by hand from the accepted rider (the author's rule from the notes to the walks 2839-2855, 19.12.2026)"
+ },
+ "shadow-female-lich": {
+  "stage": 3,
+  "draft": "rider-companion-shadow-female-lich-20261219T1310-796293128",
+  "draftVersion": 2,
+  "accepted": "2879, version 1 (19.12.2026)"
  }
 }
