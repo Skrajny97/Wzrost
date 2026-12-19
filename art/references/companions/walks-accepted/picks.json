@@ -863,5 +863,47 @@
   "run": 50500821502,
   "version": "1",
   "review": 2947
+ },
+ "mage-male-archdruid": {
+  "draft": "companion-mage-male-archdruid-20261219T1459-925742221",
+  "run": 50501869525,
+  "version": "2",
+  "review": 2949
+ },
+ "cleric-female-healer": {
+  "draft": "companion-cleric-female-healer-20261219T1457-175482331",
+  "run": 50501673844,
+  "version": "2",
+  "review": 2950
+ },
+ "shadow-female-phantom": {
+  "draft": "companion-shadow-female-phantom-20261219T1457-1624860800",
+  "run": 50501673844,
+  "version": "1",
+  "review": 2951
+ },
+ "warrior-female-titan": {
+  "draft": "companion-warrior-female-titan-20261219T1512-683277215",
+  "run": 50503331198,
+  "version": "2",
+  "review": 2952
+ },
+ "archer-female-perun-son": {
+  "draft": "companion-archer-female-perun-son-20261219T1512-986968765",
+  "run": 50503331198,
+  "version": "2",
+  "review": 2953
+ },
+ "cleric-female-archangel": {
+  "draft": "companion-cleric-female-archangel-20261219T1512-753414748",
+  "run": 50503331198,
+  "version": "2",
+  "review": 2954
+ },
+ "shadow-female-lich": {
+  "draft": "companion-shadow-female-lich-20261219T1512-2093956140",
+  "run": 50503331198,
+  "version": "1",
+  "review": 2955
  }
 }
