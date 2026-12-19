@@ -7,7 +7,8 @@
 // The map holds one copy of each of the nine kinds for every started
 // guildsPerCopy guilds with minActive members active in the last activeDays
 // days (1427 C; 5 since 0.6.83, the author: "kopie były częstsze niż jedna
-// na każde rozpoczęte 9 gildii"), made at its first look or run and counted
+// na każde rozpoczęte 9 gildii"; 6 since 0.8.31, the author: "Zamiast 5
+// gildii z 3 członkami daj 6"), made at its first look or run and counted
 // anew whenever a territory comes back to the System, and by the cron every
 // hour on the hour, so that more guilds playing (or a new guildsPerCopy)
 // show on the map within the hour. A free territory is kept by its

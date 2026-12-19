@@ -3245,6 +3245,11 @@
       "id": "0.8.30",
       "title": "Wersja 0.8.30",
       "body": "- Twoi Towarzysze z Kwater wyglądają teraz jak ich forma: po każdej ewolucji dostają nowe popiersie, nowy portret do walki, własny chód na wyprawie i własnego jeźdźca na koniu. Grafiki ma każda forma każdej klasy, osobno dla Towarzyszy i Towarzyszek."
+    },
+    {
+      "id": "0.8.31",
+      "title": "Wersja 0.8.31",
+      "body": "- Podbój: nowa kopia każdego terytorium pojawia się teraz na każde rozpoczęte 6 gildii z co najmniej 3 aktywnymi członkami (wcześniej 5). Wolne kopie ponad nową liczbę znikną z mapy w ciągu godziny, a zajęte zostaną do końca władania."
     }
   ]
 }

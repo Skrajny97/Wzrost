@@ -2592,6 +2592,10 @@
     "0.8.30": {
       "title": "Version 0.8.30",
       "body": "- Your companions from the Quarters now look like their form: after each evolution they get a new bust, a new fight portrait, their own walk on expeditions and their own rider on horseback. Every form of every class has its art, for both men and women."
+    },
+    "0.8.31": {
+      "title": "Version 0.8.31",
+      "body": "- Conquest: a new copy of each territory now comes for every started 6 guilds with at least 3 active members (5 before). Free copies above the new count leave the map within the hour; held ones stay until their hold ends."
     }
   }
 }
