@@ -105,8 +105,9 @@ test('the absorbed Artefakty show only in their sockets; a tap on one opens its 
   assert.equal(holder.find((node) => node.classList.contains('core-list') && !node.classList.contains('core-list--stash')).length, 0);
   assert.equal(holder.find((node) => node.classList.contains('core-artifact')).length, 0);
   assert.deepEqual(sockets().map((socket) => [socket.tagName, socket.getAttribute('aria-label')]), [
-    ['BUTTON', 'Duży Artefakt ognia: zobacz cechy'],
-    ['BUTTON', 'Mały Artefakt ognia: zobacz cechy'],
+    // Each with its rarity (#510).
+    ['BUTTON', 'Duży Artefakt ognia (pospolity): zobacz cechy'],
+    ['BUTTON', 'Mały Artefakt ognia (pospolity): zobacz cechy'],
   ]);
   assert.ok(holder.textContent.includes('Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.'));
   // The game's one sheet (index.html's #sheet), found as the page finds it.

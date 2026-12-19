@@ -240,7 +240,10 @@ describe('the blows at the whole line of the Łysogóry', () => {
 // each). Since then it strikes nearly as hard as the Gryf, with less HP
 // (damageFactor 0.684 → 1.2, hpFactor 2.374 → 1.45): about as hard to beat
 // as before, and it fells more members than the Gryf, 0.28 a fight against
-// 0.22.
+// 0.22. The heals of 0.8.25 (#508: the big heals of the whole party wait
+// for someone below a quarter of the HP) brought that to 0.165 against
+// 0.185, so its blow went up again (damageFactor 1.2 → 1.3): 0.21 against
+// 0.185.
 describe('the champion of Kamienny Tron against the elite of Gołoborza', () => {
   const place = content.areasById['stone-throne'];
   const LEVEL = 196;

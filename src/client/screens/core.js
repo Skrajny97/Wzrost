@@ -188,19 +188,23 @@ export function mountCore(container, options) {
   // zajmowane przez nie gniazda”, so that they no longer look like the
   // Skrytka's list).
   function coreCard(simple = false) {
+    // Each in its rarity's frame with its upgrade on a badge (#510): which
+    // to swap shows at a glance.
     const taken = view.absorbed.map((artifact) => {
+      const name = `${artifact.upgrade > 0 ? `${artifact.name} +${artifact.upgrade}` : artifact.name} (${artifact.rarityName})`;
       const chip = h(
         'button',
         {
           type: 'button',
           class: `core-socket core-socket--taken core-socket--${artifact.sockets}`,
-          title: artifact.name,
-          'aria-label': t('{name}: zobacz cechy', { name: artifact.upgrade > 0 ? `${artifact.name} +${artifact.upgrade}` : artifact.name }),
+          title: name,
+          'aria-label': t('{name}: zobacz cechy', { name }),
+          vars: { '--element': artifact.color, '--rarity': artifact.rarityColor },
           onClick: () => openAbsorbed(artifact),
         },
         labyrinthArt(`artifact-${artifact.element}`, 24, artifactPlaceholder(artifact.color)),
+        artifact.upgrade > 0 && h('span', { class: 'core-socket-level', 'aria-hidden': 'true', text: `+${artifact.upgrade}` }),
       );
-      chip.style.setProperty('--element', artifact.color);
       return chip;
     });
     const free = Array.from({ length: view.free }, () => h('span', { class: 'core-socket core-socket--free', 'aria-hidden': 'true' }));
@@ -210,7 +214,13 @@ export function mountCore(container, options) {
       { class: 'card core-card', 'aria-label': t('Rdzeń') },
       h('div', { class: 'core-picture' }, corePicture),
       h('div', { class: 'core-sockets', role: 'group', 'aria-label': t('Gniazda Rdzenia: zajęte przez Artefakty i wolne') }, taken, free),
-      h('p', { class: 'muted small core-sockets-hint', text: view.absorbed.length > 0 ? (simple ? t('Stuknij Artefakt w gnieździe, żeby zobaczyć, ile daje Mocy.') : t('Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.')) : t('Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.') }),
+      h('p', {
+        class: 'muted small core-sockets-hint',
+        text:
+          view.absorbed.length > 0
+            ? `${t('Kolor ramki to rzadkość Artefaktu, a liczba to poziom ulepszenia.')} ${simple ? t('Stuknij Artefakt w gnieździe, żeby zobaczyć, ile daje Mocy.') : t('Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.')}`
+            : t('Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.'),
+      }),
       simple && view.absorbed.length > 0 && h('p', { class: 'core-power' }, h('span', { text: t('Rdzeń daje postaci Mocy:') }), ' ', coreChange(view.power.core)),
       h(
         'div',

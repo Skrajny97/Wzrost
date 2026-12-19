@@ -29262,11 +29262,12 @@ a.social-button {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   max-width: 100%;
 }
 
 .core-socket {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -29306,6 +29307,30 @@ button.core-socket:focus-visible {
   border-color: var(--element, var(--system));
   background: color-mix(in srgb, var(--element, var(--system)) 28%, var(--bg-deep));
   box-shadow: 0 0 6px color-mix(in srgb, var(--element, var(--system)) 45%, transparent);
+}
+
+/* An absorbed Artefact's rarity in its frame and its upgrade in a badge, so
+   it is plain which to swap (#510, moderator (poz. 253): „oznaczenie na
+   jakim poziomie ulepszenia jest założony artefakt i jakiej rzadkości”);
+   its element stays in the glow. */
+.core-socket--taken[style*='--rarity'] {
+  border: 2px solid var(--rarity);
+}
+
+.core-socket-level {
+  position: absolute;
+  right: -5px;
+  bottom: -6px;
+  z-index: 1;
+  padding: 0 2px;
+  border: 1px solid var(--rarity, var(--bark-line));
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 12px;
+  pointer-events: none;
 }
 
 .core-socket--2 {

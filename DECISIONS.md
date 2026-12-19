@@ -3604,6 +3604,21 @@ Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę międ
 5. Zasady wymiany się nie zmieniają (serwer jak dotąd, `src/server/trades.js`).
 6. **Kod:** `src/client/screens/trade.js`, style `.trade-*` w `src/client/styles.css`, test `test/trade-page.test.js`.
 
+## Rdzeń: rzadkość i ulepszenie Artefaktu w gnieździe (#510, 19.12.2026, od 0.8.25)
+
+Moderator (poz. 253) w wiadomości przekazanej przez autora: „panel rdzenia jest trochę nieintuicyjny. Dało by radę wprowadzić jakieś oznaczenie na jakim poziomie ulepszenia jest założony artefakt i jakiej rzadkości, żeby było łatwiej je wymieniać”.
+
+1. Artefakt w gnieździe Rdzenia ma ramkę (2 px) w kolorze swojej rzadkości, tym samym co nazwa Artefaktu w Skrytce. Kolor żywiołu został w tle i poświacie gniazda.
+2. Artefakt ulepszony ma w prawym dolnym rogu znaczek „+N” jak przedmioty w Plecaku. Nieulepszony nie ma znaczka.
+3. Pod gniazdami jedno zdanie objaśnia oznaczenia: „Kolor ramki to rzadkość Artefaktu, a liczba to poziom ulepszenia.” Opis gniazda (dla czytników ekranu i po przytrzymaniu) podaje nazwę, ulepszenie i rzadkość, np. „Duży Artefakt sakrum +10 (mityczny)”.
+4. To drobna zmiana istniejącego ekranu, więc bez makiet. Sprawdzone na zrzutach 320, 390, 1366 i 1920 px: bez przewijania na boki, znaczki nie wychodzą poza kartę (odstęp między gniazdami 6 → 8 px).
+
+## Stolem mocniejszy po zmianie leczeń (19.12.2026, od 0.8.25)
+
+1. Wdrożenie 0.8.25 do gry zatrzymał test Łysogór, który pilnuje zgłoszenia moderatora (poz. 196) z 2.12.2026: czempion Kamiennego Tronu (Stolem) ma powalać członków drużyny co najmniej tak często jak elita tego miejsca (Gryf). Po zmianie leczeń (#508) Stolem powalał 0,165 członka na walkę, a Gryf 0,185.
+2. Rzut skałą Stolema: siła ciosu (`damageFactor`) 1,2 → 1,3. Teraz 0,21 członka na walkę wobec 0,185 u Gryfa (pomiar testu: realistyczny gracz każdej klasy z towarzyszami na poziomie 196, po 40 walk). Próbowane też 1,25 (remis 0,185) i 1,4.
+3. Wersja zostaje 0.8.25, bo nie trafiła jeszcze do gry, tak jak przy poprawce testu 0.8.13. Ogłoszenie 0.8.25 ma dopisane zdania o Stolemie i o Rdzeniu (#510).
+
 ## Leczenia: duże leczenia od ćwierci HP, opisy z liczbą (#508, 19.12.2026, od 0.8.25)
 
 Autor o towarzyszce w formie Cudotwórczyni (Wielka odnowa i Aura życia, poz. 62 z 95): „U towarzyszki wielka odnowa działa bez sensu bo odnawia więcej hp niż postać traci, powinno być niżej ustawione stracone hp, chyba że to max HP nie tyczy się postaci leczonej ale jesli tak to jest zle opisane i w ogole bez sensu i trzeba sprawdzić pod tym kątem inne leczenia towarzyszy i postaci graczy a Aura życia jest opisana w sposób kompletnie niezrozumiały i jakby nie po polsku, gramatycznie i składniowo nic nie idzie z tego zrozumieć”.

@@ -4412,5 +4412,6 @@
   "Wymienione: {part} ×{parts} na {material} ×{count}.": "Exchanged: {part} ×{parts} for {material} ×{count}.",
   "{parts} części za 1 materiał tej samej rzadkości.": "{parts} parts for 1 material of the same rarity.",
   "Nie masz części do wymiany.": "You have no parts to exchange.",
-  "Stuknij część, żeby wymienić ją na materiał.": "Tap a part to exchange it for material."
+  "Stuknij część, żeby wymienić ją na materiał.": "Tap a part to exchange it for material.",
+  "Kolor ramki to rzadkość Artefaktu, a liczba to poziom ulepszenia.": "The frame's colour is the Artifact's rarity and the number is its upgrade level."
 }
