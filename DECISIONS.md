@@ -3616,6 +3616,17 @@ Autor (19.12.2026): „Niech jednoręki bandyta oddaje 0,94 ze złotówki i niec
 4. **Czemu 33 miejsca.** Przy jednym Żmiju i 40 miejscach każdy skład bębna, w którym tańsze stwory wypadają częściej od droższych, daje albo około 88–92%, albo ponad 100%. Bliżej 94% przy tej samej tabeli wygranych da się dojść tylko krótszym bębnem, a skład z 33 miejscami najbardziej przypomina dotychczasowy (brakujący szczegół).
 5. **Testy:** `test/bandit.test.js` (skład bębnów, 1623 wygranych linii na 35 937 ustawień bębnów, zwrot między 93,5% a 94,5%).
 
+## Towarzysze w strojach swoich form: grafiki wszystkich 150 form w grze (#371, 19.12.2026, od 0.8.30)
+
+Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy i wdrożyć wszystkie na raz”.
+
+- **Co doszło.** Każda z 75 ewolucji pięciu klas ma w obu wyglądach Towarzysza (kobieta i mężczyzna) popiersie, postać do walki, chód i jeźdźca, przyjęte na stronie ocen (ostatnie 19.12.2026, 2948–2955). Kod z wpisu „Towarzysze w strojach form” był już w grze, a od tej wersji znajduje grafiki form.
+- **Pliki:** `src/client/art/companions/`, `companion-portraits/`, `companion-walkers/` i `companion-riders/`, każdy jako `<klasa>-<wygląd>-<forma>.png`: kopie przyjętych wzorów z `art/references/companions/` (`busts-accepted`, `forms`, `walks-accepted`, `riders`; w ich `picks.json` są szkice, przebiegi PixelLab i numery ocen).
+- **Listy grafik:** `COMPANION_FORMS` w `src/client/art.js` (150 id) dochodzi do `ids` czterech rodzajów grafik Towarzyszy.
+- **Środki twarzy.** `faceCentres` popiersi (okrągłe ikony) i `faces` postaci do walki (karta na Arenie) odczytane z powiększonych grafik z siatką. Gdzie hełm albo mitra obniża twarz (np. Gladiator, Arcykapłan), środek popiersia stoi na 63. wierszu, bo test każe go szukać w górnej połowie grafiki; okrągła ikona i tak obejmuje całą twarz.
+- **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
+- **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
+
 ## Wymiana jak Plecak (#417, 2296–2297, 18.12.2026, od 0.8.20)
 
 Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę między postaciami zrobić”. Makiety na stronie ocen (2296–2297).

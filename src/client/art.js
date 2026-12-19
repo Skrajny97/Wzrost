@@ -82,6 +82,43 @@ const RAVEN_SPOTS = {
   'winter-lord-male': [17, 3], 'world-shield-female': [20, 10], 'world-shield-male': [19, 2]
 };
 
+// The companions' forms (#371), <class>-<look>-<form>: every evolution of
+// the five classes (data/evolutions.json) in both looks, each with its
+// bust, whole figure, walk and rider as the author accepted them on the
+// review page (the last ones on 19.12.2026, 2948–2955).
+const COMPANION_FORMS = [
+  'archer-female-beast-lord', 'archer-female-bow-master', 'archer-female-celestial-archer', 'archer-female-hunt-god', 'archer-female-hunter',
+  'archer-female-marksman', 'archer-female-master-hunter', 'archer-female-perun-chosen', 'archer-female-perun-son', 'archer-female-sniper',
+  'archer-female-star-lord', 'archer-female-storm-archer', 'archer-female-thunder-lord', 'archer-female-thunderer', 'archer-female-wild-lord',
+  'archer-male-beast-lord', 'archer-male-bow-master', 'archer-male-celestial-archer', 'archer-male-hunt-god', 'archer-male-hunter',
+  'archer-male-marksman', 'archer-male-master-hunter', 'archer-male-perun-chosen', 'archer-male-perun-son', 'archer-male-sniper',
+  'archer-male-star-lord', 'archer-male-storm-archer', 'archer-male-thunder-lord', 'archer-male-thunderer', 'archer-male-wild-lord',
+  'cleric-female-all-seeing', 'cleric-female-archangel', 'cleric-female-demon-slayer', 'cleric-female-grand-inquisitor', 'cleric-female-healer',
+  'cleric-female-heaven-avenger', 'cleric-female-heaven-sword', 'cleric-female-high-priest', 'cleric-female-inquisitor', 'cleric-female-miracle-worker',
+  'cleric-female-priest', 'cleric-female-prophet', 'cleric-female-saint', 'cleric-female-seer', 'cleric-female-seraph',
+  'cleric-male-all-seeing', 'cleric-male-archangel', 'cleric-male-demon-slayer', 'cleric-male-grand-inquisitor', 'cleric-male-healer',
+  'cleric-male-heaven-avenger', 'cleric-male-heaven-sword', 'cleric-male-high-priest', 'cleric-male-inquisitor', 'cleric-male-miracle-worker',
+  'cleric-male-priest', 'cleric-male-prophet', 'cleric-male-saint', 'cleric-male-seer', 'cleric-male-seraph',
+  'mage-female-arcanist', 'mage-female-archdruid', 'mage-female-archmage', 'mage-female-demiurge', 'mage-female-druid',
+  'mage-female-elder-druid', 'mage-female-elemental-avatar', 'mage-female-elementalist', 'mage-female-frost-god', 'mage-female-frost-monarch',
+  'mage-female-ice-lord', 'mage-female-primordial', 'mage-female-wilds-father', 'mage-female-winter-incarnate', 'mage-female-winter-lord',
+  'mage-male-arcanist', 'mage-male-archdruid', 'mage-male-archmage', 'mage-male-demiurge', 'mage-male-druid',
+  'mage-male-elder-druid', 'mage-male-elemental-avatar', 'mage-male-elementalist', 'mage-male-frost-god', 'mage-male-frost-monarch',
+  'mage-male-ice-lord', 'mage-male-primordial', 'mage-male-wilds-father', 'mage-male-winter-incarnate', 'mage-male-winter-lord',
+  'shadow-female-assassin', 'shadow-female-dark-king', 'shadow-female-dark-prince', 'shadow-female-godslayer', 'shadow-female-kingslayer',
+  'shadow-female-lich', 'shadow-female-navia-emperor', 'shadow-female-navia-king', 'shadow-female-necromancer', 'shadow-female-night-dancer',
+  'shadow-female-phantom', 'shadow-female-poisoner', 'shadow-female-shadow-lord', 'shadow-female-soul-lord', 'shadow-female-soul-reaper',
+  'shadow-male-assassin', 'shadow-male-dark-king', 'shadow-male-dark-prince', 'shadow-male-godslayer', 'shadow-male-kingslayer',
+  'shadow-male-lich', 'shadow-male-navia-emperor', 'shadow-male-navia-king', 'shadow-male-necromancer', 'shadow-male-night-dancer',
+  'shadow-male-phantom', 'shadow-male-poisoner', 'shadow-male-shadow-lord', 'shadow-male-soul-lord', 'shadow-male-soul-reaper',
+  'warrior-female-arena-champion', 'warrior-female-arena-legend', 'warrior-female-barbarian', 'warrior-female-bastion', 'warrior-female-berserker',
+  'warrior-female-colossus', 'warrior-female-gladiator', 'warrior-female-gods-champion', 'warrior-female-guardian', 'warrior-female-horde-slayer',
+  'warrior-female-immortal', 'warrior-female-ravager', 'warrior-female-titan', 'warrior-female-unstoppable', 'warrior-female-world-shield',
+  'warrior-male-arena-champion', 'warrior-male-arena-legend', 'warrior-male-barbarian', 'warrior-male-bastion', 'warrior-male-berserker',
+  'warrior-male-colossus', 'warrior-male-gladiator', 'warrior-male-gods-champion', 'warrior-male-guardian', 'warrior-male-horde-slayer',
+  'warrior-male-immortal', 'warrior-male-ravager', 'warrior-male-titan', 'warrior-male-unstoppable', 'warrior-male-world-shield',
+];
+
 // The ids with a sprite file, and the size it was drawn at.
 export const SPRITES = {
   monsters: {
@@ -974,11 +1011,12 @@ export const SPRITES = {
   },
   // The companions hired in the Karczma: a bust for each class and look,
   // other faces than the players' portraits (question 107 B), cut off the
-  // plain background they were drawn on (tools/cut-bust.py).
+  // plain background they were drawn on (tools/cut-bust.py), and for each
+  // form they evolve into (COMPANION_FORMS).
   companions: {
     width: 96,
     height: 128,
-    ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
+    ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male', ...COMPANION_FORMS],
     // `faceCentres`: the face's middle, [x, y], halfway between the eyes and
     // the mouth, read off each bust, where its round icon centres it
     // (companionFace); archer-female's a little right of her face, which
@@ -986,6 +1024,44 @@ export const SPRITES = {
     faceCentres: {
       'warrior-female': [57, 51], 'warrior-male': [42, 44], 'archer-female': [45, 45], 'archer-male': [59, 51], 'mage-female': [58, 54],
       'mage-male': [68, 51], 'cleric-female': [57, 43], 'cleric-male': [56, 52], 'shadow-female': [58, 55], 'shadow-male': [57, 53],
+      'archer-female-beast-lord': [53, 57], 'archer-female-bow-master': [58, 53], 'archer-female-celestial-archer': [59, 52], 'archer-female-hunt-god': [53, 52],
+      'archer-female-hunter': [51, 51], 'archer-female-marksman': [52, 52], 'archer-female-master-hunter': [51, 55], 'archer-female-perun-chosen': [55, 51],
+      'archer-female-perun-son': [52, 52], 'archer-female-sniper': [56, 54], 'archer-female-star-lord': [48, 54], 'archer-female-storm-archer': [51, 52],
+      'archer-female-thunder-lord': [59, 57], 'archer-female-thunderer': [52, 55], 'archer-female-wild-lord': [54, 57], 'archer-male-beast-lord': [52, 57],
+      'archer-male-bow-master': [56, 55], 'archer-male-celestial-archer': [56, 55], 'archer-male-hunt-god': [54, 58], 'archer-male-hunter': [47, 56],
+      'archer-male-marksman': [57, 53], 'archer-male-master-hunter': [57, 54], 'archer-male-perun-chosen': [57, 53], 'archer-male-perun-son': [56, 54],
+      'archer-male-sniper': [59, 56], 'archer-male-star-lord': [56, 54], 'archer-male-storm-archer': [56, 54], 'archer-male-thunder-lord': [57, 53],
+      'archer-male-thunderer': [57, 56], 'archer-male-wild-lord': [57, 56], 'cleric-female-all-seeing': [53, 55], 'cleric-female-archangel': [52, 53],
+      'cleric-female-demon-slayer': [54, 52], 'cleric-female-grand-inquisitor': [54, 57], 'cleric-female-healer': [54, 57], 'cleric-female-heaven-avenger': [54, 57],
+      'cleric-female-heaven-sword': [56, 56], 'cleric-female-high-priest': [52, 63], 'cleric-female-inquisitor': [54, 56], 'cleric-female-miracle-worker': [52, 55],
+      'cleric-female-priest': [55, 50], 'cleric-female-prophet': [56, 54], 'cleric-female-saint': [55, 52], 'cleric-female-seer': [52, 56],
+      'cleric-female-seraph': [57, 53], 'cleric-male-all-seeing': [56, 57], 'cleric-male-archangel': [55, 56], 'cleric-male-demon-slayer': [57, 55],
+      'cleric-male-grand-inquisitor': [56, 56], 'cleric-male-healer': [56, 56], 'cleric-male-heaven-avenger': [54, 56], 'cleric-male-heaven-sword': [57, 56],
+      'cleric-male-high-priest': [56, 63], 'cleric-male-inquisitor': [57, 58], 'cleric-male-miracle-worker': [56, 58], 'cleric-male-priest': [54, 56],
+      'cleric-male-prophet': [58, 57], 'cleric-male-saint': [56, 60], 'cleric-male-seer': [55, 63], 'cleric-male-seraph': [55, 58],
+      'mage-female-arcanist': [57, 56], 'mage-female-archdruid': [55, 59], 'mage-female-archmage': [57, 53], 'mage-female-demiurge': [54, 56],
+      'mage-female-druid': [56, 56], 'mage-female-elder-druid': [53, 59], 'mage-female-elemental-avatar': [57, 54], 'mage-female-elementalist': [57, 56],
+      'mage-female-frost-god': [55, 60], 'mage-female-frost-monarch': [55, 56], 'mage-female-ice-lord': [56, 56], 'mage-female-primordial': [54, 56],
+      'mage-female-wilds-father': [53, 61], 'mage-female-winter-incarnate': [57, 58], 'mage-female-winter-lord': [57, 60], 'mage-male-arcanist': [56, 57],
+      'mage-male-archdruid': [55, 63], 'mage-male-archmage': [58, 58], 'mage-male-demiurge': [56, 58], 'mage-male-druid': [57, 60],
+      'mage-male-elder-druid': [55, 62], 'mage-male-elemental-avatar': [61, 52], 'mage-male-elementalist': [61, 54], 'mage-male-frost-god': [59, 62],
+      'mage-male-frost-monarch': [61, 56], 'mage-male-ice-lord': [60, 56], 'mage-male-primordial': [57, 55], 'mage-male-wilds-father': [59, 59],
+      'mage-male-winter-incarnate': [57, 60], 'mage-male-winter-lord': [59, 58], 'shadow-female-assassin': [46, 62], 'shadow-female-dark-king': [52, 60],
+      'shadow-female-dark-prince': [54, 62], 'shadow-female-godslayer': [56, 55], 'shadow-female-kingslayer': [56, 59], 'shadow-female-lich': [52, 58],
+      'shadow-female-navia-emperor': [52, 58], 'shadow-female-navia-king': [54, 60], 'shadow-female-necromancer': [52, 57], 'shadow-female-night-dancer': [52, 59],
+      'shadow-female-phantom': [44, 55], 'shadow-female-poisoner': [56, 53], 'shadow-female-shadow-lord': [51, 53], 'shadow-female-soul-lord': [57, 55],
+      'shadow-female-soul-reaper': [56, 55], 'shadow-male-assassin': [51, 56], 'shadow-male-dark-king': [54, 57], 'shadow-male-dark-prince': [56, 55],
+      'shadow-male-godslayer': [56, 56], 'shadow-male-kingslayer': [57, 57], 'shadow-male-lich': [55, 57], 'shadow-male-navia-emperor': [54, 55],
+      'shadow-male-navia-king': [55, 57], 'shadow-male-necromancer': [56, 57], 'shadow-male-night-dancer': [56, 57], 'shadow-male-phantom': [52, 56],
+      'shadow-male-poisoner': [54, 56], 'shadow-male-shadow-lord': [54, 54], 'shadow-male-soul-lord': [57, 57], 'shadow-male-soul-reaper': [57, 57],
+      'warrior-female-arena-champion': [55, 63], 'warrior-female-arena-legend': [57, 62], 'warrior-female-barbarian': [57, 57], 'warrior-female-bastion': [54, 57],
+      'warrior-female-berserker': [56, 59], 'warrior-female-colossus': [51, 57], 'warrior-female-gladiator': [54, 63], 'warrior-female-gods-champion': [55, 60],
+      'warrior-female-guardian': [56, 57], 'warrior-female-horde-slayer': [55, 57], 'warrior-female-immortal': [51, 57], 'warrior-female-ravager': [57, 56],
+      'warrior-female-titan': [55, 55], 'warrior-female-unstoppable': [55, 57], 'warrior-female-world-shield': [57, 56], 'warrior-male-arena-champion': [55, 63],
+      'warrior-male-arena-legend': [54, 63], 'warrior-male-barbarian': [54, 59], 'warrior-male-bastion': [57, 59], 'warrior-male-berserker': [55, 61],
+      'warrior-male-colossus': [52, 54], 'warrior-male-gladiator': [58, 61], 'warrior-male-gods-champion': [57, 54], 'warrior-male-guardian': [57, 56],
+      'warrior-male-horde-slayer': [56, 54], 'warrior-male-immortal': [56, 53], 'warrior-male-ravager': [58, 53], 'warrior-male-titan': [57, 53],
+      'warrior-male-unstoppable': [57, 56], 'warrior-male-world-shield': [58, 53],
     },
   },
   // The companions' whole figures for fights (the author: "Do popiersi
@@ -996,31 +1072,62 @@ export const SPRITES = {
   // style (the author, 1.12.2026: „Wszystkie portrety trzeba odnowić
   // najlepiej w PixelLab na wzór portretów gracza”), moved to stand on the
   // portraits' line without scaling, their `faces` read off the skin of the
-  // head's rows.
+  // head's rows. With the forms' figures (COMPANION_FORMS), their `faces`
+  // read off the figure enlarged.
   'companion-portraits': {
     width: 96,
     height: 128,
-    ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
-    faces: { 'warrior-female': 53, 'warrior-male': 53, 'archer-female': 51, 'archer-male': 51, 'mage-female': 47, 'mage-male': 51, 'cleric-female': 52, 'cleric-male': 49, 'shadow-female': 51, 'shadow-male': 52 },
+    ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male', ...COMPANION_FORMS],
+    faces: {
+      'warrior-female': 53, 'warrior-male': 53, 'archer-female': 51, 'archer-male': 51, 'mage-female': 47, 'mage-male': 51, 'cleric-female': 52, 'cleric-male': 49, 'shadow-female': 51, 'shadow-male': 52,
+      'archer-female-beast-lord': 45, 'archer-female-bow-master': 46, 'archer-female-celestial-archer': 48, 'archer-female-hunt-god': 45, 'archer-female-hunter': 44, 'archer-female-marksman': 49,
+      'archer-female-master-hunter': 43, 'archer-female-perun-chosen': 47, 'archer-female-perun-son': 46, 'archer-female-sniper': 45, 'archer-female-star-lord': 49, 'archer-female-storm-archer': 49,
+      'archer-female-thunder-lord': 46, 'archer-female-thunderer': 47, 'archer-female-wild-lord': 45, 'archer-male-beast-lord': 46, 'archer-male-bow-master': 48, 'archer-male-celestial-archer': 49,
+      'archer-male-hunt-god': 45, 'archer-male-hunter': 45, 'archer-male-marksman': 47, 'archer-male-master-hunter': 45, 'archer-male-perun-chosen': 46, 'archer-male-perun-son': 47,
+      'archer-male-sniper': 44, 'archer-male-star-lord': 47, 'archer-male-storm-archer': 48, 'archer-male-thunder-lord': 48, 'archer-male-thunderer': 46, 'archer-male-wild-lord': 45,
+      'cleric-female-all-seeing': 44, 'cleric-female-archangel': 46, 'cleric-female-demon-slayer': 44, 'cleric-female-grand-inquisitor': 45, 'cleric-female-healer': 46, 'cleric-female-heaven-avenger': 48,
+      'cleric-female-heaven-sword': 44, 'cleric-female-high-priest': 51, 'cleric-female-inquisitor': 44, 'cleric-female-miracle-worker': 48, 'cleric-female-priest': 47, 'cleric-female-prophet': 54,
+      'cleric-female-saint': 48, 'cleric-female-seer': 46, 'cleric-female-seraph': 46, 'cleric-male-all-seeing': 47, 'cleric-male-archangel': 47, 'cleric-male-demon-slayer': 49,
+      'cleric-male-grand-inquisitor': 46, 'cleric-male-healer': 48, 'cleric-male-heaven-avenger': 48, 'cleric-male-heaven-sword': 47, 'cleric-male-high-priest': 52, 'cleric-male-inquisitor': 49,
+      'cleric-male-miracle-worker': 46, 'cleric-male-priest': 48, 'cleric-male-prophet': 50, 'cleric-male-saint': 50, 'cleric-male-seer': 50, 'cleric-male-seraph': 50,
+      'mage-female-arcanist': 48, 'mage-female-archdruid': 50, 'mage-female-archmage': 50, 'mage-female-demiurge': 48, 'mage-female-druid': 52, 'mage-female-elder-druid': 52,
+      'mage-female-elemental-avatar': 48, 'mage-female-elementalist': 52, 'mage-female-frost-god': 50, 'mage-female-frost-monarch': 50, 'mage-female-ice-lord': 52, 'mage-female-primordial': 54,
+      'mage-female-wilds-father': 48, 'mage-female-winter-incarnate': 52, 'mage-female-winter-lord': 52, 'mage-male-arcanist': 44, 'mage-male-archdruid': 50, 'mage-male-archmage': 52,
+      'mage-male-demiurge': 48, 'mage-male-druid': 50, 'mage-male-elder-druid': 50, 'mage-male-elemental-avatar': 50, 'mage-male-elementalist': 52, 'mage-male-frost-god': 52,
+      'mage-male-frost-monarch': 52, 'mage-male-ice-lord': 48, 'mage-male-primordial': 52, 'mage-male-wilds-father': 50, 'mage-male-winter-incarnate': 52, 'mage-male-winter-lord': 56,
+      'shadow-female-assassin': 46, 'shadow-female-dark-king': 48, 'shadow-female-dark-prince': 48, 'shadow-female-godslayer': 50, 'shadow-female-kingslayer': 52, 'shadow-female-lich': 50,
+      'shadow-female-navia-emperor': 48, 'shadow-female-navia-king': 48, 'shadow-female-necromancer': 52, 'shadow-female-night-dancer': 44, 'shadow-female-phantom': 50, 'shadow-female-poisoner': 52,
+      'shadow-female-shadow-lord': 44, 'shadow-female-soul-lord': 46, 'shadow-female-soul-reaper': 50, 'shadow-male-assassin': 50, 'shadow-male-dark-king': 50, 'shadow-male-dark-prince': 50,
+      'shadow-male-godslayer': 50, 'shadow-male-kingslayer': 52, 'shadow-male-lich': 52, 'shadow-male-navia-emperor': 50, 'shadow-male-navia-king': 52, 'shadow-male-necromancer': 52,
+      'shadow-male-night-dancer': 44, 'shadow-male-phantom': 50, 'shadow-male-poisoner': 50, 'shadow-male-shadow-lord': 50, 'shadow-male-soul-lord': 50, 'shadow-male-soul-reaper': 52,
+      'warrior-female-arena-champion': 48, 'warrior-female-arena-legend': 50, 'warrior-female-barbarian': 48, 'warrior-female-bastion': 48, 'warrior-female-berserker': 48, 'warrior-female-colossus': 50,
+      'warrior-female-gladiator': 48, 'warrior-female-gods-champion': 50, 'warrior-female-guardian': 48, 'warrior-female-horde-slayer': 48, 'warrior-female-immortal': 50, 'warrior-female-ravager': 50,
+      'warrior-female-titan': 48, 'warrior-female-unstoppable': 50, 'warrior-female-world-shield': 50, 'warrior-male-arena-champion': 52, 'warrior-male-arena-legend': 52, 'warrior-male-barbarian': 52,
+      'warrior-male-bastion': 50, 'warrior-male-berserker': 50, 'warrior-male-colossus': 52, 'warrior-male-gladiator': 52, 'warrior-male-gods-champion': 52, 'warrior-male-guardian': 50,
+      'warrior-male-horde-slayer': 50, 'warrior-male-immortal': 52, 'warrior-male-ravager': 52, 'warrior-male-titan': 50, 'warrior-male-unstoppable': 52, 'warrior-male-world-shield': 52,
+    },
   },
   // The companions walking beside the character on the Walka scene (640 A,
   // 648), <class>-<look>: eight frames of 128×128 in a row, as the
   // character's walks, from their walk starts (art/walks.json,
   // companion-<class>-<look>) animated by PixelLab, as the author picked
-  // them. A companion's look is fixed, so there are no skin tones.
+  // them, and their forms' walks (COMPANION_FORMS). A companion's look is
+  // fixed, so there are no skin tones.
   'companion-walkers': {
     width: 1024,
     height: 128,
-    ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
+    ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male', ...COMPANION_FORMS],
   },
   // The companions riding their own horse on the Walka scene (1559–1569),
   // <class>-<look>: on the riders' larger canvas (walk.rider.large), the
   // seat in its place, drawn by PixelLab from their portraits as the author
-  // picked them. A companion's look is fixed, so there are no skin tones.
+  // picked them, and their forms' riders (COMPANION_FORMS), baked to the
+  // riders' size (tools/rider-bake.py). A companion's look is fixed, so
+  // there are no skin tones.
   'companion-riders': {
     width: 96,
     height: 104,
-    ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
+    ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male', ...COMPANION_FORMS],
   },
   // The Teren Bractw (#366; 1797, 2243): the seats of the four Bractwa in
   // their looks, <brotherhood>-<look> (1798 A: 1 Obcy and Znajomy, 2 Stały

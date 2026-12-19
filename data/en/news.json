@@ -2588,6 +2588,10 @@
     "0.8.29": {
       "title": "Version 0.8.29",
       "body": "- The One-Armed Bandit hits more often: a line wins about once in 22 spins instead of once in 24, and three Wyrms come almost twice as often. The prizes for lines stay the same, so the machine now gives back about 94 gold of every 100 staked on average (about 88 before)."
+    },
+    "0.8.30": {
+      "title": "Version 0.8.30",
+      "body": "- Your companions from the Quarters now look like their form: after each evolution they get a new bust, a new fight portrait, their own walk on expeditions and their own rider on horseback. Every form of every class has its art, for both men and women."
     }
   }
 }

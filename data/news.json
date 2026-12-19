@@ -3240,6 +3240,11 @@
       "id": "0.8.29",
       "title": "Wersja 0.8.29",
       "body": "- Jednoręki bandyta częściej trafia: linia wygrywa mniej więcej raz na 22 zakręcenia zamiast raz na 24, a trzy Żmije wypadają prawie dwa razy częściej. Nagrody za linie się nie zmieniają, więc automat oddaje teraz średnio około 94 złota ze 100 postawionych (dotąd około 88)."
+    },
+    {
+      "id": "0.8.30",
+      "title": "Wersja 0.8.30",
+      "body": "- Twoi Towarzysze z Kwater wyglądają teraz jak ich forma: po każdej ewolucji dostają nowe popiersie, nowy portret do walki, własny chód na wyprawie i własnego jeźdźca na koniu. Grafiki ma każda forma każdej klasy, osobno dla Towarzyszy i Towarzyszek."
     }
   ]
 }
