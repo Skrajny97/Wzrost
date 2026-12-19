@@ -491,12 +491,14 @@ test('every rider look has its scale to one size for all riders', () => {
   for (const look of riders) {
     assert.equal(typeof rider.scales[look], 'number', `${look}: no scale in walk.rider.scales`);
     // A rider drawn on the rider mannequin has its size in its picture
-    // (tools/rider-bake.py): the large box, scale 1.
+    // (tools/rider-bake.py): the large box, scale 1. A companion is always
+    // on the large box, its picture in art/companion-riders.
     if (baked.includes(look)) {
+      const companion = look.startsWith('companion-');
       assert.ok(!sizes.looks[look], `${look}: baked and measured in tools/rider-size.json`);
-      assert.ok(rider.large.ids.includes(look), `${look}: baked, not on the large box`);
+      assert.ok(companion || rider.large.ids.includes(look), `${look}: baked, not on the large box`);
       assert.equal(rider.scales[look], 1, `${look}: baked, scale ${rider.scales[look]}`);
-      const png = readFileSync(join(CLIENT, 'art/riders', `${look}.png`));
+      const png = readFileSync(join(CLIENT, companion ? 'art/companion-riders' : 'art/riders', `${companion ? look.slice('companion-'.length) : look}.png`));
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [rider.large.width, rider.large.height], `${look}: picture size`);
       continue;
     }

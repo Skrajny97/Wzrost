@@ -2575,7 +2575,7 @@
     },
     "0.8.26": {
       "title": "Version 0.8.26",
-      "body": "- Riders: the game now draws 23 looks of characters and companions on a mount at their true size. Until now it shrank or enlarged them on the fly, and the browser dropped or doubled rows of pixels, which spoiled eyes, faces and outlines.\n- It shows the most on companions on horseback (Warrior, Archer, Mage and Cleric), on the Prophet, the Queen and the Princess of Darkness, and in outfits from the System Shop: the Robe of the Deep, the Red Fox Cloak, the Night Raven Cloak, the Winter Archer's Garb and the Generous Feast Armour."
+      "body": "- Riders: the game now draws 24 looks of characters and companions on a mount at their true size. Until now it shrank or enlarged them on the fly, and the browser dropped or doubled rows of pixels, which spoiled eyes, faces and outlines.\n- It shows the most on companions on horseback (Warrior, Archer, Mage and Cleric), on the Prophet, the Queen and the Princess of Darkness, and in outfits from the System Shop: the Robe of the Deep, the Red Fox Cloak, the Night Raven Cloak, the Winter Archer's Garb and the Generous Feast Armour."
     }
   }
 }
