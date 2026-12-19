@@ -1254,7 +1254,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // much (nothing lost past full HP, #414), or it is down to
   // balance.combat.healDanger of its HP, so that a big heal does not wait
   // for its death (the skills' tuning, 17.12.2026: a heal of more than half
-  // the HP waited until its target nearly fell, the bigger the later).
+  // the HP waited until its target nearly fell, the bigger the later). Since
+  // #508 a quarter of the HP, not a half (the author, 19.12.2026: Wielka
+  // odnowa „odnawia więcej hp niż postać traci”); the big heals of the
+  // Uzdrowiciel's line name that mark themselves (`below`).
   const needsHeal = (/** @type {Unit} */ member, /** @type {number} */ meant) =>
     member.maxHp - member.hp >= meant || (tuning.healDanger !== undefined && member.hp < tuning.healDanger * member.maxHp);
   // Anielska opieka: healing past full HP becomes a shield, up to a share of
@@ -2350,11 +2353,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (skill.kind === 'heal') {
         // A heal waits until it is needed (#414, the author, 16.12.2026:
         // no healing lost past full HP): one with a mark (`below`, the
-        // heals once a fight) for anyone of its party below it, any other
-        // for anyone missing at least as much HP as it gives at once, or
-        // down to the danger mark (needsHeal).
+        // big heals of the Uzdrowiciel's line, #508) for anyone of its
+        // party below it, any other for anyone missing at least its share
+        // of the HP, the number its card names (#508: without the HP of
+        // the Wisdom on top), or down to the danger mark (needsHeal).
         const party = p.party ? units.filter((unit) => unit.side === actor.side && unit.hp > 0) : [actor];
-        if (p.below !== undefined ? !party.some((unit) => unit.hp < p.below * unit.maxHp) : !party.some((unit) => needsHeal(unit, healMeant(actor, unit, p)))) continue;
+        if (p.below !== undefined ? !party.some((unit) => unit.hp < p.below * unit.maxHp) : !party.some((unit) => needsHeal(unit, p.heal * unit.maxHp))) continue;
       }
       // Strzał z ukrycia works only on the first move; Wyrok waits for a foe
       // in sight below its mark (verdictOpen).
@@ -2778,9 +2782,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // Psalm waits for someone of the party below its mark; Ostatni szał
       // for its user's own HP below it. A regeneration with nothing else
       // (Psalm, Aura życia) waits for someone of the party missing at least
-      // what it gives in all its moves (#414: no healing lost past full HP)
-      // or down to the danger mark (needsHeal); a choir sings on time for
-      // its damage.
+      // what it gives in all its moves (#414: no healing lost past full HP;
+      // its card's {healTotal%}, regenValues) or down to the danger mark
+      // (needsHeal); a choir sings on time for its damage.
       if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && unit.hp < p.below * unit.maxHp)) continue;
       if (p.regen && p.below === undefined && p.chorus === undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && needsHeal(unit, p.heal * unit.maxHp * Math.round(p.turns)))) continue;
       if (!p.regen && p.below !== undefined && actor.hp >= p.below * actor.maxHp) continue;

@@ -235,13 +235,14 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
 
   test('Leczenie razi (1487 B): alone, each heal of an Uzdrowiciel\'s form strikes the foe with the least HP by its share of the HP given back', () => {
     for (const [id, share] of Object.entries(SMITES)) {
-      // Wounded at the start, so the healing has HP to give back; the second
-      // foe has the least HP, and neither resists magic (#193, `bare`) nor
-      // is weak to sacred.
+      // Wounded at the start, so the healing has HP to give back (below a
+      // fifth: since #508 the big heals wait for someone below a quarter);
+      // the second foe has the least HP, and neither resists magic (#193,
+      // `bare`) nor is weak to sacred.
       const healer = form(id);
       const enemies = [bare(sturdy('wolf', 60, 'e0')), { ...bare(sturdy('wolf', 60, 'e1')), hp: 300000 }];
       for (const foe of enemies) assert.ok(!foe.magicResist && !foe.weak?.sacred, foe.id);
-      const result = fight(`smite:${id}`, [{ ...healer, hp: Math.round(healer.maxHp * 0.3) }], enemies);
+      const result = fight(`smite:${id}`, [{ ...healer, hp: Math.round(healer.maxHp * 0.2) }], enemies);
       const smites = result.events.filter((event) => event.kind === 'smite');
       assert.ok(smites.length > 0, id);
       result.events.forEach((event, index) => {
@@ -259,7 +260,7 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
       const heals = result.events.filter((event) => event.kind === 'heal' && event.actor === 'a0' && event.amount > 0);
       assert.equal(smites.length, heals.length, id);
       // As before 4.12.2026 none.
-      const then = fight(`smite:${id}`, [{ ...form(id, without), hp: Math.round(healer.maxHp * 0.3) }], [bare(sturdy('wolf', 60, 'e0')), { ...bare(sturdy('wolf', 60, 'e1')), hp: 300000 }], without);
+      const then = fight(`smite:${id}`, [{ ...form(id, without), hp: Math.round(healer.maxHp * 0.2) }], [bare(sturdy('wolf', 60, 'e0')), { ...bare(sturdy('wolf', 60, 'e1')), hp: 300000 }], without);
       assert.ok(!then.events.some((event) => event.kind === 'smite'), id);
     }
     // The Kapłan's line has Samotność, but its healing does not strike.

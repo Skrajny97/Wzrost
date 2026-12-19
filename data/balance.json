@@ -15,7 +15,7 @@
     "critCap": 0.5,
     "critMultiplier": 1.5,
     "reflectCap": 0.75,
-    "healDanger": 0.5,
+    "healDanger": 0.25,
     "willPerPoint": 2,
     "willCap": 0.6,
     "speedMax": 3,

@@ -143,6 +143,16 @@ describe('class evolutions in fights', () => {
           assert.doesNotMatch(event.text, /undefined|NaN|\{\w+\}/, `${evolution.id}: ${event.text}`);
         }
       }
+      // One still not seen goes alone from a fifth of the HP: since #508 the
+      // big heals (Wielka odnowa) wait for someone below a quarter of the
+      // HP, and the Cudotwórca's Aura życia, sung first at the start of its
+      // move, lifts it over that before.
+      for (const skill of evolution.skills.filter((one) => !used.has(one) && content.skillsById[one].kind !== 'miracle')) {
+        for (const event of fight(`ewolucja:${evolution.id}:${skill}:ranny`, [evolved(evolution.id, { hpShare: 0.2, only: [skill] })], [sturdy('boar', 58, 'e0')]).events) {
+          if (event.skill) used.add(event.skill);
+          assert.doesNotMatch(event.text, /undefined|NaN|\{\w+\}/, `${evolution.id}: ${event.text}`);
+        }
+      }
       // A miracle waits for a faint (its own test below; Przeznaczenie's in
       // test/fifth-evolution.test.js).
       for (const id of evolution.skills.filter((skill) => content.skillsById[skill].kind !== 'miracle')) assert.ok(used.has(id), `${evolution.id}: ${id}`);

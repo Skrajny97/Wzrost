@@ -2568,6 +2568,10 @@
     "0.8.24": {
       "title": "Version 0.8.24",
       "body": "- Enchantress's Workshop: for the Arcanist, the Creator of Elements and the whole Druid line (Druid, Archdruid, Elder Druid, Father of the Wilds), Wisdom now has the star „important for your class”, and „Worth enchanting” no longer points to it as the affix to replace. These forms summon creatures whose HP comes from their max mana, and max mana comes from Wisdom. This also goes for the items of your companions in these forms."
+    },
+    "0.8.25": {
+      "title": "Version 0.8.25",
+      "body": "- Heals of the Cleric's line, companions included: the big heals of the whole party (Renewal, Great Renewal, Miraculous Healing, Divine Healing, Breath of Life) now start only when someone in the party is below 25% HP, not below half. Until now they healed much more than anyone had lost, and most of the healing went to waste.\n- Aura of Life waits until someone in the party is missing as much HP as it gives over all its turns (e.g. 3 × 21% = 63%), and no longer starts at half HP.\n- The heal descriptions now say plainly, with a number, when they work, e.g. Aura of Life: „When someone in the party is missing at least 63% HP, heals the whole party for 3 of the character's turns: every turn everyone recovers 21% of their max HP.” The big heals also say plainly that they heal everyone by a share of their own max HP.\n- The Will-o'-the-Wisp no longer has earth, moss and stones under it: its picture is just the flame."
     }
   }
 }

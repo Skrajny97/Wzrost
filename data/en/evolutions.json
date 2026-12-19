@@ -1029,7 +1029,7 @@
       "name": "Renewal",
       "style": "healing",
       "description": "The prayer does not end with a single word. Strength keeps returning long after it.",
-      "effect": "Once per fight, when someone in the party is below half HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
+      "effect": "Once per fight, when someone in the party is below {below%} HP, heals everyone in the party by {heal%.1} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
       "brief": "Once a fight, when things get dangerous, it heals the party at once and over a few moves."
     },
     "miracle": {
@@ -1067,7 +1067,7 @@
       "name": "Psalm",
       "style": "healing",
       "description": "The chant carries over the battlefield and seals wounds.",
-      "effect": "When someone in the party is missing at least as much HP as the whole psalm restores, or is below half HP: for {turns} of their own turns the character sings a psalm, and the whole party recovers {heal%} of max HP every turn.",
+      "effect": "When someone in the party is missing at least {healTotal%} HP, the character sings a psalm for {turns} of their own turns: every turn everyone in the party recovers {heal%} of their max HP.",
       "brief": "For a few moves it sings a psalm that heals the whole party every turn."
     },
     "execution": {
@@ -1263,14 +1263,14 @@
       "name": "Great Renewal",
       "style": "healing",
       "description": "The Miracle Worker's prayer raises the whole party from its knees. Wounds keep healing long after it.",
-      "effect": "Once per fight, when someone in the party is below half HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
+      "effect": "Once per fight, when someone in the party is below {below%} HP, heals everyone in the party by {heal%.1} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
       "brief": "Once a fight, when things get dangerous, it heals the party at once and long after."
     },
     "life-aura": {
       "name": "Aura of Life",
       "style": "healing",
       "description": "A warm light hovers around the Miracle Worker. Whoever stands in it regains strength with every breath.",
-      "effect": "When someone in the party is missing at least as much HP as the whole aura restores, or is below half HP: for {turns} of the character's turns, the whole party recovers {heal%} of max HP every turn.",
+      "effect": "When someone in the party is missing at least {healTotal%} HP, heals the whole party for {turns} of the character's turns: every turn everyone recovers {heal%} of their max HP.",
       "brief": "For a few moves a warm light heals the whole party every turn."
     },
     "final-verdict": {
@@ -1511,7 +1511,7 @@
       "name": "Miraculous Healing",
       "style": "healing",
       "description": "The Saint raises their hands, and the party rises from its knees stronger than before the fight.",
-      "effect": "Once per fight, when someone in the party is below half HP, heals the whole party by {heal%.1} of max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom, and removes harmful effects from it. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of max HP each turn.",
+      "effect": "Once per fight, when someone in the party is below {below%} HP, removes harmful effects from the party and heals everyone by {heal%.1} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
       "brief": "Once a fight, when things get dangerous, it heals and cleanses the party at once and long after."
     },
     "holy-light": {
@@ -1776,7 +1776,7 @@
       "name": "Divine Healing",
       "style": "healing",
       "description": "The Archangel spreads their arms, and light falls on the party like rain.",
-      "effect": "When someone in the party is below half HP, heals the whole party by {heal%.1} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals each by {hot%} of max HP.",
+      "effect": "When someone in the party is below {below%} HP, removes bad effects from the party and heals everyone by {heal%.1} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of their max HP each turn.",
       "brief": "Every so often, when things get dangerous, it heals and cleanses the party at once and long after."
     },
     "wings-of-light": {
@@ -1811,7 +1811,7 @@
       "name": "Reversal of Fate",
       "style": "control",
       "description": "When the party’s fate hangs by a thread, the seer turns it over like an hourglass.",
-      "effect": "Once a fight, when someone in the party is missing at least as much HP as this heal restores, or is below half HP, the character reverses fate: all enemies lose their next turn, and the whole party recovers {heal%} of max HP.",
+      "effect": "Once a fight, when someone in the party is missing at least {heal%} HP, the character reverses fate: all enemies lose their next turn, and everyone in the party recovers {heal%} of their max HP.",
       "brief": "Once a fight, when things get dangerous, every enemy loses a move and the whole party heals.",
       "params": {
         "stunLabel": "dazed"
@@ -2043,7 +2043,7 @@
       "name": "Breath of Life",
       "style": "healing",
       "description": "The Seraph breathes the warmth of the sun into the party. Wounds close, and the weary rise as if the fight had only begun.",
-      "effect": "When someone in the party is below half HP, heals the whole party by {heal%} of max HP and 1 HP for every {wisdomPerHp} points of Wisdom, and removes bad effects from it. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of max HP each turn.",
+      "effect": "When someone in the party is below {below%} HP, removes bad effects from the party and heals everyone by {heal%} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of their max HP each turn.",
       "brief": "Every so often, when things get dangerous, it heals and cleanses the whole party."
     },
     "fiery-sword": {

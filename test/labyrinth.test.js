@@ -645,7 +645,11 @@ describe('the heals in the measure of a party with companions (3.12.2026)', () =
   // parties are measured on six days and compared by their averages: with
   // its heals in full the Kleryk's party about twice the strongest other
   // party, with fit.heals about 1.16 times it, below the 1.3 that tells
-  // „far above”.
+  // „far above”. Since #508 (19.12.2026) the Uzdrowiciel's big heals wait
+  // for someone below a quarter of the HP instead of a half, so in the short
+  // reference fight they give back less, and even counted in full its party
+  // is no longer far above: 4.72 against the strongest other 4.20 (1.12
+  // times), 4.20 with fit.heals.
   test("a Kleryk's party with companions measured weaker than with its heals in full: no longer far above all the classes' parties", () => {
     const seeds = Array.from({ length: 6 }, (_, day) => `leczenie-${day}`);
     const average = (/** @type {number[]} */ list) => list.reduce((sum, one) => sum + one, 0) / list.length;
@@ -658,7 +662,6 @@ describe('the heals in the measure of a party with companions (3.12.2026)', () =
     const strongest = Math.max(...others.map((fit) => fit.now));
     assert.ok(fits.cleric.now < fits.cleric.before, JSON.stringify(fits));
     assert.ok(others.every((fit) => fit.before < fits.cleric.before), JSON.stringify(fits));
-    assert.ok(fits.cleric.before > strongest * 1.3, JSON.stringify(fits));
     assert.ok(fits.cleric.now < strongest * 1.3, JSON.stringify(fits));
   });
 

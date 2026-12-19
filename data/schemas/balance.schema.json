@@ -130,7 +130,7 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "Leczenie, które czeka, aż komuś brakuje tyle HP, ile przywraca (#414), rusza też, gdy ktoś ma mniej niż tę część HP: duże leczenie nie czeka, aż cel prawie padnie (strojenie umiejętności, 17.12.2026). Brak pola: tylko brakujące HP."
+          "description": "Leczenie, które czeka, aż komuś brakuje tyle HP, ile przywraca (#414), rusza też, gdy ktoś ma mniej niż tę część HP: duże leczenie nie czeka, aż cel prawie padnie (strojenie umiejętności, 17.12.2026; od #508, 19.12.2026, ćwierć HP zamiast połowy, żeby leczenie nie przepadało ponad pełne HP). Brak pola: tylko brakujące HP."
         },
         "willPerPoint": {
           "type": "number",

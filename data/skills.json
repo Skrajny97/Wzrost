@@ -176,7 +176,7 @@
     "style": "leczenie",
     "rarity": "common",
     "description": "Kleryk szepcze modlitwę, a rany zaczynają się zasklepiać.",
-    "effect": "Raz na walkę, gdy postaci brakuje co najmniej tyle HP, ile przywraca ta modlitwa, albo gdy ma mniej niż połowę HP, leczy {heal%.1} maks. HP i dodatkowo 1 HP za każde {wisdomPerHp} punktów Mądrości.",
+    "effect": "Raz na walkę, gdy postaci brakuje co najmniej {heal%.1} HP, leczy {heal%.1} jej maks. HP i dodatkowo 1 HP za każde {wisdomPerHp} punktów Mądrości.",
     "brief": "Raz na walkę, gdy robi się groźnie, mocno leczy rany.",
     "strong": "Pomaga przetrwać trudne walki.",
     "weak": "Nie zadaje obrażeń.",

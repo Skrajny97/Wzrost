@@ -1236,12 +1236,12 @@
       "name": "Odnowa",
       "style": "leczenie",
       "description": "Modlitwa nie kończy się na jednym słowie. Siły wracają jeszcze długo po niej.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż połowę HP, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
+      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Raz na walkę, gdy robi się groźnie, leczy całą drużynę od razu i przez kilka ruchów.",
       "kind": "heal",
       "once": true,
       "mana": 16,
-      "params": { "heal": [0.7392, 0.88], "wisdomPerHp": 10, "party": true, "hot": [0.1, 0.14], "hotTurns": 3 }
+      "params": { "heal": [0.7392, 0.88], "wisdomPerHp": 10, "party": true, "hot": [0.1, 0.14], "hotTurns": 3, "below": 0.25 }
     },
     {
       "id": "miracle",
@@ -1301,7 +1301,7 @@
       "name": "Psalm",
       "style": "leczenie",
       "description": "Śpiew niesie się nad polem walki i zasklepia rany.",
-      "effect": "Gdy komuś z drużyny brakuje co najmniej tyle HP, ile przywraca cały psalm, albo gdy ktoś ma mniej niż połowę HP: przez {turns|swój ruch|swoje ruchy|swoich ruchów} postać śpiewa psalm, a cała drużyna odzyskuje co ruch po {heal%} maks. HP.",
+      "effect": "Gdy komuś z drużyny brakuje co najmniej {healTotal%} HP, postać śpiewa psalm przez {turns|swój ruch|swoje ruchy|swoich ruchów}: co ruch każdy z drużyny odzyskuje {heal%} swojego maks. HP.",
       "brief": "Na kilka ruchów śpiewa psalm, który co ruch leczy całą drużynę.",
       "kind": "stance",
       "mana": 14,
@@ -1636,12 +1636,12 @@
       "name": "Wielka odnowa",
       "style": "leczenie",
       "description": "Modlitwa Cudotwórcy podnosi z kolan całą drużynę. Rany goją się jeszcze długo po niej.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż połowę HP, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
+      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Raz na walkę, gdy robi się groźnie, leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
       "once": true,
       "mana": 20,
-      "params": { "heal": [0.8026, 0.968], "wisdomPerHp": 10, "party": true, "hot": [0.14, 0.18], "hotTurns": 4 }
+      "params": { "heal": [0.8026, 0.968], "wisdomPerHp": 10, "party": true, "hot": [0.14, 0.18], "hotTurns": 4, "below": 0.25 }
     },
     {
       "id": "life-aura",
@@ -1649,7 +1649,7 @@
       "name": "Aura życia",
       "style": "leczenie",
       "description": "Wokół Cudotwórcy unosi się ciepłe światło. Kto w nim stoi, odzyskuje siły z każdym oddechem.",
-      "effect": "Gdy komuś z drużyny brakuje co najmniej tyle HP, ile przywraca cała aura, albo gdy ktoś ma mniej niż połowę HP: przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {heal%} maks. HP.",
+      "effect": "Gdy komuś z drużyny brakuje co najmniej {healTotal%} HP, przez {turns|swój ruch|swoje ruchy|swoich ruchów} leczy całą drużynę: co ruch każdy odzyskuje {heal%} swojego maks. HP.",
       "brief": "Na kilka ruchów ciepłe światło co ruch leczy całą drużynę.",
       "kind": "stance",
       "mana": 16,
@@ -2049,12 +2049,12 @@
       "name": "Cudowne uzdrowienie",
       "style": "leczenie",
       "description": "Święty unosi dłonie, a drużyna wstaje z kolan silniejsza niż przed walką.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż połowę HP, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości oraz zdejmuje z niej złe efekty. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
+      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Raz na walkę, gdy robi się groźnie, zdejmuje złe efekty i leczy drużynę od razu i długo.",
       "kind": "heal",
       "once": true,
       "mana": 22,
-      "params": { "heal": [0.9079, 1], "wisdomPerHp": 10, "party": true, "cleanse": true, "hot": [0.1158, 0.2142], "hotTurns": 4 }
+      "params": { "heal": [0.9079, 1], "wisdomPerHp": 10, "party": true, "cleanse": true, "hot": [0.1158, 0.2142], "hotTurns": 4, "below": 0.25 }
     },
     {
       "id": "holy-light",
@@ -2478,12 +2478,12 @@
       "name": "Boskie uzdrowienie",
       "style": "leczenie",
       "description": "Archanioł rozkłada ręce, a światło spływa na drużynę jak deszcz.",
-      "effect": "Gdy ktoś z drużyny ma mniej niż połowę HP, leczy całą drużynę o {heal%.1} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości oraz zdejmuje z niej złe efekty. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
+      "effect": "Gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Co jakiś czas, gdy robi się groźnie, zdejmuje złe efekty i leczy drużynę od razu i długo.",
       "kind": "heal",
       "mana": 24,
       "cooldown": 12,
-      "params": { "heal": 1, "wisdomPerHp": 8, "party": true, "cleanse": true, "hot": [0.0439, 0.2734], "hotTurns": 4 }
+      "params": { "heal": 1, "wisdomPerHp": 8, "party": true, "cleanse": true, "hot": [0.0439, 0.2734], "hotTurns": 4, "below": 0.25 }
     },
     {
       "id": "wings-of-light",
@@ -2545,7 +2545,7 @@
       "name": "Odwrócenie losu",
       "style": "kontrola",
       "description": "Gdy los drużyny wisi na włosku, wieszcz odwraca go jak klepsydrę.",
-      "effect": "Raz na walkę, gdy komuś z drużyny brakuje co najmniej tyle HP, ile przywraca to leczenie, albo gdy ktoś ma mniej niż połowę HP, postać odwraca los: wszyscy wrogowie tracą najbliższy ruch, a cała drużyna odzyskuje {heal%} maks. HP.",
+      "effect": "Raz na walkę, gdy komuś z drużyny brakuje co najmniej {heal%} HP, postać odwraca los: wszyscy wrogowie tracą najbliższy ruch, a każdy z drużyny odzyskuje {heal%} swojego maks. HP.",
       "brief": "Raz na walkę, gdy robi się groźnie, wszyscy wrogowie tracą ruch, a cała drużyna się leczy.",
       "kind": "heal",
       "once": true,
@@ -2921,12 +2921,12 @@
       "name": "Tchnienie życia",
       "style": "leczenie",
       "description": "Serafin tchnie w drużynę ciepło słońca. Rany zamykają się, a zmęczeni wstają, jakby dopiero zaczynali walkę.",
-      "effect": "Gdy ktoś z drużyny ma mniej niż połowę HP, leczy całą drużynę o {heal%} maks. HP i 1 HP za każde {wisdomPerHp} punktów Mądrości oraz zdejmuje z niej złe efekty. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} leczy każdego po {hot%} maks. HP.",
+      "effect": "Gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Co jakiś czas, gdy robi się groźnie, leczy całą drużynę i zdejmuje z niej złe efekty.",
       "kind": "heal",
       "mana": 24,
       "cooldown": 12,
-      "params": { "party": true, "heal": 1, "wisdomPerHp": 8, "cleanse": true, "hot": [0.0476, 0.3316], "hotTurns": 4 }
+      "params": { "party": true, "heal": 1, "wisdomPerHp": 8, "cleanse": true, "hot": [0.0476, 0.3316], "hotTurns": 4, "below": 0.25 }
     },
     {
       "id": "fiery-sword",

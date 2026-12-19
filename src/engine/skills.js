@@ -305,13 +305,32 @@ export const packValues = (params) =>
     ),
   );
 
+// What a healing stance (Psalm, Aura życia) gives back in all its moves:
+// its share of the max HP each move, as its card writes it (a whole
+// percent), times its moves, so that the card's sum is its own „3 × 21%”.
+// It waits for someone of the party missing that much (combat.js, by the
+// exact share, at most a percent apart), and its card names the number as
+// `{healTotal%}` (#508, the author, 19.12.2026: „Aura życia jest opisana w
+// sposób kompletnie niezrozumiały”).
+/**
+ * @param {Record<string, any>} params
+ * @returns {Record<string, number | number[]>}
+ */
+export const regenValues = (params) => {
+  if (!params.regen || params.heal === undefined || typeof params.turns !== 'number') return {};
+  const turns = Math.round(params.turns);
+  const total = (/** @type {number} */ share) => (Math.round(share * 100) * turns) / 100;
+  return { healTotal: Array.isArray(params.heal) ? params.heal.map(total) : total(params.heal) };
+};
+
 // The skill's effect in words at its numbers. {name} is a whole number,
 // {name%} a percent, {name%.1} a percent with one decimal, {name pp}
 // percentage points, {name.1} one decimal, {cooldown} the cooldown,
 // {critPower%} the power with a critical hit and {name|one|few|many} the
 // number with its words in their form (counted, text.js); the decimals and
 // the points as the content's language writes them ("2,5", "2.5"; word()).
-// A pack's summons' numbers by their place (packValues).
+// A pack's summons' numbers by their place (packValues), a healing
+// stance's whole heal (regenValues).
 /**
  * @param {string} template
  * @param {Skill} skill
@@ -326,7 +345,7 @@ export function skillText(template, skill, params, content) {
   const evolution = skill.evolution ? content.evolutionsById?.[skill.evolution] : null;
   const critDamage = evolution?.trait?.params?.critDamage ?? 0;
   /** @type {Record<string, any>} */
-  const values = { ...params, ...packValues(params), cooldown: skill.cooldown, critPower: (params.power ?? 0) * content.balance.combat.critMultiplier * (1 + critDamage) };
+  const values = { ...params, ...packValues(params), ...regenValues(params), cooldown: skill.cooldown, critPower: (params.power ?? 0) * content.balance.combat.critMultiplier * (1 + critDamage) };
   return counted(template, values).replace(/\{(\w+)(%\.1|%| pp|\.1)?\}/g, (whole, name, format) => {
     const value = values[name];
     if (typeof value !== 'number') return whole;

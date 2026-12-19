@@ -137,14 +137,21 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     assert.match(skill('mountain-wrath').effect, /bez chybień, a jednemu wrogowi \{single%\}\. Pomija przy tym \{armorIgnore%\} pancerza trafionych\./);
     assert.match(english.skills['mountain-wrath'].effect, /without a miss, and a single enemy \{single%\}, ignoring \{armorIgnore%\} of the armour of those struck\./);
     // Since #414 a heal goes out when it would not be wasted: someone misses
-    // at least what it gives back, or is below half HP (balance.combat.healDanger).
-    assert.match(skill('fate-reversal').effect, /^Raz na walkę, gdy komuś z drużyny brakuje co najmniej tyle HP, ile przywraca to leczenie, albo gdy ktoś ma mniej niż połowę HP,/);
-    assert.match(english.skills['fate-reversal'].effect, /^Once a fight, when someone in the party is missing at least as much HP as this heal restores, or is below half HP,/);
-    // A heal of at least half the HP at once cannot find anyone missing that
-    // much before they are below half HP, so its card says only the latter.
+    // at least what it gives back; since #508 its card names that number.
+    assert.match(skill('fate-reversal').effect, /^Raz na walkę, gdy komuś z drużyny brakuje co najmniej \{heal%\} HP,/);
+    assert.match(english.skills['fate-reversal'].effect, /^Once a fight, when someone in the party is missing at least \{heal%\} HP,/);
+    for (const id of ['psalm', 'life-aura']) {
+      assert.match(skill(id).effect, /^Gdy komuś z drużyny brakuje co najmniej \{healTotal%\} HP,/, id);
+      assert.match(english.skills[id].effect, /^When someone in the party is missing at least \{healTotal%\} HP,/, id);
+    }
+    // The big heals (#508: Wielka odnowa healed more than was lost) wait
+    // for someone below a quarter of the HP, the mark their cards name, and
+    // heal everyone by a share of their own max HP.
     for (const id of ['renewal', 'great-renewal', 'miraculous-healing', 'divine-healing', 'breath-of-life']) {
-      assert.match(skill(id).effect, /^(Raz na walkę, gdy|Gdy) ktoś z drużyny ma mniej niż połowę HP,/, id);
-      assert.match(english.skills[id].effect, /^(Once per fight, when|When) someone in the party is below half HP,/, id);
+      assert.equal(skill(id).params.below, 0.25, id);
+      assert.match(skill(id).effect, /^(Raz na walkę, gdy|Gdy) ktoś z drużyny ma mniej niż \{below%\} HP,/, id);
+      assert.match(skill(id).effect, /jego maks\. HP/, id);
+      assert.match(english.skills[id].effect, /^(Once per fight, when|When) someone in the party is below \{below%\} HP,/, id);
     }
     assert.match(content.evolutionsById.thunderer.trait.text, /traci wtedy 20% szybkości/);
     assert.match(english.evolutions.thunderer.trait.text, /loses 20% speed/);

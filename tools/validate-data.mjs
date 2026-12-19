@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import { fireBuilding, fireTrade } from '../src/engine/fire.js';
 import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
-import { packValues } from '../src/engine/skills.js';
+import { packValues, regenValues } from '../src/engine/skills.js';
 
 const DATA_DIR = new URL('../data/', import.meta.url);
 const CLIENT_DIR = new URL('../src/client/', import.meta.url);
@@ -229,7 +229,7 @@ function checkEvolutions(data, { classIds, effectIds, elements, stats }) {
       const limit = evolutionById.get(skill.evolution)?.trait.params.summons ?? 1;
       if (params.pack.length > limit) errors.push(`${at} przywołuje naraz ${params.pack.length}, a forma pozwala na ${limit}`);
     }
-    const named = { ...params, ...packValues(params) };
+    const named = { ...params, ...packValues(params), ...regenValues(params) };
     for (const [, name] of skill.effect.matchAll(/\{(\w+)(?:%\.1|%| pp|\.1)?\}/g)) {
       if (!(name in named) && name !== 'cooldown' && name !== 'critPower') errors.push(`${at} ma w opisie skutku nieznaną liczbę "${name}"`);
     }
