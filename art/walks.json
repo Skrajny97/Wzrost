@@ -1294,6 +1294,386 @@
       "start": "art/references/walks/start/companion-warrior-male-berserker.png",
       "pose": 2,
       "description": "a very big burly warrior for hire, long blond beard in two braids, bear skull worn as a helmet with the brown bear pelt hanging down his back, bare muscular chest and arms with red war paint, iron bracers, wide belt and the fur loincloth over dark trousers, fur-wrapped boots, no axes, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-female-bow-master": {
+      "start": "art/references/walks/start/companion-archer-female-bow-master.png",
+      "pose": 2,
+      "description": "a young woman archer for hire, long black braid, elegant black and silver armour with silver filigree, one large silver pauldron shaped like a spread hawk wing, long dark green cloak lined with silver, silver headband with a green gem, quiver of silver-fletched arrows on the back, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-female-celestial-archer": {
+      "start": "art/references/walks/start/companion-archer-female-celestial-archer.png",
+      "pose": 2,
+      "description": "a young woman archer for hire, long black braid, large white feathered wings on her back, silver circlet, gleaming white and silver armour with gold trim, long midnight blue cloak full of tiny glowing stars, quiver of arrows made of light, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-female-hunt-god": {
+      "start": "art/references/walks/start/companion-archer-female-hunt-god.png",
+      "pose": 2,
+      "description": "a young woman archer for hire, white wolf pelt hood with big curled golden horns, white and gold armour with crimson cloth, white boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-female-perun-son": {
+      "start": "art/references/walks/start/companion-archer-female-perun-son.png",
+      "pose": 2,
+      "description": "a young woman archer for hire, long black braid, golden ring with the thunder sign of Perun behind her head and shoulders, the whole ring inside the picture, gleaming golden armour, long crimson cape, golden lightning crackling around her hands, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-female-star-lord": {
+      "start": "art/references/walks/start/companion-archer-female-star-lord.png",
+      "pose": 2,
+      "description": "a young woman archer for hire, long black braid, giant silver crescent moon behind her, small bright star floating above her head, dark midnight blue armour and robes with silver constellations, long dark blue cloak, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-female-thunderer": {
+      "start": "art/references/walks/start/companion-archer-female-thunderer.png",
+      "pose": 2,
+      "description": "a young woman archer for hire, dark steel helmet with small wings on the sides that leaves the face bare, dark blue steel armour with silver trim, dark blue cloak, crackling bright cyan lightning around her arms and hands, quiver of glowing blue arrows on her back, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-female-wild-lord": {
+      "start": "art/references/walks/start/companion-archer-female-wild-lord.png",
+      "pose": 2,
+      "description": "a young woman archer for hire, huge white wolf pelt with the white wolf head as a hood over her head, the face bare under it, thick white fur mantle over the shoulders, ornate leather armour with bronze studs and gold tooling, golden eagle perched on her shoulder, fur-topped boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-beast-lord": {
+      "start": "art/references/walks/start/companion-archer-male-beast-lord.png",
+      "pose": 2,
+      "description": "a man archer for hire, white wolf head hood with a big pair of antlers, necklace of fangs and claws, green leaf and leather armour overgrown with moss, dark brown leather boots with a mossy green cuff, not white, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-bow-master": {
+      "start": "art/references/walks/start/companion-archer-male-bow-master.png",
+      "pose": 2,
+      "description": "a man archer for hire, short dark brown hair, elegant black and silver armour with silver filigree, one large silver pauldron shaped like a spread hawk wing, long dark green cloak lined with silver, silver headband with a green gem, quiver of silver-fletched arrows on the back, dark boots, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-celestial-archer": {
+      "start": "art/references/walks/start/companion-archer-male-celestial-archer.png",
+      "pose": 2,
+      "description": "a man archer for hire, short dark brown hair, large white feathered wings on his back, silver circlet, gleaming white and silver armour with gold trim, long midnight blue cloak full of tiny glowing stars, quiver of arrows made of light, dark boots, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-hunt-god": {
+      "start": "art/references/walks/start/companion-archer-male-hunt-god.png",
+      "pose": 2,
+      "description": "a man archer for hire, white wolf pelt hood with big curled golden horns, white and gold armour with crimson cloth, white boots, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-perun-son": {
+      "start": "art/references/walks/start/companion-archer-male-perun-son.png",
+      "pose": 2,
+      "description": "a man archer for hire, short dark brown hair, golden ring with the thunder sign of Perun behind his head and shoulders, the whole ring inside the picture, gleaming golden armour, long crimson cape, golden lightning crackling around his hands, dark boots, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-star-lord": {
+      "start": "art/references/walks/start/companion-archer-male-star-lord.png",
+      "pose": 2,
+      "description": "a man archer for hire, short dark brown hair, giant silver crescent moon behind him, small bright star floating above his head, dark midnight blue armour and robes with silver constellations, long dark blue cloak, dark boots, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-thunderer": {
+      "start": "art/references/walks/start/companion-archer-male-thunderer.png",
+      "pose": 2,
+      "description": "a man archer for hire, dark steel helmet with small wings on the sides that leaves the face bare, dark blue steel armour with silver trim, dark blue cloak, crackling bright cyan lightning around his arms and hands, quiver of glowing blue arrows on his back, dark boots, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-wild-lord": {
+      "start": "art/references/walks/start/companion-archer-male-wild-lord.png",
+      "pose": 2,
+      "description": "a man archer for hire, huge white wolf pelt with the white wolf head as a hood over his head, the face bare under it, thick white fur mantle over the shoulders, ornate leather armour with bronze studs and gold tooling, golden eagle perched on his shoulder, fur-topped boots, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-female-all-seeing": {
+      "start": "art/references/walks/start/companion-cleric-female-all-seeing.png",
+      "pose": 2,
+      "description": "an older woman priest for hire, light fair skin on the face and the hands, not dark and not tanned, greying hair, golden ring of runes and eyes behind her head, black and gold robe with a big golden eye on the chest, floating scrolls around her, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-female-demon-slayer": {
+      "start": "art/references/walks/start/companion-cleric-female-demon-slayer.png",
+      "pose": 2,
+      "description": "an older woman priest for hire, light fair skin on the face and the hands, not dark and not tanned, greying hair, polished silver plate armour with gold trim and a radiant golden sun emblem on the breastplate, white tabard with gold embroidery, long white cape, horned demon skull hanging at the belt, brown boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-female-heaven-avenger": {
+      "start": "art/references/walks/start/companion-cleric-female-heaven-avenger.png",
+      "pose": 2,
+      "description": "an older woman priest for hire, light fair skin on the face and the hands, not dark and not tanned, greying hair, ring of golden holy fire behind her head, polished white and silver plate armour, red tabard with a golden sun, long white cape, brown boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-female-saint": {
+      "start": "art/references/walks/start/companion-cleric-female-saint.png",
+      "pose": 2,
+      "description": "an older woman priest for hire, light fair skin on the face and the hands, not dark and not tanned, greying hair, bright golden halo behind her head, solid ring of gold with a thick dark gold outline, radiant white robe with a wide gold sash and gold embroidery at the hem, flowing cream and gold mantle, soft warm glow around her, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-female-seraph": {
+      "start": "art/references/walks/start/companion-cleric-female-seraph.png",
+      "pose": 2,
+      "description": "an older woman priest for hire, light fair skin on the face and the hands, not dark and not tanned, greying hair, six great wings of golden fire on her back, golden halo, golden armour over flowing robes of orange and red flame, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-all-seeing": {
+      "start": "art/references/walks/start/companion-cleric-male-all-seeing.png",
+      "pose": 2,
+      "description": "an old man priest for hire, long white hair and long full white beard, golden ring of runes and eyes behind his head, black and gold robe with a big golden eye on the chest, floating scrolls around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-archangel": {
+      "start": "art/references/walks/start/companion-cleric-male-archangel.png",
+      "pose": 2,
+      "description": "an old man priest for hire, long white hair and long full white beard, large white feathered wings on his back, golden halo behind his head, white and gold plate armour, long white robe with gold trim, soft holy glow around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-demon-slayer": {
+      "start": "art/references/walks/start/companion-cleric-male-demon-slayer.png",
+      "pose": 2,
+      "description": "an old man priest for hire, long white hair and long full white beard, polished silver plate armour with gold trim and a radiant golden sun emblem on the breastplate, white tabard with gold embroidery, long white cape, horned demon skull hanging at the belt, brown boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-heaven-avenger": {
+      "start": "art/references/walks/start/companion-cleric-male-heaven-avenger.png",
+      "pose": 2,
+      "description": "an old man priest for hire, long white hair and long full white beard, ring of golden holy fire behind his head, polished white and silver plate armour, red tabard with a golden sun, long white cape, brown boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-heaven-sword": {
+      "start": "art/references/walks/start/companion-cleric-male-heaven-sword.png",
+      "pose": 2,
+      "description": "an old man priest for hire, long white hair and long full white beard, gleaming white and silver plate armour, pale blue holy flame aura around him, long white cape, brown boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-prophet": {
+      "start": "art/references/walks/start/companion-cleric-male-prophet.png",
+      "pose": 2,
+      "description": "an old man priest for hire, long white hair and long full white beard, deep hood of white linen thrown back over his shoulders, thin white blindfold over his eyes embroidered with one golden open eye, huge radiant golden sun disc of light floating behind his head like a halo, long loose sleeveless robes of white and pale sky-blue that flutter around him, small golden sparks of prophecy rising around him, bare feet, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-saint": {
+      "start": "art/references/walks/start/companion-cleric-male-saint.png",
+      "pose": 2,
+      "description": "an old man priest for hire, long white hair and long full white beard, bright golden halo behind his head, solid ring of gold with a thick dark gold outline, radiant white robe with a wide gold sash and gold embroidery at the hem, flowing cream and gold mantle, soft warm glow around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-seer": {
+      "start": "art/references/walks/start/companion-cleric-male-seer.png",
+      "pose": 2,
+      "description": "an old man priest for hire, long full white beard, tall pointed hood of the night sky over his head, deep midnight blue with tiny glowing silver stars, third eye glowing pale blue on his forehead, long midnight blue robe with glowing silver constellations, great cloak of the starry night sky spreading wide behind him, ring of small glowing stars and moons circling around his body, old open book of prophecies floating in the air beside him with glowing pages, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-female-archdruid": {
+      "start": "art/references/walks/start/companion-mage-female-archdruid.png",
+      "pose": 2,
+      "description": "a young woman mage for hire, long silver-white hair, crown of huge branching antlers grown with glowing green leaves and small white flowers, mantle of living bark, roots and moss over the shoulders and body, long moss green robe, small green lights floating around her, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-female-demiurge": {
+      "start": "art/references/walks/start/companion-mage-female-demiurge.png",
+      "pose": 2,
+      "description": "a young woman mage for hire, long silver-white hair, glowing golden circle of runes behind her head and shoulders, the whole circle inside the picture, dark robe full of stars with golden embroidery, golden sash, small glowing flames of fire, ice and light floating above her open hands, brown boots, no weapon, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-female-elder-druid": {
+      "start": "art/references/walks/start/companion-mage-female-elder-druid.png",
+      "pose": 2,
+      "description": "a young woman mage for hire, long silver-white hair, huge crown of tall antlers, mantle of autumn leaves in orange and red over the shoulders, long green moss robes with bark armour and glowing green runes, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-female-elemental-avatar": {
+      "start": "art/references/walks/start/companion-mage-female-elemental-avatar.png",
+      "pose": 2,
+      "description": "a young woman mage for hire, long silver-white hair, flowing robes of deep crimson and midnight blue with glowing gold runes, tall stiff collar, golden shoulder plates, faint glow of fire, ice and lightning around her, brown boots, no staff and no flame, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-female-primordial": {
+      "start": "art/references/walks/start/companion-mage-female-primordial.png",
+      "pose": 2,
+      "description": "a young woman mage for hire, long silver-white hair, golden crown, rich layered robes of gold, deep red and white with ornate patterns, long flowing cloak, four small glowing orbs of fire, water, earth and wind circling around her, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-female-wilds-father": {
+      "start": "art/references/walks/start/companion-mage-female-wilds-father.png",
+      "pose": 2,
+      "description": "a young woman mage for hire, long silver-white hair, huge antlers growing from her head, long robe of pale bark and green moss, cloak of leaves and lichen, glowing white tree of light behind her, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-female-winter-incarnate": {
+      "start": "art/references/walks/start/companion-mage-female-winter-incarnate.png",
+      "pose": 2,
+      "description": "a young woman mage for hire, long silver-white hair, tall jagged crown of blue ice, teal and pale blue crystal ice armour, blue boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-archdruid": {
+      "start": "art/references/walks/start/companion-mage-male-archdruid.png",
+      "pose": 2,
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, crown of huge branching antlers grown with glowing green leaves and small white flowers, mantle of living bark, roots and moss over the shoulders and body, long moss green robe, small green lights floating around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-demiurge": {
+      "start": "art/references/walks/start/companion-mage-male-demiurge.png",
+      "pose": 2,
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, glowing golden circle of runes behind his head and shoulders, the whole circle inside the picture, dark robe full of stars with golden embroidery, golden sash, small glowing flames of fire, ice and light floating above his open hands, brown boots, no weapon, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-elder-druid": {
+      "start": "art/references/walks/start/companion-mage-male-elder-druid.png",
+      "pose": 2,
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, huge crown of tall antlers, mantle of autumn leaves in orange and red over the shoulders, long green moss robes with bark armour and glowing green runes, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-elemental-avatar": {
+      "start": "art/references/walks/start/companion-mage-male-elemental-avatar.png",
+      "pose": 2,
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, flowing robes of deep crimson and midnight blue with glowing gold runes, tall stiff collar, golden shoulder plates, faint glow of fire, ice and lightning around him, brown boots, no staff and no flame, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-frost-god": {
+      "start": "art/references/walks/start/companion-mage-male-frost-god.png",
+      "pose": 2,
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, tall crown of glowing ice spikes, long flowing robes of pale blue and white ice crystals, jagged ice shards on the shoulders, frosty pale blue glow and drifting snowflakes around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-frost-monarch": {
+      "start": "art/references/walks/start/companion-mage-male-frost-monarch.png",
+      "pose": 2,
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, tall crown of jagged ice crystals, full armour of pale blue ice crystals over a deep blue royal robe with silver frost embroidery, long cape of frost-white fur, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-primordial": {
+      "start": "art/references/walks/start/companion-mage-male-primordial.png",
+      "pose": 2,
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, golden crown, rich layered robes of gold, deep red and white with ornate patterns, long flowing cloak, four small glowing orbs of fire, water, earth and wind circling around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-wilds-father": {
+      "start": "art/references/walks/start/companion-mage-male-wilds-father.png",
+      "pose": 2,
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, huge antlers growing from his head, long robe of pale bark and green moss, cloak of leaves and lichen, glowing white tree of light behind him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-male-winter-incarnate": {
+      "start": "art/references/walks/start/companion-mage-male-winter-incarnate.png",
+      "pose": 2,
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, tall jagged crown of blue ice, teal and pale blue crystal ice armour, blue boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-dark-king": {
+      "start": "art/references/walks/start/companion-shadow-female-dark-king.png",
+      "pose": 2,
+      "description": "a young woman rogue for hire, short dark red hair, black eclipse ring behind her head, huge black feathered wings, black spiked crown, black armour with thin silver lines, long black cape, dark boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-godslayer": {
+      "start": "art/references/walks/start/companion-shadow-female-godslayer.png",
+      "pose": 2,
+      "description": "a young woman rogue for hire, deep crimson segmented armour over black leather, crimson hood up with the face fully visible, long tattered crimson cloak, dark boots, no blades, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-navia-emperor": {
+      "start": "art/references/walks/start/companion-shadow-female-navia-emperor.png",
+      "pose": 2,
+      "description": "a young woman rogue for hire, short dark red hair, tall spiked dark crown, black armour of bones, two giant ghostly blue spirit hands rising up behind her shoulders, not reaching forward, long tattered black cloak with blue sparks, dark boots, no staff and no lantern, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-navia-king": {
+      "start": "art/references/walks/start/companion-shadow-female-navia-king.png",
+      "pose": 2,
+      "description": "a young woman rogue for hire, short dark red hair, dark crown of twisted antlers and bones, long tattered black and dark green robe with glowing green runes, cloak of green ghostly mist, dark boots, no staff and no flame, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-shadow-lord": {
+      "start": "art/references/walks/start/companion-shadow-female-shadow-lord.png",
+      "pose": 2,
+      "description": "a young woman rogue for hire, short dark red hair, sleek black armour with dark violet trim and silver edges, long black cloak with a tall collar trailing into dark smoke, faint violet shadows swirling around her, dark boots, no blade, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-soul-lord": {
+      "start": "art/references/walks/start/companion-shadow-female-soul-lord.png",
+      "pose": 2,
+      "description": "a young woman rogue for hire, black hood up with the face fully visible, bone armour shaped like a ribcage over black cloth, ghostly white soul wings on her back, dark boots, no weapon, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-soul-reaper": {
+      "start": "art/references/walks/start/companion-shadow-female-soul-reaper.png",
+      "pose": 2,
+      "description": "a young woman rogue for hire, deep black hood up with the face fully visible, black armour with pale bone spikes on the shoulders, tattered black cloak, ghostly pale blue soul fire swirling around her, dark boots, no scythes and no blades, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-dark-king": {
+      "start": "art/references/walks/start/companion-shadow-male-dark-king.png",
+      "pose": 2,
+      "description": "a young man rogue for hire, messy black hair, black eclipse ring behind his head, huge black feathered wings, black spiked crown, black armour with thin silver lines, long black cape, dark boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-dark-prince": {
+      "start": "art/references/walks/start/companion-shadow-male-dark-prince.png",
+      "pose": 2,
+      "description": "a young man rogue for hire, messy black hair, spiked black crown, black and deep purple spiked armour with glowing violet edges, long black cape, purple shadow tendrils around him, dark boots, no blades, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-godslayer": {
+      "start": "art/references/walks/start/companion-shadow-male-godslayer.png",
+      "pose": 2,
+      "description": "a young man rogue for hire, deep crimson segmented armour over black leather, crimson hood up with the face fully visible, long tattered crimson cloak, dark boots, no blades, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-lich": {
+      "start": "art/references/walks/start/companion-shadow-male-lich.png",
+      "pose": 2,
+      "description": "a young man rogue for hire, messy black hair, spiked black crown, tall black robe with glowing green runes and a high spiked collar, bone ornaments on the shoulders, green ghostly glow around him, dark boots, no staff and no flame, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-navia-emperor": {
+      "start": "art/references/walks/start/companion-shadow-male-navia-emperor.png",
+      "pose": 2,
+      "description": "a young man rogue for hire, messy black hair, tall spiked dark crown, black armour of bones, two giant ghostly blue spirit hands rising up behind his shoulders, not reaching forward, long tattered black cloak with blue sparks, dark boots, no staff and no lantern, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-navia-king": {
+      "start": "art/references/walks/start/companion-shadow-male-navia-king.png",
+      "pose": 2,
+      "description": "a young man rogue for hire, messy black hair, dark crown of twisted antlers and bones, long tattered black and dark green robe with glowing green runes, cloak of green ghostly mist, dark boots, no staff and no flame, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-shadow-lord": {
+      "start": "art/references/walks/start/companion-shadow-male-shadow-lord.png",
+      "pose": 2,
+      "description": "a young man rogue for hire, messy black hair, sleek black armour with dark violet trim and silver edges, long black cloak with a tall collar trailing into dark smoke, faint violet shadows swirling around him, dark boots, no blade, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-soul-lord": {
+      "start": "art/references/walks/start/companion-shadow-male-soul-lord.png",
+      "pose": 2,
+      "description": "a young man rogue for hire, black hood up with the face fully visible, bone armour shaped like a ribcage over black cloth, ghostly white soul wings on his back, dark boots, no weapon, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-male-soul-reaper": {
+      "start": "art/references/walks/start/companion-shadow-male-soul-reaper.png",
+      "pose": 2,
+      "description": "a young man rogue for hire, deep black hood up with the face fully visible, black armour with pale bone spikes on the shoulders, tattered black cloak, ghostly pale blue soul fire swirling around him, dark boots, no scythes and no blades, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-female-arena-legend": {
+      "start": "art/references/walks/start/companion-warrior-female-arena-legend.png",
+      "pose": 2,
+      "description": "a young woman warrior for hire, gleaming gold helmet with a tall red crest and a green laurel wreath that leaves the face bare, golden lion pelt with the lion head over one shoulder, polished golden muscle cuirass, long crimson cape, skirt of crimson leather strips with gold studs, soft golden glow around her, golden sandals, no sword and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-female-horde-slayer": {
+      "start": "art/references/walks/start/companion-warrior-female-horde-slayer.png",
+      "pose": 2,
+      "description": "a young woman warrior for hire, horned ram skull helmet with long curled horns over her head, the face bare under it, huge mantle of shaggy grey wolf fur over the shoulders and back, bare scarred muscular chest crossed by thick leather straps with iron rings, belt hung with small skulls and bones, iron-studded bracers, fur-wrapped boots, no axes, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-female-immortal": {
+      "start": "art/references/walks/start/companion-warrior-female-immortal.png",
+      "pose": 2,
+      "description": "a young woman warrior for hire, short messy copper-red hair, bright golden halo behind her head, golden laurel wreath, golden armour with small golden wings on the shoulders, ornate golden breastplate, long royal purple cape, purple skirt with gold trim, soft golden glow around her, golden sandals, no sword and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-female-ravager": {
+      "start": "art/references/walks/start/companion-warrior-female-ravager.png",
+      "pose": 2,
+      "description": "a young woman warrior for hire, short messy copper-red hair, heavy black spiked plate armour with two long curved black horns rising from the shoulder guards, the armour cracked with glowing molten red lines like lava, belt of skulls, tattered dark red cloak, red embers drifting around her, armoured boots, no axe, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-female-titan": {
+      "start": "art/references/walks/start/companion-warrior-female-titan.png",
+      "pose": 2,
+      "description": "a young woman warrior for hire, no helmet and nothing on her head, her whole face showing, short messy copper-red hair, enormous grey steel plate armour with glowing blue runes, huge square pauldrons shaped like castle towers with battlements, dark boots, no shield and no hammer, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-female-unstoppable": {
+      "start": "art/references/walks/start/companion-warrior-female-unstoppable.png",
+      "pose": 2,
+      "description": "a young woman warrior for hire, short messy copper-red hair, crown of living flames over her head, massive dark bronze and gold armour with glowing orange cracks, fire burning on the shoulders, huge ragged black cloak, dark boots, no axe, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-female-world-shield": {
+      "start": "art/references/walks/start/companion-warrior-female-world-shield.png",
+      "pose": 2,
+      "description": "a young woman warrior for hire, short messy copper-red hair, ornate pale golden plate armour, long green cloak, nothing behind her head and nothing around her: no ring, no halo and no sparks, the face bare and nothing on her head, dark boots, no shield and no hammer, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-arena-legend": {
+      "start": "art/references/walks/start/companion-warrior-male-arena-legend.png",
+      "pose": 2,
+      "description": "a very big burly warrior for hire, gleaming gold helmet with a tall red crest and a green laurel wreath that leaves the face bare, golden lion pelt with the lion head over one shoulder, polished golden muscle cuirass, long crimson cape, skirt of crimson leather strips with gold studs, soft golden glow around him, golden sandals, no sword and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-colossus": {
+      "start": "art/references/walks/start/companion-warrior-male-colossus.png",
+      "pose": 2,
+      "description": "a very big burly warrior for hire, heavy open-faced steel helm with gold trim that leaves the face and the braided beard bare, enormous layered plate armour of polished steel with gold edges that makes him even broader, royal blue surcoat with a golden castle emblem, dark boots, no morning star and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-gods-champion": {
+      "start": "art/references/walks/start/companion-warrior-male-gods-champion.png",
+      "pose": 2,
+      "description": "a very big burly warrior for hire, never hidden by the beard or the rays, long blond beard in two braids, radiant crown of golden sun rays behind his head, golden wings on his back, gleaming white and gold armour with a lion head on the chest, deep blue cape with stars, dark boots, no sword and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-horde-slayer": {
+      "start": "art/references/walks/start/companion-warrior-male-horde-slayer.png",
+      "pose": 2,
+      "description": "a very big burly warrior for hire, horned ram skull helmet with long curled horns over his head, the face bare under it, huge mantle of shaggy grey wolf fur over the shoulders and back, bare scarred muscular chest crossed by thick leather straps with iron rings, belt hung with small skulls and bones, iron-studded bracers, fur-wrapped boots, no axes, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-immortal": {
+      "start": "art/references/walks/start/companion-warrior-male-immortal.png",
+      "pose": 2,
+      "description": "a very big burly warrior for hire, never hidden by the beard, the wreath or the halo, long blond beard in two braids, bright golden halo behind his head, golden laurel wreath, golden armour with small golden wings on the shoulders, ornate golden breastplate, long royal purple cape, purple skirt with gold trim, soft golden glow around him, golden sandals, no sword and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-ravager": {
+      "start": "art/references/walks/start/companion-warrior-male-ravager.png",
+      "pose": 2,
+      "description": "a very big burly warrior for hire, long blond beard in two braids, heavy black spiked plate armour with two long curved black horns rising from the shoulder guards, the armour cracked with glowing molten red lines like lava, belt of skulls, tattered dark red cloak, red embers drifting around him, armoured boots, no axe, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-titan": {
+      "start": "art/references/walks/start/companion-warrior-male-titan.png",
+      "pose": 2,
+      "description": "a very big burly warrior for hire, no helmet and nothing on his head, his shaved head bare and his whole face showing, long blond beard, enormous grey steel plate armour with glowing blue runes, huge square pauldrons shaped like castle towers with battlements, dark boots, no shield and no hammer, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-unstoppable": {
+      "start": "art/references/walks/start/companion-warrior-male-unstoppable.png",
+      "pose": 2,
+      "description": "a very big burly warrior for hire, long blond beard in two braids, crown of living flames over his head, massive dark bronze and gold armour with glowing orange cracks, fire burning on the shoulders, huge ragged black cloak, dark boots, no axe, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-male-world-shield": {
+      "start": "art/references/walks/start/companion-warrior-male-world-shield.png",
+      "pose": 2,
+      "description": "a very big burly warrior for hire, long blond beard in two braids, ornate pale golden plate armour, long green cloak, nothing behind his head and nothing around him: no ring, no halo and no sparks, the face bare and his shaved head bare, dark boots, no shield and no hammer, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     }
   }
 }
