@@ -1,0 +1,27 @@
+{
+  "id": "companion-archer-male-perun-chosen",
+  "tool": "pixellab generate-image-v2",
+  "description": "the man archer of the reference pictures: the same handsome face with light stubble, drawn clearly in profile with one dark eye plainly visible under the brow, a straight nose and a closed mouth, the same short dark brown hair, the same silver crown-like circlet with a glowing blue gem, the same polished silver breastplate with a golden thunder emblem, round silver pauldrons with gold studs, the same long royal blue coat with gold trim and lightning embroidery, the same quiver of arrows on the back, dark boots, the bow slung across his back beside the quiver with its string across the chest, the whole bow behind the body and above the waist, no bow in front of the body and none in the hands, the near arm hanging down freely at his side, both hands empty and loosely closed, holding nothing, the whole body seen exactly from the side in strict profile like the mannequin and like the rider picture, the face in profile with only one eye visible, the chest and the front of the coat not turned towards the viewer, facing and walking to the right, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/riders/archer-male-perun-chosen.png",
+      "usage": "the same person seen exactly from the side in profile: the face in profile, hair, headwear, clothes, colours and drawing style; walking on foot, not sitting, no horse and no reins, the hands empty: the bow is not held in front as in this picture but slung on the back"
+    },
+    {
+      "path": "art/references/companions/forms/archer-male-perun-chosen.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the bow in the hand: the bow is on the back"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08157634970876906
+  },
+  "images": 4
+}
