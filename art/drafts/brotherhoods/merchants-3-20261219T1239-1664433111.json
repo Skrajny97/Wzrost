@@ -1,0 +1,19 @@
+{
+  "id": "merchants-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, standing directly on bare ground with no ground tile, base or platform under it, part of a slavic forest merchants' company, their trading post grown into a trading house: a low and wide timber trading house, one storey with a small loft under a low shingled roof, much wider than it is tall, with a red and white striped awning over a wide counter, a few crates, barrels and sacks of goods stacked close against its walls, a brass scale and heaps of golden amber on the counter, a small wooden sign with a painted golden coin and no letters hanging under the awning, a compact building: no wagon, no fence, no shed and nothing standing apart from the house, the whole house drawn smaller in the middle of the picture with wide empty space on every side, a wide band of empty background above the roof ridge, the roof ridge and every corner well inside the picture, nothing touching or cut off by the edges of the picture",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/brotherhoods/merchants-2.png",
+      "usage": "the same place as in this picture later again, grown bigger and richer: the same style, colours, angle and size of the details; keep what is here and build on it"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08212173353301154
+  },
+  "images": 4
+}
