@@ -1,0 +1,14 @@
+{
+  "id": "seal-merchants",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single round wax seal as an inventory item icon, bold clean dark outline, bright vivid colours, front view, a thick round blob of deep royal-blue sealing wax with uneven melted drippy edges and a soft shine on top, stamped in the middle with a raised golden pair of balance scales, the seal alone, no parchment, no ribbon, no string, no background, no letters, no text",
+  "style": "src/client/art/icons/ward-scroll.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023403984341515437
+  },
+  "images": 1
+}

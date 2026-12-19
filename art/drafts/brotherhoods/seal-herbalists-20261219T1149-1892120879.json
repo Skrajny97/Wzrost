@@ -1,0 +1,14 @@
+{
+  "id": "seal-herbalists",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single round wax seal as an inventory item icon, bold clean dark outline, bright vivid colours, front view, a thick round blob of deep leaf-green sealing wax with uneven melted drippy edges and a soft shine on top, stamped in the middle with a raised golden sprig of three leaves, the seal alone, no parchment, no ribbon, no string, no background, no letters, no text",
+  "style": "src/client/art/icons/ward-scroll.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023454745290968155
+  },
+  "images": 1
+}
