@@ -503,5 +503,215 @@
   "stage": 5,
   "source": "companion-warrior-male-world-shield-20261219T0644-911448947-1.png",
   "accepted": "2605, version 1 (19.12.2026)"
+ },
+ "mage-male-frost-monarch": {
+  "stage": 3,
+  "source": "companion-mage-male-frost-monarch-20261219T1008-1105454777-3.png",
+  "accepted": "2693, version 2 (19.12.2026)"
+ },
+ "cleric-male-prophet": {
+  "stage": 3,
+  "source": "companion-cleric-male-prophet-20261219T1008-1236436663-0.png",
+  "accepted": "2694, version 1 (19.12.2026)"
+ },
+ "mage-male-frost-god": {
+  "stage": 4,
+  "source": "companion-mage-male-frost-god-20261219T1008-102166077-1.png",
+  "accepted": "2695, version 1 (19.12.2026)"
+ },
+ "warrior-female-arena-legend": {
+  "stage": 3,
+  "source": "companion-warrior-female-arena-legend-20261219T0938-668622446-3.png",
+  "accepted": "2698, version 2 (19.12.2026)"
+ },
+ "warrior-female-colossus": {
+  "stage": 3,
+  "source": "companion-warrior-female-colossus-20261219T0938-1281794325-0.png",
+  "accepted": "2699, version 1 (19.12.2026)"
+ },
+ "archer-female-bow-master": {
+  "stage": 3,
+  "source": "companion-archer-female-bow-master-20261219T0938-1899109303-1.png",
+  "accepted": "2700, version 2 (19.12.2026)"
+ },
+ "archer-female-perun-chosen": {
+  "stage": 3,
+  "source": "companion-archer-female-perun-chosen-20261219T0938-1234979149-0.png",
+  "accepted": "2701, version 1 (19.12.2026)"
+ },
+ "archer-female-wild-lord": {
+  "stage": 3,
+  "source": "companion-archer-female-wild-lord-20261219T0938-1123611754-3.png",
+  "accepted": "2702, version 2 (19.12.2026)"
+ },
+ "mage-female-elemental-avatar": {
+  "stage": 3,
+  "source": "companion-mage-female-elemental-avatar-20261219T0938-704236235-2.png",
+  "accepted": "2703, version 2 (19.12.2026)"
+ },
+ "mage-female-archdruid": {
+  "stage": 3,
+  "source": "companion-mage-female-archdruid-20261219T0938-1726432938-0.png",
+  "accepted": "2704, version 1 (19.12.2026)"
+ },
+ "cleric-female-saint": {
+  "stage": 3,
+  "source": "companion-cleric-female-saint-20261219T0938-1114206788-2.png",
+  "accepted": "2705, version 2 (19.12.2026)"
+ },
+ "cleric-female-demon-slayer": {
+  "stage": 3,
+  "source": "companion-cleric-female-demon-slayer-20261219T0938-873833783-0.png",
+  "accepted": "2706, version 1 (19.12.2026)"
+ },
+ "shadow-female-godslayer": {
+  "stage": 3,
+  "source": "companion-shadow-female-godslayer-20261219T0938-334944792-2.png",
+  "accepted": "2707, version 1 (19.12.2026)"
+ },
+ "shadow-female-lich": {
+  "stage": 3,
+  "source": "companion-shadow-female-lich-20261219T0938-708125832-2.png",
+  "accepted": "2708, version 2 (19.12.2026)"
+ },
+ "shadow-female-shadow-lord": {
+  "stage": 3,
+  "source": "companion-shadow-female-shadow-lord-20261219T0938-1445493147-3.png",
+  "accepted": "2709, version 2 (19.12.2026)"
+ },
+ "warrior-female-ravager": {
+  "stage": 4,
+  "source": "companion-warrior-female-ravager-20261219T0938-205604384-0.png",
+  "accepted": "2710, version 1 (19.12.2026)"
+ },
+ "warrior-female-immortal": {
+  "stage": 4,
+  "source": "companion-warrior-female-immortal-20261219T0938-1842447172-2.png",
+  "accepted": "2711, version 2 (19.12.2026)"
+ },
+ "warrior-female-titan": {
+  "stage": 4,
+  "source": "companion-warrior-female-titan-20261219T0938-251967186-0.png",
+  "accepted": "2712, version 1 (19.12.2026)"
+ },
+ "archer-female-thunderer": {
+  "stage": 4,
+  "source": "companion-archer-female-thunderer-20261219T0938-286450566-2.png",
+  "accepted": "2714, version 2 (19.12.2026)"
+ },
+ "archer-female-beast-lord": {
+  "stage": 4,
+  "source": "companion-archer-female-beast-lord-20261219T0938-547797242-0.png",
+  "accepted": "2715, version 1 (19.12.2026)"
+ },
+ "mage-female-primordial": {
+  "stage": 4,
+  "source": "companion-mage-female-primordial-20261219T0938-1207644260-0.png",
+  "accepted": "2716, version 1 (19.12.2026)"
+ },
+ "mage-female-elder-druid": {
+  "stage": 4,
+  "source": "companion-mage-female-elder-druid-20261219T0938-762037176-2.png",
+  "accepted": "2717, version 2 (19.12.2026)"
+ },
+ "cleric-female-archangel": {
+  "stage": 4,
+  "source": "companion-cleric-female-archangel-20261219T0938-1312942152-0.png",
+  "accepted": "2718, version 1 (19.12.2026)"
+ },
+ "cleric-female-heaven-avenger": {
+  "stage": 4,
+  "source": "companion-cleric-female-heaven-avenger-20261219T0938-1416341777-1.png",
+  "accepted": "2719, version 1 (19.12.2026)"
+ },
+ "shadow-female-soul-reaper": {
+  "stage": 4,
+  "source": "companion-shadow-female-soul-reaper-20261219T0938-952221926-3.png",
+  "accepted": "2720, version 2 (19.12.2026)"
+ },
+ "shadow-female-navia-king": {
+  "stage": 4,
+  "source": "companion-shadow-female-navia-king-20261219T0938-1934786130-2.png",
+  "accepted": "2721, version 2 (19.12.2026)"
+ },
+ "shadow-female-dark-prince": {
+  "stage": 4,
+  "source": "companion-shadow-female-dark-prince-20261219T0938-2075180056-2.png",
+  "accepted": "2722, version 2 (19.12.2026)"
+ },
+ "warrior-female-unstoppable": {
+  "stage": 5,
+  "source": "companion-warrior-female-unstoppable-20261219T0938-2047711090-3.png",
+  "accepted": "2723, version 2 (19.12.2026)"
+ },
+ "warrior-female-gods-champion": {
+  "stage": 5,
+  "source": "companion-warrior-female-gods-champion-20261219T0938-1720374971-1.png",
+  "accepted": "2724, version 1 (19.12.2026)"
+ },
+ "warrior-female-world-shield": {
+  "stage": 5,
+  "source": "companion-warrior-female-world-shield-20261219T0938-768934149-1.png",
+  "accepted": "2725, version 1 (19.12.2026)"
+ },
+ "archer-female-star-lord": {
+  "stage": 5,
+  "source": "companion-archer-female-star-lord-20261219T0938-1267305204-1.png",
+  "accepted": "2726, version 1 (19.12.2026)"
+ },
+ "archer-female-perun-son": {
+  "stage": 5,
+  "source": "companion-archer-female-perun-son-20261219T0938-1114455937-0.png",
+  "accepted": "2727, version 1 (19.12.2026)"
+ },
+ "archer-female-hunt-god": {
+  "stage": 5,
+  "source": "companion-archer-female-hunt-god-20261219T0938-1743571069-3.png",
+  "accepted": "2728, version 2 (19.12.2026)"
+ },
+ "mage-female-demiurge": {
+  "stage": 5,
+  "source": "companion-mage-female-demiurge-20261219T0938-213102987-0.png",
+  "accepted": "2729, version 1 (19.12.2026)"
+ },
+ "mage-female-winter-incarnate": {
+  "stage": 5,
+  "source": "companion-mage-female-winter-incarnate-20261219T0938-473132274-3.png",
+  "accepted": "2730, version 2 (19.12.2026)"
+ },
+ "mage-female-wilds-father": {
+  "stage": 5,
+  "source": "companion-mage-female-wilds-father-20261219T0938-2096078138-3.png",
+  "accepted": "2731, version 2 (19.12.2026)"
+ },
+ "cleric-female-seraph": {
+  "stage": 5,
+  "source": "companion-cleric-female-seraph-20261219T0938-1443264568-1.png",
+  "accepted": "2732, version 1 (19.12.2026)"
+ },
+ "cleric-female-heaven-sword": {
+  "stage": 5,
+  "source": "companion-cleric-female-heaven-sword-20261219T0938-719559653-3.png",
+  "accepted": "2733, version 2 (19.12.2026)"
+ },
+ "cleric-female-all-seeing": {
+  "stage": 5,
+  "source": "companion-cleric-female-all-seeing-20261219T0938-1299893433-0.png",
+  "accepted": "2734, version 1 (19.12.2026)"
+ },
+ "shadow-female-soul-lord": {
+  "stage": 5,
+  "source": "companion-shadow-female-soul-lord-20261219T0938-1552511802-3.png",
+  "accepted": "2735, version 2 (19.12.2026)"
+ },
+ "shadow-female-navia-emperor": {
+  "stage": 5,
+  "source": "companion-shadow-female-navia-emperor-20261219T0938-1577136181-2.png",
+  "accepted": "2736, version 2 (19.12.2026)"
+ },
+ "shadow-female-dark-king": {
+  "stage": 5,
+  "source": "companion-shadow-female-dark-king-20261219T0938-1932228077-3.png",
+  "accepted": "2737, version 2 (19.12.2026)"
  }
 }

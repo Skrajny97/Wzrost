@@ -506,5 +506,227 @@
   "draft": "rider-companion-warrior-male-world-shield-20261219T0646-1810436686",
   "draftVersion": 2,
   "accepted": "2612, version 2 (19.12.2026)"
+ },
+ "mage-male-frost-monarch": {
+  "stage": 3,
+  "draft": "rider6-companion-mage-male-frost-monarch-20261219T1011-161624806",
+  "draftVersion": 3,
+  "accepted": "2738, version 2 (19.12.2026)"
+ },
+ "cleric-male-prophet": {
+  "stage": 3,
+  "draft": "rider6-companion-cleric-male-prophet-20261219T1011-151021148",
+  "draftVersion": 3,
+  "accepted": "2739, version 2 (19.12.2026)"
+ },
+ "mage-male-frost-god": {
+  "stage": 4,
+  "draft": "rider6-companion-mage-male-frost-god-20261219T1011-594458448",
+  "draftVersion": 0,
+  "accepted": "2740, version 1 (19.12.2026)"
+ },
+ "cleric-male-seer": {
+  "stage": 4,
+  "draft": "rider6-companion-cleric-male-seer-20261219T1011-1903670463",
+  "draftVersion": 1,
+  "accepted": "2741, version 1 (19.12.2026)"
+ },
+ "warrior-female-horde-slayer": {
+  "stage": 3,
+  "draft": "rider6-companion-warrior-female-horde-slayer-20261219T1016-1433988363",
+  "draftVersion": 0,
+  "accepted": "2743, version 1 (19.12.2026)"
+ },
+ "warrior-female-arena-legend": {
+  "stage": 3,
+  "draft": "rider6-companion-warrior-female-arena-legend-20261219T1016-1744068316",
+  "draftVersion": 0,
+  "accepted": "2744, version 1 (19.12.2026)"
+ },
+ "archer-female-bow-master": {
+  "stage": 3,
+  "draft": "rider6-companion-archer-female-bow-master-20261219T1016-191048676",
+  "draftVersion": 1,
+  "accepted": "2746, version 2 (19.12.2026)"
+ },
+ "archer-female-wild-lord": {
+  "stage": 3,
+  "draft": "rider6-companion-archer-female-wild-lord-20261219T1016-1799247636",
+  "draftVersion": 1,
+  "accepted": "2748, version 1 (19.12.2026)"
+ },
+ "mage-female-elemental-avatar": {
+  "stage": 3,
+  "draft": "rider6-companion-mage-female-elemental-avatar-20261219T1016-1624320841",
+  "draftVersion": 3,
+  "accepted": "2749, version 2 (19.12.2026)"
+ },
+ "mage-female-archdruid": {
+  "stage": 3,
+  "draft": "rider6-companion-mage-female-archdruid-20261219T1016-1582735066",
+  "draftVersion": 3,
+  "accepted": "2750, version 2 (19.12.2026)"
+ },
+ "cleric-female-saint": {
+  "stage": 3,
+  "draft": "rider6-companion-cleric-female-saint-20261219T1016-1630488596",
+  "draftVersion": 1,
+  "accepted": "2751, version 2 (19.12.2026)"
+ },
+ "cleric-female-demon-slayer": {
+  "stage": 3,
+  "draft": "rider6-companion-cleric-female-demon-slayer-20261219T1016-342808416",
+  "draftVersion": 0,
+  "accepted": "2752, version 1 (19.12.2026)"
+ },
+ "shadow-female-godslayer": {
+  "stage": 3,
+  "draft": "rider6-companion-shadow-female-godslayer-20261219T1016-1943196756",
+  "draftVersion": 2,
+  "accepted": "2753, version 2 (19.12.2026)"
+ },
+ "shadow-female-shadow-lord": {
+  "stage": 3,
+  "draft": "rider6-companion-shadow-female-shadow-lord-20261219T1016-630358602",
+  "draftVersion": 1,
+  "accepted": "2754, version 1 (19.12.2026)"
+ },
+ "warrior-female-ravager": {
+  "stage": 4,
+  "draft": "rider6-companion-warrior-female-ravager-20261219T1016-303035197",
+  "draftVersion": 2,
+  "accepted": "2755, version 2 (19.12.2026)"
+ },
+ "warrior-female-immortal": {
+  "stage": 4,
+  "draft": "rider6-companion-warrior-female-immortal-20261219T1016-565967793",
+  "draftVersion": 1,
+  "accepted": "2756, version 1 (19.12.2026)"
+ },
+ "warrior-female-titan": {
+  "stage": 4,
+  "draft": "rider6-companion-warrior-female-titan-20261219T1016-1148056393",
+  "draftVersion": 0,
+  "accepted": "2757, version 1 (19.12.2026)"
+ },
+ "archer-female-celestial-archer": {
+  "stage": 4,
+  "draft": "rider6-companion-archer-female-celestial-archer-20261219T1016-54302531",
+  "draftVersion": 0,
+  "accepted": "2758, version 1 (19.12.2026)"
+ },
+ "archer-female-thunderer": {
+  "stage": 4,
+  "draft": "rider6-companion-archer-female-thunderer-20261219T1016-263835252",
+  "draftVersion": 0,
+  "accepted": "2759, version 1 (19.12.2026)"
+ },
+ "mage-female-primordial": {
+  "stage": 4,
+  "draft": "rider6-companion-mage-female-primordial-20261219T1016-761254752",
+  "draftVersion": 0,
+  "accepted": "2761, version 1 (19.12.2026)"
+ },
+ "mage-female-elder-druid": {
+  "stage": 4,
+  "draft": "rider6-companion-mage-female-elder-druid-20261219T1016-2004735841",
+  "draftVersion": 0,
+  "accepted": "2762, version 1 (19.12.2026)"
+ },
+ "cleric-female-heaven-avenger": {
+  "stage": 4,
+  "draft": "rider6-companion-cleric-female-heaven-avenger-20261219T1016-1709822088",
+  "draftVersion": 3,
+  "accepted": "2764, version 2 (19.12.2026)"
+ },
+ "shadow-female-soul-reaper": {
+  "stage": 4,
+  "draft": "rider6-companion-shadow-female-soul-reaper-20261219T1016-483850333",
+  "draftVersion": 0,
+  "accepted": "2765, version 1 (19.12.2026)"
+ },
+ "shadow-female-navia-king": {
+  "stage": 4,
+  "draft": "rider6-companion-shadow-female-navia-king-20261219T1016-807784696",
+  "draftVersion": 2,
+  "accepted": "2766, version 2 (19.12.2026)"
+ },
+ "warrior-female-unstoppable": {
+  "stage": 5,
+  "draft": "rider6-companion-warrior-female-unstoppable-20261219T1016-358145054",
+  "draftVersion": 1,
+  "accepted": "2768, version 2 (19.12.2026)"
+ },
+ "warrior-female-world-shield": {
+  "stage": 5,
+  "draft": "rider6-companion-warrior-female-world-shield-20261219T1016-524163739",
+  "draftVersion": 2,
+  "accepted": "2770, version 2 (19.12.2026)"
+ },
+ "archer-female-star-lord": {
+  "stage": 5,
+  "draft": "rider6-companion-archer-female-star-lord-20261219T1016-1506373648",
+  "draftVersion": 3,
+  "accepted": "2771, version 2 (19.12.2026)"
+ },
+ "archer-female-perun-son": {
+  "stage": 5,
+  "draft": "rider6-companion-archer-female-perun-son-20261219T1016-414096661",
+  "draftVersion": 1,
+  "accepted": "2772, version 1 (19.12.2026)"
+ },
+ "archer-female-hunt-god": {
+  "stage": 5,
+  "draft": "rider6-companion-archer-female-hunt-god-20261219T1016-2096527576",
+  "draftVersion": 1,
+  "accepted": "2773, version 1 (19.12.2026)"
+ },
+ "mage-female-demiurge": {
+  "stage": 5,
+  "draft": "rider6-companion-mage-female-demiurge-20261219T1016-1625863925",
+  "draftVersion": 0,
+  "accepted": "2774, version 1 (19.12.2026)"
+ },
+ "mage-female-winter-incarnate": {
+  "stage": 5,
+  "draft": "rider6-companion-mage-female-winter-incarnate-20261219T1016-1686034987",
+  "draftVersion": 0,
+  "accepted": "2775, version 1 (19.12.2026)"
+ },
+ "mage-female-wilds-father": {
+  "stage": 5,
+  "draft": "rider6-companion-mage-female-wilds-father-20261219T1016-954671008",
+  "draftVersion": 0,
+  "accepted": "2776, version 1 (19.12.2026)"
+ },
+ "cleric-female-seraph": {
+  "stage": 5,
+  "draft": "rider6-companion-cleric-female-seraph-20261219T1016-1999925086",
+  "draftVersion": 1,
+  "accepted": "2777, version 1 (19.12.2026)"
+ },
+ "cleric-female-all-seeing": {
+  "stage": 5,
+  "draft": "rider6-companion-cleric-female-all-seeing-20261219T1016-536146796",
+  "draftVersion": 0,
+  "accepted": "2779, version 1 (19.12.2026)"
+ },
+ "shadow-female-soul-lord": {
+  "stage": 5,
+  "draft": "rider6-companion-shadow-female-soul-lord-20261219T1016-262821989",
+  "draftVersion": 2,
+  "accepted": "2780, version 2 (19.12.2026)"
+ },
+ "shadow-female-navia-emperor": {
+  "stage": 5,
+  "draft": "rider6-companion-shadow-female-navia-emperor-20261219T1016-32069862",
+  "draftVersion": 3,
+  "accepted": "2781, version 2 (19.12.2026)"
+ },
+ "shadow-female-dark-king": {
+  "stage": 5,
+  "draft": "rider6-companion-shadow-female-dark-king-20261219T1016-1894518518",
+  "draftVersion": 0,
+  "accepted": "2782, version 1 (19.12.2026)"
  }
 }

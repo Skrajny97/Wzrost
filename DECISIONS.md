@@ -3604,6 +3604,15 @@ Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę międ
 5. Zasady wymiany się nie zmieniają (serwer jak dotąd, `src/server/trades.js`).
 6. **Kod:** `src/client/screens/trade.js`, style `.trade-*` w `src/client/styles.css`, test `test/trade-page.test.js`.
 
+## Formy, popiersia i jeźdźcy z 2689–2784 przyjęci, jedenaście rysuję od nowa (#371, #366, 19.12.2026)
+
+- **Kobiece formy.** Przyjęte: Lodowa Królowa (2689, wersja 1), Prorokini (2690, 1), Lodowa Bogini (2691, 2) i Wieszczka (2692, 1).
+- **Popiersia.** Męskie: Lodowy Król (2693, wersja 2), Prorok (2694, 1) i Lodowy Bóg (2695, 1). Kobiece trzeciego, czwartego i piątego etapu (2697–2737): wszystkie oprócz Pogromczyni Hord (2697) i Niebiańskiej Łuczniczki (2713). Wybrane wersje zapisuje `art/references/companions/busts-accepted/picks.json`.
+- **Jeźdźcy.** Męscy: Lodowy Król (2738, wersja 2), Prorok (2739, 2), Lodowy Bóg (2740, 1) i Wieszcz (2741, 1). Kobiece trzeciego, czwartego i piątego etapu (2743–2782): wszystkie oprócz siedmiu niżej. Leżą w `art/references/companions/riders/` ze skalą już wpieczoną w obrazek (gra rysuje ich w skali 1, zob. niżej), a `picks.json` mówi, z którego szkicu jest każdy.
+- **Od nowa, z uwagami autora.** Popiersia: Wieszcz (2696, „trzeba zabrać książkę sprzed jego twarzy”), Pogromczyni Hord (2697, „jest rozebrana, trzeba ją ubrać”), Niebiańska Łuczniczka (2713, „zbyt gruby kontur”, „niepotrzebnie rozdziawione usta”). Jeźdźcy: Serafin (2742, „dorobić oczy/przerobić twarz”), Kolos w kobiecej formie (2745, „nie widać, że to ona”), Wybranka Peruna (2747, „paskudna twarz”), Pani Zwierząt (2760, „dziwne pozycje ma”), Archanielica (2763, „brzydkie twarze”), Księżna Ciemności (2767, „tragiczne twarze”), Czempionka Bogów (2769, „niepodobne do oryginału”) i Miecz Niebios w kobiecej formie (2778, „dziwnie głowa/twarz wygląda”).
+- **Trzecie wyglądy siedzib Bractw.** Przyjęte: Ogród Zielarzy (2783, wersja 1) i Huta Kowali (2784, 2). Leżą w `art/references/brotherhoods/` (herbalists-3, smiths-3) i trafią do modułu Bractw razem z nim.
+- **Skala jeźdźców (#512).** Autor zauważył, że wzorcowi jeźdźcy, np. Towarzyszki maga i łucznika, wyglądają na uszkodzonych. Powód: gra rysowała ich w skali innej niż 1 (`walk.rider.scales`), a przeglądarka przy takim przeskalowaniu gubi albo podwaja rzędy pikseli. 16 jeźdźców ze skalą od 0,81 do 1,06 przeskalowałem raz, całymi rzędami pikseli wokół siodła (`tools/rider-bake.py`), i są na ocenie jako „przed i po” (2785–2800). Dziewięciu ze skalą od 0,99 do 1,03 gra po przyjęciu będzie rysować w skali 1, bez zmiany pikseli. Każdy nowy jeździec trafia do gry już w skali 1.
+
 ## Rdzeń: rzadkość i ulepszenie Artefaktu w gnieździe (#510, 19.12.2026, od 0.8.25)
 
 Moderator (poz. 253) w wiadomości przekazanej przez autora: „panel rdzenia jest trochę nieintuicyjny. Dało by radę wprowadzić jakieś oznaczenie na jakim poziomie ulepszenia jest założony artefakt i jakiej rzadkości, żeby było łatwiej je wymieniać”.
