@@ -1,0 +1,14 @@
+{
+  "id": "companion-mage-male-frost-monarch-eyes",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art face of a man in his late thirties in three-quarter view, two clearly visible sharp green eyes of the same size, both looking in the same direction toward the viewer, a tiny white highlight in each eye, straight ginger eyebrows above them, a calm stern royal expression, light skin, long ginger hair at the sides of the face, not covering the eyes",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/companions/mage-male-frost-monarch.png",
+  "mask": "art/inputs/companions/mage-male-frost-monarch-eyes-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08036374200714959
+  },
+  "images": 1
+}

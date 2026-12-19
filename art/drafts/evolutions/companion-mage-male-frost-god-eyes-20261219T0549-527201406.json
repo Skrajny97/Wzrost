@@ -1,0 +1,14 @@
+{
+  "id": "companion-mage-male-frost-god-eyes",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art face of a man in his late thirties in three-quarter view, two clearly visible sharp green eyes of the same size, both looking in the same direction toward the viewer, a tiny white highlight in each eye, straight ginger eyebrows above them, a calm stern godlike expression, light skin, long ginger hair at the sides of the face, a crown of ice above the brow, not covering the eyes",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/companions/mage-male-frost-god.png",
+  "mask": "art/inputs/companions/mage-male-frost-god-eyes-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08062607047292922
+  },
+  "images": 1
+}
