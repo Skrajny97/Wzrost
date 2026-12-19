@@ -1679,6 +1679,51 @@
       "start": "art/references/walks/start/companion-archer-male-perun-chosen.png",
       "pose": 2,
       "description": "a man archer for hire, short dark brown hair, silver crown-like circlet with a glowing blue gem, polished silver breastplate with a golden thunder emblem, round silver pauldrons with gold studs, long royal blue coat with gold trim and lightning embroidery, quiver of arrows on the back, dark boots, the bow slung across his back beside the quiver with its string across the chest, the whole bow behind the body and above the waist, no bow in front of the body and none in the hands, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-female-beast-lord": {
+      "start": "art/references/walks/start/companion-archer-female-beast-lord.png",
+      "pose": 2,
+      "description": "a young woman archer for hire, white wolf head hood with a big pair of antlers, necklace of fangs and claws, green leaf and leather armour overgrown with moss, dark brown leather boots with a mossy green cuff, not white, the bow slung across her back beside the quiver with its string across the chest, the whole bow behind the body and above the waist, no bow in front of the body and none in the hands, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-female-perun-chosen": {
+      "start": "art/references/walks/start/companion-archer-female-perun-chosen.png",
+      "pose": 2,
+      "description": "a young woman archer for hire, a pretty young woman's face, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, long black braid, silver crown-like circlet with a glowing blue gem, polished silver breastplate with a golden thunder emblem, round silver pauldrons with gold studs, long royal blue coat with gold trim and lightning embroidery, quiver of arrows on the back, dark boots, the bow slung across her back beside the quiver with its string across the chest, the whole bow behind the body and above the waist, no bow in front of the body and none in the hands, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-female-seer": {
+      "start": "art/references/walks/start/companion-cleric-female-seer.png",
+      "pose": 2,
+      "description": "an older woman seer for hire, warm light tan skin on the face and the hands, greying hair, tall pointed hood of the night sky over her head, deep midnight blue with tiny glowing silver stars, third eye glowing pale blue on her forehead, long midnight blue robe with glowing silver constellations, great cloak of the starry night sky spreading wide behind her, nothing floating around her, no stars and no moons in the air, no book, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-male-seraph": {
+      "start": "art/references/walks/start/companion-cleric-male-seraph.png",
+      "pose": 2,
+      "description": "an old man seraph for hire, the eye drawn as a distinct dark dot with a tiny white highlight, a clear kind old face with a visible nose and the mouth inside the beard, no stray dark pixels on the face, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, the head small, round and in proportion to the body, neatly drawn, not stretched, squashed or lopsided, long white hair and long full white beard drawn smoothly in clean even strands with no stray dark pixels, six great wings of golden fire on his back, golden armour over flowing robes of orange and red flame, brown boots, no staff, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-female-frost-god": {
+      "start": "art/references/walks/start/companion-mage-female-frost-god.png",
+      "pose": 2,
+      "description": "a young woman mage for hire, long silver-white hair, tall crown of glowing ice spikes, long flowing robes of pale blue and white ice crystals, jagged ice shards on the shoulders, brown boots, no staff, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-mage-female-frost-monarch": {
+      "start": "art/references/walks/start/companion-mage-female-frost-monarch.png",
+      "pose": 2,
+      "description": "a young woman mage for hire, long silver-white hair, tall crown of jagged ice crystals, full armour of pale blue ice crystals over a deep blue royal robe with silver frost embroidery, long cape of frost-white fur, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-dark-prince": {
+      "start": "art/references/walks/start/companion-shadow-female-dark-prince.png",
+      "pose": 2,
+      "description": "a young woman rogue for hire, a pretty young woman's face with pale skin, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, short dark red hair, spiked black crown, black and deep purple spiked armour with glowing violet edges, long black cape, purple shadow tendrils around her, dark boots, no blades, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-female-colossus": {
+      "start": "art/references/walks/start/companion-warrior-female-colossus.png",
+      "pose": 2,
+      "description": "a young woman warrior for hire, plainly a young woman: a soft feminine face with smooth cheeks, full lips and long eyelashes, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, heavy open-faced steel helm with gold trim that leaves the whole face bare, the cheek guards not covering the face, her short copper-red hair showing under the helm over the forehead and at the nape, enormous layered plate armour of polished steel with gold edges that makes her even broader, royal blue surcoat with a golden castle emblem, dark boots, no morning star and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-warrior-female-gods-champion": {
+      "start": "art/references/walks/start/companion-warrior-female-gods-champion.png",
+      "pose": 2,
+      "description": "a young woman warrior for hire, round young face with pale skin and grey eyes as in the reference picture, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, short messy copper-red hair down to the jaw, radiant crown of golden sun rays behind her head, golden feathered wings on her back, gleaming white and gold armour with a golden lion head on the chest and round golden pauldrons, deep blue cape with small white stars, white and gold greaves, everything in exactly the colours of the reference picture, dark boots, no sword and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     }
   }
 }
