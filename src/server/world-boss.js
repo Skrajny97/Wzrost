@@ -54,6 +54,7 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { companionsGoing } from './hunts.js';
 import { ApiError, json, readJson } from './http.js';
+import { giftOf } from './perks.js';
 import { goodsWrite } from './reward-goods.js';
 
 const DAY = 86400000;
@@ -147,13 +148,15 @@ async function chestsOf(db, row, now) {
     )
     .bind(row.id, row.created_at, previous.key, current.key)
     .all();
+  // The Róg Jarogniewa's share more (the Bractwa module).
+  const more = giftOf(row, 'worldBossReward');
   return results
     .filter((one) => one.week !== current.key || one.hp <= 0)
     .map((one) => {
       const band = worldBossBandOf(one.region, content());
       if (!band) return null;
       const fallen = one.hp <= 0;
-      const plan = worldBossChestPlan({ level: levelIn(band, row), damage: one.damage, part: worldBossPart({ maxHp: one.max_hp, players: one.players }), fallen, lastBlow: one.fallen_by === row.id }, content());
+      const plan = worldBossChestPlan({ level: levelIn(band, row), damage: one.damage, part: worldBossPart({ maxHp: one.max_hp, players: one.players }), fallen, lastBlow: one.fallen_by === row.id, more }, content());
       const period = one.week === current.key ? current : previous;
       return { ...one, band, fallen, plan, startsAt: period.startsAt, endsAt: period.endsAt, until: one.week === current.key ? next.endsAt : current.endsAt };
     })
@@ -238,7 +241,7 @@ export async function worldBossView(db, row, now) {
   ]);
   const part = worldBossPart({ maxHp: boss.max_hp, players: boss.players });
   const sizes = worldBossThresholds(part, content());
-  const plan = fighter && worldBossChestPlan({ level: levelIn(band, row), damage, part, fallen: boss.hp <= 0 }, content());
+  const plan = fighter && worldBossChestPlan({ level: levelIn(band, row), damage, part, fallen: boss.hp <= 0, more: giftOf(row, 'worldBossReward') }, content());
   const next = fighter ? sizes.find((size) => size.damage > damage) : null;
   const used = fighter && fighter.day === day ? fighter.day_hits : 0;
   const land = content().regionsById[band.region];
@@ -431,6 +434,8 @@ export async function claimWorldBossChest(context) {
       part: worldBossPart({ maxHp: chest.max_hp, players: chest.players }),
       fallen: chest.fallen,
       lastBlow: chest.fallen_by === row.id,
+      // The Róg Jarogniewa's share more (the Bractwa module).
+      more: giftOf(row, 'worldBossReward'),
       seed: `${row.id}:world-boss:${week}`,
     },
     content(),

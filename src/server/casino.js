@@ -21,7 +21,6 @@ import {
   banditStakes,
   banditSymbols,
   brotherhoodPerk,
-  campBonus,
   campLevels,
   casinoDay,
   dayStakes,
@@ -57,6 +56,7 @@ import { numberText, runInLanguage } from './i18n.js';
 import { guildTagSql } from './guilds.js';
 import { counted, foreign } from './market.js';
 import { requireOpen, settlementOf } from './settlement.js';
+import { sellBonusWith } from './perks.js';
 
 const tuning = () => content().settlement.casino;
 const changed = () => new ApiError(409, 'character_changed', 'Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
@@ -81,7 +81,7 @@ const announcement = ({ name, appearance, pot, multiplier = 1 }) => {
 function bonusesOf(player, stored, now) {
   const { tannery } = content().settlement;
   return {
-    sellBonus: campBonus(campLevels(player.buildings, now, content()), 'sellPrice', content()),
+    sellBonus: sellBonusWith(player.row, campLevels(player.buildings, now, content())),
     tanneryPremium: tannery ? tanneryPremium(stored.relations[tannery.resident] ?? 0, content()) + brotherhoodPerk('tanneryPremium', stored.reputation, content()) : 0,
   };
 }

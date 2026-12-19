@@ -7,6 +7,7 @@ import {
   areaFor,
   autoDistribute,
   bagCapacity,
+  shorterRest,
   spacePlaces,
   builderSpirit,
   buildsUnderWay,
@@ -182,7 +183,7 @@ import { companionsKey, woundedWaiting } from './hunts.js';
 import { cultivationBusy, cultivationPlace, cultivationView } from './cultivation.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
-import { anvilDiscountOf, rankGoodsOf } from './perks.js';
+import { anvilDiscountOf, anvilPlusOf, giftOf, rankGoodsOf, sellBonusWith, tableMoreOf } from './perks.js';
 import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView, settlementPointsOf } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -1345,6 +1346,9 @@ export function engineCharacter(row) {
   // The Rdzeń's Artefakty and its gem work in the character's fights and
   // stats (core.js in the engine), where the Labirynt is on.
   const core = labyrinthOn() ? coreOf(row) : null;
+  // The Zielnik Wiesny's share more of what healing and mana potions
+  // restore (the Bractwa module; combatant.js).
+  const potionPower = giftOf(row, 'potionPower');
   const character = {
     classId: row.class_id,
     level: row.level,
@@ -1368,6 +1372,7 @@ export function engineCharacter(row) {
     ...(outfit && { outfit }),
     ...(form && { form }),
     ...(core && core.absorbed.length > 0 && { core: { absorbed: core.absorbed, gem: core.gem } }),
+    ...(potionPower > 0 && { potionPower }),
   };
   // In the simplified mode (1692 B; Ustawienia) its free points go out by
   // the class's path as soon as it has them, as "Rozdaj według klasy" would
@@ -1403,7 +1408,9 @@ export function currentHp(player, now) {
   const { totals } = computeStats(character, equippedItems(player), content());
   const combatant = playerCombatant({ character, equipped: equippedItems(player), name: player.row.name }, content());
   const camp = restBonus(player.buildings, player.row.hp_at, now, content());
-  const rest = weeksOn() ? weekRest(camp, player.row.hp_at, now, content(), restOmens(player.row)) : camp;
+  const paced = weeksOn() ? weekRest(camp, player.row.hp_at, now, content(), restOmens(player.row)) : camp;
+  // The Wianek z ruty's rest a share shorter (the Bractwa module).
+  const rest = shorterRest(paced, giftOf(player.row, 'restShorter'));
   const hp = !restsDuring(player.activity)
     ? player.activity.hp_at_start
     : restedHp(
@@ -1749,11 +1756,11 @@ const rarityIndex = (id) => content().rarities.findIndex((rarity) => rarity.id =
 
 // The table as the page shows it, settled at `now`. `pace` 0: no table yet.
 function craftingView(row, levels, now) {
-  const table = craftTable(levels, content(), rankGoodsOf(row, 'smiths'));
+  const table = craftTable(levels, content(), tableMoreOf(row));
   const { pace } = table;
   const { materials, parts, queue } = settleCrafting(craftingState(row), now);
   // What the scrapper pays for a piece, with the camp's Skup złomu.
-  const sellBonus = campBonus(levels, 'sellPrice', content());
+  const sellBonus = sellBonusWith(row, levels);
   return {
     pace,
     // The table's level, the highest rarity it takes and the chance of an
@@ -2055,7 +2062,7 @@ export function characterView(player, now) {
   const values = combatValues(character, equipped, content());
   const shares = statShares(character, equipped, content());
   const levels = campLevels(player.buildings, now, content());
-  const sellBonus = campBonus(levels, 'sellPrice', content());
+  const sellBonus = sellBonusWith(row, levels);
   // The Kowadło's level is the highest upgrade it allows.
   const upgradeCap = campBonus(levels, 'upgradeCap', content());
   // What the Stół rozbiórki makes of an item taken apart and how long it
@@ -2089,8 +2096,10 @@ export function characterView(player, now) {
   // Kuźnia Gildii (616 A).
   const anvilDiscount = anvilDiscountOf(player);
   // The chance of an upgrade with the week's share of it and the guild's
-  // patron's from the Kącina (weeks.js, 1201 A).
+  // patron's from the Kącina (weeks.js, 1201 A), and the points of chance
+  // more of the Znak Twardosza (anvilPlusOf).
   const anvilWeek = weekFactorFor(row, now, 'upgrade');
+  const anvilPlus = anvilPlusOf(row);
   // The items the player marked with a star (favorites.js), which are not
   // taken apart nor sold to the scrapper.
   const favorites = favoriteIds(row);
@@ -2105,7 +2114,7 @@ export function characterView(player, now) {
   // An item as the page shows it; one of the bag or worn also with its star.
   const itemOf = (item) => ({
     id: item.id,
-    ...itemView(item, content(), { sellBonus, upgradeCap, materials, anvilDiscount, anvilWeek }),
+    ...itemView(item, content(), { sellBonus, upgradeCap, materials, anvilDiscount, anvilWeek, anvilPlus }),
     ...countedLines(item),
     salvage: salvage(item),
   });

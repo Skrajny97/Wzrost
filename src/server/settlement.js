@@ -171,6 +171,7 @@ import { tanneryView } from './tannery.js';
 import { giftWords, residentGiftsView } from './resident-gifts.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
+import { anvilPlusOf, sellBonusWith } from './perks.js';
 
 // A JSON path for a key with a hyphen or a colon ("iron-ore", "wolf-pelt:rare").
 const jsonPath = (key) => `$."${key}"`;
@@ -349,7 +350,7 @@ function goodLabel({ kind, key, level }) {
 
 // The orders pay at least overScrap times the scrapper's price with the
 // camp's Skup bonus (orderGold, question 236 A).
-const sellBonusOf = (player, now) => campBonus(campLevels(player.buildings, now, content()), 'sellPrice', content());
+const sellBonusOf = (player, now) => sellBonusWith(player.row, campLevels(player.buildings, now, content()));
 
 // An order for any materials of a rarity has the three forms of their
 // name (`forms`: "materiał pospolity", "materiały pospolite", "materiałów
@@ -614,7 +615,7 @@ async function imbueOnCompanion(context, session, player, body) {
 // scrapper's price with the camp's Skup bonus, and her premium on top.
 function herbalistPrices(player, stored, now) {
   const premium = herbalistPremium(stored.relations[content().settlement.herbalist.resident] ?? 0, content());
-  const bonus = campBonus(campLevels(player.buildings, now, content()), 'sellPrice', content());
+  const bonus = sellBonusWith(player.row, campLevels(player.buildings, now, content()));
   const scrap = (kind, id) => (kind === 'herb' ? content().herbsById[id].price : potionPrice(content().potionsById[id], content())) * (1 + bonus);
   return { premium, scrap, price: (kind, id) => scrap(kind, id) * (1 + premium) };
 }
@@ -796,8 +797,9 @@ function tavernView(row, stored, now) {
 // item it wears has the Kowadło's part of its card, paid from the
 // character's `materials` too, and `roll`, the seed of its last try on the
 // Kowadło, which the next try names (upgradeCompanionItem); `anvilWeek`,
-// the factor of the week's upgrade chance (weeks.js).
-function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 0, anvilWeek = 1 } = {}) {
+// the factor of the week's upgrade chance (weeks.js), and `anvilPlus`, the
+// points of chance more of the Znak Twardosza (anvilPlusOf).
+function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 0, anvilWeek = 1, anvilPlus = 0 } = {}) {
   const at = companionAt(companion, ownerLevels(row), content());
   const values = companionValues(at, ownerLevels(row), content());
   const female = companion.appearance === 'female';
@@ -833,7 +835,7 @@ function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 
     // the Rdzeń), and whether the item came from the character's bag.
     wear: companionSlots(content()).map((slot) => {
       const worn = at.gear.find((item) => item.slot === slot);
-      const shown = worn && { ...itemView(worn, content(), { upgradeCap, materials, anvilDiscount, anvilWeek }), given: Boolean(worn.given), ...(upgradeCap !== undefined && { roll: worn.lastRoll ?? '' }) };
+      const shown = worn && { ...itemView(worn, content(), { upgradeCap, materials, anvilDiscount, anvilWeek, anvilPlus }), given: Boolean(worn.given), ...(upgradeCap !== undefined && { roll: worn.lastRoll ?? '' }) };
       return { slot, slotName: content().slotsById[slot].name, item: shown || null };
     }),
     profession: professions.find((one) => one.id === companion.profession)?.name ?? null,
@@ -937,6 +939,7 @@ function companionsView(player, stored, now) {
           materials,
           anvilDiscount: anvilDiscountWith(player, brotherhoodPerk('anvilDiscount', stored.reputation, content())),
           anvilWeek: weekFactorFor(player.row, now, 'upgrade'),
+          anvilPlus: anvilPlusOf(player.row),
         }),
         // Wounded until the character rests to full HP, and when that is.
         ...(companion.wounded && rested !== now && { wounded: true, healsAt: rested }),
@@ -1793,7 +1796,7 @@ export async function upgradeCompanionItem(context) {
   const plan = upgradePlan(player, item, body, context.now);
   const pay = upgradePayment(plan);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const outcome = rollUpgrade(item, createRng(roll), content(), { warded: plan.warded, steady: plan.steady, week: plan.week });
+  const outcome = rollUpgrade(item, createRng(roll), content(), { warded: plan.warded, steady: plan.steady, week: plan.week, plus: plan.plus });
   const next = { ...stored, companions: hired.map((one) => (one === companion ? upgradedOnCompanion(one, body.slot, outcome, roll) : one)) };
   const saved = JSON.stringify(next);
   // A broken item's gem falls out and goes back to the character's

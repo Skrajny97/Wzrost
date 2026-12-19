@@ -53,7 +53,7 @@ import { upgradeFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
 import { takenOff } from './market.js';
 import { weekFactorFor } from './weeks.js';
-import { anvilDiscountOf } from './perks.js';
+import { anvilDiscountOf, anvilPlusOf, sellBonusWith } from './perks.js';
 import { addTo } from './professions.js';
 
 // A number written into a query, which must be a whole one.
@@ -77,7 +77,7 @@ export function soldGold(characterId, items, bonus) {
   };
 }
 
-const sellBonusOf = (player, now) => campBonus(campLevels(player.buildings, now, content()), 'sellPrice', content());
+const sellBonusOf = (player, now) => sellBonusWith(player.row, campLevels(player.buildings, now, content()));
 
 // The gem set in an item the character loses with it, by id, or null (the
 // author's 757 B, 10.11.2026: „kamień wypada i wraca do Twoich
@@ -510,13 +510,15 @@ export async function previewItem(context) {
 // (`body.ward`). The same for an item a companion wears, paid by the
 // character (settlement.js). `week`: the factor of the week's upgrade
 // chance now, with the guild's patron's from the Kącina (weeks.js, 1201
-// A), for the try (rollUpgrade).
+// A), and `plus`, the points of chance more of the Znak Twardosza
+// (anvilPlusOf), for the try (rollUpgrade).
 export function upgradePlan(player, item, body, now) {
   const cap = campBonus(campLevels(player.buildings, now, content()), 'upgradeCap', content());
   const week = weekFactorFor(player.row, now, 'upgrade');
+  const plus = anvilPlusOf(player.row);
   // Less gold with the Bractwo Kowali (590) and the guild's Kuźnia Gildii
   // (616 A), as the item card shows.
-  const view = upgradeView(item, cap, content(), null, anvilDiscountOf(player), week);
+  const view = upgradeView(item, cap, content(), null, anvilDiscountOf(player), week, plus);
   if (view.level >= view.max) throw new ApiError(409, 'max_upgrade', 'Ten przedmiot ma już najwyższe ulepszenie.');
   if (!view.next) {
     throw new ApiError(
@@ -542,7 +544,7 @@ export function upgradePlan(player, item, body, now) {
     const short = need.count - heldOfRarity(materials, need.rarity, content());
     throw new ApiError(409, 'no_material', `Brakuje ${short} szt. materiałów tej samej rzadkości co przedmiot (${content().raritiesById[need.rarity].name}).`);
   }
-  return { view, cost, warded, steady, taken, week };
+  return { view, cost, warded, steady, taken, week, plus };
 }
 
 // A try's payment (upgradePlan) as the characters row's SQL: gold, iron ore,
@@ -578,7 +580,7 @@ export async function upgradeItem(context) {
   const inSet = sets.some((set) => set?.items.includes(item.id));
 
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const outcome = rollUpgrade(item, createRng(roll), content(), { warded, steady, week: plan.week });
+  const outcome = rollUpgrade(item, createRng(roll), content(), { warded, steady, week: plan.week, plus: plan.plus });
   // A broken item's gem falls out and goes back to the minerals (757 B),
   // with the payment of this try, which holds only with the item broken.
   const gem = outcome.result === 'broken' ? fallenGem(item) : null;

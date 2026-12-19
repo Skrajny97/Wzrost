@@ -19,13 +19,19 @@ import {
   claimChapter,
   craftTable,
   giftsOf,
+  giftValue,
   greenhouseStore,
   herbalistStock,
   herbsPerHour,
   mastersOf,
   offerLimit,
   openChapters,
+  playerCombatant,
+  questPeriod,
   rankGoods,
+  rollUpgrade,
+  saleGold,
+  shorterRest,
   simulateHunt,
   standingName,
   standingOf,
@@ -36,8 +42,12 @@ import {
   tanneryRarest,
   TRIAL_NEEDS,
   trialFor,
+  upgradeChance,
   withBrotherhoodsModule,
+  worldBossChest,
+  worldBossChestPlan,
 } from '../src/engine/index.js';
+import { typicalCharacter } from '../tools/simulate.mjs';
 import { content as built } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -310,6 +320,89 @@ describe('the masters’ tales in the engine (1800 A, 2244–2248)', () => {
   });
 });
 
+describe('the masters’ gifts in the engine (1812)', () => {
+  const allDone = { masters: { wiesna: { done: 7 }, twardosz: { done: 7 }, jarogniew: { done: 7 }, sobieslawa: { done: 7 } } };
+
+  test('each gift gives its effect once its chapter is claimed, and nothing without the module', () => {
+    const effects = ['restShorter', 'potionPower', 'tableParts', 'upgradeChance', 'wantedReward', 'worldBossReward', 'sellPrice', 'explorationGold'];
+    assert.deepEqual(
+      Object.fromEntries(effects.map((effect) => [effect, giftValue(allDone, effect, withModule)])),
+      { restShorter: 0.15, potionPower: 0.15, tableParts: 0.1, upgradeChance: 0.03, wantedReward: 0.25, worldBossReward: 0.15, sellPrice: 0.1, explorationGold: 0.05 },
+    );
+    // Brat's chapter gives the first gift, Mistrz's the second.
+    assert.deepEqual(
+      [5, 6, 7].map((done) => [giftValue({ masters: { wiesna: { done } } }, 'restShorter', withModule), giftValue({ masters: { wiesna: { done } } }, 'potionPower', withModule)]),
+      [[0, 0], [0.15, 0], [0.15, 0.15]],
+    );
+    assert.deepEqual([giftValue(allDone, 'restShorter', without), giftValue(null, 'sellPrice', withModule), giftValue(allDone, 'anything', withModule)], [0, 0, 0]);
+    // Each gift's text names its number, as the player reads it.
+    for (const master of mastersOf(withModule)) {
+      for (const { gift } of master.chapters.filter((chapter) => chapter.gift)) {
+        const number = gift.effect === 'upgradeChance' ? `+${Math.round(gift.value * 100)} pkt` : `${Math.round(gift.value * 100)}%`;
+        assert.ok(gift.text.includes(number), gift.id);
+      }
+    }
+  });
+
+  test('Wianek z ruty: the rest 15% shorter, at the Ognisko’s pace and after its change', () => {
+    // How long the same HP take at the pace `now` against the pace `was`.
+    const shorter = (now, was) => (1 + was) / (1 + now);
+    const rest = shorterRest({ bonus: 0.5 }, 0.15);
+    assert.ok(Math.abs(shorter(rest.bonus, 0.5) - 0.85) < 1e-9);
+    const changed = shorterRest({ bonus: 0, change: { at: 7, bonus: 0.2 } }, 0.15);
+    assert.equal(changed.change.at, 7);
+    assert.ok(Math.abs(shorter(changed.bonus, 0) - 0.85) < 1e-9 && Math.abs(shorter(changed.change.bonus, 0.2) - 0.85) < 1e-9);
+    assert.deepEqual(shorterRest({ bonus: 0.3 }, 0), { bonus: 0.3 });
+    // Never shorter than a tenth.
+    assert.ok(Math.abs(shorter(shorterRest({ bonus: 0 }, 2).bonus, 0) - 0.1) < 1e-9);
+  });
+
+  test('Zielnik Wiesny: the healing and mana potions 15% stronger, on top of Mądrość', () => {
+    const { character, equipped } = typicalCharacter('warrior', 40, withModule);
+    const unit = (one) => playerCombatant({ character: one, equipped, name: 'Wiesław' }, withModule);
+    const stronger = (bonus) => Math.round(((1 + (bonus ?? 0)) * 1.15 - 1) * 10000) / 10000;
+    assert.equal(unit({ ...character, potionPower: 0.15 }).potionBonus, stronger(unit(character).potionBonus));
+    const wise = { ...character, points: { ...character.points, wisdom: (character.points.wisdom ?? 0) + 400 } };
+    assert.ok(unit(wise).potionBonus > 0);
+    assert.equal(unit({ ...wise, potionPower: 0.15 }).potionBonus, stronger(unit(wise).potionBonus));
+  });
+
+  test('Znak Twardosza: 3 points more chance on every upgrade, never past certain', () => {
+    const { chances } = withModule.balance.upgrades;
+    assert.deepEqual([upgradeChance(4, withModule, 1, 0.03), upgradeChance(1, withModule, 1, 0.03), upgradeChance(1, withModule, 1.1, 0.03)], [Math.round((chances[3] + 0.03) * 10000) / 10000, Math.round((chances[0] + 0.03) * 10000) / 10000, 1]);
+    assert.equal(upgradeChance(4, withModule), chances[3]);
+    // A roll between the two chances fails without it and succeeds with it.
+    const rng = { chance: (share) => share >= chances[3] + 0.02 };
+    assert.equal(rollUpgrade({ upgrade: 3 }, rng, withModule).result, 'failure');
+    assert.deepEqual(rollUpgrade({ upgrade: 3 }, rng, withModule, { plus: 0.03 }), { result: 'success', upgrade: 4 });
+  });
+
+  test('Róg Jarogniewa: the Postrach Krainy’s chest 15% bigger, the same chest without it', () => {
+    const chest = { region: 'silent-wilds', level: 160, classId: 'archer', classLevel: 170, wornSlots: ['weapon'], damage: 1500, part: 1000, fallen: true, lastBlow: true, seed: 'chest' };
+    const plain = worldBossChestPlan(chest, withModule);
+    const horn = worldBossChestPlan({ ...chest, more: 0.15 }, withModule);
+    assert.deepEqual(worldBossChestPlan({ ...chest, more: 0 }, withModule), plain);
+    assert.ok(Math.abs(horn.gold / plain.gold - 1.15) < 0.02, `${horn.gold} ${plain.gold}`);
+    assert.deepEqual([horn.ordinary, horn.bundles], [Math.round(plain.ordinary * 1.15), Math.round(plain.bundles * 1.15)]);
+    assert.ok(horn.elite >= plain.elite && horn.champion >= plain.champion && horn.itemChance >= plain.itemChance);
+    const opened = worldBossChest({ ...chest, more: 0.15 }, withModule);
+    assert.equal(opened.gold, horn.gold);
+    assert.equal(Object.values(opened.materials).reduce((sum, count) => sum + count, 0), horn.elite + horn.champion + horn.ordinary);
+    assert.deepEqual(worldBossChest({ ...chest, more: 0 }, withModule), worldBossChest(chest, withModule));
+  });
+
+  test('Bursztynowa pieczęć keeps the rule that no resident buys for more than the cheapest one sells', () => {
+    // The scrapper's price with the Skup złomu at its top and the seal is at
+    // most this much above the ceiling the residents' prices start from
+    // (buyCeiling), below every margin they sell at.
+    const top = withModule.buildings.filter((building) => building.effect.kind === 'sellPrice').reduce((sum, building) => sum + building.effect.perLevel * building.maxLevel, 0);
+    const above = (1 + top + giftValue(allDone, 'sellPrice', withModule)) / (1 + top);
+    const { market, herbalist, tannery, relationDiscount } = withModule.settlement;
+    const cheapest = Math.min(market.merchant.margin * market.merchant.swing[0], herbalist.sell.margin * (1 - Math.max(...relationDiscount)), tannery.sell.margin * (1 - Math.max(...relationDiscount)));
+    assert.ok(above < cheapest, `${above} ${cheapest}`);
+  });
+});
+
 describe('the Bractwa module through the API', () => {
   for (const on of [true, false]) {
     describe(on ? 'with BROTHERHOODS on' : 'with BROTHERHOODS off', () => {
@@ -465,6 +558,59 @@ describe('the Bractwa module through the API', () => {
         assert.equal(after.huntMinutes, 30);
         assert.ok(after.monsters > 0, JSON.stringify(after));
         assert.equal(after.rare ?? 0, report.data.report.fights.filter((fight) => fight.won === true && (fight.elite || fight.champion)).length);
+      });
+      test('the masters’ gifts at work: the rest, the scrapper’s price and an exploration’s gold', async () => {
+        await start('male');
+        const all = { wiesna: { done: 7 }, twardosz: { done: 7 }, jarogniew: { done: 7 }, sobieslawa: { done: 7 } };
+        const hold = async (masters) => (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ reputation: { merchants: 3400 }, masters })).run();
+        // Wianek z ruty: the same HP in 85% of the time.
+        const pace = async () => (await call('GET', '/api/character', { cookie })).data.character.regen.perMinute;
+        await hold({});
+        const plain = await pace();
+        await hold(all);
+        const held = await pace();
+        assert.ok(Math.abs(held / plain - (on ? 1 / 0.85 : 1)) < 1e-9, `${held} ${plain}`);
+        // Bursztynowa pieczęć: the scrapper pays 10% more.
+        const herb = built.herbs[0];
+        const sell = async () => {
+          await (await db()).prepare('UPDATE characters SET herbs = ?').bind(JSON.stringify({ [herb.id]: 10 })).run();
+          const gold = (await row()).gold;
+          const sold = await call('POST', '/api/herbs/sell', { cookie, body: { herbId: herb.id, count: 10 } });
+          assert.equal(sold.status, 200, JSON.stringify(sold.data));
+          return (await row()).gold - gold;
+        };
+        assert.equal(await sell(), saleGold(herb.price * (on ? 1.1 : 1), 10));
+        await hold({});
+        assert.equal(await sell(), saleGold(herb.price, 10));
+        // Szlak Sobiesławy: 5% more gold on top of Kupcy’s two ranks.
+        await hold(all);
+        const area = built.regions[0].areas?.[0]?.id ?? built.areas[0].id;
+        assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: area, minutes: 30 } })).status, 201);
+        const options = JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
+        assert.equal(options.goldMore, on ? 0.09 : undefined);
+      });
+
+      test('Rysi pazur: the posters show and the sołtys pays 25% more gold and Time Points', async () => {
+        await start('male');
+        await (await db()).prepare('UPDATE characters SET level = 120, class_level = 30').run();
+        const all = { wiesna: { done: 7 }, twardosz: { done: 7 }, jarogniew: { done: 7 }, sobieslawa: { done: 7 } };
+        const day = questPeriod('daily', Date.now(), built).key;
+        const target = { kind: 'creature', areaId: 'spider-gully', monsterId: 'tarantula', name: 'Krwawa Tarantula', female: true, level: 36 };
+        const taken = { id: `${day}:${target.areaId}:${target.monsterId}`, ...target, gold: 1900, beaten: true };
+        await (await db())
+          .prepare('UPDATE characters SET settlement = ?')
+          .bind(JSON.stringify({ masters: all, wanted: { day, basis: { classLevel: 30, early: null }, done: [], taken } }))
+          .run();
+        const look = await call('GET', '/api/settlement', { cookie });
+        assert.equal(look.status, 200, JSON.stringify(look.data).slice(0, 300));
+        const { wanted } = look.data.settlement;
+        const shown = [...wanted.posters, wanted.earlier].filter(Boolean).find((poster) => poster.id === taken.id);
+        assert.equal(shown.gold, on ? 2375 : 1900);
+        const { time_points: before, gold } = await row();
+        const paid = await call('POST', '/api/settlement/wanted/claim', { cookie });
+        assert.equal(paid.status, 200, JSON.stringify(paid.data).slice(0, 300));
+        assert.deepEqual([paid.data.claimed.gold, paid.data.claimed.timePoints], on ? [2375, 13] : [1900, 10]);
+        assert.deepEqual([(await row()).gold - gold, (await row()).time_points - before], [paid.data.claimed.gold, paid.data.claimed.timePoints]);
       });
     });
   }

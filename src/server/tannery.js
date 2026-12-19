@@ -15,7 +15,6 @@
 
 import {
   brotherhoodPerk,
-  campBonus,
   campLevels,
   materialPrice,
   materialView,
@@ -38,6 +37,7 @@ import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { weekFor } from './weeks.js';
+import { sellBonusWith } from './perks.js';
 
 // A JSON path for a key with a colon ("material:rare").
 const jsonPath = (key) => `$."${key}"`;
@@ -68,7 +68,7 @@ function goodView(key, count, bonus = 0) {
 function tanneryPrices(player, stored, now) {
   // The relation with Wszebor's premium, and the Bractwo Łowców's (591 C).
   const premium = tanneryPremium(stored.relations[tuning().resident] ?? 0, content()) + brotherhoodPerk('tanneryPremium', stored.reputation, content());
-  const bonus = campBonus(campLevels(player.buildings, now, content()), 'sellPrice', content());
+  const bonus = sellBonusWith(player.row, campLevels(player.buildings, now, content()));
   return { premium, bonus, price: (key) => materialPrice(parseStack(key).rarityId, content()) * (1 + bonus) * (1 + premium) };
 }
 

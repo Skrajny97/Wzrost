@@ -27,7 +27,6 @@ import {
   areasOpened,
   autoEquip,
   bagOverflow,
-  campBonus,
   campLevels,
   companionReady,
   companionStays,
@@ -84,6 +83,7 @@ import { weekFor } from './weeks.js';
 import { artifactData } from './core.js';
 import { labyrinthOn } from './features.js';
 import { say } from '../engine/text.js';
+import { sellBonusWith } from './perks.js';
 
 const rules = () => content().towers;
 const path = (key) => `$."${key}"`;
@@ -410,7 +410,7 @@ export async function enterTower(context) {
   const levels = campLevels(player.buildings, now, content());
   const bag = bagItems(player);
   const capacity = bagCapacityOf(player, now);
-  const sellBonus = campBonus(levels, 'sellPrice', content());
+  const sellBonus = sellBonusWith(row, levels);
   const toBag = hunt.items.map((_, index) => index).filter((index) => !autoEquipped.includes(index));
   const candidates = [...bag, ...toBag.map((index) => hunt.items[index])];
   // The favourites stay, as after an exploration (favorites.js).

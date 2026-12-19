@@ -8,7 +8,6 @@
 import {
   addQuestProgress,
   applyWork,
-  campBonus,
   campLevels,
   computeStats,
   gatheringMinutes,
@@ -37,7 +36,7 @@ import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
 import { herbsOf } from './professions-view.js';
-import { perkWithRank } from './perks.js';
+import { perkWithRank, sellBonusWith } from './perks.js';
 import { trimReports } from './reports.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { withMinigame } from './minigame.js';
@@ -353,7 +352,7 @@ export async function sellHerbs(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const taken = herbCount(player, body);
-  const bonus = campBonus(campLevels(player.buildings, context.now, content()), 'sellPrice', content());
+  const bonus = sellBonusWith(player.row, campLevels(player.buildings, context.now, content()));
   const gold = saleGold(taken.price * (1 + bonus), taken.count);
   const result = await takeFromBag(context.env.DB, player, 'herbs', taken, gold);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Zioła zmieniły się w międzyczasie. Spróbuj ponownie.');

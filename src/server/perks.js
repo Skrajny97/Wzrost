@@ -3,7 +3,7 @@
 // character's standing with its Bractwo, from the reputation kept in the
 // Osada's state.
 
-import { brotherhoodPerk, rankGoods } from '../engine/index.js';
+import { brotherhoodPerk, campBonus, giftValue, rankGoods } from '../engine/index.js';
 import { content } from './content.js';
 import { anvilDiscountWith } from './guild-lab.js';
 
@@ -26,3 +26,31 @@ export const perkWithRank = (row, perkId) => perkOf(row, perkId) + rankGoodsOf(r
 // its Laboratorium's Kowalstwo's off the price that leaves, never past the
 // half (guild-lab.js).
 export const anvilDiscountOf = (player) => anvilDiscountWith(player, perkOf(player.row, 'anvilDiscount'));
+
+// What the masters' gifts (Dary) of an effect that the character holds give
+// it: the gifts of the sixth and seventh chapters of the masters' tales
+// (the Bractwa module, brotherhoodsModule.masters in data/settlement.json,
+// giftValue), 0 without them and without the module (BROTHERHOODS), which
+// leaves the Osada's state unread (engineCharacter asks for every fight).
+export const giftOf = (row, effect) => (content().settlement.brotherhoodsModule ? giftValue(JSON.parse(row.settlement ?? '{}'), effect, content()) : 0);
+
+// A share with a gift's share added, to four places (no float noise in what
+// is saved); the share as it is without the gift.
+const withGift = (share, gift) => (gift > 0 ? Math.round((share + gift) * 10000) / 10000 : share);
+
+// The share more parts of the Stół rozbiórki: the rank in the Bractwo
+// Kowali (rankGoodsOf) and the Gromowy młot (tableParts).
+export const tableMoreOf = (row) => withGift(rankGoodsOf(row, 'smiths'), giftOf(row, 'tableParts'));
+
+// The share more gold of explorations: the rank in the Kompania Kupców
+// (rankGoodsOf) and the Szlak Sobiesławy (explorationGold).
+export const explorationGoldOf = (row) => withGift(rankGoodsOf(row, 'merchants'), giftOf(row, 'explorationGold'));
+
+// The points of chance more for every upgrade on the Kowadło: the Znak
+// Twardosza (upgradeChance), 0.03 for 3 points.
+export const anvilPlusOf = (row) => giftOf(row, 'upgradeChance');
+
+// The share more the scrapper pays a character, wherever the camp's Skup
+// złomu raises his price: the Skup's levels (`levels`, campLevels) and the
+// Bursztynowa pieczęć (sellPrice).
+export const sellBonusWith = (row, levels) => withGift(campBonus(levels, 'sellPrice', content()), giftOf(row, 'sellPrice'));

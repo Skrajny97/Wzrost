@@ -829,16 +829,19 @@ export function itemUpgradeCost(item, target, content) {
 
 // The chance of an upgrade to `target`, `factor` times as large in a week
 // that raises (or lowers) it (upgrade, weeks.js; the week of the try, which
-// the server gives), at most certain.
+// the server gives), and `plus` more, the percentage points of Znak
+// Twardosza (the Bractwa module, 1812), at most certain.
 /**
  * @param {number} target
  * @param {Content} content
  * @param {number} [factor]
+ * @param {number} [plus]
  * @returns {number}
  */
-export const upgradeChance = (target, content, factor = 1) => {
+export const upgradeChance = (target, content, factor = 1, plus = 0) => {
   const chance = content.balance.upgrades.chances[target - 1];
-  return factor === 1 ? chance : Math.min(1, chance * factor);
+  const weekly = factor === 1 ? chance : Math.min(1, chance * factor);
+  return plus > 0 ? Math.min(1, Math.round((weekly + plus) * 10000) / 10000) : weekly;
 };
 
 // A Kowadło price with `discount` of its gold off, at least one gold.
@@ -881,17 +884,18 @@ export function breakChance(current, content) {
 // Kowadło, and a break is a failure (`saved`), with its lost level too.
 // `steady`: a Zwój utrwalenia lies there, and a failure keeps the level
 // (`kept`; the author's of 4.11.2026). The draws are the same either way.
-// `week`: the factor of the week's upgrade chance (upgradeChance).
+// `week`: the factor of the week's upgrade chance and `plus` its points
+// more (upgradeChance).
 /**
  * @param {Item} item
  * @param {Rng} rng
  * @param {Content} content
- * @param {{ warded?: boolean, steady?: boolean, week?: number }} [options]
+ * @param {{ warded?: boolean, steady?: boolean, week?: number, plus?: number }} [options]
  * @returns {{ result: string, upgrade: number, kept?: boolean, saved?: boolean }}
  */
-export function rollUpgrade(item, rng, content, { warded = false, steady = false, week = 1 } = {}) {
+export function rollUpgrade(item, rng, content, { warded = false, steady = false, week = 1, plus = 0 } = {}) {
   const current = item.upgrade ?? 0;
-  if (rng.chance(upgradeChance(current + 1, content, week))) return { result: 'success', upgrade: current + 1 };
+  if (rng.chance(upgradeChance(current + 1, content, week, plus))) return { result: 'success', upgrade: current + 1 };
   const kept = steady && current > 0;
   const failure = { result: 'failure', upgrade: kept ? current : Math.max(0, current - 1), ...(kept && { kept: true }) };
   if (rng.chance(breakChance(current, content))) return warded ? { ...failure, saved: true } : { result: 'broken', upgrade: current };
@@ -905,7 +909,7 @@ export function rollUpgrade(item, rng, content, { warded = false, steady = false
 // them: the pieces held and those it would take (rarityNeedView).
 // `discount`: the share of the gold the Bractwo Kowali takes off (590), the
 // ore and the materials as they are. `week`: the factor of the week's
-// upgrade chance (upgradeChance).
+// upgrade chance and `plus` its points more (upgradeChance).
 /**
  * @param {Item} item
  * @param {number} cap
@@ -913,8 +917,9 @@ export function rollUpgrade(item, rng, content, { warded = false, steady = false
  * @param {Record<string, number> | null} [stock]
  * @param {number} [discount]
  * @param {number} [week]
+ * @param {number} [plus]
  */
-export function upgradeView(item, cap, content, stock = null, discount = 0, week = 1) {
+export function upgradeView(item, cap, content, stock = null, discount = 0, week = 1, plus = 0) {
   const level = item.upgrade ?? 0;
   const max = maxUpgrade(content);
   const reach = Math.min(cap, max);
@@ -930,7 +935,7 @@ export function upgradeView(item, cap, content, stock = null, discount = 0, week
             level: target,
             cost: discounted(itemUpgradeCost(item, target, content), discount),
             materials: need && stock ? rarityNeedView(stock, need, content) : need,
-            chance: upgradeChance(target, content, week),
+            chance: upgradeChance(target, content, week, plus),
             breakChance: breakChance(level, content),
             properties: itemProperties({ ...item, upgrade: target }, content),
           }
@@ -1137,9 +1142,9 @@ export function autoEquip(equipped, items, content, classId, classLevel, level =
 /**
  * @param {Item} item
  * @param {Content} content
- * @param {{ sellBonus?: number, upgradeCap?: number, materials?: Record<string, number> | null, anvilDiscount?: number, anvilWeek?: number }} [options]
+ * @param {{ sellBonus?: number, upgradeCap?: number, materials?: Record<string, number> | null, anvilDiscount?: number, anvilWeek?: number, anvilPlus?: number }} [options]
  */
-export function itemView(item, content, { sellBonus = 0, upgradeCap, materials = null, anvilDiscount = 0, anvilWeek = 1 } = {}) {
+export function itemView(item, content, { sellBonus = 0, upgradeCap, materials = null, anvilDiscount = 0, anvilWeek = 1, anvilPlus = 0 } = {}) {
   const rarity = content.raritiesById[item.rarity];
   const classIds = baseClasses(item.base, content);
   const family = baseFamily(content.basesById[item.base]);
@@ -1222,6 +1227,6 @@ export function itemView(item, content, { sellBonus = 0, upgradeCap, materials =
       imbue: imbuable(item, content),
       stars: (item.upgrade ?? 0) >= maxUpgrade(content) && (item.stars ?? 0) < maxStars(content),
     },
-    ...(upgradeCap === undefined ? {} : { anvil: upgradeView(item, upgradeCap, content, materials, anvilDiscount, anvilWeek) }),
+    ...(upgradeCap === undefined ? {} : { anvil: upgradeView(item, upgradeCap, content, materials, anvilDiscount, anvilWeek, anvilPlus) }),
   };
 }

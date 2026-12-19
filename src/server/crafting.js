@@ -12,7 +12,6 @@
 
 import {
   addCounts,
-  campBonus,
   campLevels,
   craftLevelFor,
   craftTable,
@@ -47,13 +46,13 @@ import { toHex } from './encoding.js';
 import { requireUnmarked } from './favorites.js';
 import { tableTrials, trialTakenBack } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
-import { rankGoodsOf } from './perks.js';
+import { sellBonusWith, tableMoreOf } from './perks.js';
 import { testMode, testModeFor } from './test-mode.js';
 
 // The table at the camp's levels, or an error without one.
 function tableOf(player, now) {
-  // With the rank in the Bractwo Kowali (rankGoodsOf).
-  const table = craftTable(campLevels(player.buildings, now, content()), content(), rankGoodsOf(player.row, 'smiths'));
+  // With the rank in the Bractwo Kowali and the Gromowy młot (tableMoreOf).
+  const table = craftTable(campLevels(player.buildings, now, content()), content(), tableMoreOf(player.row));
   if (table.pace === 0) throw new ApiError(409, 'no_table', 'Najpierw zbuduj Stół rozbiórki w obozie.');
   return table;
 }
@@ -152,7 +151,7 @@ export async function sellMaterials(context) {
   const have = knownStack(body.key, content()) ? (settled.materials[body.key] ?? 0) : 0;
   if (have === 0) throw new ApiError(404, 'no_materials', 'Nie masz tego materiału.');
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
-  const bonus = campBonus(campLevels(player.buildings, now, content()), 'sellPrice', content());
+  const bonus = sellBonusWith(player.row, campLevels(player.buildings, now, content()));
   const gold = saleGold(materialPrice(parseStack(body.key).rarityId, content()) * (1 + bonus), body.count);
   const state = { ...settled, materials: addCounts(settled.materials, { [body.key]: -body.count }) };
   const db = context.env.DB;

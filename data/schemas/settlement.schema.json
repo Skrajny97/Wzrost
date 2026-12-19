@@ -213,7 +213,7 @@
                     "title": { "type": "string", "minLength": 1 },
                     "story": { "type": "string", "minLength": 1 },
                     "trial": { "type": "object", "additionalProperties": false, "required": ["fact", "count", "text"], "properties": { "fact": { "enum": ["herbs", "potions", "dishes", "harvests", "fish", "minerals", "jewels", "made", "salvaged", "upgrades", "monsters", "wanted", "rare", "huntMinutes", "orders", "sales", "listings", "gold"] }, "count": { "type": "integer", "minimum": 1 }, "text": { "type": "string", "minLength": 1 } } },
-                    "gift": { "type": "object", "additionalProperties": false, "required": ["id", "name", "text"], "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 } } }
+                    "gift": { "type": "object", "additionalProperties": false, "required": ["id", "effect", "value", "name", "text"], "properties": { "id": { "$ref": "#/definitions/id" }, "effect": { "enum": ["restShorter", "potionPower", "tableParts", "upgradeChance", "wantedReward", "worldBossReward", "sellPrice", "explorationGold"] }, "value": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "name": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 } } }
                   }
                 }
               }

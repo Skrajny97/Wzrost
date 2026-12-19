@@ -3443,10 +3443,19 @@ Szczegóły, których plan (2243–2250) nie rozstrzygał, rozstrzygam najprosts
 5. **Kiedy rozdział się otwiera.** Pierwszy rozdział każdego mistrza otwiera się przy pierwszym wejściu do Osady albo na Teren Bractw. Następny otwiera się od razu po „Odbierz”, jeśli postać ma już jego stopień, a jeśli nie, przy pierwszym wejściu po zdobyciu stopnia. Dzięki temu Próba zajmuje zwykłą grę z jednego, dwóch dni po zdobyciu stopnia, jak chce plan, i nie spełnia się sama przez tygodnie czekania na stopień.
 6. **Próba zastępcza.** Gdy Próba liczy coś, czego postać jeszcze nie ma (zamknięta profesja, Górnictwo i Jubilerstwo przed 25. poziomem, niezbudowany Stół rozbiórki albo Kowadło), rozdział dostaje Próbę „Spędź na wyprawach N godzin”: 2 godziny w pierwszych dwóch rozdziałach, 4 w trzecim i czwartym, 6 w piątym i 10 w dwóch ostatnich (`brotherhoodsModule.fallbacks`). Rozdział zostaje przy Próbie, z którą się otworzył.
 7. **Teksty Prób.** „Oszlifuj 5 kamieni w Szlifierni” liczy wyroby Szlifierni, więc brzmi „Zrób 5 wyrobów w Szlifierni”. „Wydobądź 100 rud” liczy wszystko z Górnictwa, więc brzmi „Wydobądź 100 rud i kamieni”. „Ulepsz przedmioty na Kowadle N razy” liczy udane ulepszenia. „Sprzedaj towar w Osadzie” liczy złoto ze sprzedaży Jagnie (zioła i mikstury) i Wszeborowi (materiały).
-8. **Nagroda za rozdział** to reputacja z planu, kolejno 25, 50, 75, 100, 150, 200 i 300 pkt (`chapterReputation`). Dary mistrzów przychodzą z rozdziałami Brat i Mistrz, a ich działanie wchodzi w kolejnym kawałku modułu.
+8. **Nagroda za rozdział** to reputacja z planu, kolejno 25, 50, 75, 100, 150, 200 i 300 pkt (`chapterReputation`). Dary mistrzów przychodzą z rozdziałami Brat i Mistrz (punkt 12).
 9. **Kropka.** Gotowa Próba zapala kropkę przy Osadzie, tak jak nagroda za stopień. Gdy Osada zmieni się w Świat, kropka będzie przy Świecie i przy siedzibie mistrza.
 10. **Księga Bractw** ma rozdziały odebrane i ten, który trwa, bo jego scenę gracz już widział u mistrza.
 11. **API.** `GET /api/brotherhoods` pokazuje mistrzów, ich rozdziały, Próby z postępem, dary i Księgę; `POST /api/brotherhoods/chapter` z `{ master }` odbiera nagrodę za rozdział. Bez wyłącznika obu adresów nie ma (404).
+12. **Dary mistrzów** działają od odebrania rozdziału, z którym przychodzą. Każdy ma w danych rodzaj (`effect`) i liczbę (`value`):
+    - Wianek z ruty: te same HP wracają w 85% czasu odpoczynku, także z Ogniskiem i tygodniem.
+    - Zielnik Wiesny: mikstury leczenia i many przywracają w walce o 15% więcej, licząc od tego, co daje już Mądrość (Mądrość +20% i Zielnik to razem +38%).
+    - Gromowy młot: +10% do szansy Stołu rozbiórki na dodatkową część, jak ranga Kowali.
+    - Znak Twardosza: +3 punkty procentowe szansy na każde ulepszenie na Kowadle, po premii tygodnia i najwyżej do 100%, także przy przedmiotach towarzyszy.
+    - Rysi pazur: listy gończe pokazują, a sołtys płaci o 25% więcej złota i Punktów Czasu, zaokrąglone (10 Punktów Czasu to 13).
+    - Róg Jarogniewa: skrzynia Postrachu Krainy ma o 15% więcej złota, szansy na przedmiot, materiałów i paczek zapasów, w sztukach zaokrąglone, i tak samo pokazuje ją podgląd skrzyni.
+    - Bursztynowa pieczęć: dodaje 10% do premii Skupu złomu wszędzie, gdzie ta premia działa (przedmioty, zioła, mikstury, materiały, rudy, sprzedaż Jagnie i Wszeborowi, najmniejsze złoto zleceń). Ceny, za które sprzedają mieszkańcy i kupcy, zostają bez zmian: najtańsza z nich, u Gościwita przy najniższym wahaniu, to 1,35 pułapu skupu, a skup z pieczęcią to najwyżej 1,05 pułapu, więc skup nadal płaci mniej, niż kosztuje sprzedaż, bez podnoszenia cen wszystkim.
+    - Szlak Sobiesławy: +5% złota z wypraw, razem z rangą Kompanii.
 
 ## Końcowy przegląd zmian z 17–18.12 (#370, 19.12.2026, od 0.8.22)
 

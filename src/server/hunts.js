@@ -24,7 +24,6 @@ import {
   bondBonus,
   buffWindows,
   cardExplorationBonus,
-  campBonus,
   claimWindows,
   companionAfterErrand,
   companionAfterHunt,
@@ -118,7 +117,7 @@ import { huntFamePoints } from './fame.js';
 import { featGains } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { fallenGems, gemNamed, gemsBackSql, soldGold } from './inventory.js';
-import { perkOf, perkWithRank, rankGoodsOf } from './perks.js';
+import { explorationGoldOf, perkOf, perkWithRank, sellBonusWith } from './perks.js';
 import { finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
 import { finishCooking } from './cooking.js';
@@ -514,7 +513,7 @@ export async function huntYieldView(context) {
       rumor: avoidRare ? 1 : rumorFactor(stored.rumor, area.id, now, content()),
       rareMore: avoidRare ? 0 : perkOf(row, 'rareOdds'),
       materialsMore: perkWithRank(row, 'materialDrops'),
-      goldMore: rankGoodsOf(row, 'merchants'),
+      goldMore: explorationGoldOf(row),
       seat,
       banner: await bannerBonus(context.env.DB, row.id, area.id, now),
       sign: signBonus(area.id, now, content()),
@@ -725,7 +724,7 @@ export async function beginHunt(
   const rareMore = !quick && !avoidRare ? perkOf(player.row, 'rareOdds') : 0;
   // The ranks of the Bractwa module (1813): the Bractwo Łowców's in
   // materialsMore above, the Kompania Kupców's more gold.
-  const goldMore = rankGoodsOf(player.row, 'merchants');
+  const goldMore = explorationGoldOf(player.row);
   // The Siedziba Gildii (616 A), as at the start: more XP and gold and rarer
   // items by the levels of the character's guild's buildings now
   // (guild-seat.js), or where the Gildia is a board its Laboratorium's, with
@@ -1590,7 +1589,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // an event's herbs (the Kwiat paproci) and the potions all go in.
   const bag = bagItems(player);
   const capacity = bagCapacityOf(player, now);
-  const sellBonus = campBonus(levels, 'sellPrice', content());
+  const sellBonus = sellBonusWith(player.row, levels);
   const toBag = hunt.items.map((item, index) => index).filter((index) => !autoEquipped.includes(index));
   const candidates = [...bag, ...toBag.map((index) => hunt.items[index])];
   // The favourites stay (favorites.js): the weakest of the others go. The

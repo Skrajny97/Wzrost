@@ -5,7 +5,7 @@
 // character brings nothing, as from the Zagajnik. Minerals take no room in
 // the bag; they sell to the scrapper or go away.
 
-import { addQuestProgress, campBonus, campLevels, mineMinerals, minigameExtra, miningMinutes, miningReport, professionOpen, professionState, professionUnlockLevel, saleGold, weekFactor, workSpan } from '../engine/index.js';
+import { addQuestProgress, campLevels, mineMinerals, minigameExtra, miningMinutes, miningReport, professionOpen, professionState, professionUnlockLevel, saleGold, weekFactor, workSpan } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { content } from './content.js';
 import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
@@ -20,6 +20,7 @@ import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { withMinigame } from './minigame.js';
+import { sellBonusWith } from './perks.js';
 
 // A profession that opens later than the Profesje tab waits for its level.
 export function requireOpen(player, profession) {
@@ -173,7 +174,7 @@ export async function sellMinerals(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const taken = mineralCount(player, body);
-  const bonus = campBonus(campLevels(player.buildings, context.now, content()), 'sellPrice', content());
+  const bonus = sellBonusWith(player.row, campLevels(player.buildings, context.now, content()));
   const gold = saleGold(taken.price * (1 + bonus), taken.count);
   const result = await takeFromBag(context.env.DB, player, 'minerals', taken, gold);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Minerały zmieniły się w międzyczasie. Spróbuj ponownie.');

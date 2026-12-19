@@ -16,7 +16,6 @@ import {
   brewPotions,
   brewingReport,
   buffLeft,
-  campBonus,
   campLevels,
   canonicalStack,
   drinkTimed,
@@ -47,7 +46,7 @@ import { addTo, alreadyClaimed, insertWork, requireProfessions, takeFromBag, wor
 import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf, settlementPointsOf } from './professions-view.js';
-import { perkOf } from './perks.js';
+import { perkOf, sellBonusWith } from './perks.js';
 import { trimReports } from './reports.js';
 import { tripCrew } from './trips.js';
 import { say } from '../engine/text.js';
@@ -299,7 +298,7 @@ export async function sellPotions(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const taken = potionCount(player, body);
-  const bonus = campBonus(campLevels(player.buildings, context.now, content()), 'sellPrice', content());
+  const bonus = sellBonusWith(player.row, campLevels(player.buildings, context.now, content()));
   const gold = saleGold(taken.price * (1 + bonus), taken.count);
   const result = await takeFromBag(context.env.DB, player, 'potions', taken, gold);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Mikstury zmieniły się w międzyczasie. Spróbuj ponownie.');

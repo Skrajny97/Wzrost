@@ -209,6 +209,45 @@ export function giftsOf(stored, content) {
 }
 
 /**
+ * What the masters' gifts of `effect` (the gift's `effect` in the data:
+ * restShorter, potionPower, tableParts, upgradeChance, wantedReward,
+ * worldBossReward, sellPrice or explorationGold) give the character
+ * together: their `value`s, a share each (percentage points for
+ * upgradeChance), for the chapters it has claimed; 0 without them and
+ * without the module.
+ * @param {Record<string, any> | null | undefined} stored the character's Osada (settlementOf)
+ * @param {string} effect
+ * @param {Content} content
+ * @returns {number}
+ */
+export function giftValue(stored, effect, content) {
+  let value = 0;
+  for (const master of mastersOf(content)) {
+    const done = recordOf(stored, master.id).done ?? 0;
+    for (const chapter of master.chapters.slice(0, done)) if (chapter.gift?.effect === effect) value += chapter.gift.value;
+  }
+  return Math.round(value * 10000) / 10000;
+}
+
+/**
+ * The rest between explorations (restBonus, weekRest) a share shorter
+ * (Wianek z ruty, 1812): its pace, the change's too, so much faster that
+ * the same HP come back in (1 - share) of the time, never shorter than a
+ * tenth of it.
+ * @template {{ bonus: number, change?: { at: number, bonus: number } }} Rest
+ * @param {Rest} rest
+ * @param {number} share
+ * @returns {Rest}
+ */
+export function shorterRest(rest, share) {
+  if (!(share > 0)) return rest;
+  const left = 1 - Math.min(share, 0.9);
+  /** @param {number} bonus */
+  const faster = (bonus) => (1 + bonus) / left - 1;
+  return { ...rest, bonus: faster(rest.bonus), ...(rest.change && { change: { ...rest.change, bonus: faster(rest.change.bonus) } }) };
+}
+
+/**
  * The Księga Bractw's pages of the masters' tales: for each master the
  * chapters the character has read, those claimed and the one open now,
  * whose scene it has met at the master's seat.
