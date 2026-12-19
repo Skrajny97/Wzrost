@@ -209,6 +209,12 @@ test('every sprite on the list has its file at its size, and every class has its
     // the Krąg Bractw and the Łowisko, on the glade.
     brotherhoods: (data('settlement').brotherhoodsModule?.glade?.places ?? []).flatMap((place) => (place.brotherhood ? [1, 2, 3, 4, 5].map((look) => `${place.brotherhood}-${look}`) : [place.id])),
     'brotherhoods-board': data('settlement').brotherhoodsModule?.glade ? ['glade'] : [],
+    // The masters' tales drawn (#504): each brotherhood's seal, the scroll
+    // and each chapter's illustration, and the Kontrakty Kupców' pictures.
+    'brotherhoods-tale': (data('settlement').brotherhoodsModule?.masters ?? [])
+      .flatMap((master) => [`seal-${master.brotherhood}`, ...master.chapters.map((chapter) => `chapter-${master.id}-${chapter.id}`)])
+      .concat(data('settlement').brotherhoodsModule?.masters ? ['tale-scroll'] : [])
+      .concat((data('settlement').brotherhoodsModule?.contracts ?? []).map((one) => `contract-${one.id}`)),
     // The Salon Gier's games on the screen: the wheel and the drum, the
     // ticket and the pointer.
     salon: [data('settlement').casino.show.wheel.art, data('settlement').casino.show.lottery.drum],

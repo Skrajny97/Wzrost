@@ -1134,12 +1134,28 @@ export const SPRITES = {
   // klient, 3 Zaufany, 4 Przyjaciel and Brat, 5 Mistrz), the Krąg Bractw and
   // the Łowisko, 128×96 on a transparent ground in the camp's buildings'
   // style (PixelLab, 2468–2473, the second looks 2615–2618 and the third
-  // looks from 2685 on as the author accepted them); a seat without its look
-  // yet shows the last look it has.
+  // looks 2685, 2783, 2784 and 2829 as the author accepted them); a seat
+  // without its look yet shows the last look it has.
   brotherhoods: {
     width: 128,
     height: 96,
-    ids: ['herbalists-1', 'smiths-1', 'hunters-1', 'merchants-1', 'herbalists-2', 'smiths-2', 'hunters-2', 'merchants-2', 'hunters-3', 'circle', 'hunting-ground'],
+    ids: ['herbalists-1', 'smiths-1', 'hunters-1', 'merchants-1', 'herbalists-2', 'smiths-2', 'hunters-2', 'merchants-2', 'herbalists-3', 'smiths-3', 'hunters-3', 'merchants-3', 'circle', 'hunting-ground'],
+  },
+  // The masters' tales drawn (#504): each brotherhood's wax seal
+  // (seal-<brotherhood>, 40×40), the scroll a chapter is read on
+  // (tale-scroll, 128×160) and the chapters' illustrations
+  // (chapter-<master>-<chapter>, 160×96), and the Kontrakty Kupców'
+  // pictures (contract-<id>, 32×32), filled in as the author accepts them;
+  // without its picture a seal is a disc in its brotherhood's colour, a
+  // chapter has no illustration and a contract shows a coin.
+  'brotherhoods-tale': {
+    width: 160,
+    height: 160,
+    fit: true,
+    ids: [
+      'seal-herbalists', 'seal-smiths', 'seal-hunters', 'seal-merchants', 'tale-scroll', 'chapter-wiesna-mint', 'chapter-wiesna-goats',
+      'contract-buyout', 'contract-order', 'contract-caravan', 'contract-exchange',
+    ],
   },
   // The glade they stand on (2484 A), 320×352.
   'brotherhoods-board': {
@@ -1573,6 +1589,24 @@ export function brotherhoodPlaceArt(placeId, look = 1) {
   const id = [...Array(look).keys()].map((index) => `${placeId}-${look - index}`).find((one) => available.brotherhoods.has(one)) ?? (available.brotherhoods.has(placeId) ? placeId : null);
   return id ? h('img', { src: `/art/brotherhoods/${id}.png`, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
 }
+// A picture of the masters' tales (#504): a seal or a chapter's
+// illustration, at its own size, or null while it is not there.
+export function taleArt(id) {
+  if (!available['brotherhoods-tale'].has(id)) return null;
+  const [width, height] = id.startsWith('chapter-') ? [160, 96] : [40, 40];
+  return h('img', { src: `/art/brotherhoods-tale/${id}.png`, alt: '', width, height, class: 'sprite tale-art', decoding: 'async', draggable: 'false' });
+}
+
+// Whether the scroll a chapter is read on is drawn (styles.css lays it
+// round the chapter as a border image, .tale-show-scroll--art).
+export const taleScrollDrawn = () => available['brotherhoods-tale'].has('tale-scroll');
+
+// A Kontrakt Kupców' picture (#504), 32×32, or null while it has none.
+export const contractArt = (id) =>
+  available['brotherhoods-tale'].has(`contract-${id}`)
+    ? h('img', { src: `/art/brotherhoods-tale/contract-${id}.png`, alt: '', width: 32, height: 32, class: 'sprite contract-art', decoding: 'async', draggable: 'false' })
+    : null;
+
 // The glade under the Teren Bractw's places, or null while it has none.
 export const gladeGround = () => (available['brotherhoods-board'].has('glade') ? '/art/brotherhoods-board/glade.png' : null);
 // A torch of the Osada's board, burning or, by day, put out.

@@ -419,19 +419,19 @@
     },
     "contracts": {
       "buyout": {
-        "name": "Buyout Contract",
+        "name": "Buyout Contract", "short": "Buyout",
         "text": "The Company buys your materials and parts for 10% more than the Tannery and the Scrapyard, in any amount."
       },
       "order": {
-        "name": "Order Contract",
+        "name": "Order Contract", "short": "Order",
         "text": "The Company brings you any amount of a herb, material, part, ore or stone that someone sold on the Marketplace in the last 30 days, at the average price of those 30 days plus 50%. Dearer than the Marketplace, but right away."
       },
       "caravan": {
-        "name": "Caravan Contract",
+        "name": "Caravan Contract", "short": "Caravan",
         "text": "You get 5% more gold from every exploration."
       },
       "exchange": {
-        "name": "Exchange Contract",
+        "name": "Exchange Contract", "short": "Exchange",
         "text": "You can trade parts for materials of the same rarity, 3 parts for 1 material, in any amount."
       }
     },

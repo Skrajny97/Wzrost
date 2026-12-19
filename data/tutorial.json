@@ -922,6 +922,24 @@
       "voice": "audio/narration/settlement-board-wanted.mp3"
     },
     {
+      "id": "brotherhoods-glade",
+      "kind": "card",
+      "chapter": "settlement",
+      "text": [
+        "Za Rozstajami leży polana czterech Bractw: Zielarzy, Kowali, Łowców i Kupców. Ich mistrzowie widzą, co robisz w świecie. Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział."
+      ],
+      "voice": "audio/narration/brotherhoods-glade.mp3"
+    },
+    {
+      "id": "brotherhoods-hunting-ground",
+      "kind": "card",
+      "chapter": "settlement",
+      "text": [
+        "Na Łowisku zapolujesz na stwora, którego trofeum jeszcze nie masz. Łowy trwają godzinę, a za wygraną trofeum jest Twoje."
+      ],
+      "voice": "audio/narration/brotherhoods-hunting-ground.mp3"
+    },
+    {
       "id": "settlement-enchanter-affix",
       "kind": "point",
       "chapter": "settlement",

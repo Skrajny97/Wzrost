@@ -20,7 +20,8 @@
 // - the Kompania Kupców' seat holds the Kontrakty Kupców after the
 //   master's chapter (2250, merchant-contracts.js).
 
-import { brotherhoodPlaceArt, gladeGround, monsterSprite, residentBust, trophySprite } from '../art.js';
+import { brotherhoodPlaceArt, contractArt, gladeGround, goldArt, monsterSprite, residentBust, trophySprite } from '../art.js';
+import { chapterState, showChapter, taleSeals } from '../brotherhood-tale.js';
 import { fill, h, icon } from '../dom.js';
 import { formatMinutes, formatNumber } from '../format.js';
 import { leaveView, openView } from '../history.js';
@@ -93,6 +94,8 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
     return {};
   }
   const placeId = params.place ?? null;
+  // The view below a place: the Kontrakty Kupców below the Kompania's seat.
+  const subView = params.sub ?? null;
   let data = null;
   // The Łowisko's hunt and creatures (/api/brotherhoods/hunting-ground),
   // on its screen alone.
@@ -205,13 +208,14 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
   window.addEventListener('resize', fitMap);
   const stopLayout = onLayoutChange(fitMap);
 
-  // A place's heading with „Powrót” to the glade.
-  const placeHeading = (title, subtitle) =>
+  // A place's heading with „Powrót” to the glade (or to `back`, one view
+  // up).
+  const placeHeading = (title, subtitle, back = GROUNDS) =>
     h(
       'div',
       { class: 'page-heading page-heading--back' },
       h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: title }), subtitle && h('p', { class: 'page-subtitle', text: subtitle })),
-      h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(GROUNDS, 1, GROUNDS_KEY) }, icon('back', { size: 20 }), t('Powrót')),
+      h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(back, 1, GROUNDS_KEY) }, icon('back', { size: 20 }), t('Powrót')),
     );
 
   // A bar of `now` out of `of`, in the gold of the Akceptacja Bractw.
@@ -221,186 +225,209 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
     return h('div', { class: 'meter resident-relation-meter' }, h('div', { class: 'meter-track', role: 'progressbar', 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': of, 'aria-valuenow': Math.min(now, of) }, fillBar));
   };
 
-  // The master's card: the bust, who they are, and the brotherhood's
-  // standing with the bar to the next.
-  function masterCard(master) {
+  // The master in one card (#504, after the mock-ups 2625–2626: „zbyt
+  // rozległe te ekrany za dużo napisów”): the bust, the name, the standing
+  // with the bar to the next, „Korzyści” for what it gives and, while it
+  // waits, the standing's reward. A tap on the bust opens the same sheet.
+  function heroCard(master) {
     const row = master.standing;
-    const words = data.panel;
     const standing = row?.standing;
     const floor = standing?.points ?? 0;
     const ceiling = standing?.next?.points ?? floor;
-    const rank = row?.rank > 0 ? `, ${t('ranga {rank}', { rank: row.rank })}` : '';
+    const rank = row?.rank > 0 ? ` · ${t('ranga {rank}', { rank: row.rank })}` : '';
     return h(
       'section',
-      { class: 'card settlement-resident brotherhoods-master' },
+      { class: 'card tale-hero' },
+      h('button', { type: 'button', class: 'tale-hero-bust', 'aria-label': t('{name}: kim jest i co daje Bractwo', { name: master.name }), onClick: () => masterSheet(master) }, residentBust(master.id)),
       h(
         'div',
-        { class: 'settlement-resident-head' },
-        h('span', { class: 'settlement-resident-bust' }, residentBust(master.id)),
-        h('div', {}, h('p', { class: 'settlement-resident-name', text: `${master.name}, ${master.title}` }), h('p', { class: 'muted settlement-resident-story', text: master.description })),
-      ),
-      row &&
-        h(
-          'div',
-          { class: 'resident-relation' },
+        { class: 'tale-hero-text' },
+        h('p', { class: 'tale-hero-name', text: master.name }),
+        h('p', { class: 'muted tale-hero-title', text: master.title }),
+        row &&
           h(
             'p',
-            { class: 'resident-relation-head' },
-            h('span', { class: 'resident-relation-standing', text: `${row.name}: ${standing.name}${rank}` }),
-            h('span', { class: 'resident-relation-points', text: say(words.points, { points: formatNumber(row.points) }) }),
+            { class: 'tale-hero-standing' },
+            h('strong', { text: `${standing.name}${rank}` }),
+            h('span', { class: 'muted', text: standing.next ? t('{points} / {next} pkt', { points: formatNumber(row.points), next: formatNumber(ceiling) }) : t('{points} pkt', { points: formatNumber(row.points) }) }),
           ),
-          bar(row.points - floor, ceiling - floor, t('{name}: reputacja', { name: row.name })),
-          h('p', { class: 'muted resident-relation-next', text: standing.next ? say(words.toNext, { toNext: formatNumber(standing.toNext), next: standing.next.name }) : words.top }),
+        row && bar(row.points - floor, ceiling - floor, t('{name}: reputacja', { name: row.name })),
+        h(
+          'div',
+          { class: 'tale-hero-actions' },
+          h('button', { type: 'button', class: 'button button--system tale-hero-perks', text: t('Korzyści'), onClick: () => masterSheet(master) }),
+          row?.reward &&
+            h('button', {
+              type: 'button',
+              class: 'button button--world tale-hero-reward',
+              text: t('Nagroda za stopień'),
+              onClick: (event) => withButton(event.currentTarget, () => standingReward(master)),
+            }),
         ),
+      ),
     );
   }
 
-  // The chapter of the master's tale (2244–2248): its scene once it has
-  // opened, the trial with what it has counted, the reward and „Odbierz”;
-  // before its standing, the standing it waits for; after the seventh,
-  // the tale told.
-  function chapterCard(master) {
+  // The standing's reward waiting: its goods, then the seat anew.
+  async function standingReward(master) {
+    const row = master.standing;
+    const words = data.panel;
+    const answer = await call('POST', '/api/settlement/brotherhoods/reward', { brotherhood: row.id });
+    toast(say(words.claimed, { list: answer.reward.goods.map((good) => `${good.name} ×${formatNumber(good.count)}`).join(', ') }));
+    if (answer.character) state.character = answer.character;
+    await load();
+  }
+
+  // Who the master is and what the brotherhood gives, in a sheet: the
+  // standing's perks now and at the next, the master's gifts held and how
+  // the reputation grows.
+  function masterSheet(master) {
+    const row = master.standing;
+    const words = data.panel;
+    const list = (label, lines, next) =>
+      lines.length > 0 && h('div', { class: `settlement-standing-perks${next ? ' settlement-standing-perks--next' : ''}` }, h('p', { class: 'settlement-standing-label', text: label }), h('ul', {}, lines.map((line) => h('li', { text: line }))));
+    openSheet(
+      h(
+        'div',
+        { class: `tale-master-sheet tale--${master.brotherhood.id}` },
+        h('h2', { class: 'sheet-title', text: `${master.name}, ${master.title}` }),
+        h('p', { class: 'sheet-text muted', text: master.description }),
+        row && list(t('Stopień {standing}:', { standing: row.standing.name }), row.perks.now, false),
+        row?.standing.next && list(say(words.next, { next: row.standing.next.name }), row.perks.next, true),
+        master.gifts.length > 0 &&
+          h(
+            'div',
+            { class: 'settlement-standing-perks' },
+            h('p', { class: 'settlement-standing-label', text: t('Dary mistrza:') }),
+            h('ul', {}, master.gifts.map((gift) => h('li', {}, h('strong', { text: gift.name }), ` ${gift.text}`))),
+          ),
+        h('p', { class: 'muted settlement-standings-how', text: words.how }),
+      ),
+    );
+  }
+
+  // A chapter read again from its broken seal: its words kept in the
+  // Księga Bractw.
+  function readChapter(master, index) {
+    const page = data.book.find((one) => one.master === master.id);
+    const chapter = page?.chapters[index];
+    if (chapter) showChapter(master, { ...chapter, index });
+  }
+
+  // „Złam pieczęć”: the chapter's reward, the seat drawn anew under the
+  // scene of the seal breaking and the chapter on its scroll.
+  async function breakSeal(master) {
     const chapter = master.chapter;
-    const head = h('h2', { class: 'section-title', text: t('Opowieść mistrza') });
-    if (!chapter) return h('section', { class: 'card brotherhoods-chapter' }, head, h('p', { class: 'muted', text: t('Opowieść skończona: wszystkie rozdziały są już w Księdze Bractw.') }));
-    const number = h('p', { class: 'brotherhoods-chapter-number', text: t('Rozdział {index} z {count}', { index: chapter.index + 1, count: master.chapters }) });
-    if (!chapter.scene)
-      return h(
-        'section',
-        { class: 'card brotherhoods-chapter' },
-        head,
-        number,
-        h('p', { class: 'brotherhoods-chapter-title', text: chapter.title }),
-        h('p', { class: 'muted', text: t('Ten rozdział otworzy się na stopniu {standing}.', { standing: chapter.standing?.name ?? '' }) }),
-      );
+    const answer = await call('POST', '/api/brotherhoods/chapter', { master: master.id });
+    if (answer.character) state.character = answer.character;
+    if (answer.brotherhoods) data = answer.brotherhoods;
+    if (!gone) render();
+    await showChapter(master, { id: answer.claimed.id ?? chapter.id, index: chapter.index, title: answer.claimed.title, scene: answer.claimed.scene }, { reward: answer.claimed });
+  }
+
+  // The master's tale (#504): its seven seals, and under them the chapter
+  // open now: its title, its trial with what it has counted and, once the
+  // trial is done, „Złam pieczęć”; before its standing, the standing it
+  // waits for; after the seventh, the tale told.
+  function taleCard(master) {
+    const chapter = master.chapter;
+    const now = chapter ? chapterState(master, chapter.index) : 'told';
+    const claim = () => {
+      const button = container.querySelector('.tale-break');
+      if (button) button.click();
+    };
+    const seals = taleSeals(master, { read: (index) => readChapter(master, index), claim });
+    const head = h('div', { class: 'tale-card-head' }, h('h2', { class: 'section-title', text: t('Opowieść') }), h('span', { class: 'muted tale-card-count', text: `${master.done} / ${master.chapters}` }));
+    if (now === 'told') return h('section', { class: 'card tale-card' }, head, seals, h('p', { class: 'muted tale-now-note', text: t('Opowieść skończona. Stuknij pieczęć, żeby przeczytać rozdział jeszcze raz.') }));
+    const title = h('p', { class: 'tale-now-title' }, h('span', { class: 'tale-now-number', text: t('Rozdział {index}', { index: chapter.index + 1 }) }), h('span', { text: chapter.title }));
+    if (now === 'locked') return h('section', { class: 'card tale-card' }, head, seals, h('div', { class: 'tale-now' }, title, h('p', { class: 'muted tale-now-note', text: t('Otworzy się na stopniu {standing}.', { standing: chapter.standing?.name ?? '' }) })));
     const trial = chapter.trial;
     const count = trial ? (trial.minutes ? Math.round(trial.count / 60) : trial.count) : 0;
     const progress = trial ? (trial.minutes ? Math.floor(Math.min(trial.progress, trial.count) / 60) : Math.min(trial.progress, trial.count)) : 0;
-    const reward = [t('+{points} pkt reputacji', { points: formatNumber(chapter.reputation) }), chapter.gift && t('dar: {name}', { name: chapter.gift.name })].filter(Boolean).join(', ');
     return h(
       'section',
-      { class: `card brotherhoods-chapter${chapter.ready ? ' brotherhoods-chapter--ready' : ''}` },
+      { class: `card tale-card${now === 'ready' ? ' tale-card--ready' : ''}` },
       head,
-      number,
-      h('p', { class: 'brotherhoods-chapter-title', text: chapter.title }),
-      h('blockquote', { class: 'brotherhoods-scene', text: chapter.scene }),
-      trial &&
-        h(
-          'div',
-          { class: 'brotherhoods-trial' },
-          h('p', { class: 'brotherhoods-trial-head' }, h('span', { class: 'brotherhoods-trial-label', text: t('Próba') }), h('span', { class: 'resident-relation-points', text: `${formatNumber(progress)} / ${formatNumber(count)}` })),
-          h('p', { class: 'brotherhoods-trial-text', text: trial.text }),
-          bar(progress, count, t('Próba: {text}', { text: trial.text })),
-        ),
-      h('p', { class: 'brotherhoods-reward' }, h('span', { class: 'muted', text: t('Nagroda:') }), ` ${reward}`),
-      chapter.gift && h('p', { class: 'muted brotherhoods-gift-text', text: chapter.gift.text }),
-      chapter.ready
-        ? h('button', {
-            type: 'button',
-            class: 'button button--world',
-            text: t('Odbierz'),
-            onClick: (event) =>
-              withButton(event.currentTarget, async () => {
-                const answer = await call('POST', '/api/brotherhoods/chapter', { master: master.id });
-                toast(t('{title}: +{points} pkt reputacji ({brotherhood}).', { title: answer.claimed.title, points: formatNumber(answer.claimed.reputation), brotherhood: answer.claimed.brotherhood }));
-                if (answer.character) state.character = answer.character;
-                await load();
-              }),
-          })
-        : h('p', { class: 'muted brotherhoods-trial-note', text: t('Próba liczy się sama z tego, co robisz w grze. Gdy będzie gotowa, przy siedzibie zaświeci kropka.') }),
+      seals,
+      h(
+        'div',
+        { class: 'tale-now' },
+        title,
+        trial && h('p', { class: 'tale-trial' }, h('span', { class: 'tale-trial-text', text: trial.text }), h('span', { class: 'tale-trial-count', text: `${formatNumber(progress)} / ${formatNumber(count)}` })),
+        trial && bar(progress, count, t('Próba: {text}', { text: trial.text })),
+        now === 'ready'
+          ? h('button', { type: 'button', class: 'button button--world tale-break', text: t('Złam pieczęć'), onClick: (event) => withButton(event.currentTarget, () => breakSeal(master)) })
+          : h('p', { class: 'muted tale-now-note', text: t('Za rozdział: +{points} pkt reputacji', { points: formatNumber(chapter.reputation) }) + (chapter.gift ? ` · ${t('dar: {name}', { name: chapter.gift.name })}` : '') }),
+      ),
     );
   }
 
-  // The brotherhood's standing: its reward waiting, what the standing gives
-  // and what the next adds, as in the Akceptacja Bractw.
-  function standingCard(master) {
-    const row = master.standing;
-    if (!row) return null;
-    const words = data.panel;
-    const list = (label, perks, muted) =>
-      perks.length > 0 &&
-      h('div', { class: `settlement-standing-perks${muted ? ' settlement-standing-perks--next' : ''}` }, h('p', { class: 'settlement-standing-label', text: label }), h('ul', {}, perks.map((perk) => h('li', { text: perk }))));
-    const goodsText = (goods) => goods.map((good) => `${good.name} ×${formatNumber(good.count)}`).join(', ');
-    return h(
-      'section',
-      { class: 'card brotherhoods-standing' },
-      h('h2', { class: 'section-title', text: t('Stopień: {standing}', { standing: row.standing.name }) }),
-      row.reward &&
-        h(
-          'div',
-          { class: 'settlement-standing-reward' },
-          h('p', { class: 'settlement-standing-label', text: say(words.reward, { standings: row.reward.standings.join(', ') }) }),
-          h('ul', {}, row.reward.goods.map((good) => h('li', { text: `${good.name} ×${formatNumber(good.count)}` }))),
-          h('button', {
-            type: 'button',
-            class: 'button button--world',
-            text: words.claim,
-            onClick: (event) =>
-              withButton(event.currentTarget, async () => {
-                const answer = await call('POST', '/api/settlement/brotherhoods/reward', { brotherhood: row.id });
-                toast(say(words.claimed, { list: goodsText(answer.reward.goods) }));
-                if (answer.character) state.character = answer.character;
-                await load();
-              }),
-          }),
-        ),
-      list(words.now, row.perks.now, false),
-      row.standing.next && list(say(words.next, { next: row.standing.next.name }), row.perks.next, true),
-      h('p', { class: 'muted settlement-standings-how', text: words.how }),
-    );
-  }
-
-  // The master's gifts held (1812), each with what it does.
-  const giftsCard = (master) =>
-    master.gifts.length > 0 &&
-    h(
-      'section',
-      { class: 'card brotherhoods-gifts' },
-      h('h2', { class: 'section-title', text: t('Dary mistrza') }),
-      h('ul', { class: 'brotherhoods-gift-list' }, master.gifts.map((gift) => h('li', {}, h('strong', { text: gift.name }), h('span', { class: 'muted', text: ` ${gift.text}` })))),
-    );
-
-  // The Kontrakty Kupców on the Kompania's seat: a trade's answer brings
-  // them anew (and the character, which call() takes).
-  const contractsPart = (master) =>
+  // The Kontrakty Kupców on the Kompania's seat: one link to their own
+  // view, with how many the character has.
+  const contractsLink = (master) =>
     master.brotherhood.id === MERCHANTS &&
     contracts &&
-    contractsCard(contracts, {
-      tab: contractsTab,
-      pick: (id) => {
-        contractsTab = id;
-        render();
-      },
-      apply: (answer) => {
-        if (answer.contracts) contracts = answer.contracts;
-        if (!gone) render();
-      },
-    });
+    h(
+      'a',
+      { class: 'card tale-contracts-link', href: `${GROUNDS}/${MERCHANTS}/kontrakty`, onClick: (event) => openView(event, `${GROUNDS}/${MERCHANTS}/kontrakty`, GROUNDS_KEY) },
+      h('span', { class: 'tale-contracts-art', 'aria-hidden': 'true' }, contractArt('buyout') ?? goldArt(32)),
+      h('span', { class: 'tale-contracts-text' }, h('strong', { text: t('Kontrakty Kupców') }), h('span', { class: 'muted', text: t('Masz {open} z {count}', { open: contracts.contracts.filter((one) => one.open).length, count: contracts.contracts.length }) })),
+      icon('chevron', { size: 20 }),
+    );
 
   function seatView(place, master) {
-    fill(container, placeHeading(place.name, master.brotherhood.name), masterCard(master), chapterCard(master), contractsPart(master), giftsCard(master), standingCard(master));
-  }
-
-  // The Krąg Bractw: the Księga Bractw, each master's chapters read.
-  function circleView(place) {
-    const pages = data.book;
     fill(
       container,
-      placeHeading(place.name, place.description),
-      pages.length === 0
-        ? systemPanel(t('Księga Bractw jest jeszcze pusta. Zapisze się w niej każdy rozdział, który usłyszysz od mistrzów.'))
-        : pages.map((page) =>
+      placeHeading(place.name, master.brotherhood.name),
+      h('div', { class: `tale-seat tale--${master.brotherhood.id}` }, heroCard(master), h('div', { class: 'tale-seat-side' }, taleCard(master), contractsLink(master))),
+    );
+  }
+
+  // The Kontrakty Kupców' own view, below the Kompania's seat: a trade's
+  // answer brings them anew (and the character, which call() takes).
+  function contractsView(place) {
+    fill(
+      container,
+      placeHeading(t('Kontrakty Kupców'), place.name, `${GROUNDS}/${MERCHANTS}`),
+      contractsCard(contracts, {
+        tab: contractsTab,
+        pick: (id) => {
+          contractsTab = id;
+          render();
+        },
+        apply: (answer) => {
+          if (answer.contracts) contracts = answer.contracts;
+          if (!gone) render();
+        },
+      }),
+    );
+  }
+
+  // The Krąg Bractw (#504, after 2627: „zbyt rozwlekłe”): its picture and
+  // each master's tale as its seals, a broken one opening its chapter.
+  function circleView(place) {
+    const art = brotherhoodPlaceArt(place.id);
+    fill(
+      container,
+      placeHeading(place.name),
+      h(
+        'section',
+        { class: 'card tale-book' },
+        art && h('div', { class: 'tale-book-art' }, art),
+        h(
+          'ul',
+          { class: 'tale-book-list' },
+          data.masters.map((master) =>
             h(
-              'section',
-              { class: 'card brotherhoods-book-page' },
-              h('h2', { class: 'section-title', text: page.name }),
-              h(
-                'ol',
-                { class: 'brotherhoods-book-list' },
-                page.chapters.map((chapter) => h('li', {}, h('p', { class: 'brotherhoods-chapter-title', text: chapter.title }), h('p', { class: 'muted brotherhoods-book-scene', text: chapter.scene }))),
-              ),
+              'li',
+              { class: `tale-book-row tale--${master.brotherhood.id}` },
+              h('span', { class: 'tale-book-bust', 'aria-hidden': 'true' }, residentBust(master.id)),
+              h('div', { class: 'tale-book-tale' }, h('p', { class: 'tale-book-name' }, h('strong', { text: master.name }), h('span', { class: 'muted', text: ` ${master.done} / ${master.chapters}` })), taleSeals(master, { read: (index) => readChapter(master, index), small: true })),
             ),
           ),
+        ),
+        data.masters.some((master) => master.done > 0) && h('p', { class: 'muted tale-book-hint', text: t('Stuknij złamaną pieczęć, żeby przeczytać rozdział.') }),
+      ),
     );
   }
 
@@ -527,6 +554,7 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
     if (!place) return gladeView();
     if (place.id === HUNTING_GROUND && !ground) return fill(container, placeHeading(place.name, place.description), h('p', { class: 'muted', text: t('Wczytywanie…') }));
     const master = masterOf(place);
+    if (master && subView === 'kontrakty' && place.id === MERCHANTS) return contracts ? contractsView(place) : fill(container, placeHeading(t('Kontrakty Kupców'), place.name, `${GROUNDS}/${MERCHANTS}`), h('p', { class: 'muted', text: t('Wczytywanie…') }));
     if (master) return seatView(place, master);
     if (place.id === 'circle') return circleView(place);
     return huntingGroundView(place);

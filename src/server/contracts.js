@@ -123,7 +123,7 @@ export function contractsView(player, stored, averages, now) {
   const perMaterial = exchangeParts(1, content());
   return {
     brotherhood: { points, standing: named(brotherhoodStandingOf(points, content()).index) },
-    contracts: contractsOf(content()).map((one) => ({ id: one.id, name: one.name, text: one.text, standing: named(one.standing), open: open(one.id) })),
+    contracts: contractsOf(content()).map((one) => ({ id: one.id, name: one.name, short: one.short ?? one.name, text: one.text, standing: named(one.standing), open: open(one.id) })),
     buyout: open('buyout') ? held.map((good) => ({ ...goodsView(good.kind, good.key, good.count), base: base(good), price: buyoutPrice(good, base(good), content()) })) : [],
     order: open('order') ? { days: averages.days, goods: orderGoods(averages) } : null,
     exchange: open('exchange')

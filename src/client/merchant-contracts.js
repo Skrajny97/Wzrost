@@ -15,22 +15,17 @@
 // The Kontrakt karawanowy works by itself, on the gold of every
 // exploration, so it has no tab.
 
-import { goldArt } from './art.js';
+import { contractArt, goldArt } from './art.js';
 import { h } from './dom.js';
 import { formatDecimal, formatNumber, saleGold } from './format.js';
 import { t } from './i18n.js';
 import { call, state } from './state.js';
-import { toast } from './ui.js';
+import { openSheet, toast } from './ui.js';
 import { goodsColor, goodsFacts, goodsMeta, stackArt } from './screens/market.js';
 import { buyPanel, goldPrice, shopTiles } from './shop-tiles.js';
 
-// The tabs of the contracts that trade, by the contract's id, their names
-// shown through t().
-const TABS = [
-  ['buyout', 'Skup'],
-  ['order', 'Zamówienie'],
-  ['exchange', 'Wymiana części'],
-];
+// The contracts that trade: their tiles show their trade under them.
+const TRADES = ['buyout', 'order', 'exchange'];
 
 // The most pieces one order brings (MOST in src/server/contracts.js).
 const MOST_ORDER = 9999;
@@ -42,26 +37,46 @@ const decimalPrice = (gold) => [goldArt(12), formatDecimal(gold)];
 const countBadge = (good) => good.count > 1 && h('span', { class: 'slot-level', text: formatNumber(good.count) });
 const tileKey = (good) => `${good.kind}:${good.key}`;
 
-// The four contracts, the open ones marked, the others with the standing
-// that opens them.
-const contractList = (view) =>
+// The four contracts as tiles (#504, after 2631: „Za bardzo rozwlekłe dużo
+// scrollowania”): each its picture and short name, the open ones in gold,
+// the others dim with the standing that opens them. The tiles
+// are the trade's tabs too: a tap on an open one that trades shows its
+// trade under them; a tap on the one shown, on the Karawana or on a closed
+// one tells what it does.
+const contractTiles = (view, shown, pick) =>
   h(
     'ul',
-    { class: 'contracts-list' },
+    { class: 'contracts-tiles' },
     view.contracts.map((one) =>
       h(
         'li',
-        { class: `contracts-item${one.open ? ' contracts-item--open' : ''}` },
+        {},
         h(
-          'p',
-          { class: 'contracts-item-head' },
-          h('strong', { class: 'contracts-item-name', text: one.name }),
-          h('span', { class: 'contracts-item-state', text: one.open ? t('Masz') : t('Od stopnia: {standing}', { standing: one.standing.name }) }),
+          'button',
+          {
+            type: 'button',
+            class: `contracts-tile${one.open ? ' contracts-tile--open' : ''}${shown === one.id ? ' contracts-tile--shown' : ''}`,
+            'data-guide': `contract-${one.id}`,
+            ...(one.open && TRADES.includes(one.id) && { 'aria-pressed': String(shown === one.id) }),
+            onClick: () => (one.open && shown !== one.id && TRADES.includes(one.id) ? pick(one.id) : contractSheet(one)),
+          },
+          h('span', { class: 'contracts-tile-art', 'aria-hidden': 'true' }, contractArt(one.id) ?? goldArt(32)),
+          h('span', { class: 'contracts-tile-name', text: one.short ?? one.name }),
+          !one.open && h('span', { class: 'contracts-tile-state', text: one.standing.name }),
         ),
-        h('p', { class: 'muted contracts-item-text', text: one.text }),
       ),
     ),
   );
+
+// What a contract does, in a sheet.
+function contractSheet(one) {
+  openSheet(
+    h('h2', { class: 'sheet-title', text: one.name }),
+    h('p', { class: 'sheet-text', text: one.text }),
+    h('p', { class: 'sheet-text muted', text: one.open ? t('Masz ten kontrakt na zawsze.') : t('Dostaniesz go na stopniu {standing} w Kompanii Kupców.', { standing: one.standing.name }) }),
+    h('p', { class: 'sheet-text muted', text: t('Handel na Kontraktach nie daje reputacji ani relacji.') }),
+  );
+}
 
 // The Skup tab: the character's materials and parts at the Kompania's
 // price, sold as many pieces as chosen, all at once with "wszystkie".
@@ -181,36 +196,18 @@ function exchange(view, apply) {
   ];
 }
 
-// The Kontrakty Kupców' card on the Kompania's seat: the contracts, then
-// the tabs of the open ones that trade. `tab` is the one open (the first
-// open one when it is not), `pick` opens another and `apply` takes what a
-// trade answers with.
+// The Kontrakty Kupców' card on the Kompania's seat: the contracts as
+// tiles, then the trade of the open one picked among them. `tab` is the one
+// shown (the first open one that trades when it is not), `pick` shows
+// another and `apply` takes what a trade answers with.
 export function contractsCard(view, { tab, pick, apply }) {
-  const trading = TABS.filter(([id]) => view.contracts.some((one) => one.id === id && one.open));
-  const shown = trading.some(([id]) => id === tab) ? tab : (trading[0]?.[0] ?? null);
+  const trading = TRADES.filter((id) => view.contracts.some((one) => one.id === id && one.open));
+  const shown = trading.includes(tab) ? tab : (trading[0] ?? null);
   const panes = { buyout: () => buyout(view, apply), order: () => order(view, apply), exchange: () => exchange(view, apply) };
   return h(
     'section',
     { class: 'card brotherhoods-contracts', 'data-guide': 'merchant-contracts' },
-    h('h2', { class: 'section-title', text: t('Kontrakty Kupców') }),
-    h('p', { class: 'muted', text: t('Kontrakt dostajesz razem ze stopniem w Kompanii Kupców i działa na zawsze. Handel na Kontraktach nie daje reputacji ani relacji.') }),
-    contractList(view),
-    trading.length > 0 &&
-      h(
-        'div',
-        { class: 'stack contracts-trade' },
-        h(
-          'div',
-          { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': t('Kontrakty Kupców') },
-          trading.map(([id, label]) =>
-            h(
-              'button',
-              { type: 'button', class: 'chat-tab', role: 'tab', 'data-guide': `contracts-tab-${id}`, 'aria-selected': String(shown === id), onClick: () => pick(id) },
-              h('span', { class: 'chat-tab-name', text: t(label) }),
-            ),
-          ),
-        ),
-        panes[shown](),
-      ),
+    contractTiles(view, shown, pick),
+    shown && h('div', { class: 'stack contracts-trade' }, panes[shown]()),
   );
 }

@@ -887,6 +887,18 @@
       ],
       "voice": "audio/narration/en/settlement-board-wanted.mp3"
     },
+    "brotherhoods-glade": {
+      "text": [
+        "Beyond the Crossroads lies the glade of the four Brotherhoods: the Herbalists, the Smiths, the Hunters and the Merchants. Their masters see what you do in the world. When a dot lights up at a seat, its master has a new chapter for you."
+      ],
+      "voice": "audio/narration/en/brotherhoods-glade.mp3"
+    },
+    "brotherhoods-hunting-ground": {
+      "text": [
+        "At the Hunting Ground you hunt a creature whose trophy you don't have yet. The hunt lasts an hour, and if you win, the trophy is yours."
+      ],
+      "voice": "audio/narration/en/brotherhoods-hunting-ground.mp3"
+    },
     "settlement-enchanter-affix": {
       "text": [
         "Wiedana enchants one affix of an item into another, and never fails. You pay in gold and creature materials."

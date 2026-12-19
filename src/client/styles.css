@@ -16854,62 +16854,101 @@ button.farm-plot {
   margin: 0;
 }
 
-.contracts-list {
+/* The four contracts as tiles (#504): a picture, the short name and „Masz”
+   or the standing that opens it; four in a row, the open ones in gold. */
+.contracts-tiles {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.contracts-item {
+/* On the narrowest phones the four in two rows, so „Zamówienie” fits whole. */
+@media (max-width: 359px) {
+  .contracts-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.contracts-tile {
   display: grid;
+  justify-items: center;
   align-content: start;
-  gap: 2px;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 8px 4px;
   border: 1px solid rgba(232, 220, 190, 0.14);
   border-radius: 6px;
   background: rgba(13, 17, 11, 0.35);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
 }
 
-.contracts-item--open {
+.contracts-tile--open {
   border-color: var(--gold);
+  background: linear-gradient(rgba(217, 180, 90, 0.14), rgba(13, 17, 11, 0.35));
 }
 
-/* On a computer the four contracts stand two by two. */
-:root[data-layout='desktop'] .contracts-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.contracts-tile-art {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
 }
 
-.contracts-item-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 10px;
-  margin: 0;
+.contracts-tile-art img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
 }
 
-.contracts-item-name {
-  min-width: 0;
+.contracts-tile:not(.contracts-tile--open) .contracts-tile-art {
+  filter: grayscale(0.8);
+  opacity: 0.6;
+}
+
+.contracts-tile-name {
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.contracts-tile-state {
+  max-width: 100%;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.contracts-item-state {
-  color: var(--text-muted);
-  font-family: var(--font-system);
-  font-size: 12px;
-}
-
-.contracts-item--open .contracts-item-state {
+.contracts-tile--open .contracts-tile-state {
   color: var(--gold);
 }
 
-.contracts-item-text {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.4;
+/* The open contract whose trade is shown under the tiles. */
+.contracts-tile--shown {
+  border-width: 2px;
+  padding: 7px 3px;
+  background: linear-gradient(rgba(217, 180, 90, 0.32), rgba(217, 180, 90, 0.08));
+  box-shadow: 0 0 10px rgba(217, 180, 90, 0.35);
+}
+
+:root[data-layout='desktop'] .contracts-tile-art,
+:root[data-layout='desktop'] .contracts-tile-art img {
+  width: 48px;
+  height: 48px;
+}
+
+:root[data-layout='desktop'] .contracts-tile-name {
+  font-size: 15px;
 }
 
 .contracts-trade {
@@ -16920,12 +16959,6 @@ button.farm-plot {
   margin: 0;
 }
 
-/* On the narrowest phones the third tab goes under the others instead of
-   hiding past the card's edge. */
-.contracts-trade .chat-tabs {
-  flex-wrap: wrap;
-  overflow-x: visible;
-}
 
 /* The Łowisko (#366, 2249 B): its picture beside how the hunt goes, then the
    creatures by the places of their hunts as the Bestiariusz's rows (.danger-
@@ -17035,6 +17068,946 @@ button.farm-plot {
 .brotherhoods-hunt-potions {
   display: grid;
   gap: 6px;
+}
+
+/* The masters' tales drawn (#504, after the mock-ups 2625–2631: „Opowieści
+   muszą być jakoś graficznie reprezentowane i to najlepiej jakąś animacją
+   efektowną bardzo”, „zbyt rozległe te ekrany za dużo napisów”;
+   brotherhood-tale.js). Each brotherhood's colour: its wax, its glow. */
+.tale--herbalists {
+  --tale: #7fb85a;
+  --tale-deep: #2f5a24;
+  --tale-light: #cfe9a8;
+}
+
+.tale--smiths {
+  --tale: #d4664b;
+  --tale-deep: #6a1e14;
+  --tale-light: #f2b29d;
+}
+
+.tale--hunters {
+  --tale: #c48a52;
+  --tale-deep: #5a3a1e;
+  --tale-light: #ecc79a;
+}
+
+.tale--merchants {
+  --tale: #5b8fd0;
+  --tale-deep: #1f3a66;
+  --tale-light: #b9d3f2;
+}
+
+/* A master's seat: the master's card and the tale under it; on a computer
+   side by side. */
+.tale-seat {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+
+.tale-seat-side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+:root[data-layout='desktop'] .tale-seat {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+/* The master: the bust (a tap opens who the master is), the name, the
+   standing with its bar and the two buttons. */
+.tale-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  border-color: color-mix(in srgb, var(--tale) 45%, var(--line));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tale) 12%, var(--surface)), var(--surface) 60%);
+}
+
+.tale-hero-bust {
+  display: block;
+  width: 96px;
+  height: 128px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tale) 60%, transparent);
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tale) 35%, transparent), transparent 70%), var(--bg-deep);
+  cursor: pointer;
+}
+
+.tale-hero-bust img {
+  display: block;
+  width: 96px;
+  height: 128px;
+  image-rendering: pixelated;
+}
+
+.tale-hero-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tale-hero-text p {
+  margin: 0;
+}
+
+.tale-hero-name {
+  font-family: var(--font-world);
+  font-size: 22px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.tale-hero-title {
+  font-size: 13px;
+}
+
+.tale-hero-standing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  font-size: 14px;
+}
+
+.tale-hero-standing .muted {
+  font-variant-numeric: tabular-nums;
+}
+
+.tale-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.tale-hero-actions .button {
+  flex: 1 1 auto;
+}
+
+/* On a computer the master stands tall over the words, twice the size. */
+:root[data-layout='desktop'] .tale-hero {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+
+:root[data-layout='desktop'] .tale-hero-bust,
+:root[data-layout='desktop'] .tale-hero-bust img {
+  width: 192px;
+  height: 256px;
+}
+
+:root[data-layout='desktop'] .tale-hero-text {
+  width: 100%;
+}
+
+/* The tale: its seven seals on a cord, the chapter open now under them. */
+.tale-card {
+  display: grid;
+  gap: 10px;
+}
+
+.tale-card--ready {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(217, 180, 90, 0.35), 0 0 18px rgba(217, 180, 90, 0.18);
+}
+
+.tale-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tale-card-head .section-title {
+  margin: 0;
+}
+
+.tale-card-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.tale-seals {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The cord the seals hang on. */
+.tale-seals::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  left: 6%;
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--tale-deep) 70%, var(--bark-line));
+}
+
+.tale-seal {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.tale-seal-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(44px, 100%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+button.tale-seal-face {
+  cursor: pointer;
+}
+
+.tale-seal-face img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* A seal while its picture is not there: a disc of wax in the colour. */
+.tale-seal-disc {
+  display: block;
+  width: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--tale-light), var(--tale) 45%, var(--tale-deep));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* A broken seal: its two halves pulled a little apart. */
+.tale-seal-broken {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.tale-seal-half {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.tale-seal-half--left {
+  clip-path: polygon(0 0, 54% 0, 44% 50%, 56% 100%, 0 100%);
+  transform: translate(-2px, 1px) rotate(-8deg);
+}
+
+.tale-seal-half--right {
+  clip-path: polygon(54% 0, 100% 0, 100% 100%, 56% 100%, 44% 50%);
+  transform: translate(2px, 1px) rotate(8deg);
+}
+
+.tale-seal--read .tale-seal-face {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+.tale-seal--current .tale-seal-face {
+  animation: tale-glow 2.4s ease-in-out infinite;
+}
+
+.tale-seal--ready .tale-seal-face {
+  animation: tale-glow-strong 1.6s ease-in-out infinite;
+}
+
+.tale-seal--locked .tale-seal-face,
+.tale-seal--ahead .tale-seal-face {
+  filter: grayscale(0.7) brightness(0.7);
+  opacity: 0.55;
+}
+
+/* The sparks round a seal whose trial is done. */
+.tale-seal-sparks i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--champion-gold);
+  box-shadow: 0 0 4px #fff3c4;
+  animation: tale-twinkle 1.4s ease-in-out infinite;
+}
+
+.tale-seal-sparks i:nth-child(1) {
+  top: 2px;
+  left: 4px;
+}
+
+.tale-seal-sparks i:nth-child(2) {
+  top: 30%;
+  right: 0;
+  animation-delay: 0.45s;
+}
+
+.tale-seal-sparks i:nth-child(3) {
+  bottom: 2px;
+  left: 30%;
+  animation-delay: 0.9s;
+}
+
+.tale-seals--small {
+  max-width: 280px;
+}
+
+.tale-seals--small .tale-seal-face {
+  width: min(28px, 100%);
+}
+
+/* The chapter open now: its number and title, the trial with its count and
+   bar, and „Złam pieczęć” or what the chapter gives. */
+.tale-now {
+  display: grid;
+  gap: 6px;
+}
+
+.tale-now p {
+  margin: 0;
+}
+
+.tale-now-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-family: var(--font-world);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.tale-now-number {
+  font-family: var(--font-system);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tale-light);
+}
+
+.tale-trial {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.tale-trial-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.tale-now-note {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.tale-break {
+  width: 100%;
+  animation: tale-pulse 1.8s ease-in-out infinite;
+}
+
+.tale-hero-reward {
+  animation: tale-pulse 1.8s ease-in-out infinite;
+}
+
+/* The Kontrakty Kupców as one line on the Kompania's seat. */
+.tale-contracts-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tale-contracts-art img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.tale-contracts-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* The Krąg Bractw: its picture and each master's tale in a row. */
+.tale-book {
+  display: grid;
+  gap: 12px;
+}
+
+.tale-book-art {
+  display: flex;
+  justify-content: center;
+}
+
+.tale-book-art img {
+  display: block;
+  width: 100%;
+  max-width: 256px;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.tale-book-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-layout='desktop'] .tale-book-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tale-book-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--tale) 35%, var(--line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tale) 7%, var(--surface));
+}
+
+/* The master's face in a round frame: the bust at its own size, its face
+   in the circle. */
+.tale-book-bust {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 2px solid var(--tale);
+  border-radius: 50%;
+  background: var(--bg-deep);
+}
+
+.tale-book-bust img {
+  position: absolute;
+  top: -12px;
+  left: -24px;
+  width: 96px;
+  height: 128px;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.tale-book-tale {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tale-book-name {
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.tale-book-hint {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* A chapter on its scroll, over the page. With a claim, first the seal: it
+   drops in, trembles, cracks and bursts in a flash and sparks; then the
+   scroll unrolls, the title, the picture and the sentences come in one
+   after the other and the reward last (--d0: when the words begin). The
+   base styles are the end: .tale-show--done (a tap, the time, or the
+   game's animations off) stops every animation there. */
+.tale-show {
+  --d0: 0.45s;
+  --lines: 3;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--tale) 30%, transparent), transparent 55%), rgba(6, 8, 5, 0.9);
+  animation: tale-fade 0.3s ease-out both;
+}
+
+.tale-show--claim {
+  --d0: 2.3s;
+}
+
+.tale-show-rays {
+  position: absolute;
+  inset: -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 240, 200, 0.1) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 55%);
+  mask-image: radial-gradient(circle, #000 18%, transparent 55%);
+  opacity: 0.3;
+  pointer-events: none;
+  animation: evo-spin 40s linear infinite, tale-rays 1.6s ease-out both;
+}
+
+.tale-show-seal {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  z-index: 0;
+  width: 120px;
+  height: 120px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: tale-seal-drop 0.6s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2) both, tale-shake 0.7s 0.75s linear both;
+}
+
+.tale-show-seal-half {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.tale-show-seal-half img,
+.tale-show-seal-half .tale-seal-disc {
+  width: 120px;
+  height: 120px;
+  image-rendering: pixelated;
+}
+
+.tale-show-seal-half--left {
+  clip-path: polygon(0 0, 54% 0, 44% 50%, 56% 100%, 0 100%);
+  animation: tale-half-left 0.7s 1.45s ease-in both;
+}
+
+.tale-show-seal-half--right {
+  clip-path: polygon(54% 0, 100% 0, 100% 100%, 56% 100%, 44% 50%);
+  animation: tale-half-right 0.7s 1.45s ease-in both;
+}
+
+.tale-show-crack {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  left: calc(50% - 1px);
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(#fffbe8, var(--champion-gold));
+  box-shadow: 0 0 8px #fff3c4;
+  transform-origin: 50% 0;
+  animation: tale-crack 0.5s 0.95s ease-out both, tale-fade-out 0.3s 1.45s both;
+}
+
+.tale-show-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 250, 230, 0.95), rgba(255, 230, 160, 0.4) 30%, transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+  animation: tale-flash 0.7s 1.4s ease-out both;
+}
+
+.tale-show-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.tale-show-spark {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--champion-gold);
+  box-shadow: 0 0 6px #fff7d0;
+  opacity: 0;
+  animation: tale-spark 0.9s 1.45s ease-out both;
+}
+
+.tale-show-scroll {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(100%, 420px);
+  max-height: 100%;
+  animation: tale-unroll 0.9s calc(var(--d0) - 0.75s) ease-out both;
+}
+
+.tale-show-rod {
+  position: relative;
+  height: 16px;
+  margin: 0 -6px;
+  border-radius: 8px;
+  background: linear-gradient(#7a5532, #4a2f19 60%, #2e1c0e);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.tale-show-rod::before,
+.tale-show-rod::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  width: 12px;
+  height: 22px;
+  border-radius: 4px;
+  background: radial-gradient(circle at 40% 35%, #fff1b8, var(--gold) 45%, #7a5a1c);
+}
+
+.tale-show-rod::before {
+  left: -4px;
+}
+
+.tale-show-rod::after {
+  right: -4px;
+}
+
+/* On a computer's wide screen the scroll a little wider. */
+@media (min-width: 1200px) {
+  .tale-show-scroll {
+    width: min(100%, 480px);
+  }
+}
+
+@media (min-width: 1700px) {
+  .tale-show-scroll {
+    width: min(100%, 560px);
+  }
+}
+
+.tale-show-scroll--art {
+  border-style: solid;
+  border-width: 30px 36px;
+  border-color: transparent;
+  border-image: url('/art/brotherhoods-tale/tale-scroll.png') 15 18 fill / 30px 36px stretch;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+
+.tale-show-scroll--art .tale-show-rod {
+  visibility: hidden;
+  height: 0;
+}
+
+.tale-show-scroll--art .tale-show-paper {
+  margin: -10px -2px;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  image-rendering: auto;
+}
+
+.tale-show-paper {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+  border-right: 1px solid rgba(90, 60, 20, 0.45);
+  border-left: 1px solid rgba(90, 60, 20, 0.45);
+  background: linear-gradient(90deg, rgba(120, 80, 30, 0.18), transparent 8%, transparent 92%, rgba(120, 80, 30, 0.18)), linear-gradient(#f0e1b9, #e3cb97);
+  color: #3b2a17;
+  overscroll-behavior: contain;
+}
+
+.tale-show-paper > * {
+  margin: 0;
+}
+
+.tale-show-number {
+  font-family: var(--font-system);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--tale-deep) 85%, #3b2a17);
+  animation: tale-line 0.5s var(--d0) ease-out both;
+}
+
+.tale-show-title {
+  font-family: var(--font-world);
+  font-size: 24px;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  color: #2a1c0e;
+  animation: tale-line 0.5s var(--d0) ease-out both;
+}
+
+.tale-show-picture {
+  display: flex;
+  justify-content: center;
+  animation: tale-line 0.6s calc(var(--d0) + 0.15s) ease-out both;
+}
+
+.tale-show-picture img {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  border: 2px solid rgba(90, 60, 20, 0.5);
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.tale-show-story {
+  font-family: var(--font-world);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.tale-show-line {
+  display: inline;
+  animation: tale-line 0.5s calc(var(--d0) + 0.35s + var(--line) * 0.3s) ease-out both;
+}
+
+.tale-show-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tale-show-reward {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--tale-deep);
+  color: #fff8e6;
+  font-family: var(--font-system);
+  font-size: 14px;
+  animation: tale-pop 0.5s calc(var(--d0) + 0.5s + var(--lines) * 0.3s) ease-out both;
+}
+
+.tale-show-reward--gift {
+  background: #7a5a1c;
+  animation-delay: calc(var(--d0) + 0.65s + var(--lines) * 0.3s);
+}
+
+/* The last to come in, after the rewards (brotherhood-tale.js waits for it
+   before it counts the scene as done). */
+.tale-show-close {
+  justify-self: center;
+  min-width: 140px;
+  animation: tale-line 0.4s calc(var(--d0) + 0.9s + var(--lines) * 0.3s) ease-out both;
+}
+
+/* While it still unrolls the paper does not scroll (a tap ends the scene). */
+.tale-show:not(.tale-show--done) .tale-show-paper {
+  overflow: hidden;
+}
+
+.tale-show--done,
+.tale-show--done * {
+  animation: none !important;
+}
+
+.tale-show--done .tale-show-seal,
+.tale-show--done .tale-show-flash,
+.tale-show--done .tale-show-sparks {
+  display: none;
+}
+
+@keyframes tale-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--tale) 60%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 7px var(--tale));
+  }
+}
+
+@keyframes tale-glow-strong {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px var(--gold));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 10px var(--champion-gold));
+    transform: scale(1.08);
+  }
+}
+
+@keyframes tale-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tale-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 180, 90, 0);
+  }
+  50% {
+    box-shadow: 0 0 12px 2px rgba(217, 180, 90, 0.45);
+  }
+}
+
+@keyframes tale-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tale-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tale-rays {
+  from {
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+
+@keyframes tale-seal-drop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 140px)) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes tale-shake {
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+  20% {
+    transform: translate(calc(-50% - 3px), -50%) rotate(-3deg);
+  }
+  40% {
+    transform: translate(calc(-50% + 3px), -50%) rotate(3deg);
+  }
+  60% {
+    transform: translate(calc(-50% - 4px), calc(-50% + 1px)) rotate(-4deg);
+  }
+  80% {
+    transform: translate(calc(-50% + 4px), calc(-50% - 1px)) rotate(4deg);
+  }
+}
+
+@keyframes tale-crack {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes tale-half-left {
+  to {
+    opacity: 0;
+    transform: translate(-130px, 70px) rotate(-40deg);
+  }
+}
+
+@keyframes tale-half-right {
+  to {
+    opacity: 0;
+    transform: translate(130px, 70px) rotate(40deg);
+  }
+}
+
+@keyframes tale-flash {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tale-spark {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.3);
+  }
+}
+
+@keyframes tale-unroll {
+  from {
+    grid-template-rows: auto 0fr auto;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    grid-template-rows: auto 1fr auto;
+    opacity: 1;
+  }
+}
+
+@keyframes tale-line {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes tale-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 /* The board's page: its title, the Akceptacja Bractw and the board, 16 apart

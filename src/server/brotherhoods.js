@@ -94,6 +94,7 @@ export function brotherhoodsView(player, stored) {
         done: tale.done,
         chapters: master.chapters.length,
         chapter: chapter && {
+          id: chapter.id,
           index: tale.index,
           title: chapter.title,
           scene: tale.opened ? chapter.story : null,
@@ -117,7 +118,7 @@ export function brotherhoodsView(player, stored) {
       .map((page) => ({
         master: page.master.id,
         name: page.master.name,
-        chapters: page.chapters.map((one) => ({ title: one.title, scene: one.story })),
+        chapters: page.chapters.map((one) => ({ id: one.id, title: one.title, scene: one.story })),
         meetings: page.meetings.map(({ title, text, choice, outcome }) => ({ title, text, choice, outcome })),
       })),
   };
@@ -162,6 +163,7 @@ export async function claimBrotherhoodChapter(context) {
   return json({
     claimed: {
       master: claimed.master.name,
+      id: claimed.chapter.id,
       title: claimed.chapter.title,
       scene: claimed.chapter.story,
       reputation: claimed.reputation,

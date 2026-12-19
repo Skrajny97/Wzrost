@@ -851,6 +851,8 @@
     "src/client/screens/trade.js",
     "src/client/screens/settlement.js",
     "src/client/screens/brotherhoods.js",
+    "src/client/brotherhood-tale.js",
+    "src/client/merchant-contracts.js",
     "src/client/screens/market.js",
     "src/client/tannery.js",
     "src/client/resident-gifts.js",

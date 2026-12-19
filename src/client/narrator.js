@@ -210,6 +210,9 @@ const settlementHere = (hash, read) => onSettlement(hash) && settlementTour(hash
 // the camp's Kwatery once they stand.
 const placesDue = (read) => Boolean(state.character.settlementOpen) && read.has('settlement-ending') && noChapterWaits(read);
 // A place's screen, also at one of its tabs (the Karczma's, settlement.js).
+// Whether the Bractwa module is on (its glade in the content, as
+// screens/brotherhoods.js's worldOn).
+const gladeOn = () => Boolean(state.content?.brotherhoodsGlade);
 const onPlace = (placeId) => (hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placesDue(read);
 const onQuarters = (hash, read) =>
   hash === '#/oboz/quarters' && placesDue(read) && (state.character.camp.buildings.find((building) => building.id === 'quarters')?.level ?? 0) > 0;
@@ -583,8 +586,10 @@ const BEATS = {
   'settlement-welcome': { when: settlementDue },
   'settlement-lead': { place: '.nav-item[href="#/osada"]', when: (hash, read) => settlementTour(hash, read) && !hash.startsWith('#/osada') },
   'settlement-board': { place: mark('osada-board'), when: settlementHere },
-  // At the Akceptacja Bractw over the board, where the standings are.
-  'settlement-brotherhoods': { place: mark('osada-standings'), when: settlementHere },
+  // At the Akceptacja Bractw over the board, where the standings are; with
+  // the Bractwa module the standings are in the seats of the Teren Bractw
+  // instead, told on its first visit.
+  'settlement-brotherhoods': { place: mark('osada-standings'), when: (hash, read) => settlementHere(hash, read) && !gladeOn() },
   'settlement-ending': {
     place: ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'].map((id) => mark(`osada-${id}`)).join(', '),
     whole: true,
@@ -598,6 +603,10 @@ const BEATS = {
   'settlement-tavern-quarters': { place: mark('tavern-quarters'), tab: mark('tavern-tab-companions'), when: onPlace('tavern') },
   // The Tablica zleceń's Poszukiwani (644).
   'settlement-board-wanted': { place: mark('board-wanted'), tab: mark('board-tab-wanted'), when: onPlace('board') },
+  // The Teren Bractw and its Łowisko (#366, 2619–2622), each on its first
+  // visit after the Osada's tour, where the Bractwa module is on.
+  'brotherhoods-glade': { when: (hash, read) => gladeOn() && hash === '#/bractwa' && placesDue(read) },
+  'brotherhoods-hunting-ground': { when: (hash, read) => gladeOn() && hash === '#/bractwa/hunting-ground' && placesDue(read) },
   'settlement-enchanter-affix': { place: mark('enchanter-services'), when: onPlace('enchanter') },
   'settlement-enchanter-element': { place: mark('enchanter-services'), when: onPlace('enchanter') },
   'settlement-enchanter-relation': { place: mark('resident-card'), when: onPlace('enchanter') },
