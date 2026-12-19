@@ -1,0 +1,27 @@
+{
+  "id": "companion-cleric-female-saint",
+  "tool": "pixellab generate-image-v2",
+  "description": "the older woman of the reference pictures: the same face, drawn clearly in profile with one eye plainly visible under the brow, the same light fair skin on the face and the hands, not dark and not tanned, the same greying hair, the same bright golden halo behind her head, the same solid ring of gold with a thick dark gold outline, the same radiant white robe with a wide gold sash and gold embroidery at the hem, the same flowing cream and gold mantle, the same soft warm glow around her, brown boots, no staff, the near arm hanging down freely at her side, both hands empty and loosely closed, holding nothing, the whole body seen exactly from the side in strict profile like the mannequin and like the rider picture, the face in profile with only one eye visible, the chest and the front of the robe not turned towards the viewer, facing and walking to the right, upright mid-step in the pose of the grey mannequin with a straight back, not hunched, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/riders/cleric-female-saint.png",
+      "usage": "the same person seen exactly from the side in profile: the face in profile, hair, headwear, clothes, colours and drawing style; walking on foot, not sitting, no horse and no reins, the hands empty"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-female-saint.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the staff in the hands"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08102188838852777
+  },
+  "images": 4
+}

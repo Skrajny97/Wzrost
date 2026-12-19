@@ -1,0 +1,27 @@
+{
+  "id": "companion-mage-male-frost-monarch",
+  "tool": "pixellab generate-image-v2",
+  "description": "the man mage of the reference pictures: the same face, drawn clearly in profile with one eye plainly visible under the brow, the same long ginger hair tied in a top knot and the same short ginger beard, the same tall crown of jagged ice crystals, the same full armour of pale blue ice crystals over a deep blue royal robe with silver frost embroidery, the same long cape of frost-white fur, brown boots, no staff, the near arm hanging down freely at his side, both hands empty and loosely closed, holding nothing, the whole body seen exactly from the side in strict profile like the mannequin and like the rider picture, the face in profile with only one eye visible, the chest and the front of the robe not turned towards the viewer, facing and walking to the right, upright mid-step in the pose of the grey mannequin with a straight back, not hunched, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/riders/mage-male-frost-monarch.png",
+      "usage": "the same person seen exactly from the side in profile: the face in profile, hair, headwear, clothes, colours and drawing style; walking on foot, not sitting, no horse and no reins, the hands empty"
+    },
+    {
+      "path": "art/references/companions/forms/mage-male-frost-monarch.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the staff in the hands"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08154153198666043
+  },
+  "images": 4
+}
