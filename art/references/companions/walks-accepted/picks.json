@@ -1,95 +1,354 @@
 {
-  "archer-male-hunter": {
-    "draft": "companion-archer-male-hunter-20261218T1849-885233307",
-    "run": 50364453988,
-    "version": "2",
-    "review": 2278
-  },
-  "archer-male-sniper": {
-    "draft": "companion-archer-male-sniper-20261218T0055-1153676808",
-    "run": 50196672580,
-    "handFix": "face (2220, the author: blurred): the start frame's head, the hood and the face down to the chin, put into every frame where the frame's own hood sits (offsets dx 0/-1, dy -2..+1), the frame's old head cleared above the shoulders",
-    "version": "1",
-    "review": 2277
-  },
-  "archer-male-storm-archer": {
-    "draft": "companion-archer-male-storm-archer-20261218T0055-1234619442",
-    "run": 50196672580,
-    "handFix": "frames 3 and 7: grey strip cut off at the coat edge (x 75 and further, rows 61-69)",
-    "version": "1",
-    "review": 2221
-  },
-  "cleric-male-healer": {
-    "draft": "companion-cleric-male-healer-20261218T0055-1874436411",
-    "run": 50196672580,
-    "version": "1",
-    "review": 2224
-  },
-  "cleric-male-inquisitor": {
-    "draft": "companion-cleric-male-inquisitor-20261218T0055-1118035937",
-    "run": 50196672580,
-    "version": "1",
-    "review": 2225
-  },
-  "cleric-male-priest": {
-    "draft": "companion-cleric-male-priest-20261218T0055-1174411442",
-    "run": 50196672580,
-    "version": "1",
-    "review": 2226
-  },
-  "mage-male-arcanist": {
-    "draft": "companion-mage-male-arcanist-20261218T0055-1124245359",
-    "run": 50196672580,
-    "version": "1",
-    "review": 2223
-  },
-  "mage-male-elementalist": {
-    "draft": "companion-mage-male-elementalist-20261218T0055-299179256",
-    "run": 50196672580,
-    "version": "2",
-    "review": 2222
-  },
-  "mage-male-ice-lord": {
-    "draft": "companion-mage-male-ice-lord-20261218T1849-554452798",
-    "run": 50364453988,
-    "version": "2",
-    "review": 2279
-  },
-  "shadow-male-assassin": {
-    "draft": "companion-shadow-male-assassin-20261218T1849-1792965081",
-    "run": 50364453988,
-    "version": "1",
-    "review": 2280
-  },
-  "shadow-male-night-dancer": {
-    "draft": "companion-shadow-male-night-dancer-20261218T0055-801209537",
-    "run": 50196672580,
-    "version": "2",
-    "review": 2228
-  },
-  "shadow-male-poisoner": {
-    "draft": "companion-shadow-male-poisoner-20261218T0055-312492072",
-    "run": 50196672580,
-    "version": "2",
-    "review": 2227
-  },
-  "warrior-male-barbarian": {
-    "draft": "companion-warrior-male-barbarian-20261218T0055-1869008364",
-    "run": 50196672580,
-    "version": "2",
-    "review": 2217
-  },
-  "warrior-male-gladiator": {
-    "draft": "companion-warrior-male-gladiator-20261218T0055-1384389029",
-    "run": 50196672580,
-    "handFix": "frame 2: grey pixels (47, 60) and (47, 62) removed",
-    "version": "1",
-    "review": 2218
-  },
-  "warrior-male-guardian": {
-    "draft": "companion-warrior-male-guardian-20261218T0055-1349111843",
-    "run": 50196672580,
-    "version": "1",
-    "review": 2219
-  }
+ "archer-female-hunter": {
+  "draft": "companion-archer-female-hunter-20261219T0819-134493283",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2641
+ },
+ "archer-female-marksman": {
+  "draft": "companion-archer-female-marksman-20261219T0819-1595098560",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2645
+ },
+ "archer-female-master-hunter": {
+  "draft": "companion-archer-female-master-hunter-20261219T0826-1246131014",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2647
+ },
+ "archer-female-sniper": {
+  "draft": "companion-archer-female-sniper-20261219T0819-1212772071",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2642
+ },
+ "archer-female-storm-archer": {
+  "draft": "companion-archer-female-storm-archer-20261219T0819-1746298259",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2643
+ },
+ "archer-female-thunder-lord": {
+  "draft": "companion-archer-female-thunder-lord-20261219T0819-380437226",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2649
+ },
+ "archer-male-hunter": {
+  "draft": "companion-archer-male-hunter-20261218T1849-885233307",
+  "run": 50364453988,
+  "version": "2",
+  "review": 2278
+ },
+ "archer-male-marksman": {
+  "draft": "companion-archer-male-marksman-20261219T0819-2104581099",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2644
+ },
+ "archer-male-master-hunter": {
+  "draft": "companion-archer-male-master-hunter-20261219T0859-1022755910",
+  "run": 50468113535,
+  "version": "1",
+  "review": 2646
+ },
+ "archer-male-sniper": {
+  "draft": "companion-archer-male-sniper-20261218T0055-1153676808",
+  "run": 50196672580,
+  "handFix": "face (2220, the author: blurred): the start frame's head, the hood and the face down to the chin, put into every frame where the frame's own hood sits (offsets dx 0/-1, dy -2..+1), the frame's old head cleared above the shoulders",
+  "version": "1",
+  "review": 2277
+ },
+ "archer-male-storm-archer": {
+  "draft": "companion-archer-male-storm-archer-20261218T0055-1234619442",
+  "run": 50196672580,
+  "handFix": "frames 3 and 7: grey strip cut off at the coat edge (x 75 and further, rows 61-69)",
+  "version": "1",
+  "review": 2221
+ },
+ "archer-male-thunder-lord": {
+  "draft": "companion-archer-male-thunder-lord-20261219T0819-284291931",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2648
+ },
+ "cleric-female-grand-inquisitor": {
+  "draft": "companion-cleric-female-grand-inquisitor-20261219T0819-31200626",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2662
+ },
+ "cleric-female-high-priest": {
+  "draft": "companion-cleric-female-high-priest-20261219T0819-37574326",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2664
+ },
+ "cleric-female-inquisitor": {
+  "draft": "companion-cleric-female-inquisitor-20261219T0819-670589777",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2659
+ },
+ "cleric-female-miracle-worker": {
+  "draft": "companion-cleric-female-miracle-worker-20261219T0819-1866403201",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2666
+ },
+ "cleric-female-priest": {
+  "draft": "companion-cleric-female-priest-20261219T0819-64737331",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2660
+ },
+ "cleric-male-grand-inquisitor": {
+  "draft": "companion-cleric-male-grand-inquisitor-20261219T0819-376342529",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2661
+ },
+ "cleric-male-healer": {
+  "draft": "companion-cleric-male-healer-20261218T0055-1874436411",
+  "run": 50196672580,
+  "version": "1",
+  "review": 2224
+ },
+ "cleric-male-high-priest": {
+  "draft": "companion-cleric-male-high-priest-20261219T0819-1087645876",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2663
+ },
+ "cleric-male-inquisitor": {
+  "draft": "companion-cleric-male-inquisitor-20261218T0055-1118035937",
+  "run": 50196672580,
+  "version": "1",
+  "review": 2225
+ },
+ "cleric-male-miracle-worker": {
+  "draft": "companion-cleric-male-miracle-worker-20261219T0819-1780980941",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2665
+ },
+ "cleric-male-priest": {
+  "draft": "companion-cleric-male-priest-20261218T0055-1174411442",
+  "run": 50196672580,
+  "version": "1",
+  "review": 2226
+ },
+ "mage-female-arcanist": {
+  "draft": "companion-mage-female-arcanist-20261219T0819-153895708",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2650,
+  "handFix": "star marks on the robe that showed only in some frames painted out with the robe colour around them (tools stars4)"
+ },
+ "mage-female-archmage": {
+  "draft": "companion-mage-female-archmage-20261219T0819-889939134",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2654
+ },
+ "mage-female-druid": {
+  "draft": "companion-mage-female-druid-20261219T0819-876431330",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2656
+ },
+ "mage-female-elementalist": {
+  "draft": "companion-mage-female-elementalist-20261219T0819-160711588",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2651
+ },
+ "mage-female-ice-lord": {
+  "draft": "companion-mage-female-ice-lord-20261219T0819-1091227593",
+  "run": 50464290896,
+  "version": "1",
+  "review": 2652
+ },
+ "mage-female-winter-lord": {
+  "draft": "companion-mage-female-winter-lord-20261219T0819-282166952",
+  "run": 50464290896,
+  "version": "2",
+  "review": 2658
+ },
+ "mage-male-arcanist": {
+  "draft": "companion-mage-male-arcanist-20261218T0055-1124245359",
+  "run": 50196672580,
+  "version": "1",
+  "review": 2223
+ },
+ "mage-male-archmage": {
+  "draft": "companion-mage-male-archmage-20261219T0826-853202480",
+  "run": 50464733547,
+  "version": "2",
+  "review": 2653
+ },
+ "mage-male-druid": {
+  "draft": "companion-mage-male-druid-20261219T0826-416986387",
+  "run": 50464733547,
+  "version": "2",
+  "review": 2655
+ },
+ "mage-male-elementalist": {
+  "draft": "companion-mage-male-elementalist-20261218T0055-299179256",
+  "run": 50196672580,
+  "version": "2",
+  "review": 2222
+ },
+ "mage-male-ice-lord": {
+  "draft": "companion-mage-male-ice-lord-20261218T1849-554452798",
+  "run": 50364453988,
+  "version": "2",
+  "review": 2279
+ },
+ "mage-male-winter-lord": {
+  "draft": "companion-mage-male-winter-lord-20261219T0826-337149467",
+  "run": 50464733547,
+  "version": "2",
+  "review": 2657
+ },
+ "shadow-female-assassin": {
+  "draft": "companion-shadow-female-assassin-20261219T0826-338954262",
+  "run": 50464733547,
+  "version": "2",
+  "review": 2667
+ },
+ "shadow-female-kingslayer": {
+  "draft": "companion-shadow-female-kingslayer-20261219T0826-1364386601",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2671
+ },
+ "shadow-female-necromancer": {
+  "draft": "companion-shadow-female-necromancer-20261219T0826-1026635532",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2673
+ },
+ "shadow-female-night-dancer": {
+  "draft": "companion-shadow-female-night-dancer-20261219T0826-1001864472",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2668
+ },
+ "shadow-female-poisoner": {
+  "draft": "companion-shadow-female-poisoner-20261219T0826-75682018",
+  "run": 50464733547,
+  "version": "2",
+  "review": 2669
+ },
+ "shadow-male-assassin": {
+  "draft": "companion-shadow-male-assassin-20261218T1849-1792965081",
+  "run": 50364453988,
+  "version": "1",
+  "review": 2280
+ },
+ "shadow-male-kingslayer": {
+  "draft": "companion-shadow-male-kingslayer-20261219T0826-312359472",
+  "run": 50464733547,
+  "version": "2",
+  "review": 2670
+ },
+ "shadow-male-necromancer": {
+  "draft": "companion-shadow-male-necromancer-20261219T0826-593313603",
+  "run": 50464733547,
+  "version": "2",
+  "review": 2672
+ },
+ "shadow-male-night-dancer": {
+  "draft": "companion-shadow-male-night-dancer-20261218T0055-801209537",
+  "run": 50196672580,
+  "version": "2",
+  "review": 2228
+ },
+ "shadow-male-phantom": {
+  "draft": "companion-shadow-male-phantom-20261219T0826-991435112",
+  "run": 50464733547,
+  "version": "2",
+  "review": 2674
+ },
+ "shadow-male-poisoner": {
+  "draft": "companion-shadow-male-poisoner-20261218T0055-312492072",
+  "run": 50196672580,
+  "version": "2",
+  "review": 2227
+ },
+ "warrior-female-arena-champion": {
+  "draft": "companion-warrior-female-arena-champion-20261219T0826-1070544575",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2636
+ },
+ "warrior-female-barbarian": {
+  "draft": "companion-warrior-female-barbarian-20261219T0826-1267538502",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2632
+ },
+ "warrior-female-bastion": {
+  "draft": "companion-warrior-female-bastion-20261219T0826-2124920111",
+  "run": 50464733547,
+  "version": "2",
+  "review": 2638
+ },
+ "warrior-female-berserker": {
+  "draft": "companion-warrior-female-berserker-20261219T0826-1885409895",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2640
+ },
+ "warrior-female-gladiator": {
+  "draft": "companion-warrior-female-gladiator-20261219T0826-1574329881",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2633
+ },
+ "warrior-female-guardian": {
+  "draft": "companion-warrior-female-guardian-20261219T0826-2018786145",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2634
+ },
+ "warrior-male-arena-champion": {
+  "draft": "companion-warrior-male-arena-champion-20261219T0826-120473629",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2635
+ },
+ "warrior-male-barbarian": {
+  "draft": "companion-warrior-male-barbarian-20261218T0055-1869008364",
+  "run": 50196672580,
+  "version": "2",
+  "review": 2217
+ },
+ "warrior-male-bastion": {
+  "draft": "companion-warrior-male-bastion-20261219T0826-1784113318",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2637
+ },
+ "warrior-male-berserker": {
+  "draft": "companion-warrior-male-berserker-20261219T0826-364675658",
+  "run": 50464733547,
+  "version": "1",
+  "review": 2639
+ },
+ "warrior-male-gladiator": {
+  "draft": "companion-warrior-male-gladiator-20261218T0055-1384389029",
+  "run": 50196672580,
+  "handFix": "frame 2: grey pixels (47, 60) and (47, 62) removed",
+  "version": "1",
+  "review": 2218
+ },
+ "warrior-male-guardian": {
+  "draft": "companion-warrior-male-guardian-20261218T0055-1349111843",
+  "run": 50196672580,
+  "version": "1",
+  "review": 2219
+ }
 }
