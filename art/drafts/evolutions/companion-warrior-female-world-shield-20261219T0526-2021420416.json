@@ -1,0 +1,23 @@
+{
+  "id": "companion-warrior-female-world-shield",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman warrior, strong and broad-shouldered, short messy copper-red hair, pale skin, grey eyes, now the shield of the world: a huge golden ring of light behind her, ornate golden plate armour, a long green cloak, golden sparks around her, the face bare, holding a big round golden shield with a green tree of life and a golden war hammer, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/warrior-female.png",
+      "usage": "the same person as in this figure: the same face, age, hair, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/warrior-male-world-shield.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit, worn by a woman; not this man's face, hair, beard or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0806449903647105
+  },
+  "images": 4
+}

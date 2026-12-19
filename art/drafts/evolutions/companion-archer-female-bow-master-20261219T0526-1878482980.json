@@ -1,0 +1,23 @@
+{
+  "id": "companion-archer-female-bow-master",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman archer, long black hair in a braid, olive skin, now a bow master: an elegant black and silver armour with silver filigree, one large silver pauldron shaped like a spread hawk wing, a long dark green cloak lined with silver, a silver headband with a green gem, a quiver of silver-fletched arrows on the back, holding a tall elegant recurve bow of black wood with silver tips and a glowing pale green bowstring, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/archer-female.png",
+      "usage": "the same person as in this figure: the same face, age, hair, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/archer-male-bow-master.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit, worn by a woman; not this man's face, hair, beard or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08048980858590868
+  },
+  "images": 4
+}

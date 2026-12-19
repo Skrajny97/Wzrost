@@ -1,0 +1,23 @@
+{
+  "id": "companion-cleric-female-heaven-avenger",
+  "tool": "pixellab generate-image-v2",
+  "description": "older woman, grey hair under a white headscarf, a kind wrinkled face, now an avenger of heaven: a ring of golden holy fire behind her head, polished white and silver plate armour, a red tabard with a golden sun, a long white cape, holding a huge two-handed golden sword wreathed in golden fire, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/cleric-female.png",
+      "usage": "the same person as in this figure: the same face, age, hair, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-male-heaven-avenger.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit, worn by a woman; not this man's face, hair, beard or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041588213708666
+  },
+  "images": 4
+}
