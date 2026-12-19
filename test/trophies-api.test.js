@@ -26,7 +26,12 @@ for (const on of [true, false]) {
       await call('POST', '/api/character', { cookie, body: { name: 'Trofeistka', classId: 'warrior', appearance: 'female' } });
       // Far stronger than the place the Sala prób opens next, so that the
       // trial is won.
-      await set(`level = 200, class_level = 30, tutorial = NULL, met = '["wolf"]', gold = 100000, points = ?`, JSON.stringify({ strength: 500, endurance: 500, dexterity: 200 }));
+      await set(`level = 200, class_level = 30, tutorial = NULL, met = '["wolf"]', gold = 100000, points = ?`, JSON.stringify({ strength: 500, vitality: 500, endurance: 500, dexterity: 200 }));
+      // And at its full HP, so that the trial is won whatever the draw: with
+      // no Witalność and the 540 HP of a new character the elite once won
+      // (the deploy of 0.8.23).
+      const { maxHp } = (await call('GET', '/api/character', { cookie })).data.character;
+      await set('hp = ?, hp_at = ?', maxHp, Date.now());
     });
 
     // Each test for the game with the module, or for the game without it.
