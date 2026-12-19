@@ -1,0 +1,260 @@
+{
+ "archer-female-hunter": {
+  "stage": 1,
+  "draft": "rider-companion-archer-female-hunter-20261218T2244-1517572785",
+  "draftVersion": 1,
+  "accepted": "2366, version 1 (19.12.2026)"
+ },
+ "archer-female-marksman": {
+  "stage": 2,
+  "draft": "rider-companion-archer-female-marksman-20261218T2308-1050374958",
+  "draftVersion": 1,
+  "accepted": "2409, version 1 (19.12.2026)"
+ },
+ "archer-female-master-hunter": {
+  "stage": 2,
+  "draft": "rider-companion-archer-female-master-hunter-20261218T2308-1391377571",
+  "draftVersion": 3,
+  "accepted": "2411, version 2 (19.12.2026)"
+ },
+ "archer-female-sniper": {
+  "stage": 1,
+  "draft": "rider-companion-archer-female-sniper-20261218T2244-1696247487",
+  "draftVersion": 3,
+  "accepted": "2364, version 2 (19.12.2026)"
+ },
+ "archer-female-storm-archer": {
+  "stage": 1,
+  "draft": "rider-companion-archer-female-storm-archer-20261218T2244-497033917",
+  "draftVersion": 1,
+  "accepted": "2365, version 1 (19.12.2026)"
+ },
+ "archer-female-thunder-lord": {
+  "stage": 2,
+  "draft": "rider-companion-archer-female-thunder-lord-20261218T2308-1934526049",
+  "draftVersion": 1,
+  "accepted": "2410, version 1 (19.12.2026)"
+ },
+ "archer-male-marksman": {
+  "stage": 2,
+  "draft": "rider-companion-archer-male-marksman-20261218T2244-1270194915",
+  "draftVersion": 1,
+  "accepted": "2379, version 1 (19.12.2026)"
+ },
+ "archer-male-master-hunter": {
+  "stage": 2,
+  "draft": "rider-companion-archer-male-master-hunter-20261218T2244-1931320810",
+  "draftVersion": 1,
+  "accepted": "2381, version 1 (19.12.2026)"
+ },
+ "archer-male-thunder-lord": {
+  "stage": 2,
+  "draft": "rider-companion-archer-male-thunder-lord-20261218T2244-1539381030",
+  "draftVersion": 3,
+  "accepted": "2380, version 2 (19.12.2026)"
+ },
+ "cleric-female-grand-inquisitor": {
+  "stage": 2,
+  "draft": "rider-companion-cleric-female-grand-inquisitor-20261218T2308-1495284552",
+  "draftVersion": 2,
+  "accepted": "2416, version 2 (19.12.2026)"
+ },
+ "cleric-female-high-priest": {
+  "stage": 2,
+  "draft": "rider-companion-cleric-female-high-priest-20261218T2308-1702576592",
+  "draftVersion": 2,
+  "accepted": "2417, version 2 (19.12.2026)"
+ },
+ "cleric-female-inquisitor": {
+  "stage": 1,
+  "draft": "rider-companion-cleric-female-inquisitor-20261218T2244-1762702327",
+  "draftVersion": 1,
+  "accepted": "2371, version 1 (19.12.2026)"
+ },
+ "cleric-female-miracle-worker": {
+  "stage": 2,
+  "draft": "rider-companion-cleric-female-miracle-worker-20261218T2308-1514426505",
+  "draftVersion": 2,
+  "accepted": "2415, version 2 (19.12.2026)"
+ },
+ "cleric-female-priest": {
+  "stage": 1,
+  "draft": "rider-companion-cleric-female-priest-20261218T2244-847272903",
+  "draftVersion": 2,
+  "accepted": "2372, version 1 (19.12.2026)"
+ },
+ "cleric-male-grand-inquisitor": {
+  "stage": 2,
+  "draft": "rider-companion-cleric-male-grand-inquisitor-20261218T2244-956149921",
+  "draftVersion": 2,
+  "accepted": "2386, version 2 (19.12.2026)"
+ },
+ "cleric-male-high-priest": {
+  "stage": 2,
+  "draft": "rider-companion-cleric-male-high-priest-20261218T2244-562633230",
+  "draftVersion": 1,
+  "accepted": "2387, version 1 (19.12.2026)"
+ },
+ "cleric-male-miracle-worker": {
+  "stage": 2,
+  "draft": "rider-companion-cleric-male-miracle-worker-20261218T2244-1465083621",
+  "draftVersion": 1,
+  "accepted": "2385, version 1 (19.12.2026)"
+ },
+ "mage-female-arcanist": {
+  "stage": 1,
+  "draft": "rider-companion-mage-female-arcanist-20261218T2244-1276736227",
+  "draftVersion": 1,
+  "accepted": "2369, version 1 (19.12.2026)"
+ },
+ "mage-female-archmage": {
+  "stage": 2,
+  "draft": "rider-companion-mage-female-archmage-20261218T2308-1991990923",
+  "draftVersion": 2,
+  "accepted": "2412, version 1 (19.12.2026)"
+ },
+ "mage-female-druid": {
+  "stage": 2,
+  "draft": "rider-companion-mage-female-druid-20261218T2308-394182755",
+  "draftVersion": 1,
+  "accepted": "2414, version 1 (19.12.2026)"
+ },
+ "mage-female-elementalist": {
+  "stage": 1,
+  "draft": "rider-companion-mage-female-elementalist-20261218T2244-201245460",
+  "draftVersion": 1,
+  "accepted": "2367, version 1 (19.12.2026)"
+ },
+ "mage-female-ice-lord": {
+  "stage": 1,
+  "draft": "rider-companion-mage-female-ice-lord-20261218T2244-1628218243",
+  "draftVersion": 1,
+  "accepted": "2368, version 1 (19.12.2026)"
+ },
+ "mage-female-winter-lord": {
+  "stage": 2,
+  "draft": "rider-companion-mage-female-winter-lord-20261218T2308-2043074971",
+  "draftVersion": 3,
+  "accepted": "2413, version 2 (19.12.2026)"
+ },
+ "mage-male-archmage": {
+  "stage": 2,
+  "draft": "rider-companion-mage-male-archmage-20261218T2244-1815716868",
+  "draftVersion": 3,
+  "accepted": "2382, version 2 (19.12.2026)"
+ },
+ "mage-male-druid": {
+  "stage": 2,
+  "draft": "rider-companion-mage-male-druid-20261218T2244-1759685750",
+  "draftVersion": 1,
+  "accepted": "2384, version 1 (19.12.2026)"
+ },
+ "mage-male-winter-lord": {
+  "stage": 2,
+  "draft": "rider-companion-mage-male-winter-lord-20261218T2244-1363370930",
+  "draftVersion": 1,
+  "accepted": "2383, version 1 (19.12.2026)"
+ },
+ "shadow-female-assassin": {
+  "stage": 1,
+  "draft": "rider-companion-shadow-female-assassin-20261218T2244-1711528708",
+  "draftVersion": 2,
+  "accepted": "2373, version 2 (19.12.2026)"
+ },
+ "shadow-female-kingslayer": {
+  "stage": 2,
+  "draft": "rider-companion-shadow-female-kingslayer-20261218T2308-105642222",
+  "draftVersion": 3,
+  "accepted": "2418, version 2 (19.12.2026)"
+ },
+ "shadow-female-necromancer": {
+  "stage": 2,
+  "draft": "rider-companion-shadow-female-necromancer-20261218T2308-1561864851",
+  "draftVersion": 2,
+  "accepted": "2419, version 1 (19.12.2026)"
+ },
+ "shadow-female-night-dancer": {
+  "stage": 1,
+  "draft": "rider-companion-shadow-female-night-dancer-20261218T2244-1495172849",
+  "draftVersion": 1,
+  "accepted": "2375, version 1 (19.12.2026)"
+ },
+ "shadow-female-poisoner": {
+  "stage": 1,
+  "draft": "rider-companion-shadow-female-poisoner-20261218T2244-1633373477",
+  "draftVersion": 3,
+  "accepted": "2374, version 2 (19.12.2026)"
+ },
+ "shadow-male-kingslayer": {
+  "stage": 2,
+  "draft": "rider-companion-shadow-male-kingslayer-20261218T2244-1028884934",
+  "draftVersion": 1,
+  "accepted": "2388, version 1 (19.12.2026)"
+ },
+ "shadow-male-necromancer": {
+  "stage": 2,
+  "draft": "rider-companion-shadow-male-necromancer-20261218T2244-1140421861",
+  "draftVersion": 1,
+  "accepted": "2389, version 1 (19.12.2026)"
+ },
+ "shadow-male-phantom": {
+  "stage": 2,
+  "draft": "rider-companion-shadow-male-phantom-20261218T2244-1608829226",
+  "draftVersion": 2,
+  "accepted": "2390, version 2 (19.12.2026)"
+ },
+ "warrior-female-arena-champion": {
+  "stage": 2,
+  "draft": "rider-companion-warrior-female-arena-champion-20261218T2308-773934718",
+  "draftVersion": 1,
+  "accepted": "2407, version 1 (19.12.2026)"
+ },
+ "warrior-female-barbarian": {
+  "stage": 1,
+  "draft": "rider-companion-warrior-female-barbarian-20261218T2244-1454787561",
+  "draftVersion": 1,
+  "accepted": "2361, version 1 (19.12.2026)"
+ },
+ "warrior-female-bastion": {
+  "stage": 2,
+  "draft": "rider-companion-warrior-female-bastion-20261218T2308-1873635411",
+  "draftVersion": 1,
+  "accepted": "2408, version 1 (19.12.2026)"
+ },
+ "warrior-female-berserker": {
+  "stage": 2,
+  "draft": "rider-companion-warrior-female-berserker-20261218T2308-413644480",
+  "draftVersion": 3,
+  "accepted": "2406, version 2 (19.12.2026)"
+ },
+ "warrior-female-gladiator": {
+  "stage": 1,
+  "draft": "rider-companion-warrior-female-gladiator-20261218T2244-705528813",
+  "draftVersion": 1,
+  "accepted": "2362, version 1 (19.12.2026)"
+ },
+ "warrior-female-guardian": {
+  "stage": 1,
+  "draft": "rider-companion-warrior-female-guardian-20261218T2244-2023187929",
+  "draftVersion": 2,
+  "accepted": "2363, version 2 (19.12.2026)"
+ },
+ "warrior-male-arena-champion": {
+  "stage": 2,
+  "draft": "rider-companion-warrior-male-arena-champion-20261218T2244-814883785",
+  "draftVersion": 1,
+  "accepted": "2377, version 1 (19.12.2026)"
+ },
+ "warrior-male-bastion": {
+  "stage": 2,
+  "draft": "rider-companion-warrior-male-bastion-20261218T2244-878343732",
+  "draftVersion": 1,
+  "accepted": "2378, version 1 (19.12.2026)"
+ },
+ "warrior-male-berserker": {
+  "stage": 2,
+  "draft": "rider-companion-warrior-male-berserker-20261218T2244-766065021",
+  "draftVersion": 2,
+  "accepted": "2376, version 2 (19.12.2026)"
+ }
+}

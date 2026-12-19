@@ -4,6 +4,16 @@
   "source": "companion-archer-female-hunter-20261218T2157-179033441-0.png",
   "accepted": "2321, version 1 (18.12.2026)"
  },
+ "archer-female-marksman": {
+  "stage": 2,
+  "source": "companion-archer-female-marksman-20261218T2300-298180485-2.png",
+  "accepted": "2394, version 2 (19.12.2026)"
+ },
+ "archer-female-master-hunter": {
+  "stage": 2,
+  "source": "companion-archer-female-master-hunter-20261218T2300-838733859-0.png",
+  "accepted": "2396, version 1 (19.12.2026)"
+ },
  "archer-female-sniper": {
   "stage": 1,
   "source": "companion-archer-female-sniper-20261218T2157-696014485-3.png",
@@ -13,6 +23,11 @@
   "stage": 1,
   "source": "companion-archer-female-storm-archer-20261218T2157-1472804759-0.png",
   "accepted": "2320, version 1 (18.12.2026)"
+ },
+ "archer-female-thunder-lord": {
+  "stage": 2,
+  "source": "companion-archer-female-thunder-lord-20261218T2300-2127368567-3.png",
+  "accepted": "2395, version 2 (19.12.2026)"
  },
  "archer-male-hunter": {
   "stage": 1,
@@ -44,15 +59,30 @@
   "source": "companion-archer-male-thunder-lord-20261218T2223-296287099-0.png",
   "accepted": "2350, version 1 (18.12.2026)"
  },
+ "cleric-female-grand-inquisitor": {
+  "stage": 2,
+  "source": "companion-cleric-female-grand-inquisitor-20261218T2300-410941915-0.png",
+  "accepted": "2401, version 1 (19.12.2026)"
+ },
  "cleric-female-healer": {
   "stage": 1,
   "source": "companion-cleric-female-healer-20261218T2157-2121221042-0.png",
   "accepted": "2325, version 1 (18.12.2026)"
  },
+ "cleric-female-high-priest": {
+  "stage": 2,
+  "source": "companion-cleric-female-high-priest-20261218T2300-835328307-3.png",
+  "accepted": "2402, version 2 (19.12.2026)"
+ },
  "cleric-female-inquisitor": {
   "stage": 1,
   "source": "companion-cleric-female-inquisitor-20261218T2157-1470467503-1.png",
   "accepted": "2326, version 2 (18.12.2026)"
+ },
+ "cleric-female-miracle-worker": {
+  "stage": 2,
+  "source": "companion-cleric-female-miracle-worker-20261218T2300-1232037884-3.png",
+  "accepted": "2400, version 2 (19.12.2026)"
  },
  "cleric-female-priest": {
   "stage": 1,
@@ -94,6 +124,16 @@
   "source": "companion-mage-female-arcanist-20261218T2157-1266092632-1.png",
   "accepted": "2324, version 1 (18.12.2026)"
  },
+ "mage-female-archmage": {
+  "stage": 2,
+  "source": "companion-mage-female-archmage-20261218T2300-767511549-3.png",
+  "accepted": "2397, version 2 (19.12.2026)"
+ },
+ "mage-female-druid": {
+  "stage": 2,
+  "source": "companion-mage-female-druid-20261218T2300-517379070-1.png",
+  "accepted": "2399, version 2 (19.12.2026)"
+ },
  "mage-female-elementalist": {
   "stage": 1,
   "source": "companion-mage-female-elementalist-20261218T2157-1644101108-2.png",
@@ -103,6 +143,11 @@
   "stage": 1,
   "source": "companion-mage-female-ice-lord-20261218T2157-1869866528-0.png",
   "accepted": "2323, version 1 (18.12.2026)"
+ },
+ "mage-female-winter-lord": {
+  "stage": 2,
+  "source": "companion-mage-female-winter-lord-20261218T2300-1830394-0.png",
+  "accepted": "2398, version 1 (19.12.2026)"
  },
  "mage-male-arcanist": {
   "stage": 1,
@@ -134,10 +179,30 @@
   "source": "companion-mage-male-winter-lord-20261218T2223-1123424477-0.png",
   "accepted": "2353, version 1 (18.12.2026)"
  },
+ "shadow-female-assassin": {
+  "stage": 1,
+  "source": "companion-shadow-female-assassin-20261218T2157-1825317556-1.png",
+  "accepted": "2330, version 1 (19.12.2026)"
+ },
+ "shadow-female-kingslayer": {
+  "stage": 2,
+  "source": "companion-shadow-female-kingslayer-20261218T2300-1891682309-2.png",
+  "accepted": "2403, version 2 (19.12.2026)"
+ },
+ "shadow-female-necromancer": {
+  "stage": 2,
+  "source": "companion-shadow-female-necromancer-20261218T2300-677810206-0.png",
+  "accepted": "2404, version 1 (19.12.2026)"
+ },
  "shadow-female-night-dancer": {
   "stage": 1,
   "source": "companion-shadow-female-night-dancer-20261218T2157-1666563120-1.png",
   "accepted": "2329, version 2 (18.12.2026)"
+ },
+ "shadow-female-phantom": {
+  "stage": 2,
+  "source": "companion-shadow-female-phantom-20261218T2300-338370804-1.png",
+  "accepted": "2405, version 1 (19.12.2026)"
  },
  "shadow-female-poisoner": {
   "stage": 1,
@@ -174,10 +239,25 @@
   "source": "companion-shadow-male-poisoner-20261215T2254-1491962107-0.png",
   "accepted": "earlier (stage-1 male busts)"
  },
+ "warrior-female-arena-champion": {
+  "stage": 2,
+  "source": "companion-warrior-female-arena-champion-20261218T2300-2108390608-2.png",
+  "accepted": "2392, version 2 (19.12.2026)"
+ },
  "warrior-female-barbarian": {
   "stage": 1,
   "source": "companion-warrior-female-barbarian-20261218T2157-1734429782-2.png",
   "accepted": "2316, version 2 (18.12.2026)"
+ },
+ "warrior-female-bastion": {
+  "stage": 2,
+  "source": "companion-warrior-female-bastion-20261218T2300-1437686780-2.png",
+  "accepted": "2393, version 2 (19.12.2026)"
+ },
+ "warrior-female-berserker": {
+  "stage": 2,
+  "source": "companion-warrior-female-berserker-20261218T2300-1423070517-3.png",
+  "accepted": "2391, version 2 (19.12.2026)"
  },
  "warrior-female-gladiator": {
   "stage": 1,
