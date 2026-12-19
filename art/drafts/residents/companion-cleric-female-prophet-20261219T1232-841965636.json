@@ -1,0 +1,23 @@
+{
+  "id": "companion-cleric-female-prophet",
+  "tool": "pixellab generate-image-v2",
+  "description": "a dignified middle-aged slavic woman healer for hire, a serene wise gaze, warm brown eyes, greying chestnut hair, no kerchief, now a prophetess, nothing like a priest or bishop: no mitre and no hat, a deep hood of white linen over her head, the face bare under it, a thin white blindfold over her eyes embroidered with one golden open eye, a huge radiant golden sun disc of light floating behind her head like a halo, long loose sleeveless robes of white and pale sky-blue that flutter around her, small golden sparks of prophecy rising around her, the whole headdress inside the picture, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, her shoulders fill the whole bottom of the picture from the left edge to the right edge, the head and body turned to the right in three-quarter view like the first reference portrait, looking to the right, not straight at the viewer, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/cleric-female.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, skin tone and build; dress her in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-female-prophet.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as she wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08053557687335544
+  },
+  "images": 4
+}

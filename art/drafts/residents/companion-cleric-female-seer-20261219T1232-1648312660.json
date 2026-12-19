@@ -1,0 +1,23 @@
+{
+  "id": "companion-cleric-female-seer",
+  "tool": "pixellab generate-image-v2",
+  "description": "a dignified middle-aged slavic woman healer for hire, a serene wise gaze, warm brown eyes, greying chestnut hair, no kerchief, now a seeress of the stars, nothing like a priest: a tall pointed hood of the night sky over her head, deep midnight blue with tiny glowing silver stars, a third eye glowing pale blue on her forehead, a long midnight blue robe with glowing silver constellations, a great cloak of the starry night sky spreading wide behind her, a ring of small glowing stars and moons circling around her body, no book anywhere in the picture, nothing in front of her face, the whole face clearly visible, the whole headdress inside the picture, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, her shoulders fill the whole bottom of the picture from the left edge to the right edge, the head and body turned to the right in three-quarter view like the first reference portrait, looking to the right, not straight at the viewer, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/cleric-female.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, skin tone and build; dress her in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-female-seer.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as she wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0806837494638231
+  },
+  "images": 4
+}
