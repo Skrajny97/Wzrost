@@ -3601,6 +3601,11 @@ Po Ogniku (2688) przejrzałem obrazki pozostałych stworów. Siedem miało pod s
 2. **Kierunek.** Przyjęte wersje Dzika i Popielicy patrzyły w lewo, więc są odbite w poziomie i stoją w grze jak dotąd, przodem w prawo.
 3. **Pliki:** `src/client/art/monsters/` (boar, dormouse, imp, marmot, nightingale-robber, owl, water-spider), 48 × 48 jak dotąd. Szkice na gałęzi `art-drafts` w `art/drafts/monsters/`: `boar-20261219T1153-954321521-0.png`, `dormouse-20261219T1153-324656768-0.png`, `imp-20261219T1153-735295953-0.png`, `marmot-20261219T1153-705679945-0.png`, `nightingale-robber-20261219T1153-1479162551-0.png`, `owl-20261219T1153-1375994128-0.png`, `water-spider-20261219T1153-1148765380-0.png`.
 
+## Oprawiony kamień: w nawiasie to, co dodaje kamień (#518, 19.12.2026, od 0.8.28)
+
+- Gracz zaproponował, a autor przekazał („mądre zgłoszenie … najlepiej pokazywać ile dodaje oprawianie a nie sumę”): karta przedmiotu z oprawionym kamieniem pokazuje każdą wartość bez kamienia, a obok w nawiasie, w kolorze kamienia, tylko to, co kamień dodaje: „Witalność: +163 (+41)” zamiast „+163 (+204)”, „Obrażenia: 58–90 (+6–9)”, a gdy oba końce rosną o tyle samo, „Obrażenia: 9–14 (+1)”. Zmienia to zasadę 906 B, w której nawias pokazywał wartość z kamieniem.
+- Pomoc kamienia mówi teraz: „Liczby w nawiasie, w kolorze kamienia, pokazują, ile dodaje kamień.” (po angielsku „The numbers in brackets, in the stone's colour, show what the stone adds.”). Krótkie listy i porównania dalej liczą wartości z kamieniem.
+
 ## Wymiana jak Plecak (#417, 2296–2297, 18.12.2026, od 0.8.20)
 
 Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę między postaciami zrobić”. Makiety na stronie ocen (2296–2297).
@@ -3657,11 +3662,6 @@ Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę międ
 - Uwagi autora do 2839, 2843, 2846, 2847, 2849, 2850, 2852 i 2855: z chodu i z jeźdźca usunąć aureole, kręgi, aury, pioruny i unoszące się dodatki („usunąć wszystkie dodatki i artefakty, zostawić samą postać także z jeźdźca”). Tę samą zasadę stosuję od razu do form z kolejnych partii (Prorok, Serafina, Gromowładny). Portrety i popiersia zostają bez zmian. Wyjątek: półksiężyc i gwiazda Pana Gwiazd zostają, bo autor przyjął je w chodzie 2840, a Pani Gwiazd ma je tak samo.
 - U 9 przyjętych jeźdźców (Święta, Archanioł, Prorok, Serafina, Demiurg, Król Ciemności, Miecz Niebios, Gromowładny, Wszechwidząca) usunąłem te dodatki ręcznie, więc twarz i strój zostają te same; zapis zmian w `art/references/companions/riders/picks.json` (pole `edited`). Jeźdźca Córki Peruna PixelLab rysuje od nowa z portretu i popiersia, bo złote koło zlewa się z jej złotą zbroją. Klatki startowe chodów tych form PixelLab rysuje od nowa, z poprawionym jeźdźcem jako wzorem i z poleceniem bez aureoli i dodatków; u Licza także z wyraźnym okiem.
 - Kolejne formy (kolejka 18): Prorokini, Miecz Niebios (kobieta), Serafin, Lodowa Bogini i Mroczna Księżniczka mają w jeźdźcu aureolę, aurę, latające odłamki albo dym. Ich jeźdźców poprawiam ręcznie tak samo, a polecenia klatek startowych są bez tych dodatków. Serafin i Lodowa Bogini dostali już czyste klatki startowe (u Lodowej Bogini dwa latające odłamki lodu usunięte ręcznie), Prorokini i Miecz Niebios (kobieta) rysuje PixelLab od nowa. Słoneczna korona Czempionki Bogów zostaje, bo autor przyjął ją u Czempiona Bogów (2834). Archanielica na koniu (2878) jest bez aureoli od razu.
-
-## Oprawiony kamień: w nawiasie to, co dodaje kamień (#518, 19.12.2026)
-
-- Gracz zaproponował, a autor przekazał („mądre zgłoszenie … najlepiej pokazywać ile dodaje oprawianie a nie sumę”): karta przedmiotu z oprawionym kamieniem pokazuje każdą wartość bez kamienia, a obok w nawiasie, w kolorze kamienia, tylko to, co kamień dodaje: „Witalność: +163 (+41)” zamiast „+163 (+204)”, „Obrażenia: 58–90 (+6–9)”, a gdy oba końce rosną o tyle samo, „Obrażenia: 9–14 (+1)”. Zmienia to zasadę 906 B, w której nawias pokazywał wartość z kamieniem.
-- Pomoc kamienia mówi teraz: „Liczby w nawiasie, w kolorze kamienia, pokazują, ile dodaje kamień.” (po angielsku „The numbers in brackets, in the stone's colour, show what the stone adds.”). Krótkie listy i porównania dalej liczą wartości z kamieniem.
 
 ## Rdzeń: rzadkość i ulepszenie Artefaktu w gnieździe (#510, 19.12.2026, od 0.8.25)
 
