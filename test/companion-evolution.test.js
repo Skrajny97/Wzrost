@@ -14,8 +14,11 @@ import {
   companionClassName,
   companionCombatant,
   companionForm,
+  companionFormId,
+  combatantView,
   companionSkillLevel,
   companionSkills,
+  evolutionArt,
   trackerMaterials,
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
@@ -95,6 +98,42 @@ describe('companion evolution (896 A)', () => {
     // The form's growth from the level after 50 makes it no weaker than its class would be.
     const asClass = companionCombatant(cleric(49), {}, content);
     assert.ok(unit.maxHp >= asClass.maxHp);
+  });
+
+  // Its look is its form's (#371): the client shows the bust, figure, walk
+  // and ride drawn for the form it has, by the form's id.
+  test('its form’s id goes with it for its look, at its character’s levels, and none before the first evolution', () => {
+    assert.equal(companionFormId(cleric(1), { level: 49, classLevel: 49 }, content), null);
+    assert.equal(companionFormId(cleric(1), { level: 60, classLevel: 50 }, content), 'healer');
+    assert.equal(companionFormId(cleric(1), { level: 120, classLevel: 100 }, content), 'miracle-worker');
+    const unit = companionCombatant(cleric(1), { level: 120, classLevel: 100 }, content);
+    assert.equal(unit.companionForm, 'miracle-worker');
+    assert.equal(combatantView(unit, 100, content).companionForm, 'miracle-worker');
+    const young = companionCombatant(cleric(1), { level: 20, classLevel: 20 }, content);
+    assert.equal('companionForm' in young, false);
+    assert.equal('companionForm' in combatantView(young, 20, content), false);
+  });
+
+  test('the page looks for its form’s art, then the forms’ it grew out of, then its own', async () => {
+    const { companionLookIds } = await import('../src/client/art.js');
+    const { state } = await import('../src/client/state.js');
+    const before = state.content;
+    state.content = { evolutionArt: evolutionArt(content) };
+    try {
+      assert.deepEqual(companionLookIds('cleric', 'female'), ['cleric-female']);
+      assert.deepEqual(companionLookIds('cleric', 'male', 'miracle-worker'), ['cleric-male-miracle-worker', 'cleric-male-healer', 'cleric-male']);
+      // A fifth form's line goes all the way down to its first evolution.
+      const fifth = content.evolutions.find((form) => form.stage === 5);
+      if (fifth) {
+        const line = companionLookIds(fifth.classId, 'male', fifth.id);
+        assert.equal(line.length, 6);
+        assert.equal(line[0], `${fifth.classId}-male-${fifth.id}`);
+        assert.equal(content.evolutionsById[line[4].slice(`${fifth.classId}-male-`.length)].from, undefined);
+        assert.equal(line[5], `${fifth.classId}-male`);
+      }
+    } finally {
+      state.content = before;
+    }
   });
 
   test('its class goes by its form’s name, a woman’s where the form has one, with the class beside it', () => {

@@ -222,6 +222,8 @@ function labyrinthView(player, state, now, waiting = 0) {
       classId: unit.classId,
       appearance: unit.appearance,
       companion: key !== 'me',
+      // A companion's form, for its look (#371).
+      ...(unit.companionForm && { form: unit.companionForm }),
       hp: unit.hp,
       maxHp: unit.maxHp,
     })),

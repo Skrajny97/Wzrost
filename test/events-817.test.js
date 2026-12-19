@@ -9,6 +9,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import {
   companionAfterErrand,
+  companionFormId,
   companionStanding,
   drawCandidates,
   errandMates,
@@ -104,7 +105,8 @@ describe('events of 817 in the engine', () => {
     const view = eventView(errand, content.areasById['windfalls-edge'], null, null, null, chosen);
     assert.equal(view.title, 'Sprawa towarzyszki');
     assert.match(view.text, /^Bogna podnosi z ziemi strzęp czerwonej chusty/);
-    assert.deepEqual(view.companion, { id: candidate.id, name: 'Bogna', classId: 'archer', appearance: 'female' });
+    // Its form (#371) where the server knows it; none here.
+    assert.deepEqual(view.companion, { id: candidate.id, name: 'Bogna', classId: 'archer', appearance: 'female', form: null });
     assert.deepEqual(view.options.map((option) => option.label), ['Pójdę z tobą', 'Idź sama, poczekam', 'Nie teraz, idziemy dalej']);
     assert.equal(eventCase(errand, seed, null, { mate: chosen }).id, 'brother');
   });
@@ -275,5 +277,30 @@ describe('events of 817 (API)', () => {
     const done = await claim('later');
     assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
     assert.equal(done.data.report.event.companion?.id ?? first.id, first.id);
+  });
+
+  test('from the first evolution level the errand shows its companion in its form, in the event and in its report (#371)', async () => {
+    await explore();
+    await claim();
+    const [evolves] = content.balance.progression.classEvolutionLevels;
+    await (await db()).prepare(`UPDATE characters SET level = ?, class_level = ?, gold = 100000, points = '{"strength":400,"vitality":400}', hp_at = 0`).bind(evolves + 10, evolves + 10).run();
+    await (await db()).prepare("INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'quarters', 2, 0, 0 FROM characters").run();
+    const [candidate] = (await call('GET', '/api/settlement', { cookie })).data.settlement.companions.candidates;
+    const hired = await call('POST', '/api/settlement/hire', { cookie, body: { candidateId: candidate.id } });
+    assert.equal(hired.status, 200, JSON.stringify(hired.data).slice(0, 300));
+    const stored = await settlement();
+    const { minRelation } = content.eventsById['companion-errand'].companion;
+    stored.companions = stored.companions.map((one) => ({ ...one, relation: minRelation }));
+    await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify(stored)).run();
+    const form = companionFormId(stored.companions[0], { level: evolves + 10, classLevel: evolves + 10 }, content);
+    assert.ok(form, 'the companion has a form at the first evolution level');
+    await choose('companion-errand');
+    await explore();
+    const shown = await claim();
+    assert.equal(shown.data.event?.id, 'companion-errand', JSON.stringify(shown.data).slice(0, 300));
+    assert.equal(shown.data.event.companion.form, form);
+    const done = await claim('later');
+    assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
+    assert.equal(done.data.report.event.companion.form, form);
   });
 });

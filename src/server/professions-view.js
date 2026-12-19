@@ -8,6 +8,7 @@ import {
   brewChance,
   carryLimit,
   companionAt,
+  companionFormId,
   companionSlots,
   craftChance,
   craftCost,
@@ -624,7 +625,7 @@ function settingCompanions(row) {
     const gear = companionAt(companion, owner, content()).gear ?? [];
     const items = companionSlots(content()).flatMap((slot) => gear.filter((item) => item.slot === slot).slice(0, 1));
     if (items.length === 0) return [];
-    return [{ id: companion.id, name: companion.name, appearance: companion.appearance, classId: companion.classId, items: items.map((item) => itemView(item, content())) }];
+    return [{ id: companion.id, name: companion.name, appearance: companion.appearance, classId: companion.classId, form: companionFormId(companion, owner, content()), items: items.map((item) => itemView(item, content())) }];
   });
 }
 

@@ -1398,11 +1398,25 @@ export const conquestArt = (id) => (available.conquest.has(id) ? `/art/conquest/
 export const eventFigure = (id) =>
   available.events.has(id) ? h('img', { src: `/art/events/${id}.png`, alt: '', width: 96, height: 128, class: 'sprite event-figure', decoding: 'async', draggable: 'false' }) : null;
 export const eventScene = (id) => (available['event-scenes'].has(id) ? `/art/event-scenes/${id}.png` : null);
+// The ids a companion's look is drawn under, best first (#371): its form's
+// (`form`, the id of the form it has, <class>-<look>-<form>), for a form
+// without its own art yet the forms it grew out of, the nearest first (the
+// server's evolutionArt), then its own from before its first evolution.
+export function companionLookIds(classId, appearance, form = null) {
+  const ids = [];
+  for (let id = form, n = 0; id && n < 5; id = state.content?.evolutionArt?.forms?.[id], n += 1) ids.push(`${classId}-${appearance}-${id}`);
+  ids.push(`${classId}-${appearance}`);
+  return ids;
+}
+// The first of a companion's look's ids that has art of `kind`, or null.
+const companionLook = (kind, classId, appearance, form) => companionLookIds(classId, appearance, form).find((id) => available[kind].has(id)) ?? null;
+
 // A companion as the figure of its errand (817.7): its whole figure for
-// fights, standing in the scene like an event's person.
-export function companionFigure(classId, appearance) {
-  const id = `${classId}-${appearance}`;
-  return available['companion-portraits'].has(id)
+// fights, standing in the scene like an event's person; in its form's look
+// (`form`, companionLookIds), as all the companion functions below.
+export function companionFigure(classId, appearance, form = null) {
+  const id = companionLook('companion-portraits', classId, appearance, form);
+  return id
     ? h('img', { src: `/art/companion-portraits/${id}.png`, alt: '', width: 96, height: 128, class: 'sprite event-figure', decoding: 'async', draggable: 'false' })
     : null;
 }
@@ -1436,18 +1450,18 @@ export const residentBust = (residentId) =>
   available.residents.has(residentId)
     ? h('img', { src: `/art/residents/${residentId}.png`, alt: '', width: 96, height: 128, class: 'sprite resident-bust', decoding: 'async', draggable: 'false' })
     : null;
-// A companion's bust, by its class and look, or null while it has none.
-export function companionBust(classId, appearance) {
-  const id = `${classId}-${appearance}`;
-  return available.companions.has(id)
+// A companion's bust, by its class, look and form, or null while it has none.
+export function companionBust(classId, appearance, form = null) {
+  const id = companionLook('companions', classId, appearance, form);
+  return id
     ? h('img', { src: `/art/companions/${id}.png`, alt: '', width: 96, height: 128, class: 'sprite companion-bust', decoding: 'async', draggable: 'false' })
     : null;
 }
 // A companion's whole figure for fights, as a bust centred on its face like
 // a class portrait in the arena, or null while it has none.
-export function companionPortrait(classId, appearance) {
-  const id = `${classId}-${appearance}`;
-  if (!available['companion-portraits'].has(id)) return null;
+export function companionPortrait(classId, appearance, form = null) {
+  const id = companionLook('companion-portraits', classId, appearance, form);
+  if (!id) return null;
   const { width, height, faces } = SPRITES['companion-portraits'];
   const off = (faces[id] ?? width / 2) - width / 2;
   return h('img', {
@@ -1564,9 +1578,9 @@ export function portraitFace(classId, appearance, { skin, evolution, outfit } = 
 // A companion's face in a round icon: its own bust, 90 of the bust's pixels
 // across, which keeps the bust's cut edges outside the circle, or null
 // while it has none.
-export function companionFace(classId, appearance) {
-  const id = `${classId}-${appearance}`;
-  if (!available.companions.has(id)) return null;
+export function companionFace(classId, appearance, form = null) {
+  const id = companionLook('companions', classId, appearance, form);
+  if (!id) return null;
   const { width, height, faceCentres } = SPRITES.companions;
   return faceImage(`/art/companions/${id}.png`, SPRITES.companions, faceCentres[id] ?? [width / 2, height * 0.4], 90);
 }
@@ -1593,20 +1607,17 @@ export function walkerSheet(classId, appearance, skin, evolution, outfit) {
   return id ? `art/walkers/${toneFile(id, skin)}.png` : null;
 }
 
-// The sheet of a companion from the Kwatery walking, by its class and look,
-// as a path like walkerSheet's, or null for a look without one.
-export function companionWalkerSheet(classId, appearance) {
-  const id = `${classId}-${appearance}`;
-  return available['companion-walkers'].has(id) ? `art/companion-walkers/${id}.png` : null;
+// The sheet of a companion from the Kwatery walking, by its class, look and
+// form, as a path like walkerSheet's, or null for a look without one.
+export function companionWalkerSheet(classId, appearance, form = null) {
+  const id = companionLook('companion-walkers', classId, appearance, form);
+  return id ? `art/companion-walkers/${id}.png` : null;
 }
 
-// The picture of a companion from the Kwatery riding its horse, by its class
-// and look, as a path like companionWalkerSheet's, or null for a look
-// without one.
-export function companionRiderFile(classId, appearance) {
-  const id = `${classId}-${appearance}`;
-  return available['companion-riders'].has(id) ? `art/companion-riders/${id}.png` : null;
-}
+// The id of the picture of a companion from the Kwatery riding its horse, by
+// its class, look and form (art/companion-riders/<id>.png, its scale under
+// companion-<id> in walk.rider.scales), or null for a look without one.
+export const companionRiderId = (classId, appearance, form = null) => companionLook('companion-riders', classId, appearance, form);
 
 // The address of a frame's or a background's picture (the Sklep Systemu),
 // or null while it has none.

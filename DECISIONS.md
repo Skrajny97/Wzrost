@@ -3386,6 +3386,58 @@ Autor: „Licz i Nekromanta tak jak pewnie inne ewolucje powinny zaczac uzywac i
     - Narzędzie symulacji (`tools/difficulty-sim.mjs`) bierze dla formy z własnym ekwipunkiem także jej zbroję.
     - Liczby zbroi z portretów (991 A, `tools/pvp-arena-sim.mjs`, `tools/class-balance-sim.mjs`): na Arenie Pogromca Demonów wygrywa 32% pojedynków zamiast 28%, Licz 60% zamiast 61%, Nekromanta 58% zamiast 59%. Na wyprawach prawie bez zmian: Wielki Inkwizytor przyjmuje kilka punktów procentowych mniej obrażeń.
 
+## Końcowy przegląd zmian z 17–18.12 (#370, 19.12.2026, od 0.8.22)
+
+Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targowisko i sklepy; Profesje, Rdzeń i zadania; poziomy, nagrody, Areny i walka; czat, Osada, Gildia i wygląd. Każde zgłoszenie sprawdziłem w kodzie, zanim je poprawiłem.
+
+1. **Wymiana (#417).** „Zmień ofertę” brało ofertę tak, jak ją zapisano. Towar zużyty od tamtej pory, karta zajęta przez mecz albo przedmiot przypisany do konta zostawały w ofercie bez kafelka, którym dałoby się je zabrać, a serwer odrzucał każde „Zapisz ofertę”. Teraz edycja zaczyna się tylko od tego, co postać nadal ma (te same kieszenie co na ekranie), a liczba sztuk spada do tego, co zostało, jak w edytorze z 0.8.0 (`startEditing` w `src/client/screens/trade.js`).
+2. **Wymiana: suwak liczby sztuk.** Gdy druga strona zatwierdziła albo zerwała wymianę przy otwartym „Ile dasz…”, przyciski okienka rzucały błąd. Teraz okienko się zamyka.
+3. **Karczma (#454).** W trybie uproszczonym karta kandydata pokazywała „Moc towarzysza: NaN”: serwer podaje Moc kandydata jako liczbę, a najętego jako `{ now, worn }` (`powerNow` w `src/client/companion-page.js`).
+4. **Ogłoszenia gildii (#448).** Wejście do Sali Narad na „Członków” wczytywało tablicę ogłoszeń, której tam nie widać, i oznaczało ogłoszenia jako przeczytane. Kropki gasły, choć gracz ogłoszenia nie zobaczył. Teraz ogłoszenie jest przeczytane dopiero wtedy, gdy tablica jest na ekranie.
+5. **Znajomi (#397).** `GET /api/friends` oznacza wyniki Pojedynków towarzyskich jako zobaczone. Lista znajomych pod licznikiem graczy online i zaproszenia w Przymierzu pytały o nią, choć wyników nie pokazują. Teraz pytają z `?peek=1`, bez pojedynków, a wynik czeka w Społeczności.
+6. **Lista wyboru w wyglądzie gry (`src/client/pick-list.js`, #457).** Przycisk pokazywał zawsze opcję z początku, a ponowny wybór pierwszej opcji nie docierał do strony. Zbiórka gildii mogła więc wyznaczyć inną godzinę niż ta na ekranie. Teraz przycisk pokazuje ostatni wybór, a lista go zaznacza.
+7. **Zadania Labiryntu (#401).** `labyrinthLeft` liczył każdy poziom przed drużyną w całości, razem z rzędami już za nią i pokojami przed miejscem porażki po nowym starcie. Gra mogła więc wylosować zadanie na więcej walk, niż dzień jeszcze dawał. Teraz liczy tylko pokoje przed drużyną, od miejsca porażki dalej (`src/engine/labyrinth.js`).
+8. **Omdlenie przed 250. poziomem (#471 pkt 5).** Od 250. poziomu omdlenie zabiera ćwierć poziomu, poniżej połowę. Po krzywej z #471 poziomy 234.–249. są jednak tak drogie, że połowa była większa niż ćwierć 250. poziomu: na 249. poziomie 10 427 843 XP, na 250. 5 480 194. Przy 250. kara nagle spadała, czego autor przy #471 nie chciał („nie ze później nagle spadek jest”). Teraz kara przed 250. poziomem jest najwyżej taka jak na 250. (`faintPenalty` w `src/engine/progression.js`). Od 250. poziomu bez zmian.
+9. **Upiory Legionu Nawii (#466).** Od zamiany szkieletów na upiory ich ciosy nie miały nagranego dźwięku. Teraz mają dźwięk pazurów (`FIGURE_SOUNDS` w `src/client/creature-fx.js`).
+10. **Kafelki Rzemiosła i Jubilerstwa (#457).** Drugie stuknięcie w cień zablokowanego wzoru, gdy żaden wzór nie był wybrany, rzucało błąd w konsoli. Gracz nic nie widział.
+11. **Sprawdzone bez zmian:**
+    - przypisanie przedmiotów do konta (#453) na serwerze i w kliencie;
+    - Synteza (#422) bez podwajania Artefaktów i Odłamków;
+    - nagrody zadań (#458);
+    - tablica zleceń (#459) i limit 12 godzin (#482);
+    - krzywa poziomów (#461, #471) zgodna z tabelami;
+    - złoto i XP Wież (#451, #456);
+    - jednoręki bandyta (#470);
+    - skalowanie Areny (#469);
+    - statystyki rywala (#479);
+    - ścieżki zakupu (#477, #478, #480);
+    - czat prywatny (#397);
+    - deterministyczny silnik;
+    - angielskie teksty (`tools/i18n-check.mjs`).
+12. **#474 (Postrach Krainy)** zostaje bez zmian. Autor: „nie zmieniaj postrachu”.
+13. **Testy:**
+    - `test/trade-page.test.js`;
+    - `test/tavern-candidate-page.test.js`;
+    - `test/friend-duels.test.js` (`?peek=1`);
+    - `test/labyrinth-quests.test.js` (pokoje przed drużyną, miejsce porażki);
+    - `test/engine.test.js` (kara za omdlenie nie maleje z poziomem);
+    - `test/creature-fx.test.js` (każdy przywołaniec ma nagrany cios, poza promieniami żywiołaka).
+
+## Towarzysze w strojach form: kod na gałęzi roboczej, męskie formy trzeciego, czwartego i piątego etapu na ocenie (#371, 2421–2465, 19.12.2026)
+
+- **Męskie formy na ocenie.** Trzeci etap 2421–2435, czwarty 2436–2450, piąty 2451–2465: po dwie wersje każdej formy z PixelLab. Z czterech wersji odpadły te, w których hełm zasłania twarz albo broń lub skrzydła są ucięte na brzegu.
+  - Burzyciel (2436): we wszystkich czterech wersjach zamknięty hełm z rogami zasłaniał twarz, więc PixelLab narysował go drugi raz bez hełmu (polecenie w `art/prompts.json`: „bareheaded with no helmet”; ze wzoru stroju bierze zbroję, ale nie hełm).
+  - Tytan (2438): trzy z czterech wersji mają zamknięty hełm, więc na stronie ocen jest jedna wersja.
+  - Mistrz Łuku (2424, wersja 3) i Nieśmiertelny (2437, wersja 2) są przesunięci o piksel w dół, bo czubek łuku i miecza dotykał górnej krawędzi.
+- **Kobiece formy trzeciego, czwartego i piątego etapu.** Polecenia dla PixelLab są już w `art/prompts.json` (45 form): ten sam strój, broń i kolory co męska forma, z twarzą, skórą i włosami Towarzyszki, a jako wzór stroju przyjęta męska forma (`art/references/companions/forms/<klasa>-male-<forma>.png`). PixelLab narysuje je, gdy autor przyjmie męskie formy.
+- **Kod (na gałęzi roboczej).** Do gry trafi razem z grafikami wszystkich form, jednym wdrożeniem. Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy i wdrożyć wszystkie na raz”.
+  - Serwer podaje przy Towarzyszu id jego formy (`form`): w Kwaterach i Karczmie, w zdarzeniach wyprawy, w Labiryncie, na Arenie drużyn, w Profesjach i przy wyprawie postaci, na której idzie. W walce jednostka Towarzysza ma `companionForm`. Towarzysz zlecenia na wyprawie (`huntMates`) ma teraz przy sobie swoje umiejętności, bo z nich wynika forma. Bez nich liczenie formy od 50. poziomu klasy zatrzymałoby zdarzenie błędem; wyszło to przy przeglądzie, zanim kod trafił do gry.
+  - Id formy liczy `companionFormId` w `src/engine/companions.js`, z tych samych poziomów co `companionForm`, który daje formie umiejętności i statystyki.
+  - Strony szukają grafiki `<klasa>-<wygląd>-<forma>`, potem grafik form, z których ta forma wyrosła (`evolutionArt.forms`), a na końcu dzisiejszej grafiki Towarzysza (`companionLookIds` w `src/client/art.js`). Dotyczy to popiersia, postaci do walki, chodu i jazdy wierzchem. Póki grafik form nie ma w grze, Towarzysze wyglądają jak dziś.
+  - Przy wstawianiu grafik zostaje: dopisać je do list grafik (`SPRITES` w `src/client/art.js`), środki twarzy popiersi, wielkość jeźdźców (`walk.rider.scales`, `tools/rider-size.json`) i chody.
+- **896 A** („Towarzysz zachowuje swój wygląd”) już nie obowiązuje: od #371 każda forma Towarzysza ma własne grafiki.
+- **Testy:** `test/companion-evolution.test.js` (id formy idzie z Towarzyszem do walki i na strony; kolejność szukania grafik), `test/client.test.js` (grafiki Towarzyszy w formach mogą stać na listach grafik, każda ze swoim plikiem), `test/companions.test.js`, `test/events-817.test.js`.
+
 ## Popiersia Towarzyszy i kobiece formy drugiego etapu przyjęte (2315–2360, 18.12.2026)
 
 - **Popiersia pierwszego etapu.** Przyjęte: Strażnik (2315, wersja 1) i kobiety: Barbarzyńca (2316, wersja 2), Gladiator (2317, 1), Strażnik (2318, 2), Snajper (2319, 2), Strzelec Burzy (2320, 1), Łowca (2321, 1), Elementalista (2322, 1), Władca Lodu (2323, 1), Arkanista (2324, 1), Uzdrowiciel (2325, 1), Inkwizytor (2326, 2), Kapłan (2327, 1), Truciciel (2328, 2) i Nocny Tancerz (2329, 2). Skrytobójczyni (2330): wersja 2 odrzucona, wersja 1 czeka na ocenę.

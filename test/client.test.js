@@ -169,6 +169,10 @@ test('every sprite on the list has its file at its size, and every class has its
   const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
   const looks = data('appearances').map((look) => look.id);
   const outfits = data('cosmetics').items.filter((item) => item.kind === 'outfit').map((item) => ({ id: item.look }));
+  const companionLooks = [
+    ...data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)),
+    ...data('evolutions').evolutions.flatMap((form) => looks.map((look) => `${form.classId}-${look}-${form.id}`)),
+  ];
   const known = {
     // The people of the events fight as monsters do, and so do the World
     // Bosses (data/world-bosses.json).
@@ -201,13 +205,14 @@ test('every sprite on the list has its file at its size, and every class has its
     salon: [data('settlement').casino.show.wheel.art, data('settlement').casino.show.lottery.drum],
     'salon-small': [data('settlement').casino.show.lottery.ticket, data('settlement').casino.show.wheel.pointer],
     bandit: [data('settlement').casino.show.bandit.crest, data('settlement').casino.show.bandit.lever, data('settlement').casino.show.bandit.tray],
-    // The companions' busts, one for each class and look.
-    companions: data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)),
-    'companion-portraits': data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)),
+    // The companions' busts, one for each class and look, and for each form
+    // of its class they evolve into (#371, <class>-<look>-<form>).
+    companions: companionLooks,
+    'companion-portraits': companionLooks,
     // The companions walking beside the character on the Walka scene (648).
-    'companion-walkers': data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)),
+    'companion-walkers': companionLooks,
     // The companions riding their own horse on the Walka scene (1559–1569).
-    'companion-riders': data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)),
+    'companion-riders': companionLooks,
     // The Osada's board, and the same under snow for Szczodre Gody (1063 v2).
     'settlement-board': ['settlement', 'settlement-winter'],
     // The Osada's places with snow on their roofs (1063 v2).

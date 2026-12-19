@@ -23,6 +23,7 @@ import {
   arenaWeek,
   classNameOf,
   companionAt,
+  companionFormId,
   companionClassName,
   defenderFight,
   drawRivals,
@@ -213,6 +214,8 @@ const companionsView = (row) =>
     classId: companion.classId,
     className: companionClassName(companionAt(companion, ownerLevels(row), content()), content()).name,
     appearance: companion.appearance,
+    // Its form, for its look (#371).
+    form: companionFormId(companion, ownerLevels(row), content()),
   }));
 
 // A rival as the Arena drużynowa shows it: its character's look, its team

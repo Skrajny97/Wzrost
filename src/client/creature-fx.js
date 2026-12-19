@@ -220,7 +220,10 @@ export function summonKind(actor, event, turn = 0) {
 // its figure's (the summoning's own sound plays as it comes, not at every
 // blow, skill-fx.js before()).
 const KIND_SOUNDS = { fangs: 'bite', maul: 'claw', lash: 'fist', smash: 'fist', charge: 'charge', gore: 'charge' };
-const FIGURE_SOUNDS = { wolf: 'bite', 'alpha-wolf': 'bite', bear: 'claw', aurochs: 'charge', elk: 'charge', ent: 'fist', oak: 'fist', skeleton: 'blade', 'radiant-knight': 'blade' };
+// The upiory of the Legion Nawii (2276 A) strike with their burning claws;
+// until the code review (#370) they had no sound of their own since they
+// took the skeletons' place.
+const FIGURE_SOUNDS = { wolf: 'bite', 'alpha-wolf': 'bite', bear: 'claw', aurochs: 'charge', elk: 'charge', ent: 'fist', oak: 'fist', skeleton: 'blade', 'radiant-knight': 'blade', upior: 'claw' };
 export function summonSound(actor, kind = null) {
   if (!actor?.summon) return actor?.sound;
   return (kind && KIND_SOUNDS[kind]) ?? FIGURE_SOUNDS[actor.figure];

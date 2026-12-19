@@ -22,7 +22,7 @@ export function openEvent(event, done) {
   // An event of any land stands on the background of the land explored.
   const scene = event.land ? landArt(event.land) : eventScene(event.scene);
   // A companion's errand shows the companion itself.
-  const figure = event.companion ? companionFigure(event.companion.classId, event.companion.appearance) : eventFigure(event.art);
+  const figure = event.companion ? companionFigure(event.companion.classId, event.companion.appearance, event.companion.form) : eventFigure(event.art);
   // An option with a price shows it; one the character cannot take (of
   // another class, or above the purse) stays in sight, greyed out, with why.
   const options = event.options.map((option) =>

@@ -960,9 +960,9 @@ describe('companions through the API', () => {
     const [first, second] = (await settlement()).companions.candidates;
     for (const candidate of [first, second]) assert.equal((await call('POST', '/api/settlement/hire', { cookie, body: { candidateId: candidate.id } })).status, 200);
     const activity = async () => (await call('GET', '/api/character', { cookie })).data.character.activity;
-    const look = ({ name, classId, appearance }) => ({ name, classId, appearance });
-    // Both go: the page gets their names, classes and looks, in the order
-    // they set out, and nothing else of them.
+    const look = ({ name, classId, appearance, form }) => ({ name, classId, appearance, form });
+    // Both go: the page gets their names, classes and looks (their forms'
+    // too, #371), in the order they set out, and nothing else of them.
     await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 5 } });
     assert.deepEqual((await activity()).companions, [look(first), look(second)]);
     await call('POST', '/api/hunts/cancel', { cookie });

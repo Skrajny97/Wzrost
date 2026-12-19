@@ -122,7 +122,8 @@ export function itemTiles(title, note, entries, hidden, panel, onPick) {
         ),
       below,
     );
-    if (glide) glideIntoSight(below);
+    // No panel while nothing is picked (a shadow's hint tapped away).
+    if (glide && below) glideIntoSight(below);
   }
   draw();
   return box;

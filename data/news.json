@@ -3200,6 +3200,11 @@
       "id": "0.8.21",
       "title": "Wersja 0.8.21",
       "body": "- Profesje: Alchemia i Gotowanie pracują teraz do 12 godzin naraz, tak jak Zielarstwo, Górnictwo, Rybołówstwo i Rolnictwo. Uwarzysz albo ugotujesz więc naraz więcej mikstur i potraw, o ile starczy składników.\n- Aplikacja Insight w Sklepie Play ma nową wersję: gra otwiera się w niej zawsze w Chrome, więc Punkty Systemu kupisz przez Google Play bez zmieniania domyślnej przeglądarki. Jeśli gra otwierała Ci się dotąd w innej przeglądarce, po aktualizacji zaloguj się jeszcze raz."
+    },
+    {
+      "id": "0.8.22",
+      "title": "Wersja 0.8.22",
+      "body": "- Wymiana: „Zmień ofertę” zaczyna teraz tylko od tego, co nadal masz. Jeśli od zapisania oferty zużyłeś zioło albo inny towar, mecz zajął kartę albo przedmiot został przypisany do konta, oferta zapisze się bez nich. Dotąd każde „Zapisz ofertę” kończyło się wtedy odmową.\n- Karczma: w trybie uproszczonym karta kandydata pokazuje jego Moc zamiast „NaN”.\n- Gildia: ogłoszenie liczy się jako przeczytane dopiero wtedy, gdy je zobaczysz. Kropka przy ogłoszeniach nie gaśnie już, gdy w Sali Narad zajrzysz tylko do części „Członkowie”.\n- Lista znajomych pod licznikiem graczy online i zaproszenia w Przymierzu nie odznaczają już wyników Pojedynków towarzyskich. Nowy wynik czeka w Społeczności, w części Znajomi.\n- Zbiórka gildii: „Godzina zbiórki” pokazuje wybraną godzinę, a „Wyznacz zbiórkę” wyznacza dokładnie tę, którą widać.\n- Zadania Labiryntu: gra nie losuje już zadania na więcej walk, niż Labirynt może Ci jeszcze dziś dać.\n- Omdlenie przed 250. poziomem zabiera najwyżej tyle XP, co na 250. poziomie. Dotąd na 234.–249. poziomie zabierało więcej, a na 249. prawie dwa razy więcej.\n- Upiory Legionu Nawii mają już dźwięk ciosu."
     }
   ]
 }

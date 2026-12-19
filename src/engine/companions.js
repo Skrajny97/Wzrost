@@ -166,8 +166,8 @@ export function companionSkillLevel(skillId, classLevel, content) {
 // evolution level (100, 200…) the form that grows out of the one before,
 // where the deployment has it, by the class level it counts at (its
 // character's since 1287 B, companionAt). Null below the first evolution
-// level or with the evolutions off. Its look stays its own
-// (companionCombatant).
+// level or with the evolutions off. Its look is the form's own art where it
+// is drawn (#371, companionFormId), never the character's portrait.
 /**
  * @param {Companion} companion
  * @param {Content} content
@@ -199,6 +199,22 @@ export function companionForm(companion, content) {
 }
 /** @type {WeakMap<Record<string, any>[], Map<string, Record<string, any> | null>>} */
 const formsCache = new WeakMap();
+
+// The id of the form a companion has at its character's levels (`owner`, as
+// companionAt's), or null before its first evolution: the client shows its
+// bust, figure, walk and ride in that form's look where they are drawn
+// (#371: „musisz zrobić wszystkie ewolucje towarzyszy”), else in the forms'
+// before it, else in its own. Null too for a companion as some views keep
+// it, without its skills, whose path its form follows: only its look asks,
+// which then stays its own.
+/**
+ * @param {Companion} companion
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export const companionFormId = (companion, owner, content) =>
+  Array.isArray(companion?.skills) ? (companionForm(companionLevels(companion, owner), content)?.id ?? null) : null;
 
 // The skills a companion fights with: its form's two once it has evolved,
 // else the two of its class it came with.
@@ -601,7 +617,8 @@ export const companionBoost = (classLevel, content) => classLevelFactor(classLev
  */
 export function companionCombatant(companion, { hp, area, id = 'a1', level, classLevel } = {}, content) {
   const at = companionAt(companion, { level: level ?? classLevel, classLevel: classLevel ?? level }, content);
-  // Its form's portrait stays off: a companion keeps its own look (896 A).
+  // Its form's portrait stays off: a companion has art of its own in each
+  // form (`companionForm` below, #371), not the character's (896 A).
   const character = companionCharacter(at, content);
   // Its blow as a character's since 1287 B: a share of it from its main
   // stat (statBase, „Broń daje mniej, statystyka główna więcej”), as it now
@@ -619,6 +636,9 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
     ...unit,
     isPlayer: false,
     companion: true,
+    // Its form's look for the playback (#371): the art of the form it has,
+    // where drawn, in place of its own.
+    ...(form && { companionForm: form }),
     // Its form's stage without the form's look: the duels' rules weaken the
     // summons of the forms up to a stage (combat.js summonShare), a
     // companion's as a character's (#416: a companion of the fourth stage

@@ -603,11 +603,16 @@ export function spentRoom(state, level, row) {
 // What a character can still do in its Labirynt of the day for the narrator's
 // quests (quests.js; activitiesLeft in the server's characters.js): the
 // levels it can still complete and, at most, the fights it can still win,
-// one a room on the way through each of those levels (a room a row and the
-// guardian). The levels before the place of the defeat after the Labirynt
-// started again count for nothing (spentRoom), so neither for the quests;
-// nothing is left once the day's Labirynt is done or lost with no new start
+// one a room still ahead of the party (a room a row and the guardian), from
+// the room after its own, or after a fight lost from the new start's
+// entrance. The rooms before the place of the defeat after the Labirynt
+// started again count for nothing (spentRoom), so neither for the quests:
+// the new start keeps the furthest place of a defeat (resetLabyrinth).
+// Nothing is left once the day's Labirynt is done or lost with no new start
 // left. `state` is the day's, or null before its first room: a whole day's.
+// Until the code review (#370) every level still ahead counted whole, the
+// rows already behind the party and those before the defeat too, and a
+// quest could ask for more fights than the day still held.
 /**
  * @param {LabyrinthState | null} state
  * @param {Content} content
@@ -618,8 +623,18 @@ export function labyrinthLeft(state, content) {
   const perLevel = rules(content).map.rows + 1;
   if (!state) return { levels, fights: levels * perLevel };
   if (state.over === 'done' || (state.over === 'fainted' && resetsLeft(state, content) <= 0)) return { levels: 0, fights: 0 };
-  const left = Math.max(0, levels - Math.max(state.level, state.lost?.level ?? 1) + 1);
-  return { levels: left, fights: left * perLevel };
+  const here = { level: state.level, row: state.row };
+  const fainted = state.over === 'fainted';
+  const lost = fainted ? (state.lost && spentRoom(state, here.level, here.row) ? state.lost : here) : (state.lost ?? null);
+  const from = fainted ? { level: 1, row: -1 } : here;
+  let fights = 0;
+  for (let level = from.level; level <= levels; level++) {
+    for (let row = level === from.level ? from.row + 1 : 0; row < perLevel; row++) {
+      if (!lost || level > lost.level || (level === lost.level && row >= lost.row)) fights += 1;
+    }
+  }
+  const left = Math.max(0, levels - Math.max(state.level, lost?.level ?? 1) + 1);
+  return { levels: left, fights };
 }
 
 // The reward for a level completed, its guardian beaten (a player, level

@@ -44,7 +44,7 @@ import { gearKey } from './gear.js';
 /** @typedef {Record<string, any>} Case A case behind an event. */
 /** @typedef {Record<string, any>} Hunt An exploration as simulateHunt gives it. */
 /** @typedef {Record<string, any>} Area An inner region (content.areas). */
-/** @typedef {Record<string, any>} Mate A companion of the exploration: { id, name, appearance, classId, story, relation, errand, fainted }. */
+/** @typedef {Record<string, any>} Mate A companion of the exploration: { id, name, appearance, classId, story, relation, errand, fainted }, and for its look the id of its form (`form`, #371) where the server knows it. */
 /** @typedef {{ classId: string, level: number, purse: number }} Who The character choosing: its class, level and purse. */
 /** @typedef {{ option: Option, outcome: Outcome, key: string }} Step A choice made and what it led to. */
 /** @typedef {{ chosen: Case | null, steps: Step[], options: Option[] | null }} Walk The choices made so far and the options now. */
@@ -238,7 +238,7 @@ export const eventView = (event, area = null, who = null, content = null, walk =
     ...(event.scene === 'land' && { land: area?.regionId ?? null }),
     figure: event.figure,
     text: personal(story?.text ?? event.text, mate),
-    ...(story && mate && { companion: { id: mate.id, name: mate.name, classId: mate.classId, appearance: mate.appearance } }),
+    ...(story && mate && { companion: { id: mate.id, name: mate.name, classId: mate.classId, appearance: mate.appearance, form: mate.form ?? null } }),
     ...(walk && walk.steps.length > 0 && { steps: stepsView(walk.steps, level, mate) }),
     options: (walk?.options ?? event.options).map((/** @type {Option} */ option) => {
       const cost = who ? optionCost(option, who.level) : 0;

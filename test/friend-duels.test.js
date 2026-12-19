@@ -93,6 +93,14 @@ describe('the Pojedynki towarzyskie', () => {
     // The challenger sees the result from its side, new once.
     const turned = { win: 'loss', loss: 'win', draw: 'draw' }[duel.result];
     assert.equal(await news(ala), 1);
+    // A look at the friends alone (the online count's Znajomi and the
+    // Przymierze's invitations ask ?peek=1) leaves the result new (the code
+    // review, #370: it marked it seen with nothing to show it).
+    const peek = await call('GET', '/api/friends?peek=1', { cookie: ala.cookie, now: start });
+    assert.equal(peek.status, 200);
+    assert.equal(peek.data.duels, undefined);
+    assert.ok(peek.data.friends.some((one) => one.name === 'Bolek'));
+    assert.equal(await news(ala), 1);
     const seen = await duels(ala);
     assert.deepEqual(seen.recent.map((one) => [one.name, one.result, one.fresh]), [['Bolek', turned, true]]);
     assert.deepEqual(seen.outgoing, []);

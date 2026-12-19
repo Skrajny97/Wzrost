@@ -36,6 +36,9 @@ const percent = (share) => `${formatDecimal(Math.round(share * 1000) / 10)}%`;
 // the Moc of each item for it, as the server counts them with the
 // character's mode on (`power`, `powers`; settlement.js).
 const simpleFor = (companion) => simpleMode() && Boolean(companion.power);
+// Its Moc now: a hired one's comes with its worn items' ({ now, worn }), a
+// Karczma candidate's alone, a number (settlement.js; the code review, #370).
+const powerNow = (companion) => (typeof companion.power === 'number' ? companion.power : (companion.power?.now ?? 0));
 const whoOf = (companion) => (companion.appearance === 'female' ? 'female' : 'male');
 
 // An item of the character's bag by its id (the bag's own view, with its
@@ -109,7 +112,7 @@ function statsCard(companion) {
             'div',
             { class: 'simple-card simple-card--character' },
             h('p', { class: 'compare-title', text: whoOf(companion) === 'female' ? t('Moc towarzyszki') : t('Moc towarzysza') }),
-            h('p', { class: 'simple-number', text: formatNumber(companion.power.now) }),
+            h('p', { class: 'simple-number', text: formatNumber(powerNow(companion)) }),
             h('p', { class: 'simple-note', text: t('Rośnie z poziomami Twojej postaci, relacją i lepszymi przedmiotami.') }),
           ),
           detailsFold(t('Szczegóły: wartości bojowe i atrybuty'), numbers),
@@ -176,7 +179,7 @@ function skillsCard(companion) {
 // wound; the actions in one row ("Porozmawiaj", "Odbierz prezent", the
 // stay's switch, "Odpraw"); what it told in talks, folded.
 function statusCard(companion, apply) {
-  const bust = companionBust(companion.classId, companion.appearance);
+  const bust = companionBust(companion.classId, companion.appearance, companion.form);
   const wounded = woundedText(companion);
   const work = [companion.profession && t('Profesja: {name}.', { name: companion.profession }), companion.gift && giftText(companion.gift)].filter(Boolean).join(' ');
   return h(
@@ -283,7 +286,7 @@ export function mountCompanionPage(container, { params }) {
   // own Ekwipunek; the slots in two columns over it, the character's own
   // order (data/slots.json) without the Rdzeń.
   function gearCard(companion) {
-    const bust = companionBust(companion.classId, companion.appearance);
+    const bust = companionBust(companion.classId, companion.appearance, companion.form);
     const scenery = portrait(companion.classId, { figure: false });
     scenery.setAttribute('preserveAspectRatio', 'xMidYMid slice');
     const slots = state.content.slots.filter((slot) => companion.wear.some((place) => place.slot === slot.id));
@@ -697,7 +700,7 @@ export function mountCandidatePage(container, { params }) {
   // Its equipment as a hired one's Ekwipunek shows it, its big bust in the
   // frame; a slot opens its item's card to read.
   function candidateGear(candidate) {
-    const bust = companionBust(candidate.classId, candidate.appearance);
+    const bust = companionBust(candidate.classId, candidate.appearance, candidate.form);
     const scenery = portrait(candidate.classId, { figure: false });
     scenery.setAttribute('preserveAspectRatio', 'xMidYMid slice');
     const slots = state.content.slots.filter((slot) => candidate.wear.some((place) => place.slot === slot.id));

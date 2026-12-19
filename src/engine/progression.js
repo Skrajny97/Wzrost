@@ -237,6 +237,11 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
 // level a quarter (balance.hunt.lateFaint, #471): from 0.5.52 to the smooth
 // curve (#461, 0.8.10) the half was of the level's XP without its doubling
 // there, and since #471 the levels from the 250th need what they did then.
+// Below the 250th never more than at the 250th: the curve of #471 made the
+// levels before it dearer (the 249th twice what it was before 0.8.10), and
+// half of them took up to twice the 250th's quarter, a drop at the 250th
+// (the code review, #370; the author of #471: „nie ze później nagle spadek
+// jest”).
 /**
  * @param {number} level
  * @param {number} xp
@@ -244,8 +249,10 @@ export function gainXp(level, xp, gained, toNext, maxLevel, hold = false) {
  */
 export function faintPenalty(level, xp, content, share = 1) {
   const { faintXpPenalty, lateFaint } = content.balance.hunt;
-  const penalty = lateFaint && level >= lateFaint.fromLevel ? lateFaint.penalty : faintXpPenalty;
-  return Math.min(xp, Math.floor(share * penalty * xpToNext(level, content)));
+  const late = Boolean(lateFaint) && level >= lateFaint.fromLevel;
+  const most = late ? lateFaint.penalty * xpToNext(level, content) : faintXpPenalty * xpToNext(level, content);
+  const capped = lateFaint && !late ? Math.min(most, lateFaint.penalty * xpToNext(lateFaint.fromLevel, content)) : most;
+  return Math.min(xp, Math.floor(share * capped));
 }
 
 /**

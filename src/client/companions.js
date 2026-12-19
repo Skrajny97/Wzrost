@@ -161,7 +161,7 @@ const talkGain = (talk) => `${talk.story ? `${t('Nowy kawałek historii.')} ` : 
 
 // What a companion said in a talk, with its face, and what it brought.
 function talkSheet(companion, talk) {
-  const bust = companionBust(companion.classId, companion.appearance);
+  const bust = companionBust(companion.classId, companion.appearance, companion.form);
   openSheet(
     h('div', { class: 'settlement-resident-head' }, bust && h('span', { class: 'settlement-resident-bust' }, bust), h('h2', { class: 'sheet-title', text: companion.name })),
     h('p', { class: 'sheet-text settlement-talk', text: t('„{line}”', { line: talk.text }) }),
@@ -208,7 +208,7 @@ function talkAllButton(hired, apply) {
             rows: answer.talks.map(({ companionId, talk }) => {
               const companion = hired.find((one) => one.id === companionId);
               return {
-                art: companion && companionBust(companion.classId, companion.appearance),
+                art: companion && companionBust(companion.classId, companion.appearance, companion.form),
                 title: companion?.name ?? '',
                 text: t('„{line}”', { line: talk.text }),
                 sub: talkGain(talk),
@@ -227,7 +227,7 @@ function talkAllButton(hired, apply) {
 // HP and armour, whether it goes on the explorations, and what waits for
 // the player there (a gift, a talk, a wound).
 function quartersCard(companion) {
-  const bust = companionBust(companion.classId, companion.appearance);
+  const bust = companionBust(companion.classId, companion.appearance, companion.form);
   const hash = companionHash(companion.id);
   const { stats } = companion;
   const marks = [

@@ -38,10 +38,11 @@ const BASE = '/api/settlement/arena/teams';
 const DEFENCE_TEXTS = { win: 'defenceWin', loss: 'defenceLoss', draw: 'defenceDraw' };
 
 // Faces in round icons (art.js faceImage): the character's portrait in the
-// look it wears, a companion's own bust; a figure's icon while one has none.
+// look it wears, a companion's own bust (its form's, #371); a figure's icon
+// while one has none.
 const characterFace = (character) =>
   portraitFace(character.classId, character.appearance, { skin: character.skin, evolution: formShown(character), outfit: character.outfit }) ?? icon('person', { size: 20 });
-const mateFace = (companion) => companionFace(companion.classId, companion.appearance) ?? icon('person', { size: 20 });
+const mateFace = (companion) => companionFace(companion.classId, companion.appearance, companion.form) ?? icon('person', { size: 20 });
 
 // A team's companions in words: each one's name and class, after the label
 // that fits their number and, in Polish, whether they are all women:

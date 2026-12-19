@@ -142,6 +142,7 @@ import {
   wearFromOf,
   companionPowers,
   companionVerdicts,
+  companionFormId,
   daySigns,
   arenaRules,
   cardArenaRules,
@@ -1891,7 +1892,7 @@ function activityPlace(activity, level) {
 }
 
 // An activity as the page shows it, of the character or of its Awatar.
-function activityView(activity, level, now) {
+function activityView(activity, level, now, classLevel = null) {
   // A Drużyna's exploration (parties.js): who went (the copies of the
   // others, `copies`), said on the Walka screen.
   const options = activity?.kind === 'hunt' ? JSON.parse(activity.options ?? '{}') : {};
@@ -1911,9 +1912,15 @@ function activityView(activity, level, now) {
       // The companions from the Kwatery who went along, as the exploration
       // keeps them from its start (hunts.js: beginHunt; never on a Drużyna's
       // trip): they walk beside the character in the Walka scene too (640 A,
-      // 648), each in its fixed look.
+      // 648), each in its fixed look: its form's at the character's levels
+      // (`classLevel`, #371) where it has evolved.
       ...(options.companions?.length > 0 && {
-        companions: options.companions.map(({ name, classId, appearance }) => ({ name, classId, appearance })),
+        companions: options.companions.map((companion) => ({
+          name: companion.name,
+          classId: companion.classId,
+          appearance: companion.appearance,
+          form: classLevel ? companionFormId(companion, { level, classLevel }, content()) : null,
+        })),
       }),
       ...activityPlace(activity, level),
       minutes: activity.minutes,
@@ -2447,7 +2454,7 @@ export function characterView(player, now) {
     // With the Kulki Systemu of an exploration under way, or the Kulki
     // Profesji of a work of the character's own: when they come, never
     // what they give (orbs.js, profession-orbs.js).
-    activity: withOrbs(activityView(activity, row.level, now), orbsView(activity, row, now) ?? workOrbsView(activity, row, now)),
+    activity: withOrbs(activityView(activity, row.level, now, row.class_level), orbsView(activity, row, now) ?? workOrbsView(activity, row, now)),
     // How many allies the character has in its Przymierze, 0 outside one
     // and in a party of one waiting for an answer to its invitation: an
     // exploration of a member that would set out without the echoes when
@@ -2827,7 +2834,7 @@ export async function listCharacters(context) {
       level: row.level,
       classLevel: row.class_level,
       played: row.role === 'player',
-      activity: activityView(activities.get(row.id) ?? null, row.level, context.now),
+      activity: activityView(activities.get(row.id) ?? null, row.level, context.now, row.class_level),
       avatarActivity: avatars.get(row.id) ?? null,
       avatar2Activity: avatars2.get(row.id) ?? null,
     })),

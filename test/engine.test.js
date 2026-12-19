@@ -1586,6 +1586,20 @@ describe('progression', () => {
     assert.equal(faintPenalty(4, 10, content), 10);
   });
 
+  test('a faint takes no less from one level to the next: below the 250th never more than at the 250th (the code review, #370)', () => {
+    const { lateFaint } = content.balance.hunt;
+    const at250 = faintPenalty(lateFaint.fromLevel, 1e12, content);
+    assert.equal(at250, Math.floor(lateFaint.penalty * xpToNext(lateFaint.fromLevel, content)));
+    // The 249th took twice the 250th's before.
+    assert.equal(faintPenalty(lateFaint.fromLevel - 1, 1e12, content), at250);
+    let before = 0;
+    for (let level = 1; level <= 300; level++) {
+      const penalty = faintPenalty(level, 1e12, content);
+      assert.ok(penalty >= before, `level ${level}: ${penalty} after ${before}`);
+      before = penalty;
+    }
+  });
+
   test('applying a hunt levels up and keeps XP and class XP apart', () => {
     const character = newCharacter('cleric', { level: 1, xp: 0, classLevel: 1, classXp: 0 });
     const applied = applyHunt(character, { xp: xpToNext(1, content) + 5, result: 'success' }, content);

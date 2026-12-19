@@ -28,6 +28,7 @@ import {
   claimWindows,
   companionAfterErrand,
   companionAfterHunt,
+  companionFormId,
   companionGoes,
   companionStays,
   campLevels,
@@ -1190,7 +1191,10 @@ function huntMates(stored, hunt, setOut = []) {
     if (!now) return [];
     const companion = started.get(one.id) ?? now;
     const { id, name, appearance, classId, relation, errand } = companion;
-    return [{ id, name, appearance, classId, story: now.story, relation: relation ?? 0, errand: now.errand ?? errand ?? null, fainted: Boolean(one.fainted) }];
+    // Its skills too, whose path its form follows: the errand shows it in
+    // its form's look (#371, companionFormId).
+    const skills = companion.skills ?? now.skills ?? [];
+    return [{ id, name, appearance, classId, skills, story: now.story, relation: relation ?? 0, errand: now.errand ?? errand ?? null, fainted: Boolean(one.fainted) }];
   });
 }
 
@@ -1468,7 +1472,10 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     eventsOn() && !options.party
       ? eventFor({ hunt, seed: activity.seed, first, quick: options.quick === true, forced: forcedEvent, drafts: eventDraftsOn(), settlement: settlementOpen(row), mates }, content())
       : null;
-  const mate = event?.companion ? eventMate(event, activity.seed, mates) : null;
+  const drawn = event?.companion ? eventMate(event, activity.seed, mates) : null;
+  // The companion of an errand in its form's look at the character's levels
+  // (#371), in the event and in its report.
+  const mate = drawn && { ...drawn, form: companionFormId(drawn, { level: row.level, classLevel: row.class_level }, content()) };
   // An option's price comes from the purse, the character's gold with the
   // exploration's; an option of one class is greyed out for the others.
   const who = { classId: row.class_id, level: row.level, purse: row.gold + hunt.gold };

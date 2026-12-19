@@ -3388,7 +3388,7 @@ export function mountProfessions(container, { params, navigate }) {
         item,
       );
     const companionRow = (companion) => {
-      const bust = companionBust(companion.classId, companion.appearance);
+      const bust = companionBust(companion.classId, companion.appearance, companion.form);
       return h(
         'li',
         { class: 'set-companion' },

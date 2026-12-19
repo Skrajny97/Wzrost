@@ -132,10 +132,14 @@ export async function ranking(context) {
 }
 
 // GET /api/friends: the friends, the invitations both ways and the
-// Upominki waiting.
+// Upominki waiting. With ?peek=1 (the online count's Znajomi, the
+// Przymierze's invitations) only to look at the friends: without the
+// Pojedynki towarzyskie, whose results it would mark seen while nothing
+// shows them (the code review, #370).
 export async function friendsView(context) {
   const { character, db } = await requireChatter(context);
-  return json(await friendsOf(db, character.id, context.now));
+  const peek = new URL(context.request.url).searchParams.get('peek') === '1';
+  return json(await friendsOf(db, character.id, context.now, { duels: !peek }));
 }
 
 // A friend's dot in the Znajomi (the author: "statusu "online" "zajęty" i
@@ -164,7 +168,7 @@ const person = (row) => ({
   classLevel: row.class_level,
 });
 
-async function friendsOf(db, id, now) {
+async function friendsOf(db, id, now, { duels = true } = {}) {
   const day = today(now);
   const { proposalSeconds, idleMinutes } = content().community.trade;
   const viewer = '(SELECT user_id FROM characters WHERE id = ?)';
@@ -212,7 +216,7 @@ async function friendsOf(db, id, now) {
     },
     max,
     // The Pojedynki towarzyskie (friend-duels.js), where they are on.
-    ...(duelsOn() && { duels: await duelsOf(db, id, now) }),
+    ...(duels && duelsOn() && { duels: await duelsOf(db, id, now) }),
   };
 }
 

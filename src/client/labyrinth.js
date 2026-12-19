@@ -304,7 +304,7 @@ function mountView(container, { navigate, board }) {
   // „W Labiryncie też w ikonce daj zmniejszone popiersie i wycentruj
   // ikonkę portretu postaci bo np. u Łowcy ucina twarz”).
   function fighterFace(fighter) {
-    if (fighter.companion) return companionFace(fighter.classId, fighter.appearance) ?? icon('person', { size: 20 });
+    if (fighter.companion) return companionFace(fighter.classId, fighter.appearance, fighter.form) ?? icon('person', { size: 20 });
     // In the look the character wears (cosmetics.js characterLook).
     const { skin, evolution, outfit } = characterLook(state.character);
     return portraitFace(fighter.classId, fighter.appearance, { skin, evolution, outfit }) ?? icon('person', { size: 20 });
@@ -583,7 +583,7 @@ function mountView(container, { navigate, board }) {
     else figure.append(h('span', { class: 'lab-party-face' }, fighterFace(view.fighters[0] ?? { classId: character.classId, appearance: character.appearance })));
     const mates = view.fighters.filter((fighter) => fighter.companion);
     mates.slice(0, 2).forEach((mate, number) => {
-      const own = companionWalkerSheet(mate.classId, mate.appearance);
+      const own = companionWalkerSheet(mate.classId, mate.appearance, mate.form);
       if (!own) return;
       const follower = h('span', { class: `lab-party-mate lab-party-mate--${number + 1}`, 'aria-hidden': 'true' });
       follower.style.backgroundImage = `url("/${own}")`;

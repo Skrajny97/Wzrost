@@ -160,7 +160,8 @@ function friendRow(person) {
 // The friends in a sheet: those whose players play now first, then by
 // when they were last online, the latest first.
 async function openFriends() {
-  const view = await call('GET', '/api/friends');
+  // Only a look: the Pojedynki towarzyskie stay unseen for the Znajomi.
+  const view = await call('GET', '/api/friends?peek=1');
   const playing = (person) => person.status !== 'offline';
   const friends = [...view.friends].sort((a, b) => Number(playing(b)) - Number(playing(a)) || (b.lastSeen ?? 0) - (a.lastSeen ?? 0));
   friendsCount = friends.filter(playing).length;

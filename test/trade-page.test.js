@@ -244,6 +244,28 @@ describe('the Wymiana as the bag (#417)', () => {
     screen.unmount();
   });
 
+  test("„Zmień ofertę” starts only from what the character can still give: a herb used up and an item bound since leave the offer, a count comes down to what is left (the code review, #370)", async () => {
+    // Saved with 20 of the Żywokost (12 left now), 3 of a herb used up since
+    // and the ring put on and taken off since, now bound to the account.
+    current = trade({ mine: offer({ items: [AMULET, BOUND], herbs: [{ ...COMFREY, count: 20 }, { id: 'mint', name: 'Mięta', count: 3 }] }) });
+    const screen = await mount();
+    buttonIn(offers()[0], 'Zmień ofertę').click();
+    assert.equal(texts(container, 'bag-note')[0], 'Wybrane: 1 z 10.');
+    assert.equal(summary(), 'Przedmioty: 1 · Inne: 1 · Złoto: 0');
+    pocket('Zioła: 12').click();
+    assert.deepEqual(texts(picks()[0], 'trade-tile-chosen'), ['×12']);
+    // The field as the page holds it (this page's stand-in keeps no value of
+    // its own).
+    goldField().value = '0';
+    buttonIn(container, 'Zapisz ofertę').click();
+    await settled();
+    assert.deepEqual(
+      sent.filter((one) => one.method === 'POST').map((one) => one.body.offer),
+      [{ gold: 0, resources: {}, items: [41], herbs: { comfrey: 12 }, potions: {}, materials: {}, parts: {}, minerals: {}, pantry: {}, scrolls: {} }],
+    );
+    screen.unmount();
+  });
+
   test("past the most items of a trade the tap says so; the other's change meanwhile leaves the player in the offer, and shows once it is left", async () => {
     state.content.community.trade.maxItems = 1;
     current = trade();

@@ -8,7 +8,7 @@
 // the way the character's aura lights it, its trail glows behind it and its
 // pet goes with it (the Sklep Systemu).
 
-import { companionRiderFile, companionWalkerSheet, dishSprite, herbSprite, itemSprite, monsterSprite, placeArt, potionSprite, riderFile, riderLook, walkerSheet } from './art.js';
+import { companionRiderId, companionWalkerSheet, dishSprite, herbSprite, itemSprite, monsterSprite, placeArt, potionSprite, riderFile, riderLook, walkerSheet } from './art.js';
 import { characterLook, cosmeticOf } from './cosmetics.js';
 import { h } from './dom.js';
 import { motionOn } from './motion.js';
@@ -189,14 +189,15 @@ function wayCharacter(look) {
 }
 
 // A companion from the Kwatery who went along (activity.companions,
-// characters.js): its class and its fixed look, with no aura, trail or pet.
+// characters.js): its class and its fixed look, its form's once it has
+// evolved (#371), with no aura, trail or pet.
 // From the character's first mount from the Stajnia on, each companion rides
 // a horse of its own, all the same one and none of the Stajnia's (1559–1569:
 // the author, „kiedy gracz kupuje wierzchowca to towarzysze idą za nim, a
 // powinni jechać na swoich koniach”); only the look, nothing else changes.
 const COMPANION_MOUNT = 'companion-horse';
-function companionWalker({ classId, appearance }) {
-  return { classId, appearance, companion: true, mount: state.character?.mount ? { id: COMPANION_MOUNT } : null };
+function companionWalker({ classId, appearance, form = null }) {
+  return { classId, appearance, form, companion: true, mount: state.character?.mount ? { id: COMPANION_MOUNT } : null };
 }
 
 // The sheet of a character walking in its look (cosmetics.js characterLook:
@@ -213,7 +214,7 @@ function walkerOf(character) {
 // way, and each next one a step behind it to the left, on the same ground.
 // One on foot (.scene-member--afoot) walks smaller beside a rider.
 function member(walk, character, index, count) {
-  const own = character?.companion ? companionWalkerSheet(character.classId, character.appearance) : character ? walkerOf(character) : null;
+  const own = character?.companion ? companionWalkerSheet(character.classId, character.appearance, character.form) : character ? walkerOf(character) : null;
   const ridden = ride(walk, character);
   const figure = ridden ?? (own ? frames({ ...walk.walker, file: own }, 'scene-walker scene-walker--own') : frames(walk.figure, 'scene-walker'));
   const holder = h('div', { class: `scene-member${count > 1 ? ' scene-member--party' : ''}${ridden ? '' : ' scene-member--afoot'}` }, figure);
@@ -442,15 +443,16 @@ function ride(walk, character) {
 }
 
 // The rider's picture, its canvas and its look's id: a companion in its fixed
-// look on the larger canvas (companionRiderFile), the character in its look
+// look, its form's once it has evolved, on the larger canvas
+// (companionRiderId), the character in its look
 // (characterLook: its form's, or the outfit or the look of evolution it
 // wears), on the larger canvas (walk.rider.large, with its own place of the
 // seat) when its helmet, bow or cloak needs more room. Null while the look
 // has no picture.
 function riderOf(walk, character) {
   if (character.companion) {
-    const file = companionRiderFile(character.classId, character.appearance);
-    return file && walk.rider.large ? { file, box: walk.rider.large, look: `companion-${character.classId}-${character.appearance}` } : null;
+    const id = companionRiderId(character.classId, character.appearance, character.form);
+    return id && walk.rider.large ? { file: `art/companion-riders/${id}.png`, box: walk.rider.large, look: `companion-${id}` } : null;
   }
   const worn = characterLook(character);
   const file = riderFile(worn.classId, worn.appearance, worn.skin, worn.evolution, worn.outfit);

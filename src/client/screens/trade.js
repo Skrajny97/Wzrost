@@ -399,14 +399,28 @@ export function mountTrade(container, { backHash }) {
       : `${stack.herb ? 'herbs' : stack.potion ? 'potions' : stack.material ? 'materials' : stack.part ? 'parts' : stack.mineral ? 'minerals' : stack.resource ? 'resources' : stack.pantry ? 'pantry' : 'scrolls'}:${stack.id}`;
 
   // "Dodaj do oferty" or "Zmień ofertę": the offer as saved, to change on
-  // the screen itself (#417), not in a sheet over it.
+  // the screen itself (#417), not in a sheet over it. Only with what the
+  // character can still give, as its pockets show it: a good used up since
+  // the offer was saved, a card a match plays now or an item bound since
+  // (put on and taken off) leaves it, and a count comes down to what the
+  // character has, so "Zapisz ofertę" never sends what the server refuses
+  // with no tile left to take it out (the code review, #370).
   function startEditing() {
     const character = state.character;
+    const pockets = pocketsOf();
+    const left = new Map(pockets.flatMap((pocket) => (pocket.entries ?? []).filter((entry) => !entry.busy).map((entry) => [entry.key, entry.have])));
+    const tradable = new Set((pockets.find((pocket) => pocket.id === 'items')?.items ?? []).map((item) => item.id));
     editing = {
       pocket: 'items',
       gold: Math.min(view.mine.gold, character.gold),
-      items: new Set(view.mine.items.map((item) => item.id).filter((id) => character.bag.some((item) => item.id === id))),
-      counts: new Map(stacksOf(view.mine).map((stack) => [stackKey(stack), stack.count])),
+      items: new Set(view.mine.items.map((item) => item.id).filter((id) => tradable.has(id))),
+      counts: new Map(
+        stacksOf(view.mine).flatMap((stack) => {
+          const key = stackKey(stack);
+          const most = left.get(key) ?? 0;
+          return most > 0 ? [[key, Math.min(stack.count, most)]] : [];
+        }),
+      ),
     };
     render();
     globalThis.scrollTo?.(0, 0);
@@ -621,6 +635,12 @@ export function mountTrade(container, { backHash }) {
     };
     set(count);
     const done = (next) => () => {
+      // The other side confirmed or called off the trade meanwhile (the
+      // poll, show): no offer to change any more.
+      if (!editing) {
+        closeSheet();
+        return;
+      }
       if (next > 0) editing.counts.set(entry.key, next);
       else editing.counts.delete(entry.key);
       closeSheet();

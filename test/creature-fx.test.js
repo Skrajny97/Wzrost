@@ -95,6 +95,10 @@ test('a summon whose skill draws no blow of its own strikes as its creature, its
       }
       const sound = summonSound(unit);
       if (sound) assert.ok(recorded.includes(sound), `${figure}: a recorded hit`);
+      // Each strikes with a recorded hit of its own, the elemental's rays of
+      // its element aside (the code review, #370: the Legion Nawii's upiory
+      // had none).
+      if (figure !== 'elemental') assert.ok(summonSound(unit, kind), `${skill.id}: ${figure} has a hit`);
     }
   }
   // The bear bites, then swipes; the bison charges first, then gores; the

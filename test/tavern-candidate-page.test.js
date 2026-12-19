@@ -28,3 +28,11 @@ test('the app opens the candidate page under the Osada, and the page has what th
   assert.match(page, /t\('Tego kandydata nie ma już w Karczmie\.'\)/);
   assert.match(page, /href: TAVERN, text: t\('Do Karczmy'\)/);
 });
+
+test("in the simplified mode the candidate's Moc shows as its number, a hired one's as its Moc now (the code review, #370: it read „NaN”)", () => {
+  const page = read('companion-page.js');
+  // A candidate's `power` is a number (settlement.js), a hired one's { now, worn }.
+  assert.match(page, /const powerNow = \(companion\) => \(typeof companion\.power === 'number' \? companion\.power : \(companion\.power\?\.now \?\? 0\)\);/);
+  assert.match(page, /text: formatNumber\(powerNow\(companion\)\)/);
+  assert.doesNotMatch(page, /formatNumber\(companion\.power\.now\)/);
+});

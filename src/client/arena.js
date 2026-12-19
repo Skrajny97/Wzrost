@@ -187,7 +187,7 @@ export function createArena(fight, { autoplay = 'visible', board = null, more = 
     const art = unit.summon
       ? summonSprite(unit.summon, unit.figure)
       : person
-        ? ((unit.companion ? (companionPortrait(unit.classId, unit.appearance ?? 'male') ?? companionBust(unit.classId, unit.appearance ?? 'male')) : null) ??
+        ? ((unit.companion ? (companionPortrait(unit.classId, unit.appearance ?? 'male', unit.companionForm) ?? companionBust(unit.classId, unit.appearance ?? 'male', unit.companionForm)) : null) ??
           portraitSprite(unit.classId, unit.appearance ?? 'male', { bust: true, skin: unit.skin, evolution: formShown(unit), outfit: unit.outfit }) ??
           classArt(unit.classId))
         : monsterSprite(unit.monsterId);

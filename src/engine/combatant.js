@@ -702,8 +702,10 @@ export function combatantView(unit, opponentLevel, content) {
     ...(unit.outfit && { outfit: unit.outfit }),
     ...(unit.form && { form: unit.form }),
     monsterId: unit.monsterId,
-    // A companion from the Karczma shows its own bust (question 107 B).
+    // A companion from the Karczma shows its own bust (question 107 B), in
+    // its form's look once it has evolved (#371).
     ...(unit.companion && { companion: true }),
+    ...(unit.companionForm && { companionForm: unit.companionForm }),
     elite: unit.elite,
     champion: unit.champion ?? false,
     maxHp: unit.maxHp,

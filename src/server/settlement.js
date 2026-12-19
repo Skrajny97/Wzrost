@@ -788,6 +788,9 @@ function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 
     name: companion.name,
     appearance: companion.appearance,
     classId: companion.classId,
+    // The form it has, whose look its bust and figures show where drawn
+    // (#371), or null before its first evolution.
+    form: form?.id ?? null,
     className: named.name,
     ...(named.base && { baseClassName: named.base }),
     // The levels it fights at: its character's (1287 B).

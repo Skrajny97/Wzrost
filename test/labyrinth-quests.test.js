@@ -90,18 +90,26 @@ describe('the quests of the Labirynt in the engine', () => {
     assert.deepEqual(texts('labyrinthLevels', 6), ['Ukończ 6 poziomów Labiryntu.', 'Complete 6 levels of the Labyrinth.']);
   });
 
-  test("what the day's Labirynt still holds: the levels from where the party stands, nothing once it is over", () => {
-    const left = (levels) => ({ levels, fights: levels * PER_LEVEL });
+  test("what the day's Labirynt still holds: the levels from where the party stands and the rooms still ahead of it, nothing once it is over", () => {
+    const left = (levels, behind = 0) => ({ levels, fights: levels * PER_LEVEL - behind });
     assert.deepEqual(labyrinthLeft(null, content), left(LEVELS));
     assert.deepEqual(labyrinthLeft(stateOf(), content), left(LEVELS));
-    assert.deepEqual(labyrinthLeft(stateOf({ level: 3, row: 2, cleared: 2 }), content), left(LEVELS - 2));
+    // In the third level's third row: its rows up to its own are behind it
+    // (the code review, #370: they counted whole).
+    assert.deepEqual(labyrinthLeft(stateOf({ level: 3, row: 2, cleared: 2 }), content), left(LEVELS - 2, 3));
+    // In the last row before the last level's guardian: the guardian alone.
+    assert.deepEqual(labyrinthLeft(stateOf({ level: LEVELS, row: PER_LEVEL - 2, cleared: LEVELS - 1 }), content), { levels: 1, fights: 1 });
     assert.deepEqual(labyrinthLeft(stateOf({ level: LEVELS, cleared: LEVELS, over: 'done' }), content), left(0));
-    // A fight lost: with a new start left, from the place of the defeat on;
-    // with none left, nothing.
-    assert.deepEqual(labyrinthLeft(stateOf({ level: 2, row: 3, over: 'fainted' }), content), left(LEVELS - 1));
+    // A fight lost: with a new start left, from the place of the defeat on
+    // (its room pays again); with none left, nothing.
+    assert.deepEqual(labyrinthLeft(stateOf({ level: 2, row: 3, over: 'fainted' }), content), left(LEVELS - 1, 3));
     assert.deepEqual(labyrinthLeft(stateOf({ level: 2, row: 3, over: 'fainted', resets: content.labyrinth.reset.perDay, lost: { level: 2, row: 3 } }), content), left(0));
-    // Started again: the levels before the place of the defeat count for nothing.
-    assert.deepEqual(labyrinthLeft(stateOf({ resets: 1, lost: { level: 3, row: 1 } }), content), left(LEVELS - 2));
+    // Lost again before the place of the first defeat, where a day has two
+    // new starts: the second keeps the furthest place.
+    const twice = { ...content, labyrinth: { ...content.labyrinth, reset: { ...content.labyrinth.reset, perDay: 2 } } };
+    assert.deepEqual(labyrinthLeft(stateOf({ level: 1, row: 4, over: 'fainted', resets: 1, lost: { level: 3, row: 1 } }), twice), left(LEVELS - 2, 1));
+    // Started again: the rooms before the place of the defeat count for nothing.
+    assert.deepEqual(labyrinthLeft(stateOf({ resets: 1, lost: { level: 3, row: 1 } }), content), left(LEVELS - 2, 1));
   });
 
   test('none asks for more than is left: the fights and the levels each by their own limit', () => {

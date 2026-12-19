@@ -311,6 +311,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     else if (shown === 'members') fill(body, invitesCard(), guildCard(), inviteCard(), sentCard(), leaveCard());
     else if (shown === 'notices') fill(body, board, help, heroes, ranking);
     else fill(body, invitesCard(), board, help, guildCard(), heroes, ranking, inviteCard(), sentCard(), leaveCard());
+    board?.markRead();
   }
 
   // The guild's board of announcements (998.1, accepted by the author on
@@ -450,10 +451,17 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       }
       if (gone) return;
       redraw();
+      markRead();
+    }
+    // The newest announcement read once the board is on the page: a part
+    // of the Sala Narad without it ("Członkowie") leaves the dots lit
+    // (#448; the code review, #370).
+    function markRead() {
       const newest = messages?.at(-1);
-      if (newest) channelRead('notice', newest.id);
+      if (newest && box.isConnected) channelRead('notice', newest.id);
     }
     box.redraw = redraw;
+    box.markRead = markRead;
     redraw();
     load();
     return box;

@@ -149,7 +149,7 @@
     "lowLevelStepPenalty": 0.1,
     "lowLevelMinMultiplier": 0.5,
     "faintXpPenalty": 0.5,
-    "lateFaint": { "$comment": "Od 250. poziomu omdlenie zabiera ćwierć XP poziomu, jak przed 0.8.10 (#471): wtedy połowę poziomu bez podwojenia od 250. (0.5.52).", "fromLevel": 250, "penalty": 0.25 },
+    "lateFaint": { "$comment": "Od 250. poziomu omdlenie zabiera ćwierć XP poziomu, jak przed 0.8.10 (#471): wtedy połowę poziomu bez podwojenia od 250. (0.5.52). Przed 250. poziomem nigdy więcej niż na 250. (#370).", "fromLevel": 250, "penalty": 0.25 },
     "hpAfterFaint": 0.1
   },
   "rewards": {

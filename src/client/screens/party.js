@@ -473,7 +473,7 @@ export function mountParty(container) {
     );
   }
 
-  Promise.all([call('GET', '/api/party'), call('GET', '/api/friends').catch(() => null)])
+  Promise.all([call('GET', '/api/party'), call('GET', '/api/friends?peek=1').catch(() => null)])
     .then(([party, known]) => {
       friends = known?.friends ?? [];
       show(party);
