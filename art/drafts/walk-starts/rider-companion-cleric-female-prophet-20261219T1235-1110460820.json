@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-cleric-female-prophet",
+  "tool": "pixellab generate-image-v2",
+  "description": "the older woman of the reference picture riding: the same face, drawn clearly in profile with one eye plainly visible under the brow, the same light fair skin on the face and the hands, not dark and not tanned, the same greying hair, the same deep hood of white linen over her head, the face bare under it, the same thin white blindfold over her eyes embroidered with one golden open eye, the same huge radiant golden sun disc of light floating behind her head like a halo, the same long loose sleeveless robes of white and pale sky-blue that flutter around her, the same small golden sparks of prophecy rising around her, a bare foot, nothing in the hands but the reins, no staff; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole bare foot at the bottom with the toes pointing right; the vestments falling over the upper leg but the lower leg and the bare foot showing below it; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second foot; the whole figure from the top of the head to the sole of the foot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/cleric-female-prophet.png",
+      "usage": "the character's look: this same older woman, her face, hair, clothes, armour and colours, drawn the same way; not her standing pose and not the staff in her hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08158285239007738
+  },
+  "images": 4
+}
