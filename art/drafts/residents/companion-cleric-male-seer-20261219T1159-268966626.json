@@ -1,0 +1,23 @@
+{
+  "id": "companion-cleric-male-seer",
+  "tool": "pixellab generate-image-v2",
+  "description": "an old slavic priest for hire, long white hair combed back, a long full white beard, bushy white eyebrows, gentle grey eyes, now a seer of the stars, nothing like a priest: a tall pointed hood of the night sky over his head, deep midnight blue with tiny glowing silver stars, a third eye glowing pale blue on his forehead, a long midnight blue robe with glowing silver constellations, a great cloak of the starry night sky spreading wide behind him, a ring of small glowing stars and moons circling around his body, no book anywhere in the picture, nothing in front of his face or beard, the whole face clearly visible, the whole headdress inside the picture, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, his shoulders fill the whole bottom of the picture from the left edge to the right edge, the head and body turned to the right in three-quarter view like the first reference portrait, looking to the right, not straight at the viewer, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/cleric-male.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, beard, skin tone and build; dress him in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-male-seer.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as he wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041657972335815
+  },
+  "images": 4
+}
