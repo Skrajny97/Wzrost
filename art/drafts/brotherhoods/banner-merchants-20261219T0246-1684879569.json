@@ -1,0 +1,14 @@
+{
+  "id": "banner-merchants",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art decoration for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, standing directly on bare ground with no ground tile, base or platform under it, no letters, no text, the standard of a slavic merchants' company: a long deep blue cloth banner hanging from a gilded crossbar on a tall polished wooden pole, embroidered with golden balance scales above an orange amber stone, golden tassels at its corners, a small brass bell hanging from the crossbar",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08204992670483059
+  },
+  "images": 4
+}

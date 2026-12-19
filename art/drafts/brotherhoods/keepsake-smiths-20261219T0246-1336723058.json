@@ -1,0 +1,14 @@
+{
+  "id": "keepsake-smiths",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art decoration for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, standing directly on bare ground with no ground tile, base or platform under it, no letters, no text, a keepsake of an old smith master: an anvil forged of dark blue-grey thunder iron with crackling pale blue lightning veins running across it, standing on a thick oak stump bound with iron bands",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803593701256646
+  },
+  "images": 4
+}

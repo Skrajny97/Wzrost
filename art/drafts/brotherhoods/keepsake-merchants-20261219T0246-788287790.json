@@ -1,0 +1,14 @@
+{
+  "id": "keepsake-merchants",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art decoration for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, standing directly on bare ground with no ground tile, base or platform under it, no letters, no text, a keepsake of an old merchant master: a merchant's balance scale with two pans of polished honey-coloured amber hanging from a brass beam, standing on a small carved wooden chest with brass corners",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08044044417805142
+  },
+  "images": 4
+}

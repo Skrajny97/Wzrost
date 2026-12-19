@@ -1,0 +1,14 @@
+{
+  "id": "banner-hunters",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art decoration for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, standing directly on bare ground with no ground tile, base or platform under it, no letters, no text, the standard of a slavic hunters' brotherhood: a long dark green and brown cloth banner hanging from a crossbar on a tall rough wooden pole, embroidered with a lynx head over two crossed spears, a grey wolf pelt draped over the crossbar, a pair of small antlers fixed at the top of the pole",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08206870275073581
+  },
+  "images": 4
+}
