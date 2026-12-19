@@ -277,7 +277,8 @@ describe('Prawia', () => {
 describe('a land written before its creatures (`soon`)', () => {
   // Wierzchołek Świata as if written before its creatures: no encounters,
   // no elite or champion in it, and none of its creatures, materials, names,
-  // Wanted, cries or World Boss in the data.
+  // trophies, Wanted, cries or World Boss in the data; the Bractwa module's
+  // trophy milestones reach only as far as the trophies left (#343).
   const soonData = () => {
     const raw = loadData();
     const summit = raw.regions.find((one) => one.id === 'world-summit');
@@ -293,6 +294,9 @@ describe('a land written before its creatures (`soon`)', () => {
     raw.monsters = raw.monsters.filter((monster) => !gone.has(monster.id));
     raw.materials.materials = raw.materials.materials.filter((material) => !gone.has(material.monster));
     raw.affixes.names = raw.affixes.names.filter((name) => !gone.has(name.monster));
+    raw.trophies.trophies = raw.trophies.trophies.filter((trophy) => !gone.has(trophy.monster));
+    const hall = raw.settlement.brotherhoodsModule.trophies;
+    hall.milestones = hall.milestones.filter((count) => count <= raw.trophies.trophies.length);
     raw.settlement.wanted.variants = raw.settlement.wanted.variants.filter((variant) => !places.has(variant.area));
     for (const boss of raw['world-bosses'].bosses.filter((one) => one.region === 'world-summit')) delete raw.sounds.voices[boss.sound];
     raw['world-bosses'].bosses = raw['world-bosses'].bosses.filter((boss) => boss.region !== 'world-summit');
