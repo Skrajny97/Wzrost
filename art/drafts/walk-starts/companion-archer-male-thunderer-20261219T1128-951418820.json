@@ -1,0 +1,27 @@
+{
+  "id": "companion-archer-male-thunderer",
+  "tool": "pixellab generate-image-v2",
+  "description": "the man archer of the reference pictures: the same face with stubble and a scar across one eyebrow, the same dark steel helmet with small wings on the sides that leaves the face bare, the same dark blue steel armour with silver trim, the same dark blue cloak, crackling bright cyan lightning around his arms and hands, the same quiver of glowing blue arrows on his back, dark boots, the bow and the quiver of arrows strapped flat on his back as on the rider picture, the whole bow behind the body, the near arm hanging down freely at his side, both hands empty and loosely closed, holding nothing, the whole body seen exactly from the side in strict profile like the mannequin and like the rider picture, the face in profile with only one eye visible, the chest and the front of the armour not turned towards the viewer, facing and walking to the right, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/riders/archer-male-thunderer.png",
+      "usage": "the same person seen exactly from the side in profile: the face in profile, hair, headwear, clothes, colours and drawing style; walking on foot, not sitting, no horse and no reins, the hands empty"
+    },
+    {
+      "path": "art/references/companions/forms/archer-male-thunderer.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the bow in the hand: the bow is on the back"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08147526537047492
+  },
+  "images": 4
+}

@@ -1,0 +1,27 @@
+{
+  "id": "companion-warrior-male-colossus",
+  "tool": "pixellab generate-image-v2",
+  "description": "the very big burly warrior of the reference pictures, as wide and stocky as in the reference pictures: the same face, the same heavy open-faced steel helm with gold trim that leaves the face and the braided beard bare, the same enormous layered plate armour of polished steel with gold edges that makes him even broader, the same royal blue surcoat with a golden castle emblem, dark boots, no morning star and no shield, the near arm hanging down freely at his side, both hands empty and loosely closed, holding nothing, the whole body seen exactly from the side in strict profile like the mannequin and like the rider picture, the face in profile with only one eye visible, the chest and the front of the coat not turned towards the viewer, facing and walking to the right, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/riders/warrior-male-colossus.png",
+      "usage": "the same person seen exactly from the side in profile: the face in profile, hair, headwear, clothes, colours and drawing style; walking on foot, not sitting, no horse and no reins, the hands empty"
+    },
+    {
+      "path": "art/references/companions/forms/warrior-male-colossus.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the morning star and the shield in the hands"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08104059863090515
+  },
+  "images": 4
+}
