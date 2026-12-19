@@ -1,0 +1,14 @@
+{
+  "id": "world-settlement",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a small slavic forest village behind a wooden palisade at dusk: thatched wooden huts with warm lit windows, thin smoke rising from the roofs, an open wooden gate with two burning torches, a stone well in the village square, dark spruces around, the open gate in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of teal greens, browns and sand with warm gold and orange accents, no text, no border, no people, no animals",
+  "style": "src/client/art/squares/combat-explore.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

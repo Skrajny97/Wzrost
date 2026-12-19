@@ -1,0 +1,14 @@
+{
+  "id": "world-brotherhoods",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a wide sunny forest clearing beyond a crossroads with a wooden signpost: four small wooden lodges of craftsmen's brotherhoods around a ring of huge ancient oak trees in the middle, a small herb garden, a forge with smoke from its chimney, a hunters' lodge with antlers over the door and a traders' stall with a red striped awning, the ring of ancient oaks in the middle as a clear focal point, clear shapes readable at a small size, muted dark palette of teal greens, browns and sand with warm gold and orange accents, no text, no border, no people, no animals",
+  "style": "src/client/art/squares/combat-explore.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
