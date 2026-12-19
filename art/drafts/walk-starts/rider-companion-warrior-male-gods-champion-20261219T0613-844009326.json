@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-warrior-male-gods-champion",
+  "tool": "pixellab generate-image-v2",
+  "description": "the very big burly warrior of the reference picture riding, as wide and stocky as in the reference: the same face, the same long blond beard in two braids, the same radiant crown of golden sun rays behind his head, the same golden wings on his back, gleaming white and gold armour with a lion head on the chest, the same deep blue cape with stars, a dark boot, nothing in the hands but the reins, no sword and no shield; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole sandalled foot at the bottom with the toes pointing right; the cape hanging straight down without blowing; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/warrior-male-gods-champion.png",
+      "usage": "the character's look: this same big man, his face, hair, clothes, armour and colours, drawn the same way; not his standing pose and not the sword and not the shield in his hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08100982406404283
+  },
+  "images": 4
+}

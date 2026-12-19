@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-shadow-male-dark-king",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young man of the reference picture riding: the same face with a thin moustache, the same messy black hair, the same black eclipse ring behind his head, the same huge black feathered wings, the same black spiked crown, the same black armour with thin silver lines, the same long black cape, a dark boot, nothing in the hands but the reins, no sword; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the cloak hanging straight down without blowing; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/shadow-male-dark-king.png",
+      "usage": "the character's look: this same young man, his face, hair, clothes, armour and colours, drawn the same way; not his standing pose and not the sword in his hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08111496766408284
+  },
+  "images": 4
+}

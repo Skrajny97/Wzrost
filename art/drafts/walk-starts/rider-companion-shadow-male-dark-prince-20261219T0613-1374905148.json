@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-shadow-male-dark-prince",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young man of the reference picture riding: the same face with a thin moustache, the same messy black hair, the same spiked black crown, the same black and deep purple spiked armour with glowing violet edges, the same long black cape, purple shadow tendrils around him, a dark boot, nothing in the hands but the reins, no blades; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the cloak hanging straight down without blowing; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/shadow-male-dark-prince.png",
+      "usage": "the character's look: this same young man, his face, hair, clothes, armour and colours, drawn the same way; not his standing pose and not the blades in his hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0809085312154558
+  },
+  "images": 4
+}
