@@ -16840,6 +16840,116 @@ button.farm-plot {
   line-height: 1.4;
 }
 
+/* The Łowisko (#366, 2249 B): its picture beside how the hunt goes, then the
+   creatures by the places of their hunts as the Bestiariusz's rows (.danger-
+   row), each a button with the trophy beside it; a tap opens the hunt's
+   sheet. */
+.brotherhoods-hunt-intro {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+}
+
+.brotherhoods-hunt-art {
+  display: flex;
+  flex: none;
+  justify-content: center;
+}
+
+.brotherhoods-hunt-art .settlement-place-art {
+  width: 128px;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.brotherhoods-hunt-how {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.brotherhoods-hunt-how p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.brotherhoods-hunt-place {
+  display: grid;
+  gap: 2px;
+}
+
+.brotherhoods-hunt-place .section-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.brotherhoods-hunt-levels {
+  margin: 0 0 4px;
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.brotherhoods-hunt-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.brotherhoods-hunt-pick .danger-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.brotherhoods-hunt-sheet {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.brotherhoods-hunt-facts {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.brotherhoods-hunt-facts p {
+  margin: 0;
+}
+
+.brotherhoods-hunt-where {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.brotherhoods-hunt-trophy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.brotherhoods-hunt-potions {
+  display: grid;
+  gap: 6px;
+}
+
 /* The board's page: its title, the Akceptacja Bractw and the board, 16 apart
    as the page's own parts are (.screen-body); on a computer side by side. */
 .settlement-board-view,

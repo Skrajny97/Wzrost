@@ -4382,5 +4382,13 @@
   "Stopień: {standing}": "Standing: {standing}",
   "Dary mistrza": "The master's gifts",
   "Księga Bractw jest jeszcze pusta. Zapisze się w niej każdy rozdział, który usłyszysz od mistrzów.": "The Book of the Brotherhoods is still empty. Every chapter you hear from the masters will be written in it.",
-  "Łowisko jeszcze się szykuje. Wkrótce wybierzesz tu stwora z Bestiariusza, którego trofeum jeszcze nie masz, i ruszysz na godzinne łowy.": "The Hunting Ground is still being prepared. Soon you'll pick a creature from the Bestiary whose trophy you don't have yet and set off on an hour-long hunt."
+  "Łowisko: {creature}": "Hunting Ground: {creature}",
+  "Na tego stwora nie zapolujesz teraz na Łowisku.": "You can't hunt this creature on the Hunting Ground right now.",
+  "Twoja postać jest teraz w drodze. Na łowy ruszysz, gdy wróci.": "Your character is away right now. You'll set off on the hunt once they're back.",
+  "Wybierz stwora, którego trofeum jeszcze nie masz. Łowy trwają {time}, a w każdej walce spotkasz tylko jego. Za wygraną zgarniesz jego trofeum na pewno.": "Pick a creature whose trophy you don't have yet. The hunt lasts {time}, and every fight is against that creature alone. Win and you'll take its trophy for sure.",
+  "Nie ma teraz stwora na łowy. Łowisko proponuje stwory spotkane już na wyprawach, których trofeum jeszcze nie masz.": "There's no creature to hunt right now. The Hunting Ground offers creatures you've already met on explorations whose trophy you don't have yet.",
+  "Trofeum: {trophy}": "Trophy: {trophy}",
+  "Łowy: {creature}": "Hunt: {creature}",
+  "Łowy trwają {time}, a w każdej walce spotkasz tylko tego stwora. Za wygraną zgarniesz jego trofeum na pewno, a do tego złoto, doświadczenie i łupy jak z wyprawy.": "The hunt lasts {time}, and every fight is against this creature alone. Win and you'll take its trophy for sure, plus gold, experience and loot as on an exploration.",
+  "Ruszaj na łowy": "Set off on the hunt"
 }

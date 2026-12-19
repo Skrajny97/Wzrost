@@ -3476,8 +3476,17 @@ Szczegóły, których plan (2243–2250) nie rozstrzygał, rozstrzygam najprosts
     - Ekran siedziby ma mistrza z popiersiem i stopniem, rozdział opowieści z Próbą i „Odbierz”, dary i stopień w Bractwie z nagrodą do odebrania. Akceptacja Bractw schodzi z planszy Osady do siedzib, a jej zdanie o tym, skąd reputacja, dostaje na Terenie Bractw dopisek o rozdziałach opowieści (`glade.how`).
     - Kropki: serwer podaje osobno, co czeka na Terenie Bractw (`brotherhoodsWaiting`: nagroda za stopień albo gotowa Próba), i co w samej Osadzie (`osadaWaiting`). Kropka zakładki świeci, gdy czeka cokolwiek.
     - Na komputerze polana wypełnia wysokość ekranu (ekran do 1120 px), a „Powrót” stoi nad tytułem w kolumnie obok planszy, tak samo w Osadzie pod Światem. Na telefonach węższych niż 360 px nazwy siedzib mają mniejszą czcionkę, żeby się nie stykały.
-    - Krąg Bractw pokazuje Księgę Bractw, a Łowisko na razie tylko zapowiedź: wybór stwora i łowy (2249 B) przyjdą w następnym kroku.
+    - Krąg Bractw pokazuje Księgę Bractw. Łowisko z wyborem stwora i łowami (2249 B) opisuje pkt 17.
     - Test: `test/brotherhoods-module.test.js` („the Świat…”, z modułem i bez niego).
+17. **Łowisko w kodzie (2249 B ze zmianą autora).** Łowy to zwykła wyprawa, na której każda walka jest z jednym wybranym stworem (`quarry`, `src/engine/hunting-ground.js`).
+    - Łowisko proponuje stwory z Bestiariusza, które postać już spotkała i których trofeum jeszcze nie ma. Nie ma na nim elity ani czempiona żadnego miejsca, bo ich trofea i tak wypadają na pewno.
+    - Łowy idą w najwyższym otwartym dla postaci miejscu, w którym stwór chodzi sam, a gdy takiego nie ma, w najwyższym, w którym w ogóle się pojawia. Stwór z miejsc jeszcze zamkniętych czeka, aż postać tam dojdzie. Na 500. poziomie Łowisko ma wszystkie stwory z trofeami.
+    - W każdej walce stwór jest sam (jedno z jego spotkań w tym miejscu, według ich wag): bez elity i czempiona miejsca, bez celu z listu gończego i bez plotek o rzadkich stworach. Pierwsza wygrana walka daje trofeum na pewno.
+    - Łowy trwają godzinę (`brotherhoodsModule.huntingGround.minutes`), ale nie dłużej niż najdłuższa wyprawa, jaką postać ma już otwartą. Złoto, XP i znaleziska są jak z wyprawy tej długości w tym miejscu, a mikstury bierze się jak na wyprawę.
+    - Raport ma tytuł „Łowisko: <stwór>” i nie ma „Wyrusz ponownie”: kolejnego stwora wybiera się na Łowisku.
+    - API: `GET /api/brotherhoods/hunting-ground` (długość łowów i stwory, każdy z trofeum i miejscem) i `POST /api/brotherhoods/hunting-ground` z `monsterId` i miksturami jak na wyprawę.
+    - Ekran Łowiska (makiety 2630, czekają na ocenę): obrazek Łowiska z opisem łowów, a pod nim stwory według miejsc, jak wiersze Bestiariusza, każdy z trofeum obok. Po dotknięciu stwora okienko łowów: miejsce, trofeum z opisem, mikstury jak w Opcjach wyprawy (ten sam zapamiętany wybór) i „Ruszaj na łowy”, po którym gra przechodzi do Walki. Gdy postać jest w drodze, przycisk czeka, aż wróci.
+    - Test: `test/hunting-ground.test.js` (silnik i API, z modułem i bez niego).
 
 ## Końcowy przegląd zmian z 17–18.12 (#370, 19.12.2026, od 0.8.22)
 

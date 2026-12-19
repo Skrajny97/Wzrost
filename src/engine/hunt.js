@@ -465,6 +465,24 @@ export function eliteEncounter(area, content) {
   return { elite: true, members: [{ monsterId: area.elite, level: area.maxLevel + content.balance.hunt.eliteLevelBonus }] };
 }
 
+// A fight of the Łowisko's hunt (#366, hunting-ground.js): one of the
+// place's plain encounters of the hunted creature alone, by their weights,
+// never its elite (the author: „nie ma dotyczyć elity, a wszystkich
+// stworów”); the creature alone at the place's level where the place has
+// none such.
+/**
+ * @param {Area} area
+ * @param {string} monsterId
+ * @param {Rng} rng
+ * @param {Content} content
+ * @param {number} characterLevel
+ */
+export function quarryEncounter(area, monsterId, rng, content, characterLevel) {
+  const alone = encountersFor(area, characterLevel).filter((/** @type {Encounter} */ encounter) => encounter.monsters.every((/** @type {string} */ id) => id === monsterId));
+  const encounter = alone.length > 0 ? rng.weighted(alone, (/** @type {Encounter} */ one) => one.weight) : { weight: 1, monsters: [monsterId] };
+  return regularEncounter(encounter, area, rng, content, { characterLevel });
+}
+
 // The region's champion, alone and above the elite.
 /**
  * @param {Area} area
@@ -907,13 +925,18 @@ function settingOut(one, week, area, id, content) {
 // character's guild over the place's land gives (1200 A, guild-lands.js),
 // 0 without one; on a trip each member's own. `sign`: the share more gold
 // and materials from the creatures of the Znak dnia over the place as it set
-// out (1583, day-signs.js), 0 without it.
+// out (1583, day-signs.js), 0 without it. `quarry`: the creature hunted on
+// the Łowisko of the Teren Bractw (#366, hunting-ground.js): every fight is
+// with it (quarryEncounter), none with an elite, a champion or a wanted
+// target, and each one is marked `quarry`, so its trophy comes for sure
+// once it is beaten (fightsBeaten in trophies.js); null on any other
+// exploration.
 /**
  * @param {Record<string, any>} options
  * @param {Content} content
  */
 export function simulateHunt(
-  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, goldMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null },
+  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, quarry = null, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, goldMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null },
   content,
 ) {
   // A Drużyna's trip (src/server/trips.js) gives `roster`, its players in
@@ -1149,7 +1172,7 @@ export function simulateHunt(
   // exploration began in Polish (a player's report, 27.11.2026).
   // Read only where `sought` is, which needs both.
   const rules = /** @type {Record<string, any>} */ (wantedOf(content));
-  const sought = rules && wanted && wanted.areaId === area.id && !first ? { ...wanted, name: wantedName(wanted, content) } : null;
+  const sought = rules && wanted && wanted.areaId === area.id && !first && !quarry ? { ...wanted, name: wantedName(wanted, content) } : null;
   const own = Boolean(sought) && sought.own !== false;
   const wantedRng = /** @type {Rng} */ (sought ? createRng(`${seed}:wanted`) : null);
   const sighting = { met: false, beaten: false };
@@ -1237,7 +1260,12 @@ export function simulateHunt(
     const meeting = Boolean(sought) && !sighting.met && wantedRng.chance(rules.chance);
     if (meeting) sighting.met = true;
     /** @type {Encounter} */
-    const encounter = meeting ? wantedEncounter(sought) : rollEncounter(area, rng, content, lead.level, pace, tracked, unknown, scouted);
+    // On the Łowisko's hunt (`quarry`) every fight is with its creature.
+    const encounter = quarry
+      ? quarryEncounter(area, quarry, rng, content, lead.level)
+      : meeting
+        ? wantedEncounter(sought)
+        : rollEncounter(area, rng, content, lead.level, pace, tracked, unknown, scouted);
     if (catchUp && (encounter.elite || encounter.champion)) {
       catchUp = { elite: catchUp.elite && !encounter.elite, champion: catchUp.champion && !encounter.champion };
       if (!catchUp.elite && !catchUp.champion) catchUp = null;
@@ -1295,6 +1323,7 @@ export function simulateHunt(
       champion: encounter.champion ?? false,
       tough: encounter.tough ?? false,
       ...(meeting && { wanted: true }),
+      ...(quarry && { quarry: true }),
       enemies: enemies.map((/** @type {Record<string, any>} */ enemy) => ({ name: enemy.name, level: enemy.level, monsterId: enemy.monsterId })),
       won: fight.won,
       hpBefore,

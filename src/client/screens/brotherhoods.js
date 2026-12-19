@@ -14,18 +14,21 @@
 //   with what it gives (the Akceptacja Bractw, moved here from the Osada's
 //   board, with the standing's reward);
 // - the Krąg Bractw holds the Księga Bractw, the scenes read;
-// - the Łowisko says what it will be (2249 B with the author's change).
+// - the Łowisko lists the creatures met whose trophies the character
+//   lacks, by the places of their hunts, and sets out on the hunt for one
+//   (2249 B with the author's change; hunting-ground.js in the engine).
 
-import { brotherhoodPlaceArt, gladeGround, residentBust } from '../art.js';
+import { brotherhoodPlaceArt, gladeGround, monsterSprite, residentBust, trophySprite } from '../art.js';
 import { fill, h, icon } from '../dom.js';
-import { formatNumber } from '../format.js';
+import { formatMinutes, formatNumber } from '../format.js';
 import { leaveView, openView } from '../history.js';
+import { supplyPickers } from '../hunt-supplies.js';
 import { t } from '../i18n.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { dayPart } from '../scenes.js';
 import { squareDoors } from '../square-doors.js';
 import { call, isUnlocked, state } from '../state.js';
-import { pageHeading, systemPanel, toast, withButton } from '../ui.js';
+import { closeSheet, openSheet, pageHeading, systemPanel, toast, withButton } from '../ui.js';
 
 export const WORLD = '#/swiat';
 export const GROUNDS = '#/bractwa';
@@ -46,6 +49,8 @@ const SIDE_GAP = 20;
 // A seat's look by the standing's index (1798 A): Obcy and Znajomy 1,
 // Stały klient 2, Zaufany 3, Przyjaciel and Brat 4, Mistrz 5.
 const SEAT_LOOKS = [1, 1, 2, 3, 4, 4, 5];
+// The glade's place of the Łowisko (data/settlement.json).
+const HUNTING_GROUND = 'hunting-ground';
 
 const say = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 
@@ -77,21 +82,28 @@ export function mountWorld(container) {
 }
 
 // The Teren Bractw: the glade, or one of its places.
-export function mountGrounds(container, { params = {} } = {}) {
+export function mountGrounds(container, { params = {}, navigate = null } = {}) {
   if (!worldOn()) {
     location.replace('#/osada');
     return {};
   }
   const placeId = params.place ?? null;
   let data = null;
+  // The Łowisko's hunt and creatures (/api/brotherhoods/hunting-ground),
+  // on its screen alone.
+  let ground = null;
   let failure = null;
   let gone = false;
 
   async function load() {
     try {
-      const answer = await call('GET', '/api/brotherhoods');
+      const [answer, hunting] = await Promise.all([
+        call('GET', '/api/brotherhoods'),
+        placeId === HUNTING_GROUND ? call('GET', '/api/brotherhoods/hunting-ground') : null,
+      ]);
       if (gone) return;
       data = answer.brotherhoods;
+      ground = hunting?.huntingGround ?? null;
       failure = null;
     } catch (error) {
       if (gone) return;
@@ -364,9 +376,119 @@ export function mountGrounds(container, { params = {} } = {}) {
     );
   }
 
-  // The Łowisko (2249 B with the author's change): what it will be.
+  // A place's levels, as at the Walka's Bestiariusz.
+  const levelsOf = (area) =>
+    area.minLevel === area.maxLevel ? t('poz. {level}', { level: area.minLevel }) : t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel });
+  const awayText = () => t('Twoja postać jest teraz w drodze. Na łowy ruszysz, gdy wróci.');
+
+  // The Łowisko (2249 B with the author's change; hunting-ground.js in the
+  // engine): the creatures met whose trophies the character lacks, by the
+  // places of their hunts in the order of their levels, each a row as in
+  // the Bestiariusz with its trophy beside it; a tap shows its hunt.
   function huntingGroundView(place) {
-    fill(container, placeHeading(place.name, place.description), systemPanel(t('Łowisko jeszcze się szykuje. Wkrótce wybierzesz tu stwora z Bestiariusza, którego trofeum jeszcze nie masz, i ruszysz na godzinne łowy.')));
+    const groups = [];
+    for (const creature of ground.creatures) {
+      const last = groups.at(-1);
+      if (last?.area.id === creature.area.id) last.creatures.push(creature);
+      else groups.push({ area: creature.area, creatures: [creature] });
+    }
+    const art = brotherhoodPlaceArt(place.id);
+    fill(
+      container,
+      placeHeading(place.name, place.description),
+      h(
+        'section',
+        { class: 'card brotherhoods-hunt-intro' },
+        art && h('span', { class: 'brotherhoods-hunt-art' }, art),
+        h(
+          'div',
+          { class: 'brotherhoods-hunt-how' },
+          h('p', { text: t('Wybierz stwora, którego trofeum jeszcze nie masz. Łowy trwają {time}, a w każdej walce spotkasz tylko jego. Za wygraną zgarniesz jego trofeum na pewno.', { time: formatMinutes(ground.minutes) }) }),
+          state.character?.activity && h('p', { class: 'muted', text: awayText() }),
+        ),
+      ),
+      groups.length === 0
+        ? systemPanel(t('Nie ma teraz stwora na łowy. Łowisko proponuje stwory spotkane już na wyprawach, których trofeum jeszcze nie masz.'))
+        : groups.map((group) =>
+            h(
+              'section',
+              { class: 'card brotherhoods-hunt-place' },
+              h('h2', { class: 'section-title', text: group.area.name }),
+              h('p', { class: 'muted brotherhoods-hunt-levels', text: levelsOf(group.area) }),
+              h(
+                'ul',
+                { class: 'danger-list' },
+                group.creatures.map((creature) =>
+                  h(
+                    'li',
+                    { class: 'danger-row' },
+                    h(
+                      'button',
+                      { type: 'button', class: 'brotherhoods-hunt-pick', onClick: () => huntSheet(creature) },
+                      h('span', { class: 'danger-art' }, monsterSprite(creature.id) ?? icon('beast', { size: 28 })),
+                      h(
+                        'span',
+                        { class: 'danger-text' },
+                        h('span', { class: 'danger-name', text: creature.name }),
+                        h('span', { class: 'danger-meta', text: t('Trofeum: {trophy}', { trophy: creature.trophy.name }) }),
+                      ),
+                      h('span', { class: 'danger-trophy', 'aria-hidden': 'true' }, trophySprite(creature.trophy.id)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
+  }
+
+  // A creature's hunt: its place, its trophy with its words, the hunt's
+  // length, the potions to take as in "Opcje wyprawy" (hunt-supplies.js,
+  // the choice kept for the Walka's explorations too) and „Ruszaj na
+  // łowy”, after which the Walka shows the hunt under way.
+  function huntSheet(creature) {
+    const away = Boolean(state.character?.activity);
+    const { potions } = supplyPickers(state.character);
+    potions?.update(ground.minutes);
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Łowy: {creature}', { creature: creature.name }) }),
+      h(
+        'div',
+        { class: 'brotherhoods-hunt-sheet' },
+        h('span', { class: 'danger-art brotherhoods-hunt-creature' }, monsterSprite(creature.id) ?? icon('beast', { size: 28 })),
+        h(
+          'div',
+          { class: 'brotherhoods-hunt-facts' },
+          h('p', { class: 'brotherhoods-hunt-where', text: `${creature.area.name} · ${levelsOf(creature.area)}` }),
+          h(
+            'p',
+            { class: 'brotherhoods-hunt-trophy' },
+            h('span', { class: 'danger-trophy', 'aria-hidden': 'true' }, trophySprite(creature.trophy.id)),
+            h('span', {}, h('strong', { text: creature.trophy.name }), creature.trophy.description && h('span', { class: 'muted', text: ` ${creature.trophy.description}` })),
+          ),
+        ),
+      ),
+      h('p', { class: 'muted', text: t('Łowy trwają {time}, a w każdej walce spotkasz tylko tego stwora. Za wygraną zgarniesz jego trofeum na pewno, a do tego złoto, doświadczenie i łupy jak z wyprawy.', { time: formatMinutes(ground.minutes) }) }),
+      potions && h('div', { class: 'brotherhoods-hunt-potions' }, potions.element),
+      away && h('p', { class: 'muted', text: awayText() }),
+      h('button', {
+        type: 'button',
+        class: 'button button--world',
+        disabled: away,
+        text: t('Ruszaj na łowy'),
+        onClick: (event) =>
+          withButton(event.currentTarget, async () => {
+            const answer = await call('POST', '/api/brotherhoods/hunting-ground', {
+              monsterId: creature.id,
+              ...(potions && { potions: potions.taken(), healBelow: potions.below() }),
+            });
+            state.character = answer.character;
+            closeSheet();
+            if (navigate) navigate('#/walka');
+            else location.hash = '#/walka';
+          }),
+      }),
+    );
   }
 
   function render() {
@@ -375,6 +497,7 @@ export function mountGrounds(container, { params = {} } = {}) {
     const place = placeId && glade().places.find((one) => one.id === placeId);
     if (placeId && !place) return location.replace(GROUNDS);
     if (!place) return gladeView();
+    if (place.id === HUNTING_GROUND && !ground) return fill(container, placeHeading(place.name, place.description), h('p', { class: 'muted', text: t('Wczytywanie…') }));
     const master = masterOf(place);
     if (master) return seatView(place, master);
     if (place.id === 'circle') return circleView(place);

@@ -277,7 +277,14 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
           report.hall
           ? heading(t('Sala prób'), `${report.hall.areaName} · ${dateTimeFormat.format(new Date(report.endsAt))}`)
           : heading(
-            report.flash ? t('Błyskawiczne polowanie') : report.quick ? t('Szybkie Polowanie') : t('Raport z wyprawy'),
+            // The Łowisko's hunt (#366) by its creature.
+            report.quarry
+              ? t('Łowisko: {creature}', { creature: report.quarry.name })
+              : report.flash
+                ? t('Błyskawiczne polowanie')
+                : report.quick
+                  ? t('Szybkie Polowanie')
+                  : t('Raport z wyprawy'),
             `${report.areaName ?? report.regionName} · ${formatMinutes(report.minutes)} · ${dateTimeFormat.format(new Date(report.endsAt))}`,
             huntBack(report),
           ),
@@ -1068,8 +1075,11 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     const asked = report.again ?? null;
     const along = asked?.pact !== false && partyCopies(party).length > 0;
     const place = { area: report.areaName ?? report.regionName, time: formatMinutes(report.minutes) };
+    // None after the Łowisko's hunt (#366): its next creature is chosen
+    // on the Łowisko.
     const again =
       idle &&
+      !report.quarry &&
       character.huntDurations.includes(report.minutes) &&
       h('button', {
         type: 'button',

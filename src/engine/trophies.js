@@ -158,10 +158,11 @@ export function trophyBook(discovered, met, content) {
 // The creatures beaten in won fights (an exploration's, a tower floor's,
 // a portal's run's, the Sala prób's: each fight keeps its enemies): an
 // elite and a champion (monsters.json marks them, and no land meets them
-// among its ordinary creatures) and a wanted poster's target, alone in its
-// fight, leave their trophies for sure; on a tower's elite floor its
-// ordinary creatures do not. The people of an event's fight are no
-// creatures.
+// among its ordinary creatures), a wanted poster's target, alone in its
+// fight, and the creature hunted on the Łowisko (#366: a fight marked
+// `quarry`, hunting-ground.js) leave their trophies for sure; on a
+// tower's elite floor its ordinary creatures do not. The people of an
+// event's fight are no creatures.
 /**
  * @param {Record<string, any>[]} fights
  * @param {TrophyContent} content
@@ -175,7 +176,7 @@ export const fightsBeaten = (fights, content) =>
         .filter((/** @type {Record<string, any>} */ enemy) => !content.eventFoesById[enemy.monsterId])
         .map((/** @type {Record<string, any>} */ enemy) => {
           const monster = content.monstersById[enemy.monsterId];
-          return { monsterId: enemy.monsterId, sure: Boolean(fight.wanted || monster?.elite || monster?.champion) };
+          return { monsterId: enemy.monsterId, sure: Boolean(fight.wanted || fight.quarry || monster?.elite || monster?.champion) };
         }),
     );
 

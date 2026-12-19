@@ -636,6 +636,10 @@ export async function startHunt(context) {
 // `hell`: a Piekielna wyprawa (the author, 19.11.2026), on the same terms:
 // creatures stronger still, for more gold, chests and materials; it wins
 // over `hard` when both come.
+// `quarry`: the creature of the Łowisko's hunt (#366, brotherhoods.js),
+// every fight with it (simulateHunt), so never from the request's body: no
+// rumor, no elite or champion more often, no wanted target and no
+// "Wyrusz ponownie" with it.
 // `haste`: the share shorter a Drużyna's boon makes its trip's wait
 // (party-events.js), as a mount does. `defer`: the start is not written
 // but given back with its statements, for the caller's own batch: a
@@ -645,7 +649,7 @@ export async function beginHunt(
   player,
   { areaId, regionId, minutes, avoidRare = false, seekRare = false, trackQuests = false, trackUnknown = false, potions, healBelow, scout = null, hard = false, hell = false, meal = null, mealPortions = 1, mealReplaces = null, pact = null } = {},
   now,
-  { quick = false, flash = false, party: crew = null, mount = null, haste = 0, also = [], defer = false } = {},
+  { quick = false, flash = false, party: crew = null, mount = null, haste = 0, also = [], defer = false, quarry = null } = {},
 ) {
   // regionId: "Wyrusz ponownie" from a report made before inner regions.
   const id = areaId ?? regionId;
@@ -717,13 +721,13 @@ export async function beginHunt(
   // rumor up. Not a Szybkie Polowanie, nor one avoiding them.
   const stored = JSON.parse(player.row.settlement ?? '{}');
   const kept = settlementOn() ? stored : null;
-  const rumor = !quick && !avoidRare ? rumorFactor(stored.rumor, area.id, now, content()) : 1;
+  const rumor = !quick && !avoidRare && !quarry ? rumorFactor(stored.rumor, area.id, now, content()) : 1;
   // The Bractwo Łowców (591 A, B), as at the start: more materials from the
   // character's own creatures, and the elite and the champion more often (on
   // a Drużyna's trip, its leader's, as its encounters), not on a Szybkie
   // Polowanie nor on one avoiding them, as the rumor.
   const materialsMore = perkWithRank(player.row, 'materialDrops');
-  const rareMore = !quick && !avoidRare ? perkOf(player.row, 'rareOdds') : 0;
+  const rareMore = !quick && !avoidRare && !quarry ? perkOf(player.row, 'rareOdds') : 0;
   // The ranks of the Bractwa module (1813): the Bractwo Łowców's in
   // materialsMore above, the Kompania Kupców's more gold.
   const goldMore = explorationGoldOf(player.row);
@@ -759,7 +763,7 @@ export async function beginHunt(
   // trip too since 10.11.2026: the trip seeks the target most of those who
   // go hold, and a member keeps its poster only for that one (parties.js,
   // tripWanted).
-  const sought = kept && !quick ? wantedGoing(player.row, kept, area) : null;
+  const sought = kept && !quick && !quarry ? wantedGoing(player.row, kept, area) : null;
   const settlement =
     rumor > 1 || healed
       ? JSON.stringify({
@@ -844,6 +848,7 @@ export async function beginHunt(
     ...(blessing && (!crew || crew.copies === true) && { blessing }),
     ...(quick && { quick }),
     ...(flash && { flash }),
+    ...(quarry && { quarry }),
     // What the player chose as it set out, which "Wyrusz ponownie" on its
     // report sets out with again (#359; the author, 15.12.2026: „"Wyrusz
     // ponownie" ma obejmować te same ustawienia dokładnie (włącznie z
@@ -852,7 +857,7 @@ export async function beginHunt(
     // przymierzem" (true) or "Z towarzyszami" (false), as the client
     // sends it. The Trudna or the Piekielna and the creature tracked are
     // kept above (hard, hell, scouted).
-    asked: { avoidRare, seekRare, trackQuests, trackUnknown, ...(typeof pact === 'boolean' && { pact }) },
+    ...(!quarry && { asked: { avoidRare, seekRare, trackQuests, trackUnknown, ...(typeof pact === 'boolean' && { pact }) } }),
   };
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
@@ -1361,6 +1366,8 @@ function huntInput(player, activity, { options, fighter, area, trip }, { first, 
     // A trip's wanted target (parties.js), the member's own poster for it
     // or a foe only (wanted.js: wantedOnTrip).
     wanted: trip ? wantedOnTrip(trip, options) : (options.wanted ?? null),
+    // The Łowisko's hunt (#366): every fight with its creature.
+    quarry: trip ? null : (options.quarry ?? null),
     // A Trudna wyprawa (true) or a Piekielna ('hell'); on a trip the
     // trip's, kept with its crew (parties.js), so its creatures are the
     // same in every member's report, and each member's own loot and XP
@@ -1617,6 +1624,9 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     ),
     ...(options.quick && { quick: true }),
     ...(options.flash && { flash: true }),
+    // The Łowisko's hunt (#366), with its creature's name in the request's
+    // language.
+    ...(options.quarry && { quarry: { id: options.quarry, name: content().monstersById[options.quarry]?.name ?? options.quarry } }),
     // The Drużyna that went, by name (parties.js).
     ...(options.party && { party: options.party.names }),
     // The choices it set out with, for "Wyrusz ponownie" (#359; beginHunt's
