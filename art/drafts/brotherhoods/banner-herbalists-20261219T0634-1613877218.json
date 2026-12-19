@@ -1,0 +1,23 @@
+{
+  "id": "banner-herbalists",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art decoration for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, standing directly on bare ground with no ground tile, base or platform under it, no letters, no text, the standard of a slavic forest herbalists' brotherhood: one tall straight carved wooden pole standing upright, a short wooden crossbar across its top, a long green cloth banner hanging straight down from the crossbar in front of the pole and centred on it, the pole showing below the banner down to the ground, the banner embroidered with a golden sprig of rue between two green fern leaves, a golden fringe along its bottom edge, a small round wreath of dried herbs with little white and yellow flowers tied at the top of the pole above the crossbar",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/brotherhoods/banner-smiths.png",
+      "usage": "the same kind of standard as this one: the same size, the same straight upright pole with a short crossbar, the banner hanging straight down centred in front of the pole, seen from the same angle; not its red colour, its iron fittings or its emblem"
+    },
+    {
+      "path": "art/references/brotherhoods/banner-merchants.png",
+      "usage": "the same kind of standard as this one: the same size and the same way the banner hangs straight down centred on its pole; not its blue colour, its gold or its emblem"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08265597698423598
+  },
+  "images": 4
+}
