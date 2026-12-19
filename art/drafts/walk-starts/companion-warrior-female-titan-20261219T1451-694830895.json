@@ -1,0 +1,23 @@
+{
+  "id": "companion-warrior-female-titan",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman warrior of the reference pictures: the same face, drawn clearly in profile with one eye plainly visible under the brow, no helmet and nothing on her head, her whole face showing, the same short messy copper-red hair, the same enormous grey steel plate armour with glowing blue runes, a huge blocky grey stone shoulder guard on the near shoulder, shaped like the top of a castle wall with square battlements along its upper edge, sitting on the shoulder and covering the whole near upper arm, its battlements reaching up beside her neck to the height of her ear, so that it stands in front of her hair and her ear, between the face and the arm; the far shoulder guard hidden behind her body; nothing sticks out behind her back or behind her head, the back of the armour flat and plain, nothing like a backpack, no tower and no chimney behind her, dark boots, no shield and no hammer, the near arm hanging down freely at her side, both hands empty and loosely closed, holding nothing, the whole body seen exactly from the side in strict profile like the mannequin and like the rider picture, the face in profile with only one eye visible, the chest and the front of the armour not turned towards the viewer, facing and walking to the right, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/warrior-female-titan.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the shield and the hammer in the hands"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08073181491427951
+  },
+  "images": 4
+}
