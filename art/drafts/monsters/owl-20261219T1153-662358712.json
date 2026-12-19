@@ -1,0 +1,19 @@
+{
+  "id": "owl",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "tawny owl with big dark eyes and mottled brown feathers, standing on its own talons, full body, front view, the creature alone, no rocks, no ground, no background, no branch, no perch",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/monsters/owl.png",
+      "usage": "the creature's look the author approved: the same tawny owl with the same face, colours and pose; only the creature, without the branch"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023124698368072513
+  },
+  "images": 1
+}

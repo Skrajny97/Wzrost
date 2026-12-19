@@ -1,0 +1,19 @@
+{
+  "id": "water-spider",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "water spider, a dark brown hairy spider holding a big silvery air bubble around its body, long legs, sharp fangs, full body, the creature alone, no rocks, no ground, no background, no plant stem, no reed, no water",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/monsters/water-spider.png",
+      "usage": "the creature's look the author approved: the same water spider with the same face, colours and pose; only the creature, without the plant stem"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0232063127500746
+  },
+  "images": 1
+}

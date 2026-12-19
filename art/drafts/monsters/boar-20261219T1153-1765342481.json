@@ -1,0 +1,19 @@
+{
+  "id": "boar",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "wild boar with dark bristly fur and curved white tusks, head lowered to charge, all four hooves visible, full body, three-quarter view, the creature alone, no rocks, no ground, no background, no grass, no earth under its hooves",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/monsters/boar.png",
+      "usage": "the creature's look the author approved: the same boar with the same face, colours and pose; only the creature, without the patch of earth and grass"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024189840376536053
+  },
+  "images": 1
+}

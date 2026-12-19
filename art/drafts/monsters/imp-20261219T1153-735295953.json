@@ -1,0 +1,19 @@
+{
+  "id": "imp",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "small mischievous forest imp with pointed ears, grey-green skin and a sly grin, crouching on its own bare feet with a tiny green spark of magic in its hand, full body, the creature alone, no rocks, no ground, no background, no stone, no moss",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/monsters/imp.png",
+      "usage": "the creature's look the author approved: the same imp with the same face, colours and pose; only the creature, without the mossy stone"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023168430900997586
+  },
+  "images": 1
+}

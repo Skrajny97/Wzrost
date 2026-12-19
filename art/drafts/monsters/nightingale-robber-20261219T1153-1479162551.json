@@ -1,0 +1,19 @@
+{
+  "id": "nightingale-robber",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "Slowik Rozbojnik, the monstrous robber nightingale of old Slavic legends, a huge dark grey-brown bird with a bearded human face, fierce glaring eyes and a wild black beard, its mouth wide open in a piercing whistle, standing on its own big clawed feet, wings half spread, menacing, the whole bird inside the picture, full body, three-quarter view, the creature alone, no rocks, no ground, no background, no nest, no branches, no tree trunks",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/monsters/nightingale-robber.png",
+      "usage": "the creature's look the author approved: the same robber nightingale with the same face, colours and pose; only the creature, without the nest of tree trunks"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023819270148171322
+  },
+  "images": 1
+}

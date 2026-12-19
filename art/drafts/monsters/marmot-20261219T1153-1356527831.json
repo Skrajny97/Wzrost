@@ -1,0 +1,19 @@
+{
+  "id": "marmot",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a huge fat grey-brown mountain marmot standing up on its hind legs, small round ears, long sharp yellow front teeth bared, angry eyes, mouth open in a shrill whistle, menacing, full body, three-quarter view, the whole animal inside the picture, nothing cut off at the edges, the creature alone, no rocks, no ground, no background, no stones under its feet",
+  "style": "src/client/art/monsters/strzyga.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/monsters/marmot.png",
+      "usage": "the creature's look the author approved: the same marmot with the same face, colours and pose; only the creature, without the pile of stones"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023302589388317536
+  },
+  "images": 1
+}
