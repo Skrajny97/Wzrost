@@ -1,0 +1,17 @@
+{
+  "id": "brotherhoods-glade",
+  "payload": {
+    "text": "Za Rozstajami leży polana czterech Bractw: Zielarzy, Kowali, Łowców i Kupców. Ich mistrzowie widzą, co robisz w świecie. Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/brotherhoods-glade-20261219T0637-0.mp3",
+    "audio/drafts/narration/brotherhoods-glade-20261219T0637-1.mp3"
+  ],
+  "credits": 402
+}
