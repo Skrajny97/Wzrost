@@ -1026,12 +1026,13 @@ export const SPRITES = {
   // their looks, <brotherhood>-<look> (1798 A: 1 Obcy and Znajomy, 2 Stały
   // klient, 3 Zaufany, 4 Przyjaciel and Brat, 5 Mistrz), the Krąg Bractw and
   // the Łowisko, 128×96 on a transparent ground in the camp's buildings'
-  // style (PixelLab, 2468–2473 and the second looks 2615–2618 as the author
-  // accepted them); a seat without its look yet shows the last look it has.
+  // style (PixelLab, 2468–2473, the second looks 2615–2618 and the third
+  // looks from 2685 on as the author accepted them); a seat without its look
+  // yet shows the last look it has.
   brotherhoods: {
     width: 128,
     height: 96,
-    ids: ['herbalists-1', 'smiths-1', 'hunters-1', 'merchants-1', 'herbalists-2', 'smiths-2', 'hunters-2', 'merchants-2', 'circle', 'hunting-ground'],
+    ids: ['herbalists-1', 'smiths-1', 'hunters-1', 'merchants-1', 'herbalists-2', 'smiths-2', 'hunters-2', 'merchants-2', 'hunters-3', 'circle', 'hunting-ground'],
   },
   // The glade they stand on (2484 A), 320×352.
   'brotherhoods-board': {

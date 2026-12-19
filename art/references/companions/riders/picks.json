@@ -71,6 +71,18 @@
   "draftVersion": 1,
   "accepted": "2381, version 1 (19.12.2026)"
  },
+ "archer-male-perun-chosen": {
+  "stage": 3,
+  "draft": "rider-companion-archer-male-perun-chosen-20261219T0931-1331302701",
+  "draftVersion": 1,
+  "accepted": "2677, version 1 (19.12.2026)"
+ },
+ "archer-male-perun-son": {
+  "stage": 5,
+  "draft": "rider-companion-archer-male-perun-son-20261219T0931-1608300199",
+  "draftVersion": 4,
+  "accepted": "2680, version 2 (19.12.2026)"
+ },
  "archer-male-star-lord": {
   "stage": 5,
   "draft": "rider-companion-archer-male-star-lord-20261219T0613-653318736",
@@ -232,6 +244,12 @@
   "draftVersion": 3,
   "accepted": "2382, version 2 (19.12.2026)"
  },
+ "mage-male-demiurge": {
+  "stage": 5,
+  "draft": "rider-companion-mage-male-demiurge-20261219T0931-1984556849",
+  "draftVersion": 4,
+  "accepted": "2681, version 2 (19.12.2026)"
+ },
  "mage-male-druid": {
   "stage": 2,
   "draft": "rider-companion-mage-male-druid-20261218T2244-1759685750",
@@ -255,6 +273,12 @@
   "draft": "rider-companion-mage-male-primordial-20261219T0613-164330431",
   "draftVersion": 1,
   "accepted": "2584, version 1 (19.12.2026)"
+ },
+ "mage-male-wilds-father": {
+  "stage": 5,
+  "draft": "rider-companion-mage-male-wilds-father-20261219T0931-773699241",
+  "draftVersion": 2,
+  "accepted": "2682, version 1 (19.12.2026)"
  },
  "mage-male-winter-incarnate": {
   "stage": 5,
@@ -434,6 +458,12 @@
   "draft": "rider-companion-warrior-male-colossus-20261219T0613-1539645945",
   "draftVersion": 2,
   "accepted": "2570, version 2 (19.12.2026)"
+ },
+ "warrior-male-gods-champion": {
+  "stage": 5,
+  "draft": "rider-companion-warrior-male-gods-champion-20261219T0931-1250184593",
+  "draftVersion": 2,
+  "accepted": "2679, version 1 (19.12.2026)"
  },
  "warrior-male-horde-slayer": {
   "stage": 3,
