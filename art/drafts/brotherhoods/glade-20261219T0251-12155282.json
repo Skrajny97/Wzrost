@@ -1,0 +1,14 @@
+{
+  "id": "glade",
+  "tool": "pixellab generate-image-v2",
+  "description": "top-down pixel art game map seen from above at a slight angle, bright vivid saturated colours, crisp dark outlines: a large sunny forest glade beyond a crossroads, soft green grass with small wild flowers, clover and a few grey stones, a beaten earth path coming in from the bottom edge and splitting into four smaller paths towards four empty open grassy spots around an empty open round space in the middle, a dense dark old forest of pines and oaks around all edges, at the top edge a darker wilder part of the forest with a narrow trail leading into it, no buildings, no people, no animals, no text",
+  "style": "src/client/art/board/camp-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
