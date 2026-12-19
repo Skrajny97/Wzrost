@@ -1303,7 +1303,7 @@
     "companion-archer-female-celestial-archer": {
       "start": "art/references/walks/start/companion-archer-female-celestial-archer.png",
       "pose": 2,
-      "description": "a young woman archer for hire, long black braid, large white feathered wings on her back, silver circlet, gleaming white and silver armour with gold trim, long midnight blue cloak full of tiny glowing stars, quiver of arrows made of light, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman archer for hire, a clean, neatly drawn young face: one clear dark eye with a tiny white highlight under the brow, not a pale, white or empty eye, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, long black braid, large white feathered wings on her back, silver circlet, gleaming white and silver armour with gold trim, long midnight blue cloak full of tiny glowing stars, quiver of arrows made of light, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-archer-female-hunt-god": {
       "start": "art/references/walks/start/companion-archer-female-hunt-god.png",
@@ -1453,7 +1453,7 @@
     "companion-mage-female-elemental-avatar": {
       "start": "art/references/walks/start/companion-mage-female-elemental-avatar.png",
       "pose": 2,
-      "description": "a young woman mage for hire, long silver-white hair, flowing robes of deep crimson and midnight blue with glowing gold runes, tall stiff collar, golden shoulder plates, faint glow of fire, ice and lightning around her, brown boots, no staff and no flame, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman mage for hire, a clean, neatly drawn young face: one clear dark eye with a tiny white highlight under the brow, not a pale, white or empty eye, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the whole profile of the face showing from the forehead over the nose and the lips to the chin, long silver-white hair tucked behind the ear and falling down her back, no hair hanging over the forehead or in front of the face, flowing robes of deep crimson and midnight blue with glowing gold runes, tall stiff collar, golden shoulder plates, brown boots, no staff and no flame, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-mage-female-primordial": {
       "start": "art/references/walks/start/companion-mage-female-primordial.png",
@@ -1483,7 +1483,7 @@
     "companion-mage-male-elder-druid": {
       "start": "art/references/walks/start/companion-mage-male-elder-druid.png",
       "pose": 2,
-      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, huge crown of tall antlers, mantle of autumn leaves in orange and red over the shoulders, long green moss robes with bark armour and glowing green runes, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, huge crown of tall antlers, seen from the side as well: the two antlers one behind the other, rising up and back over the head, not spread out to the left and the right as seen from the front, mantle of autumn leaves in orange and red over the shoulders, long green moss robes with bark armour and glowing green runes, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-mage-male-elemental-avatar": {
       "start": "art/references/walks/start/companion-mage-male-elemental-avatar.png",
@@ -1729,6 +1729,11 @@
       "start": "art/references/walks/start/companion-cleric-female-prophet.png",
       "pose": 2,
       "description": "an older woman prophet for hire, warm light tan skin on the face and the hands, greying hair, deep hood of white linen over her head, the face bare under it, thin white blindfold over her eyes embroidered with one golden open eye, long loose sleeveless robes of white and pale sky-blue that flutter around her, bare feet, no staff, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-female-heaven-sword": {
+      "start": "art/references/walks/start/companion-cleric-female-heaven-sword.png",
+      "pose": 2,
+      "description": "an older woman cleric for hire, a kind, calm older woman's face, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, warm, lightly tanned skin on the face and the hands as in the reference pictures, one even mid tone, not pale pink and not dark brown, cream headscarf over the greying hair, gleaming white and silver plate armour, long white cape, brown boots, no sword, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     }
   }
 }
