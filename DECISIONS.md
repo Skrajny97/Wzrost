@@ -3604,6 +3604,14 @@ Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę międ
 5. Zasady wymiany się nie zmieniają (serwer jak dotąd, `src/server/trades.js`).
 6. **Kod:** `src/client/screens/trade.js`, style `.trade-*` w `src/client/styles.css`, test `test/trade-page.test.js`.
 
+## Jeźdźcy w prawdziwym rozmiarze (#512, 19.12.2026, od 0.8.26)
+
+1. **Skala 1 zamiast skalowania w locie.** 25 wyglądów jeźdźców gra rysowała w skali innej niż 1 (od 0,81 do 1,06). Przeglądarka przy takim skalowaniu gubi albo podwaja rzędy pikseli, więc psuły się oczy, twarze i kontury. Autor: „chyba przeskalowałeś dużo sprite'ów i w ten sposób je uszkodziłeś”.
+2. **Przyjęte 2785–2789 i 2792–2800.** 14 jeźdźców przeskalowałem raz, całymi rzędami pikseli, i gra rysuje ich już w skali 1: towarzysze Wojownik, Łucznik, Mag (oboje) i Kleryk (kobieta), Królowa i Księżna Ciemności, Prorok, Szata Głębin, Płaszcz Rudego Lisa i Płaszcz Nocnego Kruka (mężczyźni), Strój Zimowego Strzelca (oboje) i Zbroja Szczodrych Godów. Prorok i Płaszcz Nocnego Kruka siedzą teraz na dużym płótnie (96 × 104), jak reszta. Końce wodzy renifera i plamy odcieni skóry (`tools/rider-tones.json`) przeniosłem tak samo.
+3. **Dziewięciu jeźdźców ze skalą od 0,99 do 1,03** gra rysuje w ich własnym rozmiarze, bez zmiany piksela: towarzyszki Łuczniczka, Wojowniczka i Cień, towarzysz Cień, Córka Peruna, Matka Puszczy oraz Szata Głębin, Płaszcz Rudego Lisa i Szaty Gwiazdora w wersji dla kobiet.
+4. **Odrzucone.** 2790, towarzysz Kleryk: „brak oka”. Poprawiony (wstawiony z powrotem biały piksel oka) czeka na ocenę jako 2801, a do tego czasu zostaje stary w skali 0,87. 2791, Król Ciemności: „to już lepiej przed poprawką”, więc zostaje w skali 0,93, jak dotąd.
+5. **Narzędzia.** `tools/rider-size.json` trzyma przeskalowanych w `baked`, a `tools/rider-size.py` nie wymaga już dużego płótna od przeskalowanego towarzysza.
+
 ## Formy, popiersia i jeźdźcy z 2689–2784 przyjęci, jedenaście rysuję od nowa (#371, #366, 19.12.2026)
 
 - **Kobiece formy.** Przyjęte: Lodowa Królowa (2689, wersja 1), Prorokini (2690, 1), Lodowa Bogini (2691, 2) i Wieszczka (2692, 1).

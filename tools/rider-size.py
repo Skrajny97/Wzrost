@@ -45,7 +45,7 @@ def scales():
     target = sizes['target']
     out = {}
     for look in sizes.get('baked', []):
-        if look not in large:
+        if look not in large and not look.startswith('companion-'):
             sys.exit(f'{look}: baked, but not on the large box (walk.rider.large.ids)')
         out[look] = 1
     for look, (eye, sole) in sorted(sizes['looks'].items()):
