@@ -357,6 +357,12 @@
   "draftVersion": 4,
   "accepted": "2579, version 2 (19.12.2026)"
  },
+ "shadow-male-navia-emperor": {
+  "stage": 5,
+  "draft": "rider-companion-shadow-male-navia-emperor-20261219T0931-1466767971",
+  "draftVersion": 1,
+  "accepted": "2687, version 1 (19.12.2026), the cheek drawn by hand"
+ },
  "shadow-male-navia-king": {
   "stage": 4,
   "draft": "rider-companion-shadow-male-navia-king-20261219T0613-507903497",
@@ -470,6 +476,12 @@
   "draft": "rider-companion-warrior-male-horde-slayer-20261219T0613-2045625025",
   "draftVersion": 2,
   "accepted": "2568, version 2 (19.12.2026)"
+ },
+ "warrior-male-immortal": {
+  "stage": 4,
+  "draft": "rider-companion-warrior-male-immortal-20261219T0931-2147155660",
+  "draftVersion": 2,
+  "accepted": "2686, version 1 (19.12.2026), the eye and the brow drawn by hand"
  },
  "warrior-male-ravager": {
   "stage": 4,
