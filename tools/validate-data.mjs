@@ -1576,6 +1576,22 @@ function checkEvents(data, { monsters, rarities }) {
     if (event.companion && (data.settlement.companions.talks.memories ?? []).length !== data.settlement.companions.stories.length) {
       errors.push(`settlement.json: companions.talks.memories potrzebuje po jednym zdaniu na każdą historię towarzysza`);
     }
+    // A brotherhood's event (#366, 1810 A) comes once and stays in the
+    // Księga Bractw with the choice made and what it gave (brotherhoods.js),
+    // so it has no cases or drawn outcomes, only rewards or nothing, and it
+    // gives the reputation of its own brotherhood alone, and that for at
+    // least one choice (a choice never takes reputation away).
+    if (event.brotherhood) {
+      const at = `events.json: ${event.id} (zdarzenie Bractwa)`;
+      if (!event.settlement) errors.push(`${at} musi mieć settlement: true`);
+      if (event.cases || event.firstCase || event.companion) errors.push(`${at} nie może mieć przypadków ani sprawy towarzysza`);
+      for (const option of event.options) {
+        const outcome = option.outcome;
+        if (!outcome || Array.isArray(outcome) || !['reward', 'none'].includes(outcome.kind)) errors.push(`${at}: opcja ${option.id} musi mieć jeden skutek reward albo none`);
+        for (const id of Object.keys(outcome?.reputation ?? {})) if (id !== event.brotherhood) errors.push(`${at}: opcja ${option.id} daje reputację innego bractwa (${id})`);
+      }
+      if (!event.options.some((option) => option.outcome?.reputation?.[event.brotherhood] > 0)) errors.push(`${at}: żadna opcja nie daje reputacji jego bractwa`);
+    }
     for (const id of event.exceptAreas ?? []) {
       if (!living.has(id)) errors.push(`events.json: ${event.id} ma nieznany region wewnętrzny "${id}" w exceptAreas`);
     }

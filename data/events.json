@@ -3005,6 +3005,960 @@
           }
         }
       ]
+    },
+    {
+      "id": "herbalists-bees",
+      "brotherhood": "herbalists",
+      "minLevel": 20,
+      "settlement": true,
+      "title": "Pszczoły z Ogrodu",
+      "art": "herbalists-bees",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na gałęzi starej lipy wisi brzęczący rój. Obok leży przewrócony ul z wypalonym znakiem Ogrodu Zielarzy: to pszczoły Wiesny, które uciekły z pasieki.",
+      "options": [
+        {
+          "id": "smoke",
+          "label": "Uspokój rój dymem z ziół",
+          "outcome": {
+            "kind": "reward",
+            "text": "Rozniecasz małe ognisko z wilgotnego tymianku. Rój cichnie i daje się zgarnąć do ula. Wiesna przysyła ci za to pęczek ziół ({herbs}) (+15 reputacji u Bractwa Zielarzy).",
+            "herbsKnown": {
+              "count": 3,
+              "gold": 1,
+              "goldText": "Rozniecasz małe ognisko z wilgotnego tymianku. Rój cichnie i daje się zgarnąć do ula. Wiesna przysyła ci za to kilka monet (+{gold} złota) (+15 reputacji u Bractwa Zielarzy)."
+            },
+            "reputation": { "herbalists": 15 }
+          }
+        },
+        {
+          "id": "branch",
+          "label": "Odetnij gałąź z rojem i zanieś ją do Ogrodu",
+          "outcome": {
+            "kind": "reward",
+            "text": "Odcinasz gałąź i niesiesz ją przez las, a pszczoły brzęczą ci nad głową. Kilka żądeł to niewielka cena: w Ogrodzie zielarze witają cię jak swojego (+15 reputacji u Bractwa Zielarzy).",
+            "reputation": { "herbalists": 15 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Odejdź",
+          "outcome": {
+            "kind": "none",
+            "text": "Omijasz lipę szerokim łukiem. Rój zostaje na gałęzi, a ty idziesz dalej."
+          }
+        }
+      ]
+    },
+    {
+      "id": "herbalists-mistletoe",
+      "brotherhood": "herbalists",
+      "minLevel": 35,
+      "settlement": true,
+      "title": "Czarna jemioła",
+      "art": "herbalists-mistletoe",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Przy drodze rosną stare lipy, a jemioła na nich czernieje i kruszy się w palcach. Zielarze mówią, że najpierw choruje jemioła, potem drzewo, a na końcu cały las.",
+      "options": [
+        {
+          "id": "cut",
+          "label": "Wytnij chore kępy",
+          "outcome": {
+            "kind": "reward",
+            "text": "Do zmierzchu wycinasz czarne kępy i palisz je z dala od drzew. Gdy mówisz o tym Wiesnie, kiwa głową: „Dobrze. Las ma krótką pamięć, ale ja nie” (+20 reputacji u Bractwa Zielarzy).",
+            "reputation": { "herbalists": 20 }
+          }
+        },
+        {
+          "id": "twigs",
+          "label": "Zanieś gałązki do Ogrodu",
+          "outcome": {
+            "kind": "reward",
+            "text": "Zawijasz kilka gałązek w liść łopianu i niesiesz je do Ogrodu. Zielarze rozpoznają w nich grzyb opisany w starych zielnikach i płacą ci za trud (+{gold} złota) (+20 reputacji u Bractwa Zielarzy).",
+            "gold": 1,
+            "reputation": { "herbalists": 20 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Idziesz dalej. Za tobą lipy szumią, jakby chciały coś powiedzieć."
+          }
+        }
+      ]
+    },
+    {
+      "id": "herbalists-dew",
+      "brotherhood": "herbalists",
+      "minLevel": 55,
+      "settlement": true,
+      "title": "Rosa z siedmiu łąk",
+      "art": "herbalists-dew",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "O świcie spotykasz dziewczynkę z glinianym dzbankiem. Zbiera rosę z siedmiu łąk, bo Wiesna powiedziała jej, że taka rosa wyleczy kaszel babci. Ostatnia łąka leży tuż przy wilczych norach.",
+      "options": [
+        {
+          "id": "escort",
+          "label": "Idź z nią na ostatnią łąkę",
+          "outcome": {
+            "kind": "reward",
+            "text": "Idziecie razem, a wilki tylko patrzą z zarośli. Dziewczynka napełnia dzbanek i biegnie do domu. Wieczorem Wiesna przysyła ci pęczek ziół ({herbs}): „Za rosę i za odwagę” (+25 reputacji u Bractwa Zielarzy).",
+            "herbsKnown": {
+              "count": 4,
+              "gold": 1.5,
+              "goldText": "Idziecie razem, a wilki tylko patrzą z zarośli. Dziewczynka napełnia dzbanek i biegnie do domu. Wieczorem Wiesna przysyła ci kilka monet (+{gold} złota): „Za rosę i za odwagę” (+25 reputacji u Bractwa Zielarzy)."
+            },
+            "reputation": { "herbalists": 25 }
+          }
+        },
+        {
+          "id": "fetch",
+          "label": "Zbierz rosę za nią",
+          "outcome": {
+            "kind": "reward",
+            "text": "Bierzesz dzbanek i idziesz na ostatnią łąkę, a dziewczynka czeka przy drodze. Wracasz z pełnym dzbankiem i butami mokrymi od rosy. Wiesna słyszy o tym jeszcze tego samego dnia (+25 reputacji u Bractwa Zielarzy).",
+            "reputation": { "herbalists": 25 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Odejdź",
+          "outcome": {
+            "kind": "none",
+            "text": "Życzysz jej szczęścia i odchodzisz. Dziewczynka patrzy za tobą, a potem rusza dalej, ściskając dzbanek."
+          }
+        }
+      ]
+    },
+    {
+      "id": "herbalists-ring",
+      "brotherhood": "herbalists",
+      "minLevel": 80,
+      "settlement": true,
+      "title": "Czarci krąg",
+      "art": "herbalists-ring",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na polanie grzyby wyrosły w równy krąg. W środku zielarz z Ogrodu przytupuje w miejscu, jakby tańczył. „Nie mogę wyjść, nogi same mnie niosą! Wiesna mówiła, że kto wejdzie w czarci krąg, tańczy do świtu.”",
+      "options": [
+        {
+          "id": "break",
+          "label": "Wyrwij grzyby z kręgu",
+          "outcome": {
+            "kind": "reward",
+            "text": "Wyrywasz grzyby jeden po drugim, a zielarz z każdym tańczy wolniej. Gdy znika ostatni, pada na trawę i śmieje się ze zmęczenia. W Ogrodzie długo opowiada, kto go uratował (+30 reputacji u Bractwa Zielarzy).",
+            "reputation": { "herbalists": 30 }
+          }
+        },
+        {
+          "id": "pull",
+          "label": "Wyciągnij go za pas",
+          "outcome": {
+            "kind": "reward",
+            "text": "Chwytasz go za pas i ciągniesz. Krąg puszcza z cichym trzaskiem, a zielarz wciska ci w dłoń sakiewkę (+{gold} złota): „Weź, zanim nogi znów mnie poniosą” (+30 reputacji u Bractwa Zielarzy).",
+            "gold": 1.5,
+            "reputation": { "herbalists": 30 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Zostaw go",
+          "outcome": {
+            "kind": "none",
+            "text": "Zostawiasz go w kręgu. O świcie zielarz wraca do Ogrodu ledwo żywy, ale cały."
+          }
+        }
+      ]
+    },
+    {
+      "id": "herbalists-seedling",
+      "brotherhood": "herbalists",
+      "minLevel": 110,
+      "settlement": true,
+      "title": "Srebrna sadzonka",
+      "art": "herbalists-seedling",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na trakcie zaczepia cię handlarz z glinianą doniczką. Rośnie w niej sadzonka o liściach jak ze srebra. „Prosto z Ogrodu Zielarzy, nikt nie zauważy” – szepcze i chce za nią sporo złota.",
+      "options": [
+        {
+          "id": "buy",
+          "label": "Kup sadzonkę i oddaj ją Wiesnie",
+          "goldPerLevel": 2,
+          "outcome": {
+            "kind": "reward",
+            "text": "Płacisz handlarzowi i niesiesz sadzonkę do Ogrodu. Wiesna długo milczy, a potem daje ci zioła z grządki, do której nikt poza nią nie ma wstępu ({herbs}) (+35 reputacji u Bractwa Zielarzy).",
+            "herbsKnown": {
+              "count": 6,
+              "gold": 3,
+              "goldText": "Płacisz handlarzowi i niesiesz sadzonkę do Ogrodu. Wiesna długo milczy, a potem oddaje ci złoto z nawiązką (+{gold} złota) (+35 reputacji u Bractwa Zielarzy)."
+            },
+            "reputation": { "herbalists": 35 }
+          }
+        },
+        {
+          "id": "take",
+          "label": "Odbierz mu sadzonkę",
+          "outcome": {
+            "kind": "reward",
+            "text": "Wyrywasz mu doniczkę z rąk. Handlarz ucieka w las i ani razu się nie ogląda. Wiesna przyjmuje sadzonkę bez słowa, ale w Ogrodzie wszyscy już wiedzą, komu ją zawdzięczają (+35 reputacji u Bractwa Zielarzy).",
+            "reputation": { "herbalists": 35 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Odejdź",
+          "outcome": {
+            "kind": "none",
+            "text": "Kręcisz głową i idziesz dalej. Handlarz szuka szczęścia u kogoś innego."
+          }
+        }
+      ]
+    },
+    {
+      "id": "herbalists-oak",
+      "brotherhood": "herbalists",
+      "minLevel": 150,
+      "settlement": true,
+      "title": "Dąb Wiesny",
+      "art": "herbalists-oak",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na wzgórzu rośnie dąb, pod którym Wiesna uczyła się zielarstwa. Jest środek lata, a jego liście brązowieją. W korze tkwi zardzewiały gwóźdź, wbity czyjąś złą ręką.",
+      "options": [
+        {
+          "id": "heal",
+          "label": "Wyjmij gwóźdź i opatrz korę",
+          "outcome": {
+            "kind": "reward",
+            "text": "Wyciągasz gwóźdź i smarujesz ranę żywicą. Kilka dni później Wiesna przychodzi na wzgórze, a dąb wypuszcza nowe liście. „Wiedziałam, że ktoś tu był” – mówi tylko (+40 reputacji u Bractwa Zielarzy).",
+            "reputation": { "herbalists": 40 }
+          }
+        },
+        {
+          "id": "nail",
+          "label": "Zanieś gwóźdź Wiesnie",
+          "outcome": {
+            "kind": "reward",
+            "text": "Wiesna obraca gwóźdź w palcach i blednie. Idzie z tobą na wzgórze, a potem dziękuje ci przy wszystkich zielarzach i daje garść ziół z dębowego wzgórza ({herbs}) (+40 reputacji u Bractwa Zielarzy).",
+            "herbsKnown": {
+              "count": 6,
+              "gold": 3,
+              "goldText": "Wiesna obraca gwóźdź w palcach i blednie. Idzie z tobą na wzgórze, a potem dziękuje ci przy wszystkich zielarzach i wciska ci sakiewkę (+{gold} złota) (+40 reputacji u Bractwa Zielarzy)."
+            },
+            "reputation": { "herbalists": 40 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Idziesz dalej. Wiatr strąca z dębu kilka brązowych liści."
+          }
+        }
+      ]
+    },
+    {
+      "id": "smiths-horseshoe",
+      "brotherhood": "smiths",
+      "minLevel": 20,
+      "settlement": true,
+      "title": "Zgubiona podkowa",
+      "art": "smiths-horseshoe",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na trakcie stoi wóz z węglem drzewnym dla Huty Kowali. Koń kuleje, bo zgubił podkowę, a woźnica nie ma czym jej przybić.",
+      "options": [
+        {
+          "id": "nail",
+          "label": "Przybij podkowę kamieniem",
+          "outcome": {
+            "kind": "reward",
+            "text": "Znajdujesz podkowę w trawie i przybijasz ją płaskim kamieniem. Nie jest to robota godna Twardosza, ale koń dociera do Huty (+15 reputacji u Bractwa Kowali).",
+            "reputation": { "smiths": 15 }
+          }
+        },
+        {
+          "id": "lead",
+          "label": "Poprowadź konia do Huty",
+          "outcome": {
+            "kind": "reward",
+            "text": "Prowadzisz konia za uzdę aż do Huty. Kowal podkuwa go w mig, a woźnica dzieli się z tobą zapłatą za kurs (+{gold} złota) (+15 reputacji u Bractwa Kowali).",
+            "gold": 1,
+            "reputation": { "smiths": 15 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Idziesz dalej. Wóz z węglem zostaje na trakcie, a woźnica klnie pod nosem."
+          }
+        }
+      ]
+    },
+    {
+      "id": "smiths-ore",
+      "brotherhood": "smiths",
+      "minLevel": 35,
+      "settlement": true,
+      "title": "Ruda w korzeniach",
+      "art": "smiths-ore",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Wiatr wyrwał z ziemi starą sosnę. Między jej korzeniami błyszczą rdzawe grudy: ruda darniowa, z jakiej Twardosz wytapiał swoje pierwsze miecze.",
+      "options": [
+        {
+          "id": "carry",
+          "label": "Wybierz rudę i zanieś ją do Huty",
+          "outcome": {
+            "kind": "reward",
+            "text": "Wybierasz rudę do worka i dźwigasz go aż do Huty. Twardosz waży grudy w dłoni i płaci jak za dobry towar (+{gold} złota) (+20 reputacji u Bractwa Kowali).",
+            "gold": 1.5,
+            "reputation": { "smiths": 20 }
+          }
+        },
+        {
+          "id": "mark",
+          "label": "Oznacz miejsce dla kowali",
+          "outcome": {
+            "kind": "reward",
+            "text": "Nacinasz korę drzew wokół wykrotu i mówisz kowalom, gdzie szukać. Następnego dnia jadą tam z wozem, a Twardosz zapamiętuje, kto im to wskazał (+20 reputacji u Bractwa Kowali).",
+            "reputation": { "smiths": 20 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Zostawiasz rudę w korzeniach. Może ktoś inny ją znajdzie."
+          }
+        }
+      ]
+    },
+    {
+      "id": "smiths-apprentice",
+      "brotherhood": "smiths",
+      "minLevel": 55,
+      "settlement": true,
+      "title": "Uczeń, który uciekł",
+      "art": "smiths-apprentice",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Pod mostem siedzi chłopak w osmalonym fartuchu. To uczeń z Huty Kowali: zepsuł miecz, nad którym Twardosz pracował cały miesiąc, i uciekł, zanim mistrz zdążył to zobaczyć.",
+      "options": [
+        {
+          "id": "back",
+          "label": "Odprowadź go do Huty",
+          "outcome": {
+            "kind": "reward",
+            "text": "Twardosz długo patrzy na ucznia, a potem każe mu zacząć od nowa. Tobie kiwa głową: „Dobrze, że wrócił. Ucieczka jeszcze nikogo nie zahartowała” (+25 reputacji u Bractwa Kowali).",
+            "reputation": { "smiths": 25 }
+          }
+        },
+        {
+          "id": "teach",
+          "label": "Pokaż mu, jak naprawić ostrze",
+          "outcome": {
+            "kind": "reward",
+            "text": "Siadacie przy ognisku i pokazujesz mu, jak wyprostować klingę. Chłopak wraca do Huty z naprawionym mieczem, a Twardosz przysyła ci zapłatę za naukę (+{gold} złota) (+25 reputacji u Bractwa Kowali).",
+            "gold": 1.5,
+            "reputation": { "smiths": 25 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Zostaw go",
+          "outcome": {
+            "kind": "none",
+            "text": "Zostawiasz go pod mostem. Wieczorem chłopak sam wraca do Huty ze spuszczoną głową."
+          }
+        }
+      ]
+    },
+    {
+      "id": "smiths-anvil",
+      "brotherhood": "smiths",
+      "minLevel": 80,
+      "settlement": true,
+      "title": "Kowadło w rzece",
+      "art": "smiths-anvil",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "W płyciźnie rzeki leży kowadło porośnięte zielonym nalotem. Na jego boku wybito młot z piorunem, znak Huty Kowali sprzed stu lat.",
+      "options": [
+        {
+          "id": "drag",
+          "label": "Wyciągnij je na brzeg",
+          "outcome": {
+            "kind": "reward",
+            "text": "Zapierasz się o kamienie i krok po kroku wleczesz kowadło na brzeg. Kowale przyjeżdżają po nie wozem, a Twardosz stawia je w Hucie na honorowym miejscu (+30 reputacji u Bractwa Kowali).",
+            "reputation": { "smiths": 30 }
+          }
+        },
+        {
+          "id": "tell",
+          "label": "Powiedz kowalom, gdzie leży",
+          "outcome": {
+            "kind": "reward",
+            "text": "Kowale wyciągają kowadło sami, a Twardosz przysyła ci w podzięce sakiewkę (+{gold} złota) (+30 reputacji u Bractwa Kowali).",
+            "gold": 1.5,
+            "reputation": { "smiths": 30 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Rzeka szumi nad kowadłem tak samo jak przez ostatnie sto lat."
+          }
+        }
+      ]
+    },
+    {
+      "id": "smiths-forgery",
+      "brotherhood": "smiths",
+      "minLevel": 110,
+      "settlement": true,
+      "title": "Fałszywy znak",
+      "art": "smiths-forgery",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Przy drodze ktoś sprzedaje miecze z wybitym młotem i piorunem, znakiem Huty Kowali. Wystarczy jedno uderzenie o kamień, żeby klinga się wygięła.",
+      "options": [
+        {
+          "id": "break",
+          "label": "Połam fałszywe miecze",
+          "outcome": {
+            "kind": "reward",
+            "text": "Łamiesz klingę po klindze, a handlarz ucieka i zostawia wóz. Twardosz słucha o tym z zaciśniętymi zębami, a potem ściska ci dłoń (+35 reputacji u Bractwa Kowali).",
+            "reputation": { "smiths": 35 }
+          }
+        },
+        {
+          "id": "proof",
+          "label": "Kup jeden jako dowód dla Twardosza",
+          "goldPerLevel": 1,
+          "outcome": {
+            "kind": "reward",
+            "text": "Zanosisz miecz do Huty. Twardosz wygina go w palcach jak łyko, oddaje ci złoto z nawiązką (+{gold} złota) i jeszcze tego dnia wysyła kowali na trakt (+35 reputacji u Bractwa Kowali).",
+            "gold": 2,
+            "reputation": { "smiths": 35 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Mijasz stragan. Ktoś za tobą właśnie kupuje miecz."
+          }
+        }
+      ]
+    },
+    {
+      "id": "smiths-mountain-forge",
+      "brotherhood": "smiths",
+      "minLevel": 150,
+      "settlement": true,
+      "title": "Ostatnia kuźnia w górach",
+      "art": "smiths-mountain-forge",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "W opuszczonej górskiej osadzie z jednej kuźni wciąż leci dym. Przy palenisku stoi stary kowal, który uczył się razem z Twardoszem. Ręce mu drżą i nie da rady sam skończyć ostatniego ostrza.",
+      "options": [
+        {
+          "id": "bellows",
+          "label": "Dmij w miech",
+          "outcome": {
+            "kind": "reward",
+            "text": "Do nocy dmiesz w miech, a stary kowal kończy ostrze. Każe ci je zanieść Twardoszowi. Mistrz przyjmuje je w milczeniu i długo trzyma w dłoniach (+40 reputacji u Bractwa Kowali).",
+            "reputation": { "smiths": 40 }
+          }
+        },
+        {
+          "id": "hammer",
+          "label": "Uderzaj młotem tam, gdzie wskaże",
+          "outcome": {
+            "kind": "reward",
+            "text": "Kowal wskazuje palcem, a ty uderzasz. Ostrze wychodzi lepsze, niż ktokolwiek się spodziewał. Stary kowal płaci ci za pomoc (+{gold} złota) i prosi, by pozdrowić od niego Twardosza (+40 reputacji u Bractwa Kowali).",
+            "gold": 2,
+            "reputation": { "smiths": 40 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Idziesz dalej. Za plecami jeszcze długo słychać nierówne uderzenia młota."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hunters-snares",
+      "brotherhood": "hunters",
+      "minLevel": 20,
+      "settlement": true,
+      "title": "Wnyki na ścieżce",
+      "art": "hunters-snares",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na leśnej ścieżce ktoś rozstawił wnyki z drutu, gęsto jak płot. Łowcy ze Strażnicy nigdy nie stawiają wnyków tam, gdzie chodzą ludzie.",
+      "options": [
+        {
+          "id": "collect",
+          "label": "Zbierz wnyki",
+          "outcome": {
+            "kind": "reward",
+            "text": "Zwijasz drut za drutem, aż ścieżka jest czysta. Zanosisz kłębek do Strażnicy, a Jarogniew od razu poznaje robotę kłusowników (+15 reputacji u Bractwa Łowców).",
+            "reputation": { "hunters": 15 }
+          }
+        },
+        {
+          "id": "wait",
+          "label": "Zaczaj się na kłusowników",
+          "outcome": {
+            "kind": "reward",
+            "text": "Czekasz w krzakach do zmierzchu. Kłusownicy przychodzą sprawdzić wnyki i uciekają na twój widok, gubiąc sakiewkę (+{gold} złota). Jarogniew śmieje się, gdy mu o tym opowiadasz (+15 reputacji u Bractwa Łowców).",
+            "gold": 1.5,
+            "reputation": { "hunters": 15 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Obejdź je",
+          "outcome": {
+            "kind": "none",
+            "text": "Obchodzisz wnyki bokiem i idziesz dalej."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hunters-hound",
+      "brotherhood": "hunters",
+      "minLevel": 35,
+      "settlement": true,
+      "title": "Ranny ogar",
+      "art": "hunters-hound",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "W paprociach skomli ogar w obroży Strażnicy Łowców. Ma rozciętą łapę, a jego pan przepadł na tropie dzika.",
+      "options": [
+        {
+          "id": "dress",
+          "label": "Opatrz mu łapę",
+          "outcome": {
+            "kind": "reward",
+            "text": "Owijasz łapę kawałkiem płótna. Ogar liże cię po dłoni i prowadzi prosto do Strażnicy, gdzie łowcy szukają go od rana (+20 reputacji u Bractwa Łowców).",
+            "reputation": { "hunters": 20 }
+          }
+        },
+        {
+          "id": "track",
+          "label": "Idź tropem dzika",
+          "outcome": {
+            "kind": "reward",
+            "text": "Trop prowadzi do jaru. Na dnie siedzi łowca ze skręconą kostką. Wyciągasz go na górę, a ogar szczeka z radości. Jarogniew dziękuje ci osobiście i płaci za fatygę (+{gold} złota) (+20 reputacji u Bractwa Łowców).",
+            "gold": 1.5,
+            "reputation": { "hunters": 20 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Idziesz dalej. Skomlenie długo niesie się za tobą przez las."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hunters-calving",
+      "brotherhood": "hunters",
+      "minLevel": 55,
+      "settlement": true,
+      "title": "Pora cielenia",
+      "art": "hunters-calving",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Przy ognisku trzech ludzi oprawia łanię. Na drzewie obok wisi zerwana tabliczka Strażnicy Łowców: „Tu nie poluje się w porze cielenia”.",
+      "options": [
+        {
+          "id": "chase",
+          "label": "Przegoń ich",
+          "outcome": {
+            "kind": "reward",
+            "text": "Wychodzisz z cienia z bronią w ręku. Kłusownicy porzucają łanię i uciekają w ciemność. Rano łowcy wieszają tabliczkę z powrotem (+25 reputacji u Bractwa Łowców).",
+            "reputation": { "hunters": 25 }
+          }
+        },
+        {
+          "id": "faces",
+          "label": "Zapamiętaj ich twarze dla Jarogniewa",
+          "outcome": {
+            "kind": "reward",
+            "text": "Opisujesz kłusowników Jarogniewowi tak dokładnie, że łowcy łapią ich jeszcze w tym tygodniu. Strażnica płaci ci nagrodę za wskazanie (+{gold} złota) (+25 reputacji u Bractwa Łowców).",
+            "gold": 2,
+            "reputation": { "hunters": 25 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Odejdź",
+          "outcome": { "kind": "none", "text": "Odchodzisz cicho, zanim cię zauważą." }
+        }
+      ]
+    },
+    {
+      "id": "hunters-wolf",
+      "brotherhood": "hunters",
+      "minLevel": 80,
+      "settlement": true,
+      "title": "Wilk z białą łatą",
+      "art": "hunters-wolf",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na polanie siedzi wilk z białą łatą na piersi i patrzy na ciebie bez strachu. Łowcy mówią, że jego wataha nigdy nie napada na ludzi, a kto go zabije, ściągnie na okolicę głodne wilki z gór.",
+      "options": [
+        {
+          "id": "retreat",
+          "label": "Cofnij się powoli",
+          "outcome": {
+            "kind": "reward",
+            "text": "Cofasz się krok po kroku i nie spuszczasz z niego wzroku. Wilk w końcu wstaje i znika w lesie. Gdy opowiadasz o tym w Strażnicy, Jarogniew kiwa głową z uznaniem (+30 reputacji u Bractwa Łowców).",
+            "reputation": { "hunters": 30 }
+          }
+        },
+        {
+          "id": "meat",
+          "label": "Rzuć mu suszone mięso",
+          "outcome": {
+            "kind": "reward",
+            "text": "Rzucasz wilkowi kawał suszonego mięsa. Chwyta je i odchodzi, a rano przy twoim obozie leży zając, równo ułożony na kamieniu. Jarogniew odkupuje od ciebie jego futro (+{gold} złota) (+30 reputacji u Bractwa Łowców).",
+            "gold": 1.5,
+            "reputation": { "hunters": 30 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hunters-horn",
+      "brotherhood": "hunters",
+      "minLevel": 110,
+      "settlement": true,
+      "title": "Róg w dziupli",
+      "art": "hunters-horn",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "W dziupli starego dębu ktoś ukrył róg myśliwski owinięty w natłuszczoną skórę. Na ustniku wyryto znak Strażnicy Łowców i jedno słowo: „Zawróć”.",
+      "options": [
+        {
+          "id": "blow",
+          "label": "Zadmij w róg",
+          "outcome": {
+            "kind": "reward",
+            "text": "Dźwięk niesie się daleko. Z lasu odpowiada drugi róg, potem trzeci, i po chwili przybiega patrol Łowców. Dziękują za ostrzeżenie: w tej dolinie od tygodnia grasuje niedźwiedź (+35 reputacji u Bractwa Łowców).",
+            "reputation": { "hunters": 35 }
+          }
+        },
+        {
+          "id": "bring",
+          "label": "Zanieś róg Jarogniewowi",
+          "outcome": {
+            "kind": "reward",
+            "text": "Jarogniew od razu poznaje róg: należał do łowcy, który zaginął zeszłej zimy. Długo milczy, a potem płaci ci za przyniesienie (+{gold} złota) (+35 reputacji u Bractwa Łowców).",
+            "gold": 2,
+            "reputation": { "hunters": 35 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Zostaw go w dziupli",
+          "outcome": {
+            "kind": "none",
+            "text": "Wkładasz róg z powrotem do dziupli i idziesz dalej, oglądając się co kilka kroków."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hunters-track",
+      "brotherhood": "hunters",
+      "minLevel": 150,
+      "settlement": true,
+      "title": "Ślad wielkości tarczy",
+      "art": "hunters-track",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "W błocie odcisnął się ślad łapy wielkości tarczy. Obok leży złamana włócznia w barwach Strażnicy Łowców. Ktoś uciekał stąd w wielkim pośpiechu.",
+      "options": [
+        {
+          "id": "warn",
+          "label": "Ostrzeż okoliczne wioski",
+          "outcome": {
+            "kind": "reward",
+            "text": "Do zmroku chodzisz od wioski do wioski i każesz zamykać bydło w oborach. W nocy coś wielkiego krąży wokół, ale nikt nie ginie. Jarogniew słyszy o tym od samych wieśniaków (+40 reputacji u Bractwa Łowców).",
+            "reputation": { "hunters": 40 }
+          }
+        },
+        {
+          "id": "spear",
+          "label": "Zanieś włócznię do Strażnicy",
+          "outcome": {
+            "kind": "reward",
+            "text": "Jarogniew ogląda złamane drzewce i od razu zwołuje łowców. Za wieść, która przyszła na czas, Strażnica płaci ci jak za trofeum (+{gold} złota) (+40 reputacji u Bractwa Łowców).",
+            "gold": 2,
+            "reputation": { "hunters": 40 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": { "kind": "none", "text": "Idziesz dalej, szybciej niż zwykle." }
+        }
+      ]
+    },
+    {
+      "id": "merchants-amber",
+      "brotherhood": "merchants",
+      "minLevel": 20,
+      "settlement": true,
+      "title": "Rozsypany bursztyn",
+      "art": "merchants-amber",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na trakcie leży rozbita skrzynka, a w koleinach błyszczą grudki bursztynu. Na wieku wypalono znak Kompanii Kupców: bursztynową wagę.",
+      "options": [
+        {
+          "id": "return",
+          "label": "Zbierz bursztyn i odnieś go do Faktorii",
+          "outcome": {
+            "kind": "reward",
+            "text": "Zbierasz grudkę po grudce do sakwy. W Faktorii liczą wszystko co do ziarenka i płacą ci znaleźne (+{gold} złota) (+15 reputacji u Kompanii Kupców).",
+            "gold": 1,
+            "reputation": { "merchants": 15 }
+          }
+        },
+        {
+          "id": "keep",
+          "label": "Weź bursztyn dla siebie",
+          "outcome": {
+            "kind": "reward",
+            "text": "Chowasz bursztyn do sakwy. Na pierwszym targu sprzedajesz go bez pytań (+{gold} złota).",
+            "gold": 2
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Idziesz dalej. Bursztyn błyszczy za tobą w koleinach."
+          }
+        }
+      ]
+    },
+    {
+      "id": "merchants-weight",
+      "brotherhood": "merchants",
+      "minLevel": 35,
+      "settlement": true,
+      "title": "Lekki odważnik",
+      "art": "merchants-weight",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na targu w wiosce kupiec waży sól na wadze z pieczęcią Kompanii Kupców. Coś się nie zgadza: jego odważnik jest lżejszy, niż powinien.",
+      "options": [
+        {
+          "id": "take",
+          "label": "Zabierz odważnik do Faktorii",
+          "outcome": {
+            "kind": "reward",
+            "text": "Kładziesz odważnik na ladzie w Faktorii. Sobiesława waży go raz i drugi, a potem każe odebrać kupcowi pieczęć Kompanii. Ludzie na targu długo o tym mówią (+20 reputacji u Kompanii Kupców).",
+            "reputation": { "merchants": 20 }
+          }
+        },
+        {
+          "id": "repay",
+          "label": "Każ mu oddać ludziom różnicę",
+          "outcome": {
+            "kind": "reward",
+            "text": "Kupiec czerwienieje, ale oddaje każdemu, co mu się należy. Jedna z gospodyń wciska ci za to bochenek i kilka monet (+{gold} złota). Wieść szybko dociera do Faktorii (+20 reputacji u Kompanii Kupców).",
+            "gold": 0.5,
+            "reputation": { "merchants": 20 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Odejdź",
+          "outcome": {
+            "kind": "none",
+            "text": "Kupujesz garść soli i odchodzisz. Waga kupca dalej kłamie."
+          }
+        }
+      ]
+    },
+    {
+      "id": "merchants-caravan",
+      "brotherhood": "merchants",
+      "minLevel": 55,
+      "settlement": true,
+      "title": "Karawana bez przewodnika",
+      "art": "merchants-caravan",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na rozstaju stoją trzy wozy Kompanii Kupców. Przewodnik karawany zachorował, a woźnice nie znają drogi przez las.",
+      "options": [
+        {
+          "id": "lead",
+          "label": "Poprowadź karawanę",
+          "outcome": {
+            "kind": "reward",
+            "text": "Prowadzisz wozy przez las aż do następnej osady. Woźnice dzielą się z tobą zapłatą przewodnika (+{gold} złota), a Sobiesława wpisuje twoje imię do księgi Kompanii (+25 reputacji u Kompanii Kupców).",
+            "gold": 2,
+            "reputation": { "merchants": 25 }
+          }
+        },
+        {
+          "id": "map",
+          "label": "Narysuj im mapę",
+          "outcome": {
+            "kind": "reward",
+            "text": "Rysujesz patykiem na desce każdy zakręt i każdy bród. Wozy docierają na miejsce bez przygód, a woźnice opowiadają o tobie w Faktorii (+25 reputacji u Kompanii Kupców).",
+            "reputation": { "merchants": 25 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Idź dalej",
+          "outcome": {
+            "kind": "none",
+            "text": "Życzysz im szczęścia i idziesz w swoją stronę."
+          }
+        }
+      ]
+    },
+    {
+      "id": "merchants-bill",
+      "brotherhood": "merchants",
+      "minLevel": 80,
+      "settlement": true,
+      "title": "Weksel nad rzeką",
+      "art": "merchants-bill",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Na kamieniu nad rzeką suszy się mokry list: weksel Kompanii Kupców na tysiąc sztuk złota, wystawiony przez Sobiesławę. Pieczęć jest prawdziwa.",
+      "options": [
+        {
+          "id": "return",
+          "label": "Odnieś weksel Sobiesławie",
+          "outcome": {
+            "kind": "reward",
+            "text": "Sobiesława ogląda weksel pod światło i oddycha z ulgą: zgubił go jej posłaniec. Płaci ci znaleźne (+{gold} złota) i mówi, że Kompania pamięta uczciwych (+30 reputacji u Kompanii Kupców).",
+            "gold": 2,
+            "reputation": { "merchants": 30 }
+          }
+        },
+        {
+          "id": "messenger",
+          "label": "Poszukaj posłańca w dole rzeki",
+          "outcome": {
+            "kind": "reward",
+            "text": "W dole rzeki znajdujesz przemoczonego posłańca, który przeszukuje trzciny. Oddajesz mu list, a on o mało nie płacze ze szczęścia. W Faktorii opowiada o tobie każdemu, kto chce słuchać (+30 reputacji u Kompanii Kupców).",
+            "reputation": { "merchants": 30 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Zostaw list",
+          "outcome": {
+            "kind": "none",
+            "text": "Zostawiasz list na kamieniu. Wiatr przewraca go na drugą stronę."
+          }
+        }
+      ]
+    },
+    {
+      "id": "merchants-salt",
+      "brotherhood": "merchants",
+      "minLevel": 110,
+      "settlement": true,
+      "title": "Sól bez pieczęci",
+      "art": "merchants-salt",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "W wąwozie natykasz się na wóz pełen soli bez żadnej pieczęci. Woźnica proponuje ci udział, jeśli nic nie powiesz Kompanii Kupców.",
+      "options": [
+        {
+          "id": "report",
+          "label": "Odmów i powiedz o wozie w Faktorii",
+          "outcome": {
+            "kind": "reward",
+            "text": "Odmawiasz i zawracasz do Faktorii. Ludzie Sobiesławy zatrzymują wóz jeszcze przed nocą, a ona sama dziękuje ci przy wszystkich kupcach (+35 reputacji u Kompanii Kupców).",
+            "reputation": { "merchants": 35 }
+          }
+        },
+        {
+          "id": "share",
+          "label": "Weź udział",
+          "outcome": {
+            "kind": "reward",
+            "text": "Woźnica odlicza ci udział (+{gold} złota) i odjeżdża w pośpiechu. Nikt się nie dowie. Chyba.",
+            "gold": 2.5
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Odejdź bez słowa",
+          "outcome": {
+            "kind": "none",
+            "text": "Odchodzisz bez słowa. Wóz skrzypi za tobą w głąb wąwozu."
+          }
+        }
+      ]
+    },
+    {
+      "id": "merchants-first-caravan",
+      "brotherhood": "merchants",
+      "minLevel": 150,
+      "settlement": true,
+      "title": "Pierwsza karawana Sobiesławy",
+      "art": "merchants-first-caravan",
+      "scene": "land",
+      "figure": { "left": 40, "bottom": 2, "height": 70 },
+      "text": "Przy drodze stoi spalony wóz. Na jego burcie wciąż widać imię Sobiesławy i datę sprzed trzydziestu lat. W skrytce pod deską leży sakiewka z wyszytą bursztynową wagą.",
+      "options": [
+        {
+          "id": "return",
+          "label": "Oddaj sakiewkę Sobiesławie",
+          "outcome": {
+            "kind": "reward",
+            "text": "Sobiesława bierze sakiewkę w obie dłonie. To jej pierwszy zarobek, stracony, gdy zbójcy spalili jej wóz. Wysypuje monety na stół i oddaje ci wszystkie (+{gold} złota): „Sakiewkę zatrzymam” (+40 reputacji u Kompanii Kupców).",
+            "gold": 2.5,
+            "reputation": { "merchants": 40 }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Zostaw wóz w spokoju",
+          "outcome": {
+            "kind": "none",
+            "text": "Zostawiasz wóz w spokoju. Niektóre historie lepiej zostawić przy drodze."
+          }
+        }
+      ]
     }
   ],
   "foes": [

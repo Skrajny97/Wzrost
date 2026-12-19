@@ -110,9 +110,16 @@ export function brotherhoodsView(player, stored) {
     }),
     // The panel's words, with the glade's „how”: the chapters give reputation too.
     panel: { ...brotherhoodsPanelWords(), ...(content().settlement.brotherhoodsModule.glade?.how && { how: content().settlement.brotherhoodsModule.glade.how }) },
+    // The Księga Bractw: by master, the chapters read and the events of its
+    // brotherhood met on explorations (meetingsOf).
     book: bookOf(stored, content())
-      .filter((page) => page.chapters.length > 0)
-      .map((page) => ({ master: page.master.id, name: page.master.name, chapters: page.chapters.map((one) => ({ title: one.title, scene: one.story })) })),
+      .filter((page) => page.chapters.length > 0 || page.meetings.length > 0)
+      .map((page) => ({
+        master: page.master.id,
+        name: page.master.name,
+        chapters: page.chapters.map((one) => ({ title: one.title, scene: one.story })),
+        meetings: page.meetings.map(({ title, text, choice, outcome }) => ({ title, text, choice, outcome })),
+      })),
   };
 }
 

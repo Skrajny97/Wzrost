@@ -314,6 +314,19 @@ function prepare(built, lang) {
       }
     }
   }
+  // The Bractwa's events on explorations (#366, 1810 A: an event's
+  // `brotherhood`) come with the module too: without it neither the draw
+  // nor "Testuj zdarzenia" knows them.
+  if (built.events?.list.some((event) => event.brotherhood)) {
+    const without = built.events.list.filter((event) => !event.brotherhood);
+    const eventParts = {
+      on: { events: built.events, eventsById: built.eventsById },
+      off: { events: { ...built.events, list: without }, eventsById: Object.assign(Object.create(null), Object.fromEntries(without.map((event) => [event.id, event]))) },
+    };
+    for (const key of Object.keys(eventParts.on)) {
+      Object.defineProperty(built, key, { get: () => eventParts[brotherhoodsOn() ? 'on' : 'off'][key] });
+    }
+  }
   return built;
 }
 

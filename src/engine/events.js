@@ -81,19 +81,23 @@ export function eventChance(content, minutes = content.events.fullChanceMinutes)
 // startowych lvlach"). A draft, an event the author has not approved yet,
 // comes only where `drafts` are on (the test version), and an event of the
 // Osada (`settlement`: the merchant who pays in the Kompania Kupców'
-// reputation) only where the Osada is open.
+// reputation) only where the Osada is open. A brotherhood's event
+// (`brotherhood`, #366, 1810 A: „żeby się nie mogły powtórzyć”) comes once:
+// not again to a character who `met` it.
 /**
  * @param {string} areaId
  * @param {boolean} drafts
  * @param {Content} content
  * @param {boolean} [settlement]
+ * @param {string[]} [met]
  * @returns {GameEvent[]}
  */
-export const eventsIn = (areaId, drafts, content, settlement = false) =>
+export const eventsIn = (areaId, drafts, content, settlement = false, met = []) =>
   content.events.list.filter(
     (/** @type {GameEvent} */ event) =>
       (drafts || !event.draft) &&
       (settlement || !event.settlement) &&
+      !(event.brotherhood && met.includes(event.id)) &&
       (!event.areas || event.areas.includes(areaId)) &&
       !event.exceptAreas?.includes(areaId) &&
       (content.areasById[areaId]?.minLevel ?? 0) >= (event.minLevel ?? 0),
@@ -103,13 +107,14 @@ export const eventsIn = (areaId, drafts, content, settlement = false) =>
 // "Testuj zdarzenia" on the test version) brings that one without the draw,
 // in any region, still only after an exploration that ended as planned.
 // A companion's errand (`companion`, 817.7) comes only with a companion
-// who can have it (errandMates).
+// who can have it (errandMates), and a brotherhood's event only to a
+// character who has not `met` it yet (eventsIn).
 /**
- * @param {{ hunt: Hunt, seed: string, first?: boolean, quick?: boolean, forced?: string | null, drafts?: boolean, settlement?: boolean, mates?: Mate[] }} exploration
+ * @param {{ hunt: Hunt, seed: string, first?: boolean, quick?: boolean, forced?: string | null, drafts?: boolean, settlement?: boolean, mates?: Mate[], met?: string[] }} exploration
  * @param {Content} content
  * @returns {GameEvent | null}
  */
-export function eventFor({ hunt, seed, first = false, quick = false, forced = null, drafts = false, settlement = false, mates = [] }, content) {
+export function eventFor({ hunt, seed, first = false, quick = false, forced = null, drafts = false, settlement = false, mates = [], met = [] }, content) {
   if (!content.events || first || quick || hunt.result !== 'success') return null;
   const withMate = (/** @type {GameEvent} */ event) => !event.companion || errandMates(event, mates).length > 0;
   if (forced) {
@@ -118,7 +123,7 @@ export function eventFor({ hunt, seed, first = false, quick = false, forced = nu
   }
   const rng = createRng(`${seed}:event`);
   if (!rng.chance(eventChance(content, hunt.minutes))) return null;
-  const open = eventsIn(hunt.areaId, drafts, content, settlement).filter(withMate);
+  const open = eventsIn(hunt.areaId, drafts, content, settlement, met).filter(withMate);
   return open.length ? rng.weighted(open, (event) => event.weight ?? 1) : null;
 }
 

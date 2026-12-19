@@ -1157,8 +1157,16 @@ function settlementAfterHunt(row, hunt, kept, minutes, event = null) {
   const stored = JSON.parse(row.settlement ?? '{}');
   // The wanted poster in hand whose target fell (wanted.js).
   const wanted = wantedAfterHunt(stored, hunt);
-  // An event met first in one case is remembered (events.js: eventCase).
-  const metNow = Boolean(event?.firstCase) && !(stored.events ?? []).includes(event.id);
+  // An event met first in one case is remembered (events.js: eventCase),
+  // and a brotherhood's event too, which comes once (#366, 1810 A), with the
+  // choice made and what it gave, for its page in the Księga Bractw
+  // (brotherhoods.js: meetingsOf).
+  const metBefore = Boolean(event) && (stored.events ?? []).includes(event.id);
+  const metNow = Boolean(event?.firstCase || event?.brotherhood) && !metBefore;
+  const meeting =
+    event?.brotherhood && !metBefore && hunt.event?.option
+      ? { id: event.id, option: hunt.event.option.id, ...(reward?.gold > 0 && { gold: reward.gold }), ...(reward?.herbs && { herbs: reward.herbs }) }
+      : null;
   if (!went && !reward?.reputation && !reward?.relation && !reward?.companion && !heard && !wanted && !metNow) return null;
   const next = { ...stored, ...(wanted && { wanted }) };
   if (went) {
@@ -1183,6 +1191,7 @@ function settlementAfterHunt(row, hunt, kept, minutes, event = null) {
     );
   }
   if (metNow) next.events = [...(stored.events ?? []), event.id];
+  if (meeting) next.meetings = [...(stored.meetings ?? []), meeting];
   if (heard) next.rumor = { ...heard, song: true };
   return JSON.stringify(next);
 }
@@ -1489,7 +1498,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // tylko solo”). A leader left alone has no `party` (parties.js).
   const event =
     eventsOn() && !options.party
-      ? eventFor({ hunt, seed: activity.seed, first, quick: options.quick === true, forced: forcedEvent, drafts: eventDraftsOn(), settlement: settlementOpen(row), mates }, content())
+      ? eventFor({ hunt, seed: activity.seed, first, quick: options.quick === true, forced: forcedEvent, drafts: eventDraftsOn(), settlement: settlementOpen(row), mates, met: metEvents }, content())
       : null;
   const drawn = event?.companion ? eventMate(event, activity.seed, mates) : null;
   // The companion of an errand in its form's look at the character's levels

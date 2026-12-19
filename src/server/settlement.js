@@ -258,6 +258,10 @@ export function settlementOf(row) {
     // The events met first in one case, so the next brings the other
     // (events.js: eventCase; Jagna once, then the Topielica, 817.1).
     ...(stored.events && { events: stored.events }),
+    // The Bractwa's events met, with the choice made and what it gave, for
+    // the Księga Bractw (hunts.js: settlementAfterHunt; brotherhood-tales.js:
+    // meetingsOf; #366, 1810 A).
+    ...(stored.meetings && { meetings: stored.meetings }),
     // The masters' tales of the Bractwa module: the chapters claimed and the
     // open chapter's trial of each master (brotherhood-tales.js, #366).
     ...(stored.masters && { masters: stored.masters }),

@@ -21,6 +21,7 @@
 // counts, the feat's number when it opened (`base`), whether it took the
 // fallback, and when it opened (`at`).
 
+import { countList } from './professions.js';
 import { brotherhoodStandingOf } from './settlement.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -250,15 +251,45 @@ export function shorterRest(rest, share) {
 /**
  * The Księga Bractw's pages of the masters' tales: for each master the
  * chapters the character has read, those claimed and the one open now,
- * whose scene it has met at the master's seat.
+ * whose scene it has met at the master's seat, and the events of its
+ * brotherhood met on explorations (meetingsOf).
  * @param {Record<string, any> | null | undefined} stored
  * @param {Content} content
- * @returns {{ master: Record<string, any>, chapters: Record<string, any>[] }[]}
+ * @returns {{ master: Record<string, any>, chapters: Record<string, any>[], meetings: Meeting[] }[]}
  */
 export function bookOf(stored, content) {
   return mastersOf(content).map((master) => {
     const record = recordOf(stored, master.id);
     const read = Math.min(master.chapters.length, Math.max(0, record.done ?? 0) + (record.open ? 1 : 0));
-    return { master, chapters: master.chapters.slice(0, read) };
+    return { master, chapters: master.chapters.slice(0, read), meetings: meetingsOf(stored, master.brotherhood, content) };
+  });
+}
+
+/** @typedef {{ id: string, title: string, text: string, choice: string, outcome: string }} Meeting */
+
+/**
+ * The events of a brotherhood met on explorations (#366, 1810 A: „Każde
+ * wydarzenie trafia się postaci raz i zostaje w Księdze Bractw”), in the
+ * order met, as the Osada keeps them (`meetings`, hunts.js): the event's
+ * title and text, the choice made and what came of it, with the gold and
+ * the herbs it gave, or the gold instead of herbs where the character knew
+ * none (herbsKnown.goldText). An event or a choice the content no longer
+ * has is left out.
+ * @param {Record<string, any> | null | undefined} stored
+ * @param {string} brotherhood
+ * @param {Content} content
+ * @returns {Meeting[]}
+ */
+export function meetingsOf(stored, brotherhood, content) {
+  return (stored?.meetings ?? []).flatMap((/** @type {Record<string, any>} */ meeting) => {
+    const event = content.eventsById?.[meeting.id];
+    const option = event?.brotherhood === brotherhood ? event.options.find((/** @type {Record<string, any>} */ one) => one.id === meeting.option) : null;
+    if (!option) return [];
+    const { outcome } = option;
+    const told = outcome.herbsKnown && !meeting.herbs ? outcome.herbsKnown.goldText : outcome.text;
+    const herbs = Object.fromEntries(Object.entries(meeting.herbs ?? {}).filter(([id]) => content.herbsById?.[id]));
+    const values = { gold: meeting.gold ?? 0, herbs: countList(herbs, content.herbsById) };
+    const filled = Object.entries(values).reduce((done, [key, value]) => done.replaceAll(`{${key}}`, String(value)), told);
+    return [{ id: event.id, title: event.title, text: event.text, choice: option.label, outcome: filled }];
   });
 }

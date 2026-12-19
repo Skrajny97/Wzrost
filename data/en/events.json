@@ -1653,6 +1653,582 @@
           }
         }
       }
+    },
+    "herbalists-bees": {
+      "title": "Bees from the Garden",
+      "text": "A humming swarm hangs from a branch of an old lime tree. Next to it lies an overturned hive branded with the mark of the Herbalists' Garden: these are Wiesna's bees, escaped from her apiary.",
+      "options": {
+        "smoke": {
+          "label": "Calm the swarm with herb smoke",
+          "outcome": {
+            "text": "You light a small fire of damp thyme. The swarm goes quiet and lets itself be swept back into the hive. Wiesna sends you a bunch of herbs for it ({herbs}) (+15 reputation with the Brotherhood of Herbalists).",
+            "herbsKnown": {
+              "goldText": "You light a small fire of damp thyme. The swarm goes quiet and lets itself be swept back into the hive. Wiesna sends you a few coins for it (+{gold} gold) (+15 reputation with the Brotherhood of Herbalists)."
+            }
+          }
+        },
+        "branch": {
+          "label": "Cut off the branch with the swarm and carry it to the Garden",
+          "outcome": {
+            "text": "You cut off the branch and carry it through the forest with the bees buzzing over your head. A few stings are a small price: in the Garden the herbalists welcome you like one of their own (+15 reputation with the Brotherhood of Herbalists)."
+          }
+        },
+        "leave": {
+          "label": "Walk away",
+          "outcome": {
+            "text": "You give the lime tree a wide berth. The swarm stays on its branch, and you go on your way."
+          }
+        }
+      }
+    },
+    "herbalists-mistletoe": {
+      "title": "Black Mistletoe",
+      "text": "Old lime trees line the road, and the mistletoe on them is turning black and crumbles between your fingers. Herbalists say the mistletoe sickens first, then the tree, and at last the whole forest.",
+      "options": {
+        "cut": {
+          "label": "Cut out the sick clumps",
+          "outcome": {
+            "text": "Until dusk you cut out the black clumps and burn them well away from the trees. When you tell Wiesna, she nods: “Good. The forest has a short memory, but I don’t” (+20 reputation with the Brotherhood of Herbalists)."
+          }
+        },
+        "twigs": {
+          "label": "Take some twigs to the Garden",
+          "outcome": {
+            "text": "You wrap a few twigs in a burdock leaf and take them to the Garden. The herbalists recognise a fungus described in old herbals and pay you for your trouble (+{gold} gold) (+20 reputation with the Brotherhood of Herbalists)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You walk on. Behind you the lime trees rustle as if they had something to say."
+          }
+        }
+      }
+    },
+    "herbalists-dew": {
+      "title": "Dew from Seven Meadows",
+      "text": "At dawn you meet a little girl with a clay jug. She is gathering dew from seven meadows, because Wiesna told her such dew will cure her grandmother’s cough. The last meadow lies right by the wolves’ dens.",
+      "options": {
+        "escort": {
+          "label": "Go with her to the last meadow",
+          "outcome": {
+            "text": "You go together, and the wolves only watch from the thickets. The girl fills her jug and runs home. In the evening Wiesna sends you a bunch of herbs ({herbs}): “For the dew and for your courage” (+25 reputation with the Brotherhood of Herbalists).",
+            "herbsKnown": {
+              "goldText": "You go together, and the wolves only watch from the thickets. The girl fills her jug and runs home. In the evening Wiesna sends you a few coins (+{gold} gold): “For the dew and for your courage” (+25 reputation with the Brotherhood of Herbalists)."
+            }
+          }
+        },
+        "fetch": {
+          "label": "Gather the dew for her",
+          "outcome": {
+            "text": "You take the jug to the last meadow while the girl waits by the road. You come back with a full jug and boots soaked with dew. Wiesna hears about it that very day (+25 reputation with the Brotherhood of Herbalists)."
+          }
+        },
+        "leave": {
+          "label": "Walk away",
+          "outcome": {
+            "text": "You wish her luck and walk away. The girl watches you go, then sets off on her own, clutching her jug."
+          }
+        }
+      }
+    },
+    "herbalists-ring": {
+      "title": "The Witches’ Ring",
+      "text": "Mushrooms have grown in a perfect ring on a glade. Inside it a herbalist from the Garden stamps on the spot as if dancing. “I can’t get out, my feet carry me on their own! Wiesna said whoever steps into a witches’ ring dances till dawn.”",
+      "options": {
+        "break": {
+          "label": "Pull up the mushrooms of the ring",
+          "outcome": {
+            "text": "You pull up the mushrooms one by one, and with each the herbalist dances more slowly. When the last one is gone he drops onto the grass, laughing with exhaustion. Back in the Garden he tells everyone for a long time who saved him (+30 reputation with the Brotherhood of Herbalists)."
+          }
+        },
+        "pull": {
+          "label": "Pull him out by his belt",
+          "outcome": {
+            "text": "You grab him by the belt and pull. The ring lets go with a soft crack, and the herbalist presses a purse into your hand (+{gold} gold): “Take it, before my feet run off with me again” (+30 reputation with the Brotherhood of Herbalists)."
+          }
+        },
+        "leave": {
+          "label": "Leave him",
+          "outcome": {
+            "text": "You leave him in the ring. At dawn the herbalist drags himself back to the Garden, barely alive but whole."
+          }
+        }
+      }
+    },
+    "herbalists-seedling": {
+      "title": "The Silver Seedling",
+      "text": "On the road a peddler stops you with a clay pot. In it grows a seedling with leaves like silver. “Straight from the Herbalists’ Garden, no one will notice,” he whispers, asking a good deal of gold for it.",
+      "options": {
+        "buy": {
+          "label": "Buy the seedling and return it to Wiesna",
+          "outcome": {
+            "text": "You pay the peddler and carry the seedling to the Garden. Wiesna is silent for a long time, then gives you herbs from the bed no one but her may tend ({herbs}) (+35 reputation with the Brotherhood of Herbalists).",
+            "herbsKnown": {
+              "goldText": "You pay the peddler and carry the seedling to the Garden. Wiesna is silent for a long time, then pays you back with interest (+{gold} gold) (+35 reputation with the Brotherhood of Herbalists)."
+            }
+          }
+        },
+        "take": {
+          "label": "Take the seedling from him",
+          "outcome": {
+            "text": "You snatch the pot from his hands. The peddler flees into the forest without once looking back. Wiesna takes the seedling without a word, but everyone in the Garden already knows whom to thank (+35 reputation with the Brotherhood of Herbalists)."
+          }
+        },
+        "leave": {
+          "label": "Walk away",
+          "outcome": {
+            "text": "You shake your head and walk on. The peddler tries his luck with someone else."
+          }
+        }
+      }
+    },
+    "herbalists-oak": {
+      "title": "Wiesna’s Oak",
+      "text": "On a hill stands the oak under which Wiesna learned the herbalist’s craft. It is midsummer, yet its leaves are turning brown. A rusty nail is stuck in the bark, driven in by some ill-meaning hand.",
+      "options": {
+        "heal": {
+          "label": "Pull out the nail and dress the bark",
+          "outcome": {
+            "text": "You pull out the nail and smear the wound with resin. A few days later Wiesna comes up the hill, and the oak is putting out new leaves. “I knew someone had been here,” is all she says (+40 reputation with the Brotherhood of Herbalists)."
+          }
+        },
+        "nail": {
+          "label": "Take the nail to Wiesna",
+          "outcome": {
+            "text": "Wiesna turns the nail over in her fingers and goes pale. She walks up the hill with you, and later thanks you in front of all the herbalists and gives you a handful of herbs from the oak hill ({herbs}) (+40 reputation with the Brotherhood of Herbalists).",
+            "herbsKnown": {
+              "goldText": "Wiesna turns the nail over in her fingers and goes pale. She walks up the hill with you, and later thanks you in front of all the herbalists and presses a purse into your hand (+{gold} gold) (+40 reputation with the Brotherhood of Herbalists)."
+            }
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You walk on. The wind knocks a few brown leaves off the oak."
+          }
+        }
+      }
+    },
+    "smiths-horseshoe": {
+      "title": "The Lost Horseshoe",
+      "text": "A cart of charcoal for the Smiths’ Ironworks stands on the road. The horse is limping: it has lost a shoe, and the carter has nothing to nail it on with.",
+      "options": {
+        "nail": {
+          "label": "Nail the shoe on with a stone",
+          "outcome": {
+            "text": "You find the shoe in the grass and nail it on with a flat stone. It is not work worthy of Twardosz, but the horse makes it to the Ironworks (+15 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "lead": {
+          "label": "Lead the horse to the Ironworks",
+          "outcome": {
+            "text": "You lead the horse by the bridle all the way to the Ironworks. A smith shoes it in no time, and the carter shares his fee for the run with you (+{gold} gold) (+15 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You walk on. The charcoal cart stays on the road, the carter cursing under his breath."
+          }
+        }
+      }
+    },
+    "smiths-ore": {
+      "title": "Ore in the Roots",
+      "text": "The wind has torn an old pine out of the ground. Rusty lumps glint between its roots: bog iron, the kind Twardosz smelted his first swords from.",
+      "options": {
+        "carry": {
+          "label": "Dig out the ore and carry it to the Ironworks",
+          "outcome": {
+            "text": "You dig the ore into a sack and haul it all the way to the Ironworks. Twardosz weighs the lumps in his hand and pays for them like good stock (+{gold} gold) (+20 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "mark": {
+          "label": "Mark the spot for the smiths",
+          "outcome": {
+            "text": "You cut marks in the bark of the trees around the fallen pine and tell the smiths where to look. The next day they drive out with a cart, and Twardosz remembers who showed them the way (+20 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You leave the ore in the roots. Perhaps someone else will find it."
+          }
+        }
+      }
+    },
+    "smiths-apprentice": {
+      "title": "The Runaway Apprentice",
+      "text": "A boy in a scorched apron sits under a bridge. He is an apprentice from the Smiths’ Ironworks: he ruined a sword Twardosz had worked on for a whole month, and ran away before the master could see.",
+      "options": {
+        "back": {
+          "label": "Walk him back to the Ironworks",
+          "outcome": {
+            "text": "Twardosz looks at the apprentice for a long time, then tells him to start again. To you he gives a nod: “Good that he came back. Running away never tempered anyone” (+25 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "teach": {
+          "label": "Show him how to mend the blade",
+          "outcome": {
+            "text": "You sit by a fire and show him how to straighten the blade. The boy goes back to the Ironworks with the sword mended, and Twardosz sends you a fee for the lesson (+{gold} gold) (+25 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "leave": {
+          "label": "Leave him",
+          "outcome": {
+            "text": "You leave him under the bridge. In the evening the boy goes back to the Ironworks on his own, head hung low."
+          }
+        }
+      }
+    },
+    "smiths-anvil": {
+      "title": "The Anvil in the River",
+      "text": "An anvil coated in green slime lies in the shallows of the river. On its side is struck a hammer with a lightning bolt, the mark of the Smiths’ Ironworks from a hundred years ago.",
+      "options": {
+        "drag": {
+          "label": "Drag it onto the bank",
+          "outcome": {
+            "text": "Bracing against the stones, you drag the anvil onto the bank step by step. The smiths come for it with a cart, and Twardosz gives it a place of honour in the Ironworks (+30 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "tell": {
+          "label": "Tell the smiths where it lies",
+          "outcome": {
+            "text": "The smiths haul the anvil out themselves, and Twardosz sends you a purse in thanks (+{gold} gold) (+30 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "The river murmurs over the anvil just as it has for the last hundred years."
+          }
+        }
+      }
+    },
+    "smiths-forgery": {
+      "title": "The Forged Mark",
+      "text": "By the road someone is selling swords struck with a hammer and a lightning bolt, the mark of the Smiths’ Ironworks. One blow against a stone is enough to bend a blade.",
+      "options": {
+        "break": {
+          "label": "Break the fake swords",
+          "outcome": {
+            "text": "You snap blade after blade while the seller flees, leaving his cart behind. Twardosz listens to the story with clenched teeth, then shakes your hand (+35 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "proof": {
+          "label": "Buy one as proof for Twardosz",
+          "outcome": {
+            "text": "You take the sword to the Ironworks. Twardosz bends it in his fingers like bast, pays you back with interest (+{gold} gold) and sends smiths out to the road that very day (+35 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You pass the stall. Behind you someone is already buying a sword."
+          }
+        }
+      }
+    },
+    "smiths-mountain-forge": {
+      "title": "The Last Forge in the Mountains",
+      "text": "In an abandoned mountain village smoke still rises from one forge. At the hearth stands an old smith who learned the craft alongside Twardosz. His hands shake, and he cannot finish his last blade alone.",
+      "options": {
+        "bellows": {
+          "label": "Work the bellows",
+          "outcome": {
+            "text": "You work the bellows until nightfall while the old smith finishes the blade. He asks you to take it to Twardosz. The master receives it in silence and holds it in his hands for a long time (+40 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "hammer": {
+          "label": "Strike with the hammer where he points",
+          "outcome": {
+            "text": "The smith points, and you strike. The blade comes out better than anyone expected. The old smith pays you for your help (+{gold} gold) and asks you to give Twardosz his regards (+40 reputation with the Brotherhood of Smiths)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You walk on. For a long time behind you there is the sound of uneven hammer blows."
+          }
+        }
+      }
+    },
+    "hunters-snares": {
+      "title": "Snares on the Path",
+      "text": "Someone has set wire snares across a forest path, as thick as a fence. The hunters of the Watchtower never set snares where people walk.",
+      "options": {
+        "collect": {
+          "label": "Gather up the snares",
+          "outcome": {
+            "text": "You coil up wire after wire until the path is clear. You take the bundle to the Watchtower, and Jarogniew recognises the poachers’ handiwork at once (+15 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "wait": {
+          "label": "Lie in wait for the poachers",
+          "outcome": {
+            "text": "You wait in the bushes until dusk. The poachers come to check their snares and flee at the sight of you, dropping a purse (+{gold} gold). Jarogniew laughs when you tell him about it (+15 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "leave": {
+          "label": "Go around them",
+          "outcome": {
+            "text": "You step around the snares and go on."
+          }
+        }
+      }
+    },
+    "hunters-hound": {
+      "title": "The Wounded Hound",
+      "text": "A hound in a Watchtower collar whimpers in the ferns. Its paw is cut open, and its master has vanished on the trail of a boar.",
+      "options": {
+        "dress": {
+          "label": "Dress its paw",
+          "outcome": {
+            "text": "You bind the paw with a strip of cloth. The hound licks your hand and leads you straight to the Watchtower, where the hunters have been looking for it since morning (+20 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "track": {
+          "label": "Follow the boar’s trail",
+          "outcome": {
+            "text": "The trail leads to a ravine. At the bottom sits a hunter with a twisted ankle. You haul him up, and the hound barks with joy. Jarogniew thanks you in person and pays you for your trouble (+{gold} gold) (+20 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You walk on. The whimpering follows you through the forest for a long time."
+          }
+        }
+      }
+    },
+    "hunters-calving": {
+      "title": "Calving Season",
+      "text": "Three men by a campfire are skinning a hind. On a tree nearby hangs a torn-down Watchtower sign: “No hunting here in calving season.”",
+      "options": {
+        "chase": {
+          "label": "Drive them off",
+          "outcome": {
+            "text": "You step out of the shadows, weapon in hand. The poachers abandon the hind and run off into the dark. In the morning the hunters hang the sign back up (+25 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "faces": {
+          "label": "Remember their faces for Jarogniew",
+          "outcome": {
+            "text": "You describe the poachers to Jarogniew so precisely that the hunters catch them that same week. The Watchtower pays you a reward for the tip-off (+{gold} gold) (+25 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "leave": {
+          "label": "Walk away",
+          "outcome": {
+            "text": "You slip away quietly before they notice you."
+          }
+        }
+      }
+    },
+    "hunters-wolf": {
+      "title": "The Wolf with the White Patch",
+      "text": "A wolf with a white patch on its chest sits on a glade and watches you without fear. The hunters say its pack never attacks people, and whoever kills it will bring the hungry wolves down from the mountains.",
+      "options": {
+        "retreat": {
+          "label": "Back away slowly",
+          "outcome": {
+            "text": "You back away step by step without taking your eyes off it. At last the wolf stands up and disappears into the forest. When you tell the story at the Watchtower, Jarogniew nods in approval (+30 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "meat": {
+          "label": "Throw it some dried meat",
+          "outcome": {
+            "text": "You toss the wolf a strip of dried meat. It takes it and leaves, and in the morning a hare lies neatly on a stone by your camp. Jarogniew buys its pelt from you (+{gold} gold) (+30 reputation with the Brotherhood of Hunters)."
+          }
+        }
+      }
+    },
+    "hunters-horn": {
+      "title": "The Horn in the Hollow",
+      "text": "Someone has hidden a hunting horn wrapped in greased leather in the hollow of an old oak. The mouthpiece is carved with the Watchtower’s mark and a single word: “Turn back.”",
+      "options": {
+        "blow": {
+          "label": "Blow the horn",
+          "outcome": {
+            "text": "The sound carries far. A second horn answers from the forest, then a third, and soon a patrol of hunters comes running. They thank you for the warning: a bear has been prowling this valley for a week (+35 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "bring": {
+          "label": "Take the horn to Jarogniew",
+          "outcome": {
+            "text": "Jarogniew knows the horn at once: it belonged to a hunter who went missing last winter. He is silent for a long while, then pays you for bringing it (+{gold} gold) (+35 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "leave": {
+          "label": "Leave it in the hollow",
+          "outcome": {
+            "text": "You put the horn back in the hollow and walk on, glancing back every few steps."
+          }
+        }
+      }
+    },
+    "hunters-track": {
+      "title": "A Track the Size of a Shield",
+      "text": "A paw print the size of a shield is pressed into the mud. Beside it lies a broken spear in the Watchtower’s colours. Someone fled from here in a great hurry.",
+      "options": {
+        "warn": {
+          "label": "Warn the nearby villages",
+          "outcome": {
+            "text": "Until dark you go from village to village telling people to shut their cattle in. That night something huge prowls around, but no one dies. Jarogniew hears about it from the villagers themselves (+40 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "spear": {
+          "label": "Take the spear to the Watchtower",
+          "outcome": {
+            "text": "Jarogniew examines the broken shaft and calls the hunters together at once. For news that came in time, the Watchtower pays you as for a trophy (+{gold} gold) (+40 reputation with the Brotherhood of Hunters)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You walk on, faster than usual."
+          }
+        }
+      }
+    },
+    "merchants-amber": {
+      "title": "Spilled Amber",
+      "text": "A broken crate lies on the road, and lumps of amber glint in the ruts. The lid is branded with the mark of the Merchants’ Company: an amber scale.",
+      "options": {
+        "return": {
+          "label": "Gather the amber and take it to the Trading Post",
+          "outcome": {
+            "text": "You gather lump after lump into your bag. At the Trading Post they count every last grain and pay you a finder’s fee (+{gold} gold) (+15 reputation with the Merchants' Company)."
+          }
+        },
+        "keep": {
+          "label": "Keep the amber for yourself",
+          "outcome": {
+            "text": "You stash the amber in your bag. At the first market you sell it, no questions asked (+{gold} gold)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You walk on. Behind you the amber glints in the ruts."
+          }
+        }
+      }
+    },
+    "merchants-weight": {
+      "title": "The Light Weight",
+      "text": "At a village market a trader weighs salt on scales bearing the seal of the Merchants’ Company. Something is off: his weight is lighter than it should be.",
+      "options": {
+        "take": {
+          "label": "Take the weight to the Trading Post",
+          "outcome": {
+            "text": "You put the weight on the counter at the Trading Post. Sobiesława weighs it once, then again, and orders the trader’s Company seal taken away. People at the market talk about it for a long time (+20 reputation with the Merchants' Company)."
+          }
+        },
+        "repay": {
+          "label": "Make him pay people back the difference",
+          "outcome": {
+            "text": "The trader turns red but pays everyone what they are owed. One of the housewives presses a loaf and a few coins into your hands for it (+{gold} gold). The news soon reaches the Trading Post (+20 reputation with the Merchants' Company)."
+          }
+        },
+        "leave": {
+          "label": "Walk away",
+          "outcome": {
+            "text": "You buy a handful of salt and walk away. The trader’s scales go on lying."
+          }
+        }
+      }
+    },
+    "merchants-caravan": {
+      "title": "A Caravan without a Guide",
+      "text": "Three Merchants’ Company wagons stand at a crossroads. The caravan’s guide has fallen ill, and the drivers do not know the way through the forest.",
+      "options": {
+        "lead": {
+          "label": "Lead the caravan",
+          "outcome": {
+            "text": "You lead the wagons through the forest to the next village. The drivers share the guide’s pay with you (+{gold} gold), and Sobiesława writes your name in the Company’s ledger (+25 reputation with the Merchants' Company)."
+          }
+        },
+        "map": {
+          "label": "Draw them a map",
+          "outcome": {
+            "text": "With a stick you draw every bend and every ford on a board. The wagons arrive without mishap, and the drivers tell the Trading Post about you (+25 reputation with the Merchants' Company)."
+          }
+        },
+        "leave": {
+          "label": "Walk on",
+          "outcome": {
+            "text": "You wish them luck and go your own way."
+          }
+        }
+      }
+    },
+    "merchants-bill": {
+      "title": "A Bill by the River",
+      "text": "A wet letter is drying on a stone by the river: a Merchants’ Company bill of exchange for a thousand gold pieces, signed by Sobiesława. The seal is real.",
+      "options": {
+        "return": {
+          "label": "Return the bill to Sobiesława",
+          "outcome": {
+            "text": "Sobiesława holds the bill up to the light and breathes a sigh of relief: her messenger lost it. She pays you a finder’s fee (+{gold} gold) and says the Company remembers honest folk (+30 reputation with the Merchants' Company)."
+          }
+        },
+        "messenger": {
+          "label": "Look for the messenger downstream",
+          "outcome": {
+            "text": "Downstream you find the messenger, soaked through and searching the reeds. You hand him the letter and he nearly weeps with joy. At the Trading Post he tells everyone who will listen about you (+30 reputation with the Merchants' Company)."
+          }
+        },
+        "leave": {
+          "label": "Leave the letter",
+          "outcome": {
+            "text": "You leave the letter on the stone. The wind turns it over."
+          }
+        }
+      }
+    },
+    "merchants-salt": {
+      "title": "Salt without a Seal",
+      "text": "In a gully you come across a wagon full of salt with no seal at all. The driver offers you a share if you say nothing to the Merchants’ Company.",
+      "options": {
+        "report": {
+          "label": "Refuse and report the wagon at the Trading Post",
+          "outcome": {
+            "text": "You refuse and head back to the Trading Post. Sobiesława’s people stop the wagon before nightfall, and she thanks you herself in front of all the merchants (+35 reputation with the Merchants' Company)."
+          }
+        },
+        "share": {
+          "label": "Take the share",
+          "outcome": {
+            "text": "The driver counts out your share (+{gold} gold) and drives off in a hurry. No one will find out. Probably."
+          }
+        },
+        "leave": {
+          "label": "Leave without a word",
+          "outcome": {
+            "text": "You leave without a word. Behind you the wagon creaks on into the gully."
+          }
+        }
+      }
+    },
+    "merchants-first-caravan": {
+      "title": "Sobiesława’s First Caravan",
+      "text": "A burned-out wagon stands by the road, Sobiesława’s name and a date thirty years old still visible on its side. In a hiding place under a board lies a purse embroidered with an amber scale.",
+      "options": {
+        "return": {
+          "label": "Give the purse to Sobiesława",
+          "outcome": {
+            "text": "Sobiesława takes the purse in both hands. It is her first earnings, lost when robbers burned her wagon. She tips the coins onto the table and gives them all to you (+{gold} gold): “The purse I’ll keep” (+40 reputation with the Merchants' Company)."
+          }
+        },
+        "leave": {
+          "label": "Leave the wagon in peace",
+          "outcome": {
+            "text": "You leave the wagon in peace. Some stories are better left by the road."
+          }
+        }
+      }
     }
   },
   "foes": {

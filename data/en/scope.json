@@ -128,7 +128,7 @@
     "events:list.ghost-caravan",
     "events:list.white-stag",
     "events:list.forefathers-eve",
-    "events:list.boruta",
+    "events:list.boruta", "events:list.herbalists-bees", "events:list.herbalists-mistletoe", "events:list.herbalists-dew", "events:list.herbalists-ring", "events:list.herbalists-seedling", "events:list.herbalists-oak", "events:list.smiths-horseshoe", "events:list.smiths-ore", "events:list.smiths-apprentice", "events:list.smiths-anvil", "events:list.smiths-forgery", "events:list.smiths-mountain-forge", "events:list.hunters-snares", "events:list.hunters-hound", "events:list.hunters-calving", "events:list.hunters-wolf", "events:list.hunters-horn", "events:list.hunters-track", "events:list.merchants-amber", "events:list.merchants-weight", "events:list.merchants-caravan", "events:list.merchants-bill", "events:list.merchants-salt", "events:list.merchants-first-caravan",
     "!events:list.haunted-shrine.options.exorcism.classes",
     "!events:list.robber-knight.options.bridge.classes",
     "!events:list.boruta.options.outwit.classes",

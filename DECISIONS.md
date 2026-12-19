@@ -3604,6 +3604,19 @@ Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę międ
 5. Zasady wymiany się nie zmieniają (serwer jak dotąd, `src/server/trades.js`).
 6. **Kod:** `src/client/screens/trade.js`, style `.trade-*` w `src/client/styles.css`, test `test/trade-page.test.js`.
 
+## Zdarzenia Bractw na wyprawach (#366, 1810 A, 19.12.2026, za flagą BROTHERHOODS)
+
+1. **24 zdarzenia, po 6 na Bractwo.** Każde ma własną scenę z mistrzem albo ludźmi jego Bractwa i wybór jak dzisiejsze zdarzenia. Treść jest w `data/events.json` (pole `brotherhood`), po polsku i po angielsku.
+    - Zielarze: Pszczoły z Ogrodu (od 20 poz.), Czarna jemioła (od 35 poz.), Rosa z siedmiu łąk (od 55 poz.), Czarci krąg (od 80 poz.), Srebrna sadzonka (od 110 poz.), Dąb Wiesny (od 150 poz.).
+    - Kowale: Zgubiona podkowa (od 20 poz.), Ruda w korzeniach (od 35 poz.), Uczeń, który uciekł (od 55 poz.), Kowadło w rzece (od 80 poz.), Fałszywy znak (od 110 poz.), Ostatnia kuźnia w górach (od 150 poz.).
+    - Łowcy: Wnyki na ścieżce (od 20 poz.), Ranny ogar (od 35 poz.), Pora cielenia (od 55 poz.), Wilk z białą łatą (od 80 poz.), Róg w dziupli (od 110 poz.), Ślad wielkości tarczy (od 150 poz.).
+    - Kupcy: Rozsypany bursztyn (od 20 poz.), Lekki odważnik (od 35 poz.), Karawana bez przewodnika (od 55 poz.), Weksel nad rzeką (od 80 poz.), Sól bez pieczęci (od 110 poz.), Pierwsza karawana Sobiesławy (od 150 poz.).
+2. **Nagrody.** Reputacja rośnie z poziomem zdarzenia: 15, 20, 25, 30, 35 i 40 pkt, zawsze tylko dla Bractwa tego zdarzenia. Część wyborów daje też złoto albo zioła znane w Zielarstwie (bez Zielarstwa złoto). Żaden wybór nie odbiera reputacji. Dwa wybory Kupców („Weź bursztyn dla siebie”, „Weź udział” w przemycie soli) dają więcej złota, ale bez reputacji. Prawie każde zdarzenie ma też „Odejdź” bez skutku.
+3. **Raz na postać.** Zdarzenie Bractwa losuje się jak inne (ta sama waga), ale tylko tam, gdzie Osada jest otwarta, i tylko w regionach od swojego poziomu. Gdy postać je spotka, już nie wraca (`events` w Osadzie). „Testuj zdarzenia” w wersji testowej może je przywołać ponownie, ale Księga trzyma pierwsze spotkanie.
+4. **Księga Bractw.** Każde spotkanie zostaje na stronie mistrza swojego Bractwa (`meetings` w Osadzie): tytuł, opis, wybrana opcja i jej skutek z kwotą złota i ziołami, jakie wtedy wypadły. Strona mistrza pojawia się w Księdze, gdy ma rozdział albo spotkanie. Wygląd Księgi przyjdzie z nowymi ekranami Bractw (#504), po akceptacji makiet.
+5. **Tylko z modułem.** Bez flagi BROTHERHOODS tych zdarzeń nie zna ani losowanie, ani „Testuj zdarzenia”.
+6. **Postacie w zdarzeniach** (`art`: id zdarzenia) narysuję w PixelLab razem z ekranami Bractw. Do tego czasu zdarzenie pokazuje samo tło krainy.
+
 ## Jeźdźcy w prawdziwym rozmiarze (#512, 19.12.2026, od 0.8.26)
 
 1. **Skala 1 zamiast skalowania w locie.** 25 wyglądów jeźdźców gra rysowała w skali innej niż 1 (od 0,81 do 1,06). Przeglądarka przy takim skalowaniu gubi albo podwaja rzędy pikseli, więc psuły się oczy, twarze i kontury. Autor: „chyba przeskalowałeś dużo sprite'ów i w ten sposób je uszkodziłeś”.
