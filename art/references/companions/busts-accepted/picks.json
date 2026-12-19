@@ -29,6 +29,26 @@
   "source": "companion-archer-female-thunder-lord-20261218T2300-2127368567-3.png",
   "accepted": "2395, version 2 (19.12.2026)"
  },
+ "archer-male-beast-lord": {
+  "stage": 4,
+  "source": "companion-archer-male-beast-lord-20261219T0553-1952299723-3.png",
+  "accepted": "2546, version 2 (19.12.2026)"
+ },
+ "archer-male-bow-master": {
+  "stage": 3,
+  "source": "companion-archer-male-bow-master-20261219T0553-1680536886-3.png",
+  "accepted": "2532, version 2 (19.12.2026)"
+ },
+ "archer-male-celestial-archer": {
+  "stage": 4,
+  "source": "companion-archer-male-celestial-archer-20261219T0553-1424523578-2.png",
+  "accepted": "2544, version 2 (19.12.2026)"
+ },
+ "archer-male-hunt-god": {
+  "stage": 5,
+  "source": "companion-archer-male-hunt-god-20261219T0553-1256957397-2.png",
+  "accepted": "2558, version 2 (19.12.2026)"
+ },
  "archer-male-hunter": {
   "stage": 1,
   "source": "companion-archer-male-hunter-20261217T2053-957251519-3.png",
@@ -44,10 +64,25 @@
   "source": "companion-archer-male-master-hunter-20261218T2223-760521302-1.png",
   "accepted": "2351, version 2 (18.12.2026)"
  },
+ "archer-male-perun-chosen": {
+  "stage": 3,
+  "source": "companion-archer-male-perun-chosen-20261219T0553-564735871-3.png",
+  "accepted": "2533, version 2 (19.12.2026)"
+ },
+ "archer-male-perun-son": {
+  "stage": 5,
+  "source": "companion-archer-male-perun-son-20261219T0553-1942079738-1.png",
+  "accepted": "2557, version 1 (19.12.2026)"
+ },
  "archer-male-sniper": {
   "stage": 1,
   "source": "companion-archer-male-sniper-20261215T2254-1005122366-2.png",
   "accepted": "earlier (stage-1 male busts)"
+ },
+ "archer-male-star-lord": {
+  "stage": 5,
+  "source": "companion-archer-male-star-lord-20261219T0553-15716943-2.png",
+  "accepted": "2556, version 2 (19.12.2026)"
  },
  "archer-male-storm-archer": {
   "stage": 1,
@@ -58,6 +93,16 @@
   "stage": 2,
   "source": "companion-archer-male-thunder-lord-20261218T2223-296287099-0.png",
   "accepted": "2350, version 1 (18.12.2026)"
+ },
+ "archer-male-thunderer": {
+  "stage": 4,
+  "source": "companion-archer-male-thunderer-20261219T0553-784790756-3.png",
+  "accepted": "2545, version 2 (19.12.2026)"
+ },
+ "archer-male-wild-lord": {
+  "stage": 3,
+  "source": "companion-archer-male-wild-lord-20261219T0553-1010004729-1.png",
+  "accepted": "2534, version 2 (19.12.2026)"
  },
  "cleric-female-grand-inquisitor": {
   "stage": 2,
@@ -89,6 +134,21 @@
   "source": "companion-cleric-female-priest-20261218T2157-1789893313-1.png",
   "accepted": "2327, version 1 (18.12.2026)"
  },
+ "cleric-male-all-seeing": {
+  "stage": 5,
+  "source": "companion-cleric-male-all-seeing-20261219T0553-862248175-2.png",
+  "accepted": "2564, version 2 (19.12.2026)"
+ },
+ "cleric-male-archangel": {
+  "stage": 4,
+  "source": "companion-cleric-male-archangel-20261219T0553-862620787-1.png",
+  "accepted": "2549, version 1 (19.12.2026)"
+ },
+ "cleric-male-demon-slayer": {
+  "stage": 3,
+  "source": "companion-cleric-male-demon-slayer-20261219T0553-1677412920-0.png",
+  "accepted": "2538, version 1 (19.12.2026)"
+ },
  "cleric-male-grand-inquisitor": {
   "stage": 2,
   "source": "companion-cleric-male-grand-inquisitor-20261218T2223-1987669949-2.png",
@@ -98,6 +158,16 @@
   "stage": 1,
   "source": "companion-cleric-male-healer-20261215T2254-1213458858-0.png",
   "accepted": "earlier (stage-1 male busts)"
+ },
+ "cleric-male-heaven-avenger": {
+  "stage": 4,
+  "source": "companion-cleric-male-heaven-avenger-20261219T0553-127778296-0.png",
+  "accepted": "2550, version 1 (19.12.2026)"
+ },
+ "cleric-male-heaven-sword": {
+  "stage": 5,
+  "source": "companion-cleric-male-heaven-sword-20261219T0553-243282168-1.png",
+  "accepted": "2563, version 1 (19.12.2026)"
  },
  "cleric-male-high-priest": {
   "stage": 2,
@@ -118,6 +188,16 @@
   "stage": 1,
   "source": "companion-cleric-male-priest-20261217T2053-1532053459-0.png",
   "accepted": "earlier (stage-1 male busts)"
+ },
+ "cleric-male-saint": {
+  "stage": 3,
+  "source": "companion-cleric-male-saint-20261219T0553-870497042-0.png",
+  "accepted": "2537, version 1 (19.12.2026)"
+ },
+ "cleric-male-seraph": {
+  "stage": 5,
+  "source": "companion-cleric-male-seraph-20261219T0553-1936587088-3.png",
+  "accepted": "2562, version 2 (19.12.2026)"
  },
  "mage-female-arcanist": {
   "stage": 1,
@@ -154,15 +234,35 @@
   "source": "companion-mage-male-arcanist-20261215T2254-1604663668-3.png",
   "accepted": "earlier (stage-1 male busts)"
  },
+ "mage-male-archdruid": {
+  "stage": 3,
+  "source": "companion-mage-male-archdruid-20261219T0553-2111760610-1.png",
+  "accepted": "2536, version 1 (19.12.2026)"
+ },
  "mage-male-archmage": {
   "stage": 2,
   "source": "companion-mage-male-archmage-20261218T2223-1489589257-0.png",
   "accepted": "2352, version 1 (18.12.2026)"
  },
+ "mage-male-demiurge": {
+  "stage": 5,
+  "source": "companion-mage-male-demiurge-20261219T0553-345405361-1.png",
+  "accepted": "2559, version 1 (19.12.2026)"
+ },
  "mage-male-druid": {
   "stage": 2,
   "source": "companion-mage-male-druid-20261218T2223-1360229971-2.png",
   "accepted": "2354, version 2 (18.12.2026)"
+ },
+ "mage-male-elder-druid": {
+  "stage": 4,
+  "source": "companion-mage-male-elder-druid-20261219T0553-1580336328-3.png",
+  "accepted": "2548, version 2 (19.12.2026)"
+ },
+ "mage-male-elemental-avatar": {
+  "stage": 3,
+  "source": "companion-mage-male-elemental-avatar-20261219T0553-503945057-0.png",
+  "accepted": "2535, version 1 (19.12.2026)"
  },
  "mage-male-elementalist": {
   "stage": 1,
@@ -173,6 +273,21 @@
   "stage": 1,
   "source": "companion-mage-male-ice-lord-20261215T2254-1868087161-2.png",
   "accepted": "earlier (stage-1 male busts)"
+ },
+ "mage-male-primordial": {
+  "stage": 4,
+  "source": "companion-mage-male-primordial-20261219T0553-1937752203-0.png",
+  "accepted": "2547, version 1 (19.12.2026)"
+ },
+ "mage-male-wilds-father": {
+  "stage": 5,
+  "source": "companion-mage-male-wilds-father-20261219T0553-605353399-3.png",
+  "accepted": "2561, version 2 (19.12.2026)"
+ },
+ "mage-male-winter-incarnate": {
+  "stage": 5,
+  "source": "companion-mage-male-winter-incarnate-20261219T0553-675359087-3.png",
+  "accepted": "2560, version 2 (19.12.2026)"
  },
  "mage-male-winter-lord": {
   "stage": 2,
@@ -214,10 +329,40 @@
   "source": "companion-shadow-male-assassin-20261215T2254-1035894205-3.png",
   "accepted": "earlier (stage-1 male busts)"
  },
+ "shadow-male-dark-king": {
+  "stage": 5,
+  "source": "companion-shadow-male-dark-king-20261219T0553-2136361233-2.png",
+  "accepted": "2567, version 2 (19.12.2026)"
+ },
+ "shadow-male-dark-prince": {
+  "stage": 4,
+  "source": "companion-shadow-male-dark-prince-20261219T0553-195590026-2.png",
+  "accepted": "2553, version 2 (19.12.2026)"
+ },
+ "shadow-male-godslayer": {
+  "stage": 3,
+  "source": "companion-shadow-male-godslayer-20261219T0553-277409956-0.png",
+  "accepted": "2539, version 1 (19.12.2026)"
+ },
  "shadow-male-kingslayer": {
   "stage": 2,
   "source": "companion-shadow-male-kingslayer-20261218T2223-37353985-0.png",
   "accepted": "2357, version 1 (18.12.2026)"
+ },
+ "shadow-male-lich": {
+  "stage": 3,
+  "source": "companion-shadow-male-lich-20261219T0553-1123381663-3.png",
+  "accepted": "2540, version 2 (19.12.2026)"
+ },
+ "shadow-male-navia-emperor": {
+  "stage": 5,
+  "source": "companion-shadow-male-navia-emperor-20261219T0553-1757772202-3.png",
+  "accepted": "2566, version 2 (19.12.2026)"
+ },
+ "shadow-male-navia-king": {
+  "stage": 4,
+  "source": "companion-shadow-male-navia-king-20261219T0553-558888240-0.png",
+  "accepted": "2552, version 1 (19.12.2026)"
  },
  "shadow-male-necromancer": {
   "stage": 2,
@@ -238,6 +383,21 @@
   "stage": 1,
   "source": "companion-shadow-male-poisoner-20261215T2254-1491962107-0.png",
   "accepted": "earlier (stage-1 male busts)"
+ },
+ "shadow-male-shadow-lord": {
+  "stage": 3,
+  "source": "companion-shadow-male-shadow-lord-20261219T0553-498965189-0.png",
+  "accepted": "2541, version 1 (19.12.2026)"
+ },
+ "shadow-male-soul-lord": {
+  "stage": 5,
+  "source": "companion-shadow-male-soul-lord-20261219T0553-688483528-3.png",
+  "accepted": "2565, version 2 (19.12.2026)"
+ },
+ "shadow-male-soul-reaper": {
+  "stage": 4,
+  "source": "companion-shadow-male-soul-reaper-20261219T0553-928352109-2.png",
+  "accepted": "2551, version 1 (19.12.2026)"
  },
  "warrior-female-arena-champion": {
   "stage": 2,
@@ -274,6 +434,11 @@
   "source": "companion-warrior-male-arena-champion-20261218T2223-303157050-0.png",
   "accepted": "2347, version 1 (18.12.2026)"
  },
+ "warrior-male-arena-legend": {
+  "stage": 3,
+  "source": "companion-warrior-male-arena-legend-20261219T0553-2031838407-0.png",
+  "accepted": "2530, version 1 (19.12.2026)"
+ },
  "warrior-male-barbarian": {
   "stage": 1,
   "source": "companion-warrior-male-barbarian-20261215T2254-153245374-0.png",
@@ -289,14 +454,54 @@
   "source": "companion-warrior-male-berserker-20261218T2223-670749156-3.png",
   "accepted": "2346, version 2 (18.12.2026)"
  },
+ "warrior-male-colossus": {
+  "stage": 3,
+  "source": "companion-warrior-male-colossus-20261219T0553-1720207823-3.png",
+  "accepted": "2531, version 2 (19.12.2026)"
+ },
  "warrior-male-gladiator": {
   "stage": 1,
   "source": "companion-warrior-male-gladiator-20261215T2254-262890062-1.png",
   "accepted": "earlier (stage-1 male busts)"
  },
+ "warrior-male-gods-champion": {
+  "stage": 5,
+  "source": "companion-warrior-male-gods-champion-20261219T0553-21314527-2.png",
+  "accepted": "2555, version 2 (19.12.2026)"
+ },
  "warrior-male-guardian": {
   "stage": 1,
   "source": "companion-warrior-male-guardian-20261218T2157-1666646113-0.png",
   "accepted": "2315, version 1 (18.12.2026)"
+ },
+ "warrior-male-horde-slayer": {
+  "stage": 3,
+  "source": "companion-warrior-male-horde-slayer-20261219T0553-1505076540-0.png",
+  "accepted": "2529, version 1 (19.12.2026)"
+ },
+ "warrior-male-immortal": {
+  "stage": 4,
+  "source": "companion-warrior-male-immortal-20261219T0553-116905326-0.png",
+  "accepted": "2543, version 1 (19.12.2026)"
+ },
+ "warrior-male-ravager": {
+  "stage": 4,
+  "source": "companion-warrior-male-ravager-20261219T0553-830330965-2.png",
+  "accepted": "2542, version 1 (19.12.2026)"
+ },
+ "warrior-male-titan": {
+  "stage": 4,
+  "source": "companion-warrior-male-titan-20261219T0644-1208352415-0.png",
+  "accepted": "2604, version 1 (19.12.2026)"
+ },
+ "warrior-male-unstoppable": {
+  "stage": 5,
+  "source": "companion-warrior-male-unstoppable-20261219T0553-1863003971-0.png",
+  "accepted": "2554, version 1 (19.12.2026)"
+ },
+ "warrior-male-world-shield": {
+  "stage": 5,
+  "source": "companion-warrior-male-world-shield-20261219T0644-911448947-1.png",
+  "accepted": "2605, version 1 (19.12.2026)"
  }
 }
