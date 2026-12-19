@@ -1,0 +1,23 @@
+{
+  "id": "rider-companion-shadow-female-lich",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman rogue of the reference picture riding: the same face, drawn clearly in profile with one eye plainly visible under the brow, the same short dark red hair swept back behind her ear, the whole face uncovered from the brow to the chin, a pretty young woman's face with pale skin, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, the face drawn with few large clean pixels, the same spiked black crown, the same tall black robe with glowing green runes and a high spiked collar, bone ornaments on the shoulders, the same green ghostly glow around her, a dark boot, nothing in the hands but the reins, no staff and no flame; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the robe falling over the upper leg but the lower leg and the boot showing below it; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure drawn smaller, from the top of the crown to the sole of the boot inside the picture with wide empty space above the crown and around the figure, the crown and the collar not touching the edges; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/shadow-female-lich.png",
+      "usage": "the character's look: this same young woman, her face, hair, clothes, armour and colours, drawn the same way; not her standing pose and not the staff and not the flame in her hands"
+    },
+    {
+      "path": "art/references/companions/busts-accepted/shadow-female-lich.png",
+      "usage": "the head-and-shoulders portrait of the same woman: her face, skin and short dark red hair, drawn small, clean and in profile on the rider; not the size, not the frame and not the front view of this picture"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08159948619206747
+  },
+  "images": 4
+}

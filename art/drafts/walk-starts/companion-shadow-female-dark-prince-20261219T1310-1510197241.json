@@ -1,0 +1,27 @@
+{
+  "id": "companion-shadow-female-dark-prince",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman rogue of the reference pictures: the same face, drawn clearly in profile with one eye plainly visible under the brow, a pretty young woman's face with pale skin, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, the same short dark red hair, the same spiked black crown, the same black and deep purple spiked armour with glowing violet edges, the same long black cape, purple shadow tendrils around her, dark boots, no blades, the near arm hanging down freely at her side, both hands empty and loosely closed, holding nothing, the whole body seen exactly from the side in strict profile like the mannequin and like the rider picture, the face in profile with only one eye visible, the chest and the front of the armour not turned towards the viewer, facing and walking to the right, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/riders/shadow-female-dark-prince.png",
+      "usage": "the same person seen exactly from the side in profile: the face in profile, hair, headwear, clothes, colours and drawing style; walking on foot, not sitting, no horse and no reins, the hands empty"
+    },
+    {
+      "path": "art/references/companions/forms/shadow-female-dark-prince.png",
+      "usage": "the character's look in detail: face, hair, clothes and colours; the hands empty, without the blades in the hands"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08170968204074436
+  },
+  "images": 4
+}

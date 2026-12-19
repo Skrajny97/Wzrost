@@ -1,0 +1,23 @@
+{
+  "id": "rider-companion-cleric-female-archangel",
+  "tool": "pixellab generate-image-v2",
+  "description": "the older woman of the reference picture riding: the same face, drawn clearly in profile with one eye plainly visible under the brow, a kind, calm older woman's face, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, the same warm light tan skin on the face and the hands as on the head-and-shoulders portrait, the same white linen headscarf over her greying hair, the whole face uncovered from the brow to the chin, the face drawn with few large clean pixels, the same large white feathered wings on her back, the same golden halo behind her head, the same white and gold plate armour, the same long white robe with gold trim, the same soft holy glow around her, a brown boot, nothing in the hands but the reins, no staff; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole brown boot at the bottom with the toes pointing right; the robe falling over the upper leg but the lower leg and the boot showing below it; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/cleric-female-archangel.png",
+      "usage": "the character's look: this same older woman, her face, hair, clothes, armour and colours, drawn the same way; not her standing pose and not the staff in her hands"
+    },
+    {
+      "path": "art/references/companions/busts-accepted/cleric-female-archangel.png",
+      "usage": "the head-and-shoulders portrait of the same woman: her face, skin and white headscarf, drawn small, clean and in profile on the rider; not the size, not the frame and not the front view of this picture"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0811077769332462
+  },
+  "images": 4
+}
