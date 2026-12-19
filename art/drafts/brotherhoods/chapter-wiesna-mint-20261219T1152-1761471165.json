@@ -1,0 +1,19 @@
+{
+  "id": "chapter-wiesna-mint",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, warm cosy light, the scene filling the whole picture: inside a small wooden herbalist's hut, a herbalist woman in her forties with a long light blond braid over her shoulder and a wreath of fern leaves on her head, in a cream linen dress and a moss-green cloak, standing behind a rough wooden table and pouring a handful of fresh green leaves onto one of two small heaps of leaves on it, a sly kind smile, bundles of drying herbs hanging from the ceiling beams, clay jars and pots on a shelf behind her, soft daylight from a small window, seen from the front at table height, her head and whole upper body inside the picture, no letters, no text",
+  "style": "src/client/art/event-scenes/fern-glade.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/wiesna.png",
+      "usage": "this herbalist woman: her face, her light blond braid, her wreath of fern leaves and her clothes; only the scene around her is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

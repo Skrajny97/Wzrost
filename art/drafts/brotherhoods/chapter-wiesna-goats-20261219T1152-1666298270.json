@@ -1,0 +1,19 @@
+{
+  "id": "chapter-wiesna-goats",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, soft golden afternoon light, the scene filling the whole picture: in a herb garden in front of a small wooden hut, a herbalist woman in her forties with a long light blond braid over her shoulder and a wreath of fern leaves on her head, in a cream linen dress and a moss-green cloak, kneeling between two thin tired white and brown goats and holding a steaming wooden bowl of chamomile tea to one goat's mouth, a worried bearded peasant in a brown tunic standing behind them holding the goats' rope, white chamomile flowers and green herb beds around, a wattle fence, seen from the side, everyone whole inside the picture, no letters, no text",
+  "style": "src/client/art/event-scenes/fern-glade.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/wiesna.png",
+      "usage": "this herbalist woman: her face, her light blond braid, her wreath of fern leaves and her clothes; only the scene around her is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

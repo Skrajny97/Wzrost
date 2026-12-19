@@ -1,0 +1,14 @@
+{
+  "id": "tale-scroll",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, an open parchment scroll seen straight from the front, hanging upright: a tall sheet of old warm cream-yellow parchment with a few faint stains, completely blank with nothing written or drawn on it, its top and bottom edges rolled around two carved dark wooden rods that stick out a little at both sides and end in round golden knobs, bold clean dark outline, soft warm shading, the whole scroll inside the picture, the scroll alone, no background, no letters, no text",
+  "style": "src/client/art/icons/ward-scroll.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11584121929274666
+  },
+  "images": 4
+}
