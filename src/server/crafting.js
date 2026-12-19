@@ -47,11 +47,13 @@ import { toHex } from './encoding.js';
 import { requireUnmarked } from './favorites.js';
 import { tableTrials, trialTakenBack } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
+import { rankGoodsOf } from './perks.js';
 import { testMode, testModeFor } from './test-mode.js';
 
 // The table at the camp's levels, or an error without one.
 function tableOf(player, now) {
-  const table = craftTable(campLevels(player.buildings, now, content()), content());
+  // With the rank in the Bractwo Kowali (rankGoodsOf).
+  const table = craftTable(campLevels(player.buildings, now, content()), content(), rankGoodsOf(player.row, 'smiths'));
   if (table.pace === 0) throw new ApiError(409, 'no_table', 'Najpierw zbuduj Stół rozbiórki w obozie.');
   return table;
 }

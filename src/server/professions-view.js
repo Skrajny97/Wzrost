@@ -72,7 +72,7 @@ import {
 import { content } from './content.js';
 import { craftingOn, professionsOn, settlementOn } from './features.js';
 import { t } from './i18n.js';
-import { perkOf } from './perks.js';
+import { perkOf, perkWithRank } from './perks.js';
 import { decimalText, say } from '../engine/text.js';
 
 // The herbs and the potions the character carries, by id, as the row keeps
@@ -341,7 +341,7 @@ export function professionsView(row, now) {
               name: herb.name,
               description: herb.description,
               level: herb.level,
-              perHour: herbsPerHour(herb, gatherer.level, content(), perkOf(row, 'herbYield')),
+              perHour: herbsPerHour(herb, gatherer.level, content(), perkWithRank(row, 'herbYield')),
               count: herbs[herb.id] ?? 0,
             }
           : { id: herb.id, level: herb.level, hidden: true, hint: say({ hidden }, 'hidden', 0, { level: herb.level }) },

@@ -118,7 +118,7 @@ import { huntFamePoints } from './fame.js';
 import { featGains } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { fallenGems, gemNamed, gemsBackSql, soldGold } from './inventory.js';
-import { perkOf } from './perks.js';
+import { perkOf, perkWithRank, rankGoodsOf } from './perks.js';
 import { finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
 import { finishCooking } from './cooking.js';
@@ -508,7 +508,8 @@ export async function huntYieldView(context) {
       seekRare,
       rumor: avoidRare ? 1 : rumorFactor(stored.rumor, area.id, now, content()),
       rareMore: avoidRare ? 0 : perkOf(row, 'rareOdds'),
-      materialsMore: perkOf(row, 'materialDrops'),
+      materialsMore: perkWithRank(row, 'materialDrops'),
+      goldMore: rankGoodsOf(row, 'merchants'),
       seat,
       banner: await bannerBonus(context.env.DB, row.id, area.id, now),
       sign: signBonus(area.id, now, content()),
@@ -715,8 +716,11 @@ export async function beginHunt(
   // character's own creatures, and the elite and the champion more often (on
   // a Drużyna's trip, its leader's, as its encounters), not on a Szybkie
   // Polowanie nor on one avoiding them, as the rumor.
-  const materialsMore = perkOf(player.row, 'materialDrops');
+  const materialsMore = perkWithRank(player.row, 'materialDrops');
   const rareMore = !quick && !avoidRare ? perkOf(player.row, 'rareOdds') : 0;
+  // The ranks of the Bractwa module (1813): the Bractwo Łowców's in
+  // materialsMore above, the Kompania Kupców's more gold.
+  const goldMore = rankGoodsOf(player.row, 'merchants');
   // The Siedziba Gildii (616 A), as at the start: more XP and gold and rarer
   // items by the levels of the character's guild's buildings now
   // (guild-seat.js), or where the Gildia is a board its Laboratorium's, with
@@ -812,6 +816,7 @@ export async function beginHunt(
     ...(rumor > 1 && { rumor }),
     ...(rareMore > 0 && { rareMore }),
     ...(materialsMore > 0 && { materialsMore }),
+    ...(goldMore > 0 && { goldMore }),
     ...(seat && { seat }),
     ...(banner > 0 && { banner }),
     ...(sign > 0 && { sign }),
@@ -1322,6 +1327,7 @@ function huntInput(player, activity, { options, fighter, area, trip }, { first, 
     rumor: (trip ? trip.encounter.rumor : options.rumor) ?? 1,
     rareMore: (trip ? trip.encounter.rareMore : options.rareMore) ?? 0,
     materialsMore: options.materialsMore ?? 0,
+    goldMore: options.goldMore ?? 0,
     // The Siedziba Gildii's bonuses the exploration set out with: its own
     // XP, gold and items, so on a trip too.
     seat: options.seat ?? null,

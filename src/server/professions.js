@@ -36,7 +36,7 @@ import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
 import { herbsOf } from './professions-view.js';
-import { perkOf } from './perks.js';
+import { perkWithRank } from './perks.js';
 import { trimReports } from './reports.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { withMinigame } from './minigame.js';
@@ -194,10 +194,11 @@ export async function startGathering(context) {
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const db = context.env.DB;
   // `begun`: when it really began, for the Próby Gildii (takenBefore);
-  // `more`: the Bractwo Zielarzy's share of herbs more (589 A), as now;
+  // `more`: the Bractwo Zielarzy's share of herbs more (589 A) and its
+  // rank's (the Bractwa module, 1813), as now;
   // `levels`: for its Kulki Profesji (startLevels); `week`: the week of
   // the year it begins in (weeks.js).
-  const more = perkOf(player.row, 'herbYield');
+  const more = perkWithRank(player.row, 'herbYield');
   const week = weekFor(player.row, now);
   const options = JSON.stringify({ herbs: herbIds, begun: now, ...(more > 0 && { more }), ...startLevels(player.row), ...(week && { week }) });
   // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).

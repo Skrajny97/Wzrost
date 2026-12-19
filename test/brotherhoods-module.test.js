@@ -15,9 +15,13 @@ import {
   brotherhoodRank,
   brotherhoodStandingOf,
   brotherhoodStandings,
+  craftTable,
+  greenhouseStore,
   herbalistStock,
+  herbsPerHour,
   offerLimit,
   rankGoods,
+  simulateHunt,
   standingName,
   standingOf,
   standingReward,
@@ -172,6 +176,30 @@ describe('the Bractwa module in the engine', () => {
     assert.equal(rankGoods(3400, withModule), 0.04);
     assert.equal(rankGoods(10400, withModule), 0.18);
   });
+
+  test('a rank’s share more goes into the Szklarnia’s herbs, the Stół rozbiórki’s parts and the explorations’ gold', () => {
+    // The Szklarnia: as many herbs a day as its hours of gathering give.
+    const levels = Object.fromEntries(built.buildings.map((building) => [building.id, 10]));
+    const herb = built.herbs[0];
+    const store = (more) => greenhouseStore(levels, { herb: herb.id, since: 0 }, 50, 3600000, built, more);
+    assert.ok(store(0));
+    assert.ok(Math.abs(store(0.04).perDay - store(0).perDay * 1.04) < 1e-9);
+    assert.ok(Math.abs(herbsPerHour(herb, 50, built, 0.04) - herbsPerHour(herb, 50, built) * 1.04) < 1e-9);
+    // The Stół rozbiórki: its chance of an extra part for each part made.
+    assert.ok(Math.abs(craftTable(levels, built, 0.04).bonusChance - craftTable(levels, built).bonusChance - 0.04) < 1e-9);
+    // The explorations: gold of the fights and the finds, the same draws.
+    const calm = { ...built, balance: { ...built.balance, monsters: { ...built.balance.monsters, huntCurve: [], newestPlace: null } } };
+    const character = { classId: 'warrior', level: 25, xp: 0, classLevel: 25, classXp: 0, points: {}, position: built.classesById.warrior.position };
+    let plain = 0;
+    let more = 0;
+    for (let index = 0; index < 10; index += 1) {
+      const hunt = { character, equipped: [], name: 'Kupiec', areaId: 'boar-thicket', minutes: 60, seed: `gold-${index}` };
+      plain += simulateHunt(hunt, calm).gold;
+      more += simulateHunt({ ...hunt, goldMore: 0.1 }, calm).gold;
+    }
+    assert.ok(plain > 0);
+    assert.ok(more > plain * 1.08 && more < plain * 1.11, `${more} vs ${plain}`);
+  });
 });
 
 describe('the Bractwa module through the API', () => {
@@ -207,6 +235,21 @@ describe('the Bractwa module through the API', () => {
         assert.equal((await row()).gold, gold + 10000);
         assert.equal((await row()).system_points, points + 8);
         assert.equal(JSON.parse((await row()).settlement).rewarded.merchants, 5);
+      });
+
+      test('the ranks as an exploration and a gathering set out: Łowcy materials, Kupcy gold, Zielarze herbs', async () => {
+        await start('male');
+        await repute({ hunters: 3400, merchants: 3400, herbalists: 3400 });
+        const options = async () => JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
+        const area = built.regions[0].areas?.[0]?.id ?? built.areas[0].id;
+        const started = await call('POST', '/api/hunts', { cookie, body: { areaId: area, minutes: 30 } });
+        assert.equal(started.status, 201, JSON.stringify(started.data));
+        // Brat's 25% and two ranks' 4%, or Przyjaciel's 20% without the module.
+        assert.deepEqual([(await options()).materialsMore, (await options()).goldMore], on ? [0.29, 0.04] : [0.2, undefined]);
+        await (await db()).prepare('DELETE FROM activities').run();
+        const gathered = await call('POST', '/api/professions/gather', { cookie, body: { herbs: [built.herbs[0].id], minutes: 60 } });
+        assert.equal(gathered.status, 201, JSON.stringify(gathered.data));
+        assert.equal((await options()).more, on ? 0.29 : 0.2);
       });
 
       test('a woman is Siostra and Mistrzyni', async () => {

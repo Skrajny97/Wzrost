@@ -181,7 +181,7 @@ import { companionsKey, woundedWaiting } from './hunts.js';
 import { cultivationBusy, cultivationPlace, cultivationView } from './cultivation.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
-import { anvilDiscountOf } from './perks.js';
+import { anvilDiscountOf, rankGoodsOf } from './perks.js';
 import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView, settlementPointsOf } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -786,7 +786,7 @@ async function settleGreenhouseCollector(db, player, now) {
     const state = JSON.parse(row.fortress ?? '{}');
     const herbalism = professionState(JSON.parse(row.professions ?? '{}'), content().gathering.profession).level;
     const levels = campLevels(player.buildings, now, content());
-    const taken = greenhouseCollectorTakes(levels, state.greenhouse, herbalism, now, row.collector_at, content().camp.collector.everySeconds * 1000, content());
+    const taken = greenhouseCollectorTakes(levels, state.greenhouse, herbalism, now, row.collector_at, content().camp.collector.everySeconds * 1000, content(), rankGoodsOf(row, 'herbalists'));
     if (!taken) return;
     const fortress = JSON.stringify({ ...state, greenhouse: { ...state.greenhouse, since: taken.since } });
     const herbs = JSON.stringify(addCounts(JSON.parse(row.herbs ?? '{}'), { [taken.herb]: taken.count }));
@@ -1448,7 +1448,7 @@ function greenhouseView(player, levels, now) {
   if (!fortressOn() || hours <= 0) return null;
   const herbalism = professionState(JSON.parse(player.row.professions ?? '{}'), content().gathering.profession).level;
   const { greenhouse } = JSON.parse(player.row.fortress ?? '{}');
-  const store = greenhouseStore(levels, greenhouse, herbalism, now, content());
+  const store = greenhouseStore(levels, greenhouse, herbalism, now, content(), rankGoodsOf(player.row, 'herbalists'));
   return {
     hours,
     herbs: knownHerbs(herbalism, content()).map((herb) => ({ id: herb.id, name: herb.name })),
@@ -1742,7 +1742,7 @@ const rarityIndex = (id) => content().rarities.findIndex((rarity) => rarity.id =
 
 // The table as the page shows it, settled at `now`. `pace` 0: no table yet.
 function craftingView(row, levels, now) {
-  const table = craftTable(levels, content());
+  const table = craftTable(levels, content(), rankGoodsOf(row, 'smiths'));
   const { pace } = table;
   const { materials, parts, queue } = settleCrafting(craftingState(row), now);
   // What the scrapper pays for a piece, with the camp's Skup złomu.

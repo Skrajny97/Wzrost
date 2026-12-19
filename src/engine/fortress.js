@@ -336,19 +336,22 @@ const DAY = 24 * 3600000;
 // all the time, a day bringing what `greenhouseHours` of gathering give at
 // the Zielarstwo level `herbalism`. It holds a day's growth and the herb
 // still growing (`limit`), so collecting once a day loses nothing, and a
-// full store stops growing. Null without the building or a herb.
+// full store stops growing. Null without the building or a herb. `more`:
+// the share more herbs the rank in the Bractwo Zielarzy gives (the Bractwa
+// module, 1813), 0 without it.
 /**
  * @param {Levels} levels
  * @param {{ herb?: string | null, since: number } | null | undefined} state
  * @param {number} herbalism
  * @param {number} now
  * @param {Content} content
+ * @param {number} [more]
  */
-export function greenhouseStore(levels, state, herbalism, now, content) {
+export function greenhouseStore(levels, state, herbalism, now, content, more = 0) {
   const hours = greenhouseHours(levels, content);
   const herb = state?.herb ? content.herbsById[state.herb] : null;
   if (hours <= 0 || !herb || !state) return null;
-  const perDay = herbsPerHour(herb, herbalism, content) * hours;
+  const perDay = herbsPerHour(herb, herbalism, content, more) * hours;
   const limit = perDay + 1;
   const grown = Math.min(limit, Math.max(0, ((now - state.since) / DAY) * perDay));
   return { herb: herb.id, perDay, limit, capacity: Math.floor(limit), grown, amount: Math.floor(grown + 1e-9), since: state.since };
@@ -372,7 +375,8 @@ export const greenhouseSince = (store, taken, now) => now - Math.round(((store.g
 // the store is never full while he is there, so nothing is lost to it even
 // in a long absence: what grew before he came counts up to the store's
 // `limit`, and from then on all of it. With the herb, the count and the
-// store's new start, or null while nothing is due.
+// store's new start, or null while nothing is due. `more` as for
+// greenhouseStore.
 /**
  * @param {Levels} levels
  * @param {{ herb?: string | null, since: number } | null | undefined} state
@@ -381,10 +385,11 @@ export const greenhouseSince = (store, taken, now) => now - Math.round(((store.g
  * @param {number} from
  * @param {number} every
  * @param {Content} content
+ * @param {number} [more]
  * @returns {{ herb: string, count: number, since: number } | null}
  */
-export function greenhouseCollectorTakes(levels, state, herbalism, now, from, every, content) {
-  const store = greenhouseStore(levels, state, herbalism, now, content);
+export function greenhouseCollectorTakes(levels, state, herbalism, now, from, every, content, more = 0) {
+  const store = greenhouseStore(levels, state, herbalism, now, content, more);
   if (!store || now - store.since < every) return null;
   const start = Math.min(now, Math.max(store.since, from));
   const before = Math.min(store.limit, ((start - store.since) / DAY) * store.perDay);

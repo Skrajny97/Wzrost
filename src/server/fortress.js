@@ -35,6 +35,7 @@ import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems
 import { herbsOf } from './professions-view.js';
 import { atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
+import { rankGoodsOf } from './perks.js';
 
 const HOUR = 3600000;
 const stateOf = (row) => JSON.parse(row.fortress ?? '{}');
@@ -127,7 +128,7 @@ async function saveGreenhouse(context, row, state, herbs) {
 // (the author, 29.11.2026: „zioła muszą przestać zajmować miejsce w
 // plecaku”): the herbs after, the count taken, and the store's new start.
 function harvest(player, levels, state, now) {
-  const store = greenhouseStore(levels, state.greenhouse, herbalismOf(player.row), now, content());
+  const store = greenhouseStore(levels, state.greenhouse, herbalismOf(player.row), now, content(), rankGoodsOf(player.row, 'herbalists'));
   if (!store || store.amount < 1) return { herbs: herbsOf(player.row), taken: 0, since: state.greenhouse?.since ?? now, store };
   const taken = store.amount;
   return { herbs: addCounts(herbsOf(player.row), { [store.herb]: taken }), taken, since: greenhouseSince(store, taken, now), store };
