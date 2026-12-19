@@ -1,0 +1,23 @@
+{
+  "id": "companion-cleric-female-heaven-avenger",
+  "tool": "pixellab generate-image-v2",
+  "description": "a dignified middle-aged slavic woman healer for hire, a serene wise gaze, warm brown eyes, greying chestnut hair braided under a fine white linen kerchief, now an avenger of heaven: a ring of golden holy fire behind her head, polished white and silver plate armour, a red tabard with a golden sun, a long white cape, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, her shoulders fill the whole bottom of the picture from the left edge to the right edge, facing the viewer, three-quarter view, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/cleric-female.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, skin tone and build; dress her in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-female-heaven-avenger.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as she wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08063675880432129
+  },
+  "images": 4
+}

@@ -1,0 +1,23 @@
+{
+  "id": "companion-warrior-female-titan",
+  "tool": "pixellab generate-image-v2",
+  "description": "a young slavic woman warrior for hire, short messy auburn hair, a thin scar on her chin, determined grey eyes, now a titan: no helmet and nothing on her head, her short messy auburn hair and her whole face showing, enormous grey steel plate armour with glowing blue runes, huge square pauldrons shaped like castle towers with battlements on both shoulders, the whole head inside the picture with a little empty space above the head, head and shoulders portrait, her shoulders fill the whole bottom of the picture from the left edge to the right edge, facing the viewer, three-quarter view, on a flat plain light beige background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companions/warrior-female.png",
+      "usage": "the same person as in this portrait: the same face, age, hair, skin tone and build; dress her in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/warrior-female-titan.png",
+      "usage": "the clothes, armour, colours and weapon of this outfit as she wears them now; not this small full-body figure, its pose or its framing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08068758432070415
+  },
+  "images": 4
+}
