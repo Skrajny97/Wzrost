@@ -1,0 +1,23 @@
+{
+  "id": "rider-companion-archer-female-thunderer",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman archer of the reference picture riding: the same face with freckles, drawn clearly in profile with one eye plainly visible under the brow, the same dark steel helmet with small wings on the sides that leaves the face bare, the same dark blue steel armour with silver trim, the same dark blue cloak, the same quiver of glowing blue arrows on her back, a dark boot, the bow on her back, nothing in the hands but the reins, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the coat falling over the upper leg but the lower leg and the boot showing below it; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/archer-female-thunderer.png",
+      "usage": "the character's look: this same young woman, her face, hair, clothes, armour and colours, drawn the same way; not her standing pose and not the bow in her hands; but without the halo, ring, glow, lightning or floating things around the figure in this picture: only the figure itself"
+    },
+    {
+      "path": "art/references/companions/busts-accepted/archer-female-thunderer.png",
+      "usage": "the face of this same woman seen closer: the same face, skin, eyes and hair; draw the face exactly like this, clean and clear"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08091417794757419
+  },
+  "images": 4
+}
