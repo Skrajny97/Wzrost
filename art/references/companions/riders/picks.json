@@ -99,7 +99,8 @@
   "stage": 4,
   "draft": "rider-companion-archer-male-thunderer-20261219T0613-1078340699",
   "draftVersion": 3,
-  "accepted": "2583, version 2 (19.12.2026)"
+  "accepted": "2583, version 2 (19.12.2026)",
+  "edited": "the lightning on the arm removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "archer-male-wild-lord": {
   "stage": 3,
@@ -152,7 +153,8 @@
   "stage": 4,
   "draft": "rider-companion-cleric-male-archangel-20261219T0613-1211343606",
   "draftVersion": 1,
-  "accepted": "2586, version 1 (19.12.2026)"
+  "accepted": "2586, version 1 (19.12.2026)",
+  "edited": "the halo removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "cleric-male-demon-slayer": {
   "stage": 3,
@@ -176,7 +178,8 @@
   "stage": 5,
   "draft": "rider-companion-cleric-male-heaven-sword-20261219T0613-1823117968",
   "draftVersion": 2,
-  "accepted": "2600, version 2 (19.12.2026)"
+  "accepted": "2600, version 2 (19.12.2026)",
+  "edited": "the blue aura removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "cleric-male-high-priest": {
   "stage": 2,
@@ -248,7 +251,8 @@
   "stage": 5,
   "draft": "rider-companion-mage-male-demiurge-20261219T0931-1984556849",
   "draftVersion": 4,
-  "accepted": "2681, version 2 (19.12.2026)"
+  "accepted": "2681, version 2 (19.12.2026)",
+  "edited": "the circle of runes and the floating flames removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "mage-male-druid": {
   "stage": 2,
@@ -331,7 +335,8 @@
   "stage": 5,
   "draft": "rider-companion-shadow-male-dark-king-20261219T0613-853200987",
   "draftVersion": 1,
-  "accepted": "2603, version 1 (19.12.2026)"
+  "accepted": "2603, version 1 (19.12.2026)",
+  "edited": "the black ring removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "shadow-male-dark-prince": {
   "stage": 4,
@@ -517,7 +522,8 @@
   "stage": 3,
   "draft": "rider6-companion-cleric-male-prophet-20261219T1011-151021148",
   "draftVersion": 3,
-  "accepted": "2739, version 2 (19.12.2026)"
+  "accepted": "2739, version 2 (19.12.2026)",
+  "edited": "the golden sun disc removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "mage-male-frost-god": {
   "stage": 4,
@@ -571,7 +577,8 @@
   "stage": 3,
   "draft": "rider6-companion-cleric-female-saint-20261219T1016-1630488596",
   "draftVersion": 1,
-  "accepted": "2751, version 2 (19.12.2026)"
+  "accepted": "2751, version 2 (19.12.2026)",
+  "edited": "the halo removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "cleric-female-demon-slayer": {
   "stage": 3,
@@ -703,13 +710,15 @@
   "stage": 5,
   "draft": "rider6-companion-cleric-female-seraph-20261219T1016-1999925086",
   "draftVersion": 1,
-  "accepted": "2777, version 1 (19.12.2026)"
+  "accepted": "2777, version 1 (19.12.2026)",
+  "edited": "the halo removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "cleric-female-all-seeing": {
   "stage": 5,
   "draft": "rider6-companion-cleric-female-all-seeing-20261219T1016-536146796",
   "draftVersion": 0,
-  "accepted": "2779, version 1 (19.12.2026)"
+  "accepted": "2779, version 1 (19.12.2026)",
+  "edited": "the ring of runes, glow and floating scrolls removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "shadow-female-soul-lord": {
   "stage": 5,
