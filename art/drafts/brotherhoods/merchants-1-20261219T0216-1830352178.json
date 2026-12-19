@@ -1,0 +1,14 @@
+{
+  "id": "merchants-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, standing directly on bare ground with no ground tile, base or platform under it, part of a slavic forest merchants' company, their trading post at its humblest: a small wooden market stall with a red and white striped canvas awning, a few wooden crates and a barrel, a small two-wheeled handcart, a brass scale and pieces of golden amber on the counter",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08247400580512153
+  },
+  "images": 4
+}
