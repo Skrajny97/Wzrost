@@ -1488,7 +1488,7 @@
     "companion-mage-male-elemental-avatar": {
       "start": "art/references/walks/start/companion-mage-male-elemental-avatar.png",
       "pose": 2,
-      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, flowing robes of deep crimson and midnight blue with glowing gold runes, tall stiff collar, golden shoulder plates, faint glow of fire, ice and lightning around him, brown boots, no staff and no flame, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, flowing robes of deep crimson and midnight blue with glowing gold runes, tall stiff collar, golden shoulder plates, brown boots, no staff and no flame, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-mage-male-frost-god": {
       "start": "art/references/walks/start/companion-mage-male-frost-god.png",
@@ -1503,7 +1503,7 @@
     "companion-mage-male-primordial": {
       "start": "art/references/walks/start/companion-mage-male-primordial.png",
       "pose": 2,
-      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, golden crown, rich layered robes of gold, deep red and white with ornate patterns, long flowing cloak, four small glowing orbs of fire, water, earth and wind circling around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a man mage for hire, long ginger hair tied in a top knot and short ginger beard, golden crown, rich layered robes of gold, deep red and white with ornate patterns, long flowing cloak, brown boots, no staff, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-mage-male-wilds-father": {
       "start": "art/references/walks/start/companion-mage-male-wilds-father.png",
@@ -1518,7 +1518,7 @@
     "companion-shadow-female-dark-king": {
       "start": "art/references/walks/start/companion-shadow-female-dark-king.png",
       "pose": 2,
-      "description": "a young woman rogue for hire, short dark red hair, black eclipse ring behind her head, huge black feathered wings, black spiked crown, black armour with thin silver lines, long black cape, dark boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman rogue for hire, short dark red hair, huge black feathered wings, black spiked crown, black armour with thin silver lines, long black cape, dark boots, no sword, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-shadow-female-godslayer": {
       "start": "art/references/walks/start/companion-shadow-female-godslayer.png",
@@ -1548,7 +1548,7 @@
     "companion-shadow-female-soul-reaper": {
       "start": "art/references/walks/start/companion-shadow-female-soul-reaper.png",
       "pose": 2,
-      "description": "a young woman rogue for hire, deep black hood up with the face fully visible, black armour with pale bone spikes on the shoulders, tattered black cloak, ghostly pale blue soul fire swirling around her, dark boots, no scythes and no blades, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman rogue for hire, deep black hood up with the face fully visible, black armour with pale bone spikes on the shoulders, tattered black cloak, dark boots, no scythes and no blades, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-shadow-male-dark-king": {
       "start": "art/references/walks/start/companion-shadow-male-dark-king.png",
@@ -1593,7 +1593,7 @@
     "companion-shadow-male-soul-reaper": {
       "start": "art/references/walks/start/companion-shadow-male-soul-reaper.png",
       "pose": 2,
-      "description": "a young man rogue for hire, deep black hood up with the face fully visible, black armour with pale bone spikes on the shoulders, tattered black cloak, ghostly pale blue soul fire swirling around him, dark boots, no scythes and no blades, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young man soul reaper for hire, deep black hood up with the face fully visible, black armour with pale bone spikes on the shoulders, tattered black cloak, dark boots, no scythes and no blades, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-warrior-female-arena-legend": {
       "start": "art/references/walks/start/companion-warrior-female-arena-legend.png",
@@ -1608,7 +1608,7 @@
     "companion-warrior-female-immortal": {
       "start": "art/references/walks/start/companion-warrior-female-immortal.png",
       "pose": 2,
-      "description": "a young woman warrior for hire, short messy copper-red hair, bright golden halo behind her head, golden laurel wreath, golden armour with small golden wings on the shoulders, ornate golden breastplate, long royal purple cape, purple skirt with gold trim, soft golden glow around her, golden sandals, no sword and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman warrior for hire, short messy copper-red hair, golden laurel wreath, golden armour with small golden wings on the shoulders, ornate golden breastplate, long royal purple cape, purple skirt with gold trim, golden sandals, no sword and no shield, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-warrior-female-ravager": {
       "start": "art/references/walks/start/companion-warrior-female-ravager.png",
@@ -1653,7 +1653,7 @@
     "companion-warrior-male-immortal": {
       "start": "art/references/walks/start/companion-warrior-male-immortal.png",
       "pose": 2,
-      "description": "a very big burly warrior for hire, never hidden by the beard, the wreath or the halo, long blond beard in two braids, bright golden halo behind his head, golden laurel wreath, golden armour with small golden wings on the shoulders, ornate golden breastplate, long royal purple cape, purple skirt with gold trim, soft golden glow around him, golden sandals, no sword and no shield, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a very big burly warrior for hire, never hidden by the beard or the wreath, long blond beard in two braids, golden laurel wreath, golden armour with small golden wings on the shoulders, ornate golden breastplate, long royal purple cape, purple skirt with gold trim, golden sandals, no sword and no shield, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-warrior-male-ravager": {
       "start": "art/references/walks/start/companion-warrior-male-ravager.png",
