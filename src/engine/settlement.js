@@ -51,10 +51,101 @@ const rarityIndex = (rarityId, content) => content.rarities.findIndex((/** @type
  * @param {Content} content
  */
 export function standingOf(points, content) {
-  const { standings } = content.settlement;
+  return standingIn(content.settlement.standings, points);
+}
+
+/**
+ * @param {any[]} standings
+ * @param {number} points
+ */
+function standingIn(standings, points) {
   const index = standings.findLastIndex((/** @type {Record<string, any>} */ standing) => standing.points <= points);
   const next = standings[index + 1] ?? null;
   return { ...standings[index], index, next, toNext: next ? next.points - points : 0 };
+}
+
+// The brotherhoods' standings: the Osada's five and, where the content has
+// the Bractwa module (withBrotherhoodsModule, BROTHERHOODS in
+// src/server/features.js), Brat and Mistrz past Przyjaciel (1788 C). The
+// residents' relations keep the five (standingOf), so nothing they give
+// changes past Przyjaciel.
+/**
+ * @param {Content} content
+ * @returns {Record<string, any>[]}
+ */
+export const brotherhoodStandings = (content) => content.settlement.brotherhoodStandings ?? content.settlement.standings;
+
+// A brotherhood's standing at `points` of its reputation, as standingOf.
+/**
+ * @param {number} points
+ * @param {Content} content
+ */
+export function brotherhoodStandingOf(points, content) {
+  return standingIn(brotherhoodStandings(content), points);
+}
+
+// A standing's name for a character: Siostra and Mistrzyni for a woman,
+// where the standing has a woman's name (brotherhoodsModule.standings).
+/**
+ * @param {Record<string, any>} standing
+ * @param {boolean} female
+ * @returns {string}
+ */
+export const standingName = (standing, female) => (female && standing.female) || standing.name;
+
+// A brotherhood's rank at `points` (1788 A, 1813): past Przyjaciel one
+// more for every `every` points from `from` on, without end (the first at
+// 2400 points, the second at 3400), 0 below it and where the content has no
+// Bractwa module.
+/**
+ * @param {number} points
+ * @param {Content} content
+ */
+export function brotherhoodRank(points, content) {
+  const ranks = content.settlement.brotherhoodsModule?.ranks;
+  if (!ranks || points < ranks.from) return 0;
+  return 1 + Math.floor((points - ranks.from) / ranks.every);
+}
+
+// How much more of a brotherhood's goods the character's own work brings
+// for its rank (brotherhoodsModule.ranks.goodsPerRank, 2% a rank; 1813):
+// 0.06 at the third.
+/**
+ * @param {number} points
+ * @param {Content} content
+ */
+export const rankGoods = (points, content) => Math.round(brotherhoodRank(points, content) * (content.settlement.brotherhoodsModule?.ranks.goodsPerRank ?? 0) * 1000) / 1000;
+
+// The Osada's data with the Bractwa module laid in (#366, BROTHERHOODS):
+// the brotherhoods' standings past Przyjaciel (brotherhoodStandings), each
+// perk's numbers for them after its own (brotherhoodPerks byStanding) and
+// their rewards after the others' (standingRewards). Without a module,
+// the data as it is.
+/**
+ * @param {Record<string, any>} settlement
+ * @returns {Record<string, any>}
+ */
+export function withBrotherhoodsModule(settlement) {
+  const module = settlement.brotherhoodsModule;
+  if (!module) return settlement;
+  /**
+   * @param {Record<string, any>} object
+   * @param {(value: any, key: string) => any} change
+   */
+  const each = (object, change) => Object.fromEntries(Object.entries(object).map(([key, value]) => [key, key === '$comment' ? value : change(value, key)]));
+  const rewards = settlement.standingRewards;
+  return {
+    ...settlement,
+    brotherhoodStandings: [...settlement.standings, ...module.standings],
+    brotherhoodPerks: each(settlement.brotherhoodPerks ?? {}, (perk, id) => ({ ...perk, byStanding: [...perk.byStanding, ...(module.perks[id] ?? [])] })),
+    ...(rewards && {
+      standingRewards: {
+        ...rewards,
+        systemPoints: [...rewards.systemPoints, ...module.rewards.systemPoints],
+        gifts: each(rewards.gifts ?? {}, (gift, id) => each(gift, (list, kind) => [...list, ...(module.rewards.gifts[id]?.[kind] ?? [])])),
+      },
+    }),
+  };
 }
 
 // What a brotherhood's standing at `index` gives, in the words of the
@@ -72,13 +163,15 @@ export function brotherhoodPerks(brotherhood, index, content) {
   const { forge, market, orders, standings, brotherhoodsPanel } = content.settlement;
   const words = brotherhoodsPanel.perks;
   const fill = (/** @type {string} */ text, /** @type {Record<string, any>} */ vars) => text.replace(/\{(\w+)\}/g, (/** @type {string} */ _, /** @type {string} */ name) => String(vars[name] ?? ''));
-  const from = (/** @type {string} */ id) => standings.findIndex((/** @type {Record<string, any>} */ standing) => standing.id === id);
+  const from = (/** @type {string} */ id) => brotherhoodStandings(content).findIndex((/** @type {Record<string, any>} */ standing) => standing.id === id);
   const perks = [];
   if (forge?.brotherhood === brotherhood.id) {
     const discount = forge.discount[Math.min(index, forge.discount.length - 1)];
     if (discount > 0) perks.push(fill(words.forge, { discount: Math.round(discount * 100) }));
   }
-  if (market?.brotherhood === brotherhood.id) perks.push(fill(words.market, { offers: market.offers + index }));
+  // One offer more a standing up to Przyjaciel (market.js, offerLimit):
+  // Brat and Mistrz add none (1812).
+  if (market?.brotherhood === brotherhood.id) perks.push(fill(words.market, { offers: market.offers + Math.min(index, standings.length - 1) }));
   // The perks of the answers 589–593 (brotherhoodPerks in the data), each
   // only where its number differs from the one without the brotherhood,
   // before the orders'.
@@ -151,7 +244,7 @@ function plural(count, one, few, many, content) {
 export function brotherhoodPerk(perkId, reputation, content) {
   const perk = content.settlement.brotherhoodPerks?.[perkId];
   if (!perk || perkId === '$comment') return 0;
-  return perkAt(perk, standingOf(reputation?.[perk.brotherhood] ?? 0, content).index);
+  return perkAt(perk, brotherhoodStandingOf(reputation?.[perk.brotherhood] ?? 0, content).index);
 }
 
 // Whether a brotherhood's standing has reached the one of `standingId`.
@@ -161,7 +254,7 @@ export function brotherhoodPerk(perkId, reputation, content) {
  * @param {Content} content
  */
 const reached = (points, standingId, content) =>
-  standingOf(points, content).index >= content.settlement.standings.findIndex((/** @type {Record<string, any>} */ standing) => standing.id === standingId);
+  brotherhoodStandingOf(points, content).index >= brotherhoodStandings(content).findIndex((/** @type {Record<string, any>} */ standing) => standing.id === standingId);
 
 // The brotherhood that orders a kind of goods.
 /**

@@ -13,6 +13,9 @@ import {
   bestGear,
   brotherhoodPerk,
   brotherhoodPerks,
+  brotherhoodRank,
+  brotherhoodStandingOf,
+  brotherhoodStandings,
   campBonus,
   campLevels,
   classNameOf,
@@ -95,6 +98,7 @@ import {
   rumorText,
   rumorToday,
   spentPoints,
+  standingName,
   standingOf,
   standingRewardsDue,
   statResetCost,
@@ -389,6 +393,7 @@ export function settlementView(player, stored, board, now) {
   const stocks = settlementGoods(player.row, player.items, now);
   const sellBonus = sellBonusOf(player, now);
   const { name, description, places, torches = [], residents, brotherhoods } = content().settlement;
+  const female = player.row.appearance === 'female';
   // Each resident's gift of the day and a friend's present of the week
   // (resident-gifts.js, 818.1 and 818.2).
   const gifts = residentGiftsView(player, stored, now);
@@ -414,14 +419,18 @@ export function settlementView(player, stored, board, now) {
     // The words of "Podaruj" and "Odbierz" on the residents' places.
     gifts: giftWords(),
     // Each brotherhood's standing, its points, and what the standing gives
-    // now and what the next one adds (the panel on the board).
+    // now and what the next one adds (the panel on the board). With the
+    // Bractwa module (#366) Brat and Mistrz past Przyjaciel, Siostra and
+    // Mistrzyni for a woman, and the rank past Przyjaciel (`rank`, 0 below
+    // it and without the module).
     brotherhoods: brotherhoods.map((brotherhood) => {
       const points = stored.reputation[brotherhood.id] ?? 0;
-      const standing = standingOf(points, content());
+      const standing = brotherhoodStandingOf(points, content());
       const now = brotherhoodPerks(brotherhood, standing.index, content());
       const next = standing.next ? brotherhoodPerks(brotherhood, standing.index + 1, content()).filter((perk) => !now.includes(perk)) : [];
-      const reward = rewardView(standingRewardsDue(brotherhood.id, points, stored.rewarded?.[brotherhood.id] ?? 0, content()));
-      return { ...brotherhood, points, standing, perks: { now, next }, reward };
+      const reward = rewardView(standingRewardsDue(brotherhood.id, points, stored.rewarded?.[brotherhood.id] ?? 0, content()), female);
+      const named = (one) => one && { ...one, name: standingName(one, female) };
+      return { ...brotherhood, points, standing: { ...named(standing), next: named(standing.next) }, rank: brotherhoodRank(points, content()), perks: { now, next }, reward };
     }),
     brotherhoodsPanel: { ...content().settlement.brotherhoodsPanel, $comment: undefined },
     board: {
@@ -1191,14 +1200,15 @@ function optionPowers(pending, player) {
 }
 
 // The reward waiting for a brotherhood's new standings (593 A and B), as
-// the panel lists it: the standings' names and the goods with their names
-// and counts, Punkty Systemu and gold first; null when nothing waits.
-function rewardView(due) {
+// the panel lists it: the standings' names (a woman's for a female
+// character) and the goods with their names and counts, Punkty Systemu and
+// gold first; null when nothing waits.
+function rewardView(due, female) {
   if (!due) return null;
   const words = content().settlement.brotherhoodsPanel;
   const material = (key) => materialView(key, 1, content());
   return {
-    standings: due.standings.map((index) => content().settlement.standings[index].name),
+    standings: due.standings.map((index) => standingName(brotherhoodStandings(content())[index], female)),
     goods: [
       ...(due.systemPoints > 0 ? [{ kind: 'systemPoints', name: words.systemPoints, count: due.systemPoints }] : []),
       ...(due.gold > 0 ? [{ kind: 'gold', name: words.gold, count: due.gold }] : []),
@@ -2301,10 +2311,11 @@ async function requireTester(context) {
   return { session, player };
 }
 
-// The standings to put everyone at.
+// The standings to put everyone at: the brotherhoods' (Brat and Mistrz
+// too, with the Bractwa module).
 export async function settlementTests(context) {
   await requireTester(context);
-  return json({ standings: content().settlement.standings.map(({ id, name }) => ({ id, name })) });
+  return json({ standings: brotherhoodStandings(content()).map(({ id, name }) => ({ id, name })) });
 }
 
 // { action }: "open" opens the Osada below its level, "standing" (with
@@ -2321,7 +2332,7 @@ export async function testSettlement(context) {
   if (body.action === 'open') {
     next = { ...stored, test: true };
   } else if (body.action === 'standing') {
-    const standing = content().settlement.standings.find((one) => one.id === body.standing);
+    const standing = brotherhoodStandings(content()).find((one) => one.id === body.standing);
     if (!standing) throw new ApiError(400, 'invalid_standing', 'Nie ma takiego stopnia.');
     const everyone = (list) => Object.fromEntries(list.map(({ id }) => [id, standing.points]));
     next = { ...stored, reputation: everyone(content().settlement.brotherhoods), relations: everyone(content().settlement.residents) };

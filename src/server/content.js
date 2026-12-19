@@ -7,8 +7,8 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent } from '../engine/index.js';
-import { arenaOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
+import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -272,6 +272,15 @@ function prepare(built, lang) {
   };
   for (const key of Object.keys(evolutionParts.on)) {
     Object.defineProperty(built, key, { get: () => (key === 'unlocks' ? unlocksNow() : evolutionParts[state()][key]) });
+  }
+
+  // The Osada with the Bractwa module (#366: Brat and Mistrz, the ranks…;
+  // withBrotherhoodsModule) where BROTHERHOODS is on (features.js), and
+  // without anything of it elsewhere, as before it.
+  if (built.settlement?.brotherhoodsModule) {
+    const { brotherhoodsModule, ...before } = built.settlement;
+    const settlementParts = { on: withBrotherhoodsModule(built.settlement), off: before };
+    Object.defineProperty(built, 'settlement', { get: () => settlementParts[brotherhoodsOn() ? 'on' : 'off'] });
   }
   return built;
 }

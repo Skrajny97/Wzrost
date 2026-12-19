@@ -55,6 +55,7 @@ let wigiliaTest = false;
 let conquest = false;
 let friendDuels = false;
 let teamArena = false;
+let brotherhoods = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -88,6 +89,7 @@ export function readFeatures(env) {
   conquest = env.CONQUEST === 'on';
   friendDuels = env.FRIEND_DUELS === 'on';
   teamArena = env.TEAM_ARENA === 'on';
+  brotherhoods = env.BROTHERHOODS === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -221,6 +223,14 @@ export const friendDuelsOn = () => arena && friendDuels;
 // mock-ups. Off, nothing of it shows: not its tab in the Arena nor its
 // routes, which answer "not found".
 export const teamArenaOn = () => arena && teamArena;
+// The Bractwa module (#366; DECISIONS.md, „Moduł Bractw: plan przyjęty do
+// budowy”), where BROTHERHOODS is "on" and the Osada too: the standings
+// Brat and Mistrz past Przyjaciel, the ranks and the rest of the module
+// (data/settlement.json brotherhoodsModule, content.js). Off in the game
+// and on the test version until the author has accepted its drawings and
+// mock-ups, as the trophies (#343) that come with it: there the Osada is
+// as before it. The dev server takes it on with --var BROTHERHOODS:on.
+export const brotherhoodsOn = () => settlement && brotherhoods;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.

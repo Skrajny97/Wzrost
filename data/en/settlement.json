@@ -265,6 +265,18 @@
     "systemPoints": "System Points",
     "gold": "Gold"
   },
+  "brotherhoodsModule": {
+    "standings": {
+      "brother": {
+        "name": "Brother",
+        "female": "Sister"
+      },
+      "master": {
+        "name": "Master",
+        "female": "Master"
+      }
+    }
+  },
   "orders": {
     "anyMaterial": {
       "common": [
