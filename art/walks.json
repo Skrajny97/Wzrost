@@ -1313,7 +1313,7 @@
     "companion-archer-female-perun-son": {
       "start": "art/references/walks/start/companion-archer-female-perun-son.png",
       "pose": 2,
-      "description": "a young woman archer for hire, long black braid, golden ring with the thunder sign of Perun behind her head and shoulders, the whole ring inside the picture, gleaming golden armour, long crimson cape, golden lightning crackling around her hands, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman archer for hire, long black braid, gleaming golden armour, long crimson cape, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-archer-female-star-lord": {
       "start": "art/references/walks/start/companion-archer-female-star-lord.png",
@@ -1618,7 +1618,7 @@
     "companion-warrior-female-titan": {
       "start": "art/references/walks/start/companion-warrior-female-titan.png",
       "pose": 2,
-      "description": "a young woman warrior for hire, no helmet and nothing on her head, her whole face showing, short messy copper-red hair, enormous grey steel plate armour with glowing blue runes, huge square pauldrons shaped like castle towers with battlements, dark boots, no shield and no hammer, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman warrior for hire, no helmet and nothing on her head, her whole face showing, short messy copper-red hair, enormous grey steel plate armour with glowing blue runes, a huge blocky grey stone shoulder guard on the near shoulder, shaped like the top of a castle wall with square battlements along its upper edge, sitting on the shoulder and covering the whole near upper arm, its battlements reaching up beside her neck to the height of her ear, so that it stands in front of her hair and her ear, between the face and the arm; the far shoulder guard hidden behind her body; nothing sticks out behind her back or behind her head, the back of the armour flat and plain, nothing like a backpack, no tower and no chimney behind her, dark boots, no shield and no hammer, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-warrior-female-unstoppable": {
       "start": "art/references/walks/start/companion-warrior-female-unstoppable.png",
@@ -1744,6 +1744,16 @@
       "start": "art/references/walks/start/companion-shadow-female-phantom.png",
       "pose": 2,
       "description": "a young woman rogue for hire, short dark red hair, dark grey shadowy cloak with the hood down and its ragged edges fading to grey, no smoke and nothing floating around her, dark grey leather armour with straps and belts, dark grey trousers and dark grey boots, no blades and no weapon, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-cleric-female-archangel": {
+      "start": "art/references/walks/start/companion-cleric-female-archangel.png",
+      "pose": 2,
+      "description": "an older woman archangel for hire, a kind, calm older woman's face with warm light tan skin, white linen headscarf over her greying hair, the whole face uncovered, large white feathered wings on her back, white and gold plate armour, long white robe with gold trim, brown boots, no staff, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-shadow-female-lich": {
+      "start": "art/references/walks/start/companion-shadow-female-lich.png",
+      "pose": 2,
+      "description": "a young woman lich for hire, a clean well-drawn eye, a pretty young woman's face with pale skin, short dark red hair swept back behind her ear, spiked black crown, tall black robe with glowing green runes and a high spiked collar, bone ornaments on the shoulders, dark boots, no staff and no flame, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     }
   }
 }
