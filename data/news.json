@@ -3225,6 +3225,11 @@
       "id": "0.8.26",
       "title": "Wersja 0.8.26",
       "body": "- Jeźdźcy: 24 wyglądy postaci i towarzyszy na wierzchowcu gra rysuje teraz w ich prawdziwym rozmiarze. Dotąd zmniejszała je albo powiększała w locie, a przeglądarka gubiła przy tym albo podwajała rzędy pikseli, przez co psuły się oczy, twarze i kontury.\n- Najbardziej widać to u towarzyszy na koniu (Wojownik, Łucznik, Mag i Kleryk), u Proroka, Królowej i Księżnej Ciemności oraz w strojach ze Sklepu Systemu: Szacie Głębin, Płaszczu Rudego Lisa, Płaszczu Nocnego Kruka, Stroju Zimowego Strzelca i Zbroi Szczodrych Godów."
+    },
+    {
+      "id": "0.8.27",
+      "title": "Wersja 0.8.27",
+      "body": "- Siedem stworów ma nowe obrazki bez kamieni, gałęzi i ziemi pod sobą: Dzik, Popielica, Chochlik, Świstak, Słowik Rozbójnik, Puszczyk i Topik. Na obrazku jest teraz sam stwór, tak jak u Ognika od wersji 0.8.25."
     }
   ]
 }
