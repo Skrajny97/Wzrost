@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-warrior-female-gods-champion",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman warrior of the reference picture riding: the same face, drawn clearly in profile with one eye plainly visible under the brow, the same round young face with pale skin and grey eyes as in the reference picture, a clean, neatly drawn face: one clear dark eye with a tiny white highlight under the brow, a small straight nose, a small closed mouth, smooth even skin with no dark blotches and no stray dark pixels on the face, the head round and in proportion to the body, not stretched or squashed, the same short messy copper-red hair down to the jaw, the same radiant crown of golden sun rays behind her head, the same golden feathered wings on her back, the same gleaming white and gold armour with a golden lion head on the chest and round golden pauldrons, the same deep blue cape with small white stars, white and gold greaves, everything in exactly the colours of the reference picture, a dark boot, nothing in the hands but the reins, no sword and no shield; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole sandalled foot at the bottom with the toes pointing right; the cape hanging straight down without blowing; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/warrior-female-gods-champion.png",
+      "usage": "the character's look: this same young woman, her face, hair, clothes, armour and colours, drawn the same way; not her standing pose and not the sword and not the shield in her hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0809506364133623
+  },
+  "images": 4
+}
