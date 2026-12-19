@@ -1,0 +1,17 @@
+{
+  "id": "brotherhoods-hunting-ground",
+  "payload": {
+    "text": "At the Hunting Ground you hunt a creature whose trophy you don't have yet. The hunt lasts an hour, and if you win, the trophy is yours. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/brotherhoods-hunting-ground-20261219T0638-0.mp3",
+    "audio/drafts/narrationEn/brotherhoods-hunting-ground-20261219T0638-1.mp3"
+  ],
+  "credits": 340
+}

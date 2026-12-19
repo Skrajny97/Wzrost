@@ -1,0 +1,17 @@
+{
+  "id": "brotherhoods-glade",
+  "payload": {
+    "text": "Beyond the Crossroads lies the glade of the four Brotherhoods: the Herbalists, the Smiths, the Hunters and the Merchants. Their masters see what you do in the world. When a dot lights up at a seat, its master has a new chapter for you. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/brotherhoods-glade-20261219T0638-0.mp3",
+    "audio/drafts/narrationEn/brotherhoods-glade-20261219T0638-1.mp3"
+  ],
+  "credits": 540
+}
