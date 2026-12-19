@@ -1323,7 +1323,7 @@
     "companion-archer-female-thunderer": {
       "start": "art/references/walks/start/companion-archer-female-thunderer.png",
       "pose": 2,
-      "description": "a young woman archer for hire, dark steel helmet with small wings on the sides that leaves the face bare, dark blue steel armour with silver trim, dark blue cloak, crackling bright cyan lightning around her arms and hands, quiver of glowing blue arrows on her back, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman archer for hire, dark steel helmet with small wings on the sides that leaves the face bare, dark blue steel armour with silver trim, dark blue cloak, quiver of glowing blue arrows on her back, dark boots, the bow and the quiver of arrows strapped flat on her back, the whole bow behind the body, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-archer-female-wild-lord": {
       "start": "art/references/walks/start/companion-archer-female-wild-lord.png",
@@ -1353,7 +1353,7 @@
     "companion-archer-male-perun-son": {
       "start": "art/references/walks/start/companion-archer-male-perun-son.png",
       "pose": 2,
-      "description": "a man archer for hire, short dark brown hair, golden ring with the thunder sign of Perun behind his head and shoulders, the whole ring inside the picture, gleaming golden armour, long crimson cape, golden lightning crackling around his hands, dark boots, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a man archer for hire, short dark brown hair, gleaming golden armour, long crimson cape, dark boots, the bow and the quiver of arrows strapped flat on his back, the whole bow behind the body, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-archer-male-star-lord": {
       "start": "art/references/walks/start/companion-archer-male-star-lord.png",
@@ -1383,7 +1383,7 @@
     "companion-cleric-female-heaven-avenger": {
       "start": "art/references/walks/start/companion-cleric-female-heaven-avenger.png",
       "pose": 2,
-      "description": "an older woman priest for hire, light fair skin on the face and the hands, not dark and not tanned, greying hair, ring of golden holy fire behind her head, polished white and silver plate armour, red tabard with a golden sun, long white cape, brown boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "an older woman heaven avenger for hire, light fair skin on the face and the hands, not dark and not tanned, greying hair, polished white and silver plate armour, red tabard with a golden sun, long white cape, brown boots, no sword, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-cleric-female-saint": {
       "start": "art/references/walks/start/companion-cleric-female-saint.png",
@@ -1398,7 +1398,7 @@
     "companion-cleric-male-all-seeing": {
       "start": "art/references/walks/start/companion-cleric-male-all-seeing.png",
       "pose": 2,
-      "description": "an old man priest for hire, long white hair and long full white beard, golden ring of runes and eyes behind his head, black and gold robe with a big golden eye on the chest, floating scrolls around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "an old man all seeing for hire, long white hair and long full white beard, black and gold robe with a big golden eye on the chest, brown boots, no staff, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-cleric-male-archangel": {
       "start": "art/references/walks/start/companion-cleric-male-archangel.png",
@@ -1413,7 +1413,7 @@
     "companion-cleric-male-heaven-avenger": {
       "start": "art/references/walks/start/companion-cleric-male-heaven-avenger.png",
       "pose": 2,
-      "description": "an old man priest for hire, long white hair and long full white beard, ring of golden holy fire behind his head, polished white and silver plate armour, red tabard with a golden sun, long white cape, brown boots, no sword, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "an old man heaven avenger for hire, long white hair and long full white beard, polished white and silver plate armour, red tabard with a golden sun, long white cape, brown boots, no sword, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-cleric-male-heaven-sword": {
       "start": "art/references/walks/start/companion-cleric-male-heaven-sword.png",
@@ -1428,7 +1428,7 @@
     "companion-cleric-male-saint": {
       "start": "art/references/walks/start/companion-cleric-male-saint.png",
       "pose": 2,
-      "description": "an old man priest for hire, long white hair and long full white beard, bright golden halo behind his head, solid ring of gold with a thick dark gold outline, radiant white robe with a wide gold sash and gold embroidery at the hem, flowing cream and gold mantle, soft warm glow around him, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "an old man saint for hire, long white hair and long full white beard, radiant white robe with a wide gold sash and gold embroidery at the hem, flowing cream and gold mantle, brown boots, no staff, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-cleric-male-seer": {
       "start": "art/references/walks/start/companion-cleric-male-seer.png",
@@ -1443,7 +1443,7 @@
     "companion-mage-female-demiurge": {
       "start": "art/references/walks/start/companion-mage-female-demiurge.png",
       "pose": 2,
-      "description": "a young woman mage for hire, long silver-white hair, glowing golden circle of runes behind her head and shoulders, the whole circle inside the picture, dark robe full of stars with golden embroidery, golden sash, small glowing flames of fire, ice and light floating above her open hands, brown boots, no weapon, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman mage for hire, long silver-white hair, dark robe full of stars with golden embroidery, golden sash, brown boots, no weapon, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-mage-female-elder-druid": {
       "start": "art/references/walks/start/companion-mage-female-elder-druid.png",
@@ -1458,7 +1458,7 @@
     "companion-mage-female-primordial": {
       "start": "art/references/walks/start/companion-mage-female-primordial.png",
       "pose": 2,
-      "description": "a young woman mage for hire, long silver-white hair, golden crown, rich layered robes of gold, deep red and white with ornate patterns, long flowing cloak, four small glowing orbs of fire, water, earth and wind circling around her, brown boots, no staff, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+      "description": "a young woman mage for hire, long silver-white hair, golden crown, rich layered robes of gold, deep red and white with ornate patterns, long flowing cloak, brown boots, no staff, no halo, no ring and no circle behind the head or the back, no glow and no aura around the body, no lightning, no sparks and no flames, nothing floating around, only the figure itself, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     },
     "companion-mage-female-wilds-father": {
       "start": "art/references/walks/start/companion-mage-female-wilds-father.png",
