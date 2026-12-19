@@ -1,0 +1,19 @@
+{
+  "id": "rider-companion-archer-female-bow-master",
+  "tool": "pixellab generate-image-v2",
+  "description": "the young woman archer of the reference picture riding: the same face with freckles, drawn clearly in profile with one eye plainly visible under the brow, the same long black braid, the same elegant black and silver armour with silver filigree, one large silver pauldron shaped like a spread hawk wing, the same long dark green cloak lined with silver, the same silver headband with a green gem, the same quiver of silver-fletched arrows on the back, a dark boot, the bow on her back, nothing in the hands but the reins; sitting astride a saddle that is not drawn, upright, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole boot at the bottom with the toes pointing right; the cloak hanging straight down without blowing; the far leg exactly behind the near leg, completely hidden and not drawn at all, no second boot and no second foot; the whole figure from the top of the head to the sole of the boot inside the picture with room around it; no stirrup and nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/companions/forms/archer-female-bow-master.png",
+      "usage": "the character's look: this same young woman, her face, hair, clothes, armour and colours, drawn the same way; not her standing pose and not the bow in her hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08149598436885411
+  },
+  "images": 4
+}
