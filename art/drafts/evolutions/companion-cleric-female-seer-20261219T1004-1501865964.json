@@ -1,0 +1,23 @@
+{
+  "id": "companion-cleric-female-seer",
+  "tool": "pixellab generate-image-v2",
+  "description": "older woman, grey hair under a white headscarf, a kind wrinkled face, now a seer of the stars, nothing like a priestess: a tall pointed hood of the night sky over her head, deep midnight blue with tiny glowing silver stars, a third eye glowing pale blue on her forehead, a long midnight blue robe with glowing silver constellations, a great cloak of the starry night sky spreading wide behind her, a ring of small glowing stars and moons circling around her body, an old open book of prophecies floating in the air beside her with glowing pages, holding a tall silver staff topped with a silver crescent moon that cradles a glowing pale blue crystal orb, the whole staff and orb inside the image, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/cleric-female.png",
+      "usage": "the same person as in this figure: the same face, age, hair, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-male-seer.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit, worn by a woman; not this man's face, hair, beard or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08036902430322436
+  },
+  "images": 4
+}

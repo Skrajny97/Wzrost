@@ -1,0 +1,23 @@
+{
+  "id": "companion-cleric-female-prophet",
+  "tool": "pixellab generate-image-v2",
+  "description": "older woman, grey hair under a white headscarf, a kind wrinkled face, now a prophetess, nothing like a priestess or abbess: no mitre and no hat, the white headscarf on her head and a deep hood of white linen thrown back over her shoulders, a thin white blindfold over her eyes embroidered with one golden open eye, a huge radiant golden sun disc of light floating behind her head like a halo, long loose sleeveless robes of white and pale sky-blue that flutter around her, bare arms wrapped in thin golden prayer cords, barefoot, small golden sparks of prophecy rising around her, holding a tall plain wooden staff topped with a radiant golden sun with an all-seeing eye in its middle, the whole sun inside the image, clean smooth shading with few colours, a clear face with simple readable features, no noise, no dithering, no speckles, standing in the middle of the image, small full body figure from the top of the head to the feet, empty space above the head and below the feet, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "src/client/art/companion-portraits/archer-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/companion-portraits/cleric-female.png",
+      "usage": "the same person as in this figure: the same face, age, hair, skin tone and build; dress the person in the new clothes described, not in these"
+    },
+    {
+      "path": "art/references/companions/forms/cleric-male-prophet.png",
+      "usage": "the clothes, armour, weapon and colours of this outfit, worn by a woman; not this man's face, hair, beard or body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08051052586237589
+  },
+  "images": 4
+}
