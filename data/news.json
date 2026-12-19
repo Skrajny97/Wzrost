@@ -3210,6 +3210,11 @@
       "id": "0.8.23",
       "title": "Wersja 0.8.23",
       "body": "- Arena: przywołańce, np. upiory Króla Nawii, rycerze Licza, wilki i Ent, mają tyle HP, ile podaje ich umiejętność, a ciosy w nie biją z pełną siłą, jak na wyprawach. Dotąd ich HP było dzielone przez to samo, co osłabia ciosy na Arenie, np. 8 tys. zamiast 48 tys. Wytrzymują tyle samo ciosów co dotąd, więc walki toczą się tak samo. Dotyczy to też Areny drużynowej, Oblężeń, wojen gildii i pojedynków towarzyskich."
+    },
+    {
+      "id": "0.8.24",
+      "title": "Wersja 0.8.24",
+      "body": "- Pracownia Zaklinaczki: przy Arkaniście, Stwórcy Żywiołów i całej linii Druida (Druid, Arcydruid, Pradruid, Ojciec Puszczy) Mądrość ma teraz gwiazdkę „ważne dla Twojej klasy”, a „Warto zakląć” nie wskazuje jej już jako afiksu do wymiany. Te formy przywołują stwory, których HP liczy się od maks. many, a maks. manę daje Mądrość. Dotyczy to też przedmiotów Twoich towarzyszy w tych formach."
     }
   ]
 }

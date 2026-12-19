@@ -1097,11 +1097,14 @@ export function settingFollows(db, row, companionId, slot, before, after, saved)
 }
 
 // The key of the class whose stats the Zaklinaczka's hints on an item's
-// affixes weigh (affixHints): the character's, or for an item a hired
-// companion wears the companion's, at its form (companionGearKey), as it is
-// the one who wears it.
-const hintsKey = (row, { companion }) =>
-  companion ? companionGearKey(companionAt(companion, ownerLevels(row), content()), content()) : gearKey(row.class_id, row.evolution, content());
+// affixes weigh (affixHints) and the form: the character's, or for an item
+// a hired companion wears the companion's, at its form (companionGearKey),
+// as it is the one who wears it.
+function hintsKey(row, { companion }) {
+  if (!companion) return { key: gearKey(row.class_id, row.evolution, content()), form: row.evolution ?? null };
+  const grown = companionAt(companion, ownerLevels(row), content());
+  return { key: companionGearKey(grown, content()), form: companionForm(grown, content())?.id ?? null };
+}
 
 // Whether a companion goes on the explorations or stays in the Kwatery (the
 // author: "[Zostań w kwaterze]"), in its words, with the switch to the
@@ -1143,7 +1146,7 @@ function bondView(companion, now) {
 // (rarityNeedView), and which affixes matter to its class and evolution
 // (`key`, gearKey; for an item a hired companion wears, the companion's,
 // hintsKey). `entry`: one of serviceItems, with who wears the item.
-function reforgeView(entry, materials, key) {
+function reforgeView(entry, materials, { key, form }) {
   const { item } = entry;
   const shown = upgradedItem(item, content());
   const cost = reforgeCost(item, item.reforged ?? 0, content());
@@ -1154,7 +1157,7 @@ function reforgeView(entry, materials, key) {
     rarity: item.rarity,
     ...wearView(entry),
     affixes: shown.affixes.map((affix) => `${propertyName(affix.stat, content())}: +${affix.value}`),
-    hints: affixHints(shown.affixes, key),
+    hints: affixHints(shown.affixes, key, form),
     gold: cost.gold,
     materials: need && { ...rarityNeedView(materials, need, content()), rarityName: content().raritiesById[need.rarity].name },
   };
@@ -1170,9 +1173,10 @@ function reforgeView(entry, materials, key) {
 // Nekromanta told to reforge Intelekt: „nie zmieniłeś u zaklinaczki warto
 // zakląć, to sie pokazuje nekromancie, a nie powinno i tym wielu innym
 // klasom które miały rework statystyk” and „Zręczność liczy jako Intelekt
-// przecież”.
-export function affixHints(affixes, key) {
-  const weights = statWeightsOf(key, content());
+// przecież”. A form whose summons take their HP from its mana (`form`, #506)
+// counts Mądrość as important (statWeightsOf).
+export function affixHints(affixes, key, form = null) {
+  const weights = statWeightsOf(key, content(), form);
   const top = Math.max(0, ...Object.values(weights));
   const weightOf = (affix) => (content().statIds.includes(affix.stat) ? (weights[affix.stat] ?? 0) : null);
   const stats = affixes.map((affix, index) => ({ index, weight: weightOf(affix), value: affix.value })).filter((one) => one.weight !== null);

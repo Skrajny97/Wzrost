@@ -3604,6 +3604,16 @@ Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę międ
 5. Zasady wymiany się nie zmieniają (serwer jak dotąd, `src/server/trades.js`).
 6. **Kod:** `src/client/screens/trade.js`, style `.trade-*` w `src/client/styles.css`, test `test/trade-page.test.js`.
 
+## Zaklinaczka: Mądrość ważna dla form, których przywołańce mają HP z many (#506, 19.12.2026, od 0.8.24)
+
+Autor: „U Zaklinaczki zalecane jest zaklinanie mądrości na druidzie, mimo że mądrość daje maks mane a to wpływa na HP przywołańców - także dziwne, że warto zakląć mądrość w takiej konfiguracji”.
+
+1. **Przyczyna.** Podpowiedzi przy zaklinaniu afiksu (★ „ważne dla Twojej klasy” i „Warto zakląć”, 319 A) ważą cechy rozkładem punktów „Rozdaj według klasy”. Linia Druida nie ma własnego rozkładu, więc ma rozkład Maga: Intelekt 4, Witalność 2, Mądrość 1, Wola 1. Mądrość wychodziła więc jako cecha najmniej potrzebna i dostawała „Warto zakląć”, choć przywołańce Druida mają HP liczone od maks. many (5 many za punkt Mądrości), a Pradruid dostaje jeszcze 1% HP przywołańców za każde 20 punktów Mądrości.
+2. **Teraz.** Forma, której umiejętność przywołuje stwory z HP od maks. many (`hpFrom: "mana"`), waży Mądrość co najmniej na połowę swojej najważniejszej cechy (`summonsFromMana` i `statWeightsOf` w `src/engine/gear.js`). Mądrość dostaje więc ★ i nigdy „Warto zakląć”. Takie formy to Arkanista (Żywiołak), Stwórca Żywiołów (Żywiołak) i cała linia Druida: Druid, Arcydruid, Pradruid i Ojciec Puszczy. Forma ma tylko swoje dwie umiejętności, więc liczy się jej własna: Demiurg, który już nie przywołuje, waży cechy jak dotąd.
+3. **Towarzysze.** Przy przedmiocie, który nosi towarzysz, liczy się forma towarzysza (`hintsKey` w `src/server/settlement.js`).
+4. **Bez zmian.** „Rozdaj według klasy” rozdaje punkty Druida jak dotąd, a werdykt o przedmiotach liczy każdą cechę tym, co daje w walce (1713 A).
+5. **Testy:** `test/reforge-hints.test.js` (wszystkie formy do piątej, linia Druida, Arkanista i Stwórca Żywiołów z Mądrością ważną, Arcymag z Mądrością do zaklęcia).
+
 ## Arena: przywołańce z całym HP (#491, 19.12.2026, od 0.8.23)
 
 Gracz (poz. 275), przekazane przez autora 19.12.2026, ze zrzutem pojedynku, w którym jego dwa upiory Nawii miały po 8278 HP, a on 74 499: „Czemu na arenie upiory mają 8k hp?”, „No chyba nie 8k”, „Jak ja mam 75” i „Ale trza naprawić”. Autor: „a ile mają mieć”.

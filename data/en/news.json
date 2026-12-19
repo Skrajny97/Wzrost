@@ -2564,6 +2564,10 @@
     "0.8.23": {
       "title": "Version 0.8.23",
       "body": "- Arena: summons, such as the King of Nav's wraiths, the Lich's knights, wolves and the Ent, have as much HP as their skill says, and blows at them strike with full force, as on explorations. Until now their HP was divided by the same factor that weakens the Arena's blows, e.g. 8 thousand instead of 48 thousand. They withstand as many blows as before, so fights go the same way. This also applies to the Team Arena, Sieges, guild wars and friendly duels."
+    },
+    "0.8.24": {
+      "title": "Version 0.8.24",
+      "body": "- Enchantress's Workshop: for the Arcanist, the Creator of Elements and the whole Druid line (Druid, Archdruid, Elder Druid, Father of the Wilds), Wisdom now has the star „important for your class”, and „Worth enchanting” no longer points to it as the affix to replace. These forms summon creatures whose HP comes from their max mana, and max mana comes from Wisdom. This also goes for the items of your companions in these forms."
     }
   }
 }

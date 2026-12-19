@@ -133,20 +133,39 @@ export const weaponScalingOf = (key, content) => fieldOf(key, 'scaling', content
  */
 export const statAsOf = (key, content) => fieldOf(key, 'as', content) ?? {};
 
+// Whether a form summons with HP from its maximum mana (#506: the
+// Arkanista's Żywiołak, the Stwórca Żywiołów's and the Druid line's summons),
+// so that Mądrość, which gives the mana, gives its summons their HP. A form
+// has its own two skills only (skillsView in skills.js), so its own count.
+/**
+ * @param {string | null | undefined} formId
+ * @param {Content} content
+ * @returns {boolean}
+ */
+export const summonsFromMana = (formId, content) =>
+  Boolean(formId) && (content.evolutionSkills ?? []).some((/** @type {Record<string, any>} */ skill) => skill.evolution === formId && skill.params?.hpFrom === 'mana');
+
 // A gear key's spread of points (autoPointsOf) with each stat it counts as
 // another (`as`) weighed as that one: every point of the Nekromanta's
 // Zręczność is one of its Intelekt, so an item's or an affix's Zręczność is
 // worth as much to it as Intelekt (the author, 17.11.2026, of the
-// Zaklinaczka's hints: „Zręczność liczy jako Intelekt przecież”).
+// Zaklinaczka's hints: „Zręczność liczy jako Intelekt przecież”). For a form
+// whose summons take their HP from its mana (`formId`, summonsFromMana),
+// Mądrość weighs at least half of its most important stat, so the hints
+// count it as important and never tell it to reforge Mądrość (the author,
+// 19.12.2026, of a Druid: „mądrość daje maks mane a to wpływa na HP
+// przywołańców - także dziwne, że warto zakląć mądrość”).
 /**
  * @param {string} key
  * @param {Content} content
+ * @param {string | null} [formId]
  * @returns {Record<string, number>}
  */
-export function statWeightsOf(key, content) {
+export function statWeightsOf(key, content, formId = null) {
   /** @type {Record<string, number>} */
   const weights = { ...autoPointsOf(key, content) };
   for (const [from, to] of Object.entries(statAsOf(key, content))) weights[from] = Math.max(weights[from] ?? 0, weights[to] ?? 0);
+  if (summonsFromMana(formId, content)) weights.wisdom = Math.max(weights.wisdom ?? 0, Math.max(0, ...Object.values(weights)) / 2);
   return weights;
 }
 

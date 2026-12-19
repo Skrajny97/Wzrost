@@ -13,13 +13,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { autoPointsOf, gearKey, statAsOf, statWeightsOf } from '../src/engine/index.js';
+import { autoPointsOf, gearKey, statAsOf, statWeightsOf, summonsFromMana } from '../src/engine/index.js';
 import { content } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
 import { affixHints } from '../src/server/settlement.js';
 
-// Every form, the third ones too, as in the live game (from 0.3.0).
-readFeatures({ EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on' });
+// Every form, the third, fourth and fifth ones too, as in the live game.
+readFeatures({ EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: 'on', FIFTH_EVOLUTION: 'on' });
 
 const amulet = [
   { stat: 'intellect', value: 70 },
@@ -38,11 +38,27 @@ test('a Nekromanta, whose Zręczność is its Intelekt, is told to reforge neith
 test('every form weighs a stat it counts as another as that one in the hints', () => {
   const reworked = forms().filter(({ key }) => Object.keys(statAsOf(key, content())).length > 0);
   // The Strzelec Burzy, the Łowca, the Wielki Inkwizytor, the Nekromanta and
-  // the forms grown from them.
-  assert.deepEqual(
-    reworked.map(({ id }) => id).sort(),
-    ['demon-slayer', 'grand-inquisitor', 'hunter', 'lich', 'master-hunter', 'necromancer', 'perun-chosen', 'storm-archer', 'thunder-lord', 'wild-lord'],
-  );
+  // the forms grown from them, to the fifth.
+  assert.deepEqual(reworked.map(({ id }) => id).sort(), [
+    'beast-lord',
+    'demon-slayer',
+    'grand-inquisitor',
+    'heaven-avenger',
+    'heaven-sword',
+    'hunt-god',
+    'hunter',
+    'lich',
+    'master-hunter',
+    'navia-emperor',
+    'navia-king',
+    'necromancer',
+    'perun-chosen',
+    'perun-son',
+    'storm-archer',
+    'thunder-lord',
+    'thunderer',
+    'wild-lord',
+  ]);
   for (const { id, key } of reworked) {
     const weights = statWeightsOf(key, content());
     for (const [from, to] of Object.entries(statAsOf(key, content()))) {
@@ -55,13 +71,30 @@ test('every form weighs a stat it counts as another as that one in the hints', (
 
 test('every form is told to reforge only a stat its own weights put least into, never one it needs', () => {
   for (const { id, key } of forms()) {
-    const weights = statWeightsOf(key, content());
+    const weights = statWeightsOf(key, content(), id);
     const top = Math.max(...Object.values(weights));
     const main = Object.entries(autoPointsOf(key, content())).sort((a, b) => b[1] - a[1])[0][0];
     for (const stat of content().statIds) {
-      const hints = affixHints([{ stat, value: 10 }, { stat: main, value: 10 }], key);
+      const hints = affixHints([{ stat, value: 10 }, { stat: main, value: 10 }], key, id);
       if ((weights[stat] ?? 0) * 2 >= top) assert.ok(!hints[0].worth, `${id}: ${stat} is important`);
       else assert.ok(hints[0].worth, `${id}: ${stat} is worth reforging`);
     }
   }
+});
+
+// #506, the author, 19.12.2026: „U Zaklinaczki zalecane jest zaklinanie
+// mądrości na druidzie, mimo że mądrość daje maks mane a to wpływa na HP
+// przywołańców - także dziwne, że warto zakląć mądrość w takiej
+// konfiguracji”.
+test('a form whose summons take their HP from its mana counts Mądrość as important, never worth reforging', () => {
+  const summoners = forms().filter(({ id }) => summonsFromMana(id, content()));
+  assert.deepEqual(summoners.map(({ id }) => id).sort(), ['arcanist', 'archdruid', 'druid', 'elder-druid', 'primordial', 'wilds-father']);
+  const ring = [
+    { stat: 'intellect', value: 70 },
+    { stat: 'wisdom', value: 40 },
+    { stat: 'will', value: 60 },
+  ];
+  for (const { id, key } of summoners) assert.deepEqual(marks(affixHints(ring, key, id)), ['★', '★', 'worth'], id);
+  // A Mag of another line still reforges its Mądrość first.
+  assert.deepEqual(marks(affixHints(ring, gearKey('mage', 'archmage', content()), 'archmage')), ['★', 'worth', '']);
 });
