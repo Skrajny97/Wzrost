@@ -107,7 +107,7 @@ function mineralEffect(mineral) {
 // sprawdzić u kupca"): its description, what the scrapper pays for a piece
 // (`scrap`) and, for a herb, the Zielarstwo level that gathers it, for a
 // gem or an ore of Górnictwo, the level that digs it.
-function goodsView(kind, key, count, item) {
+export function goodsView(kind, key, count, item) {
   if (kind === 'item') {
     const data = JSON.parse(item);
     return { kind, count: 1, name: itemName(data, content()), rarity: data.rarity, level: data.level, item: itemView(data, content()) };
@@ -386,8 +386,9 @@ export async function settleMarket(db, now) {
   }
 }
 
-// A stack the game still knows; one it no longer has is not put up.
-function knownGood(kind, key) {
+// A stack the game still knows; one it no longer has is not put up (nor
+// traded under the Kontrakty Kupców, contracts.js).
+export function knownGood(kind, key) {
   if (kind === 'herb') return Boolean(content().herbsById[key]);
   if (kind === 'potion') return Boolean(content().potionsById[key]);
   if (kind === 'part') return Boolean(content().partsById[key]);
@@ -733,8 +734,15 @@ export async function getMarketLog(context) {
 // so that the search keeps to the index of the state and the end.
 export async function getMarketAverages(context) {
   const { db } = await requireMarket(context);
+  return json(await marketAverages(db, context.now));
+}
+
+// The goods players sold on the Targowisko in its last `averageDays` days,
+// by "kind:good", with the gold paid for them and their pieces (also the
+// prices of the Kontrakt na zamówienie, contracts.js).
+export async function marketAverages(db, now) {
   const days = tuning().averageDays;
-  const since = context.now - days * 86400000;
+  const since = now - days * 86400000;
   const sold = await db
     .prepare(
       `SELECT kind, good, SUM(bid) AS gold, SUM(count) AS pieces FROM market_offers
@@ -745,7 +753,7 @@ export async function getMarketAverages(context) {
     .all();
   const prices = {};
   for (const row of sold.results) if (row.pieces > 0) prices[`${row.kind}:${row.good}`] = { gold: row.gold, pieces: row.pieces };
-  return json({ days, prices });
+  return { days, prices };
 }
 
 // POST /api/market/list { kind, key or itemId, count, startPrice, buyNow, hours }:

@@ -3,7 +3,7 @@
 // character's standing with its Bractwo, from the reputation kept in the
 // Osada's state.
 
-import { brotherhoodPerk, campBonus, giftValue, rankGoods } from '../engine/index.js';
+import { brotherhoodPerk, campBonus, contractValue, giftValue, rankGoods } from '../engine/index.js';
 import { content } from './content.js';
 import { anvilDiscountWith } from './guild-lab.js';
 
@@ -42,9 +42,14 @@ const withGift = (share, gift) => (gift > 0 ? Math.round((share + gift) * 10000)
 // Kowali (rankGoodsOf) and the Gromowy młot (tableParts).
 export const tableMoreOf = (row) => withGift(rankGoodsOf(row, 'smiths'), giftOf(row, 'tableParts'));
 
+// A contract of the Kompania Kupców the character has: its value, 0
+// without it and without the module (merchant-contracts.js).
+export const contractOfRow = (row, contractId) => contractValue(JSON.parse(row.settlement ?? '{}').reputation ?? {}, contractId, content());
+
 // The share more gold of explorations: the rank in the Kompania Kupców
-// (rankGoodsOf) and the Szlak Sobiesławy (explorationGold).
-export const explorationGoldOf = (row) => withGift(rankGoodsOf(row, 'merchants'), giftOf(row, 'explorationGold'));
+// (rankGoodsOf), the Szlak Sobiesławy (explorationGold) and the Kontrakt
+// karawanowy (caravan, from Zaufany in the Kompania).
+export const explorationGoldOf = (row) => withGift(withGift(rankGoodsOf(row, 'merchants'), giftOf(row, 'explorationGold')), contractOfRow(row, 'caravan'));
 
 // The points of chance more for every upgrade on the Kowadło: the Znak
 // Twardosza (upgradeChance), 0.03 for 3 points.

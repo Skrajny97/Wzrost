@@ -75,6 +75,7 @@ export * from './gift-codes.js';
 export * from './settlement.js';
 export * from './brotherhood-rewards.js';
 export * from './brotherhood-tales.js';
+export * from './merchant-contracts.js';
 export * from './parties.js';
 export * from './forge.js';
 export * from './ascension.js';

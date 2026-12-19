@@ -145,7 +145,8 @@ const topSellBonus = (content) =>
 // sprzedaży tego samego przedmiotu". The scrapper with the Skup złomu at its
 // top, Jagna at her top premium, the tanner at his for materials,
 // and the orders at their best (the week's; a material's piece pays the same
-// in every order, 4.11.2026).
+// in every order, 4.11.2026); for a mineral of Górnictwo the scrapper and
+// the orders (Kontrakty Kupców, merchant-contracts.js).
 /**
  * @param {{ kind: string, key: string }} good
  * @param {Content} content
@@ -158,6 +159,10 @@ export function buyCeiling({ kind, key }, content) {
   if (kind === 'herb' || kind === 'potion') {
     const base = kind === 'herb' ? content.herbsById[key].price : potionPrice(content.potionsById[key], content);
     return Math.max(base * skup * (1 + Math.max(...herbalist.premium)), base * orders.pay[kind] * weekly, base * skup * orders.overScrap);
+  }
+  if (kind === 'mineral') {
+    const base = content.mineralsById[key].price;
+    return Math.max(base * skup, base * orders.pay.mineral * weekly, base * skup * orders.overScrap);
   }
   if (kind === 'material') {
     const { rarityId } = parseStack(key);

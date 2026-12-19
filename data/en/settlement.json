@@ -338,6 +338,93 @@
           "partner": { "title": "Partner", "story": "She writes you into the Company's books as a partner, and from today the goods from your explorations travel her route. As a keepsake she gives you her amber scale, because a partner weighs his own goods now.", "trial": { "text": "Complete 15 orders from the Order Board." }, "gift": { "name": "Sobiesława's Route", "text": "You get 5% more gold from explorations." } }
         }
       }
+    },
+    "achievements": {
+      "name": "Brotherhoods",
+      "list": {
+        "herbalists-brother": {
+          "name": "Brother of the Herbalists",
+          "goal": "Gather 3000 reputation points with the Brotherhood of Herbalists.",
+          "title": [
+            "Brother of the Herbalists",
+            "Sister of the Herbalists"
+          ]
+        },
+        "herbalists-master": {
+          "name": "Master of the Herbalists",
+          "goal": "Gather 6000 reputation points with the Brotherhood of Herbalists.",
+          "title": [
+            "Master of the Herbalists",
+            "Master of the Herbalists"
+          ]
+        },
+        "smiths-brother": {
+          "name": "Brother of the Smiths",
+          "goal": "Gather 3000 reputation points with the Brotherhood of Smiths.",
+          "title": [
+            "Brother of the Smiths",
+            "Sister of the Smiths"
+          ]
+        },
+        "smiths-master": {
+          "name": "Master of the Smiths",
+          "goal": "Gather 6000 reputation points with the Brotherhood of Smiths.",
+          "title": [
+            "Master of the Smiths",
+            "Master of the Smiths"
+          ]
+        },
+        "hunters-brother": {
+          "name": "Brother of the Hunters",
+          "goal": "Gather 3000 reputation points with the Brotherhood of Hunters.",
+          "title": [
+            "Brother of the Hunters",
+            "Sister of the Hunters"
+          ]
+        },
+        "hunters-master": {
+          "name": "Master of the Hunters",
+          "goal": "Gather 6000 reputation points with the Brotherhood of Hunters.",
+          "title": [
+            "Master of the Hunters",
+            "Master of the Hunters"
+          ]
+        },
+        "merchants-brother": {
+          "name": "Brother of the Company",
+          "goal": "Gather 3000 reputation points with the Merchants' Company.",
+          "title": [
+            "Brother of the Company",
+            "Sister of the Company"
+          ]
+        },
+        "merchants-master": {
+          "name": "Master of the Company",
+          "goal": "Gather 6000 reputation points with the Merchants' Company.",
+          "title": [
+            "Master of the Company",
+            "Master of the Company"
+          ]
+        }
+      }
+    },
+    "contracts": {
+      "buyout": {
+        "name": "Buyout Contract",
+        "text": "The Company buys your materials and parts for 10% more than the Tannery and the Scrapyard, in any amount."
+      },
+      "order": {
+        "name": "Order Contract",
+        "text": "The Company brings you any amount of a herb, material, part, ore or stone that someone sold on the Marketplace in the last 30 days, at the average price of those 30 days plus 50%. Dearer than the Marketplace, but right away."
+      },
+      "caravan": {
+        "name": "Caravan Contract",
+        "text": "You get 5% more gold from every exploration."
+      },
+      "exchange": {
+        "name": "Exchange Contract",
+        "text": "You can trade parts for materials of the same rarity, 3 parts for 1 material, in any amount."
+      }
     }
   },
   "orders": {

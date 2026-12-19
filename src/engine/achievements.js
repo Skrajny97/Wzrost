@@ -29,12 +29,14 @@ export const achievementOf = (id, content) => achievementList(content).find((one
  * (landPlaces, landReached) that land's own, `count:land`, so that two of
  * the same count, the explorers of the Łysogóry and of Nawia, each count
  * their land; the same for one of a profession (professionLevel),
- * `count:profession`, the Zielarz's and the Górnik's each their own.
+ * `count:profession`, the Zielarz's and the Górnik's each their own, and
+ * for one of a brotherhood (the Bractwa module's titles, `brotherhood`),
+ * `brotherhood:id`, the points of its reputation.
  * @param {Achievement} one
  * @returns {string}
  */
 export const achievementFact = (one) => {
-  const of = one.land ?? one.profession;
+  const of = one.land ?? one.profession ?? one.brotherhood;
   return of ? `${one.count}:${of}` : one.count;
 };
 

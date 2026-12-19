@@ -281,6 +281,12 @@ function prepare(built, lang) {
     const { brotherhoodsModule, ...before } = built.settlement;
     const settlementParts = { on: withBrotherhoodsModule(built.settlement), off: before };
     Object.defineProperty(built, 'settlement', { get: () => settlementParts[brotherhoodsOn() ? 'on' : 'off'] });
+    // Its titles, Brat and Mistrz of each brotherhood (the module's
+    // `achievements`), as one more group of the Osiągnięcia, there only.
+    if (brotherhoodsModule.achievements && built.achievements) {
+      const achievementParts = { on: { ...built.achievements, groups: [...built.achievements.groups, brotherhoodsModule.achievements] }, off: built.achievements };
+      Object.defineProperty(built, 'achievements', { get: () => achievementParts[brotherhoodsOn() ? 'on' : 'off'] });
+    }
   }
   return built;
 }

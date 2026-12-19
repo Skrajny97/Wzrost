@@ -150,6 +150,7 @@ import { claimCardArenaReward, getCardArena, playCardArenaTurn, quickCardArena, 
 import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamArena, teamArenaFight } from './team-arena.js';
 import { ascendAtEnchantress } from './ascension.js';
 import { claimBrotherhoodChapter, getBrotherhoods } from './brotherhoods.js';
+import { exchangeByContract, getContracts, orderByContract, sellByContract } from './contracts.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
@@ -396,6 +397,10 @@ const routes = [
   ['POST', '/api/settlement/brotherhoods/reward', claimStandingReward],
   ['GET', '/api/brotherhoods', getBrotherhoods],
   ['POST', '/api/brotherhoods/chapter', claimBrotherhoodChapter],
+  ['GET', '/api/brotherhoods/contracts', getContracts],
+  ['POST', '/api/brotherhoods/contracts/sell', sellByContract],
+  ['POST', '/api/brotherhoods/contracts/order', orderByContract],
+  ['POST', '/api/brotherhoods/contracts/exchange', exchangeByContract],
   ['POST', '/api/settlement/reject', rejectSettlementOrder],
   ['POST', '/api/settlement/reroll', rerollSettlementOrder],
   ['POST', '/api/settlement/reforge', reforgeAtEnchantress],

@@ -10,39 +10,56 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import {
+  achievementFact,
+  achievementOf,
   bookOf,
   brotherhoodPerk,
   brotherhoodPerks,
   brotherhoodRank,
   brotherhoodStandingOf,
   brotherhoodStandings,
+  buyCeiling,
+  buyoutPrice,
   claimChapter,
+  contractOpen,
+  contractsOf,
+  contractValue,
   craftTable,
+  exchangeParts,
   giftsOf,
   giftValue,
   greenhouseStore,
   herbalistStock,
   herbsPerHour,
   mastersOf,
+  materialPrice,
   offerLimit,
   openChapters,
+  orderFloor,
+  orderPrice,
+  partPrice,
   playerCombatant,
   questPeriod,
   rankGoods,
   rollUpgrade,
   saleGold,
+  shopBuilding,
   shorterRest,
   simulateHunt,
+  stackKey,
   standingName,
   standingOf,
   standingReward,
   standingRewardsDue,
   talesOf,
   talesWaiting,
+  tanneryPremium,
   tanneryRarest,
+  titleOf,
   TRIAL_NEEDS,
   trialFor,
   upgradeChance,
+  waitingAchievements,
   withBrotherhoodsModule,
   worldBossChest,
   worldBossChestPlan,
@@ -403,6 +420,97 @@ describe('the masters’ gifts in the engine (1812)', () => {
   });
 });
 
+describe('the Kontrakty Kupców and the titles in the engine (2250)', () => {
+  const at = (merchants) => ({ merchants });
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ${expected}`);
+  const titled = { ...withModule, achievements: { ...built.achievements, groups: [...built.achievements.groups, withModule.settlement.brotherhoodsModule.achievements] } };
+
+  test('four contracts, each from a standing in the Kompania Kupców, none without the module', () => {
+    const standings = brotherhoodStandings(withModule);
+    assert.deepEqual(
+      contractsOf(withModule).map((one) => [one.id, standings[one.standing].name]),
+      [
+        ['buyout', 'Znajomy'],
+        ['order', 'Stały klient'],
+        ['caravan', 'Zaufany'],
+        ['exchange', 'Przyjaciel'],
+      ],
+    );
+    assert.deepEqual(['buyout', 'order', 'caravan', 'exchange'].map((id) => contractOpen(at(250), id, withModule)), [true, true, false, false]);
+    assert.deepEqual([contractOpen(at(49), 'buyout', withModule), contractOpen(at(1400), 'exchange', withModule)], [false, true]);
+    // Another brotherhood's standing opens none, and without the module none.
+    assert.equal(contractOpen({ herbalists: 6000 }, 'buyout', withModule), false);
+    assert.deepEqual([contractsOf(without), contractOpen(at(6000), 'buyout', without)], [[], false]);
+    assert.deepEqual([contractValue(at(700), 'caravan', withModule), contractValue(at(699), 'caravan', withModule), contractValue(at(6000), 'caravan', without)], [0.05, 0, 0]);
+  });
+
+  test('the Kontrakt skupu pays 10% more, a part never more than the orders pay for it', () => {
+    near(buyoutPrice({ kind: 'material', key: 'material:rare' }, 100, withModule), 110);
+    const part = { kind: 'part', key: built.parts[0].id };
+    const ceiling = buyCeiling(part, withModule);
+    near(buyoutPrice(part, ceiling / 2, withModule), (ceiling / 2) * 1.1);
+    assert.equal(buyoutPrice(part, ceiling, withModule), ceiling);
+  });
+
+  test('the Kompania never pays as much as anyone sells for: its best price is below Gościwit’s cheapest, its own and the counter’s', () => {
+    // What the Garbarnia pays at its best: the Skup złomu at its top with the
+    // Bursztynowa pieczęć, Wszebor's top premium with the Łowcy's top perk.
+    const allDone = { masters: Object.fromEntries(withModule.settlement.brotherhoodsModule.masters.map((master) => [master.id, { done: 7 }])) };
+    const skup = withModule.buildings.filter((building) => building.effect.kind === 'sellPrice').reduce((sum, building) => sum + building.effect.perLevel * building.maxLevel, 0);
+    const bonus = skup + giftValue(allDone, 'sellPrice', withModule);
+    const premium = Math.max(...withModule.settlement.tannery.premium) + Math.max(...withModule.settlement.brotherhoodPerks.tanneryPremium.byStanding);
+    const { margin, swing } = withModule.settlement.market.merchant;
+    for (const rarity of withModule.rarities) {
+      const good = { kind: 'material', key: stackKey(withModule.materials[0].id, rarity.id) };
+      const best = buyoutPrice(good, materialPrice(rarity.id, withModule) * (1 + bonus) * (1 + premium), withModule);
+      assert.ok(best < buyCeiling(good, withModule) * margin * swing[0], `${rarity.id} ${best}`);
+      assert.ok(best < orderFloor(good, withModule), `${rarity.id} ${best}`);
+    }
+    const shop = shopBuilding(withModule);
+    for (const part of withModule.parts) {
+      const good = { kind: 'part', key: part.id };
+      const best = buyoutPrice(good, Number.MAX_SAFE_INTEGER, withModule);
+      assert.ok(best < partPrice(part.id, shop.maxLevel, withModule), `${part.id} ${best}`);
+      assert.ok(best < orderFloor(good, withModule), `${part.id} ${best}`);
+    }
+  });
+
+  test('the Kontrakt na zamówienie: the average price and half more, rounded up, never below Gościwit’s cheapest', () => {
+    const herb = { kind: 'herb', key: built.herbs[0].id };
+    const floor = orderFloor(herb, withModule);
+    const { margin, swing } = withModule.settlement.market.merchant;
+    assert.equal(floor, Math.ceil(buyCeiling(herb, withModule) * margin * swing[0]));
+    assert.deepEqual([orderPrice(herb, null, withModule), orderPrice(herb, 0, withModule)], [null, null]);
+    assert.equal(orderPrice(herb, floor * 10, withModule), floor * 15);
+    assert.equal(orderPrice(herb, floor * 10 + 0.3, withModule), Math.ceil((floor * 10 + 0.3) * 1.5));
+    assert.equal(orderPrice(herb, 1, withModule), floor);
+    // A mineral of Górnictwo: the scrapper and the orders pay for it.
+    for (const mineral of withModule.minerals) {
+      const good = { kind: 'mineral', key: mineral.id };
+      assert.ok(buyCeiling(good, withModule) >= mineral.price, mineral.id);
+      assert.ok(orderFloor(good, withModule) > buyCeiling(good, withModule), mineral.id);
+    }
+  });
+
+  test('the Kontrakt wymienny: 3 parts for a material, none without the module', () => {
+    assert.deepEqual([exchangeParts(1, withModule), exchangeParts(5, withModule), exchangeParts(5, without)], [3, 15, 0]);
+  });
+
+  test('the titles of Brat and Mistrz count each brotherhood’s reputation, Siostra and Mistrzyni for a woman', () => {
+    const titles = withModule.settlement.brotherhoodsModule.achievements.list;
+    assert.equal(titles.length, 8);
+    assert.ok(titles.every((one) => one.count === 'brotherhood' && Object.keys(one.reward).length === 0));
+    const master = achievementOf('hunters-master', titled);
+    assert.equal(achievementFact(master), 'brotherhood:hunters');
+    const waiting = waitingAchievements({ 'brotherhood:hunters': 6000, 'brotherhood:herbalists': 2999 }, {}, titled).map((one) => one.id);
+    assert.deepEqual(
+      waiting.filter((id) => titles.some((one) => one.id === id)),
+      ['hunters-brother', 'hunters-master'],
+    );
+    assert.deepEqual([titleOf(master, 'male'), titleOf(master, 'female'), titleOf(achievementOf('herbalists-brother', titled), 'female')], ['Mistrz Łowców', 'Mistrzyni Łowców', 'Siostra Zielarzy']);
+  });
+});
+
 describe('the Bractwa module through the API', () => {
   for (const on of [true, false]) {
     describe(on ? 'with BROTHERHOODS on' : 'with BROTHERHOODS off', () => {
@@ -445,8 +553,9 @@ describe('the Bractwa module through the API', () => {
         const area = built.regions[0].areas?.[0]?.id ?? built.areas[0].id;
         const started = await call('POST', '/api/hunts', { cookie, body: { areaId: area, minutes: 30 } });
         assert.equal(started.status, 201, JSON.stringify(started.data));
-        // Brat's 25% and two ranks' 4%, or Przyjaciel's 20% without the module.
-        assert.deepEqual([(await options()).materialsMore, (await options()).goldMore], on ? [0.29, 0.04] : [0.2, undefined]);
+        // Brat's 25% and two ranks' 4%, or Przyjaciel's 20% without the
+        // module; Kupcy's gold with the Kontrakt karawanowy's 5% of Zaufany.
+        assert.deepEqual([(await options()).materialsMore, (await options()).goldMore], on ? [0.29, 0.09] : [0.2, undefined]);
         await (await db()).prepare('DELETE FROM activities').run();
         const gathered = await call('POST', '/api/professions/gather', { cookie, body: { herbs: [built.herbs[0].id], minutes: 60 } });
         assert.equal(gathered.status, 201, JSON.stringify(gathered.data));
@@ -582,12 +691,13 @@ describe('the Bractwa module through the API', () => {
         assert.equal(await sell(), saleGold(herb.price * (on ? 1.1 : 1), 10));
         await hold({});
         assert.equal(await sell(), saleGold(herb.price, 10));
-        // Szlak Sobiesławy: 5% more gold on top of Kupcy’s two ranks.
+        // Szlak Sobiesławy: 5% more gold on top of Kupcy’s two ranks and the
+        // Kontrakt karawanowy.
         await hold(all);
         const area = built.regions[0].areas?.[0]?.id ?? built.areas[0].id;
         assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: area, minutes: 30 } })).status, 201);
         const options = JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
-        assert.equal(options.goldMore, on ? 0.09 : undefined);
+        assert.equal(options.goldMore, on ? 0.14 : undefined);
       });
 
       test('Rysi pazur: the posters show and the sołtys pays 25% more gold and Time Points', async () => {
@@ -611,6 +721,115 @@ describe('the Bractwa module through the API', () => {
         assert.equal(paid.status, 200, JSON.stringify(paid.data).slice(0, 300));
         assert.deepEqual([paid.data.claimed.gold, paid.data.claimed.timePoints], on ? [2375, 13] : [1900, 10]);
         assert.deepEqual([(await row()).gold - gold, (await row()).time_points - before], [paid.data.claimed.gold, paid.data.claimed.timePoints]);
+      });
+
+      test('Kontrakty Kupców: the Kompania buys, brings and exchanges from its standings on', async () => {
+        await start('male');
+        const look = () => call('GET', '/api/brotherhoods/contracts', { cookie });
+        const part = built.parts.find((one) => one.rarity === 'rare');
+        await repute({ merchants: 60 });
+        if (!on) {
+          assert.equal((await look()).status, 404);
+          assert.equal((await call('POST', '/api/brotherhoods/contracts/sell', { cookie, body: { kind: 'material', key: 'material:rare', count: 1 } })).status, 404);
+          return;
+        }
+        await (await db()).prepare('UPDATE characters SET materials = ?, parts = ?, gold = 100000').bind(JSON.stringify({ 'material:rare': 10 }), JSON.stringify({ [part.id]: 7 })).run();
+        const first = await look();
+        assert.equal(first.status, 200, JSON.stringify(first.data).slice(0, 300));
+        assert.deepEqual(
+          first.data.contracts.contracts.map((one) => [one.id, one.standing.name, one.open]),
+          [
+            ['buyout', 'Znajomy', true],
+            ['order', 'Stały klient', false],
+            ['caravan', 'Zaufany', false],
+            ['exchange', 'Przyjaciel', false],
+          ],
+        );
+        assert.deepEqual([first.data.contracts.order, first.data.contracts.exchange], [null, null]);
+        // A contract not held yet names the standing that opens it.
+        const locked = await call('POST', '/api/brotherhoods/contracts/exchange', { cookie, body: { key: part.id, count: 1 } });
+        assert.deepEqual([locked.status, locked.data.error.code], [403, 'contract_locked']);
+        assert.match(locked.data.error.message, /„Przyjaciel”/);
+        // The Kontrakt skupu: 10% more than Wszebor pays the character.
+        const material = first.data.contracts.buyout.find((good) => good.kind === 'material');
+        const base = materialPrice('rare', built) * (1 + tanneryPremium(0, built));
+        assert.ok(Math.abs(material.base - base) < 1e-9 && Math.abs(material.price - base * 1.1) < 1e-9, JSON.stringify(material));
+        let gold = (await row()).gold;
+        const sold = await call('POST', '/api/brotherhoods/contracts/sell', { cookie, body: { kind: 'material', key: 'material:rare', count: 4 } });
+        assert.equal(sold.status, 200, JSON.stringify(sold.data).slice(0, 300));
+        assert.equal((await row()).gold - gold, saleGold(base * 1.1, 4));
+        assert.equal(JSON.parse((await row()).materials)['material:rare'], 6);
+        // A part: the scrapper's price of a material of its rarity and 10%,
+        // never past what the orders pay.
+        const shown = sold.data.contracts.buyout.find((good) => good.kind === 'part');
+        assert.equal(shown.price, Math.min(materialPrice('rare', built) * 1.1, buyCeiling({ kind: 'part', key: part.id }, withModule)));
+        gold = (await row()).gold;
+        assert.equal((await call('POST', '/api/brotherhoods/contracts/sell', { cookie, body: { kind: 'part', key: part.id, count: 2 } })).status, 200);
+        assert.equal((await row()).gold - gold, saleGold(shown.price, 2));
+        assert.equal((await call('POST', '/api/brotherhoods/contracts/sell', { cookie, body: { kind: 'part', key: part.id, count: 6 } })).status, 409);
+        // From Przyjaciel all four, the Kontrakt na zamówienie from the
+        // Targowisko's sales of the last 30 days.
+        await repute({ merchants: 1400 });
+        const herb = built.herbs[0];
+        const me = (await row()).id;
+        await (await db())
+          .prepare(
+            `INSERT INTO market_offers (seller_id, seller_name, kind, good, count, start_price, bid, created_at, ends_at, state, settled_at)
+             VALUES (?, 'Zielarka', 'herb', ?, 4, 1, 1000, ?, ?, 'sold', ?)`,
+          )
+          .bind(me, herb.id, Date.now() - 2 * 86400000, Date.now() - 86400000, Date.now() - 86400000)
+          .run();
+        const all = (await look()).data.contracts;
+        assert.ok(all.contracts.every((one) => one.open));
+        assert.equal(all.order.days, 30);
+        const offered = all.order.goods.find((good) => good.kind === 'herb' && good.key === herb.id);
+        assert.deepEqual([offered.average, offered.price], [250, Math.max(375, orderFloor({ kind: 'herb', key: herb.id }, withModule))]);
+        gold = (await row()).gold;
+        const bought = await call('POST', '/api/brotherhoods/contracts/order', { cookie, body: { kind: 'herb', key: herb.id, count: 3 } });
+        assert.equal(bought.status, 200, JSON.stringify(bought.data).slice(0, 300));
+        assert.equal(gold - (await row()).gold, offered.price * 3);
+        assert.equal(JSON.parse((await row()).herbs)[herb.id], 3);
+        // Bought, not found: the Encyklopedia leaves it out.
+        assert.equal(JSON.parse((await row()).foreign_stacks)[`herb:${herb.id}`], 3);
+        // Nothing sold on the Targowisko: nothing to bring.
+        const other = built.herbs[1].id;
+        const none = await call('POST', '/api/brotherhoods/contracts/order', { cookie, body: { kind: 'herb', key: other, count: 1 } });
+        assert.deepEqual([none.status, none.data.error.code], [404, 'no_average']);
+        // The Kontrakt wymienny: 3 parts for a material of their rarity.
+        assert.deepEqual(all.exchange.goods.map((good) => [good.key, good.most, good.material.key]), [[part.id, 1, 'material:rare']]);
+        const exchanged = await call('POST', '/api/brotherhoods/contracts/exchange', { cookie, body: { key: part.id, count: 1 } });
+        assert.equal(exchanged.status, 200, JSON.stringify(exchanged.data).slice(0, 300));
+        assert.deepEqual([JSON.parse((await row()).parts)[part.id] ?? 0, JSON.parse((await row()).materials)['material:rare']], [2, 7]);
+        assert.equal((await call('POST', '/api/brotherhoods/contracts/exchange', { cookie, body: { key: part.id, count: 1 } })).status, 409);
+      });
+
+      test('the Kontrakt karawanowy and the titles of Brat and Mistrz', async () => {
+        await start('female');
+        await repute({ merchants: 700, hunters: 6000 });
+        const area = built.regions[0].areas?.[0]?.id ?? built.areas[0].id;
+        assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: area, minutes: 30 } })).status, 201);
+        const options = JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
+        assert.equal(options.goldMore, on ? 0.05 : undefined);
+        await (await db()).prepare('DELETE FROM activities').run();
+        const view = (await call('GET', '/api/achievements', { cookie })).data.achievements;
+        const group = view.groups.find((one) => one.id === 'brotherhoods');
+        if (!on) {
+          assert.equal(group, undefined);
+          assert.equal((await call('POST', '/api/achievements/claim', { cookie, body: { id: 'hunters-master' } })).status, 404);
+          return;
+        }
+        assert.deepEqual(
+          group.list.filter((one) => one.ready).map((one) => [one.id, one.title]),
+          [
+            ['hunters-brother', 'Siostra Łowców'],
+            ['hunters-master', 'Mistrzyni Łowców'],
+          ],
+        );
+        const claimed = await call('POST', '/api/achievements/claim', { cookie, body: { id: 'hunters-master' } });
+        assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 300));
+        assert.deepEqual(claimed.data.reward, { timePoints: 0, systemPoints: 0 });
+        const worn = await call('POST', '/api/achievements/title', { cookie, body: { id: 'hunters-master' } });
+        assert.equal(worn.data.achievements.worn, 'Mistrzyni Łowców');
       });
     });
   }

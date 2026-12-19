@@ -64,8 +64,9 @@ function goodView(key, count, bonus = 0) {
 }
 
 // What Wszebor pays for a piece of a stack now: the scrapper's price with
-// the camp's Skup bonus, and his premium on top.
-function tanneryPrices(player, stored, now) {
+// the camp's Skup bonus, and his premium on top (also the base of the
+// Kontrakt skupu, contracts.js).
+export function tanneryPrices(player, stored, now) {
   // The relation with Wszebor's premium, and the Bractwo Łowców's (591 C).
   const premium = tanneryPremium(stored.relations[tuning().resident] ?? 0, content()) + brotherhoodPerk('tanneryPremium', stored.reputation, content());
   const bonus = sellBonusWith(player.row, campLevels(player.buildings, now, content()));

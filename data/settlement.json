@@ -263,6 +263,26 @@
           { "id": "partner", "title": "Wspólnik", "story": "Wpisuje Cię do ksiąg Kompanii jako wspólnika, a towar z Twoich wypraw jedzie od dziś jej szlakiem. Na pamiątkę oddaje Ci swoją bursztynową wagę, bo wspólnik waży już sam.", "trial": { "fact": "orders", "count": 15, "text": "Wykonaj 15 zleceń z Tablicy." }, "gift": { "id": "sobieslawa-route", "effect": "explorationGold", "value": 0.05, "name": "Szlak Sobiesławy", "text": "Z wypraw zgarniesz 5% więcej złota." } }
         ]
       }
+    ],
+    "achievements": {
+      "id": "brotherhoods",
+      "name": "Bractwa",
+      "list": [
+        { "id": "herbalists-brother", "name": "Brat Zielarzy", "goal": "Zbierz 3000 pkt reputacji w Bractwie Zielarzy.", "count": "brotherhood", "brotherhood": "herbalists", "target": 3000, "title": ["Brat Zielarzy", "Siostra Zielarzy"], "reward": {}, "art": ["profession", "herbalism"] },
+        { "id": "herbalists-master", "name": "Mistrz Zielarzy", "goal": "Zbierz 6000 pkt reputacji w Bractwie Zielarzy.", "count": "brotherhood", "brotherhood": "herbalists", "target": 6000, "title": ["Mistrz Zielarzy", "Mistrzyni Zielarzy"], "reward": {}, "art": ["profession", "alchemy"] },
+        { "id": "smiths-brother", "name": "Brat Kowali", "goal": "Zbierz 3000 pkt reputacji w Bractwie Kowali.", "count": "brotherhood", "brotherhood": "smiths", "target": 3000, "title": ["Brat Kowali", "Siostra Kowali"], "reward": {}, "art": ["profession", "crafting"] },
+        { "id": "smiths-master", "name": "Mistrz Kowali", "goal": "Zbierz 6000 pkt reputacji w Bractwie Kowali.", "count": "brotherhood", "brotherhood": "smiths", "target": 6000, "title": ["Mistrz Kowali", "Mistrzyni Kowali"], "reward": {}, "art": ["profession", "jewelcrafting"] },
+        { "id": "hunters-brother", "name": "Brat Łowców", "goal": "Zbierz 3000 pkt reputacji w Bractwie Łowców.", "count": "brotherhood", "brotherhood": "hunters", "target": 3000, "title": ["Brat Łowców", "Siostra Łowców"], "reward": {}, "art": ["monster", "lynx"] },
+        { "id": "hunters-master", "name": "Mistrz Łowców", "goal": "Zbierz 6000 pkt reputacji w Bractwie Łowców.", "count": "brotherhood", "brotherhood": "hunters", "target": 6000, "title": ["Mistrz Łowców", "Mistrzyni Łowców"], "reward": {}, "art": ["monster", "aurochs"] },
+        { "id": "merchants-brother", "name": "Brat Kompanii", "goal": "Zbierz 3000 pkt reputacji w Kompanii Kupców.", "count": "brotherhood", "brotherhood": "merchants", "target": 3000, "title": ["Brat Kompanii", "Siostra Kompanii"], "reward": {}, "art": ["icon", "pouch"] },
+        { "id": "merchants-master", "name": "Mistrz Kompanii", "goal": "Zbierz 6000 pkt reputacji w Kompanii Kupców.", "count": "brotherhood", "brotherhood": "merchants", "target": 6000, "title": ["Mistrz Kompanii", "Mistrzyni Kompanii"], "reward": {}, "art": ["icon", "coffer"] }
+      ]
+    },
+    "contracts": [
+      { "id": "buyout", "standing": 1, "name": "Kontrakt skupu", "text": "Kompania kupuje od Ciebie materiały i części o 10% drożej niż Garbarnia i Skup złomu, w dowolnej ilości.", "value": 0.1 },
+      { "id": "order", "standing": 2, "name": "Kontrakt na zamówienie", "text": "Kompania sprowadzi Ci dowolną ilość zioła, materiału, części, rudy albo kamienia, które ktoś sprzedał na Targowisku w ostatnich 30 dniach, po średniej cenie z tych 30 dni plus 50%. Drożej niż na Targowisku, ale od ręki.", "value": 0.5 },
+      { "id": "caravan", "standing": 3, "name": "Kontrakt karawanowy", "text": "Z każdej wyprawy zgarniesz 5% więcej złota.", "value": 0.05 },
+      { "id": "exchange", "standing": 4, "name": "Kontrakt wymienny", "text": "Wymienisz części na materiały tej samej rzadkości, 3 części za 1 materiał, w dowolnej ilości.", "value": 3 }
     ]
   },
   "standingRewards": {
