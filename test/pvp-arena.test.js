@@ -263,33 +263,45 @@ describe("the Arena's rules", () => {
     assert.deepEqual(blows('warrior', duelRules(content)), blows('warrior', null));
   });
 
-  test('in a duel every summon takes as many blows as outside duels: its share of the HP on its summoner\'s card, less by as much as every blow (1271 B, 1495 A, #469)', () => {
+  test('in a duel every summon takes as many blows as outside duels: its whole share of the HP on its summoner\'s card, and the blows at it strike whole (1271 B, 1495 A, #469, #491)', () => {
     // Until 1271 B a wolf's, a skeleton's or a knight's share of the duel's
     // grown HP stood several times as long as anywhere else. Each path's
     // realistic player at levels 100 and 300: its first summon in a fight
-    // at the duel's tempo and without. Since #469 the summoner fights with
-    // the HP of its card and every blow is `tempo` times weaker, so its
-    // summons' HP is that much less.
+    // at the duel's tempo and without, against a boar whose blows are as
+    // much weaker as a duelist's (#469). Since #491 the summon has its whole
+    // HP, as its skill says (from #469 to 0.8.22 less by as much as every
+    // blow, 8 278 of the 48 424 a Król Nawii's wraith has at level 275), and
+    // the boar's blow at it strikes whole, as outside the duel.
     const summoners = new Set();
+    let struck = 0;
     for (const level of [100, 300]) {
       for (const cls of content.classes) {
         for (const [index, skill] of content.skills.filter((one) => one.classId === cls.id).entries()) {
           const one = playerOf('realistic', cls.id, level, content, 0, index === 0 ? null : skill.id);
-          const summonHp = (tempo) => {
+          const first = (tempo) => {
             const unit = duelist({ character: one.character, equipped: one.equipped, name: 'Przywoływacz' }, 'a0', 'ally', tempo, content);
-            const boar = { ...monsterCombatant({ monsterId: 'boar', level, id: 'e0' }, content), hp: 1e7, maxHp: 1e7 };
+            const boar = { ...monsterCombatant({ monsterId: 'boar', level, id: 'e0' }, content), hp: 1e7, maxHp: 1e7, ...(tempo > 1 && { blow: 1 / tempo }) };
             const result = simulateFight({ allies: [unit], enemies: [boar], rng: createRng(`summon-hp:${level}:${skill.id}`), content, record: true, maxActions: 30 });
-            return result.events.find((event) => event.kind === 'summon' && event.state === 'up')?.summonHp;
+            const up = result.events.find((event) => event.kind === 'summon' && event.state === 'up');
+            const hit = result.events.find((event) => event.kind === 'summon' && event.state === 'hit' && event.actor === 'e0');
+            return { hp: up?.summonHp, damage: hit?.damage };
           };
-          const plain = summonHp(1);
-          if (plain === undefined) continue;
-          assert.ok(Math.abs(summonHp(4) - plain / 4) <= 1, `${level} ${one.character.evolution}: ${summonHp(4)} against ${plain}`);
+          const plain = first(1);
+          if (plain.hp === undefined) continue;
+          const duel = first(4);
+          assert.equal(duel.hp, plain.hp, `${level} ${one.character.evolution}`);
+          if (plain.damage !== undefined) {
+            assert.ok(Math.abs(duel.damage - plain.damage) <= 1, `${level} ${one.character.evolution}: ${duel.damage} against ${plain.damage}`);
+            struck += 1;
+          }
           summoners.add(one.character.evolution);
         }
       }
     }
-    // The Druid's, the Nekromanta's, the Mistrz Łowów's lines and more.
+    // The Druid's, the Nekromanta's, the Mistrz Łowów's lines and more,
+    // most of them struck by the boar.
     assert.ok(summoners.size >= 6, [...summoners].join(', '));
+    assert.ok(struck >= 6, `${struck}`);
   });
 
   test('over the classes, a duel lasts about thirty moves at every level and the judge ends few (1495 A, tools/pvp-arena-sim.mjs)', () => {

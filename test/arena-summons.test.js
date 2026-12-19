@@ -92,16 +92,16 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
       calls.map((call) => times.indexOf(call.t)),
       [0, 8, 16, 24],
     );
-    // The knight has its share of the HP on the Licz's card (1271 B, 1495
-    // A), less by as much as every blow of the duel (#469: the Licz fights
-    // with the HP of its card and every blow hits `tempo` times weaker), so
-    // that it takes as many blows as on an exploration. (Until 0.6.79 this
-    // said less than a tenth of the Licz's HP in the duel; the slower tempo
-    // at level 246 brought it to 0.1001.)
+    // The knight has its whole share of the HP on the Licz's card, as its
+    // skill says (1271 B, 1495 A, #491), though the Licz fights with the HP
+    // of its card and every blow at a character hits `tempo` times weaker
+    // (#469): the blows at the knight strike whole, so that it takes as
+    // many blows as on an exploration. (From #469 to 0.8.22 its HP was less
+    // by as much as every blow.)
     const unit = duelist(licz, 'a0', 'ally', duel.tempo, content);
     const share = skillParams(army, licz.character.skills['army-of-dead'], content).hp;
     assert.equal(unit.blow, 1 / duel.tempo);
-    assert.equal(calls[0].summonHp, Math.round(unit.maxHp * share * unit.blow));
+    assert.equal(calls[0].summonHp, Math.round(unit.maxHp * share));
     assert.equal(duel.fight.allies[0].maxHp, unit.maxHp);
     assert.ok(share < 1 && duel.tempo > 2, JSON.stringify({ share, tempo: duel.tempo }));
     assert.ok(calls[0].summonHp < unit.maxHp);

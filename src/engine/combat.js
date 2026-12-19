@@ -367,9 +367,12 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 // and its summons', in a players' duel, which goes `tempo` times slower so
 // (duelist in pvp-arena.js), each fighter with the HP of its card. What
 // counts in blows rather than in HP shrinks with them: its mana shield's
-// points and its summons' HP, so that a summon takes as many blows as
-// anywhere else (1271 B) and a duel goes as it went when the duelists' HP
-// grew `tempo` times instead (1495 A to #469).
+// points, so that a duel goes as it went when the duelists' HP grew `tempo`
+// times instead (1495 A to #469). A summon has its whole HP there too, as
+// its skill says, and a blow that falls on it strikes whole, as on an
+// exploration (summonTakes; #491, a player: „Czemu na arenie upiory mają 8k
+// hp?”, when its share of the HP was less by as much as the blows), so it
+// takes as many blows as anywhere else (1271 B).
 const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
 
 /**
@@ -387,9 +390,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const stage = summoner.formStage ?? (summoner.evolution ? (content.evolutionsById[summoner.evolution]?.stage ?? 1) : 1);
     return stage <= (duel.summonStages ?? Infinity) ? duel.summonPower : 1;
   };
-  // The share of a summoner's summons' HP in a players' duel: the rules'
-  // (`duel.summonHp`) and as much less as its blows (`blow`, #469).
-  const summonHpShare = (/** @type {any} */ summoner) => (duel?.summonHp ?? 1) * duelBlow(summoner);
+  // The share of a summon's HP in a players' duel: the rules'
+  // (`duel.summonHp`), its whole HP where they name none (#491).
+  const summonHpShare = duel?.summonHp ?? 1;
   const tuning = balance.combat;
   const actionLimit = maxActions ?? tuning.maxActions;
   const texts = content.texts;
@@ -1002,8 +1005,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const source = king ?? killer;
     const feat = source?.feat;
     if (!source || feat?.kind !== 'toxins' || !feat.raise || source.hp <= 0 || source.summons.length >= summonLimit(source)) return;
-    // In a players' duel less with the blows, as every summon's (#469).
-    const hp = Math.max(1, Math.round(source.maxHp * feat.raiseHp * summonHpShare(source)));
+    // In a players' duel by the duel's rules, as every summon's (#491).
+    const hp = Math.max(1, Math.round(source.maxHp * feat.raiseHp * summonHpShare));
     const name = feat.raiseName;
     // The summon's blows go under the trait's name.
     source.summons.push({
@@ -1474,6 +1477,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // lands it on the summon's card with the sweep's other blows (a player,
   // level 97, 24.11.2026: the meteors fell on the Nekromanta, who lost
   // nothing, and the skeleton's hit came after them as a blow of its own).
+  // In a players' duel the blow strikes the summon whole, as on an
+  // exploration (#491: a summon has its whole HP there), not `tempo` times
+  // weaker as at a character (the actor's `blow`, #469), and counts for the
+  // actor as what it would take of a character, as before.
   const summonTakes = (/** @type {Unit} */ actor, /** @type {Unit} */ owner, /** @type {number} */ t, /** @type {Move} */ move) => {
     const decoy = owner.summons[0];
     const weapon = actor.weapon;
@@ -1481,9 +1488,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const element = move.element ?? weapon.element;
     const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
     const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) : owner.magicResist;
-    const amount = Math.max(1, Math.round(raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element])));
+    const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
+    const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
     decoy.hp = Math.max(0, decoy.hp - amount);
-    dealt[actor.id] += amount;
+    dealt[actor.id] += Math.max(1, Math.round(struck));
     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
     log(() => ({
       t,
@@ -2470,9 +2478,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // their blows grow with the Druid's Intelekt as anyone's do, and
         // Wisdom no longer adds to them without a limit.
         const wise = grove?.wisdomPer ? (actor.wisdom ?? 0) / grove.wisdomPer / 100 : 0;
-        // In a players' duel (the Arena, the guild wars) every summon's HP is
-        // less by as much as the blows (`summonHpShare`, #469; 1271 B, 1495
-        // A), so a summon takes as many blows there as anywhere.
+        // In a players' duel (the Arena, the guild wars) a summon has its
+        // whole HP, and the blows on it strike whole (summonTakes, #491), so
+        // it takes as many blows there as anywhere (1271 B, 1495 A).
         const hpBase = actor.maxHp;
         // The Arkanista's line calls its summons out of mana (934 A, 935 A):
         // their HP is a share of the summoner's maximum mana, not its HP.
@@ -2492,7 +2500,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // only with room for the whole pack (above).
         const members = p.pack ? p.pack.map((/** @type {Record<string, any>} */ one) => ({ ...p, ...one })) : [p];
         const called = members.map((/** @type {Record<string, any>} */ m, /** @type {number} */ index) => {
-          const hp = Math.max(1, Math.round((pool * m.hp * (1 + (grove?.summonHp ?? 0) + wise) + life) * summonHpShare(actor)));
+          const hp = Math.max(1, Math.round((pool * m.hp * (1 + (grove?.summonHp ?? 0) + wise) + life) * summonHpShare));
           const name = m.summonName;
           const order = p.pack ? index + 1 : 0;
           const summon = {

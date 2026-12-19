@@ -3552,6 +3552,17 @@ Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę międ
 5. Zasady wymiany się nie zmieniają (serwer jak dotąd, `src/server/trades.js`).
 6. **Kod:** `src/client/screens/trade.js`, style `.trade-*` w `src/client/styles.css`, test `test/trade-page.test.js`.
 
+## Arena: przywołańce z całym HP (#491, 19.12.2026, od 0.8.23)
+
+Gracz (poz. 275), przekazane przez autora 19.12.2026, ze zrzutem pojedynku, w którym jego dwa upiory Nawii miały po 8278 HP, a on 74 499: „Czemu na arenie upiory mają 8k hp?”, „No chyba nie 8k”, „Jak ja mam 75” i „Ale trza naprawić”. Autor: „a ile mają mieć”.
+
+1. **Przyczyna.** Od #469 obie postacie walczą na Arenie z HP z karty, a każdy cios bije tyle razy słabiej, ile wynosi tempo pojedynku (przy 275. poziomie 5,85 raza). Żeby przywołaniec przyjmował tyle ciosów co na wyprawach, jego HP było tyle samo razy mniejsze. Upiór Legionu Nawii ma 65% maks. HP postaci, czyli przy 74 499 HP 48 424, a na Arenie miał 8278 (48 424 / 5,85). Wyglądało to na błąd, tak jak w #469 HP postaci pomnożone przez tempo.
+2. **Teraz.** Przywołańce mają na Arenie tyle HP, ile podaje ich umiejętność, jak na wyprawach, a cios w przywołańca bije z pełną siłą, też jak na wyprawach (`summonTakes` w `src/engine/combat.js`). Ciosy w postacie biją dalej tyle razy słabiej. Przywołaniec przyjmuje więc tyle samo ciosów co dotąd i co na wyprawach. Dotyczy to wszystkich przywołańców i wskrzeszonych, np. upiorów Nawii, rycerzy Licza, żywiołaków Arkanisty i przywołańców Druida i Mistrza Łowów.
+3. **Wynik walk ten sam.** Sędzia patrzy na paski HP postaci (1632 C), a w obrażeniach zadanych przez postać cios w przywołańca liczy się tak jak dotąd: tyle, ile wziąłby postaci. Porównanie wszystkich pojedynków każdej formy z każdą na 100., 275. i 400. poziomie, przy każdym zestawie ekwipunku (5400 walk): 5399 kończy się tak samo, a jeden lustrzany pojedynek Mistrzów Łowów na 100. poziomie inaczej, przez inne zaokrąglenie HP.
+4. **Gdzie.** Wszędzie, gdzie działa tempo pojedynku (#469): pojedynki i walki drużyn na Arenie, Oblężenia, bitwy wojen gildii i pojedynki towarzyskie.
+5. **Zasady Areny** mówią teraz: „Przywołańce mają tyle HP, ile podaje ich umiejętność, a ciosy w nie biją z pełną siłą, jak na wyprawach.” Po angielsku tak samo.
+6. **Testy:** `test/pvp-arena.test.js` (HP przywołańca i cios w niego takie same w pojedynku jak poza nim), `test/arena-summons.test.js`, `test/druid-summons.test.js` i pozostałe testy Areny, walk drużyn, wojen gildii i ewolucji.
+
 ## Król i Cesarz Nawii: upiory zamiast szkieletów (#466, 2276, 18.12.2026, od 0.8.16)
 
 Moderator (poz. 237): „Fajnie jakby zamiast szkieletów coś bardziej cool przywoływał np jakieś duchy albo te upiory co ma na pasywce”. Strona ocen 2276: przyjęte A (upiór Nawii z cechy „Władca Nawii”) i B1 (upiorny rycerz, nowy stwór z PixelLab), odrzucone B2 (druga wersja rysunku rycerza).

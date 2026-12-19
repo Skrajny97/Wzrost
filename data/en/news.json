@@ -2560,6 +2560,10 @@
     "0.8.22": {
       "title": "Version 0.8.22",
       "body": "- Trade: “Change offer” now starts only from what you still have. If since saving the offer you used up a herb or another good, a match took a card, or an item got bound to your account, the offer saves without them. Until now every “Save offer” was refused then.\n- Tavern: in simplified mode a candidate's card shows its Power instead of “NaN”.\n- Guild: an announcement counts as read only once you see it. The announcements' dot no longer goes out when you only look at “Members” in the Council Hall.\n- The friends list under the online count and the Pact invitations no longer mark friendly duel results as seen. A new result waits in Community, under Friends.\n- Guild rally: “Rally hour” shows the hour you picked, and “Set the rally” sets exactly the hour shown.\n- Labyrinth quests: the game no longer draws a quest for more fights than the Labyrinth can still give you today.\n- Fainting below level 250 takes at most as much XP as at level 250. Until now at levels 234–249 it took more, and at level 249 almost twice as much.\n- The wraiths of the Legion of Nav now make a sound when they strike."
+    },
+    "0.8.23": {
+      "title": "Version 0.8.23",
+      "body": "- Arena: summons, such as the King of Nav's wraiths, the Lich's knights, wolves and the Ent, have as much HP as their skill says, and blows at them strike with full force, as on explorations. Until now their HP was divided by the same factor that weakens the Arena's blows, e.g. 8 thousand instead of 48 thousand. They withstand as many blows as before, so fights go the same way. This also applies to the Team Arena, Sieges, guild wars and friendly duels."
     }
   }
 }

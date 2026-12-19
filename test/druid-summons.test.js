@@ -363,7 +363,7 @@ describe('the Druid line in duels', () => {
     }
   });
 
-  test('in a duel its summons take 75% of the HP on the Druid\'s card on top of their share of the mana, as on an exploration, less by as much as every blow of the duel (1495 A, #469)', () => {
+  test('in a duel its summons take 75% of the HP on the Druid\'s card on top of their share of the mana, as on an exploration, whole (1495 A, #469, #491)', () => {
     const { character, equipped } = druidAt(100);
     // In the duel (its tempo, every blow weaker, #469) and without a tempo.
     const tempo = duelTempo(100, 100, content);
@@ -377,10 +377,11 @@ describe('the Druid line in duels', () => {
     // The HP on the card on both sides of a duel (#469).
     assert.equal(duel.maxHp, even.maxHp);
     assert.equal(summonHp(even), Math.max(1, Math.round(even.maxMana * share * 1.3 + even.maxHp * 0.75)));
-    // In the duel less by as much as every blow, so that a summon takes as
-    // many blows as anywhere.
+    // In the duel the same (#491): the blows at a summon strike whole, so
+    // that it takes as many blows as anywhere (until 0.8.22 its HP was less
+    // by as much as every blow).
     assert.equal(duel.blow, 1 / tempo);
-    assert.equal(summonHp(duel), Math.max(1, Math.round((duel.maxMana * share * 1.3 + duel.maxHp * 0.75) * duel.blow)));
+    assert.equal(summonHp(duel), summonHp(even));
     assert.ok(tempo > 2.5);
   });
 

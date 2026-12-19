@@ -3205,6 +3205,11 @@
       "id": "0.8.22",
       "title": "Wersja 0.8.22",
       "body": "- Wymiana: „Zmień ofertę” zaczyna teraz tylko od tego, co nadal masz. Jeśli od zapisania oferty zużyłeś zioło albo inny towar, mecz zajął kartę albo przedmiot został przypisany do konta, oferta zapisze się bez nich. Dotąd każde „Zapisz ofertę” kończyło się wtedy odmową.\n- Karczma: w trybie uproszczonym karta kandydata pokazuje jego Moc zamiast „NaN”.\n- Gildia: ogłoszenie liczy się jako przeczytane dopiero wtedy, gdy je zobaczysz. Kropka przy ogłoszeniach nie gaśnie już, gdy w Sali Narad zajrzysz tylko do części „Członkowie”.\n- Lista znajomych pod licznikiem graczy online i zaproszenia w Przymierzu nie odznaczają już wyników Pojedynków towarzyskich. Nowy wynik czeka w Społeczności, w części Znajomi.\n- Zbiórka gildii: „Godzina zbiórki” pokazuje wybraną godzinę, a „Wyznacz zbiórkę” wyznacza dokładnie tę, którą widać.\n- Zadania Labiryntu: gra nie losuje już zadania na więcej walk, niż Labirynt może Ci jeszcze dziś dać.\n- Omdlenie przed 250. poziomem zabiera najwyżej tyle XP, co na 250. poziomie. Dotąd na 234.–249. poziomie zabierało więcej, a na 249. prawie dwa razy więcej.\n- Upiory Legionu Nawii mają już dźwięk ciosu."
+    },
+    {
+      "id": "0.8.23",
+      "title": "Wersja 0.8.23",
+      "body": "- Arena: przywołańce, np. upiory Króla Nawii, rycerze Licza, wilki i Ent, mają tyle HP, ile podaje ich umiejętność, a ciosy w nie biją z pełną siłą, jak na wyprawach. Dotąd ich HP było dzielone przez to samo, co osłabia ciosy na Arenie, np. 8 tys. zamiast 48 tys. Wytrzymują tyle samo ciosów co dotąd, więc walki toczą się tak samo. Dotyczy to też Areny drużynowej, Oblężeń, wojen gildii i pojedynków towarzyskich."
     }
   ]
 }
