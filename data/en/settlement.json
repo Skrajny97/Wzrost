@@ -266,6 +266,15 @@
     "gold": "Gold"
   },
   "brotherhoodsModule": {
+    "glade": {
+      "name": "Brotherhood Grounds",
+      "description": "A glade beyond the Crossroads. The seats of the four Brotherhoods grow here along with your standing in each of them.",
+      "how": "Reputation with a Brotherhood comes from orders on the Order Board, trade with its residents and the chapters of its master's tale. A higher standing gives more.",
+      "places": {
+        "hunting-ground": { "name": "Hunting Ground", "description": "The forest behind the Hunters' Watchtower. Here you hunt a creature whose trophy you don't have yet." },
+        "circle": { "name": "Circle of the Brotherhoods", "description": "A stone circle in the middle of the glade. In it lies the Book of the Brotherhoods, with the chapters you already know and the encounters from your expeditions." }
+      }
+    },
     "standings": {
       "brother": {
         "name": "Brother",

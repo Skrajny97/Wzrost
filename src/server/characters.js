@@ -1077,21 +1077,32 @@ export function settlementReroll(row, stored, board, orderId, now) {
 // new standing (593 A and B), a master's chapter (#366) or a wanted
 // poster's bounty waits: the dot on the Osada tab. The bag stays
 // at hand while the character is away, so every order counts then too.
-function settlementWaiting(row, items, now, parcels = 0) {
+// Without `brotherhoods` the Osada's own, the brotherhoods' rewards apart
+// (the Świat's squares with the Bractwa module, characterView).
+function settlementWaiting(row, items, now, parcels = 0, { brotherhoods = true } = {}) {
   if (!settlementOpen(row)) return false;
   if (parcels > 0) return true;
   const stored = JSON.parse(row.settlement ?? '{}');
   // A wanted poster's bounty waits at the sołtys's (wanted.js).
   if (stored.wanted?.taken?.beaten) return true;
-  const rewarded = stored.rewarded ?? {};
-  if (content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, stored.reputation?.[one.id] ?? 0, rewarded[one.id] ?? 0, content()))) return true;
-  // A master's chapter whose trial is done, its reward waiting (the Bractwa
-  // module, #366: brotherhood-tales.js).
-  if (brotherhoodsOn() && talesWaiting(stored, JSON.parse(row.feats ?? '{}'), content())) return true;
+  if (brotherhoods && brotherhoodsWaiting(row)) return true;
   const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {} }, now);
   const goods = settlementGoods(row, items, now);
   const weekly = board.weekly && !board.weekly.done ? board.weekly.order : null;
   return [...board.slots.map((slot) => slot.order), weekly].some((order) => order && goodStock(order, goods, content()) >= order.count);
+}
+
+// Whether a brotherhood's reward for a new standing (593 A and B) or, with
+// the Bractwa module (#366), a master's chapter whose trial is done waits:
+// part of the Osada tab's dot, and with the module the Teren Bractw
+// square's on the Świat (src/client/screens/brotherhoods.js).
+function brotherhoodsWaiting(row) {
+  if (!settlementOpen(row)) return false;
+  const stored = JSON.parse(row.settlement ?? '{}');
+  const rewarded = stored.rewarded ?? {};
+  if (content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, stored.reputation?.[one.id] ?? 0, rewarded[one.id] ?? 0, content()))) return true;
+  // A master's chapter, its reward waiting (brotherhood-tales.js).
+  return brotherhoodsOn() && talesWaiting(stored, JSON.parse(row.feats ?? '{}'), content());
 }
 
 // What a period's quests are drawn from: the character as it is, whether its
@@ -2084,6 +2095,11 @@ function countedStat(id, moved) {
 
 export function characterView(player, now) {
   const { row, items, activity } = player;
+  // With the Bractwa module (#366) what waits on the Teren Bractw and what
+  // in the Osada itself apart, for the Świat's two squares; the tab's dot
+  // is either. Without it, the Osada's dot as before.
+  const grounds = brotherhoodsOn() ? brotherhoodsWaiting(row) : null;
+  const osada = settlementWaiting(row, items, now, player.marketWaiting, { brotherhoods: grounds === null });
   const character = engineCharacter(row);
   const spent = spentPoints(character);
   const equipped = equippedItems(player);
@@ -2301,7 +2317,10 @@ export function characterView(player, now) {
     canRename: !row.name_changed,
     nameNotice: row.name_notice ?? null,
     // An order of the Osada that can be delivered now lights its tab.
-    settlementWaiting: settlementWaiting(row, items, now, player.marketWaiting),
+    settlementWaiting: osada || Boolean(grounds),
+    // With the Bractwa module (#366), what waits on the Teren Bractw and
+    // what in the Osada itself.
+    ...(grounds !== null && { brotherhoodsWaiting: grounds, osadaWaiting: osada }),
     huntDurations: huntDurations(row.level, content()),
     // The Kultywacja's tab of the Walka (cultivation.js), or null before its
     // unlock: its level always, its plans for whoever may meditate (the

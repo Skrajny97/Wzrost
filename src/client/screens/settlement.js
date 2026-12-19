@@ -38,6 +38,7 @@ import { itemSummary, piecesText, starWords } from './character.js';
 import { playSound } from '../sound.js';
 import { goodsFacts, goodsMeta, mountMarket, stackArt } from './market.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
+import { WORLD, worldOn } from './brotherhoods.js';
 
 // Whether "Akceptacja Bractw" over the board is open, kept on the device.
 const STANDINGS_KEY = 'insight-standings-open';
@@ -1999,8 +2000,15 @@ export function mountSettlement(container, { params = {} } = {}) {
         'div',
         { class: 'settlement-board-view' },
         // On a computer the title and the Akceptacja Bractw stand beside the
-        // board (styles.css), on a phone above it.
-        h('div', { class: 'settlement-board-side' }, pageHeading(t('Osada: {name}', { name: data.name }), data.description), standingsPanel()),
+        // board (styles.css), on a phone above it. With the Bractwa module
+        // (#366) the Osada lies under the Świat, and the Akceptacja Bractw
+        // moves to the seats of the Teren Bractw (screens/brotherhoods.js).
+        h(
+          'div',
+          { class: 'settlement-board-side' },
+          pageHeading(t('Osada: {name}', { name: data.name }), data.description, { back: worldOn() ? WORLD : null }),
+          !worldOn() && standingsPanel(),
+        ),
         h(
           'div',
           // The camp's light of the hour in Poland (scenes.js), as on its board.

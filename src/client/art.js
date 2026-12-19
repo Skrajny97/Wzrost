@@ -843,6 +843,10 @@ export const SPRITES = {
       'arena-teams',
       'arena-cards',
       'arena-table',
+      // The Świat's two squares (#366, 1797; PixelLab, 2466 A and 2467 B):
+      // the Osada and the Teren Bractw.
+      'world-settlement',
+      'world-brotherhoods',
     ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;
@@ -963,7 +967,10 @@ export const SPRITES = {
   residents: {
     width: 96,
     height: 128,
-    ids: ['headman', 'enchantress', 'hermit', 'innkeeper', 'herbalist', 'merchant', 'smith', 'tanner', 'groom', 'gamehost', 'builder-spirit'],
+    // With the masters of the Bractwa (#366, 1790 B): Wiesna (1805, version
+    // 2), Twardosz (1844, version 1), Jarogniew (1807, version 1) and
+    // Sobiesława (1808, version 1), as the author accepted them.
+    ids: ['headman', 'enchantress', 'hermit', 'innkeeper', 'herbalist', 'merchant', 'smith', 'tanner', 'groom', 'gamehost', 'builder-spirit', 'wiesna', 'twardosz', 'jarogniew', 'sobieslawa'],
   },
   // The companions hired in the Karczma: a bust for each class and look,
   // other faces than the players' portraits (question 107 B), cut off the
@@ -1014,6 +1021,23 @@ export const SPRITES = {
     width: 96,
     height: 104,
     ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
+  },
+  // The Teren Bractw (#366; 1797, 2243): the seats of the four Bractwa in
+  // their looks, <brotherhood>-<look> (1798 A: 1 Obcy and Znajomy, 2 Stały
+  // klient, 3 Zaufany, 4 Przyjaciel and Brat, 5 Mistrz), the Krąg Bractw and
+  // the Łowisko, 128×96 on a transparent ground in the camp's buildings'
+  // style (PixelLab, 2468–2473 as the author accepted them); a seat without
+  // its look yet shows the last look it has.
+  brotherhoods: {
+    width: 128,
+    height: 96,
+    ids: ['herbalists-1', 'smiths-1', 'hunters-1', 'merchants-1', 'circle', 'hunting-ground'],
+  },
+  // The glade they stand on (2484 A), 320×352.
+  'brotherhoods-board': {
+    width: 320,
+    height: 352,
+    ids: ['glade'],
   },
   'settlement-board': {
     width: 384,
@@ -1433,6 +1457,16 @@ export const settlementPlaceArt = (placeId, winter = false) => {
   const src = winter && available['settlement-winter'].has(placeId) ? `/art/settlement-winter/${placeId}.png` : available.settlement.has(placeId) ? `/art/settlement/${placeId}.png` : null;
   return src ? h('img', { src, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
 };
+// A place of the Teren Bractw (#366): a seat in the look of the
+// character's standing in its brotherhood (`look`, 1–5), or the last look
+// drawn before it, and the Krąg Bractw and the Łowisko; null while it has
+// no picture.
+export function brotherhoodPlaceArt(placeId, look = 1) {
+  const id = [...Array(look).keys()].map((index) => `${placeId}-${look - index}`).find((one) => available.brotherhoods.has(one)) ?? (available.brotherhoods.has(placeId) ? placeId : null);
+  return id ? h('img', { src: `/art/brotherhoods/${id}.png`, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
+}
+// The glade under the Teren Bractw's places, or null while it has none.
+export const gladeGround = () => (available['brotherhoods-board'].has('glade') ? '/art/brotherhoods-board/glade.png' : null);
 // A torch of the Osada's board, burning or, by day, put out.
 export const settlementTorchArt = (lit = true) => {
   const id = lit ? 'torch' : 'torch-off';

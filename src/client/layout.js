@@ -18,6 +18,7 @@ import { CULTIVATION_HASH } from './cultivation.js';
 import { combatHome, combatModeList, combatModeNews, combatNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
 import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js';
+import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
 import { newsWaiting, openNews } from './news.js';
@@ -621,7 +622,9 @@ function navButton(tab, active, onBack) {
   const unlock = tab.unlock && unlockInfo(tab.unlock);
   const lockText = unlocked ? null : unlock.level ? t('poz. {level}', { level: unlock.level }) : unlock.classLevel ? t('poz. kl. {level}', { level: unlock.classLevel }) : t('zablokowane');
   const ready = WAITING[tab.id]?.() ?? false;
-  const label = t(tab.label);
+  // With the Bractwa module the Osada's tab is the Świat (#366, 1797).
+  const world = tab.id === 'osada' && worldOn();
+  const label = t(world ? 'Świat' : tab.label);
   const children = [
     h('span', { class: 'nav-icon' }, navArt(tab.id) ?? icon(tab.icon), !unlocked && icon('lock', { size: 12, className: 'nav-lock' })),
     h('span', { class: 'nav-label', text: label }),
@@ -635,7 +638,7 @@ function navButton(tab, active, onBack) {
   };
   if (tab.id === 'back') return h('button', { ...props, type: 'button', onClick: onBack }, children);
   // The Walka tab opens its board of squares once it has one (1778 A).
-  return h('a', { ...props, href: tab.id === 'walka' ? combatHome() : tab.href }, children);
+  return h('a', { ...props, href: tab.id === 'walka' ? combatHome() : world ? WORLD : tab.href }, children);
 }
 
 // The shortcuts under a tab of the computer's menu while its part of the
@@ -679,11 +682,20 @@ const PARTS = {
       );
     });
   },
-  // The places of the Osada's board (data/settlement.json).
-  osada: () =>
-    state.character.settlementOpen
-      ? (state.content.settlementPlaces ?? []).map((place) => ({ id: place.id, label: place.name, icon: PLACE_ICONS[place.id] ?? 'house', href: `#/osada/${place.id}`, lock: place.soon && t('wkrótce') }))
-      : [],
+  // The places of the Osada's board (data/settlement.json); with the Bractwa
+  // module the Świat's two squares, the Osada and the Teren Bractw (#366,
+  // 1797: „Na komputerze menu po lewej dostaje te same dwa skróty”).
+  osada: () => {
+    if (!state.character.settlementOpen) return [];
+    if (worldOn()) {
+      const grounds = Boolean(state.character.brotherhoodsWaiting);
+      return [
+        { id: 'osada', label: t('Osada'), icon: 'house', href: '#/osada', ready: Boolean(state.character.osadaWaiting), readyText: t('coś czeka') },
+        { id: 'bractwa', label: state.content.brotherhoodsGlade.name, icon: 'banner', href: GROUNDS, ready: grounds, readyText: t('nagroda czeka') },
+      ];
+    }
+    return (state.content.settlementPlaces ?? []).map((place) => ({ id: place.id, label: place.name, icon: PLACE_ICONS[place.id] ?? 'house', href: `#/osada/${place.id}`, lock: place.soon && t('wkrótce') }));
+  },
   // The parts of the Społeczność, as the squares of its board
   // (screens/community.js), each with the light of its news.
   spolecznosc: () =>

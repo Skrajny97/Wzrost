@@ -389,6 +389,27 @@ function storyOf(order) {
   return shown[orderStories(order.kind, order.key, contentIn('pl')).indexOf(order.story)] ?? order.story;
 }
 
+// Each brotherhood's standing, its points, and what the standing gives now
+// and what the next one adds (the Akceptacja Bractw on the Osada's board,
+// and with the Bractwa module, #366, each seat of the Teren Bractw). With
+// the module Brat and Mistrz past Przyjaciel, Siostra and Mistrzyni for a
+// woman, and the rank past Przyjaciel (`rank`, 0 below it and without the
+// module); `reward` the standing's reward waiting, if one does.
+export function brotherhoodRows(stored, female) {
+  return content().settlement.brotherhoods.map((brotherhood) => {
+    const points = stored.reputation?.[brotherhood.id] ?? 0;
+    const standing = brotherhoodStandingOf(points, content());
+    const now = brotherhoodPerks(brotherhood, standing.index, content());
+    const next = standing.next ? brotherhoodPerks(brotherhood, standing.index + 1, content()).filter((perk) => !now.includes(perk)) : [];
+    const reward = rewardView(standingRewardsDue(brotherhood.id, points, stored.rewarded?.[brotherhood.id] ?? 0, content()), female);
+    const named = (one) => one && { ...one, name: standingName(one, female) };
+    return { ...brotherhood, points, standing: { ...named(standing), next: named(standing.next) }, rank: brotherhoodRank(points, content()), perks: { now, next }, reward };
+  });
+}
+
+// The words of the Akceptacja Bractw.
+export const brotherhoodsPanelWords = () => ({ ...content().settlement.brotherhoodsPanel, $comment: undefined });
+
 // The Osada for the page: the board's places, the residents with the
 // greeting of their relation's standing and the relation for the card's
 // bar (its points, the next standing's and what the nearest standing that
@@ -398,7 +419,7 @@ function storyOf(order) {
 export function settlementView(player, stored, board, now) {
   const stocks = settlementGoods(player.row, player.items, now);
   const sellBonus = sellBonusOf(player, now);
-  const { name, description, places, torches = [], residents, brotherhoods } = content().settlement;
+  const { name, description, places, torches = [], residents } = content().settlement;
   const female = player.row.appearance === 'female';
   // Each resident's gift of the day and a friend's present of the week
   // (resident-gifts.js, 818.1 and 818.2).
@@ -429,16 +450,8 @@ export function settlementView(player, stored, board, now) {
     // Bractwa module (#366) Brat and Mistrz past Przyjaciel, Siostra and
     // Mistrzyni for a woman, and the rank past Przyjaciel (`rank`, 0 below
     // it and without the module).
-    brotherhoods: brotherhoods.map((brotherhood) => {
-      const points = stored.reputation[brotherhood.id] ?? 0;
-      const standing = brotherhoodStandingOf(points, content());
-      const now = brotherhoodPerks(brotherhood, standing.index, content());
-      const next = standing.next ? brotherhoodPerks(brotherhood, standing.index + 1, content()).filter((perk) => !now.includes(perk)) : [];
-      const reward = rewardView(standingRewardsDue(brotherhood.id, points, stored.rewarded?.[brotherhood.id] ?? 0, content()), female);
-      const named = (one) => one && { ...one, name: standingName(one, female) };
-      return { ...brotherhood, points, standing: { ...named(standing), next: named(standing.next) }, rank: brotherhoodRank(points, content()), perks: { now, next }, reward };
-    }),
-    brotherhoodsPanel: { ...content().settlement.brotherhoodsPanel, $comment: undefined },
+    brotherhoods: brotherhoodRows(stored, female),
+    brotherhoodsPanel: brotherhoodsPanelWords(),
     board: {
       slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus) } : { readyAt: slot.readyAt })),
       weekly: board.weekly?.order && !board.weekly.done ? orderView({ ...board.weekly.order, id: 'weekly' }, stocks, sellBonus) : null,

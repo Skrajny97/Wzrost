@@ -199,7 +199,16 @@ test('every sprite on the list has its file at its size, and every class has its
     // The Osada's places and torch, its residents' busts and its board; the
     // Duch budowniczego at the Kamień węgielny has a bust like theirs.
     settlement: [...data('settlement').places.map((place) => place.id), ...(data('settlement').torches?.length ? ['torch', 'torch-off'] : [])],
-    residents: [...data('settlement').residents.map((resident) => resident.id), ...(data('camp').cornerstone?.spirit ? [data('camp').cornerstone.spirit.art] : [])],
+    // With the Bractwa module's masters (#366).
+    residents: [
+      ...data('settlement').residents.map((resident) => resident.id),
+      ...(data('camp').cornerstone?.spirit ? [data('camp').cornerstone.spirit.art] : []),
+      ...(data('settlement').brotherhoodsModule?.masters ?? []).map((master) => master.id),
+    ],
+    // The Teren Bractw (#366): a seat in each of its five looks (1798 A),
+    // the Krąg Bractw and the Łowisko, on the glade.
+    brotherhoods: (data('settlement').brotherhoodsModule?.glade?.places ?? []).flatMap((place) => (place.brotherhood ? [1, 2, 3, 4, 5].map((look) => `${place.brotherhood}-${look}`) : [place.id])),
+    'brotherhoods-board': data('settlement').brotherhoodsModule?.glade ? ['glade'] : [],
     // The Salon Gier's games on the screen: the wheel and the drum, the
     // ticket and the pointer.
     salon: [data('settlement').casino.show.wheel.art, data('settlement').casino.show.lottery.drum],
@@ -351,6 +360,8 @@ test('every sprite on the list has its file at its size, and every class has its
       ...data('community').sections.map((section) => `community-${section.id}`),
       ...[...data('professions').professions.map((profession) => profession.id), 'avatar'].map((id) => `professions-${id}`),
       ...['fights', 'teams', 'cards', 'table'].map((id) => `arena-${id}`),
+      // The Świat's two squares with the Bractwa module (#366, 1797).
+      ...(data('settlement').brotherhoodsModule?.glade ? ['world-settlement', 'world-brotherhoods'] : []),
     ],
   };
   // The riders drawn in the large box (walk.rider.large in

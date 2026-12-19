@@ -628,6 +628,41 @@ describe('the Bractwa module through the API', () => {
         assert.deepEqual([(await stored()).masters.wiesna.done, (await stored()).masters.wiesna.open.fact, (await stored()).masters.wiesna.open.base], [1, 'potions', 4]);
       });
 
+      test('the Świat: the glade for the page, the Teren Bractw’s dot apart from the Osada’s, the seats’ words', async () => {
+        await start('male');
+        const glade = (await call('GET', '/api/content')).data.brotherhoodsGlade;
+        const character = async () => (await call('GET', '/api/character', { cookie })).data.character;
+        if (!on) {
+          // Without the module the Osada's tab stays as it was.
+          assert.equal(glade, null);
+          const plain = await character();
+          assert.deepEqual(['brotherhoodsWaiting' in plain, 'osadaWaiting' in plain], [false, false]);
+          return;
+        }
+        // Each seat named after its master's, with the master for its chapter.
+        assert.deepEqual(
+          glade.places.map((one) => [one.id, one.name, one.master ?? null]),
+          [
+            ['hunting-ground', 'Łowisko', null],
+            ['hunters', 'Strażnica Łowców', 'jarogniew'],
+            ['merchants', 'Faktoria Kompanii', 'sobieslawa'],
+            ['circle', 'Krąg Bractw', null],
+            ['herbalists', 'Ogród Zielarzy', 'wiesna'],
+            ['smiths', 'Huta Kowali', 'twardosz'],
+          ],
+        );
+        await (await db()).prepare('UPDATE characters SET feats = ?').bind(JSON.stringify({ herbs: 3 })).run();
+        await repute({ herbalists: 0 });
+        const look = await call('GET', '/api/brotherhoods', { cookie });
+        // The seat's words say the chapters give reputation too.
+        assert.match(look.data.brotherhoods.panel.how, /rozdziały opowieści mistrza/);
+        assert.deepEqual([(await character()).brotherhoodsWaiting, (await character()).osadaWaiting], [false, false]);
+        // Wiesna's first trial done: the Teren Bractw's dot, not the Osada's own, and the tab's.
+        await (await db()).prepare('UPDATE characters SET feats = ?').bind(JSON.stringify({ herbs: 23 })).run();
+        const ready = await character();
+        assert.deepEqual([ready.brotherhoodsWaiting, ready.osadaWaiting, ready.settlementWaiting], [true, false, true]);
+      });
+
       test('a trial counts what the character can do: below Górnictwo’s level, hours on explorations', async () => {
         await start('male');
         await (await db()).prepare('UPDATE characters SET level = 20, class_level = 20, settlement = ?').bind(JSON.stringify({ reputation: { smiths: 50 }, masters: { twardosz: { done: 1 } } })).run();

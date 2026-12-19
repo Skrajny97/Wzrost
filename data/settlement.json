@@ -264,6 +264,20 @@
         ]
       }
     ],
+    "glade": {
+      "$comment": "Teren Bractw (#366; 1797, 2243): polana za Rozstajami. places: siedziby czterech Bractw (brotherhood: Bractwo, nazwa siedziby to seat jego mistrza z masters), Krąg Bractw i Łowisko; x i y to środek rysunku na polanie w procentach jej szerokości i wysokości, jak miejsca Osady.",
+      "name": "Teren Bractw",
+      "description": "Polana za Rozstajami. Siedziby czterech Bractw rosną tu razem z Twoim stopniem w każdym z nich.",
+      "how": "Reputację Bractwa dają zlecenia z Tablicy zleceń, handel z jego mieszkańcami i rozdziały opowieści mistrza. Wyższy stopień daje więcej.",
+      "places": [
+        { "id": "hunting-ground", "name": "Łowisko", "description": "Las za Strażnicą Łowców. Zapolujesz tu na stwora, którego trofeum jeszcze nie masz.", "x": 50, "y": 11 },
+        { "id": "hunters", "brotherhood": "hunters", "x": 23, "y": 29 },
+        { "id": "merchants", "brotherhood": "merchants", "x": 76, "y": 29 },
+        { "id": "circle", "name": "Krąg Bractw", "description": "Kamienny krąg pośrodku polany. Leży w nim Księga Bractw z rozdziałami, które już znasz, i spotkaniami z wypraw.", "x": 50, "y": 51 },
+        { "id": "herbalists", "brotherhood": "herbalists", "x": 24, "y": 71 },
+        { "id": "smiths", "brotherhood": "smiths", "x": 75, "y": 71 }
+      ]
+    },
     "achievements": {
       "id": "brotherhoods",
       "name": "Bractwa",

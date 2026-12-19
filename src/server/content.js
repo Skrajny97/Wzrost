@@ -421,6 +421,21 @@ function conquestContent(rules) {
   };
 }
 
+// The Teren Bractw's glade for the page (data/settlement.json
+// brotherhoodsModule.glade): its name and words, and each place on it with
+// its spot; a seat named after its master's (`seat`), with the master and
+// the brotherhood, so the page finds its picture and its chapter.
+function gladeContent({ glade, masters }) {
+  return {
+    name: glade.name,
+    description: glade.description,
+    places: glade.places.map(({ id, brotherhood, name, description, x, y }) => {
+      const one = brotherhood && masters.find((each) => each.brotherhood === brotherhood);
+      return one ? { id, name: one.seat, master: one.id, brotherhood, x, y } : { id, name, description, x, y };
+    }),
+  };
+}
+
 // A place of the Gildia's board as the page has it: its parts without the
 // Wojna where the guild wars are off and without Podbój where CONQUEST is
 // off (1434 A: the Namiot Wojenny's third part), its line naming what it
@@ -625,6 +640,11 @@ export function publicContent() {
     // The places of the Osada's board, for their shortcuts under the Osada
     // in the computer's menu (src/client/layout.js).
     settlementPlaces: (game.settlement?.places ?? []).filter(placeOn).map(({ id, name, soon }) => ({ id, name, ...(soon && { soon: true }) })),
+    // The Teren Bractw's glade (#366; 1797, 2243) where BROTHERHOODS is on:
+    // the Osada's tab becomes the Świat, a board of the Osada and of the
+    // Teren Bractw (src/client/screens/brotherhoods.js). Null elsewhere,
+    // and the Osada's tab stays as it was.
+    brotherhoodsGlade: game.settlement?.brotherhoodsModule?.glade && brotherhoodsOn() ? gladeContent(game.settlement.brotherhoodsModule) : null,
     // The Zaklinaczka's stars (1180 B–1184 A, src/server/ascension.js): how
     // many an item at the Kowadło's highest upgrade takes, what each adds of
     // its base numbers, and the words of her "Gwiazdki" and the item card,

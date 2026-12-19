@@ -10,7 +10,7 @@ import { characterView, loadPlayer, questContext, requirePlayer } from './charac
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
-import { requireOpen, settlementOf } from './settlement.js';
+import { brotherhoodRows, brotherhoodsPanelWords, requireOpen, settlementOf } from './settlement.js';
 
 const featsOf = (row) => JSON.parse(row.feats ?? '{}');
 
@@ -52,9 +52,14 @@ const giftView = (gift) => gift && { id: gift.id, name: gift.name, text: gift.te
 // its title, its scene once it has opened (before, the standing it waits
 // for), its trial and what it has counted (minutes for the hours on
 // explorations), the reputation and the gift it gives, and whether its
-// reward waits. Then the masters' gifts held and the Księga Bractw.
+// reward waits. Then the masters' gifts held and the Księga Bractw. With
+// each master the row of its brotherhood in the Akceptacja Bractw
+// (`standing`: the points, the standing and the next, the rank, the perks
+// now and next and a standing's reward waiting), which moves from the
+// Osada's board to the seats, and the panel's words (`panel`).
 export function brotherhoodsView(player, stored) {
   const female = player.row.appearance === 'female';
+  const rows = brotherhoodRows(stored, female);
   const standings = brotherhoodStandings(content());
   const { chapterReputation } = content().settlement.brotherhoodsModule;
   const byId = Object.fromEntries(content().settlement.brotherhoods.map((one) => [one.id, one]));
@@ -85,8 +90,11 @@ export function brotherhoodsView(player, stored) {
           ready: tale.ready,
         },
         gifts: master.chapters.filter((one) => one.gift && giftsHeld.has(one.gift.id)).map((one) => giftView(one.gift)),
+        standing: rows.find((row) => row.id === master.brotherhood) ?? null,
       };
     }),
+    // The panel's words, with the glade's „how”: the chapters give reputation too.
+    panel: { ...brotherhoodsPanelWords(), ...(content().settlement.brotherhoodsModule.glade?.how && { how: content().settlement.brotherhoodsModule.glade.how }) },
     book: bookOf(stored, content())
       .filter((page) => page.chapters.length > 0)
       .map((page) => ({ master: page.master.id, name: page.master.name, chapters: page.chapters.map((one) => ({ title: one.title, scene: one.story })) })),

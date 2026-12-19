@@ -1,0 +1,394 @@
+// The Świat and the Teren Bractw (#366; DECISIONS.md, „Moduł Bractw: plan
+// przyjęty do budowy”, 1797, 2243), where BROTHERHOODS is on and the page
+// has the glade (state.content.brotherhoodsGlade):
+// - the Osada's tab becomes the Świat, a board of two squares, the Osada
+//   and the Teren Bractw (square-doors.js), as the Walka's;
+// - the Teren Bractw is the glade beyond the Rozstaje with the seats of the
+//   four Bractwa, the Krąg Bractw and the Łowisko, on the pattern of the
+//   Osada's board (screens/settlement.js): a seat grows with the
+//   character's standing in its brotherhood (1798 A), and its gold dot
+//   lights while its master's chapter or the standing's reward waits;
+// - a seat's screen holds its master (the bust, who they are), the chapter
+//   of their tale (its scene, the trial with what it has counted, the
+//   reward and „Odbierz”), the gifts held and the brotherhood's standing
+//   with what it gives (the Akceptacja Bractw, moved here from the Osada's
+//   board, with the standing's reward);
+// - the Krąg Bractw holds the Księga Bractw, the scenes read;
+// - the Łowisko says what it will be (2249 B with the author's change).
+
+import { brotherhoodPlaceArt, gladeGround, residentBust } from '../art.js';
+import { fill, h, icon } from '../dom.js';
+import { formatNumber } from '../format.js';
+import { leaveView, openView } from '../history.js';
+import { t } from '../i18n.js';
+import { desktopLayout, onLayoutChange } from '../layout-mode.js';
+import { dayPart } from '../scenes.js';
+import { squareDoors } from '../square-doors.js';
+import { call, isUnlocked, state } from '../state.js';
+import { pageHeading, systemPanel, toast, withButton } from '../ui.js';
+
+export const WORLD = '#/swiat';
+export const GROUNDS = '#/bractwa';
+const WORLD_KEY = 'swiat'; // the Osada and the Teren Bractw lie one view below the Świat
+const GROUNDS_KEY = 'bractwa'; // a place of the glade lies one view below it
+
+// Whether the Osada's tab is the Świat: the Bractwa module is on.
+export const worldOn = () => Boolean(state.content?.brotherhoodsGlade) && isUnlocked('settlement');
+
+// The glade's ground in its pixels: a place's picture keeps its share of
+// it (128 of 376, a third of the glade's width for a seat).
+const GLADE_UNITS = 376;
+const GLADE_SIZE = { width: 320, height: 352 };
+// The title and words beside the glade on a computer: the gap and their
+// least width, as the Osada's (screens/settlement.js).
+const SIDE_MIN = 220;
+const SIDE_GAP = 20;
+// A seat's look by the standing's index (1798 A): Obcy and Znajomy 1,
+// Stały klient 2, Zaufany 3, Przyjaciel and Brat 4, Mistrz 5.
+const SEAT_LOOKS = [1, 1, 2, 3, 4, 4, 5];
+
+const say = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
+
+// The Świat (1797): the Osada and the Teren Bractw as squares, each with
+// its gold dot while something waits there.
+export function mountWorld(container) {
+  if (!worldOn()) {
+    location.replace('#/osada');
+    return {};
+  }
+  const draw = () => {
+    const glade = state.content.brotherhoodsGlade;
+    const grounds = Boolean(state.character?.brotherhoodsWaiting);
+    const osada = Boolean(state.character?.osadaWaiting);
+    fill(
+      container,
+      pageHeading(t('Świat')),
+      squareDoors(
+        [
+          { id: 'osada', art: 'world-settlement', name: t('Osada'), hash: '#/osada', dot: osada ? t('coś czeka') : null },
+          { id: 'bractwa', art: 'world-brotherhoods', name: glade.name, hash: GROUNDS, dot: grounds ? t('nagroda czeka') : null },
+        ],
+        { label: t('Świat'), guide: 'world', open: (event, hash) => openView(event, hash, WORLD_KEY) },
+      ),
+    );
+  };
+  draw();
+  return { update: draw };
+}
+
+// The Teren Bractw: the glade, or one of its places.
+export function mountGrounds(container, { params = {} } = {}) {
+  if (!worldOn()) {
+    location.replace('#/osada');
+    return {};
+  }
+  const placeId = params.place ?? null;
+  let data = null;
+  let failure = null;
+  let gone = false;
+
+  async function load() {
+    try {
+      const answer = await call('GET', '/api/brotherhoods');
+      if (gone) return;
+      data = answer.brotherhoods;
+      failure = null;
+    } catch (error) {
+      if (gone) return;
+      failure = error;
+    }
+    render();
+  }
+
+  const glade = () => state.content.brotherhoodsGlade;
+  const masterOf = (place) => place.master && data.masters.find((one) => one.id === place.master);
+  // Whether a seat's master has something to hand over: the chapter's
+  // reward or the standing's.
+  const waits = (master) => Boolean(master && (master.chapter?.ready || master.standing?.reward));
+
+  // A place on the glade: its picture at its share of the ground, its name
+  // under it, and the gold dot of a seat whose master waits.
+  function placeLink(place) {
+    const hash = `${GROUNDS}/${place.id}`;
+    const master = masterOf(place);
+    const look = master ? (SEAT_LOOKS[master.standing?.standing.index ?? 0] ?? 1) : 1;
+    const art = brotherhoodPlaceArt(place.id, look);
+    const link = h(
+      'a',
+      {
+        class: 'settlement-place brotherhoods-place',
+        href: hash,
+        style: { left: `${place.x}%`, top: `${place.y}%` },
+        'aria-label': waits(master) ? t('{name}, nagroda czeka', { name: place.name }) : place.name,
+        'data-guide': `bractwa-${place.id}`,
+        onClick: (event) => openView(event, hash, GROUNDS_KEY),
+      },
+      art ? h('span', { class: 'settlement-place-art-box' }, art) : h('span', { class: 'settlement-place-empty' }),
+      h('span', { class: 'settlement-place-label', text: place.name }),
+      waits(master) && h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),
+    );
+    if (art) {
+      const size = () => (link.style.width = `${(art.naturalWidth / GLADE_UNITS) * 100}%`);
+      if (art.complete && art.naturalWidth) size();
+      else art.addEventListener('load', size, { once: true });
+    }
+    return link;
+  }
+
+  // The four brotherhoods' standings in one line under the glade's words,
+  // as the Akceptacja Bractw's folded line on the Osada's board.
+  const standingsLine = () =>
+    h(
+      'p',
+      { class: 'muted brotherhoods-standings-line' },
+      data.masters.map((master) => `${master.brotherhood.name}: ${master.standing?.standing.name ?? master.brotherhood.standing?.name ?? ''}`).join(' · '),
+    );
+
+  // The glade: on a computer its title and words beside it, as the Osada's
+  // board has them, on a phone above it.
+  function gladeView() {
+    const ground = gladeGround();
+    fill(
+      container,
+      h(
+        'div',
+        { class: 'settlement-board-view brotherhoods-view' },
+        h('div', { class: 'settlement-board-side' }, pageHeading(glade().name, glade().description, { back: WORLD }), standingsLine()),
+        h(
+          'div',
+          { class: `settlement-map brotherhoods-map settlement-map--${dayPart()}`, role: 'group', 'aria-label': t('Plansza: {name}', { name: glade().name }) },
+          ground && h('img', { class: 'settlement-map-ground', src: ground, alt: '', decoding: 'async', draggable: 'false' }),
+          glade().places.map(placeLink),
+        ),
+      ),
+    );
+    fitMap();
+  }
+
+  // On a computer the glade fits the screen's height, as the Osada's board
+  // does (fitMap in screens/settlement.js).
+  function fitMap() {
+    const view = container.querySelector('.brotherhoods-view');
+    const map = view?.querySelector('.brotherhoods-map');
+    if (!map) return;
+    if (desktopLayout()) {
+      const page = container.closest('.screen--game');
+      const below = (page ? parseFloat(getComputedStyle(page).paddingBottom) || 0 : 0) + (parseFloat(getComputedStyle(map).marginBottom) || 0);
+      const room = window.innerHeight - (map.getBoundingClientRect().top + window.scrollY) - below;
+      const beside = view.clientWidth - SIDE_GAP - SIDE_MIN;
+      view.style.setProperty('--board-fit', `${Math.floor(Math.min((room * GLADE_SIZE.width) / GLADE_SIZE.height, beside))}px`);
+    }
+  }
+  window.addEventListener('resize', fitMap);
+  const stopLayout = onLayoutChange(fitMap);
+
+  // A place's heading with „Powrót” to the glade.
+  const placeHeading = (title, subtitle) =>
+    h(
+      'div',
+      { class: 'page-heading page-heading--back' },
+      h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: title }), subtitle && h('p', { class: 'page-subtitle', text: subtitle })),
+      h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(GROUNDS, 1, GROUNDS_KEY) }, icon('back', { size: 20 }), t('Powrót')),
+    );
+
+  // A bar of `now` out of `of`, in the gold of the Akceptacja Bractw.
+  const bar = (now, of, label) => {
+    const fillBar = h('div', { class: 'meter-fill' });
+    fillBar.style.width = `${(of > 0 ? Math.max(0, Math.min(1, now / of)) : 1) * 100}%`;
+    return h('div', { class: 'meter resident-relation-meter' }, h('div', { class: 'meter-track', role: 'progressbar', 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': of, 'aria-valuenow': Math.min(now, of) }, fillBar));
+  };
+
+  // The master's card: the bust, who they are, and the brotherhood's
+  // standing with the bar to the next.
+  function masterCard(master) {
+    const row = master.standing;
+    const words = data.panel;
+    const standing = row?.standing;
+    const floor = standing?.points ?? 0;
+    const ceiling = standing?.next?.points ?? floor;
+    const rank = row?.rank > 0 ? `, ${t('ranga {rank}', { rank: row.rank })}` : '';
+    return h(
+      'section',
+      { class: 'card settlement-resident brotherhoods-master' },
+      h(
+        'div',
+        { class: 'settlement-resident-head' },
+        h('span', { class: 'settlement-resident-bust' }, residentBust(master.id)),
+        h('div', {}, h('p', { class: 'settlement-resident-name', text: `${master.name}, ${master.title}` }), h('p', { class: 'muted settlement-resident-story', text: master.description })),
+      ),
+      row &&
+        h(
+          'div',
+          { class: 'resident-relation' },
+          h(
+            'p',
+            { class: 'resident-relation-head' },
+            h('span', { class: 'resident-relation-standing', text: `${row.name}: ${standing.name}${rank}` }),
+            h('span', { class: 'resident-relation-points', text: say(words.points, { points: formatNumber(row.points) }) }),
+          ),
+          bar(row.points - floor, ceiling - floor, t('{name}: reputacja', { name: row.name })),
+          h('p', { class: 'muted resident-relation-next', text: standing.next ? say(words.toNext, { toNext: formatNumber(standing.toNext), next: standing.next.name }) : words.top }),
+        ),
+    );
+  }
+
+  // The chapter of the master's tale (2244–2248): its scene once it has
+  // opened, the trial with what it has counted, the reward and „Odbierz”;
+  // before its standing, the standing it waits for; after the seventh,
+  // the tale told.
+  function chapterCard(master) {
+    const chapter = master.chapter;
+    const head = h('h2', { class: 'section-title', text: t('Opowieść mistrza') });
+    if (!chapter) return h('section', { class: 'card brotherhoods-chapter' }, head, h('p', { class: 'muted', text: t('Opowieść skończona: wszystkie rozdziały są już w Księdze Bractw.') }));
+    const number = h('p', { class: 'brotherhoods-chapter-number', text: t('Rozdział {index} z {count}', { index: chapter.index + 1, count: master.chapters }) });
+    if (!chapter.scene)
+      return h(
+        'section',
+        { class: 'card brotherhoods-chapter' },
+        head,
+        number,
+        h('p', { class: 'brotherhoods-chapter-title', text: chapter.title }),
+        h('p', { class: 'muted', text: t('Ten rozdział otworzy się na stopniu {standing}.', { standing: chapter.standing?.name ?? '' }) }),
+      );
+    const trial = chapter.trial;
+    const count = trial ? (trial.minutes ? Math.round(trial.count / 60) : trial.count) : 0;
+    const progress = trial ? (trial.minutes ? Math.floor(Math.min(trial.progress, trial.count) / 60) : Math.min(trial.progress, trial.count)) : 0;
+    const reward = [t('+{points} pkt reputacji', { points: formatNumber(chapter.reputation) }), chapter.gift && t('dar: {name}', { name: chapter.gift.name })].filter(Boolean).join(', ');
+    return h(
+      'section',
+      { class: `card brotherhoods-chapter${chapter.ready ? ' brotherhoods-chapter--ready' : ''}` },
+      head,
+      number,
+      h('p', { class: 'brotherhoods-chapter-title', text: chapter.title }),
+      h('blockquote', { class: 'brotherhoods-scene', text: chapter.scene }),
+      trial &&
+        h(
+          'div',
+          { class: 'brotherhoods-trial' },
+          h('p', { class: 'brotherhoods-trial-head' }, h('span', { class: 'brotherhoods-trial-label', text: t('Próba') }), h('span', { class: 'resident-relation-points', text: `${formatNumber(progress)} / ${formatNumber(count)}` })),
+          h('p', { class: 'brotherhoods-trial-text', text: trial.text }),
+          bar(progress, count, t('Próba: {text}', { text: trial.text })),
+        ),
+      h('p', { class: 'brotherhoods-reward' }, h('span', { class: 'muted', text: t('Nagroda:') }), ` ${reward}`),
+      chapter.gift && h('p', { class: 'muted brotherhoods-gift-text', text: chapter.gift.text }),
+      chapter.ready
+        ? h('button', {
+            type: 'button',
+            class: 'button button--world',
+            text: t('Odbierz'),
+            onClick: (event) =>
+              withButton(event.currentTarget, async () => {
+                const answer = await call('POST', '/api/brotherhoods/chapter', { master: master.id });
+                toast(t('{title}: +{points} pkt reputacji ({brotherhood}).', { title: answer.claimed.title, points: formatNumber(answer.claimed.reputation), brotherhood: answer.claimed.brotherhood }));
+                if (answer.character) state.character = answer.character;
+                await load();
+              }),
+          })
+        : h('p', { class: 'muted brotherhoods-trial-note', text: t('Próba liczy się sama z tego, co robisz w grze. Gdy będzie gotowa, przy siedzibie zaświeci kropka.') }),
+    );
+  }
+
+  // The brotherhood's standing: its reward waiting, what the standing gives
+  // and what the next adds, as in the Akceptacja Bractw.
+  function standingCard(master) {
+    const row = master.standing;
+    if (!row) return null;
+    const words = data.panel;
+    const list = (label, perks, muted) =>
+      perks.length > 0 &&
+      h('div', { class: `settlement-standing-perks${muted ? ' settlement-standing-perks--next' : ''}` }, h('p', { class: 'settlement-standing-label', text: label }), h('ul', {}, perks.map((perk) => h('li', { text: perk }))));
+    const goodsText = (goods) => goods.map((good) => `${good.name} ×${formatNumber(good.count)}`).join(', ');
+    return h(
+      'section',
+      { class: 'card brotherhoods-standing' },
+      h('h2', { class: 'section-title', text: t('Stopień: {standing}', { standing: row.standing.name }) }),
+      row.reward &&
+        h(
+          'div',
+          { class: 'settlement-standing-reward' },
+          h('p', { class: 'settlement-standing-label', text: say(words.reward, { standings: row.reward.standings.join(', ') }) }),
+          h('ul', {}, row.reward.goods.map((good) => h('li', { text: `${good.name} ×${formatNumber(good.count)}` }))),
+          h('button', {
+            type: 'button',
+            class: 'button button--world',
+            text: words.claim,
+            onClick: (event) =>
+              withButton(event.currentTarget, async () => {
+                const answer = await call('POST', '/api/settlement/brotherhoods/reward', { brotherhood: row.id });
+                toast(say(words.claimed, { list: goodsText(answer.reward.goods) }));
+                if (answer.character) state.character = answer.character;
+                await load();
+              }),
+          }),
+        ),
+      list(words.now, row.perks.now, false),
+      row.standing.next && list(say(words.next, { next: row.standing.next.name }), row.perks.next, true),
+      h('p', { class: 'muted settlement-standings-how', text: words.how }),
+    );
+  }
+
+  // The master's gifts held (1812), each with what it does.
+  const giftsCard = (master) =>
+    master.gifts.length > 0 &&
+    h(
+      'section',
+      { class: 'card brotherhoods-gifts' },
+      h('h2', { class: 'section-title', text: t('Dary mistrza') }),
+      h('ul', { class: 'brotherhoods-gift-list' }, master.gifts.map((gift) => h('li', {}, h('strong', { text: gift.name }), h('span', { class: 'muted', text: ` ${gift.text}` })))),
+    );
+
+  function seatView(place, master) {
+    fill(container, placeHeading(place.name, master.brotherhood.name), masterCard(master), chapterCard(master), giftsCard(master), standingCard(master));
+  }
+
+  // The Krąg Bractw: the Księga Bractw, each master's chapters read.
+  function circleView(place) {
+    const pages = data.book;
+    fill(
+      container,
+      placeHeading(place.name, place.description),
+      pages.length === 0
+        ? systemPanel(t('Księga Bractw jest jeszcze pusta. Zapisze się w niej każdy rozdział, który usłyszysz od mistrzów.'))
+        : pages.map((page) =>
+            h(
+              'section',
+              { class: 'card brotherhoods-book-page' },
+              h('h2', { class: 'section-title', text: page.name }),
+              h(
+                'ol',
+                { class: 'brotherhoods-book-list' },
+                page.chapters.map((chapter) => h('li', {}, h('p', { class: 'brotherhoods-chapter-title', text: chapter.title }), h('p', { class: 'muted brotherhoods-book-scene', text: chapter.scene }))),
+              ),
+            ),
+          ),
+    );
+  }
+
+  // The Łowisko (2249 B with the author's change): what it will be.
+  function huntingGroundView(place) {
+    fill(container, placeHeading(place.name, place.description), systemPanel(t('Łowisko jeszcze się szykuje. Wkrótce wybierzesz tu stwora z Bestiariusza, którego trofeum jeszcze nie masz, i ruszysz na godzinne łowy.')));
+  }
+
+  function render() {
+    if (failure) return fill(container, pageHeading(glade().name, null, { back: WORLD }), systemPanel(failure.message));
+    if (!data) return fill(container, pageHeading(glade().name, null, { back: WORLD }), h('p', { class: 'muted', text: t('Wczytywanie…') }));
+    const place = placeId && glade().places.find((one) => one.id === placeId);
+    if (placeId && !place) return location.replace(GROUNDS);
+    if (!place) return gladeView();
+    const master = masterOf(place);
+    if (master) return seatView(place, master);
+    if (place.id === 'circle') return circleView(place);
+    return huntingGroundView(place);
+  }
+
+  render();
+  load();
+  return {
+    update: render,
+    unmount() {
+      gone = true;
+      window.removeEventListener('resize', fitMap);
+      stopLayout();
+    },
+  };
+}

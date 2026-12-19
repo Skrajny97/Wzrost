@@ -850,6 +850,7 @@
     "src/client/screens/shop-points.js",
     "src/client/screens/trade.js",
     "src/client/screens/settlement.js",
+    "src/client/screens/brotherhoods.js",
     "src/client/screens/market.js",
     "src/client/tannery.js",
     "src/client/resident-gifts.js",

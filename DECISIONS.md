@@ -3471,6 +3471,13 @@ Szczegóły, których plan (2243–2250) nie rozstrzygał, rozstrzygam najprosts
     - Rodzina, którą Sala już liczyła („family:<id>” w odkryciach postaci), daje po włączeniu modułu trofea wszystkich swoich stworów, więc nikt nie traci premii. Rodzina poznana w całości dopiero z modułem trofeów nie daje: te zdobywa się w walkach.
     - Ściany trofeów (1872, odrzucona) nie ma ani w Sali trofeów, ani w danych (bez `families` w `data/trophies.json`).
     - Testy: `test/trophies.test.js`, `test/trophies-api.test.js` (z modułem i bez niego) i `test/fortress.test.js`.
+16. **Świat i Teren Bractw na ekranie (makiety 2623–2629, czekają na ocenę).** Z modułem zakładka Osady staje się Światem (`#/swiat`) z dwoma kafelkami, Osadą i Terenem Bractw (`#/bractwa`), a na komputerze oba są też w menu po lewej, pod Światem. Bez modułu zakładka Osady jest taka jak dotąd (`brotherhoodsGlade` w treści gry jest wtedy `null`).
+    - Polana leży w danych (`brotherhoodsModule.glade`): siedziba wskazuje Bractwo (`brotherhood`), a nazwę bierze z `seat` jego mistrza. Wygląd siedziby idzie za stopniem: Obcy i Znajomy 1, Stały klient 2, Zaufany 3, Przyjaciel i Brat 4, Mistrz 5 (1798 A); dopóki nie ma rysunku wyższego wyglądu, zostaje najwyższy narysowany.
+    - Ekran siedziby ma mistrza z popiersiem i stopniem, rozdział opowieści z Próbą i „Odbierz”, dary i stopień w Bractwie z nagrodą do odebrania. Akceptacja Bractw schodzi z planszy Osady do siedzib, a jej zdanie o tym, skąd reputacja, dostaje na Terenie Bractw dopisek o rozdziałach opowieści (`glade.how`).
+    - Kropki: serwer podaje osobno, co czeka na Terenie Bractw (`brotherhoodsWaiting`: nagroda za stopień albo gotowa Próba), i co w samej Osadzie (`osadaWaiting`). Kropka zakładki świeci, gdy czeka cokolwiek.
+    - Na komputerze polana wypełnia wysokość ekranu (ekran do 1120 px), a „Powrót” stoi nad tytułem w kolumnie obok planszy, tak samo w Osadzie pod Światem. Na telefonach węższych niż 360 px nazwy siedzib mają mniejszą czcionkę, żeby się nie stykały.
+    - Krąg Bractw pokazuje Księgę Bractw, a Łowisko na razie tylko zapowiedź: wybór stwora i łowy (2249 B) przyjdą w następnym kroku.
+    - Test: `test/brotherhoods-module.test.js` („the Świat…”, z modułem i bez niego).
 
 ## Końcowy przegląd zmian z 17–18.12 (#370, 19.12.2026, od 0.8.22)
 

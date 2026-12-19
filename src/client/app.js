@@ -53,6 +53,7 @@ import { renderSelect } from './screens/select.js';
 import { mountJournal } from './screens/journal.js';
 import { mountTutorials } from './screens/tutorials.js';
 import { mountSettlement } from './screens/settlement.js';
+import { mountGrounds, mountWorld, worldOn } from './screens/brotherhoods.js';
 import { mountLabyrinthBoard } from './labyrinth.js';
 import { mountCandidatePage, mountCompanionPage } from './companion-page.js';
 import { mountShop } from './screens/shop.js';
@@ -133,9 +134,15 @@ const ROUTES = [
     pattern: /^#\/osada(?:\/(?<place>[a-z0-9-]+)(?:\/(?<tab>[a-z]+)(?:\/(?<sub>[a-z]+))?)?)?$/,
     nav: 'main',
     tab: 'osada',
-    part: ({ place }) => place,
+    // With the Bractwa module the menu's shortcut is the Osada as a whole.
+    part: ({ place }) => (worldOn() ? 'osada' : place),
     mount: mountSettlement,
   },
+  // The Świat where the Bractwa module is on (#366, 1797): the Osada and
+  // the Teren Bractw as squares; and the Teren Bractw, its glade or one of
+  // its places (screens/brotherhoods.js). Elsewhere they lead to the Osada.
+  { pattern: /^#\/swiat$/, nav: 'main', tab: 'osada', part: () => null, mount: mountWorld },
+  { pattern: /^#\/bractwa(?:\/(?<place>[a-z0-9-]+))?$/, nav: 'main', tab: 'osada', part: () => 'bractwa', mount: mountGrounds },
   // The Labirynt's board over the whole page (labyrinth.js), from its
   // entrance in the Sala prób; a report opened from it comes back to it.
   { pattern: /^#\/labirynt$/, nav: 'main', tab: 'osada', part: () => 'trial-hall', music: 'labyrinth', mount: mountLabyrinthBoard },

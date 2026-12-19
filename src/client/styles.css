@@ -16721,6 +16721,125 @@ button.farm-plot {
   padding: 10px 12px;
 }
 
+/* The Teren Bractw (#366, screens/brotherhoods.js): the glade on the
+   pattern of the Osada's board, in its own shape. */
+.brotherhoods-map {
+  aspect-ratio: 320 / 352;
+}
+
+/* The glade is nearly square: on a computer its screen is wider, so that
+   it fills the screen's height as the Osada's tall board does. */
+:root[data-layout='desktop'] .screen--game:has(.brotherhoods-view) {
+  max-width: 1120px;
+}
+
+:root[data-layout='desktop'] .settlement-board-view.brotherhoods-view {
+  grid-template-columns: min(860px, max(288px, var(--board-fit, 860px))) minmax(0, 1fr);
+}
+
+/* On the narrowest phones the names of the seats side by side stay apart. */
+@media (max-width: 359px) {
+  .brotherhoods-map .settlement-place-label {
+    padding: 2px 5px;
+    font-size: 11px;
+  }
+}
+
+.brotherhoods-standings-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* A master's chapter: its number and title, the scene as the master tells
+   it, the trial with its bar, the reward and „Odbierz”. */
+.brotherhoods-chapter {
+  display: grid;
+  gap: 8px;
+}
+
+.brotherhoods-chapter .section-title,
+.brotherhoods-standing .section-title,
+.brotherhoods-gifts .section-title,
+.brotherhoods-book-page .section-title {
+  margin: 0;
+}
+
+.brotherhoods-chapter--ready {
+  border-color: var(--gold);
+}
+
+.brotherhoods-chapter-number,
+.brotherhoods-trial-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.brotherhoods-trial-label {
+  color: var(--gold);
+}
+
+.brotherhoods-chapter-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.brotherhoods-scene {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--gold);
+  background: rgba(13, 17, 11, 0.45);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.brotherhoods-trial {
+  display: grid;
+  gap: 4px;
+}
+
+.brotherhoods-trial-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+  margin: 0;
+}
+
+.brotherhoods-trial-text,
+.brotherhoods-reward,
+.brotherhoods-gift-text,
+.brotherhoods-trial-note {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.brotherhoods-standing,
+.brotherhoods-gifts,
+.brotherhoods-book-page {
+  display: grid;
+  gap: 8px;
+}
+
+.brotherhoods-gift-list,
+.brotherhoods-book-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.brotherhoods-book-scene {
+  margin: 2px 0 0;
+  font-style: italic;
+  line-height: 1.4;
+}
+
 /* The board's page: its title, the Akceptacja Bractw and the board, 16 apart
    as the page's own parts are (.screen-body); on a computer side by side. */
 .settlement-board-view,
@@ -24411,6 +24530,13 @@ button.tcard-slot {
   grid-column: 2;
   grid-row: 1;
   min-width: 0;
+}
+
+/* The column beside the board is narrow: „Powrót” (to the Świat, with the
+   Bractwa module) stands over the title, which keeps the column's width. */
+:root[data-layout='desktop'] .settlement-board-side .page-heading--back {
+  flex-direction: column-reverse;
+  align-items: flex-start;
 }
 
 /* On a computer the camp's resources stand in the top bar (505 A), so the
