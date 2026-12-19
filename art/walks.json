@@ -1674,6 +1674,11 @@
       "start": "art/references/walks/start/companion-warrior-male-world-shield.png",
       "pose": 2,
       "description": "a very big burly warrior for hire, long blond beard in two braids, ornate pale golden plate armour, long green cloak, nothing behind his head and nothing around him: no ring, no halo and no sparks, the face bare and his shaved head bare, dark boots, no shield and no hammer, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
+    },
+    "companion-archer-male-perun-chosen": {
+      "start": "art/references/walks/start/companion-archer-male-perun-chosen.png",
+      "pose": 2,
+      "description": "a man archer for hire, short dark brown hair, silver crown-like circlet with a glowing blue gem, polished silver breastplate with a golden thunder emblem, round silver pauldrons with gold studs, long royal blue coat with gold trim and lightning embroidery, quiver of arrows on the back, dark boots, the bow slung across his back beside the quiver with its string across the chest, the whole bow behind the body and above the waist, no bow in front of the body and none in the hands, everything on the shoulders and the back moving together with the arms, the body in strict profile in every frame, walking with both arms swinging naturally at the sides, the hands empty and loosely closed, holding nothing"
     }
   }
 }
