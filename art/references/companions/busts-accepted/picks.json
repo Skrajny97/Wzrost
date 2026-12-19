@@ -713,5 +713,20 @@
   "stage": 5,
   "source": "companion-shadow-female-dark-king-20261219T0938-1932228077-3.png",
   "accepted": "2737, version 2 (19.12.2026)"
+ },
+ "cleric-male-seer": {
+  "stage": 4,
+  "source": "companion-cleric-male-seer-20261219T1159-268966626-1.png",
+  "accepted": "2809, version 1 (19.12.2026)"
+ },
+ "warrior-female-horde-slayer": {
+  "stage": 3,
+  "source": "companion-warrior-female-horde-slayer-20261219T1159-357055591-2.png",
+  "accepted": "2810, version 2 (19.12.2026)"
+ },
+ "archer-female-celestial-archer": {
+  "stage": 4,
+  "source": "companion-archer-female-celestial-archer-20261219T1159-196620782-1.png",
+  "accepted": "2811, version 1 (19.12.2026)"
  }
 }

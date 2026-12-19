@@ -728,5 +728,47 @@
   "draft": "rider6-companion-shadow-female-dark-king-20261219T1016-1894518518",
   "draftVersion": 0,
   "accepted": "2782, version 1 (19.12.2026)"
+ },
+ "cleric-male-seraph": {
+  "stage": 5,
+  "draft": "rider6-companion-cleric-male-seraph-20261219T1201-789987030",
+  "draftVersion": 2,
+  "accepted": "2812, version 2 (19.12.2026)"
+ },
+ "warrior-female-colossus": {
+  "stage": 3,
+  "draft": "rider6-companion-warrior-female-colossus-20261219T1201-296474493",
+  "draftVersion": 3,
+  "accepted": "2813, version 2 (19.12.2026)"
+ },
+ "archer-female-perun-chosen": {
+  "stage": 3,
+  "draft": "rider6-companion-archer-female-perun-chosen-20261219T1201-262254756",
+  "draftVersion": 2,
+  "accepted": "2814, version 2 (19.12.2026)"
+ },
+ "archer-female-beast-lord": {
+  "stage": 4,
+  "draft": "rider6-companion-archer-female-beast-lord-20261219T1201-558935643",
+  "draftVersion": 1,
+  "accepted": "2815, version 2 (19.12.2026)"
+ },
+ "shadow-female-dark-prince": {
+  "stage": 4,
+  "draft": "rider6-companion-shadow-female-dark-prince-20261219T1201-338591769",
+  "draftVersion": 3,
+  "accepted": "2817, version 2 (19.12.2026)"
+ },
+ "warrior-female-gods-champion": {
+  "stage": 5,
+  "draft": "rider6-companion-warrior-female-gods-champion-20261219T1201-1465223102",
+  "draftVersion": 2,
+  "accepted": "2818, version 2 (19.12.2026)"
+ },
+ "cleric-female-heaven-sword": {
+  "stage": 5,
+  "draft": "rider6-companion-cleric-female-heaven-sword-20261219T1201-762109467",
+  "draftVersion": 0,
+  "accepted": "2819, version 1 (19.12.2026)"
  }
 }
