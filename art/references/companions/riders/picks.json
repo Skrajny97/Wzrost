@@ -742,7 +742,8 @@
   "stage": 5,
   "draft": "rider6-companion-cleric-male-seraph-20261219T1201-789987030",
   "draftVersion": 2,
-  "accepted": "2812, version 2 (19.12.2026)"
+  "accepted": "2812, version 2 (19.12.2026)",
+  "edited": "the thin golden halo removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "warrior-female-colossus": {
   "stage": 3,
@@ -766,7 +767,8 @@
   "stage": 4,
   "draft": "rider6-companion-shadow-female-dark-prince-20261219T1201-338591769",
   "draftVersion": 3,
-  "accepted": "2817, version 2 (19.12.2026)"
+  "accepted": "2817, version 2 (19.12.2026)",
+  "edited": "the purple smoke under the cape removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "warrior-female-gods-champion": {
   "stage": 5,
@@ -778,7 +780,8 @@
   "stage": 5,
   "draft": "rider6-companion-cleric-female-heaven-sword-20261219T1201-762109467",
   "draftVersion": 0,
-  "accepted": "2819, version 1 (19.12.2026)"
+  "accepted": "2819, version 1 (19.12.2026)",
+  "edited": "the pale blue flame aura removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "mage-female-frost-monarch": {
   "stage": 3,
@@ -790,13 +793,15 @@
   "stage": 3,
   "draft": "rider6-companion-cleric-female-prophet-20261219T1235-1110460820",
   "draftVersion": 0,
-  "accepted": "2826, version 1 (19.12.2026)"
+  "accepted": "2826, version 1 (19.12.2026)",
+  "edited": "the golden sun disc behind the head removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "mage-female-frost-god": {
   "stage": 4,
   "draft": "rider6-companion-mage-female-frost-god-20261219T1235-1975581556",
   "draftVersion": 0,
-  "accepted": "2827, version 1 (19.12.2026)"
+  "accepted": "2827, version 1 (19.12.2026)",
+  "edited": "the floating ice shards and snowflakes removed by hand from the accepted rider (the author's notes to the walks 2839-2855, 19.12.2026)"
  },
  "cleric-female-seer": {
   "stage": 4,
