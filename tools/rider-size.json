@@ -42,6 +42,7 @@
   "companion-archer-female",
   "companion-archer-male",
   "companion-cleric-female",
+  "companion-cleric-male",
   "companion-mage-female",
   "companion-mage-male",
   "companion-shadow-female",
@@ -204,10 +205,6 @@
   "world-shield-male"
  ],
  "looks": {
-  "companion-cleric-male": [
-   27,
-   96
-  ],
   "dark-king-male": [
    30,
    96
