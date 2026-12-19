@@ -16840,6 +16840,93 @@ button.farm-plot {
   line-height: 1.4;
 }
 
+/* The Kontrakty Kupców on the Kompania's seat (#366, 2250): the four
+   contracts, each with its state on the right, the ones held edged in gold,
+   the others muted with the standing that opens them; then the tabs of the
+   held ones that trade, as the Garbarnia's. */
+.brotherhoods-contracts {
+  display: grid;
+  gap: 10px;
+}
+
+.brotherhoods-contracts .section-title,
+.brotherhoods-contracts > p {
+  margin: 0;
+}
+
+.contracts-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contracts-item {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(232, 220, 190, 0.14);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.35);
+}
+
+.contracts-item--open {
+  border-color: var(--gold);
+}
+
+/* On a computer the four contracts stand two by two. */
+:root[data-layout='desktop'] .contracts-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.contracts-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+  margin: 0;
+}
+
+.contracts-item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contracts-item-state {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.contracts-item--open .contracts-item-state {
+  color: var(--gold);
+}
+
+.contracts-item-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.contracts-trade {
+  min-width: 0;
+}
+
+.contracts-trade > p {
+  margin: 0;
+}
+
+/* On the narrowest phones the third tab goes under the others instead of
+   hiding past the card's edge. */
+.contracts-trade .chat-tabs {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
 /* The Łowisko (#366, 2249 B): its picture beside how the hunt goes, then the
    creatures by the places of their hunts as the Bestiariusz's rows (.danger-
    row), each a button with the trophy beside it; a tap opens the hunt's

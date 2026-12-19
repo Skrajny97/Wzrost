@@ -16,7 +16,9 @@
 // - the Krąg Bractw holds the Księga Bractw, the scenes read;
 // - the Łowisko lists the creatures met whose trophies the character
 //   lacks, by the places of their hunts, and sets out on the hunt for one
-//   (2249 B with the author's change; hunting-ground.js in the engine).
+//   (2249 B with the author's change; hunting-ground.js in the engine);
+// - the Kompania Kupców' seat holds the Kontrakty Kupców after the
+//   master's chapter (2250, merchant-contracts.js).
 
 import { brotherhoodPlaceArt, gladeGround, monsterSprite, residentBust, trophySprite } from '../art.js';
 import { fill, h, icon } from '../dom.js';
@@ -25,6 +27,7 @@ import { leaveView, openView } from '../history.js';
 import { supplyPickers } from '../hunt-supplies.js';
 import { t } from '../i18n.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
+import { contractsCard } from '../merchant-contracts.js';
 import { dayPart } from '../scenes.js';
 import { squareDoors } from '../square-doors.js';
 import { call, isUnlocked, state } from '../state.js';
@@ -51,6 +54,8 @@ const SIDE_GAP = 20;
 const SEAT_LOOKS = [1, 1, 2, 3, 4, 4, 5];
 // The glade's place of the Łowisko (data/settlement.json).
 const HUNTING_GROUND = 'hunting-ground';
+// The Kompania Kupców: its seat's place on the glade and the brotherhood.
+const MERCHANTS = 'merchants';
 
 const say = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 
@@ -92,18 +97,24 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
   // The Łowisko's hunt and creatures (/api/brotherhoods/hunting-ground),
   // on its screen alone.
   let ground = null;
+  // The Kontrakty Kupców (/api/brotherhoods/contracts) and their tab open,
+  // on the Kompania's seat alone.
+  let contracts = null;
+  let contractsTab = null;
   let failure = null;
   let gone = false;
 
   async function load() {
     try {
-      const [answer, hunting] = await Promise.all([
+      const [answer, hunting, merchants] = await Promise.all([
         call('GET', '/api/brotherhoods'),
         placeId === HUNTING_GROUND ? call('GET', '/api/brotherhoods/hunting-ground') : null,
+        placeId === MERCHANTS ? call('GET', '/api/brotherhoods/contracts') : null,
       ]);
       if (gone) return;
       data = answer.brotherhoods;
       ground = hunting?.huntingGround ?? null;
+      contracts = merchants?.contracts ?? null;
       failure = null;
     } catch (error) {
       if (gone) return;
@@ -349,8 +360,25 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
       h('ul', { class: 'brotherhoods-gift-list' }, master.gifts.map((gift) => h('li', {}, h('strong', { text: gift.name }), h('span', { class: 'muted', text: ` ${gift.text}` })))),
     );
 
+  // The Kontrakty Kupców on the Kompania's seat: a trade's answer brings
+  // them anew (and the character, which call() takes).
+  const contractsPart = (master) =>
+    master.brotherhood.id === MERCHANTS &&
+    contracts &&
+    contractsCard(contracts, {
+      tab: contractsTab,
+      pick: (id) => {
+        contractsTab = id;
+        render();
+      },
+      apply: (answer) => {
+        if (answer.contracts) contracts = answer.contracts;
+        if (!gone) render();
+      },
+    });
+
   function seatView(place, master) {
-    fill(container, placeHeading(place.name, master.brotherhood.name), masterCard(master), chapterCard(master), giftsCard(master), standingCard(master));
+    fill(container, placeHeading(place.name, master.brotherhood.name), masterCard(master), chapterCard(master), contractsPart(master), giftsCard(master), standingCard(master));
   }
 
   // The Krąg Bractw: the Księga Bractw, each master's chapters read.

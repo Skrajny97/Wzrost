@@ -81,8 +81,10 @@ export function shopTiles(shop, goods, { key, art, color = () => null, price = (
 // `most` with `quick` for the most (or "Kup wszystkie" with `all`, the
 // whole of `most` at once) and "Kup za" with the gold the count takes at
 // `price` a piece; `buy(count)` makes the purchase. With `most` under one,
-// `why` in place of the slider.
-export function buyPanel(shop, { art, color = null, name, meta = [], facts = [], left = null, most, price, all = null, quick = t('najwięcej'), count: countLabel = t('Ile sztuk'), why, buy }) {
+// `why` in place of the slider. `action(count)` names the button in place
+// of "Kup za", where the panel sells or exchanges (the Kontrakty Kupców,
+// merchant-contracts.js).
+export function buyPanel(shop, { art, color = null, name, meta = [], facts = [], left = null, most, price, all = null, quick = t('najwięcej'), count: countLabel = t('Ile sztuk'), why, buy, action = null }) {
   const tint = color ? { '--rarity': color } : {};
   const head = h(
     'div',
@@ -100,7 +102,7 @@ export function buyPanel(shop, { art, color = null, name, meta = [], facts = [],
     count = Math.min(most, Math.max(1, next));
     if (chosen) chosen.count = count;
     pieces.show(count);
-    go.textContent = t('Kup za {gold} zł', { gold: formatNumber(count * price) });
+    go.textContent = action ? action(count) : t('Kup za {gold} zł', { gold: formatNumber(count * price) });
   }
   set(chosen?.count ?? 1);
   const everything =
