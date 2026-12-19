@@ -3593,6 +3593,14 @@ Gracz (poz. 248) napisał na czacie, że to dziwne, że część profesji da si�
 3. **Bez zmian:** Rzemiosło nie ma limitu czasu (tylko materiały), zlecenie Jubilerstwa trwa najwyżej 48 godzin (autor, 1.12.2026), a Kultywacja zostaje przy 8 godzinach, bo to nie profesja.
 4. **Testy:** `test/brewing.test.js`, `test/cooking.test.js`.
 
+## Stwory bez otoczenia (2802–2808, #507, 19.12.2026, od 0.8.27)
+
+Po Ogniku (2688) przejrzałem obrazki pozostałych stworów. Siedem miało pod sobą albo wokół siebie kamienie, gałęzie albo kawałek ziemi. PixelLab narysował je od nowa, same, bez otoczenia (polecenia w bloku `monsters` w `art/prompts.json`), a autor wybrał wersje na stronie ocen.
+
+1. **Przyjęte:** Dzik (2802, wersja 1), Popielica (2803, 1), Chochlik (2804, 2), Świstak (2805, 2), Słowik Rozbójnik (2806, 2), Puszczyk (2807, 1) i Topik (2808, 1).
+2. **Kierunek.** Przyjęte wersje Dzika i Popielicy patrzyły w lewo, więc są odbite w poziomie i stoją w grze jak dotąd, przodem w prawo.
+3. **Pliki:** `src/client/art/monsters/` (boar, dormouse, imp, marmot, nightingale-robber, owl, water-spider), 48 × 48 jak dotąd. Szkice na gałęzi `art-drafts` w `art/drafts/monsters/`: `boar-20261219T1153-954321521-0.png`, `dormouse-20261219T1153-324656768-0.png`, `imp-20261219T1153-735295953-0.png`, `marmot-20261219T1153-705679945-0.png`, `nightingale-robber-20261219T1153-1479162551-0.png`, `owl-20261219T1153-1375994128-0.png`, `water-spider-20261219T1153-1148765380-0.png`.
+
 ## Wymiana jak Plecak (#417, 2296–2297, 18.12.2026, od 0.8.20)
 
 Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę między postaciami zrobić”. Makiety na stronie ocen (2296–2297).
