@@ -1,0 +1,19 @@
+{
+  "id": "smiths-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, a single isolated object on a plain background, standing directly on bare ground with no ground tile, base or platform under it, part of a slavic forest smiths' brotherhood, their forge grown a little: a small timber smithy with a thatched roof and one open side, a stone chimney with a little smoke, a stone hearth with glowing orange coals and a leather bellows, an iron anvil on a stump, a wooden quenching barrel, a rack of hammers and tongs, a few horseshoes and a sword blade on a bench",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/brotherhoods/smiths-1.png",
+      "usage": "the same place as in this picture a little later, grown bigger and better kept: the same style, colours, angle and size of the details; keep what is here and build on it"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08067340419027541
+  },
+  "images": 4
+}
