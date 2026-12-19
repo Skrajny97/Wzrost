@@ -22,13 +22,14 @@
 // wild's own prize, the highest. A winning line takes its creature's
 // `pays` times the stake per line, and all of a spin's winning lines add
 // up. On average a line gives back less than it takes (banditReturn: about
-// 88 gold of every 100 since #470, the author, 18.12.2026: „jednoręki
-// bandyta jednak za mało oddaje, powinno być z 0,88 z każdej sztuki
-// złota”; 77 from 0.7.98) and wins about once in 24 spins
-// (banditHitChance; 1863, the author: „Troszkę słabiej jeszcze niech
-// wygrywa”, and #441 on 17.12.2026: „musi mniej dawać, bo się za często
-// wygrywa”, so since 0.7.98 each reel has 40 places and one Żmij, no
-// longer 36 and two).
+// 94 gold of every 100 since 0.8.29, #522, the author, 19.12.2026: „Niech
+// jednoręki bandyta oddaje 0,94 ze złotówki i niech ten wzrost wynika z
+// szansy na trafienie - nie możliwych nagród”; 88 from #470, 77 from
+// 0.7.98) and wins about once in 22 spins (banditHitChance). The prizes
+// stay those of #470; the higher return comes from the reels alone: since
+// 0.8.29 each has 33 places and one Żmij (40 from 0.7.98, after 1863, the
+// author: „Troszkę słabiej jeszcze niech wygrywa”, and #441 on 17.12.2026:
+// „musi mniej dawać, bo się za często wygrywa”; 36 and two Żmije before).
 
 import { exploringHourGold } from './pvp-arena.js';
 import { createRng } from './rng.js';
@@ -171,7 +172,7 @@ export function banditChances(content) {
   }));
 }
 
-// The chance that a line wins anything (about 4%).
+// The chance that a line wins anything (about 4.5%).
 /**
  * @param {Content} content
  * @returns {number}
@@ -179,7 +180,7 @@ export function banditChances(content) {
 export const banditHitChance = (content) => banditChances(content).reduce((sum, one) => sum + one.chance, 0);
 
 // What a line gives back on average for each gold staked on it: below 1, so
-// the bandit takes more than it gives (about 0.77).
+// the bandit takes more than it gives (about 0.94).
 /**
  * @param {Content} content
  * @returns {number}

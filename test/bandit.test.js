@@ -29,7 +29,7 @@ import { content } from './helpers/content.js';
 const { bandit } = content.settlement.casino;
 
 describe('the Jednoręki bandyta in the engine', () => {
-  test('seven creatures from the cheapest, Żmij the wild with the top prize, on three strips of 40 with each creature as often on each', () => {
+  test('seven creatures from the cheapest, Żmij the wild with the top prize, on three strips of 33 with each creature as often on each', () => {
     const symbols = banditSymbols(content);
     assert.deepEqual(
       symbols.map((one) => [one.monster, one.pays]),
@@ -51,20 +51,22 @@ describe('the Jednoręki bandyta in the engine', () => {
     const counts = (strip) => Object.fromEntries(symbols.map((one) => [one.monster, strip.filter((picture) => picture === one.monster).length]));
     assert.equal(bandit.reels.length, 3);
     // The cheaper a creature, the more often it comes; one Żmij a reel
-    // since 0.7.98 (#441).
-    assert.deepEqual(counts(bandit.reels[0]), { 'giant-rat': 8, fox: 7, stag: 7, strzyga: 6, basilisk: 6, goldmane: 5, zmij: 1 });
+    // since 0.7.98 (#441), 33 places since 0.8.29 (#522).
+    assert.deepEqual(counts(bandit.reels[0]), { 'giant-rat': 7, fox: 6, stag: 5, strzyga: 5, basilisk: 5, goldmane: 4, zmij: 1 });
     for (const strip of bandit.reels) {
-      assert.equal(strip.length, 40);
+      assert.equal(strip.length, 33);
       assert.deepEqual(counts(strip), counts(bandit.reels[0]));
       // No picture beside itself, round the strip.
       strip.forEach((picture, index) => assert.notEqual(picture, strip[(index + 1) % strip.length], `${index}`));
     }
   });
 
-  test('a line wins in about one spin of 24 (#441, the author: „musi mniej dawać, bo się za często wygrywa”) and gives back about 88 gold of every 100 (#470: „powinno być z 0,88 z każdej sztuki złota”)', () => {
-    assert.ok(Math.abs(banditHitChance(content) - 2650 / 64000) < 1e-12, String(banditHitChance(content)));
+  test('a line wins in about one spin of 22 and gives back about 94 gold of every 100 (#522, the author: „Niech jednoręki bandyta oddaje 0,94 ze złotówki i niech ten wzrost wynika z szansy na trafienie - nie możliwych nagród”)', () => {
+    assert.ok(Math.abs(banditHitChance(content) - 1623 / 35937) < 1e-12, String(banditHitChance(content)));
+    // More often than the one spin of 24 of the 40 places (#441, #470).
+    assert.ok(banditHitChance(content) > 2650 / 64000);
     const back = banditReturn(content);
-    assert.ok(back > 0.875 && back < 0.885, String(back));
+    assert.ok(back > 0.935 && back < 0.945, String(back));
   });
 
   test("the chances are those of every stop of the three reels counted, on every line alike", () => {
@@ -157,7 +159,7 @@ describe('the Jednoręki bandyta in the engine', () => {
       spin.stops.forEach((stop, reel) => seen[reel].add(stop));
       if (spin.wins.length > 0) hits += 1;
     }
-    for (const places of seen) assert.equal(places.size, 40);
+    for (const places of seen) assert.equal(places.size, 33);
     assert.ok(Math.abs(hits / spins - banditHitChance(content)) < 0.01, String(hits / spins));
   });
 

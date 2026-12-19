@@ -3235,6 +3235,11 @@
       "id": "0.8.28",
       "title": "Wersja 0.8.28",
       "body": "- Karta przedmiotu z oprawionym kamieniem pokazuje teraz w nawiasie tylko to, co dodaje kamień, a nie całą wartość razem z kamieniem. Na przykład „Witalność: +163 (+41)” zamiast „+163 (+204)”, a przy obrażeniach „58–90 (+6–9)”. Pomysł zgłosił gracz, dzięki!"
+    },
+    {
+      "id": "0.8.29",
+      "title": "Wersja 0.8.29",
+      "body": "- Jednoręki bandyta częściej trafia: linia wygrywa mniej więcej raz na 22 zakręcenia zamiast raz na 24, a trzy Żmije wypadają prawie dwa razy częściej. Nagrody za linie się nie zmieniają, więc automat oddaje teraz średnio około 94 złota ze 100 postawionych (dotąd około 88)."
     }
   ]
 }

@@ -3606,6 +3606,16 @@ Po Ogniku (2688) przejrzałem obrazki pozostałych stworów. Siedem miało pod s
 - Gracz zaproponował, a autor przekazał („mądre zgłoszenie … najlepiej pokazywać ile dodaje oprawianie a nie sumę”): karta przedmiotu z oprawionym kamieniem pokazuje każdą wartość bez kamienia, a obok w nawiasie, w kolorze kamienia, tylko to, co kamień dodaje: „Witalność: +163 (+41)” zamiast „+163 (+204)”, „Obrażenia: 58–90 (+6–9)”, a gdy oba końce rosną o tyle samo, „Obrażenia: 9–14 (+1)”. Zmienia to zasadę 906 B, w której nawias pokazywał wartość z kamieniem.
 - Pomoc kamienia mówi teraz: „Liczby w nawiasie, w kolorze kamienia, pokazują, ile dodaje kamień.” (po angielsku „The numbers in brackets, in the stone's colour, show what the stone adds.”). Krótkie listy i porównania dalej liczą wartości z kamieniem.
 
+## Jednoręki bandyta oddaje około 94 złota ze 100, bo częściej trafia (#522, 19.12.2026, od 0.8.29)
+
+Autor (19.12.2026): „Niech jednoręki bandyta oddaje 0,94 ze złotówki i niech ten wzrost wynika z szansy na trafienie - nie możliwych nagród”.
+
+1. **Krótsze bębny.** Każdy bęben ma 33 miejsca zamiast 40 (`bandit.reels` w `data/settlement.json`): Szczur 7, Lis 6, Jeleń, Strzyga i Bazyliszek po 5, Złotogrzywy 4 i jeden Żmij. Bębny powstały z dotychczasowych przez usunięcie siedmiu miejsc z każdego, więc kolejność wizerunków została prawie ta sama, a żaden nie stoi obok takiego samego.
+2. **Częstsze trafienia.** Linia wygrywa w 4,52% zakręceń, mniej więcej raz na 22 (dotąd 4,14%, raz na 24). Przy 5 liniach coś wygrywa mniej więcej co 5. zakręcenie. Trzy Żmije na linii wypadają raz na 35 937 zakręceń (dotąd raz na 64 000).
+3. **Te same nagrody.** Tabela wygranych się nie zmienia (od Szczura ×6 do Żmija ×300, jak od #470). Zwrot to 94,2% postawionego złota (dotąd 87,9%), policzony dokładnie ze wszystkich układów bębnów (`banditReturn` w `src/engine/bandit.js`).
+4. **Czemu 33 miejsca.** Przy jednym Żmiju i 40 miejscach każdy skład bębna, w którym tańsze stwory wypadają częściej od droższych, daje albo około 88–92%, albo ponad 100%. Bliżej 94% przy tej samej tabeli wygranych da się dojść tylko krótszym bębnem, a skład z 33 miejscami najbardziej przypomina dotychczasowy (brakujący szczegół).
+5. **Testy:** `test/bandit.test.js` (skład bębnów, 1623 wygranych linii na 35 937 ustawień bębnów, zwrot między 93,5% a 94,5%).
+
 ## Wymiana jak Plecak (#417, 2296–2297, 18.12.2026, od 0.8.20)
 
 Autor (17.12.2026): „ogólnie trzeba wygodniejszą ładniejszą wymianę między postaciami zrobić”. Makiety na stronie ocen (2296–2297).
