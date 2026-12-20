@@ -1,5 +1,5 @@
 diff --git a/data/evolutions.json b/data/evolutions.json
-index ceb3f223c..b21c2570d 100644
+index ceb3f223c..532daef8c 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -502,7 +502,7 @@
@@ -16,7 +16,7 @@ index ceb3f223c..b21c2570d 100644
        "manaShare": 0.125,
        "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7372, 0.9993], "power": [2.166, 3.18], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7473, 1.013], "power": [4.3754, 5.0873], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [4.3754, 5.0873], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
      },
      {
        "id": "bison-call",
@@ -27,7 +27,7 @@ index ceb3f223c..b21c2570d 100644
 -          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [2.308, 3.278], "charge": [3.224, 4.52], "stunLabel": "ogłuszony" },
 -          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2045, 0.2902], "power": [1.458, 2.308] }
 +          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [1.3324, 1.5441], "charge": [4.4249, 5.1282], "stunLabel": "ogłuszony" },
-+          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2844, 0.4036], "power": [5.7484, 6.662] }
++          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.7484, 6.662] }
          ]
        }
      },
@@ -37,7 +37,7 @@ index ceb3f223c..b21c2570d 100644
          "turns": 6,
 -        "hp": [0.1439, 0.6232],
 -        "power": [1.96, 3.045],
-+        "hp": [0.1795, 0.7773],
++        "hp": [0.1442, 0.6247],
 +        "power": [3.5845, 4.0518],
          "physical": true,
          "tank": true,
@@ -53,12 +53,14 @@ index ceb3f223c..b21c2570d 100644
          ]
        }
      },
-@@ -2866,7 +2866,7 @@
+@@ -2865,8 +2865,8 @@
+       "params": {
          "hpFrom": "mana",
          "turns": 6,
-         "hp": [0.1837, 0.7365],
+-        "hp": [0.1837, 0.7365],
 -        "power": [1.212, 3.518],
-+        "power": [1.5518, 4.5044],
++        "hp": [0.1843, 0.739],
++        "power": [1.6141, 4.6852],
          "physical": true,
          "tank": true,
          "root": [0.288, 0.558],
@@ -69,9 +71,9 @@ index ceb3f223c..b21c2570d 100644
 -          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.1801, 0.3737], "power": [1.466, 3.152], "charge": [1.639, 3.606], "stunLabel": "ogłuszony" },
 -          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.131, 0.2655], "power": [0.9585, 2.033] },
 -          { "summon": "elk", "summonName": "Łoś", "hp": [0.1474, 0.2951], "power": [1.072, 2.237], "charge": [1.205, 2.647], "stunLabel": "ogłuszony" }
-+          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2008, 0.4166], "power": [0.6201, 1.3333], "charge": [2.0176, 4.439], "stunLabel": "ogłuszony" },
-+          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1435, 0.2908], "power": [2.7082, 5.7442] },
-+          { "summon": "elk", "summonName": "Łoś", "hp": [0.1474, 0.2951], "power": [0.536, 1.1185], "charge": [1.205, 2.647], "stunLabel": "ogłuszony" }
++          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2006, 0.4163], "power": [0.6201, 1.3333], "charge": [2.0176, 4.439], "stunLabel": "ogłuszony" },
++          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1434, 0.2906], "power": [2.7082, 5.7442] },
++          { "summon": "elk", "summonName": "Łoś", "hp": [0.1474, 0.2951], "power": [0.268, 0.5593], "charge": [0.8435, 1.8529], "stunLabel": "ogłuszony" }
          ]
        }
      },
