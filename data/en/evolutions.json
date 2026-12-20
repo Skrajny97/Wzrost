@@ -1270,8 +1270,8 @@
       "name": "Aura of Life",
       "style": "healing",
       "description": "A warm light hovers around the Miracle Worker. Whoever stands in it regains strength with every breath.",
-      "effect": "When someone in the party is missing at least {healTotal%} HP, heals the whole party for {turns} of the character's turns: every turn everyone recovers {heal%} of their max HP.",
-      "brief": "For a few moves a warm light heals the whole party every turn."
+      "effect": "When someone in the party is missing at least {healTotal%} HP, heals the whole party for {turns} of the character's turns: every turn everyone recovers {heal%} of their max HP. Once a fight, when someone in the party falls, they rise at once with {miracle%} of their max HP.",
+      "brief": "For a few moves a warm light heals the whole party every turn, and once a fight it raises the fallen."
     },
     "final-verdict": {
       "name": "Final Verdict",
@@ -1783,8 +1783,8 @@
       "name": "Wings of Light",
       "style": "defence",
       "description": "Wings of pure light cover the party. Whoever strikes them gets burned.",
-      "effect": "For {turns|turn|turns|turns} the wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it takes back {retort%} of the damage the shield stopped.",
-      "brief": "For a few moves the wings give everyone in the party a shield, and whoever strikes it gets hit back."
+      "effect": "For {turns|turn|turns|turns} the wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it takes back {retort%} of the damage the shield stopped. As the wings spread, their glow wounds all enemies for {flare%} sacred damage, and a single enemy for {flareSingle%}.",
+      "brief": "For a few moves the wings give everyone in the party a shield, and their glow wounds every enemy. Whoever strikes the shield gets hit back."
     },
     "day-of-wrath": {
       "name": "Day of Wrath",
@@ -1811,8 +1811,8 @@
       "name": "Reversal of Fate",
       "style": "control",
       "description": "When the party’s fate hangs by a thread, the seer turns it over like an hourglass.",
-      "effect": "Once a fight, when someone in the party is missing at least {heal%} HP, the character reverses fate: all enemies lose their next turn, and everyone in the party recovers {heal%} of their max HP.",
-      "brief": "Once a fight, when things get dangerous, every enemy loses a move and the whole party heals.",
+      "effect": "Once a fight, when someone in the party is missing at least {heal%} HP, the character reverses fate: all enemies lose their next turn, and everyone in the party recovers {heal%} of their max HP. Then for {afterTurns|turn|turns|turns} the whole party recovers {afterHeal%} of max HP each turn and deals {afterChorus%} more damage.",
+      "brief": "Once a fight, when things get dangerous, every enemy loses a move, and the party heals and strikes harder for a few moves.",
       "params": {
         "stunLabel": "dazed"
       }
@@ -2036,8 +2036,8 @@
       "name": "Six Wings",
       "style": "defence",
       "description": "Six wings of white fire spread over the party. Whoever raises a hand against it will burn.",
-      "effect": "For {turns|turn|turns|turns} six wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it takes back {retort%} of the damage the shield stopped.",
-      "brief": "For a few moves six wings give everyone in the party a shield, and whoever strikes it gets hit back."
+      "effect": "For {turns|turn|turns|turns} six wings shield the party: everyone gets a shield of {partyShield%} of their max HP, and an enemy that strikes it takes back {retort%} of the damage the shield stopped. As the six wings spread, their glow wounds all enemies for {flare%} sacred damage, and a single enemy for {flareSingle%}.",
+      "brief": "For a few moves six wings give everyone in the party a shield, and their glow wounds every enemy. Whoever strikes the shield gets hit back."
     },
     "breath-of-life": {
       "name": "Breath of Life",

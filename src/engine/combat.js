@@ -415,7 +415,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // gives nothing once the fade has reached nothing, so it is not used
   // then (#414: no skill used where it does nothing); its other numbers
   // only say how it works.
-  const fadingKeys = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'wisdomPerHp', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel']);
+  const fadingKeys = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'wisdomPerHp', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel', 'miracle']);
   const fadedAway = (/** @type {Record<string, any>} */ skill) =>
     faded() === 0 && (skill.kind === 'heal' || skill.kind === 'shield' || skill.kind === 'stance') && Object.keys(skill.params ?? {}).every((key) => fadingKeys.has(key));
   // Głębokie rany (#532, a Rdzeń's trait): every heal of a unit, of any
@@ -678,16 +678,29 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     }));
   };
 
+  // Odwrócenie losu (3005 A, `after*`): for a few of its user's moves the
+  // party heals every move and strikes harder, as under Proroka Hymn.
+  const fateHymn = (/** @type {Unit} */ actor, /** @type {Skill} */ skill, /** @type {number} */ t) => {
+    const p = skill.params;
+    const turns = Math.round(p.afterTurns);
+    actor.stances.push({ skill, until: actor.moves + 1 + turns, regen: true, heal: p.afterHeal, chorus: p.afterChorus });
+    log(() => ({ t, kind: 'skill', actor: actor.id, target: actor.id, skill: skill.id, skillName: skill.name, text: say(texts, 'fateHymn', actions, { turns, heal: Math.round(p.afterHeal * 100), chorus: Math.round(p.afterChorus * 100) }) }));
+  };
+
   // Cud: the moment a member of the party faints, a member with the miracle
-  // and mana for it (the fainted one too) raises it, once a fight.
+  // and mana for it (the fainted one too) raises it, once a fight. Aura
+  // życia has a Cud of its own (`miracle`, 3006 A), with less HP than
+  // Uzdrowiciel's, once a fight as well.
   const miracle = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
     for (const saint of units) {
       if (saint.side !== unit.side || (saint.hp <= 0 && saint !== unit)) continue;
-      const skill = saint.skills.find((/** @type {Skill} */ each) => each.kind === 'miracle' && !each.used);
+      const skill = saint.skills.find((/** @type {Skill} */ each) => (each.kind === 'miracle' ? !each.used : each.params?.miracle !== undefined && !each.raised));
       if (!skill || !manaFor(saint, skill.mana, t)) continue;
-      skill.used = true;
+      const own = skill.kind === 'miracle';
+      if (own) skill.used = true;
+      else skill.raised = true;
       saint.mana -= skill.mana;
-      unit.hp = riseHp(unit, skill.params.hp);
+      unit.hp = riseHp(unit, own ? skill.params.hp : skill.params.miracle);
       const amount = unit.hp;
       log(() => ({
         t,
@@ -701,16 +714,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         text: say(texts, 'miracle', actions, { actor: saint.name, skill: skill.name, target: unit.name, amount }),
       }));
       // Przeznaczenie: the rest of the party heals too, and every foe loses
-      // its next move.
+      // its next move (not Aura życia: its `heal` is its every move's).
       const p = skill.params;
-      if (p.heal) {
+      if (own && p.heal) {
         for (const member of units) {
           if (member.side !== unit.side || member.hp <= 0 || member === unit) continue;
           const healed = mend(member, p.heal * member.maxHp);
           if (healed > 0) log(() => ({ t, kind: 'heal', actor: saint.id, target: member.id, skill: skill.id, skillName: skill.name, amount: healed, hp: member.hp, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount: healed }) }));
         }
       }
-      if (p.stunFoes) stopFoes(saint, skill, t);
+      if (own && p.stunFoes) stopFoes(saint, skill, t);
       return true;
     }
     return false;
@@ -2422,8 +2435,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           // Cudowne uzdrowienie takes every bad effect off by itself.
           if (caretaker || p.cleanse) cleanse(member, actor, t, Boolean(p.cleanse));
         }
-        // Odwrócenie losu: every foe loses its next move (stopFoes).
+        // Odwrócenie losu: every foe loses its next move (stopFoes), and
+        // then the party heals and strikes harder for a while (fateHymn).
         if (p.stunFoes) stopFoes(actor, skill, t);
+        if (evolving && p.afterTurns) fateHymn(actor, skill, t);
         // Odnowa goes on healing for a few of the healer's next moves, in a
         // fight with evolutions' state (the code review: a skill of an
         // evolution no longer on crashed the fight without it).
@@ -2883,6 +2898,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // Zniknięcie: the next own blow is critical and stronger.
       if (p.vanish) actor.nextCrit = { power: p.power ?? 0 };
       log(() => ({ t, kind: 'skill', actor: actor.id, target: actor.id, skill: skill.id, skillName: skill.name, text: stanceText(actor, skill, turns, stance) }));
+      // Skrzydła światłości and Sześć skrzydeł (3004 A): spread, they burn
+      // every foe with their light, a lone foe harder (`flare`,
+      // `flareSingle`, as a sweep's `power` and `single`).
+      if (p.flare !== undefined) {
+        const foes = foesOf(actor);
+        const power = foes.length === 1 && p.flareSingle !== undefined ? p.flareSingle : p.flare;
+        for (const foe of foes) if (foe.hp > 0 && actor.hp > 0) strike(actor, foe, t, { skill, power, category: p.category, element: p.element, sweep: true });
+      }
     }
     for (const stance of actor.stances) {
       const { skill } = stance;

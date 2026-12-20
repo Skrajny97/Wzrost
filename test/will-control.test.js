@@ -129,7 +129,8 @@ describe('Wola keeps off the control effects of skills', () => {
   test('Odwrócenie losu stops only the foes whose Will does not keep it off, and says which', () => {
     const seer = caster('cleric', { evolution: 'seer', skills: ['fate-reversal'], skillLevel: 150, hpShare: 0.3 });
     const runs = fights([seer], [rival(seer.level, 0, 'e0'), rival(seer.level, STEADFAST, 'e1')], 'wola-los');
-    const turns = runs.flat().filter((event) => event.kind === 'skill' && event.skill === 'fate-reversal');
+    // The stop lines only, not the party's hymn after it (3005 A).
+    const turns = runs.flat().filter((event) => event.kind === 'skill' && event.skill === 'fate-reversal' && event.targets);
     assert.ok(turns.length > 0);
     assert.ok(turns.every((event) => event.targets.includes('e0')));
     const alone = turns.filter((event) => event.targets.length === 1);

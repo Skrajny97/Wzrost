@@ -201,6 +201,7 @@
   "iceHeart": ["{actor}: {skill}! Przez {turns|ruch|ruchy|ruchów} lodowy pancerz zatrzymuje {reduction}% obrażeń, a kto w niego uderzy, może zamarznąć."],
   "undyingRise": ["{actor}: {trait}. Śmierć odchodzi z niczym, a {actor} wstaje z {amount} HP."],
   "fateReversed": ["{actor}: {skill}! Los się odwraca: wszyscy wrogowie tracą najbliższy ruch."],
+  "fateHymn": ["Przez {turns|kolejny ruch|kolejne ruchy|kolejnych ruchów} cała drużyna odzyskuje co ruch po {heal}% maks. HP i zadaje o {chorus}% więcej obrażeń."],
   "fateReversedOne": ["{actor}: {skill}! Los się odwraca: {targets} traci najbliższy ruch."],
   "fateReversedMany": ["{actor}: {skill}! Los się odwraca: {targets} tracą najbliższy ruch."],
   "chilledStart": ["{actor}: {trait}. Wszyscy wrogowie są wychłodzeni od pierwszego ruchu."],
