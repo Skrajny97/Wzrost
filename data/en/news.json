@@ -2604,6 +2604,10 @@
     "0.8.33": {
       "title": "Version 0.8.33",
       "body": "- King of Nav: Legion of Nav and Mist of Nav now grow with the skill level like the other fourth forms' skills. Fresh after the evolution they work as before; at higher levels they give less than before, and at lower levels more. A King of Nav with its points mostly in Legion of Nav was clearly stronger than the other fourth forms because of it."
+    },
+    "0.8.34": {
+      "title": "Version 0.8.34",
+      "body": "- Archdruid: the Ancient Oak and the Bear are now stronger than the Druid's Ent and Bear. They deal a fifth more damage and have more HP. Until now they were weaker after the evolution, because the same strength was split among three summons instead of two. In return the Archdruid's own weapon blows are weaker, and the Bison gores weaker, but charges and stuns as before.\n- Elder Druid and Father of the Wilds: every summon carried over from the previous form (the oaks, the Bear and the Bison) is at least as strong after the evolution as before it. The oaks and the Bear hit much harder, the Bison and the Elk gore weaker, and together the summons deal more than before.\n- How the Druid's summons work: they defend with the character's armour and magic resistance, their HP is a share of max mana from the skill plus 75% of the character's max HP, and their blows grow with the character's weapon damage."
     }
   }
 }

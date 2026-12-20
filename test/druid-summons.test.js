@@ -512,10 +512,11 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     const [mate] = companionsOf(warrior.plan, 301, 2, content);
     const companion = { ...mate, classId: 'mage', skills: ['mana-shield', 'fireball'] };
     assert.equal(companionForm(companion, content)?.id, 'elder-druid');
-    // Floor 211, of ordinary creatures, where every one of the three fights
+    // Floor 212, of ordinary creatures, where every one of the three fights
     // goes otherwise with the share (on the 250th, a champion's, the
-    // companion's would not).
-    const climb = (options, data) => towerFight({ floor: 211, seed: 'tower-share', ...options }, data);
+    // companion's would not; on the 211th, since the Druid line's summons
+    // grew in #530, the partner's ends the same either way).
+    const climb = (options, data) => towerFight({ floor: 212, seed: 'tower-share', ...options }, data);
     for (const options of [
       { character: pradruid.character, equipped: pradruid.equipped, name: 'Pradruid' },
       { character: warrior.character, equipped: warrior.equipped, name: 'Wojownik', partners: [pradruid] },
