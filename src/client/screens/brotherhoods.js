@@ -20,7 +20,7 @@
 // - the Kompania Kupców' seat holds the Kontrakty Kupców after the
 //   master's chapter (2250, merchant-contracts.js).
 
-import { brotherhoodPlaceArt, contractArt, gladeGround, goldArt, monsterSprite, residentBust, trophySprite } from '../art.js';
+import { brotherhoodPlaceArt, contractArt, gladeGround, goldArt, monsterSprite, residentBust, residentFace, trophySprite } from '../art.js';
 import { chapterState, showChapter, taleSeals } from '../brotherhood-tale.js';
 import { fill, h, icon } from '../dom.js';
 import { formatMinutes, formatNumber } from '../format.js';
@@ -421,7 +421,7 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
             h(
               'li',
               { class: `tale-book-row tale--${master.brotherhood.id}` },
-              h('span', { class: 'tale-book-bust', 'aria-hidden': 'true' }, residentBust(master.id)),
+              h('span', { class: 'tale-book-bust', 'aria-hidden': 'true' }, residentFace(master.id)),
               h('div', { class: 'tale-book-tale' }, h('p', { class: 'tale-book-name' }, h('strong', { text: master.name }), h('span', { class: 'muted', text: ` ${master.done} / ${master.chapters}` })), taleSeals(master, { read: (index) => readChapter(master, index), small: true })),
             ),
           ),

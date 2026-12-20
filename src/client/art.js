@@ -1008,6 +1008,11 @@ export const SPRITES = {
     // 2), Twardosz (1844, version 1), Jarogniew (1807, version 1) and
     // Sobiesława (1808, version 1), as the author accepted them.
     ids: ['headman', 'enchantress', 'hermit', 'innkeeper', 'herbalist', 'merchant', 'smith', 'tanner', 'groom', 'gamehost', 'builder-spirit', 'wiesna', 'twardosz', 'jarogniew', 'sobieslawa'],
+    // `faceCentres`: the middle of the head with its wreath, hood or
+    // kokoshnik and the beard, [x, y], where a round icon centres it
+    // (residentFace; the Krąg Bractw's rows, after 2969: „Popiersia źle
+    // ustawione”), measured on the enlarged busts.
+    faceCentres: { wiesna: [49, 31], twardosz: [53, 35], jarogniew: [54, 35], sobieslawa: [51, 36] },
   },
   // The companions hired in the Karczma: a bust for each class and look,
   // other faces than the players' portraits (question 107 B), cut off the
@@ -1756,6 +1761,13 @@ export function portraitFace(classId, appearance, { skin, evolution, outfit } = 
   const file = toned.has(id) ? toneFile(id, skin) : id;
   const { width, faces, faceCentres } = SPRITES.portraits;
   return faceImage(`/art/portraits/${file}.png`, SPRITES.portraits, faceCentres[id] ?? [faces[id] ?? width / 2, 22], 52);
+}
+// A resident's face in a round icon (faceImage): its bust, 56 of its pixels
+// across, the whole head in the circle, or null while it has none.
+export function residentFace(residentId) {
+  if (!available.residents.has(residentId)) return null;
+  const { width, height, faceCentres } = SPRITES.residents;
+  return faceImage(`/art/residents/${residentId}.png`, SPRITES.residents, faceCentres[residentId] ?? [width / 2, height * 0.27], 56);
 }
 // A companion's face in a round icon: its own bust, 90 of the bust's pixels
 // across, which keeps the bust's cut edges outside the circle, or null

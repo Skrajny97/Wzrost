@@ -17493,8 +17493,8 @@ button.tale-seal-face {
   background: color-mix(in srgb, var(--tale) 7%, var(--surface));
 }
 
-/* The master's face in a round frame: the bust at its own size, its face
-   in the circle. */
+/* The master's face in a round frame: the bust scaled so that the whole
+   head fits, centred on it (residentFace in art.js). */
 .tale-book-bust {
   position: relative;
   width: 48px;
@@ -17506,12 +17506,6 @@ button.tale-seal-face {
 }
 
 .tale-book-bust img {
-  position: absolute;
-  top: -12px;
-  left: -24px;
-  width: 96px;
-  height: 128px;
-  max-width: none;
   image-rendering: pixelated;
 }
 
