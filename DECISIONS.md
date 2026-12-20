@@ -3627,6 +3627,16 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Wieże: mikstury i bonusy na walki działają w Wieżach (#525, 0.8.32, 20.12.2026)
+
+Autor: „Niech mikstury i bonusy na określoną ilość walk działają w Wieżach, bo straciły swoją użyteczność. Niech to działa tak, że jedna próba Wieży to 1 walka i zużywa tyle z bonusu/mikstury.”
+
+1. **Co działa.** Wszystko, co liczy się w walkach (`buffs` postaci, `potions.js`): mikstury wzmacniające (Szybkość, Twarda skóra, Siła, Skupienie, Trucizna na broni, Osłona przed magią) oraz wzmocnienia i klątwy z wydarzeń (klątwa, rany). Postać walczy z nimi jak w walce wyprawy (`fightingPlayer`, `towerOn` i `towerSides` w `src/engine/towers.js`). Klątwy też, bo próba Wieży to po prostu walka: jak na wyprawie osłabiają ciosy i schodzą z każdą walką.
+2. **Błogosławieństwo Ołtarza Systemu** (dzienne, liczone w walkach) też działa: +XP albo +złoto za wygraną, a szczęście podnosi wagi rzadszych przedmiotów piętra (wszystkich poza najczęstszą rzadkością piętra, `luckyRarities`), jak na wyprawie podnosi szansę rzadszych.
+3. **Jedna próba to jedna walka** każdego z nich, wygrana czy przegrana: serwer zdejmuje ją przy wejściu (`spendFights`, `blessingAfter` w `src/server/towers.js`), a raport Wieży mówi, co działało („Siła działała w walkach: 1 z 1.”).
+4. **Bez zmian:** mikstur leczenia, many, leków i naparu z paproci postać w Wieży nie pije (walczy z pełnym HP). W Wieży Przymierzy działają tylko bonusy wchodzącej postaci; pozostali gracze Drużyny walczą tak jak dotąd i nic im nie schodzi. Posiłek liczy się w godzinach wypraw, nie w walkach, więc w Wieży nie działa.
+5. **Szansa na wygraną** pod piętrem liczy się już z bonusami, które działają.
+
 ## Podbój: kopia terytoriów na każde rozpoczęte 6 gildii (#524, 0.8.31, 19.12.2026)
 
 Autor: „Zwiększ limit gildii od którego pojawiają się nowe kopie w podboju. Zamiast 5 gildii z 3 członkami daj 6, a jeśli jest 6 tylko źle pamiętam to daj 7”. Było 5 (od 0.6.83), więc jest 6: `conquest.guildsPerCopy` w `data/guilds.json` i opis zasad w podsumowaniu Podboju (`conquest.texts.how`) po polsku i po angielsku. Liczą się dalej gildie z co najmniej 3 członkami aktywnymi w ostatnich 7 dniach. Kopie przeliczają się o pełnej godzinie: wolne kopie ponad nową liczbę znikają z mapy (te o najwyższych numerach), a zajęta zostaje do końca władania i znika dopiero, gdy wróci do Systemu.

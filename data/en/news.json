@@ -2596,6 +2596,10 @@
     "0.8.31": {
       "title": "Version 0.8.31",
       "body": "- Conquest: a new copy of each territory now comes for every started 6 guilds with at least 3 active members (5 before). Free copies above the new count leave the map within the hour; held ones stay until their hold ends."
+    },
+    "0.8.32": {
+      "title": "Version 0.8.32",
+      "body": "- Towers: strengthening potions (Swiftness, Tough Skin, Strength, Focus, Poisoned Weapon, Magic Ward) and the bonuses and curses of events now work in the Towers too. Each entry is one fight and takes one fight off each of them, even after a loss.\n- The System Altar's blessing works in the Towers as well: a win brings more XP or gold, and with luck rarer items are more likely. Each entry takes one fight off it.\n- The character still drinks no healing or mana potions in the Towers."
     }
   }
 }

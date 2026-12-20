@@ -575,7 +575,8 @@ export const buffsOf = (row, now) => storedBuffs(JSON.parse(row.buffs ?? '{}'), 
 // events (the blue mushroom's) that still work (potions.js), by kind: the
 // fights of explorations they have left, their bonus, the words for it and
 // the first potion of the kind for its picture. The fights go when a report
-// is claimed, so they stay as they are on an exploration.
+// is claimed, so they stay as they are on an exploration, and one with each
+// entry of the Wieże (towers.js, #525).
 function activeBuffs(player, now) {
   const buffs = buffsOf(player.row, now);
   const active = [];

@@ -28,6 +28,7 @@ import {
   expectedExploration,
   explorationPace,
   lowLevelMultiplier,
+  luckyRarities,
   materialDrops,
   monsterXp,
   parseStack,
@@ -50,7 +51,9 @@ import {
   towerMet,
   towerNextFloors,
   towerOpenFloors,
+  towerOn,
   towerPlace,
+  towerSides,
   towerStrength,
   towerTop,
   towerTrophyChampion,
@@ -447,6 +450,59 @@ describe('an entry\'s fight', () => {
     assert.ok(champion.xp < monsterXp(monster, enemy.level, content) / 2, `${champion.xp} vs ${monsterXp(monster, enemy.level, content)}`);
   });
 
+  // #525, the author, 20.12.2026: „Niech mikstury i bonusy na określoną
+  // ilość walk działają w Wieżach […] jedna próba Wieży to 1 walka i zużywa
+  // tyle z bonusu/mikstury”.
+  test('the strengthening potions, the events\' bonuses and curses and the Ołtarz\'s blessing work in an entry, one fight of each, won or lost (#525)', () => {
+    const plain = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 3, seed: 'a' }, content);
+    assert.deepEqual(plain.buffFights, {});
+    assert.equal(plain.blessingFights, undefined);
+    // Only the kinds with fights left, at their bonus.
+    const buffs = { damage: { fights: 3, bonus: 0.2 }, armor: { fights: 1, bonus: 0.15 }, speed: { fights: 0, bonus: 0.25 }, curse: { fights: 2, bonus: 0.1 } };
+    assert.deepEqual(towerOn(buffs), { armor: 0.15, damage: 0.2, curse: 0.1 });
+    assert.deepEqual(towerOn({}), {});
+    // The character fights as with them on an exploration (fightingPlayer).
+    const bare = towerSides({ character: climber, equipped: gear, name: 'Wspinacz', floor: 3 }, content).player;
+    const { player, on } = towerSides({ character: climber, equipped: gear, name: 'Wspinacz', floor: 3, buffs }, content);
+    assert.deepEqual(on, { armor: 0.15, damage: 0.2, curse: 0.1 });
+    assert.equal(player.armor, Math.round(bare.armor * 1.15));
+    assert.ok(Math.abs(player.damageBonus - ((bare.damageBonus ?? 0) + 0.2 - 0.1)) < 1e-9, String(player.damageBonus));
+    assert.equal(player.speed, bare.speed);
+    assert.equal(player.hp, bare.hp);
+    const strong = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 3, seed: 'a', buffs }, content);
+    assert.deepEqual(strong.buffFights, { armor: 1, damage: 1, curse: 1 });
+    // The blessing: its share more gold (or XP) of a win, one fight of it.
+    const golden = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 3, seed: 'a', blessing: { kind: 'gold', bonus: 0.1, fights: 4 } }, content);
+    assert.equal(golden.tower.won, true);
+    assert.equal(golden.gold, Math.round(towerGold(3, content, climber.classLevel ?? 0) * 1.1));
+    assert.equal(golden.xp, plain.xp);
+    assert.equal(golden.blessingKind, 'gold');
+    assert.equal(golden.blessingFights, 1);
+    const wise = towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 3, seed: 'a', blessing: { kind: 'xp', bonus: 0.1, fights: 1 } }, content);
+    assert.ok(wise.xp > plain.xp && wise.xp <= Math.ceil(plain.xp * 1.1) + 1, `${wise.xp} vs ${plain.xp}`);
+    assert.equal(wise.gold, plain.gold);
+    // A blessing with no fights left does nothing.
+    assert.equal(towerFight({ character: climber, equipped: gear, name: 'Wspinacz', floor: 3, seed: 'a', blessing: { kind: 'gold', bonus: 0.1, fights: 0 } }, content).gold, plain.gold);
+    // A lost entry is a fight too.
+    const weak = { ...newCharacter('mage', { level: 60, classLevel: 50 }), stats: { ...newCharacter('mage').stats } };
+    const lost = towerFight({ character: weak, equipped: [], name: 'Słaby', floor: 60, seed: 'd', buffs, blessing: { kind: 'xp', bonus: 0.1, fights: 2 } }, content);
+    assert.equal(lost.tower.won, false);
+    assert.deepEqual(lost.buffFights, { armor: 1, damage: 1, curse: 1 });
+    assert.equal(lost.blessingFights, 1);
+    assert.equal(lost.xp, 0);
+  });
+
+  test('the Ołtarz\'s luck makes the rarer items of a floor more likely, the commonest of it as it is (#525)', () => {
+    const weights = towerItemRarities(400, content);
+    const ids = Object.keys(weights);
+    assert.ok(ids.length > 1, ids.join());
+    const lucky = luckyRarities(weights, 0.1, content);
+    const commonest = ids.reduce((low, id) => (index(id) < index(low) ? id : low));
+    for (const id of ids) assert.ok(Math.abs(lucky[id] - weights[id] * (id === commonest ? 1 : 1.1)) < 1e-9, id);
+    assert.deepEqual(luckyRarities(weights, 0, content), weights);
+    assert.deepEqual(luckyRarities({ rare: 3 }, 0.1, content), { rare: 3 });
+  });
+
   test('a champion leaves its trophy only when asked (the first win of its floor in the tower), then for certain, one a floor, three champions too (483 A)', () => {
     // Since #295 the trophy is a piece of the universal material, in the
     // champion's species rarity or a rarer one, as the floor's own pieces
@@ -832,6 +888,28 @@ describe('the Wieże through the API', () => {
     const journal = (await as('wspinacz', 'GET', '/api/reports')).data.reports;
     assert.equal(journal[0].kind, 'tower');
     assert.equal(journal[0].tower.floor, 1);
+  });
+
+  test('an entry is one fight of the strengthening potions and the events\' bonuses at work, which the report names (#525)', async () => {
+    await strong(0);
+    await set('buffs = ?', JSON.stringify({ damage: { fights: 3, bonus: 0.2 }, armor: { fights: 1, bonus: 0.15 } }));
+    const entered = await enter('wspinacz', { tower: 'solo' });
+    assert.equal(entered.status, 200, JSON.stringify(entered.data).slice(0, 300));
+    const { report, character } = entered.data;
+    assert.ok(report.summary.potions.includes('Siła działała w walkach: 1 z 1.'), report.summary.potions.join(' | '));
+    assert.ok(report.summary.potions.includes('Twarda skóra działała w walkach: 1 z 1.'), report.summary.potions.join(' | '));
+    const row = await (await db()).prepare('SELECT buffs FROM characters').first();
+    assert.deepEqual(JSON.parse(row.buffs), { damage: { fights: 2, bonus: 0.2 } });
+    assert.deepEqual(
+      character.buffs.filter((buff) => buff.fights > 0).map((buff) => [buff.kind, buff.fights]),
+      [['damage', 2]],
+    );
+    // With none at work, nothing changes.
+    await set('buffs = ?', '{}');
+    const again = await enter('wspinacz', { tower: 'solo' });
+    assert.equal(again.status, 200);
+    assert.deepEqual(again.data.report.summary.potions, []);
+    assert.equal((await (await db()).prepare('SELECT buffs FROM characters').first()).buffs, '{}');
   });
 
   test('a creature beaten there goes into the Bestiariusz only once the character\'s level has reached its land (1399 A)', async () => {
