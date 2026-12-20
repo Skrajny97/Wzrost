@@ -1,0 +1,19 @@
+{
+  "id": "chapter-wiesna-goats",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: in a sunny herb garden, the herbalist woman in her forties with a long light blond braid over her shoulder and a wreath of fern leaves on her head, in a cream linen dress and a moss-green cloak, kneeling and holding a wooden bowl of steaming chamomile tea to the mouth of a white goat, a brown goat standing beside it, only the woman and the two goats, all three big in the picture, a simple wattle fence and white chamomile flowers behind, soft golden afternoon light, seen from the side, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/wiesna.png",
+      "usage": "this herbalist woman: her face, her light blond braid, her wreath of fern leaves and her clothes; only the scene around her is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

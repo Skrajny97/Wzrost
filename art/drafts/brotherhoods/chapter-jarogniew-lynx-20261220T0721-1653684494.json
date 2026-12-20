@@ -1,0 +1,14 @@
+{
+  "id": "chapter-jarogniew-lynx",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: in a snowy winter pine forest, a big lynx with tufted ears and a spotted grey-brown coat standing on a snowy rock and looking back over its shoulder, snow-covered pine trees around, cold blue light, falling snow, the lynx big in the picture, no people, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

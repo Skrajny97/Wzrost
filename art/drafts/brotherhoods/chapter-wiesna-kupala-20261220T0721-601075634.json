@@ -1,0 +1,19 @@
+{
+  "id": "chapter-wiesna-kupala",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: at night in a dark forest glade on midsummer night, the same woman as a young girl of sixteen with a long light blond braid, in a simple white linen shirt, kneeling among big fern leaves and looking in wonder at a single glowing fiery red and gold fern flower in front of her, fireflies, deep blue night, seen from the side, the girl and the glowing flower big in the picture, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/wiesna.png",
+      "usage": "this herbalist woman: her face, her light blond braid, her wreath of fern leaves and her clothes; only the scene around her is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

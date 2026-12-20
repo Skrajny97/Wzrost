@@ -1,0 +1,19 @@
+{
+  "id": "chapter-wiesna-sickle",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: at dawn in a misty herb meadow, the herbalist woman in her forties with a long light blond braid over her shoulder and a wreath of fern leaves on her head, in a cream linen dress and a moss-green cloak, holding up a small bronze sickle in one hand to show it and a bundle of freshly cut green herbs in the other, a pink and gold dawn sky, seen from the front, her head and upper body big in the picture, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/wiesna.png",
+      "usage": "this herbalist woman: her face, her light blond braid, her wreath of fern leaves and her clothes; only the scene around her is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

@@ -1,0 +1,19 @@
+{
+  "id": "chapter-wiesna-rue",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: in a sunny herb garden, a miller's daughter of fourteen with two dark brown braids, in a white linen shirt and an apron, walking carefully along the garden path and carrying in both hands a green wreath of rue leaves, and behind her the herbalist woman in her forties with a long light blond braid over her shoulder and a wreath of fern leaves on her head, in a cream linen dress and a moss-green cloak, smiling, herb beds and flowers on both sides, seen from the front, the girl big in the picture, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/wiesna.png",
+      "usage": "this herbalist woman: her face, her light blond braid, her wreath of fern leaves and her clothes; only the scene around her is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

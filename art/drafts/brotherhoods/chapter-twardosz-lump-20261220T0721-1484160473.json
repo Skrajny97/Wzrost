@@ -1,0 +1,19 @@
+{
+  "id": "chapter-twardosz-lump",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: in a dark smithy, the bald blacksmith with a white lightning-shaped scar on his head, a big bushy red beard, a black leather vest over blue sleeves, crouching beside a heavy wooden workbench and pointing proudly at a big lump of dark melted iron lying under the bench, a blue-white shine of lightning on the lump, orange firelight, seen from the side, the man and the lump big in the picture, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/twardosz.png",
+      "usage": "this blacksmith: his face, his bald head with the white lightning scar, his big red beard and his clothes; only the scene around him is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

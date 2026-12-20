@@ -1,0 +1,19 @@
+{
+  "id": "chapter-sobieslawa-supper",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: at a supper in a timber hall, the older merchant woman in a tall red and gold kokoshnik headdress, a fur collar, a red dress and strings of amber beads, standing at a long wooden table and raising a goblet with a proud smile, two lowland merchants in rich green and blue coats sitting at the table, bread, a roast and candles on the table, warm light, seen from the front, the woman big in the picture, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/sobieslawa.png",
+      "usage": "this merchant woman: her face, her red and gold kokoshnik, her fur collar, her red dress and her amber beads; only the scene around her is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

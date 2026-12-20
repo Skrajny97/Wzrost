@@ -1,0 +1,19 @@
+{
+  "id": "chapter-jarogniew-horn",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: at the edge of an autumn forest, the old hunter with grey hair and a grey moustache, wearing a hood made of a lynx head and a spotted lynx fur cloak, a bow on his back, holding out towards the viewer with both hands a long curved aurochs horn as a gift, a solemn smile, golden autumn light, seen from the front, his head and upper body big in the picture, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/jarogniew.png",
+      "usage": "this old hunter: his face, his grey hair and moustache, his lynx-head hood, his spotted lynx fur cloak and his bow; only the scene around him is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

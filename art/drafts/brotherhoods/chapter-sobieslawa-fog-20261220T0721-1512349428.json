@@ -1,0 +1,19 @@
+{
+  "id": "chapter-sobieslawa-fog",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: on a forest road in thick white fog, the older merchant woman in a tall red and gold kokoshnik headdress, a fur collar, a red dress and strings of amber beads, walking in front of a covered merchant wagon pulled by a horse and holding up a glowing lantern to find the way, grey-blue fog all around, dark tree shapes, seen from the front, the woman and the lantern big in the picture, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/sobieslawa.png",
+      "usage": "this merchant woman: her face, her red and gold kokoshnik, her fur collar, her red dress and her amber beads; only the scene around her is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

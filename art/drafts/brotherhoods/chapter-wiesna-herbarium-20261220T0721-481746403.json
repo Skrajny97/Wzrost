@@ -1,0 +1,14 @@
+{
+  "id": "chapter-wiesna-herbarium",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: close view of a thick old herbarium book lying open on a wooden table, yellowed pages with big pressed green leaves and flowers, and in the middle of the pages a dried pressed red and gold fern flower, a lit candle and a clay jar beside the book, warm light, seen from above at an angle, no writing on the pages, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

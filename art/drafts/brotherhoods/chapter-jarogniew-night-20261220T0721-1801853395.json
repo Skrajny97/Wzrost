@@ -1,0 +1,19 @@
+{
+  "id": "chapter-jarogniew-night",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: at night in a quiet forest, the old hunter with grey hair and a grey moustache, wearing a hood made of a lynx head and a spotted lynx fur cloak, a bow on his back, sitting calmly on a wooden hunting platform high in a tree with his bow across his knees, looking out over an empty moonlit glade, a big full moon, dark blue trees, seen from the side, the man big in the picture, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/jarogniew.png",
+      "usage": "this old hunter: his face, his grey hair and moustache, his lynx-head hood, his spotted lynx fur cloak and his bow; only the scene around him is new"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

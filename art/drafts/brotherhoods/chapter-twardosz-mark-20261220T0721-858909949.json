@@ -1,0 +1,14 @@
+{
+  "id": "chapter-twardosz-mark",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: close view in a smithy: a big heavy iron anvil with a round master's mark freshly struck into its side and glowing orange, a burst of sparks, a hammer resting on top, and beside it on the floor a small new shiny iron anvil, orange firelight, the two anvils big in the picture, no people, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

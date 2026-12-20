@@ -1,0 +1,14 @@
+{
+  "id": "chapter-twardosz-scar",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: at night in a thunderstorm, a bright white lightning bolt striking a big iron anvil under an open wooden smithy roof, a burst of white and blue sparks, a hammer falling to the ground, heavy rain, dark blue night, the anvil and the lightning big in the picture, no people, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
