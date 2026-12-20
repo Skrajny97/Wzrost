@@ -301,7 +301,9 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     const echo = { ...form('bow-master', content, 'a2'), id: 'a2' };
     const mate = (id) => {
       const unit = form(id, content, 'a1');
-      return { ...unit, id: 'a1', isPlayer: false, companion: true, hp: Math.round(unit.maxHp * 0.3) };
+      // Below a fifth: since #508 the big heals wait for someone below a
+      // quarter, and Sześć skrzydeł (#536) keeps it from losing much more.
+      return { ...unit, id: 'a1', isPlayer: false, companion: true, hp: Math.round(unit.maxHp * 0.2) };
     };
     const sides = (id) => [
       ['companions', [owner, mate(id)]],

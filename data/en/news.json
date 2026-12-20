@@ -2620,6 +2620,10 @@
     "0.8.37": {
       "title": "Version 0.8.37",
       "body": "- The Ranking has a new tab, “Towers”: the Solo Tower and the Pact Tower apart, by class. The highest floor won counts, and on the same floor the one who won it first stands higher.\n- The Conquest gives more. The Quarry and the Treasury give 3 times as much, the Altar of the Ancients twice as much, and the Wilds, the Runic Forge, the Lake and the Fields 1.5 times as much as before.\n- In the Quarry you also strike gold veins, as in Mining.\n- A Treasury chest for a full day of holding has a 50% chance of 1–15 Time Points.\n- The System Obelisk gives 8 Steady Scrolls a day, and 2 Ward Scrolls after 12 hours of holding in a row.\n- Farming gives twice the crops, and Herbalism and Fishing 1.5 times the herbs and fish. The work takes as long as before."
+    },
+    "0.8.38": {
+      "title": "Version 0.8.38",
+      "body": "- Archangel and Seraph: when Wings of Light and Six Wings spread, their light hurts every foe, and a lone foe harder.\n- Seer: after Reversal of Fate the whole party heals every move and deals more damage for 4 moves.\n- All-Seeing: under the Book of Fate the party deals more damage than before.\n- Miracle Worker: once a fight, the Aura of Life raises a fallen ally with 40–60% HP, and the aura itself heals a little less but more often.\n- So none of these forms is weaker than the form it evolved from any more.\n- Once you finish the whole Labyrinth, the Hellish one too, the board says it is finished and “Leave” takes you back to the Settlement."
     }
   }
 }

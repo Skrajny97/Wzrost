@@ -54,6 +54,21 @@ export const LABYRINTH_BOARD = '#/labirynt';
 // How long the party's figure walks from one platform to the next, in ms.
 const WALK_MS = 650;
 
+// The address the player came to the Labirynt from (the Sala prób, whose
+// first tab is the Labirynt's entrance, or the board), where the board's
+// „Wyjdź” leads once the whole Labirynt of the day is done, Piekielny too
+// (the author, 20.12.2026: „przycisk Wyjdź wracający do poprzedniej
+// zakładki (czyli zwykle Osady)”); the Osada when the game opened right on
+// the Labirynt.
+const OSADA = '#/osada';
+const inLabyrinth = (hash) => hash === LABYRINTH_BOARD || hash.startsWith('#/osada/trial-hall');
+let cameFrom = null;
+// In the browser only: the tests load this file without a window.
+globalThis.window?.addEventListener('hashchange', (event) => {
+  const from = new URL(event.oldURL).hash;
+  if (inLabyrinth(new URL(event.newURL).hash) && !inLabyrinth(from)) cameFrom = from || null;
+});
+
 // "Raport walki od razu" (the author, 19.11.2026: „żeby automatycznie
 // otwierał się raport walki każdej, który można wyłączyć lub pominąć a
 // pozniej dopiero cala reszta blogoslawienstwa itp.”): every fight of the
@@ -251,8 +266,14 @@ function mountView(container, { navigate, board }) {
 
   function overLine() {
     if (!view.over) return null;
-    return [h('p', { class: 'labyrinth-over', text: view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Zdobyte nagrody już masz.') }), resetPart()];
+    if (view.over === 'done') return h('p', { class: 'labyrinth-over', text: doneWords() });
+    return [h('p', { class: 'labyrinth-over', text: t('Walka przegrana. Zdobyte nagrody już masz.') }), resetPart()];
   }
+
+  // The whole Labirynt of the day done, Piekielny too: the words, and on
+  // the board the way back where the player came from.
+  const doneWords = () => t('Labirynt zakończony. Nowy o północy.');
+  const leaveButton = () => h('button', { type: 'button', class: 'button button--system button--small', text: t('Wyjdź'), onClick: () => navigate(cameFrom ?? OSADA) });
 
   // After a fight lost: the Labirynt from its first level again, once a day
   // (the author, 13.11.2026), for free, its rooms up to the place of the
@@ -343,6 +364,10 @@ function mountView(container, { navigate, board }) {
         : view.waiting > 0
           ? t('PD, złoto i Odłamki już masz. Artefakty czekają w Skrytce Rdzenia.')
           : t('Wszystko już masz: PD i złoto u postaci, a Odłamki i Artefakty w Rdzeniu.');
+    // Once the whole Labirynt is done, only the words: no way to the Rdzeń
+    // („Wyłącz odnośnik "Odbierz artefakty" jak ktoś skończy cały
+    // Labirynt także Piekielny”, the author, 20.12.2026).
+    if (view.over === 'done') return [h('p', { class: 'muted small labyrinth-gains-note', text })];
     return [h('p', { class: 'muted small labyrinth-gains-note', text }), view.waiting > 0 ? claimLink() : coreLine()];
   }
 
@@ -416,7 +441,8 @@ function mountView(container, { navigate, board }) {
     return h(
       'header',
       { class: 'lab-bar' },
-      h('button', { type: 'button', class: 'lab-bar-back', onClick: () => navigate(LABYRINTH_ENTRANCE) }, icon('back', { size: 18 }), h('span', { text: t('Wyjdź') })),
+      // Once the whole Labirynt is done, where the prompt's „Wyjdź” leads too.
+      h('button', { type: 'button', class: 'lab-bar-back', onClick: () => navigate(view?.over === 'done' ? (cameFrom ?? OSADA) : LABYRINTH_ENTRANCE) }, icon('back', { size: 18 }), h('span', { text: t('Wyjdź') })),
       h(
         'div',
         { class: 'lab-bar-title' },
@@ -612,11 +638,12 @@ function mountView(container, { navigate, board }) {
 
   // Over the board: what to do now.
   function prompt() {
+    if (view.over === 'done') return h('div', { class: `lab-prompt lab-prompt--over${holdOver ? ' lab-prompt--held' : ''}` }, h('p', { text: doneWords() }), h('div', { class: 'lab-prompt-actions' }, leaveButton()));
     if (view.over) {
       return h(
         'div',
         { class: `lab-prompt lab-prompt--over${holdOver ? ' lab-prompt--held' : ''}` },
-        h('p', { text: view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Zdobyte nagrody już masz.') }),
+        h('p', { text: t('Walka przegrana. Zdobyte nagrody już masz.') }),
         resetPart(),
         h(
           'div',
@@ -1116,7 +1143,7 @@ function mountView(container, { navigate, board }) {
   function stopNote() {
     const next = walkStep();
     if (!('stop' in next)) return null;
-    if (next.stop === 'over') return view.over === 'done' ? t('Labirynt na dziś zdobyty do końca. Nowy o północy.') : t('Walka przegrana. Zdobyte nagrody już masz.');
+    if (next.stop === 'over') return view.over === 'done' ? doneWords() : t('Walka przegrana. Zdobyte nagrody już masz.');
     if (next.stop === 'choice') return view.pending.kind === 'merchant' ? t('Drużyna staje: czeka kupiec.') : t('Drużyna staje: czeka wybór błogosławieństwa.');
     return t('Dalej prowadzą tylko silne komnaty, więc drużyna staje. Następną komnatę wybierz na planszy.');
   }

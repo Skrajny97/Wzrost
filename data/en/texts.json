@@ -202,6 +202,7 @@
   "iceHeart": ["{actor}: {skill}! For {turns} turns the ice armour stops {reduction}% of the damage, and whoever strikes it may freeze."],
   "undyingRise": ["{actor}: {trait}. Death leaves empty-handed, and {actor} rises with {amount} HP."],
   "fateReversed": ["{actor}: {skill}! Fate turns: all enemies lose their next turn."],
+  "fateHymn": ["For the next {turns} turns the whole party recovers {heal}% of max HP each turn and deals {chorus}% more damage."],
   "fateReversedOne": ["{actor}: {skill}! Fate turns: {targets} loses the next turn."],
   "fateReversedMany": ["{actor}: {skill}! Fate turns: {targets} lose their next turn."],
   "chilledStart": ["{actor}: {trait}. All enemies are chilled from the first turn."],

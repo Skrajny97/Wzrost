@@ -323,6 +323,9 @@ const SETS = [
 console.log(`${fought.length} par z pojedynków od 0.7.32 (po 6 walk) i ${nearest.length} par z pul rywali (po 2 walki)`);
 
 const formKey = (character) => `${character.classId}|${character.evolution ?? ''}`;
+// A form's lines need at least 3 of its characters (the repository is
+// public): with fewer, its score would be a player's own.
+const peopleOf = (key) => [...fighters.values()].filter((fighter) => formKey(fighter.character) === key).length;
 const bucketOf = (share) => (share < 0.3 ? 'poniżej 30%' : share < 0.5 ? '30–50%' : share < 0.7 ? '50–70%' : '70% i więcej');
 // Level bands (the lowest level of each).
 const BANDS = [0, 200, 250, 300];
@@ -434,7 +437,7 @@ for (const variant of VARIANTS) {
     console.log(`  cios: unik ${mean('dodge:physical')}, pancerz zabiera ${mean('cut:physical')} reszty; czar: Odporność na magię zabiera ${mean('cut:magical')}`);
     for (const id of classOrder) {
       console.log(`  ${className[id]} przeciw: ${classOrder.map((other) => `${className[other]} ${share(`${id}>${other}`)}`).join(', ')}`);
-      const forms = [...tally].filter(([key, one]) => key.startsWith(`${id}|`) && one.n >= 12).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
+      const forms = [...tally].filter(([key, one]) => key.startsWith(`${id}|`) && one.n >= 12 && peopleOf(key) >= 3).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
       console.log(`    formy: ${forms.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)} (${one.n})`).join(', ') || '-'}`);
     }
     const bands = (id) =>
@@ -443,8 +446,9 @@ for (const variant of VARIANTS) {
         .map(([band, one]) => `${bandName(band)} ${pct(one.score, one.n)} (${one.n})`)
         .join(', ') || '-';
     for (const id of classOrder) console.log(`  ${className[id]} według poziomu: ${bands(id)}`);
-    const watched = WATCHED.map((form) => [form, [...tally].find(([key]) => key.endsWith(`|${form}`))?.[1]])
-      .filter(([, one]) => one?.n >= 10)
+    const watched = WATCHED.map((form) => [form, [...tally].find(([key]) => key.endsWith(`|${form}`))])
+      .filter(([, found]) => found?.[1]?.n >= 10 && peopleOf(found[0]) >= 3)
+      .map(([form, found]) => [form, found[1]])
       .map(([form, one]) => `${formName[form] ?? form} ${pct(one.score, one.n)} (${one.n})`);
     if (watched.length) console.log(`  inne formy: ${watched.join(', ')}`);
     if (variant === VARIANTS[0] || variant === VARIANTS.at(-1)) {
@@ -456,7 +460,7 @@ for (const variant of VARIANTS) {
       console.log(`  pojedynki Łucznika (średnio na walkę, HP jako część paska): ${rows.join('; ') || '-'}`);
     }
     if (variant === VARIANTS[0] || variant === VARIANTS.at(-1)) {
-      const others = [...tally].filter(([key, one]) => key.includes('|') && !key.startsWith('archer|') && one.n >= 40).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
+      const others = [...tally].filter(([key, one]) => key.includes('|') && !key.startsWith('archer|') && one.n >= 40 && peopleOf(key) >= 3).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
       console.log(`  inne formy (od 40 walk): ${others.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)}`).join(', ')}`);
     }
   }

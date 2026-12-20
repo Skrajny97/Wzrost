@@ -168,13 +168,29 @@ for (const [label, from, to, least] of PERIODS) {
       console.log(`  ${className[mine]}: ${cells.join(', ')}`);
     }
   }
-  console.log(`Formy z co najmniej ${least} pojedynkami (wygrane, liczba, średni poziom):`);
+  // Each form's characters in the period: a form's line needs at least 3
+  // (the repository is public).
+  const people = new Map(
+    (
+      await sql(
+        `WITH f AS (
+           SELECT attacker_id AS a, defender_id AS d,
+             json_extract(fight, '$.allies[0].classId') AS ac, COALESCE(json_extract(fight, '$.allies[0].evolution'), '') AS ae,
+             json_extract(fight, '$.enemies[0].classId') AS dc, COALESCE(json_extract(fight, '$.enemies[0].evolution'), '') AS de
+           FROM arena_fights WHERE created_at >= ? AND created_at < ? AND fight IS NOT NULL
+         )
+         SELECT c, e, COUNT(DISTINCT id) AS n FROM (SELECT ac AS c, ae AS e, a AS id FROM f UNION ALL SELECT dc, de, d FROM f) GROUP BY c, e`,
+        [Date.parse(from), to ? Date.parse(to) : Date.now() + 86400000],
+      )
+    ).map((row) => [`${row.c}|${row.e}`, row.n]),
+  );
+  console.log(`Formy z co najmniej ${least} pojedynkami i 3 postaciami (wygrane, liczba, średni poziom):`);
   [...forms.values()]
-    .filter((one) => one.fights >= least)
+    .filter((one) => one.fights >= least && (people.get(`${one.classId}|${one.form}`) ?? 0) >= 3)
     .sort((a, b) => (b.wins + b.draws / 2) / b.fights - (a.wins + a.draws / 2) / a.fights)
     .forEach((one) => console.log(`  ${nameOf(one.classId, one.form)}: ${pct(one.wins + one.draws / 2, one.fights)} z ${one.fights}, poziom ${Math.round(one.levels / one.fights)}`));
-  const few = [...forms.values()].filter((one) => one.fights < least).reduce((sum, one) => sum + one.fights, 0);
-  if (few) console.log(`  (formy z mniej niż ${least} pojedynkami: razem ${few} udziałów)`);
+  const few = [...forms.values()].filter((one) => one.fights < least || (people.get(`${one.classId}|${one.form}`) ?? 0) < 3).reduce((sum, one) => sum + one.fights, 0);
+  if (few) console.log(`  (formy z mniej niż ${least} pojedynkami albo 3 postaciami: razem ${few} udziałów)`);
   // Each class by its level band, and the Archer by its level band against
   // each class (a side's score: wins, a draw as half).
   const levels = {};
@@ -335,10 +351,10 @@ for (const [label, from] of JUDGED) {
     ['classId', 'level', 'maxHp', 'damage', 'armor', 'dodge', 'crit', 'speed'].map((field) => `json_extract(fight, '$.${prefix}[0].${field}') AS ${prefix[0]}_${field}`).join(', ') +
     `, COALESCE(json_extract(fight, '$.${prefix}[0].evolution'), '') AS ${prefix[0]}_evolution, COALESCE(json_extract(fight, '$.${prefix}[0].weaponFamily'), '') AS ${prefix[0]}_family`;
   const [label, from] = ['0.6.74 → now', '2026-12-09T10:34:37Z'];
-  const rows = await sql(`SELECT result, ${side('allies')}, ${side('enemies')} FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL`, [Date.parse(from)]);
+  const rows = await sql(`SELECT result, attacker_id AS a_id, defender_id AS e_id, ${side('allies')}, ${side('enemies')} FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL`, [Date.parse(from)]);
   const tallies = new Map();
   const tally = (key) => {
-    if (!tallies.has(key)) tallies.set(key, { sides: 0, score: 0, model: 0, ratio: Object.fromEntries(METRICS.map(([metric]) => [metric, { sum: 0, n: 0 }])) });
+    if (!tallies.has(key)) tallies.set(key, { sides: 0, score: 0, model: 0, people: new Set(), ratio: Object.fromEntries(METRICS.map(([metric]) => [metric, { sum: 0, n: 0 }])) });
     return tallies.get(key);
   };
   const families = new Map();
@@ -371,6 +387,7 @@ for (const [label, from] of JUDGED) {
         one.sides += 1;
         one.score += mine;
         one.model += theirs;
+        one.people.add(row[`${key}_id`]);
         for (const [metric] of METRICS) {
           if (model[key][metric] <= 0) continue;
           one.ratio[metric].sum += live[metric] / model[key][metric];
@@ -385,9 +402,9 @@ for (const [label, from] of JUDGED) {
   console.log(`\n=== Prawdziwe postacie a model symulacji, ${label}: ${rows.length} pojedynków ===`);
   console.log('(model: gracze symulacji tej samej klasy, ścieżki i poziomu w tych samych parach; liczby prawdziwe jako wielokrotność modelu)');
   for (const id of classOrder) if (tallies.has(id)) console.log(`  ${className[id]}: ${line(tallies.get(id))}`);
-  console.log('Formy z co najmniej 6 udziałami:');
+  console.log('Formy z co najmniej 6 udziałami i 3 postaciami:');
   [...tallies]
-    .filter(([key, one]) => key.includes('|') && one.sides >= 6)
+    .filter(([key, one]) => key.includes('|') && one.sides >= 6 && one.people.size >= 3)
     .sort(([, a], [, b]) => b.score / b.sides - a.score / a.sides)
     .forEach(([key, one]) => console.log(`  ${nameOf(...key.split('|'))}: ${line(one)}`));
   console.log('Broń (rodzina: udziały prawdziwe; model):');
@@ -445,5 +462,75 @@ for (const size of [10, 20, 50]) {
   if (size === 20) {
     const formsTop = [...count((row) => `${row.c}|${row.e}`)].sort((a, b) => b[1] - a[1]).map(([key, n]) => `${nameOf(...key.split('|'))} ${n}`);
     console.log(`  formy: ${formsTop.join(', ')}`);
+  }
+}
+
+// Form against form (3003, the author, 20.12.2026: „Niebiański Łucznik
+// przegrywa ze słabszym od siebie Królem Nawii na prawdziwej Arenie, więc
+// coś te Twoje obliczenia chuja mają do prawdy”): the duels as they were
+// fought, since Król Nawii's summons have their whole HP in duels (0.8.23)
+// and since his skills grow like the others' (0.8.33), each form's score
+// against each other form. Only pairs of forms with at least 3 characters
+// on each side (the repository is public), with the sides' mean levels.
+{
+  const WINDOWS = [
+    ['od 0.8.23 (przywołańce w pojedynkach z całym HP)', '2026-12-19T05:40:00Z'],
+    ['od 0.8.33 (Legion i Mgła Nawii rosną jak inne umiejętności)', '2026-12-20T07:35:00Z'],
+  ];
+  for (const [label, from] of WINDOWS) {
+    const rows = await sql(
+      `WITH f AS (
+         SELECT attacker_id AS a, defender_id AS d, result,
+           json_extract(fight, '$.allies[0].classId') AS ac, COALESCE(json_extract(fight, '$.allies[0].evolution'), '') AS ae,
+           json_extract(fight, '$.allies[0].level') AS al,
+           json_extract(fight, '$.enemies[0].classId') AS dc, COALESCE(json_extract(fight, '$.enemies[0].evolution'), '') AS de,
+           json_extract(fight, '$.enemies[0].level') AS dl
+         FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL
+       ),
+       s AS (
+         SELECT ac AS mc, ae AS mf, dc AS tc, de AS tf, a AS me, d AS them, al AS ml, dl AS tl,
+           CASE result WHEN 'win' THEN 1.0 WHEN 'draw' THEN 0.5 ELSE 0 END AS score FROM f
+         UNION ALL
+         SELECT dc, de, ac, ae, d, a, dl, al,
+           CASE result WHEN 'win' THEN 0 WHEN 'draw' THEN 0.5 ELSE 1.0 END FROM f
+       )
+       SELECT mc, mf, tc, tf, COUNT(*) AS n, SUM(score) AS score, COUNT(DISTINCT me) AS mine, COUNT(DISTINCT them) AS theirs,
+         AVG(ml) AS ml, AVG(tl) AS tl
+       FROM s GROUP BY mc, mf, tc, tf`,
+      [Date.parse(from)],
+    );
+    // Each form's characters and score in the window, of all its duels.
+    const forms = await sql(
+      `WITH f AS (
+         SELECT attacker_id AS a, defender_id AS d, result,
+           json_extract(fight, '$.allies[0].classId') AS ac, COALESCE(json_extract(fight, '$.allies[0].evolution'), '') AS ae,
+           json_extract(fight, '$.enemies[0].classId') AS dc, COALESCE(json_extract(fight, '$.enemies[0].evolution'), '') AS de
+         FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL
+       ),
+       s AS (
+         SELECT ac AS c, ae AS e, a AS id, CASE result WHEN 'win' THEN 1.0 WHEN 'draw' THEN 0.5 ELSE 0 END AS score FROM f
+         UNION ALL
+         SELECT dc, de, d, CASE result WHEN 'win' THEN 0 WHEN 'draw' THEN 0.5 ELSE 1.0 END FROM f
+       )
+       SELECT c, e, COUNT(*) AS n, SUM(score) AS score, COUNT(DISTINCT id) AS people FROM s GROUP BY c, e`,
+      [Date.parse(from)],
+    );
+    const total = forms.reduce((sum, row) => sum + row.n, 0) / 2;
+    console.log(`\n=== Forma z formą, ${label}: ${Math.round(total)} pojedynków ===`);
+    const shown = forms.filter((row) => row.people >= 3 && row.n >= 6).sort((a, b) => b.score / b.n - a.score / a.n);
+    console.log(`Formy z co najmniej 3 postaciami (wygrane, liczba walk, postaci): ${shown.map((row) => `${nameOf(row.c, row.e)} ${pct(row.score, row.n)}/${row.n}/${row.people}`).join(', ') || '-'}`);
+    const fewer = forms.filter((row) => row.people < 3 && row.e).map((row) => `${nameOf(row.c, row.e)} ${row.people}`);
+    if (fewer.length) console.log(`  formy z mniej niż 3 postaciami (tylko ich liczba): ${fewer.join(', ')}`);
+    const pairs = rows.filter((row) => row.mine >= 3 && row.theirs >= 3 && row.n >= 6 && row.mf && row.tf);
+    console.log('Forma przeciw formie (wygrane formy z wiersza / liczba walk; średni poziom: jej i rywala):');
+    const byForm = new Map();
+    for (const row of pairs) {
+      const key = `${row.mc}|${row.mf}`;
+      byForm.set(key, [...(byForm.get(key) ?? []), row]);
+    }
+    for (const [key, list] of [...byForm].sort(([a], [b]) => (nameOf(...a.split('|')) < nameOf(...b.split('|')) ? -1 : 1))) {
+      const cells = list.sort((a, b) => b.n - a.n).map((row) => `${nameOf(row.tc, row.tf)} ${pct(row.score, row.n)}/${row.n} (${Math.round(row.ml)} z ${Math.round(row.tl)})`);
+      console.log(`  ${nameOf(...key.split('|'))}: ${cells.join('; ')}`);
+    }
   }
 }
