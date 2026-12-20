@@ -3270,6 +3270,11 @@
       "id": "0.8.35",
       "title": "Wersja 0.8.35",
       "body": "- Rozdawanie punktów statystyk: pod wybranymi punktami gra pokazuje, co od nich wzrośnie, np. „Wzrośnie: maks. HP +25 · regeneracja +1,65 HP/min” przy Witalności. To samo widać w „Rozdaj ręcznie”, przy każdej statystyce.\n- Tablica zleceń w Osadzie liczy też Skrzynię Konta. Gdy w plecaku masz za mało, a resztę masz w Skrzyni Konta, karta zlecenia pokazuje „W Skrzyni Konta: …” i „Oddaj” działa. Gra najpierw pyta, czy wziąć brakujące sztuki ze Skrzyni Konta, i dopiero po Twojej zgodzie je bierze i oddaje zlecenie.\n- Tak samo przy Prośbach Gildii: przy „Daj” możesz dać więcej, niż masz przy sobie, jeśli resztę masz w Skrzyni Konta. Gra też najpierw o to pyta."
+    },
+    {
+      "id": "0.8.36",
+      "title": "Wersja 0.8.36",
+      "body": "- Nowe cechy Artefaktów Rdzenia. Przebicie pancerza (Artefakty elektryczności): Twoje ciosy fizyczne pomijają część pancerza wroga. Przebicie odporności (Artefakty sakrum): Twoje czary pomijają część odporności wroga na magię. Głębokie rany (Artefakty trucizny): wrogowie leczą się słabiej.\n- Każda z nich ma górną granicę dla wszystkich Artefaktów razem: 25% przy obu przebiciach i 35% przy Głębokich ranach.\n- Nowe cechy mogą wypaść na nowo zdobytych Artefaktach tych żywiołów. Artefakty, które już masz, się nie zmieniają.\n- Ile ich masz, zobaczysz w Statystykach, w „Parametrach dodatkowych”."
     }
   ]
 }

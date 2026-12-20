@@ -2612,6 +2612,10 @@
     "0.8.35": {
       "title": "Version 0.8.35",
       "body": "- Spending stat points: under the points you have chosen, the game shows what they will raise, e.g. “Will grow: max HP +25 · regeneration +1.65 HP/min” for Vitality. The same shows in “Spend by hand”, next to each stat.\n- The order board in the Settlement now counts the Account Chest too. When you hold too few and the rest is in the Account Chest, the order card shows “In the Account Chest: …” and “Deliver” works. The game first asks whether to take the missing pieces from the Account Chest, and only takes them and hands the order in once you agree.\n- The same goes for Guild Requests: with “Give” you can give more than you carry if the rest is in the Account Chest. The game asks first here too."
+    },
+    "0.8.36": {
+      "title": "Version 0.8.36",
+      "body": "- New traits of the Core's Artifacts. Armour pierce (Lightning Artifacts): your physical blows skip part of the foe's armour. Magic pierce (Sacred Artifacts): your spells skip part of the foe's magic resistance. Deep wounds (Poison Artifacts): foes heal less.\n- Each has an upper limit for all Artifacts together: 25% for both pierces and 35% for Deep wounds.\n- The new traits can come on newly won Artifacts of these elements. The Artifacts you already have do not change.\n- You can see how much you have in Stats, under “Advanced stats”."
     }
   }
 }
