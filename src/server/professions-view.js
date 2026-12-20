@@ -19,11 +19,14 @@ import {
   cropsPerHour,
   dishMinutes,
   farmingMinutes,
+  farmingYield,
   fightKind,
   fishPerHour,
   fishSlots,
   fishingMinutes,
+  fishingYield,
   gatheringMinutes,
+  gatheringYield,
   gearWearers,
   gemOf,
   herbSlots,
@@ -341,7 +344,7 @@ export function professionsView(row, now) {
               name: herb.name,
               description: herb.description,
               level: herb.level,
-              perHour: herbsPerHour(herb, gatherer.level, content(), perkWithRank(row, 'herbYield')),
+              perHour: herbsPerHour(herb, gatherer.level, content(), perkWithRank(row, 'herbYield')) * gatheringYield(content()),
               count: herbs[herb.id] ?? 0,
             }
           : { id: herb.id, level: herb.level, hidden: true, hint: say({ hidden }, 'hidden', 0, { level: herb.level }) },
@@ -425,7 +428,7 @@ function fishingView(level, row) {
     mastery: masteryText(fishing, fishing.texts, level),
     fish: content().fish.map((fish) =>
       fish.level <= level
-        ? { id: fish.id, name: fish.name, description: fish.description, level: fish.level, perHour: fishPerHour(fish, level, content()), count: pantry[fish.id] ?? 0 }
+        ? { id: fish.id, name: fish.name, description: fish.description, level: fish.level, perHour: fishPerHour(fish, level, content()) * fishingYield(content()), count: pantry[fish.id] ?? 0 }
         : { id: fish.id, level: fish.level, hidden: true, hint: say(fishing.texts, 'hidden', 0, { level: fish.level }) },
     ),
   };
@@ -490,7 +493,7 @@ function farmingView(level, row) {
     mastery: masteryText(farming, farming.texts, level),
     crops: content().crops.map((crop) =>
       crop.level <= level
-        ? { id: crop.id, name: crop.name, description: crop.description, level: crop.level, perHour: cropsPerHour(crop, level, content()) * farming.plotShare, count: pantry[crop.id] ?? 0 }
+        ? { id: crop.id, name: crop.name, description: crop.description, level: crop.level, perHour: cropsPerHour(crop, level, content()) * farmingYield(content()) * farming.plotShare, count: pantry[crop.id] ?? 0 }
         : { id: crop.id, level: crop.level, hidden: true, hint: say(farming.texts, 'hidden', 0, { level: crop.level }) },
     ),
   };

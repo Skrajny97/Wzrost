@@ -155,7 +155,8 @@ describe('Podbój (conquest.js; 1424 A): the Ołtarz, the Kuźnia and the Kopaln
         pieces += count;
       }
     }
-    assert.equal(pieces, 300 * 24 * content.guilds.conquest.package.materials);
+    // #535: the Ołtarz's yield times the package's pieces.
+    assert.equal(pieces, 300 * 24 * content.guilds.conquest.package.materials * (content.guilds.conquest.kinds.find((kind) => kind.id === 'altar').yield ?? 1));
     for (const [rarity, count] of Object.entries(odds)) assert.ok(Math.abs((counts[rarity] ?? 0) / pieces - count / total) < 0.03, `${rarity}: ${(counts[rarity] ?? 0) / pieces} vs ${count / total}`);
   });
 });

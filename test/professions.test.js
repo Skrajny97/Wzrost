@@ -110,17 +110,22 @@ describe('herbalism in the engine', () => {
   });
 
   test('about 6 Żywokost an hour at level 1, twice as many at 50, the time shared among the herbs', () => {
-    assert.equal(expectedHerbs(['comfrey'], 60, 1, content).comfrey.expected, 6);
-    assert.ok(Math.abs(expectedHerbs(['comfrey'], 60, 50, content).comfrey.expected - 11.88) < 1e-9);
+    // #535 (the author, 20.12.2026: „Rybołówstwo i Zielarstwo też musi
+    // dawać tylko 1,5 razy więcej wszystkiego”): the Zagajnik brings 1.5
+    // times the herbs of before.
+    const more = content.gathering.yield;
+    assert.equal(more, 1.5);
+    assert.ok(Math.abs(expectedHerbs(['comfrey'], 60, 1, content).comfrey.expected - 6 * more) < 1e-9);
+    assert.ok(Math.abs(expectedHerbs(['comfrey'], 60, 50, content).comfrey.expected - 11.88 * more) < 1e-9);
     const shared = expectedHerbs(['comfrey', 'mugwort'], 60, 10, content);
-    assert.ok(Math.abs(shared.comfrey.expected - 3.54) < 1e-9);
-    assert.ok(Math.abs(shared.mugwort.expected - 2.95) < 1e-9);
+    assert.ok(Math.abs(shared.comfrey.expected - 3.54 * more) < 1e-9);
+    assert.ok(Math.abs(shared.mugwort.expected - 2.95 * more) < 1e-9);
     // The same seed gathers the same; the counts stay within the spread.
     const night = { herbIds: ['comfrey'], minutes: 480, level: 1, seed: 'noc' };
     assert.deepEqual(gatherHerbs(night, content), gatherHerbs(night, content));
     for (let index = 0; index < 50; index++) {
       const { comfrey } = gatherHerbs({ ...night, seed: `s${index}` }, content);
-      assert.ok(comfrey >= 40 && comfrey <= 56, String(comfrey));
+      assert.ok(comfrey >= 61 && comfrey <= 83, String(comfrey));
     }
     // Even ten minutes brings something.
     for (let index = 0; index < 50; index++) {
@@ -371,7 +376,7 @@ describe('herbalism through the API', () => {
     const { report, character: after } = claimed.data;
     assert.equal(report.kind, 'herbs');
     const comfrey = report.herbs[0].count;
-    assert.ok(comfrey >= 12 && comfrey <= 18, String(comfrey));
+    assert.ok(comfrey >= 19 && comfrey <= 26, String(comfrey));
     // 150 minutes of work: L × levelMinutes a level (10 + 20 + 30 + 40 + 50 to the 6th since 0.3.87).
     const { level } = workProfession(herbalism, { level: 1, xp: 0 }, 150);
     assert.equal(report.profession.levelAfter, level);

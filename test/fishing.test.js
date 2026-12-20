@@ -39,10 +39,12 @@ describe('Rybołówstwo in the engine', () => {
     assert.ok(Math.abs(fishPerHour(roach, 51, content) - roach.perHour * 2) < 1e-9);
     let caught = 0;
     for (let index = 0; index < 400; index += 1) caught += fishCatch({ fishIds: ['roach'], minutes: 60, level: 1, seed: `r${index}` }, content).found.roach ?? 0;
-    near(caught / 400, roach.perHour, 0.1);
+    // #535: the Staw brings 1.5 times the fish of before.
+    assert.equal(content.fishing.yield, 1.5);
+    near(caught / 400, roach.perHour * 1.5, 0.1);
     // Two kinds share the time.
     const shared = expectedFish(['roach', 'perch'], 60, 10, content);
-    assert.ok(Math.abs(shared.roach.expected - fishPerHour(roach, 10, content) / 2) < 1e-9);
+    assert.ok(Math.abs(shared.roach.expected - (fishPerHour(roach, 10, content) * 1.5) / 2) < 1e-9);
     for (let index = 0; index < 50; index += 1) {
       assert.ok(Object.keys(fishCatch({ fishIds: ['golden-fish'], minutes: 10, level: 180, seed: `g${index}` }, content).found).length > 0);
     }

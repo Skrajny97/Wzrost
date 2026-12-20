@@ -104,7 +104,7 @@ function requireUnlocked(row) {
 }
 
 // The character's record of the towers: the highest floor won in each
-// tower and when it was first won there (since 0.8.35, #531), the floors
+// tower and when it was first won there (since 0.8.37, #531), the floors
 // whose chest it has taken there and the champions'
 // floors it has won there, whose trophy comes only with the first win (the
 // author: 483 A). The rework of 2.12.2026 started every record anew (1394 A,

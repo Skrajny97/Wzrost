@@ -47,7 +47,8 @@ export const nextPlots = (level, content) => content.farming.plots.find((/** @ty
 // Crops of one kind an hour at a level, for a field of the first level's
 // four plots sown with it alone (one plot grows farming.plotShare of it):
 // more with each level; `week`, the factor of the week the farming began in
-// (crops, weeks.js).
+// (crops, weeks.js). The Pole itself grows farmingYield times this (#535);
+// the Podbój's Łany count it without.
 /**
  * @param {Crop} crop
  * @param {number} level
@@ -56,6 +57,14 @@ export const nextPlots = (level, content) => content.farming.plots.find((/** @ty
  * @returns {number}
  */
 export const cropsPerHour = (crop, level, content, week = 1) => crop.perHour * (1 + content.farming.yieldPerLevel * (level - 1)) * week;
+
+// How many times the crops of cropsPerHour the Systemowe Pole grows (#535,
+// the author, 20.12.2026: „Rolnictwo jako Profesja powinna dawać 2 razy
+// więcej wszystkiego niż dotychczas”): farming.yield, 1 without it.
+/**
+ * @param {Content} content
+ */
+export const farmingYield = (content) => content.farming.yield ?? 1;
 
 // The slider's times: the shortest, then every step up to the longest.
 /**
@@ -94,7 +103,7 @@ const plotShareOf = (sown, shared, content) => (shared ? 1 / sown : content.farm
  * @param {Content} content
  * @param {number} [week]
  */
-const plotExpected = (crop, minutes, share, level, content, week = 1) => (cropsPerHour(crop, level, content, week) * share * minutes) / 60;
+const plotExpected = (crop, minutes, share, level, content, week = 1) => (cropsPerHour(crop, level, content, week) * farmingYield(content) * share * minutes) / 60;
 
 // What a farming of `minutes` should bring of each crop sown, its plots'
 // shares together: the expected count, and the lowest and highest the

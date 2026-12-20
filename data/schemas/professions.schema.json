@@ -221,6 +221,11 @@
           "type": "number",
           "minimum": 0
         },
+        "yield": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Wszystkie zioła Zielarstwa razy tyle (#535, autor 20.12.2026: „Rybołówstwo i Zielarstwo też musi dawać tylko 1,5 razy więcej wszystkiego”); 1, gdy brak. Tylko w samej Profesji: Szklarnia, nagrody zadań i Podbój liczą zioła bez tego."
+        },
         "spread": {
           "type": "number",
           "minimum": 0,
@@ -1794,6 +1799,11 @@
           "type": "number",
           "minimum": 0
         },
+        "yield": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Wszystkie ryby Rybołówstwa razy tyle (#535, autor 20.12.2026: „Rybołówstwo i Zielarstwo też musi dawać tylko 1,5 razy więcej wszystkiego”); 1, gdy brak. Tylko w samej Profesji: Podbój liczy ryby bez tego."
+        },
         "spread": {
           "type": "number",
           "minimum": 0,
@@ -1942,6 +1952,11 @@
         "yieldPerLevel": {
           "type": "number",
           "minimum": 0
+        },
+        "yield": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Wszystkie plony Rolnictwa razy tyle (#535, autor 20.12.2026: „Rolnictwo jako Profesja powinna dawać 2 razy więcej wszystkiego niż dotychczas”); 1, gdy brak. Tylko w samej Profesji: Podbój liczy plony bez tego."
         },
         "plotShare": {
           "type": "number",

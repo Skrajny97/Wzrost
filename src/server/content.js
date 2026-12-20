@@ -413,8 +413,9 @@ function ascensionContent(game) {
 
 // Podbój for the page (data/guilds.json `conquest`, 1415–1436): the map's
 // picture, the nine kinds with their places on it, their loot in words and
-// their guardians' names, the rules' numbers the page writes, and its words
-// without the server's refusals.
+// their guardians' names, the Skarbiec's chance of Time Points (#535), the
+// rules' numbers the page writes, and its words without the server's
+// refusals.
 function conquestContent(rules) {
   const game = content();
   const { art, attacksPerDay, maxHeld, holdHours, bonusHours, protectionHours, defenders, minActive, activeDays, kinds, texts } = rules;
@@ -429,7 +430,7 @@ function conquestContent(rules) {
     defenders,
     minActive,
     activeDays,
-    kinds: kinds.map(({ id, name, loot, description, monster, rare = false, area }) => ({ id, name, loot, description, guardian: monster, guardianName: game.monstersById[monster]?.name ?? monster, rare, area })),
+    kinds: kinds.map(({ id, name, loot, description, monster, rare = false, timePoints = null, area }) => ({ id, name, loot, description, guardian: monster, guardianName: game.monstersById[monster]?.name ?? monster, rare, timePoints, area })),
     texts: words,
   };
 }

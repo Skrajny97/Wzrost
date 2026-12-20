@@ -46,7 +46,7 @@ const ORDERS = {
 // The Wieże's orders, by=tower-solo and by=tower-party (#531, the author,
 // 20.12.2026: „ranking wieży: solo i przymierzy”): the characters that
 // have won a floor there, by the highest one (towers.js, best), a tie going
-// to the one that reached it first (reached, kept since 0.8.35; a floor
+// to the one that reached it first (reached, kept since 0.8.37; a floor
 // reached before that counts as the earliest), then by the level.
 const towerFloor = (id) => `coalesce(json_extract(c.towers, '$.best.${id}'), 0)`;
 const towerOrder = (id) => ({

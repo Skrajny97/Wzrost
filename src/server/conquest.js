@@ -49,6 +49,7 @@ import {
   conquestRace,
   conquestTerritoryName,
   conquestPayout,
+  countedForm,
   goodsEmpty,
   materialsText,
   professionState,
@@ -677,6 +678,7 @@ function goodsText(goods) {
     ...counted(goods.herbs, game.herbsById),
     ...counted(goods.pantry, game.pantryById),
     ...counted(goods.scrolls, scrolls),
+    (goods.timePoints ?? 0) > 0 && `${numberText(goods.timePoints)} ${countedForm(goods.timePoints, words().timePointForms)}`,
   ]
     .filter(Boolean)
     .join(', ');
@@ -710,6 +712,11 @@ export async function claimConquestChest(context) {
   if (goods.gold > 0) {
     sets.push('gold = gold + ?');
     binds.push(goods.gold);
+  }
+  // The Skarbiec's Time Points (#535).
+  if ((goods.timePoints ?? 0) > 0) {
+    sets.push('time_points = time_points + ?');
+    binds.push(goods.timePoints);
   }
   const scrolls = scrollAdds(goods.scrolls);
   await atomically(db, [

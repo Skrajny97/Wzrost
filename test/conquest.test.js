@@ -345,11 +345,11 @@ describe('Podbój on', () => {
     const before = await first('SELECT scrolls, steady_scrolls FROM characters WHERE name = ?', 'Wódz');
     const opened = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: map.chests[0].id });
     assert.equal(opened.status, 200, JSON.stringify(opened.data).slice(0, 300));
-    // An eighth of a Zwój Pewności an hour, a Zwój Ochrony for the bonus.
-    assert.deepEqual(opened.data.chest.goods.scrolls, { 'steady-scroll': 3, 'ward-scroll': 1 });
-    assert.match(opened.data.chest.text, /^Skrzynia z terytorium Obelisk Systemu I otwarta\. W środku: 3 × .+, 1 × .+\.$/);
+    // #535: 8 Zwojów Pewności for the whole hold, 2 Zwoje Ochrony for the bonus.
+    assert.deepEqual(opened.data.chest.goods.scrolls, { 'steady-scroll': 8, 'ward-scroll': 2 });
+    assert.match(opened.data.chest.text, /^Skrzynia z terytorium Obelisk Systemu I otwarta\. W środku: 8 × .+, 2 × .+\.$/);
     const now = await first('SELECT scrolls, steady_scrolls FROM characters WHERE name = ?', 'Wódz');
-    assert.deepEqual([now.steady_scrolls - before.steady_scrolls, now.scrolls - before.scrolls], [3, 1]);
+    assert.deepEqual([now.steady_scrolls - before.steady_scrolls, now.scrolls - before.scrolls], [8, 2]);
     assert.equal(opened.data.conquest.chests.length, 0);
     assert.equal(opened.data.character.name, 'Wódz');
     const again = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: map.chests[0].id });
@@ -359,6 +359,27 @@ describe('Podbój on', () => {
     const other = (await view('druh')).chests[0];
     assert.equal((await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: other.id })).status, 404);
     assert.equal((await as('wodz', 'GET', '/api/guild/todo')).data.todo.conquest, false);
+
+    // #535: the Skarbiec's chests of a whole hold, half of them with Time
+    // Points, given to the character and named in the chest's words.
+    const wodz = await idOf('Wódz');
+    for (let n = 0; n < 8; n++) {
+      await run('INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at) VALUES (?, ?, ?, 1, 24, 0, ?, ?, ?)', wodz, gt, 'treasury', since, since + DAY, TUESDAY);
+    }
+    let found = 0;
+    for (const chest of (await view('wodz')).chests) {
+      const points = (await first('SELECT time_points FROM characters WHERE id = ?', wodz)).time_points;
+      const treasury = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: chest.id });
+      assert.equal(treasury.status, 200, JSON.stringify(treasury.data).slice(0, 300));
+      const { goods, text } = treasury.data.chest;
+      assert.ok(goods.gold > 0);
+      assert.equal((await first('SELECT time_points FROM characters WHERE id = ?', wodz)).time_points - points, goods.timePoints ?? 0);
+      if (goods.timePoints > 0) {
+        found += 1;
+        assert.match(text, /\d+ Punkt(y|ów)? Czasu\.$/);
+      }
+    }
+    assert.ok(found > 0 && found < 8, `${found}`);
   });
 
   test("a disbanded guild's territory goes back to the System at the next look, with nobody's chest", async () => {

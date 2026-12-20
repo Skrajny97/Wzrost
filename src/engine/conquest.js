@@ -29,14 +29,14 @@ import { stackKey } from './crafting.js';
 import { herbsPerHour, professionState } from './professions.js';
 import { fishPerHour } from './fishing.js';
 import { cropsPerHour } from './farming.js';
-import { knownMinerals, mineralsPerHour } from './mining.js';
+import { knownMinerals, mineralsPerHour, veinGoldPerHour } from './mining.js';
 import { areaOfLevel, landPiece } from './land.js';
-import { createRng } from './rng.js';
+import { countEvents, createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, name: string, monster: string, attacks: number, rare?: boolean, area: number[] }} TerritoryKind */
+/** @typedef {{ id: string, name: string, monster: string, attacks: number, rare?: boolean, yield?: number, veinsMinutes?: number, timePoints?: { chance: number, min: number, max: number }, area: number[] }} TerritoryKind */
 /** @typedef {{ kind: string, id: string | null, name: string, count: number }} LootEntry A piece of loot: its kind, its id and name, how many (an hour, or in a chest). */
-/** @typedef {{ gold: number, resources: Record<string, number>, materials: Record<string, number>, parts: Record<string, number>, minerals: Record<string, number>, herbs: Record<string, number>, pantry: Record<string, number>, scrolls: Record<string, number> }} Goods */
+/** @typedef {{ gold: number, resources: Record<string, number>, materials: Record<string, number>, parts: Record<string, number>, minerals: Record<string, number>, herbs: Record<string, number>, pantry: Record<string, number>, scrolls: Record<string, number>, timePoints?: number }} Goods */
 
 const HOUR = 3600000;
 
@@ -249,6 +249,26 @@ function professionGoods(kind, list, perHour, level, share, other, content, know
  * @returns {LootEntry[]}
  */
 export function conquestHourly(kindId, level, classLevel, content, professions = {}) {
+  const kind = conquestKind(kindId, content);
+  // #535: the kind's yield times the hour's package, and the Kamieniołom's
+  // veins of gold besides (not times the yield).
+  const times = kind?.yield ?? 1;
+  const hourly = packageHourly(kindId, level, classLevel, content, professions).map((entry) => ({ ...entry, count: entry.count * times }));
+  if (kind?.veinsMinutes) hourly.push({ kind: 'gold', id: 'veins', name: conquestRules(content).texts.veins, count: (veinGoldPerHour(level, content) * kind.veinsMinutes) / 60 });
+  return hourly;
+}
+
+// The package of an hour of a kind, as conquestHourly's, before the kind's
+// yield.
+/**
+ * @param {string} kindId
+ * @param {number} level
+ * @param {number} classLevel
+ * @param {Content} content
+ * @param {Record<string, any>} professions
+ * @returns {LootEntry[]}
+ */
+function packageHourly(kindId, level, classLevel, content, professions) {
   const rules = conquestRules(content);
   const loot = rules.package;
   const texts = rules.texts;
@@ -291,7 +311,7 @@ export function conquestHourly(kindId, level, classLevel, content, professions =
     case 'fields':
       return professionGoods('crop', content.crops, cropsPerHour, craft, goods, texts.otherCrops, content, knows);
     case 'obelisk':
-      return [{ kind: 'scroll', id: loot.scroll.id, name: scrollName(loot.scroll.id, content), count: loot.scroll.perHour }];
+      return [{ kind: 'scroll', id: loot.scroll.id, name: scrollName(loot.scroll.id, content), count: loot.scroll.perDay / rules.holdHours }];
     default:
       return [];
   }
@@ -369,7 +389,7 @@ export function conquestBonus(kindId, level, content, professions = {}) {
     case 'fields':
       return best('crop', content.crops);
     case 'obelisk':
-      return { items: [{ kind: 'scroll', id: bonus.item, name: scrollName(bonus.item, content), count: 1 }] };
+      return { items: [{ kind: 'scroll', id: bonus.item, name: scrollName(bonus.item, content), count: bonus.itemCount ?? 1 }] };
     default:
       return {};
   }
@@ -377,7 +397,7 @@ export function conquestBonus(kindId, level, content, professions = {}) {
 
 // Goods with nothing in them.
 /** @returns {Goods} */
-export const emptyGoods = () => ({ gold: 0, resources: {}, materials: {}, parts: {}, minerals: {}, herbs: {}, pantry: {}, scrolls: {} });
+export const emptyGoods = () => ({ gold: 0, resources: {}, materials: {}, parts: {}, minerals: {}, herbs: {}, pantry: {}, scrolls: {}, timePoints: 0 });
 
 /**
  * @param {Record<string, number>} into
@@ -458,6 +478,10 @@ export function conquestChest({ kind, level, classLevel, hours, bonus, seed, pro
   const times = hours + (extra.hours ?? 0);
   const craft = craftLevel(level, content);
   for (const entry of hourly) {
+    if (entry.kind === 'gold' && entry.id === 'veins') {
+      goods.gold += veinsGold(level, ((conquestKind(kind, content)?.veinsMinutes ?? 0) / 60) * times, rng, content);
+      continue;
+    }
     const count = whole(entry.count * times, rng);
     if (count <= 0) continue;
     if (entry.kind === 'gold') goods.gold += count;
@@ -492,11 +516,33 @@ export function conquestChest({ kind, level, classLevel, hours, bonus, seed, pro
     else if (item.kind === 'herb' && item.id) put(goods.herbs, item.id, item.count);
     else if (item.id) put(goods.pantry, item.id, item.count);
   }
+  // The Skarbiec's Time Points (#535): the chance for a whole hold, a
+  // shorter one its share of it.
+  const points = conquestKind(kind, content)?.timePoints;
+  if (points && rng.next() < points.chance * Math.min(1, hours / conquestRules(content).holdHours)) goods.timePoints = rng.int(points.min, points.max);
   return goods;
+}
+
+// The gold of the veins of `hours` of digging (#535, the Kamieniołom), as
+// Górnictwo strikes them (mineMinerals): as many veins as come on average,
+// each with its share of the hour's gold ± its spread.
+/**
+ * @param {number} level
+ * @param {number} hours
+ * @param {{ next: () => number, float: (min: number, max: number) => number, chance: (p: number) => boolean }} rng
+ * @param {Content} content
+ */
+function veinsGold(level, hours, rng, content) {
+  const { veins } = content.mining;
+  const count = countEvents(veins.perHour * hours, /** @type {any} */ (rng));
+  const each = veinGoldPerHour(level, content) / veins.perHour;
+  let gold = 0;
+  for (let index = 0; index < count; index += 1) gold += Math.max(1, Math.round(each * rng.float(1 - veins.spread, 1 + veins.spread)));
+  return gold;
 }
 
 // Whether goods hold nothing.
 /**
  * @param {Goods} goods
  */
-export const goodsEmpty = (goods) => goods.gold <= 0 && ['resources', 'materials', 'parts', 'minerals', 'herbs', 'pantry', 'scrolls'].every((key) => Object.keys(/** @type {Record<string, any>} */ (goods)[key]).length === 0);
+export const goodsEmpty = (goods) => goods.gold <= 0 && !(goods.timePoints && goods.timePoints > 0) && ['resources', 'materials', 'parts', 'minerals', 'herbs', 'pantry', 'scrolls'].every((key) => Object.keys(/** @type {Record<string, any>} */ (goods)[key]).length === 0);

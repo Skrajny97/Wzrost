@@ -24,11 +24,13 @@ import {
   conquestRace,
   conquestRareOdds,
   conquestTerritoryName,
+  cropsPerHour,
   expectedFish,
   expectedHerbs,
   goodsEmpty,
   parseStack,
   strikeHpGrowth,
+  veinGoldPerHour,
 } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
@@ -138,6 +140,9 @@ describe('Podbój: the map, the guardians and the defenders', () => {
   });
 });
 
+// The yield of a kind's hour (#535): its package times this.
+const yieldOf = (id) => rules.kinds.find((kind) => kind.id === id).yield ?? 1;
+
 describe("Podbój's loot (1424 A)", () => {
   test("an hour of each kind at the character's level: the Kopalnia's gems only up to epic, the Kuźnia's two parts, the Ołtarz's quarter of a piece, the Obelisk's eighth of a scroll", () => {
     const top = rank(rules.package.topRarity);
@@ -153,13 +158,14 @@ describe("Podbój's loot (1424 A)", () => {
         assert.ok(mineral.kind !== 'gem' || rank(mineral.rarity) <= top, `${level} ${entry.id}`);
       }
       const parts = conquestHourly('forge', level, level, content);
-      assert.ok(Math.abs(parts.reduce((sum, entry) => sum + entry.count, 0) - rules.package.parts.count) < 1e-9);
+      assert.ok(Math.abs(parts.reduce((sum, entry) => sum + entry.count, 0) - rules.package.parts.count * yieldOf('forge')) < 1e-9);
       assert.ok(parts.every((entry) => rank(content.partsById[entry.id].rarity) <= rank('epic')));
       assert.deepEqual(
         conquestHourly('altar', level, level, content).map((entry) => entry.count),
-        [rules.package.materials],
+        [rules.package.materials * yieldOf('altar')],
       );
-      assert.deepEqual(conquestHourly('obelisk', level, level, content), [{ kind: 'scroll', id: 'steady-scroll', name: content.workshop.steadyScroll.name, count: 0.125 }]);
+      // #535: 8 Zwojów Pewności for a whole hold.
+      assert.deepEqual(conquestHourly('obelisk', level, level, content), [{ kind: 'scroll', id: 'steady-scroll', name: content.workshop.steadyScroll.name, count: 8 / rules.holdHours }]);
       // #419: the Puszcza's herbs, the Jezioro's fish and the Łany's crops
       // are `professionMinutes` of the profession's hour shared among all
       // the goods known, as the profession shares it, not each good's whole
@@ -167,9 +173,10 @@ describe("Podbój's loot (1424 A)", () => {
       const total = (kind) => conquestHourly(kind, level, level, content, known).filter((entry) => entry.kind !== 'resource').reduce((sum, entry) => sum + entry.count, 0);
       const gathered = (expected) => Object.values(expected).reduce((sum, one) => sum + one.expected, 0);
       const herbIds = content.herbs.filter((herb) => herb.level <= craft).map((herb) => herb.id);
-      assert.ok(Math.abs(total('forest') - gathered(expectedHerbs(herbIds, rules.package.professionMinutes, craft, content))) < 1e-9, `${level} forest`);
+      // The Zagajnik's own #535 yield is not the Puszcza's.
+      assert.ok(Math.abs(total('forest') - (yieldOf('forest') / content.gathering.yield) * gathered(expectedHerbs(herbIds, rules.package.professionMinutes, craft, content))) < 1e-9, `${level} forest`);
       const fishIds = content.fish.filter((fish) => fish.level <= craft).map((fish) => fish.id);
-      assert.ok(Math.abs(total('lake') - gathered(expectedFish(fishIds, rules.package.professionMinutes, craft, content))) < 1e-9, `${level} lake`);
+      assert.ok(Math.abs(total('lake') - (yieldOf('lake') / content.fishing.yield) * gathered(expectedFish(fishIds, rules.package.professionMinutes, craft, content))) < 1e-9, `${level} lake`);
     }
     // More gold, wood and stone a level higher.
     assert.ok(conquestHourly('treasury', 200, 200, content)[0].count > conquestHourly('treasury', 100, 100, content)[0].count);
@@ -188,7 +195,7 @@ describe("Podbój's loot (1424 A)", () => {
     const [herb] = conquestBonus('forest', 100, content, skilled(100)).items;
     assert.equal(herb.id, content.herbs.filter((one) => one.level <= 100).at(-1).id);
     assert.equal(herb.count, rules.package.bonus.best);
-    assert.deepEqual(conquestBonus('obelisk', 100, content).items.map((item) => [item.id, item.count]), [['ward-scroll', 1]]);
+    assert.deepEqual(conquestBonus('obelisk', 100, content).items.map((item) => [item.id, item.count]), [['ward-scroll', 2]]);
   });
 
   test('#463: twice the herbs, fish, crops and minerals, but only those the member found in the profession', () => {
@@ -211,7 +218,8 @@ describe("Podbój's loot (1424 A)", () => {
       // The same profession's hour, shared among fewer goods.
       const expected = (kind === 'forest' ? expectedHerbs : expectedFish)(known.map((good) => good.id), rules.package.professionMinutes, craft, content);
       const sum = Object.values(expected).reduce((total, one) => total + one.expected, 0);
-      assert.ok(Math.abs(goods.reduce((total, entry) => total + entry.count, 0) - sum) < 1e-9, `${profession} ${low}`);
+      const own = kind === 'forest' ? content.gathering.yield : content.fishing.yield;
+      assert.ok(Math.abs(goods.reduce((total, entry) => total + entry.count, 0) - (yieldOf(kind) / own) * sum) < 1e-9, `${profession} ${low}`);
       // The bonus: the rarest the member knows.
       assert.equal(conquestBonus(kind, level, content, { [profession]: { level: low } }).items[0].id, known.at(-1).id);
     }
@@ -240,27 +248,75 @@ describe("Podbój's loot (1424 A)", () => {
   test('a chest: whole pieces of its hours, the same for the same seed; the bonus with it when it came', () => {
     const chest = (kind, hours, bonus, seed = 'skrzynia') => conquestChest({ kind, level: 150, classLevel: 170, hours, bonus, seed }, content);
     assert.deepEqual(chest('altar', 24, true), chest('altar', 24, true));
-    // The Ołtarz: 6 pieces of the land's materials for 24 hours, 7 with
-    // the rare one.
+    // The Ołtarz: 12 pieces of the land's materials for 24 hours (#535:
+    // twice the 6 before), 13 with the rare one.
     const pieces = (goods) => Object.values(goods.materials).reduce((sum, count) => sum + count, 0);
-    assert.equal(pieces(chest('altar', 24, false)), 6);
-    assert.equal(pieces(chest('altar', 24, true)), 7);
-    // The Kuźnia: about 2 parts an hour.
+    assert.equal(pieces(chest('altar', 24, false)), 12);
+    assert.equal(pieces(chest('altar', 24, true)), 13);
+    // The Kuźnia: about 3 parts an hour (#535: 1.5 times 2).
     const parts = Object.values(chest('forge', 24, false).parts).reduce((sum, count) => sum + count, 0);
-    assert.ok(parts >= 42 && parts <= 54, `${parts}`);
+    assert.ok(parts >= 63 && parts <= 81, `${parts}`);
     // The Skarbiec: gold, 6 hours more with the bonus.
     const gold = chest('treasury', 24, false).gold;
     const hourly = conquestHourly('treasury', 150, 170, content)[0].count;
     assert.ok(Math.abs(gold - 24 * hourly) <= 1);
     assert.ok(Math.abs(chest('treasury', 24, true).gold - 30 * hourly) <= 1);
-    // The Obelisk: an eighth of a Zwój Pewności an hour, a Zwój Ochrony with the bonus.
-    assert.deepEqual(chest('obelisk', 24, true).scrolls, { 'steady-scroll': 3, 'ward-scroll': 1 });
+    // The Obelisk (#535): 8 Zwojów Pewności for 24 hours, 2 Zwoje Ochrony
+    // with the bonus.
+    assert.deepEqual(chest('obelisk', 24, true).scrolls, { 'steady-scroll': 8, 'ward-scroll': 2 });
+    assert.deepEqual(chest('obelisk', 12, false).scrolls, { 'steady-scroll': 4 });
     // The Jezioro: its fish in the Spiżarnia, the Łany's crops too.
     assert.ok(Object.keys(chest('lake', 10, false).pantry).every((id) => content.fishById[id]));
     assert.ok(Object.keys(chest('fields', 10, false).pantry).every((id) => content.cropsById[id]));
     assert.ok(Object.keys(chest('forest', 10, false).herbs).every((id) => content.herbsById[id]));
     // A few minutes held: maybe nothing.
     assert.ok(goodsEmpty(conquestChest({ kind: 'obelisk', level: 150, classLevel: 170, hours: 0.01, bonus: false, seed: 'nic' }, content)));
+  });
+
+  test('#535: more of each kind, the Kamieniołom\'s veins of gold, the Skarbiec\'s Time Points', () => {
+    // The author (20.12.2026): Kamieniołom 3 times, Puszcza 1.5, Kuźnia
+    // 1.5, Ołtarz 2, Skarbiec 3, Jezioro 1.5, Łany 1.5 times what they gave;
+    // the Kopalnia as it was. The professions' own new yields (Rolnictwo 2,
+    // Zielarstwo and Rybołówstwo 1.5) are not in them.
+    assert.deepEqual(
+      Object.fromEntries(rules.kinds.map((kind) => [kind.id, kind.yield ?? 1])),
+      { mine: 1, forest: 1.5, quarry: 3, forge: 1.5, altar: 2, treasury: 3, lake: 1.5, fields: 1.5, obelisk: 1 },
+    );
+    assert.deepEqual([content.farming.yield, content.gathering.yield, content.fishing.yield], [2, 1.5, 1.5]);
+    const crops = conquestHourly('fields', 200, 200, content).reduce((sum, entry) => sum + entry.count, 0);
+    const firstCrops = content.crops.filter((crop) => crop.level <= 1);
+    const before = firstCrops.reduce((sum, crop) => sum + cropsPerHour(crop, Math.min(200, ...['herbalism', 'fishing', 'farming', 'mining'].map((id) => content.professionsById[id].maxLevel)), content), 0) / firstCrops.length;
+    assert.ok(Math.abs(crops - 1.5 * before * (rules.package.professionMinutes / 60)) < 1e-9, `${crops} ${before}`);
+    // The Kamieniołom: its stone and iron ore, and gold of veins as
+    // Górnictwo strikes them, 10 minutes of digging an hour held.
+    const level = 150;
+    const quarry = conquestHourly('quarry', level, level, content);
+    assert.deepEqual(quarry.map((entry) => [entry.kind, entry.id]), [['resource', 'stone'], ['resource', 'iron-ore'], ['gold', 'veins']]);
+    assert.ok(Math.abs(quarry[2].count - veinGoldPerHour(level, content) / 6) < 1e-9);
+    let gold = 0;
+    let none = 0;
+    for (let n = 0; n < 400; n++) {
+      const chest = conquestChest({ kind: 'quarry', level, classLevel: level, hours: 24, bonus: false, seed: `zyly${n}` }, content);
+      gold += chest.gold;
+      if (chest.gold === 0) none += 1;
+      assert.ok(chest.resources.stone > 0 && chest.resources['iron-ore'] > 0);
+    }
+    // On average the hour's gold of the veins; a whole hold always strikes
+    // some (8 veins on average, as countEvents draws them).
+    assert.ok(Math.abs(gold / 400 - 24 * quarry[2].count) < 0.05 * 24 * quarry[2].count, `${gold / 400} vs ${24 * quarry[2].count}`);
+    assert.equal(none, 0);
+    // The Skarbiec: half the chests of a whole hold with 1–15 Time Points,
+    // a quarter of those of half a hold, none of the other kinds'.
+    const points = (hours, kind = 'treasury') => Array.from({ length: 1000 }, (_, n) => conquestChest({ kind, level, classLevel: level, hours, bonus: false, seed: `czas${n}` }, content).timePoints ?? 0);
+    const whole = points(24);
+    assert.ok(whole.every((count) => count === 0 || (count >= 1 && count <= 15 && Number.isInteger(count))));
+    assert.ok(new Set(whole).has(1) && new Set(whole).has(15));
+    const share = (list) => list.filter((count) => count > 0).length / list.length;
+    assert.ok(Math.abs(share(whole) - 0.5) < 0.05, `${share(whole)}`);
+    assert.ok(Math.abs(share(points(12)) - 0.25) < 0.05, `${share(points(12))}`);
+    assert.equal(share(points(24, 'altar')), 0);
+    // Time Points alone are not an empty chest.
+    assert.ok(!goodsEmpty({ gold: 0, resources: {}, materials: {}, parts: {}, minerals: {}, herbs: {}, pantry: {}, scrolls: {}, timePoints: 3 }));
   });
 
   test("the Ołtarz's rare piece: a mythic one is the land's elite's trophy, a divine one its champion's", () => {

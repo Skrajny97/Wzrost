@@ -52,7 +52,10 @@ const amount = (value) => (value >= 10 ? formatNumber(Math.round(value)) : value
 
 // Pieces of loot in words: "9 × Kwarc", and gold as its number beside its
 // coin.
-const pieceText = (entry, count, format = formatNumber) => (entry.kind === 'gold' ? format(count) : `${format(count)} × ${entry.name}`);
+// Gold in words, „1 204 złota” (#535: the Kamieniołom's veins stand beside
+// its stone in one line, so the number alone would not say what it is).
+const pieceText = (entry, count, format = formatNumber) =>
+  entry.kind === 'gold' ? filled(state.content.conquest.texts.goldCount, { count: format(count) }) : `${format(count)} × ${entry.name}`;
 
 // A territory's state for the character: free (the System's), its guild's
 // or another guild's.
@@ -522,6 +525,9 @@ export function mountConquest(container) {
           ),
         ),
       ),
+      // The Skarbiec's chance of Time Points in a chest (#535).
+      kind.timePoints &&
+        h('p', { class: 'conquest-note', text: filled(texts.timePointsChance, { chance: formatNumber(Math.round(kind.timePoints.chance * 100)), min: kind.timePoints.min, max: kind.timePoints.max }) }),
       h('p', { class: 'conquest-note muted', text: filled(texts.levelNote, { level: view.level }) }),
       loot.known && h('p', { class: 'conquest-note muted', text: filled(texts.knownNote, { profession: loot.known.profession, level: loot.known.level }) }),
       h(
