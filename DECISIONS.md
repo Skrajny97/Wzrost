@@ -3639,6 +3639,27 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Rozdawanie statystyk: co wzrośnie (#533, 0.8.35, 20.12.2026)
+
+Autor: „Do tego niech w trakcie rozdawania statystyk pokazuje się jakie wartości wzrosną dzięki danej statystyce, np. o ile urośnie HP dzięki dodaniu punktów w Witalność”.
+
+1. **Gdzie:** w Statystykach pod każdą statystyką, której wybrano punkty (przed „Zatwierdź”), oraz w „Rozdaj ręcznie” przy każdym wierszu: „Wzrośnie: maks. HP +25 · regeneracja +1,65 HP/min”. Liczby idą z tych samych wzorów co karta postaci, z założonym ekwipunkiem.
+2. **Skąd liczby:** serwer liczy je w `POST /api/character/points/preview` (`previewPoints` w `src/server/characters.js`, `pointGains` w `src/engine/preview.js`): postać z wybranymi punktami minus postać bez nich, osobno dla każdej statystyki, której dotyczy wybór. Obrażenia i moc umiejętności podaje jako procent wzrostu, resztę jako przyrost wartości. Zapytanie idzie 250 ms po ostatnim „+”, więc szybkie stukanie robi jedno zapytanie.
+3. **Bez makiet:** to drobna zmiana istniejącego ekranu (jedna linijka pod statystyką), sprawdzona na zrzutach 390, 1366 i 1920 px.
+4. **Testy:** `test/game.test.js` („the points chosen show what they would add”).
+
+## Oddawanie ze Skrzyni Konta: tablica zleceń i Prośby Gildii (#534, 0.8.35, 20.12.2026)
+
+Autor: „Do tego przy różnych oddaniach - np. zleceniach na tablicy zleceń - niech wliczają się przedmioty ze Skrzyni Konta, ale gdy będzie konieczne skorzystanie ze wspomnianej skrzyni - niech gra pyta czy to zrobić i wziąć te przedmioty ze Skrzyni Konta”.
+
+1. **Tablica zleceń w Osadzie:** karta zlecenia pokazuje „W Skrzyni Konta: N”, gdy postać ma za mało, a Skrzynia Konta ma coś z tego. Gdy razem starcza, „Oddaj” jest aktywne i świeci kropka „Można oddać”. Po „Oddaj” gra pyta „Wziąć ze Skrzyni Konta?” („Brakuje Ci N szt. Weźmiesz je ze Skrzyni Konta i od razu oddasz zlecenie.”). Dopiero po „Weź i oddaj” serwer przenosi brakujące sztuki ze Skrzyni Konta do postaci i oddaje zlecenie.
+2. **Prośby Gildii:** wiersz prośby pokazuje „W Skrzyni Konta: N”, a pole „Ile dać” pozwala dać do tylu, ile brakuje w prośbie i ile jest razem przy postaci i w Skrzyni Konta. Gdy wpisana liczba jest większa niż to, co postać ma przy sobie, gra pyta tak samo („Weź i daj”).
+3. **Jak bierze:** tylko tyle, ile brakuje, i tylko po zgodzie (`fromChest: true` w zapytaniu). Najpierw sztuki tej samej postaci, potem innych postaci konta, które przychodzą jak od innych (poza Encyklopedią), tak jak przy „Weź” w Skrzyni (`goodsOutOfChest` w `src/server/chest.js`, wspólne z „Weź”). Zamówienia „dowolnych materiałów” rzadkości biorą z każdego stosu tej rzadkości w Skrzyni. Zlecenia Warsztatu i jubilera (przedmioty) Skrzyni nie liczą.
+4. **Skrzynia zamknięta** (postać poniżej poziomu Skrzyni) nie liczy się wcale. Gdy w Skrzyni jest za mało, zapytanie kończy się „Brakuje Ci jeszcze tego, o co proszą, także w Skrzyni Konta.” i nic się nie rusza. Gdy oddanie nie wyjdzie już po przeniesieniu, sztuki zostają u postaci.
+5. **Bez makiet:** nowa linijka na istniejącej karcie i pytanie w zwykłym okienku potwierdzenia; sprawdzone na zrzutach 390, 1366 i 1920 px.
+6. **Poprawka przy okazji:** `src/server/chest.js` woła `chestSlots` przez funkcję, a nie przez alias, bo Osada i Prośby Gildii importują teraz ten moduł i może się wczytać przed `characters.js`.
+7. **Testy:** `test/settlement.test.js` („#534: an order counts the goods of the Skrzynia Konta…”), `test/guild-requests.test.js` („#534: a gift counts the Skrzynia Konta…”).
+
 ## Druid: przywołańce Arcydruida widocznie silniejsze (#530, 0.8.34, 20.12.2026)
 
 Gracz zapytał, czy odporności przywołańców Druida i Arcydruida zależą od statystyk postaci, bo po ewolucji w Arcydruida jego przywołańce wydawały mu się słabsze. Autor: „Do sprawdzenia przywołańce arcydruida + ulepszenie ich jeśli trzeba, one mają być widocznie silniejsze od poprzednich, jeśli trzeba to można osłabić konwersję u samego arcydruida zeby bil slabiej a przywolance lepiej, jesli balans musi byc zachowany”.

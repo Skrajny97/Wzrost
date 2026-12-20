@@ -3265,6 +3265,11 @@
       "id": "0.8.34",
       "title": "Wersja 0.8.34",
       "body": "- Arcydruid: Prastary dąb i Niedźwiedź są teraz silniejsze od Enta i Niedźwiedzia Druida. Zadają o jedną piątą więcej obrażeń i mają więcej HP. Dotąd po ewolucji były słabsze, bo ta sama siła dzieliła się na trzy przywołańce zamiast dwóch. Za to sam Arcydruid bije bronią słabiej, a Żubr bodzie słabiej, ale szarżuje i ogłusza tak jak dotąd.\n- Pradruid i Ojciec Puszczy: każdy przywołaniec, który przechodzi z poprzedniej formy (dęby, Niedźwiedź i Żubr), jest po ewolucji co najmniej tak silny jak przed nią. Dęby i Niedźwiedź biją dużo mocniej, Żubr i Łoś bodą słabiej, a razem przywołańce zadają więcej niż dotąd.\n- Jak liczą się przywołańce Druida: bronią się pancerzem i odpornością na magię postaci, ich HP to część maks. many z umiejętności i 75% maks. HP postaci, a ich ciosy rosną z obrażeniami broni postaci."
+    },
+    {
+      "id": "0.8.35",
+      "title": "Wersja 0.8.35",
+      "body": "- Rozdawanie punktów statystyk: pod wybranymi punktami gra pokazuje, co od nich wzrośnie, np. „Wzrośnie: maks. HP +25 · regeneracja +1,65 HP/min” przy Witalności. To samo widać w „Rozdaj ręcznie”, przy każdej statystyce.\n- Tablica zleceń w Osadzie liczy też Skrzynię Konta. Gdy w plecaku masz za mało, a resztę masz w Skrzyni Konta, karta zlecenia pokazuje „W Skrzyni Konta: …” i „Oddaj” działa. Gra najpierw pyta, czy wziąć brakujące sztuki ze Skrzyni Konta, i dopiero po Twojej zgodzie je bierze i oddaje zlecenie.\n- Tak samo przy Prośbach Gildii: przy „Daj” możesz dać więcej, niż masz przy sobie, jeśli resztę masz w Skrzyni Konta. Gra też najpierw o to pyta."
     }
   ]
 }
