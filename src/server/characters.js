@@ -118,6 +118,7 @@ import {
   pointSources,
   propertiesAs,
   statShares,
+  pointGains,
   unlockedFeatures,
   upgradeCost,
   buildMinutes,
@@ -3244,6 +3245,28 @@ export async function spendPoints(context) {
     throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
   }
   return savePoints(context, player, points);
+}
+
+// POST /api/character/points/preview (#533): what the points chosen on the
+// stats screen and not given yet would add, for each stat on its own
+// (pointGains in the engine), in the keys of a stat's `gives`. Nothing is
+// saved; points the character no longer has are refused as by "Zatwierdź".
+export async function previewPoints(context) {
+  const { player } = await requirePlayer(context);
+  const body = await readJson(context.request);
+  const added = body.points;
+  const invalid = new ApiError(400, 'invalid_points', 'Nieprawidłowy podział punktów.');
+  if (added === null || typeof added !== 'object' || Array.isArray(added)) throw invalid;
+  const character = engineCharacter(player.row);
+  let total = 0;
+  for (const [stat, value] of Object.entries(added)) {
+    if (!content().statsById[stat] || !Number.isInteger(value) || value < 0) throw invalid;
+    total += value;
+  }
+  if (!(total <= freePoints(character, content()))) {
+    throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
+  }
+  return json({ gains: pointGains(character, equippedItems(player), added, content()) });
 }
 
 export async function autoPoints(context) {

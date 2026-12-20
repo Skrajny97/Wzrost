@@ -368,13 +368,15 @@ function elementValues(unit, level, content) {
 // of the professions' XP (`professionXp`, Intelekt's); its HP is among the
 // combat values. Mądrość also the share more its healing and mana potions
 // restore (`potions`, balance.potionWisdom).
+// With `only`, those stats alone.
 /**
  * @param {Character} character
  * @param {Item[]} equipped
  * @param {Content} content
+ * @param {string[]} [only]
  * @returns {Record<string, Partial<Record<ShareKey, number>>>}
  */
-export function statShares(character, equipped, content) {
+export function statShares(character, equipped, content, only = content.statIds) {
   const now = combatValues(character, equipped, content);
   const { totals, sources } = computeStats(character, equipped, content);
   const side = sideStats(character, totals, content);
@@ -391,7 +393,7 @@ export function statShares(character, equipped, content) {
   /** @type {ValueKey[]} */
   const keys = ['damage', 'skillPower', 'reduction', 'dodge', 'armorPierce', 'crit', 'effectResist', 'speed', 'maxHp', 'mana', 'regen', 'recovery', 'potions'];
   return Object.fromEntries(
-    content.statIds.map((/** @type {string} */ stat) => {
+    only.map((/** @type {string} */ stat) => {
       // The Rdzeń's share of a stat goes with the stat's other points.
       const points = { ...character.points, [stat]: (character.points[stat] ?? 0) - (totals[stat] - sources[stat].core) };
       const without = combatValues({ ...character, points }, equipped, content);
@@ -402,6 +404,41 @@ export function statShares(character, equipped, content) {
         if (Math.abs(share) > 1e-9) shares[key] = share;
       }
       return [stat, { ...shares, ...spare[stat] }];
+    }),
+  );
+}
+
+// What the points chosen on the stats screen would add (#533, the author,
+// 20.12.2026: „niech w trakcie rozdawania statystyk pokazuje się jakie
+// wartości wzrosną dzięki danej statystyce, np. o ile urośnie HP dzięki
+// dodaniu punktów w Witalność”): for each stat given points in `added`, on
+// its own, how much more its share (statShares) is with them, in the same
+// keys: the damage and the skills' strength as a relative change against
+// now (0.05 is +5%), the rest in their own units.
+/**
+ * @param {Character} character
+ * @param {Item[]} equipped
+ * @param {Record<string, number>} added
+ * @param {Content} content
+ * @returns {Record<string, Partial<Record<ShareKey, number>>>}
+ */
+export function pointGains(character, equipped, added, content) {
+  const stats = Object.keys(added).filter((stat) => added[stat] > 0);
+  const before = statShares(character, equipped, content, stats);
+  return Object.fromEntries(
+    stats.map((stat) => {
+      const more = { ...character, points: { ...character.points, [stat]: (character.points[stat] ?? 0) + added[stat] } };
+      const after = statShares(more, equipped, content, [stat])[stat];
+      /** @type {Partial<Record<ShareKey, number>>} */
+      const gains = {};
+      for (const key of /** @type {ShareKey[]} */ (Object.keys({ ...before[stat], ...after }))) {
+        const was = before[stat][key] ?? 0;
+        const is = after[key] ?? 0;
+        // Both measured against the stat at nothing, the same for both.
+        const gain = key === 'damage' || key === 'skillPower' ? (1 + is) / (1 + was) - 1 : is - was;
+        if (Math.abs(gain) > 1e-9) gains[key] = gain;
+      }
+      return [stat, gains];
     }),
   );
 }

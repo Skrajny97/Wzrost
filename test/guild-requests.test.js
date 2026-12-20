@@ -151,6 +151,34 @@ describe('the Prośby Gildii through the API', () => {
 
   // The author's 571 ("koniecznie"): the gems and ores of Górnictwo in the
   // Prośby Gildii too.
+  test('#534: a gift counts the Skrzynia Konta and takes what it lacks from it only when asked', async () => {
+    await setStacks('Druh', 'materials', { 'material:common': 1 });
+    const { mine } = (await ask('mistrz', { kind: 'material', key: 'material:common', count: 6 })).data;
+    const druh = await first("SELECT id, user_id FROM characters WHERE name = 'Druh'");
+    const inChest = async () => (await first("SELECT count FROM chest_goods WHERE good = 'material:common'"))?.count ?? 0;
+    // Nothing in the chest: asked or not, not enough.
+    const none = await as('druh', 'POST', '/api/guild/requests/give', { requestId: mine.id, count: 3, fromChest: true });
+    assert.equal(none.status, 409);
+    assert.equal(none.data.error.message, 'Brakuje Ci tego także w Skrzyni Konta.');
+    await run("INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded) VALUES (?, ?, 'material', 'material:common', 4, 0)", druh.user_id, druh.id);
+    const offered = (await as('druh', 'GET', '/api/guild/requests')).data.requests[0];
+    assert.deepEqual([offered.have, offered.inChest, offered.give, offered.giveWithChest], [1, 4, 1, 5]);
+    // Not asked to: nothing leaves the chest.
+    assert.equal((await give('druh', mine.id, 3)).data.error.code, 'not_enough');
+    assert.equal(await inChest(), 4);
+    // Asked to: the two missing pieces come from the chest, all three go to the asker.
+    const given = await as('druh', 'POST', '/api/guild/requests/give', { requestId: mine.id, count: 3, fromChest: true });
+    assert.equal(given.status, 200, JSON.stringify(given.data).slice(0, 300));
+    assert.equal(await inChest(), 2);
+    assert.deepEqual(await stacks('Druh', 'materials'), {});
+    assert.equal((await stacks('Mistrz', 'materials'))['material:common'], 3);
+    assert.equal((await first('SELECT given FROM guild_requests')).given, 3);
+    // Holding enough, the chest is left alone even when asked.
+    await setStacks('Druh', 'materials', { 'material:common': 1 });
+    assert.equal((await as('druh', 'POST', '/api/guild/requests/give', { requestId: mine.id, count: 1, fromChest: true })).status, 200);
+    assert.equal(await inChest(), 2);
+  });
+
   test('a request for a gem or an ore: no room in the bag needed, the gift as goods of a trade', async () => {
     assert.equal((await ask('mistrz', { kind: 'mineral', key: 'glass', count: 1 })).data.error.code, 'invalid_goods');
     // The minerals known: those held and those in the Encyklopedia.

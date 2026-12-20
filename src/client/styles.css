@@ -3183,6 +3183,21 @@ a.segmented-option {
   line-height: 1.3;
 }
 
+/* What the points chosen add (#533), in the System's colour of the "+". */
+.stat-gain {
+  color: var(--system);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.manual-gain:empty {
+  display: none;
+}
+
+.manual-gain {
+  margin-top: 2px;
+}
+
 .source-bar {
   display: flex;
   width: 100%;

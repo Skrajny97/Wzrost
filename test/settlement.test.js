@@ -724,6 +724,39 @@ describe('the Osada through the API', () => {
     assert.equal(again.status, 404);
   });
 
+  test('#534: an order counts the goods of the Skrzynia Konta and takes what it lacks from them only when asked', async () => {
+    const { order } = columnOrder(await view());
+    const key = heldKey(order);
+    const chestKind = { fish: 'pantry', crop: 'pantry', dish: 'pantry' }[order.kind] ?? order.kind;
+    const { id: characterId, user_id: userId } = await (await db()).prepare('SELECT id, user_id FROM characters').first();
+    const inChest = async () => (await (await db()).prepare('SELECT count FROM chest_goods WHERE good = ?').bind(key).first())?.count ?? 0;
+    const deliver = (fromChest) => call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id, ...(fromChest && { fromChest }) } });
+    // One piece short, and none in the chest: asked or not, not enough.
+    await hold(order, order.count - 1);
+    const none = await deliver(true);
+    assert.equal(none.status, 409);
+    assert.equal(none.data.error.code, 'not_enough');
+    assert.equal(none.data.error.message, 'Brakuje Ci jeszcze tego, o co proszą, także w Skrzyni Konta.');
+    // Three in the chest: the board counts them for the order.
+    await (await db()).prepare('INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded) VALUES (?, ?, ?, ?, 3, 0)').bind(userId, characterId, chestKind, key).run();
+    const answer = (await call('GET', '/api/settlement', { cookie })).data;
+    assert.equal(answer.orderChest[order.id], 3);
+    // Not asked to: nothing leaves the chest.
+    const short = await deliver(false);
+    assert.equal(short.status, 409);
+    assert.equal(short.data.error.code, 'not_enough');
+    assert.equal(await inChest(), 3);
+    // Asked to: the one missing piece comes from the chest, the order is delivered.
+    const done = await deliver(true);
+    assert.equal(done.status, 200, JSON.stringify(done.data));
+    assert.equal(done.data.delivered.gold, order.gold);
+    assert.equal(await inChest(), 2);
+    const column = STORE[order.kind];
+    const row = await (await db()).prepare(`SELECT ${column} AS stock FROM characters`).first();
+    assert.equal(JSON.parse(row.stock)[key] ?? 0, 0);
+    assert.equal(done.data.orderChest[order.id], undefined, 'the delivered order is off the board');
+  });
+
   test('parts done on the Stół rozbiórki count for a parts order at once (the code review)', async () => {
     let order = null;
     for (let i = 0; i < 40 && !order; i++) {

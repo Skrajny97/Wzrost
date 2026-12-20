@@ -54,6 +54,45 @@ function percentPoints(value) {
 
 const percent = (value) => `${formatDecimal(value * 100)}%`;
 
+// What the points chosen and not given yet add (#533, the author,
+// 20.12.2026: „niech w trakcie rozdawania statystyk pokazuje się jakie
+// wartości wzrosną dzięki danej statystyce, np. o ile urośnie HP dzięki
+// dodaniu punktów w Witalność”): the server counts it for each stat on its
+// own (POST /api/character/points/preview), asked a moment after the last
+// change, and only the answer for the points chosen now is shown.
+const pointsKey = (points) =>
+  JSON.stringify(
+    Object.entries(points)
+      .filter(([, value]) => value > 0)
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
+
+function gainsAsker(onGains) {
+  let timer = null;
+  let asked = '';
+  return (points) => {
+    clearTimeout(timer);
+    const key = pointsKey(points);
+    asked = key;
+    if (key === '[]') return;
+    timer = setTimeout(async () => {
+      try {
+        const answer = await call('POST', '/api/character/points/preview', { points: Object.fromEntries(JSON.parse(key)) });
+        if (asked === key) onGains(key, answer.gains ?? {});
+      } catch {
+        // Without the line, as before.
+      }
+    }, 250);
+  };
+}
+
+// "Wzrośnie: maks. HP +620 · regeneracja +0,8 HP/min", the values a stat's
+// points chosen raise, or null when none.
+function gainLine(gains, className) {
+  const values = EFFECTS.filter((effect) => (gains?.[effect.key] ?? 0) > 0).map((effect) => `${t(effect.label)} ${effect.format(gains[effect.key])}`);
+  return values.length > 0 ? h('span', { class: className, text: t('Wzrośnie: {values}', { values: values.join(' · ') }) }) : null;
+}
+
 // Parametry dodatkowe (the author, after a player asked whether the total
 // armour shows anywhere: "Mozna zbudować jakies okno w statystykach
 // <Parametry dodatkowe>"): a window with the numbers behind the combat
@@ -209,6 +248,13 @@ export function mountStats(container) {
   // Points chosen with "+" but not sent yet, and which stat rows are open.
   let pending = {};
   const open = new Set();
+  // The gains of the points chosen (gainsAsker), for the key of `pending`
+  // they were counted for.
+  let gains = { key: '', stats: {} };
+  const askGains = gainsAsker((key, stats) => {
+    gains = { key, stats };
+    if (key === pointsKey(pending)) render();
+  });
 
   function render() {
     const character = state.character;
@@ -438,8 +484,14 @@ export function mountStats(container) {
     const left = () => character.freePoints - total();
     const leftText = h('p', { class: 'manual-left' });
     const send = h('button', { type: 'button', class: 'button button--system' });
+    let shown = {};
+    const askSheet = gainsAsker((key, stats) => {
+      shown = stats;
+      if (key === pointsKey(chosen)) showGains();
+    });
     const rows = character.stats.map((stat) => {
       const value = h('output', { class: 'manual-value' });
+      const gain = h('div', { class: 'manual-gain' });
       const set = (next) => {
         const own = chosen[stat.id] ?? 0;
         chosen[stat.id] = Math.max(0, Math.min(own + left(), next));
@@ -475,9 +527,14 @@ export function mountStats(container) {
         { class: 'manual-stat' },
         h('div', { class: 'manual-head' }, h('span', { class: 'manual-name', text: stat.name }), value, typed),
         h('div', { class: 'duration-row' }, less, slider, more),
+        gain,
       );
-      return { stat, value, slider, less, more, typed, element };
+      return { stat, value, slider, less, more, typed, gain, element };
     });
+    // Each stat's line from the last answer, while its points are chosen.
+    function showGains() {
+      for (const { stat, gain } of rows) fill(gain, (chosen[stat.id] ?? 0) > 0 && gainLine(shown[stat.id], 'stat-gain'));
+    }
     function refresh() {
       for (const { stat, value, slider, less, more, typed } of rows) {
         const own = chosen[stat.id] ?? 0;
@@ -494,6 +551,8 @@ export function mountStats(container) {
         less.disabled = own <= 0;
         more.disabled = left() <= 0;
       }
+      showGains();
+      askSheet(chosen);
       leftText.textContent = t('Wolne punkty: {count}', { count: formatNumber(left()) });
       send.textContent = t('Rozdaj {count} {points}', { count: formatNumber(total()), points: plural(total(), 'punkt', 'punkty', 'punktów') });
       send.disabled = total() === 0;
@@ -553,6 +612,7 @@ export function mountStats(container) {
       // A stat the character's form counts as another (988, `countsAs`)
       // says so instead of what the stat does elsewhere.
       h('span', { class: 'stat-effect', text: stat.countsAs ? t('Każdy punkt liczy się u Ciebie jako {stat}.', { stat: stat.countsAs.name }) : stat.effect }),
+      extra > 0 && gains.key === pointsKey(pending) && gainLine(gains.stats[stat.id], 'stat-gain'),
       h('span', { class: 'source-bar', 'aria-hidden': 'true' }, segments),
     );
     const add = canAdd
@@ -565,6 +625,7 @@ export function mountStats(container) {
             onClick: () => {
               pending = { ...pending, [stat.id]: extra + 1 };
               render();
+              askGains(pending);
             },
           },
           icon('plus', { size: 18 }),

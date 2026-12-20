@@ -32,6 +32,7 @@
 import { knownStack, materialView, questPeriod } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, loadCharacter, loadPlayer } from './characters.js';
+import { chestStocks, goodsOutOfChest } from './chest.js';
 import { content } from './content.js';
 import { guildPlayer, requireMember, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
@@ -178,6 +179,9 @@ export async function requestsView(db, player, guild, now) {
   const waiting = last && stateOf(last, now) === 'open' && last.guild_id === guild.id;
   const nextAt = last ? last.created_at + waitHours * HOUR : 0;
   const locked = row.level < minLevel();
+  // The account's chest counts too (#534): what is missing may come from it,
+  // after the page asks.
+  const chest = await chestStocks(db, row.user_id, row);
   return {
     guild: { name: guild.name, tag: guild.tag },
     requests: open.results.map((request) => {
@@ -185,6 +189,7 @@ export async function requestsView(db, player, guild, now) {
       const have = stockOf(row, request.kind, request.good);
       const own = request.character_id === row.id;
       const sameAccount = !own && request.user_id === row.user_id;
+      const inChest = chest?.[request.kind]?.[request.good] ?? 0;
       return {
         id: request.id,
         characterId: request.character_id,
@@ -198,7 +203,9 @@ export async function requestsView(db, player, guild, now) {
         own,
         sameAccount,
         have,
+        inChest,
         give: own || sameAccount || locked ? 0 : Math.min(left, have),
+        giveWithChest: own || sameAccount || locked ? 0 : Math.min(left, have + inChest),
       };
     }),
     mine: shown && {
@@ -305,13 +312,15 @@ export async function cancelGuildRequest(context) {
   return answer(db, player, guild, now, { text: dropped.meta.changes === 1 ? words().cancelledFree : words().cancelled });
 }
 
-// POST /api/guild/requests/give { requestId, count }: a member gives pieces
-// of its own to another one's open request in its guild, up to what is
-// still missing and what it holds, both from the level (830 A). The System pays nothing for it
-// (346 A).
+// POST /api/guild/requests/give { requestId, count, fromChest }: a member
+// gives pieces of its own to another one's open request in its guild, up to
+// what is still missing and what it holds, both from the level (830 A).
+// With `fromChest` (the page asked first, #534) what it lacks comes out of
+// the Skrzynia Konta to it first, and stays with it if the gift then fails.
+// The System pays nothing for it (346 A).
 export async function giveToGuildRequest(context) {
   const { session, player, guild, db } = await member(context);
-  const { row } = player;
+  let { row } = player;
   const body = await readJson(context.request);
   const now = context.now;
   if (row.level < minLevel()) throw new ApiError(403, 'requests_level', cardTexts().level);
@@ -330,6 +339,7 @@ export async function giveToGuildRequest(context) {
   if (!Number.isInteger(count) || count < 1) throw new ApiError(400, 'invalid_count', errors().giveCount);
   const left = request.count - request.given;
   if (count > left) throw new ApiError(409, 'too_many', filled(errors().tooMany, { left }));
+  if (body.fromChest === true) row = await withChestShortfall(db, session.userId, row, request, count);
   const have = stockOf(row, request.kind, request.good);
   if (count > have) throw new ApiError(409, 'not_enough', have > 0 ? filled(errors().notEnough, { have }) : errors().notHeld);
   // A scroll goes from one number column to the other (1061), in no
@@ -377,6 +387,18 @@ export async function giveToGuildRequest(context) {
     text: filled(words().gave, { goods: goodsView(request.kind, request.good).name, count, name: asker.row.name }),
     character: characterView(after, now),
   });
+}
+
+// What a gift asked to use the chest lacks moves out of it to the giver
+// (goodsOutOfChest); the giver's row as it is then. Nothing moves while it
+// holds enough, and "not enough" while the chest holds too few as well.
+async function withChestShortfall(db, userId, row, request, count) {
+  const missing = count - stockOf(row, request.kind, request.good);
+  if (missing <= 0) return row;
+  const there = (await chestStocks(db, userId, row))?.[request.kind]?.[request.good] ?? 0;
+  if (there < missing) throw new ApiError(409, 'not_enough', errors().notInChest);
+  await goodsOutOfChest(db, userId, row, { kind: request.kind, id: request.good, count: missing });
+  return (await loadPlayer(db, userId)).row;
 }
 
 // POST /api/guild/requests/thank { giftId }: the one who asked thanks for a

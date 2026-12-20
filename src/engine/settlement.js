@@ -836,7 +836,7 @@ export function craftedFor(items, baseId, count, content, least = 0, mark = 'cra
  * @param {Record<string, any>} board
  * @param {string} orderId
  */
-const findOrder = (board, orderId) =>
+export const findOrder = (board, orderId) =>
   orderId === 'weekly' ? (board.weekly && !board.weekly.done ? board.weekly.order : null) : board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order?.id === orderId)?.order ?? null;
 
 // Why an order cannot be delivered now, or null.

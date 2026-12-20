@@ -330,17 +330,31 @@ export function mountGuildRequests(container) {
   // this character holds, with "Daj" for as many as it may give.
   function requestRow(request) {
     const { texts } = view;
-    const field = request.give > 0 && h('input', { type: 'number', class: 'trade-number guild-give-count', min: '1', max: String(request.give), step: '1', inputmode: 'numeric', value: String(request.give), 'aria-label': texts.giveCount });
-    const give = () => {
+    // Up to what the Skrzynia Konta adds to what the character holds (#534);
+    // the game asks before it takes anything from the chest.
+    const most = Math.max(request.give, request.giveWithChest ?? 0);
+    const field = most > 0 && h('input', { type: 'number', class: 'trade-number guild-give-count', min: '1', max: String(most), step: '1', inputmode: 'numeric', value: String(request.give > 0 ? request.give : most), 'aria-label': texts.giveCount });
+    const give = async () => {
       const number = Number(field.value);
-      if (!Number.isInteger(number) || number < 1 || number > request.give) throw new Error(`${texts.giveCount}: 1–${request.give}.`);
-      return act('/api/guild/requests/give', { requestId: request.id, count: number });
+      if (!Number.isInteger(number) || number < 1 || number > most) throw new Error(`${texts.giveCount}: 1–${most}.`);
+      const fromChest = number > request.have;
+      if (fromChest && !(await confirmAction({ title: texts.chestTitle, text: filled(texts.chestText, { count: formatNumber(number - request.have) }), confirmLabel: texts.chestConfirm }))) return;
+      return act('/api/guild/requests/give', { requestId: request.id, count: number, ...(fromChest && { fromChest: true }) });
     };
     return h(
       'li',
       { class: 'guild-request' },
       h('div', { class: 'guild-request-head' }, who(request), goodsLine(request.goods)),
-      h('p', { class: 'guild-request-state', text: [filled(texts.left, { left: formatNumber(request.left), count: formatNumber(request.count) }), filled(texts.have, { have: formatNumber(request.have) })].join(' · ') }),
+      h('p', {
+        class: 'guild-request-state',
+        text: [
+          filled(texts.left, { left: formatNumber(request.left), count: formatNumber(request.count) }),
+          filled(texts.have, { have: formatNumber(request.have) }),
+          request.inChest > 0 && texts.inChest && filled(texts.inChest, { count: formatNumber(request.inChest) }),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      }),
       request.sameAccount
         ? h('p', { class: 'muted', text: texts.sameAccount })
         : field && h('div', { class: 'guild-give' }, field, h('button', { type: 'button', class: 'button button--system button--small', text: texts.give, onClick: (event) => withButton(event.currentTarget, give) })),

@@ -3111,6 +3111,10 @@
             "noGuild",
             "left",
             "have",
+            "inChest",
+            "chestTitle",
+            "chestText",
+            "chestConfirm",
             "give",
             "giveCount",
             "sameAccount",
@@ -3200,6 +3204,7 @@
                 "tooMany",
                 "notEnough",
                 "notHeld",
+                "notInChest",
                 "changed",
                 "noGift",
                 "thanked"
