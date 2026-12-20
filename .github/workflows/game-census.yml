@@ -7,7 +7,7 @@ name: Gra w liczbach
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/game-census.mjs, tools/trials-census.mjs, tools/mail-census.mjs, tools/tower-census.mjs, .github/workflows/game-census.yml]
+    paths: [tools/game-census.mjs, tools/trials-census.mjs, tools/mail-census.mjs, tools/tower-census.mjs, tools/tower-forms.mjs, .github/workflows/game-census.yml]
   workflow_dispatch:
 
 permissions:
@@ -16,12 +16,14 @@ permissions:
 jobs:
   census:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      # tools/tower-forms.mjs runs the engine with the game's data (ajv).
+      - run: npm ci
       # Whether the confirmation mails reach the players, by mail service
       # (tools/mail-census.mjs; a player's report, 10.12.2026), first.
       - name: Maile potwierdzające
@@ -47,3 +49,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/tower-census.mjs
+      # The same characters in each form of their stage in the Wieża Solo
+      # (tools/tower-forms.mjs, #529).
+      - name: Wieża Solo w każdej formie
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/tower-forms.mjs
