@@ -63,7 +63,8 @@ const WALK_MS = 650;
 const OSADA = '#/osada';
 const inLabyrinth = (hash) => hash === LABYRINTH_BOARD || hash.startsWith('#/osada/trial-hall');
 let cameFrom = null;
-addEventListener('hashchange', (event) => {
+// In the browser only: the tests load this file without a window.
+globalThis.window?.addEventListener('hashchange', (event) => {
   const from = new URL(event.oldURL).hash;
   if (inLabyrinth(new URL(event.newURL).hash) && !inLabyrinth(from)) cameFrom = from || null;
 });
