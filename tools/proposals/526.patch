@@ -1,0 +1,22 @@
+diff --git a/data/evolutions.json b/data/evolutions.json
+index 865ec62b0..ceb3f223c 100644
+--- a/data/evolutions.json
++++ b/data/evolutions.json
+@@ -2591,7 +2591,7 @@
+       "kind": "summon",
+       "mana": 24,
+       "cooldown": 8,
+-      "params": { "turns": 7, "count": 2, "hp": [0.3, 0.65], "power": [0.3852, 3.649], "physical": true, "summon": "upior", "summonName": "Upiór Nawii", "dotEffect": "poisoned", "dotPower": [0.07105, 0.669], "dotTicks": 3 }
++      "params": { "turns": 7, "count": 2, "hp": [0.4004, 0.6161], "power": [2.014, 3.099], "physical": true, "summon": "upior", "summonName": "Upiór Nawii", "dotEffect": "poisoned", "dotPower": [0.3693, 0.5682], "dotTicks": 3 }
+     },
+     {
+       "id": "navia-mist",
+@@ -2604,7 +2604,7 @@
+       "kind": "sweep",
+       "mana": 20,
+       "cooldown": 4,
+-      "params": { "power": [1.136, 3.288], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.06972, 0.6228], "dotTicks": 4, "drain": [0.03, 0.2679] }
++      "params": { "power": [1.957, 3.011], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.3445, 0.53], "dotTicks": 4, "drain": [0.1482, 0.228] }
+     },
+     {
+       "id": "eternal-night",
