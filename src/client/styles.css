@@ -17701,9 +17701,9 @@ button.tale-seal-face {
 
 .tale-show-scroll--art {
   border-style: solid;
-  border-width: 30px 36px;
+  border-width: 32px 32px 34px;
   border-color: transparent;
-  border-image: url('/art/brotherhoods-tale/tale-scroll.png') 15 18 fill / 30px 36px stretch;
+  border-image: url('/art/brotherhoods-tale/tale-scroll.png') 16 16 17 fill / 32px 32px 34px stretch;
   image-rendering: pixelated;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
 }
