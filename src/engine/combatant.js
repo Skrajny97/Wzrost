@@ -246,6 +246,10 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     // start and HP back once a fight below a mark.
     ...(core?.damage && { damageBonus: core.damage }),
     ...(core?.lifesteal && { lifesteal: core.lifesteal }),
+    // The Rdzeń's pierces and wounds (#532, combat.js).
+    ...(core?.armorPierce && { coreArmorPierce: core.armorPierce }),
+    ...(core?.magicPierce && { coreMagicPierce: core.magicPierce }),
+    ...(core?.wound && { wound: core.wound }),
     ...(abilities['sure-first'] && { firstSure: true }),
     ...(abilities['first-strike'] && { firstStrike: true }),
     ...(abilities['opening-crit'] && { openingCrit: true }),

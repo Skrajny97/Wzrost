@@ -418,11 +418,19 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const fadingKeys = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'wisdomPerHp', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel']);
   const fadedAway = (/** @type {Record<string, any>} */ skill) =>
     faded() === 0 && (skill.kind === 'heal' || skill.kind === 'shield' || skill.kind === 'stance') && Object.keys(skill.params ?? {}).every((key) => fadingKeys.has(key));
-  const heal = (/** @type {Unit} */ unit, /** @type {number} */ amount) => restore(unit, amount * sunless * faded());
+  // Głębokie rany (#532, a Rdzeń's trait): every heal of a unit, of any
+  // kind, gives back the biggest share less any living foe of it brings.
+  const healCut = (/** @type {Unit} */ unit) => {
+    if (!wounding) return 1;
+    let most = 0;
+    for (const other of units) if (other.side !== unit.side && other.hp > 0 && (other.wound ?? 0) > most) most = other.wound;
+    return 1 - most;
+  };
+  const heal = (/** @type {Unit} */ unit, /** @type {number} */ amount) => restore(unit, amount * sunless * faded() * healCut(unit));
   // A rise from fainting with a share of the HP (Cud, Cudowne ocalenie,
   // Wieczna chwała) is a heal like any other (#414): Bez słońca takes its
   // share and a duel's fade too, down to the 1 HP every such rise leaves.
-  const riseHp = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(share * unit.maxHp * sunless * faded()));
+  const riseHp = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(share * unit.maxHp * sunless * faded() * healCut(unit)));
   // An evolved character's trait and skills get their code and state only in
   // a fight with one.
   const evolving = allies.some((/** @type {Unit} */ unit) => unit.feat) || enemies.some((/** @type {Unit} */ unit) => unit.feat);
@@ -432,6 +440,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // Wicher (the place's trait `frontArmorMalus`): everyone standing at the
   // front of the formation, on both sides, fights with a share less armour.
   const gale = trait?.frontArmorMalus ?? 0;
+  const wounding = allies.some((/** @type {Unit} */ unit) => unit.wound) || enemies.some((/** @type {Unit} */ unit) => unit.wound);
   /** @type {Unit[]} */
   const units = [...allies, ...enemies].map((unit, order) => ({
     ...unit,
@@ -1267,7 +1276,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // What the heal gave past full HP: of what it would give now (a duel's
     // fade and the trait's bonus or malus counted), not of what it meant, so
     // that a fading heal does not turn into a shield.
-    const over = Math.round((member.side === 'ally' ? meant * (1 + (trait?.healBonus ?? 0)) : meant) * sunless * faded() - healed);
+    const over = Math.round((member.side === 'ally' ? meant * (1 + (trait?.healBonus ?? 0)) : meant) * sunless * faded() * healCut(member) - healed);
     if (cap <= 0 || over <= 0 || member.hp <= 0) return;
     member.shield = { ...member.shield, points: Math.min(cap, (member.shield?.points ?? 0) + over) };
   };
@@ -1462,6 +1471,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // skip. A summon's blow and a pet's (a falcon, a bolt) are the creature's
   // own, so they pierce nothing.
   const dexPierce = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {Move} */ move) => (move.summoned || move.pet ? 0 : armorPierce(actor, target.level, balance));
+  // The Rdzeń's pierces (#532): the share of the foe's armour the
+  // character's own physical blows skip, beside Zręczność's, and the
+  // magic resistance its own spells and sparks skip; its summons' and
+  // pets' blows are their own, so they pierce nothing, as Zręczność's.
+  const corePierce = (/** @type {Unit} */ actor, /** @type {Move} */ move) => (move.summoned || move.pet ? 0 : (actor.coreArmorPierce ?? 0));
+  const resistOf = (/** @type {Unit} */ actor, /** @type {Unit} */ unit, /** @type {Move} */ move) =>
+    actor.coreMagicPierce && !move.summoned && !move.pet ? unit.magicResist * (1 - actor.coreMagicPierce) : unit.magicResist;
 
   // A summon (Przywołanie żywiołaka, Trujący Szlam) stands before its
   // summoner and takes the foes' blows meant for it: it cannot dodge, it has
@@ -1490,7 +1506,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const category = move.category ?? weapon.category;
     const element = move.element ?? weapon.element;
     const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
-    const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) : owner.magicResist;
+    const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
     const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
     const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
     decoy.hp = Math.max(0, decoy.hp - amount);
@@ -1757,9 +1773,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           (1 + wall) *
           (1 - Math.max(move.armorIgnore ?? 0, starPierce)) *
           (critical && feat?.critArmorIgnore ? 1 - feat.critArmorIgnore : 1) *
-          // Zręczność's pierce (1588 B), beside the skills'.
-          (1 - dexPierce(actor, target, move))
-        : target.magicResist;
+          // Zręczność's pierce (1588 B), beside the skills', and the Rdzeń's (#532).
+          (1 - dexPierce(actor, target, move)) *
+          (1 - corePierce(actor, move))
+        : resistOf(actor, target, move);
     const weak = (element && target.weak?.[element]) || 0;
     const ward = category === 'magical' ? (target.ward ?? 0) : 0;
     // The spells' power (1689): the magic of a character's side, a weapon's
@@ -1770,7 +1787,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const trophy = actor.trophies?.[target.monsterId] ?? 0;
     let amount;
     if (spread) {
-      const resisted = reduction(target.magicResist, actor.level, balance);
+      const resisted = reduction(resistOf(actor, target, move), actor.level, balance);
       const share = spread.reduce((/** @type {number} */ sum, /** @type {string} */ each) => sum + (1 - resisted) * (1 + (target.weak?.[each] ?? 0)), 0) / spread.length;
       amount = Math.max(1, Math.round(raw * power * critFactor * share * (1 - ward) * (1 + trophy) * (evolving ? evolved(actor, target, move, category, spread) : 1)));
     } else {
@@ -1830,11 +1847,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Naelektryzowane groty: a spark of lightning on top of a blow
     // (Gromowe groty: and the one it struck slows down; Grom Peruna: and it
     // jumps on to another foe).
-    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * power * share * (1 - reduction(unit.magicResist, actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
+    const bolt = (/** @type {Unit} */ unit, /** @type {number} */ share) => Math.max(1, Math.round(raw * power * share * (1 - reduction(resistOf(actor, unit, move), actor.level, balance)) * (1 + (unit.weak?.lightning ?? 0))));
     let spark = 0;
     let jump = null;
     if (feat?.kind === 'charged' && !move.cloud && !move.counter && rng.chance(feat.chance)) {
-      const resisted = reduction(target.magicResist, actor.level, balance);
+      const resisted = reduction(resistOf(actor, target, move), actor.level, balance);
       spark = Math.max(1, Math.round(raw * power * feat.power * (1 - resisted) * (1 + (target.weak?.[feat.element] ?? 0))));
       amount += spark;
       const others = feat.chain ? foesOf(actor).filter((unit) => unit !== target) : NO_SKILLS;

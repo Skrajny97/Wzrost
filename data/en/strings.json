@@ -4419,5 +4419,11 @@
   "{parts} części za 1 materiał tej samej rzadkości.": "{parts} parts for 1 material of the same rarity.",
   "Nie masz części do wymiany.": "You have no parts to exchange.",
   "Stuknij część, żeby wymienić ją na materiał.": "Tap a part to exchange it for material.",
-  "Kolor ramki to rzadkość Artefaktu, a liczba to poziom ulepszenia.": "The frame's colour is the Artifact's rarity and the number is its upgrade level."
+  "Kolor ramki to rzadkość Artefaktu, a liczba to poziom ulepszenia.": "The frame's colour is the Artifact's rarity and the number is its upgrade level.",
+  "Przebicie pancerza z Rdzenia": "Armour pierce from the Core",
+  "tyle pancerza celu omijają dodatkowo Twoje ciosy fizyczne": "this much of the target's armour your physical blows also skip",
+  "Przebicie odporności": "Magic pierce",
+  "tyle odporności celu na magię omijają Twoje czary (Rdzeń)": "this much of the target's magic resistance your spells skip (Core)",
+  "Głębokie rany": "Deep wounds",
+  "o tyle słabiej leczą się Twoi wrogowie (Rdzeń)": "your foes heal this much less (Core)"
 }
