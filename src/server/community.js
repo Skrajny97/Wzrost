@@ -43,13 +43,26 @@ const ORDERS = {
   profession: { order: `${PROFESSION_LEVEL} DESC, c.level DESC, c.xp DESC, c.id`, where: ` AND ${PROFESSION_LEVEL} > 0` },
 };
 
+// The Wieże's orders, by=tower-solo and by=tower-party (#531, the author,
+// 20.12.2026: „ranking wieży: solo i przymierzy”): the characters that
+// have won a floor there, by the highest one (towers.js, best), a tie going
+// to the one that reached it first (reached, kept since 0.8.35; a floor
+// reached before that counts as the earliest), then by the level.
+const towerFloor = (id) => `coalesce(json_extract(c.towers, '$.best.${id}'), 0)`;
+const towerOrder = (id) => ({
+  order: `${towerFloor(id)} DESC, coalesce(json_extract(c.towers, '$.reached.${id}'), 0), c.level DESC, c.xp DESC, c.id`,
+  where: ` AND ${towerFloor(id)} > 0`,
+  tower: id,
+});
+for (const { id } of content().towers.towers) ORDERS[`tower-${id}`] = towerOrder(id);
+
 // One profession's order (by=profession&profession=<id>, the author,
 // 15.11.2026: „by można było wybrac podkategorie czyli konkretne Profesje”):
 // the characters that have worked in it, by its level. The id comes from
 // the game's professions only, never as the player wrote it.
 const professionOrder = (id) => ({ order: `${professionLevel(id)} DESC, c.level DESC, c.xp DESC, c.id`, where: ` AND ${professionLevel(id)} > 0` });
 
-// GET /api/ranking?by=level|class|profession[&profession=<id>][&class=<id>]&offset=…&limit=…:
+// GET /api/ranking?by=level|class|profession|tower-solo|tower-party[&profession=<id>][&class=<id>]&offset=…&limit=…:
 // one page of the characters highest by the level of the character, of its
 // class, of its highest profession or of the one profession given, with the
 // professions to pick from in the answer (the author, 10.11.2026: „Ranking max 50 postaci +
@@ -62,6 +75,7 @@ const professionOrder = (id) => ({ order: `${professionLevel(id)} DESC, c.level 
 // their evolution, their places and the player's own among them (gracz
 // poz. 45 through the author, 24.11.2026: „żeby wiedzieć np. czy się jest
 // najlepszym klerykiem”); the class comes from the game's classes only.
+// In a tower's order each row has the highest floor won there.
 export async function ranking(context) {
   const { character, db } = await requireChatter(context);
   const params = new URL(context.request.url).searchParams;
@@ -71,7 +85,7 @@ export async function ranking(context) {
   const one = wanted && content().professionsById[wanted] ? wanted : null;
   const askedClass = params.get('class');
   const classId = askedClass && content().classesById[askedClass] ? askedClass : null;
-  const { order, where: orderWhere } = one ? professionOrder(one) : ORDERS[by];
+  const { order, where: orderWhere, tower } = one ? professionOrder(one) : ORDERS[by];
   const where = classId ? `${orderWhere} AND c.class_id = ?` : orderWhere;
   const ofClass = classId ? [classId] : [];
   const page = askedPage(context.request.url);
@@ -79,7 +93,7 @@ export async function ranking(context) {
     db
       .prepare(
         `SELECT c.id, c.name, c.class_id, c.evolution, c.appearance, c.level, c.class_level, c.professions, u.login, u.google_sub, u.chat_moderator,
-                c.cosmetics, c.title, c.achievements, ${guildTagSql('c.id')} AS guild_tag, ${worldBossTitleSql} AS boss_title
+                c.cosmetics, c.title, c.achievements, ${guildTagSql('c.id')} AS guild_tag, ${worldBossTitleSql} AS boss_title${tower ? `, ${towerFloor(tower)} AS floor` : ''}
          FROM characters c JOIN users u ON u.id = c.user_id
          WHERE c.${OWN_CHARACTERS}${where} ORDER BY ${order} LIMIT ? OFFSET ?`,
       )
@@ -124,6 +138,7 @@ export async function ranking(context) {
       level: row.level,
       classLevel: row.class_level,
       profession: one ? { id: one, level: JSON.parse(row.professions ?? '{}')[one]?.level ?? 0 } : highestProfession(JSON.parse(row.professions ?? '{}'), content()),
+      ...(tower && { floor: Number(row.floor) }),
       role: chatRole(context.env, row),
       own: row.id === character.id,
     })),

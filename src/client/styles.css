@@ -14845,6 +14845,11 @@ button.farm-plot {
   line-height: 1.2;
 }
 
+/* The Wieże's tab (#531): the two towers. */
+.ranking-by--towers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .ranking-guilds {
   gap: 10px;
 }

@@ -104,7 +104,8 @@ function requireUnlocked(row) {
 }
 
 // The character's record of the towers: the highest floor won in each
-// tower, the floors whose chest it has taken there and the champions'
+// tower and when it was first won there (since 0.8.35, #531), the floors
+// whose chest it has taken there and the champions'
 // floors it has won there, whose trophy comes only with the first win (the
 // author: 483 A). The rework of 2.12.2026 started every record anew (1394 A,
 // migrations/0182_towers_endless.sql), so every chest and trophy can be won
@@ -117,7 +118,7 @@ function recordOf(row) {
   } catch {
     stored = {};
   }
-  return { best: stored.best ?? {}, chests: stored.chests ?? {}, champions: stored.champions ?? {} };
+  return { best: stored.best ?? {}, reached: stored.reached ?? {}, chests: stored.chests ?? {}, champions: stored.champions ?? {} };
 }
 
 // Who climbs a tower beside the character: in the Wieża Przymierzy the
@@ -499,8 +500,13 @@ export async function enterTower(context) {
     system: report.system,
   };
 
+  const higher = won && floor > (record.best[tower.id] ?? 0);
   const next = {
-    best: { ...record.best, [tower.id]: won ? Math.max(record.best[tower.id] ?? 0, floor) : (record.best[tower.id] ?? 0) },
+    best: { ...record.best, [tower.id]: higher ? floor : (record.best[tower.id] ?? 0) },
+    // When the highest floor was first won, for the order of the Ranking's
+    // Wieże (community.js, #531): of two characters on the same floor, the
+    // one there first stands higher.
+    reached: higher ? { ...record.reached, [tower.id]: now } : record.reached,
     chests: { ...record.chests, [tower.id]: won && chest ? [...taken, floor].sort((a, b) => a - b) : taken },
     champions: { ...record.champions, [tower.id]: won && hunt.tower.champion && championTrophy ? [...beaten, floor].sort((a, b) => a - b) : beaten },
   };

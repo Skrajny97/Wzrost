@@ -3613,10 +3613,15 @@
               "additionalProperties": false,
               "required": [
                 "characters",
+                "towers",
                 "guilds"
               ],
               "properties": {
                 "characters": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "towers": {
                   "type": "string",
                   "minLength": 1
                 },

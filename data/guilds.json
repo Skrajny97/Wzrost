@@ -996,7 +996,7 @@
     "help": { "perHelp": 1, "cap": 20 },
     "war": { "places": [100, 60, 30] },
     "texts": {
-      "tabs": { "characters": "Postacie", "guilds": "Gildie" },
+      "tabs": { "characters": "Postacie", "towers": "Wieże", "guilds": "Gildie" },
       "periods": { "week": "Ten tydzień", "all": "Od początku" },
       "lead": "Sława to punkty gildii za to, co członkowie robią razem. Tydzień zaczyna się w poniedziałek o północy.",
       "how": [

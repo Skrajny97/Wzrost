@@ -5,7 +5,11 @@
 // Profesji" (975 B), in each order all classes or the one picked from the
 // list "Klasa" (24.11.2026), the levels in their columns (the profession's
 // with its icon, in its own order), and the player's own place among all of
-// them; a tap on a name shows that character (profile.js). "Gildie"
+// them; a tap on a name shows that character (profile.js). "Wieże" (#531,
+// the author, 20.12.2026: „ranking wieży: solo i przymierzy”): the
+// characters by the highest floor won in the Wieża Solo or the Wieża
+// Przymierzy, picked over the table, all classes or one, the same way.
+// "Gildie"
 // (src/server/guild-fame.js): the guilds by their Sława of this week or
 // from the start ("Ten tydzień", "Od początku"), each with its place, its
 // tag and name, its members and its Sława, the character's own guild lit
@@ -38,7 +42,8 @@ const ORDERS = [
 ];
 
 const TAB_KEY = 'insight-ranking-tab';
-const TAB_ICONS = { characters: 'person', guilds: 'banner' };
+// The Wieże wear the icon they have in the Walka (combat-modes.js).
+const TAB_ICONS = { characters: 'person', towers: 'evolution', guilds: 'banner' };
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
 // A profession's level with its icon beside it.
@@ -124,7 +129,7 @@ export function mountRanking(container) {
     }
     part?.unmount();
     fill(body);
-    part = (id === 'guilds' ? mountGuildRanking : mountCharacterRanking)(body);
+    part = id === 'guilds' ? mountGuildRanking(body) : mountCharacterRanking(body, id === 'towers');
     fill(
       row,
       ids.map((tab) =>
@@ -192,8 +197,13 @@ function pagedList({ ask, key, draw, board }) {
   };
 }
 
-function mountCharacterRanking(container) {
-  let by = 'level';
+// The characters' ranking, or with `towers` the Wieże's: its orders over
+// the table (the levels, or the towers by the floor won), the class picked
+// and the table, a page at a time.
+function mountCharacterRanking(container, towers = false) {
+  // A tower's name comes in the page's language already (its content).
+  const orders = towers ? state.content.rankingTowers.map((tower) => ({ id: `tower-${tower.id}`, label: tower.name, column: 'Piętro' })) : ORDERS;
+  let by = orders[0].id;
   // Under "Poziom Profesji": one profession's ranking, or null for the
   // highest of each character's (the author, 15.11.2026: „by można było
   // wybrac podkategorie czyli konkretne Profesje”; the list of 975 B).
@@ -204,13 +214,13 @@ function mountCharacterRanking(container) {
   let classId = null;
   const switcher = h(
     'div',
-    { class: 'segmented ranking-by', role: 'group', 'aria-label': t('Kolejność rankingu') },
-    ORDERS.map((order) =>
+    { class: `segmented ranking-by${towers ? ' ranking-by--towers' : ''}`, role: 'group', 'aria-label': t('Kolejność rankingu') },
+    orders.map((order) =>
       h('button', {
         type: 'button',
         class: 'segmented-option',
         dataset: { by: order.id },
-        text: t(order.name),
+        text: order.label ?? t(order.name),
         onClick: () => {
           if (by === order.id) return;
           by = order.id;
@@ -262,8 +272,14 @@ function mountCharacterRanking(container) {
     drawChoices(answer.professions);
     fill(place, placeLine(own ? t('Twoje miejsce: {place}.', { place: formatNumber(own) }) : '', answer, t('Moje miejsce'), list.go));
     const sorted = (id) => (id === by ? 'ranking-sorted' : undefined);
-    // A column of its own order shows only there.
-    const columns = ORDERS.filter((order) => !order.own || order.id === by);
+    // A column of its own order shows only there; the Wieże's tab has the
+    // level and the floor of the tower picked.
+    const columns = towers ? [ORDERS[0], orders.find((order) => order.id === by)] : ORDERS.filter((order) => !order.own || order.id === by);
+    const cell = {
+      level: (row) => formatNumber(row.level),
+      class: (row) => formatNumber(row.classLevel),
+      profession: (row) => professionLevel(row.profession),
+    };
     fill(
       board,
       pager(answer, list.go),
@@ -318,9 +334,7 @@ function mountCharacterRanking(container) {
                       row.bossTitle && h('span', { class: 'ranking-title ranking-title--boss' }, icon('trophy', { size: 12 }), h('span', { text: row.bossTitle })),
                     ),
                   ),
-                  h('td', { class: sorted('level'), text: formatNumber(row.level) }),
-                  h('td', { class: sorted('class'), text: formatNumber(row.classLevel) }),
-                  by === 'profession' && h('td', { class: sorted('profession') }, professionLevel(row.profession)),
+                  columns.map((order) => h('td', { class: sorted(order.id) }, (cell[order.id] ?? ((one) => formatNumber(one.floor)))(row))),
                 ),
               ),
             ),

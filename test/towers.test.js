@@ -885,6 +885,8 @@ describe('the Wieże through the API', () => {
     );
     const row = await (await db()).prepare('SELECT towers FROM characters').first();
     assert.equal(JSON.parse(row.towers).best.solo, report.tower.won ? 1 : 0);
+    // When the floor was first won, for the Ranking's Wieże (#531): none after a loss.
+    assert.equal(typeof JSON.parse(row.towers).reached?.solo, report.tower.won ? 'number' : 'undefined');
     const journal = (await as('wspinacz', 'GET', '/api/reports')).data.reports;
     assert.equal(journal[0].kind, 'tower');
     assert.equal(journal[0].tower.floor, 1);

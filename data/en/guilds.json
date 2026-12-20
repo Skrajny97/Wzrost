@@ -823,7 +823,7 @@
   },
   "fame": {
     "texts": {
-      "tabs": { "characters": "Characters", "guilds": "Guilds" },
+      "tabs": { "characters": "Characters", "towers": "Towers", "guilds": "Guilds" },
       "periods": { "week": "This week", "all": "All time" },
       "lead": "Fame is the guild's points for what its members do together. The week starts on Monday at midnight.",
       "how": [

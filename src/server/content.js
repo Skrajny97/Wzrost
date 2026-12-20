@@ -529,6 +529,8 @@ export function publicContent() {
     // The Ranking's tabs and the periods of its "Gildie", and the words of
     // the best guild of last week by its gold tag (guild-fame.js, 380 C).
     guildFame: { tabs: game.guilds.fame.texts.tabs, periods: game.guilds.fame.texts.periods, champion: game.guilds.fame.texts.champion },
+    // The Wieże of the Ranking's tab (screens/ranking.js, #531).
+    rankingTowers: game.towers.towers.map(({ id, name }) => ({ id, name })),
     // The words of a banner over a land's card, for every player (1200 A,
     // guild-lands.js; src/client/guild-lands.js), with the bonus in percent.
     guildLands: {
