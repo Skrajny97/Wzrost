@@ -1,0 +1,14 @@
+{
+  "id": "contract-caravan",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, bright vivid colours, very simple big shapes, a small covered merchant wagon seen exactly from the side, a plain bright white canvas top, a red wooden body and two big dark brown wooden wheels, the item alone, no hands, no horse, no background, no letters, no text",
+  "style": "art/references/brotherhoods/contract-order.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023417035431755915
+  },
+  "images": 1
+}

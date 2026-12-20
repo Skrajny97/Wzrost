@@ -1,0 +1,14 @@
+{
+  "id": "contract-buyout",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, bright vivid colours, very simple big shapes, front view, a big bulging brown leather coin purse tied at the top with a red cord, with three big shiny gold coins lying in front of it, the item alone, no hands, no background, no letters, no text",
+  "style": "art/references/brotherhoods/contract-order.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023207168042288888
+  },
+  "images": 1
+}
