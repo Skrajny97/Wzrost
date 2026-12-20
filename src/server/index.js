@@ -71,6 +71,7 @@ import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, 
 import { confirmEmail, requestLink } from './email.js';
 import {
   autoPoints,
+  previewPoints,
   characterProfile,
   chooseCharacter,
   createCharacter,
@@ -240,6 +241,7 @@ const routes = [
   ['POST', '/api/chest/put-many', putManyInChest],
   ['POST', '/api/character/points', spendPoints],
   ['POST', '/api/character/points/auto', autoPoints],
+  ['POST', '/api/character/points/preview', previewPoints],
   ['POST', '/api/character/points/reset', resetPoints],
   ['POST', '/api/character/simple', setSimpleMode],
   ['POST', '/api/character/appearance', setAppearance],

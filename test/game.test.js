@@ -284,6 +284,25 @@ describe('free points', () => {
     }
   });
 
+  test('the points chosen show what they would add, each stat on its own, and nothing is given (#533)', async () => {
+    const before = (await call('GET', '/api/character', { cookie })).data.character;
+    const preview = await call('POST', '/api/character/points/preview', { cookie, body: { points: { vitality: 6, dexterity: 4, will: 0 } } });
+    assert.equal(preview.status, 200);
+    const { gains } = preview.data;
+    assert.deepEqual(Object.keys(gains).sort(), ['dexterity', 'vitality']);
+    // As much more HP as the Witalność gives once the points are given.
+    const spent = (await call('POST', '/api/character/points', { cookie, body: { points: { vitality: 6 } } })).data.character;
+    const vitality = (character) => character.stats.find((stat) => stat.id === 'vitality').gives.maxHp;
+    assert.ok(gains.vitality.maxHp > 0);
+    assert.ok(Math.abs(gains.vitality.maxHp - (vitality(spent) - vitality(before))) < 1e-6);
+    assert.equal(spent.freePoints, before.freePoints - 6);
+    // Not more than the free points, nor nonsense.
+    assert.equal((await call('POST', '/api/character/points/preview', { cookie, body: { points: { strength: 13 } } })).data.error.code, 'not_enough_points');
+    for (const points of [{ luck: 1 }, { strength: -1 }, null]) {
+      assert.equal((await call('POST', '/api/character/points/preview', { cookie, body: { points } })).data.error.code, 'invalid_points');
+    }
+  });
+
   test('"Rozdaj według klasy" spends everything and reset is free up to level 20', async () => {
     const auto = await call('POST', '/api/character/points/auto', { cookie });
     assert.equal(auto.data.character.freePoints, 0);
