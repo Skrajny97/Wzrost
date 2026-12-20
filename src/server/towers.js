@@ -9,8 +9,10 @@
 // since 0.5.93 (the author, 2.12.2026: "W wieżach usuń dzienny limit
 // wejść."). The climb does not keep the character from anything (the
 // author: "wspinaczka nie zajmuje postaci"): it goes in also while it works
-// in a profession, at full HP and with no potions, and its HP stays as it
-// was, unless a new level heals it. Not while it is on an exploration, nor
+// in a profession, at full HP and with no potions to drink (the
+// strengthening potions, the events' bonuses and curses and the Ołtarz
+// Systemu's blessing at work count, one fight of each an entry, #525), and
+// its HP stays as it was, unless a new level heals it. Not while it is on an exploration, nor
 // before its report is claimed: the report is made with the character as it
 // is then (the author: "by nie można było robić natychmiastowych Wież w
 // trakcie Wypraw (bo może to zmienić stan Postaci przed ukończeniem
@@ -27,6 +29,7 @@ import {
   areasOpened,
   autoEquip,
   bagOverflow,
+  buffWindows,
   campLevels,
   companionReady,
   companionStays,
@@ -40,6 +43,7 @@ import {
   makeArtifact,
   partyFits,
   sellPrice,
+  spendFights,
   towerChance,
   towerChestFloor,
   towerFight,
@@ -59,6 +63,9 @@ import { atomically, sameVersion } from './atomic.js';
 import {
   bagCapacityOf,
   bagItems,
+  blessingAfter,
+  blessingOf,
+  buffsOf,
   characterView,
   engineCharacter,
   equippedItems,
@@ -285,7 +292,9 @@ function wayOf(way) {
 
 // The fight of an entry on floor `floor` with `climbers` (climbersFor), as
 // towerFight takes it, without its seed: the character as it is, the Sala
-// trofeów's bonuses for the floor's creatures and the week of the entry.
+// trofeów's bonuses for the floor's creatures, the week of the entry, and
+// the character's potions and events' bonuses in fights and the Ołtarz
+// Systemu's blessing of the day, of which the entry is one fight (#525).
 function entryOf(player, floor, climbers, now) {
   const { row } = player;
   // The Sala trofeów's bonuses for the floor's creatures (up to #295 with
@@ -301,6 +310,8 @@ function entryOf(player, floor, climbers, now) {
     trophies: trophiesFor(player, now, fought),
     // The week of the year of the entry (weeks.js).
     week: weekFor(row, now),
+    buffs: buffsOf(row, now),
+    blessing: blessingOf(row),
   };
 }
 
@@ -424,6 +435,12 @@ export async function enterTower(context) {
   // The win's supplies (loot.goods), all of them, as they take none of the
   // bag's places (reward-goods.js).
   const goods = goodsWrite(hunt.goods);
+  // The entry is one fight of each potion and event bonus at work and of the
+  // Ołtarz's blessing (#525, the author: „jedna próba Wieży to 1 walka i
+  // zużywa tyle z bonusu/mikstury”), won or lost; null where nothing
+  // changes.
+  const spentBuffs = Object.values(hunt.buffFights ?? {}).some((count) => count > 0) ? spendFights(entry.buffs, buffWindows(entry.buffs), hunt.buffFights) : null;
+  const fortressAfter = blessingAfter(row, entry.blessing, hunt.blessingFights ?? 0);
 
   const report = {
     ...huntReport({ hunt, applied, character, areaId: hunt.areaId, startedAt: now, endsAt: now, autoEquipped, overflow }, content()),
@@ -511,7 +528,7 @@ export async function enterTower(context) {
     db
       .prepare(
         `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ? + ${storedPrice.sql})${setMaterials}${setGems.sql}${goods.sql}${trophyGain.sql},
-           time_points = time_points + ?, met = ?, quests = CASE WHEN quests = ? THEN ? ELSE quests END, towers = ?${healed !== null ? ', hp = ?, hp_at = ?' : ''},
+           time_points = time_points + ?, met = ?, quests = CASE WHEN quests = ? THEN ? ELSE quests END, towers = ?${spentBuffs ? ', buffs = ?' : ''}${fortressAfter ? ', fortress = ?' : ''}${healed !== null ? ', hp = ?, hp_at = ?' : ''},
            version = version + 1
          WHERE id = ?`,
       )
@@ -531,6 +548,8 @@ export async function enterTower(context) {
         row.quests,
         quests,
         JSON.stringify(next),
+        ...(spentBuffs ? [JSON.stringify(spentBuffs)] : []),
+        ...(fortressAfter ? [fortressAfter] : []),
         ...(healed !== null ? [healed, now] : []),
         row.id,
       ),

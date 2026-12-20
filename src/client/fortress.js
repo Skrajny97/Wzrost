@@ -74,8 +74,8 @@ export function blessingSection(blessing) {
   return part(
     t('Błogosławieństwo'),
     current
-      ? h('p', {}, h('strong', { text: named(current.kind) }), t(': jeszcze {fights} na wyprawach.', { fights: fights(current.left) }))
-      : h('p', { class: 'muted', text: t('Wybrane błogosławieństwo działa przez {fights} na wyprawach.', { fights: fights(blessing.fights) }) }),
+      ? h('p', {}, h('strong', { text: named(current.kind) }), t(': jeszcze {fights} na wyprawach i w Wieżach.', { fights: fights(current.left) }))
+      : h('p', { class: 'muted', text: t('Wybrane błogosławieństwo działa przez {fights} na wyprawach i w Wieżach.', { fights: fights(blessing.fights) }) }),
     blessing.canChoose
       ? h(
           'div',

@@ -3250,6 +3250,11 @@
       "id": "0.8.31",
       "title": "Wersja 0.8.31",
       "body": "- Podbój: nowa kopia każdego terytorium pojawia się teraz na każde rozpoczęte 6 gildii z co najmniej 3 aktywnymi członkami (wcześniej 5). Wolne kopie ponad nową liczbę znikną z mapy w ciągu godziny, a zajęte zostaną do końca władania."
+    },
+    {
+      "id": "0.8.32",
+      "title": "Wersja 0.8.32",
+      "body": "- Wieże: mikstury wzmacniające (Szybkość, Twarda skóra, Siła, Skupienie, Trucizna na broni, Osłona przed magią) oraz bonusy i klątwy z wydarzeń działają teraz także w Wieżach. Każde wejście do Wieży to jedna walka i zabiera z nich po jednej walce, także po przegranej.\n- Błogosławieństwo Ołtarza Systemu też działa w Wieżach: za wygraną dostajesz więcej XP albo złota, a przy szczęściu rzadsze przedmioty są bardziej prawdopodobne. Każde wejście zabiera z niego jedną walkę.\n- Mikstur leczenia i many postać w Wieży nadal nie pije."
     }
   ]
 }

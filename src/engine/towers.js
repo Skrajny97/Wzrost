@@ -24,9 +24,10 @@ import { simulateFight } from './combat.js';
 import { companionAt, companionCombatant, companionForm, companionPower, trackerMaterials } from './companions.js';
 import { gearPower } from './preview.js';
 import { addCounts, materialDrops, materialsText, stackKey, trophiesAt } from './crafting.js';
-import { areaDangers, encounterCombatants, expectedExploration, expectedFightXp, explorationPace, placeMaterialWeights } from './hunt.js';
+import { areaDangers, encounterCombatants, expectedExploration, expectedFightXp, explorationPace, fightingPlayer, placeMaterialWeights } from './hunt.js';
 import { itemName, randomItem } from './items.js';
 import { portalArea } from './portals.js';
+import { TIMED_KINDS, buffLeft } from './potions.js';
 import { rewardGoods, rewardGoodsEmpty, rewardGoodsText } from './reward-goods.js';
 import { lateRewards, lowLevelMultiplier } from './progression.js';
 import { zoneClock, zoneMidnight } from './quests.js';
@@ -546,14 +547,34 @@ function towerCreatures(enemies, content) {
  */
 export const towerItemRarities = (floor, content) => stepAt(content.towers.loot.items, floor);
 
-// The rarity of a tower's item on floor `floor` (towerItemRarities).
+// The rarity of a tower's item on floor `floor` (towerItemRarities), with
+// the Ołtarz Systemu's `luck` (luckyRarities).
 /**
  * @param {number} floor
  * @param {Rng} rng
  * @param {Content} content
+ * @param {number} [luck]
  * @returns {string}
  */
-export const towerItemRarity = (floor, rng, content) => rng.weighted(Object.entries(towerItemRarities(floor, content)), ([, weight]) => weight)[0];
+export const towerItemRarity = (floor, rng, content, luck = 0) => rng.weighted(Object.entries(luckyRarities(towerItemRarities(floor, content), luck, content)), ([, weight]) => weight)[0];
+
+// Rarity weights with the Ołtarz Systemu's luck (#525, fortress.js): every
+// rarity above the commonest of `weights` `luck` more likely, as the luck
+// makes the rarer items of an exploration more likely (rarityWeights in
+// items.js); without luck, or with one rarity, as they are.
+/**
+ * @param {Record<string, number>} weights
+ * @param {number} luck
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function luckyRarities(weights, luck, content) {
+  const ids = Object.keys(weights);
+  if (!(luck > 0) || ids.length < 2) return weights;
+  const order = content.rarities.map((/** @type {{ id: string }} */ rarity) => rarity.id);
+  const commonest = ids.reduce((low, id) => (order.indexOf(id) < order.indexOf(low) ? id : low));
+  return Object.fromEntries(ids.map((id) => [id, id === commonest ? weights[id] : weights[id] * (1 + luck)]));
+}
 
 // The chance that a win on floor `floor` brings an item too (loot.items'
 // step of the floor; since 10.12.2026 it grows with the floor, the author:
@@ -682,11 +703,24 @@ export function towerMaterialOdds(floor, enemies, content, rarities = towerMater
   return odds;
 }
 
+// The bonuses of the potions and events at work in a tower's fight (#525,
+// the author, 20.12.2026: „Niech mikstury i bonusy na określoną ilość walk
+// działają w Wieżach […] jedna próba Wieży to 1 walka i zużywa tyle z
+// bonusu/mikstury”): of `buffs` (potions.js) each kind with fights left, at
+// its bonus. Every entry is one fight of each of them.
+/**
+ * @param {Record<string, { fights: number, bonus: number }> | null | undefined} buffs
+ * @returns {Record<string, number>}
+ */
+export const towerOn = (buffs) =>
+  Object.fromEntries(TIMED_KINDS.filter((kind) => buffLeft(buffs, kind) > 0).map((kind) => [kind, /** @type {Record<string, any>} */ (buffs)[kind].bonus]));
+
 // The two sides of an entry's fight on floor `floor` (towerFight), and of
 // its sample fights (towerChance): the character, beside it in the Wieża
 // Przymierzy the other players of its Drużyna and its companions, against
 // the floor's group (towerFight says how). `plan`: towerFloor's floor;
-// `player`: the character's own combatant.
+// `player`: the character's own combatant; `on`: the bonuses at work in it
+// (towerOn of `buffs`, the character's potions and events in fights).
 /**
  * @param {{
  *   character: Record<string, any>,
@@ -697,15 +731,23 @@ export function towerMaterialOdds(floor, enemies, content, rarities = towerMater
  *   companions?: Record<string, any>[],
  *   trophies?: Record<string, any>,
  *   week?: Record<string, any> | null,
+ *   buffs?: Record<string, { fights: number, bonus: number }>,
+ *   blessing?: { kind: string, bonus: number, fights: number } | null,
  * }} options
  * @param {Content} content
  */
-export function towerSides({ character, equipped, name, floor, partners = [], companions = [], trophies = {}, week = null }, content) {
+export function towerSides({ character, equipped, name, floor, partners = [], companions = [], trophies = {}, week = null, buffs = {} }, content) {
   const plan = towerFloor(floor, content);
+  // The character's strengthening potions, and the strengthenings and
+  // curses of events, still at work (#525: towerOn), as in a fight of an
+  // exploration (fightingPlayer); its partners fight as they are.
+  const on = towerOn(buffs);
   // combatant.js and companions.js are not checked yet: their options are
   // typed by their defaults alone (hp, area). A mixed floor has no land,
   // so no land's trait (area: null).
-  const player = playerCombatant(/** @type {any} */ ({ character: weekFighter(character, week), equipped, name, area: null }), content);
+  const fighter = weekFighter(character, week);
+  const base = playerCombatant(/** @type {any} */ ({ character: fighter, equipped, name, area: null }), content);
+  const player = Object.keys(on).length > 0 ? fightingPlayer(/** @type {any} */ ({ unit: base, character: fighter, equipped, name, area: null, hp: base.hp, on }), content) : base;
   // In the Wieże a form's summons may root their foes by a share of what
   // they do elsewhere (evolutions.json towerSummonRoot; combat.js), so that
   // the form climbs about as high as the best other form of its evolution
@@ -754,12 +796,15 @@ export function towerSides({ character, equipped, name, floor, partners = [], co
     classLevel,
     groupFactor: towerGroupFactor(plan.encounter.members, plan.level, content),
   });
-  return { plan, player, allies, enemies };
+  return { plan, player, allies, enemies, on };
 }
 
 // One entry: a fight on floor `floor` (the author: "wspinaczka nie zajmuje
 // postaci: kilka wejść dziennie, wynik od razu"), the character at full HP
-// with no potions, beside it in the Wieża Przymierzy the other players of
+// with no potions to drink, though with the strengthening potions and the
+// events' bonuses and curses at work (`buffs`) and the Ołtarz Systemu's
+// blessing of the day (`blessing`), the entry one fight of each (#525),
+// beside it in the Wieża Przymierzy the other players of
 // its Drużyna as they are (`partners`, as in parties.js) and its
 // companions. The floor's group is towerFloor's, at its level, each
 // creature with the floor's group factor (towerGroupFactor) and the
@@ -802,11 +847,13 @@ export function towerSides({ character, equipped, name, floor, partners = [], co
  *   chest?: boolean,
  *   championTrophy?: boolean,
  *   week?: Record<string, any> | null,
+ *   buffs?: Record<string, { fights: number, bonus: number }>,
+ *   blessing?: { kind: string, bonus: number, fights: number } | null,
  * }} options
  * @param {Content} content
  * @returns {Record<string, any>}
  */
-export function towerFight({ character, equipped, name, floor, seed, partners = [], companions = [], trophies = {}, chest = false, championTrophy = false, week = null }, content) {
+export function towerFight({ character, equipped, name, floor, seed, partners = [], companions = [], trophies = {}, chest = false, championTrophy = false, week = null, buffs = {}, blessing = null }, content) {
   const place = towerPlace(character.level, content);
   const rng = createRng(`${seed}:fight`);
   const tuning = content.balance.hunt;
@@ -815,7 +862,14 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
   const lengthed = pace.timeFactor * (1 + pace.lengthBonus);
   const partyXp = 1 - companions.length * content.settlement.companions.xpCost - partners.length * content.balance.parties.xpCost;
   const moreMaterials = (1 + trackerMaterials(character, companions, content)) * weekFactor(week, 'materials');
-  const { plan, player, allies, enemies } = towerSides({ character, equipped, name, floor, partners, companions, trophies, week }, content);
+  const { plan, player, allies, enemies, on } = towerSides({ character, equipped, name, floor, partners, companions, trophies, week, buffs }, content);
+  // The Ołtarz Systemu's blessing of the day (fortress.js) works in the
+  // entry, won or lost, as in one fight of an exploration (#525): its share
+  // more XP or gold of a win, or its luck for the rarer items.
+  const blessed = blessing && blessing.fights > 0 ? blessing : null;
+  /** @param {string} kind */
+  const blessedBy = (kind) => (blessed?.kind === kind ? 1 + blessed.bonus : 1);
+  const luck = blessed?.kind === 'luck' ? blessed.bonus : 0;
   const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: null });
   const won = fight.won === true;
   const hpAfter = Math.max(0, fight.units.find((/** @type {{ id: string }} */ unit) => unit.id === player.id)?.hp ?? 0);
@@ -840,15 +894,15 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     }
     // The floor's XP (towerXp), less for a character far above the level of
     // its creatures, as on an exploration.
-    xp = Math.round(towerXp(floor, content) * lowLevelMultiplier(character.level, plan.level, content) * (1 + tuning.soloXpBonus) * lengthed * partyXp * weekFactor(week, 'xp'));
+    xp = Math.round(towerXp(floor, content) * lowLevelMultiplier(character.level, plan.level, content) * (1 + tuning.soloXpBonus) * lengthed * partyXp * weekFactor(week, 'xp') * blessedBy('xp'));
     // The tower's loot (towerGold, towerMaterials), far above a portal's.
-    gold = Math.round(towerGold(floor, content, character.classLevel ?? 0) * weekFactor(week, 'gold'));
+    gold = Math.round(towerGold(floor, content, character.classLevel ?? 0) * weekFactor(week, 'gold') * blessedBy('gold'));
     materials = addCounts(materials, towerMaterials(floor, enemies, rng, content, moreMaterials));
     // items.js is not checked yet: its options are typed by their defaults
     // alone (classId, rarityId and area have none). Of the character's
     // level, its rarity by the floor (1395 A).
     const classItem = () =>
-      randomItem(character.level, rng, content, /** @type {any} */ ({ classId: gearKey(character.classId, character.evolution, content), maxClassLevel: character.classLevel, rarityId: towerItemRarity(floor, rng, content), area: place }));
+      randomItem(character.level, rng, content, /** @type {any} */ ({ classId: gearKey(character.classId, character.evolution, content), maxClassLevel: character.classLevel, rarityId: towerItemRarity(floor, rng, content, luck), area: place }));
     // The loot's item drawn first, so the chest changes nothing else.
     const lucky = rng.chance(weekChance(towerItemChance(floor, content), week, 'items'));
     if (chest) items.push(classItem());
@@ -861,7 +915,7 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     const sure = towerFloorItems(floor, content);
     if (sure) {
       const sureRng = createRng(`${seed}:floor-items`);
-      const weights = Object.entries(towerItemRaritiesFrom(floor, sure.atLeast, content));
+      const weights = Object.entries(luckyRarities(towerItemRaritiesFrom(floor, sure.atLeast, content), luck, content));
       for (let index = 0; index < sure.count; index++) {
         const rarityId = sureRng.weighted(weights, ([, weight]) => weight)[0];
         const item = randomItem(character.level, sureRng, content, /** @type {any} */ ({ classId: gearKey(character.classId, character.evolution, content), maxClassLevel: character.classLevel, rarityId, area: place }));
@@ -923,7 +977,11 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     entries: [{ t: 0, type: 'fight', fight: 0, text: lines.join(' ') }],
     keyFight: { index: 0 },
     potionsUsed: {},
-    buffFights: {},
+    // The entry is one fight of each potion and event bonus at work, and of
+    // the Ołtarz's blessing (#525), which the server takes off them; the
+    // report's lines name them (huntReport).
+    buffFights: Object.fromEntries(Object.keys(on).map((kind) => [kind, 1])),
+    ...(blessed && { blessingKind: blessed.kind, blessingFights: 1 }),
     // The supplies of the win (rewardGoods), for the server to store.
     ...(goods && !rewardGoodsEmpty(goods) && { goods }),
     // The week of the entry, for the report's line (weeks.js).
