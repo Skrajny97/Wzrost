@@ -38,8 +38,10 @@ import { addedStacks } from './trades.js';
 
 // The chest holds as many items as the bag of the character played, with
 // its camp's upgrades of the bag (the author, 16.11.2026: „Zwiększ
-// pojemność skrzyni konta na taką jaka aktualnie ma plecak”).
-const slots = chestSlots;
+// pojemność skrzyni konta na taką jaka aktualnie ma plecak”). Called, not
+// aliased: the Osada imports this module (#534), so it may load before
+// characters.js has finished.
+const slots = (player, now) => chestSlots(player, now);
 
 // The column of the characters row each kind of goods is kept in. No kind
 // takes the bag's places: herbs none since 29.11.2026 (the author: „zioła
@@ -331,10 +333,40 @@ export async function takeGoodsFromChest(context) {
     await takeCardFromChest(context, session, player, asked, changed);
     return answer(context, session);
   }
-  const { kind, id, count, column } = asked;
-  const db = context.env.DB;
+  await goodsOutOfChest(context.env.DB, session.userId, row, asked);
+  return answer(context, session);
+}
+
+// The goods of the account's chest a hand-in may use (#534, the author,
+// 20.12.2026: „przy różnych oddaniach - np. zleceniach na tablicy zleceń -
+// niech wliczają się przedmioty ze Skrzyni Konta”), all its characters'
+// pieces together, by kind and good: { herb: { mieta: 4 }, ... }, scrolls
+// too; null while the character's padlock keeps the chest shut (chestLock).
+export async function chestStocks(db, userId, row) {
+  if (chestLock(row)) return null;
+  const kinds = [...Object.keys(COLUMNS), 'scroll'];
   const rows = (
-    await db.prepare('SELECT id, character_id, count, traded FROM chest_goods WHERE user_id = ? AND kind = ? AND good = ? ORDER BY id').bind(session.userId, kind, id).all()
+    await db
+      .prepare(`SELECT kind, good, SUM(count) AS count FROM chest_goods WHERE user_id = ? AND kind IN (${kinds.map(() => '?').join(', ')}) GROUP BY kind, good`)
+      .bind(userId, ...kinds)
+      .all()
+  ).results;
+  /** @type {Record<string, Record<string, number>>} */
+  const stocks = {};
+  for (const one of rows) if (one.count > 0) stocks[one.kind] = { ...stocks[one.kind], [one.good]: one.count };
+  return stocks;
+}
+
+// `count` pieces of a good out of the chest to the character (`row` as
+// read): its own first, then the others' (chestTakes), the others' coming
+// as got from others (foreign in market.js). One batch, while the character
+// and the chest's rows of the good are as read, so two taps at once take
+// each piece once; "not in the chest" when it holds fewer. "Weź" in the
+// chest, and a hand-in asked to take what it lacks from the chest (#534).
+export async function goodsOutOfChest(db, userId, row, { kind, id, count }) {
+  const column = COLUMNS[kind];
+  const rows = (
+    await db.prepare('SELECT id, character_id, count, traded FROM chest_goods WHERE user_id = ? AND kind = ? AND good = ? ORDER BY id').bind(userId, kind, id).all()
   ).results.map((one) => ({ id: one.id, characterId: one.character_id, count: one.count, traded: one.traded }));
   const plan = chestTakes(rows, row.id, count);
   if (!plan) {
@@ -350,7 +382,7 @@ export async function takeGoodsFromChest(context) {
     assertion(db, ['(SELECT version FROM characters WHERE id = ?) = ?', ...plan.takes.map(() => 'EXISTS (SELECT 1 FROM chest_goods WHERE id = ? AND user_id = ? AND count = ? AND traded = ?)')].join(' AND '), [
       row.id,
       row.version,
-      ...plan.takes.flatMap((take) => [take.row.id, session.userId, take.row.count, take.row.traded]),
+      ...plan.takes.flatMap((take) => [take.row.id, userId, take.row.count, take.row.traded]),
     ]),
     ...plan.takes.map((take) =>
       take.gone
@@ -359,7 +391,6 @@ export async function takeGoodsFromChest(context) {
     ),
     db.prepare(`UPDATE characters SET ${scroll ?? column} = ${gain.sql}, foreign_stacks = ${others.sql}, version = version + 1 WHERE id = ?`).bind(...gain.binds, ...others.binds, row.id),
   ], changed);
-  return answer(context, session);
 }
 
 // --- Gold ------------------------------------------------------------------

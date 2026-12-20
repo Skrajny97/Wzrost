@@ -111,6 +111,9 @@ export function mountSettlement(container, { params = {} } = {}) {
   // The item brought from its card stays brought only at the Zaklinaczka's.
   if (placeId !== 'enchanter') delete state.enchantItem;
   let data = null;
+  // How many pieces each order could take from the Skrzynia Konta (#534),
+  // by its id, from the last answer that counted them.
+  let orderChest = {};
   let failure = null;
   let gone = false;
   let timer = null;
@@ -221,7 +224,9 @@ export function mountSettlement(container, { params = {} } = {}) {
 
   async function load() {
     try {
-      data = (await call('GET', '/api/settlement')).settlement;
+      const answer = await call('GET', '/api/settlement');
+      data = answer.settlement;
+      if (answer.orderChest) orderChest = answer.orderChest;
       failure = null;
     } catch (error) {
       // With the Osada already on the screen, it stays and the game asks
@@ -253,6 +258,7 @@ export function mountSettlement(container, { params = {} } = {}) {
   // What an action answers with: the Osada as it is after it.
   const apply = (answer) => {
     if (answer.settlement) data = answer.settlement;
+    if (answer.orderChest) orderChest = answer.orderChest;
     if (!gone) render();
   };
 
@@ -297,14 +303,27 @@ export function mountSettlement(container, { params = {} } = {}) {
 
   function orderCard(order) {
     const enough = order.have >= order.count;
+    // What the character lacks may come from the Skrzynia Konta (#534, the
+    // author, 20.12.2026): the game asks before it takes anything from it.
+    const inChest = orderChest[order.id] ?? 0;
+    const missing = Math.max(0, order.count - order.have);
+    const withChest = !enough && missing <= inChest;
     const deliver = h('button', {
       type: 'button',
       class: 'button button--world',
       text: t('Oddaj'),
-      disabled: !enough,
+      disabled: !enough && !withChest,
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
-          const answer = await call('POST', '/api/settlement/deliver', { orderId: order.id });
+          if (withChest) {
+            const sure = await confirmAction({
+              title: t('Wziąć ze Skrzyni Konta?'),
+              text: t('Brakuje Ci {count} szt. Weźmiesz je ze Skrzyni Konta i od razu oddasz zlecenie.', { count: formatNumber(missing) }),
+              confirmLabel: t('Weź i oddaj'),
+            });
+            if (!sure) return;
+          }
+          const answer = await call('POST', '/api/settlement/deliver', { orderId: order.id, ...(withChest && { fromChest: true }) });
           // `taught`: the rare recipes Jagna teaches as the Bractwo
           // Zielarzy's reputation reaches a standing (682 A and C).
           const { gold, systemPoints, taught } = answer.delivered;
@@ -357,7 +376,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           order.special && h('span', { class: 'settlement-weekly', text: t('Zlecenie specjalne') }),
           h('span', { class: 'settlement-ask', text: ask }),
         ),
-        enough && [h('span', { class: 'settlement-fold-dot', 'aria-hidden': 'true' }), h('span', { class: 'visually-hidden', text: t('Można oddać') })],
+        (enough || withChest) && [h('span', { class: 'settlement-fold-dot', 'aria-hidden': 'true' }), h('span', { class: 'visually-hidden', text: t('Można oddać') })],
         icon('chevron', { size: 18, className: 'settlement-fold-chevron' }),
       ),
       h(
@@ -365,6 +384,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         { class: 'settlement-fold-body' },
         h('p', { class: 'settlement-story', text: t('„{line}”', { line: order.story }) }),
         h('p', { class: 'settlement-ask', text: t('Masz {have} z {count}', { have: formatNumber(order.have), count: formatNumber(order.count) }) }),
+        !enough && inChest > 0 && h('p', { class: 'muted', text: t('W Skrzyni Konta: {count}', { count: formatNumber(inChest) }) }),
         // With the Punkty Systemu it pays: a special order's, the week's
         // order's (the server's orderView).
         h('p', {
@@ -386,7 +406,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           order.takes &&
           h('p', { class: 'muted', text: t('Oddasz: {list}.', { list: order.takes.map((one) => `${formatNumber(one.count)} × ${one.name}`).join(', ') }) }),
         h('div', { class: `settlement-actions${reroll ? ' settlement-actions--reroll' : ''}` }, deliver, reroll),
-        !enough && orderAsk(order),
+        !enough && !withChest && orderAsk(order),
       ),
     );
   }

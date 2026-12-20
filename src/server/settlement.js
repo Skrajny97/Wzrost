@@ -57,6 +57,8 @@ import {
   evolvedSkills,
   gearKey,
   statWeightsOf,
+  anyMaterialStacks,
+  findOrder,
   goodStock,
   herbalistLevelGrowth,
   herbalistPremium,
@@ -163,6 +165,7 @@ import { sourceFamePoints, upgradeFamePoints } from './fame.js';
 import { favoriteIds } from './favorites.js';
 import { fallenGem, fallenGems, gemNamed, upgradePayment, upgradePlan } from './inventory.js';
 import { addTo } from './professions.js';
+import { chestStocks, goodsOutOfChest } from './chest.js';
 import { anvilDiscountWith } from './guild-lab.js';
 import { counted, foreign, takenOff, testMarket } from './market.js';
 import { settlementTestsFor } from './test-mode.js';
@@ -1303,6 +1306,60 @@ async function saveBoard(db, row, stored, board) {
   await db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND settlement IS ?').bind(next, row.id, row.settlement ?? null).run();
 }
 
+// The goods of the Skrzynia Konta an order may take (#534, the author,
+// 20.12.2026: „przy różnych oddaniach - np. zleceniach na tablicy zleceń -
+// niech wliczają się przedmioty ze Skrzyni Konta, ale gdy będzie konieczne
+// skorzystanie ze wspomnianej skrzyni - niech gra pyta czy to zrobić”): the
+// chest's stacks of its good as [kind, good, count], the pantry's for fish,
+// crops and dishes, and for any materials of a rarity every stack of that
+// rarity; none for the Warsztat's and the jeweler's items, which go from
+// the bag, nor while the chest is shut (`chest` null, chestStocks).
+const CHEST_KINDS = { herb: 'herb', potion: 'potion', material: 'material', resource: 'resource', part: 'part', fish: 'pantry', crop: 'pantry', dish: 'pantry', mineral: 'mineral' };
+function chestShares(order, chest) {
+  const kind = CHEST_KINDS[order.kind];
+  if (!kind || !chest) return [];
+  if (isAnyMaterial(order)) return anyMaterialStacks(order.key, chest.material ?? {}, content()).map(([good, count]) => ['material', good, count]);
+  const count = chest[kind]?.[order.key] ?? 0;
+  return count > 0 ? [[kind, order.key, count]] : [];
+}
+
+// How many pieces each order on the board could take from the chest, by
+// its id ('weekly' for the week's), for its "Masz 3 z 10 (w Skrzyni Konta:
+// 8)" (screens/settlement.js).
+async function orderChest(db, userId, player, board) {
+  const chest = await chestStocks(db, userId, player.row);
+  const orders = [...board.slots.map((slot) => slot.order).filter(Boolean), ...(board.weekly?.order && !board.weekly.done ? [{ ...board.weekly.order, id: 'weekly' }] : [])];
+  return Object.fromEntries(orders.map((order) => [order.id, chestShares(order, chest).reduce((sum, [, , count]) => sum + count, 0)]));
+}
+
+// "Oddaj" with the chest's pieces (`fromChest`, after the page asked): what
+// the order lacks moves from the chest to the character first, its own
+// pieces first (goodsOutOfChest), stack by stack, each move its own batch
+// while the character is as read. A delivery that fails after it leaves
+// the pieces with the character. Nothing moves while the character holds
+// enough, and "not enough" when the chest holds too few as well.
+async function takeOrderShortfall(db, userId, player, orderId, now) {
+  const { row } = player;
+  const board = settlementBoard(row, settlementOf(row), now);
+  const order = findOrder(board, orderId);
+  if (!order) return;
+  const missing = order.count - goodStock(order, settlementGoods(row, player.items, now), content());
+  if (missing <= 0) return;
+  const shares = chestShares(order, await chestStocks(db, userId, row));
+  if (shares.reduce((sum, [, , count]) => sum + count, 0) < missing) {
+    throw new ApiError(409, 'not_enough', 'Brakuje Ci jeszcze tego, o co proszą, także w Skrzyni Konta.');
+  }
+  let left = missing;
+  let current = row;
+  for (const [kind, good, count] of shares) {
+    const take = Math.min(count, left);
+    await goodsOutOfChest(db, userId, current, { kind, id: good, count: take });
+    left -= take;
+    if (left === 0) break;
+    current = (await loadPlayer(db, userId)).row;
+  }
+}
+
 export async function getSettlement(context) {
   const { player } = await requirePlayer(context);
   requireOpen(player.row);
@@ -1315,7 +1372,11 @@ export async function getSettlement(context) {
   // their trials counting from now (the Bractwa module, #366).
   const stored = withTalesOpened(player, wanted ? { ...read, wanted } : read, context.now);
   await saveBoard(context.env.DB, player.row, stored, board);
-  return json({ settlement: settlementView(player, stored, board, context.now), character: characterView(player, context.now) });
+  return json({
+    settlement: settlementView(player, stored, board, context.now),
+    character: characterView(player, context.now),
+    orderChest: await orderChest(context.env.DB, player.row.user_id, player, board),
+  });
 }
 
 // { orderId }: hands over what an order asks for, for its gold, the
@@ -1324,10 +1385,14 @@ export async function getSettlement(context) {
 // takes its reputation to a standing where Jagna teaches rare recipes names
 // them (`taught`, 682 A and C).
 export async function deliverSettlementOrder(context) {
-  const { session, player } = await requirePlayer(context);
-  const { row } = player;
-  requireOpen(row);
+  const found = await requirePlayer(context);
+  const { session } = found;
+  requireOpen(found.player.row);
   const body = await readJson(context.request);
+  // With `fromChest` what the order lacks comes from the Skrzynia Konta
+  // first (#534), and the delivery goes on with the character as it is then.
+  const player = body.fromChest === true ? (await takeOrderShortfall(context.env.DB, session.userId, found.player, body.orderId, context.now), await loadPlayer(context.env.DB, session.userId)) : found.player;
+  const { row } = player;
   const stored = settlementOf(row);
   const board = settlementBoard(row, stored, context.now);
   const goods = settlementGoods(row, player.items, context.now);
@@ -1359,6 +1424,7 @@ export async function deliverSettlementOrder(context) {
       delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...taughtWith(stored, next) },
       settlement: settlementView(after, next, done.board, context.now),
       character: characterView(after, context.now),
+      orderChest: await orderChest(db, session.userId, after, done.board),
     });
   }
   if (done.take.kind === 'material') {
@@ -1381,6 +1447,7 @@ export async function deliverSettlementOrder(context) {
       delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...taughtWith(stored, next) },
       settlement: settlementView(after, next, done.board, context.now),
       character: characterView(after, context.now),
+      orderChest: await orderChest(db, session.userId, after, done.board),
     });
   }
   const column = COLUMNS[done.take.kind];
@@ -1405,6 +1472,7 @@ export async function deliverSettlementOrder(context) {
     delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...taughtWith(stored, next) },
     settlement: settlementView(after, next, done.board, context.now),
     character: characterView(after, context.now),
+    orderChest: await orderChest(db, session.userId, after, done.board),
   });
 }
 
@@ -2015,7 +2083,12 @@ export async function rerollSettlementOrder(context) {
     .bind(JSON.stringify(next), row.id, row.version)
     .run();
   if (result.meta.changes !== 1) throw changed();
-  return json({ settlement: settlementView(player, next, board, context.now), character: characterView(await loadPlayer(context.env.DB, session.userId), context.now) });
+  const after = await loadPlayer(context.env.DB, session.userId);
+  return json({
+    settlement: settlementView(player, next, board, context.now),
+    character: characterView(after, context.now),
+    orderChest: await orderChest(context.env.DB, session.userId, after, board),
+  });
 }
 
 // { orderId }: takes an order off the board for free; a new one comes later.
