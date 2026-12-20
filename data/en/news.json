@@ -2600,6 +2600,10 @@
     "0.8.32": {
       "title": "Version 0.8.32",
       "body": "- Towers: strengthening potions (Swiftness, Tough Skin, Strength, Focus, Poisoned Weapon, Magic Ward) and the bonuses and curses of events now work in the Towers too. Each entry is one fight and takes one fight off each of them, even after a loss.\n- The System Altar's blessing works in the Towers as well: a win brings more XP or gold, and with luck rarer items are more likely. Each entry takes one fight off it.\n- The character still drinks no healing or mana potions in the Towers."
+    },
+    "0.8.33": {
+      "title": "Version 0.8.33",
+      "body": "- King of Nav: Legion of Nav and Mist of Nav now grow with the skill level like the other fourth forms' skills. Fresh after the evolution they work as before; at higher levels they give less than before, and at lower levels more. A King of Nav with its points mostly in Legion of Nav was clearly stronger than the other fourth forms because of it."
     }
   }
 }

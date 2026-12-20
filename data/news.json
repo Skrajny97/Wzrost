@@ -3255,6 +3255,11 @@
       "id": "0.8.32",
       "title": "Wersja 0.8.32",
       "body": "- Wieże: mikstury wzmacniające (Szybkość, Twarda skóra, Siła, Skupienie, Trucizna na broni, Osłona przed magią) oraz bonusy i klątwy z wydarzeń działają teraz także w Wieżach. Każde wejście do Wieży to jedna walka i zabiera z nich po jednej walce, także po przegranej.\n- Błogosławieństwo Ołtarza Systemu też działa w Wieżach: za wygraną dostajesz więcej XP albo złota, a przy szczęściu rzadsze przedmioty są bardziej prawdopodobne. Każde wejście zabiera z niego jedną walkę.\n- Mikstur leczenia i many postać w Wieży nadal nie pije."
+    },
+    {
+      "id": "0.8.33",
+      "title": "Wersja 0.8.33",
+      "body": "- Król Nawii: Legion Nawii i Mgła Nawii rosną teraz z poziomem umiejętności tak jak umiejętności innych czwartych form. Świeżo po ewolucji działają tak samo jak dotąd, na wyższych poziomach dają mniej niż wcześniej, a na niższych więcej. Król Nawii z punktami głównie w Legionie Nawii był przez to wyraźnie silniejszy od innych czwartych form."
     }
   ]
 }

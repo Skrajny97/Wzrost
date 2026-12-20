@@ -1,0 +1,105 @@
+// How high the live game's characters have climbed the Wieże Systemu, form
+// by form (#526, the author, 20.12.2026: „Sprawdź rzeczywiste Areny i
+// Wieże”, of a player's word that the Władca Puszczy climbs the Wieża Solo
+// worse than the form before it). The characters seen in the last 14 days,
+// each one's highest floor won in each tower; for each form with at least
+// three such characters: how many, their middle class level, the middle
+// highest floor and the middle floor above the one of their class level
+// (its creatures' level is the character's class level: floor class level
+// − 49), and how many stop just below a floor of three champions (every
+// 100th). The repository is public, so it prints no name, no id and
+// nothing of a player: only counts and middles of groups of three or more.
+// Run by .github/workflows/game-census.yml, or by hand with the variables.
+//
+//   node tools/tower-census.mjs
+
+import { readFileSync } from 'node:fs';
+
+const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+if (!token || !account) {
+  console.log('no Cloudflare token or account');
+  process.exit(1);
+}
+const clean = (text) => String(text ?? '').replace(/[^\s@]+@[^\s@]+/g, '[e-mail]').replace(/\d{6,}/g, '[number]').slice(0, 600);
+const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
+
+const cf = async (path, init = {}) => {
+  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+  });
+  return { status: response.status, answer: await response.json().catch(() => null) };
+};
+const found = await cf('/d1/database?name=wzrost');
+const base = (found.answer?.result ?? []).find((one) => one.name === 'wzrost');
+if (!base) {
+  console.log(`database not found: ${found.status} ${clean(JSON.stringify(found.answer?.errors ?? []))}`);
+  process.exit(1);
+}
+const sql = async (text, params = []) => {
+  const read = await cf(`/d1/database/${base.uuid}/query`, { method: 'POST', body: JSON.stringify({ sql: text, params }) });
+  if (read.status !== 200) {
+    console.log(`  error ${read.status}: ${clean(JSON.stringify(read.answer?.errors ?? []))}`);
+    return [];
+  }
+  return read.answer?.result?.[0]?.results ?? [];
+};
+
+const DAY = 24 * 3600 * 1000;
+const now = Date.now();
+const evolutions = JSON.parse(readFileSync(new URL('../data/evolutions.json', import.meta.url), 'utf8'));
+const classes = JSON.parse(readFileSync(new URL('../data/classes.json', import.meta.url), 'utf8'));
+const towersData = JSON.parse(readFileSync(new URL('../data/towers.json', import.meta.url), 'utf8'));
+const formName = Object.fromEntries(evolutions.evolutions.map((one) => [one.id, one.name]));
+const className = Object.fromEntries(classes.map((one) => [one.id, one.name]));
+const nameOf = (row) => (row.form ? `${formName[row.form] ?? row.form} (${className[row.cls] ?? row.cls})` : `${className[row.cls] ?? row.cls}, bez ewolucji`);
+const middle = (list) => {
+  const sorted = [...list].sort((a, b) => a - b);
+  const at = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[at] : (sorted[at - 1] + sorted[at]) / 2;
+};
+const firstLevel = towersData.firstFloorLevel ?? 50;
+
+const rows = await sql(
+  `SELECT c.class_id AS cls, COALESCE(c.evolution, '') AS form, c.class_level AS cl,
+     COALESCE(json_extract(c.towers, '$.best.solo'), 0) AS solo, COALESCE(json_extract(c.towers, '$.best.party'), 0) AS party
+   FROM characters c WHERE c.role = 'player' AND c.seen_at > ? AND json_valid(c.towers)`,
+  [now - 14 * DAY],
+);
+console.log(`== Wieże (stan na ${new Date(now).toISOString().slice(0, 16)}Z): postacie z ostatnich 14 dni, które wygrały choć jedno piętro: Solo ${rows.filter((r) => r.solo > 0).length}, Drużynowa ${rows.filter((r) => r.party > 0).length}`);
+for (const [tower, label] of [['solo', 'Wieża Solo'], ['party', 'Wieża Drużynowa']]) {
+  const groups = new Map();
+  for (const row of rows.filter((one) => one[tower] > 0)) {
+    const key = nameOf(row);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  console.log(`\n== ${label}, formy z co najmniej 3 postaciami (liczba, środkowy poziom klasy, środkowe najwyższe piętro, środkowe piętro ponad piętrem poziomu klasy, ile stoi tuż pod piętrem setnym):`);
+  const lines = [];
+  let hidden = 0;
+  for (const [key, list] of groups) {
+    if (list.length < 3) {
+      hidden += list.length;
+      continue;
+    }
+    const above = middle(list.map((one) => one[tower] - (one.cl - firstLevel + 1)));
+    const stuck = list.filter((one) => (one[tower] + 1) % 100 === 0).length;
+    lines.push({ key, n: list.length, cl: middle(list.map((one) => one.cl)), floor: middle(list.map((one) => one[tower])), above, stuck });
+  }
+  lines.sort((a, b) => b.above - a.above);
+  for (const line of lines) console.log(`  ${line.key.padEnd(34)} ${String(line.n).padStart(4)}  klasa ${String(line.cl).padStart(5)}  piętro ${String(line.floor).padStart(6)}  ponad ${String(line.above).padStart(6)}  pod setnym ${line.stuck}`);
+  console.log(`  (formy z mniej niż 3 postaciami: razem ${hidden})`);
+  // The forms of the class levels 250 and up alone, where the 3rd and
+  // 4th forms stand.
+  const high = new Map();
+  for (const row of rows.filter((one) => one[tower] > 0 && one.cl >= 250)) {
+    const key = nameOf(row);
+    if (!high.has(key)) high.set(key, []);
+    high.get(key).push(row);
+  }
+  const highLines = [...high].filter(([, list]) => list.length >= 3).map(([key, list]) => ({ key, n: list.length, cl: middle(list.map((one) => one.cl)), floor: middle(list.map((one) => one[tower])), above: middle(list.map((one) => one[tower] - (one.cl - firstLevel + 1))) }));
+  highLines.sort((a, b) => b.above - a.above);
+  console.log(`  -- tylko poziom klasy 250 i wyżej:`);
+  for (const line of highLines) console.log(`  ${line.key.padEnd(34)} ${String(line.n).padStart(4)}  klasa ${String(line.cl).padStart(5)}  piętro ${String(line.floor).padStart(6)}  ponad ${String(line.above).padStart(6)}`);
+}
