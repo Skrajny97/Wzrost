@@ -180,6 +180,15 @@ export const herbSlots = (level, content) => content.gathering.slots.findLast((/
  */
 export const herbsPerHour = (herb, level, content, more = 0, week = 1) => herb.perHour * (1 + content.gathering.yieldPerLevel * (level - 1)) * (1 + more) * week;
 
+// How many times the herbs of herbsPerHour a gathering in the Zagajnik
+// brings (#535, the author, 20.12.2026: „Rybołówstwo i Zielarstwo też musi
+// dawać tylko 1,5 razy więcej wszystkiego”): gathering.yield, 1 without it.
+// The Szklarnia, the quests' herbs and the Podbój's Puszcza count without.
+/**
+ * @param {Content} content
+ */
+export const gatheringYield = (content) => content.gathering.yield ?? 1;
+
 // The slider's times: the shortest, then every step up to the longest.
 /**
  * @param {Content} content
@@ -204,7 +213,7 @@ export function expectedHerbs(herbIds, minutes, level, content, more = 0, week =
   const { spread } = content.gathering;
   return Object.fromEntries(
     herbIds.map((id) => {
-      const expected = (herbsPerHour(content.herbsById[id], level, content, more, week) * minutes) / 60 / herbIds.length;
+      const expected = (herbsPerHour(content.herbsById[id], level, content, more, week) * gatheringYield(content) * minutes) / 60 / herbIds.length;
       return [id, { expected, low: Math.floor(expected * (1 - spread)), high: Math.ceil(expected * (1 + spread)) }];
     }),
   );

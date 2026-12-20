@@ -3627,6 +3627,28 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Podboje dają więcej, Profesje zbierackie też (#535, 0.8.37, 20.12.2026)
+
+Autor: „trzeba zwiększyć w Podbojach: wydobycie z Kamieniołomu (3-krotnie) + dodać szansę wykopania (wylosowania) żył złota jak w Górnictwie; Puszcza musi dawać około 1,5 razy tyle co do tej pory; Kuźnia runiczna około 1,5 razy tyle co teraz; Ołtarz Pradawnych około 2 razy tyle co teraz; Skarbiec około 3 razy tyle co teraz + szansa na wylosowanie 1-15 Punktów Czasu; Jezioro około 1,5 razy tyle co do tej pory; Łany około 1,5 razy tyle co do tej pory; Obelisk Systemu 8 Zwojów utrwalenia w 24h i 2 Zwoje ochronne po 12 godzinach władania z rzędu; Do tego Rolnictwo jako Profesja powinna dawać 2 razy więcej wszystkiego niż dotychczas”, a potem: „Rybołówstwo i Zielarstwo też musi dawać tylko 1,5 razy więcej wszystkiego”.
+
+1. **Łup godziny władania** (`data/guilds.json`, `conquest.kinds[].yield`): Kamieniołom i Skarbiec 3 razy, Ołtarz Pradawnych 2 razy, Puszcza, Kuźnia Runiczna, Jezioro i Łany 1,5 raza tyle co dotąd. Kopalnia bez zmian. Premia „6 h łupu więcej” Skarbca i Kamieniołomu rośnie razem z łupem godziny.
+2. **Żyły złota w Kamieniołomie** (`veinsMinutes: 10`): każda godzina władania kopie żyły złota jak 10 minut Górnictwa (`mining.veins`): liczba żył losowana, każda ze swoim złotem z rozrzutem, od poziomu postaci. Na 150. poziomie średnio około 200 złota na godzinę, około 4800 za dobę. Na karcie terytorium wiersz „Złoto z żył (średnio)”.
+3. **Punkty Czasu w Skarbcu** (`timePoints`): skrzynia za pełną dobę władania ma 50% szansy na od 1 do 15 Punktów Czasu (po równo), za krótsze władanie szansa w tej samej części doby (12 godzin: 25%). Karta Skarbca to pisze, a skrzynia dopisuje je do postaci i do słów „W środku: …”. Autor podał tylko „szansę”, więc 50% to najprostsze rozstrzygnięcie: średnio 4 Punkty Czasu za dobę (postać sama zbiera 48 na dobę).
+4. **Obelisk Systemu**: 8 Zwojów utrwalenia za pełną dobę (`scroll.perDay`, było 3), a premia po 12 godzinach z rzędu to 2 Zwoje ochronne (`bonus.itemCount`, był 1).
+5. **Profesje** (`data/professions.json`, `yield`): Rolnictwo daje 2 razy więcej plonów, Zielarstwo i Rybołówstwo 1,5 raza więcej ziół i ryb, a mistrzostwo dokłada sztuki od tego, co wyszło. Czas pracy, PD i poziomy Profesji bez zmian. Mnożnik działa tylko w samej Profesji (Zagajnik, Staw, Pole i ich ekrany). Szklarnia w Warowni, nagrody zadań w ziołach i Podbój liczą jak dotąd, więc Puszcza, Jezioro i Łany dają dokładnie 1,5 raza tyle co wcześniej, a nie więcej przez podniesione Profesje.
+6. **Limity łupu dnia** (`tools/loot-flow.mjs`, `test/loot-flow.test.js`) trzymają się także z Ołtarzem, Kuźnią i Kopalnią władanymi całą dobę.
+7. **Przy okazji:** premia i „Zebrane dotąd” piszą złoto ze słowem „złota” („1204 złota”), bo w linijce Kamieniołomu złoto z żył stoi obok kamienia i rudy.
+8. **Bez makiet:** nowe wiersze na istniejącej karcie terytorium; sprawdzone na zrzutach 320, 390 i 1366 px.
+9. **Testy:** `test/conquest-engine.test.js` („#535: more of each kind…”), `test/conquest.test.js` (Obelisk 8 i 2, Punkty Czasu ze Skarbca), `test/farming.test.js`, `test/professions.test.js`, `test/fishing.test.js`, `test/loot-flow.test.js`.
+
+## Ranking Wież: solo i przymierzy (#531, 0.8.37, 20.12.2026)
+
+Autor: „Trzeba dodać też do rankingu - ranking wieży: solo i przymierzy”. Makiety 3008 przyjęte 20.12.2026.
+
+1. **Nowa zakładka „Wieże”** w Rankingu, między „Postacie” i „Gildie”: na górze Wieża Solo albo Wieża Przymierzy, pod spodem klasa jak w rankingu postaci. W tabeli miejsce, postać, poziom i najwyższe piętro zdobyte w tej Wieży. Są w niej tylko postacie, które zdobyły tam choć jedno piętro. Nad tabelą Twoje miejsce, a Twój wiersz podświetlony.
+2. **Kolejność** (`src/server/community.js`, `by=tower-solo` i `by=tower-party`): najwyższe piętro, przy tym samym wyżej ten, kto zdobył je pierwszy (`towers.reached`, zapisywane od 0.8.37), potem poziom postaci. Piętra zdobyte wcześniej liczą się jak zdobyte najwcześniej, więc między nimi decyduje poziom.
+3. **Testy:** `test/community.test.js`, `test/towers.test.js`.
+
 ## Rdzeń: Przebicie pancerza, Przebicie odporności i Głębokie rany (#532, 0.8.36, 20.12.2026)
 
 Autor: „Do tego warto dodać nowe artefakty jakieś, które będą dawać penetrację pancerza i obrony magicznej, a także artefakty, które obniżają leczenie u przeciwników”.

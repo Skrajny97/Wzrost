@@ -163,6 +163,7 @@
     },
     "minutes": { "min": 10, "step": 10, "max": 720 },
     "yieldPerLevel": 0.02,
+    "yield": 1.5,
     "spread": 0.15,
     "slots": [
       { "level": 1, "herbs": 1 },
@@ -346,6 +347,7 @@
     },
     "minutes": { "min": 10, "step": 10, "max": 720 },
     "yieldPerLevel": 0.02,
+    "yield": 1.5,
     "spread": 0.15,
     "slots": [
       { "level": 1, "fish": 1 },
@@ -463,6 +465,7 @@
       "max": 720
     },
     "yieldPerLevel": 0.02,
+    "yield": 2,
     "plotShare": 0.25,
     "spread": 0.15,
     "plots": [

@@ -2616,6 +2616,10 @@
     "0.8.36": {
       "title": "Version 0.8.36",
       "body": "- New traits of the Core's Artifacts. Armour pierce (Lightning Artifacts): your physical blows skip part of the foe's armour. Magic pierce (Sacred Artifacts): your spells skip part of the foe's magic resistance. Deep wounds (Poison Artifacts): foes heal less.\n- Each has an upper limit for all Artifacts together: 25% for both pierces and 35% for Deep wounds.\n- The new traits can come on newly won Artifacts of these elements. The Artifacts you already have do not change.\n- You can see how much you have in Stats, under “Advanced stats”."
+    },
+    "0.8.37": {
+      "title": "Version 0.8.37",
+      "body": "- The Ranking has a new tab, “Towers”: the Solo Tower and the Pact Tower apart, by class. The highest floor won counts, and on the same floor the one who won it first stands higher.\n- The Conquest gives more. The Quarry and the Treasury give 3 times as much, the Altar of the Ancients twice as much, and the Wilds, the Runic Forge, the Lake and the Fields 1.5 times as much as before.\n- In the Quarry you also strike gold veins, as in Mining.\n- A Treasury chest for a full day of holding has a 50% chance of 1–15 Time Points.\n- The System Obelisk gives 8 Steady Scrolls a day, and 2 Ward Scrolls after 12 hours of holding in a row.\n- Farming gives twice the crops, and Herbalism and Fishing 1.5 times the herbs and fish. The work takes as long as before."
     }
   }
 }

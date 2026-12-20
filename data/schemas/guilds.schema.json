@@ -830,8 +830,8 @@
             "scroll": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["id", "perHour"],
-              "properties": { "id": { "type": "string", "minLength": 1 }, "perHour": { "type": "number", "exclusiveMinimum": 0 } }
+              "required": ["id", "perDay"],
+              "properties": { "id": { "type": "string", "minLength": 1 }, "perDay": { "type": "number", "exclusiveMinimum": 0, "description": "Scrolls for a full hold of holdHours (#535)." } }
             },
             "bonus": {
               "type": "object",
@@ -841,6 +841,7 @@
                 "hours": { "type": "number", "exclusiveMinimum": 0 },
                 "best": { "type": "integer", "minimum": 1 },
                 "item": { "type": "string", "minLength": 1 },
+                "itemCount": { "type": "integer", "minimum": 1, "description": "How many of the item the Obelisk's bonus gives (#535); 1 when missing." },
                 "rare": {
                   "type": "array",
                   "minItems": 1,
@@ -879,6 +880,15 @@
               "monster": { "type": "string", "minLength": 1, "description": "The territory's guardian, a creature of data/monsters.json (1425 A)." },
               "attacks": { "type": "number", "exclusiveMinimum": 0, "description": "The guardian's HP in typical attacks for each active member, as the Wyprawa Gildii's guardian's." },
               "rare": { "type": "boolean", "description": "The bonus after bonusHours is one rare piece (a material, a part or a gem)." },
+              "yield": { "type": "number", "exclusiveMinimum": 0, "description": "The hour's loot of this kind times this (#535); 1 when missing." },
+              "veinsMinutes": { "type": "number", "exclusiveMinimum": 0, "description": "Minutes of Górnictwo's veins of gold an hour held digs (#535, the Kamieniołom)." },
+              "timePoints": {
+                "type": "object",
+                "description": "A chest of a full hold has `chance` of min–max Time Points, a shorter hold the same share of the chance (#535, the Skarbiec).",
+                "additionalProperties": false,
+                "required": ["chance", "min", "max"],
+                "properties": { "chance": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "min": { "type": "integer", "minimum": 1 }, "max": { "type": "integer", "minimum": 1 } }
+              },
               "area": {
                 "type": "array",
                 "description": "The place on the 320 × 512 map: left, top, right, bottom; its plate stands under it.",
@@ -897,7 +907,7 @@
             "guardian", "level", "bar", "barLine", "race", "attack", "defenders", "defendersLead", "ownDefenders", "ownDefendersLead", "broken", "challenge", "brokenCount",
             "kindTaken", "full", "shielded", "loot", "hourly", "gold", "landMaterials", "otherHerbs", "otherFish", "otherCrops", "perHour", "perDay", "levelNote", "knownNote", "bonus", "bonusRare", "rareLater", "bonusHours", "bonusReached", "bonusIn",
             "summary", "slotFree", "slotFreeLine", "collected", "chests", "chestLine", "chestOpen", "noGuild", "how",
-            "barNew", "raceNone", "occupy", "emptied", "fightTitle", "echoGone", "chestBonus", "nothing", "raceOthers", "notQualified", "struck", "taken", "takenBack", "duelTitle", "duelWon", "duelLost", "duelDraw", "backTo", "opened", "goldCount", "raceForms", "errors"
+            "barNew", "raceNone", "occupy", "emptied", "fightTitle", "echoGone", "chestBonus", "nothing", "raceOthers", "notQualified", "struck", "taken", "takenBack", "duelTitle", "duelWon", "duelLost", "duelDraw", "backTo", "opened", "goldCount", "raceForms", "veins", "timePointsChance", "timePointForms", "errors"
           ],
           "properties": {
             "legend": {
@@ -938,6 +948,9 @@
             "backTo": { "type": "string", "pattern": "\\{name\\}" },
             "opened": { "type": "string", "allOf": [{ "pattern": "\\{territory\\}" }, { "pattern": "\\{contents\\}" }] },
             "goldCount": { "type": "string", "pattern": "\\{count\\}" },
+            "veins": { "type": "string", "minLength": 1, "description": "Wiersz łupu Kamieniołomu: złoto z żył, średnio (#535)." },
+            "timePointsChance": { "type": "string", "pattern": "\\{chance\\}.*\\{min\\}.*\\{max\\}", "description": "Szansa Skarbca na Punkty Czasu w skrzyni (#535)." },
+            "timePointForms": { "description": "Odmiana „Punkt Czasu” po liczbie: 1, 2–4, 5 i więcej (#535).", "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
             "raceForms": { "description": "Odmiana „inna gildia” po liczbie: 1, 2–4, 5 i więcej.", "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
             "errors": {
               "type": "object",
@@ -3618,10 +3631,15 @@
               "additionalProperties": false,
               "required": [
                 "characters",
+                "towers",
                 "guilds"
               ],
               "properties": {
                 "characters": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "towers": {
                   "type": "string",
                   "minLength": 1
                 },

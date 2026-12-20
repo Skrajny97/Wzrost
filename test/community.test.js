@@ -162,6 +162,41 @@ describe('Społeczność: Ranking, Znajomi i Upominek', () => {
     assert.deepEqual(unknown.rows.map(({ name }) => name), ['Ewa', 'Ala', 'Ola', 'Iga']);
   });
 
+  test('the Ranking of the Wieże (#531): by the highest floor won in each tower, a tie to the first there, only characters that have won one', async () => {
+    const database = await db();
+    await player('Ewa', { level: 30, classLevel: 2, classId: 'cleric' });
+    await player('Iga', { level: 40, classLevel: 5 });
+    const record = (best, reached) => JSON.stringify({ best, ...(reached && { reached }), chests: {}, champions: {} });
+    const set = (name, towers) => database.prepare('UPDATE characters SET towers = ? WHERE name = ?').bind(towers, name).run();
+    // Ola and Iga on floor 12 of the Wieża Solo, Iga there first; Ewa on
+    // the same floor from before the time was kept: the first of the three.
+    await set('Ola', record({ solo: 12, party: 3 }, { solo: 2000, party: 1000 }));
+    await set('Iga', record({ solo: 12 }, { solo: 1000 }));
+    await set('Ewa', record({ solo: 12, party: 9 }));
+    await set('Ala', record({ solo: 30 }, { solo: 5000 }));
+    const solo = (await call('GET', '/api/ranking?by=tower-solo', { cookie: players.ola })).data;
+    assert.equal(solo.by, 'tower-solo');
+    assert.deepEqual(solo.rows.map(({ place, name, floor, own }) => [place, name, floor, own]), [
+      [1, 'Ala', 30, false],
+      [2, 'Ewa', 12, false],
+      [3, 'Iga', 12, false],
+      [4, 'Ola', 12, true],
+    ]);
+    assert.deepEqual([solo.place, solo.total], [4, 4]);
+    // The Wieża Przymierzy: only those that won a floor there.
+    const party = (await call('GET', '/api/ranking?by=tower-party', { cookie: players.ola })).data;
+    assert.deepEqual(party.rows.map(({ name, floor }) => [name, floor]), [
+      ['Ewa', 9],
+      ['Ola', 3],
+    ]);
+    assert.deepEqual([party.place, party.total], [2, 2]);
+    // One class's, and Ala without a floor there has no place.
+    const clerics = (await call('GET', '/api/ranking?by=tower-party&class=cleric', { cookie: players.ala })).data;
+    assert.deepEqual([clerics.rows.map(({ name }) => name), clerics.place], [['Ewa'], null]);
+    // The other orders have no floors.
+    assert.equal((await call('GET', '/api/ranking', { cookie: players.ola })).data.rows[0].floor, undefined);
+  });
+
   test('a friendship starts with an invitation and holds once accepted', async () => {
     const sent = await call('POST', '/api/friends/invite', { cookie: players.ala, body: { name: 'ola' } });
     assert.equal(sent.status, 200);

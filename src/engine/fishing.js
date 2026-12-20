@@ -43,6 +43,15 @@ export const fishSlots = (level, content) => content.fishing.slots.findLast((/**
  */
 export const fishPerHour = (fish, level, content, week = 1) => fish.perHour * (1 + content.fishing.yieldPerLevel * (level - 1)) * week;
 
+// How many times the fish of fishPerHour a fishing in the Systemowy Staw
+// brings (#535, the author, 20.12.2026: „Rybołówstwo i Zielarstwo też musi
+// dawać tylko 1,5 razy więcej wszystkiego”): fishing.yield, 1 without it.
+// The Podbój's Jezioro counts without.
+/**
+ * @param {Content} content
+ */
+export const fishingYield = (content) => content.fishing.yield ?? 1;
+
 // The slider's times: the shortest, then every step up to the longest.
 /**
  * @param {Content} content
@@ -68,7 +77,7 @@ export function expectedFish(fishIds, minutes, level, content, week = 1) {
   const { spread } = content.fishing;
   return Object.fromEntries(
     fishIds.map((id) => {
-      const expected = (fishPerHour(content.fishById[id], level, content, week) * minutes) / 60 / fishIds.length;
+      const expected = (fishPerHour(content.fishById[id], level, content, week) * fishingYield(content) * minutes) / 60 / fishIds.length;
       return [id, { expected, low: Math.floor(expected * (1 - spread)), high: Math.ceil(expected * (1 + spread)) }];
     }),
   );

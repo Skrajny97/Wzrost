@@ -56,29 +56,32 @@ describe('Rolnictwo in the engine', () => {
     const share = content.farming.plotShare;
     assert.equal(share, 0.25);
     assert.ok(Math.abs(cropsPerHour(turnip, 51, content) - turnip.perHour * 2) < 1e-9);
+    // #535: the Pole grows twice the crops of before (farming.yield).
+    const twice = content.farming.yield;
+    assert.equal(twice, 2);
     const one = expectedHarvest(['turnip', null, null, null], 60, 1, content);
     const all = expectedHarvest(['turnip', 'turnip', 'turnip', 'turnip'], 60, 1, content);
-    assert.ok(Math.abs(all.turnip.expected - cropsPerHour(turnip, 1, content)) < 1e-9);
+    assert.ok(Math.abs(all.turnip.expected - twice * cropsPerHour(turnip, 1, content)) < 1e-9);
     assert.ok(Math.abs(one.turnip.expected - all.turnip.expected / 4) < 1e-9);
     // The author's field: nine plots of the turnip bring 2.25 times the
     // first level's field, not what one plot brings.
     const nine = expectedHarvest(Array(9).fill('turnip'), 480, 25, content);
-    assert.ok(Math.abs(nine.turnip.expected - cropsPerHour(turnip, 25, content) * 8 * 2.25) < 1e-9);
+    assert.ok(Math.abs(nine.turnip.expected - twice * cropsPerHour(turnip, 25, content) * 8 * 2.25) < 1e-9);
     assert.ok(nine.turnip.low > expectedHarvest(['turnip', ...Array(8).fill(null)], 480, 25, content).turnip.high);
     // Two crops, a plot each and two of the turnip: each plot its own.
     const mixed = expectedHarvest(['turnip', 'turnip', 'peas', null], 60, 3, content);
-    assert.ok(Math.abs(mixed.turnip.expected - cropsPerHour(turnip, 3, content) * 2 * share) < 1e-9);
-    assert.ok(Math.abs(mixed.peas.expected - cropsPerHour(content.cropsById.peas, 3, content) * share) < 1e-9);
+    assert.ok(Math.abs(mixed.turnip.expected - twice * cropsPerHour(turnip, 3, content) * 2 * share) < 1e-9);
+    assert.ok(Math.abs(mixed.peas.expected - twice * cropsPerHour(content.cropsById.peas, 3, content) * share) < 1e-9);
     let grown = 0;
     for (let index = 0; index < 400; index += 1) grown += harvest({ plots: ['turnip', 'turnip', null, 'turnip'], minutes: 60, level: 1, seed: `r${index}` }, content).found.turnip ?? 0;
-    near(grown / 400, turnip.perHour * 3 * share, 0.1);
+    near(grown / 400, twice * cropsPerHour(turnip, 1, content) * 3 * share, 0.1);
   });
 
   test('a farming begun before 0.7.97 (shared) still shares the time among its sown plots', () => {
     const turnip = content.cropsById.turnip;
     let grown = 0;
     for (let index = 0; index < 400; index += 1) grown += harvest({ plots: ['turnip', 'turnip', null, 'turnip'], minutes: 60, level: 1, seed: `s${index}`, shared: true }, content).found.turnip ?? 0;
-    near(grown / 400, turnip.perHour, 0.1);
+    near(grown / 400, content.farming.yield * cropsPerHour(turnip, 1, content), 0.1);
   });
 
   test('a harvest plot by plot: each plot its count, null for an empty one, together the crops found; always one at least, and the seed decides it all', () => {

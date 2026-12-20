@@ -828,7 +828,7 @@
   },
   "fame": {
     "texts": {
-      "tabs": { "characters": "Characters", "guilds": "Guilds" },
+      "tabs": { "characters": "Characters", "towers": "Towers", "guilds": "Guilds" },
       "periods": { "week": "This week", "all": "All time" },
       "lead": "Fame is the guild's points for what its members do together. The week starts on Monday at midnight.",
       "how": [
@@ -1447,10 +1447,10 @@
     "kinds": {
       "mine": { "name": "Mine", "loot": "Gems and ores", "description": "An old mine shaft in a rocky hill, with rails and a cart." },
       "forest": { "name": "Wilds", "loot": "Wood and herbs", "description": "A dense wood around an ancient oak." },
-      "quarry": { "name": "Quarry", "loot": "Stone and iron ore", "description": "A pit of grey stone with a wooden crane." },
+      "quarry": { "name": "Quarry", "loot": "Stone, iron ore and gold veins", "description": "A pit of grey stone with a wooden crane." },
       "forge": { "name": "Runic Forge", "loot": "Crafting parts", "description": "A stone forge with runes on its walls." },
       "altar": { "name": "Altar of the Ancients", "loot": "Creature materials", "description": "A ring of stones around a carved idol." },
-      "treasury": { "name": "Treasury", "loot": "Gold", "description": "A stone vault of the old lords of these lands." },
+      "treasury": { "name": "Treasury", "loot": "Gold and Time Points", "description": "A stone vault of the old lords of these lands." },
       "lake": { "name": "Lake", "loot": "Fish", "description": "A lake with a pier and a boat." },
       "fields": { "name": "Fields", "loot": "Crops", "description": "Golden fields of grain with haystacks and a granary." },
       "obelisk": { "name": "System Obelisk", "loot": "Anvil scrolls", "description": "A black obelisk with the System's runes." }
@@ -1531,6 +1531,9 @@
       "chestBonus": "With the bonus for holding it in a row",
       "opened": "The chest of {territory} is open. Inside: {contents}.",
       "goldCount": "{count} gold",
+      "veins": "Gold from veins (on average)",
+      "timePointsChance": "A chest for a full day of holding: {chance}% chance of {min}–{max} Time Points. A shorter hold gives a smaller chance.",
+      "timePointForms": ["Time Point", "Time Points", "Time Points"],
       "nothing": "nothing, the hold was too short",
       "errors": {
         "locked": "You will unlock guilds at character level {level}.",
