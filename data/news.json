@@ -3275,6 +3275,11 @@
       "id": "0.8.36",
       "title": "Wersja 0.8.36",
       "body": "- Nowe cechy Artefaktów Rdzenia. Przebicie pancerza (Artefakty elektryczności): Twoje ciosy fizyczne pomijają część pancerza wroga. Przebicie odporności (Artefakty sakrum): Twoje czary pomijają część odporności wroga na magię. Głębokie rany (Artefakty trucizny): wrogowie leczą się słabiej.\n- Każda z nich ma górną granicę dla wszystkich Artefaktów razem: 25% przy obu przebiciach i 35% przy Głębokich ranach.\n- Nowe cechy mogą wypaść na nowo zdobytych Artefaktach tych żywiołów. Artefakty, które już masz, się nie zmieniają.\n- Ile ich masz, zobaczysz w Statystykach, w „Parametrach dodatkowych”."
+    },
+    {
+      "id": "0.8.37",
+      "title": "Wersja 0.8.37",
+      "body": "- Ranking ma nową zakładkę „Wieże”: osobno Wieża Solo i Wieża Przymierzy, z podziałem na klasy. Liczy się najwyższe zdobyte piętro, a przy tym samym piętrze wyżej stoi ten, kto zdobył je pierwszy.\n- Podboje dają więcej. Kamieniołom i Skarbiec dają 3 razy więcej, Ołtarz Pradawnych 2 razy więcej, a Puszcza, Kuźnia Runiczna, Jezioro i Łany 1,5 raza więcej niż dotąd.\n- W Kamieniołomie kopiesz też żyły złota, tak jak w Górnictwie.\n- Skrzynia ze Skarbca za pełną dobę władania ma 50% szansy na 1–15 Punktów Czasu.\n- Obelisk Systemu daje 8 Zwojów utrwalenia za dobę, a po 12 godzinach władania z rzędu 2 Zwoje ochronne.\n- Rolnictwo daje 2 razy więcej plonów, a Zielarstwo i Rybołówstwo 1,5 raza więcej ziół i ryb. Czas pracy się nie zmienia."
     }
   ]
 }
