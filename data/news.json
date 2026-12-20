@@ -3280,6 +3280,11 @@
       "id": "0.8.37",
       "title": "Wersja 0.8.37",
       "body": "- Ranking ma nową zakładkę „Wieże”: osobno Wieża Solo i Wieża Przymierzy, z podziałem na klasy. Liczy się najwyższe zdobyte piętro, a przy tym samym piętrze wyżej stoi ten, kto zdobył je pierwszy.\n- Podboje dają więcej. Kamieniołom i Skarbiec dają 3 razy więcej, Ołtarz Pradawnych 2 razy więcej, a Puszcza, Kuźnia Runiczna, Jezioro i Łany 1,5 raza więcej niż dotąd.\n- W Kamieniołomie kopiesz też żyły złota, tak jak w Górnictwie.\n- Skrzynia ze Skarbca za pełną dobę władania ma 50% szansy na 1–15 Punktów Czasu.\n- Obelisk Systemu daje 8 Zwojów utrwalenia za dobę, a po 12 godzinach władania z rzędu 2 Zwoje ochronne.\n- Rolnictwo daje 2 razy więcej plonów, a Zielarstwo i Rybołówstwo 1,5 raza więcej ziół i ryb. Czas pracy się nie zmienia."
+    },
+    {
+      "id": "0.8.38",
+      "title": "Wersja 0.8.38",
+      "body": "- Archanioł i Serafin: gdy Skrzydła światłości i Sześć skrzydeł się rozkładają, ich blask rani wszystkich wrogów, a samotnego wroga mocniej.\n- Wieszcz: po Odwróceniu losu cała drużyna przez 4 ruchy leczy się co ruch i zadaje więcej obrażeń.\n- Wszechwidzący: pod Księgą losu drużyna zadaje więcej obrażeń niż dotąd.\n- Cudotwórca: Aura życia raz na walkę podnosi poległego z 40–60% HP, a sama aura leczy trochę słabiej, ale częściej.\n- Dzięki temu żadna z tych form nie jest już słabsza od formy, z której wyewoluowała.\n- Gdy przejdziesz cały Labirynt, także Piekielny, plansza mówi, że Labirynt jest zakończony, a „Wyjdź” zabiera Cię z powrotem do Osady."
     }
   ]
 }
