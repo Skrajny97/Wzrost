@@ -63,10 +63,15 @@ const WALK_MS = 650;
 const OSADA = '#/osada';
 const inLabyrinth = (hash) => hash === LABYRINTH_BOARD || hash.startsWith('#/osada/trial-hall');
 let cameFrom = null;
+// The address before the last change, kept here: the game fires its own
+// hashchange events after pushState (history.js), and they carry no old
+// and new addresses.
+let lastHash = globalThis.location?.hash ?? '';
 // In the browser only: the tests load this file without a window.
-globalThis.window?.addEventListener('hashchange', (event) => {
-  const from = new URL(event.oldURL).hash;
-  if (inLabyrinth(new URL(event.newURL).hash) && !inLabyrinth(from)) cameFrom = from || null;
+globalThis.window?.addEventListener('hashchange', () => {
+  const hash = location.hash;
+  if (inLabyrinth(hash) && !inLabyrinth(lastHash)) cameFrom = lastHash || null;
+  lastHash = hash;
 });
 
 // "Raport walki od razu" (the author, 19.11.2026: „żeby automatycznie
