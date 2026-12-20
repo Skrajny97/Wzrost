@@ -305,6 +305,9 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
     // chance without Widmowy krok, as the blows count it; the Łucznik's whole
     // chance (1689).
     armorPierce: { chance: armorPierce(unit, level, balance), share: armorPierceShare(unit, balance), cap: armorPierceShare(unit, balance) * tuning.dodgeCap },
+    // The Rdzeń's pierces and wounds (#532, core.js), each already held to
+    // its trait's cap.
+    corePierce: { armor: core?.armorPierce ?? 0, magic: core?.magicPierce ?? 0, wound: core?.wound ?? 0 },
     // Moc czarów (1689, formulas.js): how many times harder the character's
     // magic strikes.
     spellPower: spellPower(unit, balance),

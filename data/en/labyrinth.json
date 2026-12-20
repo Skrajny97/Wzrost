@@ -72,7 +72,10 @@
       "lifesteal": { "name": "Lifesteal", "text": "{value}% of the damage dealt comes back as HP" },
       "perception": { "name": "Perception", "text": "+{value}% Perception" },
       "mana": { "name": "Mana", "text": "+{value}% max mana" },
-      "wisdom": { "name": "Wisdom", "text": "+{value}% Wisdom" }
+      "wisdom": { "name": "Wisdom", "text": "+{value}% Wisdom" },
+      "armor-pierce": { "name": "Armour pierce", "text": "The character's physical blows ignore {value}% of the foe's armour (at most {cap}% in all)" },
+      "magic-pierce": { "name": "Magic pierce", "text": "The character's spells ignore {value}% of the foe's magic resistance (at most {cap}% in all)" },
+      "wound": { "name": "Deep wounds", "text": "Foes heal {value}% less (at most {cap}% in all)" }
     },
     "elements": {
       "fire": { "name": "Fire Artifact" },

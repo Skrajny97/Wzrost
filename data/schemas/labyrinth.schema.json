@@ -267,11 +267,12 @@
             "required": ["id", "kind", "name", "text", "value"],
             "properties": {
               "id": { "$ref": "#/definitions/id" },
-              "kind": { "type": "string", "enum": ["stat", "damage", "armor", "hp", "recovery", "resist", "dodge", "will", "speed", "crit", "lifesteal", "mana"] },
+              "kind": { "type": "string", "enum": ["stat", "damage", "armor", "hp", "recovery", "resist", "dodge", "will", "speed", "crit", "lifesteal", "mana", "armorPierce", "magicPierce", "wound"] },
               "stat": { "type": "string", "pattern": "^[a-z]+$", "description": "Statystyka cechy kind stat (main: główna statystyka klasy)." },
               "name": { "type": "string", "minLength": 1 },
               "text": { "type": "string", "minLength": 1 },
-              "value": { "type": "number", "exclusiveMinimum": 0, "description": "Udział na gniazdo pospolitego Artefaktu bez ulepszenia i klejnotu." }
+              "value": { "type": "number", "exclusiveMinimum": 0, "description": "Udział na gniazdo pospolitego Artefaktu bez ulepszenia i klejnotu." },
+              "cap": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Najwięcej, ile ta cecha daje razem ze wszystkich Artefaktów Rdzenia (#532)." }
             }
           }
         },

@@ -58,6 +58,7 @@ import { createRng } from './rng.js';
  *   stats: Record<string, number>,
  *   damage: number, armor: number, hp: number, recovery: number, resist: number, dodge: number,
  *   will: number, speed: number, crit: number, lifesteal: number, mana: number,
+ *   armorPierce: number, magicPierce: number, wound: number,
  *   abilities: Record<string, number>,
  * }} CoreEffects
  */
@@ -67,8 +68,14 @@ const rules = (content) => content.labyrinth.core;
 
 // The kinds of the traits that are a fight's bonus, each a share of the
 // number it raises (lifesteal: of the damage dealt; recovery: of the HP
-// missing after a won fight).
-const BONUS_KINDS = /** @type {const} */ (['damage', 'armor', 'hp', 'recovery', 'resist', 'dodge', 'will', 'speed', 'crit', 'lifesteal', 'mana']);
+// missing after a won fight). Since #532 (the author, 20.12.2026: „warto
+// dodać nowe artefakty jakieś, które będą dawać penetrację pancerza i
+// obrony magicznej, a także artefakty, które obniżają leczenie u
+// przeciwników”) also the share of the foe's armour the character's
+// physical blows skip (armorPierce), of its magic resistance its spells
+// skip (magicPierce) and of every heal its foes get (wound), each up to
+// its trait's `cap` all together.
+const BONUS_KINDS = /** @type {const} */ (['damage', 'armor', 'hp', 'recovery', 'resist', 'dodge', 'will', 'speed', 'crit', 'lifesteal', 'mana', 'armorPierce', 'magicPierce', 'wound']);
 
 /** @returns {CoreEffects} */
 const noEffects = () => ({
@@ -84,6 +91,9 @@ const noEffects = () => ({
   crit: 0,
   lifesteal: 0,
   mana: 0,
+  armorPierce: 0,
+  magicPierce: 0,
+  wound: 0,
   abilities: {},
 });
 
@@ -395,6 +405,11 @@ export function coreEffects(core, classId, content) {
     }
   }
   for (const resonance of coreResonance(absorbed, content)) if (resonance.tier > 0) add(resonance.trait, resonance.value);
+  // A trait with a `cap` (#532) gives at most that much all together.
+  for (const trait of rules(content).traits) {
+    const kind = /** @type {typeof BONUS_KINDS[number]} */ (trait.kind);
+    if (typeof trait.cap === 'number' && /** @type {readonly string[]} */ (BONUS_KINDS).includes(kind)) effects[kind] = Math.min(effects[kind], trait.cap);
+  }
   return effects;
 }
 
@@ -560,7 +575,7 @@ const rangeText = ([bottom, top], content) => `${percent(bottom, content)}–${p
  */
 export function traitText(traitId, value, content) {
   const trait = traitOf(traitId, content);
-  return trait ? trait.text.replace('{value}', percent(value, content)) : '';
+  return trait ? trait.text.replace('{value}', percent(value, content)).replace('{cap}', percent(trait.cap ?? 0, content)) : '';
 }
 
 // An Artefakt's name: its size and its element's ("Mały Artefakt ognia").

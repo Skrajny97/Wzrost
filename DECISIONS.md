@@ -3639,6 +3639,22 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Rdzeń: Przebicie pancerza, Przebicie odporności i Głębokie rany (#532, 0.8.36, 20.12.2026)
+
+Autor: „Do tego warto dodać nowe artefakty jakieś, które będą dawać penetrację pancerza i obrony magicznej, a także artefakty, które obniżają leczenie u przeciwników”.
+
+1. **Trzy nowe cechy Artefaktów** (`data/labyrinth.json`, `core.traits`), każda jako trzecia cecha istniejącego żywiołu, bo żywiołów zostaje osiem (860 A):
+   - **Przebicie pancerza** na Artefaktach elektryczności (obok Szybkości i Trafienia krytycznego): „Ciosy fizyczne postaci pomijają 0,8% pancerza wroga (razem najwięcej 25%)”;
+   - **Przebicie odporności** na Artefaktach sakrum (obok Many i Mądrości): „Czary postaci pomijają 0,8% odporności wroga na magię (razem najwięcej 25%)”;
+   - **Głębokie rany** na Artefaktach trucizny (obok Wysysania i Percepcji): „Wrogowie leczą się o 1,5% słabiej (razem najwięcej 35%)”.
+   Liczby to wartości pospolitego małego Artefaktu; rosną z rzadkością, rozmiarem, ulepszeniem i klejnotem jak każda cecha (boski +10 z dołu zakresu: 6,4%, 6,4% i 12%). Nowy Artefakt tych żywiołów losuje cechy z trzech zamiast z dwóch; Artefakty, które gracze już mają, się nie zmieniają.
+2. **Górna granica** (`cap`, nowe pole cechy): wszystkie Artefakty i rezonans razem dają najwyżej 25%, 25% i 35%. Karta Rdzenia pisze ją w opisie cechy („razem najwięcej…”).
+3. **Jak działają w walce** (`src/engine/combat.js`): Przebicie pancerza mnoży pancerz celu przez (1 − przebicie) przy każdym fizycznym ciosie samej postaci, obok przebicia ze Zręczności. Przebicie odporności zmniejsza tak samo odporność celu na magię przy czarach i iskrach samej postaci (cios, rozprysk, piorun, ładunek). Ciosy przywołańców i zwierząt są ich własne, więc nic nie przebijają, tak jak przy Zręczności. Obrażeń rozłożonych w czasie (np. trucizna, oparzenie) i odmrożeń przebicie nie zmienia. Głębokie rany: każde leczenie jednostki w walce (czary uzdrowicieli, powstanie z martwych, Wysysanie, także leczenie ponad pełne HP, które Anielska opieka zamienia w tarczę) daje o tyle mniej, ile wynoszą największe Głębokie rany żywego wroga tej jednostki. Działa w każdej walce z Rdzeniem: wyprawy, Labirynt, Wieże, Arena.
+4. **Balans** (pojedynki lustrzane, ta sama postać na 200. poziomie, 4 boskie małe Artefakty +10 nowej cechy wobec 4 tak samo mocnych Artefaktów z Obrażeniami, 25 losowań): Wojownik z Przebiciem pancerza wygrywa 58%, Łucznik 44%, Cień 46%; Mag z Przebiciem odporności 34%, Kleryk 62%; Kleryk z Głębokimi ranami 26%. Z dwoma Artefaktami: 60%, 48%, 54%, 44%, 64% i 48%. Dla porównania Trafienie krytyczne wobec Obrażeń wygrywa od 0 do 50%. Pierwsze liczby (1% z granicą 30% i 1,5% z granicą 50%) dawały Klerykowi 93% z Głębokimi ranami i 80% z Przebiciem odporności, więc są mniejsze.
+5. **Moc** nowych cech nie liczy, tak jak Wysysania, Many i Woli, więc w trybie uproszczonym, gdzie Rdzeń liczy się Mocą, nie podnoszą jej liczby.
+6. **Statystyki** („Parametry dodatkowe”, grupa Atak) pokazują wiersze „Przebicie pancerza z Rdzenia”, „Przebicie odporności” i „Głębokie rany”, gdy są większe od zera. Bez makiet: nowe wiersze w istniejącym okienku i nowe linijki karty Rdzenia; sprawdzone na zrzutach 320, 390, 1366 i 1920 px.
+7. **Testy:** `test/core-pierce.test.js` (dane i losowanie, wartości i granice, teksty, mocniejsze ciosy z przebiciem, słabsze Wysysanie przy Głębokich ranach).
+
 ## Rozdawanie statystyk: co wzrośnie (#533, 0.8.35, 20.12.2026)
 
 Autor: „Do tego niech w trakcie rozdawania statystyk pokazuje się jakie wartości wzrosną dzięki danej statystyce, np. o ile urośnie HP dzięki dodaniu punktów w Witalność”.
