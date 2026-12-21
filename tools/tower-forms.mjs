@@ -34,12 +34,22 @@ if (!token || !account) {
 const clean = (text) => String(text ?? '').replace(/[^\s@]+@[^\s@]+/g, '[e-mail]').replace(/\d{6,}/g, '[number]').slice(0, 600);
 const pct = (part, whole) => (whole ? `${((100 * part) / whole).toFixed(1)}%` : '-');
 
-const cf = async (path, init = {}) => {
+const cfOnce = async (path, init = {}) => {
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${path}`, {
     ...init,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   });
   return { status: response.status, answer: await response.json().catch(() => null) };
+};
+// D1 is the live game's own database: a pause after each query, and when
+// it answers 429 (too much read within 10 seconds) a wait and another try
+// (#539: the census of 21.12.2026 stopped on „D1 DB is overloaded”).
+const cf = async (path, init = {}) => {
+  for (let attempt = 1; ; attempt++) {
+    const read = await cfOnce(path, init);
+    await new Promise((done) => setTimeout(done, read.status === 429 && attempt < 8 ? 15000 : 400));
+    if (read.status !== 429 || attempt >= 8) return read;
+  }
 };
 const found = await cf('/d1/database?name=wzrost');
 const base = (found.answer?.result ?? []).find((one) => one.name === 'wzrost');
