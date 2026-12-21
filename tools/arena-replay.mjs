@@ -342,6 +342,17 @@ const peopleOf = (key) => [...fighters.values()].filter((fighter) => formKey(fig
 // how the rival stands to it in level and in HP.
 const fewer = new Set([...new Set([...fighters.values()].map((fighter) => formKey(fighter.character)))].filter((key) => key.includes('|') && peopleOf(key) < 3));
 const rivalBand = (mine, theirs) => (theirs >= mine * 1.3 ? 'rywal mocno wyżej' : theirs >= mine * 1.1 ? 'rywal wyżej' : theirs > mine * 0.9 ? 'równo' : 'rywal niżej');
+// The rival's HP as a share of the character's own, finer than rivalBand.
+const HP_SHARES = [
+  ['poniżej 0,6', 0],
+  ['0,6–0,8', 0.6],
+  ['0,8–0,9', 0.8],
+  ['0,9–1,1', 0.9],
+  ['1,1–1,25', 1.1],
+  ['1,25–1,67', 1.25],
+  ['1,67 i więcej', 1.67],
+];
+const hpShare = (mine, theirs) => HP_SHARES.findLast(([, least]) => theirs / mine >= least)[0];
 const bucketOf = (share) => (share < 0.3 ? 'poniżej 30%' : share < 0.5 ? '30–50%' : share < 0.7 ? '50–70%' : '70% i więcej');
 // Level bands (the lowest level of each).
 const BANDS = [0, 200, 250, 300];
@@ -388,6 +399,9 @@ for (const variant of VARIANTS) {
     // judge's ends and the moves.
     const archer = new Map();
     const hidden = new Map();
+    // Every character from level 250 by its rival's HP as a share of its
+    // own (#539): what a higher HP wins in the Arena as a rule.
+    const byHp = new Map();
     const add = (key, score) => {
       const one = tally.get(key) ?? { n: 0, score: 0 };
       one.n += 1;
@@ -439,6 +453,14 @@ for (const variant of VARIANTS) {
               map.set(band, cell);
             }
             hidden.set(key, one);
+          }
+          if (fighter.character.level >= 250) {
+            const [mineHp, theirHp] = fighter === attacker ? [hp.a, hp.d] : [hp.d, hp.a];
+            const band = hpShare(mineHp, theirHp);
+            const cell = byHp.get(band) ?? { n: 0, score: 0 };
+            cell.n += 1;
+            cell.score += mine;
+            byHp.set(band, cell);
           }
           add(fighter.character.classId, mine);
           add(formKey(fighter.character), mine);
@@ -503,6 +525,10 @@ for (const variant of VARIANTS) {
       console.log(`  inne formy (od 40 walk): ${others.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)}`).join(', ')}`);
     }
     const cells = (map) => [...map].map(([band, cell]) => `${band} ${pct(cell.score, cell.n)} (${cell.n})`).join(', ');
+    if (variant === VARIANTS[0]) {
+      const order = HP_SHARES.map(([name]) => name).filter((name) => byHp.has(name));
+      console.log(`  postacie od poz. 250 według HP rywala (jego HP przez HP postaci): ${order.map((name) => `${name} ${pct(byHp.get(name).score, byHp.get(name).n)} (${byHp.get(name).n})`).join(', ')}`);
+    }
     const secret = [...hidden]
       .filter(([, one]) => one.n >= 6)
       .sort(([, a], [, b]) => b.score / b.n - a.score / a.n)
@@ -536,7 +562,7 @@ if (!PROPOSAL) {
   const middle = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
   const span = (list) => `${Math.min(...list)}–${Math.max(...list)}`;
   // arenaDuel with each side's HP times a factor (its summons' with it).
-  const duelOf = (attacker, defender, seed, scaleA = 1, scaleD = 1) => {
+  const duelOf = (attacker, defender, seed, scaleA = 1, scaleD = 1, game = VARIANTS[0].content) => {
     const tempo = engine.duelTempo(attacker.character.level, defender.character.level, game);
     const side = (fighter, id, place, scale) => {
       const unit = engine.duelist({ ...fighter, name: id }, id, place, tempo, game);
@@ -554,6 +580,18 @@ if (!PROPOSAL) {
     delete skills[skillId];
     return { ...fighter, character: { ...fighter.character, skills } };
   };
+  // Legion Nawii for fewer moves and less often (#539): turns, cooldown.
+  const LEGIONS = [
+    [7, 8],
+    [6, 10],
+    [5, 10],
+    [4, 10],
+  ].map(([turns, cooldown]) => {
+    const data = structuredClone(raw);
+    put(data, 'skill:navia-legion.turns', turns);
+    put(data, 'skill:navia-legion.cooldown', cooldown);
+    return { name: `${turns} co ${cooldown}`, content: engine.buildContent(data) };
+  });
   const lines = [];
   for (const key of fewer) {
     for (const fighter of [...fighters.values()].filter((one) => formKey(one.character) === key)) {
@@ -598,6 +636,41 @@ if (!PROPOSAL) {
       }
       const rate = ([won, all]) => pct(won, all);
       lines.push(`  Król Nawii od nowa: jak w grze ${rate(runs.game)}; z HP rywala (upiory też) ${rate(runs.sameHp)}; bez Legionu Nawii ${rate(runs.noLegion)}; bez Mgły Nawii ${rate(runs.noMist)}; według Mocy: ${[...byMoc].map(([band, cell]) => `${band} ${rate(cell)} (${cell[1]})`).join(', ')}`);
+      for (const legion of LEGIONS) {
+        const own = { game: [0, 0], sameHp: [0, 0] };
+        const mocCells = new Map();
+        const hpCells = new Map();
+        for (const [index, pair] of pairs.entries()) {
+          const first = fighters.get(pair.a) === fighter;
+          const rival = rivals[index];
+          const scale = rivalHp[index] / mine.maxHp;
+          const band = rivalMoc[index] >= moc * 1.1 ? 'Moc rywala wyższa' : rivalMoc[index] > moc * 0.9 ? 'Moc równa' : 'Moc rywala niższa';
+          const hpBand = hpShare(mine.maxHp, rivalHp[index]);
+          for (let seed = 0; seed < 6; seed++) {
+            const tag = `diag:${index}:${seed}`;
+            const play = (scaleMe) => (first ? duelOf(fighter, rival, tag, scaleMe, 1, legion.content) : 1 - duelOf(rival, fighter, tag, 1, scaleMe, legion.content));
+            const plain = play(1);
+            const even = play(scale);
+            for (const [cell, score] of [
+              [own.game, plain],
+              [own.sameHp, even],
+            ]) {
+              cell[0] += score;
+              cell[1] += 1;
+            }
+            for (const [map, name] of [
+              [mocCells, band],
+              [hpCells, hpBand],
+            ]) {
+              const cell = map.get(name) ?? [0, 0];
+              cell[0] += plain;
+              cell[1] += 1;
+              map.set(name, cell);
+            }
+          }
+        }
+        lines.push(`  Legion ${legion.name}: jak w grze ${rate(own.game)}; z HP rywala ${rate(own.sameHp)}; według Mocy: ${[...mocCells].map(([name, cell]) => `${name} ${rate(cell)} (${cell[1]})`).join(', ')}; według HP rywala: ${[...hpCells].map(([name, cell]) => `${name} ${rate(cell)} (${cell[1]})`).join(', ')}`);
+      }
     }
   }
   for (const line of sealed('diag', lines.join('\n'))) console.log(line);

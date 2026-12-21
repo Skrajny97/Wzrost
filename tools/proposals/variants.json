@@ -1,7 +1,1 @@
-[
-  { "name": "Legion 5 ruchów co 10", "set": {"skill:navia-legion.turns": 5} },
-  { "name": "Legion 4 ruchy co 10", "set": {"skill:navia-legion.turns": 4} },
-  { "name": "Legion jak dziś, przywołańce wszystkich form biją w pojedynkach za 70% (1711 A)", "set": {"skill:navia-legion.turns": 7, "skill:navia-legion.cooldown": 8, "settlement.arena.duel.summonStages": 5} },
-  { "name": "Legion 6 ruchów co 10 i 1711 A dla wszystkich form", "set": {"settlement.arena.duel.summonStages": 5} },
-  { "name": "Legion 5 ruchów co 10, HP upiorów ×0,6", "set": {"skill:navia-legion.turns": 5, "skill:navia-legion.hp": [0.24024, 0.36966]} }
-]
+[]
