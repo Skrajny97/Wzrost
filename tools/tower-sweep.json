@@ -1,0 +1,351 @@
+{
+ "$comment": "Warianty trzecich form do przeglądu w Wieży Solo na prawdziwych postaciach (tools/tower-forms.mjs, #544, 3011 A). Usunąć po wyborze liczb.",
+ "extra": [
+  "howl",
+  "pierce",
+  "perKill"
+ ],
+ "variants": [
+  {
+   "label": "Święty: w pojedynkę +90% (było 125%)",
+   "edits": [
+    {
+     "trait": "saint",
+     "params": {
+      "alone": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "label": "Święty: w pojedynkę +60% (było 125%)",
+   "edits": [
+    {
+     "trait": "saint",
+     "params": {
+      "alone": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "label": "Święty: w pojedynkę +35% (było 125%)",
+   "edits": [
+    {
+     "trait": "saint",
+     "params": {
+      "alone": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "label": "Święty: umiejętności ×0.85",
+   "edits": [
+    {
+     "skill": "miraculous-healing",
+     "factor": 0.85
+    },
+    {
+     "skill": "holy-light",
+     "factor": 0.85
+    }
+   ]
+  },
+  {
+   "label": "Święty: umiejętności ×0.7",
+   "edits": [
+    {
+     "skill": "miraculous-healing",
+     "factor": 0.7
+    },
+    {
+     "skill": "holy-light",
+     "factor": 0.7
+    }
+   ]
+  },
+  {
+   "label": "Święty: w pojedynkę +60%, umiejętności ×0.85",
+   "edits": [
+    {
+     "trait": "saint",
+     "params": {
+      "alone": 0.6
+     }
+    },
+    {
+     "skill": "miraculous-healing",
+     "factor": 0.85
+    },
+    {
+     "skill": "holy-light",
+     "factor": 0.85
+    }
+   ]
+  },
+  {
+   "label": "Prorok: w pojedynkę +90% (było 125%)",
+   "edits": [
+    {
+     "trait": "prophet",
+     "params": {
+      "alone": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "label": "Prorok: w pojedynkę +60% (było 125%)",
+   "edits": [
+    {
+     "trait": "prophet",
+     "params": {
+      "alone": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "label": "Prorok: w pojedynkę +35% (było 125%)",
+   "edits": [
+    {
+     "trait": "prophet",
+     "params": {
+      "alone": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "label": "Prorok: umiejętności ×0.85",
+   "edits": [
+    {
+     "skill": "hymn",
+     "factor": 0.85
+    },
+    {
+     "skill": "vision",
+     "factor": 0.85
+    }
+   ]
+  },
+  {
+   "label": "Prorok: umiejętności ×0.7",
+   "edits": [
+    {
+     "skill": "hymn",
+     "factor": 0.7
+    },
+    {
+     "skill": "vision",
+     "factor": 0.7
+    }
+   ]
+  },
+  {
+   "label": "Pogromca Demonów: leczy się w pojedynkę 10% (było 20%)",
+   "edits": [
+    {
+     "trait": "demon-slayer",
+     "params": {
+      "aloneSteal": 0.1
+     }
+    }
+   ]
+  },
+  {
+   "label": "Pogromca Demonów: leczy się w pojedynkę 5% (było 20%)",
+   "edits": [
+    {
+     "trait": "demon-slayer",
+     "params": {
+      "aloneSteal": 0.05
+     }
+    }
+   ]
+  },
+  {
+   "label": "Pogromca Demonów: umiejętności ×0.85",
+   "edits": [
+    {
+     "skill": "last-judgment",
+     "factor": 0.85
+    },
+    {
+     "skill": "holy-seal",
+     "factor": 0.85
+    }
+   ]
+  },
+  {
+   "label": "Pogromca Demonów: umiejętności ×0.7",
+   "edits": [
+    {
+     "skill": "last-judgment",
+     "factor": 0.7
+    },
+    {
+     "skill": "holy-seal",
+     "factor": 0.7
+    }
+   ]
+  },
+  {
+   "label": "Legenda Areny: umiejętności ×1.2",
+   "edits": [
+    {
+     "skill": "steel-hurricane",
+     "factor": 1.2
+    },
+    {
+     "skill": "cheers",
+     "factor": 1.2
+    }
+   ]
+  },
+  {
+   "label": "Legenda Areny: umiejętności ×1.4",
+   "edits": [
+    {
+     "skill": "steel-hurricane",
+     "factor": 1.4
+    },
+    {
+     "skill": "cheers",
+     "factor": 1.4
+    }
+   ]
+  },
+  {
+   "label": "Legenda Areny: umiejętności ×1.7",
+   "edits": [
+    {
+     "skill": "steel-hurricane",
+     "factor": 1.7
+    },
+    {
+     "skill": "cheers",
+     "factor": 1.7
+    }
+   ]
+  },
+  {
+   "label": "Legenda Areny: umiejętności ×2.0",
+   "edits": [
+    {
+     "skill": "steel-hurricane",
+     "factor": 2.0
+    },
+    {
+     "skill": "cheers",
+     "factor": 2.0
+    }
+   ]
+  },
+  {
+   "label": "Mistrz Łuku: umiejętności ×1.2",
+   "edits": [
+    {
+     "skill": "master-shot",
+     "factor": 1.2
+    },
+    {
+     "skill": "steady-hand",
+     "factor": 1.2
+    }
+   ]
+  },
+  {
+   "label": "Mistrz Łuku: umiejętności ×1.4",
+   "edits": [
+    {
+     "skill": "master-shot",
+     "factor": 1.4
+    },
+    {
+     "skill": "steady-hand",
+     "factor": 1.4
+    }
+   ]
+  },
+  {
+   "label": "Mistrz Łuku: umiejętności ×1.7",
+   "edits": [
+    {
+     "skill": "master-shot",
+     "factor": 1.7
+    },
+    {
+     "skill": "steady-hand",
+     "factor": 1.7
+    }
+   ]
+  },
+  {
+   "label": "Mistrz Łuku: umiejętności ×2.0",
+   "edits": [
+    {
+     "skill": "master-shot",
+     "factor": 2.0
+    },
+    {
+     "skill": "steady-hand",
+     "factor": 2.0
+    }
+   ]
+  },
+  {
+   "label": "Władca Puszczy: umiejętności ×1.2",
+   "edits": [
+    {
+     "skill": "pack-leader",
+     "factor": 1.2
+    },
+    {
+     "skill": "eagle-talon",
+     "factor": 1.2
+    }
+   ]
+  },
+  {
+   "label": "Władca Puszczy: umiejętności ×1.4",
+   "edits": [
+    {
+     "skill": "pack-leader",
+     "factor": 1.4
+    },
+    {
+     "skill": "eagle-talon",
+     "factor": 1.4
+    }
+   ]
+  },
+  {
+   "label": "Władca Puszczy: umiejętności ×1.7",
+   "edits": [
+    {
+     "skill": "pack-leader",
+     "factor": 1.7
+    },
+    {
+     "skill": "eagle-talon",
+     "factor": 1.7
+    }
+   ]
+  },
+  {
+   "label": "Władca Puszczy: umiejętności ×2.0",
+   "edits": [
+    {
+     "skill": "pack-leader",
+     "factor": 2.0
+    },
+    {
+     "skill": "eagle-talon",
+     "factor": 2.0
+    }
+   ]
+  }
+ ]
+}

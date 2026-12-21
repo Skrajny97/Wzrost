@@ -7,7 +7,7 @@ name: Gra w liczbach
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/game-census.mjs, tools/trials-census.mjs, tools/mail-census.mjs, tools/tower-census.mjs, tools/tower-forms.mjs, .github/workflows/game-census.yml]
+    paths: [tools/game-census.mjs, tools/trials-census.mjs, tools/mail-census.mjs, tools/tower-census.mjs, tools/tower-forms.mjs, tools/tower-sweep.json, .github/workflows/game-census.yml]
   workflow_dispatch:
 
 permissions:

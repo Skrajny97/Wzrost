@@ -17,12 +17,17 @@
 // counts and middles of groups of three or more.
 // Run by .github/workflows/game-census.yml, or by hand with the variables.
 // TOWER_FORMS_CLASSES=archer limits the classes.
+// With tools/tower-sweep.json (#544): each of its variants (a skill's
+// numbers scaled, a form's trait numbers set) climbed again by the same
+// characters in the forms it changes, beside the middle of their stage.
 //
 //   node tools/tower-forms.mjs
 
 import * as engine from '../src/engine/index.js';
 import { loadData } from './validate-data.mjs';
 import { climb } from './form-climbs.mjs';
+import { groupOf } from './proposals/skills-knobs.mjs';
+import { readFileSync, existsSync } from 'node:fs';
 
 
 const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
@@ -224,4 +229,76 @@ for (const stage of [...new Set(sorted.map((group) => group.stage))].sort((a, b)
     for (const [formId, list] of group.above) lines.push([middle(list), `${name(formId)} ${signed(middle(list))}`]);
   }
   if (lines.length) console.log(`  ${stage}. forma: ${lines.sort((a, b) => b[0] - a[0]).map((one) => one[1]).join(', ')}`);
+}
+
+// The variants of tools/tower-sweep.json (#544, 3011 A): each one's forms
+// climbed again by the same characters, the rest of the stage as above.
+// A skill's edit scales its numbers of what it deals, gives or keeps
+// (groupOf of tools/proposals/skills-knobs.mjs, and `extra`); a trait's
+// edit sets its numbers.
+const SWEEP = new URL('./tower-sweep.json', import.meta.url);
+if (existsSync(SWEEP)) {
+  const sweep = JSON.parse(readFileSync(SWEEP, 'utf8'));
+  const extra = new Set(sweep.extra ?? []);
+  const scaleOne = (value, factor) => (typeof value === 'number' ? Number((value * factor).toPrecision(4)) : value);
+  const scaleOf = (skill, factor) => ({
+    ...skill,
+    params: Object.fromEntries(
+      Object.entries(skill.params ?? {}).map(([key, value]) => {
+        if (!(groupOf(skill, key) || extra.has(key))) return [key, value];
+        return [key, Array.isArray(value) ? value.map((one) => scaleOne(one, factor)) : scaleOne(value, factor)];
+      }),
+    ),
+  });
+  const stageAbove = (stage) => {
+    const all = new Map();
+    for (const group of sorted.filter((one) => one.stage === stage && one.n >= 3)) for (const [formId, list] of group.above) all.set(formId, middle(list));
+    return all;
+  };
+  console.log(`\n== Warianty (tools/tower-sweep.json): środkowe piętro ponad piętrem poziomu klasy, w nawiasie zmiana; środek etapu z wariantem`);
+  for (const variant of sweep.variants ?? []) {
+    const data = loadData();
+    const changed = new Set();
+    for (const edit of variant.edits ?? []) {
+      if (edit.skill) {
+        data.evolutions.skills = data.evolutions.skills.map((skill) => (skill.id === edit.skill ? scaleOf(skill, edit.factor) : skill));
+        const skill = data.evolutions.skills.find((one) => one.id === edit.skill);
+        if (skill?.evolution) changed.add(skill.evolution);
+      }
+      if (edit.trait) {
+        data.evolutions.evolutions = data.evolutions.evolutions.map((form) => (form.id === edit.trait ? { ...form, trait: { ...form.trait, params: { ...form.trait.params, ...edit.params } } } : form));
+        changed.add(edit.trait);
+      }
+    }
+    const tuned = engine.buildContent(data);
+    const lines = [];
+    let stageOfVariant = null;
+    const above = new Map();
+    for (const formId of changed) {
+      const stage = stageOf(formId);
+      stageOfVariant = stage;
+      const classId = content.evolutionsById[formId].classId;
+      const group = groups.get(`${classId}|${stage}`);
+      if (!group || group.n < 3) {
+        lines.push(`${name(formId)}: za mało postaci`);
+        continue;
+      }
+      const list = [];
+      for (const [index, climber] of climbers.entries()) {
+        const { evolution, classLevel, level } = climber.character;
+        if (climber.character.classId !== classId || stageOf(evolution) !== stage) continue;
+        const made = inForm(climber, content.evolutionsById[formId]);
+        list.push(climb(made, `t${index}`, level, tuned) - (classLevel - (content.towers.firstFloorLevel - 1)));
+      }
+      above.set(formId, middle(list));
+      const was = middle(group.above.get(formId));
+      lines.push(`${name(formId)} ${signed(middle(list))} (${signed(Number((middle(list) - was).toFixed(1)))})`);
+    }
+    if (stageOfVariant) {
+      const all = stageAbove(stageOfVariant);
+      for (const [formId, value] of above) all.set(formId, value);
+      lines.push(`środek ${stageOfVariant}. form ${middle([...all.values()])}`);
+    }
+    console.log(`  ${variant.label}: ${lines.join('; ')}`);
+  }
 }
