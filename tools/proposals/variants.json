@@ -1,6 +1,1 @@
-[
-  { "name": "hymn co 6 ruchów", "set": {"skill:hymn.cooldown": 6} },
-  { "name": "hymn co 8 ruchów", "set": {"skill:hymn.cooldown": 8} },
-  { "name": "hymn co 7, leczy o 15% mniej", "set": {"skill:hymn.heal": [0.0684, 0.0927]} },
-  { "name": "hymn co 7, chór o 15% słabszy", "set": {"skill:hymn.chorus": [0.4184, 0.5752]} }
-]
+[]
