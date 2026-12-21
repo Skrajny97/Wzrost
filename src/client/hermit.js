@@ -11,14 +11,14 @@
 // server's (data/settlement.json, hermit.spaces); screens/settlement.js
 // draws the pages as the address names them (#/osada/hermitage/time/chamber).
 
-import { itemSprite, scrollArt, timePointsArt } from './art.js';
+import { hermitArt, itemSprite, scrollArt, SPRITES, timePointsArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatHours, formatMinutes, formatNumber } from './format.js';
 import { timePointsForm } from './hermit-time.js';
 import { t } from './i18n.js';
 import { itemIcon } from './icons.js';
 import { itemTip } from './item-tip.js';
-import { itemTitle, upgradeBadge } from './screens/character.js';
+import { bagItemTile, itemTitle, sortBag, upgradeBadge } from './screens/character.js';
 import { playSound } from './sound.js';
 import { squareDoors } from './square-doors.js';
 import { call, serverNow, state } from './state.js';
@@ -249,18 +249,36 @@ function pointsPage(hermit, load) {
   );
 }
 
-// The Komora Czasu (#548): how long each rarity lies there, then its
-// places, each empty with „Włóż przedmiot” or holding an item with the time
-// left until its mark comes off, the slider of Punkty Czasu and „Wyjmij”,
-// or „Odbierz” once the time is up.
+// The Komora Czasu (#548; 3021, the author: „To musi być jakoś wizualnie
+// rozwiązane, rzeczywiście wyświetlać się komora z 3 slotami, które można
+// kliknąć i wtedy wyświetla się widok plecaka by wybrać itemy”): the
+// chamber's picture with a slot in each of its niches (SPRITES.hermit), an
+// empty one opening the bag to pick a bound item, one holding an item with
+// the time left under it, opening the item's sheet; below, how long each
+// rarity lies there.
 function chamberPage(hermit, { load, clocks }) {
   const { spaces, chamber } = hermit;
   const rarities = state.content.rarities.filter((rarity) => chamber.hours[rarity.id]);
   const places = Array.from({ length: chamber.places }, (_, index) => chamber.items[index] ?? null);
+  const room = hermitArt('chamber-room');
+  const spots = SPRITES.hermit.niches;
   return h(
     'div',
     { class: 'card stack hermit-panel', 'data-guide': 'hermit-chamber' },
-    h('p', { text: spaces.chamber.description }),
+    h(
+      'div',
+      { class: `chamber-room${room ? '' : ' chamber-room--plain'}`, vars: room ? { '--room': `url(${room})` } : {} },
+      h(
+        'ol',
+        { class: 'chamber-niches', 'aria-label': spaces.chamber.name },
+        places.map((entry, index) => {
+          const [x, y] = spots[index] ?? spots[spots.length - 1];
+          const vars = { '--x': `${((x / SPRITES.hermit.width) * 100).toFixed(2)}%`, '--y': `${((y / SPRITES.hermit.height) * 100).toFixed(2)}%` };
+          return h('li', { class: 'chamber-niche', vars }, entry ? heldNiche(hermit, entry, index, { load, clocks }) : emptyNiche(hermit, index, load));
+        }),
+      ),
+    ),
+    h('p', { class: 'chamber-hint', text: t('Stuknij wolne miejsce, by wybrać z plecaka przedmiot przypisany do konta. Stuknij przedmiot w Komorze, by przewinąć jego czas albo go odebrać.') }),
     h(
       'ul',
       { class: 'chamber-hours', 'aria-label': t('Ile przedmiot leży w Komorze') },
@@ -268,93 +286,39 @@ function chamberPage(hermit, { load, clocks }) {
         h('li', { class: 'chamber-hour', vars: { '--rarity': rarity.color } }, h('span', { class: 'chamber-hour-name', text: rarity.forms?.n ?? rarity.name }), h('span', { class: 'chamber-hour-time', text: formatHours(chamber.hours[rarity.id]) })),
       ),
     ),
-    h(
-      'ol',
-      { class: 'chamber-places' },
-      places.map((entry, index) => h('li', { class: `chamber-place${entry ? '' : ' chamber-place--empty'}` }, entry ? chamberItem(entry, { load, clocks }) : emptyPlace(hermit, index, load))),
-    ),
   );
 }
 
-// An empty place: „Włóż przedmiot” opens the bag's items bound to the
-// account (#453).
-function emptyPlace(hermit, index, load) {
+// An empty niche: its slot opens the bag.
+function emptyNiche(hermit, index, load) {
   return [
-    h('span', { class: 'slot chamber-slot chamber-slot--empty', 'aria-hidden': 'true' }, icon('plus', { size: 22 })),
-    h('div', { class: 'chamber-words' }, h('p', { class: 'chamber-name', text: t('Miejsce {number}: wolne', { number: index + 1 }) }), h('p', { class: 'muted', text: t('Przedmiot przypisany do konta z plecaka.') })),
-    h('button', { type: 'button', class: 'button button--world button--small', text: t('Włóż przedmiot'), onClick: () => putSheet(hermit, load) }),
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'slot chamber-slot chamber-slot--empty',
+        'aria-label': t('Miejsce {number}: wolne. Włóż przedmiot z plecaka', { number: index + 1 }),
+        onClick: () => bagSheet(hermit, index, load),
+      },
+      icon('plus', { size: 22 }),
+    ),
+    h('span', { class: 'chamber-note', 'aria-hidden': 'true', text: t('Wolne') }),
   ];
 }
 
-// The bag's items bound to the account, the rarest first, as the bag's
-// tiles; a tap asks and puts the item in.
-function putSheet(hermit, load) {
-  const { chamber, spaces } = hermit;
-  const order = (item) => state.content.rarities.findIndex((rarity) => rarity.id === item.rarity);
-  const bound = (state.character.bag ?? []).filter((item) => item.bound && chamber.hours[item.rarity]).sort((a, b) => order(b) - order(a) || b.level - a.level);
-  const tile = (item) =>
-    h(
-      'li',
-      {},
-      itemTip(
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'slot slot--bag',
-            vars: { '--rarity': item.color },
-            'aria-label': [itemTitle(item), item.rarityName, t('poziom {level}', { level: item.level })].join(', '),
-            onClick: (event) => put(event.currentTarget, item),
-          },
-          itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
-          upgradeBadge(item),
-        ),
-        item,
-      ),
-    );
-  async function put(button, item) {
-    const hours = formatHours(chamber.hours[item.rarity]);
-    const sure = await confirmAction({
-      title: t('Włożyć do Komory Czasu: {name}?', { name: itemTitle(item) }),
-      text: t('Znamię zejdzie z przedmiotu po {hours}. Do tego czasu leży w Komorze, nie w plecaku.', { hours }),
-      confirmLabel: t('Włóż'),
-    });
-    if (!sure) return;
-    withButton(button, async () => {
-      await call('POST', '/api/settlement/hermit', { service: 'chamber-put', itemId: item.id });
-      playSound('system');
-      toast(t('{name} leży w Komorze Czasu. Znamię zejdzie za {hours}.', { name: itemTitle(item), hours }));
-      load();
-    });
-  }
-  openSheet(
-    h('h2', { class: 'sheet-title', text: t('Włóż do Komory Czasu') }),
-    h('p', { class: 'sheet-text', text: spaces.chamber.description }),
-    bound.length === 0 ? h('p', { class: 'muted', text: t('W plecaku nie masz przedmiotów przypisanych do konta.') }) : h('ul', { class: 'bag-grid' }, bound.map(tile)),
-    h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
-  );
-}
-
-// An item in a place: its tile and name, the time left and a bar of it,
-// kept right every second (`clocks`; the page is drawn anew when the time
-// is up), the slider of Punkty Czasu and „Wyjmij”, or „Odbierz” when ready.
-function chamberItem(entry, { load, clocks }) {
+// A niche holding an item: its slot, with a glow once the time is up, and
+// the time left under it, kept right every second (`clocks`; the page is
+// drawn anew when the time is up).
+function heldNiche(hermit, entry, index, { load, clocks }) {
   const { item } = entry;
-  const left = (now) => entry.until - now;
-  const ready = left(serverNow()) <= 0;
-  const status = h('p', { class: 'chamber-status' });
+  const ready = entry.until <= serverNow();
+  const note = h('span', { class: `chamber-note${ready ? ' chamber-note--ready' : ''}`, 'aria-hidden': 'true' });
   const fill = h('span', { class: 'chamber-bar-fill' });
-  const bar = h('span', { class: 'chamber-bar', role: 'progressbar', 'aria-label': t('Upływ czasu w Komorze') }, fill);
-  const skip = ready ? null : skipControl(`chamber:${entry.id}`, left, itemTitle(item), { done: load });
   let asked = false;
   const show = (now) => {
-    const ms = left(now);
-    const share = Math.min(1, Math.max(0, (now - entry.since) / Math.max(1, entry.until - entry.since)));
-    fill.style.width = `${(share * 100).toFixed(1)}%`;
-    bar.setAttribute('aria-valuenow', String(Math.round(share * 100)));
-    status.textContent = ms > 0 ? t('Znamię zejdzie za {time}', { time: formatMinutes(Math.ceil(ms / MINUTE)) }) : t('Znamię zeszło. Przedmiot nie jest już przypisany.');
-    skip?.update(now);
-    // The time is up while the page is on: drawn anew with „Odbierz”.
+    const ms = entry.until - now;
+    fill.style.width = `${(share(entry, now) * 100).toFixed(1)}%`;
+    note.textContent = ms > 0 ? formatMinutes(Math.ceil(ms / MINUTE)) : t('Gotowe');
     if (!ready && ms <= 0 && !asked) {
       asked = true;
       load();
@@ -363,32 +327,135 @@ function chamberItem(entry, { load, clocks }) {
   show(serverNow());
   if (!ready) clocks.push(show);
   return [
-    itemTip(
-      h('span', { class: 'slot chamber-slot', vars: { '--rarity': item.color } }, itemSprite(item) ?? icon(itemIcon(item), { size: 24 }), upgradeBadge(item)),
-      item,
+    h(
+      'button',
+      {
+        type: 'button',
+        class: `slot chamber-slot${ready ? ' chamber-slot--ready' : ''}`,
+        vars: { '--rarity': item.color },
+        'aria-label': [t('Miejsce {number}', { number: index + 1 }), itemTitle(item), ready ? t('gotowe do odebrania') : null].filter(Boolean).join(', '),
+        onClick: () => itemSheet(hermit, entry, { load, clocks }),
+      },
+      itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
+      upgradeBadge(item),
     ),
-    h('div', { class: 'chamber-words' }, h('p', { class: 'chamber-name', vars: { '--rarity': item.color }, text: itemTitle(item) }), status, bar),
+    ready ? note : h('span', { class: 'chamber-meter', 'aria-hidden': 'true' }, note, h('span', { class: 'chamber-bar' }, fill)),
+  ];
+}
+
+// How much of an item's time in the Komora has passed, 0 to 1.
+const share = (entry, now) => Math.min(1, Math.max(0, (now - entry.since) / Math.max(1, entry.until - entry.since)));
+
+// The bag as on the Plecak screen, in its order, the items the Komora takes
+// (bound to the account, #453) first and the rest dimmed; a tap on one it
+// takes asks and puts it in.
+function bagSheet(hermit, index, load) {
+  const { chamber } = hermit;
+  const bag = state.character.bag ?? [];
+  const fits = (item) => Boolean(item.bound && chamber.hours[item.rarity]);
+  const sorted = sortBag('items', bag);
+  const fitting = sorted.filter(fits);
+  const others = sorted.filter((item) => !fits(item));
+  const capacity = state.character.bagCapacity;
+  const used = state.character.bagUsed ?? bag.length;
+  const tile = (item) => h('li', {}, bagItemTile(item, { onClick: (event) => put(event.currentTarget, item) }));
+  const dimmed = (item) =>
+    h('li', { class: 'chamber-bag-off' }, bagItemTile(item, { onClick: () => toast(t('Do Komory Czasu trafiają tylko przedmioty przypisane do konta.')) }));
+  async function put(button, item) {
+    const hours = formatHours(chamber.hours[item.rarity]);
+    const sure = await confirmAction({
+      title: t('Włożyć do Komory Czasu: {name}?', { name: itemTitle(item) }),
+      text: t('Znamię zejdzie z przedmiotu po {hours}. Do tego czasu leży w Komorze, nie w plecaku.', { hours }),
+      confirmLabel: t('Włóż'),
+    });
+    // „Anuluj” goes back to the bag.
+    if (!sure) {
+      bagSheet(hermit, index, load);
+      return;
+    }
+    withButton(button, async () => {
+      await call('POST', '/api/settlement/hermit', { service: 'chamber-put', itemId: item.id });
+      playSound('system');
+      toast(t('{name} leży w Komorze Czasu. Znamię zejdzie za {hours}.', { name: itemTitle(item), hours }));
+      load();
+    });
+  }
+  openSheet(
+    h(
+      'section',
+      { class: 'bag bag--pack ornate chamber-bag', 'aria-labelledby': 'chamber-bag-title' },
+      h(
+        'div',
+        { class: 'bag-head' },
+        h(
+          'h2',
+          { class: 'section-title', id: 'chamber-bag-title' },
+          `${t('Plecak')} `,
+          h('span', { class: 'section-count', text: `(${formatNumber(used)}/${formatNumber(capacity)})` }),
+        ),
+      ),
+      h('p', { class: 'bag-note', text: t('Miejsce {number} w Komorze Czasu: wybierz przedmiot przypisany do konta.', { number: index + 1 }) }),
+      bag.length === 0
+        ? h('p', { class: 'muted', text: t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') })
+        : [
+            fitting.length === 0 && h('p', { class: 'muted', text: t('W plecaku nie masz przedmiotów przypisanych do konta.') }),
+            h('ul', { class: 'bag-grid salvage-grid' }, [...fitting.map(tile), ...others.map(dimmed)]),
+          ],
+    ),
+    h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
+  );
+}
+
+// An item's sheet: its tile and name, the time left and a bar of it, kept
+// right every second, the slider of Punkty Czasu and „Wyjmij”, or
+// „Odbierz” when its time is up.
+function itemSheet(hermit, entry, { load, clocks }) {
+  const { item } = entry;
+  const left = (now) => entry.until - now;
+  const ready = left(serverNow()) <= 0;
+  const status = h('p', { class: 'chamber-status' });
+  const fill = h('span', { class: 'chamber-bar-fill' });
+  const bar = h('span', { class: 'chamber-bar chamber-bar--wide', role: 'progressbar', 'aria-label': t('Upływ czasu w Komorze') }, fill);
+  const done = () => {
+    closeSheet();
+    load();
+  };
+  const skip = ready ? null : skipControl(`chamber:${entry.id}`, left, itemTitle(item), { done });
+  const show = (now) => {
+    const ms = left(now);
+    const part = share(entry, now);
+    fill.style.width = `${(part * 100).toFixed(1)}%`;
+    bar.setAttribute('aria-valuenow', String(Math.round(part * 100)));
+    status.textContent = ms > 0 ? t('Znamię zejdzie za {time}', { time: formatMinutes(Math.ceil(ms / MINUTE)) }) : t('Znamię zeszło. Przedmiot nie jest już przypisany.');
+    skip?.update(now);
+  };
+  show(serverNow());
+  if (!ready) clocks.push(show);
+  const take = (button, words, sound) =>
+    withButton(button, async () => {
+      await call('POST', '/api/settlement/hermit', { service: 'chamber-take', id: entry.id });
+      if (sound) playSound(sound);
+      toast(words);
+      done();
+    });
+  openSheet(
+    h('h2', { class: 'sheet-title', text: hermit.spaces.chamber.name }),
     h(
       'div',
-      { class: 'chamber-actions' },
-      ready
-        ? h('button', {
-            type: 'button',
-            class: 'button button--system button--small',
-            text: t('Odbierz'),
-            onClick: (event) =>
-              withButton(event.currentTarget, async () => {
-                await call('POST', '/api/settlement/hermit', { service: 'chamber-take', id: entry.id });
-                playSound('collect');
-                toast(t('{name} wraca do plecaka bez przypisania do konta.', { name: itemTitle(item) }));
-                load();
-              }),
-          })
-        : [
-            skip.element,
+      { class: 'chamber-item' },
+      itemTip(h('span', { class: 'slot chamber-slot', vars: { '--rarity': item.color } }, itemSprite(item) ?? icon(itemIcon(item), { size: 24 }), upgradeBadge(item)), item),
+      h('div', { class: 'chamber-words' }, h('p', { class: 'chamber-name', vars: { '--rarity': item.color }, text: itemTitle(item) }), status, bar),
+    ),
+    ready
+      ? h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Odbierz'), onClick: (event) => take(event.currentTarget, t('{name} wraca do plecaka bez przypisania do konta.', { name: itemTitle(item) }), 'collect') }))
+      : [
+          skip.element,
+          h(
+            'div',
+            { class: 'sheet-actions' },
             h('button', {
               type: 'button',
-              class: 'button button--world button--small',
+              class: 'button button--world',
               text: t('Wyjmij'),
               onClick: async (event) => {
                 const button = event.currentTarget;
@@ -398,15 +465,12 @@ function chamberItem(entry, { load, clocks }) {
                   confirmLabel: t('Wyjmij'),
                   danger: true,
                 });
-                if (!sure) return;
-                withButton(button, async () => {
-                  await call('POST', '/api/settlement/hermit', { service: 'chamber-take', id: entry.id });
-                  toast(t('Przedmiot wraca do plecaka, nadal przypisany do konta.'));
-                  load();
-                });
+                // „Anuluj” goes back to the item's sheet.
+                if (sure) take(button, t('Przedmiot wraca do plecaka, nadal przypisany do konta.'), null);
+                else itemSheet(hermit, entry, { load, clocks });
               },
             }),
-          ],
-    ),
-  ];
+          ),
+        ],
+  );
 }

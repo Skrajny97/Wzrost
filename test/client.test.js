@@ -371,6 +371,7 @@ test('every sprite on the list has its file at its size, and every class has its
       // The Pustelnik's two spaces and their four services (hermit.js, #548).
       ...['growth', 'time', 'scroll', 'evolution', 'time-points', 'chamber'].map((id) => `hermit-${id}`),
     ],
+    hermit: ['chamber-room'],
   };
   // The riders drawn in the large box (walk.rider.large in
   // data/animations.json: a cloak or a bow reaching out) are of its size.

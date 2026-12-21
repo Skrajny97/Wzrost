@@ -44483,44 +44483,144 @@ button.siege-tag {
   font-family: var(--font-system);
 }
 
-.chamber-places {
-  display: grid;
-  gap: 10px;
+/* The Komora Czasu (#548, 3021): the chamber's picture with a slot in
+   each of its niches (SPRITES.hermit.niches), as large as the picture lets
+   them be; an empty slot dashed with a plus, one with an item with the
+   time left under it, glowing once the time is up. */
+.chamber-room {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  aspect-ratio: 168 / 96;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--room) center / 100% 100% no-repeat, #120e09;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+  container-type: inline-size;
+}
+
+.chamber-room--plain {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(227, 155, 91, 0.18), transparent 60%),
+    linear-gradient(180deg, #2a2119, #120e09);
+}
+
+.chamber-niches {
+  position: absolute;
+  inset: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.chamber-place {
+.chamber-niche {
+  --slot: clamp(46px, 15cqw, 104px);
+
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 22cqw;
+  transform: translate(-50%, calc(var(--slot) / -2));
+}
+
+.chamber-room .chamber-slot {
+  width: var(--slot);
+  height: var(--slot);
+  cursor: pointer;
+  box-shadow: 0 0 0 2px rgba(13, 17, 11, 0.7), 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.chamber-room .chamber-slot .sprite--item {
+  width: 82%;
+  height: 82%;
+}
+
+.chamber-room .chamber-slot--empty {
+  border: 2px dashed color-mix(in srgb, var(--gold) 55%, transparent);
+  background: rgba(13, 17, 11, 0.55);
+  color: var(--gold);
+}
+
+.chamber-slot--ready {
+  animation: chamber-ready 1.8s ease-in-out infinite;
+}
+
+@keyframes chamber-ready {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(13, 17, 11, 0.7), 0 0 8px 2px color-mix(in srgb, var(--gold) 45%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 0 2px rgba(13, 17, 11, 0.7), 0 0 18px 6px color-mix(in srgb, var(--gold) 75%, transparent);
+  }
+}
+
+.chamber-meter {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  width: clamp(52px, 17cqw, 110px);
+}
+
+.chamber-note {
+  padding: 1px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 999px;
+  background: rgba(13, 17, 11, 0.85);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: clamp(11px, 2.4cqw, 14px);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.chamber-note--ready {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.chamber-meter .chamber-bar {
+  width: 100%;
+  height: 4px;
+  box-shadow: 0 0 0 1px rgba(13, 17, 11, 0.85);
+}
+
+.chamber-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* The bag to pick from: the items the Komora does not take dimmed. */
+.chamber-bag-off .slot {
+  opacity: 0.35;
+  filter: grayscale(0.7);
+}
+
+/* An item's sheet: its tile beside its name, time and bar. */
+.chamber-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px 12px;
+  gap: 12px;
   align-items: center;
-  padding: 10px;
-  border: 1px solid var(--bark-line);
-  border-radius: 6px;
-  background: linear-gradient(180deg, rgba(227, 155, 91, 0.06), rgba(13, 17, 11, 0.55));
 }
 
-.chamber-place--empty {
-  border-style: dashed;
-  background: rgba(13, 17, 11, 0.45);
-}
-
-.chamber-place--empty > .button {
-  grid-column: 1 / -1;
-  justify-self: start;
+.chamber-item .chamber-slot {
+  width: 64px;
+  height: 64px;
 }
 
 .chamber-slot {
   width: 56px;
   height: 56px;
-}
-
-.chamber-slot--empty {
-  border-style: dashed;
-  border-color: var(--bark-line);
-  color: var(--icon-muted);
 }
 
 .chamber-words {
@@ -44556,20 +44656,4 @@ button.siege-tag {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--time), var(--gold));
-}
-
-.chamber-actions {
-  display: grid;
-  grid-column: 1 / -1;
-  gap: 8px;
-}
-
-.chamber-actions > .button {
-  justify-self: start;
-}
-
-@media (min-width: 640px) {
-  .chamber-places {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  }
 }
