@@ -89,6 +89,7 @@ import { readFileSync } from 'node:fs';
 import { loadData } from './validate-data.mjs';
 import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
 import * as engine from '../src/engine/index.js';
+import { sealed } from './seal.mjs';
 
 const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
 const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
@@ -326,6 +327,11 @@ const formKey = (character) => `${character.classId}|${character.evolution ?? ''
 // A form's lines need at least 3 of its characters (the repository is
 // public): with fewer, its score would be a player's own.
 const peopleOf = (key) => [...fighters.values()].filter((fighter) => formKey(fighter.character) === key).length;
+// The forms with fewer than 3 characters go out sealed (tools/seal.mjs,
+// #539): each one's score, the judge's ends and wins, and its duels by
+// how the rival stands to it in level and in HP.
+const fewer = new Set([...new Set([...fighters.values()].map((fighter) => formKey(fighter.character)))].filter((key) => key.includes('|') && peopleOf(key) < 3));
+const rivalBand = (mine, theirs) => (theirs >= mine * 1.3 ? 'rywal mocno wyżej' : theirs >= mine * 1.1 ? 'rywal wyżej' : theirs > mine * 0.9 ? 'równo' : 'rywal niżej');
 const bucketOf = (share) => (share < 0.3 ? 'poniżej 30%' : share < 0.5 ? '30–50%' : share < 0.7 ? '50–70%' : '70% i więcej');
 // Level bands (the lowest level of each).
 const BANDS = [0, 200, 250, 300];
@@ -371,6 +377,7 @@ for (const variant of VARIANTS) {
     // rival's HP it took and how much of its own it lost (dealt), the
     // judge's ends and the moves.
     const archer = new Map();
+    const hidden = new Map();
     const add = (key, score) => {
       const one = tally.get(key) ?? { n: 0, score: 0 };
       one.n += 1;
@@ -380,9 +387,12 @@ for (const variant of VARIANTS) {
     for (const [index, pair] of pairs.entries()) {
       const attacker = fighters.get(pair.a);
       const defender = fighters.get(pair.d);
+      const hp = {};
       {
         const one = engine.playerCombatant({ ...attacker, name: 'a' }, variant.content);
         const two = engine.playerCombatant({ ...defender, name: 'd' }, variant.content);
+        hp.a = one.maxHp;
+        hp.d = two.maxHp;
         for (const [hitter, target] of [[one, two], [two, one]]) {
           const landed = landing(hitter, target, variant.content);
           for (const part of ['land', 'dodge', 'cut']) {
@@ -401,6 +411,25 @@ for (const variant of VARIANTS) {
           [attacker, defender, score, duel.dealt.attacker, duel.dealt.defender],
           [defender, attacker, 1 - score, duel.dealt.defender, duel.dealt.attacker],
         ]) {
+          if (fewer.has(formKey(fighter.character))) {
+            const key = formKey(fighter.character);
+            const one = hidden.get(key) ?? { n: 0, score: 0, limit: 0, limitWon: 0, level: new Map(), hp: new Map() };
+            one.n += 1;
+            one.score += mine;
+            one.limit += duel.limit ? 1 : 0;
+            one.limitWon += duel.limit && mine === 1 ? 1 : 0;
+            const [mineHp, theirHp] = fighter === attacker ? [hp.a, hp.d] : [hp.d, hp.a];
+            for (const [map, band] of [
+              [one.level, rivalBand(fighter.character.level, rival.character.level)],
+              [one.hp, rivalBand(mineHp, theirHp)],
+            ]) {
+              const cell = map.get(band) ?? { n: 0, score: 0 };
+              cell.n += 1;
+              cell.score += mine;
+              map.set(band, cell);
+            }
+            hidden.set(key, one);
+          }
           add(fighter.character.classId, mine);
           add(formKey(fighter.character), mine);
           add(`${fighter.character.classId}>${rival.character.classId}`, mine);
@@ -463,6 +492,12 @@ for (const variant of VARIANTS) {
       const others = [...tally].filter(([key, one]) => key.includes('|') && !key.startsWith('archer|') && one.n >= 40 && peopleOf(key) >= 3).sort(([, a], [, b]) => b.score / b.n - a.score / a.n);
       console.log(`  inne formy (od 40 walk): ${others.map(([key, one]) => `${nameOf(...key.split('|'))} ${pct(one.score, one.n)}`).join(', ')}`);
     }
+    const cells = (map) => [...map].map(([band, cell]) => `${band} ${pct(cell.score, cell.n)} (${cell.n})`).join(', ');
+    const secret = [...hidden]
+      .filter(([, one]) => one.n >= 6)
+      .sort(([, a], [, b]) => b.score / b.n - a.score / a.n)
+      .map(([key, one]) => `${nameOf(...key.split('|'))} [postaci ${peopleOf(key)}]: ${pct(one.score, one.n)} (${one.n}); sędzia ${pct(one.limit, one.n)}, wygrane u sędziego ${pct(one.limitWon, one.n)}; poziom: ${cells(one.level)}; HP: ${cells(one.hp)}`);
+    for (const line of sealed(`${VARIANTS.indexOf(variant)}.${SETS.findIndex(([name]) => name === label)}`, `${variant.name} / ${label}\n${secret.join('\n')}`)) console.log(line);
   }
   // How many characters of each class win how often, both sets together.
   for (const id of classOrder) {
