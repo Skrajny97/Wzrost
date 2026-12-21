@@ -276,7 +276,7 @@ function evolutionChangeView(row, stored) {
   const character = engineCharacter(row);
   if (!evolutionsOn() || !character.evolution) return null;
   return {
-    price: evolutionChangePrice(stored.evolutionChanges ?? 0, content()),
+    price: evolutionChangePrice(stored.evolutionChanges ?? 0, character, content()),
     current: classNameOf(character, content()),
     choices: evolutionChanges(character, content()).map((evolution) => ({ id: evolution.id, name: evolutionName(evolution, character.appearance) })),
   };

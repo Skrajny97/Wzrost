@@ -170,7 +170,7 @@ export function renderEvolutionTree(container, { classId = null, appearance = nu
                       dataset: { form: form.id, stage: String(form.stage) },
                       onClick: () => pick(form.id),
                     },
-                    h('span', { class: 'evo-face', 'aria-hidden': 'true' }, portraitFace(shown, look, { skin: tone, evolution: form.id }) ?? icon('person', { size: 24 })),
+                    h('span', { class: 'evo-face', 'aria-hidden': 'true' }, portraitFace(shown, look, { skin: tone, evolution: form.id, span: 40 }) ?? icon('person', { size: 24 })),
                     h('span', { class: 'evo-node-name', text: form.name }),
                     h('span', { class: 'evo-node-level', text: t('{level}. poz. klasy', { level: formatNumber(form.level) }) }),
                     mine.get(form.id) === 'mine' && h('span', { class: 'evo-node-mine', text: t('Twoja forma') }),

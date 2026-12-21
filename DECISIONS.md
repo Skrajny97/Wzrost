@@ -3627,6 +3627,35 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Ostre portrety: piksele rysunku równe na każdym ekranie (#547, 0.8.41, 21.12.2026)
+
+Autor (21.12.2026): „Syn Peruna, Bóg Łowów i Pan Gwiazd mają niedorobione oczy wystarczająco”, „W ogóle twarze, przynajmniej w drzewku ewolucji są rozmazane, taki Demiurg to tragedia” i „rysunki były dobre w większości, praktycznie wszystko to skalowanie, musisz użyć mądrzejszego narzędzia do skalowania chyba”.
+
+1. **Przyczyna.** Portrety są pikselowe i gra rysuje je bez wygładzania. Gdy jeden piksel rysunku wypada na ekranie na niecałkowitą liczbę pikseli (np. 1,23 albo 2,6), część pikseli rysunku wychodzi szersza, a część węższa, a przy pomniejszeniu niektóre rzędy znikają całkiem. Stąd „niedorobione” oczy i rozjechane twarze. Same rysunki są takie, jak je przyjął autor (przyjęty szkic Demiurga jest identyczny z plikiem w grze), więc zostają.
+2. **Twarze w okrągłych ikonach** dostają taką skalę, żeby jeden piksel rysunku zajmował na ekranie całkowitą liczbę pikseli (co najmniej jeden), liczoną od środka twarzy. Wszystkie piksele twarzy są wtedy równe.
+3. **Pozostałe portrety i postacie.** Przy niecałkowitej skali gra najpierw powiększa rysunek bez wygładzania do najbliższej całkowitej wielokrotności, a resztę dopasowuje płynnie („sharp bilinear”). Pomniejszenia idą płynnie, a przy skali prawie całkowitej rysunek zostaje jak był.
+4. **Drzewko ewolucji:** twarze w kółkach są trochę większe (kadr 40 pikseli rysunku zamiast 52), żeby oczy były czytelne.
+5. **Kod:** `src/client/sharp.js` (przelicza przy zmianie rozmiaru obrazka i gęstości ekranu), a obrazki z `src/client/art.js` idą przez niego. `src/client/_headers` pozwala na obrazki `blob:` (`img-src 'self' blob:`), bo powiększone kopie powstają w przeglądarce.
+6. **Sprawdzone** na telefonie (390 px, gęstość 2,625) i na komputerze (1366 px, gęstość 1): drzewko, karty klas przy tworzeniu postaci i karta postaci.
+
+## Smocza i Gwiezdna ramka, Zorza i Sala tronowa w Sklepie Systemu (#545, 0.8.41, 21.12.2026)
+
+Autor (21.12.2026): „Potrzebujemy też nowych ramek i nowe tła do Sklepu Systemu. Po dwie sztuki, dopracowane i ładne, tak żeby były ekskluzywniejsze i droższe (ramki po 500 Punktów Systemu, tła po 300)”.
+
+1. **Przyjęte na stronie ocen:** 3013 wersja 1 (Smocza ramka), 3014 wersja 3 (Gwiezdna ramka), 3015 wersja 3 (Zorza) i 3016 wersja 3 (Sala tronowa), narysowane w PixelLab (polecenia w `art/prompts.json`).
+2. **Ceny:** ramki po 500 Punktów Systemu, tła po 300.
+3. **Ramki** mają okno pod smokiem i pod księżycem (`window` w `data/cosmetics.json`), więc smok nie zasłania twarzy. Kolor imienia: pomarańczowy przy Smoczej, chłodny niebieski przy Gwiezdnej. Efekt: po Smoczej przebiega blask złota, a rubiny i smocza głowa lśnią; po Gwiezdnej przebiega zimny blask, a gwiazdy w rogach skrzą się.
+4. **Pliki:** `src/client/art/cosmetics/frame-dragon.png`, `frame-stars.png`, `bg-aurora.png` i `bg-throne.png`. Nazwy i opisy po polsku i po angielsku (Dragon Frame, Starry Frame, Aurora, Throne Room).
+
+## Zmiana ewolucji u Pustelnika: cena rośnie z postacią (#546, 0.8.41, 21.12.2026)
+
+Autor (21.12.2026): „Zmiana ewolucji u Pustelnika Sambora w Osadzie powinna być wyceniana w zależności od rozwoju gracza, jego poziomów itp. i być droga bardzo (obecna cena jest nieadekwatna)”.
+
+1. **Spis złota.** Spis gry z 21.12.2026 (`tools/game-census.mjs`, kwartyle złota aktywnych postaci) pokazał medianę ok. 150 tys. złota na poziomach 50–99, 800 tys. na 100–199 i 5,9 mln na 200–299, więc stałe 100 000 nic nie znaczyło.
+2. **Wzór** (`evolutionChangeCost` w `src/engine/settlement.js`): 0,5 złota × poziom postaci do kwadratu × poziom klasy, zaokrąglone do tysiąca i nie mniej niż 100 000 (`hermit.evolutionGoldFactor` i `evolutionGold` w `data/settlement.json`). To około półtorej mediany złota postaci na danym poziomie. Przykłady: poziom 100 z 110. poziomem klasy płaci 550 000, 200 z 220. — 4 400 000, 250 z 270. — 8 438 000, a 300 z 330. — 14 850 000.
+3. **Kolejne zmiany** dalej kosztują dwa razy więcej od poprzedniej (`evolutionGrowth`), a pierwsza zostaje darmowa (123 A).
+4. **Cena** liczy się z poziomów w chwili zmiany, a Chata Pustelnika pokazuje aktualną na przycisku.
+
 ## Drzewko ewolucji (#540, 3012 A, 0.8.40, 21.12.2026)
 
 Autor (21.12.2026): „Przygotuj interaktywne drzewko ewolucji jako przycisk w zakładce ewolucja. Niech otwiera osobną stronę na której będzie można wybrać klasę i zobaczyć każdą z jej kolejnych ewolucji wraz z umiejętnościami i wizerunkiem. Niech to będzie opcjonalne i również dostępne przy tworzeniu postaci jako przycisk na górze czy coś w tym stylu.” Makiety przyjęte na stronie ocen (3012).

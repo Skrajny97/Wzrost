@@ -441,10 +441,11 @@
     "hermit": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["resident", "pathGoldPerLevel", "evolutionGold", "evolutionGrowth", "statsFromLevel", "statsGoldPerLevel", "relationGain", "timePoints"],
+      "required": ["resident", "pathGoldPerLevel", "evolutionGold", "evolutionGoldFactor", "evolutionGrowth", "statsFromLevel", "statsGoldPerLevel", "relationGain", "timePoints"],
       "properties": {
         "pathGoldPerLevel": { "type": "number", "exclusiveMinimum": 0 },
         "evolutionGold": { "type": "integer", "minimum": 1 },
+        "evolutionGoldFactor": { "type": "number", "exclusiveMinimum": 0 },
         "evolutionGrowth": { "type": "number", "minimum": 1 },
         "statsFromLevel": { "type": "integer", "minimum": 1 },
         "statsGoldPerLevel": { "type": "number", "exclusiveMinimum": 0 },

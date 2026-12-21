@@ -2632,6 +2632,10 @@
     "0.8.40": {
       "title": "Version 0.8.40",
       "body": "- Evolution tree: a new button in the Evolution tab and at the top of the character creation screen. Pick a class and a look to see its three paths with every form and the class level it comes at. Tap a form to see its look, trait and skills.\n- First forms have women's names too, e.g. Huntress and Priestess.\n- The Guild Beast has three times as much HP. Beasts already out stay as they were; the stronger ones come from Monday.\n- Settings: the players' wiki button is gone.\n- Conquest: one copy of the territories for each started group of 7 guilds with at least 3 active members (6 so far)."
+    },
+    "0.8.41": {
+      "title": "Version 0.8.41",
+      "body": "- Portraits and faces are sharp and even on every screen: the drawing's pixels no longer stretch unevenly when scaled, so eyes look the way they were drawn. Faces in the Evolution tree are also a little bigger.\n- The System Shop has two new frames (Dragon and Starry, 500 System Points each) and two backgrounds (Aurora and Throne Room, 300 each).\n- Changing your evolution with Sambor at the Hermit's Hut now costs more the further your character has come (its level and class level count). The first change is still free."
     }
   }
 }

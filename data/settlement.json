@@ -441,6 +441,7 @@
     "resident": "hermit",
     "pathGoldPerLevel": 200,
     "evolutionGold": 100000,
+    "evolutionGoldFactor": 0.5,
     "evolutionGrowth": 2,
     "statsFromLevel": 21,
     "statsGoldPerLevel": 100,

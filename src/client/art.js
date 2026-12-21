@@ -5,6 +5,7 @@
 
 import { append, h, icon } from './dom.js';
 import { RESOURCE_ICONS } from './icons.js';
+import { sharp } from './sharp.js';
 import { state } from './state.js';
 
 // The wisps' own places on the portraits (SPRITES.portraits.petSpots): the
@@ -1228,7 +1229,7 @@ export const SPRITES = {
     width: 120,
     height: 160,
     fit: true,
-    ids: ['frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner'],
+    ids: ['frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne'],
   },
   // The character riding, <class>-<look> or an evolution's
   // <evolution>-<look>: one picture sitting in a saddle that is not drawn
@@ -1555,7 +1556,7 @@ const companionLook = (kind, classId, appearance, form) => companionLookIds(clas
 export function companionFigure(classId, appearance, form = null) {
   const id = companionLook('companion-portraits', classId, appearance, form);
   return id
-    ? h('img', { src: `/art/companion-portraits/${id}.png`, alt: '', width: 96, height: 128, class: 'sprite event-figure', decoding: 'async', draggable: 'false' })
+    ? sharp(h('img', { src: `/art/companion-portraits/${id}.png`, alt: '', width: 96, height: 128, class: 'sprite event-figure', decoding: 'async', draggable: 'false' }))
     : null;
 }
 // The Osada's place on its board, a resident's bust and the board's ground,
@@ -1592,17 +1593,17 @@ export const salonArt = (id) =>
 // A god of the Kącina (1201 A) as a bust, or null while it has none.
 export const godBust = (godId) =>
   available['guild/gods'].has(godId)
-    ? h('img', { src: `/art/guild/gods/${godId}.png`, alt: '', width: 96, height: 128, class: 'sprite god-bust', decoding: 'async', draggable: 'false' })
+    ? sharp(h('img', { src: `/art/guild/gods/${godId}.png`, alt: '', width: 96, height: 128, class: 'sprite god-bust', decoding: 'async', draggable: 'false' }))
     : null;
 export const residentBust = (residentId) =>
   available.residents.has(residentId)
-    ? h('img', { src: `/art/residents/${residentId}.png`, alt: '', width: 96, height: 128, class: 'sprite resident-bust', decoding: 'async', draggable: 'false' })
+    ? sharp(h('img', { src: `/art/residents/${residentId}.png`, alt: '', width: 96, height: 128, class: 'sprite resident-bust', decoding: 'async', draggable: 'false' }))
     : null;
 // A companion's bust, by its class, look and form, or null while it has none.
 export function companionBust(classId, appearance, form = null) {
   const id = companionLook('companions', classId, appearance, form);
   return id
-    ? h('img', { src: `/art/companions/${id}.png`, alt: '', width: 96, height: 128, class: 'sprite companion-bust', decoding: 'async', draggable: 'false' })
+    ? sharp(h('img', { src: `/art/companions/${id}.png`, alt: '', width: 96, height: 128, class: 'sprite companion-bust', decoding: 'async', draggable: 'false' }))
     : null;
 }
 // A companion's whole figure for fights, as a bust centred on its face like
@@ -1612,16 +1613,18 @@ export function companionPortrait(classId, appearance, form = null) {
   if (!id) return null;
   const { width, height, faces } = SPRITES['companion-portraits'];
   const off = (faces[id] ?? width / 2) - width / 2;
-  return h('img', {
-    src: `/art/companion-portraits/${id}.png`,
-    alt: '',
-    width,
-    height,
-    class: 'sprite sprite--portrait sprite--bust',
-    style: off ? { objectPosition: `calc(50% - ${off}px) 0` } : undefined,
-    decoding: 'async',
-    draggable: 'false',
-  });
+  return sharp(
+    h('img', {
+      src: `/art/companion-portraits/${id}.png`,
+      alt: '',
+      width,
+      height,
+      class: 'sprite sprite--portrait sprite--bust',
+      style: off ? { objectPosition: `calc(50% - ${off}px) 0` } : undefined,
+      decoding: 'async',
+      draggable: 'false',
+    }),
+  );
 }
 // `winter`: in December, the ground under snow, where it has one.
 export const settlementGround = (winter = false) =>
@@ -1681,16 +1684,18 @@ export function portraitSprite(classId, appearance, { bust = false, skin, evolut
   // out at the sides instead of ending in a hard cut (styles.css).
   const look = outfitLook(outfit);
   const whole = bust && look && id.startsWith(`${look}-`);
-  return h('img', {
-    src: `/art/portraits/${file}.png`,
-    alt: '',
-    width,
-    height,
-    class: `sprite sprite--portrait${bust ? ' sprite--bust' : ''}${whole ? ' sprite--outfit' : ''}`,
-    style: off ? { objectPosition: `calc(50% - ${off}px) 0` } : undefined,
-    decoding: 'async',
-    draggable: 'false',
-  });
+  return sharp(
+    h('img', {
+      src: `/art/portraits/${file}.png`,
+      alt: '',
+      width,
+      height,
+      class: `sprite sprite--portrait${bust ? ' sprite--bust' : ''}${whole ? ' sprite--outfit' : ''}`,
+      style: off ? { objectPosition: `calc(50% - ${off}px) 0` } : undefined,
+      decoding: 'async',
+      draggable: 'false',
+    }),
+  );
 }
 
 // A face in a small round icon (the Labirynt's fighters): the picture
@@ -1701,27 +1706,30 @@ export function portraitSprite(classId, appearance, { bust = false, skin, evolut
 // .sprite--face); the sizes are its shares, so a ring of any size fits.
 function faceImage(src, { width, height }, [x, y], span) {
   const share = (value) => `${((value / span) * 100).toFixed(3)}%`;
-  return h('img', {
-    src,
-    alt: '',
-    width,
-    height,
-    class: 'sprite sprite--face',
-    style: { width: share(width), height: share(height), left: `calc(50% - ${share(x)})`, top: `calc(50% - ${share(y)})` },
-    decoding: 'async',
-    draggable: 'false',
-  });
+  return sharp(
+    h('img', {
+      src,
+      alt: '',
+      width,
+      height,
+      class: 'sprite sprite--face',
+      style: { width: share(width), height: share(height), left: `calc(50% - ${share(x)})`, top: `calc(50% - ${share(y)})` },
+      decoding: 'async',
+      draggable: 'false',
+    }),
+    { face: [x / width, y / height] },
+  );
 }
 // The character's face in a round icon (faceImage): its look's portrait in
-// its skin tone, 52 of the portrait's pixels across the circle, or null
-// for a look without one. A look not measured yet takes its `faces` x and
-// the row where a figure's face usually is.
-export function portraitFace(classId, appearance, { skin, evolution, outfit } = {}) {
+// its skin tone, `span` of the portrait's pixels across the circle (52: the
+// head and shoulders), or null for a look without one. A look not measured
+// yet takes its `faces` x and the row where a figure's face usually is.
+export function portraitFace(classId, appearance, { skin, evolution, outfit, span = 52 } = {}) {
   const id = lookId('portraits', classId, appearance, evolution, outfit);
   if (!id) return null;
   const file = toned.has(id) ? toneFile(id, skin) : id;
   const { width, faces, faceCentres } = SPRITES.portraits;
-  return faceImage(`/art/portraits/${file}.png`, SPRITES.portraits, faceCentres[id] ?? [faces[id] ?? width / 2, 22], 52);
+  return faceImage(`/art/portraits/${file}.png`, SPRITES.portraits, faceCentres[id] ?? [faces[id] ?? width / 2, 22], span);
 }
 // A companion's face in a round icon: its own bust, 90 of the bust's pixels
 // across, which keeps the bust's cut edges outside the circle, or null
