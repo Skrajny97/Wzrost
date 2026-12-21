@@ -1,9 +1,10 @@
-// The Pustelnik's Punkty Czasu for gold in his hut (the author, 10.11.2026:
-// "Dodaj w Chacie Pustelnika opcję kupienia Punktów Czasu za złoto - do 30
-// dziennie, 3000 złota za sztukę"; src/server/settlement.js, buyTimePoints):
-// a button in his list and the buy's window, which picks the count by a
-// slider, with one more or less and "najwięcej", up to what is left of the
-// day's limit and what the gold pays for, as the Duch budowniczego's sale.
+// The Pustelnik's Punkty Czasu for gold on his hut's page of them (the
+// author, 10.11.2026: "Dodaj w Chacie Pustelnika opcję kupienia Punktów
+// Czasu za złoto - do 30 dziennie"; since #548 at a price that grows with
+// the character's level; src/server/settlement.js, buyTimePoints): the
+// count picked by a slider, with one more or less and "najwięcej", up to
+// what is left of the day's limit and what the gold pays for, as the Duch
+// budowniczego's sale.
 
 import { timePointsArt } from './art.js';
 import { h } from './dom.js';
@@ -11,29 +12,18 @@ import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
 import { call, state } from './state.js';
-import { closeSheet, openSheet, toast, withButton } from './ui.js';
+import { toast, withButton } from './ui.js';
 
 // The most one buy can take now: what is left of today's limit, as far as
 // `gold` goes. `offer` is the hut's { gold, daily, left } from the server.
 export const timePointsMost = (offer, gold) => Math.max(0, Math.min(offer.left, Math.floor(gold / offer.gold)));
 
-// The Pustelnik's button for the Punkty Czasu; `done` loads the Osada again
-// after a buy. With the day's limit bought it says so and does nothing.
-export function timePointsButton(offer, done) {
-  const sold = offer.left < 1;
-  return h('button', {
-    type: 'button',
-    class: 'button button--world button--small',
-    text: sold
-      ? t('Punkty Czasu: dziś kupione wszystkie ({daily})', { daily: formatNumber(offer.daily) })
-      : t('Kup Punkty Czasu ({gold} zł/szt.)', { gold: formatNumber(offer.gold) }),
-    disabled: sold,
-    onClick: () => (timePointsMost(offer, state.character.gold) < 1 ? toast(t('Brakuje złota.')) : timePointsSheet(offer, done)),
-  });
-}
-
-function timePointsSheet(offer, done) {
+// The slider, its count and the buy button, or why nothing can be bought;
+// `done` loads the Osada again after a buy.
+export function timePointsForm(offer, done) {
+  if (offer.left < 1) return [h('p', { class: 'muted', text: t('Na dziś to już wszystkie Punkty Czasu od Pustelnika ({daily}). Wróć jutro.', { daily: formatNumber(offer.daily) }) })];
   const most = timePointsMost(offer, state.character.gold);
+  if (most < 1) return [h('p', { class: 'muted', text: t('Brakuje złota na choćby jeden Punkt Czasu.') })];
   let count = 1;
   const value = h('output', { class: 'fire-trade-amount', 'aria-live': 'off' });
   const buy = h('button', { type: 'button', class: 'button button--system' });
@@ -68,24 +58,14 @@ function timePointsSheet(offer, done) {
     withButton(event.currentTarget, async () => {
       const answer = await call('POST', '/api/settlement/hermit', { service: 'time', count });
       playSound('collect');
-      closeSheet();
       toast(t('Pustelnik wziął {gold} złota. Punkty Czasu: +{count}.', { gold: formatNumber(answer.gold), count: formatNumber(answer.timePoints) }));
       done();
     }),
   );
-  openSheet(
-    h('h2', { class: 'sheet-title', text: t('Punkty Czasu od Pustelnika') }),
-    h('p', {
-      class: 'sheet-text',
-      text: t('{gold} zł za Punkt Czasu. Każdy skraca o minutę wyprawę, pracę albo budowę. Dziś kupisz jeszcze {left} z {daily}.', {
-        gold: formatNumber(offer.gold),
-        left: formatNumber(offer.left),
-        daily: formatNumber(offer.daily),
-      }),
-    }),
+  return [
     h('p', { class: 'fire-trade-pick' }, timePointsArt(20), ' ', value),
     h('div', { class: 'duration-row' }, less, slider, more),
     h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'link-button', text: t('najwięcej'), onClick: () => set(most) })),
-    h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), buy),
-  );
+    h('div', { class: 'sheet-actions hermit-buy' }, buy),
+  ];
 }

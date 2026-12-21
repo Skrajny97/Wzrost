@@ -32,7 +32,7 @@ import { mountPvpArena } from '../pvp-arena.js';
 import { stableCard } from '../stable.js';
 import { stackName, stitchChange, tanneryCard } from '../tannery.js';
 import { wantedCard } from '../wanted.js';
-import { timePointsButton } from '../hermit-time.js';
+import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from '../hermit.js';
 import { residentGifts } from '../resident-gifts.js';
 import { itemSummary, piecesText, starWords } from './character.js';
 import { playSound } from '../sound.js';
@@ -206,6 +206,12 @@ export function mountSettlement(container, { params = {} } = {}) {
   // the page the address names (#386), each a view deeper, which it follows
   // while the Arena is on the screen, as the Salon Gier's.
   let arenaAt = { tab: params.tab ?? null, sub: params.sub ?? null };
+  // The Pustelnik's hut (#548, hermit.js): its space and that space's page
+  // the address names, each a view deeper, followed while the hut is on the
+  // screen as the Salon's are; and what keeps the Komora Czasu's times right
+  // every second.
+  let hermitAt = { tab: params.tab ?? null, sub: params.sub ?? null };
+  let hermitClocks = [];
   let pvpArena = null;
   const pvpArenaPanel = (place) => {
     if (!pvpArena) {
@@ -850,36 +856,6 @@ export function mountSettlement(container, { params = {} } = {}) {
     }
   }
 
-  // A Pustelnik's reset, or his Zwój Niepamięci (`sale`: its question's
-  // title, its button and what the toast says), after the player says yes.
-  const hermitButton = (service, label, text, sale = null) =>
-    h('button', {
-      type: 'button',
-      class: 'button button--world button--small',
-      text: label,
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        if (!(await confirmAction({ title: sale?.title ?? t('Zerowanie u Pustelnika'), text, confirmLabel: sale?.confirmLabel ?? t('Zeruj') }))) return;
-        withButton(button, async () => {
-          const answer = await call('POST', '/api/settlement/hermit', { service });
-          const gold = formatNumber(answer.gold);
-          toast(sale ? sale.done(gold) : t('Pustelnik wziął {gold} złota. Gotowe.', { gold }));
-          load();
-        });
-      },
-    });
-
-  // The Zwój Niepamięci at the Pustelnik's (the author, 15.11.2026: „niech
-  // sprzedaje go Sambor”), one while the character holds none.
-  const scrollButton = (offer) =>
-    offer.owned > 0
-      ? h('button', { type: 'button', class: 'button button--world button--small', disabled: true, text: t('Zwój Niepamięci: masz już jeden') })
-      : hermitButton('scroll', t('Kup Zwój Niepamięci ({gold} zł.)', { gold: formatNumber(offer.gold) }), t('Zwojem wyzerujesz rozdane punkty statystyk w Statystykach, kiedy zechcesz.'), {
-          title: t('Zwój Niepamięci od Pustelnika'),
-          confirmLabel: t('Kupuję'),
-          done: (gold) => t('Pustelnik sprzedał Ci Zwój Niepamięci za {gold} złota.', { gold }),
-        });
-
   // The affixes a reforging drew, waiting in the Osada for the one the
   // player keeps: the sheet picks up there.
   const choiceCard = ({ name, old }) =>
@@ -889,47 +865,6 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('p', {}, h('strong', { text: name }), `: ${t('Zaklinaczka czeka, aż wybierzesz afiks w miejsce „{old}”.', { old })}`),
       h('button', { type: 'button', class: 'button button--world', text: t('Wybierz afiks'), onClick: reforgeSheet }),
     );
-
-  // The Pustelnik's change of evolution: the class's other evolutions, the
-  // first change free.
-  function evolutionSheet() {
-    const offer = data.hermit.evolution;
-    const price = offer.price > 0 ? t('{gold} złota', { gold: formatNumber(offer.price) }) : t('za darmo, pierwszy raz');
-    openSheet(
-      h('h2', { class: 'sheet-title', text: t('Zmiana ewolucji') }),
-      h(
-        'div',
-        { class: 'settlement-choice' },
-        h('p', {
-          class: 'muted',
-          text: t('Teraz: {current}. Zmiana: {price}. Umiejętności nowej ewolucji zaczniesz od zera, a punkty z obecnych wrócą do rozdania.', { current: offer.current, price }),
-        }),
-        h(
-          'div',
-          { class: 'settlement-actions' },
-          offer.choices.map((choice) =>
-            h('button', {
-              type: 'button',
-              class: 'button button--world button--small',
-              text: choice.name,
-              disabled: state.character.gold < offer.price,
-              onClick: async (event) => {
-                const button = event.currentTarget;
-                if (!(await confirmAction({ title: t('Zmienić ewolucję na: {name}?', { name: choice.name }), text: t('Koszt: {price}.', { price }), confirmLabel: t('Zmień') }))) return;
-                withButton(button, async () => {
-                  await call('POST', '/api/settlement/hermit', { service: 'evolution', evolutionId: choice.id });
-                  closeSheet();
-                  // With the Zwój Niepamięci every evolution brings.
-                  toast(t('Nowa ewolucja: {name}. System daje Ci Zwój Niepamięci.', { name: choice.name }));
-                  load();
-                });
-              },
-            }),
-          ),
-        ),
-      ),
-    );
-  }
 
   // The Karczma (question 116): a mug and, with it, today's rumor of an
   // elite or a champion; one a day.
@@ -1719,29 +1654,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       };
       return tanneryCard(data.tannery, { tab: tanneryTab, pick, apply, stitch: stitchSheet });
     }
-    if (resident.service !== 'hermit') return null;
-    return h(
-      'div',
-      { class: 'settlement-actions settlement-actions--stack', 'data-guide': 'hermit-services' },
-      data.hermit.path !== null &&
-        hermitButton(
-          'path',
-          t('Wyzeruj ścieżkę ({gold} zł.)', { gold: formatNumber(data.hermit.path) }),
-          t('Umiejętności klasy wrócą jako Punkty Umiejętności, a ścieżki wybierzesz od nowa.'),
-        ),
-      data.hermit.scroll && scrollButton(data.hermit.scroll),
-      data.hermit.evolution &&
-        h('button', {
-          type: 'button',
-          class: 'button button--world button--small',
-          text:
-            data.hermit.evolution.price > 0
-              ? t('Zmień ewolucję ({gold} zł.)', { gold: formatNumber(data.hermit.evolution.price) })
-              : t('Zmień ewolucję (pierwszy raz darmo)'),
-          onClick: evolutionSheet,
-        }),
-      data.hermit.time && timePointsButton(data.hermit.time, load),
-    );
+    // The Pustelnik's services are squares under his card (hermitBoard,
+    // #548), each a page of its own.
+    return null;
   }
 
   // The relation with a resident under their bust (a player asked where to
@@ -1997,7 +1912,8 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('span', { class: 'settlement-place-label', text: place.name }),
       ((place.id === 'board' && deliverable()) ||
         (place.id === 'market' && data.market?.waiting > 0) ||
-        (place.id === 'enchanter' && !place.soon && fortuneWaits())) &&
+        (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
+        (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit))) &&
         h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),
     );
     if (art) {
@@ -2098,6 +2014,23 @@ export function mountSettlement(container, { params = {} } = {}) {
       fill(container, pvpArenaPanel(place));
       return;
     }
+    // A page of the Pustelnik's hut (#548): a space's squares, or one of
+    // its pages (hermit.js).
+    if (place.id === 'hermitage' && !place.soon && hermitAt.tab && data.hermit?.spaces) {
+      fill(
+        container,
+        ...hermitPage(data.hermit, {
+          ...hermitAt,
+          base: `${SETTLEMENT}/${place.id}`,
+          place: place.name,
+          open: (event, hash) => openView(event, hash, HISTORY_KEY),
+          back: (hash) => leaveView(hash, 1, HISTORY_KEY),
+          load,
+          clocks: hermitClocks,
+        }),
+      );
+      return;
+    }
     const resident = data.residents.find((one) => one.id === place.resident);
     const plays = playsCards(place, resident);
     // While a card match is on, its table alone under the heading: the
@@ -2128,6 +2061,8 @@ export function mountSettlement(container, { params = {} } = {}) {
       // Szczęsny's card (#380, the author, 16.12.2026: „W Salonie Gier
       // powinny się kafelki wyświetlać pod Szczęsnym nie nad nim”).
       place.id === 'casino' && !place.soon && casinoPanel(),
+      // The Pustelnik's two spaces as squares under his card (#548).
+      place.id === 'hermitage' && !place.soon && data.hermit?.spaces && hermitBoard(data.hermit, { base: `${SETTLEMENT}/${place.id}`, open: (event, hash) => openView(event, hash, HISTORY_KEY) }),
       // The resident's card table under its bust (904 B, mock-up 910.2).
       plays && cardsOpen && residentCardsPanel(resident),
       !place.soon && resident && !compact && services(resident),
@@ -2149,6 +2084,7 @@ export function mountSettlement(container, { params = {} } = {}) {
   function render() {
     clearTimeout(timer);
     slotClocks = [];
+    hermitClocks = [];
     if (failure && (failure.status === 403 || failure.status === 404)) return locked();
     if (failure) return fill(container, pageHeading(t('Osada')), systemPanel(failure.message));
     if (!data) return fill(container, pageHeading(t('Osada')), h('p', { class: 'muted', text: t('Wczytywanie…') }));
@@ -2165,6 +2101,8 @@ export function mountSettlement(container, { params = {} } = {}) {
             ? CASINO_TABS
             : place?.id === 'arena'
               ? ARENA_TABS
+              : place?.id === 'hermitage'
+                ? HERMIT_TABS
               : place?.id === 'board' && data.wanted
                 ? BOARD_TABS
                 : [];
@@ -2172,9 +2110,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     const tabs = place && playsCards(place, data.residents.find((one) => one.id === place.resident)) ? [...placeTabs, RESIDENT_CARDS] : placeTabs;
     // The Salon's page and the Arena's as they follow the address (casinoAt,
     // arenaAt); a page deeper only the Karty have.
-    const { tab, sub } = place?.id === 'casino' ? casinoAt : place?.id === 'arena' ? arenaAt : params;
+    const { tab, sub } = place?.id === 'casino' ? casinoAt : place?.id === 'arena' ? arenaAt : place?.id === 'hermitage' ? hermitAt : params;
     if (place && tab && !tabs.includes(tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
-    if (place && sub && !(place.id === 'casino' && tab === 'cards' && CARDS_PAGES.includes(sub))) return location.replace(`${SETTLEMENT}/${place.id}${tab ? `/${tab}` : ''}`);
+    const deeper = (place?.id === 'casino' && tab === 'cards' && CARDS_PAGES.includes(sub)) || (place?.id === 'hermitage' && HERMIT_PAGES[tab]?.includes(sub));
+    if (place && sub && !deeper) return location.replace(`${SETTLEMENT}/${place.id}${tab ? `/${tab}` : ''}`);
     if (place) placeView(place);
     else boardView();
     // An empty slot fills when its time comes, and a wounded companion is
@@ -2188,7 +2127,10 @@ export function mountSettlement(container, { params = {} } = {}) {
   load();
   return {
     update: render,
-    tick: (now) => slotClocks.forEach((clock) => showSlotClock(clock, now)),
+    tick: (now) => {
+      slotClocks.forEach((clock) => showSlotClock(clock, now));
+      hermitClocks.forEach((show) => show(now));
+    },
     // Another page of the Salon Gier's or of the Arena's on its own screen
     // (app.js): drawn at once, without the Osada mounted anew, so neither
     // asks the server again and a card match being laid stays. Any other
@@ -2197,6 +2139,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       if (gone || !data || next.place !== placeId) return false;
       if (placeId === 'casino' && casino) casinoAt = { tab: next.tab ?? null, sub: next.sub ?? null };
       else if (placeId === 'arena' && pvpArena) arenaAt = { tab: next.tab ?? null, sub: next.sub ?? null };
+      else if (placeId === 'hermitage') hermitAt = { tab: next.tab ?? null, sub: next.sub ?? null };
       else return false;
       render();
       return true;

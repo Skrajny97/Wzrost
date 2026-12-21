@@ -44397,3 +44397,179 @@ button.siege-tag {
   max-width: none;
   margin: 0 auto 8px;
 }
+
+/* The Pustelnik's hut on squares (#548, hermit.js): a space's words over
+   its squares, a service's picture beside its words, and the Komora
+   Czasu's hours by rarity and its places. */
+.hermit-lead {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.hermit-panel > p {
+  margin: 0;
+}
+
+.hermit-service {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.hermit-service-art {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.7);
+}
+
+.hermit-service-art img {
+  image-rendering: pixelated;
+}
+
+.hermit-service-words {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hermit-service-words p {
+  margin: 0;
+}
+
+.hermit-facts {
+  color: var(--text-muted);
+}
+
+.hermit-facts strong {
+  color: var(--gold);
+}
+
+.hermit-buy {
+  justify-content: center;
+}
+
+.chamber-hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chamber-hour {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 2px 8px;
+  border: 1px solid var(--rarity);
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.chamber-hour-name {
+  color: var(--rarity);
+}
+
+.chamber-hour-time {
+  color: var(--text);
+  font-family: var(--font-system);
+}
+
+.chamber-places {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chamber-place {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(227, 155, 91, 0.06), rgba(13, 17, 11, 0.55));
+}
+
+.chamber-place--empty {
+  border-style: dashed;
+  background: rgba(13, 17, 11, 0.45);
+}
+
+.chamber-place--empty > .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.chamber-slot {
+  width: 56px;
+  height: 56px;
+}
+
+.chamber-slot--empty {
+  border-style: dashed;
+  border-color: var(--bark-line);
+  color: var(--icon-muted);
+}
+
+.chamber-words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chamber-words p {
+  margin: 0;
+}
+
+.chamber-name {
+  color: var(--rarity, var(--text));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chamber-status {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.chamber-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bark-line);
+}
+
+.chamber-bar-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--time), var(--gold));
+}
+
+.chamber-actions {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.chamber-actions > .button {
+  justify-self: start;
+}
+
+@media (min-width: 640px) {
+  .chamber-places {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}

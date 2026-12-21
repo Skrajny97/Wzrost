@@ -61,6 +61,7 @@ import {
   statResetCost,
   tanneryGoods,
   tanneryPrice,
+  timePointPrice,
   parseStack,
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
@@ -1028,15 +1029,18 @@ describe('the Osada through the API', () => {
   test('the Pustelnik sells Punkty Czasu for gold, up to the day\'s limit, also during an exploration', async () => {
     const { timePoints, resident, relationGain } = content.settlement.hermit;
     const row = async () => (await db()).prepare('SELECT gold, time_points, settlement FROM characters').first();
+    row.level = async () => (await db()).prepare('SELECT level FROM characters').first();
     const buy = (count) => call('POST', '/api/settlement/hermit', { cookie, body: { service: 'time', count } });
-    assert.deepEqual((await view()).hermit.time, { gold: timePoints.gold, daily: timePoints.daily, left: timePoints.daily });
+    // The price of a point grows with the character's level (#548).
+    const price = timePointPrice((await row.level()).level, content);
+    assert.deepEqual((await view()).hermit.time, { gold: price, daily: timePoints.daily, left: timePoints.daily });
     const before = await row();
     const bought = await buy(5);
     assert.equal(bought.status, 200);
-    assert.equal(bought.data.gold, 5 * timePoints.gold);
+    assert.equal(bought.data.gold, 5 * price);
     assert.equal(bought.data.timePoints, 5);
     let after = await row();
-    assert.equal(after.gold, before.gold - 5 * timePoints.gold);
+    assert.equal(after.gold, before.gold - 5 * price);
     assert.equal(after.time_points, before.time_points + 5);
     assert.equal(JSON.parse(after.settlement).relations[resident], relationGain);
     assert.equal((await view()).hermit.time.left, timePoints.daily - 5);
@@ -1044,7 +1048,7 @@ describe('the Osada through the API', () => {
     assert.equal((await buy(timePoints.daily)).data.error.code, 'daily_limit');
     assert.equal((await buy(0)).data.error.code, 'invalid_count');
     assert.equal((await buy(1.5)).data.error.code, 'invalid_count');
-    await set('gold = ?', timePoints.gold - 1);
+    await set('gold = ?', price - 1);
     assert.equal((await buy(1)).data.error.code, 'not_enough_gold');
     await set('gold = 100000');
     // On an exploration too, where the points are of most use.
@@ -1057,6 +1061,53 @@ describe('the Osada through the API', () => {
     after = await row();
     await set('settlement = ?', JSON.stringify({ ...JSON.parse(after.settlement), timePoints: { day: '2026-01-01', count: timePoints.daily } }));
     assert.equal((await view()).hermit.time.left, timePoints.daily);
+  });
+
+  test('the Komora Czasu takes a bound item off the bag and gives it back unbound once its time is up', async () => {
+    const database = await db();
+    const { id: characterId } = await database.prepare('SELECT id FROM characters').first();
+    const put = (itemId) => call('POST', '/api/settlement/hermit', { cookie, body: { service: 'chamber-put', itemId } });
+    const take = (id) => call('POST', '/api/settlement/hermit', { cookie, body: { service: 'chamber-take', id } });
+    const add = async (item) => (await database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)').bind(characterId, JSON.stringify(item)).run()).meta.last_row_id;
+    const made = (rarityId, seed) => generateItem({ baseId: 'sword', level: 20, rarityId, area: content.areas[0] }, createRng(seed), content);
+    const { places } = content.settlement.hermit.chamber;
+    assert.deepEqual((await view()).hermit.chamber.items, []);
+    assert.equal((await view()).hermit.chamber.places, places);
+    // Only a bound item goes in.
+    assert.equal((await put(await add(made('rare', 'loose')))).data.error.code, 'not_bound');
+    const itemId = await add({ ...made('rare', 'bound'), bound: true });
+    const putIn = await put(itemId);
+    assert.equal(putIn.status, 200, JSON.stringify(putIn.data));
+    assert.equal(await database.prepare('SELECT COUNT(*) AS n FROM items WHERE id = ?').bind(itemId).first('n'), 0);
+    const [entry] = (await view()).hermit.chamber.items;
+    assert.equal(entry.until - entry.since, 12 * HOUR);
+    assert.equal(entry.item.rarity, 'rare');
+    // Taken out sooner, it comes back still bound.
+    const early = await take(entry.id);
+    assert.equal(early.status, 200);
+    assert.equal(early.data.taken.unbound, false);
+    const back = await database.prepare('SELECT id, data FROM items WHERE character_id = ? AND slot IS NULL ORDER BY id DESC').bind(characterId).first();
+    assert.equal(JSON.parse(back.data).bound, true);
+    assert.equal((await take(entry.id)).data.error.code, 'item_not_found');
+    // Punkty Czasu move its end back: with enough of them, at once.
+    assert.equal((await put(back.id)).status, 200);
+    const [again] = (await view()).hermit.chamber.items;
+    await set('time_points = ?', 12 * 60 + 5);
+    const skipped = await call('POST', '/api/time/skip', { cookie, body: { target: `chamber:${again.id}`, minutes: 60 } });
+    assert.equal(skipped.status, 200, JSON.stringify(skipped.data));
+    const later = (await view()).hermit.chamber.items[0];
+    assert.equal(again.until - later.until, 60 * 60000);
+    assert.equal((await call('POST', '/api/time/skip', { cookie, body: { target: `chamber:${again.id}` } })).status, 200);
+    assert.equal((await database.prepare('SELECT time_points FROM characters').first()).time_points, 5);
+    const done = await take(again.id);
+    assert.equal(done.status, 200);
+    assert.equal(done.data.taken.unbound, true);
+    const free = await database.prepare('SELECT data FROM items WHERE character_id = ? AND slot IS NULL ORDER BY id DESC').bind(characterId).first();
+    assert.equal(JSON.parse(free.data).bound, undefined);
+    assert.equal((await call('POST', '/api/time/skip', { cookie, body: { target: 'chamber:999' } })).status, 404);
+    // Every place taken: refused.
+    for (let n = 0; n < places; n += 1) assert.equal((await put(await add({ ...made('common', `full${n}`), bound: true }))).status, 200);
+    assert.equal((await put(await add({ ...made('common', 'over'), bound: true }))).data.error.code, 'chamber_full');
   });
 
   test('the Zaklinaczka reforges one affix for gold and materials', async () => {

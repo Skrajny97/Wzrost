@@ -850,6 +850,8 @@
     "src/client/screens/shop-points.js",
     "src/client/screens/trade.js",
     "src/client/screens/settlement.js",
+    "src/client/hermit.js",
+    "src/client/hermit-time.js",
     "src/client/screens/brotherhoods.js",
     "src/client/brotherhood-tale.js",
     "src/client/merchant-contracts.js",

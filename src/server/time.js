@@ -10,7 +10,7 @@
 // for fewer minutes than that (the author, 15.12.2026: „daj opcję używania
 // ich częściowo, zamiast przewijania całej aktywności”).
 
-import { construction, regenPerMinute, shiftQueue } from '../engine/index.js';
+import { chamberEntries, chamberSkip, construction, regenPerMinute, shiftQueue } from '../engine/index.js';
 import { content } from './content.js';
 import { buildQueue, characterView, currentHp, loadSettled, requirePlayer } from './characters.js';
 import { atomically, sameVersion } from './atomic.js';
@@ -32,16 +32,18 @@ export async function skipWithTimePoints(context) {
 }
 
 // Points for the minutes left of a wait (`target`: activity, avatar, avatar2
-// (the second Awatar's work, 1066), rest or build), at most `minutes` of
-// them when the slider picked fewer (null: all it can).
+// (the second Awatar's work, 1066), rest, build, or chamber:<id>, an item's
+// wait in the Pustelnik's Komora Czasu, #548), at most `minutes` of them
+// when the slider picked fewer (null: all it can).
 // The skipped introduction pays for its first exploration this way too.
 export async function spendTimePoints(db, player, target, now, minutes = null) {
   if (player.row.time_points < 1) throw new ApiError(409, 'no_time_points', 'Nie masz Punktów Czasu.');
   const plans = { activity: skipActivity, avatar: skipAvatar, avatar2: skipAvatar2, rest: skipRest, build: skipBuild };
-  if (typeof target !== 'string' || !Object.hasOwn(plans, target)) throw new ApiError(400, 'invalid_target', 'Nie wiadomo, co przewinąć.');
+  const chamber = typeof target === 'string' ? /^chamber:(\d+)$/.exec(target) : null;
+  if (!chamber && (typeof target !== 'string' || !Object.hasOwn(plans, target))) throw new ApiError(400, 'invalid_target', 'Nie wiadomo, co przewinąć.');
   if (minutes !== null && (!Number.isSafeInteger(minutes) || minutes < 1)) throw new ApiError(400, 'invalid_minutes', 'Nie wiadomo, o ile przewinąć.');
   const available = minutes === null ? player.row.time_points : Math.min(minutes, player.row.time_points);
-  const { spent, statements } = plans[target](db, player, now, available);
+  const { spent, statements } = chamber ? skipChamber(db, player, now, available, Number(chamber[1])) : plans[target](db, player, now, available);
   // The batch holds only while the character is as read (atomic.js); then
   // the first statement pays, only if the wait is as seen here, and the
   // second moves the wait, only if the first paid. Two taps at once pay and
@@ -143,6 +145,28 @@ function skipBuild(db, player, now, available) {
            WHERE character_id = ? AND building_id = ? AND ends_at = ? AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)`,
         )
         .bind(shift, shift, shift, row.id, running.buildingId, running.endsAt, row.id, row.version + 1),
+    ],
+  };
+}
+
+// An item's wait in the Komora Czasu (#548, chamberSkip in the engine)
+// moves its end back, to now when the points pay all its minutes. The
+// Osada's record is written whole, only while the character is as read.
+function skipChamber(db, player, now, available, id) {
+  const { row } = player;
+  const stored = JSON.parse(row.settlement ?? '{}');
+  const entries = chamberEntries(stored.chamber);
+  const entry = entries.find((one) => one.id === id);
+  if (!entry) throw new ApiError(404, 'item_not_found', 'Tego przedmiotu nie ma już w Komorze Czasu.');
+  if (entry.until <= now) throw nothing('Czas tego przedmiotu już minął.');
+  const { spent, until } = chamberSkip(entry, now, available);
+  const chamber = entries.map((one) => (one === entry ? { ...one, until } : one));
+  return {
+    spent,
+    statements: [
+      db
+        .prepare('UPDATE characters SET time_points = time_points - ?, settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND time_points >= ?')
+        .bind(spent, JSON.stringify({ ...stored, chamber }), row.id, row.version, spent),
     ],
   };
 }

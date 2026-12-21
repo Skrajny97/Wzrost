@@ -105,6 +105,10 @@ import {
   standingRewardsDue,
   statResetCost,
   timePointsOffer,
+  chamberEntries,
+  chamberRefusal,
+  chamberTaken,
+  putInChamber,
   taughtWords,
   staying,
   talkWith,
@@ -151,7 +155,7 @@ import {
   settlementReroll,
   simpleOn,
 } from './characters.js';
-import { atomically, sameVersion } from './atomic.js';
+import { assertion, atomically, sameVersion } from './atomic.js';
 import { toHex } from './encoding.js';
 import { cardsOn, evolutionsOn, placeOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
@@ -255,6 +259,9 @@ export function settlementOf(row) {
     // The Punkty Czasu bought at the Pustelnik's on the day of the last buy
     // (timePointsOffer).
     ...(stored.timePoints && { timePoints: stored.timePoints }),
+    // The items lying in the Pustelnik's Komora Czasu (#548,
+    // time-chamber.js), out of the bag.
+    ...(stored.chamber && { chamber: stored.chamber }),
     // The day of the last gift to each resident and the week of the last
     // present taken from each (resident-gifts.js, 818.1 and 818.2).
     ...(stored.gifts && { gifts: stored.gifts }),
@@ -498,7 +505,11 @@ export function settlementView(player, stored, board, now) {
       path: player.row.evolution ? null : pathResetCost(player.row.level, content()),
       scroll: scrollView(player.row),
       evolution: evolutionChangeView(player.row, stored),
-      time: timePointsView(stored, now),
+      time: timePointsView(player.row, stored, now),
+      // The Komora Czasu (#548) and the names and words of the hut's
+      // squares and pages.
+      chamber: chamberView(stored),
+      spaces: content().settlement.hermit.spaces,
     },
     now,
   };
@@ -2328,6 +2339,8 @@ function scrollView(row) {
 export async function hermitService(context) {
   const body = await readJson(context.request);
   if (body.service === 'time') return buyTimePoints(context, body);
+  if (body.service === 'chamber-put') return putIntoChamber(context, body);
+  if (body.service === 'chamber-take') return takeFromChamber(context, body);
   const { session, player } = await requireBuildPlayer(context);
   const { row } = player;
   requireOpen(row);
@@ -2365,11 +2378,78 @@ export async function hermitService(context) {
   return json({ gold, character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
-// The Pustelnik's Punkty Czasu for the page: the price of one, the day's
-// limit and what is left of it today (timePointsOffer).
-function timePointsView(stored, now) {
-  const { gold, daily, left } = timePointsOffer(stored.timePoints, now, content());
+// The Pustelnik's Punkty Czasu for the page: the price of one at the
+// character's level (#548), the day's limit and what is left of it today
+// (timePointsOffer).
+function timePointsView(row, stored, now) {
+  const { gold, daily, left } = timePointsOffer(stored.timePoints, now, content(), row.level);
   return { gold, daily, left };
+}
+
+// The Komora Czasu for the page (#548, time-chamber.js in the engine): its
+// places, the hours of each rarity, and the items in it, each as the page
+// shows an item, with when it went in and when its time is up.
+function chamberView(stored) {
+  const { places, hours } = content().settlement.hermit.chamber;
+  return {
+    places,
+    hours,
+    items: chamberEntries(stored.chamber).map(({ id, item, since, until }) => ({ id, item: { id, ...itemView(item, content()) }, since, until })),
+  };
+}
+
+// { service: "chamber-put", itemId }: an item of the bag bound to the
+// account goes into a free place of the Komora Czasu for its rarity's hours
+// (#548). Not one worn, on a rack of the Zbrojownia or with a setting under
+// way. Saved only while the character is as read and the item is still in
+// its bag, so two taps at once put it in once.
+async function putIntoChamber(context, body) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  const item = bagItems(player).find((one) => one.id === Number(body.itemId)) ?? null;
+  if (!item) throw new ApiError(404, 'item_not_found', 'Tego przedmiotu nie ma już w plecaku.');
+  requireOffRack(player, item);
+  requireNotInSetting(player, item);
+  const stored = settlementOf(row);
+  const entries = chamberEntries(stored.chamber);
+  const refusal = chamberRefusal(entries, item, content());
+  if (refusal === 'not_bound') throw new ApiError(409, 'not_bound', 'Ten przedmiot nie jest przypisany do konta.');
+  if (refusal === 'chamber_full') throw new ApiError(409, 'chamber_full', 'Wszystkie miejsca w Komorze Czasu są zajęte.');
+  if (refusal) throw new ApiError(409, refusal, 'Tego przedmiotu Komora Czasu nie przyjmie.');
+  const { id, equippedSlot, ...data } = item;
+  const next = { ...stored, chamber: putInChamber(entries, id, data, context.now, content()), relations: grow(stored.relations, content().settlement.hermit) };
+  const db = context.env.DB;
+  await atomically(db, [
+    sameVersion(db, row),
+    assertion(db, '(SELECT COUNT(*) FROM items WHERE id = ? AND character_id = ? AND slot IS NULL) = 1', [id, row.id]),
+    db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(next), row.id, row.version),
+    db.prepare('DELETE FROM items WHERE id = ? AND character_id = ? AND slot IS NULL').bind(id, row.id),
+  ]);
+  return json({ put: { id }, character: characterView(await loadPlayer(db, session.userId), context.now) });
+}
+
+// { service: "chamber-take", id }: an item of the Komora Czasu back to the
+// bag, while it has a free place: without the binding once its time is up
+// (chamberTaken), else bound as it went in, its time lost.
+async function takeFromChamber(context, body) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  const stored = settlementOf(row);
+  const entries = chamberEntries(stored.chamber);
+  const entry = entries.find((one) => one.id === Number(body.id));
+  if (!entry) throw new ApiError(404, 'item_not_found', 'Tego przedmiotu nie ma już w Komorze Czasu.');
+  if (bagCapacityOf(player, context.now) - bagPlaces(player) < 1) throw new ApiError(409, 'bag_full', 'Zrób miejsce w plecaku.');
+  const { item, unbound } = chamberTaken(entry, context.now);
+  const next = { ...stored, chamber: entries.filter((one) => one !== entry) };
+  const db = context.env.DB;
+  await atomically(db, [
+    sameVersion(db, row),
+    db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(next), row.id, row.version),
+    db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(row.id, JSON.stringify(item), context.now),
+  ]);
+  return json({ taken: { unbound }, character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
 // { service: "time", count }: Punkty Czasu for gold at the Pustelnik's (the
@@ -2383,7 +2463,7 @@ async function buyTimePoints(context, body) {
   const { count } = body;
   if (!Number.isInteger(count) || count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz, ile Punktów Czasu kupić.');
   const stored = settlementOf(row);
-  const offer = timePointsOffer(stored.timePoints, context.now, content());
+  const offer = timePointsOffer(stored.timePoints, context.now, content(), row.level);
   if (offer.left < 1) throw new ApiError(409, 'daily_limit', 'Na dziś to już wszystkie Punkty Czasu od Pustelnika. Wróć jutro.');
   if (count > offer.left) throw new ApiError(409, 'daily_limit', 'Tyle Punktów Czasu Pustelnik dziś już nie sprzeda.');
   const gold = count * offer.gold;

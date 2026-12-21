@@ -3639,6 +3639,19 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Chata Pustelnika na kafelkach i Komora Czasu (#548, 21.12.2026)
+
+Autor (21.12.2026): „Zbudujmy Pustelnika inaczej też - niech będą jego usługi kafelkami jak Walka czy Salon Gier. Dwa kafelki - Przestrzeń Rozwoju (w nim kupno Zwoju Niepamięci jako kolejny kafelek i zmiana ewolucji jako drugi) oraz drugi kafelek - Przestrzeń Czasu (w nim kupno Punktów Czasu, zmienione od tej pory - skalowane do poziomu sensownie, 30 sztuk dalej; a drugi kafelek to Komora Czasu…)”. Makiety idą na stronę ocen, a do gry dopiero po akceptacji.
+
+1. **Kafelki.** Pod kartą Sambora są dwa kafelki: Przestrzeń Rozwoju (`#/osada/hermitage/growth`) i Przestrzeń Czasu (`…/time`), a w każdej po dwa kolejne: Zwój Niepamięci i Zmiana ewolucji (`growth/scroll`, `growth/evolution`) oraz Punkty Czasu i Komora Czasu (`time/points`, `time/chamber`). Sześć scen narysował PixelLab (`art/prompts.json`, „places”), w `src/client/art/squares/hermit-*.png`.
+2. **Zmiana ścieżki** (przed ewolucją) stoi w miejscu Zmiany ewolucji, pod nazwą „Zmiana ścieżki”. Zwój Niepamięci poniżej poziomu darmowego resetu jest zamknięty z napisem „Za darmo w Statystykach”.
+3. **Cena Punktu Czasu** rośnie z poziomem postaci: złoto z 1,25 godziny wypraw na tym poziomie (`exploringHourGold`, jak inne ceny Osady), nie mniej niż 50 (`hermit.timePoints` w `data/settlement.json`, `timePointPrice` w `src/engine/time-chamber.js`). Na 10. poziomie ok. 170, na 150. ok. 3000 (tyle co dotąd dla wszystkich), na 300. ok. 8000, na 450. ok. 12 000. Dalej 30 sztuk dziennie.
+4. **Komora Czasu** ma 3 miejsca (`hermit.chamber.places`). Przyjmuje tylko przedmiot z plecaka przypisany do konta (`bound`), nie z wieszaka ani z oprawy. Przedmiot znika z plecaka i leży w zapisie Osady postaci (`chamber`: id, przedmiot, początek, koniec) przez godziny swojej rzadkości: pospolity 6, rzadki 12, unikalny 18, epicki 24, legendarny 48, mityczny 96, boski 168. Po tym czasie „Odbierz” oddaje go do plecaka bez przypisania.
+5. **Wcześniej wyjęty** („Wyjmij”, z potwierdzeniem) wraca przypisany, a czas przepada.
+6. **Przewijanie:** 1 Punkt Czasu skraca czekanie o minutę, jak przy wyprawie (`/api/time/skip`, cel `chamber:<id>`), z suwakiem, ile przewinąć.
+7. **Kropka:** gdy w Komorze czeka gotowy przedmiot, złota kropka świeci przy Osadzie, przy Chacie Pustelnika, na kafelku Przestrzeni Czasu i na kafelku Komory.
+8. **Relacja:** włożenie przedmiotu do Komory podnosi relację z Samborem tak jak inne jego usługi.
+
 ## Widmo mocniejsze od Nocnego Tancerza od początku etapu (#543, 3010 A, 0.8.42, 21.12.2026)
 
 Autor przyjął na stronie ocen 3010 A: Widmo ma wygrywać z Nocnym Tancerzem, z którego wyrasta, już od początku drugiego etapu, a nie dopiero pod jego koniec.

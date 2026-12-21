@@ -885,6 +885,14 @@ export const SPRITES = {
       // the Osada and the Teren Bractw.
       'world-settlement',
       'world-brotherhoods',
+      // The Pustelnik's hut (#548, hermit.js): its two spaces and the four
+      // squares behind them.
+      'hermit-growth',
+      'hermit-time',
+      'hermit-scroll',
+      'hermit-evolution',
+      'hermit-time-points',
+      'hermit-chamber',
     ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;

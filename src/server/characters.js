@@ -3,6 +3,7 @@
 
 import {
   blockedName,
+  chamberReady,
   createRng,
   areaFor,
   autoDistribute,
@@ -1087,6 +1088,8 @@ function settlementWaiting(row, items, now, parcels = 0, { brotherhoods = true }
   const stored = JSON.parse(row.settlement ?? '{}');
   // A wanted poster's bounty waits at the sołtys's (wanted.js).
   if (stored.wanted?.taken?.beaten) return true;
+  // An item of the Pustelnik's Komora Czasu with its time up (#548).
+  if (chamberReady(stored.chamber, now)) return true;
   if (brotherhoods && brotherhoodsWaiting(row)) return true;
   const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {} }, now);
   const goods = settlementGoods(row, items, now);
