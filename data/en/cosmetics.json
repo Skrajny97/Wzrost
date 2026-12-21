@@ -13,6 +13,14 @@
       "name": "Forest Frame",
       "description": "Roots, moss and fly agarics. Flickering fireflies circle the frame."
     },
+    "frame-dragon": {
+      "name": "Dragon Frame",
+      "description": "Black obsidian set in gold, with a golden dragon spreading its wings on top. Every few seconds a gleam runs across the gold, and the rubies and the dragon's head sparkle."
+    },
+    "frame-stars": {
+      "name": "Starry Frame",
+      "description": "Midnight-blue enamel with golden constellations and a silver crescent moon with a star on top. A cold gleam runs across the frame, and the stars in its corners glitter."
+    },
     "frame-szron": {
       "name": "Hoarfrost",
       "description": "A frame bound in ice, with icicles and snowflakes in the corners. Every few seconds a frosty gleam runs across it. Only from the Generous Feast calendar."
@@ -32,6 +40,14 @@
     "bg-camp": {
       "name": "Camp at Night",
       "description": "A campfire and a tent in the forest, under a starry sky."
+    },
+    "bg-aurora": {
+      "name": "Aurora",
+      "description": "Northern lights over snowy peaks and a frozen lake."
+    },
+    "bg-throne": {
+      "name": "Throne Room",
+      "description": "A royal hall with golden pillars, banners and an empty throne beneath a stained-glass window."
     },
     "bg-szczodre": {
       "name": "Generous Feast",

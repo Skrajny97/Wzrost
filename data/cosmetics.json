@@ -35,6 +35,28 @@
       "effect": { "kind": "fireflies", "points": [[10, 30], [14, 90], [8, 140], [40, 12], [80, 8], [110, 40], [108, 100], [60, 150], [100, 148]] }
     },
     {
+      "id": "frame-dragon",
+      "kind": "frame",
+      "name": "Smocza ramka",
+      "description": "Czarny obsydian w złocie, a na górze złoty smok z rozpostartymi skrzydłami. Co kilka sekund po złocie przebiega blask, a rubiny i smocza głowa lśnią.",
+      "price": 500,
+      "art": "frame-dragon",
+      "window": [29, 42, 91, 133],
+      "nameColor": "#ff9a3c",
+      "effect": { "kind": "shine", "points": [[12, 14], [107, 14], [106, 146], [13, 146], [60, 30]] }
+    },
+    {
+      "id": "frame-stars",
+      "kind": "frame",
+      "name": "Gwiezdna ramka",
+      "description": "Granatowa emalia ze złotymi gwiazdozbiorami, a na górze srebrny księżyc z gwiazdą. Po ramce przebiega zimny blask, a gwiazdy w rogach skrzą się.",
+      "price": 500,
+      "art": "frame-stars",
+      "window": [28, 36, 92, 135],
+      "nameColor": "#b9c8ff",
+      "effect": { "kind": "frost", "points": [[14, 17], [107, 18], [15, 148], [107, 148], [59, 22]] }
+    },
+    {
       "id": "frame-szron",
       "kind": "frame",
       "name": "Szron",
@@ -79,6 +101,22 @@
       "description": "Ognisko i namiot w lesie, pod gwiaździstym niebem.",
       "price": 150,
       "art": "bg-camp"
+    },
+    {
+      "id": "bg-aurora",
+      "kind": "background",
+      "name": "Zorza",
+      "description": "Zorza polarna nad ośnieżonymi szczytami i zamarzniętym jeziorem.",
+      "price": 300,
+      "art": "bg-aurora"
+    },
+    {
+      "id": "bg-throne",
+      "kind": "background",
+      "name": "Sala tronowa",
+      "description": "Królewska sala ze złotymi kolumnami, chorągwiami i pustym tronem pod witrażem.",
+      "price": 300,
+      "art": "bg-throne"
     },
     {
       "id": "bg-szczodre",

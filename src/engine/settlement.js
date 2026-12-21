@@ -1113,9 +1113,15 @@ export function reforgeItem(item, affixIndex, rng, content) {
 }
 
 // The Pustelnik's prices: a path reset (question 122 A), a change of
-// evolution after the free first one (question 123 A: 100 000 gold, each
-// next one twice as much; `paid` is the paid changes before) and a stat
-// reset from statsFromLevel on (question 124 A), null before.
+// evolution after the free first one and a stat reset from statsFromLevel
+// on (question 124 A), null before. A paid change of evolution costs with
+// the character's development (#546; the author, 21.12.2026: „wyceniana w
+// zależności od rozwoju gracza, jego poziomów itp. i być droga bardzo”):
+// evolutionGoldFactor gold times its level squared times its class level,
+// about half as much again as the gold the characters of its level hold
+// (the game census of 21.12.2026), never less than evolutionGold, rounded
+// to a thousand, and each next one evolutionGrowth times as much (question
+// 123 A; `paid` is the paid changes before).
 /**
  * @param {number} level
  * @param {Content} content
@@ -1123,16 +1129,22 @@ export function reforgeItem(item, affixIndex, rng, content) {
 export const pathResetCost = (level, content) => level * content.settlement.hermit.pathGoldPerLevel;
 /**
  * @param {number} paid
+ * @param {{ level: number, classLevel: number }} character
  * @param {Content} content
  */
-export const evolutionChangeCost = (paid, content) => content.settlement.hermit.evolutionGold * content.settlement.hermit.evolutionGrowth ** paid;
+export function evolutionChangeCost(paid, { level, classLevel }, content) {
+  const { evolutionGold, evolutionGoldFactor, evolutionGrowth } = content.settlement.hermit;
+  const base = Math.max(evolutionGold, Math.round((evolutionGoldFactor * level * level * classLevel) / 1000) * 1000);
+  return base * evolutionGrowth ** paid;
+}
 // The next change of evolution after `changes` of them: the first free (the
 // author at E4: "tylko raz darmowo, a później baaaardzo baaaardzo drogo").
 /**
  * @param {number} changes
+ * @param {{ level: number, classLevel: number }} character
  * @param {Content} content
  */
-export const evolutionChangePrice = (changes, content) => (changes > 0 ? evolutionChangeCost(changes - 1, content) : 0);
+export const evolutionChangePrice = (changes, character, content) => (changes > 0 ? evolutionChangeCost(changes - 1, character, content) : 0);
 // The evolutions a change can go to: the class's others of the same stage.
 // A character with its second form changes its first evolution and gets
 // that one's second form with it.

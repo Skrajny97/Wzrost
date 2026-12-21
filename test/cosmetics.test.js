@@ -20,16 +20,23 @@ import { useServer } from './helpers/server.js';
 const item = (id) => content.cosmeticsById[id];
 
 describe('the Sklep Systemu in the engine', () => {
-  test('all three frames and backgrounds, the tiger, the auras, the trail and the pets, at the prices set', () => {
+  test('the frames and backgrounds, the tiger, the auras, the trail and the pets, at the prices set', () => {
     assert.deepEqual(
       content.cosmetics.filter((one) => !one.event).map(({ id, kind, name, price }) => [id, kind, name, price]),
       [
         ['frame-gold', 'frame', 'Złota ramka', 300],
         ['frame-system', 'frame', 'Ramka Systemu', 300],
         ['frame-forest', 'frame', 'Leśna ramka', 250],
+        // The exclusive frames and backgrounds of #545 (the author, 21.12.2026:
+        // „ekskluzywniejsze i droższe (ramki po 500 Punktów Systemu, tła po
+        // 300)”; 3013–3016).
+        ['frame-dragon', 'frame', 'Smocza ramka', 500],
+        ['frame-stars', 'frame', 'Gwiezdna ramka', 500],
         ['bg-spring', 'background', 'Źródło Systemu', 150],
         ['bg-tower', 'background', 'Wieża', 150],
         ['bg-camp', 'background', 'Obóz nocą', 150],
+        ['bg-aurora', 'background', 'Zorza', 300],
+        ['bg-throne', 'background', 'Sala tronowa', 300],
         ['sabertooth', 'mountSkin', 'Tygrys szablozębny', 1000],
         // The reindeer (1059 C, 1064): sold only in December (1049 A).
         ['reindeer', 'mountSkin', 'Renifer', 1000],
@@ -101,7 +108,7 @@ describe('the Sklep Systemu in the engine', () => {
     // A name in its frame's colour: gold brighter than the names' own gold.
     assert.deepEqual(
       content.cosmetics.filter((one) => one.kind === 'frame' && !one.event).map((one) => one.nameColor),
-      ['#ffd76a', '#8fe3ef', '#7fd36b'],
+      ['#ffd76a', '#8fe3ef', '#7fd36b', '#ff9a3c', '#b9c8ff'],
     );
     // The winter set of Szczodre Gody (1044.2 B): only from the calendar's
     // 24th day (winter.js), and Andrzejki's background, only for fortunes on

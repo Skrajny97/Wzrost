@@ -653,8 +653,15 @@ describe('the Osada in the engine', () => {
   test('the Pustelnik\'s prices', () => {
     const { hermit } = content.settlement;
     assert.equal(pathResetCost(30, content), 30 * hermit.pathGoldPerLevel);
-    assert.equal(evolutionChangeCost(0, content), hermit.evolutionGold);
-    assert.equal(evolutionChangeCost(2, content), hermit.evolutionGold * hermit.evolutionGrowth ** 2);
+    // A young character pays the least, evolutionGold (#546).
+    const young = { level: 30, classLevel: 30 };
+    assert.equal(evolutionChangeCost(0, young, content), hermit.evolutionGold);
+    assert.equal(evolutionChangeCost(2, young, content), hermit.evolutionGold * hermit.evolutionGrowth ** 2);
+    // A developed one pays with its level squared and its class level, about
+    // half as much again as the gold of the characters of its level.
+    assert.equal(evolutionChangeCost(0, { level: 100, classLevel: 110 }, content), 550000);
+    assert.equal(evolutionChangeCost(0, { level: 250, classLevel: 270 }, content), 8438000);
+    assert.equal(evolutionChangeCost(1, { level: 250, classLevel: 270 }, content), 8438000 * hermit.evolutionGrowth);
     assert.equal(statResetCost(hermit.statsFromLevel - 1, content), null);
     assert.equal(statResetCost(hermit.statsFromLevel, content), hermit.statsFromLevel * hermit.statsGoldPerLevel);
   });
@@ -1114,9 +1121,10 @@ describe('the Osada through the API', () => {
   });
 
   test('the Pustelnik changes the evolution, the first time free, then for more and more gold', async () => {
-    assert.equal(evolutionChangePrice(0, content), 0);
-    assert.equal(evolutionChangePrice(1, content), content.settlement.hermit.evolutionGold);
-    assert.equal(evolutionChangePrice(2, content), content.settlement.hermit.evolutionGold * content.settlement.hermit.evolutionGrowth);
+    const young = { level: 1, classLevel: 50 };
+    assert.equal(evolutionChangePrice(0, young, content), 0);
+    assert.equal(evolutionChangePrice(1, young, content), content.settlement.hermit.evolutionGold);
+    assert.equal(evolutionChangePrice(2, young, content), content.settlement.hermit.evolutionGold * content.settlement.hermit.evolutionGrowth);
     assert.equal((await view()).hermit.evolution, null);
     const notYet = await call('POST', '/api/settlement/hermit', { cookie, body: { service: 'evolution', evolutionId: 'gladiator' } });
     assert.equal(notYet.data.error.code, 'not_evolved');
