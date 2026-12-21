@@ -32,3 +32,32 @@ test('Legion Nawii and Mgła Nawii: as before fresh after the evolution, at the 
     }
   }
 });
+
+// Since 0.8.39 Legion Nawii comes every 10 of the Król Nawii's moves (8
+// before) and its wraiths stand 5 (7 before) (#539, the author,
+// 21.12.2026: „Król Nawii jest dalej zdecydowanie za mocny, na Arenie
+// wygrywa z o wiele silniejszymi przeciwnikami”). They stood 7 moves of
+// every 8, so through nearly the whole duel, and took the rival's blows
+// for it: replayed, the Arena's duels of the Król Nawii were won 97.6%,
+// 50% without Legion Nawii. Per move of the duel it stays stronger than
+// the Licz's Armia umarłych, from which it grows, and is now weaker than
+// the Cesarz Nawii's Wieczny legion, which grows from it (it was stronger).
+test('Legion Nawii: 5 moves every 10, per move between Armia umarłych and Wieczny legion', () => {
+  const legion = content.skillsById['navia-legion'];
+  assert.deepEqual([legion.cooldown, legion.params.turns], [10, 5]);
+  const perMove = (id, level) => {
+    const skill = content.skillsById[id];
+    const params = skillParams(skill, level, content);
+    const share = Math.min(1, params.turns / skill.cooldown) * (params.count ?? 1);
+    return { hp: params.hp * share, power: params.power * share, dotPower: params.dotPower * share };
+  };
+  for (const level of [1, 50, 100, FRESH, 195]) {
+    const lower = perMove('army-of-dead', level);
+    const mine = perMove('navia-legion', level);
+    const higher = perMove('eternal-legion', level);
+    for (const key of ['hp', 'power', 'dotPower']) {
+      assert.ok(mine[key] > lower[key], `level ${level} ${key}: Legion Nawii ${mine[key]}, Armia umarłych ${lower[key]}`);
+      assert.ok(mine[key] < higher[key], `level ${level} ${key}: Legion Nawii ${mine[key]}, Wieczny legion ${higher[key]}`);
+    }
+  }
+});

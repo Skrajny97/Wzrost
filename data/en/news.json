@@ -2624,6 +2624,10 @@
     "0.8.38": {
       "title": "Version 0.8.38",
       "body": "- Archangel and Seraph: when Wings of Light and Six Wings spread, their light hurts every foe, and a lone foe harder.\n- Seer: after Reversal of Fate the whole party heals every move and deals more damage for 4 moves.\n- All-Seeing: under the Book of Fate the party deals more damage than before.\n- Miracle Worker: once a fight, the Aura of Life raises a fallen ally with 40–60% HP, and the aura itself heals a little less but more often.\n- So none of these forms is weaker than the form it evolved from any more.\n- Once you finish the whole Labyrinth, the Hellish one too, the board says it is finished and “Leave” takes you back to the Settlement."
+    },
+    "0.8.39": {
+      "title": "Version 0.8.39",
+      "body": "- King and Queen of Nav: Legion of Nav raises its wraiths every 10 moves instead of every 8, and they stand for 5 moves instead of 7. Between them the King stands exposed, so he can be beaten in the Arena. The wraiths themselves are as strong as before.\n- Legion of Nav is still stronger than the Lich's Army of the Dead and weaker than the Emperor of Nav's Eternal Legion."
     }
   }
 }
