@@ -102,6 +102,9 @@ def portrait_skin(name):
     many of them are skin."""
     base = Image.open(os.path.join(PORTRAITS, f'{name}.png')).convert('RGBA')
     grey = Image.open(os.path.join(PORTRAITS, f'{name}-grey.png')).convert('RGBA')
+    # The face's own pixels (eyes, lips, lines) keep the drawing's colours on
+    # a portrait (#547) but were taken as skin before, so they count here.
+    face = {tuple(p) for p in json.load(open(os.path.join(ROOT, 'tools', 'portrait-faces.json'), encoding='utf8')).get(name, {}).get('keep', [])}
     bp, gp = base.load(), grey.load()
     total, skin = Counter(), Counter()
     for y in range(base.height):
@@ -109,7 +112,7 @@ def portrait_skin(name):
             c = bp[x, y]
             if c[3] >= 128:
                 total[c[:3]] += 1
-                if gp[x, y][:3] != c[:3]:
+                if gp[x, y][:3] != c[:3] or (x, y) in face:
                     skin[c[:3]] += 1
     return total, skin
 

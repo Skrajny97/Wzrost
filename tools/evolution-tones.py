@@ -18,9 +18,28 @@
 #                    above), e.g. a face redrawn later with darker shadows
 #                    than the rest of the skin (marksman-male, 990.1 B), so
 #                    the rest keeps its colours in every tone.
-# Each skin colour keeps its place between the darkest and the lightest skin
-# colour of the portrait (or of its group), on the tone's ramp from shadow to
-# light.
+#
+# The faces (#547, the author, 21.12.2026: „wystarczy po prostu oczu ust itp
+# mu nie przemalowywać i innym tak samo”, „choćby i ręcznie to zrobić”): the
+# eyes, brows, lips, beards, marks and the lines of the face keep the colours
+# of the drawing (tools/portrait-faces.json, "keep", for every portrait, with
+# the skin the masks left out of the face, "skin"). On a skin darker than
+# the drawn one they go as much darker as the skin, in their own colours, so
+# they do not run into it. The lists were made by tools/portrait-faces.py and
+# checked face by face, by hand where it erred (the Demiurg's beard and the
+# gold light on his face, the beards of the Bóg Łowów, the Dziki Władca and
+# the Niepowstrzymany, the Gladiator's helmet).
+# The rest of the skin keeps how much darker or lighter it is than the
+# portrait's typical skin (the middle brightness of its skin, or of its
+# group's), as a share: the typical skin takes the tone's middle colour, and
+# a pixel drawn a fifth darker than the typical skin comes out a fifth darker
+# than that, on the tone's ramp, which goes on below its shadow and above its
+# light. Until then each skin
+# colour kept its place between the darkest and the lightest skin colour on
+# the ramp from shadow to light, so the eyes and the lines of the face took
+# the tone's shadow, a light brown in the light tones, and the face ran into
+# one patch („W ogóle twarze, przynajmniej w drzewku ewolucji są rozmazane”,
+# „tak to jest kwestia zmiany odcienia skóry”).
 #
 # A portrait drawn in another skin than the plain one (the Widmo-mężczyzna's
 # grey: DECISIONS.md, "Kosmetyki i pary portretów: odpowiedzi autora
@@ -28,7 +47,7 @@
 # "drawnRamp": the tones come from the drawing, and the portrait file itself
 # is the drawing with its skin on that ramp.
 #
-# Usage: python3 tools/evolution-tones.py [--ids a,b] [--mask out-dir]
+# Usage: python3 tools/evolution-tones.py [--ids a,b] [--mask out-dir] [--out dir]
 import colorsys, json, os, sys
 from PIL import Image, ImageDraw
 
@@ -79,46 +98,75 @@ def skin_of(im, cfg):
     return skin
 
 
-def on_ramp(ramp, t):
+# The tone's ramp by brightness: below its shadow two darker steps of the
+# shadow's own hue (the darkest shading), above its light a step a third of
+# the way to white (the shine).
+def ramp_points(ramp):
     shadow, mid, light = ramp
-    a, b, u = (shadow, mid, t * 2) if t < 0.5 else (mid, light, t * 2 - 1)
-    return tuple(round(a[i] + (b[i] - a[i]) * u) for i in range(3))
+    deeper = tuple(round(v * 0.16) for v in shadow)
+    deep = tuple(round(v * 0.5) for v in shadow)
+    shine = tuple(round(v + (255 - v) * 0.3) for v in light)
+    return sorted((lum(c), c) for c in (deeper, deep, shadow, mid, light, shine))
+
+
+# The colour of the ramp at brightness `target`, between its two nearest
+# steps; past its ends, the end.
+def on_ramp(points, target):
+    if target <= points[0][0]:
+        return points[0][1]
+    for (l0, c0), (l1, c1) in zip(points, points[1:]):
+        if target <= l1:
+            u = (target - l0) / (l1 - l0 or 1)
+            return tuple(round(c0[i] + (c1[i] - c0[i]) * u) for i in range(3))
+    return points[-1][1]
 
 
 def main():
     masks = json.load(open(os.path.join(ROOT, 'tools', 'evolution-tones.json'), encoding='utf-8'))
+    faces = json.load(open(os.path.join(ROOT, 'tools', 'portrait-faces.json'), encoding='utf-8'))
     tones = [t for t in json.load(open(os.path.join(ROOT, 'data', 'skins.json'), encoding='utf-8'))['skins'] if t.get('ramp')]
     mask_dir = sys.argv[sys.argv.index('--mask') + 1] if '--mask' in sys.argv else None
     only = set(sys.argv[sys.argv.index('--ids') + 1].split(',')) if '--ids' in sys.argv else None
+    out_dir = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else PORTRAITS
     for name, cfg in masks.items():
         if only and name not in only:
             continue
         source = os.path.join(ROOT, cfg['source']) if 'source' in cfg else os.path.join(PORTRAITS, name + '.png')
         im = Image.open(source).convert('RGBA')
-        skin = skin_of(im, cfg)
-        groups = [skin_of(im, group) for group in cfg.get('groups', [])]
+        face = faces.get(name, {})
+        keep = {tuple(p) for p in face.get('keep', [])}
+        skin = (skin_of(im, cfg) | {tuple(p) for p in face.get('skin', [])}) - keep
+        groups = [skin_of(im, group) - keep for group in cfg.get('groups', [])]
         for group in groups:
             skin -= group
-        # Each part of the skin with the range of its own colours.
+        # Each part of the skin with its typical brightness: the middle one of
+        # its pixels.
         parts = []
         for pixels in [skin, *groups]:
-            colours = {im.getpixel(p)[:3] for p in pixels}
-            if colours:
-                parts.append((pixels, min(map(lum, colours)), max(map(lum, colours))))
+            levels = sorted(lum(im.getpixel(p)[:3]) for p in pixels)
+            if levels:
+                parts.append((pixels, levels[len(levels) // 2]))
 
         def recoloured(ramp):
             out = im.copy()
             px = out.load()
-            for pixels, low, high in parts:
+            points, middle = ramp_points(ramp), lum(ramp[1])
+            for pixels, typical in parts:
                 for x, y in pixels:
                     c = px[x, y]
-                    px[x, y] = (*on_ramp(ramp, (lum(c[:3]) - low) / (high - low or 1)), c[3])
+                    px[x, y] = (*on_ramp(points, middle * lum(c[:3]) / typical), c[3])
+            # The face's own colours, as much darker as the skin where it
+            # is darker than drawn.
+            k = min(1, middle / parts[0][1])
+            for x, y in keep:
+                c = px[x, y]
+                px[x, y] = (*(round(v * k) for v in c[:3]), c[3])
             return out
 
         for tone in tones:
-            recoloured([rgb(c) for c in tone['ramp']]).save(os.path.join(PORTRAITS, f"{name}-{tone['id']}.png"), optimize=True)
+            recoloured([rgb(c) for c in tone['ramp']]).save(os.path.join(out_dir, f"{name}-{tone['id']}.png"), optimize=True)
         if 'drawnRamp' in cfg:
-            recoloured([rgb(c) for c in cfg['drawnRamp']]).save(os.path.join(PORTRAITS, name + '.png'), optimize=True)
+            recoloured([rgb(c) for c in cfg['drawnRamp']]).save(os.path.join(out_dir, name + '.png'), optimize=True)
         if mask_dir:
             view = im.copy()
             for p in skin.union(*groups):

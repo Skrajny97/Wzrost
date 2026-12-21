@@ -7,11 +7,17 @@
 # pass a test for skin), and of those only the pixels inside the boxes below,
 # where the figure shows skin (head, arms or hands, feet), as the portraits
 # reuse some skin colours on leather and cloth. Then the mask as checked
-# pixel by pixel (GROW and below) takes over. Each skin colour keeps its
-# place between the darkest and the lightest skin colour of the portrait, on
-# the tone's ramp from shadow to light.
+# pixel by pixel (GROW and below) takes over. The eyes, brows, lips and
+# lines of the face keep the colours of the drawing, and on a darker skin go
+# as much darker as the skin; the rest of the skin keeps how much darker or
+# lighter it is than the portrait's typical skin, as a share, on the tone's
+# ramp, which goes on below its shadow and above its light (#547: as in
+# tools/evolution-tones.py, where the reasons are; the face's pixels are in
+# tools/portrait-faces.json). Until then each skin colour kept its place
+# between the darkest and the lightest skin colour on the ramp from shadow
+# to light, and the face ran into one patch.
 #
-# Usage: python3 tools/skin-tones.py [--mask out.png]
+# Usage: python3 tools/skin-tones.py [--mask out.png] [--out dir]
 import colorsys, json, os, sys
 from PIL import Image
 
@@ -252,21 +258,42 @@ def rgb(code):
     return tuple(int(code[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def on_ramp(ramp, t):
+# The tone's ramp by brightness, with two darker steps of the shadow's hue
+# below it and a step a third of the way to white above it (tools/evolution-tones.py).
+def ramp_points(ramp):
     shadow, mid, light = ramp
-    a, b, u = (shadow, mid, t * 2) if t < 0.5 else (mid, light, t * 2 - 1)
-    return tuple(round(a[i] + (b[i] - a[i]) * u) for i in range(3))
+    deeper = tuple(round(v * 0.16) for v in shadow)
+    deep = tuple(round(v * 0.5) for v in shadow)
+    shine = tuple(round(v + (255 - v) * 0.3) for v in light)
+    return sorted((luminance(c), c) for c in (deeper, deep, shadow, mid, light, shine))
+
+
+def on_ramp(points, target):
+    if target <= points[0][0]:
+        return points[0][1]
+    for (l0, c0), (l1, c1) in zip(points, points[1:]):
+        if target <= l1:
+            u = (target - l0) / (l1 - l0 or 1)
+            return tuple(round(c0[i] + (c1[i] - c0[i]) * u) for i in range(3))
+    return points[-1][1]
 
 
 def main():
     tones = json.load(open(os.path.join(ROOT, 'data', 'skins.json'), encoding='utf8'))['skins']
+    out_dir = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else PORTRAITS
+    faces = json.load(open(os.path.join(ROOT, 'tools', 'portrait-faces.json'), encoding='utf8'))
     masks = []
     for name in sorted(BOXES):
         im = Image.open(os.path.join(PORTRAITS, f'{name}.png')).convert('RGBA')
         colours, pixels = skin_pixels(im, name)
         rim = rim_pixels(im, name, pixels)
         lums = {c: luminance(c) for c in colours}
-        low, high = min(lums.values()), max(lums.values())
+        low = min(lums.values())
+        face = faces.get(name, {})
+        keep = {tuple(p) for p in face.get('keep', [])}
+        pixels = sorted((set(pixels) | {tuple(p) for p in face.get('skin', [])}) - keep)
+        levels = sorted(luminance(im.getpixel(p)[:3]) for p in pixels)
+        typical = levels[len(levels) // 2]
         for tone in tones:
             if not tone.get('ramp'):
                 continue
@@ -279,11 +306,18 @@ def main():
                 c = po[x, y]
                 k = min(1, luminance(c) / (low or 1))
                 po[x, y] = (*(round(v * k) for v in shadow), c[3])
+            ramp = [rgb(code) for code in tone['ramp']]
+            points, middle = ramp_points(ramp), luminance(ramp[1])
             for x, y in pixels:
                 c = po[x, y]
-                t = (lums[c[:3]] - low) / (high - low or 1)
-                po[x, y] = (*on_ramp([rgb(code) for code in tone['ramp']], t), c[3])
-            out.save(os.path.join(PORTRAITS, f"{name}-{tone['id']}.png"))
+                po[x, y] = (*on_ramp(points, middle * luminance(c[:3]) / typical), c[3])
+            # The face's own colours, as much darker as the skin where it is
+            # darker than drawn.
+            k = min(1, middle / typical)
+            for x, y in keep:
+                c = po[x, y]
+                po[x, y] = (*(round(v * k) for v in c[:3]), c[3])
+            out.save(os.path.join(out_dir, f"{name}-{tone['id']}.png"))
         mask = im.copy()
         for x, y in pixels:
             mask.putpixel((x, y), (255, 0, 255, 255))
