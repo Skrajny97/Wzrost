@@ -1,0 +1,20 @@
+diff --git a/data/evolutions.json b/data/evolutions.json
+index 86a5d7593..33754601d 100644
+--- a/data/evolutions.json
++++ b/data/evolutions.json
+@@ -1784,12 +1784,12 @@
+       "name": "Burza ostrzy",
+       "style": "grupa",
+       "description": "Widmo zmienia się w wir ostrzy. Ciosy padają szybciej, niż wróg zdąży je policzyć.",
+-      "effect": "Burza ostrzy: {blows} ciosów po {power%} obrażeń w losowych wrogów.",
+-      "brief": "Wirujące ostrza zadają kilka mocnych ciosów losowym wrogom.",
++      "effect": "Burza ostrzy: {blows} ciosów po {power%} obrażeń w losowych wrogów. Tych ciosów nie da się uniknąć.",
++      "brief": "Wirujące ostrza zadają losowym wrogom kilka mocnych ciosów, których nie da się uniknąć.",
+       "kind": "whirl",
+       "mana": 16,
+       "cooldown": 4,
+-      "params": { "blows": 5, "power": [1.517, 1.999] }
++      "params": { "blows": 5, "power": [1.42, 1.75], "undodgeable": true }
+     },
+     {
+       "id": "shadow-double",
