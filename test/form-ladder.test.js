@@ -6,7 +6,10 @@
 // tools/stage-duels.mjs counts them ("z poprzednią formą"): the form wins
 // at least half (a draw for half). Late in each stage, at the class level
 // where the form has nearly all its skill points (class level about 195,
-// 287, 389 and 495).
+// 287, 389 and 495). And early in the second stage (#543, the author's
+// 3010 A, 21.12.2026: the Widmo lost to itself as a Nocny Tancerz there):
+// at level 95, class level about 111, eleven class levels after the
+// second evolution, the skills of the form about half their top level.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -17,6 +20,7 @@ import { evolvedSkills } from '../tools/evolution-sim.mjs';
 import { content } from './helpers/content.js';
 
 const LEVELS = [165, 270, 350, 435];
+const EARLY = [95];
 const SEEDS = 3;
 
 // The character as the form it evolved from, its points spread again (as
@@ -28,8 +32,8 @@ const asPrevious = (character) => {
   return made;
 };
 
-for (const level of LEVELS) {
-  test(`every form late in its stage beats its previous form (level ${level})`, () => {
+for (const level of [...EARLY, ...LEVELS]) {
+  test(`every form ${EARLY.includes(level) ? 'early' : 'late'} in its stage beats its previous form (level ${level})`, () => {
     const losing = [];
     let forms = 0;
     for (const cls of content.classes) {
