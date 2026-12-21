@@ -41,6 +41,16 @@
 # one patch („W ogóle twarze, przynajmniej w drzewku ewolucji są rozmazane”,
 # „tak to jest kwestia zmiany odcienia skóry”).
 #
+# Faces painted by hand (#547, 3017, the author: „Syn Perunq i Demiurg
+# przede wszystkim nie działają, kazałem Ci robić ręcznie jeśli brzydkie”;
+# tools/portrait-hand-faces.json): for a portrait, rows of characters over
+# its face from "at" [x, y], painted over every tone after the recolouring:
+# '.' leaves the pixel as the tone made it, 'o' takes the drawing's own,
+# '0' to '5' the tone's ramp from its darkest shading to its shine
+# (ramp_points), 'K' the dark of the eyes, 'W' their white, 'R' and 'r' the
+# lips (the tone's shadow and middle, reddened), and any other letter one of
+# the portrait's own "colours", the same in every tone (brows, beard, paint).
+#
 # A portrait drawn in another skin than the plain one (the Widmo-mężczyzna's
 # grey: DECISIONS.md, "Kosmetyki i pary portretów: odpowiedzi autora
 # 396–418") names its drawing as "source" and the ramp of the plain skin as
@@ -121,9 +131,40 @@ def on_ramp(points, target):
     return points[-1][1]
 
 
+HAND_FIXED = {'K': (28, 16, 12), 'W': (238, 230, 216)}
+
+
+def mix(a, b, u):
+    return tuple(round(a[i] + (b[i] - a[i]) * u) for i in range(3))
+
+
+def hand_paint(px, drawing, hand, points):
+    colours = {key: rgb(value) for key, value in hand.get('colours', {}).items()}
+    ox, oy = hand['at']
+    for j, row in enumerate(hand['rows']):
+        for i, ch in enumerate(row):
+            if ch == '.':
+                continue
+            x, y = ox + i, oy + j
+            if ch == 'o':
+                c = drawing.getpixel((x, y))[:3]
+            elif ch.isdigit():
+                c = points[int(ch)][1]
+            elif ch == 'R':
+                c = mix(points[2][1], (150, 40, 40), 0.4)
+            elif ch == 'r':
+                c = mix(points[3][1], (200, 90, 80), 0.35)
+            elif ch in HAND_FIXED:
+                c = HAND_FIXED[ch]
+            else:
+                c = colours[ch]
+            px[x, y] = (*c, 255)
+
+
 def main():
     masks = json.load(open(os.path.join(ROOT, 'tools', 'evolution-tones.json'), encoding='utf-8'))
     faces = json.load(open(os.path.join(ROOT, 'tools', 'portrait-faces.json'), encoding='utf-8'))
+    hands = json.load(open(os.path.join(ROOT, 'tools', 'portrait-hand-faces.json'), encoding='utf-8'))
     tones = [t for t in json.load(open(os.path.join(ROOT, 'data', 'skins.json'), encoding='utf-8'))['skins'] if t.get('ramp')]
     mask_dir = sys.argv[sys.argv.index('--mask') + 1] if '--mask' in sys.argv else None
     only = set(sys.argv[sys.argv.index('--ids') + 1].split(',')) if '--ids' in sys.argv else None
@@ -161,6 +202,8 @@ def main():
             for x, y in keep:
                 c = px[x, y]
                 px[x, y] = (*(round(v * k) for v in c[:3]), c[3])
+            if name in hands:
+                hand_paint(px, im, hands[name], points)
             return out
 
         for tone in tones:

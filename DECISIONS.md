@@ -3674,6 +3674,16 @@ Autor (21.12.2026): „Syn Peruna, Bóg Łowów i Pan Gwiazd mają niedorobione 
 5. **Kod:** `src/client/sharp.js` (przelicza przy zmianie rozmiaru obrazka i gęstości ekranu), a obrazki z `src/client/art.js` idą przez niego. `src/client/_headers` pozwala na obrazki `blob:` (`img-src 'self' blob:`), bo powiększone kopie powstają w przeglądarce.
 6. **Sprawdzone** na telefonie (390 px, gęstość 2,625) i na komputerze (1366 px, gęstość 1): drzewko, karty klas przy tworzeniu postaci i karta postaci.
 
+## Twarze w odcieniach skóry, część poprawiona ręcznie (#547, 3017, 3018, 3023, 21.12.2026)
+
+Autor (21.12.2026): „wystarczy po prostu oczu ust itp mu nie przemalowywać i innym tak samo” i „choćby i ręcznie to zrobić”, a o 3017 i 3018: „Syn Perunq i Demiurg przede wszystkim nie działają, kazałem Ci robić ręcznie jeśli brzydkie i się nie stosujesz” oraz „też wiele błędów jest w różnych odcieniach + oryginały niektóre brzydkie np. nekromantka kobieta jej twarz”.
+
+1. **Twarze w każdym odcieniu.** Oczy, brwi, usta, brody, znaki i kreski twarzy zostają w kolorach rysunku (`tools/portrait-faces.json`, „keep”), a na skórze ciemniejszej niż narysowana ciemnieją tak samo jak skóra. Reszta skóry zachowuje cieniowanie rysunku (3017–3018).
+2. **Twarze namalowane ręcznie** (`tools/portrait-hand-faces.json`): rzędy znaków nakładane na każdy odcień po przemalowaniu skóry. Kropka zostawia piksel, cyfry 0–5 to stopnie skóry odcienia (od najciemniejszego cienia do blasku), K i W to źrenica i białko, R i r to usta (cień i środek skóry z czerwienią), inne litery to stałe kolory portretu (brwi, złote oczy). Tak są namalowane: Syn Peruna i Córka Peruna (oczy, usta), Demiurg (mężczyzna i kobieta, cała twarz), Bóg Łowów (złote oczy), Nekromantka (cała twarz od nowa), Pan Gwiazd i Pani Gwiazd (oczy, brwi, usta) i Strzelczyni Wyborowa (usta zamiast szarej kreski).
+3. **Skóra poza maską.** U Pana Gwiazd prawy policzek, u Czempionki Areny policzki i podbródek, a u Nekromantki i Tarczy Świata (kobieta) szyja i brzegi twarzy zostawały w ciemnych odcieniach jasne, bo maska ich nie obejmowała. Są teraz w masce („pixels” w `tools/evolution-tones.json`).
+4. **Przegląd.** Twarze wszystkich 185 portretów sprawdzone w ośmiu odcieniach na arkuszach w powiększeniu. Pozostałe bez zmian: Bogini Łowów ma czytelne złote oczy, Pogromczyni Hord nosi maskę z czaszki, a żółte plamy na twarzach brodatych starców w odcieniu Żółtej to po prostu mała twarz między brodą a brwiami.
+5. **Do gry** trafią po akceptacji 3023, razem z poprawkami 3017–3018.
+
 ## Smocza i Gwiezdna ramka, Zorza i Sala tronowa w Sklepie Systemu (#545, 0.8.41, 21.12.2026)
 
 Autor (21.12.2026): „Potrzebujemy też nowych ramek i nowe tła do Sklepu Systemu. Po dwie sztuki, dopracowane i ładne, tak żeby były ekskluzywniejsze i droższe (ramki po 500 Punktów Systemu, tła po 300)”.
