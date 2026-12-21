@@ -1,0 +1,14 @@
+{
+  "id": "hermit-chamber-room",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, wide view of a hidden time chamber inside an old hermit's log hut in a slavic forest at night: a wall of old grey stone blocks with three identical deep arched niches side by side in one straight even row, evenly spaced, all three the same size and at the same height, each niche empty with a small round stone pedestal at its bottom and a faint ring of glowing golden sand floating in a slow circle above the pedestal, a big old brass clock face carved with slavic runes on the wall above the middle niche, thin streams of glowing golden sand trickling down the stone between the niches, candles on the stone floor, the three empty niches as the clear focal point, nothing lying in the niches, the scene fills the whole canvas edge to edge, muted dark palette of browns and teal greens with warm candle gold accents and glowing golden sand, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/hermit-chamber.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
