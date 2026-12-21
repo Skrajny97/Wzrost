@@ -1,0 +1,14 @@
+{
+  "id": "hermit-evolution",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside an old hermit's log hut in a slavic forest at night: a small spirit tree made of light standing on a round stone plinth on a carved wooden table, its glowing trunk splitting into three branches, one golden, one violet and one teal, tiny sparks at the tips of the branches, old books and two candles beside it, the glowing three-branched tree in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm candle gold accents and gold, violet and teal glow, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-alchemy.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

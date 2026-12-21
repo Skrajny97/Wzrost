@@ -1,0 +1,14 @@
+{
+  "id": "hermit-growth",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside an old hermit's log hut in a slavic forest at night: a small glowing sapling with bright green leaves growing out of a clay pot on a carved wooden table, a soft green light rising from it, an old open book with faded runes beside it, two candles, bundles of dried herbs hanging from the log wall, the glowing sapling in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm candle gold accents and bright green glow, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-alchemy.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
