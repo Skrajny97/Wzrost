@@ -3300,6 +3300,11 @@
       "id": "0.8.41",
       "title": "Wersja 0.8.41",
       "body": "- Portrety i twarze postaci są ostre i równe na każdym ekranie: piksele rysunku nie rozjeżdżają się już przy skalowaniu, więc oczy wyglądają tak, jak zostały narysowane. W Drzewku ewolucji twarze są też trochę większe.\n- W Sklepie Systemu są dwie nowe ramki (Smocza i Gwiezdna, po 500 Punktów Systemu) i dwa tła (Zorza i Sala tronowa, po 300).\n- Zmiana ewolucji u Pustelnika Sambora kosztuje teraz tym więcej, im dalej zaszła postać (liczy się poziom postaci i poziom klasy). Pierwsza zmiana dalej jest za darmo."
+    },
+    {
+      "id": "0.8.42",
+      "title": "Wersja 0.8.42",
+      "body": "- Widmo jest mocniejsze od Nocnego Tancerza, z którego wyrasta, już od początku drugiego etapu. Ciosów Burzy ostrzy nie da się uniknąć, a ich moc to teraz 142–175% obrażeń."
     }
   ]
 }

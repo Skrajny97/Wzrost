@@ -1350,8 +1350,8 @@
       "name": "Blade Storm",
       "style": "area",
       "description": "The Phantom turns into a whirl of blades. Blows fall faster than the enemy can count them.",
-      "effect": "Blade Storm: {blows} blows of {power%} damage each at random enemies.",
-      "brief": "Whirling blades deal several strong blows to random enemies."
+      "effect": "Blade Storm: {blows} blows of {power%} damage each at random enemies. They cannot be dodged.",
+      "brief": "Whirling blades deal random enemies several strong blows that cannot be dodged."
     },
     "shadow-double": {
       "name": "Shadow Double",

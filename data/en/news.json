@@ -2636,6 +2636,10 @@
     "0.8.41": {
       "title": "Version 0.8.41",
       "body": "- Portraits and faces are sharp and even on every screen: the drawing's pixels no longer stretch unevenly when scaled, so eyes look the way they were drawn. Faces in the Evolution tree are also a little bigger.\n- The System Shop has two new frames (Dragon and Starry, 500 System Points each) and two backgrounds (Aurora and Throne Room, 300 each).\n- Changing your evolution with Sambor at the Hermit's Hut now costs more the further your character has come (its level and class level count). The first change is still free."
+    },
+    "0.8.42": {
+      "title": "Version 0.8.42",
+      "body": "- The Phantom is stronger than the Night Dancer it grows from right from the start of the second stage. The blows of Blade Storm cannot be dodged, and they now hit for 142–175% damage."
     }
   }
 }

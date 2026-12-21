@@ -3627,6 +3627,16 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Widmo mocniejsze od Nocnego Tancerza od początku etapu (#543, 3010 A, 0.8.42, 21.12.2026)
+
+Autor przyjął na stronie ocen 3010 A: Widmo ma wygrywać z Nocnym Tancerzem, z którego wyrasta, już od początku drugiego etapu, a nie dopiero pod jego koniec.
+
+1. **Przyczyna.** Burza ostrzy Widma to pięć ciosów w losowych wrogów, a Nocny Tancerz unika ciosów i każdy unik kontruje Tańcem ostrzy. Na początku etapu umiejętności Widma mają około połowy poziomu, więc przegrywało z tą samą postacią jako Nocny Tancerz: w modelu (`tools/stage-duels.mjs`) wygrywało 29% na 110. poziomie postaci i 44% na 130.
+2. **Zmiana.** Ciosów Burzy ostrzy nie da się uniknąć (`undodgeable` w `data/evolutions.json`, jak przy innych ciosach bez uniku), a ich moc to 142–175% obrażeń (było 151,7–199,9%), żeby Widmo nie odskoczyło od pozostałych form drugiego etapu. Opis umiejętności mówi o tym po polsku i po angielsku.
+3. **Model** (te same postacie jako Widmo i jako Nocny Tancerz): 52% na 88. poziomie postaci, 63% na 95., 67% na 110. i 83% na 130. Władca Cieni dalej wygrywa z Widmem (58–88% na poziomach 175–270).
+4. **Prawdziwe postacie** (Arena w liczbach z propozycją, 21.12.2026): Widmo w parach jak w grze 45,3% (było 42,7%); te same postacie Cienia w formie Widma 45,6%, a w formie Królobójcy 46,7% (było 43,6% i 47,1%). Wieża Solo: Widmo wchodzi tak wysoko jak Królobójca (84 piętra na 110. poziomie postaci, 128 na 150.), Nocny Tancerz 69 i 99.
+5. **Test.** `test/form-ladder.test.js` sprawdza teraz też początek drugiego etapu (95. poziom postaci, około 111. poziomu klasy): każda forma wygrywa tam ze swoją poprzednią formą co najmniej połowę walk.
+
 ## Ostre portrety: piksele rysunku równe na każdym ekranie (#547, 0.8.41, 21.12.2026)
 
 Autor (21.12.2026): „Syn Peruna, Bóg Łowów i Pan Gwiazd mają niedorobione oczy wystarczająco”, „W ogóle twarze, przynajmniej w drzewku ewolucji są rozmazane, taki Demiurg to tragedia” i „rysunki były dobre w większości, praktycznie wszystko to skalowanie, musisz użyć mądrzejszego narzędzia do skalowania chyba”.

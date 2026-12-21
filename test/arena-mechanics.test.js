@@ -112,7 +112,8 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['gods-hurricane', 'dotPower', [0.1676, 0.3338]],
       ['last-harvest', 'power', [7.824, 14.07]],
       ['oak-of-ages', 'root', [0.2061, 0.3187]],
-      ['blade-storm', 'power', [1.517, 1.999]],
+      ['blade-storm', 'power', [1.42, 1.75]],
+      ['blade-storm', 'undodgeable', true],
     ];
     for (const [id, key, value] of numbers) assert.deepEqual(skill(id).params[key], value, `${id} ${key}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);
