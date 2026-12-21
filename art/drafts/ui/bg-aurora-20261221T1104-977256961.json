@@ -1,0 +1,14 @@
+{
+  "id": "bg-aurora",
+  "tool": "pixellab generate-image-v2",
+  "description": "snowy mountain peaks at night under a bright green and violet aurora borealis sweeping across the whole sky, many stars, a frozen lake far below reflecting the aurora, a few dark snowy spruce trees at the left and right edges, open snowy ground in the middle with nothing on it, no people, tall vertical scene, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-szczodre.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

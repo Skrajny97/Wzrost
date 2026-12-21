@@ -1,0 +1,14 @@
+{
+  "id": "bg-throne",
+  "tool": "pixellab generate-image-v2",
+  "description": "the inside of a grand royal throne hall at night: tall golden pillars on both sides, deep red banners with gold trim hanging between them, a tall stained glass window glowing ice-blue and gold high at the back, a red carpet leading to an empty golden throne far at the back, warm candle light, open stone floor in the middle with nothing on it, no people, tall vertical scene, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-izba.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

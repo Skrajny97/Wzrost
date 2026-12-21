@@ -1,0 +1,14 @@
+{
+  "id": "frame-stars",
+  "tool": "pixellab generate-image-v2",
+  "description": "a luxurious ornate portrait frame of deep midnight blue enamel with bright silver and gold filigree, a thin silver crescent moon at the top center holding a large glowing white star gem, small golden stars and faint constellation lines along all four borders, a glowing pale violet star gem set in each of the four corners, the frame fills the whole image edge to edge, a large empty window in the middle for a portrait, seen flat from the front, pixel art user interface, symmetrical",
+  "style": "src/client/art/cosmetics/frame-gold.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11559960953394573
+  },
+  "images": 4
+}

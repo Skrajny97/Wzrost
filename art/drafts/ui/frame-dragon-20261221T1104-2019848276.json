@@ -1,0 +1,14 @@
+{
+  "id": "frame-dragon",
+  "tool": "pixellab generate-image-v2",
+  "description": "a luxurious ornate portrait frame of black obsidian with polished gold edges, a golden dragon with spread wings coiled along the top border with its horned head at the top center and small glowing ember-orange eyes, its long scaled tail winding down both side borders, a deep red ruby set in each of the four corners, a few small orange flames licking the gold, the frame fills the whole image edge to edge, a large empty window in the middle for a portrait, seen flat from the front, pixel art user interface, symmetrical",
+  "style": "src/client/art/cosmetics/frame-gold.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.1155686837832133
+  },
+  "images": 4
+}
