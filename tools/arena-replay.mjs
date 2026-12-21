@@ -522,6 +522,87 @@ for (const variant of VARIANTS) {
   }
 }
 
+// What the forms of fewer than 3 characters are made of beside their rivals
+// (#539, the author, 21.12.2026: „wygrywa z o wiele silniejszymi
+// przeciwnikami”), sealed (tools/seal.mjs): each one's level, HP and Moc
+// (gearPower, the number the game shows), its rivals' in the pairs of the
+// duels, and its score by the rival's Moc. For the Król Nawii also its
+// duels again with its HP as its rival's (its wraiths' HP with it, as a
+// share of its own), without Legion Nawii and without Mgła Nawii, to tell
+// what wins them. The game as it is, not the proposal's.
+if (!PROPOSAL) {
+  const game = VARIANTS[0].content;
+  const rules = engine.arenaRules(game).duel;
+  const middle = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
+  const span = (list) => `${Math.min(...list)}–${Math.max(...list)}`;
+  // arenaDuel with each side's HP times a factor (its summons' with it).
+  const duelOf = (attacker, defender, seed, scaleA = 1, scaleD = 1) => {
+    const tempo = engine.duelTempo(attacker.character.level, defender.character.level, game);
+    const side = (fighter, id, place, scale) => {
+      const unit = engine.duelist({ ...fighter, name: id }, id, place, tempo, game);
+      return scale === 1 ? unit : { ...unit, maxHp: Math.round(unit.maxHp * scale), hp: Math.round(unit.hp * scale) };
+    };
+    const ally = side(attacker, 'a0', 'ally', scaleA);
+    const enemy = side(defender, 'e0', 'enemy', scaleD);
+    const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(`arena:${seed}`), content: game, record: false, maxActions: rules.maxMoves, duel: engine.duelRules(game) });
+    const shares = [engine.judgeShare(fight, [ally]), engine.judgeShare(fight, [enemy])];
+    if (fight.won !== null) return fight.won ? 1 : 0;
+    return Math.abs(shares[0] - shares[1]) <= rules.drawMargin ? 0.5 : shares[0] > shares[1] ? 1 : 0;
+  };
+  const without = (fighter, skillId) => {
+    const skills = { ...fighter.character.skills };
+    delete skills[skillId];
+    return { ...fighter, character: { ...fighter.character, skills } };
+  };
+  const lines = [];
+  for (const key of fewer) {
+    for (const fighter of [...fighters.values()].filter((one) => formKey(one.character) === key)) {
+      const mine = engine.playerCombatant({ ...fighter, name: 'x' }, game);
+      const moc = engine.gearPower(fighter.character, fighter.equipped, game);
+      const pairs = fought.filter((pair) => fighters.get(pair.a) === fighter || fighters.get(pair.d) === fighter);
+      if (!pairs.length) continue;
+      const rivals = pairs.map((pair) => (fighters.get(pair.a) === fighter ? fighters.get(pair.d) : fighters.get(pair.a)));
+      const rivalHp = rivals.map((rival) => engine.playerCombatant({ ...rival, name: 'r' }, game).maxHp);
+      const rivalMoc = rivals.map((rival) => engine.gearPower(rival.character, rival.equipped, game));
+      const { character } = fighter;
+      lines.push(`${nameOf(...key.split('|'))}: poziom ${character.level}, klasa ${character.classLevel}, HP ${mine.maxHp}, Moc ${moc}, punkty ${JSON.stringify(character.points)}, umiejętności ${JSON.stringify(character.skills)}; rywale (${pairs.length} par): poziom ${span(rivals.map((rival) => rival.character.level))}, HP mediana ${middle(rivalHp)} (${span(rivalHp)}), Moc mediana ${middle(rivalMoc)} (${span(rivalMoc)})`);
+      if (character.evolution !== 'navia-king') continue;
+      const runs = { game: [0, 0], sameHp: [0, 0], noLegion: [0, 0], noMist: [0, 0] };
+      const byMoc = new Map();
+      for (const [index, pair] of pairs.entries()) {
+        const first = fighters.get(pair.a) === fighter;
+        const rival = rivals[index];
+        const scale = rivalHp[index] / mine.maxHp;
+        const band = rivalMoc[index] >= moc * 1.3 ? 'Moc rywala ≥1,3×' : rivalMoc[index] >= moc * 1.1 ? 'Moc rywala 1,1–1,3×' : rivalMoc[index] > moc * 0.9 ? 'Moc równa' : 'Moc rywala niższa';
+        for (let seed = 0; seed < 6; seed++) {
+          const tag = `diag:${index}:${seed}`;
+          const play = (me, scaleMe = 1) => {
+            const score = first ? duelOf(me, rival, tag, scaleMe, 1) : 1 - duelOf(rival, me, tag, 1, scaleMe);
+            return score;
+          };
+          const plain = play(fighter);
+          for (const [name, score] of [
+            ['game', plain],
+            ['sameHp', play(fighter, scale)],
+            ['noLegion', play(without(fighter, 'navia-legion'))],
+            ['noMist', play(without(fighter, 'navia-mist'))],
+          ]) {
+            runs[name][0] += score;
+            runs[name][1] += 1;
+          }
+          const cell = byMoc.get(band) ?? [0, 0];
+          cell[0] += plain;
+          cell[1] += 1;
+          byMoc.set(band, cell);
+        }
+      }
+      const rate = ([won, all]) => pct(won, all);
+      lines.push(`  Król Nawii od nowa: jak w grze ${rate(runs.game)}; z HP rywala (upiory też) ${rate(runs.sameHp)}; bez Legionu Nawii ${rate(runs.noLegion)}; bez Mgły Nawii ${rate(runs.noMist)}; według Mocy: ${[...byMoc].map(([band, cell]) => `${band} ${rate(cell)} (${cell[1]})`).join(', ')}`);
+    }
+  }
+  for (const line of sealed('diag', lines.join('\n'))) console.log(line);
+}
+
 // What each class's blow is made of, live and in the model of the same
 // class, path and level (tools/difficulty-sim.mjs's realistic players,
 // GEAR_SETS of them): the weapon's part of the blow base and the main stat's
