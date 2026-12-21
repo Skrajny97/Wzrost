@@ -9,7 +9,7 @@ import { getOnline, getOnlinePlayers } from './online.js';
 import { buyAvatar, cancelAvatar, claimAvatar } from './avatar.js';
 import { openBestiaryChest } from './bestiary.js';
 import { openEncyclopediaChest, readEncyclopedia } from './encyclopedia.js';
-import { decidePointsReset, takeEvolution, testClassLevel, testEvolutions, undoEvolution } from './evolutions.js';
+import { decidePointsReset, evolutionTree, takeEvolution, testClassLevel, testEvolutions, undoEvolution } from './evolutions.js';
 import { authorGiftCodes, createGiftCode, endGiftCode, moveGiftRewards, redeemGiftCode, returnGiftItems } from './gift-codes.js';
 import { getStreak, takeStreak } from './streak.js';
 import { buyCampDecoration, buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
@@ -250,6 +250,7 @@ const routes = [
   ['POST', '/api/skills/raise', raiseSkill],
   ['POST', '/api/evolution', takeEvolution],
   ['GET', '/api/evolution/test', testEvolutions],
+  ['GET', '/api/evolution/tree', evolutionTree],
   ['POST', '/api/evolution/undo', undoEvolution],
   ['POST', '/api/evolution/test-level', testClassLevel],
   ['POST', '/api/evolution/points', decidePointsReset],

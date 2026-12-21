@@ -65,6 +65,36 @@ export async function takeEvolution(context) {
   return json({ evolution: evolutionView(target, content(), character), oblivionScroll: !test, character: characterView(fresh, context.now) });
 }
 
+// GET /api/evolution/tree?class=<id>&look=<appearance>: the Drzewko
+// ewolucji (#540, the author, 21.12.2026: „interaktywne drzewko ewolucji”,
+// „wybrać klasę i zobaczyć każdą z jej kolejnych ewolucji wraz z
+// umiejętnościami i wizerunkiem”): the class's paths, each its first
+// evolution and the forms it grows into, as the Ewolucja tab's cards tell
+// them (in the look's names), each with the class level it comes at. Only
+// the forms the deployment has on. Without a character too: the
+// character's creation shows it.
+export function evolutionTree(context) {
+  requireEvolutions();
+  const asked = new URL(context.request.url).searchParams;
+  const game = content();
+  const classId = asked.get('class') ?? '';
+  if (!Object.hasOwn(game.classesById, classId)) throw new ApiError(400, 'unknown_class', 'Nie ma takiej klasy.');
+  const appearance = asked.get('look') === 'female' ? 'female' : 'male';
+  const levels = game.balance.progression.classEvolutionLevels;
+  const paths = game.evolutions
+    .filter((evolution) => evolution.classId === classId && !evolution.from)
+    .map((root) => {
+      const forms = [];
+      for (let form = root; form; form = game.evolutions.find((next) => next.from === form.id)) forms.push(form);
+      return {
+        id: root.path,
+        name: game.skillsById[root.path]?.name ?? null,
+        forms: forms.map((form) => ({ ...evolutionView(form, game, { appearance }), level: levels[(form.stage ?? 1) - 1] ?? null })),
+      };
+    });
+  return json({ classId, appearance, paths });
+}
+
 // GET /api/evolution/test: every evolution of the class to try, or the
 // next form of the one the character has (test version).
 export async function testEvolutions(context) {

@@ -2,7 +2,9 @@
 // Facebook, TikTok and Wattpad (the author, 18.11.2026: „podepnij
 // facebooka, tiktoka i wattpada do gry, gdzieś w ustawienia albo
 // społeczność obok discorda z przyciskami”), and the players' wiki on Fandom
-// (22.11.2026: „Podepnij Wiki społecznościową jako przycisk pod grę”), and
+// (22.11.2026: „Podepnij Wiki społecznościową jako przycisk pod grę”; out of
+// the data since 0.8.40: „usuń przycisk wiki z ustawień, bo traci
+// zastosowanie”, its mark kept), and
 // the soundtrack on YouTube (22.11.2026: „Podepnij ten film z podpisem
 // soundtrack tam gdzie wszystkie sociale”), in a row named Soundtrack, and in
 // the English game the novel on Royal Road in Wattpad's place (#367,

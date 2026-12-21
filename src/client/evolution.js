@@ -33,10 +33,12 @@ const traitLine = (trait, text = trait.text) => h('p', { class: 'evolution-trait
 // odcieniem skóry i płcią"). In the simplified mode (#299) the card says it
 // short: what the form is good and less good at (the skill cards' green and
 // red triangles), its trait and skills in a sentence each, and the growth
-// and every number under "Szczegóły".
-export function evolutionCard(evolution, { onChoose = null, busy = false } = {}) {
+// and every number under "Szczegóły". `look` ({ classId, appearance,
+// skin }): the figure drawn in it instead of the character's (the Drzewko
+// ewolucji, evolution-tree.js, also before there is a character).
+export function evolutionCard(evolution, { onChoose = null, busy = false, look = null } = {}) {
   const words = texts();
-  const { classId, appearance, skin } = state.character ?? {};
+  const { classId, appearance, skin } = look ?? state.character ?? {};
   const portrait = classId && portraitSprite(classId, appearance, { skin, evolution: evolution.id });
   // A second or third form is taken, not chosen: its button says so.
   const label = evolution.stage > 1 ? words.take : words.choose;

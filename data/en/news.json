@@ -2628,6 +2628,10 @@
     "0.8.39": {
       "title": "Version 0.8.39",
       "body": "- King and Queen of Nav: Legion of Nav raises its wraiths every 10 moves instead of every 8, and they stand for 5 moves instead of 7. Between them the King stands exposed, so he can be beaten in the Arena. The wraiths themselves are as strong as before.\n- Legion of Nav is still stronger than the Lich's Army of the Dead and weaker than the Emperor of Nav's Eternal Legion."
+    },
+    "0.8.40": {
+      "title": "Version 0.8.40",
+      "body": "- Evolution tree: a new button in the Evolution tab and at the top of the character creation screen. Pick a class and a look to see its three paths with every form and the class level it comes at. Tap a form to see its look, trait and skills.\n- First forms have women's names too, e.g. Huntress and Priestess.\n- The Guild Beast has three times as much HP. Beasts already out stay as they were; the stronger ones come from Monday.\n- Settings: the players' wiki button is gone.\n- Conquest: one copy of the territories for each started group of 7 guilds with at least 3 active members (6 so far)."
     }
   }
 }

@@ -45,13 +45,14 @@ const skilled = (level) => Object.fromEntries(['herbalism', 'fishing', 'farming'
 describe('Podbój: the map, the guardians and the defenders', () => {
   // Every started 9 guilds (1427 C) till 0.6.83, every started 5 till
   // 0.8.31 (the author, 9.12.2026: "kopie były częstsze niż jedna na każde
-  // rozpoczęte 9 gildii (może 5-6?)"), every started 6 since (the author,
-  // 19.12.2026: "Zamiast 5 gildii z 3 członkami daj 6").
-  test('one copy of each kind for every started 6 guilds that qualify, at least one', () => {
-    assert.equal(rules.guildsPerCopy, 6);
+  // rozpoczęte 9 gildii (może 5-6?)"), every started 6 till 0.8.40 (the author,
+  // 19.12.2026: "Zamiast 5 gildii z 3 członkami daj 6"), every started 7
+  // since (21.12.2026: "z liczby 6 gildii na 7, bo jest za łatwo").
+  test('one copy of each kind for every started 7 guilds that qualify, at least one', () => {
+    assert.equal(rules.guildsPerCopy, 7);
     assert.deepEqual(
-      [0, 1, 6, 7, 12, 13, 40].map((guilds) => conquestCopies(guilds, content)),
-      [1, 1, 1, 2, 2, 3, 7],
+      [0, 1, 7, 8, 14, 15, 40].map((guilds) => conquestCopies(guilds, content)),
+      [1, 1, 1, 2, 2, 3, 6],
     );
     assert.equal(conquestTerritoryName('mine', 2, content), 'Kopalnia II');
     assert.equal(conquestTerritoryName('obelisk', 1, content), 'Obelisk Systemu I');

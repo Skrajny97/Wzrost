@@ -1168,7 +1168,7 @@ describe('the Osada through the API', () => {
       ['duel', 95],
     ]);
     // The first evolutions keep their one name.
-    assert.equal(character.evolution.current.fromName, 'Gladiator');
+    assert.equal(character.evolution.current.fromName, 'Gladiatorka');
   });
 
   test('closer to the Zaklinaczka, the player keeps one of the affixes she draws', async () => {

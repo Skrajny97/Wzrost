@@ -4427,5 +4427,13 @@
   "tyle odporności celu na magię omijają Twoje czary (Rdzeń)": "this much of the target's magic resistance your spells skip (Core)",
   "Głębokie rany": "Deep wounds",
   "o tyle słabiej leczą się Twoi wrogowie (Rdzeń)": "your foes heal this much less (Core)",
-  "Labirynt zakończony. Nowy o północy.": "Labyrinth finished. A new one opens at midnight."
+  "Labirynt zakończony. Nowy o północy.": "Labyrinth finished. A new one opens at midnight.",
+  "Drzewko ewolucji": "Evolution tree",
+  "Wróć do tworzenia postaci": "Back to character creation",
+  "Nie ma takiej klasy.": "There is no such class.",
+  "Każda klasa ma trzy ścieżki. Na {level}. poziomie klasy wybierasz ewolucję jednej z dwóch ścieżek, które rozwijasz.": "Every class has three paths. At class level {level} you choose the evolution of one of the two paths you develop.",
+  "Potem ewolucja rośnie w kolejne formy: na {levels} poziomie klasy.": "Then the evolution grows into further forms: at class levels {levels}.",
+  "Stuknij formę, żeby zobaczyć jej wizerunek i umiejętności.": "Tap a form to see its look and skills.",
+  "{level}. poz. klasy": "Class lv. {level}",
+  "Twoja forma": "Your form"
 }

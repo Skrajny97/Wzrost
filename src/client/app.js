@@ -32,6 +32,7 @@ import { screenshotPicker } from './screenshot.js';
 import { mountAuthor } from './screens/author.js';
 import { mountEncyclopedia } from './screens/encyclopedia.js';
 import { mountEvolution } from './screens/evolution.js';
+import { mountEvolutionTree } from './screens/evolution-tree.js';
 import { mountCamp } from './screens/camp.js';
 import { mountCharacter } from './screens/character.js';
 import { mountCombat } from './screens/combat.js';
@@ -114,6 +115,7 @@ const ROUTES = [
   { pattern: /^#\/postac\/statystyki$/, nav: 'character', tab: 'stats', mount: mountStats },
   { pattern: /^#\/postac\/umiejetnosci$/, nav: 'character', tab: 'skills', music: 'skills', mount: mountSkills },
   { pattern: /^#\/postac\/ewolucja$/, nav: 'character', tab: 'evolution', music: 'skills', mount: mountEvolution },
+  { pattern: /^#\/postac\/ewolucja\/drzewko$/, nav: 'character', tab: 'evolution', music: 'skills', mount: mountEvolutionTree },
   // The Rdzeń (screens/core.js), its locked words until it opens; from the
   // Labirynt's "Odbierz Artefakty" (940), at its Skrytka.
   { pattern: /^#\/postac\/rdzen(?:\/(?<part>skrytka))?$/, nav: 'character', tab: 'core', mount: mountCore },

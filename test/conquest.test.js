@@ -415,8 +415,8 @@ describe('Podbój on', () => {
   });
 
   // The copies are counted anew every hour on the hour too, not only when a
-  // hold ends, so that more guilds playing, or a new guildsPerCopy (6 since
-  // 0.8.31, 5 before), show on the map within the hour.
+  // hold ends, so that more guilds playing, or a new guildsPerCopy (7 since
+  // 0.8.40, 6 since 0.8.31, 5 before), show on the map within the hour.
   test('the copies counted anew at the top of every hour', async () => {
     clock.now = TUESDAY;
     await gontyna();
