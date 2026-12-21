@@ -174,3 +174,19 @@ const doing = await sql(
   `SELECT a.kind AS kind, COUNT(*) AS n, ROUND(AVG(a.minutes)) AS minutes FROM activities a JOIN characters c ON c.id = a.character_id WHERE ${PLAYER} GROUP BY a.kind ORDER BY n DESC`,
 );
 table(doing, [['kind', 14], ['n', 6], ['minutes', 7]]);
+
+// The gold the active characters hold, by level (#546: the Pustelnik's price
+// of a change of evolution grows with the character): the quartiles of each
+// band of at least 5, rounded to two digits, nothing of any one character.
+console.log('\n== Złoto aktywnych postaci (7 dni) wg poziomu: kwartyle zaokrąglone do dwóch cyfr, tylko przedziały z co najmniej 5 postaciami');
+const golds = await sql(`SELECT ${BAND} AS band, c.gold AS gold FROM characters c WHERE ${PLAYER} AND c.seen_at > ?`, [now - 7 * DAY]);
+const byBand = new Map();
+for (const row of golds) byBand.set(row.band, [...(byBand.get(row.band) ?? []), Number(row.gold) || 0]);
+const twoDigits = (value) => (value ? Number(value.toPrecision(2)) : 0);
+const quartile = (sorted, share) => twoDigits(sorted[Math.min(sorted.length - 1, Math.floor(share * (sorted.length - 1)))]);
+console.log('  poziom     ilu       25%       50%       75%');
+for (const [band, list] of [...byBand].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }))) {
+  if (list.length < 5) continue;
+  const sorted = list.sort((a, b) => a - b);
+  console.log(`  ${String(band).padStart(8)}  ${String(list.length).padStart(4)}  ${[0.25, 0.5, 0.75].map((share) => String(quartile(sorted, share)).padStart(8)).join('  ')}`);
+}
