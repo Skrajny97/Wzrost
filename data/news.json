@@ -3295,6 +3295,11 @@
       "id": "0.8.40",
       "title": "Wersja 0.8.40",
       "body": "- Drzewko ewolucji: nowy przycisk w zakładce Ewolucja i na górze ekranu tworzenia postaci. Wybierasz klasę i wygląd i widzisz trzy ścieżki klasy ze wszystkimi formami i poziomami klasy, na których przychodzą. Stuknij formę, żeby zobaczyć jej wizerunek, cechę i umiejętności.\n- Pierwsze formy mają żeńskie nazwy, np. Inkwizytorka, Strażniczka i Łowczyni.\n- Bestia Gildii ma trzy razy więcej HP. Bestie, które już stoją, zostają takie, jakie były, a silniejsze przyjdą od poniedziałku.\n- Ustawienia: bez przycisku wiki graczy.\n- Podbój: jedna kopia terytoriów na każde rozpoczęte 7 gildii z co najmniej 3 aktywnymi członkami (dotąd 6)."
+    },
+    {
+      "id": "0.8.41",
+      "title": "Wersja 0.8.41",
+      "body": "- Portrety i twarze postaci są ostre i równe na każdym ekranie: piksele rysunku nie rozjeżdżają się już przy skalowaniu, więc oczy wyglądają tak, jak zostały narysowane. W Drzewku ewolucji twarze są też trochę większe.\n- W Sklepie Systemu są dwie nowe ramki (Smocza i Gwiezdna, po 500 Punktów Systemu) i dwa tła (Zorza i Sala tronowa, po 300).\n- Zmiana ewolucji u Pustelnika Sambora kosztuje teraz tym więcej, im dalej zaszła postać (liczy się poziom postaci i poziom klasy). Pierwsza zmiana dalej jest za darmo."
     }
   ]
 }
