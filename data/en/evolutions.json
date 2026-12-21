@@ -3,6 +3,7 @@
   "evolutions": {
     "barbarian": {
       "name": "Barbarian",
+      "nameFemale": "Barbarian",
       "strong": "Deals huge damage to a single enemy.",
       "weak": "Does worse against many enemies at once.",
       "trait": {
@@ -13,6 +14,7 @@
     },
     "gladiator": {
       "name": "Gladiator",
+      "nameFemale": "Gladiator",
       "strong": "Does best when there are many enemies.",
       "weak": "Does worse against one strong enemy.",
       "trait": {
@@ -23,6 +25,7 @@
     },
     "guardian": {
       "name": "Guardian",
+      "nameFemale": "Guardian",
       "strong": "Protects the party: draws the blows and can take a lot.",
       "weak": "Deals less damage.",
       "trait": {
@@ -33,6 +36,7 @@
     },
     "sniper": {
       "name": "Sniper",
+      "nameFemale": "Sniper",
       "strong": "Starts a fight strongly and does best against one enemy.",
       "weak": "Does worse against many enemies at once.",
       "trait": {
@@ -43,6 +47,7 @@
     },
     "storm-archer": {
       "name": "Storm Archer",
+      "nameFemale": "Storm Archer",
       "strong": "Does best when there are many enemies.",
       "weak": "Does worse against one strong enemy.",
       "trait": {
@@ -53,6 +58,7 @@
     },
     "hunter": {
       "name": "Hunter",
+      "nameFemale": "Huntress",
       "strong": "Stops a dangerous enemy and hunts beasts and birds well.",
       "weak": "Deals less damage.",
       "trait": {
@@ -63,6 +69,7 @@
     },
     "elementalist": {
       "name": "Elementalist",
+      "nameFemale": "Elementalist",
       "strong": "Deals heavy damage, even to many enemies at once.",
       "weak": "Has weaker defences.",
       "trait": {
@@ -83,6 +90,7 @@
     },
     "arcanist": {
       "name": "Arcanist",
+      "nameFemale": "Arcanist",
       "strong": "Can take a lot: a mana shield and an elemental catch the blows.",
       "weak": "Does worse against many enemies at once.",
       "trait": {
@@ -93,6 +101,7 @@
     },
     "healer": {
       "name": "Healer",
+      "nameFemale": "Healer",
       "strong": "Heals the whole party and once a fight raises a fallen ally.",
       "weak": "Does worse in long fights.",
       "trait": {
@@ -103,6 +112,7 @@
     },
     "inquisitor": {
       "name": "Inquisitor",
+      "nameFemale": "Inquisitor",
       "strong": "Does best against many enemies, especially spirits.",
       "weak": "Does not heal or strengthen the party.",
       "trait": {
@@ -113,6 +123,7 @@
     },
     "priest": {
       "name": "Priest",
+      "nameFemale": "Priestess",
       "strong": "Strengthens the party from the start and heals it with song.",
       "weak": "Deals less damage.",
       "trait": {
@@ -123,6 +134,7 @@
     },
     "assassin": {
       "name": "Assassin",
+      "nameFemale": "Assassin",
       "strong": "Quickly finishes off a single enemy, even one at the back.",
       "weak": "Does worse against many enemies at once.",
       "trait": {
@@ -133,6 +145,7 @@
     },
     "poisoner": {
       "name": "Poisoner",
+      "nameFemale": "Poisoner",
       "strong": "Slowly kills even strong enemies with poison.",
       "weak": "Does worse in short fights.",
       "trait": {
@@ -143,6 +156,7 @@
     },
     "night-dancer": {
       "name": "Night Dancer",
+      "nameFemale": "Night Dancer",
       "strong": "Slips past blows and can counter quickly.",
       "weak": "Does worse against magic, which cannot be dodged.",
       "trait": {

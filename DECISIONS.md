@@ -3639,6 +3639,30 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Drzewko ewolucji (#540, 3012 A, 0.8.40, 21.12.2026)
+
+Autor (21.12.2026): „Przygotuj interaktywne drzewko ewolucji jako przycisk w zakładce ewolucja. Niech otwiera osobną stronę na której będzie można wybrać klasę i zobaczyć każdą z jej kolejnych ewolucji wraz z umiejętnościami i wizerunkiem. Niech to będzie opcjonalne i również dostępne przy tworzeniu postaci jako przycisk na górze czy coś w tym stylu.” Makiety przyjęte na stronie ocen (3012).
+
+1. **Gdzie.** Przycisk „Drzewko ewolucji” pod nagłówkiem zakładki Ewolucja, w każdym jej stanie (przed pierwszą ewolucją, przy wyborze, przy czekaniu na kolejną formę), i na górze ekranu Nowa postać, gdy ewolucje są w grze. W grze to strona `#/postac/ewolucja/drzewko` z przyciskiem powrotu do Ewolucji. Przy tworzeniu postaci drzewko zastępuje formularz, a „Wróć do tworzenia postaci” przywraca go z wyborami.
+2. **Co pokazuje.** Wybór klasy (kafelki jak przy tworzeniu) i wyglądu, a pod nimi trzy ścieżki klasy (od umiejętności, którą otwiera pierwsza ewolucja), w każdej formy od pierwszej do ostatniej, jaką gra ma włączoną, z poziomem klasy z `classEvolutionLevels`. Stuknięta forma pokazuje kartę jak w zakładce Ewolucja (wizerunek, opis, przyrost, cecha, umiejętności na maks. poziomie): na wąskiej stronie w okienku, a od 900 px szerokości strony obok drzewka. Forma postaci ma napis „Twoja forma”, a formy, które ma za sobą, złoty pierścień. Na starcie klasa i wygląd postaci, a przy tworzeniu te wybrane w formularzu. Drzewko jest tylko do oglądania.
+3. **Dane:** `GET /api/evolution/tree?class=<klasa>&look=<female|male>` (sama treść gry, bez logowania). Kod: `src/client/evolution-tree.js`, `src/client/screens/evolution-tree.js`, `evolutionTree` w `src/server/evolutions.js`, style `.evo-tree*` w `src/client/styles.css`.
+4. **Żeńskie nazwy pierwszych form.** Pierwsze formy nie miały `nameFemale`, więc kobiety widziały przy nich męskie nazwy. Teraz: Barbarzynka, Gladiatorka, Strażniczka, Snajperka, Strzelczyni Burzy, Łowczyni, Elementalistka, Arkanistka, Uzdrowicielka, Inkwizytorka, Kapłanka, Skrytobójczyni, Trucicielka i Nocna Tancerka; po angielsku Huntress i Priestess, reszta jak męskie. Władca Lodu zostaje (autor wybrał go jako neutralnego).
+
+## Bestia Gildii trzy razy silniejsza (#541, 0.8.40, 21.12.2026)
+
+Autor (21.12.2026): „Bestia w Gildii musi być średnio około pewnie ze 3 razy silniejsza. Aktualnie padła w jeden dzień w mojej gildii.”
+
+1. **Zmiana** (`beast.memberAttacks` w `data/guilds.json`): 48 → 144. HP Bestii to członkowie × memberAttacks × typowe obrażenia ataku na jej poziomie (razy premie klasy dnia i podcięć), więc każda Bestia ma trzy razy więcej HP. Tyle samo więcej dokłada członek, który dołączy, gdy Bestia już stoi.
+2. **Od kiedy.** HP zapisuje się, gdy Bestia przychodzi, więc Bestie, które już stoją w tym tygodniu, zostają przy swoim. Trzy razy silniejsze przychodzą od poniedziałku 28.12.2026.
+3. **Bez zmian:** strażnicy Wyprawy Gildii i Podboju (własne `attacks`), skrzynie (progi 25, 50 i 75% paska oraz upadek) i Sława za każdy 1% paska.
+
+## Bez wiki w Ustawieniach i Podbój: kopia na każde rozpoczęte 7 gildii (0.8.40, 21.12.2026)
+
+Autor (21.12.2026): „usuń przycisk wiki z ustawień, bo traci zastosowanie oraz zmień w Podbojach ilość kopii terytoriów w zależności od ilości gildii z 3 aktywnymi członkami z liczby 6 gildii na 7, bo jest za łatwo”.
+
+1. **Wiki.** Wiersza z wiki graczy nie ma już w `community.social.places` (`data/community.json` i angielskie słowa), więc nie ma go w Ustawieniach w obu językach. Znak Fandomu w `src/client/social.js` i jego miejsce w schemacie zostają, gdyby wiki miało wrócić.
+2. **Podbój.** `conquest.guildsPerCopy` 6 → 7 i opis zasad w podsumowaniu Podboju po polsku i angielsku. Liczą się dalej gildie z co najmniej 3 członkami aktywnymi w ostatnich 7 dniach. Kopie przeliczają się o pełnej godzinie: wolne kopie ponad nową liczbę znikają z mapy, a zajęta zostaje do końca władania, jak w 0.8.31.
+
 ## Król Nawii: Legion Nawii co 10 ruchów, upiory stoją 5 (#539, 0.8.39, 21.12.2026)
 
 Autor (21.12.2026): „Król Nawii jest dalej zdecydowanie za mocny, na Arenie wygrywa z o wiele silniejszymi przeciwnikami”.

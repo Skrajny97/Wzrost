@@ -1,5 +1,6 @@
 // Creating the character: a look, one of five classes and a name, and
-// whether the narrator who comes next reads aloud. Each class tells how many
+// whether the narrator who comes next reads aloud. At the top the way to
+// the Drzewko ewolucji (#540). Each class tells how many
 // characters of it the game has, so a player sees which class is rare.
 
 import { portraitSprite } from '../art.js';
@@ -7,8 +8,9 @@ import { classArt } from '../class-art.js';
 import { $, fill, h, icon } from '../dom.js';
 import { countOf } from '../format.js';
 import { t } from '../i18n.js';
+import { renderEvolutionTree } from '../evolution-tree.js';
 import { CLASS_ICONS } from '../icons.js';
-import { call, state } from '../state.js';
+import { call, state, unlockInfo } from '../state.js';
 import { skinSwatches, systemPanel, toast, voiceSwitch } from '../ui.js';
 
 const POSITION_NAMES = { front: 'przód', middle: 'środek', back: 'tył' };
@@ -212,6 +214,42 @@ export function renderCreate(container, onCreated, counts = null) {
     }
   });
 
+  // The Drzewko ewolucji (#540, the author: „również dostępne przy
+  // tworzeniu postaci jako przycisk na górze”), where the deployment has
+  // the evolutions: it takes the screen, the class and look chosen so far
+  // first, and "Wróć do tworzenia postaci" brings the form back as it was.
+  const tree =
+    unlockInfo('evolution') &&
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'button evo-tree-open evo-tree-open--create',
+        onClick: () => {
+          const kept = [...container.childNodes];
+          const back = h(
+            'button',
+            {
+              type: 'button',
+              class: 'button button--system back-button',
+              onClick: () => {
+                fill(container, ...kept);
+                tree.focus({ preventScroll: true });
+                tree.scrollIntoView({ block: 'center' });
+              },
+            },
+            icon('back', { size: 20 }),
+            t('Wróć do tworzenia postaci'),
+          );
+          renderEvolutionTree(container, { classId: selected, appearance: look, skin, back });
+          window.scrollTo(0, 0);
+          $('.page-title', container)?.focus({ preventScroll: true });
+        },
+      },
+      icon('evolution', { size: 18 }),
+      t('Drzewko ewolucji'),
+    );
+
   fill(container,
     h(
       'header',
@@ -219,6 +257,7 @@ export function renderCreate(container, onCreated, counts = null) {
       h('h1', { class: 'hero-title', tabindex: '-1', text: t('Nowa postać') }),
       h('p', { class: 'hero-tagline', text: t('Skraj Puszczy. Tu wszystko się zaczyna.') }),
     ),
+    tree,
     systemPanel(t('Wykryto nową istotę na skraju puszczy. Wybierz wygląd, ścieżkę klasy i podaj imię.')),
     form,
   );

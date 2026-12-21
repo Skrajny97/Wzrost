@@ -22,7 +22,6 @@ const LINKS = {
   tiktok: 'https://www.tiktok.com/@insight_rpg',
   wattpad: 'https://www.wattpad.com/story/419946881',
   royalroad: 'https://www.royalroad.com/fiction/206078/insight',
-  wiki: 'https://insightrpg.fandom.com/pl/wiki/Klasy_i_Ewolucje',
   youtube: 'https://youtu.be/MbobgkyTIBw',
 };
 
@@ -34,10 +33,10 @@ test("the links are the author's, and each place takes only its own", () => {
     data.community.social.places.find((place) => place.id === id).url = url;
     return validateData(data);
   };
-  for (const [id, url] of [['facebook', ''], ['facebook', 'https://facebook.com/insightrpg'], ['tiktok', 'https://tiktok.com/@insight_rpg'], ['wattpad', 'https://wattpad.com/user/InsightRPG'], ['royalroad', ''], ['royalroad', 'https://royalroad.com/fiction/206078/insight'], ['wiki', 'https://insightrpg.fandom.com/pl/wiki/Insight_RPG_Wiki'], ['youtube', 'https://www.youtube.com/watch?v=MbobgkyTIBw']]) {
+  for (const [id, url] of [['facebook', ''], ['facebook', 'https://facebook.com/insightrpg'], ['tiktok', 'https://tiktok.com/@insight_rpg'], ['wattpad', 'https://wattpad.com/user/InsightRPG'], ['royalroad', ''], ['royalroad', 'https://royalroad.com/fiction/206078/insight'], ['youtube', 'https://www.youtube.com/watch?v=MbobgkyTIBw']]) {
     assert.deepEqual(errors(id, url), [], `${id} ${url}`);
   }
-  for (const [id, url] of [['facebook', 'http://www.facebook.com/share/1AQJtnqMi2/'], ['facebook', 'https://www.tiktok.com/@insight_rpg'], ['tiktok', 'https://example.com/@insight_rpg'], ['wattpad', 'wattpad.com/story/419946881'], ['wattpad', 'https://www.royalroad.com/fiction/206078/insight'], ['royalroad', 'http://www.royalroad.com/fiction/206078/insight'], ['royalroad', 'https://www.wattpad.com/story/419946881'], ['wiki', 'https://www.wattpad.com/story/419946881'], ['wiki', 'https://insightrpg.wikia.example.com/pl/'], ['youtube', 'https://insightrpg.fandom.com/pl/wiki/Klasy_i_Ewolucje']]) {
+  for (const [id, url] of [['facebook', 'http://www.facebook.com/share/1AQJtnqMi2/'], ['facebook', 'https://www.tiktok.com/@insight_rpg'], ['tiktok', 'https://example.com/@insight_rpg'], ['wattpad', 'wattpad.com/story/419946881'], ['wattpad', 'https://www.royalroad.com/fiction/206078/insight'], ['royalroad', 'http://www.royalroad.com/fiction/206078/insight'], ['royalroad', 'https://www.wattpad.com/story/419946881'], ['youtube', 'https://insightrpg.fandom.com/pl/wiki/Klasy_i_Ewolucje']]) {
     assert.match(errors(id, url)[0] ?? '', /^community\.json\/social\/places\/\d+\/url: must match pattern/, `${id} ${url}`);
   }
   // A place shows in one game at most: Polish or English.
@@ -57,7 +56,6 @@ test("the page gets the links and the buttons' words in its language", () => {
       ['facebook', LINKS.facebook, 'Odwiedź nas na Facebooku'],
       ['tiktok', LINKS.tiktok, 'Obserwuj nas na TikToku'],
       ['wattpad', LINKS.wattpad, 'Czytaj powieść ze świata gry'],
-      ['wiki', LINKS.wiki, 'Zajrzyj do wiki tworzonej przez graczy'],
       ['youtube', LINKS.youtube, 'Posłuchaj muzyki z gry'],
     ],
   );
@@ -67,7 +65,6 @@ test("the page gets the links and the buttons' words in its language", () => {
       ['facebook', LINKS.facebook, 'Visit us on Facebook'],
       ['tiktok', LINKS.tiktok, 'Follow us on TikTok'],
       ['royalroad', LINKS.royalroad, 'Read the novel on Royal Road'],
-      ['wiki', LINKS.wiki, "Browse the players' wiki (in Polish)"],
       ['youtube', LINKS.youtube, "Listen to the game's music"],
     ],
   );
@@ -119,11 +116,11 @@ test('a row for each place with a link, below Discord, opening it in a new card'
   const rows = socialRows();
   assert.deepEqual(
     rows.map((row) => row.className),
-    ['status-row status-row--social status-row--facebook', 'status-row status-row--social status-row--tiktok', 'status-row status-row--social status-row--wattpad', 'status-row status-row--social status-row--wiki', 'status-row status-row--social status-row--youtube'],
+    ['status-row status-row--social status-row--facebook', 'status-row status-row--social status-row--tiktok', 'status-row status-row--social status-row--wattpad', 'status-row status-row--social status-row--youtube'],
   );
   assert.deepEqual(
     rows.map((row) => row.find((node) => node.tagName === 'DT')[0].textContent),
-    ['Facebook', 'TikTok', 'Wattpad', 'Wiki', 'Soundtrack'],
+    ['Facebook', 'TikTok', 'Wattpad', 'Soundtrack'],
   );
   for (const [row, place] of rows.map((row, index) => [row, community.social.places[index]])) {
     const [link] = row.find((node) => node.tagName === 'A');
@@ -134,13 +131,13 @@ test('a row for each place with a link, below Discord, opening it in a new card'
   }
   // The marks in their brands' colours: Facebook's white f in its blue
   // circle, TikTok's white note on black, Wattpad's white W on its orange,
-  // Fandom's white mark on its pink for the wiki, YouTube's white on its red.
+  // YouTube's white on its red. The players' wiki is gone since 0.8.40 (the
+  // author, 21.12.2026: "usuń przycisk wiki z ustawień, bo traci zastosowanie").
   const colours = rows.map((row) => row.find((node) => ['CIRCLE', 'RECT', 'PATH'].includes(node.tagName)).map((node) => [node.tagName, node.getAttribute('fill')]));
   assert.deepEqual(colours, [
     [['CIRCLE', '#ffffff'], ['PATH', '#0866FF']],
     [['RECT', '#000000'], ['PATH', '#ffffff']],
     [['RECT', '#FF500A'], ['PATH', '#ffffff']],
-    [['RECT', '#FA005A'], ['PATH', '#ffffff']],
     [['RECT', '#FF0000'], ['PATH', '#ffffff']],
   ]);
 
@@ -148,7 +145,7 @@ test('a row for each place with a link, below Discord, opening it in a new card'
   state.content = { community: { ...community, social: { places: community.social.places.map((place) => (place.id === 'tiktok' ? { ...place, url: '' } : place)) } } };
   assert.deepEqual(
     socialRows().map((row) => row.find((node) => node.tagName === 'DT')[0].textContent),
-    ['Facebook', 'Wattpad', 'Wiki', 'Soundtrack'],
+    ['Facebook', 'Wattpad', 'Soundtrack'],
   );
 
   // The English game: Royal Road's row in Wattpad's place, its open book
@@ -158,7 +155,7 @@ test('a row for each place with a link, below Discord, opening it in a new card'
   const englishRows = socialRows();
   assert.deepEqual(
     englishRows.map((row) => row.find((node) => node.tagName === 'DT')[0].textContent),
-    ['Facebook', 'TikTok', 'Royal Road', 'Wiki', 'Soundtrack'],
+    ['Facebook', 'TikTok', 'Royal Road', 'Soundtrack'],
   );
   const [royalRoad] = englishRows[2].find((node) => node.tagName === 'A');
   assert.equal(englishRows[2].className, 'status-row status-row--social status-row--royalroad');

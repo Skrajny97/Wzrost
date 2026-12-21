@@ -7,10 +7,11 @@
 // the points are spent, the card of the one form the evolution grows into,
 // to take; after it, that form's card; at 200 the same for the third form,
 // where the deployment has it. The choice and the ceremony are in
-// evolution.js.
+// evolution.js. Under the heading, always, the way to the Drzewko ewolucji
+// (#540, evolution-tree.js).
 
 import { placeArt } from '../art.js';
-import { fill, h } from '../dom.js';
+import { fill, h, icon } from '../dom.js';
 import { chooseEvolution, evolutionCard } from '../evolution.js';
 import { t } from '../i18n.js';
 import { buildLocked, isUnlocked, state, unlockInfo } from '../state.js';
@@ -32,10 +33,14 @@ export function mountEvolution(container) {
       fill(container, heading, systemPanel(t('Ewolucja klasy: wkrótce.')));
       return;
     }
+    // The Drzewko ewolucji (#540): every form of every class, open before
+    // the tab is too.
+    const tree = h('a', { class: 'button evo-tree-open', href: '#/postac/ewolucja/drzewko' }, icon('evolution', { size: 18 }), t('Drzewko ewolucji'));
     if (!isUnlocked('evolution')) {
       fill(
         container,
         heading,
+        tree,
         systemPanel(t('Dostęp zablokowany. {name}: od poziomu klasy {level}. Twój poziom klasy: {own}.', { name: unlock.name, level: unlock.classLevel, own: character.classLevel })),
       );
       return;
@@ -53,6 +58,7 @@ export function mountEvolution(container) {
       fill(
         container,
         heading,
+        tree,
         base,
         busy && systemPanel(busyText),
         systemPanel(said.replace('{level}', String(nextLevel))),
@@ -69,6 +75,7 @@ export function mountEvolution(container) {
       fill(
         container,
         heading,
+        tree,
         base,
         points && h('div', { class: 'evolution-spend' }, systemPanel(waiting ? words.nextNotReady : words.spend), toSkills),
         nextLevel && !waiting && systemPanel(words.nextWaiting.replace('{level}', String(nextLevel))),
@@ -78,7 +85,7 @@ export function mountEvolution(container) {
     }
     if (choices.length === 0) {
       // The paths are not ready yet: the second one, or the points.
-      fill(container, heading, systemPanel(words.notReady), toSkills);
+      fill(container, heading, tree, systemPanel(words.notReady), toSkills);
       return;
     }
     // The author's words, with "mogła" for a woman.
@@ -90,6 +97,7 @@ export function mountEvolution(container) {
     fill(
       container,
       heading,
+      tree,
       busy && systemPanel(busyText),
       intro,
       choices.map((choice) => evolutionCard(choice, { busy, onChoose: (button, chosen) => chooseEvolution(button, chosen) })),

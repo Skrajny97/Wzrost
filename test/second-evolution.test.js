@@ -181,10 +181,12 @@ describe('the second evolution in the engine', () => {
     assert.equal(classNameOf(female, content), 'Berserkerka');
     assert.equal(classNameOf({ ...female, appearance: 'male' }, content), 'Berserker');
     assert.equal(classNameOf({ ...female, evolution: 'bastion' }, content), 'Bastion');
-    assert.equal(classNameOf({ ...female, evolution: 'barbarian' }, content), 'Barbarzyńca');
+    // The first forms have their women's names too (#540, 21.12.2026).
+    assert.equal(classNameOf({ ...female, evolution: 'barbarian' }, content), 'Barbarzynka');
+    assert.equal(classNameOf({ ...female, evolution: 'barbarian', appearance: 'male' }, content), 'Barbarzyńca');
     assert.equal(skillsView(female, content).pools[0].options[0].path, 'Berserkerka');
     assert.equal(evolutionView(content.evolutionsById.necromancer, content, { appearance: 'female' }).name, 'Nekromantka');
-    assert.equal(evolutionView(content.evolutionsById.necromancer, content, { appearance: 'female' }).fromName, 'Truciciel');
+    assert.equal(evolutionView(content.evolutionsById.necromancer, content, { appearance: 'female' }).fromName, 'Trucicielka');
   });
 
   test('the panel shows the one form to take at 100 once the points are spent, and when it comes', () => {

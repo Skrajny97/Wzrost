@@ -31,7 +31,7 @@ describe('the looks of evolution in the engine', () => {
     // the class level each evolution came at.
     assert.deepEqual(formLooksView(warrior('ravager'), content), [
       { id: 'warrior', name: 'Wojownik', level: null },
-      { id: 'barbarian', name: 'Barbarzyńca', level: 50 },
+      { id: 'barbarian', name: 'Barbarzynka', level: 50 },
       { id: 'berserker', name: 'Berserkerka', level: 100 },
       { id: 'horde-slayer', name: 'Pogromczyni Hord', level: 200 },
       { id: 'ravager', name: 'Burzycielka', level: 300 },
@@ -135,7 +135,7 @@ describe('the looks of evolution through the API', () => {
     const character = await own('pogromczyni');
     assert.deepEqual(character.formLooks, [
       { id: 'warrior', name: 'Wojownik', level: null },
-      { id: 'barbarian', name: 'Barbarzyńca', level: 50 },
+      { id: 'barbarian', name: 'Barbarzynka', level: 50 },
       { id: 'berserker', name: 'Berserkerka', level: 100 },
       { id: 'horde-slayer', name: 'Pogromczyni Hord', level: 200 },
     ]);
