@@ -7,6 +7,17 @@
  ],
  "variants": [
   {
+   "label": "bez zmian (sprawdzenie)",
+   "forms": [
+    "saint",
+    "prophet",
+    "demon-slayer",
+    "arena-legend",
+    "bow-master",
+    "wild-lord"
+   ]
+  },
+  {
    "label": "Święty: w pojedynkę +90% (było 125%)",
    "edits": [
     {

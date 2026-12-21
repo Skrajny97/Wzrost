@@ -191,7 +191,8 @@ for (const [index, climber] of climbers.entries()) {
   group.own.set(ownPath, (group.own.get(ownPath) ?? 0) + 1);
   const results = new Map();
   for (const form of formsAt(classId, stage)) {
-    const made = inForm(climber, form);
+    // A copy for each climb, as the game loads the character anew.
+    const made = inForm(structuredClone(climber), form);
     results.set(form.id, climb(made, `t${index}`, level, content));
   }
   const ownFloor = results.get(evolution);
@@ -258,7 +259,8 @@ if (existsSync(SWEEP)) {
   console.log(`\n== Warianty (tools/tower-sweep.json): środkowe piętro ponad piętrem poziomu klasy, w nawiasie zmiana; środek etapu z wariantem`);
   for (const variant of sweep.variants ?? []) {
     const data = loadData();
-    const changed = new Set();
+    // `forms`: climbed again without a change, to check the sweep itself.
+    const changed = new Set(variant.forms ?? []);
     for (const edit of variant.edits ?? []) {
       if (edit.skill) {
         data.evolutions.skills = data.evolutions.skills.map((skill) => (skill.id === edit.skill ? scaleOf(skill, edit.factor) : skill));
@@ -287,7 +289,7 @@ if (existsSync(SWEEP)) {
       for (const [index, climber] of climbers.entries()) {
         const { evolution, classLevel, level } = climber.character;
         if (climber.character.classId !== classId || stageOf(evolution) !== stage) continue;
-        const made = inForm(climber, content.evolutionsById[formId]);
+        const made = inForm(structuredClone(climber), content.evolutionsById[formId]);
         list.push(climb(made, `t${index}`, level, tuned) - (classLevel - (content.towers.firstFloorLevel - 1)));
       }
       above.set(formId, middle(list));
