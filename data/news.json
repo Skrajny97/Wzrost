@@ -3334,7 +3334,7 @@
     {
       "id": "0.8.48",
       "title": "Wersja 0.8.48",
-      "body": "- Naprawione „Łupy” przed eksploracją: okienko bywało puste, gdy brało się mikstury. Teraz prognoza liczy je tak samo jak zagrożenie.\n- Ogłoszenie Gildii może mieć do 5000 znaków i zachowuje linijki oraz odstępy. Długie rozwiniesz przyciskiem „Pokaż całość”.\n- Na wąskich telefonach nazwy kwadratów przed eksploracją mieszczą się w ramkach."
+      "body": "- Naprawione „Łupy” przed eksploracją: okienko bywało puste, gdy brało się mikstury. Teraz prognoza liczy je tak samo jak zagrożenie.\n- Ogłoszenie Gildii może mieć do 5000 znaków i zachowuje linijki oraz odstępy. Długie rozwiniesz przyciskiem „Pokaż całość”.\n- Na wąskich telefonach nazwy kwadratów przed eksploracją mieszczą się w ramkach.\n- 23 umiejętności drugich form mają własne dźwięki, a cztery inne lepiej słychać na telefonie."
     }
   ]
 }
