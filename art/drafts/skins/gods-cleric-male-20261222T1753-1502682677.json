@@ -1,0 +1,23 @@
+{
+  "id": "gods-cleric-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man cleric in the vestments of the generous sun god of the old Slavs, tall adult hero with realistic proportions and a small head, calm and kind, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure and everything he holds well inside the image, empty space above the head and below the feet, a big plain smooth round golden sun disc standing upright behind his head like a crown, with a rim of small pieces of amber, a long open robe of bright saffron orange cloth fading to deep red at the bottom, with broad golden collar and golden edges, a heavy golden round breast plate, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, golden-brown boots, one arm holding a big sheaf of ripe golden wheat tied with a red ribbon, the other hand holding a long golden sceptre topped with a plain smooth golden disc that shines with warm light, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-paladin-male.png",
+      "usage": "the same body proportions, height, small head size, crisp shading and pixel art style as this character, not his blue armour, hammer or shield"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-male.png",
+      "usage": "the same face and hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0805364699628618
+  },
+  "images": 4
+}
