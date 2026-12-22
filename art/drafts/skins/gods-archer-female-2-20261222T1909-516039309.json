@@ -1,0 +1,23 @@
+{
+  "id": "gods-archer-female-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman archer in the garb of the wild huntress goddess of the old Slavs, tall slender adult heroine with realistic proportions and a small head, a beautiful woman's face with soft feminine features, fair light skin, rosy cheeks and big clear eyes, narrow shoulders, a slim waist and a womanly figure, one very long thick light brown braid falling over the front of the shoulder down to the waist, standing in the middle of the image, small full body figure from the top of the head to the feet, about ten empty pixels above the antlers and ten below the feet, a light mantle of golden tawny lynx fur with dark spots over one shoulder and hanging behind her, tall spikes of bright yellow mullein flowers with a few green leaves behind the other shoulder, a thin golden circlet with two small slender golden antlers in her hair, a tight fitted light golden brown leather bodice with golden edges, under it a white linen tunic dress whose wide skirt hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a narrow belt with a round carved oak buckle holding a large piece of honey amber, slim fawn trousers, tall soft leather boots trimmed with lynx fur, one hand holding a big longbow of pale living wood that blooms with small yellow flowers along its limbs, a quiver of golden-feathered arrows at the hip, epic, noble and graceful, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-steppe-female.png",
+      "usage": "this same woman: her face, fair skin, light brown braid, slim womanly build, height, small size in the image and pixel art style, not her red kaftan, cap or bow"
+    },
+    {
+      "path": "art/references/skins/gods-archer-male.png",
+      "usage": "only the idea and the colours of the outfit: spotted golden lynx fur, golden circlet with small antlers, yellow mullein flowers, light brown leather, white tunic with the red embroidered hem, blooming bow; not his broad body, his face or his size"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0804563164975908
+  },
+  "images": 4
+}
