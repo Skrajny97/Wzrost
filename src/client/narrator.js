@@ -716,7 +716,10 @@ const BEATS = {
   // the Wymiana.
   'guild-requests': { place: mark('guild-requests'), whole: true, when: guildTab('requests') },
   'guild-exchange': { place: mark('guild-exchange'), whole: true, when: guildTab('exchange') },
-  'guild-expedition': { place: mark('guild-expedition-route'), when: guildTab('expedition') },
+  'guild-expedition': { place: mark('guild-expedition-route'), when: (hash, read) => !state.content.guildGate && guildTab('expedition')(hash, read) },
+  // The same place in a week of the Brama's bosses (guild-gate.js): the
+  // days' tiles, whose words are the author's (3057, 22.12.2026).
+  'guild-gate': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => Boolean(state.content.guildGate) && guildTab('expedition')(hash, read) },
   // The Warownia (647), on the first visit of the camp once it stands.
   'fortress-welcome': { when: (hash, read) => hash === '#/oboz' && Boolean(state.character.camp?.cornerstone?.fortress?.stands) && quietDue(read) },
   // The places of 6.11.2026, each a part of its own. The Drużyna: the

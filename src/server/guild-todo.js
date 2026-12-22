@@ -6,7 +6,8 @@
 // taking, so none waits to be taken); an attack on the Bestia Gildii left
 // today while it lives, or its chest to open; an attack left today on the
 // Wyprawa's guardian barring the way, for one who added minutes this week,
-// or a guardian's chest to open;
+// or a guardian's chest to open, and in a week of the Brama's bosses
+// (guild-gate.js) an attack left while one of them stands, or a chest;
 // a gift to its request not thanked for yet, and a request of another
 // member it may give to and has not seen (the author, 22.12.2026: „Prośby od
 // Gildii powinny wywoływać powiadomienie u innych graczy”; `asked` of
@@ -74,7 +75,10 @@ export async function getGuildTodo(context) {
       // A chest to open: the trials themselves run without taking (617).
       trials: ready(trials.bar) || ready(trials.previous) || trials.elsewhere.some(ready),
       beast: Boolean(beast.beast && !beast.beast.fallen && canAttack(beast.attacks)) || beast.chests.length > 0,
-      expedition: Boolean(expedition.expedition?.barred && expedition.contributor && canAttack(expedition.attacks)) || expedition.chests.length > 0,
+      expedition:
+        Boolean(expedition.expedition?.barred && expedition.contributor && canAttack(expedition.attacks)) ||
+        Boolean(expedition.gate?.bosses.some((boss) => boss.standing) && canAttack(expedition.attacks)) ||
+        expedition.chests.length > 0,
       requests: Boolean(requests.mine?.gifts.some((gift) => !gift.thanked)),
       chest,
       guild: help > 0,

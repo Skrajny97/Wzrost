@@ -167,6 +167,26 @@ test("the Gildia's tabs come on a member's first look at its page, then each tab
   assert.equal(lights().length, 0);
 });
 
+// The author's words for the Brama's bosses (3057, 22.12.2026), only where
+// GUILD_GATE has them; elsewhere the Wyprawa's line of the minutes.
+test("where the Brama Wypraw has its bosses, their own line is told in place of the Wyprawa's", async () => {
+  place(mark('guild-gate-week'));
+  const read = [...pastAll.filter((id) => id !== 'guild-gate' && id !== 'guild-expedition'), 'guild-tabs'];
+  state.character = character({ guildTag: 'KRUK', read });
+  narrator.narrate('#/gildia/expedition');
+  assert.equal(lights().length, 0);
+  state.content.guildGate = true;
+  try {
+    narrator.narrate('#/gildia/expedition');
+    assert.equal(lights().length, 1);
+    assert.match(told(), /Codziennie o północy przy Bramie pojawia się nowy boss\. Możesz atakować 3 razy dziennie\. Pokonajcie wszystkich sześciu, a staniecie w szranki z Nemezis/);
+    await next();
+    assert.deepEqual(sent.map((one) => one.body), [{ card: 'guild-gate' }]);
+  } finally {
+    delete state.content.guildGate;
+  }
+});
+
 test('"Pomiń objaśnienie" on a line of the Gildia passes all its lines, with its message', async () => {
   place(mark('guild-tabs'));
   state.character = character({ guildTag: 'KRUK' });

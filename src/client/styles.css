@@ -24140,6 +24140,363 @@ button.tcard-slot {
   margin: 8px 12px 6px;
 }
 
+/* The Brama Wypraw's week of bosses (guild-gate.js): one painted scene, as
+   the Komora Czasu, with the bosses in its niches, and under it one name,
+   one bar, one line and one button. Everything in the scene is measured in
+   the picture's own pixels (168 × 112), each `--z` px on the screen: two on
+   a phone, four on a computer, so every pixel stays a square; a boss is
+   drawn at half of them (48 px over 24 of the picture's), the Nemezis at
+   the scene's own. */
+.guild-gate {
+  --z: 2px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guild-gate p {
+  margin: 0;
+}
+
+.gate-card {
+  gap: 14px;
+  padding: 10px;
+}
+
+.gate-scene {
+  position: relative;
+  width: 100%;
+  max-width: calc(168 * var(--z));
+  height: calc(112 * var(--z));
+  margin-inline: auto;
+  overflow: hidden;
+  outline: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--dusk) center / calc(168 * var(--z)) calc(112 * var(--z)) no-repeat #0c0a0b;
+  image-rendering: pixelated;
+}
+
+/* The light: the same scene with its torches burning, seen round the place
+   picked, and their warmth on the stones there. */
+.gate-scene::before,
+.gate-scene::after {
+  --cx: calc(50% + (var(--x) - 84) * var(--z));
+  --cy: calc(var(--y) * var(--z));
+
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.gate-scene::before {
+  background: var(--lit) center / calc(168 * var(--z)) calc(112 * var(--z)) no-repeat;
+  mask-image: radial-gradient(circle at var(--cx) var(--cy), #000 35%, transparent 70%);
+  mask-image: radial-gradient(circle calc(var(--light) * 1.5 * var(--z)) at var(--cx) var(--cy), #000 40%, transparent);
+}
+
+.gate-scene::after {
+  background: radial-gradient(circle calc(var(--light) * 1.2 * var(--z)) at var(--cx) var(--cy), rgba(255, 178, 92, 0.36), transparent);
+  mix-blend-mode: screen;
+}
+
+.gate-niches {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gate-niche {
+  position: absolute;
+  bottom: calc((112 - var(--bottom)) * var(--z));
+  left: calc(50% + (var(--left) - 84) * var(--z));
+  width: calc(var(--wide) * var(--z));
+  height: calc(var(--tall) * var(--z));
+  transform: translateX(-50%);
+}
+
+.gate-place {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 40% 40% 0 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* The whole width between two niches takes the tap, the day under it too. */
+.gate-place::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.gate-place .sprite {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(24 * var(--z));
+  height: calc(24 * var(--z));
+  transform: translateX(-50%);
+}
+
+.gate-place .sprite--monster {
+  filter: brightness(0.62) saturate(0.7);
+}
+
+.gate-place[aria-pressed='true'] .sprite--monster {
+  filter: none;
+}
+
+.gate-niche--nemesis .sprite--monster {
+  width: calc(48 * var(--z));
+  height: calc(48 * var(--z));
+}
+
+.gate-niche--ahead .gate-place .sprite--monster,
+.gate-niche--shut .gate-place .sprite--monster {
+  filter: brightness(0.16) saturate(0.4);
+}
+
+.gate-niche--ahead .gate-place[aria-pressed='true'] .sprite--monster,
+.gate-niche--shut .gate-place[aria-pressed='true'] .sprite--monster {
+  filter: brightness(0.3) saturate(0.4);
+}
+
+.gate-place > .sprite:not(.sprite--monster) {
+  width: calc(16 * var(--z));
+  height: calc(16 * var(--z));
+}
+
+.gate-niche--nemesis .gate-place > .sprite:not(.sprite--monster) {
+  width: calc(32 * var(--z));
+  height: calc(32 * var(--z));
+}
+
+.gate-place svg {
+  position: absolute;
+  bottom: 24%;
+  left: 50%;
+  width: calc(10 * var(--z));
+  height: calc(10 * var(--z));
+  opacity: 0.7;
+  transform: translateX(-50%);
+}
+
+.gate-day {
+  position: absolute;
+  top: calc(100% + 4.5 * var(--z));
+  left: 50%;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.gate-niche--nemesis .gate-day {
+  top: calc(100% + 2 * var(--z));
+}
+
+.gate-place[aria-pressed='true'] + .gate-day {
+  color: var(--gold);
+}
+
+.gate-boss {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 4px 4px;
+}
+
+.gate-name {
+  min-width: 0;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.gate-hp .meter-label {
+  display: none;
+}
+
+.gate-line {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.gate-boss .gate-button {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.gate-links {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+}
+
+.gate-link {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.gate-gold,
+.gate-item {
+  margin: 0 0 10px;
+}
+
+.gate-gold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gate-item {
+  color: var(--rarity);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.gate-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.screen--game:has(.gate-scene):not(:has(.pending-bar)) {
+  padding-bottom: calc(var(--nav-height) + 8px + env(safe-area-inset-bottom));
+}
+
+:root[data-layout='desktop'] .screen--game:has(.gate-scene):not(:has(.pending-bar)) {
+  padding-bottom: 0;
+}
+
+/* A narrow phone: the picture a little smaller, all of it. */
+@media (max-width: 340px) {
+  .guild-gate {
+    --z: 1.58px;
+  }
+
+  .gate-day {
+    font-size: 12px;
+  }
+}
+
+/* A short phone, or one whose browser keeps its bars: the picture's beam and
+   path cut, as on a computer, and less air. */
+@media (max-height: 790px) {
+  :root:not([data-layout='desktop']) .screen--game:has(.gate-scene) {
+    padding-top: 10px;
+    gap: 10px;
+  }
+
+  :root:not([data-layout='desktop']) .guild-gate {
+    gap: 4px;
+  }
+
+  :root:not([data-layout='desktop']) .gate-card {
+    gap: 10px;
+  }
+
+  :root:not([data-layout='desktop']) .gate-link {
+    min-height: 36px;
+  }
+
+  :root:not([data-layout='desktop']) .gate-scene {
+    height: calc(100 * var(--z));
+  }
+
+  :root:not([data-layout='desktop']) .gate-scene,
+  :root:not([data-layout='desktop']) .gate-scene::before {
+    background-position: center calc(-8 * var(--z));
+  }
+
+  :root:not([data-layout='desktop']) .gate-niches {
+    top: calc(-8 * var(--z));
+    bottom: calc(-4 * var(--z));
+  }
+
+  :root:not([data-layout='desktop']) .gate-scene::before,
+  :root:not([data-layout='desktop']) .gate-scene::after {
+    --cy: calc((var(--y) - 8) * var(--z));
+  }
+}
+
+/* On a computer four times, its beam and its path cut, and the boss's words
+   beside the button. */
+:root[data-layout='desktop'] .guild-gate {
+  --z: 4px;
+
+  gap: 4px;
+}
+
+:root[data-layout='desktop'] .gate-card {
+  padding: 16px 19px;
+}
+
+:root[data-layout='desktop'] .gate-scene {
+  height: calc(100 * var(--z));
+}
+
+:root[data-layout='desktop'] .gate-scene,
+:root[data-layout='desktop'] .gate-scene::before {
+  background-position: center calc(-8 * var(--z));
+}
+
+:root[data-layout='desktop'] .gate-niches {
+  top: calc(-8 * var(--z));
+  bottom: calc(-4 * var(--z));
+}
+
+:root[data-layout='desktop'] .gate-scene::before,
+:root[data-layout='desktop'] .gate-scene::after {
+  --cy: calc((var(--y) - 8) * var(--z));
+}
+
+:root[data-layout='desktop'] .gate-day {
+  font-size: 14px;
+}
+
+:root[data-layout='desktop'] .gate-boss {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 6px 28px;
+  padding: 0;
+}
+
+:root[data-layout='desktop'] .gate-boss > * {
+  grid-column: 1;
+}
+
+:root[data-layout='desktop'] .gate-boss .gate-button {
+  grid-row: 1 / span 3;
+  grid-column: 2;
+  align-self: center;
+  margin: 0;
+}
+
 /* The Sklep Systemu (screens/shop.js): the Punkty Systemu, its tabs and a
    card for each cosmetic, its preview on the character's own portrait at
    the frames' own size, 120 × 160. */

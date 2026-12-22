@@ -1008,6 +1008,7 @@ function checkReferences(data) {
   errors.push(...checkGuildBoard(data, { resources, rarities }));
   errors.push(...checkGuildSiege(data));
   errors.push(...checkGuildExpedition(data));
+  errors.push(...checkGuildGate(data));
   errors.push(...checkGuildStrike(data));
   errors.push(...checkGuildWeek(data));
   errors.push(...checkAchievements(data));
@@ -1168,6 +1169,29 @@ function checkGuildExpedition(data) {
       region.areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((encounter) => encounter.monsters).concat(area.elite ?? region.elite ?? [], area.champion ?? [])),
     );
     if (creatures.size < guardians.length) errors.push(`guilds.json: kraina ${region.id} ma ${creatures.size} stworów, a Wyprawa ${guardians.length} strażników`);
+  }
+  return errors;
+}
+
+// The Brama Wypraw's week of bosses (guilds.json, gate): each boss of the
+// day takes its guild a little more than the one before, the usual damage
+// and the steps of the rarities rise with the level, there are elites for
+// two weeks in a row without the same one, and each of `words` stands in
+// for a text there is (withGateWords).
+function checkGuildGate(data) {
+  const errors = [];
+  const { days, typical, items, fine, words } = data.guilds.gate;
+  const rising = (list) => list.every((one, index) => index === 0 || one > list[index - 1]);
+  if (!rising(days.map((day) => day.attacks))) errors.push('guilds.json: gate.days ma rosnąć w attacks');
+  if (!rising(typical.map(([level]) => level)) || !rising(typical.map(([, damage]) => damage))) errors.push('guilds.json: gate.typical ma rosnąć z poziomem');
+  for (const [name, steps] of Object.entries({ 'items.day': items.day, 'items.week': items.week, fine })) {
+    if (steps[0].fromLevel !== 1 || !rising(steps.map((step) => step.fromLevel))) errors.push(`guilds.json: gate.${name} ma iść od poziomu 1 w górę`);
+  }
+  const elites = new Set(data.regions.flatMap((region) => region.areas.map((area) => area.elite ?? region.elite).filter(Boolean)));
+  if (elites.size < 2 * days.length) errors.push(`guilds.json: Brama potrzebuje ${2 * days.length} stworów elitarnych, a jest ich ${elites.size}`);
+  for (const path of Object.keys(words)) {
+    const text = path.split('.').reduce((value, key) => (Array.isArray(value) ? value.find((one, index) => String(index) === key || one?.id === key) : value?.[key]), data.guilds);
+    if (typeof text !== 'string') errors.push(`guilds.json: gate.words zastępuje tekst, którego nie ma: ${path}`);
   }
   return errors;
 }

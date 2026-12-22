@@ -315,6 +315,8 @@ test('every sprite on the list has its file at its size, and every class has its
       data('professions').workshop.scroll.id,
       data('professions').workshop.steadyScroll.id,
       'oblivion-scroll',
+      // The chest in a niche of the Brama Wypraw (guild-gate.js).
+      'gate-chest',
       'fir-branch',
       data('orbs').art,
       'rally-horn',
@@ -372,6 +374,8 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['growth', 'time', 'scroll', 'evolution', 'time-points', 'chamber'].map((id) => `hermit-${id}`),
     ],
     hermit: ['chamber-room'],
+    // The Brama Wypraw's scene, lit and at dusk (guild-gate.js).
+    gate: ['scene', 'dusk'],
   };
   // The riders drawn in the large box (walk.rider.large in
   // data/animations.json: a cloak or a bow reaching out) are of its size.
@@ -632,6 +636,8 @@ test("the places of the narrator's lines of 6.11.2026 are marked on their screen
     [['screens', 'guild.js'], 'guild-tabs'],
     [['guild-seat.js'], 'guild-seat-building'],
     [['guild-beast.js'], 'guild-beast'],
+    // The Brama's week of bosses (GUILD_GATE, 22.12.2026).
+    [['guild-gate.js'], 'guild-gate-week'],
     [['guild-trials.js'], 'guild-trials-board'],
     [['guild-requests.js'], 'guild-requests'],
     [['guild-exchange.js'], 'guild-exchange'],
