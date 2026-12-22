@@ -4,6 +4,10 @@
 //   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8   the App Store Connect key (Admin)
 //   APPLE_IAP_KEY_ID, APPLE_IAP_KEY_P8      the In-App Purchase key, which
 //                                           the game's server will use
+//   APPLE_SERVICE_KEY_ID, APPLE_SERVICE_KEY_P8, APPLE_TEAM_ID
+//                                           the service key (notifications,
+//                                           Sign in with Apple) and the
+//                                           team's number, for the server too
 //
 //   node tools/app-store.mjs check        looks and changes nothing: whether
 //                                         the secrets are pasted well, the
@@ -11,16 +15,25 @@
 //   node tools/app-store.mjs identifier   the same, and registers the
 //                                         identifier and turns on what the
 //                                         app needs, whatever is missing
+//   node tools/app-store.mjs service      whether Apple takes the service key
+//                                         and the team's number is the
+//                                         account's; changes nothing: a notice
+//                                         to a phone that does not exist and a
+//                                         sign-in with a code it never gave
 //
 // The repository and its logs are public: this prints only its own words,
 // Apple's HTTP status and the error code of a refusal. Never an answer of
 // Apple's, a value of a secret, the team's number, a name or an id; nor an
 // error's message, which could hold one.
 
-import { createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
+import { createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto';
+import { connect } from 'node:http2';
 import { pathToFileURL } from 'node:url';
 
 const APPLE = 'https://api.appstoreconnect.apple.com';
+// The two houses of notices, for apps from the App Store and TestFlight and
+// for those from Xcode, and the house of Sign in with Apple.
+const SERVICES = { live: 'https://api.push.apple.com', trial: 'https://api.sandbox.push.apple.com', signIn: 'https://appleid.apple.com' };
 export const IDENTIFIER = 'com.insightrpg.app';
 const NAME = 'Insight';
 const PRIMARY = { key: 'APPLE_ID_AUTH_APP_CONSENT', option: 'PRIMARY_APP_CONSENT' };
@@ -83,8 +96,9 @@ function insteadOf(value) {
 
 const AGAIN = 'Wklej jeszcze raz.';
 
-// The five secrets, each with its line; `good` when it can be used.
-function readSecrets(env, say) {
+// One secret's line and value, null when it cannot be used: `line` for one of
+// a known shape, `file` for a .p8.
+function reader(env, say) {
   const line = (name, shape, wanted) => {
     const value = String(env[name] ?? '').trim();
     const good = shape.test(value);
@@ -104,6 +118,11 @@ function readSecrets(env, say) {
     say(`${name}: klucz czytelny${read.server ? (read.bare ? `, choć ${read.bare}. Może tak zostać.` : '') : ' po drobnej naprawie. Może tak zostać.'}`);
     return read.key;
   };
+  return { line, file };
+}
+
+export function readSecrets(env, say) {
+  const { line, file } = reader(env, say);
   return {
     keyId: line('ASC_KEY_ID', KEY_ID, 'Key ID'),
     issuer: line('ASC_ISSUER_ID', ISSUER_ID, 'Issuer ID'),
@@ -113,18 +132,22 @@ function readSecrets(env, say) {
   };
 }
 
+function signed(key, head, claims) {
+  const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const text = `${part({ alg: 'ES256', ...head })}.${part(claims)}`;
+  return `${text}.${sign('sha256', Buffer.from(text), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
+}
+
 // The token of Apple's documentation: ES256, for a few minutes.
 export function token({ keyId, issuer, key }, now) {
-  const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
   const seconds = Math.floor(now / 1000);
-  const text = `${part({ alg: 'ES256', kid: keyId, typ: 'JWT' })}.${part({ iss: issuer, iat: seconds, exp: seconds + TOKEN_SECONDS, aud: 'appstoreconnect-v1' })}`;
-  return `${text}.${sign('sha256', Buffer.from(text), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
+  return signed(key, { kid: keyId, typ: 'JWT' }, { iss: issuer, iat: seconds, exp: seconds + TOKEN_SECONDS, aud: 'appstoreconnect-v1' });
 }
 
 // A refusal of Apple's: its status and code, and nothing else of it. The code
 // only when it is one (words of capital letters, "ENTITY_ERROR.ATTRIBUTE"),
 // so that nothing else can come out through it.
-class Refused extends Error {
+export class Refused extends Error {
   constructor(status, code) {
     super('refused');
     this.status = status;
@@ -132,8 +155,10 @@ class Refused extends Error {
   }
 }
 
-function asker(apple, pass) {
-  return async (method, path, body) => {
+export function asker(apple, pass) {
+  // Apple's `data`, or with `whole` all of its answer. An answer without any
+  // (204, something deleted) is null.
+  return async (method, path, body, { whole = false } = {}) => {
     let response;
     try {
       response = await fetch(apple + path, {
@@ -147,16 +172,17 @@ function asker(apple, pass) {
     } catch {
       throw new Refused(0);
     }
+    if (response.status === 204) return null;
     const answer = await response.json().catch(() => null);
     if (!response.ok) throw new Refused(response.status, answer?.errors?.[0]?.code);
     if (!answer?.data) throw new Refused(response.status);
-    return answer.data;
+    return whole ? answer : answer.data;
   };
 }
 
 // The game's identifier in the account, or null. Apple's filter also finds
 // longer ones that begin with it, so the very one is looked for.
-async function find(ask) {
+export async function find(ask) {
   const query = new URLSearchParams({ 'filter[identifier]': IDENTIFIER, 'fields[bundleIds]': 'identifier', limit: '200' });
   const rows = await ask('GET', `/v1/bundleIds?${query}`);
   return rows.find((row) => row.attributes?.identifier === IDENTIFIER)?.id ?? null;
@@ -173,7 +199,7 @@ function primary(settings) {
   return options.some((option) => option.key === PRIMARY.option && option.enabled !== false);
 }
 
-function saying(refused) {
+export function saying(refused) {
   if (!refused.status) return 'Apple nie odpowiada. Uruchom jeszcze raz za chwilę.';
   if (refused.status < 400) return `Apple odpowiedziało inaczej niż zwykle (${refused.status}).`;
   const words = `Apple odmówiło: ${refused.status}${refused.code ? ` ${refused.code}` : ''}.`;
@@ -201,11 +227,12 @@ async function whySo(secrets, apple, now, say) {
 }
 
 // Does the task and says how it went; true when all is well.
-export async function run(task, env, { say, apple = APPLE, now = Date.now(), wait = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
-  if (!['check', 'identifier'].includes(task)) {
-    say('Nieznane zadanie: ma być check albo identifier.');
+export async function run(task, env, { say, apple = APPLE, services = SERVICES, now = Date.now(), wait = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
+  if (!['check', 'identifier', 'service'].includes(task)) {
+    say('Nieznane zadanie: ma być check, identifier albo service.');
     return false;
   }
+  if (task === 'service') return service(env, { say, apple, services, now });
   const secrets = readSecrets(env, say);
   if (!secrets.keyId || !secrets.issuer || !secrets.key) {
     say('WYNIK: najpierw popraw sekrety. Apple o nic nie pytano.');
@@ -302,6 +329,149 @@ async function register(ask, found, say, wait) {
   }
   for (const one of CAPABILITIES) say(`${one.word}: ${stateOf(one, on)}`);
   return whole() && primary(on.get('APPLE_ID_AUTH')) !== false;
+}
+
+// One notice, to a phone whose address nobody has. Apple looks at the key
+// first, so what it says is about the key: "BadDeviceToken" means it took it.
+function noticeTo(house, pass) {
+  return new Promise((done) => {
+    const session = connect(house);
+    const end = (answer) => {
+      session.destroy();
+      done(answer);
+    };
+    session.setTimeout(30000, () => end(null));
+    session.on('error', () => end(null));
+    const request = session.request({ ':method': 'POST', ':path': `/3/device/${'0'.repeat(64)}`, authorization: `bearer ${pass}`, 'apns-topic': IDENTIFIER, 'apns-push-type': 'alert', 'apns-expiration': '0' });
+    let status = 0;
+    let body = '';
+    request.setEncoding('utf8');
+    request.on('response', (headers) => (status = headers[':status']));
+    request.on('data', (part) => (body += part));
+    request.on('error', () => end(null));
+    request.on('end', () => {
+      let reason = null;
+      try {
+        reason = JSON.parse(body).reason;
+      } catch {
+        // Told by the status alone.
+      }
+      end({ status, reason });
+    });
+    request.end('{"aps":{}}');
+  });
+}
+
+// A sign-in with a code Apple never gave, of the shape its codes have. For
+// such a one Apple looks at the game first (tried on 22.12.2026):
+// "invalid_client" where it does not take the key, "invalid_grant" where only
+// the code is wrong. A code of another shape gets "invalid_grant" with any
+// key. As Apple writes none of this down, the same is asked with a key made
+// here too, and only its refusal gives the answer about ours a meaning.
+const NO_CODE = `c${'0'.repeat(32)}.0.nrqu.${'A'.repeat(22)}`;
+async function signInTo(house, { teamId, keyId, key }, now) {
+  const seconds = Math.floor(now / 1000);
+  const secret = signed(key, { kid: keyId }, { iss: teamId, iat: seconds, exp: seconds + TOKEN_SECONDS, aud: 'https://appleid.apple.com', sub: IDENTIFIER });
+  try {
+    const response = await fetch(`${house}/auth/token`, {
+      method: 'POST',
+      body: new URLSearchParams({ client_id: IDENTIFIER, client_secret: secret, grant_type: 'authorization_code', code: NO_CODE }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(30000),
+    });
+    return { status: response.status, reason: (await response.json().catch(() => null))?.error };
+  } catch {
+    return null;
+  }
+}
+
+// Apple's reasons that may be printed as they are; any other as "inny powód".
+const REASONS = new Set(['BadDeviceToken', 'InvalidProviderToken', 'ExpiredProviderToken', 'BadEnvironmentKeyIdInToken', 'TopicDisallowed', 'BadTopic', 'Forbidden', 'TooManyProviderTokenUpdates', 'invalid_request', 'invalid_client', 'invalid_grant', 'unauthorized_client', 'unsupported_grant_type', 'invalid_scope']);
+const shown = ({ status, reason }) => `${status} ${REASONS.has(reason) ? reason : 'inny powód'}`;
+
+// The team's number against the account's own, which Apple gives with the
+// identifier: true, false, or null where it could not be asked. Compared,
+// never printed.
+async function sameTeam(env, teamId, { say, apple, now }) {
+  const first = readSecrets(env, () => {});
+  if (!first.keyId || !first.issuer || !first.key) return null;
+  try {
+    const query = new URLSearchParams({ 'filter[identifier]': IDENTIFIER, 'fields[bundleIds]': 'identifier,seedId', limit: '200' });
+    const row = (await asker(apple, token(first, now))('GET', `/v1/bundleIds?${query}`)).find((one) => one.attributes?.identifier === IDENTIFIER);
+    return row?.attributes.seedId ? row.attributes.seedId === teamId : null;
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    say(saying(error));
+    return null;
+  }
+}
+
+async function service(env, { say, apple, services, now }) {
+  const { line, file } = reader(env, say);
+  const keyId = line('APPLE_SERVICE_KEY_ID', KEY_ID, 'Key ID');
+  // The server reads this one, as it does the purchase key's.
+  const key = file('APPLE_SERVICE_KEY_P8', true);
+  const teamId = line('APPLE_TEAM_ID', KEY_ID, 'Team ID');
+  let ready = Boolean(keyId && key && teamId);
+  // The two numbers have the same shape and are near each other on Apple's
+  // pages; and two older files on the phone look like this one.
+  const wrong = (words) => {
+    ready = false;
+    say(`${words} ${AGAIN}`);
+  };
+  if (ready && teamId === keyId) wrong('APPLE_TEAM_ID: jest tu to samo co w APPLE_SERVICE_KEY_ID. Team ID jest w Membership details.');
+  if (ready) {
+    for (const [name, which] of [
+      ['ASC', 'pierwszego klucza'],
+      ['APPLE_IAP', 'klucza do zakupów'],
+    ]) {
+      if (keyId === String(env[`${name}_KEY_ID`] ?? '').trim()) wrong(`APPLE_SERVICE_KEY_ID: jest tu numer ${which}.`);
+      if (readKey(env[`${name}_KEY_P8`]).key?.equals(key)) wrong(`APPLE_SERVICE_KEY_P8: jest tu plik ${which}.`);
+    }
+  }
+  if (!ready) {
+    say('WYNIK: najpierw popraw sekrety. Apple o nic nie pytano.');
+    return false;
+  }
+
+  const team = await sameTeam(env, teamId, { say, apple, now });
+  say(`numer konta: ${team ? 'zgadza się z kontem u Apple' : team === false ? 'inny niż konta u Apple' : 'nie dało się porównać z kontem'}`);
+  if (team === false) {
+    say(`WYNIK: popraw APPLE_TEAM_ID. Bez niego nie da się sprawdzić klucza. ${AGAIN}`);
+    return false;
+  }
+
+  const pass = signed(key, { kid: keyId }, { iss: teamId, iat: Math.floor(now / 1000) });
+  const stranger = { teamId: 'AAAAAAAAAA', keyId: 'AAAAAAAAAA', key: generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey };
+  const [live, trial, signIn, refused] = await Promise.all([noticeTo(services.live, pass), noticeTo(services.trial, pass), signInTo(services.signIn, { teamId, keyId, key }, now), signInTo(services.signIn, stranger, now)]);
+  const taken = { live: live?.reason === 'BadDeviceToken', trial: trial?.reason === 'BadDeviceToken', signIn: signIn?.reason === 'invalid_grant' };
+  const tell = (what, answer, good) => say(`${what}: ${good ? 'Apple przyjmuje klucz' : answer ? `Apple nie przyjmuje klucza (${shown(answer)})` : 'Apple nie odpowiada'}`);
+  tell('powiadomienia w App Store i TestFlight', live, taken.live);
+  tell('powiadomienia w wersji z Xcode', trial, taken.trial);
+  const judged = refused?.reason === 'invalid_client';
+  if (judged || !refused) tell('logowanie Apple', signIn, taken.signIn);
+  else say('logowanie Apple: nie dało się sprawdzić, bo Apple odpowiada tak samo na obcy klucz');
+
+  if ([live, trial, signIn, refused].some((answer) => !answer || answer.status >= 500 || answer.status === 429)) {
+    say('WYNIK: uruchom jeszcze raz później.');
+    return false;
+  }
+  if (!judged) {
+    say(`WYNIK: ${taken.live ? 'powiadomienia działają' : 'powiadomień Apple nie przyjmuje, zob. wyżej'}, a logowanie trzeba sprawdzić inaczej.`);
+    return false;
+  }
+  if (taken.live && taken.signIn) {
+    // Only builds from Xcode use the other house, and we send none.
+    say(`WYNIK: trzeci klucz działa.${taken.trial ? '' : ' Wersja z Xcode nie dostanie powiadomień, ale takiej nie wysyłamy.'}`);
+    return true;
+  }
+  if (!taken.live && !taken.trial && !taken.signIn) say('APPLE_SERVICE_KEY_ID i APPLE_SERVICE_KEY_P8 nie pasują do siebie albo klucz jest cofnięty: wklej jeszcze raz oba, z tego samego klucza.');
+  else {
+    if (!taken.live) say(taken.trial ? 'Klucz jest tylko dla środowiska Sandbox. W kroku 18 trzeba wybrać Sandbox & Production.' : 'W kluczu nie ma powiadomień. W kroku 18 trzeba zaznaczyć Apple Push Notification service.');
+    if (!taken.signIn) say('W kluczu nie ma logowania Apple albo nie jest połączone z Insight. W kroku 18 trzeba zaznaczyć Sign in with Apple i wybrać Insight.');
+  }
+  say('WYNIK: klucz trzeba poprawić, zob. wyżej.');
+  return false;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
