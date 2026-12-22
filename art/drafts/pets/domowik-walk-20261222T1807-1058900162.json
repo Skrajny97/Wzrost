@@ -1,0 +1,14 @@
+{
+  "id": "domowik-walk",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a friendly Domowik, the small shaggy guardian spirit of an old Slavic house, a tiny loyal companion: a little old creature covered all over in long shaggy grey brown fur, a very big bushy pale beard reaching down to its feet, a big round nose, bushy eyebrows over two warm glowing yellow eyes, small furry pointed ears, a short white linen shirt with red geometric embroidery at the hem, a red woven belt, straw shoes, holding a small lantern with a warm yellow light in one hand, seen from the side in profile facing right, walking mid-stride, friendly and a little grumpy, the creature alone, no ground, no background, the whole creature inside the image, isolated on a plain background, forest fantasy",
+  "style": "art/references/pets/mossling-hop-48.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023717194721857706
+  },
+  "images": 1
+}
