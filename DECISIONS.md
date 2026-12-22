@@ -3573,6 +3573,13 @@ Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targo
 - **Trzeci wygląd Faktorii Kompanii** (2829, wersja 2) jest już wśród grafik siedzib w kodzie (`merchants-3`), obok Ogrodu Zielarzy i Huty Kowali (2783, 2784).
 - Moduł nadal jest wyłączony w grze i na wersji testowej.
 
+## Bractwa: ilustracje rozdziałów i Kontraktów w kodzie (#504, 2973–3002, 3024–3027, 22.12.2026)
+
+- **Przyjęte na stronie ocen (20.12.2026)** i wstawione do kodu na gałęzi roboczej: 23 ilustracje rozdziałów (`src/client/art/brotherhoods-tale/chapter-…`, wzory w `art/references/brotherhoods/`) oraz obrazki Kontraktu skupu (3000, wersja 2) i Kontraktu karawanowego (3001, wersja 1). Autor (22.12.2026): „Wstaw te 25 obrazków do kodu, żeby to się nie zgubiło, ale moduł pozostaje wyłączony”.
+- **Krąg Bractw** (3002) przyjęty: w każdym kółku cała głowa mistrza, wyśrodkowana.
+- **Cztery od nowa** (3024–3027, przyjęte 22.12.2026 w miejsce odrzuconych 2980, 2983, 2995 i 2997): „Broda” wersja 2, „Pierwszy nóż” wersja 2, „Mgła” wersja 2 i „Kolacja” wersja 1. Wszystkie 28 rozdziałów ma teraz ilustrację.
+- Moduł nadal jest wyłączony w grze i na wersji testowej.
+
 ## Towarzysze w strojach form: kod na gałęzi roboczej, męskie formy trzeciego, czwartego i piątego etapu na ocenie (#371, 2421–2465, 19.12.2026)
 
 - **Męskie formy na ocenie.** Trzeci etap 2421–2435, czwarty 2436–2450, piąty 2451–2465: po dwie wersje każdej formy z PixelLab. Z czterech wersji odpadły te, w których hełm zasłania twarz albo broń lub skrzydła są ucięte na brzegu.
