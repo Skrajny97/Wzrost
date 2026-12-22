@@ -70,6 +70,7 @@ import { consumePurchase, packOfProduct, productOf, productPurchase, serviceAcco
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
 import { providerFor } from './payment-providers.js';
+import { iosApp } from './platform.js';
 import { requireSession } from './sessions.js';
 
 const HOUR = 3600000;
@@ -119,8 +120,10 @@ function waysFor(env, user) {
 }
 
 // The player and the account's ways of paying, or "not found" where there are
-// no payments or the account may not buy yet.
+// no payments or the account may not buy yet, and in the iPhone app, which
+// sells only through Apple (platform.js).
 async function requireBuyer(context) {
+  if (iosApp()) throw notFound();
   if (!mainWay(context.env) && !webWay(context.env)) throw notFound();
   const found = await requirePlayer(context);
   const ways = waysFor(context.env, found.session.user);

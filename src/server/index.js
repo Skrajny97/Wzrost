@@ -72,6 +72,8 @@ import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
 import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
+import { parlourOpen, readParlour, turnParlour } from './parlour.js';
+import { fromIosApp, runOnPlatform } from './platform.js';
 import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
 import {
@@ -97,7 +99,8 @@ import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { ApiError, errorResponse, json } from './http.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
-import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
+import { getMarketScreen } from './market-pages.js';
+import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
 import { cancelHunt, claimHunt, eatDish, huntNewsView, huntOptions, huntYieldView, quickHunt, startHunt } from './hunts.js';
 import { startCultivation } from './cultivation.js';
 import { claimOrb } from './orbs.js';
@@ -203,6 +206,8 @@ const routes = [
   ['POST', '/api/author/gift-codes', createGiftCode],
   ['POST', '/api/author/gift-codes/end', endGiftCode],
   ['POST', '/api/author/bugs/resolve', resolveBugReport],
+  ['GET', '/api/author/ios-parlour', readParlour],
+  ['POST', '/api/author/ios-parlour', turnParlour],
   ['POST', '/api/author/names', orderNames],
   ['POST', '/api/author/names/give', giveName],
   ['POST', '/api/author/names/withdraw', withdrawName],
@@ -454,6 +459,8 @@ const routes = [
   ['POST', '/api/settlement/redraw', redrawCandidates],
   ['POST', '/api/settlement/stable', buyMount],
   ['GET', '/api/market', getMarket],
+  // The Targowisko's screens, each for itself (market-pages.js).
+  ['GET', '/api/market/screen', getMarketScreen],
   // The Targowisko's Rejestr (market.js).
   ['GET', '/api/market/log', getMarketLog],
   // The average price of a piece of each good over the last days (market.js).
@@ -462,6 +469,8 @@ const routes = [
   ['POST', '/api/market/list', listOffer],
   ['POST', '/api/market/bid', bidOnOffer],
   ['POST', '/api/market/buy', buyOffer],
+  // Pieces of a good from several sellers at once (market.js).
+  ['POST', '/api/market/buy-goods', buyGoods],
   ['POST', '/api/market/cancel', cancelOffer],
   ['POST', '/api/market/collect', collectParcels],
   ['POST', '/api/market/relist', relistParcel],
@@ -801,16 +810,21 @@ export default {
   async fetch(request, env) {
     readFeatures(env);
     const url = new URL(request.url);
-    // Everything the request does, in its language (i18n.js).
-    return runInLanguage(requestLanguage(request), () => {
-      if (!url.pathname.startsWith('/api/')) {
-        return new Response(t('Nie znaleziono strony.'), {
-          status: 404,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
-        });
-      }
-      return answer(request, env, url);
-    });
+    // Everything the request does, in its language (i18n.js) and for the
+    // iPhone app where it comes from it (platform.js), with the Salon
+    // Gier's games as the author left them there (parlour.js).
+    const ios = fromIosApp(request);
+    return runOnPlatform({ ios, parlour: !ios || (await parlourOpen(env.DB)) }, () =>
+      runInLanguage(requestLanguage(request), () => {
+        if (!url.pathname.startsWith('/api/')) {
+          return new Response(t('Nie znaleziono strony.'), {
+            status: 404,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
+          });
+        }
+        return answer(request, env, url);
+      }),
+    );
   },
 
   // The cron trigger (wrangler.jsonc), every minute: the phone notifications

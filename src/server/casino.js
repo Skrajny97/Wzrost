@@ -55,6 +55,8 @@ import { ApiError, json, readJson } from './http.js';
 import { numberText, runInLanguage } from './i18n.js';
 import { guildTagSql } from './guilds.js';
 import { counted, foreign } from './market.js';
+import { requireParlour } from './parlour.js';
+import { parlourClosed } from './platform.js';
 import { requireOpen, settlementOf } from './settlement.js';
 import { sellBonusWith } from './perks.js';
 
@@ -267,6 +269,11 @@ async function respond(context, session, asked, extra = {}, player = null) {
 export async function getCasino(context) {
   const { session, player } = await requirePlayer(context);
   requireOpen(player.row);
+  // The iPhone app without the Salon's games (parlour.js): the cards only.
+  if (parlourClosed()) {
+    const casino = { texts: {}, show: null, cards: cardsOn() && Boolean(content().cards), lottery: null, wheel: null, bandit: null };
+    return json({ casino, character: characterView(player, context.now) });
+  }
   return respond(context, session, Number(new URL(context.request.url).searchParams.get('stake')), {}, player);
 }
 
@@ -278,6 +285,7 @@ export async function getCasino(context) {
 // Also while the character is away, as a mug at the Karczma. Never for a day
 // already drawn (a ticket bought as midnight strikes).
 export async function buyTicket(context) {
+  requireParlour();
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row);
@@ -319,6 +327,7 @@ export async function buyTicket(context) {
 // it was used. Also while the character is away: the bag stays at hand, as
 // at the Targowisko.
 export async function spinCasinoWheel(context) {
+  requireParlour();
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row);
@@ -378,6 +387,7 @@ export async function spinCasinoWheel(context) {
 // drew the stops on the 36 places of before and showed three foxes where
 // none had won).
 export async function spinCasinoBandit(context) {
+  requireParlour();
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireOpen(row);

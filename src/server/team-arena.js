@@ -161,9 +161,9 @@ async function rivalsOf(db, row, record, week) {
   const { results } = await db
     .prepare(
       `SELECT c.*, COALESCE(r.rating, ?) AS arena_rating, r.week AS arena_week FROM characters c LEFT JOIN team_arena_ratings r ON r.character_id = c.id
-       WHERE c.id IN (${ids.map(() => '?').join(', ')})`,
+       WHERE c.id IN (SELECT value FROM json_each(?))`,
     )
-    .bind(rules().rating.start, ...ids)
+    .bind(rules().rating.start, JSON.stringify(ids))
     .all();
   return results.filter((rival) => fairRival(rival, row, week)).sort((a, b) => b.arena_rating - a.arena_rating || a.id - b.id);
 }

@@ -3684,6 +3684,73 @@ Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” z
 9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
 10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
 
+## Targowisko od nowa (0.8.53, 22.12.2026)
+
+Autor chciał, żeby Targowisko wyglądało i działało bardziej intuicyjnie. Makiety przyjął na stronie ocen: 3173 (układ), 3174 B (przedmioty jako lista, nie kafelki) i 3175 (wszystkie pięć zmian zasad). Obrazki czterech kwadratów wybrał z wersji PixelLab: Kupuję 2, Sprzedaję 1, Moje oferty 2, Kupcy 2 (`src/client/art/squares/market-*.png`).
+
+1. **Start** (`#/osada/market`): cztery kwadraty Kupuję, Sprzedaję, Moje oferty i Kupcy, każdy ze słowem, co się tam dzieje. Nad nimi to, co czeka na odebranie, z przyciskiem „Odbierz”. Pod nimi „Jak to działa?”.
+2. **Kupuję** (`/buy`): „Dla Ciebie” (`/better`, przedmioty lepsze od noszonych, dla postaci i dla każdego towarzysza), miejsca na ekwipunek (`/items/<miejsce>`), rodzaje towarów (`/goods/<rodzaj>`) i wyszukiwanie po nazwie (`/find`).
+3. **Lista przedmiotów** (3174 B): obrazek, nazwa, poziom i czas do końca, o ile wzrośnie Moc, cena. Wiersze są takie same na telefonie i na komputerze. „Dla mnie” to przedmioty, które ktoś z drużyny może założyć i które nie są dużo niższe od poziomu postaci (`market.browse.nearShare`). Klasa, Tier, rzadkość, poziom, sposób sprzedaży i kolejność są w jednym oknie „Filtry”. Poziom i kolejność zapamiętuje urządzenie.
+4. **Towar na sztuki.** Gracz wpisuje, ile chce, a gra bierze od najtańszych sprzedawców, najwyżej od dziesięciu naraz (`browse.sellers`, `piecesPlan`). Cena stoi na przycisku. Strona liczy ją tak samo jak serwer (`market-plan.js`, test porównuje oba). Oferty tylko w całości i licytacje są pod „Całe paczki i licytacje”.
+5. **Nikt nie zapłaci więcej, niż mówił przycisk.** Zakup wysyła cenę z przycisku, a gdy w tej chwili wychodzi drożej, serwer odmawia i podaje nową („Cena się zmieniła. Teraz to … zł.”). Taniej kupuje od razu. Dlatego osobne pytanie „Na pewno?” znikło. Gdy ktoś był szybszy i zostało mniej sztuk, kupuje się tyle, ile zostało, a gra mówi ile.
+6. **Prosto do plecaka.** To, co kupione od razu, trafia do plecaka, a przedmiot można od razu założyć. Gdy plecak jest pełny, przedmiot czeka w „Moje oferty”. Wygrane licytacje, zapłata i towar bez kupca czekają tam jak dotąd. Reputacja z handlu przychodzi razem z towarem i złotem, z tym samym limitem dnia.
+7. **Ceny podobnych przedmiotów:** środkowa cena (mediana) sprzedanych w ostatnich 30 dniach, ten sam rodzaj i rzadkość, poziom o najwyżej 10 albo 10% wyższy lub niższy (`market.similar`). Przy wystawianiu cena wpisuje się sama: zwykła, gdy sprzedano co najmniej 3 podobne, inaczej najniższa z wystawionych.
+8. **Sprzedaję** (`/sell`): plecak w kafelkach, pod każdym zwykła cena (złota) albo cena złomiarza (szara). To samo okno otwiera „Wystaw na Targowisku” z plecaka. Sposób sprzedaży (na sztuki, w całości, licytacja) zapamiętuje urządzenie.
+9. **Moje oferty** (`/mine`): co czeka, co stoi i ile się już sprzedało, licytacje, historia (dawny Rejestr) i miejsca. „Wystaw znów” wystawia od razu z tą samą ceną, a stuknięcie w rzecz pozwala zmienić cenę.
+10. **Kupcy** (`/merchants`): Gościwit z podarunkami i kartami, jego towar i wędrowny handlarz.
+11. **Serwer** (`src/server/market-pages.js`): `GET /api/market/screen?at=…` daje tylko to, co pokazuje jeden ekran, po kawałku (`browse.page`, najwyżej `browse.most`). Zakup, licytacja i wystawienie oddają od razu świeży ekran. Stare `GET /api/market` zostaje dla stron otwartych przed aktualizacją i dla testów.
+12. **Narrator:** cztery kwestie bez zmian i bez nowych nagrań, pokazują teraz kwadraty i „Jak to działa?”, tylko na starcie.
+13. **Nie weszło:** „Wystawiaj, aż się sprzeda” zostaje pomysłem na później.
+14. **Testy:** `test/market-screens.test.js` (serwer: ekrany, zakup od kilku sprzedawców, dwóch kupujących naraz, pełny plecak, droższa cena), `test/market-screens-page.test.js` i `test/market-bag-page.test.js` (strona).
+
+## Listy w zapytaniach do bazy (22.12.2026)
+
+1. **Co się psuło.** D1 przyjmuje najwyżej 100 wartości w jednym zapytaniu. Lista wpisana po jednej wartości (`IN (?, ?, …)`) działa, dopóki gracz nie ma czegoś więcej niż 100. Tak przestawały działać „Odbierz wszystko” przy 48 paczkach albo około 17 różnych towarach i sprzedaż 99 przedmiotów naraz (poprawione w 0.8.50).
+2. **Zasada.** Lista, która rośnie z tym, co ma gracz, gildia albo gra, idzie jako jedna wartość: `IN (SELECT value FROM json_each(?))` i `JSON.stringify(lista)`.
+3. **Pilnuje tego** `test/bound-values.test.js`: każda lista wpisywana po jednej wartości musi być tam wymieniona razem z powodem, dla którego zawsze jest krótka.
+4. Tak samo zmienione zostały listy gildii, wojowników, rywali, Artefaktów i kart, choć tam jeszcze nic się nie zepsuło.
+
+## App Store: decyzje autora (D1–D8, 22.12.2026)
+
+Autor (22.12.2026): „App Store: D1 A, D2 B, D3 A, D4 A, D5 A, D6 A, D7 A, D8 A”. Instrukcja ze wszystkimi wariantami: https://claude.ai/artifact/D6GoagW5BKpArHaETuxYCf.
+
+1. **D1 A:** sprzedawcą jest osoba prywatna. **D4 A:** adres z umowy.
+2. **D2 B:** Salon Gier zostaje na iPhonie w całości, więc wiek to 18+. Na wypadek odmowy Apple te cztery gry da się ukryć na iPhonie z serwera, bez nowej wersji aplikacji.
+3. **D3 A:** logowanie Google zostaje, a obok dochodzi logowanie Apple.
+4. **D5 A:** kraje jak w Sklepie Play, bez tych, które nie dopuszczają takiej gry (Chiny, Wietnam, a przez D2 B także Korea). **D6 A:** nazwa „Insight RPG”.
+5. **D7 A:** opłata dla Apple dopiero po nagraniu aplikacji z symulatora. **D8 A:** testerzy z iPhone’em przez TestFlight.
+6. **Muzyka z Suno** powstała na płatnym planie, więc może iść razem z grą.
+
+## Aplikacja na iPhone’a: pierwszy etap (22.12.2026, na gałęzi roboczej)
+
+Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symulatorze Apple na GitHubie. Konta Apple jeszcze nie ma i nic nie jest podpisane.
+
+1. **Gra jest w aplikacji.** Pliki strony (kod, czcionki, grafiki głównych ekranów, pierwsza muzyka i dźwięki walk) idą razem z aplikacją i otwierają się pod jej własnym adresem `insight://app`. Aplikacja zajmuje 24 MB, do pobrania ok. 16 MB. Resztę grafik, dźwięków i filmów aplikacja pobiera, gdy strona o nie poprosi, i zachowuje na telefonie (`tools/ios-bundle.mjs`, `ios/Insight/ClientFiles.swift`).
+2. **Zapytania do serwera wysyła aplikacja**, nie strona (`src/client/native-app.js`, `ios/Insight/Bridge.swift`). Sesja gracza zostaje w aplikacji, a strona może prosić tylko o adresy `/api/` naszego serwera.
+3. **Nowe wersje gry bez nowej aplikacji.** Każde wdrożenie zapisuje spis plików strony ze skrótami (`tools/client-manifest.mjs`, `client-manifest.json`). Aplikacja porównuje go ze swoim, pobiera to, co się zmieniło, i przełącza się dopiero, gdy ma cały komplet. Plik ze złym skrótem albo brak sieci niczego nie zmienia. `minAppBuild` w spisie każe starej aplikacji zaktualizować się w App Store.
+4. **Bez aplikacji nic się nie zmienia.** W przeglądarce i w aplikacji ze Sklepu Play strona działa jak dotąd: `native-app.js` robi wtedy to samo co wcześniej.
+5. **Od iPhone’a:** ekran bez sieci z „Spróbuj ponownie” (słowa z `offline.html`), krótkie drgnięcia telefonu przy nagrodach i minigrach, okno udostępniania, strony regulaminu w przeglądarce nad grą, ikona i ekran startowy z logo gry.
+6. **Sprawdzone w symulatorze:** moduły strony, zapis ustawień, dźwięki, muzyka, filmy i obrazki na płótnie działają pod własnym adresem aplikacji, więc wyjście awaryjne z planu (otwieranie strony insightrpg.com) nie jest potrzebne. Nowy gracz przechodzi rejestrację, wprowadzenie i pierwszą wyprawę, a po powrocie z poczty gra sama widzi potwierdzony adres. Film i przejście gry powstają na iOS 18, a aplikację buduje i sprawdza też najnowszy system (iOS 26), na którym darmowej maszynie GitHuba brakuje pamięci na całą grę.
+7. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
+
+## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
+
+Zasady Apple nie pozwalają aplikacji wspominać o innych sklepach, telefonach i sposobach płacenia ani dawać niczego za kod. Aplikacja podpisuje każde zapytanie nagłówkiem `X-Insight-App`, a serwer (`src/server/platform.js`) odpowiada wtedy bez tych rzeczy. Nagłówek można podrobić, więc nigdy nic nie daje, tylko chowa. W przeglądarce i na Androidzie nic się nie zmienia.
+
+1. **Zakupy:** w aplikacji serwer odpowiada, że zakupu nie ma, a Sklep Systemu nie pokazuje przycisku „Kup Punkty Systemu”. Wróci z zakupem przez Apple (etap 3). Punkty kupione w przeglądarce są na koncie także na iPhonie.
+2. **Kody podarunkowe:** pola nie ma, a serwer odmawia. Obejście dla gracza: ten sam kod wpisze w przeglądarce, na tym samym koncie.
+3. **Ocena w Sklepie Play:** okna i wiersza nie ma.
+4. **„Co nowego?” i FAQ:** znika punkt albo zdanie ze słowami o Google Play, Stripe, BLIK-u, Androidzie, Chrome albo kodach. Reszta wpisu zostaje. Dotyczy też wpisów, które autor doda później.
+5. **Zmienione imię:** gracz z iPhone’em czyta, że imię łamało „zasady gry”, a nie „zasady Google Play”.
+6. **Losowanie na Discordzie zostaje** (życzenie autora do D2, żeby nie wyłączać funkcji). Apple chce wtedy zasad losowania w aplikacji, więc w Ustawieniach pod przyciskiem Discorda jest „Jak to działa?” z zasadami i zdaniem, że Apple nie jest sponsorem.
+7. **Jednoręki bandyta** pokazuje w aplikacji szanse od razu nad przyciskami, a nie dopiero pod „Jak to działa?”.
+8. **Pilnują tego** `test/ios-platform.test.js` (odpowiedzi serwera i pliki strony) i `tools/ios-words.cjs`, który przechodzi w przeglądarce ok. 80 ekranów po polsku i po angielsku i czyta każde słowo (zadanie „Słowa na ekranach” w `ios.yml`).
+9. **Strony pomocy** `insightrpg.com/pomoc` i `/support`, których wymaga App Store: kontakt (tylko mail z Regulaminu), zgłaszanie błędów i graczy, zwroty i usunięcie konta. Nie wymieniają żadnego sklepu. Link „Pomoc” jest w Ustawieniach samej aplikacji, a w przeglądarce prowadzi do nich tylko adres.
+10. **Salon Gier na iPhonie ma wyłącznik w Panelu autora** („Salon Gier na iPhonie”, `ios_parlour` w `server_settings`, `src/server/parlour.js`). Na start jest włączony: Salon jest w aplikacji cały (D2 B). Wyłączamy go tylko wtedy, gdy Apple odmówi, bez nowej aplikacji i bez wdrożenia; działa po najwyżej 30 sekundach, a gracz widzi to po ponownym otwarciu gry. Ponowne włączenie wymaga wiedzy Apple.
+11. **Po wyłączeniu** w aplikacji nie ma Loterii, Koła Fortuny, Jednorękiego bandyty i partii kart o stawkę, a serwer odmawia ich także na wprost. Zostają karty: trening u Szczęsnego i mieszkańców, pakiety, talie, Arena kart i partie na żywo bez stawki. Wyzwanie o złoto wysłane z przeglądarki można na iPhonie tylko odrzucić, z podpowiedzią, żeby wysłać własne bez złota. Znikają też słowa o tych grach: u Szczęsnego (własna historia i powitania, `withoutGames`), w zasadach kart (`withoutStakes`), w samouczku, na czacie, w „Co nowego?” i w FAQ, a zadanie „Zagraj partie kart” prowadzi na Arenę. W przeglądarce i na Androidzie to samo konto ma wszystko.
+12. **Powiadomienia:** 22.12.2026 wersja testowa sprawdziła, że serwer gry sam łączy się z usługą powiadomień Apple (odpowiedź 403 `InvalidProviderToken` na zmyślony klucz, czyli taka, jak trzeba). Nie potrzeba pośrednika.
+13. **Tłumaczenie czatu pyta na iPhonie o zgodę.** Apple chce, żeby gracz wiedział, że treść trafia do cudzej sztucznej inteligencji, i zgodził się, zanim to się stanie. Przy pierwszym „Przetłumacz”, na czacie albo pod wpisem w „Co nowego?”, okno mówi, co i dokąd idzie (treść jednej wiadomości do Workers AI firmy Cloudflare, bez imienia i konta). Bez zgody serwer niczego nie wysyła. Zgoda jest na koncie (`users.translate_consent_at`), a cofa się ją w ustawieniach czatu. Zasady czatu w aplikacji mają też zdanie dla piszących, że ich wiadomość ktoś może przetłumaczyć. W przeglądarce i na Androidzie nic się nie zmienia: mówi o tym Polityka prywatności.
+
 ## Skrzynia Konta pod ręką (0.8.49, 22.12.2026)
 
 Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiały do craftu znajdujące się w skrzyni konta były dostępne do użytku dla wszystkich postaci bez wyciągania ich. Uciążliwe jest ciągłe przerzucanie tych materiałów pomiędzy postaciami”. Autor: „nie zamykaj opcji za Punktami Systemu, zrób żeby to było domyślnie dostępne za darmo”.

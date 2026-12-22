@@ -124,7 +124,7 @@ describe('cards of Talia Systemu on the Targowisko', () => {
     const bought = await act('Kupiec', 'buy', { offerId: seen.offers[0].id });
     assert.equal(bought.status, 200, JSON.stringify(bought.data));
     assert.equal(await gold('Kupiec'), 100000 - 300);
-    assert.equal((await act('Kupiec', 'collect', {})).status, 200);
+    // Straight into the buyer's collection (22.12.2026).
     assert.deepEqual(await held(ids.Kupiec), { copies: 2, traded: 2 });
     // They count for the level, not in the Encyklopedia.
     const salon = (await call('GET', '/api/cards', { cookie: cookies.Kupiec })).data.cards.collection.find((card) => card.id === FIND);
@@ -197,7 +197,6 @@ describe('cards of Talia Systemu on the Targowisko', () => {
     const seen = await market('Kupiec', '?kind=effect-card');
     assert.deepEqual(seen.offers.map((offer) => [offer.goods.kind, offer.goods.key, offer.goods.face.effect]), [['effect-card', 'mist', true]]);
     assert.equal((await act('Kupiec', 'buy', { offerId: seen.offers[0].id })).status, 200);
-    assert.equal((await act('Kupiec', 'collect', {})).status, 200);
     assert.equal(await effects(ids.Kupiec, 'mist'), 2);
   });
 

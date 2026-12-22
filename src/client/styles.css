@@ -1126,7 +1126,6 @@ a.combat-door:active .combat-door-scene {
   flex-shrink: 0;
 }
 
-
 /* The gold is a button: it opens the camp's resources under it. Gold over
    Punkty Systemu, as the levels stand one over the other. */
 .gold {
@@ -4294,7 +4293,6 @@ img.area-art {
   background: radial-gradient(circle, rgba(185, 174, 148, 0.18), rgba(13, 17, 11, 0.55));
   color: var(--text);
 }
-
 
 /* Hunt length: a slider in 5-minute steps with a button for one step on each side. */
 .duration-picker {
@@ -13063,7 +13061,6 @@ button.skill-row {
   }
 }
 
-
 .minigame-gauge--heat .minigame-marker::before {
   border-color: #3a1a10;
   background: radial-gradient(circle at 50% 70%, #ffd36b, #e0602b 60%, #8f2e22);
@@ -18552,13 +18549,7 @@ button.tale-seal-face {
   opacity: 0.75;
 }
 
-/* The list under them stands in the column as it did without them. */
-.market-filtered {
-  display: contents;
-}
-
-.market-list,
-.market-picks {
+.market-list {
   display: grid;
   gap: 10px;
   margin: 0;
@@ -18571,26 +18562,14 @@ button.tale-seal-face {
   gap: 6px;
 }
 
-.market-offer p,
-.market-intro p {
+.market-offer p {
   margin: 0;
-}
-
-.market-intro {
-  display: grid;
-  gap: 6px;
 }
 
 .market-price {
   font-family: var(--font-system);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-.market-leading {
-  align-self: center;
-  color: var(--system);
-  font-weight: 600;
 }
 
 /* Who of the character's companions can wear an item, on its card at the
@@ -18913,7 +18892,6 @@ button.tale-seal-face {
     transform: rotate(-2deg);
   }
 }
-
 
 /* The Jednoręki bandyta (casino.js, bandit-machine.js, #350): the machine
    beside its controls on a computer, above them on a phone. The machine is
@@ -21565,47 +21543,6 @@ button.tcard-slot {
   font-size: 17px;
 }
 
-.market-pick {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.market-pick > .item-summary-art {
-  flex: 1;
-}
-
-/* An item to put up (listSheet): its card unfolds under a tap across the
-   whole row, "Wybierz" stays beside its name. */
-.market-pick--item {
-  position: relative;
-  display: block;
-}
-
-.market-pick--item > .profile-item > summary {
-  padding-right: 108px;
-}
-
-.market-pick--item > .button {
-  position: absolute;
-  top: 2px;
-  right: 0;
-}
-
-/* A parcel to collect: its card unfolds under a tap across the whole row;
-   goods back without a buyer have "Wystaw ponownie" under it. */
-.market-parcel {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.market-parcel-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
 /* The goods with what the scrapper pays for them, under their name. */
 .market-pick-goods {
   flex: 1;
@@ -21615,17 +21552,9 @@ button.tcard-slot {
   min-width: 0;
 }
 
-/* What the scrapper pays, and what a piece went for lately on the price
-   sheet. */
-.market-scrap,
-.market-average {
+/* What the scrapper pays. */
+.market-scrap {
   font-size: 13px;
-}
-
-.market-reason {
-  flex: none;
-  font-size: 13px;
-  text-align: right;
 }
 
 /* A stack on the Targowisko that opens its card under a tap, with a mark
@@ -26139,7 +26068,6 @@ button.tcard-slot {
   min-height: 40px;
 }
 
-
 .side-chat-scroll {
   flex: 1;
   min-height: 0;
@@ -28883,171 +28811,10 @@ a.social-button {
    the Stół rozbiórki's marks and the favourite items (the author,
    10.11.2026; screens/market.js, screens/character.js). */
 
-/* The Targowisko's four tabs, and the Arena's with its Arena drużynowa and
-   its Karty (pvp-arena.js), all in sight: two by two, and in one row only
-   where the row itself is wide enough for its longest names („Tabela
-   tygodnia”, „Oferty graczy”). The width of the screen cannot tell: on a
-   tablet and a small computer the page is as narrow as on a phone (.screen,
-   440 px), and there one row cut those names. */
-.market-tabs--four {
-  flex-wrap: wrap;
-  overflow-x: visible;
-  container: four-tabs / inline-size;
-}
-
-.market-tabs--four .chat-tab {
-  flex: 1 1 calc(50% - 3px);
-  justify-content: center;
-  min-width: 0;
-  max-width: none;
-}
-
-@container four-tabs (min-width: 600px) {
-  .market-tabs--four .chat-tab {
-    flex-basis: 0;
-  }
-}
-
-/* "Wszystko", "Dla mnie" and "Licytuję" over the offers, each with how
-   many it holds under its name; the category chips go under them. */
-.market-top .segmented-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  min-width: 0;
-  padding: 4px;
-  line-height: 1.15;
-}
-
-.market-top-name {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.market-top .market-filter-count {
-  font-size: 12px;
-  letter-spacing: 0;
-}
-
-/* The search over the players' offers (a player's remarks, 11.11.2026;
-   screens/market.js): the kinds of goods as tabs under "Wszystko", three
-   to a row on a phone (15.12.2026: four to a row broke "Przedmioty" and
-   "Materiały" in half at 320 px); a kind nobody puts up now dimmed, still
-   a tap away. Eight kinds (the cards off) end on a row of two halves. */
-.market-kinds {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-}
-
-.market-kinds .segmented-option {
-  grid-column: span 4;
-  padding: 4px 2px;
-  font-size: 12px;
-  letter-spacing: 0.03em;
-}
-
-.market-kinds .segmented-option:nth-child(n + 4) {
-  border-top: 1px solid var(--system-line);
-}
-
-.market-kinds .segmented-option:nth-child(3n + 1) {
-  border-left: 0;
-}
-
-.market-kinds .segmented-option:nth-child(3n + 1):nth-last-child(2),
-.market-kinds .segmented-option:nth-child(3n + 1):nth-last-child(2) + .segmented-option {
-  grid-column: span 6;
-}
-
-.market-kinds .market-top--empty:not([aria-pressed='true']) {
-  opacity: 0.55;
-}
-
-/* From a tablet on, five over four (four over four for eight kinds). */
-@media (min-width: 640px) {
-  .market-kinds {
-    grid-template-columns: repeat(20, minmax(0, 1fr));
-  }
-
-  .market-kinds .segmented-option,
-  .market-kinds .segmented-option:nth-child(3n + 1):nth-last-child(2),
-  .market-kinds .segmented-option:nth-child(3n + 1):nth-last-child(2) + .segmented-option {
-    grid-column: span 4;
-  }
-
-  .market-kinds .segmented-option:nth-child(n + 4) {
-    border-top: 0;
-  }
-
-  .market-kinds .segmented-option:nth-child(3n + 1) {
-    border-left: 1px solid var(--system-line);
-  }
-
-  .market-kinds .segmented-option:first-child {
-    border-left: 0;
-  }
-
-  .market-kinds .segmented-option:nth-child(n + 6) {
-    grid-column: span 5;
-    border-top: 1px solid var(--system-line);
-  }
-
-  .market-kinds .segmented-option:nth-child(6) {
-    border-left: 0;
-  }
-
-  .market-kinds .segmented-option:first-child:nth-last-child(8),
-  .market-kinds .segmented-option:first-child:nth-last-child(8) ~ .segmented-option {
-    grid-column: span 5;
-  }
-
-  .market-kinds .segmented-option:first-child:nth-last-child(8) ~ .segmented-option:nth-child(5) {
-    border-top: 1px solid var(--system-line);
-    border-left: 0;
-  }
-
-  .market-kinds .segmented-option:first-child:nth-last-child(8) ~ .segmented-option:nth-child(6) {
-    border-left: 1px solid var(--system-line);
-  }
-}
-
-/* The class, who shops and the rarity: lists side by side where two fit,
-   one under another on a narrow phone. */
-.market-choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-  gap: 8px 10px;
-}
-
 .market-choice {
   display: grid;
   gap: 4px;
   min-width: 0;
-}
-
-.market-who {
-  margin: -4px 0 0;
-  font-size: 14px;
-}
-
-.market-sort {
-  margin: 0;
-}
-
-/* The Targowisko's four orders ("Najnowsze" since 17.11.2026), six over the
-   items (by level, 22.12.2026): beside
-   "Sortuj:" where they fit, under it, the whole width, where they do not,
-   and in two rows of two on the narrowest phones, so no name is squeezed. */
-.market-sort .bag-sort-options--4,
-.market-sort .bag-sort-options--6 {
-  flex-basis: 300px;
-}
-
-@media (max-width: 359px) {
-  .market-sort .bag-sort-options--4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* The offers found, dimmed while the next search is on its way, and how
@@ -29062,42 +28829,9 @@ a.social-button {
   opacity: 0.5;
 }
 
-.market-more {
-  margin: 0;
-  text-align: center;
-}
-
-/* A stack's price for a piece, under its price. */
-.market-offer .market-piece {
-  margin-top: -4px;
-  font-size: 14px;
-}
-
-/* An offer without bidding says so at a glance, under its price. */
-.market-offer .market-fixed {
-  color: var(--system);
-}
-
-/* "Wystaw": an auction or "Kup teraz" alone, and what the prices come to. */
-.market-ways {
-  margin: 10px 0 6px;
-}
-
-.market-way-note,
-.market-share,
-.market-cheaper {
-  margin: 0 0 8px;
-  font-size: 14px;
-}
-
 .trade-field[hidden],
 .avoid-rare[hidden] {
   display: none;
-}
-
-/* "Kup sztuki" and "Kup całość", as wide as each other. */
-.settlement-actions.market-actions--split {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* "Kup sztuki": how many, between "−" and "+". */
@@ -29112,33 +28846,6 @@ a.social-button {
 .market-pieces-row .trade-number {
   width: 132px;
   text-align: center;
-}
-
-/* An auction it bids on and leads no longer ("Licytuję"). */
-.market-outbid {
-  align-self: center;
-  color: var(--danger);
-  font-weight: 600;
-}
-
-/* A line of the Rejestr: what happened and for how much, over the goods. */
-.market-log-event {
-  color: var(--text);
-  font-family: var(--font-system);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.market-log--sold .market-log-event,
-.market-log--won .market-log-event {
-  color: var(--gold);
-}
-
-.market-log--expired .market-log-event,
-.market-log--withdrawn .market-log-event,
-.market-log--lost .market-log-event {
-  color: var(--text-muted);
 }
 
 /* A favourite item: a gold star in the bottom left corner of its tile,
@@ -37253,7 +36960,6 @@ button.core-socket:focus-visible {
   filter: brightness(0) drop-shadow(0 0 1px #c9b7ff) drop-shadow(0 0 5px #7b5fc7);
 }
 
-
 /* The Zniknięcie: the figure a faint shadow in its card while the stance
    holds, and two eyes in the dark. */
 .unit--vanished .unit-art > img,
@@ -38138,7 +37844,6 @@ button.core-socket:focus-visible {
 .achievement-title-now strong {
   color: var(--gold);
 }
-
 
 /* "Osiągnięcia" under the portrait on the Postać tab (1036.2). */
 .character-achievements {
@@ -48005,4 +47710,705 @@ button.siege-tag {
   flex-wrap: wrap;
   gap: 4px 14px;
   justify-content: flex-end;
+}
+
+/* The Targowisko from square to square (market-screens.js; the author,
+   22.12.2026, 3173–3175): one card a screen in the condensed style of the
+   Eksploracja (.ex-card), lists whose lines are all alike, and prices in the
+   gold of the coin beside them. */
+.with-chat-bubble .screen--game:has(.mk-card),
+.with-chat-bubble .screen--game:has(.mk-doors) {
+  padding-bottom: calc(var(--nav-height) + 56px + env(safe-area-inset-bottom));
+}
+
+.mk-card .ex-body {
+  gap: 10px;
+  padding: 12px;
+}
+
+.mk-good,
+.mk-change.verdict--better {
+  color: var(--leaf);
+}
+
+.mk-bad,
+.mk-change.verdict--worse {
+  color: var(--danger);
+}
+
+.mk-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.mk-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.mk-gold--big {
+  font-size: 17px;
+}
+
+/* What the scrapper pays, where no player has paid lately. */
+.mk-gold--scrap {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.mk-gold--scrap > :first-child {
+  filter: grayscale(1) brightness(0.8);
+}
+
+/* The start: what waits, and the four squares. */
+.mk-wait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.mk-wait-words {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mk-wait-words > span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.mk-wait .button {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 18px;
+}
+
+.mk-doors .combat-door {
+  width: min(134px, calc(50% - 11px));
+}
+
+.mk-doors .combat-doors-row {
+  gap: 12px 22px;
+}
+
+@container combat-doors (min-width: 540px) {
+  .mk-doors .combat-door {
+    width: 160px;
+  }
+}
+
+.mk-foot {
+  margin: -14px 0 0;
+  text-align: center;
+}
+
+.mk-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 -4px;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mk-label > span + span {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* "Kupuję": the way to what is better, and the squares. */
+.mk-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mk-hero--none {
+  border-color: var(--bark-line);
+}
+
+.mk-hero > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.mk-hero-art {
+  display: flex;
+  flex: none;
+}
+
+.mk-hero-art .slot {
+  width: 44px;
+  height: 44px;
+  background: var(--bg-deep);
+}
+
+.mk-hero-art .slot + .slot {
+  margin-left: -14px;
+}
+
+.mk-hero-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.mk-hero-words strong {
+  font-size: 18px;
+}
+
+.mk-hero-words .mk-note {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.mk-grid {
+  display: grid;
+  gap: 6px;
+}
+
+.mk-grid--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.mk-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mk-square {
+  padding: 5px 1px 6px;
+}
+
+.mk-square .ex-square-name {
+  font-size: 13px;
+}
+
+.mk-grid--five .ex-square-name {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.mk-square--good .ex-square-value {
+  color: var(--leaf);
+}
+
+.mk-square--off {
+  opacity: 0.5;
+}
+
+.mk-card-art {
+  width: 22px;
+  height: 32px;
+  background: url('/art/cards/back.png') center / contain no-repeat;
+}
+
+/* The chips over a list, and those of the bag in one line that scrolls. */
+.mk-chips {
+  margin: 0;
+}
+
+.mk-chips--center {
+  justify-content: center;
+}
+
+.mk-scroll {
+  display: flex;
+  gap: 6px;
+  margin: 0 -12px;
+  padding: 0 12px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mk-scroll .market-filter {
+  flex: none;
+}
+
+/* A line of a list: the picture, what it is, and the price at its end. */
+.mk-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mk-rows > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.mk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 13.5px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.mk-row .slot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.mk-row-words {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.mk-row-words strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  color: var(--rarity, var(--text));
+  font-size: 15.5px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.mk-row-end {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: 2px;
+}
+
+.mk-row .button--small {
+  width: auto;
+  min-height: 40px;
+  padding: 6px 12px;
+}
+
+.mk-change,
+.mk-sum {
+  font-family: var(--font-system);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.mk-bar {
+  display: block;
+  height: 4px;
+  margin-top: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--bg-deep);
+}
+
+.mk-bar > span {
+  display: block;
+  width: var(--part);
+  height: 100%;
+  background: var(--leaf);
+}
+
+.mk-parcel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mk-parcel > .mk-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.mk-parcel > .button--small {
+  flex: none;
+  width: auto;
+  min-height: 40px;
+  padding: 6px 12px;
+}
+
+.mk-row--free {
+  min-height: 48px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.mk-plus {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  border: 1.5px dashed var(--bark-line);
+  border-radius: 6px;
+  font-size: 20px;
+}
+
+.mk-worn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.mk-worn .slot {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.mk-worn > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.mk-worn strong {
+  color: var(--rarity, var(--text));
+}
+
+.mk-legend,
+.mk-empty,
+.mk-total {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.mk-legend {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.mk-legend .mk-gold {
+  font-size: 12px;
+}
+
+.mk-empty {
+  padding: 14px 0;
+  font-size: 15px;
+}
+
+.mk-total {
+  font-size: 15px;
+}
+
+.mk-total strong {
+  color: var(--gold);
+  font-family: var(--font-system);
+}
+
+/* A tile a good, and a tile for each thing of the bag. */
+.mk-found {
+  display: grid;
+  gap: 12px;
+}
+
+.mk-goods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 6px;
+}
+
+.mk-good-tile,
+.mk-bag-tile {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-world);
+}
+
+.mk-good-tile .slot {
+  width: 56px;
+  height: 56px;
+}
+
+.mk-good-tile strong {
+  display: grid;
+  align-items: center;
+  min-height: 29px;
+  font-size: 12.5px;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.mk-bag {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px 6px;
+}
+
+.mk-bag-tile .slot {
+  width: 54px;
+  height: 54px;
+}
+
+.mk-bag-tile--off {
+  opacity: 0.45;
+}
+
+.mk-find {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--system-line);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 17px;
+}
+
+/* Gościwit. */
+.mk-folk {
+  display: flex;
+  gap: 12px;
+}
+
+.mk-folk > div {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mk-folk-bust {
+  flex: none;
+  width: 96px;
+  height: 128px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+}
+
+/* The sheets: prices side by side, a name with a word under it by its field, and
+   the lines that open more. */
+.mk-worth {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mk-worth--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mk-worth > div {
+  display: grid;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  text-align: center;
+}
+
+.mk-worth span {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.mk-worth strong {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.mk-sold,
+.mk-said {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.mk-sold {
+  font-size: 13px;
+  text-align: center;
+}
+
+.mk-said {
+  min-height: 19px;
+}
+
+.mk-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mk-count .market-pieces-row {
+  gap: 6px;
+  margin: 0;
+}
+
+.mk-count .duration-step {
+  width: 44px;
+  min-height: 44px;
+}
+
+.mk-count .trade-number {
+  width: 96px;
+}
+
+.mk-field-name {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.mk-field-name + .trade-number {
+  flex: none;
+  width: 128px;
+  text-align: center;
+}
+
+.mk-warn {
+  margin: 0;
+  font-size: 14px;
+}
+
+.mk-under {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.mk-line {
+  min-height: 40px;
+}
+
+.mk-line[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+
+.mk-buttons {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mk-facts {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.mk-facts .mk-note {
+  display: block;
+}
+
+.mk-done {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.mk-slot-big {
+  width: 84px;
+  height: 84px;
+}
+
+.mk-range {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mk-filters .market-filters {
+  margin-top: 8px;
+}
+
+@container (min-width: 560px) {
+  .mk-goods,
+  .mk-bag,
+  .mk-grid--four {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .mk-grid--five {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 359px) {
+  .mk-grid--five,
+  .mk-bag {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The iPhone app (native-app.js): the page lies under the notch too, so
+   whatever scrolls there passes behind a strip as dark as the top bar. At
+   its top the page's own background goes up to the edge. */
+.ios-app--scrolled body::before {
+  content: '';
+  position: fixed;
+  inset: var(--ios-raised, 0) 0 auto;
+  z-index: 19;
+  height: env(safe-area-inset-top);
+  background: var(--bg-deep);
+  pointer-events: none;
+}
+
+/* „Trening” alone, where the app has no matches of cards for a stake
+   (src/server/parlour.js). */
+.ios-app .cards-tier-actions > :only-child {
+  grid-column: 1 / -1;
 }

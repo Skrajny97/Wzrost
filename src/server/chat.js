@@ -37,7 +37,9 @@ import { chronicleShown } from './guild-chronicle.js';
 import { guildChannel, guildNews, guildOf, guildTagSql } from './guilds.js';
 import { findMentions, mentionPeople, mentionsSaved, mentionsSql, mentionsView, newestMentions } from './mentions.js';
 import { chatAccountName } from './names.js';
+import { withoutDraws } from './parlour.js';
 import { partyNews } from './parties.js';
+import { iosApp } from './platform.js';
 import { tradeNews } from './trades.js';
 import { duelNews } from './card-duel.js';
 import { newsCommentsOn } from './features.js';
@@ -566,17 +568,19 @@ export async function readChat(context) {
   // channels the reader's role there, for the pin and the links (#360).
   const pinned = !other && asked === GUILD ? group : null;
   const inGuild = Boolean(group) && ofGuild(group);
+  // Without the Loteria's draws where the iPhone app has no Salon (parlour.js).
+  const draws = withoutDraws('m.');
   const [messages, hidden, blocked, reports, conversations, member, pin] = await db.batch([
     db
       .prepare(
         `SELECT m.id, m.channel, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
                 c.cosmetics, ${guildTagSql('m.character_id')} AS guild_tag, ${mentionsSql('m.id')} AS mentions
          FROM chat_messages m JOIN users u ON u.id = m.user_id LEFT JOIN characters c ON c.id = m.character_id
-         WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))
+         WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))${draws.sql}
          ORDER BY m.id DESC LIMIT ?`,
       )
       // The comments of an entry all at once: nothing asks for them again.
-      .bind(...binds, after, userId, group && ofNews(group) ? content().chat.rules.keep : content().chat.rules.page),
+      .bind(...binds, after, userId, ...draws.binds, group && ofNews(group) ? content().chat.rules.keep : content().chat.rules.page),
     db.prepare(`SELECT m.id FROM chat_messages m WHERE ${where} AND m.id >= ? AND m.id <= ? AND m.hidden_at IS NOT NULL`).bind(...binds, from || after, after),
     blockedList(db, userId),
     db.prepare(role ? 'SELECT COUNT(DISTINCT message_id) AS count FROM chat_reports WHERE closed_at IS NULL' : 'SELECT NULL AS count'),
@@ -646,11 +650,12 @@ export async function latestChat(context) {
   // party's channel.
   const [guild, party] = await Promise.all([guildOf(db, character.id), partyChannelOf(db, character.id)]);
   // The System's messages light it for everyone, the winner too.
+  const draws = withoutDraws();
   const newest = `SELECT MAX(id) AS id FROM chat_messages
          WHERE channel = ? AND hidden_at IS NULL AND (system = 1 OR (user_id != ? AND user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)))`;
   const leading = leadsGuild(guild);
   const [row, conversations, friends, trade, read, partyInvites, guildRow, guildInvites, activity, mentions, duel, noticeRow, leadRow, partyRow, staffRow] = await Promise.all([
-    db.prepare(newest).bind(chatChannels({ own: true })[0].id, session.userId, session.userId).first(),
+    db.prepare(newest + draws.sql).bind(chatChannels({ own: true })[0].id, session.userId, session.userId, ...draws.binds).first(),
     conversationsOf(db, session.userId, character.id).all(),
     friendNews(db, character.id, context.now),
     tradeNews(db, character.id, context.now),
@@ -740,9 +745,11 @@ export async function acceptChatRules(context) {
 // (#355): whether "@wszyscy" in its guild's channel tags it (`everyone`),
 // on unless its player turned it off (mentions.js).
 export async function chatSettings(context) {
-  const { character, db } = await requireChatter(context);
+  const { session, character, db } = await requireChatter(context);
   const row = await db.prepare("SELECT CASE WHEN json_valid(prefs) THEN json_extract(prefs, '$.everyone') END AS everyone FROM characters WHERE id = ?").bind(character.id).first();
-  return json({ everyone: row?.everyone !== 0 });
+  // In the iPhone app also whether the player agreed to the translations.
+  const translate = iosApp() && translationOn(context.env) ? { translate: await agreedToTranslate(db, session.userId) } : {};
+  return json({ everyone: row?.everyone !== 0, ...translate });
 }
 
 // POST /api/chat/settings {everyone}: "@wszyscy" tags the character again,
@@ -751,8 +758,14 @@ export async function chatSettings(context) {
 // ustawień czatu”). Kept with the character, as its guild is its own, on
 // every device; its other preferences stay as they are.
 export async function setChatSettings(context) {
-  const { character, db } = await requireChatter(context);
+  const { session, character, db } = await requireChatter(context);
   const body = await readJson(context.request);
+  // {translate}: the iPhone app's agreement to the translations, given or
+  // taken back.
+  if (typeof body?.translate === 'boolean' && iosApp()) {
+    await db.prepare('UPDATE users SET translate_consent_at = ? WHERE id = ?').bind(body.translate ? context.now : null, session.userId).run();
+    return chatSettings(context);
+  }
   if (typeof body?.everyone !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
   await db
     .prepare("UPDATE characters SET prefs = json_set(CASE WHEN json_valid(prefs) THEN prefs ELSE '{}' END, '$.everyone', json(?)) WHERE id = ?")
@@ -892,6 +905,10 @@ async function readable(db, character, userId, row, role = null) {
   return !(await db.prepare('SELECT 1 FROM chat_blocks WHERE user_id = ? AND blocked_id = ?').bind(userId, row.user_id).first());
 }
 
+// Whether the player agreed to the machine translation, which the iPhone app
+// asks for (0230).
+const agreedToTranslate = async (db, userId) => Boolean(await db.prepare('SELECT translate_consent_at AS at FROM users WHERE id = ?').bind(userId).first('at'));
+
 // POST /api/chat/translate {id}: the message in the language the player
 // plays in, by the machine (714 A, translate.js). A translation made once
 // is kept for everyone who asks in that language; a new one counts towards
@@ -902,6 +919,12 @@ export async function translateChat(context) {
   const { env, now } = context;
   if (!translationOn(env)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const body = await readJson(context.request);
+  // In the iPhone app only once the player agreed (0230): asked by the page
+  // at the first tap, which then asks again with `consent`.
+  if (iosApp()) {
+    if (body.consent === true) await db.prepare('UPDATE users SET translate_consent_at = COALESCE(translate_consent_at, ?) WHERE id = ?').bind(now, session.userId).run();
+    else if (!(await agreedToTranslate(db, session.userId))) throw new ApiError(403, 'translate_consent', 'Najpierw zgódź się na tłumaczenie wiadomości.');
+  }
   const id = Number.isInteger(body.id) && body.id > 0 ? body.id : 0;
   const row = id
     ? await db

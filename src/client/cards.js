@@ -681,14 +681,28 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
 
   // --- Before a match ------------------------------------------------------
 
+  // Whether there are matches for a stake here at all: none in the iPhone
+  // app without the Salon's games (src/server/parlour.js), only trainings.
+  const stakes = () => view.staked.limit > 0;
+
   // The day's staked matches on a plaque.
   const plaque = () =>
+    stakes() &&
     h(
       'div',
       { class: 'cards-plaque' },
       icon('dice', { size: 18, className: 'cards-plaque-icon' }),
       h('span', { text: t('Partie o stawkę dziś: {used} z {limit}', { used: view.staked.today, limit: view.staked.limit }) }),
     );
+
+  // What the quick matches are.
+  const quickWords = () =>
+    h('p', {
+      class: 'muted',
+      text: stakes()
+        ? t('„Szybko” i „Szybki trening”: gra rozegra partię za Ciebie od razu, Twoją talią, kartą bohatera i kartami efektów. Nagrody są takie same jak za grę ręczną.')
+        : t('„Szybki trening”: gra rozegra partię za Ciebie od razu, Twoją talią, kartą bohatera i kartami efektów.'),
+    });
 
   // Szczęsny's table on the Salon's picture: his words, the day's staked
   // matches, and his starter deck while it waits. Taken on the Karty's
@@ -978,49 +992,53 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
           ),
           // The stake and what a win gives, then the reward of the day and
           // the first win's card, each taken or still waiting.
-          h(
-            'p',
-            { class: 'cards-tier-facts' },
-            h('span', {}, t('Stawka partii'), ' ', h('strong', { text: t('{gold} zł', { gold: formatNumber(tier.stake) }) })),
-            h('span', {}, t('Za wygraną zgarniesz'), ' ', h('strong', { text: t('{gold} zł', { gold: formatNumber(tier.win) }) })),
-          ),
-          h(
-            'p',
-            { class: 'cards-tier-facts' },
-            tier.rewarded
-              ? h('span', { class: 'cards-tier-done' }, icon('check', { size: 14 }), t('Nagroda dnia odebrana'))
-              : h('span', {}, t('Nagroda dnia'), ' ', h('strong', { text: t('+{gold} zł', { gold: formatNumber(tier.reward) }) })),
-            tier.beaten
-              ? h('span', { class: 'cards-tier-done' }, icon('check', { size: 14 }), t('Stopień pokonany'))
-              : h('span', {}, t('Pierwsza wygrana'), ' ', h('strong', { class: 'cards-rarity', vars: { '--rarity': tier.firstWin.color }, text: t('karta: {rarity}', { rarity: tier.firstWin.name }) })),
-            // The effect card of its first staked win since they came (977.3 B).
-            tier.effectWin &&
-              h('span', {}, t('Wygrana o stawkę'), ' ', h('strong', { class: 'cards-rarity', vars: { '--rarity': tier.effectWin.color }, text: t('karta efektu: {rarity}', { rarity: tier.effectWin.name }) })),
-          ),
+          stakes() &&
+            h(
+              'p',
+              { class: 'cards-tier-facts' },
+              h('span', {}, t('Stawka partii'), ' ', h('strong', { text: t('{gold} zł', { gold: formatNumber(tier.stake) }) })),
+              h('span', {}, t('Za wygraną zgarniesz'), ' ', h('strong', { text: t('{gold} zł', { gold: formatNumber(tier.win) }) })),
+            ),
+          stakes() &&
+            h(
+              'p',
+              { class: 'cards-tier-facts' },
+              tier.rewarded
+                ? h('span', { class: 'cards-tier-done' }, icon('check', { size: 14 }), t('Nagroda dnia odebrana'))
+                : h('span', {}, t('Nagroda dnia'), ' ', h('strong', { text: t('+{gold} zł', { gold: formatNumber(tier.reward) }) })),
+              tier.beaten
+                ? h('span', { class: 'cards-tier-done' }, icon('check', { size: 14 }), t('Stopień pokonany'))
+                : h('span', {}, t('Pierwsza wygrana'), ' ', h('strong', { class: 'cards-rarity', vars: { '--rarity': tier.firstWin.color }, text: t('karta: {rarity}', { rarity: tier.firstWin.name }) })),
+              // The effect card of its first staked win since they came (977.3 B).
+              tier.effectWin &&
+                h('span', {}, t('Wygrana o stawkę'), ' ', h('strong', { class: 'cards-rarity', vars: { '--rarity': tier.effectWin.color }, text: t('karta efektu: {rarity}', { rarity: tier.effectWin.name }) })),
+            ),
           tier.effects && h('p', { class: 'muted small', text: t('Szczęsny gra tu też kartami efektów.') }),
           h(
             'div',
             { class: 'cards-tier-actions' },
-            h('button', {
-              type: 'button',
-              class: 'button button--world',
-              text: gold < tier.stake ? t('Brakuje złota') : t('Zagraj o {gold} zł', { gold: formatNumber(tier.stake) }),
-              disabled: noDeck || busy || limit || gold < tier.stake,
-              onClick: start(tier, true),
-            }),
+            stakes() &&
+              h('button', {
+                type: 'button',
+                class: 'button button--world',
+                text: gold < tier.stake ? t('Brakuje złota') : t('Zagraj o {gold} zł', { gold: formatNumber(tier.stake) }),
+                disabled: noDeck || busy || limit || gold < tier.stake,
+                onClick: start(tier, true),
+              }),
             h('button', { type: 'button', class: 'button button--system', text: t('Trening'), disabled: noDeck || busy, onClick: start(tier, false) }),
           ),
           // „Szybka partia” (1490 A): the game plays it at once.
           h(
             'div',
             { class: 'cards-tier-actions cards-tier-quick' },
-            h('button', {
-              type: 'button',
-              class: 'button button--world button--small',
-              text: t('Szybko o {gold} zł', { gold: formatNumber(tier.stake) }),
-              disabled: noDeck || busy || limit || gold < tier.stake,
-              onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ tier: tier.number, staked: true }))),
-            }),
+            stakes() &&
+              h('button', {
+                type: 'button',
+                class: 'button button--world button--small',
+                text: t('Szybko o {gold} zł', { gold: formatNumber(tier.stake) }),
+                disabled: noDeck || busy || limit || gold < tier.stake,
+                onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ tier: tier.number, staked: true }))),
+              }),
             h('button', {
               type: 'button',
               class: 'button button--system button--small',
@@ -1032,9 +1050,9 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
           restRow({ tier: tier.number }, tier.stake, noDeck || busy || limit || gold < tier.stake),
         ),
       ),
-      h('p', { class: 'muted', text: t('„Szybko” i „Szybki trening”: gra rozegra partię za Ciebie od razu, Twoją talią, kartą bohatera i kartami efektów. Nagrody są takie same jak za grę ręczną.') }),
+      quickWords(),
       !limit && view.staked.limit - view.staked.today >= 2 && h('p', { class: 'muted', text: t('„Rozegraj pozostałe partie”: gra rozegra za Ciebie od razu, jedna po drugiej, wszystkie dzisiejsze partie o stawkę, póki starczy złota na stawkę.') }),
-      limit && h('p', { class: 'muted', text: t('Na dziś to już wszystkie partie o stawkę. Trening jest bez limitu.') }),
+      stakes() && limit && h('p', { class: 'muted', text: t('Na dziś to już wszystkie partie o stawkę. Trening jest bez limitu.') }),
     );
   }
 
@@ -1176,13 +1194,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
       'section',
       { class: 'stack resident-cards', 'data-guide': 'resident-cards' },
       h('h3', { class: 'section-title', text: t('Karty {with}', { with: table.with }) }),
-      view.starter &&
-        h(
-          'div',
-          { class: 'cards-plaque' },
-          icon('dice', { size: 18, className: 'cards-plaque-icon' }),
-          h('span', { text: t('Partie o stawkę dziś: {used} z {limit}', { used: view.staked.today, limit: view.staked.limit }) }),
-        ),
+      view.starter && plaque(),
       elsewhere(),
       h(
         'article',
@@ -1195,28 +1207,30 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
         ),
         h('div', { class: 'tcard-grid tcard-grid--deck' }, table.cards.map((card) => face(card, { compact: true }))),
         h('p', { class: 'muted', text: t('To {shown} z {size} kart {of}. Resztę zobaczysz przy stole.', { shown: table.cards.length, size: table.size, of: table.of }) }),
-        h(
-          'p',
-          { class: 'cards-tier-facts' },
-          h('span', {}, t('Stawka partii'), ' ', h('strong', { text: t('{gold} zł', { gold: formatNumber(table.stake) }) })),
-          h('span', {}, t('Za wygraną zgarniesz'), ' ', h('strong', { text: t('{gold} zł', { gold: formatNumber(table.win) }) })),
-        ),
-        cardsToWin,
+        stakes() &&
+          h(
+            'p',
+            { class: 'cards-tier-facts' },
+            h('span', {}, t('Stawka partii'), ' ', h('strong', { text: t('{gold} zł', { gold: formatNumber(table.stake) }) })),
+            h('span', {}, t('Za wygraną zgarniesz'), ' ', h('strong', { text: t('{gold} zł', { gold: formatNumber(table.win) }) })),
+          ),
+        stakes() && cardsToWin,
         !view.starter && h('p', { class: 'region-warning', text: t('Najpierw weź talię od Szczęsnego w Salonie Gier.') }),
         view.starter && !view.deck && h('p', { class: 'region-warning', text: t('Najpierw ułóż talię z {count} kart.', { count: view.deckSize }) }),
-        ready && limit && h('p', { class: 'muted', text: t('Na dziś to już wszystkie partie o stawkę. Trening jest bez limitu.') }),
+        ready && stakes() && limit && h('p', { class: 'muted', text: t('Na dziś to już wszystkie partie o stawkę. Trening jest bez limitu.') }),
         ready && !busy && deckSlotsRow(view.decks, { onPlay: apply, label: t('Twoja talia') }),
         ready
           ? h(
               'div',
               { class: 'cards-tier-actions' },
-              h('button', {
-                type: 'button',
-                class: 'button button--world',
-                text: gold < table.stake ? t('Brakuje złota') : t('Zagraj o {gold} zł', { gold: formatNumber(table.stake) }),
-                disabled: busy || limit || gold < table.stake,
-                onClick: start(true),
-              }),
+              stakes() &&
+                h('button', {
+                  type: 'button',
+                  class: 'button button--world',
+                  text: gold < table.stake ? t('Brakuje złota') : t('Zagraj o {gold} zł', { gold: formatNumber(table.stake) }),
+                  disabled: busy || limit || gold < table.stake,
+                  onClick: start(true),
+                }),
               h('button', { type: 'button', class: 'button button--system', text: t('Trening'), disabled: busy, onClick: start(false) }),
             )
           : h('a', { class: 'button button--world', href: view.starter ? DECK : CARDS, text: t('Talia Systemu w Salonie Gier') }),
@@ -1225,13 +1239,14 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
           h(
             'div',
             { class: 'cards-tier-actions cards-tier-quick' },
-            h('button', {
-              type: 'button',
-              class: 'button button--world button--small',
-              text: t('Szybko o {gold} zł', { gold: formatNumber(table.stake) }),
-              disabled: busy || limit || gold < table.stake,
-              onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ resident, staked: true }))),
-            }),
+            stakes() &&
+              h('button', {
+                type: 'button',
+                class: 'button button--world button--small',
+                text: t('Szybko o {gold} zł', { gold: formatNumber(table.stake) }),
+                disabled: busy || limit || gold < table.stake,
+                onClick: (event) => withButton(event.currentTarget, () => orAgain(() => quickMatch({ resident, staked: true }))),
+              }),
             h('button', {
               type: 'button',
               class: 'button button--system button--small',
@@ -1241,7 +1256,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
             }),
           ),
         ready && restRow({ resident }, table.stake, busy || limit || gold < table.stake),
-        ready && h('p', { class: 'muted', text: t('„Szybko” i „Szybki trening”: gra rozegra partię za Ciebie od razu, Twoją talią, kartą bohatera i kartami efektów. Nagrody są takie same jak za grę ręczną.') }),
+        ready && quickWords(),
         ready && !limit && view.staked.limit - view.staked.today >= 2 && h('p', { class: 'muted', text: t('„Rozegraj pozostałe partie”: gra rozegra za Ciebie od razu, jedna po drugiej, wszystkie dzisiejsze partie o stawkę, póki starczy złota na stawkę.') }),
       ),
     );

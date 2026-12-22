@@ -5,21 +5,25 @@
 // Putting up an offer takes its goods off the character at once; a bid takes
 // the bidder's gold at once and gives the one it outbids theirs back at
 // once. An offer that ends is settled once, by whoever comes first: a
-// request to the Targowisko or the minute's cron. What a trade gives waits
-// at the Targowisko as a parcel until its character collects it: goods won
-// or bought, goods back from an offer without a buyer, a sale's gold. Goods
-// back can go up again straight from their parcel, with the prices of the
-// offer they came back from filled in (relistParcel). The
-// trade's reputation with the Kompania Kupców comes with the collecting,
-// up to the day's limit. Each change runs as one batch whose first
+// request to the Targowisko or the minute's cron. What is bought at once goes
+// straight into the buyer's bag (the author, 22.12.2026, 3175; intoBag). What
+// a trade gives later waits at the Targowisko as a parcel until its character
+// collects it: goods won, an item bought into a full bag, goods back from an
+// offer without a buyer, a sale's gold. Goods back can go up again straight
+// from their parcel, at the prices of the offer they came back from
+// (relistParcel). The trade's reputation with the Kompania Kupców comes with
+// the goods and the gold, up to the day's limit. Each change runs as one batch whose first
 // statement fails it unless everything is still as read, so two taps or two
 // buyers never both get through.
 //
 // An offer with "Kup teraz" alone has no bids (fixedPrice in the engine), and
 // a stack so put up may be sold by the piece too (22.12.2026; migration
-// 0240, buyPieces): what is left of it stays up until its end, its seller's
-// gold and a buyer's pieces gather in one parcel and one line of the Rejestr
-// each, however many the purchases.
+// 0240): what is left of it stays up until its end, its seller's gold gathers
+// in one parcel, and the purchases in one line of the history for each of the
+// two. One purchase may take pieces of several sellers, the cheapest first
+// (buyGoods), and none ever takes more gold than its button said (noDearer).
+//
+// The screens of the Targowisko, each asked for alone: market-pages.js.
 
 import {
   bidBlock,
@@ -50,6 +54,7 @@ import {
   parseStack,
   piecesBlock,
   piecesCost,
+  piecesPlan,
   piecesShare,
   potionPrice,
   questPeriod,
@@ -64,6 +69,7 @@ import {
   wearFromOf,
   wholePrice,
 } from '../engine/index.js';
+import { marketScreen } from './market-pages.js';
 import { bagCapacityOf, bagItems, bagPlaces, characterView, itemPowers, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer, requireUnbound, UNBOUND } from './characters.js';
 import { content } from './content.js';
 import { assertion, atomically as atomicBatch, raced } from './atomic.js';
@@ -213,7 +219,7 @@ const offerOf = (row) => ({
 // Sold by the piece, "Kup teraz" is the price of all that is left, and
 // `pieces` tells a piece's price, how many went up, and to the seller the
 // gold paid so far (`count` of the goods: those left).
-function offerView(row, wearer, team = teamOf(wearer)) {
+export function offerView(row, wearer, team = teamOf(wearer)) {
   const offer = offerOf(row);
   const own = row.seller_id === wearer.id;
   const buyNow = offer.piecePrice ? wholePrice(offer) : row.buy_now;
@@ -309,17 +315,17 @@ const goldParcel = (db, offer, price, now) =>
         ...saleFamePoints(db, offer.seller_id, offer.id, now),
       ];
 
-// What one more purchase of pieces brings `characterId`: added to its parcel
-// of the offer while that still waits, else a parcel of its own (`kind`,
-// `good` and `count` of it, `price` what they were worth).
-const joinParcel = (db, offer, characterId, { kind, good = null, count, reason, price }, now) => [
-  db.prepare('UPDATE market_parcels SET count = count + ?, price = price + ? WHERE character_id = ? AND offer_id = ? AND reason = ?').bind(count, price, characterId, offer.id, reason),
+// The gold one more purchase of pieces brings their seller: added to the
+// parcel of the offer's gold while that still waits, else a parcel of its own
+// (`price` what the pieces cost).
+const joinGold = (db, offer, count, price, now) => [
+  db.prepare("UPDATE market_parcels SET count = count + ?, price = price + ? WHERE character_id = ? AND offer_id = ? AND reason = 'sold'").bind(count, price, offer.seller_id, offer.id),
   db
     .prepare(
-      `INSERT INTO market_parcels (character_id, offer_id, kind, good, count, reason, price, created_at)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM market_parcels WHERE character_id = ? AND offer_id = ? AND reason = ?)`,
+      `INSERT INTO market_parcels (character_id, offer_id, kind, count, reason, price, created_at)
+       SELECT ?, ?, 'gold', ?, 'sold', ?, ? WHERE NOT EXISTS (SELECT 1 FROM market_parcels WHERE character_id = ? AND offer_id = ? AND reason = 'sold')`,
     )
-    .bind(characterId, offer.id, kind, good, count, reason, price, now, characterId, offer.id, reason),
+    .bind(offer.seller_id, offer.id, count, price, now, offer.seller_id, offer.id),
 ];
 
 // The line of the Rejestr of an offer sold by the piece for `characterId`
@@ -501,7 +507,7 @@ export function knownGood(kind, key) {
 // (`cards`, ownedCards in card-goods.js), each with whether a match running
 // now holds it (`busy`). An item bound to the account (#418, #453) never
 // goes up, so it is not on the list.
-function sellable(player, now, cards = []) {
+export function sellable(player, now, cards = []) {
   const { row } = player;
   const sellBonus = sellBonusWith(player.row, campLevels(player.buildings, now, content()));
   const stacks = { herb: herbsOf(row), potion: potionsOf(row), material: JSON.parse(row.materials ?? '{}'), part: JSON.parse(row.parts ?? '{}'), mineral: mineralsOf(row), pantry: pantryOf(row) };
@@ -531,7 +537,7 @@ function sellable(player, now, cards = []) {
 // it can put up (ownedCards, each with the decks it is in), and the copies
 // of each it has (`have`, by "kind:id"), which every card's offer tells it,
 // with the words of the page.
-async function marketCards(db, row) {
+export async function marketCards(db, row) {
   if (!cardsHere()) return { own: [], view: null };
   const [collection, effects] = await Promise.all([cardCollection(db, row.id), effectCollection(db, row.id)]);
   const have = Object.fromEntries([...[...collection].map(([id, copies]) => [`card:${id}`, copies]), ...[...effects].map(([id, copies]) => [`effect-card:${id}`, copies])]);
@@ -550,7 +556,7 @@ function wandererFor(row, stored, now) {
 // The residents' offers (242 A): the merchant's goods of the day with what
 // the character may still buy of each, at its relation with him (287 A),
 // and the wandering trader's items on his day.
-function residentsView(player, stored, now) {
+export function residentsView(player, stored, now) {
   const stock = merchantStock(now, content());
   const bought = stored.market?.day === stock.day ? (stored.market.bought ?? {}) : {};
   const { row } = player;
@@ -643,7 +649,7 @@ async function browsed(db, row, team, asked, light) {
 // auction, by the Kompania Kupców (592), the longest without it, which the
 // hours start at, the shortest, the highest price, and how many offers it
 // may have open at once (240 A).
-function listingNumbers(reputation) {
+export function listingNumbers(reputation) {
   const { minHours, maxPrice, hours: usualHours } = tuning();
   return {
     fee: brotherhoodPerk('marketFee', reputation, content()),
@@ -689,6 +695,52 @@ function relistView(parcel, reputation) {
   return { startPrice: parcel.offer_start_price ?? null, buyNow: parcel.offer_buy_now ?? null, ...length };
 }
 
+// What waits for a character, with the offer each parcel came from: for
+// "Wystaw ponownie" (relistView), and for what gold is for.
+const waitingParcels = (db, row) =>
+  db
+    .prepare(
+      `SELECT market_parcels.*, market_offers.start_price AS offer_start_price, market_offers.buy_now AS offer_buy_now,
+              market_offers.piece_price AS offer_piece_price, market_offers.listed AS offer_listed,
+              market_offers.created_at AS offer_created_at, market_offers.ends_at AS offer_ends_at,
+              market_offers.state AS offer_state, market_offers.kind AS offer_kind, market_offers.good AS offer_good, market_offers.count AS offer_count, market_offers.item AS offer_item
+       FROM market_parcels LEFT JOIN market_offers ON market_offers.id = market_parcels.offer_id
+       WHERE market_parcels.character_id = ? ORDER BY market_parcels.id`,
+    )
+    .bind(row.id);
+
+const parcelView = (parcel, reputation) => ({
+  id: parcel.id,
+  reason: parcel.reason,
+  goods: goodsView(parcel.kind, parcel.good, parcel.count, parcel.item),
+  ...(relistable(parcel) && { relist: relistView(parcel, reputation) }),
+});
+
+// The same for the Targowisko's own screen, the gold of a sale with what was
+// sold (`of`) and of how many put up, of an offer sold by the piece; goods
+// back say how they came (`back`): what nobody bought of a stack sold by the
+// piece ("rest"), or taken back by their seller ("withdrawn").
+const BACK = { sold: 'rest', cancelled: 'withdrawn' };
+export async function parcelViews(db, row) {
+  const { reputation } = settlementOf(row);
+  const { results } = await waitingParcels(db, row).all();
+  return results.map((parcel) => {
+    const part = parcel.offer_listed !== null && parcel.offer_state === 'open';
+    return {
+      ...parcelView(parcel, reputation),
+      ...(parcel.reason === 'sold' &&
+        parcel.offer_kind && {
+          of: goodsView(parcel.offer_kind, parcel.offer_good, part ? parcel.offer_listed - parcel.offer_count : parcel.offer_count, parcel.offer_item),
+          ...(parcel.offer_listed !== null && { listed: parcel.offer_listed }),
+        }),
+      ...(parcel.reason === 'returned' && BACK[parcel.offer_state] && { back: BACK[parcel.offer_state] }),
+    };
+  });
+}
+
+// The reputation for trade today, and how much of it a day gives.
+export const tradeNow = (row, now) => tradeView(settlementOf(row).marketTrade, row.level, now, content(), tuning().reputation);
+
 async function marketView(db, player, now, asked = {}) {
   const { row } = player;
   const stored = settlementOf(row);
@@ -696,16 +748,7 @@ async function marketView(db, player, now, asked = {}) {
   const [light, mine, parcels] = await db.batch([
     lightOffers(db, row, now),
     db.prepare("SELECT * FROM market_offers WHERE state = 'open' AND seller_id = ? ORDER BY ends_at").bind(row.id),
-    // With the offer each came from, for "Wystaw ponownie" (relistView).
-    db
-      .prepare(
-        `SELECT market_parcels.*, market_offers.start_price AS offer_start_price, market_offers.buy_now AS offer_buy_now,
-                market_offers.piece_price AS offer_piece_price, market_offers.listed AS offer_listed,
-                market_offers.created_at AS offer_created_at, market_offers.ends_at AS offer_ends_at
-         FROM market_parcels LEFT JOIN market_offers ON market_offers.id = market_parcels.offer_id
-         WHERE market_parcels.character_id = ? ORDER BY market_parcels.id`,
-      )
-      .bind(row.id),
+    waitingParcels(db, row),
   ]);
   const [found, cards] = await Promise.all([browsed(db, row, team, asked, light.results), marketCards(db, row)]);
   const day = questPeriod('daily', now, content()).key;
@@ -728,12 +771,7 @@ async function marketView(db, player, now, asked = {}) {
     // number), from the class level each asks for.
     tiers: content().encyclopedia.tiers.map((/** @type {{ name: string, classLevel: number }} */ tier, index) => ({ id: String(index + 1), name: tier.name, classLevel: tier.classLevel })),
     mine: mine.results.map((offer) => offerView(offer, row, team)),
-    parcels: parcels.results.map((parcel) => ({
-      id: parcel.id,
-      reason: parcel.reason,
-      goods: goodsView(parcel.kind, parcel.good, parcel.count, parcel.item),
-      ...(relistable(parcel) && { relist: relistView(parcel, stored.reputation) }),
-    })),
+    parcels: parcels.results.map((parcel) => parcelView(parcel, stored.reputation)),
     sellable: sellable(player, now, cards.own),
     ...(cards.view && { cards: cards.view }),
     trade: tradeView(stored.marketTrade, row.level, now, content(), reputation),
@@ -743,12 +781,14 @@ async function marketView(db, player, now, asked = {}) {
 
 // The answer: the Targowisko after the request, with the search the page
 // asked for (askedView).
-async function respond(db, session, now, extra = {}, asked = {}) {
+async function respond(db, session, now, extra = {}, body = {}) {
   const player = await loadPlayer(db, session.userId);
-  return json({ ...extra, market: await marketView(db, player, now, asked), character: characterView(player, now) });
+  // The Targowisko's own screens (market-pages.js) get the one they show.
+  if (body?.at) return json({ ...extra, screen: await marketScreen(db, player, now, body.at), character: characterView(player, now) });
+  return json({ ...extra, market: await marketView(db, player, now, askedView(body?.view)), character: characterView(player, now) });
 }
 
-async function requireMarket(context) {
+export async function requireMarket(context) {
   const { session, player } = await requirePlayer(context);
   requireOpen(player.row);
   await settleMarket(context.env.DB, context.now);
@@ -759,7 +799,7 @@ async function requireMarket(context) {
 // the Targowisko for the page, the players' offers as the search asks.
 export async function getMarket(context) {
   const { session, db } = await requireMarket(context);
-  return respond(db, session, context.now, {}, askedView(new URL(context.request.url).searchParams));
+  return respond(db, session, context.now, {}, { view: new URL(context.request.url).searchParams });
 }
 
 // GET /api/market/power?offerId= (or ?wanderer=, a good of the Wędrowny
@@ -975,7 +1015,7 @@ export async function listOffer(context) {
     // An offer put up, for the masters' trials (the Bractwa module, #366).
     ...featGains(db, row.id, { listings: 1 }),
   ]);
-  return respond(db, session, now, {}, askedView(body.view));
+  return respond(db, session, now, {}, body);
 }
 
 // "Wystaw" of a card of Talia Systemu (card-goods.js; the author,
@@ -1026,7 +1066,7 @@ async function listCard(context, session, player, body) {
     // An offer put up, for the masters' trials (the Bractwa module, #366).
     ...featGains(db, row.id, { listings: 1 }),
   ]);
-  return respond(db, session, now, {}, askedView(body.view));
+  return respond(db, session, now, {}, body);
 }
 
 // POST /api/market/relist { parcel, startPrice, buyNow, piecePrice, hours }: goods that
@@ -1063,7 +1103,7 @@ export async function relistParcel(context) {
     // An offer put up, for the masters' trials (the Bractwa module, #366).
     ...featGains(db, row.id, { listings: 1 }),
   ]);
-  return respond(db, session, now, {}, askedView(body.view));
+  return respond(db, session, now, {}, body);
 }
 
 async function offerRow(db, id) {
@@ -1102,7 +1142,7 @@ export async function bidOnOffer(context) {
       )
       .bind(offer.id, row.id, body.amount, now),
   ]);
-  return respond(db, session, now, { bid: { amount: body.amount } }, askedView(body.view));
+  return respond(db, session, now, { bid: { amount: body.amount } }, body);
 }
 
 // POST /api/market/buy { offerId, count }: "Kup teraz": the offer is sold at
@@ -1118,12 +1158,17 @@ export async function buyOffer(context) {
   const block = bidBlock(offerOf(offer), { buyNow: true, characterId: row.id, userId: row.user_id, gold: row.gold, now }, content());
   if (block) throw new ApiError(409, block.code, block.message);
   const price = offer.buy_now;
+  noDearer(price, body);
+  // Straight into the bag (the author, 22.12.2026, 3175), and only where it is
+  // full an item waits at the Targowisko as before.
+  const got = intoBag(db, player, [{ ...offer, reason: 'bought', price }], now);
   await atomically(db, [
-    assertion(db, "EXISTS (SELECT 1 FROM market_offers WHERE id = ? AND state = 'open' AND version = ? AND ends_at > ?) AND (SELECT gold FROM characters WHERE id = ?) >= ?", [
+    assertion(db, "EXISTS (SELECT 1 FROM market_offers WHERE id = ? AND state = 'open' AND version = ? AND ends_at > ?) AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND gold >= ?)", [
       offer.id,
       offer.version,
       now,
       row.id,
+      row.version,
       price,
     ]),
     db
@@ -1131,80 +1176,149 @@ export async function buyOffer(context) {
       .bind(price, row.id, row.user_id, now, offer.id),
     db.prepare('UPDATE characters SET gold = gold - ?, version = version + 1 WHERE id = ?').bind(price, row.id),
     ...refund(db, offer),
-    goodsParcel(db, offer, row.id, 'bought', price, now),
+    ...(got.taken.length > 0 ? got.statements : [goodsParcel(db, offer, row.id, 'bought', price, now)]),
     ...goldParcel(db, offer, price, now),
     ...soldLines(db, offer, 'bought', row.id, row.name, price, now),
     ...lostLines(db, offer, row.id, row.name, price, now),
     bidsGone(db, offer),
   ]);
-  return respond(db, session, now, { bought: { price } }, askedView(body.view));
+  return respond(db, session, now, { bought: { price, waits: got.taken.length === 0 } }, body);
 }
 
 // How many times a purchase of pieces is tried while others buy of the same
-// offer at the same moment.
+// offers at the same moment.
 const TRIES = 4;
 
-// Pieces bought of an offer sold by the piece (22.12.2026): `count` of them,
-// at the price of each, or all that is left at the price of the whole
-// (piecesCost; all of it without a count, as "Kup teraz" of a page from
-// before). They wait for the buyer at once, and the seller's gold in one
-// parcel for the whole offer, the fee counted on all it has taken
-// (piecesShare). Two buyers at once never get more than there is: the
-// purchase holds only for the offer as read, and is tried again on it as it
-// is now while enough of it is left; but only while the buyer's own row is
-// as read, so two taps never buy twice. A buyer's purchases of one offer are
-// one deal for the achievements, and the seller's Punkty Sławy come once,
-// as the offer closes: here with its last piece, else in piecesClosed.
-async function buyPieces(context, session, player, body) {
+// Nobody pays more than the button said (`price` of the request: the author,
+// 22.12.2026, 3175): what costs more by now is refused, with what it costs.
+function noDearer(cost, { price }) {
+  if (price === undefined || price === null) return;
+  if (!Number.isInteger(price) || cost > price) throw new ApiError(409, 'dearer', `Cena się zmieniła. Teraz to ${cost} zł.`);
+}
+
+// Pieces bought of offers sold by the piece (22.12.2026): `parts`, who sells
+// how many for how much ({ offer, count, cost }), in one batch. The goods go
+// straight into the buyer's bag, which has room for any stack, the gold is
+// taken once for all of them, and each seller's gathers in one parcel for the
+// whole offer, the fee counted on all it has taken (piecesShare). A buyer's
+// purchases of one offer are one deal for the achievements, and the seller's
+// Punkty Sławy come once, as the offer closes: here with its last piece, else
+// in piecesClosed. All of it holds only for the offers and the buyer's row as
+// read (`atomically`), so two buyers at once never get more than there is, and
+// two taps never buy twice.
+async function takePieces(db, player, parts, now) {
+  const { row } = player;
+  const [{ offer: first }] = parts;
+  const cost = parts.reduce((sum, part) => sum + part.cost, 0);
+  const count = parts.reduce((sum, part) => sum + part.count, 0);
+  const wanted = JSON.stringify(parts.map(({ offer }) => [offer.id, offer.version]));
+  const known = new Set((await db.prepare('SELECT offer_id FROM market_buyers WHERE character_id = ? AND offer_id IN (SELECT value FROM json_each(?))').bind(row.id, JSON.stringify(parts.map(({ offer }) => offer.id))).all()).results.map((one) => one.offer_id));
+  const deals = parts.filter(({ offer }) => !known.has(offer.id)).length;
+  const { statements } = intoBag(db, player, [{ kind: first.kind, good: first.good, count, reason: 'bought', price: cost }], now);
+  await atomically(db, [
+    assertion(
+      db,
+      `(SELECT COUNT(*) FROM json_each(?) AS w JOIN market_offers AS o ON o.id = json_extract(w.value, '$[0]')
+        WHERE o.version = json_extract(w.value, '$[1]') AND o.state = 'open' AND o.ends_at > ?) = ?
+       AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND gold >= ?)`,
+      [wanted, now, parts.length, row.id, row.version, cost],
+    ),
+    db.prepare('UPDATE characters SET gold = gold - ?, version = version + 1 WHERE id = ?').bind(cost, row.id),
+    ...statements,
+    ...parts.flatMap((part) => soldPieces(db, row, part, now)),
+    ...(deals > 0 ? featGains(db, row.id, { deals }) : []),
+  ]);
+  return { cost, count };
+}
+
+// The seller's side of pieces bought by `row`, and the lines of the Rejestr of
+// both.
+function soldPieces(db, row, { offer, count, cost }, now) {
+  const left = offer.count - count;
+  const share = piecesShare(offer.takings, cost, content(), offer.fee ?? tuning().fee);
+  return [
+    left > 0
+      ? db.prepare('UPDATE market_offers SET count = ?, takings = takings + ?, version = version + 1 WHERE id = ?').bind(left, cost, offer.id)
+      : db
+          .prepare("UPDATE market_offers SET state = 'sold', count = listed, takings = takings + ?, bid = takings + ?, settled_at = ?, version = version + 1 WHERE id = ?")
+          .bind(cost, cost, now, offer.id),
+    ...joinGold(db, offer, share, cost, now),
+    ...joinLine(db, offer, row.id, { event: 'bought', name: offer.seller_name, count, price: cost }, now),
+    ...joinLine(db, offer, offer.seller_id, { event: 'sold', name: row.name, count, price: cost, gold: share }, now),
+    ...(offer.count === offer.listed ? featGains(db, offer.seller_id, { deals: 1 }) : []),
+    ...(left > 0
+      ? [db.prepare('INSERT OR IGNORE INTO market_buyers (offer_id, character_id) VALUES (?, ?)').bind(offer.id, row.id)]
+      : [...saleFamePoints(db, offer.seller_id, offer.id, now), db.prepare('DELETE FROM market_buyers WHERE offer_id = ?').bind(offer.id)]),
+  ];
+}
+
+// A purchase of pieces, tried again on the offers as they are now while others
+// buy of them: `choose(gold)` reads them and gives the parts to take, or
+// refuses. The buyer's own row has to stay as read.
+async function buyParts(context, session, player, body, choose) {
   const db = context.env.DB;
   const { row } = player;
   const now = context.now;
   for (let tries = 1; ; tries += 1) {
-    const [offer, buyer, before] = await Promise.all([
-      offerRow(db, body.offerId),
-      tries === 1 ? row : db.prepare('SELECT gold, version FROM characters WHERE id = ?').bind(row.id).first(),
-      db.prepare('SELECT 1 AS bought FROM market_buyers WHERE offer_id = ? AND character_id = ?').bind(Number(body.offerId), row.id).first(),
-    ]);
+    const buyer = tries === 1 ? row : await db.prepare('SELECT gold, version FROM characters WHERE id = ?').bind(row.id).first();
     if (buyer?.version !== row.version) throw changed();
-    const seen = offerOf(offer);
-    const count = body.count ?? offer.count;
-    const block = piecesBlock(seen, { count, characterId: row.id, userId: row.user_id, gold: buyer.gold, now });
-    if (block) throw new ApiError(409, block.code, block.message);
-    const cost = piecesCost(seen, count);
-    const left = offer.count - count;
-    const share = piecesShare(offer.takings, cost, content(), offer.fee ?? tuning().fee);
-    const statements = [
-      assertion(db, "EXISTS (SELECT 1 FROM market_offers WHERE id = ? AND state = 'open' AND version = ? AND ends_at > ?) AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND gold >= ?)", [
-        offer.id,
-        offer.version,
-        now,
-        row.id,
-        row.version,
-        cost,
-      ]),
-      left > 0
-        ? db.prepare('UPDATE market_offers SET count = ?, takings = takings + ?, version = version + 1 WHERE id = ?').bind(left, cost, offer.id)
-        : db
-            .prepare("UPDATE market_offers SET state = 'sold', count = listed, takings = takings + ?, bid = takings + ?, settled_at = ?, version = version + 1 WHERE id = ?")
-            .bind(cost, cost, now, offer.id),
-      db.prepare('UPDATE characters SET gold = gold - ?, version = version + 1 WHERE id = ?').bind(cost, row.id),
-      ...joinParcel(db, offer, row.id, { kind: offer.kind, good: offer.good, count, reason: 'bought', price: cost }, now),
-      ...joinParcel(db, offer, offer.seller_id, { kind: 'gold', count: share, reason: 'sold', price: cost }, now),
-      ...joinLine(db, offer, row.id, { event: 'bought', name: offer.seller_name, count, price: cost }, now),
-      ...joinLine(db, offer, offer.seller_id, { event: 'sold', name: row.name, count, price: cost, gold: share }, now),
-      ...(before ? [] : featGains(db, row.id, { deals: 1 })),
-      ...(offer.count === offer.listed ? featGains(db, offer.seller_id, { deals: 1 }) : []),
-      ...(left > 0
-        ? [db.prepare('INSERT OR IGNORE INTO market_buyers (offer_id, character_id) VALUES (?, ?)').bind(offer.id, row.id)]
-        : [...saleFamePoints(db, offer.seller_id, offer.id, now), db.prepare('DELETE FROM market_buyers WHERE offer_id = ?').bind(offer.id)]),
-    ];
+    const parts = await choose(buyer.gold);
+    noDearer(parts.reduce((sum, part) => sum + part.cost, 0), body);
     try {
-      await atomically(db, statements);
-      return respond(db, session, now, { bought: { price: cost, count, left } }, askedView(body.view));
+      const { cost, count } = await takePieces(db, player, parts, now);
+      const left = parts.length === 1 ? parts[0].offer.count - count : null;
+      return respond(db, session, now, { bought: { price: cost, count, sellers: parts.length, ...(left !== null && { left }) } }, body);
     } catch (error) {
       if (!(error instanceof ApiError) || error.code !== 'character_changed' || tries >= TRIES) throw error;
     }
   }
+}
+
+// Pieces of one offer sold by the piece: `count` of them, at the price of
+// each, or all that is left at the price of the whole (piecesCost; all of it
+// without a count, as "Kup teraz" of a page from before).
+function buyPieces(context, session, player, body) {
+  const db = context.env.DB;
+  const { row } = player;
+  return buyParts(context, session, player, body, async (gold) => {
+    const offer = await offerRow(db, body.offerId);
+    const seen = offerOf(offer);
+    const count = body.count ?? offer.count;
+    const block = piecesBlock(seen, { count, characterId: row.id, userId: row.user_id, gold, now: context.now });
+    if (block) throw new ApiError(409, block.code, block.message);
+    return [{ offer, count, cost: piecesCost(seen, count) }];
+  });
+}
+
+// The open offers of a good sold by the piece that `row` may buy of: none of
+// its own account's.
+export const piecesOffers = async (db, row, { kind, key }, now) =>
+  (
+    await db
+      .prepare("SELECT * FROM market_offers WHERE state = 'open' AND ends_at > ? AND piece_price IS NOT NULL AND kind = ? AND good = ? AND seller_user_id IS NOT ? ORDER BY ends_at, id")
+      .bind(now, kind, key, row.user_id)
+      .all()
+  ).results;
+
+// POST /api/market/buy-goods { kind, key, count, price }: that many pieces of a
+// good from the cheapest sellers together (piecesPlan), for at most `price`
+// gold, the sum the button showed (the author, 22.12.2026, 3175).
+export async function buyGoods(context) {
+  const { session, player, db } = await requireMarket(context);
+  const { row } = player;
+  const body = await readJson(context.request);
+  if (!Number.isInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Podaj, ile sztuk kupujesz.');
+  if (!Number.isInteger(body.price)) throw new ApiError(400, 'invalid_price', 'Podaj cenę za całość w złocie.');
+  if (typeof body.kind !== 'string' || typeof body.key !== 'string') throw new ApiError(404, 'no_offer', 'Tej oferty już nie ma.');
+  return buyParts(context, session, player, body, async (gold) => {
+    const offers = await piecesOffers(db, row, body, context.now);
+    const plan = piecesPlan(offers.map((offer) => ({ ...offerOf(offer), id: offer.id })), body.count, content());
+    if (plan.count < body.count) throw new ApiError(409, 'fewer_left', `Ktoś był szybszy. Zostało ${plan.count} szt.`);
+    noDearer(plan.gold, body);
+    if (gold < plan.gold) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
+    const byId = new Map(offers.map((offer) => [offer.id, offer]));
+    return plan.parts.map(({ id, count, cost }) => ({ offer: byId.get(id), count, cost }));
+  });
 }
 
 // POST /api/market/cancel { offerId }: the seller takes back an offer no one
@@ -1221,7 +1335,7 @@ export async function cancelOffer(context) {
   const same = assertion(db, "EXISTS (SELECT 1 FROM market_offers WHERE id = ? AND state = 'open' AND version = ? AND bidder_id IS NULL)", [offer.id, offer.version]);
   if (offer.piece_price !== null) {
     await atomically(db, [same, ...piecesClosed(db, offer, 'withdrawn', now)]);
-    return respond(db, session, now, {}, askedView(body.view));
+    return respond(db, session, now, {}, body);
   }
   await atomically(db, [
     same,
@@ -1230,7 +1344,7 @@ export async function cancelOffer(context) {
     ...offerLine(db, offer, row.id, { event: 'withdrawn' }, now),
     bidsGone(db, offer),
   ]);
-  return respond(db, session, now, {}, askedView(body.view));
+  return respond(db, session, now, {}, body);
 }
 
 // One change of a JSON column of counts: `adds` by key, with what the SQL
@@ -1293,18 +1407,14 @@ function marketReputation(row, stored, value, now, { relation = false } = {}) {
 // prices (287 A).
 const merchantPoints = (stored) => stored.relations[tuning().resident] ?? 0;
 
-// POST /api/market/collect: everything waiting that fits: gold and the
-// goods always (herbs take none of the bag's places since 29.11.2026,
-// potions none since 15.12.2026, #337), items while the bag has places.
-// The trade's reputation comes with it.
-export async function collectParcels(context) {
-  const { session, player, db } = await requireMarket(context);
+// What goes into the bag of `player` of `parcels` (rows of market_parcels, or
+// what was bought just now, the same shape): each stack and card, the gold, and
+// the items while there is a place for them. Returns the change's `statements`,
+// the parcels it takes (`taken`) and the gold of them. The settlement is
+// written whole and the places are those read, so the batch has to hold the
+// character to its `version`.
+function intoBag(db, player, parcels, now) {
   const { row } = player;
-  const now = context.now;
-  // Its body carries only the page's search, so it may come without one.
-  const body = (context.request.headers.get('Content-Type') ?? '').toLowerCase().startsWith('application/json') ? await readJson(context.request) : {};
-  const parcels = (await db.prepare('SELECT * FROM market_parcels WHERE character_id = ? ORDER BY id').bind(row.id).all()).results;
-  if (parcels.length === 0) throw new ApiError(409, 'nothing', 'Nic tu na Ciebie nie czeka.');
   const free = bagCapacityOf(player, now) - bagPlaces(player);
   const adds = { herb: {}, potion: {}, material: {}, part: {}, mineral: {}, pantry: {}, scroll: {} };
   // Of those, the pieces got from other players: all of a purchase or a
@@ -1341,27 +1451,15 @@ export async function collectParcels(context) {
     }
     // A purchase or a sale counts for the reputation, goods back do not.
     if (parcel.reason !== 'returned') value += parcel.price;
-    taken.push(parcel.id);
+    taken.push(parcel);
   }
-  if (taken.length === 0) throw new ApiError(409, 'bag_full', 'Plecak jest pełny. Zrób w nim miejsce, żeby odebrać towar.');
+  if (taken.length === 0) return { statements: [], taken, gold };
   const next = marketReputation(row, settlementOf(row), value, now);
   const changes = Object.fromEntries(STACKS.map((kind) => [kind, counted(COLUMNS[kind], adds[kind])]));
   // The scrolls to their own number columns (1061).
   const scrolls = scrollAdds(adds.scroll);
   const others = foreign(traded);
-  // One bound list however many wait: D1 takes a hundred values a query.
-  const ids = JSON.stringify(taken);
-  // A parcel of an offer sold by the piece grows with each sale
-  // (joinParcel): all of them must still hold what was read, or the gold of a
-  // sale at this very moment would go with its parcel.
-  const read = parcels.filter((parcel) => taken.includes(parcel.id));
-  await atomically(db, [
-    assertion(
-      db,
-      `(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT COUNT(*) FROM market_parcels WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))) = ?
-       AND (SELECT SUM(count) + SUM(price) FROM market_parcels WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))) = ?`,
-      [row.id, row.version, row.id, ids, taken.length, row.id, ids, read.reduce((sum, parcel) => sum + parcel.count + parcel.price, 0)],
-    ),
+  const statements = [
     db
       .prepare(
         `UPDATE characters SET gold = gold + ?, herbs = ${changes.herb.sql}, potions = ${changes.potion.sql}, materials = ${changes.material.sql}, parts = ${changes.part.sql},
@@ -1382,9 +1480,40 @@ export async function collectParcels(context) {
       ),
     ...items.map((item) => db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(row.id, JSON.stringify(item), now)),
     ...cards,
-    db.prepare(`DELETE FROM market_parcels WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))`).bind(row.id, ids),
+  ];
+  return { statements, taken, gold };
+}
+
+// POST /api/market/collect: everything waiting that fits: gold and the
+// goods always (herbs take none of the bag's places since 29.11.2026,
+// potions none since 15.12.2026, #337), items while the bag has places.
+// The trade's reputation comes with it.
+export async function collectParcels(context) {
+  const { session, player, db } = await requireMarket(context);
+  const { row } = player;
+  const now = context.now;
+  // Its body carries only the page's search, so it may come without one.
+  const body = (context.request.headers.get('Content-Type') ?? '').toLowerCase().startsWith('application/json') ? await readJson(context.request) : {};
+  const parcels = (await db.prepare('SELECT * FROM market_parcels WHERE character_id = ? ORDER BY id').bind(row.id).all()).results;
+  if (parcels.length === 0) throw new ApiError(409, 'nothing', 'Nic tu na Ciebie nie czeka.');
+  const { statements, taken, gold } = intoBag(db, player, parcels, now);
+  if (taken.length === 0) throw new ApiError(409, 'bag_full', 'Plecak jest pełny. Zrób w nim miejsce, żeby odebrać towar.');
+  // One bound list however many wait: D1 takes a hundred values a query.
+  const ids = JSON.stringify(taken.map((parcel) => parcel.id));
+  // A parcel of an offer sold by the piece grows with each sale
+  // (joinGold): all of them must still hold what was read, or the gold of a
+  // sale at this very moment would go with its parcel.
+  await atomically(db, [
+    assertion(
+      db,
+      `(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT COUNT(*) FROM market_parcels WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))) = ?
+       AND (SELECT SUM(count) + SUM(price) FROM market_parcels WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))) = ?`,
+      [row.id, row.version, row.id, ids, taken.length, row.id, ids, taken.reduce((sum, parcel) => sum + parcel.count + parcel.price, 0)],
+    ),
+    ...statements,
+    db.prepare('DELETE FROM market_parcels WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))').bind(row.id, ids),
   ]);
-  return respond(db, session, now, { collected: { count: taken.length, left: parcels.length - taken.length, gold } }, askedView(body?.view));
+  return respond(db, session, now, { collected: { count: taken.length, left: parcels.length - taken.length, gold } }, body);
 }
 
 // POST /api/market/resident { from: merchant, id, count } or { from:
@@ -1408,6 +1537,7 @@ export async function buyFromResident(context) {
     if (!good || laterPeriod(stored.market?.wandererDay, wanderer.comes.key)) throw new ApiError(404, 'no_goods', 'Wędrownego handlarza dziś nie ma.');
     const taken = stored.market?.wandererDay === wanderer.comes.key ? (stored.market.wanderer ?? []) : [];
     if (taken.includes(good.id)) throw new ApiError(409, 'sold_out', 'Ten przedmiot już kupiono.');
+    noDearer(good.price, body);
     if (row.gold < good.price) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
     if (free < 1) throw new ApiError(409, 'bag_full', 'Plecak jest pełny.');
     const next = marketReputation(row, { ...stored, market: { ...stored.market, wandererDay: wanderer.comes.key, wanderer: [...taken, good.id] } }, good.price, now);
@@ -1417,7 +1547,7 @@ export async function buyFromResident(context) {
       db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(row.id, JSON.stringify({ ...good.item, traded: 1 }), now),
       ...logLine(db, row.id, { event: 'bought', other: 'wanderer', kind: 'item', item: JSON.stringify({ ...good.item, traded: 1 }), price: good.price }, now),
     ]);
-    return respond(db, session, now, { bought: { name: itemName(good.item, content()), price: good.price } }, askedView(body.view));
+    return respond(db, session, now, { bought: { name: itemName(good.item, content()), price: good.price } }, body);
   }
   const stock = merchantStock(now, content());
   const good = stock.goods.find((one) => one.id === body.id);
@@ -1428,6 +1558,7 @@ export async function buyFromResident(context) {
   const count = body.count;
   if (!Number.isInteger(count) || count < 1 || count > good.stock - (bought[good.id] ?? 0)) throw new ApiError(409, 'sold_out', 'Kupiec nie ma już tyle.');
   const price = merchantPrice(good, merchantPoints(stored), row.level, content()) * count;
+  noDearer(price, body);
   if (row.gold < price) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
   const market = { ...stored.market, day: stock.day, bought: { ...bought, [good.id]: (bought[good.id] ?? 0) + count } };
   const next = marketReputation(row, { ...stored, market }, price, now, { relation: true });
@@ -1442,7 +1573,7 @@ export async function buyFromResident(context) {
       .bind(price, ...change.binds, ...others.binds, JSON.stringify(next), row.id),
     ...logLine(db, row.id, { event: 'bought', other: 'merchant', kind: good.kind, good: good.key, count, price }, now),
   ]);
-  return respond(db, session, now, { bought: { name: goodsView(good.kind, good.key, count).name, count, price } }, askedView(body.view));
+  return respond(db, session, now, { bought: { name: goodsView(good.kind, good.key, count).name, count, price } }, body);
 }
 
 // "Testuj Osadę" on the test version, where one account has no one to trade

@@ -164,6 +164,10 @@
       "In the Settlement you can also play the residents: each plays at their own place, with their own deck. Their decks fill the gaps between Szczęsny's tiers, and the hermit Sambor's deck is stronger even than tier V. Matches for a stake with the residents count towards the same 10 a day. Your first win for a stake against a resident gives a card from their deck that you don't have, and every later one a 10% chance of a card from their deck.",
       "Live matches: on the character card of another player who is online, you can challenge them to a card match, without a stake or for gold (from level 20 of both characters, at most 10 a day). You take turns, 30 seconds a move. Win and you take both stakes minus the 5% the System takes."
     ],
+    "withoutStakes": [
+      "With Szczęsny and the Settlement's residents you play training matches: free and as many as you like. Each resident plays at their own place, with their own deck, and the hermit Sambor's deck is stronger even than Szczęsny's tier V.",
+      "Live matches: on the character card of another player who is online, you can challenge them to a card match. You take turns, 30 seconds a move."
+    ],
     "win": ["“A good match! I didn't see that coming.”", "“Your win. The cards like you today.”", "“Well played! Next time I won't hold back.”"],
     "loss": ["“My match. The deck forgives no mistakes.”", "“This time the stake stays with me.”", "“That was close. Shuffle and come back.”"],
     "draw": ["“A draw! Nobody loses, nobody gains.”", "“As even as a balanced scale. One more match?”"],
@@ -203,6 +207,7 @@
       "incoming": "{name} ({className}, lvl {level}) challenges you to a live card match.",
       "incomingStake": "Stake: {stake} gold from each side. Win and you take {pot} gold.",
       "incomingFree": "A match without a stake: nobody pays and nobody takes anything.",
+      "noStakes": "Here you can only play without a stake. Decline this challenge and send your own, without gold.",
       "incomingGold": "You have {gold} gold. Live matches for gold today: {used} of {limit}.",
       "accepted": "{name} accepts the challenge. The match begins!",
       "declined": "{name} turns the challenge down.",

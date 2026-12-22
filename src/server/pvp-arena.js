@@ -188,8 +188,8 @@ async function rivalsOf(db, row, record) {
   const ids = JSON.parse(record.rivals ?? '[]');
   if (ids.length === 0) return [];
   const { results } = await db
-    .prepare(`SELECT c.*, COALESCE(r.rating, ?) AS arena_rating FROM characters c LEFT JOIN arena_ratings r ON r.character_id = c.id WHERE c.id IN (${ids.map(() => '?').join(', ')})`)
-    .bind(rules().rating.start, ...ids)
+    .prepare(`SELECT c.*, COALESCE(r.rating, ?) AS arena_rating FROM characters c LEFT JOIN arena_ratings r ON r.character_id = c.id WHERE c.id IN (SELECT value FROM json_each(?))`)
+    .bind(rules().rating.start, JSON.stringify(ids))
     .all();
   return results.filter((rival) => fairRival(rival, row)).sort((a, b) => b.arena_rating - a.arena_rating || a.id - b.id);
 }
@@ -243,7 +243,7 @@ function rivalView(rival, rating, dealt = null) {
 const wornStatement = (db, rivals) =>
   rivals.length === 0
     ? null
-    : db.prepare(`SELECT id, character_id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${rivals.map(() => '?').join(', ')}) ORDER BY id`).bind(...rivals.map((rival) => rival.id));
+    : db.prepare(`SELECT id, character_id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (SELECT value FROM json_each(?)) ORDER BY id`).bind(JSON.stringify(rivals.map((rival) => rival.id)));
 
 // What each rival deals (#405, a player: „brakuje dokładnej informacji
 // jakiego rodzaju obrażenia zadaje przeciwnik (…) Ułatwi to dobór

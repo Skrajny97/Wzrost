@@ -214,6 +214,8 @@ const placesDue = (read) => Boolean(state.character.settlementOpen) && read.has(
 // screens/brotherhoods.js's worldOn).
 const gladeOn = () => Boolean(state.content?.brotherhoodsGlade);
 const onPlace = (placeId) => (hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placesDue(read);
+// The Targowisko's lines point at its four squares, so they wait for its start.
+const onMarketStart = (hash, read) => hash === '#/osada/market' && placesDue(read);
 const onQuarters = (hash, read) =>
   hash === '#/oboz/quarters' && placesDue(read) && (state.character.camp.buildings.find((building) => building.id === 'quarters')?.level ?? 0) > 0;
 
@@ -619,10 +621,10 @@ const BEATS = {
   'settlement-herbalist-buy': { place: mark('herbalist-buy'), when: onPlace('herbalist') },
   'settlement-herbalist-sell': { place: mark('herbalist-tab-sell'), when: onPlace('herbalist') },
   'settlement-herbalist-relation': { place: mark('resident-card'), when: onPlace('herbalist') },
-  'settlement-market-offers': { place: mark('market-tab-offers'), when: onPlace('market') },
-  'settlement-market-mine': { place: mark('market-tab-mine'), when: onPlace('market') },
-  'settlement-market-residents': { place: mark('market-tab-residents'), when: onPlace('market') },
-  'settlement-market-company': { place: mark('market-intro'), when: onPlace('market') },
+  'settlement-market-offers': { place: mark('market-door-buy'), when: onMarketStart },
+  'settlement-market-mine': { place: mark('market-door-mine'), when: onMarketStart },
+  'settlement-market-residents': { place: mark('market-door-merchants'), when: onMarketStart },
+  'settlement-market-company': { place: mark('market-how'), when: onMarketStart },
   // The Kuźnia, the Garbarnia and the Stajnia (the author: "Zrób też
   // Samouczki analogiczne do reszty lokacji w Osadzie").
   // Both scrolls, the Zwój ochronny and the Zwój utrwalenia, in one ring.

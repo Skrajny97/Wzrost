@@ -201,10 +201,10 @@ export async function authorSearch(context) {
             `SELECT id, user_id, name, class_id, level, class_level, role, created_at, seen_at,
                (SELECT r.name FROM refused_names r WHERE r.kind = 'character' AND r.subject_id = characters.id AND r.ended_at IS NULL) AS refused
              FROM characters
-             WHERE user_id IN (${users.map(() => '?').join(', ')}) AND ${OWN_CHARACTERS}
+             WHERE user_id IN (SELECT value FROM json_each(?)) AND ${OWN_CHARACTERS}
              ORDER BY role = 'player' DESC, created_at`,
           )
-          .bind(...users.map((user) => user.id))
+          .bind(JSON.stringify(users.map((user) => user.id)))
           .all()
       ).results
     : [];

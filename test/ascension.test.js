@@ -340,10 +340,9 @@ describe('the stars through the API', () => {
     await (await db()).prepare("UPDATE characters SET level = 30, class_level = 30, gold = 100000 WHERE name = 'Kupiec'").run();
     const [offer] = (await call('GET', '/api/market', { cookie: buyer })).data.market.offers;
     assert.deepEqual([offer.goods.item.upgrade, offer.goods.item.stars], [10, 3]);
-    assert.equal((await call('POST', '/api/market/buy', { cookie: buyer, body: { offerId: offer.id } })).status, 200);
-    const collected = await call('POST', '/api/market/collect', { cookie: buyer, body: {} });
-    assert.equal(collected.status, 200, JSON.stringify(collected.data));
-    const [bought] = collected.data.character.bag;
+    const sold = await call('POST', '/api/market/buy', { cookie: buyer, body: { offerId: offer.id } });
+    assert.equal(sold.status, 200, JSON.stringify(sold.data));
+    const [bought] = sold.data.character.bag;
     assert.deepEqual([bought.upgrade, bought.stars], [10, 3]);
     assert.deepEqual(bought.properties, itemProperties(sword({ stars: 3 }), content));
   });

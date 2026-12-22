@@ -178,7 +178,7 @@
           "description": "Losowanie na Discordzie (src/server/discord.js): nagrody dnia i tygodnia w Punktach Czasu, godzina losowania czasu polskiego, ważność linku do połączenia kont w minutach, nazwa kanału, odmiana Punktów Czasu i słowa bota.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["daily", "weekly", "hour", "linkMinutes", "channel", "timePointForms", "texts"],
+          "required": ["daily", "weekly", "hour", "linkMinutes", "channel", "timePointForms", "rules", "texts"],
           "properties": {
             "$comment": { "type": "string" },
             "daily": { "type": "integer", "minimum": 1 },
@@ -187,6 +187,7 @@
             "linkMinutes": { "type": "integer", "minimum": 1, "maximum": 1440 },
             "channel": { "type": "string", "pattern": "^[a-z0-9ąćęłńóśźż_-]+$" },
             "timePointForms": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 3, "maxItems": 3 },
+            "rules": { "description": "Zasady losowania pod przyciskiem Discorda w Ustawieniach aplikacji na iPhone’a (wymóg Apple, src/server/platform.js); {hour}, {daily} i {weekly}: liczby losowania.", "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
             "texts": {
               "type": "object",
               "additionalProperties": false,

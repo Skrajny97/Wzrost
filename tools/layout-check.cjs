@@ -35,8 +35,8 @@
 // fish and crops by the thousand), and in "Zaznacz do sprzedaży" too, with
 // an item marked; then the card of its item of the longest name, with
 // "Wystaw na Targowisku", and the Targowisko's price sheet it opens. On the
-// Targowisko the item offers' cards open, each with the frame of who of the
-// companions can wear it, one of them a necklace the companion waits for
+// Targowisko every page of its four squares opens with its sheets, on them a
+// necklace with the frame of who of the companions can wear it, one waiting
 // with the longest line („od 250. poziomu klasy i od 300. poziomu postaci
 // albo klasy”). On each screen,
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
@@ -159,7 +159,17 @@ const SCREENS = [
   '#/osada/hermitage/time/chamber',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
+  // The Targowisko's start on its four squares and the pages behind them
+  // (market-screens.js, 22.12.2026).
   '#/osada/market',
+  '#/osada/market/buy',
+  '#/osada/market/better',
+  '#/osada/market/items/amulet',
+  '#/osada/market/goods/herb',
+  '#/osada/market/find',
+  '#/osada/market/sell',
+  '#/osada/market/mine',
+  '#/osada/market/merchants',
   '#/osada/market/cards',
   '#/spolecznosc',
   // The Znajomi by their address, whatever part the Społeczność opens on,
@@ -262,7 +272,17 @@ const TRANSLATED = new Set([
   '#/osada/hermitage/time/chamber',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
+  // The Targowisko's start on its four squares and the pages behind them
+  // (market-screens.js, 22.12.2026).
   '#/osada/market',
+  '#/osada/market/buy',
+  '#/osada/market/better',
+  '#/osada/market/items/amulet',
+  '#/osada/market/goods/herb',
+  '#/osada/market/find',
+  '#/osada/market/sell',
+  '#/osada/market/mine',
+  '#/osada/market/merchants',
   '#/osada/market/cards',
   '#/spolecznosc',
   // The Znajomi by their address, whatever part the Społeczność opens on,
@@ -331,9 +351,6 @@ const FOLDS = {
   '#/gildia/war': '.war details:not([open]) > summary',
   // Who of the guild gave an order this turn and the siege's rules.
   '#/gildia/siege': '.siege details:not([open]) > summary',
-  // The Targowisko's item offers, each card with the frame of who of the
-  // character's companions can wear it (1.12.2026, market.js wearersFrame).
-  '#/osada/market': '.market-list .market-offer > details.profile-item:not([open]) > summary',
 };
 // The Arena's week's table (#386, its page #/osada/arena/table): on it the
 // switch to the cards' table (card-arena.js, 900 A, where CARDS is on),
@@ -391,17 +408,12 @@ const TABS = {
   // Every other shop as tiles too (#429, shop-tiles.js), its first good
   // opened under them: the Kuźnia's scrolls ("Kup wszystkie" over the
   // slider of how many and "Kup za" the gold they take, #330), Jagna's
-  // herbs, the Targowisko's Mieszkańcy (the merchant's goods and the
-  // wandering trader's items on his day), then its players' offers again
-  // for FOLDS, and the Kram of the Gildia; Wszebor's materials with his
-  // tabs above.
+  // herbs, and the Kram of the Gildia; Wszebor's materials with his tabs
+  // above. The Targowisko's necklaces with those far from the character's
+  // level too, the offer SHEETS opens among them.
   '#/osada/forge': [{ name: 'Zwoje ochronne', tap: '[data-guide="forge-scrolls"] [data-shop-pick]', wait: 900 }],
   '#/osada/herbalist': [{ name: said('Ile sztuk'), tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 }],
-  '#/osada/market': [
-    { name: said('Mieszkańcy'), tap: '[data-guide="market-tab-residents"]', wait: 1500 },
-    { name: `${said('Mieszkańcy')} › ${said('Kupiec')}`, tap: '[data-shop="merchant"] [data-shop-pick]', wait: 900 },
-    { name: said('Oferty graczy'), tap: '[data-guide="market-tab-offers"]', wait: 1500 },
-  ],
+  '#/osada/market/items/amulet': [{ name: said('Wszystkie'), tap: '[data-chip="all"]', wait: 900 }],
   '#/gildia/stall': [{ name: 'Kram', tap: '[data-shop="stall"] [data-shop-pick]', wait: 900 }],
   // The bag's Zioła and Spiżarnia pockets (24.11.2026; pockets named by
   // their labels since 1878 A, 0.7.81), then "Zaznacz do sprzedaży", left
@@ -514,6 +526,41 @@ const SHEETS = {
   ],
   // A card of the starter deck in the Encyklopedia's "Karty": its sheet.
   '#/encyklopedia/cards': [{ name: 'karta', tap: '[data-guide="encyclopedia-card"]', ready: '.encyclopedia-card-sheet', words: true }],
+  // The Targowisko's sheets (22.12.2026): its rules; the necklace of the
+  // longest name and price with the frame of who of the companions can wear
+  // it (market.js wearersFrame), and the filters; a herb by the piece from
+  // several sellers, and what sells of it only as a whole; the sale of an item
+  // and of a herb; what one's own offer brought, the bids, the history and
+  // the places; the merchant's goods and who he is.
+  '#/osada/market': [{ name: 'Jak to działa?', tap: '[data-guide="market-how"]', ready: '.sheet-title', words: true }],
+  '#/osada/market/items/amulet': [
+    { name: 'oferta', tap: '[data-row^="offer:"]:has-text("350")', ready: '.item-title', words: true, script: true },
+    { name: 'wszystkie liczby', tap: '#sheet details > summary', script: true, ready: 'details[open]', words: true },
+    { name: 'Filtry', anew: true, tap: '[data-chip="filters"]', ready: '.mk-filters', words: true },
+  ],
+  '#/osada/market/goods/herb': [
+    { name: 'towar', tap: '[data-good="st-johns-wort"]', ready: '#market-pieces', words: true },
+    { name: 'sztuki', fill: '#market-pieces', value: '98765', ready: '#market-pieces', words: true },
+    { name: 'całe paczki', tap: '#sheet .ex-line', ready: '.mk-rows', words: true },
+  ],
+  '#/osada/market/sell': [
+    { name: 'przedmiot', tap: '[data-sell-pick^="item:"]', script: true, ready: '#market-price', words: true },
+    { name: 'licytacja', tap: '#sheet [data-way="auction"]', ready: '#market-buy-now', words: true },
+    { name: 'zioło', anew: true, tap: '[data-sell-pick^="herb:"]', script: true, ready: '#market-count', words: true },
+    { name: 'na sztuki', tap: '#sheet [data-way="pieces"]', ready: '#market-count', words: true },
+    { name: 'cena', fill: '#market-price', value: '98765', ready: '#market-price', words: true },
+    { name: 'taniej za całość', tap: '[data-sell-fold="whole"]', ready: '#market-whole', words: true },
+  ],
+  '#/osada/market/mine': [
+    { name: 'własna oferta', tap: '[data-row^="mine:"]', script: true, ready: '.item-title', words: true },
+    { name: 'Licytuję', anew: true, tap: '[data-square="bids"]', ready: '.sheet-title', words: true },
+    { name: 'Historia', anew: true, tap: '[data-square="history"]', ready: '.mk-rows', words: true },
+    { name: 'Miejsca', anew: true, tap: '[data-square="places"]', ready: '.sheet-title', words: true },
+  ],
+  '#/osada/market/merchants': [
+    { name: 'towar Gościwita', tap: '[data-stall]', script: true, ready: '.shop-price', words: true },
+    { name: 'O nim', anew: true, tap: '[data-square="about"]', ready: '.sheet-title', words: true },
+  ],
   // "Parametry dodatkowe" (with the side stats, 1218).
   '#/postac/statystyki': [
     { name: 'Parametry dodatkowe', tap: '.combat-extra', ready: `h2.sheet-title:text-is("${said('Parametry dodatkowe')}")`, words: true },
@@ -523,13 +570,13 @@ const SHEETS = {
   // The entry with the long address, unfolded.
   '#/co-nowego/wszystkie': [{ name: 'długi adres', tap: '.news-small > summary', ready: '.news-small[open] .news-link' }],
   // The card of the bag's first item, the newest, of the longest name, with
-  // "Wystaw na Targowisku" by "Sprzedaj" (27.11.2026), and the Targowisko's
-  // price sheet it opens; the Ustawienia after them, that sheet closed; the
+  // "Wystaw na Targowisku" by "Sprzedaj" (27.11.2026), and the sheet it goes
+  // up from; the Ustawienia after them, that sheet closed; the
   // Osiągnięcia last, with their rewards waiting for "Odbierz" and
   // "Odbierz wszystkie (N)" over the list (3.12.2026).
   '#/postac': [
     { name: 'karta przedmiotu', tap: '.bag .bag-grid > li:first-child .slot--bag', ready: `button:text-is("${said('Wystaw na Targowisku')}")`, words: true },
-    { name: 'Wystaw na Targowisku', tap: `#sheet button:text-is("${said('Wystaw na Targowisku')}")`, ready: '#market-start', words: true },
+    { name: 'Wystaw na Targowisku', tap: `#sheet button:text-is("${said('Wystaw na Targowisku')}")`, ready: '#market-price', words: true },
     { name: 'Ustawienia', anew: true, tap: '.topbar .settings-button', ready: `h2.sheet-title:text-is("${said('Ustawienia')}")`, words: true },
     { name: 'Zgłoś błąd', tap: `#sheet button:text-is("${said('Zgłoś błąd')}")`, ready: `h2.sheet-title:text-is("${said('Zgłoś błąd')}")`, words: true },
     { name: 'zrzut ekranu', pick: '#sheet input[type="file"]', ready: '.bug-shot-preview' },
@@ -954,7 +1001,7 @@ async function main() {
   // author, 1.12.2026: „Może założyć: x i y”; market.js wearersFrame): a
   // necklace of the last Tier above the lock, so the companion's line is the
   // longest it gets („Jeszcze nie: … (od 250. poziomu klasy i od 300.
-  // poziomu postaci albo klasy)”). FOLDS opens its card. It ends in two
+  // poziomu postaci albo klasy)”). SHEETS opens it. It ends in two
   // hours, so the offers of older runs do not pile up on the list.
   const necklace = JSON.stringify({
     base: 'dzidzilela-necklace',
@@ -972,6 +1019,29 @@ async function main() {
     `INSERT INTO market_offers (seller_id, seller_user_id, seller_name, kind, good, count, item, start_price, buy_now, created_at, ends_at)
       SELECT id, user_id, name, 'item', NULL, 1, '${necklace}', 987654321, 1987654321, ${Date.now()}, ${Date.now() + 2 * 3600000} FROM characters WHERE name = '${marked}'`,
   );
+  // St John's wort for the page of herbs: by the piece twice, cheap enough to
+  // buy, once only as a whole and once by an auction; and the character's own
+  // trade in the biggest numbers (its page "Moje oferty"): an offer by the
+  // piece half sold, its gold and a stack back from another to collect, a bid
+  // overbid, and the lines of its history.
+  const herbOffer = (count, start, buyNow, { piece = null, by = marked, takings = 0 } = {}) =>
+    sql(
+      `INSERT INTO market_offers (seller_id, seller_user_id, seller_name, kind, good, count, start_price, buy_now, created_at, ends_at, piece_price, listed, takings)
+        SELECT id, user_id, name, 'herb', 'st-johns-wort', ${count}, ${start}, ${buyNow}, ${Date.now()}, ${Date.now() + 2 * 3600000}, ${piece}, ${piece === null ? 'NULL' : takings > 0 ? count * 2 : count}, ${takings} FROM characters WHERE name = '${by}'`,
+    );
+  herbOffer(98765, 98765, 98765, { piece: 1 });
+  herbOffer(123456, 987654, 987654, { piece: 8 });
+  herbOffer(98765, 87654321, 87654321);
+  herbOffer(98765, 12345678, 'NULL');
+  herbOffer(123456, 98764800, 98764800, { piece: 800, by: name, takings: 98764800 });
+  const ownOffer = `SELECT MAX(id) FROM market_offers WHERE seller_name = '${name}'`;
+  sql(`INSERT INTO market_parcels (character_id, offer_id, kind, count, reason, price, created_at) SELECT id, (${ownOffer}), 'gold', 97777152, 'sold', 98764800, ${Date.now()} FROM characters WHERE name = '${name}'`);
+  sql(`INSERT INTO market_parcels (character_id, offer_id, kind, good, count, reason, price, created_at) SELECT id, NULL, 'herb', 'st-johns-wort', 98765, 'returned', 0, ${Date.now()} FROM characters WHERE name = '${name}'`);
+  sql(`INSERT INTO market_bids (offer_id, character_id, amount, created_at) SELECT (SELECT MAX(id) FROM market_offers WHERE start_price = 987654321), id, 987654321, ${Date.now()} FROM characters WHERE name = '${name}'`);
+  sql(`UPDATE market_offers SET bid = 1087654321, bids = 12 WHERE start_price = 987654321 AND seller_name = '${marked}'`);
+  for (const [event, price, gold] of [['sold', 98764800, 97777152], ['lost', 1087654321, 987654321]]) {
+    sql(`INSERT INTO market_log (character_id, event, other_name, kind, good, count, price, gold, created_at) SELECT id, '${event}', '${marked}', 'herb', 'st-johns-wort', 98765, ${price}, ${gold}, ${Date.now()} FROM characters WHERE name = '${name}'`);
+  }
   // Its own page (companion-page.js, 1287 B) after the Kwatery, and on it
   // its amulet's slot: the amulet worn with its card, and the bag's two
   // others with the comparison and what each would change in its numbers.

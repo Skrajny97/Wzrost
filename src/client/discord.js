@@ -22,7 +22,7 @@ import { ApiError } from './api.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { call, state } from './state.js';
-import { confirmAction, toast, withButton } from './ui.js';
+import { confirmAction, howItWorks, toast, withButton } from './ui.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // Discord's mark, "Clyde", as its brand kit draws it (127.14 × 96.36), white
@@ -49,7 +49,7 @@ export function discordMark(size = 24) {
 // null while there is no link.
 function invite() {
   const discord = state.content?.community?.discord;
-  return discord?.invite && discord.texts?.join ? { href: discord.invite, label: discord.texts.join } : null;
+  return discord?.invite && discord.texts?.join ? { href: discord.invite, label: discord.texts.join, rules: discord.rules ?? null } : null;
 }
 
 const inviteLink = ({ href }, attributes, ...children) => h('a', { ...attributes, href, target: '_blank', rel: 'noopener noreferrer' }, children);
@@ -71,14 +71,15 @@ function rewardDue() {
 
 // "Discord" in the Ustawienia: the invite link as a game button with the
 // mark, or null without an invite link. Under them, while the account may
-// still get its Punkty Systemu for linking, a line on them and the way.
+// still get its Punkty Systemu for linking, a line on them and the way; in
+// the iPhone app also the rules of the draws there (src/server/platform.js).
 export function discordRow() {
   const link = invite();
   if (!link) return null;
   const points = rewardDue();
   return h(
     'div',
-    { class: `status-row status-row--discord${points ? ' status-row--hinted' : ''}` },
+    { class: `status-row status-row--discord${points || link.rules ? ' status-row--hinted' : ''}` },
     h('dt', { text: 'Discord' }),
     h('dd', {}, inviteLink(link, { class: 'button button--world button--small discord-button' }, discordMark(22), h('span', { text: link.label }))),
     points &&
@@ -86,6 +87,7 @@ export function discordRow() {
         class: 'status-hint',
         text: `${t('Za połączenie konta z Discordem dostaniesz jednorazowo {points}.', { points })} ${t('Kliknij „Biorę udział” w losowaniu na Discordzie, a bot da Ci link do połączenia.')}`,
       }),
+    link.rules && h('dd', { class: 'status-hint' }, howItWorks(null, link.rules)),
   );
 }
 

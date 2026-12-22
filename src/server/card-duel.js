@@ -38,6 +38,8 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { requireParlour } from './parlour.js';
+import { parlourClosed } from './platform.js';
 import { OWN_CHARACTERS } from './roles.js';
 import { requirePlayable } from './sessions.js';
 import { requireOpen } from './settlement.js';
@@ -265,6 +267,8 @@ async function tableData(db, characterId, now) {
     firstMoveSeconds: live().firstMoveSeconds,
     acceptSeconds: live().acceptSeconds,
     cut: Math.round(live().systemCut * 100),
+    // No gold in the iPhone app without the Salon's games (parlour.js).
+    ...(parlourClosed() && { free: true }),
     used: await stakedToday(db, characterId, now),
     limit: live().perDay,
   };
@@ -294,6 +298,10 @@ export async function readDuel(context) {
   } else found = await liveRowOf(db, row.id, now);
   return respond(db, found, row.id, now);
 }
+
+// The stakes the two may play for: none in the iPhone app without the
+// Salon's games (parlour.js).
+const stakesOf = (row, other) => (parlourClosed() ? [0] : duelStakes([row.level, other.level], content()));
 
 // Why a challenge from `row` to `other` cannot go now, or null, with its
 // code: the other in the game, both with a whole deck, neither in another
@@ -333,7 +341,7 @@ export async function duelOffer(context) {
   const { session, row, db } = await requireDuelist(context);
   const now = context.now;
   const other = await requireOther(db, session, row, Number(new URL(context.request.url).searchParams.get('id')));
-  const stakes = duelStakes([row.level, other.level], content());
+  const stakes = stakesOf(row, other);
   const [block, theirs, own] = await Promise.all([challengeBlock(db, row, other, now), stakedToday(db, other.id, now), liveRowOf(db, row.id, now)]);
   const data = await tableData(db, row.id, now);
   // The viewer's own challenge waiting for its answer, which „Wycofaj”
@@ -366,7 +374,8 @@ export async function challengeDuel(context) {
   const now = context.now;
   const other = await requireOther(db, session, row, body?.id);
   const stake = body?.stake ?? 0;
-  const stakes = duelStakes([row.level, other.level], content());
+  if (stake !== 0) requireParlour();
+  const stakes = stakesOf(row, other);
   if (Number.isInteger(stake) && stake > 0 && stakes.length === 1) {
     throw new ApiError(409, 'stake_level', t('O złoto gracie od {level}. poziomu obu postaci.', { level: live().minLevel }));
   }
@@ -429,6 +438,7 @@ export async function answerDuel(context) {
   if (!theirs) await lapse('no_deck_other', t('{name} nie ma już ułożonej talii. Wyzwanie przepada.', { name }));
   const stake = found.stake;
   if (stake > 0) {
+    if (parlourClosed()) throw new ApiError(409, 'no_stakes', say('noStakes'));
     if (row.gold < stake) throw new ApiError(409, 'no_gold', t('Brakuje Ci złota na stawkę: potrzeba {stake} zł.', { stake }));
     if (challenger.gold < stake) await lapse('no_gold_other', t('{name} nie ma już złota na tę stawkę. Wyzwanie przepada.', { name }));
     const [used, usedOther] = await Promise.all([stakedToday(db, row.id, now), stakedToday(db, challenger.id, now)]);

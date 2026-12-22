@@ -317,7 +317,7 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["intro", "starterOffer", "starterTaken", "rules", "win", "loss", "draw", "drop", "lower", "guild", "trial", "packName", "packDrop", "packGuild", "packTrial", "pack", "redraw", "live", "collection", "goods"],
+      "required": ["intro", "starterOffer", "starterTaken", "rules", "withoutStakes", "win", "loss", "draw", "drop", "lower", "guild", "trial", "packName", "packDrop", "packGuild", "packTrial", "pack", "redraw", "live", "collection", "goods"],
       "properties": {
         "intro": { "type": "string", "minLength": 1 },
         "goods": {
@@ -409,7 +409,7 @@
           "type": "object",
           "additionalProperties": false,
           "description": "Słowa partii na żywo (901 B, src/client/card-duel.js): {…} wypełnia gra, [a|b] to forma dla kobiety i dla mężczyzny.",
-          "required": ["challengeTitle", "online", "staked", "free", "limits", "lowLevel", "rules", "sent", "incomingTitle", "incoming", "incomingStake", "incomingFree", "incomingGold", "accepted", "declined", "expired", "withdrawn", "waiting", "tableStaked", "tableFree", "dividerStaked", "dividerFree", "lead", "answer", "theirLead", "theirAnswer", "missedMe", "missedFoe", "yourMove", "ends"],
+          "required": ["challengeTitle", "online", "staked", "free", "limits", "lowLevel", "rules", "sent", "incomingTitle", "incoming", "incomingStake", "incomingFree", "noStakes", "incomingGold", "accepted", "declined", "expired", "withdrawn", "waiting", "tableStaked", "tableFree", "dividerStaked", "dividerFree", "lead", "answer", "theirLead", "theirAnswer", "missedMe", "missedFoe", "yourMove", "ends"],
           "patternProperties": { "^(?!ends$)[a-zA-Z]+$": { "type": "string", "minLength": 1 } },
           "properties": {
             "ends": {
@@ -425,6 +425,7 @@
           }
         },
         "rules": { "$ref": "#/definitions/texts" },
+        "withoutStakes": { "description": "Zasady w miejsce tych o partiach o stawkę, w aplikacji na iPhone’a bez gier losowych Salonu (src/server/parlour.js).", "allOf": [{ "$ref": "#/definitions/texts" }] },
         "win": { "$ref": "#/definitions/texts" },
         "loss": { "$ref": "#/definitions/texts" },
         "draw": { "$ref": "#/definitions/texts" },

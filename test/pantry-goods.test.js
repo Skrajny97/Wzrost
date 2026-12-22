@@ -67,11 +67,9 @@ describe('the Spiżarnia on the Targowisko and in the Wymiana', () => {
     assert.equal(roach.bonus, undefined);
     const bought = await market('Kucharz', 'buy', { offerId: offer.id });
     assert.equal(bought.status, 200, JSON.stringify(bought.data));
-    const collected = await market('Kucharz', 'collect', {});
-    assert.equal(collected.status, 200, JSON.stringify(collected.data));
     assert.deepEqual(await pantry('Kucharz'), { 'pea-soup': 2 });
     assert.deepEqual(
-      collected.data.character.pantry.map(({ id, count }) => [id, count]),
+      bought.data.character.pantry.map(({ id, count }) => [id, count]),
       [['pea-soup', 2]],
     );
     // The fish, put up and taken back, comes back to the Spiżarnia.

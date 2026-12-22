@@ -26,6 +26,7 @@ import { content, OVERLAYS } from './content.js';
 import { englishOn, newsCommentsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
+import { forIos, iosApp, titleForIos } from './platform.js';
 import { requireSession } from './sessions.js';
 import { translateLines, translateText } from './translate.js';
 
@@ -43,6 +44,15 @@ const entryView = (row, lang = 'pl') => ({
   ...(row.edited_at !== null && row.edited_at !== undefined && { editedAt: row.edited_at }),
   ...(row.big === 1 && { name: worded(row, 'name', lang), art: row.art }),
 });
+// An entry as the reader's page may show it: in the iPhone app without the
+// points on other shops and phones, and null when it says nothing else
+// (platform.js). Every way a player reads an entry goes through here.
+function shownHere(entry) {
+  if (!iosApp()) return entry;
+  const [title, body] = [titleForIos(entry.title), forIos(entry.body, { whole: true })];
+  if (!title || !body) return null;
+  return { ...entry, title, body, ...(entry.name && { name: forIos(entry.name) ?? title }) };
+}
 // A bigger change's name, question or answer in the reader's language.
 const worded = (row, field, lang) => (lang === 'en' && row[`${field}_en`]) || (row[field] ?? null);
 
@@ -177,10 +187,10 @@ export async function listNews(context) {
     : { results: [] };
   const wordsById = new Map(words.map((row) => [row.id, row]));
   const comments = await commentsOf(db, rated);
-  const view = (row) => ({ ...entryView(row, lang), ...(row.big === 1 && { ...wordOf(wordsById.get(row.id)), ...(newsCommentsOn() && { comments: comments.get(row.id) }) }) });
+  const view = (row) => shownHere({ ...entryView(row, lang), ...(row.big === 1 && { ...wordOf(wordsById.get(row.id)), ...(newsCommentsOn() && { comments: comments.get(row.id) }) }) });
   return json({
-    entries: latest.map(view),
-    big: bigger.map((row) => view(listed.get(row.id))),
+    entries: latest.map(view).filter(Boolean),
+    big: bigger.map((row) => view(listed.get(row.id))).filter(Boolean),
     seen: session.newsSeen ?? 0,
     since: session.user.createdAt,
   });
@@ -203,10 +213,13 @@ export async function newsEntry(context) {
   if (!row) throw new ApiError(404, 'no_entry', 'Tego wpisu już nie ma.');
   const lang = language();
   if (lang === 'en') await fillEnglish(context.env, [row], { calls: TRANSLATIONS_PER_LIST }, context.now);
-  const answer = row.big === 1 ? worded(row, 'answer', lang) : null;
+  const entry = shownHere(entryView(row, lang));
+  if (!entry) throw new ApiError(404, 'no_entry', 'Tego wpisu już nie ma.');
+  const answered = row.big === 1 ? worded(row, 'answer', lang) : null;
+  const answer = answered && iosApp() ? forIos(answered) : answered;
   return json({
     entry: {
-      ...entryView(row, lang),
+      ...entry,
       ...(row.big === 1 && { ...wordOf(words[0]), talk: newsCommentsOn() }),
       ...(answer && { answer, answeredAt: row.answered_at }),
     },
@@ -235,11 +248,18 @@ export async function latestNews(context) {
       .bind(session.userId, today, today - tuning.askDays * DAY, today),
   ]);
   const [entry] = asked;
+  const question = entry ? worded(entry, 'question', language()) : null;
+  const ask = question && shownHere(entryView(entry, language())) && (iosApp() ? forIos(question, { whole: true }) : question);
+  // In the iPhone app the newest it shows, or its light would never go out.
+  if (iosApp()) {
+    const { results } = await db.prepare('SELECT * FROM news ORDER BY id DESC LIMIT ?').bind(limits.shown).all();
+    newest.splice(0, newest.length, ...results.filter((row) => shownHere(entryView(row, language()))).slice(0, 1));
+  }
   return json({
     newest: newest[0] ? { id: newest[0].id, publishedAt: newest[0].published_at } : null,
     seen: session.newsSeen ?? 0,
     since: session.user.createdAt,
-    ask: entry ? { id: entry.id, question: worded(entry, 'question', language()), talk: newsCommentsOn() } : null,
+    ask: ask ? { id: entry.id, question: ask, talk: newsCommentsOn() } : null,
   });
 }
 

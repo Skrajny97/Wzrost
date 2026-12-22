@@ -192,6 +192,7 @@
       "Nie podawaj swoich danych, np. adresu, numeru telefonu czy hasła.",
       "Wiadomość, która łamie zasady, zgłoś: naciśnij ją i wybierz „Zgłoś”. Wiadomości kogoś, kogo nie chcesz czytać, ukryjesz tak samo.",
       "Za łamanie zasad moderacja może wyciszyć czat dla konta na dobę albo na stałe."
-    ]
+    ],
+    "translated": "Inny gracz może przetłumaczyć Twoją wiadomość. Jej treść dostaje wtedy sztuczna inteligencja, usługa Workers AI firmy Cloudflare, bez Twojego imienia i konta."
   }
 }

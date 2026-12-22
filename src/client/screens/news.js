@@ -19,6 +19,7 @@ import { writtenText } from '../links.js';
 import { NEWS_HASH, newsSeen } from '../news.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
+import { askTranslation } from '../translation.js';
 import { closeSheet, confirmAction, framedName, guildTag, openSheet, pageHeading, toast, withButton } from '../ui.js';
 import { hasWay, untilText, withWays } from './community.js';
 
@@ -395,7 +396,8 @@ function mountTalk(id) {
       onClick: () =>
         withButton(button, async () => {
           if (!made) {
-            const { text: translated } = await call('POST', '/api/chat/translate', { id: message.id });
+            const translated = await askTranslation(message.id);
+            if (translated === null) return;
             fill(words, h('p', { class: 'chat-translation-text', text: translated }), h('small', { class: 'chat-translation-note', text: t('Tłumaczenie maszynowe') }));
             made = true;
           }

@@ -103,6 +103,31 @@ describe('Tłumaczenie na czacie', () => {
     assert.equal((await translate(players.ola, talk[0].id, 'pl')).data.error.code, 'no_message');
   });
 
+  test('in the iPhone app nothing goes to the translator before the player agrees, once, and the agreement can be taken back; a browser asks nothing', async () => {
+    const inApp = async (method, path, body) => {
+      const response = await server.fetch(path, { method, headers: { 'X-Insight-App': 'ios/1', 'X-Lang': 'en', Cookie: players.rowan, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
+      return { status: response.status, data: await response.json() };
+    };
+    const { id } = (await send(players.ala, 'Hej! Ktoś idzie na bagno?', 'pl')).data.message;
+    const kept = async () => (await (await db()).prepare('SELECT COUNT(*) AS count FROM chat_translations').first('count')) > 0;
+    assert.equal((await inApp('GET', '/api/chat/settings')).data.translate, false);
+    const refused = await inApp('POST', '/api/chat/translate', { id });
+    assert.deepEqual([refused.status, refused.data.error.code], [403, 'translate_consent']);
+    assert.deepEqual([await kept(), (await used('Rowan')).used], [false, 0]);
+    assert.equal((await inApp('POST', '/api/chat/translate', { id, consent: true })).data.text, '[pl→en] Hej! Ktoś idzie na bagno?');
+    assert.equal((await inApp('POST', '/api/chat/translate', { id })).status, 200);
+    assert.equal((await inApp('GET', '/api/chat/settings')).data.translate, true);
+    // Taken back in the Ustawienia czatu, the first tap asks again.
+    assert.deepEqual((await inApp('POST', '/api/chat/settings', { translate: false })).data, { everyone: true, translate: false });
+    assert.equal((await inApp('POST', '/api/chat/translate', { id })).data.error.code, 'translate_consent');
+    // The app's rules of the chat say what a translated message goes to.
+    assert.match((await inApp('GET', '/api/content')).data.chat.rules.at(-1), /Workers AI/);
+    // Elsewhere all is as it was.
+    assert.equal((await translate(players.rowan, id, 'en')).status, 200);
+    assert.deepEqual((await ask('GET', '/api/chat/settings', { cookie: players.rowan })).data, { everyone: true });
+    assert.equal((await ask('GET', '/api/content', { lang: 'en' })).data.chat.rules.length, content.chat.texts.rules.length);
+  });
+
   test('the day\'s translations: no new one past the number, again from the next day', async () => {
     const most = content.chat.rules.translations;
     assert.equal(most, 100);

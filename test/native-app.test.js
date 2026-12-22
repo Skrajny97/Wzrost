@@ -115,7 +115,7 @@ test('lista plików strony: kod z całym skrótem, grafiki i dźwięki osobno, b
   for (const path of ['/index.html', '/app.js', '/native-app.js', '/styles.css', '/screens/combat.js', '/logo.png']) assert.equal(manifest.code[path], hash(path), path);
   assert.equal(manifest.media['/art/narrator/narrator.png'], hash('/art/narrator/narrator.png').slice(0, 16));
   assert.ok(Object.keys(manifest.media).every((path) => /^\/(art|audio|video)\//.test(path)));
-  for (const path of ['/sw.js', '/_headers', '/regulamin.html', '/terms.html', '/client-manifest.json', '/.well-known/assetlinks.json']) assert.ok(!(path in manifest.code), path);
+  for (const path of ['/sw.js', '/_headers', '/regulamin.html', '/terms.html', '/pomoc.html', '/client-manifest.json', '/.well-known/assetlinks.json']) assert.ok(!(path in manifest.code), path);
 });
 
 test('aplikacja niesie grafiki pierwszych ekranów, a nie całość', () => {

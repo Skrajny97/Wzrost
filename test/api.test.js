@@ -491,8 +491,8 @@ describe('static files', () => {
 
   // The documents for players and Google Play (0.2.3), in both languages,
   // with the game's contact address and links to each other.
-  test('serves the privacy policy, the terms and the account deletion page', async () => {
-    const pages = { prywatnosc: 'privacy', regulamin: 'terms', 'usun-konto': 'delete-account', zakupy: 'purchases' };
+  test('serves the privacy policy, the terms, the account deletion page and help', async () => {
+    const pages = { prywatnosc: 'privacy', regulamin: 'terms', 'usun-konto': 'delete-account', zakupy: 'purchases', pomoc: 'support' };
     for (const [polish, english] of Object.entries(pages)) {
       for (const [path, lang, other] of [[polish, 'pl', english], [english, 'en', polish]]) {
         const response = await server.fetch(`/${path}`);

@@ -30,7 +30,8 @@ import { slideInRow } from '../slide-row.js';
 import { itemTip, setTipRenderer } from '../item-tip.js';
 import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemLink, systemPanel, toast, withButton } from '../ui.js';
 import { bust } from './select.js';
-import { bagListing, wearersFrame } from './market.js';
+import { bagListing } from '../market-sell.js';
+import { wearersFrame } from './market.js';
 import { transmutePart } from '../transmute.js';
 
 // The words of these tables are written in Polish and shown in the page's
@@ -1055,7 +1056,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       // that take them.
       (toChest || state.character.market) && pieces.node,
       // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
-      bagListing({ kind: 'part', key: part.id, name: part.name, count: part.count }, () => count),
+      bagListing({ kind: 'part', key: part.id, name: part.name, rarity: part.rarity, count: part.count }, () => count),
       toChest?.node,
     );
   }
@@ -1165,7 +1166,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       pieces.node,
       jeweller && h('a', { class: 'button button--world', href: '#/profesje/jubilerstwo', onClick: closeSheet, text: t('Do Szlifierni') }),
       // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
-      bagListing({ kind: 'mineral', key: mineral.id, name: mineral.name, count: mineral.count, scrap: mineral.price }, () => count),
+      bagListing({ kind: 'mineral', key: mineral.id, name: mineral.name, rarity: mineral.rarity, count: mineral.count, scrap: mineral.price }, () => count),
       toChest?.node,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', onClick: discard, text: t('Wyrzuć') }), sell),
       // The przemiana of this gem into the next one (913 B), under selling.
@@ -1328,7 +1329,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           ? state.character.professions?.farming && h('a', { class: 'button button--world', href: '#/profesje/rolnictwo', onClick: closeSheet, text: t('Do Rolnictwa') })
           : state.character.professions?.fishing && h('a', { class: 'button button--world', href: '#/profesje/rybolowstwo', onClick: closeSheet, text: t('Do Rybołówstwa') }),
       // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
-      bagListing({ kind: 'pantry', key: good.id, name: good.name, count: good.count, scrap: good.price }, () => count),
+      bagListing({ kind: 'pantry', key: good.id, name: good.name, group: good.group, count: good.count, scrap: good.price }, () => count),
       toChest?.node,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', onClick: discard, text: t('Wyrzuć') }), sell),
     );
@@ -1578,7 +1579,7 @@ export const classFits = (item, character) =>
 // Where items taken off went when a saved set of the Zbrojownia keeps them:
 // back onto its racks, not into the bag (`racked` of the answer, inventory.js;
 // #444, 17.12.2026: a player looked everywhere for such an item).
-const rackedText = (racked) =>
+export const rackedText = (racked) =>
   racked.length === 1
     ? t('„{item}” należy do zapisanego zestawu, więc wisi teraz na stojaku w Zbrojowni, a nie w plecaku.', { item: racked[0].name })
     : t('Rzeczy z zapisanych zestawów wróciły na stojaki w Zbrojowni, a nie do plecaka: {items}.', { items: racked.map((one) => one.name).join(', ') });
@@ -1999,7 +2000,7 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       // (bagListing in market.js; a player's proposal, 27.11.2026): only an
       // item in the bag, not one worn or a report's copy, nor one bound to
       // the account (#418, #453).
-      !equipped && inBag(item) && !item.bound && bagListing({ kind: 'item', itemId: item.id, name: itemTitle(item), count: 1, scrap: item.price }),
+      !equipped && inBag(item) && !item.bound && bagListing({ kind: 'item', item, itemId: item.id, name: itemTitle(item), count: 1, scrap: item.price }),
       toChest,
       // An item of a saved set comes off onto the Zbrojownia's rack, not
       // into the bag (#444): so it says before „Zdejmij”, and an item that

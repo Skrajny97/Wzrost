@@ -176,6 +176,8 @@ import { favoriteIds } from './favorites.js';
 import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { questContentHere } from './parlour.js';
+import { noticeForIos } from './platform.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { bagMarket, marketRemoval, teamOf, teamView } from './market.js';
 import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName, withPoints } from './names.js';
@@ -2331,7 +2333,7 @@ export function characterView(player, now) {
     // The one change of the name the Ustawienia offer, and the System's
     // word after it gave the character a new name itself.
     canRename: !row.name_changed,
-    nameNotice: row.name_notice ?? null,
+    nameNotice: noticeForIos(row.name_notice ?? null),
     // An order of the Osada that can be delivered now lights its tab.
     settlementWaiting: osada || Boolean(grounds),
     // With the Bractwa module (#366), what waits on the Teren Bractw and
@@ -2541,7 +2543,7 @@ export function characterView(player, now) {
     // The potions for a time still working (potions.js).
     buffs: activeBuffs(player, now),
     // The narrator's daily, weekly and monthly quests (quests.js).
-    quests: withWinterQuests(questsView(questsNow(player, now), now, content(), JSON.parse(row.met ?? '[]'), row.level), row, now),
+    quests: withWinterQuests(questsView(questsNow(player, now), now, questContentHere(), JSON.parse(row.met ?? '[]'), row.level), row, now),
     // The narrator's cards seen so far, or null for a character made before
     // the introduction (tutorial.js).
     tutorial: row.tutorial === null ? null : JSON.parse(row.tutorial),
@@ -3262,6 +3264,24 @@ export async function resetPoints(context) {
     );
   }
   return savePoints(context, player, {}, { scroll: !free });
+}
+
+// Counts of Moc for many items at once, for `who`: the character ('me') or one
+// of its companions by id (the Targowisko's lists, market-pages.js). `of` an
+// item it can put on: its Moc and the change from what is worn; `worn` a
+// slot's Moc, null where nothing is worn there; `key`, all that these come
+// from, the same as long as they are.
+export function powerCounter(player, who = 'me') {
+  const { row } = player;
+  if (who === 'me') {
+    const worn = equippedItems(player);
+    const judge = powerJudge(engineCharacter(row), worn, content());
+    return { key: JSON.stringify([engineCharacter(row), worn]), of: judge.of, worn: (slot) => (worn.some((one) => one.equippedSlot === slot) ? judge.worn(slot) : null) };
+  }
+  const companion = teamOf(row).companions.find((one) => one.id === who);
+  const owner = { level: row.level, classLevel: row.class_level };
+  const powers = companionPowers(companion, owner, content());
+  return { key: JSON.stringify([companion, owner]), of: powers.of, worn: (slot) => ((companion.gear ?? []).some((one) => one.slot === slot) ? powers.worn(slot) : null) };
 }
 
 // The simplified mode's Moc of an item out of the bag (1690 A: the

@@ -554,6 +554,10 @@
       "W Osadzie zagrasz też z mieszkańcami: każdy gra u siebie, własną talią. Ich talie wypełniają przerwy między stopniami Szczęsnego, a talia pustelnika Sambora jest mocniejsza nawet od V stopnia. Partie o stawkę z mieszkańcami liczą się do tych samych 10 dziennie. Pierwsza wygrana o stawkę z mieszkańcem daje kartę z jego talii, której nie masz, a każda następna 10% szansy na kartę z jego talii.",
       "Partie na żywo: w karcie postaci innego gracza, który jest teraz w grze, wyzwiesz go na partię kart, bez stawki albo o złoto (od 20. poziomu obu postaci, najwyżej 10 dziennie). Ruchy robicie na zmianę, 30 sekund na ruch. Za wygraną zgarniesz obie stawki bez 5%, które zabiera System."
     ],
+    "withoutStakes": [
+      "Ze Szczęsnym i z mieszkańcami Osady grasz treningi: za darmo i ile chcesz. Każdy mieszkaniec gra u siebie, własną talią, a talia pustelnika Sambora jest mocniejsza nawet od V stopnia Szczęsnego.",
+      "Partie na żywo: w karcie postaci innego gracza, który jest teraz w grze, wyzwiesz go na partię kart. Ruchy robicie na zmianę, 30 sekund na ruch."
+    ],
     "win": ["„Dobra partia! Nie spodziewałem się tego.”", "„Twoja wygrana. Karty dziś cię lubią.”", "„Brawo! Następnym razem nie odpuszczę.”"],
     "loss": ["„Moja partia. Talia nie wybacza błędów.”", "„Tym razem stawka zostaje u mnie.”", "„Blisko było. Potasuj i wracaj.”"],
     "draw": ["„Remis! Nikt nie traci, nikt nie zyskuje.”", "„Równo jak na wadze. Jeszcze jedna partia?”"],
@@ -593,6 +597,7 @@
       "incoming": "{name} ({className}, poz. {level}) wyzywa Cię na partię kart na żywo.",
       "incomingStake": "Stawka: {stake} zł z każdej strony. Za wygraną zgarniesz {pot} zł.",
       "incomingFree": "Partia bez stawki: nikt nic nie płaci i nic nie zgarnia.",
+      "noStakes": "Tutaj zagrasz tylko bez stawki. Odrzuć to wyzwanie i wyślij własne, bez złota.",
       "incomingGold": "Masz {gold} zł. Partie na żywo o złoto dziś: {used} z {limit}.",
       "accepted": "{name} przyjmuje wyzwanie. Partia się zaczyna!",
       "declined": "{name} odrzuca wyzwanie.",

@@ -1,0 +1,592 @@
+// The Targowisko's screens on the page (the author, 22.12.2026, 3173–3175;
+// src/client/market-screens.js; DECISIONS.md, "Targowisko od nowa"), the whole of
+// it (mountMarket) on just enough of a page (helpers/narrator-page.js), each
+// screen from what the server gives it (market-screens.test.js): that
+// everything the old Targowisko did is there and goes to the server as it
+// should, what the buttons say and promise, and the edges: nothing on sale, no
+// place left, a full bag, someone faster. The sheet goods go up from:
+// market-bag-page.test.js.
+
+import assert from 'node:assert/strict';
+import { afterEach, before, beforeEach, describe, test } from 'node:test';
+import { createRng, piecesPlan } from '../src/engine/index.js';
+import { content } from './helpers/content.js';
+import { narratorPage, settled } from './helpers/narrator-page.js';
+
+const page = narratorPage();
+let dialog;
+let container;
+let panel;
+let screens;
+let sent;
+let opened;
+let screenOf;
+let postOf;
+let kept;
+
+const HOUR = 3600000;
+const herb = (key, name, count) => ({ kind: 'herb', key, name, count });
+const ringItem = (id, name, level, extra = {}) => ({ id, name, base: 'ring', slot: 'ring', slotName: 'Pierścień', level, rarity: 'rare', rarityName: 'rzadki', color: '#3aa655', properties: [], lines: [], ...extra });
+const NUMBERS = { fee: 0.01, hours: 24, usualHours: 24, minHours: 1, maxPrice: 100000000, limit: 5, open: 1 };
+const TRADE = { today: 3, daily: 30, perPoint: 100, toNext: 20 };
+const RESIDENT = { id: 'merchant', name: 'Gościwit', title: 'kupiec', story: 'Przyjechał z karawaną.', greeting: 'Patrz i wybieraj.', standing: { name: 'Obcy' }, relation: { points: 10, next: 50, line: 'Znajomy: taniej' }, gift: { kind: 'gold' }, present: null };
+const offer = (id, goods, fields = {}) => ({ id, seller: 'Zielarka', goods, startPrice: 100, buyNow: 100, minBid: 100, bid: null, bids: 0, own: false, leading: false, myBid: null, fixed: true, endsAt: Date.now() + 5 * HOUR, wearers: ['me'], wearFrom: [], ...fields });
+const HOME = { at: 'home', numbers: NUMBERS, trade: TRADE, waiting: { gold: 0, sold: 0, returned: 0, won: 0, bought: 0 }, offers: 7, better: 2, bids: { bids: 0, outbid: 0 }, merchants: { endsAt: Date.now() + HOUR, wanderer: null } };
+const ITEMS = (offers, more = {}) => ({ at: 'items', offers, found: offers.length, counts: { all: 3, better: 2, rarities: { rare: 2, epic: 1 }, tiers: { 1: 2, 2: 1 } }, view: { fit: 'near', who: 'me', way: null, tier: null, rarity: null }, near: { from: 24, to: 60 }, page: 30, most: 150, people: [], worn: 40, team: [], tiers: [{ id: '1', name: 'Tier I' }, { id: '2', name: 'Tier II' }], ...more });
+
+before(async () => {
+  await page.ready;
+  const { state } = page;
+  state.content = {
+    ...state.content,
+    rarities: [{ id: 'rare', name: 'rzadki', color: '#3aa655' }, { id: 'epic', name: 'epicki', color: '#a0f' }],
+    slots: [{ id: 'head', name: 'Hełm' }, { id: 'ring', name: 'Pierścień' }, { id: 'core', name: 'Rdzeń', locked: true }],
+    classes: [{ id: 'warrior', name: 'Wojownik' }, { id: 'mage', name: 'Mag' }],
+  };
+  dialog = globalThis.document.createElement('dialog');
+  page.places.set('#sheet', [dialog]);
+  globalThis.HTMLElement ??= globalThis.Node;
+  const { getItem } = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (key) => kept[key] ?? getItem(key), setItem: (key, value) => (kept[key] = value), removeItem: (key) => delete kept[key] };
+  globalThis.fetch = async (path, options = {}) => {
+    const url = new URL(String(path), 'http://local');
+    const body = options.body ? JSON.parse(options.body) : null;
+    const asked = Object.fromEntries(url.searchParams);
+    sent.push({ path: url.pathname, asked, body });
+    const answer = body ? postOf(url.pathname, body) : url.pathname === '/api/market/screen' ? { screen: screenOf(asked) } : url.pathname === '/api/market/log' ? { since: '0.2.36', limit: 100, log: LOG } : { power: { now: 100, item: 50, change: 10, worn: 40 }, companions: {} };
+    return answer.error ? new Response(JSON.stringify({ error: answer.error }), { status: answer.status ?? 409 }) : new Response(JSON.stringify(answer), { status: 200 });
+  };
+  screens = await import('../src/client/market-screens.js');
+});
+
+beforeEach(() => {
+  kept = {};
+  sent = [];
+  opened = [];
+  dialog.open = false;
+  dialog.replaceChildren();
+  page.toastBox.textContent = '';
+  page.state.character = { id: 7, name: 'Kupiec', classId: 'warrior', level: 30, classLevel: 30, gold: 1000, bag: [], equipment: { ring: ringItem(1, 'Pierścień Kruka', 28) }, stats: [] };
+  screenOf = (asked) => ({ home: HOME })[asked.at] ?? HOME;
+  postOf = (path, body) => ({ screen: screenOf(body.at), bought: { price: body.price, count: body.count, sellers: 1, waits: false }, collected: { count: 1, left: 0, gold: 0 } });
+});
+afterEach(() => panel?.unmount());
+
+async function mount(tab = null, sub = null, more = {}) {
+  container = globalThis.document.createElement('div');
+  panel = screens.mountMarket(container, {
+    at: { tab, sub },
+    place: { id: 'market', name: 'Targowisko' },
+    resident: RESIDENT,
+    open: (event, hash) => opened.push(hash),
+    swap: (hash) => opened.push(`swap ${hash}`),
+    back: (hash) => opened.push(`back ${hash}`),
+    gifts: () => globalThis.document.createElement('div'),
+    plays: true,
+    onWaiting: () => {},
+    ...more,
+  });
+  await settled();
+}
+
+const plain = (text) => text.replace(/\s+/g, ' ').trim();
+const all = (node, match) => node.find(match);
+const buttons = (node) => all(node, (one) => ['BUTTON', 'A'].includes(one.tagName));
+const button = (node, name) => buttons(node).find((one) => (typeof name === 'string' ? plain(one.textContent) === name : name.test(plain(one.textContent))));
+const by = (node, attribute, value) => all(node, (one) => one.getAttribute(attribute) === value)[0];
+const rowsOf = (node) => all(node, (one) => one.classList.contains('mk-row')).map((one) => plain(one.textContent));
+const says = (node, text) => plain(node.textContent).includes(text);
+const disabled = (one) => one.disabled === true || (one.disabled === undefined && one.getAttribute('disabled') !== null);
+const posts = () => sent.filter((one) => one.body).map(({ path, body }) => [path.replace('/api/market/', ''), body]);
+const asks = () => sent.filter((one) => one.path === '/api/market/screen').map((one) => one.asked);
+const field = (id) => by(dialog, 'id', id);
+const type = (input, value) => {
+  input.value = String(value);
+  input.dispatchEvent(new Event('input'));
+};
+
+describe('the Targowisko from square to square', () => {
+  test('the addresses it has, and no others', () => {
+    for (const [tab, sub] of [['buy'], ['better'], ['items'], ['items', 'ring'], ['goods', 'herb'], ['goods', 'card'], ['find'], ['sell'], ['mine'], ['merchants']]) assert.ok(screens.marketPage(tab, sub ?? null), `${tab}/${sub}`);
+    for (const [tab, sub] of [['items', 'core'], ['items', 'nowhere'], ['goods', null], ['goods', 'item'], ['mine', 'x'], ['nowhere', null], [null, null]]) assert.ok(!screens.marketPage(tab, sub), `${tab}/${sub}`);
+  });
+
+  test('the start: four squares, each with what it holds now; the rules a tap away', async () => {
+    await mount();
+    for (const words of ['Co chcesz zrobić?', 'Kupuję', 'lepsze niż Twoje: 2', 'Sprzedaję', 'wolne miejsca: 4 z 5', 'Moje oferty', 'wystawione: 1', 'Kupcy', 'nowy towar co dzień']) assert.ok(says(container, words), words);
+    assert.ok(!says(container, 'Odbierz'));
+    by(container, 'data-guide', 'market-door-buy').click();
+    assert.deepEqual(opened, ['#/osada/market/buy']);
+    button(container, 'Jak to działa?').click();
+    for (const words of ['trafia prosto do plecaka', 'od 1 godziny do 24 godzin', 'bierze 1% ceny', 'dziś 3 z 30 pkt.', 'Postacie z jednego konta nie kupują od siebie.']) assert.ok(says(dialog, words), words);
+    button(container, 'Powrót').click();
+    assert.deepEqual(opened.at(-1), 'back null');
+  });
+
+  test('what waits stands over the squares and is collected there; an outbid offer, no place left, nothing on sale', async () => {
+    const waiting = { gold: 990, sold: 1, returned: 1, won: 1, bought: 0 };
+    let left = 0;
+    screenOf = () => ({ ...HOME, waiting: posts().length > 0 ? HOME.waiting : waiting, offers: 0, better: 0, numbers: { ...NUMBERS, open: 5 }, bids: { bids: 2, outbid: 1 }, merchants: { endsAt: 0, wanderer: Date.now() + HOUR } });
+    postOf = (path, body) => ({ screen: screenOf(body.at), collected: { count: 2, left, gold: 990 } });
+    left = 2;
+    await mount();
+    for (const words of ['990 czeka na Ciebie', 'sprzedane: 1, wygrane: 1, wróciło: 1', 'nikt nic nie wystawia', 'miejsca zajęte: 5 z 5', 'przebito Twoją ofertę', 'dziś jest wędrowny handlarz']) assert.ok(says(container, words), words);
+    button(container, 'Odbierz').click();
+    await settled();
+    assert.deepEqual(posts(), [['collect', { at: { at: 'home' } }]]);
+    assert.equal(plain(page.toastBox.textContent), 'Odebrane: 990 zł. Reszta poczeka, aż zrobisz miejsce w plecaku: 2 paczki.');
+    assert.ok(!says(container, 'czeka na Ciebie'));
+  });
+
+  test('"Kupuję": what is better, the places of the gear, the kinds of goods; with nothing on sale, only that', async () => {
+    let offers = 9;
+    screenOf = () => ({ at: 'buy', offers, better: 2, slots: [{ id: 'head', offers: 0, better: 0 }, { id: 'ring', offers: 4, better: 2 }], kinds: [{ id: 'herb', offers: 5 }, { id: 'card', offers: 0 }], best: [{ base: 'ring', color: '#fff' }] });
+    await mount('buy');
+    for (const words of ['Czego szukasz?', 'Dla Ciebie', 'lepsze niż Twoje: 2', 'Hełm', 'ofert: 0', 'lepsze: 2', 'Zioła', 'ofert: 5', 'Wyszukaj']) assert.ok(says(container, words), words);
+    by(container, 'data-square', 'ring').click();
+    by(container, 'data-square', 'herb').click();
+    by(container, 'data-square', 'find').click();
+    button(container, /^Dla Ciebie/).click();
+    button(container, 'Powrót').click();
+    assert.deepEqual(opened, ['#/osada/market/items/ring', '#/osada/market/goods/herb', '#/osada/market/find', '#/osada/market/better', 'back #/osada/market']);
+    offers = 0;
+    panel.unmount();
+    await mount('buy');
+    assert.ok(says(container, 'Nikt nic teraz nie wystawia.') && !by(container, 'data-square', 'ring'));
+  });
+});
+
+describe('the offers of items in a list', () => {
+  const OFFERS = [
+    offer(1, { kind: 'item', item: ringItem(null, 'Pierścień Lisa', 40) }, { fixed: false, buyNow: null, minBid: 210, bid: 200, bids: 2, power: { item: 60, change: 20 } }),
+    offer(2, { kind: 'item', item: ringItem(null, 'Pierścień Żmii', 30) }, { buyNow: 900, startPrice: 900, power: { item: 30, change: -10 } }),
+    offer(3, { kind: 'item', item: ringItem(null, 'Pierścień Orła', 99, { wearLevel: 60 }) }, { fixed: false, buyNow: 5000, minBid: 300, power: null, equipBlock: 'item_level', wearers: [] }),
+  ];
+
+  test('each line: the name, the level and the time, the change of Moc and the price; what is worn over them', async () => {
+    screenOf = () => ITEMS(OFFERS);
+    await mount('items', 'ring');
+    assert.deepEqual(asks(), [{ at: 'items', slot: 'ring', fit: 'near', sort: 'best', limit: '10' }]);
+    const lines = rowsOf(container);
+    assert.match(lines[0], /^Pierścień Lisapoz\. 40 · licytacja, .+\+20od 210$/);
+    assert.match(lines[1], /^Pierścień Żmiipoz\. 30 · jeszcze .+−10900$/);
+    assert.match(lines[2], /od poz\. 605000$/);
+    for (const words of ['Pierścień', 'lepsze niż Twoje: 2', 'Nosisz: Pierścień Kruka', 'Moc 40', '+20 to o tyle więcej Mocy niż to, co nosisz.']) assert.ok(says(container, words), words);
+    // All of them.
+    button(container, 'Wszystkie').click();
+    await settled();
+    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'all', sort: 'best', limit: '10' });
+  });
+
+  test('every filter in one window, sent together; the levels and the order stay for the next visit', async () => {
+    screenOf = (asked) => ITEMS(OFFERS, { found: 45, view: { fit: 'all', who: 'me', way: asked.way ?? null, tier: asked.tier ?? null, rarity: asked.rarity ?? null } });
+    await mount('items', 'ring');
+    button(container, 'Wszystkie').click();
+    await settled();
+    button(container, 'Filtry').click();
+    for (const name of ['Mag', 'Epicki', 'II', 'Tylko „Kup teraz”', 'Najtańsze', 'Od–do']) button(dialog, name).click();
+    type(field('market-level-from'), 80);
+    type(field('market-level-to'), 40);
+    button(dialog, 'Pokaż').click();
+    await settled();
+    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'all', classId: 'mage', way: 'fixed', from: '40', to: '80', tier: '2', rarity: 'epic', sort: 'cheap', limit: '10' });
+    assert.ok(says(container, 'Filtry: 5'));
+    button(container, 'Pokaż kolejne (42)').click();
+    await settled();
+    assert.equal(asks().at(-1).limit, '33');
+    panel.unmount();
+    await mount('items', 'head');
+    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'head', fit: 'near', from: '40', to: '80', sort: 'cheap', limit: '10' });
+    // "Na mój", then all of it cleared.
+    button(container, 'Filtry: 1').click();
+    button(dialog, 'Na mój: 24–60').click();
+    button(dialog, 'Pokaż').click();
+    await settled();
+    assert.equal(asks().at(-1).level, 'mine');
+    button(container, 'Filtry: 1').click();
+    button(dialog, 'Wyczyść').click();
+    await settled();
+    assert.deepEqual([asks().at(-1).level, asks().at(-1).from], [undefined, undefined]);
+  });
+
+  test('"Dla Ciebie" for each who could shop; nothing better, nothing at all', async () => {
+    const team = [{ id: 'c1', name: 'Ziemowit', wear: [] }];
+    let offers = OFFERS;
+    screenOf = (asked) => ITEMS(offers, { team, people: [{ id: 'me', better: 1 }, { id: 'c1', better: 4 }], view: { fit: 'better', who: asked.who ?? 'me', way: null, tier: null, rarity: null } });
+    await mount('better');
+    button(container, 'Ziemowit 4').click();
+    await settled();
+    assert.deepEqual(asks().at(-1), { at: 'items', fit: 'better', who: 'c1', sort: 'best', limit: '10' });
+    for (const words of ['lepsze niż to, co nosi: 2', 'to o tyle więcej Mocy niż to, co nosi Ziemowit.']) assert.ok(says(container, words), words);
+    offers = [];
+    panel.unmount();
+    await mount('better');
+    assert.ok(says(container, 'Nikt nie wystawia teraz nic lepszego.'));
+    panel.unmount();
+    await mount('items', 'ring');
+    assert.ok(says(container, 'co możesz założyć i co jest blisko Twojego poziomu.'));
+    button(container, 'Pokaż wszystkie').click();
+    await settled();
+    assert.equal(asks().at(-1).fit, 'all');
+  });
+
+  test('an offer: bought at the price on the button with no second question, and to put on at once', async () => {
+    screenOf = () => ITEMS(OFFERS);
+    postOf = (path, body) => {
+      if (path.endsWith('/buy')) page.state.character = { ...page.state.character, bag: [ringItem(77, 'Pierścień Żmii', 30, { bound: false })] };
+      return { screen: ITEMS(OFFERS.slice(1)), bought: { price: body.price, waits: false } };
+    };
+    await mount('items', 'ring');
+    by(container, 'data-row', 'offer:2').click();
+    await settled();
+    for (const words of ['Koniec:', 'Wystawia Zielarka', 'Moc przedmiotu']) assert.ok(says(dialog, words), words);
+    assert.equal(button(dialog, 'Licytuj'), undefined);
+    button(dialog, 'Kup za 900 zł').click();
+    await settled();
+    assert.deepEqual(posts(), [['buy', { offerId: 2, price: 900, at: { at: 'items', slot: 'ring', fit: 'near', sort: 'best', limit: 10 } }]]);
+    assert.ok(says(dialog, 'Kupione!') && says(dialog, 'Pierścień Żmii leży w plecaku.'));
+    // To put on: bound by it, so the game asks, then the item goes on.
+    button(dialog, 'Załóż').click();
+    assert.ok(says(dialog, 'Przypisać do konta?'));
+    button(dialog, 'Załóż').click();
+    await settled();
+    assert.deepEqual([sent.some((one) => one.path === '/api/items/77/equip'), dialog.open, page.toastBox.textContent], [true, false, 'Założone: Pierścień Żmii.']);
+  });
+
+  test('a full bag says where the item waits; too little gold and what nobody can wear yet are said', async () => {
+    screenOf = () => ITEMS(OFFERS);
+    postOf = (path, body) => ({ screen: ITEMS([]), bought: { price: body.price, waits: true } });
+    await mount('items', 'ring');
+    by(container, 'data-row', 'offer:2').click();
+    button(dialog, 'Kup za 900 zł').click();
+    await settled();
+    assert.ok(says(dialog, 'Plecak jest pełny, więc Pierścień Żmii czeka w „Moje oferty”.') && !button(dialog, 'Załóż'));
+    button(dialog, 'Kupuję dalej').click();
+    assert.equal(dialog.open, false);
+    panel.unmount();
+    await mount('items', 'ring');
+    by(container, 'data-row', 'offer:3').click();
+    assert.ok(disabled(button(dialog, 'Kup za 5000 zł')) && says(dialog, 'Brakuje Ci 4000 zł.') && says(dialog, 'Założysz go od poziomu 60.'));
+  });
+
+  test('a bid: at least so much, and what it means; the leading one waits', async () => {
+    const leads = offer(4, OFFERS[0].goods, { fixed: false, buyNow: null, bid: 500, leading: true, myBid: 500, power: { item: 1, change: 1 } });
+    screenOf = () => ITEMS([OFFERS[0], leads]);
+    postOf = (path, body) => ({ screen: screenOf(), bid: { amount: body.amount } });
+    await mount('items', 'ring');
+    assert.match(rowsOf(container)[1], /prowadzisz, /);
+    by(container, 'data-row', 'offer:4').click();
+    assert.ok(says(dialog, 'Prowadzisz: 500 zł.') && !button(dialog, 'Licytuj'));
+    by(container, 'data-row', 'offer:1').click();
+    assert.ok(says(dialog, 'Przebij, co najmniej 210 zł') && says(dialog, 'wraca, gdy ktoś Cię przebije'));
+    type(field('market-bid'), 100);
+    button(dialog, 'Licytuj').click();
+    assert.deepEqual(posts(), []);
+    type(field('market-bid'), 250);
+    button(dialog, 'Licytuj').click();
+    await settled();
+    assert.deepEqual([posts()[0][0], posts()[0][1].amount, plain(page.toastBox.textContent)], ['bid', 250, 'Prowadzisz: 250 zł.']);
+  });
+
+  test('someone faster, or a price that rose: said, the sheet closed, the offers asked anew', async () => {
+    screenOf = () => ITEMS(OFFERS);
+    postOf = () => ({ error: { code: 'ended', message: 'Ta oferta już się skończyła.' } });
+    await mount('items', 'ring');
+    by(container, 'data-row', 'offer:2').click();
+    const before_ = asks().length;
+    button(dialog, 'Kup za 900 zł').click();
+    await settled();
+    assert.deepEqual([page.toastBox.textContent, dialog.open, asks().length], ['Ta oferta już się skończyła.', false, before_ + 1]);
+  });
+});
+
+describe('the goods', () => {
+  const PIECES = [{ id: 1, count: 20, listed: 20, buyNow: 220, piecePrice: 11, endsAt: 1 }, { id: 2, count: 100, listed: 100, buyNow: 1100, piecePrice: 12, endsAt: 2 }];
+  const GOOD = { goods: herb('yarrow', 'Krwawnik', 180), offers: 4, from: 11, bid: false };
+  const ONE = { at: 'good', good: GOOD, have: 7, pieces: PIECES, sellers: 10, packs: [offer(9, herb('yarrow', 'Krwawnik', 50), { buyNow: 700 }), offer(10, herb('yarrow', 'Krwawnik', 10), { fixed: false, buyNow: null, minBid: 40 })], packsFound: 2, usual: { gold: 12.5, count: 90 }, days: 30, cards: null };
+  const GOODS = { at: 'goods', kind: 'herb', goods: [GOOD, { goods: herb('nettle', 'Pokrzywa', 3), offers: 1, from: 21, bid: true }], found: 60, page: 48, counts: { rarities: {} }, view: { sort: 'name', rarity: null } };
+  beforeEach(() => {
+    screenOf = (asked) => (asked.at === 'good' ? ONE : GOODS);
+  });
+
+  test("the page's count of a purchase is the server's own", async () => {
+    const { mostPieces, planPieces } = await import('../src/client/market-plan.js');
+    const rng = createRng('parity');
+    const { sellers } = content.settlement.market.browse;
+    for (let round = 0; round < 300; round += 1) {
+      const offers = Array.from({ length: 1 + rng.int(0, 13) }, (_, index) => {
+        const listed = rng.int(2, 50);
+        const piecePrice = rng.int(1, 30);
+        return { id: index + 1, listed, count: rng.int(1, listed), piecePrice, buyNow: rng.int(1, listed * piecePrice), endsAt: rng.int(1, 3) };
+      });
+      const wanted = rng.int(1, 200);
+      const server = piecesPlan(offers, wanted, content);
+      assert.deepEqual(planPieces(offers, wanted, sellers), { count: server.count, gold: server.gold, sellers: server.parts.length });
+      const money = rng.int(0, 2000);
+      const most = mostPieces(offers, sellers, money);
+      assert.ok(most === 0 || (planPieces(offers, most, sellers).gold <= money && planPieces(offers, most, sellers).count === most));
+    }
+  });
+
+  test('a tile a good with its lowest price; the orders; more of them', async () => {
+    await mount('goods', 'herb');
+    for (const words of ['Zioła', 'Najniższa cena za sztukę', 'Krwawnik', '11', '180 szt.', 'Pokrzywa', 'od 21', 'licytacja']) assert.ok(says(container, words), words);
+    button(container, 'Najtańsze').click();
+    await settled();
+    button(container, 'Pokaż kolejne (58)').click();
+    await settled();
+    assert.deepEqual(asks().at(-1), { at: 'goods', kind: 'herb', sort: 'cheap', limit: '50' });
+  });
+
+  test('so many pieces from the cheapest sellers together, for exactly what the button says', async () => {
+    postOf = (path, body) => ({ screen: GOODS, bought: { price: body.price, count: body.count, sellers: 2 } });
+    await mount('goods', 'herb');
+    by(container, 'data-good', 'yarrow').click();
+    await settled();
+    for (const words of ['masz 7', '11 zł', '12,5 zł', 'Całe paczki i licytacje', '2 oferty']) assert.ok(says(dialog, words), words);
+    type(field('market-pieces'), 30);
+    assert.ok(says(dialog, 'Od 2 sprzedawców, średnio 11,3 zł za sztukę.'));
+    button(dialog, 'Kup 30 szt. za 340 zł').click();
+    await settled();
+    assert.deepEqual(posts(), [['buy-goods', { kind: 'herb', key: 'yarrow', count: 30, price: 340, at: { at: 'goods', kind: 'herb', sort: 'name' } }]]);
+    assert.equal(plain(page.toastBox.textContent), 'Kupione: Krwawnik ×30 za 340 zł.');
+  });
+
+  test('more than the gold allows, more than there is, and more for no more gold are said', async () => {
+    await mount('goods', 'herb');
+    by(container, 'data-good', 'yarrow').click();
+    await settled();
+    type(field('market-pieces'), 119);
+    assert.ok(says(dialog, 'Brakuje Ci 408 zł.') && disabled(by(dialog, 'data-market', 'buy-goods')));
+    button(dialog, /^Na ile Cię stać/).click();
+    assert.ok(!disabled(by(dialog, 'data-market', 'buy-goods')));
+    type(field('market-pieces'), 500);
+    assert.ok(says(dialog, 'Naraz kupisz najwyżej 120 szt.') && disabled(by(dialog, 'data-market', 'buy-goods')));
+    type(field('market-pieces'), '');
+    assert.ok(says(dialog, 'Wpisz, ile sztuk kupujesz.'));
+    page.state.character.gold = 5000;
+    screenOf = (asked) => (asked.at === 'good' ? { ...ONE, pieces: [{ id: 1, count: 100, listed: 100, buyNow: 600, piecePrice: 12, endsAt: 1 }] } : GOODS);
+    panel.unmount();
+    await mount('goods', 'herb');
+    by(container, 'data-good', 'yarrow').click();
+    await settled();
+    type(field('market-pieces'), 60);
+    assert.ok(says(dialog, 'Za 600 zł kupisz nawet 100 szt.'));
+  });
+
+  test('what sells only as a whole and the auctions of a good, a tap further; a good gone meanwhile', async () => {
+    postOf = (path, body) => ({ screen: GOODS, bought: { price: body.price }, bid: { amount: body.amount } });
+    await mount('goods', 'herb');
+    by(container, 'data-good', 'yarrow').click();
+    await settled();
+    button(dialog, /^Całe paczki/).click();
+    assert.match(rowsOf(dialog)[0], /^50 szt\. po 14 złjeszcze .+ · Zielarka700 zł$/);
+    button(dialog, 'od 40').click();
+    type(field('market-bid'), 45);
+    button(dialog, 'Licytuj').click();
+    await settled();
+    by(container, 'data-good', 'yarrow').click();
+    await settled();
+    button(dialog, /^Całe paczki/).click();
+    button(dialog, '700 zł').click();
+    await settled();
+    assert.deepEqual(posts().map(([path, body]) => [path, body.offerId, body.amount ?? body.price]), [['bid', 10, 45], ['buy', 9, 700]]);
+    screenOf = (asked) => (asked.at === 'good' ? { at: 'good', good: null } : GOODS);
+    by(container, 'data-good', 'yarrow').click();
+    await settled();
+    assert.equal(page.toastBox.textContent, 'Tego towaru nikt już nie wystawia.');
+  });
+
+  test('anything by its name, the field staying while the answers change', async () => {
+    screenOf = (asked) => ({ at: 'find', q: asked.q ?? '', cards: null, team: [], goods: asked.q === 'krw' ? [GOOD] : [], offers: asked.q === 'krw' ? [offer(5, { kind: 'item', item: ringItem(null, 'Krwawy Pierścień', 30) }, { power: null, equipBlock: 'wrong_class', wearers: [] })] : [], found: 1 });
+    await mount('find');
+    const input = by(container, 'id', 'market-find');
+    type(input, 'krw');
+    await new Promise((resolve) => setTimeout(resolve, 340));
+    await settled();
+    assert.equal(asks().at(-1).q, 'krw');
+    assert.ok(says(container, 'Krwawnik') && says(container, 'dla innej klasy') && by(container, 'id', 'market-find') === input);
+    type(input, 'zzz');
+    await new Promise((resolve) => setTimeout(resolve, 340));
+    await settled();
+    assert.ok(says(container, 'Nikt nie wystawia teraz nic o takiej nazwie.'));
+  });
+});
+
+const LOG = [
+  { id: 1, event: 'sold', goods: { ...herb('yarrow', 'Krwawnik', 180) }, listed: 300, price: 2000, gold: 1980, many: true, with: null, at: Date.now() },
+  { id: 2, event: 'bought', goods: herb('nettle', 'Pokrzywa', 5), price: 50, gold: null, with: 'Zielarka', at: Date.now() },
+  { id: 3, event: 'lost', goods: herb('nettle', 'Pokrzywa', 5), price: 90, gold: 70, with: 'Handlarz', at: Date.now() },
+  { id: 4, event: 'expired', goods: herb('nettle', 'Pokrzywa', 5), price: 0, gold: null, listed: 9, with: null, at: Date.now() },
+];
+
+describe('one\'s own trade', () => {
+  const BAG = { at: 'sell', cards: null, numbers: NUMBERS, days: 30, items: [ringItem(41, 'Lisi Pierścień', 30, { price: 60, usual: { gold: 1400, count: 4 } })], stacks: [{ ...herb('yarrow', 'Krwawnik', 12), scrap: 2, usual: null }, { kind: 'card', key: 'wolf', name: 'Wilk', count: 2, busy: true, usual: null }] };
+  const MINE = {
+    at: 'mine',
+    cards: null,
+    numbers: { ...NUMBERS, open: 3 },
+    trade: TRADE,
+    bids: { bids: 2, outbid: 1 },
+    parcels: [
+      { id: 1, reason: 'sold', goods: { kind: 'gold', count: 32076 }, of: herb('yarrow', 'Krwawnik', 180), listed: 300 },
+      { id: 2, reason: 'sold', goods: { kind: 'gold', count: 5 } },
+      { id: 3, reason: 'returned', goods: herb('nettle', 'Pokrzywa', 40), relist: { startPrice: 900, buyNow: 900, piecePrice: 25, hours: 12 } },
+      { id: 5, reason: 'returned', back: 'rest', goods: herb('yarrow', 'Krwawnik', 9), relist: { startPrice: null, buyNow: null, hours: 24 } },
+      { id: 6, reason: 'returned', back: 'withdrawn', goods: { kind: 'item', item: ringItem(null, 'Pierścień Wilka', 30) } },
+      { id: 4, reason: 'won', goods: { kind: 'item', item: ringItem(null, 'Pierścień Orła', 30) } },
+    ],
+    offers: [
+      offer(21, herb('yarrow', 'Krwawnik', 120), { own: true, buyNow: 1400, pieces: { price: 12, listed: 300, takings: 2160 } }),
+      offer(22, { kind: 'item', item: ringItem(null, 'Pierścień Bobra', 30) }, { own: true, fixed: false, buyNow: 900, bid: 500, bids: 3 }),
+      offer(23, herb('nettle', 'Pokrzywa', 5), { own: true, buyNow: 60 }),
+    ],
+  };
+
+  test('"Sprzedaję": the bag with what each thing goes for, by categories; a card in a match and a full market say why not', async () => {
+    screenOf = (asked) => (asked.at === 'worth' ? { at: 'worth', days: 30, usual: null, cheapest: 9 } : BAG);
+    await mount('sell');
+    for (const words of ['Co wystawiasz?', 'Wszystko 3', 'Przedmioty 1', 'Zioła 1', '1400', 'Złota cena: za tyle zwykle sprzedają gracze.']) assert.ok(says(container, words), words);
+    button(container, 'Zioła 1').click();
+    assert.equal(all(container, (one) => one.classList.contains('mk-bag-tile')).length, 1);
+    button(container, 'Wszystko 3').click();
+    by(container, 'data-sell-pick', 'card:wolf').click();
+    assert.equal(dialog.open, false);
+    // A thing chosen goes up and the list of one's own offers follows.
+    postOf = () => ({ screen: MINE });
+    by(container, 'data-sell-pick', 'item:41').click();
+    await settled();
+    button(dialog, 'Wystaw').click();
+    await settled();
+    assert.deepEqual([posts()[0][0], posts()[0][1].itemId, posts()[0][1].at, opened], ['list', 41, { at: 'mine' }, ['swap #/osada/market/mine']]);
+    // Opened from "Moje oferty", it goes back there.
+    screenOf = (asked) => ({ worth: { at: 'worth', days: 30, usual: null, cheapest: 9 }, mine: MINE })[asked.at] ?? BAG;
+    panel.go({ tab: 'mine', sub: null });
+    await settled();
+    panel.go({ tab: 'sell', sub: null });
+    await settled();
+    by(container, 'data-sell-pick', 'item:41').click();
+    await settled();
+    button(dialog, 'Wystaw').click();
+    await settled();
+    assert.equal(opened.at(-1), 'back #/osada/market/mine');
+    panel.unmount();
+    sent = [];
+    dialog.open = false;
+    screenOf = () => ({ ...BAG, numbers: { ...NUMBERS, open: 5 } });
+    await mount('sell');
+    by(container, 'data-sell-pick', 'item:41').click();
+    await settled();
+    assert.ok(says(container, 'Wszystkie miejsca zajęte') && dialog.open === false && /Masz już 5 ofert/.test(page.toastBox.textContent));
+    panel.unmount();
+    screenOf = () => ({ ...BAG, items: [], stacks: [] });
+    await mount('sell');
+    assert.ok(says(container, 'W plecaku nie ma nic do wystawienia.'));
+  });
+
+  test('"Moje oferty": what the gold is for, what came back, what stands and how it goes, the free places', async () => {
+    screenOf = () => MINE;
+    await mount('mine');
+    const lines = rowsOf(container);
+    assert.deepEqual(lines.slice(0, 6), ['Krwawniksprzedane 180 z 300 szt.32 076', 'Zapłata za sprzedażsprzedane5', 'Pokrzywa ×40nikt nie kupił', 'Krwawnik ×9reszta wróciła do Ciebie', 'Pierścień Wilkawycofane', 'Pierścień Orławygrana licytacja']);
+    assert.match(lines[6], /^Krwawniksprzedane 180 z 300 szt\.12 za szt\./);
+    assert.match(lines[7], /^Pierścień Bobranajwyższa oferta z 3 licytacji500/);
+    assert.match(lines[8], /^Pokrzywa ×5jeszcze nikt nie kupił60/);
+    for (const words of ['Wystawione: 3 z 5', 'Odbierz 32 081 zł', 'Wystaw coś jeszcze (wolne miejsca: 2)', 'przebito Cię']) assert.ok(says(container, words), words);
+    button(container, /^\+Wystaw coś/).click();
+    assert.deepEqual(opened, ['#/osada/market/sell']);
+  });
+
+  test('goods back go up again at the same price in one tap, or at another from their sheet; with no place left, neither', async () => {
+    screenOf = (asked) => (asked.at === 'worth' ? { at: 'worth', days: 30, usual: null, cheapest: null } : MINE);
+    postOf = () => ({ screen: MINE });
+    await mount('mine');
+    by(container, 'data-market', 'again').click();
+    await settled();
+    by(container, 'data-row', 'parcel:3').click();
+    await settled();
+    assert.equal(field('market-price').value, '25');
+    type(field('market-price'), 30);
+    by(dialog, 'data-sell', 'put-up').click();
+    await settled();
+    const [again, changed] = posts();
+    assert.deepEqual([again[0], again[1].parcel, again[1].piecePrice, again[1].buyNow, again[1].hours], ['relist', 3, 25, 900, 12]);
+    assert.deepEqual([changed[0], changed[1].parcel, changed[1].piecePrice, changed[1].hours], ['relist', 3, 30, 12]);
+    // Goods of an offer too old to say its price: the sheet asks for one.
+    all(container, (one) => one.getAttribute('data-market') === 'again')[1].click();
+    await settled();
+    assert.deepEqual([dialog.open, field('market-price').value, posts().length], [true, '', 2]);
+    panel.unmount();
+    screenOf = () => ({ ...MINE, numbers: { ...NUMBERS, limit: 3 } });
+    await mount('mine');
+    assert.ok(disabled(by(container, 'data-market', 'again')) && !says(container, 'wolne miejsca'));
+  });
+
+  test('an own offer: what it brought and taking it back, but not once someone bids', async () => {
+    screenOf = () => MINE;
+    postOf = () => ({ screen: MINE });
+    await mount('mine');
+    by(container, 'data-row', 'mine:21').click();
+    for (const words of ['Sztuka: 12 zł · całość: 1400 zł', 'Sprzedane: 180 z 300 szt. za 2160 zł', 'to, co zostało: 120 szt.']) assert.ok(says(dialog, words), words);
+    button(dialog, 'Wycofaj').click();
+    await settled();
+    assert.deepEqual([posts()[0][0], posts()[0][1].offerId, page.toastBox.textContent], ['cancel', 21, 'Oferta wycofana.']);
+    by(container, 'data-row', 'mine:22').click();
+    assert.ok(says(dialog, 'Ktoś licytuje, więc oferta zostaje do końca.') && says(dialog, '„Kup teraz”: 900 zł') && !button(dialog, 'Wycofaj'));
+  });
+
+  test('the bids, the history and the places', async () => {
+    const bids = [offer(31, herb('yarrow', 'Krwawnik', 9), { fixed: false, buyNow: null, leading: true, bid: 300, myBid: 300 }), offer(32, { kind: 'item', item: ringItem(null, 'Pierścień Orła', 30) }, { fixed: false, buyNow: null, bid: 500, minBid: 525, myBid: 400 })];
+    screenOf = (asked) => (asked.at === 'bids' ? { at: 'bids', cards: null, offers: bids, found: 2, team: [] } : MINE);
+    await mount('mine');
+    by(container, 'data-square', 'bids').click();
+    await settled();
+    // The outbid first, with what it takes to lead.
+    assert.match(rowsOf(dialog)[0], /^Pierścień Orłaprzebito Cię · .+525Twoja: 400 zł$/);
+    assert.match(rowsOf(dialog)[1], /^Krwawnik ×9prowadzisz · .+300$/);
+    by(container, 'data-square', 'history').click();
+    await settled();
+    assert.deepEqual(rowsOf(dialog).map((line) => line.replace(/\d{2} \p{L}+, \d\d:\d\d$/u, '')), ['Krwawniksprzedane 180 z 300 szt. · kilku graczy+1980', 'Pokrzywa ×5kupione · Zielarka−50', 'Pokrzywa ×5przegrana licytacja · wygrywa Handlarz · Twoja: 70 zł, wygrała 90 zł', 'Pokrzywa ×5wróciło bez kupca, reszta']);
+    button(dialog, 'Kupione').click();
+    assert.equal(rowsOf(dialog).length, 2);
+    button(dialog, 'Sprzedane').click();
+    assert.equal(rowsOf(dialog).length, 2);
+    by(container, 'data-square', 'places').click();
+    assert.ok(says(dialog, 'Naraz wystawisz 5 ofert.') && says(dialog, 'dziś 3 z 30 pkt.'));
+  });
+
+  test('"Kupcy": the goods of the day, the wandering trader, the gifts, the cards and who he is', async () => {
+    const stall = { at: 'merchants', team: [], merchant: { endsAt: Date.now() + HOUR, discount: 0.05, slower: 0.15, goods: [{ ...herb('yarrow', 'Krwawnik', 1), id: 'a', price: 20, left: 5 }, { ...herb('nettle', 'Pokrzywa', 1), id: 'b', price: 9, left: 0 }] }, wanderer: { startsAt: 0, endsAt: Date.now() + HOUR, goods: [{ id: 'w', price: 800, bought: false, item: ringItem(null, 'Pierścień Wędrowca', 30), wearers: ['me'], wearFrom: [] }] } };
+    screenOf = () => stall;
+    postOf = (path, body) => ({ screen: stall, bought: { name: 'Krwawnik', count: body.count, price: body.price } });
+    await mount('merchants');
+    for (const words of ['Gościwit, kupiec', 'Relacja: Obcy · 10 / 50', 'Dziś u Gościwita', 'Wędrowny handlarz']) assert.ok(says(container, words), words);
+    by(container, 'data-stall', 'a').click();
+    button(dialog, 'Kup za 20 zł').click();
+    await settled();
+    by(container, 'data-stall', 'w').click();
+    button(dialog, 'Kup za 800 zł').click();
+    await settled();
+    assert.deepEqual(posts().map(([path, { at, ...body }]) => [path, body]), [['resident', { from: 'merchant', id: 'a', count: 1, price: 20 }], ['resident', { from: 'wanderer', id: 'w', price: 800 }]]);
+    by(container, 'data-stall', 'b').click();
+    assert.ok(says(dialog, 'Na dziś wykupione.'));
+    by(container, 'data-square', 'gift').click();
+    assert.ok(says(dialog, 'Podaruj'));
+    by(container, 'data-square', 'about').click();
+    for (const words of ['Przyjechał z karawaną.', 'Patrz i wybieraj.', 'ceny są niższe o 5%']) assert.ok(says(dialog, words), words);
+    by(container, 'data-square', 'cards').click();
+    assert.deepEqual(opened, ['#/osada/market/cards']);
+    panel.unmount();
+    screenOf = () => ({ ...stall, wanderer: { startsAt: Date.now() + HOUR, endsAt: 0, goods: null } });
+    await mount('merchants', null, { plays: false });
+    assert.ok(says(container, 'Przychodzi raz w tygodniu na jeden dzień.') && !by(container, 'data-square', 'cards'));
+  });
+
+  test('a server that does not answer: said at first, and later the screen stays', async () => {
+    const { fetch } = globalThis;
+    globalThis.fetch = async () => new Response(JSON.stringify({ error: { code: 'internal', message: 'Wystąpił błąd serwera.' } }), { status: 500 });
+    await mount('mine');
+    assert.ok(says(container, 'Wystąpił błąd serwera.'));
+    globalThis.fetch = fetch;
+  });
+});

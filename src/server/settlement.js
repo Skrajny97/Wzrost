@@ -177,6 +177,7 @@ import { tanneryView } from './tannery.js';
 import { giftWords, residentGiftsView } from './resident-gifts.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
+import { residentHere } from './parlour.js';
 import { anvilPlusOf, sellBonusWith } from './perks.js';
 
 // A JSON path for a key with a hyphen or a colon ("iron-ore", "wolf-pelt:rare").
@@ -445,7 +446,7 @@ export function settlementView(player, stored, board, now) {
     torches,
     // The Sala prób's trial of the day (trial-hall.js; 620 B).
     trialHall: trialHallView(player.row, now),
-    residents: residents.map((resident) => {
+    residents: residents.map(residentHere).map((resident) => {
       const points = stored.relations[resident.id] ?? 0;
       const standing = standingOf(points, content());
       // `cards`: the resident plays Talia Systemu at its place (904 B), where
@@ -1474,19 +1475,20 @@ async function deliverCrafted(db, player, done, { settlement, quests, trial = ()
   const ids = items.map((item) => item.id);
   if (ids.length < done.take.count) throw new ApiError(409, 'not_enough', 'Brakuje Ci jeszcze tego, o co proszą.');
   const gems = addTo('minerals', fallenGems(items));
-  const list = ids.map(() => '?').join(', ');
-  const inBag = `(SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${list})) = ?`;
+  // One list however many: D1 takes a hundred bound values a query.
+  const list = JSON.stringify(ids);
+  const inBag = `(SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))) = ?`;
   await db.batch([
-    ...trial({ sql: `(SELECT version FROM characters WHERE id = ?) = ? AND ${inBag}`, binds: [row.id, row.version, row.id, ...ids, ids.length] }),
+    ...trial({ sql: `(SELECT version FROM characters WHERE id = ?) = ? AND ${inBag}`, binds: [row.id, row.version, row.id, list, ids.length] }),
     db
       .prepare(
         `UPDATE characters SET gold = gold + ?, system_points = system_points + ?, settlement = ?, quests = ?${gems.sql}, version = version + 1
          WHERE id = ? AND version = ? AND ${inBag}`,
       )
-      .bind(done.gold, done.systemPoints, settlement, quests, ...gems.binds, row.id, row.version, row.id, ...ids, ids.length),
+      .bind(done.gold, done.systemPoints, settlement, quests, ...gems.binds, row.id, row.version, row.id, list, ids.length),
     db
-      .prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${list}) AND (SELECT settlement FROM characters WHERE id = ?) = ?`)
-      .bind(row.id, ...ids, row.id, settlement),
+      .prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?)) AND (SELECT settlement FROM characters WHERE id = ?) = ?`)
+      .bind(row.id, list, row.id, settlement),
   ]);
 }
 
@@ -1740,18 +1742,18 @@ export async function equipCompanionBest(context) {
   }
   const next = { ...stored, companions: hired.map((one) => (one === companion ? dressed : one)) };
   const saved = JSON.stringify(next);
-  const marks = ids.map(() => '?').join(', ');
+  const list = JSON.stringify(ids);
   const db = context.env.DB;
   const [, result] = await atomically(
     db,
     [
       sameVersion(db, row),
       db
-        .prepare(`UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND (SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${marks})) = ?`)
-        .bind(saved, row.id, row.version, row.id, ...ids, ids.length),
+        .prepare(`UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND (SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))) = ?`)
+        .bind(saved, row.id, row.version, row.id, list, ids.length),
       db
-        .prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${marks}) AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND settlement = ?)`)
-        .bind(row.id, ...ids, row.id, row.version + 1, saved),
+        .prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?)) AND EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ? AND settlement = ?)`)
+        .bind(row.id, list, row.id, row.version + 1, saved),
       ...off.map((one) => backToBag(db, row, one, saved, context.now)),
     ],
     changed,

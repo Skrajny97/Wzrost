@@ -368,6 +368,8 @@ test('every sprite on the list has its file at its size, and every class has its
       ...data('community').sections.map((section) => `community-${section.id}`),
       ...[...data('professions').professions.map((profession) => profession.id), 'avatar'].map((id) => `professions-${id}`),
       ...['fights', 'teams', 'cards', 'table'].map((id) => `arena-${id}`),
+      // The Targowisko's four (market-screens.js, 3173).
+      ...['buy', 'sell', 'mine', 'merchants'].map((id) => `market-${id}`),
       // The Świat's two squares with the Bractwa module (#366, 1797).
       ...(data('settlement').brotherhoodsModule?.glade ? ['world-settlement', 'world-brotherhoods'] : []),
       // The Pustelnik's two spaces and their four services (hermit.js, #548).
@@ -771,7 +773,7 @@ test('the new account form asks for 16 or over and links the terms and the priva
   const app = readFileSync(join(CLIENT, 'app.js'), 'utf8');
   assert.match(app, /adult: data\.adult === 'on'/);
   assert.match(app, /legalLinks\(\)/);
-  for (const page of ['regulamin', 'terms', 'prywatnosc', 'privacy', 'usun-konto', 'delete-account', 'zakupy', 'purchases']) assert.ok(existsSync(join(CLIENT, `${page}.html`)), page);
+  for (const page of ['regulamin', 'terms', 'prywatnosc', 'privacy', 'usun-konto', 'delete-account', 'zakupy', 'purchases', 'pomoc', 'support']) assert.ok(existsSync(join(CLIENT, `${page}.html`)), page);
 });
 
 // The English of what shows outside the game (0.2.2): the offline page, the

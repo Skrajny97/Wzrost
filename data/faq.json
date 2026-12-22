@@ -171,7 +171,7 @@
       "topic": "items",
       "screen": "market",
       "question": "Jak sprzedać coś innym graczom?",
-      "answer": "Na Targowisku w Osadzie, od 20. poziomu postaci. Wystawisz tam przedmioty, zioła, mikstury, materiały i karty. Wybierasz licytację, także z ceną „Kup teraz”, albo samo „Kup teraz”, bez licytacji.\nWięcej sztuk naraz, np. 500 ziół, możesz sprzedawać też na sztuki. Wybierz samo „Kup teraz” i zaznacz „Sprzedawaj też na sztuki”, a każdy kupi tyle, ile potrzebuje.\nOferta czeka do 24 godzin, a naraz możesz mieć 5 ofert. Gdy coś się sprzeda, Targowisko bierze 1% ceny. Czego nikt nie kupi, wraca do Ciebie."
+      "answer": "Na Targowisku w Osadzie, od 20. poziomu postaci. Stuknij „Sprzedaję” i wybierz z plecaka przedmiot, zioła, mikstury, materiały albo kartę. Zobaczysz, za ile zwykle sprzedają to inni gracze.\nUstawiasz stałą cenę albo licytację. Więcej sztuk naraz, np. 500 ziół, sprzedasz też na sztuki: każdy kupi wtedy tyle, ile potrzebuje.\nOferta czeka do 24 godzin, a naraz możesz mieć 5 ofert. Gdy coś się sprzeda, Targowisko bierze 1% ceny, a złoto odbierzesz w „Moje oferty”. Tam wraca też to, czego nikt nie kupi."
     },
     {
       "id": "chest-at-hand",

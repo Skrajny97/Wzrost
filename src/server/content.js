@@ -14,6 +14,7 @@ import { guildGateOn } from './features.js';
 import { conquestBarsOn, exploreCompactOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
+import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
 import classes from '../../data/classes.json' with { type: 'json' };
@@ -517,6 +518,10 @@ function boardPlace({ lineConquest, ...place }) {
   return { ...place, parts, line: parts.includes('conquest') && lineConquest ? lineConquest : place.line };
 }
 
+// The draw's rules (data/community.json, discord.draw.rules) with its own
+// numbers in them.
+const drawRules = ({ rules, daily, weekly, hour }) => rules.map((line) => line.replace('{daily}', daily).replace('{weekly}', weekly).replace('{hour}', `${hour}:00`));
+
 // What the page needs to label things; no balance numbers.
 export function publicContent() {
   const game = content();
@@ -649,7 +654,11 @@ export function publicContent() {
       // Niebo życzeń (newyear.js), only where it is on (features.js).
       newyear: newYearOn() ? newYearContent(game) : null,
     },
-    giftTexts: game.giftTexts,
+    // The iPhone app without the Salon Gier's games (parlour.js): the quests
+    // of cards lead to the Arena (src/client/quests.js).
+    ...(parlourClosed() && { parlour: false }),
+    // Without them no field for a code: none in the iPhone app (platform.js).
+    giftTexts: iosApp() ? null : game.giftTexts,
     elements: game.elements.map(({ id, name, from, color }) => ({ id, name, from, color })),
     effects: game.effects.map(({ id, name, color }) => ({ id, name, color })),
     slots: game.slots,
@@ -790,7 +799,7 @@ export function publicContent() {
     worldBossArt: Object.fromEntries((game.worldBosses?.bosses ?? []).map((boss) => [boss.id, { art: boss.art, sprite: boss.sprite }])),
     // The narrator's introduction for a new character (narrator.js), with
     // the Time Points the narrator gives.
-    tutorial: { ...data.tutorial, $comment: undefined, startTimePoints: game.balance.timePoints.start },
+    tutorial: { ...data.tutorial, ...(parlourClosed() && { lines: data.tutorial.lines.filter(lineHere) }), $comment: undefined, startTimePoints: game.balance.timePoints.start },
     // The chat of the Społeczność tab (chat.js): its channels on this
     // server, the page's language's first (chatChannels), how long a
     // message may be, how often the open chat asks for new ones, and the
@@ -809,9 +818,11 @@ export function publicContent() {
       itemsMax: game.chat.rules.items,
       stacksMax: game.chat.rules.stacks,
       pollSeconds: game.chat.rules.pollSeconds,
-      rules: game.chat.texts.rules,
+      // In the iPhone app with a word on the machine translation, which gets
+      // the messages (chat.js, translateChat).
+      rules: iosApp() && languageOffered('en') ? [...game.chat.texts.rules, game.chat.texts.translated] : game.chat.texts.rules,
       // The change of a character's name (rename.js).
-      names: game.chat.names,
+      names: iosApp() ? { ...game.chat.names, renamed: noticeForIos(game.chat.names.renamed) } : game.chat.names,
       // The account's name for the chat (832 A, account-name.js).
       accounts: game.chat.accounts,
       // Tagging with "@" (mentions.js): how many names the line suggests,
@@ -842,8 +853,9 @@ export function publicContent() {
       gift: { name: game.community.gift.name, claimsPerDay: game.community.gift.claimsPerDay, timePoints: game.community.gift.timePoints },
       trade: { proposalSeconds: game.community.trade.proposalSeconds, maxItems: game.community.trade.maxItems },
       // The game's Discord server: its invite link and the page's words
-      // (src/client/discord.js).
-      discord: { invite: game.community.discord.invite, texts: game.community.discord.texts },
+      // (src/client/discord.js); in the iPhone app also the rules of the draw
+      // on it, which Apple wants there (platform.js).
+      discord: { invite: game.community.discord.invite, texts: game.community.discord.texts, ...(iosApp() && { rules: drawRules(game.community.discord.draw) }) },
       // The game's Facebook, TikTok and Wattpad, the players' wiki and the
       // soundtrack: their links and the words of their buttons
       // (src/client/social.js). A place that names a language shows only in
@@ -863,7 +875,7 @@ export function publicContent() {
       // The request to rate the game in the Sklep Play (#396,
       // src/client/rating.js): the character's level it comes from, and its
       // words.
-      rating: { level: game.community.rating.level, texts: game.community.rating.texts },
+      rating: iosApp() ? null : { level: game.community.rating.level, texts: game.community.rating.texts },
     },
   };
 }

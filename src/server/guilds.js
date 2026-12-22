@@ -75,8 +75,9 @@ export async function memberCaps(db, guildIds) {
     .map((technology) => technology.id);
   if (!guildBoardOn() || ids.length === 0 || recruiting.length === 0) return caps;
   const { results } = await db
-    .prepare(`SELECT guild_id, building_id, gold, resource FROM guild_seat WHERE guild_id IN (${ids.map(() => '?').join(', ')}) AND building_id IN (${recruiting.map(() => '?').join(', ')})`)
-    .bind(...ids, ...recruiting)
+    .prepare(`SELECT guild_id, building_id, gold, resource FROM guild_seat WHERE guild_id IN (SELECT value FROM json_each(?)) AND building_id IN (SELECT value FROM json_each(?))`)
+    // Lists as one value each: D1 takes a hundred bound values a query.
+    .bind(JSON.stringify(ids), JSON.stringify(recruiting))
     .all();
   /** @type {Map<number, Record<string, { gold: number, resource: number }>>} */
   const donated = new Map();

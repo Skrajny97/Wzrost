@@ -11,6 +11,7 @@ import { content } from './content.js';
 import { raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { nameKey } from './names.js';
+import { iosApp } from './platform.js';
 import { OWN_CHARACTERS } from './roles.js';
 import { requireSession } from './sessions.js';
 
@@ -120,6 +121,8 @@ export async function usedCodes(db, userId, gifts = content().giftCodes) {
 
 // POST /api/gift-code { code }
 export async function redeemGiftCode(context) {
+  // Apple lets no code bring anything in an app (platform.js).
+  if (iosApp()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const db = context.env.DB;
