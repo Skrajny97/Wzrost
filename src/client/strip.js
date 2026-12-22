@@ -9,12 +9,17 @@
 // as the horse's eight did.
 //
 // A canvas and not a picture, as the browser keeps a moving picture drawn in
-// the size of the screen's pixels, nine times as large on a phone.
+// the size of the screen's pixels, nine times as large on a phone. It is held
+// only while its scene is on the screen (scene-clock.js hold): a phone has
+// little room for canvases, and drawing one anew takes a moment.
 
 /**
- * A row (or, by `columns`, rows) of `frames` pictures at `src`, each shown
- * `width` × `height`.
- * @typedef {{ src: string, frames: number, width: number, height: number, columns?: number }} Pictures
+ * A row (or, by `columns`, rows) of `frames` pictures, each shown
+ * `width` × `height`; of several files (`src`) one over the other: a mount and
+ * the reins over it. `coarse`: so many times smaller on the canvas, for what
+ * is soft anyway (an aura's light).
+ * @typedef {{ src: string | string[], frames: number, width: number, height: number, columns?: number, coarse?: number }} Pictures
+ * @typedef {{ canvas: HTMLCanvasElement, fill: () => void, empty: () => void }} Strip
  */
 
 // An older iPhone draws nothing on a canvas longer than this.
@@ -50,28 +55,47 @@ function load(src) {
 }
 
 /**
- * The canvas with all the pictures, drawn once they are here.
+ * The canvas for all the pictures: `fill` draws them on it once they are
+ * here, `empty` lets go of its memory.
  * @param {Pictures} pictures
- * @returns {HTMLCanvasElement}
+ * @returns {Strip}
  */
-export function stripOf({ src, frames, width, height, columns = frames }) {
+export function stripOf({ src, frames, width, height, columns = frames, coarse = 1 }) {
   const across = columnsOf(frames, width);
+  const down = Math.ceil(frames / across);
   const canvas = document.createElement('canvas');
   canvas.className = 'scene-strip';
-  Object.assign(canvas.style, { width: `${across * width}px`, height: `${Math.ceil(frames / across) * height}px` });
-  load(src).then(
-    (image) => {
-      const wide = image.naturalWidth / columns;
-      const tall = image.naturalHeight / Math.ceil(frames / columns);
-      canvas.width = across * wide;
-      canvas.height = Math.ceil(frames / across) * tall;
-      const context = canvas.getContext('2d');
-      if (!context) return;
+  canvas.width = 0;
+  canvas.height = 0;
+  Object.assign(canvas.style, { width: `${across * width}px`, height: `${down * height}px` });
+  let wanted = false;
+  const draw = (/** @type {HTMLImageElement[]} */ images) => {
+    if (!wanted) return;
+    const [wide, tall] = [Math.ceil(width / coarse), Math.ceil(height / coarse)];
+    // In the pictures' own pixels, or coarser.
+    const own = { wide: coarse === 1 ? images[0].naturalWidth / columns : wide, tall: coarse === 1 ? images[0].naturalHeight / Math.ceil(frames / columns) : tall };
+    canvas.width = across * own.wide;
+    canvas.height = down * own.tall;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    for (const image of images) {
+      const [from, high] = [image.naturalWidth / columns, image.naturalHeight / Math.ceil(frames / columns)];
       for (let index = 0; index < frames; index += 1) {
-        context.drawImage(image, (index % columns) * wide, Math.floor(index / columns) * tall, wide, tall, (index % across) * wide, Math.floor(index / across) * tall, wide, tall);
+        context.drawImage(image, (index % columns) * from, Math.floor(index / columns) * high, from, high, (index % across) * own.wide, Math.floor(index / across) * own.tall, own.wide, own.tall);
       }
+    }
+  };
+  return {
+    canvas,
+    fill() {
+      if (wanted) return;
+      wanted = true;
+      Promise.all([src].flat().map(load)).then(draw, () => {});
     },
-    () => {},
-  );
-  return canvas;
+    empty() {
+      wanted = false;
+      canvas.width = 0;
+      canvas.height = 0;
+    },
+  };
 }

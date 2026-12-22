@@ -321,7 +321,7 @@ function bakeAura(figure, color) {
       const light = h('div', { class: `${element.className.replace(/\bscene-aura\b/, '')} scene-light` });
       if (step) {
         Object.assign(light.style, { height: `${tall}px`, margin: `${-pad}px` });
-        step(light, { src: made[index], frames, columns: columnsOf(frames, cell), width: cell, height: tall });
+        step(light, { src: made[index], frames, columns: columnsOf(frames, cell), width: cell, height: tall, coarse: 2 });
         element.before(light);
         return;
       }
@@ -594,10 +594,9 @@ function ride(clock, walk, character, place = 0) {
   // reins most riders hold, or a rider's own picture of them when it holds
   // reins of its own, from the bit to their ends.
   const reins = trot.reins && (trot.reins.riders?.[look] ? trot.reins.file.replace(/\.png$/, `-${look}.png`) : trot.reins.file);
-  const layer = reins ? h('div', { class: 'scene-ride-mount scene-ride-reins' }) : null;
   const mount = h('div', { class: 'scene-ride-mount' });
   const person = h('img', { src: `/${file}`, alt: '', width: riderWidth, height: riderHeight, class: 'scene-ride-rider', draggable: 'false' });
-  const element = h('div', { class: 'scene-ride' }, mount, layer, person);
+  const element = h('div', { class: 'scene-ride' }, mount, person);
   if (trot.afoot) element.dataset.afoot = String(trot.afoot);
   if (trot.flies) element.dataset.flies = '';
   element.style.setProperty('--ride-width', `${width - reachLeft - reachRight}px`);
@@ -618,16 +617,17 @@ function ride(clock, walk, character, place = 0) {
     window.style.left = `${-reachLeft}px`;
     window.style.width = `${pictures.width}px`;
     const strip = stripOf(pictures);
-    window.append(strip);
-    clock.move(strip, placesOf(pictures), trot.fps, lag);
+    window.append(strip.canvas);
+    clock.hold(strip);
+    clock.move(strip.canvas, placesOf(pictures), trot.fps, lag);
   };
   const saddle = seats.map((seat) => `translate(${seat[0] - x}px, ${seat[1] - y}px)`);
   const follow = (figure) => clock.move(figure, saddle, trot.fps, lag);
-  const row = { frames: trot.frames, width, height, step };
-  const pictures = [{ ...row, element: mount, src: `/${trot.file}` }, layer && { ...row, element: layer, src: `/${reins}` }].filter(Boolean);
-  for (const { element: window, ...one } of pictures) step(window, one);
+  // The reins lie on the mount's own canvas, over it.
+  const pictures = { src: [trot.file, reins].filter(Boolean).map((one) => `/${one}`), frames: trot.frames, width, height };
+  step(mount, pictures);
   follow(person);
-  PICTURES.set(element, [...pictures, { element: person, src: `/${file}`, frames: 1, width: riderWidth, height: riderHeight, follow }]);
+  PICTURES.set(element, [{ ...pictures, element: mount, step }, { element: person, src: `/${file}`, frames: 1, width: riderWidth, height: riderHeight, follow }]);
   return element;
 }
 
