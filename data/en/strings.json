@@ -436,6 +436,7 @@
   "{task} ({have} z {need}), a skrzynia się otworzy. W środku: {chest}.": "{task} ({have} of {need}) and the chest will open. Inside: {chest}.",
   "Skrzynia otwarta: {chest}.": "Chest opened: {chest}.",
   "Skrzynia otwarta": "Chest opened",
+  "Tego nie ma już w plecaku.": "This is no longer in the bag.",
   "Otwórz skrzynię: {chest}": "Open the chest: {chest}",
   "Skrzynia: {chest}. {have} z {need}": "Chest: {chest}. {have} of {need}",
   "Otwarta": "Opened",

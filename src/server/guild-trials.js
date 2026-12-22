@@ -387,7 +387,8 @@ const chestView = (chest) => ({
   systemPoints: chest.systemPoints,
   materials: Object.entries(chest.materials).map(([key, count]) => {
     const material = materialView(key, count, content());
-    return { key, count, name: material.label.charAt(0).toUpperCase() + material.label.slice(1), rarity: material.rarity, materialId: material.materialId };
+    const { label, rarity, rarityName, color, materialId } = material;
+    return { key, count, name: label.charAt(0).toUpperCase() + label.slice(1), label, rarity, rarityName, color, materialId };
   }),
   goods: rewardGoodsList(chest.goods, content()),
 });

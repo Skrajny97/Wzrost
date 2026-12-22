@@ -1,7 +1,9 @@
-// The opening of a chest of the Brama Wypraw (guild-gate.js), the finest of
-// the game's chests, as it is the prize of a whole Gildia's day (the
+// The opening of a chest of the Gildia (guild-chest-open.js): made for the
+// Brama Wypraw's (guild-gate.js), the prize of a whole Gildia's day (the
 // author, 22.12.2026: „Otwarcie skrzyni w Bramie Wypraw też powinno być
-// ładnie zanimowane”). Once the server has said what the chest held, the
+// ładnie zanimowane”), and then for the Próby's and the Skrzynia Sławy too
+// („Te otwarcie skrzyni co w Bramie Wypraw to możesz też zrobić w innych
+// miejscach w Gildii”). Once the server has said what the chest held, the
 // sheet with it stands ready, unseen, and over it, on a layer of its own:
 // the Brama darkens, the chest comes from its niche to where the sheet
 // shows it, large, each of its pixels a whole number of the screen's; it
@@ -380,7 +382,7 @@ let lastOpened = -Infinity;
  * resolves once it is over. Nothing where the animations are saved or off.
  * @param {{
  *   sheet: HTMLDialogElement, picture: HTMLImageElement, scale: number, weekly: boolean, half: boolean,
- *   from: DOMRect | null, dusk: boolean, gold: { element: HTMLElement | null, value: number, format: (value: number) => string },
+ *   from: { left: number, top: number, width: number, height: number } | null, dusk: boolean, gold: { element: HTMLElement | null, value: number, format: (value: number) => string },
  *   name: HTMLElement | null, item: { rarity: string, color: string } | null, slots: HTMLElement[], label: string,
  * }} chest `from`: where the chest stood in its niche, `dusk`: the sheet was
  * opened now (the page darkens with it), `slots`: the item's, then the goods'
@@ -437,14 +439,25 @@ export async function fxGateChest({ sheet, picture, scale, weekly, half, from, d
       return element;
     };
     const light = (className, at, size, rgb) => centred(h('span', { class: `gate-stage-light ${className}`, vars: { '--light': rgb } }), at, size);
+    // The time since the opening began, and what moves from a moment of it on:
+    // both by the start of its first motion (`since`), so that what is set
+    // going later keeps to what is under way, however late the page got to it.
     let began = performance.now();
-    // Moves `element` from `start` ms of the whole on.
-    const move = (element, frames, { start = 0, ...timing }) => run.animate(element, frames, { easing: 'linear', fill: 'both', ...timing, delay: start - (performance.now() - began) });
-    const when = (ms, then) => after(run, ms - (performance.now() - began), then);
+    /** @type {number | null} */
+    let since = null;
+    const gone = () => performance.now() - (since ?? began);
+    const move = (element, frames, { start = 0, ...timing }) => {
+      const motion = run.animate(element, frames, { easing: 'linear', fill: 'both', ...timing, delay: since === null ? start - gone() : start });
+      if (motion && since !== null) motion.startTime = since;
+      return motion;
+    };
+    const when = (ms, then) => after(run, ms - gone(), then);
     const goes = (ms, ...elements) => when(ms, () => elements.forEach((element) => element?.remove()));
     // A copy of a slot's picture, `size` CSS pixels large.
     const flying = ({ own, x, y }, size, at = { x, y }) => {
       const copy = own.cloneNode(true);
+      // A line icon is of the colour its class gives it.
+      if (own.tagName !== 'IMG') copy.style.color = getComputedStyle(own).color;
       copy.removeAttribute('class');
       return centred(h('span', { class: 'gate-stage-piece' }, copy), at, size);
     };
@@ -514,6 +527,7 @@ export async function fxGateChest({ sheet, picture, scale, weekly, half, from, d
     await comes?.ready.catch(() => {});
     if (run.skipped) return;
     began = performance.now();
+    if (typeof comes?.startTime === 'number') since = comes.startTime;
     countGold(run, gold.element, plan.gold, gold.value, gold.format);
 
     // --- The burst: its flash and rays, gold, the goods one after another ------
@@ -540,7 +554,7 @@ export async function fxGateChest({ sheet, picture, scale, weekly, half, from, d
         );
         goes(burst + time, shine);
       }
-      spray = createSpray(stage, { scale, left: box.left, top: box.top, high: box.top - 60 * scale, ends: total - 40 - arrive });
+      spray = createSpray(stage, { scale, left: box.left, top: box.top, high: box.top - 60 * scale, ends: total - 40 - gone() });
       places.forEach((place, index) => {
         const { start, flight } = plan.pieces[index];
         const size = 48;
@@ -639,7 +653,7 @@ export async function fxGateChest({ sheet, picture, scale, weekly, half, from, d
       if (weekly) playSound('kill');
     });
 
-    await run.wait(total);
+    await run.wait(total - gone());
   } catch {
     // The opening never keeps what the chest held from its sheet.
   } finally {

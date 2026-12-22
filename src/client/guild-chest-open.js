@@ -1,0 +1,71 @@
+// A chest of the Gildia opened: the Brama Wypraw's (guild-gate.js), a
+// threshold's of the Próby Gildii (guild-trials.js) and the Skrzynia Sławy
+// (guild-fame-chest.js). The server has already given what it held; here is
+// the sheet with it under the open chest, its item and materials to tap, and
+// the opening over the sheet (gate-chest-fx.js), which only shows it: a page
+// closed in the middle of it loses nothing.
+//
+// The Bestia Gildii's chest and those of the Podbój's holds have openings of
+// their own (fxBossChest, fxConquestChest), as the author accepted them.
+
+import { goldArt } from './art.js';
+import { h } from './dom.js';
+import { formatNumber } from './format.js';
+import { fitGateChest, fxGateChest, gateChestPicture } from './gate-chest-fx.js';
+import { chestLoot } from './guild-loot.js';
+import { t } from './i18n.js';
+import { openSheet } from './ui.js';
+
+const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
+
+// Where the chest comes from when it stands in no niche: the button tapped,
+// as small as a chest on a button is. Read before the page is drawn anew.
+export function chestSpot(button) {
+  const box = button?.getBoundingClientRect();
+  if (!(box?.width > 0)) return null;
+  const size = 28;
+  return { left: box.left + (box.width - size) / 2, top: box.top + (box.height - size) / 2, width: size, height: size };
+}
+
+/**
+ * @param {{
+ *   line: string, held: { gold: number, timePoints?: number, systemPoints?: number, item?: { id: number } | null, materials: Record<string, any>[], goods?: Record<string, any>[] },
+ *   character: Record<string, any>, weekly?: boolean, half?: boolean, from?: { left: number, top: number, width: number, height: number } | null,
+ *   words?: { opened: string, gold: string, notInBag: string },
+ * }} chest `line`: which chest it was; `held`: what the server says it held;
+ * `character`: as it is with it; `weekly`: the Nemezis's; `half`: half of one;
+ * `from`: where it stood on the screen; `words`: the place's own
+ */
+export function openGuildChest({ line, held, character, weekly = false, half = false, from = null, words = { opened: t('Skrzynia otwarta'), gold: t('{gold} złota'), notInBag: t('Tego nie ma już w plecaku.') } }) {
+  const item = held.item && character.bag.find((one) => one.id === held.item.id);
+  const amount = (value) => filled(words.gold, { gold: formatNumber(value) });
+  const picture = gateChestPicture(weekly);
+  const gold = h('span', { class: 'gate-gold-count', text: amount(held.gold) });
+  const name = item && h('p', { class: 'gate-item', vars: { '--rarity': item.color }, text: item.name });
+  const loot = chestLoot({ ...held, item }, words.notInBag);
+  const dusk = !document.querySelector('#sheet')?.open;
+  const sheet = openSheet(
+    picture,
+    h('h2', { class: 'sheet-title', text: words.opened }),
+    h('p', { class: 'sheet-text', text: line }),
+    h('p', { class: 'gate-gold' }, goldArt(24), gold),
+    name,
+    loot,
+  );
+  sheet.scrollTop = 0;
+  const scale = fitGateChest(sheet, picture, weekly);
+  fxGateChest({
+    sheet,
+    picture,
+    scale,
+    weekly,
+    half,
+    from: from?.width > 0 ? from : null,
+    dusk,
+    gold: { element: gold, value: held.gold, format: amount },
+    name,
+    item,
+    slots: [...loot.querySelectorAll('.slot')],
+    label: words.opened,
+  });
+}

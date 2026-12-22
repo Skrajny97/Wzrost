@@ -1,14 +1,15 @@
 // The parts that the Wyprawa Gildii's tab (guild-expedition.js) and the
 // Brama Wypraw's week of bosses (guild-gate.js) share: a bar with its
 // label, the day a chest opens until, and what an opened chest held as
-// icons to tap, as in the Bestia's.
+// icons to tap, as in the Bestia's (also guild-chest-open.js).
 
-import { itemSprite } from './art.js';
+import { itemSprite, timePointsArt } from './art.js';
 import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { rewardGoodSlots } from './goods.js';
-import { language } from './i18n.js';
+import { language, t } from './i18n.js';
+import { SYSTEM_POINTS_ICON } from './icons.js';
 import { itemSheet } from './screens/character.js';
 import { state } from './state.js';
 import { toast } from './ui.js';
@@ -47,8 +48,16 @@ function openMaterial(key, gone) {
   else toast(gone);
 }
 
+// Punkty Czasu or Punkty Systemu of a chest as one of its slots.
+const pointsSlot = (name, count, art) =>
+  h(
+    'li',
+    {},
+    h('span', { class: 'slot slot--bag', role: 'img', title: name, 'aria-label': `${name}, ${formatNumber(count)}` }, art, h('span', { class: 'slot-level', text: formatNumber(count) })),
+  );
+
 // What a chest held, as the bag shows it, with the chest's counts.
-export function chestLoot({ item, materials, goods }, gone) {
+export function chestLoot({ item, materials, goods, timePoints = 0, systemPoints = 0 }, gone) {
   return h(
     'ul',
     { class: 'bag-grid guild-beast-loot' },
@@ -81,5 +90,7 @@ export function chestLoot({ item, materials, goods }, gone) {
       ),
     ),
     rewardGoodSlots(goods),
+    timePoints > 0 && pointsSlot(t('Punkty Czasu'), timePoints, timePointsArt(32)),
+    systemPoints > 0 && pointsSlot(t('Punkty Systemu'), systemPoints, icon(SYSTEM_POINTS_ICON, { size: 28, className: 'guild-chest-system' })),
   );
 }

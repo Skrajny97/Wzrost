@@ -1,5 +1,7 @@
-// A chest of the Brama Wypraw opened on its page (src/client/guild-gate.js
-// and gate-chest-fx.js): the server's answer first, then its opening, which
+// The chests of the Gildia opened on their pages (guild-chest-open.js,
+// gate-chest-fx.js in src/client): the Brama Wypraw's (guild-gate.js), a
+// threshold's of the Próby Gildii (guild-trials.js) and the Skrzynia Sławy
+// (guild-fame-chest.js). The server's answer first, then its opening, which
 // a tap ends at once and which leaves nothing behind it; with "Oszczędne
 // animacje", with none, on a page out of sight or without its pictures the
 // sheet stands at once with the open chest; and a refusal opens nothing. On
@@ -12,7 +14,8 @@ import { after, before, beforeEach, test } from 'node:test';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
-const { texts } = JSON.parse(readFileSync(new URL('../data/guilds.json', import.meta.url), 'utf8')).gate;
+const guilds = JSON.parse(readFileSync(new URL('../data/guilds.json', import.meta.url), 'utf8'));
+const { texts } = guilds.gate;
 const WEEK = '2026-12-21';
 const ITEM = { id: 7, name: 'Gończe Berło', rarity: 'legendary', rarityName: 'legendarny', color: '#e0a03c' };
 const NAMES = ['Błędnica', 'Indryk', 'Światogór', 'Topielica', 'Obłocznik', 'Strzyga', 'Nocny Łowczy'];
@@ -28,6 +31,10 @@ const view = (chests) => ({
 });
 
 let mountGuildGate;
+let mountGuildTrials;
+let guildFameStrip;
+// What the server says to each GET of a page.
+const pages = new Map();
 let motion;
 let sheet;
 let answer;
@@ -42,6 +49,9 @@ before(async () => {
   await page.ready;
   for (const name of ['HTMLElement', 'Image', 'SVGElement']) saved[name] = globalThis[name];
   globalThis.HTMLElement = globalThis.Node;
+  globalThis.Node.prototype.removeAttribute ??= function removeAttribute(name) {
+    delete this.attributes[name];
+  };
   globalThis.SVGElement = class SVGElement {};
   const { createElement } = globalThis.document;
   // A canvas that takes all that is drawn on it, and a chest's picture that
@@ -63,10 +73,12 @@ before(async () => {
   globalThis.fetch = async (path, { method, body: sent }) => {
     page.sent.push({ method, path, body: sent ? JSON.parse(sent) : null });
     // The page asks for its dots after it.
-    if (!path.endsWith('/claim')) return new Response(JSON.stringify({}), { status: 200 });
+    if (!path.endsWith('/claim')) return new Response(JSON.stringify(pages.get(path) ?? {}), { status: 200 });
     return new Response(JSON.stringify(answer.data), { status: answer.status });
   };
   ({ mountGuildGate } = await import('../src/client/guild-gate.js'));
+  ({ mountGuildTrials } = await import('../src/client/guild-trials.js'));
+  ({ guildFameStrip } = await import('../src/client/guild-fame-chest.js'));
   motion = await import('../src/client/motion.js');
 });
 after(() => {
@@ -84,11 +96,13 @@ beforeEach(() => {
   globalThis.document.hidden = false;
 });
 
+const characterWith = (item) => ({ bag: item ? [item] : [], equipment: {}, crafting: { materials: [] }, features: [], tutorial: null, position: null, serverTime: Date.now() });
+
 // The page with these chests waiting, `chest` opened by its button, and the
 // server's answer to it with `item` in it or none.
 async function open(chest, { item = null, status = 200 } = {}) {
   const held = { week: chest.week, stage: chest.stage, gold: 1636, item, materials: [], goods: [], weekly: chest.weekly };
-  answer = { status, data: status === 200 ? { ...view([]), chest: held, character: { bag: item ? [item] : [], equipment: {}, crafting: { materials: [] }, features: [], tutorial: null, position: null, serverTime: Date.now() } } : { error: { code: 'claimed', message: 'Ta skrzynia jest już otwarta.' } } };
+  answer = { status, data: status === 200 ? { ...view([]), chest: held, character: characterWith(item) } : { error: { code: 'claimed', message: 'Ta skrzynia jest już otwarta.' } } };
   const container = globalThis.document.createElement('main');
   body().append(container);
   const mounted = mountGuildGate(container, view([chest]));
@@ -184,4 +198,61 @@ test('a chest that could not be opened: no opening and no sheet', async () => {
   assert.equal(sheet.open, false);
   assert.equal(page.toastBox.textContent.includes('Ta skrzynia jest już otwarta.'), true);
   mounted.unmount();
+});
+
+// What the sheet shows in its slots: each one's words for a screen reader.
+const slots = () => named(sheet, 'slot').map((slot) => slot.getAttribute('aria-label'));
+const HIDE = { key: 'wolf-hide:epic', materialId: 'wolf-hide', name: 'Skóra wilka', label: 'skóra wilka', color: '#a87fd6', rarity: 'epic', rarityName: 'epicki', count: 3 };
+const CARP = { kind: 'fish', id: 'carp', name: 'Karp', count: 2 };
+
+test("a threshold's chest of the Próby Gildii opens the same way, with its Punkty Czasu and Punkty Systemu among what it held", async () => {
+  const bar = (claimed) => ({ week: WEEK, points: 14, contributed: true, thresholds: [{ index: 6, need: 14, reached: true, contributed: true, claimed, ready: !claimed, chest: { gold: 3564, timePoints: 60, systemPoints: 10, materials: [HIDE], goods: [CARP] } }] });
+  const board = (claimed) => ({ guild: { name: 'Strażnicy', tag: 'SG' }, bar: bar(claimed), previous: null, elsewhere: [], trials: [], members: [], day: { later: 0, soon: 0 }, patron: null, texts: guilds.trials.texts });
+  pages.set('/api/guild/trials', board(false));
+  const container = globalThis.document.createElement('main');
+  body().append(container);
+  const mounted = mountGuildTrials(container);
+  await settled();
+  answer = { status: 200, data: { ...board(true), chest: { gold: 3564, timePoints: 60, systemPoints: 10, materials: [HIDE], goods: [CARP], text: 'Skrzynia otwarta: …' }, character: characterWith(null) } };
+  page.toastBox.replaceChildren();
+  container.find((node) => node.tagName === 'BUTTON' && node.textContent === guilds.trials.texts.open)[0].click();
+  await settled();
+  assert.deepEqual(page.sent.filter((one) => one.path.endsWith('/claim')).map((one) => [one.path, one.body]), [['/api/guild/trials/claim', { week: WEEK, threshold: 6 }]]);
+  assert.equal(stages().length, 1);
+  assert.equal(sheet.open, true);
+  assert.equal(named(sheet, 'sheet-text')[0].textContent, 'Próg 7: 14 prób');
+  assert.deepEqual(shown().picture, DAY.picture);
+  assert.deepEqual(slots(), ['Skóra wilka, epicki, 3', 'Karp, 2', 'Punkty Czasu, 60', 'Punkty Systemu, 10']);
+  // Everything is in the sheet, so no message says it again over it.
+  assert.equal(page.toastBox.textContent, '');
+  stages()[0].click();
+  await settled();
+  assert.equal(stages().length, 0);
+  assert.match(shown().gold[0], /^3\s?564 złota$/);
+  // The page under it has the chest taken.
+  assert.equal(container.find((node) => node.tagName === 'BUTTON' && node.textContent === guilds.trials.texts.open).length, 0);
+  mounted.unmount();
+});
+
+test('the Skrzynia Sławy opens in place of its sheet, its item last', async () => {
+  const tiers = guilds.fameChest.tiers.map((tier, index) => ({ id: tier.id, roman: ['I', 'II', 'III', 'IV', 'V'][index], fame: tier.fame, points: tier.points, contents: tier.contents }));
+  const strip = (state) => ({ guild: null, guildFame: 0, tiers, reached: null, next: null, low: false, parts: [], last: { week: WEEK, state, text: 'Skrzynia czeka.' }, texts: guilds.fameChest.texts });
+  pages.set('/api/guild/fame-chest', strip('ready'));
+  const place = guildFameStrip();
+  body().append(place);
+  await settled();
+  place.click();
+  assert.equal(sheet.open, true);
+  answer = { status: 200, data: { ...strip('opened'), chest: { week: WEEK, tier: { id: '5', roman: 'V' }, gold: 23760, points: 75, materials: [HIDE], item: { id: ITEM.id }, goods: [], text: '…' }, character: characterWith(ITEM) } };
+  named(sheet, 'fame-sheet-claim')[0].click();
+  await settled();
+  assert.equal(stages().length, 1);
+  // The page was dark under its sheet already.
+  assert.equal(sheet.classList.contains('sheet--dusk'), false);
+  stages()[0].click();
+  await settled();
+  assert.deepEqual(shown().item, [ITEM.name]);
+  assert.equal(named(sheet, 'sheet-text')[0].textContent, 'Skrzynia Sławy. Próg V');
+  assert.deepEqual(slots(), ['Gończe Berło, legendarny', 'Skóra wilka, epicki, 3', 'Punkty Systemu, 75']);
+  assert.equal(named(place, 'fame-strip-waiting').length, 0);
 });

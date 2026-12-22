@@ -1,5 +1,5 @@
 // @ts-check
-// When each part of the opening of a chest of the Brama Wypraw plays
+// When each part of the opening of a chest of the Gildia plays
 // (gate-chest-fx.js), worked out ahead from what the chest held, in
 // milliseconds from its start: the chest comes from its niche (`arrive`),
 // trembles until it bursts (`burst`), its gold is counted up (`gold`), its
