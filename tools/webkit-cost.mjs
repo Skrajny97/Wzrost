@@ -265,6 +265,10 @@ async function measure(screen, { hash, look, variants }, variant) {
   }
 }
 const shots = new Set();
+// No page answers for this long only once the browser is gone (it ran out of
+// memory in the run of 22.12.2026, which then waited for it to the end).
+const GONE = 120000;
+const inTime = (work) => Promise.race([work, new Promise((_, reject) => setTimeout(() => reject(new Error('przeglądarka nie odpowiada')), GONE).unref())]);
 
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 function report(rounds) {
@@ -286,15 +290,21 @@ function report(rounds) {
   return lines.join('\n');
 }
 
-// Written after each round, so that a run cut short keeps what it has.
+// Written after each measurement, so that a run cut short keeps what it has.
 const until = Date.now() + MINUTES * 60000;
-for (let round = 0; round < ROUNDS && Date.now() < until; round += 1) {
-  for (const [screen, setting] of Object.entries(SCREENS)) {
-    if (ONLY && !ONLY.some((part) => screen.includes(part))) continue;
-    for (const variant of Object.keys(setting.variants)) if (Date.now() < until) await measure(screen, setting, variant);
+try {
+  for (let round = 0; round < ROUNDS; round += 1) {
+    for (const [screen, setting] of Object.entries(SCREENS)) {
+      if (ONLY && !ONLY.some((part) => screen.includes(part))) continue;
+      for (const variant of Object.keys(setting.variants)) {
+        if (Date.now() > until) continue;
+        await inTime(measure(screen, setting, variant));
+        report(round + 1);
+      }
+    }
   }
-  report(round + 1);
+} catch (error) {
+  console.log(`✖ ${error.message}`);
 }
 console.log(report(ROUNDS));
-await browser.close();
-if (results.length === 0) process.exit(1);
+process.exit(results.length === 0 ? 1 : 0);
