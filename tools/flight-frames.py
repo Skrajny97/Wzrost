@@ -29,6 +29,8 @@ behind the body, the near one in front of it, both under the rider.
 import importlib.util
 import math
 import os
+import struct
+import zlib
 
 from PIL import Image
 
@@ -131,9 +133,52 @@ def save_indexed(sheet, path):
     out.save(path, optimize=True, transparency=bytes(colour[3] for colour in colours))
 
 
+def save_plain(sheet, path):
+    """The sheet as a PNG of palette numbers with no filter on its rows, so the
+    game reads the numbers as they are (src/client/flight.js): the first
+    colour is the clear one, the half-clear ones come next."""
+    colours = [CLEAR] + sorted({colour for _, colour in sheet.getcolors(1 << 20) if colour[3]}, key=lambda c: (c[3] == 255, c))
+    if len(colours) > 256:
+        raise ValueError(f'{path}: more than 255 colours')
+    place = {colour: at for at, colour in enumerate(colours)}
+    numbers = bytes(place[colour if colour[3] else CLEAR] for colour in sheet.getdata())
+    rows = b''.join(b'\0' + numbers[y * sheet.width:(y + 1) * sheet.width] for y in range(sheet.height))
+    packer = zlib.compressobj(9, zlib.DEFLATED, 15, 9)
+    chunk = lambda kind, data: struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    with open(path, 'wb') as file:
+        file.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', sheet.width, sheet.height, 8, 3, 0, 0, 0))
+                   + chunk(b'PLTE', bytes(part for colour in colours for part in colour[:3])) + chunk(b'tRNS', bytes(colour[3] for colour in colours if colour[3] != 255))
+                   + chunk(b'IDAT', packer.compress(rows) + packer.flush()) + chunk(b'IEND', b''))
+
+
+def layer(name, pictures, places, lag, columns):
+    """One layer of the flight: its pictures cut to the box they all fit in, in
+    rows of `columns`, and where that box lies in each frame of the loop."""
+    boxes = [picture.getbbox() for picture in pictures]
+    box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    width, height = box[2] - box[0], box[3] - box[1]
+    sheet = Image.new('RGBA', (width * columns, height * -(-len(pictures) // columns)), CLEAR)
+    for at, picture in enumerate(pictures):
+        sheet.paste(picture.crop(box), (at % columns * width, at // columns * height))
+    return {'name': name, 'sheet': sheet, 'width': width, 'height': height, 'columns': columns, 'frames': len(pictures), 'lag': lag, 'room': SCENE - 1 - RIDE_BOTTOM, 'at': [[x + box[0], y + box[1]] for x, y in places]}
+
+
+def put_together(layers, at, size):
+    """Frame `at` of the loop from its layers, as the game does it."""
+    out = Image.new('RGBA', size, CLEAR)
+    for one in layers:
+        pose = (at - one['lag']) % one['frames']
+        x, y = pose % one['columns'] * one['width'], pose // one['columns'] * one['height']
+        cut = one['sheet'].crop((x, y, x + one['width'], y + one['height']))
+        put = Image.new('RGBA', size, CLEAR)
+        put.paste(cut, tuple(one['at'][at]))
+        out.alpha_composite(put)
+    return out
+
+
 def frames(rule, load, draft):
-    """The loop: its frames, the saddle in each, its shadow in each and its
-    breath. `load` opens a picture of the repository, `draft` a draft's
+    """The loop: its frames, the saddle in each, its shadow in each, its breath
+    and its layers. `load` opens a picture of the repository, `draft` a draft's
     frame."""
     spec = importlib.util.spec_from_file_location('flight_rig', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flight-rig.py'))
     rig = importlib.util.module_from_spec(spec)
@@ -156,6 +201,7 @@ def frames(rule, load, draft):
     # The jaws: half open for a frame on either side of the burst.
     burst = range(breath['from'] - 1, breath['from'] + breath['loose'])
     out, seats, highs, puffs, held = [], [], [], [], None
+    still, places = [], {'far': [], 'body': [], 'near': []}
     for at in range(loop):
         pose = rig.flight(at, stroke, rule['down'], loop)
         jaws = 0 if at not in burst else 1 if at in (burst[0], burst[-1]) else 2
@@ -165,6 +211,19 @@ def frames(rule, load, draft):
         put = lambda picture, dx, dy: whole.alpha_composite(picture, (margin[0] + dx, margin[1] + dy))
         put(far[pose_of(at - rule['far']['behind'])], *moved(rule['far']['root']))
         whole.alpha_composite(body)
+        # The body without its rise, which its place in the frame gives back,
+        # and without what the near wing hides of it.
+        rise = moved(seat)[1]
+        rested, over = Image.new('RGBA', body.size, CLEAR), Image.new('RGBA', body.size, CLEAR)
+        x, y = moved(rule['near']['root'])
+        over.paste(near[pose_of(at)], (margin[0] + x, margin[1] + y))
+        body.paste(CLEAR, (0, 0), over.getchannel('A'))
+        rested.paste(body, (0, -rise))
+        still.append(rested)
+        places['body'].append((-margin[0] - left, rise - margin[1] + drop))
+        for name in ('far', 'near'):
+            x, y = moved(rule[name]['root'])
+            places[name].append((x - left, y + drop))
         put(near[pose_of(at)], *moved(rule['near']['root']))
         corner = (margin[0] + left, margin[1] - drop)
         frame = whole.crop((*corner, corner[0] + width, corner[1] + height))
@@ -192,7 +251,12 @@ def frames(rule, load, draft):
     boxes = [puff.getbbox() for puff in puffs if puff.getbbox()]
     box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
     shadows = [shadow(*rule['shadow'], high, min(highs), max(highs)) for high in highs]
-    return out, seats, shadows, {'from': breath['from'], 'x': box[0], 'y': box[1], 'frames': [puff.crop(box) for puff in puffs]}
+    poses = lambda wing: [wing[n] for n in range(1, stroke + 1)]
+    layers = [layer('far', poses(far), places['far'], rule['far']['behind'], 10), layer('body', still, places['body'], 0, 10), layer('near', poses(near), places['near'], 0, 10)]
+    for at, frame in enumerate(out):
+        if put_together(layers, at, frame.size).tobytes() != frame.tobytes():
+            raise ValueError(f'frame {at} of the flight is not what its layers give')
+    return out, seats, shadows, layers, {'from': breath['from'], 'x': box[0], 'y': box[1], 'frames': [puff.crop(box) for puff in puffs]}
 
 
 def fires(breath, load, draft):
