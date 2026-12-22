@@ -294,6 +294,19 @@ function checkReferences(data) {
   const unlocks = uniqueIds(errors, 'unlocks', data.unlocks);
   const resources = uniqueIds(errors, 'resources', data.resources);
   uniqueIds(errors, 'buildings', data.buildings);
+  // "Co nowego?" (news.js): a draft within the lengths; a bigger change
+  // with its name, a picture there is and a question the game can ask, and
+  // the level groups of the votes going up.
+  uniqueIds(errors, 'news', data.news.drafts);
+  for (const art of data.news.arts) if (!existsSync(`src/client/${art}.png`)) errors.push(`news.json: nie ma obrazka ${art}`);
+  for (const { id, title, body, big } of data.news.drafts) {
+    const { limits, arts } = data.news;
+    if (title.length > limits.title || body.length > limits.body) errors.push(`news.json: szkic ${id} jest za długi`);
+    if (!big) continue;
+    if (!big.name || big.name.length > limits.name || (big.question ?? '').length > limits.question) errors.push(`news.json: większa zmiana ${id} ma złą nazwę albo pytanie`);
+    if (!arts.includes(big.art)) errors.push(`news.json: większa zmiana ${id} ma nieznany obrazek "${big.art}"`);
+  }
+  if (!data.news.votes.groups.every((level, index, all) => Number.isInteger(level) && level > (all[index - 1] ?? 0))) errors.push('news.json: grupy poziomów głosów muszą rosnąć');
   // The FAQ (faq.js): each starting question in a topic there is, with a
   // screen there is, within the limits its author's own keep to.
   const faqTopics = uniqueIds(errors, 'faq', data.faq.topics);

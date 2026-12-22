@@ -65,6 +65,9 @@
     },
     "tutorials": {
       "label": "Go to the Tutorials"
+    },
+    "news": {
+      "label": "Go to “What's new?”"
     }
   },
   "entries": {
@@ -131,6 +134,10 @@
     "system-points": {
       "question": "Where do System Points come from and what can I spend them on?",
       "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue."
+    },
+    "rate-changes": {
+      "question": "Where can I say what I think of the changes in the game?",
+      "answer": "In “What's new?”: tap the scroll in the top bar, or the scroll icon by the title of the Chat. There you rate the bigger changes with a thumb up or down, and when you open one you can also leave a comment. You need character level 5.\nYou will see the result once you vote, and you can change your vote. When something does not work, use “Report a bug” in the Settings."
     }
   }
 }

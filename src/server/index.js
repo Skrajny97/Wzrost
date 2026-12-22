@@ -3,7 +3,7 @@
 
 import { accountNameHintSeen, confirmAge, deleteAccount, login, logout, me, ratingAsked, register, setAccountName, setLanguage } from './accounts.js';
 import { authorPanel, authorSearch, authorSkillDemo, authorSkills, bugReportImage, resolveBugReport } from './author.js';
-import { authorNews, deleteNews, dismissDraft, editNews, listNews, publishNews, seeNews } from './news.js';
+import { answerNews, askedNews, authorNews, deleteNews, dismissDraft, editNews, latestNews, listNews, markNews, newsComments, newsEntry, publishNews, seeNews, voteNews } from './news.js';
 import { addFaq, authorFaq, deleteFaq, editFaq, hideFaq, listFaq, moveFaq } from './faq.js';
 import { BUG_IMAGE, reportBug } from './bugs.js';
 import { getOnline, getOnlinePlayers } from './online.js';
@@ -221,7 +221,14 @@ const routes = [
   ['POST', '/api/author/news/edit', editNews],
   ['POST', '/api/author/news/delete', deleteNews],
   ['POST', '/api/author/news/dismiss', dismissDraft],
+  ['POST', '/api/author/news/big', markNews],
+  ['POST', '/api/author/news/answer', answerNews],
+  ['GET', '/api/author/news/comments', newsComments],
   ['GET', '/api/news', listNews],
+  ['GET', '/api/news/latest', latestNews],
+  ['GET', '/api/news/entry', newsEntry],
+  ['POST', '/api/news/vote', voteNews],
+  ['POST', '/api/news/asked', askedNews],
   // The FAQ, and the author's hand on it (faq.js).
   ['GET', '/api/faq', listFaq],
   ['GET', '/api/author/faq', authorFaq],

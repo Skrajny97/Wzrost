@@ -13685,6 +13685,21 @@ button.farm-plot {
 .scene-member--party {
   left: calc(var(--slot) * var(--party-step) + var(--party-shift, 0px));
 }
+/* Mounts in the air beside others (the Smok): no layer of the holder's own,
+   but all these mounts in one and all their riders in the next, so no wing
+   hides the face of the one who flies behind; both behind those on the
+   ground (their holders from 3 up). */
+.scene-member--air,
+.scene-member--air > .scene-ride {
+  z-index: auto;
+}
+.scene-member--air > .scene-ride > .scene-ride-mount {
+  z-index: 1;
+}
+.scene-member--air > .scene-ride > .scene-ride-rider,
+.scene-member--air > .scene-aura-motes {
+  z-index: 2;
+}
 /* A pet on the way (scenes.js stand, pet-places.js): its frames at its place
    in the scene, --x from the scene's middle and --y over its bottom, in
    front of the figures or behind them (its z-index from there). Pets start
@@ -26391,32 +26406,8 @@ button.tcard-slot {
   display: none;
 }
 
-/* "Co nowego?" (594 A + C): the entries in the window after entering the
-   game and under the scroll in the top bar, each a card with its points. */
-.news-entries {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 12px 0;
-}
-
-.news-entry {
-  padding: 14px 16px;
-  overflow-wrap: anywhere;
-}
-
-.news-title {
-  margin: 0 0 8px;
-  font-size: 20px;
-  line-height: 1.25;
-}
-
-.news-date {
-  color: var(--text-muted);
-  font-size: 15px;
-  font-weight: 400;
-}
-
+/* The author's texts (links.js, writtenText): the points and the paragraphs
+   of an entry of "Co nowego?" and of an answer of the FAQ. */
 .news-points {
   margin: 0;
   padding-left: 22px;
@@ -26603,27 +26594,8 @@ button.tcard-slot {
   }
 }
 
-/* The ways into the FAQ (faq.js): at the top of "Co nowego?" and by the
-   title of the Czat; the one in the top bar is with the Encyklopedia's. */
-.button.faq-offer {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  margin-top: 12px;
-  text-align: left;
-}
-
-.faq-offer > svg:first-child {
-  color: var(--gold);
-}
-
-.faq-offer-words {
-  display: grid;
-  line-height: 1.3;
-}
-
+/* The way into the FAQ (faq.js) by the title of the Czat; the one in the
+   top bar is with the Encyklopedia's. */
 .button.faq-chat-button {
   flex: none;
   width: auto;
@@ -47321,4 +47293,716 @@ button.siege-tag {
 
 .ex-finished .ex-scene {
   height: 240px;
+}
+
+/* "Co nowego?" on a screen of its own (screens/news.js; 3169–3172): the
+   bigger changes as tiles with their thumbs, the small ones as lines. */
+.news-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.news-screen .page-heading {
+  margin-bottom: 0;
+}
+
+.news-tabs .segmented-option {
+  display: grid;
+  place-content: center;
+  min-height: 42px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.news-tabs .segmented-option[aria-current='page'] {
+  background: rgba(143, 227, 239, 0.14);
+  color: var(--system-text);
+}
+
+.change-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.change-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 14px 9px 7px;
+  overflow: hidden;
+  border-color: var(--bark-line);
+  border-radius: 6px;
+}
+
+.change-open {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 11px;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.change-art {
+  display: block;
+  flex: none;
+  width: 63px;
+  height: 63px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--bg-deep);
+}
+
+.change-art--small {
+  width: 42px;
+  height: 42px;
+}
+
+.change-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  image-rendering: pixelated;
+}
+
+.change-words {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.change-words > strong {
+  font-size: 17px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.change-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.25;
+  white-space: pre-wrap;
+}
+
+.change-meta > svg {
+  flex: none;
+}
+
+.change-votes {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.change-thumb {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 44px;
+  height: 50px;
+  padding: 0;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text-muted);
+}
+
+.change-thumb > b {
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.change-thumb--up[aria-pressed='true'] {
+  border-color: var(--leaf);
+  background: rgba(167, 196, 127, 0.16);
+  color: var(--leaf);
+}
+
+.change-thumb--down[aria-pressed='true'] {
+  border-color: var(--danger);
+  background: rgba(239, 154, 133, 0.14);
+  color: var(--danger);
+}
+
+.change-thumb--big {
+  grid-auto-flow: column;
+  gap: 6px;
+  min-width: 68px;
+  width: auto;
+  height: 46px;
+  padding: 0 10px;
+}
+
+.change-thumb--big > b {
+  font-size: 15px;
+}
+
+/* How many went up of those who voted: the green part of the red. */
+.change-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--danger);
+}
+
+.change-bar > i {
+  display: block;
+  height: 100%;
+  border-right: 2px solid var(--surface);
+  background: var(--leaf);
+}
+
+.change-bar--none {
+  background: var(--line);
+}
+
+.change-bar--none > i {
+  display: none;
+}
+
+.change-bar--big {
+  height: 8px;
+}
+
+.change-bar--edge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 0;
+}
+
+.change-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.change-quiet {
+  flex: none;
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-family: var(--font-world);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.news-small {
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(24, 32, 20, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.news-small > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 0;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.news-small > summary::-webkit-details-marker {
+  display: none;
+}
+
+.news-small-words {
+  display: grid;
+  gap: 1px;
+}
+
+.news-small-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.news-small-title {
+  display: none;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.news-small[open] .news-small-name {
+  display: none;
+}
+
+.news-small[open] .news-small-title {
+  display: block;
+}
+
+.news-small[open] .faq-marker::before {
+  content: '▴';
+}
+
+.news-small-body {
+  padding: 0 0 12px;
+  font-size: 16px;
+}
+
+/* One bigger change: its text, the votes, the author's answer and the
+   comments, beside them on a computer. */
+.change-entry,
+.change-column,
+.change-talk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.change-talk {
+  gap: 8px;
+}
+
+.change-about {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-color: var(--bark-line);
+  border-radius: 6px;
+}
+
+.change-text {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.change-text .news-points {
+  line-height: 1.32;
+}
+
+.change-text--folded {
+  max-height: 106px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+
+.change-more {
+  justify-self: start;
+}
+
+.change-rate {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.change-rate-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.change-rate-row > p {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.change-answer {
+  padding: 10px 14px;
+  border-color: rgba(217, 180, 90, 0.7);
+  border-radius: 6px;
+  background: rgba(217, 180, 90, 0.08);
+  box-shadow: inset 3px 0 0 var(--gold);
+  font-size: 16px;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+.change-answer-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 4px;
+  color: var(--gold);
+}
+
+.change-answer-head .change-meta {
+  margin-left: auto;
+}
+
+.change-talk-title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.change-talk-title > span {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.change-comment {
+  padding: 5px 10px 9px;
+}
+
+.change-comment .chat-time {
+  margin-left: auto;
+}
+
+.change-comment .chat-text {
+  margin: 0;
+}
+
+.change-older {
+  justify-self: center;
+  width: auto;
+}
+
+/* The question about a bigger change over a quiet screen (news-ask.js). */
+.change-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 7px 8px 7px 14px;
+  border: 1px solid rgba(217, 180, 90, 0.6);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.change-ask p {
+  flex: 1 1 118px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.change-ask .change-thumb {
+  height: 44px;
+}
+
+.change-ask .button {
+  width: auto;
+}
+
+.change-ask-shut {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+}
+
+/* "Nowości" by the title of the Czat, beside "FAQ": the scroll alone where
+   the title's row is narrow. */
+.button.news-chat-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 6px 14px;
+}
+
+.news-chat-button svg {
+  color: var(--gold);
+}
+
+.news-chat-button + .button.faq-chat-button {
+  margin-left: 0;
+}
+
+.news-chat-button--ready::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.side-chat-head .button.news-chat-button {
+  min-height: 40px;
+  padding: 4px 11px;
+}
+
+.side-chat-head .news-chat-button > span {
+  display: none;
+}
+
+@media (max-width: 389px) {
+  .news-chat-button > span {
+    display: none;
+  }
+}
+
+@media (max-width: 349px) {
+  .change-tile {
+    gap: 5px;
+    padding: 6px 12px 9px 6px;
+  }
+
+  .change-open {
+    gap: 8px;
+  }
+
+  .change-tile .change-art {
+    width: 42px;
+    height: 42px;
+  }
+
+  .change-tile .change-thumb {
+    width: 38px;
+  }
+
+  .change-tile .change-votes {
+    gap: 4px;
+  }
+
+  .change-thumb--big {
+    min-width: 58px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root[data-layout='desktop'] .change-list:not(.change-list--all) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-layout='desktop'] .change-entry--talk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* The Panel autora's part of it (screens/author-changes.js). */
+.author-change {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+}
+
+.author-change:has(input:checked) {
+  border-color: rgba(217, 180, 90, 0.6);
+}
+
+.author-change-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 40px;
+}
+
+.author-change-check > input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--gold);
+}
+
+.author-change-check > span {
+  display: grid;
+}
+
+.author-change-fields {
+  display: grid;
+  gap: 8px;
+}
+
+.author-change-fields[hidden] {
+  display: none;
+}
+
+.author-change-name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.author-change-pick > summary {
+  padding: 6px 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.author-change-arts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.author-change-art {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+}
+
+.author-change-art[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+.author-change-row {
+  display: grid;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+}
+
+.author-change-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 11px;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-world);
+  text-align: left;
+}
+
+.author-change-head > b {
+  font-family: var(--font-system);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.change-high {
+  color: var(--leaf);
+}
+
+.change-low {
+  color: var(--danger);
+}
+
+.author-change-offer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 11px;
+  align-items: center;
+}
+
+.author-change-offer .button {
+  width: auto;
+}
+
+.author-change-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.author-change-groups {
+  display: grid;
+  gap: 8px;
+}
+
+.author-change-group {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 88px;
+  gap: 8px;
+  align-items: center;
+}
+
+.author-change-group-name {
+  display: grid;
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.author-change-group-name .change-meta {
+  font-size: 13px;
+}
+
+.author-change-group-value {
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: right;
+}
+
+.author-change-group-value b {
+  color: var(--text);
+  font-family: var(--font-system);
+}
+
+.author-change-pin {
+  display: grid;
+  gap: 8px;
+}
+
+.author-change-answer.author-news-body {
+  min-height: 0;
+}
+
+.change-comment-name {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--gold);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.change-said {
+  display: inline-flex;
+  color: var(--leaf);
+}
+
+.change-said--down {
+  color: var(--danger);
+}
+
+.change-comment--reported {
+  border-color: rgba(239, 154, 133, 0.6);
+}
+
+.change-comment-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  justify-content: flex-end;
 }

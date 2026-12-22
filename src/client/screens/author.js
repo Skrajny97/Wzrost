@@ -8,6 +8,7 @@
 // it, in the report's arena.
 
 import { createArena } from '../arena.js';
+import { changeFields, createChangeRatings } from './author-changes.js';
 import { createFaqEditor } from './author-faq.js';
 import { fill, h, icon } from '../dom.js';
 import { dateFormat, dateTimeFormat, formatNumber } from '../format.js';
@@ -32,6 +33,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   const faq = createFaqEditor(() => {
     if (!gone) render();
   });
+  const ratings = createChangeRatings({ read: () => news, write: (answer) => (news = answer), render: () => render() });
   let arena = null;
   // The new players' path (1027): the period shown, in days (0: ever).
   let funnelDays = 7;
@@ -426,6 +428,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
     const title = h('input', { type: 'text', class: 'author-news-title', maxlength: String(limits.title), value: entry.title ?? '', 'aria-label': 'Tytuł' });
     const body = h('textarea', { class: 'author-news-body', rows: '7', maxlength: String(limits.body), 'aria-label': 'Treść' });
     body.value = entry.body ?? '';
+    const change = changeFields(news, entry.big ?? null, entry.offer);
     const act = (handler) => (event) =>
       withButton(event.currentTarget, async () => {
         news = await handler();
@@ -436,10 +439,11 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       { class: 'author-news-form' },
       title,
       body,
+      change.element,
       h(
         'div',
         { class: 'author-news-actions' },
-        h('button', { type: 'button', class: 'button button--system button--small', text: label, onClick: act(() => send({ title: title.value, body: body.value })) }),
+        h('button', { type: 'button', class: 'button button--system button--small', text: label, onClick: act(() => send({ title: title.value, body: body.value, big: change.read() })) }),
         remove && h('button', { type: 'button', class: 'button button--danger button--small', text: 'Usuń', onClick: act(remove) }),
       ),
     );
@@ -452,7 +456,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       'section',
       { class: 'card stack author-news', 'aria-label': 'Co nowego?' },
       h('h2', { class: 'card-title', text: 'Co nowego?' }),
-      h('p', { class: 'muted', text: 'Gracze widzą tylko opublikowane wpisy: raz w okienku po wejściu do gry i zawsze pod ikoną zwoju w górnym pasku. Wiersz zaczynający się od „- ” jest punktem listy.' }),
+      h('p', { class: 'muted', text: 'Gracze widzą tylko opublikowane wpisy, pod ikoną zwoju w górnym pasku i pod „Nowości” przy tytule Czatu. Wiersz zaczynający się od „- ” jest punktem listy.' }),
       h('h3', { class: 'author-news-head', text: news.drafts.length > 0 ? `Szkice do zatwierdzenia: ${news.drafts.length}` : 'Szkice do zatwierdzenia' }),
       news.drafts.length === 0
         ? h('p', { class: 'muted', text: 'Wszystkie szkice są opublikowane.' })
@@ -541,7 +545,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: 'Panel autora' }), h('p', { class: 'page-subtitle', text: 'Zgłoszenia błędów, konta i postacie' })),
         h('a', { class: 'button button--system back-button', href: backHash }, icon('back', { size: 20 }), 'Powrót'),
       ),
-      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), namesToggle(), namesPart(), skillsToggle(), skillsPreview(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
+      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), ratings.toggle(), ratings.part(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), namesToggle(), namesPart(), skillsToggle(), skillsPreview(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
       h('button', {
         type: 'button',
         class: 'button button--world',

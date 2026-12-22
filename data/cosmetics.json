@@ -198,6 +198,14 @@
       "art": "stag"
     },
     {
+      "id": "dragon",
+      "kind": "mountSkin",
+      "name": "Smok",
+      "description": "Postać leci na grzbiecie miedzianego smoka ze złotymi rogami i skrzydłami w kolorze wina zamiast jechać na wierzchowcu ze Stajni.",
+      "price": 1500,
+      "art": "dragon"
+    },
+    {
       "id": "aura-system",
       "kind": "aura",
       "name": "Aura Systemu",

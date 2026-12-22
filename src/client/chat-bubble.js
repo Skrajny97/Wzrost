@@ -304,8 +304,9 @@ function showBack(wanted) {
 // The narrator pointing at a place on the screen (narrator.js), which the
 // button could stand over.
 const narratorPoints = () => Boolean(document.querySelector('.guide'));
-// The Czat has the chat right there.
-const chatInSight = () => location.hash === '#/czat';
+// The Czat has the chat right there, and a change of "Co nowego?" its own
+// line to write in, which the button would stand over (screens/news.js).
+const chatInSight = () => location.hash === '#/czat' || /^#\/co-nowego\/\d/.test(location.hash);
 // The narrator tells the chat's rules in his Społeczność chapter, on the
 // Czat, where he takes the player from the Społeczność's tabs (narrator.js);
 // a character made before his introduction has no list of his lines.

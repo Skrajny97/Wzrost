@@ -46,6 +46,7 @@ describe('the Sklep Systemu in the engine', () => {
         // The bison (345, its walk 1894 B and its riders 1895).
         ['bison', 'mountSkin', 'Żubr', 1000],
         ['stag', 'mountSkin', 'Jeleń', 1000],
+        ['dragon', 'mountSkin', 'Smok', 1500],
         ['aura-system', 'aura', 'Aura Systemu', 500],
         ['aura-ember', 'aura', 'Aura Żaru', 500],
         // The auras of #431 (the author, 17.12.2026: „opcja dodania nowych

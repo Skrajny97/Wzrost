@@ -476,11 +476,22 @@ test('every block of styles.css is closed', () => {
 test("every mount's trot has its sheet and a saddle in each frame", () => {
   const walk = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8')).walk;
   for (const [id, trot] of Object.entries(walk.mounts)) {
-    const path = join(CLIENT, trot.file);
-    assert.ok(existsSync(path), `${id}: no ${trot.file}`);
-    const png = readFileSync(path);
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [trot.width * trot.frames, trot.height], `${id}: the sheet is not ${trot.frames} frames of ${trot.width} × ${trot.height}`);
+    const sized = (file) => {
+      const path = join(CLIENT, file);
+      assert.ok(existsSync(path), `${id}: no ${file}`);
+      const png = readFileSync(path);
+      return [png.readUInt32BE(16), png.readUInt32BE(20)];
+    };
+    if (trot.file) assert.deepEqual(sized(trot.file), [trot.width * trot.frames, trot.height], `${id}: the sheet is not ${trot.frames} frames of ${trot.width} × ${trot.height}`);
+    // A long flight in layers (flight.js), each with its place in every frame.
+    for (const { file, width, height, columns, frames, order, at } of trot.layers ?? []) {
+      assert.deepEqual(sized(file), [width * columns, height * Math.ceil(frames / columns)], `${id}: ${file} is not ${frames} pictures of ${width} × ${height}`);
+      assert.equal(at.length, trot.frames, `${id}: ${file} has no place in some frame`);
+      if (order) assert.ok(order.length === trot.frames && order.every((which) => which < frames), `${id}: ${file} has no picture in some frame`);
+    }
     assert.equal(trot.seats.length, trot.frames, `${id}: a saddle for each frame`);
+    // One in the air has its shadow on the path, under all the rest and unlit.
+    if (trot.flies) assert.ok(trot.layers[0].unlit, `${id}: no shadow under it`);
   }
 });
 
