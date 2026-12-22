@@ -14,7 +14,7 @@ import { countOf, formatNumber } from './format.js';
 import { preloadPortraits } from './art.js';
 import { inAppBrowser, installBlock, installButton } from './install.js';
 import { inIosApp, newVersionReady, offersNativeSignIn, screenShown } from './native-app.js';
-import { signInNatively } from './native-sign-in.js';
+import { appleButton, signInNatively } from './native-sign-in.js';
 import { buildTopbar, showWallet, updateNav, updateTopbar } from './layout.js';
 import { desktopLayout, layoutChoice, layoutOffered, onLayoutChange, setLayoutChoice } from './layout-mode.js';
 import { updateSide } from './side.js';
@@ -1157,9 +1157,8 @@ function appleRow() {
         ? h('span', { class: 'status-ok', text: t('Połączone') })
         : h(
             'button',
-            { type: 'button', class: 'google-button google-button--small apple-button', onClick: (event) => withButton(event.currentTarget, () => signInNatively('apple', { link: true })) },
-            h('span', { class: 'apple-logo', 'aria-hidden': 'true', text: '\uF8FF' }),
-            t('Połącz z Apple'),
+            { type: 'button', class: 'button button--world button--small', onClick: (event) => withButton(event.currentTarget, () => signInNatively('apple', { link: true })) },
+            t('Połącz'),
           ),
     ),
   );
@@ -2174,7 +2173,7 @@ function drawInstall() {
 }
 
 function drawGoogleHint() {
-  $('#apple-button').hidden = !(inIosApp() && state.googleLogin);
+  if (inIosApp() && !$('#apple-button')) $('#google-block').prepend(appleButton((event) => withButton(event.currentTarget, () => signInNatively('apple'))));
   const hint = state.googleLogin ? googleHint() : null;
   $('#google-block').hidden = !state.googleLogin || hint !== null;
   $('#google-hint').textContent = hint ?? '';
@@ -2292,7 +2291,6 @@ for (const toggle of $$('.password-toggle')) {
 }
 
 $('#google-block .google-button[href]').addEventListener('click', googleTap(false));
-$('#apple-button').addEventListener('click', (event) => withButton(event.currentTarget, () => signInNatively('apple')));
 bindForm($('#login-form'), (data) => request('POST', '/api/auth/login', data));
 // "Nie pamiętam hasła" (838 A), with what the login field holds.
 $('#forgot-password').addEventListener('click', () => openForgotPassword($('#login-identifier').value.trim()));

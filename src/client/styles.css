@@ -2306,23 +2306,44 @@ a.segmented-option {
   height: 18px;
 }
 
+/* Sign in with Apple, by Apple's own measures (native-sign-in.js): the logo's
+   file as tall as the button, the title 43% of its height in the phone's own
+   letters, or as large as fits, with 8% of the width free on its right, as
+   Apple's own button does with its long Polish title on a narrow phone. */
 .apple-button {
-  border-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  padding: 0 8% 0 0;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
   background: #fff;
   color: #000;
-  font-family: -apple-system, system-ui, sans-serif;
+  font: 500 19px/1 -apple-system, system-ui, sans-serif;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.apple-button:active {
-  background: #e6e6e6;
+:lang(pl) .apple-button {
+  font-size: min(19px, calc((92vw - 90px) / 16.2));
 }
 
-/* Apple's own sign, a letter of the iPhone's own letters only. */
+.apple-button:active {
+  opacity: 0.8;
+}
+
 .apple-logo {
-  font-family: -apple-system, system-ui, sans-serif;
-  font-size: 20px;
-  line-height: 1;
+  flex: none;
+  height: 44px;
+  width: 31px;
+}
+
+/* No smaller nor larger than Apple's beside it. */
+.ios-app .google-block .google-button {
+  min-height: 44px;
 }
 
 .google-hint {

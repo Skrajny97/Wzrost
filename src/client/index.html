@@ -61,13 +61,9 @@
 
       <!-- How the return from Google went (app.js). -->
       <p class="form-error" id="google-note" role="alert" hidden></p>
-      <!-- Shown when the server has a Google client (/api/health). Apple's
-           button only in the iPhone app, above Google's (native-sign-in.js). -->
+      <!-- Shown when the server has a Google client (/api/health). In the
+           iPhone app Apple's button comes above it (native-sign-in.js). -->
       <div class="google-block" id="google-block" hidden>
-        <button type="button" class="google-button apple-button" id="apple-button" hidden>
-          <span class="apple-logo" aria-hidden="true">&#xF8FF;</span>
-          <span data-i18n>Zaloguj się przez Apple</span>
-        </button>
         <a class="google-button" href="/api/auth/google/start">
           <img class="google-logo" src="/google-g.svg" alt="" width="20" height="20">
           <span data-i18n>Zaloguj się przez Google</span>
