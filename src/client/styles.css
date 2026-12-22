@@ -23787,7 +23787,9 @@ button.tcard-slot {
 /* „Limitowane” (limited-goods.js) across the top of the tabs while
    something is sold only until some day, in gold: in one frame with them. */
 .shop-limited {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   border-color: rgba(217, 180, 90, 0.75);
 }
 
@@ -23833,6 +23835,36 @@ button.tcard-slot {
 .shop-until--owned {
   border-color: var(--bark-line);
   color: var(--text-muted);
+}
+
+/* A lowered price (limited-goods.js): the full one crossed out before it,
+   by how much after it, and the lowest of the thirty days before. */
+.price-was {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.price-cut {
+  border-color: rgba(217, 180, 90, 0.6);
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.price-lowest {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.winter-sale-cut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
 }
 
 /* An expansion's picture: its icon three times its size on the trail's
@@ -24067,6 +24099,7 @@ button.tcard-slot {
 
 .shop-price {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   margin: 0;

@@ -10,15 +10,17 @@
 //     camp; 1049 A);
 //   - the winter set of Szczodre Gody: the days and the prices of the
 //     calendar's sale (data/winter.json, calendar.sale).
+// A discount of the day (data/cosmetics.json, discounts) lowers the price.
 // The days are the Polish ones, from midnight, as the daily quests' and the
 // calendar's (questPeriod in quests.js); a good's last day is whole.
 
 import { COSMETIC_KINDS } from './cosmetics.js';
+import { discountOn } from './discounts.js';
 import { questPeriod, zoneMidnight } from './quests.js';
 import { winterCampPeriod, winterSale, winterToday } from './winter.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, price: number, endsAt: number }} LimitedGood A cosmetic on sale now, its price in Punkty Systemu and the midnight it leaves the sale at. */
+/** @typedef {{ id: string, price: number, endsAt: number, was?: number, percent?: number, lowest?: number }} LimitedGood A cosmetic on sale now, its price in Punkty Systemu and the midnight it leaves the sale at; with a discount (discounts.js) the full price, by how many percent it is lowered and the lowest of the thirty days before. */
 
 const DAY = 86400000;
 
@@ -83,5 +85,5 @@ export function limitedGoods(now, content, test = false, trial = []) {
       return sale ? [{ id: item.id, kind: COSMETIC_KINDS.indexOf(item.kind), ...sale }] : [];
     })
     .sort((/** @type {any} */ a, /** @type {any} */ b) => a.last - b.last || a.kind - b.kind)
-    .map((/** @type {{ id: string, price: number, last: number }} */ { id, price, last }) => ({ id, price, endsAt: zoneMidnight(now, content.quests.timeZone, last - today + 1) }));
+    .map((/** @type {{ id: string, price: number, last: number }} */ { id, price, last }) => ({ id, price, endsAt: zoneMidnight(now, content.quests.timeZone, last - today + 1), ...discountOn(id, price, key, content) }));
 }

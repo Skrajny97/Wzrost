@@ -158,6 +158,38 @@ test('bought from the tab for the sale’s price, after the game’s question', 
   assert.deepEqual(page.sent, [{ method: 'POST', path: '/api/cosmetics/buy', body: { id: 'frame-szron' } }]);
 });
 
+// The author, 22.12.2026: „poza kategorią Limitowane zrobić jeszcze
+// kategorię "Przecenione"”.
+test('„Przecenione” beside „Limitowane” while something is cheaper: the full price crossed out, by how much, and the lowest of the thirty days before', async () => {
+  const eve = december(24);
+  const screen = await shop(eve, hero(eve, { owned: ['bg-szczodre'] }));
+  assert.deepEqual(tabsOf(screen).slice(0, 3).map(textOf), ['Limitowane', 'Przecenione', 'Ramki']);
+  assert.deepEqual(lit(screen), ['Limitowane']);
+  tabsOf(screen)[1].click();
+  assert.equal(address, '#/sklep/przecenione');
+  assert.deepEqual(lit(screen), ['Przecenione']);
+  // The greatest discount first, without what the character has.
+  assert.deepEqual(cards(screen), [
+    ['Szron', 'Do 24 grudnia, ostatni dzień', 'Kup (150 PS)'],
+    ['Śnieżyca', 'Do 24 grudnia, ostatni dzień', 'Kup (250 PS)'],
+    ['Renifer', 'Do 31 grudnia', 'Kup (800 PS)'],
+    ['Zbroja Szczodrych Godów', 'Do 31 grudnia', 'Kup (640 PS)'],
+  ]);
+  const card = named(screen, 'shop-item')[0];
+  assert.match(textOf(named(card, 'shop-price')[0]), /Cena przed obniżką: ?300 ?150 PS ?−50%/);
+  assert.equal(textOf(named(card, 'price-lowest')[0]), 'Najniższa cena z 30 dni przed obniżką: 300 PS');
+  // The same price in the item's own tab, and none of it before the day.
+  assert.deepEqual(cards(await shop(eve, hero(eve), 'ramki')).find(([name]) => name === 'Szron')?.[2], 'Kup (150 PS)');
+  const day = december(23);
+  const before = await shop(day, hero(day), 'przecenione');
+  assert.equal(tabsOf(before).some((tab) => textOf(tab) === 'Przecenione'), false);
+  assert.deepEqual(lit(before), ['Limitowane']);
+  assert.equal(named(before, 'price-was').length + named(before, 'price-lowest').length, 0);
+  // All of it bought: no tab.
+  const all = ['frame-szron', 'bg-szczodre', 'aura-sniezyca', 'reindeer', 'winter-warrior'];
+  assert.equal(tabsOf(await shop(eve, hero(eve, { owned: all }))).some((tab) => textOf(tab) === 'Przecenione'), false);
+});
+
 test('nothing limited: no tab, the shop opens on Ramki, and what is over is gone, but for its owner', async () => {
   const january = Date.UTC(2027, 0, 5, 12);
   const screen = await shop(january, hero(january, { owned: ['frame-szron'] }), 'limitowane');

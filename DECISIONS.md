@@ -3627,6 +3627,19 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Sklep Systemu: obniżki na Święta i zakładka „Przecenione” (22.12.2026)
+
+Autor: „Trzeba też zrobić jakieś rabaty.”, „myślę o przecenieniu tych limitowanych rzeczy, które są do 24 grudnia właśnie w dzień 24 grudnia na przykład o 50%, a do tego od 24 grudnia do 31 grudnia reszta (czyli renifer i reszta limitek) o 20%” i „w kwestii rabatów oczywiście warto wtedy poza kategorią Limitowane zrobić jeszcze kategorię "Przecenione"”.
+
+1. **24 grudnia o 50% taniej:** Szron 150, Szczodre Gody 75 i Śnieżyca 250 Punktów Systemu, w sklepie i w oknie kalendarza. Od 25 grudnia nie ma ich już w sprzedaży, jak dotąd.
+2. **Od 24 do 31 grudnia o 20% taniej:** Renifer 800 i zimowe stroje po 640.
+3. **Rzeczy z Nocy Sylwestrowej bez obniżki.** Wchodzą do sklepu 31 grudnia, więc nie mają ceny, od której można by je przecenić.
+4. **„Przecenione”** stoi obok „Limitowanych” na górze sklepu i pokazuje tylko to, co jest tańsze i czego postać jeszcze nie ma, od największej obniżki. Gdy nic takiego nie ma, zakładki nie widać.
+5. **Przy cenie** jest cena przekreślona, procent i najniższa cena z 30 dni przed obniżką, jak każe ustawa o informowaniu o cenach (art. 4 ust. 2).
+6. **Dane, nie kod:** `discounts` w `data/cosmetics.json` ma procent, pierwszy i ostatni dzień i listę rzeczy (`src/engine/discounts.js`). Dwie obniżki się nie dodają, liczy się większa.
+7. **Brakujący szczegół:** kto kupił coś przed obniżką, nie dostaje różnicy. Autor o tym nie pisał.
+8. **Następny krok, jeszcze nie w grze: piątki.** „w piątki robić rabaty ogólne na rzeczy w sklepie systemu, które najrzadziej schodzą - 5 takich itemów, każdy z innej kategorii. Rabat też 20%”.
+
 ## Zaklinaczka: „Warto zakląć” według tego, co statystyka naprawdę daje (zgłoszenie gracza, 22.12.2026)
 
 1. **Zgłoszenie:** Zręczność dawała Klerykowi 3000 Mocy, a Zaklinaczka radziła ją wymienić. Podpowiedź (319 A) patrzyła tylko na to, w co klasa wkłada punkty, a żaden Kleryk nie wkłada ich w Zręczność.

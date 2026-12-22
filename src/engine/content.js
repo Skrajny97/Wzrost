@@ -350,6 +350,8 @@ export function buildContent(raw) {
     // Its Rozszerzenia (1633 A, 1634 A): the Większy Plecak and the Większa
     // Skrzynia Konta, their prices, places and words (spaceBlock).
     cosmeticSpace: raw.cosmetics?.space ?? null,
+    // The shop's discounts by their days (discounts.js).
+    cosmeticDiscounts: raw.cosmetics?.discounts ?? [],
     // How many pets go along on an exploration (petsBlock).
     petsOnTrip: raw.cosmetics?.petsOnTrip ?? 1,
     residentsById: byId(raw.settlement?.residents ?? []),
