@@ -840,6 +840,18 @@ export const SPRITES = {
     height: 96,
     ids: ['system-grove', 'system-workshop', 'system-workbench', 'system-mine', 'system-lapidary', 'system-pond', 'system-field', 'system-kitchen', 'system-spring', 'tower-solo', 'tower-party', 'guild-keep', 'casino-hall', 'trial-hall', 'wanted-board', 'portal-gold', 'portal-wood', 'portal-stone', 'portal-ore', 'portal-materials', 'portal-parts', 'arena'],
   },
+  // The Komora Czasu's chamber in the Pustelnik's hut (#548, 3021), and
+  // the middle of each of its three niches, where the slots stand.
+  hermit: {
+    width: 168,
+    height: 96,
+    ids: ['chamber-room'],
+    niches: [
+      [44.5, 60],
+      [81.5, 60],
+      [117.5, 60],
+    ],
+  },
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
   // do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”,
@@ -885,6 +897,14 @@ export const SPRITES = {
       // the Osada and the Teren Bractw.
       'world-settlement',
       'world-brotherhoods',
+      // The Pustelnik's hut (#548, hermit.js): its two spaces and the four
+      // squares behind them.
+      'hermit-growth',
+      'hermit-time',
+      'hermit-scroll',
+      'hermit-evolution',
+      'hermit-time-points',
+      'hermit-chamber',
     ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;
@@ -1483,6 +1503,8 @@ export const guildHelpArt = (size = 32) => iconArt('guild-help', size, 'hands');
 export const placeArt = (placeId) => (available.places.has(placeId) ? `/art/places/${placeId}.png` : null);
 // A square door's scene (squares above), or null while it has none.
 export const squareArt = (id) => (available.squares.has(id) ? `/art/squares/${id}.png` : null);
+// The Pustelnik's pictures (hermit above), or null while it has none.
+export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.png` : null);
 // The pictures of the Labirynt Systemu and the Rdzeń (art/labyrinth/, 850–866,
 // accepted in 868 and 869): its rooms (room-<type>), its Artefakty
 // (artifact-<element>), the Odłamki (shards) and the Rdzeń itself (core). A

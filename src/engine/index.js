@@ -85,6 +85,7 @@ export * from './stable.js';
 export * from './casino.js';
 export * from './bandit.js';
 export * from './tannery.js';
+export * from './time-chamber.js';
 export * from './resident-gifts.js';
 export * from './resident-relation.js';
 export * from './names.js';

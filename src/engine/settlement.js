@@ -26,6 +26,7 @@ import { knownHerbs, professionOpen, professionState } from './professions.js';
 import { laterPeriod, questPeriod, samePeriod } from './quests.js';
 import { createRng } from './rng.js';
 import { exploringHourGold } from './pvp-arena.js';
+import { timePointPrice } from './time-chamber.js';
 import { partPrice, shopBuilding } from './shop.js';
 import { countedForm, decimalText, say, word } from './text.js';
 import { areaUnlocked } from './unlocks.js';
@@ -1165,8 +1166,10 @@ export const statResetCost = (level, content) =>
   level >= content.settlement.hermit.statsFromLevel ? level * content.settlement.hermit.statsGoldPerLevel : null;
 
 // The Pustelnik's Punkty Czasu for gold (the author, 10.11.2026: "do 30
-// dziennie, 3000 złota za sztukę"): timePoints.gold gold apiece, at most
-// timePoints.daily a narrator's day. `bought` is what the Osada keeps of
+// dziennie, 3000 złota za sztukę"): at most timePoints.daily a narrator's
+// day, since #548 at a price that grows with the character's `level`
+// (timePointPrice in time-chamber.js; the author, 21.12.2026: „skalowane do
+// poziomu sensownie, 30 sztuk dalej”). `bought` is what the Osada keeps of
 // the buys ({ day, count }: the day of the last one and how many fell on
 // it); the answer has the price, the limit, what is left of it today and
 // the record after `count` more. A record of a day later than `now`'s (a
@@ -1177,9 +1180,11 @@ export const statResetCost = (level, content) =>
  * @param {Record<string, any> | null | undefined} bought
  * @param {number} now
  * @param {Content} content
+ * @param {number} level
  */
-export function timePointsOffer(bought, now, content) {
-  const { gold, daily } = content.settlement.hermit.timePoints;
+export function timePointsOffer(bought, now, content, level) {
+  const { daily } = content.settlement.hermit.timePoints;
+  const gold = timePointPrice(level, content);
   const day = questPeriod('daily', now, content).key;
   const ahead = typeof bought?.day === 'string' && bought.day > day;
   const today = ahead ? daily : bought?.day === day ? bought.count : 0;

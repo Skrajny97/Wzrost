@@ -362,7 +362,10 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['fights', 'teams', 'cards', 'table'].map((id) => `arena-${id}`),
       // The Świat's two squares with the Bractwa module (#366, 1797).
       ...(data('settlement').brotherhoodsModule?.glade ? ['world-settlement', 'world-brotherhoods'] : []),
+      // The Pustelnik's two spaces and their four services (hermit.js, #548).
+      ...['growth', 'time', 'scroll', 'evolution', 'time-points', 'chamber'].map((id) => `hermit-${id}`),
     ],
+    hermit: ['chamber-room'],
   };
   // The riders drawn in the large box (walk.rider.large in
   // data/animations.json: a cloak or a bow reaching out) are of its size.

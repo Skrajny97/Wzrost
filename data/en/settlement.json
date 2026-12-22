@@ -536,7 +536,16 @@
     ]
   },
   "hermit": {
-    "scroll": { "name": "Scroll of Oblivion", "description": "A System scroll. In the Stats it resets the stat points spent, to spend them anew." }
+    "scroll": { "name": "Scroll of Oblivion", "description": "A System scroll. In the Stats it resets the stat points spent, to spend them anew." },
+    "spaces": {
+      "growth": { "name": "Space of Growth", "description": "Start part of your growth anew: buy a Scroll of Oblivion or change your evolution." },
+      "time": { "name": "Space of Time", "description": "Buy Time Points, or leave an item in the Time Chamber so that time takes its account binding off." },
+      "scroll": { "name": "Scroll of Oblivion", "description": "With the scroll you reset the stat points you spent, in the Stats, whenever you like. The Hermit sells you another once you use this one." },
+      "evolution": { "name": "Change of evolution", "description": "Change your evolution to another of your class. You start the new evolution's skills from zero, and the points from your current ones come back to spend." },
+      "path": { "name": "Change of path", "description": "Your class skills come back as Skill Points, and you choose your paths anew." },
+      "points": { "name": "Time Points", "description": "Each Time Point cuts an exploration, a job, a build or a wait in the Time Chamber short by a minute. The price grows with your level." },
+      "chamber": { "name": "Time Chamber", "description": "Put an item bound to your account in here. The passing of time takes your mark off it, and the item comes back to your bag unbound. The rarer the item, the longer it takes." }
+    }
   },
   "ascension": {
     "texts": {
