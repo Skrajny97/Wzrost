@@ -758,6 +758,14 @@
             "Fortune Teller",
             "Fortune Teller"
           ]
+        },
+        "newyear-sky": {
+          "name": "Two Years in One Sky",
+          "goal": "Light a firework on New Year's Eve and on New Year's Day.",
+          "title": [
+            "Master of Fireworks",
+            "Master of Fireworks"
+          ]
         }
       }
     }

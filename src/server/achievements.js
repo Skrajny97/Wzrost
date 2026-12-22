@@ -27,6 +27,7 @@ import { characterChanged } from './atomic.js';
 import { characterView, earlyAreaOf, loadPlayer, requirePlayer } from './characters.js';
 import { content, contentIn } from './content.js';
 import { ApiError, json, readJson } from './http.js';
+import { comingEvents } from './newyear.js';
 import { requirePlayable } from './sessions.js';
 
 const WEEK = 7 * 24 * 3600000;
@@ -142,7 +143,7 @@ export async function factsOf(db, row, now) {
 // the moment: before 3.12.2026 those given at a look at the window.
 const claimedOf = (row) => JSON.parse(row.achievements ?? '{}');
 
-const viewOf = (row, facts, claimed) => achievementsView(facts, claimed, row.title ?? null, row.appearance, content());
+const viewOf = (row, facts, claimed, now) => achievementsView(facts, claimed, row.title ?? null, row.appearance, content(), comingEvents(now));
 
 // How many achievements a character (its row) reached whose rewards wait to
 // be claimed: the yellow dot on Postać and on its "Osiągnięcia" (GET
@@ -153,7 +154,7 @@ export const achievementsWaiting = async (db, row, now) => waitingAchievements(a
 // `achievementsWaiting` for the dot.
 export async function getAchievements(context) {
   const { player } = await requirePlayer(context);
-  const view = viewOf(player.row, await factsOf(context.env.DB, player.row, context.now), claimedOf(player.row));
+  const view = viewOf(player.row, await factsOf(context.env.DB, player.row, context.now), claimedOf(player.row), context.now);
   return json({ achievements: view, achievementsWaiting: view.waiting });
 }
 
@@ -192,7 +193,7 @@ async function claimRewards(context, session, player, pick) {
     .run();
   if (meta.changes !== 1) throw characterChanged();
   const loaded = await loadPlayer(db, session.userId);
-  const view = viewOf(loaded.row, facts, after);
+  const view = viewOf(loaded.row, facts, after, context.now);
   return json({
     achievements: view,
     claimed: list.map((one) => ({ id: one.id, name: one.name, title: titleOf(one, row.appearance), reward: one.reward })),
@@ -238,7 +239,7 @@ export async function wearTitle(context) {
   if (id !== null && (typeof id !== 'string' || !claimed[id] || !achievementOf(id, content()))) throw new ApiError(400, 'invalid_title', 'Tego tytułu jeszcze nie masz.');
   await db.prepare('UPDATE characters SET title = ?, version = version + 1 WHERE id = ?').bind(id, player.row.id).run();
   const loaded = await loadPlayer(db, session.userId);
-  const view = viewOf(loaded.row, await factsOf(db, loaded.row, context.now), claimed);
+  const view = viewOf(loaded.row, await factsOf(db, loaded.row, context.now), claimed, context.now);
   return json({ achievements: view, achievementsWaiting: view.waiting });
 }
 

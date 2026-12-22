@@ -563,7 +563,7 @@ export async function enterTower(context) {
     // floor of a level at most so many below the character's
     // (guild-trials.js; the author: 488 A).
     ...trialProgress(db, row.id, { kills: huntKills(hunt, content()), towerWins: won && floor >= trialTowerFloor(row.level, content()) ? 1 : 0 }, now),
-    ...(storedSold.length > 0 ? [db.prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${storedSold.map(() => '?').join(', ')})`).bind(row.id, ...storedSold.map((item) => item.id))] : []),
+    ...(storedSold.length > 0 ? [db.prepare('DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))').bind(row.id, JSON.stringify(storedSold.map((item) => item.id)))] : []),
     // The champion's Artefakt into the Skrytka Rdzenia (core.js).
     ...(artifact ? [db.prepare('INSERT INTO core_artifacts (character_id, data, created_at) VALUES (?, ?, ?)').bind(row.id, artifactData(artifact), now)] : []),
     // The win's items last: the database may give a new item the id of an

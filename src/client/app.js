@@ -23,6 +23,7 @@ import { forgetCharacter } from './character-order.js';
 import { mountStreakTab, offerStreak } from './daily-streak.js';
 import { mountWinterTab, offerWinter } from './winter-calendar.js';
 import { mountWigiliaTab, offerWigilia } from './wigilia.js';
+import { mountNewYearTab, offerNewYear } from './newyear.js';
 import { mountGuildHelpBubble } from './guild-help.js';
 // The computer's keys 1–6 for the main tabs (477 A, 508 A).
 import './keys.js';
@@ -71,6 +72,7 @@ import { offerDuel } from './card-duel.js';
 import { musicOn, musicVolume, prefetchMusic, setMusicConfig, setMusicOn, setMusicPlace, setMusicVolume, setMusicWinterCheck, startMusic } from './music.js';
 import { resetCamera } from './camera.js';
 import { applyMotion } from './motion.js';
+import { compactOffered, EXPLORE_VIEWS, exploreView, setExploreView } from './explore-compact.js';
 import { setSnow } from './snowfall.js';
 import { ZOOM_MAX, ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
@@ -89,7 +91,7 @@ import { offerSaving } from './saving-offer.js';
 import { watchSmoothness } from './smoothness.js';
 import { smoothFacts, smoothLine } from './smoothness-words.js';
 import { socialRows } from './social.js';
-import { closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
+import { afterSheet, closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
 const views = {
   loading: $('#view-loading'),
@@ -489,6 +491,8 @@ function openGame() {
   mountWinterTab($('#view-game'));
   // Mikołaj's gift under it, while it waits on Christmas Eve (wigilia.js).
   mountWigiliaTab($('#view-game'));
+  // The sky of wishes on New Year's Eve and New Year's Day (newyear.js).
+  mountNewYearTab($('#view-game'));
   // The help's bubble under them, while someone in the guild waits for the
   // character's help (guild-help.js, #364).
   mountGuildHelpBubble($('#view-game'));
@@ -534,6 +538,8 @@ function openGame() {
     offerWinter();
     // Mikołaj's gift after it, on Christmas Eve (wigilia.js).
     offerWigilia();
+    // The sky of wishes on New Year's Eve and New Year's Day (newyear.js).
+    offerNewYear();
     // The Punkty Systemu for a Discord account linked before they came
     // into the game, given at this visit, said once; then the link from the
     // game's bot on Discord, once (discord.js).
@@ -915,6 +921,41 @@ function layoutRow() {
   );
 }
 
+// "Widok eksploracji" (explore-compact.js), for the character in play. The
+// Eksploracja and its report under the settings are drawn anew once these
+// close.
+function exploreViewRow() {
+  const names = { basic: t('Podstawowy'), alternative: t('Alternatywny') };
+  const shown = exploreView();
+  let waits = false;
+  const buttons = EXPLORE_VIEWS.map((choice) =>
+    h('button', {
+      type: 'button',
+      class: 'segmented-option',
+      text: names[choice],
+      onClick: () => {
+        setExploreView(choice);
+        show();
+        if (waits || ![mountCombat, mountReport].includes(current?.route.mount)) return;
+        waits = true;
+        const under = current;
+        afterSheet(() => {
+          if (current === under && exploreView() !== shown) route();
+        });
+      },
+    }),
+  );
+  const show = () => buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(EXPLORE_VIEWS[index] === exploreView())));
+  show();
+  return h(
+    'div',
+    { class: 'status-row status-row--hinted status-row--motion' },
+    h('dt', { id: 'explore-view-label', text: t('Widok eksploracji') }),
+    h('dd', {}, h('div', { class: 'segmented', role: 'group', 'aria-labelledby': 'explore-view-label', 'aria-describedby': 'explore-view-hint' }, buttons)),
+    h('dd', { class: 'status-hint', id: 'explore-view-hint', text: t('Podstawowy mieści się na jednym ekranie. Alternatywny pokazuje wszystko od razu, jedno pod drugim.') }),
+  );
+}
+
 function zoomRow() {
   const output = h('output', { class: 'zoom-value', 'aria-live': 'polite' });
   const step = (direction) => {
@@ -1249,6 +1290,7 @@ function openSettings() {
         h('dd', {}, motionSwitch('motion-label')),
         h('dd', { class: 'status-hint', id: 'motion-label-hint', text: t('Oszczędne wyłączają padający śnieg oraz iskry i ślady innych z Twojej drużyny na wyprawie.') }),
       ),
+      state.character && compactOffered() && exploreViewRow(),
       chatBubbleRow(),
       pushRow(),
       tradeRows(),
@@ -1448,6 +1490,7 @@ async function openTutorialTests() {
       row(t('Skrzynia Konta'), t('Przy wejściu do Skrzyni Konta w obozie.'), repeatAccountChestTour, told),
       row(t('Porażka'), t('Przy pierwszym raporcie z wyprawy zakończonej porażką.'), repeatFaintTour, told),
       row(t('Szczodre Gody'), t('W grudniu: powitanie i zimowe zadania, pierwsze zimowe zadanie i ostatnie okienko kalendarza.'), repeatWinterTour, told),
+      state.content.winter?.newyear && row(t('Sylwester i Nowy Rok'), t('31 grudnia przed oknem Nieba życzeń i po północy.'), repeatNewYearTour, told),
     ),
   );
 }
@@ -1908,6 +1951,24 @@ async function repeatWinterTour() {
   try {
     await call('POST', '/api/test/winter-tour');
     forgetPart('winter');
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+// Test mode: the narrator's lines of New Year's Eve and New Year's Day from
+// the start (testing.js).
+async function repeatNewYearTour() {
+  const sure = await confirmAction({
+    title: t('Sylwester i Nowy Rok od nowa?'),
+    text: t('Narrator powie o fajerwerkach przy następnym wejściu do gry w dniach Nieba życzeń.'),
+    confirmLabel: t('Od nowa'),
+  });
+  if (!sure) return;
+  closeSheet();
+  try {
+    await call('POST', '/api/test/newyear-tour');
+    forgetPart('newyear');
   } catch (error) {
     toast(error.message);
   }

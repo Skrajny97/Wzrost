@@ -68,6 +68,19 @@
       "effect": { "kind": "frost", "points": [[24, 18], [97, 16], [24, 136], [92, 133]] }
     },
     {
+      "id": "frame-newyear",
+      "switch": "newyear",
+      "kind": "frame",
+      "name": "Wybiła północ",
+      "description": "Granatowa emalia w srebrze, złote fajerwerki w rogach, a na górze zegar, na którym właśnie wybija północ. Co kilka sekund po ramce przebiega blask, a fajerwerki się skrzą. W sprzedaży tylko 31 grudnia i 1 stycznia.",
+      "price": 300,
+      "art": "frame-newyear",
+      "window": [26, 30, 93, 132],
+      "nameColor": "#ffdf8a",
+      "effect": { "kind": "shine", "points": [[14, 13], [104, 12], [14, 147], [103, 145], [59, 20]] },
+      "sale": { "from": "2026-12-31", "until": "2027-01-01" }
+    },
+    {
       "id": "frame-guild-banner",
       "kind": "frame",
       "name": "Ramka Sztandaru",
@@ -141,6 +154,15 @@
       "description": "Ciepła izba w Wigilię: ogień w kominku, skarpety na prezenty i choinka. Tylko z prezentu od Mikołaja.",
       "event": "wigilia",
       "art": "bg-izba"
+    },
+    {
+      "id": "bg-newyear",
+      "switch": "newyear",
+      "kind": "background",
+      "name": "Noc fajerwerków",
+      "description": "Zaśnieżona wieś o północy, a nad nią złote, czerwone i srebrne fajerwerki. Tylko za fajerwerk odpalony w Sylwestra albo w Nowy Rok.",
+      "event": "newyear",
+      "art": "bg-newyear"
     },
     {
       "id": "sabertooth",
@@ -222,6 +244,16 @@
       "description": "Postać lśni czystą bielą, a wokół niej rozbłyskują i gasną gwiazdki.",
       "price": 500,
       "aura": { "glow": "#fff4d6", "spark": "#ffffff", "sparks": "twinkle" }
+    },
+    {
+      "id": "aura-newyear",
+      "switch": "newyear",
+      "kind": "aura",
+      "name": "Złote Iskry",
+      "description": "Postać lśni ciepłym złotem, a wokół niej strzelają iskry jak z zimnych ogni. W sprzedaży tylko 31 grudnia i 1 stycznia.",
+      "price": 500,
+      "aura": { "glow": "#f2b93c", "spark": "#fff0b8", "sparks": "sparkler" },
+      "sale": { "from": "2026-12-31", "until": "2027-01-01" }
     },
     {
       "id": "aura-sniezyca",
@@ -527,6 +559,16 @@
       "classId": "shadow",
       "look": "skin-winter-shadow",
       "season": "winter"
+    },
+    {
+      "id": "newyear-night",
+      "switch": "newyear",
+      "kind": "outfit",
+      "name": "Strój Nocy Sylwestrowej",
+      "description": "Granatowy aksamit w złotych iskrach, futrzany kołpak, złota maska i zimne ognie w dłoni. Dla każdej klasy: na portrecie, w marszu i w siodle, przy każdej ewolucji. W sprzedaży tylko 31 grudnia i 1 stycznia.",
+      "price": 800,
+      "look": "skin-newyear",
+      "sale": { "from": "2026-12-31", "until": "2027-01-01" }
     },
     {
       "id": "camp-style-future",

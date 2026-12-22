@@ -19,8 +19,37 @@ import { t } from './i18n.js';
 import { state } from './state.js';
 import { afterSheet, howItWorks, openSheet } from './ui.js';
 
-// Whether the deployment has them on.
-export const compactPages = () => Boolean(state.content?.exploreCompact);
+// "Widok eksploracji" in the Ustawienia (the author, 22.12.2026: „pozwól
+// przełączać widok eksploracji z nowego na stary, nazwij je "podstawowy" i
+// "alternatywny" w ustawieniach”): the condensed screens, or the long ones of
+// before 0.8.46. Kept on the device, as "Animacje" is.
+const VIEW_KEY = 'insight.explore-view';
+export const EXPLORE_VIEWS = ['basic', 'alternative'];
+let view = readView();
+
+function readView() {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'alternative' ? 'alternative' : 'basic';
+  } catch {
+    return 'basic';
+  }
+}
+
+export const exploreView = () => view;
+
+export function setExploreView(choice) {
+  view = choice === 'alternative' ? 'alternative' : 'basic';
+  try {
+    localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // Without storage the choice lasts until the page is closed.
+  }
+}
+
+// Whether the deployment has them, and so the choice.
+export const compactOffered = () => Boolean(state.content?.exploreCompact);
+// Whether the player sees them.
+export const compactPages = () => compactOffered() && view === 'basic';
 
 // The pictures of the squares, from those the game already has.
 const ART = {

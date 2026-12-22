@@ -32,7 +32,7 @@ export const limitedGood = (id) => goodsNow().find((good) => good.id === id) ?? 
 // winter set in its days), and after it where the character has it, to wear
 // it and take it off.
 export function inShop(item, character) {
-  if (item.kind === 'outfit' && item.classId !== character.classId) return false;
+  if (item.kind === 'outfit' && item.classId && item.classId !== character.classId) return false;
   if (character.cosmetics.owned.includes(item.id)) return true;
   return item.event || item.season || item.sale ? limitedGood(item.id) !== null : true;
 }

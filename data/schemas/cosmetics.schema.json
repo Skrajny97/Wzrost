@@ -99,7 +99,7 @@
             }
           },
           "aura": {
-            "description": "Światło aury: kolor poświaty (glow), kolor drobinek (spark) i ich ruch (sparks: drift krąży, rise leci w górę, fall prószy w dół, leaves opada liśćmi na boki, flare strzela w górę przy bijącej poświacie, orbit okrąża postać, twinkle rozbłyskuje gwiazdkami w miejscu).",
+            "description": "Światło aury: kolor poświaty (glow), kolor drobinek (spark) i ich ruch (sparks: drift krąży, rise leci w górę, fall prószy w dół, leaves opada liśćmi na boki, flare strzela w górę przy bijącej poświacie, orbit okrąża postać, twinkle rozbłyskuje gwiazdkami w miejscu, sparkler strzela na boki jak zimne ognie).",
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -124,7 +124,8 @@
                   "leaves",
                   "flare",
                   "orbit",
-                  "twinkle"
+                  "twinkle",
+                  "sparkler"
                 ]
               }
             }
@@ -259,7 +260,7 @@
             }
           },
           "classId": {
-            "description": "Skórka: klasa startowa, dla której jest.",
+            "description": "Skórka: klasa startowa, dla której jest; bez niej skórka jest dla każdej klasy.",
             "type": "string",
             "pattern": "^[a-z0-9-]+$"
           },
@@ -269,12 +270,19 @@
             "pattern": "^[a-z0-9-]+$"
           },
           "event": {
-            "description": "Przedmiot tylko z wydarzenia, bez ceny w sklepie: winter (kalendarz Szczodrych Godów, data/winter.json, z ceną i dniami sprzedaży w calendar.sale), andrzejki (wróżby w oba wieczory Andrzejek, winter.json: andrzejki), guild (Kram Gildii za Znaki Gildii, data/guilds.json: stall; 1202 A), wigilia (prezent od Mikołaja w Wigilię, winter.json: wigilia).",
+            "description": "Przedmiot tylko z wydarzenia, bez ceny w sklepie: winter (kalendarz Szczodrych Godów, data/winter.json, z ceną i dniami sprzedaży w calendar.sale), andrzejki (wróżby w oba wieczory Andrzejek, winter.json: andrzejki), guild (Kram Gildii za Znaki Gildii, data/guilds.json: stall; 1202 A), wigilia (prezent od Mikołaja w Wigilię, winter.json: wigilia), newyear (fajerwerk w Niebie życzeń w Sylwestra albo w Nowy Rok, winter.json: newyear).",
             "enum": [
               "winter",
               "andrzejki",
               "guild",
-              "wigilia"
+              "wigilia",
+              "newyear"
+            ]
+          },
+          "switch": {
+            "description": "Przedmiot wydarzenia, które ma swój przełącznik na serwerze: newyear to NEWYEAR (Niebo życzeń, src/server/features.js). Dopóki przełącznik jest wyłączony, przedmiotu nie ma w sklepie, w danych strony ani w sprzedaży, także w jego dniach (sale).",
+            "enum": [
+              "newyear"
             ]
           },
           "season": {

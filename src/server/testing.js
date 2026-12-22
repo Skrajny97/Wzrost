@@ -263,6 +263,7 @@ export const repeatHardHuntTour = (context) => repeatChapter(context, 'hard-hunt
 export const repeatAccountChestTour = (context) => repeatChapter(context, 'account-chest');
 export const repeatFaintTour = (context) => repeatChapter(context, 'faint');
 export const repeatWinterTour = (context) => repeatChapter(context, 'winter');
+export const repeatNewYearTour = (context) => repeatChapter(context, 'newyear');
 
 // A chapter's lines unread again, with `reset` (SQL assignments) done too.
 async function repeatChapter(context, chapterId, reset = '') {

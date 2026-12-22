@@ -3731,6 +3731,14 @@ Autor (ze zrzutem pustego okienka): „Pole Łupów jest wadliwe i się nie wyś
 3. **Ogłoszenie na tablicy Gildii** ma do 5000 widocznych znaków (`rules.noticeMaxLength` w `data/chat.json`) i zachowuje linijki oraz odstępy: najwyżej 2 puste linijki i 8 odstępów z rzędu. Czat zostaje przy 500 znakach w jednej linijce.
 4. **Długie ogłoszenie** (ponad 600 znaków albo 12 linijek) pokazuje początek i „Pokaż całość”.
 
+## Widok eksploracji do wyboru (0.8.51, 22.12.2026)
+
+Gracz: „Można zrobić jakiś tryb alternatywny dla eksploracji? Poprzedni widok dużo bardziej do mnie przemawiał”. Autor: „pozwól przełączać widok eksploracji z nowego na stary nazwij je "podstawowy" i "alternatywny" w ustawieniach”.
+
+1. **Ustawienia, „Widok eksploracji”:** Podstawowy to ekrany z 0.8.46, a Alternatywny to długie ekrany sprzed tej wersji. Wybór dotyczy Eksploracji i raportu z niej, zostaje na urządzeniu jak „Animacje”, a ekran pod Ustawieniami rysuje się od nowa po ich zamknięciu.
+2. **Każdy zaczyna od podstawowego.** Oba układy mają te same znaki, na które pokazuje narrator, więc samouczki działają w obu.
+3. **Nowe części Eksploracji** trzeba od teraz dodawać do obu układów.
+
 ## Eksploracja na jednym ekranie (3096–3098, 0.8.46, 22.12.2026)
 
 Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, ale powinny być skondensowane jakimiś kafelkami/przyciskami i rozwijane dopiero po kliknięciu, bo tak jak teraz jest to wszystko się mieni w oczach” (22.12.2026). Z dwóch wariantów autor wybrał A dla miejsca (3096) i A dla wyprawy w toku (3097), a listę krain, krainę i raport przyjął w całości (3098). Wariant B (wszystko w obrazie, mapa walk zamiast idących) nie wszedł i nie ma go w kodzie.
@@ -3757,6 +3765,25 @@ Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, 
 2. **Pasy bez nowych rysunków.** Powstały tak jak osiem dotychczasowych: przyjęty obraz krainy i jego lustrzane odbicie obok siebie (384 × 96), więc pas zapętla się bez szwu. Porównanie piksel po pikselu potwierdza, że tak samo zrobione są dotychczasowe. PixelLab nie był potrzebny.
 3. **Na przyszłość.** `python3 -I tools/land-strips.py . --write` robi brakujące pasy, a sprawdzanie danych (`tools/validate-data.mjs`) nie przejdzie, gdy kraina nie ma pasa.
 4. **Pliki:** `src/client/art/scenes/lands/` (12 nowych), `data/animations.json`, `tools/land-strips.py`, `tools/validate-data.mjs`.
+
+## Niebo życzeń: Sylwester i Nowy Rok (3087–3094, 3105–3111 i 3114, flaga NEWYEAR, 22.12.2026)
+
+Autor (22.12.2026): „zbuduj propozycję eventu na Sylwestra i Nowy Rok (myślę też nad Limitowanymi Skórkami tylko w te dwa dni)”. Odrzucona druga propozycja: „Przepędzić Stary Rok”, olbrzym ze wspólnym paskiem życia.
+
+1. **Kiedy i co (3087 A).** 31 grudnia i 1 stycznia, całe dni czasu polskiego. Raz dziennie gracz wybiera jedno z czterech życzeń, stuka w niebo nad zaśnieżoną Osadą i leci jego fajerwerk. Na tym samym niebie wybuchają fajerwerki innych graczy, z imionami ich postaci. Kolejne stuknięcia puszczają fajerwerki tylko u gracza.
+2. **Teksty autora**, słowo w słowo: przed fajerwerkiem „Wybierz życzenie noworoczne”, po nim „Ogień Twojego życzenia rozbłysnął na niebie”, bez zdania o dalszym stukaniu.
+3. **Życzenie działa dobę:** Bogactwo +10% złota z walk, Siła +10% XP z walk, Szczęście +10% szansy na przedmiot w łupach, Mądrość +10% XP profesji. Dwa takie same życzenia nie dodają się, liczy się późniejsze. Z premią Tygodnia Nowego Roku (28.12–3.01, +5% szansy na przedmiot) Szczęście dodaje się do 15%, tak jak wróżby z Andrzejek z premią tygodnia. Działające życzenie widać pod tygodniem w Walce i w raporcie.
+4. **Nagrody (3088).** Za każdy z dwóch fajerwerków 50 Punktów Systemu i 50 Punktów Czasu, bez złota. Za pierwszy także tło portretu „Noc fajerwerków” (3092, wersja 1). Za oba dni osiągnięcie „Dwa lata na jednym niebie” z tytułem Ogniomistrz albo Ogniomistrzyni i 25 Punktami Czasu, jak za Andrzejki. Każda postać osobno i bez wymaganego poziomu, tak jak prezent w Wigilię: Punkty Systemu, Punkty Czasu i przedmioty wyglądu zostają przy postaci, więc dodatkowe konta niczego nie przeniosą na główne.
+5. **Północ.** Okno odlicza, ostatnie 10 sekund dużymi cyframi, a potem gra pokaz z rokiem z iskier. Pokaz niczego nie daje, a 1 stycznia można go obejrzeć jeszcze raz („Pokaz z północy”), więc kto o północy jest poza grą, niczego nie traci. Pokaz gra sama strona, bez pytania serwera, więc północ go nie obciąża.
+6. **Limitowane (3091, 3093),** tylko 31 grudnia i 1 stycznia: ramka „Wybiła północ” (wersja 2, 300 Punktów Systemu), aura „Złote Iskry” (500) i Strój Nocy Sylwestrowej (800).
+7. **Strój (3089, 3090, 3105, 3106)** jest jeden dla wszystkich klas, dla mężczyzny i kobiety: maska zasłania oczy, więc pasuje do każdej postaci. Przyjęte portrety: mężczyzna 1 i kobieta 1, jeźdźcy: mężczyzna 1 i kobieta 1. Skórka bez `classId` w `data/cosmetics.json` jest dla każdej klasy. Chody przyjęte: kobieta 3107, mężczyzna 3114.
+8. **Narrator (3094, nagrania 3108–3111),** dwie kwestie przyjęte słowo w słowo: przed oknem w Sylwestra i po północy. Nagrania: początek PL 1 i EN 1, północ PL 1 i EN 2. Mają własny rozdział „Sylwester i Nowy Rok” z wierszem w „Testuj samouczki”. Podczas wprowadzenia okno nie otwiera się samo, żeby nie przerywać początku gry.
+9. **Fajerwerki nad Obozem i Osadą.** Po zmroku (18:00–8:00 zegara gry) co kilka sekund jeden wybuch nad planszą. Rysuje je jedno małe płótno, które nie odświeża niczego poza sobą (#556). Przy animacjach oszczędnych i wyłączonych nie ma ich, jak śniegu.
+10. **Dźwięk** robi syntezator gry, bez nowych nagrań: start rakiety, wybuch, cichsze wybuchy innych, odliczanie i dzwon o północy.
+11. **Flaga.** Bez `NEWYEAR` nie ma niczego z tej listy: ani okna, ani osiągnięcia, ani towarów w ich dni (`switch` przy przedmiotach i osiągnięciu). `on` włącza całość w jej dni, a `test` (wersja testowa) gra oba dni w kółko, po pięć minut, z odliczaniem.
+12. **Przed 31 grudnia i po 1 stycznia.** Przed pierwszym dniem (`from` w `data/winter.json`) gra nie pokazuje niczego z wydarzenia, także osiągnięcia ani części w Samouczkach. Po 1 stycznia sprzedaż się kończy, a to, co ktoś kupił albo zdobył (strój, ramka, aura, tło, tytuł), zostaje na zawsze i można to zakładać i zdejmować. Dlatego `NEWYEAR` zostaje po wydarzeniu na `on`: bez niej gra nie zna nazw i wyglądu tych rzeczy.
+13. **Czas polski u każdego.** Dni liczy serwer według czasu polskiego, a odliczanie idzie według zegara serwera, więc zły zegar albo inna strefa w telefonie niczego nie zmienia. Tam, gdzie polska północ wypada o innej godzinie, nad zegarem stoi „Do północy w Polsce”. Strona otwarta od dawna sama pokazuje wydarzenie 31 grudnia, nowy fajerwerk 1 stycznia i chowa je 2 stycznia. Serwer pyta o to tylko raz, w pierwszą północ, rozłożone na 20 sekund.
+14. **Gdzie co jest.** `newyear` w `data/winter.json`, `src/engine/newyear.js`, `src/server/newyear.js` (`GET` i `POST /api/newyear`, `GET /api/newyear/sky`), `src/client/newyear.js` (okno i przycisk przy krawędzi), `src/client/fireworks.js`, `src/client/board-fireworks.js`, migracja 0220 (wspólne niebo), testy w `test/newyear.test.js` i `test/newyear-page.test.js`.
 
 ## Brama Wypraw: tydzień bossów (flaga GUILD_GATE, w grze od 0.8.45, 22.12.2026)
 

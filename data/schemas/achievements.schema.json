@@ -127,6 +127,7 @@
                     "landPlaces",
                     "landReached",
                     "andrzejki",
+                    "newyear",
                     "bannerWarden",
                     "bossHits",
                     "bossFells",
@@ -188,6 +189,12 @@
                   "type": "string",
                   "minLength": 1,
                   "description": "Profesja (id z professions.json) dla professionLevel."
+                },
+                "switch": {
+                  "enum": [
+                    "newyear"
+                  ],
+                  "description": "Osiągnięcie wydarzenia, które ma swój przełącznik na serwerze (newyear: NEWYEAR); dopóki jest wyłączony, nie widać go na liście."
                 },
                 "retired": {
                   "const": true,

@@ -185,6 +185,12 @@ function knock({ from = 240, gain = 0.1, delay = 0 } = {}) {
   noise({ duration: 0.025, gain: gain * 0.25, filter: 'bandpass', from: 900, q: 1.2, delay });
 }
 
+// The crackle of a firework's sparks going out: `count` tiny snaps within
+// about a second from `delay` on.
+function crackle(count, gain, delay) {
+  for (let at = 0; at < count; at += 1) noise({ duration: 0.018 + Math.random() * 0.02, gain: gain * (0.4 + Math.random() * 0.6), filter: 'highpass', from: 2200 + Math.random() * 1800, delay: delay + Math.random() * 0.8 });
+}
+
 // Low, soft sounds: taps are knocks on wood, the System speaks with a bell,
 // blows land with a thud.
 const SOUNDS = {
@@ -250,6 +256,34 @@ const SOUNDS = {
     tone({ type: 'triangle', from: 440, duration: 0.18, gain: 0.05, delay: 0.13, lowpass: 1400 });
   },
   done: () => bell(330, { gain: 0.07, length: 0.9 }),
+  // Fireworks (newyear.js), made here, without recordings: a rocket's hiss
+  // going up, a burst (a deep boom, its echo off the hills and a crackle),
+  // the same far off and soft for the others', the ticks of the last ten
+  // seconds, and midnight, a big bell over a volley.
+  'firework-up': () => {
+    noise({ duration: 0.6, gain: 0.05, filter: 'bandpass', from: 700, to: 2600, q: 5 });
+    tone({ from: 420, to: 980, duration: 0.55, gain: 0.018, attack: 0.05 });
+  },
+  'firework-burst': () => {
+    noise({ duration: 0.34, gain: 0.34, from: 1500, to: 110 });
+    tone({ type: 'triangle', from: 105, to: 38, duration: 0.5, gain: 0.3, lowpass: 600 });
+    noise({ duration: 0.5, gain: 0.07, from: 420, to: 80, delay: 0.24 });
+    crackle(9, 0.06, 0.3);
+  },
+  'firework-far': () => {
+    noise({ duration: 0.4, gain: 0.05, from: 520, to: 80 });
+    tone({ type: 'triangle', from: 84, to: 40, duration: 0.42, gain: 0.05, lowpass: 380 });
+  },
+  'firework-tick': () => {
+    knock({ from: 320, gain: 0.12 });
+    tone({ type: 'triangle', from: 640, duration: 0.09, gain: 0.04, lowpass: 1600 });
+  },
+  'firework-midnight': () => {
+    bell(131, { gain: 0.16, length: 2.6 });
+    bell(196, { gain: 0.08, length: 2.2, delay: 0.02 });
+    [0.35, 0.62, 0.8].forEach((delay) => noise({ duration: 0.34, gain: 0.2, from: 1200, to: 100, delay }));
+    crackle(14, 0.05, 0.9);
+  },
   // A quest chest, when its recording of coins cannot play: a few bright bells.
   chest: () => [0, 0.07, 0.15, 0.24].forEach((delay, index) => bell(660 + index * 110, { gain: 0.04, delay, length: 0.5 })),
 };

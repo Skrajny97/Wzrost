@@ -1843,7 +1843,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     ...featGains(db, row.id, huntFeats(hunt, progress.kills, progress.minutes)),
     // Bag items the scrapper bought: paid for above, while they were still there.
     ...(soldStored.length > 0
-      ? [db.prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${soldStored.map(() => '?').join(', ')})`).bind(row.id, ...soldStored)]
+      ? [db.prepare('DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))').bind(row.id, JSON.stringify(soldStored))]
       : []),
     // The exploration's items after it: the database may give a new item
     // the id of an item gone from the bag meanwhile, which the scrapper's

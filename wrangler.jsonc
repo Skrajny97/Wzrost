@@ -124,6 +124,11 @@
     // explore-compact.js), in the game from version 0.8.46 (the author's
     // 3096–3098). Without it the long ones of before.
     "EXPLORE_COMPACT": "on",
+    // Niebo życzeń, New Year's Eve and New Year's Day (src/server/newyear.js;
+    // DECISIONS.md): opens and closes by its own dates, 31.12.2026 to
+    // 1.01.2027. Stays on after them: the outfit, the frame and the aura
+    // bought there are known only with it.
+    "NEWYEAR": "on",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.
@@ -312,6 +317,10 @@
         // Wigilia (src/server/wigilia.js): Mikołaj's gift all day, every
         // day, once a day, so it can be tried before Christmas Eve.
         "WIGILIA": "test",
+        // Niebo życzeń (src/server/newyear.js): New Year's Eve and New
+        // Year's Day over and over, five minutes each. The game takes "on",
+        // the event on its two days; without it there is nothing of it.
+        "NEWYEAR": "test",
         // The payments for Punkty Systemu: off here. The app from the Sklep
         // Play opens the game's own address, not this one, so Google Play
         // Billing has nothing to buy on the test version; Stripe has no keys

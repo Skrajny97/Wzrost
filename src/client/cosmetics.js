@@ -140,7 +140,8 @@ function frameLayer(item) {
 // Sklepu Systemu”) move otherwise: leaves falling and swaying (leaves, the
 // Aura Puszczy), sparks shooting up over a halo that beats as a heart
 // (flare, the Aura Gniewu), motes circling the figure (orbit, the Aura
-// Czarów) and stars flashing in their places (twinkle, the Aura Jasności).
+// Czarów), stars flashing in their places (twinkle, the Aura Jasności) and
+// sparks flying off to the sides (sparkler, the Złote Iskry of New Year).
 // The halo is the figure again, under it, all in the light; the game's
 // switch of animations stills it all (.calm in styles.css).
 export function light(art, figure, { glow, spark, sparks }) {
@@ -169,12 +170,14 @@ export function light(art, figure, { glow, spark, sparks }) {
 
 // Where a mote of the portrait starts and where it goes (in hundredths of
 // the portrait): about its place (drift, twinkle in it), up (rise, and
-// flare higher), down from higher up, snow (fall) and swaying leaves
+// flare higher), out to its side in an arc (sparkler), down from higher up,
+// snow (fall) and swaying leaves
 // (leaves, --dx its sway), or round the figure at its height (orbit, --dx
 // the round's half width, --dy how far it tilts).
 function moteWay(sparks, [x, y, dx, dy], index) {
   if (sparks === 'rise') return { x, y, dx, dy: -14 - (index % 4) * 4 };
   if (sparks === 'flare') return { x, y: Math.min(96, y + 6), dx: dx / 2, dy: -24 - (index % 4) * 6 };
+  if (sparks === 'sparkler') return { x: 50 + (x - 50) * 0.45, y: Math.min(78, y * 0.8), dx: (x < 50 ? -1 : 1) * (10 + (index % 4) * 5), dy: -6 - (index % 3) * 4 };
   if (sparks === 'fall') return { x, y: Math.max(0, y - 24), dx: dx / 2, dy: 16 + (index % 4) * 5 };
   if (sparks === 'leaves') return { x, y: Math.max(0, y - 30), dx: 4 + (index % 3) * 2, dy: 24 + (index % 4) * 5 };
   if (sparks === 'orbit') return { x: 50, y, dx: 30 + (index % 3) * 5, dy: (index % 2 ? 1 : -1) * 3 };

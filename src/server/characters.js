@@ -205,6 +205,7 @@ import { campLooksView, winterQuestsPeriod } from './winter.js';
 import { limitedGoodsNow } from './limited-goods.js';
 import { wantedLeft } from './wanted.js';
 import { andrzejkiView } from './andrzejki.js';
+import { newYearOfCharacter } from './newyear.js';
 import { orbsView } from './orbs.js';
 import { workOrbsView } from './profession-orbs.js';
 
@@ -2510,6 +2511,10 @@ export function characterView(player, now) {
     // C): the card on the Walka screen and the line by the week; null
     // outside them.
     andrzejki: andrzejkiView(row, now),
+    // The Niebo życzeń (newyear.js): whether its two days are on, for the
+    // fireworks over the camp's and the Osada's boards, and the wishes
+    // running, for their lines by the week; null outside them.
+    newyear: newYearOfCharacter(row, now),
     // The Skrzynia Konta's padlock while the character is below the level
     // it opens at (chestLock), for the camp's board; absent once it opens.
     ...(chestLock(row) && { chestLock: chestLock(row) }),
@@ -3152,6 +3157,8 @@ export function characterRemoval(db, id, now) {
     // a new character given its id.
     db.prepare('DELETE FROM bag_space WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM queue_space WHERE character_id = ?').bind(id),
+    // Its fireworks in the sky of New Year's Eve (newyear.js).
+    db.prepare('DELETE FROM newyear_fireworks WHERE character_id = ?').bind(id),
     // Its tickets of the Loteria not drawn yet (casino.js).
     db.prepare('DELETE FROM lottery_tickets WHERE character_id = ?').bind(id),
     ...marketRemoval(db, '?', [id]),

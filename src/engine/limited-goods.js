@@ -48,13 +48,16 @@ const dayOfMonth = (key, last, test) => {
 
 // The goods on sale at `now` that leave it with some day: the soonest to go
 // first, then by their kind (COSMETIC_KINDS), then in the data's order.
+// `trial`: the events' switches (an item's `switch`) the test version tries
+// at any time, whose goods are sold there every day, to the month's end.
 /**
  * @param {number} now
  * @param {Content} content
  * @param {boolean} [test]
+ * @param {string[]} [trial]
  * @returns {LimitedGood[]}
  */
-export function limitedGoods(now, content, test = false) {
+export function limitedGoods(now, content, test = false, trial = []) {
   const { key } = questPeriod('daily', now, content);
   const today = dayNumber(key);
   const { winter } = content;
@@ -68,6 +71,7 @@ export function limitedGoods(now, content, test = false) {
    * @returns {{ price: number, last: number } | null}
    */
   const saleOf = (item) => {
+    if (item.sale && trial.includes(item.switch)) return { price: item.price, last: dayOfMonth(key, 0, true) };
     if (item.sale) return dayNumber(item.sale.from ?? key) <= today && today <= dayNumber(item.sale.until) ? { price: item.price, last: dayNumber(item.sale.until) } : null;
     if (item.season === 'winter') return camp === null ? null : { price: item.price, last: camp };
     const price = setPrices.get(item.id);

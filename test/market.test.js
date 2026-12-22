@@ -257,6 +257,29 @@ describe('the Targowisko through the API', () => {
     assert.deepEqual([collected.data.collected.count, await gold('Kramarka')], [60, 100600]);
   });
 
+  test('a parcel of every good there is, all collected at once', async () => {
+    const { id } = await row('Kramarka');
+    const now = Date.now();
+    // Its own herbs stay, and what it has already grows.
+    const [first] = content.herbs;
+    await (await db()).prepare('UPDATE characters SET herbs = ? WHERE id = ?').bind(JSON.stringify({ [first.id]: 5 }), id).run();
+    const goods = [
+      ...content.herbs.map((good) => ['herb', good.id]),
+      ...content.potions.map((good) => ['potion', good.id]),
+      ...content.minerals.map((good) => ['mineral', good.id]),
+      ...content.parts.map((good) => ['part', good.id]),
+      ...['common', 'rare', 'unique'].map((rarity) => ['material', `material:${rarity}`]),
+    ];
+    assert.ok(goods.length >= 60, `${goods.length}`);
+    for (const [kind, good] of goods) await (await db()).prepare("INSERT INTO market_parcels (character_id, kind, good, count, reason, price, created_at) VALUES (?, ?, ?, 3, 'bought', 10, ?)").bind(id, kind, good, now).run();
+    const collected = await act('Kramarka', 'collect', {});
+    assert.equal(collected.status, 200, JSON.stringify(collected.data));
+    const after = await row('Kramarka');
+    assert.deepEqual(JSON.parse(after.herbs), Object.fromEntries(content.herbs.map((good) => [good.id, good.id === first.id ? 8 : 3])));
+    assert.deepEqual([Object.keys(JSON.parse(after.potions)).length, Object.keys(JSON.parse(after.parts)).length, JSON.parse(after.materials)['material:rare']], [content.potions.length, content.parts.length, 3]);
+    assert.deepEqual(Object.values(JSON.parse(after.foreign_stacks)), goods.map(() => 3));
+  });
+
   test('the seller chooses how many hours the auction lasts, from 1 to 24', async () => {
     const herb = content.herbs[0].id;
     await (await db()).prepare('UPDATE characters SET herbs = ? WHERE name = ?').bind(JSON.stringify({ [herb]: 10 }), 'Kramarka').run();

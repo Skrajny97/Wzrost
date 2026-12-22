@@ -125,6 +125,12 @@
       "title": "Szczodre Gody",
       "skipLabel": "Pomiń objaśnienie",
       "skippedText": "Objaśnienie pominięte. Zimowe zadania czekają w zadaniach narratora, a kalendarz przy lewej krawędzi ekranu."
+    },
+    "newyear": {
+      "title": "Sylwester i Nowy Rok",
+      "event": "newyear",
+      "skipLabel": "Pomiń objaśnienie",
+      "skippedText": "Objaśnienie pominięte. Niebo życzeń otworzysz przyciskiem przy lewej krawędzi ekranu."
     }
   },
   "lines": [
@@ -1573,6 +1579,20 @@
       "chapter": "winter",
       "text": ["Wigilia. Ostatnie okienko kalendarza kryje zimowy zestaw: ramkę Szron, tło Szczodrych Godów i aurę Śnieżycy. Szczodrych Godów!"],
       "voice": "audio/narration/winter-eve.mp3"
+    },
+    {
+      "id": "newyear-eve",
+      "kind": "card",
+      "chapter": "newyear",
+      "text": ["Słyszysz ten huk? Od wieków hałasem odpędza się złe duchy, żeby nie weszły z nami w nowy rok. Wybierz życzenie i odpal swój fajerwerk."],
+      "voice": "audio/narration/newyear-eve.mp3"
+    },
+    {
+      "id": "newyear-midnight",
+      "kind": "card",
+      "chapter": "newyear",
+      "text": ["Stary rok poszedł z dymem. Witaj w roku dwa tysiące dwudziestym siódmym."],
+      "voice": "audio/narration/newyear-midnight.mp3"
     }
   ]
 }

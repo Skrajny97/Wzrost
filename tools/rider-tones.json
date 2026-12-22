@@ -1,5 +1,7 @@
 {
   "$comment": "Poprawki odcieni skóry jeźdźców (tools/rider-tones.py), jak tools/walk-tones.json dla chodów: only = jedyne prostokąty [lewo, góra, prawo, dół] obrazka 64 × 96 (u jeźdźców na dużej ramce 96 × 104), w których kolory skóry są skórą (twarz, dłonie, odsłonięte stopy); add = kolory skóry, których portret nie podpowiedział; not = prostokąty, w których nic nie jest skórą (hełm z brązu); drop = kolory, które nigdy nie są skórą (rude włosy); pixels = pojedyncze piksele skóry pod klatką \"0\" (blask na nosie, cień palców).; portrait = portret, z którego kolorów jeździec bierze skórę, gdy jego własny portret jej nie daje (Cesarzowa Nawii i Królowa Ciemności, 1255: portret ich czwartej formy, ta sama osoba, bo szara i liliowa skóra piątej formy jest jaśniejsza niż u jeźdźca)",
+  "skin-newyear-male": { "only": [[42, 32, 44, 35], [42, 35, 45, 36], [48, 35, 50, 36], [44, 36, 51, 39], [55, 51, 63, 59]] },
+  "skin-newyear-female": { "only": [[43, 33, 44, 35], [48, 34, 49, 35], [45, 35, 52, 38], [56, 53, 63, 60]] },
   "godslayer-female": { "add": ["df9a65", "f1b87e", "e3a875", "8d593b", "7a4e35", "5c402c", "68452f"], "only": [[46, 29, 50, 35]] },
   "star-lord-male": { "only": [[39, 24, 51, 38], [57, 52, 62, 55], [57, 55, 61, 58]] },
   "perun-son-female": { "drop": ["ac7b3d", "e0b15c"], "only": [[44, 29, 51, 39], [55, 53, 60, 60]] },

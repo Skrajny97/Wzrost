@@ -80,6 +80,8 @@ export const ICONS = {
   chat: [path('M4 5h16v11H10l-6 4.5z'), path('M8 9h8M8 12.5h5')],
   // A private message waiting (#397): an envelope.
   mail: [['rect', { x: 3.5, y: 6, width: 17, height: 12, rx: 1.5 }], path('M4.5 7.5l7.5 5.5 7.5-5.5')],
+  // Niebo życzeń (newyear.js): a firework's burst.
+  firework: [path('M12 3.5v4.5M12 16v4.5M3.5 12H8M16 12h4.5M6 6l3.2 3.2M14.8 14.8L18 18M18 6l-3.2 3.2M9.2 14.8L6 18')],
   trophy: [path('M8 3.5h8V9a4 4 0 0 1-8 0z'), path('M8 5.5H4.5c0 3 1.5 4.8 3.7 5M16 5.5h3.5c0 3-1.5 4.8-3.7 5'), path('M12 13v3.5M9 20.5h6M10 16.5h4v4h-4z')],
   banner: [path('M6 21V3'), path('M6 4h12l-3 4 3 4H6')],
   // A champion's floor on the Wieże's board (tower-board.js): a crown of

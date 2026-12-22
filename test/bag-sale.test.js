@@ -157,6 +157,14 @@ describe('the bag\'s marked items sold to the scrapper, through the API', () => 
     assert.deepEqual(await bagIds(), []);
   });
 
+  test('a bag of the most places a camp gives, all of it sold by rarity at once (D1 takes a hundred bound values a query)', async () => {
+    for (let n = 0; n < 130; n += 1) await inBag(helmet('common', 20));
+    const sold = await call('POST', '/api/items/sell', { cookie, body: { maxRarity: 'common' } });
+    assert.equal(sold.status, 200, JSON.stringify(sold.data));
+    assert.equal(sold.data.sold.count, 130);
+    assert.deepEqual([(await row()).gold, await bagIds()], [1000 + sold.data.sold.gold, []]);
+  });
+
   test("the page gets the words of the sale and of the Kowadło's \"Sortuj:\", without the server's refusals", async () => {
     const { data } = await call('GET', '/api/content');
     assert.equal(data.scrapperPick.button, PICK.button);

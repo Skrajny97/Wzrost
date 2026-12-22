@@ -74,8 +74,9 @@ export function soldGold(characterId, items, bonus) {
   const prices = items.map((item) => `WHEN ${whole(item.id)} THEN ${whole(sellPrice(item, content(), bonus))}`).join(' ');
   return {
     sql: `(SELECT COALESCE(SUM(CASE id ${prices} ELSE 0 END), 0)
-           FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${items.map(() => '?').join(', ')}))`,
-    binds: [characterId, ...items.map((item) => item.id)],
+           FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?)))`,
+    // One list however full the bag: D1 takes a hundred bound values a query.
+    binds: [characterId, JSON.stringify(items.map((item) => item.id))],
   };
 }
 
@@ -351,7 +352,7 @@ export async function sellItems(context) {
         db
           .prepare(`UPDATE characters SET gold = gold + ${price.sql}, version = version + 1 WHERE id = ?`)
           .bind(...price.binds, player.row.id),
-        db.prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${ids.map(() => '?').join(', ')})`).bind(player.row.id, ...ids),
+        db.prepare('DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))').bind(player.row.id, JSON.stringify(ids)),
       ],
       () => favoriteRefusal('sell'),
     );

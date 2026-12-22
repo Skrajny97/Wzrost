@@ -14,6 +14,7 @@
 // i18n.js); the buildings' own words come from the server in it.
 
 import { campIcon, goldArt, materialSprite, resourceArt } from '../art.js';
+import { boardFireworks } from '../board-fireworks.js';
 import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
 import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, plotArt, stretchY } from '../camp-art.js';
 import { campDecorationsPart } from '../camp-decorations.js';
@@ -460,6 +461,8 @@ function mountBoard(container, backHash) {
       collectorLink(),
       tall() && cornerstone(),
       campLevelButton(running),
+      // Fireworks on New Year's Eve and New Year's Day (board-fireworks.js).
+      boardFireworks(),
     );
   }
 

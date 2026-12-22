@@ -131,4 +131,34 @@ describe('a place on the condensed screens', () => {
       screen.remove();
     });
   }
+
+  // "Widok eksploracji" in the Ustawienia (the author, 22.12.2026): the long
+  // screens of before 0.8.46 for who likes them better, kept on the device.
+  test('the alternative view shows the long screen, and the choice stays', async () => {
+    const { compactPages, exploreView, setExploreView } = await import('../src/client/explore-compact.js');
+    state.content = { ...state.content, exploreCompact: true };
+    state.character = character(43);
+    assert.equal(exploreView(), 'basic');
+    assert.equal(compactPages(), true);
+    setExploreView('alternative');
+    try {
+      assert.equal(compactPages(), false);
+      const { mountCombat } = await import('../src/client/screens/combat.js');
+      const screen = globalThis.document.createElement('main');
+      globalThis.document.body.append(screen);
+      const view = mountCombat(screen, { params: { region: region.id, area: area.id }, navigate() {} });
+      await settled();
+      assert.equal(screen.find((node) => node.getAttribute('data-square') !== null).length, 0);
+      for (const part of ['area-card', 'threat-gauge', 'hunt-yield', 'start-bar']) assert.equal(screen.find((node) => node.classList.contains(part)).length, 1, part);
+      await new Promise((done) => setTimeout(done, 450));
+      view.unmount?.();
+      screen.remove();
+    } finally {
+      setExploreView('basic');
+    }
+    assert.equal(compactPages(), true);
+    // Where the deployment has no condensed screens, there is no choice.
+    state.content = { ...state.content, exploreCompact: false };
+    assert.equal(compactPages(), false);
+  });
 });
