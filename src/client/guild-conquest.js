@@ -352,11 +352,13 @@ export function mountConquest(container) {
   // --- A territory ------------------------------------------------------
 
   // A held copy's clock: how long it has been held and how long it has left
-  // of its 24 hours.
+  // of its 24 hours; and on a copy too many of its kind that it goes from
+  // the map then, and to another guild that taking it brings no more time.
   function clockLines(territory, now) {
     return [
       h('p', { class: 'conquest-copy-line', text: filled(territory.holder.own ? texts.ownSince : texts.heldSince, { time: span(now - territory.since) }) }),
       h('p', { class: 'conquest-copy-line', text: filled(texts.endsIn, { time: span(territory.endsAt - now) }) }),
+      territory.surplus && h('p', { class: 'conquest-copy-line conquest-surplus', text: [texts.surplus, !territory.holder.own && texts.surplusTake].filter(Boolean).join(' ') }),
     ];
   }
 
@@ -366,14 +368,16 @@ export function mountConquest(container) {
     const share = Math.max(0, Math.min(1, (now - territory.since) / whole));
     const bar = h('span', { class: 'conquest-hold-fill' });
     bar.style.width = `${share * 100}%`;
-    const mark = h('span', { class: 'conquest-hold-mark' });
-    mark.style.left = `${((territory.bonusAt - territory.since) / whole) * 100}%`;
+    // A surplus copy taken late in its time ends before the bonus comes.
+    const never = territory.bonusAt > territory.endsAt;
+    const mark = never ? null : h('span', { class: 'conquest-hold-mark' });
+    if (mark) mark.style.left = `${((territory.bonusAt - territory.since) / whole) * 100}%`;
     const reached = now >= territory.bonusAt;
     return h(
       'div',
       { class: 'conquest-hold' },
       h('span', { class: 'conquest-hold-track', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': rules.holdHours, 'aria-valuenow': Math.floor((now - territory.since) / HOUR) }, bar, mark),
-      h('span', { class: `conquest-hold-bonus${reached ? ' conquest-hold-bonus--reached' : ''}`, text: reached ? texts.bonusReached : filled(texts.bonusIn, { time: span(territory.bonusAt - now) }) }),
+      h('span', { class: `conquest-hold-bonus${reached ? ' conquest-hold-bonus--reached' : ''}`, text: reached ? texts.bonusReached : never ? texts.bonusNever : filled(texts.bonusIn, { time: span(territory.bonusAt - now) }) }),
     );
   }
 

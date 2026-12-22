@@ -41,12 +41,14 @@ import {
   conquestChest,
   conquestCopies,
   conquestDefenders,
+  conquestEndsAt,
   conquestGuardianFight,
   conquestGuardianHp,
   conquestHourly,
   conquestKind,
   conquestProfession,
   conquestRace,
+  conquestSurplus,
   conquestTerritoryName,
   conquestPayout,
   countedForm,
@@ -111,7 +113,7 @@ async function qualifyingGuilds(db, now) {
 // territory comes back to the System): the copies missing of each kind come
 // as the System's, numbered on from the highest; a kind with more than it
 // should have loses its free copies of the highest numbers (a held one
-// goes once it is back).
+// goes once it is back; endsAfterTaking sees that it comes back).
 async function recountCopies(db, now) {
   const copies = conquestCopies(await qualifyingGuilds(db, now), content());
   const { results } = await db.prepare('SELECT kind, copy, guild_id FROM conquest_territories').all();
@@ -130,6 +132,28 @@ async function recountCopies(db, now) {
     }
   }
   if (statements.length > 0) await db.batch(statements);
+}
+
+// The kinds of the held territories with more copies on the map than they
+// should have now (`territories`: at least the kind and the holder of each).
+// The guilds are counted only where a held kind has more than one copy, as
+// one is never too many.
+async function surplusKinds(db, territories, now) {
+  const copies = new Map();
+  for (const { kind } of territories) copies.set(kind, (copies.get(kind) ?? 0) + 1);
+  const held = [...new Set(territories.filter((one) => one.guild_id !== null).map((one) => one.kind))].filter((kind) => copies.get(kind) > 1);
+  if (held.length === 0) return new Set();
+  const qualifying = await qualifyingGuilds(db, now);
+  return new Set(held.filter((kind) => conquestSurplus({ copies: copies.get(kind), qualifying }, content())));
+}
+
+// When `territory`, taken at `now`, goes back to the System
+// (conquestEndsAt): a surplus copy taken from another guild on time.
+async function endsAfterTaking(db, territory, now) {
+  if (territory.guild_id === null) return conquestEndsAt({ now, endsAt: null, surplus: false }, content());
+  const { results } = await db.prepare('SELECT kind, guild_id FROM conquest_territories WHERE kind = ?').bind(territory.kind).all();
+  const surplus = (await surplusKinds(db, results, now)).has(territory.kind);
+  return conquestEndsAt({ now, endsAt: territory.ends_at, surplus }, content());
 }
 
 // The members of a guild with when they joined, their level and whether
@@ -266,6 +290,7 @@ export async function conquestView(db, player, guild, now) {
     attacksToday(db, row, day),
     db.prepare('SELECT * FROM conquest_chests WHERE character_id = ? AND opened_at IS NULL AND created_at >= ? ORDER BY id').bind(row.id, row.created_at),
   ]);
+  const surplus = await surplusKinds(db, territories, now);
   const members = guild ? await membersOf(db, guild.id, now) : [];
   const strength = strengthOf(members);
   const active = members.filter((member) => member.active).length;
@@ -313,6 +338,8 @@ export async function conquestView(db, player, guild, now) {
         holder: { id: territory.guild_id, tag: territory.guild_tag, name: territory.guild_name, own: territory.guild_id === guild?.id },
         since: territory.since,
         endsAt: territory.ends_at,
+        // One of a kind with a copy too many: gone once it is back.
+        surplus: surplus.has(territory.kind),
         shieldUntil: territory.shield_until,
         bonusAt: territory.since + conquest.bonusHours * HOUR,
         defenders: defenders
@@ -435,17 +462,17 @@ const placesHold = (db, guildId, kind) => [
 ];
 
 // A territory taken by `guild` at `now` from its tenure as read: its new
-// tenure with the guild, the 24 h clock and the shield, its defenders
+// tenure with the guild, its clock to `ends` (endsAfterTaking; 24 h, a
+// surplus copy's as it was) and the shield within it, its defenders
 // (`defenders`, character ids, in their order), the old tenures' bars,
 // breaks and defenders gone. Holds only while the territory is still at
 // that tenure (the batch's assertions say so first).
-function takeStatements(db, territory, guild, defenders, now) {
-  const { holdHours, protectionHours } = rules();
+function takeStatements(db, territory, guild, defenders, now, ends) {
   const next = territory.tenure + 1;
   return [
     db
       .prepare('UPDATE conquest_territories SET guild_id = ?, tenure = ?, since = ?, ends_at = ?, shield_until = ? WHERE id = ? AND tenure = ?')
-      .bind(guild.id, next, now, now + holdHours * HOUR, now + protectionHours * HOUR, territory.id, territory.tenure),
+      .bind(guild.id, next, now, ends, Math.min(ends, now + rules().protectionHours * HOUR), territory.id, territory.tenure),
     ...defenders.map((characterId, place) => db.prepare('INSERT OR IGNORE INTO conquest_defenders (territory_id, tenure, character_id, place) VALUES (?, ?, ?, ?)').bind(territory.id, next, characterId, place)),
     db.prepare('DELETE FROM conquest_bars WHERE territory_id = ? AND tenure < ?').bind(territory.id, next),
     db.prepare('DELETE FROM conquest_breaks WHERE territory_id = ? AND tenure < ?').bind(territory.id, next),
@@ -463,6 +490,7 @@ async function capture(db, { territory, guild, row, members, now }) {
     .bind(territory.id, territory.tenure, guild.id)
     .all();
   const chosen = conquestDefenders({ hits: hits.map((hit) => ({ characterId: hit.character_id, damage: hit.damage })), members }, rules().defenders);
+  const ends = await endsAfterTaking(db, territory, now);
   try {
     await atomically(db, [
       assertion(db, 'EXISTS (SELECT 1 FROM conquest_territories WHERE id = ? AND tenure = ? AND guild_id IS NULL)', [territory.id, territory.tenure]),
@@ -472,7 +500,7 @@ async function capture(db, { territory, guild, row, members, now }) {
         characterId: row.id,
         once: `conquest:${territory.id}:${territory.tenure}:taken`,
       }),
-      ...takeStatements(db, territory, guild, chosen, now),
+      ...takeStatements(db, territory, guild, chosen, now, ends),
     ]);
     return true;
   } catch (error) {
@@ -650,6 +678,7 @@ export async function challengeConquest(context) {
       const chosen = conquestDefenders({ hits: breaks.map((cut, index) => ({ characterId: cut.breaker_id, damage: breaks.length - index })), members }, rules().defenders);
       const loser = await db.prepare('SELECT name, tag FROM guilds WHERE id = ?').bind(territory.guild_id).first();
       const place = { kind: territory.kind, copy: territory.copy };
+      const ends = await endsAfterTaking(db, territory, now);
       try {
         await atomically(db, [
           assertion(db, 'EXISTS (SELECT 1 FROM conquest_territories WHERE id = ? AND tenure = ? AND guild_id = ?)', [territory.id, territory.tenure, territory.guild_id]),
@@ -662,7 +691,7 @@ export async function challengeConquest(context) {
             once: `conquest:${territory.id}:${territory.tenure}:lost`,
           }),
           ...(await holdEnds(db, territory, now, now)),
-          ...takeStatements(db, territory, guild, chosen, now),
+          ...takeStatements(db, territory, guild, chosen, now, ends),
         ]);
         taken = true;
       } catch (error) {

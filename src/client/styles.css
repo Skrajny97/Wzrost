@@ -41201,6 +41201,11 @@ button.siege-tag {
   color: var(--danger);
 }
 
+/* On a copy too many of its kind: that it goes from the map. */
+.conquest-surplus {
+  color: var(--gold);
+}
+
 /* The race for a free copy (1435 B): how many other guilds strike its
    guardian and how far the furthest is. */
 .conquest-race {

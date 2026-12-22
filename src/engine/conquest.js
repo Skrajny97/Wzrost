@@ -73,6 +73,32 @@ export const conquestTerritoryName = (kindId, copy, content) => `${conquestKind(
  */
 export const conquestCopies = (qualifying, content) => Math.max(1, Math.ceil(Math.max(0, qualifying) / conquestRules(content).guildsPerCopy));
 
+// Whether a kind has more copies on the map than it should (`copies` of
+// them, for `qualifying` guilds): one of them is to go.
+/**
+ * @param {{ copies: number, qualifying: number }} kind
+ * @param {Content} content
+ * @returns {boolean}
+ */
+export const conquestSurplus = ({ copies, qualifying }, content) => copies > conquestCopies(qualifying, content);
+
+// When a territory taken at `now` goes back to the System: holdHours later,
+// but one taken from another guild (`endsAt`, its clock then; null from the
+// System) while its kind has a copy too many (`surplus`) keeps the clock it
+// had. Only a free copy goes from the map, so with a new clock at every
+// taking a surplus one stayed for as long as guilds took it from each other
+// (the author, 22.12.2026: „juz od dluzszego czasu - nie wiem czy to nie
+// jakiś exploit”).
+/**
+ * @param {{ now: number, endsAt: number | null, surplus: boolean }} taking
+ * @param {Content} content
+ * @returns {number}
+ */
+export function conquestEndsAt({ now, endsAt, surplus }, content) {
+  const whole = now + conquestRules(content).holdHours * HOUR;
+  return surplus && endsAt !== null ? Math.min(endsAt, whole) : whole;
+}
+
 // A guild's bar of a guardian of `kind`: `members` active members (at least
 // one) at `level` (their average), each kind.attacks typical attacks of a
 // character of that level on the Bestia, grown as the Bestia's.

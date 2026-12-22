@@ -3627,6 +3627,17 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Podbój: nadmiarowa kopia terytorium znika z mapy na czas (22.12.2026)
+
+Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem i Obeliskiem Systemu juz od dluzszego czasu - nie wiem czy to nie jakiś exploit”.
+
+1. **Co się działo.** Liczy się 7 gildii, więc od 0.8.40 (kopia na każde rozpoczęte 7 gildii) każdy rodzaj ma mieć jedną kopię. Nadmiarowa kopia znika dopiero wtedy, gdy wróci do Systemu, a terytorium przejęte od innej gildii dostawało za każdym razem nowe 24 godziny. Dopóki gildie odbijały sobie Skarbiec i Obelisk, druga kopia mogła nie wrócić nigdy. To luka w zegarze terytorium: nikt nie musiał niczego obchodzić, żeby kopia zostawała, a łup i tak liczył się tylko za prawdziwe godziny władania.
+2. **Zasada.** Gdy rodzaj ma na mapie więcej kopii, niż wychodzi z liczby gildii, kopia przejęta od innej gildii zachowuje zegar, który miała (`conquestSurplus` i `conquestEndsAt` w `src/engine/conquest.js`, `endsAfterTaking` w `src/server/conquest.js`). Wraca więc do Systemu o swojej godzinie i znika. Dotyczy to każdej przejętej kopii takiego rodzaju, bo nie ma znaczenia, która z nich zniknie. Gdy zostanie tyle kopii, ile trzeba, pełne 24 godziny wracają. Kopie, które już stoją, znikną najpóźniej dobę po wdrożeniu.
+3. **Nigdy za mało.** Liczba kopii nie spada poniżej należnej: przeliczenie usuwa tylko nadmiar, a brakującą kopię dodaje od razu. Gdy w międzyczasie przybędzie gildii i druga kopia znów się należy, zostaje.
+4. **Karta terytorium** mówi o tym przed atakiem: „Ta kopia zniknie z mapy, gdy wróci do Systemu. Przejęcie nie przedłuża jej czasu.” Gildia, która włada, widzi pierwsze zdanie.
+5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
+6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
+
 ## Jeleń i Smok: dwa nowe wierzchowce do Sklepu Systemu (#554, 3035–3039, 3058, 3059, Jeleń w grze od 0.8.43, 22.12.2026)
 
 Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szybować w powietrzu, a przy tym nie być olbrzymi, żeby inne postaci na ekranie też się zmieściły. Do tego później trzeba poustawiać wszystkich jeźdźców w różnych odcieniach na tym wierzchowcu.” oraz „Niech ten Jeleń wygląda majestatycznie i smukło, nie jakiś przywalisty.”
