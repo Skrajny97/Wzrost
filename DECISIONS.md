@@ -3636,6 +3636,10 @@ Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała
 3. **Dłuższe kolejki ustawione wcześniej zostają.** Nowe zlecenie dodasz do takiej, gdy zostanie w niej mniej godzin niż limit.
 4. **Pierwsza praca** może trwać tyle, na ile pozwala jej profesja.
 5. **Okno „Więcej miejsc”** mówi też, na ile godzin naprzód ustawisz kolejkę po zakupie.
+6. **Zwrot kupionych miejsc.** Autor: „Osoby, które kupiły miejsca w kolejce mają zwrot na życzenie przez tydzień”. Kto kupił miejsca najpóźniej 22.12.2026, może je oddać do końca 30.12.2026 (`orders.returns` w `data/professions.json`). Przycisk „Oddaj kupione miejsca” stoi w kolejce, pod „Więcej miejsc”. Szczegóły rozstrzygnięte przy budowie:
+   - Oddaje się wszystkie kupione miejsca naraz, za tyle Punktów Systemu, ile kosztowały. Kolejka ma znowu 3 miejsca i 15 godzin, a zlecenia, które już w niej czekają, zostają.
+   - Wracające Punkty liczą się znowu jako kupione, w takiej liczbie, jaką dały pakiety tej postaci. Kto kupił pakiet tylko dla miejsc, może więc oddać także pakiet, na zwykłych zasadach.
+   - Oddane miejsca można kupić jeszcze raz, ale już bez prawa do takiego zwrotu.
 
 ## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
 

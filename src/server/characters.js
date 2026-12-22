@@ -400,11 +400,12 @@ async function playerOf(db, row) {
            EXISTS (SELECT 1 FROM queue_space WHERE character_id = ?) AS queue_space,
            (SELECT chest_space FROM users WHERE id = ?) AS chest_space,
            (SELECT json_group_array(step) FROM work_places WHERE character_id = ?) AS work_places,
+           (SELECT MIN(bought_at) FROM work_places WHERE character_id = ?) AS work_places_since,
            (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = ?) AS arena_day,
            (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = ?) AS card_arena_day,
            ${waitingNamesSql('?')} AS renames`,
       )
-      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id, row.id, row.user_id),
+      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id, row.id, row.id, row.user_id),
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
     db.prepare('SELECT id, data FROM storage_items WHERE character_id = ? ORDER BY id').bind(row.id),
@@ -442,6 +443,7 @@ async function playerOf(db, row) {
     // them (work-orders.js).
     orders: orders.results,
     workPlaces: JSON.parse(parcels.results[0]?.work_places ?? '[]'),
+    workPlacesSince: parcels.results[0]?.work_places_since ?? null,
     // What waits to be collected at the Targowisko (market.js), and when
     // each of its offers open there ends.
     marketWaiting: parcels.results[0]?.waiting ?? 0,

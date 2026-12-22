@@ -2741,6 +2741,10 @@
       "big": {
         "name": "The Slavic collection"
       }
+    },
+    "0.8.61": {
+      "title": "Version 0.8.61",
+      "body": "- If you bought extra places in the Professions queue by 22 December, you can give them back and recover all the System Points, because after your purchase we changed how many hours ahead you can set the queue. The “Give back the places you bought” button is in the queue, under the orders, until the end of 30 December. The orders already waiting stay in the queue until they are done."
     }
   }
 }

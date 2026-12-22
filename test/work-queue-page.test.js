@@ -247,6 +247,22 @@ describe('the queue of orders on the page', () => {
     assert.notEqual(buy.getAttribute('disabled'), null);
   });
 
+  test('the bought places are given back from the queue, while they can be', async () => {
+    character({ own: { work: dig(0.5) }, places: 5 });
+    assert.doesNotMatch(queueOf('postac').root.textContent, /Oddaj kupione miejsca/);
+    state.character.professions.queue.returns = { points: 500, places: 3, hours: 15, endsAt: Date.now() + 40 * 86400000 };
+    const { root } = queueOf('postac');
+    const [row] = byClass(root, 'wq-more').filter((one) => /Oddaj kupione miejsca/.test(one.textContent));
+    assert.match(row.textContent, /500 Punktów Systemu z powrotem\. Do \d+ \p{L}+\./u);
+    row.click();
+    await settled();
+    assert.match(dialog.textContent, /z powrotem 500 Punktów Systemu\. Każda Twoja kolejka pomieści znowu 3 zlecenia, ustawione na 15 h/);
+    await press(dialog, 'Oddaj za 500 Punktów Systemu');
+    assert.ok(sent.some((one) => one.path.endsWith('/places/return')));
+    state.character.professions.queue.returns.endsAt = Date.now() - 1000;
+    assert.doesNotMatch(queueOf('postac').root.textContent, /Oddaj kupione miejsca/);
+  });
+
   test('everything that ended is collected at once: one report opens, of more their sum', async () => {
     const report = (id) => ({ id, kind: 'minerals', profession: { id: 'mining', name: 'Górnictwo', levelBefore: 12, levelAfter: 13 }, minerals: [{ id: 'quartz', name: 'Kwarc', count: 4 }], gold: 50, summary: { xp: 30, levelBefore: 62, levelAfter: 62, timePoints: 0 }, cards: [] });
     character({ own: { work: dig(2) } });
