@@ -4,7 +4,8 @@
 // now, at the moments of the real time, and its report tells the same.
 // Once the news have told a faint it can no longer be called back
 // (src/engine/hunt-news.js, src/server/hunts.js). A Szybkie polowanie,
-// over as it starts, keeps nothing. The names are synthetic.
+// over as it starts, has no news, and nothing of it is kept once its report
+// has come (test/set-out-rules.test.js). The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -237,7 +238,7 @@ describe('Wieści z wyprawy through the API', () => {
     assert.equal(await kept(), null);
   });
 
-  test('a Szybkie polowanie, over as it starts, keeps nothing; one that set out before the news has none', async () => {
+  test('a Szybkie polowanie, claimed as it starts, leaves nothing kept; one that set out before the news has none', async () => {
     assert.equal((await call('POST', '/api/hunts/quick', { cookie, body: { areaId: 'windfalls-edge' } })).status, 200);
     assert.equal(await kept(), null);
     await (await sql('UPDATE characters SET hp = 99999')).run();

@@ -486,12 +486,12 @@ function yieldMeal(player, dishId, portions, minutes) {
 // out (runAtStart): its fights and finds that have come by now, each at its
 // moment, and the moment and kind of the next (huntNews in the engine),
 // never more, so nothing tells a fight before its time. { news: null } for
-// none on its way, or one that set out before the news (simulated at its
-// claim).
+// none on its way, one that set out before the news (simulated at its
+// claim), or a Szybkie or a Błyskawiczne polowanie, over as it starts.
 export async function huntNewsView(context) {
   const { player } = await requirePlayer(context);
   const activity = player.activity;
-  if (activity?.kind !== 'hunt') return json({ news: null });
+  if (activity?.kind !== 'hunt' || JSON.parse(activity.options ?? '{}').quick === true) return json({ news: null });
   const hunt = await keptRun(context.env.DB, player.row.id, activity.seed);
   if (!hunt) return json({ news: null });
   const when = { startedAt: activity.started_at, endsAt: activity.ends_at, minutes: activity.minutes, now: context.now };
@@ -914,9 +914,12 @@ export async function beginHunt(
   // Wieści z wyprawy (1581 A): the exploration is simulated as it sets out
   // and kept (hunt_runs), so its news on the way and its report tell the
   // same; a Drużyna's trip once its crew is made (parties.js: setOut). A
-  // Szybkie or a Błyskawiczne polowanie, over as it starts, has no news: its
-  // claim simulates it as before.
-  const run = !quick && !crew ? await runAtStart(db, player, draft) : null;
+  // Szybkie or a Błyskawiczne polowanie too, though it is over as it starts
+  // and claimed in the same request: one whose claim fails is claimed later,
+  // and by then the character or the rules may have changed (the author,
+  // 22.12.2026, of the change of the statistics: „niech wyprawa ma zapisany
+  // stary tryb jakby”).
+  const run = crew ? null : await runAtStart(db, player, draft);
   const statements = [
     // The HP, potions, buffs and the Osada below are computed from the row
     // read: the whole start holds only while it is as read (atomic.js).
@@ -1470,8 +1473,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // The very first exploration, before any report, goes one way (simulateHunt).
   const first = await firstExploration(db, row.id);
   // The exploration as it was simulated when it set out (1581 A: runAtStart),
-  // or null for one that set out before, or a Szybkie polowanie: simulated
-  // now, as before.
+  // or null for one that set out before that was kept: simulated now, as
+  // before.
   const stored = await keptRun(db, row.id, activity.seed);
   // The strengthening potions cover the exploration's first fights and use
   // up those they worked in as the report is claimed (potions.js): those at
