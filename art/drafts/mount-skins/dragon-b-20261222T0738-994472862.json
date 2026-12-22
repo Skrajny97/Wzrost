@@ -1,0 +1,14 @@
+{
+  "id": "dragon-b",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a slender flying dragon in profile facing right with burnished copper scales, high in the air: the slim smooth level body between the wings and the neck under the dark leather saddle with its blue and gold saddle cloth, a rounded shoulder and a pale golden belly, the front legs folded close under the chest with small claws, a slim haunch and both hind legs stretched out straight backwards under the tail like a flying heron, the wing growing out of the back just behind the saddle, dark outline, transparent background, no ground, no rocks",
+  "style": "art/references/mounts/steed.png",
+  "input": "art/inputs/mounts/dragon-b.png",
+  "mask": "art/inputs/mounts/dragon-b-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080118855131997
+  },
+  "images": 1
+}

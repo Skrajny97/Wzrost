@@ -1,0 +1,14 @@
+{
+  "id": "stag-a",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a magnificent rack of antlers on the head of a noble red deer stag seen in profile facing right: two tall slender main beams rising straight up from the top of the head in a graceful lyre shape and leaning slightly forward, each with five or six long curved pointed tines with pale cream tips, dark brown, elegant and symmetrical, dark outline, transparent background, only antlers, nothing else",
+  "style": "art/references/mounts/steed.png",
+  "input": "art/inputs/mounts/stag-a.png",
+  "mask": "art/inputs/mounts/stag-a-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026177801026238
+  },
+  "images": 1
+}
