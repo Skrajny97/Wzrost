@@ -1,0 +1,23 @@
+{
+  "id": "gods-warrior-male-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man warrior in the magnificent divine armour of the heavenly smith god of the old Slavs, tall adult hero with realistic proportions and a small head, broad-shouldered and very strong, standing in the middle of the image, small full body figure from the top of the head to the feet, the whole figure, the hammer and the cloak well inside the image, about eight empty pixels on every side, massive shining golden bronze plate armour richly engraved with geometric ornaments, bright molten orange light glowing from every seam, rivet and engraved line as if the metal had just left the heavenly forge, two huge layered shoulder plates of blackened iron shaped like anvils with red hot edges, a broad bronze crown band with three big pieces of amber on the forehead, big bronze gauntlets with glowing knuckles, a wide heavy cloak of dark charcoal leather whose torn hem burns into glowing embers and flying golden sparks, a short dark leather smith's apron, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of glowing honey amber, bronze greaves with glowing lines, one hand raised and holding a colossal smith's hammer with a carved oak shaft bound in bronze and a massive engraved iron head glowing white and orange hot, sparks streaming from it, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-newyear-male.png",
+      "usage": "the same body proportions, small size in the image, small head size, crisp shading and pixel art style as this character, not his dark blue coat, hat, mask or sparkler"
+    },
+    {
+      "path": "src/client/art/portraits/warrior-male.png",
+      "usage": "the same face and hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0805049475034078
+  },
+  "images": 4
+}
