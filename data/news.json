@@ -3469,6 +3469,11 @@
         "name": "Kolekcja słowiańska",
         "art": "art/cosmetics/collection-slavic"
       }
+    },
+    {
+      "id": "0.8.61",
+      "title": "Wersja 0.8.61",
+      "body": "- Wierzchowce chodzą teraz o wiele płynniej: Kuc, Koń wierzchowy, Rumak, Tygrys szablozębny, Żubr, Renifer, Jeleń i konie towarzyszy. Wyglądają tak samo jak dotąd, a każdy ma swój własny krok."
     }
   ]
 }

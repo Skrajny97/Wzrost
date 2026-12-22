@@ -2741,6 +2741,10 @@
       "big": {
         "name": "The Slavic collection"
       }
+    },
+    "0.8.61": {
+      "title": "Version 0.8.61",
+      "body": "- Mounts now walk far more smoothly: the Pony, the Riding Horse, the Steed, the Sabre-Toothed Tiger, the European Bison, the Reindeer, the Stag and the companions' horses. They look the same as before, and each has a gait of its own."
     }
   }
 }
