@@ -145,13 +145,12 @@ export function needAtHand(need) {
   return { ...need, have, chest, takes: need.takes ?? (have >= need.count && name ? [{ key, materialId: material.id, label: name, count: need.count }] : null) };
 }
 
-// How many of a good the character has, with the chest's said: "13", or
-// "13, w tym 8 ze Skrzyni Konta".
-export const haveText = (have, chest) => (chest > 0 ? t('{count}, w tym {chest} ze Skrzyni Konta', { count: formatNumber(have), chest: formatNumber(chest) }) : formatNumber(have));
-
-// What a need of materials takes out of the chest (chestUse).
-export const needUse = (need) => (need?.chest && need.takes ? chestUse([{ name: titled(need.takes[0].label), count: need.count, have: need.have, chest: need.chest }]) : '');
-const titled = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+// How many of a good the character has, with the chest's said: "13", "13, w
+// tym 8 ze Skrzyni Konta", or "8 w Skrzyni Konta" with none of its own.
+export function haveText(have, chest) {
+  const words = { count: formatNumber(have), chest: formatNumber(chest ?? 0) };
+  return !chest ? words.count : chest === have ? t('{count} w Skrzyni Konta', words) : t('{count}, w tym {chest} ze Skrzyni Konta', words);
+}
 
 // What an action takes out of the chest: "Ze Skrzyni Konta: 4 × Mięta.", or
 // '' for nothing. `uses`: each good's name, the pieces the action takes
@@ -161,11 +160,13 @@ export function chestUse(uses) {
   return taken.length > 0 ? t('Ze Skrzyni Konta: {goods}.', { goods: taken.map((one) => `${formatNumber(one.count)} × ${one.name}`).join(', ') }) : '';
 }
 
-// The same for the camp's resources of a cost ({ wood: 40, ... }; its gold is
-// the character's own).
-export const costUse = (cost) =>
-  chestUse(
-    walletEntries(atHand(state.character))
+// The same for a cost: the camp's resources of it ({ wood: 40, ... }; its
+// gold is the character's own) and a need of materials (needAtHand).
+const titled = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+export const costUse = (cost, need = null) =>
+  chestUse([
+    ...walletEntries(atHand(state.character))
       .filter(({ id }) => id !== 'gold' && cost[id] > 0)
       .map(({ id, name, amount }) => ({ name, count: cost[id], have: amount, chest: inChest('resource', id) })),
-  );
+    ...(need?.takes && need.chest ? [{ name: titled(need.takes[0].label), count: need.count, have: need.have, chest: need.chest }] : []),
+  ]);

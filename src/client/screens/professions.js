@@ -1750,7 +1750,7 @@ export function mountProfessions(container, { params, navigate }) {
                 'span',
                 { class: 'item-meta shop-meta' },
                 h('strong', { class: 'shop-price', text: t('{count} × {name} za 1', { count: formatNumber(exchange.rate), name: source.name }) }),
-                h('span', { text: t('masz {count}', { count: haveText(part.count, part.chest) }) }),
+                h('span', { text: t('masz {count}', { count: formatNumber(part.count) }) }),
               ),
               h('span', { class: 'item-meta', text: t('{name}: masz {count}', { name: source.name, count: haveText(source.count, source.chest) }) }),
             ),

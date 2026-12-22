@@ -30,7 +30,7 @@ import { mountLabyrinth } from '../labyrinth.js';
 import { trialHallCards } from '../trial-hall.js';
 import { mountPvpArena } from '../pvp-arena.js';
 import { stableCard } from '../stable.js';
-import { chestTold, chestUse, haveText, inChest, needAtHand, needUse, withChest } from '../chest-goods.js';
+import { chestTold, chestUse, costUse, haveText, inChest, needAtHand, withChest } from '../chest-goods.js';
 import { stackName, stitchChange, tanneryCard } from '../tannery.js';
 import { wantedCard } from '../wanted.js';
 import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from '../hermit.js';
@@ -602,7 +602,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             class: 'muted',
             text: need.takes ? t(takes, { pieces: piecesText(need.takes) }) : t(rule, { count: formatNumber(need.count), rarity: need.rarityName }),
           }),
-        needUse(need) && h('p', { class: 'muted', text: needUse(need) }),
+        costUse({}, need) && h('p', { class: 'muted', text: costUse({}, need) }),
         missing.length > 0 && h('p', { class: 'region-warning', text: t('Brakuje: {what}.', { what: missing.join(', ') }) }),
         materialShort > 0 && h('p', { class: 'system-hint', text: t('Materiały tej rzadkości wypadają ze stworów na wyprawach. Kupisz je też na Targowisku.') }),
         // A material of the rarity, from the guild (346 A): what is missing

@@ -103,7 +103,8 @@ describe("the chest's goods on the pages", () => {
     // Materials of a rarity.
     const need = goods.needAtHand({ rarity: 'rare', count: 3, have: 1, takes: null });
     assert.deepEqual([need.have, need.chest, need.takes.map((one) => [one.key, one.count])], [5, 4, [['material:rare', 3]]]);
-    assert.equal(goods.needUse(need), 'Ze Skrzyni Konta: 2 × Materiał rzadki.');
+    assert.equal(goods.costUse({ wood: 21 }, need), 'Ze Skrzyni Konta: 1 × Drewno, 2 × Materiał rzadki.');
+    assert.equal(goods.haveText(8, 8), '8 w Skrzyni Konta');
     assert.equal(goods.needAtHand({ rarity: 'rare', count: 9, have: 1, takes: null }).takes, null);
   });
 

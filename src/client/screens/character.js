@@ -8,7 +8,7 @@ import { bonusList } from '../bonuses.js';
 import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
 import { bindingNote, sureToBind } from '../binding.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
-import { atHand, costUse, haveText, inChest, needAtHand, needUse, withChest } from '../chest-goods.js';
+import { atHand, costUse, haveText, inChest, needAtHand, withChest } from '../chest-goods.js';
 import { chestPut } from '../chest-put.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
@@ -2611,7 +2611,7 @@ function anvilPart(item, busy, open, { send, reopen }) {
   const need = needAtHand(next.materials);
   const lacks = Boolean(need && !need.takes);
   const missing = short || lacks;
-  const fromChest = !missing && [costUse(next.cost), needUse(need)].filter(Boolean).join(' ');
+  const fromChest = !missing && costUse(next.cost, need);
   const rarityName = need ? (state.content.rarities.find((rarity) => rarity.id === need.rarity)?.name ?? need.rarity) : '';
   const paid = need ? t('złoto, rudę i materiały') : t('złoto i rudę');
   const risk =

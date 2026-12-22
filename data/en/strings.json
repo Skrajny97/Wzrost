@@ -3248,6 +3248,7 @@
   "{count} × {name} (masz {have})": "{count} × {name} (you have {have})",
   "{count}, w tym {chest} ze Skrzyni Konta": "{count}, including {chest} from the Account Chest",
   "Tego, co tu leży, nie musisz wyjmować. Praca, ulepszanie i budowa same po to sięgną, gdy postaci czegoś zabraknie.": "What lies here you need not take out. Work, upgrades and building reach for it on their own when the character runs short.",
+  "{count} w Skrzyni Konta": "{count} in the Account Chest",
   "Ze Skrzyni Konta: {goods}.": "From the Account Chest: {goods}.",
   "Ile przemian": "How many transmutations",
   "Podaj, ile przemian.": "Enter how many transmutations.",
