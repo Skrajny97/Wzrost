@@ -8,7 +8,7 @@
 // fight's names and lines come from the server in it.
 
 import { createFx } from './arena-fx.js';
-import { boardArt, companionBust, companionPortrait, formShown, monsterSprite, portraitSprite, summonSprite } from './art.js';
+import { artChain, boardArt, companionBust, companionPortrait, formShown, monsterSprite, portraitSprite, summonSprite } from './art.js';
 import { classArt } from './class-art.js';
 import { kindChip, kindColor, takenBar, takenByKind } from './damage-kinds.js';
 import { h, icon } from './dom.js';
@@ -18,7 +18,7 @@ import { language, t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { motionOn } from './motion.js';
 import { lookOf, skillEffects } from './skill-fx.js';
-import { playHit, playMoment, playSound, playVoice, preloadVoices } from './sound.js';
+import { playHit, playMoment, playSound, playVoice, preloadSkills, preloadVoices } from './sound.js';
 import { state } from './state.js';
 import { summonField, summonMaxHp } from './summon-place.js';
 import { sweepMoment } from './sweep-landing.js';
@@ -136,6 +136,7 @@ function hpWidths(maxHp) {
 export function createArena(fight, { autoplay = 'visible', board = null, more = null } = {}) {
   const units = [...fight.enemies, ...fight.allies];
   preloadVoices(units.map(voiceOf));
+  preloadSkills([...new Set(fight.events.map((event) => event.skill).filter(Boolean))].map(artChain));
   const byId = new Map(units.map((unit) => [unit.id, unit]));
   const cards = new Map();
   const running = new Set();

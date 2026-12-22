@@ -265,9 +265,9 @@ export function playSound(name) {
 // A skill's own recording (effects "skill-<id>" in data/sounds.json), or the
 // sound named `instead` while it has none. `skillIds` may list the skills a
 // second form's skill stands in with (art.js artChain), best first.
+const skillEffect = (skillIds) => [skillIds].flat().map((id) => `${SKILL}${id}`).find((each) => recordings?.effects?.[each]);
 export function playSkill(skillIds, instead) {
-  const name = [skillIds].flat().map((id) => `skill-${id}`).find((each) => recordings?.effects?.[each]);
-  const sound = name ?? instead;
+  const sound = skillEffect(skillIds) ?? instead;
   if (sound) playSound(sound);
 }
 
@@ -278,16 +278,54 @@ export function setRecordings(sounds) {
   loadRecordings();
 }
 
-// After the first touch, decodes the blows and the named effects, which any
-// screen may play. The creatures' voices wait for a fight with them
-// (preloadVoices): there are hundreds, and decoded all at once at every
-// start they slowed the game down on phones.
+// What is decoded after the first touch. At once only the few named effects
+// any screen may play (AHEAD); then, one file after another so that nothing
+// waits for them, the blows and the rest of the named effects: some forty
+// short files. The skills' recordings (134 by 0.8.42, most of all the
+// decoded sound) and the creatures' voices wait for a fight with them
+// (preloadSkills, preloadVoices): decoded all at once at every start they
+// slowed the game down on phones.
+const SKILL = 'skill-';
+const AHEAD = ['tab', 'chest', 'swing', 'magic'];
 function loadRecordings() {
   if (!recordings || !context) return;
-  const all = [...Object.values(recordings.sounds), ...Object.values(recordings.effects ?? {})];
-  for (const file of new Set(all.flatMap((sound) => sound.files))) decode(file);
-  preloadVoices([...wantedVoices]);
+  const effects = recordings.effects ?? {};
+  for (const name of AHEAD) for (const file of effects[name]?.files ?? []) decode(file);
+  const named = Object.keys(effects).filter((name) => !name.startsWith(SKILL));
+  decodeInTurn([...Object.values(recordings.sounds), ...named.map((name) => effects[name])].flatMap((sound) => sound.files));
+  preload(wantedSkills, [...wantedSkills], KEPT_SKILLS, skillFiles);
+  preload(wantedVoices, [...wantedVoices], KEPT_VOICES, voiceFiles);
 }
+
+async function decodeInTurn(files) {
+  for (const file of new Set(files)) await decode(file);
+}
+
+// Decodes ahead what `keys` name, and keeps decoded only what the newest
+// `most` of all the keys asked for (`wanted`, the newest last) use.
+function preload(wanted, keys, most, filesOf) {
+  for (const key of keys) {
+    wanted.delete(key);
+    wanted.add(key);
+  }
+  while (wanted.size > most) {
+    const oldest = wanted.values().next().value;
+    wanted.delete(oldest);
+    for (const file of filesOf(oldest)) buffers.delete(file);
+  }
+  if (!context) return;
+  for (const key of keys) if (wanted.has(key)) for (const file of filesOf(key)) decode(file);
+}
+
+// The recordings of the skills of a fight, decoded ahead of its playback:
+// each skill as playSkill takes it, its id or the list it stands in with.
+const KEPT_SKILLS = 32;
+const wantedSkills = new Set(); // the effects' names, the newest last
+export function preloadSkills(skills) {
+  preload(wantedSkills, new Set(skills.map(skillEffect).filter(Boolean)), KEPT_SKILLS, skillFiles);
+}
+
+const skillFiles = (name) => recordings.effects[name].files;
 
 // The voices of the creatures and characters of a fight (by creature id or
 // look), decoded ahead of its playback. Only the voices of the last few
@@ -296,18 +334,7 @@ const KEPT_VOICES = 24;
 const wantedVoices = new Set(); // in the order asked for, the newest last
 export function preloadVoices(whos) {
   if (!recordings) return;
-  for (const who of whos) {
-    if (!who || !recordings.voices[who]) continue;
-    wantedVoices.delete(who);
-    wantedVoices.add(who);
-  }
-  while (wantedVoices.size > KEPT_VOICES) {
-    const oldest = wantedVoices.values().next().value;
-    wantedVoices.delete(oldest);
-    for (const file of voiceFiles(oldest)) buffers.delete(file);
-  }
-  if (!context) return;
-  for (const who of whos) if (wantedVoices.has(who)) for (const file of voiceFiles(who)) decode(file);
+  preload(wantedVoices, new Set(whos.filter((who) => who && recordings.voices[who])), KEPT_VOICES, voiceFiles);
 }
 
 const voiceFiles = (who) => Object.values(recordings.voices[who] ?? {}).flatMap((voice) => voice.files);
