@@ -49819,7 +49819,7 @@ button.ranking-guild {
 
 .stat-name .points-mark {
   display: inline-block;
-  margin-left: 8px;
+  margin: 0 3px 0 8px;
   vertical-align: 2px;
 }
 

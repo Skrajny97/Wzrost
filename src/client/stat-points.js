@@ -212,7 +212,7 @@ export function pointsSheet({ given = {}, back = null, onSent = null } = {}) {
     // On the day of the change every point goes first (`back`), and the
     // numbers stand beside those of the spread by the class.
     rest.textContent = back
-      ? t('Po zatwierdzeniu i różnica od „Według klasy”')
+      ? t('Różnica od „Według klasy”')
       : free > 0
         ? t('Po zatwierdzeniu. Nierozdane punkty ({count}) poczekają.', { count: formatNumber(free) })
         : t('Po zatwierdzeniu');
