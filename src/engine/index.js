@@ -124,6 +124,7 @@ export * from './guild-lands.js';
 export * from './guild-stall.js';
 export * from './cosmetics.js';
 export * from './discounts.js';
+export * from './friday-sale.js';
 export * from './payments.js';
 export * from './wanted.js';
 export * from './weeks.js';

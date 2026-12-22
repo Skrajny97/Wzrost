@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, test } from 'node:test';
-import { limitedGoods } from '../src/engine/index.js';
+import { limitedGoods, loweredGoods } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
@@ -20,6 +20,11 @@ const cosmetics = data('cosmetics');
 const winter = data('winter');
 // The hour of a day of December 2026 on the Polish clock.
 const december = (day, hour = 12) => Date.UTC(2026, 11, day, hour - 1);
+
+// The Fridays the server picked (friday-sale.js): the one of the Święta, and
+// one with nothing limited beside it.
+const fridayOf = (day, goods) => ({ id: day, percent: 20, from: day, until: day, goods });
+const FRIDAYS = [fridayOf('2026-12-25', ['frame-dragon', 'trail-frost', 'fox', 'perun', 'eclipse', 'camp-style-future']), fridayOf('2027-01-29', ['bg-throne', 'stag', 'eclipse'])];
 
 const NOTHING = { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, form: null, campStyle: null, nameFromFrame: false };
 const hero = (at, worn = {}, rest = {}) => ({
@@ -36,6 +41,7 @@ const hero = (at, worn = {}, rest = {}) => ({
   features: [],
   formLooks: [],
   limitedGoods: limitedGoods(at, content),
+  loweredGoods: loweredGoods(at, content, FRIDAYS),
   cosmetics: { ...NOTHING, ...worn },
   ...rest,
 });
@@ -155,7 +161,7 @@ test('bought from the tab for the sale’s price, after the game’s question', 
   assert.equal(textOf(named(dialog, 'sheet-text')[0]), 'Szron za 300 Punktów Systemu. Przedmiot zostanie przy tej postaci na stałe.');
   dialog.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Kup')[0].click();
   await settled();
-  assert.deepEqual(page.sent, [{ method: 'POST', path: '/api/cosmetics/buy', body: { id: 'frame-szron' } }]);
+  assert.deepEqual(page.sent, [{ method: 'POST', path: '/api/cosmetics/buy', body: { id: 'frame-szron', price: 300 } }]);
 });
 
 // The author, 22.12.2026: „poza kategorią Limitowane zrobić jeszcze
@@ -188,6 +194,80 @@ test('„Przecenione” beside „Limitowane” while something is cheaper: the 
   // All of it bought: no tab.
   const all = ['frame-szron', 'bg-szczodre', 'aura-sniezyca', 'reindeer', 'winter-warrior'];
   assert.equal(tabsOf(await shop(eve, hero(eve, { owned: all }))).some((tab) => textOf(tab) === 'Przecenione'), false);
+});
+
+// The author, 22.12.2026: „w piątki robić rabaty ogólne na rzeczy w sklepie
+// systemu, które najrzadziej schodzą”.
+test('a Friday: its goods in „Przecenione” with „Tylko dziś”, before those cheaper for longer, and at the same price in their own tab', async () => {
+  const at = december(25);
+  const screen = await shop(at, hero(at, { owned: ['fox'] }), 'przecenione');
+  assert.deepEqual(lit(screen), ['Przecenione']);
+  // Only this class's outfit, and not what the character has.
+  assert.deepEqual(cards(screen), [
+    ['Smocza ramka', 'Tylko dziś', 'Kup (400 PS)'],
+    ['Szronowe ślady', 'Tylko dziś', 'Kup (240 PS)'],
+    ['Pancerz Peruna', 'Tylko dziś', 'Kup (640 PS)'],
+    ['Renifer', 'Do 31 grudnia', 'Kup (800 PS)'],
+    ['Zbroja Szczodrych Godów', 'Do 31 grudnia', 'Kup (640 PS)'],
+  ]);
+  const card = named(screen, 'shop-item')[0];
+  assert.match(textOf(named(card, 'shop-price')[0]), /Cena przed obniżką: ?500 ?400 PS ?−20%/);
+  assert.equal(textOf(named(card, 'price-lowest')[0]), 'Najniższa cena z 30 dni przed obniżką: 500 PS');
+  // The camp's look among them, with its own card.
+  const [camp] = named(screen, 'camp-style');
+  assert.equal(textOf(named(camp, 'shop-until')[0]), 'Tylko dziś');
+  assert.match(textOf(named(camp, 'shop-price')[0]), /2000 ?1600 PS ?−20%/);
+  assert.match(textOf(camp), /Najniższa cena z 30 dni przed obniżką: 2000 PS/);
+  // Their own tabs; an owned one is quiet there.
+  assert.deepEqual(cards(await shop(at, hero(at), 'slady')).filter(([, label]) => label), [['Szronowe ślady', 'Tylko dziś', 'Kup (240 PS)']]);
+  // Not among what goes with some day.
+  assert.deepEqual(cards(await shop(at, hero(at), 'limitowane')).map(([name]) => name), ['Renifer', 'Zbroja Szczodrych Godów']);
+  // The day before and the day after: the full price.
+  for (const day of [24, 26]) assert.deepEqual(cards(await shop(december(day), hero(december(day)), 'slady')).find(([name]) => name === 'Szronowe ślady'), ['Szronowe ślady', null, 'Kup (300 PS)']);
+  // Past midnight on a page the server has not told yet.
+  assert.deepEqual(cards(await shop(december(26, 0), hero(at), 'slady')).find(([name]) => name === 'Szronowe ślady'), ['Szronowe ślady', null, 'Kup (300 PS)']);
+});
+
+test('a Friday with nothing limited: „Przecenione” first and open, with a dot on it and on the stall until it is seen', async () => {
+  const at = Date.UTC(2027, 0, 29, 11);
+  const other = await shop(at, hero(at), 'rozszerzenia');
+  assert.deepEqual(tabsOf(other).slice(0, 2).map(textOf), ['Przecenione', 'Ramki']);
+  assert.equal(limited.limitedNews(), false);
+  assert.equal(limited.loweredNews(), true);
+  assert.ok(tabsOf(other)[0].classList.contains('shop-limited--ready'));
+  assert.equal(tabsOf(other)[0].getAttribute('aria-label'), 'Przecenione, nowe obniżki');
+  const screen = await shop(at, hero(at));
+  assert.deepEqual(lit(screen), ['Przecenione']);
+  assert.deepEqual(cards(screen).map(([name, label]) => [name, label]), [['Sala tronowa', 'Tylko dziś'], ['Jeleń', 'Tylko dziś']]);
+  assert.equal(limited.loweredNews(), false);
+  assert.equal(tabsOf(screen)[0].classList.contains('shop-limited--ready'), false);
+  // Another character's outfit is new to it; what one has is not.
+  page.state.character = { ...hero(at), classId: 'mage' };
+  assert.equal(limited.loweredNews(), true);
+  page.state.character = { ...hero(at, { owned: ['eclipse'] }), classId: 'mage' };
+  assert.equal(limited.loweredNews(), false);
+});
+
+test('bought at the price on the button; where the discount is over since, the page takes the prices anew', async () => {
+  const at = Date.UTC(2027, 0, 29, 11);
+  const screen = await shop(at, hero(at));
+  const kept = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (path, options = {}) => {
+    asked.push([options.method ?? 'GET', String(path), options.body ? JSON.parse(options.body) : null]);
+    return String(path) === '/api/cosmetics/buy'
+      ? new Response(JSON.stringify({ error: { code: 'dearer', message: 'Obniżka już się skończyła. Teraz ten przedmiot kosztuje 300 PS.' } }), { status: 409 })
+      : new Response('{}', { status: 200 });
+  };
+  try {
+    named(screen, 'shop-item')[0].find((node) => node.tagName === 'BUTTON')[0].click();
+    await settled();
+    dialog.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Kup')[0].click();
+    await settled();
+    assert.deepEqual(asked, [['POST', '/api/cosmetics/buy', { id: 'bg-throne', price: 240 }], ['GET', '/api/character', null]]);
+  } finally {
+    globalThis.fetch = kept;
+  }
 });
 
 test('nothing limited: no tab, the shop opens on Ramki, and what is over is gone, but for its owner', async () => {

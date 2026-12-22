@@ -11,6 +11,18 @@
     "$comment": {
       "type": "string"
     },
+    "fridays": {
+      "description": "Piątkowe obniżki (src/engine/friday-sale.js): co piątek, cały dzień czasu polskiego, goods przedmiotów ze stałej oferty o percent % taniej, każdy innego rodzaju, najrzadziej kupowane. againDays: po ilu dniach ta sama rzecz może wrócić; newDays: tyle pierwszych dni w sklepie (od since przedmiotu) rzecz nie jest przeceniana. Obu co najmniej tyle, żeby najniższa cena z 30 dni była pełną ceną.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["percent", "goods", "againDays", "newDays"],
+      "properties": {
+        "percent": { "type": "integer", "minimum": 1, "maximum": 90 },
+        "goods": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "againDays": { "type": "integer", "minimum": 31 },
+        "newDays": { "type": "integer", "minimum": 30 }
+      }
+    },
     "discounts": {
       "description": "Obniżki (src/engine/discounts.js): o ile procent, pierwszy i ostatni dzień czasu polskiego (oba całe) i id przecenionych przedmiotów.",
       "type": "array",
@@ -306,6 +318,11 @@
             "enum": [
               "winter"
             ]
+          },
+          "since": {
+            "description": "Dzień (czasu polskiego), od którego przedmiot jest w stałej ofercie. Przez pierwsze dni (fridays.newDays) nie trafia do piątkowych obniżek. Bez tego pola przedmiot jest w sklepie od dawna.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "sale": {
             "description": "Przedmiot w sprzedaży tylko od dnia from (bez niego: od razu) do końca dnia until, czasu polskiego. Do tego dnia stoi też w zakładce Limitowane (src/engine/limited-goods.js), a potem widać go tylko u postaci, która go kupiła. Nie dla przedmiotów z event albo season, które mają swoje dni.",
