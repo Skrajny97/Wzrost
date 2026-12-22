@@ -5,7 +5,9 @@
 // ones use and which classes they play. Only reading, with the deploy's
 // Cloudflare token, the live database.
 // The repository is public, so it prints no name, no id and nothing of a
-// player: only counts, shares and levels in bands.
+// player: only counts, shares and levels in bands. A row of fewer than 3
+// characters goes into one line with the other such rows, and a count of
+// one or two inside a row shows as "<3".
 // Run by .github/workflows/game-census.yml, or by hand with the variables.
 //
 //   node tools/game-census.mjs
@@ -57,8 +59,18 @@ const now = Date.now();
 const PLAYER = "c.role = 'player'";
 const BAND = `CASE WHEN c.level < 5 THEN ' 1-4' WHEN c.level < 10 THEN ' 5-9' WHEN c.level < 20 THEN '10-19' WHEN c.level < 50 THEN '20-49'
   WHEN c.level < 100 THEN '50-99' WHEN c.level < 200 THEN '100-199' WHEN c.level < 300 THEN '200-299' WHEN c.level < 400 THEN '300-399' ELSE '400+' END`;
-const table = (rows, columns) => {
-  for (const row of rows) console.log(`  ${columns.map(([key, width]) => String(row[key] ?? '').padStart(width)).join('  ')}`);
+const LEAST = 3;
+const few = (count) => (count > 0 && count < LEAST ? `<${LEAST}` : String(count ?? ''));
+// The rows of at least LEAST characters (`size` is their count's column);
+// the smaller ones only as one sum.
+const grouped = (rows, size = 'n') => {
+  const small = rows.filter((row) => (row[size] ?? 0) < LEAST);
+  if (small.length > 0) console.log(`  (wiersze z mniej niż ${LEAST} postaciami: ${small.length}, razem postaci ${few(small.reduce((sum, row) => sum + (row[size] ?? 0), 0))})`);
+  return rows.filter((row) => (row[size] ?? 0) >= LEAST);
+};
+// `counts`: the columns that count characters, beside the row's own size.
+const table = (rows, columns, { size = 'n', counts = [] } = {}) => {
+  for (const row of grouped(rows, size)) console.log(`  ${columns.map(([key, width]) => (counts.includes(key) ? few(row[key]) : String(row[key] ?? '')).padStart(width)).join('  ')}`);
 };
 
 console.log(`== Postacie (stan na ${new Date(now).toISOString().slice(0, 16)}Z)`);
@@ -81,7 +93,7 @@ const weeks = await sql(
    FROM characters c WHERE ${PLAYER} GROUP BY week ORDER BY week`,
   [DAY, 3 * DAY, 7 * DAY],
 );
-for (const w of weeks) {
+for (const w of grouped(weeks)) {
   console.log(
     `  ${w.week}  ${String(w.n).padStart(5)}  ${pct(w.b1, w.n).padStart(7)}  ${pct(w.b3, w.n).padStart(6)}  ${pct(w.b7, w.n).padStart(6)}  ${pct(w.l10, w.n).padStart(8)}  ${pct(w.l30, w.n).padStart(8)}  ${pct(w.l100, w.n).padStart(9)}`,
   );
@@ -94,7 +106,7 @@ const bands = await sql(
    FROM characters c WHERE ${PLAYER} GROUP BY band ORDER BY MIN(c.level)`,
   [now - 7 * DAY, now - 7 * DAY, now - 7 * DAY],
 );
-table(bands, [['band', 8], ['n', 9], ['active', 8], ['gone', 8]]);
+table(bands, [['band', 8], ['n', 9], ['active', 8], ['gone', 8]], { counts: ['active', 'gone'] });
 
 console.log('\n== Odeszli przed poziomem 10 (założeni ponad 3 dni temu, nie było ich 3 dni): jak długo grali i ile kart wprowadzenia przeszli');
 const short = await sql(
@@ -107,7 +119,7 @@ const short = await sql(
   [10 * 60000, HOUR, DAY, now - 3 * DAY, now - 3 * DAY],
 );
 console.log('  czas gry   ilu  śr. poziom  śr. kart wprowadzenia  bez wprowadzenia');
-table(short, [['span', 9], ['n', 5], ['level', 11], ['cards', 22], ['skipped', 17]]);
+table(short, [['span', 9], ['n', 5], ['level', 11], ['cards', 22], ['skipped', 17]], { counts: ['skipped'] });
 
 console.log('\n== Ostatnia przeczytana karta narratora tych, którzy odeszli przed poziomem 10,, i co zostawili w toku');
 const lastCards = await sql(
@@ -124,8 +136,8 @@ const lastHunts = await sql(
    FROM characters c WHERE ${PLAYER} AND c.level < 10 AND c.created_at <= ? AND c.seen_at <= ?`,
   [now - 3 * DAY, now - 3 * DAY],
 );
-for (const h of lastHunts) {
-  console.log(`  z ${h.n}: z raportem wyprawy ${h.hunted}, z zajęciem w toku ${h.busy} (z nich ${h.ready} skończonym już przy ostatniej wizycie, nieodebranym)`);
+for (const h of grouped(lastHunts)) {
+  console.log(`  z ${h.n}: z raportem wyprawy ${few(h.hunted)}, z zajęciem w toku ${few(h.busy)} (z nich ${few(h.ready)} skończonym już przy ostatniej wizycie, nieodebranym)`);
 }
 const waits = await sql(
   `SELECT a.kind AS kind, a.minutes AS minutes, COUNT(*) AS n FROM activities a JOIN characters c ON c.id = a.character_id
@@ -155,7 +167,7 @@ const parts = await sql(
   [now - 7 * DAY, now - 7 * DAY, now - 7 * DAY],
 );
 console.log('  poziom     ilu  gildia  znajomi  Arena  karty  Targowisko  drużyna');
-for (const p of parts) {
+for (const p of grouped(parts)) {
   console.log(
     `  ${String(p.band).padStart(8)}  ${String(p.n).padStart(4)}  ${pct(p.guild, p.n).padStart(6)}  ${pct(p.friends, p.n).padStart(7)}  ${pct(p.arena, p.n).padStart(5)}  ${pct(p.cards, p.n).padStart(5)}  ${pct(p.market, p.n).padStart(10)}  ${pct(p.party, p.n).padStart(7)}`,
   );
@@ -167,7 +179,7 @@ const kinds = await sql(
    WHERE ${PLAYER} AND r.created_at > ? GROUP BY r.kind ORDER BY chars DESC`,
   [now - 7 * DAY],
 );
-table(kinds, [['kind', 14], ['chars', 6]]);
+table(kinds, [['kind', 14], ['chars', 6]], { size: 'chars' });
 
 console.log('\n== Czym zajęte są postacie teraz');
 const doing = await sql(

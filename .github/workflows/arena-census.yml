@@ -4,9 +4,8 @@
 # review of the Arena's balance (tools/arena-review.mjs, #284), and a
 # proposal of the game's files changed (tools/proposals/*.patch, #414)
 # replayed by the same characters on a copy of the game with the patches
-# applied, its skills then tuned on the same characters (TUNE=1, part 5c
-# of tools/arena-review.mjs, towards the game's own middle of each class's
-# stage, which the review of the game writes first to the runner's disk):
+# applied, with its variants (tools/proposals/variants.json; TUNE=1 of
+# tools/arena-review.mjs, part 5c, tunes its skills too, by hand):
 # run on a push of any of them to the work branch,
 # and again with "Re-run" (or the API's rerun) later. Only reads; prints
 # classes, forms, counts and shares, no names (the repository is public).
@@ -60,4 +59,4 @@ jobs:
           cd ../proposal
           for patch in tools/proposals/*.patch; do git apply "$patch"; done
           PROPOSAL=1 node tools/arena-replay.mjs
-          PROPOSAL=1 TUNE=1 TUNE_ROUNDS=16 REFERENCE="$GITHUB_WORKSPACE" GAME_STAGES="$RUNNER_TEMP/game-stages.json" node tools/arena-review.mjs
+          PROPOSAL=1 node tools/arena-review.mjs

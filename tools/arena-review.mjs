@@ -29,6 +29,7 @@
 
 import { loadData } from './validate-data.mjs';
 import { playerOf } from './difficulty-sim.mjs';
+import { proposalVariants } from './proposal-variants.mjs';
 import * as engine from '../src/engine/index.js';
 
 const FAKE = process.env.ARENA_REVIEW_FAKE === '1';
@@ -834,6 +835,17 @@ if (!PROPOSAL && process.env.STAGES_OUT) {
     if (scores.length) middles[key] = { n: one.n, mean: scores.reduce((total, score) => total + score, 0) / scores.length };
   }
   writeFileSync(process.env.STAGES_OUT, JSON.stringify(middles));
+}
+
+// --- Part 5 for each variant of the proposal (tools/proposals/variants.json) ---
+
+if (PROPOSAL) {
+  for (const { name, change } of proposalVariants()) {
+    const data = structuredClone(raw);
+    change(data);
+    console.log(`\n=== 5 (wariant: ${name}). Te same postacie w każdej formie swojej klasy (${seconds()} od startu) ===`);
+    printSwaps(swapTable(classOrder, engine.buildContent(data)), classOrder);
+  }
 }
 
 // --- Part 5c (TUNE=1 with PROPOSAL=1): the proposal's skills tuned here ---
