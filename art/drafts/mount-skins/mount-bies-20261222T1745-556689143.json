@@ -1,0 +1,23 @@
+{
+  "id": "mount-bies",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tamed Bies of old Slavic legends used as a riding mount, a giant shaggy forest demon standing on all four legs, as big and heavy as a warhorse, a deep massive chest, huge powerful shoulders, thick strong forelegs with big clawed paws, a broad nearly level back, very long shaggy black fur with blue grey highlights, patches of green moss, small ferns and pieces of old bark grown into the fur on the shoulders and the neck, a broad heavy bull-like head held high with a short muzzle, two great thick pale curved horns, one glowing red eye, two short tusks, the mouth closed, a short thick tail with a tuft, an old broken iron chain around the neck like a collar, a dark leather saddle with one stirrup in the middle of the back over a long cream white linen saddle cloth with a wide deep red geometric Slavic embroidery border and red tassels, a leather bridle with reins, dignified, calm and mighty, standing still, seen exactly from the side in profile facing right, full body from the horns to the feet and the tail, all four legs visible, the empty saddle has no rider, the creature alone, no rocks, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/bison.png",
+      "usage": "only the layout: seen exactly from the side, the size of the body, the place of the saddle and the stirrup, the level back and the four legs; draw another animal, not a bison"
+    },
+    {
+      "path": "src/client/art/monsters/bies.png",
+      "usage": "the creature players know: the same black shaggy bull-headed demon with pale curved horns, a red eye and a broken iron chain; here tamed, bigger, richer and on all four legs"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11549185379346212
+  },
+  "images": 4
+}
