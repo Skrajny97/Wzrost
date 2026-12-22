@@ -1,0 +1,23 @@
+{
+  "id": "gods-warrior-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man warrior in the armour of the heavenly smith god of the old Slavs, tall adult hero with realistic proportions and a small head, broad-shouldered and strong, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure and everything he holds well inside the image, empty space above the head and below the feet, heavy forged bronze and blackened iron plate armour whose seams and rivets glow red hot like metal just taken from the forge, one huge rounded shoulder plate shaped like an anvil, thick bronze gauntlets with glowing knuckles, a simple bronze circlet on the forehead, a long dark leather smith's apron split in the front, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, dark iron boots with bronze greaves, both hands on a huge long-handled smith's hammer with a carved oak shaft and a massive square iron head glowing orange hot, a few bright sparks flying from it, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-dragon-scale-male.png",
+      "usage": "the same body proportions, height, small head size, crisp shading and pixel art style as this character, not his green cloak, scales, dragon helmet or glaive"
+    },
+    {
+      "path": "src/client/art/portraits/warrior-male.png",
+      "usage": "the same face and hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08035764593548245
+  },
+  "images": 4
+}
