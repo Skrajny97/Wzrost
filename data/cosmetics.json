@@ -256,6 +256,22 @@
       "art": "dragon"
     },
     {
+      "id": "turon",
+      "kind": "mountSkin",
+      "name": "Turoń",
+      "description": "Postać jedzie na kudłatym turoniu z kłapiącą drewnianą paszczą, dzwonkami i czerwonymi wstążkami na rogach.",
+      "price": 1200,
+      "art": "turon"
+    },
+    {
+      "id": "bies",
+      "kind": "mountSkin",
+      "name": "Bies",
+      "description": "Postać jedzie na oswojonym biesie: w czarnym futrze rosną mu paprocie i grzyby, a na zerwanym łańcuchu wisi bursztyn.",
+      "price": 1200,
+      "art": "bies"
+    },
+    {
       "id": "aura-system",
       "kind": "aura",
       "name": "Aura Systemu",

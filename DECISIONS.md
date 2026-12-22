@@ -4153,6 +4153,21 @@ Autor (22.12.2026): „chcemy zrobić jakiegoś wierzchowca i w ogóle trochę k
 12. **Aura i ślady** Kwiatu Paproci rysuje sama gra, bez nowych obrazków. Aura to złote światło, które na brzegach przechodzi w granat, i dwa warkocze iskier, złoty i niebieski (`sparks: bloom`, `src/client/cosmetics.js`, `scenes.js`, `baked.js`). Przy każdym kroku wyrasta paproć i na chwilę zakwita na niej złoty kwiat (`src/client/trail-bands.js`).
 13. **Od kiedy w sklepie.** Każda rzecz z kolekcji ma w danych `since`, dzień wydania. Niczego nie ogranicza: późniejsze piątkowe rabaty na rzeczy, które schodzą najrzadziej, mają nie liczyć nowości z pierwszych tygodni.
 
+## Turoń i Bies: wierzchowce ze słowiańskich podań (22.12.2026, chód czeka na ocenę)
+
+Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś”. Przyjął rysunek Turonia (wersja 1) i Biesa (wersja 1), każdy po 1200 Punktów Systemu, na stałe w Sklepie Systemu.
+
+1. **Chód jest z przyjętych rysunków, bez nowych.** `tools/walk-rig.py` rozcina rysunek na części (nogi, szczęka, dzwonki, wstążki, ogon, bursztyn, czaprak) i porusza nimi z dokładnością do piksela. `tools/mount-trots.py` składa z tego klatki, a `test/flight.test.js` pilnuje, że żadna się nie powtarza, że stopy są na drodze i że jeździec nie podskakuje.
+   - **Tempo:** 20 klatek na sekundę. Jeden krok Turonia trwa 1,1 s, a Biesa 1,2 s. Cała pętla to cztery kroki, więc głowa, szczęka i wstążki nie robią w kółko tego samego.
+   - **Turoń:** stąpa kopyto po kopycie, kiwa rogami, a raz w pętli dwa razy kłapie drewnianą paszczą. Dzwonki, wstążki, broda i frędzle czapraka kołyszą się z opóźnieniem.
+   - **Bies:** idzie ciężko na łapach z pazurami i przetacza się przez palce. Oddycha, raz w pętli warczy, a paprocie, ogon i bursztyn na łańcuchu kołyszą się za ruchem.
+2. **Brakujące szczegóły.**
+   - Bliższa wstążka Turonia jest krótsza niż na rysunku i wisi przy rogu, żeby nigdy nie zasłaniała twarzy jeźdźca.
+   - Dalsze nogi Biesa to przyciemnione bliższe, bo na rysunku dalsza przednia łapa jest podwinięta i nie dałoby się na niej stanąć.
+   - Siodło i czaprak opadają razem z jeźdźcem o całe piksele, bo zginany wzór w kratkę migotał.
+3. **Rysowanie jak u Smoka** (`src/client/flight.js`): to, co wraca co krok, jest w arkuszu raz, a przez całą pętlę zmienia się tylko głowa i to, co z niej zwisa (u Biesa także ogon). Turoń ma 152 kB, a Bies 220 kB.
+4. **Po angielsku:** Turoń i Fiend (Bies jest tak nazwany w słowniku od bestiariusza).
+
 ## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
 
 Autor: „Zakładane są gildie typu III Rzesza ze skrótami nazw SS albo nazwy postaci typu "obsrane jaja" - spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”, a o przycisku dla siebie: „Chcę taki przycisk też jak mówisz w Panelu Autora”. Zmienia punkt 1 „Nowych nazw od Systemu”: nazwy nie zmienia już System o najbliższej pełnej godzinie, tylko najpierw gracz.

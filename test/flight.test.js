@@ -1,12 +1,15 @@
 // A long flight in the Walka scene, put together from its layers
-// (src/client/flight.js; the Smok, data/animations.json walk.mounts.dragon).
+// (src/client/flight.js; the Smok, data/animations.json walk.mounts.dragon),
+// and the long walks of the Turoń and the Bies, put together likewise
+// (tools/walk-rig.py).
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { drawsAsSafari, lightAround, putLayer, readNumbers } from '../src/client/flight.js';
 
-const dragon = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8')).walk.mounts.dragon;
+const mounts = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8')).walk.mounts;
+const { dragon } = mounts;
 const sheet = async (file) => {
   const bytes = readFileSync(new URL(`../src/client/${file}`, import.meta.url));
   return readNumbers(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
@@ -31,6 +34,32 @@ test('the Smok flies in the very pictures the author accepted (3145)', async () 
     assert.ok(others.some((colour) => colour >>> 24 > 0 && colour >>> 24 < 255), `frame ${index} has no shadow`);
   }
   assert.equal(all.digest('hex'), '02457dc5299a990a097e9ac0b564ef550549634261b1f506e0350d529e5a06e5');
+});
+
+test('the Turoń and the Bies walk without a stop: no picture twice in a row, none cut off, the feet on the road', async () => {
+  for (const id of ['turon', 'bies']) {
+    const mount = mounts[id];
+    const sheets = await Promise.all(mount.layers.map(({ file }) => sheet(file)));
+    assert.ok(sheets.every(Boolean), `${id}: its sheets are palette numbers without filters`);
+    assert.equal(mount.seats.length, mount.frames);
+    const { width, height, frames, seats } = mount;
+    const drawn = Array.from({ length: frames }, (_, index) => {
+      const picture = new Uint32Array(width * height);
+      mount.layers.forEach((layer, which) => putLayer(layer, sheets[which], index, picture, width));
+      return picture;
+    });
+    drawn.forEach((picture, index) => {
+      const next = (index + 1) % frames;
+      const moved = picture.reduce((sum, colour, at) => sum + (colour === drawn[next][at] ? 0 : 1), 0);
+      assert.ok(moved > 1000, `${id}: frame ${next} hardly differs from the one before it`);
+      // Three empty rows under it, as under a horse.
+      const lowest = Math.floor(picture.findLastIndex((colour) => colour !== 0) / width);
+      assert.ok(lowest >= height - 9 && lowest <= height - 4, `${id}: frame ${index} ends in row ${lowest} of ${height}`);
+      assert.ok(Math.abs(seats[next][1] - seats[index][1]) <= 1 && seats[next][0] === seats[index][0], `${id}: the rider jumps after frame ${index}`);
+      const [before, after] = [seats[(index + frames - 1) % frames][1], seats[next][1]];
+      assert.ok(before !== after || seats[index][1] === before, `${id}: the rider hops in frame ${index}`);
+    });
+  }
 });
 
 test('a picture that is not of palette numbers is left to the browser', async () => {
