@@ -10,12 +10,17 @@ import {
   brotherhoodPerk,
   craftItems,
   craftLuck,
+  dishMinutes,
   itemMinutes,
+  jewelMaxCount,
+  jewelMinutes,
   listBlock,
+  mostDishes,
   orderMinutes,
   questPeriod,
   scrollMinutes,
   sellerShare,
+  setMinutes,
   upgradeView,
   wandererGoods,
 } from '../src/engine/index.js';
@@ -44,7 +49,31 @@ describe('the Bractwa perks in the engine', () => {
       materialDrops: 0,
       rareOdds: 0,
       tanneryPremium: 0,
+      cropYield: 0,
+      mineralYield: 0,
+      jewelsFaster: 0,
+      fishYield: 0,
+      cookFaster: 0,
     });
+  });
+
+  // 3045 A (22.12.2026): until 0.8.49 the Bractwa helped only Zielarstwo,
+  // Alchemia and Rzemiosło.
+  test('every profession has a perk, from the Bractwo that orders its goods', () => {
+    const helps = { herbYield: 'herb', brewFaster: 'potion', workshopFaster: 'craft', mineralYield: 'mineral', jewelsFaster: 'jewel', cropYield: 'crop', fishYield: 'fish', cookFaster: 'dish' };
+    assert.equal(Object.keys(helps).length, content.professions.length);
+    for (const [id, goods] of Object.entries(helps)) {
+      assert.ok(brotherhoods.find((one) => one.id === perks[id].brotherhood).goods.includes(goods), id);
+      assert.equal(perks[id].byStanding.at(-1), id === 'cropYield' ? 0.1 : 0.2, id);
+    }
+    const friend = { herbalists: points('friend'), smiths: points('friend'), hunters: points('friend') };
+    const share = (id) => brotherhoodPerk(id, friend, content);
+    // A fifth less time, of a dish, of a jewel and of a gem set, and more in one order.
+    assert.equal(dishMinutes(1, content, share('cookFaster')), dishMinutes(1, content) * 0.8);
+    assert.equal(jewelMinutes('epic', 1, content, share('jewelsFaster')), jewelMinutes('epic', 1, content) * 0.8);
+    assert.equal(setMinutes('emerald', 1, content, share('jewelsFaster')), 96);
+    assert.equal(jewelMaxCount('epic', 1, content, share('jewelsFaster')), 15);
+    assert.equal(mostDishes(content.dishesById['baked-turnip'], 1, { turnip: 1000 }, content, share('cookFaster')), 90);
   });
 
   test('every standing gives at least as much as the one before, the last more than the first, and only the perk’s own Bractwo counts', () => {

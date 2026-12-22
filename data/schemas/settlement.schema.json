@@ -152,7 +152,7 @@
         "perks": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["special", "quality", "market", "forge", "herbYield", "brewFaster", "potionFights", "anvilDiscount", "workshopFaster", "workshopLuck", "materialDrops", "rareOdds", "tanneryPremium", "marketFee", "wandererItems", "auctionHours"],
+          "required": ["special", "quality", "market", "forge", "herbYield", "brewFaster", "potionFights", "anvilDiscount", "workshopFaster", "workshopLuck", "materialDrops", "rareOdds", "tanneryPremium", "marketFee", "wandererItems", "auctionHours", "cropYield", "mineralYield", "jewelsFaster", "fishYield", "cookFaster"],
           "properties": {
             "special": { "type": "string", "minLength": 1 },
             "quality": { "type": "string", "minLength": 1 },
@@ -167,6 +167,11 @@
             "materialDrops": { "type": "string", "minLength": 1 },
             "rareOdds": { "type": "string", "minLength": 1 },
             "tanneryPremium": { "type": "string", "minLength": 1 },
+            "cropYield": { "type": "string", "minLength": 1 },
+            "mineralYield": { "type": "string", "minLength": 1 },
+            "jewelsFaster": { "type": "string", "minLength": 1 },
+            "fishYield": { "type": "string", "minLength": 1 },
+            "cookFaster": { "type": "string", "minLength": 1 },
             "marketFee": { "type": "string", "minLength": 1 },
             "wandererItems": { "type": "string", "minLength": 1 },
             "auctionHours": { "type": "string", "minLength": 1 }
@@ -264,6 +269,11 @@
         "materialDrops": { "$ref": "#/definitions/brotherhoodPerk" },
         "rareOdds": { "$ref": "#/definitions/brotherhoodPerk" },
         "tanneryPremium": { "$ref": "#/definitions/brotherhoodPerk" },
+        "cropYield": { "$ref": "#/definitions/brotherhoodPerk" },
+        "mineralYield": { "$ref": "#/definitions/brotherhoodPerk" },
+        "jewelsFaster": { "$ref": "#/definitions/brotherhoodPerk" },
+        "fishYield": { "$ref": "#/definitions/brotherhoodPerk" },
+        "cookFaster": { "$ref": "#/definitions/brotherhoodPerk" },
         "marketFee": { "$ref": "#/definitions/brotherhoodPerk" },
         "wandererItems": { "$ref": "#/definitions/brotherhoodPerk" },
         "auctionHours": { "$ref": "#/definitions/brotherhoodPerk" }

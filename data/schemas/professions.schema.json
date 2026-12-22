@@ -254,6 +254,7 @@
             }
           }
         },
+        "about": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa pod „Jak to działa?” (3044)." },
         "mastery": {
           "type": "object",
           "additionalProperties": false,
@@ -338,6 +339,7 @@
           "maximum": 1,
           "description": "Szansa każdej uwarzonej mikstury na jedną dodatkową."
         },
+        "about": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa pod „Jak to działa?” (3044)." },
         "mastery": {
           "type": "object",
           "additionalProperties": false,
@@ -1006,6 +1008,7 @@
           "maximum": 1,
           "description": "Losowość urobku: ± tyle części."
         },
+        "about": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa pod „Jak to działa?” (3044)." },
         "mastery": {
           "type": "object",
           "additionalProperties": false,
@@ -1080,6 +1083,7 @@
             "noVeins",
             "revealed",
             "revealedOre",
+            "moved",
             "hidden",
             "busy",
             "claimFirst",
@@ -1145,6 +1149,7 @@
                 "minLength": 1
               }
             },
+            "moved": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
             "revealedOre": {
               "type": "array",
               "minItems": 1,
@@ -1345,6 +1350,13 @@
             }
           }
         },
+        "mastery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to", "chance"],
+          "description": "Mistrzostwo (3047 A): od poziomu from do to rośnie do chance szansa, że kamień sztuki się nie zużyje.",
+          "properties": { "from": { "type": "integer", "minimum": 1 }, "to": { "type": "integer", "minimum": 2 }, "chance": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 } }
+        },
         "transmute": {
           "type": "object",
           "additionalProperties": false,
@@ -1417,6 +1429,9 @@
             "missingCompanion",
             "revealed",
             "gem",
+            "kept",
+            "mastery",
+            "moved",
             "hidden",
             "patternAt",
             "busy",
@@ -1548,6 +1563,9 @@
                 "minLength": 1
               }
             },
+            "kept": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "mastery": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "moved": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
             "missingCompanion": {
               "type": "array",
               "minItems": 1,
@@ -1699,6 +1717,11 @@
             "type": "integer",
             "minimum": 1,
             "description": "Poziom Górnictwa, od którego się go kopie, i Jubilerstwa, od którego się go szlifuje i oprawia."
+          },
+          "formerLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Kamień: poziom sprzed 0.8.49 (3053 A), dla kopania zaczętego wcześniej i dla napisu graczom między starym a nowym progiem."
           },
           "perHour": {
             "type": "number",

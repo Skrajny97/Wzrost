@@ -53,6 +53,7 @@ import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { requireOpen } from './mining.js';
+import { perkOf } from './perks.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
@@ -77,7 +78,9 @@ function jewelOrder(player, level, body) {
   // As many as the gems and the ore allow (checked by the caller), and as
   // fit in one order's time (jewelMaxCount: 48 h, the author, 1.12.2026).
   if (!Number.isSafeInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
-  const most = jewelMaxCount(gem.rarity, level, content());
+  // The Bractwo Kowali works sooner (3045 A), at a setting too.
+  const faster = perkOf(player.row, 'jewelsFaster');
+  const most = jewelMaxCount(gem.rarity, level, content(), faster);
   if (body.count > most) {
     throw new ApiError(400, 'order_too_long', t('Jedno zlecenie trwa najwyżej {hours} h. Tej biżuterii zrobisz w nim najwyżej {count} szt.', { hours: Math.floor(jewelcrafting.maxMinutes / 60), count: most }));
   }
@@ -89,7 +92,7 @@ function jewelOrder(player, level, body) {
   return {
     // The ore by the jewels' level (jewelOres).
     cost: jewelCost(base, gem.rarity, body.count, content(), jewelLevel),
-    minutes: jewelOrderMinutes(body.count, gem.rarity, level, content()),
+    minutes: jewelOrderMinutes(body.count, gem.rarity, level, content(), faster),
     options: { base: base.id, rarity: gem.rarity, count: body.count, level: jewelLevel },
   };
 }
@@ -127,7 +130,7 @@ function settingOrder(player, level, body) {
   // (finishJewels); at home it is in already (settlePendingGems).
   if (item.pendingGem) throw new ApiError(409, 'gem_waiting', t('Ten przedmiot czeka już na kamień: {gem}.', { gem: content().mineralsById[item.pendingGem]?.name ?? item.pendingGem }));
   const gem = itemGem(level, body, item);
-  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content()), options: { set: true, item: item.id, itemName: itemName(item, content()), gem: gem.id } };
+  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content(), perkOf(player.row, 'jewelsFaster')), options: { set: true, item: item.id, itemName: itemName(item, content()), gem: gem.id } };
 }
 
 // Whether a setting of the character's or of its Awatars' is under way in
@@ -172,7 +175,7 @@ function companionSettingOrder(player, level, body) {
   const gem = itemGem(level, body, item);
   return {
     cost: { [gem.id]: 1 },
-    minutes: setMinutes(gem.id, level, content()),
+    minutes: setMinutes(gem.id, level, content(), perkOf(player.row, 'jewelsFaster')),
     options: { set: true, companion: companion.id, companionName: companion.name, slot, mark: settingMark(item), itemName: itemName(item, content()), gem: gem.id },
   };
 }
@@ -192,7 +195,7 @@ function coreSettingOrder(player, level, body) {
   if (coreOf(player.row).gem === gem.id) throw new ApiError(409, 'same_gem', `${gem.name} już tkwi w Rdzeniu.`);
   if (weakerGem(gem.id, coreOf(player.row).gem, content())) throw new ApiError(409, 'weaker_gem', t('W Rdzeniu tkwi {gem}. Oprawisz w nim tylko mocniejszy kamień.', { gem: content().mineralsById[coreOf(player.row).gem].name }));
   const name = content().slotsById.core?.name ?? 'Rdzeń';
-  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content()), options: { set: true, core: true, itemName: name, gem: gem.id } };
+  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content(), perkOf(player.row, 'jewelsFaster')), options: { set: true, core: true, itemName: name, gem: gem.id } };
 }
 
 // In the simplified mode, what each gem set in an item would make of the
@@ -401,7 +404,7 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
   const worked = stop ? Math.floor(elapsed / 60000) : activity.minutes;
   const results =
     done > 0
-      ? craftJewels({ baseId: base.id, rarityId: options.rarity, count: done, level: options.level, professionLevel: before.level, met: JSON.parse(row.met ?? '[]'), seed: activity.seed, luck: minigame?.luck ?? 0 }, content())
+      ? craftJewels({ baseId: base.id, rarityId: options.rarity, count: done, level: options.level, professionLevel: before.level, met: JSON.parse(row.met ?? '[]'), seed: activity.seed, luck: minigame?.luck ?? 0, }, content())
       : [];
   const madeCount = results.filter((result) => result.made).length;
   // The gems of the jewels not done come back, and the ore of those and of
@@ -412,6 +415,9 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
     ...shareOf(Object.fromEntries(Object.entries(taken).filter(([id]) => !isGem(id))), options.count - madeCount, options.count),
   };
   if (done === 0) return giveBack(back);
+  // And the gems the mastery saved (3047 A).
+  const kept = results.filter((result) => result.kept).length;
+  if (kept > 0) back[gem.id] = (back[gem.id] ?? 0) + kept;
   return saveReport(back, { base, rarityId: options.rarity, results }, worked, null);
 
   // Saves the report of the work with what comes back to the character

@@ -29,6 +29,7 @@ import {
   gatheringYield,
   gearWearers,
   gemOf,
+  gemsMovedFor,
   herbSlots,
   herbsPerHour,
   isUnlocked,
@@ -48,6 +49,7 @@ import {
   mealStacks,
   mealStrength,
   mineralsPerHour,
+  movedGemLevels,
   miningMinutes,
   mostDishes,
   mostPotions,
@@ -180,6 +182,14 @@ function masteryText(table, texts, level) {
   return chance > 0 ? say(texts, 'mastery', 0, { chance: decimalText(chance * 100, content()) }) : null;
 }
 
+// What the page tells a character whose level is between a gem's of before
+// 0.8.49 and its level now (3053 A), or null.
+function movedText(texts, level) {
+  if (!gemsMovedFor(level, content())) return null;
+  const [a, b, c, d] = movedGemLevels(content());
+  return say(texts, 'moved', 0, { a, b, c, d });
+}
+
 // Whether the character knows the recipe of a potion: Alchemia open and at
 // least at the potion's level. Brewing needs it. Using a potion
 // needs it or, since 1272 (26.11.2026), the potion's level of the character
@@ -309,6 +319,7 @@ export function professionsView(row, now) {
       // How many herbs at once now, and from which levels more.
       slots: herbSlots(gatherer.level, content()),
       slotLevels: gathering.slots,
+      about: gathering.about,
       // Past Zielarstwo's mastery, its chance of a herb twice (952.3 A).
       mastery: masteryText(gathering, content().professionTexts, gatherer.level),
       herbs: content().herbs.map((herb) =>
@@ -400,7 +411,7 @@ function fishingView(level, row) {
     mastery: masteryText(fishing, fishing.texts, level),
     fish: content().fish.map((fish) =>
       fish.level <= level
-        ? { id: fish.id, name: fish.name, description: fish.description, level: fish.level, perHour: fishPerHour(fish, level, content()) * fishingYield(content()), count: pantry[fish.id] ?? 0 }
+        ? { id: fish.id, name: fish.name, description: fish.description, level: fish.level, perHour: fishPerHour(fish, level, content(), 1 + perkOf(row, 'fishYield')) * fishingYield(content()), count: pantry[fish.id] ?? 0 }
         : { id: fish.id, level: fish.level, hidden: true, hint: say(fishing.texts, 'hidden', 0, { level: fish.level }) },
     ),
   };
@@ -417,11 +428,13 @@ function cookingView(level, row) {
   const { cooking } = content();
   const pantry = pantryOf(row);
   const stock = { ...pantry, ...herbsOf(row) };
+  // The Bractwo Łowców's shorter cooking (3045 A).
+  const faster = perkOf(row, 'cookFaster');
   const nameOf = (id) => content().herbsById[id]?.name ?? content().pantryById[id]?.name ?? id;
   return {
     professionId: cooking.profession,
     place: cooking.place,
-    dishMinutes: dishMinutes(level, content()),
+    dishMinutes: dishMinutes(level, content(), faster),
     maxMinutes: cooking.maxMinutes,
     mealMinutes: cooking.meal.minutes,
     about: cooking.about.map((_, index) => say(cooking, 'about', index)),
@@ -437,7 +450,7 @@ function cookingView(level, row) {
             bonus: mealBonusText(dish, content()),
             ingredients: Object.entries(dish.ingredients).map(([id, need]) => ({ id, name: nameOf(id), need, have: stock[id] ?? 0, group: content().herbsById[id] ? 'herb' : content().pantryById[id]?.group })),
             count: pantry[dish.id] ?? 0,
-            most: mostDishes(dish, level, stock, content()),
+            most: mostDishes(dish, level, stock, content(), faster),
             price: content().pantryById[dish.id]?.price ?? 0,
           }
         : { id: dish.id, level: dish.level, hidden: true, hint: say(cooking.texts, 'hidden', 0, { level: dish.level }) },
@@ -465,7 +478,7 @@ function farmingView(level, row) {
     mastery: masteryText(farming, farming.texts, level),
     crops: content().crops.map((crop) =>
       crop.level <= level
-        ? { id: crop.id, name: crop.name, description: crop.description, level: crop.level, perHour: cropsPerHour(crop, level, content()) * farmingYield(content()) * farming.plotShare, count: pantry[crop.id] ?? 0 }
+        ? { id: crop.id, name: crop.name, description: crop.description, level: crop.level, perHour: cropsPerHour(crop, level, content(), 1 + perkOf(row, 'cropYield')) * farmingYield(content()) * farming.plotShare, count: pantry[crop.id] ?? 0 }
         : { id: crop.id, level: crop.level, hidden: true, hint: say(farming.texts, 'hidden', 0, { level: crop.level }) },
     ),
   };
@@ -490,6 +503,7 @@ function miningView(level, row) {
     about: mining.about.map((_, index) => say(mining, 'about', index, { yield: percent(mining.yieldPerLevel), share: percent(mining.veins.share) })),
     // Past Górnictwo's mastery, its chance of a mineral twice (952.4 A).
     mastery: masteryText(mining, mining.texts, level),
+    moved: movedText(mining.texts, level),
     minerals: content().minerals.map((mineral) =>
       mineral.level <= level
         ? {
@@ -498,7 +512,7 @@ function miningView(level, row) {
             name: mineral.name,
             level: mineral.level,
             color: mineralColor(mineral),
-            perHour: mineralsPerHour(mineral, level, content()),
+            perHour: mineralsPerHour(mineral, level, content(), 1 + perkOf(row, 'mineralYield')),
             count: minerals[mineral.id] ?? 0,
           }
         : { id: mineral.id, kind: mineral.kind, level: mineral.level, hidden: true, hint: say(mining.texts, 'hidden', 0, { level: mineral.level }) },
@@ -519,11 +533,16 @@ function jewelView(level, row) {
   const learned = JSON.parse(row.patterns ?? '[]');
   const hint = (from) => say(jewelcrafting.texts, 'hidden', 0, { level: from });
   const bases = jewelBases(content());
+  // The Bractwo Kowali's shorter work (3045 A).
+  const faster = perkOf(row, 'jewelsFaster');
   const owned = (mineral) => ({ id: mineral.id, name: mineral.name, have: minerals[mineral.id] ?? 0 });
   return {
     professionId: jewelcrafting.profession,
     place: jewelcrafting.place,
     about: jewelcrafting.about,
+    // Past Jubilerstwo's mastery, the chance to keep a jewel's gem (3047 A).
+    mastery: masteryText(jewelcrafting, jewelcrafting.texts, level),
+    moved: movedText(jewelcrafting.texts, level),
     // The przemiana of gems (913): how many gems give one a rarity up.
     transmute: jewelcrafting.transmute,
     // The longest order, in minutes (48 h, the author, 1.12.2026).
@@ -567,7 +586,7 @@ function jewelView(level, row) {
         gem: owned(gem),
         ore: owned(oreOf(rarity.id, content())),
         ...(gem.level <= level
-          ? { chance: jewelChance(rarity.id, level, content()), itemMinutes: jewelMinutes(rarity.id, level, content()), maxCount: jewelMaxCount(rarity.id, level, content()) }
+          ? { chance: jewelChance(rarity.id, level, content()), itemMinutes: jewelMinutes(rarity.id, level, content(), faster), maxCount: jewelMaxCount(rarity.id, level, content(), faster) }
           : { hidden: true, hint: hint(gem.level) }),
       };
     }),
@@ -575,7 +594,7 @@ function jewelView(level, row) {
       .filter((mineral) => mineral.kind === 'gem')
       .map((gem) =>
         gem.level <= level
-          ? { id: gem.id, name: gem.name, color: mineralColor(gem), bonus: gem.setBonus, have: minerals[gem.id] ?? 0, minutes: setMinutes(gem.id, level, content()) }
+          ? { id: gem.id, name: gem.name, color: mineralColor(gem), bonus: gem.setBonus, have: minerals[gem.id] ?? 0, minutes: setMinutes(gem.id, level, content(), faster) }
           : { id: gem.id, level: gem.level, hidden: true, hint: hint(gem.level) },
       ),
     // The items the hired companions wear, which take a gem as the

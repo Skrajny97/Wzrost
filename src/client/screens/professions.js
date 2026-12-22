@@ -662,7 +662,7 @@ export function mountProfessions(container, { params, navigate }) {
       // report to claim is always at the top, above the place (the author).
       works(character, 'herbs', gatheringCard),
       testTools(character, 'herbs', t('Tryb testowy: zbieranie skończy się od razu, z tym samym wynikiem.')),
-      placeCard(gathering.place),
+      placeCard(gathering.place, gathering.about),
       levelCard(profession, t('zbierania')),
       gatherForm(character, gathering),
     );
@@ -1130,10 +1130,10 @@ export function mountProfessions(container, { params, navigate }) {
         gathering.herbs.filter((herb) => herb.hidden).map((herb) => ({ art: herbIcon(herb.id), level: herb.level, hint: herb.hint })),
         toggle,
       );
-      const share = chosen.length;
+      // Each herb chosen is gathered the whole of the time (3044).
       const expected = chosen.map((id) => {
         const herb = known.find((candidate) => candidate.id === id);
-        const middle = (herb.perHour * minutes) / 60 / share;
+        const middle = (herb.perHour * minutes) / 60;
         const low = Math.max(0, Math.floor(middle * (1 - gathering.spread)));
         const high = Math.ceil(middle * (1 + gathering.spread));
         return { herb, low, high };
@@ -2281,6 +2281,8 @@ export function mountProfessions(container, { params, navigate }) {
       gold,
       // Past Górnictwo's mastery, its chance of a mineral twice (952.4 A).
       mining.mastery && h('p', { class: 'muted', text: mining.mastery }),
+      // For one between a gem's old level and its new one (3053 A).
+      mining.moved && h('p', { class: 'muted', text: mining.moved }),
       shadows(
         mining.minerals.filter((mineral) => mineral.hidden),
         mineralIcon,
@@ -2386,9 +2388,8 @@ export function mountProfessions(container, { params, navigate }) {
         fishing.fish.filter((fish) => fish.hidden).map((fish) => ({ art: fishIcon(fish.id), level: fish.level, hint: fish.hint })),
         toggle,
       );
-      const share = chosen.length;
       const expected = picked.map((fish) => {
-        const middle = (fish.perHour * minutes) / 60 / share;
+        const middle = (fish.perHour * minutes) / 60;
         const low = Math.max(0, Math.floor(middle * (1 - fishing.spread)));
         const high = Math.ceil(middle * (1 + fishing.spread));
         return `${fish.name} ${low === high ? formatNumber(low) : `${formatNumber(low)}–${formatNumber(high)}`}`;
@@ -3236,6 +3237,8 @@ export function mountProfessions(container, { params, navigate }) {
             class: 'muted',
             text: t('Każda sztuka ma {chance} szans na powodzenie. Nieudana zabiera swój kamień, a kruszec wraca.', { chance: percentText(rarity.chance) }),
           }),
+        // Past the mastery, the chance to keep a gem (3047 A).
+        jewelcrafting.mastery && h('p', { class: 'muted', text: jewelcrafting.mastery }),
         // With the slider out, its level is in it.
         (pattern.levels.least === pattern.levels.most || topLevel()) && h('p', { class: 'muted', text: t('Biżuteria dostanie poziom postaci: {level}.', { level: formatNumber(character.level) }) }),
         h('p', {
@@ -3255,7 +3258,7 @@ export function mountProfessions(container, { params, navigate }) {
       h('h2', { class: 'section-title', id: 'jewels-title', text: t('Wzory') }),
       who.element,
       steps,
-      fill(rest, h('h3', { class: 'workshop-subtitle', text: t('Kamień') }), rarityRow, hiddenRarities(jewelcrafting.rarities, 'jewelcrafting'), levelBox, needs, picker),
+      fill(rest, h('h3', { class: 'workshop-subtitle', text: t('Kamień') }), rarityRow, hiddenRarities(jewelcrafting.rarities, 'jewelcrafting'), jewelcrafting.moved && h('p', { class: 'muted', text: jewelcrafting.moved }), levelBox, needs, picker),
     );
   }
 
@@ -3958,6 +3961,7 @@ export function jewelsReport(report, heading, findSheet) {
       !set && report.made && h('p', { class: 'herb-estimate', text: report.made }),
       !set && report.items.length > 0 && h('ul', { class: 'item-list' }, report.items.map(row)),
       !set && report.stored && h('p', { class: 'muted', text: report.stored }),
+      !set && report.kept && h('p', { class: 'herb-room herb-room--lucky', text: report.kept }),
       !set && report.failedText && h('p', { class: 'herb-room herb-room--full', text: report.failedText }),
       workSummary(report),
     ),

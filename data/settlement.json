@@ -146,12 +146,17 @@
       "herbYield": "Zielarstwo zbiera {value}% więcej ziół",
       "brewFaster": "Alchemia warzy {value}% krócej",
       "potionFights": "Mikstury na czas działają o {value} {fights} dłużej",
+      "cropYield": "Rolnictwo daje {value}% więcej plonów",
       "anvilDiscount": "Kowadło {value}% taniej",
       "workshopFaster": "Warsztat pracuje {value}% krócej",
       "workshopLuck": "Warsztat: szansa na przedmiot o rzadkość wyżej +{value} pkt proc.",
+      "mineralYield": "Górnictwo daje {value}% więcej kamieni i kruszców",
+      "jewelsFaster": "Jubilerstwo pracuje {value}% krócej",
       "materialDrops": "Ze stworów {value}% więcej materiałów",
       "rareOdds": "Elity i czempioni {value}% częściej",
       "tanneryPremium": "Garbarnia płaci o {value} pkt proc. więcej",
+      "fishYield": "Rybołówstwo daje {value}% więcej ryb",
+      "cookFaster": "Gotowanie trwa {value}% krócej",
       "marketFee": "Opłata Targowiska {value}%",
       "wandererItems": "Wędrowny handlarz wykłada {value} {items}",
       "auctionHours": "Aukcje do {value} godzin"
@@ -164,19 +169,24 @@
     "gold": "Złoto"
   },
   "brotherhoodPerks": {
-    "$comment": "Korzyści stopni Bractw (odpowiedzi autora 589–593, 4.11.2026: „wszystkie opcje … jeśli nie zaburzą balansu”): każda liczba według stopnia reputacji Bractwa brotherhood (Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel; byStanding), liczona w src/engine/settlement.js (brotherhoodPerk). anvilDiscount: o tyle mniej złota za ulepszenie na Kowadle; workshopFaster: o tyle krócej pracuje Warsztat; workshopLuck: o tyle więcej szansy, że Warsztat zrobi przedmiot o rzadkość wyżej, zapisane w zamówieniu przy złożeniu; marketFee: opłata Targowiska od sprzedaży, zapisana w ofercie przy wystawieniu; wandererItems: ile przedmiotów wykłada wędrowny handlarz; auctionHours: najdłuższa aukcja w godzinach. herbYield: o tyle więcej ziół z Zielarstwa, zapisane w zbieraniu przy rozpoczęciu; brewFaster: o tyle krócej warzy Alchemia; potionFights: o tyle walk dłużej działa mikstura na czas wypita z plecaka; materialDrops: o tyle więcej materiałów ze stworów na wyprawach; rareOdds: o tyle częściej elity i czempioni (591 B o połowę, zob. DECISIONS.md); tanneryPremium: o tyle punktów procentowych więcej płaci Garbarnia, a najwyższa z tych liczb podnosi też najwyższą cenę materiałów (buyCeiling), więc i to, za ile Wszebor sprzedaje. Na stopniu Obcy liczby są takie jak bez Bractw.",
+    "$comment": "Korzyści stopni Bractw (odpowiedzi autora 589–593, 4.11.2026: „wszystkie opcje … jeśli nie zaburzą balansu”): każda liczba według stopnia reputacji Bractwa brotherhood (Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel; byStanding), liczona w src/engine/settlement.js (brotherhoodPerk). anvilDiscount: o tyle mniej złota za ulepszenie na Kowadle; workshopFaster: o tyle krócej pracuje Warsztat; workshopLuck: o tyle więcej szansy, że Warsztat zrobi przedmiot o rzadkość wyżej, zapisane w zamówieniu przy złożeniu; marketFee: opłata Targowiska od sprzedaży, zapisana w ofercie przy wystawieniu; wandererItems: ile przedmiotów wykłada wędrowny handlarz; auctionHours: najdłuższa aukcja w godzinach. herbYield: o tyle więcej ziół z Zielarstwa, zapisane w zbieraniu przy rozpoczęciu; brewFaster: o tyle krócej warzy Alchemia; potionFights: o tyle walk dłużej działa mikstura na czas wypita z plecaka; od 0.8.49 każda Profesja ma swoje Bractwo (3045 A, autor 22.12.2026), to, które zamawia jej towary: cropYield: o tyle więcej plonów, mineralYield: o tyle więcej kamieni i kruszców (bez złota z żył), fishYield: o tyle więcej ryb, zapisane w pracy przy rozpoczęciu; jewelsFaster: o tyle krócej trwa wyrób biżuterii i oprawianie; cookFaster: o tyle krócej trwa gotowanie; materialDrops: o tyle więcej materiałów ze stworów na wyprawach; rareOdds: o tyle częściej elity i czempioni (591 B o połowę, zob. DECISIONS.md); tanneryPremium: o tyle punktów procentowych więcej płaci Garbarnia, a najwyższa z tych liczb podnosi też najwyższą cenę materiałów (buyCeiling), więc i to, za ile Wszebor sprzedaje. Na stopniu Obcy liczby są takie jak bez Bractw.",
     "anvilDiscount": { "brotherhood": "smiths", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
     "workshopFaster": { "brotherhood": "smiths", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
     "workshopLuck": { "brotherhood": "smiths", "byStanding": [0, 0.01, 0.02, 0.03, 0.04] },
+    "mineralYield": { "brotherhood": "smiths", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
+    "jewelsFaster": { "brotherhood": "smiths", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
     "marketFee": { "brotherhood": "merchants", "byStanding": [0.01, 0.008, 0.006, 0.004, 0.002] },
     "wandererItems": { "brotherhood": "merchants", "byStanding": [3, 3, 4, 4, 5] },
     "auctionHours": { "brotherhood": "merchants", "byStanding": [24, 30, 36, 42, 48] },
     "herbYield": { "brotherhood": "herbalists", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
     "brewFaster": { "brotherhood": "herbalists", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
     "potionFights": { "brotherhood": "herbalists", "byStanding": [0, 0, 1, 1, 2] },
+    "cropYield": { "brotherhood": "herbalists", "byStanding": [0, 0.03, 0.05, 0.08, 0.1] },
     "materialDrops": { "brotherhood": "hunters", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
     "rareOdds": { "brotherhood": "hunters", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
-    "tanneryPremium": { "brotherhood": "hunters", "byStanding": [0, 0.02, 0.04, 0.06, 0.08] }
+    "tanneryPremium": { "brotherhood": "hunters", "byStanding": [0, 0.02, 0.04, 0.06, 0.08] },
+    "fishYield": { "brotherhood": "hunters", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
+    "cookFaster": { "brotherhood": "hunters", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] }
   },
   "brotherhoodsModule": {
     "$comment": "Moduł Bractw (#366; DECISIONS.md, „Moduł Bractw: plan przyjęty do budowy”), w grze tylko tam, gdzie BROTHERHOODS jest „on” (src/server/features.js); gdzie indziej Osada jak przed nim. standings: stopnie po Przyjacielu, Brat przy 3000 pkt i Mistrz przy 6000 pkt (1788 C), z nazwą u postaci kobiecej (female: Siostra, Mistrzyni). ranks: po Przyjacielu ranga przy from punktów i kolejna co every punktów, bez końca (1788 A, 1813); każda daje goodsPerRank więcej towaru Bractwa z własnej pracy (Zielarze ziół z Zielarstwa i Szklarni, Kowale części ze Stołu rozbiórki, Łowcy materiałów ze stworów, Kupcy złota z wypraw). perks: liczby korzyści na stopniach Brat i Mistrz, dopisywane do brotherhoodPerks.byStanding (1812). rewards: nagrody za stopień Brat i Mistrz, dopisywane do standingRewards (1812): 8 i 12 Punktów Systemu, Zielarze 30 i 40 ziół, Kowale 10 Krwawników i 5 Gwiezdnych odprysków, Łowcy 20 i 25 materiałów, Kupcy 10 000 i 20 000 złota. masters: opowieści czterech mistrzów, po 7 rozdziałów, jeden na stopień (1800 A, 2244–2248): scena (story), Próba (trial; fact to licznik z feats postaci, src/engine/brotherhood-tales.js) i dar w rozdziałach Brat i Mistrz (1812); effect to rodzaj daru, a value jego liczba: restShorter (Wianek z ruty) skraca odpoczynek między wyprawami o tę część, potionPower (Zielnik) wzmacnia mikstury leczenia i many, tableParts (Gromowy młot) dodaje części ze Stołu rozbiórki, upgradeChance (Znak Twardosza) dodaje punkty procentowe szansy na Kowadle, wantedReward (Rysi pazur) złoto i Punkty Czasu za listy gończe, worldBossReward (Róg Jarogniewa) złoto i materiały ze skrzyni Postrachu Krainy, sellPrice (Bursztynowa pieczęć) dodaje się do premii Skupu złomu, explorationGold (Szlak Sobiesławy) złoto z wypraw. chapterReputation: reputacja za kolejne rozdziały, od 25 do 300 pkt. fallbacks: Próba zastępcza w rozdziale, gdy postać nie ma jeszcze tego, co liczy jego Próba (np. Górnictwa przed 25. poziomem), żeby Próba zawsze liczyła to, co postać już może robić.",
@@ -189,7 +199,8 @@
       "anvilDiscount": [0.25, 0.3], "workshopFaster": [0.25, 0.3], "workshopLuck": [0.05, 0.06],
       "marketFee": [0.001, 0], "wandererItems": [6, 7], "auctionHours": [60, 72],
       "herbYield": [0.25, 0.3], "brewFaster": [0.25, 0.3], "potionFights": [3, 4],
-      "materialDrops": [0.25, 0.3], "rareOdds": [0.25, 0.3], "tanneryPremium": [0.1, 0.12]
+      "materialDrops": [0.25, 0.3], "rareOdds": [0.25, 0.3], "tanneryPremium": [0.1, 0.12],
+      "cropYield": [0.12, 0.15], "mineralYield": [0.25, 0.3], "jewelsFaster": [0.25, 0.3], "fishYield": [0.25, 0.3], "cookFaster": [0.25, 0.3]
     },
     "rewards": {
       "systemPoints": [8, 12],

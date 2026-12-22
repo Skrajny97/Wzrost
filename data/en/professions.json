@@ -109,7 +109,11 @@
     "place": {
       "name": "System Grove",
       "description": "More grows here than meets the eye. The System reveals herbs only when it judges that you can recognise them."
-    }
+    },
+    "about": [
+      "You choose the herbs and the time of the gathering, from 10 minutes to 12 hours. You gather every kind you choose for the whole of that time, so the more kinds you choose, the more herbs you bring back.",
+      "With each Herbalism level the System reveals new herbs and lets you gather several kinds at once. In Alchemy you brew potions from them, and Jagna the herbalist and the scrap dealer buy them."
+    ]
   },
   "brewing": {
     "place": {
@@ -261,6 +265,9 @@
       "revealedOre": [
         "The System reveals a new ore: {mineral}"
       ],
+      "moved": [
+        "Emerald, Sapphire, Ruby and Diamond are now revealed at the same levels at which Crafting makes epic, legendary, mythic and divine items: {a}, {b}, {c} and {d}. The stones you have stay yours."
+      ],
       "hidden": [
         "Hidden by the System until Mining level {level}."
       ],
@@ -284,7 +291,7 @@
       "description": "The water here is so still that the sky shows in it. The System reveals fish only when it judges that you can catch them."
     },
     "about": [
-      "You choose the fish and the time of the fishing, from 10 minutes to 12 hours. With each Fishing level the System reveals new fish and lets you catch several kinds at once.",
+      "You choose the fish and the time of the fishing, from 10 minutes to 12 hours. You catch every kind you choose for the whole of that time, so the more kinds you choose, the more fish you bring home. With each Fishing level the System reveals new fish and lets you catch several kinds at once.",
       "Fish take no room in the bag: you keep them in the Pantry. Zbylut the innkeeper will buy them, and they are also used in Cooking and Alchemy."
     ],
     "texts": {
@@ -536,6 +543,15 @@
       ],
       "gem": [
         "The System now lets you cut and set the stone: {gem}"
+      ],
+      "kept": [
+        "Saved: {gems}."
+      ],
+      "mastery": [
+        "Each piece of jewellery has a {chance}% chance not to use up its stone."
+      ],
+      "moved": [
+        "You now make epic, legendary, mythic and divine jewellery from the same levels as such items in Crafting: {a}, {b}, {c} and {d}. Your jewellery and stones stay, and orders already begun finish as before."
       ],
       "hidden": [
         "Hidden by the System until Jewelcrafting level {level}."

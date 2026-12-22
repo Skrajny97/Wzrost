@@ -10,6 +10,7 @@ import balance from '../data/balance.json' with { type: 'json' };
 import enFaq from '../data/en/faq.json' with { type: 'json' };
 import faq from '../data/faq.json' with { type: 'json' };
 import guilds from '../data/guilds.json' with { type: 'json' };
+import professions from '../data/professions.json' with { type: 'json' };
 import quests from '../data/quests.json' with { type: 'json' };
 import settlement from '../data/settlement.json' with { type: 'json' };
 import unlocks from '../data/unlocks.json' with { type: 'json' };
@@ -224,6 +225,7 @@ describe('the numbers in the starting answers', () => {
     evolution: progression.classEvolutionLevels.slice(0, 5),
     bound: [hermit.chamber.hours.common, hermit.chamber.hours.divine],
     market: [level('settlement'), market.offers, market.hours, market.fee * 100],
+    'gem-levels': professions.minerals.filter((mineral) => mineral.formerLevel).map((mineral) => mineral.level),
     arena: [level('arena'), arena.fightsPerDay],
     guild: [guilds.found.level, guilds.found.gold],
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],

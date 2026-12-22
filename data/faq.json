@@ -169,6 +169,13 @@
       "answer": "Na Targowisku w Osadzie, od 20. poziomu postaci. Wystawisz tam przedmioty, zioła, mikstury, materiały i karty. Oferta czeka do 24 godzin, a naraz możesz mieć 5 ofert. Gdy coś się sprzeda, Targowisko bierze 1% ceny. Czego nikt nie kupi, wraca do Ciebie."
     },
     {
+      "id": "gem-levels",
+      "topic": "items",
+      "screen": "professions",
+      "question": "Od jakiego poziomu oprawię Szmaragd, Szafir, Rubin i Diament?",
+      "answer": "Od tych samych poziomów, na których Rzemiosło robi przedmioty takiej rzadkości:\n- Szmaragd od 30. poziomu,\n- Szafir od 50. poziomu,\n- Rubin od 80. poziomu,\n- Diament od 120. poziomu.\nPoziom Górnictwa decyduje, czy znajdziesz kamień, a poziom Jubilerstwa, czy go oprawisz i zrobisz z niego biżuterię. Kamień, który już masz, zostaje Twój. Możesz go zachować, sprzedać albo podarować."
+    },
+    {
       "id": "arena",
       "topic": "players",
       "screen": "arena",

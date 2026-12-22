@@ -386,6 +386,10 @@ test('every sprite on the list has its file at its size, and every class has its
       else assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, `${box.width}x${box.height}`, file);
     }
   }
+  // And the other way: every good of the professions has its picture. One
+  // without it would show a line icon in the game, and nothing else says so
+  // (3046 B, 22.12.2026).
+  for (const kind of ['herbs', 'potions', 'minerals', 'fish', 'crops', 'dishes']) assert.deepEqual(known[kind].filter((id) => !SPRITES[kind].ids.includes(id)), [], `${kind}: in data/, with no picture`);
   assert.deepEqual(data('classes').map((cls) => cls.id).filter((id) => !classArtIds.includes(id)), []);
   // Every class has its portraits with all the skin tones.
   assert.deepEqual(

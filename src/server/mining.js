@@ -20,7 +20,7 @@ import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { withMinigame } from './minigame.js';
-import { sellBonusWith } from './perks.js';
+import { perkOf, sellBonusWith } from './perks.js';
 
 // A profession that opens later than the Profesje tab waits for its level.
 export function requireOpen(player, profession) {
@@ -49,8 +49,11 @@ export async function startMining(context) {
   // The character's level sets the veins' gold; `begun`, when it really
   // began; `levels`, for its Kulki Profesji (startLevels); `week`, the
   // week of the year it begins in (weeks.js).
+  // `more`, the Bractwo Kowali's share of minerals more (3045 A), as now;
+  // `gems`: 2, the gems by their levels since 0.8.49 (3053 A).
   const week = weekFor(row, now);
-  const options = JSON.stringify({ level: row.level, begun: now, ...startLevels(row), ...(week && { week }) });
+  const more = perkOf(row, 'mineralYield');
+  const options = JSON.stringify({ level: row.level, begun: now, gems: 2, ...(more > 0 && { more }), ...startLevels(row), ...(week && { week }) });
   // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
   const ends = now + workSpan(body.minutes, workHaste(player));
   try {
@@ -96,8 +99,9 @@ export async function finishMining(db, player, now, { avatar = false, minigame =
   const profession = content().professionsById[mining.profession];
   const before = professionState(JSON.parse(row.professions ?? '{}'), profession.id);
   const options = JSON.parse(activity.options ?? '{}');
-  // The week it began in: its share of the minerals (weeks.js).
-  const mined = mineMinerals({ minutes: activity.minutes, level: before.level, characterLevel: options.level ?? row.level, seed: activity.seed, week: weekFactor(keptWeek(options), 'minerals') }, content());
+  // The week it began in and the Bractwo Kowali: their shares of the
+  // minerals (weeks.js, 3045 A).
+  const mined = mineMinerals({ minutes: activity.minutes, level: before.level, characterLevel: options.level ?? row.level, seed: activity.seed, week: weekFactor(keptWeek(options), 'minerals') * (1 + (options.more ?? 0)), former: options.gems !== 2 }, content());
   // The mini-game's hits (minigame.js; 1006): their share more of the minerals.
   for (const [id, more] of Object.entries(minigameExtra(mined.found, minigame?.share ?? 0, activity.seed))) mined.found[id] = (mined.found[id] ?? 0) + more;
   const { character, after, xp, work, sets } = workGains(player, profession, before, activity.minutes, avatar, now);

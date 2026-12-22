@@ -1881,6 +1881,11 @@ function checkMinerals(data, ids) {
     if (!slots.has(slot)) errors.push(`professions.json: jewelcrafting.ores ma nieznany slot "${slot}"`);
     if (data.professions.workshop.parts[slot]) errors.push(`professions.json: slot ${slot} robi i Warsztat, i Jubilerstwo`);
   }
+  // The gems open with the Warsztat's rarities (3053 A), from the epic one on.
+  for (const { id, level } of data.professions.workshop.rarities) {
+    const gem = gems.find((one) => one.rarity === id);
+    if (gem && gem.level !== level) errors.push(`professions.json: kamień ${gem.id} ma poziom ${gem.level}, a Rzemiosło robi jego rzadkość od ${level}`);
+  }
   if (Object.keys(jewelcrafting.chances).join() !== rarities.join()) errors.push('professions.json: jewelcrafting.chances musi mieć każdą rzadkość raz, w kolejności z rarities.json');
   if (jeweller && jewelcrafting.laterPatternLevel > jeweller.maxLevel) errors.push('professions.json: jewelcrafting.laterPatternLevel przekracza poziomy profesji');
   return errors;

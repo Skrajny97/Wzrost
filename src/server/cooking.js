@@ -15,6 +15,7 @@ import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { atomically, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
+import { perkOf } from './perks.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
@@ -48,14 +49,16 @@ export async function startCooking(context) {
   if (!dish || dish.level > level) throw new ApiError(400, 'unknown_recipe', 'Tego przepisu jeszcze nie znasz.');
   const pantry = pantryOf(player.row);
   const herbs = herbsOf(player.row);
-  const most = mostDishes(dish, level, { ...pantry, ...herbs }, content());
+  // The Bractwo Łowców cooks sooner (3045 A).
+  const faster = perkOf(player.row, 'cookFaster');
+  const most = mostDishes(dish, level, { ...pantry, ...herbs }, content(), faster);
   if (most === 0) throw new ApiError(409, 'no_ingredients', 'Brakuje składników na tę potrawę.');
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > most) {
     throw new ApiError(400, 'invalid_count', `Wybierz liczbę potraw od 1 do ${most}.`);
   }
 
   const now = context.now;
-  const minutes = cookMinutes(body.count, level, content());
+  const minutes = cookMinutes(body.count, level, content(), faster);
   const used = dishIngredients(dish, body.count);
   const taken = byStore(used);
   const left = (stock, take) => Object.fromEntries(Object.entries(stock).map(([id, count]) => [id, count - (take[id] ?? 0)]).filter(([, count]) => count > 0));

@@ -142,6 +142,12 @@ describe('the Bractwa module in the engine', () => {
       marketFee: [0.002, 0.001, 0],
       wandererItems: [5, 6, 7],
       auctionHours: [48, 60, 72],
+      // The other professions' since 3045 A.
+      cropYield: [0.1, 0.12, 0.15],
+      mineralYield: [0.2, 0.25, 0.3],
+      jewelsFaster: [0.2, 0.25, 0.3],
+      fishYield: [0.2, 0.25, 0.3],
+      cookFaster: [0.2, 0.25, 0.3],
     };
     const perks = Object.keys(withModule.settlement.brotherhoodPerks).filter((id) => id !== '$comment');
     assert.deepEqual(perks.toSorted(), Object.keys(expected).toSorted());

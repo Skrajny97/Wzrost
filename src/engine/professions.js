@@ -199,9 +199,10 @@ export function gatheringMinutes(content) {
   return Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, index) => min + index * step);
 }
 
-// What a gathering of `minutes` should bring of each herb, the time shared
-// evenly among them: the expected count, and the lowest and highest the
-// spread allows.
+// What a gathering of `minutes` should bring of each herb: each one chosen
+// the whole of the time (3044, the author, 22.12.2026; before 0.8.49 they
+// shared it evenly), as each plot of the Pole grows on its own: the expected
+// count, and the lowest and highest the spread allows.
 /**
  * @param {string[]} herbIds
  * @param {number} minutes
@@ -213,7 +214,7 @@ export function expectedHerbs(herbIds, minutes, level, content, more = 0, week =
   const { spread } = content.gathering;
   return Object.fromEntries(
     herbIds.map((id) => {
-      const expected = (herbsPerHour(content.herbsById[id], level, content, more, week) * gatheringYield(content) * minutes) / 60 / herbIds.length;
+      const expected = (herbsPerHour(content.herbsById[id], level, content, more, week) * gatheringYield(content) * minutes) / 60;
       return [id, { expected, low: Math.floor(expected * (1 - spread)), high: Math.ceil(expected * (1 + spread)) }];
     }),
   );
