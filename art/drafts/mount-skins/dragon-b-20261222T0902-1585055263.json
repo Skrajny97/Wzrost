@@ -1,0 +1,19 @@
+{
+  "id": "dragon-b",
+  "tool": "pixellab generate-image-v2",
+  "description": "a stately powerful Slavic dragon king used as a flying riding mount, exactly the dragon of the reference drawn cleanly anew in the same pose, size and proportions: a deep massive trunk with a full rounded belly as heavy as a big warhorse, a broad golden chest standing out in front, huge muscular shoulders and haunches, a slimmer neck carried high in a noble curve, a long tail flowing back in one smooth S-curve, thick at the root and tapering evenly to a leaf-shaped fin, a noble head with a strong jaw and a crown of long golden horns, broad bat-like wings with strong arms and deep wine red membranes behind the saddle, strong legs with sharp golden claws stretched in flight, burnished copper scales, a row of dark red plates along the back, a golden plated throat, chest and belly, an empty dark leather saddle with a stirrup over a deep blue saddle cloth with a golden Slavic folk pattern border, a leather bridle with one rein, clean even pixel lines, seen exactly from the side in profile facing right, no rider, the creature alone in the air, no ground, no shadow, no clouds, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/dragon-b.png",
+      "usage": "the dragon to draw cleanly anew: keep its pose, its size, its massive trunk, its slim neck, its tail, its wings and its colours"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08018253914515178
+  },
+  "images": 1
+}
