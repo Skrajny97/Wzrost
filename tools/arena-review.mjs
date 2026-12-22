@@ -211,7 +211,8 @@ const readDuels = async (from) =>
            json_extract(fight, '$.allies[0].classId') AS ac, COALESCE(json_extract(fight, '$.allies[0].evolution'), '') AS ae,
            json_extract(fight, '$.allies[0].level') AS al, json_extract(fight, '$.allies[0].maxHp') AS ahp,
            json_extract(fight, '$.enemies[0].classId') AS dc, COALESCE(json_extract(fight, '$.enemies[0].evolution'), '') AS de,
-           json_extract(fight, '$.enemies[0].level') AS dl, json_extract(fight, '$.enemies[0].maxHp') AS dhp
+           json_extract(fight, '$.enemies[0].level') AS dl, json_extract(fight, '$.enemies[0].maxHp') AS dhp,
+           attacker_id AS aid, defender_id AS did
          FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL`,
         [Date.parse(from)],
       );
@@ -286,8 +287,19 @@ for (const [label, from] of PROPOSAL ? [] : PERIODS) {
   });
   console.log(`Różnica poziomów rywali (wyższy przez niższy): ${gapLine.join('; ')}`);
   console.log('Formy z co najmniej 12 udziałami: zwykły wynik; siła przy równym poziomie (szansa z przeciętną formą ± błąd); przy równym poziomie i HP');
+  // Only forms of at least 3 characters: with fewer, a form's line would be
+  // a player's own (the repository and its logs are public).
+  const people = new Map();
+  for (const one of duels) {
+    for (const [key, id] of [
+      [formKey(one.ac, one.ae || null), one.aid],
+      [formKey(one.dc, one.de || null), one.did],
+    ]) {
+      people.set(key, (people.get(key) ?? new Set()).add(id));
+    }
+  }
   const listed = forms
-    .filter((key) => counts.get(key).n >= 12)
+    .filter((key) => counts.get(key).n >= 12 && (FAKE || people.get(key).size >= 3))
     .map((key) => ({ key, n: counts.get(key).n, share: counts.get(key).score / counts.get(key).n, level: byLevel.form.get(key), hp: byLevelHp.form.get(key) }))
     .sort((one, two) => two.level.value - one.level.value);
   for (const one of listed) {

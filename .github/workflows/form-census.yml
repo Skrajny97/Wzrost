@@ -1,0 +1,45 @@
+# The forms on the Arena's own characters (tools/form-census.mjs): each form
+# against the one it evolved from and the forms of a stage against each
+# other, and the same on a copy of the game with a proposal's patches
+# (tools/proposals/*.patch) applied. Run on a push of the tool or a proposal
+# to the work branch. Only reads the game's database; prints forms, counts
+# and shares of groups of at least 3 characters, no names (the repository is
+# public), and seals what is of fewer (tools/seal.mjs).
+name: Formy w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/form-census.mjs, 'tools/proposals/**', .github/workflows/form-census.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Formy na postaciach Areny
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/form-census.mjs
+      - name: Formy z propozycją (tools/proposals)
+        if: hashFiles('tools/proposals/*.patch') != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          rm -rf ../proposal
+          cp -a . ../proposal
+          cd ../proposal
+          for patch in tools/proposals/*.patch; do git apply "$patch"; done
+          PROPOSAL=1 node tools/form-census.mjs
