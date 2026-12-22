@@ -87,23 +87,29 @@ export const reachOf = (blurs) => Math.ceil(blurs.reduce((sum, blur) => sum + bl
 
 /**
  * The light around a row of `frames` pictures of `src`, each drawn
- * `width` × `height`: a row of as many, each wider and higher by the
- * light's reach on every side.
- * @param {string} src
- * @param {{ frames: number, width: number, height: number, color: string, blurs: number[] }} row
+ * `width` × `height`: as many, `columns` in a row, each wider and higher by
+ * the light's reach on every side. Of several files, those lie one over the
+ * other.
+ * @param {string | string[]} src
+ * @param {{ frames: number, columns?: number, width: number, height: number, color: string, blurs: number[] }} row
  * @returns {Promise<string | null>}
  */
-export function bakedLight(src, { frames, width, height, color, blurs }) {
+export function bakedLight(src, { frames, columns = frames, width, height, color, blurs }) {
   const pad = reachOf(blurs);
   return baked(`light:${src}:${width}x${height}:${frames}:${color}:${blurs}`, async () => {
-    const image = new Image();
-    image.src = src;
-    await image.decode();
-    const cell = width + 2 * pad;
-    const row = drawing(cell * frames, height + 2 * pad);
+    const images = await Promise.all(
+      [src].flat().map(async (one) => {
+        const image = new Image();
+        image.src = one;
+        await image.decode();
+        return image;
+      }),
+    );
+    const [cell, tall] = [width + 2 * pad, height + 2 * pad];
+    const row = drawing(cell * columns, tall * Math.ceil(frames / columns));
     if (!row) return null;
-    const own = image.naturalWidth / frames;
-    for (let index = 0; index < frames; index += 1) row.context.drawImage(image, index * own, 0, own, image.naturalHeight, index * cell + pad, pad, width, height);
+    const own = images[0].naturalWidth / frames;
+    for (const image of images) for (let index = 0; index < frames; index += 1) row.context.drawImage(image, index * own, 0, own, image.naturalHeight, (index % columns) * cell + pad, Math.floor(index / columns) * tall + pad, width, height);
     return lightOf(row.canvas, color, blurs);
   });
 }

@@ -6,7 +6,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 globalThis.localStorage = { getItem: () => null, setItem() {} };
-globalThis.document = { hidden: false, documentElement: { classList: { toggle() {} } } };
+const listeners = new Set();
+globalThis.document = {
+  hidden: false,
+  documentElement: { classList: { toggle() {} } },
+  addEventListener: (_, listener) => listeners.add(listener),
+  removeEventListener: (_, listener) => listeners.delete(listener),
+};
+// The page gone to the background, or in view again.
+const hide = (hidden) => {
+  document.hidden = hidden;
+  for (const listener of [...listeners]) listener();
+};
 // The scene on the screen, or scrolled off it.
 let onScreen;
 globalThis.IntersectionObserver = class {
@@ -15,7 +26,8 @@ globalThis.IntersectionObserver = class {
   }
   observe() {}
 };
-const { WALK_BEATS, evenly, pictureAt, sceneClock } = await import('../src/client/scene-clock.js');
+const { WALK_BEATS, evenly, pictureAt, sceneClock, stepsOf } = await import('../src/client/scene-clock.js');
+const { columnsOf, placesOf } = await import('../src/client/strip.js');
 
 test('a loop shows its pictures in turn, at any moment of the page', () => {
   const walk = evenly(8, 8);
@@ -62,4 +74,66 @@ test("the clock draws a picture only as it changes, a walk's eight a second, and
   const last = drawn.length;
   await wait(400);
   assert.equal(drawn.length, last, 'nothing off the screen');
+});
+
+test("a mount's strip shows each picture in turn, on a canvas an older iPhone can draw", () => {
+  assert.equal(columnsOf(24, 139), 24, 'one row');
+  assert.equal(columnsOf(24, 194), 12, 'two rows, as one would be longer than 4096');
+  const places = placesOf({ src: '', frames: 24, width: 194, height: 113 });
+  assert.equal(new Set(places).size, 24);
+  assert.equal(places[0], 'translate(0px, 0px)');
+  assert.equal(places[13], 'translate(-194px, -113px)');
+});
+
+test('what the graphics move goes from place to place at once, and stands where two are the same', () => {
+  const steps = stepsOf(['a', 'b', 'b', 'c']);
+  assert.deepEqual(steps.map(({ transform }) => transform), ['a', 'a', 'b', 'b', 'c', 'c']);
+  assert.deepEqual(steps.map(({ offset }) => Math.round(offset * 1000) / 1000), [0, 0.25, 0.25, 0.75, 0.75, 1]);
+  for (let i = 1; i < steps.length; i += 1) assert.ok(steps[i].offset > steps[i - 1].offset, 'each keyframe after the one before');
+});
+
+test('a mount has its canvas and its animation only while its scene is seen, and nothing is left behind', async () => {
+  let running = 0;
+  let filled = false;
+  const element = {
+    style: {},
+    animate: () => {
+      running += 1;
+      return { startTime: null, cancel: () => (running -= 1) };
+    },
+  };
+  const stage = { isConnected: true };
+  const clock = sceneClock(stage, { getAnimations: () => [{ startTime: 500 }] }, 200);
+  clock.hold({ fill: () => (filled = true), empty: () => (filled = false) });
+  clock.move(element, ['a', 'b'], 2, 125);
+  assert.equal(element.style.transform, 'a');
+  assert.deepEqual([running, filled], [0, false], 'nothing before it is on the screen');
+  onScreen(true);
+  assert.deepEqual([running, filled], [1, true]);
+  onScreen(true);
+  assert.equal(running, 1, 'still the same one');
+  hide(true);
+  assert.deepEqual([running, filled], [0, false], 'nothing in a hidden page');
+  hide(false);
+  assert.deepEqual([running, filled], [1, true], 'on again with the page');
+  onScreen(false);
+  assert.deepEqual([running, filled], [0, true], 'scrolled off: no animation, the canvas for a moment yet');
+  await new Promise((resolve) => setTimeout(resolve, 2100));
+  assert.equal(filled, false, 'then no canvas');
+  onScreen(true);
+  assert.deepEqual([running, filled], [1, true]);
+  stage.isConnected = false;
+  onScreen(false);
+  assert.deepEqual([running, filled], [0, false], 'gone with its scene at once');
+  hide(true);
+  hide(false);
+  assert.deepEqual([running, filled], [0, false], 'and stays gone');
+  assert.equal(listeners.size, 0, 'nor does it listen any more');
+});
+
+test('a rider that never rises is not moved', () => {
+  const clock = sceneClock({}, {}, 0);
+  clock.move({ style: {}, animate: () => assert.fail('moved') }, ['a', 'a'], 2);
+  onScreen(true);
+  onScreen(false);
 });

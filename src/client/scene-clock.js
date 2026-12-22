@@ -7,7 +7,9 @@
 // picture eight times; here one timer wakes when the next picture is due and
 // changes only that one. What moves smoothly (the land, the path, a
 // flying pet, the aura's motes) stays with CSS, by transforms, which the
-// phone's graphics do alone.
+// phone's graphics do alone. A mount's pictures, twenty-four a second, go the
+// same way (`move`, strip.js): from place to place at once, on the scene's
+// time, with nothing for the page to do.
 //
 // The clock keeps the time of the scene's CSS animations, read from one of
 // them (`anchor`: the land), so a mount's hooves keep to the path. It rests
@@ -37,6 +39,8 @@ export const WALK_BEATS = 3;
 const EARLY = 3;
 // How often a scene hidden or standing still looks whether it may go on.
 const REST = 500;
+// How long the canvases of a scene scrolled off the screen are kept.
+const KEPT = 2000;
 
 /**
  * The picture `part` shows at `time` (ms of the scene), and in how many ms
@@ -64,6 +68,27 @@ export function pictureAt(part, time) {
  */
 export const evenly = (frames, fps) => ({ at: Array.from({ length: frames }, (_, index) => (index * 1000) / fps), period: (frames * 1000) / fps });
 
+// Between two places something moved so passes in this share of its loop: at
+// once to the eye. (Steps of an animation's own timing Safari leaves to the
+// page's thread.)
+const HAIR = 1e-4;
+
+/**
+ * The keyframes of an element that stands in each of `places` (transforms) for
+ * as long and goes to the next at once, without end.
+ * @param {string[]} places
+ * @returns {{ transform: string, offset: number }[]}
+ */
+export function stepsOf(places) {
+  const steps = [{ transform: places[0], offset: 0 }];
+  for (let index = 1; index < places.length; index += 1) {
+    if (places[index] === places[index - 1]) continue;
+    steps.push({ transform: places[index - 1], offset: index / places.length - HAIR }, { transform: places[index], offset: index / places.length });
+  }
+  steps.push({ transform: places[places.length - 1], offset: 1 });
+  return steps;
+}
+
 /**
  * @param {HTMLElement} stage the scene
  * @param {HTMLElement} anchor an element of it with a CSS animation at the scene's phase
@@ -75,9 +100,16 @@ export function sceneClock(stage, anchor, phase) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
   let running = false;
+  let stood = false;
   let ahead = 0;
   /** @type {Animation | undefined} */
   let lead;
+  /** @type {Set<{ element: HTMLElement, steps: Keyframe[], period: number, lag: number, animation?: Animation }>} what the phone's graphics move, each `lag` ms ahead of the scene */
+  const moved = new Set();
+  /** @type {Set<{ fill: () => void, empty: () => void }>} what holds a picture's memory only while it is seen (strip.js) */
+  const held = new Set();
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let leaving;
 
   // The scene's time now, as its CSS animations have it; before they have
   // started, as if they did at once.
@@ -86,6 +118,32 @@ export function sceneClock(stage, anchor, phase) {
     const start = lead?.startTime;
     if (typeof start === 'number') ahead = phase - start;
     return performance.now() + ahead;
+  }
+
+  // Those moved keep the scene's time while it is seen; else they stand in
+  // their first place, and nothing of them is left behind: unlike an animation
+  // of the styles, one of ours would go on after its element has left the
+  // page, sixty times a second on the page's thread. Their canvases are let go
+  // at once in a hidden page, whose timers a phone soon stops, and a moment
+  // after the scene has gone off the screen, as it may be scrolled back.
+  function settle() {
+    const seen = running && !document.hidden;
+    const moving = seen && motionOn();
+    now();
+    clearTimeout(leaving);
+    const empty = () => held.forEach((one) => one.empty());
+    if (seen) for (const one of held) one.fill();
+    else if (document.hidden || !stage.isConnected) empty();
+    else leaving = setTimeout(empty, KEPT);
+    for (const one of moved) {
+      if (!moving) {
+        one.animation?.cancel();
+        one.animation = undefined;
+        continue;
+      }
+      one.animation ??= one.element.animate?.(one.steps, { duration: one.period, iterations: Infinity });
+      if (one.animation && one.animation.startTime !== -ahead - one.lag) one.animation.startTime = -ahead - one.lag;
+    }
   }
 
   /** @param {Part} part @param {number} index */
@@ -100,6 +158,8 @@ export function sceneClock(stage, anchor, phase) {
     if (!running) return;
     const still = !motionOn();
     let wait = still || document.hidden ? REST : Infinity;
+    if (still !== stood) settle();
+    stood = still;
     if (still) for (const part of parts) show(part, 0);
     else if (!document.hidden) {
       const time = now();
@@ -122,14 +182,24 @@ export function sceneClock(stage, anchor, phase) {
   /** @type {Set<(running: boolean) => void>} */
   const watchers = new Set();
   function tell() {
-    if (watchers.size === 0) return;
     for (const watcher of watchers) watcher(running && !document.hidden);
-    if (!stage.isConnected) document.removeEventListener('visibilitychange', tell);
+  }
+  let listening = false;
+  function listen() {
+    if (listening) return;
+    listening = true;
+    document.addEventListener('visibilitychange', turned);
+  }
+  function turned() {
+    if (moved.size + held.size > 0) settle();
+    tell();
+    if (!stage.isConnected) document.removeEventListener('visibilitychange', turned);
   }
 
   if (typeof IntersectionObserver === 'function') {
     new IntersectionObserver((entries) => {
       running = entries[entries.length - 1].isIntersecting;
+      settle();
       tick();
       tell();
     }).observe(stage);
@@ -143,9 +213,31 @@ export function sceneClock(stage, anchor, phase) {
       if (running) tick();
       return part;
     },
+    /**
+     * An element stepped through `places`, `fps` a second, `lag` ms ahead of
+     * the scene, by the phone's graphics.
+     * @param {HTMLElement} element @param {string[]} places @param {number} fps @param {number} [lag]
+     */
+    move(element, places, fps, lag = 0) {
+      element.style.transform = places[0];
+      if (places.every((place) => place === places[0])) return;
+      moved.add({ element, steps: stepsOf(places), period: (places.length * 1000) / fps, lag });
+      listen();
+      if (running) settle();
+    },
+    /**
+     * What holds much memory (a strip's canvas), filled while the scene is seen
+     * and emptied when it is not.
+     * @param {{ fill: () => void, empty: () => void }} one
+     */
+    hold(one) {
+      held.add(one);
+      listen();
+      if (running) settle();
+    },
     /** @param {(running: boolean) => void} watcher */
     watch(watcher) {
-      if (watchers.size === 0) document.addEventListener('visibilitychange', tell);
+      listen();
       watchers.add(watcher);
       watcher(running && !document.hidden);
     },
