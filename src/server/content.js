@@ -11,6 +11,7 @@ import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildConten
 import { withGateWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildGateOn } from './features.js';
+import { conquestBarsOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -421,9 +422,13 @@ function ascensionContent(game) {
 function conquestContent(rules) {
   const game = content();
   const { art, attacksPerDay, maxHeld, holdHours, bonusHours, protectionHours, defenders, minActive, activeDays, kinds, texts } = rules;
-  const { errors: _refusals, ...words } = texts;
+  const { errors: _refusals, bars, ...words } = texts;
+  const { errors: _barRefusals, ...barWords } = bars;
   return {
     art,
+    // The defenders struck as the guardian, each with a bar (CONQUEST_BARS):
+    // whether, and the page's words for it over its own.
+    defenderBars: conquestBarsOn(),
     attacksPerDay,
     maxHeld,
     holdHours,
@@ -433,7 +438,7 @@ function conquestContent(rules) {
     minActive,
     activeDays,
     kinds: kinds.map(({ id, name, loot, description, monster, rare = false, timePoints = null, area }) => ({ id, name, loot, description, guardian: monster, guardianName: game.monstersById[monster]?.name ?? monster, rare, timePoints, area })),
-    texts: words,
+    texts: conquestBarsOn() ? { ...words, ...barWords } : words,
   };
 }
 

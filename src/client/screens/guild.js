@@ -540,7 +540,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       { class: 'card', 'aria-labelledby': 'guild-title' },
       h('h2', { class: 'card-title', id: 'guild-title' }, icon('banner', { size: 22 }), t('Załóż gildię')),
       intro,
-      h('p', { class: 'muted', text: t('Nazwa: od {min} do {max} znaków. Skrót: od {tagMin} do {tagMax} liter albo cyfr, widoczny przy nazwie.', { min: names.min, max: names.max, tagMin: tags.min, tagMax: tags.max }) }),
+      h('p', { class: 'muted', text: t('Nazwa: od {min} do {max} znaków. Skrót: od {tagMin} do {tagMax} liter albo cyfr, widoczny przy nazwie. Nazwa i skrót nie mogą być wulgarne ani obraźliwe.', { min: names.min, max: names.max, tagMin: tags.min, tagMax: tags.max }) }),
       h(
         'form',
         {

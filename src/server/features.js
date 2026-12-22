@@ -53,6 +53,7 @@ let winterTest = false;
 let andrzejkiTest = false;
 let wigiliaTest = false;
 let conquest = false;
+let conquestBars = false;
 let friendDuels = false;
 let teamArena = false;
 let brotherhoods = false;
@@ -91,6 +92,7 @@ export function readFeatures(env) {
   andrzejkiTest = env.ANDRZEJKI === 'test';
   wigiliaTest = env.WIGILIA === 'test';
   conquest = env.CONQUEST === 'on';
+  conquestBars = env.CONQUEST_BARS === 'on';
   friendDuels = env.FRIEND_DUELS === 'on';
   teamArena = env.TEAM_ARENA === 'on';
   brotherhoods = env.BROTHERHOODS === 'on';
@@ -216,6 +218,14 @@ export const wigiliaTestOn = () => wigiliaTest;
 // asks for it), nothing of it shows: not its part of the Namiot Wojenny nor
 // its routes, which answer "not found".
 export const conquestOn = () => conquest;
+// The HP bars of Podbój's defenders (conquest-defenders.js; the author,
+// 22.12.2026), where CONQUEST_BARS is "on" and Podbój too: another guild's
+// territory is taken by striking its three defenders' bars down, as its
+// guardian's, in place of the three duels of the Arena to win: in the
+// game from version 0.8.44, once the author accepted the mock-ups (3062).
+// Off (the tests, unless one asks for it), the defenders are echoes to
+// break in duels, as before.
+export const conquestBarsOn = () => conquest && conquestBars;
 // The Pojedynki towarzyskie in the Znajomi (1586; friend-duels.js), where
 // FRIEND_DUELS is "on" and the Arena too, whose rules they fight by: in the
 // game from version 0.6.72, once the author accepted the mock-ups. Off (the

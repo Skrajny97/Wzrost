@@ -441,7 +441,7 @@ export function fxConquestTerritory(container, effect) {
     effect.kind === 'capture'
       ? copy.querySelector('.conquest-copy-head')
       : effect.kind === 'strike' || effect.kind === 'undercut'
-        ? copy.querySelector('.conquest-guardian')
+        ? (struckFoe(copy, effect) ?? copy.querySelector('.conquest-guardian'))
         : copy.querySelectorAll('.conquest-echo')[effect.echo ?? -1];
   if (focus) bringIntoSight(focus);
   if (effect.kind === 'strike' || effect.kind === 'undercut') fxStrike(copy, effect);
@@ -449,18 +449,29 @@ export function fxConquestTerritory(container, effect) {
   else fxEcho(copy, effect);
 }
 
+// The defender a strike landed on (CONQUEST_BARS; `foe`, its place among the
+// three), or null for a guardian's.
+const struckFoe = (copy, effect) => (effect.foe >= 0 ? (copy.querySelectorAll('.conquest-foe')[effect.foe] ?? null) : null);
+
 // A Cios (gold, one cut) or a Podcięcie (blue, two quick parallel cuts) on
-// the guardian, the damage over it and its bar draining, its HP counted
+// the guardian or a defender (greyed once its bar is empty, its „pokonany”
+// stamped on), the damage over it and its bar draining, its HP counted
 // down; the bar, what it lost and the character's podcięcie set from the
 // start with their delays.
 function fxStrike(copy, effect) {
-  const art = copy.querySelector('.conquest-guardian-art');
+  const foe = struckFoe(copy, effect);
+  const art = foe ? foe.querySelector('.conquest-foe-face') : copy.querySelector('.conquest-guardian-art');
   if (!art) return;
   const undercut = effect.kind === 'undercut';
   const HIT = 120;
   play(copy, async ({ run, layer, sparks }) => {
     const at = spot(art, layer);
-    drainBar(run, layer, copy.querySelector('.conquest-bar'), effect, { delay: HIT });
+    drainBar(run, layer, (foe ?? copy).querySelector('.conquest-bar'), effect, { delay: HIT });
+    if (foe && effect.to <= 0) {
+      run.animate(art, [{ filter: 'grayscale(0) brightness(1)' }, { filter: 'grayscale(0) brightness(1)', offset: 0.6 }, { filter: 'grayscale(1) brightness(0.7)' }], { duration: 1050, delay: HIT, fill: 'backwards' });
+      const badge = foe.querySelector('.conquest-foe-beaten');
+      if (badge) stamp(run, badge, { delay: HIT + 820, from: 1.4, origin: 'right center' });
+    }
     const mark = undercut && copy.querySelector('.guild-undercut--own');
     if (mark) stamp(run, mark, { delay: HIT + 380, from: 1.4 });
     cut(run, layer, at, { length: at.width * 1.35, angle: undercut ? 14 : -40, tone: undercut ? 'system' : 'gold', double: undercut });
@@ -470,7 +481,7 @@ function fxStrike(copy, effect) {
     const sprite = art.firstElementChild;
     if (sprite) run.animate(sprite, [{ filter: 'brightness(1)' }, { filter: 'brightness(2.6)', offset: 0.12 }, { filter: 'brightness(1)' }], { duration: 420 });
     sparks.burst({ x: at.x, y: at.y, count: 18, colors: undercut ? SPECKS.system : SPECKS.hit, angle: undercut ? 0 : -Math.PI / 4, spread: Math.PI / 1.6, speed: [80, 200], life: [240, 480], sizes: [1.5, 2.5], gravity: 120, shape: 'streak' });
-    floatNumber(run, layer, damageSpot(copy, layer, at), `−${formatNumber(effect.damage)}`, undercut ? 'system' : 'danger', { rise: 16 });
+    floatNumber(run, layer, damageSpot(foe ?? copy, layer, at), `−${formatNumber(effect.damage)}`, undercut ? 'system' : 'danger', { rise: 16 });
     await run.wait(1050);
   });
 }
@@ -481,10 +492,11 @@ function fxStrike(copy, effect) {
 // name's end).
 function damageSpot(copy, layer, at) {
   return (width) => {
-    const who = copy.querySelector('.conquest-guardian-who');
-    const name = copy.querySelector('.conquest-guardian-name');
+    const who = copy.querySelector('.conquest-guardian-who, .conquest-foe-who');
+    const name = copy.querySelector('.conquest-guardian-name, .conquest-foe-name');
     if (!who || !name) return { x: at.x, y: at.y - at.height * 0.15 };
-    const words = spot(who, layer);
+    // A defender's words go across the whole row: beside its name there.
+    const words = spot(name.matches('.conquest-foe-name') ? name : who, layer);
     return { x: words.x + words.width / 2 + 12 + width / 2, y: spot(name, layer).y };
   };
 }

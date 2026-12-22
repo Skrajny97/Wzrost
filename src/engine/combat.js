@@ -523,6 +523,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const drank = new Set();
   const dealt = Object.fromEntries(units.map((unit) => [unit.id, 0]));
   const taken = Object.fromEntries(units.map((unit) => [unit.id, 0]));
+  // The least HP each unit had in a players' duel, whatever it healed or rose
+  // with since: what a Podbój's defender keeps on its bar (conquest.js). Not
+  // counted in other fights: the threat estimate runs many of them.
+  const lowest = duel ? Object.fromEntries(units.map((unit) => [unit.id, unit.hp])) : null;
   let actions = 0;
   let lastActor = null;
   let streak = 0;
@@ -593,6 +597,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     target.hp = Math.max(unstoppable(target) ? 1 : 0, target.hp - amount);
     if (source) dealt[source] += amount;
     taken[target.id] += amount;
+    if (lowest && target.hp < lowest[target.id]) lowest[target.id] = target.hp;
     // Znak śmierci keeps count of what its foe takes.
     if (target.doom) target.doom.taken += amount;
   };
@@ -3116,6 +3121,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // and what it lost of its own HP.
         dealt,
         taken,
+        // The least HP each unit had at any moment of a duel, null elsewhere.
+        lowest,
         drunk,
         drinkers,
       };
