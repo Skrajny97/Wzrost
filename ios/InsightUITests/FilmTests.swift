@@ -82,8 +82,8 @@ final class FilmTests: XCTestCase {
             try game.tap("[data-guide=claim]")
             try game.wait(for: "[data-guide=report-summary]", seconds: 20)
             game.rest(1.5)
-            _ = game.see("document.querySelector('.arena')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return true")
-            game.rest(4)
+            try game.openFight()
+            game.rest(3)
             shot("03-walka")
             game.rest(4)
         }

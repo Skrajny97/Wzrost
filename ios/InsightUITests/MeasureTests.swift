@@ -46,8 +46,7 @@ final class MeasureTests: XCTestCase {
         print("▶︎ frames, a screen at rest: \(frames(game, seconds: 4))")
         // The last report, its fight.
         try game.tap("a[href^='#/raport/']")
-        try game.wait(for: ".arena", seconds: 20)
-        _ = game.see("document.querySelector('.arena').scrollIntoView({ block: 'center' }); return true")
+        try game.openFight()
         print("▶︎ frames, a fight: \(frames(game, seconds: 8))")
         print("▶︎ walka w raporcie: \(game.layers)")
         Host.call("measure fight")

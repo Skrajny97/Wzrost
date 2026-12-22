@@ -134,10 +134,12 @@ jobs:
         run: bash "$RUNNER_TEMP/tests.sh" InsightTests
 
       - name: Droga nowego gracza
+        timeout-minutes: 15
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'droga' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/JourneyTests
 
       - name: Film dla autora
+        timeout-minutes: 15
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/FilmTests
 
@@ -149,6 +151,7 @@ jobs:
           retention-days: 14
 
       - name: Liczby
+        timeout-minutes: 15
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/MeasureTests
 

@@ -115,6 +115,14 @@ struct Game {
         from.press(forDuration: 0.02, thenDragTo: to, withVelocity: slowly ? .init(500) : .default, thenHoldForDuration: 0)
     }
 
+    /// The fight in the report on the screen, in the middle of it.
+    func openFight() throws {
+        try wait(for: "[data-guide=report-summary]")
+        if !shows(".arena") { try tap("[data-guide=report-fights]") }
+        try wait(for: ".arena")
+        _ = see("document.querySelector('.arena').scrollIntoView({ block: 'center', behavior: 'smooth' }); return true")
+    }
+
     func rest(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
 
     /// The windows the game opens by itself at an entry (the week, the days'
