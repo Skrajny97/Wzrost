@@ -8,8 +8,8 @@
 // the greater counts; they never add up.
 //
 // Beside a lowered price the shop tells the lowest one of the thirty days
-// before it, as the law on prices wants (ustawa o informowaniu o cenach
-// towarów i usług, art. 4 ust. 2): `lowest`.
+// before it, as the Polish act on prices wants (its art. 4, point 2):
+// `lowest`.
 
 /** @typedef {{ price: number, was: number, percent: number, lowest: number }} Lowered A price in Punkty Systemu lowered now, the full one, by how many percent, and the lowest of the thirty days before. */
 /** @typedef {{ percent: number, from: string, until: string, goods: string[] }} Discount */

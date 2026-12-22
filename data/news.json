@@ -3454,6 +3454,11 @@
         "name": "Zgłoszenia do gildii",
         "art": "art/squares/community-guilds"
       }
+    },
+    {
+      "id": "0.8.59",
+      "title": "Wersja 0.8.59",
+      "body": "- Święta w Sklepie Systemu: 24 grudnia ramka Szron, tło Szczodre Gody i aura Śnieżyca są o 50% tańsze. To ich ostatni dzień w sprzedaży.\n- Od 24 do 31 grudnia Renifer i zimowe stroje są o 20% tańsze.\n- Nowa zakładka „Przecenione” w Sklepie Systemu pokazuje wszystko, co jest akurat tańsze. Zobaczysz ją od 24 grudnia, obok „Limitowanych”."
     }
   ]
 }

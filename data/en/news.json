@@ -2730,6 +2730,10 @@
       "big": {
         "name": "Applying to a guild"
       }
+    },
+    "0.8.59": {
+      "title": "Version 0.8.59",
+      "body": "- The holidays in the System Shop: on 24 December the frame Hoarfrost, the background Generous Feast and the aura Snowstorm cost 50% less. It is their last day on sale.\n- From 24 to 31 December the Reindeer and the winter outfits cost 20% less.\n- The new Reduced tab in the System Shop shows everything that is cheaper right now. You will see it from 24 December, beside Limited."
     }
   }
 }
