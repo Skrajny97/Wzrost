@@ -1,0 +1,14 @@
+{
+  "id": "store-food",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, natural warm colours, very simple big shapes readable at a tiny size, a low round wicker basket full of food: a big round loaf of dark bread, one smoked sausage and one purple-white turnip sticking out, the item alone, no hands, no people, no ground, no background, no letters, no text",
+  "style": "src/client/art/resources/wood.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023240517488479617
+  },
+  "images": 1
+}
