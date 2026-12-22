@@ -208,6 +208,16 @@ test('every sprite on the list has its file at its size, and every class has its
     // The Teren Bractw (#366): a seat in each of its five looks (1798 A),
     // the Krąg Bractw and the Łowisko, on the glade.
     brotherhoods: (data('settlement').brotherhoodsModule?.glade?.places ?? []).flatMap((place) => (place.brotherhood ? [1, 2, 3, 4, 5].map((look) => `${place.brotherhood}-${look}`) : [place.id])),
+    // The Teren Bractw's open huts (brotherhood-place.json): each room at each
+    // level, each hut's roof at its three stages and its seal, everybody who lives
+    // there, the oak, its roots, the earth and the ground's bands.
+    'brotherhoods-huts': [
+      ...data('brotherhood-place').rooms.flatMap((room) => [1, 2, 3].map((level) => `room-${room.id}-${level}`)),
+      ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}`)),
+      ...data('brotherhood-place').people.map((person) => `folk-${person.id}`),
+      ...data('brotherhood-place').huts.map((hut) => `seal-${hut.id}`),
+      'oak', 'oak-roots', 'earth', 'ground-top', 'ground-plain', 'ground-ring', 'ground-end', 'ground-wide-top', 'ground-wide-plain',
+    ],
     'brotherhoods-board': data('settlement').brotherhoodsModule?.glade ? ['glade'] : [],
     // The Salon Gier's games on the screen: the wheel and the drum, the
     // ticket and the pointer.

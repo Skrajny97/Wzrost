@@ -3580,6 +3580,30 @@ Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targo
 - **Trzeci wygląd siedzib (od stopnia Zaufany).** Przyjęta Strażnica Łowców (2685, wersja 1), w `art/references/brotherhoods/hunters-3.png` i w grafikach gry. Ogród Zielarzy, Huta Kowali i Faktoria Kompanii wychodziły za brzegi obrazka (w Hucie dym ucięty u góry), więc PixelLab rysuje je jeszcze raz, z miejscem wokół budynku.
 - **Moduł nie wchodzi do gry bez jasnej komendy autora.** Autor: „Pamiętaj by nie wdrażać nowego modułu Bractw bez jasnej komendy” (19.12.2026). Flaga `BROTHERHOODS` zostaje wyłączona w grze i na wersji testowej.
 
+## Bractwa: zarządzanie na co dzień, zasady do budowy (3340, 22.12.2026, za flagą BROTHERHOODS, czeka na ocenę autora)
+
+Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie na odwrót” sercem Terenu Bractw jest zarządzanie. Autor dostał opis na stronie ocen (3340), a obok niego plan budowy (3346). Żadna z tych zasad nie jest jeszcze w kodzie. Budujemy je dopiero po jego zgodzie.
+
+1. **Dla kogo pracuje izba.** Dla domu, dla gracza albo na wóz. Rąk jest zawsze za mało na wszystko naraz.
+2. **Pełna izba pracuje dla domu,** dopóki gracz nie zbierze z niej towaru. Powód: ktoś, kto zagląda co dwa dni, bez tego dostaje 56% towaru gracza codziennego i zastaje listę obowiązków. Z tą zasadą dostaje 76%, a po dwóch tygodniach przerwy zastaje pełne zapasy domu. Gracz codzienny ma tyle samo co bez niej (własny model: `return-sim` w materiałach roboczych, nie pomiar z gry).
+3. **Zmęczony sam idzie spać na noc.** Gracz może położyć go wcześniej, ale nie musi. Powód: ludzie męczą się też wtedy, gdy gracza nie ma, więc inaczej każdy powrót zaczynałby się od układania ich do łóżek.
+4. **Pierwsza wizyta po trzech albo więcej dniach jest bez kłopotów.** Kłopot zdarza się zawsze dopiero po wejściu gracza, nigdy w czasie jego nieobecności, i zabiera najwyżej dzień pracy jednej izby.
+
+**Cztery zabezpieczenia przed nadużyciami.** Wchodzą razem z zasadami, a nie później:
+
+1. **Izba robi to, co postać zna w Profesji,** według poziomu tej Profesji, a nie poziomu postaci. Dziś kod patrzy na poziom postaci (`knownKeys` w `src/engine/brotherhood-place.js`), więc postać 120. poziomu bez Zielarstwa dostaje najrzadsze zioła. Dopóki towar losuje gra, to drobiazg. Gdy gracz go wybiera, taka postać staje się stałym źródłem rzadkich ziół, ryb i plonów na Targowisko.
+2. **Zmiana tego, co i dla kogo robi izba, liczy się od chwili zmiany.** To, co już powstało, zostaje takie, jakie było. Inaczej wystarczyłoby trzymać izby na towarze dla siebie i przestawiać je tuż przed zebraniem albo wybierać towar dopiero wtedy, gdy widać, co jest komu potrzebne.
+3. **Wóz bierze tylko to, co zrobiły izby,** nigdy towaru z plecaka ani ze Skrzyni Konta, a zapasów domu nie da się wyjąć. Kupcy co tydzień dają za coś więcej, więc wóz otwarty na wszystko byłby skupem bez dna, lepszym niż każdy inny w grze.
+4. **Rzadki klejnot z wozu i rzadkie znaleziska z dróg przychodzą raz w tygodniu na konto, a nie na postać.** Konto ma do pięciu postaci, a Skrzynia Konta przenosi między nimi wszystko od 20. poziomu, więc na postać byłoby ich pięć razy więcej za pięć krótkich wizyt.
+
+**Co sprawdzone i nie wymaga ograniczeń** (silnik gry, poziom 120, ceny gry; cen na Targowisku nie sprawdzano):
+
+- Kolejka Profesji: 24 godziny pracy jednej osoby w Zielarstwie są warte około 19 150 złota, a całe gotowe miejsce daje najwyżej 3600 na dobę.
+- Kilka postaci: cztery pierwsze, darmowe izby dają 1,3% dnia. Największy zysk z dodatkowych postaci to ich kolejki Profesji, a nie Teren Bractw.
+- Zamiana części na materiały Kontraktem wymiennym traci 92% wartości.
+
+**Cena i sens budowy (3346, czeka na ocenę razem z 3340).** W dzisiejszym kodzie budowa kosztuje według poziomu postaci (wszystkie prace: 209 tys. surowców na 20. poziomie, 1252 tys. na 120.), a w towarach zwraca się po ponad roku. Silna postać buduje więc słabej sześć razy taniej niż sobie, a „co budować dalej” nie jest żadnym wyborem. Propozycja: cena zależy od tego, ile już zbudowano na polanie, a nie od poziomu postaci. Budowa numer n kosztuje 2 + 1,6 × (n − 1) dnia pracy jednej osoby, w jedzeniu i narzędziach z zapasów domu, do tego trochę drewna i kamienia. Gdy na budowę idzie czwarta część pracy, w modelu daje to 8 prac po miesiącu, 19 po trzech, a wszystkie 44 przed końcem roku, czyli przyjęte tempo. Zapasów domu nie da się przekazać innej postaci. Każdy poziom izby otwiera coś innego, np. Warsztat na trzecim poziomie dwie budowy naraz. Zmienia to dwa szczegóły przyjętego 3282: Sztolnia na pierwszym poziomie daje same kruszce, a budowa nie bierze już towaru z fachu swojej chaty.
+
 ## Towarzysze w strojach form: kod na gałęzi roboczej, męskie formy trzeciego, czwartego i piątego etapu na ocenie (#371, 2421–2465, 19.12.2026)
 
 - **Męskie formy na ocenie.** Trzeci etap 2421–2435, czwarty 2436–2450, piąty 2451–2465: po dwie wersje każdej formy z PixelLab. Z czterech wersji odpadły te, w których hełm zasłania twarz albo broń lub skrzydła są ucięte na brzegu.

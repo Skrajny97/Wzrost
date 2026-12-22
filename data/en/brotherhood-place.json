@@ -1,0 +1,143 @@
+{
+  "$comment": "English texts of data/brotherhood-place.json (src/engine/brotherhood-place.js): the names of the huts, their rooms and the people. The people keep their Polish names, as the masters do.",
+  "huts": {
+    "hunters": {
+      "name": "Hunters' Watchtower"
+    },
+    "merchants": {
+      "name": "Company Trading Post"
+    },
+    "herbalists": {
+      "name": "Herbalists' Garden"
+    },
+    "smiths": {
+      "name": "Smiths' Ironworks"
+    }
+  },
+  "rooms": {
+    "kitchen": {
+      "name": "Kitchen"
+    },
+    "hunters-store": {
+      "name": "Hunters' Store"
+    },
+    "hunters-beds": {
+      "name": "Hunters' Bunks"
+    },
+    "smokehouse": {
+      "name": "Smokehouse"
+    },
+    "counting-room": {
+      "name": "Counting Room"
+    },
+    "merchants-beds": {
+      "name": "Merchants' Bunks"
+    },
+    "granary": {
+      "name": "Granary"
+    },
+    "brewery": {
+      "name": "Brewery"
+    },
+    "herb-room": {
+      "name": "Herb Room"
+    },
+    "herbalists-beds": {
+      "name": "Herbalists' Bunks"
+    },
+    "drying-loft": {
+      "name": "Drying Loft"
+    },
+    "still-room": {
+      "name": "Still Room"
+    },
+    "forge": {
+      "name": "Forge"
+    },
+    "smiths-beds": {
+      "name": "Smiths' Bunks"
+    },
+    "workshop": {
+      "name": "Workshop"
+    },
+    "gallery": {
+      "name": "Mine Gallery"
+    }
+  },
+  "people": {
+    "jarogniew": {
+      "name": "Jarogniew"
+    },
+    "sobieslawa": {
+      "name": "Sobiesława"
+    },
+    "wiesna": {
+      "name": "Wiesna"
+    },
+    "twardosz": {
+      "name": "Twardosz"
+    },
+    "gniewko": {
+      "name": "Gniewko"
+    },
+    "stronislawa": {
+      "name": "Stronisława"
+    },
+    "mszczuj": {
+      "name": "Mszczuj"
+    },
+    "nawojka": {
+      "name": "Nawojka"
+    },
+    "dzierzka": {
+      "name": "Dzierżka"
+    },
+    "dobrochna": {
+      "name": "Dobrochna"
+    },
+    "goworek": {
+      "name": "Goworek"
+    },
+    "przeclaw": {
+      "name": "Przecław"
+    },
+    "pakoslawa": {
+      "name": "Pakosława"
+    },
+    "zegota": {
+      "name": "Żegota"
+    },
+    "mikora": {
+      "name": "Mikora"
+    },
+    "wojslaw": {
+      "name": "Wojsław"
+    }
+  },
+  "feasts": {
+    "gromnice": {
+      "name": "Candle Night"
+    },
+    "jare-gody": {
+      "name": "Spring Feast"
+    },
+    "green-feast": {
+      "name": "Green Feast"
+    },
+    "kupala-night": {
+      "name": "Kupala Night"
+    },
+    "perun-day": {
+      "name": "Perun's Day"
+    },
+    "harvest": {
+      "name": "Harvest Home"
+    },
+    "dziady": {
+      "name": "Forefathers' Night"
+    },
+    "szczodre-gody": {
+      "name": "Generous Feast"
+    }
+  }
+}

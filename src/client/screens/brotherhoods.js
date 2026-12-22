@@ -25,6 +25,7 @@ import { fill, h, icon } from '../dom.js';
 import { formatMinutes, formatNumber } from '../format.js';
 import { leaveView, openView } from '../history.js';
 import { supplyPickers } from '../hunt-supplies.js';
+import { mountHuts } from '../huts-view.js';
 import { t } from '../i18n.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { contractsCard } from '../merchant-contracts.js';
@@ -93,6 +94,8 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
     return {};
   }
   const placeId = params.place ?? null;
+  // The glade itself is the huts cut open, with their people (huts-view.js).
+  if (!placeId) return mountHuts(container, { title: state.content.brotherhoodsGlade.name, back: WORLD });
   let data = null;
   // The Łowisko's hunt and creatures (/api/brotherhoods/hunting-ground),
   // on its screen alone.

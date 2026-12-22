@@ -1,0 +1,564 @@
+{
+  "$comment": "Miejsce Bractw: cztery otwarte chaty, ich izby i ludzie (moduł Bractw, za flagą BROTHERHOODS; DECISIONS.md, „Bractwa: Fallout Shelter i relacje jak w Stardew Valley”). Liczy je src/engine/brotherhood-place.js, a tempo pokazuje tools/brotherhood-place-sim.mjs. huts: chaty z mistrzem i izbą, od której się zaczyna. rooms: izby; at to miejsce w chacie: floor (piętra po kolei, od dołu) albo cellar (piwnica, dostępna od cellarAfter prac); trades to zajęcia, w których ktoś radzi sobie tu dobrze; gives mówi, co izba daje: kind towaru, beds (posłania na kolejnych poziomach), mood (nastrój wszystkich), storeHours (o ile godzin dłużej izby zbierają towar), cheaper (o tyle tańsza praca). work: ile minut własnej pracy gracza zastępuje jedna osoba na dobę na kolejnych poziomach izby (minutes), ile osób się mieści (places) i ile godzin izba zbiera, zanim się zapełni (fillHours); towar widać nad izbą po readyHours godzinach. worth: ile wart jest towar z godziny pracy, w godzinach złota z eksploracji (explorationGold). newest: z ilu najnowszych towarów, które postać zna, izba losuje. build: praca numer n kosztuje hours + hoursStep × n godzin eksploracji: drewno, kamień i rudę (perLevelHour sztuk na poziom postaci i godzinę) oraz towar chaty (goodsShare złota z tych godzin), a trwa minutes + minutesStep × n minut, najwyżej minutesMost. pot: garnek; portions to porcje z jednej sztuki, a każdy zjada jedną na dobę. mood: nastrój od least do most. hearts: serca od 0 do most, na serce numer h trzeba razem per × h × h punktów. talk: ile nowych rozmów na dobę i ich punkty (każde zdanie pada tylko raz); company: z iloma osobami można na dobę po prostu posiedzieć, bez słów; gift: podarunki na dobę i ich punkty. people: ludzie; after to liczba skończonych prac, po której ktoś przychodzi, jeśli ma gdzie spać; scenesAt to serca, przy których czeka scena z wyborem, a u mistrza kolejny rozdział jego opowieści (settlement.json, brotherhoodsModule.masters); scene: ile scen na dobę i ile punktów daje każda; friends i quarrels to kto z kim lubi albo nie lubi siedzieć w jednej izbie. Rzeczy lubiane i nielubiane przez czterech mistrzów są robocze: autor jeszcze ich nie widział. oak: konar Bractwa rośnie o punkty z każdej chwili z jego ludźmi (rozmowa, wspólne siedzenie, podarunek), także po dziesiątym sercu, o scene za scenę, o work za skończoną pracę w jego chacie i o feast za święto; acorns to wzrost, przy którym na konarze każdego Bractwa jest kolejny żołądź (każdy konar ma je gdzie indziej, żeby przywileje przychodziły po kolei, mniej więcej co cztery tygodnie); pierwszy żołądź całego dębu przychodzi z pierwszym sercem (first); from: serca u mistrza dla tych, którzy mają już stopień w Bractwie (kolejne stopnie od Obcego), a od stopnia standing konar ma od razu pierwszy żołądź. feasts: dawne święta, od from do until (miesiąc-dzień); raz w roku można każde spędzić z ludźmi pod dębem.",
+  "huts": [
+    {
+      "id": "hunters",
+      "brotherhood": "hunters",
+      "name": "Strażnica Łowców",
+      "master": "jarogniew",
+      "first": "kitchen"
+    },
+    {
+      "id": "merchants",
+      "brotherhood": "merchants",
+      "name": "Faktoria Kompanii",
+      "master": "sobieslawa",
+      "first": "counting-room"
+    },
+    {
+      "id": "herbalists",
+      "brotherhood": "herbalists",
+      "name": "Ogród Zielarzy",
+      "master": "wiesna",
+      "first": "herb-room"
+    },
+    {
+      "id": "smiths",
+      "brotherhood": "smiths",
+      "name": "Huta Kowali",
+      "master": "twardosz",
+      "first": "forge"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "kitchen",
+      "hut": "hunters",
+      "at": "floor",
+      "name": "Kuchnia",
+      "trades": ["cooking"],
+      "gives": {
+        "kind": "dish"
+      }
+    },
+    {
+      "id": "hunters-store",
+      "hut": "hunters",
+      "at": "floor",
+      "name": "Skład łowców",
+      "trades": ["hunting"],
+      "gives": {
+        "kind": "material"
+      }
+    },
+    {
+      "id": "hunters-beds",
+      "hut": "hunters",
+      "at": "floor",
+      "name": "Izba łowców",
+      "trades": [],
+      "gives": {
+        "beds": [2, 3, 4]
+      }
+    },
+    {
+      "id": "smokehouse",
+      "hut": "hunters",
+      "at": "cellar",
+      "name": "Wędzarnia",
+      "trades": ["fishing", "cooking"],
+      "gives": {
+        "kind": "fish"
+      }
+    },
+    {
+      "id": "counting-room",
+      "hut": "merchants",
+      "at": "floor",
+      "name": "Kantor",
+      "trades": ["trading"],
+      "gives": {
+        "kind": "gold"
+      }
+    },
+    {
+      "id": "merchants-beds",
+      "hut": "merchants",
+      "at": "floor",
+      "name": "Izba kupców",
+      "trades": [],
+      "gives": {
+        "beds": [2, 3, 4]
+      }
+    },
+    {
+      "id": "granary",
+      "hut": "merchants",
+      "at": "floor",
+      "name": "Spichlerz",
+      "trades": [],
+      "gives": {
+        "storeHours": [12, 24, 48]
+      }
+    },
+    {
+      "id": "brewery",
+      "hut": "merchants",
+      "at": "cellar",
+      "name": "Browar",
+      "trades": ["brewing"],
+      "gives": {
+        "mood": [0.05, 0.08, 0.1]
+      }
+    },
+    {
+      "id": "herb-room",
+      "hut": "herbalists",
+      "at": "floor",
+      "name": "Zielnik",
+      "trades": ["herbs"],
+      "gives": {
+        "kind": "herb"
+      }
+    },
+    {
+      "id": "herbalists-beds",
+      "hut": "herbalists",
+      "at": "floor",
+      "name": "Izba zielarzy",
+      "trades": [],
+      "gives": {
+        "beds": [2, 3, 4]
+      }
+    },
+    {
+      "id": "drying-loft",
+      "hut": "herbalists",
+      "at": "floor",
+      "name": "Suszarnia",
+      "trades": ["herbs", "farming"],
+      "gives": {
+        "kind": "crop"
+      }
+    },
+    {
+      "id": "still-room",
+      "hut": "herbalists",
+      "at": "cellar",
+      "name": "Warzelnia",
+      "trades": ["brewing"],
+      "gives": {
+        "kind": "potion"
+      }
+    },
+    {
+      "id": "forge",
+      "hut": "smiths",
+      "at": "floor",
+      "name": "Kuźnia",
+      "trades": ["forging"],
+      "gives": {
+        "kind": "part"
+      }
+    },
+    {
+      "id": "smiths-beds",
+      "hut": "smiths",
+      "at": "floor",
+      "name": "Izba kowali",
+      "trades": [],
+      "gives": {
+        "beds": [2, 3, 4]
+      }
+    },
+    {
+      "id": "workshop",
+      "hut": "smiths",
+      "at": "floor",
+      "name": "Warsztat",
+      "trades": ["forging"],
+      "gives": {
+        "cheaper": [0.05, 0.08, 0.12]
+      }
+    },
+    {
+      "id": "gallery",
+      "hut": "smiths",
+      "at": "cellar",
+      "name": "Sztolnia",
+      "trades": ["digging"],
+      "gives": {
+        "kind": "mineral"
+      }
+    }
+  ],
+  "levels": 3,
+  "cellarAfter": 8,
+  "bedsAtFirst": 2,
+  "work": {
+    "minutes": [10, 14, 20],
+    "places": [2, 2, 3],
+    "fillHours": 24,
+    "readyHours": 4,
+    "own": 1,
+    "other": 0.5
+  },
+  "worth": {
+    "gold": 0.6,
+    "part": 0.35,
+    "material": 0.045,
+    "herb": 0.15,
+    "fish": 0.15,
+    "crop": 0.5,
+    "mineral": 0.2,
+    "potion": 0.4,
+    "dish": 0.4
+  },
+  "newest": 6,
+  "build": {
+    "hours": 7,
+    "hoursStep": 1.25,
+    "perLevelHour": 7,
+    "resources": {
+      "wood": 0.5,
+      "stone": 0.3,
+      "iron-ore": 0.2
+    },
+    "goodsShare": 0.05,
+    "minutes": 480,
+    "minutesStep": 120,
+    "minutesMost": 2640
+  },
+  "pot": {
+    "most": 60,
+    "portions": {
+      "crop": 1,
+      "fish": 1,
+      "dish": 4
+    }
+  },
+  "mood": {
+    "least": 0.7,
+    "most": 1.2,
+    "hungry": -0.2,
+    "friend": 0.05,
+    "quarrel": -0.1
+  },
+  "hearts": {
+    "most": 10,
+    "per": 5.5
+  },
+  "talk": {
+    "perDay": 1,
+    "points": 6
+  },
+  "company": {
+    "perDay": 2,
+    "points": 3
+  },
+  "gift": {
+    "perDay": 1,
+    "points": {
+      "loved": 12,
+      "liked": 6,
+      "other": 3,
+      "disliked": 0
+    },
+    "birthday": 2
+  },
+  "scene": {
+    "perDay": 1,
+    "points": 10
+  },
+  "away": {
+    "hours": 8,
+    "minutes": 30
+  },
+  "feasts": [
+    {
+      "id": "gromnice",
+      "name": "Gromnice",
+      "from": "02-01",
+      "until": "02-07"
+    },
+    {
+      "id": "jare-gody",
+      "name": "Jare Gody",
+      "from": "03-20",
+      "until": "03-26"
+    },
+    {
+      "id": "green-feast",
+      "name": "Zielone Gody",
+      "from": "05-01",
+      "until": "05-07"
+    },
+    {
+      "id": "kupala-night",
+      "name": "Noc Kupały",
+      "from": "06-20",
+      "until": "06-26"
+    },
+    {
+      "id": "perun-day",
+      "name": "Święto Peruna",
+      "from": "07-20",
+      "until": "07-26"
+    },
+    {
+      "id": "harvest",
+      "name": "Dożynki",
+      "from": "09-20",
+      "until": "09-26"
+    },
+    {
+      "id": "dziady",
+      "name": "Dziady",
+      "from": "10-31",
+      "until": "11-06"
+    },
+    {
+      "id": "szczodre-gody",
+      "name": "Szczodre Gody",
+      "from": "12-21",
+      "until": "12-27"
+    }
+  ],
+  "oak": {
+    "first": 1,
+    "acorns": {
+      "smiths": [140, 800, 1840, 2840, 3640, 4460, 5240, 6060],
+      "hunters": [90, 1070, 2110, 3060, 3860, 4640, 5460, 6270],
+      "herbalists": [180, 1370, 2380, 3240, 4080, 4850, 5670, 6450],
+      "merchants": [240, 1620, 2610, 3460, 4290, 5070, 5840, 6660]
+    },
+    "scene": 30,
+    "work": 30,
+    "feast": 40,
+    "standing": 2,
+    "leavesPerGuild": 6,
+    "joints": [
+      ["hunters", "smiths"],
+      ["hunters", "herbalists"],
+      ["hunters", "merchants"],
+      ["smiths", "herbalists"],
+      ["smiths", "merchants"],
+      ["herbalists", "merchants"]
+    ],
+    "from": [0, 1, 3, 4, 5]
+  },
+  "people": [
+    {
+      "id": "jarogniew",
+      "name": "Jarogniew",
+      "hut": "hunters",
+      "trade": "hunting",
+      "after": 0,
+      "birthday": "11-03",
+      "loves": ["pike-pierogi", "mistletoe"],
+      "dislikes": ["cabbage"],
+      "friends": [],
+      "quarrels": [],
+      "scenesAt": [1, 2, 4, 5, 7, 8, 10],
+      "master": true
+    },
+    {
+      "id": "sobieslawa",
+      "name": "Sobiesława",
+      "hut": "merchants",
+      "trade": "trading",
+      "after": 0,
+      "birthday": "02-02",
+      "loves": ["kutia", "amethyst"],
+      "dislikes": ["roach"],
+      "friends": [],
+      "quarrels": [],
+      "scenesAt": [1, 2, 4, 5, 7, 8, 10],
+      "master": true
+    },
+    {
+      "id": "wiesna",
+      "name": "Wiesna",
+      "hut": "herbalists",
+      "trade": "herbs",
+      "after": 0,
+      "birthday": "03-21",
+      "loves": ["oat-kissel", "st-johns-wort"],
+      "dislikes": ["eel"],
+      "friends": [],
+      "quarrels": [],
+      "scenesAt": [1, 2, 4, 5, 7, 8, 10],
+      "master": true
+    },
+    {
+      "id": "twardosz",
+      "name": "Twardosz",
+      "hut": "smiths",
+      "trade": "forging",
+      "after": 0,
+      "birthday": "07-20",
+      "loves": ["borscht", "rye"],
+      "dislikes": ["valerian"],
+      "friends": ["gniewko"],
+      "quarrels": [],
+      "scenesAt": [1, 2, 4, 5, 7, 8, 10],
+      "master": true
+    },
+    {
+      "id": "gniewko",
+      "name": "Gniewko",
+      "hut": "smiths",
+      "trade": "forging",
+      "after": 0,
+      "birthday": "04-12",
+      "loves": ["pea-soup", "iron-ore"],
+      "dislikes": ["fried-roach"],
+      "friends": ["twardosz"],
+      "quarrels": [],
+      "scenesAt": [3, 6, 9]
+    },
+    {
+      "id": "stronislawa",
+      "name": "Stronisława",
+      "hut": "hunters",
+      "trade": "cooking",
+      "after": 0,
+      "birthday": "09-08",
+      "loves": ["oat-kissel", "arnica"],
+      "dislikes": ["eel"],
+      "friends": [],
+      "quarrels": ["mikora"],
+      "scenesAt": [3, 5, 9]
+    },
+    {
+      "id": "mszczuj",
+      "name": "Mszczuj",
+      "hut": "smiths",
+      "trade": "brewing",
+      "after": 2,
+      "birthday": "01-17",
+      "loves": ["fried-carp", "onion"],
+      "dislikes": ["valerian"],
+      "friends": ["nawojka"],
+      "quarrels": [],
+      "scenesAt": [3, 6, 9]
+    },
+    {
+      "id": "nawojka",
+      "name": "Nawojka",
+      "hut": "herbalists",
+      "trade": "herbs",
+      "after": 3,
+      "birthday": "05-15",
+      "loves": ["baked-turnip", "mistletoe"],
+      "dislikes": ["cabbage"],
+      "friends": ["mszczuj"],
+      "quarrels": [],
+      "scenesAt": [3, 6, 9]
+    },
+    {
+      "id": "dzierzka",
+      "name": "Dzierżka",
+      "hut": "merchants",
+      "trade": "trading",
+      "after": 4,
+      "birthday": "06-24",
+      "loves": ["pike-pierogi", "carrot"],
+      "dislikes": ["pumpkin-soup"],
+      "friends": ["zegota"],
+      "quarrels": [],
+      "scenesAt": [3, 6, 9]
+    },
+    {
+      "id": "dobrochna",
+      "name": "Dobrochna",
+      "hut": "smiths",
+      "trade": "digging",
+      "after": 6,
+      "birthday": "12-04",
+      "loves": ["zurek", "cranberry"],
+      "dislikes": ["quartz"],
+      "friends": [],
+      "quarrels": [],
+      "scenesAt": [3, 8, 10]
+    },
+    {
+      "id": "goworek",
+      "name": "Goworek",
+      "hut": "hunters",
+      "trade": "fishing",
+      "after": 7,
+      "birthday": "08-14",
+      "loves": ["eel-beans", "peas"],
+      "dislikes": ["roach"],
+      "friends": ["stronislawa"],
+      "quarrels": [],
+      "scenesAt": [3, 6, 9]
+    },
+    {
+      "id": "przeclaw",
+      "name": "Przecław",
+      "hut": "merchants",
+      "trade": "trading",
+      "after": 9,
+      "birthday": "10-28",
+      "loves": ["agate", "borscht"],
+      "dislikes": ["poppy"],
+      "friends": [],
+      "quarrels": ["wojslaw"],
+      "scenesAt": [3, 6, 9]
+    },
+    {
+      "id": "pakoslawa",
+      "name": "Pakosława",
+      "hut": "herbalists",
+      "trade": "farming",
+      "after": 11,
+      "birthday": "03-08",
+      "loves": ["rye", "fish-cabbage"],
+      "dislikes": ["nettle"],
+      "friends": [],
+      "quarrels": [],
+      "scenesAt": [3, 6, 9]
+    },
+    {
+      "id": "zegota",
+      "name": "Żegota",
+      "hut": "hunters",
+      "trade": "hunting",
+      "after": 13,
+      "birthday": "11-30",
+      "loves": ["mugwort", "campfire-trout"],
+      "dislikes": ["onion"],
+      "friends": ["dzierzka"],
+      "quarrels": [],
+      "scenesAt": [3, 6, 9]
+    },
+    {
+      "id": "mikora",
+      "name": "Mikora",
+      "hut": "herbalists",
+      "trade": "brewing",
+      "after": 15,
+      "birthday": "06-21",
+      "loves": ["calamus", "buckwheat-zander"],
+      "dislikes": ["aconite"],
+      "friends": [],
+      "quarrels": ["stronislawa"],
+      "scenesAt": [3, 6, 9]
+    },
+    {
+      "id": "wojslaw",
+      "name": "Wojsław",
+      "hut": "merchants",
+      "trade": "trading",
+      "after": 17,
+      "birthday": "10-28",
+      "loves": ["amethyst", "millet-crucian"],
+      "dislikes": ["turnip"],
+      "friends": [],
+      "quarrels": ["przeclaw"],
+      "scenesAt": [3, 8, 10]
+    }
+  ]
+}

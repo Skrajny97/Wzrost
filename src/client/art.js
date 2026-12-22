@@ -1237,6 +1237,30 @@ export const SPRITES = {
     height: 96,
     ids: ['herbalists-1', 'smiths-1', 'hunters-1', 'merchants-1', 'herbalists-2', 'smiths-2', 'hunters-2', 'merchants-2', 'hunters-3', 'circle', 'hunting-ground'],
   },
+  // The Teren Bractw as four huts cut open (3246, 3282; huts-draw.js): the
+  // rooms by their levels (room-<room>-<level>, 136×80), the roofs by the
+  // hut's growth (roof-<hut>-<stage>, 144×72), the people as they stand
+  // there (folk-<person>), the brotherhoods' seals (seal-<hut>, 40×40), the oak with its roots in the cut earth, the
+  // earth, and the ground's bands, which huts-ground.js joins.
+  'brotherhoods-huts': {
+    width: 762,
+    height: 512,
+    fit: true,
+    ids: [
+      'earth', 'folk-dobrochna', 'folk-dzierzka', 'folk-gniewko', 'folk-goworek', 'folk-jarogniew', 'folk-mikora', 'folk-mszczuj', 'folk-nawojka',
+      'folk-pakoslawa', 'folk-przeclaw', 'folk-sobieslawa', 'folk-stronislawa', 'folk-twardosz', 'folk-wiesna', 'folk-wojslaw', 'folk-zegota', 'ground-end', 'ground-plain', 'ground-ring',
+      'ground-top', 'ground-wide-plain', 'ground-wide-top', 'oak', 'oak-roots', 'roof-herbalists-1', 'roof-herbalists-2', 'roof-herbalists-3',
+      'roof-hunters-1', 'roof-hunters-2', 'roof-hunters-3', 'roof-merchants-1', 'roof-merchants-2', 'roof-merchants-3', 'roof-smiths-1', 'roof-smiths-2',
+      'roof-smiths-3', 'room-brewery-1', 'room-brewery-2', 'room-brewery-3', 'room-counting-room-1', 'room-counting-room-2', 'room-counting-room-3',
+      'room-drying-loft-1', 'room-drying-loft-2', 'room-drying-loft-3', 'room-forge-1', 'room-forge-2', 'room-forge-3', 'room-gallery-1', 'room-gallery-2',
+      'room-gallery-3', 'room-granary-1', 'room-granary-2', 'room-granary-3', 'room-herb-room-1', 'room-herb-room-2', 'room-herb-room-3',
+      'room-herbalists-beds-1', 'room-herbalists-beds-2', 'room-herbalists-beds-3', 'room-hunters-beds-1', 'room-hunters-beds-2', 'room-hunters-beds-3',
+      'room-hunters-store-1', 'room-hunters-store-2', 'room-hunters-store-3', 'room-kitchen-1', 'room-kitchen-2', 'room-kitchen-3',
+      'room-merchants-beds-1', 'room-merchants-beds-2', 'room-merchants-beds-3', 'room-smiths-beds-1', 'room-smiths-beds-2', 'room-smiths-beds-3',
+      'room-smokehouse-1', 'room-smokehouse-2', 'room-smokehouse-3', 'room-still-room-1', 'room-still-room-2', 'room-still-room-3', 'room-workshop-1',
+      'room-workshop-2', 'room-workshop-3', 'seal-herbalists', 'seal-hunters', 'seal-merchants', 'seal-smiths',
+    ],
+  },
   // The glade they stand on (2484 A), 320×352.
   'brotherhoods-board': {
     width: 320,
@@ -1697,6 +1721,9 @@ export function brotherhoodPlaceArt(placeId, look = 1) {
   const id = [...Array(look).keys()].map((index) => `${placeId}-${look - index}`).find((one) => available.brotherhoods.has(one)) ?? (available.brotherhoods.has(placeId) ? placeId : null);
   return id ? h('img', { src: `/art/brotherhoods/${id}.png`, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
 }
+// The file of a drawing of the Teren Bractw's open huts, for their canvas
+// (huts-draw.js), or null while it is not there.
+export const hutsArt = (id) => (available['brotherhoods-huts'].has(id) ? `/art/brotherhoods-huts/${id}.png` : null);
 // The glade under the Teren Bractw's places, or null while it has none.
 export const gladeGround = () => (available['brotherhoods-board'].has('glade') ? '/art/brotherhoods-board/glade.png' : null);
 // A torch of the Osada's board, burning or, by day, put out.

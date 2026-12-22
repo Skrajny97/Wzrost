@@ -3226,6 +3226,8 @@ export function characterRemoval(db, id, now) {
     // a new character given its id.
     db.prepare('DELETE FROM bag_space WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM queue_space WHERE character_id = ?').bind(id),
+    // Its place of the brotherhoods (brotherhood-place.js).
+    db.prepare('DELETE FROM brotherhood_places WHERE character_id = ?').bind(id),
     // Its fireworks in the sky of New Year's Eve (newyear.js).
     db.prepare('DELETE FROM newyear_fireworks WHERE character_id = ?').bind(id),
     // Its tickets of the Loteria not drawn yet (casino.js).

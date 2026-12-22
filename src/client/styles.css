@@ -16858,6 +16858,318 @@ button.farm-plot {
   line-height: 1.4;
 }
 
+/* The four huts cut open (huts-view.js): the picture under the finger, the
+   canvas always in sight in it, and the rooms' unseen buttons over it. */
+.huts-board {
+  position: relative;
+  margin: 0 auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0c120b;
+  box-sizing: content-box;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+
+/* The picture reaches down to the menu, so the page itself does not scroll. */
+.screen--game:has(.huts-board) {
+  gap: 10px;
+  padding-bottom: calc(var(--nav-height) + 4px + env(safe-area-inset-bottom));
+}
+
+:root[data-layout='desktop'] .screen--game:has(.huts-board) {
+  max-width: 1400px;
+  padding-bottom: 10px;
+}
+
+.huts-board::-webkit-scrollbar {
+  display: none;
+}
+
+.huts-world {
+  position: relative;
+}
+
+.huts-canvas {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+}
+
+.huts-over {
+  position: absolute;
+  inset: 0;
+}
+
+.huts-room {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.huts-room:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.huts-board--carrying,
+.huts-board--carrying .huts-room {
+  cursor: grabbing;
+}
+
+/* A finger resting on a person carries them; nothing of the page is
+   selected or called up under it. */
+.huts-board {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.huts-people,
+.huts-places {
+  display: grid;
+  gap: 8px;
+}
+
+.huts-people {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+.huts-person {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.huts-person img,
+.huts-person-head img {
+  height: 88px;
+  width: auto;
+}
+
+.huts-person-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.huts-places {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.huts-place-choice {
+  display: grid;
+  gap: 1px;
+  padding: 9px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.huts-place-choice span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.huts-place-choice.is-good {
+  border-color: var(--gold);
+}
+
+.huts-place-choice.is-good span {
+  color: var(--gold);
+}
+
+.huts-place-choice.is-bad span {
+  color: #ff9a84;
+}
+
+.huts-build {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+}
+
+.huts-build .section-title,
+.huts-build p {
+  margin: 0;
+}
+
+.huts-costs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.huts-costs li {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.huts-costs img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.huts-cost-count {
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+}
+
+.huts-costs .is-short .huts-cost-count {
+  color: #ff9a84;
+}
+
+.huts-plus {
+  position: absolute;
+  z-index: 1;
+  font: 700 20px/1 var(--font-system);
+  color: #ffe08a;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 7px #000;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: huts-plus 1.1s ease-out both;
+}
+
+@keyframes huts-plus {
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -170%);
+  }
+}
+
+.calm .huts-plus {
+  animation: none;
+}
+
+.huts-heading {
+  align-items: center;
+}
+
+.huts-seals {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.huts-seals[hidden] {
+  display: none;
+}
+
+.huts-seal {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.huts-seal.is-on {
+  opacity: 1;
+}
+
+.huts-seal img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+/* On the narrowest phones the four seals keep clear of „Powrót”. */
+@media (max-width: 374px) {
+  .huts-seals {
+    gap: 1px;
+    margin-left: -6px;
+  }
+
+  .huts-seal,
+  .huts-seal img {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.huts-room-level {
+  margin: 0 0 6px;
+  color: var(--gold);
+}
+
+.huts-pot-words {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.huts-pot-goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.huts-pot-good {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-height: 92px;
+  padding: 9px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.huts-pot-good:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.huts-pot-good img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.huts-pot-name {
+  font-size: 14px;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.huts-pot-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
 /* A master's chapter: its number and title, the scene as the master tells
    it, the trial with its bar, the reward and „Odbierz”. */
 .brotherhoods-chapter {
