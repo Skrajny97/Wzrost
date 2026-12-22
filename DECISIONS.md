@@ -3582,6 +3582,17 @@ Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szy
 3. **Miejsce w scenie Walki.** Scena ma 192 piksele wysokości. Smok leci z siodłem 114 pikseli nad jej dołem i lekko się unosi i opada, a na ścieżce ma cień. Oba wierzchowce są narysowane od razu w wielkości gry (skala 1).
 4. **Brakujące szczegóły.** Oba kosztują po 1000 Punktów Systemu, jak pozostałe wierzchowce w Sklepie Systemu. Wierzchowiec w locie nie zostawia śladów na ziemi (kupiony ślad widać pod nim tylko wtedy, gdy sam unosi się w powietrzu), a w szeregu jest rysowany za pozostałymi jeźdźcami, żeby nikogo nie zasłaniał.
 
+## App Store: decyzje autora (D1–D8, 22.12.2026)
+
+Autor (22.12.2026): „App Store: D1 A, D2 B, D3 A, D4 A, D5 A, D6 A, D7 A, D8 A”. Instrukcja ze wszystkimi wariantami: https://claude.ai/artifact/D6GoagW5BKpArHaETuxYCf.
+
+1. **D1 A:** sprzedawcą jest osoba prywatna. **D4 A:** adres z umowy.
+2. **D2 B:** Salon Gier zostaje na iPhonie w całości, więc wiek to 18+. Na wypadek odmowy Apple te cztery gry da się ukryć na iPhonie z serwera, bez nowej wersji aplikacji.
+3. **D3 A:** logowanie Google zostaje, a obok dochodzi logowanie Apple.
+4. **D5 A:** kraje jak w Sklepie Play, bez tych, które nie dopuszczają takiej gry (Chiny, Wietnam, a przez D2 B także Korea). **D6 A:** nazwa „Insight RPG”.
+5. **D7 A:** opłata dla Apple dopiero po nagraniu aplikacji z symulatora. **D8 A:** testerzy z iPhone’em przez TestFlight.
+6. **Muzyka z Suno** powstała na płatnym planie, więc może iść razem z grą.
+
 ## Bractwa: ilustracje rozdziałów i Kontraktów w kodzie (#504, 2973–3002, 3024–3027, 22.12.2026)
 
 - **Przyjęte na stronie ocen (20.12.2026)** i wstawione do kodu na gałęzi roboczej: 23 ilustracje rozdziałów (`src/client/art/brotherhoods-tale/chapter-…`, wzory w `art/references/brotherhoods/`) oraz obrazki Kontraktu skupu (3000, wersja 2) i Kontraktu karawanowego (3001, wersja 1). Autor (22.12.2026): „Wstaw te 25 obrazków do kodu, żeby to się nie zgubiło, ale moduł pozostaje wyłączony”.
