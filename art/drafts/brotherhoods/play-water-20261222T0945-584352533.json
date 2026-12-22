@@ -1,0 +1,14 @@
+{
+  "id": "play-water",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game background filling the whole picture edge to edge, crisp dark outlines, seen exactly from above: the calm dark blue surface of a small forest pond on a midsummer night, soft thin light ripples and a gentle moon glow in the wide empty middle, only along the very edges a few reeds, round green lily pads with small white water lilies and mossy stones; the middle of the water is completely empty, no wreath, no boat, no people, no animals, no letters, no text, no border, no frame",
+  "style": "src/client/art/places/system-pond.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
