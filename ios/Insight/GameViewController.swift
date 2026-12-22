@@ -46,6 +46,8 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         }
         network.start(queue: .main)
         #if DEBUG
+        // The app's own tests (InsightTests) run inside it, without the game.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return }
         Probe.shared.start(webView)
         #endif
         start()

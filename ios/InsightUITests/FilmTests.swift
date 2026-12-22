@@ -96,7 +96,6 @@ final class FilmTests: XCTestCase {
         }
         try scene("camp") {
             try game.tap(".topbar .camp-button, #nav-main [data-tab=oboz]")
-            Host.call("measure film-oboz")
             game.rest(2.5)
             shot("05-oboz")
         }

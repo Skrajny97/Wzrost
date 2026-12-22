@@ -99,7 +99,16 @@ struct Game {
             rest(0.8)
         }
         guard ready() else { throw NotThere(description: "pole \(selector) nie przyjmuje pisania") }
-        app.typeText(text)
+        // A busy simulator loses letters: looked at, and typed again if so.
+        for _ in 0..<3 {
+            app.typeText(text)
+            for _ in 0..<12 {
+                if see("return document.activeElement.value === \(quoted(text))") as? Bool == true { return }
+                rest(0.3)
+            }
+            _ = see("const field = document.activeElement; field.value = ''; field.dispatchEvent(new Event('input', { bubbles: true })); return true")
+        }
+        throw NotThere(description: "pole \(selector) gubi litery")
     }
 
     func hideKeyboard() {

@@ -48,8 +48,8 @@ final class JourneyTests: XCTestCase {
             game.rest(3)
             game.app.activate()
             game.rest(5)
-            print("▶︎ back from the mail: \(game.see("return { now: document.visibilityState, seen: window.__seen, error: document.querySelector('#confirm-panel .form-error')?.textContent }") ?? "nothing")")
-            if !game.shows("#view-create:not([hidden]) .class-card") { try game.tap("#confirm-panel .button--system") }
+            print("▶︎ back from the mail: \(game.see("return JSON.stringify([document.visibilityState, window.__seen, document.querySelector('#confirm-panel')?.closest('[hidden]') ? 'gone on by itself' : 'waits'])") ?? "nothing")")
+            if game.shows("#confirm-panel .button--system") { try game.tap("#confirm-panel .button--system") }
             try game.wait(for: "#view-create:not([hidden]) .class-card", seconds: 30)
         }
         try step("04 character") {

@@ -35,8 +35,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: droga, os: macos-26, ios: '26' }
-          - { part: film, os: macos-26, ios: '26' }
+          # The newest system for the build and the app's own tests. The way
+          # through the game and the film on the one before: with iOS 26 a
+          # free runner's 7 GB of memory run out and everything stands for
+          # minutes.
+          - { part: budowa, os: macos-26, ios: '26' }
+          - { part: droga, os: macos-15, ios: '18' }
           - { part: film, os: macos-15, ios: '18' }
     steps:
       - uses: actions/checkout@v6
@@ -71,7 +75,6 @@ jobs:
           echo "$NAME"
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          xcrun simctl boot "$DEVICE"
 
       - name: Budowanie
         working-directory: ios
@@ -91,6 +94,10 @@ jobs:
           openssl req -newkey rsa:2048 -nodes -keyout game.key -out game.csr -subj '/CN=127.0.0.1' 2> /dev/null
           printf 'subjectAltName=IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' > game.ext
           openssl x509 -req -in game.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 30 -extfile game.ext -out game.crt 2> /dev/null
+          # Only now: building and starting a phone at once take turns waiting
+          # for memory. What the build left behind goes first.
+          pkill -f XCBBuildService || true
+          xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" > /dev/null
           xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
           # A Polish phone, from its next start.
@@ -100,8 +107,6 @@ jobs:
           xcrun simctl shutdown "$DEVICE"
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" > /dev/null
-          # What the build left behind takes the memory the simulator needs.
-          pkill -f XCBBuildService || true
           # How the machine and the game are while the tests run.
           mkdir -p "$RUNNER_TEMP/film"
           (while true; do
@@ -130,7 +135,7 @@ jobs:
           END
 
       - name: Testy aplikacji
-        if: matrix.part == 'droga'
+        if: matrix.part == 'budowa'
         run: bash "$RUNNER_TEMP/tests.sh" InsightTests
 
       - name: Droga nowego gracza
@@ -146,7 +151,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         with:
-          name: film-${{ matrix.ios }}
+          name: film
           path: ${{ runner.temp }}/film
           retention-days: 14
 
@@ -166,12 +171,12 @@ jobs:
           grep -E '"(mark|failed)"' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 60 || true
           echo "Pobrane z serwera, bo aplikacja ich nie niesie: $(grep -c fetched "$RUNNER_TEMP/film/probe.jsonl")"
           # The app, built with an older version of the page, runs the server's
-          # ("page 1" is the test page of InsightTests).
-          grep '"page ' "$RUNNER_TEMP/film/probe.jsonl" | grep -v 'page 1"' | tail -n 1 | tee /dev/stderr | grep -q 'page dev'
+          # (its own tests run without the game).
+          [ '${{ matrix.part }}' = budowa ] || grep '"page ' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 1 | tee /dev/stderr | grep -q 'page dev'
 
       # As the App Store gets it, only unsigned: how big the app is.
       - name: Wielkość aplikacji
-        if: ${{ !cancelled() && matrix.part == 'droga' }}
+        if: ${{ !cancelled() && matrix.part == 'budowa' }}
         working-directory: ios
         run: |
           xcodebuild build -project Insight.xcodeproj -scheme Insight -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/release" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/release.log" 2>&1 \
@@ -183,7 +188,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: zapis-${{ matrix.part }}-${{ matrix.ios }}
+          name: zapis-${{ matrix.part }}
           path: |
             ${{ runner.temp }}/film
             !${{ runner.temp }}/film/*.mp4
@@ -196,14 +201,10 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        ios: ['26', '18']
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: film-${{ matrix.ios }}
+          name: film
           path: film
       - run: |
           command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg > /dev/null; }
@@ -212,7 +213,7 @@ jobs:
           ls -la
       - uses: actions/upload-artifact@v6
         with:
-          name: film-telefon-${{ matrix.ios }}
+          name: film-telefon
           path: |
             insight-telefon.mp4
             klatki-*.jpg
