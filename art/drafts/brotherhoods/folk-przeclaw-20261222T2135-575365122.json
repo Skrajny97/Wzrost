@@ -1,0 +1,14 @@
+{
+  "id": "folk-przeclaw",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tiny full-body game map figure standing upright, about 34 pixels tall, seen from the front and slightly from above, big simple readable shapes, crisp dark outline, muted natural colours, slavic village clothes, the figure alone, no shadow, no ground, no background, no text: a thin merchant with short grey hair and a long drooping grey moustache, a plain brown kaftan, a wooden stick with notches in his hand",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02336778449312846
+  },
+  "images": 1
+}
