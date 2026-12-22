@@ -199,6 +199,7 @@ import { tradeBlockOf, tradesEnded } from './trades.js';
 import { skipIntroduction } from './tutorial.js';
 import { restOmens, weekFactorFor, weekOfCharacter } from './weeks.js';
 import { campLooksView, winterQuestsPeriod } from './winter.js';
+import { limitedGoodsNow } from './limited-goods.js';
 import { wantedLeft } from './wanted.js';
 import { andrzejkiView } from './andrzejki.js';
 import { orbsView } from './orbs.js';
@@ -2488,6 +2489,11 @@ export function characterView(player, now) {
     // the Ustawienia, null until earned; `campDecorations`, the camp's
     // decorations owned for good, each on the board or turned off.
     ...campLooksView(row, now),
+    // What the Sklep Systemu sells only until some day (limited-goods.js):
+    // each cosmetic's id, price and the Polish midnight it leaves at, the
+    // soonest first, for its tab „Limitowane” and the labels on its cards;
+    // the same for every character.
+    limitedGoods: limitedGoodsNow(now),
     // Andrzejki's fortune evening and the omens running (andrzejki.js, 1082
     // C): the card on the Walka screen and the line by the week; null
     // outside them.

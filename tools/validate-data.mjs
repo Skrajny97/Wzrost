@@ -2728,6 +2728,14 @@ function checkCosmetics(data) {
     if ((item.kind === 'frame' || item.kind === 'background') && !existsSync(new URL(`art/cosmetics/${item.art}.png`, CLIENT_DIR))) {
       errors.push(`${where(item.id)}: brak obrazka src/client/art/cosmetics/${item.art}.png`);
     }
+    // Days of its own on sale (limited-goods.js): real days, in their order.
+    if (item.sale) {
+      const { from = item.sale.until, until } = item.sale;
+      const real = (day) => new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) === day;
+      if (!real(from) || !real(until)) errors.push(`${where(item.id)}: sale: nie ma takiego dnia`);
+      else if (from > until) errors.push(`${where(item.id)}: sale: from po until`);
+      if (item.event || item.season) errors.push(`${where(item.id)}: sale nie idzie razem z event ani season, które mają swoje dni`);
+    }
     if (item.kind === 'mountSkin' && (mounts.has(item.id) || mounts.has(item.art))) errors.push(`${where(item.id)} ma id albo obrazek wierzchowca ze Stajni`);
     if (item.kind === 'pet') {
       for (const key of ['walk', 'portrait']) {

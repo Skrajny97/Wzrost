@@ -15,6 +15,7 @@ import { $, fill, h, icon, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { CULTIVATION_HASH } from './cultivation.js';
+import { limitedNews } from './limited-goods.js';
 import { combatHome, combatModeList, combatModeNews, combatNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
 import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js';
@@ -226,6 +227,7 @@ export function buildTopbar(onSettings) {
     className,
     classNumber,
     quests,
+    shop,
     gold,
     points,
     stock,
@@ -433,6 +435,11 @@ export function updateTopbar(now = serverNow()) {
   const unread = newsWaiting();
   topbar.news.classList.toggle('news-button--ready', unread);
   topbar.news.setAttribute('aria-label', unread ? t('Co nowego?, nowy wpis') : t('Co nowego?'));
+  // A dot on the Sklep Systemu while something it sells only until some day
+  // is new to the player (limited-goods.js).
+  const limited = limitedNews();
+  topbar.shop.classList.toggle('system-shop--ready', limited);
+  topbar.shop.setAttribute('aria-label', limited ? t('Sklep Systemu, nowe przedmioty w Limitowanych') : t('Sklep Systemu'));
   // A dot when a chest of the Encyklopedia or a Bestiariusz waits.
   const chests = (character.encyclopedia?.ready ?? 0) + bestiaryReady(character, state.content);
   topbar.encyclopedia.classList.toggle('encyclopedia-button--ready', chests > 0);

@@ -18,6 +18,7 @@ import { characterView, loadPlayer, lookOfRow, requirePlayer } from './character
 import { content } from './content.js';
 import { settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { limitedGood } from './limited-goods.js';
 import { winterQuestsKey } from './winter.js';
 
 const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, invalid_form: 400, invalid_space: 400, not_owned: 403, chest_locked: 403 };
@@ -82,11 +83,15 @@ export async function buyCosmetic(context) {
   const mount = settlementOn() ? mountView(JSON.parse(row.settlement ?? '{}'), content()) : null;
   // A season's cosmetic only in its season: the winter one in December, as the winter camp.
   const season = winterQuestsKey(context.now) ? 'winter' : null;
-  const block = cosmeticBlock(body.id, stored, { systemPoints: row.system_points, mount, classId: row.class_id, season }, content());
+  // The winter set and an item with days of its own only while on sale, at
+  // that sale's price.
+  const sale = limitedGood(body.id, context.now);
+  const block = cosmeticBlock(body.id, stored, { systemPoints: row.system_points, mount, classId: row.class_id, season, sale }, content());
   if (block) throw refuse(block);
   const item = content().cosmeticsById[body.id];
-  const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, item.price);
-  return json({ bought: { id: item.id, name: item.name, price: item.price }, character: characterView(after, context.now) });
+  const price = sale?.price ?? item.price;
+  const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, price);
+  return json({ bought: { id: item.id, name: item.name, price }, character: characterView(after, context.now) });
 }
 
 // POST /api/cosmetics/space { kind }: a Rozszerzenie for its Punkty

@@ -36,7 +36,7 @@
 import { evolutionLine, evolutionName } from './evolutions.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, event?: string, season?: string }} Cosmetic An entry of data/cosmetics.json. */
+/** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, event?: string, season?: string, sale?: { from?: string, until: string } }} Cosmetic An entry of data/cosmetics.json. */
 /** @typedef {{ code: string, message: string }} Block */
 /** @typedef {{ classId: string, evolution?: string | null, appearance?: string | null }} Wearer A character as its looks of evolution take it. */
 
@@ -162,27 +162,33 @@ export function wornLook(stored, character, content) {
 // none) and its class, cannot buy the cosmetic `id` now, as { code,
 // message }, or null when it can. A mount's look needs a mount to change,
 // and an outfit is for the characters of its class. A cosmetic of an event
-// (`event`: the winter set of Szczodre Gody, 1044.2 B) is not sold. A
+// (`event`: the winter set of Szczodre Gody, 1044.2 B) is not sold, but
+// while its limited sale is on. A
 // cosmetic of a season (`season`: the winter outfits and the reindeer,
 // 1049 A) is sold only while that season is on (`season` of the
-// character: "winter" in December, as the winter camp, else null).
+// character: "winter" in December, as the winter camp, else null), and one
+// with days of its own (`sale`) only on them. `sale` of the character is
+// the cosmetic's limited sale now, with its price (limited-goods.js), or
+// null.
 /**
  * @param {unknown} id
  * @param {Record<string, any> | null | undefined} stored
- * @param {{ systemPoints: number, mount: unknown, classId: string, season?: string | null }} character
+ * @param {{ systemPoints: number, mount: unknown, classId: string, season?: string | null, sale?: { price: number } | null }} character
  * @param {Content} content
  * @returns {Block | null}
  */
-export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season = null }, content) {
+export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season = null, sale = null }, content) {
   const item = itemOf(id, content);
   if (!item) return { code: 'invalid_cosmetic', message: 'Nie ma takiego przedmiotu.' };
   if (cosmeticsOf(stored, content).owned.includes(item.id)) return { code: 'owned', message: 'Masz już ten przedmiot.' };
-  // The winter set comes only from the calendar of Szczodre Gody (winter.js).
-  if (item.event) return { code: 'event_only', message: 'Tego przedmiotu nie ma w sprzedaży: daje go tylko wydarzenie.' };
+  // The winter set comes from the calendar of Szczodre Gody (winter.js) and,
+  // from its sale's first day to its last, for Punkty Systemu.
+  if (item.event && !sale) return { code: 'event_only', message: 'Tego przedmiotu nie ma w sprzedaży: daje go tylko wydarzenie.' };
   if (item.season && item.season !== season) return { code: 'out_of_season', message: 'Ten przedmiot jest w sprzedaży tylko w grudniu.' };
+  if (item.sale && !sale) return { code: 'not_on_sale', message: 'Tego przedmiotu nie ma teraz w sprzedaży.' };
   if (item.kind === 'mountSkin' && !mount) return { code: 'no_mount', message: 'Najpierw kup wierzchowca w Stajni.' };
   if (item.kind === 'outfit' && item.classId !== classId) return { code: 'other_class', message: 'Ta skórka jest dla innej klasy.' };
-  if (systemPoints < item.price) return { code: 'not_enough_points', message: 'Brakuje Punktów Systemu.' };
+  if (systemPoints < (sale?.price ?? item.price)) return { code: 'not_enough_points', message: 'Brakuje Punktów Systemu.' };
   return null;
 }
 

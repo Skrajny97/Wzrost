@@ -15,6 +15,11 @@
 // place. With a frame worn, the switch "Kolor imienia jak ramka". Where the
 // account can buy Punkty Systemu (the server's payments answer), "Kup Punkty
 // Systemu" by the points opens their page, #/sklep/punkty (shop-points.js).
+// Over them all, while something can be bought only until some day, the tab
+// „Limitowane” (the author, 22.12.2026: „osobna zakładka, wyświetlana na
+// samej górze”): every such item, whatever its kind, the soonest to leave
+// first, with until when on its card, there and in its own tab
+// (limited-goods.js). The shop opens on it, as on its first tab.
 // The Skórki show two buttons first, „Darmowe” and „Płatne”, and a list
 // only after a tap on one (the author, 1412: „po kliknięciu jednego z
 // przycisków dopiero rozwijać się lista powinna”), never remembered: the
@@ -25,12 +30,13 @@
 // worn while no other is; and the outfits bought for Punkty Systemu.
 
 import { formShown, mountArt, walkerSheet } from '../art.js';
-import { campStylesList } from '../camp-decorations.js';
+import { campStyleCard, campStylesList } from '../camp-decorations.js';
 import { characterLook, portraitBox } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
+import { inShop, limitedGood, limitedItems, limitedLabel, limitedNews, limitedSeen } from '../limited-goods.js';
 import { appBuild, inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
@@ -39,6 +45,8 @@ import { bandPrint, isBand } from '../trail-bands.js';
 import { mountShopPoints } from './shop-points.js';
 
 const HOME = '#/sklep';
+// The tab over the others, only while something is limited (limited-goods.js).
+const LIMITED = { id: 'limitowane', kind: null, name: 'Limitowane' };
 // The tabs, their names shown in the page's language (t()).
 const TABS = [
   { id: 'ramki', kind: 'frame', name: 'Ramki' },
@@ -59,17 +67,8 @@ const SIDES = [
   { id: 'paid', name: 'Płatne', none: 'brak dla tej klasy', lock: false },
 ];
 
-// An item the character can wear: an outfit only for its own class.
-// An event's cosmetic (the winter set of Szczodre Gody) is not sold: it shows
-// only where the character has it, to wear it and take it off. A season's
-// cosmetic (the winter outfits and the reindeer, 1049 A) shows while its
-// season is on (the winter one in December, while the winter camp stands)
-// and, after it, where the character has it.
-const inSeason = (item, character) => !item.season || (item.season === 'winter' && Boolean(character.winterCamp));
-const forCharacter = (item, character) =>
-  (item.kind !== 'outfit' || item.classId === character.classId) &&
-  (!item.event || character.cosmetics.owned.includes(item.id)) &&
-  (inSeason(item, character) || character.cosmetics.owned.includes(item.id));
+// An item's price: the winter set has one only in its days' sale.
+const priceOf = (item) => limitedGood(item.id)?.price ?? item.price;
 
 // Whether this account can buy Punkty Systemu here, asked once a page load:
 // null until the server answers, then 'open', 'none', or, where Google
@@ -127,7 +126,8 @@ function playNote(kind) {
 
 export function mountShop(container, { params }) {
   if (params.tab === 'punkty') return mountShopPoints(container);
-  let tab = TABS.find((each) => each.id === params.tab) ?? TABS[0];
+  // The tab of the address, or the first one there is (render).
+  let tab = [LIMITED, ...TABS].find((each) => each.id === params.tab) ?? null;
   // The Skórki's side tapped, none till a tap: a new visit, or another tab,
   // starts with the two buttons alone.
   let side = null;
@@ -159,9 +159,13 @@ export function mountShop(container, { params }) {
     const looks = character.formLooks ?? [];
     // The tabs with something for the character: Skórki for a class with an
     // outfit, or with looks of evolution; Rozszerzenia for every one.
-    const tabs = TABS.filter((each) => each.kind === 'space' || (each.kind === 'outfit' && looks.length > 0) || items.some((item) => item.kind === each.kind && forCharacter(item, character)));
-    if (!tabs.includes(tab)) tab = TABS[0];
-    const sold = items.filter((item) => item.kind === tab.kind && forCharacter(item, character));
+    const tabs = TABS.filter((each) => each.kind === 'space' || (each.kind === 'outfit' && looks.length > 0) || items.some((item) => item.kind === each.kind && inShop(item, character)));
+    const limited = limitedItems(character);
+    if (limited.length > 0) tabs.unshift(LIMITED);
+    if (!tabs.includes(tab)) [tab] = tabs;
+    const all = tab === LIMITED;
+    if (all) limitedSeen(limited);
+    const sold = all ? limited : items.filter((item) => item.kind === tab.kind && inShop(item, character));
     // In the Skórki, „Darmowe” (the looks of evolution) and „Płatne” (the
     // outfits), each while it has something.
     const skins = tab.kind === 'outfit';
@@ -181,7 +185,12 @@ export function mountShop(container, { params }) {
       // Google Play's rules: in the app no word of another way of paying.
       (paymentsOpen === 'play-silent' || paymentsOpen === 'play-unsure') && h('p', { class: 'shop-points-note', text: playNote(paymentsOpen) }),
       howItWorks(texts.lead, texts.rules),
-      h('div', { class: 'segmented shop-tabs', role: 'group', 'aria-label': t('Działy Sklepu Systemu') }, tabs.map(tabButton)),
+      h(
+        'div',
+        { class: 'shop-sections', role: 'group', 'aria-label': t('Działy Sklepu Systemu') },
+        limited.length > 0 && h('div', { class: 'segmented shop-limited' }, limitedButton()),
+        h('div', { class: 'segmented shop-tabs' }, tabs.filter((each) => each !== LIMITED).map(tabButton)),
+      ),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
       skins && h('div', { class: 'segmented shop-sides', role: 'group', 'aria-label': t('Skórki darmowe i płatne') }, SIDES.map((each) => sideButton(each, open[each.id]))),
       tab.kind === 'campStyle' && campStylesList(character),
@@ -194,26 +203,40 @@ export function mountShop(container, { params }) {
             ? spaceOffers(character).map((offer) => spaceCard(offer, character))
             : side === 'free'
               ? looks.map((look) => formCard(look, character))
-              : sold.map((item) => card(item, character)),
+              : sold.map((item) => (item.kind === 'campStyle' ? campStyleCard(item, character) : card(item, character))),
         ),
     );
   }
 
-  // The tab changes here; the address keeps it for a reload. The Skórki
-  // open again with their two buttons alone.
-  const tabButton = (each) =>
-    h('button', {
-      type: 'button',
-      class: 'segmented-option',
-      'aria-pressed': each === tab,
-      text: t(each.name),
-      onClick: () => {
-        tab = each;
-        side = null;
-        history.replaceState(history.state, '', each === TABS[0] ? HOME : `${HOME}/${each.id}`);
-        render();
+  // The tab changes here; the address keeps it for a reload, the first
+  // tab's without its name. The Skórki open again with their two buttons
+  // alone.
+  function openTab(each) {
+    tab = each;
+    side = null;
+    const first = limitedItems(state.character).length > 0 ? LIMITED : TABS[0];
+    history.replaceState(history.state, '', each === first ? HOME : `${HOME}/${each.id}`);
+    render();
+  }
+  const tabButton = (each) => h('button', { type: 'button', class: 'segmented-option', 'aria-pressed': each === tab, text: t(each.name), onClick: () => openTab(each) });
+
+  // „Limitowane” across the top, in gold, with a dot while some of its goods
+  // are new to the player (another tab opened first, by its address).
+  function limitedButton() {
+    const fresh = limitedNews();
+    return h(
+      'button',
+      {
+        type: 'button',
+        class: `segmented-option${fresh ? ' shop-limited--ready' : ''}`,
+        'aria-pressed': tab === LIMITED,
+        'aria-label': fresh ? t('Limitowane, nowe przedmioty') : null,
+        onClick: () => openTab(LIMITED),
       },
-    });
+      icon('hourglass', { size: 16 }),
+      h('span', { text: t(LIMITED.name) }),
+    );
+  }
 
   // „Darmowe” or „Płatne” in the tabs' look: a tap shows its list, the other
   // one's in its place; one with nothing for the character stays off, with
@@ -329,8 +352,9 @@ export function mountShop(container, { params }) {
         'div',
         { class: 'shop-item-text' },
         h('h2', { class: 'shop-item-name' }, item.name, worn && [' ', h('span', { class: 'chip chip--success', text: t('W użyciu') })]),
+        limitedLabel(item, owned),
         h('p', { class: 'muted', text: item.description }),
-        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(item.price)),
+        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(priceOf(item))),
         action(item, character, { owned, worn }),
       ),
     );
@@ -425,7 +449,8 @@ export function mountShop(container, { params }) {
       });
     }
     const noMount = item.kind === 'mountSkin' && !character.mount;
-    const short = item.price - character.systemPoints;
+    const price = priceOf(item);
+    const short = price - character.systemPoints;
     return h('button', {
       type: 'button',
       class: 'button button--system button--small',
@@ -433,7 +458,7 @@ export function mountShop(container, { params }) {
         ? t('Najpierw kup wierzchowca w Stajni')
         : short > 0
           ? t('Brakuje {count} PS', { count: formatNumber(short) })
-          : t('Kup ({price} PS)', { price: formatNumber(item.price) }),
+          : t('Kup ({price} PS)', { price: formatNumber(price) }),
       disabled: noMount || short > 0,
       onClick: (event) => buy(event.currentTarget, item),
     });
@@ -442,7 +467,7 @@ export function mountShop(container, { params }) {
   async function buy(button, item) {
     const sure = await confirmAction({
       title: t('Kupić przedmiot?'),
-      text: t('{name} za {price}. Przedmiot zostanie przy tej postaci na stałe.', { name: item.name, price: systemPoints(item.price) }),
+      text: t('{name} za {price}. Przedmiot zostanie przy tej postaci na stałe.', { name: item.name, price: systemPoints(priceOf(item)) }),
       confirmLabel: t('Kup'),
     });
     if (!sure) return;

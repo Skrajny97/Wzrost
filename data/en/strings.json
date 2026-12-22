@@ -4435,5 +4435,14 @@
   "Potem ewolucja rośnie w kolejne formy: na {levels} poziomie klasy.": "Then the evolution grows into further forms: at class levels {levels}.",
   "Stuknij formę, żeby zobaczyć jej wizerunek i umiejętności.": "Tap a form to see its look and skills.",
   "{level}. poz. klasy": "Class lv. {level}",
-  "Twoja forma": "Your form"
+  "Twoja forma": "Your form",
+  "Tego przedmiotu nie ma teraz w sprzedaży.": "This item is not for sale right now.",
+  "Limitowane": "Limited",
+  "Limitowane, nowe przedmioty": "Limited, new items",
+  "Sklep Systemu, nowe przedmioty w Limitowanych": "System Shop, new limited items",
+  "Do {date}": "Until {date}",
+  "Do {date}, zostały {count} dni": "Until {date}, {count} days left",
+  "Do {date}, został 1 dzień": "Until {date}, 1 day left",
+  "Do {date}, ostatni dzień": "Until {date}, last day",
+  "W sprzedaży do {date}": "On sale until {date}"
 }

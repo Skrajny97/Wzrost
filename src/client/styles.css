@@ -15952,6 +15952,26 @@ button.farm-plot {
   font-size: 13px;
 }
 
+/* A dot on the Sklep Systemu's stall, and on its „Limitowane”, while some of
+   its goods sold only until some day are new to the player. */
+.system-shop--ready::after,
+.shop-limited--ready::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--bg-deep);
+}
+
+.shop-limited--ready::after {
+  top: 6px;
+  right: 6px;
+}
+
 /* The settings' gear with a dot when bug reports wait for the author, and
    the scroll of "Co nowego?" while a new entry waits. */
 .settings-button--ready,
@@ -23287,6 +23307,57 @@ button.tcard-slot {
 .shop-tabs > :nth-child(7):nth-last-child(2),
 .shop-tabs > :nth-child(8):last-child {
   grid-column: span 3;
+}
+
+/* „Limitowane” (limited-goods.js) across the top of the tabs while
+   something is sold only until some day, in gold: in one frame with them. */
+.shop-limited {
+  grid-template-columns: minmax(0, 1fr);
+  border-color: rgba(217, 180, 90, 0.75);
+}
+
+.shop-limited + .shop-tabs {
+  border-top: 0;
+}
+
+.shop-limited .segmented-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, rgba(217, 180, 90, 0.16), rgba(217, 180, 90, 0.05));
+  color: var(--gold);
+}
+
+.shop-limited .segmented-option[aria-pressed='true'] {
+  background: linear-gradient(180deg, rgba(217, 180, 90, 0.36), rgba(217, 180, 90, 0.18));
+  color: #ffe6a6;
+}
+
+/* Until when an item can be bought, under its name; in the last days in
+   red. Long dates ("Do 31 października") wrap on the narrowest phones. */
+.shop-until {
+  gap: 5px;
+  border-color: rgba(217, 180, 90, 0.6);
+  color: var(--gold);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.shop-until svg {
+  flex: none;
+}
+
+.shop-until--soon {
+  border-color: rgba(239, 154, 133, 0.7);
+  background: rgba(239, 154, 133, 0.12);
+  color: var(--danger);
+}
+
+.shop-until--owned {
+  border-color: var(--bark-line);
+  color: var(--text-muted);
 }
 
 /* An expansion's picture: its icon three times its size on the trail's
