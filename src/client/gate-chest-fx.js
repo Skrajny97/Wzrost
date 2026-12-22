@@ -394,7 +394,7 @@ export async function fxGateChest({ sheet, picture, scale, weekly, half, from, d
   const quick = performance.now() - lastOpened < IN_A_ROW;
   const goods = item ? slots.slice(1) : slots;
   const plan = gateChestPlan({ pieces: goods.length, rarity: item?.rarity, weekly, half, quick });
-  const { arrive, burst, total } = plan;
+  const { arrive, burst, glare, dims, total } = plan;
   const tone = weekly ? VIOLET : GOLD;
   const strength = half ? 0.5 : 1;
 
@@ -506,7 +506,6 @@ export async function fxGateChest({ sheet, picture, scale, weekly, half, from, d
     move(lidOpen, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1.09)', offset: 0.55 }, { transform: 'scaleY(0.98)', offset: 0.8 }, { transform: 'scaleY(1)' }], { start: burst + 60, duration: 260, easing: 'ease-out' });
     // Its light, growing as it trembles and dimmer once the item hangs in
     // its own.
-    const dims = plan.item ? plan.item.start : total - 340;
     const share = (ms) => Math.min(1, ms / total);
     move(
       glow,
@@ -515,7 +514,7 @@ export async function fxGateChest({ sheet, picture, scale, weekly, half, from, d
         { opacity: 0, transform: 'scale(0.5)', offset: share(arrive) },
         { opacity: 0.55 * strength, transform: 'scale(0.8)', offset: share(burst) },
         { opacity: strength, transform: 'scale(1.1)', offset: share(burst + 90) },
-        { opacity: 0.5 * strength, transform: 'scale(1)', offset: share(burst + 420) },
+        { opacity: 0.5 * strength, transform: 'scale(1)', offset: share(glare) },
         { opacity: 0.4 * strength, transform: 'scale(1)', offset: share(dims) },
         { opacity: 0, transform: 'scale(1)' },
       ],
@@ -573,9 +572,12 @@ export async function fxGateChest({ sheet, picture, scale, weekly, half, from, d
     const amount = (half ? 0.4 : 1) * (quick ? 0.6 : 1) * (weekly ? 1.5 : 1);
     when(burst + 30, () => {
       const wide = box.width * 0.5;
-      spray.coins(mouth, { count: Math.round(26 * amount), wide, speed: half ? [90, 170] : [130, 270] });
-      if (!half) spray.coins(mouth, { count: Math.round(22 * amount), wide, speed: [90, 200], over: quick ? 0.2 : 0.5 });
-      spray.sparks(mouth, { count: Math.round(40 * amount), colors: tone.specks, speed: [60, 210], wide });
+      // Coins only where it held gold; else more of the light's sparks.
+      if (gold.value > 0) {
+        spray.coins(mouth, { count: Math.round(26 * amount), wide, speed: half ? [90, 170] : [130, 270] });
+        if (!half) spray.coins(mouth, { count: Math.round(22 * amount), wide, speed: [90, 200], over: quick ? 0.2 : 0.5 });
+      }
+      spray.sparks(mouth, { count: Math.round((gold.value > 0 ? 40 : 80) * amount), colors: tone.specks, speed: [60, 210], wide });
       if (goldPlace) spray.home(mouth, { x: goldPlace.left - 18, y: goldPlace.top + goldPlace.height / 2 }, { count: quick ? 5 : 9, over: (plan.gold.time * 0.6) / 1000, flight: quick ? 0.32 : 0.46 });
     });
 

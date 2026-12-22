@@ -15,20 +15,20 @@
 // the card to the container and gives { unmount() }, which takes it away.
 
 import { createArena } from './arena.js';
-import { itemSprite, monsterSprite } from './art.js';
+import { monsterSprite } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
-import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { checkGuildTodo } from './chat-news.js';
-import { fill, h, icon } from './dom.js';
+import { fill, h } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
-import { rewardGoodSlots } from './goods.js';
-import { BOSS_PARTS, fxBossBlow, fxBossChest } from './game-fx.js';
+import { BOSS_PARTS, fxBossBlow } from './game-fx.js';
 import { bossBlow } from './game-fx-plan.js';
+import { preloadGateChest } from './gate-chest-fx.js';
+import { chestSpot, openGuildChest } from './guild-chest-open.js';
+import { chestLoot } from './guild-loot.js';
 import { language, t } from './i18n.js';
 import { openProfile } from './profile.js';
 import { call, onCharacterChange, state } from './state.js';
 import { afterSheet, foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
-import { itemSheet } from './screens/character.js';
 import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -144,69 +144,21 @@ export function mountGuildBeast(container) {
     });
   }
 
-  async function claim(week) {
-    const answer = await call('POST', '/api/guild/beast/claim', { week });
+  // A chest opened from its button (guild-chest-open.js); what it held stays
+  // on the card too, once its opening is over.
+  async function claim(chest, button) {
+    // Read first: the character's change draws the card anew.
+    const from = chestSpot(button);
+    const answer = await call('POST', '/api/guild/beast/claim', { week: chest.week });
     checkGuildTodo({ now: true });
-    const { chest, character } = answer;
-    opened = { text: chest.text, item: chest.item && character.bag.find((one) => one.id === chest.item.id), materials: chest.materials };
+    opened = null;
     show(answer);
-    toast(chest.text);
-    fxBossChest(card);
-  }
-
-  // A tap on the chest's item or material: its card as the bag has it now,
-  // or the item's as worn once put on; a word when it is gone.
-  function openItem(id) {
-    const { bag, equipment } = state.character;
-    const inBag = bag.find((one) => one.id === id);
-    if (inBag) return itemSheet(inBag, { equipped: false });
-    const worn = Object.values(equipment).find((one) => one?.id === id);
-    if (worn) return itemSheet(worn, { equipped: true });
-    toast(view.texts.notInBag);
-  }
-
-  function openMaterial(key) {
-    const stack = state.character.crafting?.materials.find((one) => one.key === key);
-    if (stack) materialSheet(stack);
-    else toast(view.texts.notInBag);
-  }
-
-  // What the chest held, as the bag shows it, with the chest's counts.
-  function lootPart() {
-    const { item, materials, goods } = opened;
-    return h(
-      'ul',
-      { class: 'bag-grid guild-beast-loot' },
-      item &&
-        h(
-          'li',
-          {},
-          h(
-            'button',
-            { type: 'button', class: 'slot slot--bag', vars: { '--rarity': item.color }, 'aria-label': `${item.name}, ${item.rarityName}`, onClick: () => openItem(item.id) },
-            itemSprite(item) ?? icon('sword', { size: 24 }),
-          ),
-        ),
-      materials.map((material) =>
-        h(
-          'li',
-          {},
-          h(
-            'button',
-            {
-              type: 'button',
-              class: 'slot slot--bag',
-              vars: { '--rarity': material.color },
-              'aria-label': `${materialTitle(material)}, ${material.rarityName}, ${formatNumber(material.count)}`,
-              onClick: () => openMaterial(material.key),
-            },
-            materialIcon(material),
-            h('span', { class: 'slot-level', text: formatNumber(material.count) }),
-          ),
-        ),
-      ),
-      rewardGoodSlots(goods),
-    );
+    const { chest: held, character, texts } = answer;
+    const line = filled(chest.fallen ? texts.openedFallen : texts.openedShare, { week: weekLabel(chest.week), share: chest.share });
+    openGuildChest({ line, held, character, from }).then(() => {
+      opened = { text: held.text, item: held.item && character.bag.find((one) => one.id === held.item.id), materials: held.materials, goods: held.goods };
+      if (!gone) render();
+    });
   }
 
   const title = () => h('h2', { class: 'card-title', id: 'guild-beast-title', text: view.texts.title });
@@ -288,19 +240,21 @@ export function mountGuildBeast(container) {
   function chestsPart() {
     const { chests, texts } = view;
     if (chests.length === 0 && !opened) return null;
+    // The chest's pictures, on hand before it is opened.
+    if (chests.length > 0) preloadGateChest(false);
     return h(
       'div',
       { class: 'guild-beast-chests' },
       h('h3', { class: 'guild-beast-subtitle', text: texts.chestTitle }),
       opened && h('p', { class: 'guild-beast-opened', text: opened.text }),
-      opened && lootPart(),
+      opened && chestLoot(opened, texts.notInBag),
       chests.map((chest) =>
         h(
           'div',
           { class: 'guild-beast-chest' },
           h('p', { text: filled(chest.fallen ? texts.chestFallen : texts.chestShare, { week: weekLabel(chest.week), share: chest.share }) }),
           h('p', { class: 'muted', text: filled(texts.chestUntil, { until: lastDay(chest.until) }) }),
-          h('button', { type: 'button', class: 'button button--system', text: texts.open, onClick: (event) => withButton(event.currentTarget, () => claim(chest.week)) }),
+          h('button', { type: 'button', class: 'button button--system', text: texts.open, onClick: ({ currentTarget: button }) => withButton(button, () => claim(chest, button)) }),
         ),
       ),
     );

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { chestPieces, donationChange, duelEffect, endOutcome, sameMark, siegeMark, siegeNews, strikeEffect, technologyChange } from '../src/client/guild-fx-plan.js';
+import { donationChange, duelEffect, endOutcome, sameMark, siegeMark, siegeNews, strikeEffect, technologyChange } from '../src/client/guild-fx-plan.js';
 import { useServer } from './helpers/server.js';
 
 for (const [vars, on] of [
@@ -176,14 +176,4 @@ test("a duel's effect: the territory taken, the echo broken or standing", () => 
   assert.equal(duelEffect({ result: 'win', taken: false }).kind, 'broken');
   assert.equal(duelEffect({ result: 'loss', taken: false }).kind, 'held');
   assert.equal(duelEffect({ result: 'draw', taken: false }).kind, 'held');
-});
-
-test("a chest's pieces: the gold first, then the goods, five at most", () => {
-  assert.deepEqual(chestPieces({ gold: 120, resources: { wood: 40 }, materials: { leather: 2 }, herbs: { mint: 0 } }), [
-    { kind: 'gold' },
-    { kind: 'resource', id: 'wood' },
-    { kind: 'material', id: 'leather' },
-  ]);
-  assert.equal(chestPieces({ gold: 1, resources: { a: 1, b: 1, c: 1, d: 1, e: 1 } }).length, 5);
-  assert.deepEqual(chestPieces(null), []);
 });

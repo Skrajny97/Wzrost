@@ -5,7 +5,7 @@
 // materiałów, żeby się nimi wymieniać"), the same goods a trade carries
 // (screens/trade.js).
 
-import { herbSprite, mineralSprite, pantrySprite, potionSprite, resourceArt } from './art.js';
+import { herbSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from './art.js';
 import { materialIcon, materialTitle } from './craft-table.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
@@ -63,11 +63,26 @@ export const ownedCount = (character, kind, id) => ownedGoods(character).find((g
 
 // The supplies of a reward (src/engine/reward-goods.js: herbs, the
 // Spiżarnia's fish, crops and dishes, potions; {kind, id, name, count}) as
-// a report and a chest show them: each with its picture and how many.
+// a report and a chest show them: each with its picture and how many. A
+// chest of the Podbój's holds has resources, minerals, the Rzemiosło's
+// parts and the Kowadło's scrolls too.
 export function rewardGoodArt(good, size = 24) {
-  if (good.kind === 'herb') return herbSprite(good.id) ?? icon('leaf', { size });
-  if (good.kind === 'potion') return potionSprite(good.id) ?? icon('flask', { size });
-  return pantrySprite(good.id) ?? icon('fish', { size });
+  switch (good.kind) {
+    case 'herb':
+      return herbSprite(good.id) ?? icon('leaf', { size });
+    case 'potion':
+      return potionSprite(good.id) ?? icon('flask', { size });
+    case 'resource':
+      return resourceArt(good.id, size);
+    case 'mineral':
+      return mineralSprite(good.id) ?? icon('ore', { size });
+    case 'part':
+      return materialSprite(good.id) ?? icon('hammer', { size });
+    case 'scroll':
+      return scrollArt(good.id, size);
+    default:
+      return pantrySprite(good.id) ?? icon('fish', { size });
+  }
 }
 
 export const rewardGoodLabel = (good) => (good.count > 1 ? `${good.name} ×${formatNumber(good.count)}` : good.name);

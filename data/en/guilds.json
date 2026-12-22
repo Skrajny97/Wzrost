@@ -339,6 +339,8 @@
       "chestShare": "Week {week}: the guild took {share}% off the bar. Inside, materials of the creatures of the beast's land and supplies.",
       "chestUntil": "You can open it until {until}.",
       "open": "Open the chest",
+      "openedFallen": "Week {week}: the beast fell",
+      "openedShare": "Week {week}: the guild took {share}% off the bar",
       "opened": "Beast Chest opened. Inside: {contents}.",
       "notInBag": "This is no longer in the bag.",
       "noGuild": "The whole guild hunts the Guild Beast. Join a guild or found your own.",

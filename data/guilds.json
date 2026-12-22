@@ -478,6 +478,8 @@
       "chestShare": "Tydzień {week}: gildia zbiła {share}% paska. W środku materiały stworów z krainy bestii i zapasy.",
       "chestUntil": "Otworzysz ją do {until}.",
       "open": "Otwórz skrzynię",
+      "openedFallen": "Tydzień {week}: bestia padła",
+      "openedShare": "Tydzień {week}: gildia zbiła {share}% paska",
       "opened": "Skrzynia Bestii otwarta. W środku: {contents}.",
       "notInBag": "Tego nie ma już w plecaku.",
       "noGuild": "Na Bestię Gildii poluje cała gildia. Dołącz do gildii albo załóż własną.",

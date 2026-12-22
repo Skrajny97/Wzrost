@@ -25,7 +25,7 @@ export const LEGENDARY = 4;
 /**
  * @typedef {{ start: number, flight: number }} PieceTime
  * @typedef {{ start: number, rise: number, hang: number, fall: number, lands: number, rank: number }} ItemTime
- * @typedef {{ arrive: number, jolts: number, burst: number, gold: { start: number, time: number }, pieces: PieceTime[], item: ItemTime | null, total: number }} Plan
+ * @typedef {{ arrive: number, jolts: number, burst: number, glare: number, dims: number, gold: { start: number, time: number }, pieces: PieceTime[], item: ItemTime | null, total: number }} Plan
  */
 
 /**
@@ -44,7 +44,13 @@ export function gateChestPlan({ pieces = 0, rarity = null, weekly = false, half 
   const first = burst + (quick ? 120 : 260);
   const times = Array.from({ length: pieces }, (_, index) => ({ start: Math.round(first + index * gap), flight }));
   const landed = Math.max(gold.start + gold.time, ...times.map((one) => one.start + one.flight));
-  if (!rarity) return { arrive, jolts: quick ? 1 : half ? 2 : 3, burst, gold, pieces: times, item: null, total: landed + (quick ? 200 : 360) };
+  // The chest's light dims towards the end, or once the item hangs in its
+  // own, but never before the burst's glare is over.
+  const glare = burst + 420;
+  if (!rarity) {
+    const total = landed + (quick ? 200 : 360);
+    return { arrive, jolts: quick ? 1 : half ? 2 : 3, burst, glare, dims: Math.max(glare, total - 340), gold, pieces: times, item: null, total };
+  }
   const rank = rarityRank(rarity);
   const whole = !quick || rank >= LEGENDARY;
   const start = landed - 80;
@@ -52,7 +58,7 @@ export function gateChestPlan({ pieces = 0, rarity = null, weekly = false, half 
   const hang = whole ? HANGS[rank] : 140;
   const fall = whole ? 320 : 260;
   const lands = start + rise + hang + fall;
-  return { arrive, jolts: quick ? 1 : 3, burst, gold, pieces: times, item: { start, rise, hang, fall, lands, rank }, total: lands + (whole ? 320 : 200) };
+  return { arrive, jolts: quick ? 1 : 3, burst, glare, dims: Math.max(glare, start), gold, pieces: times, item: { start, rise, hang, fall, lands, rank }, total: lands + (whole ? 320 : 200) };
 }
 
 /**

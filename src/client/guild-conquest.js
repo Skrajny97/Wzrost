@@ -26,7 +26,9 @@ import { conquestArt, cropSprite, fishSprite, goldArt, herbSprite, materialSprit
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatDecimal, formatMinutes, formatNumber, plural } from './format.js';
-import { fxConquestChest, fxConquestTerritory, fxPlace, guildFxOn } from './guild-fx.js';
+import { preloadGateChest } from './gate-chest-fx.js';
+import { chestSpot, openGuildChest } from './guild-chest-open.js';
+import { fxConquestTerritory, fxPlace, guildFxOn } from './guild-fx.js';
 import { duelEffect, strikeEffect } from './guild-fx-plan.js';
 import { attackChoice, classDayPart, undercutsPart } from './guild-strike.js';
 import { t } from './i18n.js';
@@ -262,15 +264,22 @@ export function mountConquest(container) {
     }
   }
 
-  // A chest of a hold opened.
-  async function claim(chest) {
+  // Which chest it is: its territory, how long it was held, and the bonus.
+  const chestWords = (chest) => filled(texts.chestLine, { territory: chest.name, hours: formatDecimal(Math.floor(chest.hours * 10) / 10) });
+
+  // A chest of a hold opened from its button (guild-chest-open.js); what it
+  // held is said among the chests too, once its opening is over.
+  async function claim(chest, button) {
+    const from = chestSpot(button);
     const answer = await act(() => call('POST', '/api/guild/conquest/claim', { chest: chest.id }));
     checkGuildTodo({ now: true });
-    opened = answer.chest.text;
+    opened = null;
     show(answer.conquest);
-    toast(answer.chest.text);
-    // The chest bursting with what it held (GUILD_FX).
-    fxConquestChest(root, answer.chest.goods);
+    const { held, text } = answer.chest;
+    openGuildChest({ line: [chestWords(chest), chest.bonus && texts.chestBonus].filter(Boolean).join('. '), held, character: answer.character, empty: text, from }).then(() => {
+      opened = text;
+      if (!gone) render();
+    });
   }
 
   // --- The effects (GUILD_FX, guild-fx.js) -----------------------------------
@@ -740,6 +749,8 @@ export function mountConquest(container) {
 
   function chestsPart() {
     if (view.chests.length === 0 && !opened) return null;
+    // The chest's pictures, on hand before it is opened.
+    if (view.chests.length > 0) preloadGateChest(false);
     return h(
       'div',
       { class: 'conquest-chests' },
@@ -754,10 +765,10 @@ export function mountConquest(container) {
           h(
             'div',
             { class: 'conquest-chest-body' },
-            h('p', { class: 'conquest-chest-line', text: filled(texts.chestLine, { territory: chest.name, hours: formatDecimal(Math.floor(chest.hours * 10) / 10) }) }),
+            h('p', { class: 'conquest-chest-line', text: chestWords(chest) }),
             chest.bonus && h('p', { class: 'conquest-chest-bonus', text: texts.chestBonus }),
           ),
-          h('button', { type: 'button', class: 'button button--system button--small', text: texts.chestOpen, onClick: (event) => withButton(event.currentTarget, () => claim(chest)) }),
+          h('button', { type: 'button', class: 'button button--system button--small', text: texts.chestOpen, onClick: ({ currentTarget: button }) => withButton(button, () => claim(chest, button)) }),
         );
       }),
     );

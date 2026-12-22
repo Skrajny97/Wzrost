@@ -390,6 +390,11 @@ describe('Podbój on', () => {
     assert.equal(opened.status, 200, JSON.stringify(opened.data).slice(0, 300));
     // #535: 8 Zwojów Pewności for the whole hold, 2 Zwoje Ochrony for the bonus.
     assert.deepEqual(opened.data.chest.goods.scrolls, { 'steady-scroll': 8, 'ward-scroll': 2 });
+    // The same for the page's slots, each with its kind and name.
+    const { held } = opened.data.chest;
+    assert.deepEqual([held.gold, held.timePoints, held.materials], [0, 0, []]);
+    assert.deepEqual(held.goods.map((good) => [good.kind, good.id, good.count]).sort(), [['scroll', 'steady-scroll', 8], ['scroll', 'ward-scroll', 2]]);
+    assert.ok(held.goods.every((good) => /^Zwój /.test(good.name)), JSON.stringify(held.goods));
     assert.match(opened.data.chest.text, /^Skrzynia z terytorium Obelisk Systemu I otwarta\. W środku: 8 × .+, 2 × .+\.$/);
     const now = await first('SELECT scrolls, steady_scrolls FROM characters WHERE name = ?', 'Wódz');
     assert.deepEqual([now.steady_scrolls - before.steady_scrolls, now.scrolls - before.scrolls], [8, 2]);
@@ -414,8 +419,9 @@ describe('Podbój on', () => {
       const points = (await first('SELECT time_points FROM characters WHERE id = ?', wodz)).time_points;
       const treasury = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: chest.id });
       assert.equal(treasury.status, 200, JSON.stringify(treasury.data).slice(0, 300));
-      const { goods, text } = treasury.data.chest;
+      const { goods, held, text } = treasury.data.chest;
       assert.ok(goods.gold > 0);
+      assert.deepEqual([held.gold, held.timePoints], [goods.gold, goods.timePoints ?? 0]);
       assert.equal((await first('SELECT time_points FROM characters WHERE id = ?', wodz)).time_points - points, goods.timePoints ?? 0);
       if (goods.timePoints > 0) {
         found += 1;
