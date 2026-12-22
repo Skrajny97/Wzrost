@@ -105,7 +105,7 @@ describe('The build for TestFlight', () => {
       'identyfikator: jest',
       'certyfikaty wydawnicze: 0, nasz: nie ma, powstanie przy wysyłaniu',
       'nasz profil: nie ma, powstanie przy wysyłaniu',
-      'adres zwrotów: nie ma',
+      'adres zwrotów: do wpisania: adres dla prawdziwych zakupów (puste), wersja dla prawdziwych zakupów (puste), adres dla prób (puste), wersja dla prób (puste)',
       'informacje o teście po angielsku: brak',
       'informacje o teście po polsku: brak',
       'grupa Ja: nie ma',
@@ -120,7 +120,7 @@ describe('The build for TestFlight', () => {
     stand.apple.told = { subscriptionStatusUrl: 'https://insight.test/old', subscriptionStatusUrlVersion: 'V1' };
     stand.apple.review = { ...TYPED, demoAccountName: '', demoAccountPassword: null, notes: PRIVATE.name };
     const { text } = await job('look');
-    assert.match(text, /adres zwrotów: inny niż nasz\n[^]*notatka dla recenzenta: do poprawienia\ndane, które wpisuje autor: brakuje: login konta dla recenzenta, hasło konta dla recenzenta\nwersja 1\.0 \(99\): Apple jeszcze ją przygotowuje\nWYNIK: sprawdzone/);
+    assert.match(text, /adres zwrotów: do wpisania: adres dla prawdziwych zakupów \(inne niż nasze\), wersja dla prawdziwych zakupów \(inne niż nasze\), adres dla prób \(puste\)[^]*notatka dla recenzenta: do poprawienia\ndane, które wpisuje autor: brakuje: login konta dla recenzenta, hasło konta dla recenzenta\nwersja 1\.0 \(99\): Apple jeszcze ją przygotowuje\nWYNIK: sprawdzone/);
     assert.deepEqual(stand.apple.sent, []);
     stand.apple.app = false;
     assert.match((await job('look')).text, /nie ma, czeka na krok 17/);
@@ -259,19 +259,43 @@ describe('The build for TestFlight', () => {
     Object.assign(stand.apple, fresh(), { builds: [newBuild('9')], special: (asked, refuse) => asked === 'POST /v1/betaAppLocalizations' && (refuse(409, 'ENTITY_ERROR'), true) });
     assert.match((await job('testers')).text, /Apple odmówiło: 409 ENTITY_ERROR\.\nWYNIK: nie skończone/);
     assert.ok(!made().includes('betaAppReviewSubmissions'));
-    Object.assign(stand.apple, fresh(), { told: new Proxy({}, { set: () => true }) });
+    Object.assign(stand.apple, fresh(), { keeps: () => ({}) });
     const forgotten = await job('testers');
     assert.equal(forgotten.good, false);
-    assert.match(forgotten.text, /adres zwrotów: Apple go nie zapamiętało\n/);
+    assert.match(forgotten.text, /adres zwrotów: Apple przyjęło zmianę, ale potem jej nie widać, w jej odpowiedzi też nie: adres [^\n]* Brakuje: adres dla prawdziwych zakupów \(puste\), wersja dla prawdziwych zakupów \(puste\), adres dla prób \(puste\), wersja dla prób \(puste\)\.\n/);
     // Refused, it does not hold the build back.
     Object.assign(stand.apple, fresh(), { builds: [newBuild('9')], special: (asked, refuse) => asked.startsWith('PATCH /v1/apps/') && (refuse(409, 'ENTITY_ERROR'), true) });
     const without = await job('testers');
     assert.equal(without.good, false);
-    assert.match(without.text, /adres zwrotów: Apple odmówiło: 409 ENTITY_ERROR\.\n[^]*wysłana do sprawdzenia przez Apple/);
+    assert.match(without.text, /adres zwrotów: Apple odmówiło: 409 ENTITY_ERROR\. Brakuje: adres [^]*wysłana do sprawdzenia przez Apple/);
     Object.assign(stand.apple, fresh(), { groups: { OWN: { name: 'Testerzy', isInternalGroup: true } }, builds: [newBuild('9')] });
     const other = await job('testers');
     assert.match(other.text, /grupa Testerzy: jest, ale tylko dla osób z konta\. Zmień jej nazwę[^]*WYNIK: grupa do poprawienia/);
     assert.ok(!made().includes('betaAppReviewSubmissions'));
+  });
+
+  test('the address of refunds is looked for again before it is said to be missing, and told by its place', async () => {
+    // Not at the look before, nor at the first two after the change.
+    stand.apple.blind = 3;
+    const slow = await job('testers');
+    assert.match(slow.text, /adres zwrotów: wpisany\n/);
+    const changes = () => stand.apple.sent.filter((one) => one.type === 'apps').map((one) => Object.keys(one.attributes).length);
+    assert.deepEqual(changes(), [4]);
+    assert.match((await job('testers')).text, /adres zwrotów: jest\n/);
+    // The trial one is not kept, sent whole or in halves: Apple sends those
+    // to the other, so nothing is wrong.
+    Object.assign(stand.apple, fresh(), { keeps: ({ subscriptionStatusUrl, subscriptionStatusUrlVersion }) => ({ ...(subscriptionStatusUrl && { subscriptionStatusUrl, subscriptionStatusUrlVersion }) }) });
+    assert.match((await job('testers')).text, /adres zwrotów: wpisany, dla prób ten sam co dla prawdziwych zakupów\n/);
+    assert.deepEqual(changes(), [4, 2, 2]);
+    assert.match((await job('testers')).text, /adres zwrotów: jest, dla prób ten sam/);
+    // Something else stands there: named, and not what it is.
+    Object.assign(stand.apple, fresh(), { keeps: (all) => ({ ...all, subscriptionStatusUrlVersion: PRIVATE.name }) });
+    const other = await job('testers');
+    assert.equal(other.good, false);
+    assert.match(other.text, /Brakuje: wersja dla prawdziwych zakupów \(inne niż nasze\)\.\n/);
+    // Its answer to the change had it all, and its list never.
+    Object.assign(stand.apple, fresh(), { blind: 99 });
+    assert.match((await job('testers')).text, /potem jej nie widać, choć w jej odpowiedzi było wszystko\. Brakuje: /);
   });
 
   test('the words at Apple fit its fields, and the address of refunds is the server’s own', async () => {

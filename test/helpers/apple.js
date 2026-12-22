@@ -36,6 +36,9 @@ export const fresh = () => ({
   special: null,
   // The test on TestFlight: attributes by their row's id.
   told: {},
+  // How many looks at the app do not show it yet, and what of a change is kept.
+  blind: 0,
+  keeps: (attributes) => attributes,
   groups: {},
   information: {},
   review: { ...TYPED, demoAccountRequired: false, notes: null },
@@ -60,9 +63,10 @@ async function onTestFlight({ apple, asked, row, send, refuse, path, method, fie
   const build = apple.builds.find((one) => one.id === id);
   switch (`${method} ${kind}${rest ? `/${rest}` : ''}`) {
     case 'GET apps':
+      if (apple.blind > 0) return (apple.blind -= 1), send(200, { data: row('apps', id, {}) });
       return send(200, { data: row('apps', id, apple.told) });
     case 'PATCH apps':
-      Object.assign(apple.told, asked.attributes);
+      Object.assign(apple.told, apple.keeps(asked.attributes));
       return send(200, { data: row('apps', id, apple.told) });
     case 'GET apps/betaGroups':
       return send(200, { data: rows('betaGroups', apple.groups) });
