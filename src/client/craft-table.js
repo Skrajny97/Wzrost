@@ -7,7 +7,7 @@
 // app.js fetches the character again when an order ends.
 
 import { materialSprite } from './art.js';
-import { h, icon } from './dom.js';
+import { growBar, h, icon } from './dom.js';
 import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, saleGold, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { chestPut } from './chest-put.js';
@@ -449,7 +449,7 @@ function queueCard(crafting, ticks) {
   ticks.push((now) => {
     countdown.textContent = formatCountdown(first.endsAt - now);
     const done = (now - first.startsAt) / (first.endsAt - first.startsAt);
-    progress.style.width = `${Math.min(100, Math.max(0, done * 100))}%`;
+    growBar(progress, done);
   });
   const cancel = (order) =>
     order.cancellable

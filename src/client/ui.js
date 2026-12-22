@@ -1,7 +1,7 @@
 // Shared pieces of the interface: System messages, bottom sheets, a toast and
 // confirmation questions.
 
-import { $, append, clear, h, icon } from './dom.js';
+import { $, append, clear, h, icon, say } from './dom.js';
 import { motionOn, setMotion } from './motion.js';
 import { narratorVoiceOn, playSound, setNarratorVoice } from './sound.js';
 import { state } from './state.js';
@@ -380,9 +380,12 @@ export function meter({ label, value, max, kind }) {
   const set = (current, total, { percent = meterTooLong(current, total) } = {}) => {
     const share = total > 0 ? Math.max(0, Math.min(1, current / total)) : 0;
     const exact = `${current} / ${total}`;
-    text.textContent = percent ? `${Math.floor(share * 100)}%` : exact;
-    element.title = exact;
-    fill.style.width = `${share * 100}%`;
+    say(text, percent ? `${Math.floor(share * 100)}%` : exact);
+    if (element.title !== exact) element.title = exact;
+    // By tenths of a percent, under a pixel: HP coming back second by second
+    // would keep the bar's slide, and the page's layout with it, going on.
+    const width = `${Math.round(share * 1000) / 10}%`;
+    if (fill.style.width !== width) fill.style.width = width;
   };
   set(value, max);
   return { element, set };

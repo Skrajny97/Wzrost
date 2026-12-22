@@ -18,7 +18,7 @@ import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
 import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, plotArt, stretchY } from '../camp-art.js';
 import { campDecorationsPart } from '../camp-decorations.js';
 import { craftTableSection, materialIcon, piecesPicker } from '../craft-table.js';
-import { fill, h, icon, setTimer } from '../dom.js';
+import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { fxCampStore } from '../game-fx.js';
 import { glideIntoSight } from '../fx-kit.js';
@@ -377,7 +377,7 @@ function constructionPanel(running, ticks) {
   ticks.push((now) => {
     setTimer(countdown, formatCountdown(running.endsAt - now));
     const done = (now - running.startedAt) / (running.endsAt - running.startedAt);
-    progress.style.width = `${Math.min(100, Math.max(0, done * 100))}%`;
+    growBar(progress, done);
     skipper.update(now);
   });
   return h(
@@ -898,7 +898,7 @@ function mountBuilding(container, id) {
     ticks.push((now) => {
       const held = storeAmount(store, now);
       amount.textContent = `${formatNumber(held)} / ${formatNumber(store.capacity)}`;
-      fillBar.style.width = `${(held / store.capacity) * 100}%`;
+      growBar(fillBar, held / store.capacity);
       hint.textContent = store.paused
         ? t('Rozbudowa: produkcja ruszy po jej końcu.')
         : held >= store.capacity

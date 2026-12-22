@@ -2039,7 +2039,13 @@ a.segmented-option {
 
 .bar-fill--system {
   background: var(--system);
-  transition: width 1s linear;
+}
+
+/* The bars that fill with time (dom.js growBar) slide by a transform. */
+.bar-fill--system,
+.bar-fill--gold {
+  transform-origin: 0 50%;
+  transition: transform 1s linear;
 }
 
 .system-hint {
@@ -8289,7 +8295,6 @@ a.camp-level-button {
 
 .bar-fill--gold {
   background: var(--gold);
-  transition: width 1s linear;
 }
 
 /* The Stół rozbiórki: materials, the queue and parts, also in the report. */

@@ -25,7 +25,7 @@
 // under its name, with its claim, "Przewiń" and "Przerwij" as its work's.
 
 import { combatHeading } from './combat-modes.js';
-import { fill, h, setTimer } from './dom.js';
+import { fill, growBar, h, setTimer } from './dom.js';
 import { dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { simpleMode } from './power.js';
@@ -509,7 +509,7 @@ export function mountCultivation(container, { navigate }) {
     if (countdown) {
       setTimer(countdown, formatCountdown(activity.endsAt - now));
       const done = (now - activity.startedAt) / (activity.endsAt - activity.startedAt);
-      progress.style.width = `${Math.min(100, Math.max(0, done * 100))}%`;
+      growBar(progress, done);
     }
   }
 

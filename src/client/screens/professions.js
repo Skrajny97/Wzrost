@@ -22,7 +22,7 @@ import { classSprite, companionBust, coreSlotArt, cropSprite, dishSprite, farmAr
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
-import { fill, h, icon, setTimer } from '../dom.js';
+import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
 import { orbField } from '../orbs.js';
@@ -3647,7 +3647,7 @@ export function mountProfessions(container, { params, navigate }) {
     skipper.update(now);
     setTimer(countdown, formatCountdown(activity.endsAt - now));
     const done = (now - activity.startedAt) / (activity.endsAt - activity.startedAt);
-    progress.style.width = `${Math.min(100, Math.max(0, done * 100))}%`;
+    growBar(progress, done);
     scene?.update(done);
     extra?.update(done);
   }

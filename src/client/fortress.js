@@ -7,7 +7,7 @@
 // in the page's language (t(), i18n.js).
 
 import { herbSprite, resourceArt } from './art.js';
-import { h, icon } from './dom.js';
+import { growBar, h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
@@ -48,7 +48,7 @@ export function trainingSection(training, ticks) {
   ticks.push((now) => {
     const left = current.endsAt - now;
     countdown.textContent = left > 0 ? t('Do końca treningu: {time}', { time: formatCountdown(left) }) : t('Trening skończony.');
-    fill.style.width = `${Math.min(100, Math.max(0, ((now - current.startedAt) / (current.endsAt - current.startedAt)) * 100))}%`;
+    growBar(fill, (now - current.startedAt) / (current.endsAt - current.startedAt));
     claim.disabled = left > 0;
   });
   return part(t('Trening'), h('p', { class: 'muted', text: t('Za ten trening: {xp} XP klasy.', { xp: formatNumber(current.xp) }) }), h('div', { class: 'bar' }, fill), countdown, claim);
@@ -144,7 +144,7 @@ export function greenhouseSection(greenhouse, ticks) {
   ticks.push((now) => {
     const held = Math.floor(grown(now) + 1e-9);
     amount.textContent = `${formatNumber(held)} / ${formatNumber(current.capacity)}`;
-    fill.style.width = `${(grown(now) / current.capacity) * 100}%`;
+    growBar(fill, grown(now) / current.capacity);
     const fullAt = current.since + (current.limit / current.perDay) * DAY;
     hint.textContent = held >= current.capacity ? t('Grządki pełne: zioła rosną dalej po zebraniu.') : t('Pełne za {time}.', { time: formatCountdown(fullAt - now) });
     hint.hidden = Boolean(collector);

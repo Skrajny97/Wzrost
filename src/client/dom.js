@@ -55,6 +55,24 @@ export function setTimer(element, text) {
   );
 }
 
+// Text told again every second (the top bar's), written only when it
+// changes: the same words written anew are taken out of the page and put
+// back in, and laid out again.
+export function say(element, text) {
+  if (element.textContent !== String(text)) element.textContent = text;
+}
+
+// A bar that fills with time (an exploration, a build, a camp's store), told
+// its share, 0 to 1, every second. It grows by a transform, which the
+// phone's graphics draw alone: as its width slid from second to second, the
+// whole page was laid out anew sixty times a second for as long as the
+// screen was open. The share goes by thousandths, a pixel of a phone's
+// screen each, so a long one rests between them.
+export function growBar(bar, share) {
+  const grown = `scaleX(${Math.min(1, Math.max(0, share)).toFixed(3)})`;
+  if (bar.style.transform !== grown) bar.style.transform = grown;
+}
+
 export function append(parent, children) {
   for (const child of children.flat(Infinity)) {
     if (child === null || child === undefined || child === false) continue;

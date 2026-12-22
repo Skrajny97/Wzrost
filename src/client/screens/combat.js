@@ -14,7 +14,7 @@ import { kindsLine, kindsText } from '../damage-kinds.js';
 import { keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
 import { newsCard } from '../hunt-news.js';
 import { leaveView as leaveHistoryView, openView as openHistoryView, openViews as openHistoryViews, swapView } from '../history.js';
-import { fill, h, icon, setTimer } from '../dom.js';
+import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
 import { preloadReportMusic } from '../music.js';
@@ -2265,7 +2265,7 @@ export function mountCombat(container, { params, navigate }) {
     if (countdown) {
       setTimer(countdown, formatCountdown(activity.endsAt - now));
       const done = (now - activity.startedAt) / (activity.endsAt - activity.startedAt);
-      progress.style.width = `${Math.min(100, Math.max(0, done * 100))}%`;
+      growBar(progress, done);
     }
     news?.tick(now);
   }
