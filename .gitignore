@@ -12,3 +12,7 @@ checks/
 .claude/worktrees/
 # Python bytecode from the art tools.
 __pycache__/
+# The page's scripts joined into one, made only in GitHub's checkouts
+# (tools/build-client.mjs).
+src/client/bundle.js
+build/
