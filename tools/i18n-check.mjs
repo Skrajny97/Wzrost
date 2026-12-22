@@ -304,7 +304,7 @@ const ID_KEYS = new Set(
   frames anchor mood pose look looks drawn tone tones skin skins target goods trigger when screen tab anchorTo points pointer highlight route hash key
   keys type types mode condition feature features flag start column default renameAt language firstCase errand relation ids auto xpFoes
   leaderPotion hpFrom playId package schedule parts sections ways beats stoppedBy clip fx fxTone spot blessings reels scroll mineralTop fact count topic
-  hut master first at trade trades loves dislikes friends quarrels joints`.split(/\s+/),
+  hut master first at trade trades loves dislikes friends quarrels joints house alsoHouse aim`.split(/\s+/),
 );
 // Keys never read as texts, the swear filter's lists among them
 // (data/chat.json `words` and `wordsEn`), the words "@" tags a whole guild

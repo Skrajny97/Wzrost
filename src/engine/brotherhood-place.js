@@ -3,10 +3,10 @@
 // DECISIONS.md, „Bractwa: Fallout Shelter i relacje jak w Stardew Valley”):
 // four open huts, each its guild's home, with the oak between them. A hut
 // grows by rooms, floors above and a cellar below, and every room by levels;
-// each work costs the camp's resources and some goods of the hut's trade and
-// takes hours. People live in the huts: whom the player sends to a room
-// works there and the room fills with goods of its kind, up to a day's
-// worth, so a day away loses that day's goods and nothing else. The player
+// each work takes food and tools of the house's stores, a little wood and
+// stone and somebody to build, dearer with every work done here and whoever
+// the player is. How the rooms work, for the house, for the player or for
+// the wagon, is brotherhood-work.js. The player
 // talks to one of them a day, sits with two and gives one gift, and a person's
 // hearts grow by it and never fall. A line is said once and never again: on a
 // day without a new one nobody has the dots. What is lived through with a
@@ -17,48 +17,16 @@
 // the day and the seed are the server's; every function takes the place as
 // it is kept and returns a new one.
 
-import { stackKey } from './crafting.js';
-import { goodPrice } from './settlement.js';
-import { explorationGold } from './mining.js';
 import { createRng } from './rng.js';
+import { HOUR, atHand, backToWork, bunksFree, countedTo, fitOf, inBed, isTired, makes, offersOf, personOf, placeRules, powerOf, roomOf, workDays, workStores, workersOf } from './brotherhood-work.js';
 
-/** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ level: number, since: number, kept: number, gathered: number, round: number }} RoomRecord A room's level, the moment it was last counted at and the minutes of work kept till then; when it was last gathered and how many times, which is what its next goods hang on. */
-/** @typedef {{ room: string | null, points: number, talked?: string, sat?: string, choices?: number[], known?: Record<string, string>, away?: number, placed?: boolean }} PersonRecord `placed`: the player has already given them a room, or taken one from them. */
-/**
- * @typedef {object} Place
- * @property {Record<string, RoomRecord>} rooms
- * @property {Record<string, PersonRecord>} people
- * @property {{ portions: number, at: number }} pot
- * @property {{ room: string, level: number, until: number } | null} site The one work under way.
- * @property {number} works The works finished.
- * @property {Record<string, number>} boughs How far each guild's bough of the oak has grown.
- * @property {Record<string, string>} feasts The year each old feast was last kept under the oak.
- * @property {{ id: string, talks: string[], sat: string[], gifts: number, scenes: number }} day What was done on the narrator's day `id`.
- */
-/** @typedef {{ kind: string, key: string, count: number }} Good */
+/** @typedef {import('./brotherhood-work.js').Content} Content */
+/** @typedef {import('./brotherhood-work.js').Place} Place */
+/** @typedef {import('./brotherhood-work.js').PersonRecord} PersonRecord */
+/** @typedef {import('./brotherhood-work.js').Levels} Levels */
+/** @typedef {import('./brotherhood-work.js').HouseStore} HouseStore */
 
-const HOUR = 3600000;
-const DAY = 24 * HOUR;
-
-/**
- * The place's data, or nothing where the module is not there.
- * @param {Content} content
- * @returns {Record<string, any>}
- */
-const rules = (content) => content.brotherhoodPlace;
-/**
- * @param {string} id
- * @param {Content} content
- * @returns {Record<string, any>}
- */
-export const roomOf = (id, content) => rules(content).rooms.find((/** @type {any} */ room) => room.id === id);
-/**
- * @param {string} id
- * @param {Content} content
- * @returns {Record<string, any>}
- */
-export const personOf = (id, content) => rules(content).people.find((/** @type {any} */ person) => person.id === id);
+const rules = placeRules;
 /**
  * @param {string} id
  * @param {Content} content
@@ -177,190 +145,42 @@ export function keepFeast(place, { day, today }, content) {
 
 /**
  * The place on its first day: a room in each hut with its master, and those
- * who come at once. Who has a standing with a guild already starts with some
- * hearts of its master (`from`, by the standing's place from Obcy), and from
- * Stały klient on (`oak.standing`) that guild's bough with its first acorn.
- * @param {{ now: number, day: string, standings?: Record<string, number> }} options The standing's index in each brotherhood.
+ * who come at once, with a little in the house's stores. The Kuchnia and the
+ * Kuźnia begin with the house, the Zielnik and the Kantor with the player.
+ * Who has a standing with a guild already starts with some hearts of its
+ * master (`from`, by the standing's place from Obcy), and from Stały klient
+ * on (`oak.standing`) that guild's bough with its first acorn.
+ * @param {{ now: number, day: string, levels: Levels, seed: string, standings?: Record<string, number> }} options The standing's index in each brotherhood.
  * @param {Content} content
  * @returns {Place}
  */
-export function startPlace({ now, day, standings = {} }, content) {
-  const { huts, people, oak } = rules(content);
+export function startPlace({ now, day, levels, seed, standings = {} }, content) {
+  const { huts, people, oak, house } = rules(content);
   /** @type {Place} */
-  const place = { rooms: {}, people: {}, pot: { portions: 0, at: now }, site: null, works: 0, boughs: {}, feasts: {}, day: { id: day, talks: [], sat: [], gifts: 0, scenes: 0 } };
+  const place = { at: hourBefore(now), rooms: {}, people: {}, stores: { food: house.food.first, tools: house.tools.first, medicine: house.medicine.first }, lack: {}, wagon: { load: 0, back: 'timber', until: null, comes: null }, sites: [], weekly: {}, works: 0, boughs: {}, feasts: {}, day: { id: day, talks: [], sat: [], gifts: 0, scenes: 0 } };
   for (const hut of huts) {
-    place.rooms[hut.first] = { level: 1, since: now, kept: 0, gathered: now, round: 0 };
+    const [make = null] = offersOf(hut.first, { roomLevel: 1, levels, week: 0, seed }, content);
+    place.rooms[hut.first] = { level: 1, aim: hut.aim, make, told: true, piles: {}, gathered: now, round: 0 };
     const hearts = oak.from[Math.min(standings[hut.brotherhood] ?? 0, oak.from.length - 1)];
-    place.people[hut.master] = { room: hut.first, points: pointsAt(hearts, content) };
+    place.people[hut.master] = { room: hut.first, points: pointsAt(hearts, content), tired: 0 };
     place.boughs[hut.brotherhood] = (standings[hut.brotherhood] ?? 0) >= oak.standing ? oak.acorns[hut.brotherhood][0] : 0;
   }
-  for (const person of people) if (!person.master && person.after === 0) place.people[person.id] = { room: hutOf(person.hut, content).first, points: 0 };
+  for (const person of people) if (!person.master && person.after === 0) place.people[person.id] = { room: hutOf(person.hut, content).first, points: 0, tired: 0 };
   return place;
 }
+const hourBefore = (/** @type {number} */ now) => Math.floor(now / HOUR) * HOUR;
 
-// Who works where, and how.
+// Who goes where. The place is always counted up to now first (placeAt).
 
-/**
- * The people at work in a room: those sent there who are not away.
- * @param {Place} place
- * @param {string} roomId
- * @returns {string[]}
- */
-export const workersOf = (place, roomId) => Object.keys(place.people).filter((id) => place.people[id].room === roomId && !place.people[id].away);
-
-/**
- * How well a person does in a room: `own` where it is their trade, `other`
- * anywhere else.
- * @param {string} personId
- * @param {string} roomId
- * @param {Content} content
- * @returns {number}
- */
-export const fitOf = (personId, roomId, content) => (roomOf(roomId, content).trades.includes(personOf(personId, content).trade) ? rules(content).work.own : rules(content).work.other);
-
-/**
- * What a level of a room that is not goods adds (mood, storeHours, cheaper):
- * nothing before it is built, and nothing where it needs hands and has none.
- * @param {Place} place
- * @param {string} what
- * @param {Content} content
- * @returns {number}
- */
-function roomGives(place, what, content) {
-  const room = rules(content).rooms.find((/** @type {any} */ one) => one.gives[what]);
-  const record = room && place.rooms[room.id];
-  if (!record || (room.trades.length > 0 && workersOf(place, room.id).length === 0)) return 0;
-  return room.gives[what][record.level - 1];
-}
-
-/**
- * A person's mood: fed or hungry, the Browar's drink, and who sits in the
- * same room, friends and those they have quarrelled with.
- * @param {Place} place
- * @param {string} personId
- * @param {boolean} fed
- * @param {Content} content
- */
-export function moodOf(place, personId, fed, content) {
-  const { mood } = rules(content);
-  const person = personOf(personId, content);
-  const { room } = place.people[personId];
-  const beside = room ? workersOf(place, room).filter((id) => id !== personId) : [];
-  const friends = beside.filter((id) => person.friends.includes(id) || personOf(id, content).friends.includes(personId)).length;
-  const quarrels = beside.filter((id) => person.quarrels.includes(id) || personOf(id, content).quarrels.includes(personId)).length;
-  const value = 1 + (fed ? 0 : mood.hungry) + roomGives(place, 'mood', content) + friends * mood.friend + quarrels * mood.quarrel;
-  return Math.min(mood.most, Math.max(mood.least, value));
-}
-
-/**
- * The minutes of the player's own work a room does in a day.
- * @param {Place} place
- * @param {string} roomId
- * @param {boolean} fed
- * @param {Content} content
- */
-export function minutesPerDay(place, roomId, fed, content) {
-  const record = place.rooms[roomId];
-  if (!record || !roomOf(roomId, content).gives.kind) return 0;
-  const { minutes } = rules(content).work;
-  return workersOf(place, roomId).reduce((sum, id) => sum + minutes[record.level - 1] * fitOf(id, roomId, content) * moodOf(place, id, fed, content), 0);
-}
-
-/**
- * The hours a room gathers before it is full, longer with the Spichlerz.
- * @param {Place} place
- * @param {Content} content
- */
-export const fillHours = (place, content) => rules(content).work.fillHours + roomGives(place, 'storeHours', content);
-
-/**
- * The moment the pot is empty: everybody there eats a portion a day.
- * @param {Place} place
- */
-export const fedUntil = (place) => place.pot.at + (place.pot.portions / Math.max(1, Object.keys(place.people).length)) * DAY;
-
-/**
- * The minutes of work waiting in a room at a moment.
- * @param {Place} place
- * @param {string} roomId
- * @param {number} now
- * @param {Content} content
- */
-export function minutesWaiting(place, roomId, now, content) {
-  const record = place.rooms[roomId];
-  if (!record) return 0;
-  const fed = Math.max(0, Math.min(now, fedUntil(place)) - record.since) / DAY;
-  const hungry = Math.max(0, now - record.since) / DAY - fed;
-  const full = minutesPerDay(place, roomId, true, content);
-  const work = record.kept + fed * full + hungry * minutesPerDay(place, roomId, false, content);
-  // What was kept before a change is not lost by it, however little the room does now.
-  return Math.max(Math.min(record.kept, work), Math.min(work, (full * fillHours(place, content)) / 24));
-}
-
-/**
- * The place with every room counted up to `now`: before anything that
- * changes how the rooms work (a move, a new level, the pot, a new hand).
- * @param {Place} place
- * @param {number} now
- * @param {Content} content
- * @returns {Place}
- */
-export function settledPlace(place, now, content) {
-  const eaten = (Math.max(0, now - place.pot.at) / DAY) * Object.keys(place.people).length;
-  return {
-    ...place,
-    rooms: Object.fromEntries(Object.entries(place.rooms).map(([id, record]) => [id, { ...record, since: now, kept: minutesWaiting(place, id, now, content) }])),
-    pot: { portions: Math.max(0, place.pot.portions - eaten), at: now },
-  };
-}
-
-/**
- * The place with a person sent to a room, or null where there is no room for
- * them. A master stays in the hut's first room.
- * @param {Place} place
- * @param {string} personId
- * @param {string} roomId
- * @param {number} now
- * @param {Content} content
- * @returns {Place | null}
- */
-export function sendTo(place, personId, roomId, now, content) {
-  const record = place.rooms[roomId];
-  const room = roomOf(roomId, content);
-  if (!record || !place.people[personId] || personOf(personId, content).master || room.trades.length === 0) return null;
-  if (place.people[personId].room !== roomId && Object.values(place.people).filter((one) => one.room === roomId).length >= rules(content).work.places[record.level - 1]) return null;
-  const next = settledPlace(place, now, content);
-  return { ...next, people: { ...next.people, [personId]: { ...next.people[personId], room: roomId, placed: true } } };
-}
-
-/**
- * The place with a person moved to a room by the player: where it is full,
- * the one who does worst there (`leaves` of `prospectOf`) takes the room the
- * mover came from, or waits under the oak when they came from there. Null
- * where the person cannot go.
- * @param {Place} place
- * @param {string} personId
- * @param {string} roomId
- * @param {number} now
- * @param {Content} content
- * @returns {Place | null}
- */
-export function moveTo(place, personId, roomId, now, content) {
-  const leaves = prospectOf(place, personId, roomId, content)?.leaves;
-  if (!leaves || place.people[personId].room === roomId) return sendTo(place, personId, roomId, now, content);
-  const next = settledPlace(place, now, content);
-  const { room } = next.people[personId];
-  return { ...next, people: { ...next.people, [personId]: { ...next.people[personId], room: roomId, placed: true }, [leaves]: { ...next.people[leaves], room, placed: true } } };
-}
-
-/** @typedef {{ mark: number, own: boolean, friend: string | null, quarrel: string | null, leaves: string | null }} Prospect */
+/** @typedef {{ mark: number, own: boolean, friend: string | null, quarrel: string | null, leaves: string | null, bed?: true }} Prospect */
 
 /**
  * How a person would do in a room, as the page marks it while they are
  * carried: `mark` is 2 in their own trade, 0 elsewhere, one more beside a
  * friend and one less beside somebody they have quarrelled with (from -1 to
- * 2); `leaves` is who would make place for them in a full room. Null where
- * they cannot go: a master, a room without work.
+ * 2); `leaves` is who would make place for them in a full room. A bedroom
+ * (`bed`) is marked for the tired. Null where they cannot go: a master, a
+ * room without work or a free bunk, and anybody who sleeps or builds.
  * @param {Place} place
  * @param {string} personId
  * @param {string} roomId
@@ -369,10 +189,12 @@ export function moveTo(place, personId, roomId, now, content) {
  */
 export function prospectOf(place, personId, roomId, content) {
   const record = place.rooms[roomId];
-  if (!record || !place.people[personId] || personOf(personId, content).master || roomOf(roomId, content).trades.length === 0) return null;
-  const inside = Object.keys(place.people).filter((id) => id !== personId && place.people[id].room === roomId);
-  const one = lookedAt(personId, roomId, inside, content);
-  if (inside.length < rules(content).work.places[record.level - 1]) return { ...one, leaves: null };
+  if (!record || !place.people[personId] || personOf(personId, content).master || !atHand(place, personId)) return null;
+  const room = roomOf(roomId, content);
+  if (room.powers?.beds) return bunksFree(place, roomId, content) > 0 ? { mark: isTired(place, personId, content) ? 2 : 0, own: false, friend: null, quarrel: null, leaves: null, bed: true } : null;
+  if (room.trades.length === 0) return null;
+  const inside = workersOf(place, roomId).filter((id) => id !== personId);
+  if (inside.length < rules(content).work.places[record.level - 1]) return { ...lookedAt(personId, roomId, inside, content), leaves: null };
   const leaves = inside
     .filter((id) => !personOf(id, content).master)
     .map((id) => ({ id, mark: lookedAt(id, roomId, inside.filter((other) => other !== id), content).mark }))
@@ -397,89 +219,105 @@ function lookedAt(personId, roomId, beside, content) {
   return { mark: Math.max(-1, Math.min(2, (own ? 2 : 0) + (friend ? 1 : 0) - (quarrel ? 1 : 0))), own, friend, quarrel };
 }
 
-// The rooms' goods.
-
 /**
- * The goods so many minutes of a room's work bring a character of `level`:
- * gold as it is, the others pieces of one good the character already knows,
- * of the `newest`, worth as much at the scrapper's price. A part of a piece
- * comes by a chance fixed with the seed, so nothing is lost on rounding, and
- * with more minutes the same seed gives the same good and never fewer.
- * @param {{ kind: string, minutes: number, level: number, seed: string }} options
- * @param {Content} content
- * @returns {Good[]}
- */
-export function goodsOf({ kind, minutes, level, seed }, content) {
-  const { worth, newest } = rules(content);
-  const gold = (minutes / 60) * worth[kind] * explorationGold(level, content);
-  if (gold <= 0) return [];
-  if (kind === 'gold') return [{ kind, key: 'gold', count: Math.round(gold) }];
-  const rng = createRng(`${seed}:place:${kind}`);
-  const known = knownKeys(kind, level, content).slice(-newest);
-  const key = rng.pick(known);
-  const count = Math.floor(gold / goodPrice({ kind, key }, content, level) + rng.next());
-  return count > 0 ? [{ kind, key, count }] : [];
-}
-
-/**
- * The goods of a kind a character of `level` knows, the newest last.
- * @param {string} kind
- * @param {number} level
- * @param {Content} content
- * @returns {string[]}
- */
-export function knownKeys(kind, level, content) {
-  if (kind === 'material') return ['common', 'rare', ...(level >= 40 ? ['unique'] : [])].map((rarity) => stackKey(content.materials[0].id, rarity));
-  if (kind === 'part') return content.parts.slice(0, level >= 60 ? 3 : 2).map((/** @type {{ id: string }} */ part) => part.id);
-  /** @type {Record<string, string>} */
-  const lists = { herb: 'herbs', fish: 'fish', crop: 'crops', dish: 'dishes', potion: 'potions', mineral: 'minerals' };
-  return [...content[lists[kind]]].sort((a, b) => a.level - b.level).filter((good) => good.level <= level).map((good) => good.id);
-}
-
-/**
- * „Zbierz”: the goods waiting in a room and the place with it empty, or null
- * where there is nothing yet.
+ * The place with a person moved by the player, or null where they cannot
+ * go. To a bedroom: they sleep, and one who was tired likes the player for
+ * it. To a full room: the one who does worst there (`leaves`) takes the room
+ * the mover came from, or waits under the oak when they came from there. To
+ * the place of somebody asleep or building: they stand in and go back once
+ * the other returns (`from`).
  * @param {Place} place
+ * @param {string} personId
  * @param {string} roomId
- * @param {{ now: number, level: number, seed: string }} options
- * @param {Content} content
- * @returns {{ place: Place, goods: Good[], minutes: number } | null}
- */
-export function gatherRoom(place, roomId, { now, level, seed }, content) {
-  const { kind } = roomOf(roomId, content).gives;
-  const minutes = minutesWaiting(place, roomId, now, content);
-  if (!kind || minutes < 1) return null;
-  return { place: { ...place, rooms: { ...place.rooms, [roomId]: { ...place.rooms[roomId], since: now, kept: 0, gathered: now, round: place.rooms[roomId].round + 1 } } }, goods: goodsOf({ kind, minutes, level, seed }, content), minutes };
-}
-
-/**
- * The place with food put in the pot: a crop, a fish or a dish, each so many
- * portions; null where the pot does not take it or is full.
- * @param {Place} place
- * @param {{ kind: string, count: number }} food
- * @param {number} now
  * @param {Content} content
  * @returns {Place | null}
  */
-export function feedPot(place, { kind, count }, now, content) {
-  const { most, portions } = rules(content).pot;
-  if (!portions[kind] || count < 1) return null;
-  const next = settledPlace(place, now, content);
-  if (next.pot.portions >= most) return null;
-  return { ...next, pot: { portions: Math.min(most, next.pot.portions + portions[kind] * count), at: now } };
+export function moveTo(place, personId, roomId, content) {
+  const prospect = prospectOf(place, personId, roomId, content);
+  if (!prospect) return null;
+  if (prospect.bed) {
+    const { points } = rules(content).care;
+    const slept = inBed(place, personId, content, roomId);
+    return isTired(place, personId, content) ? boughGrown({ ...slept, people: { ...slept.people, [personId]: { ...grown(slept, personId, points, content) } } }, guildOf(personId, content), points) : slept;
+  }
+  const { from, ...one } = place.people[personId];
+  if (one.room === roomId) return place;
+  const { leaves } = prospect;
+  if (leaves) {
+    const { from: other, ...worst } = place.people[leaves];
+    return { ...place, people: { ...place.people, [personId]: { ...one, room: roomId, placed: true }, [leaves]: { ...worst, room: one.room, placed: true } } };
+  }
+  const taken = Object.keys(place.people).filter((id) => id !== personId && place.people[id].room === roomId).length >= rules(content).work.places[place.rooms[roomId].level - 1];
+  const home = from !== undefined ? from : one.room;
+  return { ...place, people: { ...place.people, [personId]: { ...one, room: roomId, placed: true, ...(taken && home !== roomId && { from: home }) } } };
+}
+
+// Once a week.
+
+/**
+ * The place after a supper for everybody (the Kuchnia's third level): a
+ * portion or two each, and nobody awake is tired any more. Null where it
+ * cannot be: not built, had this week already, or too little food.
+ * @param {Place} place
+ * @param {number} week
+ * @param {Content} content
+ * @returns {Place | null}
+ */
+export function haveSupper(place, week, content) {
+  const food = Object.keys(place.people).length * rules(content).weekly.supperFood;
+  if (!powerOf(place, 'supper', content) || place.weekly.supper === week || place.stores.food < food) return null;
+  return { ...place, weekly: { ...place.weekly, supper: week }, stores: { ...place.stores, food: place.stores.food - food }, people: Object.fromEntries(Object.entries(place.people).map(([id, one]) => [id, one.asleep ? one : { ...one, tired: 0 }])) };
+}
+
+/**
+ * The place with one tired person on their feet again by the Warzelnia's
+ * brew (its second level), or null where it cannot be.
+ * @param {Place} place
+ * @param {string} personId
+ * @param {number} week
+ * @param {Content} content
+ * @returns {Place | null}
+ */
+export function giveBrew(place, personId, week, content) {
+  if (!place.people[personId] || !powerOf(place, 'brew', content) || place.weekly.brew === week || !isTired(place, personId, content) || !atHand(place, personId)) return null;
+  return { ...place, weekly: { ...place.weekly, brew: week }, people: { ...place.people, [personId]: { ...place.people[personId], tired: 0 } } };
+}
+
+/**
+ * The place with food of the player's Spiżarnia put in the house's: a crop,
+ * a fish or a dish, each so many portions; null where it takes none.
+ * @param {Place} place
+ * @param {{ kind: string, count: number }} food
+ * @param {number} most The most it holds.
+ * @param {Content} content
+ * @returns {Place | null}
+ */
+export function feedHouse(place, { kind, count }, most, content) {
+  const { portions } = rules(content).house.food;
+  if (!portions[kind] || count < 1 || place.stores.food >= most) return null;
+  return { ...place, stores: { ...place.stores, food: Math.min(most, place.stores.food + portions[kind] * count) } };
 }
 
 // The huts grow.
 
 /**
+ * How many works can go on at once: one, two with the Warsztat full grown.
+ * @param {Place} place
+ * @param {Content} content
+ */
+export const sitesMost = (place, content) => 1 + powerOf(place, 'moreSites', content);
+
+/**
  * What can be built now: in each hut the next floor and, after enough works,
- * the cellar, and the next level of each room that has one.
+ * the cellar, and the next level of each room that has one; not what is
+ * being built already.
  * @param {Place} place
  * @param {Content} content
  * @returns {{ room: string, level: number }[]}
  */
 export function buildable(place, content) {
   const { huts, rooms, levels, cellarAfter } = rules(content);
+  const busy = new Set(place.sites.map((site) => site.room));
   /** @type {{ room: string, level: number }[]} */
   const list = [];
   for (const hut of huts) {
@@ -489,96 +327,121 @@ export function buildable(place, content) {
     if (place.works >= cellarAfter) for (const room of own) if (room.at === 'cellar' && !place.rooms[room.id]) list.push({ room: room.id, level: 1 });
   }
   for (const [room, record] of Object.entries(place.rooms)) if (record.level < levels) list.push({ room, level: record.level + 1 });
-  return list;
+  return list.filter(({ room }) => !busy.has(room));
 }
 
 /**
- * What the next work costs a character of `level`: the camp's resources and
- * some goods of the hut's trade, dearer with every work done, cheaper with
- * the Warsztat; and the minutes it takes.
+ * What the next work takes, the same for every character and dearer with
+ * each work done or begun here: food and tools of the house, worth so many
+ * days of one person's work, a little wood and stone, less with the
+ * Warsztat; and the hours.
  * @param {Place} place
- * @param {string} roomId
- * @param {number} level
  * @param {Content} content
- * @returns {{ resources: Record<string, number>, goods: Good, minutes: number }}
+ * @returns {{ stores: Partial<Record<HouseStore, number>>, resources: Record<string, number>, hours: number }}
  */
-export function workCost(place, roomId, level, content) {
-  const { build, huts } = rules(content);
-  const hours = (build.hours + build.hoursStep * place.works) * (1 - roomGives(place, 'cheaper', content));
-  const round = (/** @type {number} */ count) => Math.max(5, Math.round(count / 5) * 5);
-  const resources = Object.fromEntries(Object.entries(build.resources).map(([id, share]) => [id, round(hours * build.perLevelHour * level * Number(share))]));
-  const hut = huts.find((/** @type {any} */ one) => one.id === roomOf(roomId, content).hut);
-  const kind = { hunters: 'dish', merchants: 'crop', herbalists: 'herb', smiths: 'mineral' }[/** @type {'hunters'} */ (hut.id)];
-  const known = knownKeys(kind, level, content);
-  // The good is one the character has known for a while, so it is at hand.
-  const key = known[Math.max(0, known.length - 3)];
-  const count = Math.max(1, Math.round((hours * build.goodsShare * explorationGold(level, content)) / goodPrice({ kind, key }, content, level)));
-  return { resources, goods: { kind, key, count }, minutes: Math.min(build.minutesMost, build.minutes + build.minutesStep * place.works) };
+export function workCost(place, content) {
+  const { build } = rules(content);
+  const days = workDays(place, content);
+  return {
+    stores: workStores(place, content),
+    resources: Object.fromEntries(Object.entries(build.resources).map(([id, count]) => [id, Math.max(10, Math.round((days * Number(count)) / 10) * 10)])),
+    hours: Math.ceil(Math.min(build.hours.most, build.hours.first + build.hours.step * (place.works + place.sites.length)) * (1 - powerOf(place, 'buildFaster', content))),
+  };
 }
 
 /**
- * The place with a work begun, or null where one is under way or it cannot
- * be built yet. The cost is the server's to take.
+ * Who could build, the one whose own work suffers least by it first: anybody
+ * but the masters who is at hand.
+ * @param {Place} place
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function buildersFor(place, content) {
+  const { minutes } = rules(content).work;
+  const loses = (/** @type {string} */ id) => {
+    const { room } = place.people[id];
+    return room ? minutes[place.rooms[room].level - 1] * fitOf(id, room, content) : 0;
+  };
+  return Object.keys(place.people).filter((id) => !personOf(id, content).master && atHand(place, id)).sort((a, b) => loses(a) - loses(b));
+}
+
+/**
+ * The place with a work begun by somebody, the house's stores paid, or null
+ * where it cannot be: too many under way, not to be built yet, nobody at
+ * hand, or too little in the stores. The wood and stone are the server's to
+ * take.
  * @param {Place} place
  * @param {string} roomId
- * @param {number} level The character's.
- * @param {number} now
+ * @param {string} by
  * @param {Content} content
  * @returns {Place | null}
  */
-export function beginWork(place, roomId, level, now, content) {
-  const next = place.site ? null : buildable(place, content).find((one) => one.room === roomId);
-  return next ? { ...place, site: { ...next, until: now + workCost(place, roomId, level, content).minutes * 60000 } } : null;
+export function beginWork(place, roomId, by, content) {
+  const next = place.sites.length < sitesMost(place, content) && buildable(place, content).find((one) => one.room === roomId);
+  if (!next || !buildersFor(place, content).includes(by)) return null;
+  const { stores, hours } = workCost(place, content);
+  if (Object.entries(stores).some(([id, count]) => place.stores[/** @type {HouseStore} */ (id)] < count)) return null;
+  const left = { ...place.stores };
+  for (const [id, count] of Object.entries(stores)) left[/** @type {HouseStore} */ (id)] -= count;
+  return { ...place, stores: left, sites: [...place.sites, { ...next, until: place.at + hours * HOUR, by }] };
 }
 
 /**
- * The place as it is at `now`: the work finished, those away back home, and
- * whoever comes to live there: one a day at most, in the data's order, once
- * enough works are done and their hut has a bed.
+ * The works that are over at the hour the place is at: the room stands or
+ * has grown, its guild's bough with it, and who built goes back to work. A
+ * new room works for the house till the player says otherwise.
+ * @param {Content} content
+ * @returns {(place: Place) => Place}
+ */
+const worksEnd = (content) => (place) => {
+  let next = place;
+  for (const site of place.sites.filter((one) => one.until <= place.at)) {
+    const old = next.rooms[site.room];
+    next = { ...next, works: next.works + 1, sites: next.sites.filter((one) => one !== site), rooms: { ...next.rooms, [site.room]: old ? { ...old, level: site.level } : { level: 1, aim: 'house', make: null, told: !makes(site.room, content), piles: {}, gathered: site.until, round: 0 } } };
+    next = boughGrown(next, hutOf(roomOf(site.room, content).hut, content).brotherhood, rules(content).oak.work);
+    if (next.people[site.by]) next = backToWork(next, site.by, content);
+  }
+  return next;
+};
+
+/**
+ * The place as it is at `now`: every hour counted (brotherhood-work.js), the
+ * works finished, those away back home, and whoever comes to live there: one
+ * a day at most, in the data's order, once enough works are done and their
+ * hut has a bed.
  * @param {Place} place
  * @param {{ now: number, day: string }} options
  * @param {Content} content
  * @returns {Place}
  */
 export function placeAt(place, { now, day }, content) {
-  let next = place;
-  const { site } = next;
-  if (site && site.until <= now) {
-    next = settledPlace(next, site.until, content);
-    next = { ...next, site: null, works: next.works + 1, rooms: { ...next.rooms, [site.room]: { ...(next.rooms[site.room] ?? { kept: 0, gathered: site.until, round: 0 }), level: site.level, since: site.until } } };
-    next = boughGrown(next, hutOf(roomOf(site.room, content).hut, content).brotherhood, rules(content).oak.work);
-  }
-  const back = Object.entries(next.people).filter(([, one]) => one.away && one.away <= now);
-  if (back.length > 0) {
-    next = settledPlace(next, now, content);
-    for (const [id] of back) {
-      const { away, ...home } = next.people[id];
-      next = { ...next, people: { ...next.people, [id]: home } };
-    }
+  let next = countedTo(place, now, content, worksEnd(content));
+  for (const [id, one] of Object.entries(next.people)) {
+    if (!one.away || one.away > now) continue;
+    const { away, ...home } = one;
+    next = { ...next, people: { ...next.people, [id]: home } };
   }
   if (next.day.id !== day) {
     next = { ...next, day: { id: day, talks: [], sat: [], gifts: 0, scenes: 0 } };
     const guest = rules(content).people.find((/** @type {any} */ person) => !next.people[person.id] && person.after <= next.works && bedsFree(next, person.hut, content) > 0);
-    if (guest) {
-      next = settledPlace(next, now, content);
-      next = { ...next, people: { ...next.people, [guest.id]: { room: null, points: 0 } } };
-    }
+    if (guest) next = { ...next, people: { ...next.people, [guest.id]: { room: null, points: 0, tired: 0 } } };
   }
   return next;
 }
 
 /**
- * The beds free in a hut: two in its first room and the Izba's own.
+ * The beds free in a hut for somebody new: two in its first room and the
+ * Izba's own.
  * @param {Place} place
  * @param {string} hutId
  * @param {Content} content
  */
 export function bedsFree(place, hutId, content) {
   const { rooms, bedsAtFirst } = rules(content);
-  const beds = rooms.find((/** @type {any} */ room) => room.hut === hutId && room.gives.beds);
+  const beds = rooms.find((/** @type {any} */ room) => room.hut === hutId && room.powers?.beds);
   const record = beds && place.rooms[beds.id];
   const taken = Object.keys(place.people).filter((id) => personOf(id, content).hut === hutId).length;
-  return bedsAtFirst + (record ? beds.gives.beds[record.level - 1] : 0) - taken;
+  return bedsAtFirst + (record ? beds.powers.beds[record.level - 1] : 0) - taken;
 }
 
 // Talks, gifts and scenes.
@@ -654,7 +517,7 @@ export function tasteOf(personId, { kind, key }, content) {
   const person = personOf(personId, content);
   if (person.loves.includes(key)) return 'loved';
   if (person.dislikes.includes(key)) return 'disliked';
-  return rules(content).rooms.some((/** @type {any} */ room) => room.gives.kind === kind && room.trades.includes(person.trade)) ? 'liked' : 'other';
+  return rules(content).rooms.some((/** @type {any} */ room) => room.kind === kind && room.trades.includes(person.trade)) ? 'liked' : 'other';
 }
 
 /**
@@ -721,7 +584,6 @@ export function chooseInScene(place, personId, choice, content) {
  * @returns {Place | null}
  */
 export function sendToLands(place, personId, now, content) {
-  if (!place.people[personId] || personOf(personId, content).master || Object.values(place.people).some((one) => one.away)) return null;
-  const next = settledPlace(place, now, content);
-  return { ...next, people: { ...next.people, [personId]: { ...next.people[personId], away: now + rules(content).away.hours * HOUR } } };
+  if (!place.people[personId] || personOf(personId, content).master || !atHand(place, personId) || Object.values(place.people).some((one) => one.away)) return null;
+  return { ...place, people: { ...place.people, [personId]: { ...place.people[personId], away: now + rules(content).away.hours * HOUR } } };
 }

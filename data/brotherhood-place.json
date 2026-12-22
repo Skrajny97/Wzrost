@@ -1,33 +1,37 @@
 {
-  "$comment": "Miejsce Bractw: cztery otwarte chaty, ich izby i ludzie (moduł Bractw, za flagą BROTHERHOODS; DECISIONS.md, „Bractwa: Fallout Shelter i relacje jak w Stardew Valley”). Liczy je src/engine/brotherhood-place.js, a tempo pokazuje tools/brotherhood-place-sim.mjs. huts: chaty z mistrzem i izbą, od której się zaczyna. rooms: izby; at to miejsce w chacie: floor (piętra po kolei, od dołu) albo cellar (piwnica, dostępna od cellarAfter prac); trades to zajęcia, w których ktoś radzi sobie tu dobrze; gives mówi, co izba daje: kind towaru, beds (posłania na kolejnych poziomach), mood (nastrój wszystkich), storeHours (o ile godzin dłużej izby zbierają towar), cheaper (o tyle tańsza praca). work: ile minut własnej pracy gracza zastępuje jedna osoba na dobę na kolejnych poziomach izby (minutes), ile osób się mieści (places) i ile godzin izba zbiera, zanim się zapełni (fillHours); towar widać nad izbą po readyHours godzinach. worth: ile wart jest towar z godziny pracy, w godzinach złota z eksploracji (explorationGold). newest: z ilu najnowszych towarów, które postać zna, izba losuje. build: praca numer n kosztuje hours + hoursStep × n godzin eksploracji: drewno, kamień i rudę (perLevelHour sztuk na poziom postaci i godzinę) oraz towar chaty (goodsShare złota z tych godzin), a trwa minutes + minutesStep × n minut, najwyżej minutesMost. pot: garnek; portions to porcje z jednej sztuki, a każdy zjada jedną na dobę. mood: nastrój od least do most. hearts: serca od 0 do most, na serce numer h trzeba razem per × h × h punktów. talk: ile nowych rozmów na dobę i ich punkty (każde zdanie pada tylko raz); company: z iloma osobami można na dobę po prostu posiedzieć, bez słów; gift: podarunki na dobę i ich punkty. people: ludzie; after to liczba skończonych prac, po której ktoś przychodzi, jeśli ma gdzie spać; scenesAt to serca, przy których czeka scena z wyborem, a u mistrza kolejny rozdział jego opowieści (settlement.json, brotherhoodsModule.masters); scene: ile scen na dobę i ile punktów daje każda; friends i quarrels to kto z kim lubi albo nie lubi siedzieć w jednej izbie. Rzeczy lubiane i nielubiane przez czterech mistrzów są robocze: autor jeszcze ich nie widział. oak: konar Bractwa rośnie o punkty z każdej chwili z jego ludźmi (rozmowa, wspólne siedzenie, podarunek), także po dziesiątym sercu, o scene za scenę, o work za skończoną pracę w jego chacie i o feast za święto; acorns to wzrost, przy którym na konarze każdego Bractwa jest kolejny żołądź (każdy konar ma je gdzie indziej, żeby przywileje przychodziły po kolei, mniej więcej co cztery tygodnie); pierwszy żołądź całego dębu przychodzi z pierwszym sercem (first); from: serca u mistrza dla tych, którzy mają już stopień w Bractwie (kolejne stopnie od Obcego), a od stopnia standing konar ma od razu pierwszy żołądź. feasts: dawne święta, od from do until (miesiąc-dzień); raz w roku można każde spędzić z ludźmi pod dębem.",
+  "$comment": "Miejsce Bractw: cztery otwarte chaty, ich izby i ludzie (moduł Bractw, za flagą BROTHERHOODS; DECISIONS.md, „Bractwa: zarządzanie na co dzień”, 3340 i 3346). Liczą je src/engine/brotherhood-work.js (praca izb godzina po godzinie) i src/engine/brotherhood-place.js (reszta), a tempo pokazuje tools/brotherhood-place-sim.mjs. huts: chaty z mistrzem, izbą, od której się zaczyna, i tym, dla kogo ta izba na początku pracuje (aim: house dom, you gracz). rooms: izby; at to miejsce w chacie: floor (piętra po kolei, od dołu) albo cellar (piwnica, dostępna od cellarAfter prac); trades to zajęcia, w których ktoś radzi sobie tu dobrze; kind to towar, który izba robi dla gracza i na wóz, a house zapas domu, który daje, gdy pracuje dla domu (least: kupuje to, czego dom ma najmniej, za bought zwykłej wydajności); powers to moce izby na kolejnych poziomach (beds łóżka, foodStore ile razy większy zapas jedzenia, supper kolacja raz w tygodniu, wagonHolds ile razy więcej na wozie, storeHours o ile godzin więcej mieszczą izby, mood nastrój wszystkich, longerDays o ile dni później się męczą, alsoHouse drugi zapas z tej samej pracy, anyGood wybór z wszystkich znanych towarów, brew napar raz w tygodniu, toolsLast ile razy dłużej starczają narzędzia, cheaper o ile tańsza budowa, buildFaster o ile krótsza, moreSites ile budów więcej naraz, gems także kamienie), a opens to słowa o tym, co otwiera poziom drugi i trzeci. work: ile minut własnej pracy gracza zastępuje jedna osoba na dobę na kolejnych poziomach izby (minutes), ile osób się mieści (places), ile godzin pracy pełnej izby czeka na gracza (fillHours), a towar widać nad izbą po readyHours godzinach; blunt: o ile wolniej idzie bez narzędzi; countDays: ile ostatnich dni nieobecności liczy się godzina po godzinie. rest: po ilu dniach pracy człowiek jest zmęczony (after), ile wtedy robi (pace), ile godzin śpi (hours) i o której sam idzie spać (nightHour, czas UTC). house: zapasy domu: na początek (first), najwięcej (most: na początku i o ile więcej z każdą skończoną pracą, zawsze dość na następną budowę), ile daje minuta pracy (perMinute); jedzenie: porcje na osobę i dobę (perPerson) i porcje z towarów Spiżarni (portions); narzędzia: na izbę i dobę (perRoom); helpDays: po dobie bez czegoś pierwsza izba, która to daje, pracuje dla domu sama, dopóki nie ma zapasu na tyle dni. wagon: ile się mieści, w godzinach złota z eksploracji (holds), kiedy w poniedziałek rusza (leavesHour, UTC), na ile godzin (awayHours), drewno i kamień za godzinę na poziom postaci (timberPerLevelHour, podział w timber) i ile godzin kosztuje klejnot (gemHours). knows: z której Profesji bierze się wiedza o towarze, a dla materiałów i części od jakiego poziomu (postaci, Rzemiosła) jaka rzadkość. worth: ile wart jest towar z godziny pracy, w godzinach złota z eksploracji (explorationGold). build: praca numer n (od zera) kosztuje days.first + days.step × n dni pracy jednej osoby; stores i resources mówią, ile czego za taki dzień, a hours, ile trwa. weekly: supperFood porcji na osobę na kolację. care: punkty za położenie zmęczonego do łóżka. mood: nastrój od least do most. hearts: serca od 0 do most, na serce numer h trzeba razem per × h × h punktów. talk: ile nowych rozmów na dobę i ich punkty (każde zdanie pada tylko raz); company: z iloma osobami można na dobę po prostu posiedzieć, bez słów; gift: podarunki na dobę i ich punkty. people: ludzie; after to liczba skończonych prac, po której ktoś przychodzi, jeśli ma gdzie spać; scenesAt to serca, przy których czeka scena z wyborem, a u mistrza kolejny rozdział jego opowieści (settlement.json, brotherhoodsModule.masters); scene: ile scen na dobę i ile punktów daje każda; friends i quarrels to kto z kim lubi albo nie lubi pracować w jednej izbie. Rzeczy lubiane i nielubiane przez czterech mistrzów są robocze: autor jeszcze ich nie widział. oak: konar Bractwa rośnie o punkty z każdej chwili z jego ludźmi, także po dziesiątym sercu, o scene za scenę, o work za skończoną pracę w jego chacie i o feast za święto; acorns to wzrost, przy którym na konarze każdego Bractwa jest kolejny żołądź (każdy konar ma je gdzie indziej, żeby przywileje przychodziły po kolei, mniej więcej co cztery tygodnie); pierwszy żołądź całego dębu przychodzi z pierwszym sercem (first); from: serca u mistrza dla tych, którzy mają już stopień w Bractwie (kolejne stopnie od Obcego), a od stopnia standing konar ma od razu pierwszy żołądź. feasts: dawne święta, od from do until (miesiąc-dzień); raz w roku można każde spędzić z ludźmi pod dębem.",
   "huts": [
     {
       "id": "hunters",
       "brotherhood": "hunters",
       "name": "Strażnica Łowców",
       "master": "jarogniew",
-      "first": "kitchen"
+      "first": "kitchen",
+      "aim": "house"
     },
     {
       "id": "merchants",
       "brotherhood": "merchants",
       "name": "Faktoria Kompanii",
       "master": "sobieslawa",
-      "first": "counting-room"
+      "first": "counting-room",
+      "aim": "you"
     },
     {
       "id": "herbalists",
       "brotherhood": "herbalists",
       "name": "Ogród Zielarzy",
       "master": "wiesna",
-      "first": "herb-room"
+      "first": "herb-room",
+      "aim": "you"
     },
     {
       "id": "smiths",
       "brotherhood": "smiths",
       "name": "Huta Kowali",
       "master": "twardosz",
-      "first": "forge"
+      "first": "forge",
+      "aim": "house"
     }
   ],
   "rooms": [
@@ -37,8 +41,15 @@
       "at": "floor",
       "name": "Kuchnia",
       "trades": ["cooking"],
-      "gives": {
-        "kind": "dish"
+      "kind": "dish",
+      "house": "food",
+      "powers": {
+        "foodStore": [1, 2, 2],
+        "supper": [0, 0, 1]
+      },
+      "opens": {
+        "2": "Zapas jedzenia może być dwa razy większy.",
+        "3": "Raz w tygodniu robisz kolację dla wszystkich i nazajutrz nikt nie jest zmęczony."
       }
     },
     {
@@ -47,8 +58,11 @@
       "at": "floor",
       "name": "Skład łowców",
       "trades": ["hunting"],
-      "gives": {
-        "kind": "material"
+      "kind": "material",
+      "house": "food",
+      "opens": {
+        "2": "W drogę mogą ruszyć dwie osoby razem.",
+        "3": "Dwie drogi naraz."
       }
     },
     {
@@ -57,8 +71,12 @@
       "at": "floor",
       "name": "Izba łowców",
       "trades": [],
-      "gives": {
+      "powers": {
         "beds": [2, 3, 4]
+      },
+      "opens": {
+        "2": "Trzecie łóżko, czyli miejsce dla nowej osoby.",
+        "3": "Czwarte łóżko, czyli miejsce dla nowej osoby."
       }
     },
     {
@@ -67,8 +85,11 @@
       "at": "cellar",
       "name": "Wędzarnia",
       "trades": ["fishing", "cooking"],
-      "gives": {
-        "kind": "fish"
+      "kind": "fish",
+      "house": "food",
+      "opens": {
+        "2": "Wilk nie przychodzi już po mięso.",
+        "3": "Kto rusza w drogę, bierze wędzone mięso i nie zabiera jedzenia z domu."
       }
     },
     {
@@ -77,8 +98,14 @@
       "at": "floor",
       "name": "Kantor",
       "trades": ["trading"],
-      "gives": {
-        "kind": "gold"
+      "kind": "gold",
+      "house": "least",
+      "powers": {
+        "wagonHolds": [1, 1, 2]
+      },
+      "opens": {
+        "2": "Tydzień wcześniej wiesz, za co Kupcy dostaną więcej.",
+        "3": "Na wozie mieści się dwa razy tyle towaru."
       }
     },
     {
@@ -87,8 +114,12 @@
       "at": "floor",
       "name": "Izba kupców",
       "trades": [],
-      "gives": {
+      "powers": {
         "beds": [2, 3, 4]
+      },
+      "opens": {
+        "2": "Trzecie łóżko, czyli miejsce dla nowej osoby.",
+        "3": "Czwarte łóżko, czyli miejsce dla nowej osoby."
       }
     },
     {
@@ -97,8 +128,12 @@
       "at": "floor",
       "name": "Spichlerz",
       "trades": [],
-      "gives": {
+      "powers": {
         "storeHours": [12, 24, 48]
+      },
+      "opens": {
+        "2": "Izby mieszczą towar z dwóch dni.",
+        "3": "Izby mieszczą towar z trzech dni."
       }
     },
     {
@@ -107,8 +142,13 @@
       "at": "cellar",
       "name": "Browar",
       "trades": ["brewing"],
-      "gives": {
-        "mood": [0.05, 0.08, 0.1]
+      "powers": {
+        "mood": [0.05, 0.08, 0.1],
+        "longerDays": [0, 1, 2]
+      },
+      "opens": {
+        "2": "Ludzie męczą się po sześciu dniach zamiast po pięciu.",
+        "3": "Ludzie męczą się dopiero po siedmiu dniach."
       }
     },
     {
@@ -117,8 +157,11 @@
       "at": "floor",
       "name": "Zielnik",
       "trades": ["herbs"],
-      "gives": {
-        "kind": "herb"
+      "kind": "herb",
+      "house": "medicine",
+      "opens": {
+        "2": "Chory po leku wstaje jeszcze tego samego dnia.",
+        "3": "Wiesna sama podaje lek, gdy ktoś zachoruje."
       }
     },
     {
@@ -127,8 +170,12 @@
       "at": "floor",
       "name": "Izba zielarzy",
       "trades": [],
-      "gives": {
+      "powers": {
         "beds": [2, 3, 4]
+      },
+      "opens": {
+        "2": "Trzecie łóżko, czyli miejsce dla nowej osoby.",
+        "3": "Czwarte łóżko, czyli miejsce dla nowej osoby."
       }
     },
     {
@@ -137,8 +184,15 @@
       "at": "floor",
       "name": "Suszarnia",
       "trades": ["herbs", "farming"],
-      "gives": {
-        "kind": "crop"
+      "kind": "crop",
+      "house": "food",
+      "powers": {
+        "alsoHouse": ["", "medicine", "medicine"],
+        "anyGood": [0, 0, 1]
+      },
+      "opens": {
+        "2": "Gdy pracuje dla domu, daje naraz jedzenie i leki.",
+        "3": "Wybierasz dowolny plon, który znasz, a nie jeden z trzech."
       }
     },
     {
@@ -147,8 +201,15 @@
       "at": "cellar",
       "name": "Warzelnia",
       "trades": ["brewing"],
-      "gives": {
-        "kind": "potion"
+      "kind": "potion",
+      "house": "medicine",
+      "powers": {
+        "brew": [0, 1, 1],
+        "anyGood": [0, 0, 1]
+      },
+      "opens": {
+        "2": "Raz w tygodniu napar stawia na nogi jedną zmęczoną osobę.",
+        "3": "Wybierasz dowolną miksturę, którą znasz."
       }
     },
     {
@@ -157,8 +218,15 @@
       "at": "floor",
       "name": "Kuźnia",
       "trades": ["forging"],
-      "gives": {
-        "kind": "part"
+      "kind": "part",
+      "house": "tools",
+      "powers": {
+        "toolsLast": [1, 2, 2],
+        "anyGood": [0, 0, 1]
+      },
+      "opens": {
+        "2": "Narzędzia starczają na dwa razy dłużej.",
+        "3": "Do wyboru dochodzą części epickie."
       }
     },
     {
@@ -167,8 +235,12 @@
       "at": "floor",
       "name": "Izba kowali",
       "trades": [],
-      "gives": {
+      "powers": {
         "beds": [2, 3, 4]
+      },
+      "opens": {
+        "2": "Trzecie łóżko, czyli miejsce dla nowej osoby.",
+        "3": "Czwarte łóżko, czyli miejsce dla nowej osoby."
       }
     },
     {
@@ -177,8 +249,14 @@
       "at": "floor",
       "name": "Warsztat",
       "trades": ["forging"],
-      "gives": {
-        "cheaper": [0.05, 0.08, 0.12]
+      "powers": {
+        "cheaper": [0.05, 0.08, 0.12],
+        "buildFaster": [0, 0.25, 0.25],
+        "moreSites": [0, 0, 1]
+      },
+      "opens": {
+        "2": "Budowa trwa o jedną czwartą krócej.",
+        "3": "Dwie budowy naraz."
       }
     },
     {
@@ -187,8 +265,14 @@
       "at": "cellar",
       "name": "Sztolnia",
       "trades": ["digging"],
-      "gives": {
-        "kind": "mineral"
+      "kind": "mineral",
+      "house": "tools",
+      "powers": {
+        "gems": [0, 1, 1]
+      },
+      "opens": {
+        "2": "Oprócz kruszców trafiają się kamienie do oprawy.",
+        "3": "Dobrochna dokopuje się do starego korytarza i masz nowe miejsce, do którego można kogoś wysłać."
       }
     }
   ],
@@ -201,41 +285,119 @@
     "fillHours": 24,
     "readyHours": 4,
     "own": 1,
-    "other": 0.5
+    "other": 0.5,
+    "blunt": 0.2,
+    "countDays": 21
+  },
+  "rest": {
+    "after": 5,
+    "pace": 0.5,
+    "hours": 20,
+    "nightHour": 21
+  },
+  "house": {
+    "food": {
+      "first": 24,
+      "most": {
+        "first": 60,
+        "perWork": 4.5
+      },
+      "perPerson": 1,
+      "perMinute": 0.6,
+      "portions": {
+        "crop": 1,
+        "fish": 1,
+        "dish": 4
+      }
+    },
+    "tools": {
+      "first": 16,
+      "most": {
+        "first": 40,
+        "perWork": 3.6
+      },
+      "perRoom": 1,
+      "perMinute": 0.45
+    },
+    "medicine": {
+      "first": 2,
+      "most": {
+        "first": 8,
+        "perWork": 0.3
+      },
+      "perMinute": 0.1
+    },
+    "bought": 0.6,
+    "helpDays": 2
+  },
+  "wagon": {
+    "holds": 5,
+    "leavesHour": 5,
+    "awayHours": 24,
+    "timber": {
+      "wood": 0.6,
+      "stone": 0.4
+    },
+    "timberPerLevelHour": 7,
+    "gemHours": 3
+  },
+  "knows": {
+    "professions": {
+      "herb": "herbalism",
+      "fish": "fishing",
+      "crop": "farming",
+      "dish": "cooking",
+      "potion": "alchemy",
+      "mineral": "mining",
+      "part": "crafting"
+    },
+    "materialsFrom": {
+      "common": 1,
+      "rare": 1,
+      "unique": 40
+    },
+    "partsFrom": {
+      "common": 1,
+      "rare": 10,
+      "unique": 30,
+      "epic": 60
+    }
   },
   "worth": {
-    "gold": 0.6,
-    "part": 0.35,
-    "material": 0.045,
-    "herb": 0.15,
-    "fish": 0.15,
-    "crop": 0.5,
-    "mineral": 0.2,
-    "potion": 0.4,
-    "dish": 0.4
+    "gold": 0.66,
+    "part": 0.385,
+    "material": 0.05,
+    "herb": 0.165,
+    "fish": 0.165,
+    "crop": 0.55,
+    "mineral": 0.22,
+    "potion": 0.44,
+    "dish": 0.44
   },
-  "newest": 6,
   "build": {
-    "hours": 7,
-    "hoursStep": 1.25,
-    "perLevelHour": 7,
-    "resources": {
-      "wood": 0.5,
-      "stone": 0.3,
-      "iron-ore": 0.2
+    "days": {
+      "first": 2,
+      "step": 1.6
     },
-    "goodsShare": 0.05,
-    "minutes": 480,
-    "minutesStep": 120,
-    "minutesMost": 2640
-  },
-  "pot": {
-    "most": 60,
-    "portions": {
-      "crop": 1,
-      "fish": 1,
-      "dish": 4
+    "stores": {
+      "food": 3,
+      "tools": 2.25
+    },
+    "resources": {
+      "wood": 60,
+      "stone": 36
+    },
+    "hours": {
+      "first": 8,
+      "step": 2,
+      "most": 44
     }
+  },
+  "weekly": {
+    "supperFood": 2
+  },
+  "care": {
+    "points": 3
   },
   "mood": {
     "least": 0.7,

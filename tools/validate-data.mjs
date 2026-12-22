@@ -80,11 +80,13 @@ function checkBrotherhoodPlace(errors, data) {
   }
   for (const room of place.rooms) {
     if (!huts.has(room.hut)) errors.push(`${file}: ${room.id}: nieznana chata "${room.hut}"`);
-    if (room.gives.kind && !(room.gives.kind in place.worth)) errors.push(`${file}: ${room.id}: towar "${room.gives.kind}" nie ma ceny w worth`);
-    for (const list of Object.values(room.gives)) if (Array.isArray(list) && list.length !== place.levels) errors.push(`${file}: ${room.id}: lista na ${list.length} poziomy zamiast ${place.levels}`);
+    if (room.kind && !(room.kind in place.worth)) errors.push(`${file}: ${room.id}: towar "${room.kind}" nie ma ceny w worth`);
+    if (!room.kind && !room.powers) errors.push(`${file}: ${room.id}: izba nic nie daje`);
   }
   for (const { brotherhood } of place.huts) if (!(place.oak.acorns[brotherhood]?.length > place.oak.leavesPerGuild) || place.oak.acorns[brotherhood].some((at, i, all) => i > 0 && at <= all[i - 1])) errors.push(`${file}: oak.acorns: konar "${brotherhood}" potrzebuje rosnącej listy dłuższej niż ${place.oak.leavesPerGuild}`);
   for (const list of [place.work.minutes, place.work.places]) if (list.length !== place.levels) errors.push(`${file}: work: lista na ${list.length} poziomy zamiast ${place.levels}`);
+  for (const id of [...Object.keys(place.build.resources), ...Object.keys(place.wagon.timber)]) if (!data.resources.some((one) => one.id === id)) errors.push(`${file}: nieznany surowiec "${id}"`);
+  for (const id of Object.values(place.knows.professions)) if (!data.professions.professions.some((one) => one.id === id)) errors.push(`${file}: knows: nieznana Profesja "${id}"`);
   for (const person of place.people) {
     if (!huts.has(person.hut)) errors.push(`${file}: ${person.id}: nieznana chata "${person.hut}"`);
     for (const id of [...person.friends, ...person.quarrels]) if (!people.has(id) || id === person.id) errors.push(`${file}: ${person.id}: nieznana osoba "${id}"`);

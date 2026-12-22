@@ -77,6 +77,33 @@ export * from './settlement.js';
 export * from './brotherhood-rewards.js';
 export * from './brotherhood-tales.js';
 export * from './brotherhood-place.js';
+export {
+  CARGOES,
+  aimRoom,
+  forHouse,
+  gatherRoom,
+  goodOf,
+  helpsItself,
+  houseNeeds,
+  isTired,
+  knownKeys,
+  makes as roomMakes,
+  minutesAnHour,
+  offersOf,
+  personOf,
+  pileOf,
+  powerOf as roomPower,
+  restAfter,
+  roomHolds,
+  roomOf,
+  storeHolds,
+  wagonBrings,
+  wagonEmptied,
+  wagonLeaves,
+  wagonWeek,
+  waitingIn,
+  workersOf,
+} from './brotherhood-work.js';
 export * from './merchant-contracts.js';
 export * from './parties.js';
 export * from './forge.js';
