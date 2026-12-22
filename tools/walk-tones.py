@@ -3,10 +3,10 @@
 # DECISIONS.md "Chody od zera") to the tones of data/skins.json, one file per
 # figure and tone: <id>-<tone>.png next to the figure.
 #
-# The skin of a portrait is known: it is what its grey tone file changed
-# (tools/skin-tones.py, tools/evolution-tones.py, both checked by hand). A
-# walk is drawn from its portrait, and its frames keep the colours of its
-# start frame (tools/walk-palette.py), so a colour of the walk is skin when
+# The skin of a portrait is known: its mask, checked by hand
+# (tools/portrait-masks, tools/portrait-tones.py), says where it is. A walk
+# is drawn from its portrait, and its frames keep the colours of its start
+# frame (tools/walk-palette.py), so a colour of the walk is skin when
 # the nearest colour of the portrait (in Lab, at most MAX_DISTANCE away) is
 # skin in most of the portrait's pixels of that colour. tools/walk-tones.json
 # corrects what that gets wrong, figure by figure: colours to add or drop
@@ -99,20 +99,18 @@ def on_ramp(ramp, t):
 
 def portrait_skin(name):
     """How many of the portrait's pixels of each colour there are, and how
-    many of them are skin."""
+    many of them are skin (the lips too) in its mask (tools/portrait-masks)."""
     base = Image.open(os.path.join(PORTRAITS, f'{name}.png')).convert('RGBA')
-    grey = Image.open(os.path.join(PORTRAITS, f'{name}-grey.png')).convert('RGBA')
-    # The face's own pixels (eyes, lips, lines) keep the drawing's colours on
-    # a portrait (#547) but were taken as skin before, so they count here.
-    face = {tuple(p) for p in json.load(open(os.path.join(ROOT, 'tools', 'portrait-faces.json'), encoding='utf8')).get(name, {}).get('keep', [])}
-    bp, gp = base.load(), grey.load()
+    letters = open(os.path.join(ROOT, 'tools', 'portrait-masks', f'{name}.txt'), encoding='utf8').read().splitlines()
+    skins = {(x, y) for y, line in enumerate(line for line in letters if not line.startswith('#')) for x, c in enumerate(line) if c in 'stl'}
+    bp = base.load()
     total, skin = Counter(), Counter()
     for y in range(base.height):
         for x in range(base.width):
             c = bp[x, y]
             if c[3] >= 128:
                 total[c[:3]] += 1
-                if gp[x, y][:3] != c[:3] or (x, y) in face:
+                if (x, y) in skins:
                     skin[c[:3]] += 1
     return total, skin
 
