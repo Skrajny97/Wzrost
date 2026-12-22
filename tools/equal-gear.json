@@ -1,6 +1,6 @@
 [
  {
-  "name": "siódma propozycja",
+  "name": "ósma propozycja",
   "set": {
    "form:poisoner.weaponDamage": 0.7,
    "skill:bison-call.pack.0.power": [
@@ -76,8 +76,8 @@
    ],
    "skill:mana-mirror.pool": 0.2,
    "skill:mana-mirror.ratio": [
-    2.98,
-    3.95
+    3.4,
+    4.5
    ],
    "skill:blizzard.power": [
     1.14,
@@ -177,8 +177,8 @@
     8.1
    ],
    "skill:bison-call.pack.1.power": [
-    13.35,
-    15.3
+    14.7,
+    16.8
    ],
    "skill:final-blow.power": [
     6.4,
@@ -249,12 +249,12 @@
     0.28
    ],
    "skill:ice-eternity.power": [
-    21.5,
-    29.95
+    22.4,
+    31.2
    ],
    "skill:primal-chaos.single": [
-    8.5,
-    16.9
+    8.9,
+    17.7
    ],
    "trait:heaven-avenger.aloneSteal": 0.2,
    "skill:judgement.single": [
@@ -520,8 +520,8 @@
     0.36
    ],
    "skill:elemental-summon.power": [
-    3.25,
-    3.9
+    3,
+    3.55
    ],
    "skill:judgement.power": [
     1.38,
@@ -540,12 +540,12 @@
     0.86
    ],
    "skill:blade-dance.counter": [
-    2.08,
-    2.52
+    2.14,
+    2.6
    ],
    "skill:shadow-whirl.power": [
-    0.6,
-    1.2
+    0.62,
+    1.24
    ],
    "skill:shattering-blow.power": [
     2.5,
@@ -635,12 +635,12 @@
     0.25
    ],
    "skill:ent-summon.power": [
-    2.98,
-    5
+    3.42,
+    3.7
    ],
    "skill:bear-summon.power": [
-    2.46,
-    3.9
+    3.6,
+    5.5
    ],
    "skill:final-verdict.power": [
     3.301,
@@ -719,8 +719,8 @@
     0.49
    ],
    "skill:oak-awakening.power": [
-    7.8,
-    9.05
+    6.6,
+    7.4
    ],
    "skill:holy-seal.power": [
     3.85,
@@ -732,11 +732,11 @@
    ],
    "skill:hymn.heal": [
     0.1,
-    0.14
+    0.13
    ],
    "skill:hymn.chorus": [
-    0.62,
-    0.85
+    0.6,
+    0.82
    ],
    "form:prophet.statWorth": {
     "intellect": 1.6
@@ -779,28 +779,28 @@
     0.2
    ],
    "skill:primal-chaos.power": [
-    3.55,
-    7.8
+    3.7,
+    8.2
    ],
    "skill:elemental.power": [
-    3.9,
-    15.45
+    4.1,
+    16.2
    ],
    "skill:ice-eternity.bonus": [
     0.68,
     1.58
    ],
    "skill:oak-of-ages.power": [
-    5.2,
-    5.8
+    5.85,
+    6.3
    ],
    "skill:oak-of-ages.partyHeal": [
     0.0037,
     0.02
    ],
    "skill:ancient-herd.pack.1.power": [
-    14.9,
-    15.9
+    14.6,
+    15.7
    ],
    "form:elder-druid.statWorth": {
     "vitality": 1.25
@@ -833,23 +833,23 @@
     "vitality": 1.1
    },
    "skill:clairvoyance.counter": [
-    1.08,
-    1.32
+    1.1,
+    1.24
    ],
    "skill:fate-reversal.heal": [
-    0.21,
-    0.26
+    0.2,
+    0.22
    ],
    "skill:fate-reversal.afterHeal": [
-    0.06,
-    0.07
+    0.055,
+    0.06
    ],
    "skill:fate-reversal.afterChorus": [
-    0.34,
-    0.41
+    0.33,
+    0.36
    ],
    "form:seer.statWorth": {
-    "vitality": 1.15
+    "vitality": 1.1
    },
    "skill:soul-harvest.power": [
     14.8,
@@ -935,8 +935,8 @@
     11.05
    ],
    "skill:world-genesis.single": [
-    12.25,
-    18.6
+    14.5,
+    18.8
    ],
    "skill:sunbirth.power": [
     3.8,
@@ -1095,7 +1095,7 @@
     "vitality": 1.45
    },
    "skill:eternal-grove.power": [
-    5.2,
+    5.7,
     8
    ],
    "skill:eternal-grove.partyHeal": [
@@ -1103,7 +1103,7 @@
     0.031
    ],
    "skill:eternal-herd.pack.1.power": [
-    14.4,
+    14.5,
     18.4
    ],
    "form:wilds-father.statWorth": {
