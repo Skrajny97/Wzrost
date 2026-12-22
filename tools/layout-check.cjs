@@ -596,8 +596,9 @@ const SHEETS = {
   ],
   '#/postac/statystyki': [
     { name: 'Parametry dodatkowe', tap: '.combat-extra', ready: `h2.sheet-title:text-is("${said('Parametry dodatkowe')}")`, words: true },
-    // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026).
-    { name: 'Rozdaj ręcznie', anew: true, tap: `button:text-is("${said('Rozdaj ręcznie')}")`, ready: '.manual-list > .manual-stat:first-child .manual-input', words: true },
+    // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026),
+    // or "Rozdaj suwakami" where STATS_BY_HAND is on (stat-points.js).
+    { name: 'Rozdaj ręcznie', anew: true, tap: '.stat-actions > .button:nth-child(2)', ready: '.manual-list > .manual-stat:first-child .manual-input, .sheet--points > .sheet-body > .points-list > .points-stat:first-child .points-input', words: true },
   ],
   // The entry with the long address, unfolded.
   '#/co-nowego/wszystkie': [{ name: 'długi adres', tap: '.news-small > summary', ready: '.news-small[open] .news-link' }],
@@ -1432,6 +1433,31 @@ async function main() {
         await view.waitForTimeout(1500);
         await settle(view);
       }
+    }
+    // The points given anew before anything else (stat-points.js), where
+    // STATS_BY_HAND is on: the request over the whole screen and its sliders,
+    // as a character from before the change sees them.
+    const byHand = await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
+    if (byHand) {
+      const trail = ['punkty na nowo'];
+      try {
+        sql(`UPDATE characters SET points = '{"strength":100}' WHERE name = '${name}'`);
+        await view.goto(`${BASE}/#/walka`);
+        await view.reload();
+        await view.locator('#sheet[open].sheet--request .points-choice').first().waitFor({ timeout: 10000 });
+        await view.waitForTimeout(500);
+        await check(trail[0], '#sheet', true);
+        trail.push('suwaki');
+        await view.locator('.points-choice').nth(1).click({ timeout: 5000 });
+        await view.locator('.points-others > summary').click({ timeout: 5000 });
+        await view.waitForTimeout(800);
+        await check(trail.join(' › '), '#sheet', true);
+      } catch (error) {
+        problems += 1;
+        console.log(`✖ ${size.name} ${trail.join(' › ')}`);
+        console.log(`    start: ${error.message.split('\n')[0]}`);
+      }
+      await view.evaluate(() => fetch('/api/character/points/anew', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auto: true }) }));
     }
     if (errors.length > 0) {
       problems += errors.length;

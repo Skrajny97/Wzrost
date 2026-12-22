@@ -2,12 +2,12 @@
   "$comment": "English texts of data/stat-points.json (src/engine/stat-points.js): what a statistic gives, in one sentence.",
   "texts": {
     "strength": { "own": "Your sword and axe hit harder.", "hits": "Your weapon hits harder.", "side": "A small extra: some HP and resources from explorations." },
-    "dexterity": { "own": "Your dagger and bow hit harder, you move faster and dodge more often.", "quick": "You move faster and dodge more often.", "side": "A small extra: some speed and dodge." },
+    "dexterity": { "own": "Your dagger and bow hit harder, you move faster and dodge more often.", "quick": "You move faster and dodge more often.", "side": "A small extra: some dodge." },
     "vitality": { "own": "You have more HP." },
-    "endurance": { "own": "Your armour stops blows better. Spells too, a little." },
+    "endurance": { "own": "Your armour stops blows better, and spells a little too. It also gives some HP." },
     "intellect": { "own": "Your staff and aspergillum hit harder.", "hits": "Your weapon hits harder.", "side": "A small extra: some magic resistance and profession XP." },
-    "wisdom": { "own": "Stronger skills and healing, more mana." },
+    "wisdom": { "own": "Your blows, healing and shields are stronger. You also have more mana." },
     "perception": { "own": "You land critical hits more often, and they hurt more." },
-    "will": { "own": "You take spells, stuns and poisons better. Blows too, a little." }
+    "will": { "own": "You take spells, stuns and poisons better, and blows a little too. It also gives some HP." }
   }
 }
