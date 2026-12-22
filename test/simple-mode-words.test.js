@@ -22,9 +22,9 @@ const NAMED = {
   'power.js': [10, 'the cards of Moc themselves, for those who asked for the mode'],
   'screens/character.js': [8, 'simpleMode(), and "Załóż najlepsze" there only then'],
   'screens/core.js': [16, 'view.power and an Artefakt\'s own, from the server in the mode alone'],
-  'screens/professions.js': [4, 'simpleMode()'],
   'screens/settlement.js': [2, 'simpleMode()'],
   'screens/stats.js': [1, 'simpleMode()'],
+  'setting-form.js': [4, 'simpleMode()'],
 };
 // The words that name it: not "Moc czarów", a statistic of its own.
 const TEXTS = /'(?:[^'\\\n]|\\.)*\bMoc(?:y|ą)?\b(?! czarów)(?:[^'\\\n]|\\.)*'/g;
