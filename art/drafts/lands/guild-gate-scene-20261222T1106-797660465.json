@@ -1,0 +1,14 @@
+{
+  "id": "guild-gate-scene",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, flat front view of the great gate of an old slavic stronghold in a snowless dark fir forest at dusk: one calm wide wall of old grey stone blocks bound with heavy dark timber beams fills the whole width, in the upper half of the wall a straight even row of exactly six identical small arched niches side by side, evenly spaced, all six the same size and at the same height, each niche deep, empty and nearly black inside, below the row in the very middle of the wall one great tall arched gateway, much larger than the niches, deep, empty and nearly black inside, its heavy timber doors standing open, one burning torch on the wall on each side of the great gateway, a trodden earth path leading to it, dark fir trees at the far left and right edges, the six empty niches and the great empty gateway as the clear focal points, simple shapes, little detail on the wall, perfectly symmetrical, nothing standing in the niches or in the gateway, the scene fills the whole canvas edge to edge, muted dark palette of browns and teal greens with warm torch gold accents, no snow, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/hermit/chamber-room.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
