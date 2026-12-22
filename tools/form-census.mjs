@@ -10,8 +10,14 @@
 //   points of its class level spread evenly), duel by the Arena's rules both
 //   ways: how many duels the higher form wins;
 // - part 2, the stage's matrix: the forms of one stage against each other,
-//   each character against the ones nearest to it by Moc (gearPower) of the
-//   other class, as those forms.
+//   each character against the ones nearest to it of the other class, as
+//   those forms. Nearest by its Moc (gearPower) as its class without an
+//   evolution, which is the same for every form: a form's own Moc counts a
+//   summoner's weaker weapon, but not its summons.
+// Both parts also tell by how much a form is stronger: the share by which
+// its HP and blows could be raised or lowered for it to win half its duels
+// (a duel has little chance in it, so a form 10% stronger wins far more
+// than half, and the shares alone say little of by how much).
 // The first three stages take the characters that have reached them, at
 // their own class level; the fourth and the fifth, which hardly anyone has,
 // take those of the third and above with their class level raised (LIFTS).
@@ -150,6 +156,10 @@ const asForm = (fighter, form, classLevel, path = null) => {
   const key = engine.gearKey(classId, form?.id ?? null, content);
   return { name: 'x', character, equipped: fighter.equipped.map((item) => engine.regearItem(item, key, content) ?? item) };
 };
+const neutralMoc = (fighter) => {
+  const bare = asForm(fighter, null, fighter.character.classLevel, content.skills.find((skill) => skill.classId === fighter.character.classId && !skill.evolution).id);
+  return engine.gearPower(bare.character, bare.equipped, content);
+};
 const formsAt = (classId, stage) => content.evolutions.filter((form) => form.classId === classId && stageOf(form.id) === stage);
 const SCORE = { win: 1, draw: 0.5, loss: 0 };
 const duel = (one, two, seed) => {
@@ -157,6 +167,37 @@ const duel = (one, two, seed) => {
   const back = engine.arenaDuel({ attacker: two, defender: one, seed: `${seed}:d` }, content, { record: false });
   return { score: (SCORE[forth.result] + 1 - SCORE[back.result]) / 2, limit: (forth.limit + back.limit) / 2 };
 };
+// A duel by the Arena's rules with the first one's HP and blows `factor`
+// times as large (src/engine/pvp-arena.js arenaDuel, only the score).
+const rulesNow = engine.arenaRules(content).duel;
+const scaledDuel = (one, two, seed, factor, first) => {
+  const [ally, enemy] = first ? [one, two] : [two, one];
+  const tempo = engine.duelTempo(ally.character.level, enemy.character.level, content);
+  const units = [engine.duelist(ally, 'a0', 'ally', tempo, content), engine.duelist(enemy, 'e0', 'enemy', tempo, content)];
+  const [mine, theirs] = first ? units : [units[1], units[0]];
+  mine.maxHp = Math.round(mine.maxHp * factor);
+  mine.hp = mine.maxHp;
+  mine.damageScale *= factor;
+  const fight = engine.simulateFight({ allies: [units[0]], enemies: [units[1]], rng: engine.createRng(`arena:${seed}`), content, record: false, maxActions: rulesNow.maxMoves, duel: engine.duelRules(content) });
+  if (fight.won !== null) return fight.won === first ? 1 : 0;
+  const gap = engine.judgeShare(fight, [mine]) - engine.judgeShare(fight, [theirs]);
+  return Math.abs(gap) <= rulesNow.drawMargin ? 0.5 : gap > 0 ? 1 : 0;
+};
+// By how much one is stronger: 1 over the factor at which `pairs` ([one,
+// two, seed]) come out even.
+const strength = (pairs) => {
+  let low = -1.1;
+  let high = 1.1;
+  for (let step = 0; step < 7; step++) {
+    const middle = (low + high) / 2;
+    let score = 0;
+    for (const [one, two, seed] of pairs) for (const first of [true, false]) score += scaledDuel(one, two, seed, Math.exp(middle), first);
+    if (score >= pairs.length) high = middle;
+    else low = middle;
+  }
+  return Math.exp(-(low + high) / 2);
+};
+const more = (value) => `${value >= 1 ? '+' : ''}${Math.round(100 * (value - 1))}%`;
 const pct = (value) => `${(100 * value).toFixed(0)}`;
 const started = performance.now();
 const seconds = () => `${((performance.now() - started) / 1000).toFixed(0)} s`;
@@ -178,7 +219,7 @@ const LIFTS = [
 const rostersOf = ({ stage, own }) =>
   content.classes.map((cls) => ({ classId: cls.id, list: spreadOver(fighters.filter((one) => one.character.classId === cls.id && (own ? stageOf(one.character.evolution) === stage : stageOf(one.character.evolution) >= 3))) }));
 
-console.log('\n=== 1. Forma przeciw swojej poprzedniej formie: ta sama postać (ile pojedynków wygrywa wyższa forma, w %; j: ponad 30% rozstrzyga sędzia) ===');
+console.log('\n=== 1. Forma przeciw swojej poprzedniej formie: ta sama postać (ile pojedynków wygrywa wyższa forma, w %; o ile jest silniejsza w HP i ciosach; j: ponad 30% rozstrzyga sędzia) ===');
 for (const lift of LIFTS) {
   const lines = [];
   for (const { classId, list } of rostersOf(lift)) {
@@ -189,10 +230,12 @@ for (const lift of LIFTS) {
         let score = 0;
         let limit = 0;
         let n = 0;
+        const pairs = [];
         for (const [index, fighter] of list.entries()) {
           const classLevel = level ?? fighter.character.classLevel;
           const now = asForm(fighter, form, classLevel);
           const before = asForm(fighter, previous, classLevel, form.path);
+          for (let seed = 0; seed < 3; seed++) pairs.push([now, before, `ladder:${form.id}:${index}:${seed}`]);
           for (let seed = 0; seed < 5; seed++) {
             const one = duel(now, before, `ladder:${form.id}:${index}:${seed}`);
             score += one.score;
@@ -200,16 +243,16 @@ for (const lift of LIFTS) {
             n += 1;
           }
         }
-        return [score / n, limit / n];
+        return [score / n, limit / n, strength(pairs)];
       });
-      lines.push([Math.min(...shares.map(([share]) => share)), `${form.name} ${shares.map(([share, limit]) => `${pct(share)}${limit > 0.3 ? 'j' : ''}`).join('/')} (${list.length})`]);
+      lines.push([Math.min(...shares.map(([share]) => share)), `${form.name} ${shares.map(([share, limit, by]) => `${pct(share)}${limit > 0.3 ? 'j' : ''} ${more(by)}`).join(' / ')} (${list.length})`]);
     }
   }
   console.log(`  ${lift.stage}. forma${lift.levels ? ` (poziom klasy ${lift.levels.join('/')})` : ''}: ${lines.sort((a, b) => a[0] - b[0]).map(([, line]) => line).join(', ')}`);
 }
 console.log(`  (${seconds()})`);
 
-console.log('\n=== 2. Formy jednego etapu między sobą: postacie najbliższe sobie Mocą (wygrane w %) ===');
+console.log('\n=== 2. Formy jednego etapu między sobą: postacie najbliższe sobie Mocą (wygrane w %; o ile silniejsza od średniej etapu w HP i ciosach) ===');
 for (const lift of [...LIFTS.slice(0, 3), { stage: 4, levels: [350] }, { stage: 5, levels: [450] }]) {
   const sides = [];
   for (const { classId, list } of rostersOf(lift)) {
@@ -220,12 +263,13 @@ for (const lift of [...LIFTS.slice(0, 3), { stage: 4, levels: [350] }, { stage: 
         classId,
         list: list.map((fighter) => {
           const made = asForm(fighter, form, lift.levels?.[0] ?? fighter.character.classLevel);
-          return { made, moc: engine.gearPower(made.character, made.equipped, content) };
+          return { made, moc: neutralMoc(fighter) };
         }),
       });
     }
   }
   const table = new Map();
+  const pairsOf = new Map(sides.map((side) => [side, []]));
   let limits = 0;
   let fights = 0;
   for (let i = 0; i < sides.length; i++) {
@@ -242,6 +286,7 @@ for (const lift of [...LIFTS.slice(0, 3), { stage: 4, levels: [350] }, { stage: 
           for (const [place, rival] of near.entries()) {
             const each = duel(mine.made, rival.made, `stage:${a.form}:${b.form}:${one === a}:${index}:${place}`);
             score += one === a ? each.score : 1 - each.score;
+            if (place === 0) pairsOf.get(one).push([mine.made, rival.made, `stage:${one.form}:${others.form}:${index}`]);
             limits += each.limit;
             fights += 1;
             n += 1;
@@ -258,7 +303,7 @@ for (const lift of [...LIFTS.slice(0, 3), { stage: 4, levels: [350] }, { stage: 
     return rest.reduce((sum, other) => sum + table.get(`${side.form}>${other.form}`), 0) / rest.length;
   };
   console.log(`-- ${lift.stage}. forma${lift.levels ? `, poziom klasy ${lift.levels[0]}` : ''}: postaci ${sides.filter((side, index) => index % 3 === 0).map((side) => `${className(side.classId)} ${side.list.length}`).join(', ')}; sędzia ${pct(limits / fights)}% (${seconds()})`);
-  for (const side of sides) console.log(`  ${name(side.form).padEnd(20)} ${pct(average(side)).padStart(3)} | ${sides.map((other) => (other === side ? '  -' : pct(table.get(`${side.form}>${other.form}`)).padStart(3))).join(' ')}`);
+  for (const side of sides) console.log(`  ${name(side.form).padEnd(20)} ${pct(average(side)).padStart(3)} ${more(strength(pairsOf.get(side))).padStart(5)} | ${sides.map((other) => (other === side ? '  -' : pct(table.get(`${side.form}>${other.form}`)).padStart(3))).join(' ')}`);
 }
 
 // Part 3, sealed: the forms of fewer than 3 characters as they are, against
