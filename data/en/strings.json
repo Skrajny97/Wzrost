@@ -5060,7 +5060,6 @@
   "Jedzenia starczy na jeden dzień.": "There is food for one day.",
   "Jedzenia starczy na {days} dni.": "There is food for {days} days.",
   "W Spiżarni nie masz teraz nic do jedzenia. Plony, ryby i potrawy zdobędziesz w Profesjach.": "You have nothing to eat in the Pantry right now. Crops, fish and dishes come from the Professions.",
-  "Garnek jest pełny.": "The pot is full.",
   "Stuknij, co dołożyć do garnka.": "Tap what to put in the pot.",
   "Dołóż: {name}, {count} szt.": "Add: {name}, {count} pcs.",
   "Garnek": "The pot",
@@ -5080,7 +5079,6 @@
   "Trwa już inna budowa.": "Something else is being built already.",
   "Tego nie można teraz zbudować.": "This cannot be built right now.",
   "Nie masz jeszcze wszystkiego, czego trzeba do budowy.": "You do not have everything the building takes yet.",
-  "W tej izbie nie ma dla niej pracy.": "There is no work for them in this room.",
   "Zna się na tej pracy.": "Knows this work well.",
   "Da sobie radę, ale wolniej.": "Will manage, but more slowly.",
   "Pracuje tu {name}, lubią się.": "{name} works here, and they like each other.",
@@ -5093,5 +5091,13 @@
   "Izba będzie dawać więcej i zmieści się w niej trzecia osoba.": "The room will give more, and a third person will fit in it.",
   "Izba będzie dawać więcej.": "The room will give more.",
   "Będą tu dwa łóżka dla nowych mieszkańców.": "There will be two beds here for new people.",
-  "Przybędzie jedno łóżko dla nowego mieszkańca.": "There will be one more bed for somebody new."
+  "Przybędzie jedno łóżko dla nowego mieszkańca.": "There will be one more bed for somebody new.",
+  "Zapas jedzenia jest pełny.": "The store of food is full.",
+  "W tej izbie nie ma teraz dla niej miejsca.": "There is no place for them in this room right now.",
+  "Tego ta izba teraz nie robi.": "This room does not make that at the moment.",
+  "Kupcy tego nie przywożą.": "The Merchants do not bring that.",
+  "Klejnot przywozi już wóz innej Twojej postaci: {name}. Na całe konto przypada jeden tygodniowo.": "The wagon of another character of yours is already bringing a gem: {name}. There is one a week for the whole account.",
+  "Kolacji nie da się teraz zrobić.": "A supper is not possible right now.",
+  "Tego naparu nie da się teraz podać.": "The brew cannot be given right now.",
+  "Ta osoba nie może teraz budować.": "This person cannot build right now."
 }
