@@ -2706,6 +2706,10 @@
       "title": "Version 0.8.53",
       "body": "- The Marketplace anew: four squares (Buy, Sell, My offers, Merchants), and items in a list with the name, the level, the time left and how much your Power would grow.\n- “For you” shows offers better than what you or your companions wear.\n- You can buy herbs, materials and other goods by the piece from several sellers at once, the cheapest first. What you buy goes straight into your bag.\n- When you put something up, you see what similar things sold for in the last 30 days, and “Put up again” puts goods up once more with one tap.",
       "big": {"name": "The Marketplace anew"}
+    },
+    "0.8.54": {
+      "title": "Version 0.8.54",
+      "body": "- Chests at the Expedition Gate, in the Guild Trials and the Fame Chest now open with an animation. Tap the screen to skip it.\n- Everything a chest held shows in one window.\n- iPhone and Safari: the Dragon runs more reliably, also with several of them in a party."
     }
   }
 }

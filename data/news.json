@@ -3424,6 +3424,11 @@
       "title": "Wersja 0.8.53",
       "body": "- Targowisko od nowa: cztery kwadraty (Kupuję, Sprzedaję, Moje oferty, Kupcy), a przedmioty na liście z nazwą, poziomem, czasem do końca i tym, o ile wzrośnie Twoja Moc.\n- „Dla Ciebie” pokazuje oferty lepsze od tego, co nosisz Ty albo Twoi towarzysze.\n- Zioła, materiały i inne towary kupisz na sztuki od kilku sprzedawców naraz, od najtańszego. Zakup trafia od razu do plecaka.\n- Przy wystawianiu widzisz, za ile sprzedały się podobne rzeczy w ostatnich 30 dniach, a „Wystaw znów” wystawia towar ponownie jednym stuknięciem.",
       "big": {"name": "Targowisko od nowa", "art": "art/squares/market-buy"}
+    },
+    {
+      "id": "0.8.54",
+      "title": "Wersja 0.8.54",
+      "body": "- Skrzynie w Bramie Wypraw, w Próbach Gildii i Skrzynia Sławy otwierają się teraz z animacją. Dotknij ekranu, żeby ją pominąć.\n- Wszystko, co było w skrzyni, zobaczysz w jednym okienku.\n- iPhone i Safari: Smok działa pewniej, także gdy w drużynie jest ich kilka."
     }
   ]
 }

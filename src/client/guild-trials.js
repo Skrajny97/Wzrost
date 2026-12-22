@@ -1,8 +1,8 @@
 // The Próby Gildii's card for the Gildia's page (src/server/guild-trials.js;
 // DECISIONS.md, "Próby i Prośby Gildii"; the author: "345 A"): the guild's
 // bar of the week with its thresholds, each with its chest for this
-// character and "Otwórz" once it may open it; last week's chests still to
-// open; the board of the week as far as it is open today, every trial
+// character and "Otwórz" once it may open it, with the opening of the
+// Gildia's chests (guild-chest-open.js); last week's chests still to open; the board of the week as far as it is open today, every trial
 // running at once with its meter (nothing to take, the author's 617),
 // "Wykonana" or why it is shut, with how many more come tomorrow (615 A);
 // and the
@@ -17,7 +17,9 @@ import { checkGuildTodo } from './chat-news.js';
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber, plural } from './format.js';
+import { preloadGateChest } from './gate-chest-fx.js';
 import { rewardGoodArt, rewardGoodLabel } from './goods.js';
+import { chestSpot, openGuildChest } from './guild-chest-open.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { call } from './state.js';
@@ -75,16 +77,19 @@ export function mountGuildTrials(container) {
     render();
   }
 
-  async function claim(week, threshold) {
-    const answer = await call('POST', '/api/guild/trials/claim', { week, threshold });
+  // A threshold's chest opened from its button (guild-chest-open.js).
+  async function claim(week, threshold, button) {
+    const answer = await call('POST', '/api/guild/trials/claim', { week, threshold: threshold.index });
     checkGuildTodo({ now: true });
+    const from = chestSpot(button);
     show(answer);
-    toast(answer.chest.text);
+    openGuildChest({ line: thresholdName(threshold), held: answer.chest, character: answer.character, from });
   }
 
   const title = () => h('h2', { class: 'card-title', id: 'guild-trials-title', text: view.texts.title });
   const subtitle = (text) => h('h3', { class: 'guild-subtitle', text });
   const trials = (count) => `${formatNumber(count)} ${plural(count, ...view.texts.trialForms)}`;
+  const thresholdName = (threshold) => filled(view.texts.threshold, { number: threshold.index + 1, need: trials(threshold.need) });
   const kindIcon = (kind) => icon(KIND_ICONS[kind] ?? 'unknown', { size: 22, className: 'guild-trial-icon' });
 
   // A meter as the Bestia's bar: `value` of `max`, with marks at `marks`.
@@ -117,13 +122,13 @@ export function mountGuildTrials(container) {
             type: 'button',
             class: 'button button--system button--small',
             text: texts.open,
-            onClick: (event) => withButton(event.currentTarget, () => claim(bar.week, threshold.index)),
+            onClick: ({ currentTarget: button }) => withButton(button, () => claim(bar.week, threshold, button)),
           })
         : threshold.reached && h('span', { class: 'guild-threshold-reached', role: 'img', 'aria-label': t('osiągnięty') }, icon('check', { size: 18 }));
     return h(
       'li',
       { class: `guild-threshold${threshold.reached ? ' guild-threshold--reached' : ''}` },
-      h('div', { class: 'guild-threshold-head' }, h('span', { class: 'guild-threshold-name', text: filled(texts.threshold, { number: threshold.index + 1, need: trials(threshold.need) }) }), status),
+      h('div', { class: 'guild-threshold-head' }, h('span', { class: 'guild-threshold-name', text: thresholdName(threshold) }), status),
       chestContents(threshold.chest, texts.chest),
     );
   }
@@ -295,6 +300,8 @@ export function mountGuildTrials(container) {
 
   function render() {
     const { texts } = view;
+    // The pictures of a chest that waits, on hand before it is opened.
+    if ([view.bar, view.previous, ...(view.elsewhere ?? [])].some((bar) => bar?.thresholds.some((threshold) => threshold.ready))) preloadGateChest(false);
     const how = howItWorks(texts.intro, texts.how);
     if (!view.guild) {
       fill(card, title(), h('p', { class: 'muted', text: texts.noGuild }), elsewherePart(), how);

@@ -24382,6 +24382,163 @@ button.tcard-slot {
   overflow-wrap: anywhere;
 }
 
+.gate-gold-count {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* The chest opened, on top of its sheet: its size from gate-chest-fx.js,
+   each of its pixels a whole number of the screen's. */
+.gate-opened {
+  align-self: center;
+  max-width: none;
+  margin: -8px 0 -6px;
+  image-rendering: pixelated;
+}
+
+/* Its opening (gate-chest-fx.js): a layer over the whole page, over the
+   sheet that stands ready under it. The page darkens with the sheet's own
+   backdrop. */
+.sheet--dusk::backdrop {
+  animation: gate-dusk 260ms ease-out;
+}
+
+@keyframes gate-dusk {
+  from {
+    opacity: 0;
+  }
+}
+
+.gate-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  background: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gate-stage::backdrop {
+  background: none;
+}
+
+.gate-stage-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+}
+
+.gate-stage-light,
+.gate-stage-rays,
+.gate-stage-beam,
+.gate-stage-ring,
+.gate-stage-sky,
+.gate-stage-spray,
+.gate-stage-piece {
+  position: absolute;
+  pointer-events: none;
+}
+
+.gate-stage-light {
+  border-radius: 50%;
+}
+
+.gate-stage-glow {
+  background: radial-gradient(closest-side, rgba(var(--light), 0.62), rgba(var(--light), 0.26) 45%, rgba(var(--light), 0));
+}
+
+.gate-stage-flash {
+  background: radial-gradient(closest-side, #fffdf4, rgba(255, 250, 230, 0.85) 26%, rgba(var(--light), 0.5) 55%, rgba(var(--light), 0));
+}
+
+.gate-stage-halo {
+  background: radial-gradient(closest-side, rgba(var(--light), 0.85), rgba(var(--light), 0.4) 50%, rgba(var(--light), 0));
+}
+
+.gate-stage-sky {
+  inset: 0;
+  background: radial-gradient(farthest-side at 50% 40%, rgba(var(--light), 0.5), rgba(var(--light), 0.16) 65%, rgba(var(--light), 0.06));
+}
+
+.gate-stage-beam {
+  transform-origin: 50% 100%;
+}
+
+.gate-stage-ring {
+  border: 3px solid rgb(var(--light));
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.gate-stage-spray {
+  image-rendering: pixelated;
+}
+
+.gate-stage-chest,
+.gate-stage-whole,
+.gate-stage-art {
+  position: absolute;
+  width: var(--w);
+  height: var(--h);
+}
+
+.gate-stage-chest {
+  transform-origin: 50% 96%;
+}
+
+.gate-stage-whole,
+.gate-stage-art {
+  top: 0;
+  left: 0;
+}
+
+.gate-stage-art,
+.gate-stage-piece img {
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+/* The open chest in two parts: under its seam, and the lid that springs up
+   from it. */
+.gate-stage-part {
+  position: absolute;
+  left: 0;
+  width: var(--w);
+  overflow: hidden;
+}
+
+.gate-stage-part--lid {
+  top: 0;
+  height: var(--seam);
+  transform-origin: 50% 100%;
+}
+
+.gate-stage-part--base {
+  top: var(--seam);
+  height: calc(var(--h) - var(--seam));
+}
+
+.gate-stage-part--base .gate-stage-art {
+  top: calc(-1 * var(--seam));
+}
+
+.gate-stage-piece img,
+.gate-stage-piece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .gate-rules {
   display: flex;
   flex-direction: column;

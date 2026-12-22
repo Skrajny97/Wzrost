@@ -315,8 +315,10 @@ test('every sprite on the list has its file at its size, and every class has its
       data('professions').workshop.scroll.id,
       data('professions').workshop.steadyScroll.id,
       'oblivion-scroll',
-      // The chest in a niche of the Brama Wypraw (guild-gate.js).
+      // The chests in the niches of the Brama Wypraw and in its gateway
+      // (guild-gate.js).
       'gate-chest',
+      'gate-nemesis-chest',
       'fir-branch',
       data('orbs').art,
       'rally-horn',

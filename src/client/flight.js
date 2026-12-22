@@ -14,9 +14,12 @@
 //
 // The sheets are PNGs of palette numbers whose rows have no filter
 // (tools/flight-frames.py save_plain), so unpacking one gives the numbers at
-// once. A browser that cannot unpack (DecompressionStream: Safari before
-// 16.4) draws the same pictures from the sheets themselves, and lights them
-// with the page's own filter.
+// once. Safari draws the same pictures from the sheets themselves, on the
+// page: there a canvas filled number by number holds the page's thread ten
+// times as long as one the browser draws, and the worker's canvases came
+// black or brought the whole page down (tools/webkit-cost.mjs, 22.12.2026).
+// So does a browser that cannot unpack them. The light is then a sheet too,
+// white, coloured as it is laid.
 
 /**
  * A layer of the flight: rows of `columns` pictures, each `width` × `height`;
@@ -32,6 +35,10 @@
  * @typedef {HTMLCanvasElement | OffscreenCanvas} Canvas
  * @typedef {{ lit: boolean, draw: (index: number) => void }} Painter
  */
+
+/** Whether a browser of this name draws as Safari: it itself, and each one of an iPhone. @param {string} agent */
+export const drawsAsSafari = (agent) => /AppleWebKit\//.test(agent) && !/Chrom(e|ium)\//.test(agent);
+export const SAFARI = typeof Image === 'function' && drawsAsSafari(navigator.userAgent);
 
 /** @type {Map<string, Promise<Sheet | null>>} */
 const asked = new Map();
@@ -97,7 +104,7 @@ function sheet(file) {
 /** @param {string} file @returns {Promise<Sheet | null>} */
 async function load(file) {
   try {
-    if (typeof DecompressionStream === 'function') {
+    if (!SAFARI && typeof DecompressionStream === 'function') {
       const response = await fetch(`/${file}`);
       const numbers = response.ok ? await readNumbers(await response.arrayBuffer()) : null;
       if (numbers) return { numbers };
@@ -291,7 +298,8 @@ export async function fetchFlight({ flight, rider }) {
 /**
  * Draws a flight that is here (isHere): the mount with its shadow, its fire
  * and its light on the canvas `under`, its rider with a light of its own on
- * `over`. `lit` is false when an aura's light is left to the page's filter.
+ * `over`. `lit` is false when an aura's light is left to the page's filter (a
+ * colour that is not "#rrggbb", from the numbers).
  * @param {Flown} flown
  * @param {Canvas} under
  * @param {Canvas | null} over
@@ -303,24 +311,41 @@ export function painterOf(flown, under, over) {
   const found = flight.layers.map(({ file }) => here.get(file));
   const numbers = found.map((one) => (one && 'numbers' in one ? one.numbers : null));
   const read = numbers.every((one) => one !== null);
-  const rgb = light && read ? partsOf(light.color) : null;
+  const rgb = light && partsOf(light.color);
   const pad = rgb ? sizes.pad : 0;
   const { width, height } = sizes.under;
   const context = contextOf(under, width, height);
-  const person = rider && over && sizes.over ? riderOn(rider, over, sizes.over, sizes.pad, rgb && light) : null;
+  const person = rider && over && sizes.over ? riderOn(rider, over, sizes.over, sizes.pad, light) : null;
   if (!context || (rider && over && !person)) return null;
   const inset = sizes.pad;
+  const lit = flight.layers.map((_, which) => which).filter((which) => !flight.layers[which].unlit);
+  const first = lit[0] ?? 0;
   if (!read) {
+    /** @param {CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D} on @param {number} which @param {number} index @param {number} edge */
+    const put = (on, which, index, edge) => {
+      const layer = flight.layers[which];
+      const one = found[which];
+      const pose = poseAt(layer, index);
+      const [x, y] = layer.at[index];
+      if (pose >= 0 && one && 'image' in one) on.drawImage(one.image, (pose % layer.columns) * layer.width, Math.floor(pose / layer.columns) * layer.height, layer.width, layer.height, x + edge, y + edge, layer.width, layer.height);
+    };
+    const shining = light && lightSheet(flight, light, (on, index) => lit.forEach((which) => put(on, which, index, 0)));
     return {
-      lit: !light,
+      lit: true,
       draw(index) {
         context.clearRect(0, 0, width, height);
-        flight.layers.forEach((layer, which) => {
-          const one = found[which];
-          const pose = poseAt(layer, index);
-          const [x, y] = layer.at[index];
-          if (pose >= 0 && one && 'image' in one) context.drawImage(one.image, (pose % layer.columns) * layer.width, Math.floor(pose / layer.columns) * layer.height, layer.width, layer.height, x + inset, y + inset, layer.width, layer.height);
-        });
+        if (light && shining) {
+          // The light in its colour, what lies under it (the shadow), and the
+          // rest over it.
+          shining(context, index);
+          context.globalCompositeOperation = 'source-atop';
+          context.fillStyle = light.color;
+          context.fillRect(0, 0, width, height);
+          context.globalCompositeOperation = 'destination-over';
+        }
+        for (let which = first - 1; which >= 0; which -= 1) put(context, which, index, inset);
+        context.globalCompositeOperation = 'source-over';
+        for (let which = first; which < flight.layers.length; which += 1) put(context, which, index, inset);
         person?.(index);
       },
     };
@@ -330,8 +355,6 @@ export function painterOf(flown, under, over) {
   const out = new Uint32Array(image.data.buffer);
   const kept = rgb && light ? lightsOf(flight.layers.map(({ file }) => file).join(), light) : null;
   const shape = kept ? new Uint32Array(flight.width * flight.height) : null;
-  const lit = flight.layers.map((_, which) => which).filter((which) => !flight.layers[which].unlit);
-  const first = lit[0] ?? 0;
   return {
     lit: !light || rgb !== null,
     draw(index) {
@@ -352,6 +375,62 @@ export function painterOf(flown, under, over) {
       person?.(index);
     },
   };
+}
+
+/** @type {Map<string, (context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, index: number) => void>} */
+const lightSheets = new Map();
+
+/**
+ * The lights around a flight as a sheet of white pictures on a canvas of the
+ * page, one for all the flights with it on the scene, each worked out as it is
+ * first laid. `draws` puts what is lit, without room round it.
+ * @param {Flight} flight
+ * @param {Light} light
+ * @param {(on: CanvasRenderingContext2D, index: number) => void} draws
+ */
+function lightSheet({ layers, width, height }, { blurs, pad }, draws) {
+  const key = `${layers.filter(({ unlit }) => !unlit).map(({ file }) => file)}:${blurs}:${pad}`;
+  const known = lightSheets.get(key);
+  if (known) return known;
+  const [wide, high] = [width + 2 * pad, height + 2 * pad];
+  const frames = layers[0].at.length;
+  const sheet = canvasOf(wide * LIGHTS_ACROSS, high * Math.ceil(frames / LIGHTS_ACROSS));
+  const shape = canvasOf(width, height, { willReadFrequently: true });
+  /** @type {Set<number>} */
+  const done = new Set();
+  /** @param {CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D} context @param {number} index */
+  const lay = (context, index) => {
+    const x = (index % LIGHTS_ACROSS) * wide;
+    const y = Math.floor(index / LIGHTS_ACROSS) * high;
+    if (!done.has(index)) {
+      done.add(index);
+      shape.clearRect(0, 0, width, height);
+      draws(shape, index);
+      sheet.putImageData(whiteOf(lightAround(new Uint32Array(shape.getImageData(0, 0, width, height).data.buffer), width, height, blurs, pad), wide, high), x, y);
+    }
+    context.drawImage(sheet.canvas, x, y, wide, high, 0, 0, wide, high);
+  };
+  lightSheets.set(key, lay);
+  return lay;
+}
+// A canvas of an iPhone may have sixteen million pixels, and be no longer
+// than 4096 on older ones.
+const LIGHTS_ACROSS = 10;
+
+/** A canvas of the page's own, never shown. @param {number} width @param {number} height @param {CanvasRenderingContext2DSettings} [how] */
+function canvasOf(width, height, how) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d', how));
+}
+
+/** A light as a white picture. @param {Uint8Array} light @param {number} width @param {number} height */
+function whiteOf(light, width, height) {
+  const picture = new ImageData(width, height);
+  picture.data.fill(255);
+  for (let n = 0; n < light.length; n += 1) picture.data[n * 4 + 3] = light[n];
+  return picture;
 }
 
 /** The lights known around `what`, one for each of its pictures. @param {string} what @param {Light} light */
@@ -399,19 +478,27 @@ function riderOn({ src, width, height, rises }, canvas, size, inset, light) {
   if (!image || !context) return null;
   /** @type {ImageData | null} */
   let around = null;
+  /** @type {HTMLCanvasElement | null} the same, on the page */
+  let drawn = null;
   if (light && rgb) {
     context.drawImage(image, 0, 0, width, height);
     const known = lightsOf(src, light);
     known[0] ??= lightAround(new Uint32Array(context.getImageData(0, 0, width, height).data.buffer), width, height, light.blurs, light.pad);
     around = context.createImageData(width + 2 * light.pad, height + 2 * light.pad);
     shine(around.data, around.width, known[0], around.width, rgb);
+    if (typeof document === 'object') {
+      const kept = canvasOf(around.width, around.height);
+      kept.putImageData(around, 0, 0);
+      drawn = kept.canvas;
+    }
   }
   let shown = -1;
   return (index) => {
     if (shown === rises[index]) return;
     shown = rises[index];
     context.clearRect(0, 0, size.width, size.height);
-    if (around) context.putImageData(around, 0, shown);
+    if (drawn) context.drawImage(drawn, 0, shown);
+    else if (around) context.putImageData(around, 0, shown);
     context.drawImage(image, inset, inset + shown, width, height);
   };
 }

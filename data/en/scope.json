@@ -882,6 +882,8 @@
     "src/server/world-boss.js",
     "src/client/guild-exchange.js",
     "src/client/guild-expedition.js",
+    "src/client/gate-chest-fx.js",
+    "src/client/guild-chest-open.js",
     "src/client/guild-gate.js",
     "src/client/guild-loot.js",
     "src/client/guild-strike.js",
