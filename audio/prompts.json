@@ -2054,7 +2054,9 @@
       "winter-eve": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "Wigilia. Ostatnie okienko kalendarza kryje zimowy zestaw: ramkę Szron, tło Szczodrych Godów i aurę Śnieżycy. Szczodrych Godów!"},
       "guild-gate": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "Codziennie o północy przy Bramie pojawia się nowy boss. Możesz atakować trzy razy dziennie. Pokonajcie wszystkich sześciu, a staniecie w szranki z Nemezis."},
       "brotherhoods-glade": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "Za Rozstajami leży polana czterech Bractw: Zielarzy, Kowali, Łowców i Kupców. Ich mistrzowie widzą, co robisz w świecie. Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział."},
-      "brotherhoods-hunting-ground": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "Na Łowisku zapolujesz na stwora, którego trofeum jeszcze nie masz. Łowy trwają godzinę, a za wygraną trofeum jest Twoje."}
+      "brotherhoods-hunting-ground": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "Na Łowisku zapolujesz na stwora, którego trofeum jeszcze nie masz. Łowy trwają godzinę, a za wygraną trofeum jest Twoje."},
+      "mining-more": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie."},
+      "professions-queue": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "Zlecenia w Profesjach możesz teraz ustawiać jedno za drugim. Gdy pierwsze się skończy, ruszy następne, także wtedy, gdy śpisz."}
     },
     "allLines": {
       "voice": "Narrator",
@@ -2120,7 +2122,9 @@
       "party-intro": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "A Pact is up to three wanderers. Each of you sets out whenever you like: tick “With the pact”, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."},
       "guild-gate": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Every midnight a new boss appears at the Gate. You can attack three times a day. Defeat all six and you will face Nemesis."},
       "brotherhoods-glade": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Beyond the Crossroads lies the glade of the four Brotherhoods: the Herbalists, the Smiths, the Hunters and the Merchants. Their masters see what you do in the world. When a dot lights up at a seat, its master has a new chapter for you."},
-      "brotherhoods-hunting-ground": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "At the Hunting Ground you hunt a creature whose trophy you don't have yet. The hunt lasts an hour, and if you win, the trophy is yours."}
+      "brotherhoods-hunting-ground": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "At the Hunting Ground you hunt a creature whose trophy you don't have yet. The hunt lasts an hour, and if you win, the trophy is yours."},
+      "mining-more": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "That is not all. From today you can also catch fish, tend a field and cook. A good meal helps on every exploration."},
+      "professions-queue": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "You can now set your orders in the Professions one after another. When the first one ends, the next one begins, even while you sleep."}
     }
   },
   "narrationEnVoices": {

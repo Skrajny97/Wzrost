@@ -503,12 +503,15 @@ describe('Time Points and the narrator', () => {
         ['mining-dig', 'point'],
         ['mining-jewels', 'point'],
         ['mining-setting', 'point'],
+        ['mining-more', 'card'],
         ['mining-ending', 'card'],
       ],
     );
     // The author's words, as approved (557, with 557.3 as the author wrote it).
     assert.equal(lines[0].text[0], 'Dwudziesty piąty poziom postaci… System otworzył przed Tobą Górnictwo i Jubilerstwo.');
     assert.equal(lines[2].text[0], 'W Kopalni wydobędziesz kamienie szlachetne i kruszce. Po drodze Twój kilof trafi też na żyły złota.');
+    // Fishing, the field and the kitchen open at the same level (3054 A).
+    assert.equal(lines.at(-2).text[0], 'To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie.');
     assert.equal(lines.at(-1).text[0], 'Rzadsze kamienie leżą głębiej. Każdy nowy poziom Górnictwa odsłoni Ci kolejne.');
     assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);

@@ -1065,6 +1065,12 @@
       ],
       "voice": "audio/narration/en/mining-setting.mp3"
     },
+    "mining-more": {
+      "text": [
+        "That is not all. From today you can also catch fish, tend a field and cook. A good meal helps on every exploration."
+      ],
+      "voice": "audio/narration/en/mining-more.mp3"
+    },
     "mining-ending": {
       "text": [
         "The rarer stones lie deeper. Each new level of Mining will reveal more of them to you."
