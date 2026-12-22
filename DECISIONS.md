@@ -3606,6 +3606,13 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 6. **Wszystko na polanie:** ludzie mieszkają w chatkach, chodzą i pracują, a skończone Dzieła zostają na planszy. Dzieła wzmacniają dąb, a dąb daje 30 przyjętych przywilejów (3123, 3164). Zostają też chatki, które rosną (3186), i opowieści mistrzów.
 7. **Bez wdrażania,** dopóki autor wyraźnie nie powie.
 
+## Bractwa: Fallout Shelter i relacje jak w Stardew Valley (3220–3232, 22.12.2026, za flagą BROTHERHOODS)
+
+1. **Odrzucone:** układanie piątki w rzędzie z plusami i minusami oraz opisy pierwszych dwunastu osób (3220–3232).
+2. **Obraz autora:** „Nieeee ja bardziej myślałem, żeby to było jak w jakimś Fallout Shelter połączonym ze Stardew Valley (wątek relacyjny)”. Miejsce widziane w przekroju, w którym ludzie mieszkają i pracują, gracz je rozbudowuje i przydziela ludziom izby, a z każdą osobą buduje więź: rozmowy, podarunki, sceny. Bierzemy zasady tych gier, nie ich rysunki, nazwy ani teksty.
+3. **Przyjęte:** portrety i małe postacie („Wszystkie sprite'y postaci z Terenu Bractw mi odpowiadają”). Zostają też: ludzie jako serce modułu, polana, rosnące chatki, dąb z 30 przywilejami i opowieści mistrzów.
+4. **Teksty:** zamiast opisów osób ich własne słowa, krótkie i naturalne. Kim ktoś jest, gracz poznaje z rozmów i wspólnego życia.
+
 ## Bractwa: ilustracje rozdziałów i Kontraktów w kodzie (#504, 2973–3002, 3024–3027, 22.12.2026)
 
 - **Przyjęte na stronie ocen (20.12.2026)** i wstawione do kodu na gałęzi roboczej: 23 ilustracje rozdziałów (`src/client/art/brotherhoods-tale/chapter-…`, wzory w `art/references/brotherhoods/`) oraz obrazki Kontraktu skupu (3000, wersja 2) i Kontraktu karawanowego (3001, wersja 1). Autor (22.12.2026): „Wstaw te 25 obrazków do kodu, żeby to się nie zgubiło, ale moduł pozostaje wyłączony”.
