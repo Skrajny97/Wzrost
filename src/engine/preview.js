@@ -7,11 +7,11 @@ import { playerCombatant } from './combatant.js';
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey } from './gear.js';
-import { armorPierce, armorPierceShare, cappedChance, reduction, spellPower } from './formulas.js';
+import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, spellPower } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
-import { computeStats, statMagicResist } from './stats.js';
+import { computeStats, statMagicResist, statParts } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character, as its row keeps it. */
@@ -19,9 +19,9 @@ import { computeStats, statMagicResist } from './stats.js';
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
  *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, skillPower: number, potions: number, magicResist: number, armorPierce: number,
- *   spell: number }} CombatValues
+ *   spell: number, critPower: number }} CombatValues
  */
-/** @typedef {'damage' | 'skillPower' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
+/** @typedef {'damage' | 'skillPower' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'critPower' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
 /** @typedef {ValueKey | 'resist' | 'resources' | 'professionXp'} ShareKey */
 
 /**
@@ -47,7 +47,10 @@ export function combatValues(character, equipped, content) {
     dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
     // Przebicie pancerza from the same rating (1588 B, formulas.js).
     armorPierce: armorPierce(unit, level, balance),
-    crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
+    crit: critChance(unit, level, balance),
+    // How much stronger its critical blows are than a plain one, with what
+    // its Percepcja adds (statForce).
+    critPower: tuning.critMultiplier - 1 + (unit.critPower ?? 0),
     effectResist: cappedChance(unit.willRating, level, tuning.willCap, balance),
     speed: unit.speed,
     maxHp: unit.maxHp,
@@ -90,7 +93,7 @@ export const weaponSpell = (unit, balance) => (unit.weapon?.category === 'magica
 // attack adds as much as twice the toughness. The same for a companion
 // (companionPower in companions.js), from its own numbers.
 /**
- * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { spell?: number }} values
+ * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { spell?: number, critPower?: number }} values
  * @param {Content} content
  * @returns {number}
  */
@@ -106,7 +109,7 @@ export function powerOf(values, content) {
  * @returns {number}
  */
 export function exactPower(values, content) {
-  const attack = values.damage * (1 + values.crit * (content.balance.combat.critMultiplier - 1)) * values.speed * values.skillPower * (values.spell ?? 1);
+  const attack = values.damage * (1 + values.crit * (values.critPower ?? content.balance.combat.critMultiplier - 1)) * values.speed * values.skillPower * (values.spell ?? 1);
   const taken = Math.max(0.05, 0.5 * (1 - values.reduction) * (1 - values.dodge) + 0.5 * (1 - values.magicResist));
   return Math.sqrt((attack * values.maxHp) / taken);
 }
@@ -292,13 +295,13 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
   const balance = content.balance;
   const tuning = balance.combat;
   const unit = playerCombatant(/** @type {any} */ ({ character, equipped, name: '' }), content);
-  const { totals, bonuses } = computeStats(character, equipped, content);
+  const { totals, bonuses, acting } = computeStats(character, equipped, content);
   const level = character.level;
   const feat = unit.feat;
   // A feat comes with an evolution (combatant.js).
   const bulwark = feat?.kind === 'bulwark' ? /** @type {Record<string, any>} */ (evolutionOf(character, content)).trait.name : null;
   const trait = bulwark ? { name: bulwark, share: feat.armor } : null;
-  const side = sideStats(character, totals, content);
+  const side = sideStats(character, totals, content, acting);
   // The Rdzeń's shares in them (core.js, as combatant.js takes them), so the
   // window's sources add up to its totals (the author, 16.11.2026:
   // „statystyki z rdzenia nie sumują się w parametrach dodatkowych postaci”).
@@ -313,12 +316,18 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
   const step = feat?.kind === 'shadowStep' ? (feat.dodge ?? 0) : 0;
   /** @param {{ rating: number, chance: number, cap: number }} plain */
   const dodgeOf = (plain) => (step ? { ...plain, chance: Math.min(0.95, plain.chance + step), cap: plain.cap + step } : plain);
+  const armorParts = statParts('armor', acting, level, balance);
+  /** @param {string} stat */
+  const armorOf = (stat) => Math.round(armorParts.find((part) => part.id === stat)?.value ?? 0);
   return {
     level,
     armor: {
       total: unit.armor,
       equipment: Math.round(bonuses.armor),
-      endurance: Math.round(totals.endurance * tuning.armorPerEndurance),
+      // The stats that give it: Wytrzymałość and, by the rule of
+      // 22.12.2026, Wola (statParts).
+      endurance: armorOf('endurance'),
+      will: armorOf('will'),
       trait,
       core: core?.armor ?? 0,
       reduction: reduction(unit.armor, level, balance),
@@ -334,7 +343,13 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
     // Moc czarów (1689, formulas.js): how many times harder the character's
     // magic strikes.
     spellPower: spellPower(unit, balance),
-    crit: { ...chance(unit.critRating, tuning.critCap), multiplier: tuning.critMultiplier * (1 + (feat?.critDamage ?? 0)), core: core?.crit ?? 0 },
+    crit: {
+      rating: Math.round(unit.critRating),
+      chance: critChance(unit, level, balance),
+      cap: unit.critCurve?.cap ?? tuning.critCap,
+      multiplier: (tuning.critMultiplier + (unit.critPower ?? 0)) * (1 + (feat?.critDamage ?? 0)),
+      core: core?.crit ?? 0,
+    },
     effectResist: { ...chance(unit.willRating, tuning.willCap), core: core?.will ?? 0 },
     speed: unit.speed,
     speedCore: core?.speed ?? 0,
@@ -350,7 +365,7 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
       equipment: Math.round(bonuses.magicResist),
       intellect: side.resist,
       // The stat that gives it since 1587, as Wytrzymałość the armour.
-      stats: statMagicResist(totals, balance).filter((part) => part.value > 0),
+      stats: statMagicResist(acting, level, balance).filter((part) => part.value > 0),
       trait: bulwark ? { name: bulwark, share: feat.resist } : null,
       core: core?.resist ?? 0,
       reduction: reduction(unit.magicResist, level, balance),
@@ -404,8 +419,8 @@ function elementValues(unit, level, content) {
  */
 export function statShares(character, equipped, content, only = content.statIds) {
   const now = combatValues(character, equipped, content);
-  const { totals, sources } = computeStats(character, equipped, content);
-  const side = sideStats(character, totals, content);
+  const { totals, sources, acting } = computeStats(character, equipped, content);
+  const side = sideStats(character, totals, content, acting);
   /** @type {Record<string, Partial<Record<ShareKey, number>>>} */
   const spare = {
     strength: { ...(side.resources > 0 && { resources: side.resources }) },
@@ -413,11 +428,11 @@ export function statShares(character, equipped, content, only = content.statIds)
   };
   // The Odporność na magię a stat gives since 1587 (statMagicResist), with
   // such Intelekt's where both give it.
-  for (const part of statMagicResist(totals, content.balance)) {
+  for (const part of statMagicResist(acting, character.level, content.balance)) {
     if (part.value > 0) spare[part.id] = { ...spare[part.id], resist: (spare[part.id]?.resist ?? 0) + part.value };
   }
   /** @type {ValueKey[]} */
-  const keys = ['damage', 'skillPower', 'reduction', 'dodge', 'armorPierce', 'crit', 'effectResist', 'speed', 'maxHp', 'mana', 'regen', 'recovery', 'potions'];
+  const keys = ['damage', 'skillPower', 'reduction', 'dodge', 'armorPierce', 'crit', 'critPower', 'effectResist', 'speed', 'maxHp', 'mana', 'regen', 'recovery', 'potions'];
   return Object.fromEntries(
     only.map((/** @type {string} */ stat) => {
       // The Rdzeń's share of a stat goes with the stat's other points.

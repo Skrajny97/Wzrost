@@ -446,8 +446,9 @@ function checkReferences(data) {
     statKeys('classes', cls.id, cls.growth);
     statKeys('classes', cls.id, cls.autoPoints);
     const autoSum = Object.values(cls.autoPoints).reduce((sum, value) => sum + value, 0);
-    if (autoSum !== data.stats.length) {
-      errors.push(`classes.json: ${cls.id} rozdaje ${autoSum} punktów, a poziom daje ${data.stats.length}`);
+    // The spread in tenths, as the stats screen tells it.
+    if (autoSum !== 10) {
+      errors.push(`classes.json: podpowiedź ${cls.id} ma ${autoSum} części zamiast 10`);
     }
     for (const id of cls.weapons) {
       const base = basesById.get(id);

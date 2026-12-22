@@ -33,7 +33,7 @@
 
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
-import { armorPierce, cappedChance, reduction } from './formulas.js';
+import { armorPierce, cappedChance, critChance, reduction } from './formulas.js';
 import { gearKey } from './gear.js';
 import { combatValues, equipVerdict, gearVerdict, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
@@ -1038,7 +1038,7 @@ export function companionValues(companion, owner, content, gear = null) {
     dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
     // Zręczność's armour pierce (1588 B), shown under the dodge.
     armorPierce: armorPierce(unit, level, balance),
-    crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
+    crit: critChance(unit, level, balance),
     effectResist: cappedChance(unit.willRating, level, tuning.willCap, balance),
     speed: unit.speed,
     magicRating: Math.round(unit.magicResist),
@@ -1146,7 +1146,8 @@ export function companionPower(companion, owner, content, gear = null) {
   return powerOf(
     {
       damage: ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale * (1 + (unit.damageBonus ?? 0)),
-      crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
+      crit: critChance(unit, level, balance),
+      critPower: tuning.critMultiplier - 1 + (unit.critPower ?? 0),
       speed: unit.speed,
       skillPower: unit.skillPower ?? 1,
       reduction: reduction(unit.armor, level, balance),

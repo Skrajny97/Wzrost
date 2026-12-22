@@ -26,6 +26,22 @@
           "mana": { "type": "number", "minimum": 0 }
         }
       },
+      "levelHp": {
+        "type": "number",
+        "minimum": 0,
+        "description": "HP za sam poziom postaci: levelHp × poziom × (1 + poziom / statRule.levelHpDouble), od poziomów z balance.statRule (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). Dobrane tak, żeby zwykła postać klasy znosiła tyle co przed zmianą statystyk."
+      },
+      "levelMana": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Mana za poziom postaci u klasy, która nie żyje Mądrością (od poziomów z balance.statRule), żeby starczało jej na umiejętności."
+      },
+      "ownSpeed": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 2,
+        "description": "Szybkość klasy, która nie żyje Zręcznością, dodana do szybkości ze statystyki (od poziomów z balance.statRule): tyle, ile średnio dawała jej przypadkowa Zręczność z przedmiotów i profesji."
+      },
       "autoPoints": { "$ref": "#/definitions/statMap" },
       "recovery": {
         "type": "object",

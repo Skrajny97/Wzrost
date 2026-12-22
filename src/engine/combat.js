@@ -180,7 +180,7 @@
 // random number, so a fight without them goes as before.
 
 import { damageOf } from './damage-kinds.js';
-import { armorPierce, cappedChance, reduction, spellPower } from './formulas.js';
+import { armorPierce, cappedChance, critChance, reduction, spellPower } from './formulas.js';
 import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
 import { say, word } from './text.js';
 
@@ -1780,8 +1780,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const opening = Boolean(actor.openingCrit) && !actor.openedCrit && ownBlow(move);
     if (opening) actor.openedCrit = true;
     const critBonus = (move.critBonus ?? 0) + (actor.critChance ?? 0) + (steady?.critBonus ?? 0) + (evolving ? (target.bloodMark?.crit ?? 0) : 0) + (trait?.critBonus ?? 0);
-    const critical = move.alwaysCrit || sure || Boolean(vanished) || opening || rng.chance(Math.min(1, cappedChance(actor.critRating, target.level, tuning.critCap, balance) + critBonus));
-    const critFactor = critical ? tuning.critMultiplier * (feat?.critDamage ? 1 + feat.critDamage : 1) : 1;
+    const critical = move.alwaysCrit || sure || Boolean(vanished) || opening || rng.chance(Math.min(1, critChance(/** @type {any} */ (actor), target.level, balance) + critBonus));
+    const critFactor = critical ? (tuning.critMultiplier + (actor.critPower ?? 0)) * (feat?.critDamage ? 1 + feat.critDamage : 1) : 1;
     // A blow of several elements (Promień Żywiołów) is split between them
     // evenly, each against its resistance and weakness. Mur tarcz hardens
     // the armour of the target's whole side.

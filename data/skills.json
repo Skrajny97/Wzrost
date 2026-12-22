@@ -183,7 +183,7 @@
     "kind": "heal",
     "mana": 14,
     "once": true,
-    "params": { "heal": [0.3, 0.4], "wisdomPerHp": 10 }
+    "params": { "heal": [0.204, 0.272], "wisdomPerHp": 10 }
   },
   {
     "id": "exorcism",

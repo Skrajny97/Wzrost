@@ -132,6 +132,8 @@ export function rivalStats(fight) {
   const armorFrom = [
     `${t('ekwipunek')} ${formatNumber(armor.equipment)}`,
     `${statName('endurance')} ${formatNumber(armor.endurance)}`,
+    // Since 22.12.2026 Wola gives some too; a fight kept from before has none.
+    armor.will > 0 && `${statName('will')} ${formatNumber(armor.will)}`,
     armor.trait && `${armor.trait.name} ${share(armor.trait.share)}`,
     armor.core > 0 && `${t('Rdzeń')} ${share(armor.core)}`,
   ];

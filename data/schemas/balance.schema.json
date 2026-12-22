@@ -116,6 +116,16 @@
           "type": "number",
           "minimum": 0
         },
+        "critCurve": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cap", "slow"],
+          "properties": {
+            "cap": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "slow": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "description": "Szansa na krytyk postaci, towarzysza i echa (critChance w src/engine/formulas.js), od poziomów z balance.statRule: cap × R / (R + slow × K), żeby każdy punkt Percepcji coś dawał także ponad critCap. Stwory i początek gry idą po critCap."
+        },
         "critMultiplier": {
           "type": "number",
           "minimum": 0
@@ -265,6 +275,23 @@
         }
       },
       "description": "HP i mana postaci: podstawa i przyrost z Witalności i Mądrości. Przyrost za poziom klasy podaje każda klasa (perClassLevel w classes.json)."
+    },
+    "statRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pointsPerLevel", "fromLevel", "fullLevel", "others", "levelHpDouble", "hp", "armor", "magicResist"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "pointsPerLevel": { "type": "integer", "minimum": 1, "description": "Punkty do rozdania za poziom postaci, tyle samo dla każdego." },
+        "fromLevel": { "type": "integer", "minimum": 0 },
+        "fullLevel": { "type": "integer", "minimum": 1 },
+        "others": { "type": "number", "minimum": 0, "maximum": 1, "description": "Za jaką część punktu działa punkt statystyki, którą klasa nie żyje." },
+        "levelHpDouble": { "type": "integer", "minimum": 1, "description": "Poziom, na którym jeden poziom daje dwa razy tyle HP co na początku (levelHp klasy)." },
+        "hp": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+        "armor": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+        "magicResist": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
+      },
+      "description": "Co dają statystyki postaci (statRule w src/engine/formulas.js; DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). hp, armor i magicResist: ile daje punkt każdej statystyki. Do poziomu fromLevel jak dawniej (character.hpPerVitality, combat.armorPerEndurance, combat.magicResistPerStat), na fullLevel w całości."
     },
     "skills": {
       "type": "object",
