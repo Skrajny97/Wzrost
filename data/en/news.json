@@ -2652,6 +2652,10 @@
     "0.8.45": {
       "title": "Version 0.8.45",
       "body": "- The new Expedition Gate! From Monday to Saturday a different boss stands there each day, and once your guild has defeated all six, Nemesis comes on Sunday. A boss you have not beaten waits for you beside the next one. Chests already won stay.\n- 42 new skill icons. Summoning a bear finally shows a bear, not a mirror.\n- New “Reduced animations” in Settings: no falling snow, and no sparks or trails of others in your party. When the game slows down on your device, it will suggest them itself.\n- “Report a bug” now also says how smoothly the game ran. You see it before you send it."
+    },
+    "0.8.46": {
+      "title": "Version 0.8.46",
+      "body": "- Explorations now fit on one screen: the place, an exploration under way, a land and the report. The squares under the picture open the rest, such as Options, Loot or the Bestiary.\n- From level 201 on, the land moves behind your walking characters. Until now there was only black.\n- Once the narrator introduces the Quick Hunt, he takes you straight to where you find it.\n- Expedition Gate: the boss's bar shows its HP in numbers, and after an attack you see the blow and the bar drop. “Attacks” shows how much damage each person dealt.\n- Before you put on an item that is not bound to your account, the game asks if you are sure."
     }
   }
 }
