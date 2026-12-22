@@ -1351,7 +1351,8 @@ export async function collectParcels(context) {
   // The scrolls to their own number columns (1061).
   const scrolls = scrollAdds(adds.scroll);
   const others = foreign(traded);
-  const list = taken.map(() => '?').join(', ');
+  // One bound list however many wait: D1 takes a hundred values a query.
+  const ids = JSON.stringify(taken);
   // A parcel of an offer sold by the piece grows with each sale
   // (joinParcel): all of them must still hold what was read, or the gold of a
   // sale at this very moment would go with its parcel.
@@ -1359,9 +1360,9 @@ export async function collectParcels(context) {
   await atomically(db, [
     assertion(
       db,
-      `(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT COUNT(*) FROM market_parcels WHERE character_id = ? AND id IN (${list})) = ?
-       AND (SELECT SUM(count) + SUM(price) FROM market_parcels WHERE character_id = ? AND id IN (${list})) = ?`,
-      [row.id, row.version, row.id, ...taken, taken.length, row.id, ...taken, read.reduce((sum, parcel) => sum + parcel.count + parcel.price, 0)],
+      `(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT COUNT(*) FROM market_parcels WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))) = ?
+       AND (SELECT SUM(count) + SUM(price) FROM market_parcels WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))) = ?`,
+      [row.id, row.version, row.id, ids, taken.length, row.id, ids, read.reduce((sum, parcel) => sum + parcel.count + parcel.price, 0)],
     ),
     db
       .prepare(
@@ -1383,7 +1384,7 @@ export async function collectParcels(context) {
       ),
     ...items.map((item) => db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(row.id, JSON.stringify(item), now)),
     ...cards,
-    db.prepare(`DELETE FROM market_parcels WHERE character_id = ? AND id IN (${list})`).bind(row.id, ...taken),
+    db.prepare(`DELETE FROM market_parcels WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))`).bind(row.id, ids),
   ]);
   return respond(db, session, now, { collected: { count: taken.length, left: parcels.length - taken.length, gold } }, askedView(body?.view));
 }
