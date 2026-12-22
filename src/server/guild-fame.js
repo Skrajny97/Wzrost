@@ -20,7 +20,7 @@
 // best guild of the week before (the most Sława, if any; of two with as
 // much, the older) has its tag in gold the whole week (380 C).
 
-import { countedForm, questPeriod } from '../engine/index.js';
+import { GATE_STAGE, countedForm, gateStages, questPeriod } from '../engine/index.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
 import { guildBoardOn, guildLeagueOn, guildWarsOn } from './features.js';
@@ -77,7 +77,7 @@ function weekFame(week) {
       LEFT JOIN (SELECT guild_id, SUM(MIN(n, ?)) * ? AS points
                  FROM (SELECT guild_id, COUNT(*) AS n FROM guild_offers WHERE state = 'taken' AND closed_at >= ? AND closed_at < ? GROUP BY guild_id, COALESCE(taker_id, -id))
                  GROUP BY guild_id) x ON x.guild_id = g.id
-      LEFT JOIN (SELECT e.guild_id, SUM(CASE WHEN s.stage < ? THEN ? WHEN e.gate = 1 THEN ? ELSE ? END) AS points
+      LEFT JOIN (SELECT e.guild_id, SUM(CASE s.stage WHEN ? THEN ? WHEN ? THEN ? ELSE ? END) AS points
                  FROM guild_expedition_guardians s JOIN guild_expeditions e ON e.id = s.expedition_id
                  WHERE e.week = ? AND s.fallen_at IS NOT NULL GROUP BY e.guild_id) w ON w.guild_id = g.id
       LEFT JOIN (SELECT guild_id, fame AS points FROM guild_league_places WHERE week = ?) v ON v.guild_id = g.id
@@ -102,9 +102,10 @@ function weekFame(week) {
       week.startsAt,
       week.endsAt,
       content().guilds.expedition.guardians.length,
-      expedition.perGuardian,
-      expedition.bossOfWeek,
       expedition.last,
+      GATE_STAGE + gateStages(content()),
+      expedition.bossOfWeek,
+      expedition.perGuardian,
       week.key,
       week.key,
       content().guilds.lands.fame,

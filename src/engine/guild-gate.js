@@ -36,7 +36,7 @@ import { createRng, shuffled } from './rng.js';
 /** @typedef {{ monsterId: string, areaId: string }} GateBoss */
 /** @typedef {{ fromLevel: number, rarities: Record<string, number> }} RarityStep Weights of the rarities from a level on. */
 /** @typedef {{ attacks: number, gold: { base: number, perLevel: number }, pieces?: number, fine?: number, itemChance: number, goods?: number, goodsChance?: number }} GateTuning A boss of data/guilds.json `gate.days`, or `gate.week`. */
-/** @typedef {'ahead' | 'today' | 'late' | 'fallen' | 'lost' | 'shut'} GateState */
+/** @typedef {'out' | 'ahead' | 'today' | 'late' | 'fallen' | 'lost' | 'shut'} GateState */
 /** @typedef {{ character: Record<string, any>, equipped: Record<string, any>[], name: string }} Fighter */
 
 /**
@@ -61,6 +61,10 @@ export const gateWeekly = (stage, content) => stage === gateStages(content);
  * @returns {GateTuning}
  */
 export const gateTuning = (stage, content) => rules(content).days[stage - 1] ?? rules(content).week;
+
+// The stage a boss is written down under beside the route's guardians (1 to
+// 7) of the same week: 11 to 17.
+export const GATE_STAGE = 10;
 
 // The bosses of a week (`seed`, the server's "<guild>:<week>"): the days'
 // different elites, then a champion, each in one of its places (whose land's
@@ -171,25 +175,29 @@ export function gateMaxHp({ stage, level, strengths }, content) {
 // "today", "late" (missed, still to beat), "lost" (missed for good, where a
 // missed boss closes the way) and "fallen"; the boss of the week "today"
 // once its day has come and all the others fell, and "shut" when they did
-// not and no longer can.
+// not and no longer can. In the week the bosses first come to the game
+// (`starts`, the day they come on) the days before are "out": neither
+// missed nor beaten, and nothing waits for them; on a Sunday that is the
+// whole week, the boss of the week too.
 /**
- * @param {{ day: number, fallen: Iterable<number> }} week
+ * @param {{ day: number, fallen: Iterable<number>, starts?: number }} week
  * @param {Content} content
  * @returns {GateState[]}
  */
-export function gateStates({ day, fallen }, content) {
+export function gateStates({ day, fallen, starts = 0 }, content) {
   const down = new Set(fallen);
   const { days, missedWaits } = rules(content);
   /** @type {GateState[]} */
   const states = days.map((_, index) => {
+    if (index < starts) return 'out';
     if (down.has(index + 1)) return 'fallen';
     if (index > day) return 'ahead';
     if (index === day) return 'today';
     return missedWaits ? 'late' : 'lost';
   });
-  const all = states.every((state) => state === 'fallen');
+  const all = states.every((state) => state === 'fallen' || state === 'out');
   const last = days.length + 1;
-  states.push(down.has(last) ? 'fallen' : states.includes('lost') ? 'shut' : day >= days.length && all ? 'today' : 'ahead');
+  states.push(starts >= days.length ? 'out' : down.has(last) ? 'fallen' : states.includes('lost') ? 'shut' : day >= days.length && all ? 'today' : 'ahead');
   return states;
 }
 

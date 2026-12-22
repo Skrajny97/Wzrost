@@ -26,12 +26,13 @@
 // guild-chronicle.js).
 //
 // Where GUILD_GATE is on, a week is one of the Brama Wypraw's bosses instead
-// (guild-gate.js), under the same tab and routes: a guild whose route of
-// that week came before it was turned on walks it to the week's end
-// (weekOf), the minutes go only onto such routes, and a character opens the
-// chests of both kinds.
+// (guild-gate.js), under the same tab and routes: a route under way as it is
+// turned on ends at once (weekOf; the author, 22.12.2026), no minutes go
+// onto any more, and a character opens the chests of both kinds, those of
+// the guardians that had fallen as long as they would have waited.
 
 import {
+  GATE_STAGE,
   countedForm,
   expeditionChest,
   expeditionGuardian,
@@ -48,7 +49,6 @@ import {
   materialView,
   questPeriod,
   rewardGoodsText,
-  strikePower,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
@@ -94,18 +94,17 @@ function weeksAround(now) {
 // guild. A Drużyna's trip counts for the one who set out, as it claims its
 // report.
 export function expeditionMinutes(db, characterId, minutes, now) {
-  if (!(minutes > 0)) return [];
+  // Nor where the Brama has its bosses (guild-gate.js).
+  if (!(minutes > 0) || guildGateOn()) return [];
   const { key: week } = questPeriod('weekly', now, content());
-  // In a week of bosses (guild-gate.js) only a route that came before it.
-  const route = guildGateOn() ? ' AND EXISTS (SELECT 1 FROM guild_expeditions e WHERE e.guild_id = m.guild_id AND e.week = ? AND e.gate = 0)' : '';
   return [
     db
       .prepare(
         `INSERT INTO guild_expedition_minutes (guild_id, week, character_id, minutes, updated_at)
-         SELECT m.guild_id, ?, ?, ?, ? FROM guild_members m JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ?${route}
+         SELECT m.guild_id, ?, ?, ?, ? FROM guild_members m JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ?
          ON CONFLICT (guild_id, week, character_id) DO UPDATE SET minutes = minutes + excluded.minutes, updated_at = excluded.updated_at`,
       )
-      .bind(week, characterId, Math.round(minutes), now, characterId, ...(route ? [week] : [])),
+      .bind(week, characterId, Math.round(minutes), now, characterId),
   ];
 }
 
@@ -124,14 +123,15 @@ const clearedBefore = (db, week) => [
 
 // The guild's week: `found`, its row if it came, and `gate`, that row as a
 // week of the Brama's bosses (guild-gate.js), made now where GUILD_GATE is
-// on and the week has none; null for a route of minutes.
+// on and it is not one yet, also of a route of minutes under way; null for
+// a route.
 async function weekOf(db, guild, now) {
   const weeks = weeksAround(now);
   const found = await routeRow(db, guild.id, weeks.current.key).first();
-  if (found || !guildGateOn()) return { found, gate: found?.gate === 1 ? found : null };
-  await makeGateWeek(db, guild.id, weeks, now, clearedBefore(db, weeks.previous.key));
+  if (found?.gate_at || !guildGateOn()) return { found, gate: found?.gate_at ? found : null };
+  await makeGateWeek(db, guild.id, weeks, now, { found, old: clearedBefore(db, weeks.previous.key) });
   const made = await routeRow(db, guild.id, weeks.current.key).first();
-  return { found: made, gate: made?.gate === 1 ? made : null };
+  return { found: made, gate: made?.gate_at ? made : null };
 }
 
 // The guild's route of the week: the one kept, or one made now from the
@@ -242,7 +242,7 @@ export const CHESTS_SQL = `SELECT g.id, g.stage, g.monster_id, g.area_id, g.leve
   FROM guild_expedition_minutes m
   JOIN guild_expeditions e ON e.guild_id = m.guild_id AND e.week = m.week
   JOIN guild_expedition_guardians g ON g.expedition_id = e.id
-  WHERE m.character_id = ? AND m.week IN (?, ?) AND m.minutes > 0 AND m.updated_at >= ? AND e.gate = 0 AND g.hp <= 0
+  WHERE m.character_id = ? AND m.week IN (?, ?) AND m.minutes > 0 AND m.updated_at >= ? AND g.stage < ${GATE_STAGE} AND g.hp <= 0
     AND NOT EXISTS (SELECT 1 FROM guild_expedition_chests x WHERE x.character_id = ? AND x.week = e.week AND x.stage = g.stage AND x.claimed_at >= ?)
   ORDER BY e.week, g.stage, g.id`;
 
@@ -307,7 +307,7 @@ const chestView = (chest) => ({
   name: monsterName(chest.guardian.monsterId),
   item: chest.item,
   until: chest.until,
-  ...(chest.gate && { gate: true, title: chest.title, weekly: chest.weekly, full: chest.full }),
+  ...(chest.gate && { gate: true, boss: chest.boss, title: chest.title, weekly: chest.weekly, full: chest.full }),
 });
 
 // The Wyprawa for the tab: outside a guild only the chests it may still
@@ -410,14 +410,7 @@ async function gatePage(db, row, guild, view, now) {
     undercutsOn(db, standing.map((boss) => target(boss.stage)), row),
     gateContribution(db, { row, guild, week: view.gate.week }),
   ]);
-  // How much harder a Cios hits each of them now, for its button: the class
-  // of the day, the rally on and a podcięcie waiting (strikePower).
-  const boosts = { classDay: strike.classDay.own, rally: strike.rally.current?.state === 'on' };
-  const bosses = view.gate.bosses.map((boss) => {
-    if (!boss.standing) return boss;
-    const waiting = undercuts.get(target(boss.stage));
-    return { ...boss, undercuts: waiting, power: strikePower({ ...boosts, bonus: Boolean(waiting.bonus) }, content()) };
-  });
+  const bosses = view.gate.bosses.map((boss) => (boss.standing ? { ...boss, undercuts: undercuts.get(target(boss.stage)) } : boss));
   return { ...view, gate: { ...view.gate, bosses }, contribution, strike };
 }
 
@@ -562,7 +555,7 @@ export async function claimGuildExpeditionChest(context) {
     wornSlots: equippedItems(player).map((worn) => worn.slot),
   };
   const { gold, materials, item, goods: supplies } = chest.gate
-    ? gateChest({ ...opener, full: chest.full, boss: chest.guardian, seed: `${row.id}:gate:${week}:${stage}` }, content())
+    ? gateChest({ ...opener, stage: chest.boss, full: chest.full, boss: chest.guardian, seed: `${row.id}:gate:${week}:${stage}` }, content())
     : expeditionChest({ ...opener, guardian: chest.guardian, seed: `${row.id}:expedition:${week}:${stage}` }, content());
   if ((chest.item || item) && bagPlaces(player) >= bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);

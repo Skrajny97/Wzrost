@@ -2588,30 +2588,15 @@
             "dayOn",
             "stop",
             "states",
-            "bossDay",
-            "bossLate",
             "midnight",
             "comes",
             "comesNemesis",
             "comesLast",
             "gone",
             "shut",
-            "beaten",
-            "beatenNemesis",
-            "lastBlow",
-            "next",
-            "win",
-            "winGold",
             "winPieces",
             "pieceForms",
             "fineForms",
-            "winItem",
-            "winItemChance",
-            "winGoods",
-            "attacksLeft",
-            "newAttacks",
-            "power",
-            "powerSaid",
             "attackDone",
             "fell",
             "fellLast",
@@ -2619,10 +2604,7 @@
             "bulkTitle",
             "bulkTotal",
             "log",
-            "toolMany",
-            "manyTitle",
             "toolRally",
-            "rallyOn",
             "toolAttacks",
             "toolRules",
             "toolChests",
@@ -2634,14 +2616,28 @@
             "chestUntil",
             "claim",
             "openChest",
-            "openedTitle",
             "opened",
             "contribution",
             "contributionRow",
             "noHits",
             "notInBag",
             "noGuild",
-            "errors"
+            "errors",
+            "late",
+            "fallenLine",
+            "fallenNemesis",
+            "chestLine",
+            "out",
+            "startTitle",
+            "startLine",
+            "fight",
+            "prizeLine",
+            "winGold",
+            "winItem",
+            "winItemChance",
+            "winGoods",
+            "newAttacks",
+            "openedTitle"
           ],
           "properties": {
             "title": {
@@ -2732,7 +2728,8 @@
                 "ahead",
                 "lost",
                 "shut",
-                "chest"
+                "chest",
+                "out"
               ],
               "properties": {
                 "fallen": {
@@ -2762,16 +2759,12 @@
                 "chest": {
                   "type": "string",
                   "minLength": 1
+                },
+                "out": {
+                  "type": "string",
+                  "minLength": 1
                 }
               }
-            },
-            "bossDay": {
-              "type": "string",
-              "minLength": 1
-            },
-            "bossLate": {
-              "type": "string",
-              "minLength": 1
             },
             "midnight": {
               "type": "string",
@@ -2797,30 +2790,6 @@
               "type": "string",
               "minLength": 1
             },
-            "beaten": {
-              "type": "string",
-              "minLength": 1
-            },
-            "beatenNemesis": {
-              "type": "string",
-              "minLength": 1
-            },
-            "lastBlow": {
-              "type": "string",
-              "minLength": 1
-            },
-            "next": {
-              "type": "string",
-              "minLength": 1
-            },
-            "win": {
-              "type": "string",
-              "minLength": 1
-            },
-            "winGold": {
-              "type": "string",
-              "minLength": 1
-            },
             "winPieces": {
               "type": "string",
               "minLength": 1
@@ -2840,34 +2809,6 @@
                 "type": "string",
                 "minLength": 1
               }
-            },
-            "winItem": {
-              "type": "string",
-              "minLength": 1
-            },
-            "winItemChance": {
-              "type": "string",
-              "minLength": 1
-            },
-            "winGoods": {
-              "type": "string",
-              "minLength": 1
-            },
-            "attacksLeft": {
-              "type": "string",
-              "minLength": 1
-            },
-            "newAttacks": {
-              "type": "string",
-              "minLength": 1
-            },
-            "power": {
-              "type": "string",
-              "minLength": 1
-            },
-            "powerSaid": {
-              "type": "string",
-              "minLength": 1
             },
             "attackDone": {
               "type": "string",
@@ -2897,19 +2838,7 @@
               "type": "string",
               "minLength": 1
             },
-            "toolMany": {
-              "type": "string",
-              "minLength": 1
-            },
-            "manyTitle": {
-              "type": "string",
-              "minLength": 1
-            },
             "toolRally": {
-              "type": "string",
-              "minLength": 1
-            },
-            "rallyOn": {
               "type": "string",
               "minLength": 1
             },
@@ -2954,10 +2883,6 @@
               "minLength": 1
             },
             "openChest": {
-              "type": "string",
-              "minLength": 1
-            },
-            "openedTitle": {
               "type": "string",
               "minLength": 1
             },
@@ -3007,6 +2932,66 @@
                   "minLength": 1
                 }
               }
+            },
+            "late": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fallenLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fallenNemesis": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chestLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "out": {
+              "type": "string",
+              "minLength": 1
+            },
+            "startTitle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "startLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fight": {
+              "type": "string",
+              "minLength": 1
+            },
+            "prizeLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "winGold": {
+              "type": "string",
+              "minLength": 1
+            },
+            "winItem": {
+              "type": "string",
+              "minLength": 1
+            },
+            "winItemChance": {
+              "type": "string",
+              "minLength": 1
+            },
+            "winGoods": {
+              "type": "string",
+              "minLength": 1
+            },
+            "newAttacks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "openedTitle": {
+              "type": "string",
+              "minLength": 1
             }
           }
         }

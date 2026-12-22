@@ -1,35 +1,32 @@
 // The Brama Wypraw's week of bosses (src/server/guild-gate.js; DECISIONS.md,
 // "Brama Wypraw: tydzień bossów"), in place of the Wyprawa Gildii's route on
 // the same tab (guild-expedition.js) where the answer has a `gate`. One
-// screen of tiles without scrolling, as the Walka's or the Salon Gier's
-// squares (the author, 22.12.2026: „powinna być bardziej skondensowane
-// wszystko, dążymy do kafelkowości jak wszędzie a nie scrollowania”):
-//   - the week: a square a day with its boss in its land and the Nemezis,
-//     twice as large; its frame and mark say at once whether the boss was
-//     beaten, stands, is overdue or has not come, and a gift that its chest
-//     waits, which a tap on the square opens;
-//   - the boss of the square tapped (else the one standing the longest):
-//     its picture, bar and midnight, what its chest may hold as icons with
-//     numbers (their words in a tap), the attacks left, "Cios" and
-//     "Podcięcie";
-//   - small tiles that open sheets: all the attacks at once, the Róg
-//     zbiórki, who attacked this week, the rules, and last week's chests
-//     while any waits.
+// painted scene, as the Komora Czasu (hermit.js): the Brama at dusk with a
+// niche for each day's boss and the gateway for the Nemezis (SPRITES.gate).
+// A boss that stands is in its niche, one still to come a shadow, a beaten
+// one's niche empty with a small mark, or with its chest until it is
+// opened. The place picked is the one the torches light; nothing else on
+// the page asks for the eye. Under the scene the boss's name, its bar, one
+// line and one button: "Walcz", which opens the sheet with the reward,
+// "Cios" and "Podcięcie" as at the Bestia (guild-strike.js), or "Otwórz
+// skrzynię". The Róg zbiórki, who attacked this week, the rules and the
+// chests of before are quiet words that open sheets.
+//
 // The words come with the answer (data/guilds.json, gate.texts).
 // mountGuildGate(container, first) shows the answer `first` and gives
 // { unmount() }.
 
 import { createArena } from './arena.js';
-import { beastStrikeArt, beastUndercutArt, encyclopediaArt, goldArt, herbSprite, heroArt, itemSprite, landArt, materialSprite, monsterSprite, rallyHornArt } from './art.js';
+import { gateArt, gateChestSprite, goldArt, monsterSprite, SPRITES } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
-import { dateTimeFormat, formatMinutes, formatNumber } from './format.js';
+import { formatMinutes, formatNumber } from './format.js';
 import { bar, chestLoot, lastDay } from './guild-loot.js';
-import { rallyCard, rallyTurn } from './guild-strike.js';
+import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
 import { language } from './i18n.js';
 import { call, serverNow } from './state.js';
-import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { howItWorks, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
@@ -43,19 +40,9 @@ const percent = (part) => {
 // What is left of a bar, up to the next whole per cent.
 const leftPercent = (boss) => Math.ceil((boss.hp / boss.maxHp) * 100);
 
-// A boss's land behind it.
-const scene = (boss) => ({ '--scene': landArt(boss.land) ? `url("${landArt(boss.land)}")` : 'none' });
-
-const PRIZE_ART = {
-  gold: () => goldArt(24),
-  pieces: (boss) => materialSprite(boss.weekly ? 'material:legendary' : 'material:unique') ?? icon('hammer', { size: 24 }),
-  item: () => itemSprite({ base: 'sword' }) ?? icon('sword', { size: 24 }),
-  goods: () => herbSprite('comfrey') ?? icon('leaf', { size: 24 }),
-};
-
 export function mountGuildGate(container, first) {
   let view = null;
-  // The stage picked in the week, while one is.
+  // The boss picked in the scene, while one is.
   let picked = null;
   let gone = false;
   let turn = null;
@@ -76,11 +63,20 @@ export function mountGuildGate(container, first) {
       .then(show)
       .catch(() => {});
 
-  // The boss on the card: the one picked, else the one standing the
-  // longest, else today's, fallen, else the next to come.
+  // The boss under the scene: the one picked, else the one standing the
+  // longest, else one whose chest waits, else today's, else the next to
+  // come. None on the Sunday the Brama opens.
   function shown() {
     const { bosses, day } = view.gate;
-    return bosses.find((boss) => boss.stage === picked) ?? bosses.find((boss) => boss.standing) ?? bosses.find((boss) => boss.stage === day + 1 && boss.state === 'fallen') ?? bosses.find((boss) => boss.state === 'ahead') ?? bosses.at(-1);
+    if (bosses.every((boss) => boss.state === 'out')) return null;
+    return (
+      bosses.find((boss) => boss.stage === picked) ??
+      bosses.find((boss) => boss.standing) ??
+      bosses.findLast((boss) => chestOf(boss)) ??
+      bosses.find((boss) => boss.stage === day + 1 && boss.state === 'fallen') ??
+      bosses.find((boss) => boss.state === 'ahead') ??
+      bosses.at(-1)
+    );
   }
 
   const dayOf = (boss) => (boss.weekly ? view.texts.nemesis : view.texts.dayNames[boss.stage - 1]);
@@ -92,7 +88,7 @@ export function mountGuildGate(container, first) {
       .filter(Boolean)
       .join(' ');
 
-  // The answer of the last of a tap's attacks: the card stays on its boss.
+  // The answer of the last of a tap's attacks: the scene stays on its boss.
   function attacked(answer, stage) {
     checkGuildTodo({ now: true });
     picked = stage;
@@ -147,24 +143,17 @@ export function mountGuildGate(container, first) {
     });
   }
 
-  // "Cios" and "Podcięcie" side by side, each with its icon; how much
-  // harder a Cios hits now beside its name.
-  function strikes(boss, onAttack) {
-    const words = view.strike.texts.undercut;
-    const more = Math.round(((boss.power ?? 1) - 1) * 100);
-    const button = (kind, art, label, className, extra = null) =>
-      h(
-        'button',
-        { type: 'button', class: `button gate-strike ${className}`, 'data-strike': kind, disabled: view.attacks.left === 0, onClick: (event) => withButton(event.currentTarget, () => onAttack(kind)) },
-        art,
-        h('span', { text: label }),
-        extra,
-      );
-    return h(
-      'div',
-      { class: 'gate-strikes' },
-      button('strike', beastStrikeArt(24), words.strike, 'button--system', more > 0 && h('span', { class: 'gate-strike-power', 'aria-label': filled(view.texts.powerSaid, { percent: more }), text: filled(view.texts.power, { percent: more }) })),
-      button('undercut', beastUndercutArt(24), words.undercut, 'guild-strike-button--undercut'),
+  // "Walcz": what the chest may hold, the bonuses there are, and the two
+  // attacks as at the Bestia.
+  function fightSheet(boss) {
+    const { attacks, strike } = view;
+    const own = { ...strike, undercuts: boss.undercuts };
+    openSheet(
+      h('h2', { class: 'sheet-title', text: boss.name }),
+      h('p', { class: 'sheet-text', text: boss.prize }),
+      classDayPart(own),
+      own.undercuts.waiting.length > 0 && undercutsPart(own),
+      attackChoice(own, { disabled: attacks.left === 0, onAttack: (kind) => attack(boss.stage, kind), bulk: { left: attacks.left, onAttack: (kind) => attackMany(boss.stage, kind) } }),
     );
   }
 
@@ -175,28 +164,24 @@ export function mountGuildGate(container, first) {
     const answer = await call('POST', '/api/guild/expedition/claim', { week: chest.week, stage: chest.stage });
     checkGuildTodo({ now: true });
     const { chest: held, character } = answer;
-    if (chest.week === view.gate.week) picked = chest.stage;
+    if (chest.gate && chest.week === view.gate.week) picked = chest.boss;
     show(answer);
     const { texts } = answer;
     const item = held.item && character.bag.find((one) => one.id === held.item.id);
     openSheet(
       h('h2', { class: 'sheet-title', text: texts.openedTitle }),
-      h(
-        'div',
-        { class: `gate-opened${held.weekly ? ' gate-opened--nemesis' : ''}`, role: 'status' },
-        chest.title && h('p', { class: 'gate-opened-title', text: chest.title }),
-        chest.full === false && h('p', { class: 'muted', text: texts.chestHalf }),
-        h('p', { class: 'gate-opened-gold' }, goldArt(24), filled(texts.winGold, { gold: formatNumber(held.gold) })),
-        item && h('p', { class: 'gate-opened-item', vars: { '--rarity': item.color }, text: item.name }),
-        chestLoot({ ...held, item }, texts.notInBag),
-      ),
+      h('p', { class: 'sheet-text', text: [chest.title ?? chest.name, chest.full === false && texts.chestHalf].filter(Boolean).join('. ') }),
+      h('p', { class: 'gate-gold' }, goldArt(24), filled(texts.winGold, { gold: formatNumber(held.gold) })),
+      item && h('p', { class: 'gate-item', vars: { '--rarity': item.color }, text: item.name }),
+      chestLoot({ ...held, item }, texts.notInBag),
     );
   }
 
-  const chestOf = (boss) => view.chests.find((chest) => chest.week === view.gate.week && chest.stage === boss.stage);
+  const chestOf = (boss) => view.chests.find((chest) => chest.gate && chest.week === view.gate.week && chest.boss === boss.stage);
 
-  // The chests of the week before, which have no square of this one.
-  const pastChests = () => view.chests.filter((chest) => chest.week !== view.gate.week);
+  // The chests of the week before, and of the route before the bosses came,
+  // which have no niche of this week.
+  const pastChests = () => view.chests.filter((chest) => !chest.gate || chest.week !== view.gate.week);
 
   function chestsSheet() {
     const { texts } = view;
@@ -223,178 +208,121 @@ export function mountGuildGate(container, first) {
     );
   }
 
-  // --- The week ---------------------------------------------------------------
+  // --- The scene ----------------------------------------------------------
 
-  function tile(boss, index) {
-    const { texts } = view;
-    const chest = chestOf(boss);
-    const mark = chest
-      ? h('span', { class: 'gate-tile-mark gate-tile-mark--chest', 'aria-hidden': 'true' }, icon('gift', { size: 16 }))
-      : boss.state === 'fallen'
-        ? h('span', { class: 'gate-tile-mark', 'aria-hidden': 'true' }, icon('check', { size: 14 }))
-        : boss.state === 'late'
-          ? h('span', { class: 'gate-tile-mark gate-tile-mark--late', 'aria-hidden': 'true', text: '!' })
-          : (boss.state === 'ahead' || boss.state === 'shut' || boss.state === 'lost') && h('span', { class: 'gate-tile-mark gate-tile-mark--closed', 'aria-hidden': 'true' }, boss.state === 'ahead' ? icon('lock', { size: 12 }) : icon('close', { size: 12 }));
+  // The Brama at dusk and, over it, the same scene in the torches' light,
+  // seen only round the place picked (`--x`, `--y` in the picture's
+  // pixels, `--light` how far it reaches).
+  function scenePart() {
+    const { gate, texts } = view;
+    const on = shown();
+    const { niches, gateway } = SPRITES.gate;
+    const placeOf = (boss) => (boss.weekly ? gateway : niches[boss.stage - 1]);
+    const [x, y, , height] = on ? placeOf(on) : gateway;
+    const light = on ? { '--x': x, '--y': y - height / 2, '--light': on.weekly ? 58 : 27 } : { '--x': 84, '--y': 60, '--light': 0 };
     return h(
-      'li',
-      { class: `gate-day${boss.weekly ? ' gate-day--nemesis' : ''}` },
+      'div',
+      { class: 'gate-scene', vars: { '--dusk': `url("${gateArt('dusk')}")`, '--lit': `url("${gateArt('scene')}")`, ...Object.fromEntries(Object.entries(light).map(([name, value]) => [name, String(value)])) }, 'data-guide': 'guild-gate-week' },
       h(
-        'button',
-        {
-          type: 'button',
-          class: `gate-tile gate-tile--${boss.state}${chest ? ' gate-tile--chest' : ''}`,
-          vars: scene(boss),
-          'aria-pressed': String(boss.stage === shown().stage),
-          'aria-label': filled(texts.stop, { day: dayOf(boss), name: boss.name, state: chest ? texts.states.chest : texts.states[boss.state] }),
-          onClick: (event) => {
-            picked = boss.stage;
-            if (chest) withButton(event.currentTarget, () => claim(chest));
-            else render();
-          },
-        },
-        h('span', { class: 'gate-tile-art', 'aria-hidden': 'true' }, monsterSprite(boss.monsterId)),
-        boss.standing && h('span', { class: 'gate-tile-hp', 'aria-hidden': 'true', vars: { '--left': `${leftPercent(boss)}%` } }),
-        h('span', { class: 'gate-tile-name', 'aria-hidden': 'true', text: boss.weekly ? texts.nemesis : texts.dayShort[index] }),
-        mark,
+        'ol',
+        { class: 'gate-niches', 'aria-label': texts.week },
+        gate.bosses.map((boss) => {
+          const [left, bottom, width, tall] = placeOf(boss);
+          const chest = chestOf(boss);
+          const seen = boss.standing || boss.state === 'ahead' || boss.state === 'shut';
+          return h(
+            'li',
+            { class: `gate-niche gate-niche--${boss.state}${boss.weekly ? ' gate-niche--nemesis' : ''}`, vars: { '--left': String(left), '--bottom': String(bottom), '--wide': String(width), '--tall': String(tall) } },
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'gate-place',
+                'aria-pressed': String(boss.stage === on?.stage),
+                'aria-label': filled(texts.stop, { day: dayOf(boss), name: boss.name, state: chest ? texts.states.chest : texts.states[boss.state] }),
+                onClick: () => {
+                  picked = boss.stage;
+                  render();
+                },
+              },
+              chest ? gateChestSprite() : seen ? monsterSprite(boss.monsterId) : boss.state === 'fallen' && icon('check', { size: 20 }),
+            ),
+            h('span', { class: 'gate-day', 'aria-hidden': 'true', text: boss.weekly ? texts.nemesis : texts.dayShort[boss.stage - 1] }),
+          );
+        }),
       ),
     );
   }
 
-  const weekPart = () => h('ol', { class: 'gate-week', 'aria-label': view.texts.week, 'data-guide': 'guild-gate-week' }, view.gate.bosses.map(tile));
+  // --- Under the scene ------------------------------------------------------
 
-  // --- The boss ----------------------------------------------------------------
-
-  // "Do północy 5 h 12 min", on its own while the tab stays; at midnight the
-  // tab asks for the day anew.
-  function midnightPart() {
-    const { gate, texts } = view;
-    const words = () => filled(texts.midnight, { time: formatMinutes(Math.max(1, Math.ceil((gate.midnight - serverNow()) / 60000))) });
-    const text = h('span', { text: words() });
+  // "Do północy 5 h 12 min · 3 ataki", on its own while the tab stays; at
+  // midnight the tab asks for the day anew.
+  function standingLine(boss) {
+    const { gate, attacks, texts } = view;
+    const left = attacks.left > 0 ? `${attacks.left} ${countedAttacks(attacks.left)}` : texts.newAttacks;
+    const words = () => [boss.state === 'late' && texts.late, filled(texts.midnight, { time: formatMinutes(Math.max(1, Math.ceil((gate.midnight - serverNow()) / 60000))) }), left].filter(Boolean).join(' · ');
+    const line = h('p', { class: 'gate-line', text: words() });
     clock = setInterval(() => {
       if (serverNow() >= gate.midnight) {
         clearInterval(clock);
         picked = null;
         refresh();
-      } else text.textContent = words();
+      } else line.textContent = words();
     }, 15000);
-    return h('p', { class: 'gate-line' }, icon('hourglass', { size: 14 }), text);
+    return line;
   }
+  // "3 ataki" with its noun, as the page's language counts.
+  const countedAttacks = (count) => {
+    const [one, few, many] = view.texts.attackForms;
+    if (count === 1) return one;
+    return count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20) ? few : many;
+  };
 
-  // When a boss that is not there comes, or why it does not.
-  function waitText(boss) {
+  // The one line of a boss that does not stand: what waits, who felled it,
+  // when it comes, or why it does not.
+  function lineText(boss, chest) {
     const { texts, gate } = view;
+    if (chest) return texts.chestLine;
+    if (boss.state === 'fallen') return filled(boss.weekly ? texts.fallenNemesis : texts.fallenLine, { name: boss.fallenBy ?? '…' });
+    if (boss.state === 'out') return filled(texts.out, { day: texts.dayOn[gate.starts] });
     if (boss.state === 'lost') return texts.gone;
     if (boss.state === 'shut') return texts.shut;
     if (boss.weekly) return gate.day === 6 ? texts.comesLast : texts.comesNemesis;
     return filled(texts.comes, { day: texts.dayOn[boss.stage - 1] });
   }
 
-  // What stands beside a boss's picture under its name: its bar and
-  // midnight, when it fell and by whose hit, or when it comes.
-  function stateLines(boss) {
-    const { texts } = view;
-    if (boss.standing) {
-      return [bar({ label: 'HP', value: boss.hp, max: boss.maxHp, text: `${leftPercent(boss)}%`, kind: 'hp', className: 'guild-beast-hp', name: `${boss.name}: HP` }), midnightPart()];
-    }
-    if (boss.state !== 'fallen') return h('p', { class: 'gate-line', text: waitText(boss) });
-    return [
-      boss.fallenAt && h('p', { class: 'gate-line gate-line--fallen' }, icon('check', { size: 14 }), filled(boss.weekly ? texts.beatenNemesis : texts.beaten, { at: dateTimeFormat.format(new Date(boss.fallenAt)) })),
-      boss.fallenBy && h('p', { class: 'gate-line', text: filled(texts.lastBlow, { name: boss.fallenBy }) }),
-    ];
-  }
-
-  // The chest's row of icons, each with its number; a tap says them all in
-  // words.
-  function prizePart(boss) {
-    const { texts } = view;
-    const words = () =>
-      openSheet(
-        h('h2', { class: 'sheet-title', text: texts.win }),
-        h('ul', { class: 'gate-prize-words' }, boss.prize.map((one) => h('li', { vars: { '--rarity': one.color ?? 'var(--text)' } }, h('span', { class: 'gate-prize-art', 'aria-hidden': 'true' }, PRIZE_ART[one.kind](boss)), h('span', { text: one.text })))),
-      );
+  function bossPart() {
+    const { texts, attacks } = view;
+    const boss = shown();
+    if (!boss) return h('div', { class: 'gate-boss' }, h('h2', { class: 'gate-name', text: texts.startTitle }), h('p', { class: 'gate-line', text: texts.startLine }));
+    const chest = chestOf(boss);
     return h(
       'div',
-      { class: 'gate-prize' },
-      h('p', { class: 'gate-prize-title', text: texts.win }),
-      h(
-        'button',
-        { type: 'button', class: 'gate-prize-row', 'aria-label': `${texts.win}: ${boss.prize.map((one) => one.text).join(', ')}`, onClick: words },
-        boss.prize.map((one) => h('span', { class: 'gate-prize-tile', vars: { '--rarity': one.color ?? 'var(--bark-line)' } }, h('span', { class: 'gate-prize-art', 'aria-hidden': 'true' }, PRIZE_ART[one.kind](boss)), h('span', { class: 'gate-prize-note', text: one.note }))),
-      ),
+      { class: 'gate-boss' },
+      h('h2', { class: 'gate-name', text: boss.name }),
+      boss.standing && bar({ label: '', value: boss.hp, max: boss.maxHp, text: null, kind: 'hp', className: 'gate-hp', name: `${boss.name}: HP ${leftPercent(boss)}%` }),
+      boss.standing ? standingLine(boss) : h('p', { class: 'gate-line', text: lineText(boss, chest) }),
+      boss.standing
+        ? h('button', { type: 'button', class: 'button button--system gate-button', disabled: attacks.left === 0, text: texts.fight, onClick: () => fightSheet(boss) })
+        : chest && h('button', { type: 'button', class: 'button button--system gate-button', text: texts.openChest, onClick: (event) => withButton(event.currentTarget, () => claim(chest)) }),
     );
   }
 
-  // The attacks left today, a sword each, the ones made dark.
-  function attacksPart() {
-    const { attacks, texts } = view;
-    return h(
-      'p',
-      { class: 'gate-attacks' },
-      h('span', { class: 'gate-pips', 'aria-hidden': 'true' }, Array.from({ length: attacks.perDay }, (_, index) => h('span', { class: `gate-pip${index < attacks.left ? '' : ' gate-pip--made'}` }, icon('sword', { size: 16 })))),
-      h('span', { text: attacks.left > 0 ? filled(texts.attacksLeft, { left: attacks.left, perDay: attacks.perDay }) : texts.newAttacks }),
-    );
-  }
+  // --- The quiet words and their sheets -------------------------------------
 
-  function bossPart() {
-    const { texts, gate } = view;
-    const boss = shown();
-    const chest = chestOf(boss);
-    // A day's name inside a sentence: "środa", but "Wednesday".
-    const name = texts.dayNames[boss.stage - 1];
-    const day = language() === 'en' ? name : name.toLowerCase();
-    const title = boss.weekly ? texts.nemesis : filled(boss.state === 'late' ? texts.bossLate : texts.bossDay, { day });
-    // Who comes tonight, under a fallen boss while none stands.
-    const next = boss.state === 'fallen' && !gate.bosses.some((one) => one.standing) ? gate.bosses.find((one) => one.state === 'ahead') : null;
-    return h(
-      'section',
-      { class: `card gate-boss gate-boss--${boss.state}${boss.weekly ? ' gate-boss--nemesis' : ''}`, 'aria-labelledby': 'guild-gate-boss' },
-      h('div', { class: 'gate-scene', vars: scene(boss) }, h('span', { class: 'gate-scene-art', 'aria-hidden': 'true' }, monsterSprite(boss.monsterId))),
-      h('div', { class: 'gate-who' }, h('p', { class: 'gate-kind', text: title }), h('h2', { class: 'gate-name', id: 'guild-gate-boss', text: boss.name }), stateLines(boss)),
-      boss.prize && prizePart(boss),
-      boss.standing && view.strike && h('div', { class: 'gate-fight' }, attacksPart(), strikes(boss, (kind) => attack(boss.stage, kind))),
-      chest && h('button', { type: 'button', class: 'button button--system gate-open', onClick: (event) => withButton(event.currentTarget, () => claim(chest)) }, icon('gift', { size: 20 }), texts.openChest),
-      next && h('p', { class: 'gate-line gate-next', text: filled(texts.next, { name: next.weekly ? texts.nemesis : next.name }) }),
-    );
-  }
-
-  // --- The small tiles and their sheets --------------------------------------
-
-  function tool({ id, art, name, on = false, dot = null, disabled = false, open }) {
-    return h(
-      'button',
-      { type: 'button', class: `craft-step-tile gate-tool${on ? ' gate-tool--on' : ''}`, 'data-tool': id, disabled, onClick: open },
-      h('span', { class: 'craft-step-art', 'aria-hidden': 'true' }, art),
-      h('span', { class: 'craft-step-name', text: name }),
-      dot && h('span', { class: 'community-dot', role: 'img', 'aria-label': dot }),
-    );
-  }
-
-  function toolsPart() {
-    const { texts, attacks, strike } = view;
-    const boss = shown();
-    const rallyOn = strike?.rally.current?.state === 'on';
-    const past = pastChests();
-    const tools = [
-      { id: 'many', art: beastStrikeArt(32), name: filled(texts.toolMany, { count: Math.max(2, attacks.left) }), disabled: !boss.standing || attacks.left < 2, open: () => manySheet(boss) },
-      strike && { id: 'rally', art: rallyHornArt(32), name: texts.toolRally, on: rallyOn, dot: rallyOn ? texts.rallyOn : null, open: rallySheet },
-      { id: 'attacks', art: heroArt('slayer', 32), name: texts.toolAttacks, open: contributionSheet },
-      { id: 'rules', art: encyclopediaArt(32), name: texts.toolRules, open: rulesSheet },
-      past.length > 0 && { id: 'chests', art: materialSprite('chest') ?? icon('gift', { size: 28 }), name: texts.toolChests, dot: texts.states.chest, open: chestsSheet },
+  function linksPart() {
+    const { texts, strike } = view;
+    const links = [
+      strike && ['rally', texts.toolRally, rallySheet],
+      ['attacks', texts.toolAttacks, contributionSheet],
+      ['rules', texts.toolRules, rulesSheet],
+      pastChests().length > 0 && ['chests', texts.toolChests, chestsSheet],
     ].filter(Boolean);
-    return h('div', { class: 'gate-tools', vars: { '--count': String(tools.length) } }, tools.map(tool));
-  }
-
-  function manySheet(boss) {
-    const { texts, attacks, strike } = view;
-    const words = strike.texts.undercut;
-    openSheet(
-      h('h2', { class: 'sheet-title', text: filled(texts.manyTitle, { count: attacks.left }) }),
-      h('p', { class: 'sheet-text', text: boss.name }),
-      strikes(boss, async (kind) => {
-        closeSheet();
-        await attackMany(boss.stage, kind);
-      }),
-      h('p', { class: 'muted', text: `${words.undercut}: ${words.undercutNote}` }),
+    return h(
+      'div',
+      { class: 'gate-links' },
+      links.map(([id, name, open]) => h('button', { type: 'button', class: 'gate-link', 'data-tool': id, text: name, onClick: open })),
     );
   }
 
@@ -406,7 +334,16 @@ export function mountGuildGate(container, first) {
     openSheet(rallyBox);
   }
   function drawRally() {
-    if (rallyBox) fill(rallyBox, rallyCard(view.strike.rally, { onChange: (next) => { show({ ...view, strike: { ...view.strike, rally: next } }); drawRally(); } }));
+    if (!rallyBox) return;
+    fill(
+      rallyBox,
+      rallyCard(view.strike.rally, {
+        onChange: (next) => {
+          show({ ...view, strike: { ...view.strike, rally: next } });
+          drawRally();
+        },
+      }),
+    );
   }
 
   function contributionSheet() {
@@ -457,7 +394,7 @@ export function mountGuildGate(container, first) {
     // it is.
     const wait = view.strike?.rally ? rallyTurn(view.strike.rally) : null;
     if (wait !== null && wait < 2 ** 31) turn = setTimeout(refresh, wait);
-    fill(body, weekPart(), bossPart(), toolsPart());
+    fill(body, h('section', { class: 'card gate-card', 'aria-label': texts.title }, scenePart(), bossPart()), linksPart());
   }
 
   show(first);

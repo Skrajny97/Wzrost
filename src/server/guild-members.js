@@ -37,7 +37,7 @@
 // together under the members of "Od początku". Only the guild's members of
 // now are ranked.
 
-import { countedForm, laboratoryTechnologies, questPeriod } from '../engine/index.js';
+import { GATE_STAGE, countedForm, gateStages, laboratoryTechnologies, questPeriod } from '../engine/index.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildGateOn, guildLeagueOn, guildWarsOn } from './features.js';
@@ -90,11 +90,11 @@ export function memberFame(week, guildId = null) {
     {
       part: 'expedition',
       sql: `SELECT e.guild_id, h.character_id,
-                   CAST(SUM(h.damage) * (CASE WHEN s.stage < ? THEN ? WHEN e.gate = 1 THEN ? ELSE ? END) / (SELECT SUM(a.damage) FROM guild_expedition_hits a WHERE a.guardian_id = s.id) AS INTEGER) AS points
+                   CAST(SUM(h.damage) * (CASE s.stage WHEN ? THEN ? WHEN ? THEN ? ELSE ? END) / (SELECT SUM(a.damage) FROM guild_expedition_hits a WHERE a.guardian_id = s.id) AS INTEGER) AS points
             FROM guild_expeditions e JOIN guild_expedition_guardians s ON s.expedition_id = e.id
               JOIN guild_expedition_hits h ON h.guardian_id = s.id JOIN characters c ON c.id = h.character_id AND c.created_at <= h.created_at
             WHERE e.week = ? AND s.fallen_at IS NOT NULL${only('e.guild_id')} GROUP BY s.id, h.character_id`,
-      binds: [content().guilds.expedition.guardians.length, expedition.perGuardian, expedition.bossOfWeek, expedition.last, week.key, ...guild],
+      binds: [content().guilds.expedition.guardians.length, expedition.last, GATE_STAGE + gateStages(content()), expedition.bossOfWeek, expedition.perGuardian, week.key, ...guild],
     },
     // The Próby done, up to the cap.
     {
