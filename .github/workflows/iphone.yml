@@ -16,6 +16,10 @@ on:
         type: choice
         options: [check, measure]
         default: check
+      only:
+        description: Przy measure tylko te części (np. Wierzchowce), po przecinku; puste to wszystkie
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -53,6 +57,7 @@ jobs:
         env:
           BROWSER: webkit
           OUT: checks/iphone-cost
+          ONLY: ${{ inputs.only }}
         run: node tools/webkit-cost.mjs
       - name: Przejście gry
         if: ${{ inputs.what != 'measure' }}
