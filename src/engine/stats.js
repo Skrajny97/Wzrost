@@ -4,6 +4,7 @@
 
 import { coreEffects } from './core.js';
 import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
+import { statRule } from './formulas.js';
 import { autoPointsOf, gearKey, statAsOf } from './gear.js';
 import { baseResist, elementResistOf, upgradedItem, wornNow } from './items.js';
 import { professionStats } from './professions.js';
@@ -21,20 +22,33 @@ import { professionStats } from './professions.js';
 
 // The Odporność na magię the stats give (1587, the author 9.12.2026: „Niech
 // któraś statystyka (może Wola albo Mądrość bardziej) daje też odporność na
-// magię tak jak daje Wytrzymałość Pancerz”): for each stat in
-// balance.combat.magicResistPerStat its total times the number for a point.
+// magię tak jak daje Wytrzymałość Pancerz”), and the Pancerz and the HP the
+// same way: each stat's points as they act (`acting`, computeStats) times
+// what a point of it gives at the character's level (statRule).
 /**
- * @param {Record<string, number>} totals
+ * @param {'hp' | 'armor' | 'magicResist'} kind
+ * @param {Record<string, number>} acting
+ * @param {number} level
  * @param {Record<string, any>} balance
  * @returns {{ id: string, value: number }[]}
  */
-export function statMagicResist(totals, balance) {
-  return Object.entries(/** @type {Record<string, number>} */ (balance.combat.magicResistPerStat ?? {})).map(([id, per]) => ({ id, value: Math.round((totals[id] ?? 0) * per) }));
+export function statParts(kind, acting, level, balance) {
+  return Object.entries(statRule(level, /** @type {any} */ (balance))[kind]).map(([id, per]) => ({ id, value: (acting[id] ?? 0) * per }));
 }
+
+/**
+ * @param {Record<string, number>} acting
+ * @param {number} level
+ * @param {Record<string, any>} balance
+ */
+export const statMagicResist = (acting, level, balance) => statParts('magicResist', acting, level, balance).map(({ id, value }) => ({ id, value: Math.round(value) }));
 
 // The stats a character lives by: those its form's spread of points takes
 // („Rozdaj według klasy”) and those its class levels give now, each by the
-// stat the form counts it as (`as`, 988).
+// stat the form counts it as (`as`, 988). Every point of theirs acts in
+// full; one of any other counts for a share (statRule, `others`; the author,
+// 22.12.2026: „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też
+// pomijalne w pewnym większym obrazku, a nie dominować”).
 /**
  * @param {Character} character
  * @param {Content} content
@@ -48,6 +62,20 @@ export function ownStatsOf(character, content) {
   return content.statIds.filter((/** @type {string} */ stat) => own.has(stat));
 }
 
+// The points as they act in a fight, at the character's level.
+/**
+ * @param {Character} character
+ * @param {Record<string, number>} totals
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+function actingStats(character, totals, content) {
+  const { others } = statRule(character.level, content.balance);
+  if (others === 1) return totals;
+  const own = ownStatsOf(character, content);
+  return Object.fromEntries(Object.entries(totals).map(([stat, points]) => [stat, own.includes(stat) ? points : points * others]));
+}
+
 // Totals and their sources (the segments of the source bar on the stats
 // screen). After the class's evolution its levels grow by the evolution's
 // growth, from the level after the evolution on, and after the second form
@@ -55,11 +83,12 @@ export function ownStatsOf(character, content) {
 // the form counts as others, with their points by source (Moved), for the
 // stats screen to say where those points went (a gracz at level 86,
 // 26.11.2026: a Wielki Inkwizytor's Intelekt showed 0 from everywhere).
+// `acting`: the totals as they act in a fight (actingStats).
 /**
  * @param {Character} character
  * @param {Record<string, any>[]} equipped
  * @param {Content} content
- * @returns {{ totals: Record<string, number>, sources: Record<string, Source>, bonuses: Bonuses, moved: Record<string, Moved> }}
+ * @returns {{ totals: Record<string, number>, sources: Record<string, Source>, bonuses: Bonuses, moved: Record<string, Moved>, acting: Record<string, number> }}
  */
 export function computeStats(character, equipped, content) {
   const cls = content.classesById[character.classId];
@@ -140,23 +169,28 @@ export function computeStats(character, equipped, content) {
     const s = sources[stat];
     totals[stat] = s.class + s.character + s.professions + s.equipment + s.core;
   }
-  return { totals, sources, bonuses, moved };
+  return { totals, sources, bonuses, moved, acting: actingStats(character, totals, content) };
 }
 
-// Each character level gives as many points as there are stats, each class
-// level a quarter of that (author's decision, see DECISIONS.md), and an event
-// may give a few more (`bonusPoints`, the blue mushroom). By where they come
-// from, as the free reset after an evolution shows them.
+// Each character level gives the same number of points to everybody
+// (statRule.pointsPerLevel, 14; the author's 3335 A, 22.12.2026: „I niech to
+// będzie ustandaryzowane”), a class level none to give out: it gives the
+// class's two main stats instead (`growth`). An event may give a few more
+// (`bonusPoints`, the blue mushroom). By where they come from, as the free
+// reset after an evolution shows them. Without the rule in the data, as
+// before it: as many a character level as there are stats, a quarter of
+// that a class level.
 /**
  * @param {Character} character
  * @param {Content} content
  * @returns {{ character: number, class: number, bonus: number, total: number }}
  */
 export function pointSources(character, content) {
-  const perLevel = content.statIds.length;
+  const own = content.balance.statRule?.pointsPerLevel;
+  const perLevel = own ?? content.statIds.length;
   const sources = {
     character: perLevel * (character.level - 1),
-    class: Math.floor(perLevel / 4) * (character.classLevel - 1),
+    class: own === undefined ? Math.floor(perLevel / 4) * (character.classLevel - 1) : 0,
     bonus: character.bonusPoints ?? 0,
   };
   return { ...sources, total: sources.character + sources.class + sources.bonus };

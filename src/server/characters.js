@@ -2722,7 +2722,7 @@ const profileStats = (/** @type {any} */ view) => {
     maxMana: combat.maxMana,
     damage: combat.damage,
     damageKind: combat.damageKind,
-    armor: { total: armor.total, equipment: armor.equipment, endurance: armor.endurance, trait: armor.trait, core: armor.core },
+    armor: { total: armor.total, equipment: armor.equipment, endurance: armor.endurance, will: armor.will, trait: armor.trait, core: armor.core },
     magicResist: magicResist.total,
     dodge: dodge.chance,
     crit: crit.chance,

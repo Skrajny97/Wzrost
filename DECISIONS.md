@@ -3627,6 +3627,20 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Statystyki: co robią i kto je daje (22.12.2026)
+
+Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”.
+
+1. **Kto daje punkty.** Poziom postaci: 14 punktów do rozdania, każdemu tyle samo (`balance.statRule.pointsPerLevel`, `pointSources` w `src/engine/stats.js`). Poziom klasy: dwie główne statystyki klasy (`growth` w `data/classes.json` i `data/evolutions.json`), razem 4 punkty, a po kolejnych ewolucjach 5, 6, 7, 8 i 9.
+2. **Statystyki klasy.** To te z podpowiedzi formy i te, które daje jej poziom klasy (`ownStatsOf`). Punkt takiej statystyki działa w całości, każdej innej jak jedna dziesiąta (`others`). Zasoby z wypraw i doświadczenie profesji z pobocznej Siły i Intelektu idą po pełnych punktach, jak dotąd.
+3. **Co daje punkt** (`statRule` w `src/engine/formulas.js`): Witalność 3 HP (było 5), Wytrzymałość 3 pancerza jak dotąd, a do tego 1 odporności na magię i 1 HP, Wola 2 odporności jak dotąd, a do tego 1 pancerza i 1 HP. Resztę HP daje sam poziom postaci: `levelHp` klasy × poziom × (1 + poziom / 300).
+4. **Mądrość** wzmacnia ciosy, leczenie i osłony, a **Percepcja** siłę krytyka: o 1% za każdą setną część K poziomu postaci (na 300. poziomie za 60 punktów). Każdy punkt daje tyle samo co poprzedni i żaden niczego nie odbiera (`statForce`). Nie ma ukrytej „zwykłej” liczby punktów, poniżej której postać słabnie. Liczby leczenia i osłon Maga i Kleryka są przez to w danych niższe o tyle, ile średnio dokłada im Mądrość.
+5. **Szansa na krytyk** postaci rośnie po własnej krzywej, także ponad 50% (`critCurve`, `critChance`). Stwory idą po `critCap`.
+6. **Broń i statystyka główna:** od 50. poziomu dwie trzecie bazy ciosu daje statystyka, a jedną trzecią broń (`combat.statDamage.share`, było po połowie), a krzywe `statDamage` klas są dobrane od nowa, tak że zwykła postać bije tyle co przed zmianą.
+7. **Szybkość.** Wojownik, Mag i Kleryk mieli ją z przypadkowej Zręczności z przedmiotów i profesji. Teraz mają swoją (`ownSpeed`), taką jak średnio mieli.
+8. **Początek gry bez zmian:** do 25. poziomu wszystko działa jak dawniej, od 50. w całości, a pomiędzy rośnie prosto, tak samo jak zasada o broni.
+9. **Strojenie.** Zwykła postać klasy ma tyle samo ataku i tyle samo znosi co przed zmianą. Miarą jest to, o ile silniejsza jest postać z trzema przeciętnymi właściwościami jednej statystyki w pojedynkach z każdą formą etapu i na wyprawach. Pilnuje tego `test/stat-rule.test.js`: na poziomach 50, 100, 200, 300 i 400 żaden punkt nie obniża żadnej liczby, najlepsza statystyka daje najwyżej około dwa razy tyle co druga, każda statystyka klasy daje co najmniej ćwierć najlepszej, a obca mniej niż trzecią część najlepszej i mniej niż każda własna.
+
 ## Kolejka zleceń: na ile godzin naprzód (22.12.2026)
 
 Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała limit godzin: krótkie prace da się wtedy ustawić jedna za drugą, a gracz i tak zagląda do gry. Autor: „mądre z tym ograniczeniem godzin, ale jak ktoś sobie ustawił już coś na dłużej to tego nie bedziemy kasować. I przy 8 kolejkach wtedy maksymalne zlecenia ustawione do 24h”.

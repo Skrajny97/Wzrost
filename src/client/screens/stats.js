@@ -36,6 +36,7 @@ const EFFECTS = [
   // Zręczność's armour pierce (1588 B).
   { key: 'armorPierce', label: 'przebicie pancerza', format: percentPoints },
   { key: 'crit', label: 'trafienie krytyczne', format: percentPoints },
+  { key: 'critPower', label: 'siła krytyka', format: percentPoints },
   { key: 'effectResist', label: 'odporność na efekty', format: percentPoints },
   // Intelekt the weapon does not use (poboczne statystyki, 1218).
   { key: 'resist', label: 'odporność na magię', format: (v) => `+${formatNumber(v)}` },
@@ -120,6 +121,7 @@ function openExtra(character) {
   const armorFrom = [
     t('ekwipunek {armor}', { armor: formatNumber(armor.equipment) }),
     t('Wytrzymałość {armor}', { armor: formatNumber(armor.endurance) }),
+    armor.will > 0 && t('Wola {armor}', { armor: formatNumber(armor.will) }),
     armor.trait && t('cecha {name} +{share}%', { name: armor.trait.name, share: formatDecimal(armor.trait.share * 100) }),
     fromCore(armor.core),
   ].filter(Boolean);
