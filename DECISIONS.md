@@ -3638,13 +3638,13 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
 
-## Podbój: paski HP obrońców (za przełącznikiem CONQUEST_BARS, 22.12.2026)
+## Podbój: paski HP obrońców (#555, 3062, 0.8.44, 22.12.2026)
 
 Autor (22.12.2026): „Podboje w Gildii działające w ten sposób, że pokonywanie tych 3 postaci graczy odbywa się tak samo jak pokonywanie potwora danego terytorium, czyli zbijanie paska hp, żeby gildie z niskolvlowymi graczami też miały jakiekolwiek szanse. Wtedy paski HP graczy powinny wyświetlać się w terytorium - podobnie jak stworów przed ich pokonaniem.”
 
 Pierwsza wersja wzmacniała atakujących o niższym poziomie i wydłużała paski z wielkością gildii (3060, 3061 A i B). Autor odrzucił ją: „Żadnego wzmacniania atakującego, po prostu zbija pasek dzięki czemu kolejny słabszy z gildii też może bić tego samego i mają jakąkolwiek szansę po prostu.” i „Wszystko ma być tak jak rzeczywiście jest - żadnego skalowania, zwyczajnie tak jak na Arenie liczone.” Do wyglądu nie miał uwag.
 
-Kod jest gotowy, ale wyłączony. Przy wyłączonym `CONQUEST_BARS` obrońcy są jak dotąd echami, które łamie się wygranym pojedynkiem. W `npm run dev` włącza go `--var CONQUEST_BARS:on`. Przełącznik można włączyć w trakcie władania: echo złamane wcześniej liczy się jako pokonany obrońca.
+Wersję bez skalowania autor przyjął bez uwag (3062). Włącza ją `CONQUEST_BARS` w `wrangler.jsonc`; bez niego obrońcy są jak przedtem echami, które łamie się wygranym pojedynkiem. Przełącznik można włączyć w trakcie władania: echo złamane wcześniej liczy się jako pokonany obrońca.
 
 1. **Pasek** to HP z karty obrońcy. Jak przy strażniku (1425 A) każda gildia bije własne paski, a terytorium bierze ta, która pierwsza pokona całą trójkę. Paski powstają przy pierwszym ataku gildii i zostają do końca władania (najwyżej doba), także po północy.
 2. **Atak** to pojedynek z Areny między postaciami takimi, jakie są: te same zasady, tempo i najwyżej 80 ruchów, bez żadnego wyrównywania. Atakujący zaczyna z pełnym HP, a obrońca z tym, co zostało mu na pasku. Pierwszy atak na obrońcę z pełnym paskiem to dokładnie ta sama walka co na Arenie, ruch w ruch (pilnuje tego test). Umiejętności liczą się od HP, które postać ma w tej walce.

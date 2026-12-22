@@ -216,10 +216,10 @@ export const conquestOn = () => conquest;
 // The HP bars of Podbój's defenders (conquest-defenders.js; the author,
 // 22.12.2026), where CONQUEST_BARS is "on" and Podbój too: another guild's
 // territory is taken by striking its three defenders' bars down, as its
-// guardian's, in place of the three duels of the Arena to win. Off
-// everywhere until the author accepts its mock-ups: the defenders are
-// echoes to break in duels, as before. The dev server takes it on with
-// --var CONQUEST_BARS:on.
+// guardian's, in place of the three duels of the Arena to win: in the
+// game from version 0.8.44, once the author accepted the mock-ups (3062).
+// Off (the tests, unless one asks for it), the defenders are echoes to
+// break in duels, as before.
 export const conquestBarsOn = () => conquest && conquestBars;
 // The Pojedynki towarzyskie in the Znajomi (1586; friend-duels.js), where
 // FRIEND_DUELS is "on" and the Arena too, whose rules they fight by: in the
