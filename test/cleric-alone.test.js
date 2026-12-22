@@ -147,14 +147,14 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
       const steal = STEALS[id] && Math.round(STEALS[id] * 100);
       const [pl, en] = steal
         ? [
-            ` i leczy się o ${steal}% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.`,
-            ` and heals by ${steal}% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians.`,
+            ` i leczy się o ${steal}% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw.`,
+            ` and heals by ${steal}% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate.`,
           ]
         : !smite
-        ? [`, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.`, `, except the World Boss, the Guild Beast and the Guild Expedition's guardians.`]
+        ? [`, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.`, `, except the World Boss, the Guild Beast and the bosses of the Expedition Gate.`]
         : [
-            `, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum ${SMITE_PL[smite]}. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii.`,
-            `, and its healing also strikes the creature with the least HP for sacred damage equal to ${SMITE_EN[smite]}. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians.`,
+            `, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum ${SMITE_PL[smite]}. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw.`,
+            `, and its healing also strikes the creature with the least HP for sacred damage equal to ${SMITE_EN[smite]}. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate.`,
           ];
       assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku zadaje stworom o ${percent}% więcej obrażeń${pl}${DUEL_PL}`), id);
       assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it deals ${percent}% more damage to creatures${en}${DUEL_EN}`), id);
@@ -164,8 +164,8 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     for (const id of ['healer', 'inquisitor', 'priest', 'grand-inquisitor', 'demon-slayer', 'heaven-avenger', 'heaven-sword']) assert.equal(content.evolutionsById[id].trait.params.alone, undefined, id);
     for (const id of ['demon-slayer', 'heaven-avenger']) {
       const steal = Math.round(STEALS[id] * 100);
-      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku leczy się o ${steal}% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.${DUEL_PL}`), id);
-      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it heals by ${steal}% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians.${DUEL_EN}`), id);
+      assert.ok(content.evolutionsById[id].trait.text.endsWith(` Bez nikogo u boku leczy się o ${steal}% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.${DUEL_PL}`), id);
+      assert.ok(english.evolutions[id].trait.text.endsWith(` With no one at its side, it heals by ${steal}% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the bosses of the Expedition Gate.${DUEL_EN}`), id);
     }
     // The parts beside others, as the traits say them.
     {
