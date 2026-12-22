@@ -1,0 +1,14 @@
+{
+  "id": "play-ironwork",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art sprite sheet with exactly six separate small wrought-iron garden objects, arranged in a neat grid of three columns and two rows with wide empty gaps between them, all of the same scale, each about 40 pixels tall, crisp dark outlines, bright colours, isometric village builder decorations: a glowing iron lantern on a post, a bronze bell hanging in a small wooden frame, a black iron weathervane with a rooster on a pole, an iron fire basket with a small fire, a wooden signpost with a lucky horseshoe, a small wrought-iron garden gate; no ground, no base, no background, no letters",
+  "style": "src/client/art/camp-decor/decor-lantern.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08057706671290928
+  },
+  "images": 4
+}
