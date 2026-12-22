@@ -1,0 +1,12 @@
+{
+  "id": "skill-wolf-call-hit",
+  "payload": {
+    "text": "a wolf's jaws snapping shut in one hard bite, a single short snap, close, dry, no reverb, no music",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-wolf-call-hit-20261222T1421-0.mp3"
+  ],
+  "credits": 12
+}

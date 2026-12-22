@@ -1,0 +1,12 @@
+{
+  "id": "skill-elemental-harmony-hit",
+  "payload": {
+    "text": "one small ice cube cracking with a single bright glassy clink, real foley recording, close, dry, no reverb, no music",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-elemental-harmony-hit-20261222T1421-0.mp3"
+  ],
+  "credits": 10
+}

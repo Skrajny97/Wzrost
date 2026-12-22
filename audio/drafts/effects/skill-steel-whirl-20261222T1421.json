@@ -1,0 +1,13 @@
+{
+  "id": "skill-steel-whirl",
+  "payload": {
+    "text": "one sword swept through the air in one wide fast circle: a single clean airy swoosh that swells and falls away, ending in a short bright ring of the blade, real foley recording, close, dry, no reverb, no music",
+    "duration_seconds": 1,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-steel-whirl-20261222T1421-0.mp3",
+    "audio/drafts/effects/skill-steel-whirl-20261222T1421-1.mp3"
+  ],
+  "credits": 40
+}

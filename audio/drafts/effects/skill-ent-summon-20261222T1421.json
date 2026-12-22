@@ -1,0 +1,13 @@
+{
+  "id": "skill-ent-summon",
+  "payload": {
+    "text": "a thick old tree trunk bending: one long slow wooden creak ending in one loud crack of the wood, real recording, close, dry, no wind, no voice, no reverb, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ent-summon-20261222T1421-0.mp3",
+    "audio/drafts/effects/skill-ent-summon-20261222T1421-1.mp3"
+  ],
+  "credits": 60
+}

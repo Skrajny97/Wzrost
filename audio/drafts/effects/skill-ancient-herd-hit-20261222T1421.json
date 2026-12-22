@@ -1,0 +1,12 @@
+{
+  "id": "skill-ancient-herd-hit",
+  "payload": {
+    "text": "one loud deep bellow of a single real bison bull, one call, wildlife recording, close, natural, no reverb, no music",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-hit-20261222T1421-0.mp3"
+  ],
+  "credits": 24
+}

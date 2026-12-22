@@ -1,0 +1,12 @@
+{
+  "id": "skill-ancient-herd-start",
+  "payload": {
+    "text": "heavy hooves of several big animals galloping closer fast on hard ground, only hoofbeats, real recording, close, dry, no voice, no reverb, no music",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-start-20261222T1421-0.mp3"
+  ],
+  "credits": 24
+}

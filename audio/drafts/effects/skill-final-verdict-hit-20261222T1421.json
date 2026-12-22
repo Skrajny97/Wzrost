@@ -1,0 +1,12 @@
+{
+  "id": "skill-final-verdict-hit",
+  "payload": {
+    "text": "one massive blow of an iron hammer on stone, a single hard punchy impact with a crack, real foley recording, close, dry, no reverb, no music",
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-final-verdict-hit-20261222T1421-0.mp3"
+  ],
+  "credits": 16
+}

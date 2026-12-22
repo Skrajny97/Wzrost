@@ -1,0 +1,13 @@
+{
+  "id": "skill-wolf-call",
+  "payload": {
+    "text": "one short clear howl of a single grey wolf, real wildlife recording, close, natural, no reverb, no whistle, no wind, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-wolf-call-20261222T1421-0.mp3",
+    "audio/drafts/effects/skill-wolf-call-20261222T1421-1.mp3"
+  ],
+  "credits": 60
+}

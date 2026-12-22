@@ -1,0 +1,12 @@
+{
+  "id": "skill-bear-summon-start",
+  "payload": {
+    "text": "two heavy footsteps breaking dry branches in a forest, real foley recording, close, dry, no reverb, no voice, no music",
+    "duration_seconds": 0.9,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-bear-summon-start-20261222T1421-0.mp3"
+  ],
+  "credits": 18
+}

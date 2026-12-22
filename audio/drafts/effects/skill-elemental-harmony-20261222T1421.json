@@ -1,0 +1,13 @@
+{
+  "id": "skill-elemental-harmony",
+  "payload": {
+    "text": "one clear warm stroke of a metal singing bowl, a single note in the middle register that rings and gently fades, real recording, close, no other sounds, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-elemental-harmony-20261222T1421-0.mp3",
+    "audio/drafts/effects/skill-elemental-harmony-20261222T1421-1.mp3"
+  ],
+  "credits": 56
+}

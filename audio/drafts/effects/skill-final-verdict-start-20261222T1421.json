@@ -1,0 +1,12 @@
+{
+  "id": "skill-final-verdict-start",
+  "payload": {
+    "text": "a short fast rush of fire falling from above, half a second, close, clean, no explosion, no reverb, no music",
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-final-verdict-start-20261222T1421-0.mp3"
+  ],
+  "credits": 16
+}

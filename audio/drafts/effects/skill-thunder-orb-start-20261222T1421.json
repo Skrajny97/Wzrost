@@ -1,0 +1,12 @@
+{
+  "id": "skill-thunder-orb-start",
+  "payload": {
+    "text": "an electric charge building up: a short buzzing that climbs in pitch for half a second, clean, close, no reverb, no music",
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-thunder-orb-start-20261222T1421-0.mp3"
+  ],
+  "credits": 16
+}

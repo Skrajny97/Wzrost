@@ -1,0 +1,13 @@
+{
+  "id": "skill-bear-summon",
+  "payload": {
+    "text": "one single loud roar of a real brown bear, one clear throaty bellow, wildlife recording, close, natural, no branches, no reverb, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-bear-summon-20261222T1421-0.mp3",
+    "audio/drafts/effects/skill-bear-summon-20261222T1421-1.mp3"
+  ],
+  "credits": 56
+}

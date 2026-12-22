@@ -1,0 +1,13 @@
+{
+  "id": "skill-ancient-herd",
+  "payload": {
+    "text": "a few heavy hoofbeats of a bull on hard ground and then one loud bellow of the bull, real farm recording, close, natural, dry, no reverb, no music",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-20261222T1421-0.mp3",
+    "audio/drafts/effects/skill-ancient-herd-20261222T1421-1.mp3"
+  ],
+  "credits": 64
+}

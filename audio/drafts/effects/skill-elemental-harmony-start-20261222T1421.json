@@ -1,0 +1,12 @@
+{
+  "id": "skill-elemental-harmony-start",
+  "payload": {
+    "text": "a match struck and lit: one short flare of a small flame, real foley recording, close, dry, no reverb, no music",
+    "duration_seconds": 0.6,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-elemental-harmony-start-20261222T1421-0.mp3"
+  ],
+  "credits": 12
+}

@@ -1,0 +1,13 @@
+{
+  "id": "skill-thunder-orb",
+  "payload": {
+    "text": "a small ball of electricity: a few separate quiet electric crackles, a short pause, then one single loud sharp discharge snap, real tesla coil recording, close, dry, no hum, no reverb, no music",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-thunder-orb-20261222T1421-0.mp3",
+    "audio/drafts/effects/skill-thunder-orb-20261222T1421-1.mp3"
+  ],
+  "credits": 48
+}

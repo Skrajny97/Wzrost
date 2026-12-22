@@ -1,0 +1,12 @@
+{
+  "id": "skill-steel-whirl-start",
+  "payload": {
+    "text": "a sword pulled fast from its scabbard, one short bright steel shing, real foley recording, close, dry, no reverb, no music",
+    "duration_seconds": 0.7,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-steel-whirl-start-20261222T1421-0.mp3"
+  ],
+  "credits": 14
+}

@@ -1,0 +1,12 @@
+{
+  "id": "skill-ent-summon-start",
+  "payload": {
+    "text": "thick roots tearing out of dry soil, earth and small stones falling, real foley recording, close, dry, no reverb, no music",
+    "duration_seconds": 1,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ent-summon-start-20261222T1421-0.mp3"
+  ],
+  "credits": 20
+}
