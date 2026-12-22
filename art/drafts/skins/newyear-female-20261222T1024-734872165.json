@@ -1,0 +1,23 @@
+{
+  "id": "newyear-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mysterious noble lady of the great winter masquerade on the last night of the year in an old Slavic fantasy world, young woman, tall adult heroine with realistic proportions and a small head, proud and elegant, standing in the middle of the image, full body figure from the top of the head to the feet, empty space above the head and below the feet, a golden half-mask over her eyes with the nose, mouth and chin bare, a long chestnut braid over one shoulder, a midnight blue velvet hat with a thick silver fur brim, a golden star brooch and a long silver feather, a fitted midnight blue velvet gown coat to the ankles richly embroidered with silver stars and golden sparks, a broad golden sash, a high collar and a sweeping heavy cloak lined with silver white fur, its hem glittering with golden sparks like falling fireworks, one bare hand raised holding a long golden wand, dark boots with silver ornaments, epic, festive and magical, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/newyear-male.png",
+      "usage": "the same midnight blue velvet clothes with silver and golden embroidery, golden sash, golden half-mask, fur-brimmed hat with the feather, cloak with golden sparks, golden wand, colours, body proportions and pixel art style as this character; she is a woman"
+    },
+    {
+      "path": "src/client/art/portraits/skin-winter-cleric-female.png",
+      "usage": "the same womanly face, slim build and long braid as this character, not her red cape, wreath or star staff"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08034276591406929
+  },
+  "images": 4
+}
