@@ -1,0 +1,14 @@
+{
+  "id": "oak-leaves-herbalists",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the bare twigs of an old oak bough now covered with thick rounded clumps of small oak leaves, in muted moss green and sage green tones, each clump a full soft cloud of leaves with a darker leafy shade below and lighter leaf tips above on the upper left, crisp dark outline round the clumps, a few bare twig ends and small gaps of pale sky between the clumps, the pale misty morning sky unchanged behind, no fruits, no birds, no text",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": "art/inputs/oak/bare.png",
+  "mask": "art/inputs/oak/mask-herbalists.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
