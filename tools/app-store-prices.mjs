@@ -12,10 +12,12 @@
 //                                           Apple's own price is not the one
 //                                           nearest to half of that pack's
 //
-// `prices` is what is written, without it the game's own price in Poland;
-// `propose` is only worked out and shown by `look`. A price that stands at
-// Apple is never changed, as Apple may tell the players of it: another one
-// is only told of.
+// `prices` is what is written: a plan by a pack's number, or `level` for all
+// of them (app-store-level.mjs); without either, the game's own price in
+// Poland. `propose` is only worked out and shown by `look`. A price that
+// stands at Apple gives way only to one named in `prices`, and only while the
+// pack is not on sale and not being looked at: later Apple may tell the
+// players of a change. Otherwise another one is only told of.
 
 import payments from '../data/payments.json' with { type: 'json' };
 import card from './app-store-card.json' with { type: 'json' };
@@ -27,7 +29,7 @@ const SHOWN = ['POL', 'DEU', 'USA', 'GBR', 'CZE', 'SWE', 'NOR', 'CHE', 'UKR', 'C
 const APART = 0.1;
 
 const letters = (value) => number(value, /^[A-Z]{3}$/);
-const cents = (price) => Math.round(Number(price) * 100);
+export const cents = (price) => Math.round(Number(price) * 100);
 const amount = (value, currency) => `${Number.isFinite(value) ? (value % 100 === 0 && currency !== 'PLN' ? String(value / 100) : (value / 100).toFixed(2).replace('.', ',')) : '?'} ${currency === 'PLN' ? 'zł' : letters(currency)}`;
 const share = (part) => `${Math.round(part * 100)}%`;
 const list = (some) => (some.length <= 12 ? some.map(letters).join(', ') : `${some.slice(0, 12).map(letters).join(', ')} i jeszcze ${some.length - 12}`);
@@ -45,7 +47,7 @@ const LISTS = {
 const country = (row) => row.relationships?.territory?.data?.id;
 
 // Apple's list of prices in some countries: { id, price } from the lowest.
-async function listOf(ask, kind, id, where) {
+export async function listOf(ask, kind, id, where) {
   const { rows, of, most } = LISTS[kind];
   const found = new Map(where.map((one) => [one, []]));
   // A few countries at a time: each has about 800 prices.
@@ -58,7 +60,7 @@ async function listOf(ask, kind, id, where) {
 }
 
 // What Apple works out from one price of its list, by country.
-async function workedOut(ask, kind, id) {
+export async function workedOut(ask, kind, id) {
   const { rows, same, most } = LISTS[kind];
   const answer = await all(ask, `${same(id)}?${fields(rows, ['customerPrice', 'territory'], { include: 'territory', limit: most })}`);
   return new Map(answer.rows.map((row) => [country(row), cents(row.attributes?.customerPrice)]));
@@ -76,7 +78,7 @@ async function standing(ask, id, which = 'manual') {
 }
 
 // Every price of a pack as the players see it.
-async function everywhere(ask, id) {
+export async function everywhere(ask, id) {
   const [manual, automatic] = [await standing(ask, id), await standing(ask, id, 'automatic')];
   return new Map([...automatic.prices, ...manual.prices]);
 }
@@ -105,14 +107,20 @@ async function worked(ask, kind, id, plan, { countries, ids }) {
   return { lists, points, prices };
 }
 
-const shown = (prices, money) =>
+export const shown = (prices, money) =>
   SHOWN.filter((one) => prices.has(one))
     .map((one) => `${amount(prices.get(one), money.get(one))} (${one})`)
     .join(', ');
 
 /** The price of one pack, set where there is none yet. True when it is as it should be. */
 export async function price(ask, pack, id, where, { tell, wait, change, app }) {
-  const plan = planOf(card.prices[pack.playId], pack);
+  // Named in the file: the pack by itself, or all of them by `level`.
+  const named = where.plans?.get(pack.playId) ?? card.prices[pack.playId];
+  if (!named && card.prices.level) {
+    tell(where.plans ? 'cena: gotowa' : 'cena: czeka na plan cen dla wszystkich pakietów');
+    return Boolean(where.plans);
+  }
+  const plan = planOf(named, pack);
   const wanted = `${amount(plan.fixed.get(plan.base), where.money.get(plan.base))}${plan.fixed.size > 1 || plan.halfOf ? ` (${plan.base}, podstawa)` : ''}`;
   const read = () => (id ? standing(ask, id) : { base: null, prices: new Map(), more: false });
   const ours = ({ base, prices, more }) => base === plan.base && !more && [...plan.fixed].every(([one, price]) => prices.get(one) === price) && (plan.halfOf ? prices.size > plan.fixed.size : prices.size === plan.fixed.size);
@@ -123,7 +131,10 @@ export async function price(ask, pack, id, where, { tell, wait, change, app }) {
     if (!change) tell(`cena w innych krajach: ${shown(await everywhere(ask, id), where.money)}`);
     return true;
   }
-  if (now.prices.size > 0) {
+  // Nothing of it is on sale yet, and the new one was named.
+  const state = now.prices.size > 0 && named ? (await ask('GET', at('inAppPurchases', id, `?${fields('inAppPurchases', ['state'])}`, 2))).attributes?.state : null;
+  const anew = ['MISSING_METADATA', 'READY_TO_SUBMIT', 'DEVELOPER_ACTION_NEEDED', 'REJECTED'].includes(state);
+  if (now.prices.size > 0 && !anew) {
     tell(`cena: u Apple jest inna niż ${wanted} albo jest ich kilka. Nie ruszam jej, zmienia się ją w App Store Connect.`);
     return false;
   }
@@ -141,7 +152,7 @@ export async function price(ask, pack, id, where, { tell, wait, change, app }) {
     return false;
   }
   if (!change) {
-    tell(`cena ${wanted}: jest na liście Apple, nie ustawiona${byHand({ prices: points })}`);
+    tell(`cena ${wanted}: jest na liście Apple, ${anew ? 'a stoi inna, do zmiany' : 'nie ustawiona'}${byHand({ prices: points })}`);
     tell(`cena w innych krajach: ${shown(prices, where.money)}`);
     return false;
   }
@@ -151,7 +162,8 @@ export async function price(ask, pack, id, where, { tell, wait, change, app }) {
     included: [...points].map(([one, point]) => ({ type: 'inAppPurchasePrices', id: mark(one), attributes: { startDate: null }, relationships: { inAppPurchaseV2: link('inAppPurchases', id), inAppPurchasePricePoint: link('inAppPurchasePricePoints', point.id) } })),
   });
   const after = await settled(read, ours, wait);
-  tell(`cena ${wanted}: ${ours(after) ? `ustawiona${byHand(after)}` : 'wysłana, ale Apple jej jeszcze nie pokazuje'}`);
+  tell(`cena ${wanted}: ${ours(after) ? `${anew ? 'zmieniona' : 'ustawiona'}${byHand(after)}` : 'wysłana, ale Apple jej jeszcze nie pokazuje'}`);
+  if (anew) tell('cena: stała tu inna. Zmieniłem ją, bo pakiet nie jest jeszcze w sprzedaży, a nowa jest zapisana w tools/app-store-card.json.');
   return ours(after);
 }
 
