@@ -1,0 +1,15 @@
+{
+  "id": "rusalka-hover-portrait",
+  "payload": {
+    "first_frame": "art/references/pets/portrait/rusalka-hover.png",
+    "action": "floating still in place in the air, seen from the side and facing right, bobbing very gently up and down, the long green hair and the hem of the dress waving slowly behind her like in water, the face, the wreath and the hand on her chest the same in every frame, the body solid in every frame, a calm seamless idle loop",
+    "frame_count": 8,
+    "seed": 1413074336,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.014685511529445649
+  },
+  "frames": 9
+}
