@@ -1,0 +1,26 @@
+# How many names of the live game the filter refuses, and how many wait for
+# a new one (tools/names-census.mjs): run by hand only, from the Actions
+# page or with workflow_dispatch. Only reads; prints counts by kind, never a
+# name (the repository is public).
+name: Nazwy w liczbach
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Nazwy z bazy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/names-census.mjs

@@ -945,7 +945,7 @@ a.combat-door:active .combat-door-scene {
   font-size: 14px;
 }
 
-/* The System's warning of a name the filter blocks (rename.js). */
+/* The System's warning of a name the game does not allow (rename.js). */
 .rename-warning {
   font-weight: 600;
 }

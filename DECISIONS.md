@@ -3573,15 +3573,6 @@ Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targo
 - **Trzeci wygląd Faktorii Kompanii** (2829, wersja 2) jest już wśród grafik siedzib w kodzie (`merchants-3`), obok Ogrodu Zielarzy i Huty Kowali (2783, 2784).
 - Moduł nadal jest wyłączony w grze i na wersji testowej.
 
-## Jeleń i smok: dwa nowe wierzchowce do Sklepu Systemu (22.12.2026)
-
-Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szybować w powietrzu, a przy tym nie być olbrzymi, żeby inne postaci na ekranie też się zmieściły. Do tego później trzeba poustawiać wszystkich jeźdźców w różnych odcieniach na tym wierzchowcu.” oraz „Niech ten Jeleń wygląda majestatycznie i smukło, nie jakiś przywalisty.”
-
-1. **Jeleń: wersja 2 przyjęta.** Smukły, brunatny jeleń szlachetny z wysokim porożem, w zielonej derce ze złotym szlaczkiem (`art/references/mounts/stag.png`, wpisy `stag` i `stag-b` w grupie `mount-skins` w `art/prompts.json`). Poroże zaczyna się przed głową jeźdźca, więc nikomu nie wychodzi z głowy.
-2. **Smok: wersje 1 i 2 odrzucone.** Autor: „zdecydowanie zbyt chudy ten smok, wygląda na wychudzonego, powinien być bardziej dostojny”. Smok idzie od nowa: masywny, umięśniony tułów, gruba szyja i nasada ogona, większa głowa z koroną rogów. Długość (ok. 156 pikseli) i wysokość lotu zostają, żeby reszta drużyny mieściła się na ekranie. Pozę i masę podaje szary manekin (`art/references/mounts/mannequin-dragon.png`).
-3. **Miejsce w scenie Walki.** Scena ma 192 piksele wysokości. Smok leci z siodłem 114 pikseli nad jej dołem i lekko się unosi i opada, a na ścieżce ma cień. Oba wierzchowce są narysowane od razu w wielkości gry (skala 1).
-4. **Brakujące szczegóły.** Oba kosztują po 1000 Punktów Systemu, jak pozostałe wierzchowce w Sklepie Systemu. Wierzchowiec w locie nie zostawia śladów na ziemi (kupiony ślad widać pod nim tylko wtedy, gdy sam unosi się w powietrzu), a w szeregu jest rysowany za pozostałymi jeźdźcami, żeby nikogo nie zasłaniał.
-
 ## App Store: decyzje autora (D1–D8, 22.12.2026)
 
 Autor (22.12.2026): „App Store: D1 A, D2 B, D3 A, D4 A, D5 A, D6 A, D7 A, D8 A”. Instrukcja ze wszystkimi wariantami: https://claude.ai/artifact/D6GoagW5BKpArHaETuxYCf.
@@ -3666,6 +3657,35 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Jeleń i Smok: dwa nowe wierzchowce do Sklepu Systemu (#554, 3035–3039, 3058, 3059, Jeleń w grze od 0.8.43, 22.12.2026)
+
+Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szybować w powietrzu, a przy tym nie być olbrzymi, żeby inne postaci na ekranie też się zmieściły. Do tego później trzeba poustawiać wszystkich jeźdźców w różnych odcieniach na tym wierzchowcu.” oraz „Niech ten Jeleń wygląda majestatycznie i smukło, nie jakiś przywalisty.”
+
+1. **Jeleń: wersja 2 przyjęta.** Smukły, brunatny jeleń szlachetny z wysokim porożem, w zielonej derce ze złotym szlaczkiem (`art/references/mounts/stag.png`, wpisy `stag` i `stag-b` w grupie `mount-skins` w `art/prompts.json`). Poroże zaczyna się przed głową jeźdźca, więc nikomu nie wychodzi z głowy.
+   - **Chód (3039, przyjęty bez uwag).** Stęp w czterech taktach z wysoko podnoszonymi kolanami: 12 klatek, 12 na sekundę (`stag` w `art/mounts.json`, szkice `stag-20261222T0823-1913218500`). Z PixelLab są tylko nogi, w kolorach przyjętego rysunku. Poroże, głowa, grzbiet i siodło to w każdej klatce przyjęty rysunek (`own` w `tools/mount-trots.py`), więc nie migoczą, a całe ciało miękko opada o 1–2 piksele i głowa podąża za nim klatkę później.
+   - **Jeźdźcy.** Wszystkie 190 wyglądów (75 form, 5 klas przed ewolucją i 15 skórek, mężczyzna i kobieta) w ośmiu odcieniach skóry siedzi w tym samym miejscu siodła, bez nowych rysunków i bez przesunięć. Towarzysze jeżdżą na swoich koniach (1559–1569).
+   - **Wodze.** Jeleń ma wodze na rysunku, od pyska wzdłuż szyi do siodła. Paski z dłoni jeźdźców wisiały kawałek nad jego szyją, więc jak u renifera dochodzą do tych wodzy osobną warstwą (`reins` jelenia w `data/animations.json`, `tools/reindeer-reins.py --mount stag`).
+   - **W Sklepie Systemu:** „Jeleń” („Stag”) za 1000 Punktów Systemu, zawsze w sprzedaży.
+2. **Smok: wersje 1 i 2 odrzucone.** Autor: „zdecydowanie zbyt chudy ten smok, wygląda na wychudzonego, powinien być bardziej dostojny”. Smok idzie od nowa: masywny, umięśniony tułów, gruba szyja i nasada ogona, większa głowa z koroną rogów. Długość (ok. 156 pikseli) i wysokość lotu zostają, żeby reszta drużyny mieściła się na ekranie. Pozę i masę podaje szary manekin (`art/references/mounts/mannequin-dragon.png`).
+   - **Wersje 3 i 4 (3038) też odrzucone.** Autor: „brzydki ogon, jest szersza szyja, a powinien być tułów bardziej masywny raczej”. Masa idzie w tułów, szyja jest węższa od niego i wygięta, a długi ogon płynie jednym łukiem i kończy się płetwą. Smok może mieć do ok. 165 pikseli długości.
+3. **Miejsce w scenie Walki.** Scena ma 192 piksele wysokości. Smok leci z siodłem 114 pikseli nad jej dołem i lekko się unosi i opada, a na ścieżce ma cień. Oba wierzchowce są narysowane od razu w wielkości gry (skala 1).
+4. **Brakujące szczegóły.** Oba kosztują po 1000 Punktów Systemu, jak pozostałe wierzchowce w Sklepie Systemu. Wierzchowiec w locie nie zostawia śladów na ziemi (kupiony ślad widać pod nim tylko wtedy, gdy sam unosi się w powietrzu), a w szeregu jest rysowany za pozostałymi jeźdźcami, żeby nikogo nie zasłaniał.
+   - **Jeźdźcy na Jeleniu (3059) przyjęci** bez uwag, a ze Smoków wersja 2 z 3058: łuski, masywny tułów i ogon w jednym łuku. Smok dostaje teraz animację lotu i jeźdźców.
+
+## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
+
+Autor: „Zakładane są gildie typu III Rzesza ze skrótami nazw SS albo nazwy postaci typu "obsrane jaja" - spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”, a o przycisku dla siebie: „Chcę taki przycisk też jak mówisz w Panelu Autora”. Zmienia punkt 1 „Nowych nazw od Systemu”: nazwy nie zmienia już System o najbliższej pełnej godzinie, tylko najpierw gracz.
+
+1. **Osobna, ostrzejsza lista tylko dla nazw** (`data/names.json`, `src/engine/names.js`). Czat zostaje łagodny (`words` w `data/chat.json`), a jego słowa działają w nazwach jak dotąd. Lista obejmuje nazwę postaci, konta, Gildii i skrót Gildii. Nazwy zestawów na stojaku i zapisanych talii widzi tylko ich właściciel, więc filtr ich nie sprawdza; przymierze i towarzysze nie mają nazw od gracza.
+2. **Rodzaje:** nazizm, faszyzm i inne zbrodnicze ideologie, organizacje i ich przywódcy; obrażanie ludzi (rasizm, antysemityzm, homofobia); wulgaryzmy w polskich odmianach i po angielsku. Odmowa mówi, o który rodzaj chodzi: „Nazwa nie może zawierać wulgaryzmów. Wybierz inną.”
+3. **Bez fałszywych trafień.** Wzór mówi, czy słowo liczy się tylko całe, od początku, czy w środku, a zwykłe słowa, które coś z listy tylko przypominają, są na liście wyjątków. SS liczy się tylko jako osobne słowo albo cały skrót („Jessie” i „Assassin” przechodzą), a SSS i „Ranga SS” to rangi, więc przechodzą. 88 i SA nie przechodzą tylko jako cały skrót Gildii: w nazwie postaci 88 to zwykle rok urodzenia („Tomek88”), a SA to spółka; razem z innym takim znakiem (1488, HH88) 88 nie przechodzi nigdzie. Sama Rzesza przechodzi („Rzesza Elfów”), Isis to imię i bogini, a nie przechodzi tylko ISIS wielkimi literami. Listę sprawdziły wszystkie nazwy z gry, ok. 550 imion, nazwisk, miast i słów w teście oraz słownik polski (3 mln form), angielski (275 tys. słów) i 119 tys. nazw miejscowości.
+4. **Jedno miejsce.** Zabrana nazwa trafia do tabeli `refused_names` (migracja 0210), a postać i Gildia dostają w swoim wierszu neutralną nazwę z numerem („Postać 12”, „Gildia 3” i skrót „G3”), konto żadnej. Wszystkie ekrany czytają nazwy z tych wierszy, więc neutralną nazwę widać od razu wszędzie: czat, Ranking, karta postaci, Gildia, Arena, Podbój, Targowisko. Kopie nazwy (wiadomości i oznaczenia na czacie, Kronika, oferty, Skrzynia Gildii, Loteria, mecze Ligi i Oblężenia) zmieniają się razem z nią, także na nową nazwę. Stara nazwa zostaje tylko w powtórkach walk stoczonych wcześniej, które widzą ich dwie strony, aż powtórka zniknie (najdłużej 2 tygodnie).
+5. **Okno przy wejściu.** Gracz widzi, o którą nazwę chodzi, i wybiera nową: „Nazwa Twojej postaci, „…”, łamie zasady gry. Wybierz nową, żeby grać dalej.” Zmiana jest darmowa i nie zużywa darmowej zmiany z Ustawień. Okna nie da się zamknąć, a serwer do tego czasu odrzuca każde inne działanie („Najpierw wybierz nową nazwę.”), oprócz zmiany nazwy, wyboru innej postaci, usunięcia tej i zgłoszenia błędu. Nazwę i skrót Gildii zmienia tylko lider, a członkowie widzą w Gildii „Lider musi zmienić nazwę Gildii.” i grają dalej. Nikt nie dostaje o tym publicznej wiadomości.
+6. **Po 14 dniach nazwę nadaje System** (`awayDays`), licząc od ostatniej wizyty gracza albo od zabrania nazwy, co było później (brakujący szczegół: nikt nie traci wyboru od razu po wdrożeniu). Postać dostaje imię z listy `generated`, Gildia neutralną nazwę i wolny skrót z `data/names.json`, a konto zostaje bez nazwy, bo nie musi jej mieć. Gracz albo lider dowie się o tym przy następnym wejściu.
+7. **Filtr przegląda nazwy** w pierwszej minucie po zmianie listy i o każdej pełnej godzinie (`src/server/refused-names.js`).
+8. **„Każ zmienić nazwę” w Panelu Autora.** Przycisk stoi przy każdej postaci i nazwie konta w „Szukaj gracza”, a przy Gildii (nazwa, skrót albo oba) w nowej części „Nazwy do zmiany”, gdzie Gildii szuka się po nazwie albo skrócie. Działa tak samo jak filtr, a kazanej nazwy ten gracz ani ta Gildia nie weźmie drugi raz. Ta sama część pokazuje, co czeka na zmianę, od kiedy i czy zatrzymał to filtr, czy autor. „Cofnij” oddaje nazwę, dopóki gracz jej nie zmienił. Brakujący szczegół: przy nazwie zatrzymanej przez filtr stoi „Zostaw nazwę”, które oddaje ją na stałe, gdy filtr się pomylił. Tylko konto autora, a `refused_names` pamięta, kto i kiedy wydał polecenie i jak się skończyło.
+9. **Sprawdzenie w grze.** `tools/names-census.mjs` (Actions, „Nazwy w liczbach”, uruchamiane ręcznie) podaje tylko liczby według rodzajów, bez nazw.
+
 ## Kropki Gildii: Podbój i Prośby (#552, 0.8.43, 22.12.2026)
 
 Autor (22.12.2026): „Podboje nie powinny się świecić na żółto powiadomieniem, jeśli Gildia ma wszystkie 3 tereny możliwe zajęte, za to Prośby od Gildii powinny wywoływać powiadomienie u innych graczy.”
@@ -3728,6 +3748,18 @@ Autor (22.12.2026): „w sklepie systemu powinna powstać osobna zakładka, wyś
 5. **Wejście.** Gdy coś jest limitowane, zakładka stoi nad pozostałymi i sklep otwiera się na niej. Gdy nic nie ma, zakładki nie widać i sklep otwiera się na Ramkach. Linki do innych zakładek działają jak dotąd.
 6. **Kropka.** Na sklepie w górnym pasku i na zakładce, tylko dopóki jest w niej coś, czego postać nie ma i czego gracz jeszcze nie widział na tym urządzeniu. Gaśnie po otwarciu zakładki.
 7. **Bez dat zostają** nagrody, których nie da się kupić: ozdoby z kalendarza, Bałwanek, Sanie Mikołaja i Izba z kominkiem z Wigilii oraz tło z Andrzejek.
+
+## Przegląd Profesji: teksty zgodne z grą (22.12.2026)
+
+Autor (22.12.2026): „Kolejne zadanie to przyjrzenie się Profesjom i znalezieniu nieścisłości logicznych albo gameplayowych.” Zwykłe błędy poprawione od razu, a sprawy do decyzji (blokada przepisów Jagny, plony Zielarstwa i Rybołówstwa i inne) czekają na autora.
+
+1. **Odblokowanie trzech nowszych Profesji.** Awans na 25. poziom postaci mówił tylko o Górnictwie i Jubilerstwie. Teraz ma też linie „Odblokowano Rybołówstwo. Systemowy Staw czeka w zakładce Profesje.”, „Odblokowano Rolnictwo. Systemowe Pole czeka w zakładce Profesje.” i „Odblokowano Gotowanie. Systemowa Kuchnia czeka w zakładce Profesje.” (`data/unlocks.json`).
+2. **Szklarnia.** Od #535 godzina w Systemowym Zagajniku daje 1,5 raza więcej ziół, a Szklarnia liczy jak dotąd, więc jej opis obiecywał za dużo: na 1. poziomie „2,5 h zbierania”, choć to 1 h 40 min. Opis budynku i napis nad grządkami podają teraz czas liczony tak jak w Zagajniku: 1,7 h na 1. poziomie i 16,7 h na 10. (`greenhouseGroveHours` w `src/engine/fortress.js`, `effectText` w `src/engine/camp.js`). Sama liczba ziół się nie zmienia.
+3. **Mikstury a plecak.** Próby Gildii mówiły, że mikstury ze skrzyni, które nie zmieszczą się w plecaku, przepadają, a Prośby Gildii, że mikstury potrzebują w nim miejsca. Od #337 mikstury nie zajmują miejsca, więc oba zdania zniknęły.
+4. **Próba „Wykonaj w Warsztacie”** nie ma już dopisku „Liczą się udane wyroby.”, bo od 0.5.98 każdy wyrób się udaje. Dopisek przy ulepszaniu zostaje, bo ulepszenie może się nie udać.
+5. **Jubilerstwo, „Jak to działa?”.** Opis mówił, że biżuteria ma zawsze poziom postaci. Od #321 poziom się wybiera, więc teraz: „Biżuterię zrobisz na swoim poziomie postaci albo na niższym…” i „Im wyższy poziom biżuterii, tym więcej kruszcu na sztukę.”.
+6. **Alchemia, szansa na dodatkową miksturę.** Ekran zaokrąglał ją do całych procent (5,5% pokazywał jako 6%). Teraz ma jedno miejsce po przecinku, tak jak szanse mistrzostwa w pozostałych Profesjach.
+7. **Testy:** `test/engine.test.js` (każda Profesja otwierana później niż zakładka ma swój komunikat), `test/fortress.test.js`, `test/guild-trials.test.js` i `test/alchemy-chance-page.test.js`.
 
 ## Portrety w odcieniach skóry od nowa (#547, 3017, 3018, 3023, 3028–3034, 0.8.43, 22.12.2026)
 

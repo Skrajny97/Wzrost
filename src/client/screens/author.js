@@ -45,6 +45,14 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   let gifts = null;
   let giftsOpen = false;
   let giftForm = null;
+  // „Nazwy do zmiany” (22.12.2026; author-names.js): the names that wait,
+  // read with the panel, and the guilds found by name or tag, each to order
+  // a new name for.
+  let names = [];
+  let namesOpen = false;
+  let guildWords = '';
+  let guilds = null;
+  let guildError = null;
   // Answers that come after the panel was left are dropped (the code
   // review: a skill's fight played on with sound on the next screen).
   let gone = false;
@@ -52,7 +60,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
 
   async function load() {
     try {
-      panel = await call('GET', '/api/author');
+      [panel, { waiting: names }] = await Promise.all([call('GET', '/api/author'), call('GET', '/api/author/names')]);
       error = null;
       // The dot on the settings follows the reports still open.
       state.user.bugReports = panel.counts.bugs;
@@ -74,6 +82,20 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       } catch (failure) {
         found = null;
         searchError = failure.message;
+      }
+    }
+    if (!gone) render();
+  }
+
+  async function findGuilds(text) {
+    guildWords = text.trim();
+    guilds = null;
+    guildError = guildWords.length < 2 ? 'Wpisz co najmniej 2 znaki.' : null;
+    if (!guildError) {
+      try {
+        ({ guilds } = await call('GET', `/api/author/guilds?q=${encodeURIComponent(guildWords)}`));
+      } catch (failure) {
+        guildError = failure.message;
       }
     }
     if (!gone) render();
@@ -219,6 +241,115 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
     );
   }
 
+  function namesToggle() {
+    return h('button', {
+      type: 'button',
+      class: 'button button--system button--small author-names-toggle',
+      'aria-expanded': String(namesOpen),
+      text: `${namesOpen ? 'Zwiń nazwy do zmiany' : 'Nazwy do zmiany'}${names.length > 0 ? ` (${formatNumber(names.length)})` : ''}`,
+      onClick: () => {
+        namesOpen = !namesOpen;
+        render();
+      },
+    });
+  }
+
+  // „Każ zmienić nazwę”: the names `kinds` of a character, an account or a
+  // guild (`id`) wait for a new one from now, after a short question; what
+  // was found is read again, to show them so.
+  function orderButton(label, kinds, id, name) {
+    const order = async () => {
+      const sure = await confirmAction({
+        title: 'Kazać zmienić nazwę?',
+        text: `„${name}” zniknie z gry od razu, a inni zobaczą neutralną nazwę z numerem. ${kinds.some((kind) => kind === 'guild' || kind === 'tag') ? 'Lider' : 'Gracz'} wybierze nową przy najbliższym wejściu do gry. Do tego czasu cofniesz to w „Nazwy do zmiany”.`,
+        confirmLabel: 'Każ zmienić',
+        danger: true,
+      });
+      if (!sure) return;
+      ({ waiting: names } = await call('POST', '/api/author/names', { kinds, id }));
+      toast('Polecenie zapisane.');
+      if (found) await find(words);
+      if (guilds) await findGuilds(guildWords);
+      if (!gone) render();
+    };
+    return h('button', { type: 'button', class: 'button button--danger button--small', text: label, onClick: (event) => withButton(event.currentTarget, order) });
+  }
+
+  const NAME_KINDS = { character: 'postać', account: 'konto', guild: 'Gildia', tag: 'skrót Gildii' };
+  const REASONS = { terror: 'zbrodnicza ideologia albo organizacja', hate: 'obraża ludzi', vulgar: 'wulgaryzm' };
+
+  function nameCard(one) {
+    const own = one.source === 'author';
+    const back = async () => {
+      const sure = await confirmAction({
+        title: own ? 'Cofnąć polecenie?' : 'Zostawić tę nazwę?',
+        text: `„${one.name}” wróci do gry od razu${own ? '' : ', a filtr już jej nie ruszy'}.`,
+        confirmLabel: own ? 'Cofnij' : 'Zostaw',
+      });
+      if (!sure) return;
+      try {
+        ({ waiting: names } = await call('POST', '/api/author/names/withdraw', { id: one.id }));
+      } catch (failure) {
+        ({ waiting: names } = await call('GET', '/api/author/names'));
+        toast(failure.message);
+      }
+      if (found) await find(words);
+      if (guilds) await findGuilds(guildWords);
+      if (!gone) render();
+    };
+    return h(
+      'li',
+      { class: 'card author-account' },
+      h('p', { class: 'author-account-head' }, h('strong', { text: one.name }), h('span', { class: 'author-google', text: NAME_KINDS[one.kind] })),
+      h('p', { class: 'author-account-character', text: own ? 'Twoje polecenie' : `Filtr${REASONS[one.reason] ? `: ${REASONS[one.reason]}` : ''}` }),
+      h('p', { class: 'author-account-date', text: [`czeka od ${dateTimeFormat.format(new Date(one.since))}`, one.kind === 'tag' && `Gildia „${one.guild}”`, one.now ? `teraz: ${one.now}` : 'teraz bez nazwy'].filter(Boolean).join(' · ') }),
+      h('p', { class: 'author-account-date', text: `${one.login ? `${one.kind === 'guild' || one.kind === 'tag' ? 'Lider' : 'Login'}: ${one.login}` : 'bez konta'} · ostatnio w grze: ${one.seenAt ? dateTimeFormat.format(new Date(one.seenAt)) : 'brak zapisu'}` }),
+      h('div', { class: 'author-account-chat' }, h('button', { type: 'button', class: 'button button--world button--small', text: own ? 'Cofnij' : 'Zostaw nazwę', onClick: (event) => withButton(event.currentTarget, back) })),
+    );
+  }
+
+  function guildCard(guild) {
+    const waits = (kind) => guild.waiting.includes(kind);
+    return h(
+      'li',
+      { class: 'card author-account' },
+      h('p', { class: 'author-account-head' }, h('strong', { text: `${guild.name} [${guild.tag}]` })),
+      h('p', { class: 'author-account-character', text: `Członkowie: ${formatNumber(guild.members)}${guild.leader ? ` · lider: ${guild.leader}` : ''}` }),
+      guild.waiting.length > 0 && h('p', { class: 'author-account-date', text: `Czeka na zmianę: ${[waits('guild') && 'nazwa', waits('tag') && 'skrót'].filter(Boolean).join(' i ')}` }),
+      h(
+        'div',
+        { class: 'author-account-chat' },
+        !waits('guild') && orderButton('Każ zmienić nazwę', ['guild'], guild.id, guild.name),
+        !waits('tag') && orderButton('Każ zmienić skrót', ['tag'], guild.id, guild.tag),
+        guild.waiting.length === 0 && orderButton('Każ zmienić oba', ['guild', 'tag'], guild.id, `${guild.name} [${guild.tag}]`),
+      ),
+    );
+  }
+
+  // The names that wait, whoever refused them, and the search of a guild; a
+  // character's and an account's name is ordered changed in „Szukaj gracza”.
+  function namesPart() {
+    if (!namesOpen) return null;
+    const field = h('input', { id: 'author-guild', type: 'search', maxlength: '64', autocomplete: 'off', enterkeyhint: 'search', placeholder: 'Nazwa albo skrót Gildii' });
+    field.value = guildWords;
+    const form = h(
+      'form',
+      { class: 'author-search-form', onSubmit: (event) => { event.preventDefault(); withButton(form.querySelector('button'), () => findGuilds(field.value)); } },
+      h('div', { class: 'field author-search-field' }, h('label', { class: 'field-label', for: 'author-guild', text: 'Szukaj Gildii' }), field),
+      h('button', { type: 'submit', class: 'button button--system', text: 'Szukaj' }),
+    );
+    return h(
+      'section',
+      { class: 'card stack author-search', 'aria-label': 'Nazwy do zmiany' },
+      h('h2', { class: 'card-title', text: 'Nazwy do zmiany' }),
+      h('p', { class: 'muted small', text: 'Te nazwy zatrzymał filtr albo Ty. Gracz wybierze nową przy najbliższym wejściu do gry, a po 14 dniach bez niego nazwę nada System. Nazwę postaci albo konta każesz zmienić w „Szukaj gracza” niżej.' }),
+      form,
+      guildError && h('p', { class: 'muted', text: guildError }),
+      guilds && (guilds.length === 0 ? h('p', { class: 'muted', text: `Nie ma takiej Gildii: „${guildWords}”.` }) : h('ol', { class: 'author-accounts', 'aria-label': 'Znalezione Gildie' }, guilds.map(guildCard))),
+      names.length === 0 ? h('p', { class: 'muted', text: 'Żadna nazwa nie czeka na zmianę.' }) : h('ol', { class: 'author-accounts', 'aria-label': 'Czekają na zmianę' }, names.map(nameCard)),
+    );
+  }
+
   async function toggleNews() {
     if (!newsOpen) news = await call('GET', '/api/author/news');
     newsOpen = !newsOpen;
@@ -359,7 +490,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: 'Panel autora' }), h('p', { class: 'page-subtitle', text: 'Zgłoszenia błędów, konta i postacie' })),
         h('a', { class: 'button button--system back-button', href: backHash }, icon('back', { size: 20 }), 'Powrót'),
       ),
-      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), skillsToggle(), skillsPreview(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
+      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), namesToggle(), namesPart(), skillsToggle(), skillsPreview(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
       h('button', {
         type: 'button',
         class: 'button button--world',
@@ -425,6 +556,8 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         account.google && h('span', { class: 'author-google', text: 'Google' }),
       ),
       account.accountName && h('p', { class: 'author-account-date', text: `Login: ${account.login}` }),
+      account.refused && h('p', { class: 'author-account-date', text: `Nazwa konta czeka na zmianę: „${account.refused}”` }),
+      account.accountName && h('div', { class: 'author-account-chat' }, orderButton('Każ zmienić nazwę konta', ['account'], account.id, account.accountName)),
       h('p', { class: 'author-account-mail', text: account.email ? `${account.email}${account.emailConfirmed ? '' : ' (niepotwierdzony)'}` : 'bez adresu e-mail' }),
       account.characters.length === 0
         ? h('p', { class: 'author-account-character', text: 'bez postaci' })
@@ -432,7 +565,12 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
             'ul',
             { class: 'author-found-characters' },
             account.characters.map((one) =>
-              h('li', { class: 'author-account-character', text: `${one.name} · ${one.className}, poziom ${one.level}, klasa ${one.classLevel}${one.playing ? ' · gra nią teraz' : ''}` }),
+              h(
+                'li',
+                { class: 'author-account-character' },
+                `${one.name} · ${one.className}, poziom ${one.level}, klasa ${one.classLevel}${one.playing ? ' · gra nią teraz' : ''}${one.refused ? ` · czeka na zmianę: „${one.refused}”` : ''}`,
+                !one.refused && h('div', { class: 'author-account-chat' }, orderButton('Każ zmienić nazwę', ['character'], one.id, one.name)),
+              ),
             ),
           ),
       h('p', { class: 'author-account-date', text: `${seen} · konto od ${dateTimeFormat.format(new Date(account.createdAt))}` }),

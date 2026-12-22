@@ -10,7 +10,7 @@
 import { buildingLevel, campLevel } from './camp.js';
 import { eventChance } from './events.js';
 import { explorationPace, withRareOdds } from './hunt.js';
-import { herbsPerHour } from './professions.js';
+import { gatheringYield, herbsPerHour } from './professions.js';
 import { classXpToNext, xpPerHour } from './progression.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -290,13 +290,23 @@ export function blessingPlan(levels, content) {
 }
 
 // The Szklarnia (426 A): the hours of gathering in the Systemowy Zagajnik it
-// grows of the chosen herb each day, half an hour a level.
+// grows of the chosen herb each day (`perLevel` in data/buildings.json).
 /**
  * @param {Levels} levels
  * @param {Content} content
  * @returns {number}
  */
 export const greenhouseHours = (levels, content) => fortressEffect(levels, 'greenhouse', content).value;
+
+// The same day's growth as hours in the Zagajnik itself, for the texts: an
+// hour there brings `gathering.yield` times the herbs the Szklarnia counts
+// with (#535), so it takes that much less of it.
+/**
+ * @param {Levels} levels
+ * @param {Content} content
+ * @returns {number}
+ */
+export const greenhouseGroveHours = (levels, content) => greenhouseHours(levels, content) / gatheringYield(content);
 
 // The class XP of a training of the Plac treningowy (1493): `levelShare`
 // of the XP the class's level needs (classXpToNext), or `share` of what an

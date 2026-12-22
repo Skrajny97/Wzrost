@@ -330,7 +330,9 @@ export function effectText(building, level, content) {
   const { effect } = building;
   // The Strażnica gives only its first effect below `fromLevel`.
   if (effect.fromLevel && level < effect.fromLevel) return effect.startText;
-  const value = effectAt(effect, level);
+  // The Szklarnia's hours are told as those of the Zagajnik, where an hour
+  // brings `gathering.yield` times the herbs it counts with (#535).
+  const value = effectAt(effect, level) / (effect.kind === 'greenhouse' ? (content.gathering.yield ?? 1) : 1);
   const text = effect.text
     .replace('{value}', shownValue(value, effect.unit, content))
     .replace('{hours}', `${effect.storageHours * level}\u00a0h`)

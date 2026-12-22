@@ -3,7 +3,7 @@
 // the same rules and the same filter of words (src/engine/names.js), and
 // none of them shared by two players, whatever the letter case.
 
-import { alphabetOf, alphabetsOf, blockedName, nameLook } from '../engine/index.js';
+import { alphabetOf, alphabetsOf, nameLook, refusedNameKind } from '../engine/index.js';
 import { content } from './content.js';
 import { ApiError } from './http.js';
 import { language } from './i18n.js';
@@ -22,9 +22,18 @@ const DAY = 24 * 3600000;
 const nameCharacter = (character) => /^[0-9_' -]$/.test(character) || alphabetOf(character) !== null;
 const ALLOWED_TEXT = 'Mogą być litery alfabetu łacińskiego, greckiego albo cyrylicy, cyfry, spacje, myślniki, apostrofy i podkreślniki.';
 
+// Throws for a name the filter refuses, or a guild's tag (`tag`), saying
+// why (data/names.json).
+export function refuseBlocked(name, { tag = false } = {}) {
+  const { kinds, texts } = content().names;
+  const found = refusedNameKind(name, content(), { tag });
+  if (found === null) return;
+  const { why } = kinds.find((kind) => kind.id === found);
+  throw new ApiError(400, tag ? 'invalid_tag' : 'invalid_name', (tag ? texts.refusedTag : texts.refused).replace('{why}', () => why));
+}
+
 // A name by these rules, or an error with `words` (length, sign with {sign}
-// for the sign that may not be there, invisible, alphabet, start, end,
-// refused for the filter).
+// for the sign that may not be there, invisible, alphabet, start, end).
 export function checkedName(value, words) {
   const name =
     typeof value === 'string'
@@ -47,8 +56,7 @@ export function checkedName(value, words) {
                 ? words.end
                 : null;
   if (problem) throw new ApiError(400, 'invalid_name', problem);
-  // The mildest filter of vulgar names there can be (names.js).
-  if (blockedName(name, content())) throw new ApiError(400, 'invalid_name', words.refused);
+  refuseBlocked(name);
   // Nor the words of the chat's role tags, or a look of them: "Kowal
   // (admin)" would read as the author's message (the security review of
   // 12.11.2026). An l there reads as the i it may stand for ("AdmIn").
@@ -71,7 +79,6 @@ export function validateName(value) {
     alphabet: 'Imię postaci musi być zapisane jednym alfabetem.',
     start: 'Imię postaci musi zaczynać się od litery.',
     end: 'Imię postaci musi kończyć się literą albo cyfrą.',
-    refused: content().chat.names.refused,
     reserved: 'To imię jest zastrzeżone. Wybierz inne.',
   });
 }
@@ -139,10 +146,11 @@ export const ALL_CHARACTERS = { table: 'characters', column: 'name', key: 'name_
 export const OTHER_CHARACTERS = { table: 'characters', column: 'name', key: 'name_key', where: "user_id != ? AND role IN ('player', 'aside')" };
 
 // The account's name as the chat shows it before a character's (832 A):
-// none when the account has none, when the filter blocks it now (a word
-// added to the filter later), or when it is that character's name itself.
+// none when the account has none, or when it is that character's name
+// itself. One the game does not allow leaves the account without a name
+// (refused-names.js).
 export function chatAccountName(account, characterName) {
-  if (typeof account !== 'string' || account === '' || blockedName(account, content())) return null;
+  if (typeof account !== 'string' || account === '') return null;
   return nameKey(account) === nameKey(String(characterName ?? '')) ? null : account;
 }
 
@@ -157,14 +165,14 @@ export function withPoints(text, price, points = 0) {
 // The account's name as the page sees it (sessions.js userView), from the
 // users' row: `accountName` (null until the player chooses one),
 // `accountNameFrom` (when it may change again: 0 for now, as the first
-// choice and the change of a name the filter blocks now) and
+// choice, also in place of a name the game does not allow) and
 // `accountNameHint` (whether the chat tells once where to set it).
 export function accountNameView(row) {
   const name = row.account_name ?? null;
   const days = content().chat.accounts.days;
   return {
     accountName: name,
-    accountNameFrom: name !== null && !blockedName(name, content()) && row.account_name_at ? row.account_name_at + days * DAY : 0,
+    accountNameFrom: name !== null && row.account_name_at ? row.account_name_at + days * DAY : 0,
     accountNameHint: name === null && (row.account_name_hint ?? 0) === 0,
   };
 }

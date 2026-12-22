@@ -1,4 +1,5 @@
 [
-  { "name": "propozycja, Chór Arcykapłana jak w grze", "set": { "skill:choir.heal": [0.08213, 0.09906], "skill:choir.chorus": [0.3063, 0.6126] } },
-  { "name": "propozycja, Nieprzełamany Kolosa leczy jak w grze", "set": { "skill:unbroken.heal": [0.4233, 0.5738] } }
+  {"name": "propozycja B, cios kończy się na przywołańcu (jak w grze), a późni przywoływacze mają niższe liczby", "set": {"balance.combat.summonThrough": 0, "skill:pack-chief.hp": [0.28, 0.43], "skill:pack-chief.power": [2.6, 4.0], "skill:white-pack.hp": [0.1, 0.15], "skill:white-pack.power": [1.3, 2.0], "skill:aurochs-call.power": [1.8, 3.0], "skill:aurochs-call.hp": [0.24, 0.41], "skill:eternal-legion.power": [3.4, 5.2], "skill:pestilence.power": [4.2, 6.3]}},
+  {"name": "propozycja, Chór Arcykapłana jak w grze", "set": {"skill:choir.heal": [0.08213, 0.09906], "skill:choir.chorus": [0.3063, 0.6126]}},
+  {"name": "propozycja, Nieprzełamany Kolosa leczy jak w grze", "set": {"skill:unbroken.heal": [0.4233, 0.5738]}}
 ]

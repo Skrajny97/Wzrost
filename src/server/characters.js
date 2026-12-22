@@ -2,7 +2,6 @@
 // stat points.
 
 import {
-  blockedName,
   chamberReady,
   createRng,
   areaFor,
@@ -21,6 +20,7 @@ import {
   gearSetCount,
   gearSetIds,
   greenhouseCollectorTakes,
+  greenhouseGroveHours,
   greenhouseHours,
   greenhouseStore,
   knownHerbs,
@@ -178,6 +178,7 @@ import { t } from './i18n.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { bagMarket, marketRemoval, teamOf, teamView } from './market.js';
 import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName, withPoints } from './names.js';
+import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } from './refused-names.js';
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
@@ -379,7 +380,8 @@ async function playerOf(db, row) {
     // (queueSizeOf) and its account the Większa Skrzynia Konta
     // (chestSlots). The day of its last duel on the Arena and of its last
     // match of cards there, with how many fell on it, for the quests'
-    // limits (activitiesLeft).
+    // limits (activitiesLeft). The names its player has to change
+    // (refused-names.js).
     db
       .prepare(
         `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = ?) AS waiting, ${guildTagSql('?')} AS guild_tag,
@@ -390,9 +392,10 @@ async function playerOf(db, row) {
            EXISTS (SELECT 1 FROM queue_space WHERE character_id = ?) AS queue_space,
            (SELECT chest_space FROM users WHERE id = ?) AS chest_space,
            (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = ?) AS arena_day,
-           (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = ?) AS card_arena_day`,
+           (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = ?) AS card_arena_day,
+           ${waitingNamesSql('?')} AS renames`,
       )
-      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id),
+      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id, row.user_id),
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
     db.prepare('SELECT id, data FROM storage_items WHERE character_id = ? ORDER BY id').bind(row.id),
@@ -429,6 +432,8 @@ async function playerOf(db, row) {
     marketWaiting: parcels.results[0]?.waiting ?? 0,
     marketEnds: JSON.parse(parcels.results[0]?.market_ends ?? '[]'),
     guildTag: parcels.results[0]?.guild_tag ?? null,
+    // The names its player has to change first: [{ kind, name }].
+    renames: JSON.parse(parcels.results[0]?.renames ?? '[]'),
     // Whether it bought the Większy Plecak in the Sklep Systemu (1634 A;
     // bagCapacityOf) and the Dłuższa kolejka budowy (queueSizeOf), and its
     // account the Większa Skrzynia Konta (1633 A; chestSlots).
@@ -1506,13 +1511,13 @@ function blessingView(player, levels, now, building) {
 // The Szklarnia as its screen shows it: the herbs it may grow (those known
 // from Zielarstwa), how much of the chosen one a day, and its store now.
 function greenhouseView(player, levels, now) {
-  const hours = greenhouseHours(levels, content());
-  if (!fortressOn() || hours <= 0) return null;
+  if (!fortressOn() || greenhouseHours(levels, content()) <= 0) return null;
   const herbalism = professionState(JSON.parse(player.row.professions ?? '{}'), content().gathering.profession).level;
   const { greenhouse } = JSON.parse(player.row.fortress ?? '{}');
   const store = greenhouseStore(levels, greenhouse, herbalism, now, content(), rankGoodsOf(player.row, 'herbalists'));
   return {
-    hours,
+    // As hours in the Zagajnik (greenhouseGroveHours): what the page says.
+    hours: greenhouseGroveHours(levels, content()),
     herbs: knownHerbs(herbalism, content()).map((herb) => ({ id: herb.id, name: herb.name })),
     current: store && { herb: store.herb, name: content().herbsById[store.herb].name, perDay: store.perDay, limit: store.limit, capacity: store.capacity, amount: store.amount, since: store.since },
   };
@@ -2315,9 +2320,11 @@ export function characterView(player, now) {
     // numbers and the offers open now (bagMarket in market.js), or null
     // without the Osada.
     market: settlementOpen(row) ? bagMarket(row, player.marketEnds ?? [], now) : null,
-    // A name the filter blocks (names.js): the game asks for a new one, and
-    // nothing else goes on until it has it.
-    nameBlocked: blockedName(row.name, content()),
+    // The names the game does not allow or the author ordered changed, of
+    // the character, its account and the guild it leads (refused-names.js):
+    // the page asks for new ones, and nothing else goes on until they are
+    // there. [{ kind, name }], the name as it was.
+    renames: player.renames ?? [],
     // The one change of the name the Ustawienia offer, and the System's
     // word after it gave the character a new name itself.
     canRename: !row.name_changed,
@@ -2798,6 +2805,7 @@ export async function createCharacter(context) {
   const skin = body.skin === undefined ? content().defaultSkin : validSkin(body.skin);
 
   const db = context.env.DB;
+  await refuseOrdered(db, ['character', 'account'], { userId: session.userId }, name);
   if (await accountNameTaken(db, name, session.userId)) throw accountNameError();
   const max = content().balance.account.characters;
   const full = () => new ApiError(409, 'characters_full', `Masz już ${max} postaci. Usuń jedną z nich, żeby stworzyć nową.`);
@@ -2949,7 +2957,7 @@ export async function chooseCharacter(context) {
 
 // POST /api/character/name { name, paid }: the new name, checked as a new
 // character's is; the chat's messages it wrote take it too. A character
-// whose name the filter blocks (names.js) must take one, and any character
+// whose name the game does not allow (refused-names.js) must take one, and any character
 // may change its name once in the Ustawienia for free (the author:
 // "jednorazowo, po czym opcja się blokuje"); the change the filter forces
 // does not count. Every next change costs chat.names.price Punkty Systemu
@@ -2957,29 +2965,20 @@ export async function chooseCharacter(context) {
 // postaci [...] za Punkty Systemu. Powiedzmy 100 Punktów Systemu"), paid
 // only when the page asked to pay (`paid`), so no tap pays unawares, and
 // only from the row as it was read, the points won in the game first.
-// What shows a character's name besides its own row, once it has `name`
-// (`renamed`: { sql, binds }, true only when the row took it): its chat
-// messages and its offers open on the Targowisko, whose seller everyone
-// sees (the code review, 12.11.2026: a blocked name the System renamed
-// stayed on them until the auction ended).
-const nameShown = (db, characterId, name, renamed = { sql: '1', binds: [] }) => [
-  db.prepare(`UPDATE chat_messages SET name = ? WHERE character_id = ? AND ${renamed.sql}`).bind(name, characterId, ...renamed.binds),
-  db.prepare(`UPDATE market_offers SET seller_name = ? WHERE seller_id = ? AND state = 'open' AND ${renamed.sql}`).bind(name, characterId, ...renamed.binds),
-];
-
 // The name may change during an exploration: nothing there depends on it.
 export async function renameCharacter(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const words = content().chat.names;
   const { row } = player;
-  const forced = blockedName(row.name, content());
+  const forced = player.renames.some((one) => one.kind === 'character');
   const price = forced || !row.name_changed ? 0 : words.price;
   if (price > 0 && body.paid !== true) throw new ApiError(409, 'name_locked', withPoints(words.locked, price));
   const name = validateName(body.name);
   if (name === row.name) throw new ApiError(409, 'same_name', words.same);
   if (row.system_points < price) throw new ApiError(409, 'not_enough_points', withPoints(words.poor, price, row.system_points));
   const db = context.env.DB;
+  await refuseOrdered(db, ['character', 'account'], { userId: session.userId }, name);
   await refuseLookAlike(db, name, row.id);
   if (await accountNameTaken(db, name, session.userId)) throw accountNameError();
   const pay = price > 0 ? ', system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?))' : '';
@@ -2987,11 +2986,14 @@ export async function renameCharacter(context) {
     await atomically(db, [
       ...(price > 0
         ? [assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT system_points FROM characters WHERE id = ?) >= ?', [row.id, row.version, row.id, price])]
-        : []),
+        : // Free only while the name still waits: the author may give it back.
+          forced
+          ? [assertion(db, "EXISTS (SELECT 1 FROM refused_names WHERE kind = 'character' AND subject_id = ? AND ended_at IS NULL)", [row.id])]
+          : []),
       db
         .prepare(`UPDATE characters SET name = ?, name_key = ?, name_changed = name_changed + ?, name_notice = NULL${pay}, version = version + 1 WHERE id = ?`)
         .bind(name, nameKey(name), forced ? 0 : 1, ...(price > 0 ? [price, price] : []), row.id),
-      ...nameShown(db, row.id, name),
+      ...(forced ? [...nameEverywhere(db, row.id, session.userId, row.name, name), endWait(db, 'character', row.id, 'changed', context.now)] : nameShown(db, row.id, name)),
     ]);
   } catch (error) {
     if (String(error?.message).includes('name_key')) throw new ApiError(409, 'name_taken', 'To imię nosi już inna postać w grze. Wybierz inne.');
@@ -3016,58 +3018,6 @@ export async function weekNoticeSeen(context) {
   const { startsAt } = weekAt(context.now, content());
   await context.env.DB.prepare('UPDATE characters SET week_seen = ? WHERE id = ? AND COALESCE(week_seen, 0) < ?').bind(startsAt, player.row.id, startsAt).run();
   return json({ character: characterView(await loadPlayer(context.env.DB, session.userId), context.now) });
-}
-
-// The scheduled run (index.js), at the top of every hour from names.renameAt
-// on (the author: "W poniedziałek o godz. 1:00 czasu polskiego zmień nazwy
-// postaci [...], które mają niecenzuralne na takie, które są akceptowalne.
-// Po prostu im je wygeneruj."): every character whose name the filter
-// blocks gets a name from names.generated for its look, the first one free
-// in an order drawn from its id, or with its id after it when all are
-// taken; its chat messages take it too, and its player is told. Returns
-// the characters renamed.
-export async function renameBlockedNames(env, now) {
-  const words = content().chat.names;
-  const from = Date.parse(words.renameAt);
-  if (!(now >= from) || new Date(now).getUTCMinutes() !== 0) return 0;
-  const db = env.DB;
-  const { results } = await db.prepare('SELECT id, user_id, name, appearance FROM characters').all();
-  let renamed = 0;
-  for (const row of results.filter((one) => blockedName(one.name, content()))) {
-    const pool = words.generated[row.appearance === 'female' ? 'female' : 'male'];
-    const rng = createRng(`name:${row.id}`);
-    const order = pool.map((name) => ({ name, key: rng.float(0, 1) })).sort((a, b) => a.key - b.key).map(({ name }) => name);
-    let name = null;
-    for (const candidate of order) {
-      // Free of the characters and of the other accounts' names (832 A).
-      const key = nameKey(candidate);
-      const taken = await db
-        .prepare('SELECT EXISTS (SELECT 1 FROM characters WHERE name_key = ?) OR EXISTS (SELECT 1 FROM users WHERE account_name_key = ? AND id != ?) AS taken')
-        .bind(key, key, row.user_id)
-        .first();
-      if (!taken.taken) {
-        name = candidate;
-        break;
-      }
-    }
-    name ??= `${order[0]}${row.id}`;
-    // Only while the character still has the name read: one its player chose
-    // meanwhile (free for a blocked name) stays (the code review,
-    // 12.11.2026). A name someone took meanwhile stops only this character's
-    // renaming, until the next hour, not the whole run.
-    try {
-      const [done] = await db.batch([
-        db
-          .prepare('UPDATE characters SET name = ?, name_key = ?, name_notice = ?, version = version + 1 WHERE id = ? AND name = ?')
-          .bind(name, nameKey(name), words.renamed.replace('{name}', name), row.id, row.name),
-        ...nameShown(db, row.id, name, { sql: 'EXISTS (SELECT 1 FROM characters WHERE id = ? AND name = ?)', binds: [row.id, name] }),
-      ]);
-      if (done.meta.changes === 1) renamed += 1;
-    } catch (error) {
-      if (!String(error?.message).includes('UNIQUE')) throw error;
-    }
-  }
-  return renamed;
 }
 
 const validAppearance = (id) => {
@@ -3213,6 +3163,9 @@ export function characterRemoval(db, id, now) {
     // and the gift codes it took for the account (11.11.2026): else a new
     // character given its id would take them as its own.
     ...detachedRows(db, '= ?', [id]),
+    // The names taken off it (refused-names.js) stay as the record, detached
+    // the same way.
+    db.prepare("UPDATE refused_names SET subject_id = -subject_id, ended_at = COALESCE(ended_at, ?), outcome = COALESCE(outcome, 'removed') WHERE kind = 'character' AND subject_id = ?").bind(now, id),
     db.prepare('DELETE FROM characters WHERE id = ?').bind(id),
   ];
 }

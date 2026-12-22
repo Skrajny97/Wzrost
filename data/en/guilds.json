@@ -360,7 +360,7 @@
       "towers": { "text": "Win {count} {noun} in the Towers.", "counted": ["fight", "fights", "fights"] },
       "gatherAny": { "text": "Gather {count} {noun} in total.", "counted": ["herb", "herbs", "herbs"] },
       "brewAny": { "text": "Brew {count} {noun} in total.", "counted": ["potion", "potions", "potions"] },
-      "makeAny": { "text": "Craft {count} {noun} in the Workshop.", "counted": ["item", "items", "items"], "note": "Successful crafts count." },
+      "makeAny": { "text": "Craft {count} {noun} in the Workshop.", "counted": ["item", "items", "items"] },
       "process": { "text": "Process {count} {noun} at the Disassembly Table.", "counted": ["material", "materials", "materials"] },
       "salvage": { "text": "Disassemble {count} {noun} at the Disassembly Table.", "counted": ["item", "items", "items"] },
       "orders": { "text": "Complete {count} {noun} in the Settlement.", "counted": ["order", "orders", "orders"] },
@@ -384,7 +384,7 @@
         "On Monday the board has {first} trials, and every day {daily} new ones are added. At most {perDay} of your trials go onto the guild's bar for each day of the week: {twoDays} in all by Tuesday, {threeDays} by Wednesday, and so on. Those completed beyond that will go onto the bar on the following days.",
         "The members' completed trials fill a shared bar with {thresholds} thresholds. Each threshold reached gives a chest to everyone who completes at least one trial this week.",
         "The thresholds grow with the number of active members, that is, those whose account was in the game in the last {days} days, counted when the board is drawn. Whoever joins later raises the thresholds in part: the fewer days left until Sunday, the less.",
-        "The chest holds gold, Time Points, the material of creatures from the place your class goes to, and supplies: herbs, fish, crops, dishes or potions. Potions go to your bag, and those that do not fit are lost. The last four thresholds also give System Points.",
+        "The chest holds gold, Time Points, the material of creatures from the place your class goes to, and supplies: herbs, fish, crops, dishes or potions. The last four thresholds also give System Points.",
         "You can claim the chest until the end of next week. A new board comes on Monday at midnight."
       ],
       "bar": "Guild bar",
@@ -442,7 +442,7 @@
       "how": [
         "You can have one request up at a time, for up to {most} of one material, herb, potion, mineral, scroll or Pantry good. You can add the next one {wait} hours after the previous. You can withdraw a request no one has given anything to yet and add a new one at once.",
         "A request stays up until someone fills it, until you withdraw it, or for {open} hours. The pieces given come to you at once, with the giver's name, and you thank each gift with a single tap.",
-        "Potions go to the bag, so they need room in it. You cannot ask for items or gold. The Encyclopedia will not count the pieces given: only what the character obtains or makes on their own counts.",
+        "You cannot ask for items or gold. The Encyclopedia will not count the pieces given: only what the character obtains or makes on their own counts.",
         "Giving brings no gold or System rewards. It counts towards the Benefactors of the week ranking and the Guild Trials. Characters of one account do not give each other anything."
       ],
       "ask": "Ask the guild",

@@ -1,0 +1,117 @@
+{
+  "$comment": "Nazwy, których gra nie przyjmuje (src/engine/names.js, src/server/refused-names.js; autor 22.12.2026: „spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”). Tylko nazwy, które widzą inni: postaci, konta, Gildii i jej skrótu. Czat ma swój łagodniejszy filtr (words w data/chat.json), a jego słowa działają także tutaj. kinds: rodzaje, a w każdym words: wzory słów, bez znaczenia wielkości liter i polskich znaków, także zapisane podobnymi literami i cyframi albo z powtórzonymi literami. Wzór bez gwiazdki to całe słowo, „srac*” początek słowa, „*sraka” koniec, „*gowno*” dowolna część słowa, a wzór z odstępem („trzecia rzesza”) to słowa obok siebie. codes: krótkie znaki tylko jako całe osobne słowo, liczba albo skrót, nigdy w środku słowa. capitals: jak codes, ale tylko zapisane wielkimi literami (ISIS, a nie Isis, imię i bogini). tags: tylko jako cały skrót Gildii (88 w nazwie postaci to zwykle rok urodzenia, a SA spółka). why: dlaczego gra nie przyjmuje takiej nazwy (texts.refused i texts.refusedTag). allowed: zwykłe słowa i nazwy, w których coś z listy tylko się trafia; mają te same wzory i idą przed zakazami. placeholders: neutralna nazwa z numerem, którą widzą wszyscy, dopóki gracz nie wybierze nowej. awayDays: po tylu dniach bez gracza w grze (liczonych od ostatniej wizyty albo od zakazu, co było później) System sam nadaje nazwę: postaci z chat.names.generated w data/chat.json, Gildii z guilds, a konto zostaje bez nazwy. texts: słowa okna i Gildii.",
+  "kinds": [
+    {
+      "id": "terror",
+      "why": "nie może nawiązywać do zbrodniczych ideologii, organizacji ani ich przywódców",
+      "words": [
+        "iii rzesza", "lll rzesza", "iii rzeszy", "iii rzesze", "iii rzeszo", "3 rzesza", "3 rzeszy", "3 rzesze", "rzesza iii", "rzesza 3",
+        "trzecia rzesza", "trzeciej rzeszy", "trzecia rzesze", "tysiacletnia rzesza", "iv rzesza", "4 rzesza", "czwarta rzesza",
+        "iii reich", "3 reich", "3rd reich", "third reich", "3 rd reich", "drittes reich", "dritte reich", "iv reich", "4 reich", "4th reich", "fourth reich",
+        "*hitler*", "adolf h", "*himmler*", "*goebbels*", "*goering*", "hermann goring", "*heydrich*", "eichmann", "mengele", "rudolf hess", "rudolf hoss", "rudolf hoess", "amon goth", "*fuhrer*", "*fuehrer*",
+        "*nsdap*", "*gestapo*", "*wehrmacht*", "waffenss", "ssman", "ssmani", "ssmann", "esesman*", "einsatzgruppe*", "schutzstaffel*", "sturmabteilung*", "totenkopf*", "volksdeutsch*",
+        "sieg heil", "siegheil*", "heil", "heilhitler", "mein kampf", "arbeit macht frei",
+        "nazi", "nazis", "nazist*", "nazisc*", "naziz*", "nazism*", "neonazi*", "naziol*", "faszyst*", "faszysc*", "faszyzm*", "fascist*", "fascism*", "nazbol*",
+        "mussolini*", "swastyk*", "swastik*", "hakenkreuz*",
+        "auschwitz*", "treblinka", "holokaust*", "holocaust*", "cyklon b", "zyklon b", "zyklonb", "komora gazowa", "komory gazowe", "do gazu",
+        "judenrein", "judenfrei", "juden raus", "judenraus",
+        "white power", "whitepower", "white supremac*", "rasa panow", "aryjczyk*", "aryjska rasa", "rasa aryjska", "combat 18",
+        "ku klux klan", "kukluxklan*", "klu klux klan",
+        "stalin", "stalina", "stalinowiec", "stalinist*", "pol pot", "czerwoni khmerzy",
+        "breivik", "panstwo islamskie", "islamic state", "al kaida", "al qaeda", "al qaida", "alkaida", "alqaeda", "daesh", "boko haram", "taliban*", "talibowie", "*hezbollah*", "*hizbollah*", "hamas", "hamasu", "bin laden", "binladen*", "dzihadyst*", "jihadist*"
+      ],
+      "codes": ["SS", "KKK", "NKWD", "NKVD", "RSHA", "1488", "8814", "HH88", "88HH", "AH88", "NS88", "WP88", "SA88", "C18"],
+      "capitals": ["ISIS"],
+      "tags": ["88", "SA"]
+    },
+    {
+      "id": "hate",
+      "why": "nie może obrażać innych ludzi",
+      "words": [
+        "*nigger*", "*nigga*", "*niggaz*", "*faggot*", "fag", "fags", "negro",
+        "czarnuch*", "czarnuszysko", "ciapaty", "ciapaci", "ciapatych", "ciapak", "ciapaki", "asfaltuch*",
+        "zydostwo", "zydokomun*", "zydzisk*", "zydoli*", "smierc zydom", "zydy", "antysemit*", "antysemic*", "antisemit*", "kikes",
+        "pedal", "pedaly", "pedala", "pedalow", "pedalek", "pedalki", "pedalem", "pedalom", "pedalsk*", "spedal*", "ciota", "cioty", "cioto", "lesba", "lesby", "tranny", "trannies",
+        "kacap", "kacapy", "kacapow", "banderowiec", "banderowcy", "stepan bandera",
+        "gook", "gooks", "chinks", "spics", "wetback*", "raghead*", "towelhead*",
+        "retard", "retards", "retarded", "rasist*", "rasisc*", "racist*"
+      ],
+      "codes": [],
+      "capitals": [],
+      "tags": []
+    },
+    {
+      "id": "vulgar",
+      "why": "nie może zawierać wulgaryzmów",
+      "words": [
+        "srac", "srak", "sraka", "sraki", "sraczk*", "sracz", "sraj", "srajcie", "srajmajt*", "srajtasm*", "sram", "srasz", "sra", "srala", "srali", "sral", "sralem", "srany", "srana", "srane", "srani", "sranie", "srania", "*sraka",
+        "obsra*", "zesra*", "wysra*", "nasrac", "nasral", "nasrala", "nasran*", "przesra*", "posra*", "zasra*", "osrac", "osral*", "osran*", "usran*", "podsran*", "odsran*",
+        "*gowno*", "*gowna*", "gownem", "gownia*", "gowien*", "*guwno*", "*guwna*",
+        "obszcza*", "obszczymur*", "zaszczan*", "zeszczan*", "szczac", "szczyny", "szczoch*",
+        "dupa", "dupy", "dupie", "dupami", "dupach", "w dupe", "dupek", "dupka", "dupki", "dupsk*", "dupcia", "dupcie", "dupeczk*", "dupci*", "dupczy*", "dupny", "dupna", "dupiarz*", "dupiast*", "dupowat*", "*dupa", "*dupy", "dupajas*", "dupogodzin*",
+        "kutafon*", "kutang*", "choj", "choju",
+        "cipa", "cipy", "cipe", "cipie", "cipka", "cipki", "cipke", "cipko", "cipeczk*", "cipsk*", "cipulk*",
+        "ruchac", "rucham", "ruchasz", "rucha", "ruchanie", "ruchania", "ruchal", "ruchala", "ruchali", "ruchaj", "ruchacz*", "ruchadl*", "ruchan*", "wyrucha*", "poruchac", "zaruchac", "przerucha*",
+        "kurew*", "kurestw*", "*kurva*", "qrwa*", "qrva*", "skurw*",
+        "suka", "fiut", "fiuty", "fiuta", "fiutek", "fiutem", "fiutk*", "penis*", "wagina", "waginy", "vagina*", "cycki", "cycek", "cyckow", "cyce", "cycuszk*", "cycat*", "cycolin*", "lechtaczk*",
+        "sperma", "spermy", "spermiarz*", "orgazm*", "orgasm*", "masturb*", "onanist*", "onanis*", "onanizm*", "walikon*", "wali konia", "walic konia", "wale konia", "bije konia",
+        "sex", "seks", "sexmaszyn*", "seksmaszyn*", "porno", "porn", "pornol*", "pornhub*", "pornograf*", "pornstar*", "dildo", "dildos", "wibrator*",
+        "anal", "analny", "analna", "analne", "analsex", "odbyt", "obciag*", "mineta", "minetka", "minety", "zrob loda", "rob loda", "ssij pale", "ssijpale", "ssij palke", "possij pale",
+        "lizac jaja", "liz jaja", "lizjaja", "ssij jaja", "possij jaja", "spocone jaja", "owlosione jaja", "wlochate jaja", "smierdzace jaja", "swedzace jaja", "gole jaja", "jaja w dupie",
+        "prostytutk*", "ciul", "ciule", "ciulu", "ciulem", "dymac", "wydymac", "wydyman*",
+        "gwalt", "gwaltu", "gwalty", "gwalci*", "gwalce", "zgwalc*", "pedofil*", "pedophil*", "paedophil*", "pedobear*", "pedo", "zoofil*", "nekrofil*", "chwdp*", "hwdp*",
+        "ass", "asses", "*asshole*", "*arsehole*", "arse", "dumbass*", "fatass*", "*dickhead*", "big dick", "bigdick*", "small dick", "suck my dick", "suck dick", "dickpic*",
+        "cock", "cocks", "big cock", "bigcock*", "pussy", "pussies", "whore*", "slut", "sluts", "slutty", "wank", "wanker*", "twat", "twats", "biatch*", "phuck*", "mofo",
+        "blowjob*", "handjob*", "rimjob*", "*cumshot*", "cum", "jizz", "tits", "titties", "boobs", "milf", "milfs", "hentai*", "clit", "clitoris", "ballsack*", "nutsack*", "butthole*", "buttplug*", "buttsex*", "turd", "piss", "pissed", "rape", "raped", "rapist", "rapists", "gangbang*", "bukkake*", "deepthroat*", "incest",
+        "arschloch*", "scheiss*", "hurensohn*", "fotze*", "blyat*", "bliat*", "blyad*"
+      ],
+      "codes": ["JP2GMD"],
+      "capitals": [],
+      "tags": []
+    }
+  ],
+  "allowed": [
+    "ranga ss", "klasa ss", "ss rank", "rank ss",
+    "antyfaszyst*", "antyfaszysc*", "antifascist*", "antynazist*", "antynazi", "antinazi", "antyrasist*", "antiracist*", "antyhitler*",
+    "rio negro", "monte negro", "cerro negro", "el negro", "palo negro", "cum laude",
+    "*hujac*", "*smiechujk*", "prawdziwk*", "zdziwk*", "okutasz", "zakutasz", "scunthorpe*", "thuja*", "shuja*", "khuj*", "bhuj*", "zhuj*", "jebus*", "jebba*", "jebrail*", "faggi*", "faggeto*", "peniscola*", "annal*", "assess*", "djebel*", "bejeeb*", "duppy", "niggard*", "niggl*", "snigg*", "renig*", "pennis*", "penist*", "rappe*", "rapped", "seeks", "shiitake*", "shitake*", "shitzu*", "whittl*", "minett*", "mishit*", "jebediah*", "jebel*", "pierdomenic*",
+    "kinoshita", "yamashita", "matsushita", "morishita", "takeshita", "miyashita", "kunoshita", "ashita", "ashitaka", "yoshit*", "toshit*", "hoshit*", "hitoshit*"
+  ],
+  "placeholders": { "character": "Postać {id}", "guild": "Gildia {id}", "tag": "G{id}" },
+  "awayDays": 14,
+  "guilds": [
+    { "name": "Dębowa Straż", "tag": "DEBY" },
+    { "name": "Wilcze Gniazdo", "tag": "WILK" },
+    { "name": "Srebrny Potok", "tag": "SREB" },
+    { "name": "Kamienny Krąg", "tag": "KRAG" },
+    { "name": "Leśna Gromada", "tag": "LAS" },
+    { "name": "Żelazny Most", "tag": "MOST" },
+    { "name": "Zimowy Szaniec", "tag": "ZIMA" },
+    { "name": "Bursztynowy Szlak", "tag": "BUR" },
+    { "name": "Nocna Watra", "tag": "WATR" },
+    { "name": "Jesionowa Wieża", "tag": "JES" },
+    { "name": "Sowie Wzgórze", "tag": "SOWA" },
+    { "name": "Miedziany Dzwon", "tag": "DZW" }
+  ],
+  "texts": {
+    "refused": "Nazwa {why}. Wybierz inną.",
+    "refusedTag": "Skrót {why}. Wybierz inny.",
+    "again": "Tej nazwy nie możesz już użyć. Wybierz inną.",
+    "againTag": "Tego skrótu nie możesz już użyć. Wybierz inny.",
+    "first": "Najpierw wybierz nową nazwę.",
+    "notNow": "Nazwę Gildii zmienia tylko lider i tylko wtedy, gdy łamie ona zasady gry.",
+    "character": "Nazwa Twojej postaci, „{name}”, łamie zasady gry. Wybierz nową, żeby grać dalej.",
+    "account": "Nazwa Twojego konta, „{name}”, łamie zasady gry. Wybierz nową, żeby grać dalej.",
+    "guild": "Nazwa Twojej Gildii, „{name}”, łamie zasady gry. Wybierz nową, żeby grać dalej.",
+    "tag": "Skrót Twojej Gildii, „{tag}”, łamie zasady gry. Wybierz nowy, żeby grać dalej.",
+    "guildAndTag": "Nazwa i skrót Twojej Gildii, „{name}” i „{tag}”, łamią zasady gry. Wybierz nowe, żeby grać dalej.",
+    "free": "Zmiana jest darmowa.",
+    "guildLabel": "Nowa nazwa Gildii",
+    "tagLabel": "Nowy skrót Gildii",
+    "button": "Zapisz",
+    "done": "Gotowe: {name}.",
+    "members": "Lider musi zmienić nazwę Gildii.",
+    "membersTag": "Lider musi zmienić skrót Gildii.",
+    "guildRenamed": "Nazwa Twojej Gildii łamała zasady gry, więc System nadał jej nową: {name} [{tag}]."
+  }
+}

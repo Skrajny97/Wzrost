@@ -272,6 +272,8 @@ export function buildContent(raw) {
     avatar: raw.professions?.avatar,
     // The chat of the Społeczność tab (src/server/chat.js).
     chat: raw.chat,
+    // The names the game does not allow (names.js; data/names.json).
+    names: raw.names,
     // The Społeczność's list, Ranking, Znajomi and Upominek (community.json).
     community: raw.community,
     gathering: raw.professions?.gathering,
