@@ -73,7 +73,7 @@ import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sel
 import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
 import { answerAdult, parlourOpen, readParlour, turnParlour } from './parlour.js';
-import { fromIosApp, runOnPlatform } from './platform.js';
+import { fromIosApp, iosApp, runOnPlatform } from './platform.js';
 import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
 import {
@@ -96,6 +96,8 @@ import {
 } from './characters.js';
 import { publicContent } from './content.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
+import { appGoogle, appSignInOn } from './app-sign-in.js';
+import { endAppleLinks, signInApple } from './apple.js';
 import { ApiError, errorResponse, json } from './http.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
@@ -179,6 +181,8 @@ const routes = [
   ['POST', '/api/auth/logout', logout],
   ['GET', '/api/auth/google/start', startGoogle],
   ['GET', '/api/auth/google/callback', googleCallback],
+  ['POST', '/api/auth/app/google', appGoogle],
+  ['POST', '/api/auth/apple', signInApple],
   ['GET', '/api/auth/confirm', confirmEmail],
   ['POST', '/api/auth/email', requestLink],
   // Zmień hasło, Nie pamiętam hasła and the link's new password (838 A).
@@ -882,6 +886,9 @@ export default {
       // The orders of the game's page whose gateway's news has not come,
       // asked about at the gateway (payments.js), where the game sells there.
       () => webMaintenance(env, controller.scheduledTime),
+      // The links to Apple of accounts deleted, ended there (apple.js),
+      // where the game has Apple's service key.
+      () => endAppleLinks(env, controller.scheduledTime),
       // The draw on the game's Discord server: drawn at its hour, its
       // winners and the next draw posted by the bot (discord.js), where the
       // bot is set up.
@@ -971,7 +978,7 @@ async function health({ env, now }) {
   // `google`: whether the Google sign-in buttons can show; `registration`:
   // whether new accounts can be made (not on the test version); `english`:
   // whether the page offers English beside Polish (only the test version).
-  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env), registration: registrationOpen(), english: englishOn() });
+  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env) }), registration: registrationOpen(), english: englishOn() });
 }
 
 // The English of the page's own texts (data/en/strings.json), in a request

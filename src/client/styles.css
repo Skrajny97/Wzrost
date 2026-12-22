@@ -2306,6 +2306,25 @@ a.segmented-option {
   height: 18px;
 }
 
+.apple-button {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+  font-family: -apple-system, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.apple-button:active {
+  background: #e6e6e6;
+}
+
+/* Apple's own sign, a letter of the iPhone's own letters only. */
+.apple-logo {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 20px;
+  line-height: 1;
+}
+
 .google-hint {
   margin: 0;
   color: var(--gold);

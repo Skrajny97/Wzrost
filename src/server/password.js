@@ -87,10 +87,15 @@ export async function changePassword(context) {
   return json({ ok: true, text: t('Hasło zmienione. Inne urządzenia zostały wylogowane.') });
 }
 
+// An account made in the iPhone app with Apple may set its first password by
+// the same link: without one it has no way in from a browser, where Apple's
+// sign-in is not (apple.js).
+const appleOnly = (user) => user.apple_sub !== null && user.google_sub === null;
+
 // The account a login or an address names, with what "Nie pamiętam hasła"
 // needs of it.
 function accountOf(db, identifier) {
-  const columns = 'id, login, email, password_hash, email_confirmed_at, language';
+  const columns = 'id, login, email, password_hash, email_confirmed_at, language, google_sub, apple_sub';
   return identifier.includes('@')
     ? db.prepare(`SELECT ${columns} FROM users WHERE email = ?`).bind(identifier.toLowerCase()).first()
     : db.prepare(`SELECT ${columns} FROM users WHERE login = ?`).bind(identifier).first();
@@ -159,7 +164,7 @@ export async function forgotPassword(context) {
     });
   }
   const user = await accountOf(db, identifier);
-  if (user && user.email && user.email_confirmed_at !== null && user.password_hash !== NO_PASSWORD) {
+  if (user && user.email && user.email_confirmed_at !== null && (user.password_hash !== NO_PASSWORD || appleOnly(user))) {
     await sendResetLink(context.env, user, new URL(context.request.url).origin, context.now);
   }
   return json({ sent: true, text: t('Jeśli to konto ma potwierdzony adres e-mail, wysłaliśmy na niego link. Link działa przez godzinę. Sprawdź skrzynkę, także folder spam.') });

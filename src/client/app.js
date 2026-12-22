@@ -13,7 +13,8 @@ import { openForgotPassword, openResetPassword, passwordRow, takeResetToken } fr
 import { countOf, formatNumber } from './format.js';
 import { preloadPortraits } from './art.js';
 import { inAppBrowser, installBlock, installButton } from './install.js';
-import { inIosApp, newVersionReady, screenShown } from './native-app.js';
+import { inIosApp, newVersionReady, offersNativeSignIn, screenShown } from './native-app.js';
+import { signInNatively } from './native-sign-in.js';
 import { buildTopbar, showWallet, updateNav, updateTopbar } from './layout.js';
 import { desktopLayout, layoutChoice, layoutOffered, onLayoutChange, setLayoutChoice } from './layout-mode.js';
 import { updateSide } from './side.js';
@@ -249,7 +250,9 @@ const GOOGLE_NOTES = {
 // opens only with Google once linked, and Punkty Systemu are named.
 function googleNote(result, user) {
   const linked = result === 'linked' || result === 'rewarded';
-  const note = t(GOOGLE_NOTES[linked && user.testMode ? 'linkedOnly' : result]);
+  return withPoints(t(GOOGLE_NOTES[linked && user.testMode ? 'linkedOnly' : result]), result);
+}
+function withPoints(note, result) {
   const points = t('{count} Punktów Systemu', { count: state.content?.emailReward ?? 10 });
   if (result === 'rewarded') return t('{note} Za połączenie: {points}.', { note, points });
   if (result === 'created') return t('{note} Na start: {points}.', { note, points });
@@ -269,31 +272,58 @@ function googleHint() {
   return null;
 }
 
-// Whether the server has a Google client. Not in the iPhone app yet: Google
-// refuses a sign-in inside an app's own page, and the way through the
-// phone's browser and back comes with the app's own sign-in.
-const googleLoginHere = (health) => health.google === true && !inIosApp();
+// Whether the server has a Google client. In the iPhone app Google goes
+// through the phone's browser (native-sign-in.js), in a build that has it,
+// and only where the server offers Apple's sign-in beside it.
+const googleLoginHere = (health) => health.google === true && (!inIosApp() || (health.apple === true && offersNativeSignIn()));
 
-// Reads the result once and removes it from the address.
-function takeGoogleResult() {
+// A Google link of the page goes the app's own way there.
+function googleTap(link) {
+  return (event) => {
+    if (!inIosApp()) return;
+    event.preventDefault();
+    withButton(event.currentTarget, () => signInNatively('google', { link }));
+  };
+}
+
+// How Apple's sheet went (src/server/apple.js), as GOOGLE_NOTES for Google.
+const APPLE_NOTES = {
+  linked: 'Połączono konto Apple. Możesz już logować się przyciskiem Apple.',
+  rewarded: 'Połączono konto Apple. Możesz już logować się przyciskiem Apple.',
+  created: 'Konto założone przez Apple.',
+  signed: null,
+  taken: 'To konto Apple jest już połączone z innym kontem w grze.',
+  other: 'To konto w grze jest już połączone z innym kontem Apple.',
+  googleOnly: 'To konto otwiera się tylko przez Google.',
+  exists: 'Konto w grze z tym adresem e-mail już istnieje. Zaloguj się loginem i hasłem, a potem połącz Apple w Ustawieniach.',
+  expired: 'Logowanie przez Apple trwało za długo albo sesja wygasła. Spróbuj ponownie.',
+  failed: 'Nie udało się zalogować przez Apple. Spróbuj ponownie za chwilę.',
+  closed: 'Zakładanie nowych kont jest wyłączone.',
+};
+
+// Reads the result once and removes it from the address: of Google, and in
+// the iPhone app of Apple too.
+const takeGoogleResult = () => takeResult('google', GOOGLE_NOTES);
+function takeResult(name, notes) {
   const params = new URLSearchParams(location.search);
-  const result = params.get('google');
+  const result = params.get(name);
   if (result === null) return null;
-  params.delete('google');
+  params.delete(name);
   const query = params.toString();
   history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
-  return result in GOOGLE_NOTES ? result : 'failed';
+  return result in notes ? result : 'failed';
 }
 
 async function start() {
   const googleResult = takeGoogleResult();
+  const appleResult = takeResult('apple', APPLE_NOTES);
   // A player's link (Poleć grę): its code kept for the sign-up.
   takeReferral();
   // The link the game's bot gives on Discord: kept until the account signed
   // in answers it (discord.js).
   takeDiscordLink();
   // An account made with Google from such a link has it.
-  if (googleResult === 'created') forgetReferral();
+  if (googleResult === 'created' || appleResult === 'created') forgetReferral();
   // The version this page runs, to notice a newer one later, and the page's
   // language (i18n.js): whether the server offers English, and the English
   // of the page's texts.
@@ -341,13 +371,14 @@ async function start() {
     // The account's language, or one picked before the sign-in for it.
     await followAccount(user);
     state.user = user;
-    await enterGame({ choose: googleResult === 'signed' });
+    await enterGame({ choose: googleResult === 'signed' || appleResult === 'signed' });
     if (googleResult && GOOGLE_NOTES[googleResult]) toast(googleNote(googleResult, user));
+    if (appleResult && APPLE_NOTES[appleResult]) toast(withPoints(t(APPLE_NOTES[appleResult]), appleResult));
     if (emailResult) toast(emailResult);
     if (resetToken) openReset();
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
-      enterAuth((googleResult && GOOGLE_NOTES[googleResult] && t(GOOGLE_NOTES[googleResult])) || (emailResult && t('{note} Zaloguj się, żeby grać.', { note: emailResult })));
+      enterAuth((googleResult && GOOGLE_NOTES[googleResult] && t(GOOGLE_NOTES[googleResult])) || (appleResult && APPLE_NOTES[appleResult] && t(APPLE_NOTES[appleResult])) || (emailResult && t('{note} Zaloguj się, żeby grać.', { note: emailResult })));
       if (resetToken) openReset();
       return;
     }
@@ -1096,9 +1127,31 @@ function googleRow() {
         ? h('span', { class: 'status-ok', text: t('Połączone') })
         : h(
             'a',
-            { class: 'google-button google-button--small', href: '/api/auth/google/start?mode=link', onClick: confirmGoogleOnly },
+            { class: 'google-button google-button--small', href: '/api/auth/google/start?mode=link', onClick: inIosApp() && !state.user.testMode ? googleTap(true) : confirmGoogleOnly },
             h('img', { class: 'google-logo', src: '/google-g.svg', alt: '', width: 18, height: 18 }),
             t('Połącz z Google'),
+          ),
+    ),
+  );
+}
+
+// Apple's, in the iPhone app where the server offers it (native-sign-in.js).
+function appleRow() {
+  if (!inIosApp() || (!state.user.apple && !state.googleLogin)) return null;
+  return h(
+    'div',
+    { class: 'status-row status-row--google' },
+    h('dt', { text: 'Apple' }),
+    h(
+      'dd',
+      {},
+      state.user.apple
+        ? h('span', { class: 'status-ok', text: t('Połączone') })
+        : h(
+            'button',
+            { type: 'button', class: 'google-button google-button--small apple-button', onClick: (event) => withButton(event.currentTarget, () => signInNatively('apple', { link: true })) },
+            h('span', { class: 'apple-logo', 'aria-hidden': 'true', text: '\uF8FF' }),
+            t('Połącz z Apple'),
           ),
     ),
   );
@@ -1224,7 +1277,8 @@ async function confirmGoogleOnly(event) {
     text: t('To konto ma tryb testowy. Po połączeniu otworzy się już tylko przez Google, bez hasła, a na innych urządzeniach się wyloguje.'),
     confirmLabel: t('Połącz'),
   });
-  if (sure) location.href = href;
+  if (sure && inIosApp()) await signInNatively('google', { link: true });
+  else if (sure) location.href = href;
 }
 
 function openSettings() {
@@ -1277,6 +1331,7 @@ function openSettings() {
       // „Zimowy wygląd”, once earned by all the windows of Szczodre Gody.
       winterLookRow(),
       googleRow(),
+      appleRow(),
       // The game's Discord server, by its invite link, and the Discord
       // account linked for its draws (discord.js).
       discordRow(),
@@ -2110,6 +2165,7 @@ function drawInstall() {
 }
 
 function drawGoogleHint() {
+  $('#apple-button').hidden = !(inIosApp() && state.googleLogin);
   const hint = state.googleLogin ? googleHint() : null;
   $('#google-block').hidden = !state.googleLogin || hint !== null;
   $('#google-hint').textContent = hint ?? '';
@@ -2226,6 +2282,8 @@ for (const toggle of $$('.password-toggle')) {
   });
 }
 
+$('#google-block .google-button[href]').addEventListener('click', googleTap(false));
+$('#apple-button').addEventListener('click', (event) => withButton(event.currentTarget, () => signInNatively('apple')));
 bindForm($('#login-form'), (data) => request('POST', '/api/auth/login', data));
 // "Nie pamiętam hasła" (838 A), with what the login field holds.
 $('#forgot-password').addEventListener('click', () => openForgotPassword($('#login-identifier').value.trim()));
