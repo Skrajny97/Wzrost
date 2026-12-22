@@ -1457,7 +1457,8 @@ async function main() {
         console.log(`✖ ${size.name} ${trail.join(' › ')}`);
         console.log(`    start: ${error.message.split('\n')[0]}`);
       }
-      await view.evaluate(() => fetch('/api/character/points/anew', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auto: true }) }));
+      // Its points wait again for the next size, as those of new levels do.
+      sql(`UPDATE characters SET points = '{"anew":{"points":{}}}' WHERE name = '${name}'`);
     }
     if (errors.length > 0) {
       problems += errors.length;
