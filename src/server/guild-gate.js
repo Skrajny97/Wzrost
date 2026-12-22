@@ -278,12 +278,14 @@ export async function gateView(db, { row, guild, route, chests, now }) {
   };
 }
 
-// Who attacked the guild's bosses of a week how many times, and their part
-// of all the damage, each boss's in parts of its bar, the most first.
+// Who attacked the guild's bosses of a week how many times, the damage they
+// dealt (the author, 22.12.2026: „W Atakach nie pokazuje też ile kto zadał
+// obrażeń a powinno”) and their part of all of it, each boss's in parts of
+// its bar, the most first.
 export async function gateContribution(db, { row, guild, week }) {
   const { results } = await db
     .prepare(
-      `SELECT h.character_id, c.name, COUNT(*) AS attacks, SUM(CAST(h.damage AS REAL) / g.max_hp) AS part
+      `SELECT h.character_id, c.name, COUNT(*) AS attacks, SUM(h.damage) AS damage, SUM(CAST(h.damage AS REAL) / g.max_hp) AS part
        FROM guild_expeditions e JOIN guild_expedition_guardians g ON g.expedition_id = e.id JOIN guild_expedition_hits h ON h.guardian_id = g.id
        LEFT JOIN characters c ON c.id = h.character_id AND c.created_at <= h.created_at
        WHERE e.guild_id = ? AND e.week = ? AND g.stage > ${GATE_STAGE} GROUP BY h.character_id ORDER BY part DESC, h.character_id`,
@@ -293,7 +295,7 @@ export async function gateContribution(db, { row, guild, week }) {
   const total = results.reduce((sum, one) => sum + one.part, 0);
   return results
     .filter((one) => one.name)
-    .map((one) => ({ name: one.name, attacks: `${one.attacks} ${countedForm(one.attacks, words().attackForms)}`, own: one.character_id === row.id, share: total > 0 ? one.part / total : 0 }));
+    .map((one) => ({ name: one.name, attacks: `${one.attacks} ${countedForm(one.attacks, words().attackForms)}`, own: one.character_id === row.id, damage: one.damage, share: total > 0 ? one.part / total : 0 }));
 }
 
 // The ids of a guild's bosses standing in a week, for the podcięcia waiting

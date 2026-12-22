@@ -3697,6 +3697,20 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
 
+## Pytanie przed założeniem nieprzypisanego przedmiotu (#564, 0.8.46, 22.12.2026)
+
+Autor (22.12.2026): „Przedmiot nieprzypisany do konta przed założeniem powinien ostrzegać, że zostanie przypisany do konta”.
+
+Przed założeniem przedmiotu, który nie jest jeszcze przypisany, gra pyta „Przypisać do konta?” i mówi, że nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii (`src/client/binding.js`). Tak jest u postaci i u towarzyszy, z karty przedmiotu i z miejsca w ekwipunku. „Anuluj” wraca do karty. „Załóż najlepsze” samo jest pytaniem, więc wymienia te przedmioty w swoim okienku. Szary wiersz na karcie przedmiotu (#453) wypadł, bo mówił to samo.
+
+## Brama Wypraw: HP w liczbach, animacja ciosu i obrażenia w „Atakach” (#562, #563, 0.8.46, 22.12.2026)
+
+Autor (22.12.2026): „Brakuje animacji i wartości liczbowej paska HP w Bramie Wypraw” i „W Atakach nie pokazuje też ile kto zadał obrażeń a powinno”.
+
+1. Pasek bossa ma napis „HP” i liczby (ile zostało z ilu).
+2. Po zamknięciu walki cios widać na scenie jak u Bestii (`fxBossBlow`): błysk na bossie, liczba obrażeń przy nazwie, a pasek i liczba HP schodzą do nowej wartości. Kilka ataków naraz pokazuje się jako jeden cios po podsumowaniu.
+3. Tekst ataku i podsumowanie podają obrażenia i procent, a „Ataki” obrażenia każdej osoby, a pod nimi liczbę ataków i udział.
+
 ## Nowa nazwa od ręki w Panelu Autora (#561, 0.8.45, 22.12.2026)
 
 Autor (22.12.2026): „Pozwól mi ręcznie wymusić zmianę nazwy przed upływem dwóch tygodni nielogowania się do gry”.

@@ -23372,8 +23372,26 @@ button.tcard-slot {
   overflow-wrap: anywhere;
 }
 
-.gate-hp .meter-label {
-  display: none;
+/* What will bind to the account once put on (binding.js). */
+.binding-note {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+/* "Ataki": the damage a member dealt, and under it the attacks and their
+   part of all the damage. */
+.gate-dealt {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+
+.gate-dealt-damage {
+  color: var(--text);
+  font-size: 15px;
 }
 
 .gate-line {

@@ -2618,6 +2618,7 @@
             "openChest",
             "opened",
             "contribution",
+            "contributionDamage",
             "contributionRow",
             "noHits",
             "notInBag",
@@ -2894,6 +2895,7 @@
               "type": "string",
               "minLength": 1
             },
+            "contributionDamage": { "type": "string", "minLength": 1, "description": "Obrażenia jednej osoby w „Atakach”: {damage}." },
             "contributionRow": {
               "type": "string",
               "minLength": 1

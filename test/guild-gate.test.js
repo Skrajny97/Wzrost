@@ -291,6 +291,8 @@ describe('the week of bosses through the API', () => {
     const third = await attack('lowczyni');
     assert.equal(third.data.attacks.left, 0);
     assert.equal(third.data.contribution[0].attacks, '3 ataki');
+    // „Ataki” say how much damage each dealt.
+    assert.equal(third.data.contribution[0].damage, (await first('SELECT SUM(damage) AS n FROM guild_expedition_hits')).n);
     assert.equal(third.data.gate.bosses[0].undercuts.waiting.length, 1);
     assert.equal((await attack('lowczyni')).status, 409);
     assert.equal(await dot('lowczyni'), false);

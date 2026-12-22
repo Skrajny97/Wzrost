@@ -6,7 +6,8 @@
 // A boss that stands is in its niche, one still to come a shadow, a beaten
 // one's niche empty with a small mark, or with its chest until it is
 // opened. The place picked is the one the torches light; nothing else on
-// the page asks for the eye. Under the scene the boss's name, its bar, one
+// the page asks for the eye. Under the scene the boss's name, its bar with
+// its HP in numbers, drained by a blow as at the Bestia (fxBossBlow), one
 // line and one button: "Walcz", which opens the sheet with the reward,
 // "Cios" and "Podcięcie" as at the Bestia (guild-strike.js), or "Otwórz
 // skrzynię". The Róg zbiórki, who attacked this week, the rules and the
@@ -22,11 +23,13 @@ import { bulkSheet, repeated } from './bulk.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatMinutes, formatNumber } from './format.js';
+import { BOSS_PARTS, fxBossBlow } from './game-fx.js';
+import { bossBlow } from './game-fx-plan.js';
 import { bar, chestLoot, lastDay } from './guild-loot.js';
 import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
 import { language } from './i18n.js';
 import { call, serverNow } from './state.js';
-import { howItWorks, openSheet, toast, withButton } from './ui.js';
+import { afterSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
@@ -37,8 +40,6 @@ const percent = (part) => {
   const shown = value >= 10 ? Math.round(value) : Math.max(value > 0 ? 0.1 : 0, Math.round(value * 10) / 10);
   return new Intl.NumberFormat(language() === 'en' ? 'en-GB' : 'pl-PL').format(shown);
 };
-// What is left of a bar, up to the next whole per cent.
-const leftPercent = (boss) => Math.ceil((boss.hp / boss.maxHp) * 100);
 
 export function mountGuildGate(container, first) {
   let view = null;
@@ -84,9 +85,18 @@ export function mountGuildGate(container, first) {
   // --- Attacks ------------------------------------------------------------
 
   const attackText = (attack) =>
-    [filled(view.texts.attackDone, { percent: percent(attack.part) }), attack.boostsText, attack.kind === 'undercut' && view.strike?.texts.undercut.undercutDone, attack.fell && (attack.last ? view.texts.fellLast : view.texts.fell)]
+    [filled(view.texts.attackDone, { damage: formatNumber(attack.damage), percent: percent(attack.part) }), attack.boostsText, attack.kind === 'undercut' && view.strike?.texts.undercut.undercutDone, attack.fell && (attack.last ? view.texts.fellLast : view.texts.fell)]
       .filter(Boolean)
       .join(' ');
+
+  // The blow on the scene and the bar under it, once its fight's playback or
+  // the summary is closed (GAME_FX, game-fx.js): `attack` the answer's, or
+  // several of them as one.
+  function blow(answer, attack) {
+    const boss = answer.gate.bosses.find((one) => one.stage === attack.stage);
+    if (gone || !boss) return;
+    fxBossBlow(body.querySelector('.gate-card'), bossBlow({ hp: attack.hp, maxHp: boss.maxHp }, attack), BOSS_PARTS.gate);
+  }
 
   // The answer of the last of a tap's attacks: the scene stays on its boss.
   function attacked(answer, stage) {
@@ -109,7 +119,8 @@ export function mountGuildGate(container, first) {
         made.log.length > 0 && h('details', { class: 'guild-beast-log' }, h('summary', { class: 'how-toggle', text: texts.log }), h('ol', {}, made.log.map((line) => h('li', { text: line })))),
       );
       dialog.addEventListener('close', () => arena.stop(), { once: true });
-    }
+      afterSheet(() => blow(answer, made));
+    } else blow(answer, made);
     const said = [made.fell && (made.last ? texts.fellLast : texts.fell), ...(answer.cards ?? []).map((card) => card.text)].filter(Boolean);
     if (said.length > 0) toast(said.join(' '));
   }
@@ -134,12 +145,14 @@ export function mountGuildGate(container, first) {
       return;
     }
     const { texts } = view;
+    const damage = done.reduce((sum, one) => sum + one.damage, 0);
     bulkSheet({
       title: texts.bulkTitle,
       rows: done.map((one) => ({ text: attackText(one), fight: one.fight, fightTitle: texts.fightTitle, fightText: attackText(one) })),
-      total: filled(texts.bulkTotal, { percent: percent(done.reduce((sum, one) => sum + one.part, 0)) }),
+      total: filled(texts.bulkTotal, { damage: formatNumber(damage), percent: percent(done.reduce((sum, one) => sum + one.part, 0)) }),
       notes: cards,
       error,
+      onClose: () => blow(answer, { ...done.at(-1), damage, kind }),
     });
   }
 
@@ -301,7 +314,7 @@ export function mountGuildGate(container, first) {
       'div',
       { class: 'gate-boss' },
       h('h2', { class: 'gate-name', text: boss.name }),
-      boss.standing && bar({ label: '', value: boss.hp, max: boss.maxHp, text: null, kind: 'hp', className: 'gate-hp', name: `${boss.name}: HP ${leftPercent(boss)}%` }),
+      boss.standing && bar({ label: 'HP', value: boss.hp, max: boss.maxHp, text: `${formatNumber(boss.hp)} / ${formatNumber(boss.maxHp)}`, kind: 'hp', className: 'gate-hp', name: `${boss.name}: HP` }),
       boss.standing ? standingLine(boss) : h('p', { class: 'gate-line', text: lineText(boss, chest) }),
       boss.standing
         ? h('button', { type: 'button', class: 'button button--system gate-button', disabled: attacks.left === 0, text: texts.fight, onClick: () => fightSheet(boss) })
@@ -356,7 +369,12 @@ export function mountGuildGate(container, first) {
             'ol',
             { class: 'guild-ranking' },
             contribution.map((one) =>
-              h('li', { class: `guild-row${one.own ? ' guild-row--own' : ''}` }, h('span', { class: 'guild-row-name', text: one.name }), h('span', { class: 'guild-row-value', text: filled(texts.contributionRow, { attacks: one.attacks, percent: percent(one.share) }) })),
+              h('li', { class: `guild-row${one.own ? ' guild-row--own' : ''}` }, h('span', { class: 'guild-row-name', text: one.name }), h(
+                  'span',
+                  { class: 'guild-row-value gate-dealt' },
+                  h('span', { class: 'gate-dealt-damage', text: filled(texts.contributionDamage, { damage: formatNumber(one.damage) }) }),
+                  h('span', { text: filled(texts.contributionRow, { attacks: one.attacks, percent: percent(one.share) }) }),
+                )),
             ),
           ),
     );
