@@ -1,0 +1,14 @@
+{
+  "id": "perk-hearty-meal",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a big wooden bowl of thick brown stew with a spoon in it and a small brass hourglass standing beside it, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023330816258748374
+  },
+  "images": 1
+}

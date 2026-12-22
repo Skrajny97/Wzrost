@@ -1,0 +1,14 @@
+{
+  "id": "perk-thrifty-smith",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "iron blacksmith tongs holding one glowing orange metal buckle, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023188518925136993
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "perk-legendary-goods",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an open wooden merchant chest with one shining golden sword with an orange glow standing out of it, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023272508962843153
+  },
+  "images": 1
+}

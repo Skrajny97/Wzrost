@@ -1,0 +1,14 @@
+{
+  "id": "perk-smith-scrolls",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "three rolled parchment scrolls tied together with a red ribbon, a small steel shield seal on the ribbon, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023132430242326526
+  },
+  "images": 1
+}

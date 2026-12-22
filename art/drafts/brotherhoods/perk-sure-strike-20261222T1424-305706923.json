@@ -1,0 +1,14 @@
+{
+  "id": "perk-sure-strike",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a heavy blacksmith hammer striking a dark anvil, a big bright golden star of sparks at the point of the blow, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02317327226469252
+  },
+  "images": 1
+}

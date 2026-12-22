@@ -1,0 +1,14 @@
+{
+  "id": "perk-eight-offers",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small market stall with a red and white striped awning and goods on its wooden counter, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023211180763668487
+  },
+  "images": 1
+}

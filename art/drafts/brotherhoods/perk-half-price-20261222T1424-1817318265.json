@@ -1,0 +1,14 @@
+{
+  "id": "perk-half-price",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one big gold coin cut cleanly in two halves, a small gap between the halves, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023468261486053466
+  },
+  "images": 1
+}

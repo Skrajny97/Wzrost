@@ -1,0 +1,14 @@
+{
+  "id": "perk-road-herbs",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a brown leather travelling bag with green herbs and a yellow flower sticking out of its open top, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02311760319328308
+  },
+  "images": 1
+}

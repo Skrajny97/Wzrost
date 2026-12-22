@@ -1,0 +1,14 @@
+{
+  "id": "perk-thrifty-kettle",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small black iron cauldron with bubbling green brew and one single green herb leaf floating above it, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023220911880493165
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "perk-mine-parts",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a miner pickaxe with a wooden handle crossed over a small heap of brass buckles and rivets, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02315421844206916
+  },
+  "images": 1
+}

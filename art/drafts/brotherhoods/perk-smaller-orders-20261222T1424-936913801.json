@@ -1,0 +1,14 @@
+{
+  "id": "perk-smaller-orders",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a brass kitchen balance scale, a few green herbs on one pan and a tall stack of gold coins on the other pan, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023335177500406902
+  },
+  "images": 1
+}

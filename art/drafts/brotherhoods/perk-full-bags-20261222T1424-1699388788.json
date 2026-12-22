@@ -1,0 +1,14 @@
+{
+  "id": "perk-full-bags",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a pair of brown leather saddlebags stuffed full, a grey fur pelt and a white tusk sticking out of them, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02317411885409885
+  },
+  "images": 1
+}
