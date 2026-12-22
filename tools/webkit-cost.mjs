@@ -10,11 +10,12 @@
 // (flight-stage.js), whether its pictures come at their pace, also after the
 // page was hidden, and whether the screen shows them: in the pictures of the
 // screen taken one after another, before the page is hidden and after it comes
-// back, no black box stands in their place. One picture of each moment is kept
+// back, no black box stands in their place, and the walks that the graphics
+// step (strip.js) are seen to move. One picture of each moment is kept
 // (seen-*.png). Mounts that are gone from the page are told as such, never as
-// a number, and so is a page that fell. Three faults made on purpose show in
-// each run that the tool sees them. The variants take turns, several rounds, each in a
-// browser of its own, and cost.md has the medians.
+// a number, and so is a page that fell. Faults made on purpose show in each
+// run that the tool sees them. The variants take turns, several rounds, each
+// in a browser of its own, and cost.md has the medians.
 //
 // Playwright's WebKit on Linux has Safari's way of working out styles,
 // layout and what must be drawn anew, so it shows which things keep the page
@@ -164,6 +165,9 @@ const mixed = (skins, lit) => ({ snow: false, own: { ...PLAIN, mountSkin: skins[
 const TALES = ['turon', 'dragon', 'bies', 'turon', 'dragon'];
 const riding = (mountSkin, lit, many) => ({ snow: false, own: { ...PLAIN, mountSkin, aura: lit ? AURAS[0] : null }, mount: { id: 'steed' }, party: many ? five(mountSkin, lit) : null });
 
+// The older mounts, one of each of five kinds (null: the steed itself).
+const KINDS = ['stag', 'reindeer', null, 'bison', 'sabertooth'];
+
 // ---- The screens and their variants ----
 
 // Styles of a variant go through the page's own sheet, as its policy lets
@@ -172,12 +176,49 @@ const styles = (...rules) => `(() => { const sheet = [...document.styleSheets].f
 const REST = styles('.guild-help-bubble, .streak-tab--waiting, .activity--done, .guild-help-bubble::before, .guild-help-bubble::after { animation: none !important }');
 const BUBBLE = "(() => { const bubble = document.querySelector('.guild-help-bubble'); bubble.hidden = false; bubble.lastElementChild.textContent = '3'; })();";
 const NIGHT = "(() => { const stage = document.querySelector('.scene-walk'); stage.classList.remove('scene--dawn', 'scene--day', 'scene--dusk'); stage.classList.add('scene--night'); })();";
+// The mounts drawn as they were before their new walks (strip.js): eight
+// pictures in a row behind the mount's box, which the page's thread moves
+// eight times a second, and the rider with them.
+const OLD_WAY = `(async () => {
+  const rides = await Promise.all([...document.querySelectorAll('.scene-ride')].map(async (ride) => ({
+    people: ride.querySelectorAll('.scene-ride-rider'),
+    rows: await Promise.all([...ride.querySelectorAll('.scene-strip')].map(async (strip) => {
+      const box = strip.parentElement;
+      const width = box.clientWidth;
+      const [across, down] = [Math.round(parseFloat(strip.style.width) / width), Math.round(parseFloat(strip.style.height) / box.clientHeight)];
+      const [wide, tall] = [strip.width / across, strip.height / down];
+      const row = Object.assign(document.createElement('canvas'), { width: 8 * wide, height: tall });
+      for (let at = 0; at < 8; at += 1) {
+        const one = Math.floor((at * across * down) / 8);
+        row.getContext('2d').drawImage(strip, (one % across) * wide, Math.floor(one / across) * tall, wide, tall, at * wide, 0, wide, tall);
+      }
+      const address = URL.createObjectURL(await new Promise((done) => row.toBlob(done)));
+      return { box, strip, width, address };
+    })),
+  })));
+  for (const one of document.getAnimations()) if (one.constructor.name === 'Animation' && one.effect.target?.closest?.('.scene-ride')) one.cancel();
+  for (const { rows } of rides) {
+    for (const { box, strip, width, address } of rows) {
+      strip.remove();
+      box.style.background = 'url(' + address + ') 0px 0px / ' + 8 * width + 'px 100% no-repeat';
+    }
+  }
+  let at = 0;
+  setInterval(() => {
+    at = (at + 1) % 8;
+    for (const { rows, people } of rides) {
+      for (const { box, width } of rows) box.style.backgroundPosition = -at * width + 'px 0px';
+      for (const person of people) person.style.transform = 'translate(0px, ' + (at % 4 < 2 ? 0 : 1) + 'px)';
+    }
+  }, 125);
+})();`;
 // Before the page's own scripts: no worker for the flight.
 const NO_WORKER = 'delete window.Worker;';
 
 // Each variant: how the character and its Drużyna look (`look`, over the
 // screen's), what is done to the page before its scripts (`init`) and once it
-// stands (`run`), and whether a flight is looked at (`flight`).
+// stands (`run`), and whether a flight is looked at (`flight`) or a walk that
+// the graphics step (`walk`).
 const SCREENS = {
   Dziennik: {
     hash: '#/dziennik',
@@ -207,6 +248,21 @@ const SCREENS = {
       'pięć Smoków bez wątku': { run: REST, look: riding('dragon', false, true), init: NO_WORKER, flight: true, beside: 'pięć koni' },
       'pięć koni z aurami': { run: REST, look: riding(null, true, true) },
       'pięć Smoków z aurami': { run: REST, look: riding('dragon', true, true), flight: true, beside: 'pięć koni z aurami' },
+    },
+  },
+  // The same mounts drawn as before and with their new walks.
+  'Nowe kroki': {
+    hash: '#/walka',
+    look: { snow: false },
+    variants: {
+      'pięć koni po staremu': { run: REST + OLD_WAY, look: riding(null, false, true) },
+      'pięć koni po nowemu': { run: REST, look: riding(null, false, true), walk: true, beside: 'pięć koni po staremu' },
+      'pięć różnych po staremu': { run: REST + OLD_WAY, look: mixed(KINDS, false) },
+      'pięć różnych po nowemu': { run: REST, look: mixed(KINDS, false), walk: true, beside: 'pięć różnych po staremu' },
+      'pięć koni z aurami po staremu': { run: REST + OLD_WAY, look: riding(null, true, true) },
+      'pięć koni z aurami po nowemu': { run: REST, look: riding(null, true, true), walk: true, beside: 'pięć koni z aurami po staremu' },
+      'pięć różnych z aurami po staremu': { run: REST + OLD_WAY, look: mixed(KINDS, true) },
+      'pięć różnych z aurami po nowemu': { run: REST, look: mixed(KINDS, true), walk: true, beside: 'pięć różnych z aurami po staremu' },
     },
   },
   // The Turoń and the Bies walk on canvases as the Smok flies.
@@ -265,11 +321,37 @@ const flights = (ms) =>
     requestAnimationFrame(step);
   });
 // Faults made on purpose, to see that the tool tells them: a black box under
-// each flight, as canvases came in WebKit, and all the mounts taken away.
-const BLACK_BOX = "for (const one of document.querySelectorAll('canvas.scene-ride-mount')) one.style.background = '#000';";
+// each flight, as canvases came in WebKit, walks that stand, and all the
+// mounts taken away.
+const BLACK_BOX = "for (const one of document.querySelectorAll('canvas.scene-ride-mount, .scene-strip')) one.style.background = '#000';";
+const STOPPED = "for (const one of document.getAnimations()) if (one.effect.target?.matches?.('.scene-strip')) one.pause();";
 const TAKEN_AWAY = "for (const one of document.querySelectorAll('.scene-ride')) one.remove();";
 // The mounts drawn on canvases of their own.
 const FLOWN = ['dragon', 'turon', 'bies'];
+// What the strips of the walks do, looked at in each frame of the page for
+// `ms`: how many hold their pictures and how many of these go by in a second.
+const walks = (ms) =>
+  new Promise((resolve) => {
+    const seen = [...document.querySelectorAll('.scene-strip')].map((strip) => ({ strip, last: null, changes: 0 }));
+    const begun = performance.now();
+    const step = (time) => {
+      for (const one of seen) {
+        const now = getComputedStyle(one.strip).transform;
+        if (one.last !== null && now !== one.last) one.changes += 1;
+        one.last = now;
+      }
+      if (time - begun < ms) requestAnimationFrame(step);
+      else resolve(seen.map(({ strip, changes }) => ({ full: strip.width > 0, pictures: (changes * 1000) / ms })));
+    };
+    requestAnimationFrame(step);
+  });
+// The mounts alone on the screen, or all of it again: one picture unlike the
+// one before then shows that it is the mounts that move.
+const alone = (on) => {
+  const sheet = [...document.styleSheets].find((one) => one.href?.includes('styles.css'));
+  if (on) for (const rule of ['body * { visibility: hidden !important }', 'body .scene-ride-mount, body .scene-ride-mount * { visibility: visible !important }']) sheet.insertRule(rule, sheet.cssRules.length);
+  else for (let last = 0; last < 2; last += 1) sheet.deleteRule(sheet.cssRules.length - 1);
+};
 // How much of a picture of the scene (base64) is quite black.
 const blackness = async (base64) => {
   const image = new Image();
@@ -296,9 +378,10 @@ const hide = (hidden) => {
   document.dispatchEvent(new Event('visibilitychange'));
 };
 
-// The `wanted` flights of a page: their pictures, and the scene on the screen
-// before the page is hidden and after it comes back.
-async function lookAt(browser, page, variant, wanted, { fault, faultAfter }) {
+// The `wanted` flights or walks of a page: their pictures, and the scene on
+// the screen before the page is hidden and after it comes back.
+async function lookAt(browser, page, variant, wanted, { walk, fault, faultAfter }) {
+  const look = walk ? walks : flights;
   const eye = await browser.newPage();
   const most = (list, key) => Math.max(0, ...list.map((one) => one[key]));
   const least = (list, key) => Math.min(...list.map((one) => one[key]));
@@ -317,21 +400,34 @@ async function lookAt(browser, page, variant, wanted, { fault, faultAfter }) {
       if (taken === 0 || (dark && black === 1)) writeFileSync(join(OUT, `seen-${plain(variant)}-${when}.png`), picture);
       await page.waitForTimeout(170);
     }
-    return black;
+    if (!walk) return { black };
+    await page.evaluate(alone, true);
+    let moved = 0;
+    let last = await page.screenshot({ clip });
+    for (let taken = 0; taken < LOOKS; taken += 1) {
+      await page.waitForTimeout(170);
+      const picture = await page.screenshot({ clip });
+      if (!picture.equals(last)) moved += 1;
+      last = picture;
+    }
+    await page.evaluate(alone, false);
+    return { black, moved };
   };
   if (fault) await page.evaluate(fault);
-  const first = there(await page.evaluate(flights, 4000), 'przed ukryciem strony');
-  const blackBefore = await boxes('przed');
+  const first = there(await page.evaluate(look, 4000), 'przed ukryciem strony');
+  const before = await boxes('przed');
   await page.evaluate(hide, true);
   await page.waitForTimeout(600);
-  const hidden = await page.evaluate(flights, 1500);
+  const hidden = await page.evaluate(look, 1500);
   await page.evaluate(hide, false);
   // The page asks how things stand and may draw the scene anew.
   await page.waitForTimeout(1500);
   if (faultAfter) await page.evaluate(faultAfter);
-  const blackAfter = await boxes('po');
-  const again = there(await page.evaluate(flights, 2000), 'po powrocie na stronę');
-  return { worker: first.filter((one) => one.worker).length, of: first.length, pictures: least(first, 'pictures'), longest: most(first, 'longest'), blackBefore, hidden: most(hidden, 'pictures'), again: least(again, 'pictures'), blackAfter };
+  const after = await boxes('po');
+  const again = there(await page.evaluate(look, 2000), 'po powrocie na stronę');
+  const seen = { of: first.length, pictures: least(first, 'pictures'), blackBefore: before.black, hidden: most(hidden, 'pictures'), again: least(again, 'pictures'), blackAfter: after.black };
+  if (walk) return { ...seen, full: first.filter((one) => one.full).length, held: hidden.filter((one) => one.full).length, back: again.filter((one) => one.full).length, movedBefore: before.moved, movedAfter: after.moved };
+  return { ...seen, worker: first.filter((one) => one.worker).length, longest: most(first, 'longest') };
 }
 
 // The character's answers from the server with another look on them.
@@ -391,7 +487,7 @@ const answers = [];
 const results = [];
 const failures = [];
 async function measure(screen, setting, variant) {
-  const { run = '', init = null, flight = false, fault = null, faultAfter = null } = setting.variants[variant];
+  const { run = '', init = null, flight = false, walk = false, fault = null, faultAfter = null } = setting.variants[variant];
   const look = { ...setting.look, ...setting.variants[variant].look };
   const browser = await openBrowser();
   let fell = false;
@@ -430,9 +526,10 @@ async function measure(screen, setting, variant) {
         }),
     );
     const row = { screen, variant, ...used, ...frames };
-    if (flight) {
+    if (flight || walk) {
       try {
-        row.flight = await lookAt(browser, page, variant, [look.own, ...(look.party ?? [])].filter((one) => FLOWN.includes(one?.mountSkin)).length, { fault, faultAfter });
+        const wanted = [look.own, ...(look.party ?? [])].filter((one) => walk || FLOWN.includes(one?.mountSkin)).length;
+        row[walk ? 'walk' : 'flight'] = await lookAt(browser, page, variant, wanted, { walk, fault, faultAfter });
       } catch (error) {
         if (fell) throw error;
         failures.push({ screen, variant, why: String(error.message).split('\n')[0] });
@@ -440,7 +537,7 @@ async function measure(screen, setting, variant) {
     }
     results.push(row);
     const by = Object.entries(used.by).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([thread, ms]) => `${thread} ${ms.toFixed(0)}`);
-    console.log(`${screen} | ${variant}: strona ${used.page.toFixed(0)} ms/s, reszta ${used.other.toFixed(0)} ms/s, ${frames.fps.toFixed(0)} kl./s (${by.join(', ')})${row.flight ? ` ${JSON.stringify(row.flight)}` : ''}`);
+    console.log(`${screen} | ${variant}: strona ${used.page.toFixed(0)} ms/s, reszta ${used.other.toFixed(0)} ms/s, ${frames.fps.toFixed(0)} kl./s (${by.join(', ')})${row.flight ?? row.walk ? ` ${JSON.stringify(row.flight ?? row.walk)}` : ''}`);
     if (!shots.has(`${screen}${variant}`)) {
       shots.add(`${screen}${variant}`);
       await page.screenshot({ path: join(OUT, `cost-${shots.size}.png`) }).catch(() => {});
@@ -460,15 +557,22 @@ const inTime = (work) => Promise.race([work, new Promise((_, reject) => setTimeo
 
 // The tool tried on faults made on purpose, before it is believed.
 const tried = [];
-async function tryOut() {
+async function tryOut(flight, walk) {
   const smoki = { look: riding('dragon', false, true), run: REST, flight: true };
-  const setting = { hash: '#/walka', look: { snow: false }, variants: { 'czarne płótna': { ...smoki, fault: BLACK_BOX }, 'wierzchowce zabrane': { ...smoki, fault: TAKEN_AWAY }, 'wierzchowce zabrane po powrocie': { ...smoki, faultAfter: TAKEN_AWAY } } };
-  for (const name of Object.keys(setting.variants)) {
+  const horses = { look: riding(null, false, true), run: REST, walk: true };
+  const gone = (row, why) => /nie ma na stronie/.test(why);
+  const black = (row) => row?.blackBefore === LOOKS;
+  const faults = {
+    ...(flight && { 'czarne płótna Smoków': [{ ...smoki, fault: BLACK_BOX }, black], 'Smoki zabrane': [{ ...smoki, fault: TAKEN_AWAY }, gone], 'Smoki zabrane po powrocie': [{ ...smoki, faultAfter: TAKEN_AWAY }, gone] }),
+    ...(walk && { 'czarne płótna koni': [{ ...horses, fault: BLACK_BOX }, black], 'konie stoją w miejscu': [{ ...horses, fault: STOPPED }, (row) => row?.movedBefore === 0 && row.pictures === 0], 'konie zabrane': [{ ...horses, fault: TAKEN_AWAY }, gone], 'konie zabrane po powrocie': [{ ...horses, faultAfter: TAKEN_AWAY }, gone] }),
+  };
+  for (const [name, [variant, sees]] of Object.entries(faults)) {
     const [had, failed] = [results.length, failures.length];
-    await inTime(measure('Próba narzędzia', setting, name));
-    const { flight = null } = results.splice(had)[0] ?? {};
+    await inTime(measure('Próba narzędzia', { hash: '#/walka', look: { snow: false }, variants: { [name]: variant } }, name));
+    const { flight: flown = null, walk: walked = null } = results.splice(had)[0] ?? {};
     const [{ why = '' } = {}] = failures.splice(failed);
-    tried.push({ name, seen: setting.variants[name].fault === BLACK_BOX ? flight?.blackBefore === LOOKS : /nie ma na stronie/.test(why), told: flight ? `czarne prostokąty przed ukryciem strony na ${flight.blackBefore} z ${LOOKS} zdjęć, po powrocie na ${flight.blackAfter}` : why });
+    const row = flown ?? walked;
+    tried.push({ name, seen: Boolean(sees(row, why)), told: row ? `czarne prostokąty przed ukryciem strony na ${row.blackBefore} z ${LOOKS} zdjęć, po powrocie na ${row.blackAfter}${walked ? `; ruch na ${row.movedBefore} z ${LOOKS} zdjęć, po powrocie na ${row.movedAfter}` : ''}` : why });
   }
 }
 
@@ -497,6 +601,17 @@ function report(rounds) {
     }
     lines.push('');
     const flown = Object.keys(variants).filter((variant) => of(variant).some((row) => row.flight));
+    const walked = Object.keys(variants).filter((variant) => of(variant).some((row) => row.walk));
+    if (walked.length > 0) {
+      lines.push('| Chód | obrazów na sekundę (najmniej) | na ekranie widać ruch samych wierzchowców | czarne prostokąty przed ukryciem strony | ukryta strona: płócien z obrazkami, obrazów na sekundę | po powrocie: obrazów na sekundę | na ekranie widać ruch po powrocie | czarne prostokąty po powrocie |', '|---|---|---|---|---|---|---|---|');
+      for (const variant of walked) {
+        const rows = of(variant).map((row) => row.walk).filter(Boolean);
+        const sum = (key) => rows.reduce((all, row) => all + row[key], 0);
+        const looks = rows.length * LOOKS;
+        lines.push(`| ${variant} | ${Math.min(...rows.map((row) => row.pictures)).toFixed(1)} (płócien z obrazkami ${sum('full')} z ${sum('of')}) | na ${sum('movedBefore')} z ${looks} zdjęć | na ${sum('blackBefore')} z ${looks} zdjęć | ${sum('held')}, ${Math.max(...rows.map((row) => row.hidden)).toFixed(1)} | ${Math.min(...rows.map((row) => row.again)).toFixed(1)} | na ${sum('movedAfter')} z ${looks} zdjęć | na ${sum('blackAfter')} z ${looks} zdjęć |`);
+      }
+      lines.push('');
+    }
     if (flown.length === 0) continue;
     lines.push('| Lot | rysuje wątek | obrazów na sekundę (najmniej) | najdłużej jeden obraz | czarne prostokąty przed ukryciem strony | ukryta strona: obrazów na sekundę | po powrocie: obrazów na sekundę | czarne prostokąty po powrocie |', '|---|---|---|---|---|---|---|---|');
     for (const variant of flown) {
@@ -524,8 +639,9 @@ function report(rounds) {
 const until = Date.now() + MINUTES * 60000;
 const asked = ([screen]) => !ONLY || ONLY.some((part) => screen.includes(part));
 try {
-  if (Object.entries(SCREENS).filter(asked).some(([, { variants }]) => Object.values(variants).some(({ flight }) => flight))) {
-    await tryOut();
+  const looked = (kind) => Object.entries(SCREENS).filter(asked).some(([, { variants }]) => Object.values(variants).some((variant) => variant[kind]));
+  if (looked('flight') || looked('walk')) {
+    await tryOut(looked('flight'), looked('walk'));
     for (const serviceWorkers of ['allow', 'block']) answers.push(await inTime(whoAnswers(serviceWorkers)));
     report(0);
   }
