@@ -169,7 +169,18 @@
         "My regulars get kvass on the house. So, shall we play?",
         "I'll let you in on a secret: the Wheel likes those who come back.",
         "For friends of the Crossroads I always keep the best seat at the table."
-      ]
+      ],
+      "withoutGames": {
+        "story": "They say that in his youth he won a whole tavern at cards, and lost it a week later. Today he runs the Games Parlour at the Crossroads and teaches the System Deck to anyone who sits down at his table.",
+        "brief": "Plays cards with you and sells card packs.",
+        "greetings": [
+          "Come in, don't be shy, the cards don't bite. Will you sit down for a match?",
+          "Oh, you again. The deck is already shuffled.",
+          "My regulars get kvass on the house. So, shall we play?",
+          "I'll let you in on a secret: a good deck likes those who rebuild it often.",
+          "For friends of the Crossroads I always keep the best seat at the table."
+        ]
+      }
     }
   },
   "brotherhoods": {

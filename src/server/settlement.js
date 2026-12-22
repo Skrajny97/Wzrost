@@ -177,6 +177,7 @@ import { tanneryView } from './tannery.js';
 import { giftWords, residentGiftsView } from './resident-gifts.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
+import { residentHere } from './parlour.js';
 import { anvilPlusOf, sellBonusWith } from './perks.js';
 
 // A JSON path for a key with a hyphen or a colon ("iron-ore", "wolf-pelt:rare").
@@ -441,7 +442,7 @@ export function settlementView(player, stored, board, now) {
     torches,
     // The Sala prób's trial of the day (trial-hall.js; 620 B).
     trialHall: trialHallView(player.row, now),
-    residents: residents.map((resident) => {
+    residents: residents.map(residentHere).map((resident) => {
       const points = stored.relations[resident.id] ?? 0;
       const standing = standingOf(points, content());
       // `cards`: the resident plays Talia Systemu at its place (904 B), where

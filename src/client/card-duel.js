@@ -74,8 +74,8 @@ let followed = null;
 
 function take(answer) {
   if (answer?.texts) {
-    const { texts, types, lines, typeBonus, turnSeconds, firstMoveSeconds, acceptSeconds, cut, used, limit } = answer;
-    table = { texts, types, lines, typeBonus, turnSeconds, firstMoveSeconds, acceptSeconds, cut, used, limit };
+    const { texts, types, lines, typeBonus, turnSeconds, firstMoveSeconds, acceptSeconds, cut, used, limit, free = false } = answer;
+    table = { texts, types, lines, typeBonus, turnSeconds, firstMoveSeconds, acceptSeconds, cut, used, limit, free };
   }
 }
 
@@ -222,31 +222,34 @@ async function openChallenge(person) {
           h('span', { class: 'select-portrait pvp-arena-portrait', 'aria-hidden': 'true' }, bust(other)),
           h('div', { class: 'duel-who' }, h('p', { class: 'duel-name', text: other.name }), h('p', { class: 'muted', text: filled(texts.online, { className: other.className, level: other.level }) })),
         ),
-        h('h3', { class: 'section-title', text: t('Stawka partii') }),
-        h(
-          'div',
-          { class: 'duel-stakes', role: 'radiogroup', 'aria-label': t('Stawka partii') },
-          offer.stakes.map((one) =>
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'chat-tab',
-                role: 'radio',
-                'aria-checked': String(one === chosen),
-                'aria-selected': String(one === chosen),
-                disabled: !open(one),
-                onClick: () => {
-                  chosen = one;
-                  render();
+        // No stakes in the iPhone app without the Salon's games (`free`,
+        // src/server/parlour.js), so nothing on them.
+        !table.free && h('h3', { class: 'section-title', text: t('Stawka partii') }),
+        !table.free &&
+          h(
+            'div',
+            { class: 'duel-stakes', role: 'radiogroup', 'aria-label': t('Stawka partii') },
+            offer.stakes.map((one) =>
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'chat-tab',
+                  role: 'radio',
+                  'aria-checked': String(one === chosen),
+                  'aria-selected': String(one === chosen),
+                  disabled: !open(one),
+                  onClick: () => {
+                    chosen = one;
+                    render();
+                  },
                 },
-              },
-              h('span', { class: 'chat-tab-name', text: one.stake === 0 ? t('Bez stawki') : goldText(one.stake) }),
+                h('span', { class: 'chat-tab-name', text: one.stake === 0 ? t('Bez stawki') : goldText(one.stake) }),
+              ),
             ),
           ),
-        ),
-        h('p', { text: chosen.stake > 0 ? filled(texts.staked, { stake: formatNumber(chosen.stake), pot: formatNumber(chosen.pot), cut: table.cut }) : texts.free }),
-        h('p', { class: 'muted', text: forGold ? filled(texts.limits, { max: formatNumber(offer.max), used: table.used, limit: table.limit }) : filled(texts.lowLevel, { level: offer.minLevel }) }),
+        !table.free && h('p', { text: chosen.stake > 0 ? filled(texts.staked, { stake: formatNumber(chosen.stake), pot: formatNumber(chosen.pot), cut: table.cut }) : texts.free }),
+        !table.free && h('p', { class: 'muted', text: forGold ? filled(texts.limits, { max: formatNumber(offer.max), used: table.used, limit: table.limit }) : filled(texts.lowLevel, { level: offer.minLevel }) }),
         forGold && offer.theirsFull && h('p', { class: 'muted', text: t('{name} nie zagra już dziś o złoto. Bez stawki możecie grać dalej.', { name: other.name }) }),
         h('p', { class: 'muted', text: filled(texts.rules, { name: other.name }) }),
         // The player's own challenge waiting, with „Wycofaj”, in place of
@@ -269,7 +272,7 @@ async function openChallenge(person) {
         h(
           'div',
           { class: 'duel-actions' },
-          button(chosen.stake > 0 ? t('Wyzwij o {gold} zł', { gold: formatNumber(chosen.stake) }) : t('Wyzwij bez stawki'), 'world', send, { disabled: Boolean(offer.block) }),
+          button(chosen.stake > 0 ? t('Wyzwij o {gold} zł', { gold: formatNumber(chosen.stake) }) : table.free ? t('Wyzwij do partii') : t('Wyzwij bez stawki'), 'world', send, { disabled: Boolean(offer.block) }),
           h('button', { type: 'button', class: 'button button--system', text: t('Anuluj'), onClick: closeSheet }),
         ),
       ),
@@ -380,6 +383,8 @@ async function showChallenge(id) {
     decksHolder.replaceChildren(...(row ? [row] : []));
   };
   showDecks(decks);
+  // A challenge for gold where the iPhone app has none (table.free).
+  const staked = duel.stake > 0 && Boolean(table.free);
   // „Sulisław (Mag, poz. 66) wyzywa Cię…”: the name stands out.
   const [before, after = ''] = texts.incoming.split('{name}').map((part) => filled(part, { className: other.className, level: other.level }));
   openSheet(
@@ -393,14 +398,14 @@ async function showChallenge(id) {
         h('span', { class: 'select-portrait pvp-arena-portrait', 'aria-hidden': 'true' }, bust(other)),
         h('p', {}, before, h('strong', { class: 'duel-name-inline', text: other.name }), after),
       ),
-      h('p', { text: duel.stake > 0 ? filled(texts.incomingStake, { stake: formatNumber(duel.stake), pot: formatNumber(duel.pot) }) : texts.incomingFree }),
+      staked ? h('p', { class: 'region-warning', text: texts.noStakes }) : !table.free && h('p', { text: duel.stake > 0 ? filled(texts.incomingStake, { stake: formatNumber(duel.stake), pot: formatNumber(duel.pot) }) : texts.incomingFree }),
       h('div', { class: 'duel-turn', role: 'timer' }, h('div', { class: 'duel-turn-head' }, h('span', { text: t('Na odpowiedź') }), clock), h('span', { class: 'duel-bar' }, fill)),
-      duel.stake > 0 && h('p', { class: 'muted', text: filled(texts.incomingGold, { gold: formatNumber(state.character?.gold ?? 0), used: table.used, limit: table.limit }) }),
+      duel.stake > 0 && !staked && h('p', { class: 'muted', text: filled(texts.incomingGold, { gold: formatNumber(state.character?.gold ?? 0), used: table.used, limit: table.limit }) }),
       decksHolder,
       h(
         'div',
         { class: 'duel-actions' },
-        h('button', { type: 'button', class: 'button button--world', text: t('Przyjmij'), onClick: act(true) }),
+        !staked && h('button', { type: 'button', class: 'button button--world', text: t('Przyjmij'), onClick: act(true) }),
         h('button', { type: 'button', class: 'button button--system', text: t('Odrzuć'), onClick: act(false) }),
       ),
     ),

@@ -15,7 +15,7 @@ import { useServer } from './helpers/server.js';
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../data/${path}.json`, import.meta.url), 'utf8'));
 const APP = { 'X-Insight-App': 'ios/1' };
-const inApp = (task) => runOnPlatform(new Request('https://insightrpg.com/api/me', { headers: APP }), task);
+const inApp = (task) => runOnPlatform({ ios: true }, task);
 
 describe('the words of other shops and phones', () => {
   test('a news entry loses the points with them, an answer only its sentences, and a text of nothing else is gone', () => {

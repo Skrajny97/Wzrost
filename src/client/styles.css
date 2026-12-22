@@ -47426,3 +47426,9 @@ button.siege-tag {
   background: var(--bg-deep);
   pointer-events: none;
 }
+
+/* „Trening” alone, where the app has no matches of cards for a stake
+   (src/server/parlour.js). */
+.ios-app .cards-tier-actions > :only-child {
+  grid-column: 1 / -1;
+}

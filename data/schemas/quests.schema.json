@@ -87,6 +87,12 @@
             "pattern": "\\{count\\}",
             "description": "{count}: ile, {noun}: rzeczownik w formie do tej liczby, {herb}: zioło w dopełniaczu (gather)."
           },
+          "arenaText": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\{count\\}",
+            "description": "Słowa zadania cards w aplikacji na iPhone’a, gdy nie ma tam partii o stawkę (src/server/parlour.js)."
+          },
           "counted": {
             "type": "array",
             "description": "Rzeczownik po liczbie: 1, 2–4, 5 i więcej. Rodzaj kill bierze go ze stwora, a brew z mikstury.",

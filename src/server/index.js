@@ -72,7 +72,8 @@ import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
 import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
-import { runOnPlatform } from './platform.js';
+import { parlourOpen, readParlour, turnParlour } from './parlour.js';
+import { fromIosApp, runOnPlatform } from './platform.js';
 import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
 import {
@@ -205,6 +206,8 @@ const routes = [
   ['POST', '/api/author/gift-codes', createGiftCode],
   ['POST', '/api/author/gift-codes/end', endGiftCode],
   ['POST', '/api/author/bugs/resolve', resolveBugReport],
+  ['GET', '/api/author/ios-parlour', readParlour],
+  ['POST', '/api/author/ios-parlour', turnParlour],
   ['POST', '/api/author/names', orderNames],
   ['POST', '/api/author/names/give', giveName],
   ['POST', '/api/author/names/withdraw', withdrawName],
@@ -808,8 +811,10 @@ export default {
     readFeatures(env);
     const url = new URL(request.url);
     // Everything the request does, in its language (i18n.js) and for the
-    // iPhone app where it comes from it (platform.js).
-    return runOnPlatform(request, () =>
+    // iPhone app where it comes from it (platform.js), with the Salon
+    // Gier's games as the author left them there (parlour.js).
+    const ios = fromIosApp(request);
+    return runOnPlatform({ ios, parlour: !ios || (await parlourOpen(env.DB)) }, () =>
       runInLanguage(requestLanguage(request), () => {
         if (!url.pathname.startsWith('/api/')) {
           return new Response(t('Nie znaleziono strony.'), {

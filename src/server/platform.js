@@ -12,22 +12,30 @@
 // has all of it in a browser, as before.
 //
 // Kept apart for each request, as its language is (i18n.js); outside a
-// request (the cron) it is no app.
+// request (the cron) it is no app. With it goes whether the app has the
+// Salon Gier's games now (parlour.js).
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 const storage = new AsyncLocalStorage();
 const IOS = /^ios\/\d{1,6}$/;
 
-export const iosApp = () => storage.getStore() === true;
-export const runOnPlatform = (request, task) => storage.run(IOS.test(request.headers.get('X-Insight-App') ?? ''), task);
+export const fromIosApp = (request) => IOS.test(request.headers.get('X-Insight-App') ?? '');
+export const runOnPlatform = ({ ios, parlour = true }, task) => storage.run({ ios, parlour }, task);
+export const iosApp = () => storage.getStore()?.ios === true;
+export const parlourClosed = () => iosApp() && !storage.getStore().parlour;
 
 // The words of other shops, phones and ways of paying, and of the codes, in
 // the game's texts in both languages.
 export const ELSEWHERE = /Google Play|Google Pay\b|Usług\p{L}* Google|Skle\p{L}* Play|Play Store|Play Console|Stripe|BLIK|Apple Pay|Android|Chrome|Samsung Internet|kod\p{L}* podarunkow|gift code/iu;
 
+// The Salon Gier's games of chance and stakes, left out too while the app
+// does not have them (parlour.js).
+export const GAMES = /Loteri|Koł\p{L}* Fortun|Jednoręk\p{L}* bandy|stawk|Lottery|Wheel of Fortune|One-Armed Bandit|\bstakes?\b/iu;
+const unsaid = (text) => ELSEWHERE.test(text) || (parlourClosed() && GAMES.test(text));
+
 const said = (parts, join) => {
-  const kept = parts.filter((part) => !ELSEWHERE.test(part));
+  const kept = parts.filter((part) => !unsaid(part));
   return kept.some((part) => part.trim() !== '') ? kept.join(join) : null;
 };
 const sentences = (line) => said(line.split(/(?<=[.!?”"])\s+(?=[\p{Lu}„"])/u), ' ');
@@ -37,8 +45,8 @@ const sentences = (line) => said(line.split(/(?<=[.!?”"])\s+(?=[\p{Lu}„"])/u
 // a line goes whole, where its sentences belong together (an entry of „Co
 // nowego?”, a point of news each).
 export function forIos(text, { whole = false } = {}) {
-  if (!ELSEWHERE.test(text)) return text;
-  const lines = text.split('\n').map((line) => (ELSEWHERE.test(line) ? (whole ? null : sentences(line)) : line));
+  if (!unsaid(text)) return text;
+  const lines = text.split('\n').map((line) => (unsaid(line) ? (whole ? null : sentences(line)) : line));
   return said(lines.filter((line) => line !== null), '\n');
 }
 
@@ -49,3 +57,6 @@ export const titleForIos = (title) => forIos(title) ?? forIos(title.split(':')[0
 // The System's word on a name it changed (refused-names.js), written once
 // for the character with the rules it broke: in the app they are the game's.
 export const noticeForIos = (notice) => (iosApp() && notice ? notice.replace('zasady Google Play', 'zasady gry').replace('the Google Play rules', 'the game’s rules') : notice);
+
+// The narrator's lines on the Salon Gier's games go with them (parlour.js).
+export const lineHere = (line) => !parlourClosed() || !GAMES.test([line.text].flat().join(' '));

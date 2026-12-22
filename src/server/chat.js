@@ -37,6 +37,7 @@ import { chronicleShown } from './guild-chronicle.js';
 import { guildChannel, guildNews, guildOf, guildTagSql } from './guilds.js';
 import { findMentions, mentionPeople, mentionsSaved, mentionsSql, mentionsView, newestMentions } from './mentions.js';
 import { chatAccountName } from './names.js';
+import { withoutDraws } from './parlour.js';
 import { partyNews } from './parties.js';
 import { tradeNews } from './trades.js';
 import { duelNews } from './card-duel.js';
@@ -566,17 +567,19 @@ export async function readChat(context) {
   // channels the reader's role there, for the pin and the links (#360).
   const pinned = !other && asked === GUILD ? group : null;
   const inGuild = Boolean(group) && ofGuild(group);
+  // Without the Loteria's draws where the iPhone app has no Salon (parlour.js).
+  const draws = withoutDraws('m.');
   const [messages, hidden, blocked, reports, conversations, member, pin] = await db.batch([
     db
       .prepare(
         `SELECT m.id, m.channel, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
                 c.cosmetics, ${guildTagSql('m.character_id')} AS guild_tag, ${mentionsSql('m.id')} AS mentions
          FROM chat_messages m JOIN users u ON u.id = m.user_id LEFT JOIN characters c ON c.id = m.character_id
-         WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))
+         WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))${draws.sql}
          ORDER BY m.id DESC LIMIT ?`,
       )
       // The comments of an entry all at once: nothing asks for them again.
-      .bind(...binds, after, userId, group && ofNews(group) ? content().chat.rules.keep : content().chat.rules.page),
+      .bind(...binds, after, userId, ...draws.binds, group && ofNews(group) ? content().chat.rules.keep : content().chat.rules.page),
     db.prepare(`SELECT m.id FROM chat_messages m WHERE ${where} AND m.id >= ? AND m.id <= ? AND m.hidden_at IS NOT NULL`).bind(...binds, from || after, after),
     blockedList(db, userId),
     db.prepare(role ? 'SELECT COUNT(DISTINCT message_id) AS count FROM chat_reports WHERE closed_at IS NULL' : 'SELECT NULL AS count'),
@@ -646,11 +649,12 @@ export async function latestChat(context) {
   // party's channel.
   const [guild, party] = await Promise.all([guildOf(db, character.id), partyChannelOf(db, character.id)]);
   // The System's messages light it for everyone, the winner too.
+  const draws = withoutDraws();
   const newest = `SELECT MAX(id) AS id FROM chat_messages
          WHERE channel = ? AND hidden_at IS NULL AND (system = 1 OR (user_id != ? AND user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)))`;
   const leading = leadsGuild(guild);
   const [row, conversations, friends, trade, read, partyInvites, guildRow, guildInvites, activity, mentions, duel, noticeRow, leadRow, partyRow, staffRow] = await Promise.all([
-    db.prepare(newest).bind(chatChannels({ own: true })[0].id, session.userId, session.userId).first(),
+    db.prepare(newest + draws.sql).bind(chatChannels({ own: true })[0].id, session.userId, session.userId, ...draws.binds).first(),
     conversationsOf(db, session.userId, character.id).all(),
     friendNews(db, character.id, context.now),
     tradeNews(db, character.id, context.now),

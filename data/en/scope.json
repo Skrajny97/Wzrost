@@ -982,6 +982,7 @@
     "src/server/chat.js",
     "src/server/community.js",
     "src/server/trades.js",
+    "src/server/parlour.js",
     "src/server/parties.js",
     "src/server/party-events.js",
     "src/server/skills.js",

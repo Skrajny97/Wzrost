@@ -176,6 +176,7 @@ import { favoriteIds } from './favorites.js';
 import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { questContentHere } from './parlour.js';
 import { noticeForIos } from './platform.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { bagMarket, marketRemoval, teamOf, teamView } from './market.js';
@@ -2542,7 +2543,7 @@ export function characterView(player, now) {
     // The potions for a time still working (potions.js).
     buffs: activeBuffs(player, now),
     // The narrator's daily, weekly and monthly quests (quests.js).
-    quests: withWinterQuests(questsView(questsNow(player, now), now, content(), JSON.parse(row.met ?? '[]'), row.level), row, now),
+    quests: withWinterQuests(questsView(questsNow(player, now), now, questContentHere(), JSON.parse(row.met ?? '[]'), row.level), row, now),
     // The narrator's cards seen so far, or null for a character made before
     // the introduction (tutorial.js).
     tutorial: row.tutorial === null ? null : JSON.parse(row.tutorial),

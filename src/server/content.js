@@ -14,7 +14,7 @@ import { guildGateOn } from './features.js';
 import { conquestBarsOn, exploreCompactOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
-import { iosApp, noticeForIos } from './platform.js';
+import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
 import classes from '../../data/classes.json' with { type: 'json' };
@@ -641,6 +641,9 @@ export function publicContent() {
       // Niebo życzeń (newyear.js), only where it is on (features.js).
       newyear: newYearOn() ? newYearContent(game) : null,
     },
+    // The iPhone app without the Salon Gier's games (parlour.js): the quests
+    // of cards lead to the Arena (src/client/quests.js).
+    ...(parlourClosed() && { parlour: false }),
     // Without them no field for a code: none in the iPhone app (platform.js).
     giftTexts: iosApp() ? null : game.giftTexts,
     elements: game.elements.map(({ id, name, from, color }) => ({ id, name, from, color })),
@@ -783,7 +786,7 @@ export function publicContent() {
     worldBossArt: Object.fromEntries((game.worldBosses?.bosses ?? []).map((boss) => [boss.id, { art: boss.art, sprite: boss.sprite }])),
     // The narrator's introduction for a new character (narrator.js), with
     // the Time Points the narrator gives.
-    tutorial: { ...data.tutorial, $comment: undefined, startTimePoints: game.balance.timePoints.start },
+    tutorial: { ...data.tutorial, ...(parlourClosed() && { lines: data.tutorial.lines.filter(lineHere) }), $comment: undefined, startTimePoints: game.balance.timePoints.start },
     // The chat of the Społeczność tab (chat.js): its channels on this
     // server, the page's language's first (chatChannels), how long a
     // message may be, how often the open chat asks for new ones, and the

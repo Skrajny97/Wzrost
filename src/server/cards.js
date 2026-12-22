@@ -96,6 +96,8 @@ import { toHex } from './encoding.js';
 import { cardsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { cardTextsHere, requireParlour } from './parlour.js';
+import { parlourClosed } from './platform.js';
 import { requireOpen, settlementOf } from './settlement.js';
 
 const rules = () => content().cards;
@@ -594,6 +596,7 @@ async function cardsView(db, player, now) {
   const playing = decks.slots[decks.active - 1];
   const deck = playing?.whole ? playing.cards : null;
   const data = rules();
+  const said = cardTextsHere(data.texts);
   const rarity = (id) => {
     const found = content().raritiesById[id];
     return { id: found.id, name: found.forms?.f ?? found.name, color: found.color };
@@ -604,10 +607,10 @@ async function cardsView(db, player, now) {
       intro: data.texts.intro,
       starterOffer: data.texts.starterOffer,
       starterTaken: data.texts.starterTaken,
-      rules: data.texts.rules,
-      win: data.texts.win,
-      loss: data.texts.loss,
-      draw: data.texts.draw,
+      rules: said.rules,
+      win: said.win,
+      loss: said.loss,
+      draw: said.draw,
       pack: data.texts.pack,
       // "Przelosuj rezerwę" at the table and its line (the author, 19.11.2026).
       redraw: data.texts.redraw,
@@ -658,7 +661,8 @@ async function cardsView(db, player, now) {
       };
     }),
     residents: residentsView(row, game, drops),
-    staked: { today: game.staked, limit: data.stakes.perDay },
+    // None in the iPhone app without the Salon's games (parlour.js).
+    staked: parlourClosed() ? { today: 0, limit: 0 } : { today: game.staked, limit: data.stakes.perDay },
     pack: game.starter ? packView(row, game, drops) : null,
     match: running ? { id: running.id, ...opponentOf(running), mode: running.mode, stake: running.stake, ...matchView(JSON.parse(running.state), content()) } : null,
     last: last ? { id: last.id, ...opponentOf(last), mode: last.mode, stake: last.stake, result: last.result, at: last.finished_at, ...summaryOf(last) } : null,
@@ -937,6 +941,7 @@ export async function startMatch(context) {
   const day = casinoDay(now, content()).key;
   const game = cardGameOf(row, day);
   const staked = body?.staked === true;
+  if (staked) requireParlour();
   const asksResident = body?.resident !== undefined && body?.resident !== null;
   const table = asksResident ? residentTable(body.resident, content()) : null;
   if (asksResident && !table) throw new ApiError(400, 'invalid_resident', 'Ten mieszkaniec nie gra w karty.');

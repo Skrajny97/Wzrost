@@ -59,11 +59,13 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   // Answers that come after the panel was left are dropped (the code
   // review: a skill's fight played on with sound on the next screen).
   let gone = false;
+  // Whether the iPhone app has the Salon Gier's games (src/server/parlour.js).
+  let parlour = null;
   const preview = h('div', { class: 'author-skill-preview', 'aria-live': 'polite' });
 
   async function load() {
     try {
-      [panel, { waiting: names }] = await Promise.all([call('GET', '/api/author'), call('GET', '/api/author/names')]);
+      [panel, { waiting: names }, { open: parlour }] = await Promise.all([call('GET', '/api/author'), call('GET', '/api/author/names'), call('GET', '/api/author/ios-parlour')]);
       error = null;
       // The dot on the settings follows the reports still open.
       state.user.bugReports = panel.counts.bugs;
@@ -545,13 +547,46 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: 'Panel autora' }), h('p', { class: 'page-subtitle', text: 'Zgłoszenia błędów, konta i postacie' })),
         h('a', { class: 'button button--system back-button', href: backHash }, icon('back', { size: 20 }), 'Powrót'),
       ),
-      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), ratings.toggle(), ratings.part(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), namesToggle(), namesPart(), skillsToggle(), skillsPreview(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
+      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), ratings.toggle(), ratings.part(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), namesToggle(), namesPart(), skillsToggle(), skillsPreview(), parlourCard(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
       h('button', {
         type: 'button',
         class: 'button button--world',
         text: 'Odśwież',
         onClick: (event) => withButton(event.currentTarget, load),
       }),
+    );
+  }
+
+  // The switch of the Salon Gier on the iPhone, should Apple refuse it. A
+  // browser and Android have the Salon whole either way.
+  function parlourCard() {
+    const turn = async () => {
+      const sure = await confirmAction(
+        parlour
+          ? {
+              title: 'Schować gry Salonu na iPhonie?',
+              text: 'W aplikacji na iPhone’a znikną Loteria, Koło Fortuny, Jednoręki bandyta i partie kart o stawkę. Karty zostaną, z treningiem, pakietami i Areną. W przeglądarce i na Androidzie nic się nie zmieni. Zadziała w pół minuty, a gracze zobaczą to po ponownym otwarciu gry.',
+              confirmLabel: 'Schowaj',
+              danger: true,
+            }
+          : {
+              title: 'Pokazać gry Salonu na iPhonie?',
+              text: 'Zrób to tylko wtedy, gdy Apple zgodziło się na Salon Gier. Włączenie go bez wiedzy Apple może kosztować konto.',
+              confirmLabel: 'Pokaż',
+              danger: true,
+            },
+      );
+      if (!sure) return;
+      ({ open: parlour } = await call('POST', '/api/author/ios-parlour', { open: !parlour }));
+      toast(parlour ? 'Salon Gier na iPhonie jest cały.' : 'Gry Salonu na iPhonie są schowane.');
+      if (!gone) render();
+    };
+    return h(
+      'section',
+      { class: 'card stack author-parlour', 'aria-label': 'Salon Gier na iPhonie' },
+      h('h2', { class: 'card-title', text: 'Salon Gier na iPhonie' }),
+      h('p', { class: 'muted', text: parlour ? 'Jest cały, tak jak w przeglądarce.' : 'Są tylko karty bez stawek. Loteria, Koło Fortuny i Jednoręki bandyta są schowane.' }),
+      h('button', { type: 'button', class: 'button button--system button--small', text: parlour ? 'Schowaj gry na iPhonie' : 'Pokaż gry na iPhonie', onClick: (event) => withButton(event.currentTarget, turn) }),
     );
   }
 

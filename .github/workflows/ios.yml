@@ -214,6 +214,9 @@ jobs:
           npx wrangler dev --port 8787 > words.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8787/api/health > /dev/null && break; sleep 2; done
           node tools/ios-words.cjs http://localhost:8787 || { tail -n 40 words.log; exit 1; }
+          # Without the Salon Gier's games (src/server/parlour.js); the
+          # switch reaches the server within half a minute.
+          node tools/ios-words.cjs http://localhost:8787 --parlour-off || { tail -n 40 words.log; exit 1; }
 
   # The film as a phone plays it, and a sheet of its frames to look through.
   film:

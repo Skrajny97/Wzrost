@@ -9,12 +9,15 @@
 //
 // Needs the game running locally (npm run dev, or wrangler dev) from this
 // folder and Playwright with its Chromium, as tools/first-steps.cjs:
-//   node tools/ios-words.cjs [base URL]
+//   node tools/ios-words.cjs [base URL] [--parlour-off]
+// --parlour-off: with the Salon Gier's games hidden there (src/server/
+// parlour.js), whose words may not show either.
 
 const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 
-const BASE = process.argv[2] ?? 'http://localhost:8787';
+const OFF = process.argv.includes('--parlour-off');
+const BASE = process.argv.slice(2).find((one) => !one.startsWith('--')) ?? 'http://localhost:8787';
 // Where it begins; the rest it finds by the links on the screens.
 const FIRST = ['walki', 'walka', 'postac', 'profesje', 'osada', 'oboz', 'spolecznosc', 'czat', 'sklep', 'encyklopedia', 'faq', 'dziennik', 'samouczki', 'gildia', 'wymiana', 'sklep/punkty', 'co-nowego', 'co-nowego/wszystkie'].map((path) => `#/${path}`);
 const MOST_SCREENS = 160;
@@ -42,7 +45,10 @@ function said() {
 }
 
 (async () => {
-  const { ELSEWHERE } = await import('../src/server/platform.js');
+  const { ELSEWHERE, GAMES } = await import('../src/server/platform.js');
+  // The Stół rozbiórki's „Stawka” is a rate of exchange, no stake.
+  const unsaid = (line) => ELSEWHERE.test(line) || (OFF && line.trim() !== 'Stawka' && GAMES.test(line));
+  await sql(`INSERT OR REPLACE INTO server_settings (key, value) VALUES ('ios_parlour', '${OFF ? 'off' : 'on'}')`);
   const { seed } = await import('../ios/ci/seed.mjs');
   const account = await seed({ base: BASE, sql, login: `slowa${Date.now().toString(36)}`, password: `s${Math.random().toString(36).slice(2)}1` });
   const browser = await chromium.launch();
@@ -53,7 +59,7 @@ function said() {
     await context.addInitScript(app);
     const page = await context.newPage();
     const look = async (where) => {
-      for (const line of (await page.evaluate(said)).split('\n')) if (ELSEWHERE.test(line)) found.set(`${lang} ${line.trim().slice(0, 200)}`, where);
+      for (const line of (await page.evaluate(said)).split('\n')) if (unsaid(line)) found.set(`${lang} ${line.trim().slice(0, 200)}`, where);
     };
     await page.goto(BASE);
     await page.waitForSelector('#view-auth:not([hidden])');
@@ -116,7 +122,7 @@ function said() {
   if (screens < 60) throw new Error(`Obejrzano tylko ${screens} ekranów.`);
   for (const [line, where] of found) console.error(`✖ ${where}: ${line}`);
   if (found.size > 0) process.exit(1);
-  console.log('✔ W aplikacji na iPhone’a nie ma słów o innych telefonach, sklepach i płatnościach.');
+  console.log(`✔ W aplikacji na iPhone’a nie ma słów o innych telefonach, sklepach i płatnościach${OFF ? ' ani o grach Salonu' : ''}.`);
 })().catch((error) => {
   console.error(`✖ ${error.message.split('\n')[0]}`);
   process.exit(1);

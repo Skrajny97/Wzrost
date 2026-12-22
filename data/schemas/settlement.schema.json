@@ -88,7 +88,18 @@
           "title": { "type": "string", "minLength": 1 },
           "story": { "type": "string", "minLength": 1, "description": "Kilka zdań o mieszkańcu, w brzmieniu autora (pytania 159–163)." },
           "brief": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): co mieszkaniec robi, jednym krótkim zdaniem, zamiast historii na jego karcie." },
-          "greetings": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Powitanie na każdym stopniu relacji, po kolei; ostatnie zostaje na wyższych." }
+          "greetings": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Powitanie na każdym stopniu relacji, po kolei; ostatnie zostaje na wyższych." },
+          "withoutGames": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["story", "brief", "greetings"],
+            "description": "Słowa mieszkańca w aplikacji na iPhone’a, gdy Salon Gier jest tam bez gier losowych (src/server/parlour.js).",
+            "properties": {
+              "story": { "type": "string", "minLength": 1 },
+              "brief": { "type": "string", "minLength": 1 },
+              "greetings": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+            }
+          }
         }
       }
     },
