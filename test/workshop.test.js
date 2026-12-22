@@ -1007,8 +1007,9 @@ describe('the Warsztat, step 2, through the API', () => {
   });
 
   // A player's report (6.12.2026): a legendary item from the Warsztat gave
-  // crystal shards, not amber, with nothing on its card to say why.
-  test('a made item luck made rarer gives back parts of the rarity ordered, and its card says why', async () => {
+  // crystal shards, not amber, with nothing on its card to say why. Since
+  // the author's word of 22.12.2026 it gives its own rarity, fewer of them.
+  test('a made item luck made rarer gives parts of its own rarity, one for every 8 it took, and its card says so', async () => {
     await build('craft-table', 1);
     const sword = { base: 'sword', slot: 'weapon', level: 15, affixes: [], damage: { min: 5, max: 9 } };
     const rarer = await addItem({ ...sword, rarity: 'rare', crafted: { parts: 7, rarity: 'common', upgrade: 0 } });
@@ -1016,9 +1017,9 @@ describe('the Warsztat, step 2, through the API', () => {
     const found = await addItem({ ...sword, rarity: 'rare' });
     const card = async (id) => (await character()).bag.find((item) => item.id === id).salvage;
     const lucky = await card(rarer);
-    assert.deepEqual([lucky.part, lucky.parts, lucky.rarer], ['Ścinki', 3, true]);
-    assert.equal((await card(ordered)).rarer, undefined);
-    assert.deepEqual([(await card(found)).part, (await card(found)).rarer], ['Rzemienie', undefined]);
+    assert.deepEqual([lucky.part, lucky.parts, lucky.rate, lucky.chance], ['Rzemienie', 0, 8, { percent: 87.5, otherwise: { part: 'Ścinki', parts: 3 } }]);
+    assert.deepEqual([(await card(ordered)).parts, (await card(ordered)).rate], [3, undefined]);
+    assert.deepEqual([(await card(found)).part, (await card(found)).rate], ['Rzemienie', undefined]);
   });
 
   test('parts go for one of the next rarity at once, also while the character works, with the table\'s parts done by now', async () => {

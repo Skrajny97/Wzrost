@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { canUse, craftItems, itemName, levelUpMessages, salvageYield, simulateHunt, towerFloor, towerLevel } from '../src/engine/index.js';
+import { canUse, craftItems, itemName, levelUpMessages, salvageOdds, salvageYield, simulateHunt, towerFloor, towerLevel } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -41,14 +41,20 @@ describe('the code review: the engine', () => {
     assert.ok(checked > 0);
   });
 
-  test('a crafted item luck made rarer gives back parts of the rarity ordered', () => {
+  // The code review had it give parts of the rarity ordered, as rarer ones
+  // than it took made parts from nothing. The author wants its own rarity
+  // (22.12.2026), so there are fewer of them: one for every 8 it took
+  // (test/jewel-salvage.test.js).
+  test('a crafted item luck made rarer gives back few parts of its own rarity', () => {
     let item = null;
     for (let n = 0; n < 200 && !item; n += 1) {
       const [made] = craftItems({ baseId: 'sword', rarityId: 'rare', count: 1, level: 50, professionLevel: 60, seed: `x${n}` }, content);
       if (made.made && made.item.rarity !== 'rare') item = made.item;
     }
     assert.ok(item);
-    assert.deepEqual(salvageYield(item, content), { partId: content.partsByRarity.rare.id, count: Math.floor(item.crafted.parts / 2) });
+    const odds = salvageOdds(item, content);
+    assert.equal(odds.partId, content.partsByRarity[item.rarity].id);
+    assert.equal(odds.count + (odds.chance?.chance ?? 0), item.crafted.parts / content.balance.crafting.luckyParts);
     // An item made before the rarity ordered was kept gives its own.
     const { rarity, ...before } = item.crafted;
     assert.equal(rarity, 'rare');

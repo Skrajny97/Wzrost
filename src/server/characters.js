@@ -102,7 +102,8 @@ import {
   resourceExchange,
   restBonus,
   restedHp,
-  salvageYield,
+  salvageOdds,
+  salvageWork,
   settleBoard,
   rerollOrder,
   settleCrafting,
@@ -2126,19 +2127,23 @@ export function characterView(player, now) {
   const table = craftTable(levels, content());
   const learned = JSON.parse(row.patterns ?? '[]');
   const salvage = (item) => {
-    const { partId, count, minerals } = salvageYield(item, content());
+    const { partId, count, minerals, chance, gem } = salvageOdds(item, content());
     const part = content().partsById[partId];
     const takes = table.pace > 0 && craftTakes(table, item.rarity, content());
     const pattern = taughtPattern(item, learned);
+    const share = (value) => Math.round(value * 1000) / 10;
     return {
       part: part.name,
       color: content().raritiesById[part.rarity].color,
+      // The sure parts, 0 for a small item with a chance alone.
       parts: count,
-      // A Warsztat's item that luck made rarer gives back parts of the
-      // rarity ordered (salvageYield), which its card says (a player's
-      // report, 6.12.2026: a legendary item gave crystal shards, not amber).
-      ...(part.rarity !== item.rarity && item.crafted && { rarer: true }),
-      minutes: takes ? craftMinutes(item.rarity, count, table.pace, content()) : null,
+      // An item rarer than it was ordered: the parts put in for one back.
+      ...(item.crafted && content().partsByRarity[item.crafted.rarity] && item.crafted.rarity !== item.rarity && { rate: content().balance.crafting.luckyParts }),
+      // The chance of a part more, and what comes when it fails.
+      ...(chance && { chance: { percent: share(chance.chance), ...(chance.otherwise && { otherwise: { part: content().partsById[chance.otherwise.partId].name, parts: chance.otherwise.count } }) } }),
+      // The chance of jewellery's gem.
+      ...(gem && { gem: { name: content().mineralsById[gem.id].name, percent: share(gem.chance) } }),
+      minutes: takes ? craftMinutes(item.rarity, salvageWork(item, content()), table.pace, content()) : null,
       needs: table.pace > 0 && !takes ? craftLevelFor(item.rarity, content()) : null,
       ...(pattern && { pattern: pattern.name, patternAt: pattern.at }),
       // Jewellery's gem and ore for Jubilerstwo, given at once.

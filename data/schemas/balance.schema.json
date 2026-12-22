@@ -1057,6 +1057,7 @@
       "additionalProperties": false,
       "required": [
         "salvageBase",
+        "luckyParts",
         "salvageLevelStep",
         "minutesFactor",
         "queueLimit",
@@ -1064,6 +1065,11 @@
       ],
       "properties": {
         "$comment": { "type": "string" },
+        "luckyParts": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Przedmiot z Warsztatu, który wyszedł rzadszy, niż go zamówiono, albo podniósł go kowal: 1 część jego rzadkości za tyle części, które na niego poszły, a reszta to szansa na jeszcze jedną."
+        },
         "salvageBase": {
           "type": "integer",
           "minimum": 1,

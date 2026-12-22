@@ -3960,6 +3960,18 @@ Autor (22.12.2026): „w sklepie systemu powinna powstać osobna zakładka, wyś
 6. **Kropka.** Na sklepie w górnym pasku i na zakładce, tylko dopóki jest w niej coś, czego postać nie ma i czego gracz jeszcze nie widział na tym urządzeniu. Gaśnie po otwarciu zakładki.
 7. **Bez dat zostają** nagrody, których nie da się kupić: ozdoby z kalendarza, Bałwanek, Sanie Mikołaja i Izba z kominkiem z Wigilii oraz tło z Andrzejek.
 
+## Rozbiórka: części rzadkości przedmiotu (22.12.2026, od 0.8.50)
+
+Autor: „usuńmy te sytuacje, że legendarny przedmiot daje np. epickie części, dlatego że wyszedł z łutu szczęścia czy tam z przekucia […] ogólnie legendarny przedmiot zawsze daje legendarne części i tak w przypadku każdej rzadkości i każdego przedmiotu - to samo z jubilerstwem i kruszcami. Jak ktos ma łut szczescia to ma łut szczescia i rozlozenie tez daje wiecej niz nierozkładanie”. O liczbach: „Okey, póki nie będzie exploitów to trzeba tak zrobić jak mówię, jeśli coś namierzycie to trzeba jakoś inaczej do tego podejść” i „Pamiętaj że Profesje też kosztują czas, więc nawet jeśli coś wygląda na exploit do dzięki konieczności upływu czasu - nie musi nim być”.
+
+1. **Przedmiot rzadszy, niż go zamówiono** (łut szczęścia w Warsztacie albo kowal), daje części swojej rzadkości: 1 za każde 8, które na niego poszły (`luckyParts` w `data/balance.json`), a reszta z dzielenia to szansa na jeszcze jedną. Miecz z 36 części daje 4 na pewno i ma 50% szans na piątą.
+2. **Mały przedmiot**, na który poszło mniej niż 8 części, ma szansę na 1 część swojej rzadkości, a gdy się nie uda, oddaje połowę zwykłych części, co najmniej jedną. Nigdy nie daje niczego.
+3. **Dlaczego 1 za 8:** połowa części przedmiotu rzadszego byłaby warta za godzinę pracy ponad 10 razy tyle, co godzina wyprawy, bo dwa stopnie wyżej to sto razy tyle w Wymianie części. Przy 1 za 8 godzina pracy Awatara w ośmiogodzinnej zmianie daje co najwyżej 0,79 tego, co godzina wyprawy, a przy 1 za 7 już 1,07 (najlepsza możliwa gra, z premią Stołu rozbiórki, Bractwem i minigrą).
+4. **Zwykły przedmiot z Warsztatu** oddaje połowę części, z ulepszeniami najwyżej trzy piąte (0.8.47). **Znaleziony** daje części jak dotąd.
+5. **Biżuteria** daje części i kruszec swojej rzadkości, a z szansą 50% kamień swojej rzadkości (`gemChance`), zamiast kamienia o stopień niższego na pewno. Średnio to tyle samo warte. Biżuteria zrobiona w Szlifierni daje zawsze 1 część, bo żadnych części na nią nie poszło (3131 A, wybór autora 22.12.2026; wcześniej pierścień z jednego Diamentu dawał na 300. poziomie 10 boskich części), a znaleziona tyle, co dotąd. Cały kamień za każdym razem pozwalałby mnożyć kamienie bez końca, a przy połowie robienie i rozbieranie biżuterii daje dwa razy mniej niż Przemiana.
+6. **Los zostaje przy przedmiocie** (`rolls`): losuje się raz, przy pierwszym oddaniu na stół, więc odwołanie zlecenia i oddanie przedmiotu jeszcze raz niczego nie zmienia. Karta pokazuje szansę, a nigdy wynik.
+7. **Gdzie to widać:** karta przedmiotu, okno „Rozebrać przedmiot?”, „Rozbierz kilka” w plecaku i w Przechowalni oraz nowe pytanie w FAQ.
+8. **Testy:** `test/jewel-salvage.test.js`, `test/workshop.test.js`, `test/review.test.js` (przegląd kodu wymagał odwrotnie: części rzadkości zamówionej), `test/faq.test.js`.
 ## Awatar daje połowę XP postaci (3139, 22.12.2026, od 0.8.49)
 
 Autor: „Trzeba to zmienić i postać musi dostawać dwa razy mniej XP z pracy Awatara zamiast cztery, ale kolejka musi być osobna”.

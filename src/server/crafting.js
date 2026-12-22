@@ -38,6 +38,7 @@ import {
   takeOffQueue,
   takeQuestProgress,
   trialAfterCancel,
+  withRolls,
 } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { content } from './content.js';
@@ -211,8 +212,10 @@ export async function craftMaterials(context) {
 // Szlifiernia does not show yet teaches it at once (taughtPattern).
 export async function salvageItem(context) {
   const { session, player } = await requirePlayer(context);
-  const item = player.items.find((candidate) => String(candidate.id) === context.params.id);
-  if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
+  const chosen = player.items.find((candidate) => String(candidate.id) === context.params.id);
+  if (!chosen) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
+  // With its draws, the same if it comes back and is taken apart again.
+  const item = withRolls(chosen, newRng(), content());
   if (item.equippedSlot) throw new ApiError(409, 'equipped', 'Najpierw zdejmij ten przedmiot.');
   requireOffRack(player, item);
   // A favourite is not taken apart (favorites.js); a star put on meanwhile
@@ -299,7 +302,9 @@ const SOURCES = {
 // The orders of the Stół rozbiórki for `items` ("Rozbierz kilka" of the bag,
 // or of the Przechowalnia with `stored`), saved with the items taken from
 // where they wait, all or none: the summary for the page (`salvaged`).
-export async function salvageOrders(context, player, items, { stored = false } = {}) {
+export async function salvageOrders(context, player, chosen, { stored = false } = {}) {
+  // Each with its draws (withRolls).
+  const items = chosen.map((item) => withRolls(item, newRng(), content()));
   const ids = items.map((item) => item.id);
   const now = context.now;
   const table = tableOf(player, now);

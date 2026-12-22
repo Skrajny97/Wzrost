@@ -418,27 +418,82 @@ export function materialsText(found, content) {
     .join(', ');
 }
 
-// Parts from taking an item apart: more for a higher item level and for each
-// upgrade, of the item's rarity. An item made in the Warsztat (`crafted`)
-// gives back half the parts it took, rounded down (the author: "Oddaje
-// połowę zużytych części"), of the rarity ordered, also when luck made it
-// rarer (the code review: a lucky item gave back rarer parts than it took),
-// and one more for each upgrade of the Kowadło above those it came with, up
-// to three fifths of the parts it took.
-// Items made before the ordered rarity was kept give their own.
+// What taking an item apart gives (the author, 22.12.2026: „ogólnie
+// legendarny przedmiot zawsze daje legendarne części i tak w przypadku każdej
+// rzadkości i każdego przedmiotu - to samo z jubilerstwem i kruszcami”): the
+// parts of the item's rarity, more for a higher item level and for each
+// upgrade. An item made in the Warsztat (`crafted`) gives back half the parts
+// it took (madeParts). One that came out rarer than it was ordered, by luck
+// or by the smith, gives one part of its own rarity for every `luckyParts`
+// it took, and what is left over is a chance of one more. When it took fewer,
+// it has that chance alone, and gives the half it took when the chance fails,
+// at least one, of the rarity ordered.
+//
+// `count`: the parts that are sure; `chance`: the chance of a part more
+// (`partId`, `chance`), with what comes when it fails (`otherwise`), if
+// anything; `gem`: the chance of jewellery's gem (jewelSalvage). The page
+// tells an item's odds from here, never how they will fall.
+/** @typedef {{ partId: string, count: number, minerals?: Counts, chance?: { partId: string, chance: number, otherwise: { partId: string, count: number } | null }, gem?: { id: string, chance: number } }} SalvageOdds */
+/**
+ * @param {Item} item
+ * @param {Content} content
+ * @returns {SalvageOdds}
+ */
+export function salvageOdds(item, content) {
+  const { salvageBase, salvageLevelStep, luckyParts } = content.balance.crafting;
+  const upgrade = item.upgrade ?? 0;
+  const partId = content.partsByRarity[item.rarity].id;
+  if (item.crafted) {
+    const ordered = content.partsByRarity[item.crafted.rarity]?.id ?? partId;
+    const half = madeParts(item.crafted, upgrade);
+    if (ordered === partId) return { partId, count: half };
+    const count = Math.floor(item.crafted.parts / luckyParts);
+    const chance = (item.crafted.parts % luckyParts) / luckyParts;
+    if (chance === 0) return { partId, count };
+    return { partId, count, chance: { partId, chance, otherwise: count > 0 ? null : { partId: ordered, count: Math.max(1, half) } } };
+  }
+  const count = salvageBase + Math.floor(item.level / salvageLevelStep) + upgrade;
+  const jewel = jewelSalvage(item, count, content);
+  return jewel ? { partId, count: jewel.parts, minerals: jewel.minerals, ...(jewel.gem && { gem: jewel.gem }) } : { partId, count };
+}
+
+// The item with its draws for the Stół rozbiórki (`rolls`), made once, when
+// it is first taken apart, and kept with it from then on: an order called
+// off gives the item back, and it falls the same way the next time, whatever
+// was changed in it meanwhile.
+/**
+ * @param {Item} item
+ * @param {Rng} rng
+ * @param {Content} content
+ * @returns {Item}
+ */
+export function withRolls(item, rng, content) {
+  if (item.rolls) return item;
+  const { chance, gem } = salvageOdds(item, content);
+  return chance || gem ? { ...item, rolls: { part: rng.next(), gem: rng.next() } } : item;
+}
+
+// What the Stół rozbiórki makes of an item with its draws (withRolls): the
+// parts, of one kind, and jewellery's minerals. Without them no chance falls.
 /**
  * @param {Item} item
  * @param {Content} content
  * @returns {{ partId: string, count: number, minerals?: Counts }}
  */
 export function salvageYield(item, content) {
-  const { salvageBase, salvageLevelStep } = content.balance.crafting;
-  const upgrade = item.upgrade ?? 0;
-  const partId = content.partsByRarity[item.crafted && content.partsByRarity[item.crafted.rarity] ? item.crafted.rarity : item.rarity].id;
-  const count = item.crafted ? madeParts(item.crafted, upgrade) : salvageBase + Math.floor(item.level / salvageLevelStep) + upgrade;
-  const jewel = jewelSalvage(item, count, content);
-  return jewel ? { partId, count: jewel.parts, minerals: jewel.minerals } : { partId, count };
+  const { partId, count, minerals, chance, gem } = salvageOdds(item, content);
+  const { part = 1, gem: gemRoll = 1 } = item.rolls ?? {};
+  const parts = !chance ? { partId, count } : part < chance.chance ? { partId, count: count + 1 } : (chance.otherwise ?? { partId, count });
+  return minerals ? { ...parts, minerals: gem && gemRoll < gem.chance ? addCounts(minerals, { [gem.id]: 1 }) : minerals } : parts;
 }
+
+// The parts the table's time for an item is counted by: the sure ones, so
+// the time tells nothing of the chance.
+/**
+ * @param {Item} item
+ * @param {Content} content
+ */
+export const salvageWork = (item, content) => Math.max(1, salvageOdds(item, content).count);
 
 // How many parts a made item (`crafted`: the parts it took and the upgrade it
 // came with) gives back at an upgrade.
@@ -456,15 +511,15 @@ function madeParts(crafted, upgrade) {
 // gives more for Jubilerstwo than for Rzemiosło (the author: „Niech
 // wisiory amulety pierscienie itd. dają też z rozbiórki bardziej rzeczy do
 // Jubilerstwa niż do Rzemieślnictwa”): `partsDivisor` times fewer parts, at
-// least one, as many pieces of the ore of its rarity's setting as it would
-// have given parts, and from the second rarity on a gem `gemRarityDown`
-// rarities below its own (a gem of its own would let a jewel be made, taken
-// apart and made again for nothing but time). The minerals come at once.
+// least one (made in the Szlifiernia, one alone), as many pieces of the ore of its rarity's setting as it would
+// have given parts, and with `gemChance` the gem of its own rarity (every
+// time it would let a jewel be made, taken apart and made again for nothing
+// but time). The minerals come at once.
 /**
  * @param {Item} item
  * @param {number} count
  * @param {Content} content
- * @returns {{ parts: number, minerals: Counts } | null}
+ * @returns {{ parts: number, minerals: Counts, gem?: { id: string, chance: number } } | null}
  */
 function jewelSalvage(item, count, content) {
   const tuning = content.jewelcrafting?.salvage;
@@ -473,10 +528,11 @@ function jewelSalvage(item, count, content) {
   const minerals = {};
   const ore = content.minerals.find((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'ore' && mineral.for.includes(item.rarity));
   if (ore) minerals[ore.id] = count;
-  const gemRarity = content.rarities[content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === item.rarity) - tuning.gemRarityDown];
-  const gem = gemRarity && content.minerals.find((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'gem' && mineral.rarity === gemRarity.id && !mineral.setOnly);
-  if (gem) minerals[gem.id] = (minerals[gem.id] ?? 0) + 1;
-  return { parts: Math.max(1, Math.floor(count / tuning.partsDivisor)), minerals };
+  const gem = content.minerals.find((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'gem' && mineral.rarity === item.rarity && !mineral.setOnly);
+  // Made in the Szlifiernia (`jewel`) it took no parts, so it gives madeParts
+  // of them (3131 A, 22.12.2026); found, as the parts of any other item.
+  const parts = item.jewel ? tuning.madeParts : Math.max(1, Math.floor(count / tuning.partsDivisor));
+  return { parts, minerals, ...(gem && { gem: { id: gem.id, chance: tuning.gemChance } }) };
 }
 
 // The Stół rozbiórki in the data: the building whose effect is craftSpeed.
@@ -718,7 +774,7 @@ export function orderSalvage(state, item, name, table, now, rng, content) {
     items: [storedItem(item)],
     ...(minerals && { minerals }),
   };
-  return { ...state, queue: append(state.queue, order, craftMinutes(item.rarity, count, table.pace, content), now) };
+  return { ...state, queue: append(state.queue, order, craftMinutes(item.rarity, salvageWork(item, content), table.pace, content), now) };
 }
 
 // Orders to take several items apart at once ("Rozbierz kilka", the author:
@@ -749,7 +805,7 @@ export function orderSalvageMany(state, entries, table, now, rng, content) {
       ...group,
       items: [...group.items, storedItem(item)],
       parts: group.parts + count,
-      minutes: group.minutes + craftMinutes(item.rarity, count, table.pace, content),
+      minutes: group.minutes + craftMinutes(item.rarity, salvageWork(item, content), table.pace, content),
       minerals: minerals ? addCounts(group.minerals ?? {}, minerals) : group.minerals,
     });
   }

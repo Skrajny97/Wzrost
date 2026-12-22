@@ -2115,6 +2115,44 @@ function patternsByPlace(patterns) {
 // apart (salvage.minerals), as words: "Złoty kruszec ×8, Ametyst ×1".
 const mineralsLine = (minerals) => (minerals ?? []).map((one) => `${one.name} ×${formatNumber(one.count)}`).join(', ');
 
+// The parts an item gives, as words: the sure ones, with a chance of one
+// more for an item that came out rarer than it was ordered, or for a small
+// one of those the chance alone and what comes when it fails.
+function partsWords({ part, parts, chance }) {
+  if (!chance) return `${part} ×${formatNumber(parts)}`;
+  const percent = formatNumber(chance.percent);
+  if (!chance.otherwise) return t('{part} ×{count} i {percent}% szans na jeszcze 1', { part, count: formatNumber(parts), percent });
+  return t('{percent}% szans na: {part} ×1, a gdy się nie uda: {other} ×{count}', { percent, part, other: chance.otherwise.part, count: formatNumber(chance.otherwise.parts) });
+}
+
+// The chances of the gems of some jewellery, as words: "50% szans na:
+// Szafir, Rubin ×2"; empty without any.
+function gemsWords(salvages) {
+  const names = new Map();
+  for (const { gem } of salvages) if (gem) names.set(gem.name, { percent: gem.percent, count: (names.get(gem.name)?.count ?? 0) + 1 });
+  if (names.size === 0) return '';
+  return t('{percent}% szans na: {gems}.', {
+    percent: formatNumber([...names.values()][0].percent),
+    gems: [...names].map(([name, { count }]) => (count > 1 ? `${name} ×${formatNumber(count)}` : name)).join(', '),
+  });
+}
+
+// What falls or not of several items taken apart, as words: the parts of
+// small ones that came out rarer than they were ordered, whether others give
+// one more, and jewellery's gems; empty when all is sure.
+export function chancesWords(items) {
+  const found = items.filter((item) => item.salvage);
+  const small = found.filter(({ salvage }) => salvage.chance?.otherwise);
+  const more = found.some(({ salvage }) => salvage.chance && !salvage.chance.otherwise);
+  return [
+    ...small.map((item) => `${itemTitle(item)}: ${partsWords(item.salvage)}.`),
+    more && t('Przedmioty rzadsze, niż je zamówiono, mogą dać o 1 część więcej.'),
+    gemsWords(found.map((item) => item.salvage)),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 // What the Stół rozbiórki took from "Rozbierz kilka" (the bag's, or the
 // Przechowalnia's in the Warsztat and the Szlifiernia): the items, the
 // parts and when they are ready, the gems and ores for Jubilerstwo, the
@@ -2150,13 +2188,9 @@ function salvageSection(item, busy) {
     const sure = await confirmAction({
       title: t('Rozebrać przedmiot?'),
       text: [
-        t('{item} zniknie, a stół zrobi z niego: {part} ×{count}, w {time}.', {
-          item: itemTitle(item),
-          part: salvage.part,
-          count: salvage.parts,
-          time: formatMinutes(salvage.minutes),
-        }),
+        t('{item} zniknie, a stół zrobi z niego w {time}: {parts}.', { item: itemTitle(item), parts: partsWords(salvage), time: formatMinutes(salvage.minutes) }),
         salvage.minerals && t('Od razu dostaniesz do Jubilerstwa: {minerals}.', { minerals: mineralsLine(salvage.minerals) }),
+        gemsWords([salvage]),
         salvage.pattern && t('System odsłoni Ci wzór {at}: {pattern}.', { at: salvage.patternAt, pattern: salvage.pattern }),
         gemFallsText(item),
       ]
@@ -2189,11 +2223,11 @@ function salvageSection(item, busy) {
       'p',
       { class: 'anvil-step' },
       `${t('Rozbiórka:')} `,
-      h('span', { class: 'item-name', vars: { '--rarity': salvage.color }, text: `${salvage.part} ×${salvage.parts}` }),
+      h('span', { class: 'item-name', vars: { '--rarity': salvage.color }, text: partsWords(salvage) }),
       salvage.minutes !== null ? ` · ${formatMinutes(salvage.minutes)}` : '',
     ),
-    salvage.rarer && h('p', { class: 'muted', text: t('Ten przedmiot wyszedł z Warsztatu rzadszy, niż go zamówiono. Rozbiórka oddaje połowę części, które na niego zużyto.') }),
-    salvage.minerals && h('p', { class: 'anvil-step', text: t('Do Jubilerstwa od razu: {minerals}', { minerals: mineralsLine(salvage.minerals) }) }),
+    salvage.rate && h('p', { class: 'muted', text: t('Rozebrany przedmiot daje części swojej rzadkości. Ten jest rzadszy, niż go zamówiono: dostaniesz 1 część za każde {rate}, które na niego poszły.', { rate: formatNumber(salvage.rate) }) }),
+    salvage.minerals && h('p', { class: 'anvil-step', text: [t('Do Jubilerstwa od razu: {minerals}.', { minerals: mineralsLine(salvage.minerals) }), gemsWords([salvage])].filter(Boolean).join(' ') }),
     !built && h('p', { class: 'muted', text: t('Zbuduj w obozie Stół rozbiórki, żeby rozbierać przedmioty na części.') }),
     needs && h('p', { class: 'muted', text: t('Ta rzadkość wymaga Stołu rozbiórki na poziomie {level}.', { level: needs }) }),
     salvage.pattern && h('p', { class: 'system-hint', text: t('Rozbiórka odsłoni wzór {at}: {pattern}.', { at: salvage.patternAt, pattern: salvage.pattern }) }),
@@ -2231,9 +2265,11 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
   // The parts the items make, by kind: [name, { color, count }].
   const partsOf = (items) => {
     const parts = new Map();
-    for (const { salvage } of items) parts.set(salvage.part, { color: salvage.color, count: (parts.get(salvage.part)?.count ?? 0) + salvage.parts });
+    for (const { salvage } of items) if (salvage.parts > 0) parts.set(salvage.part, { color: salvage.color, count: (parts.get(salvage.part)?.count ?? 0) + salvage.parts });
     return [...parts];
   };
+  // Every kind of part they may make, each an order of its own.
+  const kindsOf = (items) => new Set(items.flatMap(({ salvage }) => [salvage.part, ...(salvage.chance?.otherwise ? [salvage.chance.otherwise.part] : [])])).size;
   const minutesOf = (items) => items.reduce((sum, item) => sum + item.salvage.minutes, 0);
   // Jewellery's gem and ore, added up by mineral.
   const mineralsOf = (items) => {
@@ -2265,21 +2301,23 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
       items.length === 0
         ? t('Nic jeszcze nie zaznaczono.')
         : [
-            `${t('Zaznaczone: {count}. Stół zrobi z nich:', { count: formatNumber(items.length) })} `,
+            parts.length > 0 ? `${t('Zaznaczone: {count}. Stół zrobi z nich:', { count: formatNumber(items.length) })} ` : t('Zaznaczone: {count}', { count: formatNumber(items.length) }),
             parts.map(([part, { color, count }], index) => [
               index > 0 && ', ',
               h('span', { class: 'item-name', vars: { '--rarity': color }, text: `${part} ×${formatNumber(count)}` }),
             ]),
             t(', w {time}.', { time: formatMinutes(minutesOf(items)) }),
             mineralsOf(items).length > 0 && ` ${t('Do Jubilerstwa od razu: {minerals}.', { minerals: mineralsLine(mineralsOf(items)) })}`,
+            chancesWords(items) && ` ${chancesWords(items)}`,
           ],
     );
-    const tooMany = parts.length > room;
+    const kinds = kindsOf(items);
+    const tooMany = kinds > room;
     roomNote.hidden = !tooMany;
     roomNote.textContent =
       room === 0
         ? t('Kolejka stołu jest pełna. Poczekaj, aż skończy się pierwsze zlecenie.')
-        : t('Każda rzadkość części to osobne zlecenie stołu. Zaznaczone potrzebują ich: {count}, a wolne miejsca w kolejce: {room}.', { count: parts.length, room });
+        : t('Każda rzadkość części to osobne zlecenie stołu. Zaznaczone potrzebują ich: {count}, a wolne miejsca w kolejce: {room}.', { count: kinds, room });
     takeApart.textContent = items.length > 0 ? t('Rozbierz ({count})', { count: formatNumber(items.length) }) : t('Rozbierz');
     takeApart.disabled = items.length === 0 || tooMany;
     markAll.textContent = allMarked() ? t('Odznacz wszystko') : t('Zaznacz wszystko ({count})', { count: formatNumber(markable.length) });
@@ -2303,7 +2341,7 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
           item.rarityName,
           item.slotName,
           t('poziom {level}', { level: item.level }),
-          t('daje: {what}', { what: `${item.salvage.part} ×${item.salvage.parts}${item.salvage.minerals ? `, ${mineralsLine(item.salvage.minerals)}` : ''}` }),
+          t('daje: {what}', { what: [partsWords(item.salvage), mineralsLine(item.salvage.minerals), gemsWords([item.salvage])].filter(Boolean).join(', ') }),
           favorite && t('ulubiony'),
           companionWords(item),
         ]
@@ -2434,12 +2472,14 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
         t('{items} {vanish} z plecaka, a stół zrobi z nich: {parts}, w {time}.', {
           items: countOf(items.length, 'przedmiot', 'przedmioty', 'przedmiotów'),
           vanish: plural(items.length, 'zniknie', 'znikną', 'zniknie'),
-          parts: partsOf(items)
-            .map(([part, { count }]) => `${part} ×${formatNumber(count)}`)
-            .join(', '),
+          parts:
+            partsOf(items)
+              .map(([part, { count }]) => `${part} ×${formatNumber(count)}`)
+              .join(', ') || t('części'),
           time: formatMinutes(minutesOf(items)),
         }),
         mineralsOf(items).length > 0 && t('Od razu dostaniesz do Jubilerstwa: {minerals}.', { minerals: mineralsLine(mineralsOf(items)) }),
+        chancesWords(items),
         upgraded > 0 && t('Ulepszone wśród nich: {count}.', { count: formatNumber(upgraded) }),
         gems.length > 0 && t('Kamienie z nich wypadną i wrócą do Twoich minerałów: {gems}.', { gems: gems.join(', ') }),
         ...patterns.map(([at, names]) => t('System odsłoni Ci {patterns} {at}: {names}.', { patterns: plural(names.length, 'wzór', 'wzory', 'wzory'), at, names: names.join(', ') })),

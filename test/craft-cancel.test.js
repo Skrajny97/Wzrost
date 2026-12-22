@@ -97,7 +97,7 @@ describe('orders taken off the table, in the engine', () => {
   });
 
   test('items taken apart come back as the bag kept them, with the minerals of jewellery and the patterns they taught to take back; an order from before keeps no item', () => {
-    const ring = { id: 7, equippedSlot: null, base: ringBase.id, slot: 'ring', rarity: 'rare', level: 30, upgrade: 0, affixes: [] };
+    const ring = { id: 7, equippedSlot: null, base: ringBase.id, slot: 'ring', rarity: 'rare', level: 30, upgrade: 0, affixes: [], rolls: { part: 0, gem: 0 } };
     const helmet = { id: 8, equippedSlot: null, ...generateItem({ baseId: 'helmet', level: 25, rarityId: 'rare' }, createRng('hełm'), content) };
     const state = withIds(
       orderSalvageMany(
@@ -119,9 +119,9 @@ describe('orders taken off the table, in the engine', () => {
         [undefined, undefined, 'helmet'],
       ],
     );
-    assert.deepEqual(order.minerals, { 'silver-ore': 5, quartz: 1 });
+    assert.deepEqual(order.minerals, { 'silver-ore': 5, agate: 1 });
     const back = takeOffQueue({ ...state, queue: [{ ...order, patterns: ['helmet'] }] }, new Set(['o0']), 0);
-    assert.deepEqual([back.items.length, back.minerals, back.patterns, back.work, orderWork(order).pieces], [2, { 'silver-ore': 5, quartz: 1 }, ['helmet'], [], 2]);
+    assert.deepEqual([back.items.length, back.minerals, back.patterns, back.work, orderWork(order).pieces], [2, { 'silver-ore': 5, agate: 1 }, ['helmet'], [], 2]);
     assert.ok(orderCancellable(order));
     assert.ok(!orderCancellable({ kind: 'item', name: 'Hełm', partId: 'straps', parts: 4, startsAt: 0, endsAt: 1 }));
     assert.ok(orderCancellable({ kind: 'material', key: 'material:common', count: 2, partId: 'scraps', parts: 2, startsAt: 0, endsAt: 1 }));
@@ -320,7 +320,7 @@ describe('orders taken off the table, through the API', () => {
   });
 
   test('items come back to the bag as they were, when it has room for all of them, and the gems and ores of jewellery go back', async () => {
-    const ring = { base: ringBase.id, slot: 'ring', rarity: 'rare', level: 30, upgrade: 0, affixes: [] };
+    const ring = { base: ringBase.id, slot: 'ring', rarity: 'rare', level: 30, upgrade: 0, affixes: [], rolls: { part: 0, gem: 0 } };
     const items = [helmet('pierwszy'), ring];
     const own = (await character()).bag.map((item) => item.id);
     const ids = [];
@@ -329,8 +329,8 @@ describe('orders taken off the table, through the API', () => {
     const salvaged = await call('POST', '/api/items/salvage', { cookie, body: { ids } });
     assert.equal(salvaged.status, 200, JSON.stringify(salvaged.data));
     const [order] = salvaged.data.character.crafting.queue;
-    assert.deepEqual([order.count, order.cancellable, order.minerals], [2, true, [{ name: 'Srebrny kruszec', count: 5 }, { name: 'Kwarc', count: 1 }]]);
-    assert.deepEqual(await stored('minerals'), { 'silver-ore': 6, quartz: 1 });
+    assert.deepEqual([order.count, order.cancellable, order.minerals], [2, true, [{ name: 'Srebrny kruszec', count: 5 }, { name: 'Agat', count: 1 }]]);
+    assert.deepEqual(await stored('minerals'), { 'silver-ore': 6, agate: 1 });
     // A bag with one free place: the two items would not fit, so the order stays.
     const view = salvaged.data.character;
     const fillers = [];
@@ -355,7 +355,7 @@ describe('orders taken off the table, through the API', () => {
     await run(`UPDATE characters SET minerals = '{"silver-ore":2}'`);
     const used = await cancel({ id: again.data.character.crafting.queue[0].id });
     assert.deepEqual([used.status, used.data.error.code], [409, 'minerals_used']);
-    assert.equal(used.data.error.message, texts.errors.minerals.replace('{minerals}', 'Srebrny kruszec ×3, Kwarc ×1'));
+    assert.equal(used.data.error.message, texts.errors.minerals.replace('{minerals}', 'Srebrny kruszec ×3, Agat ×1'));
   });
 
   test('a pattern an item taught hides again, unless an order staying holds such an item', async () => {
