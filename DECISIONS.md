@@ -3713,6 +3713,19 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 6. **Sprawdzone w symulatorze:** moduły strony, zapis ustawień, dźwięki, muzyka, filmy i obrazki na płótnie działają pod własnym adresem aplikacji, więc wyjście awaryjne z planu (otwieranie strony insightrpg.com) nie jest potrzebne. Nowy gracz przechodzi rejestrację, wprowadzenie i pierwszą wyprawę, a po powrocie z poczty gra sama widzi potwierdzony adres. Film i przejście gry powstają na iOS 18, a aplikację buduje i sprawdza też najnowszy system (iOS 26), na którym darmowej maszynie GitHuba brakuje pamięci na całą grę.
 7. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
 
+## Aplikacja na iPhone’a: logowanie, powiadomienia i zakupy (etap 3, 22.12.2026, wyłączone)
+
+Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple. W grze nic się nie zmienia, dopóki trzy przełączniki w `wrangler.jsonc` są puste: `APPLE_SIGN_IN` (`on`), `APNS` (`on`), `PAYMENTS_APP` (`app-store`, a `PAYMENTS_APP_FOR` `authors` zostawia zakup tylko na kontach autora). Kluczy nie ma w repozytorium, są tylko nazwy sekretów: `APPLE_TEAM_ID`, `APPLE_SERVICE_KEY_ID`, `APPLE_SERVICE_KEY_P8`, `ASC_ISSUER_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_KEY_P8`. Bez kluczy powiadomienia i zakupy zostają wyłączone.
+
+1. **Google w aplikacji** otwiera przeglądarkę telefonu, bo Google nie pozwala logować się na stronie wewnątrz aplikacji. Przeglądarka wraca do aplikacji z jednorazowym kodem na minutę, a sesję daje dopiero serwer, gdy aplikacja pokaże też swój sekret (`src/server/app-sign-in.js`). Przycisk Google pojawia się w aplikacji tylko razem z przyciskiem Apple, bo tego wymaga Apple.
+2. **Logowanie przez Apple** (D3 A, `src/server/apple.js`): serwer sprawdza podpis Apple, aplikację, czas i jednorazową liczbę. Konto znajduje po numerze gracza u Apple, nigdy po mailu, więc nikt nie wejdzie na cudze konto z tym samym adresem. Konto autora i konta z trybem testowym otwierają się nadal tylko przez Google. Po usunięciu konta gra kończy też jego połączenie u Apple.
+3. **Konto założone przez Apple** może ustawić hasło w Ustawieniach (link na mail). Bez hasła nie weszłoby się na nie w przeglądarce ani na Androidzie.
+4. **Powiadomienia** (`src/server/apns.js`) mają te same treści co w przeglądarce. Telefon należy do konta, które ostatnio się na nim zalogowało. Nowe hasło i usunięcie konta wypisują jego telefony.
+5. **Zakupy** (`src/server/app-store.js`, `payments.js`): ta sama księga i te same limity co w Google Play i Stripe. Punkty daje wyłącznie odpowiedź Apple, raz, na konto, dla którego powstało zamówienie, także gdy na telefonie jest już zalogowany ktoś inny. Zakup przerwany (zamknięta gra, brak sieci) dochodzi przy następnym otwarciu gry.
+6. **Zwroty** daje Apple, bo to ono sprzedaje. Przycisk „Poproś o zwrot” jest przy zakupie w aplikacji, a gra po zwrocie zabiera punkty. Gdy Apple cofnie zwrot, punkty oddaje autor ręcznie (wpis w logach).
+7. **Darmowe zakupy testerów** (TestFlight i recenzent Apple) dają prawdziwe punkty, najwyżej 6 zakupów na konto. Są oznaczone (`sandbox`), nie liczą się do limitów i po premierze można je cofnąć.
+8. **Przed włączeniem:** Regulamin zakupu i Polityka prywatności muszą opisać zakupy, logowanie i powiadomienia Apple. Teksty idą najpierw do autora.
+
 ## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
 
 Zasady Apple nie pozwalają aplikacji wspominać o innych sklepach, telefonach i sposobach płacenia ani dawać niczego za kod. Aplikacja podpisuje każde zapytanie nagłówkiem `X-Insight-App`, a serwer (`src/server/platform.js`) odpowiada wtedy bez tych rzeczy. Nagłówek można podrobić, więc nigdy nic nie daje, tylko chowa. W przeglądarce i na Androidzie nic się nie zmienia.

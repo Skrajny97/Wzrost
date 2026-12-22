@@ -226,6 +226,22 @@ jobs:
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" DISCORD_BOT_TOKEN
+      # The iPhone app's keys (stage 3), GitHub secrets the author adds: the
+      # service key for Apple's sign-in and notifications (src/server/apple.js,
+      # apns.js) and the In-App Purchase key (app-store.js). All three stay off
+      # until APPLE_SIGN_IN, APNS and PAYMENTS_APP in wrangler.jsonc say so.
+      - name: Klucze Apple
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_SERVICE_KEY_ID: ${{ secrets.APPLE_SERVICE_KEY_ID }}
+          APPLE_SERVICE_KEY_P8: ${{ secrets.APPLE_SERVICE_KEY_P8 }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_KEY_P8: ${{ secrets.APPLE_IAP_KEY_P8 }}
+        run: |
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" APPLE_TEAM_ID APPLE_SERVICE_KEY_ID APPLE_SERVICE_KEY_P8
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" ASC_ISSUER_ID APPLE_IAP_KEY_ID APPLE_IAP_KEY_P8
       - name: Wdrożenie Workera
         shell: bash
         run: |
@@ -282,6 +298,22 @@ jobs:
           AUTOPAY_SERVICE_ID: ${{ secrets.AUTOPAY_TEST_SERVICE_ID }}
           AUTOPAY_SHARED_KEY: ${{ secrets.AUTOPAY_TEST_SHARED_KEY }}
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" AUTOPAY_SERVICE_ID AUTOPAY_SHARED_KEY
+      # The iPhone app's keys (stage 3), GitHub secrets the author adds: the
+      # service key for Apple's sign-in and notifications (src/server/apple.js,
+      # apns.js) and the In-App Purchase key (app-store.js). All three stay off
+      # until APPLE_SIGN_IN, APNS and PAYMENTS_APP in wrangler.jsonc say so.
+      - name: Klucze Apple
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_SERVICE_KEY_ID: ${{ secrets.APPLE_SERVICE_KEY_ID }}
+          APPLE_SERVICE_KEY_P8: ${{ secrets.APPLE_SERVICE_KEY_P8 }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_KEY_P8: ${{ secrets.APPLE_IAP_KEY_P8 }}
+        run: |
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" APPLE_TEAM_ID APPLE_SERVICE_KEY_ID APPLE_SERVICE_KEY_P8
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" ASC_ISSUER_ID APPLE_IAP_KEY_ID APPLE_IAP_KEY_P8
       - name: Wdrożenie wersji testowej
         shell: bash
         run: |

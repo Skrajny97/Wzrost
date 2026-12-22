@@ -204,6 +204,16 @@
     // first purchase through it went through on 9.12.2026 (0.6.86), so from
     // 0.6.88 it is empty: for everyone.
     "PAYMENTS_WEB_FOR": "",
+    // The iPhone app (ios/, stage 3), all off until its release: "on" for
+    // signing in with Google and Apple in it (app-sign-in.js, apple.js),
+    // "on" for its notifications (apns.js), "app-store" for buying Punkty
+    // Systemu through Apple (app-store.js), and "authors" to keep that for
+    // the author's accounts. The keys are Worker secrets the deploy workflow
+    // sets; without them the last two stay off.
+    "APPLE_SIGN_IN": "",
+    "APNS": "",
+    "PAYMENTS_APP": "",
+    "PAYMENTS_APP_FOR": "",
     // Autopay's gateway: the real one in the game.
     "AUTOPAY_HOST": "https://pay.autopay.eu",
     // The draw on the game's Discord server (src/server/discord.js): the
@@ -331,6 +341,11 @@
         // here either.
         "PAYMENTS": "",
         "PAYMENTS_WEB": "",
+        // The iPhone app's sign-in, notifications and purchases: off here
+        // too, until there are Apple's keys to try them with.
+        "APPLE_SIGN_IN": "",
+        "APNS": "",
+        "PAYMENTS_APP": "",
         "AUTOPAY_HOST": "https://testpay.autopay.eu"
       },
       "triggers": {
