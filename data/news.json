@@ -28,6 +28,7 @@
     "art/squares/community-guilds",
     "art/squares/community-party",
     "art/squares/community-friends",
+    "art/squares/market-buy",
     "art/squares/community-ranking",
     "art/squares/arena-fights",
     "art/squares/arena-teams",
@@ -3417,6 +3418,12 @@
       "title": "Wersja 0.8.52",
       "body": "- W Sklepie Systemu jest nowy wierzchowiec: Smok, za 1500 Punktów Systemu. Lata, macha skrzydłami, a czasem zionie ogniem.\n- „Co nowego?” ma nowy wygląd: większe zmiany są teraz osobno i ocenisz je łapką w górę albo w dół. Wynik zobaczysz po oddaniu głosu.\n- Pod każdą większą zmianą możesz zostawić komentarz i przeczytać, co sądzą inni. Obowiązują zasady czatu, od 5. poziomu.\n- „Co nowego?” otworzysz zwojem w górnym pasku albo ikoną zwoju przy tytule Czatu.",
       "big": {"name": "Oceny zmian w grze", "art": "art/squares/community-friends"}
+    },
+    {
+      "id": "0.8.53",
+      "title": "Wersja 0.8.53",
+      "body": "- Targowisko od nowa: cztery kwadraty (Kupuję, Sprzedaję, Moje oferty, Kupcy), a przedmioty na liście z nazwą, poziomem, czasem do końca i tym, o ile wzrośnie Twoja Moc.\n- „Dla Ciebie” pokazuje oferty lepsze od tego, co nosisz Ty albo Twoi towarzysze.\n- Zioła, materiały i inne towary kupisz na sztuki od kilku sprzedawców naraz, od najtańszego. Zakup trafia od razu do plecaka.\n- Przy wystawianiu widzisz, za ile sprzedały się podobne rzeczy w ostatnich 30 dniach, a „Wystaw znów” wystawia towar ponownie jednym stuknięciem.",
+      "big": {"name": "Targowisko od nowa", "art": "art/squares/market-buy"}
     }
   ]
 }
