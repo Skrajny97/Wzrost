@@ -15,7 +15,7 @@
 // moved by it (atomic.js), so of two looks at once one moves them, and an
 // action computed before the move never lands after it.
 
-import { MINIGAME_KINDS, chainWorks, nextWorkPlaces, workOrderBlock, plannedTimes, workHours, workPlaces, workSpan, workTimeLeft } from '../engine/index.js';
+import { MINIGAME_KINDS, chainWorks, nextWorkPlaces, workOrderBlock, plannedTimes, returnedWorkPlaces, workHours, workPlaces, workSpan, workTimeLeft } from '../engine/index.js';
 import { assertion, raced, sameVersion } from './atomic.js';
 import { avatarWorkOf, loadCharacter, loadPlayer, workTable } from './characters.js';
 import { content } from './content.js';
@@ -210,6 +210,8 @@ export function queueView(player, view, now) {
     // The places to buy now, and those that come to buy after them.
     next,
     later: next && nextWorkPlaces([...bought, next.step], content()),
+    // The bought ones, while they can be given back.
+    returns: returnedWorkPlaces(bought, player.workPlacesSince ?? null, now, content()),
     workers: WORKERS.filter((avatar) => owned[workerNumber(avatar)]).map((avatar) => {
       const { done, waiting } = ordersOf(player, avatar);
       const running = workBy(player, avatar);

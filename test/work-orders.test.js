@@ -228,6 +228,39 @@ describe('the queue of orders through the API', () => {
     assert.equal((await gather(60)).data.error.code, 'queue_full');
   });
 
+  test('places bought before the queues had their hours are given back for a week, for what they cost', async () => {
+    const day = async (key, hour = 12) => (await db()).prepare('UPDATE work_places SET bought_at = ?').bind(Date.parse(`${key}T${String(hour).padStart(2, '0')}:00:00Z`)).run();
+    const back = () => post('/api/professions/queue/places/return', {}, BACK);
+    const BACK = (Date.parse('2026-12-29T12:00:00Z') - start) / 60000;
+    const givenOn = async (key) => (await look((Date.parse(key) - start) / 60000)).professions.queue.returns;
+    assert.deepEqual([(await back()).data.error.code, await givenOn('2026-12-29T12:00:00Z')], ['no_return', null]);
+    // 700 won and 500 of a pack: the first step takes the won ones alone,
+    // the second the rest of them and some of the pack's.
+    await set('system_points = 1200, system_points_paid = 500');
+    await post('/api/professions/queue/places', { step: 1 });
+    await post('/api/professions/queue/places', { step: 2 });
+    const [{ id }] = await rows('characters');
+    await (await db()).prepare(`INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, provider, status, consents, created_at) VALUES ('p1', 1, ?, 'ps_500', 500, 1199, 'PLN', 'fake', 'paid', '{}', 0)`).bind(id).run();
+    for (let more = 0; more < 5; more += 1) await gather(60);
+    // Bought after the hours came: nothing to give back.
+    await day('2026-12-23');
+    assert.deepEqual([(await back()).data.error.code, await givenOn('2026-12-29T12:00:00Z')], ['no_return', null]);
+    await day('2026-12-22');
+    assert.deepEqual(await givenOn('2026-12-29T12:00:00Z'), { points: 1000, places: 3, hours: 15, endsAt: Date.parse('2026-12-30T23:00:00Z') });
+    assert.equal((await givenOn('2026-12-30T22:59:00Z')).points, 1000);
+    assert.equal(await givenOn('2026-12-30T23:01:00Z'), null);
+    const answers = await Promise.all([back(), back()]);
+    assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409]);
+    const { data } = answers.find((answer) => answer.status === 200);
+    assert.deepEqual([data.returned, data.character.systemPoints], [{ points: 1000 }, 1200]);
+    const { queue } = data.character.professions;
+    assert.deepEqual([queue.places, queue.hours, queue.next.step, queue.returns], [3, 15, 1, null]);
+    // The pack's points are whole again, so it can be given back itself.
+    assert.equal((await rows('characters'))[0].system_points_paid, 500);
+    assert.equal((await rows('work_places')).length, 0);
+    assert.equal((await back()).data.error.code, 'no_return');
+  });
+
   test('a queue is set 15 hours ahead at most with three places, 18 with five and 24 with eight, the work under way counted', async () => {
     await gather(720);
     assert.deepEqual([queueOf(await look(0)).left, (await look(0)).professions.queue.hours], [3 * HOUR, 15]);

@@ -46755,6 +46755,33 @@ button.siege-tag {
   min-height: 44px;
 }
 
+/* A place's screen on a phone: less empty room round its parts, so that a
+   name in two lines, the threat in two lines and a line under the length
+   still end over the tabs together at 390 × 844 and 360 × 800. The squares
+   end just over the chat's round button. */
+@media (max-width: 480px) {
+  .screen--game:has(.ex-place) {
+    padding-top: 8px;
+  }
+
+  .with-chat-bubble .screen--game:has(.ex-place) {
+    padding-bottom: calc(var(--nav-height) + 50px + env(safe-area-inset-bottom));
+  }
+
+  .screen--game:has(.ex-place) > .screen-body {
+    gap: 8px;
+  }
+
+  .ex-place .ex-body {
+    gap: 7px;
+    padding-block: 8px 10px;
+  }
+
+  .ex-place .ex-hint {
+    margin-top: -7px;
+  }
+}
+
 /* The squares. */
 .ex-squares {
   display: grid;

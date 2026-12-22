@@ -3687,6 +3687,10 @@ Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała
 3. **Dłuższe kolejki ustawione wcześniej zostają.** Nowe zlecenie dodasz do takiej, gdy zostanie w niej mniej godzin niż limit.
 4. **Pierwsza praca** może trwać tyle, na ile pozwala jej profesja.
 5. **Okno „Więcej miejsc”** mówi też, na ile godzin naprzód ustawisz kolejkę po zakupie.
+6. **Zwrot kupionych miejsc.** Autor: „Osoby, które kupiły miejsca w kolejce mają zwrot na życzenie przez tydzień”. Kto kupił miejsca najpóźniej 22.12.2026, może je oddać do końca 30.12.2026 (`orders.returns` w `data/professions.json`). Przycisk „Oddaj kupione miejsca” stoi w kolejce, pod „Więcej miejsc”. Szczegóły rozstrzygnięte przy budowie:
+   - Oddaje się wszystkie kupione miejsca naraz, za tyle Punktów Systemu, ile kosztowały. Kolejka ma znowu 3 miejsca i 15 godzin, a zlecenia, które już w niej czekają, zostają.
+   - Wracające Punkty liczą się znowu jako kupione, w takiej liczbie, jaką dały pakiety tej postaci. Kto kupił pakiet tylko dla miejsc, może więc oddać także pakiet, na zwykłych zasadach.
+   - Oddane miejsca można kupić jeszcze raz, ale już bez prawa do takiego zwrotu.
 
 ## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
 
@@ -3893,6 +3897,7 @@ Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple.
 7. **Darmowe zakupy testerów** (TestFlight i recenzent Apple) dają prawdziwe punkty, najwyżej 6 zakupów na konto. Zwrócony też się liczy, bo jego punkty mogły być już wydane. Są oznaczone (`sandbox`), nie liczą się do limitów i po premierze można je cofnąć.
 8. **Regulaminy i polityka** (3271 A, 3273 A, 3274 B, 22.12.2026). Przyjęte zmiany czekają w `legal/iphone/changes.json` jako pary „było, będzie”, a wdrożenie wstawia je na strony (`tools/legal-pages.mjs`) dopiero, gdy `IPHONE_TEXTS` w `wrangler.jsonc` ma dwie daty: ogłoszenia i wejścia, co najmniej 14 dni później. To osobny przełącznik, bo logowanie, powiadomienia i zakupy włączą się wcześniej, na próbę u autora, a ogłoszenie ma przyjść dopiero po niej. Do dnia wejścia Regulamin pokazuje nowe punkty na liście pod datą, a stare zostają na miejscu.
 9. **Regulamin zakupu na iPhonie** to osobna, krótsza strona tylko z zasadami Apple (`/zakupy-iphone`, `/purchases-iphone`). Prowadzi do niej ekran zakupu w aplikacji, a po ogłoszeniu także jedno zdanie w Regulaminie zakupu i Pomoc. Zakup zapisuje, którą jej wersję przyjął gracz (`appTermsVersion`). Sprzedaż dla wszystkich bez ogłoszonych zmian zatrzymuje wdrożenie.
+10. **Cena u Apple jest inna niż w `data/payments.json`** (22.12.2026: 250 Punktów za 6,00 zł albo 1,49 EUR zamiast 6,09 zł). Serwer nie porównuje kwoty ani waluty: przyjmuje zakup, gdy Apple go potwierdzi. „Twoje zakupy”, w aplikacji i w przeglądarce, pokazują kwotę, którą pobrało Apple, a dopóki jej nie znamy, sam czas (`paidPrice` w `src/server/payments.js`). Limity i zestawienia autora liczą dalej cenę pakietu z gry.
 
 ## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
 
@@ -4007,6 +4012,7 @@ Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, 
    - Sprawdzone w przeglądarce na 390, 1366 i 1920 px: całe wprowadzenie od pierwszej karty do końca oraz późniejsze kwestie o Szybkim Polowaniu, Trudnej wyprawie, Przymierzu i porażce.
 9. **Powrót do długich ekranów:** `EXPLORE_COMPACT` w `wrangler.jsonc` (włączone w grze i na wersji testowej, w testach tylko tam, gdzie test o to prosi).
 10. **Pliki:** `src/client/explore-compact.js` (układ), `src/client/screens/combat.js` (`compactPlace`, `compactRunning`, `compactLands`, `compactTrip`, `compactLand`, `compactRest`), `src/client/screens/report.js` (`renderCompact`), `src/client/styles.css` (klasy `ex-`), `test/explore-compact.test.js`.
+11. **Długie nazwy miejsc (0.8.61).** Na telefonie co piąte miejsce ma nazwę w dwóch wierszach (np. Skraj Wiatrołomów), a gdy pod suwakiem stała jeszcze podpowiedź („Za łatwe miejsce: mało doświadczenia”), ekran przewijał się na 390 × 844 o 26–30 px. Ekran miejsca ma teraz do szerokości 480 px mniejsze puste odstępy. Obraz, napisy, przyciski i kwadraty mają te same rozmiary i są na swoich miejscach. Na 360 × 800 i 390 × 844 mieści się też nazwa w dwóch wierszach razem z zagrożeniem w dwóch wierszach i podpowiedzią. Z paskiem listu gończego (88 px) ekran miejsca, którego list dotyczy, nadal przewija się na 390 × 844 o 35–85 px (przedtem 71–127), a na 430 × 932 już wcale.
 
 ## Tło sceny Walki we wszystkich krainach (0.8.46, 22.12.2026)
 
