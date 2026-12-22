@@ -3668,6 +3668,33 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Eksploracja na jednym ekranie (3096–3098, 0.8.46, 22.12.2026)
+
+Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, ale powinny być skondensowane jakimiś kafelkami/przyciskami i rozwijane dopiero po kliknięciu, bo tak jak teraz jest to wszystko się mieni w oczach” (22.12.2026). Z dwóch wariantów autor wybrał A dla miejsca (3096) i A dla wyprawy w toku (3097), a listę krain, krainę i raport przyjął w całości (3098). Wariant B (wszystko w obrazie, mapa walk zamiast idących) nie wszedł i nie ma go w kodzie.
+
+1. **Wysokość na telefonie 390 × 844:** miejsce 2,1–2,6 ekranu → 1, wyprawa w toku 2,7–2,8 → 1, kraina 2,2 → 1, raport ok. 4 → 1, lista krain 1,5–1,6 → 1,1–1,2.
+2. **Jeden układ wszędzie:** jedna karta, obraz od krawędzi do krawędzi, pod nim jedna rzecz do zrobienia i rząd jednakowych kwadratów, które otwierają okna. Jeden kolor ramek, błękit tylko dla startu wyprawy, złota kropka tam, gdzie coś czeka. Piksel obrazu to zawsze całe piksele ekranu. Na komputerze obraz stoi obok reszty.
+3. **Miejsce:** obraz (stuknięcie otwiera Bestiariusz i opis), zagrożenie w jednej linijce, suwak długości, godzina końca, „Wyrusz” i kwadraty Opcje, Drużyna (tylko w Przymierzu), Łupy, Bestiariusz i Szybkie. Przy pięciu kwadratach i na najwęższych telefonach Bestiariusz nazywa się krótko „Stwory”.
+4. **Wyprawa w toku:** idące postacie (tu widać wierzchowca, aurę i chowańce), czas, ostatnia z Wieści i kwadraty Przewiń, Szczegóły i Przerwij.
+5. **Krainy:** „Twoja wyprawa” z „Powtórz ostatnią”, trzy krainy najbliższe poziomowi postaci i okno „Wszystkie krainy”. **Kraina:** miejsca na ścieżce w jednym obrazie, podpisy na własnych tabliczkach, za którymi idzie ścieżka, a pod obrazem Bestiariusz, Znak dnia, „O krainie” i „Dalej” z następną krainą. Zagrożenie miejsca jest słowem, a nie kolorem obwódki. Złota kropka przy miejscu mówi o stworze z zadania albo listu gończego.
+6. **Raport:** wynik, XP, złoto, zasoby, znaleziska i „Wyrusz ponownie”, a walki, komunikaty Systemu, szczegóły i pełna relacja są pod kwadratami.
+7. **Nic nie zniknęło.** Każda część dawnych ekranów jest o jedno stuknięcie dalej i liczy się jak dotąd, bo czeka w tej samej stronie, tylko ukryta. Zasady, liczby i odpowiedzi serwera są te same.
+8. **Samouczek.** Autor: „pamiętaj, że jak eksploracje zmieniasz i wszystko to samouczki też trzeba edytować, nie zapomnij o tym” (22.12.2026).
+   - Wskaźniki Szybkiego Polowania i Trudnej wyprawy stoją na kwadratach „Szybkie” i „Opcje”, a na pierwszej wyprawie jest tylko kwadrat „Bestiariusz”, bo tak nazywa go narrator.
+   - Pierwszy raport z narratorem zostaje długi, bo narrator pokazuje jego części po kolei. W czasie wprowadzenia „Przewiń” stoi od razu na ekranie wyprawy.
+   - Zmienia się jedna kwestia (`party-intro`): znikają z niej słowa „nad »Wyrusz«”, bo wybór „Z przymierzem” jest teraz w oknie „Drużyna”. Autor zatwierdził nowe słowa (3104), a nagranie wybiera na słuch.
+   - Naprawiony błąd sprzed tej zmiany: po karcie o Szybkim Polowaniu narrator miał od razu prowadzić gracza do miejsca z tym polowaniem, ale robił to tylko wtedy, gdy gracz był już w Walce. Wprowadzenie kończy się w Encyklopedii, więc nikogo tam nie zaprowadzał (`justPassed` w `src/client/narrator.js`, test w `test/narrator-places.test.js`).
+   - Sprawdzone w przeglądarce na 390, 1366 i 1920 px: całe wprowadzenie od pierwszej karty do końca oraz późniejsze kwestie o Szybkim Polowaniu, Trudnej wyprawie, Przymierzu i porażce.
+9. **Powrót do długich ekranów:** `EXPLORE_COMPACT` w `wrangler.jsonc` (włączone w grze i na wersji testowej, w testach tylko tam, gdzie test o to prosi).
+10. **Pliki:** `src/client/explore-compact.js` (układ), `src/client/screens/combat.js` (`compactPlace`, `compactRunning`, `compactLands`, `compactTrip`, `compactLand`, `compactRest`), `src/client/screens/report.js` (`renderCompact`), `src/client/styles.css` (klasy `ex-`), `test/explore-compact.test.js`.
+
+## Tło sceny Walki we wszystkich krainach (0.8.46, 22.12.2026)
+
+1. **Usterka.** Od 201. poziomu postać szła w scenie Walki na czarnym tle. Dwanaście krain od Gołoborza po Wierzchołek Świata nie miało swojego pasa za idącymi (`walk.lands` w `data/animations.json`), bo pasy powstały tylko dla ośmiu pierwszych i nic tego nie sprawdzało.
+2. **Pasy bez nowych rysunków.** Powstały tak jak osiem dotychczasowych: przyjęty obraz krainy i jego lustrzane odbicie obok siebie (384 × 96), więc pas zapętla się bez szwu. Porównanie piksel po pikselu potwierdza, że tak samo zrobione są dotychczasowe. PixelLab nie był potrzebny.
+3. **Na przyszłość.** `python3 -I tools/land-strips.py . --write` robi brakujące pasy, a sprawdzanie danych (`tools/validate-data.mjs`) nie przejdzie, gdy kraina nie ma pasa.
+4. **Pliki:** `src/client/art/scenes/lands/` (12 nowych), `data/animations.json`, `tools/land-strips.py`, `tools/validate-data.mjs`.
+
 ## Brama Wypraw: tydzień bossów (flaga GUILD_GATE, w grze od 0.8.45, 22.12.2026)
 
 Autor (22.12.2026): „Kolejna sprawa dotycząca Gildii to problem z Bramą Wypraw - trwa to wszystko za krótko. Powinien być solidny rework i podział na dni, że każdego dnia trzeba działać i jak uda się wszystkie bossy dzień po dniu w tygodniu pokonać to na końcu tygodnia jest jeden główny boss tygodnia. Codzienne bossy wtedy powinny dawać złoto, materiały i czasem jakiś przedmiot (od epickiego do mitycznego z wiadomym skalowaniem prawdopodobieństwa), a boss tygodnia - jeszcze lepsze materiały, czasem jakieś inne rzeczy typu zioła, mikstury itp. w drobnych ilościach, złoto, ale przede wszystkim przedmioty, tym razem w zakresie legendarne-boskie. Boss tygodnia powinien być dość trudny do pokonania.”
@@ -3737,6 +3764,20 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 4. **Karta terytorium** mówi o tym przed atakiem: „Ta kopia zniknie z mapy, gdy wróci do Systemu. Przejęcie nie przedłuża jej czasu.” Gildia, która włada, widzi pierwsze zdanie.
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
+
+## Pytanie przed założeniem nieprzypisanego przedmiotu (#564, 0.8.46, 22.12.2026)
+
+Autor (22.12.2026): „Przedmiot nieprzypisany do konta przed założeniem powinien ostrzegać, że zostanie przypisany do konta”.
+
+Przed założeniem przedmiotu, który nie jest jeszcze przypisany, gra pyta „Przypisać do konta?” i mówi, że nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii (`src/client/binding.js`). Tak jest u postaci i u towarzyszy, z karty przedmiotu i z miejsca w ekwipunku. „Anuluj” wraca do karty. „Załóż najlepsze” samo jest pytaniem, więc wymienia te przedmioty w swoim okienku. Szary wiersz na karcie przedmiotu (#453) wypadł, bo mówił to samo.
+
+## Brama Wypraw: HP w liczbach, animacja ciosu i obrażenia w „Atakach” (#562, #563, 0.8.46, 22.12.2026)
+
+Autor (22.12.2026): „Brakuje animacji i wartości liczbowej paska HP w Bramie Wypraw” i „W Atakach nie pokazuje też ile kto zadał obrażeń a powinno”.
+
+1. Pasek bossa ma napis „HP” i liczby (ile zostało z ilu).
+2. Po zamknięciu walki cios widać na scenie jak u Bestii (`fxBossBlow`): błysk na bossie, liczba obrażeń przy nazwie, a pasek i liczba HP schodzą do nowej wartości. Kilka ataków naraz pokazuje się jako jeden cios po podsumowaniu.
+3. Tekst ataku i podsumowanie podają obrażenia i procent, a „Ataki” obrażenia każdej osoby, a pod nimi liczbę ataków i udział.
 
 ## Nowa nazwa od ręki w Panelu Autora (#561, 0.8.45, 22.12.2026)
 

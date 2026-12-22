@@ -13,6 +13,7 @@
 // character); and its skills and traits.
 
 import { companionBust, itemSprite } from './art.js';
+import { bindingNote, sureToBind } from './binding.js';
 import { previewNodes } from './companion-preview.js';
 import { detailsFold, powerCard, powerChange, simpleMode } from './power.js';
 import { bondLine, CAMP_HISTORY, classLine, companionItemId, dismissButton, giftButton, giftText, stayButton, takeCompanionFocus, talkButton, talksFold, woundedText } from './companions.js';
@@ -388,6 +389,7 @@ export function mountCompanionPage(container, { params }) {
         ),
       ),
       h('p', { class: 'muted', text: t('Zdjęte przedmioty trafią do plecaka.') }),
+      bindingNote(picks.map((pick) => pick.item)),
       h(
         'div',
         { class: 'sheet-actions' },
@@ -488,12 +490,15 @@ export function mountCompanionPage(container, { params }) {
         closeSheet();
         toast(t('{name} wraca do plecaka.', { name: worn.name }));
       });
-    const put = (item) => (event) =>
-      withButton(event.currentTarget, async () => {
+    const put = (item) => async (event) => {
+      const button = event.currentTarget;
+      if (!(await sureToBind(item))) return slotSheet(companionId, slotId, false, item.id);
+      return withButton(button, async () => {
         apply(await call('POST', '/api/settlement/equip', { companionId, itemId: item.id }));
         closeSheet();
         toast(t('{name} nosi teraz: {item}.', { name: companion.name, item: item.name }));
       });
+    };
     let focused = null;
     const choice = (item) => {
       const preview = h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));

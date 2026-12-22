@@ -40,6 +40,7 @@ import { cropsReport, dishesReport, fishReport, herbsReport, itemsReport, jewels
 import { cultivationReport } from '../cultivation.js';
 import { keptSupplies } from '../hunt-supplies.js';
 import { rewardGoodsRow } from '../goods.js';
+import { compactPages, drawer, square, squares } from '../explore-compact.js';
 import { huntManyButton, huntOnce, huntsLeftText, huntsOfKind, huntsRunning } from '../quick-hunts.js';
 
 // "skóra wilka ×2, rzadkie pióro kruka": what beaten creatures left.
@@ -249,6 +250,10 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     }
     const count = report.fights?.length ?? 0;
     selected ??= report.keyFight?.index ?? 0;
+    if (compactReport()) {
+      renderCompact(count);
+      return;
+    }
 
     fill(
       container,
@@ -351,6 +356,106 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     );
     renderTabs();
     showFight(selected);
+    renderActions();
+    if (report.system.length > 0 && firstPlayback) playSound('system');
+  }
+
+  // An exploration's own report on the condensed screens (EXPLORE_COMPACT;
+  // explore-compact.js), once the introduction is over: the narrator points
+  // at the parts of the long one.
+  const compactReport = () =>
+    compactPages() && introOver(state.character) && !report.partyEvent && !report.labyrinth && !report.tower && !report.portal && !report.hall && !report.partyClaim;
+
+  // The result, what it brought and "Wyrusz ponownie" on one screen; the
+  // fights, the finds one by one, the System's words and the whole account
+  // each behind its square.
+  function renderCompact(count) {
+    const { summary } = report;
+    const lost = Boolean(summary.forfeit);
+    const tile = (art, { label, color = null, many = '', open = null }) =>
+      h(open ? 'button' : 'span', { ...(open && { type: 'button', onClick: open }), class: 'ex-find', title: label, 'aria-label': label, vars: color ? { '--rarity': color } : {} }, art, many && h('span', { class: 'ex-find-count', text: many }));
+    const place = state.content.regions.flatMap((region) => region.areas).find((one) => one.id === report.areaId);
+    const finds = [
+      ...report.items.map((item) => tile(itemSprite(item) ?? icon('chest', { size: 28 }), { label: item.name, color: item.color, open: () => findSheet(item) })),
+      ...(summary.materials ?? []).map((material) => tile(materialIcon(material, 32), { label: capitalized(material.label), color: material.color, many: `×${formatNumber(material.count)}` })),
+      ...(summary.firstMet ?? []).map((id) => tile(monsterSprite(id) ?? icon('beast', { size: 28 }), { label: `${t('Nowe w Bestiariuszu')}: ${place?.dangers?.find((danger) => danger.monsterId === id)?.name ?? ''}`, many: t('nowy') })),
+    ];
+    const resources = state.content.resources.filter((resource) => summary.resources?.[resource.id] > 0);
+    const goods = [
+      h('span', { class: 'report-haul-gold', 'aria-label': t('Złoto: +{count}', { count: formatNumber(summary.gold) }) }, goldArt(20), `+${formatNumber(summary.gold)}`),
+      ...resources.map((resource) => h('span', { 'aria-label': `${resource.name}: +${formatNumber(summary.resources[resource.id])}` }, resourceArt(resource.id, 20), `+${formatNumber(summary.resources[resource.id])}`)),
+    ];
+    const system = report.system.length > 0 && drawer(t('Komunikat Systemu'), [guided(systemPanel(...report.system, ...[pointsBox(report)].filter(Boolean)), 'report-system')]);
+    const details = drawer(t('Szczegóły'), [
+      report.party?.length > 1 && h('p', { class: 'report-party', text: t('W przymierzu: {names}.', { names: report.party.join(', ') }) }),
+      skipLines(report.skips).map((words) => h('p', { class: 'report-party', text: words })),
+      report.event && eventCard(report.event),
+      summaryCard(report),
+      itemsSection(report),
+      materialsSection(report),
+      droppedCardsSection(report.cards),
+    ]);
+    const more = drawer(t('Więcej'), [accountSection(report), actionBox]);
+    const fights = h('section', { class: 'report-section', hidden: true, 'aria-label': t('Walki ({count})', { count }) }, count > 1 && tabList, fightBox);
+    const won = (report.fights ?? []).filter((fight) => fight.won).length;
+    const openFights = () => {
+      fights.hidden = !fights.hidden;
+      if (fights.hidden) {
+        arena?.stop();
+        return;
+      }
+      renderTabs();
+      showFight(selected);
+      fights.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+    fill(
+      container,
+      heading(
+        report.flash ? t('Błyskawiczne polowanie') : report.quick ? t('Szybkie Polowanie') : t('Raport z wyprawy'),
+        `${report.areaName ?? report.regionName} · ${formatMinutes(report.minutes)}`,
+        huntBack(report),
+      ),
+      huntAgainBox,
+      h(
+        'section',
+        { class: 'card ex-card ex-report', 'aria-label': t('Podsumowanie'), 'data-guide': 'report-summary' },
+        h(
+          'div',
+          { class: 'ex-body' },
+          h('p', { class: `result ${RESULT_CLASS[report.result] ?? ''}`, text: report.resultText }),
+          // What a defeat takes (the narrator's „faint-first” points here).
+          lost && h('p', { class: 'ex-caption', text: summary.forfeit }),
+          summary.penalty > 0 && h('p', { class: 'ex-caption ex-caption--loss', text: `${t('Kara za porażkę')}: ${t('−{xp} XP postaci', { xp: formatNumber(summary.penalty) })}` }),
+          !lost &&
+            h(
+              'div',
+              { class: 'ex-gains' },
+              levelTile({ gain: summary.xp, label: t('XP postaci'), after: summary.xpAfter, next: summary.xpNext, target: t('do poz. {level}', { level: summary.levelAfter + 1 }) }),
+              levelTile({
+                gain: summary.classXp ?? summary.xp,
+                label: t('XP klasy'),
+                after: summary.classXpAfter,
+                next: summary.classXpNext,
+                target: classTag(state.character) ? t('do {tag} {level}', { tag: classTag(state.character), level: summary.classLevelAfter + 1 }) : t('do poz. {level}', { level: summary.classLevelAfter + 1 }),
+                className: 'report-bar--class',
+              }),
+            ),
+          !lost && h('div', { class: 'report-haul' }, goods),
+          finds.length > 0 && h('div', { class: 'ex-finds' }, finds),
+          againBar,
+          squares([
+            count > 0 && square({ id: 'fights', name: t('Walki'), value: t('{known} z {all}', { known: won, all: count }), guide: 'report-fights', onClick: openFights }),
+            system && square({ id: 'system', name: t('System'), value: String(report.system.length), dot: Boolean(pointsBox(report)), onClick: system.open }),
+            square({ id: 'details', name: t('Szczegóły'), onClick: details.open }),
+            square({ id: 'more', name: t('Więcej'), onClick: more.open }),
+          ]),
+        ),
+      ),
+      fights,
+      system && system.element,
+      details.element,
+      more.element,
+    );
     renderActions();
     if (report.system.length > 0 && firstPlayback) playSound('system');
   }
@@ -1084,11 +1189,18 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       h('button', {
         type: 'button',
         class: 'button button--system',
-        text: along
-          ? t('Wyrusz ponownie z przymierzem: {area}, {time}', place)
-          : party
-            ? t('Wyrusz ponownie bez przymierza: {area}, {time}', place)
-            : t('Wyrusz ponownie: {area}, {time}', place),
+        // The condensed report has the place and the time over it.
+        text: compactReport()
+          ? along
+            ? t('Wyrusz ponownie z przymierzem')
+            : party
+              ? t('Wyrusz ponownie bez przymierza')
+              : t('Wyrusz ponownie')
+          : along
+            ? t('Wyrusz ponownie z przymierzem: {area}, {time}', place)
+            : party
+              ? t('Wyrusz ponownie bez przymierza: {area}, {time}', place)
+              : t('Wyrusz ponownie: {area}, {time}', place),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             // Not before the Drużyna is known: a tap in the first moment

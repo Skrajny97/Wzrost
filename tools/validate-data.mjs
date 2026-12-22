@@ -847,6 +847,16 @@ function checkReferences(data) {
   for (const id of Object.keys(animations.walk.lands)) {
     if (!data.regions.some((region) => region.id === id)) errors.push(`animations.json: nieznany region ${id}`);
   }
+  // Every land has its strip behind the walkers: without one they walked in
+  // the dark from level 201 on until 22.12.2026 (tools/land-strips.py makes
+  // it of the land's picture).
+  for (const region of data.regions) {
+    if (region.soon) continue;
+    const file = animations.walk.lands[region.id];
+    const size = file && pngSize(file);
+    if (!size) errors.push(`animations.json: kraina ${region.id} nie ma pasa za idącymi (python3 -I tools/land-strips.py . --write)`);
+    else if (size.width !== 384 || size.height !== 96) errors.push(`animations.json: pas krainy ${region.id} ma ${size.width} × ${size.height}, a nie 384 × 96`);
+  }
   // A rider on the larger canvas (walk.rider.large) is drawn at its size, in
   // every skin tone, and its seat lies within it.
   const large = animations.walk.rider.large;

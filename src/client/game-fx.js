@@ -342,6 +342,7 @@ export function fxWigiliaGift() {
 export const BOSS_PARTS = {
   worldBoss: { art: '.world-boss-art', meter: '.world-boss-hp', who: '.world-boss-who', name: '.world-boss-name', fallen: '.world-boss-fallen' },
   beast: { art: '.guild-beast-art', meter: '.guild-beast-hp', who: '.guild-beast-who', name: '.guild-beast-name', fallen: '.guild-beast-fallen' },
+  gate: { art: ".gate-place[aria-pressed='true']", meter: '.gate-hp', who: '.gate-boss', name: '.gate-name', fallen: '.gate-line' },
 };
 
 // A blow (`blow`, bossBlow) on the card's boss (`parts`, BOSS_PARTS), once

@@ -51,7 +51,8 @@ function bestiaryLine(place, character) {
 
 // The frame and its `show`, called with every change of the length or of
 // the choices that change the rewards (`query`: "&avoid=1&hard=1&meal=…").
-export function yieldBox() {
+// `told` hears each answer shown, null for none (explore-compact.js).
+export function yieldBox({ told = null } = {}) {
   const note = h('span', { class: 'hunt-yield-note' });
   const list = h('ul', { class: 'hunt-yield-list' });
   const element = h(
@@ -65,6 +66,7 @@ export function yieldBox() {
 
   function render(found, place) {
     element.classList.remove('hunt-yield--loading');
+    told?.(found ?? null);
     // None of the samples went as planned: the threat above says why.
     if (!found) {
       element.hidden = true;

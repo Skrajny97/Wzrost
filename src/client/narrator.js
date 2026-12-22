@@ -973,7 +973,7 @@ export function narrate(hash = place) {
 // the line just passed, which must not show again (its parchment would
 // unroll a second time). They go with the character.
 const passedHere = new Set();
-// The pointer passed with "Dalej" just now, for the next line's `go`.
+// The card or the pointer passed with "Dalej" just now, for the next line's `go`.
 let justPassed = null;
 const readNow = () => new Set([...state.character.tutorial, ...passedHere]);
 
@@ -1289,6 +1289,9 @@ async function next() {
     return;
   }
   closeCard();
+  // For the next line's `go`, as after a pointer (quickHuntTrip): from any
+  // screen, the Encyklopedia the introduction ends on among them.
+  justPassed = current.line.id;
   narrate();
 }
 

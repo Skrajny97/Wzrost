@@ -58,6 +58,7 @@ let friendDuels = false;
 let teamArena = false;
 let brotherhoods = false;
 let guildGate = false;
+let exploreCompact = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -94,6 +95,7 @@ export function readFeatures(env) {
   teamArena = env.TEAM_ARENA === 'on';
   brotherhoods = env.BROTHERHOODS === 'on';
   guildGate = env.GUILD_GATE === 'on';
+  exploreCompact = env.EXPLORE_COMPACT === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -253,6 +255,14 @@ export const brotherhoodsOn = () => settlement && brotherhoods;
 // (guild-expedition.js). The dev server takes it on with --var
 // GUILD_GATE:on.
 export const guildGateOn = () => guildGate;
+// The condensed screens of the Eksploracja (src/client/explore-compact.js;
+// DECISIONS.md, "Eksploracja na jednym ekranie"; the author, 22.12.2026:
+// „strasznie dużo scrolluje się w wyprawach”): one picture, one thing to do
+// and the rest a tap away, where EXPLORE_COMPACT is "on": in the game from
+// version 0.8.46, once the author accepted the mock-ups (3096–3098). Off
+// (the tests, unless one asks for it), the long screens as before; no rule,
+// number or answer of the server hangs on it.
+export const exploreCompactOn = () => exploreCompact;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.
