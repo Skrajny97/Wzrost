@@ -1,23 +1,26 @@
 # The game's place in Apple's developer account (tools/app-store.mjs), with
-# the author's App Store Connect key. A push of these two files to the working
+# the author's App Store Connect key. A push of these files to the working
 # branch runs the task named below: "check" looks and changes nothing,
 # "identifier" also registers com.insightrpg.app and turns on what the app
 # needs; running it again changes nothing more. "service" asks whether Apple
 # takes the third key and the team's number, and "refunds" whether it takes
-# the purchase key and its trial notice of a refund reaches the game. The
-# repository and its logs are public: the script prints only its own words.
+# the purchase key and its trial notice of a refund reaches the game.
+# "card-look" tells what stands of the game's card in the App Store (packs,
+# prices, countries, age; tools/app-store-card.mjs) and "card" writes what
+# differs; neither sends anything to the App Store. The repository and its
+# logs are public: the scripts print only their own words.
 name: App Store Connect
 
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/app-store.mjs, .github/workflows/app-store.yml]
+    paths: [tools/app-store.mjs, tools/app-store-card.mjs, tools/app-store-card.json, tools/app-store-card.jpg, .github/workflows/app-store.yml]
   workflow_dispatch:
     inputs:
       task:
-        description: check, service i refunds tylko patrzą, identifier zapisuje identyfikator gry
+        description: check, service, refunds i card-look tylko patrzą, identifier zapisuje identyfikator gry, card pakiety, kraje i wiek
         type: choice
-        options: [check, identifier, service, refunds]
+        options: [check, identifier, service, refunds, card-look, card]
         default: check
 
 permissions:
@@ -32,7 +35,7 @@ jobs:
     # Only from the working branch, and never in a copy of the repository.
     if: github.ref == 'refs/heads/ccr-4b1a11f5-e89xyi' && !github.event.repository.fork
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -54,4 +57,9 @@ jobs:
           APPLE_SERVICE_KEY_ID: ${{ secrets.APPLE_SERVICE_KEY_ID }}
           APPLE_SERVICE_KEY_P8: ${{ secrets.APPLE_SERVICE_KEY_P8 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: node tools/app-store.mjs "$TASK"
+        run: |
+          case "$TASK" in
+            card-look) node tools/app-store-card.mjs look ;;
+            card) node tools/app-store-card.mjs write ;;
+            *) node tools/app-store.mjs "$TASK" ;;
+          esac

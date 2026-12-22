@@ -41,7 +41,7 @@ import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { testers } from './app-store-testers.mjs';
-import { IDENTIFIER, Refused, asker, find, readSecrets, sayIfCut, saying, token } from './app-store.mjs';
+import { IDENTIFIER, Refused, Stopped, asker, find, readSecrets, sayIfCut, saying, sendPart, theApp, token } from './app-store.mjs';
 
 const APPLE = 'https://api.appstoreconnect.apple.com';
 const AUTHORITY = 'https://www.apple.com/certificateauthority';
@@ -157,15 +157,7 @@ function fits(row, certificate, now) {
   return Boolean(says.team && says.notices === 'production' && says.signIn && certificate && says.certificates.includes(certificate.raw.toString('base64')));
 }
 
-async function theApp(ask) {
-  const query = new URLSearchParams({ 'filter[bundleId]': IDENTIFIER, 'fields[apps]': 'bundleId', limit: '200' });
-  return (await ask('GET', `/v1/apps?${query}`)).find((row) => row.attributes?.bundleId === IDENTIFIER)?.id ?? null;
-}
-
 /* ------------------------------------------------------------- on the Mac */
-
-// Something of ours that did not go; its words may be printed.
-class Stopped extends Error {}
 
 // Phrases of the Mac's tools that name a cause and nobody.
 const PHRASES = ['errSecInternalComponent', 'no identity found', 'unable to build chain', 'User interaction is not allowed', 'resource fork, Finder information', 'code object is not signed at all', 'invalid entitlements', 'No space left on device', 'unsealed contents'];
@@ -381,19 +373,6 @@ async function send(ask, secrets, app, project, { say, now, wait, clock, tools, 
       return { good: true, result: 'wysłane. Grupy i teksty zrobi zadanie testers, gdy Apple skończy.' };
     }
     await wait(MINUTE / 2);
-  }
-}
-
-// One part of the file, to the address Apple gave for it. That address is a
-// pass of its own, so our token does not go there, and it is never printed.
-async function sendPart({ method, url, offset, length, requestHeaders }, packed, wait) {
-  if (!/^https:\/\/|^http:\/\/127\.0\.0\.1:/.test(url)) throw new Stopped('Apple podało dziwny adres wysyłki.');
-  const headers = Object.fromEntries((requestHeaders ?? []).map(({ name, value }) => [name, value]));
-  for (let tries = 1; ; tries += 1) {
-    const answer = await fetch(url, { method, headers, body: packed.subarray(offset, offset + length), redirect: 'error', signal: AbortSignal.timeout(5 * MINUTE) }).catch(() => null);
-    if (answer?.ok) return;
-    if (tries === 3) throw new Stopped(`wysyłka przerwana (${answer?.status ?? 'brak odpowiedzi'}).`);
-    await wait(5000 * tries);
   }
 }
 

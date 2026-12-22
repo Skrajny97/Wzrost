@@ -185,6 +185,38 @@ export function asker(apple, pass) {
   };
 }
 
+/* ------------------------------------------- what the other scripts share */
+
+// Something of ours that did not go; its words may be printed.
+export class Stopped extends Error {}
+
+export const at = (kind, id, rest = '', version = 1) => `/v${version}/${kind}/${encodeURIComponent(id)}${rest}`;
+export const fields = (kind, names, more = {}) => new URLSearchParams({ [`fields[${kind}]`]: names.join(','), ...more });
+// Apple may keep a text with other line ends than it got.
+export const plain = (value) => (typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim() : (value ?? null));
+export const holds = (row, wanted) => Object.entries(wanted).every(([name, value]) => plain(row?.attributes?.[name]) === plain(value));
+export const patch = (ask, type, id, attributes, version = 1) => ask('PATCH', at(type, id, '', version), { data: { type, id, attributes } });
+// A value of Apple's that may be printed when it has the shape it should.
+export const number = (value, shape) => (shape.test(String(value)) ? value : '?');
+
+export async function theApp(ask) {
+  const query = new URLSearchParams({ 'filter[bundleId]': IDENTIFIER, 'fields[apps]': 'bundleId', limit: '200' });
+  return (await ask('GET', `/v1/apps?${query}`)).find((row) => row.attributes?.bundleId === IDENTIFIER)?.id ?? null;
+}
+
+// One part of the file, to the address Apple gave for it. That address is a
+// pass of its own, so our token does not go there, and it is never printed.
+export async function sendPart({ method, url, offset, length, requestHeaders }, packed, wait) {
+  if (!/^https:\/\/|^http:\/\/127\.0\.0\.1:/.test(url)) throw new Stopped('Apple podało dziwny adres wysyłki.');
+  const headers = Object.fromEntries((requestHeaders ?? []).map(({ name, value }) => [name, value]));
+  for (let tries = 1; ; tries += 1) {
+    const answer = await fetch(url, { method, headers, body: packed.subarray(offset, offset + length), redirect: 'error', signal: AbortSignal.timeout(300000) }).catch(() => null);
+    if (answer?.ok) return;
+    if (tries === 3) throw new Stopped(`wysyłka przerwana (${answer?.status ?? 'brak odpowiedzi'}).`);
+    await wait(5000 * tries);
+  }
+}
+
 // The game's identifier in the account, or null. Apple's filter also finds
 // longer ones that begin with it, so the very one is looked for.
 export async function find(ask) {

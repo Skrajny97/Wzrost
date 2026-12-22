@@ -14,7 +14,7 @@
 // Apple's look. None of it is printed, as nothing of Apple's answers is.
 
 import words from './app-store-testers.json' with { type: 'json' };
-import { Refused, saying } from './app-store.mjs';
+import { Refused, at, fields, holds, number, patch, plain, saying } from './app-store.mjs';
 
 // The server's `paymentNotice` (src/server/payments.js), for real purchases
 // and for trial ones.
@@ -56,13 +56,6 @@ const STATES = {
 };
 // Sent to Apple's look already, or through it.
 const SENT = ['WAITING_FOR_BETA_REVIEW', 'IN_BETA_REVIEW', 'BETA_APPROVED', 'READY_FOR_BETA_TESTING', 'IN_BETA_TESTING'];
-
-const at = (kind, id, rest = '') => `/v1/${kind}/${encodeURIComponent(id)}${rest}`;
-const fields = (kind, names, more = {}) => new URLSearchParams({ [`fields[${kind}]`]: names.join(','), ...more });
-// Apple may keep a text with other line ends than it got.
-const plain = (value) => (typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim() : (value ?? null));
-const holds = (row, wanted) => Object.entries(wanted).every(([name, value]) => plain(row?.attributes?.[name]) === plain(value));
-const patch = (ask, type, id, attributes) => ask('PATCH', at(type, id), { data: { type, id, attributes } });
 
 /**
  * Where Apple tells the game of refunds, for real purchases and for trial
@@ -175,8 +168,6 @@ async function review(ask, app, { say, change }) {
   say(`dane, które wpisuje autor: ${empty.length ? `brakuje: ${empty.map((name) => PRIVATE[name]).join(', ')}` : 'są wszystkie'}`);
   return empty;
 }
-
-const number = (value, shape) => (shape.test(String(value)) ? value : '?');
 
 /** The newest build Apple has and did not refuse. */
 async function newest(ask, app) {
