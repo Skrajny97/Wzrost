@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-gods-mage-male-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "a small figure exactly as small as the grey mannequin, about twenty empty rows of pixels above the head, nothing touching the edges of the picture: a young man with short brown hair, a silver headband with two big curved silver bull horns, a thick black bear fur mantle on the shoulders and hanging close behind him from the shoulders to the calves, in one simple shape, a long dark green velvet robe down to the ankles with a silver embroidered edge, open in the front over a white linen tunic to the knees with one wide band of dark red embroidery round the hem, a broad belt with an amber buckle, dark boots, this same man from the reference picture, riding: the same face, hair, clothes and colours as in the reference picture, no staff, no serpent, no weapon anywhere, nothing held and nothing strapped on the back, nothing in the hands but the reins; seated on horseback, not standing, not crouching, no lunge and no wide stance: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second foot; the whole figure from the top of the head to the sole of the foot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    },
+    {
+      "path": "art/references/skins/gods-mage-male.png",
+      "usage": "the character's look: this same man, the face, the hair, the silver headband with bull horns, the black fur mantle, the dark green robe with silver edges, the white tunic with the red hem and the colours, drawn the same way; not the standing pose and nothing that is held in the hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0808432096640269
+  },
+  "images": 4
+}
