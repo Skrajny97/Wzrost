@@ -1,0 +1,13 @@
+{
+  "id": "skill-heart-shot",
+  "payload": {
+    "text": "a deadly arrow shot: an arrow whizzing fast through the air and three sharp piercing hits right after one another, crisp, bright and punchy, close up, no bass, no bow string, no guitar, no plucked sound, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-heart-shot-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-heart-shot-20261222T1314-1.mp3"
+  ],
+  "credits": 56
+}

@@ -1,0 +1,13 @@
+{
+  "id": "skill-shield-wall",
+  "payload": {
+    "text": "three wooden shields with iron rims slammed together one after another: clack, clack, and a loud final metallic clang that rings, sharp, bright and close up, dry, no bass, no hiss, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-shield-wall-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-shield-wall-20261222T1314-1.mp3"
+  ],
+  "credits": 56
+}

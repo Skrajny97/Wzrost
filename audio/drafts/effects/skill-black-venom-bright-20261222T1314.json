@@ -1,0 +1,13 @@
+{
+  "id": "skill-black-venom-bright",
+  "payload": {
+    "text": "thick black venom coating a steel blade: loud wet bubbling and a sharp acidic sizzle on metal with a short metallic ring, close up, clean, no bass, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-black-venom-bright-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-black-venom-bright-20261222T1314-1.mp3"
+  ],
+  "credits": 56
+}

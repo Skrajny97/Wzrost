@@ -1,0 +1,13 @@
+{
+  "id": "skill-harpoon",
+  "payload": {
+    "text": "an iron harpoon thrown and hitting: a quick rushing whoosh, a sharp crunching stab as the barbs bite in, then a rope pulled tight with a loud dry creak, crisp, close up, no bass, no rumble, no hiss, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-harpoon-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-harpoon-20261222T1314-1.mp3"
+  ],
+  "credits": 60
+}

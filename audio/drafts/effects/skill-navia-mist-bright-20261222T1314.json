@@ -1,0 +1,13 @@
+{
+  "id": "skill-navia-mist-bright",
+  "payload": {
+    "text": "a poisonous mist of the underworld: thick loud bubbling and a chorus of eerie ghostly moans rising, dark but clear and close up, no bass, no low rumble, no hiss, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-navia-mist-bright-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-navia-mist-bright-20261222T1314-1.mp3"
+  ],
+  "credits": 72
+}

@@ -1,0 +1,13 @@
+{
+  "id": "skill-life-aura",
+  "payload": {
+    "text": "a warm aura of life: a soft bright choir-like glow swelling up and three gentle clear bell notes in the middle register, calm and pure, no bass, no hiss, no wind, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-life-aura-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-life-aura-20261222T1314-1.mp3"
+  ],
+  "credits": 72
+}

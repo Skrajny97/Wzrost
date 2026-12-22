@@ -1,0 +1,13 @@
+{
+  "id": "skill-meteor-shower",
+  "payload": {
+    "text": "two burning meteors crashing down one after another: a roaring crackling fire streaking down, a loud sharp explosion with rocks cracking and flying, then the second one, bright crackling flames, close up, clean, no low rumble, no hiss, no music",
+    "duration_seconds": 2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-meteor-shower-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-meteor-shower-20261222T1314-1.mp3"
+  ],
+  "credits": 80
+}

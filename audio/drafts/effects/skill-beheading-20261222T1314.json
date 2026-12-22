@@ -1,0 +1,13 @@
+{
+  "id": "skill-beheading",
+  "payload": {
+    "text": "an executioner's axe: one fast heavy swing and one loud brutal wooden chop as the axe hits a wooden block, a short crack of splitting wood, dry, punchy and clean, close up, no ringing, no hiss, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-beheading-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-beheading-20261222T1314-1.mp3"
+  ],
+  "credits": 52
+}

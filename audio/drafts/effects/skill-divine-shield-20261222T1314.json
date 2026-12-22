@@ -1,0 +1,13 @@
+{
+  "id": "skill-divine-shield",
+  "payload": {
+    "text": "a golden dome of holy light closing over a party: a bright rising magical shimmer, then one clear ringing golden bell strike with a warm bright glow, high and crystal clear, no bass, no rumble, no hiss, no music",
+    "duration_seconds": 1.7,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-divine-shield-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-divine-shield-20261222T1314-1.mp3"
+  ],
+  "credits": 68
+}

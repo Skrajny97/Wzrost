@@ -1,0 +1,13 @@
+{
+  "id": "skill-unbending",
+  "payload": {
+    "text": "a sword strikes a thick steel shield with a loud ringing clang and snaps, then a long warm golden bell-like chime rings out and slowly fades, bright, solid and clean, no hiss, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-unbending-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-unbending-20261222T1314-1.mp3"
+  ],
+  "credits": 72
+}

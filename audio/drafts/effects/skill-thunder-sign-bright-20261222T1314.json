@@ -1,0 +1,13 @@
+{
+  "id": "skill-thunder-sign-bright",
+  "payload": {
+    "text": "a rune of thunder flaring in the air: crackling electric sparks building up fast and one sharp loud electric crack, bright and close up, no bass, no low rumble, no hiss, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-thunder-sign-bright-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-thunder-sign-bright-20261222T1314-1.mp3"
+  ],
+  "credits": 60
+}

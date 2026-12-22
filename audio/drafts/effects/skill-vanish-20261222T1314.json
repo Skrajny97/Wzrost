@@ -1,0 +1,13 @@
+{
+  "id": "skill-vanish",
+  "payload": {
+    "text": "an assassin vanishing: one quick loud swish of a cloak, a sharp airy puff of smoke and a short high mystical reversed shimmer, crisp and clean, no bass, no rumble, no whisper, no music",
+    "duration_seconds": 1.3,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-vanish-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-vanish-20261222T1314-1.mp3"
+  ],
+  "credits": 52
+}

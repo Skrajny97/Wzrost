@@ -1,0 +1,13 @@
+{
+  "id": "skill-ent-summon",
+  "payload": {
+    "text": "a big tree coming to life: loud sharp cracking and creaking of thick wood, branches snapping, leaves rustling loudly, crisp and close up, natural, no low rumble, no bass, no voice, no wind, no music",
+    "duration_seconds": 1.9,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ent-summon-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-ent-summon-20261222T1314-1.mp3"
+  ],
+  "credits": 76
+}

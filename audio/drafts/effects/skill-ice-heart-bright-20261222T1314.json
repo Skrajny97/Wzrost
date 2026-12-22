@@ -1,0 +1,13 @@
+{
+  "id": "skill-ice-heart-bright",
+  "payload": {
+    "text": "a heart turning to ice: fast loud crackling ice spreading, then one hard glassy crystal chime as it locks into icy armour, bright and clean, no heartbeat, no bass, no hiss, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ice-heart-bright-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-ice-heart-bright-20261222T1314-1.mp3"
+  ],
+  "credits": 60
+}

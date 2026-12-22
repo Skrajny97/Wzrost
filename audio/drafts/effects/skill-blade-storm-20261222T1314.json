@@ -1,0 +1,13 @@
+{
+  "id": "skill-blade-storm",
+  "payload": {
+    "text": "a fast flurry of eight sword slashes one right after another, each a sharp metallic clang, like a storm of steel blades striking from all sides, crisp, bright and clean, no hiss, no music",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-blade-storm-20261222T1314-0.mp3",
+    "audio/drafts/effects/skill-blade-storm-20261222T1314-1.mp3"
+  ],
+  "credits": 64
+}
