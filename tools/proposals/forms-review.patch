@@ -19,7 +19,7 @@ index 59c2ec079..2c1b133c0 100644
    "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
  }
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 8526527bf..3b57959eb 100644
+index 8526527bf..e86789e4d 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
 @@ -8,7 +8,7 @@
@@ -54,7 +54,7 @@ index 8526527bf..3b57959eb 100644
        "trait": {
          "name": "Grace",
 -        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
-+        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. A point of Vitality gives 6 HP instead of 5. A point of Intellect acts 60% stronger. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
++        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. A point of Vitality gives 6 HP instead of 5. A point of Intellect acts 50% stronger. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
          "brief": "Healing removes all harmful effects and smites creatures."
        }
      },
@@ -288,7 +288,7 @@ index 8526527bf..3b57959eb 100644
      "last-harvest": {
        "name": "Last Harvest",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 856895072..1c63d04fb 100644
+index 856895072..57951ab67 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -17,7 +17,7 @@
@@ -336,8 +336,8 @@ index 856895072..1c63d04fb 100644
        "weak": "Z kimś u boku zadaje mniej obrażeń.",
        "growth": { "intellect": 3, "wisdom": 2, "vitality": 2 },
 -      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
-+      "statWorth": { "intellect": 1.6, "vitality": 1.2 },
-+      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Punkt Witalności daje 6 HP zamiast 5. Punkt Intelektu działa o 60% mocniej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
++      "statWorth": { "intellect": 1.5, "vitality": 1.2 },
++      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Punkt Witalności daje 6 HP zamiast 5. Punkt Intelektu działa o 50% mocniej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
        "skills": ["great-renewal", "life-aura"]
      },
      {
@@ -719,7 +719,7 @@ index 856895072..1c63d04fb 100644
        "mana": 18,
        "cooldown": 7,
 -      "params": { "turns": 6, "hp": [0.2152, 0.2985], "power": [1.176, 2.345], "physical": true, "summon": "wolf", "summonName": "Wilk" }
-+      "params": { "turns": 6, "hp": [0.27, 0.32], "power": [2.3, 2.8], "physical": true, "summon": "wolf", "summonName": "Wilk" }
++      "params": { "turns": 6, "hp": [0.2152, 0.2985], "power": [2.0, 2.6], "physical": true, "summon": "wolf", "summonName": "Wilk" }
      },
      {
        "id": "meteor-shower",
@@ -961,7 +961,7 @@ index 856895072..1c63d04fb 100644
        "mana": 22,
        "cooldown": 8,
 -      "params": { "turns": 6, "hp": [0.425, 0.5759], "power": [2.456, 3.549], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4045, 0.556], "dotTicks": 3 }
-+      "params": { "turns": 6, "hp": [0.425, 0.5759], "power": [2.8, 4.05], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4045, 0.556], "dotTicks": 3 }
++      "params": { "turns": 6, "hp": [0.425, 0.5759], "power": [2.6, 3.8], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4045, 0.556], "dotTicks": 3 }
      },
      {
        "id": "death-touch",
@@ -970,7 +970,7 @@ index 856895072..1c63d04fb 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [1.415, 2.022], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2527, 0.3539], "dotTicks": 4, "drain": [0.1505, 0.2508] }
-+      "params": { "power": [1.8, 2.6], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.27, 0.375], "dotTicks": 4, "drain": [0.1505, 0.2508] }
++      "params": { "power": [2.2, 3.2], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.3, 0.41], "dotTicks": 4, "drain": [0.1505, 0.2508] }
      },
      {
        "id": "shadow-storm",
@@ -979,7 +979,7 @@ index 856895072..1c63d04fb 100644
        "mana": 18,
        "cooldown": 4,
 -      "params": { "blows": 7, "power": [1.623, 2.199] }
-+      "params": { "blows": 7, "power": [2.1, 2.7] }
++      "params": { "blows": 7, "power": [1.9, 2.45] }
      },
      {
        "id": "eclipse",
@@ -1140,6 +1140,15 @@ index 856895072..1c63d04fb 100644
      },
      {
        "id": "fate-reversal",
+@@ -2645,7 +2655,7 @@
+       "kind": "strike",
+       "mana": 18,
+       "cooldown": 4,
+-      "params": { "power": [9.958, 15.39], "alwaysCrit": true, "target": "weakest", "vanish": true }
++      "params": { "power": [11.5, 17.5], "alwaysCrit": true, "target": "weakest", "vanish": true }
+     },
+     {
+       "id": "devastation",
 @@ -2659,7 +2669,7 @@
        "kind": "sweep",
        "mana": 22,
@@ -1697,7 +1706,7 @@ index fc46d12f2..37b361506 100644
    };
  }
 diff --git a/src/engine/stats.js b/src/engine/stats.js
-index 1b0f5f281..02d78ab75 100644
+index 1b0f5f281..cd876a32d 100644
 --- a/src/engine/stats.js
 +++ b/src/engine/stats.js
 @@ -3,7 +3,7 @@
@@ -1736,7 +1745,7 @@ index 1b0f5f281..02d78ab75 100644
      const fromPoints = character.points[stat] ?? 0;
      sources[stat] = { class: fromClass, character: fromPoints, professions: fromProfessions[stat] ?? 0, equipment: 0, core: 0 };
    }
-@@ -124,7 +129,49 @@ export function computeStats(character, equipped, content) {
+@@ -124,7 +129,50 @@ export function computeStats(character, equipped, content) {
      const s = sources[stat];
      totals[stat] = s.class + s.character + s.professions + s.equipment + s.core;
    }
@@ -1761,11 +1770,12 @@ index 1b0f5f281..02d78ab75 100644
 +// The points the stats act with in a fight: a class level's points of a
 +// stat may act as more than they are (`growthActs` of the class and its
 +// forms, how many a level's points of the stat act as: the Wojownik's
-+// levels give as many points as the other classes' and act as before, the author, 22.12.2026: „Może po prostu zmienić to jak
-+// dana ilość punktów wpływa na wartości liczbowe HP, obrażeń itp. wtedy
-+// liczba statystyk będzie się zgadzać”), and a form may count each point of
-+// a stat for more (statWorthOf). The stats screen shows the points
-+// themselves. Without either, the totals as they are.
++// levels give as many points as the other classes' and act as before; the
++// author, 22.12.2026: „Może po prostu zmienić to jak dana ilość punktów
++// wpływa na wartości liczbowe HP, obrażeń itp. wtedy liczba statystyk będzie
++// się zgadzać”), and a form may count each point of a stat for more
++// (statWorthOf). The stats screen shows the points themselves. Without
++// either, the totals as they are.
 +/**
 + * @param {Record<string, number>} totals
 + * @param {Record<string, Source>} sources
