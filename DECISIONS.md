@@ -3588,12 +3588,13 @@ Autor (22.12.2026): „App Store: D1 A, D2 B, D3 A, D4 A, D5 A, D6 A, D7 A, D8 A
 
 Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symulatorze Apple na GitHubie. Konta Apple jeszcze nie ma i nic nie jest podpisane.
 
-1. **Gra jest w aplikacji.** Pliki strony (kod, czcionki i grafiki pierwszych ekranów) idą razem z aplikacją i otwierają się pod jej własnym adresem `insight://app`. Resztę grafik, dźwięków i filmów aplikacja pobiera, gdy strona o nie poprosi, i zachowuje na telefonie (`tools/ios-bundle.mjs`, `ios/Insight/ClientFiles.swift`).
+1. **Gra jest w aplikacji.** Pliki strony (kod, czcionki, grafiki głównych ekranów, pierwsza muzyka i dźwięki walk) idą razem z aplikacją i otwierają się pod jej własnym adresem `insight://app`. Aplikacja zajmuje 24 MB, do pobrania ok. 16 MB. Resztę grafik, dźwięków i filmów aplikacja pobiera, gdy strona o nie poprosi, i zachowuje na telefonie (`tools/ios-bundle.mjs`, `ios/Insight/ClientFiles.swift`).
 2. **Zapytania do serwera wysyła aplikacja**, nie strona (`src/client/native-app.js`, `ios/Insight/Bridge.swift`). Sesja gracza zostaje w aplikacji, a strona może prosić tylko o adresy `/api/` naszego serwera.
 3. **Nowe wersje gry bez nowej aplikacji.** Każde wdrożenie zapisuje spis plików strony ze skrótami (`tools/client-manifest.mjs`, `client-manifest.json`). Aplikacja porównuje go ze swoim, pobiera to, co się zmieniło, i przełącza się dopiero, gdy ma cały komplet. Plik ze złym skrótem albo brak sieci niczego nie zmienia. `minAppBuild` w spisie każe starej aplikacji zaktualizować się w App Store.
 4. **Bez aplikacji nic się nie zmienia.** W przeglądarce i w aplikacji ze Sklepu Play strona działa jak dotąd: `native-app.js` robi wtedy to samo co wcześniej.
 5. **Od iPhone’a:** ekran bez sieci z „Spróbuj ponownie” (słowa z `offline.html`), krótkie drgnięcia telefonu przy nagrodach i minigrach, okno udostępniania, strony regulaminu w przeglądarce nad grą, ikona i ekran startowy z logo gry.
-6. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
+6. **Sprawdzone w symulatorze:** moduły strony, zapis ustawień, dźwięki, muzyka, filmy i obrazki na płótnie działają pod własnym adresem aplikacji, więc wyjście awaryjne z planu (otwieranie strony insightrpg.com) nie jest potrzebne. Nowy gracz przechodzi rejestrację, wprowadzenie i pierwszą wyprawę, a po powrocie z poczty gra sama widzi potwierdzony adres. Film i przejście gry powstają na iOS 18, a aplikację buduje i sprawdza też najnowszy system (iOS 26), na którym darmowej maszynie GitHuba brakuje pamięci na całą grę.
+7. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
 
 ## Bractwa: ilustracje rozdziałów i Kontraktów w kodzie (#504, 2973–3002, 3024–3027, 22.12.2026)
 

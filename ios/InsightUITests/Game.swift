@@ -78,7 +78,8 @@ struct Game {
             const e = [...document.querySelectorAll(\(quoted(selector)))].find((e) => seen(e) && (!wanted || e.textContent.trim().includes(wanted)));
             if (!e) return null;
             let b = e.getBoundingClientRect();
-            const top = 110, bottom = innerHeight - 110;
+            // The bars at the top and at the bottom are always in sight.
+            const top = 60, bottom = innerHeight - 40;
             if (b.top + b.height / 2 < top || b.top + b.height / 2 > bottom) {
               if (!window.__sliding || Date.now() - window.__sliding > 1500) { window.__sliding = Date.now(); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
               const c = e.getBoundingClientRect();
