@@ -673,13 +673,12 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     );
   }
 
-  // "Kupuję": what is better than one's own, the places of the gear with what
-  // the character wears there, and the kinds of goods.
+  // "Kupuję": what is better than one's own, the places of the gear with the
+  // first item of the character's class for each, and the kinds of goods.
   function buy() {
     const screen = page();
     if (!screen) return [heading(t('Kupuję'), t('Czego szukasz?')), waitWords()];
     if (screen.offers === 0) return [heading(t('Kupuję'), t('Czego szukasz?')), card(h('p', { class: 'mk-empty', text: t('Nikt nic teraz nie wystawia. Zajrzyj później albo wystaw coś swojego.') }), h('a', { class: 'button button--world', href: `${MARKET}/sell`, text: t('Sprzedaję'), onClick: go(`${MARKET}/sell`) }))];
-    const worn = state.character.equipment ?? {};
     const tile = ({ id, art, name, value, good = false, off = false, hash }) => square({ id, art, name, value, href: hash, onClick: go(hash), className: `mk-square${good ? ' mk-square--good' : ''}${off ? ' mk-square--off' : ''}` }).element;
     return [
       heading(t('Kupuję'), t('Czego szukasz?')),
@@ -702,9 +701,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           'div',
           { class: 'mk-grid mk-grid--five' },
           screen.slots.map((slot) => {
-            const wears = worn[slot.id];
             const name = state.content.slotsById?.[slot.id]?.name ?? state.content.slots.find((one) => one.id === slot.id).name;
-            return tile({ id: slot.id, art: wears ? itemSprite(wears) : icon(slot.id, { size: 26 }), name, value: slot.better > 0 ? t('lepsze: {count}', { count: slot.better }) : t('ofert: {count}', { count: slot.offers }), good: slot.better > 0, off: slot.offers === 0, hash: `${MARKET}/items/${slot.id}` });
+            return tile({ id: slot.id, art: slot.base ? itemSprite(slot) : icon(slot.id, { size: 26 }), name, value: slot.better > 0 ? t('lepsze: {count}', { count: slot.better }) : t('ofert: {count}', { count: slot.offers }), good: slot.better > 0, off: slot.offers === 0, hash: `${MARKET}/items/${slot.id}` });
           }),
           tile({ id: 'find', art: icon('search', { size: 26 }), name: t('Wyszukaj'), value: t('po nazwie'), hash: `${MARKET}/find` }),
         ),

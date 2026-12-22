@@ -75,7 +75,7 @@ describe('the queue of orders on the page', () => {
   const setting = (id, startedAt = null) => ({ id, kind: 'jewels', profession: 'jewelcrafting', placeName: 'Szlifiernia', minutes: 60, span: HOUR, startedAt, endsAt: startedAt && startedAt + HOUR, set: { gem: 'Rubin', gemId: 'ruby', item: 'Miecz Puszczyka', itemId: 7 } });
   // A character with the first Awatar, each with `work`, what ended (`done`)
   // and what waits.
-  function character({ own = {}, avatar = {}, places = 3, next = { step: 1, places: 5, price: 500 }, later = { step: 2, places: 8, price: 500 }, points = 620 } = {}) {
+  function character({ own = {}, avatar = {}, places = 3, next = { step: 1, places: 5, hours: 18, price: 500 }, later = { step: 2, places: 8, hours: 24, price: 500 }, points = 620 } = {}) {
     const one = (worker, { done = [], waiting = [], left = 24 * HOUR }) => ({ worker, done, waiting, left });
     state.character = {
       id: 1,
@@ -99,7 +99,7 @@ describe('the queue of orders on the page', () => {
         mining: { professionId: 'mining', place: { id: 'mine', name: 'Kopalnia', description: 'Ciemne chodniki.' }, minerals: [], minutes: [60, 480], spread: 0.2, goldPerHour: 10 },
         jewelcrafting: { professionId: 'jewelcrafting', place: { id: 'lapidary', name: 'Szlifiernia', description: 'Koła i szkiełka.' }, slots: [] },
         avatar: { owned: true, name: 'Awatar Systemu', activity: avatar.work ?? null, second: { owned: false, name: 'Drugi Awatar Systemu', activity: null } },
-        queue: { places, hours: 24, next, later, workers: [one(0, own), one(1, avatar)] },
+        queue: { places, hours: places === 3 ? 15 : 18, next, later, workers: [one(0, own), one(1, avatar)] },
       },
     };
   }
@@ -235,10 +235,10 @@ describe('the queue of orders on the page', () => {
     const { root } = queueOf('postac');
     byClass(root, 'wq-more').at(-1).click();
     await settled();
-    assert.match(dialog.textContent, /5 zleceń zamiast 3, na zawsze.*620 Punktów Systemu.*do 8 zleceń, za kolejne 500/);
+    assert.match(dialog.textContent, /5 zleceń zamiast 3, na zawsze.*na 18 h naprzód zamiast 15 h.*620 Punktów Systemu.*do 8 zleceń i 24 h, za kolejne 500/);
     await press(dialog, 'Kup za 500 Punktów Systemu');
     assert.deepEqual(sent.find((one) => one.path.endsWith('/places')).body, { step: 1 });
-    character({ own: { work: dig(0.5) }, places: 5, next: { step: 2, places: 8, price: 500 }, later: null, points: 120 });
+    character({ own: { work: dig(0.5) }, places: 5, next: { step: 2, places: 8, hours: 24, price: 500 }, later: null, points: 120 });
     byClass(queueOf('postac').root, 'wq-more').at(-1).click();
     await settled();
     assert.match(dialog.textContent, /Brakuje jeszcze 380 Punktów Systemu\./);

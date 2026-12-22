@@ -944,7 +944,6 @@ export function mountCombat(container, { params, navigate }) {
       { class: 'ex-window' },
       h('p', { text: t('Eksploracja w toku: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }) }),
       said.length > 0 && h('ul', { class: 'ex-facts' }, said.map((text) => h('li', { text }))),
-      wantedStrip(state.character),
       weekLine(state.character),
       omenLines(state.character),
     );
@@ -958,6 +957,7 @@ export function mountCombat(container, { params, navigate }) {
       bar: h('div', { class: 'bar bar--system' }, progress),
       ready: t('Raport o {time}', { time: timeFormat.format(new Date(activity.endsAt)) }),
       news: news.list,
+      poster: state.character.wanted && (state.character.wanted.beaten || state.character.wanted.areaId === activity.areaId) && wantedStrip(state.character, true),
       about,
       skip: skipper.element,
       onCancel: () => cancel.click(),
@@ -1030,20 +1030,14 @@ export function mountCombat(container, { params, navigate }) {
     };
     const all = line({ onClick: () => openSheet(h('h2', { class: 'sheet-title', text: t('Krainy') }), h('div', { class: 'region-later-list ex-land-list' }, lands.map(landRow))) });
     all.set(t('Wszystkie krainy'), t('otwarte: {open} z {all}', { open: open.length, all: lands.length }));
-    const poster = character.wanted;
-    const wantedLand = poster && lands.find((candidate) => candidate.areas.some((place) => place.id === poster.areaId));
-    const wanted =
-      poster &&
-      line(
-        poster.beaten
-          ? { href: '#/osada/board/wanted' }
-          : { href: wantedLand ? `${HOME}/${wantedLand.id}/${poster.areaId}` : HOME, onClick: (event) => wantedLand && openView(event, `${HOME}/${wantedLand.id}/${poster.areaId}`) },
-      );
-    wanted?.set([t('List gończy'), ': ', h('strong', { text: poster.name })], poster.beaten ? t('Odbierz') : (wantedLand?.areas.find((place) => place.id === poster.areaId)?.name ?? ''));
     return [
       introOver(character) && yours && compactTrip(character, open),
+      // The poster in hand with its target's picture, as on the old screen (the
+      // author, 22.12.2026: „List gończy w nowej Eksploracji musi być podpisany
+      // ikonką stwora też, najlepiej starym paskiem tak naprawdę”).
+      wantedStrip(character),
       h('nav', { class: 'combat-doors ex-land-doors', 'aria-label': t('Krainy') }, h('div', { class: 'combat-doors-row' }, near.map(landTile))),
-      h('div', { class: 'ex-lines' }, wanted?.element, all.element),
+      h('div', { class: 'ex-lines' }, all.element),
     ];
   }
 
@@ -1176,6 +1170,7 @@ export function mountCombat(container, { params, navigate }) {
       h(
         'div',
         { class: 'ex-body' },
+        region.areas.some((place) => place.id === sought) && wantedStrip(character),
         squares([
           dangers.length > 0 &&
             square({
@@ -2395,9 +2390,10 @@ export function mountCombat(container, { params, navigate }) {
         area,
         first,
         stale: render,
-        marks: [t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel }), signedArea(region.id, area.id) && signChipText(), character.wanted?.areaId === area.id && !character.wanted.beaten && t('List gończy')],
+        marks: [t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel }), signedArea(region.id, area.id) && signChipText()],
         openCreatures: () =>
-          dangersSheet(area, false, h('div', { class: 'ex-window' }, h('p', { class: 'region-description', text: area.description }), character.wanted?.areaId === area.id && wantedStrip(character, true), chestButton(area))),
+          dangersSheet(area, false, h('div', { class: 'ex-window' }, h('p', { class: 'region-description', text: area.description }), chestButton(area))),
+        poster: character.wanted?.areaId === area.id && wantedStrip(character, true),
         gauge,
         threatAlone,
         watchLine,

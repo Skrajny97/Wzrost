@@ -6,9 +6,14 @@
 // that very moment, whoever looks and when, and waits itself for its report
 // among the ended ones; the last of them ends as every work did, and waits
 // where it is. The work under way takes a place too, as in the camp's queue
-// of builds, and so does one that waits for its report. The orders waiting
-// last `hours` together at most, so the places bought are a comfort, not
-// more hours of work.
+// of builds, and so does one that waits for its report. What is left of the
+// work under way and the orders waiting last some hours together at most,
+// more with more places (workHours): short works are easy to queue, and the
+// player still looks in (a player's idea in „Co nowego?”, the author,
+// 22.12.2026: „mądre z tym ograniczeniem godzin, ale jak ktoś sobie ustawił
+// już coś na dłużej to tego nie bedziemy kasować. I przy 8 kolejkach wtedy
+// maksymalne zlecenia ustawione do 24h”). A queue set longer before stays as
+// it is, and takes the next order once it is short enough.
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ startedAt: number, endsAt: number }} WorkTimes A work with its time. */
@@ -77,31 +82,45 @@ export function workPlaces(steps, content) {
 /**
  * @param {number[]} steps
  * @param {Content} content
- * @returns {{ step: number, places: number, price: number } | null}
+ * @returns {{ step: number, places: number, hours: number, price: number } | null}
  */
 export function nextWorkPlaces(steps, content) {
   const index = content.orders.spaces.findIndex((/** @type {unknown} */ _, /** @type {number} */ at) => !steps.includes(at + 1));
-  return index === -1 ? null : { step: index + 1, places: content.orders.spaces[index].places, price: content.orders.spaces[index].price };
+  if (index === -1) return null;
+  const { places, hours, price } = content.orders.spaces[index];
+  return { step: index + 1, places, hours, price };
 }
 
-// How long the orders waiting may still last together, in ms.
+// How many hours a queue of such a character may last from now on.
 /**
- * @param {WaitingOrder[]} waiting
+ * @param {number[]} steps
  * @param {Content} content
+ * @returns {number}
  */
-export const workTimeLeft = (waiting, content) => Math.max(0, content.orders.hours * HOUR - waiting.reduce((sum, order) => sum + order.span, 0));
+export function workHours(steps, content) {
+  const { hours, spaces } = content.orders;
+  return steps.reduce((most, step) => Math.max(most, spaces[step - 1]?.hours ?? 0), hours);
+}
+
+// How long the orders added to a queue of `hours` may still last, in ms:
+// without what is left at `now` of the work under way, which ends at
+// `endsAt` (null without one), and without the orders waiting.
+/**
+ * @param {{ hours: number, endsAt: number | null, waiting: WaitingOrder[], now: number }} queue
+ * @returns {number}
+ */
+export const workTimeLeft = ({ hours, endsAt, waiting, now }) => Math.max(0, hours * HOUR - Math.max(0, (endsAt ?? now) - now) - waiting.reduce((sum, order) => sum + order.span, 0));
 
 // Why an order running `span` ms cannot be added to a queue with `taken` of
-// its `places` taken and `waiting` orders in it, or null. One that begins
-// at once (`atOnce`: nothing under way and nothing waiting) may last as
-// long as its profession allows.
+// its `places` taken and `left` ms of its hours free (workTimeLeft), or
+// null. One that begins at once (`atOnce`: nothing under way and nothing
+// waiting) may last as long as its profession allows.
 /**
- * @param {{ taken: number, places: number, waiting: WaitingOrder[], span: number, atOnce?: boolean }} queue
- * @param {Content} content
+ * @param {{ taken: number, places: number, left: number, span: number, atOnce?: boolean }} queue
  * @returns {'full' | 'long' | null}
  */
-export function workOrderBlock({ taken, places, waiting, span, atOnce = false }, content) {
+export function workOrderBlock({ taken, places, left, span, atOnce = false }) {
   if (taken >= places) return 'full';
-  if (!atOnce && span > workTimeLeft(waiting, content)) return 'long';
+  if (!atOnce && span > left) return 'long';
   return null;
 }

@@ -23,7 +23,7 @@
 // market.js). Offers of the account's other characters stay out of what is to be
 // bought: the characters of one account do not buy from one another (241).
 
-import { browseOffers, fixedPrice, goodsOnSale, goodsRarity, itemName, kindTab, minimumBid, similarPrice } from '../engine/index.js';
+import { browseOffers, firstBase, fixedPrice, gearKey, goodsOnSale, goodsRarity, itemName, kindTab, minimumBid, similarPrice } from '../engine/index.js';
 import { powerCounter } from './characters.js';
 import { content } from './content.js';
 import { json } from './http.js';
@@ -172,7 +172,8 @@ async function home(db, player, now) {
 }
 
 // How many offers stand for each slot and each kind of goods, and how many of
-// the items are better than what the character wears.
+// the items are better than what the character wears; each slot with the
+// Tier I item of the character's class for its picture (`base`).
 async function shelves(db, player, now) {
   const { row } = player;
   const light = await lightOf(db, row, now);
@@ -181,9 +182,10 @@ async function shelves(db, player, now) {
   const changes = await changesOf(db, player, 'me', wearable);
   const better = light.filter((offer) => (changes.get(offer.id)?.change ?? 0) > 0);
   const of = (list, slot) => list.filter((offer) => offer.item?.slot === slot).length;
+  const key = gearKey(row.class_id, row.evolution, content());
   const slots = content()
     .slots.filter((slot) => !slot.locked)
-    .map((slot) => ({ id: slot.id, offers: of(light, slot.id), better: of(better, slot.id) }));
+    .map((slot) => ({ id: slot.id, base: firstBase(slot.id, key, content()), offers: of(light, slot.id), better: of(better, slot.id) }));
   const kinds = [...new Set(tuning().kinds.filter((kind) => kind !== 'item').map(kindTab))].map((kind) => ({ id: kind, offers: light.filter((offer) => kindTab(offer.kind) === kind).length }));
   // All the items of every place, and all the auctions.
   const ways = { items: light.filter((offer) => offer.kind === 'item').length, auctions: light.filter((offer) => !fixedPrice(offer)).length };

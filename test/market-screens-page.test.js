@@ -140,13 +140,15 @@ describe('the Targowisko from square to square', () => {
 
   test('"Kupuję": what is better, the places of the gear, the kinds of goods; with nothing on sale, only that', async () => {
     let offers = 9;
-    screenOf = () => ({ at: 'buy', offers, better: 2, auctions: 6, items: 8, slots: [{ id: 'head', offers: 0, better: 0 }, { id: 'ring', offers: 4, better: 2 }], kinds: [{ id: 'herb', offers: 5 }, { id: 'card', offers: 0 }], best: [{ base: 'ring', color: '#fff' }] });
+    screenOf = () => ({ at: 'buy', offers, better: 2, auctions: 6, items: 8, slots: [{ id: 'head', base: 'helmet', offers: 0, better: 0 }, { id: 'ring', base: 'ring', offers: 4, better: 2 }], kinds: [{ id: 'herb', offers: 5 }, { id: 'card', offers: 0 }], best: [{ base: 'ring', color: '#fff' }] });
     await mount('buy');
     for (const words of ['Czego szukasz?', 'Dla Ciebie', 'lepsze niż Twoje: 2', 'Hełm', 'ofert: 0', 'lepsze: 2', 'Zioła', 'ofert: 5', 'Wyszukaj', 'Licytacjeofert: 6', 'Wszystkie przedmiotyofert: 8']) assert.ok(says(container, words), words);
     by(container, 'data-square', 'auctions').click();
     by(container, 'data-square', 'items').click();
     assert.deepEqual(opened.splice(0), ['#/osada/market/auctions', '#/osada/market/items']);
     by(container, 'data-square', 'ring').click();
+    // Each slot with its class's Tier I item, also where nothing is worn.
+    assert.deepEqual(['head', 'ring'].map((id) => by(container, 'data-square', id).find((node) => node.tagName === 'IMG').map((node) => /items\/([a-z-]+)\.png/.exec(node.getAttribute('src') ?? node.src)?.[1])), [['helmet'], ['ring']]);
     by(container, 'data-square', 'herb').click();
     by(container, 'data-square', 'find').click();
     button(container, /^Dla Ciebie/).click();

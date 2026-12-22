@@ -3627,6 +3627,21 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Kolejka zleceń: na ile godzin naprzód (22.12.2026)
+
+Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała limit godzin: krótkie prace da się wtedy ustawić jedna za drugą, a gracz i tak zagląda do gry. Autor: „mądre z tym ograniczeniem godzin, ale jak ktoś sobie ustawił już coś na dłużej to tego nie bedziemy kasować. I przy 8 kolejkach wtedy maksymalne zlecenia ustawione do 24h”.
+
+1. **Limit:** 3 zlecenia do 15 godzin, 5 zleceń do 18 godzin, 8 zleceń do 24 godzin (`orders` w `data/professions.json`: `hours` i `spaces[].hours`).
+2. **Co się liczy** (brakujący szczegół): reszta pracy, która trwa, i wszystkie czekające zlecenia razem. Z każdą godziną robi się więc miejsce na następną. Dotąd limit wynosił 24 godziny samych czekających, przy każdej liczbie miejsc.
+3. **Dłuższe kolejki ustawione wcześniej zostają.** Nowe zlecenie dodasz do takiej, gdy zostanie w niej mniej godzin niż limit.
+4. **Pierwsza praca** może trwać tyle, na ile pozwala jej profesja.
+5. **Okno „Więcej miejsc”** mówi też, na ile godzin naprzód ustawisz kolejkę po zakupie.
+
+## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
+
+1. **List gończy ma znowu swój pasek** z obrazkiem poszukiwanego, imieniem i miejscem. Autor: „List gończy w nowej Eksploracji musi być podpisany ikonką stwora też, najlepiej starym paskiem tak naprawdę”. Stoi pod „Twoją wyprawą”, w krainie i na miejscu, gdzie poszukiwany żyje, oraz w trakcie wyprawy do tego miejsca. Znikł za to sam napis „List gończy” i pasek schowany w oknie Bestiariusza.
+2. **Kwadraty rodzajów ekwipunku na Targowisku** pokazują przedmiot Tier I klasy postaci, a nie to, co postać nosi. Autor: „powinny jawić się jakieś ustandaryzowane wybrane pod daną klasę, najlepiej Tier I danej klasy, bo jak talizman niezałożony na przykład to się świeci puste miejsce”. Forma, która walczy bronią innej klasy (np. Nekromanta), ma jej przedmioty (`firstBase` w `src/engine/gear.js`).
+
 ## Sklep Systemu: obniżki na Święta i zakładka „Przecenione” (22.12.2026)
 
 Autor: „Trzeba też zrobić jakieś rabaty.”, „myślę o przecenieniu tych limitowanych rzeczy, które są do 24 grudnia właśnie w dzień 24 grudnia na przykład o 50%, a do tego od 24 grudnia do 31 grudnia reszta (czyli renifer i reszta limitek) o 20%” i „w kwestii rabatów oczywiście warto wtedy poza kategorią Limitowane zrobić jeszcze kategorię "Przecenione"”.
