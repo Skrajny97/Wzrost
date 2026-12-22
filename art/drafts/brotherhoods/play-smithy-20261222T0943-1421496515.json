@@ -1,0 +1,14 @@
+{
+  "id": "play-smithy",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game background filling the whole picture edge to edge, crisp dark outlines, warm firelight: a close-up view inside a dark timber and stone blacksmith's workshop, seen straight from the front; one very wide black iron anvil block seen exactly from the side across the lower half, its perfectly flat and completely empty top reaching almost from the left edge to the right edge of the picture, resting on a thick iron-bound oak stump; behind its left end the round opening of a stone hearth with glowing orange embers, in the bottom left corner big leather bellows, in the bottom right corner a wooden tub full of blue water; above the anvil only a calm dark brick wall with a few tongs hanging near the top; nothing lies on the anvil, no hammer, no people, no letters, no text, no border, no frame",
+  "style": "src/client/art/places/system-workbench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
