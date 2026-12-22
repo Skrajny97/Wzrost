@@ -1561,7 +1561,7 @@
       { "resident": "smith", "kind": "ore", "weekly": { "kind": "material", "min": 2, "max": 4 } },
       { "resident": "enchantress", "kind": "gem", "weekly": { "kind": "material", "min": 2, "max": 4 } },
       { "resident": "tanner", "kind": "material", "weekly": { "kind": "material", "min": 2, "max": 4 } },
-      { "resident": "innkeeper", "kind": "potion", "weekly": { "kind": "potion", "min": 1, "max": 2, "perTenLevels": 0.5 } },
+      { "resident": "innkeeper", "kind": "potion", "kinds": ["potion", "pantry"], "weekly": { "kind": "potion", "min": 1, "max": 2, "perTenLevels": 0.5 } },
       { "resident": "headman", "kind": "gold", "weekly": { "kind": "gold", "perLevel": 20 } },
       { "resident": "groom", "kind": "gold", "weekly": { "kind": "gold", "perLevel": 20 } },
       { "resident": "merchant", "kind": "gold", "weekly": { "kind": "gold", "perLevel": 20 } },
@@ -1581,6 +1581,7 @@
       "kinds": {
         "herb": "zioła",
         "potion": "mikstury",
+        "pantry": "ryby, plony i potrawy",
         "ore": "rudy",
         "gem": "kamienie szlachetne",
         "material": "skóry i inne materiały ze stworów"

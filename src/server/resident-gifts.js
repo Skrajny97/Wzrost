@@ -16,6 +16,7 @@ import {
   giftRelation,
   givenToday,
   goldGift,
+  likedKinds,
   materialView,
   residentGift,
   standingPresent,
@@ -36,8 +37,8 @@ const rules = () => content().settlement.gifts;
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
 // The goods each gift's kind is kept as on the page (its picture): herbs,
-// potions, minerals for the ores and gems, and materials.
-const GOODS_KINDS = { herb: 'herb', potion: 'potion', ore: 'mineral', gem: 'mineral', material: 'material' };
+// potions, minerals for the ores and gems, materials, and the Spiżarnia's.
+const GOODS_KINDS = { herb: 'herb', potion: 'potion', ore: 'mineral', gem: 'mineral', material: 'material', pantry: 'pantry' };
 
 // A piece as the page shows it: its goods' kind, key and name, and for a
 // material the name with its rarity when above its species', the material
@@ -48,7 +49,7 @@ function pieceView(kind, key) {
     const material = materialView(key, 1, content());
     return { kind: goods, key, name: material.label.charAt(0).toUpperCase() + material.label.slice(1), material, rarity: material.rarity };
   }
-  const name = { herb: content().herbsById, potion: content().potionsById, mineral: content().mineralsById }[goods][key].name;
+  const name = { herb: content().herbsById, potion: content().potionsById, mineral: content().mineralsById, pantry: content().pantryById }[goods][key].name;
   return { kind: goods, key, name };
 }
 
@@ -80,7 +81,7 @@ const presentOf = (row, stored, residentId, now, character = knowingCharacter(ro
 export function residentGiftsView(player, stored, now) {
   if (!rules()) return () => ({ gift: null, present: null });
   const { row } = player;
-  const held = Object.fromEntries(['herbs', 'potions', 'minerals', 'materials'].map((column) => [column, JSON.parse(row[column] ?? '{}')]));
+  const held = Object.fromEntries(['herbs', 'potions', 'minerals', 'materials', 'pantry'].map((column) => [column, JSON.parse(row[column] ?? '{}')]));
   const character = knowingCharacter(row);
   const ordinary = rules().relation[0];
   return (residentId) => {
@@ -92,10 +93,11 @@ export function residentGiftsView(player, stored, now) {
         ? { kind: 'gold', given, gold: goldGift(row.level, content()), relation: giftRelation('gold', null, content()) }
         : {
             kind: entry.kind,
+            ...(entry.kinds && { kinds: likedKinds(entry) }),
             given,
             relation: ordinary,
-            goods: giftGoods(entry.kind, held, content())
-              .map((good) => ({ ...pieceView(entry.kind, good.key), count: good.count, step: good.step, relation: good.relation }))
+            goods: likedKinds(entry)
+              .flatMap((kind) => giftGoods(kind, held, content()).map((good) => ({ ...pieceView(kind, good.key), count: good.count, step: good.step, relation: good.relation })))
               .sort((a, b) => a.step - b.step || a.name.localeCompare(b.name, 'pl')),
           };
     return { gift, present: presentView(presentOf(row, stored, residentId, now, character)) };
@@ -139,8 +141,10 @@ export async function giveToResident(context) {
   const stored = settlementOf(row);
   if (givenToday(stored.gifts, resident.id, context.now, content())) throw new ApiError(409, 'given_today', texts.given);
   const gold = entry.kind === 'gold';
-  if (!gold && !giftLiked(entry.kind, body.key, content())) throw new ApiError(400, 'not_liked', filled(texts.notLiked, { name: resident.name }));
-  const relation = giftRelation(entry.kind, body.key, content());
+  // Which of the kinds they like the piece is (an id is of one kind alone).
+  const kind = gold ? 'gold' : likedKinds(entry).find((one) => giftLiked(one, body.key, content()));
+  if (!kind) throw new ApiError(400, 'not_liked', filled(texts.notLiked, { name: resident.name }));
+  const relation = giftRelation(kind, body.key, content());
   const next = {
     ...stored,
     relations: { ...stored.relations, [resident.id]: (stored.relations[resident.id] ?? 0) + relation },
@@ -157,7 +161,7 @@ export async function giveToResident(context) {
     if (result.meta.changes !== 1) throw changed();
     return answer(context, session, next, { given: { resident: resident.id, kind: 'gold', count: amount, relation } });
   }
-  const column = GIFT_COLUMNS[entry.kind];
+  const column = GIFT_COLUMNS[kind];
   if ((JSON.parse(row[column] ?? '{}')[body.key] ?? 0) < 1) throw new ApiError(409, 'not_enough', texts.notHeld);
   const key = jsonPath(body.key);
   const result = await db
@@ -170,7 +174,7 @@ export async function giveToResident(context) {
     .bind(JSON.stringify(next), key, key, key, key, row.id, row.version, key)
     .run();
   if (result.meta.changes !== 1) throw changed();
-  const piece = pieceView(entry.kind, body.key);
+  const piece = pieceView(kind, body.key);
   return answer(context, session, next, { given: { resident: resident.id, kind: piece.kind, name: piece.name, count: 1, relation } });
 }
 

@@ -1432,6 +1432,7 @@
             "properties": {
               "resident": { "$ref": "#/definitions/id" },
               "kind": { "enum": ["herb", "potion", "ore", "gem", "material", "gold"], "description": "Co lubi: zioła, mikstury, rudy, kamienie szlachetne, materiały zwykłych stworów albo złoto." },
+              "kinds": { "type": "array", "minItems": 1, "items": { "enum": ["herb", "potion", "ore", "gem", "material", "pantry"] }, "description": "Wszystko, co lubi, gdy lubi więcej niż kind; pantry to ryby, plony i potrawy ze Spiżarni (3049 A)." },
               "weekly": {
                 "type": "object",
                 "additionalProperties": false,
@@ -1466,10 +1467,11 @@
             "kinds": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["herb", "potion", "ore", "gem", "material"],
+              "required": ["herb", "potion", "pantry", "ore", "gem", "material"],
               "properties": {
                 "herb": { "type": "string", "minLength": 1 },
                 "potion": { "type": "string", "minLength": 1 },
+                "pantry": { "type": "string", "minLength": 1 },
                 "ore": { "type": "string", "minLength": 1 },
                 "gem": { "type": "string", "minLength": 1 },
                 "material": { "type": "string", "minLength": 1 }

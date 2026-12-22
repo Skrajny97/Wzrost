@@ -48,7 +48,7 @@ describe('the Kącina in the engine', () => {
         // Since 20.11.2026 Swaróg and Mokosz give more (the author: „Swaróg
         // niech daje dodatkowe premię a nie tylko Kowadło i Mokosz też”).
         ['swarog', 'Swaróg', 'upgrade 5, rarity 5'],
-        ['mokosz', 'Mokosz', 'herbs 5, profession-xp 5, materials 5, resources 5, camp 5'],
+        ['mokosz', 'Mokosz', 'herbs 5, crops 5, profession-xp 5, materials 5, resources 5, camp 5'],
       ],
     );
     assert.equal(godBonusText(shrineGod('perun', content), content), '+5% XP z walk');
@@ -56,7 +56,7 @@ describe('the Kącina in the engine', () => {
     assert.equal(godBonusText(shrineGod('swarog', content), content), '+5% szansy ulepszenia na Kowadle, +5% szansy na rzadsze przedmioty z wypraw');
     assert.equal(
       godBonusText(shrineGod('mokosz', content), content),
-      '+5% ziół w Zielarstwie, +5% XP profesji, +5% materiałów ze stworów, +5% zasobów z wypraw, +5% z budynków Obozu',
+      '+5% ziół w Zielarstwie, +5% plonów w Rolnictwie, +5% XP profesji, +5% materiałów ze stworów, +5% zasobów z wypraw, +5% z budynków Obozu',
     );
     // In English too.
     const english = contentIn('en');
@@ -64,7 +64,7 @@ describe('the Kącina in the engine', () => {
     assert.equal(godBonusText(shrineGod('swarog', english), english), '+5% upgrade chance on the Anvil, +5% chance of rarer items from explorations');
     assert.equal(
       godBonusText(shrineGod('mokosz', english), english),
-      "+5% herbs in Herbalism, +5% profession XP, +5% materials from creatures, +5% resources from explorations, +5% from the Camp's buildings",
+      "+5% herbs in Herbalism, +5% crops in Farming, +5% profession XP, +5% materials from creatures, +5% resources from explorations, +5% from the Camp's buildings",
     );
     assert.deepEqual(godDomain('perun', content), ['killAny', 'towers', 'explore', 'salvage']);
     assert.deepEqual(godDomain('swarog', content), ['upgrade', 'makeAny', 'process', 'salvage']);
@@ -79,6 +79,7 @@ describe('the Kącina in the engine', () => {
     ]);
     assert.deepEqual(patronEffects('mokosz', content), [
       { kind: 'herbs', value: 5, patron: 'mokosz' },
+      { kind: 'crops', value: 5, patron: 'mokosz' },
       { kind: 'profession-xp', value: 5, patron: 'mokosz' },
       { kind: 'materials', value: 5, patron: 'mokosz' },
       { kind: 'resources', value: 5, patron: 'mokosz' },

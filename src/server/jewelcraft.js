@@ -56,6 +56,7 @@ import { requireOpen } from './mining.js';
 import { perkOf } from './perks.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
+import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
@@ -280,7 +281,8 @@ export async function startJewelcraft(context) {
       now,
       seed,
       hp,
-      options: { ...order.options, minerals: order.cost },
+      // `begun`: when it really began (takenBefore).
+      options: { ...order.options, minerals: order.cost, begun: now },
     }),
   ]);
   if (taken.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
@@ -497,6 +499,8 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
         // The jewels made, into the Przechowalnia (842) or into the bag;
         // the bag counted as read (workClaim above).
         ...placed.statements,
+        // The Próby Gildii's trial too, taken before the work began (3049 A).
+        ...trialProgress(db, row.id, { jewels: jewels.length }, now, takenBefore(options.begun)),
         // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
         ...workFamePoints(db, row.id, minutes, avatar, now),
         // The card the work left, a copy (cards.js).

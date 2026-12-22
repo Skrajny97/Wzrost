@@ -30,6 +30,8 @@
 //   profession-xp a profession's XP from work (workProfession);
 //   herbs         the herbs gathered (gatherHerbs);
 //   minerals      what the Kopalnia digs (mineMinerals);
+//   fish, crops   the fish caught (fishCatch) and the crops grown
+//                 (harvest), 3050 A;
 //   camp          what the camp's production buildings give as their stores
 //                 are collected (collect in camp.js);
 //   rest          how fast HP comes back while resting (weekRest);

@@ -18,6 +18,7 @@ import { ApiError, json, readJson } from './http.js';
 import { perkOf } from './perks.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
+import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { herbsOf, pantryOf } from './professions-view.js';
 import { requireOpen } from './mining.js';
@@ -193,6 +194,8 @@ export async function finishCooking(db, player, now, { stop = false, avatar = fa
       db
         .prepare(`UPDATE characters SET version = version + 1, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${herbsBack.sql}${pantry.sql}${winterGain.sql} WHERE id = ? AND ${ongoing}`)
         .bind(row.quests, quests, ...sets.binds, ...herbsBack.binds, ...pantry.binds, ...winterGain.binds, row.id, row.id, activity.started_at),
+      // The Próby Gildii's trial too, taken before the work began (3049 A).
+      ...trialProgress(db, row.id, { dishes: made.count }, now, takenBefore(options.begun)),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, worked, avatar, now),
       // The card the work left, a copy (cards.js).

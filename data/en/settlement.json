@@ -1719,6 +1719,7 @@
       "kinds": {
         "herb": "herbs",
         "potion": "potions",
+        "pantry": "fish, crops and dishes",
         "ore": "ores",
         "gem": "gems",
         "material": "hides and other creature materials"

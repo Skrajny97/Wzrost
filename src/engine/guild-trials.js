@@ -263,15 +263,17 @@ export function trialLock(kindId, access, content) {
 // What an action brings to a trial of each kind, from what the narrator's
 // quests count (addQuestProgress: creatures beaten, minutes explored,
 // materials processed and items salvaged on the Stół rozbiórki, herbs
-// gathered, potions brewed, the Warsztat's items, the Osada's orders) and
+// gathered, potions brewed, the Warsztat's items, the minerals dug, the
+// jewels made, the fish caught, the crops grown and the dishes cooked
+// (3049 A), the Osada's orders) and
 // what they do not: tower fights won (on the floors trialTowerFloor lets
 // count, as the server says), the Kowadło's upgrades that came off and the
 // pieces given in the Prośby Gildii. Only the kinds it moves on.
 /**
- * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, orders?: number, towerWins?: number, upgrades?: number, gifts?: number }} done
+ * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, minerals?: Record<string, number>, jewels?: number, fish?: Record<string, number>, crops?: Record<string, number>, dishes?: number, orders?: number, towerWins?: number, upgrades?: number, gifts?: number }} done
  * @returns {Record<string, number>}
  */
-export function trialGains({ kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, orders = 0, towerWins = 0, upgrades = 0, gifts = 0 }) {
+export function trialGains({ kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, minerals = {}, jewels = 0, fish = {}, crops = {}, dishes = 0, orders = 0, towerWins = 0, upgrades = 0, gifts = 0 }) {
   /** @param {Record<string, number>} counts */
   const total = (counts) => Object.values(counts).reduce((sum, count) => sum + count, 0);
   const gains = {
@@ -281,6 +283,11 @@ export function trialGains({ kills = {}, minutes = 0, processed = 0, salvaged = 
     gatherAny: total(herbs),
     brewAny: total(potions),
     makeAny: made,
+    mineAny: total(minerals),
+    jewelAny: jewels,
+    fishAny: total(fish),
+    farmAny: total(crops),
+    cookAny: dishes,
     process: processed,
     salvage: salvaged,
     orders,

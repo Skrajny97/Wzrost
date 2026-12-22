@@ -27,6 +27,7 @@ import {
   isUnlocked,
   materialsText,
   materialView,
+  professionOpen,
   questPeriod,
   rewardGoodsList,
   rewardGoodsText,
@@ -198,6 +199,8 @@ function trialAccess(player, now) {
     towers: isUnlocked('towers', player.row.level, content()),
     professions: professionsOn() ? quests.hasProfessions : 'off',
     crafting: craftingOn() ? quests.hasCrafting : 'off',
+    // The professions that open later than the tab, each at its level (3049 A).
+    ...Object.fromEntries(['mining', 'jewelcrafting', 'fishing', 'farming', 'cooking'].map((id) => [id, professionsOn() ? professionOpen(content().professionsById[id], player.row.level, content()) : 'off'])),
     table: quests.hasTable,
     settlement: settlementOn() ? quests.hasSettlement : 'off',
     anvil: campBonus(campLevels(player.buildings, now, content()), 'upgradeCap', content()) > 0,

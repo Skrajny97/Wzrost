@@ -15,6 +15,7 @@ import { characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, requireProfessions, startLevels, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
+import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
@@ -143,6 +144,8 @@ export async function finishMining(db, player, now, { avatar = false, minigame =
       db
         .prepare(`UPDATE characters SET gold = gold + ?, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${minerals.sql}, version = version + 1 WHERE id = ?`)
         .bind(mined.gold, row.quests, quests, ...sets.binds, ...minerals.binds, row.id),
+      // The Próby Gildii's trial too, taken before the work began (3049 A).
+      ...trialProgress(db, row.id, { minerals: mined.found }, now, takenBefore(options.begun)),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, activity.minutes, avatar, now),
       // The card the work left, a copy (cards.js).
