@@ -17,7 +17,12 @@ export const ENGINE = chrome ? 'Chromium' : 'WebKit';
 // it brought the page down now and then, on any screen, and with a flight's
 // worker in a few seconds (22.12.2026; `dmesg` names the thread), so it
 // draws as on a processor from the start. An iPhone's Safari has none of it.
-export const openBrowser = () => (chrome ? chromium.launch() : webkit.launch({ env: { ...process.env, WEBKIT_SKIA_ENABLE_CPU_RENDERING: process.env.WEBKIT_SKIA_ENABLE_CPU_RENDERING ?? '1' } }));
+// `display`: with a window on that screen (virtual-screen.mjs).
+export const openBrowser = (display = null) => {
+  const window = display === null ? {} : { headless: false };
+  const env = { ...process.env, ...(display !== null && { DISPLAY: display }) };
+  return chrome ? chromium.launch({ ...window, env }) : webkit.launch({ ...window, env: { ...env, WEBKIT_SKIA_ENABLE_CPU_RENDERING: process.env.WEBKIT_SKIA_ENABLE_CPU_RENDERING ?? '1' } });
+};
 
 // An iPhone 13 in Poland. The local server's certificate is its own.
 const { defaultBrowserType: _, ...iphone } = devices['iPhone 13'];

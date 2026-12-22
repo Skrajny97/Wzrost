@@ -10,8 +10,9 @@
 // (flight-stage.js), whether its pictures come at their pace, also after the
 // page was hidden, and whether the screen shows them: in the pictures of the
 // screen taken one after another, before the page is hidden and after it comes
-// back, no black box stands in their place, and the walks that the graphics
-// step (strip.js) are seen to move. One picture of each moment is kept
+// back, no black box stands in their place. That the mounts move is looked at
+// on a screen of its own („Ruch na ekranie”, virtual-screen.mjs), as a page's
+// screenshot does not always show what the graphics alone move. One picture of each moment is kept
 // (seen-*.png). Mounts that are gone from the page are told as such, never as
 // a number, and so is a page that fell. Faults made on purpose show in each
 // run that the tool sees them. The variants take turns, several rounds, each
@@ -35,6 +36,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path';
 
 import { ENGINE, IPHONE, openBrowser, sql } from './local-game.mjs';
+import { virtualScreen } from './virtual-screen.mjs';
 
 const BASE = process.env.BASE ?? 'https://127.0.0.1:8787';
 const OUT = process.env.OUT ?? 'checks/iphone-cost';
@@ -212,13 +214,17 @@ const OLD_WAY = `(async () => {
     }
   }, 125);
 })();`;
+// The steps of the graphics made to stand.
+const STOPPED = "for (const one of document.getAnimations()) if (one.effect.target?.matches?.('.scene-strip')) one.pause();";
 // Before the page's own scripts: no worker for the flight.
 const NO_WORKER = 'delete window.Worker;';
 
 // Each variant: how the character and its Drużyna look (`look`, over the
 // screen's), what is done to the page before its scripts (`init`) and once it
 // stands (`run`), and whether a flight is looked at (`flight`) or a walk that
-// the graphics step (`walk`).
+// the graphics step (`walk`). A screen looked at as such (`onScreen`) is not
+// measured; there `stands` is a variant that must not move, and `changed` one
+// that a page drawn anew undoes, so it is not looked at after its return.
 const SCREENS = {
   Dziennik: {
     hash: '#/dziennik',
@@ -263,6 +269,23 @@ const SCREENS = {
       'pięć koni z aurami po nowemu': { run: REST, look: riding(null, true, true), walk: true, beside: 'pięć koni z aurami po staremu' },
       'pięć różnych z aurami po staremu': { run: REST + OLD_WAY, look: mixed(KINDS, true) },
       'pięć różnych z aurami po nowemu': { run: REST, look: mixed(KINDS, true), walk: true, beside: 'pięć różnych z aurami po staremu' },
+    },
+  },
+  // Whether the screen shows the mounts move: those the page's thread moves
+  // must be seen to, those made to stand must not, or the rest means nothing.
+  'Ruch na ekranie': {
+    hash: '#/walka',
+    look: { snow: false },
+    onScreen: true,
+    variants: {
+      'pięć koni po staremu': { run: REST + OLD_WAY, look: riding(null, false, true), changed: true },
+      'pięć koni zatrzymanych': { run: REST, fault: STOPPED, look: riding(null, false, true), changed: true, stands: true },
+      'pięć koni po nowemu': { run: REST, look: riding(null, false, true) },
+      'pięć różnych po nowemu': { run: REST, look: mixed(KINDS, false) },
+      'pięć różnych z aurami po nowemu': { run: REST, look: mixed(KINDS, true) },
+      'pięć Smoków': { run: REST, look: riding('dragon', false, true) },
+      'pięć Turoni': { run: REST, look: riding('turon', false, true) },
+      'pięć Biesów': { run: REST, look: riding('bies', false, true) },
     },
   },
   // The Turoń and the Bies walk on canvases as the Smok flies.
@@ -321,10 +344,8 @@ const flights = (ms) =>
     requestAnimationFrame(step);
   });
 // Faults made on purpose, to see that the tool tells them: a black box under
-// each flight, as canvases came in WebKit, walks that stand, and all the
-// mounts taken away.
+// each mount, as canvases came in WebKit, and all the mounts taken away.
 const BLACK_BOX = "for (const one of document.querySelectorAll('canvas.scene-ride-mount, .scene-strip')) one.style.background = '#000';";
-const STOPPED = "for (const one of document.getAnimations()) if (one.effect.target?.matches?.('.scene-strip')) one.pause();";
 const TAKEN_AWAY = "for (const one of document.querySelectorAll('.scene-ride')) one.remove();";
 // The mounts drawn on canvases of their own.
 const FLOWN = ['dragon', 'turon', 'bies'];
@@ -400,18 +421,7 @@ async function lookAt(browser, page, variant, wanted, { walk, fault, faultAfter 
       if (taken === 0 || (dark && black === 1)) writeFileSync(join(OUT, `seen-${plain(variant)}-${when}.png`), picture);
       await page.waitForTimeout(170);
     }
-    if (!walk) return { black };
-    await page.evaluate(alone, true);
-    let moved = 0;
-    let last = await page.screenshot({ clip });
-    for (let taken = 0; taken < LOOKS; taken += 1) {
-      await page.waitForTimeout(170);
-      const picture = await page.screenshot({ clip });
-      if (!picture.equals(last)) moved += 1;
-      last = picture;
-    }
-    await page.evaluate(alone, false);
-    return { black, moved };
+    return black;
   };
   if (fault) await page.evaluate(fault);
   const first = there(await page.evaluate(look, 4000), 'przed ukryciem strony');
@@ -425,8 +435,8 @@ async function lookAt(browser, page, variant, wanted, { walk, fault, faultAfter 
   if (faultAfter) await page.evaluate(faultAfter);
   const after = await boxes('po');
   const again = there(await page.evaluate(look, 2000), 'po powrocie na stronę');
-  const seen = { of: first.length, pictures: least(first, 'pictures'), blackBefore: before.black, hidden: most(hidden, 'pictures'), again: least(again, 'pictures'), blackAfter: after.black };
-  if (walk) return { ...seen, full: first.filter((one) => one.full).length, held: hidden.filter((one) => one.full).length, back: again.filter((one) => one.full).length, movedBefore: before.moved, movedAfter: after.moved };
+  const seen = { of: first.length, pictures: least(first, 'pictures'), blackBefore: before, hidden: most(hidden, 'pictures'), again: least(again, 'pictures'), blackAfter: after };
+  if (walk) return { ...seen, full: first.filter((one) => one.full).length, held: hidden.filter((one) => one.full).length, back: again.filter((one) => one.full).length };
   return { ...seen, worker: first.filter((one) => one.worker).length, longest: most(first, 'longest') };
 }
 
@@ -484,6 +494,29 @@ async function whoAnswers(serviceWorkers) {
 }
 const answers = [];
 
+// A screen of the game in a browser, with the look put on, its dialogs closed
+// and its scene in the middle.
+async function openPage(browser, setting, look, { init = null, run = '' }, crashed) {
+  // Without the game's service worker, as Playwright advises where requests
+  // are answered in the server's place. Whether it was what took the look
+  // off after the page came back (22.12.2026), whoAnswers tells.
+  const context = await browser.newContext({ ...phone, storageState: signedIn, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  page.on('crash', crashed);
+  if (init) await page.addInitScript(init);
+  await dress(page, look);
+  await page.goto(`${BASE}/${setting.hash}`);
+  await page.waitForSelector(setting.hash === '#/walka' ? '.scene-walk' : '#view-game:not([hidden]) .page-title', { timeout: 60000 });
+  await page.waitForTimeout(4000);
+  await page.evaluate(() => {
+    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+    document.querySelector('.scene')?.scrollIntoView({ block: 'center' });
+  });
+  await page.evaluate(run);
+  await page.waitForTimeout(3000);
+  return page;
+}
+
 const results = [];
 const failures = [];
 async function measure(screen, setting, variant) {
@@ -492,23 +525,7 @@ async function measure(screen, setting, variant) {
   const browser = await openBrowser();
   let fell = false;
   try {
-    // Without the game's service worker, as Playwright advises where requests
-    // are answered in the server's place. Whether it was what took the look
-    // off after the page came back (22.12.2026), whoAnswers tells.
-    const context = await browser.newContext({ ...phone, storageState: signedIn, serviceWorkers: 'block' });
-    const page = await context.newPage();
-    page.on('crash', () => (fell = true));
-    if (init) await page.addInitScript(init);
-    await dress(page, look);
-    await page.goto(`${BASE}/${setting.hash}`);
-    await page.waitForSelector(setting.hash === '#/walka' ? '.scene-walk' : '#view-game:not([hidden]) .page-title', { timeout: 60000 });
-    await page.waitForTimeout(4000);
-    await page.evaluate(() => {
-      for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-      document.querySelector('.scene')?.scrollIntoView({ block: 'center' });
-    });
-    await page.evaluate(run);
-    await page.waitForTimeout(3000);
+    const page = await openPage(browser, setting, look, { init, run }, () => (fell = true));
     const used = await cpu(page, SECONDS);
     const frames = await page.evaluate(
       () =>
@@ -551,6 +568,67 @@ async function measure(screen, setting, variant) {
   }
 }
 const shots = new Set();
+
+// What the screen shows of a variant, the mounts alone on it: how many of its
+// grabs, an eighth of a second apart, are unlike the one before.
+const GRABS = 24;
+const motions = [];
+async function watch(screen, setting, variant) {
+  const { run = '', fault = '', stands = false, changed = false } = setting.variants[variant];
+  let browser = null;
+  try {
+    browser = await openBrowser(screen.display);
+    const page = await openPage(browser, setting, { ...setting.look, ...setting.variants[variant].look }, { run }, () => {});
+    const grabs = async () => {
+      await page.evaluate(() => {
+        const strip = Object.assign(document.createElement('div'), { id: 'corner' });
+        strip.style.cssText = 'position:fixed;inset:0 0 auto 0;height:12px;background:#f0f;z-index:99999';
+        document.body.append(strip);
+      });
+      await page.waitForTimeout(500);
+      const corner = screen.corner();
+      await page.evaluate(() => document.querySelector('#corner').remove());
+      if (!corner) throw new Error('strony nie widać na ekranie');
+      await page.evaluate(alone, true);
+      await page.waitForTimeout(500);
+      const scene = await page.locator('.scene-walk').boundingBox();
+      const box = { x: Math.round(corner.x + scene.x), y: Math.round(corner.y + scene.y), width: Math.floor(scene.width), height: Math.floor(scene.height) };
+      let [moved, most, last] = [0, 0, screen.grab(box)];
+      for (let taken = 0; taken < GRABS; taken += 1) {
+        await page.waitForTimeout(125);
+        const now = screen.grab(box);
+        let other = 0;
+        for (let at = 0; at < now.length; at += 3) if (now[at] !== last[at] || now[at + 1] !== last[at + 1] || now[at + 2] !== last[at + 2]) other += 1;
+        if (other > 0) moved += 1;
+        most = Math.max(most, other);
+        last = now;
+      }
+      // An empty screen does not move either.
+      const colors = new Set();
+      for (let at = 0; at < last.length; at += 3) colors.add((last[at] << 16) | (last[at + 1] << 8) | last[at + 2]);
+      if (colors.size < 10) throw new Error('na ekranie nie widać wierzchowców');
+      await page.evaluate(alone, false);
+      return { moved, most };
+    };
+    if (fault) await page.evaluate(fault);
+    const before = await grabs();
+    let after = null;
+    if (!changed) {
+      await page.evaluate(hide, true);
+      await page.waitForTimeout(2600);
+      await page.evaluate(hide, false);
+      await page.waitForTimeout(1500);
+      after = await grabs();
+    }
+    const right = stands ? before.moved === 0 : [before, after].every((one) => !one || one.moved >= GRABS * 0.8);
+    motions.push({ variant, stands, before, after, right });
+  } catch (error) {
+    motions.push({ variant, stands, right: false, why: String(error.message).split('\n')[0] });
+  } finally {
+    await browser?.close().catch(() => {});
+  }
+  console.log(`Ruch na ekranie | ${JSON.stringify(motions.at(-1))}`);
+}
 // No page answers for this long only once its browser is gone.
 const GONE = 120000;
 const inTime = (work) => Promise.race([work, new Promise((_, reject) => setTimeout(() => reject(new Error('przeglądarka nie odpowiada')), GONE).unref())]);
@@ -564,7 +642,7 @@ async function tryOut(flight, walk) {
   const black = (row) => row?.blackBefore === LOOKS;
   const faults = {
     ...(flight && { 'czarne płótna Smoków': [{ ...smoki, fault: BLACK_BOX }, black], 'Smoki zabrane': [{ ...smoki, fault: TAKEN_AWAY }, gone], 'Smoki zabrane po powrocie': [{ ...smoki, faultAfter: TAKEN_AWAY }, gone] }),
-    ...(walk && { 'czarne płótna koni': [{ ...horses, fault: BLACK_BOX }, black], 'konie stoją w miejscu': [{ ...horses, fault: STOPPED }, (row) => row?.movedBefore === 0 && row.pictures === 0], 'konie zabrane': [{ ...horses, fault: TAKEN_AWAY }, gone], 'konie zabrane po powrocie': [{ ...horses, faultAfter: TAKEN_AWAY }, gone] }),
+    ...(walk && { 'czarne płótna koni': [{ ...horses, fault: BLACK_BOX }, black], 'konie zabrane': [{ ...horses, fault: TAKEN_AWAY }, gone], 'konie zabrane po powrocie': [{ ...horses, faultAfter: TAKEN_AWAY }, gone] }),
   };
   for (const [name, [variant, sees]] of Object.entries(faults)) {
     const [had, failed] = [results.length, failures.length];
@@ -572,7 +650,7 @@ async function tryOut(flight, walk) {
     const { flight: flown = null, walk: walked = null } = results.splice(had)[0] ?? {};
     const [{ why = '' } = {}] = failures.splice(failed);
     const row = flown ?? walked;
-    tried.push({ name, seen: Boolean(sees(row, why)), told: row ? `czarne prostokąty przed ukryciem strony na ${row.blackBefore} z ${LOOKS} zdjęć, po powrocie na ${row.blackAfter}${walked ? `; ruch na ${row.movedBefore} z ${LOOKS} zdjęć, po powrocie na ${row.movedAfter}` : ''}` : why });
+    tried.push({ name, seen: Boolean(sees(row, why)), told: row ? `czarne prostokąty przed ukryciem strony na ${row.blackBefore} z ${LOOKS} zdjęć, po powrocie na ${row.blackAfter}` : why });
   }
 }
 
@@ -603,12 +681,12 @@ function report(rounds) {
     const flown = Object.keys(variants).filter((variant) => of(variant).some((row) => row.flight));
     const walked = Object.keys(variants).filter((variant) => of(variant).some((row) => row.walk));
     if (walked.length > 0) {
-      lines.push('| Chód | obrazów na sekundę (najmniej) | na ekranie widać ruch samych wierzchowców | czarne prostokąty przed ukryciem strony | ukryta strona: płócien z obrazkami, obrazów na sekundę | po powrocie: obrazów na sekundę | na ekranie widać ruch po powrocie | czarne prostokąty po powrocie |', '|---|---|---|---|---|---|---|---|');
+      lines.push('| Chód | obrazów na sekundę (najmniej) | czarne prostokąty przed ukryciem strony | ukryta strona: płócien z obrazkami, obrazów na sekundę | po powrocie: obrazów na sekundę | czarne prostokąty po powrocie |', '|---|---|---|---|---|---|');
       for (const variant of walked) {
         const rows = of(variant).map((row) => row.walk).filter(Boolean);
         const sum = (key) => rows.reduce((all, row) => all + row[key], 0);
         const looks = rows.length * LOOKS;
-        lines.push(`| ${variant} | ${Math.min(...rows.map((row) => row.pictures)).toFixed(1)} (płócien z obrazkami ${sum('full')} z ${sum('of')}) | na ${sum('movedBefore')} z ${looks} zdjęć | na ${sum('blackBefore')} z ${looks} zdjęć | ${sum('held')}, ${Math.max(...rows.map((row) => row.hidden)).toFixed(1)} | ${Math.min(...rows.map((row) => row.again)).toFixed(1)} | na ${sum('movedAfter')} z ${looks} zdjęć | na ${sum('blackAfter')} z ${looks} zdjęć |`);
+        lines.push(`| ${variant} | ${Math.min(...rows.map((row) => row.pictures)).toFixed(1)} (płócien z obrazkami ${sum('full')} z ${sum('of')}) | na ${sum('blackBefore')} z ${looks} zdjęć | ${sum('held')}, ${Math.max(...rows.map((row) => row.hidden)).toFixed(1)} | ${Math.min(...rows.map((row) => row.again)).toFixed(1)} | na ${sum('blackAfter')} z ${looks} zdjęć |`);
       }
       lines.push('');
     }
@@ -619,6 +697,13 @@ function report(rounds) {
       const sum = (key) => rows.reduce((all, row) => all + row[key], 0);
       lines.push(`| ${variant} | ${sum('worker')} z ${sum('of')} | ${Math.min(...rows.map((row) => row.pictures)).toFixed(1)} | ${Math.max(...rows.map((row) => row.longest)).toFixed(0)} ms | na ${sum('blackBefore')} z ${rows.length * LOOKS} zdjęć | ${Math.max(...rows.map((row) => row.hidden)).toFixed(1)} | ${Math.min(...rows.map((row) => row.again)).toFixed(1)} | na ${sum('blackAfter')} z ${rows.length * LOOKS} zdjęć |`);
     }
+    lines.push('');
+  }
+  if (motions.length > 0) {
+    const told = (one) => (one ? `na ${one.moved} z ${GRABS} (najwięcej ${one.most} punktów)` : '–');
+    const proof = ['pięć koni po staremu', 'pięć koni zatrzymanych'].every((name) => motions.find((one) => one.variant === name)?.right);
+    lines.push('## Ruch na ekranie', '', `Przeglądarka z oknem na wirtualnym ekranie, na nim same wierzchowce. Liczy się, ile zdjęć ekranu różni się od poprzedniego. ${proof ? 'Próba udana: konie poruszane po staremu widać w ruchu, a zatrzymanych nie.' : '**Próba nieudana albo jeszcze nie zrobiona, więc wyniki się nie liczą.**'}`, '', '| Wariant | powinno | przed ukryciem strony | po powrocie | wynik |', '|---|---|---|---|---|');
+    for (const one of motions) lines.push(`| ${one.variant} | ${one.stands ? 'stać' : 'iść'} | ${one.why ?? told(one.before)} | ${told(one.after)} | ${one.right ? 'dobrze' : '**ŹLE**'} |`);
     lines.push('');
   }
   if (tried.length > 0) lines.push('## Próba narzędzia', '', 'Usterki zrobione umyślnie. Gdy narzędzie którejś nie widzi, jego wyniki się nie liczą.', '', ...tried.map(({ name, told, seen }) => `- ${seen ? 'widzi' : '**NIE WIDZI**'}: ${name} (${told})`), '');
@@ -636,6 +721,7 @@ function report(rounds) {
 }
 
 // Written after each measurement, so that a run cut short keeps what it has.
+let broken = false;
 const until = Date.now() + MINUTES * 60000;
 const asked = ([screen]) => !ONLY || ONLY.some((part) => screen.includes(part));
 try {
@@ -645,9 +731,18 @@ try {
     for (const serviceWorkers of ['allow', 'block']) answers.push(await inTime(whoAnswers(serviceWorkers)));
     report(0);
   }
+  // Once is enough: they move or they do not.
+  for (const [, setting] of Object.entries(SCREENS).filter(asked).filter(([, { onScreen }]) => onScreen)) {
+    const screen = await virtualScreen();
+    for (const variant of Object.keys(setting.variants)) {
+      await inTime(watch(screen, setting, variant));
+      report(0);
+    }
+    screen.close();
+  }
   for (let round = 0; round < ROUNDS; round += 1) {
-    for (const [screen, setting] of Object.entries(SCREENS)) {
-      if (ONLY && !ONLY.some((part) => screen.includes(part))) continue;
+    for (const [screen, setting] of Object.entries(SCREENS).filter(asked)) {
+      if (setting.onScreen) continue;
       for (const variant of Object.keys(setting.variants)) {
         if (Date.now() > until) continue;
         await inTime(measure(screen, setting, variant));
@@ -656,7 +751,8 @@ try {
     }
   }
 } catch (error) {
+  broken = true;
   console.log(`✖ ${error.message}`);
 }
 console.log(report(ROUNDS));
-process.exit(results.length === 0 ? 1 : 0);
+process.exit(broken || results.length + motions.length === 0 || motions.some(({ right }) => !right) ? 1 : 0);
