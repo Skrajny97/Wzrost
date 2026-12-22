@@ -114,6 +114,13 @@ describe('Google in the app, through the phone’s browser', () => {
     const late = await browser('ola');
     await sql('UPDATE app_sign_ins SET expires_at = 1');
     assert.deepEqual((await trade(late)).data, { result: 'expired' });
+    const worker = setup.server.getWorker();
+    const given = await browser('ola');
+    await worker.scheduled({ cron: '* * * * *', scheduledTime: new Date(Date.now()) });
+    assert.equal((await all('SELECT * FROM app_sign_ins')).length, 1, 'one still good stays');
+    await worker.scheduled({ cron: '* * * * *', scheduledTime: new Date(Date.now() + 61_000) });
+    assert.deepEqual(await all('SELECT * FROM app_sign_ins'), [], 'a sign-in given up is forgotten, address and all');
+    assert.deepEqual((await trade(given)).data, { result: 'expired' });
     const fresh = await browser('ola');
     assert.equal((await ask('POST', '/api/auth/app/google', { headers: {}, body: { code: fresh.code, verifier: fresh.verifier } })).status, 404);
     assert.deepEqual(await all('SELECT id FROM users'), []);

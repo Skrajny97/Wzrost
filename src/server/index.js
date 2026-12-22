@@ -96,7 +96,7 @@ import {
 } from './characters.js';
 import { publicContent } from './content.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
-import { appGoogle, appSignInOn } from './app-sign-in.js';
+import { appGoogle, appSignInOn, forgetSignIns } from './app-sign-in.js';
 import { endAppleLinks, signInApple } from './apple.js';
 import { apnsOn, subscribeApns, unsubscribeApns } from './apns.js';
 import { ApiError, errorResponse, json } from './http.js';
@@ -893,6 +893,9 @@ export default {
       // The iPhone app's purchases given back at Apple (payments.js), where
       // the game sells there.
       () => appStoreMaintenance(env, controller.scheduledTime),
+      // The iPhone app's sign-ins not finished in their minute, forgotten
+      // (app-sign-in.js).
+      () => forgetSignIns(env.DB, controller.scheduledTime),
       // The links to Apple of accounts deleted, ended there (apple.js),
       // where the game has Apple's service key.
       () => endAppleLinks(env, controller.scheduledTime),

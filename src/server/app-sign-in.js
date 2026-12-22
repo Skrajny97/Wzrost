@@ -34,6 +34,11 @@ export async function keepAppIdentity(db, { sub, email, challenge, ref }, now) {
   return code;
 }
 
+// The cron's: what is out of date goes within a minute, whether or not
+// anyone signs in after it, so an address of a sign-in given up halfway is
+// not kept.
+export const forgetSignIns = (db, now) => db.prepare('DELETE FROM app_sign_ins WHERE expires_at <= ?').bind(now).run();
+
 // The identity behind a code, gone with this first use whatever comes of it;
 // null when there is none, it is too old, or the secret is not that app's.
 async function takeAppIdentity(db, code, verifier, now) {

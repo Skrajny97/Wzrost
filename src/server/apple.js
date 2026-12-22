@@ -235,7 +235,7 @@ export const endAppleLink = (db, userId, now) =>
   db.prepare('INSERT OR IGNORE INTO apple_revocations (token, created_at, next_at) SELECT apple_token, ?, ? FROM users WHERE id = ? AND apple_token IS NOT NULL').bind(now, now, userId);
 
 // The cron's: ends the links that wait, a few at a time, later and later
-// after a failure, and gives up on one after about three days.
+// after a failure, and gives up on one after about a day and a half.
 export async function endAppleLinks(env, now) {
   if (!keyed(env)) return 0;
   const { results } = await env.DB.prepare('SELECT token, tries FROM apple_revocations WHERE next_at <= ? ORDER BY next_at LIMIT 5').bind(now).all();
