@@ -1,0 +1,15 @@
+{
+  "id": "strzyga-crouch",
+  "payload": {
+    "first_frame": "art/references/pets/start/strzyga-crouch.png",
+    "action": "trotting briskly in place on all fours like a prowling ape, seen from the side and facing right, one whole quick stride: the near arm swings forward while the near leg swings back, then they swap, and in the last frame every limb is back exactly where it was in the first frame, a perfect seamless loop, the head low and still, looking the same way with the same face, two golden eyes and teeth in every frame, the mane swaying a little, the body solid in every frame",
+    "frame_count": 8,
+    "seed": 1438078886,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.014955312199062772
+  },
+  "frames": 9
+}
