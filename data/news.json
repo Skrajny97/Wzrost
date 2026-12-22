@@ -39,7 +39,8 @@
     "art/squares/professions-alchemy",
     "art/squares/professions-herbalism",
     "art/residents/merchant",
-    "art/events/treasure-hunter"
+    "art/events/treasure-hunter",
+    "art/cosmetics/collection-slavic"
   ],
   "drafts": [
     {
@@ -3459,6 +3460,15 @@
       "id": "0.8.59",
       "title": "Wersja 0.8.59",
       "body": "- Święta w Sklepie Systemu: 24 grudnia ramka Szron, tło Szczodre Gody i aura Śnieżyca są o 50% tańsze. To ich ostatni dzień w sprzedaży.\n- Od 24 do 31 grudnia Renifer i zimowe stroje są o 20% tańsze.\n- Nowa zakładka „Przecenione” w Sklepie Systemu pokazuje wszystko, co jest akurat tańsze. Zobaczysz ją od 24 grudnia, obok „Limitowanych”."
+    },
+    {
+      "id": "0.8.60",
+      "title": "Wersja 0.8.60",
+      "body": "- W Sklepie Systemu jest kolekcja słowiańska. Zostaje na stałe, nie trzeba się spieszyć.\n- Pięć strojów dawnych bogów, po jednym dla każdej klasy: Zbroja Swaroga dla Wojownika, Strój Dziewanny dla Łucznika, Szata Welesa dla Maga, Szaty Dadźboga dla Kleryka i Płaszcz Marzanny dla Cienia. Każdy jest dla mężczyzny i dla kobiety, na portrecie, w marszu i na wierzchowcu, we wszystkich odcieniach skóry.\n- Trzy chowańce: Domowik idzie obok Ciebie z latarenką, Rusałka unosi się przy Twoim ramieniu, a Strzyga skrada się na długich rękach.\n- Do portretu: ramka Słupy chramu z bursztynami i tło Gaj posągów. Na wyprawę: aura i ślady Kwiatu Paproci.\n- Połysk na Złotej ramce i na innych ramkach nie zostawia już jasnej smugi.",
+      "big": {
+        "name": "Kolekcja słowiańska",
+        "art": "art/cosmetics/collection-slavic"
+      }
     }
   ]
 }

@@ -2734,6 +2734,13 @@
     "0.8.59": {
       "title": "Version 0.8.59",
       "body": "- The holidays in the System Shop: on 24 December the frame Hoarfrost, the background Generous Feast and the aura Snowstorm cost 50% less. It is their last day on sale.\n- From 24 to 31 December the Reindeer and the winter outfits cost 20% less.\n- The new Reduced tab in the System Shop shows everything that is cheaper right now. You will see it from 24 December, beside Limited."
+    },
+    "0.8.60": {
+      "title": "Version 0.8.60",
+      "body": "- The System Shop has a Slavic collection. It stays for good, so there is no hurry.\n- Five outfits of the old gods, one for each class: Svarog's Armour for the Warrior, Devana's Garb for the Archer, Veles's Robe for the Mage, Dazhbog's Vestments for the Cleric and Marzanna's Cloak for the Shadow. Each comes for a man and a woman, on the portrait, walking and riding, in every skin tone.\n- Three familiars: Domowik walks beside you with a small lantern, Rusalka floats by your shoulder, and Strzyga prowls on her long arms.\n- For the portrait: the Temple Posts frame with ambers and the Grove of Idols background. For the road: the Fern Flower aura and trail.\n- The shine on the Gold Frame and other frames no longer leaves a pale smear.",
+      "big": {
+        "name": "The Slavic collection"
+      }
     }
   }
 }
