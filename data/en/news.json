@@ -2721,7 +2721,7 @@
     },
     "0.8.57": {
       "title": "Version 0.8.57",
-      "body": "- In the Professions you can now set up several orders one after another. When the first one ends, the next one starts by itself, even while you sleep.\n- Your character and each Avatar have a queue of their own for 3 orders, counting the one under way. For System Points you can extend all the queues at once to 5 orders, and then to 8.\n- You can queue the setting of stones too, also in what you or your companions wear.\n- In the Professions tab you see at a glance who is working, how long it will take and what comes next.\n- “Collect all” claims every finished order at once, with one mini-game.",
+      "body": "- In the Professions you can now set up several orders one after another. When the first one ends, the next one starts by itself, even while you sleep.\n- Your character and each Avatar have a queue of their own for 3 orders, counting the one under way. For System Points you can extend all the queues at once to 5 orders, and then to 8.\n- You can queue the setting of stones too, also in what you or your companions wear.\n- In the Professions tab you see at a glance who is working, how long it will take and what comes next.\n- “Collect all” claims every finished order at once, with one mini-game.\n- The Fame Chest of tier V now has a golden look of its own.",
       "big": {"name": "A queue of orders in the Professions"}
     }
   }

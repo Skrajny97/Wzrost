@@ -3443,7 +3443,7 @@
     {
       "id": "0.8.57",
       "title": "Wersja 0.8.57",
-      "body": "- W Profesjach ustawisz teraz kilka zleceń jedno za drugim. Gdy pierwsze się skończy, następne ruszy samo, także gdy śpisz.\n- Postać i każdy Awatar mają osobną kolejkę na 3 zlecenia, razem z tym, które trwa. Za Punkty Systemu powiększysz wszystkie kolejki naraz do 5 zleceń, a potem do 8.\n- Do kolejki dodasz też oprawianie kamieni, także w tym, co nosisz Ty albo Twoi towarzysze.\n- W zakładce Profesje od razu widzisz, kto pracuje, ile to jeszcze potrwa i co będzie robić potem.\n- „Odbierz wszystko” zbiera wszystkie gotowe zlecenia naraz, z jedną minigrą.",
+      "body": "- W Profesjach ustawisz teraz kilka zleceń jedno za drugim. Gdy pierwsze się skończy, następne ruszy samo, także gdy śpisz.\n- Postać i każdy Awatar mają osobną kolejkę na 3 zlecenia, razem z tym, które trwa. Za Punkty Systemu powiększysz wszystkie kolejki naraz do 5 zleceń, a potem do 8.\n- Do kolejki dodasz też oprawianie kamieni, także w tym, co nosisz Ty albo Twoi towarzysze.\n- W zakładce Profesje od razu widzisz, kto pracuje, ile to jeszcze potrwa i co będzie robić potem.\n- „Odbierz wszystko” zbiera wszystkie gotowe zlecenia naraz, z jedną minigrą.\n- Skrzynia Sławy z V progu ma teraz własny, złoty wygląd.",
       "big": {"name": "Kolejka zleceń w Profesjach", "art": "art/squares/professions-alchemy"}
     }
   ]
