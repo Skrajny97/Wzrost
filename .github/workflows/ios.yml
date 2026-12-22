@@ -214,8 +214,11 @@ jobs:
           npx wrangler dev --port 8787 > words.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8787/api/health > /dev/null && break; sleep 2; done
           node tools/ios-words.cjs http://localhost:8787 || { tail -n 40 words.log; exit 1; }
-          # Without the Salon Gier's games (src/server/parlour.js); the
-          # switch reaches the server within half a minute.
+          # Without the Salon Gier's games (src/server/parlour.js). The server
+          # keeps the switch as it read it for half a minute, so it is turned
+          # first and the walk waits.
+          npx wrangler d1 execute DB --local --command "INSERT OR REPLACE INTO server_settings (key, value) VALUES ('ios_parlour', 'off')" > /dev/null
+          sleep 35
           node tools/ios-words.cjs http://localhost:8787 --parlour-off || { tail -n 40 words.log; exit 1; }
 
   # The film as a phone plays it, and a sheet of its frames to look through.

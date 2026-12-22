@@ -14,7 +14,7 @@ final class SignIn: NSObject {
     /// The scheme the server sends the browser back with
     /// (src/server/app-sign-in.js). Only this app hears of it: the phone
     /// gives the address to the session that opened the browser.
-    static let scheme = "insightrpg"
+    nonisolated static let scheme = "insightrpg"
 
     private var browser: ASWebAuthenticationSession?
     private var asking: CheckedContinuation<[String: String], Never>?

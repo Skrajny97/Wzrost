@@ -19,7 +19,8 @@ final class Store {
     private var listening: Task<Void, Never>?
 
     func listen() {
-        listening ??= Task { [weak self] in
+        guard listening == nil else { return }
+        listening = Task { [weak self] in
             for await update in Transaction.updates {
                 guard case .verified(let purchase) = update else { continue }
                 // Money given back: the server hears of it from Apple itself.
