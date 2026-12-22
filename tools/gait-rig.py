@@ -223,6 +223,14 @@ class Animal:
         full = np.pad(own != 0, 1)
         inside = full[:-2, 1:-1] & full[2:, 1:-1] & full[1:-1, :-2] & full[1:-1, 2:]
         own = np.where((own != 0) & ~inside & ~body, np.uint32(plan['line']), own).astype(np.uint32)
+        # What a leg uncovers, drawn by hand: from its first column and row on,
+        # a letter of `ink` for each pixel, `.` as it is and `_` for none.
+        for x, y, *rows in plan.get('drawn', ()):
+            for down, row in enumerate(rows):
+                for right, letter in enumerate(row):
+                    if letter != '.':
+                        red, green, blue = plan['ink'].get(letter, (0, 0, 0))
+                        own[y + down, x + right] = 0 if letter == '_' else red << 24 | green << 16 | blue << 8 | 255
         self.parts = {'body': dotted(Part(own), own, plan['scale']) if plan.get('dots') else Part(own)}
         for name in mask:
             own = np.where(mask[name], whole, 0).astype(np.uint32)
@@ -556,6 +564,41 @@ SABERTOOTH = {
     'skin': {'hind': [(59, 47), (63, 40), (79, 34), (77, 58), (76, 64), (68, 68), (61, 60)], 'fore': [(126, 56), (142, 60), (144, 70), (140, 72), (127, 72)]},
     'edges': {'fore': 79, 'hind': 78},
     'paint': [([(131, 73), (132, 73), (133, 77), (133, 77)], (54, 28, 26)), ([(139, 72), (140, 73), (142, 76), (142, 76)], (54, 28, 26)), ([(125, 79), (133, 78), (142, 77), (148, 75), (148, 86), (125, 86)], (158, 122, 98)), ([(74, 56), (90, 56), (90, 66), (74, 66)], (186, 88, 32)), ([(70, 66), (90, 66), (90, 78), (70, 78)], (152, 116, 92)), ([(125, 76), (128, 75), (130, 77), (133, 74), (136, 76), (138, 74), (141, 75), (145, 71), (148, 72), (148, 84), (125, 84)], (188, 152, 118))],
+    # The belly running on into the chest, and the flank before the thigh.
+    'drawn': [
+        (122, 73,
+         '........mmSmmmmmmmdS......',
+         'ccSdddmmmmdSmmmmmmmS......',
+         'BBScddmmcmmScmmcmmcBS.....',
+         'BLDBcdcBBccBBcBBcBBLB.....',
+         'BLBBBcBBLLBBBLLBBBBLBB....',
+         'BBBBBLLBBBBLLBBBBBBDDDD...',
+         'BBDBBBBBBBBBBBDDDDKKKKKK__',
+         'BBDBBBBBBBDDDDKKKK________',
+         'DDDBBBDDDDKKKK____________',
+         'DDDDDDKKKK________________',
+         'KKKKKK____________________',
+         '__________________________',
+         ),
+        (70, 63,
+         '....mmdSddddRS..........',
+         '....mddSSddRRS..........',
+         '...SmdddSSddRS..........',
+         '...SSddddSSdRS..........',
+         'ddddSSddcdSSRS..........',
+         'ddcdcSSdcdcSdR..........',
+         'DcDcDcScBcBcBc..........',
+         'KDDBBBDBBBBBBDD.........',
+         'KKDDBBBBLBBBBBB.........',
+         '..KKDDBBBBBBBBB.........',
+         '....KKKDDBBBBBB.........',
+         '.......KKKDDDDDDD.......',
+         '..........KKKKKKKKDDD...',
+         '..................KKKDDD',
+         '.....................KK.',
+         ),
+    ],
+    'ink': {'K': (16, 8, 8), 'S': (38, 16, 20), 'm': (208, 102, 38), 'd': (182, 86, 37), 'R': (154, 73, 38), 'c': (187, 117, 66), 'B': (176, 139, 108), 'L': (192, 161, 123), 'D': (149, 114, 94)},
     'flesh': [(60, 50), (64, 41), (78, 34), (100, 32), (126, 30), (150, 23), (165, 30), (156, 62), (150, 75), (143, 78), (126, 81), (100, 79), (88, 74), (80, 75), (66, 70), (61, 62)],
     'copies': {'hind_far': 'hind', 'fore_far': 'fore'}, 'shoulder': {'fore_far': [(127, 80), (126, 62), (128, 51), (133, 55), (137, 59), (140, 62), (141, 68), (143, 80)]},
     'far': [(16, 8, 12), (36, 18, 22), (112, 86, 74), (140, 108, 90), (158, 122, 98), (176, 140, 108)], 'dyed': True, 'bright': 170, 'rim': 3, 'dim': 0.8, 'hoof': {'hind': 200, 'fore': 200}, 'line': 0x100808FF,
