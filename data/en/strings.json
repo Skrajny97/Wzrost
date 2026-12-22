@@ -4630,5 +4630,9 @@
   "Tak długa wyprawa rzadko kończy się tu powodzeniem. Wybierz krótszą albo zabierz mikstury leczenia.": "So long an exploration seldom ends well here. Choose a shorter one or take healing potions.",
   "Liczę, co przyniesie wyprawa…": "Counting what the exploration will bring…",
   "Nie udało się policzyć łupów.": "The loot could not be counted.",
-  "Pokaż całość": "Show all"
+  "Pokaż całość": "Show all",
+  "Widok eksploracji": "Exploration view",
+  "Podstawowy": "Basic",
+  "Alternatywny": "Alternative",
+  "Podstawowy mieści się na jednym ekranie. Alternatywny pokazuje wszystko od razu, jedno pod drugim.": "Basic fits on one screen. Alternative shows everything at once, one part under another."
 }

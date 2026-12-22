@@ -70,6 +70,7 @@ import { offerDuel } from './card-duel.js';
 import { musicOn, musicVolume, prefetchMusic, setMusicConfig, setMusicOn, setMusicPlace, setMusicVolume, setMusicWinterCheck, startMusic } from './music.js';
 import { resetCamera } from './camera.js';
 import { applyMotion } from './motion.js';
+import { compactOffered, EXPLORE_VIEWS, exploreView, setExploreView } from './explore-compact.js';
 import { setSnow } from './snowfall.js';
 import { ZOOM_MAX, ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
@@ -88,7 +89,7 @@ import { offerSaving } from './saving-offer.js';
 import { watchSmoothness } from './smoothness.js';
 import { smoothFacts, smoothLine } from './smoothness-words.js';
 import { socialRows } from './social.js';
-import { closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
+import { afterSheet, closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
 const views = {
   loading: $('#view-loading'),
@@ -902,6 +903,41 @@ function layoutRow() {
   );
 }
 
+// "Widok eksploracji" (explore-compact.js), for the character in play. The
+// Eksploracja and its report under the settings are drawn anew once these
+// close.
+function exploreViewRow() {
+  const names = { basic: t('Podstawowy'), alternative: t('Alternatywny') };
+  const shown = exploreView();
+  let waits = false;
+  const buttons = EXPLORE_VIEWS.map((choice) =>
+    h('button', {
+      type: 'button',
+      class: 'segmented-option',
+      text: names[choice],
+      onClick: () => {
+        setExploreView(choice);
+        show();
+        if (waits || ![mountCombat, mountReport].includes(current?.route.mount)) return;
+        waits = true;
+        const under = current;
+        afterSheet(() => {
+          if (current === under && exploreView() !== shown) route();
+        });
+      },
+    }),
+  );
+  const show = () => buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(EXPLORE_VIEWS[index] === exploreView())));
+  show();
+  return h(
+    'div',
+    { class: 'status-row status-row--hinted status-row--motion' },
+    h('dt', { id: 'explore-view-label', text: t('Widok eksploracji') }),
+    h('dd', {}, h('div', { class: 'segmented', role: 'group', 'aria-labelledby': 'explore-view-label', 'aria-describedby': 'explore-view-hint' }, buttons)),
+    h('dd', { class: 'status-hint', id: 'explore-view-hint', text: t('Podstawowy mieści się na jednym ekranie. Alternatywny pokazuje wszystko od razu, jedno pod drugim.') }),
+  );
+}
+
 function zoomRow() {
   const output = h('output', { class: 'zoom-value', 'aria-live': 'polite' });
   const step = (direction) => {
@@ -1236,6 +1272,7 @@ function openSettings() {
         h('dd', {}, motionSwitch('motion-label')),
         h('dd', { class: 'status-hint', id: 'motion-label-hint', text: t('Oszczędne wyłączają padający śnieg oraz iskry i ślady innych z Twojej drużyny na wyprawie.') }),
       ),
+      state.character && compactOffered() && exploreViewRow(),
       chatBubbleRow(),
       pushRow(),
       tradeRows(),

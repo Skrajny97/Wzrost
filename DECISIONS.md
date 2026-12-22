@@ -3689,6 +3689,14 @@ Autor (ze zrzutem pustego okienka): „Pole Łupów jest wadliwe i się nie wyś
 3. **Ogłoszenie na tablicy Gildii** ma do 5000 widocznych znaków (`rules.noticeMaxLength` w `data/chat.json`) i zachowuje linijki oraz odstępy: najwyżej 2 puste linijki i 8 odstępów z rzędu. Czat zostaje przy 500 znakach w jednej linijce.
 4. **Długie ogłoszenie** (ponad 600 znaków albo 12 linijek) pokazuje początek i „Pokaż całość”.
 
+## Widok eksploracji do wyboru (0.8.51, 22.12.2026)
+
+Gracz: „Można zrobić jakiś tryb alternatywny dla eksploracji? Poprzedni widok dużo bardziej do mnie przemawiał”. Autor: „pozwól przełączać widok eksploracji z nowego na stary nazwij je "podstawowy" i "alternatywny" w ustawieniach”.
+
+1. **Ustawienia, „Widok eksploracji”:** Podstawowy to ekrany z 0.8.46, a Alternatywny to długie ekrany sprzed tej wersji. Wybór dotyczy Eksploracji i raportu z niej, zostaje na urządzeniu jak „Animacje”, a ekran pod Ustawieniami rysuje się od nowa po ich zamknięciu.
+2. **Każdy zaczyna od podstawowego.** Oba układy mają te same znaki, na które pokazuje narrator, więc samouczki działają w obu.
+3. **Nowe części Eksploracji** trzeba od teraz dodawać do obu układów.
+
 ## Eksploracja na jednym ekranie (3096–3098, 0.8.46, 22.12.2026)
 
 Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, ale powinny być skondensowane jakimiś kafelkami/przyciskami i rozwijane dopiero po kliknięciu, bo tak jak teraz jest to wszystko się mieni w oczach” (22.12.2026). Z dwóch wariantów autor wybrał A dla miejsca (3096) i A dla wyprawy w toku (3097), a listę krain, krainę i raport przyjął w całości (3098). Wariant B (wszystko w obrazie, mapa walk zamiast idących) nie wszedł i nie ma go w kodzie.
