@@ -1,0 +1,220 @@
+# The iPhone app (ios/) built and played in Apple's simulator, without an
+# Apple account: its own tests, a new player's way through it against the
+# game running in the job, and a film of the app for the author. Nothing is
+# signed and nothing reaches the live game. The films and pictures are on the
+# run's page (Artifacts).
+#
+# The repository and these logs are public: accounts are made up in the job
+# for the job, and what the tests type is never printed (xcodebuild's own
+# log would show it, so it stays in the job).
+
+name: Aplikacja na iPhone’a
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  simulator:
+    name: Symulator, ${{ matrix.part }}, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The newest system for the build and the app's own tests. The way
+          # through the game and the film on the one before: with iOS 26 a
+          # free runner's 7 GB of memory run out and everything stands for
+          # minutes.
+          - { part: budowa, os: macos-26, ios: '26' }
+          - { part: droga, os: macos-15, ios: '18' }
+          - { part: film, os: macos-15, ios: '18' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Pliki strony w aplikacji
+        run: |
+          # The app gets an older version of the page than the server has, so
+          # its first start brings the newer one (checked at the end).
+          echo '// An older version.' >> src/client/app.js
+          APP_VERSION=starsza node tools/ios-bundle.mjs
+          git checkout src/client/app.js
+          node tools/client-manifest.mjs
+
+      - name: Symulator iPhone’a
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | grep iOS
+          # The newest plain iPhone of that iOS the runner has: with a notch
+          # (Dynamic Island) and a home bar.
+          read -r DEVICE NAME < <(xcrun simctl list devices available -j | IOS=${{ matrix.ios }} node -e '
+            const { devices } = JSON.parse(require("fs").readFileSync(0));
+            const found = Object.entries(devices).filter(([runtime]) => runtime.includes(`iOS-${process.env.IOS}-`)).flatMap(([runtime, list]) => list.map((one) => ({ ...one, os: runtime.split("iOS-")[1] })))
+              .filter((one) => /^iPhone \d+$/.test(one.name));
+            const number = (text) => text.split(/\D+/).filter(Boolean).reduce((sum, part) => sum * 100 + Number(part), 0);
+            const best = found.sort((a, b) => number(b.os.padEnd(4, "-0")) - number(a.os.padEnd(4, "-0")) || number(b.name) - number(a.name))[0];
+            console.log(best.udid, `${best.name} (iOS ${best.os.replace("-", ".")})`);')
+          echo "$NAME"
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+
+      - name: Budowanie
+        working-directory: ios
+        run: |
+          xcodebuild build-for-testing -project Insight.xcodeproj -scheme Insight -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=YES -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -E '(error|warning: unre)|BUILD' "$RUNNER_TEMP/build.log" | sort -u | head -n 60; exit 1; }
+          grep -E 'warning:' "$RUNNER_TEMP/build.log" | grep -v appintents | sort -u | head -n 20 || true
+
+      # Over https, as the live game: the session's cookie is Secure. The
+      # certificate is made here and trusted by this simulator alone.
+      - name: Gra na miejscu
+        id: game
+        run: |
+          cd "$RUNNER_TEMP"
+          printf '[req]\ndistinguished_name=name\nx509_extensions=ca\nprompt=no\n[name]\nCN=Insight simulator\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n' > ca.cnf
+          openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout ca.key -out ca.crt -config ca.cnf 2> /dev/null
+          openssl req -newkey rsa:2048 -nodes -keyout game.key -out game.csr -subj '/CN=127.0.0.1' 2> /dev/null
+          printf 'subjectAltName=IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' > game.ext
+          openssl x509 -req -in game.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 30 -extfile game.ext -out game.crt 2> /dev/null
+          # Only now: building and starting a phone at once take turns waiting
+          # for memory. What the build left behind goes first.
+          pkill -f XCBBuildService || true
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" > /dev/null
+          xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          # A Polish phone, from its next start.
+          xcrun simctl spawn "$DEVICE" defaults write -g AppleLanguages -array pl-PL
+          xcrun simctl spawn "$DEVICE" defaults write -g AppleLocale pl_PL
+          xcrun simctl spawn "$DEVICE" defaults write -g AppleKeyboards -array 'pl_PL@sw=QWERTY-Polish;hw=Automatic' 'emoji@sw=Emoji'
+          xcrun simctl shutdown "$DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" > /dev/null
+          # How the machine and the game are while the tests run.
+          mkdir -p "$RUNNER_TEMP/film"
+          (while true; do
+            answer=$(curl -s -o /dev/null -w '%{http_code} po %{time_total} s' --max-time 60 --cacert "$RUNNER_TEMP/ca.crt" https://127.0.0.1:8788/api/health || true)
+            echo "$(date +%T) gra $answer, obciążenie $(sysctl -n vm.loadavg), wymiana $(sysctl -n vm.swapusage | cut -d' ' -f 7), $(ps -Aceo %cpu=,rss=,comm= | sort -rn | head -n 4 | awk '{printf "%s %d%% %d MB; ", $3, $1, $2 / 1024}') największe: $(ps -Aceo rss=,%cpu=,comm= | sort -rn | head -n 5 | awk '{printf "%s %d MB; ", $3, $1 / 1024}') $(memory_pressure | tail -n 1)" || true
+            sleep 5
+          done > "$RUNNER_TEMP/film/maszyna.txt" 2>&1 &)
+          xcrun simctl keychain "$DEVICE" add-root-cert ca.crt
+          cd "$GITHUB_WORKSPACE"
+          node ios/ci/host.mjs "$DEVICE" "$RUNNER_TEMP/film" "$RUNNER_TEMP/game.key" "$RUNNER_TEMP/game.crt" > "$RUNNER_TEMP/host.log" 2>&1 &
+          for i in $(seq 1 90); do curl -sf --max-time 5 --cacert "$RUNNER_TEMP/ca.crt" -o /dev/null https://127.0.0.1:8788/api/health && break; sleep 1; done
+          curl -sf --max-time 10 --cacert "$RUNNER_TEMP/ca.crt" https://127.0.0.1:8788/api/health || { tail -n 30 "$RUNNER_TEMP/host.log"; exit 1; }
+
+      # What a test prints of what it types stays in the log's file.
+      - name: Skrypt testów
+        run: |
+          cat > "$RUNNER_TEMP/tests.sh" <<'END'
+          only=$1
+          log="$RUNNER_TEMP/tests-${only//\//-}.log"
+          result=0
+          xcodebuild test-without-building -project ios/Insight.xcodeproj -scheme Insight -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:"$only" > "$log" 2>&1 || result=$?
+          mkdir -p "$RUNNER_TEMP/film"
+          grep -E '^ *t = ' "$log" | grep -viE 'typ(e|ing)' > "$RUNNER_TEMP/film/${only//\//-}-kroki.txt" || true
+          grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
+          exit $result
+          END
+
+      - name: Testy aplikacji
+        if: matrix.part == 'budowa'
+        run: bash "$RUNNER_TEMP/tests.sh" InsightTests
+
+      - name: Droga nowego gracza
+        timeout-minutes: 15
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'droga' }}
+        run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/JourneyTests
+
+      - name: Film dla autora
+        timeout-minutes: 15
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
+        run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/FilmTests
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
+        with:
+          name: film
+          path: ${{ runner.temp }}/film
+          retention-days: 14
+
+      - name: Liczby
+        timeout-minutes: 15
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
+        run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/MeasureTests
+
+      - name: Zapis aplikacji i błędy
+        if: ${{ !cancelled() && steps.game.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/film"
+          data=$(xcrun simctl get_app_container "$DEVICE" com.insightrpg.app data) && cp "$data/Documents/probe.jsonl" "$RUNNER_TEMP/film/" || true
+          grep '^»' "$RUNNER_TEMP/host.log" || true
+          ls ~/Library/Logs/DiagnosticReports 2> /dev/null | grep -i insight || true
+          cat "$RUNNER_TEMP/film/measures.jsonl" 2> /dev/null || true
+          grep -E '"(mark|failed)"' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 60 || true
+          echo "Pobrane z serwera, bo aplikacja ich nie niesie: $(grep -c fetched "$RUNNER_TEMP/film/probe.jsonl")"
+          # The app, built with an older version of the page, runs the server's
+          # (its own tests run without the game).
+          [ '${{ matrix.part }}' = budowa ] || grep '"page ' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 1 | tee /dev/stderr | grep -q 'page dev'
+
+      # As the App Store gets it, only unsigned: how big the app is.
+      - name: Wielkość aplikacji
+        if: ${{ !cancelled() && matrix.part == 'budowa' }}
+        working-directory: ios
+        run: |
+          xcodebuild build -project Insight.xcodeproj -scheme Insight -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/release" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/release.log" 2>&1 \
+            || { grep -E 'error|BUILD' "$RUNNER_TEMP/release.log" | sort -u | head -n 40; exit 1; }
+          app="$RUNNER_TEMP/release/Build/Products/Release-iphoneos/Insight.app"
+          du -sh "$app" "$app"/* | sort -h | tail -n 6
+          cd "$app/.." && zip -qr "$RUNNER_TEMP/app.zip" Insight.app && du -h "$RUNNER_TEMP/app.zip"
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: zapis-${{ matrix.part }}
+          path: |
+            ${{ runner.temp }}/film
+            !${{ runner.temp }}/film/*.mp4
+          retention-days: 14
+
+  # The film as a phone plays it, and a sheet of its frames to look through.
+  film:
+    name: Film na telefon
+    needs: simulator
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: film
+          path: film
+      - run: |
+          command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg > /dev/null; }
+          ffmpeg -v error -y -i film/insight.mp4 -vf 'fps=30,scale=804:-2:flags=lanczos' -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart insight-telefon.mp4
+          ffmpeg -v error -y -i insight-telefon.mp4 -vf "fps=1,scale=160:-1,drawtext=text='%{eif\:t\:d}':fontsize=24:fontcolor=yellow:box=1:boxcolor=black:x=4:y=4,tile=16x16" klatki-%d.jpg
+          ls -la
+      - uses: actions/upload-artifact@v6
+        with:
+          name: film-telefon
+          path: |
+            insight-telefon.mp4
+            klatki-*.jpg
+          retention-days: 14

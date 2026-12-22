@@ -47412,6 +47412,8 @@ button.siege-tag {
   .mk-bag {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
 /* The iPhone app (native-app.js): the page lies under the notch too, so
    whatever scrolls there passes behind a strip as dark as the top bar. At
    its top the page's own background goes up to the edge. */
