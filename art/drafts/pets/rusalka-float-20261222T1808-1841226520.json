@@ -1,0 +1,14 @@
+{
+  "id": "rusalka-float",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small Rusalka, the graceful water spirit of Slavic lakes and rivers, a loyal magical companion: a tiny grown woman with adult proportions and a calm adult face, very long flowing sea green hair like water weed streaming behind her, a wreath of white water lilies on her head, a long modest high-necked dress with long sleeves made of pale blue green water and mist that covers her whole body, its hem dissolving into shining water drops, floating in the air, seen from the side in profile facing right, one hand stretched forward, gentle and mysterious, the spirit alone, no ground, no water below, no background, the whole figure inside the image, isolated on a plain background, forest fantasy",
+  "style": "art/references/pets/mossling-hop-48.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02363488128704495
+  },
+  "images": 1
+}
