@@ -1,0 +1,27 @@
+{
+  "id": "skin-newyear-male-c",
+  "tool": "pixellab generate-image-v2",
+  "description": "a young man with a golden half-mask over his eyes, the nose, mouth and chin bare, short dark hair showing only a little under a tall midnight blue velvet hat with a thick silver fur brim, a golden star brooch and a long silver feather sweeping back, in a long midnight blue velvet coat down below the knees, plain dark velvet with a thin gold edge down the front and round the hem and only a few small silver stars low on the skirt, a high silver-edged collar, a broad golden sash whose end hangs at the hip, a long midnight blue cloak hanging close behind him from the shoulders to the calves, calm and heavy, in one simple shape with a single pointed lower corner, not blown by the wind and not spread wide, only a narrow strip of its dark grey lining showing, with a thin silver front edge, a thin golden hem and a few golden sparks low by the hem, plain dark boots, no sparkler, no wand and nothing in the hands, seen exactly from the side in a strict profile, facing and walking to the right, the nose pointing right and only one eye hole of the mask showing, the chest, belly and hips turned fully to the right and not towards the viewer, only the near arm showing, hanging relaxed beside the body with an empty open hand, the far arm hidden behind the body, the back and shoulders straight and upright, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the hat to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/skin-winter-cleric-male.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/newyear-male.png",
+      "usage": "the character's look in detail: the golden half-mask, the fur-brimmed hat with the feather, the midnight blue velvet with gold and silver embroidery, the golden sash, the cloak and the colours; the hands empty, without the burning sparkler"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    },
+    {
+      "path": "art/references/walks/start/skin-newyear-female.png",
+      "usage": "only how the cloak hangs behind the figure and how the hat and the feather look from the side; not the woman, not her braid and not her step"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08080702092912462
+  },
+  "images": 4
+}
