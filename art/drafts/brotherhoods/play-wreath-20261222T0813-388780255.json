@@ -1,0 +1,14 @@
+{
+  "id": "play-wreath",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game object, crisp dark outlines: one large perfectly round wreath ring seen straight from the front, woven from thin brown willow twigs with small fresh green rue leaves all around, an even ring of the same thickness everywhere, thin like a hoop, the big round middle completely empty, no flowers, no ribbon, no berries, the wreath alone filling the picture, no background, no letters",
+  "style": "src/client/art/cosmetics/frame-forest.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11613826860321894
+  },
+  "images": 4
+}
