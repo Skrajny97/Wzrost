@@ -1,0 +1,14 @@
+{
+  "id": "gate-nemesis-chest-crack",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the same shut dark treasure chest about to burst: eerie violet light breaks out through the gap under its lid, through the thin cracks between its charred black planks and out of the eye sockets and the nose of its horned skull, bright white-violet lines in the gaps, the planks beside them lit deep violet, the planks themselves still black wood in the same places",
+  "style": "src/client/art/items/estoc.png",
+  "input": "art/inputs/gate-chest/nemesis-closed.png",
+  "mask": "art/inputs/gate-chest/nemesis-crack-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08038896062639024
+  },
+  "images": 1
+}

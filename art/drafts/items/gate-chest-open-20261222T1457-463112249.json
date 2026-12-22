@@ -1,0 +1,14 @@
+{
+  "id": "gate-chest-open",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the lid of this old treasure chest thrown wide open, seen straight from the front: the raised rounded lid stands upright behind the chest, as wide as the chest, showing its hollow inner side of dark oak planks between the two broad blue-grey iron bands that run over its edge, and a big heap of shining gold coins with a few gems is piled over the chest's rim in front of it, lit warm gold from inside, the same dark outline, shading, colours and pixel size as the chest below, nothing else, no background",
+  "style": "src/client/art/items/estoc.png",
+  "input": "art/inputs/gate-chest/open.png",
+  "mask": "art/inputs/gate-chest/open-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801619471444024
+  },
+  "images": 1
+}

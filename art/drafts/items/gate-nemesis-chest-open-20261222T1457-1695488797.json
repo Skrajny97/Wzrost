@@ -1,0 +1,14 @@
+{
+  "id": "gate-nemesis-chest-open",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the lid of this great dark treasure chest thrown wide open, seen straight from the front: the raised rounded lid stands upright behind the chest, as wide as the chest, showing its hollow inner side of charred black planks between blackened iron bands, short iron spikes along its upper edge, lit from inside by an eerie violet glow, and a big heap of old gold coins and dark gems is piled over the chest's rim behind the horned skull, the same dark outline, shading, colours and pixel size as the chest below, nothing else, no background",
+  "style": "src/client/art/items/estoc.png",
+  "input": "art/inputs/gate-chest/nemesis-open.png",
+  "mask": "art/inputs/gate-chest/nemesis-open-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08012101398573981
+  },
+  "images": 1
+}
