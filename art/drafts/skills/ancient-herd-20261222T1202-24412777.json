@@ -1,0 +1,14 @@
+{
+  "id": "ancient-herd",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a huge dark brown European bison charging to the right in side view with lowered horns, a big brown bear running right beside it, dust and a few green leaves behind them, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/bison-call.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023808028823428685
+  },
+  "images": 1
+}

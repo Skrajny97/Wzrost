@@ -1,0 +1,14 @@
+{
+  "id": "ice-armor",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a knight breastplate with shoulder guards made entirely of blue ice, white frost on it and sharp icicles growing from its shoulders and lower edge, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/ice-lance.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023326527780320908
+  },
+  "images": 1
+}

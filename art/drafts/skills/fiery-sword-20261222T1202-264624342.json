@@ -1,0 +1,14 @@
+{
+  "id": "fiery-sword",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one great golden sword held diagonally with its point up, its whole blade burning with big bright orange and yellow flames, a white-hot edge, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/fireball.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023164325395584107
+  },
+  "images": 1
+}

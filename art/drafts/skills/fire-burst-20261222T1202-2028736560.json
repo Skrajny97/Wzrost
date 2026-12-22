@@ -1,0 +1,14 @@
+{
+  "id": "fire-burst",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a round fiery explosion bursting outward in all directions, white-yellow core, orange and red flames and flying embers, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/fireball.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02314082823583815
+  },
+  "images": 1
+}

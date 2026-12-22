@@ -1,0 +1,14 @@
+{
+  "id": "ice-star",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one big star made of solid blue ice crystal with six long razor-sharp points, frosty white shine, small ice splinters around it, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/ice-lance.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023256982820722794
+  },
+  "images": 1
+}

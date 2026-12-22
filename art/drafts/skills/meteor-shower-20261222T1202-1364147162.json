@@ -1,0 +1,14 @@
+{
+  "id": "meteor-shower",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "three big burning rocks falling down diagonally side by side, dark cracked stone glowing with lava, long orange fire trails behind them, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/fireball.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02320217858250936
+  },
+  "images": 1
+}

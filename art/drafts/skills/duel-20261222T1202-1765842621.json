@@ -1,0 +1,14 @@
+{
+  "id": "duel",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two warrior helmets facing each other in side profile, a golden gladiator helmet with a red crest on the left and a dark horned iron helmet on the right, a bright spark between them, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/riposte.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02319372518263923
+  },
+  "images": 1
+}

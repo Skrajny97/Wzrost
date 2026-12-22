@@ -1,0 +1,14 @@
+{
+  "id": "raise-dead",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a skeleton warrior climbing out of the cracked ground, old greenish bones with rags of moss, raising a rusty sword dripping with bright green poison, green glow from the ground, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/monsters/skeleton.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02337344266933865
+  },
+  "images": 1
+}

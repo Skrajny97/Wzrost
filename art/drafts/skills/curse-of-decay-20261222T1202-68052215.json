@@ -1,0 +1,14 @@
+{
+  "id": "curse-of-decay",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a rusted knight helmet crumbling and rotting away, eaten through with holes, glowing green rot and toxic green fumes coming out of it, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/death-touch.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023218681652704874
+  },
+  "images": 1
+}

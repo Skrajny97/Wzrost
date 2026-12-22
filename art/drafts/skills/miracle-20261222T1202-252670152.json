@@ -1,0 +1,14 @@
+{
+  "id": "miracle",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a fallen knight rising from his knees in a bright column of golden light coming from above, his arms spread, a golden halo over his head, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/blessing.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023333595301734077
+  },
+  "images": 1
+}

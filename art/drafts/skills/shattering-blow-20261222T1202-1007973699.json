@@ -1,0 +1,14 @@
+{
+  "id": "shattering-blow",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a heavy double-bladed battle axe cleaving deep into a cracked steel knight helmet, orange cracks of light and steel shards flying off, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/crushing-blow.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02320557299232483
+  },
+  "images": 1
+}

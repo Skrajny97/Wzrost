@@ -1,0 +1,14 @@
+{
+  "id": "elemental-ray",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one straight thick magic beam shooting diagonally up to the right, made of three clear parallel stripes, red fire, light blue ice and yellow lightning, ending in a bright white flash, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/piercing-shot.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023264599069383413
+  },
+  "images": 1
+}

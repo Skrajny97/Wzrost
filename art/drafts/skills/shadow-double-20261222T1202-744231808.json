@@ -1,0 +1,14 @@
+{
+  "id": "shadow-double",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a hooded rogue holding a dagger and right behind him his own black-violet shadow copy in the very same pose with glowing violet eyes, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/backstab.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02314790570195516
+  },
+  "images": 1
+}

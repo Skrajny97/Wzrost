@@ -1,0 +1,14 @@
+{
+  "id": "target-lock",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a glowing cyan crosshair reticle locked on the dark head of a snarling horned beast with red eyes in its centre, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/riposte.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023262941279305355
+  },
+  "images": 1
+}

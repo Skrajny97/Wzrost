@@ -1,0 +1,14 @@
+{
+  "id": "vanish",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a hooded assassin dissolving into dark violet smoke, the upper half still visible with two glowing white eyes, the lower half already gone into swirling smoke, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/backstab.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02318489218648275
+  },
+  "images": 1
+}

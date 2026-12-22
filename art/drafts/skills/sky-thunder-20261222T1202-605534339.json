@@ -1,0 +1,14 @@
+{
+  "id": "sky-thunder",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one huge blue-white lightning bolt crashing straight down from above between four falling arrows, a bright electric burst where it strikes the ground, no cloud, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/storm-cloud.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02315352932548523
+  },
+  "images": 1
+}

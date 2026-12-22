@@ -1,0 +1,14 @@
+{
+  "id": "ambush-shot",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a big round leafy green bush with two glowing yellow eyes in its dark middle and a drawn wooden bow with an arrow sticking out of the leaves, aimed to the right, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/pinning-shot.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023946171081754897
+  },
+  "images": 1
+}

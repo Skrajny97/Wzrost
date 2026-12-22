@@ -1,0 +1,14 @@
+{
+  "id": "thunder-orb",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a floating round glass-like orb filled with dark violet storm clouds with a bright yellow lightning bolt inside it, small yellow sparks jumping off its rim, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/riposte.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023160059371948243
+  },
+  "images": 1
+}

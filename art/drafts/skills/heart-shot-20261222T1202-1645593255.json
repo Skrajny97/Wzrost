@@ -1,0 +1,14 @@
+{
+  "id": "heart-shot",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a big red heart pierced right through by one long arrow with a glowing cyan tip, a few drops of blood, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/piercing-shot.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023224695388370093
+  },
+  "images": 1
+}

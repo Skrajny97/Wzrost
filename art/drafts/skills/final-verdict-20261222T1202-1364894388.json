@@ -1,0 +1,14 @@
+{
+  "id": "final-verdict",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a huge white and gold war hammer with two small golden wings on its head crashing down, wreathed in white and golden holy fire, bright rays around the impact, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/judgement.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023229292667600845
+  },
+  "images": 1
+}

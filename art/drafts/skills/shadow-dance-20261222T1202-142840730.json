@@ -1,0 +1,14 @@
+{
+  "id": "shadow-dance",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a hooded rogue with a silver dagger leaping aside in a quick dodge, two fading violet copies of him trailing behind, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/backstab.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023179035299513075
+  },
+  "images": 1
+}

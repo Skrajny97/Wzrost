@@ -1,0 +1,14 @@
+{
+  "id": "elemental-harmony",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "three glowing orbs placed in a triangle, a red fire orb, a light blue ice orb and a yellow lightning orb, joined into one circle by a thin bright ring of light, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/riposte.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023224071752124365
+  },
+  "images": 1
+}

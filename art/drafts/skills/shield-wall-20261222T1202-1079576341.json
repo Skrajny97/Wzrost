@@ -1,0 +1,14 @@
+{
+  "id": "shield-wall",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "three big round-topped steel shields standing side by side and overlapping in one row, three spear points sticking up above them, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/riposte.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02325392744954427
+  },
+  "images": 1
+}

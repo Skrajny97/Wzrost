@@ -1,0 +1,14 @@
+{
+  "id": "harpoon",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a heavy iron harpoon with a big barbed head flying diagonally, a thick coiled rope tied to the end of its shaft, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/barbed-arrow.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023242403885947335
+  },
+  "images": 1
+}

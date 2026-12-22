@@ -1,0 +1,14 @@
+{
+  "id": "great-renewal",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two cupped hands holding a big white blooming flower with a glowing golden centre and green leaves, a soft green healing glow around it, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/renewal.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023149885697258843
+  },
+  "images": 1
+}

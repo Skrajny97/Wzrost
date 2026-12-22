@@ -1,0 +1,14 @@
+{
+  "id": "ent-summon",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an ent, a walking tree creature with a grey-brown bark body, a wise bark face with a long green moss beard, a small crown of green leaves on its head, long branch arms raised with wooden fingers and root feet, a faint green glow around it, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/summons/ent-summon.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023298445038689507
+  },
+  "images": 1
+}

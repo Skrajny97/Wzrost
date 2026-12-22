@@ -1,0 +1,14 @@
+{
+  "id": "millstone",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a short gladiator sword spinning in a full circle, its silver motion trail drawn as a wide clean ring like a windmill, small broken armour plates flying outward, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/power-strike.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023303657921049332
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "wolf-call",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the head and shoulders of a snarling grey wolf with yellow eyes and bared white fangs, facing right, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/monsters/wolf.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02319232158915202
+  },
+  "images": 1
+}
