@@ -1,0 +1,14 @@
+{
+  "id": "bg-grove",
+  "tool": "pixellab generate-image-v2",
+  "description": "an ancient sacred grove of the old Slavs at night: a half circle of tall weathered wooden idols with stern bearded carved faces and low round hats standing among huge dark old oaks, small ritual fires burning at their feet and lighting the carved faces with warm orange light, a low pale mist drifting over the moss and ferns, red and white ribbons tied to the lowest oak branches, a deep blue night sky with a few stars between the crowns, a calm dark open place in the lower middle, mysterious and ancient, no people, no letters, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-camp.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
