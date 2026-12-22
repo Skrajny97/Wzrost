@@ -3250,6 +3250,7 @@
   "Zakup Punktów Systemu nie jest jeszcze dostępny.": "Buying System Points is not available yet.",
   "Wróć do Sklepu Systemu": "Back to the System Shop",
   "Czekamy na potwierdzenie płatności": "Waiting for the payment to be confirmed",
+  "{points}. Pojawią się tu same, zwykle w kilka sekund po zapłacie.": "{points}. They will appear here by themselves, usually a few seconds after you pay.",
   "{points} za {price}. Punkty pojawią się tu same, zwykle w kilka sekund po zapłacie.": "{points} for {price}. The points will appear here by themselves, usually a few seconds after you pay.",
   "Wybierz pakiet": "Choose a pack",
   "Punktów Systemu": "System Points",
