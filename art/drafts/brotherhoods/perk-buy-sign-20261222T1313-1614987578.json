@@ -1,0 +1,14 @@
+{
+  "id": "perk-buy-sign",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a woven empty basket with one big gold coin above it, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02315472134314643
+  },
+  "images": 1
+}

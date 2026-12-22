@@ -1,0 +1,14 @@
+{
+  "id": "perk-fourth-order",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small wooden notice board with four parchment notes pinned on it, two above and two below, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023172353317896528
+  },
+  "images": 1
+}

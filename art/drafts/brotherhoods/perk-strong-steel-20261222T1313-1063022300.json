@@ -1,0 +1,14 @@
+{
+  "id": "perk-strong-steel",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an unbroken steel sword standing upright before a round iron shield, a golden gleam on its blade, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02324314828067356
+  },
+  "images": 1
+}

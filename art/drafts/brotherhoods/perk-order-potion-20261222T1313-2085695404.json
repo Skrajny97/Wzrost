@@ -1,0 +1,14 @@
+{
+  "id": "perk-order-potion",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a round glass bottle with a red healing potion, a small parchment note tied to its neck with a string, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02316274044079251
+  },
+  "images": 1
+}

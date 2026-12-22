@@ -1,0 +1,14 @@
+{
+  "id": "perk-second-trail",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two big animal paw prints side by side, a large amber wolf paw print with claws and a smaller silver-blue lynx paw print, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02374977321985033
+  },
+  "images": 1
+}
