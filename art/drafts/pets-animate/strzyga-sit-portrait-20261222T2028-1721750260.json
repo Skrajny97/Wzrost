@@ -1,0 +1,15 @@
+{
+  "id": "strzyga-sit-portrait",
+  "payload": {
+    "first_frame": "art/references/pets/portrait/strzyga-sit.png",
+    "action": "crouching still in place, seen from the side and facing right, breathing slowly, the shoulders and the mane rising and falling a little, one claw tapping gently, the two yellow eyes, the teeth and the face the same in every frame, the blue grey body solid in every frame, a calm seamless idle loop",
+    "frame_count": 8,
+    "seed": 1721750260,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.014275285787052578
+  },
+  "frames": 9
+}
