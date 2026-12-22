@@ -323,6 +323,11 @@
               "winter"
             ]
           },
+          "since": {
+            "description": "Dzień, od którego przedmiot jest w sklepie, czasu polskiego. Niczego nie ogranicza: mówi tylko, od kiedy gracze mogą go kupić, żeby nowość nie liczyła się jako rzecz, której nikt nie kupuje. Bez niego przedmiot jest w sklepie od dawna.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "sale": {
             "description": "Przedmiot w sprzedaży tylko od dnia from (bez niego: od razu) do końca dnia until, czasu polskiego. Do tego dnia stoi też w zakładce Limitowane (src/engine/limited-goods.js), a potem widać go tylko u postaci, która go kupiła. Nie dla przedmiotów z event albo season, które mają swoje dni.",
             "type": "object",

@@ -94,7 +94,7 @@ describe('the Sklep Systemu in the engine', () => {
         // as dear as the other new familiars.
         ['cat', 'pet', 'Chowaniec: Kot', 1000],
         ['dog', 'pet', 'Chowaniec: Pies', 1000],
-        // Three creatures of the old tales ( the author: „Chowaniec też jakiś stwór”).
+        // Three creatures of the old tales (the author: „Chowaniec też jakiś stwór”).
         ['domowik', 'pet', 'Chowaniec: Domowik', 1000],
         ['rusalka', 'pet', 'Chowaniec: Rusałka', 1000],
         ['strzyga', 'pet', 'Chowaniec: Strzyga', 1000],
@@ -130,6 +130,12 @@ describe('the Sklep Systemu in the engine', () => {
         ['camp-style-future', 'campStyle', 'Obóz przyszłości', 2000],
       ],
     );
+    // The Slavic collection came all on one day, and its goods tell which: a
+    // thing new in the shop is not one that nobody buys.
+    const collection = ['frame-chram', 'bg-grove', 'aura-fern', 'trail-fern', 'domowik', 'rusalka', 'strzyga', 'svarog', 'devana', 'veles', 'dazhbog', 'marzanna'];
+    const days = new Set(collection.map((id) => content.cosmetics.find((one) => one.id === id).since));
+    assert.equal(days.size, 1);
+    assert.match([...days][0], /^\d{4}-\d{2}-\d{2}$/);
     // A name in its frame's colour: gold brighter than the names' own gold.
     assert.deepEqual(
       content.cosmetics.filter((one) => one.kind === 'frame' && !one.event).map((one) => one.nameColor),
