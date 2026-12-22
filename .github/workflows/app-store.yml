@@ -1,0 +1,52 @@
+# The game's place in Apple's developer account (tools/app-store.mjs), with
+# the author's App Store Connect key. A push of these two files to the working
+# branch runs the task named below: "check" looks and changes nothing,
+# "identifier" also registers com.insightrpg.app and turns on what the app
+# needs; running it again changes nothing more. The repository and its logs
+# are public: the script prints only its own words.
+name: App Store Connect
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/app-store.mjs, .github/workflows/app-store.yml]
+  workflow_dispatch:
+    inputs:
+      task:
+        description: check tylko patrzy, identifier zapisuje identyfikator gry
+        type: choice
+        options: [check, identifier]
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store
+  cancel-in-progress: false
+
+jobs:
+  app-store:
+    # Only from the working branch, and never in a copy of the repository.
+    if: github.ref == 'refs/heads/ccr-4b1a11f5-e89xyi' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      # No `npm ci`: the script needs only Node, so no other code runs beside
+      # the keys, and only this step has them.
+      - name: Pytanie do Apple
+        env:
+          # What a push runs.
+          TASK: ${{ inputs.task || 'check' }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_KEY_P8: ${{ secrets.APPLE_IAP_KEY_P8 }}
+        run: node tools/app-store.mjs "$TASK"
