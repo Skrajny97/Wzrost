@@ -39,10 +39,12 @@ WINGS = {
 # The beat: the arm's angle in degrees (90 up, 0 level, below 0 down), the
 # hand's, and how far the wing is folded (1 = spread).
 BEAT = [
-    # up from the glide, the top, down hard, the bottom, folding up again,
-    # and out into the glide
-    (64, 58, 1.0), (78, 70, 1.0), (66, 80, 1.0), (28, 58, 1.0), (-12, 24, 1.0), (-42, -14, 1.0),
-    (-50, -52, 1.0), (-28, -62, 0.86), (8, -34, 0.78), (40, 8, 0.82), (58, 40, 0.92), (58, 56, 1.0),
+    # the glide
+    (58, 56, 1.0),
+    # up from it, the top, down hard to the bottom
+    (64, 60, 1.0), (74, 66, 1.0), (80, 76, 1.0), (70, 80, 1.0), (42, 66, 1.0), (4, 40, 1.0), (-30, 2, 1.0), (-50, -36, 1.0),
+    # up again, folded, and out into the glide
+    (-42, -60, 0.93), (-14, -58, 0.85), (20, -24, 0.83), (46, 40, 0.92),
 ]
 
 
