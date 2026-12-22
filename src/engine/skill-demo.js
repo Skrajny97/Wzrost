@@ -110,7 +110,7 @@ export function skillDemo(skillId, content) {
   const equipped = bases.map((/** @type {string} */ baseId) => generateItem(/** @type {any} */ ({ baseId, level: level - 4 }), gear, content));
   // A wound skill wakes below its mark, so the character starts just above
   // it; a heal starts below it (a song with no mark, Chór, wounded too, and a
-  // stance that waits for its user's HP below a mark, Ostatni szał), a
+  // stance that waits for its user's HP below a mark, Szał bestii), a
   // miracle near fainting.
   const below = WOUND_KINDS.has(skill.kind)
     ? skill.params.below + 0.1

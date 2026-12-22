@@ -2665,9 +2665,9 @@
     {
       "id": "last-frenzy",
       "evolution": "unstoppable",
-      "name": "Ostatni szał",
+      "name": "Szał bestii",
       "style": "wzmocnienie",
-      "description": "Gdy krew leje się już strumieniem, Niepowstrzymany dopiero zaczyna. Ten szał może być ostatni, ale nikt nie wyjdzie z niego cało.",
+      "description": "Gdy krew zaczyna się lać, w Niepowstrzymanym budzi się bestia. Ryczy, a kto stanie jej na drodze, nie wyjdzie z tego cało.",
       "effect": "Gdy HP postaci spadnie poniżej {below%}, wpada w szał na {turns|swój ruch|swoje ruchy|swoich ruchów}: zadaje o {damage%} więcej obrażeń i leczy się o {lifesteal%} zadanych obrażeń.",
       "brief": "Gdy robi się groźnie, wpada w szał na kilka ruchów: mocniej bije i leczy się z ciosów.",
       "kind": "stance",

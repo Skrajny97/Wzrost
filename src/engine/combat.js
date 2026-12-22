@@ -2828,7 +2828,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     for (const skill of actor.skills) {
       if (!STANCE_KINDS.has(skill.kind) || actor.moves < skill.ready || fadedAway(skill) || actor.stances.some((/** @type {Stance} */ stance) => stance.skill === skill)) continue;
       const p = skill.params;
-      // Psalm waits for someone of the party below its mark; Ostatni szał
+      // Psalm waits for someone of the party below its mark; Szał bestii
       // for its user's own HP below it. A regeneration with nothing else
       // (Psalm, Aura życia) waits for someone of the party missing at least
       // what it gives in all its moves (#414: no healing lost past full HP;

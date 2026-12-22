@@ -131,7 +131,7 @@ describe('the fifth evolution in the engine', () => {
     ]);
     // The skills' names (1235.1–1235.15), the grown one first.
     assert.deepEqual(fifths.map((form) => form.skills.map((id) => content.skillsById[id].name)), [
-      ['Spustoszenie', 'Ostatni szał'], ['Huragan bogów', 'Triumf'], ['Gniew ziemi', 'Ostoja'], ['Kometa', 'Gwiazdozbiór'],
+      ['Spustoszenie', 'Szał bestii'], ['Huragan bogów', 'Triumf'], ['Gniew ziemi', 'Ostoja'], ['Kometa', 'Gwiazdozbiór'],
       ['Strzały Peruna', 'Oko burzy'], ['Biała wataha', 'Zew tura'], ['Początek świata', 'Narodziny słońca'], ['Wielki mróz', 'Płaszcz zimy'],
       ['Odwieczny gaj', 'Odwieczne stado'], ['Sześć skrzydeł', 'Tchnienie życia'], ['Ognisty miecz', 'Zastęp niebios'], ['Przeznaczenie', 'Księga losu'],
       ['Ostatnie żniwo', 'Lament dusz'], ['Wieczny legion', 'Pomór'], ['Tysiąc cieni', 'Noc bez gwiazd'],
@@ -185,7 +185,7 @@ describe('the fifth evolution in the engine', () => {
     const view = skillsView(taken, content);
     assert.deepEqual(view.pools[0].options.map((skill) => [skill.name, skill.state, skill.maxLevel]), [
       ['Spustoszenie', 'main', 245],
-      ['Ostatni szał', 'second', 245],
+      ['Szał bestii', 'second', 245],
     ]);
     assert.equal(view.lastPointLevel, 499);
     assert.deepEqual(view.evolution, { level: 500, need: 'skill_points' });
@@ -293,7 +293,7 @@ describe('the fifth forms in fights', () => {
   const line = () => [sturdy('boar', 'e0'), sturdy('crow', 'e1'), sturdy('wolf', 'e2')];
   const texts = (result) => result.events.map((event) => event.text ?? '');
 
-  test('Gniew wulkanu: a fatal blow leaves the Niepowstrzymany standing, and for three moves nothing fells or stops it; it heals from its blows at any HP; Ostatni szał wakes below half its HP', () => {
+  test('Gniew wulkanu: a fatal blow leaves the Niepowstrzymany standing, and for three moves nothing fells or stops it; it heals from its blows at any HP; Szał bestii wakes below 70% of its HP', () => {
     const brute = foe('wolf', 'e0', { damageScale: foe('wolf', 'e0').damageScale * 6, weapon: { ...foe('wolf', 'e0').weapon, stun: { chance: 1, label: 'ogłuszony' } }, hp: 900000, maxHp: 900000 });
     const result = fight('wulkan', [form('unstoppable', { only: [], hpShare: 0.05 })], [brute]);
     const stand = result.events.findIndex((event) => /Śmierć musi poczekać/.test(event.text ?? ''));

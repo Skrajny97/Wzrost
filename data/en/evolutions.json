@@ -1884,9 +1884,9 @@
       "brief": "Burns every enemy, partly through armour; the less HP it has, the harder it hits."
     },
     "last-frenzy": {
-      "name": "Last Frenzy",
+      "name": "Beast Frenzy",
       "style": "empowerment",
-      "description": "When the blood already flows in streams, the Unstoppable is only getting started. This frenzy may be the last, but no one comes out of it unscathed.",
+      "description": "When blood starts to flow, the beast wakes in the Unstoppable. It roars, and whoever stands in its way does not come out unscathed.",
       "effect": "When the character’s HP falls below {below%}, they fly into a frenzy for {turns|turn|turns|turns}: they deal {damage%} more damage and heal by {lifesteal%} of the damage dealt.",
       "brief": "In danger, it rages for a few moves, hitting harder and healing from its blows."
     },

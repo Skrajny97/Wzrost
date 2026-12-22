@@ -3627,6 +3627,11 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Szał bestii zamiast Ostatniego szału (3207, 22.12.2026)
+
+Autor przyjął liczby Niepowstrzymanego i dodał, że nazwa „Ostatni szał” nie pasuje już do umiejętności, która rusza poniżej 70% HP. Nazywa się teraz „Szał bestii” („Beast Frenzy”), jak ryk rogatej bestii w jej animacji, a opis nie mówi o ostatnim zrywie. Identyfikator `last-frenzy`, animacja i dźwięk zostają.
+
+
 ## Przegląd wszystkich form: cztery przyjęte odpowiedzi (22.12.2026)
 
 Autor po pytaniach 3115–3122 ze strony ocen. Przyjęte: 3115 A, 3116 A, 3117 A i 3119 A. Reszta poszła do poprawki z zasadą na przyszłość: „Nie robi się osobnych mechanik w balansu tylko działa na formach ewolucji konkretnych” i „Możesz działać na tym jak statystyki wpływają na daną postać lub formę a nie jakieś takie wymysły”. Balans form zmienia więc tylko liczby umiejętności i cech, które forma już ma, i to, ile daje jej punkt statystyki.
