@@ -13555,9 +13555,7 @@ button.farm-plot {
   height: var(--land-height);
   border-radius: 4px;
   overflow: hidden;
-  background: var(--land, none) 0 0 / var(--land-width) var(--land-height) repeat-x, var(--bg-deep);
-  image-rendering: pixelated;
-  animation: scene-land var(--land-duration) linear var(--scene-phase, 0s) infinite;
+  background: var(--bg-deep);
   /* Where the figures stand, the bottom of each one's box over the scene's:
      the System's figure, the character's own walking frame and the ride. A
      pet keeps to its character's box (pet-places.js). */
@@ -13583,15 +13581,32 @@ button.farm-plot {
   transform: scale(var(--afoot-scale));
   transform-origin: 50% calc(100% - var(--walker-bottom));
 }
+/* The land and the path drift each as a strip of its own, a tile longer than
+   the scene, moved whole by a transform: drawn once, and the phone's graphics
+   slide them. As a background that moved, the whole scene with everyone in
+   it was drawn anew sixty times a second. */
+.scene-land {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: calc(100% + var(--land-width));
+  height: 100%;
+  background: var(--land, none) 0 0 / var(--land-width) var(--land-height) repeat-x;
+  image-rendering: pixelated;
+  animation: scene-land var(--land-duration) linear var(--scene-phase, 0s) infinite;
+}
 @keyframes scene-land {
   to {
-    background-position: calc(-1 * var(--land-width)) 0, 0 0;
+    transform: translateX(calc(-1 * var(--land-width)));
   }
 }
 .scene-path {
   position: absolute;
   z-index: 1;
-  inset: auto 0 0 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% + var(--path-width));
   height: var(--path-height);
   background: var(--path) 0 0 / var(--path-width) var(--path-height) repeat-x;
   image-rendering: pixelated;
@@ -13609,7 +13624,7 @@ button.farm-plot {
 }
 @keyframes scene-path {
   to {
-    background-position: calc(-1 * var(--path-width)) 0;
+    transform: translateX(calc(-1 * var(--path-width)));
   }
 }
 .scene-walker {

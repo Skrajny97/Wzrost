@@ -103,7 +103,7 @@ export function loopScene(sheet, className = '', { avatar = false } = {}) {
 export function walkScene(activity, character = state.character) {
   const walk = config()?.walk;
   if (!walk) return null;
-  const stage = h('div', { class: `scene-walk scene--${dayPart()}` }, h('div', { class: 'scene-path' }));
+  const stage = h('div', { class: `scene-walk scene--${dayPart()}` }, h('div', { class: 'scene-land' }), h('div', { class: 'scene-path' }));
   const party = [
     character,
     ...(activity.party?.walkers ?? []).map(wayCharacter),
