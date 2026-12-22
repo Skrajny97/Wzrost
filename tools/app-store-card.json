@@ -1,0 +1,42 @@
+{
+  "$comment": "What tools/app-store-card.mjs puts at Apple of the game's card in the App Store: the packs of Punkty Systemu (their numbers and prices are data/payments.json's), the countries and the answers about age. The author's decisions D2 B and D5 A of 22.12.2026 (DECISIONS.md) and the tables of the App Store guide. This file is the one that counts: what is changed by hand at Apple is put back at the next run, but for a price, which is only told of.",
+  "base": "POL",
+  "$prices": "Apple has its own list of prices. A pack whose price is on it gets it. For another the tool names the two nearest and sets none: the one chosen is written here, as { \"ps_250\": \"5.99\" }.",
+  "prices": {},
+  "$without": "As in the Sklep Play, without mainland China, Vietnam and Korea (D5 A). The Sklep Play's guide (step 9) has Japan taken out there too.",
+  "without": ["CHN", "JPN", "KOR", "VNM"],
+  "packs": {
+    "en-US": { "name": "{points} System Points", "description": "Points to spend in the System Shop." },
+    "pl": { "name": "{points} Punktów Systemu", "description": "Punkty do wydania w Sklepie Systemu." }
+  },
+  "note": "Consumable pack of System Points. Where: System Shop > Buy System Points. The points are added to the account at once and never expire. They buy looks, more storage, a longer building queue, a change of name and a helper that empties the Camp's stores, not levels, items or gold. They cannot be staked or won in the Games Parlour.",
+  "$age": "By Apple's own definitions (Age ratings values and definitions). The Salon Gier stays whole, so gamblingSimulated is FREQUENT and the age is 18+. contests: the Arena and the rankings. lootBox: packs of cards, though for the game's gold. matureOrSuggestiveThemes: choices of right and wrong in the events.",
+  "age": {
+    "gamblingSimulated": "FREQUENT",
+    "gambling": false,
+    "contests": "FREQUENT",
+    "lootBox": true,
+    "violenceCartoonOrFantasy": "FREQUENT",
+    "violenceRealistic": "NONE",
+    "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+    "gunsOrOtherWeapons": "FREQUENT",
+    "horrorOrFearThemes": "INFREQUENT",
+    "matureOrSuggestiveThemes": "INFREQUENT",
+    "alcoholTobaccoOrDrugUseOrReferences": "INFREQUENT",
+    "profanityOrCrudeHumor": "NONE",
+    "sexualContentOrNudity": "NONE",
+    "sexualContentGraphicAndNudity": "NONE",
+    "medicalOrTreatmentInformation": "NONE",
+    "healthOrWellnessTopics": false,
+    "userGeneratedContent": true,
+    "messagingAndChat": true,
+    "socialMedia": false,
+    "datingAndRelationships": false,
+    "unrestrictedWebAccess": false,
+    "sharedLocation": false,
+    "advertising": false,
+    "parentalControls": false,
+    "ageAssurance": false,
+    "ageRatingOverrideV2": "NONE"
+  }
+}

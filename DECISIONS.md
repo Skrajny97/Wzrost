@@ -3835,6 +3835,15 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 4. **Teksty są w `tools/app-store-testers.json`** i to one się liczą: słowa zmienione ręcznie u Apple wrócą do nich przy następnym uruchomieniu. Adresu na uwagi, jeśli autor wpisze swój, narzędzie nie rusza.
 5. **Klucz do zakupów** sprawdza zadanie `refunds` w `tools/app-store.mjs`: prosi Apple o próbną wiadomość do gry i mówi, czy serwer ją odebrał. Pełny wynik da dopiero po włączeniu `PAYMENTS_APP`.
 
+## Aplikacja na iPhone’a: pakiety, kraje i wiek w App Store kluczem (krok 19, 22.12.2026)
+
+`tools/app-store-card.mjs` (zadania `card-look` i `card` w `app-store.yml`) wpisuje u Apple to, co jest w `tools/app-store-card.json`. Zapisuje tylko różnice, a do App Store niczego nie wysyła: pakiety wyśle autor razem z grą.
+
+1. **Pakiety:** `ps_250`, `ps_500`, `ps_1000` i `ps_2500` z numerami i cenami z `data/payments.json`, nazwą i opisem po polsku i po angielsku, notatką i zrzutem zakupu dla recenzenta. Ceną podstawową jest cena w Polsce, a na inne kraje przelicza ją Apple.
+2. **Cena spoza listy Apple** nie jest ustawiana. Narzędzie podaje dwie najbliższe i ile to jest w innych krajach, a wybraną wpisuje się w `prices`. Ceny, która już stoi u Apple i jest inna, narzędzie nie zmienia.
+3. **Kraje** (D5 A): wszystkie bez Chin kontynentalnych, Wietnamu i Korei. Japonii też nie ma, bo instrukcja Sklepu Play (krok 9) każe ją usunąć i tam. Kraje, które Apple dopiero doda, czekają na decyzję.
+4. **Wiek** (D2 B): 18+, bo udawany hazard jest „często”. Odpowiedzi są z tabeli w instrukcji App Store. Brakujący szczegół: na nowsze pytanie o dojrzałe lub sugestywne tematy odpowiadamy „rzadko”, bo w zdarzeniach są wybory moralne. Nie zmienia to wieku.
+
 ## Aplikacja na iPhone’a: logowanie, powiadomienia i zakupy (etap 3, 22.12.2026, wyłączone)
 
 Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple. W grze nic się nie zmienia, dopóki trzy przełączniki w `wrangler.jsonc` są puste: `APPLE_SIGN_IN` (`on`), `APNS` (`on`), `PAYMENTS_APP` (`app-store`, a `PAYMENTS_APP_FOR` `authors` zostawia zakup tylko na kontach autora). Kluczy nie ma w repozytorium, są tylko nazwy sekretów: `APPLE_TEAM_ID`, `APPLE_SERVICE_KEY_ID`, `APPLE_SERVICE_KEY_P8`, `ASC_ISSUER_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_KEY_P8`. Bez kluczy powiadomienia i zakupy zostają wyłączone.
