@@ -34,7 +34,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { IDENTIFIER, Refused, asker, find, readSecrets, saying, token } from './app-store.mjs';
+import { IDENTIFIER, Refused, asker, find, readSecrets, sayIfCut, saying, token } from './app-store.mjs';
 
 const APPLE = 'https://api.appstoreconnect.apple.com';
 const AUTHORITY = 'https://www.apple.com/certificateauthority';
@@ -163,19 +163,25 @@ class Stopped extends Error {}
 // Phrases of the Mac's tools that name a cause and nobody.
 const PHRASES = ['errSecInternalComponent', 'no identity found', 'unable to build chain', 'User interaction is not allowed', 'resource fork, Finder information', 'code object is not signed at all', 'invalid entitlements', 'No space left on device', 'unsealed contents'];
 
-export const mac = {
+// The Mac's tools, all found on PATH. `open`: what a tool says when it fails
+// may be shown, as in a rehearsal, which has nobody's name or number in it.
+export const machine = ({ open = false } = {}) => ({
   run(command, args, options = {}) {
     try {
       return execFileSync(command, args, { stdio: 'pipe', maxBuffer: 1 << 28, timeout: 10 * MINUTE, ...options });
     } catch (error) {
-      const words = `${error.stderr ?? ''}${error.stdout ?? ''}`;
+      const words = `${error.stderr ?? ''}${error.stdout ?? ''}` || (error.code ?? '');
       const known = PHRASES.filter((phrase) => words.includes(phrase));
-      throw new Stopped(`${basename(command)} ${/^[a-z-]+$/.test(args[0] ?? '') ? args[0] : ''}`.trim() + ` nie dał rady (${error.status ?? 'przerwany'})${known.length ? `: ${known.join(', ')}` : ''}.`);
+      // Its name and first word, and behind `sudo -n` those of the real one.
+      const [name, first] = command === 'sudo' ? args.slice(1) : [basename(command), args[0]];
+      throw new Stopped(`${name}${/^[a-z-]+$/.test(first ?? '') ? ` ${first}` : ''} nie dał rady (${error.status ?? 'przerwany'})${open && words ? `: ${words.trim().slice(0, 1500)}` : known.length ? `: ${known.join(', ')}` : ''}.`);
     }
   },
   // A line of the built app's Info.plist.
-  written: (app, name) => mac.run('/usr/libexec/PlistBuddy', ['-c', `Print :${name}`, join(app, 'Info.plist')]).toString().trim(),
-};
+  written(app, name) {
+    return this.run('plutil', ['-extract', name, 'raw', '-o', '-', join(app, 'Info.plist')]).toString().trim();
+  },
+});
 
 // What the app may do, for its signature: what the project asks for, and what
 // Apple wants in every app of its store. An entitlement added to the project
@@ -211,7 +217,7 @@ async function above(certificate, authority) {
 
 // Signs the app in a keychain of its own, gone with everything else when the
 // run ends, whatever happened, and packs it as Apple takes it.
-export async function signApp({ app, asked, key, certificate, issuer, profile, tools = mac }) {
+export async function signApp({ app, asked, key, certificate, issuer, profile, tools }) {
   const folder = mkdtempSync(join(tmpdir(), 'insight-sign-'));
   const chain = join(folder, 'insight.keychain-db');
   const password = randomBytes(24).toString('base64url');
@@ -375,7 +381,7 @@ async function sendPart({ method, url, offset, length, requestHeaders }, packed,
   }
 }
 
-export async function run(task, app, env, { say, project, apple = APPLE, authority = AUTHORITY, tools = mac, clock = Date.now, wait = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
+export async function run(task, app, env, { say, project, apple = APPLE, authority = AUTHORITY, tools = machine(), clock = Date.now, wait = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
   if (!['look', 'send'].includes(task)) {
     say('Nieznane zadanie: ma być look albo send.');
     return false;
@@ -408,15 +414,24 @@ export async function run(task, app, env, { say, project, apple = APPLE, authori
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const say = (words) => console.log(words);
   const [task, app, project] = process.argv.slice(2);
+  const rehearsal = task === 'rehearse';
   let good = false;
+  sayIfCut(say);
   try {
-    if (task === 'rehearse') {
+    if (rehearsal) {
+      // Its words are open, so it must have nothing to give away.
+      if (Object.keys(process.env).some((name) => /^(ASC|APPLE_IAP|APPLE_SERVICE)_(KEY|ISSUER)|^APPLE_TEAM_ID$/.test(name))) throw new Stopped('w próbie nie może być żadnych sekretów.');
       const { rehearse } = await import('../test/helpers/apple.js');
-      good = await rehearse(app, project, say);
+      // Given to it, not imported by it: this file is not done loading while
+      // it waits here, so whoever imports it from there waits for ever.
+      good = await rehearse({ app, project, say, run, tools: machine({ open: true }) });
     } else good = await run(task, app, process.env, { say, project });
   } catch (error) {
+    if (error instanceof Stopped) say(`Przerwane: ${error.message}`);
+    else if (rehearsal) say(`Błąd w naszym narzędziu: ${error.stack}`);
     // Not its message, which could hold what must not be printed.
-    console.log(`Błąd w naszym narzędziu (${error instanceof TypeError ? 'TypeError' : 'inny'}). Nic więcej nie wypisujemy, bo log jest publiczny.`);
+    else console.log(`Błąd w naszym narzędziu (${error instanceof TypeError ? 'TypeError' : 'inny'}). Nic więcej nie wypisujemy, bo log jest publiczny.`);
   }
   process.exitCode = good ? 0 : 1;
+  sayIfCut.done = true;
 }

@@ -474,11 +474,20 @@ async function service(env, { say, apple, services, now }) {
   return false;
 }
 
+// Node ends a script that waits for something which can no longer come, with
+// code 13 and no word of ours. This gives it one.
+export function sayIfCut(say) {
+  process.on('exit', () => {
+    if (!sayIfCut.done) say('WYNIK: nie wiadomo. Skrypt czekał na coś, co już nie mogło przyjść, i Node go przerwał. To nasz błąd, nie Apple.');
+  });
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // Tests point APP_STORE_URL at a stand-in for Apple on this machine; no
   // other address is taken, so a token never goes anywhere but to Apple.
   const standIn = /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.APP_STORE_URL ?? '') ? process.env.APP_STORE_URL : undefined;
   let good = false;
+  sayIfCut((words) => console.log(words));
   try {
     good = await run(process.argv[2] || 'check', process.env, { say: (words) => console.log(words), apple: standIn });
   } catch (error) {
@@ -486,4 +495,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.log(`Błąd w naszym narzędziu (${error instanceof TypeError ? 'TypeError' : 'inny'}). Nic więcej nie wypisujemy, bo log jest publiczny.`);
   }
   process.exitCode = good ? 0 : 1;
+  sayIfCut.done = true;
 }

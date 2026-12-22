@@ -4,12 +4,13 @@
 // `rehearse` in helpers/apple.js.
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { X509Certificate, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, beforeEach, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { PROFILE, certificateRequest, entitlements, run, signingKey } from '../tools/app-store-build.mjs';
 import { PRIVATE, standIn } from './helpers/apple.js';
@@ -217,5 +218,79 @@ describe('The build for TestFlight', () => {
     assert.throws(() => entitlements(ASKED.replace('<array/>', '<array/><key>com.apple.developer.healthkit</key><true/>'), 'TEAM234567'), /uprawnienia/);
     assert.throws(() => entitlements(ASKED.replace('com.apple.developer.applesignin', 'com.apple.developer.healthkit'), 'TEAM234567'), /uprawnienia/);
     assert.throws(() => entitlements('<plist><dict></dict></plist>', 'TEAM234567'), /uprawnienia/);
+  });
+});
+
+// The script itself, started as the job starts it: a part that waits for its
+// own script never ends there, and only there (the first rehearsal on the
+// Mac, 22.12.2026). The Mac's tools are small stand-ins on PATH, each doing
+// as much of its work as the next one needs.
+describe('The script on its own', () => {
+  const TOOLS = {
+    sudo: '[ "$1" = -n ] && shift\nexec "$@"',
+    security: 'case "$1" in\n  list-keychains) [ $# -gt 3 ] || echo \'    "/Users/runner/Library/Keychains/login.keychain-db"\' ;;\n  create-keychain) touch "$4" ;;\n  delete-keychain) rm "$2" ;;\n  import) test -s "$2" && test -f "$4" ;;\nesac',
+    ditto: 'if [ "$1" = -x ]; then unzip -q "$3" -d "$4"; else cp -R "$1" "$2"; fi',
+    plutil: 'case "$2" in CFBundleShortVersionString) echo 1.0 ;; CFBundleVersion) echo 31 ;; MinimumOSVersion) echo 17.0 ;; *) exit 1 ;; esac',
+    codesign: 'for app; do :; done\ncase "$1" in\n  --force) while [ "$1" != --entitlements ]; do shift; done; cp "$2" "$app/signed-for" ;;\n  --verify) test -f "$app/signed-for" ;;\n  -d) cat "$app/signed-for" ;;\nesac',
+  };
+  let folder;
+  before(() => {
+    folder = mkdtempSync(join(tmpdir(), 'insight-script-'));
+    for (const name of ['bin', 'Insight.app', 'ios']) mkdirSync(join(folder, name));
+    writeFileSync(join(folder, 'Insight.app', 'Insight'), randomBytes(50001));
+    writeFileSync(join(folder, 'ios', 'Insight.entitlements'), ASKED);
+    for (const [name, script] of Object.entries(TOOLS)) {
+      writeFileSync(join(folder, 'bin', name), `#!/bin/bash\nset -e\nif [ "$FAILS" = "${name} $1" ]; then echo "the tool's own words" >&2; exit 7; fi\n${script}\n`);
+      chmodSync(join(folder, 'bin', name), 0o755);
+    }
+  });
+  after(() => rmSync(folder, { recursive: true, force: true }));
+  const start = (script, args, env = {}) =>
+    new Promise((done) => {
+      const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(ASC|APPLE|NODE)_/.test(name)));
+      execFile(process.execPath, [fileURLToPath(new URL(`../tools/${script}`, import.meta.url)), ...args], { env: { ...clean, PATH: `${join(folder, 'bin')}:${process.env.PATH}`, ...env }, timeout: 60000 }, (error, out, err) => done({ code: error?.code ?? 0, out, err }));
+    });
+  const rehearse = (env) => start('app-store-build.mjs', ['rehearse', join(folder, 'Insight.app'), join(folder, 'ios')], env);
+
+  test('a rehearsal goes the whole way and says so', async () => {
+    const { code, out, err } = await rehearse();
+    assert.deepEqual([code, err], [0, ''], out);
+    assert.match(out, /paczka: wersja 1\.0 \(31\), od iOS 17\.0\ncertyfikat: nowy[^]*wysłana do Apple[^]*to, co doszło: podpis dobry, uprawnienia całe[^]*certyfikaty wydawnicze: 1, nasz: jest\nnasz profil: jest[^]*PRÓBA: udana, cała droga działa\.\n$/);
+  });
+
+  test('a tool that fails is quoted in a rehearsal, which has no secrets and takes none', async () => {
+    const { code, out } = await rehearse({ FAILS: 'codesign --force' });
+    assert.equal(code, 1);
+    assert.match(out, /Przerwane: codesign --force nie dał rady \(7\): the tool's own words\.[^]*PRÓBA: nieudana/);
+    // A Mac that trusts nobody new does not end it by itself.
+    const wary = await rehearse({ FAILS: 'security add-trusted-cert' });
+    assert.equal(wary.code, 0);
+    assert.match(wary.out, /Mac nie zaufał zastępczemu Apple, próbuję dalej\. security add-trusted-cert nie dał rady/);
+    const secrets = await rehearse({ ASC_KEY_ID: 'MAIN234567' });
+    assert.deepEqual([secrets.code, secrets.out], [1, 'Przerwane: w próbie nie może być żadnych sekretów.\n']);
+  });
+
+  test('with the keys the tool’s words stay unsaid', async () => {
+    const { machine: tools } = await import('../tools/app-store-build.mjs');
+    for (const [open, words] of [[false, 'bash -c nie dał rady (3).'], [true, 'bash -c nie dał rady (3): Imię Nazwisko.']]) assert.throws(() => tools({ open }).run('bash', ['-c', 'echo "Imię Nazwisko" >&2; exit 3']), { message: words });
+    // Closed unless a rehearsal opens them.
+    assert.throws(() => tools().run('bash', ['-c', 'echo "Imię Nazwisko" >&2; exit 3']), { message: 'bash -c nie dał rady (3).' });
+  });
+
+  test('either script cut by Node while it waits for nothing says that, not only code 13', async () => {
+    const stand = await standIn();
+    try {
+      const waits = { ...stand.env, NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent('globalThis.fetch = () => new Promise(() => {});')}` };
+      for (const [script, args] of [
+        ['app-store-build.mjs', ['look']],
+        ['app-store.mjs', ['check']],
+      ]) {
+        const { code, out } = await start(script, args, waits);
+        assert.equal(code, 13);
+        assert.match(out, /WYNIK: nie wiadomo\. Skrypt czekał na coś, co już nie mogło przyjść/, script);
+      }
+    } finally {
+      stand.close();
+    }
   });
 });

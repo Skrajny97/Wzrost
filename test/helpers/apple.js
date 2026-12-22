@@ -143,27 +143,38 @@ export async function standIn() {
 // A whole run on a Mac against the stand-in: look, send, and a second look
 // that finds what the first made. Then the app that arrived is opened and
 // its signature read. The house above the certificate is trusted by this
-// machine for the while, as Apple's is by every Mac.
-export async function rehearse(app, project, say) {
-  const { mac, run } = await import('../../tools/app-store-build.mjs');
+// machine for the while, as Apple's is by every Mac. `run` and `tools` are
+// app-store-build.mjs's own, which calls this.
+export async function rehearse({ app, project, say, run, tools }) {
   const stand = await standIn();
   const folder = mkdtempSync(join(tmpdir(), 'insight-arrived-'));
-  const trust = (...args) => mac.run('sudo', ['-n', 'security', ...args]);
+  const trust = (...args) => tools.run('sudo', ['-n', 'security', ...args]);
   try {
     say('Próba bez kluczy autora: Apple udaje nasz skrypt, a podpisuje prawdziwy Mac.');
-    trust('add-trusted-cert', '-d', '-r', 'trustRoot', '-p', 'codeSign', '-k', '/Library/Keychains/System.keychain', stand.ca);
-    const options = { say, project, apple: stand.url, authority: stand.url, wait: async () => {} };
-    if (!(await run('look', null, stand.env, options)) || !(await run('send', app, stand.env, options))) return false;
+    // A Mac asks a person before it trusts anyone new, unless told not to.
+    // Should it still refuse, the signing itself shows whether that matters.
+    try {
+      trust('authorizationdb', 'write', 'com.apple.trust-settings.admin', 'allow');
+      trust('add-trusted-cert', '-d', '-r', 'trustRoot', '-p', 'codeSign', '-k', '/Library/Keychains/System.keychain', stand.ca);
+    } catch (error) {
+      say(`Mac nie zaufał zastępczemu Apple, próbuję dalej. ${error.message}`);
+    }
+    const options = { say, project, tools, apple: stand.url, authority: stand.url, wait: async () => {} };
+    const over = (good) => {
+      say(`PRÓBA: ${good ? 'udana, cała droga działa' : 'nieudana, zob. wyżej'}.`);
+      return good;
+    };
+    if (!(await run('look', null, stand.env, options)) || !(await run('send', app, stand.env, options))) return over(false);
     writeFileSync(join(folder, 'Insight.ipa'), stand.apple.received);
-    mac.run('ditto', ['-x', '-k', join(folder, 'Insight.ipa'), folder]);
+    tools.run('ditto', ['-x', '-k', join(folder, 'Insight.ipa'), folder]);
     const arrived = join(folder, 'Payload', 'Insight.app');
-    mac.run('codesign', ['--verify', '--strict', '--deep', arrived]);
-    const may = mac.run('codesign', ['-d', '--entitlements', '-', '--xml', arrived]).toString();
+    tools.run('codesign', ['--verify', '--strict', '--deep', arrived]);
+    const may = tools.run('codesign', ['-d', '--entitlements', '-', '--xml', arrived]).toString();
     const whole = [`${PRIVATE.team}.${IDENTIFIER}`, 'aps-environment', 'production', 'com.apple.developer.applesignin', 'beta-reports-active'].every((word) => may.includes(word));
     say(`to, co doszło: podpis dobry, uprawnienia ${whole ? 'całe' : 'niecałe'}`);
     const made = [stand.apple.certificates.length, stand.apple.profiles.length];
     await run('look', null, stand.env, options);
-    return whole && made.every((count) => count === 1);
+    return over(whole && made.every((count) => count === 1));
   } finally {
     try {
       trust('remove-trusted-cert', '-d', stand.ca);
