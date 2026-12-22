@@ -17068,14 +17068,231 @@ button.farm-plot {
   animation: none;
 }
 
+.huts-stores {
+  display: flex;
+  gap: 2px 6px;
+  align-items: center;
+  margin: 0 0 6px;
+  min-height: 38px;
+}
+
+.huts-stores .huts-seals {
+  margin: 0 0 0 auto;
+}
+
+/* The board with the one button over its foot. */
+.huts-frame {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.huts-all {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  z-index: 3;
+  width: auto;
+  min-height: 38px;
+  padding: 6px 18px;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+/* On a computer it stands over the picture, at the end of the stores' row. */
+.huts-frame:has(.huts-board--wide) .huts-all {
+  bottom: calc(100% + 8px);
+  left: auto;
+  right: 0;
+  transform: none;
+  box-shadow: none;
+}
+
+.huts-all[hidden] {
+  display: none;
+}
+
+.huts-store {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 38px;
+  padding: 0 6px 0 2px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.huts-store:hover {
+  border-color: var(--bark-line);
+}
+
+.huts-store.is-low span,
+.huts-house-row.is-low .section-title {
+  color: #ff9a84;
+}
+
+.huts-all {
+  margin-left: auto;
+}
+
+.huts-work,
+.huts-house {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.huts-work .section-title,
+.huts-house .section-title,
+.huts-house p {
+  margin: 0;
+}
+
+.huts-asks {
+  margin: 0;
+  color: var(--gold);
+}
+
+.huts-aims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.huts-aim,
+.huts-offer {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.huts-aim.is-on,
+.huts-offer.is-on,
+.huts-builder.is-on {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.14);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.huts-aim-gives,
+.huts-offer-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.huts-offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.huts-offer-name {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.huts-cargo {
+  display: grid;
+  gap: 8px;
+}
+
+.huts-aim--row {
+  grid-template-columns: 1fr auto;
+  justify-items: start;
+  align-items: center;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.huts-goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.huts-good {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+}
+
+.huts-good img {
+  width: 24px;
+  height: 24px;
+}
+
+.huts-house-row {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.huts-opened {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0 0 0 18px;
+  color: var(--text-muted);
+}
+
+.huts-builders {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px;
+}
+
+.huts-builder {
+  flex: none;
+  display: grid;
+  place-items: end center;
+  width: 58px;
+  height: 74px;
+  padding: 4px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.huts-builder img {
+  height: 62px;
+  width: auto;
+}
+
+.huts-build .huts-label {
+  color: var(--text-muted);
+}
+
 .huts-heading {
   align-items: center;
 }
 
 .huts-seals {
   display: flex;
-  gap: 6px;
-  margin-top: 5px;
+  gap: 4px;
 }
 
 .huts-seals[hidden] {
@@ -17103,17 +17320,37 @@ button.farm-plot {
   height: 40px;
 }
 
-/* On the narrowest phones the four seals keep clear of „Powrót”. */
-@media (max-width: 374px) {
+/* On the narrower phones the seals and the stores share one row. */
+@media (max-width: 420px) {
   .huts-seals {
-    gap: 1px;
-    margin-left: -6px;
+    gap: 0;
   }
 
   .huts-seal,
   .huts-seal img {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 374px) {
+  .huts-stores {
+    column-gap: 0;
+  }
+
+  .huts-store {
+    padding: 0 3px 0 0;
+  }
+
+  .huts-store .huts-store-art {
+    width: 28px;
+    height: 28px;
+  }
+
+  .huts-seal,
+  .huts-seal img {
+    width: 30px;
+    height: 30px;
   }
 }
 

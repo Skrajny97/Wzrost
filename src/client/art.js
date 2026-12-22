@@ -1240,7 +1240,10 @@ export const SPRITES = {
   // The Teren Bractw as four huts cut open (3246, 3282; huts-draw.js): the
   // rooms by their levels (room-<room>-<level>, 136×80), the roofs by the
   // hut's growth (roof-<hut>-<stage>, 144×72), the people as they stand
-  // there (folk-<person>), the brotherhoods' seals (seal-<hut>, 40×40), the oak with its roots in the cut earth, the
+  // there (folk-<person>) and their heads on the pillows (head-<person>), the
+  // brotherhoods' seals (seal-<hut>, 40×40), whom a room works for
+  // (sign-<aim>) and the house's stores (store-<store>, both 32×32), the
+  // wagon and Dzierżka's mare, the oak with its roots in the cut earth, the
   // earth, and the ground's bands, which huts-ground.js joins.
   'brotherhoods-huts': {
     width: 762,
@@ -1249,7 +1252,8 @@ export const SPRITES = {
     ids: [
       'earth', 'folk-dobrochna', 'folk-dzierzka', 'folk-gniewko', 'folk-goworek', 'folk-jarogniew', 'folk-mikora', 'folk-mszczuj', 'folk-nawojka',
       'folk-pakoslawa', 'folk-przeclaw', 'folk-sobieslawa', 'folk-stronislawa', 'folk-twardosz', 'folk-wiesna', 'folk-wojslaw', 'folk-zegota', 'ground-end', 'ground-plain', 'ground-ring',
-      'ground-top', 'ground-wide-plain', 'ground-wide-top', 'oak', 'oak-roots', 'roof-herbalists-1', 'roof-herbalists-2', 'roof-herbalists-3',
+      'ground-top', 'ground-wide-plain', 'ground-wide-top', 'head-dobrochna', 'head-dzierzka', 'head-gniewko', 'head-goworek', 'head-mikora', 'head-mszczuj',
+      'head-nawojka', 'head-pakoslawa', 'head-przeclaw', 'head-stronislawa', 'head-wojslaw', 'head-zegota', 'mare', 'oak', 'oak-roots', 'roof-herbalists-1', 'roof-herbalists-2', 'roof-herbalists-3',
       'roof-hunters-1', 'roof-hunters-2', 'roof-hunters-3', 'roof-merchants-1', 'roof-merchants-2', 'roof-merchants-3', 'roof-smiths-1', 'roof-smiths-2',
       'roof-smiths-3', 'room-brewery-1', 'room-brewery-2', 'room-brewery-3', 'room-counting-room-1', 'room-counting-room-2', 'room-counting-room-3',
       'room-drying-loft-1', 'room-drying-loft-2', 'room-drying-loft-3', 'room-forge-1', 'room-forge-2', 'room-forge-3', 'room-gallery-1', 'room-gallery-2',
@@ -1258,7 +1262,8 @@ export const SPRITES = {
       'room-hunters-store-1', 'room-hunters-store-2', 'room-hunters-store-3', 'room-kitchen-1', 'room-kitchen-2', 'room-kitchen-3',
       'room-merchants-beds-1', 'room-merchants-beds-2', 'room-merchants-beds-3', 'room-smiths-beds-1', 'room-smiths-beds-2', 'room-smiths-beds-3',
       'room-smokehouse-1', 'room-smokehouse-2', 'room-smokehouse-3', 'room-still-room-1', 'room-still-room-2', 'room-still-room-3', 'room-workshop-1',
-      'room-workshop-2', 'room-workshop-3', 'seal-herbalists', 'seal-hunters', 'seal-merchants', 'seal-smiths',
+      'room-workshop-2', 'room-workshop-3', 'seal-herbalists', 'seal-hunters', 'seal-merchants', 'seal-smiths', 'sign-house',
+      'sign-wagon', 'sign-you', 'store-food', 'store-medicine', 'store-tools', 'wagon',
     ],
   },
   // The glade they stand on (2484 A), 320×352.
