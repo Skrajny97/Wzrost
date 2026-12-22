@@ -6,6 +6,7 @@
 // and links, for h()'s children.
 
 import { h } from './dom.js';
+import { siteOrigin } from './native-app.js';
 
 // As the server reads them (ADMIN_LINK); the chat's counter counts a
 // labelled one as its label (chat-length.js).
@@ -15,7 +16,7 @@ export function linkedText(text, className = 'chat-link') {
   const parts = [];
   let at = 0;
   const link = (url, words) =>
-    url.origin === location.origin && url.hash.startsWith('#/')
+    url.origin === siteOrigin() && url.hash.startsWith('#/')
       ? h('a', { class: className, href: url.hash, text: words })
       : h('a', { class: className, href: url.href, target: '_blank', rel: 'noopener noreferrer', text: words });
   for (const found of text.matchAll(LINKED)) {

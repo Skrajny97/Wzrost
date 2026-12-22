@@ -9,6 +9,7 @@
 import { placeArt } from './art.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
+import { haptic } from './native-app.js';
 import { effectsVolume, playSound } from './sound.js';
 import { call, serverNow } from './state.js';
 import { closeSheet, openDecision } from './ui.js';
@@ -28,11 +29,12 @@ const markerAt = (ms, period) => {
 // A short buzz of the phone at a tap (1022; the author: „może dac jakiś
 // efekt dźwiękowy, wibracje i chwilową pauzę po trafieniu (lub inny dźwięk
 // przy nietrafieniu)?”): one at a hit, two at a miss. Only where the
-// browser can (not on an iPhone), and not with the game's sounds off.
+// phone can (on an iPhone only in the app, native-app.js), and not with
+// the game's sounds off.
 function buzz(hit) {
   if (effectsVolume() === 0) return;
   try {
-    navigator.vibrate?.(hit ? 35 : [25, 60, 25]);
+    haptic(hit ? 'success' : 'failure', hit ? 35 : [25, 60, 25]);
   } catch {
     // A buzz is a nicety.
   }

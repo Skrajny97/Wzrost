@@ -13,13 +13,16 @@ on:
     # Notes alone (DECISIONS.md, README.md) change nothing in the game, and
     # neither do the prompts and references for drafts (art/, audio/): the
     # game's own pictures and sounds live in src/client.
-    # The app for the Sklep Play (android/) has its own workflow.
+    # The apps for the Sklep Play (android/) and the App Store (ios/) have
+    # their own workflows.
     paths-ignore:
       - '**.md'
       - 'art/**'
       - 'audio/**'
       - 'android/**'
       - '.github/workflows/android.yml'
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
   workflow_dispatch:
 
 permissions:
@@ -233,6 +236,9 @@ jobs:
           # iPhone, 2.11.2026). Only this checkout's index.html changes.
           sed -i "s|href=\"/styles.css\"|href=\"/styles.css?v=${GITHUB_SHA::7}\"|" src/client/index.html
           grep -q "href=\"/styles.css?v=${GITHUB_SHA::7}\"" src/client/index.html
+          # The list of the page's files, by which the iPhone app updates its
+          # own copy of them (tools/client-manifest.mjs).
+          APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi
           npx wrangler deploy --var "APP_VERSION:$APP_VERSION" "${secrets[@]}" | tee deploy.log
@@ -285,6 +291,9 @@ jobs:
           # iPhone, 2.11.2026). Only this checkout's index.html changes.
           sed -i "s|href=\"/styles.css\"|href=\"/styles.css?v=${GITHUB_SHA::7}\"|" src/client/index.html
           grep -q "href=\"/styles.css?v=${GITHUB_SHA::7}\"" src/client/index.html
+          # The list of the page's files, by which the iPhone app updates its
+          # own copy of them (tools/client-manifest.mjs).
+          APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi
           npx wrangler deploy --env test --var "APP_VERSION:$APP_VERSION" "${secrets[@]}" | tee deploy.log

@@ -3,6 +3,7 @@
 // the server the language (X-Lang, where the server offers English, i18n.js).
 
 import { englishOffered, language, t } from './i18n.js';
+import { apiFetch } from './native-app.js';
 
 export class ApiError extends Error {
   constructor(status, code, message) {
@@ -25,7 +26,7 @@ export async function request(method, path, body) {
 
   let response;
   try {
-    response = await fetch(path, options);
+    response = await apiFetch(path, options);
   } catch {
     throw new ApiError(0, 'network', t('Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.'));
   }

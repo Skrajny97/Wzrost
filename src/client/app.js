@@ -13,6 +13,7 @@ import { openForgotPassword, openResetPassword, passwordRow, takeResetToken } fr
 import { countOf, formatNumber } from './format.js';
 import { preloadPortraits } from './art.js';
 import { inAppBrowser, installBlock, installButton } from './install.js';
+import { inIosApp, newVersionReady, screenShown } from './native-app.js';
 import { buildTopbar, showWallet, updateNav, updateTopbar } from './layout.js';
 import { desktopLayout, layoutChoice, layoutOffered, onLayoutChange, setLayoutChoice } from './layout-mode.js';
 import { updateSide } from './side.js';
@@ -197,6 +198,7 @@ let ticker = null;
 
 function show(name) {
   for (const [key, view] of Object.entries(views)) view.hidden = key !== name;
+  if (name !== 'loading') screenShown();
   updateSide();
   updateChatBubble();
 }
@@ -258,6 +260,11 @@ function googleHint() {
   return null;
 }
 
+// Whether the server has a Google client. Not in the iPhone app yet: Google
+// refuses a sign-in inside an app's own page, and the way through the
+// phone's browser and back comes with the app's own sign-in.
+const googleLoginHere = (health) => health.google === true && !inIosApp();
+
 // Reads the result once and removes it from the address.
 function takeGoogleResult() {
   const params = new URLSearchParams(location.search);
@@ -286,7 +293,7 @@ async function start() {
     .then((health) => {
       if (health) {
         loadedVersion ??= health.version;
-        state.googleLogin = health.google === true;
+        state.googleLogin = googleLoginHere(health);
       }
       return prepareLanguage(health);
     });
@@ -337,6 +344,7 @@ async function start() {
     }
     $('#loading-text').textContent = error.message;
     $('#retry-button').hidden = false;
+    screenShown();
   }
 }
 
@@ -755,6 +763,11 @@ let versionLookedAt = 0;
 function reloadIfNewer() {
   if (!loadedVersion) return;
   versionLookedAt = Date.now();
+  // The iPhone app carries the page's files: it fetches the new ones first.
+  if (inIosApp()) {
+    newVersionReady().then((ready) => ready && location.reload());
+    return;
+  }
   request('GET', '/api/health')
     .then((health) => {
       if (health.version !== loadedVersion) location.reload();
@@ -1999,7 +2012,7 @@ function enterAuth(note = null, { ok = false } = {}) {
   request('GET', '/api/health')
     .then((health) => {
       for (const element of $$('[data-version]')) element.textContent = health.version;
-      state.googleLogin = health.google === true;
+      state.googleLogin = googleLoginHere(health);
       // Where no new accounts are made, only the login form stays.
       $('#auth-modes').hidden = health.registration === false;
       drawGoogleHint();
@@ -2140,6 +2153,10 @@ bindForm($('#register-form'), async (data) => {
 });
 
 $('#retry-button').addEventListener('click', start);
+// The iPhone app found the server again after its "Brak połączenia" screen.
+window.addEventListener('insight-online', () => {
+  if (!views.loading.hidden && !$('#retry-button').hidden) start();
+});
 
 // Sound effects and music start with a touch (browsers allow sound only
 // after one). Then every move to another screen clicks like a tab (the
@@ -2163,8 +2180,8 @@ document.addEventListener(
 );
 
 // The service worker makes the game installable and shows a page when there
-// is no connection (sw.js).
-if ('serviceWorker' in navigator) {
+// is no connection (sw.js). The iPhone app needs neither.
+if ('serviceWorker' in navigator && !inIosApp()) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
