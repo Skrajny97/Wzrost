@@ -382,7 +382,7 @@ def tread(mount_id, out_dir, parts, frames):
     made = []
     for number, (box, pictures) in enumerate(parts):
         name = f"{mount_id}-{'walk' if number == 0 else 'part-' + str(number)}.png"
-        one = flight.layer(name, [placed(picture, box, frames[0].size) for picture in pictures], [(0, 0)] * len(frames), 0, 10)
+        one = flight.layer(name, [placed(picture, box, frames[0].size) for picture in pictures], [(0, 0)] * len(frames), 0, len(parts[0][1]) // 2)
         made.append(one)
         flight.save_plain(one['sheet'], os.path.join(out_dir, name))
         out['layers'].append({'file': f'art/scenes/mounts/{name}', **{key: one[key] for key in ('width', 'height', 'columns', 'frames', 'lag', 'at')}})
