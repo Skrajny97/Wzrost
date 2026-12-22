@@ -10,6 +10,7 @@
 import { cosmeticArt, formShown, portraitPerch, portraitPetSpot, portraitSprite, SPRITES } from './art.js';
 import { h } from './dom.js';
 import { portrait } from './portraits.js';
+import { evenly, sceneClock } from './scene-clock.js';
 import { state } from './state.js';
 
 // A frame's picture: its window and the points of its light are in its pixels.
@@ -204,9 +205,14 @@ function petLayer({ file, size, frames, fps, x, y, anchor }, look, petId) {
   pet.style.setProperty('--sheet', `url("/${file}")`);
   pet.style.setProperty('--sheet-width', `${frames * 100}%`);
   // A background's position in percent moves it by that part of what it is
-  // wider than the box: the last frame is at 100%, one frame further at this.
-  pet.style.setProperty('--sheet-end', `${frames > 1 ? (frames / (frames - 1)) * 100 : 0}%`);
-  pet.style.setProperty('--frames', String(frames));
-  pet.style.setProperty('--duration', `${frames / fps}s`);
+  // wider than the box: the last frame is at 100%.
+  if (frames > 1) {
+    sceneClock(pet, pet, 0).add({
+      ...evenly(frames, fps),
+      draw: (index) => {
+        pet.style.backgroundPosition = `${(index / (frames - 1)) * 100}% 0`;
+      },
+    });
+  }
   return h('div', { class: 'portrait-pet-space' }, h('div', { class: 'portrait-pet-figure' }, pet));
 }

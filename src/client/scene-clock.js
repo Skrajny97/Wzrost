@@ -12,7 +12,8 @@
 // The clock keeps the time of the scene's CSS animations, read from one of
 // them (`anchor`: the land), so a mount's hooves keep to the path. It rests
 // while the scene is off the screen or the page hidden, and with the game's
-// animations off everything stands on its first picture.
+// animations off everything stands on its first picture. A portrait's pet
+// (cosmetics.js) has a clock of its own, with no animation to keep to.
 
 import { motionOn } from './motion.js';
 
@@ -121,9 +122,6 @@ export function sceneClock(stage, anchor, phase) {
       running = entries[entries.length - 1].isIntersecting;
       tick();
     }).observe(stage);
-  } else {
-    running = true;
-    setTimeout(tick, 0);
   }
 
   return {

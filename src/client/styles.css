@@ -24143,8 +24143,8 @@ button.tcard-slot {
 /* A pet on the portrait (cosmetics.js petLayer): a box where the figure is
    drawn (as .portrait-art .sprite--portrait: 4% down, the 96 × 128 figure
    contained in the rest, at its bottom), and in it the pet at its place,
-   in percent of the figure, its frames played in steps. With the
-   animations off it stands on its first frame. */
+   in percent of the figure, its frames played by a clock of its own
+   (scene-clock.js). With the animations off it stands on its first frame. */
 .portrait-pet-space {
   position: absolute;
   inset: 4% 0 0;
@@ -24165,17 +24165,6 @@ button.tcard-slot {
   position: absolute;
   background: var(--sheet) 0 0 / var(--sheet-width) 100% no-repeat;
   image-rendering: pixelated;
-  animation: portrait-pet var(--duration) steps(var(--frames)) infinite;
-}
-
-@keyframes portrait-pet {
-  to {
-    background-position: var(--sheet-end) 0;
-  }
-}
-
-.calm .portrait-pet {
-  animation: none;
 }
 
 /* The frame over the portrait art, under the slots and the eye, and its
@@ -24202,23 +24191,31 @@ button.tcard-slot {
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
+  overflow: hidden;
+}
+
+/* The band is two and a half frames wide and the line a twelfth of one high,
+   each drawn once and moved by a transform. */
+.portrait-frame-light::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 /* The gold: a band of light across it every five seconds, and the rubies'
    glints as it passes them. */
-.portrait-frame--shine .portrait-frame-light {
-  background: linear-gradient(110deg, transparent 40%, rgba(255, 246, 214, 0.85) 50%, transparent 60%) no-repeat;
-  background-position: 100% 0;
-  background-size: 250% 100%;
+.portrait-frame--shine .portrait-frame-light::before,
+.portrait-frame--frost .portrait-frame-light::before {
+  width: 250%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 40%, rgba(255, 246, 214, 0.85) 50%, transparent 60%);
   animation: portrait-frame-sweep 5s ease-in-out infinite;
 }
 
 /* The Szron of Szczodre Gody: the same band and glints in a frosty light. */
-.portrait-frame--frost .portrait-frame-light {
-  background: linear-gradient(110deg, transparent 40%, rgba(222, 244, 255, 0.85) 50%, transparent 60%) no-repeat;
-  background-position: 100% 0;
-  background-size: 250% 100%;
-  animation: portrait-frame-sweep 5s ease-in-out infinite;
+.portrait-frame--frost .portrait-frame-light::before {
+  background: linear-gradient(110deg, transparent 40%, rgba(222, 244, 255, 0.85) 50%, transparent 60%);
 }
 
 .portrait-frame--frost .portrait-frame-glint {
@@ -24230,12 +24227,12 @@ button.tcard-slot {
 
 @keyframes portrait-frame-sweep {
   from {
-    background-position: 100% 0;
+    transform: translateX(-60%);
   }
 
   30%,
   to {
-    background-position: 0% 0;
+    transform: none;
   }
 }
 
@@ -24288,20 +24285,20 @@ button.tcard-slot {
   }
 }
 
-.portrait-frame--pulse .portrait-frame-light {
-  background: linear-gradient(180deg, transparent, rgba(214, 246, 250, 0.95), transparent) no-repeat;
-  background-position: 0 -10%;
-  background-size: 100% 8%;
+.portrait-frame--pulse .portrait-frame-light::before {
+  width: 100%;
+  height: 8%;
+  background: linear-gradient(180deg, transparent, rgba(214, 246, 250, 0.95), transparent);
   animation: portrait-frame-line 4s linear infinite;
 }
 
 @keyframes portrait-frame-line {
   from {
-    background-position: 0 -10%;
+    transform: translateY(-115%);
   }
 
   to {
-    background-position: 0 110%;
+    transform: translateY(1265%);
   }
 }
 
