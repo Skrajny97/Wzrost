@@ -301,7 +301,7 @@ export function mountGuildTrials(container) {
   function render() {
     const { texts } = view;
     // The pictures of a chest that waits, on hand before it is opened.
-    if ([view.bar, view.previous, ...(view.elsewhere ?? [])].some((bar) => bar?.thresholds.some((threshold) => threshold.ready))) preloadGateChest(false);
+    if ([view.bar, view.previous, ...(view.elsewhere ?? [])].some((bar) => bar?.thresholds.some((threshold) => threshold.ready))) preloadGateChest();
     const how = howItWorks(texts.intro, texts.how);
     if (!view.guild) {
       fill(card, title(), h('p', { class: 'muted', text: texts.noGuild }), elsewherePart(), how);

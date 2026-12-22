@@ -46,7 +46,7 @@ import { say } from '../engine/text.js';
 import { featGains } from './achievements.js';
 import { goodsAtHand } from './at-hand.js';
 import { content } from './content.js';
-import { avatarMark, characterView, coreOf, currentHp, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, requireSimple, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, characterView, coreOf, currentHp, engineCharacter, equippedItems, loadPlayer, loadSettled, questsNow, requirePlayer, requireSimple, requireWorker, workOf } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { labyrinthOn, settlementOn } from './features.js';
 import { ownerLevels, settlementOf } from './settlement.js';
@@ -56,7 +56,7 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { requireOpen } from './mining.js';
 import { perkOf } from './perks.js';
-import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workGains } from './professions.js';
+import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workerFree, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
@@ -64,6 +64,7 @@ import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
 import { madeItems } from './storage.js';
 import { withMinigame } from './minigame.js';
+import { allWorks, requirePlace } from './work-orders.js';
 
 // An order of jewels: a pattern the character knows, by the level or from a
 // jewel taken apart, a gem it cuts, how many and what they take at the
@@ -137,10 +138,10 @@ function settingOrder(player, level, body) {
 }
 
 // Whether a setting of the character's or of its Awatars' is under way in
-// the item its options name (`same`).
+// the item its options name (`same`), or stands in one of their queues.
 const settingUnderWay = (player, same) =>
-  [player.activity, player.avatarActivity, player.avatar2Activity].some((work) => {
-    if (work?.kind !== 'jewels') return false;
+  allWorks(player).some((work) => {
+    if (work.kind !== 'jewels') return false;
     const options = JSON.parse(work.options ?? '{}');
     return options.set === true && same(options);
   });
@@ -188,7 +189,7 @@ function companionSettingOrder(player, level, body) {
 function coreSettingOrder(player, level, body) {
   if (!labyrinthOn() || !coreOf(player.row).open) throw new ApiError(404, 'item_not_found', 'Nie masz tego przedmiotu.');
   requireAtHome(player);
-  const setting = [player.activity, player.avatarActivity, player.avatar2Activity].some((work) => work?.kind === 'jewels' && JSON.parse(work.options ?? '{}').core === true);
+  const setting = allWorks(player).some((work) => work.kind === 'jewels' && JSON.parse(work.options ?? '{}').core === true);
   if (setting) throw new ApiError(409, 'setting_under_way', 'W Rdzeniu trwa już oprawianie kamienia.');
   const waiting = coreOf(player.row).pendingGem;
   if (waiting) throw new ApiError(409, 'gem_waiting', t('Rdzeń czeka już na kamień: {gem}.', { gem: content().mineralsById[waiting]?.name ?? waiting }));
@@ -243,7 +244,7 @@ export async function jewelSettingPower(context) {
 // bag's room does not count: the jewels wait in the Przechowalnia (842).
 export async function startJewelcraft(context) {
   const body = await readJson(context.request);
-  const { session, player: found, avatar } = await requireWorker(context, body);
+  const { session, player: found, avatar, queued, mark } = await requireWorker(context, body, { queue: true });
   requireProfessions(found);
   const { jewelcrafting } = content();
   requireOpen(found, content().professionsById[jewelcrafting.profession]);
@@ -257,6 +258,7 @@ export async function startJewelcraft(context) {
   const have = mineralsOf(player.row);
   const short = Object.entries(order.cost).find(([id, amount]) => (have[id] ?? 0) < amount);
   if (short) throw new ApiError(409, 'no_minerals', `Brakuje: ${content().mineralsById[short[0]].name} (potrzeba ${short[1]}).`);
+  if (queued) requirePlace(player, avatar, order.minutes, now);
 
   const left = { ...have };
   for (const [id, amount] of Object.entries(order.cost)) {
@@ -274,13 +276,15 @@ export async function startJewelcraft(context) {
     // Awatar's work leaves it be.
     db
       .prepare(
-        `UPDATE characters SET minerals = ?${avatar ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
-         WHERE id = ? AND version = ? AND NOT EXISTS (SELECT 1 FROM ${workTable(avatar)} WHERE character_id = ?)`,
+        `UPDATE characters SET minerals = ?${avatar || queued ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
+         WHERE id = ? AND version = ? AND ${workerFree(avatar, queued)}`,
       )
-      .bind(JSON.stringify(left), ...(avatar ? [] : [hp, now]), row.id, row.version, row.id),
+      .bind(JSON.stringify(left), ...(avatar || queued ? [] : [hp, now]), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'jewels',
       haste: workHaste(player),
+      queued,
+      mark,
       placeId: jewelcrafting.place.id,
       minutes: order.minutes,
       now,
@@ -291,7 +295,7 @@ export async function startJewelcraft(context) {
     }),
   ]);
   if (taken.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ ...told, character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return json({ ...told, character: characterView(await loadSettled(db, session.userId, now), now) }, 201);
 }
 
 // POST /api/professions/transmute: the przemiana of gems (913 A and B):
@@ -333,16 +337,16 @@ export async function transmuteGemsNow(context) {
 // since 10.11.2026 (workGains).
 export async function finishJewels(db, player, now, { stop = false, avatar = false, minigame = null } = {}) {
   const { row } = player;
-  const { table, activity, key } = workOf(player, avatar);
+  const { table, same, activity, key } = workOf(player, avatar);
   const { jewelcrafting } = content();
   const profession = content().professionsById[jewelcrafting.profession];
   const before = professionState(JSON.parse(row.professions ?? '{}'), profession.id);
   const options = JSON.parse(activity.options ?? '{}');
   // Only while the work is as seen (atomic.js), so a "Przerwij" and a claim
   // at once give back or give the jewels, never both.
-  const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND started_at = ?)`;
+  const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE ${same})`;
   const stillThere = assertion(db, ongoing, [row.id, activity.started_at]);
-  const end = db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at);
+  const end = db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at);
   // Gives `back` (minerals by id) and ends the work, with no report.
   const giveBack = async (back) => {
     const minerals = addTo('minerals', back);
@@ -488,7 +492,7 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
     try {
       saved = await db.batch([
         // The work still there and the character as read (workClaim).
-        workClaim(db, row, table, activity),
+        workClaim(db, row, { table, same, activity }),
         // The item is still the character's: one gone a moment ago is told
         // at the next claim, and its gem comes back then.
         ...(item ? [assertion(db, 'EXISTS (SELECT 1 FROM items WHERE id = ? AND character_id = ?)', [item.id, row.id])] : []),
@@ -522,7 +526,7 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
     } catch (error) {
       if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();
       if (raced(error)) {
-        const failed = await workClaimFailed(db, row, table, activity);
+        const failed = await workClaimFailed(db, row, { table, same, activity });
         throw item && failed.code !== 'already_claimed' ? new ApiError(409, 'conflict', 'Coś zmieniło się w międzyczasie. Spróbuj ponownie.') : failed;
       }
       throw error;

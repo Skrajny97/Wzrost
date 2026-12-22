@@ -38,13 +38,13 @@ import {
 import { featGains } from './achievements.js';
 import { goodsAtHand } from './at-hand.js';
 import { content } from './content.js';
-import { avatarMark, buffsOf, characterView, craftingState, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, buffsOf, characterView, craftingState, currentHp, loadPlayer, loadSettled, questsNow, requireIdle, requirePlayer, requireWorker, workOf } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { raced, sameVersion } from './atomic.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
-import { addTo, alreadyClaimed, insertWork, requireProfessions, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
+import { addTo, alreadyClaimed, insertWork, requireProfessions, takeFromBag, workClaim, workClaimFailed, workerFree, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf } from './professions-view.js';
@@ -53,6 +53,7 @@ import { trimReports } from './reports.js';
 import { tripCrew } from './trips.js';
 import { say } from '../engine/text.js';
 import { withMinigame } from './minigame.js';
+import { requirePlace } from './work-orders.js';
 
 // What `stock` keeps of its counts once `take` is taken, without the empty
 // ones.
@@ -65,7 +66,7 @@ const leftOf = (stock, take) => Object.fromEntries(Object.entries(stock).map(([i
 // brewing.
 export async function startBrewing(context) {
   const body = await readJson(context.request);
-  const { session, player: found, avatar } = await requireWorker(context, body);
+  const { session, player: found, avatar, queued, mark } = await requireWorker(context, body, { queue: true });
   requireProfessions(found);
   const { brewing } = content();
   const { level } = professionState(JSON.parse(found.row.professions ?? '{}'), brewing.profession);
@@ -102,6 +103,7 @@ export async function startBrewing(context) {
   }
 
   const minutes = brewMinutes(body.count, level, content(), faster);
+  if (queued) requirePlace(player, avatar, minutes, now);
   const used = potionHerbs(potion, body.count);
   // The parts are written with the table's queue they were counted with, as
   // the Warsztat writes them.
@@ -119,13 +121,15 @@ export async function startBrewing(context) {
     // Awatar's work leaves it be.
     db
       .prepare(
-        `UPDATE characters SET ${sets.map(([column]) => `${column} = ?`).join(', ')}${avatar ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
-         WHERE id = ? AND version = ? AND NOT EXISTS (SELECT 1 FROM ${workTable(avatar)} WHERE character_id = ?)`,
+        `UPDATE characters SET ${sets.map(([column]) => `${column} = ?`).join(', ')}${avatar || queued ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
+         WHERE id = ? AND version = ? AND ${workerFree(avatar, queued)}`,
       )
-      .bind(...sets.map(([, value]) => value), ...(avatar ? [] : [hp, now]), row.id, row.version, row.id),
+      .bind(...sets.map(([, value]) => value), ...(avatar || queued ? [] : [hp, now]), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'potions',
       haste: workHaste(player),
+      queued,
+      mark,
       placeId: brewing.place.id,
       minutes,
       now,
@@ -136,7 +140,7 @@ export async function startBrewing(context) {
     }),
   ]);
   if (taken.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ ...told, character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return json({ ...told, character: characterView(await loadSettled(db, session.userId, now), now) }, 201);
 }
 
 // The report of a brewing (claimHunt sends a finished one here), or with
@@ -148,7 +152,7 @@ export async function startBrewing(context) {
 // potions and its share of the XP and of the levels (workGains).
 export async function finishBrewing(db, player, now, { stop = false, avatar = false, minigame = null } = {}) {
   const { row } = player;
-  const { table, activity, key } = workOf(player, avatar);
+  const { table, same, activity, key } = workOf(player, avatar);
   const { brewing } = content();
   const profession = content().professionsById[brewing.profession];
   const before = professionState(JSON.parse(row.professions ?? '{}'), profession.id);
@@ -194,8 +198,8 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   const catalystsBack = addTo('materials', catalyst ? { [catalyst.key]: catalyst.count - Math.min(catalyst.count, done) } : {});
   const catalystChance = catalyst ? gradeSteps(catalyst.key, content()) * 0.15 : 0;
   // Only while the activity is as seen, so two calls at once give back once.
-  const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND started_at = ?)`;
-  const end = db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at);
+  const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE ${same})`;
+  const end = db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at);
   // Each batch holds only while the work is still there (atomic.js), so a
   // "Wróć wcześniej" and a claim at once never leave a report without its
   // potions (the code review, as in the Warsztat), and while the character
@@ -204,14 +208,14 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   if (done === 0) {
     try {
       await db.batch([
-        workClaim(db, row, table, activity),
+        workClaim(db, row, { table, same, activity }),
         db
           .prepare(`UPDATE characters SET version = version + 1${herbsBack.sql}${pantryBack.sql}${partsBack.sql}${catalystsBack.sql} WHERE id = ? AND ${ongoing}`)
           .bind(...herbsBack.binds, ...pantryBack.binds, ...partsBack.binds, ...catalystsBack.binds, row.id, row.id, activity.started_at),
         end,
       ]);
     } catch (error) {
-      if (raced(error)) throw await workClaimFailed(db, row, table, activity);
+      if (raced(error)) throw await workClaimFailed(db, row, { table, same, activity });
       throw error;
     }
     return null;
@@ -254,7 +258,7 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   try {
     results = await db.batch([
       // The work still there and the character as read (workClaim).
-      workClaim(db, row, table, activity),
+      workClaim(db, row, { table, same, activity }),
       db
         .prepare('INSERT INTO reports (character_id, activity_key, kind, created_at, summary, data) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(row.id, key, 'potions', now, JSON.stringify(summary), JSON.stringify(report)),
@@ -280,7 +284,7 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
     ]);
   } catch (error) {
     if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();
-    if (raced(error)) throw await workClaimFailed(db, row, table, activity);
+    if (raced(error)) throw await workClaimFailed(db, row, { table, same, activity });
     throw error;
   }
   return { id: results[1].meta.last_row_id, report };

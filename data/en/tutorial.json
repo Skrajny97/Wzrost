@@ -788,6 +788,12 @@
       ],
       "voice": "audio/narration/en/professions-ending.mp3"
     },
+    "professions-queue": {
+      "text": [
+        "You can now set your orders in the Professions one after another. When the first one ends, the next one begins, even while you sleep."
+      ],
+      "voice": "audio/narration/en/professions-queue.mp3"
+    },
     "community-welcome": {
       "text": [
         "Your character's fifth level… The System has opened the Community to you."

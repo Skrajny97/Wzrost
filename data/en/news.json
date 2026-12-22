@@ -2718,6 +2718,11 @@
     "0.8.56": {
       "title": "Version 0.8.56",
       "body": "- Marketplace: “Buy” now has “Auctions”, everything you can bid on in one list, the soonest to end first. Beside it, “All items” from every slot at once.\n- You can now choose the rarity and the Tier right above the list of items.\n- On a computer, rows of tabs and filters that a mouse could not scroll now stand in several lines.\n- The Beast Chest and the Conquest chests now open the same way as the chests of the Expedition Gate. We also fixed the second chest opened in a row: with only a few things inside, it opened without its animation."
+    },
+    "0.8.57": {
+      "title": "Version 0.8.57",
+      "body": "- In the Professions you can now set up several orders one after another. When the first one ends, the next one starts by itself, even while you sleep.\n- Your character and each Avatar have a queue of their own for 3 orders, counting the one under way. For System Points you can extend all the queues at once to 5 orders, and then to 8.\n- You can queue the setting of stones too, also in what you or your companions wear.\n- In the Professions tab you see at a glance who is working, how long it will take and what comes next.\n- “Collect all” claims every finished order at once, with one mini-game.\n- The Fame Chest of tier V now has a golden look of its own.",
+      "big": {"name": "A queue of orders in the Professions"}
     }
   }
 }

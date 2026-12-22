@@ -1593,13 +1593,14 @@ export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.
 // The Brama Wypraw's scene, in the light of its torches or at dusk, and the
 // chest that waits in a niche (guild-gate.js).
 export const gateArt = (id) => `/art/gate/${id}.png`;
-// The chest of a day's boss and of the Nemezis large (gate-chest-fx.js),
-// each shut (<id>-closed), breaking with light (<id>-crack) and open
+// The chests of the Gildia large (gate-chest-fx.js): the ordinary one, the
+// Nemezis's and the golden one of the Skrzynia Sławy's top tier, each shut (<id>-closed), breaking with light (<id>-crack) and open
 // (<id>-open), on one canvas so that they lie on each other: its size,
 // the row its lid opens over and the middle row of the gold inside.
 export const GATE_CHESTS = {
   day: { id: 'chest', width: 104, height: 116, seam: 67, mouth: 60 },
   week: { id: 'nemesis', width: 128, height: 150, seam: 92, mouth: 84 },
+  fame: { id: 'fame', width: 104, height: 116, seam: 61, mouth: 54 },
 };
 export const gateChestSprite = (weekly = false) => iconArt(weekly ? 'gate-nemesis-chest' : 'gate-chest', 32, 'gift');
 // The pictures of the Labirynt Systemu and the Rdzeń (art/labyrinth/, 850–866,

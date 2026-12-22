@@ -4,7 +4,7 @@
     "characterXpShare": 0.1,
     "stack": 1000
   },
-  "intro": "W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej.",
+  "intro": "W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej. Następne zlecenia poczekają w kolejce i ruszą same, jedno po drugim.",
   "avatar": {
     "name": "Awatar Systemu",
     "price": 10000,
@@ -608,6 +608,20 @@
       "swapEat": ["Zjedz"],
       "swapNote": ["Po zjedzeniu obecny posiłek ({current}) przestanie działać, choć zostało mu {time} wypraw, a jego premia przepadnie."],
       "noDish": ["Nie masz tej potrawy w Spiżarni."]
+    }
+  },
+  "orders": {
+    "$comment": "Kolejka zleceń (decyzje autora 3139–3143 A i wygląd 3197, 22.12.2026; src/engine/work-orders.js, src/server/work-orders.js, src/server/work-queue.js): places: miejsca w kolejce każdego pracującego, razem z pracą w toku i zleceniami gotowymi do odbioru; hours: ile godzin mogą trwać razem zlecenia czekające; spaces: kolejne rozszerzenia (miejsca po zakupie i cena w Punktach Systemu), kupowane po kolei, raz i na stałe. game: słowa jednej minigry dla wszystkich odbieranych zleceń ({button}: przycisk minigry pierwszego z nich, {value}: procent).",
+    "places": 3,
+    "hours": 24,
+    "spaces": [
+      { "places": 5, "price": 500 },
+      { "places": 8, "price": 500 }
+    ],
+    "game": {
+      "kicker": "Kolejka zleceń · jedna minigra dla wszystkich",
+      "text": "Stuknij „{button}”, gdy znacznik jest w zielonym polu. Każde trafienie: +5% zdobyczy, trzy trafienia: +20%. Przedmioty i biżuteria dostają większą szansę na wyższą rzadkość.",
+      "bonus": "+{value}% zdobyczy"
     }
   },
   "minigame": {

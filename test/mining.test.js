@@ -1128,7 +1128,8 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal((await jewel({ set: true, itemId: weapon.id, gem: 'agate' })).data.error.code, 'locked');
     const started = await jewel({ set: true, itemId: weapon.id, gem: 'quartz' });
     assert.equal(started.status, 201);
-    assert.deepEqual(started.data.character.activity.set, { gem: 'Kwarc', item: weapon.name });
+    // With the gem and the item's id, for their pictures in the queue of orders.
+    assert.deepEqual(started.data.character.activity.set, { gem: 'Kwarc', item: weapon.name, gemId: 'quartz', itemId: weapon.id });
     assert.equal(started.data.character.activity.minutes, 15);
     await age(15);
     const { report, character: after } = (await claim()).data;

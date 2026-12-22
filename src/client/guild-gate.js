@@ -190,7 +190,7 @@ export function mountGuildGate(container, first) {
       line: [chest.title ?? chest.name, half && texts.chestHalf].filter(Boolean).join('. '),
       held,
       character,
-      weekly: Boolean(chest.weekly),
+      chest: chest.weekly ? 'week' : 'day',
       half,
       from: niche,
       words: { opened: texts.openedTitle, gold: texts.winGold, notInBag: texts.notInBag },
@@ -420,7 +420,7 @@ export function mountGuildGate(container, first) {
     const wait = view.strike?.rally ? rallyTurn(view.strike.rally) : null;
     if (wait !== null && wait < 2 ** 31) turn = setTimeout(refresh, wait);
     fill(body, h('section', { class: 'card gate-card', 'aria-label': texts.title }, scenePart(), bossPart()), linksPart());
-    for (const weekly of new Set(chests.map((chest) => Boolean(chest.weekly)))) preloadGateChest(weekly);
+    for (const chest of chests) preloadGateChest(chest.weekly ? 'week' : 'day');
   }
 
   show(first);

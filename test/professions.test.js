@@ -265,7 +265,7 @@ describe('herbalism through the API', () => {
     const { data } = await call('GET', '/api/character', { cookie });
     const { intro, list, gathering } = data.character.professions;
     // The System's words over the squares, which the narrator points at.
-    assert.equal(intro, 'W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej.');
+    assert.equal(intro, 'W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej. Następne zlecenia poczekają w kolejce i ruszą same, jedno po drugim.');
     assert.deepEqual(list.map((profession) => [profession.name, profession.level, profession.soon]), [
       ['Zielarstwo', 1, false],
       ['Alchemia', 1, false],

@@ -47,7 +47,7 @@ export async function skipTime(context) {
       .bind(maxHp, now, player.row.id)
       .run();
   }
-  return json({ character: characterView(await loadPlayer(db, session.userId), now) });
+  return json({ character: characterView(await loadSettled(db, session.userId, now), now) });
 }
 
 // A Kulka Systemu soon, for trying the orbs and recording them (orbs.js):

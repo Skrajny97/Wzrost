@@ -78,9 +78,22 @@ const sheetDrawer = (element, width) => (index) => {
 // with `avatar`, the Awatar Systemu's, in the System's light. Null for a
 // profession without a scene.
 export function workScene(professionId, activity, { avatar = false } = {}) {
+  const stage = workFigure(professionId, { avatar });
+  if (!stage) return null;
+  const sheet = config().work[professionId];
+  const shelf = workShelf(activity);
+  if (sheet.moment) nowAndThen(stage, () => (sheet.moment.kind === 'bird' ? bird(stage) : burst(stage, sheet.moment)));
+  return { element: h('div', { class: 'scene', 'aria-hidden': 'true' }, stage, shelf.element), update: shelf.update };
+}
+
+// The stage of that scene alone, the figure at work in its place in the
+// light of the hour; `small`, at half its size, for the workers on the
+// Profesje tab (work-queue.js). Null for a profession without a scene.
+export function workFigure(professionId, { avatar = false, small = false } = {}) {
   const sheet = config()?.work[professionId];
   if (!sheet) return null;
-  const stage = h('div', { class: `scene-stage scene--${dayPart()}${avatar ? ' scene--avatar' : ''}` }, frames(sheet, 'scene-figure'));
+  const scale = (sheet.scale ?? SCALE) / (small ? 2 : 1);
+  const stage = h('div', { class: `scene-stage${small ? ' scene-stage--small' : ''} scene--${dayPart()}${avatar ? ' scene--avatar' : ''}`, 'aria-hidden': 'true' }, frames({ ...sheet, scale }, `scene-figure${scale < 1 ? ' scene-figure--shrunk' : ''}`));
   // The figure's loop at the phase of the page's clock, as the walk's: a
   // screen drawn anew, as a catch of a Kulka Profesji draws it (orbs.js),
   // goes on where it was (styles.css).
@@ -90,9 +103,7 @@ export function workScene(professionId, activity, { avatar = false } = {}) {
     stage.classList.add('scene-stage--place');
     stage.style.setProperty('--place-art', `url("${art}")`);
   }
-  const shelf = workShelf(activity);
-  if (sheet.moment) nowAndThen(stage, () => (sheet.moment.kind === 'bird' ? bird(stage) : burst(stage, sheet.moment)));
-  return { element: h('div', { class: 'scene', 'aria-hidden': 'true' }, stage, shelf.element), update: shelf.update };
+  return stage;
 }
 
 // A scene of one sheet looping in its stage in the light of the hour, as a

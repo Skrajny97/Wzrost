@@ -657,6 +657,8 @@ test("the places of the narrator's lines of 6.11.2026 are marked on their screen
     [['guild-beast.js'], 'guild-beast'],
     // The Brama's week of bosses (GUILD_GATE, 22.12.2026).
     [['guild-gate.js'], 'guild-gate-week'],
+    // Orders one after another in the Profesje (3144 A, 22.12.2026).
+    [['screens', 'professions.js'], 'professions-queue'],
     [['guild-trials.js'], 'guild-trials-board'],
     [['guild-requests.js'], 'guild-requests'],
     [['guild-exchange.js'], 'guild-exchange'],

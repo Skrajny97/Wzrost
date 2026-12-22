@@ -73,7 +73,7 @@
   "entries": {
     "away": {
       "question": "Does an exploration go on when I close the game?",
-      "answer": "Yes. An exploration, a rest, work in a profession and building in the Camp all go on, even with the phone switched off. The exploration's report waits until you come back to the game."
+      "answer": "Yes. An exploration, a rest, work in a profession and building in the Camp all go on, even with the phone switched off. In the Professions the next order in the queue begins too. The exploration's report waits until you come back to the game."
     },
     "time-points": {
       "question": "Where do Time Points come from and what are they for?",
@@ -82,6 +82,10 @@
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",
       "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level: at most half of what the next level needs, and from level 250 at most a quarter.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
+    },
+    "work-queue": {
+      "question": "How do I set up several works in the Professions one after another?",
+      "answer": "In the Professions tab, tap your character or an Avatar, then “Add an order”. When a work ends, the next one starts by itself, also while you are not playing.\n- Your character and each Avatar have a queue of their own. It holds 3 orders, counting the one under way and the finished ones still to be claimed. For System Points you can extend it to 5, and then to 8.\n- The waiting orders can take 24 hours together at most.\n- The ingredients are taken at once. Remove a waiting order from the queue and all of it goes back to your character.\n- When you stop your character's work, its queue pauses until you resume it. You can then go on an exploration.\n- What is done you claim all at once, with one mini-game."
     },
     "evolution": {
       "question": "At what level are the evolutions?",
@@ -105,7 +109,7 @@
     },
     "chest-at-hand": {
       "question": "Do I have to take materials out of the Account Chest to use them?",
-      "answer": "No. From level 20 a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and exchange resources at the Disassembly Table.\nThe character's own goods go first, and only then those from the chest. When you call a work off, the ingredients come back to the character that began it.\nSelling, trading with players, donations to the Guild and presents take only what the character carries. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
+      "answer": "No. From level 20 a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and exchange resources at the Disassembly Table.\nThe character's own goods go first, and only then those from the chest. When you call a work off or remove it from the queue, the ingredients come back to the character that began it.\nSelling, trading with players, donations to the Guild and presents take only what the character carries. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
     },
     "gem-levels": {
       "question": "From what level can I set an Emerald, a Sapphire, a Ruby and a Diamond?",
@@ -133,7 +137,7 @@
     },
     "system-points": {
       "question": "Where do System Points come from and what can I spend them on?",
-      "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue."
+      "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue. In the Professions they extend your queue of orders."
     },
     "rate-changes": {
       "question": "Where can I say what I think of the changes in the game?",
