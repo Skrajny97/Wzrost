@@ -18,7 +18,10 @@ final class StoreTests: XCTestCase {
         session.disableDialogs = true
     }
 
-    func testThePacksWithTheirPrices() async {
+    func testThePacksWithTheirPrices() async throws {
+        // Asked straight first, so that a silent store says why.
+        let products = try await Product.products(for: Store.packs)
+        XCTAssertEqual(products.count, 4, "the simulator's store has \(products.map(\.id))")
         let offers = await Store.shared.offers()
         XCTAssertEqual(offers.compactMap { $0["id"] }, ["ps_250", "ps_500", "ps_1000", "ps_2500"])
         XCTAssertTrue(offers.allSatisfy { !($0["price"] ?? "").isEmpty })
@@ -39,6 +42,8 @@ final class StoreTests: XCTestCase {
     }
 
     func testNothingButThePacks() async {
+        let offers = await Store.shared.offers()
+        XCTAssertFalse(offers.isEmpty, "a store with nothing in it would pass the rest")
         let other = await Store.shared.buy("ps_1", order: order)
         XCTAssertEqual(other, ["result": "unavailable"])
         let noOrder = await Store.shared.buy("ps_250", order: "")

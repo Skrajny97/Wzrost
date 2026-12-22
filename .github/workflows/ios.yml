@@ -76,10 +76,13 @@ jobs:
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 
+      # Signed for this machine only ("-", no account): Apple's stand-in of its
+      # store knows an app by its signature (StoreTests). What needs an
+      # account (ios/Insight.entitlements) is left out.
       - name: Budowanie
         working-directory: ios
         run: |
-          xcodebuild build-for-testing -project Insight.xcodeproj -scheme Insight -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=YES -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 \
+          xcodebuild build-for-testing -project Insight.xcodeproj -scheme Insight -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=YES -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= > "$RUNNER_TEMP/build.log" 2>&1 \
             || { grep -E '(error|warning: unre)|BUILD' "$RUNNER_TEMP/build.log" | sort -u | head -n 60; exit 1; }
           grep -E 'warning:' "$RUNNER_TEMP/build.log" | grep -v appintents | sort -u | head -n 20 || true
 
