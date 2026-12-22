@@ -18,6 +18,16 @@ const main = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const ENV = { ASC_KEY_ID: 'MAIN234567', ASC_ISSUER_ID: '57246542-96fe-1a63-e053-0824d0110aaa', ASC_KEY_P8: main.privateKey.export({ type: 'pkcs8', format: 'pem' }) };
 const NAME = 'Imię Nazwisko';
 const WORLD = { POL: 'PLN', DEU: 'EUR', USA: 'USD', GBR: 'GBP', CZE: 'CZK', CHN: 'CNY', JPN: 'JPY', KOR: 'KRW', VNM: 'VND' };
+// Apple's own way with prices: whole and a bit under in the west, as it made
+// 0,99 EUR of 6,00 zł and 2,99 of 11,99 on 22.12.2026.
+const makes = (price, from, to) => {
+  if (from === to) return price;
+  const euro = from === 'POL' ? price / 4 : from === 'CZE' ? price / 25 : Number(price);
+  if (to === 'CZE') return `${Math.round(euro * 25)}.0`;
+  if (to === 'POL') return (euro * 4).toFixed(2);
+  return from === 'POL' ? (Math.max(1, Math.round(euro * 0.95)) - 0.01).toFixed(2) : Number(price).toFixed(2);
+};
+const LISTED = { CZE: ['25.0', '37.0', '38.0', '39.0', '75.0'], other: ['0.99', '1.49', '1.50', '1.99', '2.99', '5.99', '6.49', '13.99'] };
 const PICTURE = randomBytes(3001);
 const SKUS = payments.packs.map((pack) => pack.playId);
 
@@ -31,6 +41,8 @@ const fresh = () => ({
   countries: null,
   itself: false,
   age: Object.fromEntries(Object.keys(card.age).map((name) => [name, null])),
+  // Apple takes the new words and shows the old ones (22.12.2026).
+  shows: (age) => Object.fromEntries(Object.entries(age).map(([name, value]) => [name, { FREQUENT: 'FREQUENT_OR_INTENSE', INFREQUENT: 'INFREQUENT_OR_MILD' }[value] ?? value])),
   rated: null,
   packs: new Map(),
   pictures: 'COMPLETE',
@@ -55,21 +67,22 @@ describe('The game’s card in the App Store', () => {
     const to = (type, key) => ({ data: { type, id: key } });
     const territory = (one) => row('territories', one, { currency: WORLD[one] });
     const pack = [...apple.packs.values()].find((one) => one.id === id);
-    const point = (one, sku, price, where = 'POL') => row(sku === 'app' ? 'appPricePoints' : 'inAppPurchasePricePoints', `${sku}~${price}~${where}`, { customerPrice: where === 'POL' ? price : (price / 4).toFixed(2) }, { territory: to('territories', where) });
-    const near = (type, sku) => {
-      const all = apple.prices.map((price) => point(type, sku, price));
-      assert.equal(searchParams.get('filter[territory]'), 'POL');
+    const point = (sku, price, where) => row(sku === 'app' ? 'appPricePoints' : 'inAppPurchasePricePoints', `${sku}~${price}~${where}`, { customerPrice: price }, { territory: to('territories', where) });
+    const near = (sku) => {
+      const where = searchParams.get('filter[territory]').split(',');
+      assert.ok(where.length <= 5);
+      const every = where.flatMap((one) => (one === 'POL' ? apple.prices : (LISTED[one] ?? LISTED.other)).map((price) => point(sku, price, one)));
       // In two pages, the next at Apple's own address.
-      if (searchParams.get('cursor')) return { data: all.slice(3) };
-      return { data: all.slice(0, 3), links: { next: `https://api.appstoreconnect.apple.com${pathname}?${searchParams}&cursor=2` } };
+      if (searchParams.get('cursor')) return { data: every.slice(3) };
+      return { data: every.slice(0, 3), links: { next: `https://api.appstoreconnect.apple.com${pathname}?${searchParams}&cursor=2` } };
     };
     const same = () => {
-      const [sku, price] = id.split('~');
-      const where = searchParams.get('filter[territory]').split(',').filter((one) => WORLD[one]);
-      return { data: where.map((one) => point(null, sku, price, one)), included: where.map(territory) };
+      const [sku, price, from] = id.split('~');
+      const where = Object.keys(WORLD).filter((one) => one !== from);
+      return { data: where.map((one) => point(sku, makes(price, from, one), one)), included: where.map(territory) };
     };
     const what = `${request.method} ${version} ${kind}${rest ? `/${rest}` : ''}`;
-    if (apple.late[what]?.length && apple.late[what].shift()) return { 'GET v1 appInfos/ageRatingDeclaration': { data: row('ageRatingDeclarations', 'AGE1', {}) }, 'GET v2 inAppPurchases/iapPriceSchedule': { data: null } }[what] ?? 404;
+    if (apple.late[what]?.length && apple.late[what].shift()) return { 'GET v1 appInfos/ageRatingDeclaration': { data: row('ageRatingDeclarations', 'AGE1', {}) }, 'GET v2 inAppPurchases/iapPriceSchedule': { data: null }, 'GET v1 appInfos/territoryAgeRatings': { data: [] } }[what] ?? 404;
     switch (what) {
       case 'GET v1 apps':
         return { data: apple.app ? [row('apps', 'APP1', { bundleId: IDENTIFIER })] : [] };
@@ -91,16 +104,18 @@ describe('The game’s card in the App Store', () => {
         return { data: [row('appInfos', 'OLD', { state: 'READY_FOR_DISTRIBUTION' }), row('appInfos', 'INFO1', { state: 'PREPARE_FOR_SUBMISSION' })] };
       case 'GET v1 appInfos/ageRatingDeclaration':
         assert.equal(id, 'INFO1');
-        return { data: row('ageRatingDeclarations', 'AGE1', apple.age) };
+        return { data: row('ageRatingDeclarations', 'AGE1', apple.shows(apple.age)) };
       case 'PATCH v1 ageRatingDeclarations':
         Object.assign(apple.age, data.attributes);
         return { data: row('ageRatingDeclarations', id, apple.age) };
       case 'GET v1 appInfos/territoryAgeRatings': {
+        // Not worked out before every question has its answer.
+        if (!apple.rated && Object.values(apple.age).includes(null)) return { data: [] };
         const rated = apple.rated ?? (apple.age.gamblingSimulated === 'FREQUENT' ? { every: 'EIGHTEEN_PLUS', KOR: 'NINETEEN_PLUS' } : { every: 'FOUR_PLUS' });
         return { data: Object.keys(WORLD).map((one) => row('territoryAgeRatings', one, { appStoreAgeRating: rated[one] ?? rated.every }, { territory: to('territories', one) })) };
       }
       case 'GET v1 apps/appPricePoints':
-        return near(null, 'app');
+        return near('app');
       case 'GET v3 appPricePoints/equalizations':
       case 'GET v1 inAppPurchasePricePoints/equalizations':
         return same();
@@ -141,19 +156,26 @@ describe('The game’s card in the App Store', () => {
       }
       case 'GET v2 inAppPurchases/iapPriceSchedule':
         return { data: pack.price ? row('inAppPurchasePriceSchedules', id, {}, { baseTerritory: to('territories', pack.price.base) }) : null };
-      case 'GET v1 inAppPurchasePriceSchedules/manualPrices': {
-        const { price } = apple.packs.get(id.slice(3));
-        return { data: price.rows.map(([where, price], at) => row('inAppPurchasePrices', `P${at}`, {}, { territory: to('territories', where), inAppPurchasePricePoint: to('inAppPurchasePricePoints', `x~${price}`) })), included: price.rows.map(([, price]) => row('inAppPurchasePricePoints', `x~${price}`, { customerPrice: price })) };
+      case 'GET v1 inAppPurchasePriceSchedules/manualPrices':
+      case 'GET v1 inAppPurchasePriceSchedules/automaticPrices': {
+        const { base, rows } = apple.packs.get(id.slice(3)).price;
+        const own = rows.find(([where]) => where === base)?.[1];
+        const some = rest === 'manualPrices' ? rows : Object.keys(WORLD).filter((one) => !rows.some(([where]) => where === one)).map((one) => [one, makes(own, base, one)]);
+        return { data: some.map(([where, price, startDate = null], at) => row('inAppPurchasePrices', `P${at}`, { startDate }, { territory: to('territories', where), inAppPurchasePricePoint: to('inAppPurchasePricePoints', `x~${price}`) })), included: some.map(([, price]) => row('inAppPurchasePricePoints', `x~${price}`, { customerPrice: price })) };
       }
       case 'POST v1 inAppPurchasePriceSchedules': {
-        const [one] = included;
-        const [sku, price] = one.relationships.inAppPurchasePricePoint.data.id.split('~');
-        assert.equal(sku, one.relationships.inAppPurchaseV2.data.id, 'another pack’s price');
-        apple.packs.get(sku.slice(3)).price = { base: data.relationships.baseTerritory.data.id, rows: [['POL', price]] };
+        const sku = data.relationships.inAppPurchase.data.id;
+        assert.deepEqual(data.relationships.manualPrices.data.map((one) => one.id), included.map((one) => one.id));
+        const rows = included.map((one) => {
+          const [whose, price, where] = one.relationships.inAppPurchasePricePoint.data.id.split('~');
+          assert.equal(whose, sku, 'another pack’s price');
+          return [where, price];
+        });
+        apple.packs.get(sku.slice(3)).price = { base: data.relationships.baseTerritory.data.id, rows };
         return { data: row('inAppPurchasePriceSchedules', sku, {}) };
       }
       case 'GET v2 inAppPurchases/pricePoints':
-        return near(null, id);
+        return near(id);
       case 'GET v2 inAppPurchases/inAppPurchaseAvailability':
         return pack.places ? { data: row('inAppPurchaseAvailabilities', id, { availableInNewTerritories: pack.itself }) } : 404;
       case 'GET v1 inAppPurchaseAvailabilities/availableTerritories':
@@ -232,29 +254,26 @@ describe('The game’s card in the App Store', () => {
     assert.deepEqual(apple.sent, []);
     assert.deepEqual(lines.slice(3), [
       `kraje gry: nie ustawione. Mają być: ${WHERE}`,
-      `odpowiedzi o wiek: do wpisania ${Object.keys(card.age).length} z ${Object.keys(card.age).length}`,
-      'wiek według Apple: 4+ (krajów: 9)',
+      `odpowiedzi o wiek: do wpisania ${Object.keys(card.age).length} z ${Object.keys(card.age).length}: ${Object.entries(card.age).map(([name, answer]) => `${name} (puste, ma być ${answer})`).join(', ')}`,
+      'wiek według Apple: jeszcze nie policzony',
       ...[
-        ['ps_250', '6,09', 1.52],
-        ['ps_500', '11,99', 3.0],
-        ['ps_1000', '24,99', 6.25],
-        ['ps_2500', '60,99', 15.25],
-      ].flatMap(([sku, price, there]) => {
-        const as = there.toFixed(2).replace('.', ',');
-        return [`${sku}: nie ma`, `${sku}: cena ${price} zł: jest na liście Apple, nie ustawiona`, `${sku}: ${price} zł to gdzie indziej: ${as} EUR (DEU), ${as} USD (USA), ${as} GBP (GBR), ${as} CZK (CZE)`];
-      }),
+        ['ps_250', '6,09', '0,99', 38],
+        ['ps_500', '11,99', '2,99', 75],
+        ['ps_1000', '24,99', '5,99', 156],
+        ['ps_2500', '60,99', '13,99', 381],
+      ].flatMap(([sku, price, there, crowns]) => [`${sku}: nie ma`, `${sku}: cena ${price} zł: jest na liście Apple, nie ustawiona`, `${sku}: cena w innych krajach: ${price} zł (POL), ${there} EUR (DEU), ${there} USD (USA), ${there} GBP (GBR), ${crowns} CZK (CZE)`]),
       'WYNIK: sprawdzone, nic nie zostało zmienione.',
     ]);
-    // The list of prices is asked for once, page after page, always at the
-    // address the token is meant for.
-    assert.equal(apple.asked.filter((one) => one === 'GET /v1/apps/APP1/appPricePoints').length, 2);
+    // The list of prices is read page after page, always at the address the
+    // token is meant for.
+    assert.equal(apple.asked.filter((one) => one === 'GET /v1/apps/APP1/appPricePoints').length, 2 * SKUS.length);
   });
 
   test('„write” makes the packs, the countries and the answers about age; a second run changes nothing, and „look” says all is ready', async () => {
     const first = await job('write');
     assert.ok(first.good, first.text);
     assert.match(first.text, /ps_2500: założony\nps_2500: nazwa i opis: wpisane po angielsku i po polsku\nps_2500: cena 60,99 zł: ustawiona\nps_2500: kraje: ustawione: 5 z 9[^\n]*\nps_2500: zrzut dla recenzenta: wysłany\nps_2500: gotowy\. Pójdzie do Apple razem z grą\nWYNIK: pakiety, kraje i wiek gotowe\. Do App Store nic nie poszło\.$/);
-    assert.match(first.text, /odpowiedzi o wiek: wpisane (\d+) z \1\nwiek według Apple: 18\+ \(krajów: 8\), 19\+ \(KOR\)/);
+    assert.match(first.text, /odpowiedzi o wiek: wpisane (\d+) z \1\nodpowiedzi o wiek: Apple pokazuje „często” i „rzadko” dawnymi słowami[^\n]*\nwiek według Apple: 18\+ \(krajów: 8\), 19\+ \(KOR\)/);
     assert.deepEqual([...apple.packs.keys()], SKUS);
     for (const { points, price, playId } of payments.packs) {
       const pack = apple.packs.get(playId);
@@ -273,7 +292,7 @@ describe('The game’s card in the App Store', () => {
     assert.deepEqual(apple.sent, []);
     const look = await job('look');
     assert.match(look.text, /WYNIK: sprawdzone, nic nie zostało zmienione\. Wszystko gotowe\.$/);
-    assert.match(look.text, /ps_250: cena 6,09 zł: gotowa\nps_250: 6,09 zł to gdzie indziej: 1,52 EUR/);
+    assert.match(look.text, /ps_250: cena 6,09 zł: gotowa\nps_250: cena w innych krajach: 6,09 zł \(POL\), 0,99 EUR/);
     assert.deepEqual(apple.sent, []);
   });
 
@@ -281,7 +300,7 @@ describe('The game’s card in the App Store', () => {
     apple.prices = ['0.0', '4.99', '5.99', '6.49', '11.99', '24.99', '60.99'];
     const { good, text } = await job('write');
     assert.equal(good, false);
-    assert.match(text, /ps_250: cena: na liście Apple nie ma 6,09 zł\. Najbliższe: 5,99 zł i 6,49 zł\.[^\n]*\nps_250: 5,99 zł to gdzie indziej: 1,50 EUR[^\n]*\nps_250: 6,49 zł to gdzie indziej/);
+    assert.match(text, /ps_250: cena: na liście Apple nie ma 6,09 zł\. Najbliższe: 5,99 zł i 6,49 zł\.[^\n]*\nps_250: 5,99 zł to gdzie indziej: 0,99 EUR[^\n]*\nps_250: 6,49 zł to gdzie indziej/);
     assert.equal(apple.packs.get('ps_250').price, null);
     assert.match(text, /ps_250: Apple mówi, że jeszcze czegoś brakuje\nps_500: założony/);
     card.prices.ps_250 = '5.99';
@@ -305,6 +324,57 @@ describe('The game’s card in the App Store', () => {
     assert.match((await job('write')).text, /ps_2500: cena: Apple nie pokazuje swojej listy cen/);
   });
 
+  test('plans for a price: „look” works them out and compares the packs, „write” sets only the one chosen, once', async () => {
+    apple.prices = ['0.0', '6.00', '6.49', '11.99', '24.99', '60.99'];
+    await job('write');
+    apple.sent = [];
+    const { text } = await job('look');
+    assert.deepEqual(apple.sent, []);
+    // Apple's own of 6,00 zł, then half of the bigger pack, by hand wherever
+    // Apple's is another, and then one price abroad with the rest from it.
+    assert.match(text, /ps_250: 6,00 zł to gdzie indziej: 0,99 EUR \(DEU\)[^\n]*38 CZK \(CZE\)\n/);
+    assert.match(text, /ps_250, propozycja A: podstawa 6,00 zł \(POL\), ręcznie w 5 z 5 krajów\. 6,00 zł \(POL\), 1,49 EUR \(DEU\), 1,49 USD \(USA\), 1,49 GBP \(GBR\), 37 CZK \(CZE\)\nps_250, propozycja A: punkt w ps_250 jest ponad 10% tańszy niż w ps_500 w 0 z 5 krajów, ponad 10% droższy w 0 z 5 krajów\. W Polsce 100% ceny punktu z ps_500\.\nps_250, propozycja A, według walut: PLN 6,00; EUR 1,49; USD 1,49; GBP 1,49; CZK 37\n/);
+    assert.match(text, /ps_250, propozycja B: podstawa 1,49 EUR \(DEU\), ręcznie w 2 z 5 krajów/);
+    assert.match(text, /porównanie: punkt w ps_1000 jest ponad 10% tańszy niż w ps_2500 w 0 z 5 krajów/);
+    // Only what Apple's own leaves wrong is set by hand.
+    apple.packs.get('ps_500').price.rows.push(['CZE', '76.0']);
+    assert.match((await job('look')).text, /propozycja A: podstawa 6,00 zł \(POL\), ręcznie w 4 z 5 krajów[^\n]*38 CZK/);
+    apple.packs.get('ps_500').price.rows.pop();
+
+    const plans = card.propose.ps_250;
+    try {
+      for (const [plan, base, rows, words] of [
+        [plans.A, 'POL', { POL: '6.00', DEU: '1.49', USA: '1.49', GBR: '1.49', CZE: '37.0' }, /cena 6,00 zł \(POL, podstawa\): ustawiona, ręcznie w 5 krajach/],
+        [plans.B, 'DEU', { DEU: '1.49', POL: '6.00' }, /cena 1,49 EUR \(DEU, podstawa\): ustawiona, ręcznie w 2 krajach/],
+      ]) {
+        card.prices.ps_250 = plan;
+        apple.packs.get('ps_250').price = null;
+        const { good, text: said } = await job('write');
+        assert.ok(good, said);
+        assert.match(said, words);
+        assert.deepEqual([apple.packs.get('ps_250').price.base, Object.fromEntries(apple.packs.get('ps_250').price.rows)], [base, rows]);
+        apple.sent = [];
+        assert.ok((await job('write')).good);
+        assert.deepEqual(apple.sent, []);
+      }
+      // The other plan stands there: told of, and left alone; so is a change
+      // of price that waits for its day.
+      card.prices.ps_250 = plans.C;
+      assert.match((await job('write')).text, /ps_250: cena: u Apple jest inna niż 1,49 USD \(USA, podstawa\)/);
+      card.prices.ps_250 = plans.B;
+      apple.packs.get('ps_250').price.rows.push(['DEU', '1.99', '2027-02-01']);
+      assert.match((await job('write')).text, /ps_250: cena: u Apple jest inna/);
+      assert.deepEqual(apple.sent, []);
+      // Half of a pack that has no price yet.
+      Object.assign(card.prices, { ps_250: plans.A });
+      apple.packs.get('ps_250').price = null;
+      apple.packs.get('ps_500').price = null;
+      assert.match((await job('write')).text, /ps_250: ps_500 nie ma jeszcze ceny, więc nie ma z czego wziąć połowy\.\nps_500: jest/);
+    } finally {
+      delete card.prices.ps_250;
+    }
+  });
+
   test('what differs is put right and nothing else is touched', async () => {
     await job('write');
     apple.sent = [];
@@ -315,7 +385,7 @@ describe('The game’s card in the App Store', () => {
     apple.packs.get('ps_500').versions[0].words.get('pl').name = NAME;
     apple.packs.get('ps_1000').places = ['POL', 'DEU', 'USA', 'GBR', 'KOR'];
     const look = await job('look');
-    assert.match(look.text, /kraje gry: do poprawienia 2 \(DEU, KOR\)[^]*do wpisania 1 z \d+: lootBox\n[^]*notatka do poprawienia[^]*ps_500: nazwa i opis: do wpisania po polsku[^]*ps_1000: kraje: inne niż mają być/);
+    assert.match(look.text, /kraje gry: do poprawienia 2 \(DEU, KOR\)[^]*do wpisania 1 z \d+: lootBox \(u Apple false, ma być true\)\n[^]*notatka do poprawienia[^]*ps_500: nazwa i opis: do wpisania po polsku[^]*ps_1000: kraje: inne niż mają być/);
     assert.deepEqual(apple.sent, []);
     const { good, text } = await job('write');
     assert.ok(good, text);
@@ -345,6 +415,27 @@ describe('The game’s card in the App Store', () => {
     for (const what of ['POST appAvailabilities', 'PATCH ageRatingDeclarations']) assert.equal(apple.sent.filter((one) => one.what === what).length, 1);
     assert.equal(apple.sent.filter((one) => one.what === 'POST inAppPurchasePriceSchedules').length, SKUS.length);
     assert.ok(!apple.sent.some((one) => one.what === 'PATCH territoryAvailabilities'));
+  });
+
+  test('an answer about age is told as Apple shows it: a „no” it leaves empty is not written again, another one is named', async () => {
+    await job('write');
+    apple.sent = [];
+    const { shows } = apple;
+    apple.shows = (all) => ({ ...shows(all), advertising: null, violenceRealistic: null });
+    apple.rated = { every: 'EIGHTEEN_PLUS' };
+    const mute = await job('write');
+    assert.ok(mute.good, mute.text);
+    assert.match(mute.text, /odpowiedzi o wiek: gotowe\n[^]*tych „nie” Apple nie pokazuje, choć wiek policzyło: violenceRealistic, advertising\n/);
+    assert.deepEqual(apple.sent, []);
+    // A „yes” left empty is no such thing, nor another answer than ours.
+    apple.shows = (all) => ({ ...shows(all), lootBox: null, contests: 'NONE', horrorOrFearThemes: NAME });
+    const other = await job('write');
+    assert.equal(other.good, false);
+    assert.match(other.text, /do wpisania 3 z \d+: contests \(u Apple NONE, ma być FREQUENT\), lootBox \(puste, ma być true\), horrorOrFearThemes \(u Apple inne, ma być INFREQUENT\)\n/);
+    // While the age is not worked out, an empty one is only not answered yet.
+    Object.assign(apple, { shows: (all) => ({ ...all, advertising: null }), rated: { every: 'EIGHTEEN_PLUS', POL: null } });
+    apple.late['GET v1 appInfos/territoryAgeRatings'] = Array(9).fill(true);
+    assert.match((await job('look')).text, /do wpisania 1 z \d+: advertising \(puste, ma być false\)/);
   });
 
   test('names Apple is looking at are left alone; after that a new version is begun with them', async () => {
@@ -431,8 +522,13 @@ describe('The game’s card in the App Store', () => {
     // D2 B and D5 A.
     assert.deepEqual([card.age.gamblingSimulated, card.age.ageRatingOverrideV2], ['FREQUENT', 'NONE']);
     for (const one of ['CHN', 'KOR', 'VNM']) assert.ok(card.without.includes(one));
-    // A price chosen in place of one Apple does not have stays near it.
-    for (const [sku, chosen] of Object.entries(card.prices)) assert.ok(/^\d+\.\d\d$/.test(chosen) && Math.abs(chosen * 100 - payments.packs.find((pack) => pack.playId === sku).price) <= payments.packs.find((pack) => pack.playId === sku).price / 10, sku);
+    // A price in Poland chosen in place of one Apple does not have stays near
+    // the game's own, which the limit of purchases counts by.
+    for (const [sku, plan] of [...Object.entries(card.prices), ...Object.entries(card.propose).flatMap(([one, plans]) => Object.values(plans).map((each) => [one, each]))]) {
+      const ours = payments.packs.find((pack) => pack.playId === sku).price;
+      const chosen = plan.fixed?.POL ?? plan;
+      assert.ok(/^\d+\.\d\d$/.test(chosen) && Math.abs(chosen * 100 - ours) <= ours / 10, sku);
+    }
     const file = readFileSync(new URL('../tools/app-store-card.jpg', import.meta.url));
     // A JPEG of 1290 × 2796, the size of the 6.9-inch iPhone.
     const frame = file.indexOf(Buffer.from([0xff, 0xc0]));

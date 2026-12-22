@@ -199,6 +199,44 @@ export const patch = (ask, type, id, attributes, version = 1) => ask('PATCH', at
 // A value of Apple's that may be printed when it has the shape it should.
 export const number = (value, shape) => (shape.test(String(value)) ? value : '?');
 
+export const link = (type, id) => ({ data: { type, id } });
+
+// One that may not be there yet: null, whether Apple says 404 or gives an
+// answer with nothing in it.
+export const maybe = (asking) =>
+  asking.catch((error) => {
+    if (error instanceof Refused && [200, 404].includes(error.status)) return null;
+    throw error;
+  });
+
+// Every row of a list, page after page. Of Apple's address of the next page
+// only the path is taken, so the token goes where it always does.
+export async function all(ask, path) {
+  const rows = [];
+  const beside = new Map();
+  for (let next = path, pages = 0; next; pages += 1) {
+    if (pages === 50) throw new Stopped('lista Apple nie ma końca.');
+    const { data, included = [], links } = await ask('GET', next, undefined, { whole: true });
+    rows.push(...data);
+    for (const one of included) beside.set(`${one.type} ${one.id}`, one);
+    const more = links?.next && new URL(links.next);
+    next = more ? more.pathname + more.search : null;
+  }
+  return { rows, beside };
+}
+
+// What stands there after a change: Apple may show it only a few seconds
+// later (22.12.2026), so it is read until it is as it should be, five times
+// at most.
+export async function settled(read, good, wait) {
+  let now = await read();
+  for (let tries = 1; tries < 5 && !good(now); tries += 1) {
+    await wait(4000);
+    now = await read();
+  }
+  return now;
+}
+
 export async function theApp(ask) {
   const query = new URLSearchParams({ 'filter[bundleId]': IDENTIFIER, 'fields[apps]': 'bundleId', limit: '200' });
   return (await ask('GET', `/v1/apps?${query}`)).find((row) => row.attributes?.bundleId === IDENTIFIER)?.id ?? null;
