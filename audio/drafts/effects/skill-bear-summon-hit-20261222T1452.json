@@ -1,0 +1,12 @@
+{
+  "id": "skill-bear-summon-hit",
+  "payload": {
+    "text": "a giant bear's paw slamming down: one massive heavy blow with a deep thud, cracking earth and tearing leather, a single powerful impact, close, no reverb, no music",
+    "duration_seconds": 1,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-bear-summon-hit-20261222T1452-0.mp3"
+  ],
+  "credits": 20
+}

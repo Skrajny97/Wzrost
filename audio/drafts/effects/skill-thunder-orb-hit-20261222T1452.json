@@ -1,0 +1,12 @@
+{
+  "id": "skill-thunder-orb-hit",
+  "payload": {
+    "text": "big bright electric arcs snapping and showering sparks after a strike, loud heavy crackling that dies away, close, clean, no hum, no music",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-thunder-orb-hit-20261222T1452-0.mp3"
+  ],
+  "credits": 24
+}

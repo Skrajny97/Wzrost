@@ -1,0 +1,13 @@
+{
+  "id": "skill-ancient-herd",
+  "payload": {
+    "text": "one long dark bellow of a gigantic ancient beast, like a huge deep war horn blown in a forest at night, low, hoarse, resonant and ominous, a single held note that swells, not a cow, no moo, no music",
+    "duration_seconds": 2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-20261222T1452-0.mp3",
+    "audio/drafts/effects/skill-ancient-herd-20261222T1452-1.mp3"
+  ],
+  "credits": 80
+}

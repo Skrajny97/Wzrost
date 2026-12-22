@@ -1,0 +1,13 @@
+{
+  "id": "skill-bear-summon",
+  "payload": {
+    "text": "a huge adult grizzly bear standing up and roaring right in front of the microphone: one long deep hoarse guttural roar from its chest, low pitched, wet and rattling in the throat, ending in a heavy breath, real animal recording, close, dry, not a lion, not a dinosaur, no reverb, no music",
+    "duration_seconds": 2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-bear-summon-20261222T1452-0.mp3",
+    "audio/drafts/effects/skill-bear-summon-20261222T1452-1.mp3"
+  ],
+  "credits": 80
+}

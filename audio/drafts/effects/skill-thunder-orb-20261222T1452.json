@@ -1,0 +1,13 @@
+{
+  "id": "skill-thunder-orb",
+  "payload": {
+    "text": "lightning striking right next to the listener: one enormous sharp tearing crack and at once a heavy deep thunder boom that rolls away, deafening, close, cinematic, clean, no rain, no wind, no music",
+    "duration_seconds": 2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-thunder-orb-20261222T1452-0.mp3",
+    "audio/drafts/effects/skill-thunder-orb-20261222T1452-1.mp3"
+  ],
+  "credits": 80
+}

@@ -1,0 +1,12 @@
+{
+  "id": "skill-thunder-orb-start",
+  "payload": {
+    "text": "air sucked inward with a deep electric hum that rises fast and gets louder and louder until it is about to burst, powerful, cinematic, clean, no music",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-thunder-orb-start-20261222T1452-0.mp3"
+  ],
+  "credits": 24
+}

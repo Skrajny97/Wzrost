@@ -1,0 +1,12 @@
+{
+  "id": "skill-ancient-herd-hit",
+  "payload": {
+    "text": "a charging herd crashing into a wall of shields: one enormous impact, splintering wood, breaking metal and heavy debris, deep and powerful, cinematic, no voices, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-hit-20261222T1452-0.mp3"
+  ],
+  "credits": 28
+}

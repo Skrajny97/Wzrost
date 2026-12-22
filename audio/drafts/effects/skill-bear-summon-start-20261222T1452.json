@@ -1,0 +1,12 @@
+{
+  "id": "skill-bear-summon-start",
+  "payload": {
+    "text": "the very low guttural growl of a huge bear, a wet rattling rumble deep in its chest, slow and threatening, real animal recording, very close, dry, no reverb, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-bear-summon-start-20261222T1452-0.mp3"
+  ],
+  "credits": 36
+}

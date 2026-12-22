@@ -1,0 +1,12 @@
+{
+  "id": "skill-ancient-herd-start",
+  "payload": {
+    "text": "a stampede of a hundred heavy bison: a roaring mass of thundering hooves shaking the ground, growing louder and louder and rolling over the listener, deep, powerful, cinematic, no animal voices, no music",
+    "duration_seconds": 2.2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-start-20261222T1452-0.mp3"
+  ],
+  "credits": 44
+}
