@@ -1,0 +1,14 @@
+{
+  "id": "gate-nemesis-chest",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a dark closed treasure chest seen straight from the front, planks of charred black oak bound with blackened iron bands, short iron spikes on its rounded lid, a horned beast's skull of grey iron as its lock in the middle, claw-shaped iron feet, a thin line of violet light under its lid, the chest alone, no ground, no shadow, no background",
+  "style": "src/client/art/icons/gate-chest.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023224934592141047
+  },
+  "images": 1
+}
