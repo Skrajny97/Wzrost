@@ -862,6 +862,8 @@
     "src/client/hermit-time.js",
     "src/client/screens/brotherhoods.js",
     "src/client/screens/market.js",
+    "src/client/market-screens.js",
+    "src/client/market-sell.js",
     "src/client/tannery.js",
     "src/client/resident-gifts.js",
     "src/client/stable.js",

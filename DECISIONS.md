@@ -3642,6 +3642,25 @@ Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” z
 9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
 10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
 
+## Targowisko od nowa (22.12.2026)
+
+Autor chciał, żeby Targowisko wyglądało i działało bardziej intuicyjnie. Makiety przyjął na stronie ocen: 3173 (układ), 3174 B (przedmioty jako lista, nie kafelki) i 3175 (wszystkie pięć zmian zasad). Obrazki czterech kwadratów wybrał z wersji PixelLab: Kupuję 2, Sprzedaję 1, Moje oferty 2, Kupcy 2 (`src/client/art/squares/market-*.png`).
+
+1. **Start** (`#/osada/market`): cztery kwadraty Kupuję, Sprzedaję, Moje oferty i Kupcy, każdy ze słowem, co się tam dzieje. Nad nimi to, co czeka na odebranie, z przyciskiem „Odbierz”. Pod nimi „Jak to działa?”.
+2. **Kupuję** (`/buy`): „Dla Ciebie” (`/better`, przedmioty lepsze od noszonych, dla postaci i dla każdego towarzysza), miejsca na ekwipunek (`/items/<miejsce>`), rodzaje towarów (`/goods/<rodzaj>`) i wyszukiwanie po nazwie (`/find`).
+3. **Lista przedmiotów** (3174 B): obrazek, nazwa, poziom i czas do końca, o ile wzrośnie Moc, cena. Wiersze są takie same na telefonie i na komputerze. „Dla mnie” to przedmioty, które ktoś z drużyny może założyć i które nie są dużo niższe od poziomu postaci (`market.browse.nearShare`). Klasa, Tier, rzadkość, poziom, sposób sprzedaży i kolejność są w jednym oknie „Filtry”. Poziom i kolejność zapamiętuje urządzenie.
+4. **Towar na sztuki.** Gracz wpisuje, ile chce, a gra bierze od najtańszych sprzedawców, najwyżej od dziesięciu naraz (`browse.sellers`, `piecesPlan`). Cena stoi na przycisku. Strona liczy ją tak samo jak serwer (`market-plan.js`, test porównuje oba). Oferty tylko w całości i licytacje są pod „Całe paczki i licytacje”.
+5. **Nikt nie zapłaci więcej, niż mówił przycisk.** Zakup wysyła cenę z przycisku, a gdy w tej chwili wychodzi drożej, serwer odmawia i podaje nową („Cena się zmieniła. Teraz to … zł.”). Taniej kupuje od razu. Dlatego osobne pytanie „Na pewno?” znikło. Gdy ktoś był szybszy i zostało mniej sztuk, kupuje się tyle, ile zostało, a gra mówi ile.
+6. **Prosto do plecaka.** To, co kupione od razu, trafia do plecaka, a przedmiot można od razu założyć. Gdy plecak jest pełny, przedmiot czeka w „Moje oferty”. Wygrane licytacje, zapłata i towar bez kupca czekają tam jak dotąd. Reputacja z handlu przychodzi razem z towarem i złotem, z tym samym limitem dnia.
+7. **Ceny podobnych przedmiotów:** środkowa cena (mediana) sprzedanych w ostatnich 30 dniach, ten sam rodzaj i rzadkość, poziom o najwyżej 10 albo 10% wyższy lub niższy (`market.similar`). Przy wystawianiu cena wpisuje się sama: zwykła, gdy sprzedano co najmniej 3 podobne, inaczej najniższa z wystawionych.
+8. **Sprzedaję** (`/sell`): plecak w kafelkach, pod każdym zwykła cena (złota) albo cena złomiarza (szara). To samo okno otwiera „Wystaw na Targowisku” z plecaka. Sposób sprzedaży (na sztuki, w całości, licytacja) zapamiętuje urządzenie.
+9. **Moje oferty** (`/mine`): co czeka, co stoi i ile się już sprzedało, licytacje, historia (dawny Rejestr) i miejsca. „Wystaw znów” wystawia od razu z tą samą ceną, a stuknięcie w rzecz pozwala zmienić cenę.
+10. **Kupcy** (`/merchants`): Gościwit z podarunkami i kartami, jego towar i wędrowny handlarz.
+11. **Serwer** (`src/server/market-pages.js`): `GET /api/market/screen?at=…` daje tylko to, co pokazuje jeden ekran, po kawałku (`browse.page`, najwyżej `browse.most`). Zakup, licytacja i wystawienie oddają od razu świeży ekran. Stare `GET /api/market` zostaje dla stron otwartych przed aktualizacją i dla testów.
+12. **Narrator:** cztery kwestie bez zmian i bez nowych nagrań, pokazują teraz kwadraty i „Jak to działa?”, tylko na starcie.
+13. **Nie weszło:** „Wystawiaj, aż się sprzeda” zostaje pomysłem na później.
+14. **Testy:** `test/market-screens.test.js` (serwer: ekrany, zakup od kilku sprzedawców, dwóch kupujących naraz, pełny plecak, droższa cena), `test/market-screens-page.test.js` i `test/market-bag-page.test.js` (strona).
+
 ## Listy w zapytaniach do bazy (22.12.2026)
 
 1. **Co się psuło.** D1 przyjmuje najwyżej 100 wartości w jednym zapytaniu. Lista wpisana po jednej wartości (`IN (?, ?, …)`) działa, dopóki gracz nie ma czegoś więcej niż 100. Tak przestawały działać „Odbierz wszystko” przy 48 paczkach albo około 17 różnych towarach i sprzedaż 99 przedmiotów naraz (poprawione w 0.8.50).

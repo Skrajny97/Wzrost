@@ -15,7 +15,7 @@ import { reorderable } from './reorder.js';
 import { playSound } from './sound.js';
 import { call, state, testModeOn } from './state.js';
 import { afterSheet, closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from './ui.js';
-import { bagListing } from './screens/market.js';
+import { bagListing } from './market-sell.js';
 
 // A material's picture, the universal material's by its rarity (#295), a
 // part's by its id, or a hammer. `material` is a part's id, a stack's key
@@ -166,7 +166,7 @@ export function materialSheet(material, start = 1) {
     ),
     pieces.node,
     // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
-    bagListing({ kind: 'material', key: material.key, name: materialTitle(material), count: material.count, scrap: material.price }, () => count),
+    bagListing({ kind: 'material', key: material.key, name: materialTitle(material), rarity: material.rarity, material, count: material.count, scrap: material.price }, () => count),
     toChest?.node,
     h('div', { class: 'sheet-actions' }, process, sell),
   );

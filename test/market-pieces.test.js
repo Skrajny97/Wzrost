@@ -153,15 +153,17 @@ describe('offers with "Kup teraz" alone and by the piece through the API', () =>
     assert.deepEqual([await goldOf('Kupiec'), (await parcels('Zielarka'))[0]], [9700, { kind: 'gold', count: 297, reason: 'sold', price: 300 }]);
   });
 
-  test('pieces bought by many: one parcel and one line for each side, the fee on all of it, the averages, a deal each and the Sława once', async () => {
+  test('pieces bought by many: straight into the bag, one parcel for the seller and one line for each side, the fee on all of it, the averages, a deal each and the Sława once', async () => {
     const id = await pieces();
     const [seen] = (await market('Kupiec', '?kind=herb')).offers;
     assert.deepEqual([seen.goods.count, seen.buyNow, seen.pieces, seen.fixed], [500, 5000, { price: 12, listed: 500 }, true]);
     assert.equal((await act('Kupiec', 'bid', { offerId: id, amount: 6000 })).data.error.code, 'no_bids');
     for (let n = 0; n < 5; n += 1) good(await act('Kupiec', 'buy', { offerId: id, count: 1 }));
     const more = good(await act('Kupiec', 'buy', { offerId: id, count: 35 }));
-    assert.deepEqual([more.bought, more.character.gold], [{ price: 420, count: 35, left: 460 }, 10000 - 480]);
-    assert.deepEqual(await parcels('Kupiec'), [{ kind: 'herb', count: 40, reason: 'bought', price: 480 }]);
+    assert.deepEqual([more.bought, more.character.gold], [{ price: 420, count: 35, sellers: 1, left: 460 }, 10000 - 480]);
+    // Straight into the buyer's bag, as from others (3175).
+    assert.deepEqual([await parcels('Kupiec'), await herbsOf('Kupiec')], [[], 40]);
+    assert.equal(JSON.parse((await first("SELECT foreign_stacks FROM characters WHERE name = 'Kupiec'")).foreign_stacks)[`herb:${HERB}`], 40);
     // 1% of 480, rounded up once: 475, not six gold for six sales.
     assert.deepEqual(await parcels('Zielarka'), [{ kind: 'gold', count: 475, reason: 'sold', price: 480 }]);
     const [own] = (await market('Zielarka')).mine;
@@ -180,17 +182,15 @@ describe('offers with "Kup teraz" alone and by the piece through the API', () =>
     assert.deepEqual((await log('Zielarka')).map((line) => [line.goods.count, line.price, line.with, line.many]), [[100, 1200, null, true]]);
     // All that is left, for its share of the whole.
     const rest = good(await act('Handlarz', 'buy', { offerId: id, count: 400 }));
-    assert.deepEqual(rest.bought, { price: 4000, count: 400, left: 0 });
+    assert.deepEqual(rest.bought, { price: 4000, count: 400, sellers: 1, left: 0 });
     // 1% of all 5200 together.
     assert.deepEqual((await parcels('Zielarka')).map((parcel) => parcel.count), [sellerShare(5200, content) - 475]);
-    assert.deepEqual(await parcels('Handlarz'), [{ kind: 'herb', count: 460, reason: 'bought', price: 4720 }]);
+    assert.equal(await herbsOf('Handlarz'), 460);
     assert.deepEqual(await first('SELECT state, count, bid, listed FROM market_offers WHERE id = ?', id), { state: 'sold', count: 500, bid: 5200, listed: 500 });
     assert.deepEqual([await dealsOf('Handlarz'), await dealsOf('Zielarka'), await fame('Zielarka')], [1, 1, content.fame.sources.find((source) => source.id === 'sale').points]);
     assert.equal((await first('SELECT COUNT(*) AS n FROM market_buyers')).n, 0);
     assert.deepEqual((await call('GET', '/api/market/averages', { cookie: cookies.Kupiec, now: clock.now })).data.prices, { [`herb:${HERB}`]: { gold: 5200, pieces: 500 } });
     assert.equal((await act('Kupiec', 'buy', { offerId: id, count: 1 })).data.error.code, 'ended');
-    good(await act('Handlarz', 'collect', {}));
-    assert.equal(await herbsOf('Handlarz'), 460);
   });
 
   test('what is left comes back at the end, or taken back, and goes up again with the same prices; the whole left empty is the pieces together', async () => {
@@ -234,8 +234,7 @@ describe('offers with "Kup teraz" alone and by the piece through the API', () =>
     for (const answer of answers) if (answer.status !== 200) assert.ok(['fewer_left', 'character_changed'].includes(answer.data.error.code), answer.data.error.code);
     const { count, takings } = await first('SELECT count, takings FROM market_offers WHERE id = ?', id);
     assert.deepEqual([count, takings], [10 - 3 * bought, 36 * bought]);
-    const got = (await Promise.all(names.map(parcels))).flat();
-    assert.equal(got.reduce((sum, parcel) => sum + parcel.count, 0), 3 * bought);
+    assert.equal((await herbsOf('Kupiec')) + (await herbsOf('Handlarz')), 3 * bought);
     assert.equal((await goldOf('Kupiec')) + (await goldOf('Handlarz')), 20000 - 36 * bought);
     // More than is left is refused with how many there are; the whole asked
     // for after a part went, too.

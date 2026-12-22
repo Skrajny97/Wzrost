@@ -97,7 +97,8 @@ import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { ApiError, errorResponse, json } from './http.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
-import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
+import { getMarketScreen } from './market-pages.js';
+import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
 import { cancelHunt, claimHunt, eatDish, huntNewsView, huntOptions, huntYieldView, quickHunt, startHunt } from './hunts.js';
 import { startCultivation } from './cultivation.js';
 import { claimOrb } from './orbs.js';
@@ -454,6 +455,8 @@ const routes = [
   ['POST', '/api/settlement/redraw', redrawCandidates],
   ['POST', '/api/settlement/stable', buyMount],
   ['GET', '/api/market', getMarket],
+  // The Targowisko's screens, each for itself (market-pages.js).
+  ['GET', '/api/market/screen', getMarketScreen],
   // The Targowisko's Rejestr (market.js).
   ['GET', '/api/market/log', getMarketLog],
   // The average price of a piece of each good over the last days (market.js).
@@ -462,6 +465,8 @@ const routes = [
   ['POST', '/api/market/list', listOffer],
   ['POST', '/api/market/bid', bidOnOffer],
   ['POST', '/api/market/buy', buyOffer],
+  // Pieces of a good from several sellers at once (market.js).
+  ['POST', '/api/market/buy-goods', buyGoods],
   ['POST', '/api/market/cancel', cancelOffer],
   ['POST', '/api/market/collect', collectParcels],
   ['POST', '/api/market/relist', relistParcel],

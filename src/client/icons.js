@@ -7,6 +7,7 @@ const circle = (cx, cy, r) => ['circle', { cx, cy, r }];
 const solid = (d) => ['path', { d, fill: 'currentColor' }];
 
 export const ICONS = {
+  search: [circle(10.5, 10.5, 6.5), path('M15.4 15.4L21 21')],
   unknown: [circle(12, 12, 8)],
 
   // Navigation

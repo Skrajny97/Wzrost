@@ -949,6 +949,12 @@ export const SPRITES = {
       'hermit-evolution',
       'hermit-time-points',
       'hermit-chamber',
+      // The Targowisko's four (market-pages.js; PixelLab, `targ-*`; the author
+      // chose them on 22.12.2026).
+      'market-buy',
+      'market-sell',
+      'market-mine',
+      'market-merchants',
     ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;

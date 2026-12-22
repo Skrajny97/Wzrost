@@ -15,7 +15,7 @@ import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatNumber, saleGold, tradePace } from '../format.js';
-import { leaveView, openView, pushView } from '../history.js';
+import { leaveView, openView, pushView, swapView } from '../history.js';
 import { t } from '../i18n.js';
 import { detailsFold, powerChange, simpleMode } from '../power.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
@@ -38,7 +38,8 @@ import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from
 import { residentGifts } from '../resident-gifts.js';
 import { itemSummary, piecesText, starWords } from './character.js';
 import { playSound } from '../sound.js';
-import { goodsFacts, goodsMeta, mountMarket, stackArt } from './market.js';
+import { goodsFacts, goodsMeta, stackArt } from './market.js';
+import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 import { WORLD, worldOn } from './brotherhoods.js';
 
@@ -146,15 +147,32 @@ export function mountSettlement(container, { params = {} } = {}) {
   // - na zakładkę Labiryntu i samych Prób otwarcia nowego Regiony
   // Wewnętrznego danej Krainy"), named by the address as the Karczma's is.
   let trialHallTab = TRIAL_HALL_TABS.includes(params.tab) ? params.tab : TRIAL_HALL_TABS[0];
-  // The Targowisko's panel, mounted once and kept while the screen redraws
-  // itself, so that a redraw does not ask the server for it again.
+  // The Targowisko (market-screens.js), mounted once and kept while the screen
+  // redraws itself, so that a redraw does not ask the server for it again: its
+  // start under the place's address, or the page the address names, each a view
+  // deeper, which it follows while it is on the screen (follow, app.js).
+  let marketAt = { tab: params.tab ?? null, sub: params.sub ?? null };
   let market = null;
-  const marketPanel = () => {
-    if (!market) {
-      const holder = h('div', { class: 'market' });
-      market = { holder, ...mountMarket(holder) };
-    } else market.refresh();
-    return market.holder;
+  const marketView = (place, resident) => {
+    if (market) {
+      market.go(marketAt);
+      market.refresh({ resident });
+      return;
+    }
+    market = mountMarket(container, {
+      at: marketAt,
+      place,
+      resident,
+      open: (event, hash) => openView(event, hash, HISTORY_KEY),
+      swap: (hash) => swapView({ preventDefault() {} }, hash),
+      back: (hash) => leaveView(hash ?? SETTLEMENT, 1, HISTORY_KEY),
+      gifts: () => residentGifts(data.residents.find((one) => one.id === resident.id), data.gifts, apply),
+      plays: playsCards(place, resident),
+      // The dot of the place on the board follows what waits there.
+      onWaiting: (waiting) => {
+        if (data?.market) data.market.waiting = waiting;
+      },
+    });
   };
   // The Salon Gier (casino.js), kept so too: its board under Szczęsny's
   // card, or the page of a game or of the Karty the address names (#354),
@@ -2028,6 +2046,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       return;
     }
     const resident = data.residents.find((one) => one.id === place.resident);
+    // The Targowisko draws all of its screen itself, but at its resident's
+    // card table (RESIDENT_CARDS), which stands under his card as everywhere.
+    if (place.id === 'market' && !place.soon && marketAt.tab !== RESIDENT_CARDS) return marketView(place, resident);
     const plays = playsCards(place, resident);
     // While a card match is on, its table alone under the heading: the
     // resident's at its place.
@@ -2043,7 +2064,8 @@ export function mountSettlement(container, { params = {} } = {}) {
           h('h1', { class: 'page-title', tabindex: '-1', text: place.name }),
           h('p', { class: 'page-subtitle', text: resident ? `${resident.name}, ${resident.title}` : t('Osada: {name}', { name: data.name }) }),
         ),
-        h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(SETTLEMENT, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
+        // From Gościwit's card table back to where it was opened.
+        h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(place.id === 'market' ? `${MARKET}/merchants` : SETTLEMENT, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
       ),
       place.soon && systemPanel(t('{name} otworzy się w jednej z kolejnych aktualizacji gry.', { name: place.name })),
       // Andrzejki's fortune evening at the Zaklinaczka's, first on her
@@ -2065,7 +2087,6 @@ export function mountSettlement(container, { params = {} } = {}) {
       !place.soon && resident && !compact && services(resident),
       // The sołtys's orders and Poszukiwani (619 B), each in its tab.
       place.id === 'board' && !compact && boardTabs(),
-      place.id === 'market' && !place.soon && !compact && marketPanel(),
       // The Stajnia's mounts (327 A), under Mirosław's card.
       place.id === 'stable' && !place.soon && !compact && data.stable && stableCard(data.stable, apply),
       // The Sala prób: the Labirynt Systemu, and the trial of the day (620 B)
@@ -2107,9 +2128,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     const tabs = place && playsCards(place, data.residents.find((one) => one.id === place.resident)) ? [...placeTabs, RESIDENT_CARDS] : placeTabs;
     // The Salon's page and the Arena's as they follow the address (casinoAt,
     // arenaAt); a page deeper only the Karty have.
-    const { tab, sub } = place?.id === 'casino' ? casinoAt : place?.id === 'arena' ? arenaAt : place?.id === 'hermitage' ? hermitAt : params;
-    if (place && tab && !tabs.includes(tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
-    const deeper = (place?.id === 'casino' && tab === 'cards' && CARDS_PAGES.includes(sub)) || (place?.id === 'hermitage' && HERMIT_PAGES[tab]?.includes(sub));
+    const { tab, sub } = place?.id === 'casino' ? casinoAt : place?.id === 'arena' ? arenaAt : place?.id === 'hermitage' ? hermitAt : place?.id === 'market' ? marketAt : params;
+    const market_ = place?.id === 'market' && marketPage(tab, sub);
+    if (place && tab && !market_ && !tabs.includes(tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
+    const deeper = (place?.id === 'casino' && tab === 'cards' && CARDS_PAGES.includes(sub)) || (place?.id === 'hermitage' && HERMIT_PAGES[tab]?.includes(sub)) || market_;
     if (place && sub && !deeper) return location.replace(`${SETTLEMENT}/${place.id}${tab ? `/${tab}` : ''}`);
     if (place) placeView(place);
     else boardView();
@@ -2135,6 +2157,8 @@ export function mountSettlement(container, { params = {} } = {}) {
     follow(next) {
       if (gone || !data || next.place !== placeId) return false;
       if (placeId === 'casino' && casino) casinoAt = { tab: next.tab ?? null, sub: next.sub ?? null };
+      // The Targowisko's, but not to or from its resident's card table.
+      else if (placeId === 'market' && market && ![marketAt.tab, next.tab].includes(RESIDENT_CARDS)) marketAt = { tab: next.tab ?? null, sub: next.sub ?? null };
       else if (placeId === 'arena' && pvpArena) arenaAt = { tab: next.tab ?? null, sub: next.sub ?? null };
       // Not to his card table's address or from it, which opens or closes
       // the table as the hut is mounted.

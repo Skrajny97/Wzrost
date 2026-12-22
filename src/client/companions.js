@@ -78,7 +78,7 @@ export function stayButton(companion, apply) {
   if (!action) return null;
   return h('button', {
     type: 'button',
-    class: 'button button--small',
+    class: 'button button--world button--small',
     text: action.label,
     onClick: (event) =>
       withButton(event.currentTarget, async () => {
@@ -135,7 +135,7 @@ export const classLine = (companion) => (companion.baseClassName ? t('{name} (z 
 export const dismissButton = (companion, apply, done = () => {}) =>
   h('button', {
     type: 'button',
-    class: 'button button--small',
+    class: 'button button--world button--small',
     text: t('Odpraw'),
     onClick: async (event) => {
       const button = event.currentTarget;

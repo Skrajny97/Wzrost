@@ -1032,7 +1032,8 @@
     "testMinutes": 15,
     "resident": "merchant",
     "log": { "entries": 100, "since": "0.2.36" },
-    "browse": { "page": 30, "most": 150, "nearShare": 0.8 },
+    "browse": { "page": 30, "most": 150, "nearShare": 0.8, "goods": 48, "sellers": 10 },
+    "similar": { "levels": 10, "levelShare": 0.1 },
     "averageDays": 30
   },
   "companions": {

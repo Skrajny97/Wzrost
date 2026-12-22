@@ -410,9 +410,8 @@ describe('the Targowisko through the API', () => {
     assert.deepEqual(JSON.parse((await row('Kramarka')).minerals), { emerald: 1, 'gold-ore': 9 });
     const offer = (await market('Kupiec')).offers[0];
     assert.deepEqual([offer.goods.kind, offer.goods.name, offer.goods.count], ['mineral', 'Szmaragd', 3]);
+    // What is bought goes straight to the buyer (22.12.2026).
     assert.equal((await act('Kupiec', 'buy', { offerId: offer.id })).status, 200);
-    const collected = await act('Kupiec', 'collect', {});
-    assert.equal(collected.status, 200, JSON.stringify(collected.data));
     const buyer = await row('Kupiec');
     assert.deepEqual(JSON.parse(buyer.minerals), { emerald: 3 });
     assert.equal(JSON.parse(buyer.foreign_stacks)['mineral:emerald'], 3);
@@ -572,10 +571,11 @@ describe('the Targowisko through the API', () => {
     const itemId = await inBag('Kramarka', amulet(20));
     await act('Kramarka', 'list', { kind: 'item', itemId, startPrice: 10, buyNow: 20 });
     const [offer] = (await market('Kupiec')).offers;
-    await act('Kupiec', 'buy', { offerId: offer.id });
-    // The buyer's bag full to the last place.
+    // The buyer's bag full to the last place: the purchase holds, its item waits.
     const { bagCapacity, bagUsed } = (await call('GET', '/api/character', { cookie: cookies.Kupiec })).data.character;
     for (let index = bagUsed; index < bagCapacity; index += 1) await inBag('Kupiec', amulet(5));
+    const bought = await act('Kupiec', 'buy', { offerId: offer.id });
+    assert.deepEqual([bought.status, bought.data.bought, await gold('Kupiec')], [200, { price: 20, waits: true }, 99980]);
     const full = await act('Kupiec', 'collect', {});
     assert.equal(full.data.error.code, 'bag_full');
     // The seller's gold does not need a place.
@@ -657,7 +657,7 @@ describe('the Targowisko through the API', () => {
     assert.equal(bought.data.character.gold, 100000 - good.price);
     assert.equal(bought.data.character.bag[0].traded, true);
     assert.equal((await act('Kupiec', 'resident', { from: 'wanderer', id: good.id })).data.error.code, 'sold_out');
-    // A trial offer bought: the goods wait, and no gold goes anywhere.
+    // A trial offer bought: straight into the bag, and no gold goes anywhere.
     const item = view.offers[0];
     assert.equal((await act('Kupiec', 'buy', { offerId: item.id })).status, 200);
     assert.equal((await (await db()).prepare("SELECT COUNT(*) AS n FROM market_parcels WHERE kind = 'gold'").first()).n, 0);
@@ -669,7 +669,7 @@ describe('the Targowisko through the API', () => {
     assert.equal(ended.status, 200, JSON.stringify(ended.data));
     const after = await market('Kupiec');
     assert.deepEqual([after.offers.length, after.mine.length], [0, 0]);
-    assert.deepEqual(after.parcels.map((parcel) => parcel.reason).sort(), ['bought', 'returned']);
+    assert.deepEqual(after.parcels.map((parcel) => parcel.reason), ['returned']);
   });
 
   test('a removed account takes its offers and bids along, and the bidders on its offers get their gold back', async () => {

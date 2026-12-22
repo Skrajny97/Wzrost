@@ -96,6 +96,42 @@ export const fixedPrice = ({ startPrice, buyNow }) => buyNow !== null && buyNow 
  */
 export const wholePrice = ({ buyNow, listed, count, piecePrice }) => Math.max(1, Math.min(Math.ceil((buyNow * count) / listed), count * piecePrice));
 
+// How many pieces of a good (`count`) are bought from several sellers at once,
+// from the cheapest (the author, 22.12.2026, 3175): `offers`, those of the good
+// sold by the piece ({ id, count, listed, buyNow, piecePrice, endsAt }), at
+// most `browse.sellers` of them in one purchase. At each step the seller whose
+// pieces come out cheapest for what is still wanted, all of an offer at the
+// price of its whole; the one that ends sooner where two ask the same.
+// Returns who sells how many for how much (`parts`), how many there are in
+// all (`count`, fewer than asked where there is no more) and the gold.
+/**
+ * @param {Offer[]} offers
+ * @param {number} count
+ * @param {Content} content
+ * @returns {{ parts: { id: number, count: number, cost: number }[], count: number, gold: number }}
+ */
+export function piecesPlan(offers, count, content) {
+  const rest = [...offers];
+  /** @type {{ id: number, count: number, cost: number }[]} */
+  const parts = [];
+  let wanted = count;
+  let gold = 0;
+  while (wanted > 0 && rest.length > 0 && parts.length < tuning(content).browse.sellers) {
+    const asks = rest.map((offer) => {
+      const pieces = Math.min(wanted, offer.count);
+      const cost = piecesCost(offer, pieces);
+      return { offer, pieces, cost, each: cost / pieces };
+    });
+    asks.sort((a, b) => a.each - b.each || a.offer.endsAt - b.offer.endsAt || a.offer.id - b.offer.id);
+    const [{ offer, pieces, cost }] = asks;
+    parts.push({ id: offer.id, count: pieces, cost });
+    wanted -= pieces;
+    gold += cost;
+    rest.splice(rest.indexOf(offer), 1);
+  }
+  return { parts, count: count - wanted, gold };
+}
+
 // What `pieces` of an offer sold by the piece cost: each its price, and all
 // that is left the price of the whole.
 /**
@@ -521,9 +557,11 @@ export const itemBuyCeiling = (item, content) => sellPrice(item, content, topSel
 // for the views of the page only, so the filters see every offer, not
 // just the first hundred.
 export const OFFER_SHOWS = ['all', 'for-me', 'bidding'];
-export const OFFER_SORTS = ['ends', 'cheap', 'dear', 'new', 'high', 'low'];
-// The two orders by an item's level, over a list of items only.
-const LEVEL_SORTS = ['high', 'low'];
+export const OFFER_SORTS = ['ends', 'cheap', 'dear', 'new', 'high', 'low', 'best'];
+// The orders of a list of items only: by their level, and by how much
+// stronger each makes the one it is looked at for (`change`, the difference in
+// Moc the server counts).
+const ITEM_SORTS = ['high', 'low', 'best'];
 
 // The item levels "Na mój poziom" shows a character (a player's wish passed
 // on by the author, 22.12.2026: „dodać więcej filtrowania przedmiotów np
@@ -619,6 +657,58 @@ export function wearFromOf(item, team, content) {
   });
 }
 
+// The goods on sale, one entry for each good however many offers there are
+// (22.12.2026: a tile a good, not a hundred offers): how many pieces and
+// offers, and the lowest price a piece can be bought for at once (`from`);
+// where all of it is only auctioned, the lowest bid that would lead now, and
+// `bid` says so.
+/**
+ * @param {Offer[]} offers
+ * @param {Content} content
+ * @returns {{ kind: string, key: string, count: number, offers: number, from: number, bid: boolean }[]}
+ */
+export function goodsOnSale(offers, content) {
+  /** @type {Map<string, { kind: string, key: string, count: number, offers: number, from: number, bid: boolean }>} */
+  const goods = new Map();
+  for (const offer of offers) {
+    if (offer.kind === 'item') continue;
+    const id = `${offer.kind}:${offer.key}`;
+    const good = goods.get(id) ?? { kind: offer.kind, key: offer.key, count: 0, offers: 0, from: Infinity, bid: true };
+    good.count += offer.count;
+    good.offers += 1;
+    const bid = !offer.buyNow;
+    const each = bid ? minimumBid(offer, content) / offer.count : offer.piecePrice ? piecePrice(offer) : offer.buyNow / offer.count;
+    if ((good.bid && !bid) || (good.bid === bid && each < good.from)) Object.assign(good, { from: each, bid });
+    goods.set(id, good);
+  }
+  return [...goods.values()];
+}
+
+// What items like `item` were sold for lately (the author, 22.12.2026, 3175):
+// of `sold` ({ slot, rarity, level, gold } of the last `averageDays` days), those
+// of the same slot and rarity and of about its level (`similar` in the data), the
+// middle price of them, so that one sale out of line moves nothing, and the
+// lowest (`least`). Null where none was.
+/**
+ * @param {{ slot: string, rarity: string, level: number, gold: number }[]} sold
+ * @param {Record<string, any>} item
+ * @param {Content} content
+ * @returns {{ gold: number, least: number, count: number, from: number, to: number } | null}
+ */
+export function similarPrice(sold, item, content) {
+  const { levels, levelShare } = tuning(content).similar;
+  const level = item.level ?? 1;
+  const apart = Math.max(levels, Math.floor(level * levelShare));
+  const [from, to] = [Math.max(1, level - apart), level + apart];
+  const prices = sold
+    .filter((one) => one.slot === item.slot && one.rarity === item.rarity && one.level >= from && one.level <= to)
+    .map((one) => one.gold)
+    .sort((a, b) => a - b);
+  if (prices.length === 0) return null;
+  const middle = Math.floor(prices.length / 2);
+  return { gold: prices.length % 2 === 1 ? prices[middle] : Math.round((prices[middle - 1] + prices[middle]) / 2), least: prices[0], count: prices.length, from, to };
+}
+
 // How many entries of `list` fall on each key `keyOf` gives (null left out).
 /**
  * @template T
@@ -677,6 +767,7 @@ const ORDERS = {
   new: (a, b) => b.id - a.id,
   high: (a, b) => (b.item?.level ?? 0) - (a.item?.level ?? 0) || a.endsAt - b.endsAt || a.id - b.id,
   low: (a, b) => (a.item?.level ?? 0) - (b.item?.level ?? 0) || a.endsAt - b.endsAt || a.id - b.id,
+  best: (a, b) => (b.change ?? -Infinity) - (a.change ?? -Infinity) || a.endsAt - b.endsAt || a.id - b.id || 0,
 };
 
 // The offers (`offers`: { id, kind, key, count, item: { base, slot, rarity,
@@ -693,6 +784,10 @@ const ORDERS = {
 // what the character can wear of about its level (levelsNear; of a class
 // chosen, what that class can), or `from` and `to`; these stay as asked, also
 // with nothing left, so a list never shows other levels than it says.
+// The Targowisko's own screens (22.12.2026) ask for one `slot`, and under "Dla
+// mnie" for a `fit`: "better" the items that make the one they are looked at
+// for stronger (`change` of an offer, counted by the server for what it can
+// wear), "near" those and what else is about its level (levelsNear).
 // `limit` offers at most, `browse.page` without one, never past
 // `browse.most`. Returns `view`, the search as it was made; `counts`, how
 // many each choice holds where it stands (`shows` over all the offers,
@@ -722,8 +817,8 @@ export function browseOffers(offers, asked, team, content) {
   /** @type {Record<string, any>} */
   const counts = { shows: { all: offers.length, 'for-me': people.me, bidding: bidding.length }, people };
   const show = OFFER_SHOWS.includes(asked?.show) ? asked.show : 'all';
-  /** @type {{ show: string, kind: string, classId: string | null, who: string | null, way: string | null, level: string | null, from: number | null, to: number | null, tier: string | null, rarity: string | null, category: string, sort: string, limit?: number }} */
-  const view = { show, kind: 'any', classId: null, who: null, way: null, level: null, from: null, to: null, tier: null, rarity: null, category: 'all', sort: OFFER_SORTS.includes(asked?.sort) ? asked.sort : 'ends' };
+  /** @type {{ show: string, kind: string, classId: string | null, who: string | null, slot: string | null, fit: string | null, way: string | null, level: string | null, from: number | null, to: number | null, tier: string | null, rarity: string | null, category: string, sort: string, limit?: number }} */
+  const view = { show, kind: 'any', classId: null, who: null, slot: null, fit: null, way: null, level: null, from: null, to: null, tier: null, rarity: null, category: 'all', sort: OFFER_SORTS.includes(asked?.sort) ? asked.sort : 'ends' };
   /** @type {Offer[]} */
   let shown;
   if (show === 'for-me') {
@@ -753,6 +848,18 @@ export function browseOffers(offers, asked, team, content) {
   }
   const near = levelsNear(team, content);
   if (view.kind === 'item') {
+    if (content.slotsById[asked?.slot] && !content.slotsById[asked.slot].locked) {
+      view.slot = asked.slot;
+      shown = shown.filter((offer) => offer.item?.slot === view.slot);
+    }
+    /** @param {Offer} offer */
+    const better = (offer) => (offer.change ?? 0) > 0;
+    counts.all = shown.length;
+    counts.better = shown.filter(better).length;
+    if (show === 'for-me' && ['better', 'near'].includes(asked?.fit)) {
+      view.fit = asked.fit;
+      shown = shown.filter((offer) => better(offer) || (view.fit === 'near' && (offer.item?.level ?? 1) >= near.from && (offer.item?.level ?? 1) <= near.to));
+    }
     /**
      * @param {Offer} offer
      * @param {number | null} from
@@ -775,7 +882,7 @@ export function browseOffers(offers, asked, team, content) {
       [view.from, view.to] = from !== null && to !== null && from > to ? [to, from] : [from, to];
       if (from !== null || to !== null) shown = shown.filter((offer) => within(offer, view.from, view.to));
     }
-  } else if (LEVEL_SORTS.includes(view.sort)) view.sort = 'ends';
+  } else if (ITEM_SORTS.includes(view.sort)) view.sort = 'ends';
   if (show !== 'bidding') {
     counts.ways = tally(shown, offerWay);
     if (counts.ways[asked?.way] > 0) {
@@ -806,5 +913,9 @@ export function browseOffers(offers, asked, team, content) {
   const limit = Number.isInteger(asked?.limit) && asked.limit > 0 ? Math.min(asked.limit, most) : page;
   view.limit = limit;
   const ids = [...shown].sort(ORDERS[view.sort]).slice(0, limit).map((offer) => offer.id);
-  return { view, counts, near, found: shown.length, ids, wearers: Object.fromEntries(ids.filter((id) => wearers.has(id)).map((id) => [id, wearers.get(id)])) };
+  // All the items the one shopping can put on now, whatever the search
+  // shows (`fits`): what the server counts the changes of Moc for.
+  const shopping = Object.hasOwn(people, asked?.who ?? '') ? asked.who : 'me';
+  const fits = items.filter((offer) => wears(offer, shopping)).map((offer) => offer.id);
+  return { view, counts, near, fits, found: shown.length, ids, wearers: Object.fromEntries(ids.filter((id) => wearers.has(id)).map((id) => [id, wearers.get(id)])) };
 }

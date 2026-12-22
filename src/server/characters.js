@@ -3264,6 +3264,24 @@ export async function resetPoints(context) {
   return savePoints(context, player, {}, { scroll: !free });
 }
 
+// Counts of Moc for many items at once, for `who`: the character ('me') or one
+// of its companions by id (the Targowisko's lists, market-pages.js). `of` an
+// item it can put on: its Moc and the change from what is worn; `worn` a
+// slot's Moc, null where nothing is worn there; `key`, all that these come
+// from, the same as long as they are.
+export function powerCounter(player, who = 'me') {
+  const { row } = player;
+  if (who === 'me') {
+    const worn = equippedItems(player);
+    const judge = powerJudge(engineCharacter(row), worn, content());
+    return { key: JSON.stringify([engineCharacter(row), worn]), of: judge.of, worn: (slot) => (worn.some((one) => one.equippedSlot === slot) ? judge.worn(slot) : null) };
+  }
+  const companion = teamOf(row).companions.find((one) => one.id === who);
+  const owner = { level: row.level, classLevel: row.class_level };
+  const powers = companionPowers(companion, owner, content());
+  return { key: JSON.stringify([companion, owner]), of: powers.of, worn: (slot) => ((companion.gear ?? []).some((one) => one.slot === slot) ? powers.worn(slot) : null) };
+}
+
 // The simplified mode's Moc of an item out of the bag (1690 A: the
 // Targowisko's offers, the Skrzynia Gildii's and the Przechowalnia's items,
 // asked for when one of them is unfolded, as the bag's items have theirs at
