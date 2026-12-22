@@ -21,11 +21,10 @@ import payments from '../data/payments.json' with { type: 'json' };
 import card from './app-store-card.json' with { type: 'json' };
 import { levelled } from './app-store-level.mjs';
 import { compare, price } from './app-store-prices.mjs';
-import { Refused, Stopped, all, at, fields, holds, infoOf, link, maybe, number, onItsOwn, opened, patch, saying, sendPart, settled } from './app-store.mjs';
+import { LANGUAGES, Refused, Stopped, all, at, fields, holds, infoOf, link, maybe, number, onItsOwn, opened, patch, saying, sendPart, settled } from './app-store.mjs';
 
 // The page of the purchase in the game, for Apple's reviewer alone.
 const PICTURE = new URL('./app-store-card.jpg', import.meta.url);
-const LANGUAGES = { 'en-US': 'po angielsku', pl: 'po polsku' };
 
 const STATES = {
   MISSING_METADATA: 'Apple mówi, że jeszcze czegoś brakuje',

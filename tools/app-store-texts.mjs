@@ -15,9 +15,8 @@
 
 import card from './app-store-card.json' with { type: 'json' };
 import words from './app-store-texts.json' with { type: 'json' };
-import { Stopped, all, at, fields, holds, infoOf, link, maybe, onItsOwn, opened, patch, plain, settled } from './app-store.mjs';
+import { LANGUAGES, Stopped, all, at, fields, holds, infoOf, link, maybe, onItsOwn, opened, patch, plain, settled, versionOf } from './app-store.mjs';
 
-const LANGUAGES = { 'en-US': 'po angielsku', pl: 'po polsku' };
 const NAMES = {
   name: 'nazwa',
   subtitle: 'podtytuł',
@@ -29,7 +28,6 @@ const NAMES = {
   marketingUrl: 'strona gry',
   description: 'opis',
 };
-const OPEN = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'];
 
 // One kind of words in both languages: what differs is written, a language
 // that is not there is begun. True when all of it is as it should be.
@@ -102,9 +100,7 @@ async function free(ask, app, { say, wait, change }) {
 // The version that waits to be sent. Its copyright is the author's to type,
 // so only whether it is empty is told.
 async function version(ask, app, { say, change }) {
-  const { rows } = await all(ask, at('apps', app, `/appStoreVersions?${fields('appStoreVersions', ['appVersionState', 'releaseType', 'copyright'], { 'filter[platform]': 'IOS', limit: '200' })}`));
-  const row = rows.find((one) => OPEN.includes(one.attributes?.appVersionState));
-  if (!row) throw new Stopped('Apple nie ma wersji gry, w której można coś zmienić.');
+  const row = await versionOf(ask, app, ['releaseType', 'copyright']);
   const texts = Object.fromEntries(Object.entries(words.version).map(([locale, each]) => [locale, { ...each, description: each.description.join('\n') }]));
   const good = await inBoth(ask, { what: 'opis gry', type: 'appStoreVersionLocalizations', list: at('appStoreVersions', row.id, '/appStoreVersionLocalizations'), owner: { name: 'appStoreVersion', type: 'appStoreVersions', id: row.id }, texts }, { say, change });
   const manual = row.attributes.releaseType === words.release;

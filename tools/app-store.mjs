@@ -251,6 +251,17 @@ export async function infoOf(ask, app) {
   return info;
 }
 
+// The languages of the card, as Apple names them and as the log does.
+export const LANGUAGES = { 'en-US': 'po angielsku', pl: 'po polsku' };
+
+// The version of the game that still can be changed, with some of its fields.
+export async function versionOf(ask, app, names = []) {
+  const { rows } = await all(ask, at('apps', app, `/appStoreVersions?${fields('appStoreVersions', ['appVersionState', ...names], { 'filter[platform]': 'IOS', limit: '200' })}`));
+  const row = rows.find((one) => ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'].includes(one.attributes?.appVersionState));
+  if (!row) throw new Stopped('Apple nie ma wersji gry, w której można coś zmienić.');
+  return row;
+}
+
 // The way in of the scripts that look at the card (`look`) or write in it
 // (`write`): the key, the app, and the work itself, given `part`, by which
 // something Apple refuses in one part does not hold the others back. The

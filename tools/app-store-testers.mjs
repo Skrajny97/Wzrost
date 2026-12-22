@@ -14,7 +14,7 @@
 // Apple's look. None of it is printed, as nothing of Apple's answers is.
 
 import words from './app-store-testers.json' with { type: 'json' };
-import { Refused, at, fields, holds, number, patch, plain, saying } from './app-store.mjs';
+import { LANGUAGES, Refused, at, fields, holds, number, patch, plain, saying } from './app-store.mjs';
 
 // The server's `paymentNotice` (src/server/payments.js), for real purchases
 // and for trial ones.
@@ -38,7 +38,6 @@ const PRIVATE = {
   demoAccountName: 'login konta dla recenzenta',
   demoAccountPassword: 'hasło konta dla recenzenta',
 };
-const LANGUAGES = { 'en-US': 'po angielsku', pl: 'po polsku' };
 
 const STATES = {
   PROCESSING: 'Apple jeszcze ją przygotowuje',

@@ -8,21 +8,22 @@
 # "card-look" tells what stands of the game's card in the App Store (packs,
 # prices, countries, age; tools/app-store-card.mjs) and "card" writes what
 # differs; "texts-look" and "texts" do the same with its words, category and
-# price of nothing (tools/app-store-texts.mjs). None of them sends anything to
-# the App Store. The repository and its logs are public: the scripts print
-# only their own words.
+# price of nothing (tools/app-store-texts.mjs), and "screens-look" and
+# "screens" with its screenshots (tools/app-store-screens.mjs). None of them
+# sends anything to the App Store. The repository and its logs are public:
+# the scripts print only their own words.
 name: App Store Connect
 
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/app-store.mjs, tools/app-store-card.mjs, tools/app-store-prices.mjs, tools/app-store-level.mjs, tools/app-store-card.json, tools/app-store-card.jpg, tools/app-store-texts.mjs, tools/app-store-texts.json, .github/workflows/app-store.yml]
+    paths: [tools/app-store.mjs, tools/app-store-card.mjs, tools/app-store-prices.mjs, tools/app-store-level.mjs, tools/app-store-card.json, tools/app-store-card.jpg, tools/app-store-texts.mjs, tools/app-store-texts.json, tools/app-store-screens.mjs, 'tools/app-store-screens/**', .github/workflows/app-store.yml]
   workflow_dispatch:
     inputs:
       task:
-        description: check, service, refunds, card-look i texts-look tylko patrzą, identifier zapisuje identyfikator gry, card pakiety, kraje i wiek, texts teksty
+        description: check, service, refunds, card-look, texts-look i screens-look tylko patrzą, identifier zapisuje identyfikator gry, card pakiety, kraje i wiek, texts teksty, screens zrzuty
         type: choice
-        options: [check, identifier, service, refunds, card-look, card, texts-look, texts]
+        options: [check, identifier, service, refunds, card-look, card, texts-look, texts, screens-look, screens]
         default: check
 
 permissions:
@@ -65,5 +66,7 @@ jobs:
             card) node tools/app-store-card.mjs write ;;
             texts-look) node tools/app-store-texts.mjs look ;;
             texts) node tools/app-store-texts.mjs write ;;
+            screens-look) node tools/app-store-screens.mjs look ;;
+            screens) node tools/app-store-screens.mjs write ;;
             *) node tools/app-store.mjs "$TASK" ;;
           esac
