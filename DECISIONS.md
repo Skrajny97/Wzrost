@@ -4128,6 +4128,25 @@ Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szy
    - **W Safari i we wszystkich przeglądarkach iPhone'a rysuje strona, prosto z arkuszy** (22.12.2026, `drawsAsSafari` w `src/client/flight.js`). W silniku Safari (WebKit 26 na Linuksie) wątek rusza i jego próba przechodzi, ale przy dwóch i więcej Smokach strona padała po kilku sekundach, a raz zamiast jednego Smoka stał czarny prostokąt. Dzieje się to w części WebKita, która na Linuksie zastępuje kartę graficzną: bez niej strona stoi. iPhone tej części nie ma, więc nie wiadomo, czy zdarza się to na telefonie. Wątek i tak nic tam nie daje: rysowanie z arkuszy zamiast z liczb kosztuje główny wątek prawie tyle co konie (pięć Smoków 52 ms na sekundę, konie 46; z aurami 85 i 77; z liczb było 80 i 207). Obraz jest ten sam (najwyżej 2 z 255 odcieni różnicy w pojedynczych pikselach). Światło aury to jeden biały arkusz dla całej drużyny (ok. 18 MB, tylko gdy Smok ma aurę), barwiony przy rysowaniu.
    - **Aura** świeci wokół Smoka i jeźdźca, a cień i ogień zostają bez niej.
 
+## Turoń i Bies: wierzchowce ze słowiańskich podań (22.12.2026, chód czeka na ocenę)
+
+Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś”. Przyjął rysunek Turonia (wersja 1) i Biesa (wersja 1), każdy po 1200 Punktów Systemu, na stałe w Sklepie Systemu.
+
+1. **Chód jest z przyjętych rysunków, bez nowych.** `tools/walk-rig.py` rozcina rysunek na części (nogi, szczękę, dzwonki, wstążki, ogon, bursztyn, czaprak) i porusza nimi z dokładnością do piksela. `tools/mount-trots.py` składa z tego klatki, a `test/flight.test.js` pilnuje, że żadna się nie powtarza, że stopy są na drodze i że jeździec nie podskakuje.
+   - **Tempo:** 20 klatek na sekundę. Jeden krok Turonia trwa 1,1 s, a Biesa 1,2 s. Cała pętla to cztery kroki, więc głowa, szczęka i wstążki nie robią w kółko tego samego.
+   - **Turoń:** stąpa kopyto po kopycie, kiwa rogami, a raz w pętli dwa razy kłapie drewnianą paszczą. Dzwonki, wstążki, broda i frędzle czapraka kołyszą się z opóźnieniem.
+   - **Bies:** idzie ciężko na łapach z pazurami i przetacza się przez palce. Oddycha, raz w pętli warczy, a paprocie, ogon i bursztyn na łańcuchu kołyszą się za ruchem.
+2. **Brakujące szczegóły.**
+   - Bliższa wstążka Turonia jest krótsza niż na rysunku i wisi przy rogu, żeby nigdy nie zasłaniała twarzy jeźdźca.
+   - Dalsze nogi Biesa to przyciemnione bliższe, bo na rysunku dalsza przednia łapa jest podwinięta i nie dałoby się na niej stanąć.
+   - Siodło i czaprak opadają razem z jeźdźcem o całe piksele, bo zginany wzór w kratkę migotał.
+3. **Rysowanie jak u Smoka** (`src/client/flight.js`). Piksel, który w każdym kroku pętli wygląda tak samo, jest w arkuszu jednego kroku. Reszta (głowa, to, co z niej zwisa, i ogon) jest w arkuszach całej pętli.
+   - **Do pobrania:** Turoń 137 kB, Bies 182 kB (Smok 266 kB).
+   - **W pamięci, raz na rodzaj wierzchowca:** po rozpakowaniu, tak jak trzyma je Safari, Turoń 3,7 MB, a Bies 5,1 MB (Smok 12,7 MB). W Chromie i Firefoksie są to numery kolorów: 0,9 i 1,3 MB (Smok 3,2 MB).
+   - **Światło aury w Safari** to osobny arkusz: Turoń 10,9 MB, Bies 12,5 MB (Smok 17,8 MB). Powstaje dopiero, gdy ktoś na takim wierzchowcu ma aurę.
+4. **Jeźdźcy.** Wszystkie 192 wyglądy w ośmiu odcieniach i 160 obrazków towarzyszy siedzą w tym samym miejscu siodła, bez nowych rysunków i bez osobnej warstwy wodzy. Nowy wygląd nie wymaga tu żadnej zmiany: wystarczy jego jeździec na zwykłym siodle.
+5. **Po angielsku:** Turoń i Fiend (Bies jest tak nazwany w słowniku od bestiariusza).
+
 ## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
 
 Autor: „Zakładane są gildie typu III Rzesza ze skrótami nazw SS albo nazwy postaci typu "obsrane jaja" - spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”, a o przycisku dla siebie: „Chcę taki przycisk też jak mówisz w Panelu Autora”. Zmienia punkt 1 „Nowych nazw od Systemu”: nazwy nie zmienia już System o najbliższej pełnej godzinie, tylko najpierw gracz.

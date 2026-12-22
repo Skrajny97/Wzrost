@@ -89,6 +89,14 @@
       "name": "Dragon",
       "description": "The character flies on a copper dragon with golden horns and wine-red wings instead of riding the mount from the Stable."
     },
+    "turon": {
+      "name": "Turoń",
+      "description": "Your character rides a shaggy turoń with a snapping wooden jaw, bells and red ribbons on its horns."
+    },
+    "bies": {
+      "name": "Fiend",
+      "description": "Your character rides a tamed fiend: ferns and mushrooms grow in its black fur, and amber hangs from its broken chain."
+    },
     "aura-system": {
       "name": "System Aura",
       "description": "The System's cool light shines around the character, and bright motes drift in the air."
