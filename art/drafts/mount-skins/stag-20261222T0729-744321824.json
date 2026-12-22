@@ -1,0 +1,14 @@
+{
+  "id": "stag",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tall slender noble red deer stag used as a riding mount, majestic and graceful, a slim light athletic body with a narrow deep chest and a tucked-up belly, very long thin elegant legs with small dark hooves, a long proud upright neck, a fine narrow head held high, a very large elegant branching rack of antlers with many long curved tines and pale tips, a warm reddish brown coat with a slightly darker neck and a cream belly, a very short tail, light riding tack: a small thin brown leather saddle with a stirrup and a thin girth over a narrow moss green saddle cloth with a thin golden Slavic folk pattern border, a thin leather bridle with a small golden ornament and thin reins, standing proudly, seen exactly from the side in profile facing right, full body from the antlers to the hooves, all four legs visible, the empty saddle has no rider, the creature alone, no ground, no grass, no rocks, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11591325773133172
+  },
+  "images": 4
+}
