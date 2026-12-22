@@ -308,7 +308,7 @@
     "!sounds:synth",
     "animations",
     "!animations:walk.moments",
-    "!animations:walk.mounts.reindeer.reins.riders",
+    "!animations:walk.mounts.reindeer.reins.riders", "!animations:walk.mounts.stag.reins.riders",
     "regions:windfalls",
     "!regions:windfalls.fightBoard",
     "!cards:pack.lastAtLeast",

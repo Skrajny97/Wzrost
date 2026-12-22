@@ -3627,6 +3627,21 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Jeleń i Smok: dwa nowe wierzchowce do Sklepu Systemu (#554, 3035–3039, 3058, 3059, Jeleń w grze od 0.8.43, 22.12.2026)
+
+Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szybować w powietrzu, a przy tym nie być olbrzymi, żeby inne postaci na ekranie też się zmieściły. Do tego później trzeba poustawiać wszystkich jeźdźców w różnych odcieniach na tym wierzchowcu.” oraz „Niech ten Jeleń wygląda majestatycznie i smukło, nie jakiś przywalisty.”
+
+1. **Jeleń: wersja 2 przyjęta.** Smukły, brunatny jeleń szlachetny z wysokim porożem, w zielonej derce ze złotym szlaczkiem (`art/references/mounts/stag.png`, wpisy `stag` i `stag-b` w grupie `mount-skins` w `art/prompts.json`). Poroże zaczyna się przed głową jeźdźca, więc nikomu nie wychodzi z głowy.
+   - **Chód (3039, przyjęty bez uwag).** Stęp w czterech taktach z wysoko podnoszonymi kolanami: 12 klatek, 12 na sekundę (`stag` w `art/mounts.json`, szkice `stag-20261222T0823-1913218500`). Z PixelLab są tylko nogi, w kolorach przyjętego rysunku. Poroże, głowa, grzbiet i siodło to w każdej klatce przyjęty rysunek (`own` w `tools/mount-trots.py`), więc nie migoczą, a całe ciało miękko opada o 1–2 piksele i głowa podąża za nim klatkę później.
+   - **Jeźdźcy.** Wszystkie 190 wyglądów (75 form, 5 klas przed ewolucją i 15 skórek, mężczyzna i kobieta) w ośmiu odcieniach skóry siedzi w tym samym miejscu siodła, bez nowych rysunków i bez przesunięć. Towarzysze jeżdżą na swoich koniach (1559–1569).
+   - **Wodze.** Jeleń ma wodze na rysunku, od pyska wzdłuż szyi do siodła. Paski z dłoni jeźdźców wisiały kawałek nad jego szyją, więc jak u renifera dochodzą do tych wodzy osobną warstwą (`reins` jelenia w `data/animations.json`, `tools/reindeer-reins.py --mount stag`).
+   - **W Sklepie Systemu:** „Jeleń” („Stag”) za 1000 Punktów Systemu, zawsze w sprzedaży.
+2. **Smok: wersje 1 i 2 odrzucone.** Autor: „zdecydowanie zbyt chudy ten smok, wygląda na wychudzonego, powinien być bardziej dostojny”. Smok idzie od nowa: masywny, umięśniony tułów, gruba szyja i nasada ogona, większa głowa z koroną rogów. Długość (ok. 156 pikseli) i wysokość lotu zostają, żeby reszta drużyny mieściła się na ekranie. Pozę i masę podaje szary manekin (`art/references/mounts/mannequin-dragon.png`).
+   - **Wersje 3 i 4 (3038) też odrzucone.** Autor: „brzydki ogon, jest szersza szyja, a powinien być tułów bardziej masywny raczej”. Masa idzie w tułów, szyja jest węższa od niego i wygięta, a długi ogon płynie jednym łukiem i kończy się płetwą. Smok może mieć do ok. 165 pikseli długości.
+3. **Miejsce w scenie Walki.** Scena ma 192 piksele wysokości. Smok leci z siodłem 114 pikseli nad jej dołem i lekko się unosi i opada, a na ścieżce ma cień. Oba wierzchowce są narysowane od razu w wielkości gry (skala 1).
+4. **Brakujące szczegóły.** Oba kosztują po 1000 Punktów Systemu, jak pozostałe wierzchowce w Sklepie Systemu. Wierzchowiec w locie nie zostawia śladów na ziemi (kupiony ślad widać pod nim tylko wtedy, gdy sam unosi się w powietrzu), a w szeregu jest rysowany za pozostałymi jeźdźcami, żeby nikogo nie zasłaniał.
+   - **Jeźdźcy na Jeleniu (3059) przyjęci** bez uwag, a ze Smoków wersja 2 z 3058: łuski, masywny tułów i ogon w jednym łuku. Smok dostaje teraz animację lotu i jeźdźców.
+
 ## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
 
 Autor: „Zakładane są gildie typu III Rzesza ze skrótami nazw SS albo nazwy postaci typu "obsrane jaja" - spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”, a o przycisku dla siebie: „Chcę taki przycisk też jak mówisz w Panelu Autora”. Zmienia punkt 1 „Nowych nazw od Systemu”: nazwy nie zmienia już System o najbliższej pełnej godzinie, tylko najpierw gracz.
