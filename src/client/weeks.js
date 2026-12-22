@@ -95,7 +95,8 @@ export function weeksSheet(character = state.character) {
       h(
         'ol',
         { class: 'week-year-list' },
-        words.list.map((one) =>
+        // The 53rd week only in a year that has one.
+        words.list.filter((one) => one.number <= (week.year ?? 52)).map((one) =>
           h(
             'li',
             { class: `week-year-row${one.number === week.number ? ' week-year-row--now' : ''}`, ...(one.number === week.number && { 'aria-current': 'date' }) },

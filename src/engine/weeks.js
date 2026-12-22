@@ -8,8 +8,9 @@
 // effects for every player, the same every year. The week is the ISO week
 // number of the date on the clock of quests.timeZone (Polish time), so a
 // week starts at the midnight between Sunday and Monday, as the narrator's
-// weekly quests count them (quests.js); an ISO week 53 takes week 52's
-// entry. An effect is a share in percent of one kind (negative for a
+// weekly quests count them (quests.js); the ISO week 53, which only longer
+// years have (2026, 2032), has an entry of its own (the author, 22.12.2026:
+// „Powtarzają się dwa tygodnie z rzędu?”). An effect is a share in percent of one kind (negative for a
 // malus), and each kind works in one place:
 //   xp, gold      the XP and gold of fights: simulateHunt (explorations, a
 //                 Drużyna's trips too), resolveEvent (an event's fight),
@@ -102,7 +103,7 @@ function weekSpan(ms, timeZone) {
 }
 
 // The week at `now`: its ISO number (`iso`, of `isoYear`), the number of
-// its entry (52 for an ISO week 53), its start and end, and `week`, what an
+// its entry (the same), its start and end, and `week`, what an
 // activity keeps of it: { number, effects }, or null without the data.
 /**
  * @param {number} now
@@ -111,7 +112,7 @@ function weekSpan(ms, timeZone) {
  */
 export function weekAt(now, content) {
   const span = weekSpan(now, content.quests.timeZone);
-  const number = Math.min(span.iso, 52);
+  const number = span.iso;
   const entry = content.weeksByNumber?.[number] ?? null;
   return { iso: span.iso, isoYear: span.isoYear, number, startsAt: span.startsAt, endsAt: span.endsAt, week: entry && { number, effects: entry.effects } };
 }
@@ -340,7 +341,8 @@ export function weekView(now, content) {
     next.push({ number: week.number, iso: week.iso, startsAt: week.startsAt, endsAt: week.endsAt });
     from = week.endsAt;
   }
-  return { number: at.number, iso: at.iso, startsAt: at.startsAt, endsAt: at.endsAt, next };
+  // How many weeks the year has: 28 December is always in its last one.
+  return { number: at.number, iso: at.iso, startsAt: at.startsAt, endsAt: at.endsAt, next, year: isoWeek(at.isoYear, 12, 28).iso };
 }
 
 // The weeks for the page (src/server/content.js): the words of the line and

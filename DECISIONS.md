@@ -3679,6 +3679,10 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
 
+## 53. tydzień roku ma własną premię (#558, 0.8.44, 22.12.2026)
+
+Autor (22.12.2026): „Powtarzają się dwa tygodnie z rzędu?” (na liście Tygodnie dwa razy stał Tydzień Godów). Rok 2026 ma 53 tygodnie, a lista premii miała 52 wpisy, więc ostatni brał wpis poprzedniego. Teraz ma własny: „Tydzień Nowego Roku” („Week of the New Year”), o 5% większa szansa na przedmiot w łupach, od 28 grudnia do 3 stycznia. Lista „Cały rok” pokazuje go tylko w latach, które mają 53 tygodnie (następny taki rok to 2032).
+
 ## Mniej zacinania: gra rysuje tylko to, co się rusza (#556, 0.8.44, 22.12.2026)
 
 Autor (22.12.2026): „optymalizacja - użytkownicy skarżą się, że gra się zacina, szczególnie na iOS, trzeba zrobić porządny przegląd sytuacji i zaproponować rozwiązanie, jeśli takie istnieje.”

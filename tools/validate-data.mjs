@@ -1136,7 +1136,7 @@ function checkGuildWar(data) {
   return errors;
 }
 
-// The weeks of the year (weeks.json; the author, 10.11.2026): all 52 in
+// The weeks of the year (weeks.json; the author, 10.11.2026): all 53 in
 // their order, each number once, a stat effect of a known stat, no other
 // effect with one, and every stat named in the effects' words.
 function checkWeeks(data, { stats }) {
