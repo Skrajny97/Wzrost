@@ -1,0 +1,14 @@
+{
+  "id": "targ-buy",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square scene for a menu tile, the wooden counter of a slavic village market stall at night under a red and cream striped cloth awning, seen from the front: a round iron helmet, a glowing red potion bottle and a bunch of fresh green herbs laid out on the counter side by side, an open leather coin purse spilling gold coins right in front of them, a hanging lantern with a warm glow, dark wooden shelves with jars behind, a few thin ice-blue glowing crystal shards on a shelf, the goods with the open purse in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and greys with warm lantern gold accents, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "targ-mine",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a merchant's dark wooden desk at night: a thick open ledger with rows of small dark ink marks and a quill lying on it, three neat stacks of gold coins and a small parcel wrapped in brown paper tied with string and sealed with red wax beside it, two candles with a warm glow, shelves full of wrapped parcels and small chests behind, a few thin ice-blue glowing crystal shards on a shelf, the open ledger with the gold coins in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and greys with warm lantern gold accents, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "targ-sell",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, square scene for a menu tile, an open wooden crate packed with goods to sell standing on the cobbles of a slavic village market at night: a sword hilt, a rolled brown hide, a green potion bottle and a bunch of herbs sticking out of it, one big blank parchment price tag on a red string tied to the front of the crate, a small stack of gold coins beside it, a hanging lantern with a warm glow, the dark striped awning of a stall behind, a few thin ice-blue glowing crystal shards between the cobbles, the crate with its price tag in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and greys with warm lantern gold accents, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

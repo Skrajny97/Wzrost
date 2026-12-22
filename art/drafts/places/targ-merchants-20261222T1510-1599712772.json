@@ -1,0 +1,14 @@
+{
+  "id": "targ-merchants",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a travelling merchant's covered wooden wagon with a round canvas roof standing in a slavic village market square at night, its side opened into a little shop full of hanging lanterns, small chests, colourful rolled cloths, bottles and brass scales, wooden steps in front of it, thatched log houses and dark spruces behind, a few thin ice-blue glowing crystal shards at its wheels, the wagon in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and greys with warm lantern gold accents, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/professions-crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
