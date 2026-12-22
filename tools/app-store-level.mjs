@@ -18,9 +18,15 @@ const PACKS = payments.packs;
 // How many of the ways found are worked out to the end.
 const MOST = 40;
 
-// A price as shops write them: whole ones ending in 9, 5 or 0, others in
-// ,99 ,95 ,90 ,50 or ,49.
-export const tidy = (price) => (price % 100 === 0 ? [0, 5, 9].includes((price / 100) % 10) : [99, 95, 90, 50, 49].includes(price % 100));
+// How a price set by hand looks beside the shop's others (`own`, Apple's in
+// that country): 0 as they do (,49 ,99 19 1290, or with the pennies of one of
+// them), 1 a round one, 2 an odd one.
+export function looks(price, own = []) {
+  const pennies = price % 100;
+  if (pennies) return pennies === 49 || pennies === 99 || own.some((one) => one % 100 === pennies) ? 0 : [50, 90, 95].includes(pennies) ? 1 : 2;
+  const whole = price / 100;
+  return (whole < 1000 ? /9$/ : /90*$/).test(String(whole)) ? 0 : whole % 5 === 0 ? 1 : 2;
+}
 
 // Whether a point of the bigger of two neighbours costs what it may: no more
 // than `cheaper` less than in the smaller, and no more than `dearer` more.
@@ -28,22 +34,25 @@ const level = (at, small, big, { cheaper, dearer }) => {
   const ratio = big / PACKS[at + 1].points / (small / PACKS[at].points);
   return ratio >= 1 - cheaper && ratio <= 1 + dearer;
 };
-export const held = (prices, limits) => prices.every((price) => price > 0) && prices.slice(1).every((big, at) => level(at, prices[at], big, limits));
+// `asked`: a price a pack has to have there, by its place.
+export const held = (prices, limits, asked = []) => prices.every((price, at) => price > 0 && price === (asked[at] ?? price)) && prices.slice(1).every((big, at) => level(at, prices[at], big, limits));
 
 /**
  * One country: Apple's own prices of the packs from the smallest, and its
- * list there. The fewest to set by hand so that all neighbours hold, and of
- * those the ones nearest to Apple's own; null when the list has none.
+ * list there. The fewest to set by hand so that all neighbours hold; of
+ * those the ones that look like the shop's others, and then the nearest to
+ * Apple's own. Null when the list has none.
  */
-export function mend(own, list, limits) {
-  if (held(own, limits)) return { prices: own, byHand: [] };
+export function mend(own, list, limits, asked = []) {
+  if (held(own, limits, asked)) return { prices: own, byHand: [] };
   const each = own.map((price, at) => price / PACKS[at].points).filter(Number.isFinite).sort((a, b) => a - b);
   const typical = each[each.length >> 1];
   let ways = [{ cost: 0, prices: [], byHand: [] }];
   for (const [at, price] of own.entries()) {
     const centre = price > 0 ? price : typical * PACKS[at].points;
-    const choices = list.filter((one) => one > centre * 0.6 && one < centre * 1.6).map((one) => ({ one, cost: 1 + Math.abs(Math.log(one / centre)) / 10 + (tidy(one) ? 0 : 0.005) }));
-    if (price > 0) choices.push({ one: price, cost: 0, own: true });
+    // Looks and nearness together never outweigh one more price by hand.
+    const choices = list.filter((one) => (asked[at] ? one === asked[at] : one > centre * 0.6 && one < centre * 1.6)).map((one) => ({ one, cost: 1 + looks(one, own) / 10 + Math.min(Math.abs(Math.log(one / centre)) / 10, 0.04) }));
+    if (price > 0 && price === (asked[at] ?? price)) choices.push({ one: price, cost: 0, own: true });
     // From the cheapest, so the first that fits is the one to go on from.
     const sofar = ways.sort((a, b) => a.cost - b.cost);
     ways = choices.flatMap(({ one, cost, own: apples }) => {
@@ -75,7 +84,7 @@ const pairs = (prices, abroad) =>
  * stand as they should already.
  */
 export async function levelled(ask, where, { say }) {
-  const { bases, poland, within, dearer } = card.prices.level;
+  const { bases, from, poland, wish = {}, within, dearer } = card.prices.level;
   const limits = { cheaper: within / 100, dearer: dearer / 100 };
   const { money, ids } = where;
   const abroad = where.countries.filter((one) => one !== card.base);
@@ -84,7 +93,8 @@ export async function levelled(ask, where, { say }) {
   const any = ids.get(PACKS.at(-1).playId);
   const now = [];
   for (const { playId } of PACKS) now.push(await everywhere(ask, ids.get(playId)));
-  if (PACKS.every(({ playId }, at) => now[at].get(card.base) === cents(poland[playId])) && abroad.every((one) => held(now.map((prices) => prices.get(one)), limits))) {
+  const wished = (one) => PACKS.map(({ playId }) => (wish[playId]?.[money.get(one)] ? cents(wish[playId][money.get(one)]) : undefined));
+  if (PACKS.every(({ playId }, at) => now[at].get(card.base) === cents(poland[playId])) && abroad.every((one) => held(now.map((prices) => prices.get(one)), limits, wished(one)))) {
     say(`ceny pakietów: gotowe. Punkt kosztuje w każdym kraju prawie tyle samo w każdym pakiecie. ${pairs(now, abroad)}`);
     return new Map();
   }
@@ -92,15 +102,16 @@ export async function levelled(ask, where, { say }) {
   const centre = (at, base) => now[at].get(base) ?? (at + 1 < PACKS.length ? (centre(at + 1, base) * PACKS[at].points) / PACKS[at + 1].points : NaN);
 
   // Prices worth beginning from, for each pack in each base, and what Apple
-  // makes of each elsewhere.
+  // makes of each elsewhere: the ones named in the file, else all near today's.
   const starts = PACKS.map(() => []);
   const lists = await listOf(ask, 'pack', any, bases);
   const seen = new Map();
   for (const base of bases) {
     for (const at of PACKS.keys()) {
+      const named = from?.[PACKS[at].playId];
       const middle = centre(at, base);
       for (const { id, price } of lists.get(base)) {
-        if (!(price >= middle * 0.85 && price <= middle * 1.2) || ![99, 49].includes(price % 100)) continue;
+        if (named ? named[base] === undefined || cents(named[base]) !== price : !(price >= middle * 0.85 && price <= middle * 1.2) || ![99, 49].includes(price % 100)) continue;
         if (!seen.has(id)) seen.set(id, new Map(await workedOut(ask, 'pack', id)).set(base, price));
         starts[at].push({ base, price, all: seen.get(id) });
       }
@@ -114,20 +125,22 @@ export async function levelled(ask, where, { say }) {
       return;
     }
     const own = (one) => some.map(({ all }) => all.get(one));
+    // A base's own price is what all others come from, so it is not mended.
+    const asked = (one) => wished(one).map((price, at) => (some[at].base === one ? some[at].price : price));
     let left = 0;
-    for (const one of abroad) if (!held(own(one), limits)) left += 1;
-    ways.push({ some, own, left, bases: new Set(some.map(({ base }) => base)).size });
+    for (const one of abroad) if (!held(own(one), limits, asked(one))) left += 1;
+    ways.push({ some, own, asked, left, bases: new Set(some.map(({ base }) => base)).size });
   };
   pick([]);
   const best = ways
     .sort((a, b) => a.left - b.left || a.bases - b.bases)
     .slice(0, MOST)
-    .map((way) => ({ ...way, out: abroad.filter((one) => !held(way.own(one), limits)) }));
+    .map((way) => ({ ...way, out: abroad.filter((one) => !held(way.own(one), limits, way.asked(one))) }));
   if (!best.length) throw new Stopped('na liście cen Apple nie ma od czego zacząć.');
   const wanted = [...new Set(best.flatMap(({ out }) => out))].filter((one) => !lists.has(one));
   for (const [one, prices] of await listOf(ask, 'pack', any, wanted)) lists.set(one, prices);
   const done = best.map((way) => {
-    const mended = new Map(way.out.map((one) => [one, mend(way.own(one), lists.get(one).map(({ price }) => price), limits)]));
+    const mended = new Map(way.out.map((one) => [one, mend(way.own(one), lists.get(one).map(({ price }) => price), limits, way.asked(one))]));
     const prices = PACKS.map((pack, at) => new Map(abroad.map((one) => [one, mended.get(one)?.prices[at] ?? way.own(one)[at]])));
     // Of two as good, the one where a point costs most nearly the same.
     let uneven = 0;

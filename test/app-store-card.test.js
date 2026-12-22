@@ -12,7 +12,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import payments from '../data/payments.json' with { type: 'json' };
 import card from '../tools/app-store-card.json' with { type: 'json' };
 import { run } from '../tools/app-store-card.mjs';
-import { held, mend, tidy } from '../tools/app-store-level.mjs';
+import { held, looks, mend } from '../tools/app-store-level.mjs';
 import { IDENTIFIER } from '../tools/app-store.mjs';
 
 const main = generateKeyPairSync('ec', { namedCurve: 'P-256' });
@@ -397,7 +397,9 @@ describe('The game’s card in the App Store', () => {
     apple.prices = ['0.0', '6.00', '6.49', '11.99', '24.99', '60.99'];
     await job('write');
     apple.sent = [];
-    card.prices = { level: LEVEL };
+    // Looked for by itself, without the prices the file begins from.
+    const { from, wish, ...anew } = LEVEL;
+    card.prices = { level: anew };
     try {
       // From 1,49 2,99 5,99 and 14,99 USD all but the Czech ps_250 is level:
       // twice 37 CZK is less than 75. „look” shows the whole plan.
@@ -448,7 +450,7 @@ describe('The game’s card in the App Store', () => {
       const missing = await job('write');
       assert.equal(missing.good, false);
       assert.match(missing.text, /ps_1000: założony\n[^]*ps_1000: cena: czeka na plan cen dla wszystkich pakietów/);
-      card.prices = { level: { ...LEVEL, bases: ['CZE'] } };
+      card.prices = { level: { ...anew, bases: ['CZE'] } };
       assert.match((await job('look')).text, /Przerwane: na liście cen Apple nie ma od czego zacząć\.\n/);
     } finally {
       card.prices = {};
@@ -610,7 +612,58 @@ describe('The game’s card in the App Store', () => {
     assert.equal(mend([99, 299, 699, 1499], [], limits), null);
     // The edges: a tenth cheaper is let through, a little more is not.
     assert.ok(held([100, 181, 362, 905], limits) && !held([100, 179, 360, 900], limits) && held([100, 202, 404, 1010], limits) && !held([100, 203, 406, 1015], limits));
-    assert.deepEqual([99, 1900, 2900, 749, 14900, 10000, 120, 1100, 1234].map(tidy), [true, true, true, true, true, true, false, false, false]);
+  });
+
+  test('of the prices by hand that fit, the one that looks like the shop’s others is taken, and one asked for before all', () => {
+    const limits = { cheaper: 0.1, dearer: 0.01 };
+    const cents = Array.from({ length: 200000 }, (_, i) => i + 1);
+    // As others do (0), round (1), odd (2): with pennies, and without.
+    assert.deepEqual([99, 1349, 1590, 350, 1595, 130, 160].map((one) => looks(one)), [0, 0, 1, 1, 1, 2, 2]);
+    assert.deepEqual([1900, 64900, 129000, 1090000, 2000, 500, 9500, 660000, 1300, 4401].map((one) => looks(one)), [0, 0, 0, 0, 1, 1, 1, 1, 2, 2]);
+    // Of the pennies of that country's own.
+    assert.deepEqual([looks(990, [1990, 3990]), looks(990, [1999, 300])], [0, 1]);
+    // Germany as Apple worked it out from 1,49 2,99 USD, 5,49 GBP and 13,99
+    // USD: 1,59 EUR was the nearest that fits, 1,49 looks better and is what
+    // the author was told. The others stay as they are.
+    const germany = [199, 299, 599, 1499];
+    assert.deepEqual(mend(germany, cents, limits), { ...mend(germany, cents, limits), prices: [149, 299, 599, 1499], byHand: [0] });
+    assert.deepEqual(mend(germany, cents, limits, [149]).prices, [149, 299, 599, 1499]);
+    // Asked for, it is mended even where Apple's own would do, and only that
+    // price will do; one that a base has is not moved, however many it takes.
+    assert.ok(held([155, 299, 599, 1499], limits) && !held([155, 299, 599, 1499], limits, [149]));
+    assert.deepEqual([mend([155, 299, 599, 1499], cents, limits, [149]).prices, mend(germany, [159, 199, 299], limits, [149])], [[149, 299, 599, 1499], null]);
+    const locked = mend([149, 299, 699, 1499], cents, limits, [undefined, undefined, 699]);
+    assert.deepEqual([locked.prices[2], locked.byHand, held(locked.prices, limits)], [699, [0, 1, 3], true]);
+    // Looks never cost one more price by hand.
+    assert.deepEqual(mend([149, 290, 599, 1499], cents, limits).byHand, [1]);
+  });
+
+  test('the plan begins where the file says, and a price asked for in a currency is set by hand there', async () => {
+    apple.prices = ['0.0', '6.00', '6.49', '11.99', '24.99', '60.99'];
+    await job('write');
+    apple.sent = [];
+    // From the author's own file, with a wish the stand-in's countries need.
+    card.prices = { level: { ...LEVEL, wish: { ...LEVEL.wish, ps_250: { ...LEVEL.wish.ps_250, CZK: '38.00' } } } };
+    try {
+      const { text } = await job('look');
+      assert.match(text, /plan cen, ps_250: 6,00 zł \(POL\), 1,49 EUR \(DEU\)[^\n]*38 CZK \(CZE\)\nplan cen, ps_250: podstawa USA, ręcznie: USA 1\.49, POL 6\.00, CZE 38\.00\n/);
+      assert.match(text, /plan cen, ps_500: podstawa USA, ręcznie: USA 2\.99, POL 11\.99\n[^]*plan cen, ps_1000: podstawa GBR, ręcznie: GBR 5\.49, POL 24\.99[^]*plan cen, ps_2500: podstawa USA, ręcznie: USA 13\.99, POL 60\.99/);
+      assert.ok((await job('write')).good);
+      // Level as it stands, but for the wish, it is worked out again.
+      apple.sent = [];
+      assert.match((await job('write')).text, /ceny pakietów: gotowe/);
+      assert.deepEqual(apple.sent, []);
+      card.prices.level.wish.ps_250.CZK = '39.00';
+      assert.match((await job('look')).text, /plan cen, ps_250: podstawa USA, ręcznie: USA 1\.49, POL 6\.00, CZE 39\.00\n/);
+      // One that Apple does not have there: named, and the prices stay.
+      card.prices.level.wish.ps_250.CZK = '38.50';
+      const none = await job('write');
+      assert.equal(none.good, false);
+      assert.match(none.text, /Przerwane: cen nie da się wyrównać do 10% w: CZE\.\n/);
+      assert.deepEqual(apple.sent, []);
+    } finally {
+      card.prices = {};
+    }
   });
 
   test('the words fit Apple’s fields, the answers are the author’s decisions, and the picture is one Apple takes', () => {
@@ -621,6 +674,7 @@ describe('The game’s card in the App Store', () => {
     for (const one of ['CHN', 'KOR', 'VNM']) assert.ok(card.without.includes(one));
     // The author's prices in Poland: the game's own, but for ps_250, whose
     // 6,09 zł Apple does not have.
+    assert.deepEqual(LEVEL.wish, { ps_250: { EUR: '1.49' } });
     assert.deepEqual(LEVEL.poland, { ps_250: '6.00', ps_500: '11.99', ps_1000: '24.99', ps_2500: '60.99' });
     for (const { playId, price } of payments.packs) assert.ok(Math.abs(LEVEL.poland[playId] * 100 - price) <= 9.5, playId);
     const file = readFileSync(new URL('../tools/app-store-card.jpg', import.meta.url));
