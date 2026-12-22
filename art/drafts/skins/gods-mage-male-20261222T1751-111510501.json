@@ -1,0 +1,23 @@
+{
+  "id": "gods-mage-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man mage in the robes of the horned god of the underworld waters, cattle and magic of the old Slavs, tall adult hero with realistic proportions and a small head, calm and mysterious, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure and everything he holds well inside the image, empty space above the head and below the feet, a silver headband with two great curved silver bull horns, a long heavy open robe of very dark green velvet with silver embroidery along the edges, a huge black bear fur mantle on the shoulders falling to the ground behind him, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, dark boots, a giant silver scaled serpent with one amber eye winding around his waist, over his shoulder and up along a tall staff of black twisted wood that he holds in one hand, the serpent's head raised at the top of the staff, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-deep-male.png",
+      "usage": "the same body proportions, height, small head size, crisp shading and pixel art style as this character, not his teal robes, shells, staff or water"
+    },
+    {
+      "path": "src/client/art/portraits/mage-male.png",
+      "usage": "the same face and hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025248922242059
+  },
+  "images": 4
+}
