@@ -1,3 +1,15 @@
+diff --git a/data/balance.json b/data/balance.json
+index 4236d0be3..c8252cbcf 100644
+--- a/data/balance.json
++++ b/data/balance.json
+@@ -32,6 +32,7 @@
+       "fromLevel": 25,
+       "fullLevel": 50
+     },
++    "summonThrough": 1,
+     "soloShare": {
+       "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
+       "companions": 0.5,
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
 index 00704f340..4296f767c 100644
 --- a/data/en/evolutions.json
@@ -530,7 +542,7 @@ index 68084a39b..24e2dc50f 100644
 +  "world-bosses:texts.you": "ad531a64e039"
  }
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 33754601d..2315fa508 100644
+index 33754601d..283f6f4e7 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -17,7 +17,7 @@
@@ -1017,7 +1029,7 @@ index 33754601d..2315fa508 100644
        "mana": 22,
        "cooldown": 8,
 -      "params": { "turns": 6, "hp": [0.425, 0.5759], "power": [2.456, 3.549], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4045, 0.556], "dotTicks": 3 }
-+      "params": { "turns": 6, "hp": [0.425, 0.5759], "power": [4.0, 5.6], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4045, 0.556], "dotTicks": 3 }
++      "params": { "turns": 6, "hp": [0.425, 0.5759], "power": [4.0, 5.9], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4045, 0.556], "dotTicks": 3 }
      },
      {
        "id": "death-touch",
@@ -1026,7 +1038,7 @@ index 33754601d..2315fa508 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [1.415, 2.022], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2527, 0.3539], "dotTicks": 4, "drain": [0.1505, 0.2508] }
-+      "params": { "power": [3.6, 5.0], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.33, 0.46], "dotTicks": 4, "drain": [0.1505, 0.2508] }
++      "params": { "power": [3.6, 5.3], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.33, 0.46], "dotTicks": 4, "drain": [0.1505, 0.2508] }
      },
      {
        "id": "shadow-storm",
@@ -1427,6 +1439,18 @@ index 33754601d..2315fa508 100644
      },
      {
        "id": "starless-night",
+diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
+index ae904db05..c5ecc18fe 100644
+--- a/data/schemas/balance.schema.json
++++ b/data/schemas/balance.schema.json
+@@ -224,6 +224,7 @@
+           },
+           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
+         },
++        "summonThrough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Gdy cios umiejętności zabije przywołańca, ta część siły, która mu została, leci dalej: w następnego przywołańca, a potem w przywołującego (1: cała reszta, 0: cios kończy się na przywołańcu). Zwykły cios zawsze kończy się na przywołańcu." },
+         "soloShare": {
+           "type": "object",
+           "additionalProperties": false,
 diff --git a/data/schemas/evolutions.schema.json b/data/schemas/evolutions.schema.json
 index eb8fed97b..d424470b0 100644
 --- a/data/schemas/evolutions.schema.json
@@ -1442,7 +1466,7 @@ index eb8fed97b..d424470b0 100644
                    "alone": { "type": "number", "exclusiveMinimum": 0, "maximum": 5, "description": "Samotność (2.12.2026, Kleryk): forma, która zaczyna walkę ze stworami bez nikogo po swojej stronie (bez towarzyszy i innych graczy: Wieże, wyprawa, portal, zdarzenie), zadaje im tyle więcej obrażeń do końca walki (np. 0,75: o 75% więcej). Nie działa z towarzyszami, w drużynie, w pojedynkach graczy (Arena, wojny gildii) ani na Postrachu Krainy i Bestii Gildii (1407 B; soloBonus false w combat.js). Tekst cechy kończy się zdaniem „Bez nikogo u boku zadaje stworom o …% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.” (z aloneSmite: osobnym zdaniem o Leczeniu razi; z aloneSteal: zob. aloneSteal)." },
                    "aloneSmite": { "type": "number", "exclusiveMinimum": 0, "maximum": 6, "multipleOf": 0.5, "description": "Leczenie razi (1487, 4.12.2026, Uzdrowiciel): w walce ze stworami, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii, HP przywrócone własnym leczeniem formy (umiejętność lecząca, Święte światło, leczenie co ruch, aura) rani też wroga w zasięgu z najmniejszą liczbą HP, jako obrażenia od sakrum w tej części (1: równe przywróconemu HP, 0,5: połowie, 2,5: dwa i pół raza tyle; od #414 co pół, do 6, i nigdy mniej niż w formie, z której forma wyrosła), w pojedynkę w pełni, a od 0.6.46 obok towarzyszy i ech sprzymierzeńców w części z balance.combat.soloShare. Liczą się odporność i słabość na sakrum, nie premia Samotności." },
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index 1fede8bd1..ab5b6dcb8 100644
+index 1fede8bd1..b0fc35739 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -1243,6 +1243,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
@@ -1503,7 +1527,78 @@ index 1fede8bd1..ab5b6dcb8 100644
      // Tarcza tytana: the Tytan's party takes less; Lodowe serce: so does the
      // one in its ice armour while it lasts.
      const sheltered = stanceShare('reduction', (/** @type {Unit} */ unit) => unit.side === target.side);
-@@ -2645,7 +2659,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1513,7 +1527,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+   // exploration (#491: a summon has its whole HP there), not `tempo` times
+   // weaker as at a character (the actor's `blow`, #469), and counts for the
+   // actor as what it would take of a character, as before.
+-  const summonTakes = (/** @type {Unit} */ actor, /** @type {Unit} */ owner, /** @type {number} */ t, /** @type {Move} */ move) => {
++  /** @type {(actor: Unit, owner: Unit, t: number, move: Move) => boolean | undefined} whether what is left of the blow reached the summoner */
++  const summonTakes = (actor, owner, t, move) => {
+     const decoy = owner.summons[0];
+     const weapon = actor.weapon;
+     const category = move.category ?? weapon.category;
+@@ -1522,8 +1537,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
+     const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
+     const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
++    // What a skill's blow has left once the summon falls (below).
++    const rest = move.skill && !move.summoned && !move.counter && amount > decoy.hp ? (1 - decoy.hp / amount) * (tuning.summonThrough ?? 0) : 0;
+     decoy.hp = Math.max(0, decoy.hp - amount);
+-    dealt[actor.id] += Math.max(1, Math.round(struck));
++    dealt[actor.id] += Math.max(1, Math.round(struck * (1 - rest)));
+     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
+     log(() => ({
+       t,
+@@ -1542,7 +1559,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       hp: owner.hp,
+       text: say(texts, 'summonTaken', actions, { summon: decoy.name, attack, damage: amount }),
+     }));
+-    if (decoy.hp > 0) return;
++    if (decoy.hp > 0) return false;
+     owner.summons = owner.summons.filter((/** @type {Unit} */ one) => one !== decoy);
+     // Wieczny legion (`returns`): a knight that falls rises again at its
+     // summoner's next move (evolutionMove), while its time runs.
+@@ -1560,9 +1577,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       hp: owner.hp,
+       text: say(texts, 'summonFell', actions, { summon: decoy.name }),
+     }));
+-    if (!decoy.burst || !decoy.dot) return;
+-    log(() => ({ t, kind: 'skill', actor: owner.id, skill: decoy.skill.id, skillName: decoy.skill.name, targets: foesOf(owner).map((unit) => unit.id), text: say(texts, 'summonBurst', actions, { summon: decoy.name }) }));
+-    for (const foe of foesOf(owner)) applyDot(owner, foe, decoy.dot, decoy.raw, t, { actor: owner.name, target: foe.name });
++    if (decoy.burst && decoy.dot) {
++      log(() => ({ t, kind: 'skill', actor: owner.id, skill: decoy.skill.id, skillName: decoy.skill.name, targets: foesOf(owner).map((unit) => unit.id), text: say(texts, 'summonBurst', actions, { summon: decoy.name }) }));
++      for (const foe of foesOf(owner)) applyDot(owner, foe, decoy.dot, decoy.raw, t, { actor: owner.name, target: foe.name });
++    }
++    // A skill's blow that fells a summon goes on with what it has left
++    // (balance.combat.summonThrough of it): at the next summon, then at the
++    // summoner. A plain blow stops at the summon, as before. A skill worth
++    // several of the summoner's HP bars, a sweep at everyone among them, was
++    // lost whole on a summon with a third of one.
++    return rest > 0 && actor.hp > 0 && owner.hp > 0 && strike(actor, owner, t, { ...move, power: (move.power ?? 1) * rest });
+   };
+ 
+   const foesOf = (/** @type {Unit} */ unit) => units.filter((other) => other.side !== unit.side && other.hp > 0);
+@@ -1623,7 +1647,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+   // One blow, plain or shaped by a skill (`move`): its power, the share of
+   // armour it ignores, whether it can be dodged or always lands critically,
+   // its kind of damage, an effect it carries and whether it pins the target.
+-  const strike = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {number} */ t, /** @type {Move} */ move = PLAIN) => {
++  /** @type {(actor: Unit, target: Unit, t: number, move?: Move) => boolean | undefined} whether it struck the target itself */
++  const strike = (actor, target, t, move = PLAIN) => {
+     // Mgła zaświatów (the place's trait `missChance`): any blow may miss in
+     // the fog, on both sides (an answer to a blow never does). Draws a
+     // number only where the trait is.
+@@ -1670,8 +1695,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       }
+     }
+     if (evolving && target.summons.length > 0 && !move.counter) {
+-      summonTakes(actor, target, t, move);
+-      return;
++      return summonTakes(actor, target, t, move);
+     }
+     if (evolving && target.stances.some((/** @type {Stance} */ stance) => stance.vanish)) {
+       missed(actor, target, t, move, 'vanished');
+@@ -2645,7 +2669,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          // stronger single blow. Huragan stali turns twice (`spins`); a bolt
          // of Gniew Peruna may jump on to another foe (`chainChance`).
          // Lament dusz: more for every soul gathered in this fight (`perSoul`).
@@ -1512,7 +1607,7 @@ index 1fede8bd1..ab5b6dcb8 100644
          /** @type {Unit[]} */
          const hit = [];
          const spins = Math.max(1, Math.round(p.spins ?? 1));
-@@ -2801,6 +2815,19 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2801,6 +2825,19 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        if (foe.rally) rally(foe, t);
      }
      if (actor.feat?.kind === 'arcana') actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
@@ -1532,7 +1627,7 @@ index 1fede8bd1..ab5b6dcb8 100644
      // Harmonia żywiołów: the elements of the unit's last move count from now.
      if (actor.harmony) {
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
-@@ -2818,7 +2845,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2818,7 +2855,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        // its card's {healTotal%}, regenValues) or down to the danger mark
        // (needsHeal); a choir sings on time for its damage.
        if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && unit.hp < p.below * unit.maxHp)) continue;
@@ -1541,7 +1636,7 @@ index 1fede8bd1..ab5b6dcb8 100644
        if (!p.regen && p.below !== undefined && actor.hp >= p.below * actor.maxHp) continue;
        if (!manaFor(actor, skill.mana, t)) continue;
        actor.mana -= skill.mana;
-@@ -2857,6 +2884,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2857,6 +2894,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          steady: p.steady,
          critBonus: p.critBonus,
          perKill: p.perKill,
