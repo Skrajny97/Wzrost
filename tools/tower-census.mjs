@@ -58,6 +58,8 @@ const sql = async (text, params = []) => {
 };
 
 const DAY = 24 * 3600 * 1000;
+// A count of one or two characters shows as "<3" (the repository is public).
+const few = (count) => (count > 0 && count < 3 ? '<3' : String(count));
 const now = Date.now();
 const evolutions = JSON.parse(readFileSync(new URL('../data/evolutions.json', import.meta.url), 'utf8'));
 const classes = JSON.parse(readFileSync(new URL('../data/classes.json', import.meta.url), 'utf8'));
@@ -128,3 +130,32 @@ const rare = await sql(
   [now - 7 * DAY],
 );
 for (const line of sealed('wyprawy', rare.map((row) => `${nameOf(row)} [postaci ${row.people}] wypraw ${row.n}: ${row.summaries}`).join('\n\n').slice(0, 24000))) console.log(line);
+
+// Which statistics the players put their points in (the author, 22.12.2026,
+// about the side stats): the characters of the last 14 days from level 30
+// on, by class and by form, each group of at least 3: the mean share of its
+// handed-out points in each statistic, and how many of the group have at
+// least a twentieth of their points in it.
+const stats = JSON.parse(readFileSync(new URL('../data/stats.json', import.meta.url), 'utf8'));
+const statList = (Array.isArray(stats) ? stats : (stats.stats ?? [])).map((one) => [one.id, one.name]);
+const spread = await sql(
+  "SELECT c.class_id AS cls, COALESCE(c.evolution, '') AS form, c.points AS points FROM characters c WHERE c.role = 'player' AND c.seen_at > ? AND c.level >= 30 AND json_valid(c.points)",
+  [now - 14 * DAY],
+);
+const byGroup = new Map();
+for (const row of spread) {
+  const points = JSON.parse(row.points ?? '{}');
+  const total = statList.reduce((sum, [id]) => sum + (Number(points[id]) || 0), 0);
+  if (total <= 0) continue;
+  const shares = Object.fromEntries(statList.map(([id]) => [id, (Number(points[id]) || 0) / total]));
+  for (const key of [`${className[row.cls] ?? row.cls} (cała klasa)`, nameOf(row)]) {
+    if (!byGroup.has(key)) byGroup.set(key, []);
+    byGroup.get(key).push(shares);
+  }
+}
+console.log('\n== Rozdane punkty (postacie z ostatnich 14 dni od 30. poziomu, grupy od 3 postaci): średnia część punktów w statystyce / ile postaci ma w niej co najmniej 5% punktów');
+for (const [key, list] of [...byGroup].sort((a, b) => a[0].localeCompare(b[0], 'pl'))) {
+  if (list.length < 3) continue;
+  console.log(`  ${key} (${list.length}): ${statList.map(([id, name]) => `${name} ${Math.round((100 * list.reduce((sum, one) => sum + one[id], 0)) / list.length)}%/${few(list.filter((one) => one[id] >= 0.05).length)}`).join(', ')}`);
+}
+
