@@ -48778,3 +48778,126 @@ a.wq-job:active .wq-job-art {
   justify-self: stretch;
   min-width: 0;
 }
+
+/* Applying to a Gildia (guild-apply.js; 3243, 3244 A), in the rows of the
+   Targowisko (.mk-…): a guild's crest is its tag, as it has no picture. */
+.apply-crest {
+  display: grid;
+  place-items: center;
+  border-color: var(--bark-line);
+  background: var(--bg-deep);
+  color: var(--accent);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.apply-crest--big {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  font-size: 20px;
+}
+
+.apply-head .item-title {
+  color: var(--text);
+}
+
+.apply-field {
+  display: grid;
+  gap: 8px;
+}
+
+.apply-field .mk-label > span + span {
+  flex: none;
+  white-space: nowrap;
+}
+
+.apply-word {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--system-line);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 17px;
+  resize: none;
+}
+
+/* One who waits: the row, the words, and the two answers under them. */
+.apply-one {
+  display: grid;
+  gap: 6px;
+  padding: 4px 0 10px;
+}
+
+.apply-face {
+  overflow: hidden;
+}
+
+.apply-face > * {
+  width: 100%;
+  height: 100%;
+}
+
+.apply-quote,
+.apply-aside,
+.apply-actions {
+  margin: 0 0 0 54px;
+}
+
+.apply-quote {
+  color: var(--text);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.apply-report {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.apply-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apply-actions .button {
+  width: 100%;
+  min-height: 40px;
+}
+
+@container (min-width: 560px) {
+  .apply-actions {
+    grid-template-columns: repeat(2, 150px);
+  }
+}
+
+.apply-settings {
+  display: grid;
+  gap: 14px;
+}
+
+.apply-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.apply-switch .toggle {
+  flex: none;
+}
+
+/* A guild's name in the Ranking opens its card; long, it takes a second line
+   and stays in its cell on the narrowest phone. */
+button.ranking-guild {
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

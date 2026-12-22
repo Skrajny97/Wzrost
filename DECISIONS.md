@@ -3642,6 +3642,20 @@ Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” z
 9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
 10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
 
+## Zgłoszenia do gildii (3243, 3244 A, 22.12.2026)
+
+Autor: „Zrób też opcję aplikowania do Gildii, bo można tylko kogoś zaprosić póki co.” Wygląd i zasady przyjął na stronie ocen (3243), a dla gildii, które już istnieją, wybrał 3244 A: każda od razu przyjmuje zgłoszenia, bez najniższego poziomu.
+
+1. **Gracz bez gildii** widzi na stronie Gildii swoje zgłoszenia i listę „Szukają ludzi”: gildie, do których może się teraz zgłosić, od najwięcej Sławy w tym i poprzednim tygodniu. Kartę gildii otwiera stamtąd, z Rankingu i z karty postaci. Założenie własnej gildii jest zwinięte pod spodem.
+2. **Karta gildii** pokazuje lidera, członków, Sławę i to, od którego poziomu przyjmuje. Gdy zgłosić się nie można, w miejscu przycisku stoi powód: pełna, nie przyjmuje, za niski poziom, nikt z prowadzących nie grał od 7 dni, niedawna odmowa, komplet zgłoszeń, własna gildia.
+3. **Liczby** (`applications` w `data/guilds.json`): 3 zgłoszenia postaci naraz, każde czeka 7 dni, do tej samej gildii po odmowie znów po 7 dniach, najwyżej 20 czekających w gildii, 120 znaków słowa od gracza. Oba limity trzyma sam zapis w bazie, więc dwa zgłoszenia w tej samej chwili ich nie przekroczą.
+4. **„Przyjmij”** wprowadza gracza od razu (jak przyjęte zaproszenie, tą samą funkcją `joinGuild`), a jego inne zgłoszenia i zaproszenia znikają. Gdy dwie osoby odpowiadają naraz, liczy się pierwsza, a druga widzi, że zgłoszenie już rozpatrzono. Gdy w tej samej chwili ktoś zajmie ostatnie miejsce, zgłoszenie czeka dalej. Zgłoszenie do gildii, która już zaprosiła gracza, i zaproszenie kogoś, kto się zgłosił, to od razu dołączenie.
+5. **Słowa gracza** to wiadomość czatu w kanale `apply:<gildia>`, którego nie ma w żadnej zakładce. Przechodzą więc przez ten sam filtr, bez linków, a wyciszony gracz ich nie dopisze. „Zgłoś słowa” przy zgłoszeniu wysyła je do moderacji jak wiadomość z czatu albo ukrywa wiadomości tej postaci. Znikają razem ze zgłoszeniem, a zgłoszone moderacji czekają na jej decyzję.
+6. **Ukryci gracze i własne postacie.** Gdy lider ukrył gracza na czacie albo gracz lidera, zgłosić się nie można, jak dziś z zaproszeniem. Zgłoszenia własnej postaci nie przyjmie się samemu.
+7. **Ustawienie** „Kto może się zgłosić” mają lider i zastępcy pod listą zgłoszeń w Sali Narad, w Członkach. Zgłoszenia, które już czekają, zostają.
+8. **Kropka i telefon.** Kropka świeci liderowi i zastępcom, dopóki ktoś czeka. Powiadomienie na telefon dostają najwyżej raz na godzinę dla gildii, a gracz wtedy, gdy go przyjmą.
+9. **Testy:** `test/guild-applications.test.js` (serwer, także zdarzenia w tej samej chwili) i `test/guild-apply-page.test.js` (strona).
+
 ## Targowisko: wszystkie licytacje, rzadkość i Tier pod ręką (22.12.2026)
 
 Dwie uwagi graczy do nowego Targowiska: żeby coś zalicytować, trzeba było zaglądać do każdego towaru w każdej kategorii, a filtrów rzadkości i Tieru nie było widać (stały tylko w „Filtry”). Do tego na komputerze rząd rodzajów w „Sprzedaję” nie dawał się przewinąć.

@@ -57,6 +57,7 @@ import { mountGuildBoard } from '../guild-board.js';
 import { mountGuildStall } from '../guild-stall.js';
 import { mountGuildTrials } from '../guild-trials.js';
 import { mountGuildWar } from '../guild-war.js';
+import { recruitingCard, waitingCard } from '../guild-apply.js';
 import { CLASS_ICONS } from '../icons.js';
 import { narrate } from '../narrator.js';
 import { openProfile } from '../profile.js';
@@ -280,6 +281,9 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
   // The Bohaterowie tygodnia (guild-heroes.js, 1198 A), under the members,
   // made once for the guild too.
   let heroes = null;
+  // Outside a guild, one's own applications and the guilds that take people
+  // (guild-apply.js), made once.
+  let recruiting = null;
   // The members' list as the player left it (#407, the author: „Jeśli mam
   // rozwiniętą listę członków w gildii i awansuję członka na zastępcę …
   // lista członków się zwija a widok ekranu rzuca na sam dół”): it stays
@@ -307,10 +311,13 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       heroes = guildHeroesCard();
       heroes.dataset.guild = String(view.guild.id);
     }
-    if (!view.guild) fill(body, invitesCard(), foundCard());
-    else if (shown === 'members') fill(body, invitesCard(), guildCard(), inviteCard(), sentCard(), leaveCard());
+    if (!view.guild) {
+      recruiting ??= recruitingCard(show);
+      fill(body, invitesCard(), recruiting.element, foundCard());
+      recruiting.draw(view.applications);
+    } else if (shown === 'members') fill(body, invitesCard(), applicationsCard(), guildCard(), inviteCard(), sentCard(), leaveCard());
     else if (shown === 'notices') fill(body, board, help, heroes, ranking);
-    else fill(body, invitesCard(), board, help, guildCard(), heroes, ranking, inviteCard(), sentCard(), leaveCard());
+    else fill(body, invitesCard(), board, help, applicationsCard(), guildCard(), heroes, ranking, inviteCard(), sentCard(), leaveCard());
     board?.markRead();
   }
 
@@ -544,13 +551,27 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     );
   }
 
+  // Who applied to the guild, for its leader and deputies (guild-apply.js).
+  function applicationsCard() {
+    const { guild } = view;
+    if (!guild.applications) return null;
+    return waitingCard(guild, {
+      act: async (path, data) => {
+        await act(path, data)();
+        // The dot goes with the last one answered.
+        checkGuildTodo({ now: true });
+      },
+      reload: async () => show(await call('GET', '/api/guild')),
+    });
+  }
+
   // Founding a guild: its name and tag, from the level for the gold.
   function foundCard() {
     const { foundLevel, foundGold, name: names, tag: tags } = view.rules;
     // The author's words (1.11.2026).
     const intro = h('p', {
       class: 'muted',
-      text: t('Gildia to miejsce dla Twojej własnej społeczności w grze. Gwarantuje dodatkowe aktywności i współpracę z innymi graczami. Do gildii dołączysz na zaproszenie liderów lub możesz założyć ją sam.'),
+      text: t('Gildia to miejsce dla Twojej własnej społeczności w grze. Gwarantuje dodatkowe aktywności i współpracę z innymi graczami. Do gildii dołączysz na zaproszenie liderów, zgłaszając się do niej, lub możesz założyć ją sam.'),
     });
     if (state.character.level < foundLevel) {
       return h('section', { class: 'card', 'aria-labelledby': 'guild-title' }, h('h2', { class: 'card-title', id: 'guild-title' }, icon('banner', { size: 22 }), t('Gildia')), intro, h('p', { class: 'muted', text: t('Własną gildię założysz od {level}. poziomu postaci. Twój poziom: {own}.', { level: foundLevel, own: state.character.level }) }));
@@ -561,23 +582,26 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     return h(
       'section',
       { class: 'card', 'aria-labelledby': 'guild-title' },
-      h('h2', { class: 'card-title', id: 'guild-title' }, icon('banner', { size: 22 }), t('Załóż gildię')),
-      intro,
-      h('p', { class: 'muted', text: t('Nazwa: od {min} do {max} znaków. Skrót: od {tagMin} do {tagMax} liter albo cyfr, widoczny przy nazwie. Nazwa i skrót nie mogą być wulgarne ani obraźliwe.', { min: names.min, max: names.max, tagMin: tags.min, tagMax: tags.max }) }),
-      h(
-        'form',
-        {
-          class: 'guild-found',
-          onSubmit: (event) => {
-            event.preventDefault();
-            withButton(found, act('/api/guild/found', { name: nameInput.value, tag: tagInput.value }));
+      // Folded, under the guilds that take people.
+      foldPart(
+        { key: 'guild-found', title: t('Załóż gildię'), card: true, id: 'guild-title', open: false },
+        intro,
+        h('p', { class: 'muted', text: t('Nazwa: od {min} do {max} znaków. Skrót: od {tagMin} do {tagMax} liter albo cyfr, widoczny przy nazwie. Nazwa i skrót nie mogą być wulgarne ani obraźliwe.', { min: names.min, max: names.max, tagMin: tags.min, tagMax: tags.max }) }),
+        h(
+          'form',
+          {
+            class: 'guild-found',
+            onSubmit: (event) => {
+              event.preventDefault();
+              withButton(found, act('/api/guild/found', { name: nameInput.value, tag: tagInput.value }));
+            },
           },
-        },
-        nameInput,
-        tagInput,
-        found,
+          nameInput,
+          tagInput,
+          found,
+        ),
+        state.character.gold < foundGold && h('p', { class: 'muted', text: t('Brakuje złota: masz {gold}.', { gold: formatNumber(state.character.gold) }) }),
       ),
-      state.character.gold < foundGold && h('p', { class: 'muted', text: t('Brakuje złota: masz {gold}.', { gold: formatNumber(state.character.gold) }) }),
     );
   }
 
@@ -763,7 +787,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
             ? t('Przywództwo przejmie pierwszy zastępca, a gdy go nie ma, członek z najdłuższym stażem.')
             : guild.members.length === 1
               ? t('W gildii nie ma nikogo poza Twoją postacią: po wyjściu gildia zniknie razem ze swoim kanałem.')
-              : t('Wrócić możesz tylko na nowe zaproszenie.');
+              : t('Wrócisz na nowe zaproszenie albo po zgłoszeniu się do niej.');
         if (!(await confirmAction({ title: t('Opuścić gildię?'), text, confirmLabel: t('Opuść') }))) return;
         await act('/api/guild/leave')();
       }),
@@ -779,6 +803,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
   return {
     unmount() {
       gone = true;
+      recruiting?.unmount();
     },
   };
 }
