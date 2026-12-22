@@ -1,0 +1,14 @@
+{
+  "id": "folk-wiesna",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tiny full-body game map figure standing upright, about 34 pixels tall, seen from the front and slightly from above, big simple readable shapes, crisp dark outline, muted natural colours, slavic village clothes, the figure alone, no shadow, no ground, no background, no text: a slender woman with a long ash-blond braid and a wreath of green fern on her head, a linen dress under a moss-green cloak, a small bunch of herbs in her hand",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02360202323426141
+  },
+  "images": 1
+}
