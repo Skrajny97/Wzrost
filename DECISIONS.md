@@ -3907,6 +3907,15 @@ Autor (22.12.2026): „w sklepie systemu powinna powstać osobna zakładka, wyś
 6. **Kropka.** Na sklepie w górnym pasku i na zakładce, tylko dopóki jest w niej coś, czego postać nie ma i czego gracz jeszcze nie widział na tym urządzeniu. Gaśnie po otwarciu zakładki.
 7. **Bez dat zostają** nagrody, których nie da się kupić: ozdoby z kalendarza, Bałwanek, Sanie Mikołaja i Izba z kominkiem z Wigilii oraz tło z Andrzejek.
 
+## Awatar daje połowę XP postaci (3139, 22.12.2026, od 0.8.49)
+
+Autor: „Trzeba to zmienić i postać musi dostawać dwa razy mniej XP z pracy Awatara zamiast cztery, ale kolejka musi być osobna”.
+
+1. **XP postaci** z pracy obu Awatarów to połowa tego, co dałaby ta sama praca postaci, zamiast ćwierci (`avatar.share` w `data/professions.json`), w każdej z ośmiu Profesji.
+2. **Bez zmian:** postęp profesji jest cały od 0.3.87 (`professionShare`), Kultywacja Awatara daje całe XP od 0.7.94 (`cultivationShare`), a Sława z pracy Awatara ma własną stawkę w `data/fame.json`.
+3. **Ile to jest:** godzina pracy postaci w profesji daje dziesiątą część XP godziny wyprawy, więc godzina pracy Awatara daje teraz jedną dwudziestą zamiast jednej czterdziestej.
+4. **Praca zaczęta wcześniej** liczy nowy udział, bo udział bierze się przy odbiorze.
+
 ## Profesje po przeglądzie: jedna zasada dla przepisów, pełne zbiory, Bractwa dla wszystkich (3043–3054, 22.12.2026, od 0.8.49)
 
 Autor wybrał 22.12.2026 na stronie ocen: 3043 A, 3044 A i B, 3045 A, 3046 B, 3047 A, 3048 A, 3049 A, 3050 A, 3051 A, 3052 A, 3053 A i 3054 A.

@@ -5,7 +5,7 @@
 // avatar_activities as the character's own sits in activities, so the same
 // code starts it (with `avatar` in the request), skips it with Time Points
 // (time.js) and ends it here. Since 10.11.2026 its work brings the
-// character avatar.share (a quarter) of the character's XP and of the
+// character avatar.share (half since 0.8.49, a quarter before) of the character's XP and of the
 // profession's XP the same work of the character would, with the levels
 // they bring (workGains in professions.js; the author: „Awatar niech od
 // teraz daje 1/4 tego co zdobyłaby postać - XPa i wpływ na level Profesji w
