@@ -1,0 +1,14 @@
+{
+  "id": "folk-gniewko",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tiny full-body game map figure standing upright, about 34 pixels tall, seen from the front and slightly from above, big simple readable shapes, crisp dark outline, muted natural colours, slavic village clothes, the figure alone, no shadow, no ground, no background, no text: a skinny boy smith's apprentice with messy straw-blond hair, a too large brown leather apron over a grey shirt, a small hammer in his hand",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02384320660103692
+  },
+  "images": 1
+}

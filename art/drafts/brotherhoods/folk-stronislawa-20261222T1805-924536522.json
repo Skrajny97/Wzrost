@@ -1,0 +1,14 @@
+{
+  "id": "folk-stronislawa",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tiny full-body game map figure standing upright, about 34 pixels tall, seen from the front and slightly from above, big simple readable shapes, crisp dark outline, muted natural colours, slavic village clothes, the figure alone, no shadow, no ground, no background, no text: a short stout old woman cook with a white kerchief, a cream blouse, a long apron and a wooden ladle",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023265607205920753
+  },
+  "images": 1
+}
