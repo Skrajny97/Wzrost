@@ -120,7 +120,7 @@
               "layers": {
                 "type": "array",
                 "minItems": 1,
-                "description": "Zamiast file: długi lot (Smok) z warstw, od najdalszej, które gra składa na jednym płótnie (src/client/flight.js; tools/flight-frames.py pilnuje, że dają dokładnie przyjęte klatki). Arkusz warstwy to PNG z samych numerów kolorów, bez filtra wierszy, po columns klatek w rzędzie. W klatce n pętli widać klatkę (n - lag) warstwy albo order[n] (-1: żadnej), w miejscu at[n] obrazu width × height. Warstwy unlit (cień na drodze, ogień) nie rozświetla aura, a warstwę lead (ogień i dym) ma tylko pierwszy w szeregu; może wychodzić z obrazu w prawo.",
+                "description": "Zamiast file: długi lot (Smok) albo długi chód (Turoń i Bies, tools/walk-rig.py) z warstw, od najdalszej, które gra składa na jednym płótnie (src/client/flight.js; tools/flight-frames.py pilnuje, że dają dokładnie przyjęte klatki). Arkusz warstwy to PNG z samych numerów kolorów, bez filtra wierszy, po columns klatek w rzędzie. W klatce n pętli widać klatkę (n - lag) warstwy albo order[n] (-1: żadnej), w miejscu at[n] obrazu width × height. Warstwy unlit (cień na drodze, ogień) nie rozświetla aura, a warstwę lead (ogień i dym) ma tylko pierwszy w szeregu; może wychodzić z obrazu w prawo.",
                 "items": {
                   "type": "object",
                   "additionalProperties": false,

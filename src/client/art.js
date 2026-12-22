@@ -1237,14 +1237,15 @@ export const SPRITES = {
   // and seen from the side, cut to their outline, on their cards in the
   // Stajnia, and the look a mount can wear from the Sklep Systemu
   // ("sabertooth", the Tygrys szablozębny, a frame of its walk with its long
-  // tail; "reindeer", the Renifer; "bison", the Żubr; "stag", the Jeleń; "dragon", the Smok).
+  // tail; "reindeer", the Renifer; "bison", the Żubr; "stag", the Jeleń; "dragon", the Smok; "turon" and "bies", the
+  // Turoń and the Bies).
   // Their trot for the Walka scene is a sheet of its own
   // (data/animations.json, walk.mounts).
   mounts: {
     width: 176,
     height: 160,
     fit: true,
-    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon'],
+    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies'],
   },
   // The Sklep Systemu's frames of the portrait, 120×160 with a window in the
   // middle, and its backgrounds behind the figure, 96×128

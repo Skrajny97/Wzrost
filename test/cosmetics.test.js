@@ -47,6 +47,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['bison', 'mountSkin', 'Żubr', 1000],
         ['stag', 'mountSkin', 'Jeleń', 1000],
         ['dragon', 'mountSkin', 'Smok', 1500],
+        ['turon', 'mountSkin', 'Turoń', 1200],
+        ['bies', 'mountSkin', 'Bies', 1200],
         ['aura-system', 'aura', 'Aura Systemu', 500],
         ['aura-ember', 'aura', 'Aura Żaru', 500],
         // The auras of #431 (the author, 17.12.2026: „opcja dodania nowych
