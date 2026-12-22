@@ -1031,23 +1031,23 @@
         "influence": 0.7
       },
       "skill-unbending": {
-        "text": "a knight who will not bend: a heavy sword blow clanging off a thick steel shield, the attacker's blade snapping in two, then a short warm golden healing chime, solid and clean, no hiss, no music",
-        "seconds": 1.6,
+        "text": "a sword strikes a thick steel shield with a loud ringing clang and snaps, then a long warm golden bell-like chime rings out and slowly fades, bright, solid and clean, no hiss, no music",
+        "seconds": 1.8,
         "influence": 0.7
       },
       "skill-shield-wall": {
-        "text": "a wall of shields: three heavy shields slammed side by side one after another, three solid wooden and metallic thumps, the last one the strongest with a short resonant ring, firm and clean, no hiss, no music",
-        "seconds": 1.5,
+        "text": "three wooden shields with iron rims slammed together one after another: clack, clack, and a loud final metallic clang that rings, sharp, bright and close up, dry, no bass, no hiss, no music",
+        "seconds": 1.4,
         "influence": 0.7
       },
       "skill-heart-shot": {
-        "text": "a deadly shot to the heart: one strong heartbeat, then an arrow rushing fast through the air and a hard piercing impact, followed by two quicker thuds behind it, punchy and clean, no guitar, no strings, no twang, no plucked sound, no music",
-        "seconds": 1.5,
+        "text": "a deadly arrow shot: an arrow whizzing fast through the air and three sharp piercing hits right after one another, crisp, bright and punchy, close up, no bass, no bow string, no guitar, no plucked sound, no music",
+        "seconds": 1.4,
         "influence": 0.7
       },
       "skill-target-lock": {
-        "text": "a magical sight locking on its target: three short clicks closing in faster and faster and one clear sharp confirming ping with a soft magical pulse, precise and clean, no electronic beep, no hiss, no music",
-        "seconds": 1.2,
+        "text": "a magical sight locking on a target: three quick bright metallic clicks and then one clear ringing crystal ping that fades for a second, close up, clean, no electronic beep, no hiss, no music",
+        "seconds": 1.4,
         "influence": 0.7
       },
       "skill-sky-thunder": {
@@ -1061,7 +1061,7 @@
         "influence": 0.7
       },
       "skill-harpoon": {
-        "text": "a heavy iron harpoon thrown hard: a deep rushing whoosh, a hard meaty thud as its barbs bite deep, then a thick rope snapping tight with a loud creak, close up, punchy and clean, no hiss, no music",
+        "text": "an iron harpoon thrown and hitting: a quick rushing whoosh, a sharp crunching stab as the barbs bite in, then a rope pulled tight with a loud dry creak, crisp, close up, no bass, no rumble, no hiss, no music",
         "seconds": 1.5,
         "influence": 0.7
       },
@@ -1071,12 +1071,12 @@
         "influence": 0.7
       },
       "skill-meteor-shower": {
-        "text": "burning rocks falling from the sky: two roaring fiery rushes coming down one after another and crashing into the ground with heavy explosive impacts, flying stones and crackling flames, epic and clean, no hiss, no music",
+        "text": "two burning meteors crashing down one after another: a roaring crackling fire streaking down, a loud sharp explosion with rocks cracking and flying, then the second one, bright crackling flames, close up, clean, no low rumble, no hiss, no music",
         "seconds": 2.0,
         "influence": 0.7
       },
       "skill-elemental-harmony": {
-        "text": "three elements joined in harmony: a short burst of flame, a clear ice crystal chime and a small electric spark one after another, then all of them merging into one warm bright magical tone, clean, no hiss, no music",
+        "text": "three clear magical notes one after another, like fire, ice and lightning: a short crackling spark, a bright ice crystal chime and a small electric zap, then all three ring together in one bright harmonious chord, no explosion, no bass, no hiss, no music",
         "seconds": 1.8,
         "influence": 0.7
       },
@@ -1091,7 +1091,7 @@
         "influence": 0.7
       },
       "skill-ent-summon": {
-        "text": "a walking tree creature rising from the ground: roots tearing out of the earth, loud creaking and cracking wood, rustling leaves and one heavy wooden footstep, natural and clean, no voice, no wind, no music",
+        "text": "a big tree coming to life: loud sharp cracking and creaking of thick wood, branches snapping, leaves rustling loudly, crisp and close up, natural, no low rumble, no bass, no voice, no wind, no music",
         "seconds": 1.9,
         "influence": 0.7
       },
@@ -1111,7 +1111,7 @@
         "influence": 0.7
       },
       "skill-life-aura": {
-        "text": "a warm aura of life opening around a healer: a soft swelling glowing hum and three clear gentle chimes, calm, warm and pure, clean, no hiss, no wind, no music",
+        "text": "a warm aura of life: a soft bright choir-like glow swelling up and three gentle clear bell notes in the middle register, calm and pure, no bass, no hiss, no wind, no music",
         "seconds": 1.8,
         "influence": 0.7
       },
@@ -1131,17 +1131,17 @@
         "influence": 0.7
       },
       "skill-divine-shield": {
-        "text": "a golden dome of light closing over a party: a short rising bright hum, one deep resonant golden gong as the dome locks and a soft shimmer around it, strong and clean, no hiss, no music",
+        "text": "a golden dome of holy light closing over a party: a bright rising magical shimmer, then one clear ringing golden bell strike with a warm bright glow, high and crystal clear, no bass, no rumble, no hiss, no music",
         "seconds": 1.7,
         "influence": 0.7
       },
       "skill-beheading": {
-        "text": "an executioner's stroke: a long heavy blade drawn with a cold steel ring, one fast powerful swing and one clean brutal chop into a wooden block, dark, punchy and clean, close up, no hiss, no music",
+        "text": "an executioner's axe: one fast heavy swing and one loud brutal wooden chop as the axe hits a wooden block, a short crack of splitting wood, dry, punchy and clean, close up, no ringing, no hiss, no music",
         "seconds": 1.3,
         "influence": 0.7
       },
       "skill-vanish": {
-        "text": "an assassin vanishing into the shadows: one quick swish of a cloak, a short dark puff of smoke sucked inward and one soft deep magical pulse, mysterious and clean, no whisper, no hiss, no music",
+        "text": "an assassin vanishing: one quick loud swish of a cloak, a sharp airy puff of smoke and a short high mystical reversed shimmer, crisp and clean, no bass, no rumble, no whisper, no music",
         "seconds": 1.3,
         "influence": 0.7
       },
@@ -1156,13 +1156,43 @@
         "influence": 0.7
       },
       "skill-blade-storm": {
-        "text": "a storm of blades raining down: a fast flurry of many sharp steel blades striking from all sides in quick succession, ending with one hard metallic hit, crisp, punchy and clean, no whoosh, no hiss, no music",
+        "text": "a fast flurry of eight sword slashes one right after another, each a sharp metallic clang, like a storm of steel blades striking from all sides, crisp, bright and clean, no hiss, no music",
         "seconds": 1.6,
         "influence": 0.7
       },
       "skill-shadow-double": {
         "text": "a shadow tearing itself off the ground and standing up: a deep dark magical swell, then a quick blade slash and the very same slash again like its dark echo, mysterious, punchy and clean, no whisper, no hiss, no music",
         "seconds": 1.6,
+        "influence": 0.7
+      },
+      "skill-blood-frenzy-bright": {
+        "text": "a warrior going into a bloody frenzy: one fierce rising male war cry turning into a loud savage snarl, raw, close up, clean, no heartbeat, no bass, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-ice-heart-bright": {
+        "text": "a heart turning to ice: fast loud crackling ice spreading, then one hard glassy crystal chime as it locks into icy armour, bright and clean, no heartbeat, no bass, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-thunder-sign-bright": {
+        "text": "a rune of thunder flaring in the air: crackling electric sparks building up fast and one sharp loud electric crack, bright and close up, no bass, no low rumble, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-wings-of-light-bright": {
+        "text": "wings of pure light spreading: a loud quick rush of big feathered wings and a bright shimmering heavenly chord, clear and clean, no bass, no rumble, no hiss, no music",
+        "seconds": 1.7,
+        "influence": 0.7
+      },
+      "skill-navia-mist-bright": {
+        "text": "a poisonous mist of the underworld: thick loud bubbling and a chorus of eerie ghostly moans rising, dark but clear and close up, no bass, no low rumble, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-black-venom-bright": {
+        "text": "thick black venom coating a steel blade: loud wet bubbling and a sharp acidic sizzle on metal with a short metallic ring, close up, clean, no bass, no music",
+        "seconds": 1.4,
         "influence": 0.7
       },
       "skill-smashing-blow": {
