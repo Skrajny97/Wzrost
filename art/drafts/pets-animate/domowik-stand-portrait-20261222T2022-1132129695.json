@@ -1,0 +1,15 @@
+{
+  "id": "domowik-stand-portrait",
+  "payload": {
+    "first_frame": "art/references/pets/portrait/domowik-stand.png",
+    "action": "standing still in place, seen from the side and facing right, breathing slowly, the beard swaying a little, the small lantern swinging gently and its warm light flickering, the yellow eye, the nose, the shirt and the feet the same in every frame, the brown body solid in every frame, a calm seamless idle loop",
+    "frame_count": 8,
+    "seed": 1132129695,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.014011433184146882
+  },
+  "frames": 9
+}
