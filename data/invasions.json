@@ -1,0 +1,10 @@
+{
+  "$comment": "Najazdy (22.12.2026, wersja robocza, jeszcze nigdzie nie wczytywana poza tools/invasions-sim.mjs; src/engine/invasions.js). Liczby bez pomiaru: target.levelShare i leastPower, limits, penalty, honor, shards, chest. toll to 10% z decyzji autora.",
+  "target": { "minutes": 60, "secondsLeft": 60, "levelShare": 0.1, "levelMin": 5, "leastPower": 0.7, "shown": 12 },
+  "limits": { "invasionsPerDay": 3, "receivedPerDay": 2, "pairDays": 1, "revengeHours": 48 },
+  "penalty": { "pull": 0.7, "most": 0.6 },
+  "toll": 0.1,
+  "honor": { "even": 10, "least": 2, "most": 20 },
+  "shards": { "defence": 10, "invasion": 5 },
+  "chest": { "hours": 3, "pieces": 5, "rarest": "legendary", "item": "legendary", "itemChance": 0.05 }
+}
