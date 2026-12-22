@@ -261,6 +261,7 @@
       "name": "Turoń",
       "description": "Postać jedzie na kudłatym turoniu z kłapiącą drewnianą paszczą, dzwonkami i czerwonymi wstążkami na rogach.",
       "price": 1200,
+      "since": "2026-12-23",
       "art": "turon"
     },
     {
@@ -269,6 +270,7 @@
       "name": "Bies",
       "description": "Postać jedzie na oswojonym biesie: w czarnym futrze rosną mu paprocie i grzyby, a na zerwanym łańcuchu wisi bursztyn.",
       "price": 1200,
+      "since": "2026-12-23",
       "art": "bies"
     },
     {

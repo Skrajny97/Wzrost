@@ -4139,7 +4139,7 @@ Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szy
 
 Autor (22.12.2026): „chcemy zrobić jakiegoś wierzchowca i w ogóle trochę kosmetyków (w tym skórek) w stylu słowiańskim” i „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś. Skórki musisz motyw wymyślić i zrobić każdą klasę w tym motywie. Ramkę motyw typowo słowiański pradawny. Chowaniec też jakiś stwór”.
 
-1. **Co jest w kolekcji.** Pięć strojów dawnych bogów, po jednym dla klasy, po 800 Punktów Systemu: Zbroja Swaroga (Wojownik), Strój Dziewanny (Łucznik), Szata Welesa (Mag), Szaty Dadźboga (Kleryk), Płaszcz Marzanny (Cień). Ramka Słupy chramu i aura Kwiatu Paproci po 500, tło Gaj posągów i ślady Kwiatu Paproci po 300. Chowańce Domowik, Rusałka i Strzyga po 1000. Wszystko zostaje w sklepie na stałe.
+1. **Co jest w kolekcji.** Pięć strojów dawnych bogów, po jednym dla klasy, po 800 Punktów Systemu: Zbroja Swaroga (Wojownik), Strój Dziewanny (Łucznik), Szata Welesa (Mag), Szaty Dadźboga (Kleryk), Płaszcz Marzanny (Cień). Ramka Słupy chramu i aura Kwiatu Paproci po 500, tło Gaj posągów i ślady Kwiatu Paproci po 300. Chowańce Domowik, Rusałka i Strzyga po 1000. Wszystko zostaje w sklepie na stałe. Wierzchowce Turoń i Bies mają własny wpis.
 2. **Bez kołowrotów.** Hafty to szachownice, linie i kropki, a słońce to gładki krąg, żeby żaden wzór nie przypominał znaków używanych przez skrajne ugrupowania.
 3. **Przyjęte rysunki.** Mężczyźni: Swaróg 1, Dziewanna 2, Weles 1, Dadźbóg 1, Marzanna 2. Kobiety: Swaróg 1, Dziewanna 1, Weles 1, Dadźbóg 2, Marzanna 1. Ramka i tło w wersji 2.
 4. **Chody.** Głowa z klatki startowej jest w każdej klatce ta sama, a czerwony haft na dole koszuli namalowany ręcznie jednakowo w ośmiu klatkach, bo PixelLab gubił jego kolor. Marzanna wróciła raz z uwagą „słabo zarysowane oczy w masce”: szczelina to teraz ciemny, skośny migdał z bladoniebieskim światłem w środku, te same piksele w każdej klatce i na wierzchowcu.
@@ -4153,9 +4153,9 @@ Autor (22.12.2026): „chcemy zrobić jakiegoś wierzchowca i w ogóle trochę k
 12. **Aura i ślady** Kwiatu Paproci rysuje sama gra, bez nowych obrazków. Aura to złote światło, które na brzegach przechodzi w granat, i dwa warkocze iskier, złoty i niebieski (`sparks: bloom`, `src/client/cosmetics.js`, `scenes.js`, `baked.js`). Przy każdym kroku wyrasta paproć i na chwilę zakwita na niej złoty kwiat (`src/client/trail-bands.js`).
 13. **Od kiedy w sklepie.** Każda rzecz z kolekcji ma w danych `since`, dzień wydania. Niczego nie ogranicza: późniejsze piątkowe rabaty na rzeczy, które schodzą najrzadziej, mają nie liczyć nowości z pierwszych tygodni.
 
-## Turoń i Bies: wierzchowce ze słowiańskich podań (22.12.2026, chód czeka na ocenę)
+## Turoń i Bies: wierzchowce ze słowiańskich podań (3264, 3265, 22.12.2026)
 
-Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś”. Przyjął rysunek Turonia (wersja 1) i Biesa (wersja 1), każdy po 1200 Punktów Systemu, na stałe w Sklepie Systemu.
+Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś”. Przyjął rysunek Turonia (wersja 1) i Biesa (wersja 1), każdy po 1200 Punktów Systemu, na stałe w Sklepie Systemu. Chód obu też jest przyjęty (3264, 3265).
 
 1. **Chód jest z przyjętych rysunków, bez nowych.** `tools/walk-rig.py` rozcina rysunek na części (nogi, szczękę, dzwonki, wstążki, ogon, bursztyn, czaprak) i porusza nimi z dokładnością do piksela. `tools/mount-trots.py` składa z tego klatki, a `test/flight.test.js` pilnuje, że żadna się nie powtarza, że stopy są na drodze i że jeździec nie podskakuje.
    - **Tempo:** 20 klatek na sekundę. Jeden krok Turonia trwa 1,1 s, a Biesa 1,2 s. Cała pętla to cztery kroki, więc głowa, szczęka i wstążki nie robią w kółko tego samego.
@@ -4169,6 +4169,8 @@ Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór na
    - **Do pobrania:** Turoń 137 kB, Bies 182 kB (Smok 266 kB).
    - **W pamięci, raz na rodzaj wierzchowca:** po rozpakowaniu, tak jak trzyma je Safari, Turoń 3,7 MB, a Bies 5,1 MB (Smok 12,7 MB). W Chromie i Firefoksie są to numery kolorów: 0,9 i 1,3 MB (Smok 3,2 MB).
    - **Światło aury w Safari** to osobny arkusz: Turoń 10,9 MB, Bies 12,5 MB (Smok 17,8 MB). Powstaje dopiero, gdy ktoś na takim wierzchowcu ma aurę.
+   - **Zmierzone w WebKit** (22.12.2026, `Wierzchowce`, przebieg 51162346400): pięć Turoniów kosztuje 0,9, a pięć Biesów 1,0 tego, co pięć koni, z aurami do 1,2, przy 20 klatkach na sekundę. Żadna strona się nie zamknęła.
+   - **Po ukryciu i ponownym pokazaniu strony:** drugi przebieg, wynik do dopisania. W pierwszym narzędzie miało wtedy w scenie innego wierzchowca, więc o Turoniu i Biesie nic nie mówi.
 4. **Jeźdźcy.** Wszystkie 192 wyglądy w ośmiu odcieniach i 160 obrazków towarzyszy siedzą w tym samym miejscu siodła, bez nowych rysunków i bez osobnej warstwy wodzy. Nowy wygląd nie wymaga tu żadnej zmiany: wystarczy jego jeździec na zwykłym siodle.
 5. **Po angielsku:** Turoń i Fiend (Bies jest tak nazwany w słowniku od bestiariusza).
 
