@@ -1,0 +1,12 @@
+{
+  "id": "skill-ancient-herd-start",
+  "payload": {
+    "text": "many heavy horses in full gallop on hard dirt, hooves only, coming closer, passing right by the microphone, real field recording, no music, no animal voices",
+    "duration_seconds": 5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-start-20261222T1502-0.mp3"
+  ],
+  "credits": 100
+}

@@ -1,0 +1,12 @@
+{
+  "id": "skill-ancient-herd-hit",
+  "payload": {
+    "text": "a heavy wooden gate smashed open by a battering ram, one single big crash of breaking wood, close, no music, no voices",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-hit-20261222T1502-0.mp3"
+  ],
+  "credits": 30
+}

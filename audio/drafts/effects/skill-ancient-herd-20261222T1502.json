@@ -1,0 +1,13 @@
+{
+  "id": "skill-ancient-herd",
+  "payload": {
+    "text": "a large herd of wild horses galloping past very close, heavy hooves on hard ground, no music, no animal voices",
+    "duration_seconds": 5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-20261222T1502-0.mp3",
+    "audio/drafts/effects/skill-ancient-herd-20261222T1502-1.mp3"
+  ],
+  "credits": 200
+}
