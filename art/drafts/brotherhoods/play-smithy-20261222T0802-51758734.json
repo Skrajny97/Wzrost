@@ -1,0 +1,14 @@
+{
+  "id": "play-smithy",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game background, crisp dark outlines, warm firelight: the inside of a dark timber and stone blacksmith's workshop seen straight from the front; in the lower half one huge black iron anvil seen exactly from the side, its perfectly flat and completely empty horizontal top as wide as almost the whole picture, a short horn at the left end, the anvil resting on a thick iron-bound oak stump; behind it on the left a stone hearth with glowing orange embers and big leather bellows, on the right a wooden tub full of blue water; above the anvil only calm dark empty wall with a few hanging tongs near the top; nothing lies on the anvil, no hammer, no people, no letters, no text",
+  "style": "src/client/art/squares/professions-crafting.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
