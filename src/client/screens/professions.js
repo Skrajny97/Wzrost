@@ -217,9 +217,8 @@ function backHeading(title, subtitle, hash) {
 // tiles (the author: the screens were long to scroll). Folded, its button
 // shows the choice; open, a row for each known one and, last, the shadows
 // still hidden, a row for each hint under them, by level: one for each level
-// the System shows them at, and one of its own for each rare recipe Jagna
-// has not taught yet (`unknown(count)` names them: "3 nieznane zioła"). A
-// choice folds the list, except in a list of several choices at once
+// the System shows them at (`unknown(count)` names them: "3 nieznane
+// zioła"). A choice folds the list, except in a list of several choices at once
 // (`multi`), folded by its button or "Gotowe".
 function choiceList(label, { multi = false, unknown }) {
   let open = false;

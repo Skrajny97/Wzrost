@@ -193,7 +193,7 @@ import { cultivationBusy, cultivationPlace, cultivationView } from './cultivatio
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
 import { anvilDiscountOf, anvilPlusOf, giftOf, rankGoodsOf, sellBonusWith, tableMoreOf } from './perks.js';
-import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView, settlementPointsOf } from './professions-view.js';
+import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
 import { requirePlayable } from './sessions.js';
@@ -1058,10 +1058,8 @@ export function settlementGoods(row, items, now) {
 }
 
 // The character as an order of the Osada and a companion's gift see it: what
-// it knows, with the creatures it met, the patterns it learned and its
-// relations and reputation in the Osada (`settlement`: the herbalist's rare
-// recipes, 121 A).
-export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.parse(row.met ?? '[]'), patterns: JSON.parse(row.patterns ?? '[]'), settlement: settlementPointsOf(row) });
+// it knows, with the creatures it met and the patterns it learned.
+export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.parse(row.met ?? '[]'), patterns: JSON.parse(row.patterns ?? '[]') });
 
 // The Osada's board at `now` for the character as it is: the stored one
 // (settlement.js) with the orders whose time has come. Settled in Polish
@@ -1127,11 +1125,9 @@ export function questContext(player, now) {
   const hasProfessions = professionsOn() && isUnlocked('professions', player.row.level, content());
   const crafting = content().professionsById[content().workshop.profession];
   return {
-    // With its relations and reputation in the Osada, for the herbalist's
-    // rare recipes (121 A).
     // With whether its Rdzeń is open: only then may a quest bring Odłamki
     // Rdzenia (#458).
-    character: { ...engineCharacter(player.row), settlement: settlementPointsOf(player.row), ...(labyrinthOn() && coreOf(player.row).open && { coreOpen: true }) },
+    character: { ...engineCharacter(player.row), ...(labyrinthOn() && coreOf(player.row).open && { coreOpen: true }) },
     hasTable: craftTable(campLevels(player.buildings, now, content()), content()).pace > 0,
     hasProfessions,
     hasCrafting: hasProfessions && craftingOn() && professionOpen(crafting, player.row.level, content()),

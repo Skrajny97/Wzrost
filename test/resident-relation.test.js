@@ -105,11 +105,10 @@ describe('the relation with a resident in the engine', () => {
     assert.equal(line('smith', 700), `Przyjaciel: przekucie do rzadkości „${rarity('divine')}” i podarek raz w tygodniu`);
   });
 
-  test("Jagna and Wszebor: their goods for sale, the discount and what they pay; Jagna's recipes only those not taught yet", () => {
+  test("Jagna and Wszebor: their goods for sale, the discount and what they pay; Jagna's own potions", () => {
     const herbs = herbalistStock(700, 1, content).herbs.length;
-    assert.equal(line('herbalist', 260), `Zaufany: 3 rzadkie przepisy Alchemii, ${herbs} ziół na sprzedaż, towar o 7,5% tańszy, ceny rosną z poziomem o 40% wolniej i płaci o 25% więcej niż złomiarz`);
-    // The Bractwo Zielarzy's reputation at Zaufany taught them already.
-    assert.equal(line('herbalist', 260, { reputation: { herbalists: 700 } }), `Zaufany: ${herbs} ziół na sprzedaż, towar o 7,5% tańszy, ceny rosną z poziomem o 40% wolniej i płaci o 25% więcej niż złomiarz`);
+    assert.equal(line('herbalist', 260), `Zaufany: 3 jej mikstury w prezencie, ${herbs} ziół na sprzedaż, towar o 7,5% tańszy, ceny rosną z poziomem o 40% wolniej i płaci o 25% więcej niż złomiarz`);
+    assert.match(line('herbalist', 700), /^Przyjaciel: 3 jej mikstury w prezencie, .* i podarek raz w tygodniu$/);
     // From Znajomy he sells the rare materials too (#262); his prices rise
     // with the level the slower, the better the relation (#261).
     assert.equal(line('tanner', 0), `Znajomy: materiały na sprzedaż do rzadkości „${content.raritiesById.rare.name}”, towar o 2,5% tańszy, ceny rosną z poziomem o 15% wolniej i płaci o 15% więcej niż złomiarz`);

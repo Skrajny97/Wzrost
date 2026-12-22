@@ -15,7 +15,9 @@ import {
   givenToday,
   goldGift,
   residentGift,
+  standingPresent,
   withGiven,
+  withOnce,
   withTaken,
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
@@ -297,6 +299,8 @@ describe('gifts and presents through the API', () => {
   test("a friend's present waits in their place once a week, and goes into the goods", async () => {
     const osada = await stored();
     osada.relations = { herbalist: friend.points, merchant: friend.points, hermit: friend.points, tanner: friend.points - 1 };
+    // Jagna's own potions taken before.
+    osada.gifts = { once: { herbalist: ['trusted', 'friend'] } };
     await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify(osada)).run();
     const view = await settlement();
     const at = (id) => view.residents.find((one) => one.id === id);
@@ -332,6 +336,7 @@ describe('gifts and presents through the API', () => {
   test('herbs of a present go even into a full bag', async () => {
     const osada = await stored();
     osada.relations = { herbalist: friend.points };
+    osada.gifts = { once: { herbalist: ['trusted', 'friend'] } };
     const database = await db();
     await database.prepare("UPDATE characters SET settlement = ?, herbs = '{}', potions = '{}'").bind(JSON.stringify(osada)).run();
     const { present } = await resident('herbalist');

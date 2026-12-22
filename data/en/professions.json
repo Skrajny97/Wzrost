@@ -137,9 +137,6 @@
       "hidden": [
         "Hidden by the System until Alchemy level {level}."
       ],
-      "herbalistHidden": [
-        "Jagna's rare recipe: needs standing {standing} with Jagna or with the Brotherhood of Herbalists, and Alchemy level {level}."
-      ],
       "busy": [
         "The character is brewing potions. Wait until the brewing ends."
       ],

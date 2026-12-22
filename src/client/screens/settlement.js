@@ -330,13 +330,11 @@ export function mountSettlement(container, { params = {} } = {}) {
             if (!sure) return;
           }
           const answer = await call('POST', '/api/settlement/deliver', { orderId: order.id, ...(withChest && { fromChest: true }) });
-          // `taught`: the rare recipes Jagna teaches as the Bractwo
-          // Zielarzy's reputation reaches a standing (682 A and C).
-          const { gold, systemPoints, taught } = answer.delivered;
+          const { gold, systemPoints } = answer.delivered;
           const paid = systemPoints
             ? t('Zlecenie oddane: +{gold} złota, +{points} PS.', { gold: formatNumber(gold), points: systemPoints })
             : t('Zlecenie oddane: +{gold} złota.', { gold: formatNumber(gold) });
-          toast(`${paid}${taught ? ` ${taught}` : ''}`);
+          toast(paid);
           apply(answer);
         }),
     });
@@ -1006,10 +1004,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       buy: async (count) => {
         const answer = await call('POST', '/api/settlement/herbalist/buy', { id: good.key, count });
         apply(answer);
-        // `taught`: the rare recipes the trade made her teach (121 A).
-        const { name, count: bought, gold, points, taught } = answer.bought;
+        const { name, count: bought, gold, points } = answer.bought;
         toast(
-          `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Jagną i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}${taught ? ` ${taught}` : ''}`,
+          `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Jagną i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}`,
         );
       },
     });
@@ -1039,34 +1036,6 @@ export function mountSettlement(container, { params = {} } = {}) {
         panel: herbPanel,
       }),
       shop.next && h('p', { class: 'muted', text: t('Od stopnia relacji {standing} dojdą: {herbs}.', { standing: shop.next.standing, herbs: shop.next.herbs.join(', ') }) }),
-      herbalistRecipes(),
-    );
-  }
-
-  // Jagna's rare recipes of Alchemia under her herbs (121 A: "zaufanym
-  // zdradza rzadkie receptury"): those she has taught, each with its icon
-  // and when the Pracownia brews it, and the standing that teaches the next.
-  function herbalistRecipes() {
-    const { recipes } = data.herbalist;
-    if (!recipes || (recipes.taught.length === 0 && !recipes.next)) return null;
-    return h(
-      'div',
-      { class: 'stack' },
-      h('h2', { class: 'section-title', text: recipes.title }),
-      recipes.taught.length > 0 &&
-        h(
-          'ul',
-          { class: 'settlement-goods' },
-          recipes.taught.map((recipe) =>
-            h(
-              'li',
-              { class: 'settlement-good' },
-              h('p', { class: 'settlement-good-name' }, h('span', { class: 'potion-pick-art' }, stackArt({ kind: 'potion', key: recipe.id })), h('strong', { text: recipe.name })),
-              h('p', { class: 'muted', text: recipe.note }),
-            ),
-          ),
-        ),
-      recipes.next && h('p', { class: 'muted', text: recipes.next }),
     );
   }
 
@@ -1121,9 +1090,9 @@ export function mountSettlement(container, { params = {} } = {}) {
         const answer = await call('POST', '/api/settlement/herbalist', { kind: good.kind, id: good.id, count });
         closeSheet();
         apply(answer);
-        const { gold, points, taught } = answer.sold;
+        const { gold, points } = answer.sold;
         toast(
-          `${t('Jagna płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nią i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}${taught ? ` ${taught}` : ''}`,
+          `${t('Jagna płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nią i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}`,
         );
       }),
     );

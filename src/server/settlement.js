@@ -62,7 +62,6 @@ import {
   goodStock,
   herbalistLevelGrowth,
   herbalistPremium,
-  herbalistRecipes,
   herbalistStock,
   relationDiscount,
   hireCost,
@@ -94,7 +93,6 @@ import {
   reforgeChoices,
   reforgeCost,
   reforgeOptions,
-  recipeCount,
   rejectOrder,
   rollUpgrade,
   rumorText,
@@ -109,7 +107,6 @@ import {
   chamberRefusal,
   chamberTaken,
   putInChamber,
-  taughtWords,
   staying,
   talkWith,
   talkedToday,
@@ -647,38 +644,12 @@ function herbalistPrices(player, stored, now) {
   return { premium, scrap, price: (kind, id) => scrap(kind, id) * (1 + premium) };
 }
 
-// The rare recipes of Alchemia Jagna teaches (121 A, herbalistRecipes: by
-// the relation with her or the reputation of the Bractwo Zielarzy) as her
-// Chata tells them to a character with the Osada `stored`: those she has
-// taught, each with whether the Pracownia brews it now or from which level
-// of Alchemia, and the standing that teaches the next ones.
-function recipesView(stored, row) {
-  const texts = content().settlement.herbalist.recipes;
-  const { taught, next } = herbalistRecipes(stored, content());
-  const { level } = professionState(JSON.parse(row.professions ?? '{}'), content().brewing.profession);
-  return {
-    title: say(texts, 'title', 0),
-    taught: taught.map((potion) => ({ id: potion.id, name: potion.name, note: potion.level <= level ? say(texts, 'ready', 0) : say(texts, 'level', 0, { level: potion.level }) })),
-    next: next && say(texts, 'next', 0, { standing: next.standing.name, count: recipeCount(next.potions.length, content()) }),
-  };
-}
-
-// What an answer that changed the Osada from `before` to `after` (as
-// stored) adds: { taught } with the words about the rare recipes Jagna
-// teaches with it (a trade with her, an order of the Bractwo Zielarzy), or
-// nothing.
-function taughtWith(before, after) {
-  const taught = taughtWords(before, after, content());
-  return taught ? { taught } : {};
-}
-
 // The Chata zielarki for the page: each herb and potion in the bag with
 // Jagna's price of one and the scrapper's beside it, her premium, and the
 // trade's reputation today out of the day's limit (120 A). `shop` has the
 // herbs she sells at the relation with her, each with its price for the
 // character's level (#428; no bag room to count: herbs take none of its
-// places since 29.11.2026), and the standing that brings more; `recipes`
-// the rare recipes she teaches (121 A).
+// places since 29.11.2026), and the standing that brings more.
 function herbalistView(player, stored, now) {
   const { premium, scrap, price } = herbalistPrices(player, stored, now);
   const held = { herb: JSON.parse(player.row.herbs ?? '{}'), potion: JSON.parse(player.row.potions ?? '{}') };
@@ -703,16 +674,13 @@ function herbalistView(player, stored, now) {
       // character's level (#428), as Gościwit's material prices.
       slower: 1 - herbalistLevelGrowth(points, content()),
     },
-    recipes: recipesView(stored, player.row),
   };
 }
 
 // { kind: herb or potion, id, count }: Jagna buys herbs or potions from the
 // bag, also while the character is away, as the scrapper does (DECISIONS.md,
 // "Plecak pod ręką"); the trade raises the relation with her and the
-// reputation with the herbalists, up to the day's limit. A trade that takes
-// the relation or the reputation to a standing where she teaches rare
-// recipes names them (`taught`, 121 A, 682 A and C).
+// reputation with the herbalists, up to the day's limit.
 export async function sellToHerbalist(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -752,7 +720,7 @@ export async function sellToHerbalist(context) {
   if (saved.at(-1).meta.changes !== 1) throw changed();
   const after = await loadPlayer(context.env.DB, session.userId);
   return json({
-    sold: { count: body.count, gold, points, ...taughtWith(stored, next) },
+    sold: { count: body.count, gold, points },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
   });
@@ -762,8 +730,7 @@ export async function sellToHerbalist(context) {
 // taką funkcję żeby to ona zioła sprzedawała"), those she has at the
 // relation with her, into the bag, where herbs take no places (29.11.2026),
 // as bought goods the Encyklopedia leaves out. The trade raises the relation with her and
-// the herbalists' reputation as selling does, in the same day's limit, and
-// may make her teach rare recipes as selling does (`taught`).
+// the herbalists' reputation as selling does, in the same day's limit.
 export async function buyFromHerbalist(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -791,7 +758,7 @@ export async function buyFromHerbalist(context) {
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(context.env.DB, session.userId);
   return json({
-    bought: { name: content().herbsById[good.id].name, count: body.count, gold, points, ...taughtWith(stored, next) },
+    bought: { name: content().herbsById[good.id].name, count: body.count, gold, points },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
   });
@@ -1388,9 +1355,7 @@ export async function getSettlement(context) {
 
 // { orderId }: hands over what an order asks for, for its gold, the
 // brotherhood's reputation, the relation with the resident who posts the
-// orders and maybe Punkty Systemu. An order of the Bractwo Zielarzy that
-// takes its reputation to a standing where Jagna teaches rare recipes names
-// them (`taught`, 682 A and C).
+// orders and maybe Punkty Systemu.
 export async function deliverSettlementOrder(context) {
   const found = await requirePlayer(context);
   const { session } = found;
@@ -1428,7 +1393,7 @@ export async function deliverSettlementOrder(context) {
     const after = await loadPlayer(db, session.userId);
     if (after.row.settlement !== JSON.stringify(next)) throw changed();
     return json({
-      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...taughtWith(stored, next) },
+      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation },
       settlement: settlementView(after, next, done.board, context.now),
       character: characterView(after, context.now),
       orderChest: await orderChest(db, session.userId, after, done.board),
@@ -1451,7 +1416,7 @@ export async function deliverSettlementOrder(context) {
     if (saved.at(-1).meta.changes !== 1) throw changed();
     const after = await loadPlayer(db, session.userId);
     return json({
-      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...taughtWith(stored, next) },
+      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation },
       settlement: settlementView(after, next, done.board, context.now),
       character: characterView(after, context.now),
       orderChest: await orderChest(db, session.userId, after, done.board),
@@ -1476,7 +1441,7 @@ export async function deliverSettlementOrder(context) {
   if (saved.at(-1).meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({
-    delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...taughtWith(stored, next) },
+    delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation },
     settlement: settlementView(after, next, done.board, context.now),
     character: characterView(after, context.now),
     orderChest: await orderChest(db, session.userId, after, done.board),

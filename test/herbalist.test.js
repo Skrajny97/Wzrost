@@ -9,11 +9,14 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import {
+  brewChance,
   buyCeiling,
   exploringHourGold,
   herbalistPremium,
   herbalistPrice,
   herbalistStock,
+  potionMinutes,
+  potionPrice,
   relationDiscount,
   saleGold,
   tradePoints,
@@ -146,14 +149,26 @@ describe('the Chata zielarki in the engine', () => {
     }
   });
 
-  test('a potion brewed from her herbs brings no more than the herbs cost', () => {
+  // Since 3051 A a potion's price counts its fish or its crop too; nobody in
+  // the game sells those, so gold alone still never makes more gold here.
+  test('a potion brewed from her herbs brings no more for the herbs than they cost, and with a fish or a crop of one’s own an hour of it less than an exploration', () => {
     const prices = Object.fromEntries(herbalistStock(standings.at(-1).points, 1, content).herbs.map((herb) => [herb.id, herb.price]));
     // Those of the mastery's herbs (952.2) take a herb she never sells.
     const fromHers = content.potions.filter((potion) => Object.keys(potion.herbs).every((id) => Object.hasOwn(prices, id)));
     assert.ok(fromHers.length > 0 && fromHers.length < content.potions.length);
     for (const potion of fromHers) {
       const cost = Object.entries(potion.herbs).reduce((sum, [id, count]) => sum + prices[id] * count, 0);
-      assert.ok(cost >= buyCeiling({ kind: 'potion', key: potion.id }, content) - 1e-9, potion.id);
+      const ofHerbs = potionPrice({ ...potion, ingredients: undefined }, content) / potionPrice(potion, content);
+      assert.ok(cost >= buyCeiling({ kind: 'potion', key: potion.id }, content) * ofHerbs - 1e-9, potion.id);
+    }
+    for (const level of [25, 50, 80, 100]) {
+      const now = Object.fromEntries(herbalistStock(standings.at(-1).points, level, content).herbs.map((herb) => [herb.id, herb.price]));
+      for (const potion of fromHers.filter((one) => one.level <= level)) {
+        const cost = Object.entries(potion.herbs).reduce((sum, [id, count]) => sum + now[id] * count, 0);
+        const each = buyCeiling({ kind: 'potion', key: potion.id }, content) * (1 + brewChance(level, content)) - cost;
+        // At the Bractwo Zielarzy's shortest brewing.
+        assert.ok((each * 60) / potionMinutes(level, content, 0.2) < exploringHourGold(level, content), `${potion.id} at ${level}`);
+      }
     }
   });
 });

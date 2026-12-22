@@ -18,7 +18,9 @@ import {
   goldGift,
   materialView,
   residentGift,
+  standingPresent,
   withGiven,
+  withOnce,
   withTaken,
 } from '../engine/index.js';
 import { characterView, knowingCharacter, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
@@ -50,16 +52,22 @@ function pieceView(kind, key) {
   return { kind: goods, key, name };
 }
 
-// A friend's present as the page shows it: its kind, count and, for goods,
-// the piece's name.
+// A present as the page shows it: a friend's, its kind, count and, for
+// goods, the piece's name; the potions given once at a standing, all their
+// names in one.
 function presentView(present) {
   if (!present) return null;
+  if (present.potions) {
+    return { kind: 'potion', count: 1, name: Object.entries(present.potions).map(([id, count]) => `${content().potionsById[id].name}${count > 1 ? ` ×${count}` : ''}`).join(', ') };
+  }
   const { kind, count, key } = present;
   return { kind, count, ...(key && { name: pieceView(kind, key).name }) };
 }
 
-// The present of the week the resident has for the character now, or null.
+// The present the resident has for the character now, or null: the potions
+// given once at a standing first (standingPresent, 3043 A), then the week's.
 const presentOf = (row, stored, residentId, now, character = knowingCharacter(row)) =>
+  standingPresent(residentId, { points: stored.relations[residentId] ?? 0, gifts: stored.gifts }, content()) ??
   friendPresent(residentId, { character, points: stored.relations[residentId] ?? 0, gifts: stored.gifts, seed: `${row.id}:settlement` }, now, content());
 
 // What each resident's place shows of the gifts, for settlementView: a
@@ -166,8 +174,9 @@ export async function giveToResident(context) {
   return answer(context, session, next, { given: { resident: resident.id, kind: piece.kind, name: piece.name, count: 1, relation } });
 }
 
-// POST /api/settlement/residents/present { resident }: the friend's
-// present of this week (818.2) goes to the character: potions into the bag
+// POST /api/settlement/residents/present { resident }: the present waiting
+// (presentOf: the potions of a standing, 3043 A, or the friend's of this
+// week, 818.2) goes to the character: potions into the bag
 // while it has room for them (else the present waits), herbs into it always,
 // as they take none of its places (29.11.2026), materials to the materials,
 // kept out of the Encyklopedia as bought goods are; gold to the purse and
@@ -184,7 +193,7 @@ export async function claimResidentPresent(context) {
   if (!present) throw new ApiError(409, 'no_present', texts.noPresent);
   // A present of potions always goes in: they take none of the bag's places
   // since 15.12.2026 (#337).
-  const next = { ...stored, gifts: withTaken(stored.gifts, resident.id, present.week) };
+  const next = { ...stored, gifts: present.potions ? withOnce(stored.gifts, resident.id, present.standing) : withTaken(stored.gifts, resident.id, present.week) };
   let set = '';
   let binds = [];
   if (present.kind === 'gold') {
@@ -194,9 +203,11 @@ export async function claimResidentPresent(context) {
     set = 'time_points = time_points + ?';
     binds = [present.count];
   } else {
-    const column = GIFT_COLUMNS[present.kind];
-    const goods = counted(column, { [present.key]: present.count });
-    const others = foreign({ [present.kind]: { [present.key]: present.count } });
+    const kind = present.potions ? 'potion' : present.kind;
+    const pieces = present.potions ?? { [present.key]: present.count };
+    const column = GIFT_COLUMNS[kind];
+    const goods = counted(column, pieces);
+    const others = foreign({ [kind]: pieces });
     set = `${column} = ${goods.sql}, foreign_stacks = ${others.sql}`;
     binds = [...goods.binds, ...others.binds];
   }

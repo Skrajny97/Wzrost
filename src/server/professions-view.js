@@ -63,8 +63,6 @@ import {
   professionState,
   professionUnlockLevel,
   professionXpToNext,
-  recipeStanding,
-  recipeTaught,
   scrollMinutes,
   setMinutes,
   settleCrafting,
@@ -104,17 +102,7 @@ export function potionIngredient(id) {
   return good && good.group !== 'dish' ? { column: 'pantry', name: good.name, group: good.group } : null;
 }
 
-// The points of the character's relations with the Osada's residents and of
-// its reputation with the brotherhoods, by id, as the row keeps them
-// ({ relations: { herbalist: 720 }, reputation: { herbalists: 300 } }): the
-// herbalist teaches rare recipes by them (121 A, 682 A and C).
-export function settlementPointsOf(row) {
-  const { relations = {}, reputation = {} } = JSON.parse(row.settlement ?? '{}');
-  return { relations, reputation };
-}
-
-// A mineral's colour: a gem's rarity's, an ore's that of the first rarity
-// whose jewellery it sets.
+// A mineral's colour: a gem's rarity's, an ore's that of the first rarity whose jewellery it sets.
 const mineralColor = (mineral) => content().raritiesById[mineral.rarity ?? mineral.for[0]].color;
 
 // The minerals in the bag, one entry for each, with the scrapper's price of
@@ -193,9 +181,7 @@ function masteryText(table, texts, level) {
 }
 
 // Whether the character knows the recipe of a potion: Alchemia open and at
-// least at the potion's level, and for a rare recipe of the herbalist's her
-// teaching too (recipeTaught, 121 A: by the relation with her or the
-// reputation of the Bractwo Zielarzy). Brewing needs it. Using a potion
+// least at the potion's level. Brewing needs it. Using a potion
 // needs it or, since 1272 (26.11.2026), the potion's level of the character
 // (potionUsableBy); until then only the recipe (the author's Wymiana,
 // 27.10.2026: "Jeśli gracz w wyniku wymiany wejdzie w posiadanie mikstury
@@ -205,7 +191,7 @@ export function potionKnown(row, potion) {
   if (!professionsOn() || !isUnlocked('professions', row.level, content())) return false;
   const alchemy = content().professions.find((profession) => profession.id === content().brewing.profession);
   const { level } = professionState(JSON.parse(row.professions ?? '{}'), alchemy.id);
-  return professionOpen(alchemy, row.level, content()) && potion.level <= level && (!potion.taught || recipeTaught(potion, settlementPointsOf(row), content()));
+  return professionOpen(alchemy, row.level, content()) && potion.level <= level;
 }
 
 // Whether the character may use a potion (1272, potionUsable in the
@@ -265,16 +251,6 @@ export function bagPotions(row, sellBonus) {
     }));
 }
 
-// What the Pracownia says under a hidden recipe: the level the System
-// shows it at, or for a rare one the herbalist has not taught yet, the
-// standing (in the relation with her or the reputation of the Bractwo
-// Zielarzy) and the level (121 A). `settlement`: settlementPointsOf.
-function recipeHint(potion, settlement) {
-  const { texts } = content().brewing;
-  if (recipeTaught(potion, settlement, content())) return say(texts, 'hidden', 0, { level: potion.level });
-  return say(texts, 'herbalistHidden', 0, { standing: recipeStanding(potion, content()).name, level: potion.level });
-}
-
 // The Profesje tab: the System's words at its top, each profession with its
 // level and the stats it gave; the gathering of Zielarstwo: its place, the
 // slider, how many herbs at once, past its mastery the chance of a herb
@@ -282,8 +258,7 @@ function recipeHint(potion, settlement) {
 // brewing of Alchemia: its place, a potion's minutes, the chance of an extra
 // potion (with its mastery's, brewChance) and each recipe, known (with its
 // herbs, its ingredient beside them with those at hand, and the most potions
-// at once, by the parts at `now` too) or hidden (a rare one of the
-// herbalist's also until she teaches it, recipeHint); and the Warsztat of
+// at once, by the parts at `now` too) or hidden; and the Warsztat of
 // Rzemiosło: its place, the slots with their patterns, known (with what
 // one item takes) or hidden, and the rarities, once Rzemiosło opens.
 // Null while the professions are hidden in this deployment or not unlocked
@@ -301,7 +276,6 @@ export function professionsView(row, now) {
   const brewer = professionState(professions, brewing.profession);
   const crafter = professionState(professions, workshop.profession);
   const hidden = content().professionTexts.hidden;
-  const settlement = settlementPointsOf(row);
   // A potion's chance of an extra one, with the mastery's share past the
   // 100th level of Alchemia (952.3 A).
   const potionChance = brewChance(brewer.level, content());
@@ -365,10 +339,8 @@ export function professionsView(row, now) {
       potionMinutes: potionMinutes(brewer.level, content(), perkOf(row, 'brewFaster')),
       maxMinutes: brewing.maxMinutes,
       bonusChance: potionChance,
-      // A rare recipe of the herbalist's not taught yet is a shadow that
-      // says at which standing with her and from which level it comes.
       recipes: content().potions.map((potion) =>
-        potion.level <= brewer.level && recipeTaught(potion, settlement, content())
+        potion.level <= brewer.level
           ? {
               id: potion.id,
               name: potion.name,
@@ -381,7 +353,7 @@ export function professionsView(row, now) {
               count: potions[potion.id] ?? 0,
               most: mostPotions(potion, brewer.level, stock, content(), perkOf(row, 'brewFaster')),
             }
-          : { id: potion.id, level: potion.level, hidden: true, hint: recipeHint(potion, settlement) },
+          : { id: potion.id, level: potion.level, hidden: true, hint: say(brewing.texts, 'hidden', 0, { level: potion.level }) },
       ),
     },
     workshop: craftingOn() && professionOpen(content().professionsById[workshop.profession], row.level, content()) ? workshopView(crafter.level, row) : null,

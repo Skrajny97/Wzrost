@@ -364,7 +364,6 @@
             "stopped",
             "revealed",
             "hidden",
-            "herbalistHidden",
             "busy",
             "claimFirst",
             "pushTitle",
@@ -418,15 +417,6 @@
                 "type": "string",
                 "minLength": 1
               }
-            },
-            "herbalistHidden": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "description": "Cień rzadkiego przepisu zielarki (taught), którego jeszcze nie zdradziła: {standing} to stopień w relacji z nią albo w reputacji Bractwa Zielarzy, {level} poziom Alchemii."
             },
             "busy": {
               "type": "array",
@@ -3311,11 +3301,6 @@
             "type": "integer",
             "minimum": 1,
             "description": "Poziom profesji, od którego postać zna ten przepis."
-          },
-          "taught": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Rzadki przepis zielarki (121 A: „zaufanym zdradza rzadkie receptury”): id stopnia (settlement.standings), od którego go zna postać, w relacji z zielarką albo w reputacji Bractwa Zielarzy, co przyjdzie pierwsze (682 A i C, settlement.herbalist.teaching). Do tego czasu przepis jest nieznany, choćby postać miała jego poziom."
           },
           "herbs": {
             "type": "object",

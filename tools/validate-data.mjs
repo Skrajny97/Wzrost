@@ -1938,7 +1938,7 @@ function checkWorkshop(data, ids) {
 // every tab once, and the sentences the engine says.
 const ENCYCLOPEDIA_TEXTS = [
   'accessories', 'tierItems', 'tierItemsFirst', 'tierLevels', 'itemDrop', 'itemDropAny', 'itemClasses', 'itemClass', 'itemAnyClass',
-  'itemOtherClasses', 'itemWear', 'itemPattern', 'itemJewelPattern', 'itemBest', 'potionRecipe', 'potionHerbs', 'potionTaught', 'herbGather', 'herbEvent',
+  'itemOtherClasses', 'itemWear', 'itemPattern', 'itemJewelPattern', 'itemBest', 'potionRecipe', 'potionHerbs', 'herbGather', 'herbEvent',
   'materialSource', 'materialTannery', 'partTable', 'partExchange', 'partShop', 'mineralMine', 'mineralCraft', 'mineralGem', 'mineralOre', 'unknown',
 ];
 
@@ -2160,17 +2160,6 @@ function checkSettlement(data, { rarities }) {
   const gatherer = data.professions.professions.find((profession) => profession.id === data.professions.gathering.profession);
   const traded = data.professions.herbs.filter((herb) => herb.level < (gatherer?.masteryLevel ?? Infinity)).length;
   if (Math.max(...stock) > traded) errors.push(`settlement.json: herbalist.sell.stock podaje więcej ziół, niż jest ich przed poziomem opanowania Zielarstwa (${traded})`);
-  // The rare recipes of Alchemia she teaches (121 A, `taught` in
-  // professions.json): each from a standing that exists, reached in a
-  // relation with a resident or a reputation with a brotherhood that exist
-  // (teaching, 682 A and C).
-  for (const potion of data.professions.potions) {
-    if (potion.taught && !standingIds.has(potion.taught)) errors.push(`professions.json: mikstura ${potion.id} ma nieznany stopień "${potion.taught}" (taught)`);
-  }
-  for (const { kind, id } of data.settlement.herbalist.teaching) {
-    const known = kind === 'relation' ? residentIds : brotherhoodIds;
-    if (!known.has(id)) errors.push(`settlement.json: herbalist.teaching ma ${kind === 'relation' ? 'nieznanego mieszkańca' : 'nieznane bractwo'} ${id}`);
-  }
   reforge.choices.forEach((step, index) => {
     if (!standingIds.has(step.from)) errors.push(`settlement.json: reforge.choices ma nieznany stopień ${step.from}`);
     const before = reforge.choices[index - 1];
@@ -2305,6 +2294,14 @@ function checkResidentGifts(data) {
     if (weekly.kind === 'time-points' && !weekly.count) errors.push(`${where}: podarek w Punktach Czasu potrzebuje count`);
   }
   for (const resident of residents) if (!seen.has(resident.id)) errors.push(`settlement.json: gifts.residents nie mówi, co lubi ${resident.id}`);
+  // The potions a resident gives once at a standing (3043 A).
+  for (const [residentId, standings] of Object.entries(gifts.standing ?? {})) {
+    if (!residentIds.has(residentId)) errors.push(`settlement.json: gifts.standing ma nieznanego mieszkańca ${residentId}`);
+    for (const [standingId, potions] of Object.entries(standings)) {
+      if (!data.settlement.standings.some((standing) => standing.id === standingId)) errors.push(`settlement.json: gifts.standing ${residentId} ma nieznany stopień ${standingId}`);
+      for (const id of Object.keys(potions)) if (!data.professions.potions.some((potion) => potion.id === id)) errors.push(`settlement.json: gifts.standing ${residentId} ma nieznaną miksturę ${id}`);
+    }
+  }
   if (!standings.some((standing) => standing.id === gifts.from)) errors.push(`settlement.json: gifts.from to nieznany stopień ${gifts.from}`);
   if (gifts.relation.some((points, index) => index > 0 && points < gifts.relation[index - 1])) errors.push('settlement.json: gifts.relation nie może maleć z rzadkością');
   return errors;

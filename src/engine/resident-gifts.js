@@ -12,9 +12,14 @@
 // trade the character already knows, drawn from the seed and the week so it
 // is the same all week, or gold, or Punkty Czasu.
 //
+// Some residents also give their own potions once, at a standing
+// (`standing`, 3043 A: Jagna three at Zaufany and three at Przyjaciel,
+// standingPresent), to those who had the standing before too.
+//
 // Kept in the Osada as `gifts`: { given: { [resident]: day }, taken:
-// { [resident]: week } }, the narrator's day of the last gift to each
-// resident and the narrator's week of the last present taken from each.
+// { [resident]: week }, once: { [resident]: [standing] } }, the narrator's
+// day of the last gift to each resident, the narrator's week of the last
+// present taken from each and the standings whose potions were taken.
 
 import { knownPotions, potionPrice } from './brewing.js';
 import { materialPrice, ordinaryCreature, parseStack, stackKey } from './crafting.js';
@@ -25,8 +30,8 @@ import { orderGoods, standingOf } from './settlement.js';
 import { tannerTakes } from './tannery.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ given?: Record<string, string>, taken?: Record<string, string> } | null | undefined} Gifts The gifts as the Osada keeps them. */
-/** @typedef {{ resident: string, kind: string, weekly?: Record<string, any> }} ResidentGift */
+/** @typedef {{ given?: Record<string, string>, taken?: Record<string, string>, once?: Record<string, string[]> } | null | undefined} Gifts The gifts as the Osada keeps them. */
+/** @typedef {{ resident: string, kind: string, kinds?: string[], weekly?: Record<string, any> }} ResidentGift */
 
 /**
  * @param {Content} content
@@ -174,6 +179,32 @@ export const withGiven = (gifts, residentId, now, content) => ({ ...gifts, given
  * @param {string} week
  */
 export const withTaken = (gifts, residentId, week) => ({ ...gifts, taken: { ...gifts?.taken, [residentId]: week } });
+
+// The gifts as kept after the potions of `standing` taken from the resident.
+/**
+ * @param {Gifts} gifts
+ * @param {string} residentId
+ * @param {string} standing
+ */
+export const withOnce = (gifts, residentId, standing) => ({ ...gifts, once: { ...gifts?.once, [residentId]: [...(gifts?.once?.[residentId] ?? []), standing] } });
+
+// The potions a resident gives once, at the first standing reached (`points`
+// of the relation with them) whose potions were not taken yet, or null:
+// { standing, potions: { [id]: count } }.
+/**
+ * @param {string} residentId
+ * @param {{ points: number, gifts: Gifts }} state
+ * @param {Content} content
+ * @returns {{ standing: string, potions: Record<string, number> } | null}
+ */
+export function standingPresent(residentId, { points, gifts }, content) {
+  const once = rules(content)?.standing?.[residentId];
+  if (!once) return null;
+  const { index } = standingOf(points, content);
+  const reached = content.settlement.standings.slice(0, index + 1).map((/** @type {{ id: string }} */ standing) => standing.id);
+  const standing = reached.find((/** @type {string} */ id) => once[id] && !(gifts?.once?.[residentId] ?? []).includes(id));
+  return standing ? { standing, potions: once[standing] } : null;
+}
 
 // The goods a friend's present of `kind` is drawn from, as keys: as a
 // companion's gift of the week, the herbs the character's Zielarstwo knows

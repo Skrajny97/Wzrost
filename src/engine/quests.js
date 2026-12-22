@@ -314,8 +314,7 @@ export function creaturesPerFight(area, level) {
 }
 
 // The herbs the character's gathering profession knows: those a gathering
-// quest can name. The same for the recipes of brewing, of the herbalist's
-// rare ones those she has taught it (by its Osada, `settlement`, brewing.js).
+// quest can name. The same for the recipes of brewing.
 /**
  * @param {Character} character
  * @param {Content} content
@@ -328,7 +327,7 @@ const questHerbs = (character, content) =>
  */
 const questPotions = (character, content) =>
   content.brewing
-    ? knownPotions(professionState(character.professions, content.brewing.profession).level, content, character.settlement).filter((/** @type {Record<string, any>} */ potion) =>
+    ? knownPotions(professionState(character.professions, content.brewing.profession).level, content).filter((/** @type {Record<string, any>} */ potion) =>
         Object.keys(potion.ingredients ?? {}).every((id) => ingredientOpen(id, character, content)),
       )
     : [];

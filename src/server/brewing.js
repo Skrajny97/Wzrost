@@ -45,7 +45,7 @@ import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
-import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf, settlementPointsOf } from './professions-view.js';
+import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf } from './professions-view.js';
 import { perkOf, sellBonusWith } from './perks.js';
 import { trimReports } from './reports.js';
 import { tripCrew } from './trips.js';
@@ -68,8 +68,7 @@ export async function startBrewing(context) {
   const { brewing } = content();
   const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), brewing.profession);
   const potion = typeof body.recipe === 'string' ? content().potionsById[body.recipe] : undefined;
-  // From its level, and a rare one of the herbalist's once she has taught
-  // it (121 A, potionKnown).
+  // From its level (potionKnown).
   if (!potion || !potionKnown(player.row, potion)) throw new ApiError(400, 'unknown_recipe', 'Tego przepisu jeszcze nie znasz.');
   const now = context.now;
   const herbs = herbsOf(player.row);
@@ -222,7 +221,7 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   const card = await workCard(db, row, activity, worked);
   const report = withMinigame({
     ...brewingReport(
-      { potion, minutes: worked, startedAt: activity.started_at, endsAt: stop ? now : activity.ends_at, seed: activity.seed, made, stopped: stop, before, after, character, xp, work, settlement: settlementPointsOf(row) },
+      { potion, minutes: worked, startedAt: activity.started_at, endsAt: stop ? now : activity.ends_at, seed: activity.seed, made, stopped: stop, before, after, character, xp, work },
       content(),
     ),
     ...avatarMark(avatar),

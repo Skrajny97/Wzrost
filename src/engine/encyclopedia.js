@@ -13,7 +13,6 @@
 // trophy: blows against its creature hit harder (1758 A: no trophies since;
 // the Warownia's Sala trofeów stays, fortress.js).
 
-import { recipeStanding } from './brewing.js';
 import { knownStack, stackKey } from './crafting.js';
 import { gearWearers } from './gear.js';
 import { baseClasses, baseClassLevel, baseFamily } from './items.js';
@@ -415,7 +414,6 @@ function potionEntry(potion, discovered, content) {
     ...Object.entries(potion.herbs).map(([id, count]) => `${count} × ${content.herbsById[id].name}`),
     ...Object.entries(potion.ingredients ?? {}).map(([id, count]) => `${count} × ${(content.pantryById[id] ?? content.partsById[id])?.name ?? id}`),
   ];
-  const standing = recipeStanding(potion, content);
   return {
     id: potion.id,
     found,
@@ -424,7 +422,6 @@ function potionEntry(potion, discovered, content) {
     description: found ? potion.description : null,
     sources: [
       text(content, 'potionRecipe', { level: potion.level }),
-      standing && text(content, 'potionTaught', { standing: standing.name }),
       found && text(content, 'potionHerbs', { herbs: herbs.join(', ') }),
     ].filter(Boolean),
   };
