@@ -1476,6 +1476,8 @@
       "languageCode": "pl"
     },
     "prompts": {
+      "newyear-eve": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "Słyszysz ten huk? Od wieków hałasem odpędza się złe duchy, żeby nie weszły z nami w nowy rok. Wybierz życzenie i odpal swój fajerwerk."},
+      "newyear-midnight": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "Stary rok poszedł z dymem. Witaj w roku dwa tysiące dwudziestym siódmym."},
       "reel-fight-01": {
         "voice": "Narrator",
         "model": "eleven_v3",
@@ -1867,6 +1869,8 @@
       "ending": " The fire crackles softly. [pauses]"
     },
     "prompts": {
+      "newyear-eve": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Hear that boom? For ages people have made noise to drive evil spirits off, so none of them follow us into the new year. Choose a wish and light your firework."},
+      "newyear-midnight": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "The old year has gone up in smoke. Welcome to the year two thousand and twenty-seven."},
       "community-tabs": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "At the top you switch between the tabs: Friends, Ranking, Guild, Pact and Fame. You can form a Pact from level 10."},
       "portals-welcome": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Your character's third level… The System has opened the Portals to you."},
       "portals-lead": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "The Portals wait in the Combat tab. Let us look in there."},
