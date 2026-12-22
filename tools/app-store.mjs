@@ -162,7 +162,8 @@ async function find(ask) {
   return rows.find((row) => row.attributes?.identifier === IDENTIFIER)?.id ?? null;
 }
 
-const capabilitiesOf = async (ask, id) => new Map((await ask('GET', `/v1/bundleIds/${encodeURIComponent(id)}/bundleIdCapabilities?limit=200`)).map((row) => [row.attributes?.capabilityType, row.attributes?.settings]));
+// No `limit` here: Apple refuses it on this list (400 PARAMETER_ERROR.ILLEGAL).
+const capabilitiesOf = async (ask, id) => new Map((await ask('GET', `/v1/bundleIds/${encodeURIComponent(id)}/bundleIdCapabilities`)).map((row) => [row.attributes?.capabilityType, row.attributes?.settings]));
 
 // Whether signing in with Apple is on as the primary app: true, false, or
 // null where Apple's list does not say.
