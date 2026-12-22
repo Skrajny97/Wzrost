@@ -38,7 +38,7 @@ const HOST = 8790;
 const APP = 'com.insightrpg.app';
 mkdirSync(out, { recursive: true });
 
-const simctl = (...args) => run('xcrun', ['simctl', ...args]);
+const simctl = (...args) => run('xcrun', ['simctl', ...args], { timeout: 60000 });
 export const sql = (command) => run('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { cwd: ROOT, maxBuffer: 1 << 26 });
 
 // The door before the game's server.
@@ -121,7 +121,7 @@ const words = {
 };
 
 await openDoor();
-if (device !== 'none') await statusBar(true);
+if (device !== 'none') statusBar(true).then(() => console.log('Pasek stanu ustawiony.'), (error) => console.log(`Pasek stanu: ${error.code ?? 'failed'}`));
 createServer((client) => {
   let heard = '';
   client.on('error', () => {});

@@ -85,10 +85,10 @@ jobs:
           # All the migrations as one file: one by one they take minutes here.
           cat migrations/*.sql > "$RUNNER_TEMP/all.sql"
           time npx wrangler d1 execute DB --local --file "$RUNNER_TEMP/all.sql" > "$RUNNER_TEMP/migrations.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/migrations.log"; exit 1; }
-          npx wrangler dev --port 8787 --local-protocol https --https-key-path "$RUNNER_TEMP/game.key" --https-cert-path "$RUNNER_TEMP/game.crt" > "$RUNNER_TEMP/dev.log" 2>&1 &
+          node ios/ci/game.mjs "$RUNNER_TEMP/game.key" "$RUNNER_TEMP/game.crt" > "$RUNNER_TEMP/dev.log" 2>&1 &
           NODE_EXTRA_CA_CERTS="$RUNNER_TEMP/ca.crt" node ios/ci/host.mjs "$DEVICE" "$RUNNER_TEMP/film" > "$RUNNER_TEMP/host.log" 2>&1 &
           for i in $(seq 1 60); do curl -sf --max-time 5 --cacert "$RUNNER_TEMP/ca.crt" -o /dev/null https://127.0.0.1:8788/api/health && break; sleep 1; done
-          curl -sf --max-time 10 --cacert "$RUNNER_TEMP/ca.crt" https://127.0.0.1:8788/api/health || { tail -n 30 "$RUNNER_TEMP/dev.log" "$RUNNER_TEMP/host.log"; exit 1; }
+          curl -sf --max-time 10 --cacert "$RUNNER_TEMP/ca.crt" https://127.0.0.1:8788/api/health || { tail -n 30 "$RUNNER_TEMP/dev.log"; tail -n 30 "$RUNNER_TEMP/host.log"; exit 1; }
 
       # What a test prints of what it types stays in the log's file.
       - name: Testy aplikacji
@@ -111,6 +111,10 @@ jobs:
         if: ${{ !cancelled() && steps.game.outcome == 'success' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/FilmTests
 
+      - name: Liczby
+        if: ${{ !cancelled() && steps.game.outcome == 'success' }}
+        run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/MeasureTests
+
       - name: Zapis aplikacji i błędy
         if: ${{ !cancelled() && steps.game.outcome == 'success' }}
         run: |
@@ -120,6 +124,8 @@ jobs:
           grep -iE 'error|exception' "$RUNNER_TEMP/dev.log" | sort | uniq -c | sort -rn | head -n 10 || true
           ls ~/Library/Logs/DiagnosticReports 2> /dev/null | grep -i insight || true
           cat "$RUNNER_TEMP/film/measures.jsonl" 2> /dev/null || true
+          grep '"mark"' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 40 || true
+          echo "Pobrane z serwera, bo aplikacja ich nie niesie: $(grep -c fetched "$RUNNER_TEMP/film/probe.jsonl")"
 
       # As the App Store gets it, only unsigned: how big the app is.
       - name: Wielkość aplikacji
