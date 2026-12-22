@@ -214,6 +214,11 @@
     "APNS": "",
     "PAYMENTS_APP": "",
     "PAYMENTS_APP_FOR": "",
+    // The legal pages with what the iPhone app changes on them, shown from the
+    // first day and with the Regulamin's new points in force from the second,
+    // at least 14 days later: "2027-01-06/2027-01-20". Empty: nothing shows
+    // (3274 B). Read as the game is deployed (tools/legal-pages.mjs).
+    "IPHONE_TEXTS": "",
     // Autopay's gateway: the real one in the game.
     "AUTOPAY_HOST": "https://pay.autopay.eu",
     // The draw on the game's Discord server (src/server/discord.js): the

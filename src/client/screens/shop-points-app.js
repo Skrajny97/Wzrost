@@ -110,7 +110,7 @@ export function mountShopPointsApp(container) {
     return h(
       'div',
       { class: 'points-consents' },
-      check('points-terms', terms, h('span', {}, t('Akceptuję'), ' ', h('a', { href: '/zakupy', 'data-href-en': '/purchases', target: '_blank', rel: 'noopener', text: t('Regulamin zakupu Punktów Systemu') }), '.'), (value) => {
+      check('points-terms', terms, h('span', {}, t('Akceptuję'), ' ', h('a', { href: '/zakupy-iphone', 'data-href-en': '/purchases-iphone', target: '_blank', rel: 'noopener', text: t('Regulamin zakupu Punktów Systemu') }), '.'), (value) => {
         terms = value;
         render();
       }),

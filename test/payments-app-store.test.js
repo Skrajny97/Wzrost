@@ -7,6 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, verify } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { after, beforeEach, describe, test } from 'node:test';
 
@@ -31,6 +32,7 @@ const http = createServer((request, response) => {
 await new Promise((resolve) => http.listen(0, '127.0.0.1', resolve));
 after(() => http.close());
 
+const RULES = JSON.parse(readFileSync(new URL('../data/payments.json', import.meta.url), 'utf8'));
 const VARS = {
   PAYMENTS: '',
   PAYMENTS_APP: 'app-store',
@@ -102,6 +104,8 @@ describe('Punkty Systemu in the iPhone app', () => {
     assert.deepEqual([now.points - before.points, now.paid - before.paid], [500, 500]);
     const row = await first('SELECT * FROM purchases WHERE public_id = ?', made.data.orderId);
     assert.deepEqual([row.status, row.provider, row.provider_token, row.price, row.charged, row.charged_currency, row.storefront, row.sandbox], ['paid', 'app-store', `apple:${number}`, 1199, 12990, 'PLN', 'POL', 0]);
+    // Under the app's own terms (legal/iphone), not the website's.
+    assert.equal(JSON.parse(row.consents).terms, RULES.appTermsVersion);
     // Asked with a signature of the game's key, for this app.
     const [head, claims, signature] = apple.asked[0].authorization.replace('Bearer ', '').split('.');
     assert.deepEqual(JSON.parse(Buffer.from(head, 'base64url')), { alg: 'ES256', kid: 'made-up-key', typ: 'JWT' });

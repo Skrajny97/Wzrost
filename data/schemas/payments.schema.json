@@ -13,6 +13,7 @@
     "withdrawalDays",
     "adultOnly",
     "termsVersion",
+    "appTermsVersion",
     "pendingHours",
     "timeZone",
     "quarterLimit"
@@ -84,6 +85,11 @@
       "description": "Wersja regulaminu, którą przyjmuje kupujący.",
       "type": "string",
       "minLength": 1
+    },
+    "appTermsVersion": {
+      "description": "Wersja regulaminu zakupu w aplikacji na iPhone’a, którą przyjmuje tam kupujący: data na jego stronie (legal/iphone).",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "pendingHours": {
       "description": "Ile godzin zamówienie czeka na zapłatę.",

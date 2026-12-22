@@ -272,7 +272,7 @@ export async function orderPoints(context) {
   // The country of the connection (Cloudflare's), one piece of the buyer's
   // place for the VAT across the EU (OSS).
   const country = typeof context.request.cf?.country === 'string' ? context.request.cf.country : null;
-  const consents = JSON.stringify({ terms: rules.termsVersion, adult: body.adult === true, at: context.now });
+  const consents = JSON.stringify({ terms: way.name === APP_STORE ? rules.appTermsVersion : rules.termsVersion, adult: body.adult === true, at: context.now });
   // Written only if the quarter and the account's limit still have room for
   // it, counted in the same statement: two orders at once never both pass.
   const written = await db
@@ -788,7 +788,7 @@ export async function confirmApplePurchase(context) {
     if (!orderId) {
       if (bought.revoked) return json({ state: 'canceled', credited: false, purchase: null });
       orderId = newToken();
-      const consents = JSON.stringify({ terms: rules.termsVersion, adult: true, at: now, recovered: true });
+      const consents = JSON.stringify({ terms: rules.appTermsVersion, adult: true, at: now, recovered: true });
       await db
         .prepare(
           `INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, provider, status, consents, created_at)
