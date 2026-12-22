@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-gods-archer-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "a lean young man with short brown hair, a thin golden circlet with two small slender golden antlers on the head, a mantle of golden tawny lynx fur with a few dark spots on the shoulders and hanging close behind him from the shoulders to the calves, calm and heavy, in one simple shape with a single pointed lower corner, not blown by the wind and not spread wide, one small bunch of yellow mullein flowers behind the shoulder, a light golden brown leather jerkin with golden edges, a belt with an amber buckle, a white linen tunic to the knees with one wide band of dark red embroidery round the hem, fawn trousers, tall soft light brown boots with lynx fur at the top, this same man from the reference picture, riding: the same face, hair, clothes and colours as in the reference picture, no bow, no arrows, no quiver, no weapon anywhere, nothing held and nothing strapped on the back, nothing in the hands but the reins; seated on horseback, not standing, not crouching, no lunge and no wide stance: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right, the head, chest and hips turned fully to the right; both forearms reaching forward, the two hands together in front of the body holding short reins that end just in front of the hands; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg completely hidden and not drawn at all, no second foot; the whole figure from the top of the head to the sole of the foot inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/gods-archer-male.png",
+      "usage": "the character's look: this same man, the face, the hair, the golden circlet with small antlers, the spotted lynx mantle, the yellow flowers, the light brown jerkin, the white tunic with the red hem, the fur-topped boots and the colours, drawn the same way; not the standing pose and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08215817165374756
+  },
+  "images": 4
+}
