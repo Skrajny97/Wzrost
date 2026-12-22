@@ -1,0 +1,23 @@
+{
+  "id": "mount-bies-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tamed Bies of old Slavic legends used as a riding mount, a giant shaggy horned forest demon walking on all fours, clearly a monster and not a bull or any farm animal, as heavy as a warhorse: a hulking muscular body between a bear and a great ape, enormous thick forearms ending in big clawed hands planted on the ground, strong hind legs with clawed paws, no hooves, very high broad shoulders, a broad nearly level back, long wild shaggy black fur with blue grey highlights, a ridge of old tree bark, moss, small ferns and tiny orange mushrooms growing along the neck and the shoulders, a big demon head carried forward and high: a wide flat snout, a broad mouth with long fangs and two upward tusks, a heavy brow, burning ember red eyes with a red glow, pointed torn ears, two huge thick ridged pale horns curving forward and up in front of the rider's place, a long thin tail ending in a tuft, a heavy broken iron chain around the neck like a collar with a big piece of honey amber hanging from it, a dark leather saddle with one stirrup in the middle of the back over a long cream white linen saddle cloth with a wide deep red geometric Slavic embroidery border and red tassels, leather reins, dignified, calm and mighty, standing still, seen exactly from the side in profile facing right, full body from the horns to the claws and the tail, all four legs visible, the empty saddle has no rider, the creature alone, no rocks, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/sabertooth.png",
+      "usage": "only the layout: seen exactly from the side, the size of the body, the place of the saddle and the stirrup, the level back and the four strong legs with paws; draw a shaggy horned demon, not a tiger"
+    },
+    {
+      "path": "src/client/art/monsters/bies.png",
+      "usage": "the creature players know: the same black shaggy horned demon with heavy shoulders, big clawed hands, pale horns, red eyes and a broken iron chain; here tamed, bigger, richer and on all fours"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11607433787981669
+  },
+  "images": 4
+}
