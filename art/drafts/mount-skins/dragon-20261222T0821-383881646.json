@@ -1,0 +1,23 @@
+{
+  "id": "dragon",
+  "tool": "pixellab generate-image-v2",
+  "description": "a stately powerful Slavic dragon king used as a flying riding mount, in full flight, in the exact pose, size and heavy build of the grey mannequin: a full muscular well-fed body as massive as a warhorse, a deep broad powerful chest, a thick strong neck carried high in a proud arch, big shoulders and round haunches with visible muscles, a heavy tail with a very thick root tapering to a curled tip, a large noble head with a strong jaw, a calm proud look and a crown of long golden horns, broad bat-like wings with thick muscular arms and deep wine red membranes growing from the back behind the saddle, both wings raised and swept backwards, strong legs with big sharp claws folded under the body, burnished copper and bronze scales with darker red plates along the back, a broad pale golden plated throat and belly, an empty dark leather saddle with a stirrup on the shoulders at the base of the neck over a deep blue saddle cloth with a golden Slavic folk pattern border, a leather bridle with reins, seen exactly from the side in profile facing right, never thin, no narrow waist, no ribs, the empty saddle has no rider, the whole dragon visible, the creature alone in the air, no ground, no shadow, no rocks, no clouds, no fire, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/mannequin-dragon.png",
+      "usage": "a grey mannequin for the pose, the proportions and the heavy build only: keep its massive trunk, thick neck, thick tail root and big head, the place of the saddle and the wings behind it; draw a finished dragon with scales, muscles, claws and horns in the colours of the description, nothing grey and smooth"
+    },
+    {
+      "path": "art/references/mounts/dragon-look.png",
+      "usage": "the same dragon: its head, scales, plates, muscles and colours; draw it in the pose of the mannequin, with broader wings, sharp claws and a bridle with reins"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11557694607310826
+  },
+  "images": 4
+}
