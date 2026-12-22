@@ -1,0 +1,17 @@
+{
+  "id": "newyear-eve",
+  "payload": {
+    "text": "Słyszysz ten huk? Od wieków hałasem odpędza się złe duchy, żeby nie weszły z nami w nowy rok. Wybierz życzenie i odpal swój fajerwerk. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/newyear-eve-20261222T1249-0.mp3",
+    "audio/drafts/narration/newyear-eve-20261222T1249-1.mp3"
+  ],
+  "credits": 286
+}
