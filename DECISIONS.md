@@ -3651,6 +3651,30 @@ Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała
 4. **Pierwsza praca** może trwać tyle, na ile pozwala jej profesja.
 5. **Okno „Więcej miejsc”** mówi też, na ile godzin naprzód ustawisz kolejkę po zakupie.
 
+## Rozdawanie punktów od nowa (3335 A, 3338, 3339, 23.12.2026, wyłączone do wydania z balansem)
+
+Autor: „klasa daje tylko swoje główne statystyki, a resztę rozdaje gracz” (wariant B), „Każdy zostanie oczywiście poproszony przy wejściu o rozdysponowanie statystyk raz jeszcze - suwakami lub automatycznie”, „Nie może być "Później", po prostu to okno musi się wyświetlić przy pierwszej sytuacji, w której nie trwa żadna wyprawa.”, „Nie no, powinna być blokowana rozgrywka całkiem, bo sobie ludzie będą psuć rozgrywkę.” i „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Przyjął okna (3339), suwaki (3329), wygląd na co dzień (3331), 14 punktów za poziom postaci (3335 A) i dwa tygodnie darmowej zmiany afiksów (3338).
+
+1. **Jeden przełącznik.** Wszystko z tej sekcji działa tylko tam, gdzie `STATS_BY_HAND` jest „on” (`wrangler.jsonc`), a włącza się je w wydaniu z balansem. Wyłączone: gra jest taka jak dotąd.
+2. **Prośba.** Gdy nie trwa żadna wyprawa, okno wypełnia ekran. Do wyboru „Rozdaj według klasy” (jedno stuknięcie) i „Rozdam samodzielnie” (suwaki). Nie ma „Później” ani krzyżyka. „Zatwierdź” działa dopiero, gdy nie został ani jeden punkt. W zasięgu są tylko FAQ, Ustawienia i wylogowanie.
+3. **Blokada na serwerze** (`pointsFirst` w `src/server/stat-points.js`): do rozdania punktów serwer odmawia wszystkiego poza postacią, kontem, FAQ, raportami i samym rozdaniem, więc okna nie obejdzie się z pominięciem strony. Punkty rozdaje się raz: serwer liczy sumę, a drugie rozdanie (druga karta, drugie urządzenie) nie przejdzie.
+4. **Trwająca wyprawa kończy się po staremu.** Jej walki są policzone i zapisane przy wyruszeniu (`hunt_runs`). W jej trakcie widać linię „Po tej wyprawie rozdasz punkty na nowo.”, a reszta gry działa. Gdy wyprawa się skończy, serwer przyjmuje już tylko odbiór łupów. Potem można obejrzeć raport, a w miejscu „Wyrusz ponownie” stoi „Rozdaj punkty na nowo”.
+5. **Dawne punkty zostają w bazie** obok nowych (`characters.points`, nowe w `anew`), bez nowej kolumny i migracji: tabela postaci nie ma już miejsca na kolumny.
+6. **Nikt nie ma mniej.** Kto po zmianie miałby mniej punktów niż przed nią (klasa dużo wyżej niż postać), dostaje różnicę do rozdania (`pointsMissing`, stara zasada w `data/stat-points.json`).
+
+**Nasze wybory** (brakujące szczegóły):
+
+7. **Tryb uproszczony:** punkty idą według klasy bez okna, tak jak zawsze w tym trybie.
+8. **Bez okna:** nowa postać, postać do 20. poziomu, która nigdy nie rozdała punktów (czekają jak po każdym poziomie), i postać w trakcie wprowadzenia (jej punkty idą według klasy, żeby okno nie przerwało początku gry).
+9. **Nieobecni gracze:** dopóki właściciel nie wejdzie do gry, jego postać na Arenie, w Gildii i w Bramie Wypraw walczy z punktami rozłożonymi według klasy.
+10. **Każda postać konta** ma swoje okno, gdy się nią pierwszy raz zagra. Prace w Profesjach, które już trwają, idą dalej. Nową nazwę w miejsce niedozwolonej zmienia się przed punktami.
+11. **Liczby pod suwakami** pokazują przy rozdawaniu od nowa różnicę wobec podziału według klasy, bo do tej chwili postać liczy się właśnie tak.
+12. **Czekające darmowe zerowanie po ewolucji** przepada razem z rozdaniem od nowa: to było to samo.
+
+**Na co dzień:** Statystyki mają najpierw statystyki klasy, a pod nimi pozostałe z dopiskiem, że dają tylko mały dodatek. „Rozdaj suwakami” otwiera te same suwaki, a punkty mogą tu poczekać. „Rozdawaj punkty automatycznie” (na początku wyłączone) rozdaje je po każdym poziomie według klasy. „Wyzeruj punkty” wyłącza to rozdawanie, bo inaczej punkty rozeszłyby się od razu z powrotem.
+
+**Zaklinaczka (3338):** „Przez dwa tygodnie każdy może za darmo zmienić u Zaklinaczki afiksy statystyk spoza swojej klasy, każdy raz.” Dwa tygodnie liczą się od pierwszej chwili z włączonym przełącznikiem (zapisanej w `server_settings`) do końca czternastego dnia po niej, a datę końca widać u Zaklinaczki. Statystyki klasy to jej dwie główne i te z podpowiedzi. W rzeczach towarzysza liczy się jego klasa. Darmowa zmiana nie podnosi ceny następnej i nie daje relacji, żeby nie opłacało się nią nabijać. Dotyczy też rzeczy zdobytych w tych dwóch tygodniach.
+
 ## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
 
 1. **List gończy ma znowu swój pasek** z obrazkiem poszukiwanego, imieniem i miejscem. Autor: „List gończy w nowej Eksploracji musi być podpisany ikonką stwora też, najlepiej starym paskiem tak naprawdę”. Stoi pod „Twoją wyprawą”, w krainie i na miejscu, gdzie poszukiwany żyje, oraz w trakcie wyprawy do tego miejsca. Znikł za to sam napis „List gończy” i pasek schowany w oknie Bestiariusza.

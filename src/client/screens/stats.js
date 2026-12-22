@@ -139,7 +139,8 @@ function openExtra(character) {
       ].filter(Boolean)
     : [];
   // Poboczne statystyki (1218): Siła and Intelekt the weapon does not use,
-  // only those the character has, with the rule's numbers (preview.js).
+  // only those the character has, with the rule's numbers (preview.js) and
+  // what a point of them gives this character.
   const side = extra.side;
   const rule = side?.rule;
   const steps = rule && { step: formatDecimal(rule.step * 100), per: formatNumber(rule.per), cap: formatDecimal(rule.cap * 100) };
@@ -150,7 +151,7 @@ function openExtra(character) {
             t('Siła (poboczna)'),
             formatNumber(side.strength),
             t('+{hp} HP · +{share}% zasobów z wypraw', { hp: formatNumber(side.hp), share: formatDecimal(side.resources * 100) }),
-            t('Twoja broń jej nie używa: {hp} HP za punkt i +{step}% zasobów za każde {per} pkt, najwyżej +{cap}%.', { hp: formatDecimal(rule.strengthHp), ...steps }),
+            t('Twoja broń jej nie używa: {hp} HP za punkt i +{step}% zasobów za każde {per} pkt, najwyżej +{cap}%.', { hp: formatDecimal(side.strength > 0 ? side.hp / side.strength : rule.strengthHp), ...steps }),
           ),
         side.ids.includes('intellect') &&
           row(
@@ -158,7 +159,7 @@ function openExtra(character) {
             formatNumber(side.intellect),
             t('+{resist} do odporności na magię · +{share}% doświadczenia profesji', { resist: formatNumber(side.resist), share: formatDecimal(side.professionXp * 100) }),
             t('Twoja broń go nie używa: +{resist} do odporności na magię za punkt i +{step}% doświadczenia profesji za każde {per} pkt, najwyżej +{cap}%.', {
-              resist: formatNumber(rule.intellectResist),
+              resist: formatDecimal(side.intellect > 0 ? side.resist / side.intellect : rule.intellectResist),
               ...steps,
             }),
           ),

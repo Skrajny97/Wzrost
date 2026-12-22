@@ -49780,6 +49780,12 @@ button.ranking-guild {
   max-width: 560px;
 }
 
+:root[data-layout='desktop'] .points-spread {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: none;
+}
+
 :root[data-layout='desktop'] .sheet--points .points-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

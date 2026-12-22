@@ -568,6 +568,9 @@ function openGame() {
       offerRename();
       return;
     }
+    // Given from another device, or by the simplified mode switched on in the
+    // Ustawienia over the window: the screen it kept away.
+    if (!current) route();
     // The dots of the Walka's squares, as a meditation ends (combat-modes.js).
     updateCombatModes();
     watchConstruction(now);
