@@ -3970,7 +3970,7 @@ Autor (22.12.2026): „Otwarcie skrzyni w Bramie Wypraw też powinno być ładni
    - Skrzyń za pierścienie Oblężenia i skrzyni wojennej nikt nie otwiera: serwer dolicza je sam, a skrzynia wojenna trafia do Skrzyni Gildii.
    - Skrzynia Gildii to magazyn, a nie nagroda.
    - Dawna trasa Wyprawy (tylko tam, gdzie `GUILD_GATE` jest wyłączone) zostaje bez animacji. Jej zaległe skrzynie otwierają się w Bramie tak jak pozostałe.
-11. **Skrzynia Nemezis tylko u Nemezis.** Skrzynia Sławy z V progu jest warta co najmniej tyle samo, ale czaszka i fiolet to znak Nemezis, więc otwiera się zwykła skrzynia.
+11. **Złota skrzynia V progu Skrzyni Sławy** (2 A, 22.12.2026). Czaszka i fiolet to znak Nemezis, więc najwyższy próg ma własną: ciemny dąb, kute złoto, rubiny i zamek ze słońcem w wieńcu. Tego samego rozmiaru i w tym samym miejscu co zwykła, ze złotym światłem i większą ilością złota. PixelLab: `fame-chest-closed` i domalowane w nim `fame-chest-*-crack` i `fame-chest-*-open` (`art/prompts.json`). Progi I–IV otwierają zwykłą skrzynię.
 12. **Testy:** `test/gate-chest.test.js` i `test/gate-chest-page.test.js`.
 13. **Skrzynia Bestii i Skrzynie Podboju** (1 B, 22.12.2026). Autor wybrał dla nich to samo otwarcie w miejsce własnych animacji przyjętych 3.12.2026, więc tamta zgoda już nie obowiązuje („Efekty w innych modułach”, punkt 9; „Efekty Oblężeń i Podboju”, punkt 8). Postrach Krainy nie jest w Gildii i zostaje przy swojej.
     - Okienko mówi, która to skrzynia: u Bestii tydzień i czy padła, a jeśli nie, ile paska zbiła gildia; w Podboju terytorium, godziny władania i premia za władanie z rzędu. Imienia bestii te ekrany nigdy nie podawały.

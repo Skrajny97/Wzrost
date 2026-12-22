@@ -47,7 +47,7 @@ const snapped = (value) => {
 
 // --- The chest's pictures ----------------------------------------------------
 
-const artOf = (weekly) => (weekly ? GATE_CHESTS.week : GATE_CHESTS.day);
+/** @typedef {keyof typeof GATE_CHESTS} ChestKind `day` the ordinary one, `week` the Nemezis's, `fame` the golden one */
 const STATES = ['closed', 'crack', 'open'];
 // The pictures drawn and ready, by their chest.
 const ready = new Map();
@@ -55,8 +55,9 @@ const asked = new Set();
 
 // The three pictures of a chest that waits, fetched ahead so that its
 // opening starts with them on hand.
-export function preloadGateChest(weekly) {
-  const { id } = artOf(weekly);
+/** @param {ChestKind} [chest] */
+export function preloadGateChest(chest = 'day') {
+  const { id } = GATE_CHESTS[chest];
   if (asked.has(id) || !fullMotion()) return;
   asked.add(id);
   const images = STATES.map((state) => Object.assign(new Image(), { src: gateArt(`${id}-${state}`), alt: '', draggable: false, decoding: 'sync' }));
@@ -68,14 +69,16 @@ export function preloadGateChest(weekly) {
 
 // The open chest as the sheet shows it, its size set once the sheet stands
 // (fitGateChest).
-export function gateChestPicture(weekly) {
-  const { id, width, height } = artOf(weekly);
+/** @param {ChestKind} chest */
+export function gateChestPicture(chest) {
+  const { id, width, height } = GATE_CHESTS[chest];
   return h('img', { class: 'gate-opened', src: gateArt(`${id}-open`), alt: '', width, height, decoding: 'sync', draggable: 'false' });
 }
 
 // The chest as large as the sheet has room for over the rest of it.
-export function fitGateChest(sheet, picture, weekly) {
-  const art = artOf(weekly);
+/** @param {HTMLElement} sheet @param {HTMLElement} picture @param {ChestKind} chest */
+export function fitGateChest(sheet, picture, chest) {
+  const art = GATE_CHESTS[chest];
   const desktop = document.documentElement.dataset.layout === 'desktop';
   picture.style.height = '0px';
   const room = { width: sheet.clientWidth - 24, height: (parseFloat(getComputedStyle(sheet).maxHeight) || window.innerHeight * 0.85) - sheet.scrollHeight };
@@ -381,14 +384,15 @@ let lastOpened = -Infinity;
  * The opening of a chest over its sheet, drawn already with what it held;
  * resolves once it is over. Nothing where the animations are saved or off.
  * @param {{
- *   sheet: HTMLDialogElement, picture: HTMLImageElement, scale: number, weekly: boolean, half: boolean,
+ *   sheet: HTMLDialogElement, picture: HTMLImageElement, scale: number, chest: ChestKind, half: boolean,
  *   from: { left: number, top: number, width: number, height: number } | null, dusk: boolean, gold: { element: HTMLElement | null, value: number, format: (value: number) => string },
  *   name: HTMLElement | null, item: { rarity: string, color: string } | null, slots: HTMLElement[], label: string,
  * }} chest `from`: where the chest stood in its niche, `dusk`: the sheet was
  * opened now (the page darkens with it), `slots`: the item's, then the goods'
  */
-export async function fxGateChest({ sheet, picture, scale, weekly, half, from, dusk, gold, name, item, slots, label }) {
-  const art = artOf(weekly);
+export async function fxGateChest({ sheet, picture, scale, chest: kind, half, from, dusk, gold, name, item, slots, label }) {
+  const art = GATE_CHESTS[kind];
+  const weekly = kind === 'week';
   const pictures = ready.get(art.id);
   if (!gameFxOn() || !fullMotion() || document.hidden || !pictures || !sheet.isConnected) return;
   const quick = performance.now() - lastOpened < IN_A_ROW;
@@ -569,7 +573,7 @@ export async function fxGateChest({ sheet, picture, scale, weekly, half, from, d
       move(slot, [{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'scale(1.14)', offset: 0.4 }, { opacity: 1, transform: 'scale(1)' }], { start: start + flight - 16, duration: 240, easing: EASE_OUT, fill: 'backwards' });
       when(start + flight, () => spray.sparks(places[index], { count: quick ? 4 : 7, colors: ['#fffdf0', slot.style.getPropertyValue('--rarity') || '#ffe08a'], speed: [30, 90], life: [0.2, 0.4] }));
     });
-    const amount = (half ? 0.4 : 1) * (quick ? 0.6 : 1) * (weekly ? 1.5 : 1);
+    const amount = (half ? 0.4 : 1) * (quick ? 0.6 : 1) * (kind === 'day' ? 1 : 1.5);
     when(burst + 30, () => {
       const wide = box.width * 0.5;
       // Coins only where it held gold; else more of the light's sparks.

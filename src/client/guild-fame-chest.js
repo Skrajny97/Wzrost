@@ -41,6 +41,8 @@ const tierName = (view, id) => view.tiers.find((tier) => tier.id === id)?.roman 
 
 // The chest of the week before waits to be opened.
 const waiting = (view) => view.last?.state === 'ready';
+// The top tier's chest is a golden one of its own.
+const chestKind = (view, tier) => (tier?.id === view.tiers.at(-1)?.id ? 'fame' : 'day');
 
 function stripBody(view) {
   const { texts } = view;
@@ -141,7 +143,7 @@ export function guildFameStrip(onGuild = () => {}) {
   // The strip anew from an answer: its words, its dot.
   const draw = (next) => {
     view = next;
-    if (waiting(view)) preloadGateChest(false);
+    if (waiting(view)) preloadGateChest(chestKind(view, view.last.tier));
     strip.setAttribute('aria-label', [filled(view.texts.open, { fame: formatNumber(view.guildFame) }), waiting(view) && view.texts.waiting].filter(Boolean).join('. '));
     fill(strip, stripBody(view));
   };
@@ -155,7 +157,7 @@ export function guildFameStrip(onGuild = () => {}) {
     draw(answer);
     const { texts } = view;
     const { chest: held, character } = answer;
-    openGuildChest({ line: [texts.chest, filled(texts.tier, { tier: held.tier.roman })].join('. '), held: { ...held, systemPoints: held.points }, character, from });
+    openGuildChest({ line: [texts.chest, filled(texts.tier, { tier: held.tier.roman })].join('. '), held: { ...held, systemPoints: held.points }, character, chest: chestKind(view, held.tier), from });
   };
   call('GET', '/api/guild/fame-chest')
     .then((answer) => {

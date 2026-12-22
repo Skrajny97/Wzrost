@@ -750,7 +750,7 @@ export function mountConquest(container) {
   function chestsPart() {
     if (view.chests.length === 0 && !opened) return null;
     // The chest's pictures, on hand before it is opened.
-    if (view.chests.length > 0) preloadGateChest(false);
+    if (view.chests.length > 0) preloadGateChest();
     return h(
       'div',
       { class: 'conquest-chests' },
