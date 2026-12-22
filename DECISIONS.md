@@ -3655,6 +3655,7 @@ Autor: „Zakładane są gildie typu III Rzesza ze skrótami nazw SS albo nazwy 
 7. **Filtr przegląda nazwy** w pierwszej minucie po zmianie listy i o każdej pełnej godzinie (`src/server/refused-names.js`).
 8. **„Każ zmienić nazwę” w Panelu Autora.** Przycisk stoi przy każdej postaci i nazwie konta w „Szukaj gracza”, a przy Gildii (nazwa, skrót albo oba) w nowej części „Nazwy do zmiany”, gdzie Gildii szuka się po nazwie albo skrócie. Działa tak samo jak filtr, a kazanej nazwy ten gracz ani ta Gildia nie weźmie drugi raz. Ta sama część pokazuje, co czeka na zmianę, od kiedy i czy zatrzymał to filtr, czy autor. „Cofnij” oddaje nazwę, dopóki gracz jej nie zmienił. Brakujący szczegół: przy nazwie zatrzymanej przez filtr stoi „Zostaw nazwę”, które oddaje ją na stałe, gdy filtr się pomylił. Tylko konto autora, a `refused_names` pamięta, kto i kiedy wydał polecenie i jak się skończyło.
 9. **Sprawdzenie w grze.** `tools/names-census.mjs` (Actions, „Nazwy w liczbach”, uruchamiane ręcznie) podaje tylko liczby według rodzajów, bez nazw.
+10. **Regulamin i zakładanie Gildii (0.8.44).** Autor (22.12.2026) o propozycji punktu: „bez "taką nazwę zabieramy, a nową wybiera gracz albo lider Gildii"”, a o zdaniu przy zakładaniu Gildii: „Tak”. Nowy punkt o nazwach wchodzi 8 stycznia 2027 r., bo Regulamin (punkt 10) każe zapowiedzieć zmianę w grze co najmniej 14 dni wcześniej (brakujący szczegół). Do tego dnia stoją obok siebie stary i nowy zakaz; potem zostanie sam nowy.
 
 ## Kropki Gildii: Podbój i Prośby (#552, 0.8.43, 22.12.2026)
 
