@@ -1,0 +1,14 @@
+{
+  "id": "strzyga-sit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the same small ash grey night creature as in the reference style, sitting crouched like a cat on guard: a long dark blue grey mane down the back, long thin arms with small claws planted in front, two even glowing golden eyes, an open jaw with small white teeth, rags of white linen with a red line around the hips, clean dark outline, no wings, no feathers, seen from the side in profile facing right, no ground, no background, the whole creature inside the image, forest fantasy",
+  "style": "art/references/pets/portrait/strzyga-rough.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023378443688710532
+  },
+  "images": 1
+}
