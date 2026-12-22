@@ -1,0 +1,19 @@
+{
+  "id": "oak-bare",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game scene filling the whole picture, crisp dark outlines, large clear readable shapes: one single majestic ancient oak tree standing alone in the middle of a forest glade, the whole tree visible from its roots to its top, seen straight from the front, the tree fills the picture; a thick gnarled trunk in the middle that divides into exactly four big clear boughs: two long strong boughs rise up to the upper left corner and to the upper right corner, two long strong boughs reach out low and wide to the left side and to the right side, all four boughs bare, with thin bare twigs at their ends and only a few tiny pale green buds, open sky between the boughs; at the foot of the tree a low ring of grey mossy standing stones and a flat round stone table in front of the trunk, soft green grass with a few small wild flowers; far behind a calm dark forest edge in mist; quiet early spring morning, soft pale sky with a warm glow low at the horizon, muted greens, browns and greys; no leaves on the boughs, no other big trees, no people, no animals, no letters, no text, no border, no frame",
+  "style": "src/client/art/hermit/chamber-room.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/brotherhoods/circle.png",
+      "usage": "the round stone table with the open book on its stone steps, the bark and the roots of the old oaks; not the leaves and not four trees"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
