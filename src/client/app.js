@@ -85,6 +85,9 @@ import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
 import { discordLinkRow, discordRow, offerDiscordLink, offerDiscordReward, takeDiscordLink } from './discord.js';
 import { offerRating, ratingRow } from './rating.js';
+import { offerSaving } from './saving-offer.js';
+import { watchSmoothness } from './smoothness.js';
+import { smoothFacts, smoothLine } from './smoothness-words.js';
 import { socialRows } from './social.js';
 import { closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
@@ -540,11 +543,15 @@ function openGame() {
     // a character of level 20 or more, after the windows above (#396,
     // rating.js).
     offerRating();
+    // The economical animations, once, where the phone does not keep up
+    // (saving-offer.js).
+    offerSaving();
     // A minute with the game on the screen (993 A, play-time.js).
     watchPlayTime();
   }, 1000);
   checkChat({ now: true });
   checkPlayPurchases();
+  watchSmoothness();
 }
 
 // The purchases of Punkty Systemu Google Play has that the server did not
@@ -1235,7 +1242,13 @@ function openSettings() {
       volumeRow('effects-volume', t('Efekty dźwiękowe'), effectsVolume(), setEffectsVolume, () => playSound('system')),
       h('div', { class: 'status-row' }, h('dt', { id: 'voice-label', text: t('Głos narratora') }), h('dd', {}, voiceSwitch('voice-label'))),
       tutorialsRow(),
-      h('div', { class: 'status-row' }, h('dt', { id: 'motion-label', text: t('Animacje') }), h('dd', {}, motionSwitch('motion-label'))),
+      h(
+        'div',
+        { class: 'status-row status-row--hinted status-row--motion' },
+        h('dt', { id: 'motion-label', text: t('Animacje') }),
+        h('dd', {}, motionSwitch('motion-label')),
+        h('dd', { class: 'status-hint', id: 'motion-label-hint', text: t('Oszczędne wyłączają padający śnieg oraz iskry i ślady innych z Twojej drużyny na wyprawie.') }),
+      ),
       chatBubbleRow(),
       pushRow(),
       tradeRows(),
@@ -1283,17 +1296,20 @@ function languageRow() {
 // the server adds the game's version and the character, and this the screen
 // the player was on under the settings and the notifications' state
 // (pushDiagnosis: a report that they would not switch on, 12.11.2026, could
-// not say why). A screenshot may go with it (screenshot.js), and then the
+// not say why), and how smoothly the game runs there. A screenshot may go with it (screenshot.js), and then the
 // report goes as a form; not from an account whose e-mail waits for
 // confirmation, as the server takes none from it.
 function openBugReport() {
   const screen = location.hash;
+  const smooth = smoothFacts();
   const text = h('textarea', { class: 'bug-text', id: 'bug-text', rows: '6', maxlength: '2000', placeholder: t('Np. po stuknięciu „Wyrusz” ekran przestał reagować.') });
   const shot = state.user?.emailRequired && !state.user?.emailConfirmed ? null : screenshotPicker();
   const report = async () => {
     // The version this page runs, which a page kept open since before a
     // deploy shows apart from the server's (the report's own version).
-    const details = [`page ${loadedVersion ?? '?'}`, await pushDiagnosis().catch(() => null)].filter(Boolean).join('; ');
+    // Under the line on how smoothly the game runs, which the player reads
+    // in this window (3069 A, smoothness-words.js).
+    const details = `${smoothLine(smooth)}\n${[`page ${loadedVersion ?? '?'}`, await pushDiagnosis().catch(() => null)].filter(Boolean).join('; ')}`;
     const image = shot ? await shot.image() : null;
     if (!image) return { text: text.value, screen, details };
     const form = new FormData();
@@ -1309,6 +1325,7 @@ function openBugReport() {
     h('label', { class: 'field-label', for: 'bug-text', text: t('Opis błędu') }),
     text,
     shot?.element ?? null,
+    h('p', { class: 'muted small bug-smooth', text: `${t('Zgłoszenie powie też, jak płynnie działa tu gra.')} ${smoothLine(smooth, t)}` }),
     h(
       'div',
       { class: 'sheet-actions' },

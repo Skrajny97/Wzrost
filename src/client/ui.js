@@ -2,7 +2,7 @@
 // confirmation questions.
 
 import { $, append, clear, h, icon, say } from './dom.js';
-import { motionOn, setMotion } from './motion.js';
+import { MOTIONS, motionChoice, setMotion } from './motion.js';
 import { narratorVoiceOn, playSound, setNarratorVoice } from './sound.js';
 import { state } from './state.js';
 import { t } from './i18n.js';
@@ -394,8 +394,24 @@ export function meter({ label, value, max, kind }) {
 // "Głos narratora": the switch on the creation screen and in the settings.
 export const voiceSwitch = (labelId) => switchButton(labelId, narratorVoiceOn, setNarratorVoice, [t('Włączony'), t('Wyłączony')]);
 
-// "Animacje" in the settings (motion.js).
-export const motionSwitch = (labelId) => switchButton(labelId, motionOn, setMotion, [t('Włączone'), t('Wyłączone')]);
+// "Animacje" in the settings (motion.js): full, economical or off.
+export function motionSwitch(labelId) {
+  const names = { on: t('Pełne'), saving: t('Oszczędne'), off: t('Wyłączone') };
+  const buttons = MOTIONS.map((choice) =>
+    h('button', {
+      type: 'button',
+      class: 'segmented-option',
+      text: names[choice],
+      onClick: () => {
+        setMotion(choice);
+        show();
+      },
+    }),
+  );
+  const show = () => buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(MOTIONS[index] === motionChoice())));
+  show();
+  return h('div', { class: 'segmented segmented--three', role: 'group', 'aria-labelledby': labelId, 'aria-describedby': `${labelId}-hint` }, buttons);
+}
 
 // An on/off switch of the settings, as these two and "Muzyka" (app.js):
 // `read` and `write` keep the choice, the words say it.

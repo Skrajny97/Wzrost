@@ -91,6 +91,8 @@ jobs:
     name: Pierwsze kroki nowej postaci
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      bundle: ${{ steps.bundle.outputs.sha }}
     steps:
       - uses: actions/checkout@v6
       - name: Czy main ma te same pliki
@@ -106,6 +108,16 @@ jobs:
           cache: npm
       - run: npm ci
         if: steps.main.outputs.same != 'true'
+      # The page as it goes out, its scripts joined into one file (3068 A,
+      # tools/build-client.mjs): the introduction is walked on it, so one that
+      # does not work stops here, and both deploys below take only the very
+      # same file.
+      - name: Jeden plik ze skryptami
+        id: bundle
+        if: steps.main.outputs.same != 'true'
+        run: |
+          node tools/build-client.mjs "${GITHUB_SHA::7}"
+          echo "sha=$(sha256sum src/client/bundle.js | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - name: Pierwsze kroki nowej postaci
         if: steps.main.outputs.same != 'true'
         run: |
@@ -119,6 +131,7 @@ jobs:
           npx wrangler d1 migrations apply DB --local
           npx wrangler dev --port 8787 > first-steps.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8787/api/health > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:8787/ | grep -q 'src="/bundle.js?v=' || { echo "::error::Strona nie używa połączonego pliku ze skryptami."; exit 1; }
           node tools/first-steps.cjs http://localhost:8787 || { tail -n 60 first-steps.log; exit 1; }
           # The game is in English too from 0.1.97: the beginning in English.
           node tools/first-steps.cjs http://localhost:8787 --lang en || { tail -n 60 first-steps.log; exit 1; }
@@ -151,7 +164,7 @@ jobs:
 
   deploy:
     name: Wdrożenie na Cloudflare
-    needs: configuration
+    needs: [configuration, first-steps]
     if: needs.configuration.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -226,6 +239,8 @@ jobs:
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" DISCORD_BOT_TOKEN
       - name: Wdrożenie Workera
         shell: bash
+        env:
+          WALKED: ${{ needs.first-steps.outputs.bundle }}
         run: |
           # The game's number from package.json (the author: "numeruj wersje gry
           # deployowanych też 0.0.1 -> 0.0.2 itd."), then the commit.
@@ -236,8 +251,12 @@ jobs:
           # iPhone, 2.11.2026). Only this checkout's index.html changes.
           sed -i "s|href=\"/styles.css\"|href=\"/styles.css?v=${GITHUB_SHA::7}\"|" src/client/index.html
           grep -q "href=\"/styles.css?v=${GITHUB_SHA::7}\"" src/client/index.html
+          # The page's scripts as one file (3068 A), the one the introduction was
+          # walked through on just now.
+          node tools/build-client.mjs "${GITHUB_SHA::7}"
+          [ "$(sha256sum src/client/bundle.js | cut -d ' ' -f 1)" = "$WALKED" ] || { echo "::error::Połączony plik ze skryptami jest inny niż sprawdzony w pierwszych krokach."; exit 1; }
           # The list of the page's files, by which the iPhone app updates its
-          # own copy of them (tools/client-manifest.mjs).
+          # own copy of them (tools/client-manifest.mjs); after the joining.
           APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi
@@ -282,6 +301,8 @@ jobs:
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" AUTOPAY_SERVICE_ID AUTOPAY_SHARED_KEY
       - name: Wdrożenie wersji testowej
         shell: bash
+        env:
+          WALKED: ${{ needs.first-steps.outputs.bundle }}
         run: |
           # The number of the game this test version comes from, then its commit.
           APP_VERSION="$(node -p "require('./package.json').version") (${GITHUB_SHA::7})"
@@ -291,8 +312,12 @@ jobs:
           # iPhone, 2.11.2026). Only this checkout's index.html changes.
           sed -i "s|href=\"/styles.css\"|href=\"/styles.css?v=${GITHUB_SHA::7}\"|" src/client/index.html
           grep -q "href=\"/styles.css?v=${GITHUB_SHA::7}\"" src/client/index.html
+          # The page's scripts as one file (3068 A), the one the introduction was
+          # walked through on just now, unless main had these very files.
+          node tools/build-client.mjs "${GITHUB_SHA::7}"
+          [ -z "$WALKED" ] || [ "$(sha256sum src/client/bundle.js | cut -d ' ' -f 1)" = "$WALKED" ] || { echo "::error::Połączony plik ze skryptami jest inny niż sprawdzony w pierwszych krokach."; exit 1; }
           # The list of the page's files, by which the iPhone app updates its
-          # own copy of them (tools/client-manifest.mjs).
+          # own copy of them (tools/client-manifest.mjs); after the joining.
           APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi

@@ -15,7 +15,7 @@
 //   as the page asks for them; 16 characters of the hash tell a changed one.
 
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,12 +31,15 @@ function filesIn(folder) {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? filesIn(join(folder, entry.name)) : [join(folder, entry.name)]));
 }
 
-export function clientManifest(folder, version) {
+// `joined`: the scripts the page's one file holds already
+// (tools/build-client.mjs), which the app need not carry as well.
+export function clientManifest(folder, version, joined = []) {
+  const inside = new Set(joined);
   const code = {};
   const media = {};
   for (const file of filesIn(folder).sort()) {
     const path = `/${relative(folder, file).split(sep).join('/')}`;
-    if (BROWSER_ONLY.test(path)) continue;
+    if (BROWSER_ONLY.test(path) || inside.has(path)) continue;
     const hash = createHash('sha256').update(readFileSync(file)).digest('hex');
     if (MEDIA.test(path)) media[path] = hash.slice(0, 16);
     else code[path] = hash;
@@ -46,7 +49,9 @@ export function clientManifest(folder, version) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const folder = join(dirname(fileURLToPath(import.meta.url)), '../src/client');
-  const manifest = clientManifest(folder, process.env.APP_VERSION || 'dev');
+  const list = join(folder, '../../build/bundled-modules.json');
+  const joined = existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')) : [];
+  const manifest = clientManifest(folder, process.env.APP_VERSION || 'dev', joined);
   writeFileSync(join(folder, MANIFEST), JSON.stringify(manifest));
   console.log(`${MANIFEST}: ${manifest.version}, plików strony ${Object.keys(manifest.code).length}, grafik i dźwięków ${Object.keys(manifest.media).length}.`);
 }

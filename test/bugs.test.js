@@ -83,12 +83,12 @@ describe('Zgłoś błąd', () => {
     const state = 'push: permission granted; worker active; subscription none; installed app no; failure 2026-11-12 20:40 UTC, subscribe: AbortError: Registration failed - push service not available';
     const sent = await call('POST', '/api/bug-reports', { cookie: player, body: { text: 'Nie mogę włączyć powiadomień.', screen: '#/czat', details: state } });
     assert.equal(sent.status, 201, JSON.stringify(sent.data));
-    assert.equal((await reportForm(player, { text: 'Formularz ze stanem powiadomień.', screen: '#/oboz', details: 'x'.repeat(600) })).status, 201);
+    assert.equal((await reportForm(player, { text: 'Formularz ze stanem powiadomień.', screen: '#/oboz', details: 'x'.repeat(900) })).status, 201);
     assert.equal((await report(player, 'Zgłoszenie bez stanu powiadomień.')).status, 201);
     const bugs = (await call('GET', '/api/author', { cookie: author })).data.bugs;
     assert.deepEqual(
       bugs.map((bug) => bug.details),
-      [null, 'x'.repeat(500), state],
+      [null, 'x'.repeat(800), state],
     );
   });
 

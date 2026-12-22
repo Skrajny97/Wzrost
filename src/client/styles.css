@@ -2395,6 +2395,15 @@ a.segmented-option {
   flex: 1 1 0;
 }
 
+/* "Animacje": the three choices in a row of their own under the label. */
+.status-row--motion dt {
+  flex-basis: 100%;
+}
+
+.status-row--motion dd:not(.status-hint) {
+  flex: 1 1 100%;
+}
+
 .status-row--hinted .status-hint {
   flex-basis: 100%;
   font-family: inherit;
@@ -25462,6 +25471,54 @@ button.tcard-slot {
 .calm .aura-motes span {
   animation: none;
   opacity: 0.7;
+}
+
+/* The economical animations proposed (saving-offer.js): a note over the
+   bottom bar, above the round buttons there while it stands. */
+.saving-offer {
+  position: fixed;
+  z-index: 42;
+  right: var(--gutter);
+  bottom: calc(var(--nav-height) + 12px + env(safe-area-inset-bottom));
+  left: calc(var(--menu-width, 0px) + var(--gutter));
+  display: grid;
+  gap: 8px;
+  max-width: 408px;
+  margin-inline: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--system-line);
+  background: rgba(13, 17, 11, 0.97);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+:root[data-layout='desktop'] .saving-offer {
+  margin-inline: 0 auto;
+}
+
+.saving-offer p {
+  margin: 0;
+}
+
+.saving-offer-title {
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-weight: 600;
+}
+
+.saving-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* With the animations economical (motion.js): no falling snow, and on a
+   Drużyna's trip no sparks around the others. */
+.saving .snowfall,
+.saving .scene-member--other .aura-motes {
+  display: none;
 }
 
 /* A pet on the portrait (cosmetics.js petLayer): a box where the figure is
