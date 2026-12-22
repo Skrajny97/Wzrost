@@ -1,0 +1,23 @@
+{
+  "id": "gods-archer-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man archer in the garb of the wild huntress goddess of the old Slavs, tall adult hero with realistic proportions and a small head, lean and agile, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure and everything he holds well inside the image, empty space above the head and below the feet, a wide mantle of golden tawny lynx fur with dark spots over the shoulders and the back, tall spikes of bright yellow mullein flowers with a few green leaves growing from one shoulder and from the quiver, a golden circlet with two small slender golden antlers in his hair, a light golden brown leather jerkin with golden edges, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, fawn trousers, tall soft leather boots trimmed with lynx fur, holding a big longbow of pale living wood that blooms with small yellow flowers along its limbs, a quiver of golden-feathered arrows, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-steppe-male.png",
+      "usage": "the same body proportions, height, small head size, crisp shading and pixel art style as this character, not his red kaftan, cap, scale vest or bow"
+    },
+    {
+      "path": "src/client/art/portraits/archer-male.png",
+      "usage": "the same face and hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08024820232391358
+  },
+  "images": 4
+}
