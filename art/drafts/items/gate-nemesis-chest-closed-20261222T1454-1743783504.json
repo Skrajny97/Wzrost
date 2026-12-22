@@ -1,0 +1,19 @@
+{
+  "id": "gate-nemesis-chest-closed",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a great dark closed treasure chest seen straight from the front, wide, heavy and menacing, planks of charred black oak bound with three broad vertical bands of blackened iron with big nail heads, short iron spikes along the upper edge of its rounded lid, claw-shaped iron feet, a big black iron lock plate shaped as a horned beast's skull in the middle of its front, the lid shut tight, no light, no coins, the whole chest in the picture, the chest alone, no ground, no shadow, no background",
+  "style": "src/client/art/guild/guild-treasury.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/gate/chest-3x.png",
+      "usage": "the same view straight from the front and the same proportions, the chest itself bigger, darker and more menacing"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08031602576043871
+  },
+  "images": 4
+}

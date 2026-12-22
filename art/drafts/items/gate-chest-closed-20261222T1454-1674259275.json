@@ -1,0 +1,19 @@
+{
+  "id": "gate-chest-closed",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, an old closed treasure chest seen straight from the front, wide and low, dark weathered oak planks bound with two broad vertical bands of blue-grey iron and iron corners, a rounded plank lid shut tight, one big iron lock plate with a cross-shaped keyhole in the middle of its front, no light, no coins, the whole chest in the picture, the chest alone, no ground, no shadow, no background",
+  "style": "src/client/art/guild/guild-treasury.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/gate/chest-3x.png",
+      "usage": "the very chest to draw, in finer detail: the same shape, planks, two iron bands, lock plate and colours, but without the light under its lid"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08051906373765734
+  },
+  "images": 4
+}
