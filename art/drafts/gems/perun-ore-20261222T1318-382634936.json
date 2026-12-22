@@ -1,0 +1,14 @@
+{
+  "id": "perun-ore",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a jagged lump of storm ore, one chunk of deep violet stone split by a single bold zigzag lightning bolt of glowing yellow-white metal, a few tiny yellow sparks, the ore alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/minerals/star-ore.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023241203376346168
+  },
+  "images": 1
+}

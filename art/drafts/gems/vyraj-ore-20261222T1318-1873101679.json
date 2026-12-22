@@ -1,0 +1,14 @@
+{
+  "id": "vyraj-ore",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a smooth lump of spring ore, one chunk of pale ivory stone with glowing fresh green metal veins shaped like curling leaves and one small rose-gold nugget, warm sunny shine, the ore alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/minerals/star-ore.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02316952801428901
+  },
+  "images": 1
+}
