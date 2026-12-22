@@ -265,26 +265,42 @@ export function mutedText(until) {
 export const chatRole = (env, row) =>
   isAuthor(env, { login: row.login, google: row.google_sub !== null }) ? 'admin' : row.chat_moderator === 1 ? 'moderator' : null;
 
-// The message as it is kept: one line of visible signs, within the length,
-// without links, with the words of data/chat.json turned into stars, of
+// The text of an announcement on a guild's board with its lines and spaces
+// as written (a guild's leader, 22.12.2026: „żeby ogłoszenie gildii po
+// zatwierdzeniu […] utrzymywało format z odstępami i linijkami”): no spaces
+// at a line's end, at most eight together and two empty lines in a row.
+// The page's counter counts the same way (src/client/chat-length.js).
+const linesKept = (text) =>
+  text
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(CONTROL, ' ').replace(/\s/g, ' ').replace(/ {9,}/g, ' '.repeat(8)).trimEnd())
+    .join('\n')
+    .replace(/\n{4,}/g, '\n\n\n')
+    .trim();
+
+// The message as it is kept: one line of visible signs (an announcement on
+// a guild's board keeps its lines, `notice`), within the length, without
+// links, with the words of data/chat.json turned into stars, of
 // both lists (words, wordsEn) in every channel and language. The
 // admin's (`admin`), and a guild leader's or deputy's in the guild's
 // channels (`links`, #360), may hold links (ADMIN_LINK): a labelled one
 // counts as its label towards the length, the whole message stays within
 // linkMaxLength signs, and the addresses keep their letters, stars only in
 // the words around them and in the labels. Only the admin's may be longer
-// (adminMaxLength). Another member's link in a guild's channel (`guild`)
+// (adminMaxLength), and an announcement (noticeMaxLength). Another member's link in a guild's channel (`guild`)
 // hears who adds links there.
-export function cleanText(raw, { admin = false, links = admin, guild = false } = {}) {
+export function cleanText(raw, { admin = false, links = admin, guild = false, notice = false } = {}) {
   if (typeof raw !== 'string') throw new ApiError(400, 'empty', 'Napisz wiadomość.');
-  const text = unseen(raw.normalize('NFC')).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim().replace(FAQ_ADDRESS, 'FAQ #$1');
+  const seen = unseen(raw.normalize('NFC'));
+  const text = (notice ? linesKept(seen) : seen.replace(CONTROL, ' ').replace(/\s+/g, ' ').trim()).replace(FAQ_ADDRESS, 'FAQ #$1');
   if (!text) throw new ApiError(400, 'empty', 'Napisz wiadomość.');
   // The admin writes much longer (the author, 1.12.2026: „admin powinien
   // mieć nieograniczoną albo bardzo dużą liczbę znaków”; 500 for everyone
   // else since 14.11.2026). The page's counter by the line to write in
   // counts the same way (src/client/chat-length.js).
-  const { maxLength, adminMaxLength, linkMaxLength } = content().chat.rules;
-  const limit = admin ? adminMaxLength : maxLength;
+  const { maxLength, adminMaxLength, noticeMaxLength, linkMaxLength } = content().chat.rules;
+  const limit = admin ? adminMaxLength : notice ? noticeMaxLength : maxLength;
   const shown = links ? text.replace(ADMIN_LINK, (whole, label) => label ?? whole) : text;
   if ([...shown].length > limit || [...text].length > linkMaxLength) throw new ApiError(400, 'too_long', `Wiadomość może mieć najwyżej ${limit} znaków.`);
   const words = [...content().chat.words, ...(content().chat.wordsEn ?? [])];
@@ -771,7 +787,7 @@ export async function sendChat(context) {
   // gildii”), as the admin does everywhere.
   const guildHere = Boolean(group) && ofGuild(group);
   const leads = guildHere && leadsGuild(await guildOf(db, character.id));
-  const text = cleanText(body.text, { admin, links: admin || leads, guild: guildHere });
+  const text = cleanText(body.text, { admin, links: admin || leads, guild: guildHere, notice: guildHere && group.startsWith(`${NOTICE}:`) });
   if (other) await privateAllowed(db, userId, other);
   const offered = await offeredItems(db, channel, character.id, body.items);
   const items = offered && JSON.stringify(offered);

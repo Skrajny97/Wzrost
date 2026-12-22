@@ -423,7 +423,8 @@ export function materialsText(found, content) {
 // gives back half the parts it took, rounded down (the author: "Oddaje
 // połowę zużytych części"), of the rarity ordered, also when luck made it
 // rarer (the code review: a lucky item gave back rarer parts than it took),
-// and one more for each upgrade of the Kowadło above those it came with.
+// and one more for each upgrade of the Kowadło above those it came with, up
+// to three fifths of the parts it took.
 // Items made before the ordered rarity was kept give their own.
 /**
  * @param {Item} item
@@ -434,11 +435,21 @@ export function salvageYield(item, content) {
   const { salvageBase, salvageLevelStep } = content.balance.crafting;
   const upgrade = item.upgrade ?? 0;
   const partId = content.partsByRarity[item.crafted && content.partsByRarity[item.crafted.rarity] ? item.crafted.rarity : item.rarity].id;
-  const count = item.crafted
-    ? Math.floor(item.crafted.parts / 2) + Math.max(0, upgrade - item.crafted.upgrade)
-    : salvageBase + Math.floor(item.level / salvageLevelStep) + upgrade;
+  const count = item.crafted ? madeParts(item.crafted, upgrade) : salvageBase + Math.floor(item.level / salvageLevelStep) + upgrade;
   const jewel = jewelSalvage(item, count, content);
   return jewel ? { partId, count: jewel.parts, minerals: jewel.minerals } : { partId, count };
+}
+
+// How many parts a made item (`crafted`: the parts it took and the upgrade it
+// came with) gives back at an upgrade.
+/**
+ * @param {{ parts: number, upgrade: number }} crafted
+ * @param {number} upgrade
+ * @returns {number}
+ */
+function madeParts(crafted, upgrade) {
+  const half = Math.floor(crafted.parts / 2);
+  return Math.max(half, Math.min(half + Math.max(0, upgrade - crafted.upgrade), Math.floor((crafted.parts * 3) / 5)));
 }
 
 // Jewellery, a base the Szlifiernia sets (a ring, an amulet, a talisman),

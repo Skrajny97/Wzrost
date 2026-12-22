@@ -199,6 +199,26 @@ describe("the admin's longer messages and the page's counter of signs", () => {
     assert.deepEqual([maxLength, adminMaxLength, linkMaxLength], [500, 5000, 6000]);
   });
 
+  test("an announcement on a guild's board: up to 5000 signs, with its lines and spaces; elsewhere one line", () => {
+    const { noticeMaxLength } = content.chat.rules;
+    assert.equal(noticeMaxLength, 5000);
+    const written = '  Zasady gildii:  \r\n\r\n1. Gramy razem.\n   - co dzień Brama\n\n\n\n\n2. Pomagamy\tsobie.\n';
+    const kept = 'Zasady gildii:\n\n1. Gramy razem.\n   - co dzień Brama\n\n\n2. Pomagamy sobie.';
+    assert.equal(cleanText(written, { notice: true }), kept);
+    assert.equal(chatLength(written, true, true), [...kept].length);
+    assert.equal(cleanText(written), 'Zasady gildii: 1. Gramy razem. - co dzień Brama 2. Pomagamy sobie.');
+    // No wall of empty space; the words that turn into stars and the links
+    // as in the chat.
+    assert.equal(cleanText(`a${' '.repeat(40)}b\n${'\n'.repeat(40)}c`, { notice: true }), `a${' '.repeat(8)}b\n\n\nc`);
+    assert.equal(cleanText('Ty\nku\u200drwa', { notice: true }), 'Ty\n*****');
+    assert.throws(() => cleanText('Zapisy:\nhttps://example.com', { notice: true, guild: true }), { code: 'link' });
+    const line = 'Zasada, której trzymamy się wszyscy.\n';
+    const long = line.repeat(200).slice(0, noticeMaxLength - 1).padEnd(noticeMaxLength, 'x');
+    assert.equal(chatLength(long, true, true), noticeMaxLength);
+    assert.equal(cleanText(long, { notice: true, links: true }), long);
+    assert.throws(() => cleanText(`${long}y`, { notice: true, links: true }), { code: 'too_long' });
+  });
+
   test('the counter counts as the server does: code points, spaces and new lines folded, invisible signs out, links as their labels', () => {
     assert.equal(chatLength('  Cześć\nwszystkim!  '), 'Cześć wszystkim!'.length);
     assert.equal(chatLength('😀😀 ok'), 5);

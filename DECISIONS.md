@@ -3668,6 +3668,15 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## „Łupy” przed eksploracją i ogłoszenie Gildii do 5000 znaków (0.8.48, 22.12.2026)
+
+Autor (ze zrzutem pustego okienka): „Pole Łupów jest wadliwe i się nie wyświetla”, a do prośby gracza o dłuższe ogłoszenia: „limit znaków daj 5000”.
+
+1. **Prognoza bierze mikstury.** „Co przyniesie wyprawa” liczy próbne wyprawy z miksturami leczenia i many wybranymi w „Opcjach”, tak jak zagrożenie (`heal`, `below`, `kind`, `mana`, `manaKind` w `GET /api/hunts/yield`). Wcześniej szły bez nich, więc przy wyprawie, którą udaje się skończyć tylko z miksturami, żadna próba nie dochodziła do końca i okienko zostawało puste przy zagrożeniu 2%.
+2. **Okienko zawsze coś mówi:** że gra liczy, że tak długa wyprawa rzadko się tu udaje, albo że nie udało się policzyć, z przyciskiem „Spróbuj ponownie”.
+3. **Ogłoszenie na tablicy Gildii** ma do 5000 widocznych znaków (`rules.noticeMaxLength` w `data/chat.json`) i zachowuje linijki oraz odstępy: najwyżej 2 puste linijki i 8 odstępów z rzędu. Czat zostaje przy 500 znakach w jednej linijce.
+4. **Długie ogłoszenie** (ponad 600 znaków albo 12 linijek) pokazuje początek i „Pokaż całość”.
+
 ## Eksploracja na jednym ekranie (3096–3098, 0.8.46, 22.12.2026)
 
 Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, ale powinny być skondensowane jakimiś kafelkami/przyciskami i rozwijane dopiero po kliknięciu, bo tak jak teraz jest to wszystko się mieni w oczach” (22.12.2026). Z dwóch wariantów autor wybrał A dla miejsca (3096) i A dla wyprawy w toku (3097), a listę krain, krainę i raport przyjął w całości (3098). Wariant B (wszystko w obrazie, mapa walk zamiast idących) nie wszedł i nie ma go w kodzie.

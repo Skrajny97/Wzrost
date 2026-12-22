@@ -6,7 +6,8 @@
 // ones are out, each control sign (a new line) and each run of spaces is one
 // space, and the ends are trimmed. In the admin's message (`admin`) a link
 // with a label counts as its label, as the chat shows it, and a bare address
-// as itself (links.js).
+// as itself (links.js). An announcement on a guild's board (`notice`) keeps
+// its lines and spaces (the server's linesKept).
 
 import { LINKED } from './links.js';
 
@@ -27,11 +28,18 @@ const INVISIBLE = (() => {
 const unseen = (text) => text.replace(INVISIBLE, (whole, joined) => (typeof joined === 'string' ? joined : ''));
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
 
-export function chatLength(raw, admin = false) {
-  const text = unseen(String(raw ?? '').normalize('NFC'))
-    .replace(CONTROL, ' ')
-    .replace(/\s+/g, ' ')
+const linesKept = (text) =>
+  text
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(CONTROL, ' ').replace(/\s/g, ' ').replace(/ {9,}/g, ' '.repeat(8)).trimEnd())
+    .join('\n')
+    .replace(/\n{4,}/g, '\n\n\n')
     .trim();
+
+export function chatLength(raw, admin = false, notice = false) {
+  const seen = unseen(String(raw ?? '').normalize('NFC'));
+  const text = notice ? linesKept(seen) : seen.replace(CONTROL, ' ').replace(/\s+/g, ' ').trim();
   const shown = admin ? text.replace(LINKED, (whole, label) => label ?? whole) : text;
   return [...shown].length;
 }

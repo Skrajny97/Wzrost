@@ -763,6 +763,8 @@ export function publicContent() {
       // cleanText), and its window "Dodaj link".
       adminMaxLength: game.chat.rules.adminMaxLength,
       linkMaxLength: game.chat.rules.linkMaxLength,
+      // An announcement's on a guild's board (screens/guild.js).
+      noticeMaxLength: game.chat.rules.noticeMaxLength,
       link: game.chat.texts.link,
       itemsMax: game.chat.rules.items,
       stacksMax: game.chat.rules.stacks,

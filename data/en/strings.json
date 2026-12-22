@@ -4548,7 +4548,7 @@
   "zagrożenie {level}": "threat: {level}",
   "Znak dnia": "Sign of the day",
   "Zagrożenie pod nazwą miejsca jest dla wyprawy na {time}.": "The threat under a place's name is for a {time} exploration.",
-  "Stwory": "Creatures",
+  "Stwory": "Beasts",
   "O krainie": "The land",
   "porażka {chance}": "defeat {chance}",
   "wybrane: {count}": "chosen: {count}",
@@ -4564,5 +4564,9 @@
   "Polowania z raportem od razu": "Hunts with the report at once",
   "Bezpieczniej: {place}": "Safer: {place}",
   "Za łatwe miejsce: mało doświadczenia": "Too easy a place: little experience",
-  "Złota kropka: żyje tam stwór z Twojego zadania albo listu gończego.": "A gold dot: a creature from your quest or wanted poster lives there."
+  "Złota kropka: żyje tam stwór z Twojego zadania albo listu gończego.": "A gold dot: a creature from your quest or wanted poster lives there.",
+  "Tak długa wyprawa rzadko kończy się tu powodzeniem. Wybierz krótszą albo zabierz mikstury leczenia.": "So long an exploration seldom ends well here. Choose a shorter one or take healing potions.",
+  "Liczę, co przyniesie wyprawa…": "Counting what the exploration will bring…",
+  "Nie udało się policzyć łupów.": "The loot could not be counted.",
+  "Pokaż całość": "Show all"
 }

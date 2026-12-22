@@ -327,13 +327,16 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     box.dataset.guild = String(guildId);
     let messages = null;
     let failure = null;
-    // The most signs of an announcement, as of a message of the chat: the
-    // admin's more; counted as the server counts them (../chat-length.js).
+    // The most signs of an announcement, more than of a message of the chat
+    // (the author, 22.12.2026: „limit znaków daj 5000”), with its lines;
+    // counted as the server counts them (../chat-length.js).
     // Those who write here, the leader and deputies, write links too (#360),
     // their addresses beyond the length shown.
-    const admin = Boolean(state.user?.author);
     const chat = state.content.chat ?? {};
-    const most = (admin ? chat.adminMaxLength : chat.maxLength) ?? 500;
+    const most = chat.noticeMaxLength ?? 500;
+    // A long one shows its beginning, the rest at a tap; kept open while the
+    // board is on the page.
+    const unfolded = new Set();
     const field = h('textarea', {
       class: 'bug-text guild-notice-field',
       maxlength: String(chat.linkMaxLength ?? most),
@@ -343,7 +346,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     });
     const count = h('p', { class: 'muted guild-notice-count', text: `0 / ${most}` });
     field.addEventListener('input', () => {
-      count.textContent = `${chatLength(field.value, true)} / ${most}`;
+      count.textContent = `${chatLength(field.value, true, true)} / ${most}`;
     });
     const when = (at) => {
       const time = new Date(at);
@@ -353,16 +356,36 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       const member = view.guild?.members.find((one) => one.id === message.characterId);
       return member?.role === 'leader' ? t('Lider') : member?.role === 'deputy' ? t('Zastępca') : null;
     };
+    const textOf = (message) => {
+      const long = message.text.length > 600 || message.text.split('\n').length > 12;
+      // Its links as their labels, opening the address in a new tab, as in
+      // the chat (#360; links.js).
+      const linked = (message.links === true || message.role === 'admin') && /https?:\/\//i.test(message.text);
+      const shown = h('p', { class: 'guild-notice-text' }, linked ? linkedText(message.text) : message.text);
+      if (!long) return shown;
+      const more = h('button', {
+        type: 'button',
+        class: 'guild-notice-more',
+        onClick: () => {
+          if (!unfolded.delete(message.id)) unfolded.add(message.id);
+          fold();
+        },
+      });
+      const fold = () => {
+        const open = unfolded.has(message.id);
+        shown.classList.toggle('guild-notice-text--short', !open);
+        more.setAttribute('aria-expanded', String(open));
+        more.textContent = open ? t('Zwiń') : t('Pokaż całość');
+      };
+      fold();
+      return [shown, more];
+    };
     const notice = (message, old) =>
       h(
         'article',
         { class: `guild-notice${old ? ' guild-notice--old' : ''}` },
         h('p', { class: 'guild-notice-head' }, h('span', { class: 'chat-name', text: message.name }), roleOf(message) && h('span', { class: 'party-leader', text: roleOf(message) }), h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: when(message.createdAt) })),
-        // Its links as their labels, opening the address in a new tab, as
-        // in the chat (#360; links.js).
-        (message.links === true || message.role === 'admin') && /https?:\/\//i.test(message.text)
-          ? h('p', { class: 'guild-notice-text' }, linkedText(message.text))
-          : h('p', { class: 'guild-notice-text', text: message.text }),
+        textOf(message),
         !message.own &&
           h('button', {
             type: 'button',

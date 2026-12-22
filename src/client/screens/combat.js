@@ -2018,7 +2018,8 @@ export function mountCombat(container, { params, navigate }) {
     // „Co przyniesie wyprawa” (1578, 8.12.2026; ../hunt-yield.js): under
     // the threat, what the length chosen brings on average with the choices
     // that change the rewards (the elite and the champion, the Trudna or the
-    // Piekielna, the meal); not on the narrator's first exploration.
+    // Piekielna, the meal, the potions that carry it to its end); not on the
+    // narrator's first exploration.
     // What the condensed screen's squares say (compactPlace below), kept
     // right by every change.
     let compact = null;
@@ -2033,7 +2034,7 @@ export function mountCombat(container, { params, navigate }) {
         });
     const yieldQuery = () => {
       const dish = meal?.chosen();
-      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}`;
+      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${healingQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}`;
     };
     showThreat = () => {
       const known = options[area.id];

@@ -2656,6 +2656,14 @@
     "0.8.46": {
       "title": "Version 0.8.46",
       "body": "- Explorations now fit on one screen: the place, an exploration under way, a land and the report. The squares under the picture open the rest, such as Options, Loot or the Bestiary.\n- From level 201 on, the land moves behind your walking characters. Until now there was only black.\n- Once the narrator introduces the Quick Hunt, he takes you straight to where you find it.\n- Expedition Gate: the boss's bar shows its HP in numbers, and after an attack you see the blow and the bar drop. “Attacks” shows how much damage each person dealt.\n- Before you put on an item that is not bound to your account, the game asks if you are sure."
+    },
+    "0.8.47": {
+      "title": "Version 0.8.47",
+      "body": "- An item made in the Workshop gives back at most 60% of the parts it took when taken apart, also after upgrades."
+    },
+    "0.8.48": {
+      "title": "Version 0.8.48",
+      "body": "- “Loot” before an exploration is fixed: its window could stand empty when you took potions. The forecast now counts them as the threat does.\n- A Guild announcement can have up to 5000 characters and keeps its lines and spaces. A long one opens with “Show all”.\n- On narrow phones the names of the squares before an exploration fit their frames."
     }
   }
 }

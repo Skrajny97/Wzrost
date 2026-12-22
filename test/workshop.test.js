@@ -801,10 +801,16 @@ describe('the Warsztat, step 2, in the engine', () => {
     assert.ok(share > 0.52 && share < 0.67, String(share));
   });
 
-  test('a made item taken apart gives back half its parts, and the Kowadło\'s upgrades above those it came with', () => {
+  test('a made item taken apart gives back half its parts, and the Kowadło\'s upgrades above those it came with, up to three fifths', () => {
     const made = { base: 'sword', rarity: 'rare', level: 25, upgrade: 2, crafted: { parts: 8, upgrade: 2 } };
     assert.deepEqual(salvageYield(made, content), { partId: 'straps', count: 4 });
-    assert.equal(salvageYield({ ...made, upgrade: 5 }, content).count, 7);
+    assert.equal(salvageYield({ ...made, crafted: { parts: 20, upgrade: 2 }, upgrade: 3 }, content).count, 11);
+    // Never more than three fifths of the parts it took.
+    assert.equal(salvageYield({ ...made, crafted: { parts: 20, upgrade: 2 }, upgrade: 7 }, content).count, 12);
+    assert.equal(salvageYield({ ...made, upgrade: 5 }, content).count, 4);
+    for (let parts = 1; parts <= 60; parts += 1) {
+      for (let upgrade = 0; upgrade <= 10; upgrade += 1) assert.ok(salvageYield({ ...made, upgrade, crafted: { parts, upgrade: 0 } }, content).count <= (parts * 3) / 5, `${parts} +${upgrade}`);
+    }
     assert.equal(salvageYield({ ...made, upgrade: 1 }, content).count, 4);
     assert.equal(salvageYield({ ...made, crafted: { parts: 9, upgrade: 2 } }, content).count, 4);
     // Loot is taken apart as before: 2 + 25 / 10 + 2.

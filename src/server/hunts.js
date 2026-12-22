@@ -476,9 +476,12 @@ export async function huntNewsView(context) {
 // trofeów's bonuses and the cards, the rumor and the Bractwo's perks) and
 // the choices asked: ?avoid=1 or ?seek=1 (the elite and the champion),
 // ?hard=1 or ?hell=1, ?meal=… with ?portions=… (a dish eaten as it sets
-// out, else the meal at work). Each sample sets out with full HP and no
-// potions: the threat (huntOptions) tells the risk, this the reward of an
-// exploration that goes as planned. The seeds come from the place and the
+// out, else the meal at work), and the healing and mana potions taken
+// along, asked as for the threat (healingFor): without them an exploration
+// that goes well only with potions had no sample that ended as planned, and
+// nothing to show under a low threat (the author, 22.12.2026). Each sample
+// sets out with full HP: the threat (huntOptions) tells the risk, this the
+// reward of an exploration that goes as planned. The seeds come from the place and the
 // length, so the same character gets the same answer. Alone with its
 // companions: not a Drużyna's trip, nor the Przymierze's echoes, who take
 // no XP (0.5.72). `yield` is null where no sample ended as planned.
@@ -496,6 +499,7 @@ export async function huntYieldView(context) {
   const avoidRare = params.get('avoid') === '1';
   const seekRare = !avoidRare && params.get('seek') === '1';
   const hard = !challengeAt(character.level, content()) ? false : params.get('hell') === '1' ? 'hell' : params.get('hard') === '1';
+  const healing = healingFor(player, params);
   const stored = JSON.parse(row.settlement ?? '{}');
   const seat = player.guildHunt ?? null;
   // The Talia Systemu's bonus of the cards won (884 A), as huntClaim counts
@@ -526,6 +530,7 @@ export async function huntYieldView(context) {
       hard,
       week: weekFor(row, now),
       meal: yieldMeal(player, params.get('meal'), Number(params.get('portions') ?? 1), minutes),
+      ...(healing && { potions: healing.potions, healBelow: healing.below }),
       cards: ownCards !== null && { maxed: [], owned: [], ...cardExplorationBonus(ownCards, content()) },
     },
     {

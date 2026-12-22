@@ -11077,6 +11077,25 @@ a.camp-level-button {
   overflow-wrap: anywhere;
 }
 
+/* A long one's beginning. */
+.guild-notice-text--short {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 12;
+}
+
+.guild-notice-more {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--system);
+  font: inherit;
+  cursor: pointer;
+}
+
 .guild-notice-report {
   align-self: flex-end;
   min-height: 32px;
@@ -11105,6 +11124,8 @@ a.camp-level-button {
 
 .guild-notice-form .guild-notice-field {
   min-height: 84px;
+  max-height: 50vh;
+  field-sizing: content;
 }
 
 .guild-notice-count {
@@ -46418,6 +46439,20 @@ button.siege-tag {
 
   .ex-square:not(:only-child) > .ex-square-name--short {
     display: inline;
+  }
+
+  /* Five in a row: the longest name ("Drużyna") inside its frame at 320. */
+  .ex-squares.ex-squares--five {
+    gap: 3px;
+  }
+
+  .ex-squares--five .ex-square-name {
+    font-size: 12px;
+    letter-spacing: -0.2px;
+  }
+
+  .ex-square[data-square='sign'] .ex-square-value {
+    font-size: 10px;
   }
 }
 
