@@ -1,0 +1,23 @@
+{
+  "id": "gods-shadow-male-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man rogue in the cloak of the goddess of winter and death of the old Slavs, tall adult hero with realistic proportions and a small head, lean, silent and dangerous, standing in the middle of the image, small full body figure from the top of the head to the feet, the whole figure and everything he holds well inside the image, about eight empty pixels on every side, a deep pointed hood woven of pale yellow straw pulled over the head, its edge white with hoarfrost, messy black hair just showing under it, a smooth mask of white birch bark with a few dark marks and a thin frost pattern covering the nose, the mouth, the cheeks and the chin, above the mask two clear calm pale ice blue eyes on one even line, sharply drawn with dark lashes, in the shadow of the hood, a huge ragged cape woven of long bundles of pale yellow straw covering the shoulders and hanging to the calves, its ends white with hoarfrost, long red ribbons tied into the straw, fitted black clothes and black leather bracers, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, black boots, holding two long curved dark iron sickles with frosted white edges, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/gods-shadow-male-draft.png",
+      "usage": "the same straw cape with frosted ends, black clothes, red embroidered hem, sickles, size and pixel art style as this character, not his bare face, his hair or the wreath of thorns"
+    },
+    {
+      "path": "src/client/art/portraits/skin-winter-shadow-male.png",
+      "usage": "how a covered face is drawn: two clear sharp eyes on one line above a mask that hides the nose and the mouth, and the same body proportions, not his red scarf, fur or daggers"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803152645164066
+  },
+  "images": 4
+}
