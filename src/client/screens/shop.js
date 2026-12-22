@@ -39,7 +39,7 @@ import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { inShop, limitedGood, limitedItems, limitedLabel, limitedNews, limitedSeen, loweredItems, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
+import { buyAt, goodsSeen, inShop, limitedItems, limitedLabel, limitedNews, loweredItems, loweredNews, saleOf, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
 import { motionOn } from '../motion.js';
 import { ownPets, petPicker } from '../pet-picker.js';
 import { inIosApp, offersStore } from '../native-app.js';
@@ -76,8 +76,9 @@ const SIDES = [
   { id: 'paid', name: 'Płatne', none: 'brak dla tej klasy', lock: false },
 ];
 
-// An item's price: the winter set has one only in its days' sale.
-const priceOf = (item) => limitedGood(item.id)?.price ?? item.price;
+// An item's price: the winter set has one only in its days' sale, a standing
+// one is cheaper on some days.
+const priceOf = (item) => saleOf(item.id)?.price ?? item.price;
 
 // Whether this account can buy Punkty Systemu here, asked once a page load:
 // null until the server answers, then 'open', 'none', or, where Google
@@ -178,7 +179,7 @@ export function mountShop(container, { params }) {
     if (!tabs.includes(tab)) [tab] = tabs;
     // The tabs over the others hold goods of every kind.
     const all = tab === LIMITED ? limited : tab === LOWERED ? lowered : null;
-    if (tab === LIMITED) limitedSeen(limited);
+    if (all) goodsSeen(all);
     const pets = tab.kind === 'pet' && ownPets(character).length > 0;
     const sold = all ?? items.filter((item) => item.kind === tab.kind && inShop(item, character) && !(pets && character.cosmetics.owned.includes(item.id)));
     if (pets) {
@@ -259,9 +260,23 @@ export function mountShop(container, { params }) {
     );
   }
 
-  // „Przecenione” beside it, or across the top alone.
-  const loweredButton = () =>
-    h('button', { type: 'button', class: 'segmented-option', 'aria-pressed': tab === LOWERED, onClick: () => openTab(LOWERED) }, icon('tag', { size: 16 }), h('span', { text: t(LOWERED.name) }));
+  // „Przecenione” beside it, or across the top alone, with a dot while a
+  // Friday's goods are new to the player.
+  function loweredButton() {
+    const fresh = loweredNews();
+    return h(
+      'button',
+      {
+        type: 'button',
+        class: `segmented-option${fresh ? ' shop-limited--ready' : ''}`,
+        'aria-pressed': tab === LOWERED,
+        'aria-label': fresh ? t('Przecenione, nowe obniżki') : null,
+        onClick: () => openTab(LOWERED),
+      },
+      icon('tag', { size: 16 }),
+      h('span', { text: t(LOWERED.name) }),
+    );
+  }
 
   // „Darmowe” or „Płatne” in the tabs' look: a tap shows its list, the other
   // one's in its place; one with nothing for the character stays off, with
@@ -379,8 +394,8 @@ export function mountShop(container, { params }) {
         h('h2', { class: 'shop-item-name' }, item.name, worn && [' ', h('span', { class: 'chip chip--success', text: t('W użyciu') })]),
         limitedLabel(item, owned),
         h('p', { class: 'muted', text: item.description }),
-        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), priceWas(limitedGood(item.id)), priceNow(limitedGood(item.id)) ?? systemPoints(priceOf(item)), priceCut(limitedGood(item.id))),
-        !owned && priceLowest(limitedGood(item.id)),
+        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), priceWas(saleOf(item.id)), priceNow(saleOf(item.id)) ?? systemPoints(priceOf(item)), priceCut(saleOf(item.id))),
+        !owned && priceLowest(saleOf(item.id)),
         action(item, character, { owned, worn }),
       ),
     );
@@ -491,14 +506,15 @@ export function mountShop(container, { params }) {
   }
 
   async function buy(button, item) {
+    const price = priceOf(item);
     const sure = await confirmAction({
       title: t('Kupić przedmiot?'),
-      text: t('{name} za {price}. Przedmiot zostanie przy tej postaci na stałe.', { name: item.name, price: systemPoints(priceOf(item)) }),
+      text: t('{name} za {price}. Przedmiot zostanie przy tej postaci na stałe.', { name: item.name, price: systemPoints(price) }),
       confirmLabel: t('Kup'),
     });
     if (!sure) return;
     await withButton(button, async () => {
-      await call('POST', '/api/cosmetics/buy', { id: item.id });
+      await buyAt(item.id, price);
       if (item.kind === 'pet') {
         // Its card is gone from under the thumb: its tile waits at the top.
         toast(t('Kupiono: {name}. Wybierz, czy idzie na wyprawę.', { name: item.name }));

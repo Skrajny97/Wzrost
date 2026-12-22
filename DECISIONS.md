@@ -3653,7 +3653,21 @@ Autor: „Trzeba też zrobić jakieś rabaty.”, „myślę o przecenieniu tych
 5. **Przy cenie** jest cena przekreślona, procent i najniższa cena z 30 dni przed obniżką, jak każe ustawa o informowaniu o cenach (art. 4 ust. 2).
 6. **Dane, nie kod:** `discounts` w `data/cosmetics.json` ma procent, pierwszy i ostatni dzień i listę rzeczy (`src/engine/discounts.js`). Dwie obniżki się nie dodają, liczy się większa.
 7. **Brakujący szczegół:** kto kupił coś przed obniżką, nie dostaje różnicy. Autor o tym nie pisał.
-8. **Następny krok, jeszcze nie w grze: piątki.** „w piątki robić rabaty ogólne na rzeczy w sklepie systemu, które najrzadziej schodzą - 5 takich itemów, każdy z innej kategorii. Rabat też 20%”.
+8. **Piątki** są osobno: zob. „Sklep Systemu: piątkowe obniżki”.
+
+## Sklep Systemu: piątkowe obniżki (22.12.2026)
+
+Autor: „w piątki robić rabaty ogólne na rzeczy w sklepie systemu, które najrzadziej schodzą - 5 takich itemów, każdy z innej kategorii. Rabat też 20%”.
+
+1. **Co piątek, przez cały dzień czasu polskiego,** pięć rzeczy ze stałej oferty jest o 20% tańszych, każda innego rodzaju (ramka, tło, aura, ślady, wygląd wierzchowca, chowaniec, skórka, wygląd Obozu). Pierwszy raz 25.12.2026. Bez rzeczy limitowanych, sezonowych i z wydarzeń oraz bez Rozszerzeń.
+2. **„Najrzadziej schodzą”.** Gra nie prowadzi spisu zakupów, więc liczy, ile postaci ma daną rzecz (`characters.cosmetics`). W każdym rodzaju wybiera tę, którą ma najmniejsza część postaci, a z tych pięć najrzadszych. Skórkę liczy tylko wśród postaci jej klasy. Rzecz z kodu albo podarowana przez autora liczy się jak kupiona.
+3. **Raz na tydzień, nie przy każdym wejściu.** Wybór robi zegar serwera w ostatnie dwie godziny czwartku i zapisuje go w bazie (`friday_sales`), więc jest ten sam dla wszystkich przez cały dzień. Gdyby w czwartek się nie udało, robi to pierwsza minuta piątku.
+4. **Odpoczynek.** Ta sama rzecz wraca najwcześniej po ośmiu tygodniach, a nowa (`since` w `data/cosmetics.json`) nie jest przeceniana przez pierwsze 30 dni. Dzięki temu najniższa cena z 30 dni zawsze jest pełną ceną. Rzecz bez `since` jest w sklepie od dawna. Gdy w jakimś rodzaju nic nie zostaje, wchodzi inny rodzaj.
+5. **W sklepie:** zakładka „Przecenione” i zakładka danej rzeczy, z napisem „Tylko dziś”, ceną przekreśloną, −20% i najniższą ceną z 30 dni. Kropka na stoisku i na zakładce, dopóki gracz tam nie zajrzy.
+6. **Cenę ustala serwer.** Strona wysyła cenę, na którą zgodził się gracz. Gdy obniżka skończyła się o północy, serwer nic nie sprzedaje i mówi, ile rzecz kosztuje teraz.
+7. **Liczby w danych:** `fridays` w `data/cosmetics.json` (procent, ile rzeczy, po ilu dniach rzecz wraca, ile dni nowa rzecz czeka). `discounts` może teraz obniżać także rzeczy ze stałej oferty, a sprawdzanie danych to przepuszcza.
+8. **Dlaczego osiem tygodni** (brakujący szczegół): przy pięciu te same 25 rzeczy wracałyby co piąty piątek, a 19 z 44 nie trafiłoby na obniżkę nigdy. Przy ośmiu dostają ją prawie wszystkie, dalej po pięć w tygodniu. To jedna liczba (`againDays`).
+9. **Testy:** `test/friday-sale.test.js` (wybór, cały rok piątków, północ czasu polskiego, zakup) i `test/limited-goods-page.test.js` (strona).
 
 ## Zaklinaczka: „Warto zakląć” według tego, co statystyka naprawdę daje (zgłoszenie gracza, 22.12.2026)
 

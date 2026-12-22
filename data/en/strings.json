@@ -5022,5 +5022,10 @@
   "masz {have}, potrzeba {need}": "you have {have}, you need {need}",
   "w Skrzyni Konta: {count}": "in the Account Chest: {count}",
   "po {count} na sztukę": "{count} each",
-  "Na jedną sztukę": "For one piece"
+  "Na jedną sztukę": "For one piece",
+  "Tylko dziś": "Today only",
+  "Taniej do {date}": "Cheaper until {date}",
+  "Przecenione, nowe obniżki": "Reduced, new discounts",
+  "Sklep Systemu, nowe obniżki": "System Shop, new discounts",
+  "Obniżka już się skończyła. Teraz ten przedmiot kosztuje {price} PS.": "The discount is over. This item now costs {price} System Points."
 }

@@ -11,6 +11,18 @@
     "$comment": {
       "type": "string"
     },
+    "fridays": {
+      "description": "Piątkowe obniżki (src/engine/friday-sale.js): co piątek, cały dzień czasu polskiego, goods przedmiotów ze stałej oferty o percent % taniej, każdy innego rodzaju, najrzadziej kupowane. againDays: po ilu dniach ta sama rzecz może wrócić; newDays: tyle pierwszych dni w sklepie (od since przedmiotu) rzecz nie jest przeceniana. Obu co najmniej tyle, żeby najniższa cena z 30 dni była pełną ceną.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["percent", "goods", "againDays", "newDays"],
+      "properties": {
+        "percent": { "type": "integer", "minimum": 1, "maximum": 90 },
+        "goods": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "againDays": { "type": "integer", "minimum": 31 },
+        "newDays": { "type": "integer", "minimum": 30 }
+      }
+    },
     "discounts": {
       "description": "Obniżki (src/engine/discounts.js): o ile procent, pierwszy i ostatni dzień czasu polskiego (oba całe) i id przecenionych przedmiotów.",
       "type": "array",
@@ -324,7 +336,7 @@
             ]
           },
           "since": {
-            "description": "Dzień, od którego przedmiot jest w sklepie, czasu polskiego. Niczego nie ogranicza: mówi tylko, od kiedy gracze mogą go kupić, żeby nowość nie liczyła się jako rzecz, której nikt nie kupuje. Bez niego przedmiot jest w sklepie od dawna.",
+            "description": "Dzień (czasu polskiego), od którego przedmiot jest w stałej ofercie. Przez pierwsze dni (fridays.newDays) nie trafia do piątkowych obniżek. Bez tego pola przedmiot jest w sklepie od dawna.",
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },

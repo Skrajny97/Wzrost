@@ -19,6 +19,7 @@ import { characterView, loadPlayer, lookOfRow, requirePlayer } from './character
 import { content } from './content.js';
 import { settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { loweredGood } from './friday-sale.js';
 import { limitedGood } from './limited-goods.js';
 import { winterQuestsKey } from './winter.js';
 
@@ -77,8 +78,11 @@ async function save(context, session, row, next, spent = 0) {
   return loadPlayer(db, session.userId);
 }
 
-// POST /api/cosmetics/buy { id }: the cosmetic for its Punkty Systemu, once;
-// a mount's look only for a character with a mount from the Stajnia.
+// POST /api/cosmetics/buy { id, price }: the cosmetic for its Punkty Systemu,
+// once; a mount's look only for a character with a mount from the Stajnia.
+// The price is the server's at this moment. `price` is the one the player
+// agreed to on the page: where it has gone up since (a Friday's discount is
+// over at midnight), nothing is bought and the answer tells the new one.
 export async function buyCosmetic(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -88,12 +92,14 @@ export async function buyCosmetic(context) {
   // A season's cosmetic only in its season: the winter one in December, as the winter camp.
   const season = winterQuestsKey(context.now) ? 'winter' : null;
   // The winter set and an item with days of its own only while on sale, at
-  // that sale's price.
-  const sale = limitedGood(body.id, context.now);
+  // that sale's price; a standing one cheaper today at its lowered price.
+  const sale = limitedGood(body.id, context.now) ?? loweredGood(body.id, context.now);
   const block = cosmeticBlock(body.id, stored, { systemPoints: row.system_points, mount, classId: row.class_id, season, sale }, content());
-  if (block) throw refuse(block);
   const item = content().cosmeticsById[body.id];
-  const price = sale?.price ?? item.price;
+  const price = sale?.price ?? item?.price;
+  const dearer = Number.isInteger(body.price) && price > body.price;
+  if (block && !(dearer && block.code === 'not_enough_points')) throw refuse(block);
+  if (dearer) throw new ApiError(409, 'dearer', `Obniżka już się skończyła. Teraz ten przedmiot kosztuje ${price} PS.`);
   const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, price);
   return json({ bought: { id: item.id, name: item.name, price }, character: characterView(after, context.now) });
 }

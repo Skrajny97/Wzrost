@@ -2788,18 +2788,19 @@ function checkCosmetics(data) {
   const FRAME = { width: 120, height: 160 };
   const where = (id) => `cosmetics.json: ${id}`;
   uniqueIds(errors, 'cosmetics', data.cosmetics.items);
-  // The discounts (discounts.js): real days in their order, and goods of the
-  // shop that leave it with some day, which alone it lowers so far.
+  // The discounts (discounts.js): real days in their order, and goods the
+  // shop sells: with a price of their own or in the calendar's sale. Since
+  // the Fridays (friday-sale.js) the standing goods can be lowered too.
   uniqueIds(errors, 'cosmetics', data.cosmetics.discounts ?? []);
   const byId = new Map(data.cosmetics.items.map((item) => [item.id, item]));
+  const real = (day) => new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) === day;
   for (const { id, from, until, goods } of data.cosmetics.discounts ?? []) {
-    const real = (day) => new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) === day;
     if (!real(from) || !real(until)) errors.push(`${where(id)}: nie ma takiego dnia`);
     else if (from > until) errors.push(`${where(id)}: from po until`);
     for (const good of goods) {
       const item = byId.get(good);
       if (!item) errors.push(`${where(id)}: nie ma przedmiotu ${good}`);
-      else if (!item.sale && !item.season && !Object.hasOwn(data.winter.calendar.sale.prices, good)) errors.push(`${where(id)}: ${good} jest w stałej sprzedaży, a obniżki liczą się na razie tylko w Limitowanych`);
+      else if (!item.price && !Object.hasOwn(data.winter.calendar.sale.prices, good)) errors.push(`${where(id)}: ${good} nie ma ceny, więc nie ma czego obniżyć`);
     }
   }
   const inside = ([x, y]) => x < FRAME.width && y < FRAME.height;
@@ -2810,9 +2811,9 @@ function checkCosmetics(data) {
       errors.push(`${where(item.id)}: brak obrazka src/client/art/cosmetics/${item.art}.png`);
     }
     // Days of its own on sale (limited-goods.js): real days, in their order.
+    if (item.since && !real(item.since)) errors.push(`${where(item.id)}: since: nie ma takiego dnia`);
     if (item.sale) {
       const { from = item.sale.until, until } = item.sale;
-      const real = (day) => new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) === day;
       if (!real(from) || !real(until)) errors.push(`${where(item.id)}: sale: nie ma takiego dnia`);
       else if (from > until) errors.push(`${where(item.id)}: sale: from po until`);
       if (item.event || item.season) errors.push(`${where(item.id)}: sale nie idzie razem z event ani season, które mają swoje dni`);
