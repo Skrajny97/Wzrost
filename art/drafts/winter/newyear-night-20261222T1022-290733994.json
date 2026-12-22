@@ -1,0 +1,14 @@
+{
+  "id": "newyear-night",
+  "tool": "pixellab generate-image-v2",
+  "description": "New Year's Eve night over a small Slavic forest village in deep winter, seen from a hill: in the lower third of the picture wooden cottages with thick snow on thatched roofs and warm golden windows, a wooden palisade with a gate, a wooden watchtower, a bonfire in the snowy square with small dark figures of people around it, snowy fir trees at both sides; above them a huge empty deep midnight blue sky with small stars, no moon, no fireworks and no smoke in the sky, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-szczodre.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}

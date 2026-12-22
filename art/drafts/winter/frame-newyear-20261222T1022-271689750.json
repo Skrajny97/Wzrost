@@ -1,0 +1,14 @@
+{
+  "id": "frame-newyear",
+  "tool": "pixellab generate-image-v2",
+  "description": "an ornate portrait frame for New Year's Eve: slender polished silver with midnight blue enamel, a round golden clock with both hands pointing straight up at twelve in the middle of the top edge, a golden firework burst with flying sparks in each of the four corners, thin golden ribbons curling along the sides, a large empty window in the middle for a portrait, seen flat from the front, pixel art user interface",
+  "style": "src/client/art/cosmetics/frame-gold.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11578779572910733
+  },
+  "images": 4
+}

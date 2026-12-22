@@ -1,0 +1,14 @@
+{
+  "id": "bg-newyear",
+  "tool": "pixellab generate-image-v2",
+  "description": "midnight on New Year's Eve over a small Slavic forest village in deep winter: three big firework bursts of golden, crimson and silver sparks in a deep midnight blue starry sky, their golden light falling on the snowy thatched roofs and the snowy fir trees, warm lit windows, a narrow snowy road leading to the village, festive and magical, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-szczodre.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
