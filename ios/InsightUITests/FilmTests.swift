@@ -11,6 +11,7 @@ final class FilmTests: XCTestCase {
         let password: String
     }
 
+    private var began = Date()
     private let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     override func setUp() async throws {
@@ -23,7 +24,7 @@ final class FilmTests: XCTestCase {
     }
 
     private func scene(_ name: String, _ body: () throws -> Void) throws {
-        print("▶︎ \(name)")
+        print("▶︎ \(name) \(Int(Date().timeIntervalSince(began)))")
         do { try body() } catch {
             shot("failed")
             Host.call("health \(name)")
@@ -59,6 +60,7 @@ final class FilmTests: XCTestCase {
         game.rest(1)
 
         Host.call("record insight")
+        began = Date()
         try scene("icon") {
             game.rest(1)
             shot("01-ikona")
@@ -94,6 +96,7 @@ final class FilmTests: XCTestCase {
         }
         try scene("camp") {
             try game.tap(".topbar .camp-button, #nav-main [data-tab=oboz]")
+            Host.call("measure film-oboz")
             game.rest(2.5)
             shot("05-oboz")
         }
