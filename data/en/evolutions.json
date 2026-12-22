@@ -1402,7 +1402,7 @@
       "name": "Earthquake",
       "style": "area",
       "description": "The Colossus strikes the ground with the shield. The earth cracks, and the front rank of enemies is knocked off its feet.",
-      "effect": "A shield blow to the ground deals {power%} damage to every enemy, without a miss, and {single%} to a single enemy. Every enemy in front may lose its next turn ({stunChance%} chance).",
+      "effect": "A shield blow to the ground deals {power%} damage to every enemy, without a miss, and {single%} to a single enemy. It ignores {armorIgnore%} of the armour of those hit. Every enemy in front may lose its next turn ({stunChance%} chance).",
       "brief": "A shield blow to the ground that hits every enemy and may stun those in front.",
       "params": {
         "stunLabel": "stunned"
@@ -1818,8 +1818,8 @@
       "name": "Clairvoyance",
       "style": "dodge",
       "description": "The Seer sees every blow before it falls. The party steps aside and answers.",
-      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it.",
-      "brief": "For a few moves the whole party dodges blows more often, even spells, and hits back after a dodge."
+      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it. Every turn each recovers {heal%.1} of max HP.",
+      "brief": "For a few moves the whole party dodges blows more often, even spells, hits back after a dodge and recovers HP."
     },
     "fate-reversal": {
       "name": "Reversal of Fate",
@@ -2091,8 +2091,8 @@
       "name": "Book of Fate",
       "style": "empowerment",
       "description": "The cards of the book of fate circle around the party. Each shows a blow before it falls, and the place where to strike.",
-      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it.",
-      "brief": "For a few moves the party deals more damage, dodges more often and hits back after a dodge."
+      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it. Every turn each recovers {heal%.1} of max HP.",
+      "brief": "For a few moves the party deals more damage, dodges more often, hits back after a dodge and recovers HP."
     },
     "last-harvest": {
       "name": "Last Harvest",

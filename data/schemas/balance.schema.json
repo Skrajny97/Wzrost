@@ -234,6 +234,7 @@
           },
           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
         },
+        "summonThrough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Gdy cios umiejętności zabije przywołańca, ta część siły, która mu została, leci dalej: w następnego przywołańca, a potem w przywołującego (1: cała reszta, 0: cios kończy się na przywołańcu). Zwykły cios zawsze kończy się na przywołańcu." },
         "soloShare": {
           "type": "object",
           "additionalProperties": false,

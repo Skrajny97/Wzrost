@@ -1520,7 +1520,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // exploration (#491: a summon has its whole HP there), not `tempo` times
   // weaker as at a character (the actor's `blow`, #469), and counts for the
   // actor as what it would take of a character, as before.
-  const summonTakes = (/** @type {Unit} */ actor, /** @type {Unit} */ owner, /** @type {number} */ t, /** @type {Move} */ move) => {
+  /** @type {(actor: Unit, owner: Unit, t: number, move: Move) => boolean | undefined} whether what is left of the blow reached the summoner */
+  const summonTakes = (actor, owner, t, move) => {
     const decoy = owner.summons[0];
     const weapon = actor.weapon;
     const category = move.category ?? weapon.category;
@@ -1529,8 +1530,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
     const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
     const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
+    // What a skill's blow has left once the summon falls (below).
+    const rest = move.skill && !move.summoned && !move.counter && amount > decoy.hp ? (1 - decoy.hp / amount) * (tuning.summonThrough ?? 0) : 0;
     decoy.hp = Math.max(0, decoy.hp - amount);
-    dealt[actor.id] += Math.max(1, Math.round(struck));
+    dealt[actor.id] += Math.max(1, Math.round(struck * (1 - rest)));
     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
     log(() => ({
       t,
@@ -1549,7 +1552,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       hp: owner.hp,
       text: say(texts, 'summonTaken', actions, { summon: decoy.name, attack, damage: amount }),
     }));
-    if (decoy.hp > 0) return;
+    if (decoy.hp > 0) return false;
     owner.summons = owner.summons.filter((/** @type {Unit} */ one) => one !== decoy);
     // Wieczny legion (`returns`): a knight that falls rises again at its
     // summoner's next move (evolutionMove), while its time runs.
@@ -1567,9 +1570,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       hp: owner.hp,
       text: say(texts, 'summonFell', actions, { summon: decoy.name }),
     }));
-    if (!decoy.burst || !decoy.dot) return;
-    log(() => ({ t, kind: 'skill', actor: owner.id, skill: decoy.skill.id, skillName: decoy.skill.name, targets: foesOf(owner).map((unit) => unit.id), text: say(texts, 'summonBurst', actions, { summon: decoy.name }) }));
-    for (const foe of foesOf(owner)) applyDot(owner, foe, decoy.dot, decoy.raw, t, { actor: owner.name, target: foe.name });
+    if (decoy.burst && decoy.dot) {
+      log(() => ({ t, kind: 'skill', actor: owner.id, skill: decoy.skill.id, skillName: decoy.skill.name, targets: foesOf(owner).map((unit) => unit.id), text: say(texts, 'summonBurst', actions, { summon: decoy.name }) }));
+      for (const foe of foesOf(owner)) applyDot(owner, foe, decoy.dot, decoy.raw, t, { actor: owner.name, target: foe.name });
+    }
+    // A skill's blow that fells a summon goes on with what it has left
+    // (balance.combat.summonThrough of it): at the next summon, then at the
+    // summoner. A plain blow stops at the summon, as before. A skill worth
+    // several of the summoner's HP bars, a sweep at everyone among them, was
+    // lost whole on a summon with a third of one.
+    return rest > 0 && actor.hp > 0 && owner.hp > 0 && strike(actor, owner, t, { ...move, power: (move.power ?? 1) * rest });
   };
 
   const foesOf = (/** @type {Unit} */ unit) => units.filter((other) => other.side !== unit.side && other.hp > 0);
@@ -1630,7 +1640,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // One blow, plain or shaped by a skill (`move`): its power, the share of
   // armour it ignores, whether it can be dodged or always lands critically,
   // its kind of damage, an effect it carries and whether it pins the target.
-  const strike = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {number} */ t, /** @type {Move} */ move = PLAIN) => {
+  /** @type {(actor: Unit, target: Unit, t: number, move?: Move) => boolean | undefined} whether it struck the target itself */
+  const strike = (actor, target, t, move = PLAIN) => {
     // Mgła zaświatów (the place's trait `missChance`): any blow may miss in
     // the fog, on both sides (an answer to a blow never does). Draws a
     // number only where the trait is.
@@ -1677,8 +1688,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       }
     }
     if (evolving && target.summons.length > 0 && !move.counter) {
-      summonTakes(actor, target, t, move);
-      return;
+      return summonTakes(actor, target, t, move);
     }
     if (evolving && target.stances.some((/** @type {Stance} */ stance) => stance.vanish)) {
       missed(actor, target, t, move, 'vanished');
@@ -2825,7 +2835,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // its card's {healTotal%}, regenValues) or down to the danger mark
       // (needsHeal); a choir sings on time for its damage.
       if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && unit.hp < p.below * unit.maxHp)) continue;
-      if (p.regen && p.below === undefined && p.chorus === undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && needsHeal(unit, p.heal * unit.maxHp * Math.round(p.turns)))) continue;
+      if (p.regen && p.below === undefined && p.chorus === undefined && p.evasion === undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && needsHeal(unit, p.heal * unit.maxHp * Math.round(p.turns)))) continue;
       if (!p.regen && p.below !== undefined && actor.hp >= p.below * actor.maxHp) continue;
       if (!manaFor(actor, skill.mana, t)) continue;
       actor.mana -= skill.mana;

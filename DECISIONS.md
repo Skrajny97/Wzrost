@@ -3627,6 +3627,18 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Przegląd wszystkich form: cztery przyjęte odpowiedzi (22.12.2026)
+
+Autor po pytaniach 3115–3122 ze strony ocen. Przyjęte: 3115 A, 3116 A, 3117 A i 3119 A. Reszta poszła do poprawki z zasadą na przyszłość: „Nie robi się osobnych mechanik w balansu tylko działa na formach ewolucji konkretnych” i „Możesz działać na tym jak statystyki wpływają na daną postać lub formę a nie jakieś takie wymysły”. Balans form zmienia więc tylko liczby umiejętności i cech, które forma już ma, i to, ile daje jej punkt statystyki.
+
+1. **Cios, który powali przywołańca, leci dalej** (3115 A, `balance.combat.summonThrough`: 1, `summonTakes` w `src/engine/combat.js`). Zmienia zapisaną zasadę „cios przejmuje przywołaniec”: gdy cios umiejętności powali przywołańca, reszta jego siły trafia w następnego przywołańca albo w postać. Zwykły cios i ciosy stworów zatrzymują się na przywołańcu jak dotąd. Odtwarzanie pokazuje trafienie w obie karty (`src/client/sweep-landing.js`).
+2. **Kolos** (3116 A): Nieprzełamany leczy 34–46% HP zamiast 42–57%, a Trzęsienie ziemi pomija 10–20% pancerza. Autor: „Tylko sprawdź czy po obniżce leczenia nie będzie gorszy od swojej poprzedniej formy przypadkiem, także pod względem wartości w skillach”. Nie jest: Niezachwiany Bastionu leczy 18–25%, a każda inna liczba Nieprzełamanego też jest wyższa.
+3. **Arcykapłan** (3117 A): Chór leczy 6–8,5% HP co ruch zamiast 8,2–9,9% i daje +25–55% obrażeń zamiast +31–61%. Psalm Kapłana leczy 2–3%, a Hymn Proroka 8–11%, więc żadna ewolucja tej linii nie traci.
+4. **Wieszcz** (3119 A): Jasnowidzenie daje 20–32% uników zamiast 26–40%, a w zamian leczy drużynę o 1,2–1,6% HP co ruch. Brakujący szczegół: Księga losu Wszechwidzącego leczy 1,5–2,2%, żeby ewolucja nie traciła tego leczenia. Umiejętność z unikami rusza od razu, bez czekania na ranę.
+5. **Sam ten pakiet** na prawdziwych postaciach z Areny: Arcykapłan 57% wygranych zamiast 61%, Kolos 58% zamiast 59%, a żadna forma nie zmienia się o więcej niż 4 punkty procentowe. Przeciw stworom zasada z punktu 1 niczego nie zmienia. Testy: `test/form-answers.test.js`.
+6. **Koszt zasady przy równym ekwipunku** (model, poziomy 260 i 300): formy z przywołańcami wygrywają mniej, Pan Zwierząt 38–45% zamiast ponad 60%, a Król Nawii 1–2% zamiast 7–8%. W odtworzonych prawdziwych pojedynkach tej straty nie widać, a autor chce zostawić Króla Nawii w spokoju, więc jego liczb nie ruszamy, a dolna granica w `test/fourth-evolution.test.js` go nie dotyczy. W `test/pvp-arena.test.js` ma tę samą granicę 1% co inni przywoływacze, a pojedynków kończących się w kilku ruchach może być 6% (na 300. poziomie jest 5,1%, było do 5%).
+
+
 ## Statystyki: co robią i kto je daje (22.12.2026)
 
 Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”.

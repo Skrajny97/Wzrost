@@ -599,10 +599,16 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
     // (test/third-evolution.test.js, where the real duels are): since
     // 0.7.28 they only catch a broken form, from 5% to 95%: the Niebiański
     // Łucznik wins 89.1% at 260, the Stwórca Żywiołów the least with 14.6%.
+    // Since a blow that fells a summon goes on (3115 A, 22.12.2026) the Król
+    // Nawii of this model wins 1-2% (7-8% before): with everybody's gear
+    // alike its spectres fall to a blow or two. The real duels fought again
+    // under the rule come out as before, and the author wants the form left
+    // as it is („Król Nawii radzi sobie dobrze”), so the least does not hold
+    // for it here (DECISIONS.md, „Przegląd wszystkich form”).
     for (const level of [260, 300]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, tuned(content));
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-      for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.05 && share <= 0.95, `level ${level}: ${id} wins ${share}`);
+      for (const [id, share] of Object.entries(result.paths)) assert.ok((share >= 0.05 || id === 'navia-king') && share <= 0.95, `level ${level}: ${id} wins ${share}`);
       assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
       // The judge ends more duels since the tempo of 1495 A, as in
       // test/pvp-arena.test.js: at most a fifth.

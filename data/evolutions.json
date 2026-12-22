@@ -1710,7 +1710,7 @@
       "kind": "stance",
       "mana": 18,
       "cooldown": 5,
-      "params": { "turns": 4, "regen": true, "heal": [0.0559, 0.0674], "chorus": [0.208, 0.417], "words": "stanceChoir" }
+      "params": { "turns": 4, "regen": true, "heal": [0.06, 0.085], "chorus": [0.25, 0.55], "words": "stanceChoir" }
     },
     {
       "id": "divine-shield",
@@ -1870,7 +1870,7 @@
       "brief": "Raz na walkę, gdy robi się groźnie, mocno leczy rany, twardo się broni i odbija ciosy.",
       "kind": "guard",
       "mana": 18,
-      "params": { "below": 0.5, "heal": [0.4233, 0.5738], "armor": [4.06, 5.5], "turns": [6, 7], "reflect": [0.4872, 0.66] }
+      "params": { "below": 0.5, "heal": [0.34, 0.46], "armor": [4.06, 5.5], "turns": [6, 7], "reflect": [0.4872, 0.66] }
     },
     {
       "id": "earthquake",
@@ -1878,12 +1878,12 @@
       "name": "Trzęsienie ziemi",
       "style": "grupa",
       "description": "Kolos uderza tarczą w ziemię. Grunt pęka, a pierwszy szereg wrogów leci z nóg.",
-      "effect": "Uderzenie tarczą w ziemię zadaje każdemu wrogowi {power%} obrażeń, bez chybień, a jednemu wrogowi {single%}. Każdy wróg z przodu ma {stunChance%} szans stracić najbliższy ruch.",
+      "effect": "Uderzenie tarczą w ziemię zadaje każdemu wrogowi {power%} obrażeń, bez chybień, a jednemu wrogowi {single%}. Pomija przy tym {armorIgnore%} pancerza trafionych. Każdy wróg z przodu ma {stunChance%} szans stracić najbliższy ruch.",
       "brief": "Uderzenie tarczą w ziemię, które trafia wszystkich wrogów i może ogłuszyć tych z przodu.",
       "kind": "sweep",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [3.459, 4.974], "single": [6.306, 8.904], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4] }
+      "params": { "power": [3.459, 4.974], "single": [6.306, 8.904], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
     },
     {
       "id": "master-shot",
@@ -2547,12 +2547,12 @@
       "name": "Jasnowidzenie",
       "style": "unik",
       "description": "Wieszcz widzi każdy cios, zanim padnie. Drużyna schodzi z drogi i odpowiada.",
-      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec.",
-      "brief": "Na kilka ruchów cała drużyna częściej unika ciosów, nawet czarów, i po uniku kontratakuje.",
+      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec. Co ruch każdy odzyskuje po {heal%.1} maks. HP.",
+      "brief": "Na kilka ruchów cała drużyna częściej unika ciosów, nawet czarów, po uniku kontratakuje i odzyskuje HP.",
       "kind": "stance",
       "mana": 18,
       "cooldown": 6,
-      "params": { "turns": 6, "evasion": [0.259, 0.4003], "counter": [1.371, 2.12], "words": "stanceClairvoyance", "anyBlow": true }
+      "params": { "turns": 6, "evasion": [0.2, 0.32], "counter": [1.371, 2.12], "words": "stanceClairvoyance", "anyBlow": true, "regen": true, "heal": [0.012, 0.016] }
     },
     {
       "id": "fate-reversal",
@@ -2989,12 +2989,12 @@
       "name": "Księga losu",
       "style": "wzmocnienie",
       "description": "Karty księgi losu krążą wokół drużyny. Każda pokazuje cios, zanim padnie, i miejsce, w które trzeba uderzyć.",
-      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} karty księgi losu prowadzą drużynę: każdy zadaje o {chorus%} więcej obrażeń i unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec.",
-      "brief": "Na kilka ruchów drużyna mocniej bije i częściej unika ciosów, a po uniku kontratakuje.",
+      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} karty księgi losu prowadzą drużynę: każdy zadaje o {chorus%} więcej obrażeń i unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec. Co ruch każdy odzyskuje po {heal%.1} maks. HP.",
+      "brief": "Na kilka ruchów drużyna mocniej bije, częściej unika ciosów, po uniku kontratakuje i odzyskuje HP.",
       "kind": "stance",
       "mana": 20,
       "cooldown": 7,
-      "params": { "turns": 5, "chorus": [0.163, 0.272], "evasion": [0.2467, 0.4438], "counter": [2.198, 3.956], "anyBlow": true, "words": "stanceBookOfFate" }
+      "params": { "turns": 5, "chorus": [0.24, 0.4], "evasion": [0.2467, 0.4438], "counter": [2.198, 3.956], "anyBlow": true, "words": "stanceBookOfFate", "regen": true, "heal": [0.015, 0.022] }
     },
     {
       "id": "last-harvest",

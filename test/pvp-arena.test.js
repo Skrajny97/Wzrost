@@ -312,7 +312,9 @@ describe("the Arena's rules", () => {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       assert.ok(result.median >= 22 && result.median <= 40, `level ${level}: median ${result.median} moves`);
       assert.ok(result.limits <= 0.2, `level ${level}: the judge ended ${result.limits}`);
-      assert.ok(result.short <= 0.05, `level ${level}: ${result.short} ended in a few moves`);
+      // A blow that fells a summon goes on since 3115 A (22.12.2026): 5.1% of
+      // the duels at level 300 end in a few moves.
+      assert.ok(result.short <= 0.06, `level ${level}: ${result.short} ended in a few moves`);
     }
   });
 
@@ -368,7 +370,11 @@ describe("the Arena's rules", () => {
     // the Licz at 200 from 17.8% to 2.6%, the Nekromanta at 100 from 37.5%
     // to 15.1%. So for these eight forms the floor here is 1%, which still
     // catches one that never wins; the real duels judge them.
-    const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich']);
+    // Since a blow that fells a summon goes on (3115 A, 22.12.2026) the Król
+    // Nawii, a summoner too, wins 2% of these at level 300 (8% before), while
+    // the real duels fought again under the rule come out as before, and the
+    // author wants the form left as it is: the same floor for it.
+    const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich', 'navia-king']);
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       for (const [form, share] of Object.entries(paths)) assert.ok(share >= (summoners.has(form) ? 0.01 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
