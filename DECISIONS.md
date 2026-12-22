@@ -3627,6 +3627,16 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## FAQ w grze (#550, 3040, 3041 C, 0.8.43, 22.12.2026)
+
+Autor: „musisz dać propozycje gdzie można wrzucić sekcję FAQ w grze - bo wiele pytań się powtarza. Powinna tam być opcja łatwego dodawania z pozycji Panelu Autora kolejnych pytań i odpowiedzi, a sama sekcja powinna być względnie łatwo dostępna dla graczy.”
+
+1. **Ekran FAQ** (`#/faq`, `src/client/screens/faq.js`): pytania w tematach, każde rozwija odpowiedź, pole szukania zawęża listę (bez polskich znaków i z odmianą słów). Pod odpowiedzią jest przycisk do ekranu, o którym mowa, i „Kopiuj link”.
+2. **Wejście** (`ENTRIES` w `src/client/faq.js`): przycisk „FAQ” przy tytule Czatu (3041 C), na telefonie na ekranie Czatu, a na komputerze w jego kolumnie. Odrzucone: „?” w górnym pasku (A) i przycisk w oknie „Co nowego?” (B); ich kod został i włącza je jedno słowo.
+3. **Pytania** są w tabeli `faq` (`0208_faq.sql`), a 13 pytań na start, tematy i ekrany w `data/faq.json`. Pytanie na start pokazuje słowa z danych po polsku i po angielsku, dopóki autor go nie zmieni. Usunięte zostawia w tabeli ślad, żeby nie wróciło.
+4. **Panel autora** (`author-faq.js`): dodawanie, poprawianie, kolejność przeciąganiem ≡, ukrywanie i usuwanie, z podglądem. Angielski robi tłumacz, jak przy wpisach „Co nowego?”.
+5. **Link do pytania na czacie.** Gracze nie mogą wysyłać linków, więc serwer zamienia adres pytania na „FAQ #12”, a czat pokazuje to jako przejście do pytania. Z dowolnego adresu zostaje sam numer, więc nie da się tak przemycić obcej strony.
+
 ## Chata Pustelnika na kafelkach i Komora Czasu (#548, 3019, 3020 i 3022, 0.8.43, 22.12.2026)
 
 Autor (21.12.2026): „Zbudujmy Pustelnika inaczej też - niech będą jego usługi kafelkami jak Walka czy Salon Gier. Dwa kafelki - Przestrzeń Rozwoju (w nim kupno Zwoju Niepamięci jako kolejny kafelek i zmiana ewolucji jako drugi) oraz drugi kafelek - Przestrzeń Czasu (w nim kupno Punktów Czasu, zmienione od tej pory - skalowane do poziomu sensownie, 30 sztuk dalej; a drugi kafelek to Komora Czasu…)”. Makiety poszły na stronę ocen. Autor przyjął kafelki i ich strony (3019, 3020), a 22.12.2026 także Komorę Czasu w nowym wyglądzie (3022), więc całość wchodzi do gry w 0.8.43.

@@ -1419,7 +1419,8 @@ a.combat-door:active .combat-door-scene {
   gap: 6px;
 }
 
-.encyclopedia-button {
+.encyclopedia-button,
+.faq-button {
   position: relative;
   display: flex;
   flex: none;
@@ -1433,7 +1434,12 @@ a.combat-door:active .combat-door-scene {
   color: var(--text-muted);
 }
 
-.encyclopedia-button[aria-current='page'] {
+.faq-button {
+  color: var(--gold);
+}
+
+.encyclopedia-button[aria-current='page'],
+.faq-button[aria-current='page'] {
   background: var(--bark-active);
   box-shadow: inset 0 -2px 0 var(--system);
 }
@@ -1496,6 +1502,31 @@ a.combat-door:active .combat-door-scene {
 @media (max-width: 340px) {
   .activity-row--crowded .speed-chip-count {
     display: none;
+  }
+}
+
+/* With "?" of the FAQ in the row too (faq.js), both its tiles are narrower
+   there, the potion's number goes a little sooner, and on the narrowest the
+   Awatar's strip is its time alone, so the character's keeps its own. */
+@media (max-width: 400px) {
+  .activity-row--crowded:has(.faq-button) :is(.encyclopedia-button, .faq-button) {
+    width: 36px;
+  }
+}
+
+@media (max-width: 372px) {
+  .activity-row--crowded:has(.faq-button) .speed-chip-count {
+    display: none;
+  }
+}
+
+@media (max-width: 352px) {
+  .activity-row--crowded:has(.faq-button) .activity--avatar .activity-label {
+    display: none;
+  }
+
+  .activity-row--crowded:has(.faq-button) .activity--avatar .activity-time {
+    min-width: max-content;
   }
 }
 
@@ -24925,6 +24956,259 @@ button.tcard-slot {
 .author-news-entry summary {
   cursor: pointer;
   padding: 8px 0;
+}
+
+/* The FAQ (screens/faq.js): the questions of a topic in its card, each a line
+   as wide as the card that unfolds its answer. */
+.faq-search {
+  margin-bottom: 14px;
+}
+
+.faq-topics {
+  display: grid;
+  gap: 12px;
+}
+
+.faq-topic {
+  padding-bottom: 6px;
+}
+
+.faq-topic .card-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.faq-topic .card-title img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.faq-entry {
+  border-top: 1px solid var(--line);
+}
+
+.faq-question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 0;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question-text {
+  overflow-wrap: anywhere;
+}
+
+.faq-marker::before {
+  content: '▾';
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.faq-entry[open] > .faq-question {
+  color: var(--gold);
+}
+
+.faq-entry[open] > .faq-question .faq-marker::before {
+  content: '▴';
+}
+
+.faq-answer {
+  padding: 0 0 14px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.faq-answer .news-points {
+  margin-bottom: 8px;
+}
+
+.faq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.button.faq-copy,
+.button.faq-chat-button,
+.button.author-faq-add {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The question a link opened. */
+.faq-entry--asked {
+  margin: 6px -10px;
+  padding: 0 10px;
+  border: 1px solid var(--gold);
+  background: rgba(217, 180, 90, 0.07);
+}
+
+.faq-none {
+  margin: 4px 0;
+}
+
+.faq-more {
+  margin-top: 12px;
+}
+
+/* On a computer the topics stand in two columns, each as tall as it is. */
+@media (min-width: 1500px) {
+  :root[data-layout='desktop'] .faq-topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* The ways into the FAQ (faq.js): at the top of "Co nowego?" and by the
+   title of the Czat; the one in the top bar is with the Encyklopedia's. */
+.button.faq-offer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+  text-align: left;
+}
+
+.faq-offer > svg:first-child {
+  color: var(--gold);
+}
+
+.faq-offer-words {
+  display: grid;
+  line-height: 1.3;
+}
+
+.button.faq-chat-button {
+  flex: none;
+  width: auto;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 6px 14px;
+}
+
+.faq-chat-button svg {
+  color: var(--gold);
+}
+
+.side-chat-head .button.faq-chat-button {
+  min-height: 40px;
+  padding: 4px 12px;
+}
+
+/* The Panel autora's FAQ (screens/author-faq.js): the questions by topic,
+   each a row as tall as a thumb with its ≡, and the window that writes them. */
+.author-faq-list {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.author-faq-row {
+  position: relative;
+  border: 1px solid var(--line);
+  background: rgba(13, 17, 11, 0.45);
+}
+
+.author-faq-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.author-faq-row--moves .author-faq-open {
+  padding-left: 48px;
+}
+
+.author-faq-words {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.author-faq-marks {
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.author-faq-row--hidden .author-faq-words > span:first-child {
+  color: var(--text-muted);
+}
+
+.author-faq-handle {
+  width: 46px;
+  padding-left: 12px;
+}
+
+.author-faq-form {
+  display: grid;
+  gap: 14px;
+}
+
+.author-faq-question {
+  min-height: 64px;
+}
+
+.author-faq-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.author-faq-picks select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 0;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: inherit;
+}
+
+.author-faq-preview {
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.author-faq-preview .faq-entry {
+  border-top: 0;
 }
 
 /* The Panel autora's gift codes (the author, 17.11.2026): the form of a new

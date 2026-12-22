@@ -83,6 +83,7 @@ import enMaterials from '../../data/en/materials.json' with { type: 'json' };
 import enMonsters from '../../data/en/monsters.json' with { type: 'json' };
 import enMusic from '../../data/en/music.json' with { type: 'json' };
 import enNews from '../../data/en/news.json' with { type: 'json' };
+import enFaq from '../../data/en/faq.json' with { type: 'json' };
 import enProfessions from '../../data/en/professions.json' with { type: 'json' };
 import enQuests from '../../data/en/quests.json' with { type: 'json' };
 import enRarities from '../../data/en/rarities.json' with { type: 'json' };
@@ -186,6 +187,8 @@ export const OVERLAYS = {
     music: enMusic,
     // What's new? drafts: not game data sent to the page, laid over by news.js.
     news: enNews,
+    // The FAQ's topics and starting questions, laid over by faq.js.
+    faq: enFaq,
     professions: enProfessions,
     quests: enQuests,
     rarities: enRarities,

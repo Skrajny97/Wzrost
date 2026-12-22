@@ -1,0 +1,152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FAQ",
+  "description": "FAQ: tematy, ekrany pod odpowiedziami i pytania na start (src/server/faq.js). Kolejne pytania autor dodaje w Panelu autora.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "limits",
+    "topics",
+    "screens",
+    "entries"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "answer",
+        "entries"
+      ],
+      "properties": {
+        "question": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Najdłuższe pytanie w znakach."
+        },
+        "answer": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Najdłuższa odpowiedź w znakach."
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Ile pytań mieści FAQ, razem z ukrytymi."
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "art"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "walka",
+              "postac",
+              "profesje",
+              "osada",
+              "spolecznosc",
+              "oboz",
+              "stats",
+              "skills",
+              "evolution",
+              "core",
+              "gold",
+              "time-points",
+              "encyclopedia",
+              "system-orb"
+            ],
+            "description": "Obrazek przy temacie: zakładki menu (NAV_ART) albo ikona gry (src/client/art.js, faqTopicArt)."
+          }
+        }
+      }
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Napis na przycisku pod odpowiedzią."
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^#/[a-z0-9/-]+$",
+            "description": "Adres ekranu; bez niego przycisk otwiera Ustawienia."
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "topic",
+          "question",
+          "answer"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Na zawsze: po nim gra pamięta, że pytanie już doszło."
+          },
+          "topic": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Akapity w osobnych wierszach; wiersz zaczynający się od „- ” jest punktem listy."
+          },
+          "screen": {
+            "type": "string",
+            "description": "Ekran, do którego prowadzi przycisk pod odpowiedzią (screens)."
+          }
+        }
+      }
+    }
+  }
+}

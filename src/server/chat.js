@@ -78,6 +78,13 @@ const WORD = /[\p{L}\p{N}_]+/gu;
 // ones, or a bare address; http(s) only, the address without spaces.
 export const ADMIN_LINK = /\[([^[\]]{1,80})\]\((https?:\/\/[^\s()]{1,500})\)|(https?:\/\/[^\s()]{1,500})/giu;
 
+// The address of a question of the FAQ, as its "Kopiuj link" copies it: kept
+// as the question's number, "FAQ #12", which the page shows as the way there
+// (src/client/links.js, faqMarks), so a moderator or any player may send it
+// to someone who asks, with no link in the message. An address under the
+// admin's label stays a link.
+const FAQ_ADDRESS = /(?<!\]\()https?:\/\/[^\s()/]{1,200}\/#\/faq\/(\d{1,9})(?![\d/])/giu;
+
 // The end of a silence, Polish time, as the request's language writes it:
 // "06.11, 14:30", in English "06/11, 14:30".
 const untilOptions = { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' };
@@ -270,7 +277,7 @@ export const chatRole = (env, row) =>
 // hears who adds links there.
 export function cleanText(raw, { admin = false, links = admin, guild = false } = {}) {
   if (typeof raw !== 'string') throw new ApiError(400, 'empty', 'Napisz wiadomość.');
-  const text = unseen(raw.normalize('NFC')).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim();
+  const text = unseen(raw.normalize('NFC')).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim().replace(FAQ_ADDRESS, 'FAQ #$1');
   if (!text) throw new ApiError(400, 'empty', 'Napisz wiadomość.');
   // The admin writes much longer (the author, 1.12.2026: „admin powinien
   // mieć nieograniczoną albo bardzo dużą liczbę znaków”; 500 for everyone

@@ -23,6 +23,8 @@ export const ICONS = {
   book: [path('M4 5.5c3-1.2 6-1 8 .8 2-1.8 5-2 8-.8v13.4c-3-1.2-6-1-8 .8-2-1.8-5-2-8-.8z'), path('M12 6.3v14')],
   // "Co nowego?" in the top bar (594 C): a scroll with lines of writing.
   scroll: [path('M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6'), path('M6 3a2 2 0 0 0-2 2v1h4V5a2 2 0 0 0-2-2z'), path('M8 9h8M8 13h8M8 17h5')],
+  // The FAQ (faq.js): a question mark in a ring.
+  help: [circle(12, 12, 9), path('M9.2 9.3a2.8 2.8 0 0 1 5.6.2c0 2-2.8 2.2-2.8 4.3'), solid('M12 16a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z')],
   // A link in the chat: two links of a chain.
   link: [path('M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2'), path('M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2')],
   back: [path('M15 5l-7 7 7 7')],

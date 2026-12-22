@@ -1479,6 +1479,9 @@ export const coreSlotArt = () => sprite('icons', 'core-slot', 'sprite--item') ??
 // The picture of a menu tab (layout.js), by the tab's id, or null.
 const NAV_ART = { postac: 'character', walka: 'combat', profesje: 'professions', osada: 'settlement', spolecznosc: 'community', oboz: 'camp', back: 'back', stats: 'stats', skills: 'skills', evolution: 'evolution' };
 export const navArt = (tabId) => (tabId === 'core' ? sprite('icons', 'core-slot', 'nav-art') : NAV_ART[tabId] ? sprite('nav', NAV_ART[tabId], 'nav-art') : null);
+// The picture of a topic of the FAQ (data/faq.json `art`): a menu tab's or
+// one of the game's icons.
+export const faqTopicArt = (id) => navArt(id) ?? iconArt(id, 32, 'help');
 // The Kulka Systemu (data/orbs.json `art`) at `scale` times its 32 px, a
 // whole number, so its pixels stay sharp; null while it has no picture.
 export function orbArt(id, scale) {

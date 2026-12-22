@@ -8,6 +8,7 @@
 // it, in the report's arena.
 
 import { createArena } from '../arena.js';
+import { createFaqEditor } from './author-faq.js';
 import { fill, h, icon } from '../dom.js';
 import { dateFormat, dateTimeFormat, formatNumber } from '../format.js';
 import { call, state } from '../state.js';
@@ -26,6 +27,10 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   // read the first time the part opens.
   let news = null;
   let newsOpen = false;
+  // The FAQ's questions, to add and correct (author-faq.js).
+  const faq = createFaqEditor(() => {
+    if (!gone) render();
+  });
   let arena = null;
   // The new players' path (1027): the period shown, in days (0: ever).
   let funnelDays = 7;
@@ -354,7 +359,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: 'Panel autora' }), h('p', { class: 'page-subtitle', text: 'Zgłoszenia błędów, konta i postacie' })),
         h('a', { class: 'button button--system back-button', href: backHash }, icon('back', { size: 20 }), 'Powrót'),
       ),
-      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), giftsToggle(), giftsPart(), skillsToggle(), skillsPreview(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
+      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), skillsToggle(), skillsPreview(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
       h('button', {
         type: 'button',
         class: 'button button--world',

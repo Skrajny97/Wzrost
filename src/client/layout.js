@@ -23,6 +23,7 @@ import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
 import { newsWaiting, openNews } from './news.js';
+import { faqTile } from './faq.js';
 import { desktopLayout } from './layout-mode.js';
 import { t } from './i18n.js';
 
@@ -188,7 +189,7 @@ export function buildTopbar(onSettings) {
     speedTime,
     speedCount,
   );
-  const activityRow = h('div', { class: 'activity-row' }, encyclopedia, speed, activity, avatarWork, bonusDrop, avatarDrop);
+  const activityRow = h('div', { class: 'activity-row' }, encyclopedia, faqTile(), speed, activity, avatarWork, bonusDrop, avatarDrop);
 
   // The settings, with a dot for the author when players' bug reports wait.
   // A class of its own, which the narrator points at: the label changes with
@@ -749,6 +750,9 @@ export function updateNav({ kind, active, part = null, onBack }) {
   if (active === 'oboz') camp?.setAttribute('aria-current', 'page');
   else camp?.removeAttribute('aria-current');
   const encyclopedia = $('.encyclopedia-button');
+  const faq = topbar?.activityRow.querySelector('.faq-button');
+  if (active === 'faq') faq?.setAttribute('aria-current', 'page');
+  else faq?.removeAttribute('aria-current');
   if (active === 'encyklopedia') encyclopedia?.setAttribute('aria-current', 'page');
   else encyclopedia?.removeAttribute('aria-current');
   const shop = $('.system-shop');

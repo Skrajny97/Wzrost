@@ -66,3 +66,22 @@ export async function translateText(env, text, from, to) {
   if (env.FAKE_TRANSLATOR === 'on') return /[\p{L}\p{N}]/u.test(text) ? `[${from}→${to}] ${text}` : null;
   return null;
 }
+
+// A text of several lines, line by line, so that its paragraphs and its
+// list's "- " stay ("Co nowego?", news.js; the FAQ, faq.js). It asks the
+// translator once for each line with words; null when it gives nothing for
+// one of them.
+export async function translateLines(env, text, from, to) {
+  const translated = [];
+  for (const line of text.split('\n')) {
+    const [, mark = '', words] = line.match(/^(- )?([\s\S]*)$/);
+    if (!words.trim()) {
+      translated.push(line);
+      continue;
+    }
+    const other = await translateText(env, words, from, to);
+    if (!other) return null;
+    translated.push(mark + other);
+  }
+  return translated.join('\n');
+}
