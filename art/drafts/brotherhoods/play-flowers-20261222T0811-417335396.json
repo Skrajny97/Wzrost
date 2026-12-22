@@ -1,0 +1,14 @@
+{
+  "id": "play-flowers",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art sprite sheet with exactly six separate round flower heads seen straight from the front, arranged in a neat grid of three columns and two rows with wide empty gaps between them, all of the same size, each about 30 pixels wide, crisp dark outlines, bright vivid colours: a white daisy with a yellow middle, a red poppy with a black middle, a blue cornflower, a bright yellow marigold, a pink wild rose, a violet bellflower; only the flower heads, no stems, no leaves, no background, no letters",
+  "style": "src/client/art/crops/poppy.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08085384805997213
+  },
+  "images": 4
+}
