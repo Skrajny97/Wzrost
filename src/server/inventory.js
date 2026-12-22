@@ -22,6 +22,7 @@ import {
   sellPrice,
   upgradeView,
   wearLevelFor,
+  wantsOf,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { content } from './content.js';
@@ -51,6 +52,7 @@ import { favoriteIds, favoriteRefusal, requireUnmarked, unmarked } from './favor
 import { trialProgress } from './guild-trials.js';
 import { upgradeFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
+import { goodsAtHand, wantOfRarity } from './at-hand.js';
 import { takenOff } from './market.js';
 import { weekFactorFor } from './weeks.js';
 import { anvilDiscountOf, anvilPlusOf, sellBonusWith } from './perks.js';
@@ -500,6 +502,16 @@ export async function previewItem(context) {
   });
 }
 
+// What a try at upgrading `item` takes of the goods (upgradePlan below),
+// those the character lacks from the Skrzynia Konta (goodsAtHand): the ore,
+// the materials and the Zwoje asked for; nothing where no try can be made.
+export function upgradeHand(db, player, item, body, now) {
+  const { level, next } = upgradeView(item, campBonus(campLevels(player.buildings, now, content()), 'upgradeCap', content()), content(), null, anvilDiscountOf(player));
+  const scrolls = next && { ...(body.ward === true && next.breakChance > 0 && { 'ward-scroll': 1 }), ...(body.steady === true && level > 0 && { 'steady-scroll': 1 }) };
+  const wants = next ? [...wantsOf('resource', { 'iron-ore': next.cost['iron-ore'] }), ...wantOfRarity(next.materials), ...wantsOf('scroll', scrolls)] : [];
+  return goodsAtHand(db, player, wants, now);
+}
+
 // What one try at upgrading `item` on the camp's Kowadło takes, checked
 // against what the character holds, or the error of what it lacks: the
 // Kowadło's next level (`view`) with its price in gold and iron ore, from
@@ -571,7 +583,9 @@ export async function upgradeItem(context) {
   // An item worn is upgraded at home; one in the bag also while away.
   requireUnworn(player, item, context.now);
   const body = context.request.headers.get('Content-Type') ? await readJson(context.request) : {};
-  const plan = upgradePlan(player, item, body, context.now);
+  const db = context.env.DB;
+  const hand = await upgradeHand(db, player, item, body, context.now);
+  const plan = upgradePlan(hand.player, item, body, context.now);
   const { view, cost, warded, steady, taken } = plan;
   const row = player.row;
   const pay = upgradePayment(plan);
@@ -589,7 +603,6 @@ export async function upgradeItem(context) {
     outcome.result === 'broken' && inSet
       ? JSON.stringify({ ...JSON.parse(row.fortress ?? '{}'), sets: sets.map((set) => set && { ...set, items: set.items.filter((id) => id !== item.id) }) })
       : null;
-  const db = context.env.DB;
   // The item changes only if it is as seen here (its level and last roll) and
   // the price (and the scroll) is still there; the payment only if this roll
   // was saved, and a broken item goes after that. So two taps at once make
@@ -629,9 +642,10 @@ export async function upgradeItem(context) {
   // collected, a set saved) is undone.
   const itemChanged = () => new ApiError(409, 'item_changed', 'Przedmiot albo zapasy zmieniły się w międzyczasie. Spróbuj jeszcze raz.');
   const head = forget ? [sameVersion(db, row)] : [];
-  const results = await atomically(db, [...head, ...statements], itemChanged);
+  const results = await hand.run([...head, ...statements], itemChanged);
   if (results[head.length].meta.changes !== 1) throw itemChanged();
   return json({
+    ...hand.told,
     upgrade: {
       itemId: item.id,
       name: itemName(item, content()),

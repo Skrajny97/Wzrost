@@ -12,7 +12,7 @@
 // turn, so a slot always gets the same order; the server gives the time
 // and the seed.
 
-import { knownPotions, potionPrice, recipeTaught, teachingPoints } from './brewing.js';
+import { knownPotions, potionPrice } from './brewing.js';
 import { knownDishes } from './cooking.js';
 import { heldOfRarity, knownStack, materialPrice, parseStack, piecesOfRarity, stackKey } from './crafting.js';
 import { knownCrops } from './farming.js';
@@ -345,8 +345,7 @@ export const isAnyMaterial = ({ kind, key }) => kind === 'material' && parseStac
 
 // The goods an order may ask for: only what the character can already get
 // (question 89 A): the herbs its Zielarstwo knows, the potions its Alchemia
-// knows (of the herbalist's rare recipes those she has taught it, by its
-// Osada: `settlement`, its relations and reputation), any materials of each
+// knows, any materials of each
 // species rarity of the ordinary creatures it has met (only the rarities
 // anyMaterial names), the camp's resources and the parts up to the board's
 // partRarity.
@@ -363,7 +362,7 @@ export function orderGoods(character, content) {
   }
   if (open(content.brewing)) {
     const level = professionState(character.professions, content.brewing.profession).level;
-    for (const potion of knownPotions(level, content, character.settlement)) goods.push({ kind: 'potion', key: potion.id });
+    for (const potion of knownPotions(level, content)) goods.push({ kind: 'potion', key: potion.id });
   }
   // The other Professions (#459; the author, 18.12.2026: „zlecenia na
   // tablicy zlecen musza tez obejmować inne Profesje jak Gotowanie czy
@@ -1301,60 +1300,6 @@ export function companionGift(companion, { character, seed }, now, content) {
 export function herbalistPremium(points, content) {
   const { premium } = content.settlement.herbalist;
   return premium[Math.min(standingOf(points, content).index, premium.length - 1)];
-}
-
-// The rare recipes of Alchemia Jagna teaches, free (question 121 A:
-// "zaufanym zdradza rzadkie receptury"; `taught` in professions.json), to a
-// character with its Osada as stored (`settlement`: its relations and
-// reputation; what counts is the relation with her or the reputation of the
-// Bractwo Zielarzy, whichever is further, 682 A and C, teachingPoints):
-// those she has taught, and the next standing that teaches more, with its
-// recipes (null once she has taught them all).
-/**
- * @param {Record<string, any> | null | undefined} settlement
- * @param {Content} content
- */
-export function herbalistRecipes(settlement, content) {
-  const points = teachingPoints(settlement, content);
-  const rare = content.potions.filter((/** @type {Record<string, any>} */ potion) => potion.taught);
-  const next = content.settlement.standings.find((/** @type {Record<string, any>} */ standing) => standing.points > points && rare.some((/** @type {Record<string, any>} */ potion) => potion.taught === standing.id));
-  return {
-    taught: rare.filter((/** @type {import('./brewing.js').Recipe} */ potion) => recipeTaught(potion, settlement, content)),
-    next: next ? { standing: next, potions: rare.filter((/** @type {Record<string, any>} */ potion) => potion.taught === next.id) } : null,
-  };
-}
-
-// The recipes Jagna teaches with a change of the Osada from `before` to
-// `after` (as stored): a trade with her, an order of the Bractwo Zielarzy
-// delivered, an event's reputation.
-/**
- * @param {Record<string, any> | null | undefined} before
- * @param {Record<string, any> | null | undefined} after
- * @param {Content} content
- */
-export function recipesTaughtBetween(before, after, content) {
-  const had = new Set(herbalistRecipes(before, content).taught.map((/** @type {Record<string, any>} */ potion) => potion.id));
-  return herbalistRecipes(after, content).taught.filter((/** @type {Record<string, any>} */ potion) => !had.has(potion.id));
-}
-
-// "3 rzadkie przepisy Alchemii": a number of Jagna's rare recipes.
-/**
- * @param {number} count
- * @param {Content} content
- */
-export const recipeCount = (count, content) => `${count} ${countedForm(count, content.settlement.herbalist.recipes.counted)}`;
-
-// What the answer to such a change says of the recipes it made Jagna teach
-// ("Jagna zdradza Ci 3 rzadkie przepisy Alchemii: …"), or null.
-/**
- * @param {Record<string, any> | null | undefined} before
- * @param {Record<string, any> | null | undefined} after
- * @param {Content} content
- */
-export function taughtWords(before, after, content) {
-  const taught = recipesTaughtBetween(before, after, content);
-  if (taught.length === 0) return null;
-  return say(content.settlement.herbalist.recipes, 'taught', 0, { count: recipeCount(taught.length, content), potions: taught.map((/** @type {Record<string, any>} */ potion) => potion.name).join(', ') });
 }
 
 // What a resident who sells takes off the price at `points` of the

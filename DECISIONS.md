@@ -3669,6 +3669,59 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Skrzynia Konta pod ręką (0.8.49, 22.12.2026)
+
+Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiały do craftu znajdujące się w skrzyni konta były dostępne do użytku dla wszystkich postaci bez wyciągania ich. Uciążliwe jest ciągłe przerzucanie tych materiałów pomiędzy postaciami”. Autor: „nie zamykaj opcji za Punktami Systemu, zrób żeby to było domyślnie dostępne za darmo”.
+
+1. **Zasada.** To, co postać sama zużywa, może leżeć w Skrzyni Konta i nie trzeba go wyjmować. Najpierw idą zapasy postaci, a czego zabraknie, bierze ze skrzyni: najpierw to, co włożyła ta postać, potem to, co inne. Za darmo, zawsze, bez przełącznika, dla każdej postaci od poziomu Skrzyni Konta (`balance.account.chestLevel`); niżej nic się nie zmienia.
+2. **Gdzie działa:**
+   - Warsztat (przedmioty i zwoje, z zasobami obozu) i wymiana części,
+   - Alchemia i Gotowanie,
+   - Szlifiernia: biżuteria, oprawianie (przedmiot, Rdzeń, przedmiot towarzysza) i przemiana kamieni,
+   - Kowadło (ruda, materiały, zwoje), też na przedmiotach towarzyszy,
+   - Kuźnia (przekucie), Zaklinaczka (afiks, żywioł, Gwiazdki) i Garbarnia (przeszywanie),
+   - Obóz: budowa, kolejka budowy, przemiana w Warownię i wymiana zasobów na Stole rozbiórki.
+3. **Gdzie gra pyta** (bez zmian, #534): zlecenia z tablicy i Prośby Gildii.
+4. **Gdzie liczy się tylko to, co postać ma przy sobie,** bo gracz coś oddaje i sam o tym decyduje: sprzedaż, Targowisko, Wymiana, Wymiana Gildii, datki dla Gildii, prezenty dla mieszkańców Osady, Kontrakty Kupców. Tak samo materiały przerabiane na części („Przerób wszystko” opróżniłoby wspólną skrzynię), mikstury i potrawy (bierze się je ze sobą) oraz złoto (ma w skrzyni osobny wiersz).
+5. **Na stronie** liczby są razem: „masz 13, w tym 8 ze Skrzyni Konta”, największa liczba sztuk liczy oba zapasy, a pod zużyciem stoi, ile pójdzie ze skrzyni: „Ze Skrzyni Konta: 4 × Mięta.”. W Skrzyni Konta przy towarach stoi zdanie, że nie trzeba ich wyjmować.
+6. **Przerwana praca** oddaje wszystko postaci, która ją zaczęła. Towary nie zajmują miejsca w plecaku, więc zawsze się zmieszczą.
+7. **Serwer** (`goodsAtHand` w `src/server/at-hand.js`; rachunek w `src/engine/account-chest.js`). Gdy postaci starcza własnych zapasów, nie ma żadnego dodatkowego zapytania. Gdy czegoś brakuje, jedno zapytanie czyta tylko wiersze brakujących towarów. Sztuki wychodzą ze skrzyni w tej samej transakcji, w której zaczyna się praca, pod warunkiem, że postać i te wiersze są takie jak przy odczycie. Dwie postacie albo dwa urządzenia naraz nie zużyją więc tej samej sztuki, a gdy praca się nie zacznie, wszystko zostaje w skrzyni. Odpowiedź mówi, co wyszło ze skrzyni (`fromChest`).
+8. **Strona** (`src/client/chest-goods.js`) pyta o stan skrzyni osobno (`GET /api/chest/stock?kinds=…`), tylko o rodzaje towarów, których używa otwarty ekran, najwyżej raz na pół minuty. `GET /api/character` nie czyta skrzyni.
+9. **Nowe miejsce, które zużywa towary,** podłącza się tak: `goodsAtHand` przed sprawdzeniem zapasów, `run` w miejsce `atomically` i `...told` w odpowiedzi, a na stronie `withChest` i `atHand`.
+10. **Kwestia narratora przy Skrzyni Konta** zostaje bez zmian: nadal mówi prawdę i nie każe niczego wyjmować. Skrzynia Konta nie ma dziennika, więc nie było czego dopisywać.
+11. **Testy:** `test/at-hand.test.js` (każde z tych miejsc, własne zapasy najpierw, przerwana praca, dwa żądania naraz) i `test/chest-at-hand-page.test.js` (liczby na stronie).
+## Targowisko: poziom przedmiotów w wyszukiwaniu (0.8.49, 22.12.2026)
+
+Gracz: „Czy można pomyśleć aby w markecie dodać więcej filtrowania przedmiotów np oprócz ceny i czasu dać jeszcze po lvlu. Im dalej w las tym więcej drzew i teraz często trzeba przewijać dziesiątki niskolvlowych przedmiotów w poszukiwaniu czegoś dla siebie”. Autor: „A najlepiej to przerobić targowisko by wyglądało i działało bardziej intuicyjnie”. To jest pierwszy, mały krok w dzisiejszym ekranie. Nowy wygląd idzie najpierw jako makiety.
+
+1. **„Na mój poziom”** jednym stuknięciem pokazuje przedmioty, które postać może teraz założyć, z poziomów bliskich jej poziomowi. Na przycisku od razu widać poziomy i liczbę ofert, np. „Na mój poziom: 116–185”.
+2. **Jakie poziomy.** W górę do najwyższego, na jaki pozwala blokada poziomu przedmiotów. W dół do czterech piątych niższego z dwóch poziomów, postaci i klasy (`browse.nearShare` w `data/settlement.json`). Skąd 4/5: każda wyższa rzadkość daje przedmiotowi o około 1/4 więcej, więc przedmiot o 1/5 niższy, ale o jedną rzadkość lepszy, jest mniej więcej tak samo dobry. Niżej już odstaje. Niższy z dwóch poziomów, bo przedmiot z własnego poziomu postaci zawsze musi się zmieścić.
+3. **W „Dla mnie”** działa też dla wybranego towarzysza, a po wybraniu klasy w „Wszystko” pokazuje przedmioty tej klasy.
+4. **„Poziom od–do”** otwiera okienko z dwoma polami. Wystarczy wypełnić jedno, a wpisane na odwrót same się zamieniają.
+5. **Kolejność** „Poziom ↓” i „Poziom ↑” jest tylko przy przedmiotach, bo zioła i materiały poziomu nie mają.
+6. **Serwer** liczy to po wszystkich ofertach, a nie po wczytanej stronie (`levelsNear` i `browseOffers` w `src/engine/market.js`).
+7. **Pamięć.** Wybór zostaje w przeglądarce do następnej wizyty. Inne filtry bez pasujących ofert same się wyłączają, a ten zostaje, żeby lista nigdy nie pokazywała innych poziomów, niż mówi przycisk.
+8. **Testy:** `test/market-search.test.js`, `test/market-pieces-page.test.js`.
+
+## Targowisko: „Tylko Kup teraz” i sprzedaż na sztuki (22.12.2026)
+
+Pomysł gracza: „chętnie bym zobaczył zmianę w targowisku dotyczącą itemów w dużych ilościach typu jedzenie, potki, matsy, zamiast wystawiać jakieś "pakiety" po 50 po prostu wystawić np. 500 i niech każdy kupi tyle, ile chce/potrzebuje”. Autor: „Zmiana targowiska, polegająca na pozwalaniu z pozycji sprzedającego włączyć opcje kupowania po sztuce (i ustawić cenę za sztukę, choćby inną niż za komplet)”, „nie może się licytować jako całość, bo wtedy się wszystko rozsypie, nie da się tego skonstruować, więc tylko kup teraz wchodzi w grę” oraz „też jeśli to nie jest dostępne - włączyć możliwość sprzedawania na zasadzie tylko Kup teraz, bez licytacji”.
+
+1. **Jak było.** Każda oferta miała cenę wywoławczą i licytację, a „Kup teraz” było dodatkiem. Bez licytacji dało się wystawić tylko sztuczką, wpisując obie ceny takie same.
+2. **Wybór w „Wystaw”.** Na górze są dwie możliwości: „Licytacja” (jak dotąd, z „Kup teraz”, jeśli sprzedający chce) i „Tylko „Kup teraz”” z jedną ceną, także dla pojedynczego przedmiotu. Ostatni wybór pamięta urządzenie. W bazie to dalej cena wywoławcza równa cenie „Kup teraz” (`fixedPrice` w `src/engine/market.js`), więc oferty wystawione tak wcześniej też pokazują się jako „Tylko „Kup teraz””.
+3. **Na sztuki.** Pod „Tylko „Kup teraz”” przy co najmniej 2 sztukach jest „Sprzedawaj też na sztuki”: cena za sztukę i cena za całość. Ekran mówi, po ile wychodzi sztuka w całości, i ostrzega, gdy sztuki osobno są tańsze niż całość. Dotyczy wszystkiego, co leży w stosach, także kart i zwojów. Brakujący szczegół: cena za całość może zostać pusta, wtedy to liczba sztuk razy cena sztuki.
+4. **Kupowanie.** „Kup sztuki” (pole, − i +, 1, 10, 100 i wszystkie albo „Na ile Cię stać”) albo „Kup całość”. Cena całości maleje razem z tym, co zostało, w górę do pełnego złota, i nigdy nie jest wyższa niż te sztuki kupione osobno (`wholePrice`). Gdy tyle sztuk kosztowałoby nie mniej niż całość, okno o tym mówi.
+5. **Opłata 1%** liczy się od wszystkiego, co oferta zarobiła, a nie osobno od każdego zakupu (`piecesShare`). Zaokrąglana w górę przy każdej sztuce za 12 zł zabierałaby 8%.
+6. **Jedna paczka i jeden wpis.** Złoto sprzedającego i sztuki jednego kupującego zbierają się w jednej paczce na ofertę, a Rejestr ma jeden wpis: „Sprzedane: 40 z 500 szt. za 480 zł”. Paczka rośnie, dopóki czeka, więc odbiór sprawdza, czy nic do niej w tej chwili nie doszło, żeby złoto nie przepadło.
+7. **Dwie osoby naraz** nigdy nie kupią więcej, niż jest. Zakup sztuk sam próbuje jeszcze raz, dopóki tyle zostało, a dwa stuknięcia tej samej osoby nie kupią dwa razy. Kto był wolniejszy, widzi: „Ktoś był szybszy. Zostało 7 szt.”
+8. **Koniec oferty.** To, co zostało, wraca jak dotąd i da się wystawić ponownie z tymi samymi cenami. Wycofać można zawsze, bo licytacji nie ma. Najpierw sprzedają się sztuki własne, a dopiero po nich te od innych graczy, jak wszędzie (923 A).
+9. **Nic do nabicia.** Sława za sprzedaż przychodzi raz na ofertę, gdy się skończy. Osiągnięcia za handel liczą jedną transakcję na kupującego i ofertę, a sprzedającemu jedną na ofertę. Reputacja u Kompanii Kupców i jej dzienny limit bez zmian. Wszystkie sztuki razem mogą kosztować najwyżej 100 000 000 zł, tyle co jedna oferta dotąd, więc przez ofertę na sztuki nie przejdzie więcej złota między kontami niż przez zwykłą. Postacie jednego konta dalej od siebie nie kupują, a limit ofert jest ten sam.
+10. **Lista.** Oferta bez licytacji ma podpis „Tylko „Kup teraz”, bez licytacji” albo „Na sztuki, bez licytacji” i żadnego przycisku licytowania. Sortowanie „Najtańsze” i „Najdroższe” bierze najniższą cenę, po jakiej wychodzi sztuka, więc działa dla obu rodzajów. Nowy filtr „Sprzedaż”: Licytacja albo Tylko „Kup teraz”.
+11. **Średnie ceny z 30 dni** ważą się liczbą sztuk i od razu liczą to, co sprzedała oferta jeszcze otwarta.
+12. **Powiadomienia.** Targowisko nie wysyła powiadomień na telefon, tylko świeci kropką przy „Moje”, i tak zostaje.
+13. **Teksty.** „Jak to działa?” i FAQ mówią o obu sposobach, po polsku i po angielsku. Kwestia narratora o licytacji zostaje, bo dalej jest prawdziwa.
+14. **Kod.** Migracja `0240_market_pieces.sql` (`piece_price`, `listed`, `takings`, tabela `market_buyers`), `buyPieces` i `piecesClosed` w `src/server/market.js`, `priceSheet` i `piecesSheet` w `src/client/screens/market.js`, testy `test/market-pieces.test.js`, `test/market-pieces-page.test.js` i `test/market-bag-page.test.js`.
+
 ## „Łupy” przed eksploracją i ogłoszenie Gildii do 5000 znaków (0.8.48, 22.12.2026)
 
 Autor (ze zrzutem pustego okienka): „Pole Łupów jest wadliwe i się nie wyświetla”, a do prośby gracza o dłuższe ogłoszenia: „limit znaków daj 5000”.
@@ -3948,6 +4001,39 @@ Autor (22.12.2026): „w sklepie systemu powinna powstać osobna zakładka, wyś
 5. **Wejście.** Gdy coś jest limitowane, zakładka stoi nad pozostałymi i sklep otwiera się na niej. Gdy nic nie ma, zakładki nie widać i sklep otwiera się na Ramkach. Linki do innych zakładek działają jak dotąd.
 6. **Kropka.** Na sklepie w górnym pasku i na zakładce, tylko dopóki jest w niej coś, czego postać nie ma i czego gracz jeszcze nie widział na tym urządzeniu. Gaśnie po otwarciu zakładki.
 7. **Bez dat zostają** nagrody, których nie da się kupić: ozdoby z kalendarza, Bałwanek, Sanie Mikołaja i Izba z kominkiem z Wigilii oraz tło z Andrzejek.
+
+## Awatar daje połowę XP postaci (3139, 22.12.2026, od 0.8.49)
+
+Autor: „Trzeba to zmienić i postać musi dostawać dwa razy mniej XP z pracy Awatara zamiast cztery, ale kolejka musi być osobna”.
+
+1. **XP postaci** z pracy obu Awatarów to połowa tego, co dałaby ta sama praca postaci, zamiast ćwierci (`avatar.share` w `data/professions.json`), w każdej z ośmiu Profesji.
+2. **Bez zmian:** postęp profesji jest cały od 0.3.87 (`professionShare`), Kultywacja Awatara daje całe XP od 0.7.94 (`cultivationShare`), a Sława z pracy Awatara ma własną stawkę w `data/fame.json`.
+3. **Ile to jest:** godzina pracy postaci w profesji daje dziesiątą część XP godziny wyprawy, więc godzina pracy Awatara daje teraz jedną dwudziestą zamiast jednej czterdziestej.
+4. **Praca zaczęta wcześniej** liczy nowy udział, bo udział bierze się przy odbiorze.
+
+## Profesje po przeglądzie: jedna zasada dla przepisów, pełne zbiory, Bractwa dla wszystkich (3043–3054, 22.12.2026, od 0.8.49)
+
+Autor wybrał 22.12.2026 na stronie ocen: 3043 A, 3044 A i B, 3045 A, 3046 B, 3047 A, 3048 A, 3049 A, 3050 A, 3051 A, 3052 A, 3053 A i 3054 A.
+
+1. **Przepisy Jagny (3043 A).** Sześć przepisów Alchemii, których uczyła Jagna (40., 44., 50., 60., 70. i 75. poziom), otwiera teraz sam poziom Alchemii, jak wszystkie inne. Zniknęły `taught`, `recipeTaught`, część „Rzadkie przepisy” w jej chacie, wzmianki w Encyklopedii i w raportach. Jagna zostaje przy lepszej cenie, towarze i podarku tygodnia, a raz na stopniu Zaufany i raz na stopniu Przyjaciel daje po 3 swoje mikstury, po jednej z każdego rodzaju (`gifts.standing` w `data/settlement.json`, `standingPresent` w `src/engine/resident-gifts.js`). Dostaje je też ten, kto miał już ten stopień: czekają u niej z „Odbierz”, przed podarkiem tygodnia. Liczy się relacja z Jagną, nie reputacja Bractwa (brakujący szczegół: to podarek od niej).
+2. **Pełne zbiory (3044 A i B).** W Zielarstwie i w Rybołówstwie każdy wybrany rodzaj zbiera się i łowi przez cały czas pracy, jak na grządkach, bez dzielenia czasu. Praca zaczęta wcześniej też przyniesie więcej, niż obiecywała. Podbój, Szklarnia i nagrody liczą jak dotąd. Zielarstwo ma teraz „Jak to działa?”, jak pozostałe Profesje zbierackie.
+   - **Złoto na godzinę, 100. poziom:** ryby 179 → 686 zł, zioła 179 → 686 zł, a u Jagny Przyjaciółki z pełnym Skupem złomu 465 → 1783 zł.
+   - **Bez poprawki cen.** Godzina wyprawy daje wtedy 1390 zł samego złota, ale jej przedmioty i materiały sprzedaje się w tym samym Skupie i u Wszebora: razem około 1933 zł. Liczone tak samo, zioła dają od 30% do 98% tego, co wyprawa, na każdym poziomie od 10. do 200. Dopiero z reputacją Przyjaciel u Zielarzy (20% więcej ziół) wychodzą na poziomach 65–120 o 11–17% wyżej niż wyprawa bez posiłku i bez premii Bractw. Wyprawa daje poza tym XP klasy, karty i zasoby. Zbieranie razem z warzeniem i sprzedażą mikstur daje przy najlepszym przepisie od 74% do 103% tego, co wyprawa.
+3. **Bractwa pomagają wszystkim Profesjom (3045 A).** Zielarze: do 10% więcej plonów. Kowale: do 20% więcej minerałów (bez złota z żył) i Jubilerstwo z oprawianiem do 20% krócej. Łowcy: do 20% więcej ryb i Gotowanie do 20% krócej. Udział plonów, minerałów i ryb zapisuje się przy rozpoczęciu pracy, jak u Zielarstwa (`more`).
+4. **Dwa kamienie mocniejsze od Diamentu (3046 B)** wejdą osobno, z własnymi obrazkami, po wyborze autora.
+5. **Mistrzostwo Jubilerstwa (3047 A).** Od 100. do 200. poziomu rośnie do 10% szansa, że kamień szlachetny się nie zużyje. Losuje się osobno od przedmiotów, a raport mówi, co udało się zachować.
+6. **Encyklopedia: Spiżarnia (3048 A).** Jedna zakładka z trzema częściami: Ryby, Plony i Potrawy (56 wpisów), i sześć skrzyń jak przy ziołach, za 9, 18, 28, 38, 47 i 56 odkryć. To, co postać ma w Spiżarni, liczy się od razu, a towary od innych graczy nie, jak zioła (`pantry` w `FOREIGN_KINDS`, także w Wymianie zasobów Gildii). Tego, co gracz ma dziś, gra nie odróżnia od kupionego, więc zalicza wszystko.
+7. **Próby Gildii i podarunki (3049 A).** Pięć nowych prób: minerały, biżuteria, ryby, plony i potrawy, od poziomu, na którym otwiera się Profesja, każda losowana o połowę rzadziej niż starsze (brakujący szczegół, jak w zadaniach narratora). Pierwsza tablica z nimi przyjdzie w najbliższy poniedziałek. Zbylut obok mikstur przyjmuje ryby, plony i potrawy; rzadsza sztuka daje więcej relacji w obrębie swojej grupy.
+8. **Tygodnie i Mokosz (3050 A).** Tydzień Szczupaka: 5% więcej ryb zamiast złota. Tydzień Dożynek: także 5% więcej plonów. Mokosz: także 5% więcej plonów.
+9. **Cena mikstury (3051 A)** liczy rybę albo plon tak jak zioła, półtorej ich ceny. Część z Warsztatu dalej się nie liczy, bo dałoby się zarabiać na kupowaniu części w Skupie złomu.
+10. **Zioła, ryby i plony z 65. i 90. poziomu (3052 A):** 1,6 zamiast 1 i 0,65 zamiast 0,5 sztuki na godzinę. Kolejne towary od 50. poziomu są teraz warte na godzinę 36, 38,4, 39 i 40 zł (przed premią z poziomu). Ceny i przepisy bez zmian.
+11. **Progi kamieni i Jubilerstwa (3053 A)** jak w Rzemiośle: Szmaragd od 30. (było 25.), Szafir od 50. (40.), Rubin od 80. (60.), Diament od 120. (80.).
+    - Nikt nie traci kamieni ani biżuterii. Zaczęte zlecenie Szlifierni kończy się po staremu, a kopanie zaczęte przed 0.8.49 liczy stare progi (`formerLevel`, znacznik `gems` w opcjach pracy).
+    - Gracz między starym a nowym progiem ma kamień w plecaku i może go sprzedać, wymienić albo podarować, ale szlifować i oprawiać go będzie od nowego progu. W Kopalni i w Szlifierni widzi zdanie, od jakich poziomów są teraz te kamienie i że to, co ma, zostaje.
+12. **Narrator na 25. poziomie (3054 A):** dwie wersje kwestii czekają na wybór autora. Bez wyboru i nagrania nie ma jej w grze.
+    - **Samouczki i FAQ:** żadna mówiona kwestia nie przeczy zmianom (nie mówią o przepisach Jagny, dzieleniu czasu ani poziomach kamieni), więc zostają bez zmian. „Jak to działa?” w Encyklopedii wymienia też ryby, plony i potrawy, a w Zielarstwie, Rybołówstwie, Górnictwie i Jubilerstwie mówi o nowych zasadach. FAQ ma nowe pytanie o poziomy kamieni.
+    - **Obrazki towarów Profesji:** `test/client.test.js` nie przepuści zioła, mikstury, minerału, ryby, plonu ani potrawy bez obrazka.
+13. **Testy:** `test/herbalist-recipes.test.js`, `test/resident-gifts.test.js`, `test/brotherhood-perks.test.js`, `test/mining.test.js`, `test/fishing.test.js`, `test/professions.test.js`, `test/guild-trials.test.js`, `test/encyclopedia.test.js`, `test/weeks.test.js`, `test/guild-shrine.test.js`, `test/herbalist.test.js`, `test/faq.test.js`.
 
 ## Przegląd Profesji: teksty zgodne z grą (22.12.2026)
 

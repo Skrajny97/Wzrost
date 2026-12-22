@@ -62,7 +62,6 @@ import {
   goodStock,
   herbalistLevelGrowth,
   herbalistPremium,
-  herbalistRecipes,
   herbalistStock,
   relationDiscount,
   hireCost,
@@ -94,7 +93,6 @@ import {
   reforgeChoices,
   reforgeCost,
   reforgeOptions,
-  recipeCount,
   rejectOrder,
   rollUpgrade,
   rumorText,
@@ -109,7 +107,6 @@ import {
   chamberRefusal,
   chamberTaken,
   putInChamber,
-  taughtWords,
   staying,
   talkWith,
   talkedToday,
@@ -119,6 +116,7 @@ import {
   upgradedItem,
   takeOffCompanion,
   upgradedOnCompanion,
+  wantsOf,
   wearOnCompanion,
   withAffix,
   saleGold,
@@ -167,8 +165,9 @@ import { ascensionView } from './ascension.js';
 import { trialProgress } from './guild-trials.js';
 import { sourceFamePoints, upgradeFamePoints } from './fame.js';
 import { favoriteIds } from './favorites.js';
-import { fallenGem, fallenGems, gemNamed, upgradePayment, upgradePlan } from './inventory.js';
+import { fallenGem, fallenGems, gemNamed, upgradeHand, upgradePayment, upgradePlan } from './inventory.js';
 import { addTo } from './professions.js';
+import { goodsAtHand, wantOfRarity } from './at-hand.js';
 import { chestStocks, goodsOutOfChest } from './chest.js';
 import { anvilDiscountWith } from './guild-lab.js';
 import { counted, foreign, takenOff, testMarket } from './market.js';
@@ -563,20 +562,21 @@ export async function imbueAtEnchantress(context) {
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
   // An item worn is changed at home; one in the bag also while away.
   requireUnworn(player, item, context.now);
-  const parts = JSON.parse(row.parts ?? '{}');
-  const block = imbueBlock(item, body.element, { gold: row.gold, parts }, content());
-  if (block) throw new ApiError(['wrong_slot', 'invalid_element'].includes(block.code) ? 400 : 409, block.code, block.message);
+  // The parts it lacks come from the Skrzynia Konta (at-hand.js).
+  const db = context.env.DB;
   const cost = imbueCost(item, content());
+  const hand = await goodsAtHand(db, player, wantsOf('part', { [cost.part]: cost.count }), context.now);
+  const block = imbueBlock(item, body.element, { gold: row.gold, parts: JSON.parse(hand.player.row.parts ?? '{}') }, content());
+  if (block) throw new ApiError(['wrong_slot', 'invalid_element'].includes(block.code) ? 400 : 409, block.code, block.message);
   const effect = imbueEffect(item, body.element, content());
   const stored = settlementOf(row);
   const next = { ...stored, relations: grow(stored.relations, content().settlement.imbue) };
   // The parts that pay, and their key in the column.
   const column = 'parts';
   const stack = jsonPath(cost.part);
-  const db = context.env.DB;
   // As the reforging: the item changes only if the character is as seen
   // here, and the payment only if the item now holds this element.
-  const [, paid] = await db.batch([
+  const [, paid] = await hand.run([
     db
       .prepare(`UPDATE items SET data = json_set(data, '$.imbue', json(?)) WHERE id = ? AND character_id = ? AND (SELECT version FROM characters WHERE id = ?) = ?`)
       .bind(JSON.stringify(effect), item.id, row.id, row.id, row.version),
@@ -589,7 +589,7 @@ export async function imbueAtEnchantress(context) {
            AND EXISTS (SELECT 1 FROM items WHERE id = ? AND json_extract(data, '$.imbue.element') = ?)`,
       )
       .bind(cost.gold, JSON.stringify(next), stack, cost.count, stack, stack, cost.count, stack, row.id, row.version, cost.gold, stack, cost.count, item.id, body.element),
-  ]);
+  ], changed);
   // Saved and paid, whatever gold came in meanwhile without a change of the
   // version (an outbid's refund at the Targowisko, the Loteria's pot): the
   // check of the gold after it answered "try again" to an imbue done (the
@@ -597,6 +597,7 @@ export async function imbueAtEnchantress(context) {
   if (paid.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({
+    ...hand.told,
     imbued: { item: itemName(item, content()), element: content().elementsById[body.element].name },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
@@ -617,25 +618,27 @@ async function imbueOnCompanion(context, session, player, body) {
   const stored = settlementOf(row);
   const { companion, slot, item } = companionItemOf(stored, body);
   requireCompanionHome(player, companion, context.now);
-  const block = imbueBlock(item, body.element, { gold: row.gold, parts: JSON.parse(row.parts ?? '{}') }, content());
-  if (block) throw new ApiError(['wrong_slot', 'invalid_element'].includes(block.code) ? 400 : 409, block.code, block.message);
+  const db = context.env.DB;
   const cost = imbueCost(item, content());
+  const hand = await goodsAtHand(db, player, wantsOf('part', { [cost.part]: cost.count }), context.now);
+  const block = imbueBlock(item, body.element, { gold: row.gold, parts: JSON.parse(hand.player.row.parts ?? '{}') }, content());
+  if (block) throw new ApiError(['wrong_slot', 'invalid_element'].includes(block.code) ? 400 : 409, block.code, block.message);
   const imbued = { ...item, imbue: imbueEffect(item, body.element, content()) };
   const next = { ...companionChanged(stored, companion, slot, imbued), relations: grow(stored.relations, content().settlement.imbue) };
   // The parts of the item's rarity that pay (#308).
   const column = 'parts';
   const taken = takenOff(column, { [cost.part]: cost.count });
   const saved = JSON.stringify(next);
-  const db = context.env.DB;
-  const [result] = await db.batch([
+  const [result] = await hand.run([
     db
       .prepare(`UPDATE characters SET gold = gold - ?, settlement = ?, ${column} = ${taken.sql}, version = version + 1 WHERE id = ? AND version = ? AND gold >= ? AND ${taken.enough}`)
       .bind(cost.gold, saved, ...taken.binds, row.id, row.version, cost.gold, ...taken.enoughBinds),
     ...settingFollows(db, row, companion.id, slot, item, imbued, saved),
-  ]);
+  ], changed);
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({
+    ...hand.told,
     imbued: { item: itemName(item, content()), element: content().elementsById[body.element].name },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
@@ -651,38 +654,12 @@ function herbalistPrices(player, stored, now) {
   return { premium, scrap, price: (kind, id) => scrap(kind, id) * (1 + premium) };
 }
 
-// The rare recipes of Alchemia Jagna teaches (121 A, herbalistRecipes: by
-// the relation with her or the reputation of the Bractwo Zielarzy) as her
-// Chata tells them to a character with the Osada `stored`: those she has
-// taught, each with whether the Pracownia brews it now or from which level
-// of Alchemia, and the standing that teaches the next ones.
-function recipesView(stored, row) {
-  const texts = content().settlement.herbalist.recipes;
-  const { taught, next } = herbalistRecipes(stored, content());
-  const { level } = professionState(JSON.parse(row.professions ?? '{}'), content().brewing.profession);
-  return {
-    title: say(texts, 'title', 0),
-    taught: taught.map((potion) => ({ id: potion.id, name: potion.name, note: potion.level <= level ? say(texts, 'ready', 0) : say(texts, 'level', 0, { level: potion.level }) })),
-    next: next && say(texts, 'next', 0, { standing: next.standing.name, count: recipeCount(next.potions.length, content()) }),
-  };
-}
-
-// What an answer that changed the Osada from `before` to `after` (as
-// stored) adds: { taught } with the words about the rare recipes Jagna
-// teaches with it (a trade with her, an order of the Bractwo Zielarzy), or
-// nothing.
-function taughtWith(before, after) {
-  const taught = taughtWords(before, after, content());
-  return taught ? { taught } : {};
-}
-
 // The Chata zielarki for the page: each herb and potion in the bag with
 // Jagna's price of one and the scrapper's beside it, her premium, and the
 // trade's reputation today out of the day's limit (120 A). `shop` has the
 // herbs she sells at the relation with her, each with its price for the
 // character's level (#428; no bag room to count: herbs take none of its
-// places since 29.11.2026), and the standing that brings more; `recipes`
-// the rare recipes she teaches (121 A).
+// places since 29.11.2026), and the standing that brings more.
 function herbalistView(player, stored, now) {
   const { premium, scrap, price } = herbalistPrices(player, stored, now);
   const held = { herb: JSON.parse(player.row.herbs ?? '{}'), potion: JSON.parse(player.row.potions ?? '{}') };
@@ -707,16 +684,13 @@ function herbalistView(player, stored, now) {
       // character's level (#428), as Gościwit's material prices.
       slower: 1 - herbalistLevelGrowth(points, content()),
     },
-    recipes: recipesView(stored, player.row),
   };
 }
 
 // { kind: herb or potion, id, count }: Jagna buys herbs or potions from the
 // bag, also while the character is away, as the scrapper does (DECISIONS.md,
 // "Plecak pod ręką"); the trade raises the relation with her and the
-// reputation with the herbalists, up to the day's limit. A trade that takes
-// the relation or the reputation to a standing where she teaches rare
-// recipes names them (`taught`, 121 A, 682 A and C).
+// reputation with the herbalists, up to the day's limit.
 export async function sellToHerbalist(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -756,7 +730,7 @@ export async function sellToHerbalist(context) {
   if (saved.at(-1).meta.changes !== 1) throw changed();
   const after = await loadPlayer(context.env.DB, session.userId);
   return json({
-    sold: { count: body.count, gold, points, ...taughtWith(stored, next) },
+    sold: { count: body.count, gold, points },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
   });
@@ -766,8 +740,7 @@ export async function sellToHerbalist(context) {
 // taką funkcję żeby to ona zioła sprzedawała"), those she has at the
 // relation with her, into the bag, where herbs take no places (29.11.2026),
 // as bought goods the Encyklopedia leaves out. The trade raises the relation with her and
-// the herbalists' reputation as selling does, in the same day's limit, and
-// may make her teach rare recipes as selling does (`taught`).
+// the herbalists' reputation as selling does, in the same day's limit.
 export async function buyFromHerbalist(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -795,7 +768,7 @@ export async function buyFromHerbalist(context) {
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(context.env.DB, session.userId);
   return json({
-    bought: { name: content().herbsById[good.id].name, count: body.count, gold, points, ...taughtWith(stored, next) },
+    bought: { name: content().herbsById[good.id].name, count: body.count, gold, points },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
   });
@@ -1392,9 +1365,7 @@ export async function getSettlement(context) {
 
 // { orderId }: hands over what an order asks for, for its gold, the
 // brotherhood's reputation, the relation with the resident who posts the
-// orders and maybe Punkty Systemu. An order of the Bractwo Zielarzy that
-// takes its reputation to a standing where Jagna teaches rare recipes names
-// them (`taught`, 682 A and C).
+// orders and maybe Punkty Systemu.
 export async function deliverSettlementOrder(context) {
   const found = await requirePlayer(context);
   const { session } = found;
@@ -1432,7 +1403,7 @@ export async function deliverSettlementOrder(context) {
     const after = await loadPlayer(db, session.userId);
     if (after.row.settlement !== JSON.stringify(next)) throw changed();
     return json({
-      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...taughtWith(stored, next) },
+      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation },
       settlement: settlementView(after, next, done.board, context.now),
       character: characterView(after, context.now),
       orderChest: await orderChest(db, session.userId, after, done.board),
@@ -1455,7 +1426,7 @@ export async function deliverSettlementOrder(context) {
     if (saved.at(-1).meta.changes !== 1) throw changed();
     const after = await loadPlayer(db, session.userId);
     return json({
-      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...taughtWith(stored, next) },
+      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation },
       settlement: settlementView(after, next, done.board, context.now),
       character: characterView(after, context.now),
       orderChest: await orderChest(db, session.userId, after, done.board),
@@ -1480,7 +1451,7 @@ export async function deliverSettlementOrder(context) {
   if (saved.at(-1).meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({
-    delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...taughtWith(stored, next) },
+    delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation },
     settlement: settlementView(after, next, done.board, context.now),
     character: characterView(after, context.now),
     orderChest: await orderChest(db, session.userId, after, done.board),
@@ -1893,7 +1864,9 @@ export async function upgradeCompanionItem(context) {
   const changedItem = () => new ApiError(409, 'item_changed', 'Przedmiot albo zapasy zmieniły się w międzyczasie. Spróbuj jeszcze raz.');
   if (typeof body.roll === 'string' && body.roll !== (item.lastRoll ?? '')) throw changedItem();
   requireCompanionHome(player, companion, context.now);
-  const plan = upgradePlan(player, item, body, context.now);
+  const db = context.env.DB;
+  const hand = await upgradeHand(db, player, item, body, context.now);
+  const plan = upgradePlan(hand.player, item, body, context.now);
   const pay = upgradePayment(plan);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const outcome = rollUpgrade(item, createRng(roll), content(), { warded: plan.warded, steady: plan.steady, week: plan.week, plus: plan.plus });
@@ -1904,8 +1877,7 @@ export async function upgradeCompanionItem(context) {
   // Twoich minerałów”), as from its own items (inventory.js).
   const gem = outcome.result === 'broken' ? fallenGem(item) : null;
   const gemSet = gem ? addTo('minerals', { [gem]: 1 }) : { sql: '', binds: [] };
-  const db = context.env.DB;
-  const [result] = await db.batch([
+  const [result] = await hand.run([
     db
       .prepare(`UPDATE characters SET settlement = ?, ${pay.set}${gemSet.sql}, version = version + 1 WHERE id = ? AND version = ? AND ${pay.enough}`)
       .bind(saved, ...pay.binds, ...gemSet.binds, row.id, row.version, ...pay.enoughBinds),
@@ -1918,10 +1890,11 @@ export async function upgradeCompanionItem(context) {
     }),
     // Its Punkty Sławy (fame.js), the same way.
     ...upgradeFamePoints(db, row.id, outcome, context.now, { sql: '(SELECT settlement FROM characters WHERE id = ?) = ?', binds: [row.id, saved] }),
-  ]);
+  ], changedItem);
   if (result.meta.changes !== 1) throw changedItem();
   const after = await loadPlayer(db, session.userId);
   return json({
+    ...hand.told,
     upgrade: {
       companionId: companion.id,
       slot: body.slot,
@@ -2140,10 +2113,13 @@ export async function reforgeAtEnchantress(context) {
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
   requireUnworn(player, item, context.now);
   const times = item.reforged ?? 0;
-  const materials = JSON.parse(row.materials ?? '{}');
+  // The materials it lacks come from the Skrzynia Konta (at-hand.js).
+  const db = context.env.DB;
+  const cost = reforgeCost(item, times, content());
+  const hand = await goodsAtHand(db, player, wantOfRarity(cost.materials), context.now);
+  const materials = JSON.parse(hand.player.row.materials ?? '{}');
   const block = reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
   if (block) throw new ApiError(block.code.startsWith('invalid') || block.code === 'no_affixes' ? 400 : 409, block.code, block.message);
-  const cost = reforgeCost(item, times, content());
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const options = reforgeOptions(item, body.affix, choicesOf(stored), createRng(roll), content());
   // The first new affix goes on the item at once; with more, the player
@@ -2157,10 +2133,9 @@ export async function reforgeAtEnchantress(context) {
     ...(options.length > 1 && { pending: { itemId: item.id, affix: body.affix, options, roll, reforged: times + 1, old: item.affixes[body.affix] } }),
   };
   const pay = takenOff('materials', cost.materials ? piecesOfRarity(materials, cost.materials, content()) : {});
-  const db = context.env.DB;
   // As at the Kowadło: the item changes only if it and the character are as
   // seen here, and the payment only if this roll was saved.
-  await db.batch([
+  await hand.run([
     db
       .prepare(
         `UPDATE items SET data = json_set(data, '$.affixes', json(?), '$.reforged', ?, '$.lastRoll', ?)
@@ -2174,12 +2149,13 @@ export async function reforgeAtEnchantress(context) {
          WHERE id = ? AND version = ? AND gold >= ? AND ${pay.enough} AND EXISTS (SELECT 1 FROM items WHERE id = ? AND json_extract(data, '$.lastRoll') = ?)`,
       )
       .bind(cost.gold, JSON.stringify(next), ...pay.binds, row.id, row.version, cost.gold, ...pay.enoughBinds, item.id, roll),
-  ]);
+  ], changed);
   const after = await loadPlayer(db, session.userId);
   const saved = after.items.find((candidate) => candidate.id === item.id);
   if (saved?.lastRoll !== roll) throw changed();
   const pending = pendingView(pendingOf(settlementOf(after.row), after.items), after);
   return json({
+    ...hand.told,
     item: saved,
     gold: cost.gold,
     pending,
@@ -2206,10 +2182,13 @@ async function reforgeOnCompanion(context, session, player, stored, body) {
   const { companion, slot, item, id } = companionItemOf(stored, body);
   requireCompanionHome(player, companion, context.now);
   const times = item.reforged ?? 0;
-  const materials = JSON.parse(row.materials ?? '{}');
+  // The materials it lacks come from the Skrzynia Konta (at-hand.js).
+  const db = context.env.DB;
+  const cost = reforgeCost(item, times, content());
+  const hand = await goodsAtHand(db, player, wantOfRarity(cost.materials), context.now);
+  const materials = JSON.parse(hand.player.row.materials ?? '{}');
   const block = reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
   if (block) throw new ApiError(block.code.startsWith('invalid') || block.code === 'no_affixes' ? 400 : 409, block.code, block.message);
-  const cost = reforgeCost(item, times, content());
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const options = reforgeOptions(item, body.affix, choicesOf(stored), createRng(roll), content());
   // The first new affix goes on the item at once, as on the character's.
@@ -2224,18 +2203,18 @@ async function reforgeOnCompanion(context, session, player, stored, body) {
   };
   const pay = takenOff('materials', cost.materials ? piecesOfRarity(materials, cost.materials, content()) : {});
   const saved = JSON.stringify(next);
-  const db = context.env.DB;
-  const [result] = await db.batch([
+  const [result] = await hand.run([
     db
       .prepare(`UPDATE characters SET gold = gold - ?, settlement = ?, materials = ${pay.sql}, version = version + 1 WHERE id = ? AND version = ? AND gold >= ? AND ${pay.enough}`)
       .bind(cost.gold, saved, ...pay.binds, row.id, row.version, cost.gold, ...pay.enoughBinds),
     ...settingFollows(db, row, companion.id, slot, item, reforged, saved),
-  ]);
+  ], changed);
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   const pending = pendingView(pendingOf(settlementOf(after.row), after.items), after);
   const shown = { ...reforged, id };
   return json({
+    ...hand.told,
     item: shown,
     gold: cost.gold,
     pending,

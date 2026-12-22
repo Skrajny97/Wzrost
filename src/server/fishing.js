@@ -13,8 +13,10 @@ import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
+import { perkOf } from './perks.js';
 import { addTo, alreadyClaimed, requireProfessions, startLevels, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
+import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { requireOpen } from './mining.js';
 import { pantryOf } from './professions-view.js';
@@ -56,8 +58,10 @@ export async function startFishing(context) {
   const { row } = player;
   // `begun`, when it really began; `levels`, for its Kulki Profesji
   // (startLevels); `week`, the week of the year it begins in (weeks.js).
+  // `more`, the Bractwo Łowców's share of fish more (3045 A), as now.
   const week = weekFor(row, now);
-  const options = JSON.stringify({ fish: fishIds, begun: now, ...startLevels(row), ...(week && { week }) });
+  const more = perkOf(row, 'fishYield');
+  const options = JSON.stringify({ fish: fishIds, begun: now, ...(more > 0 && { more }), ...startLevels(row), ...(week && { week }) });
   // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
   const ends = now + workSpan(body.minutes, workHaste(player));
   try {
@@ -101,10 +105,10 @@ export async function finishFishing(db, player, now, { avatar = false, minigame 
   const profession = content().professionsById[fishing.profession];
   const before = professionState(JSON.parse(row.professions ?? '{}'), profession.id);
   const options = JSON.parse(activity.options ?? '{}');
-  // Fish the data no longer has are left out; the week it began in gives
-  // its share of the fish (weeks.js); past the mastery some come twice.
+  // Fish the data no longer has are left out; the week it began in and
+  // the Bractwo Łowców give their shares of the fish (weeks.js, 3045 A); past the mastery some come twice.
   const fishIds = (options.fish ?? []).filter((id) => content().fishById[id]);
-  const week = weekFactor(keptWeek(options), 'fish');
+  const week = weekFactor(keptWeek(options), 'fish') * (1 + (options.more ?? 0));
   const { found, lucky } = fishIds.length > 0 ? fishCatch({ fishIds, minutes: activity.minutes, level: before.level, seed: activity.seed, week }, content()) : { found: {}, lucky: {} };
   // The mini-game's hits (minigame.js; 1006): their share more of the fish.
   for (const [id, more] of Object.entries(minigameExtra(found, minigame?.share ?? 0, activity.seed))) found[id] = (found[id] ?? 0) + more;
@@ -148,6 +152,8 @@ export async function finishFishing(db, player, now, { avatar = false, minigame 
       db
         .prepare(`UPDATE characters SET version = version + 1, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${pantry.sql}${winterGain.sql} WHERE id = ?`)
         .bind(row.quests, quests, ...sets.binds, ...pantry.binds, ...winterGain.binds, row.id),
+      // The Próby Gildii's trial too, taken before the work began (3049 A).
+      ...trialProgress(db, row.id, { fish: found }, now, takenBefore(options.begun)),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, activity.minutes, avatar, now),
       // The card the work left, a copy (cards.js).

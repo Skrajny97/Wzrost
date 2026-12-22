@@ -14,8 +14,11 @@ import {
   giftStep,
   givenToday,
   goldGift,
+  likedKinds,
   residentGift,
+  standingPresent,
   withGiven,
+  withOnce,
   withTaken,
 } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
@@ -49,6 +52,35 @@ describe('gifts for the residents in the engine', () => {
       smith: 'ore',
       gamehost: 'gold',
     });
+    // Zbylut the goods of the Spiżarnia too, since 0.8.49 (3049 A).
+    assert.deepEqual(likedKinds(residentGift('innkeeper', content)), ['potion', 'pantry']);
+    assert.deepEqual(likedKinds(residentGift('smith', content)), ['ore']);
+  });
+
+  test('a fish, a crop and a dish are goods of the Spiżarnia, a rarer one with more relation within its own group (3049 A)', () => {
+    for (const good of ['roach', 'turnip', 'baked-turnip']) {
+      assert.ok(giftLiked('pantry', good, content), good);
+      assert.equal(giftRelation('pantry', good, content), 10, good);
+    }
+    assert.ok(!giftLiked('pantry', 'comfrey', content));
+    for (const good of ['golden-fish', 'mokosh-grain', 'mokosh-feast']) assert.equal(giftRelation('pantry', good, content), 40, good);
+    assert.deepEqual(giftGoods('pantry', { pantry: { 'golden-fish': 1, roach: 3 } }, content).map((good) => [good.key, good.count]), [['roach', 3], ['golden-fish', 1]]);
+  });
+
+  test("Jagna's own potions come once at Zaufany and once at Przyjaciel, also to those who had the standing before (3043 A)", () => {
+    const at = (points, gifts = null) => standingPresent('herbalist', { points, gifts }, content);
+    const points = (id) => content.settlement.standings.find((standing) => standing.id === id).points;
+    assert.equal(at(points('trusted') - 1), null);
+    assert.deepEqual(at(points('trusted')), { standing: 'trusted', potions: { 'owl-draught': 1, 'bearskin-brew': 1, 'wolf-strength-brew': 1 } });
+    // A friend of old gets both, one after the other.
+    assert.equal(at(points('friend')).standing, 'trusted');
+    const first = withOnce({ given: { herbalist: '2026-12-22' } }, 'herbalist', 'trusted');
+    assert.deepEqual(first, { given: { herbalist: '2026-12-22' }, once: { herbalist: ['trusted'] } });
+    assert.equal(at(points('trusted'), first), null);
+    assert.deepEqual(at(points('friend'), first), { standing: 'friend', potions: { 'burn-brew': 1, 'evil-eye-brew': 1, 'jagna-balm': 1 } });
+    assert.equal(at(points('friend') + 500, withOnce(first, 'herbalist', 'friend')), null);
+    // No one else gives any.
+    assert.equal(standingPresent('smith', { points: 9999, gifts: null }, content), null);
   });
 
   test('a piece is liked only by its kind: herbs, potions, ores apart from gems, and the universal material at any rarity (#295)', () => {
@@ -297,6 +329,8 @@ describe('gifts and presents through the API', () => {
   test("a friend's present waits in their place once a week, and goes into the goods", async () => {
     const osada = await stored();
     osada.relations = { herbalist: friend.points, merchant: friend.points, hermit: friend.points, tanner: friend.points - 1 };
+    // Jagna's own potions taken before.
+    osada.gifts = { once: { herbalist: ['trusted', 'friend'] } };
     await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify(osada)).run();
     const view = await settlement();
     const at = (id) => view.residents.find((one) => one.id === id);
@@ -332,6 +366,7 @@ describe('gifts and presents through the API', () => {
   test('herbs of a present go even into a full bag', async () => {
     const osada = await stored();
     osada.relations = { herbalist: friend.points };
+    osada.gifts = { once: { herbalist: ['trusted', 'friend'] } };
     const database = await db();
     await database.prepare("UPDATE characters SET settlement = ?, herbs = '{}', potions = '{}'").bind(JSON.stringify(osada)).run();
     const { present } = await resident('herbalist');
@@ -345,5 +380,33 @@ describe('gifts and presents through the API', () => {
     assert.equal(taken.status, 200, JSON.stringify(taken.data));
     assert.ok(JSON.parse((await database.prepare('SELECT herbs FROM characters').first()).herbs)[key] > 0);
     assert.equal(taken.data.character.bagUsed, bagCapacity);
+  });
+
+  test("Jagna's own potions wait before the week's present, each set once (3043 A)", async () => {
+    const osada = await stored();
+    osada.relations = { herbalist: friend.points };
+    await (await db()).prepare("UPDATE characters SET settlement = ?, potions = '{}'").bind(JSON.stringify(osada)).run();
+    const claim = () => call('POST', '/api/settlement/residents/present', { cookie, body: { resident: 'herbalist' } });
+    assert.deepEqual((await resident('herbalist')).present, { kind: 'potion', count: 1, name: 'Sowi napar, Wywar niedźwiedziej skóry, Wywar wilczej siły' });
+    const first = await claim();
+    assert.equal(first.status, 200, JSON.stringify(first.data));
+    assert.equal(first.data.present.name, 'Sowi napar, Wywar niedźwiedziej skóry, Wywar wilczej siły');
+    assert.deepEqual(await column('potions'), { 'owl-draught': 1, 'bearskin-brew': 1, 'wolf-strength-brew': 1 });
+    assert.equal((await claim()).data.present.name, 'Wywar od oparzeń, Napar od uroków, Balsam Jagny');
+    assert.deepEqual((await stored()).gifts.once, { herbalist: ['trusted', 'friend'] });
+    // Then the friend's herbs of the week, and nothing more.
+    assert.equal((await claim()).data.present.kind, 'herb');
+    assert.equal((await claim()).data.error.code, 'no_present');
+  });
+
+  test('Zbylut takes a fish of the Spiżarnia as today’s gift (3049 A)', async () => {
+    await (await db()).prepare('UPDATE characters SET pantry = ?').bind(JSON.stringify({ roach: 2, 'baked-turnip': 1 })).run();
+    const { gift } = await resident('innkeeper');
+    assert.deepEqual(gift.kinds, ['potion', 'pantry']);
+    assert.deepEqual(gift.goods.map((good) => [good.kind, good.key]).sort(), [['pantry', 'baked-turnip'], ['pantry', 'roach'], ['potion', 'lesser-healing']]);
+    const given = await call('POST', '/api/settlement/residents/gift', { cookie, body: { resident: 'innkeeper', key: 'roach' } });
+    assert.equal(given.status, 200, JSON.stringify(given.data));
+    assert.deepEqual(given.data.given, { resident: 'innkeeper', kind: 'pantry', name: 'Płotka', count: 1, relation: 10 });
+    assert.deepEqual(await column('pantry'), { roach: 1, 'baked-turnip': 1 });
   });
 });

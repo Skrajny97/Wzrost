@@ -166,4 +166,42 @@ describe('the code review: the Warsztat and the Próby Gildii', () => {
     assert.equal(claimed.data.report.items.length, 1);
     assert.equal((await trial()).progress, 0);
   });
+
+  // 3049 A (22.12.2026): until 0.8.49 only the herbs, the potions and the
+  // Warsztat's items of the professions moved a trial.
+  test('the minerals, the jewels, the fish, the crops and the dishes move their trials, begun after they opened', async () => {
+    const { cookie } = await signUp('majster');
+    const as = (method, path, body) => call(method, path, { cookie, body });
+    const database = await db();
+    await as('POST', '/api/character', { name: 'Majster', classId: 'warrior', appearance: 'male' });
+    await database.prepare(`UPDATE characters SET level = 30, class_level = 25, gold = 5000, pantry = '{"turnip":60}', minerals = '{"quartz":5,"silver-ore":60}'`).run();
+    assert.equal((await as('POST', '/api/guild/found', { name: 'Majstrowie', tag: 'MJ' })).status, 200);
+    await as('GET', '/api/guild/trials');
+    const kinds = ['mineAny', 'jewelAny', 'fishAny', 'farmAny', 'cookAny'];
+    await database.prepare('UPDATE guild_trial_boards SET trials = ?, opened = 0').bind(JSON.stringify(kinds.map((kind) => ({ kind, size: 1, roll: 1 })))).run();
+    await database.prepare("DELETE FROM guild_trials WHERE state = 'active'").run();
+    await as('GET', '/api/guild/trials');
+    const progress = async () => Object.fromEntries((await database.prepare('SELECT kind, progress FROM guild_trials WHERE week = ?').bind(questPeriod('weekly', Date.now(), content).key).all()).results.map((one) => [one.kind, one.progress]));
+    assert.deepEqual(await progress(), Object.fromEntries(kinds.map((kind) => [kind, 0])));
+    const works = [
+      ['mineAny', '/api/professions/mine', { minutes: 60 }, (report) => report.minerals],
+      ['jewelAny', '/api/professions/jewel', { baseId: 'ring', rarity: 'common', count: 2, level: 1 }, (report) => report.items.map(() => ({ count: 1 }))],
+      ['fishAny', '/api/professions/fish', { fish: ['roach'], minutes: 60 }, (report) => report.fish],
+      ['farmAny', '/api/professions/farm', { plots: ['turnip', 'turnip', 'turnip', 'turnip'], minutes: 60 }, (report) => report.crops],
+      ['cookAny', '/api/professions/cook', { recipe: 'baked-turnip', count: 3 }, (report) => [{ count: report.dish.count }]],
+    ];
+    for (const [kind, path, body, made] of works) {
+      const before = await progress();
+      const begun = await as('POST', path, body);
+      assert.equal(begun.status, 201, `${kind}: ${JSON.stringify(begun.data).slice(0, 200)}`);
+      await database.prepare('UPDATE activities SET ends_at = ?').bind(Date.now() - 1).run();
+      const claimed = await as('POST', '/api/hunts/claim');
+      assert.equal(claimed.status, 200, `${kind}: ${JSON.stringify(claimed.data).slice(0, 200)}`);
+      const count = made(claimed.data.report).reduce((sum, one) => sum + one.count, 0);
+      assert.ok(count > 0, kind);
+      const after = await progress();
+      assert.ok(after[kind] > 0 && after[kind] <= count, `${kind}: ${after[kind]} of ${count}`);
+      assert.deepEqual({ ...after, [kind]: 0 }, { ...before, [kind]: 0 }, kind);
+    }
+  });
 });

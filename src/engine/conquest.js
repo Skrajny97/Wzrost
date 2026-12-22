@@ -321,8 +321,8 @@ const rank = (id, content) => content.rarities.findIndex((/** @type {{ id: strin
 // The goods of a profession known up to `known` (the member's level in it,
 // knownLevel): the three rarest by name, then the others together, `share`
 // of an hour of the profession at `level` gathering all of them, the hour
-// shared evenly among them as the profession shares it (expectedHerbs,
-// expectedFish; #419: before 0.8.4 each good had the whole share, so a held
+// shared evenly among them, as the profession shared it before 0.8.49
+// (3044; #419: before 0.8.4 each good had the whole share, so a held
 // Puszcza, Jezioro or Łany gave as much as hours of the profession; `other`:
 // the words of the others). Fewer goods known, more of each (#463).
 /**

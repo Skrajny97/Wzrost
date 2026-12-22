@@ -13,8 +13,10 @@ import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
+import { perkOf } from './perks.js';
 import { addTo, alreadyClaimed, requireProfessions, startLevels, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
+import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { requireOpen } from './mining.js';
 import { trimReports } from './reports.js';
@@ -55,8 +57,10 @@ export async function startFarming(context) {
   // `perPlot`, each sown plot growing its own crops (since 0.7.97; a farming
   // begun before shares the field's time among its plots, harvest).
   const field = Array.from({ length: count }, (_, index) => plots[index] ?? null);
+  // `more`, the Bractwo Zielarzy's share of crops more (3045 A), as now.
   const week = weekFor(row, now);
-  const options = JSON.stringify({ plots: field, begun: now, perPlot: true, ...startLevels(row), ...(week && { week }) });
+  const more = perkOf(row, 'cropYield');
+  const options = JSON.stringify({ plots: field, begun: now, perPlot: true, ...(more > 0 && { more }), ...startLevels(row), ...(week && { week }) });
   // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
   const ends = now + workSpan(body.minutes, workHaste(player));
   try {
@@ -101,10 +105,11 @@ export async function finishFarming(db, player, now, { avatar = false, minigame 
   const before = professionState(JSON.parse(row.professions ?? '{}'), profession.id);
   const options = JSON.parse(activity.options ?? '{}');
   // Crops the data no longer has leave their plots empty; the week it began
-  // in gives its share of the crops (weeks.js); past the mastery some come
+  // in and the Bractwo Zielarzy give their shares of the crops (weeks.js,
+  // 3045 A); past the mastery some come
   // twice.
   const plots = (options.plots ?? []).map((id) => (typeof id === 'string' && content().cropsById[id] ? id : null));
-  const week = weekFactor(keptWeek(options), 'crops');
+  const week = weekFactor(keptWeek(options), 'crops') * (1 + (options.more ?? 0));
   const sown = plots.some((id) => id !== null);
   const { found, lucky, byPlot } = sown ? harvest({ plots, minutes: activity.minutes, level: before.level, seed: activity.seed, week, shared: options.perPlot !== true }, content()) : { found: {}, lucky: {}, byPlot: plots.map(() => null) };
   // The mini-game's hits (minigame.js; 1006): their share more of the
@@ -155,6 +160,8 @@ export async function finishFarming(db, player, now, { avatar = false, minigame 
       db
         .prepare(`UPDATE characters SET version = version + 1, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${pantry.sql} WHERE id = ?`)
         .bind(row.quests, quests, ...sets.binds, ...pantry.binds, row.id),
+      // The Próby Gildii's trial too, taken before the work began (3049 A).
+      ...trialProgress(db, row.id, { crops: found }, now, takenBefore(options.begun)),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, activity.minutes, avatar, now),
       // The card the work left, a copy (cards.js).

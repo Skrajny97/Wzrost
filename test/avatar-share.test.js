@@ -2,7 +2,7 @@
 // src/server/professions.js, workGains; 10.11.2026, the author: „Awatar
 // niech od teraz daje 1/4 tego co zdobyłaby postać - XPa i wpływ na level
 // Profesji w podobnej ilości - tak jakby gracz robił te czynności”): its
-// claimed work brings the character a quarter of the character's XP and,
+// claimed work brings the character half of the character's XP (a quarter until 0.8.49) and,
 // since 0.3.87 (1020.1: „Awatar z pełnym doświadczeniem”), all of the
 // profession's XP the same work of the character would, with the levels,
 // HP, Time Points and stats they bring. Its claim, as the character's own,
@@ -47,11 +47,12 @@ describe('the Awatar Systemu\'s share', () => {
     assert.equal((await call('POST', '/api/avatar/buy', { cookie })).status, 200);
   });
 
-  test('a quarter of the XP and all of the profession, in the data', () => {
-    assert.deepEqual([share, professionShare], [0.25, 1]);
+  test('half of the XP and all of the profession, in the data and in its descriptions (the author, 22.12.2026)', () => {
+    assert.deepEqual([share, professionShare], [0.5, 1]);
+    for (const text of [content.avatar.description, content.avatar.brief, content.avatar.second.description]) assert.match(text, /cały postęp profesji i połowę (doświadczenia|XP) postaci/);
   });
 
-  test('its gathering brings a quarter of the XP and all of the profession\'s progress the character\'s own brings', async () => {
+  test('its gathering brings half of the XP and all of the profession\'s progress the character\'s own brings', async () => {
     // The character's own hour.
     assert.equal((await gather()).status, 201);
     await age('activities', 60);

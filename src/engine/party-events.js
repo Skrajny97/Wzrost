@@ -163,7 +163,7 @@ function herbsKnown(character, content) {
 }
 
 // The best healing potion a character of `level` may get: of a level up to
-// its own, the recipes a resident of the Osada teaches left out (Balsam
+// its own, but those a resident of the Osada gives (gifts.standing: Balsam
 // Jagny stays hers to give).
 /**
  * @param {number} level
@@ -171,8 +171,9 @@ function herbsKnown(character, content) {
  * @returns {Record<string, any> | null}
  */
 function healingFor(level, content) {
+  const given = new Set(Object.values(content.settlement?.gifts?.standing ?? {}).flatMap((/** @type {Record<string, any>} */ standings) => Object.values(standings).flatMap((/** @type {Record<string, number>} */ potions) => Object.keys(potions))));
   return content.potions
-    .filter((/** @type {Record<string, any>} */ potion) => potion.effect?.heal && !potion.taught && potion.level <= level)
+    .filter((/** @type {Record<string, any>} */ potion) => potion.effect?.heal && !given.has(potion.id) && potion.level <= level)
     .reduce((/** @type {Record<string, any> | null} */ best, /** @type {Record<string, any>} */ potion) => (!best || potion.level > best.level ? potion : best), null);
 }
 

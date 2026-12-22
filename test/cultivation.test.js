@@ -257,7 +257,7 @@ describe('Kultywacja: the plan for the card', () => {
 
   test("an Awatar's plan (26.11.2026): its share of the character XP up to the same cap, the Kultywacja's XP whole", () => {
     const share = content.avatar.share;
-    assert.equal(share, 0.25);
+    assert.equal(share, 0.5);
     const character = { level: 104, xp: 1234, classLevel: 124 };
     const progress = { level: 2, xp: 600 };
     const durations = cultivationMinutes(content);
@@ -273,7 +273,7 @@ describe('Kultywacja: the plan for the card', () => {
     assert.equal(plan.rate, Math.round(rate * share));
     assert.equal(plan.minutes, Math.ceil((plan.cap / (rate * share)) * 60));
     plan.lengths.forEach((length, index) => {
-      // A quarter of what the character's own meditation keeps, rounded as
+      // That share of what the character's own meditation keeps, rounded as
       // an Awatar's share of a work is.
       const kept = Math.round(cultivationXp(rate, length.minutes) * share);
       assert.equal(cultivationKept(rate, length.minutes, share), kept);

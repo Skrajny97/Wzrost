@@ -14,7 +14,7 @@
 // trophies (#343, trophies.js in the engine) hang by land as in the
 // Bestiariusz, each in the picture of its creature's old material.
 
-import { herbSprite, itemSprite, materialSprite, mineralSprite, potionSprite, trophySprite } from '../art.js';
+import { herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, trophySprite } from '../art.js';
 import { bestiaryReady, placeReady } from '../bestiary.js';
 import { cardFace } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
@@ -66,6 +66,7 @@ const chestText = (chest) =>
 const COUNTS = {
   potions: (count) => countOf(count, 'miksturę', 'mikstury', 'mikstur'),
   herbs: (count) => countOf(count, 'zioło', 'zioła', 'ziół'),
+  pantry: (count) => countOf(count, 'towar', 'towary', 'towarów'),
   materials: (count) => countOf(count, 'materiał', 'materiały', 'materiałów'),
   parts: (count) => countOf(count, 'część', 'części', 'części'),
   minerals: (count) => countOf(count, 'minerał', 'minerały', 'minerałów'),
@@ -77,6 +78,7 @@ const ART = {
   items: (entry) => itemSprite({ base: entry.id }) ?? icon(entry.slotId, { size: 28 }),
   potions: (entry) => potionSprite(entry.id) ?? icon('flask', { size: 28 }),
   herbs: (entry) => herbSprite(entry.id) ?? icon('leaf', { size: 28 }),
+  pantry: (entry) => pantrySprite(entry.id) ?? icon('fish', { size: 28 }),
   materials: (entry) => materialIcon(entry.id, 28),
   parts: (entry) => materialSprite(entry.id) ?? icon('hammer', { size: 28 }),
   minerals: (entry) => mineralSprite(entry.id) ?? icon('ore', { size: 28 }),
@@ -94,7 +96,7 @@ export function mountEncyclopedia(container, { params }) {
   // their own accounts did not count (the author, 10.12.2026: „Jak to
   // działa?”).
   const how = howItWorks(null, [
-    t('Encyklopedia zapisuje to, co Twoja postać zdobyła sama: na wyprawach, w walkach i w profesjach. Przedmiot zapisuje się, gdy postać ma go w plecaku, na sobie albo w Przechowalni, i zostaje zapisany na stałe. Tak samo zioła, mikstury, materiały, części i minerały.'),
+    t('Encyklopedia zapisuje to, co Twoja postać zdobyła sama: na wyprawach, w walkach i w profesjach. Przedmiot zapisuje się, gdy postać ma go w plecaku, na sobie albo w Przechowalni, i zostaje zapisany na stałe. Tak samo zioła, mikstury, ryby, plony, potrawy, materiały, części i minerały.'),
     t('Nie liczy się nic, co postać kupiła albo dostała od innych: z Wymiany, z Targowiska, od kupców ani ze Skrzyni Konta. Dotyczy to także rzeczy przekazanych między Twoimi postaciami albo kontami.'),
     t('Gdy rozbierzesz na Stole rozbiórki przedmiot z wymiany, on sam się nie zapisze, ale części z gotowego zlecenia stołu liczą się już jako Twoje.'),
   ]);
@@ -121,7 +123,7 @@ export function mountEncyclopedia(container, { params }) {
     return new Set(
       [
         ready(book.items.tiers.flatMap((tier) => tier.sets)) && 'items',
-        ...['potions', 'herbs', 'materials', 'parts', 'minerals', 'trophies'].filter((kind) => book[kind] && ready(book[kind].chests)),
+        ...['potions', 'herbs', 'pantry', 'materials', 'parts', 'minerals', 'trophies'].filter((kind) => book[kind] && ready(book[kind].chests)),
         bestiaryReady(state.character, state.content) > 0 && 'bestiary',
       ].filter(Boolean),
     );
@@ -129,10 +131,12 @@ export function mountEncyclopedia(container, { params }) {
 
   function renderTabs() {
     const ready = readyTabs();
-    // Eight tabs: three, three and two; nine, with the cards' and the
-    // trophies' (#343): three rows of three (styles.css).
+    // Eight tabs: three, three and two; nine, with the Spiżarnia's (3048 A):
+    // three rows of three; ten, with the trophies' too (#343): two rows of
+    // three and one of four (styles.css).
     tabs.classList.toggle('encyclopedia-tabs--eight', book.tabs.length === 8);
     tabs.classList.toggle('encyclopedia-tabs--nine', book.tabs.length === 9);
+    tabs.classList.toggle('encyclopedia-tabs--ten', book.tabs.length === 10);
     fill(
       tabs,
       book.tabs.map((each) =>
@@ -162,6 +166,7 @@ export function mountEncyclopedia(container, { params }) {
       items: itemsTab,
       potions: () => tieredTab('potions'),
       herbs: () => tieredTab('herbs'),
+      pantry: pantryTab,
       materials: () => flatTab('materials'),
       parts: () => flatTab('parts'),
       minerals: () => tieredTab('minerals', true),
@@ -366,6 +371,30 @@ export function mountEncyclopedia(container, { params }) {
   function flatTab(kind) {
     const part = book[kind];
     return [summary(part), countChests(kind, part.chests), h('ul', { class: 'bag-grid' }, part.entries.map((entry) => tile(kind, entry, entry.found ? rarityColor(entry.rarity) : null)))];
+  }
+
+  // The Spiżarnia (3048 A): the fish, the crops and the dishes, each part
+  // folding under its name with how much of it is discovered, the first one
+  // unfolded at first.
+  function pantryTab() {
+    const part = book.pantry;
+    if (!part) return itemsTab();
+    return [
+      summary(part),
+      countChests('pantry', part.chests),
+      part.groups.map((group, index) =>
+        foldable(
+          `pantry:${group.id}`,
+          index === 0,
+          'encyclopedia-section',
+          [
+            h('h2', { class: 'section-title encyclopedia-tier', text: group.name }),
+            h('span', { class: 'encyclopedia-fold-count', text: `${group.entries.filter((entry) => entry.found).length} ${t('z {max}', { max: group.entries.length })}` }),
+          ],
+          h('ul', { class: 'bag-grid' }, group.entries.map((entry) => tile('pantry', entry, null))),
+        ),
+      ),
+    ];
   }
 
   // The Bestiariusz of every land and its inner regions, as at the Walka.

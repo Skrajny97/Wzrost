@@ -23,7 +23,7 @@ import { counted, decimalText } from './text.js';
 /**
  * @typedef {object} RelationOptions
  * @property {boolean} [cards] Whether the game has Talia Systemu (the server's CARDS), so Szczęsny's packs; true by default.
- * @property {Record<string, number>} [reputation] The character's reputation with the brotherhoods: the Bractwo Łowców's adds to what Wszebor pays, and the Bractwo Zielarzy's may have taught Jagna's recipes already.
+ * @property {Record<string, number>} [reputation] The character's reputation with the brotherhoods: the Bractwo Łowców's adds to what Wszebor pays.
  */
 
 // Each perk of a relation that may change with its standing: its value at
@@ -56,10 +56,7 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
   if (settlement.forge?.resident === residentId) perks.forge = (points) => forgeTopRarity(points, content);
   // Jagna and Wszebor pay more than the scrapper (premium; Wszebor also
   // the Bractwo Łowców's points, as his trade adds them), sell more goods
-  // (Jagna's sell.stock; Wszebor's rarer ones, sell.topRarity, #262) and
-  // teach (Jagna's rare recipes, which the Bractwo Zielarzy's reputation
-  // may have taught already: a recipe counts once its standing is above
-  // that reputation).
+  // (Jagna's sell.stock; Wszebor's rarer ones, sell.topRarity, #262).
   if (settlement.herbalist?.resident === residentId) {
     perks.premium = (points) => herbalistPremium(points, content);
     if (settlement.herbalist.sell) {
@@ -69,9 +66,6 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
       // the relation (#428), as Wszebor's.
       perks.slower = (points) => 1 - herbalistLevelGrowth(points, content);
     }
-    const known = Math.max(0, ...(settlement.herbalist.teaching ?? []).filter((/** @type {{ kind: string }} */ way) => way.kind === 'reputation').map((/** @type {{ id: string }} */ way) => reputation[way.id] ?? 0));
-    const taughtFrom = (/** @type {{ taught?: string }} */ potion) => standings[from(potion.taught ?? '')]?.points ?? Infinity;
-    perks.recipes = (points) => content.potions.filter((/** @type {{ taught?: string }} */ potion) => potion.taught && taughtFrom(potion) <= points && taughtFrom(potion) > known).length;
   }
   if (settlement.tannery?.resident === residentId) {
     perks.premium = (points) => tanneryPremium(points, content) + brotherhoodPerk('tanneryPremium', reputation, content);
@@ -102,6 +96,13 @@ function perksOf(residentId, content, { cards = true, reputation = {} }) {
   // Mirosław's relation strengthens the mount (#394, stable.relationShorter):
   // the share it adds to the mount's at the standing.
   if (settlement.stable?.relationShorter && settlement.stable.resident === residentId) perks.mount = (points) => relationShare(points, content);
+  // The potions given once at a standing (gifts.standing, 3043 A: Jagna's
+  // own at Zaufany and at Przyjaciel), all up to it.
+  const once = settlement.gifts?.standing?.[residentId];
+  if (once) {
+    perks.potions = (points) =>
+      Object.entries(once).reduce((sum, [id, potions]) => sum + (index(points) >= from(id) ? Object.values(potions).reduce((many, count) => many + count, 0) : 0), 0);
+  }
   // A friend's present of the week (gifts.from, 818.2), from those who
   // leave one.
   const weekly = settlement.gifts?.residents?.find((/** @type {{ resident: string }} */ one) => one.resident === residentId)?.weekly;
@@ -114,8 +115,8 @@ const COUNTS = new Set(['choices', 'herbs', 'legendary']);
 
 // A perk as its line says it (residentRelation.perks): shares in percents
 // (to a tenth, "2,5" in Polish, "2.5" in English), counts with their nouns,
-// a rarity by its name, a yes by the words alone; the recipes, new at the
-// standing, by how many come there.
+// a rarity by its name, a yes by the words alone; the potions, given once at
+// the standing, by how many come there.
 /**
  * @param {string} kind
  * @param {number | boolean | string} value
@@ -127,7 +128,7 @@ function perkWords(kind, value, before, content) {
   const fill = (/** @type {Record<string, unknown>} */ vars) => counted(words[kind], vars).replace(/\{(\w+)\}/g, (/** @type {string} */ whole, /** @type {string} */ name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
   if (typeof value === 'boolean') return words[kind];
   if (kind === 'forge' || kind === 'materials') return fill({ rarity: content.raritiesById[String(value)]?.name ?? value });
-  if (kind === 'recipes') return fill({ count: Number(value) - Number(before) });
+  if (kind === 'potions') return fill({ count: Number(value) - Number(before) });
   if (COUNTS.has(kind)) return fill({ count: Number(value) });
   return fill({ percent: decimalText(Math.round(Number(value) * 1000) / 10, content) });
 }

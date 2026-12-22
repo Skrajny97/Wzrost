@@ -27,7 +27,7 @@
 // „Kultywacja Awatarem (26.11.2026)”; the author: „Do tego trzeba pozwolić
 // robić Kultywację Awatarem. Ale tylko jednym na raz”): the Kultywacja's XP
 // whole, as its profession's work (avatar.professionShare), and its
-// `share` of the character XP (avatar.share, a quarter; cultivationKept,
+// `share` of the character XP (avatar.cultivationShare; cultivationKept,
 // cultivationPlan), under the same cap.
 
 import { gainXp, xpPerHour, xpToNext } from './progression.js';

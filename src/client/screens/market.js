@@ -19,6 +19,14 @@
 // goods chosen ("Wystaw na Targowisku", bagListing; a player's proposal
 // passed on by the author, 27.11.2026).
 //
+// An offer goes up as an auction, with "Kup teraz" beside if its seller
+// wants, or with "Kup teraz" alone (the author, 22.12.2026: „włączyć możliwość
+// sprzedawania na zasadzie tylko Kup teraz, bez licytacji”), and a stack
+// then by the piece too, at a price of its own (a player's idea, the
+// author: „pozwalaniu z pozycji sprzedającego włączyć opcje kupowania po
+// sztuce”): "Kup sztuki" takes as many as the buyer wants (piecesSheet),
+// "Kup całość" all that is left.
+//
 // Talia Systemu's cards too, where the game has them (`market.cards`;
 // DECISIONS.md, "Karty Talii: Skrzynia Konta, Targowisko i Wymiana"): their
 // copies go up and are bought as goods, with tabs of their own, each offer
@@ -109,11 +117,18 @@ const SORTS = [
   ['dear', 'Najdroższe'],
   ['new', 'Najnowsze'],
 ];
+// Over the items also by their level (a player's wish passed on by the
+// author, 22.12.2026: „oprócz ceny i czasu dać jeszcze po lvlu”).
+const LEVEL_SORTS = [
+  ['high', 'Poziom ↓', 'Od najwyższego poziomu'],
+  ['low', 'Poziom ↑', 'Od najniższego poziomu'],
+];
+const ALL_SORTS = [...SORTS, ...LEVEL_SORTS];
 const SORT_KEY = 'insight-market-sort';
 function savedSort() {
   try {
     const saved = localStorage.getItem(SORT_KEY);
-    return SORTS.some(([id]) => id === saved) ? saved : 'ends';
+    return ALL_SORTS.some(([id]) => id === saved) ? saved : 'ends';
   } catch {
     return 'ends';
   }
@@ -125,6 +140,37 @@ function saveSort(sort) {
     // The order then lasts for this visit only.
   }
 }
+// How "Wystaw" puts an offer up (22.12.2026): the last choice of the player
+// stays on the device, as the order of the offers does.
+const WAYS = [
+  ['auction', 'Licytacja'],
+  ['fixed', 'Tylko „Kup teraz”'],
+];
+const WAY_KEY = 'insight-market-way';
+const PIECES_KEY = 'insight-market-pieces';
+// The levels of the items looked for, kept the same way: "mine" for "Na mój
+// poziom", "40-80" for from and to (either may be missing), or nothing.
+const LEVEL_KEY = 'insight-market-level';
+function kept(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function keep(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The choice then lasts for this sheet only.
+  }
+}
+function savedLevel() {
+  const saved = kept(LEVEL_KEY);
+  const [, from, to] = /^(\d*)-(\d*)$/.exec(saved ?? '') ?? [];
+  return { level: saved === 'mine' ? 'mine' : null, from: Number(from) || null, to: Number(to) || null };
+}
+const saveLevel = ({ level, from, to }) => keep(LEVEL_KEY, level ?? (from || to ? `${from ?? ''}-${to ?? ''}` : ''));
 const REASONS = { won: 'wygrana licytacja', bought: 'kupione', returned: 'wraca do Ciebie', sold: 'zapłata za sprzedaż' };
 // The cards of Talia Systemu as the Targowisko's last answer brings them:
 // the copies of each the character has (`have`, by "kind:id"), the top
@@ -575,7 +621,7 @@ export function numberField(id, label, value, least, most) {
     if (raw === '' || !Number.isInteger(number) || number < least || number > most) throw new Error(t('{label}: wpisz od {least} do {most}.', { label, least: formatNumber(least), most: formatNumber(most) }));
     return number;
   };
-  return { element, read };
+  return { element, input, read };
 }
 
 // What the scrapper pays for the goods, under their name while the player
@@ -634,18 +680,28 @@ function hoursPicker({ minHours, hours: longest, usualHours }, start = null) {
     more.disabled = hours === longest;
   }
   set(hours);
+  const title = h('span', { class: 'duration-title' }, t('Czas licytacji'));
   const element = h(
     'div',
     { class: 'duration-picker' },
-    h('p', { class: 'duration-head' }, h('span', { class: 'duration-title' }, t('Czas licytacji')), value),
+    h('p', { class: 'duration-head' }, title, value),
     h('div', { class: 'duration-row' }, less, slider, more),
     h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: text(minHours) }), h('span', { text: text(longest) })),
   );
-  return { element, read: () => hours };
+  // An offer without bidding has a time of its own name.
+  const name = (text) => {
+    title.textContent = text;
+    slider.setAttribute('aria-label', text);
+  };
+  return { element, read: () => hours, name };
 }
 
-// The second step of "Wystaw": the goods chosen, their count for a stack,
-// the starting price, "Kup teraz" and the auction's length. `numbers`: the
+// The second step of "Wystaw": the goods chosen, their count for a stack, how
+// they go up (WAYS), the prices and how long. An auction has a starting
+// price and, if the seller wants, "Kup teraz"; "Tylko „Kup teraz”" one
+// price, and for a stack „Sprzedawaj też na sztuki”: the price of a piece
+// and, if the seller wants, one of the whole, with what a piece comes to in
+// it and a word when the pieces alone are cheaper. `numbers`: the
 // Targowisko's (its own answer, or the character's `market` for the bag);
 // `send(button, body)` puts the offer up. From the bag (bagListing) the
 // sheet comes without the Targowisko's list of goods, so `intro` says over
@@ -657,12 +713,20 @@ function hoursPicker({ minHours, hours: longest, usualHours }, start = null) {
 // (a player's idea passed on by the author, 7.12.2026: „wystaw ponownie”).
 export function priceSheet(goods, numbers, { send, intro = false, pieces = goods.count, opened = new Set(), again = null }) {
   const { maxPrice } = numbers;
+  const first = Math.min(goods.count, Math.max(1, pieces));
   const count =
     goods.kind === 'item' || again
       ? null
-      : numberField('market-count', t('Ile sztuk (masz {count})', { count: formatNumber(goods.count) }), Math.min(goods.count, Math.max(1, pieces)), 1, goods.count);
-  const start = numberField('market-start', t('Cena wywoławcza (zł)'), again?.startPrice ?? null, 1, maxPrice);
-  const now = numberField('market-buy-now', t('„Kup teraz” (zł, może zostać puste)'), again?.buyNow ?? null, 1, maxPrice);
+      : numberField('market-count', t('Ile sztuk (masz {count})', { count: formatNumber(goods.count) }), first, 1, goods.count);
+  const againFixed = Boolean(again) && again.buyNow !== null && again.startPrice >= again.buyNow;
+  let way = again ? (againFixed ? 'fixed' : 'auction') : kept(WAY_KEY) === 'fixed' ? 'fixed' : 'auction';
+  let byPiece = again ? Boolean(again.piecePrice) : kept(PIECES_KEY) === 'on';
+  const auction = againFixed ? null : again;
+  const start = numberField('market-start', t('Cena wywoławcza (zł)'), auction?.startPrice ?? null, 1, maxPrice);
+  const now = numberField('market-buy-now', t('„Kup teraz” (zł, może zostać puste)'), auction?.buyNow ?? null, 1, maxPrice);
+  const fixed = numberField('market-price', t('Cena (zł)'), againFixed ? again.buyNow : null, 1, maxPrice);
+  const piece = numberField('market-piece', t('Cena za sztukę (zł)'), again?.piecePrice ?? null, 1, maxPrice);
+  const all = numberField('market-whole', t('Cena za całość (zł, może zostać puste)'), again?.piecePrice ? again.buyNow : null, 1, maxPrice);
   const length = hoursPicker(numbers, again?.hours ?? null);
   // A stack put up again goes whole: its count in the title.
   const whole = again && goods.kind !== 'item' && goods.count > 1;
@@ -691,11 +755,90 @@ export function priceSheet(goods, numbers, { send, intro = false, pieces = goods
       text: decks.length > 1 ? filled(cardWord('putDecks'), { decks: decks.join(', ') }) : filled(cardWord('putDeck'), { deck: decks[0] }),
     });
   if (warn && count) {
-    const input = count.element.querySelector('input');
-    const check = () => (warn.hidden = Number(input.value) !== goods.count);
-    input.addEventListener('input', check);
+    const check = () => (warn.hidden = Number(count.input.value) !== goods.count);
+    count.input.addEventListener('input', check);
     check();
   }
+  // How it goes up: the fields of the way chosen, the tick only over two
+  // pieces or more, and what the whole comes to for a piece.
+  const countNow = () => (count ? Number(count.input.value || first) : goods.count);
+  const stack = goods.kind !== 'item' && goods.count > 1;
+  const split = () => way === 'fixed' && stack && byPiece && countNow() > 1;
+  const ways = WAYS.map(([id, label]) => h('button', { type: 'button', class: 'segmented-option', 'data-way': id, text: t(label), onClick: () => choose(id) }));
+  const wayNote = h('p', { class: 'muted market-way-note' });
+  const tick = h('input', {
+    type: 'checkbox',
+    id: 'market-by-piece',
+    class: 'avoid-rare-box',
+    checked: byPiece,
+    onChange: () => {
+      byPiece = tick.checked;
+      if (!again) keep(PIECES_KEY, byPiece ? 'on' : 'off');
+      show();
+    },
+  });
+  const tickRow = h('label', { class: 'avoid-rare', for: 'market-by-piece' }, tick, h('span', { text: t('Sprzedawaj też na sztuki') }));
+  const share = h('p', { class: 'muted market-share', 'aria-live': 'polite' });
+  const cheaper = h('p', { class: 'region-warning market-cheaper', 'aria-live': 'polite' });
+  const together = h('p', { class: 'sheet-text', text: t('Cena dotyczy wszystkich wystawionych sztuk razem.') });
+  function choose(id) {
+    way = id;
+    if (!again) keep(WAY_KEY, id);
+    show();
+  }
+  function tell() {
+    const pieces = countNow();
+    const typed = (field) => {
+      const value = Number(field.input.value);
+      return Number.isInteger(value) && value >= 1 ? value : null;
+    };
+    const one = typed(piece);
+    const whole = typed(all);
+    const sum = one && pieces > 1 ? one * pieces : null;
+    const dearer = Boolean(whole && sum && sum < whole);
+    share.textContent = dearer
+      ? ''
+      : whole && pieces > 1
+        ? t('W całości sztuka wychodzi po {gold} zł.', { gold: formatDecimal(Math.round((whole / pieces) * 10) / 10) })
+        : sum
+          ? t('Bez tej ceny całość kosztuje {gold} zł.', { gold: formatNumber(sum) })
+          : '';
+    share.hidden = !split() || !share.textContent;
+    cheaper.textContent = dearer ? t('Osobno wszystkie sztuki kosztują {gold} zł, czyli mniej niż całość. Za całość kupujący też zapłaci tylko tyle.', { gold: formatNumber(sum) }) : '';
+    cheaper.hidden = !split() || !cheaper.textContent;
+  }
+  function show() {
+    const bids = way === 'auction';
+    const apart = split();
+    for (const button of ways) button.setAttribute('aria-pressed', String(button.dataset.way === way));
+    wayNote.textContent = bids
+      ? t('Gracze podbijają cenę, a „Kup teraz” kończy licytację od razu.')
+      : apart
+        ? t('Bez licytacji. Każdy kupi tyle sztuk, ile chce, albo wszystko, co zostało, a cena całości maleje razem z tym, co zostało.')
+        : t('Stała cena, bez licytacji.');
+    start.element.hidden = !bids;
+    now.element.hidden = !bids;
+    tickRow.hidden = bids || !stack || countNow() < 2;
+    fixed.element.hidden = bids || apart;
+    piece.element.hidden = !apart;
+    all.element.hidden = !apart;
+    together.hidden = apart;
+    length.name(bids ? t('Czas licytacji') : t('Czas oferty'));
+    tell();
+  }
+  for (const field of [piece, all]) field.input.addEventListener('input', tell);
+  count?.input.addEventListener('input', show);
+  const asked = () => {
+    if (way === 'auction') return { startPrice: start.read(), buyNow: now.read(true) };
+    if (split()) {
+      const prices = { piecePrice: piece.read(), buyNow: all.read(true) };
+      if (prices.piecePrice * countNow() > maxPrice) throw new Error(t('Wszystkie sztuki razem mogą kosztować najwyżej {gold} zł. Obniż cenę za sztukę albo wystaw mniej.', { gold: formatNumber(maxPrice) }));
+      return prices;
+    }
+    const price = fixed.read();
+    return { startPrice: price, buyNow: price };
+  };
+  show();
   // The fields read, or what is wrong with them. A stack put up again goes
   // whole, with no count to choose (the author's screenshot, 14.12.2026:
   // „Cannot read properties of null (reading 'read')” under "Wystaw").
@@ -705,8 +848,7 @@ export function priceSheet(goods, numbers, { send, intro = false, pieces = goods
       body = {
         kind: goods.kind,
         ...(goods.kind === 'item' ? { itemId: goods.itemId } : { key: goods.key, count: count ? count.read() : goods.count }),
-        startPrice: start.read(),
-        buyNow: now.read(true),
+        ...asked(),
         hours: length.read(),
       };
     } catch (error) {
@@ -725,11 +867,19 @@ export function priceSheet(goods, numbers, { send, intro = false, pieces = goods
     scrap && h('p', { class: 'muted market-scrap', text: scrap }),
     average,
     intro && h('p', { class: 'sheet-text', text: listingText(numbers) }),
-    (count || whole) && h('p', { class: 'sheet-text', text: t('Cena dotyczy wszystkich wystawionych sztuk razem.') }),
+    h('div', { class: 'segmented market-ways', role: 'group', 'aria-label': t('Jak sprzedajesz') }, ways),
+    wayNote,
+    (count || whole) && together,
     count?.element,
     warn,
+    tickRow,
     start.element,
     now.element,
+    fixed.element,
+    piece.element,
+    all.element,
+    share,
+    cheaper,
     length.element,
     h(
       'div',
@@ -791,16 +941,24 @@ export function mountMarket(holder) {
   // but its order (savedSort): which offers (`show`: "Wszystko", "Dla mnie"
   // or "Licytuję"), the tab of the kind of goods, the class an item is for,
   // who of the character's own shops ("Dla mnie": 'me' or a companion's
-  // id), the Tier of an item, the rarity, the category, the order and how
-  // many offers (null: a page). The server answers with the search as it
-  // made it (`view`), a choice with nothing left in it given way.
-  const view = { show: ALL, kind: 'item', classId: null, who: 'me', tier: null, rarity: null, category: ALL, sort: savedSort(), limit: null };
+  // id), how an offer is sold (`way`: an auction or "Kup teraz" alone), the
+  // Tier of an item, the rarity, the category, the order and how many offers
+  // (null: a page), and the levels of the items (savedLevel), which stay
+  // from visit to visit as the order does. The server answers with the
+  // search as it made it (`view`), a choice with nothing left in it given way.
+  const view = { show: ALL, kind: 'item', classId: null, who: 'me', way: null, tier: null, rarity: null, category: ALL, sort: savedSort(), limit: null, ...savedLevel() };
+  // Whether the list is of items, which have levels.
+  const ofItems = () => view.show === FOR_ME || (view.show === ALL && view.kind === 'item');
   // The search as the server takes it, in a query or an action's body.
   const asked = () => {
     const search = { show: view.show, sort: view.sort };
     if (view.show === ALL) search.kind = view.kind;
     if (view.show === ALL && view.kind === 'item' && view.classId) search.classId = view.classId;
     if (view.show === FOR_ME) search.who = view.who;
+    if (view.way && view.show !== BIDDING) search.way = view.way;
+    if (ofItems() && view.level) search.level = view.level;
+    if (ofItems() && view.from) search.from = String(view.from);
+    if (ofItems() && view.to) search.to = String(view.to);
     if (view.tier) search.tier = view.tier;
     if (view.rarity) search.rarity = view.rarity;
     if (view.category !== ALL) search.category = view.category;
@@ -809,6 +967,7 @@ export function mountMarket(holder) {
   };
   // The answer's search over the page's: the choices that gave way.
   const answered = (made) => {
+    if (made.show !== BIDDING) view.way = made.way ?? null;
     view.tier = made.tier ?? null;
     view.rarity = made.rarity;
     view.category = made.category;
@@ -987,46 +1146,145 @@ export function mountMarket(holder) {
     if (sure) act(button, '/api/market/buy', { offerId: offer.id }, t('Kupione. Towar czeka w zakładce „Moje”.'));
   }
 
+  // "Kup sztuki" of an offer sold by the piece: how many, typed or by the
+  // buttons, up to those left and what the gold allows, with what they cost
+  // together; all that is left at the price of the whole, which the sheet
+  // points out when so many pieces would cost no less.
+  const piecesOf = (offer, count) => (count >= offer.goods.count ? offer.buyNow : count * offer.pieces.price);
+  const affordable = (offer) => (state.character.gold >= offer.buyNow ? offer.goods.count : Math.min(offer.goods.count, Math.floor(state.character.gold / offer.pieces.price)));
+  // A purchase of what someone else took meanwhile: the offers asked anew.
+  const buyPieces = (offer, count) =>
+    send('/api/market/buy', { offerId: offer.id, count }, ({ bought }) => t('Kupione: {name} ×{count}. Towar czeka w zakładce „Moje”.', { name: offer.goods.name, count: formatNumber(bought.count) })).catch((error) => {
+      if (error.status === 409) {
+        closeSheet();
+        load();
+      }
+      throw error;
+    });
+
+  function piecesSheet(offer) {
+    const left = offer.goods.count;
+    const most = affordable(offer);
+    const input = h('input', { type: 'number', id: 'market-pieces', class: 'trade-number', min: '1', max: String(most), step: '1', inputmode: 'numeric', 'aria-label': t('Ile sztuk'), onInput: () => tell() });
+    const typed = () => (Number.isInteger(Number(input.value)) ? Number(input.value) : 0);
+    const set = (count) => {
+      input.value = String(Math.min(most, Math.max(1, count)));
+      tell();
+    };
+    const step = (sign, label) => h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': label, text: sign < 0 ? '−' : '+', onClick: () => set(typed() + sign) });
+    const less = step(-1, t('Mniej'));
+    const more = step(1, t('Więcej'));
+    const quick = [1, 10, 100].filter((count) => count < most);
+    const chip = (count, text) => h('button', { type: 'button', class: 'market-filter', text, onClick: () => set(count) });
+    const note = h('p', { class: 'muted market-share', 'aria-live': 'polite' });
+    const go = h('button', { type: 'button', class: 'button button--system', onClick: (event) => withButton(event.currentTarget, () => buyPieces(offer, typed())) });
+    function tell() {
+      const count = typed();
+      const fits = count >= 1 && count <= most;
+      go.disabled = !fits;
+      go.textContent = fits ? t('Kup {count} szt. za {gold} zł', { count: formatNumber(count), gold: formatNumber(piecesOf(offer, count)) }) : t('Kup sztuki');
+      less.disabled = count <= 1;
+      more.disabled = count >= most;
+      note.textContent =
+        count > left
+          ? t('Zostało {count} szt.', { count: formatNumber(left) })
+          : count > most
+            ? t('Stać Cię na {count} szt.', { count: formatNumber(most) })
+            : count < left && most === left && count * offer.pieces.price >= offer.buyNow
+              ? t('Całość ({count} szt.) kosztuje {gold} zł, więc wyjdzie Ci taniej.', { count: formatNumber(left), gold: formatNumber(offer.buyNow) })
+              : '';
+      note.hidden = !note.textContent;
+    }
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Kup sztuki') }),
+      goodsEntry(offer.goods, `pieces:${offer.id}`, offer),
+      h('p', { class: 'sheet-text', text: t('Sztuka kosztuje {gold} zł. Towar odbierzesz w zakładce „Moje”.', { gold: formatNumber(offer.pieces.price) }) }),
+      h('div', { class: 'market-pieces-row' }, less, input, more),
+      h(
+        'div',
+        { class: 'market-filters', role: 'group', 'aria-label': t('Ile sztuk') },
+        quick.map((count) => chip(count, formatNumber(count))),
+        chip(most, most === left ? t('Wszystkie ({count})', { count: formatNumber(left) }) : t('Na ile Cię stać ({count})', { count: formatNumber(most) })),
+      ),
+      note,
+      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
+    );
+    set(1);
+  }
+
+  // "Kup całość": all that is left, as the page shows it.
+  async function buyWhole(offer, button) {
+    const sure = await confirmAction({
+      title: t('Kupić całość?'),
+      text: t('{what} za {gold} zł. Towar odbierzesz w zakładce „Moje”.', { what: `${offer.goods.name} ×${formatNumber(offer.goods.count)}`, gold: formatNumber(offer.buyNow) }),
+      confirmLabel: t('Kup'),
+    });
+    if (sure) withButton(button, () => buyPieces(offer, offer.goods.count));
+  }
+
   async function cancel(offer, button) {
-    const sure = await confirmAction({ title: t('Wycofać ofertę?'), text: t('Towar wróci do Ciebie przez „Do odebrania” w zakładce „Moje”.'), confirmLabel: t('Wycofaj') });
+    const part = offer.pieces && offer.goods.count < offer.pieces.listed;
+    const sure = await confirmAction({ title: t('Wycofać ofertę?'), text: part ? t('To, co zostało ({count} szt.), wróci do Ciebie przez „Do odebrania” w zakładce „Moje”.', { count: formatNumber(offer.goods.count) }) : t('Towar wróci do Ciebie przez „Do odebrania” w zakładce „Moje”.'), confirmLabel: t('Wycofaj') });
     if (sure) act(button, '/api/market/cancel', { offerId: offer.id }, t('Oferta wycofana.'));
   }
 
   function offerCard(offer) {
-    const price = offer.bid
-      ? t('Najwyższa oferta: {gold} zł ({bids})', { gold: formatNumber(offer.bid), bids: countOf(offer.bids, 'licytacja', 'licytacje', 'licytacji') })
-      : t('Cena wywoławcza: {gold} zł', { gold: formatNumber(offer.startPrice) });
+    const { pieces: split, fixed } = offer;
     const gold = state.character.gold;
-    const actions = offer.own
-      ? [
-          offer.bid
-            ? h('p', { class: 'muted', text: t('Ktoś licytuje, więc oferta zostaje do końca.') })
-            : h('button', { type: 'button', class: 'button button--small', text: t('Wycofaj'), onClick: (event) => cancel(offer, event.currentTarget) }),
-        ]
-      : [
-          // An auction it bids on says whether it leads or was outbid
-          // ("Licytuję").
-          !offer.leading && offer.myBid !== null && offer.myBid !== undefined && h('span', { class: 'market-outbid', text: t('Przebito Cię') }),
-          offer.leading
-            ? h('span', { class: 'market-leading', text: t('Prowadzisz') })
-            : h('button', {
-                type: 'button',
-                class: 'button button--world button--small',
-                text: t('Licytuj od {gold} zł', { gold: formatNumber(offer.minBid) }),
-                disabled: gold < offer.minBid || Boolean(offer.buyNow && offer.minBid >= offer.buyNow),
-                onClick: () => bidSheet(offer),
-              }),
-          offer.buyNow &&
-            h('button', {
-              type: 'button',
-              class: 'button button--system button--small',
-              text: t('Kup teraz: {gold} zł', { gold: formatNumber(offer.buyNow) }),
-              disabled: gold < offer.buyNow,
-              onClick: (event) => buyNow(offer, event.currentTarget),
-            }),
-        ];
+    const price = split
+      ? t('Sztuka: {piece} zł · całość: {gold} zł', { piece: formatNumber(split.price), gold: formatNumber(offer.buyNow) })
+      : fixed
+        ? t('Cena: {gold} zł', { gold: formatNumber(offer.buyNow) })
+        : offer.bid
+          ? t('Najwyższa oferta: {gold} zł ({bids})', { gold: formatNumber(offer.bid), bids: countOf(offer.bids, 'licytacja', 'licytacje', 'licytacji') })
+          : t('Cena wywoławcza: {gold} zł', { gold: formatNumber(offer.startPrice) });
+    const own = () => [
+      offer.bid
+        ? h('p', { class: 'muted', text: t('Ktoś licytuje, więc oferta zostaje do końca.') })
+        : h('button', { type: 'button', class: 'button button--world button--small', text: t('Wycofaj'), onClick: (event) => cancel(offer, event.currentTarget) }),
+    ];
+    // Sold by the piece: some of them, or all that is left, for the prices
+    // over them.
+    const byPiece = () => [
+      h('button', { type: 'button', class: 'button button--world button--small', text: t('Kup sztuki'), disabled: affordable(offer) < 1, onClick: () => piecesSheet(offer) }),
+      h('button', {
+        type: 'button',
+        class: 'button button--system button--small',
+        text: t('Kup całość'),
+        disabled: gold < offer.buyNow,
+        onClick: (event) => buyWhole(offer, event.currentTarget),
+      }),
+    ];
+    // An auction it bids on says whether it leads or was outbid
+    // ("Licytuję").
+    const bidding = () => [
+      !offer.leading && offer.myBid !== null && offer.myBid !== undefined && h('span', { class: 'market-outbid', text: t('Przebito Cię') }),
+      offer.leading
+        ? h('span', { class: 'market-leading', text: t('Prowadzisz') })
+        : h('button', {
+            type: 'button',
+            class: 'button button--world button--small',
+            text: t('Licytuj od {gold} zł', { gold: formatNumber(offer.minBid) }),
+            disabled: gold < offer.minBid || Boolean(offer.buyNow && offer.minBid >= offer.buyNow),
+            onClick: () => bidSheet(offer),
+          }),
+    ];
+    const atOnce = () =>
+      offer.buyNow &&
+      h('button', {
+        type: 'button',
+        class: 'button button--system button--small',
+        text: t('Kup teraz: {gold} zł', { gold: formatNumber(offer.buyNow) }),
+        disabled: gold < offer.buyNow,
+        onClick: (event) => buyNow(offer, event.currentTarget),
+      });
+    const actions = offer.own ? own() : split ? byPiece() : [!fixed && bidding(), atOnce()].flat();
     // A stack's price for a piece, as the order by price counts it.
     const pieces = offer.goods.kind !== 'item' && offer.goods.count > 1 ? (offer.bid ?? offer.startPrice) / offer.goods.count : null;
+    // Of one sold by the piece, only where the whole makes a piece cheaper.
+    const inWhole = split && pieces !== null && pieces < split.price;
+    // What went of an offer sold by the piece.
+    const gone = split ? split.listed - offer.goods.count : 0;
     // What a piece of these goods went for lately (averageText).
     const average = averageText(offer.goods);
     return h(
@@ -1034,12 +1292,22 @@ export function mountMarket(holder) {
       { class: 'card market-offer' },
       goodsEntry(offer.goods, `offer:${offer.id}`, offer),
       h('p', { class: 'market-price', text: price }),
-      pieces !== null && h('p', { class: 'muted market-piece', text: t('Za sztukę: {gold} zł', { gold: formatDecimal(Math.round(pieces * 10) / 10) }) }),
+      fixed && h('p', { class: 'market-piece market-fixed', text: split ? t('Na sztuki, bez licytacji') : t('Tylko „Kup teraz”, bez licytacji') }),
+      split
+        ? inWhole && h('p', { class: 'muted market-piece', text: t('W całości sztuka wychodzi po {gold} zł.', { gold: formatDecimal(Math.round(pieces * 10) / 10) }) })
+        : pieces !== null && h('p', { class: 'muted market-piece', text: t('Za sztukę: {gold} zł', { gold: formatDecimal(Math.round(pieces * 10) / 10) }) }),
+      gone > 0 &&
+        h('p', {
+          class: 'market-piece',
+          text: offer.own
+            ? t('Sprzedane: {count} z {listed} szt. za {gold} zł', { count: formatNumber(gone), listed: formatNumber(split.listed), gold: formatNumber(split.takings) })
+            : t('Zostało {count} z {listed} szt.', { count: formatNumber(offer.goods.count), listed: formatNumber(split.listed) }),
+        }),
       average && h('p', { class: 'muted market-piece', text: average }),
       !offer.own && !offer.leading && offer.myBid && h('p', { class: 'muted', text: t('Twoja ostatnia oferta: {gold} zł', { gold: formatNumber(offer.myBid) }) }),
-      offer.own && offer.buyNow && h('p', { class: 'muted', text: t('„Kup teraz”: {gold} zł', { gold: formatNumber(offer.buyNow) }) }),
+      offer.own && offer.buyNow && !fixed && h('p', { class: 'muted', text: t('„Kup teraz”: {gold} zł', { gold: formatNumber(offer.buyNow) }) }),
       h('p', { class: 'muted' }, offer.own ? t('Twoja oferta · koniec za ') : t('Wystawia: {name} · koniec za ', { name: offer.seller }), clock(offer.endsAt)),
-      h('div', { class: 'settlement-actions' }, actions),
+      h('div', { class: `settlement-actions${split && !offer.own ? ' market-actions--split' : ''}` }, actions),
     );
   }
 
@@ -1131,7 +1399,7 @@ export function mountMarket(holder) {
         opened,
         again: parcel.relist,
         send: (button, body) =>
-          act(button, '/api/market/relist', { parcel: parcel.id, startPrice: body.startPrice, buyNow: body.buyNow, hours: body.hours }, t('Wystawione na Targowisku.')),
+          act(button, '/api/market/relist', { parcel: parcel.id, startPrice: body.startPrice, buyNow: body.buyNow, ...(body.piecePrice && { piecePrice: body.piecePrice }), hours: body.hours }, t('Wystawione na Targowisku.')),
       });
     return [
       h(
@@ -1332,6 +1600,60 @@ export function mountMarket(holder) {
   const choice = (id, label, value, options, choose) =>
     pickList({ id, label, options: options.map((option) => ({ id: option.value, name: option.text })), picked: value ?? '', onPick: (picked) => choose(picked || null) });
 
+  // The levels of the items looked for (22.12.2026): "Na mój poziom" with
+  // the levels it means and how many there are, one tap on and off, and the
+  // sheet of from and to.
+  const chooseLevel = (level) => {
+    saveLevel(level);
+    search(level);
+  };
+  const levelText = () => (view.from && view.to ? t('Poziom {from}–{to}', view) : view.from ? t('Poziom od {from}', view) : view.to ? t('Poziom do {to}', view) : t('Poziom od–do'));
+  function levelSheet() {
+    const from = numberField('market-level-from', t('Od poziomu'), view.from, 1, 9999);
+    const to = numberField('market-level-to', t('Do poziomu'), view.to, 1, 9999);
+    const choose = (level) => {
+      closeSheet();
+      chooseLevel({ level: null, ...level });
+    };
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Poziom przedmiotu') }),
+      h('p', { class: 'sheet-text', text: t('Wystarczy wypełnić jedno pole.') }),
+      from.element,
+      to.element,
+      h(
+        'div',
+        { class: 'sheet-actions' },
+        h('button', { type: 'button', class: 'button button--world', text: t('Każdy poziom'), onClick: () => choose({ from: null, to: null }) }),
+        h('button', {
+          type: 'button',
+          class: 'button button--system',
+          text: t('Pokaż'),
+          onClick: () => {
+            try {
+              const [low, high] = [from.read(true), to.read(true)];
+              choose(low && high && low > high ? { from: high, to: low } : { from: low, to: high });
+            } catch (error) {
+              toast(error.message);
+            }
+          },
+        }),
+      ),
+    );
+  }
+  const levelRow = () =>
+    h(
+      'div',
+      { class: 'market-filters', role: 'group', 'aria-label': t('Poziom przedmiotu') },
+      h(
+        'button',
+        { type: 'button', class: 'market-filter', 'data-level': 'mine', 'aria-pressed': String(view.level === 'mine'), onClick: () => chooseLevel({ level: view.level === 'mine' ? null : 'mine', from: null, to: null }) },
+        t('Na mój poziom: {from}–{to}', market.near),
+        ' ',
+        h('span', { class: 'market-filter-count', text: formatNumber(market.counts.near ?? 0) }),
+      ),
+      h('button', { type: 'button', class: 'market-filter', 'data-level': 'range', 'aria-pressed': String(Boolean(view.from || view.to)), text: levelText(), onClick: levelSheet }),
+    );
+
   // The search's controls over the players' offers (a player's remarks
   // passed on by the author, 11.11.2026): under "Wszystko" the kinds of
   // goods as tabs, and for items the class they are for (the player looks
@@ -1339,7 +1661,8 @@ export function mountMarket(holder) {
   // character's own shops, the character or one of its companions; over
   // items their Tier (a player's remark passed on by the author, 12.11.2026:
   // "żeby szybciej znaleźć przedmiot odpowiedni dla poziomu naszej
-  // postaci"), with the class level it asks for; the rarity, the categories
+  // postaci"), with the class level it asks for, and their level (levelRow);
+  // the rarity, the categories
   // as chips (2.11.2026) and the order.
   function searchControls() {
     const { counts, team = [] } = market;
@@ -1364,6 +1687,12 @@ export function mountMarket(holder) {
           [{ value: 'me', text: `${t('Ty')} (${formatNumber(counts.people?.me ?? 0)})` }, ...team.map((one) => ({ value: one.id, text: `${one.name} (${formatNumber(counts.people?.[one.id] ?? 0)})` }))],
           (who) => search({ who: who ?? 'me' }),
         ),
+      // Auctions or the offers with "Kup teraz" alone (22.12.2026).
+      view.show !== BIDDING &&
+        (Object.keys(counts.ways ?? {}).length > 1 || view.way) &&
+        choice('market-way', t('Sprzedaż'), view.way, [{ value: '', text: t('Każda') }, ...WAYS.filter(([id]) => counts.ways?.[id] > 0).map(([id, name]) => ({ value: id, text: `${t(name)} (${formatNumber(counts.ways[id])})` }))], (way) =>
+          search({ way }),
+        ),
       (tiers.length > 1 || view.tier) &&
         choice(
           'market-tier',
@@ -1381,6 +1710,10 @@ export function mountMarket(holder) {
         ),
     ].filter(Boolean);
     const total = categories.reduce((sum, category) => sum + category.count, 0);
+    // The orders by level stand over items only; elsewhere the server falls
+    // back to the soonest to end.
+    const sorts = ofItems() ? ALL_SORTS : SORTS;
+    const sort = sorts.some(([id]) => id === view.sort) ? view.sort : 'ends';
     return [
       view.show === ALL &&
         switchRow(
@@ -1390,6 +1723,7 @@ export function mountMarket(holder) {
           view.kind,
           (kind) => search({ kind, category: ALL, tier: null, rarity: null }),
         ),
+      ofItems() && market.near && levelRow(),
       lists.length > 0 && h('div', { class: 'market-choices' }, lists),
       // Who a companion is and what it wears, as the list holds only what
       // it can put on now.
@@ -1414,15 +1748,16 @@ export function mountMarket(holder) {
         h('span', { class: 'bag-sort-label', text: t('Sortuj:') }),
         h(
           'div',
-          { class: `segmented bag-sort-options bag-sort-options--${SORTS.length}`, role: 'group', 'aria-label': t('Kolejność ofert') },
-          SORTS.map(([id, label]) =>
+          { class: `segmented bag-sort-options bag-sort-options--${sorts.length}`, role: 'group', 'aria-label': t('Kolejność ofert') },
+          sorts.map(([id, label, name = null]) =>
             h('button', {
               type: 'button',
               class: 'segmented-option',
-              'aria-pressed': String(id === view.sort),
+              'aria-pressed': String(id === sort),
+              'aria-label': name && t(name),
               text: t(label),
               onClick: () => {
-                if (id === view.sort) return;
+                if (id === sort) return;
                 saveSort(id);
                 search({ sort: id });
               },
@@ -1435,12 +1770,13 @@ export function mountMarket(holder) {
 
   // What the search shows when it finds nothing.
   function nothingFound() {
+    if (ofItems() && (view.level || view.from || view.to)) return t('Nic tu nie pasuje do wybranych filtrów.');
     if (view.show === FOR_ME) {
       const companion = market.team?.find((one) => one.id === view.who);
       return companion ? t('Nikt nie wystawia teraz przedmiotu, który {name} może założyć.', { name: companion.name }) : t(NO_OFFERS[FOR_ME]);
     }
     if (view.show === BIDDING) return t(NO_OFFERS[BIDDING]);
-    if (view.classId || view.tier || view.rarity || view.category !== ALL) return t('Nic tu nie pasuje do wybranych filtrów.');
+    if (view.classId || view.way || view.tier || view.rarity || view.category !== ALL) return t('Nic tu nie pasuje do wybranych filtrów.');
     const card = cardKinds().find((one) => one.id === view.kind);
     if (card) return card.none;
     return t(NO_KIND[view.kind] ?? 'Nikt nic teraz nie wystawia.');
@@ -1487,18 +1823,21 @@ export function mountMarket(holder) {
     const gold = (value) => formatNumber(value);
     const said = {
       sold: () => {
-        const sold = t('Sprzedane za {gold} zł', { gold: gold(line.price) });
+        const sold = line.listed ? t('Sprzedane: {count} z {listed} szt. za {gold} zł', { count: formatNumber(line.goods.count), listed: formatNumber(line.listed), gold: gold(line.price) }) : t('Sprzedane za {gold} zł', { gold: gold(line.price) });
         return line.gold !== null && line.gold !== line.price ? `${sold} · ${t('po opłacie: {gold} zł', { gold: gold(line.gold) })}` : sold;
       },
       bought: () => t('Kupione za {gold} zł', { gold: gold(line.price) }),
       won: () => t('Wygrana licytacja za {gold} zł', { gold: gold(line.price) }),
       // A bid that did not win (17.11.2026): its own last bid and the price that won.
       lost: () => t('Przegrana licytacja: Twoja oferta {mine} zł, wygrała {gold} zł', { mine: gold(line.gold ?? 0), gold: gold(line.price) }),
-      expired: () => t('Bez kupca: wróciło do Ciebie'),
-      withdrawn: () => t('Wycofane z Targowiska: wróciło do Ciebie'),
+      // Of an offer sold by the piece, what was left of it.
+      expired: () => (line.listed ? t('Bez kupca: reszta wróciła do Ciebie') : t('Bez kupca: wróciło do Ciebie')),
+      withdrawn: () => (line.listed ? t('Wycofane z Targowiska: reszta wróciła do Ciebie') : t('Wycofane z Targowiska: wróciło do Ciebie')),
     }[line.event];
     const who = !line.with
-      ? null
+      ? line.many
+        ? t('Kupiło kilku graczy')
+        : null
       : line.event === 'sold'
         ? t('Kupuje: {name}', { name: line.with })
         : line.event === 'bought' || line.event === 'won'
@@ -1580,8 +1919,10 @@ export function mountMarket(holder) {
           'section',
           { class: 'card market-intro', 'data-guide': 'market-intro' },
           howItWorks(
-            t('Licytacja trwa od {from} do {to} godzin, tyle, ile wybierze wystawiający.', { from: countOf(market.minHours, 'godziny', 'godzin', 'godzin'), to: market.hours }),
+            t('Oferta stoi od {from} do {to} godzin, tyle, ile wybierze wystawiający.', { from: countOf(market.minHours, 'godziny', 'godzin', 'godzin'), to: market.hours }),
             [
+              t('Towar się licytuje albo kupuje od razu, gdy ma cenę „Kup teraz”. Niektóre oferty mają tylko „Kup teraz”, bez licytacji.'),
+              t('Zioła, mikstury, materiały i inne rzeczy w większej liczbie bywają też na sztuki. Kupisz tyle, ile chcesz, albo wszystko, co zostało, a cena całości maleje razem z tym, co zostało.'),
               t('Przebity gracz od razu dostaje złoto z powrotem, a Targowisko bierze {fee}% ceny sprzedaży.', { fee: formatDecimal(market.fee * 100) }),
               `${t('Handel daje reputację Kompanii Kupców, dziś {today} z {daily} pkt.', { today: market.trade.today, daily: market.trade.daily })}${tradePace(market.trade)} ${t('Postacie z jednego konta nie kupują od siebie.')}`,
             ],

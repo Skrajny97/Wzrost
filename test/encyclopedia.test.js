@@ -13,6 +13,7 @@ import {
   heldDiscoveries,
   itemSets,
   mergeDiscoveries,
+  ownDiscoveries,
   patternWay,
   readyChests,
 } from '../src/engine/index.js';
@@ -39,6 +40,34 @@ describe('the Encyklopedia in the engine', () => {
     assert.deepEqual(held, { 'item:sword': 4, 'potion:lesser-healing': 1, 'herb:comfrey': 1, 'material:material:rare': 1, 'part:scraps': 1 });
     assert.equal(mergeDiscoveries(held, { 'item:sword': 2, 'herb:comfrey': 1 }), null);
     assert.deepEqual(mergeDiscoveries({ 'item:sword': 2, 'herb:comfrey': 1 }, held), held);
+  });
+
+  // 3048 A.
+  test('the Spiżarnia: one tab of the fish, the crops and the dishes, six chests as the herbs’, and only what is the character’s own', () => {
+    assert.deepEqual(heldDiscoveries({ pantry: { roach: 2, turnip: 1, 'baked-turnip': 1, comfrey: 3, perch: 0 } }, content), { 'pantry:roach': 1, 'pantry:turnip': 1, 'pantry:baked-turnip': 1 });
+    // Pieces from another player count for nothing till the character has its own.
+    const { found, foreign } = ownDiscoveries({ pantry: { roach: 2, perch: 5 } }, { 'pantry:roach': 2, 'pantry:perch': 1 }, content);
+    assert.deepEqual([found, foreign], [{ 'pantry:perch': 1 }, { 'pantry:roach': 2, 'pantry:perch': 1 }]);
+    const discovered = Object.fromEntries(['roach', 'golden-fish', 'turnip', 'zurek'].map((id) => [`pantry:${id}`, 1]));
+    const { pantry, tabs } = encyclopediaView({ discovered, claimed: [], met: [] }, content);
+    assert.deepEqual(tabs.map((tab) => tab.id), ['bestiary', 'items', 'potions', 'herbs', 'pantry', 'materials', 'parts', 'minerals', 'cards']);
+    assert.deepEqual([pantry.found, pantry.all], [4, content.fish.length + content.crops.length + content.dishes.length]);
+    assert.deepEqual(
+      pantry.groups.map((group) => [group.name, group.entries.length, group.entries.filter((entry) => entry.found).length]),
+      [
+        ['Ryby', 18, 2],
+        ['Plony', 18, 1],
+        ['Potrawy', 20, 1],
+      ],
+    );
+    const [fish, crops, dishes] = pantry.groups;
+    assert.deepEqual(fish.entries[0], { id: 'roach', found: true, name: 'Płotka', level: 1, description: content.fishById.roach.description, sources: ['Rybołówstwo: od 1. poziomu, w Stawie.'] });
+    assert.deepEqual([fish.entries[1].name, fish.entries[1].description, fish.entries[1].sources], ['???', null, ['Rybołówstwo: od 3. poziomu, w Stawie.']]);
+    assert.deepEqual(crops.entries[1].sources, ['Rolnictwo: od 3. poziomu, na Polu.']);
+    assert.deepEqual(dishes.entries.find((entry) => entry.id === 'zurek').sources, ['Gotowanie: przepis od 28. poziomu.', 'Składniki: 2 × Żyto, 1 × Marchew.', 'Posiłek na wyprawę: +12% XP z wyprawy, +10% szansy na skrzynię wśród znalezisk.']);
+    assert.deepEqual(pantry.chests.map((chest) => chest.need), [9, 18, 28, 38, 47, 56]);
+    const herbs = encyclopediaView({ discovered: {}, claimed: [], met: [] }, content).herbs.chests;
+    assert.deepEqual(pantry.chests.map((chest) => chest.chest), herbs.map((chest) => chest.chest));
   });
 
   test('items come in thirteen tiers by the class level they are worn from, each with a set for every class and one with the accessories', () => {
@@ -423,13 +452,13 @@ describe('the Encyklopedia in the engine', () => {
     assert.deepEqual(currentOf(encyclopediaView({ discovered: {}, claimed: [], met: [], levels: { level: 1, classLevel: 1, professions: {} } }, content).potions.tiers), [0]);
     assert.deepEqual(currentOf(encyclopediaView({ discovered: {}, claimed: [], met: [] }, content).items.tiers), []);
     // A profession past the 100th (825) is in its own tier, now that the herbs and potions of the mastery (952) fill
-    // Tiers V–VIII, or in the last tier with entries, as the minerals' Tier IV, not unfolding Tier I.
-    const masters = { level: 130, classLevel: 130, professions: { alchemy: { level: 150, xp: 0 }, herbalism: { level: 200, xp: 0 }, mining: { level: 101, xp: 0 } } };
+    // Tiers V–VIII, or in the last tier with entries, as the minerals' Tier V, not unfolding Tier I.
+    const masters = { level: 130, classLevel: 130, professions: { alchemy: { level: 150, xp: 0 }, herbalism: { level: 200, xp: 0 }, mining: { level: 130, xp: 0 } } };
     const late = encyclopediaView({ discovered: {}, claimed: [], met: [], levels: masters }, content);
     assert.deepEqual([late.potions, late.herbs, late.minerals].map((tab) => [tab.tiers.at(-1).index, currentOf(tab.tiers)]), [
       [7, [5]],
       [7, [7]],
-      [3, [3]],
+      [4, [4]],
     ]);
     assert.deepEqual(currentOf(late.items.tiers), [6]);
   });

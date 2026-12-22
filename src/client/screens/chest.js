@@ -513,6 +513,10 @@ export function mountChest(container, onBack) {
                 takeButtons(kind, { goods: inChest.map(goodKey) }, inChest.length === 0),
                 putButtons(kind, { goods: own.map(goodKey) }, own.length === 0),
               ),
+        // What lies here is at hand for the works, the services and the
+        // builds (at-hand.js on the server), but for the potions, which are
+        // drunk from the bag.
+        !marking && kind !== 'potion' && inChest.length > 0 && h('p', { class: 'bag-note', text: t('Tego, co tu leży, nie musisz wyjmować. Praca, ulepszanie i budowa same po to sięgną, gdy postaci czegoś zabraknie.') }),
         !marking && lines.length > 1 && goodSortRow(),
         groups.map(([title, list]) => [title && h('h3', { class: 'bag-group-title', text: title }), h('ul', { class: 'chest-list chest-goods-list' }, list.map(row))]),
       ),

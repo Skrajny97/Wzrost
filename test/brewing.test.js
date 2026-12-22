@@ -107,8 +107,8 @@ describe('brewing in the engine', () => {
     assert.equal(mostPotions(antidote, 18, { onion: 400 }, content), 0);
     assert.deepEqual(potionIngredients(antidote, 4), { onion: 4 });
     assert.deepEqual(potionIngredients(healing, 4), {});
-    // The scrapper's price is still the herbs' alone.
-    assert.equal(potionPrice(antidote, content), 1.5 * 3 * content.herbsById.calamus.price);
+    // The scrapper's price counts the crop as the herbs since 3051 A.
+    assert.equal(potionPrice(antidote, content), 1.5 * (3 * content.herbsById.calamus.price + content.cropsById.onion.price));
   });
 
   test('a brewing begun with a rarer catalyst before 1.12.2026 keeps its share more of a potion\'s chance of one more', () => {
@@ -241,18 +241,10 @@ describe('brewing through the API', () => {
     assert.equal(known.name, 'Mniejsza mikstura leczenia');
     assert.deepEqual(known.herbs, [{ id: 'comfrey', name: 'Żywokost', need: 3, have: 31 }]);
     assert.equal(known.most, 10);
-    // The System's recipes wait for their level, Jagna's rare ones for her
-    // to teach them at a standing of the relation with her or of the
-    // Bractwo Zielarzy's reputation (121 A, 682 A and C).
-    const jagna = { 40: 'Zaufany', 44: 'Zaufany', 50: 'Zaufany', 60: 'Przyjaciel', 70: 'Przyjaciel', 75: 'Przyjaciel' };
+    // Every recipe waits for its level alone since 3043 A, Jagna's six too.
     assert.deepEqual(
       hidden.map((recipe) => recipe.hint),
-      // The recipes of the mastery too (952.2), from the 100th level on.
-      [3, 5, 10, 14, 18, 24, 26, 32, 36, 40, 44, 45, 48, 50, 52, 55, 60, 65, 70, 75, 90, 100, 105, 110, 120, 130, 140, 150, 165, 180].map((level) =>
-        jagna[level]
-          ? `Rzadki przepis Jagny: od stopnia ${jagna[level]} w relacji z Jagną albo w reputacji Bractwa Zielarzy, i od ${level}. poziomu Alchemii.`
-          : `Ukryte przez System do ${level}. poziomu Alchemii.`,
-      ),
+      hidden.map((recipe) => `Ukryte przez System do ${recipe.level}. poziomu Alchemii.`),
     );
   });
 

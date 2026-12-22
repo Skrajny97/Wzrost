@@ -112,10 +112,15 @@ describe('the week of the year', () => {
     assert.equal(view.next[1].startsAt, view.next[0].endsAt);
   });
 
-  test('53 weeks, each number once, 45 with a bonus and 8 with a bonus and a small malus, in words', () => {
+  test('53 weeks, each number once, 44 with a bonus, one with two and 8 with a bonus and a small malus, in words', () => {
     const { weeks } = content.weeks;
     assert.deepEqual(weeks.map((one) => one.number), Array.from({ length: 53 }, (_, index) => index + 1));
-    assert.equal(weeks.filter((one) => one.effects.length === 1 && one.effects[0].value > 0).length, 45);
+    assert.equal(weeks.filter((one) => one.effects.length === 1 && one.effects[0].value > 0).length, 44);
+    // The Dożynki also with the crops, the Szczupak with the fish (3050 A).
+    assert.deepEqual(weeks.filter((one) => one.effects.length === 2 && one.effects.every((effect) => effect.value > 0)).map((one) => [one.id, one.effects.map((effect) => effect.kind)]), [['harvest-feast', ['reputation', 'crops']]]);
+    assert.deepEqual(weeks.find((one) => one.id === 'pike').effects, [{ kind: 'fish', value: 5 }]);
+    assert.equal(weekEffectText({ kind: 'fish', value: 5 }, content), 'o 5% więcej ryb w Rybołówstwie');
+    assert.equal(weekEffectText({ kind: 'crops', value: 5 }, content, true), '+5% plonów w Rolnictwie');
     assert.equal(weeks.filter((one) => one.effects.length === 2 && one.effects[0].value > 0 && one.effects[1].value < 0).length, 8);
     assert.equal(weekEffectText({ kind: 'rest', value: 5 }, content), 'odpoczynek szybszy o 5%');
     assert.equal(weekEffectText({ kind: 'gold', value: 5 }, content, true), '+5% złota z walk');

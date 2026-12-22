@@ -109,8 +109,8 @@
     "herbalist": {
       "name": "Jagna",
       "title": "herbalist",
-      "story": "She gathers herbs from dawn and dries them under the thatch. She pays well for good herbs, and shares rare recipes with those she trusts.",
-      "brief": "Buys herbs and shares rare recipes with those she trusts.",
+      "story": "She gathers herbs from dawn and dries them under the thatch. She pays well for good herbs, and gives her own potions to good friends.",
+      "brief": "Buys herbs and potions, and gives her own potions to good friends.",
       "greetings": [
         "Bringing herbs? Show me what's in your basket. For good ones I pay more than the scrap dealer.",
         "Oh, you again. I'm running out of chamomile, and there are never enough potions.",
@@ -218,7 +218,7 @@
       "choices": "{count|new affix|new affixes|new affixes} to choose from",
       "ascension": "Stars",
       "forge": "reforging up to the “{rarity}” rarity",
-      "recipes": "{count|rare Alchemy recipe|rare Alchemy recipes|rare Alchemy recipes}",
+      "potions": "{count|potion|potions|potions} of hers as a gift",
       "herbs": "{count|herb|herbs|herbs} for sale",
       "materials": "materials for sale up to the “{rarity}” rarity",
       "legendary": "legendary materials for sale (up to {count|piece|pieces|pieces} a day)",
@@ -248,12 +248,17 @@
       "herbYield": "Herbalism gathers {value}% more herbs",
       "brewFaster": "Alchemy brews in {value}% less time",
       "potionFights": "Timed potions last {value} {fights} longer",
+      "cropYield": "Farming gives {value}% more crops",
       "anvilDiscount": "Anvil {value}% cheaper",
       "workshopFaster": "Workshop takes {value}% less time",
       "workshopLuck": "Workshop: +{value} pp chance of an item one rarity higher",
+      "mineralYield": "Mining gives {value}% more stones and ores",
+      "jewelsFaster": "Jewelcrafting takes {value}% less time",
       "materialDrops": "{value}% more materials from creatures",
       "rareOdds": "Elites and champions {value}% more often",
       "tanneryPremium": "Tannery pays {value} percentage points more",
+      "fishYield": "Fishing gives {value}% more fish",
+      "cookFaster": "Cooking takes {value}% less time",
       "marketFee": "Marketplace fee {value}%",
       "wandererItems": "The travelling merchant lays out {value} {items}",
       "auctionHours": "Auctions up to {value} hours"
@@ -957,30 +962,6 @@
         "“Don't tell anyone where you heard this. {area}. The hunters swear they tracked the {creature} there.”",
         "“Yesterday a herbalist sat at this table, white as a sheet. {area}. He says he saw the {creature} there.”",
         "“{area}. The shepherds drove their sheep away from there when they saw the {creature}.”"
-      ]
-    }
-  },
-  "herbalist": {
-    "recipes": {
-      "title": [
-        "Rare recipes"
-      ],
-      "counted": [
-        "rare Alchemy recipe",
-        "rare Alchemy recipes",
-        "rare Alchemy recipes"
-      ],
-      "ready": [
-        "You can brew it in the System Laboratory."
-      ],
-      "level": [
-        "You can brew it from Alchemy level {level}."
-      ],
-      "next": [
-        "Jagna will share {count} with you at standing {standing} with her or with the Brotherhood of Herbalists."
-      ],
-      "taught": [
-        "Jagna shares {count} with you: {potions}."
       ]
     }
   },
@@ -1738,6 +1719,7 @@
       "kinds": {
         "herb": "herbs",
         "potion": "potions",
+        "pantry": "fish, crops and dishes",
         "ore": "ores",
         "gem": "gems",
         "material": "hides and other creature materials"

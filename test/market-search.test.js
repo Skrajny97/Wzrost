@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { browseOffers, drawCandidates, goodsRarity, offerTier, piecePrice, wearersOf } from '../src/engine/index.js';
+import { browseOffers, drawCandidates, goodsRarity, itemLevelCap, levelsNear, offerTier, piecePrice, wearersOf } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -152,6 +152,35 @@ describe('the search over the offers, in the engine', () => {
     assert.deepEqual(browseOffers(same, { sort: 'cheap' }, team, content).ids, [2, 1]);
   });
 
+  test('the items by level: "Na mój poziom" what the character can wear of about its level, from and to, and the highest or the lowest first', () => {
+    // A mage of level 100 and class level 120, with its warrior companion.
+    const mage = { classId: 'mage', level: 100, classLevel: 120, companions: [{ id: 'c1', name: 'Ziemowit', classId: 'warrior', level: 90, skills: [], gear: [] }] };
+    const near = levelsNear(mage, content);
+    // Down to four fifths of the lower of its levels, up to what the lock lets it wear.
+    assert.deepEqual(near, { from: 80, to: itemLevelCap(120, content) });
+    assert.deepEqual(levelsNear({ classLevel: 1 }, content), { from: 1, to: itemLevelCap(1, content) });
+    const at = (id, base, level, fields = {}) => offer(id, 'item', { item: { ...piece(base), level }, ...fields });
+    const offers = [at(1, 'staff', 79), at(2, 'staff', 80), at(3, 'band-ring', near.to), at(4, 'band-ring', near.to + 1), at(5, 'saber', 100), at(6, 'band-ring', 12), offer(7, 'herb', { key: 'comfrey', count: 5 })];
+    const find = (asked) => browseOffers(offers, { show: 'all', kind: 'item', ...asked }, mage, content);
+    const mine = find({ level: 'mine' });
+    assert.deepEqual([mine.ids, mine.near, mine.counts.near, mine.view.level], [[2, 3], near, 2, 'mine']);
+    // How many, also before the tap; of a class chosen, that class's; under "Dla mnie" the companion's.
+    assert.deepEqual([find({}).ids.length, find({}).counts.near], [6, 2]);
+    assert.deepEqual(find({ level: 'mine', classId: 'warrior' }).ids, [3, 5]);
+    assert.deepEqual(find({ show: 'for-me', who: 'c1', level: 'mine' }).ids, [3, 5]);
+    // From and to, either alone, and the wrong way round.
+    assert.deepEqual([find({ from: 80, to: 100 }).ids, find({ from: 100 }).ids, find({ to: 79 }).ids, find({ from: 100, to: 80 }).ids], [[2, 5], [3, 4, 5], [1, 6], [2, 5]]);
+    assert.deepEqual([find({ from: 0, to: 'x' }).ids.length, find({ from: 1.5 }).view.from], [6, null]);
+    // Kept with nothing left, so the list never shows other levels than it says; the other choices count what is left.
+    const none = find({ from: 500, rarity: 'rare' });
+    assert.deepEqual([none.ids, none.found, none.view.from, none.view.rarity], [[], 0, 500, null]);
+    assert.deepEqual(find({ sort: 'high' }).ids, [4, 3, 5, 2, 1, 6]);
+    assert.deepEqual(find({ sort: 'low' }).ids, [6, 1, 2, 5, 3, 4]);
+    // Herbs have no level: neither the filter nor the orders.
+    const herbs = browseOffers(offers, { show: 'all', kind: 'herb', level: 'mine', from: 50, sort: 'high' }, mage, content);
+    assert.deepEqual([herbs.ids, herbs.view.sort, herbs.view.level, herbs.view.from, herbs.counts.near], [[7], 'ends', null, null, undefined]);
+  });
+
   test('a page at a time: `page` offers, more when asked, never past `most`; `found` counts them all', () => {
     const many = Array.from({ length: browse.most + 20 }, (_, index) => offer(index + 1, 'herb', { key: 'comfrey', startPrice: 1 + index }));
     const first = browseOffers(many, { show: 'all', kind: 'herb' }, team, content);
@@ -250,6 +279,34 @@ describe('the search over the offers, through the API', () => {
       (await market('Kupcowa', '?show=for-me')).offers.map((one) => one.id),
       [offered.staff, offered['band-ring']],
     );
+  });
+
+  test('the levels asked for, over every offer and not the first page', async () => {
+    const { id, user_id: userId } = await row('Kramarka');
+    const now = Date.now();
+    // More low rings than a page holds, ending before the one of the character's level.
+    for (let index = 0; index < browse.page + 5; index += 1) {
+      const level = index === 0 ? 33 : 5;
+      await run(
+        "INSERT INTO market_offers (seller_id, seller_user_id, seller_name, kind, count, item, start_price, created_at, ends_at) VALUES (?, ?, 'Kramarka', 'item', 1, ?, 100, ?, ?)",
+        id,
+        userId,
+        JSON.stringify({ ...item('ring', 'rare', level), slot: 'ring' }),
+        now,
+        now + 7200000 - index,
+      );
+    }
+    const wearer = await row('Kupcowa');
+    const near = levelsNear({ level: wearer.level, classLevel: wearer.class_level }, content);
+    const found = await market('Kupcowa', '?show=for-me&level=mine&sort=low');
+    assert.deepEqual(found.near, near);
+    assert.ok(found.offers.length > 0 && found.offers.every((one) => one.goods.item.level >= near.from && one.goods.item.level <= near.to));
+    assert.equal(found.found, found.counts.near);
+    const range = await market('Kupcowa', '?show=all&kind=item&from=33&to=33');
+    assert.deepEqual([range.offers.map((one) => one.goods.item.level), range.view.from, range.view.to], [[33], 33, 33]);
+    const high = await market('Kupcowa', '?show=all&kind=item&sort=high');
+    const levels = high.offers.map((one) => one.goods.item.level);
+    assert.deepEqual([levels[0], levels], [33, [...levels].sort((a, b) => b - a)]);
   });
 
   test('an action answers with the search the page sent', async () => {

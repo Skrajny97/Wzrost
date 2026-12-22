@@ -114,7 +114,7 @@ import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } 
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
 import { getReport, listReports } from './reports.js';
 import { learnSkill, raiseSkill } from './skills.js';
-import { getChest, putGoldInChest, putGoodsInChest, putInChest, putManyInChest, takeFromChest, takeGoldFromChest, takeGoodsFromChest, takeManyFromChest } from './chest.js';
+import { getChest, getChestStock, putGoldInChest, putGoodsInChest, putInChest, putManyInChest, takeFromChest, takeGoldFromChest, takeGoodsFromChest, takeManyFromChest } from './chest.js';
 import {
   backFromTest,
   chooseTestEvent,
@@ -245,6 +245,7 @@ const routes = [
   ['GET', '/api/characters', listCharacters],
   ['POST', '/api/characters/choose', chooseCharacter],
   ['GET', '/api/chest', getChest],
+  ['GET', '/api/chest/stock', getChestStock],
   ['POST', '/api/chest/put', putInChest],
   ['POST', '/api/chest/take', takeFromChest],
   // Its goods, any number of them (843): potions, herbs, materials,

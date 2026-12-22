@@ -4,10 +4,13 @@
 //
 // Players put up items, herbs, potions, materials and parts (237 A). An
 // offer lasts `hours`, with a starting price and, if its seller wants, a
-// "Kup teraz" price (238 A). A bid holds the bidder's gold, and whoever it
-// outbids gets theirs back at once. The Targowisko keeps `fee` of the price
-// (239 A). A character keeps up to `offers` offers at once, and one more for
-// each standing with the Kompania Kupców past the first (240 A). What comes
+// "Kup teraz" price (238 A), or with "Kup teraz" alone, without bidding
+// (fixedPrice, 22.12.2026); a stack so put up may be sold by the piece too:
+// its pieces at a price of their own, or all that is left (wholePrice). A bid
+// holds the bidder's gold, and whoever it outbids gets theirs back at once.
+// The Targowisko keeps `fee` of the price (239 A). A character keeps up to
+// `offers` offers at once, and one more for each standing with the Kompania
+// Kupców past the first (240 A). What comes
 // from the Targowisko is worn as what comes from the Wymiana, from the
 // item's level, and the characters of one account do not buy from one
 // another (241). The residents (242 A): a merchant sells parts, herbs and
@@ -19,7 +22,7 @@ import { potionPrice } from './brewing.js';
 import { companionWearBlock, companionWearFrom } from './companions.js';
 import { materialPrice, parseStack, stackKey } from './crafting.js';
 import { cardRarity, effectById, isCard } from './cards.js';
-import { baseClassLevel, canUse, equipBlock, randomItem, sellPrice } from './items.js';
+import { baseClassLevel, canUse, equipBlock, itemLevelCap, randomItem, sellPrice, wearerLevel } from './items.js';
 import { exploringHourGold } from './pvp-arena.js';
 import { questPeriod } from './quests.js';
 import { createRng } from './rng.js';
@@ -73,11 +76,75 @@ export function minimumBid(offer, content) {
  */
 export const sellerShare = (price, content, fee = tuning(content).fee) => price - Math.ceil(price * fee);
 
+// Whether an offer has "Kup teraz" alone, without bidding (the author,
+// 22.12.2026: „włączyć możliwość sprzedawania na zasadzie tylko Kup teraz, bez
+// licytacji”): its starting price is that of "Kup teraz", so no bid ever fits
+// under it. One put up with the two the same before then is one as well.
+/**
+ * @param {Offer} offer
+ * @returns {boolean}
+ */
+export const fixedPrice = ({ startPrice, buyNow }) => buyNow !== null && buyNow !== undefined && startPrice >= buyNow;
+
+// The price of all that is left of an offer sold by the piece (`count` of the
+// `listed` pieces put up; the author, 22.12.2026: „ustawić cenę za sztukę,
+// choćby inną niż za komplet”): its share of the price of the whole
+// (`buyNow`), rounded up, and never more than those pieces cost one by one.
+/**
+ * @param {Offer} offer
+ * @returns {number}
+ */
+export const wholePrice = ({ buyNow, listed, count, piecePrice }) => Math.max(1, Math.min(Math.ceil((buyNow * count) / listed), count * piecePrice));
+
+// What `pieces` of an offer sold by the piece cost: each its price, and all
+// that is left the price of the whole.
+/**
+ * @param {Offer} offer
+ * @param {number} pieces
+ * @returns {number}
+ */
+export const piecesCost = (offer, pieces) => (pieces >= offer.count ? wholePrice(offer) : pieces * offer.piecePrice);
+
+// What the seller gets for the next `cost` of gold paid for pieces of an
+// offer that has taken `takings` already: the Targowisko's fee is counted on
+// all of it together, as on one sale. Rounded up at each of many small
+// sales, it would take a gold of every one of them.
+/**
+ * @param {number} takings
+ * @param {number} cost
+ * @param {Content} content
+ * @param {number} [fee]
+ * @returns {number}
+ */
+export const piecesShare = (takings, cost, content, fee = tuning(content).fee) => sellerShare(takings + cost, content, fee) - sellerShare(takings, content, fee);
+
+// Why pieces of an offer cannot be bought, or null: as bidBlock's, and a
+// whole number of them that is still there.
+/**
+ * @param {Offer | null | undefined} offer
+ * @param {{ count: number, characterId: number, userId: number, gold: number, now: number }} purchase
+ * @returns {Block | null}
+ */
+export function piecesBlock(offer, { count, characterId, userId, gold, now }) {
+  if (!offer || offer.state !== 'open' || offer.endsAt <= now) return ENDED;
+  if (offer.sellerId === characterId) return OWN_OFFER;
+  if (offer.sellerUserId === userId) return SAME_ACCOUNT;
+  if (!Number.isInteger(count) || count < 1) return { code: 'invalid_count', message: 'Podaj, ile sztuk kupujesz.' };
+  if (count > offer.count) return { code: 'fewer_left', message: `Ktoś był szybszy. Zostało ${offer.count} szt.` };
+  if (gold < piecesCost(offer, count)) return { code: 'not_enough_gold', message: 'Brakuje złota.' };
+  return null;
+}
+
 // Why an offer cannot be put up, or null: a kind the Targowisko takes, a
 // whole count the character holds, prices in whole gold, "Kup teraz" not
 // below the starting price, and a free place among the character's offers.
+// By the piece (`piecePrice`; never with bidding, the author, 22.12.2026: „nie
+// może się licytować jako całość, bo wtedy się wszystko rozsypie”): two pieces
+// of a stack at least, a whole price for each, and all of them together
+// within the highest price of an offer, so that no more gold changes hands
+// through one than through an auction.
 /**
- * @param {{ kind: string, count: number, startPrice: number, buyNow?: number | null, hours?: number | null }} listing
+ * @param {{ kind: string, count: number, startPrice: number, buyNow?: number | null, hours?: number | null, piecePrice?: number | null }} listing
  * @param {number} held
  * @param {number} open
  * @param {number} limit
@@ -85,13 +152,19 @@ export const sellerShare = (price, content, fee = tuning(content).fee) => price 
  * @param {number} [maxHours]
  * @returns {Block | null}
  */
-export function listBlock({ kind, count, startPrice, buyNow, hours = null }, held, open, limit, content, maxHours = tuning(content).hours) {
+export function listBlock({ kind, count, startPrice, buyNow, hours = null, piecePrice = null }, held, open, limit, content, maxHours = tuning(content).hours) {
   const { kinds, maxPrice, minHours } = tuning(content);
   if (!kinds.includes(kind)) return { code: 'invalid_kind', message: 'Tego nie wystawisz na Targowisku.' };
   if (!Number.isInteger(count) || count < 1 || count > held) return { code: 'not_enough', message: 'Nie masz tylu.' };
   if (kind === 'item' && count !== 1) return { code: 'not_enough', message: 'Przedmiot wystawia się pojedynczo.' };
   /** @param {number} value */
   const price = (value) => Number.isInteger(value) && value >= 1 && value <= maxPrice;
+  if (piecePrice !== null) {
+    if (kind === 'item' || count < 2) return { code: 'invalid_pieces', message: 'Na sztuki wystawisz co najmniej 2 sztuki.' };
+    if (!price(piecePrice)) return { code: 'invalid_price', message: 'Podaj cenę za sztukę w złocie.' };
+    if (piecePrice * count > maxPrice) return { code: 'invalid_price', message: `Wszystkie sztuki razem mogą kosztować najwyżej ${maxPrice} zł. Obniż cenę za sztukę albo wystaw mniej.` };
+    if (!price(startPrice) || buyNow !== startPrice) return { code: 'invalid_price', message: 'Podaj cenę za całość w złocie.' };
+  }
   if (!price(startPrice)) return { code: 'invalid_price', message: 'Podaj cenę wywoławczą w złocie.' };
   if (buyNow !== null && buyNow !== undefined && (!price(buyNow) || buyNow < startPrice)) {
     return { code: 'invalid_price', message: 'Cena „Kup teraz” nie może być niższa od wywoławczej.' };
@@ -106,6 +179,14 @@ export function listBlock({ kind, count, startPrice, buyNow, hours = null }, hel
   return null;
 }
 
+/** @type {Block} */
+const ENDED = { code: 'ended', message: 'Ta oferta już się skończyła.' };
+/** @type {Block} */
+const OWN_OFFER = { code: 'own_offer', message: 'To Twoja oferta.' };
+// The characters of one account do not trade with one another (241).
+/** @type {Block} */
+const SAME_ACCOUNT = { code: 'same_account', message: 'Postacie z jednego konta nie kupują od siebie na Targowisku.' };
+
 // Why a bid (or, with `buyNow`, a purchase) cannot be made, or null.
 /**
  * @param {Offer | null | undefined} offer
@@ -114,10 +195,11 @@ export function listBlock({ kind, count, startPrice, buyNow, hours = null }, hel
  * @returns {Block | null}
  */
 export function bidBlock(offer, { amount, buyNow = false, characterId, userId, gold, now }, content) {
-  if (!offer || offer.state !== 'open' || offer.endsAt <= now) return { code: 'ended', message: 'Ta oferta już się skończyła.' };
-  if (offer.sellerId === characterId) return { code: 'own_offer', message: 'To Twoja oferta.' };
-  // The characters of one account do not trade with one another (241).
-  if (offer.sellerUserId === userId) return { code: 'same_account', message: 'Postacie z jednego konta nie kupują od siebie na Targowisku.' };
+  if (!offer || offer.state !== 'open' || offer.endsAt <= now) return ENDED;
+  if (offer.sellerId === characterId) return OWN_OFFER;
+  if (offer.sellerUserId === userId) return SAME_ACCOUNT;
+  // An offer sold by the piece is bought by piecesBlock's rules.
+  if (offer.piecePrice || (!buyNow && fixedPrice(offer))) return { code: 'no_bids', message: 'Tej oferty się nie licytuje: kup ją od razu.' };
   if (buyNow) {
     if (!offer.buyNow) return { code: 'no_buy_now', message: 'Tej oferty nie da się kupić od razu.' };
     if (gold < offer.buyNow) return { code: 'not_enough_gold', message: 'Brakuje złota.' };
@@ -439,15 +521,43 @@ export const itemBuyCeiling = (item, content) => sellPrice(item, content, topSel
 // for the views of the page only, so the filters see every offer, not
 // just the first hundred.
 export const OFFER_SHOWS = ['all', 'for-me', 'bidding'];
-export const OFFER_SORTS = ['ends', 'cheap', 'dear', 'new'];
+export const OFFER_SORTS = ['ends', 'cheap', 'dear', 'new', 'high', 'low'];
+// The two orders by an item's level, over a list of items only.
+const LEVEL_SORTS = ['high', 'low'];
+
+// The item levels "Na mój poziom" shows a character (a player's wish passed
+// on by the author, 22.12.2026: „dodać więcej filtrowania przedmiotów np
+// oprócz ceny i czasu dać jeszcze po lvlu”): up to the highest the level lock
+// lets it wear (itemLevelCap), and down to `browse.nearShare` of the lower of
+// its two levels. A fifth below, an item of the next rarity is about as
+// strong as one at the level (rarities.json `budget` grows by a quarter a
+// rarity); lower than that it falls behind.
+/**
+ * @param {{ level?: number, classLevel: number }} wearer
+ * @param {Content} content
+ * @returns {{ from: number, to: number }}
+ */
+export function levelsNear({ classLevel, level = classLevel }, content) {
+  return { from: Math.max(1, Math.floor(Math.min(level, classLevel) * tuning(content).browse.nearShare)), to: itemLevelCap(wearerLevel({ level, classLevel }), content) };
+}
+
+// How an offer is sold, as the search tells them apart (22.12.2026):
+// auctions, and those with "Kup teraz" alone (fixedPrice), by the piece among
+// them.
+/**
+ * @param {Offer} offer
+ * @returns {string}
+ */
+const offerWay = (offer) => (fixedPrice(offer) ? 'fixed' : 'auction');
 
 // What a piece of an offer's goods costs now: its highest bid, or its
-// starting price, over its count (an item is one piece).
+// starting price, over its count (an item is one piece); sold by the piece,
+// the least it may cost: a piece alone, or its share of all that is left.
 /**
  * @param {Offer} offer
  * @returns {number}
  */
-export const piecePrice = (offer) => (offer.bid ?? offer.startPrice) / Math.max(1, offer.count ?? 1);
+export const piecePrice = (offer) => (offer.piecePrice ? Math.min(offer.piecePrice, wholePrice(offer) / offer.count) : (offer.bid ?? offer.startPrice) / Math.max(1, offer.count ?? 1));
 
 // The rarity of an offer's goods (`kind`, `key`, and `item` of an item), or
 // null: herbs and potions have none. A card of Talia Systemu has its
@@ -565,25 +675,33 @@ const ORDERS = {
   dear: (a, b) => piecePrice(b) - piecePrice(a) || a.endsAt - b.endsAt || a.id - b.id,
   // The offers' ids grow as they are put up, so the highest is the newest.
   new: (a, b) => b.id - a.id,
+  high: (a, b) => (b.item?.level ?? 0) - (a.item?.level ?? 0) || a.endsAt - b.endsAt || a.id - b.id,
+  low: (a, b) => (a.item?.level ?? 0) - (b.item?.level ?? 0) || a.endsAt - b.endsAt || a.id - b.id,
 };
 
 // The offers (`offers`: { id, kind, key, count, item: { base, slot, rarity,
-// level } of an item, startPrice, bid, endsAt, myBid }, the character's own
+// level } of an item, startPrice, buyNow, bid, endsAt, myBid, and piecePrice
+// and listed of one sold by the piece }, the character's own
 // left out) the search `asked` shows, for the character and its companions
 // (`team`, as wearersOf). Each choice that does not fit what is there gives
 // way: an unknown show, kind, class or person, a rarity or a category with
 // nothing in it (as the category chips did, 2.11.2026), an unknown order.
 // Over a list of items, the Tier too (offerTier; a player's remark passed on
 // by the author, 12.11.2026: "żeby szybciej znaleźć przedmiot odpowiedni
-// dla poziomu naszej postaci"), giving way the same.
+// dla poziomu naszej postaci"), and how an offer is sold (offerWay), giving
+// way the same. Over a list of items also their level: `level` "mine" for
+// what the character can wear of about its level (levelsNear; of a class
+// chosen, what that class can), or `from` and `to`; these stay as asked, also
+// with nothing left, so a list never shows other levels than it says.
 // `limit` offers at most, `browse.page` without one, never past
 // `browse.most`. Returns `view`, the search as it was made; `counts`, how
 // many each choice holds where it stands (`shows` over all the offers,
 // `people` the items each of the team can put on now, `kinds` and
-// `classes` under "Wszystko", `tiers` over items, `rarities` and
-// `categories` under the choices before them); `found`, how many it shows in all; `ids`, the
-// offers of the page in their order; `wearers`, who can put each item of
-// the page on.
+// `classes` under "Wszystko", `near` for "Na mój poziom", `ways` but under "Licytuję", `tiers` over
+// items, `rarities` and `categories` under the choices before them);
+// `found`, how many it shows in all; `ids`, the offers of the page in their
+// order; `wearers`, who can put each item of the page on; `near`, the levels
+// of "Na mój poziom".
 /**
  * @param {Offer[]} offers
  * @param {any} asked the search as the request asks it, unchecked
@@ -604,8 +722,8 @@ export function browseOffers(offers, asked, team, content) {
   /** @type {Record<string, any>} */
   const counts = { shows: { all: offers.length, 'for-me': people.me, bidding: bidding.length }, people };
   const show = OFFER_SHOWS.includes(asked?.show) ? asked.show : 'all';
-  /** @type {{ show: string, kind: string, classId: string | null, who: string | null, tier: string | null, rarity: string | null, category: string, sort: string, limit?: number }} */
-  const view = { show, kind: 'any', classId: null, who: null, tier: null, rarity: null, category: 'all', sort: OFFER_SORTS.includes(asked?.sort) ? asked.sort : 'ends' };
+  /** @type {{ show: string, kind: string, classId: string | null, who: string | null, way: string | null, level: string | null, from: number | null, to: number | null, tier: string | null, rarity: string | null, category: string, sort: string, limit?: number }} */
+  const view = { show, kind: 'any', classId: null, who: null, way: null, level: null, from: null, to: null, tier: null, rarity: null, category: 'all', sort: OFFER_SORTS.includes(asked?.sort) ? asked.sort : 'ends' };
   /** @type {Offer[]} */
   let shown;
   if (show === 'for-me') {
@@ -633,6 +751,38 @@ export function browseOffers(offers, asked, team, content) {
       }
     }
   }
+  const near = levelsNear(team, content);
+  if (view.kind === 'item') {
+    /**
+     * @param {Offer} offer
+     * @param {number | null} from
+     * @param {number | null} to
+     */
+    const within = (offer, from, to) => (offer.item?.level ?? 1) >= (from ?? 1) && (offer.item?.level ?? 1) <= (to ?? Infinity);
+    // In "Dla mnie" the list holds only what its wearer can put on already.
+    /** @param {Offer} offer */
+    const fits = (offer) => within(offer, near.from, near.to) && (show === 'for-me' || (view.classId ? canUse(offer.item?.base, view.classId, content, team.classLevel) : wears(offer, 'me')));
+    const mine = shown.filter(fits);
+    counts.near = mine.length;
+    /** @param {unknown} value */
+    const asLevel = (value) => (Number.isInteger(value) && Number(value) >= 1 ? Number(value) : null);
+    if (asked?.level === 'mine') {
+      view.level = 'mine';
+      shown = mine;
+    } else {
+      const [from, to] = [asLevel(asked?.from), asLevel(asked?.to)];
+      // The two the other way round mean the same.
+      [view.from, view.to] = from !== null && to !== null && from > to ? [to, from] : [from, to];
+      if (from !== null || to !== null) shown = shown.filter((offer) => within(offer, view.from, view.to));
+    }
+  } else if (LEVEL_SORTS.includes(view.sort)) view.sort = 'ends';
+  if (show !== 'bidding') {
+    counts.ways = tally(shown, offerWay);
+    if (counts.ways[asked?.way] > 0) {
+      view.way = asked.way;
+      shown = shown.filter((offer) => offerWay(offer) === view.way);
+    }
+  }
   if (view.kind === 'item') {
     counts.tiers = tally(shown, (offer) => offerTier(offer, content));
     if (counts.tiers[asked?.tier] > 0) {
@@ -656,5 +806,5 @@ export function browseOffers(offers, asked, team, content) {
   const limit = Number.isInteger(asked?.limit) && asked.limit > 0 ? Math.min(asked.limit, most) : page;
   view.limit = limit;
   const ids = [...shown].sort(ORDERS[view.sort]).slice(0, limit).map((offer) => offer.id);
-  return { view, counts, found: shown.length, ids, wearers: Object.fromEntries(ids.filter((id) => wearers.has(id)).map((id) => [id, wearers.get(id)])) };
+  return { view, counts, near, found: shown.length, ids, wearers: Object.fromEntries(ids.filter((id) => wearers.has(id)).map((id) => [id, wearers.get(id)])) };
 }

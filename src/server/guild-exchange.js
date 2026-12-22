@@ -37,6 +37,7 @@ import { nameColorOf } from './cosmetics.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
+import { foreign } from './market.js';
 import { pantryOf } from './professions-view.js';
 
 const rules = () => content().guilds.exchange;
@@ -296,6 +297,15 @@ function adding(changes) {
   return { sql: parts.join(', '), binds };
 }
 
+// A good of the Spiżarnia got here is another player's, so the Encyklopedia
+// leaves it out, as one from the Targowisko (foreign in market.js); nothing
+// for a resource or gold.
+function marked(id, count) {
+  if (!isPantry(id)) return { sql: '', binds: [] };
+  const others = foreign({ pantry: { [pantryKey(id)]: count } });
+  return { sql: `, foreign_stacks = ${others.sql}`, binds: others.binds };
+}
+
 // POST /api/guild/exchange { give: { resource, count }, want: { resource,
 // count } }: the character offers pieces of one resource for pieces of
 // another, or for gold, or gold for a resource ('gold' as the resource);
@@ -401,6 +411,8 @@ export async function takeGuildOffer(context) {
     [offer.give, offer.give_count],
   ]);
   const posterGets = adding([[offer.want, offer.want_count]]);
+  const takerMarks = marked(offer.give, offer.give_count);
+  const posterMarks = marked(offer.want, offer.want_count);
   let results;
   try {
     results = await atomically(
@@ -417,8 +429,8 @@ export async function takeGuildOffer(context) {
         db
           .prepare("UPDATE guild_offers SET state = 'taken', taker_id = ?, closed_at = ? WHERE id = ? AND state = 'open' AND ends_at > ?")
           .bind(row.id, now, offer.id, now),
-        db.prepare(`UPDATE characters SET ${takerGets.sql}, version = version + 1 WHERE id = ?`).bind(...takerGets.binds, row.id),
-        db.prepare(`UPDATE characters SET ${posterGets.sql}, version = version + 1 WHERE id = ?`).bind(...posterGets.binds, offer.character_id),
+        db.prepare(`UPDATE characters SET ${takerGets.sql}${takerMarks.sql}, version = version + 1 WHERE id = ?`).bind(...takerGets.binds, ...takerMarks.binds, row.id),
+        db.prepare(`UPDATE characters SET ${posterGets.sql}${posterMarks.sql}, version = version + 1 WHERE id = ?`).bind(...posterGets.binds, ...posterMarks.binds, offer.character_id),
       ],
       changed,
     );

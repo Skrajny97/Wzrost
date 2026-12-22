@@ -13,6 +13,7 @@ import {
   explorationGold,
   gemOf,
   gemProperties,
+  gemsMovedFor,
   generateItem,
   createRng,
   drawQuests,
@@ -35,6 +36,7 @@ import {
   knownMinerals,
   mineMinerals,
   mineralsPerHour,
+  movedGemLevels,
   nextGem,
   miningMinutes,
   miningReport,
@@ -98,14 +100,17 @@ describe('Górnictwo in the engine', () => {
         ['Kwarc', 'common', 1],
         ['Agat', 'rare', 5],
         ['Ametyst', 'unique', 15],
-        ['Szmaragd', 'epic', 25],
-        ['Szafir', 'legendary', 40],
-        ['Rubin', 'mythic', 60],
-        ['Diament', 'divine', 80],
+        // From the epic one on as Rzemiosło's rarities (3053 A; 25, 40, 60
+        // and 80 before 0.8.49).
+        ['Szmaragd', 'epic', 30],
+        ['Szafir', 'legendary', 50],
+        ['Rubin', 'mythic', 80],
+        ['Diament', 'divine', 120],
       ],
     );
-    assert.deepEqual(knownMinerals(25, content).map((mineral) => mineral.id), ['quartz', 'agate', 'amethyst', 'emerald', 'silver-ore', 'gold-ore']);
-    assert.equal(knownMinerals(80, content).length, 10);
+    for (const gem of content.minerals.filter((mineral) => mineral.kind === 'gem')) assert.equal(gem.level, content.workshop.rarities.find((rarity) => rarity.id === gem.rarity).level, gem.id);
+    assert.deepEqual(knownMinerals(25, content).map((mineral) => mineral.id), ['quartz', 'agate', 'amethyst', 'silver-ore', 'gold-ore']);
+    assert.equal(knownMinerals(80, content).length, 9);
     assert.deepEqual(miningMinutes(content).slice(0, 2), [10, 20]);
     assert.equal(miningMinutes(content).at(-1), 720);
   });
@@ -190,8 +195,17 @@ describe('Górnictwo in the engine', () => {
       ],
     );
     assert.deepEqual(entries.at(-1).name, '???');
-    assert.deepEqual(entries.at(-1).sources, ['Górnictwo: od 80. poziomu, w Kopalni.', 'Jubilerstwo: od 80. poziomu, w Szlifierni.']);
+    assert.deepEqual(entries.at(-1).sources, ['Górnictwo: od 120. poziomu, w Kopalni.', 'Jubilerstwo: od 120. poziomu, w Szlifierni.']);
     assert.deepEqual(minerals.chests.map((chest) => chest.need), [3, 6, 10]);
+  });
+
+  // 3053 A: the gems moved to Rzemiosło's levels; nothing a player has goes.
+  test('between a gem’s old level and its new one the page says so, and a digging begun before finds it still', () => {
+    assert.deepEqual([24, 25, 29, 30, 39, 40, 49, 50, 60, 79, 80, 119, 120, 200].map((level) => gemsMovedFor(level, content)), [false, true, true, false, false, true, true, false, true, true, true, true, false, false]);
+    assert.deepEqual(movedGemLevels(content), [30, 50, 80, 120]);
+    const dug = (former) => Array.from({ length: 60 }, (_, index) => mineMinerals({ minutes: 720, level: 90, characterLevel: 90, seed: `d${index}`, former }, content).found.diamond ?? 0).reduce((sum, count) => sum + count, 0);
+    assert.ok(dug(true) > 20, String(dug(true)));
+    assert.equal(dug(false), 0);
   });
 
   // The author: "elementy z Górnictwa i Jubilerstwa musza korespondować z
@@ -202,10 +216,11 @@ describe('Górnictwo in the engine', () => {
     assert.deepEqual(
       minerals.tiers.map((tier) => [tier.name, tier.range, tier.current, tier.entries.map((entry) => content.mineralsById[entry.id].name)]),
       [
-        ['Tier I', 'poziomy 1–25', false, ['Kwarc', 'Srebrny kruszec', 'Agat', 'Ametyst', 'Szmaragd', 'Złoty kruszec']],
-        ['Tier II', 'poziomy 26–50', true, ['Szafir']],
-        ['Tier III', 'poziomy 51–75', false, ['Rubin', 'Gwiezdny kruszec']],
-        ['Tier IV', 'poziomy 76–100', false, ['Diament']],
+        ['Tier I', 'poziomy 1–25', false, ['Kwarc', 'Srebrny kruszec', 'Agat', 'Ametyst', 'Złoty kruszec']],
+        ['Tier II', 'poziomy 26–50', true, ['Szmaragd', 'Szafir']],
+        ['Tier III', 'poziomy 51–75', false, ['Gwiezdny kruszec']],
+        ['Tier IV', 'poziomy 76–100', false, ['Rubin']],
+        ['Tier V', 'poziomy 101–125', false, ['Diament']],
       ],
     );
   });
@@ -509,6 +524,20 @@ describe('Jubilerstwo in the engine', () => {
       assert.deepEqual([item.base, item.rarity, item.level, item.affixes.length], ['amulet', 'legendary', 40, 4]);
       assert.ok(item.affixes.every((affix) => affix.monster === 'wolf'));
     }
+  });
+
+  // 3047 A.
+  test('past the 100th level of Jubilerstwo a jewel may keep its gem, up to one in ten, and comes out the same', () => {
+    const order = { baseId: 'ring', rarityId: 'common', count: 4000, level: 10, met: [], seed: 'keep' };
+    const kept = (professionLevel) => craftJewels({ ...order, professionLevel }, content).filter((result) => result.kept).length;
+    assert.equal(kept(100), 0);
+    assert.ok(Math.abs(kept(150) / 4000 - 0.05) < 0.015, String(kept(150)));
+    assert.ok(Math.abs(kept(200) / 4000 - 0.1) < 0.02, String(kept(200)));
+    const items = (professionLevel) => craftJewels({ ...order, count: 20, professionLevel }, content).map((result) => result.item);
+    assert.deepEqual(items(200), items(100));
+    // Stopped early, the jewels done keep the same gems.
+    const all = craftJewels({ ...order, count: 200, professionLevel: 200 }, content).map((result) => Boolean(result.kept));
+    assert.deepEqual(craftJewels({ ...order, count: 80, professionLevel: 200 }, content).map((result) => Boolean(result.kept)), all.slice(0, 80));
   });
 
   test('a set gem raises every number of the item by its percent, each by at least 1, and shows on its card', () => {
@@ -886,6 +915,25 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.deepEqual(minerals(stopped.data.character), { quartz: 1, 'silver-ore': 6 });
   });
 
+  // 3053 A.
+  test('a level between a gem’s old one and its new one: the gem stays, waits for the new level, and the page says so', async () => {
+    await set(`level = 100, professions = '{"jewelcrafting":{"level":90,"xp":0},"mining":{"level":90,"xp":0}}', minerals = '{"diamond":2,"star-ore":200}'`);
+    const { professions, minerals: bag } = await character();
+    assert.deepEqual(bag.map((mineral) => [mineral.id, mineral.count]), [['diamond', 2], ['star-ore', 200]]);
+    assert.match(professions.mining.moved, /30\., 50\., 80\. i 120\. Kamienie, które masz, zostają Twoje\.$/);
+    assert.match(professions.jewelcrafting.moved, /30\., 50\., 80\. i 120\./);
+    assert.equal(professions.mining.minerals.find((mineral) => mineral.id === 'diamond').hint, 'Ukryte przez System do 120. poziomu Górnictwa.');
+    assert.equal((await jewel({ baseId: 'ring', rarity: 'divine', count: 1 })).data.error.code, 'unknown_rarity');
+    // An order begun before the change ends as it began.
+    const { id } = await (await db()).prepare('SELECT id FROM characters').first();
+    await (await db())
+      .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'jewels', 'system-lapidary', 960, 0, 1, 's', 10, ?)")
+      .bind(id, JSON.stringify({ base: 'ring', rarity: 'divine', count: 1, level: 100, minerals: { diamond: 1, 'star-ore': 22 } }))
+      .run();
+    const { report } = (await claim()).data;
+    assert.deepEqual(report.items.map((item) => [item.base, item.rarity, item.level]), [['ring', 'divine', 100]]);
+  });
+
   // The author, 13.12.2026: „Jubilerstwo powinno mieć te sama opcje co
   // Rzemiosło czyli robienie przedmiotów poniżej swojego poziomu postaci”.
   test('an order of jewels of a level chosen from the pattern\'s Tier up to the character\'s own, taking the ore of that level', async () => {
@@ -1210,7 +1258,7 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.deepEqual(sold.data.character.bag.map((item) => item.gem?.id ?? null), ['quartz']);
   });
 
-  test('the Awatar Systemu digs while the character explores and brings the minerals, the gold and a quarter of the XP and of the profession\'s progress (10.11.2026)', async () => {
+  test('the Awatar Systemu digs while the character explores and brings the minerals, the gold, half of the XP and all of the profession\'s progress', async () => {
     await set('gold = 10000');
     await call('POST', '/api/avatar/buy', { cookie });
     assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 1 } })).status, 201);
@@ -1223,7 +1271,7 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal(report.avatar, true);
     assert.equal(report.summary.xp, Math.round(workXp(25, 120, content) * content.avatar.share));
     assert.equal(after.gold, report.gold);
-    // All of the profession's progress since 0.3.87 (1020.1), a quarter of the XP.
+    // All of the profession's progress since 0.3.87 (1020.1), half of the XP.
     assert.equal(after.professions.list.find((profession) => profession.id === 'mining').level, workProfession(content.professionsById.mining, { level: 1, xp: 0 }, Math.round(120 * content.avatar.professionShare)).level);
     assert.ok(after.minerals.length > 0);
   });

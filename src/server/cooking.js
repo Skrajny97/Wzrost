@@ -7,16 +7,19 @@
 // with their report, and the ingredients for the rest go back. The meal a
 // dish makes is eaten as an exploration sets out (hunts.js, mealAtStart).
 
-import { addQuestProgress, cookDishes, cookingReport, cookMinutes, dishesDone, dishIngredients, minigameExtra, mostDishes, professionState, workElapsed } from '../engine/index.js';
+import { addQuestProgress, cookDishes, cookingReport, cookMinutes, dishesDone, dishIngredients, minigameExtra, mostDishes, professionState, wantsOf, workElapsed } from '../engine/index.js';
 import { featGains } from './achievements.js';
+import { goodsAtHand } from './at-hand.js';
 import { content } from './content.js';
 import { avatarMark, characterView, currentHp, loadPlayer, questsNow, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
-import { atomically, raced, sameVersion } from './atomic.js';
+import { raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
+import { perkOf } from './perks.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
+import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { herbsOf, pantryOf } from './professions-view.js';
 import { requireOpen } from './mining.js';
@@ -39,34 +42,39 @@ function byStore(amounts) {
 // seen, so two taps at once start one cooking.
 export async function startCooking(context) {
   const body = await readJson(context.request);
-  const { session, player, avatar } = await requireWorker(context, body);
-  requireProfessions(player);
+  const { session, player: found, avatar } = await requireWorker(context, body);
+  requireProfessions(found);
   const { cooking } = content();
-  requireOpen(player, content().professionsById[cooking.profession]);
-  const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), cooking.profession);
+  requireOpen(found, content().professionsById[cooking.profession]);
+  const { level } = professionState(JSON.parse(found.row.professions ?? '{}'), cooking.profession);
   const dish = typeof body.recipe === 'string' ? content().dishesById[body.recipe] : undefined;
   if (!dish || dish.level > level) throw new ApiError(400, 'unknown_recipe', 'Tego przepisu jeszcze nie znasz.');
+  const now = context.now;
+  const db = context.env.DB;
+  const used = dishIngredients(dish, body.count);
+  const taken = byStore(used);
+  // What the character lacks of them comes from the Skrzynia Konta, if it
+  // is there (at-hand.js).
+  const { player, told, run } = await goodsAtHand(db, found, [...wantsOf('herb', taken.herbs), ...wantsOf('pantry', taken.pantry)], now);
   const pantry = pantryOf(player.row);
   const herbs = herbsOf(player.row);
-  const most = mostDishes(dish, level, { ...pantry, ...herbs }, content());
+  // The Bractwo Łowców cooks sooner (3045 A).
+  const faster = perkOf(player.row, 'cookFaster');
+  const most = mostDishes(dish, level, { ...pantry, ...herbs }, content(), faster);
   if (most === 0) throw new ApiError(409, 'no_ingredients', 'Brakuje składników na tę potrawę.');
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > most) {
     throw new ApiError(400, 'invalid_count', `Wybierz liczbę potraw od 1 do ${most}.`);
   }
 
-  const now = context.now;
-  const minutes = cookMinutes(body.count, level, content());
-  const used = dishIngredients(dish, body.count);
-  const taken = byStore(used);
+  const minutes = cookMinutes(body.count, level, content(), faster);
   const left = (stock, take) => Object.fromEntries(Object.entries(stock).map(([id, count]) => [id, count - (take[id] ?? 0)]).filter(([, count]) => count > 0));
   const herbsTaken = Object.keys(taken.herbs).length > 0;
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const { row } = player;
-  const db = context.env.DB;
   // The batch holds only while the character is as read (atomic.js), so
   // the work starts only with what it takes taken by this request.
-  const [, started] = await atomically(db, [
+  const [, started] = await run([
     sameVersion(db, row),
     // The HP rested so far is saved, and resting goes on from now; the
     // Awatar's work leaves it be.
@@ -89,7 +97,7 @@ export async function startCooking(context) {
     }),
   ]);
   if (started.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return json({ ...told, character: characterView(await loadPlayer(db, session.userId), now) }, 201);
 }
 
 // The report of a cooking (claimHunt sends a finished one here), or with
@@ -190,6 +198,8 @@ export async function finishCooking(db, player, now, { stop = false, avatar = fa
       db
         .prepare(`UPDATE characters SET version = version + 1, quests = CASE WHEN quests = ? THEN ? ELSE quests END${sets.sql}${herbsBack.sql}${pantry.sql}${winterGain.sql} WHERE id = ? AND ${ongoing}`)
         .bind(row.quests, quests, ...sets.binds, ...herbsBack.binds, ...pantry.binds, ...winterGain.binds, row.id, row.id, activity.started_at),
+      // The Próby Gildii's trial too, taken before the work began (3049 A).
+      ...trialProgress(db, row.id, { dishes: made.count }, now, takenBefore(options.begun)),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, worked, avatar, now),
       // The card the work left, a copy (cards.js).

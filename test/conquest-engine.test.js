@@ -187,15 +187,15 @@ describe("Podbój's loot (1424 A)", () => {
       assert.deepEqual(conquestHourly('obelisk', level, level, content), [{ kind: 'scroll', id: 'steady-scroll', name: content.workshop.steadyScroll.name, count: 8 / rules.holdHours }]);
       // #419: the Puszcza's herbs, the Jezioro's fish and the Łany's crops
       // are `professionMinutes` of the profession's hour shared among all
-      // the goods known, as the profession shares it, not each good's whole
-      // share.
+      // the goods known, as the profession shared it before 0.8.49 (3044),
+      // not each good's whole share.
       const total = (kind) => conquestHourly(kind, level, level, content, known).filter((entry) => entry.kind !== 'resource').reduce((sum, entry) => sum + entry.count, 0);
       const gathered = (expected) => Object.values(expected).reduce((sum, one) => sum + one.expected, 0);
       const herbIds = content.herbs.filter((herb) => herb.level <= craft).map((herb) => herb.id);
       // The Zagajnik's own #535 yield is not the Puszcza's.
-      assert.ok(Math.abs(total('forest') - (yieldOf('forest') / content.gathering.yield) * gathered(expectedHerbs(herbIds, rules.package.professionMinutes, craft, content))) < 1e-9, `${level} forest`);
+      assert.ok(Math.abs(total('forest') - (yieldOf('forest') / content.gathering.yield) * gathered(expectedHerbs(herbIds, rules.package.professionMinutes, craft, content)) / herbIds.length) < 1e-9, `${level} forest`);
       const fishIds = content.fish.filter((fish) => fish.level <= craft).map((fish) => fish.id);
-      assert.ok(Math.abs(total('lake') - (yieldOf('lake') / content.fishing.yield) * gathered(expectedFish(fishIds, rules.package.professionMinutes, craft, content))) < 1e-9, `${level} lake`);
+      assert.ok(Math.abs(total('lake') - (yieldOf('lake') / content.fishing.yield) * gathered(expectedFish(fishIds, rules.package.professionMinutes, craft, content)) / fishIds.length) < 1e-9, `${level} lake`);
     }
     // More gold, wood and stone a level higher.
     assert.ok(conquestHourly('treasury', 200, 200, content)[0].count > conquestHourly('treasury', 100, 100, content)[0].count);
@@ -236,7 +236,7 @@ describe("Podbój's loot (1424 A)", () => {
       assert.equal(goods[0].id, known.at(-1).id, `${profession} ${low}`);
       // The same profession's hour, shared among fewer goods.
       const expected = (kind === 'forest' ? expectedHerbs : expectedFish)(known.map((good) => good.id), rules.package.professionMinutes, craft, content);
-      const sum = Object.values(expected).reduce((total, one) => total + one.expected, 0);
+      const sum = Object.values(expected).reduce((total, one) => total + one.expected, 0) / known.length;
       const own = kind === 'forest' ? content.gathering.yield : content.fishing.yield;
       assert.ok(Math.abs(goods.reduce((total, entry) => total + entry.count, 0) - (yieldOf(kind) / own) * sum) < 1e-9, `${profession} ${low}`);
       // The bonus: the rarest the member knows.

@@ -32,20 +32,22 @@ import {
   settleCrafting,
   timedKind,
   saleGold,
+  wantsOf,
   workElapsed,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
+import { goodsAtHand } from './at-hand.js';
 import { content } from './content.js';
 import { avatarMark, buffsOf, characterView, craftingState, currentHp, loadPlayer, questsNow, requireIdle, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
-import { atomically, raced, sameVersion } from './atomic.js';
+import { raced, sameVersion } from './atomic.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
-import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf, settlementPointsOf } from './professions-view.js';
+import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf } from './professions-view.js';
 import { perkOf, sellBonusWith } from './perks.js';
 import { trimReports } from './reports.js';
 import { tripCrew } from './trips.js';
@@ -63,15 +65,22 @@ const leftOf = (stock, take) => Object.fromEntries(Object.entries(stock).map(([i
 // brewing.
 export async function startBrewing(context) {
   const body = await readJson(context.request);
-  const { session, player, avatar } = await requireWorker(context, body);
-  requireProfessions(player);
+  const { session, player: found, avatar } = await requireWorker(context, body);
+  requireProfessions(found);
   const { brewing } = content();
-  const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), brewing.profession);
+  const { level } = professionState(JSON.parse(found.row.professions ?? '{}'), brewing.profession);
   const potion = typeof body.recipe === 'string' ? content().potionsById[body.recipe] : undefined;
-  // From its level, and a rare one of the herbalist's once she has taught
-  // it (121 A, potionKnown).
-  if (!potion || !potionKnown(player.row, potion)) throw new ApiError(400, 'unknown_recipe', 'Tego przepisu jeszcze nie znasz.');
+  // From its level (potionKnown).
+  if (!potion || !potionKnown(found.row, potion)) throw new ApiError(400, 'unknown_recipe', 'Tego przepisu jeszcze nie znasz.');
   const now = context.now;
+  const db = context.env.DB;
+  // The ingredients by where they are kept: a fish or a crop in the
+  // Spiżarnia, a part among the parts. What the character lacks of them and
+  // of the herbs comes from the Skrzynia Konta, if it is there (at-hand.js).
+  const ingredients = potionIngredients(potion, body.count);
+  const kept = (column) => Object.fromEntries(Object.entries(ingredients).filter(([id]) => potionIngredient(id)?.column === column));
+  const wants = [...wantsOf('herb', potionHerbs(potion, body.count)), ...wantsOf('pantry', kept('pantry')), ...wantsOf('part', kept('parts'))];
+  const { player, told, run } = await goodsAtHand(db, found, wants, now);
   const herbs = herbsOf(player.row);
   // The ingredient beside the herbs (1.12.2026, in place of the catalysts;
   // the author: „Trzeba usunąć katalizatory z mikstur w miarę sprawnie a
@@ -94,21 +103,17 @@ export async function startBrewing(context) {
 
   const minutes = brewMinutes(body.count, level, content(), faster);
   const used = potionHerbs(potion, body.count);
-  // The ingredients by where they are kept: a fish or a crop in the
-  // Spiżarnia; a part among the parts, written with the table's queue they
-  // were counted with, as the Warsztat writes them.
-  const ingredients = potionIngredients(potion, body.count);
-  const kept = (column) => Object.fromEntries(Object.entries(ingredients).filter(([id]) => potionIngredient(id)?.column === column));
+  // The parts are written with the table's queue they were counted with, as
+  // the Warsztat writes them.
   const sets = [['herbs', JSON.stringify(leftOf(herbs, used))]];
   if (Object.keys(kept('pantry')).length > 0) sets.push(['pantry', JSON.stringify(leftOf(pantry, kept('pantry')))]);
   if (Object.keys(kept('parts')).length > 0) sets.push(['parts', JSON.stringify(leftOf(table.parts, kept('parts')))], ['crafting', JSON.stringify(table.queue)]);
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const { row } = player;
-  const db = context.env.DB;
   // The batch holds only while the character is as read (atomic.js), so
   // the work starts only with what it takes taken by this request.
-  const [, taken] = await atomically(db, [
+  const [, taken] = await run([
     sameVersion(db, row),
     // The HP rested so far is saved, and resting goes on from now; the
     // Awatar's work leaves it be.
@@ -131,7 +136,7 @@ export async function startBrewing(context) {
     }),
   ]);
   if (taken.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return json({ ...told, character: characterView(await loadPlayer(db, session.userId), now) }, 201);
 }
 
 // The report of a brewing (claimHunt sends a finished one here), or with
@@ -222,7 +227,7 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
   const card = await workCard(db, row, activity, worked);
   const report = withMinigame({
     ...brewingReport(
-      { potion, minutes: worked, startedAt: activity.started_at, endsAt: stop ? now : activity.ends_at, seed: activity.seed, made, stopped: stop, before, after, character, xp, work, settlement: settlementPointsOf(row) },
+      { potion, minutes: worked, startedAt: activity.started_at, endsAt: stop ? now : activity.ends_at, seed: activity.seed, made, stopped: stop, before, after, character, xp, work },
       content(),
     ),
     ...avatarMark(avatar),

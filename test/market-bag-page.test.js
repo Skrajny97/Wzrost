@@ -293,3 +293,84 @@ describe('„Wystaw ponownie” on the page', () => {
     assert.deepEqual(sends, [{ kind: 'item', itemId: 41, startPrice: 120, buyNow: null, hours: 6 }]);
   });
 });
+
+// How an offer goes up (the author, 22.12.2026): an auction, or "Kup teraz"
+// alone, and a stack then by the piece too (a player's idea); the prices each
+// asks for, what goes to the server and what the sheet says of them.
+describe('„Licytacja” or „Tylko „Kup teraz””, and by the piece, on the page', () => {
+  const field = (id) => inSheet((node) => node.getAttribute('id') === id)[0];
+  // The row of a field, hidden or not.
+  const shown = (id) => {
+    for (let node = field(id); node; node = node.parentNode) if (node.hidden || node.getAttribute?.('hidden') !== null) return false;
+    return true;
+  };
+  const choose = (way) => inSheet((node) => node.dataset?.way === way || node.getAttribute('data-way') === way)[0].click();
+  const HERBS = { kind: 'herb', key: 'yarrow', name: 'Krwawnik', count: 500, scrap: 2 };
+  const open = (goods, options = {}) => {
+    const sends = [];
+    state.character = character();
+    priceSheet(goods, MARKET, { intro: true, send: (button, body) => sends.push(body), ...options });
+    return sends;
+  };
+
+  test('an item with one price and no bidding', async () => {
+    const sends = open({ kind: 'item', itemId: 41, name: 'Lisi Amulet', count: 1, scrap: 60 });
+    choose('auction');
+    assert.deepEqual([shown('market-start'), shown('market-buy-now'), shown('market-price'), shown('market-by-piece')], [true, true, false, false]);
+    choose('fixed');
+    assert.deepEqual([shown('market-start'), shown('market-buy-now'), shown('market-price'), shown('market-by-piece')], [false, false, true, false]);
+    type('market-price', 900);
+    buttonNamed('Wystaw').click();
+    await settled();
+    assert.deepEqual(sends, [{ kind: 'item', itemId: 41, startPrice: 900, buyNow: 900, hours: 24 }]);
+  });
+
+  test('a stack by the piece: the price of one, and of the whole or none, and all of it within the highest price', async () => {
+    const sends = open(HERBS);
+    choose('fixed');
+    assert.ok(shown('market-by-piece') && !shown('market-piece'));
+    const tick = field('market-by-piece');
+    tick.checked = true;
+    tick.dispatchEvent(new Event('change'));
+    assert.deepEqual([shown('market-price'), shown('market-piece'), shown('market-whole')], [false, true, true]);
+    type('market-count', 500);
+    type('market-piece', 12);
+    type('market-whole', 5000);
+    field('market-whole').dispatchEvent(new Event('input'));
+    assert.deepEqual(texts('market-share').map(spaced), ['W całości sztuka wychodzi po 10 zł.']);
+    buttonNamed('Wystaw').click();
+    type('market-whole', '');
+    field('market-whole').dispatchEvent(new Event('input'));
+    assert.deepEqual(texts('market-share').map(spaced), ['Bez tej ceny całość kosztuje 6000 zł.']);
+    buttonNamed('Wystaw').click();
+    await settled();
+    assert.deepEqual(sends, [
+      { kind: 'herb', key: 'yarrow', count: 500, piecePrice: 12, buyNow: 5000, hours: 24 },
+      { kind: 'herb', key: 'yarrow', count: 500, piecePrice: 12, buyNow: null, hours: 24 },
+    ]);
+    // Pieces cheaper than the whole: a word, no refusal.
+    type('market-whole', 9000);
+    field('market-whole').dispatchEvent(new Event('input'));
+    assert.match(spaced(texts('market-cheaper')[0]), /^Osobno wszystkie sztuki kosztują 6000 zł, czyli mniej niż całość\./);
+    type('market-piece', 1000000);
+    buttonNamed('Wystaw').click();
+    await settled();
+    assert.match(spaced(page.toastBox.textContent), /^Wszystkie sztuki razem mogą kosztować najwyżej 100 000 000 zł\./);
+    assert.equal(sends.length, 2);
+  });
+
+  test('„Wystaw ponownie” keeps how the offer was sold', async () => {
+    const sends = open({ ...HERBS, count: 200 }, { again: { startPrice: 2000, buyNow: 2000, piecePrice: 12, hours: 10 } });
+    assert.ok(shown('market-piece') && !shown('market-start'));
+    assert.deepEqual([field('market-piece').getAttribute('value'), field('market-whole').getAttribute('value')], ['12', '2000']);
+    type('market-piece', 12);
+    type('market-whole', 2000);
+    buttonNamed('Wystaw').click();
+    const fixed = open({ ...HERBS, count: 1 }, { again: { startPrice: 12, buyNow: 12, hours: 24 } });
+    assert.ok(shown('market-price') && !shown('market-start') && !shown('market-by-piece'));
+    type('market-price', 12);
+    buttonNamed('Wystaw').click();
+    await settled();
+    assert.deepEqual([sends, fixed], [[{ kind: 'herb', key: 'yarrow', count: 200, piecePrice: 12, buyNow: 2000, hours: 10 }], [{ kind: 'herb', key: 'yarrow', count: 1, startPrice: 12, buyNow: 12, hours: 24 }]]);
+  });
+});

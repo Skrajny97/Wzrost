@@ -369,7 +369,7 @@ describe('the Targowisko through the API', () => {
     await (await db()).prepare(`UPDATE characters SET minerals = '{"emerald":4,"gold-ore":9}' WHERE name = 'Kramarka'`).run();
     const view = await market('Kramarka');
     const emerald = view.sellable.stacks.find((goods) => goods.kind === 'mineral' && goods.key === 'emerald');
-    assert.deepEqual([emerald.name, emerald.count, emerald.rarity, emerald.scrap, emerald.mineLevel], ['Szmaragd', 4, 'epic', 16, 25]);
+    assert.deepEqual([emerald.name, emerald.count, emerald.rarity, emerald.scrap, emerald.mineLevel], ['Szmaragd', 4, 'epic', 16, 30]);
     assert.equal(view.sellable.stacks.find((goods) => goods.key === 'gold-ore').rarity, 'epic');
     assert.equal((await act('Kramarka', 'list', { kind: 'mineral', key: 'emerald', count: 5, startPrice: 100, buyNow: null })).data.error.code, 'not_enough');
     assert.equal((await act('Kramarka', 'list', { kind: 'mineral', key: 'nothing', count: 1, startPrice: 100, buyNow: null })).data.error.code, 'not_enough');

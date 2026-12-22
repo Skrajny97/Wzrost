@@ -73,7 +73,6 @@ import {
   materialView,
   simulateHunt,
   spendFights,
-  taughtWords,
   threatLevel,
   threatSamples,
   unknownCreatures,
@@ -1593,9 +1592,6 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // A faint brings the companions no relation either (faintForfeit).
   const credited = hunt.forfeit ? 0 : activity.minutes;
   const settlementAfter = settlementAfterHunt(row, trip && trip.roster[0].id !== row.id ? { ...hunt, companions: [] } : hunt, kept, credited, event);
-  // An event's reputation of the Bractwo Zielarzy may make Jagna teach rare
-  // recipes (682 A and C): the report tells them among its System's lines.
-  const taught = settlementAfter ? taughtWords(JSON.parse(row.settlement ?? '{}'), JSON.parse(settlementAfter), content()) : null;
   // The potions taken along were set aside at the start (`reserved`): what
   // was not drunk comes back to the bag. An exploration started before that
   // takes the potions drunk from the bag, where they stayed.
@@ -1653,7 +1649,6 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
       },
     }),
   };
-  if (taught) report.system = [...report.system, taught];
   // The cards the creatures left (cards.js), each at its level now; none
   // after a faint (faintForfeit).
   const cardsWon = collection ? (hunt.cards ?? []) : [];

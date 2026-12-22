@@ -16320,6 +16320,19 @@ button.farm-plot {
   border-left: 0;
 }
 
+/* Ten tabs with the Spiżarnia's (3048) and the trophies': three, three and four. */
+.encyclopedia-tabs--ten .segmented-option {
+  grid-column: span 4;
+}
+
+.encyclopedia-tabs--ten .segmented-option:nth-child(n + 7) {
+  grid-column: span 3;
+}
+
+.encyclopedia-tabs--ten .segmented-option:nth-child(7) {
+  border-left: 0;
+}
+
 .encyclopedia-cards-head {
   display: flex;
   flex-direction: column;
@@ -29024,10 +29037,12 @@ a.social-button {
   margin: 0;
 }
 
-/* The Targowisko's four orders ("Najnowsze" since 17.11.2026): beside
+/* The Targowisko's four orders ("Najnowsze" since 17.11.2026), six over the
+   items (by level, 22.12.2026): beside
    "Sortuj:" where they fit, under it, the whole width, where they do not,
    and in two rows of two on the narrowest phones, so no name is squeezed. */
-.market-sort .bag-sort-options--4 {
+.market-sort .bag-sort-options--4,
+.market-sort .bag-sort-options--6 {
   flex-basis: 300px;
 }
 
@@ -29058,6 +29073,47 @@ a.social-button {
 .market-offer .market-piece {
   margin-top: -4px;
   font-size: 14px;
+}
+
+/* An offer without bidding says so at a glance, under its price. */
+.market-offer .market-fixed {
+  color: var(--system);
+}
+
+/* "Wystaw": an auction or "Kup teraz" alone, and what the prices come to. */
+.market-ways {
+  margin: 10px 0 6px;
+}
+
+.market-way-note,
+.market-share,
+.market-cheaper {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.trade-field[hidden],
+.avoid-rare[hidden] {
+  display: none;
+}
+
+/* "Kup sztuki" and "Kup całość", as wide as each other. */
+.settlement-actions.market-actions--split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* "Kup sztuki": how many, between "−" and "+". */
+.market-pieces-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.market-pieces-row .trade-number {
+  width: 132px;
+  text-align: center;
 }
 
 /* An auction it bids on and leads no longer ("Licytuję"). */

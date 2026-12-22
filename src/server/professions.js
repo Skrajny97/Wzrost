@@ -60,7 +60,9 @@ export function addTo(column, amounts) {
 // What `minutes` of a profession's work give the character: the XP and the
 // level it brings, the profession's new level and, at a new level, full HP;
 // and what the claim sets for that. The Awatar Systemu's work (`avatar`)
-// gives avatar.share of it since 10.11.2026, as if the character had done
+// gives avatar.share of it since 10.11.2026 (a quarter; half since 0.8.49,
+// the author, 22.12.2026: „postać musi dostawać dwa razy mniej XP z pracy
+// Awatara zamiast cztery”), as if the character had done
 // the work: that share of the profession's XP (its minutes) and of the
 // character's XP, each rounded, with the levels, the HP and the Time
 // Points they bring (the author: „Awatar niech od teraz daje 1/4 tego co

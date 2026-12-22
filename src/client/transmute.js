@@ -7,6 +7,7 @@
 // (POST /api/professions/transmute).
 
 import { mineralSprite } from './art.js';
+import { chestUse, haveText, inChest, withChest } from './chest-goods.js';
 import { h } from './dom.js';
 import { countOf, formatNumber } from './format.js';
 import { t } from './i18n.js';
@@ -16,8 +17,9 @@ import { toast, withButton } from './ui.js';
 
 // The Szlifiernia as the character's view has it (null before Jubilerstwo).
 const jeweller = () => state.character?.professions?.jewelcrafting ?? null;
-// How many pieces of a gem the character has.
-const haveOf = (id) => (state.character?.minerals ?? []).find((mineral) => mineral.id === id)?.count ?? 0;
+// How many pieces of a gem the character has, with the Skrzynia Konta's
+// among them (chest-goods.js).
+const haveOf = (id) => ((state.character?.minerals ?? []).find((mineral) => mineral.id === id)?.count ?? 0) + inChest('mineral', id);
 
 // The steps of przemiana, by the gems in rarity order: each known gem and the
 // gem one rarity up, while that one is known too; the first hidden one ends
@@ -60,10 +62,11 @@ function transmuteControls(step, { label, note = null, onDone = () => {} }) {
   const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
   const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
   const all = h('button', { type: 'button', class: 'link-button', text: t('najwięcej ({count})', { count: formatNumber(most) }), onClick: () => set(most) });
+  const fromChest = () => chestUse([{ name: step.from.name, count: count * cost, have: haveOf(step.from.id), chest: inChest('mineral', step.from.id) }]);
   function set(next) {
     count = Math.max(1, Math.min(most, next));
     value.textContent = `${formatNumber(count)} ×`;
-    estimate.textContent = [t('Zużyjesz {used} × {from} i dostaniesz {count} × {to}.', { used: formatNumber(count * cost), from: step.from.name, count: formatNumber(count), to: step.to.name }), note].filter(Boolean).join(' ');
+    estimate.textContent = [t('Zużyjesz {used} × {from} i dostaniesz {count} × {to}.', { used: formatNumber(count * cost), from: step.from.name, count: formatNumber(count), to: step.to.name }), fromChest(), note].filter(Boolean).join(' ');
     less.disabled = count <= 1;
     more.disabled = count >= most;
   }
@@ -87,7 +90,8 @@ function transmuteControls(step, { label, note = null, onDone = () => {} }) {
 // the gems in the bag and how many przemiany they make, the hidden next gem
 // as a shadow with the level the System shows it at, and under the list the
 // count and the start for the step chosen. `chosen` is kept by the caller.
-export function transmuteForm({ chosen, onChoose }) {
+export const transmuteForm = (choice) => withChest(['mineral'], () => transmuteCard(choice));
+function transmuteCard({ chosen, onChoose }) {
   const cost = jeweller().transmute.cost;
   const steps = transmuteSteps();
   const open = steps.filter((step) => step.to);
@@ -121,8 +125,8 @@ export function transmuteForm({ chosen, onChoose }) {
         class: 'transmute-meta',
         text:
           times > 0
-            ? t('W plecaku: {have} · wystarczy na {times}', { have: formatNumber(have), times: countOf(times, 'przemianę', 'przemiany', 'przemian') })
-            : t('W plecaku: {have} · potrzeba co najmniej {cost}', { have: formatNumber(have), cost: formatNumber(cost) }),
+            ? t('Masz: {have} · wystarczy na {times}', { have: haveText(have, inChest('mineral', one.from.id)), times: countOf(times, 'przemianę', 'przemiany', 'przemian') })
+            : t('Masz: {have} · potrzeba co najmniej {cost}', { have: haveText(have, inChest('mineral', one.from.id)), cost: formatNumber(cost) }),
       }),
     );
   });
@@ -151,11 +155,13 @@ export function transmutePart(mineral, { onDone }) {
   const head = h('h3', { class: 'transmute-part-title', text: t('Przemiana') });
   if (!step.to) return h('div', { class: 'transmute-part' }, head, h('p', { class: 'muted', text: step.hint }));
   const cost = jeweller().transmute.cost;
-  return h(
-    'div',
-    { class: 'transmute-part' },
-    head,
-    h('p', { class: 'transmute-line' }, pairLine(cost, step.from, step.to)),
-    transmuteControls(step, { label: t('Przemień w {gem}', { gem: step.to.name }), note: t('Przemiana dzieje się od razu.'), onDone }),
+  return withChest(['mineral'], () =>
+    h(
+      'div',
+      { class: 'transmute-part' },
+      head,
+      h('p', { class: 'transmute-line' }, pairLine(cost, step.from, step.to)),
+      transmuteControls(step, { label: t('Przemień w {gem}', { gem: step.to.name }), note: t('Przemiana dzieje się od razu.'), onDone }),
+    ),
   );
 }
