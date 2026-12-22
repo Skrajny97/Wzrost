@@ -1,0 +1,14 @@
+{
+  "id": "glade-bench",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a heavy wooden workbench with a hammer, a small mortar, a bunch of dried herbs, a coil of rope and an unfinished iron lantern lying on it, a leather apron hanging at its side, isometric view from slightly above like a small building on a game board, crisp dark outline, clear readable shape, the thing alone, no ground, no grass, no shadow, no background, no people, no letters, no text",
+  "style": "art/inputs/teren/style-bench.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024273757078806562
+  },
+  "images": 1
+}

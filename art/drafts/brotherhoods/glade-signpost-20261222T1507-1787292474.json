@@ -1,0 +1,14 @@
+{
+  "id": "glade-signpost",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an old wooden signpost with three arrow boards pointing different ways, a travelling bag and a lantern hanging on it, isometric view from slightly above like a small building on a game board, crisp dark outline, clear readable shape, the thing alone, no ground, no grass, no shadow, no background, no people, no letters, no text",
+  "style": "art/inputs/teren/style-post.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024108261721293132
+  },
+  "images": 1
+}

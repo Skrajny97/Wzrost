@@ -1,0 +1,14 @@
+{
+  "id": "glade-grove",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small grove of five little oak trees standing close together, each with a round leafy crown of another colour: amber, moss green, copper red, silver blue and green, a small wooden pole with a dark green banner in front of them, isometric view from slightly above like a small building on a game board, crisp dark outline, clear readable shape, the thing alone, no ground, no grass, no shadow, no background, no people, no letters, no text",
+  "style": "art/inputs/teren/style-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023882090192794803
+  },
+  "images": 1
+}

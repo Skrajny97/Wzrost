@@ -1,0 +1,14 @@
+{
+  "id": "glade-wagon",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a covered merchant wagon with four wooden wheels, a cream canvas roof on hoops with a red stripe along its edge, loaded with sacks, a barrel and a wooden crate, isometric view from slightly above like a small building on a game board, crisp dark outline, clear readable shape, the thing alone, no ground, no grass, no shadow, no background, no people, no letters, no text",
+  "style": "art/inputs/teren/style-wagon.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02386930522961087
+  },
+  "images": 1
+}
