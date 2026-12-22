@@ -13612,15 +13612,16 @@ button.farm-plot {
   image-rendering: pixelated;
   animation: scene-path var(--path-duration) linear var(--scene-phase, 0s) infinite;
 }
-/* The walk's, the trot's, the rider's and the pet's frames at the scene's
-   phase (scenes.js walkScene), in step with the land and the path; a
-   work's figure so too (workScene), so a screen drawn anew, as after a
-   catch of a Kulka Profesji, goes on where it was. */
-.scene-walk .scene-frames,
-.scene-walk .scene-ride-mount,
-.scene-walk .scene-ride-rider,
+/* A work's figure at the scene's phase (scenes.js workScene), so a screen
+   drawn anew, as after a catch of a Kulka Profesji, goes on where it was.
+   The Walka scene's frames (the walk's, the trot's, the rider's and the
+   pets') are played by its clock (scene-clock.js), in step with the land
+   and the path. */
 .scene-stage .scene-frames {
   animation-delay: var(--scene-phase, 0s);
+}
+.scene-walk .scene-frames {
+  animation: none;
 }
 @keyframes scene-path {
   to {
@@ -13670,10 +13671,8 @@ button.farm-plot {
    pixels ahead, now behind, a whole pixel at a time, so its picture stays
    sharp and nothing is drawn between two steps. */
 .scene-walk .scene-pet--pace {
-  animation:
-    scene-frames var(--duration) steps(var(--frames)) infinite,
-    scene-pet-pace 6s steps(8) infinite alternate;
-  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s)), calc(var(--scene-phase, 0s) - var(--lag, 0s) * 7);
+  animation: scene-pet-pace 6s steps(8) infinite alternate;
+  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s) * 7);
 }
 @keyframes scene-pet-pace {
   from { transform: translateX(-4px); }
@@ -13684,9 +13683,7 @@ button.farm-plot {
    frame: up at the second, down at the seventh), forward in the air and
    back with the land on the ground (94 px a second, as the path). */
 .scene-walk .scene-pet--hop {
-  animation:
-    scene-frames var(--duration) steps(var(--frames)) infinite,
-    scene-pet-hop var(--duration) linear infinite;
+  animation: scene-pet-hop var(--duration) linear infinite;
   animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s));
 }
 @keyframes scene-pet-hop {
@@ -13700,19 +13697,18 @@ button.farm-plot {
    a hop each. Six hops forward, in front of the figure, and two back,
    turned round and behind it. On the ground it stays where it landed, so it
    moves back with the land; in the air it hops on. Its hops go from the
-   figure's middle; with the animations off it stands at its place. */
+   figure's middle; whether it is in front is the scene's clock's
+   (scenes.js petsAlong); with the animations off it stands at its place. */
 .scene-walk .scene-pet--roam {
   left: 50%;
-  animation:
-    scene-frames var(--duration) steps(var(--frames)) infinite,
-    scene-pet-roam calc(var(--duration) * 8) linear infinite;
+  animation: scene-pet-roam calc(var(--duration) * 8) linear infinite;
   animation-delay: var(--scene-phase, 0s);
 }
 .calm .scene-walk .scene-pet--roam {
   left: calc(50% + var(--x, 0px));
 }
 @keyframes scene-pet-roam {
-  0% { z-index: 3; transform: translateX(-121px) scaleX(1); }
+  0% { transform: translateX(-121px) scaleX(1); }
   2.7778% { transform: translateX(-140px) scaleX(1); }
   9.7222% { transform: translateX(-72px) scaleX(1); }
   15.2778% { transform: translateX(-110px) scaleX(1); }
@@ -13725,21 +13721,21 @@ button.farm-plot {
   59.7222% { transform: translateX(48px) scaleX(1); }
   65.2778% { transform: translateX(10px) scaleX(1); }
   72.2222% { transform: translateX(78px) scaleX(1); }
-  75% { z-index: 3; transform: translateX(59px) scaleX(1); }
-  75.001% { z-index: 1; transform: translateX(59px) scaleX(-1); }
+  75% { transform: translateX(59px) scaleX(1); }
+  75.001% { transform: translateX(59px) scaleX(-1); }
   77.7778% { transform: translateX(40px) scaleX(-1); }
   84.7222% { transform: translateX(-12px) scaleX(-1); }
   90.2778% { transform: translateX(-50px) scaleX(-1); }
   97.2222% { transform: translateX(-102px) scaleX(-1); }
-  100% { z-index: 1; transform: translateX(-121px) scaleX(-1); }
+  100% { transform: translateX(-121px) scaleX(-1); }
 }
 /* A pet that flies (walk.fly: the wisps; the author: "niech lata po ekranie
    wtedy całym tak samo tego niebieskiego"): about the whole scene, from edge
    to edge and from over the path up under the sky, by three loops of its
    own. Across (scene-pet-fly-x, 16 s): twice to the right in front of
    everybody and twice back behind them, slowing at each turn; the way it
-   faces and whether it is in front (scene-pet-fly-turn) change at the turns,
-   its tail always trailing. Up and down (scene-pet-fly-y, 5.3 s), so its
+   faces and whether it is in front change at the turns, by the scene's clock
+   (scenes.js petsAlong), its tail always trailing. Up and down (scene-pet-fly-y, 5.3 s), so its
    path is never quite the same. The places are the middle of its 64 px frame
    in the scene's width (--scene-width, from scenes.js), moved to, so the
    page is not laid out again at each frame. Beside others in the air each
@@ -13753,9 +13749,7 @@ button.farm-plot {
   left: 0;
   bottom: 0;
   animation:
-    scene-frames var(--duration) steps(var(--frames)) infinite,
     scene-pet-fly-x 16s ease-in-out infinite,
-    scene-pet-fly-turn 16s step-end infinite,
     scene-pet-fly-y 5.3s ease-in-out infinite;
   animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s));
 }
@@ -13770,13 +13764,6 @@ button.farm-plot {
   52% { translate: calc(var(--scene-width) * 0.22 - 32px); }
   75% { translate: calc(var(--scene-width) * 0.78 - 32px); }
 }
-@keyframes scene-pet-fly-turn {
-  0% { z-index: 11; scale: 1; }
-  30% { z-index: 1; scale: -1 1; }
-  52% { z-index: 11; scale: 1; }
-  75%,
-  100% { z-index: 1; scale: -1 1; }
-}
 @keyframes scene-pet-fly-y {
   0%,
   100% { transform: translateY(var(--fly-start)); }
@@ -13788,8 +13775,8 @@ button.farm-plot {
 .scene-aura {
   filter: drop-shadow(0 0 2px var(--aura-glow)) drop-shadow(0 0 5px var(--aura-glow));
 }
-/* Riding, the rider and the mount each glow on their own: the rider moves on
-   a layer of its own (ride-<frames>), and Safari lit the ride's box around
+/* Riding, the rider and the mount each glow on their own: the rider moved on
+   a layer of its own, and Safari lit the ride's box around
    the mount only, leaving the rider dark. */
 .scene-ride.scene-aura {
   filter: none;
@@ -13797,6 +13784,11 @@ button.farm-plot {
 .scene-ride.scene-aura > .scene-ride-mount,
 .scene-ride.scene-aura > .scene-ride-rider {
   filter: drop-shadow(0 0 2px var(--aura-glow)) drop-shadow(0 0 5px var(--aura-glow));
+}
+/* That light drawn once, ahead, under each picture it is around (scenes.js
+   bakeAura); the filters above are what shows until it is there. */
+.scene-light {
+  image-rendering: auto;
 }
 /* About the walker's body; two classes, so that the portrait's .aura-motes
    (later in this file, filling its frame) does not pull it to the corner. */
@@ -13847,9 +13839,9 @@ button.farm-plot {
   }
 }
 /* The character riding its mount (scenes.js ride): the mount's trot as frames,
-   and the rider in the saddle, rising and falling with it: ride-<frames>
-   below moves the rider in each frame by --rx<i>, --ry<i>, where the saddle
-   is then (data/animations.json, walk.mounts). */
+   and the rider in the saddle, rising and falling with it: in each frame
+   where the saddle is then (scenes.js ride; data/animations.json,
+   walk.mounts). */
 .scene-ride {
   position: absolute;
   z-index: 2;
@@ -13866,217 +13858,12 @@ button.farm-plot {
   height: var(--mount-height);
   background: var(--sheet) 0 0 / var(--sheet-width) var(--mount-height) no-repeat;
   image-rendering: pixelated;
-  animation: scene-frames var(--duration) steps(var(--frames)) infinite;
 }
 .scene-ride-rider {
   position: absolute;
   left: var(--rider-x);
   top: var(--rider-y);
   image-rendering: pixelated;
-  animation: var(--ride) var(--duration) step-end infinite;
-}
-@keyframes ride-6 {
-  0% {
-    transform: translate(var(--rx0), var(--ry0));
-  }
-  16.6667% {
-    transform: translate(var(--rx1), var(--ry1));
-  }
-  33.3333% {
-    transform: translate(var(--rx2), var(--ry2));
-  }
-  50% {
-    transform: translate(var(--rx3), var(--ry3));
-  }
-  66.6667% {
-    transform: translate(var(--rx4), var(--ry4));
-  }
-  83.3333% {
-    transform: translate(var(--rx5), var(--ry5));
-  }
-}
-@keyframes ride-7 {
-  0% {
-    transform: translate(var(--rx0), var(--ry0));
-  }
-  14.2857% {
-    transform: translate(var(--rx1), var(--ry1));
-  }
-  28.5714% {
-    transform: translate(var(--rx2), var(--ry2));
-  }
-  42.8571% {
-    transform: translate(var(--rx3), var(--ry3));
-  }
-  57.1429% {
-    transform: translate(var(--rx4), var(--ry4));
-  }
-  71.4286% {
-    transform: translate(var(--rx5), var(--ry5));
-  }
-  85.7143% {
-    transform: translate(var(--rx6), var(--ry6));
-  }
-}
-@keyframes ride-8 {
-  0% {
-    transform: translate(var(--rx0), var(--ry0));
-  }
-  12.5% {
-    transform: translate(var(--rx1), var(--ry1));
-  }
-  25% {
-    transform: translate(var(--rx2), var(--ry2));
-  }
-  37.5% {
-    transform: translate(var(--rx3), var(--ry3));
-  }
-  50% {
-    transform: translate(var(--rx4), var(--ry4));
-  }
-  62.5% {
-    transform: translate(var(--rx5), var(--ry5));
-  }
-  75% {
-    transform: translate(var(--rx6), var(--ry6));
-  }
-  87.5% {
-    transform: translate(var(--rx7), var(--ry7));
-  }
-}
-@keyframes ride-9 {
-  0% {
-    transform: translate(var(--rx0), var(--ry0));
-  }
-  11.1111% {
-    transform: translate(var(--rx1), var(--ry1));
-  }
-  22.2222% {
-    transform: translate(var(--rx2), var(--ry2));
-  }
-  33.3333% {
-    transform: translate(var(--rx3), var(--ry3));
-  }
-  44.4444% {
-    transform: translate(var(--rx4), var(--ry4));
-  }
-  55.5556% {
-    transform: translate(var(--rx5), var(--ry5));
-  }
-  66.6667% {
-    transform: translate(var(--rx6), var(--ry6));
-  }
-  77.7778% {
-    transform: translate(var(--rx7), var(--ry7));
-  }
-  88.8889% {
-    transform: translate(var(--rx8), var(--ry8));
-  }
-}
-@keyframes ride-10 {
-  0% {
-    transform: translate(var(--rx0), var(--ry0));
-  }
-  10% {
-    transform: translate(var(--rx1), var(--ry1));
-  }
-  20% {
-    transform: translate(var(--rx2), var(--ry2));
-  }
-  30% {
-    transform: translate(var(--rx3), var(--ry3));
-  }
-  40% {
-    transform: translate(var(--rx4), var(--ry4));
-  }
-  50% {
-    transform: translate(var(--rx5), var(--ry5));
-  }
-  60% {
-    transform: translate(var(--rx6), var(--ry6));
-  }
-  70% {
-    transform: translate(var(--rx7), var(--ry7));
-  }
-  80% {
-    transform: translate(var(--rx8), var(--ry8));
-  }
-  90% {
-    transform: translate(var(--rx9), var(--ry9));
-  }
-}
-@keyframes ride-11 {
-  0% {
-    transform: translate(var(--rx0), var(--ry0));
-  }
-  9.0909% {
-    transform: translate(var(--rx1), var(--ry1));
-  }
-  18.1818% {
-    transform: translate(var(--rx2), var(--ry2));
-  }
-  27.2727% {
-    transform: translate(var(--rx3), var(--ry3));
-  }
-  36.3636% {
-    transform: translate(var(--rx4), var(--ry4));
-  }
-  45.4545% {
-    transform: translate(var(--rx5), var(--ry5));
-  }
-  54.5455% {
-    transform: translate(var(--rx6), var(--ry6));
-  }
-  63.6364% {
-    transform: translate(var(--rx7), var(--ry7));
-  }
-  72.7273% {
-    transform: translate(var(--rx8), var(--ry8));
-  }
-  81.8182% {
-    transform: translate(var(--rx9), var(--ry9));
-  }
-  90.9091% {
-    transform: translate(var(--rx10), var(--ry10));
-  }
-}
-@keyframes ride-12 {
-  0% {
-    transform: translate(var(--rx0), var(--ry0));
-  }
-  8.3333% {
-    transform: translate(var(--rx1), var(--ry1));
-  }
-  16.6667% {
-    transform: translate(var(--rx2), var(--ry2));
-  }
-  25% {
-    transform: translate(var(--rx3), var(--ry3));
-  }
-  33.3333% {
-    transform: translate(var(--rx4), var(--ry4));
-  }
-  41.6667% {
-    transform: translate(var(--rx5), var(--ry5));
-  }
-  50% {
-    transform: translate(var(--rx6), var(--ry6));
-  }
-  58.3333% {
-    transform: translate(var(--rx7), var(--ry7));
-  }
-  66.6667% {
-    transform: translate(var(--rx8), var(--ry8));
-  }
-  75% {
-    transform: translate(var(--rx9), var(--ry9));
-  }
-  83.3333% {
-    transform: translate(var(--rx10), var(--ry10));
-  }
-  91.6667% {
-    transform: translate(var(--rx11), var(--ry11));
-  }
 }
 .scene--dawn {
   filter: brightness(1.04) sepia(0.18) saturate(1.1);
@@ -23846,11 +23633,9 @@ button.tcard-slot {
 
 /* The trails of #432 lying along the ground (fire, frost and forest,
    trail-bands.js): each print a band of pixels as long as a stride, its
-   left end under the heel, drawn as the box-shadows of one small square
-   (.trail-band). It shows what of it has drifted past the heel
-   (trail-band-reveal, over the time the path takes to move it by its
-   length, --reveal), so the bands of the steps join into one ribbon from
-   the heel back. A band keeps its colours for three quarters of its life
+   left end under the heel, in the ribbon's box, which ends at the heel and
+   shows what of the band has drifted past it, so the bands of the steps
+   join into one ribbon from the heel back. A band keeps its colours for three quarters of its life
    and fades then; the shop's two stand still. */
 .scene-step--band,
 .shop-trail-step--band {
@@ -23862,19 +23647,21 @@ button.tcard-slot {
   box-shadow: none;
 }
 
-.scene-step--band:not(.scene-step--still) {
-  animation:
-    scene-step-band var(--life) linear forwards,
-    trail-band-reveal var(--reveal) linear both;
+/* The box the bands drift in, from the heel (50% − 6 px, and a little of
+   their light) back past the scene's edge. */
+.scene-ribbon {
+  position: absolute;
+  z-index: 1;
+  inset: 0 calc(50% + 4px) 0 -300px;
+  overflow: hidden;
 }
 
-@keyframes trail-band-reveal {
-  from {
-    clip-path: inset(-32px 100% -6px -6px);
-  }
-  to {
-    clip-path: inset(-32px -6px -6px -6px);
-  }
+.scene-ribbon .scene-step--band {
+  left: calc(100% - 2px);
+}
+
+.scene-step--band:not(.scene-step--still) {
+  animation-name: scene-step-band;
 }
 
 @keyframes scene-step-band {
@@ -23900,7 +23687,30 @@ button.tcard-slot {
   height: 2px;
 }
 
-/* The flames and the frost glow a little on the dark path. */
+/* A living band: its pixels, and under them the light round them, which
+   reaches 6 px (trail-bands.js livingBand). */
+.trail-band-frames,
+.trail-band-light {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 48px;
+  height: 24px;
+  background-repeat: no-repeat;
+}
+
+.trail-band-frames {
+  image-rendering: pixelated;
+}
+
+.trail-band-light {
+  left: -6px;
+  bottom: -6px;
+  width: 60px;
+  height: 36px;
+}
+
+/* A still band's flames and frost glow a little on the dark path. */
 .trail-band--fire {
   filter: drop-shadow(0 0 2px rgb(255 122 26 / 85%));
 }
