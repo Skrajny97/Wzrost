@@ -3929,6 +3929,7 @@ Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, 
    - Sprawdzone w przeglądarce na 390, 1366 i 1920 px: całe wprowadzenie od pierwszej karty do końca oraz późniejsze kwestie o Szybkim Polowaniu, Trudnej wyprawie, Przymierzu i porażce.
 9. **Powrót do długich ekranów:** `EXPLORE_COMPACT` w `wrangler.jsonc` (włączone w grze i na wersji testowej, w testach tylko tam, gdzie test o to prosi).
 10. **Pliki:** `src/client/explore-compact.js` (układ), `src/client/screens/combat.js` (`compactPlace`, `compactRunning`, `compactLands`, `compactTrip`, `compactLand`, `compactRest`), `src/client/screens/report.js` (`renderCompact`), `src/client/styles.css` (klasy `ex-`), `test/explore-compact.test.js`.
+11. **Długie nazwy miejsc (0.8.61).** Na telefonie co piąte miejsce ma nazwę w dwóch wierszach (np. Skraj Wiatrołomów), a gdy pod suwakiem stała jeszcze podpowiedź („Za łatwe miejsce: mało doświadczenia”), ekran przewijał się na 390 × 844 o 26–30 px. Ekran miejsca ma teraz do szerokości 480 px mniejsze puste odstępy. Obraz, napisy, przyciski i kwadraty mają te same rozmiary i są na swoich miejscach. Na 360 × 800 i 390 × 844 mieści się też nazwa w dwóch wierszach razem z zagrożeniem w dwóch wierszach i podpowiedzią. Z paskiem listu gończego (88 px) ekran miejsca, którego list dotyczy, nadal przewija się na 390 × 844 o 35–85 px (przedtem 71–127), a na 430 × 932 już wcale.
 
 ## Tło sceny Walki we wszystkich krainach (0.8.46, 22.12.2026)
 
