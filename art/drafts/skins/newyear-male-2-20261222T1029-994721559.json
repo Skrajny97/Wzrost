@@ -1,0 +1,23 @@
+{
+  "id": "newyear-male-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mysterious noble reveller of the great winter masquerade on the last night of the year in an old Slavic fantasy world, young man, tall adult hero with realistic proportions and a small head, proud and elegant, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure, the feather, the wand and the whole cloak well inside the image with clear empty space on every side, about ten pixels above the hat and below the feet, a golden half-mask in the shape of a bursting star over his eyes with the nose, mouth and chin bare, a tall midnight blue velvet hat with a thick silver fur brim, a golden star brooch and a long silver feather, a long midnight blue velvet coat richly embroidered with silver stars and golden sparks, a broad golden sash, a high collar and a sweeping heavy cloak lined with silver white wolf fur, its hem glittering with golden sparks like falling fireworks, one bare hand raised holding a long golden wand that sprays bright golden sparks like a sparkler, dark boots with silver ornaments, epic, festive and magical, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/newyear-male.png",
+      "usage": "the same man in the same clothes: midnight blue velvet with golden and silver embroidery, golden sash, golden half-mask, fur-brimmed hat with the feather, cloak with golden sparks, golden wand and colours; drawn a little smaller, so nothing touches the edge of the image"
+    },
+    {
+      "path": "src/client/art/portraits/skin-winter-cleric-male.png",
+      "usage": "the size of the figure in the image, the body proportions and the empty space around it, not the red cape, wreath or star staff"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0804397415055169
+  },
+  "images": 4
+}
