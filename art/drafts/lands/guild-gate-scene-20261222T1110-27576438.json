@@ -1,0 +1,23 @@
+{
+  "id": "guild-gate-scene",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, flat front view of the great gate of an old slavic stronghold in a snowless dark fir forest at dusk: one calm wide wall of old grey-green stone blocks bound with heavy dark timber beams fills the whole canvas, in the upper part of the wall a straight arcade of exactly six identical LARGE arched niches side by side across the whole width, all six the same size and at the same height, separated only by narrow stone pillars, each niche deep, empty and nearly black inside, standing on one stone ledge, below the arcade in the very middle one great arched gateway, wide and tall, deep, empty and nearly black inside, with a plain rounded arch of big stones around it and no doors, one burning torch on the wall on each side of the great gateway throwing warm light on the stones, a trodden earth path leading to it, dark fir branches in the two lower corners, exactly the composition of the reference: the six arches and the gateway at the same places and of the same sizes, drawn as finished art, simple shapes, little detail on the wall, symmetrical, nothing standing in the niches or in the gateway, the scene fills the whole canvas edge to edge, muted dark palette of browns and teal greens with warm torch gold accents, no snow, no readable text, no border, no white bars, no people, no animals",
+  "style": "art/references/gate/layout.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/gate/layout.png",
+      "usage": "the composition: the places and sizes of the six arches and of the great gateway"
+    },
+    {
+      "path": "art/references/gate/first.png",
+      "usage": "the same gate: its stone, timber, torches, light and colours"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
