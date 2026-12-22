@@ -20,6 +20,13 @@ import { Refused, saying } from './app-store.mjs';
 // and for trial ones.
 export const REFUNDS = 'https://insightrpg.com/api/payments/notify/app-store';
 const ADDRESS = { subscriptionStatusUrl: REFUNDS, subscriptionStatusUrlVersion: 'V2', subscriptionStatusUrlForSandbox: REFUNDS, subscriptionStatusUrlVersionForSandbox: 'V2' };
+const PLACES = {
+  subscriptionStatusUrl: 'adres dla prawdziwych zakupów',
+  subscriptionStatusUrlVersion: 'wersja dla prawdziwych zakupów',
+  subscriptionStatusUrlForSandbox: 'adres dla prób',
+  subscriptionStatusUrlVersionForSandbox: 'wersja dla prób',
+};
+const pick = (names) => Object.fromEntries(names.map((name) => [name, ADDRESS[name]]));
 // Apple wants a group of the account's own people before one of outsiders.
 const [INSIDE, OUTSIDE] = ['Ja', 'Testerzy'];
 const NOTE = words.note.join('\n\n');
@@ -57,25 +64,51 @@ const plain = (value) => (typeof value === 'string' ? value.replace(/\r\n?/g, '\
 const holds = (row, wanted) => Object.entries(wanted).every(([name, value]) => plain(row?.attributes?.[name]) === plain(value));
 const patch = (ask, type, id, attributes) => ask('PATCH', at(type, id), { data: { type, id, attributes } });
 
-/** Where Apple tells the game of refunds. True when it stands there; the test can go on without it. */
-async function address(ask, app, { say, change }) {
-  const read = () => ask('GET', at('apps', app, `?${fields('apps', Object.keys(ADDRESS))}`));
-  const row = await read();
-  const stands = holds(row, ADDRESS);
-  if (stands || !change) {
-    say(`adres zwrotów: ${stands ? 'jest' : row.attributes?.subscriptionStatusUrl || row.attributes?.subscriptionStatusUrlForSandbox ? 'inny niż nasz' : 'nie ma'}`);
-    return stands;
+/**
+ * Where Apple tells the game of refunds, for real purchases and for trial
+ * ones. True when it stands there; the test can go on without it. Apple took
+ * the change without a word and its next answer did not have it (22.12.2026),
+ * so it is looked for a few times, asked in two ways, and then sent once more
+ * in halves. What is still missing is told by its place, never by what Apple
+ * has there. A trial address left empty is no fault: Apple then sends the
+ * trial ones to the other.
+ */
+async function address(ask, app, { say, wait, change }) {
+  const read = (whole) => ask('GET', at('apps', app, whole ? '' : `?${fields('apps', Object.keys(ADDRESS))}`));
+  const wrong = (row) => Object.keys(ADDRESS).filter((name) => !holds(row, { [name]: ADDRESS[name] }));
+  const told = (row) =>
+    wrong(row)
+      .map((name) => `${PLACES[name]} (${plain(row.attributes?.[name]) === null || plain(row.attributes[name]) === '' ? 'puste' : 'inne niż nasze'})`)
+      .join(', ');
+  const [REAL, TRIAL] = [Object.keys(ADDRESS).slice(0, 2), Object.keys(ADDRESS).slice(2)];
+  const enough = (row) => holds(row, pick(REAL)) && (holds(row, pick(TRIAL)) || !plain(row.attributes?.subscriptionStatusUrlForSandbox));
+  let row = await read();
+  const stood = enough(row);
+  if (stood || !change) {
+    say(`adres zwrotów: ${stood ? `jest${wrong(row).length ? ', dla prób ten sam co dla prawdziwych zakupów' : ''}` : `do wpisania: ${told(row)}`}`);
+    return stood;
   }
+  let answered = '';
   try {
-    await patch(ask, 'apps', app, ADDRESS);
-    const good = holds(await read(), ADDRESS);
-    say(`adres zwrotów: ${good ? 'wpisany' : 'Apple go nie zapamiętało'}`);
-    return good;
+    for (const names of [Object.keys(ADDRESS), REAL, TRIAL]) {
+      const answer = await patch(ask, 'apps', app, pick(names));
+      answered ||= wrong(answer).length ? `w jej odpowiedzi też nie: ${told(answer)}` : 'choć w jej odpowiedzi było wszystko';
+      for (let tries = 0; tries < 4; tries += 1) {
+        if (tries > 0) await wait(5000);
+        row = await read(tries % 2 === 1);
+        if (wrong(row).length === 0) break;
+      }
+      if (wrong(row).length === 0) break;
+    }
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
-    say(`adres zwrotów: ${saying(error)}`);
-    return false;
+    say(`adres zwrotów: ${saying(error)} Brakuje: ${told(row)}.`);
+    return enough(row);
   }
+  if (wrong(row).length === 0) say('adres zwrotów: wpisany');
+  else if (enough(row)) say('adres zwrotów: wpisany, dla prób ten sam co dla prawdziwych zakupów');
+  else say(`adres zwrotów: Apple przyjęło zmianę, ale potem jej nie widać, ${answered}. Brakuje: ${told(row)}.`);
+  return enough(row);
 }
 
 /**
@@ -173,7 +206,7 @@ const told = (state) => (Object.hasOwn(STATES, String(state)) ? STATES[state] : 
  * and how it ended.
  */
 export async function testers(ask, app, { say, wait, change, build: sent = null }) {
-  const options = { say, change };
+  const options = { say, wait, change };
   const refunds = await address(ask, app, options);
   await languages(ask, { what: 'informacje o teście', type: 'betaAppLocalizations', list: at('apps', app, '/betaAppLocalizations'), owner: { name: 'app', type: 'apps', id: app }, texts: words.information, once: { feedbackEmail: words.feedback }, ...options });
   const group = await groups(ask, app, options);
