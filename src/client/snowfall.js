@@ -4,10 +4,10 @@
 // (styles.css, .snowfall), drifting from side to side as they fall. It falls
 // while the character's winter camp stands (all of December, every day on the
 // test version) with the density of data/winter.json (snow: light or heavy),
-// only while the game's animations are on, and rests while the game is
+// only while the game's animations are full (motion.js), and rests while the game is
 // hidden (another app, a locked screen).
 
-import { motionOn } from './motion.js';
+import { fullMotion } from './motion.js';
 
 // Flakes on a phone's screen of 390 × 844 (more on a bigger one, as many to
 // the same area), their sizes in the flakes' own pixels, their speed in
@@ -23,7 +23,8 @@ const PIXEL = 2;
 // no different, as every flake stands on whole pixels, and it would keep
 // the phone drawing the whole game sixty times a second on every screen.
 const picturesASecond = ({ speed }) => speed[1] / PIXEL;
-// With the animations off, how often it looks whether they are on again (ms).
+// With the animations off or economical, how often it looks whether they are
+// full again (ms).
 const REST = 500;
 // The longest step of a frame, in seconds, so a flake does not jump after a
 // pause.
@@ -74,7 +75,7 @@ function draw() {
   last = now;
   const config = DENSITIES[density];
   context.clearRect(0, 0, width, height);
-  if (!motionOn()) {
+  if (!fullMotion()) {
     timer = setTimeout(draw, REST);
     return;
   }

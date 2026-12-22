@@ -12,7 +12,7 @@ import { companionRiderId, companionWalkerSheet, dishSprite, herbSprite, itemSpr
 import { bakedLight, reachOf } from './baked.js';
 import { characterLook, cosmeticOf } from './cosmetics.js';
 import { h } from './dom.js';
-import { motionOn } from './motion.js';
+import { fullMotion, motionOn } from './motion.js';
 import { petSpots, petsShown } from './pet-places.js';
 import { WALK_BEATS, evenly, sceneClock } from './scene-clock.js';
 import { state } from './state.js';
@@ -255,7 +255,7 @@ function member(clock, walk, character, index, count) {
   const own = character?.companion ? companionWalkerSheet(character.classId, character.appearance, character.form) : character ? walkerOf(character) : null;
   const ridden = ride(clock, walk, character);
   const figure = ridden ?? (own ? clockedFrames(clock, { ...walk.walker, file: own }, 'scene-walker scene-walker--own') : clockedFrames(clock, walk.figure, 'scene-walker'));
-  const holder = h('div', { class: `scene-member${count > 1 ? ' scene-member--party' : ''}${ridden ? '' : ' scene-member--afoot'}` }, figure);
+  const holder = h('div', { class: `scene-member${count > 1 ? ' scene-member--party' : ''}${index > 0 ? ' scene-member--other' : ''}${ridden ? '' : ' scene-member--afoot'}` }, figure);
   if (count > 1) {
     holder.style.setProperty('--slot', String((count - 1) / 2 - index));
     holder.style.zIndex = String(2 + count - index);
@@ -264,7 +264,7 @@ function member(clock, walk, character, index, count) {
   const aura = cosmeticOf(worn?.aura)?.aura;
   if (aura) lightWalker(holder, figure, aura);
   const trail = cosmeticOf(worn?.trail)?.trail;
-  if (trail) footprints(clock, holder, trail, walk, figure.classList.contains('scene-ride'));
+  if (trail) footprints(clock, holder, trail, walk, figure.classList.contains('scene-ride'), index > 0 ? fullMotion : motionOn);
   return holder;
 }
 
@@ -349,8 +349,10 @@ function walkerMote(sparks, index) {
 // leave otherwise, each its `style` in styles.css: a puff of smoke (smoke,
 // the Cieniste ślady), or a band along the ground as long as a stride
 // (fire, frost and forest, trail-bands.js), the bands of the steps joined
-// into one ribbon behind the walker.
-function footprints(clock, holder, { color, style = 'glow' }, walk, riding) {
+// into one ribbon behind the walker. `wanted`: whether it leaves them now,
+// the character's own while the animations are on, another's only while
+// they are full (motion.js).
+function footprints(clock, holder, { color, style = 'glow' }, walk, riding, wanted) {
   holder.style.setProperty('--trail', color);
   const bottom = riding ? 'var(--ride-bottom) + 2px' : 'var(--walker-bottom)';
   const band = isBand(style);
@@ -393,7 +395,7 @@ function footprints(clock, holder, { color, style = 'glow' }, walk, riding) {
   const next = () =>
     setTimeout(() => {
       if (!holder.isConnected) return;
-      if (motionOn() && !document.hidden) {
+      if (wanted() && !document.hidden) {
         const print = step(count);
         setTimeout(() => {
           print.remove();

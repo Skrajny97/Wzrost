@@ -1108,6 +1108,8 @@
     "src/client/guild-chest.js",
     "src/client/guild-ranking.js",
     "src/client/online.js",
+    "src/client/saving-offer.js",
+    "src/client/smoothness.js",
     "src/client/rename.js",
     "src/client/screens/chat.js",
     "src/server/guild-chest.js",
@@ -1206,6 +1208,13 @@
     "M{} {}H{}V{}H{}Z",
     "path(evenodd, 'M0 0H{}V{}H0Z{}')",
     "muted small",
-    "Total"
+    "Total",
+    "Android",
+    "Windows",
+    "Mac",
+    "Linux",
+    "Chrome",
+    "Safari",
+    "Samsung Internet"
   ]
 }
