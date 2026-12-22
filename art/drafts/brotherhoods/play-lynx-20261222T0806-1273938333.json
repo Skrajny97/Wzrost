@@ -1,0 +1,14 @@
+{
+  "id": "play-lynx",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game sprite, crisp dark outlines, natural colours: a calm wild lynx standing still on all four legs, seen exactly from the side in profile facing right, spotted golden-brown fur, long legs, a short tail with a black tip, long black tufts on the ears, a pale ruff on the cheek, mouth closed, peaceful, head at shoulder height, the whole animal visible, the creature alone, no saddle, no collar, no rocks, no ground, no shadow, no background",
+  "style": "src/client/art/mounts/bison.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08135432709587945
+  },
+  "images": 4
+}
