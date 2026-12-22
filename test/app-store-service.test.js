@@ -56,12 +56,13 @@ const signIn = createServer(async (request, response) => {
   let body = '';
   for await (const part of request) body += part;
   const form = new URLSearchParams(body);
-  assert.deepEqual([request.url, form.get('client_id'), form.get('grant_type')], ['/auth/token', IDENTIFIER, 'authorization_code']);
+  assert.deepEqual([request.url, form.get('client_id')], ['/auth/token', IDENTIFIER]);
   const { claims } = parts(form.get('client_secret'));
   const good = known(form.get('client_secret')) && claims.aud === 'https://appleid.apple.com' && claims.sub === IDENTIFIER && claims.exp > claims.iat;
-  // As Apple's: a code of another shape is refused before anyone looks at the
-  // key, so it would call every key good.
-  const shaped = /^c?[0-9a-f]{32}\.0\.[a-z]{4}\.[\w-]{22}$/.test(form.get('code')) && !apple.blind;
+  // As Apple's for an app it knows: a token of its own shape is judged after
+  // the key, one of another shape and any sign-in code before it, so those
+  // would call every key good.
+  const shaped = form.get('grant_type') === 'refresh_token' && /^r[0-9a-f]{32}\.0\.[a-z]{4}\.[\w-]{22}$/.test(form.get('refresh_token')) && !apple.blind;
   const [status, error] = !shaped ? [400, 'invalid_grant'] : !good ? [400, 'invalid_client'] : (apple.signIn ?? [400, 'invalid_grant']);
   response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify({ error, error_description: NAME }));
 });

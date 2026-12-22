@@ -19,7 +19,7 @@
 //                                         and the team's number is the
 //                                         account's; changes nothing: a notice
 //                                         to a phone that does not exist and a
-//                                         sign-in with a code it never gave
+//                                         link of a player's it never made
 //
 // The repository and its logs are public: this prints only its own words,
 // Apple's HTTP status and the error code of a refusal. Never an answer of
@@ -362,20 +362,21 @@ function noticeTo(house, pass) {
   });
 }
 
-// A sign-in with a code Apple never gave, of the shape its codes have. For
-// such a one Apple looks at the game first (tried on 22.12.2026):
-// "invalid_client" where it does not take the key, "invalid_grant" where only
-// the code is wrong. A code of another shape gets "invalid_grant" with any
-// key. As Apple writes none of this down, the same is asked with a key made
-// here too, and only its refusal gives the answer about ours a meaning.
-const NO_CODE = `c${'0'.repeat(32)}.0.nrqu.${'A'.repeat(22)}`;
+// A link of a player's that Apple never made, asked to go on. For a token of
+// the shape its own have, Apple looks at the key first (tried on 22.12.2026):
+// "invalid_client" where it does not take it, "invalid_grant" where only the
+// token is wrong. A token of another shape gets "invalid_grant" with any key,
+// and so does a sign-in code of an app Apple knows, whatever its shape. As
+// Apple writes none of this down, the same is asked with a key made here in
+// place of ours, and only its refusal gives the answer about ours a meaning.
+const NO_TOKEN = `r${'0'.repeat(32)}.0.nrqu.${'A'.repeat(22)}`;
 async function signInTo(house, { teamId, keyId, key }, now) {
   const seconds = Math.floor(now / 1000);
   const secret = signed(key, { kid: keyId }, { iss: teamId, iat: seconds, exp: seconds + TOKEN_SECONDS, aud: 'https://appleid.apple.com', sub: IDENTIFIER });
   try {
     const response = await fetch(`${house}/auth/token`, {
       method: 'POST',
-      body: new URLSearchParams({ client_id: IDENTIFIER, client_secret: secret, grant_type: 'authorization_code', code: NO_CODE }),
+      body: new URLSearchParams({ client_id: IDENTIFIER, client_secret: secret, grant_type: 'refresh_token', refresh_token: NO_TOKEN }),
       redirect: 'error',
       signal: AbortSignal.timeout(30000),
     });
@@ -442,7 +443,7 @@ async function service(env, { say, apple, services, now }) {
   }
 
   const pass = signed(key, { kid: keyId }, { iss: teamId, iat: Math.floor(now / 1000) });
-  const stranger = { teamId: 'AAAAAAAAAA', keyId: 'AAAAAAAAAA', key: generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey };
+  const stranger = { teamId, keyId, key: generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey };
   const [live, trial, signIn, refused] = await Promise.all([noticeTo(services.live, pass), noticeTo(services.trial, pass), signInTo(services.signIn, { teamId, keyId, key }, now), signInTo(services.signIn, stranger, now)]);
   const taken = { live: live?.reason === 'BadDeviceToken', trial: trial?.reason === 'BadDeviceToken', signIn: signIn?.reason === 'invalid_grant' };
   const tell = (what, answer, good) => say(`${what}: ${good ? 'Apple przyjmuje klucz' : answer ? `Apple nie przyjmuje klucza (${shown(answer)})` : 'Apple nie odpowiada'}`);
