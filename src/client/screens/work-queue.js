@@ -7,7 +7,7 @@
 // the same. „Co oprawić?” is the Oprawianie's own figure (setting-form.js),
 // „Co posiać?” the Systemowe Pole's own board (farm-field.js).
 
-import { classSprite, goldArt, itemSprite, navArt, placeArt, scrollArt, squareArt, timePointsArt } from '../art.js';
+import { classSprite, goldArt, itemSprite, navArt, scrollArt, squareArt, timePointsArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { atHand, chestUse, haveText, inChest, withChest } from '../chest-goods.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
@@ -55,6 +55,7 @@ import {
   collectBox,
   doingText,
   jobOf,
+  placeOf,
   professionOf,
   queueHash,
   queueTitle,
@@ -80,6 +81,8 @@ const TIME = 'czas';
 const SCROLLS = { zwoj: 'scroll', 'zwoj-utrwalenia': 'steadyScroll' };
 const clock = (at) => timeFormat.format(new Date(at));
 const count = (n) => formatNumber(n);
+// „4 × Ruda żelaza”, the number never alone at the end of a line.
+const portion = (n, name) => `${count(n)}\u00a0×\u00a0${name}`;
 
 // The order added last, lit on its queue's page until the next look.
 let fresh = null;
@@ -146,11 +149,6 @@ export function mountWorkQueue(container, { params, navigate }) {
       h('div', { class: 'wq-under' }, body),
     );
   }
-  const placeOf = (profession) => {
-    const views = character().professions;
-    const view = { herbalism: views.gathering, alchemy: views.brewing, crafting: views.workshop, mining: views.mining, jewelcrafting: views.jewelcrafting, fishing: views.fishing, farming: views.farming, cooking: views.cooking }[profession];
-    return view?.place ? placeArt(view.place.id) : null;
-  };
   // „Dalej” under a long choice, in sight over the bottom tabs.
   const nextBar = (...children) => h('div', { class: 'wq-nextbar' }, children);
   const row = (label, value) => h('p', { class: 'wq-row' }, h('span', { text: label }), h('b', { text: value }));
@@ -536,7 +534,7 @@ export function mountWorkQueue(container, { params, navigate }) {
         const facts = h('div', { class: 'wq-facts' });
         const picker = amountPicker(most, amount, t(kind.title), kind.count, (next) => {
           amount = next;
-          fill(facts, timeRow(workMinutes(amount, each)), row(t('Zużyjesz'), takes.map((one) => `${formatNumber(one.need * amount)} × ${one.name}`).join(', ')), chestLine(chestOf(takes, amount)));
+          fill(facts, timeRow(workMinutes(amount, each)), row(t('Zużyjesz'), takes.map((one) => portion(one.need * amount, one.name)).join(', ')), chestLine(chestOf(takes, amount)));
         });
         picker.start();
         const button = addButton();
@@ -886,7 +884,7 @@ export function mountWorkQueue(container, { params, navigate }) {
       const picker = amountPicker(fits, amount, title, pieces, (next) => {
         amount = next;
         const goods = takes(amount);
-        fill(facts, timeRow(workMinutes(amount, each)), row(t('Zużyjesz'), goods.map((one) => `${count(one.count)} × ${one.name}`).join(', ')), chestLine(chestUse(goods)));
+        fill(facts, timeRow(workMinutes(amount, each)), row(t('Zużyjesz'), goods.map((one) => portion(one.count, one.name)).join(', ')), chestLine(chestUse(goods)));
       });
       picker.start();
       const button = addButton();
@@ -957,7 +955,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     const picker = amountPicker(fits, 1, t('Liczba zwojów'), (n) => countOf(n, 'zwój', 'zwoje', 'zwojów'), (next) => {
       amount = next;
       const goods = takes(amount);
-      fill(facts, timeRow(workMinutes(amount, scroll.minutes)), row(t('Zużyjesz'), goods.map((one) => `${count(one.count)} × ${one.name}`).join(', ')), chestLine(chestUse(goods)));
+      fill(facts, timeRow(workMinutes(amount, scroll.minutes)), row(t('Zużyjesz'), goods.map((one) => portion(one.count, one.name)).join(', ')), chestLine(chestUse(goods)));
     });
     picker.start();
     const button = addButton();

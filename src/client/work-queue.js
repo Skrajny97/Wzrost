@@ -9,6 +9,7 @@
 // character's activity, the Awatar's own); the server's `professions.queue`
 // has what ended before it and what waits behind it.
 
+import { placeArt } from './art.js';
 import { h, icon } from './dom.js';
 import { countOf, formatMinutes, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
@@ -53,6 +54,13 @@ export const JOBS = [
 export const professionOf = (job) => job.profession ?? job.id;
 export const jobOf = (work) => (work.set ? JOBS.find((job) => job.id === 'setting') : JOBS.find((job) => job.kind === work.kind && job.id !== 'setting')) ?? JOBS[0];
 const isWork = (activity) => Boolean(activity) && JOBS.some((job) => job.kind === activity.kind);
+
+// The picture of the place a profession works in, behind its scene.
+const VIEWS = { herbalism: 'gathering', alchemy: 'brewing', crafting: 'workshop' };
+export function placeOf(profession, character = state.character) {
+  const place = character?.professions?.[VIEWS[profession] ?? profession]?.place;
+  return place ? placeArt(place.id) : null;
+}
 
 // The worker's own activity, whatever it is.
 export const activityOf = (number, character = state.character) =>
@@ -134,9 +142,23 @@ export function startText(number) {
   return !worker.queued ? t('ruszy od razu') : worker.endsAt === null ? t('poczeka w kolejce') : t('ruszy o {at}', { at: clock(worker.endsAt) });
 }
 
+// The item a gem is set in, where the character still has it at hand, with
+// the companion who wears it; its name then in the page's language, else as
+// the work began.
+function setItem({ itemId, companionId, slot }) {
+  const { character } = state;
+  if (itemId !== undefined) return { item: [...Object.values(character?.equipment ?? {}), ...(character?.bag ?? [])].find((one) => one?.id === itemId) };
+  const companion = (character?.professions?.jewelcrafting?.companions ?? []).find((one) => one.id === companionId);
+  return { companion, item: companion?.items.find((one) => one.slot === slot) };
+}
+function setName(set) {
+  const { item, companion } = setItem(set);
+  return !item?.name ? set.item : companion ? `${item.name} (${companion.name})` : item.name;
+}
+
 // What a work makes or does, in a few words.
 export function workText(work) {
-  const time = formatMinutes(work.minutes);
+  const time = formatMinutes(work.minutes).replaceAll(' ', '\u00a0');
   const names = (list) => [...new Set((list ?? []).filter(Boolean).map((one) => one.name))].join(', ');
   switch (work.kind) {
     case 'potions':
@@ -146,7 +168,7 @@ export function workText(work) {
     case 'items':
       return work.scroll ? `${work.count} × ${work.base?.name ?? ''}` : `${work.count} × ${work.base?.name ?? t('przedmiot')} (${work.rarityName})`;
     case 'jewels':
-      return work.set ? `${work.set.item}: ${work.set.gem}` : `${work.count} × ${work.base?.name ?? t('biżuteria')} (${work.rarityName})`;
+      return work.set ? `${setName(work.set)}: ${work.set.gem}` : `${work.count} × ${work.base?.name ?? t('biżuteria')} (${work.rarityName})`;
     case 'herbs':
       return `${names(work.herbs)}, ${time}`;
     case 'fish':
@@ -163,8 +185,7 @@ export function workText(work) {
 export function workArt(work) {
   const first = (list, art) => [...new Set((list ?? []).filter(Boolean).map((one) => one.id))].slice(0, 2).map(art);
   if (work.set) {
-    const { character } = state;
-    const item = work.set.itemId !== undefined ? [...Object.values(character?.equipment ?? {}), ...(character?.bag ?? [])].find((one) => one?.id === work.set.itemId) : null;
+    const { item } = setItem(work.set);
     return [item && patternIcon(item.base), work.set.gemId && mineralIcon(work.set.gemId)].filter(Boolean);
   }
   if (work.kind === 'potions') return work.potion ? [potionIcon(work.potion.id)] : [];
@@ -273,6 +294,7 @@ export function workersRow(character) {
     const ready = !running && ended.length > 0;
     const profession = work ? professionOf(jobOf(work)) : number === 0 ? 'crafting' : 'mining';
     const figure = workFigure(profession, { avatar: number > 0, small: true });
+    const place = placeOf(profession, character);
     const left = h('span', { class: 'wq-left' });
     const bar = h('span', { class: 'wq-bar', hidden: !running });
     const until = running ?? away;
@@ -300,7 +322,7 @@ export function workersRow(character) {
     return h(
       'a',
       { class: `wq-person${ready ? ' wq-person--done' : ''}`, href: queueHash(number), 'data-worker': String(number) },
-      h('span', { class: `wq-live${running ? '' : ' wq-live--still'}`, 'aria-hidden': 'true' }, figure, ready && h('span', { class: 'wq-check' }, icon('check', { size: 17 }))),
+      h('span', { class: `wq-live${running ? '' : ' wq-live--still'}`, 'aria-hidden': 'true', vars: place ? { '--sides': `url("${place}")` } : {} }, figure, ready && h('span', { class: 'wq-check' }, icon('check', { size: 17 }))),
       h('strong', { text: workerName(number) }),
       h('span', { class: 'wq-now', text: now }),
       until && left,

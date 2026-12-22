@@ -47796,7 +47796,7 @@ button.siege-tag {
   margin: 0 -4px 4px;
   overflow: hidden;
   border-bottom: 1px solid var(--bark-line);
-  background: #0a0d09;
+  background: #0a0d09 var(--sides, none) center / cover no-repeat;
 }
 .wq-live .scene-stage {
   position: absolute;
@@ -48419,6 +48419,9 @@ a.wq-job:active .wq-job-art {
   font-size: 15px;
   line-height: 1.3;
 }
+.wq-card .duration-value {
+  white-space: nowrap;
+}
 .wq-row {
   display: flex;
   justify-content: space-between;
@@ -48675,19 +48678,20 @@ a.wq-job:active .wq-job-art {
 [data-layout='desktop'] .wq-timerow b {
   font-size: 21px;
 }
-[data-layout='desktop'] .wq-person {
-  grid-template-columns: 100px minmax(0, 1fr);
+[data-layout='desktop'] .wq-person,
+.wq-people[data-count='1'] .wq-person {
   align-content: center;
   justify-items: start;
-  column-gap: 10px;
   min-height: 112px;
-  padding: 0 6px 0 0;
+  padding: 0 6px 0 110px;
   text-align: left;
 }
-[data-layout='desktop'] .wq-live {
-  grid-row: 1 / span 6;
+[data-layout='desktop'] .wq-live,
+.wq-people[data-count='1'] .wq-live {
+  position: absolute;
+  inset: 0 auto 0 0;
   width: 100px;
-  height: 112px;
+  height: auto;
   margin: 0;
   border-right: 1px solid var(--bark-line);
   border-bottom: 0;
