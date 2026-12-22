@@ -452,13 +452,13 @@ describe('the Encyklopedia in the engine', () => {
     assert.deepEqual(currentOf(encyclopediaView({ discovered: {}, claimed: [], met: [], levels: { level: 1, classLevel: 1, professions: {} } }, content).potions.tiers), [0]);
     assert.deepEqual(currentOf(encyclopediaView({ discovered: {}, claimed: [], met: [] }, content).items.tiers), []);
     // A profession past the 100th (825) is in its own tier, now that the herbs and potions of the mastery (952) fill
-    // Tiers V–VIII, or in the last tier with entries, as the minerals' Tier V, not unfolding Tier I.
-    const masters = { level: 130, classLevel: 130, professions: { alchemy: { level: 150, xp: 0 }, herbalism: { level: 200, xp: 0 }, mining: { level: 130, xp: 0 } } };
+    // Tiers V–VIII, or in the last tier with entries, as the minerals' Tier VII, not unfolding Tier I.
+    const masters = { level: 130, classLevel: 130, professions: { alchemy: { level: 150, xp: 0 }, herbalism: { level: 200, xp: 0 }, mining: { level: 200, xp: 0 } } };
     const late = encyclopediaView({ discovered: {}, claimed: [], met: [], levels: masters }, content);
     assert.deepEqual([late.potions, late.herbs, late.minerals].map((tab) => [tab.tiers.at(-1).index, currentOf(tab.tiers)]), [
       [7, [5]],
       [7, [7]],
-      [4, [4]],
+      [6, [6]],
     ]);
     assert.deepEqual(currentOf(late.items.tiers), [6]);
   });

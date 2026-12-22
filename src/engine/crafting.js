@@ -474,7 +474,7 @@ function jewelSalvage(item, count, content) {
   const ore = content.minerals.find((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'ore' && mineral.for.includes(item.rarity));
   if (ore) minerals[ore.id] = count;
   const gemRarity = content.rarities[content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === item.rarity) - tuning.gemRarityDown];
-  const gem = gemRarity && content.minerals.find((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'gem' && mineral.rarity === gemRarity.id);
+  const gem = gemRarity && content.minerals.find((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'gem' && mineral.rarity === gemRarity.id && !mineral.setOnly);
   if (gem) minerals[gem.id] = (minerals[gem.id] ?? 0) + 1;
   return { parts: Math.max(1, Math.floor(count / tuning.partsDivisor)), minerals };
 }

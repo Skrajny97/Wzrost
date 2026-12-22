@@ -1144,7 +1144,9 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const kind = mineral.kind === 'gem' ? t('Kamień szlachetny · {rarity}', { rarity: mineral.rarityName }) : t('Kruszec');
     const meta = h('p', { class: 'item-meta', text: t('{kind} · {count} szt.', { kind, count: formatNumber(mineral.count) }) });
     const use =
-      mineral.kind === 'gem'
+      mineral.setOnly
+        ? t('Oprawiony w przedmiot podnosi o {percent}% każdą jego wartość. Biżuterii z niego nie zrobisz.', { percent: formatNumber(Math.round(mineral.bonus * 100)) })
+        : mineral.kind === 'gem'
         ? t('Daje biżuterii rzadkość: {rarity}. Oprawiony w przedmiot podnosi wszystkie jego liczby o {percent}%.', {
             rarity: mineral.rarityName,
             percent: formatNumber(Math.round(mineral.bonus * 100)),

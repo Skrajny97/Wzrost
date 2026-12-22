@@ -566,7 +566,7 @@ function mineralEntry(mineral, discovered, content) {
     sources: [
       text(content, 'mineralMine', { level: mineral.level }),
       text(content, 'mineralCraft', { level: mineral.level }),
-      found && mineral.kind === 'gem' && text(content, 'mineralGem', { rarity: content.raritiesById[mineral.rarity].name, percent: Math.round(mineral.setBonus * 100) }),
+      found && mineral.kind === 'gem' && text(content, mineral.setOnly ? 'mineralGemSet' : 'mineralGem', { rarity: content.raritiesById[mineral.rarity].name, percent: Math.round(mineral.setBonus * 100) }),
       found && mineral.kind === 'ore' && text(content, 'mineralOre', { rarities: rarityNames(mineral.for) }),
     ].filter(Boolean),
   };

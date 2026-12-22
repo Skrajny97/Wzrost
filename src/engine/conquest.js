@@ -549,7 +549,7 @@ function rarePiece(kindId, rarity, level, rng, content, goods) {
     return;
   }
   if (kindId === 'mine') {
-    const gem = content.minerals.find((/** @type {{ kind: string, rarity: string }} */ one) => one.kind === 'gem' && one.rarity === rarity);
+    const gem = content.minerals.find((/** @type {{ kind: string, rarity: string, setOnly?: boolean }} */ one) => one.kind === 'gem' && one.rarity === rarity && !one.setOnly);
     if (gem) put(goods.minerals, gem.id, 1);
     return;
   }

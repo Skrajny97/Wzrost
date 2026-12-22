@@ -106,7 +106,7 @@
     },
     "gem-levels": {
       "question": "From what level can I set an Emerald, a Sapphire, a Ruby and a Diamond?",
-      "answer": "From the same levels at which Crafting makes items of that rarity:\n- an Emerald from level 30,\n- a Sapphire from level 50,\n- a Ruby from level 80,\n- a Diamond from level 120.\nYour Mining level decides whether you find the stone, and your Jewelcrafting level whether you can set it and make jewellery from it. A stone you already have stays yours. You can keep it, sell it or give it as a gift."
+      "answer": "From the same levels at which Crafting makes items of that rarity:\n- an Emerald from level 30,\n- a Sapphire from level 50,\n- a Ruby from level 80,\n- a Diamond from level 120.\nYour Mining level decides whether you find the stone, and your Jewelcrafting level whether you can set it and make jewellery from it. A stone you already have stays yours. You can keep it, sell it or give it as a gift.\nPerun's Stone, from level 140, and the Vyraj Stone, from level 170, are stronger still. You can set them in items, but you cannot make jewellery from them."
     },
     "arena": {
       "question": "How does the Arena work?",

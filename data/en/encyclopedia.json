@@ -190,6 +190,9 @@
     ],
     "mineralOre": [
       "For setting jewellery of rarity: {rarities}."
+    ],
+    "mineralGemSet": [
+      "Set in an item, it raises all its values by {percent}%. You cannot make jewellery from it."
     ]
   }
 }

@@ -47,7 +47,7 @@
     "pantry": [9, 18, 28, 38, 47, 56],
     "materials": [3, 5, 7],
     "parts": [3, 5, 7],
-    "minerals": [3, 6, 10]
+    "minerals": [3, 6, 10, 12]
   },
   "texts": {
     "accessories": ["Dodatki"],
@@ -90,6 +90,7 @@
     "mineralCraft": ["Jubilerstwo: od {level}. poziomu, w Szlifierni."],
     "mineralGem": ["Daje biżuterii rzadkość: {rarity}. Oprawiony podnosi wszystkie wartości przedmiotu o {percent}%."],
     "mineralOre": ["Idzie na oprawy biżuterii rzadkości: {rarities}."],
+    "mineralGemSet": ["Oprawiony podnosi wszystkie wartości przedmiotu o {percent}%. Biżuterii z niego nie zrobisz."],
     "unknown": ["???"]
   }
 }

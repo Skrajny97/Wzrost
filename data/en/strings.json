@@ -702,6 +702,7 @@
   "U karczmarza: {gold} zł za sztukę": "Innkeeper: {gold} gold a piece",
   "Oprawiony w przedmiot podnosi o {percent}% każdą jego wartość. Biżuteria z niego ma rzadkość: {rarity}.": "Set in an item, it raises each of its values by {percent}%. Jewellery made from it is {rarity}.",
   "Kruszec na oprawy biżuterii: {rarities}.": "Ore for jewellery settings: {rarities}.",
+  "Oprawiony w przedmiot podnosi o {percent}% każdą jego wartość. Biżuterii z niego nie zrobisz.": "Set in an item, it raises each of its values by {percent}%. You cannot make jewellery from it.",
   "Składnik: {list}.": "Ingredient of: {list}.",
   "U złomiarza: {gold} zł": "Scrap dealer: {gold} gold",
   "Wybierz": "Choose",

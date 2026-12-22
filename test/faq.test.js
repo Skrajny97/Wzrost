@@ -226,7 +226,7 @@ describe('the numbers in the starting answers', () => {
     bound: [hermit.chamber.hours.common, hermit.chamber.hours.divine],
     market: [level('settlement'), market.offers, market.hours, market.fee * 100],
     'chest-at-hand': [balance.account.chestLevel],
-    'gem-levels': professions.minerals.filter((mineral) => mineral.formerLevel).map((mineral) => mineral.level),
+    'gem-levels': professions.minerals.filter((mineral) => mineral.formerLevel || mineral.setOnly).map((mineral) => mineral.level),
     arena: [level('arena'), arena.fightsPerDay],
     guild: [guilds.found.level, guilds.found.gold],
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],

@@ -178,7 +178,8 @@ function healingFor(level, content) {
 }
 
 // The gem `step` gems below the best a character of `level` may get (the
-// gems of Górnictwo by their level), the first one at the least.
+// gems of Górnictwo by their level), the first one at the least. Kamień
+// Peruna and Kamień Wyraju (`setOnly`) are found in Górnictwo alone.
 /**
  * @param {number} level
  * @param {number} step
@@ -186,7 +187,7 @@ function healingFor(level, content) {
  * @returns {Record<string, any> | null}
  */
 function gemFor(level, step, content) {
-  const gems = content.minerals.filter((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'gem').sort((/** @type {any} */ a, /** @type {any} */ b) => a.level - b.level);
+  const gems = content.minerals.filter((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'gem' && !mineral.setOnly).sort((/** @type {any} */ a, /** @type {any} */ b) => a.level - b.level);
   const best = gems.findLastIndex((/** @type {Record<string, any>} */ gem) => gem.level <= level);
   return gems[Math.max(0, best - step)] ?? null;
 }
