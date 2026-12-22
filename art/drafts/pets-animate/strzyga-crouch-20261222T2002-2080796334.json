@@ -1,0 +1,15 @@
+{
+  "id": "strzyga-crouch",
+  "payload": {
+    "first_frame": "art/references/pets/start/strzyga-crouch.png",
+    "action": "creeping forward in place on all fours, seen from the side and facing right, the two long arms and the two bent legs stepping in a smooth seamless prowling loop, the claws reaching forward and pulling back, the shoulders rising in turn, the mane swaying a little, the head low and steady, the two golden eyes, the teeth and the face the same in every frame, the body solid in every frame",
+    "frame_count": 8,
+    "seed": 2080796334,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.018950474149650995
+  },
+  "frames": 9
+}
