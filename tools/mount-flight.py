@@ -55,6 +55,48 @@ BEAT = [
 ]
 
 
+# One even stroke of STROKE poses ("stroke": the "from" and "to" of those a
+# mount's entry has, as PixelLab draws at most fifteen at a time): down in DOWN
+# of its time, up slower, eased at both ends. The hand goes LAG of the stroke
+# behind the arm and each finger a little more, the farther from the leading
+# edge the later, so the tips trail and bend; the wing reaches forward on its
+# way down and draws in, folded, on its way up.
+STROKE, DOWN = 24, 0.45
+ARM, HAND = (76, -46), (86, -64)
+LAG, FINGER_LAG = 0.07, (0.03, 0.045, 0.06, 0.075)
+FOLD, REACH = 0.2, 7
+
+
+def eased(phase, top, bottom):
+    """The angle at this phase of the stroke, 0 at the top."""
+    phase %= 1
+    part = phase / DOWN if phase < DOWN else 1 + (phase - DOWN) / (1 - DOWN)
+    return bottom + (top - bottom) * (1 + math.cos(math.pi * part)) / 2
+
+
+def stroke(joints, side, number):
+    """The joints of a wing in pose `number` (from 1) of the stroke."""
+    prefix, phase = f'wing_{side}_', (number - 1) / STROKE
+    s, e, w = (joints[prefix + n] for n in ('shoulder', 'elbow', 'wrist'))
+    up = max(0.0, math.sin(math.pi * ((phase % 1) - DOWN) / (1 - DOWN))) if phase % 1 > DOWN else 0.0
+    down = math.sin(math.pi * (phase % 1) / DOWN) if phase % 1 < DOWN else 0.0
+    spread, forward = 1 - FOLD * up, REACH * (down - 0.6 * up)
+    k = lambda angle: height(angle, side) / height(TOP, side) * spread
+    ka, kh = k(eased(phase, *ARM)), k(eased(phase - LAG * 0.5, *ARM))
+    elbow = (s[0] + (e[0] - s[0]) + forward * 0.35, s[1] + (e[1] - s[1]) * ka)
+    wrist = (elbow[0] + (w[0] - e[0]) + forward * 0.65, elbow[1] + (w[1] - e[1]) * kh)
+    out = {prefix + 'shoulder': s, prefix + 'elbow': elbow, prefix + 'wrist': wrist}
+    for name, tip in joints.items():
+        if '_finger_' in name:
+            lag = LAG + FINGER_LAG[int(name[-1]) - 1]
+            out[name] = (wrist[0] + (tip[0] - w[0]) * (1 - 0.16 * up), wrist[1] + (tip[1] - w[1]) * k(eased(phase - lag, *HAND)))
+            # A tip far behind the wrist's height bends towards the way it
+            # comes from: down in the way up, up in the way down.
+            bend = (eased(phase - lag - 0.05, *HAND) - eased(phase - lag, *HAND)) / 22
+            out[name] = (out[name][0], out[name][1] - bend * abs(tip[0] - w[0]) * 0.16)
+    return out
+
+
 def height(angle, side):
     """How high a point of the span stands on the picture (share of its
     length), at this angle of the beat."""
@@ -103,14 +145,25 @@ def main():
         z = {point['label']: point.get('z_index', 0) for point in found['keypoints']}
         for side in WINGS.values():
             base.update(side)
-        point = lambda label, xy: {'x': round(min(1, max(0, xy[0] / w)), 4), 'y': round(min(1, max(0, xy[1] / h)), 4), 'label': label, 'z_index': z.get(label, 2 if '_near_' in label else 0)}
+        point = lambda label, xy: {'x': round(min(1, max(0, xy[0] / w)), 3), 'y': round(min(1, max(0, xy[1] / h)), 3), 'label': label, 'z_index': z.get(label, 2 if '_near_' in label else 0)}
         frames = []
-        for arm, hand, spread in BEAT:
+        strokes = mount['gait'].get('stroke')
+        for number in range(strokes['from'], strokes['to'] + 1) if strokes else []:
+            pose = {**base, **stroke(WINGS[part], part, number)}
+            frames.append([point(joint['name'], pose[joint['name']]) for joint in rig])
+        for arm, hand, spread in [] if strokes else BEAT:
             pose = dict(base)
             for side, joints in WINGS.items():
                 pose.update(wing(joints, side, arm, hand, spread))
             frames.append([point(joint['name'], pose[joint['name']]) for joint in rig])
-        data['mounts'][mount_id] = {'template': mount['gait']['template'], 'action': mount['gait']['action'], 'rig': rig, 'first': frames[mount['gait']['first'] - 1] if mount['gait'].get('first') else [point(joint['name'], base[joint['name']]) for joint in rig], 'frames': frames}
+        if mount['gait'].get('first'):
+            rested = dict(base)
+            for side, joints in WINGS.items():
+                rested.update(wing(joints, side, *BEAT[mount['gait']['first'] - 1]))
+            start = [point(joint['name'], rested[joint['name']]) for joint in rig]
+        else:
+            start = [point(joint['name'], base[joint['name']]) for joint in rig]
+        data['mounts'][mount_id] = {'template': mount['gait']['template'], 'action': mount['gait']['action'], 'rig': rig, 'first': start, 'frames': frames}
         print(mount_id, 'flight', len(frames), 'frames,', len(rig), 'joints')
     with open(path, 'w', encoding='utf8') as file:
         file.write('{\n')
