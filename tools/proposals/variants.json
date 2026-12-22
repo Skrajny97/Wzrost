@@ -1,1 +1,5 @@
-[]
+[
+  { "name": "propozycja, cios umiejętności kończy się na przywołańcu (jak w grze)", "set": { "balance.combat.summonThrough": 0 } },
+  { "name": "propozycja, za przywołańca przechodzi połowa reszty ciosu", "set": { "balance.combat.summonThrough": 0.5 } },
+  { "name": "propozycja, Nieprzełamany Kolosa leczy jak w grze", "set": { "skill:unbroken.heal": [0.4233, 0.5738] } }
+]

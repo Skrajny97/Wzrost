@@ -11,9 +11,18 @@ index 4236d0be3..c8252cbcf 100644
        "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
        "companions": 0.5,
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 00704f340..20748d3ab 100644
+index 00704f340..3d25a12a4 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
+@@ -8,7 +8,7 @@
+       "weak": "Does worse against many enemies at once.",
+       "trait": {
+         "name": "Fury",
+-        "text": "The less HP, the more damage: up to +30% at 10% HP.",
++        "text": "The less HP, the more damage: up to +45% at 10% HP.",
+         "brief": "The less HP it has, the harder it hits."
+       }
+     },
 @@ -19,7 +19,7 @@
        "weak": "Does worse against one strong enemy.",
        "trait": {
@@ -33,7 +42,7 @@ index 00704f340..20748d3ab 100644
          "name": "Caretaker",
 -        "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
 -        "brief": "Each heal removes one harmful effect, such as poison."
-+        "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used. With each of its moves it heals the most wounded party member by 2% of their max HP. Its plain blows deal 20% more damage. With no one at its side, its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
++        "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used. With each of its moves it heals the most wounded party member by 2% of their max HP. Its plain blows deal 15% more damage. With no one at its side, its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
 +        "brief": "Heals the most wounded with every move; healing removes a harmful effect and smites creatures."
        }
      },
@@ -229,10 +238,18 @@ index 00704f340..20748d3ab 100644
      "last-harvest": {
        "name": "Last Harvest",
 diff --git a/data/en/sources.json b/data/en/sources.json
-index 9d597ea54..9f40edc29 100644
+index 68084a39b..747c21795 100644
 --- a/data/en/sources.json
 +++ b/data/en/sources.json
-@@ -3363,7 +3363,7 @@
+@@ -2401,6 +2401,7 @@
+   "cosmetics:texts.lead": "ab7b44d37af1",
+   "cosmetics:texts.rules[0]": "51e63897a0f4",
+   "cosmetics:texts.rules[10]": "b6b737f85dfb",
++  "cosmetics:texts.rules[11]": "2eaeb998c670",
+   "cosmetics:texts.rules[1]": "cad2eaaa3b62",
+   "cosmetics:texts.rules[2]": "38158aeab349",
+   "cosmetics:texts.rules[3]": "f274485d9efc",
+@@ -3363,7 +3364,7 @@
    "evolutions:evolutions.archangel.strong": "b7fb9efb23d4",
    "evolutions:evolutions.archangel.trait.brief": "e77c3a260adb",
    "evolutions:evolutions.archangel.trait.name": "08c98e0cece8",
@@ -241,7 +258,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.archangel.weak": "f9893a74584d",
    "evolutions:evolutions.archdruid.description": "79dfb8a9e10d",
    "evolutions:evolutions.archdruid.name": "26b0f0799924",
-@@ -3387,14 +3387,14 @@
+@@ -3387,14 +3388,14 @@
    "evolutions:evolutions.arena-champion.strong": "be7c0ae94def",
    "evolutions:evolutions.arena-champion.trait.brief": "1caf95103e1d",
    "evolutions:evolutions.arena-champion.trait.name": "917088508204",
@@ -258,7 +275,16 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.arena-legend.weak": "54d1d5072e7d",
    "evolutions:evolutions.assassin.name": "966b70d0c2da",
    "evolutions:evolutions.assassin.nameFemale": "f65370cb7d90",
-@@ -3533,14 +3533,14 @@
+@@ -3408,7 +3409,7 @@
+   "evolutions:evolutions.barbarian.strong": "691510dca8aa",
+   "evolutions:evolutions.barbarian.trait.brief": "6faaae52f8a5",
+   "evolutions:evolutions.barbarian.trait.name": "b9a69c06f24a",
+-  "evolutions:evolutions.barbarian.trait.text": "7e0354ff5cfe",
++  "evolutions:evolutions.barbarian.trait.text": "fde63a6f7517",
+   "evolutions:evolutions.barbarian.weak": "10e9ca0d16cf",
+   "evolutions:evolutions.bastion.description": "07296879527d",
+   "evolutions:evolutions.bastion.name": "cc2b3a1a472d",
+@@ -3533,14 +3534,14 @@
    "evolutions:evolutions.frost-monarch.trait.brief": "e94672072139",
    "evolutions:evolutions.frost-monarch.trait.name": "07aadc537605",
    "evolutions:evolutions.frost-monarch.trait.params.freezeLabel": "536eccd9694d",
@@ -275,7 +301,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.gladiator.weak": "54d1d5072e7d",
    "evolutions:evolutions.gods-champion.description": "c82ec36ebcf6",
    "evolutions:evolutions.gods-champion.name": "39afde2b579f",
-@@ -3548,7 +3548,7 @@
+@@ -3548,7 +3549,7 @@
    "evolutions:evolutions.gods-champion.strong": "a2fe52cd2077",
    "evolutions:evolutions.gods-champion.trait.brief": "e2b6fa0866eb",
    "evolutions:evolutions.gods-champion.trait.name": "e5878438d958",
@@ -284,7 +310,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.gods-champion.weak": "54d1d5072e7d",
    "evolutions:evolutions.godslayer.description": "e5babf18629c",
    "evolutions:evolutions.godslayer.name": "3eaf5449d56c",
-@@ -3576,24 +3576,24 @@
+@@ -3576,24 +3577,24 @@
    "evolutions:evolutions.healer.name": "d81174ac81ea",
    "evolutions:evolutions.healer.nameFemale": "43153be1cdea",
    "evolutions:evolutions.healer.strong": "490ae93d2b03",
@@ -293,7 +319,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.healer.trait.name": "daaf3bf2ec35",
 -  "evolutions:evolutions.healer.trait.text": "07641879b10f",
 -  "evolutions:evolutions.healer.weak": "5d637e3bee9e",
-+  "evolutions:evolutions.healer.trait.text": "f9f2706cdc4e",
++  "evolutions:evolutions.healer.trait.text": "0bd8fa9e84da",
 +  "evolutions:evolutions.healer.weak": "a5472e5eb5b4",
    "evolutions:evolutions.heaven-avenger.description": "7078d03ea7ed",
    "evolutions:evolutions.heaven-avenger.name": "59098e5f855c",
@@ -314,7 +340,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.heaven-sword.weak": "697acac4021d",
    "evolutions:evolutions.high-priest.description": "34802e3b97d5",
    "evolutions:evolutions.high-priest.name": "221bc50f4567",
-@@ -3638,7 +3638,7 @@
+@@ -3638,7 +3639,7 @@
    "evolutions:evolutions.immortal.strong": "918c229dd754",
    "evolutions:evolutions.immortal.trait.brief": "d12bb12c43b2",
    "evolutions:evolutions.immortal.trait.name": "6c325659de25",
@@ -323,7 +349,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.immortal.weak": "6ccbb001bea6",
    "evolutions:evolutions.inquisitor.name": "e807fee87499",
    "evolutions:evolutions.inquisitor.nameFemale": "d73751c961fe",
-@@ -3683,10 +3683,10 @@
+@@ -3683,10 +3684,10 @@
    "evolutions:evolutions.miracle-worker.name": "a6abd934eab4",
    "evolutions:evolutions.miracle-worker.nameFemale": "0d427a41c06a",
    "evolutions:evolutions.miracle-worker.strong": "80bc35bff296",
@@ -337,7 +363,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.navia-emperor.description": "345b54c59b0a",
    "evolutions:evolutions.navia-emperor.name": "b1fc48b79766",
    "evolutions:evolutions.navia-emperor.nameFemale": "1154326df82d",
-@@ -3804,7 +3804,7 @@
+@@ -3804,7 +3805,7 @@
    "evolutions:evolutions.seraph.strong": "9e84a6757891",
    "evolutions:evolutions.seraph.trait.brief": "a05198f65d91",
    "evolutions:evolutions.seraph.trait.name": "ca5dc0fc2e7a",
@@ -346,7 +372,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.seraph.weak": "f9893a74584d",
    "evolutions:evolutions.shadow-lord.description": "90f057e68365",
    "evolutions:evolutions.shadow-lord.name": "101b3cfb4083",
-@@ -3827,7 +3827,7 @@
+@@ -3827,7 +3828,7 @@
    "evolutions:evolutions.soul-lord.strong": "b6e6be90461f",
    "evolutions:evolutions.soul-lord.trait.brief": "19163c51fab0",
    "evolutions:evolutions.soul-lord.trait.name": "fb5b7eb363b5",
@@ -355,7 +381,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.soul-lord.weak": "f51813a12ad9",
    "evolutions:evolutions.soul-reaper.description": "4d6c462fdcba",
    "evolutions:evolutions.soul-reaper.name": "28d77a119833",
-@@ -3835,7 +3835,7 @@
+@@ -3835,7 +3836,7 @@
    "evolutions:evolutions.soul-reaper.strong": "be7c0ae94def",
    "evolutions:evolutions.soul-reaper.trait.brief": "726e2362797b",
    "evolutions:evolutions.soul-reaper.trait.name": "cc052d35a97f",
@@ -364,7 +390,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.soul-reaper.weak": "54d1d5072e7d",
    "evolutions:evolutions.star-lord.description": "32ee0b658fb6",
    "evolutions:evolutions.star-lord.name": "b23f62df483a",
-@@ -3866,7 +3866,7 @@
+@@ -3866,7 +3867,7 @@
    "evolutions:evolutions.thunderer.strong": "dd54935fe1aa",
    "evolutions:evolutions.thunderer.trait.brief": "162e3aafb75b",
    "evolutions:evolutions.thunderer.trait.name": "8ebf882961c1",
@@ -373,7 +399,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.thunderer.weak": "5faf5716d89e",
    "evolutions:evolutions.titan.description": "a08c932e9271",
    "evolutions:evolutions.titan.name": "923216736dc4",
-@@ -3906,7 +3906,7 @@
+@@ -3906,7 +3907,7 @@
    "evolutions:evolutions.winter-incarnate.trait.brief": "bfb5783c73f8",
    "evolutions:evolutions.winter-incarnate.trait.name": "3cf69f821c9a",
    "evolutions:evolutions.winter-incarnate.trait.params.freezeLabel": "536eccd9694d",
@@ -382,7 +408,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:evolutions.winter-incarnate.weak": "a5472e5eb5b4",
    "evolutions:evolutions.winter-lord.description": "b177d9f268c2",
    "evolutions:evolutions.winter-lord.name": "95dfafdc8762",
-@@ -4029,9 +4029,9 @@
+@@ -4029,9 +4030,9 @@
    "evolutions:skills.blood-mark.effect": "ac6162c7ba84",
    "evolutions:skills.blood-mark.name": "e856b2346775",
    "evolutions:skills.blood-mark.style": "b5d3347f7ef7",
@@ -394,7 +420,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:skills.book-of-fate.name": "5905dd98bb2e",
    "evolutions:skills.book-of-fate.style": "7d79ed3257b0",
    "evolutions:skills.breach.brief": "8daf4d748da8",
-@@ -4068,7 +4068,7 @@
+@@ -4068,7 +4069,7 @@
    "evolutions:skills.champion-challenge.style": "6ad9fb716d1a",
    "evolutions:skills.cheers.brief": "6f203165f16f",
    "evolutions:skills.cheers.description": "354f017c4dc1",
@@ -403,7 +429,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:skills.cheers.name": "fccaa5e0d790",
    "evolutions:skills.cheers.style": "7d79ed3257b0",
    "evolutions:skills.choir.brief": "6cfbcc4059c1",
-@@ -4076,9 +4076,9 @@
+@@ -4076,9 +4077,9 @@
    "evolutions:skills.choir.effect": "7f2368ea1de5",
    "evolutions:skills.choir.name": "53f181a2b469",
    "evolutions:skills.choir.style": "81dff0e98cec",
@@ -415,7 +441,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:skills.clairvoyance.name": "51e5e2f5beb7",
    "evolutions:skills.clairvoyance.style": "0ec98ef6c65a",
    "evolutions:skills.comet.brief": "23a3a3d2850b",
-@@ -4156,7 +4156,7 @@
+@@ -4156,7 +4157,7 @@
    "evolutions:skills.earth-wrath.style": "ab3f9bb01683",
    "evolutions:skills.earthquake.brief": "eb204b5bf6eb",
    "evolutions:skills.earthquake.description": "d21245e11df4",
@@ -424,7 +450,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:skills.earthquake.name": "2fc82ad20d33",
    "evolutions:skills.earthquake.params.stunLabel": "6bf7240dc92d",
    "evolutions:skills.earthquake.style": "ab3f9bb01683",
-@@ -4544,7 +4544,7 @@
+@@ -4544,7 +4545,7 @@
    "evolutions:skills.shadow-double.style": "b5d3347f7ef7",
    "evolutions:skills.shadow-storm.brief": "b4b7a295226d",
    "evolutions:skills.shadow-storm.description": "bd08c8d85c6d",
@@ -433,7 +459,7 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:skills.shadow-storm.name": "832245b4d2a0",
    "evolutions:skills.shadow-storm.style": "ab3f9bb01683",
    "evolutions:skills.shadow-strike.brief": "9a355e2e9d81",
-@@ -4678,7 +4678,7 @@
+@@ -4678,7 +4679,7 @@
    "evolutions:skills.toxic-slime.style": "bed14801101e",
    "evolutions:skills.triumph.brief": "6f203165f16f",
    "evolutions:skills.triumph.description": "9a098f295f38",
@@ -442,10 +468,128 @@ index 9d597ea54..9f40edc29 100644
    "evolutions:skills.triumph.name": "403701292f85",
    "evolutions:skills.triumph.style": "7d79ed3257b0",
    "evolutions:skills.unbending.brief": "ce5a5dd90ece",
+@@ -4827,6 +4828,53 @@
+   "fame:texts.systemPointForms[2]": "c16877425e53",
+   "fame:texts.week": "c6d0a05b5e0e",
+   "fame:texts.you": "6f8c67c33ced",
++  "faq:entries.arena.answer": "b52ea5e67b86",
++  "faq:entries.arena.question": "95ea85822d91",
++  "faq:entries.away.answer": "0c87db7acc1b",
++  "faq:entries.away.question": "79ae68af8478",
++  "faq:entries.bound.answer": "c7f407c48b8d",
++  "faq:entries.bound.question": "e53a2cf5788e",
++  "faq:entries.defeat.answer": "6dcc706a06a0",
++  "faq:entries.defeat.question": "b2cd38dbef9d",
++  "faq:entries.device.answer": "8cdb9b289360",
++  "faq:entries.device.question": "043d314bdd40",
++  "faq:entries.evolution-change.answer": "90d234ce92b1",
++  "faq:entries.evolution-change.question": "471b94fb2807",
++  "faq:entries.evolution.answer": "f3b7c6f5d8b7",
++  "faq:entries.evolution.question": "496b062e96f3",
++  "faq:entries.guild.answer": "bd01cac691b0",
++  "faq:entries.guild.question": "b8eb3cd05217",
++  "faq:entries.market.answer": "67173ab11f8a",
++  "faq:entries.market.question": "0752c377c649",
++  "faq:entries.party.answer": "4446638a8763",
++  "faq:entries.party.question": "0094f9d1fc8f",
++  "faq:entries.skin.answer": "2d90d252cb5d",
++  "faq:entries.skin.question": "2de78c9f4adc",
++  "faq:entries.system-points.answer": "9c0ee952291c",
++  "faq:entries.system-points.question": "7aafbbac9fc0",
++  "faq:entries.time-points.answer": "1b715e72eb23",
++  "faq:entries.time-points.question": "d9455398f3b9",
++  "faq:screens.arena.label": "e15eff3b5c03",
++  "faq:screens.camp.label": "6516e0503610",
++  "faq:screens.character.label": "3f412636009b",
++  "faq:screens.combat.label": "3801737153e2",
++  "faq:screens.evolution.label": "bba6bcd9ebd4",
++  "faq:screens.guild.label": "8264d8e7cf5f",
++  "faq:screens.hermit.label": "89864d53144b",
++  "faq:screens.market.label": "9b9f400169b5",
++  "faq:screens.party.label": "28852f00c868",
++  "faq:screens.professions.label": "7609995ac6e8",
++  "faq:screens.settings.label": "cde0a951beb2",
++  "faq:screens.settlement.label": "98250c8ff7a0",
++  "faq:screens.shop.label": "063f97bc23a7",
++  "faq:screens.skills.label": "dfd76f71ee4c",
++  "faq:screens.tutorials.label": "55f54437858b",
++  "faq:topics.account.name": "2f8e29bfbc22",
++  "faq:topics.character.name": "9352ac4b867d",
++  "faq:topics.items.name": "441ff025ec70",
++  "faq:topics.other.name": "485869d1c8aa",
++  "faq:topics.players.name": "80841ceacb58",
++  "faq:topics.start.name": "56a60cfd2968",
+   "gift-codes:texts.expired": "1f40949d4e13",
+   "gift-codes:texts.gold": "867f04eab818",
+   "gift-codes:texts.intro": "2cf27364fb8a",
+@@ -14519,53 +14567,5 @@
+   "world-bosses:texts.titleWorn": "c8acab7108ab",
+   "world-bosses:texts.top": "a6842c10af55",
+   "world-bosses:texts.topLine": "eb6e0ea003e5",
+-  "world-bosses:texts.you": "ad531a64e039",
+-  "cosmetics:texts.rules[11]": "2eaeb998c670",
+-  "faq:entries.arena.answer": "b52ea5e67b86",
+-  "faq:entries.arena.question": "95ea85822d91",
+-  "faq:entries.away.answer": "0c87db7acc1b",
+-  "faq:entries.away.question": "79ae68af8478",
+-  "faq:entries.bound.answer": "c7f407c48b8d",
+-  "faq:entries.bound.question": "e53a2cf5788e",
+-  "faq:entries.defeat.answer": "6dcc706a06a0",
+-  "faq:entries.defeat.question": "b2cd38dbef9d",
+-  "faq:entries.device.answer": "8cdb9b289360",
+-  "faq:entries.device.question": "043d314bdd40",
+-  "faq:entries.evolution-change.answer": "90d234ce92b1",
+-  "faq:entries.evolution-change.question": "471b94fb2807",
+-  "faq:entries.evolution.answer": "f3b7c6f5d8b7",
+-  "faq:entries.evolution.question": "496b062e96f3",
+-  "faq:entries.guild.answer": "bd01cac691b0",
+-  "faq:entries.guild.question": "b8eb3cd05217",
+-  "faq:entries.market.answer": "67173ab11f8a",
+-  "faq:entries.market.question": "0752c377c649",
+-  "faq:entries.party.answer": "4446638a8763",
+-  "faq:entries.party.question": "0094f9d1fc8f",
+-  "faq:entries.skin.answer": "2d90d252cb5d",
+-  "faq:entries.skin.question": "2de78c9f4adc",
+-  "faq:entries.system-points.answer": "9c0ee952291c",
+-  "faq:entries.system-points.question": "7aafbbac9fc0",
+-  "faq:entries.time-points.answer": "1b715e72eb23",
+-  "faq:entries.time-points.question": "d9455398f3b9",
+-  "faq:screens.arena.label": "e15eff3b5c03",
+-  "faq:screens.camp.label": "6516e0503610",
+-  "faq:screens.character.label": "3f412636009b",
+-  "faq:screens.combat.label": "3801737153e2",
+-  "faq:screens.evolution.label": "bba6bcd9ebd4",
+-  "faq:screens.guild.label": "8264d8e7cf5f",
+-  "faq:screens.hermit.label": "89864d53144b",
+-  "faq:screens.market.label": "9b9f400169b5",
+-  "faq:screens.party.label": "28852f00c868",
+-  "faq:screens.professions.label": "7609995ac6e8",
+-  "faq:screens.settings.label": "cde0a951beb2",
+-  "faq:screens.settlement.label": "98250c8ff7a0",
+-  "faq:screens.shop.label": "063f97bc23a7",
+-  "faq:screens.skills.label": "dfd76f71ee4c",
+-  "faq:screens.tutorials.label": "55f54437858b",
+-  "faq:topics.account.name": "2f8e29bfbc22",
+-  "faq:topics.character.name": "9352ac4b867d",
+-  "faq:topics.items.name": "441ff025ec70",
+-  "faq:topics.other.name": "485869d1c8aa",
+-  "faq:topics.players.name": "80841ceacb58",
+-  "faq:topics.start.name": "56a60cfd2968"
++  "world-bosses:texts.you": "ad531a64e039"
+ }
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 33754601d..bb9c8a06f 100644
+index 33754601d..7c3467a8c 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
+@@ -17,7 +17,7 @@
+       "strong": "Zadaje ogromne obrażenia jednemu wrogowi.",
+       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
+       "growth": { "strength": 3, "vitality": 2, "endurance": 2 },
+-      "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1 } },
++      "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +45% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.45, "at": 0.1 } },
+       "skills": ["crushing-blow", "blood-frenzy"]
+     },
+     {
 @@ -29,7 +29,7 @@
        "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
        "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
@@ -463,7 +607,7 @@ index 33754601d..bb9c8a06f 100644
 +      "weak": "Zadaje mniej obrażeń.",
        "growth": { "wisdom": 3, "vitality": 1, "endurance": 1 },
 -      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej.", "brief": "Leczenie zdejmuje jeden zły efekt, np. zatrucie.", "kind": "caretaker", "params": {} },
-+      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej. Co swój ruch leczy najciężej rannego z drużyny o 2% jego maks. HP. Zwykłe ciosy zadają o 20% więcej obrażeń. Bez nikogo u boku leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Co ruch leczy najciężej rannego, a leczenie zdejmuje zły efekt i razi stwory.", "kind": "caretaker", "params": { "aloneSmite": 1, "plain": 0.2, "tend": 0.02 } },
++      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej. Co swój ruch leczy najciężej rannego z drużyny o 2% jego maks. HP. Zwykłe ciosy zadają o 15% więcej obrażeń. Bez nikogo u boku leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Co ruch leczy najciężej rannego, a leczenie zdejmuje zły efekt i razi stwory.", "kind": "caretaker", "params": { "aloneSmite": 1, "plain": 0.15, "tend": 0.02 } },
        "skills": ["renewal", "miracle"]
      },
      {
@@ -650,6 +794,15 @@ index 33754601d..bb9c8a06f 100644
      },
      {
        "id": "elemental-summon",
+@@ -1241,7 +1241,7 @@
+       "mana": 18,
+       "manaShare": 0.25,
+       "cooldown": 8,
+-      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.5923, "power": [2.531, 3.014], "summon": "elemental", "summonName": "Żywiołak" }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.5923, "power": [2.8, 3.15], "summon": "elemental", "summonName": "Żywiołak" }
+     },
+     {
+       "id": "renewal",
 @@ -1334,7 +1334,7 @@
        "kind": "strike",
        "mana": 12,
@@ -682,7 +835,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 16,
        "cooldown": 4,
 -      "params": { "power": [1.617, 2.336], "stun": true, "stunLabel": "przyszpilony", "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2246, 0.3593], "dotTicks": 5 }
-+      "params": { "power": [1.85, 2.65], "stun": true, "stunLabel": "przyszpilony", "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2246, 0.3593], "dotTicks": 5 }
++      "params": { "power": [2.1, 2.7], "stun": true, "stunLabel": "przyszpilony", "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2246, 0.3593], "dotTicks": 5 }
      },
      {
        "id": "wolf-call",
@@ -691,7 +844,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 18,
        "cooldown": 7,
 -      "params": { "turns": 6, "hp": [0.2152, 0.2985], "power": [1.176, 2.345], "physical": true, "summon": "wolf", "summonName": "Wilk" }
-+      "params": { "turns": 6, "hp": [0.2152, 0.2985], "power": [1.45, 2.65], "physical": true, "summon": "wolf", "summonName": "Wilk" }
++      "params": { "turns": 6, "hp": [0.2152, 0.2985], "power": [1.7, 2.7], "physical": true, "summon": "wolf", "summonName": "Wilk" }
      },
      {
        "id": "meteor-shower",
@@ -745,7 +898,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [3.313, 4.638], "armorIgnore": [0.7, 0.85], "stunChance": [0.4, 0.55], "stunMoves": 2, "stunLabel": "ogłuszony", "pierce": [1.0, 1.6], "pierces": 1 }
-+      "params": { "power": [3.75, 5.1], "armorIgnore": [0.7, 0.85], "stunChance": [0.4, 0.55], "stunMoves": 2, "stunLabel": "ogłuszony", "pierce": [1.0, 1.6], "pierces": 1 }
++      "params": { "power": [4.1, 5.4], "armorIgnore": [0.7, 0.85], "stunChance": [0.4, 0.55], "stunMoves": 2, "stunLabel": "ogłuszony", "pierce": [1.0, 1.6], "pierces": 1 }
      },
      {
        "id": "slaughter",
@@ -754,7 +907,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 18,
        "cooldown": 4,
 -      "params": { "power": [1.326, 1.905], "single": [2.153, 3.064], "rage": [0.4, 0.8], "rageAt": 0.1 }
-+      "params": { "power": [1.326, 1.905], "single": [2.5, 3.4], "rage": [0.4, 0.8], "rageAt": 0.1 }
++      "params": { "power": [1.326, 1.905], "single": [2.8, 3.5], "rage": [0.4, 0.8], "rageAt": 0.1 }
      },
      {
        "id": "steel-hurricane",
@@ -773,6 +926,15 @@ index 33754601d..bb9c8a06f 100644
      },
      {
        "id": "unbroken",
+@@ -1869,7 +1869,7 @@
+       "brief": "Raz na walkę, gdy robi się groźnie, mocno leczy rany, twardo się broni i odbija ciosy.",
+       "kind": "guard",
+       "mana": 18,
+-      "params": { "below": 0.5, "heal": [0.4233, 0.5738], "armor": [4.06, 5.5], "turns": [6, 7], "reflect": [0.4872, 0.66] }
++      "params": { "below": 0.5, "heal": [0.34, 0.46], "armor": [4.06, 5.5], "turns": [6, 7], "reflect": [0.4872, 0.66] }
+     },
+     {
+       "id": "earthquake",
 @@ -1877,12 +1877,12 @@
        "name": "Trzęsienie ziemi",
        "style": "grupa",
@@ -784,19 +946,37 @@ index 33754601d..bb9c8a06f 100644
        "mana": 18,
        "cooldown": 4,
 -      "params": { "power": [3.459, 4.974], "single": [6.306, 8.904], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4] }
-+      "params": { "power": [3.459, 4.974], "single": [6.306, 8.904], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.15, 0.3] }
++      "params": { "power": [3.459, 4.974], "single": [6.306, 8.904], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
      },
      {
        "id": "master-shot",
+@@ -1896,7 +1896,7 @@
+       "kind": "strike",
+       "mana": 16,
+       "cooldown": 3,
+-      "params": { "power": [4.792, 6.707], "undodgeable": true, "critBonus": [0.4948, 0.6707], "pierce": [0.8, 1.2], "pierceAll": true }
++      "params": { "power": [5.1, 7.1], "undodgeable": true, "critBonus": [0.4948, 0.6707], "pierce": [0.8, 1.2], "pierceAll": true }
+     },
+     {
+       "id": "steady-hand",
 @@ -1923,7 +1923,7 @@
        "kind": "sweep",
        "mana": 18,
        "cooldown": 3,
 -      "params": { "power": [2.789, 3.931], "single": [4.311, 6.085], "category": "magical", "element": "lightning", "stunChance": [0.3, 0.45], "stunLabel": "porażony", "chainChance": [0.35, 0.55], "chainPower": [0.9391, 1.41] }
-+      "params": { "power": [2.789, 3.931], "single": [4.7, 6.6], "category": "magical", "element": "lightning", "stunChance": [0.3, 0.45], "stunLabel": "porażony", "chainChance": [0.35, 0.55], "chainPower": [0.9391, 1.41] }
++      "params": { "power": [2.789, 3.931], "single": [5.0, 7.0], "category": "magical", "element": "lightning", "stunChance": [0.3, 0.45], "stunLabel": "porażony", "chainChance": [0.35, 0.55], "chainPower": [0.9391, 1.41] }
      },
      {
        "id": "thunder-sign",
+@@ -1950,7 +1950,7 @@
+       "kind": "summon",
+       "mana": 20,
+       "cooldown": 8,
+-      "params": { "turns": 6, "hp": [0.4489, 0.6412], "power": [2.424, 3.948], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
++      "params": { "turns": 6, "hp": [0.48, 0.69], "power": [2.6, 4.25], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
+     },
+     {
+       "id": "eagle-talon",
 @@ -1977,7 +1977,7 @@
        "kind": "sweep",
        "mana": 20,
@@ -858,7 +1038,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 18,
        "cooldown": 3,
 -      "params": { "power": [4.386, 5.946], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
-+      "params": { "power": [4.8, 6.2], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
++      "params": { "power": [5.1, 6.4], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
      },
      {
        "id": "holy-seal",
@@ -867,7 +1047,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [3.32, 4.648], "alwaysCrit": true, "target": "back", "executeBelow": 0.35, "executeBonus": [1.595, 2.192], "killBelow": 0.25 }
-+      "params": { "power": [3.95, 5.05], "alwaysCrit": true, "target": "back", "executeBelow": 0.35, "executeBonus": [1.595, 2.192], "killBelow": 0.25 }
++      "params": { "power": [4.3, 5.1], "alwaysCrit": true, "target": "back", "executeBelow": 0.35, "executeBonus": [1.595, 2.192], "killBelow": 0.25 }
      },
      {
        "id": "blood-mark",
@@ -876,7 +1056,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 14,
        "cooldown": 4,
 -      "params": { "power": [1.635, 2.451], "bloodMark": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.3574, 0.5107], "dotTicks": 4, "critMark": [0.15, 0.3] }
-+      "params": { "power": [2.0, 2.75], "bloodMark": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.3574, 0.5107], "dotTicks": 4, "critMark": [0.15, 0.3] }
++      "params": { "power": [2.2, 2.8], "bloodMark": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.3574, 0.5107], "dotTicks": 4, "critMark": [0.15, 0.3] }
      },
      {
        "id": "army-of-dead",
@@ -913,12 +1093,21 @@ index 33754601d..bb9c8a06f 100644
      },
      {
        "id": "eclipse",
+@@ -2230,7 +2230,7 @@
+       "kind": "sweep",
+       "mana": 20,
+       "cooldown": 4,
+-      "params": { "power": [1.085, 2.19], "single": [1.769, 3.514], "armorIgnore": [0.24, 0.46], "rage": [0.6, 1.15], "rageAt": 0.1 }
++      "params": { "power": [1.085, 2.19], "single": [2.5, 3.9], "armorIgnore": [0.24, 0.46], "rage": [0.6, 1.15], "rageAt": 0.1 }
+     },
+     {
+       "id": "breach",
 @@ -2284,7 +2284,7 @@
        "kind": "sweep",
        "mana": 20,
        "cooldown": 4,
 -      "params": { "power": [3.54, 5.472], "single": [6.338, 9.795], "undodgeable": true, "armorIgnore": [0.6, 0.8], "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
-+      "params": { "power": [4.1, 6.1], "single": [7.4, 11.0], "undodgeable": true, "armorIgnore": [0.6, 0.8], "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
++      "params": { "power": [4.7, 6.1], "single": [8.4, 11.0], "undodgeable": true, "armorIgnore": [0.6, 0.8], "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
      },
      {
        "id": "titan-shield",
@@ -931,12 +1120,21 @@ index 33754601d..bb9c8a06f 100644
      },
      {
        "id": "heaven-arrow",
+@@ -2365,7 +2365,7 @@
+       "kind": "summon",
+       "mana": 22,
+       "cooldown": 8,
+-      "params": { "turns": 6, "hp": [0.4565, 0.7054], "power": [2.81, 4.344], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.2388, 0.3693], "dotTicks": 3 }
++      "params": { "turns": 6, "hp": [0.49, 0.76], "power": [3.11, 4.65], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.2388, 0.3693], "dotTicks": 3 }
+     },
+     {
+       "id": "bear-call",
 @@ -2392,7 +2392,7 @@
        "kind": "sweep",
        "mana": 22,
        "cooldown": 3,
 -      "params": { "power": [2.584, 5.671], "single": [2.834, 8.101], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2103, 0.5641], "dotTicks": 3, "chill": true, "chillWeaken": [0.1009, 0.2883], "stunChance": [0.12, 0.23], "stunLabel": "porażony", "frontStun": [0.18, 0.34] }
-+      "params": { "power": [2.584, 5.671], "single": [6.0, 12], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2103, 0.5641], "dotTicks": 3, "chill": true, "chillWeaken": [0.1009, 0.2883], "stunChance": [0.12, 0.23], "stunLabel": "porażony", "frontStun": [0.18, 0.34] }
++      "params": { "power": [2.584, 5.671], "single": [5.2, 10.8], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2103, 0.5641], "dotTicks": 3, "chill": true, "chillWeaken": [0.1009, 0.2883], "stunChance": [0.12, 0.23], "stunLabel": "porażony", "frontStun": [0.18, 0.34] }
      },
      {
        "id": "elemental",
@@ -945,7 +1143,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 20,
        "cooldown": 5,
 -      "params": { "power": [7.086, 16.64], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 2, "stunMoves": 2, "bonus": [0.5623, 1.313], "stunLabel": "zamrożony" }
-+      "params": { "power": [13, 21], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 2, "stunMoves": 2, "bonus": [0.5623, 1.313], "stunLabel": "zamrożony" }
++      "params": { "power": [14, 19.5], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 2, "stunMoves": 2, "bonus": [0.5623, 1.313], "stunLabel": "zamrożony" }
      },
      {
        "id": "ice-heart",
@@ -981,7 +1179,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 18,
        "cooldown": 6,
 -      "params": { "turns": 6, "evasion": [0.259, 0.4003], "counter": [1.371, 2.12], "words": "stanceClairvoyance", "anyBlow": true }
-+      "params": { "turns": 6, "evasion": [0.2, 0.32], "counter": [1.371, 2.12], "words": "stanceClairvoyance", "anyBlow": true, "regen": true, "heal": [0.01, 0.015] }
++      "params": { "turns": 6, "evasion": [0.2, 0.32], "counter": [1.371, 2.12], "words": "stanceClairvoyance", "anyBlow": true, "regen": true, "heal": [0.012, 0.016] }
      },
      {
        "id": "fate-reversal",
@@ -1008,7 +1206,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 22,
        "cooldown": 4,
 -      "params": { "power": [1.854, 4.107], "single": [2.714, 6.203], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.1912, 0.4367], "dotTicks": 3 }
-+      "params": { "power": [1.854, 4.107], "single": [4.0, 8.0], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.1912, 0.4367], "dotTicks": 3 }
++      "params": { "power": [1.854, 4.107], "single": [4.5, 8.3], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.1912, 0.4367], "dotTicks": 3 }
      },
      {
        "id": "last-frenzy",
@@ -1017,7 +1215,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 20,
        "cooldown": 7,
 -      "params": { "turns": 4, "below": 0.5, "damage": [0.176, 0.4031], "lifesteal": [0.0704, 0.1649], "words": "stanceLastFrenzy" }
-+      "params": { "turns": 4, "below": 0.7, "damage": [0.35, 0.55], "lifesteal": [0.1, 0.2], "words": "stanceLastFrenzy" }
++      "params": { "turns": 4, "below": 0.7, "damage": [0.4, 0.55], "lifesteal": [0.1, 0.2], "words": "stanceLastFrenzy" }
      },
      {
        "id": "gods-hurricane",
@@ -1045,6 +1243,15 @@ index 33754601d..bb9c8a06f 100644
      },
      {
        "id": "earth-wrath",
+@@ -2713,7 +2713,7 @@
+       "kind": "sweep",
+       "mana": 22,
+       "cooldown": 4,
+-      "params": { "power": [2.919, 6.131], "single": [4.981, 11.04], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.25, 0.55], "stunLabel": "ogłuszony" }
++      "params": { "power": [4.75, 6.7], "single": [8.6, 12.0], "undodgeable": true, "armorIgnore": 1, "stunChance": [0.25, 0.55], "stunLabel": "ogłuszony" }
+     },
+     {
+       "id": "stronghold",
 @@ -2726,7 +2726,7 @@
        "kind": "stance",
        "mana": 20,
@@ -1068,16 +1275,25 @@ index 33754601d..bb9c8a06f 100644
        "mana": 24,
        "cooldown": 8,
 -      "params": { "turns": 6, "count": 3, "hp": [0.1365, 0.2606], "power": [0.8346, 1.607], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.1647, 0.3177], "dotTicks": 3 }
-+      "params": { "turns": 6, "count": 3, "hp": [0.19, 0.3], "power": [1.4, 2.2], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.1647, 0.3177], "dotTicks": 3 }
++      "params": { "turns": 6, "count": 3, "hp": [0.21, 0.33], "power": [1.7, 2.65], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.1647, 0.3177], "dotTicks": 3 }
      },
      {
        "id": "aurochs-call",
+@@ -2807,7 +2807,7 @@
+       "kind": "summon",
+       "mana": 24,
+       "cooldown": 10,
+-      "params": { "turns": 6, "hp": [0.347, 0.6235], "power": [1.654, 2.976], "charge": [1.09, 2.399], "physical": true, "tank": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
++      "params": { "turns": 6, "hp": [0.4, 0.7], "power": [2.1, 3.5], "charge": [1.09, 2.399], "physical": true, "tank": true, "summon": "aurochs", "summonName": "Tur", "front": true, "stunChance": [0.1, 0.22], "stunLabel": "ogłuszony" }
+     },
+     {
+       "id": "world-genesis",
 @@ -2821,7 +2821,7 @@
        "kind": "sweep",
        "mana": 24,
        "cooldown": 3,
 -      "params": { "power": [1.414, 8.169], "single": [1.048, 12.28], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.055, 0.6126], "dotTicks": 3, "chill": true, "chillWeaken": [0.0325, 0.3729], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
-+      "params": { "power": [1.414, 8.169], "single": [4.5, 12.8], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.055, 0.6126], "dotTicks": 3, "chill": true, "chillWeaken": [0.0325, 0.3729], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
++      "params": { "power": [1.414, 8.169], "single": [6.5, 14], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.055, 0.6126], "dotTicks": 3, "chill": true, "chillWeaken": [0.0325, 0.3729], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
      },
      {
        "id": "sunbirth",
@@ -1086,7 +1302,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 22,
        "cooldown": 7,
 -      "params": { "turns": 4, "orb": true, "power": [0.252, 3.402], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.0458, 0.6186], "dotTicks": 3, "words": "stanceSun" }
-+      "params": { "turns": 4, "orb": true, "power": [1.3, 3.5], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.0458, 0.6186], "dotTicks": 3, "words": "stanceSun" }
++      "params": { "turns": 4, "orb": true, "power": [1.9, 4.0], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.0458, 0.6186], "dotTicks": 3, "words": "stanceSun" }
      },
      {
        "id": "great-frost",
@@ -1095,7 +1311,7 @@ index 33754601d..bb9c8a06f 100644
        "mana": 22,
        "cooldown": 5,
 -      "params": { "power": [5.468, 19.52], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 3, "stunMoves": 2, "bonus": [0.431, 1.541], "stunLabel": "zamrożony" }
-+      "params": { "power": [7.5, 21.5], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 3, "stunMoves": 2, "bonus": [0.431, 1.541], "stunLabel": "zamrożony" }
++      "params": { "power": [14.5, 21], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 3, "stunMoves": 2, "bonus": [0.431, 1.541], "stunLabel": "zamrożony" }
      },
      {
        "id": "winter-cloak",
@@ -1104,7 +1320,7 @@ index 33754601d..bb9c8a06f 100644
          "turns": 6,
          "hp": [0.1843, 0.739],
 -        "power": [1.6141, 4.6852],
-+        "power": [1.9, 5.0],
++        "power": [3.0, 5.3],
          "physical": true,
          "tank": true,
          "root": [0.288, 0.558],
@@ -1126,10 +1342,19 @@ index 33754601d..bb9c8a06f 100644
        "mana": 22,
        "cooldown": 3,
 -      "params": { "power": [4.8, 17.63], "category": "magical", "element": "sacred", "below": 0.75, "loneAny": true, "family": "spirit", "familyBonus": [0.8164, 1.573], "onKill": 0.6, "chain": true }
-+      "params": { "power": [10, 20], "category": "magical", "element": "sacred", "below": 0.75, "loneAny": true, "family": "spirit", "familyBonus": [0.8164, 1.573], "onKill": 0.6, "chain": true }
++      "params": { "power": [11, 21], "category": "magical", "element": "sacred", "below": 0.75, "loneAny": true, "family": "spirit", "familyBonus": [0.8164, 1.573], "onKill": 0.6, "chain": true }
      },
      {
        "id": "heavenly-host",
+@@ -2967,7 +2967,7 @@
+       "kind": "summon",
+       "mana": 24,
+       "cooldown": 7,
+-      "params": { "turns": 6, "count": 2, "hp": [0.1572, 0.5963], "power": [0.4439, 1.68], "category": "magical", "element": "sacred", "summon": "radiant-knight", "summonName": "Świetlisty rycerz" }
++      "params": { "turns": 6, "count": 2, "hp": [0.3, 0.65], "power": [1.0, 2.0], "category": "magical", "element": "sacred", "summon": "radiant-knight", "summonName": "Świetlisty rycerz" }
+     },
+     {
+       "id": "destiny",
 @@ -2988,12 +2988,12 @@
        "name": "Księga losu",
        "style": "wzmocnienie",
@@ -1218,7 +1443,7 @@ index eb8fed97b..d424470b0 100644
                    "alone": { "type": "number", "exclusiveMinimum": 0, "maximum": 5, "description": "Samotność (2.12.2026, Kleryk): forma, która zaczyna walkę ze stworami bez nikogo po swojej stronie (bez towarzyszy i innych graczy: Wieże, wyprawa, portal, zdarzenie), zadaje im tyle więcej obrażeń do końca walki (np. 0,75: o 75% więcej). Nie działa z towarzyszami, w drużynie, w pojedynkach graczy (Arena, wojny gildii) ani na Postrachu Krainy i Bestii Gildii (1407 B; soloBonus false w combat.js). Tekst cechy kończy się zdaniem „Bez nikogo u boku zadaje stworom o …% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.” (z aloneSmite: osobnym zdaniem o Leczeniu razi; z aloneSteal: zob. aloneSteal)." },
                    "aloneSmite": { "type": "number", "exclusiveMinimum": 0, "maximum": 6, "multipleOf": 0.5, "description": "Leczenie razi (1487, 4.12.2026, Uzdrowiciel): w walce ze stworami, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii, HP przywrócone własnym leczeniem formy (umiejętność lecząca, Święte światło, leczenie co ruch, aura) rani też wroga w zasięgu z najmniejszą liczbą HP, jako obrażenia od sakrum w tej części (1: równe przywróconemu HP, 0,5: połowie, 2,5: dwa i pół raza tyle; od #414 co pół, do 6, i nigdy mniej niż w formie, z której forma wyrosła), w pojedynkę w pełni, a od 0.6.46 obok towarzyszy i ech sprzymierzeńców w części z balance.combat.soloShare. Liczą się odporność i słabość na sakrum, nie premia Samotności." },
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index 1fede8bd1..1793c10f7 100644
+index 1fede8bd1..b0fc35739 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -1243,6 +1243,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
@@ -1279,7 +1504,17 @@ index 1fede8bd1..1793c10f7 100644
      // Tarcza tytana: the Tytan's party takes less; Lodowe serce: so does the
      // one in its ice armour while it lasts.
      const sheltered = stanceShare('reduction', (/** @type {Unit} */ unit) => unit.side === target.side);
-@@ -1522,8 +1536,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1513,7 +1527,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+   // exploration (#491: a summon has its whole HP there), not `tempo` times
+   // weaker as at a character (the actor's `blow`, #469), and counts for the
+   // actor as what it would take of a character, as before.
+-  const summonTakes = (/** @type {Unit} */ actor, /** @type {Unit} */ owner, /** @type {number} */ t, /** @type {Move} */ move) => {
++  /** @type {(actor: Unit, owner: Unit, t: number, move: Move) => boolean | undefined} whether what is left of the blow reached the summoner */
++  const summonTakes = (actor, owner, t, move) => {
+     const decoy = owner.summons[0];
+     const weapon = actor.weapon;
+     const category = move.category ?? weapon.category;
+@@ -1522,8 +1537,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
      const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
      const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
@@ -1291,7 +1526,7 @@ index 1fede8bd1..1793c10f7 100644
      const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
      log(() => ({
        t,
-@@ -1542,7 +1558,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1542,7 +1559,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        hp: owner.hp,
        text: say(texts, 'summonTaken', actions, { summon: decoy.name, attack, damage: amount }),
      }));
@@ -1300,7 +1535,7 @@ index 1fede8bd1..1793c10f7 100644
      owner.summons = owner.summons.filter((/** @type {Unit} */ one) => one !== decoy);
      // Wieczny legion (`returns`): a knight that falls rises again at its
      // summoner's next move (evolutionMove), while its time runs.
-@@ -1560,9 +1576,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1560,9 +1577,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        hp: owner.hp,
        text: say(texts, 'summonFell', actions, { summon: decoy.name }),
      }));
@@ -1320,7 +1555,17 @@ index 1fede8bd1..1793c10f7 100644
    };
  
    const foesOf = (/** @type {Unit} */ unit) => units.filter((other) => other.side !== unit.side && other.hp > 0);
-@@ -1670,8 +1693,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1623,7 +1647,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+   // One blow, plain or shaped by a skill (`move`): its power, the share of
+   // armour it ignores, whether it can be dodged or always lands critically,
+   // its kind of damage, an effect it carries and whether it pins the target.
+-  const strike = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {number} */ t, /** @type {Move} */ move = PLAIN) => {
++  /** @type {(actor: Unit, target: Unit, t: number, move?: Move) => boolean | undefined} whether it struck the target itself */
++  const strike = (actor, target, t, move = PLAIN) => {
+     // Mgła zaświatów (the place's trait `missChance`): any blow may miss in
+     // the fog, on both sides (an answer to a blow never does). Draws a
+     // number only where the trait is.
+@@ -1670,8 +1695,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        }
      }
      if (evolving && target.summons.length > 0 && !move.counter) {
@@ -1330,7 +1575,7 @@ index 1fede8bd1..1793c10f7 100644
      }
      if (evolving && target.stances.some((/** @type {Stance} */ stance) => stance.vanish)) {
        missed(actor, target, t, move, 'vanished');
-@@ -2645,7 +2667,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2645,7 +2669,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          // stronger single blow. Huragan stali turns twice (`spins`); a bolt
          // of Gniew Peruna may jump on to another foe (`chainChance`).
          // Lament dusz: more for every soul gathered in this fight (`perSoul`).
@@ -1339,7 +1584,7 @@ index 1fede8bd1..1793c10f7 100644
          /** @type {Unit[]} */
          const hit = [];
          const spins = Math.max(1, Math.round(p.spins ?? 1));
-@@ -2801,6 +2823,19 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2801,6 +2825,19 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        if (foe.rally) rally(foe, t);
      }
      if (actor.feat?.kind === 'arcana') actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
@@ -1359,7 +1604,7 @@ index 1fede8bd1..1793c10f7 100644
      // Harmonia żywiołów: the elements of the unit's last move count from now.
      if (actor.harmony) {
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
-@@ -2818,7 +2853,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2818,7 +2855,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        // its card's {healTotal%}, regenValues) or down to the danger mark
        // (needsHeal); a choir sings on time for its damage.
        if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && unit.hp < p.below * unit.maxHp)) continue;
@@ -1368,7 +1613,7 @@ index 1fede8bd1..1793c10f7 100644
        if (!p.regen && p.below !== undefined && actor.hp >= p.below * actor.maxHp) continue;
        if (!manaFor(actor, skill.mana, t)) continue;
        actor.mana -= skill.mana;
-@@ -2857,6 +2892,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2857,6 +2894,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          steady: p.steady,
          critBonus: p.critBonus,
          perKill: p.perKill,
