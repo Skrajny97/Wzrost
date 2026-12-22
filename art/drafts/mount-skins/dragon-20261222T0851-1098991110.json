@@ -1,0 +1,23 @@
+{
+  "id": "dragon",
+  "tool": "pixellab generate-image-v2",
+  "description": "a stately powerful Slavic dragon king used as a flying riding mount, in full flight, in the exact pose, size and heavy build of the grey mannequin: the mass is in the trunk, a long deep massive rib cage and belly as heavy as a big warhorse, a broad powerful chest standing out in front, huge muscular shoulders and haunches, while the neck is clearly slimmer than the trunk and carried high in a noble swan-like curve, a long beautiful tail flowing back in one smooth S-curve, thick at the root and tapering evenly to a slender end with a graceful spade-shaped fin, the whole tail free in the air behind the body and never crossing the legs, a noble head with a strong jaw, a calm proud look and a crown of long golden horns, broad bat-like wings with strong arms and deep wine red membranes growing from the back behind the saddle, both wings raised and swept backwards, strong legs with sharp claws stretched in flight under the body, burnished copper and bronze scales with a row of darker red plates along the back, a broad golden plated throat, chest and belly, an empty dark leather saddle with a stirrup on the shoulders at the base of the neck over a deep blue saddle cloth with a golden Slavic folk pattern border, a leather bridle with reins, seen exactly from the side in profile facing right, the empty saddle has no rider, the whole dragon visible, the creature alone in the air, no ground, no shadow, no rocks, no clouds, no fire, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/mannequin-dragon.png",
+      "usage": "a grey mannequin for the pose, the proportions and the build: keep its long deep massive trunk, its much slimmer curved neck, the long S-curve of its tail with the spade at the end, the place of the saddle and the wings behind it; draw a finished dragon with scales, plates, muscles and claws in the colours of the description, nothing grey and smooth"
+    },
+    {
+      "path": "art/references/mounts/dragon-look.png",
+      "usage": "the head to keep: this face, its golden horns, its copper colour and its small scales"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029876905017429
+  },
+  "images": 1
+}
