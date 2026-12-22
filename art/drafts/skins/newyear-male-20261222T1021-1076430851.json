@@ -1,0 +1,23 @@
+{
+  "id": "newyear-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "a mysterious noble reveller of the great winter masquerade on the last night of the year in an old Slavic fantasy world, young man, tall adult hero with realistic proportions and a small head, proud and elegant, standing in the middle of the image, full body figure from the top of the head to the feet, empty space above the head and below the feet, a golden half-mask in the shape of a bursting star over his eyes with the nose, mouth and chin bare, a tall midnight blue velvet hat with a thick silver fur brim, a golden star brooch and a long silver feather, a long midnight blue velvet coat richly embroidered with silver stars and golden sparks, a broad golden sash, a high collar and a sweeping heavy cloak lined with silver white wolf fur, its hem glittering with golden sparks like falling fireworks, one bare hand raised holding a long golden wand that sprays bright golden sparks like a sparkler, dark boots with silver ornaments, epic, festive and magical, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-winter-cleric-male.png",
+      "usage": "the same body proportions, height, small head size and pixel art style as this character, not his red cape, wreath or star staff"
+    },
+    {
+      "path": "src/client/art/portraits/skin-paladin-male.png",
+      "usage": "the same richness of ornaments, crisp shading and pixel size as this character, not his armour, hammer or shield"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08051811064614191
+  },
+  "images": 4
+}
