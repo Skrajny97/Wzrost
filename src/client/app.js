@@ -333,6 +333,7 @@ async function start() {
       if (health) {
         loadedVersion ??= health.version;
         state.googleLogin = googleLoginHere(health);
+        state.nativePush = health.push === true;
       }
       return prepareLanguage(health);
     });
@@ -2153,6 +2154,7 @@ function enterAuth(note = null, { ok = false } = {}) {
     .then((health) => {
       for (const element of $$('[data-version]')) element.textContent = health.version;
       state.googleLogin = googleLoginHere(health);
+      state.nativePush = health.push === true;
       // Where no new accounts are made, only the login form stays.
       $('#auth-modes').hidden = health.registration === false;
       drawGoogleHint();

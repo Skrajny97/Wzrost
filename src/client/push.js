@@ -10,6 +10,7 @@ import { h } from './dom.js';
 import { t } from './i18n.js';
 import { onIphone, runsAsApp } from './install.js';
 import { askForPush, inIosApp, nativePush, openPhoneSettings, pushState, stopNativePush } from './native-app.js';
+import { state as game } from './state.js';
 import { toast } from './ui.js';
 
 // The messages are written in Polish and shown in the page's language (t()).
@@ -205,6 +206,11 @@ async function renew(dead, key) {
 // had to reset them in the iPhone's settings and in the game). The
 // notifications already shown go away: the game is in front now.
 export async function syncPush() {
+  if (inIosApp()) {
+    // The app hands this phone to the account signed in now.
+    if (nativePush() && game.nativePush && (await pushState()) === 'on') askForPush();
+    return;
+  }
   clearNotifications();
   if (!supported()) return;
   const current = await subscription().catch(() => null);
@@ -251,6 +257,10 @@ async function sendTest() {
 // Before signing out or deleting the account: the phone stops getting the
 // account's news.
 export async function stopPush() {
+  if (inIosApp()) {
+    if (nativePush()) await stopNativePush();
+    return;
+  }
   await disable().catch(() => {});
 }
 
@@ -299,7 +309,8 @@ if ('serviceWorker' in navigator) {
 // own (native-app.js). Refused once, the iPhone asks no more, so the button
 // opens its settings instead.
 function nativePushRow() {
-  if (!nativePush()) return null;
+  // Only where the server sends through Apple (/api/health, `push`).
+  if (!nativePush() || !game.nativePush) return null;
   const hint = h('small', { class: 'status-hint', text: t('Powiadomienia gry są wyłączone w ustawieniach iPhone’a.'), hidden: true });
   const button = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-labelledby': 'push-label', 'aria-checked': false, disabled: true, text: '…' });
   let state = 'off';

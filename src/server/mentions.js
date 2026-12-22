@@ -37,6 +37,7 @@
 // na czacie”).
 
 import { everyoneMention, gendered, isUnlocked, mentionKey, mentionPlaces, pickMentions } from '../engine/index.js';
+import { PHONES } from './apns.js';
 import { shownText } from './chat.js';
 import { chatChannels, content } from './content.js';
 import { accountLanguage, runInLanguage } from './i18n.js';
@@ -242,7 +243,7 @@ export async function mentionNotices(db, from, to) {
        JOIN characters c ON c.id = x.character_id
        JOIN characters w ON w.id = m.character_id
        WHERE x.push = 1 AND x.created_at > ? AND x.created_at <= ? AND c.role = 'player' AND m.system = 0
-         AND c.user_id IN (SELECT user_id FROM push_subscriptions WHERE gone_at IS NULL)
+         AND c.user_id IN (${PHONES})
          AND m.hidden_at IS NULL
          AND m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = c.user_id)
          AND (m.channel NOT LIKE '${GUILD_PREFIX}%' OR m.channel = (SELECT '${GUILD_PREFIX}' || g.guild_id FROM guild_members g WHERE g.character_id = c.id))
@@ -293,7 +294,7 @@ export async function privateNotices(db, from, to) {
        JOIN characters c ON c.id = m.recipient_id
        JOIN characters w ON w.id = m.character_id
        WHERE m.channel = '${PRIVATE}' AND m.system = 0 AND m.created_at > ? AND m.created_at <= ? AND c.role = 'player'
-         AND c.user_id IN (SELECT user_id FROM push_subscriptions WHERE gone_at IS NULL)
+         AND c.user_id IN (${PHONES})
          AND m.hidden_at IS NULL
          AND m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = c.user_id)
          AND NOT EXISTS (SELECT 1 FROM chat_messages e WHERE e.channel = '${PRIVATE}' AND e.character_id = m.character_id

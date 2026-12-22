@@ -98,6 +98,7 @@ import { publicContent } from './content.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { appGoogle, appSignInOn } from './app-sign-in.js';
 import { endAppleLinks, signInApple } from './apple.js';
+import { apnsOn, subscribeApns, unsubscribeApns } from './apns.js';
 import { ApiError, errorResponse, json } from './http.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
@@ -759,6 +760,8 @@ const routes = [
   ['POST', '/api/tutorial/replay', replayTutorial],
   ['GET', '/api/push/key', pushKey],
   ['POST', '/api/push/subscribe', subscribePush],
+  ['POST', '/api/push/apns', subscribeApns],
+  ['POST', '/api/push/apns/remove', unsubscribeApns],
   ['POST', '/api/push/unsubscribe', unsubscribePush],
   ['POST', '/api/push/test', testPush],
   ['POST', '/api/test/skip-time', skipTime],
@@ -978,7 +981,7 @@ async function health({ env, now }) {
   // `google`: whether the Google sign-in buttons can show; `registration`:
   // whether new accounts can be made (not on the test version); `english`:
   // whether the page offers English beside Polish (only the test version).
-  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env) }), registration: registrationOpen(), english: englishOn() });
+  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env), push: apnsOn(env) }), registration: registrationOpen(), english: englishOn() });
 }
 
 // The English of the page's own texts (data/en/strings.json), in a request
