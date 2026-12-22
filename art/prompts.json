@@ -652,6 +652,8 @@
       "solomon-ring": "the ring of solomon: a heavy golden ring with a large flat round seal engraved with a glowing star sigil inside a circle, a faint blue magic glow, single inventory item icon",
       "alatyr": "the alatyr stone, the sacred white stone of slavic legends: a smooth glowing white stone carved with a radiant golden eight-pointed star cross, hanging on a leather cord, soft warm light, single inventory item icon",
       "gate-chest": {"prompt": "an old closed treasure chest seen straight from the front, dark weathered oak planks bound with two iron bands and an iron lock, a thin line of warm golden light under its lid, the chest alone, no ground, no shadow, no background", "tool": "flash"},
+      "gate-chest-closed": {"prompt": "pixel art, an old closed treasure chest seen straight from the front, wide and low, dark weathered oak planks bound with two broad vertical bands of blue-grey iron and iron corners, a rounded plank lid shut tight, one big iron lock plate with a cross-shaped keyhole in the middle of its front, no light, no coins, the whole chest in the picture, the chest alone, no ground, no shadow, no background", "width": 96, "height": 96},
+      "gate-nemesis-chest-closed": {"prompt": "pixel art, a great dark closed treasure chest seen straight from the front, wide, heavy and menacing, planks of charred black oak bound with three broad vertical bands of blackened iron with big nail heads, short iron spikes along the upper edge of its rounded lid, claw-shaped iron feet, a big black iron lock plate shaped as a horned beast's skull in the middle of its front, the lid shut tight, no light, no coins, the whole chest in the picture, the chest alone, no ground, no shadow, no background", "width": 128, "height": 128},
       "szczerbiec": { "prompt": "szczerbiec, the coronation sword of the polish kings: a long straight double-edged steel blade with a small notch near the tip, a short golden crossguard engraved with tiny letters, a grip wrapped in gold wire, a golden pommel set with dark blue and red gems, a soft golden glow, diagonal, single inventory item icon", "tool": "flash" },
       "perun-axe": { "prompt": "the axe of perun, the slavic god of thunder: a heavy double-headed battle axe of dark steel engraved with a glowing six-petalled thunder rose, crackling blue lightning along its edges, a long oak haft bound with golden bands, diagonal, single inventory item icon", "tool": "flash" },
       "koschei-dagger": { "prompt": "the dagger of koschei the deathless: a long thin dagger with a pale bone-white blade like a needle, a crossguard of black iron twisted like thorns, a black grip, a pommel shaped like a small skull with green glowing eyes, wisps of green mist, diagonal, single inventory item icon", "tool": "flash" },
@@ -963,7 +965,13 @@
         "ondraszek-boots": "src/client/art/items/pozvizd-boots.png",
         "switezianka-necklace": "src/client/art/items/dzidzilela-necklace.png",
         "halszka-ring": "src/client/art/items/snake-king-ring.png",
-        "water-of-life": "src/client/art/items/thunderstone.png"
+        "water-of-life": "src/client/art/items/thunderstone.png",
+        "gate-chest-closed": "src/client/art/guild/guild-treasury.png",
+        "gate-nemesis-chest-closed": "src/client/art/guild/guild-treasury.png"
+      },
+      "references": {
+        "gate-chest-closed": [{ "path": "art/references/gate/chest-3x.png", "usage": "the very chest to draw, in finer detail: the same shape, planks, two iron bands, lock plate and colours, but without the light under its lid" }],
+        "gate-nemesis-chest-closed": [{ "path": "art/references/gate/chest-3x.png", "usage": "the same view straight from the front and the same proportions, the chest itself bigger, darker and more menacing" }]
       }
     }
   },
