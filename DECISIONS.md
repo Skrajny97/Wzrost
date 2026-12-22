@@ -3920,7 +3920,7 @@ Autor (22.12.2026): „Brakuje animacji i wartości liczbowej paska HP w Bramie 
 2. Po zamknięciu walki cios widać na scenie jak u Bestii (`fxBossBlow`): błysk na bossie, liczba obrażeń przy nazwie, a pasek i liczba HP schodzą do nowej wartości. Kilka ataków naraz pokazuje się jako jeden cios po podsumowaniu.
 3. Tekst ataku i podsumowanie podają obrażenia i procent, a „Ataki” obrażenia każdej osoby, a pod nimi liczbę ataków i udział.
 
-## Skrzynie w Gildii: otwarcie (3208, 22.12.2026)
+## Skrzynie w Gildii: otwarcie (3208, 0.8.54, 22.12.2026)
 
 Autor (22.12.2026): „Otwarcie skrzyni w Bramie Wypraw też powinno być ładnie zanimowane”. Nagranie z Bramy (3208) przyjęte, a zaraz potem: „Te otwarcie skrzyni co w Bramie Wypraw to możesz też zrobić w innych miejscach w Gildii”.
 
