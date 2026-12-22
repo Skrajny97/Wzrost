@@ -114,6 +114,7 @@ ride = load_module('ride_sheets', 'ride-sheets.py')
 walk = load_module('walk_tones', 'walk-tones.py')
 flight = load_module('flight_frames', 'flight-frames.py')
 stroll = load_module('walk_rig', 'walk-rig.py')
+gait = load_module('gait_rig', 'gait-rig.py')
 
 
 def clean(frame, rules):
@@ -433,6 +434,10 @@ def main():
             )
         if trot.get('walk'):
             frames, seats, parts = stroll.frames(trot['walk'], Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA'))
+        if trot.get('rig'):
+            # The drawing it has had from the start, stepping by its plan in
+            # tools/gait-rig.py, in the size it has in the game.
+            frames, seats = gait.frames(trot['rig'], Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA'))
         frames = frames if seats else [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
         if trot.get('own'):
             start = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA')
@@ -505,9 +510,11 @@ def main():
     before, _ = json.JSONDecoder().raw_decode(text[start:])
     for key, value in mounts.items():
         for extra in ('scale', 'afoot', 'flies', 'reins'):
-            if extra in before.get(key, {}):
+            # A rig draws it in its size in the game.
+            if extra in before.get(key, {}) and not (extra == 'scale' and config['mounts'][key]['trot'].get('rig')):
                 value[extra] = before[key][extra]
-    mounts = {**{key: value for key, value in before.items() if key not in mounts}, **mounts} if only else mounts
+    # Each keeps its place among them.
+    mounts = {**{key: mounts.get(key, value) for key, value in before.items()}, **mounts} if only else mounts
     lines = [f'      {json.dumps(key)}: {{ {json.dumps(value, ensure_ascii=False)[1:-1]} }}' for key, value in mounts.items()]
     block = '{\n' + ',\n'.join(lines) + '\n    }' if lines else '{}'
     open(data_path, 'w', encoding='utf8').write(text[:start] + block + text[start + length:])

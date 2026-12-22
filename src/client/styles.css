@@ -13973,8 +13973,17 @@ button.farm-plot {
   bottom: 0;
   width: var(--ride-width);
   height: var(--mount-height);
-  background: var(--sheet) 0 0 / var(--sheet-width) var(--mount-height) no-repeat;
+  overflow: hidden;
   image-rendering: pixelated;
+}
+/* All the pictures of a mount's walk on one canvas, which the phone's
+   graphics step behind the mount's window (strip.js). */
+.scene-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  image-rendering: inherit;
 }
 .scene-ride-rider {
   position: absolute;

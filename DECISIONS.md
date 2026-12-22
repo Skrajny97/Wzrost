@@ -4203,6 +4203,19 @@ Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór na
 4. **Jeźdźcy.** Wszystkie 192 wyglądy w ośmiu odcieniach i 160 obrazków towarzyszy siedzą w tym samym miejscu siodła, bez nowych rysunków i bez osobnej warstwy wodzy. Nowy wygląd nie wymaga tu żadnej zmiany: wystarczy jego jeździec na zwykłym siodle.
 5. **Po angielsku:** Turoń i Fiend (Bies jest tak nazwany w słowniku od bestiariusza).
 
+## Nowe kroki starszych wierzchowców (3312, 22.12.2026)
+
+Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że teraz animowane są one jakoś o wiele płynniej i warto byłoby podrównać te starsze opcje pod tym względem”. Chód Konia (3312) przyjęty bez uwag. Tak samo dostają go Kuc, Rumak, Tygrys szablozębny, Żubr, Renifer, Jeleń i siwy koń towarzyszy.
+
+1. **Skąd była różnica.** Koń miał 8 obrazków na sekundę, więc każdy stał przez jedną ósmą sekundy. Między nimi ruszały się naprawdę tylko nogi i ogon, a głowa, szyja i grzywa były jednym sztywnym obrazkiem przesuwanym o piksel lub dwa.
+2. **Ten sam wierzchowiec, tylko lepiej się rusza.** Chód powstaje z rysunku, który wierzchowiec ma od początku (`tools/gait-rig.py`). Kolory, wielkość, siodło i miejsce jeźdźca zostają.
+   - **24 obrazki na sekundę**, każdy inny.
+   - **Kopyta nie ślizgają się:** na ziemi cofają się dokładnie z drogą (94 piksele na sekundę).
+   - **Cztery takty chodu:** kolano, pęcina i staw skokowy zginają się jak u prawdziwego konia, szyja kiwa, a grzywa, wodze, strzemię i ogon idą za ruchem.
+   - **Obrazki są od razu w wielkości gry**, więc przeglądarka niczego nie skaluje.
+3. **Konie obok siebie nie idą już w jednym takcie (brakujący szczegół).** Każdy w drużynie jest w innej chwili kroku, jak Smoki.
+4. **Rysuje sama grafika telefonu** (`src/client/strip.js`, `move` w `src/client/scene-clock.js`). Obrazki kroku leżą na jednym płótnie, które przesuwa się za okienkiem o jeden obrazek. Strona nic przy tym nie liczy, dlatego płynniejszy koń kosztuje ją mniej niż dotychczasowy.
+
 ## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
 
 Autor: „Zakładane są gildie typu III Rzesza ze skrótami nazw SS albo nazwy postaci typu "obsrane jaja" - spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”, a o przycisku dla siebie: „Chcę taki przycisk też jak mówisz w Panelu Autora”. Zmienia punkt 1 „Nowych nazw od Systemu”: nazwy nie zmienia już System o najbliższej pełnej godzinie, tylko najpierw gracz.
