@@ -2,7 +2,8 @@
 # the author's App Store Connect key. A push of these two files to the working
 # branch runs the task named below: "check" looks and changes nothing,
 # "identifier" also registers com.insightrpg.app and turns on what the app
-# needs; running it again changes nothing more. The repository and its logs
+# needs; running it again changes nothing more. "service" asks whether Apple
+# takes the third key and the team's number. The repository and its logs
 # are public: the script prints only its own words.
 name: App Store Connect
 
@@ -13,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: check tylko patrzy, identifier zapisuje identyfikator gry
+        description: check i service tylko patrzą, identifier zapisuje identyfikator gry
         type: choice
-        options: [check, identifier]
+        options: [check, identifier, service]
         default: check
 
 permissions:
@@ -49,4 +50,7 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
           APPLE_IAP_KEY_P8: ${{ secrets.APPLE_IAP_KEY_P8 }}
+          APPLE_SERVICE_KEY_ID: ${{ secrets.APPLE_SERVICE_KEY_ID }}
+          APPLE_SERVICE_KEY_P8: ${{ secrets.APPLE_SERVICE_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: node tools/app-store.mjs "$TASK"
