@@ -419,7 +419,7 @@ def main():
     data_path = os.path.join(ROOT, 'data', 'animations.json')
     out_dir = os.path.join(ROOT, 'src', 'client', 'art', 'scenes', 'mounts')
     os.makedirs(out_dir, exist_ok=True)
-    mounts = {}
+    mounts, reins = {}, {}
     for mount_id, mount in config['mounts'].items():
         trot = mount.get('trot')
         if not trot or (only and mount_id not in only):
@@ -437,7 +437,7 @@ def main():
         if trot.get('rig'):
             # The drawing it has had from the start, stepping by its plan in
             # tools/gait-rig.py, in the size it has in the game.
-            start = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA')
+            start = Image.open(os.path.join(ROOT, trot.get('from', mount['start']))).convert('RGBA')
             frames, seats, room, bits = gait.frames(trot['rig'], patch(start, trot['patch'], (0, 0)) if trot.get('patch') else start)
         frames = frames if seats else [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
         if trot.get('own'):
@@ -499,6 +499,8 @@ def main():
             'fps': trot['fps'],
             'seats': [list(seat) for seat in seats],
         }
+        if trot.get('rig') and bits:
+            reins[mount_id] = {'bits': bits, 'hands': trot['hands']}
         if trot.get('rig') and any(room):
             mounts[mount_id]['reach'] = list(room)
         if trot.get('flight'):
@@ -516,6 +518,9 @@ def main():
             # A rig draws it in its size in the game.
             if extra in before.get(key, {}) and not (extra == 'scale' and config['mounts'][key]['trot'].get('rig')):
                 value[extra] = before[key][extra]
+        if key in reins:
+            # The riders' own reins (tools/reindeer-reins.py --mount) meet these.
+            value['reins'] = {**value['reins'], **reins[key]}
     # Each keeps its place among them.
     mounts = {**{key: mounts.get(key, value) for key, value in before.items()}, **mounts} if only else mounts
     lines = [f'      {json.dumps(key)}: {{ {json.dumps(value, ensure_ascii=False)[1:-1]} }}' for key, value in mounts.items()]

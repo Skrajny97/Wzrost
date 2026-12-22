@@ -285,18 +285,28 @@ HORSE = {
 }
 
 
-def eased(leg, body, rows, line, high=13):
-    """The hind leg's outline under the buttock (picture rows `rows`): what
-    juts out behind over less than `high` rows, a tooth where the thigh of a
-    leg that reaches far back leaves the croup, is levelled with the outline
-    over and under it."""
+def eased(leg, body, top, hock, line, high=13):
+    """The hind leg's outline from the row `top` of the picture, under the
+    tail, down to the point of the hock (about the row `hock`). What juts out
+    behind over less than `high` rows, a tooth where the thigh of a leg that
+    reaches far back leaves the croup, is levelled with the outline over and
+    under it; over a thigh that swings forward the croup draws in by no more
+    than a pixel a row, so it leaves no step, and under the tail the thigh
+    comes out as gently; and all of it has its line."""
     leg = leg.copy()
-    first = np.array([np.nonzero((leg[y] != 0) | (body[y] != 0))[0][0] for y in range(*rows)])
-    window = lambda values, pick: np.array([pick(values[max(0, n - high // 2):n + high // 2 + 1]) for n in range(len(values))])
-    level = window(window(first, np.max), np.min)
-    for y, now, wanted in zip(range(*rows), first, level):
-        if wanted > now:
-            leg[y, :wanted] = 0
+    edge = lambda y: np.nonzero((leg[y] != 0) | (body[y] != 0))[0][0]
+    point = min(range(hock - 9, hock + 5), key=lambda y: (edge(y), y))
+    rows = range(top, point + 1)
+    first = np.array([edge(y) for y in rows])
+    window = lambda values, pick: pick(np.lib.stride_tricks.sliding_window_view(values, high), axis=1)
+    level = window(window(np.pad(first, high - 1, 'edge'), np.max), np.min)
+    level = np.array([max(level[m] - (m - n) for m in range(n, len(level))) for n in range(len(level))])
+    for n in range(1, len(level) - 20):
+        level[n] = max(level[n], level[n - 1] - 1)
+    for y, now, wanted in zip(rows, first, level):
+        leg[y, :wanted] = 0
+        value = int(leg[y, wanted] or body[y, wanted])
+        if wanted > now or max(value >> 24, value >> 16 & 255, value >> 8 & 255) > 60:
             leg[y, wanted] = line
     return leg
 
@@ -318,7 +328,10 @@ def gait(animal, frame, count):
         # The shoulder blade and the pelvis go a little way with the leg.
         slide = plan['slide'] * ahead
         top = (top[0] + slide, top[1] + float(height(top[0])))
-        out[name] = animal.hung(name, leg, *leg.stand(top, (middle[0] + ahead, middle[1] - up), foot, fold, (-slide, 0.0)))
+        turns, nodes = leg.stand(top, (middle[0] + ahead, middle[1] - up), foot, fold, (-slide, 0.0))
+        out[name] = animal.hung(name, leg, turns, nodes)
+        if name == 'hind':
+            hock = round(float(nodes[np.argmax(leg.bone == 2)][1]) * plan['scale'])
 
     base, poll = plan['neck']
     axis = np.subtract(poll, base)
@@ -378,7 +391,7 @@ def gait(animal, frame, count):
     saddle = lambda x, y: (np.zeros_like(x), np.full(x.shape, lower))
     trunk = animal.bent('body', body)
     if 'buttock' in plan:
-        out['hind'] = eased(out['hind'], trunk, [round(row * plan['scale']) for row in plan['buttock']], np.uint32(plan['line']))
+        out['hind'] = eased(out['hind'], trunk, round(plan['buttock'] * plan['scale']), hock, np.uint32(plan['line']))
     layers = [out['hind_far'], out['fore_far'], animal.hung('tail', tail, *tail.pose(sway, at)), trunk, out['hind'], out['fore'], *[animal.bent(name, field) for name, field in (('mane', mane), ('beard', beard)) if name in animal.parts], animal.bent('saddle', saddle), animal.stiff('stirrup', (0, lower, 5 * math.sin(2 * math.pi * (2 * t - 0.4)), plan['strap']))]
     # Where the reins of the riders meet its own (tools/reindeer-reins.py).
     bit = None
@@ -521,7 +534,7 @@ SABERTOOTH = {
         'hind_far': ([(68, 46), (74, 70), (60, 88), (62, 106), (73, 112.6)], (74, 45.4), (81, 110.8), 0.5),
         'fore_far': ([(136, 40), (134, 74), (137, 97), (139, 107), (151, 114)], (142, 39.4), (156, 111.6), 0.75),
     },
-    'buttock': (56, 80), 'slide': 0.12, 'carry': 0.62, 'sink': 0, 'roll': 30, 'curl': 46, 'reach': 8, 'lift': (6, 5), 'fold': 52,
+    'buttock': 56, 'slide': 0.12, 'carry': 0.62, 'sink': 0, 'roll': 30, 'curl': 46, 'reach': 5, 'lift': (6, 5), 'fold': 52,
     'heave': (0.8, 0.8, 0.9), 'blade': ((132, 32), (13, 14), 1.9),
     'back': (68, 134), 'neck': ((134, 46), (160, 28)), 'nod': 2.0, 'skull': (174, 38), 'loop': (158, 168, 50, 58),
     'seat': (93, 37), 'strap': (107, 48),
@@ -534,8 +547,8 @@ SABERTOOTH = {
 BISON = {
     'dots': True, 'scale': 0.95,
     'cut': {
-        'tail': [(33, 39), (29, 41), (25, 45), (22, 51), (21, 62), (21, 70), (20, 76), (20, 87), (25, 83), (26, 78), (26, 70), (25, 64), (24, 58), (25, 51), (28, 46), (33, 42)],
-        'hind': [(27, 52), (30, 45), (38, 38), (48, 37), (49, 45), (49, 66), (47, 73), (43, 79), (40, 83), (37, 88), (34, 92), (32, 98), (31, 104), (32, 108), (34, 111), (35, 113), (35, 115), (33, 117), (28, 117), (27, 113), (24, 110), (25, 106), (26, 100), (26, 93), (25, 90), (26, 86), (28, 82), (29, 78), (28, 68), (27, 60)],
+        'tail': [(34, 37), (30, 37), (26, 41), (23, 45), (21, 50), (20, 62), (20, 70), (20, 76), (20, 87), (25, 83), (26, 78), (26, 70), (25, 64), (24, 58), (25, 51), (28, 46), (30, 42), (34, 38)],
+        'hind': [(26, 50), (30, 45), (38, 38), (48, 37), (49, 45), (49, 66), (47, 73), (43, 79), (40, 83), (37, 88), (34, 92), (32, 98), (31, 104), (32, 108), (34, 111), (35, 113), (35, 115), (33, 117), (28, 117), (27, 113), (24, 110), (25, 106), (26, 100), (26, 93), (25, 90), (26, 86), (28, 82), (29, 78), (28, 72), (27, 66), (26, 62)],
         'fore': [(90, 72), (94, 66), (100, 66), (103, 72), (103, 80), (101, 88), (100, 94), (100, 98), (98, 101), (98, 106), (99, 110), (102, 112), (103, 115), (102, 118), (96, 118), (94, 114), (92, 112), (92, 108), (93, 102), (90, 99), (87, 95), (86, 91), (85, 86), (85, 81), (87, 78)],
         'old_hind': [(49, 74), (54, 78), (51, 85), (48, 90), (48, 99), (51, 107), (55, 111), (55, 114), (48, 114), (44, 108), (42, 100), (40, 92), (38, 88), (41, 84), (44, 79)],
         'old_fore': [(102, 88), (106, 81), (118, 81), (114, 86), (111, 92), (109, 98), (108, 104), (109, 109), (113, 112), (113, 115), (106, 115), (102, 110), (102, 106), (103, 100), (101, 97)],
@@ -545,9 +558,9 @@ BISON = {
     },
     'without': {'hind': ['tail', 'saddle'], 'old_hind': ['hind'], 'old_fore': ['fore'], 'fore': ['saddle', 'stirrup'], 'saddle': ['stirrup']},
     'behind': ['old_hind', 'old_fore', 'tail'],
-    'fill': {'tail': [(28, 44), (36, 40), (38, 50), (32, 52)]},
-    'skin': {'hind': [(30, 49), (36, 40), (52, 36), (52, 68), (47, 74), (36, 68), (31, 58)], 'fore': [(86, 60), (106, 60), (107, 82), (100, 85), (86, 79)]},
-    'flesh': [(31, 50), (37, 41), (52, 34), (86, 26), (92, 22), (118, 20), (124, 26), (126, 60), (126, 71), (116, 79), (104, 85), (86, 79), (66, 78), (52, 75), (46, 74), (34, 70)],
+    'fill': {'tail': [(28, 44), (34, 38), (38, 38), (38, 50), (32, 52)]},
+    'skin': {'hind': [(29, 47), (34, 38), (44, 32), (53, 31), (52, 68), (47, 74), (41, 70), (35, 62), (31, 54)], 'fore': [(86, 60), (106, 60), (107, 82), (100, 85), (86, 79)]},
+    'flesh': [(31, 54), (29, 47), (34, 38), (44, 33), (52, 32), (86, 26), (92, 22), (118, 20), (124, 26), (126, 60), (126, 71), (116, 79), (104, 85), (86, 79), (66, 78), (52, 75), (46, 74), (41, 70), (35, 62)],
     'copies': {'hind_far': 'hind', 'fore_far': 'fore'},
     'far': [(8, 2, 8), (24, 12, 18), (36, 20, 24), (48, 30, 30), (66, 42, 38)], 'dyed': True, 'bright': 130, 'dim': 0.8, 'hoof': {'hind': 110, 'fore': 110}, 'line': 0x0C040AFF,
     'legs': {
@@ -556,7 +569,7 @@ BISON = {
         'hind_far': ([(38, 46), (43, 66), (30, 88), (28.5, 108), (34.5, 117)], (43, 45.4), (44.5, 114.6), 0.5),
         'fore_far': ([(97, 36), (96, 74), (96, 99), (95, 111), (102.5, 118)], (105, 35.4), (111, 115.4), 0.75),
     },
-    'buttock': (52, 80), 'slide': 0.09, 'carry': 0.64, 'sink': 0, 'roll': 30, 'curl': 48, 'reach': 8, 'lift': (5, 4.5), 'fold': 50,
+    'buttock': 46, 'slide': 0.09, 'carry': 0.64, 'sink': 0, 'roll': 30, 'curl': 48, 'reach': 8, 'lift': (5, 4.5), 'fold': 50,
     'heave': (1.5, 1.1, 1.1),
     'back': (38, 97), 'neck': ((112, 48), (128, 44)), 'nod': 5.0, 'skull': (138, 50), 'rigid': [(120, 20, 171, 84)], 'loop': (110, 118, 54, 62),
     'seat': (64, 35), 'strap': (78.5, 42), 'beard': (68, 81, 1.8),
@@ -568,7 +581,7 @@ BISON = {
 REINDEER = {
     'dots': True, 'scale': 0.95,
     'cut': {
-        'tail': [(29, 56), (25, 59), (21, 65), (21, 68), (24, 67), (27, 63), (29, 60)],
+        'tail': [(31, 54), (27, 55), (23, 58), (20, 64), (20, 69), (24, 68), (27, 63), (30, 59)],
         'hind': [(25, 63), (28, 59), (34, 53), (44, 52), (47, 56), (46, 64), (48, 72), (49, 78), (48, 83), (44, 88), (40, 92), (36, 95), (33, 98), (31, 100), (29, 104), (28, 109), (27, 115), (29, 119), (32, 122), (33, 126), (24, 126), (22, 122), (20, 121), (20, 116), (22, 112), (22, 105), (23, 100), (23, 95), (26, 91), (28, 88), (28, 80), (26, 76), (25, 71)],
         'fore': [(86, 86), (89, 81), (93, 81), (96, 86), (95, 91), (93, 96), (93, 106), (91, 109), (91, 114), (93, 119), (96, 122), (98, 126), (98, 128), (89, 128), (87, 124), (84, 124), (84, 119), (86, 114), (86, 107), (85, 100), (84, 95), (84, 89)],
         'old_hind': [(50, 85), (55, 88), (51, 92), (46, 98), (45, 104), (48, 111), (50, 116), (54, 120), (54, 122), (47, 122), (43, 118), (41, 119), (41, 114), (41, 108), (39, 102), (37, 102), (36, 94), (39, 92), (45, 87)],
@@ -590,7 +603,7 @@ REINDEER = {
         'hind_far': ([(36, 56), (42, 80), (27, 97), (24.5, 115), (32, 126)], (41, 55.4), (43, 123.6), 0.5),
         'fore_far': ([(93, 56), (91, 84), (89, 104), (88, 118), (97.5, 128)], (99, 55.4), (104.5, 125.4), 0.75),
     },
-    'root': (6, 30), 'soft': 8, 'buttock': (58, 88), 'slide': 0.09, 'carry': 0.58, 'sink': 0, 'roll': 34, 'curl': 62, 'reach': 10, 'lift': (9, 7), 'fold': 74,
+    'root': (6, 30), 'soft': 8, 'buttock': 58, 'slide': 0.09, 'carry': 0.58, 'sink': 0, 'roll': 34, 'curl': 62, 'reach': 10, 'lift': (9, 7), 'fold': 74,
     'back': (36, 93), 'neck': ((104, 66), (120, 52)), 'nod': 3.6, 'skull': (132, 54), 'rigid': [(94, 0, 167, 45), (122, 44, 167, 72)], 'loop': (118, 126, 66, 74),
     'seat': (65, 48), 'strap': (76, 58), 'beard': (79, 92, 1.6), 'bit': (131, 60),
     'tail': [(28.5, 57.5), (24.5, 62), (22, 67)],
@@ -602,7 +615,7 @@ REINDEER = {
 STAG = {
     'dots': True, 'scale': 1.0, 'room': (6, 0),
     'cut': {
-        'tail': [(29, 84), (24, 86), (19, 89), (18, 94), (20, 95), (23, 94), (25, 92), (28, 89)],
+        'tail': [(30, 83), (24, 84), (18, 88), (17, 94), (20, 95), (23, 94), (25, 92), (28, 89)],
         'hind': [(20, 97), (23, 95), (26, 91), (31, 86), (42, 85), (42, 98), (43, 104), (42, 109), (39, 114), (35, 118), (31, 121), (27, 125), (24, 129), (22, 133), (21, 139), (20, 146), (20, 152), (22, 156), (24, 160), (24, 162), (19, 162), (17, 158), (15, 155), (15, 151), (16, 146), (17, 140), (17, 124), (18, 121), (22, 118), (24, 113), (25, 109), (24, 106), (22, 103), (21, 100)],
         'fore': [(78, 107), (81, 101), (86, 101), (89, 107), (87, 111), (85, 115), (84, 120), (84, 134), (83, 137), (83, 152), (85, 156), (88, 160), (88, 162), (82, 162), (80, 158), (78, 157), (78, 154), (79, 150), (79, 136), (78, 132), (77, 124), (76, 116), (76, 111)],
         'old_hind': [(44, 109), (50, 111), (47, 117), (42, 122), (39, 127), (39, 135), (41, 143), (44, 150), (48, 156), (48, 158), (41, 158), (38, 152), (37, 144), (34, 136), (32, 129), (30, 124), (34, 119), (38, 116)],
@@ -623,7 +636,7 @@ STAG = {
         'hind_far': ([(33, 90), (38, 110), (20.5, 125), (18, 152), (24, 162)], (38, 89.4), (36, 159.6), 0.5),
         'fore_far': ([(86, 84), (83, 108), (82, 132), (81, 153), (88, 162)], (92, 83.4), (95, 159.6), 0.75),
     },
-    'root': (6, 28), 'soft': 8, 'buttock': (94, 115), 'slide': 0.09, 'carry': 0.58, 'sink': 0, 'roll': 34, 'curl': 64, 'reach': 10, 'lift': (10, 8), 'fold': 78,
+    'root': (6, 28), 'soft': 8, 'buttock': 94, 'slide': 0.09, 'carry': 0.58, 'sink': 0, 'roll': 34, 'curl': 64, 'reach': 10, 'lift': (10, 8), 'fold': 78,
     'back': (33, 84), 'neck': ((90, 86), (102, 68)), 'nod': 3.0, 'skull': (108, 66), 'rigid': [(76, 0, 159, 62), (100, 58, 159, 74)], 'loop': (104, 110, 78, 86),
     'seat': (54, 87), 'strap': (66.5, 90), 'bit': (90, 88),
     'tail': [(28, 86.5), (23, 90), (20.5, 95)],

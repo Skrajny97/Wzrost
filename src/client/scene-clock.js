@@ -39,6 +39,8 @@ export const WALK_BEATS = 3;
 const EARLY = 3;
 // How often a scene hidden or standing still looks whether it may go on.
 const REST = 500;
+// How long the canvases of a scene scrolled off the screen are kept.
+const KEPT = 2000;
 
 /**
  * The picture `part` shows at `time` (ms of the scene), and in how many ms
@@ -104,6 +106,10 @@ export function sceneClock(stage, anchor, phase) {
   let lead;
   /** @type {Set<{ element: HTMLElement, steps: Keyframe[], period: number, lag: number, animation?: Animation }>} what the phone's graphics move, each `lag` ms ahead of the scene */
   const moved = new Set();
+  /** @type {Set<{ fill: () => void, empty: () => void }>} what holds a picture's memory only while it is seen (strip.js) */
+  const held = new Set();
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let leaving;
 
   // The scene's time now, as its CSS animations have it; before they have
   // started, as if they did at once.
@@ -114,13 +120,21 @@ export function sceneClock(stage, anchor, phase) {
     return performance.now() + ahead;
   }
 
-  // Those moved keep the scene's time while it is on the screen; else they
-  // stand in their first place, and nothing of them is left behind: unlike an
-  // animation of the styles, one of ours would go on after its element has
-  // left the page, sixty times a second on the page's thread.
+  // Those moved keep the scene's time while it is seen; else they stand in
+  // their first place, and nothing of them is left behind: unlike an animation
+  // of the styles, one of ours would go on after its element has left the
+  // page, sixty times a second on the page's thread. Their canvases are let go
+  // at once in a hidden page, whose timers a phone soon stops, and a moment
+  // after the scene has gone off the screen, as it may be scrolled back.
   function settle() {
-    const moving = running && motionOn();
+    const seen = running && !document.hidden;
+    const moving = seen && motionOn();
     now();
+    clearTimeout(leaving);
+    const empty = () => held.forEach((one) => one.empty());
+    if (seen) for (const one of held) one.fill();
+    else if (document.hidden || !stage.isConnected) empty();
+    else leaving = setTimeout(empty, KEPT);
     for (const one of moved) {
       if (!moving) {
         one.animation?.cancel();
@@ -168,9 +182,18 @@ export function sceneClock(stage, anchor, phase) {
   /** @type {Set<(running: boolean) => void>} */
   const watchers = new Set();
   function tell() {
-    if (watchers.size === 0) return;
     for (const watcher of watchers) watcher(running && !document.hidden);
-    if (!stage.isConnected) document.removeEventListener('visibilitychange', tell);
+  }
+  let listening = false;
+  function listen() {
+    if (listening) return;
+    listening = true;
+    document.addEventListener('visibilitychange', turned);
+  }
+  function turned() {
+    if (moved.size + held.size > 0) settle();
+    tell();
+    if (!stage.isConnected) document.removeEventListener('visibilitychange', turned);
   }
 
   if (typeof IntersectionObserver === 'function') {
@@ -199,11 +222,22 @@ export function sceneClock(stage, anchor, phase) {
       element.style.transform = places[0];
       if (places.every((place) => place === places[0])) return;
       moved.add({ element, steps: stepsOf(places), period: (places.length * 1000) / fps, lag });
+      listen();
+      if (running) settle();
+    },
+    /**
+     * What holds much memory (a strip's canvas), filled while the scene is seen
+     * and emptied when it is not.
+     * @param {{ fill: () => void, empty: () => void }} one
+     */
+    hold(one) {
+      held.add(one);
+      listen();
       if (running) settle();
     },
     /** @param {(running: boolean) => void} watcher */
     watch(watcher) {
-      if (watchers.size === 0) document.addEventListener('visibilitychange', tell);
+      listen();
       watchers.add(watcher);
       watcher(running && !document.hidden);
     },
