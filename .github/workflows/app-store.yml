@@ -3,8 +3,9 @@
 # branch runs the task named below: "check" looks and changes nothing,
 # "identifier" also registers com.insightrpg.app and turns on what the app
 # needs; running it again changes nothing more. "service" asks whether Apple
-# takes the third key and the team's number. The repository and its logs
-# are public: the script prints only its own words.
+# takes the third key and the team's number, and "refunds" whether it takes
+# the purchase key and its trial notice of a refund reaches the game. The
+# repository and its logs are public: the script prints only its own words.
 name: App Store Connect
 
 on:
@@ -14,9 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: check i service tylko patrzą, identifier zapisuje identyfikator gry
+        description: check, service i refunds tylko patrzą, identifier zapisuje identyfikator gry
         type: choice
-        options: [check, identifier, service]
+        options: [check, identifier, service, refunds]
         default: check
 
 permissions:

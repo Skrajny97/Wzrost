@@ -176,6 +176,10 @@ describe('Punkty Systemu in the iPhone app', () => {
 
   test('news of a purchase the game does not have asks Apple nothing', async () => {
     assert.equal((await news('123456')).status, 200);
+    // Apple's trial notice, of no purchase, is taken too (tools/app-store.mjs,
+    // "refunds").
+    const trial = { headers: {}, body: { signedPayload: part({ notificationType: 'TEST', data: { bundleId: BUNDLE, environment: 'Sandbox' } }) } };
+    assert.equal((await ask('POST', '/api/payments/notify/app-store', trial)).status, 200);
     assert.equal((await ask('POST', '/api/payments/notify/app-store', { headers: {}, body: { signedPayload: 'nonsense' } })).status, 200);
     assert.deepEqual(apple.asked, []);
   });

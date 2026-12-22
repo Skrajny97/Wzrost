@@ -20,6 +20,10 @@
 //                                         account's; changes nothing: a notice
 //                                         to a phone that does not exist and a
 //                                         link of a player's it never made
+//   node tools/app-store.mjs refunds      whether Apple takes the In-App
+//                                         Purchase key, and whether what it
+//                                         tells of refunds reaches the game: it
+//                                         sends a trial notice, of nothing
 //
 // The repository and its logs are public: this prints only its own words,
 // Apple's HTTP status and the error code of a refusal. Never an answer of
@@ -32,8 +36,9 @@ import { pathToFileURL } from 'node:url';
 
 const APPLE = 'https://api.appstoreconnect.apple.com';
 // The two houses of notices, for apps from the App Store and TestFlight and
-// for those from Xcode, and the house of Sign in with Apple.
-const SERVICES = { live: 'https://api.push.apple.com', trial: 'https://api.sandbox.push.apple.com', signIn: 'https://appleid.apple.com' };
+// for those from Xcode, the house of Sign in with Apple, and that of trial
+// purchases.
+const SERVICES = { live: 'https://api.push.apple.com', trial: 'https://api.sandbox.push.apple.com', signIn: 'https://appleid.apple.com', shop: 'https://api.storekit-sandbox.apple.com' };
 export const IDENTIFIER = 'com.insightrpg.app';
 const NAME = 'Insight';
 const PRIMARY = { key: 'APPLE_ID_AUTH_APP_CONSENT', option: 'PRIMARY_APP_CONSENT' };
@@ -228,11 +233,12 @@ async function whySo(secrets, apple, now, say) {
 
 // Does the task and says how it went; true when all is well.
 export async function run(task, env, { say, apple = APPLE, services = SERVICES, now = Date.now(), wait = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
-  if (!['check', 'identifier', 'service'].includes(task)) {
-    say('Nieznane zadanie: ma być check, identifier albo service.');
+  if (!['check', 'identifier', 'service', 'refunds'].includes(task)) {
+    say('Nieznane zadanie: ma być check, identifier, service albo refunds.');
     return false;
   }
   if (task === 'service') return service(env, { say, apple, services, now });
+  if (task === 'refunds') return refunds(env, { say, services, now, wait });
   const secrets = readSecrets(env, say);
   if (!secrets.keyId || !secrets.issuer || !secrets.key) {
     say('WYNIK: najpierw popraw sekrety. Apple o nic nie pytano.');
@@ -261,7 +267,7 @@ export async function run(task, env, { say, apple = APPLE, services = SERVICES, 
     shop = false;
     say(`APPLE_IAP_KEY_P8: jest tu plik pierwszego klucza, a ma być klucza do zakupów. ${AGAIN}`);
   }
-  if (shop) say('klucz do zakupów: osobny i czytelny. U Apple sprawdzi się go dopiero po założeniu aplikacji.');
+  if (shop) say('klucz do zakupów: osobny i czytelny. U Apple sprawdza go zadanie refunds.');
 
   let done;
   try {
@@ -472,6 +478,76 @@ async function service(env, { say, apple, services, now }) {
     if (!taken.signIn) say('W kluczu nie ma logowania Apple albo nie jest połączone z Insight. W kroku 18 trzeba zaznaczyć Sign in with Apple i wybrać Insight.');
   }
   say('WYNIK: klucz trzeba poprawić, zob. wyżej.');
+  return false;
+}
+
+// Apple's words on how its trial notice went, all it has.
+const WENT = new Set(['CIRCULAR_REDIRECT', 'INVALID_RESPONSE', 'NO_RESPONSE', 'OTHER', 'PREMATURE_CLOSE', 'SOCKET_ISSUE', 'TIMED_OUT', 'TLS_ISSUE', 'UNSUPPORTED_CHARSET']);
+
+// The In-App Purchase key as the game's server uses it (src/server/
+// app-store.js), and the address it is told of refunds at (put there by
+// app-store-testers.mjs). Apple is asked for a trial notice to it and, after
+// a moment, how the server took it. Trial purchases only: with these the
+// author tests, and the address for real ones is the same.
+async function refunds(env, { say, services, now, wait }) {
+  const { line, file } = reader(env, say);
+  const issuer = line('ASC_ISSUER_ID', ISSUER_ID, 'Issuer ID');
+  const keyId = line('APPLE_IAP_KEY_ID', KEY_ID, 'Key ID');
+  const key = file('APPLE_IAP_KEY_P8', true);
+  if (!issuer || !keyId || !key) {
+    say('WYNIK: najpierw popraw sekrety. Apple o nic nie pytano.');
+    return false;
+  }
+  const seconds = Math.floor(now / 1000);
+  const pass = signed(key, { kid: keyId, typ: 'JWT' }, { iss: issuer, iat: seconds, exp: seconds + TOKEN_SECONDS, aud: 'appstoreconnect-v1', bid: IDENTIFIER });
+  const ask = async (method, path) => {
+    try {
+      const response = await fetch(`${services.shop}/inApps/v1/notifications/test${path}`, { method, headers: { Authorization: `Bearer ${pass}`, Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(30000) });
+      return { status: response.status, answer: await response.json().catch(() => null) };
+    } catch {
+      return { status: 0, answer: null };
+    }
+  };
+  const later = (words) => {
+    say(words);
+    say('WYNIK: uruchom jeszcze raz później.');
+    return false;
+  };
+  const { status, answer } = await ask('POST', '');
+  // Apple's numbers of errors here have seven digits.
+  const code = /^4\d{6}$/.test(String(answer?.errorCode)) ? answer.errorCode : null;
+  if (status === 401) {
+    say('klucz do zakupów: Apple go nie przyjmuje (401)');
+    say(`WYNIK: APPLE_IAP_KEY_ID i APPLE_IAP_KEY_P8 nie pasują do siebie albo klucz jest cofnięty. ${AGAIN}`);
+    return false;
+  }
+  if (status === 404 && code === 4040007) {
+    say('klucz do zakupów: Apple go przyjmuje');
+    say('adres zwrotów: Apple go nie zna. Wpisuje go zadanie testers w testflight.yml; Apple zauważa zmianę do godziny.');
+    say('WYNIK: klucz do zakupów działa, adres zwrotów trzeba wpisać.');
+    return false;
+  }
+  const mark = answer?.testNotificationToken;
+  if (status !== 200 || typeof mark !== 'string') return later(status === 200 ? 'Apple odpowiedziało inaczej niż zwykle (200).' : status ? `Apple odmówiło: ${status}${code ? ` ${code}` : ''}.` : 'Apple nie odpowiada.');
+  say('klucz do zakupów: Apple go przyjmuje');
+  let went;
+  for (let tries = 0; !went && tries < 10; tries += 1) {
+    await wait(3000);
+    went = (await ask('GET', `/${encodeURIComponent(mark)}`)).answer?.sendAttempts?.[0]?.sendAttemptResult;
+  }
+  if (!went) return later('próbna wiadomość do gry: Apple nie mówi jeszcze, jak poszła');
+  if (went === 'SUCCESS') {
+    say('próbna wiadomość do gry: serwer gry ją odebrał');
+    say('WYNIK: klucz do zakupów i adres zwrotów działają.');
+    return true;
+  }
+  if (went === 'UNSUCCESSFUL_HTTP_RESPONSE_CODE') {
+    say('próbna wiadomość do gry: serwer gry jej nie przyjął. Tak ma być, dopóki zakupy w aplikacji są wyłączone (PAYMENTS_APP).');
+    say('WYNIK: klucz do zakupów działa. Adres zwrotów sprawdź jeszcze raz po włączeniu zakupów.');
+    return false;
+  }
+  say(`próbna wiadomość do gry: nie doszła (${WENT.has(went) ? went : 'inny powód'})`);
+  say('WYNIK: klucz do zakupów działa, a wiadomości o zwrotach nie dochodzą.');
   return false;
 }
 
