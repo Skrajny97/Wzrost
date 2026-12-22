@@ -1,0 +1,14 @@
+{
+  "id": "vyraj-ore",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a cut gemstone, pear-shaped drop cut with a pointed top and a round bottom, luminous pale ivory facets turning fresh spring green at the edges, one small golden leaf of warm light glowing in its middle, bright highlights and a white starburst, the gem alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/minerals/diamond.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023211878964530096
+  },
+  "images": 1
+}
