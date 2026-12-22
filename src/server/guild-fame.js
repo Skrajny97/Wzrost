@@ -127,6 +127,20 @@ export async function guildWeekFame(db, guildId, week) {
   return row?.points ?? 0;
 }
 
+// Where every guild stands in the Sława of this week, as the Ranking counts it
+// (guildRanking): its points and place, and the points of the week before, by the
+// guild's id: for a guild's card and the guilds one may apply to
+// (guild-applications.js).
+export async function weekStanding(db, now) {
+  const { current, previous } = weeksAround(now);
+  const fame = weekFame(current);
+  const { results } = await db
+    .prepare(`SELECT live.guild_id AS id, live.points AS fame, COALESCE(f.points, 0) AS before FROM (${fame.sql}) live LEFT JOIN guild_fame f ON f.guild_id = live.guild_id AND f.week = ? ORDER BY fame DESC, id`)
+    .bind(...fame.binds, previous.key)
+    .all();
+  return new Map(results.map(({ id, fame: points, before }, index) => [id, { fame: points, before, place: index + 1 }]));
+}
+
 // The best guild of a week as frozen, or no row.
 const bestStatement = (db, week) =>
   db.prepare('SELECT f.guild_id AS id, g.tag, f.points FROM guild_fame f JOIN guilds g ON g.id = f.guild_id WHERE f.week = ? ORDER BY f.points DESC, f.guild_id LIMIT 1').bind(week);

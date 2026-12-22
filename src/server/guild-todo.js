@@ -22,13 +22,15 @@
 // over the board (`fame`); where CONQUEST is on, a chest of Podbój to open
 // or an attack left today while the guild strikes a guardian whose
 // territory it may still take (conquest.js), on its part of the Namiot
-// Wojenny. The page asks for it about once a minute (src/client/chat-news.js) and after its
+// Wojenny; for the leader and the deputies an application to the guild waiting
+// (guild-applications.js), on the Członkowie. The page asks for it about once a minute (src/client/chat-news.js) and after its
 // actions in the guild. The cards of Talia Systemu left by the Próby
 // finished since the last look (903, trialCards in guild-trials.js) come
 // with it, for the page's toast. A threshold of the Próby reached since is
 // told then in the guild's chat (1195 A, guild-chronicle.js).
 
 import { conquestTodo } from './conquest.js';
+import { applicationsTodo } from './guild-applications.js';
 import { beastView } from './guild-beast.js';
 import { chestWaiting } from './guild-chest.js';
 import { trialsChronicle } from './guild-chronicle.js';
@@ -42,7 +44,7 @@ import { guildPlayer, trialCards, trialsView } from './guild-trials.js';
 import { json } from './http.js';
 
 // GET /api/guild/todo: {todo: {trials, beast, expedition, requests,
-// chest, guild, seat, fame?, conquest?}, help, asked, cards?}, or {todo: null}
+// chest, guild, seat, members, fame?, conquest?}, help, asked, cards?}, or {todo: null}
 // outside a guild; each key of `todo` the id of the tab whose dot it lights
 // (`fame` the board's Sława strip), `help` how many builds and works the
 // character may help now, `asked` when the newest request it may give to
@@ -52,7 +54,7 @@ export async function getGuildTodo(context) {
   if (!guild) return json({ todo: null });
   const cards = await trialCards(db, player, context.now);
   const board = guildBoardOn();
-  const [trials, beast, expedition, requests, chest, help, vote, fame, conquest] = await Promise.all([
+  const [trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied] = await Promise.all([
     trialsView(db, player, guild, context.now),
     beastView(db, player.row, context.now),
     expeditionView(db, player.row, guild, context.now),
@@ -65,6 +67,7 @@ export async function getGuildTodo(context) {
     shrineTodo(db, player.row, guild.id, context.now),
     board ? lastChest(db, player, guild, context.now) : null,
     conquestTodo(db, player.row, guild, context.now),
+    applicationsTodo(db, guild, context.now),
   ]);
   await trialsChronicle(db, guild.id, trials.bar, context.now);
   const ready = (bar) => Boolean(bar?.thresholds.some((threshold) => threshold.ready));
@@ -83,6 +86,8 @@ export async function getGuildTodo(context) {
       chest,
       guild: help > 0,
       seat: vote,
+      // An application to accept or refuse, for the leader and the deputies.
+      members: applied,
       ...(board && { fame: fame?.state === 'ready' }),
       ...(conquestOn() && { conquest }),
     },

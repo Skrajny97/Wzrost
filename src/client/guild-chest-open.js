@@ -28,18 +28,18 @@ export function chestSpot(button) {
 /**
  * @param {{
  *   line: string, held: { gold: number, timePoints?: number, systemPoints?: number, item?: { id: number } | null, materials: Record<string, any>[], goods?: Record<string, any>[] },
- *   character: Record<string, any>, empty?: string | null, weekly?: boolean, half?: boolean, from?: { left: number, top: number, width: number, height: number } | null,
+ *   character: Record<string, any>, empty?: string | null, chest?: import('./gate-chest-fx.js').ChestKind, half?: boolean, from?: { left: number, top: number, width: number, height: number } | null,
  *   words?: { opened: string, gold: string, notInBag: string },
  * }} chest `line`: which chest it was; `held`: what the server says it held;
  * `character`: as it is with it; `empty`: what to say when it held nothing;
- * `weekly`: the Nemezis's; `half`: half of one; `from`: where it stood on the
- * screen; `words`: the place's own
+ * `chest`: which one it is drawn as; `half`: half of one; `from`: where it
+ * stood on the screen; `words`: the place's own
  * @returns {Promise<void>} the opening over
  */
-export function openGuildChest({ line, held, character, empty = null, weekly = false, half = false, from = null, words = { opened: t('Skrzynia otwarta'), gold: t('{gold} złota'), notInBag: t('Tego nie ma już w plecaku.') } }) {
+export function openGuildChest({ line, held, character, empty = null, chest = 'day', half = false, from = null, words = { opened: t('Skrzynia otwarta'), gold: t('{gold} złota'), notInBag: t('Tego nie ma już w plecaku.') } }) {
   const item = held.item && character.bag.find((one) => one.id === held.item.id);
   const amount = (value) => filled(words.gold, { gold: formatNumber(value) });
-  const picture = gateChestPicture(weekly);
+  const picture = gateChestPicture(chest);
   const gold = held.gold > 0 ? h('span', { class: 'gate-gold-count', text: amount(held.gold) }) : null;
   const name = item && h('p', { class: 'gate-item', vars: { '--rarity': item.color }, text: item.name });
   const loot = chestLoot({ ...held, item }, words.notInBag);
@@ -55,12 +55,12 @@ export function openGuildChest({ line, held, character, empty = null, weekly = f
     nothing ? h('p', { text: empty }) : loot,
   );
   sheet.scrollTop = 0;
-  const scale = fitGateChest(sheet, picture, weekly);
+  const scale = fitGateChest(sheet, picture, chest);
   return fxGateChest({
     sheet,
     picture,
     scale,
-    weekly,
+    chest,
     half: half || nothing,
     from: from?.width > 0 ? from : null,
     dusk,

@@ -73,15 +73,27 @@
   "entries": {
     "away": {
       "question": "Does an exploration go on when I close the game?",
-      "answer": "Yes. An exploration, a rest, work in a profession and building in the Camp all go on, even with the phone switched off. The exploration's report waits until you come back to the game."
+      "answer": "Yes. An exploration, a rest, work in a profession and building in the Camp all go on, even with the phone switched off. In the Professions the next order in the queue begins too. The exploration's report waits until you come back to the game."
     },
     "time-points": {
       "question": "Where do Time Points come from and what are they for?",
       "answer": "One Time Point takes a minute off an exploration, a rest, work in a profession or building in the Camp. You use them with the “Skip” button.\nYou get Time Points:\n- one every 30 minutes, also while you are not playing,\n- one for each minute in the game, up to 60 a day,\n- for new character and class levels,\n- for the chests of the narrator's quests.\nThe Hermit in the Settlement sells you up to 30 a day for gold. To see how many you have, tap the gold in the top bar."
     },
+    "threat": {
+      "question": "What does the percentage by the threat mean?",
+      "answer": "It is the chance of defeat on an exploration where you run into the elite or the champion of the place. The one more dangerous to you counts.\nA low threat is under 5%, a moderate one up to 20%, a high one up to 50%, and a very high one even more.\nOn most explorations you meet neither, so you lose less often than the number says. When you choose “Avoid” in the Options, the percentage is for an exploration without elites and champions, and it is much lower.\nWhen you hold a wanted poster for the place, the wanted one counts too. “Avoid” does not avoid them."
+    },
+    "place-levels": {
+      "question": "Why does the same exploration not get easier as I level up?",
+      "answer": "As long as your level is within the levels of the place, the creatures grow with you. Once you are above them they stop growing, and the exploration gets much easier.\nThe levels of a place stand by its name, e.g. “lvl 21–25”."
+    },
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",
       "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level: at most half of what the next level needs, and from level 250 at most a quarter.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
+    },
+    "work-queue": {
+      "question": "How do I set up several works in the Professions one after another?",
+      "answer": "In the Professions tab, tap your character or an Avatar, then “Add an order”. When a work ends, the next one starts by itself, also while you are not playing.\n- Your character and each Avatar have a queue of their own. It holds 3 orders, counting the one under way and the finished ones still to be claimed. For System Points you can extend it to 5, and then to 8.\n- The waiting orders can take 24 hours together at most.\n- The ingredients are taken at once. Remove a waiting order from the queue and all of it goes back to your character.\n- When you stop your character's work, its queue pauses until you resume it. You can then go on an exploration.\n- What is done you claim all at once, with one mini-game."
     },
     "evolution": {
       "question": "At what level are the evolutions?",
@@ -105,7 +117,7 @@
     },
     "chest-at-hand": {
       "question": "Do I have to take materials out of the Account Chest to use them?",
-      "answer": "No. From level 20 a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and exchange resources at the Disassembly Table.\nThe character's own goods go first, and only then those from the chest. When you call a work off, the ingredients come back to the character that began it.\nSelling, trading with players, donations to the Guild and presents take only what the character carries. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
+      "answer": "No. From level 20 a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and exchange resources at the Disassembly Table.\nThe character's own goods go first, and only then those from the chest. When you call a work off or remove it from the queue, the ingredients come back to the character that began it.\nSelling, trading with players, donations to the Guild and presents take only what the character carries. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
     },
     "gem-levels": {
       "question": "From what level can I set an Emerald, a Sapphire, a Ruby and a Diamond?",
@@ -121,7 +133,7 @@
     },
     "guild": {
       "question": "How do I join a guild or found my own?",
-      "answer": "A guild's leader or a deputy invites new members. Write in the chat that you are looking for a guild, and you will find the invitation in the Community, in the Guild part.\nYou can found a guild of your own from character level 30, for 1000 gold."
+      "answer": "Look into the Community, in the Guild part: the guilds looking for members are there. Tap “Apply” and, if you like, add a few words. The leader or a deputy will answer. You can have 3 applications at a time, and each waits 7 days. You can also apply from a guild's card in the Ranking.\nA leader or a deputy can invite you too. You will find the invitation in the same place.\nYou can found your own guild from character level 30, for 1000 gold."
     },
     "party": {
       "question": "How do I play together with friends?",
@@ -133,7 +145,7 @@
     },
     "system-points": {
       "question": "Where do System Points come from and what can I spend them on?",
-      "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue."
+      "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue. In the Professions they extend your queue of orders."
     },
     "rate-changes": {
       "question": "Where can I say what I think of the changes in the game?",

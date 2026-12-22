@@ -1656,6 +1656,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                     report.private && t('prywatna'),
                     // Under a change of "Co nowego?" (screens/news.js).
                     report.comment && t('komentarz do zmiany'),
+                    // Written with an application to a guild (guild-apply.js).
+                    report.application && t('zgłoszenie do gildii'),
                     // Taken down by its writer since it was reported: it
                     // stays down, so there is nothing to keep (deleteChat).
                     report.deleted ? t('usunięta przez nadawcę') : report.hidden && t('ukryta do decyzji'),

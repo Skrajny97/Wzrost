@@ -17,7 +17,9 @@ import { say } from '../engine/text.js';
 import { content, contentIn } from './content.js';
 import { fromBase64Url } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
+import { applicationNotices } from './guild-applications.js';
 import { rallyNotices } from './guild-rally.js';
+import { waitingBehind } from './work-orders.js';
 import { accountLanguage } from './i18n.js';
 import { mentionNotices, privateNotices } from './mentions.js';
 import { requireSession } from './sessions.js';
@@ -149,8 +151,9 @@ export async function sendNotifications(env, now) {
 
   const due = await notificationsByUser(db, from, now);
   // The tags in the chat and the private messages made meanwhile
-  // (mentions.js), and the guilds' rallies started meanwhile (guild-rally.js).
-  for (const [userId, notices] of [...(await mentionNotices(db, from, now)), ...(await privateNotices(db, from, now)), ...(await rallyNotices(db, from, now))]) {
+  // (mentions.js), the guilds' rallies started meanwhile (guild-rally.js) and the
+  // applications to the guilds (guild-applications.js).
+  for (const [userId, notices] of [...(await mentionNotices(db, from, now)), ...(await privateNotices(db, from, now)), ...(await rallyNotices(db, from, now)), ...(await applicationNotices(db, from, now))]) {
     due.set(userId, [...(due.get(userId) ?? []), ...notices]);
   }
   const keys = await vapidKeys(db);
@@ -207,9 +210,11 @@ async function claimWindow(db, now) {
 async function notificationsByUser(db, from, to) {
   const subscribed = `role = 'player' AND user_id IN (${PHONES})`;
   const producing = content().buildings.filter((building) => building.effect.kind === 'production').map((building) => building.id);
+  // One notice for a whole queue of orders in the Profesje, as its last one
+  // ends (work-orders.js).
   const ending = (table) =>
     db
-      .prepare(`SELECT character_id, kind, region_id, ends_at FROM ${table} WHERE ends_at > ? AND ends_at <= ? AND character_id IN (SELECT id FROM characters WHERE ${subscribed})`)
+      .prepare(`SELECT a.character_id, a.kind, a.region_id, a.ends_at FROM ${table} a WHERE a.ends_at > ? AND a.ends_at <= ? AND a.character_id IN (SELECT id FROM characters WHERE ${subscribed}) AND NOT ${waitingBehind(table)}`)
       .bind(from, to);
   const [characters, activities, avatarActivities, avatar2Activities, buildings] = await db.batch([
     // With the Zbieracz Systemu (collector_at) no store stands full. The

@@ -2718,6 +2718,18 @@
     "0.8.56": {
       "title": "Version 0.8.56",
       "body": "- Marketplace: “Buy” now has “Auctions”, everything you can bid on in one list, the soonest to end first. Beside it, “All items” from every slot at once.\n- You can now choose the rarity and the Tier right above the list of items.\n- On a computer, rows of tabs and filters that a mouse could not scroll now stand in several lines.\n- The Beast Chest and the Conquest chests now open the same way as the chests of the Expedition Gate. We also fixed the second chest opened in a row: with only a few things inside, it opened without its animation."
+    },
+    "0.8.57": {
+      "title": "Version 0.8.57",
+      "body": "- In the Professions you can now set up several orders one after another. When the first one ends, the next one starts by itself, even while you sleep.\n- Your character and each Avatar have a queue of their own for 3 orders, counting the one under way. For System Points you can extend all the queues at once to 5 orders, and then to 8.\n- You can queue the setting of stones too, also in what you or your companions wear.\n- In the Professions tab you see at a glance who is working, how long it will take and what comes next.\n- “Collect all” claims every finished order at once, with one mini-game.\n- The Fame Chest of tier V now has a golden look of its own.",
+      "big": {"name": "A queue of orders in the Professions"}
+    },
+    "0.8.58": {
+      "title": "Version 0.8.58",
+      "body": "- You can now apply to a guild yourself. In the Community, in the Guild part, you will find guilds looking for members. Tap “Apply” and, if you like, add a few words.\n- You can have 3 applications at a time, and each waits 7 days for an answer. You can also open a guild's card from the Ranking and from a character's card.\n- Leaders and deputies: applications wait in the Council Hall, under Members. There you can also set the lowest level your guild takes, or turn applications off.\n- The threat before an exploration now tells your chance of defeat if you run into an elite or a champion. The number may be much higher than before, but explorations are just as hard as yesterday.\n- New steps of the threat: low up to 5%, moderate up to 20%, high up to 50%, and very high above that. Beside it you will see the chance of defeat with “Avoid elites and champions”.\n- Do you hold a wanted poster for the place? The threat counts the wanted one too. “Avoid” does not avoid them.\n- The Professions queue shows again how much of each ingredient you have, how much you will use and how many finished pieces you already have.\n- “Worth enchanting” at the Enchantress now marks the affix that really gives you the least. Before, it could advise changing your best one.\n- “Arrow of Fate” now also works on the wanted one from a poster.",
+      "big": {
+        "name": "Applying to a guild"
+      }
     }
   }
 }

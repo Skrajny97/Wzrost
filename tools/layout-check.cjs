@@ -118,6 +118,13 @@ const SCREENS = [
   // The Awatar's page, opened by its square (#375).
   '#/profesje/awatar',
   '#/profesje/jubilerstwo',
+  // A queue of orders in the Profesje (3197): one that stands, with orders of
+  // the longest names, and the steps of a new order.
+  '#/profesje/kolejka/postac',
+  '#/profesje/kolejka/postac/nowe',
+  '#/profesje/kolejka/postac/alchemia',
+  '#/profesje/kolejka/postac/oprawianie',
+  '#/profesje/kolejka/postac/rzemioslo',
   '#/oboz',
   '#/oboz/craft-table',
   '#/oboz/anvil',
@@ -233,6 +240,11 @@ const TRANSLATED = new Set([
   '#/profesje',
   '#/profesje/awatar',
   '#/profesje/jubilerstwo',
+  '#/profesje/kolejka/postac',
+  '#/profesje/kolejka/postac/nowe',
+  '#/profesje/kolejka/postac/alchemia',
+  '#/profesje/kolejka/postac/oprawianie',
+  '#/profesje/kolejka/postac/rzemioslo',
   '#/oboz',
   '#/oboz/craft-table',
   '#/oboz/anvil',
@@ -575,6 +587,13 @@ const SHEETS = {
     { name: 'O nim', anew: true, tap: '[data-square="about"]', ready: '.sheet-title', words: true },
   ],
   // "Parametry dodatkowe" (with the side stats, 1218).
+  // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose
+  // "Gildie" TABS opens last; whom the guild takes, and the words to report.
+  '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-crest--big', words: true }],
+  '#/gildia/members': [
+    { name: 'Kto może się zgłosić', tap: '[data-apply="settings"]', ready: '.apply-settings', words: true },
+    { name: 'Zgłoś słowa', anew: true, tap: '.apply-report', ready: '.button--danger', words: true },
+  ],
   '#/postac/statystyki': [
     { name: 'Parametry dodatkowe', tap: '.combat-extra', ready: `h2.sheet-title:text-is("${said('Parametry dodatkowe')}")`, words: true },
     // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026).
@@ -1097,6 +1116,16 @@ async function main() {
     ],
   });
   sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${longest}', 1 FROM characters WHERE name = '${name}'`);
+  // Two orders waiting in the character's queue, which stands (3197): a gem
+  // for an item of the longest name, and many hours of brewing.
+  for (const [kind, place, minutes, options] of [
+    ['jewels', 'system-lapidary', 240, { set: true, gem: 'diamond', item: 0, itemName: 'Gadożerczy Naszyjnik Najdłuższych Imion Świata Ponad Światami' }],
+    ['potions', 'system-workshop', 600, { recipe: 'greater-healing', count: 120, herbs: {}, ingredients: {} }],
+  ]) {
+    sql(
+      `INSERT INTO work_orders (character_id, worker, kind, region_id, minutes, span, seed, options, added_at) SELECT id, 0, '${kind}', '${place}', ${minutes}, ${minutes * 60000}, 'queue-${kind}', '${JSON.stringify(options)}', 1 FROM characters WHERE name = '${name}'`,
+    );
+  }
   const gems = { quartz: 123456, agate: 234567, amethyst: 345678, emerald: 456789, sapphire: 567890, ruby: 678901, diamond: 987654 };
   sql(`UPDATE characters SET minerals = '${JSON.stringify(gems)}', professions = json_set(COALESCE(professions, '{}'), '$.jewelcrafting', json('{"level":200,"xp":0}')) WHERE name = '${name}'`);
   // The bag's six tabs with big numbers (24.11.2026): the herbs in their
@@ -1246,6 +1275,12 @@ async function main() {
     if ((await api('POST', '/api/character', { name: otherName, classId: index === 0 ? 'cleric' : 'shadow', appearance: 'male' })) >= 400) throw new Error('Nie powstała postać do wyboru.');
   }
   sql(`UPDATE characters SET level = 146, class_level = 99 WHERE name = '${otherNames[0]}'`);
+  // The first of them has applied to the character's guild with the longest
+  // words there may be (guild-applications.js): the Sala Narad's list.
+  const guildOf = `(SELECT guild_id FROM guild_members WHERE character_id = (SELECT id FROM characters WHERE name = '${name}'))`;
+  const applied = 'Nieprzewidywalnie najgorliwszy obrońca Oblężenia, gram codziennie wieczorem i chętnie pomogę na Bestii oraz w Podboju.';
+  sql(`INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'apply:' || ${guildOf}, user_id, id, name, level, class_id, '${applied}', ${Date.now()} FROM characters WHERE name = '${otherNames[0]}'`);
+  sql(`INSERT INTO guild_applications (guild_id, character_id, message_id, created_at) SELECT ${guildOf}, id, (SELECT MAX(id) FROM chat_messages), ${Date.now()} FROM characters WHERE name = '${otherNames[0]}'`);
   await first.close();
   const names = [name, ...otherNames, marked, ...mates, login, other, `Bractwo Żelaznych ${stamp}`, ...(hired?.name ? [hired.name] : [])];
 

@@ -11,6 +11,7 @@ import { duelRemoval } from './card-duel.js';
 import { characterView, detachedRows, loadPlayer, requirePlayer } from './characters.js';
 import { accountDiscord } from './discord.js';
 import { marketRemoval } from './market.js';
+import { applicationsOf } from './guild-applications.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
 import { endAppleLink } from './apple.js';
@@ -294,7 +295,7 @@ async function removeAccount(db, session, now) {
     db.prepare(`DELETE FROM trades WHERE from_id IN (${characters}) OR to_id IN (${characters})`).bind(id, id),
     db.prepare(`DELETE FROM friends WHERE character_id IN (${characters}) OR friend_id IN (${characters})`).bind(id, id),
     db.prepare(`DELETE FROM gifts WHERE sender_id IN (${characters}) OR receiver_id IN (${characters})`).bind(id, id),
-    ...['reports', 'activities', 'avatar_activities', 'avatar2_activities', 'items', 'storage_items', 'core_artifacts', 'buildings', 'bag_space', 'queue_space', 'lottery_tickets', 'newyear_fireworks'].map((table) =>
+    ...['reports', 'activities', 'avatar_activities', 'avatar2_activities', 'work_orders', 'work_places', 'items', 'storage_items', 'core_artifacts', 'buildings', 'bag_space', 'queue_space', 'lottery_tickets', 'newyear_fireworks'].map((table) =>
       db.prepare(`DELETE FROM ${table} WHERE character_id IN (${characters})`).bind(id),
     ),
     // Its characters' live card matches, ended as lost (card-duel.js).
@@ -304,6 +305,7 @@ async function removeAccount(db, session, now) {
     ...marketRemoval(db, characters, [id]),
     ...partyRemoval(db, characters, [id]),
     ...guildRemoval(db, characters, [id], now),
+    applicationsOf(db, characters, [id]),
     // Its purchases of Punkty Systemu stay for the bookkeeping, detached
     // (the ids made negative), as its ids may be given again (payments.js).
     db

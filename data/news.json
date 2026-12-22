@@ -3439,6 +3439,21 @@
       "id": "0.8.56",
       "title": "Wersja 0.8.56",
       "body": "- Targowisko: w „Kupuję” są „Licytacje”, czyli wszystko, co można licytować, w jednej liście, od tych, które zaraz się kończą. Obok „Wszystkie przedmioty” ze wszystkich miejsc naraz.\n- Rzadkość i Tier wybierzesz teraz od razu nad listą przedmiotów.\n- Na komputerze rzędy zakładek i filtrów, których nie dało się przewinąć myszą, stoją w kilku wierszach.\n- Skrzynia Bestii i Skrzynie Podboju otwierają się teraz tak samo jak skrzynie w Bramie Wypraw. Poprawiliśmy też drugą skrzynię otwieraną pod rząd: gdy było w niej mało rzeczy, otwierała się bez animacji."
+    },
+    {
+      "id": "0.8.57",
+      "title": "Wersja 0.8.57",
+      "body": "- W Profesjach ustawisz teraz kilka zleceń jedno za drugim. Gdy pierwsze się skończy, następne ruszy samo, także gdy śpisz.\n- Postać i każdy Awatar mają osobną kolejkę na 3 zlecenia, razem z tym, które trwa. Za Punkty Systemu powiększysz wszystkie kolejki naraz do 5 zleceń, a potem do 8.\n- Do kolejki dodasz też oprawianie kamieni, także w tym, co nosisz Ty albo Twoi towarzysze.\n- W zakładce Profesje od razu widzisz, kto pracuje, ile to jeszcze potrwa i co będzie robić potem.\n- „Odbierz wszystko” zbiera wszystkie gotowe zlecenia naraz, z jedną minigrą.\n- Skrzynia Sławy z V progu ma teraz własny, złoty wygląd.",
+      "big": {"name": "Kolejka zleceń w Profesjach", "art": "art/squares/professions-alchemy"}
+    },
+    {
+      "id": "0.8.58",
+      "title": "Wersja 0.8.58",
+      "body": "- Możesz teraz sam zgłosić się do gildii. W Społeczności, w części Gildia, znajdziesz gildie, które szukają ludzi. Stuknij „Zgłoś się” i, jeśli chcesz, dopisz kilka słów od siebie.\n- Naraz możesz mieć 3 zgłoszenia, a każde czeka na odpowiedź 7 dni. Kartę gildii otworzysz też z Rankingu i z karty postaci.\n- Liderzy i zastępcy: zgłoszenia czekają w Sali Narad, w Członkach. Tam też ustawisz, od którego poziomu gildia przyjmuje, albo wyłączysz zgłoszenia.\n- Zagrożenie przed wyprawą mówi teraz, jaka jest szansa porażki, gdy trafisz na elitę albo czempiona. Liczba może być dużo wyższa niż dotąd, ale wyprawy są tak samo trudne jak wczoraj.\n- Nowe progi zagrożenia: niskie do 5%, umiarkowane do 20%, wysokie do 50%, a powyżej bardzo wysokie. Obok zobaczysz szansę porażki z „Unikaj elit i czempionów”.\n- Masz list gończy na to miejsce? Zagrożenie liczy też poszukiwanego. „Unikaj” go nie omija.\n- W kolejce Profesji znowu widzisz, ile masz każdego składnika, ile zużyjesz i ile gotowych sztuk już masz.\n- „Warto zakląć” u Zaklinaczki wskazuje teraz afiks, który naprawdę daje Ci najmniej. Wcześniej potrafiło doradzić zmianę najlepszego.\n- „Strzała przeznaczenia” działa teraz także na poszukiwanego z listu gończego.",
+      "big": {
+        "name": "Zgłoszenia do gildii",
+        "art": "art/squares/community-guilds"
+      }
     }
   ]
 }

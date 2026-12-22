@@ -67,6 +67,8 @@ import { takePaymentReturn } from './screens/shop-points.js';
 import { settleApplePurchases } from './apple-billing.js';
 import { settlePlayPurchases } from './play-billing.js';
 import { mountProfessions } from './screens/professions.js';
+import { mountWorkQueue } from './screens/work-queue.js';
+import { watchWorkQueues } from './work-queue.js';
 import { mountReport } from './screens/report.js';
 import { mountSkills } from './screens/skills.js';
 import { mountStats } from './screens/stats.js';
@@ -130,6 +132,17 @@ const ROUTES = [
   // The Rdzeń (screens/core.js), its locked words until it opens; from the
   // Labirynt's "Odbierz Artefakty" (940), at its Skrytka.
   { pattern: /^#\/postac\/rdzen(?:\/(?<part>skrytka))?$/, nav: 'character', tab: 'core', mount: mountCore },
+  // A worker's queue of orders in the Profesje (screens/work-queue.js,
+  // 3197): the queue, the steps of a new order one by one, and the sum of
+  // what was collected at once.
+  {
+    pattern: /^#\/profesje\/kolejka\/(?<worker>postac|awatar2?|odebrane)(?:\/(?<step>[a-z]+)(?:\/(?<picks>[a-z0-9/-]+))?)?$/,
+    nav: 'main',
+    tab: 'profesje',
+    part: () => null,
+    music: 'professions',
+    mount: mountWorkQueue,
+  },
   // Profesje, or one profession's screen (Zielarstwo); the Warsztat's or
   // the Szlifiernia's with a pattern to choose, from the Encyklopedia.
   {
@@ -551,6 +564,8 @@ function openGame() {
     watchConstruction(now);
     watchCrafting(now);
     watchStores(now);
+    // A queue of orders whose work ended goes on (work-queue.js).
+    watchWorkQueues(now);
     watchQuests(now);
     // A new entry of "Co nowego?" lights the scroll's dot (news.js).
     watchNews(now);

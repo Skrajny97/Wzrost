@@ -15,6 +15,18 @@
     "max": 4
   },
   "invites": 10,
+  "applications": {
+    "$comment": "Zgłoszenia do gildii (src/server/guild-applications.js, src/client/guild-apply.js; DECISIONS.md, „Zgłoszenia do gildii”; makiety 3243, 3244 A). atOnce: ile zgłoszeń postaci czeka naraz; days: ile dni czeka każde; againDays: po ilu dniach od odmowy można zgłosić się do tej samej gildii; wordLength: ile znaków ma najwyżej słowo od gracza; waitingMost: ile zgłoszeń czeka najwyżej w jednej gildii; quietDays: gildia, której lider i zastępcy nie grali od tylu dni, znika z listy; pushEveryMinutes: jak często najwyżej lider i zastępcy dostają powiadomienie na telefon; page: ile gildii na jednej stronie listy; levelMost: najwyższy poziom postaci, od którego gildia może przyjmować.",
+    "atOnce": 3,
+    "days": 7,
+    "againDays": 7,
+    "wordLength": 120,
+    "waitingMost": 20,
+    "quietDays": 7,
+    "pushEveryMinutes": 60,
+    "page": 8,
+    "levelMost": 999
+  },
   "tabs": [
     { "id": "guild", "name": "Gildia" },
     { "id": "seat", "name": "Siedziba" },

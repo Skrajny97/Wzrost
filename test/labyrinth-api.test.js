@@ -632,7 +632,7 @@ describe('the Rdzeń through the API', () => {
     const plain = (await call('GET', '/api/core', { cookie })).data.core.absorbed[0].traits[0].text;
     const started = await call('POST', '/api/professions/jewel', { cookie, body: { set: true, itemId: 'core', gem: 'quartz' } });
     assert.equal(started.status, 201, JSON.stringify(started.data).slice(0, 300));
-    assert.deepEqual(started.data.character.activity.set, { gem: 'Kwarc', item: 'Rdzeń' });
+    assert.deepEqual(started.data.character.activity.set, { gem: 'Kwarc', item: 'Rdzeń', gemId: 'quartz', core: true });
     await (await db()).prepare('UPDATE activities SET started_at = started_at - ?, ends_at = ends_at - ?').bind(3600000, 3600000).run();
     const claimed = (await call('POST', '/api/hunts/claim', { cookie })).data;
     // A line of its own for the Rdzeń (the code review, 13.11.2026: "…

@@ -347,6 +347,26 @@ test('the Skrzynia Konta is told on its first look', async () => {
   assert.equal(lights().length, 0);
 });
 
+// The queue of orders (3144 A, 22.12.2026): on the Profesje tab, once the
+// character has worked in a profession, and never before its first work.
+test('orders one after another are told on the Profesje tab, to a character that has worked', async () => {
+  place(mark('professions-queue'));
+  const read = pastAll.filter((id) => id !== 'professions-queue');
+  const professions = (level, xp) => ({ list: [{ id: 'mining', level: 1, xp: 0 }, { id: 'herbalism', level, xp }], queue: { places: 3, workers: [] } });
+  state.character = character({ read, professions: professions(1, 0) });
+  narrator.narrate('#/profesje');
+  assert.equal(lights().length, 0);
+  state.character = character({ read, professions: professions(1, 5) });
+  narrator.narrate('#/profesje/zielarstwo');
+  assert.equal(lights().length, 0);
+  narrator.narrate('#/profesje');
+  assert.match(told(), new RegExp(words('professions-queue')));
+  await next();
+  assert.deepEqual(sent.map((one) => one.body), [{ card: 'professions-queue' }]);
+  narrator.narrate('#/profesje');
+  assert.equal(lights().length, 0);
+});
+
 // The report is seen first: its line comes a moment after it opens (2.5 s),
 // on a slow machine a little later still: up to 5 s more.
 async function seen() {

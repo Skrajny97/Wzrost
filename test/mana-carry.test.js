@@ -158,7 +158,9 @@ describe('mana between the fights of an exploration (1220 B)', () => {
     // the gear they come with from the Karczma: since 1287 B (1.12.2026)
     // those with the player's hand-me-downs in all nine slots keep even a
     // Trudna wyprawa of this level from ending in a faint, so the mana
-    // potions would change nothing to measure.
+    // potions would change nothing to measure. With the elites avoided:
+    // else the threat is that of an exploration that meets one for sure
+    // (22.12.2026), not of any.
     const hard = true;
     let estimate = 0;
     let real = 0;
@@ -181,13 +183,13 @@ describe('mana between the fights of an exploration (1220 B)', () => {
       const maxHp = playerCombatant({ character: one.character, equipped: one.equipped, name: 'Próba', area }, local).maxHp;
       const chance = (taken) => {
         const samples = threatSamples({ character: one.character, equipped: one.equipped, areaId: area.id, companions, healing: healing(taken), hard }, local);
-        return faintChances({ character: one.character, equipped: one.equipped, hp: maxHp, areaId: area.id, healing: healing(taken), hard }, local, samples)[240];
+        return faintChances({ character: one.character, equipped: one.equipped, areaId: area.id, avoidRare: true }, local, samples)[240];
       };
       estimate += chance(potions);
       without += chance(kit.potions);
       let faints = 0;
       for (let i = 0; i < 120; i++) {
-        const hunt = simulateHunt({ character: one.character, equipped: one.equipped, hp: maxHp, name: 'Próba', areaId: area.id, minutes: 240, seed: `mana-threat:${classId}:${build}:${i}`, companions, potions, healBelow: kit.healBelow, hard }, local);
+        const hunt = simulateHunt({ character: one.character, equipped: one.equipped, hp: maxHp, name: 'Próba', areaId: area.id, minutes: 240, seed: `mana-threat:${classId}:${build}:${i}`, companions, potions, healBelow: kit.healBelow, hard, avoidRare: true }, local);
         if (hunt.result === 'fainted') faints += 1;
       }
       real += faints / 120;

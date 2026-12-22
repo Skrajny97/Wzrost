@@ -31,7 +31,7 @@ describe('the threat with the party (engine)', () => {
     { character: newCharacter('mage', { level, classLevel: level, points: { intelligence: 60, vitality: 40 } }), equipped: gear('mage', level), name: 'Druh' },
     { character: newCharacter('archer', { level, classLevel: level, points: { agility: 60, vitality: 40 } }), equipped: gear('archer', level), name: 'Trzeci' },
   ];
-  const chances = (samples) => faintChances({ character, equipped, hp: samples.maxHp, areaId }, content, samples);
+  const chances = (samples) => faintChances({ character, equipped, areaId }, content, samples);
   const alone = threatSamples({ character, equipped, areaId }, content);
   const party = threatSamples({ character, equipped, areaId, partners }, content);
 
@@ -54,7 +54,7 @@ describe('the threat with the party (engine)', () => {
     // with the others tired), so nothing there would tell the two apart. On
     // a Trudna wyprawa 10% against 30%.
     const hard = true;
-    const harder = (samples) => faintChances({ character, equipped, hp: samples.maxHp, areaId, hard }, content, samples);
+    const harder = (samples) => faintChances({ character, equipped, areaId, hard }, content, samples);
     const weak = threatSamples({ character, equipped, areaId, partners: partners.map((one) => ({ ...one, hpShare: 0.1 })), hard }, content);
     const tired = harder(weak);
     const fresh = harder(threatSamples({ character, equipped, areaId, partners, hard }, content));
@@ -102,7 +102,11 @@ describe("a member's threat of a place with the party (API)", () => {
       assert.equal(alone.party, undefined);
       assert.equal(together.party, true);
       for (const [minutes, level] of Object.entries(alone.threat)) assert.ok(rank(together.threat[minutes]) <= rank(level), `${login} ${minutes} min: ${together.threat[minutes]} / ${level}`);
-      assert.ok(Object.keys(alone.threat).some((minutes) => rank(together.threat[minutes]) < rank(alone.threat[minutes])), JSON.stringify([alone.threat, together.threat]));
+      // By the chance itself, not its level: against the place's elite or
+      // champion, met for sure (22.12.2026), three without gear fall as one
+      // does; with them avoided the party goes on where one alone does not.
+      for (const [minutes, chance] of Object.entries(alone.faint)) assert.ok(together.faint[minutes] <= chance, `${login} ${minutes} min: ${together.faint[minutes]} / ${chance}`);
+      assert.ok(Object.keys(alone.faint).some((minutes) => together.faintAvoiding[minutes] < alone.faintAvoiding[minutes]), JSON.stringify([alone, together]).slice(0, 3000));
     }
   });
 

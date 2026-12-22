@@ -8,15 +8,19 @@
 // 17.11.2026, of a Nekromanta told to reforge Intelekt: „nie zmieniłeś u
 // zaklinaczki warto zakląć, to sie pokazuje nekromancie, a nie powinno i tym
 // wielu innym klasom które miały rework statystyk”, „Zręczność liczy jako
-// Intelekt przecież” and „przejrzyj wszystko”.
+// Intelekt przecież” and „przejrzyj wszystko”. Since 22.12.2026 what a point
+// of each stat really gives the wearer (powerPerPoint) counts beside the
+// spread: a gracz's Kleryk was told to reforge the Zręczność that gave it the
+// most Moc of all.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { autoPointsOf, gearKey, statAsOf, statWeightsOf, summonsFromMana } from '../src/engine/index.js';
+import { autoPointsOf, gearKey, gearPower, powerPerPoint, statAsOf, statWeightsOf, summonsFromMana } from '../src/engine/index.js';
 import { content } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
 import { affixHints } from '../src/server/settlement.js';
+import { playerOf } from '../tools/difficulty-sim.mjs';
 
 // Every form, the third, fourth and fifth ones too, as in the live game.
 readFeatures({ EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: 'on', FIFTH_EVOLUTION: 'on' });
@@ -97,4 +101,53 @@ test('a form whose summons take their HP from its mana counts Mądrość as impo
   for (const { id, key } of summoners) assert.deepEqual(marks(affixHints(ring, key, id)), ['★', '★', 'worth'], id);
   // A Mag of another line still reforges its Mądrość first.
   assert.deepEqual(marks(affixHints(ring, gearKey('mage', 'archmage', content()), 'archmage')), ['★', 'worth', '']);
+});
+
+// What a point of each stat gives a typical character of a class at a level,
+// in what it wears, and the keys of its hints.
+function wearer(classId, level) {
+  const { character, equipped } = playerOf('realistic', classId, level, content(), 0);
+  const count = (gear) => gearPower(character, gear, content());
+  return { character, equipped, count, form: character.evolution ?? null, key: gearKey(classId, character.evolution, content()), gains: powerPerPoint(count, equipped, content()) };
+}
+
+test('a Kleryk is not told to reforge the Zręczność that gives it more Moc than anything else', () => {
+  const robe = [
+    { stat: 'dexterity', value: 200 },
+    { stat: 'intellect', value: 200 },
+    { stat: 'perception', value: 200 },
+    { stat: 'vitality', value: 200 },
+  ];
+  for (const level of [200, 300]) {
+    const { key, form, gains } = wearer('cleric', level);
+    assert.ok(gains.dexterity > gains.intellect && gains.dexterity > gains.perception, `level ${level}`);
+    assert.deepEqual(marks(affixHints(robe, key, form)), ['worth', '★', '', '★'], 'by the spread of points alone, as it was');
+    assert.deepEqual(marks(affixHints(robe, key, form, gains)), ['★', '★', 'worth', '★'], `level ${level}`);
+  }
+});
+
+test('no class is told to reforge a stat that gives at least half of what the best one gives, nor one it needs', () => {
+  for (const classId of ['warrior', 'archer', 'mage', 'cleric', 'shadow']) {
+    for (const level of [30, 100, 200, 300]) {
+      const { key, form, gains } = wearer(classId, level);
+      const weights = statWeightsOf(key, content(), form);
+      const all = content().statIds.map((stat) => ({ stat, value: 50 }));
+      const hints = affixHints(all, key, form, gains);
+      const [top, need] = [Math.max(...Object.values(gains)), Math.max(...Object.values(weights))];
+      const worth = all.filter((_, index) => hints[index].worth).map(({ stat }) => stat);
+      assert.equal(worth.length, 1, `${classId} ${level}`);
+      assert.ok(gains[worth[0]] * 2 < top && (weights[worth[0]] ?? 0) * 2 < need, `${classId} ${level}: ${worth[0]}`);
+      // Of those not important, none gives less.
+      for (const [index, { stat }] of all.entries()) if (!hints[index].important) assert.ok(gains[stat] >= gains[worth[0]], `${classId} ${level}: ${stat}`);
+    }
+  }
+});
+
+test('the gain of a point is what the Moc changes by, and nothing worn tells nothing', () => {
+  const { equipped, count, gains } = wearer('mage', 100);
+  assert.ok(Object.values(gains).every((gain) => gain >= 0));
+  const [first, ...rest] = equipped;
+  const more = count([{ ...first, affixes: [...(first.affixes ?? []), { stat: 'vitality', value: 60 }] }, ...rest]) - count(equipped);
+  assert.ok(Math.abs(more / 60 - gains.vitality) < gains.vitality * 0.15, `${more / 60} against ${gains.vitality}`);
+  assert.equal(powerPerPoint(count, [], content()), null);
 });

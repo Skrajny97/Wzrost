@@ -39,6 +39,7 @@ const SHORT = {
   'trades.js giver.offer.items': 'the items of one trade',
   'trades.js ids': 'the items of one trade',
   'trades.js offer.items': 'the items of one trade',
+  'work-orders.js columns': 'the columns of one row',
 };
 
 describe('lists bound into queries', () => {

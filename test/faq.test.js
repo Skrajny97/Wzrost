@@ -135,14 +135,14 @@ describe('FAQ', () => {
 
   test('a question moves within its topic only', async () => {
     const ids = async () => (await read()).entries.filter((entry) => entry.topic === 'start').map((entry) => entry.id);
-    const [first, second, third] = await ids();
+    const [first, second, third, ...rest] = await ids();
     await change('/move', { id: third, before: first });
-    assert.deepEqual(await ids(), [third, first, second]);
+    assert.deepEqual(await ids(), [third, first, second, ...rest]);
     await change('/move', { id: third, before: null });
-    assert.deepEqual(await ids(), [first, second, third]);
+    assert.deepEqual(await ids(), [first, second, ...rest, third]);
     const other = (await read()).entries.find((entry) => entry.topic !== 'start').id;
     for (const before of [other, 9999, '1', first]) assert.equal((await change('/move', { id: first, before })).data.error.code, 'invalid_place', String(before));
-    assert.deepEqual(await ids(), [first, second, third]);
+    assert.deepEqual(await ids(), [first, second, ...rest, third]);
   });
 
   test('a hidden question leaves the players and waits for the author; a deleted one never comes back', async () => {
@@ -232,6 +232,7 @@ describe('the numbers in the starting answers', () => {
     guild: [guilds.found.level, guilds.found.gold],
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],
     'system-points': chests,
+    'work-queue': [professions.orders.places, ...professions.orders.spaces.map((one) => one.places), professions.orders.hours],
   };
   for (const [id, wanted] of Object.entries(numbers)) {
     test(id, () => {

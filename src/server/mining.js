@@ -5,21 +5,19 @@
 // character brings nothing, as from the Zagajnik. Minerals take no room in
 // the bag; they sell to the scrapper or go away.
 
-import { addQuestProgress, campLevels, mineMinerals, minigameExtra, miningMinutes, miningReport, professionOpen, professionState, professionUnlockLevel, saleGold, weekFactor, workSpan } from '../engine/index.js';
+import { addQuestProgress, campLevels, mineMinerals, minigameExtra, miningMinutes, miningReport, professionOpen, professionState, professionUnlockLevel, saleGold, weekFactor } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { content } from './content.js';
-import { avatarMark, avatarTexts, characterView, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, characterView, loadPlayer, questsNow, requirePlayer, requireWorker, workOf } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
-import { toHex } from './encoding.js';
-import { characterChanged, raced, sameVersion } from './atomic.js';
+import { raced } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
-import { addTo, alreadyClaimed, requireProfessions, startLevels, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
-import { workHaste } from './guild-lab.js';
+import { addTo, alreadyClaimed, beginWork, requireProfessions, takeFromBag, workClaim, workClaimFailed, workGains } from './professions.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
-import { keptWeek, weekFor } from './weeks.js';
+import { keptWeek } from './weeks.js';
 import { withMinigame } from './minigame.js';
 import { perkOf, sellBonusWith } from './perks.js';
 
@@ -36,56 +34,19 @@ export function requireOpen(player, profession) {
 // activity's table holds one for each character.
 export async function startMining(context) {
   const body = await readJson(context.request);
-  const { session, player, avatar } = await requireWorker(context, body);
+  const worker = await requireWorker(context, body, { queue: true });
+  const { player } = worker;
   requireProfessions(player);
   const { mining } = content();
   requireOpen(player, content().professionsById[mining.profession]);
   if (!miningMinutes(content()).includes(body.minutes)) throw new ApiError(400, 'invalid_duration', 'Wybierz czas kopania.');
 
-  const now = context.now;
-  const { hp } = currentHp(player, now);
-  const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const db = context.env.DB;
   const { row } = player;
-  // The character's level sets the veins' gold; `begun`, when it really
-  // began; `levels`, for its Kulki Profesji (startLevels); `week`, the
-  // week of the year it begins in (weeks.js).
-  // `more`, the Bractwo Kowali's share of minerals more (3045 A), as now;
-  // `gems`: 2, the gems by their levels since 0.8.49 (3053 A).
-  const week = weekFor(row, now);
+  // The character's level sets the veins' gold; `more`, the Bractwo Kowali's
+  // share of minerals more (3045 A), as now; `gems`: 2, the gems by their
+  // levels since 0.8.49 (3053 A).
   const more = perkOf(row, 'mineralYield');
-  const options = JSON.stringify({ level: row.level, begun: now, gems: 2, ...(more > 0 && { more }), ...startLevels(row), ...(week && { week }) });
-  // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
-  const ends = now + workSpan(body.minutes, workHaste(player));
-  try {
-    await db.batch(
-      avatar
-        ? [
-            db
-              .prepare(`INSERT INTO ${workTable(avatar)} (character_id, kind, region_id, minutes, started_at, ends_at, seed, options) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-              .bind(row.id, 'minerals', mining.place.id, body.minutes, now, ends, seed, options),
-          ]
-        : [
-            // The HP rested so far is computed from the row read: the start
-            // holds only while it is as read, so a healing potion drunk or a
-            // level that heals at the same moment is not undone (the code
-            // review, 13.11.2026; atomic.js).
-            sameVersion(db, row),
-            db
-              .prepare(
-                'INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-              )
-              .bind(row.id, 'minerals', mining.place.id, body.minutes, now, ends, seed, hp, options),
-            // The HP rested so far is saved, and resting goes on from now.
-            db.prepare('UPDATE characters SET hp = ?, hp_at = ?, version = version + 1 WHERE id = ?').bind(hp, now, row.id),
-          ],
-    );
-  } catch (error) {
-    if (raced(error)) throw characterChanged();
-    if (String(error?.message).includes('constraint')) throw new ApiError(409, 'busy', avatar ? avatarTexts(avatar).busy[0] : 'Postać jest już zajęta.');
-    throw error;
-  }
-  return json({ character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return beginWork(context, worker, { kind: 'minerals', placeId: mining.place.id, minutes: body.minutes, options: { level: row.level, gems: 2, ...(more > 0 && { more }) } });
 }
 
 // The report of a finished digging (claimHunt sends one here), of the
@@ -95,7 +56,7 @@ export async function startMining(context) {
 // decides the minerals, as the Zielarstwo level decides the herbs.
 export async function finishMining(db, player, now, { avatar = false, minigame = null } = {}) {
   const { row } = player;
-  const { table, activity, key } = workOf(player, avatar);
+  const { table, same, activity, key } = workOf(player, avatar);
   const { mining } = content();
   const profession = content().professionsById[mining.profession];
   const before = professionState(JSON.parse(row.professions ?? '{}'), profession.id);
@@ -136,7 +97,7 @@ export async function finishMining(db, player, now, { avatar = false, minigame =
       // Only while the digging is still there (atomic.js): one called back
       // a moment ago brings no report; and while the character is as read
       // (workClaim).
-      workClaim(db, row, table, activity),
+      workClaim(db, row, { table, same, activity }),
       db
         .prepare('INSERT INTO reports (character_id, activity_key, kind, created_at, summary, data) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(row.id, key, 'minerals', now, JSON.stringify(summary), JSON.stringify(report)),
@@ -151,14 +112,14 @@ export async function finishMining(db, player, now, { avatar = false, minigame =
       // The card the work left, a copy (cards.js).
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
-      db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at),
+      db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at),
       // What the masters' trials count (the Bractwa module, #366), last, so
       // the batch's results keep their places.
       ...featGains(db, row.id, { minerals: Object.values(mined.found).reduce((sum, count) => sum + count, 0) }),
     ]);
   } catch (error) {
     if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();
-    if (raced(error)) throw await workClaimFailed(db, row, table, activity);
+    if (raced(error)) throw await workClaimFailed(db, row, { table, same, activity });
     throw error;
   }
   return { id: results[1].meta.last_row_id, report };

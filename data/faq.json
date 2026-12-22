@@ -124,7 +124,7 @@
       "topic": "start",
       "screen": "combat",
       "question": "Czy wyprawa trwa dalej, gdy zamknę grę?",
-      "answer": "Tak. Wyprawa, odpoczynek, praca w profesji i budowa w Obozie idą dalej, nawet gdy telefon jest wyłączony. Raport z wyprawy poczeka, aż wrócisz do gry."
+      "answer": "Tak. Wyprawa, odpoczynek, praca w profesji i budowa w Obozie idą dalej, nawet gdy telefon jest wyłączony. W Profesjach rusza też następne zlecenie z kolejki. Raport z wyprawy poczeka, aż wrócisz do gry."
     },
     {
       "id": "time-points",
@@ -133,10 +133,31 @@
       "answer": "Jeden Punkt Czasu skraca o minutę wyprawę, odpoczynek, pracę w profesji albo budowę w Obozie. Użyjesz ich przyciskiem „Przewiń”.\nPunkty Czasu dostajesz:\n- co 30 minut jeden, także gdy nie grasz,\n- za każdą minutę w grze jeden, do 60 dziennie,\n- za nowe poziomy postaci i klasy,\n- za skrzynie zadań od narratora.\nPustelnik w Osadzie sprzeda Ci do 30 dziennie za złoto. Swój stan zobaczysz, gdy stukniesz złoto w górnym pasku."
     },
     {
+      "id": "threat",
+      "topic": "start",
+      "screen": "combat",
+      "question": "Co oznacza procent przy zagrożeniu?",
+      "answer": "To szansa porażki na wyprawie, na której trafisz na elitę albo czempiona tego miejsca. Liczy się ten z nich, który jest dla Ciebie groźniejszy.\nNiskie zagrożenie to mniej niż 5%, umiarkowane do 20%, wysokie do 50%, a bardzo wysokie jeszcze więcej.\nNa większości wypraw nie spotkasz żadnego z nich, więc przegrywasz rzadziej, niż mówi ta liczba. Gdy w Opcjach wybierzesz „Unikaj”, procent mówi o wyprawie bez elit i czempionów i jest dużo niższy.\nGdy masz list gończy na to miejsce, liczymy też poszukiwanego. „Unikaj” go nie omija."
+    },
+    {
+      "id": "place-levels",
+      "topic": "start",
+      "screen": "combat",
+      "question": "Dlaczego ta sama wyprawa nie robi się łatwiejsza, gdy awansuję?",
+      "answer": "Dopóki Twój poziom mieści się w poziomach miejsca, stwory rosną razem z Tobą. Gdy je przekroczysz, przestają rosnąć i wyprawa robi się dużo łatwiejsza.\nPoziomy miejsca stoją przy jego nazwie, np. „poz. 21–25”."
+    },
+    {
       "id": "defeat",
       "topic": "start",
       "question": "Co tracę po porażce na wyprawie?",
       "answer": "Przepada wszystko z tej wyprawy: łupy, złoto i XP. Postać traci też część XP ze swojego obecnego poziomu: najwyżej połowę tego, ile trzeba na następny poziom, a od 250. poziomu najwyżej ćwierć.\nPoziom nigdy nie spada, a Twój ekwipunek, złoto i rzeczy z plecaka zostają. Przed kolejną wyprawą odpocznij, bo postać wraca z małą ilością HP."
+    },
+    {
+      "id": "work-queue",
+      "topic": "start",
+      "screen": "professions",
+      "question": "Jak ustawić kilka prac w Profesjach jedna po drugiej?",
+      "answer": "W zakładce Profesje stuknij postać albo Awatara, a potem „Dodaj zlecenie”. Gdy praca się skończy, następna ruszy sama, także gdy nie grasz.\n- Postać i każdy Awatar mają osobną kolejkę. Mieszczą się w niej 3 zlecenia, licząc to, które trwa, i gotowe, które czekają na odbiór. Za Punkty Systemu powiększysz ją do 5, a potem do 8.\n- Czekające zlecenia mogą razem trwać najwyżej 24 godziny.\n- Składniki schodzą od razu. Gdy usuniesz czekające zlecenie z kolejki, wszystko wróci do postaci.\n- Gdy przerwiesz pracę postaci, jej kolejka stanie i poczeka, aż ją wznowisz. Możesz wtedy iść na wyprawę.\n- To, co gotowe, odbierzesz naraz, z jedną minigrą."
     },
     {
       "id": "evolution",
@@ -178,7 +199,7 @@
       "topic": "items",
       "screen": "professions",
       "question": "Czy muszę wyjmować materiały ze Skrzyni Konta, żeby ich użyć?",
-      "answer": "Nie. Od 20. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i wymianie zasobów na Stole rozbiórki.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, datki dla Gildii i prezenty biorą tylko to, co postać ma przy sobie. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
+      "answer": "Nie. Od 20. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i wymianie zasobów na Stole rozbiórki.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę albo usuniesz ją z kolejki, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, datki dla Gildii i prezenty biorą tylko to, co postać ma przy sobie. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
     },
     {
       "id": "gem-levels",
@@ -206,7 +227,7 @@
       "topic": "players",
       "screen": "guild",
       "question": "Jak dołączyć do gildii albo założyć własną?",
-      "answer": "Do gildii zaprasza jej lider albo zastępca. Napisz na czacie, że szukasz gildii, a zaproszenie znajdziesz w Społeczności, w części Gildia.\nWłasną gildię założysz od 30. poziomu postaci, za 1000 złota."
+      "answer": "Zajrzyj do Społeczności, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie lider albo zastępca. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nLider albo zastępca może Cię też zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od 30. poziomu postaci, za 1000 złota."
     },
     {
       "id": "party",
@@ -226,7 +247,7 @@
       "topic": "account",
       "screen": "shop",
       "question": "Skąd się biorą Punkty Systemu i na co je wydać?",
-      "answer": "Dostajesz je za skrzynie zadań od narratora: 5 za dzienną, 30 za tygodniową i 100 za miesięczną. Dają je też osiągnięcia, nagrody Areny i siódmy dzień gry z rzędu. W aplikacji ze Sklepu Play możesz je również kupić.\nWydasz je w Sklepie Systemu: na ozdoby, które zmieniają tylko wygląd, i na dodatkowe miejsce w plecaku, w Skrzyni Konta i w kolejce budowy."
+      "answer": "Dostajesz je za skrzynie zadań od narratora: 5 za dzienną, 30 za tygodniową i 100 za miesięczną. Dają je też osiągnięcia, nagrody Areny i siódmy dzień gry z rzędu. W aplikacji ze Sklepu Play możesz je również kupić.\nWydasz je w Sklepie Systemu: na ozdoby, które zmieniają tylko wygląd, i na dodatkowe miejsce w plecaku, w Skrzyni Konta i w kolejce budowy. W Profesjach powiększysz za nie kolejkę zleceń."
     },
     {
       "id": "rate-changes",

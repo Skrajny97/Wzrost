@@ -240,9 +240,9 @@ test("a threshold's chest of the Próby Gildii opens the same way, with its Punk
   mounted.unmount();
 });
 
-test('the Skrzynia Sławy opens in place of its sheet, its item last', async () => {
+test('the Skrzynia Sławy opens in place of its sheet, its item last; the top tier has a golden chest of its own', async () => {
   const tiers = guilds.fameChest.tiers.map((tier, index) => ({ id: tier.id, roman: ['I', 'II', 'III', 'IV', 'V'][index], fame: tier.fame, points: tier.points, contents: tier.contents }));
-  const strip = (state) => ({ guild: null, guildFame: 0, tiers, reached: null, next: null, low: false, parts: [], last: { week: WEEK, state, text: 'Skrzynia czeka.' }, texts: guilds.fameChest.texts });
+  const strip = (state) => ({ guild: null, guildFame: 0, tiers, reached: null, next: null, low: false, parts: [], last: { week: WEEK, state, tier: { id: '5', roman: 'V' }, text: 'Skrzynia czeka.' }, texts: guilds.fameChest.texts });
   pages.set('/api/guild/fame-chest', strip('ready'));
   const place = guildFameStrip();
   body().append(place);
@@ -258,9 +258,23 @@ test('the Skrzynia Sławy opens in place of its sheet, its item last', async () 
   stages()[0].click();
   await settled();
   assert.deepEqual(shown().item, [ITEM.name]);
+  assert.deepEqual(shown().picture, ['/art/gate/fame-open.png']);
   assert.equal(named(sheet, 'sheet-text')[0].textContent, 'Skrzynia Sławy. Próg V');
   assert.deepEqual(slots(), ['Gończe Berło, legendarny', 'Skóra wilka, epicki, 3', 'Punkty Systemu, 75']);
   assert.equal(named(place, 'fame-strip-waiting').length, 0);
+  // A tier under it: the ordinary chest.
+  const lower = (state) => ({ ...strip(state), last: { week: WEEK, state, tier: { id: '4', roman: 'IV' }, text: 'Skrzynia czeka.' } });
+  pages.set('/api/guild/fame-chest', lower('ready'));
+  const other = guildFameStrip();
+  body().append(other);
+  await settled();
+  other.click();
+  answer = { status: 200, data: { ...lower('opened'), chest: { week: WEEK, tier: { id: '4', roman: 'IV' }, gold: 9000, points: 40, materials: [HIDE], item: null, goods: [], text: '…' }, character: characterWith(null) } };
+  named(sheet, 'fame-sheet-claim')[0].click();
+  await settled();
+  stages()[0].click();
+  await settled();
+  assert.deepEqual(shown().picture, DAY.picture);
 });
 
 // A button of a page by its words.

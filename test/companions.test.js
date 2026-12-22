@@ -1006,12 +1006,14 @@ describe('companions through the API', () => {
     // A Trudna wyprawa: since the weaker creatures (24.11.2026) a plain
     // exploration there is of low threat with either bond.
     // As the server asks: up to the character's longest exploration (#335).
+    // With the elites avoided: this one without gear falls to the elite, met
+    // for sure since 22.12.2026, with either bond.
     const longest = longestHunt(hero.level, content);
     const expected = (one) => {
       const samples = threatSamples({ character: hero, equipped: [], areaId, companions: [one], hard: true, longest }, content);
-      return estimateThreat({ character: hero, equipped: [], hp: samples.maxHp, areaId, longest }, content, samples);
+      return estimateThreat({ character: hero, equipped: [], areaId, longest, avoidRare: true }, content, samples);
     };
-    const options = async () => (await call('GET', `/api/hunts/options?area=${areaId}&hard=1`, { cookie })).data.areas[0].threat;
+    const options = async () => (await call('GET', `/api/hunts/options?area=${areaId}&hard=1`, { cookie })).data.areas[0].threatAvoiding;
     // The bond changes the threat of some lengths here.
     assert.notDeepEqual(expected(close), expected(companion));
     await write(companion);

@@ -47,6 +47,7 @@ import { attackWorldBoss, claimWorldBossChest, getWorldBoss } from './world-boss
 import { attackGuildGuardian, claimGuildExpeditionChest, getGuildExpedition } from './guild-expedition.js';
 import { claimGuildTrialChest, dropGuildTrial, getGuildTrials, openGuildTrials, takeGuildTrial } from './guild-trials.js';
 import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, thankForGuildGift } from './guild-requests.js';
+import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApplication, setApplications, sweepApplications, withdrawApplication } from './guild-applications.js';
 import { getGuildTodo } from './guild-todo.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
 import { getGuildExchange, postGuildOffer, takeGuildOffer, withdrawGuildOffer } from './guild-exchange.js';
@@ -116,6 +117,8 @@ import { discardPantry, sellPantry, startFishing } from './fishing.js';
 import { startFarming } from './farming.js';
 import { startCooking } from './cooking.js';
 import { startMinigame } from './minigame.js';
+import { advanceWorks } from './work-orders.js';
+import { buyPlaces, collectWorks, removeOrders, resumeQueue } from './work-queue.js';
 import { jewelSettingPower, startJewelcraft, transmuteGemsNow } from './jewelcraft.js';
 import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } from './push.js';
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
@@ -405,6 +408,11 @@ const routes = [
   ['POST', '/api/professions/farm', startFarming],
   ['POST', '/api/professions/cook', startCooking],
   ['POST', '/api/minigame', startMinigame],
+  // The queues of orders (work-queue.js, 3197).
+  ['POST', '/api/professions/queue/remove', removeOrders],
+  ['POST', '/api/professions/queue/resume', resumeQueue],
+  ['POST', '/api/professions/queue/collect', collectWorks],
+  ['POST', '/api/professions/queue/places', buyPlaces],
   ['POST', '/api/professions/jewel', startJewelcraft],
   ['GET', '/api/professions/jewel/power', jewelSettingPower],
   ['POST', '/api/professions/transmute', transmuteGemsNow],
@@ -620,6 +628,14 @@ const routes = [
   ['POST', '/api/guild/decline', declineGuildInvite],
   ['POST', '/api/guild/cancel', cancelGuildInvite],
   ['POST', '/api/guild/leave', leaveGuild],
+  // Applying to a guild (guild-applications.js).
+  ['GET', '/api/guild/recruiting', getRecruiting],
+  ['GET', '/api/guild/card', getGuildCard],
+  ['POST', '/api/guild/apply', applyToGuild],
+  ['POST', '/api/guild/withdraw', withdrawApplication],
+  ['POST', '/api/guild/applications/accept', acceptApplication],
+  ['POST', '/api/guild/applications/refuse', refuseApplication],
+  ['POST', '/api/guild/applications/settings', setApplications],
   ['POST', '/api/guild/kick', kickFromGuild],
   ['POST', '/api/guild/role', setGuildRole],
   ['POST', '/api/guild/promote', promoteGuildNovice],
@@ -851,6 +867,9 @@ export default {
       // The Targowisko's offers that ended (market.js), where the Osada is.
       () => settlementOn() && settleMarket(env.DB, controller.scheduledTime),
       () => settlementOn() && drawLotteries(env.DB, controller.scheduledTime),
+      // The queues of orders in the Profesje whose work ended with nobody in
+      // the game (work-orders.js), before the notices of what ended.
+      () => advanceWorks(env.DB, controller.scheduledTime),
       () => sendNotifications(env, controller.scheduledTime),
       // A code's rewards moved by the author's word (gift-codes.js).
       () => moveGiftRewards(env, controller.scheduledTime),
@@ -863,6 +882,8 @@ export default {
       // guild's chat (guild-rally.js, 1199 A; the phones hear it from
       // sendNotifications).
       () => announceRallies(env.DB, controller.scheduledTime),
+      // The applications to the guilds past their time (guild-applications.js).
+      () => sweepApplications(env.DB, controller.scheduledTime),
       // The guild wars' rivals drawn as the week starts and their battles
       // fought every evening at 20:00 (guild-wars.js), where they are on;
       // once the Oblężenia Grodów have taken the league's place (1382 A), no

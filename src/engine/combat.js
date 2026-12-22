@@ -1386,8 +1386,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     else if (feat?.kind === 'elements' && category === 'magical' && elements.some((/** @type {string} */ element) => feat.elements.includes(element))) factor *= 1 + feat.damage;
     else if (feat?.kind === 'zeal' && elements.includes(feat.element)) factor *= 1 + (target.family === 'spirit' ? feat.spirits : feat.damage);
     else if (feat?.kind === 'precision' && target.dots.some((/** @type {Dot} */ dot) => dot.effect === 'poisoned')) factor *= 1 + feat.poisoned;
-    // Strzała przeznaczenia: elites and champions, no boss of a shared bar.
-    else if (feat?.kind === 'coldBlood' && feat.bigGame && soloBonus && (target.elite || target.champion)) factor *= 1 + feat.bigGame;
+    // Strzała przeznaczenia: elites and champions, and the wanted of the
+    // Osada's posters, as strong as an elite (wanted.js); no boss of a
+    // shared bar.
+    else if (feat?.kind === 'coldBlood' && feat.bigGame && soloBonus && (target.elite || target.champion || target.wanted)) factor *= 1 + feat.bigGame;
     else if (feat?.kind === 'shadowStep' && actor.nextBlow && !move.counter && !move.blade) {
       factor *= 1 + actor.nextBlow;
       actor.nextBlow = 0;

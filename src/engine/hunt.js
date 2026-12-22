@@ -827,7 +827,8 @@ export function encounterCombatants(encounter, content, { growth = 1, strength =
     // A wanted creature of the Osada's posters (wanted.js) has its own name.
     const baseName = member.name ?? content.monstersById[member.monsterId].name;
     const name = counts[member.monsterId] > 1 ? `${baseName} ${seen[member.monsterId]}` : baseName;
-    return monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, growth, strength, classLevel, players }, content);
+    const unit = monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, growth, strength, classLevel, players }, content);
+    return member.wanted ? { ...unit, wanted: true } : unit;
   });
 }
 

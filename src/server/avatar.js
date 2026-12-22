@@ -30,7 +30,9 @@ import { finishBrewing } from './brewing.js';
 import { content } from './content.js';
 import { finishCultivation } from './cultivation.js';
 import { avatarAsked, avatarTexts, avatarWorkOf, characterView, loadPlayer, requirePlayer, workTable } from './characters.js';
+import { atomically } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
+import { resumeMoves } from './work-orders.js';
 import { finishGathering, requireProfessions } from './professions.js';
 import { finishCrafting } from './workshop.js';
 import { finishJewels } from './jewelcraft.js';
@@ -40,7 +42,9 @@ import { finishFarming } from './farming.js';
 import { finishCooking } from './cooking.js';
 import { minigameOutcome } from './minigame.js';
 
-const FINISH = {
+// What ends each work with its report, by its kind: also for the works of the
+// queues collected at once, whoever's they are (work-queue.js).
+export const FINISH = {
   herbs: finishGathering,
   potions: finishBrewing,
   items: finishCrafting,
@@ -117,6 +121,11 @@ export async function cancelAvatar(context) {
   const stop = { potions: finishBrewing, items: finishCrafting, jewels: finishJewels, dishes: finishCooking }[activity.kind];
   const stopped = stop ? await stop(db, player, now, { stop: true, avatar }) : null;
   if (!stop) await db.prepare(`DELETE FROM ${workTable(avatar)} WHERE character_id = ? AND started_at = ?`).bind(player.row.id, activity.started_at).run();
+  // The next order of its queue begins at once (work-orders.js): an Awatar
+  // has nothing else to go back for, as the character does.
+  const after = await loadPlayer(db, session.userId);
+  const moves = resumeMoves(db, after, avatar, now);
+  if (moves.length > 0) await atomically(db, moves);
   return json({
     report: stopped && { id: stopped.id, createdAt: now, ...stopped.report },
     character: characterView(await loadPlayer(db, session.userId), now),

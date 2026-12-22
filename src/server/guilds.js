@@ -3,7 +3,8 @@
 // a tag, up to `size` characters, a leader and deputies, and its own chat
 // channel (chat.js, "guild"). A character from the founding level founds
 // one for its gold; any character with the Społeczność joins one that
-// invites it, by its leader or a deputy. One guild for a character. The
+// invites it, by its leader or a deputy, or that accepts its application
+// (guild-applications.js). One guild for a character. The
 // leader names and unnames deputies and hands the lead over; a deputy
 // invites and removes members, the leader anyone. A leader who leaves
 // passes the lead to the first deputy, else to the member there longest,
@@ -30,6 +31,7 @@ import {
   trialDay,
 } from '../engine/index.js';
 import { assertion, atomically, raced, sameVersion } from './atomic.js';
+import { acceptApplicant, applicantOf, applicationsClosed, applicationsOfGoneGuilds, applicationsView, waitingView } from './guild-applications.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
@@ -151,6 +153,10 @@ export async function guildView(db, characterId, now) {
   // sie osobom które już w jakiejś są").
   if (guild) await db.prepare('DELETE FROM guild_invites WHERE character_id = ?').bind(characterId).run();
   const inviting = guild !== null && guild.role !== 'member';
+  // The applications (guild-applications.js): those waiting for the guild, for
+  // its leader and deputies, or outside a guild the character's own.
+  const viewer = inviting && (await db.prepare('SELECT id, user_id, prefs FROM characters WHERE id = ?').bind(characterId).first());
+  const applications = guild ? viewer && (await waitingView(db, viewer, guild, now)) : await applicationsView(db, characterId, now);
   // Each member's Sława of this week, with the members (guild-members.js).
   const fame = weekFameJoins(guild?.id ?? 0, now, 'c.id');
   const [members, sent, invites, friends, best] = await db.batch([
@@ -236,14 +242,16 @@ export async function guildView(db, characterId, now) {
         heroes: (heroes.get(row.id) ?? []).map((kind) => badgeView(kind, row.appearance)),
       })),
       invited: sent.results.map((row) => ({ id: row.id, name: row.name })),
+      ...(applications && { applications }),
       friends: friends.results.map((row) => ({ id: row.id, name: row.name, nameColor: nameColorOf(row.cosmetics), classId: row.class_id, level: row.level, online: online(row) })),
     },
     invites: invites.results.map((row) => ({ guildId: row.guild_id, name: row.name, tag: row.tag, invitedBy: row.invited_by, members: row.members, size: caps.get(row.guild_id) ?? size, at: row.created_at })),
+    ...(!guild && { applications }),
     rules: { foundLevel: found.level, foundGold: found.gold, size, name, tag },
   };
 }
 
-const answer = async (db, characterId, now, extra = {}) => json({ ...(await guildView(db, characterId, now)), ...extra });
+export const guildAnswer = async (db, characterId, now, extra = {}) => json({ ...(await guildView(db, characterId, now)), ...extra });
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -362,7 +370,7 @@ export async function getGuild(context) {
   const own = await guildOf(db, player.row.id);
   if (own) await awayLeaderHandover(db, own.id, context.now);
   const settled = await settleOffers(db, player.row.id, context.now);
-  return answer(db, player.row.id, context.now, settled ? { character: characterView(await loadPlayer(db, session.userId), context.now) } : {});
+  return guildAnswer(db, player.row.id, context.now, settled ? { character: characterView(await loadPlayer(db, session.userId), context.now) } : {});
 }
 
 // A guild's name from a request: letters, digits, spaces, hyphens and
@@ -415,7 +423,8 @@ export async function refuseGuildTaken(db, name, tag, except = 0) {
 }
 
 // POST /api/guild/found { name, tag }: the character founds a guild for
-// the gold of the rules and becomes its leader; its invitations go.
+// the gold of the rules and becomes its leader; its invitations and its
+// applications elsewhere go.
 export async function foundGuild(context) {
   const { session, player } = await requireGuildPlayer(context);
   const { row } = player;
@@ -437,6 +446,7 @@ export async function foundGuild(context) {
       db.prepare('INSERT INTO guilds (name, name_key, tag, created_at) VALUES (?, ?, ?, ?)').bind(name, name.toLowerCase(), tag, context.now),
       db.prepare("INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES (?, last_insert_rowid(), 'leader', ?)").bind(row.id, context.now),
       db.prepare('DELETE FROM guild_invites WHERE character_id = ?').bind(row.id),
+      ...applicationsClosed(db, row.id, context.now),
     ]);
   } catch (error) {
     const text = String(error?.message ?? error);
@@ -445,7 +455,7 @@ export async function foundGuild(context) {
     throw error;
   }
   const after = await loadPlayer(db, session.userId);
-  return answer(db, row.id, context.now, { text: t('Gildia {name} [{tag}] założona.', { name, tag }), character: characterView(after, context.now) });
+  return guildAnswer(db, row.id, context.now, { text: t('Gildia {name} [{tag}] założona.', { name, tag }), character: characterView(after, context.now) });
 }
 
 // The assertion heading a change of a guild: each character (`members`,
@@ -465,7 +475,7 @@ function stillAsRead(db, guildId, members) {
 const guildChanged = () => new ApiError(409, 'guild_changed', 'Gildia zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
 
 // The guild of the one who asks, with its role in it, or an error.
-async function ownGuild(db, characterId, roles = ['leader', 'deputy', 'member']) {
+export async function ownGuild(db, characterId, roles = ['leader', 'deputy', 'member']) {
   const guild = await guildOf(db, characterId);
   if (!guild) throw new ApiError(409, 'no_guild', 'Nie należysz do gildii.');
   if (!roles.includes(guild.role)) throw new ApiError(403, 'not_allowed', roles.includes('deputy') ? 'Może to zrobić lider albo zastępca.' : 'Może to zrobić tylko lider.');
@@ -490,7 +500,8 @@ async function inviteRefusal(db, guildId, cap) {
 // guild, and not one whose player hid the inviting one's in the chat. The
 // members and the invitations are counted in the write too, so two
 // invitations sent at the same moment never take the guild past either cap
-// (the code review: both were counted before either was written).
+// (the code review: both were counted before either was written). One whose
+// application waits in the guild is in at once.
 export async function inviteToGuild(context) {
   const { session, player } = await requireGuildPlayer(context);
   const db = context.env.DB;
@@ -508,6 +519,8 @@ export async function inviteToGuild(context) {
     .first();
   if (blocked) throw new ApiError(409, 'blocked', `${target.name} nie przyjmuje teraz zaproszeń od Ciebie.`);
   if (await guildOf(db, target.id)) throw new ApiError(409, 'in_guild', `${target.name} jest już w gildii.`);
+  const applicant = await applicantOf(db, guild.id, target.id, context.now);
+  if (applicant) return acceptApplicant(db, player, guild, applicant, context.now);
   const cap = await memberCap(db, guild.id);
   const refused = await inviteRefusal(db, guild.id, cap);
   if (refused) throw refused;
@@ -529,7 +542,7 @@ export async function inviteToGuild(context) {
   if (invited.meta.changes !== 1 && !(await db.prepare('SELECT 1 AS waiting FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(guild.id, target.id).first())) {
     throw (await inviteRefusal(db, guild.id, cap)) ?? guildChanged();
   }
-  return answer(db, player.row.id, context.now, { text: t('Zaproszenie wysłane. {name} przyjmie je w Społeczności, w Gildii.', { name: target.name }) });
+  return guildAnswer(db, player.row.id, context.now, { text: t('Zaproszenie wysłane. {name} przyjmie je w Społeczności, w Gildii.', { name: target.name }) });
 }
 
 function guildIdOf(body) {
@@ -554,14 +567,59 @@ function weekJoin(db, table, guildId, characterId, now) {
     .bind(joinShare(trialDay(now, content())), characterId, guildId, questPeriod('weekly', now, content()).key, characterId, guildId, now, characterId);
 }
 
-// POST /api/guild/accept { guildId }: joins the guild that invited this
-// character, while it has a place; the character's other invitations go.
+// A character (`row`) comes into a guild at `now`, while the guild has a place:
+// by accepting its invitation or by its application accepted
+// (guild-applications.js), whose own statement (`guard`) heads the batch, with
+// what to throw when it no longer holds (`raced`) or when the character is in a
+// guild already (`taken`). Its other invitations and applications go.
 // Joined after the guild's board of the week was drawn, it raises the
 // week's thresholds of the Próby Gildii by its share of the week left, in
 // the same batch (the author's 615 A), and so the Wyprawa Gildii's route of
 // the week, made already, its stages and guardians to come (621 A); not
 // again for a character the week counts already (weekJoin). The Kronika
 // tells the guild's chat of its new member (1195 A, guild-chronicle.js).
+export async function joinGuild(db, guildId, row, now, { guard = null, raced: gone = guildChanged, taken = () => new ApiError(409, 'in_guild', 'Najpierw opuść swoją gildię.') } = {}) {
+  const cap = await memberCap(db, guildId);
+  // The Bestia Gildii of the week, made already, grows for the member too.
+  const beast = await beastJoin(db, guildId, row.id, now);
+  const inside = 'EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND joined_at = ?)';
+  let joined;
+  try {
+    const results = await db.batch([
+      ...(guard ? [guard] : []),
+      db
+        .prepare(
+          `INSERT INTO guild_members (character_id, guild_id, role, joined_at, probation_until)
+           SELECT ?, ?, 'member', ?, ? WHERE EXISTS (SELECT 1 FROM guilds WHERE id = ?) AND (SELECT COUNT(*) FROM guild_members WHERE guild_id = ?) < ?`,
+        )
+        .bind(row.id, guildId, now, now + rules().ranks.probationDays * DAY, guildId, guildId, cap),
+      weekJoin(db, 'guild_trial_boards', guildId, row.id, now),
+      // The Wyprawa Gildii's route of the week counts it in part too: its
+      // next stages take more minutes and its next guardians more HP.
+      weekJoin(db, 'guild_expeditions', guildId, row.id, now),
+      ...beast,
+      // The Kronika's line, once the character is in.
+      chronicle(db, guildId, 'joined', { name: row.name }, now, {
+        characterId: row.id,
+        once: `member:${row.id}:${now}`,
+        when: { sql: inside, binds: [row.id, guildId, now] },
+      }),
+      db.prepare(`DELETE FROM guild_invites WHERE character_id = ? AND ${inside}`).bind(row.id, row.id, guildId, now),
+      ...applicationsClosed(db, row.id, now, guildId),
+    ]);
+    joined = results[guard ? 1 : 0];
+  } catch (error) {
+    if (guard && raced(error)) throw gone();
+    throw taken();
+  }
+  if (joined.meta.changes !== 1) throw new ApiError(409, 'full', 'Ta gildia jest już pełna albo jej nie ma.');
+  // The trials open on the guild's board run for the new member from now
+  // (617); a look at the Próby makes them too, should this fail.
+  await joinGuildTrials(db, guildId, row, now).catch((error) => console.error(error));
+}
+
+// POST /api/guild/accept { guildId }: joins the guild that invited this
+// character (joinGuild). The invitation of a guild meanwhile full goes too.
 export async function acceptGuildInvite(context) {
   const { player } = await requireGuildPlayer(context);
   const db = context.env.DB;
@@ -569,39 +627,13 @@ export async function acceptGuildInvite(context) {
   const invite = await db.prepare('SELECT guild_id FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(guildIdOf(body), player.row.id).first();
   if (!invite) throw new ApiError(404, 'no_invite', 'Tego zaproszenia już nie ma.');
   if (await guildOf(db, player.row.id)) throw new ApiError(409, 'in_guild', 'Najpierw opuść swoją gildię.');
-  const cap = await memberCap(db, invite.guild_id);
-  // The Bestia Gildii of the week, made already, grows for the member too.
-  const beast = await beastJoin(db, invite.guild_id, player.row.id, context.now);
-  let joined;
   try {
-    [joined] = await db.batch([
-      db
-        .prepare(
-          `INSERT INTO guild_members (character_id, guild_id, role, joined_at, probation_until)
-           SELECT ?, ?, 'member', ?, ? WHERE EXISTS (SELECT 1 FROM guilds WHERE id = ?) AND (SELECT COUNT(*) FROM guild_members WHERE guild_id = ?) < ?`,
-        )
-        .bind(player.row.id, invite.guild_id, context.now, context.now + rules().ranks.probationDays * DAY, invite.guild_id, invite.guild_id, cap),
-      weekJoin(db, 'guild_trial_boards', invite.guild_id, player.row.id, context.now),
-      // The Wyprawa Gildii's route of the week counts it in part too: its
-      // next stages take more minutes and its next guardians more HP.
-      weekJoin(db, 'guild_expeditions', invite.guild_id, player.row.id, context.now),
-      ...beast,
-      // The Kronika's line, once the character is in.
-      chronicle(db, invite.guild_id, 'joined', { name: player.row.name }, context.now, {
-        characterId: player.row.id,
-        once: `member:${player.row.id}:${context.now}`,
-        when: { sql: 'EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND joined_at = ?)', binds: [player.row.id, invite.guild_id, context.now] },
-      }),
-    ]);
-  } catch {
-    throw new ApiError(409, 'in_guild', 'Najpierw opuść swoją gildię.');
+    await joinGuild(db, invite.guild_id, player.row, context.now);
+  } catch (error) {
+    if (error.code === 'full') await db.prepare('DELETE FROM guild_invites WHERE character_id = ? AND guild_id = ?').bind(player.row.id, invite.guild_id).run();
+    throw error;
   }
-  await db.prepare('DELETE FROM guild_invites WHERE character_id = ? AND (guild_id = ? OR ? = 1)').bind(player.row.id, invite.guild_id, joined.meta.changes).run();
-  if (joined.meta.changes !== 1) throw new ApiError(409, 'full', 'Ta gildia jest już pełna albo jej nie ma.');
-  // The trials open on the guild's board run for the new member from now
-  // (617); a look at the Próby makes them too, should this fail.
-  await joinGuildTrials(db, invite.guild_id, player.row, context.now).catch((error) => console.error(error));
-  return answer(db, player.row.id, context.now, { text: t('Jesteś w gildii. Jej kanał czeka w Czacie, w zakładce „Gildia”.') });
+  return guildAnswer(db, player.row.id, context.now, { text: t('Jesteś w gildii. Jej kanał czeka w Czacie, w zakładce „Gildia”.') });
 }
 
 // POST /api/guild/decline { guildId }
@@ -610,7 +642,7 @@ export async function declineGuildInvite(context) {
   const db = context.env.DB;
   const body = await readJson(context.request);
   await db.prepare('DELETE FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(guildIdOf(body), player.row.id).run();
-  return answer(db, player.row.id, context.now);
+  return guildAnswer(db, player.row.id, context.now);
 }
 
 // POST /api/guild/cancel { characterId }: the leader or a deputy takes an
@@ -629,7 +661,7 @@ export async function cancelGuildInvite(context) {
     ],
     guildChanged,
   );
-  return answer(db, player.row.id, context.now);
+  return guildAnswer(db, player.row.id, context.now);
 }
 
 // The statements that take characters out of their guilds (`characters`:
@@ -643,8 +675,9 @@ export async function cancelGuildInvite(context) {
 // (guild-seat.js) and its chest. Also for a deleted character or account
 // (characters.js, accounts.js).
 export function guildRemoval(db, characters, binds, now) {
-  // The channels of a guild gone: its own, its board and its leaders' (998).
-  const gone = "(channel LIKE 'guild:%' OR channel LIKE 'notice:%' OR channel LIKE 'lead:%') AND substr(channel, instr(channel, ':') + 1) NOT IN (SELECT CAST(guild_id AS TEXT) FROM guild_members)";
+  // The channels of a guild gone: its own, its board, its leaders' (998) and the
+  // words of those who applied to it (guild-applications.js).
+  const gone = "(channel LIKE 'guild:%' OR channel LIKE 'notice:%' OR channel LIKE 'lead:%' OR channel LIKE 'apply:%') AND substr(channel, instr(channel, ':') + 1) NOT IN (SELECT CAST(guild_id AS TEXT) FROM guild_members)";
   return [
     ...offersReturned(db, characters, binds, now),
     ...chestReleased(db, characters, binds),
@@ -657,6 +690,7 @@ export function guildRemoval(db, characters, binds, now) {
          FROM guild_members g GROUP BY g.guild_id HAVING SUM(g.role = 'leader') = 0)`,
     ),
     db.prepare('DELETE FROM guild_invites WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
+    applicationsOfGoneGuilds(db),
     db.prepare(`DELETE FROM chat_reports WHERE message_id IN (SELECT id FROM chat_messages WHERE ${gone})`),
     db.prepare(`DELETE FROM chat_mentions WHERE message_id IN (SELECT id FROM chat_messages WHERE ${gone})`),
     db.prepare(`DELETE FROM chat_messages WHERE ${gone}`),
@@ -685,7 +719,7 @@ export async function leaveGuild(context) {
   const db = context.env.DB;
   const guild = await ownGuild(db, player.row.id);
   await atomically(db, [lastLeavesEmpty(db, guild.id, player.row.id), ...guildRemoval(db, '?', [player.row.id], context.now)], lastLeavesEmptyError);
-  return answer(db, player.row.id, context.now, { text: t('Opuszczasz gildię {name}.', { name: guild.name }), character: characterView(await loadPlayer(db, session.userId), context.now) });
+  return guildAnswer(db, player.row.id, context.now, { text: t('Opuszczasz gildię {name}.', { name: guild.name }), character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
 // The member a request names, in the guild of the one who asks.
@@ -722,7 +756,7 @@ export async function kickFromGuild(context) {
     ],
     guildChanged,
   );
-  return answer(db, player.row.id, context.now, { text: t('{name} nie jest już w gildii.', { name: member.name }) });
+  return guildAnswer(db, player.row.id, context.now, { text: t('{name} nie jest już w gildii.', { name: member.name }) });
 }
 
 // POST /api/guild/role { characterId, role: deputy | member }: the leader
@@ -746,7 +780,7 @@ export async function setGuildRole(context) {
     ],
     guildChanged,
   );
-  return answer(db, player.row.id, context.now, { text: body.role === 'deputy' ? t('{name} jest teraz zastępcą.', { name: member.name }) : t('{name} jest teraz członkiem.', { name: member.name }) });
+  return guildAnswer(db, player.row.id, context.now, { text: body.role === 'deputy' ? t('{name} jest teraz zastępcą.', { name: member.name }) : t('{name} jest teraz członkiem.', { name: member.name }) });
 }
 
 // POST /api/guild/promote { characterId }: the leader or a deputy makes a
@@ -767,7 +801,7 @@ export async function promoteGuildNovice(context) {
     ],
     guildChanged,
   );
-  return answer(db, player.row.id, context.now, { text: ranks.promoted.replace('{name}', member.name) });
+  return guildAnswer(db, player.row.id, context.now, { text: ranks.promoted.replace('{name}', member.name) });
 }
 
 // POST /api/guild/lead { characterId }: the leader hands the lead over and
@@ -789,7 +823,7 @@ export async function handGuildLead(context) {
     db.prepare("UPDATE guild_members SET role = 'deputy' WHERE guild_id = ? AND character_id = ? AND role = 'leader'").bind(guild.id, player.row.id),
     db.prepare("UPDATE guild_members SET role = 'leader', probation_until = NULL WHERE guild_id = ? AND character_id = ? AND EXISTS (SELECT 1 FROM guild_members WHERE guild_id = ? AND character_id = ? AND role = 'deputy')").bind(guild.id, member.character_id, guild.id, player.row.id),
   ], guildChanged);
-  return answer(db, player.row.id, context.now, { text: t('{name} prowadzi teraz gildię.', { name: member.name }) });
+  return guildAnswer(db, player.row.id, context.now, { text: t('{name} prowadzi teraz gildię.', { name: member.name }) });
 }
 
 // The invitations to guilds waiting for a character, for the light on the

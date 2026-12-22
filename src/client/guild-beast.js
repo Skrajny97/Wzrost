@@ -241,7 +241,7 @@ export function mountGuildBeast(container) {
     const { chests, texts } = view;
     if (chests.length === 0 && !opened) return null;
     // The chest's pictures, on hand before it is opened.
-    if (chests.length > 0) preloadGateChest(false);
+    if (chests.length > 0) preloadGateChest();
     return h(
       'div',
       { class: 'guild-beast-chests' },

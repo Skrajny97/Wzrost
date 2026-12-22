@@ -41,6 +41,7 @@ import {
   companionPowers,
   canUse,
   powerJudge,
+  powerPerPoint,
   companionSlots,
   companionValues,
   companionBetterSlots,
@@ -56,6 +57,7 @@ import {
   evolutionName,
   evolvedSkills,
   gearKey,
+  gearPower,
   statWeightsOf,
   anyMaterialStacks,
   findOrder,
@@ -434,6 +436,7 @@ export function settlementView(player, stored, board, now) {
   // Each resident's gift of the day and a friend's present of the week
   // (resident-gifts.js, 818.1 and 818.2).
   const gifts = residentGiftsView(player, stored, now);
+  const hintsOf = hintsFor(player);
   return {
     name,
     description,
@@ -476,7 +479,7 @@ export function settlementView(player, stored, board, now) {
     reforge: {
       items: serviceItems(player, stored)
         .filter(({ item }) => item.affixes?.length > 0)
-        .map((entry) => reforgeView(entry, stocks.materials, hintsKey(player.row, entry))),
+        .map((entry) => reforgeView(entry, stocks.materials, hintsOf(entry))),
       choices: choicesOf(stored),
       pending: pendingView(pendingOf(stored, player.items), player),
     },
@@ -1085,13 +1088,30 @@ export function settingFollows(db, row, companionId, slot, before, after, saved)
 }
 
 // The key of the class whose stats the Zaklinaczka's hints on an item's
-// affixes weigh (affixHints) and the form: the character's, or for an item
-// a hired companion wears the companion's, at its form (companionGearKey),
-// as it is the one who wears it.
-function hintsKey(row, { companion }) {
-  if (!companion) return { key: gearKey(row.class_id, row.evolution, content()), form: row.evolution ?? null };
-  const grown = companionAt(companion, ownerLevels(row), content());
-  return { key: companionGearKey(grown, content()), form: companionForm(grown, content())?.id ?? null };
+// affixes weigh (affixHints), the form, and what a point of each attribute
+// gives (`gains`, powerPerPoint): the character's, or for an item a hired
+// companion wears the companion's, at its form (companionGearKey), as it is
+// the one who wears it. Each wearer is counted once for all its items.
+function hintsFor({ row, items }) {
+  const own = {
+    key: gearKey(row.class_id, row.evolution, content()),
+    form: row.evolution ?? null,
+    gains: powerPerPoint((gear) => gearPower(engineCharacter(row), gear, content()), items.filter((one) => one.equippedSlot), content()),
+  };
+  const companions = new Map();
+  const companionHints = (companion) => {
+    const grown = companionAt(companion, ownerLevels(row), content());
+    return {
+      key: companionGearKey(grown, content()),
+      form: companionForm(grown, content())?.id ?? null,
+      gains: powerPerPoint((gear) => companionPower(companion, ownerLevels(row), content(), gear), companion.gear ?? [], content()),
+    };
+  };
+  return ({ companion }) => {
+    if (!companion) return own;
+    if (!companions.has(companion.id)) companions.set(companion.id, companionHints(companion));
+    return companions.get(companion.id);
+  };
 }
 
 // Whether a companion goes on the explorations or stays in the Kwatery (the
@@ -1133,8 +1153,8 @@ function bondView(companion, now) {
 // materials' rarity the character holds in all and those it would take
 // (rarityNeedView), and which affixes matter to its class and evolution
 // (`key`, gearKey; for an item a hired companion wears, the companion's,
-// hintsKey). `entry`: one of serviceItems, with who wears the item.
-function reforgeView(entry, materials, { key, form }) {
+// hintsFor). `entry`: one of serviceItems, with who wears the item.
+function reforgeView(entry, materials, { key, form, gains }) {
   const { item } = entry;
   const shown = upgradedItem(item, content());
   const cost = reforgeCost(item, item.reforged ?? 0, content());
@@ -1145,7 +1165,7 @@ function reforgeView(entry, materials, { key, form }) {
     rarity: item.rarity,
     ...wearView(entry),
     affixes: shown.affixes.map((affix) => `${propertyName(affix.stat, content())}: +${affix.value}`),
-    hints: affixHints(shown.affixes, key, form),
+    hints: affixHints(shown.affixes, key, form, gains),
     gold: cost.gold,
     materials: need && { ...rarityNeedView(materials, need, content()), rarityName: content().raritiesById[need.rarity].name },
   };
@@ -1163,19 +1183,30 @@ function reforgeView(entry, materials, { key, form }) {
 // klasom które miały rework statystyk” and „Zręczność liczy jako Intelekt
 // przecież”. A form whose summons take their HP from its mana (`form`, #506)
 // counts Mądrość as important (statWeightsOf).
-export function affixHints(affixes, key, form = null) {
+//
+// Since 22.12.2026 what a point of each stat really gives the wearer counts
+// too (`gains`, powerPerPoint): a gracz asked why the Zręczność that gave his
+// Kleryk 3000 Moc was to be reforged. The spread of points knows only what a
+// class puts points into, and no Kleryk puts any into Zręczność, though its
+// speed and dodge do more for one than anything else (with it a Kleryk won
+// every duel against its own copy without). So a stat is important when the
+// class puts much into it or it gives at least half of what the best one
+// gives, and the one worth reforging is the one that gives least of those
+// not important. Without `gains` (nothing worn) the spread alone decides.
+export function affixHints(affixes, key, form = null, gains = null) {
   const weights = statWeightsOf(key, content(), form);
-  const top = Math.max(0, ...Object.values(weights));
-  const weightOf = (affix) => (content().statIds.includes(affix.stat) ? (weights[affix.stat] ?? 0) : null);
-  const stats = affixes.map((affix, index) => ({ index, weight: weightOf(affix), value: affix.value })).filter((one) => one.weight !== null);
-  const worst = stats.sort((a, b) => a.weight - b.weight || a.value - b.value)[0];
-  return affixes.map((affix, index) => {
-    const weight = weightOf(affix);
-    return {
-      important: weight !== null && top > 0 && weight * 2 >= top,
-      worth: Boolean(worst) && worst.index === index && worst.weight * 2 < top,
-    };
-  });
+  const isStat = (affix) => content().statIds.includes(affix.stat);
+  const much = (values, stat) => {
+    const top = Math.max(0, ...Object.values(values));
+    return top > 0 && (values[stat] ?? 0) * 2 >= top;
+  };
+  const important = (affix) => isStat(affix) && (much(weights, affix.stat) || (gains !== null && much(gains, affix.stat)));
+  const gives = (affix) => (gains ?? weights)[affix.stat] ?? 0;
+  const worst = affixes
+    .map((affix, index) => ({ affix, index }))
+    .filter(({ affix }) => isStat(affix) && !important(affix))
+    .sort((a, b) => gives(a.affix) - gives(b.affix) || a.affix.value - b.affix.value)[0];
+  return affixes.map((affix, index) => ({ important: important(affix), worth: worst?.index === index }));
 }
 
 // The affixes to choose from after a reforging: the item, the affix they

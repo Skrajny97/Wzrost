@@ -137,6 +137,29 @@ export function powerGear(equipped, content) {
  */
 export const gearPower = (character, equipped, content) => powerOf(combatValues(character, powerGear(equipped, content), content), content);
 
+// What a point of each attribute gives the wearer's Moc, as it stands now:
+// `powerWith` counts the Moc with some gear on, and each attribute in turn
+// goes on one of the worn items as one more affix (`points`, the average
+// attribute affix worn). null with nothing worn. For the Zaklinaczka's hints
+// (affixHints in src/server/settlement.js): a gracz, 22.12.2026, of a Kleryk
+// whose Zręczność gave the most Moc of all and was marked „Warto zakląć”.
+/**
+ * @param {(gear: Item[]) => number} powerWith
+ * @param {Item[]} worn
+ * @param {Content} content
+ * @returns {Record<string, number> | null}
+ */
+export function powerPerPoint(powerWith, worn, content) {
+  if (worn.length === 0) return null;
+  const values = worn.flatMap((item) => (item.affixes ?? []).filter((/** @type {any} */ affix) => content.statIds.includes(affix.stat)).map((/** @type {any} */ affix) => affix.value));
+  const points = Math.max(10, Math.round(values.reduce((/** @type {number} */ sum, /** @type {number} */ value) => sum + value, 0) / Math.max(1, values.length)));
+  const [first, ...rest] = worn;
+  const now = powerWith(worn);
+  return Object.fromEntries(
+    content.statIds.map((/** @type {string} */ stat) => [stat, (powerWith([{ ...first, affixes: [...(first.affixes ?? []), { stat, value: points }] }, ...rest]) - now) / points]),
+  );
+}
+
 // The simplified mode's verdict on an item: by the change of the Moc alone,
 // so never "mixed" (1690 A: „zostaje wtedy tylko ▲ albo ▼ według Mocy, a znak
 // „Coś za coś” (▲▼) znika”).

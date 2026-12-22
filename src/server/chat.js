@@ -112,19 +112,23 @@ const GUILD = 'guild';
 // zastępców”), kept as "<kind>:<id>" too: its board of announcements on
 // the Gildia's page ("notice"), which its members read and its leader and
 // deputies write, and the channel of its leader and deputies alone
-// ("lead", the chat's tab Dowództwo).
+// ("lead", the chat's tab Dowództwo). The words of those who apply to the
+// guild ("apply", guild-applications.js) are such messages too, of no tab, which
+// its leader and deputies read beside the application.
 const NOTICE = 'notice';
 const LEAD = 'lead';
+const APPLY = 'apply';
 const GUILD_KINDS = [GUILD, NOTICE, LEAD];
 const leadsGuild = (guild) => guild?.role === 'leader' || guild?.role === 'deputy';
 // Whether a guild's channel is a guild channel at all.
-const ofGuild = (channel) => GUILD_KINDS.some((kind) => channel.startsWith(`${kind}:`));
+const ofGuild = (channel) => [...GUILD_KINDS, APPLY].some((kind) => channel.startsWith(`${kind}:`));
 // Whether the character in `guild` (guildOf) reads `channel`, a guild's:
-// its own guild's, and the leaders' only as its leader or a deputy.
+// its own guild's, and the leaders' and the applicants' only as its leader or a
+// deputy.
 function readsGuildChannel(guild, channel) {
   if (!guild) return false;
   const [kind, id] = channel.split(':');
-  return GUILD_KINDS.includes(kind) && Number(id) === guild.id && (kind !== LEAD || leadsGuild(guild));
+  return [...GUILD_KINDS, APPLY].includes(kind) && Number(id) === guild.id && (![LEAD, APPLY].includes(kind) || leadsGuild(guild));
 }
 
 // The guild channel a request names, `kind` of GUILD_KINDS: the one of the
@@ -1171,6 +1175,8 @@ export async function chatReports(context) {
       private: row.channel === PRIVATE,
       guild: ofGuild(row.channel),
       comment: ofNews(row.channel),
+      // Written with an application to a guild (guild-applications.js).
+      application: row.channel.startsWith(`${APPLY}:`),
       createdAt: row.created_at,
       hidden: row.hidden_at !== null,
       deleted: row.deleted_at !== null,

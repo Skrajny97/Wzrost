@@ -775,6 +775,15 @@
       "voice": "audio/narration/professions-ending.mp3"
     },
     {
+      "id": "professions-queue",
+      "kind": "point",
+      "chapter": "professions",
+      "text": [
+        "Zlecenia w Profesjach możesz teraz ustawiać jedno za drugim. Gdy pierwsze się skończy, ruszy następne, także wtedy, gdy śpisz."
+      ],
+      "voice": "audio/narration/professions-queue.mp3"
+    },
+    {
       "id": "community-welcome",
       "kind": "card",
       "chapter": "community",

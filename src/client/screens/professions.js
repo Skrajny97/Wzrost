@@ -18,47 +18,40 @@
 // works beside the character in its own card. Locked, or hidden in this
 // deployment, the tab says so as before.
 
-import { classSprite, companionBust, coreSlotArt, cropSprite, dishSprite, farmArt, fishSprite, goldArt, herbSprite, itemSprite, mineralSprite, placeArt, portraitSprite, potionSprite, scrollArt, squareArt } from '../art.js';
+import { classSprite, farmArt, goldArt, itemSprite, placeArt, portraitSprite, scrollArt, squareArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
-import { language, t } from '../i18n.js';
+import { t } from '../i18n.js';
 import { orbField } from '../orbs.js';
 import { workScene } from '../scenes.js';
 import { playSound } from '../sound.js';
-import { DOING, activityFinished, buildLocked, call, reportCache, serverNow, state, testModeOn } from '../state.js';
+import { activityFinished, call, reportCache, serverNow, state, testModeOn } from '../state.js';
 import { formatWait } from '../stable.js';
 import { skipControl } from '../time.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, splitLead, systemPanel, toast, withButton } from '../ui.js';
 import { transmuteForm } from '../transmute.js';
-import { settingLines } from '../jewel-setting.js';
 import { playMinigame } from '../minigame.js';
-import { characterLook, portraitLayers } from '../cosmetics.js';
+import { characterLook } from '../cosmetics.js';
 import { CLASS_ICONS, SLOT_ICONS } from '../icons.js';
-import { itemTip } from '../item-tip.js';
 import { bareCompare, bareOf, bareTitle, chancesWords, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
-import { detailsFold, powerBox, powerChange, simpleMode } from '../power.js';
+import { detailsFold, powerBox, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 import { squareDoors } from '../square-doors.js';
 import { atHand, chestUse, haveText, inChest, withChest } from '../chest-goods.js';
 import { classArt } from '../class-art.js';
 import { itemPanel, itemTiles, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
+import { BREW_CHOICE, COOK_CHOICE, CRAFT_CHOICE, FARM_CHOICE, FISH_CHOICE, HASHES, HERB_CHOICE, JEWEL_CHOICE, MINE_CHOICE, WORKER_CHOICE, PROFESSIONS_HOME, chestOf, cropIcon, dishIcon, fishIcon, heldBoth, herbIcon, inLine, jewelIcon, loadChoice, mineralIcon, minutesPicker, patternIcon, percentText, potionIcon, saveChoice, supplyIcon, suppliesOf, workMinutes } from '../work-parts.js';
+import { anyoneTakes, collectAll, collectBox, doingText, endedCount, jobOf, nextRow, queueFull, sendWork, stopButton, workerName, workerState, workersOf, workersRow } from '../work-queue.js';
+import { farmBoard, farmField, farmPlot, farmYield, fieldTitle } from '../farm-field.js';
+import { settingForm } from '../setting-form.js';
+import { choiceList } from '../choice-list.js';
 
-const HOME = '#/profesje';
+const HOME = PROFESSIONS_HOME;
 // The addresses of the professions with a screen.
 const SCREENS = { zielarstwo: 'herbalism', alchemia: 'alchemy', rzemieslnictwo: 'crafting', gornictwo: 'mining', jubilerstwo: 'jewelcrafting', rybolowstwo: 'fishing', rolnictwo: 'farming', gotowanie: 'cooking' };
-const HASHES = {
-  herbalism: `${HOME}/zielarstwo`,
-  alchemy: `${HOME}/alchemia`,
-  crafting: `${HOME}/rzemieslnictwo`,
-  mining: `${HOME}/gornictwo`,
-  jewelcrafting: `${HOME}/jubilerstwo`,
-  fishing: `${HOME}/rybolowstwo`,
-  farming: `${HOME}/rolnictwo`,
-  cooking: `${HOME}/gotowanie`,
-};
 // The activity of each profession's work, and what its square says meanwhile
 // (in Polish, shown through t(), i18n.js).
 const WORK = {
@@ -77,21 +70,8 @@ const AVATAR_HASH = `${HOME}/${AVATAR_SLUG}`;
 // The Awatar still to buy: the first, then the second (1066), or none once
 // both are bought (or the second is not in this deployment).
 const nextAvatar = (avatar) => (!avatar.owned ? { avatar, which: 1 } : avatar.second && !avatar.second.owned ? { avatar: avatar.second, which: 2 } : null);
-const HERB_CHOICE = 'wzrost.herb-choice';
-const WORKER_CHOICE = 'wzrost.worker-choice';
-const BREW_CHOICE = 'wzrost.brew-choice';
-const CRAFT_CHOICE = 'wzrost.craft-choice';
-const MINE_CHOICE = 'wzrost.mine-choice';
-const JEWEL_CHOICE = 'wzrost.jewel-choice';
-const FISH_CHOICE = 'wzrost.fish-choice';
-const FARM_CHOICE = 'wzrost.farm-choice';
-const COOK_CHOICE = 'wzrost.cook-choice';
-const SET_CHOICE = 'wzrost.set-choice';
-// How many of the bag's items Oprawianie's „Z plecaka” shows at first, and
-// how many more each „Pokaż kolejne” adds.
-const SET_BAG_STEP = 20;
 // The Stół rozbiórki, where parts are made.
-const TABLE = '#/oboz/craft-table';
+export const TABLE = '#/oboz/craft-table';
 
 // A pattern asked for in the address (#/profesje/rzemieslnictwo/<base>,
 // #/profesje/jubilerstwo/<base>), from the Encyklopedia's „Do Warsztatu”
@@ -100,30 +80,6 @@ const TABLE = '#/oboz/craft-table';
 // to it keeps what the player chose since.
 let askedPattern = null;
 
-function loadChoice(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? {};
-  } catch {
-    return {};
-  }
-}
-
-function saveChoice(key, choice) {
-  try {
-    localStorage.setItem(key, JSON.stringify(choice));
-  } catch {
-    // Without storage the page simply forgets the last choice.
-  }
-}
-
-const herbIcon = (id) => herbSprite(id) ?? icon('leaf', { size: 24 });
-const potionIcon = (id) => potionSprite(id) ?? icon('flask', { size: 24 });
-const patternIcon = (id) => itemSprite({ base: id }) ?? icon('hammer', { size: 24 });
-const mineralIcon = (id) => mineralSprite(id) ?? icon('ore', { size: 24 });
-const fishIcon = (id) => fishSprite(id) ?? icon('fish', { size: 24 });
-const cropIcon = (id) => cropSprite(id) ?? icon('sprout', { size: 24 });
-const dishIcon = (id) => dishSprite(id) ?? icon('pot', { size: 24 });
-const jewelIcon = (id) => itemSprite({ base: id }) ?? icon('ring', { size: 24 });
 // The Rzemiosło's class tiles (#457) for a character and its Warsztat's
 // slots: their ids, and whether a pattern shows under one. A class's tile
 // shows the patterns made for it and those for every class. A character
@@ -153,39 +109,21 @@ const formBust = (character) => {
   const look = characterLook(character);
   return portraitSprite(look.classId, look.appearance, { bust: true, skin: look.skin, evolution: look.evolution, outfit: look.outfit }) ?? classSprite(character.classId) ?? icon(CLASS_ICONS[character.classId] ?? 'unknown', { size: 22 });
 };
-// An ingredient's picture by its group: a herb, a fish, a crop or a part.
-const supplyIcon = (one) => (one.group === 'herb' ? herbIcon(one.id) : one.group === 'fish' ? fishIcon(one.id) : one.group === 'crop' ? cropIcon(one.id) : materialIcon(one.id, 24));
 // A form of a work, made for the character with the Skrzynia Konta's goods
 // of these kinds among its own, and again once their counts come.
 const atChest = (character, kinds, form) => withChest(kinds, () => form(atHand(character)));
-// What one piece of a work takes and how many the character has, with the
-// Skrzynia Konta's among them (chest-goods.js).
-const heldBoth = (one) => t('{count} × {name} (masz {have})', { count: one.need, name: one.name, have: haveText(one.have, one.chest) });
-// Sentences in one line, those there are.
-const inLine = (...parts) => parts.filter(Boolean).join(' ');
-// What a work of `count` pieces takes out of the chest, by its ingredients.
-const chestOf = (ingredients, count) => chestUse(ingredients.map((one) => ({ name: one.name, count: one.need * count, have: one.have, chest: one.chest })));
-
 // What the character has of each, for the row high on a form (stockStrip).
 const stockOf = (list, art, count = (each) => each.count) => list.map((each) => ({ id: each.id, art: art(each), name: each.name, count: count(each) }));
-// The ingredients of `known` recipes, each once, in their order.
-const suppliesOf = (lists) => [...new Map(lists.flat().map((one) => [one.id, one])).values()];
-const percentText = (share) => `${formatNumber(Math.round(share * 100))}%`;
-
-// A work of `count` potions or items of `each` minutes in whole minutes, as
-// the server counts it (brewMinutes and orderMinutes in src/engine).
-const workMinutes = (count, each) => Math.ceil(Math.round(count * each * 1000) / 1000);
-
 // The chances that a made item comes out upgraded already, or the level of
 // Rzemiosło it may from.
-const upgradesText = (workshop) =>
+export const upgradesText = (workshop) =>
   workshop.upgrades.length === 0
     ? t('Od {level}. poziomu Rzemiosła wyrób może wyjść od razu ulepszony.', { level: workshop.upgradesFrom })
     : t('Wyrób może wyjść od razu ulepszony: {chances}.', { chances: workshop.upgrades.map((tier) => `+${tier.upgrade} (${formatDecimal(tier.chance * 100)}%)`).join(', ') });
 
 // The chances that luck alone makes an item one or two rarities above the
 // ordered one, in the author's words.
-const luckText = (workshop) =>
+export const luckText = (workshop) =>
   t('Łut szczęścia: {one}% szans na przedmiot o wyższej rzadkości, {two}% szans na przedmiot rzadkości wyższej o 2 stopnie. Szanse rosną co 20 poziomów Rzemiosła.', {
     one: formatDecimal(workshop.luck.oneUp * 100),
     two: formatDecimal(workshop.luck.twoUp * 100),
@@ -206,13 +144,57 @@ const RARITY_LEVELS = {
     first: (vars) => t('{name} od {level}. poziomu Jubilerstwa', vars),
   },
 };
-function hiddenRarities(rarities, professionId) {
+export function hiddenRarities(rarities, professionId) {
   const hidden = rarities.filter((rarity) => rarity.hidden).map(({ name, level }) => ({ name, level }));
   if (hidden.length === 0) return null;
   const say = RARITY_LEVELS[professionId];
   if (hidden.length === 1) return h('p', { class: 'muted', text: say.one(hidden[0]) });
   const list = hidden.map((vars, index) => (index === 0 ? say.first(vars) : t('{name} od {level}.', vars))).join(', ');
   return h('p', { class: 'muted', text: t('Kolejne rzadkości: {list}', { list }) });
+}
+
+// `work`: the work in the genitive, "zbierania".
+export function levelCard(profession, work) {
+  const top = profession.xpToNext === 0;
+  const haste = Math.round((state.character?.professions?.haste ?? 0) * 1000) / 10;
+  const share = top ? 100 : (profession.xp / profession.xpToNext) * 100;
+  return h(
+    'section',
+    { class: 'card profession-card', 'aria-label': t('{name}, poziom {level}', { name: profession.name, level: profession.level }) },
+    h(
+      'p',
+      { class: 'profession-card-head' },
+      h('strong', { text: t('Poziom {level}', { level: profession.level }) }),
+      h('span', { class: 'muted', text: ` ${t('z {max}', { max: profession.maxLevel })}` }),
+    ),
+    h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${share}%` } })),
+    h('p', { class: 'muted', text: top ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} {work}.', { time: formatMinutes(profession.xpToNext - profession.xp), work }) }),
+    h('p', { class: 'profession-stats', text: profession.stats.map((stat) => `${stat.name} +${formatNumber(stat.bonus)}`).join(' · ') }),
+    // The guild's Mechanika: every work here ends that much sooner, the
+    // character's and the Awatar's (gracz (poz. 135), 3.12.2026).
+    haste > 0 && h('p', { class: 'muted', text: t('Mechanika Gildii: praca w profesjach trwa o {share}% krócej.', { share: formatDecimal(haste) }) }),
+  );
+}
+
+// What the System still hides, as shadows: a row for each level that
+// shows them, with its words (`unknown(count)` names them: "2 nieznane
+// minerały").
+export function shadows(hidden, art, unknown) {
+  const levels = [...new Set(hidden.map((each) => each.level))].sort((a, b) => a - b);
+  if (levels.length === 0) return null;
+  return h(
+    'ul',
+    { class: 'choice-rows mine-shadows' },
+    levels.map((level) => {
+      const group = hidden.filter((each) => each.level === level);
+      return h(
+        'li',
+        { class: 'choice-hidden', role: 'img', 'aria-label': `${unknown(group.length)}. ${group[0].hint}` },
+        h('span', { class: 'choice-shadows' }, group.map((each) => h('span', { class: 'choice-shadow' }, art(each.id)))),
+        h('span', { class: 'choice-meta', text: group[0].hint }),
+      );
+    }),
+  );
 }
 
 // A title with a large "Powrót" on the right, as in the report.
@@ -225,84 +207,6 @@ function backHeading(title, subtitle, hash) {
   );
 }
 
-// A folded list of the herbs, recipes or patterns, which grew too many for
-// tiles (the author: the screens were long to scroll). Folded, its button
-// shows the choice; open, a row for each known one and, last, the shadows
-// still hidden, a row for each hint under them, by level: one for each level
-// the System shows them at (`unknown(count)` names them: "3 nieznane
-// zioła"). A choice folds the list, except in a list of several choices at once
-// (`multi`), folded by its button or "Gotowe".
-function choiceList(label, { multi = false, unknown }) {
-  let open = false;
-  const chosen = h('span', { class: 'choice-chosen' });
-  const action = h('span', { class: 'choice-action' });
-  const rows = h('ul', { class: 'choice-rows', 'aria-label': label });
-  const body = h('div', { class: 'choice-body', hidden: true }, rows, multi && h('button', { type: 'button', class: 'button button--world', text: t('Gotowe'), onClick: () => setOpen(false) }));
-  const toggle = h('button', { type: 'button', class: 'choice-toggle', 'aria-expanded': false, onClick: () => setOpen(!open) }, chosen, action);
-  function setOpen(value) {
-    open = value;
-    body.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    fill(action, open ? t('Zwiń') : t('Zmień'), icon('chevron', { size: 16 }));
-    // Folded after a choice far down the list, the button comes back into view.
-    if (!open) toggle.scrollIntoView({ block: 'nearest' });
-  }
-  const text = (name, meta) => h('span', { class: 'choice-text' }, h('span', { class: 'choice-name', text: name }), meta && h('span', { class: 'choice-meta', text: meta }));
-  fill(action, t('Zmień'), icon('chevron', { size: 16 }));
-  return {
-    element: h('div', { class: 'choice-list' }, toggle, body),
-    // `picked`: the choice in the button, { art, name, meta }; `entries`:
-    // the known ones, { id, art, name, meta, on }; `hidden`: the shadows,
-    // { art, level, hint }; `pick(id)` takes one.
-    show(picked, entries, hidden, pick) {
-      fill(chosen, h('span', { class: 'choice-art' }, picked.art), text(picked.name, picked.meta));
-      // The shadows by level, and by their hint within a level.
-      const hints = [...new Set([...hidden].sort((a, b) => a.level - b.level).map((each) => each.hint))];
-      fill(
-        rows,
-        entries.map((entry) =>
-          h(
-            'li',
-            {},
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'choice-row',
-                'aria-pressed': entry.on,
-                onClick: () => {
-                  pick(entry.id);
-                  if (!multi) setOpen(false);
-                },
-              },
-              h('span', { class: 'choice-art' }, entry.art),
-              text(entry.name, entry.meta),
-              entry.on && icon('check', { size: 18 }),
-            ),
-          ),
-        ),
-        hints.map((hint) => {
-          const group = hidden.filter((each) => each.hint === hint);
-          return h(
-            'li',
-            { class: 'choice-hidden', role: 'img', 'aria-label': `${unknown(group.length)}. ${group[0].hint}` },
-            h('span', { class: 'choice-shadows' }, group.map((each) => h('span', { class: 'choice-shadow' }, each.art))),
-            h('span', { class: 'choice-meta', text: group[0].hint }),
-          );
-        }),
-      );
-    },
-  };
-}
-
-// "50. i 100." in Polish, "50 and 100" in English: the levels of
-// Rolnictwo that give the field more plots.
-function levelList(levels) {
-  const english = language() === 'en';
-  const parts = levels.map((level) => (english ? String(level) : `${level}.`));
-  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} ${english ? 'and' : 'i'} ${parts.at(-1)}` : parts[0];
-}
-
 // The level of an order's items, in the Warsztat (the author, 3.12.2026:
 // „Spraw by ten suwak poziomów można było ukryć jednym kliknięciem opcji…”)
 // and in the Szlifiernia (13.12.2026: „Jubilerstwo powinno mieć te sama
@@ -312,7 +216,7 @@ function levelList(levels) {
 // `texts`: the box's words (`box`), the slider's name (`title`) and the
 // line under it (`note`); `onTop` takes the box's state, `onLevel` a level
 // let go, and what an order takes follows it.
-function itemLevelChoice({ id, least, most, level, top, texts, onTop, onLevel }) {
+export function itemLevelChoice({ id, least, most, level, top, texts, onTop, onLevel }) {
   const box = h('input', { type: 'checkbox', id, class: 'avoid-rare-box', checked: top, onChange: () => onTop(box.checked) });
   return [h('label', { class: 'avoid-rare', for: id }, box, h('span', { text: texts.box })), !top && itemLevelPicker({ least, most, level, texts, onLevel })];
 }
@@ -357,52 +261,6 @@ function itemLevelPicker({ least, most, level, texts, onLevel }) {
   ];
 }
 
-// The Systemowe Pole's title: its plots, and while later levels (`locked`)
-// give more, of how many the board shows, all of them (#412: "Pole · 6 z 16
-// grządek").
-const fieldTitle = (count, locked) =>
-  locked.length > 0
-    ? t('Pole · {count} z {all} grządek', { count: formatNumber(count), all: formatNumber(locked[locked.length - 1].plots) })
-    : t('Pole · {plots}', { plots: countOf(count, 'grządka', 'grządki', 'grządek') });
-
-// One plot of the Systemowe Pole (1005): its tilled ground and over it, by
-// `kind`, the crop chosen for it ('sown', `crop`; with `stage`, the plants
-// of that stage of growth and the crop's icon in the corner, and with
-// `count` what it brought), a "+" to sow it ('empty'), nothing ('fallow',
-// left empty) or a lock ('locked'); under it `label`. With `onClick` it is
-// a button.
-function farmPlot(kind, { crop = null, stage = 0, count = null, label = '', onClick = null, ariaLabel = null } = {}) {
-  const ground = h('span', { class: 'farm-plot-ground' }, h('img', { class: 'farm-plot-art', src: farmArt.plot, alt: '', width: 48, height: 48, draggable: 'false' }));
-  if (kind === 'sown') {
-    if (stage > 0) ground.append(h('img', { class: 'farm-stage', src: farmArt.stage(stage), alt: '', width: 48, height: 48, draggable: 'false' }));
-    const art = cropIcon(crop.id);
-    art.classList.add(stage > 0 ? 'farm-badge' : 'farm-crop');
-    ground.append(art);
-    if (count !== null) ground.append(h('span', { class: 'farm-count', text: `×${formatNumber(count)}` }));
-  }
-  if (kind === 'locked') ground.append(h('span', { class: 'farm-lock' }, icon('lock', { size: 22 })));
-  const children = [ground, h('span', { class: 'farm-plot-name', text: label })];
-  const className = `farm-plot farm-plot--${kind}`;
-  return onClick ? h('button', { type: 'button', class: className, 'aria-label': ariaLabel ?? label, onClick }, children) : h('div', { class: className }, children);
-}
-
-// The Systemowe Pole's board (1005): the meadow with the field's plots
-// (`cells`) and after them every plot the levels not reached yet give
-// (`locked`, the tiers of data/professions.json farming.plots above the
-// field), each locked with the level that opens it (#412, the author,
-// 16.12.2026: „Niech pokazują się zatem od razu wszystkie grządki ale
-// kolejne niech będą zablokowane w zależności od poziomu”). `small`: the
-// report's, four plots in a row.
-function farmBoard(cells, locked = [], { small = false } = {}) {
-  const shut = [];
-  for (const tier of locked) while (cells.length + shut.length < tier.plots) shut.push(farmPlot('locked', { label: t('poz. {level}', { level: tier.level }) }));
-  return h(
-    'div',
-    { class: `farm-board${small ? ' farm-board--small' : ''}`, vars: { '--farm-board': `url("${farmArt.board}")` } },
-    h('div', { class: 'farm-grid' }, cells, shut),
-  );
-}
-
 // The worker a new work starts with (#377, the author, 16.12.2026: „Niech
 // system wybiera domyślnie przy profesji najpierw awatara”): a free Awatar,
 // the one chosen last of the two when it is free, else the first free one;
@@ -439,7 +297,6 @@ export function mountProfessions(container, { params, navigate }) {
   const craftChoice = loadChoice(CRAFT_CHOICE); // { slot, pattern, rarity, count, topLevel }
   const mineChoice = loadChoice(MINE_CHOICE); // { minutes }
   const jewelChoice = loadChoice(JEWEL_CHOICE); // { slot, pattern, rarity, count, topLevel }
-  const setChoice = loadChoice(SET_CHOICE); // { item, gem }
   const fishChoice = loadChoice(FISH_CHOICE); // { fish: [ids], minutes }
   const farmChoice = loadChoice(FARM_CHOICE); // { plots: [id or null], crop, minutes }
   const cookChoice = loadChoice(COOK_CHOICE); // { recipe, count }
@@ -470,6 +327,8 @@ export function mountProfessions(container, { params, navigate }) {
   // The works under way on the screen, each with its countdown, bar, scene
   // and "Przewiń": the character's and the Awatar's.
   let timers = [];
+  // Who works on the tab itself, with their times (workersRow).
+  let people = null;
 
   // What the screen shows depends on: the work under way (or not) of the
   // character and of the Awatar, whether it has ended, and test mode.
@@ -480,6 +339,9 @@ export function mountProfessions(container, { params, navigate }) {
       character.professions?.avatar?.owned ?? false,
       character.professions?.avatar?.second?.owned ?? false,
       state.user.testMode && testModeOn(),
+      // The queues of orders: what ended and what waits in each.
+      (character.professions?.queue?.workers ?? []).map((one) => [...one.done, ...one.waiting].map((order) => order.id).join()),
+      character.professions?.queue?.places ?? 0,
       // What waits in the Przechowalnia.
       (character.professions?.storage?.items ?? []).map((item) => item.id).join(),
     ]);
@@ -495,6 +357,7 @@ export function mountProfessions(container, { params, navigate }) {
     lockedScreenShown = null;
     shownState = stateKey(character);
     timers = [];
+    people = null;
     if (avatarPage) {
       renderAvatar(character);
       return;
@@ -563,7 +426,23 @@ export function mountProfessions(container, { params, navigate }) {
     const [lead, rest] = splitLead(character.professions.intro ?? '');
     const intro = character.professions.intro && howItWorks(null, systemPanel(lead, ...(rest ? [rest] : [])));
     if (intro) intro.dataset.guide = 'professions-intro';
-    fill(container, h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Profesje') })), doors(character), intro);
+    // Who works, over the squares: each worker's figure and queue (3197).
+    people = character.professions.queue ? workersRow(character) : null;
+    const ready = endedCount(character) > 0;
+    fill(
+      container,
+      h('div', { class: 'page-heading' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Profesje') })),
+      people &&
+        h(
+          'section',
+          { class: 'wq', 'aria-label': t('Kto pracuje'), 'data-guide': 'professions-queue' },
+          h('div', { class: 'wq-head' }, h('h2', { class: 'wq-label', text: t('Kto pracuje') }), !ready && h('span', { text: t('stuknij, żeby ułożyć kolejkę') })),
+          people.element,
+          ready && collectBox(navigate),
+        ),
+      doors(character),
+      intro,
+    );
   }
 
   // The professions as squares (#375; the author, 15.12.2026: „Profesje z
@@ -608,7 +487,10 @@ export function mountProfessions(container, { params, navigate }) {
     if (own) note = activityFinished(own) ? t('Raport gotowy') : t(work.busy);
     else if (avatarHere) note = activityFinished(avatarHere) ? t('Raport Awatara') : t('Pracuje Awatar');
     else if (secondHere) note = activityFinished(secondHere) ? t('Raport Drugiego Awatara') : t('Pracuje Drugi Awatar');
-    const ready = [own, avatarHere, secondHere].some((activity) => activity && activityFinished(activity));
+    // What ended here before a queue went on elsewhere (work-queue.js).
+    const waits = work && workersOf(character).some((number) => workerState(number, character).ended.some((one) => one.kind === work.kind));
+    if (waits && !own && !avatarHere && !secondHere) note = t('Gotowe');
+    const ready = waits || [own, avatarHere, secondHere].some((activity) => activity && activityFinished(activity));
     return { ...base, note, dot: ready && t('Raport gotowy') };
   }
 
@@ -739,15 +621,11 @@ export function mountProfessions(container, { params, navigate }) {
     );
   }
 
-  // Who is free for a new work: the character at home, and the Awatar
-  // Systemu and the second Awatar (1066) once bought and not at work.
-  const freeWorkers = (character) => {
-    const { avatar } = character.professions;
-    return { character: !character.activity, avatar: avatar.owned && !avatar.activity, avatar2: Boolean(avatar.second?.owned && !avatar.second.activity) };
-  };
-  const anyFree = (character) => {
-    const free = freeWorkers(character);
-    return free.character || free.avatar || free.avatar2;
+  // Who takes a new work (work-queue.js): the character at home or at a
+  // work, and each Awatar, whose queue has a place; the free ones first.
+  const anyoneFree = (number, character) => {
+    const worker = workerState(number, character);
+    return worker.takes && !worker.queued;
   };
 
   // The works of `kind` here, by `card`: the character's and the Awatar's
@@ -765,65 +643,81 @@ export function mountProfessions(container, { params, navigate }) {
     };
     const ownDone = activity?.kind === kind && activityFinished(activity);
     const all = [{ finished: ownDone, element: own }, theirs(avatar, true), theirs(avatar.second, 2)].filter((one) => one?.element);
+    // What ended here before a work of a queue that goes on elsewhere, and
+    // waits to be collected (work-queue.js).
+    const ended = workersOf(character).some((number) => workerState(number, character).ended.some((work) => work.kind === kind && work.id !== undefined));
+    const waits = ended && all.every((one) => !one.finished) && systemPanel(t('Gotowe zlecenia czekają na odbiór.'), claimButton(false));
     // A report to claim comes first, the character's before the Awatars'.
-    return [...all.filter((one) => one.finished), ...all.filter((one) => !one.finished)].map((one) => one.element);
+    return [waits, ...all.filter((one) => one.finished).map((one) => one.element), ...all.filter((one) => !one.finished).map((one) => one.element)];
   }
 
-  // Why no one can start a new work: what the character and each Awatar
-  // does, in place of the choice of who works. The names and what they do
-  // are joined here, as in busyNote below.
+  // The one Awatar by its whole name, „Awatar Systemu”, the two of them
+  // short, „Awatar” and „Drugi Awatar”.
+  const pickName = (number, character) => (number === 1 && workersOf(character).length === 2 ? (character.professions.avatar.name ?? workerName(1)) : workerName(number));
+  // Why no one can take a new work: what each does, in place of the choice
+  // of who works, and that its queue has no place. The names and what they
+  // do are joined here, as in the notes below.
   function lockNote(character) {
-    const { avatar } = character.professions;
-    const second = avatar.second?.owned ? avatar.second : null;
-    const names = second ? { avatar: t('Awatar'), avatar2: t('Drugi Awatar') } : { avatar: avatar.name };
-    const doing = (one, name) => (activityFinished(one.activity) ? t('{name} czeka na odbiór raportu.', { name }) : `${name} ${t(DOING[one.activity.kind] ?? 'jest na wyprawie')}.`);
-    const lines = [character.activity && doing(character, t('Postać')), avatar.owned && avatar.activity && doing(avatar, names.avatar), second?.activity && doing(second, names.avatar2)];
+    const lines = workersOf(character).map((number) => {
+      const { running, ended } = workerState(number, character);
+      const doing = doingText(number, character);
+      const name = pickName(number, character);
+      if (!running && ended.length > 0) return t('{name} czeka na odbiór raportu.', { name });
+      return doing && `${name} ${doing}.`;
+    });
+    const full = workersOf(character).some((number) => character.professions.queue && workerState(number, character).taken >= character.professions.queue.places);
     return h(
       'div',
       { class: 'stack work-locked' },
-      h('p', { class: 'work-locked-title' }, icon('lock', { size: 14 }), h('span', { text: t('Zablokowane, bo wszyscy są zajęci:') })),
+      h('p', { class: 'work-locked-title' }, icon('lock', { size: 14 }), h('span', { text: full ? t('Zablokowane, bo wszyscy są zajęci, a w kolejce nie ma miejsca:') : t('Zablokowane, bo wszyscy są zajęci:') })),
       lines.filter(Boolean).map((line) => h('p', { class: 'muted', text: line })),
     );
   }
 
-  // Who takes a new work, over its start button: with the Awatar bought,
-  // the character or the Awatar when both are free, otherwise the one that
-  // is free; with the second Awatar too (1066), three: Postać, Awatar and
-  // Drugi Awatar (1070.4). A free Awatar first (firstWorker, #377), and
-  // Postać chosen while an Awatar is free asks first, saying the Awatar can
-  // do the work (the author, 16.12.2026: „gdy gracz wybierze opcje Postac
-  // mimo Awatara wolnego niech pyta go i informuje ze Awatar moze
-  // pracować”). `body` adds the choice to the start's request.
+  // Who takes a new work, over its start button: the character, the Awatar
+  // and the second Awatar (1066, 1070.4), as many as there are. A free
+  // Awatar first (firstWorker, #377), and Postać chosen while an Awatar is
+  // free asks first, saying the Awatar can do the work (the author,
+  // 16.12.2026: „gdy gracz wybierze opcje Postac mimo Awatara wolnego niech
+  // pyta go i informuje ze Awatar moze pracować”). With no one free the work
+  // goes behind what the one chosen does, into its queue (3197), first the
+  // one that ends soonest. `start(button, words)` gives the start button its
+  // words, „Dodaj do kolejki” for a worker at work, and `send` its request.
   function workerPicker(character) {
-    const { avatar } = character.professions;
-    const free = freeWorkers(character);
-    // No one free for a new work: the form stays, to look through, its
-    // start locked, and this says why (the author, 18.12.2026: „Niech po
-    // prostu Rzemiosło będzie zablokowane bo Awatar, Postać itd. coś
-    // robi”).
-    if (!free.character && !free.avatar && !free.avatar2) return { element: lockNote(character), body: () => ({}), locked: true };
-    if (!avatar.owned) return { element: null, body: () => ({}) };
-    const second = avatar.second?.owned ? avatar.second : null;
-    // With two Awatary the options and the notes name them shortly, as in
-    // 1070.4; with one, by its whole name, as before.
-    const names = second ? { avatar: t('Awatar'), avatar2: t('Drugi Awatar') } : { avatar: avatar.name };
-    const options = [['character', t('Postać')], ['avatar', names.avatar], ...(second ? [['avatar2', names.avatar2]] : [])];
+    const numbers = workersOf(character);
+    const states = numbers.map((number) => workerState(number, character));
+    const takes = Object.fromEntries(states.map((one) => [one.number, one.takes]));
+    // No one takes a new work: the form stays, to look through, its start
+    // locked, and this says why (the author, 18.12.2026: „Niech po prostu
+    // Rzemiosło będzie zablokowane bo Awatar, Postać itd. coś robi”).
+    if (!states.some((one) => one.takes)) {
+      const start = (button, words) => {
+        button.textContent = words;
+        button.setAttribute('disabled', '');
+      };
+      return { element: lockNote(character), locked: true, start, send: async () => {} };
+    }
+    const ids = ['character', 'avatar', 'avatar2'];
+    const free = Object.fromEntries(numbers.map((number) => [ids[number], anyoneFree(number, character)]));
     const remembered = loadChoice(WORKER_CHOICE).worker;
-    let worker = firstWorker(options.map(([id]) => id), free, remembered);
-    const row = h('div', { class: `segmented${second ? ' segmented--three' : ''}`, role: 'group', 'aria-label': t('Kto pracuje') });
-    const show = () =>
+    const soonest = [...states].filter((one) => one.takes).sort((a, b) => (a.endsAt ?? Infinity) - (b.endsAt ?? Infinity));
+    let worker = Object.values(free).some(Boolean) ? ids.indexOf(firstWorker(numbers.map((number) => ids[number]), free, remembered)) : (soonest.find((one) => ids[one.number] === remembered) ?? soonest[0]).number;
+    const row = h('div', { class: `segmented${numbers.length > 2 ? ' segmented--three' : ''}`, role: 'group', 'aria-label': t('Kto pracuje') });
+    const note = h('p', { class: 'muted' });
+    const starts = [];
+    const show = () => {
       fill(
         row,
-        options.map(([id, name]) =>
+        numbers.map((number) =>
           h('button', {
             type: 'button',
             class: 'segmented-option',
-            'aria-pressed': worker === id,
-            disabled: !free[id],
-            text: name,
+            'aria-pressed': worker === number,
+            disabled: !takes[number],
+            text: pickName(number, character),
             onClick: async () => {
-              const idle = worker !== 'character' && free[worker] ? names[worker] : null;
-              if (id === 'character' && idle) {
+              const idle = worker !== 0 && free[ids[worker]] ? pickName(worker, character) : null;
+              if (number === 0 && idle) {
                 const sure = await confirmAction({
                   title: t('{name} jest wolny', { name: idle }),
                   text: t('{name} może wykonać tę pracę za postać, a postać będzie w tym czasie wolna, na przykład na wyprawę. Czy mimo to ma pracować postać?', { name: idle }),
@@ -832,27 +726,52 @@ export function mountProfessions(container, { params, navigate }) {
                 });
                 if (!sure) return;
               }
-              worker = id;
-              saveChoice(WORKER_CHOICE, { worker });
+              worker = number;
+              saveChoice(WORKER_CHOICE, { worker: ids[number] });
               show();
             },
           }),
         ),
       );
-    show();
-    // Why one of them cannot take it. The Awatar's name and what it does
+      note.textContent = queueNote(worker);
+      note.hidden = !note.textContent;
+      for (const each of starts) each();
+    };
+    const queued = () => workerState(worker).queued;
+    // Why one of them cannot take it. What the character does and its name
     // are joined here, not in one text of t(): a key of nothing but
     // "{name} {doing}." would match any message the server translates by
     // its shape (translateMessage, src/server/i18n.js).
-    const busyNote = (one, name) => (activityFinished(one.activity) ? t('{name} czeka na odbiór raportu.', { name }) : `${name} ${t(DOING[one.activity.kind])}.`);
-    const notes = [];
-    if (!free.character) notes.push(t('Postać {doing}, więc pracę wykona {name}.', { doing: t(DOING[character.activity.kind] ?? 'jest na wyprawie'), name: names[worker] ?? names.avatar }));
-    if (!free.avatar && avatar.activity) notes.push(busyNote(avatar, names.avatar));
-    if (second && !free.avatar2 && second.activity) notes.push(busyNote(second, names.avatar2));
+    const notes = states
+      .filter((one) => !one.takes)
+      .map((one) => (one.away ? `${pickName(one.number, character)} ${doingText(one.number, character)}.` : queueFull(one.number)));
+    show();
     return {
-      element: h('div', { class: 'stack worker-picker' }, h('p', { class: 'duration-title', text: t('Kto pracuje') }), row, ...notes.map((note) => h('p', { class: 'muted', text: note }))),
-      body: () => (worker === 'avatar' ? { avatar: true } : worker === 'avatar2' ? { avatar: 2 } : {}),
+      element: numbers.length > 1 || queued() || notes.length > 0 ? h('div', { class: 'stack worker-picker' }, numbers.length > 1 && [h('p', { class: 'duration-title', text: t('Kto pracuje') }), row], note, ...notes.map((text) => h('p', { class: 'muted', text }))) : null,
+      locked: false,
+      start(button, words) {
+        const say = () => (button.textContent = queued() ? t('Dodaj do kolejki') : words);
+        starts.push(say);
+        say();
+      },
+      async send(path, body) {
+        const added = await sendWork(worker, path, body);
+        // The work's card is at the top, above the long form.
+        window.scrollTo(0, 0);
+        if (added) toast(t('Zlecenie czeka w kolejce.'));
+      },
     };
+  }
+
+  // What becomes of a work given to a busy worker, for the note under the
+  // choice; nothing for a free one.
+  function queueNote(number) {
+    const worker = workerState(number);
+    if (!worker.queued) return '';
+    const last = worker.waiting.at(-1) ?? worker.running;
+    const busy = number === 0 ? t('Postać pracuje.') : t('Awatar pracuje.');
+    if (worker.endsAt === null) return t('Kolejka stoi. To zlecenie poczeka w niej, aż ją wznowisz.');
+    return `${busy} ${t('To zlecenie ruszy o {at}, {after}.', { at: timeFormat.format(new Date(worker.endsAt)), after: t(jobOf(last).after) })}`;
   }
 
   // Test mode only: one button that ends the work of `kind` at once.
@@ -888,29 +807,6 @@ export function mountProfessions(container, { params, navigate }) {
     return card;
   }
 
-  // `work`: the work in the genitive, "zbierania".
-  function levelCard(profession, work) {
-    const top = profession.xpToNext === 0;
-    const haste = Math.round((state.character?.professions?.haste ?? 0) * 1000) / 10;
-    const share = top ? 100 : (profession.xp / profession.xpToNext) * 100;
-    return h(
-      'section',
-      { class: 'card profession-card', 'aria-label': t('{name}, poziom {level}', { name: profession.name, level: profession.level }) },
-      h(
-        'p',
-        { class: 'profession-card-head' },
-        h('strong', { text: t('Poziom {level}', { level: profession.level }) }),
-        h('span', { class: 'muted', text: ` ${t('z {max}', { max: profession.maxLevel })}` }),
-      ),
-      h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${share}%` } })),
-      h('p', { class: 'muted', text: top ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} {work}.', { time: formatMinutes(profession.xpToNext - profession.xp), work }) }),
-      h('p', { class: 'profession-stats', text: profession.stats.map((stat) => `${stat.name} +${formatNumber(stat.bonus)}`).join(' · ') }),
-      // The guild's Mechanika: every work here ends that much sooner, the
-      // character's and the Awatar's (gracz (poz. 135), 3.12.2026).
-      haste > 0 && h('p', { class: 'muted', text: t('Mechanika Gildii: praca w profesjach trwa o {share}% krócej.', { share: formatDecimal(haste) }) }),
-    );
-  }
-
   // "Odbierz raport" of a work that has ended, the character's or the
   // Awatar's (`avatar`: true the first, 2 the second): its mini-game first
   // (minigame.js; 1006), whose taps go with the claim, or none when skipped
@@ -919,9 +815,15 @@ export function mountProfessions(container, { params, navigate }) {
     return h('button', {
       type: 'button',
       class: 'button button--system',
-      text: t('Odbierz raport'),
+      text: endedCount() > 1 ? t('Odbierz wszystko') : t('Odbierz raport'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
+          // With more to collect, all of it at once, with one mini-game
+          // (work-queue.js, 3141 A).
+          if (endedCount() > 1) {
+            await collectAll(navigate);
+            return;
+          }
           const professions = state.character?.professions;
           const work = avatar === 2 ? professions?.avatar?.second?.activity : avatar ? professions?.avatar?.activity : state.character?.activity;
           const played = await playMinigame(work, avatar);
@@ -933,9 +835,6 @@ export function mountProfessions(container, { params, navigate }) {
         }),
     });
   }
-
-  // Calling the character or the Awatar (the second: `avatar` 2) back early.
-  const cancelWork = (avatar) => call('POST', avatar ? '/api/avatar/cancel' : '/api/hunts/cancel', avatar === 2 ? { avatar: 2 } : undefined);
 
   function openReport(report) {
     reportCache.set(String(report.id), report);
@@ -985,6 +884,7 @@ export function mountProfessions(container, { params, navigate }) {
             ]
           : []),
       ),
+      nextRow(avatar),
       timer.skipper.element,
       cancel,
       extra?.element,
@@ -999,21 +899,7 @@ export function mountProfessions(container, { params, navigate }) {
     if (activityFinished(activity)) {
       return systemPanel(t('Zbieranie zakończone: {herbs}, {time}.', { herbs: names, time: formatMinutes(activity.minutes) }), t('Raport czeka na odbiór.'), claimButton(avatar));
     }
-    const cancel = h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: t('Przerwij zbieranie'),
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        const sure = await confirmAction({
-          title: t('Przerwać zbieranie?'),
-          text: avatar ? t('Awatar wróci od razu, bez ziół i bez doświadczenia.') : t('Postać wróci od razu, bez ziół i bez doświadczenia.'),
-          confirmLabel: t('Przerwij'),
-          danger: true,
-        });
-        if (sure) await withButton(button, () => cancelWork(avatar));
-      },
-    });
+    const cancel = stopButton(activity, avatar, navigate);
     return workUnderWay(activity, t('Zbieranie w toku: {herbs}, {time}.', { herbs: names, time: formatMinutes(activity.minutes) }), t('Zbieranie'), cancel, avatar);
   }
 
@@ -1024,29 +910,7 @@ export function mountProfessions(container, { params, navigate }) {
     if (activityFinished(activity)) {
       return systemPanel(t('Warzenie zakończone: {what}.', { what }), t('Raport czeka na odbiór.'), claimButton(avatar));
     }
-    const cancel = h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: t('Przerwij warzenie'),
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        const done = Math.min(activity.count, Math.floor((activity.count * (serverNow() - activity.startedAt)) / (activity.endsAt - activity.startedAt)));
-        const sure = await confirmAction({
-          title: t('Przerwać warzenie?'),
-          text:
-            done > 0
-              ? t('Gotowe mikstury ({count}) trafią do plecaka, a składniki na resztę wrócą.', { count: formatNumber(done) })
-              : t('Żadna mikstura nie jest jeszcze gotowa. Składniki wrócą na swoje miejsce.'),
-          confirmLabel: t('Przerwij'),
-          danger: true,
-        });
-        if (!sure) return;
-        await withButton(button, async () => {
-          const { report } = await cancelWork(avatar);
-          if (report) openReport(report);
-        });
-      },
-    });
+    const cancel = stopButton(activity, avatar, navigate);
     return workUnderWay(activity, t('Warzenie w toku: {what}, {time}.', { what, time: formatMinutes(activity.minutes) }), t('Warzenie'), cancel, avatar);
   }
 
@@ -1057,29 +921,7 @@ export function mountProfessions(container, { params, navigate }) {
     if (activityFinished(activity)) {
       return systemPanel(t('Wyrób zakończony: {what}.', { what }), t('Raport czeka na odbiór.'), claimButton(avatar));
     }
-    const cancel = h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: t('Przerwij wyrób'),
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        const done = Math.min(activity.count, Math.floor((activity.count * (serverNow() - activity.startedAt)) / (activity.endsAt - activity.startedAt)));
-        const sure = await confirmAction({
-          title: t('Przerwać wyrób?'),
-          text:
-            done > 0
-              ? t('Ukończone przedmioty ({count}) zostaną, a części i zasoby na resztę wrócą.', { count: formatNumber(done) })
-              : t('Żaden przedmiot nie jest jeszcze ukończony. Części i zasoby wrócą.'),
-          confirmLabel: t('Przerwij'),
-          danger: true,
-        });
-        if (!sure) return;
-        await withButton(button, async () => {
-          const { report } = await cancelWork(avatar);
-          if (report) openReport(report);
-        });
-      },
-    });
+    const cancel = stopButton(activity, avatar, navigate);
     return workUnderWay(activity, t('Wyrób w toku: {what}, {time}.', { what, time: formatMinutes(activity.minutes) }), t('Wyrób'), cancel, avatar);
   }
 
@@ -1195,14 +1037,13 @@ export function mountProfessions(container, { params, navigate }) {
     const start = h('button', {
       type: 'button',
       class: 'button button--system',
-      disabled: who.locked,
-      text: t('Wyrusz po zioła'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
           remember();
-          await call('POST', '/api/professions/gather', { herbs: chosen, minutes, ...who.body() });
+          await who.send('/api/professions/gather', { herbs: chosen, minutes });
         }),
     });
+    who.start(start, t('Wyrusz po zioła'));
 
     return h(
       'section',
@@ -1374,14 +1215,13 @@ export function mountProfessions(container, { params, navigate }) {
       const start = h('button', {
         type: 'button',
         class: 'button button--system',
-        disabled: who.locked,
-        text: t('Warz mikstury'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             remember();
-            await call('POST', '/api/professions/brew', { recipe: recipe.id, count, ...who.body() });
+            await who.send('/api/professions/brew', { recipe: recipe.id, count });
           }),
       });
+      who.start(start, t('Warz mikstury'));
       return [
         h(
           'div',
@@ -1668,16 +1508,13 @@ export function mountProfessions(container, { params, navigate }) {
       const start = h('button', {
         type: 'button',
         class: 'button button--system',
-        disabled: who.locked,
-        text: t('Zacznij wyrób'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             remember();
-            await call('POST', '/api/professions/craft', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel, ...who.body() });
-            // The order's card is at the top, above the long form.
-            window.scrollTo(0, 0);
+            await who.send('/api/professions/craft', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel });
           }),
       });
+      who.start(start, t('Zacznij wyrób'));
       return [
         h(
           'div',
@@ -2127,14 +1964,12 @@ export function mountProfessions(container, { params, navigate }) {
     const start = h('button', {
       type: 'button',
       class: 'button button--system',
-      disabled: who.locked,
-      text: t('Zrób zwoje'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
-          await call('POST', '/api/professions/craft', { scroll: which === 'steadyScroll' ? 'steady' : true, count, ...who.body() });
-          window.scrollTo(0, 0);
+          await who.send('/api/professions/craft', { scroll: which === 'steadyScroll' ? 'steady' : true, count });
         }),
     });
+    who.start(start, t('Zrób zwoje'));
     return card(
       who.element,
       h(
@@ -2147,78 +1982,6 @@ export function mountProfessions(container, { params, navigate }) {
       estimate,
       h('p', { class: 'muted', text: t('Zwoje nie zajmują miejsca w plecaku.') }),
       start,
-    );
-  }
-
-  // A slider of `allowed` minutes with buttons for one step at a time, as
-  // for explorations, starting at `start` (an index), for a work's time;
-  // `onSet(minutes)` follows every move and `onChange` the end of one.
-  function minutesPicker(allowed, start, title, onSet, onChange) {
-    let index = start;
-    const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
-    const slider = h('input', {
-      type: 'range',
-      class: 'duration-slider',
-      min: 0,
-      max: allowed.length - 1,
-      step: 1,
-      value: index,
-      'aria-label': title,
-      onInput: () => set(Number(slider.value)),
-      onChange: () => onChange(),
-    });
-    const stepButton = (sign, label) =>
-      h('button', {
-        type: 'button',
-        class: 'button button--world duration-step',
-        'aria-label': label,
-        text: sign < 0 ? '−' : '+',
-        onClick: () => {
-          set(index + sign);
-          onChange();
-        },
-      });
-    const less = stepButton(-1, t('Krócej'));
-    const more = stepButton(1, t('Dłużej'));
-    function set(next) {
-      index = Math.min(allowed.length - 1, Math.max(0, next));
-      const minutes = allowed[index];
-      slider.value = String(index);
-      slider.setAttribute('aria-valuetext', formatMinutes(minutes));
-      slider.style.setProperty('--fill', `${(index / Math.max(1, allowed.length - 1)) * 100}%`);
-      value.textContent = formatMinutes(minutes);
-      less.disabled = index === 0;
-      more.disabled = index === allowed.length - 1;
-      onSet(minutes);
-    }
-    const element = h(
-      'div',
-      { class: 'duration-picker' },
-      h('p', { class: 'duration-head' }, h('span', { class: 'duration-title' }, title), value),
-      h('div', { class: 'duration-row' }, less, slider, more),
-      h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: formatMinutes(allowed[0]) }), h('span', { text: formatMinutes(allowed.at(-1)) })),
-    );
-    return { element, start: () => set(index) };
-  }
-
-  // What the System still hides, as shadows: a row for each level that
-  // shows them, with its words (`unknown(count)` names them: "2 nieznane
-  // minerały").
-  function shadows(hidden, art, unknown) {
-    const levels = [...new Set(hidden.map((each) => each.level))].sort((a, b) => a - b);
-    if (levels.length === 0) return null;
-    return h(
-      'ul',
-      { class: 'choice-rows mine-shadows' },
-      levels.map((level) => {
-        const group = hidden.filter((each) => each.level === level);
-        return h(
-          'li',
-          { class: 'choice-hidden', role: 'img', 'aria-label': `${unknown(group.length)}. ${group[0].hint}` },
-          h('span', { class: 'choice-shadows' }, group.map((each) => h('span', { class: 'choice-shadow' }, art(each.id)))),
-          h('span', { class: 'choice-meta', text: group[0].hint }),
-        );
-      }),
     );
   }
 
@@ -2287,15 +2050,13 @@ export function mountProfessions(container, { params, navigate }) {
     const begin = h('button', {
       type: 'button',
       class: 'button button--system',
-      disabled: who.locked,
-      text: t('Zejdź do Kopalni'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
           remember();
-          await call('POST', '/api/professions/mine', { minutes, ...who.body() });
-          window.scrollTo(0, 0);
+          await who.send('/api/professions/mine', { minutes });
         }),
     });
+    who.start(begin, t('Zejdź do Kopalni'));
     return h(
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'mine-title', 'data-guide': 'mining-form' },
@@ -2325,21 +2086,7 @@ export function mountProfessions(container, { params, navigate }) {
     if (activityFinished(activity)) {
       return systemPanel(t('Kopanie zakończone: {place}, {time}.', { place: activity.placeName, time: formatMinutes(activity.minutes) }), t('Raport czeka na odbiór.'), claimButton(avatar));
     }
-    const cancel = h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: t('Przerwij kopanie'),
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        const sure = await confirmAction({
-          title: t('Przerwać kopanie?'),
-          text: avatar ? t('Awatar wróci od razu, bez urobku, złota i doświadczenia.') : t('Postać wróci od razu, bez urobku, złota i doświadczenia.'),
-          confirmLabel: t('Przerwij'),
-          danger: true,
-        });
-        if (sure) await withButton(button, () => cancelWork(avatar));
-      },
-    });
+    const cancel = stopButton(activity, avatar, navigate);
     return workUnderWay(activity, t('Kopanie w toku: {place}, {time}.', { place: activity.placeName, time: formatMinutes(activity.minutes) }), t('Kopanie'), cancel, avatar);
   }
 
@@ -2438,15 +2185,13 @@ export function mountProfessions(container, { params, navigate }) {
     const begin = h('button', {
       type: 'button',
       class: 'button button--system',
-      disabled: who.locked,
-      text: t('Wyrusz nad Staw'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
           remember();
-          await call('POST', '/api/professions/fish', { fish: chosen, minutes, ...who.body() });
-          window.scrollTo(0, 0);
+          await who.send('/api/professions/fish', { fish: chosen, minutes });
         }),
     });
+    who.start(begin, t('Wyrusz nad Staw'));
     return h(
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'fish-title' },
@@ -2469,21 +2214,7 @@ export function mountProfessions(container, { params, navigate }) {
     if (activityFinished(activity)) {
       return systemPanel(t('Połów zakończony: {fish}, {time}.', { fish: names, time: formatMinutes(activity.minutes) }), t('Raport czeka na odbiór.'), claimButton(avatar));
     }
-    const cancel = h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: t('Przerwij połów'),
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        const sure = await confirmAction({
-          title: t('Przerwać połów?'),
-          text: avatar ? t('Awatar wróci od razu, bez ryb i bez doświadczenia.') : t('Postać wróci od razu, bez ryb i bez doświadczenia.'),
-          confirmLabel: t('Przerwij'),
-          danger: true,
-        });
-        if (sure) await withButton(button, () => cancelWork(avatar));
-      },
-    });
+    const cancel = stopButton(activity, avatar, navigate);
     return workUnderWay(activity, t('Połów w toku: {fish}, {time}.', { fish: names, time: formatMinutes(activity.minutes) }), t('Połów'), cancel, avatar);
   }
 
@@ -2510,167 +2241,30 @@ export function mountProfessions(container, { params, navigate }) {
   // the Spiżarnia, which has no limit.
   function farmForm(character, farming) {
     const who = workerPicker(character);
-    const known = farming.crops.filter((crop) => !crop.hidden);
-    const byId = new Map(known.map((crop) => [crop.id, crop]));
-    const count = farming.plots;
-    const locked = farming.plotLevels.filter((tier) => tier.plots > count);
-    // The last field, without crops no longer known, as many plots as the
-    // level gives now (new ones empty); the first time, all of the first
-    // crop. `crop`: the last one chosen, which "Obsiej puste" sows.
-    const saved = Array.isArray(farmChoice.plots) ? farmChoice.plots : null;
-    let plots = Array.from({ length: count }, (_, index) => (saved ? (byId.has(saved[index]) ? saved[index] : null) : known[0].id));
-    let crop = byId.has(farmChoice.crop) ? farmChoice.crop : known[0].id;
     const allowed = farming.minutes;
     let start = allowed.indexOf(farmChoice.minutes);
     if (start === -1) start = Math.max(0, allowed.indexOf(60));
     let minutes = allowed[start];
-
     const remember = () => {
-      farmChoice.plots = plots;
-      farmChoice.crop = crop;
       farmChoice.minutes = minutes;
       saveChoice(FARM_CHOICE, farmChoice);
     };
-    const sow = (next) => {
-      plots = next;
-      remember();
-      show();
-    };
-    const board = h('div', { class: 'farm-holder' });
-    const later = locked.map((tier) => tier.level);
-    const legend = h('p', {
-      class: 'muted farm-legend',
-      text: [
-        t('Stuknij grządkę, żeby wybrać, co na niej wyrośnie. Każda grządka może mieć inną roślinę.'),
-        later.length > 0 && t('Więcej grządek odblokujesz na {levels} poziomie Rolnictwa.', { levels: levelList(later) }),
-      ]
-        .filter(Boolean)
-        .join(' '),
-    });
-    const sowEmpty = h('button', { type: 'button', class: 'button button--world button--small', onClick: () => sow(plots.map((id) => id ?? crop)) });
-    const clear = h('button', { type: 'button', class: 'button button--world button--small', text: t('Wyczyść pole'), onClick: () => sow(plots.map(() => null)) });
     const estimate = h('p', { class: 'herb-estimate' });
     const begin = h('button', {
       type: 'button',
       class: 'button button--system',
-      disabled: who.locked,
-      text: t('Zacznij uprawę'),
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
           remember();
-          await call('POST', '/api/professions/farm', { plots, minutes, ...who.body() });
-          window.scrollTo(0, 0);
+          await who.send('/api/professions/farm', { plots: field.plots(), minutes });
         }),
     });
-
-    // A plot's sheet (1005.2): the crops known, each with its level and
-    // about how many it brings an hour from this plot (each sown plot grows
-    // on its own, since 0.7.97); the next crops the System still hides, as
-    // shadows; "Anuluj" and "Obsiej: …".
-    function chooser(index) {
-      let picked = plots[index] ?? crop;
-      const rows = h('ul', { class: 'choice-rows farm-choices', 'aria-label': t('Rośliny') });
-      const confirm = h('button', {
-        type: 'button',
-        class: 'button button--system',
-        onClick: () => {
-          crop = picked;
-          closeSheet();
-          sow(plots.map((id, other) => (other === index ? picked : id)));
-        },
-      });
-      // The soonest of the crops still hidden, one row each (1005.2).
-      const hidden = farming.crops
-        .filter((one) => one.hidden)
-        .slice(0, 3)
-        .map((one) =>
-          h(
-            'li',
-            { class: 'choice-hidden', role: 'img', 'aria-label': one.hint },
-            h('span', { class: 'choice-shadows' }, h('span', { class: 'choice-shadow' }, cropIcon(one.id))),
-            h('span', { class: 'choice-meta', text: one.hint }),
-          ),
-        );
-      function showRows() {
-        fill(
-          rows,
-          known.map((one) =>
-            h(
-              'li',
-              {},
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'choice-row',
-                  'aria-pressed': one.id === picked,
-                  onClick: () => {
-                    picked = one.id;
-                    showRows();
-                  },
-                },
-                h('span', { class: 'choice-art' }, cropIcon(one.id)),
-                h(
-                  'span',
-                  { class: 'choice-text' },
-                  h('span', { class: 'choice-name', text: one.name }),
-                  // How many the Spiżarnia has, as the fish's sheet shows it
-                  // (the author, 1.12.2026: „Przy wybieraniu co się uprawia co
-                  // się łowi itp powinno być widoczne zawsze ile czego jest w
-                  // Spiżarni”).
-                  h('span', {
-                    class: 'choice-meta',
-                    text: `${t('od poz. {level} · ok. {count} szt. na godzinę z grządki', { level: one.level, count: formatDecimal(one.perHour) })} · ${t('w Spiżarni: {count}', { count: formatNumber(one.count ?? 0) })}`,
-                  }),
-                ),
-                one.id === picked && icon('check', { size: 18 }),
-              ),
-            ),
-          ),
-          hidden,
-        );
-        confirm.textContent = t('Obsiej: {crop}', { crop: byId.get(picked).name });
-      }
-      showRows();
-      openSheet(
-        h('h2', { class: 'sheet-title', text: t('Grządka {number}: co tu wyrośnie?', { number: index + 1 }) }),
-        rows,
-        h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), confirm),
-      );
-    }
-
-    function show() {
-      const sown = plots.filter(Boolean).length;
-      fill(
-        board,
-        farmBoard(
-          plots.map((id, index) =>
-            id
-              ? farmPlot('sown', { crop: byId.get(id), label: byId.get(id).name, ariaLabel: t('Grządka {number}: {crop}', { number: index + 1, crop: byId.get(id).name }), onClick: () => chooser(index) })
-              : farmPlot('empty', { label: t('Obsiej'), ariaLabel: t('Grządka {number}: pusta', { number: index + 1 }), onClick: () => chooser(index) }),
-          ),
-          locked,
-        ),
-      );
-      sowEmpty.textContent = t('Obsiej puste: {crop}', { crop: byId.get(crop).name });
-      sowEmpty.disabled = plots.every(Boolean);
-      clear.disabled = sown === 0;
-      begin.disabled = who.locked || sown === 0;
-      if (sown === 0) {
-        estimate.textContent = t('Obsiej co najmniej jedną grządkę.');
-        return;
-      }
-      // Each crop's plots, each growing on its own (perHour: one plot's).
-      const counts = new Map();
-      for (const id of plots) if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
-      const expected = [...counts].map(([id, many]) => {
-        const middle = ((byId.get(id).perHour * minutes) / 60) * many;
-        const low = Math.max(0, Math.floor(middle * (1 - farming.spread)));
-        const high = Math.ceil(middle * (1 + farming.spread));
-        return `${byId.get(id).name} ${low === high ? formatNumber(low) : `${formatNumber(low)}–${formatNumber(high)}`}`;
-      });
-      estimate.textContent = t('Spodziewane plony: {crops}.', { crops: expected.join(', ') });
-    }
+    who.start(begin, t('Zacznij uprawę'));
+    const show = () => {
+      begin.disabled = who.locked || field.sown() === 0;
+      estimate.textContent = farmYield(farming, field.plots(), minutes);
+    };
+    const field = farmField(farming, farmChoice, { onSow: show });
 
     const picker = minutesPicker(
       allowed,
@@ -2686,12 +2280,10 @@ export function mountProfessions(container, { params, navigate }) {
     return h(
       'section',
       { class: 'card farm-card', 'aria-labelledby': 'farm-title' },
-      h('h2', { class: 'section-title', id: 'farm-title', text: fieldTitle(count, locked) }),
-      stockStrip(t('W Spiżarni'), stockOf(known, (crop) => cropIcon(crop.id))),
+      h('h2', { class: 'section-title', id: 'farm-title', text: field.title }),
+      stockStrip(t('W Spiżarni'), stockOf(farming.crops.filter((crop) => !crop.hidden), (crop) => cropIcon(crop.id))),
       who.element,
-      board,
-      legend,
-      h('div', { class: 'farm-actions' }, sowEmpty, clear),
+      field.elements,
       picker.element,
       estimate,
       farming.mastery && h('p', { class: 'muted', text: farming.mastery }),
@@ -2742,21 +2334,7 @@ export function mountProfessions(container, { params, navigate }) {
         field.element,
       );
     }
-    const cancel = h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: t('Przerwij uprawę'),
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        const sure = await confirmAction({
-          title: t('Przerwać uprawę?'),
-          text: avatar ? t('Awatar wróci od razu, bez plonów i bez doświadczenia.') : t('Postać wróci od razu, bez plonów i bez doświadczenia.'),
-          confirmLabel: t('Przerwij'),
-          danger: true,
-        });
-        if (sure) await withButton(button, () => cancelWork(avatar));
-      },
-    });
+    const cancel = stopButton(activity, avatar, navigate);
     return workUnderWay(activity, t('Uprawa na Systemowym Polu: {plots}, {time}.', { plots: what, time: formatMinutes(activity.minutes) }), t('Uprawa'), cancel, avatar, field);
   }
 
@@ -2894,15 +2472,13 @@ export function mountProfessions(container, { params, navigate }) {
       const start = h('button', {
         type: 'button',
         class: 'button button--system',
-        disabled: who.locked,
-        text: t('Gotuj potrawy'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             remember();
-            await call('POST', '/api/professions/cook', { recipe: recipe.id, count, ...who.body() });
-            window.scrollTo(0, 0);
+            await who.send('/api/professions/cook', { recipe: recipe.id, count });
           }),
       });
+      who.start(start, t('Gotuj potrawy'));
       return [
         h(
           'div',
@@ -2938,29 +2514,7 @@ export function mountProfessions(container, { params, navigate }) {
     if (activityFinished(activity)) {
       return systemPanel(t('Gotowanie zakończone: {what}.', { what }), t('Raport czeka na odbiór.'), claimButton(avatar));
     }
-    const cancel = h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: t('Przerwij gotowanie'),
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        const done = Math.min(activity.count, Math.floor((activity.count * (serverNow() - activity.startedAt)) / (activity.endsAt - activity.startedAt)));
-        const sure = await confirmAction({
-          title: t('Przerwać gotowanie?'),
-          text:
-            done > 0
-              ? t('Gotowe potrawy ({count}) trafią do Spiżarni, a składniki na resztę wrócą.', { count: formatNumber(done) })
-              : t('Żadna potrawa nie jest jeszcze gotowa. Składniki wrócą na swoje miejsce.'),
-          confirmLabel: t('Przerwij'),
-          danger: true,
-        });
-        if (!sure) return;
-        await withButton(button, async () => {
-          const { report } = await cancelWork(avatar);
-          if (report) openReport(report);
-        });
-      },
-    });
+    const cancel = stopButton(activity, avatar, navigate);
     return workUnderWay(activity, t('Gotowanie w toku: {what}, {time}.', { what, time: formatMinutes(activity.minutes) }), t('Gotowanie'), cancel, avatar);
   }
 
@@ -3246,15 +2800,13 @@ export function mountProfessions(container, { params, navigate }) {
       const start = h('button', {
         type: 'button',
         class: 'button button--system',
-        disabled: who.locked,
-        text: t('Zacznij wyrób'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             remember();
-            await call('POST', '/api/professions/jewel', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel, ...who.body() });
-            window.scrollTo(0, 0);
+            await who.send('/api/professions/jewel', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel });
           }),
       });
+      who.start(start, t('Zacznij wyrób'));
       return [
         h(
           'div',
@@ -3297,334 +2849,22 @@ export function mountProfessions(container, { params, navigate }) {
     );
   }
 
-  // Setting a gem (912 A, the author 13.11.2026: „Przy oprawianiu
-  // przedmiotów powinna wyświetlać się karta postaci z ekwipunkiem w
-  // odpowiednich miejscach i po prostu powinno się klikać przedmiot i
-  // oprawiać”): the character's figure with its worn items in their places,
-  // each with a mark of the gem set in it or an empty socket, and the Rdzeń
-  // once open; a tap opens a sheet with the item and its gem now, the gem to
-  // set (those the System still hides are shadows), what it gives, the time
-  // and „Oprawiaj”. A gem already in the item is lost, and only a stronger
-  // one takes its place (the author, 13.11.2026). Under the figure „Z
-  // plecaka”, the bag's items, which open the same sheet; while the
-  // character explores only they do, the figure
-  // dim (the author, 20.11.2026: „Dodatkowa rubryka na oprawianiu gdzie są
-  // przedmioty z plecaka i w trakcie wyprawy ją tylko można ruszać”). With
-  // no one free for a new work, the figure and „Z plecaka” dim both, and
-  // the line over them says why, in place of the busy panel over the tabs
-  // (21.11.2026: players could not find „Z plecaka” then).
+  // Setting a gem (912 A): the character's figure with what it wears, its
+  // companions' items and the bag's (setting-form.js), with who does it over
+  // them. With no one to take a new work, the figure and „Z plecaka” dim
+  // both, and the line over them says why (21.11.2026: players could not
+  // find „Z plecaka” then).
   function setForm(character, jewelcrafting) {
-    // The Rdzeń takes a gem too, once it is open (863 A, screens/core.js).
-    const coreSlot = state.content.slots.find((slot) => slot.id === 'core');
-    const allGems = jewelcrafting.gems;
-    const coreGem = character.core?.gem ? (typeof character.core.gem === 'string' ? allGems.find((gem) => gem.id === character.core.gem) : character.core.gem) : null;
-    const core = character.core?.open ? { id: 'core', core: true, name: coreSlot?.name ?? t('Rdzeń'), slotName: t('Artefakty Rdzenia'), gem: coreGem, pendingGem: character.core.pendingGem ?? null } : null;
-    const worn = [...state.content.slots.map((slot) => character.equipment[slot.id]).filter(Boolean), ...(core ? [core] : [])];
-    // Every item of the bag takes a gem as a worn one does (settingOrder on
-    // the server), the highest level first, then the rarest.
-    const rarityRank = (item) => state.content.rarities.findIndex((one) => one.id === item.rarity);
-    const bag = [...character.bag].sort((a, b) => b.level - a.level || rarityRank(b) - rarityRank(a));
-    // On an exploration what the character wears and the Rdzeń wait for its
-    // end, as the exploration's report is made with them (requireAtHome on
-    // the server).
-    const away = buildLocked(character);
-    // No one free for a new work: nothing takes a tap, and the hint says why.
-    const idle = !anyFree(character);
-    const lines = settingLines(character, idle, character.activity ? t(DOING[character.activity.kind] ?? 'jest na wyprawie') : '');
-    const head = h('h2', { class: 'section-title', id: 'set-title', text: t('Oprawianie') });
-    const card = (...children) => h('section', { class: 'card gather-card', 'aria-labelledby': 'set-title', 'data-guide': 'jewel-setting' }, head, children);
-    // The hired companions who wear something (1.12.2026), with their items.
-    const companions = jewelcrafting.companions ?? [];
-    if (worn.length === 0 && bag.length === 0 && companions.length === 0) return card(h('p', { class: 'muted', text: idle ? lines.hint : t('Załóż przedmiot, żeby oprawić w nim kamień.') }));
-    const gems = allGems.filter((gem) => !gem.hidden);
-    const who = idle ? null : workerPicker(character);
-    const itemArt = (each) => (each.core ? coreSlotArt() : (itemSprite(each) ?? icon('ring', { size: 24 })));
-    const titleOf = (each) => (each.core ? each.name : itemTitle(each));
-    const gemNow = (each) => (each.gem ? `${each.gem.name} +${percentText(each.gem.bonus)}` : t('bez kamienia'));
-    const gemMeta = (each) =>
-      `+${percentText(each.bonus)} · ${each.chest ? t('masz: {have}', { have: haveText(each.have, each.chest) }) : t('w plecaku: {count}', { count: formatNumber(each.have) })} · ${formatMinutes(each.minutes)}`;
-    // A gem's mark on a slot: its picture in a ring of its colour, or a
-    // dashed socket when the item has none.
-    const gemMark = (gem) => {
-      if (!gem) return h('span', { class: 'set-socket', 'aria-hidden': 'true' });
-      const mark = h('span', { class: 'set-gem', title: gem.name, 'aria-hidden': 'true' }, mineralSprite(gem.id));
-      if (gem.color) mark.style.setProperty('--gem', gem.color);
-      return mark;
-    };
-
-    // The figure as the Postać tab draws it: the forest (or the bought
-    // background) with the class's figure in the character's look, the
-    // slots in two columns, and over each worn item its gem's mark.
-    const slotButton = (slot) => {
-      if (slot.locked) {
-        if (!core) return h('span', { class: 'slot slot--core slot--locked', 'aria-hidden': 'true' }, coreSlotArt());
-        return h(
-          'button',
-          {
-            type: 'button',
-            class: 'slot slot--core slot--open',
-            'data-guide': `set-slot-${slot.id}`,
-            disabled: away || idle,
-            'aria-label': t('{slot}: {gem}', { slot: core.name, gem: gemNow(core) }),
-            onClick: () => openSetting(core),
-          },
-          coreSlotArt(),
-          gemMark(core.gem),
-        );
-      }
-      const item = character.equipment[slot.id];
-      if (!item) return h('span', { class: 'slot slot--empty', 'aria-hidden': 'true' }, icon(SLOT_ICONS[slot.id], { size: 24 }));
-      return h(
-        'button',
-        {
-          type: 'button',
-          class: 'slot',
-          'data-guide': `set-slot-${slot.id}`,
-          disabled: away || idle,
-          vars: { '--rarity': item.color },
-          'aria-label': t('{slot}: {item}, {gem}', { slot: slot.name, item: itemTitle(item), gem: gemNow(item) }),
-          onClick: () => openSetting(item),
-        },
-        itemSprite(item) ?? icon(SLOT_ICONS[slot.id], { size: 24 }),
-        gemMark(item.gem),
-      );
-    };
-    const column = (side) => h('div', { class: `slots slots--${side}` }, state.content.slots.filter((slot) => slot.column === side).map(slotButton));
-    const layers = portraitLayers(characterLook(character), character.cosmetics);
-    const frame = h('div', { class: `portrait${layers.length > 1 ? ' portrait--framed' : ''}` }, layers, column('left'), column('right'));
-    const example = gems[0];
-    const legend = h(
-      'p',
-      { class: 'set-legend muted' },
-      example && h('span', {}, gemMark(example), t('oprawiony kamień')),
-      h('span', {}, gemMark(null), t('bez kamienia')),
-    );
-
-    // The items the hired companions wear (the author, 1.12.2026: „Trzeba
-    // też jakoś zrobić tak, by przedmioty założone przez towarzyszy też
-    // mogły być oprawiane”), worn items too, so under the figure and over
-    // „Z plecaka”: each companion with its face and name, and its items as
-    // the figure's slots, each with its gem's mark or an empty socket, the
-    // card under the mouse on a computer; a tap opens the same sheet. They
-    // wait while the character explores, as what it wears does
-    // (requireAtHome on the server), and dim with no one free.
-    const companionSlot = (companion, item) =>
-      itemTip(
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'slot',
-            disabled: away || idle,
-            vars: { '--rarity': item.color },
-            'aria-label': t('{slot}: {item}, {gem}', { slot: item.slotName, item: itemTitle(item), gem: gemNow(item) }),
-            onClick: () => openSetting({ ...item, companion }),
-          },
-          itemSprite(item) ?? icon(SLOT_ICONS[item.slot], { size: 24 }),
-          gemMark(item.gem),
-        ),
-        item,
-      );
-    const companionRow = (companion) => {
-      const bust = companionBust(companion.classId, companion.appearance, companion.form);
-      return h(
-        'li',
-        { class: 'set-companion' },
-        bust && h('span', { class: 'set-companion-bust', 'aria-hidden': 'true' }, bust),
-        h(
-          'div',
-          { class: 'set-companion-body' },
-          h('p', { class: 'set-companion-name', text: companion.name }),
-          h('div', { class: 'set-companion-slots', role: 'group', 'aria-label': companion.name }, companion.items.map((item) => companionSlot(companion, item))),
-        ),
-      );
-    };
-    const companionSection =
-      companions.length > 0 &&
-      h(
-        'section',
-        { class: 'set-companions', 'aria-labelledby': 'set-companions-title' },
-        h('h3', { class: 'workshop-subtitle', id: 'set-companions-title', text: t('Towarzysze') }),
-        h('ul', { class: 'set-companion-list' }, companions.map(companionRow)),
-      );
-
-    // „Z plecaka”: each item of the bag with its picture, name and level, and
-    // its gem's mark or an empty socket as on the figure; a tap opens the
-    // same sheet. A long bag shows SET_BAG_STEP of them, and as many more
-    // with each „Pokaż kolejne”.
-    const bagRow = (item) =>
-      h(
-        'button',
-        { type: 'button', class: 'item-row set-bag-row', disabled: idle, onClick: () => openSetting(item) },
-        itemSummary(item),
-        h('span', { class: 'set-bag-gem' }, gemMark(item.gem), h('span', { class: 'visually-hidden', text: gemNow(item) })),
-      );
-    const bagList = h('ul', { class: 'item-list' });
-    const more = h('button', { type: 'button', class: 'button button--world', text: t('Pokaż kolejne'), onClick: () => showBag(bagList.childElementCount + SET_BAG_STEP) });
-    const showBag = (count) => {
-      fill(bagList, bag.slice(0, count).map((item) => h('li', {}, bagRow(item))));
-      more.hidden = count >= bag.length;
-    };
-    showBag(SET_BAG_STEP);
-    const bagSection = h(
+    const idle = !anyoneTakes(character);
+    const who = workerPicker(character);
+    const form = settingForm(character, jewelcrafting, { who, idle });
+    return h(
       'section',
-      { class: 'set-bag', 'aria-labelledby': 'set-bag-title' },
-      h('h3', { class: 'workshop-subtitle', id: 'set-bag-title', text: t('Z plecaka') }),
-      // What the section is for (21.11.2026).
-      lines.bag && h('p', { class: 'muted small set-bag-note', text: lines.bag }),
-      bag.length === 0 ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów do oprawienia.') }) : [bagList, more],
-    );
-
-    // The sheet of one item: the item and its gem now, the gem to set and
-    // the start, as the tab's form was before. A companion's item
-    // (`item.companion`) is named by the companion and its slot, as it
-    // has no id, and its line says who wears it.
-    function openSetting(item) {
-      setChoice.item = item.id;
-      // The gem remembered, unless weaker than the one in the item; else the
-      // first one the item can take that is in the bag, else the first it can take.
-      const fits = (gem) => !(item.gem && (gem.id === item.gem.id || gem.bonus < item.gem.bonus));
-      let gem =
-        gems.find((candidate) => candidate.id === setChoice.gem && fits(candidate)) ??
-        gems.find((candidate) => fits(candidate) && candidate.have > 0) ??
-        gems.find(fits) ??
-        gems.find((candidate) => candidate.id === setChoice.gem) ??
-        gems[0];
-      const stones = choiceList(t('Kamienie'), { unknown: (count) => countOf(count, 'nieznany kamień', 'nieznane kamienie', 'nieznanych kamieni') });
-      const details = h('div', { class: 'stack' });
-      // In the simplified mode, what the chosen gem would make of the Moc
-      // (#287): the character's for what it wears and the Rdzeń, the item's
-      // own for one in the bag, the companion's for its item; asked of the
-      // server once, as the sheet opens (jewelSettingPower).
-      let powers = null;
-      const powerLine = () => {
-        const after = powers?.gems[gem.id];
-        if (after === undefined) return null;
-        const words = { now: formatNumber(powers.now), after: formatNumber(after) };
-        const female = item.companion?.appearance === 'female';
-        const text =
-          powers.who === 'companion'
-            ? female
-              ? t('Moc towarzyszki: {now} → {after}', words)
-              : t('Moc towarzysza: {now} → {after}', words)
-            : powers.who === 'item'
-              ? t('Moc przedmiotu: {now} → {after}', words)
-              : t('Moc postaci: {before} → {after}', { before: words.now, after: words.after });
-        return h('p', { class: 'herb-estimate simple-set-power' }, h('span', { text }), ' ', powerChange(after - powers.now));
-      };
-      if (simpleMode()) {
-        const query = item.core ? 'core=1' : item.companion ? `companionId=${encodeURIComponent(item.companion.id)}&slot=${encodeURIComponent(item.slot)}` : `itemId=${encodeURIComponent(item.id)}`;
-        call('GET', `/api/professions/jewel/power?${query}`)
-          .then((answer) => {
-            powers = answer;
-            if (details.isConnected) show();
-          })
-          .catch(() => {});
-      }
-      const remember = () => {
-        setChoice.gem = gem.id;
-        saveChoice(SET_CHOICE, setChoice);
-      };
-      function show() {
-        stones.show(
-          { art: mineralIcon(gem.id), name: gem.name, meta: gemMeta(gem) },
-          gems.map((each) => ({ id: each.id, art: mineralIcon(each.id), name: each.name, meta: gemMeta(each), on: each.id === gem.id })),
-          allGems.filter((each) => each.hidden).map((each) => ({ art: mineralIcon(each.id), level: each.level, hint: each.hint })),
-          (id) => {
-            gem = gems.find((each) => each.id === id);
-            remember();
-            show();
-          },
-        );
-        const same = item.gem?.id === gem.id;
-        // A gem weaker than the one in the item never takes its place.
-        const weaker = !same && Boolean(item.gem) && gem.bonus < item.gem.bonus;
-        const start = h('button', {
-          type: 'button',
-          class: 'button button--system',
-          text: t('Oprawiaj'),
-          disabled: same || weaker || gem.have === 0,
-          onClick: async (event) => {
-            const button = event.currentTarget;
-            if (item.gem) {
-              const sure = await confirmAction({
-                title: t('Oprawić nowy kamień?'),
-                text: t('{old} w przedmiocie {item} rozpadnie się, a jego miejsce zajmie {gem}.', { old: item.gem.name, item: titleOf(item), gem: gem.name }),
-                confirmLabel: t('Oprawiaj'),
-                danger: true,
-              });
-              if (!sure) return;
-            }
-            await withButton(button, async () => {
-              remember();
-              const target = item.companion ? { companionId: item.companion.id, slot: item.slot } : { itemId: item.id };
-              await call('POST', '/api/professions/jewel', { set: true, ...target, gem: gem.id, ...who?.body() });
-              closeSheet();
-              window.scrollTo(0, 0);
-            });
-          },
-        });
-        fill(
-          details,
-          powerLine(),
-          h('p', {
-            class: 'herb-estimate',
-            text: item.core
-              ? t('Wszystkie liczby wchłoniętych Artefaktów wzrosną o {bonus}.', { bonus: percentText(gem.bonus) })
-              : t('Wszystkie liczby przedmiotu wzrosną o {bonus}, każda co najmniej o 1.', { bonus: percentText(gem.bonus) }),
-          }),
-          h('p', { class: 'herb-estimate', text: inLine(t('Czas oprawiania: {time}. Zużyjesz: 1 × {gem}.', { time: formatMinutes(gem.minutes), gem: gem.name }), chestUse([{ name: gem.name, count: 1, have: gem.have, chest: gem.chest }])) }),
-          item.gem && !same && !weaker && h('p', { class: 'herb-room herb-room--full', text: t('Nowy kamień zniszczy obecny: {gem}.', { gem: gemNow(item) }) }),
-          same && h('p', { class: 'herb-room', text: item.core ? t('{gem} już tkwi w Rdzeniu.', { gem: gem.name }) : t('{gem} już tkwi w tym przedmiocie.', { gem: gem.name }) }),
-          weaker &&
-            h('p', {
-              class: 'herb-room',
-              text: item.core
-                ? t('W Rdzeniu tkwi {gem}. Oprawisz w nim tylko mocniejszy kamień.', { gem: item.gem.name })
-                : t('W tym przedmiocie tkwi {gem}. Oprawisz w nim tylko mocniejszy kamień.', { gem: item.gem.name }),
-            }),
-          !weaker && gem.have === 0 && h('p', { class: 'herb-room herb-room--full', text: t('Brakuje kamienia: {gem}. Wydobędziesz go w Górnictwie.', { gem: gem.name }) }),
-          !weaker && gem.have === 0 && h('a', { class: 'button button--world', href: HASHES.mining, onClick: closeSheet, text: t('Do Górnictwa') }),
-          start,
-        );
-      }
-      show();
-      openSheet(
-        h('h2', { class: 'sheet-title', text: t('Oprawianie') }),
-        h(
-          'div',
-          { class: 'set-chosen' },
-          h('span', { class: 'set-chosen-art', vars: item.core ? {} : { '--rarity': item.color } }, itemArt(item)),
-          h(
-            'div',
-            {},
-            h('p', { class: 'item-title', vars: item.core ? {} : { '--rarity': item.color }, text: titleOf(item) }),
-            h('p', { class: 'muted small', text: [item.slotName, item.companion && t('nosi {name}', { name: item.companion.name }), gemNow(item)].filter(Boolean).join(' · ') }),
-          ),
-        ),
-        h('p', { class: 'duration-title', text: t('Kamień') }),
-        stones.element,
-        details,
-      );
-    }
-
-    // A gem the Awatar set on the way waits for the character's return
-    // (pendingGem, jewelcraft.js on the server), said under the hint.
-    const waitingText = (each) => {
-      const words = { gem: each.pendingGem.name, item: titleOf(each) };
-      if (each.core) return t('Kamień ({gem}) czeka: trafi do Rdzenia, gdy postać wróci z wyprawy.', words);
-      return t('Kamień ({gem}) czeka: trafi do przedmiotu {item}, gdy postać wróci z wyprawy.', words);
-    };
-    // Away or with no one free, the line in the hint's place says why the
-    // figure is dim (settingLines).
-    return card(
-      who?.element,
-      h('p', { class: 'herb-estimate set-hint', text: lines.hint }),
-      worn.filter((each) => each.pendingGem).map((each) => h('p', { class: 'muted small', text: waitingText(each) })),
-      h('div', { class: 'set-doll' }, h('div', { class: 'portrait-wrap' }, frame)),
-      legend,
-      companionSection,
-      bagSection,
+      { class: 'card gather-card', 'aria-labelledby': 'set-title', 'data-guide': 'jewel-setting' },
+      h('h2', { class: 'section-title', id: 'set-title', text: t('Oprawianie') }),
+      form.empty
+        ? h('p', { class: 'muted', text: form.empty })
+        : [!idle && who.element, h('p', { class: 'herb-estimate set-hint', text: form.hint }), form.waiting, form.figure, form.legend, form.companions, form.bag],
     );
   }
 
@@ -3637,30 +2877,7 @@ export function mountProfessions(container, { params, navigate }) {
     if (activityFinished(activity)) {
       return systemPanel(set ? t('Oprawianie zakończone: {gem} w przedmiocie {item}.', set) : t('Wyrób zakończony: {what}.', { what }), t('Raport czeka na odbiór.'), claimButton(avatar));
     }
-    const cancel = h('button', {
-      type: 'button',
-      class: 'button button--world',
-      text: activity.set ? t('Przerwij oprawianie') : t('Przerwij wyrób'),
-      onClick: async (event) => {
-        const button = event.currentTarget;
-        const done = activity.set ? 0 : Math.min(activity.count, Math.floor((activity.count * (serverNow() - activity.startedAt)) / (activity.endsAt - activity.startedAt)));
-        const sure = await confirmAction({
-          title: activity.set ? t('Przerwać oprawianie?') : t('Przerwać wyrób?'),
-          text: activity.set
-            ? t('Kamień wróci do plecaka.')
-            : done > 0
-              ? t('Gotowa biżuteria ({count}) zostanie, a kamienie i kruszec na resztę wrócą.', { count: formatNumber(done) })
-              : t('Żadna sztuka nie jest jeszcze gotowa. Kamienie i kruszec wrócą.'),
-          confirmLabel: t('Przerwij'),
-          danger: true,
-        });
-        if (!sure) return;
-        await withButton(button, async () => {
-          const { report } = await cancelWork(avatar);
-          if (report) openReport(report);
-        });
-      },
-    });
+    const cancel = stopButton(activity, avatar, navigate);
     const time = formatMinutes(activity.minutes);
     return set
       ? workUnderWay(activity, t('Oprawianie w toku: {gem} w przedmiocie {item}, {time}.', { ...set, time }), t('Oprawianie'), cancel, avatar)
@@ -3678,6 +2895,7 @@ export function mountProfessions(container, { params, navigate }) {
       render();
       return;
     }
+    people?.update(now);
     for (const timer of timers) showTimer(timer, now);
   }
 

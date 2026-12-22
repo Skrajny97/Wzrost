@@ -9,6 +9,7 @@
     "name",
     "tag",
     "invites",
+    "applications",
     "tabs",
     "seat",
     "shrine",
@@ -144,6 +145,24 @@
     "invites": {
       "type": "integer",
       "minimum": 1
+    },
+    "applications": {
+      "description": "Zgłoszenia do gildii (guild-applications.js).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["atOnce", "days", "againDays", "wordLength", "waitingMost", "quietDays", "pushEveryMinutes", "page", "levelMost"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "atOnce": { "type": "integer", "minimum": 1 },
+        "days": { "type": "integer", "minimum": 1 },
+        "againDays": { "type": "integer", "minimum": 1 },
+        "wordLength": { "type": "integer", "minimum": 1 },
+        "waitingMost": { "type": "integer", "minimum": 1 },
+        "quietDays": { "type": "integer", "minimum": 1 },
+        "pushEveryMinutes": { "type": "integer", "minimum": 1 },
+        "page": { "type": "integer", "minimum": 1 },
+        "levelMost": { "type": "integer", "minimum": 1 }
+      }
     },
     "tabs": {
       "description": "Zakładki strony Gildii (src/client/screens/guild.js), w tej kolejności. Wojna (war) tylko tam, gdzie GUILD_WARS jest włączone; Kram (stall, 1202 A) przed nią.",
