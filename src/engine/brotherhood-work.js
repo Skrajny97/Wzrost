@@ -284,16 +284,12 @@ export const stocked = (place, more, content) =>
 
 /**
  * Whether a room works for the house now though it was told otherwise: the
- * house has been a day without what this room gives, and it is the first of
- * those that give it (the Kuchnia for food, the Kuźnia for tools).
+ * house has been a day without what this room gives.
  * @param {Place} place
  * @param {string} roomId
  * @param {Content} content
  */
-export function helpsItself(place, roomId, content) {
-  const { house: store } = roomOf(roomId, content);
-  return place.lack[/** @type {HouseStore} */ (store)] === -1 && rules(content).rooms.find((/** @type {any} */ room) => room.house === store && place.rooms[room.id]).id === roomId;
-}
+export const helpsItself = (place, roomId, content) => place.lack[/** @type {HouseStore} */ (roomOf(roomId, content).house)] === -1;
 
 /**
  * What the next work takes of the house's stores: worth so many days of one
@@ -333,9 +329,9 @@ function hourLater(place, content) {
   const state = { fed: share('food'), sharp: share('tools') };
   /** @type {Place} */
   let next = { ...place, stores: { ...place.stores, food: place.stores.food - (need.food / 24) * state.fed, tools: place.stores.tools - (need.tools / 24) * state.sharp } };
-  // Nobody starves by order: after a day without something, the first room
-  // that gives it works for the house unasked, till there is some for two
-  // days and for the next work.
+  // Nobody starves by order: after a day without something, the rooms that
+  // give it work for the house unasked, till there is some for two days and
+  // for the next work.
   /** @type {Partial<Record<HouseStore, number>>} */
   const lack = {};
   const work = workStores(place, content);

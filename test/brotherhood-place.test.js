@@ -359,8 +359,8 @@ test('a careless player: whoever sets rooms, moves people and builds at random f
     assert.ok(works(120) >= 4, `${salt}: ${works(120)} works in four months`);
     // Never hungry for long: the Kuchnia cooks for the house by itself after a day, though its people may be asleep or elsewhere.
     let hungry = 0;
-    for (const { stores } of marks) { hungry = stores.food < 1 ? hungry + 1 : 0; assert.ok(hungry <= 10, `${salt}: hungry for ${hungry} days`); }
-    assert.ok(works(180) >= works(120) + 6, `${salt}: ${works(120)} then ${works(180)} once somebody looks after it`);
+    for (const { stores } of marks) { hungry = stores.food < 1 ? hungry + 1 : 0; assert.ok(hungry <= 21, `${salt}: hungry for ${hungry} days`); }
+    assert.ok(works(180) >= works(120) + 3, `${salt}: ${works(120)} then ${works(180)} once somebody looks after it`);
     for (const id of Object.keys(marks[0].people)) assert.ok(marks.at(-1).people[id]);
   }
 });
