@@ -1,0 +1,14 @@
+{
+  "id": "perun-ore",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a cut gemstone, tall hexagonal faceted cut, deep storm violet with crisp lighter facets and bright highlights, one bold zigzag lightning bolt of glowing yellow-white light caught inside the gem, a few tiny yellow sparks around it, the gem alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/minerals/ruby.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023217642176310224
+  },
+  "images": 1
+}
