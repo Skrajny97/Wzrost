@@ -2124,13 +2124,16 @@ test('the threat estimate for one inner region stays well within the CPU budget'
   // here, so the limits are 100 ms here and 200 ms there, from 6 and 10.
   // Since 22.12.2026 those that meet the elite for sure are fought beside
   // those without, from where the two part, and the sample fights are gone:
-  // about 1.4 times the work, so 140 and 300.
+  // about 1.4 times the work, so 140 and 300. Counted in the processor's
+  // time, not the clock's: beside other programs the clock told 227 ms where
+  // the work took about 95.
   const limit = process.env.CI ? 300 : 140;
   let best = Infinity;
   for (let round = 0; round < 5; round++) {
-    const started = performance.now();
+    const started = process.cpuUsage();
     for (const { character, equipped } of cases) faintChances({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content);
-    best = Math.min(best, (performance.now() - started) / cases.length);
+    const { user, system } = process.cpuUsage(started);
+    best = Math.min(best, (user + system) / 1000 / cases.length);
   }
   assert.ok(best < limit, `the average estimate took too long: ${best.toFixed(2)} ms (limit ${limit} ms)`);
 });

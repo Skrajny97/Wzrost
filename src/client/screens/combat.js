@@ -146,11 +146,15 @@ function askLand(land, ask) {
 }
 
 // The highest of `places` (lowest first) whose threat at `minutes` is low
-// or moderate: { place, rating }, or null.
+// or moderate and where the explorations without the elite and the champion,
+// which are most of them, are seldom lost (THREAT_LIMITS and
+// RECOMMENDED_BELOW in the engine): { place, rating, safe }, or null.
 function highestSafe(places, answers, minutes) {
   for (let index = places.length - 1; index >= 0; index -= 1) {
-    const rating = keptRating(answers[places[index].id], minutes);
-    if (rating === 'low' || rating === 'moderate') return { place: places[index], rating };
+    const answer = answers[places[index].id];
+    const rating = keptRating(answer, minutes);
+    const seldom = (answer?.faintAvoiding?.[minutes] ?? 0) < (state.content.recommendedBelow ?? 0.1);
+    if ((rating === 'low' || rating === 'moderate') && seldom) return { place: places[index], rating, safe: true };
   }
   return null;
 }
@@ -1300,8 +1304,8 @@ export function mountCombat(container, { params, navigate }) {
   // „Twoja wyprawa” on top of Eksploracja (1575): the place to go now, a
   // tap away from its screen, and the start there at one tap. The place is
   // the highest open one whose threat at the circles' length (ringMinutes:
-  // an hour) is low or moderate, as its card counts it before any tap
-  // (landAsk). The lands go from the highest open one down, three at most,
+  // an hour) is low or moderate (highestSafe), as its card counts it before
+  // any tap (landAsk). The lands go from the highest open one down, three at most,
   // each asked once (askLand), till one has such a place; without any, the
   // place of the lowest threat among them, the lower on a tie.
   // `lands`: the open lands, lowest first; `known(land)`: a land's answers,
@@ -1355,7 +1359,7 @@ export function mountCombat(container, { params, navigate }) {
         fill(body, h('p', { class: 'muted trip-note', text: t('Nie udało się sprawdzić zagrożenia. Wybierz miejsce w krainie poniżej.') }));
         return;
       }
-      const { place, land, rating, minutes } = pick;
+      const { place, land, rating, minutes, safe = false } = pick;
       const landHash = `${HOME}/${land.id}`;
       const hash = `${landHash}/${place.id}`;
       const art = landArt(land.id);
@@ -1371,7 +1375,6 @@ export function mountCombat(container, { params, navigate }) {
         areaOpen(lastPlace, character) &&
         character.huntDurations.includes(last.minutes) &&
         !(lastPlace === place && last.minutes === minutes);
-      const safe = rating === 'low' || rating === 'moderate';
       fill(
         body,
         h(
@@ -1417,8 +1420,8 @@ export function mountCombat(container, { params, navigate }) {
         h('p', {
           class: 'muted trip-note',
           text: safe
-            ? t('Polecane to najwyższe miejsce, w którym zagrożenie jest niskie albo umiarkowane. Stuknij w nie, żeby wybrać inne opcje.')
-            : t('Nigdzie zagrożenie nie jest niskie ani umiarkowane, a tu jest najniższe. Stuknij w miejsce, żeby wybrać krótszą wyprawę.'),
+            ? t('Polecane to najwyższe miejsce, w którym rzadko przegrasz. Stuknij w nie, żeby wybrać inne opcje.')
+            : t('Wszędzie łatwo teraz o porażkę, a tu zagrożenie jest najniższe. Stuknij w miejsce, żeby wybrać krótszą wyprawę.'),
         }),
       );
     };
@@ -1952,11 +1955,13 @@ export function mountCombat(container, { params, navigate }) {
       Boolean(known) && known.build === buildKey(state.character) && known.healing === healingQuery() && known.hard === hardQuery() && known.party === partyKey();
     const ratingsOf = (known) => (avoiding() ? known.threatAvoiding : seeking() ? (known.threatSeeking ?? known.threat) : known.threat);
     const faintsOf = (known) => (avoiding() ? known.faintAvoiding : seeking() ? (known.faintSeeking ?? known.faint) : known.faint);
-    const limits = state.content.threatLimits ?? [0.01, 0.05, 0.15];
+    const limits = state.content.threatLimits ?? [0.05, 0.2, 0.5];
     const levelOf = (chance) => THREAT_ORDER[limits.findIndex((limit) => chance < limit)] ?? THREAT_ORDER.at(-1);
     const percentOf = (chance) => Math.min(99, Math.max(1, Math.round((chance ?? 0) * 100)));
-    // Kept in one line, "ok." with its number.
-    const faintText = (level, chance) => (level === 'low' ? t('poniżej 1%') : t('ok. {percent}%', { percent: percentOf(chance) })).replaceAll(' ', '\u00a0');
+    // The chance itself, not its step ("niskie" goes up to 5%). Kept in one
+    // line, "ok." with its number.
+    const under = (chance) => (chance ?? 0) < 0.01;
+    const faintText = (chance) => (under(chance) ? t('poniżej 1%') : t('ok. {percent}%', { percent: percentOf(chance) })).replaceAll(' ', '\u00a0');
     // The marker within its level's step, by where the chance lies between
     // the step's limits.
     function markerAt(level, chance) {
@@ -1986,10 +1991,9 @@ export function mountCombat(container, { params, navigate }) {
             : t('Za trudne na teraz.');
       for (let shorter = index - 1; shorter >= 0; shorter -= 1) {
         const at = allowed[shorter];
-        if (ratings[at] === 'low') return { good: false, text: `${lead} ${t('Przy {time} szansa porażki spada poniżej 1% (niskie).', { time: formatMinutes(at) })}` };
-        if (ratings[at] === 'moderate') {
-          return { good: false, text: `${lead} ${t('Przy {time} szansa porażki spada do ok. {percent}% (umiarkowane).', { time: formatMinutes(at), percent: percentOf(faints?.[at]) })}` };
-        }
+        if (ratings[at] !== 'low' && ratings[at] !== 'moderate') continue;
+        const values = { time: formatMinutes(at), percent: percentOf(faints?.[at]), level: t(THREAT_NAMES[ratings[at]]) };
+        return { good: false, text: `${lead} ${under(faints?.[at]) ? t('Przy {time} szansa porażki spada poniżej 1% ({level}).', values) : t('Przy {time} szansa porażki spada do ok. {percent}% ({level}).', values)}` };
       }
       const shortest = ratings[allowed[0]] ?? level;
       return { good: false, text: `${lead} ${t('Nawet przy {time} zagrożenie zostaje {level}.', { time: formatMinutes(allowed[0]), level: t(THREAT_NAMES[shortest]) })}` };
@@ -2024,15 +2028,16 @@ export function mountCombat(container, { params, navigate }) {
     // The same beside the threat's level on the condensed screen.
     const chanceShort = (known) => (avoiding() || !known.foe ? 'porażka {chance}' : known.foe === 'champion' ? 'z czempionem {chance}' : 'z elitą {chance}');
     // The poster in hand for this place: that its target is counted, and the
-    // chance without it where that is another step of the gauge.
+    // chance without it where that is another step of the gauge or at least
+    // ten points less, as for "Unikaj" (calmer).
     const wantedLine = h('p', { class: 'threat-gauge-wanted', hidden: true });
     const showWanted = (known, chance) => {
       const poster = known?.wanted;
       wantedLine.hidden = !poster;
       if (!poster) return;
       const without = (avoiding() ? poster.faintAvoiding : seeking() ? poster.faintSeeking : poster.faint)?.[minutes] ?? chance;
-      const other = levelOf(without) !== levelOf(chance);
-      const values = { name: poster.name, chance: faintText(levelOf(without), without) };
+      const other = levelOf(without) !== levelOf(chance) || chance - without >= 0.1;
+      const values = { name: poster.name, chance: faintText(without) };
       wantedLine.textContent = other
         ? poster.female
           ? t('Liczymy też poszukiwaną z Twojego listu: {name}. Bez niej {chance}.', values)
@@ -2042,13 +2047,17 @@ export function mountCombat(container, { params, navigate }) {
           : t('Liczymy też poszukiwanego z Twojego listu: {name}.', values);
     };
     // What "Unikaj" brings the chance down to, where that is another step of
-    // the gauge, so „bardzo wysokie” because of the elite alone does not read
-    // as „do not go” ({ level, chance }, or null); a tap leads to the choice.
+    // the gauge or at least ten points less (the steps are wide: 47% and 25%
+    // are both "wysokie"), so „bardzo wysokie” because of the elite alone does
+    // not read as „do not go” ({ level, chance }, or null); a tap leads to
+    // the choice.
     const calmer = (known, threat) => {
       if (!known?.foe || avoiding() || !threat) return null;
       const chance = known.faintAvoiding?.[minutes];
-      if (chance === undefined || THREAT_ORDER.indexOf(levelOf(chance)) >= THREAT_ORDER.indexOf(threat)) return null;
-      return { level: levelOf(chance), chance: faintText(levelOf(chance), chance) };
+      if (chance === undefined) return null;
+      const lower = THREAT_ORDER.indexOf(levelOf(chance)) < THREAT_ORDER.indexOf(threat);
+      if (!lower && (faintsOf(known)?.[minutes] ?? 0) - chance < 0.1) return null;
+      return { level: levelOf(chance), chance: faintText(chance) };
     };
     const toAvoid = () => {
       const show = () => {
@@ -2133,7 +2142,7 @@ export function mountCombat(container, { params, navigate }) {
       if (threat) gaugeMarker.style.setProperty('left', `${markerAt(threat, faints?.[minutes]).toFixed(1)}%`);
       chanceLine.hidden = !threat;
       if (threat) {
-        const sentence = boldIn(chanceSentence(known), { chance: faintText(threat, faints?.[minutes]) }, 'chance');
+        const sentence = boldIn(chanceSentence(known), { chance: faintText(faints?.[minutes]) }, 'chance');
         const calm = calmer(known, threat);
         fill(
           chanceLine,
@@ -2433,7 +2442,7 @@ export function mountCombat(container, { params, navigate }) {
         page.show({
           threat,
           threatName: threat ? t(THREAT_NAMES[threat]) : '…',
-          chance: threat ? t(chanceShort(answer), { chance: faintText(threat, faintsOf(answer)?.[minutes]) }) : '',
+          chance: threat ? t(chanceShort(answer), { chance: faintText(faintsOf(answer)?.[minutes]) }) : '',
           hint: hintOf(answer, threat),
           time: formatMinutes(minutes),
           options: chosen > 0 ? t('wybrane: {count}', { count: chosen }) : '',

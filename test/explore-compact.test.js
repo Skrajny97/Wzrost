@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, threatLevel } from '../src/engine/index.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 import { useServer } from './helpers/server.js';
 
@@ -202,6 +203,87 @@ describe('a place on the condensed screens', () => {
       await plain.close();
     } finally {
       globalThis.fetch = kept;
+    }
+  });
+
+  // The author's steps (3299 B, 22.12.2026): „umiarkowane od 5%, wysokie od
+  // 20%, bardzo wysokie od 50%”. "Niskie" goes up to 5%, so the chance is said
+  // as it is, „poniżej 1%” only below it; "Unikaj" is offered where it is
+  // another step or at least ten points less.
+  test('the chance itself in every step, and "Unikaj" where it helps, within a wide step too', async () => {
+    state.content = { ...state.content, exploreCompact: true, threatLimits: THREAT_LIMITS };
+    const keptFetch = globalThis.fetch;
+    const { mountCombat } = await import('../src/client/screens/combat.js');
+    const levels = (chances) => Object.fromEntries(Object.entries(chances).map(([minutes, chance]) => [minutes, threatLevel(chance)]));
+    const cases = [
+      { met: 0.004, calm: 0, level: 'niskie', said: 'poniżej 1%', offered: null, left: 4.5 },
+      { met: 0.03, calm: 0, level: 'niskie', said: 'ok. 3%', offered: null, left: 14.4 },
+      { met: 0.12, calm: 0.01, level: 'umiarkowane', said: 'ok. 12%', offered: 'ok. 1%', left: 36.9 },
+      { met: 0.28, calm: 0.02, level: 'wysokie', said: 'ok. 28%', offered: 'ok. 2%', left: 58.1, advice: 'Spore ryzyko. Przy 5 min szansa porażki spada do ok. 3% (niskie).' },
+      { met: 0.47, calm: 0.25, level: 'wysokie', said: 'ok. 47%', offered: 'ok. 25%', left: 70.1 },
+      { met: 0.47, calm: 0.41, level: 'wysokie', said: 'ok. 47%', offered: null, left: 70.1 },
+      { met: 0.6, calm: 0.03, level: 'bardzo wysokie', said: 'ok. 60%', offered: 'ok. 3%', left: 81.8, advice: 'Elita jest na razie za silna. Przy 5 min szansa porażki spada do ok. 3% (niskie).' },
+      { met: 0.6, calm: 0.55, level: 'bardzo wysokie', said: 'ok. 60%', offered: null, left: 81.8 },
+    ];
+    try {
+      for (const [index, one] of cases.entries()) {
+        const faint = { 5: Math.min(0.03, one.met), 15: one.met, 30: one.met };
+        const faintAvoiding = { 5: 0, 15: one.calm, 30: one.calm };
+        globalThis.fetch = async (path) => new Response(JSON.stringify(String(path).startsWith('/api/hunts/options') ? { areas: [{ id: area.id, foe: 'elite', faint, faintAvoiding, faintSeeking: faint, threat: levels(faint), threatAvoiding: levels(faintAvoiding), threatSeeking: levels(faint) }] } : {}), { status: 200 });
+        state.character = { ...character(60 + index), level: 5, classLevel: 5 };
+        const screen = globalThis.document.createElement('main');
+        globalThis.document.body.append(screen);
+        const view = mountCombat(screen, { params: { region: region.id, area: area.id }, navigate() {} });
+        await settled();
+        const nodes = (name) => screen.find((node) => node.classList.contains(name) && !node.hidden);
+        const text = (name) => nodes(name).map((node) => node.textContent.replaceAll('\u00a0', ' ')).join(' | ');
+        const what = `${one.met} / ${one.calm}`;
+        assert.equal(text('ex-threat-line'), `Zagrożenie ${one.level}z elitą ${one.said}`, what);
+        assert.ok(text('threat-gauge-chance').startsWith(`Szansa porażki, gdy trafisz na elitę: ${one.said}.`), what);
+        assert.equal(text('threat-gauge-both').includes('Unikaj'), one.offered !== null, what);
+        assert.equal(text('ex-hint'), one.offered ? `Z „Unikaj elit i czempionów”: ${one.offered}` : '', what);
+        assert.equal(Number.parseFloat(nodes('threat-gauge-marker')[0].style.getPropertyValue('left')), one.left, what);
+        if (one.advice) assert.equal(text('threat-gauge-advice'), one.advice, what);
+        await new Promise((done) => setTimeout(done, 450));
+        view.unmount?.();
+        screen.remove();
+      }
+    } finally {
+      globalThis.fetch = keptFetch;
+    }
+  });
+
+  // The recommended place: the highest of a low or a moderate threat, but
+  // for one whose explorations are often lost without any elite.
+  test('the recommended place is the highest one that is seldom lost', async () => {
+    state.content = { ...state.content, exploreCompact: true, threatLimits: THREAT_LIMITS, recommendedBelow: RECOMMENDED_BELOW };
+    const kept = { fetch: globalThis.fetch, regions: state.content.regions };
+    const places = ['one', 'two', 'three', 'four'].map((id, index) => ({ ...area, id, name: `Miejsce ${index + 1}`, minLevel: 1 + 5 * index, maxLevel: 5 + 5 * index }));
+    const land = { ...region, id: 'four-places', description: 'Kraina.', trait: { name: 'Cisza', description: 'Nic tu nie słychać.' }, areas: places };
+    const { mountCombat } = await import('../src/client/screens/combat.js');
+    try {
+      // The third is moderate, but half of its chance comes without the elite.
+      for (const [calm, best] of [[0.15, 'Miejsce 2'], [0.04, 'Miejsce 3']]) {
+        const chances = { one: [0, 0], two: [0.12, 0], three: [0.18, calm], four: [0.7, 0] };
+        const each = (value) => Object.fromEntries([5, 15, 30].map((minutes) => [minutes, value]));
+        globalThis.fetch = async (path) =>
+          new Response(JSON.stringify(String(path).startsWith('/api/hunts/options') ? { areas: places.map(({ id }) => ({ id, foe: 'elite', threat: each(threatLevel(chances[id][0])), threatAvoiding: each(threatLevel(chances[id][1])), threatSeeking: each(threatLevel(chances[id][0])), faint: each(chances[id][0]), faintAvoiding: each(chances[id][1]), faintSeeking: each(chances[id][0]) })) } : {}), { status: 200 });
+        state.content = { ...state.content, regions: [land] };
+        state.character = character(80 + Math.round(calm * 100));
+        const screen = globalThis.document.createElement('main');
+        globalThis.document.body.append(screen);
+        const view = mountCombat(screen, { params: { region: land.id }, navigate() {} });
+        await settled();
+        await new Promise((done) => setTimeout(done, 100));
+        const marked = screen.find((node) => node.classList.contains('ex-node--best'));
+        assert.equal(marked.length, 1);
+        assert.ok(marked[0].textContent.includes(best), `${best}: ${marked[0].textContent}`);
+        view.unmount?.();
+        screen.remove();
+      }
+    } finally {
+      globalThis.fetch = kept.fetch;
+      state.content = { ...state.content, regions: kept.regions };
     }
   });
 

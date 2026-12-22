@@ -97,9 +97,16 @@ import { weekFighter } from './weeks.js';
 /** @typedef {ThreatBuild & { avoidRare?: boolean, seekRare?: boolean, rumor?: number, rareMore?: number }} ThreatInput `rumor`, `rareMore`: how much more often elites and champions come (withRareOdds). */
 
 export const THREAT_LEVELS = ['low', 'moderate', 'high', 'very-high'];
-// Highest chance of fainting for "low", "moderate" and "high"; the Walka
-// screen places its gauge's marker by them (1579).
-export const THREAT_LIMITS = [0.01, 0.05, 0.15];
+// Highest chance of a defeat for "low", "moderate" and "high"; the Walka
+// screen places its gauge's marker by them (1579). Since 22.12.2026 the
+// author's 3299 B: „wdrażaj, ale z łagodniejszymi progami: umiarkowane od 5%,
+// wysokie od 20%, bardzo wysokie od 50%”, as the chance is now that of an
+// exploration that meets the elite or the champion; before, 1%, 5% and 15%.
+export const THREAT_LIMITS = [0.05, 0.2, 0.5];
+// The recommended place (screens/combat.js: highestSafe) is of a low or a
+// moderate threat, and even without its elite and champion, so on most of
+// its explorations, fewer than this share of them are lost.
+export const RECOMMENDED_BELOW = 0.1;
 // The sample explorations of each length of THREAT_TRIP_MINUTES the
 // character may go on, and of its longest (tripLengths). A length between
 // them takes those of the next one with at least as many fights, cut after

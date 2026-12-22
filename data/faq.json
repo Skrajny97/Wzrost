@@ -137,7 +137,7 @@
       "topic": "start",
       "screen": "combat",
       "question": "Co oznacza procent przy zagrożeniu?",
-      "answer": "To szansa porażki na wyprawie, na której trafisz na elitę albo czempiona tego miejsca. Liczy się ten z nich, który jest dla Ciebie groźniejszy.\nNa większości wypraw nie spotkasz żadnego z nich, więc przegrywasz rzadziej, niż mówi ta liczba. Gdy w Opcjach wybierzesz „Unikaj”, procent mówi o wyprawie bez elit i czempionów i jest dużo niższy.\nGdy masz list gończy na to miejsce, liczymy też poszukiwanego. „Unikaj” go nie omija."
+      "answer": "To szansa porażki na wyprawie, na której trafisz na elitę albo czempiona tego miejsca. Liczy się ten z nich, który jest dla Ciebie groźniejszy.\nNiskie zagrożenie to mniej niż 5%, umiarkowane do 20%, wysokie do 50%, a bardzo wysokie jeszcze więcej.\nNa większości wypraw nie spotkasz żadnego z nich, więc przegrywasz rzadziej, niż mówi ta liczba. Gdy w Opcjach wybierzesz „Unikaj”, procent mówi o wyprawie bez elit i czempionów i jest dużo niższy.\nGdy masz list gończy na to miejsce, liczymy też poszukiwanego. „Unikaj” go nie omija."
     },
     {
       "id": "place-levels",

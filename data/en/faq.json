@@ -81,7 +81,7 @@
     },
     "threat": {
       "question": "What does the percentage by the threat mean?",
-      "answer": "It is the chance of defeat on an exploration where you run into the elite or the champion of the place. The one more dangerous to you counts.\nOn most explorations you meet neither, so you lose less often than the number says. When you choose “Avoid” in the Options, the percentage is for an exploration without elites and champions, and it is much lower.\nWhen you hold a wanted poster for the place, the wanted one counts too. “Avoid” does not avoid them."
+      "answer": "It is the chance of defeat on an exploration where you run into the elite or the champion of the place. The one more dangerous to you counts.\nA low threat is under 5%, a moderate one up to 20%, a high one up to 50%, and a very high one even more.\nOn most explorations you meet neither, so you lose less often than the number says. When you choose “Avoid” in the Options, the percentage is for an exploration without elites and champions, and it is much lower.\nWhen you hold a wanted poster for the place, the wanted one counts too. “Avoid” does not avoid them."
     },
     "place-levels": {
       "question": "Why does the same exploration not get easier as I level up?",
