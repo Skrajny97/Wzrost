@@ -1,0 +1,14 @@
+{
+  "id": "dragon-mouth",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the open jaws of a copper dragon in profile facing right, roaring: the lower jaw dropped wide open below the snout, a dark red mouth with a small tongue, a few short ivory fangs above and below, copper scales on the jaw, dark outline, transparent background below the jaw",
+  "style": "art/references/mounts/steed.png",
+  "input": "art/inputs/mounts/dragon-mouth.png",
+  "mask": "art/inputs/mounts/dragon-mouth-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08017242524358961
+  },
+  "images": 1
+}
