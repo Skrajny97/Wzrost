@@ -108,7 +108,7 @@
           }
         },
         "sale": {
-          "description": "Zimowy zestaw za Punkty Systemu w oknie kalendarza od dnia fromDay do ostatniego dnia kalendarza (autor 18.11.2026): prices, cena każdego przedmiotu zestawu (id z data/cosmetics.json).",
+          "description": "Zimowy zestaw za Punkty Systemu w oknie kalendarza i w Sklepie Systemu od dnia fromDay do ostatniego dnia kalendarza (autor 18.11.2026): prices, cena każdego przedmiotu zestawu (id z data/cosmetics.json).",
           "type": "object",
           "additionalProperties": false,
           "required": [

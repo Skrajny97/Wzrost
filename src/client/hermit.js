@@ -334,7 +334,7 @@ function heldNiche(hermit, entry, index, { load, clocks }) {
         class: `slot chamber-slot${ready ? ' chamber-slot--ready' : ''}`,
         vars: { '--rarity': item.color },
         'aria-label': [t('Miejsce {number}', { number: index + 1 }), itemTitle(item), ready ? t('gotowe do odebrania') : null].filter(Boolean).join(', '),
-        onClick: () => itemSheet(hermit, entry, { load, clocks }),
+        onClick: () => itemSheet(hermit, entry, load),
       },
       itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
       upgradeBadge(item),
@@ -345,6 +345,18 @@ function heldNiche(hermit, entry, index, { load, clocks }) {
 
 // How much of an item's time in the Komora has passed, 0 to 1.
 const share = (entry, now) => Math.min(1, Math.max(0, (now - entry.since) / Math.max(1, entry.until - entry.since)));
+
+// Asks the server to put an item in or take one out. When it refuses, or
+// its answer is lost on the way, the Komora is loaded again: it may hold
+// the item, or no longer hold it, already.
+async function chamberCall(body, load) {
+  try {
+    return await call('POST', '/api/settlement/hermit', body);
+  } catch (error) {
+    load();
+    throw error;
+  }
+}
 
 // The bag as on the Plecak screen, in its order, the items the Komora takes
 // (bound to the account, #453) first and the rest dimmed; a tap on one it
@@ -374,7 +386,7 @@ function bagSheet(hermit, index, load) {
       return;
     }
     withButton(button, async () => {
-      await call('POST', '/api/settlement/hermit', { service: 'chamber-put', itemId: item.id });
+      await chamberCall({ service: 'chamber-put', itemId: item.id }, load);
       playSound('system');
       toast(t('{name} leży w Komorze Czasu. Znamię zejdzie za {hours}.', { name: itemTitle(item), hours }));
       load();
@@ -407,9 +419,11 @@ function bagSheet(hermit, index, load) {
 }
 
 // An item's sheet: its tile and name, the time left and a bar of it, kept
-// right every second, the slider of Punkty Czasu and „Wyjmij”, or
-// „Odbierz” when its time is up.
-function itemSheet(hermit, entry, { load, clocks }) {
+// right every second while the sheet shows it (the page under it may be
+// drawn anew meanwhile, with clocks of its own), the slider of Punkty
+// Czasu and „Wyjmij”, or „Odbierz” when its time is up, at once when it
+// runs out under the player's eyes.
+function itemSheet(hermit, entry, load) {
   const { item } = entry;
   const left = (now) => entry.until - now;
   const ready = left(serverNow()) <= 0;
@@ -430,12 +444,23 @@ function itemSheet(hermit, entry, { load, clocks }) {
     skip?.update(now);
   };
   show(serverNow());
-  if (!ready) clocks.push(show);
-  const take = (button, words, sound) =>
+  if (!ready) {
+    const timer = setInterval(() => {
+      if (!status.isConnected) clearInterval(timer);
+      else if (left(serverNow()) > 0) show(serverNow());
+      else {
+        clearInterval(timer);
+        itemSheet(hermit, entry, load);
+      }
+    }, 1000);
+  }
+  // „Odbierz” says it is `ready`, so a page whose clock runs ahead of the
+  // server's never takes the item out bound, its time lost.
+  const take = (button) =>
     withButton(button, async () => {
-      await call('POST', '/api/settlement/hermit', { service: 'chamber-take', id: entry.id });
-      if (sound) playSound(sound);
-      toast(words);
+      const { taken } = await chamberCall({ service: 'chamber-take', id: entry.id, ...(ready && { ready }) }, load);
+      if (taken.unbound) playSound('collect');
+      toast(taken.unbound ? t('{name} wraca do plecaka bez przypisania do konta.', { name: itemTitle(item) }) : t('Przedmiot wraca do plecaka, nadal przypisany do konta.'));
       done();
     });
   openSheet(
@@ -447,7 +472,7 @@ function itemSheet(hermit, entry, { load, clocks }) {
       h('div', { class: 'chamber-words' }, h('p', { class: 'chamber-name', vars: { '--rarity': item.color }, text: itemTitle(item) }), status, bar),
     ),
     ready
-      ? h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Odbierz'), onClick: (event) => take(event.currentTarget, t('{name} wraca do plecaka bez przypisania do konta.', { name: itemTitle(item) }), 'collect') }))
+      ? h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Odbierz'), onClick: (event) => take(event.currentTarget) }))
       : [
           skip.element,
           h(
@@ -466,8 +491,8 @@ function itemSheet(hermit, entry, { load, clocks }) {
                   danger: true,
                 });
                 // „Anuluj” goes back to the item's sheet.
-                if (sure) take(button, t('Przedmiot wraca do plecaka, nadal przypisany do konta.'), null);
-                else itemSheet(hermit, entry, { load, clocks });
+                if (sure) take(button);
+                else itemSheet(hermit, entry, load);
               },
             }),
           ),

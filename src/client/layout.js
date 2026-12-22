@@ -15,6 +15,7 @@ import { $, fill, h, icon, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { CULTIVATION_HASH } from './cultivation.js';
+import { limitedNews } from './limited-goods.js';
 import { combatHome, combatModeList, combatModeNews, combatNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
 import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js';
@@ -22,6 +23,7 @@ import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
 import { newsWaiting, openNews } from './news.js';
+import { faqTile } from './faq.js';
 import { desktopLayout } from './layout-mode.js';
 import { t } from './i18n.js';
 
@@ -187,7 +189,7 @@ export function buildTopbar(onSettings) {
     speedTime,
     speedCount,
   );
-  const activityRow = h('div', { class: 'activity-row' }, encyclopedia, speed, activity, avatarWork, bonusDrop, avatarDrop);
+  const activityRow = h('div', { class: 'activity-row' }, encyclopedia, faqTile(), speed, activity, avatarWork, bonusDrop, avatarDrop);
 
   // The settings, with a dot for the author when players' bug reports wait.
   // A class of its own, which the narrator points at: the label changes with
@@ -226,6 +228,7 @@ export function buildTopbar(onSettings) {
     className,
     classNumber,
     quests,
+    shop,
     gold,
     points,
     stock,
@@ -433,6 +436,11 @@ export function updateTopbar(now = serverNow()) {
   const unread = newsWaiting();
   topbar.news.classList.toggle('news-button--ready', unread);
   topbar.news.setAttribute('aria-label', unread ? t('Co nowego?, nowy wpis') : t('Co nowego?'));
+  // A dot on the Sklep Systemu while something it sells only until some day
+  // is new to the player (limited-goods.js).
+  const limited = limitedNews();
+  topbar.shop.classList.toggle('system-shop--ready', limited);
+  topbar.shop.setAttribute('aria-label', limited ? t('Sklep Systemu, nowe przedmioty w Limitowanych') : t('Sklep Systemu'));
   // A dot when a chest of the Encyklopedia or a Bestiariusz waits.
   const chests = (character.encyclopedia?.ready ?? 0) + bestiaryReady(character, state.content);
   topbar.encyclopedia.classList.toggle('encyclopedia-button--ready', chests > 0);
@@ -742,6 +750,9 @@ export function updateNav({ kind, active, part = null, onBack }) {
   if (active === 'oboz') camp?.setAttribute('aria-current', 'page');
   else camp?.removeAttribute('aria-current');
   const encyclopedia = $('.encyclopedia-button');
+  const faq = topbar?.activityRow.querySelector('.faq-button');
+  if (active === 'faq') faq?.setAttribute('aria-current', 'page');
+  else faq?.removeAttribute('aria-current');
   if (active === 'encyklopedia') encyclopedia?.setAttribute('aria-current', 'page');
   else encyclopedia?.removeAttribute('aria-current');
   const shop = $('.system-shop');

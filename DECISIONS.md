@@ -3666,9 +3666,32 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
-## Chata Pustelnika na kafelkach i Komora Czasu (#548, 21.12.2026)
+## FAQ w grze (#550, 3040, 3041 C, 0.8.43, 22.12.2026)
 
-Autor (21.12.2026): „Zbudujmy Pustelnika inaczej też - niech będą jego usługi kafelkami jak Walka czy Salon Gier. Dwa kafelki - Przestrzeń Rozwoju (w nim kupno Zwoju Niepamięci jako kolejny kafelek i zmiana ewolucji jako drugi) oraz drugi kafelek - Przestrzeń Czasu (w nim kupno Punktów Czasu, zmienione od tej pory - skalowane do poziomu sensownie, 30 sztuk dalej; a drugi kafelek to Komora Czasu…)”. Makiety idą na stronę ocen, a do gry dopiero po akceptacji.
+Autor: „musisz dać propozycje gdzie można wrzucić sekcję FAQ w grze - bo wiele pytań się powtarza. Powinna tam być opcja łatwego dodawania z pozycji Panelu Autora kolejnych pytań i odpowiedzi, a sama sekcja powinna być względnie łatwo dostępna dla graczy.”
+
+1. **Ekran FAQ** (`#/faq`, `src/client/screens/faq.js`): pytania w tematach, każde rozwija odpowiedź, pole szukania zawęża listę (bez polskich znaków i z odmianą słów). Pod odpowiedzią jest przycisk do ekranu, o którym mowa, i „Kopiuj link”.
+2. **Wejście** (`ENTRIES` w `src/client/faq.js`): przycisk „FAQ” przy tytule Czatu (3041 C), na telefonie na ekranie Czatu, a na komputerze w jego kolumnie. Odrzucone: „?” w górnym pasku (A) i przycisk w oknie „Co nowego?” (B); ich kod został i włącza je jedno słowo.
+3. **Pytania** są w tabeli `faq` (`0208_faq.sql`), a 13 pytań na start, tematy i ekrany w `data/faq.json`. Pytanie na start pokazuje słowa z danych po polsku i po angielsku, dopóki autor go nie zmieni. Usunięte zostawia w tabeli ślad, żeby nie wróciło.
+4. **Panel autora** (`author-faq.js`): dodawanie, poprawianie, kolejność przeciąganiem ≡, ukrywanie i usuwanie, z podglądem. Angielski robi tłumacz, jak przy wpisach „Co nowego?”.
+5. **Link do pytania na czacie.** Gracze nie mogą wysyłać linków, więc serwer zamienia adres pytania na „FAQ #12”, a czat pokazuje to jako przejście do pytania. Z dowolnego adresu zostaje sam numer, więc nie da się tak przemycić obcej strony.
+
+## Do trzech chowańców na wyprawie, osobno jeden na portrecie (#551, 3042, 0.8.43, 22.12.2026)
+
+Autor (22.12.2026): „możliwość włączenia na raz więcej niż jednego chowańca (do 3) na ekranie eksploracji (z jednym wyświetlanym tylko w portrecie na karcie postaci - lub wcale) oczywiście tak, by sobie te chowańce nie przeszkadzały i nie nachodziły na siebie jakoś przesadnie”.
+
+1. **Dwa osobne wybory.** Postać ma listę chowańców na wyprawę (`pets`, najwyżej `petsOnTrip` z `data/cosmetics.json`, w kolejności gracza) i jednego chowańca na portrecie albo żadnego (`pet`). Na portrecie może stać też chowaniec, który nie idzie na wyprawę.
+2. **Dotychczasowe postacie** mają dokładnie to, co miały: zapis bez `pets` znaczy, że ich jeden chowaniec jest w obu miejscach. Bazy nie trzeba przerabiać.
+3. **API.** `POST /api/cosmetics/pets { pets, portrait }`, każda część tylko, gdy się zmienia. Odmowy: czwarty chowaniec (`too_many_pets`), ten sam dwa razy (`invalid_pets`), nie swój (`not_owned`). Strona otwarta sprzed zmiany dalej zakłada chowańca po staremu (`/api/cosmetics/wear`): trafia on na portret i na początek listy, a pozostali zostają.
+4. **Miejsca, gdy postać idzie sama** (`src/client/pet-places.js`, same liczby). Pierwszy naziemny idzie z przodu, tam gdzie dotąd jedyny, drugi za postacią albo za wierzchowcem i trochę bliżej, a trzeci najbliżej, na brzegu ścieżki, więc zasłania najwyżej buty albo kopyta. Kruk leci przy głowie. Ognik krąży po całej scenie jak dotąd, a gdy w powietrzu jest ktoś jeszcze (drugi ognik albo Kruk), każdy lata na swojej wysokości, więc się nie spotykają. Każdy ma własne tempo kroku. Mchowiec i Bałwanek skaczą wokół postaci tylko wtedy, gdy są sami na ziemi, a obok innych skaczą w miejscu. Jeden chowaniec wygląda dokładnie tak jak przedtem.
+5. **Z drużyną albo z Towarzyszami** te miejsca wypadałyby na innych postaciach, więc naziemne chowańce idą rzędem brzegiem ścieżki, przed butami, od prowadzącego do tyłu, a kruki lecą nad głową swojego gracza. Na telefonie mieszczą się 3 chowańce, na komputerze 5: najpierw własne gracza w jego kolejności, potem po jednym (pierwszym) kolejnych osób z drużyny. Najwyżej dwa ogniki naraz. Nowy wierzchowiec nie potrzebuje niczego poza swoją wielkością w `walk.mounts`.
+6. **Wybór w Sklepie Systemu**, w zakładce Chowańce, na samej górze: scena Walki na żywo, kafelki posiadanych chowańców z numerem kolejności, licznik „2 z 3”, a pod nimi „Na portrecie” z podglądem i kafelkiem „Żaden”. Dotknięcie działa od razu. Czwarte mówi: „Na wyprawę idą najwyżej 3 chowańce. Najpierw odznacz jednego z nich.” Karty sprzedaży zostają tylko dla chowańców, których postać jeszcze nie ma („Do kupienia”).
+7. **Płynność.** Scena mierzy się raz i ponownie dopiero przy zmianie szerokości, a ruch to same animacje CSS. Ogniki przesuwają się teraz przez `translate` zamiast `left` i `bottom`. Pomiar w Chromium na komputerze nie pokazał różnicy ani na plus, ani na minus.
+8. **Testy:** `test/pet-places.test.js` (każda trójka chowańców, pieszo i na każdym wierzchowcu, na trzech szerokościach), `test/pet-picker-page.test.js`, `test/cosmetics.test.js`.
+
+## Chata Pustelnika na kafelkach i Komora Czasu (#548, 3019, 3020 i 3022, 0.8.43, 22.12.2026)
+
+Autor (21.12.2026): „Zbudujmy Pustelnika inaczej też - niech będą jego usługi kafelkami jak Walka czy Salon Gier. Dwa kafelki - Przestrzeń Rozwoju (w nim kupno Zwoju Niepamięci jako kolejny kafelek i zmiana ewolucji jako drugi) oraz drugi kafelek - Przestrzeń Czasu (w nim kupno Punktów Czasu, zmienione od tej pory - skalowane do poziomu sensownie, 30 sztuk dalej; a drugi kafelek to Komora Czasu…)”. Makiety poszły na stronę ocen. Autor przyjął kafelki i ich strony (3019, 3020), a 22.12.2026 także Komorę Czasu w nowym wyglądzie (3022), więc całość wchodzi do gry w 0.8.43.
 
 1. **Kafelki.** Pod kartą Sambora są dwa kafelki: Przestrzeń Rozwoju (`#/osada/hermitage/growth`) i Przestrzeń Czasu (`…/time`), a w każdej po dwa kolejne: Zwój Niepamięci i Zmiana ewolucji (`growth/scroll`, `growth/evolution`) oraz Punkty Czasu i Komora Czasu (`time/points`, `time/chamber`). Sześć scen narysował PixelLab (`art/prompts.json`, „places”), w `src/client/art/squares/hermit-*.png`.
 2. **Zmiana ścieżki** (przed ewolucją) stoi w miejscu Zmiany ewolucji, pod nazwą „Zmiana ścieżki”. Zwój Niepamięci poniżej poziomu darmowego resetu jest zamknięty z napisem „Za darmo w Statystykach”.
@@ -3678,7 +3701,30 @@ Autor (21.12.2026): „Zbudujmy Pustelnika inaczej też - niech będą jego usł
 5. **Wcześniej wyjęty** („Wyjmij”, z potwierdzeniem) wraca przypisany, a czas przepada.
 6. **Przewijanie:** 1 Punkt Czasu skraca czekanie o minutę, jak przy wyprawie (`/api/time/skip`, cel `chamber:<id>`), z suwakiem, ile przewinąć.
 7. **Kropka:** gdy w Komorze czeka gotowy przedmiot, złota kropka świeci przy Osadzie, przy Chacie Pustelnika, na kafelku Przestrzeni Czasu i na kafelku Komory.
-8. **Relacja:** włożenie przedmiotu do Komory podnosi relację z Samborem tak jak inne jego usługi.
+8. **Relacja:** z Samborem rośnie przy odebraniu gotowego przedmiotu, a nie przy wkładaniu. Inaczej wkładanie i wyjmowanie w kółko nabijałoby ją za darmo (brakujący szczegół, poprawione przed wydaniem).
+9. **Poprawki z przeglądu przed wdrożeniem (22.12.2026).** Stół karciany Sambora (`#/osada/hermitage/cards`, „Wróć do partii”) otwiera się jak dotąd pod jego kartą, a w czasie partii kafelki się chowają. „Odbierz” wysyła, że przedmiot jest gotowy (`ready`): gdy zegar telefonu się spieszy, serwer odmawia (`not_ready`), zamiast oddać przedmiot przypisany i skasować jego czas. Okno przedmiotu odlicza czas także po odświeżeniu strony pod nim i samo przechodzi na „Odbierz”. Po odmowie albo zgubionej odpowiedzi Komora wczytuje się od nowa.
+
+## Zakładka „Limitowane” w Sklepie Systemu (#549, 3037, 0.8.43, 22.12.2026)
+
+Autor (22.12.2026): „w sklepie systemu powinna powstać osobna zakładka, wyświetlana na samej górze "Limitowane", w której będą jakby "sortowane" po prostu wrzucone wszystkie skórki i kosmetyki, które - tak jak w przypadku Szczodrych Godów - są czasowe i wyjdą ze sklepu do kupienia wraz z jakąś datą. Chodzi o łatwy dostęp do tych dostępnych tylko przez jakiś okres.” i „Zimowy zestaw ze Szczodrych Godów oczywiście też niech wyświetla się w nowej zakładce "Limitowane" w Sklepie Systemu wraz z datą oczywiście (tak jak wszystkich produktów)”.
+
+1. **Skąd zakładka wie, co jest limitowane.** Z dat w danych, bez listy pisanej ręcznie (`limitedGoods` w `src/engine/limited-goods.js`): `sale` przedmiotu w `data/cosmetics.json` (od którego do którego dnia, nowe pole), `season` „winter” (do końca zimowego Obozu, 31 grudnia) i zimowy zestaw (dni i ceny z `calendar.sale` w `data/winter.json`). Nowy przedmiot z datą pojawia się w zakładce sam i sam z niej znika. Czas liczy serwer, dzień jest polski, ostatni dzień trwa do północy.
+2. **Kolejność:** najpierw to, co znika najwcześniej, potem według rodzaju. Skórki klas widać tylko swojej klasy, jak w zakładce Skórki.
+3. **Data na każdym przedmiocie**, w Limitowanych i w jego zwykłej zakładce: „Do 31 grudnia”, w ostatnich trzech dniach z odliczaniem na czerwono („Do 24 grudnia, zostały 2 dni”, „Do 24 grudnia, ostatni dzień”). Na kupionym przedmiocie „W sprzedaży do 24 grudnia”, żeby nikt nie pomyślał, że straci go tego dnia.
+4. **Zimowy zestaw** (ramka Szron 300, tło Szczodre Gody 150, aura Śnieżyca 500 Punktów Systemu) od 12 do 24 grudnia kupisz też w Sklepie Systemu, a nie tylko w oknie kalendarza. To zmienia zapis z 18.11.2026. Sekcja w oknie kalendarza zostaje, a nagroda za wszystkie 24 okienka też. Zestaw nie ma jednej wspólnej ceny: każdy przedmiot kupujesz osobno, więc w zakładce stoją trzy karty obok siebie.
+5. **Wejście.** Gdy coś jest limitowane, zakładka stoi nad pozostałymi i sklep otwiera się na niej. Gdy nic nie ma, zakładki nie widać i sklep otwiera się na Ramkach. Linki do innych zakładek działają jak dotąd.
+6. **Kropka.** Na sklepie w górnym pasku i na zakładce, tylko dopóki jest w niej coś, czego postać nie ma i czego gracz jeszcze nie widział na tym urządzeniu. Gaśnie po otwarciu zakładki.
+7. **Bez dat zostają** nagrody, których nie da się kupić: ozdoby z kalendarza, Bałwanek, Sanie Mikołaja i Izba z kominkiem z Wigilii oraz tło z Andrzejek.
+
+## Portrety w odcieniach skóry od nowa (#547, 3017, 3018, 3023, 3028–3034, 0.8.43, 22.12.2026)
+
+Autor (21.12.2026): „musisz mocno poprawić zatem wszystkie portrety jeśli chodzi o odcienie skóry”, „wystarczy po prostu oczu ust itp mu nie przemalowywać i innym tak samo” i „choćby i ręcznie to zrobić”. O 3023: „Wszystkie akceptuję, ale Nekromantka i Pan Gwiazd wyglądali lepiej w oryginale tylko mieli popsute cieniowanie”. Autor (22.12.2026): „Trzeba jeszcze popracować nad tymi odcieniami skóry, przejrzeć wszystkie portrety raz jeszcze.”
+
+1. **Maska każdego portretu.** 190 portretów ma własną maskę, piksel po pikselu (`tools/portrait-masks/<portret>.txt`): skóra razem z cieniami, usta, skóra w innym świetle oraz to, co zostaje w kolorach rysunku (brwi, źrenice, broda, malowidła). Maski poprawiono ręcznie, portret po portrecie, całe postacie, a nie tylko twarze. Zastąpiły progi kolorów z dawnych narzędzi, które omijały kawałki skóry i brały za skórę hełmy i brody. Podgląd i poprawki: `tools/portrait-mask.py`.
+2. **Cieniowanie.** `tools/portrait-tones.py` zachowuje światło i cień rysunku w kolorach odcienia: cienie na twarzy są ciemniejszą skórą danego odcienia, a nie brązowymi kreskami rysunku (to one robiły plamy na Szarej, Żółtej i Złocistej). Typowa skóra twarzy ma na każdym portrecie ten sam kolor odcienia, więc ta sama postać nie jaśnieje ani nie ciemnieje między formami. Usta są skórą odcienia z domieszką czerwieni.
+3. **Twarze namalowane ręcznie** (`tools/portrait-hand-faces.json`), przyjęte w 3023: Syn Peruna i Córka Peruna, Demiurg (mężczyzna i kobieta), Bóg Łowów, Pani Gwiazd i Strzelczyni Wyborowa. Nekromantka i Pan Gwiazd wrócili do rysunku, z poprawionym cieniowaniem. U Cienia (kobieta) ręcznie są tylko białka oczu, bo rysunek ma je w kolorze skóry.
+4. **Chody** zostają przyjęte, bez zmian w plikach. Od teraz `tools/walk-tones.py` bierze kolory skóry z tych samych masek, więc skorzystają z nich dopiero nowe chody.
+5. **Przyjęte** wszystkie (3028–3034, 22.12.2026), bez uwag do pojedynczych portretów. Do gry idą w 0.8.43.
 
 ## Widmo mocniejsze od Nocnego Tancerza od początku etapu (#543, 3010 A, 0.8.42, 21.12.2026)
 
@@ -3700,16 +3746,6 @@ Autor (21.12.2026): „Syn Peruna, Bóg Łowów i Pan Gwiazd mają niedorobione 
 4. **Drzewko ewolucji:** twarze w kółkach są trochę większe (kadr 40 pikseli rysunku zamiast 52), żeby oczy były czytelne.
 5. **Kod:** `src/client/sharp.js` (przelicza przy zmianie rozmiaru obrazka i gęstości ekranu), a obrazki z `src/client/art.js` idą przez niego. `src/client/_headers` pozwala na obrazki `blob:` (`img-src 'self' blob:`), bo powiększone kopie powstają w przeglądarce.
 6. **Sprawdzone** na telefonie (390 px, gęstość 2,625) i na komputerze (1366 px, gęstość 1): drzewko, karty klas przy tworzeniu postaci i karta postaci.
-
-## Portrety w odcieniach skóry od nowa (#547, 3017, 3018, 3023, 3028–3034, 0.8.43, 22.12.2026)
-
-Autor (21.12.2026): „musisz mocno poprawić zatem wszystkie portrety jeśli chodzi o odcienie skóry”, „wystarczy po prostu oczu ust itp mu nie przemalowywać i innym tak samo” i „choćby i ręcznie to zrobić”. O 3023: „Wszystkie akceptuję, ale Nekromantka i Pan Gwiazd wyglądali lepiej w oryginale tylko mieli popsute cieniowanie”. Autor (22.12.2026): „Trzeba jeszcze popracować nad tymi odcieniami skóry, przejrzeć wszystkie portrety raz jeszcze.”
-
-1. **Maska każdego portretu.** 190 portretów ma własną maskę, piksel po pikselu (`tools/portrait-masks/<portret>.txt`): skóra razem z cieniami, usta, skóra w innym świetle oraz to, co zostaje w kolorach rysunku (brwi, źrenice, broda, malowidła). Maski poprawiono ręcznie, portret po portrecie, całe postacie, a nie tylko twarze. Zastąpiły progi kolorów z dawnych narzędzi, które omijały kawałki skóry i brały za skórę hełmy i brody. Podgląd i poprawki: `tools/portrait-mask.py`.
-2. **Cieniowanie.** `tools/portrait-tones.py` zachowuje światło i cień rysunku w kolorach odcienia: cienie na twarzy są ciemniejszą skórą danego odcienia, a nie brązowymi kreskami rysunku (to one robiły plamy na Szarej, Żółtej i Złocistej). Typowa skóra twarzy ma na każdym portrecie ten sam kolor odcienia, więc ta sama postać nie jaśnieje ani nie ciemnieje między formami. Usta są skórą odcienia z domieszką czerwieni.
-3. **Twarze namalowane ręcznie** (`tools/portrait-hand-faces.json`), przyjęte w 3023: Syn Peruna i Córka Peruna, Demiurg (mężczyzna i kobieta), Bóg Łowów, Pani Gwiazd i Strzelczyni Wyborowa. Nekromantka i Pan Gwiazd wrócili do rysunku, z poprawionym cieniowaniem. U Cienia (kobieta) ręcznie są tylko białka oczu, bo rysunek ma je w kolorze skóry.
-4. **Chody** zostają przyjęte, bez zmian w plikach. Od teraz `tools/walk-tones.py` bierze kolory skóry z tych samych masek, więc skorzystają z nich dopiero nowe chody.
-5. **Przyjęte** wszystkie (3028–3034, 22.12.2026), bez uwag do pojedynczych portretów. Do gry idą w 0.8.43.
 
 ## Smocza i Gwiezdna ramka, Zorza i Sala tronowa w Sklepie Systemu (#545, 0.8.41, 21.12.2026)
 

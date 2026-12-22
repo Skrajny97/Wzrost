@@ -83,6 +83,7 @@ import enMaterials from '../../data/en/materials.json' with { type: 'json' };
 import enMonsters from '../../data/en/monsters.json' with { type: 'json' };
 import enMusic from '../../data/en/music.json' with { type: 'json' };
 import enNews from '../../data/en/news.json' with { type: 'json' };
+import enFaq from '../../data/en/faq.json' with { type: 'json' };
 import enProfessions from '../../data/en/professions.json' with { type: 'json' };
 import enQuests from '../../data/en/quests.json' with { type: 'json' };
 import enRarities from '../../data/en/rarities.json' with { type: 'json' };
@@ -186,6 +187,8 @@ export const OVERLAYS = {
     music: enMusic,
     // What's new? drafts: not game data sent to the page, laid over by news.js.
     news: enNews,
+    // The FAQ's topics and starting questions, laid over by faq.js.
+    faq: enFaq,
     professions: enProfessions,
     quests: enQuests,
     rarities: enRarities,
@@ -560,8 +563,9 @@ export function publicContent() {
     fame: { champion: game.fame.texts.champion },
     // The Sklep Systemu (cosmetics.js): its cosmetics with their prices and
     // looks, for the shop and for every portrait and name that wears one,
-    // its Rozszerzenia (1633 A, 1634 A) and the words of its page.
-    cosmetics: { items: game.cosmetics, space: game.cosmeticSpace, texts: game.cosmeticTexts },
+    // its Rozszerzenia (1633 A, 1634 A), how many pets go along on an
+    // exploration and the words of its page.
+    cosmetics: { items: game.cosmetics, space: game.cosmeticSpace, petsOnTrip: game.petsOnTrip, texts: game.cosmeticTexts },
     // Szczodre Gody (winter.js, 1044): the words of the calendar's window and
     // tab, the winter camp's decorations and the falling snow's density
     // (snowfall.js, 1065 A). Andrzejki's fortune evening (andrzejki.js, 1082

@@ -192,6 +192,7 @@ const SCREENS = [
   '#/sklep/rozszerzenia',
   '#/encyklopedia',
   '#/encyklopedia/cards',
+  '#/faq',
   '#/dziennik',
 ];
 // The screens already in English (data/en/scope.json, stages 2 to 4 of
@@ -289,6 +290,7 @@ const TRANSLATED = new Set([
   '#/sklep/rozszerzenia',
   '#/encyklopedia',
   '#/encyklopedia/cards',
+  '#/faq',
   '#/dziennik',
 ]);
 // Tabs opened on a screen after its first look, by the start of their

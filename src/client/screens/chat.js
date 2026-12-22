@@ -14,6 +14,7 @@
 
 import { $, fill, h } from '../dom.js';
 import { onChatNews, takeConversation, takeMention } from '../chat-news.js';
+import { faqChatButton } from '../faq.js';
 import { t } from '../i18n.js';
 import { isUnlocked } from '../state.js';
 import { pageHeading } from '../ui.js';
@@ -40,7 +41,7 @@ export function mountChatScreen(container, context) {
   stick();
 
   const chat = mountChat(body, { bar, person: takeConversation(), mention: takeMention(), id: 'chat-screen' });
-  heading.append(chat.settingsButton);
+  heading.append(...[chat.settingsButton, faqChatButton()].filter(Boolean));
   // "Prywatna wiadomość" and "Oznacz" on a character's sheet opened over
   // this screen.
   const stopAsking = onChatNews(() => {
