@@ -1,0 +1,14 @@
+{
+  "id": "rusalka-hover-small",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a very small figure, only twenty pixels tall in the middle of the picture, with many empty rows above the head and below the feet, exactly as small as in the reference style: the same small graceful water spirit, a tiny grown woman with adult proportions, very long flowing sea green hair, a wreath of small white and yellow flowers, a long modest pale blue green dress with long sleeves covering her whole body, floating upright and still, one hand resting on her chest, a clear calm face, clean dark outline, seen from the side in profile facing right, no ground, no background, forest fantasy",
+  "style": "art/references/pets/portrait/rusalka-small-rough.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02404547034729852
+  },
+  "images": 1
+}
