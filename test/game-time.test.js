@@ -675,8 +675,7 @@ describe('Time Points and the narrator', () => {
     const line = (id) => tutorial.lines.find((one) => one.id === id);
     const at = (id) => tutorial.lines.findIndex((one) => one.id === id);
     const fresh = ['shop-system', 'guild-tabs', 'guild-seat', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'party-intro', 'fortress-stone', 'hard-hunt', 'account-chest', 'faint-first'];
-    // The Przymierze's line (1296) with the recording the author accepted
-    // on 1.12.2026 (1298).
+    // The Przymierze's line (1296), recorded anew on 22.12.2026 (3104, 3112).
     for (const id of fresh) {
       assert.equal(line(id).kind, 'point', id);
       assert.equal(line(id).voice, `audio/narration/${id}.mp3`, id);
@@ -707,7 +706,7 @@ describe('Time Points and the narrator', () => {
     // The Zbieracz Systemu has no line since 0.2.26: the player finds him alone.
     assert.equal(line('system-collector'), undefined);
     assert.equal(tutorial.chapters['system-collector'], undefined);
-    assert.deepEqual(line('party-intro').text, ['Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz nad „Wyrusz” „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt.']);
+    assert.deepEqual(line('party-intro').text, ['Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt.']);
     assert.deepEqual(line('faint-first').text, ['Po porażce nic z wyprawy nie zostaje, a System odbiera jeszcze część doświadczenia. Zanim znów wyruszysz, sprawdź zagrożenie i odpocznij.']);
     // The two cards changed (their recordings come anew).
     assert.match(line('professions-list').text[0], / Na pozostałe profesje przyjdzie jeszcze czas\.$/);

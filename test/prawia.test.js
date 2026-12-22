@@ -301,6 +301,8 @@ describe('a land written before its creatures (`soon`)', () => {
     for (const boss of raw['world-bosses'].bosses.filter((one) => one.region === 'world-summit')) delete raw.sounds.voices[boss.sound];
     raw['world-bosses'].bosses = raw['world-bosses'].bosses.filter((boss) => boss.region !== 'world-summit');
     for (const id of gone) delete raw.sounds.voices[id];
+    // Nor its strip behind the walkers (0.8.46).
+    delete raw.animations.walk.lands['world-summit'];
     return raw;
   };
 
