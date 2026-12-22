@@ -1,0 +1,14 @@
+{
+  "id": "fame-chest-a-open",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the lid of this magnificent golden treasure chest thrown wide open, seen straight from the front: the raised rounded lid stands upright behind the chest, as wide as the chest, showing its hollow inner side of dark oak planks between broad shining gold bands and a thick chased gold rim set with red gems, and a great heap of shining gold coins, big red, green and blue gems, a golden goblet and a string of pearls is piled high over the chest's rim behind its round sun lock, lit warm gold from inside, the same dark outline, shading, colours and pixel size as the chest below, nothing else, no background",
+  "style": "src/client/art/items/estoc.png",
+  "input": "art/inputs/gate-chest/fame-a-open.png",
+  "mask": "art/inputs/gate-chest/fame-a-open-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801486701435513
+  },
+  "images": 1
+}

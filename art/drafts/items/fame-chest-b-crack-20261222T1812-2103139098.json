@@ -1,0 +1,14 @@
+{
+  "id": "fame-chest-b-crack",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the same shut golden treasure chest about to burst: blinding white-gold light breaks out through the gap under its lid, through the thin cracks between its dark oak planks and out of its keyhole, bright white lines in the gaps, the planks beside them lit warm orange, the planks themselves still dark wood in the same places",
+  "style": "src/client/art/items/estoc.png",
+  "input": "art/inputs/gate-chest/fame-b-closed.png",
+  "mask": "art/inputs/gate-chest/fame-b-crack-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08024760768148634
+  },
+  "images": 1
+}
