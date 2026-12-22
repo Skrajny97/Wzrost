@@ -1,0 +1,17 @@
+{
+  "id": "guild-gate",
+  "payload": {
+    "text": "Every midnight a new boss appears at the Gate. You can attack three times a day. Defeat all six and you will face Nemesis. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/guild-gate-20261222T1046-0.mp3",
+    "audio/drafts/narrationEn/guild-gate-20261222T1046-1.mp3"
+  ],
+  "credits": 314
+}
