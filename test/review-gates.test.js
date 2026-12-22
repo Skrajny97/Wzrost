@@ -208,9 +208,12 @@ describe('the gates under review: the Encyklopedia and goods from other players'
     const offers = (await call('GET', '/api/market', { cookie: cookies.Nabywczyni })).data.market.offers;
     assert.equal(offers.length, 2);
     for (const offer of offers) assert.equal((await market('Nabywczyni', 'buy', { offerId: offer.id })).status, 200);
-    assert.equal((await market('Nabywczyni', 'collect', {})).status, 200);
+    // What is bought at once goes straight into the bag (3175): nothing to
+    // collect.
     await call('GET', '/api/character', { cookie: cookies.Nabywczyni });
-    const buyer = await first('SELECT parts, discovered FROM characters WHERE name = ?', 'Nabywczyni');
+    const buyer = await first('SELECT parts, materials, discovered FROM characters WHERE name = ?', 'Nabywczyni');
+    assert.equal(JSON.parse(buyer.parts)[part], 1);
+    assert.equal(JSON.parse(buyer.materials)[key], 1);
     const discovered = JSON.parse(buyer.discovered ?? '{}');
     assert.equal(discovered[`material:${key}`], undefined, 'the material bought from a player is no discovery');
     assert.equal(
