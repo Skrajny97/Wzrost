@@ -1,9 +1,16 @@
 {
-  "$comment": "What tools/app-store-card.mjs puts at Apple of the game's card in the App Store: the packs of Punkty Systemu (their numbers and prices are data/payments.json's), the countries and the answers about age. The author's decisions D2 B and D5 A of 22.12.2026 (DECISIONS.md) and the tables of the App Store guide. This file is the one that counts: what is changed by hand at Apple is put back at the next run, but for a price, which is only told of.",
+  "$comment": "What tools/app-store-card.mjs puts at Apple of the game's card in the App Store: the packs of Punkty Systemu (their numbers and prices are data/payments.json's), the countries and the answers about age. The author's decisions D2 B and D5 A of 22.12.2026 (DECISIONS.md) and the tables of the App Store guide. This file is the one that counts: what is changed by hand at Apple is put back at the next run, but for the price of a pack already on sale or being looked at, which is only told of.",
   "base": "POL",
-  "$prices": "The author's word of 22.12.2026 („1 A, 2 A”): ps_250 is 6,00 zł in Poland, and abroad a point costs about the same in every pack, as in Poland. `level` (tools/app-store-level.mjs) works that out with the fewest prices by hand: `within` is by how many percent a point of the bigger pack may be cheaper, `dearer` by how many dearer, only for the pennies of rounding. Another way, by pack, is in tools/app-store-prices.mjs.",
+  "$prices": "The author's word of 22.12.2026 („1 A, 2 A”): ps_250 is 6,00 zł in Poland, and abroad a point costs about the same in every pack, as in Poland. `level` (tools/app-store-level.mjs) works that out with the fewest prices by hand: `within` is by how many percent a point of the bigger pack may be cheaper, `dearer` by how many dearer, only for the pennies of rounding. `wish` is a pack's price in a currency, told to the author before his yes. `from` is where the plan read on 22.12.2026 begins (each pack's base and its price there), so that what is written is that plan; without it the best of `bases` is looked for. Another way, by pack, is in tools/app-store-prices.mjs.",
   "prices": {
-    "level": { "bases": ["USA", "DEU", "GBR"], "within": 10, "dearer": 1, "poland": { "ps_250": "6.00", "ps_500": "11.99", "ps_1000": "24.99", "ps_2500": "60.99" } }
+    "level": {
+      "bases": ["USA", "DEU", "GBR"],
+      "within": 10,
+      "dearer": 1,
+      "poland": { "ps_250": "6.00", "ps_500": "11.99", "ps_1000": "24.99", "ps_2500": "60.99" },
+      "wish": { "ps_250": { "EUR": "1.49" } },
+      "from": { "ps_250": { "USA": "1.49" }, "ps_500": { "USA": "2.99" }, "ps_1000": { "GBR": "5.49" }, "ps_2500": { "USA": "13.99" } }
+    }
   },
   "$without": "As in the Sklep Play, without mainland China, Vietnam and Korea (D5 A). The Sklep Play's guide (step 9) has Japan taken out there too.",
   "without": ["CHN", "JPN", "KOR", "VNM"],
