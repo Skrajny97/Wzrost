@@ -3339,6 +3339,7 @@ Autor zapytał, czemu część graczy nie ma pakietu trzech kart u Szczęsnego (
 3. **Karta pakietu** w zakładce Karty pokazuje szanse każdej rzadkości (każdej karty i ostatniej) i relację ze Szczęsnym ze zniżką. Tytuł: „Pakiet kart”.
 4. **Brakujące szczegóły:** pakiet zostaje raz dziennie (902 C), bo autor o tym nie pisał. Liczby (4 godziny, wagi rzadkości, zniżki) są w `data/cards.json` (`pack`). Paczki dadzą później też karty efektów (977.3 B).
 5. **Przy okazji:** zasady kart mówiły „najwyżej +15% za wszystkie 156 kart”, a od Łysogór kart jest 207, więc teraz: „najwyżej +15%, od 150 kart”.
+6. **Gdy brakuje kart do wylosowania (0.8.62).** Gracz zapytał na czacie, co z pakietami, gdy wszystkie karty ma na 5. poziomie. Dotąd pakiet dawał wtedy mniej kart albo się nie otwierał. Autor wybrał A (23.12.2026): każda brakująca karta zamienia się w złoto, wartą jedną trzecią zwykłej ceny pakietu u Szczęsnego (z jego zniżką, bez potrojenia za drugi pakiet dnia). Karta efektu może wypaść także wtedy, gdy stworów już nie ma, a gdy stworów jest mniej niż trzy, nie zabiera miejsca żadnemu z nich. Szczęsny nie sprzedaje pakietu dopiero wtedy, gdy na najwyższym poziomie są wszystkie stwory i wszystkie karty efektów. Znaleziony pakiet otworzy się zawsze.
 6. **Dalej:** animacja otwierania pakietu. Obrazek pakietu w PixelLab i makieta animacji (MP4 z telefonu) idą na stronę ocen, a do gry po akceptacji.
 
 ## Ewolucje, które zmieniają broń (988; 15.11.2026, od 0.3.64)

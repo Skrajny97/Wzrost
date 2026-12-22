@@ -2745,6 +2745,10 @@
     "0.8.61": {
       "title": "Version 0.8.61",
       "body": "- If you bought extra places in the Professions queue by 22 December, you can give them back and recover all the System Points, because after your purchase we changed how many hours ahead you can set the queue. The “Give back the places you bought” button is in the queue, under the orders, until the end of 30 December. The orders already waiting stay in the queue until they are done.\n- On a phone the screen of a place in Exploration needs less scrolling, also when the place has a long name."
+    },
+    "0.8.62": {
+      "title": "Version 0.8.62",
+      "body": "- When you have almost every creature card at the top level, a pack of cards is no longer poorer: you get gold for each missing card. You can open the packs you find even when you already have everything.\n- Effect cards come from packs also after you have collected all the creatures."
     }
   }
 }

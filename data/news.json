@@ -3474,6 +3474,11 @@
       "id": "0.8.61",
       "title": "Wersja 0.8.61",
       "body": "- Kto kupił dodatkowe miejsca w kolejce Profesji do 22 grudnia, może je oddać i odzyskać wszystkie Punkty Systemu, bo po zakupie zmieniliśmy, na ile godzin naprzód ustawisz kolejkę. Przycisk „Oddaj kupione miejsca” jest w kolejce, pod zleceniami, do końca 30 grudnia. Zlecenia, które już czekają, zostaną w niej do końca.\n- Na telefonie ekran miejsca w Eksploracji rzadziej trzeba przewijać, także gdy miejsce ma długą nazwę."
+    },
+    {
+      "id": "0.8.62",
+      "title": "Wersja 0.8.62",
+      "body": "- Gdy masz już prawie wszystkie karty stworów na najwyższym poziomie, pakiet kart nie jest już uboższy: za każdą brakującą kartę zgarniasz złoto. Znalezione pakiety otworzysz także wtedy, gdy masz już wszystko.\n- Karty efektów wypadają z pakietów także po zebraniu wszystkich stworów."
     }
   ]
 }

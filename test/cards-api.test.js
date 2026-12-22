@@ -237,8 +237,47 @@ describe('Talia Systemu through the API', () => {
     for (const card of cardHomes(content).keys()) {
       await database.prepare('INSERT INTO cards (character_id, monster_id, copies, created_at) VALUES (?, ?, ?, 1) ON CONFLICT (character_id, monster_id) DO UPDATE SET copies = excluded.copies').bind(id, card, rules.stats.maxLevel).run();
     }
-    assert.equal((await tab()).pack.empty, true);
+    // The effect cards can still come: the pack sells, and gives gold for the
+    // cards no creature is left for, a third of its usual price each.
+    const open = (await tab()).pack;
+    const third = Math.floor(open.price / rules.pack.cards);
+    assert.deepEqual([open.empty, open.left, open.cardGold, open.effectChance], [false, 0, third, rules.effects.packChance]);
+    const paid = await call('POST', '/api/cards/pack', { cookie });
+    assert.equal(paid.status, 200, JSON.stringify(paid.data));
+    assert.deepEqual([paid.data.packLacking, paid.data.packGold], [rules.pack.cards - paid.data.pack.length, paid.data.packLacking * third]);
+    assert.ok(paid.data.pack.every((card) => card.effect));
+    assert.equal((await row()).gold, 100000 - open.price + paid.data.packGold);
+    // With them at the top too Szczęsny sells no more, and a pack found is
+    // gold alone.
+    for (const card of rules.effects.cards) {
+      await database.prepare('INSERT INTO card_effects (character_id, effect_id, copies, created_at) VALUES (?, ?, ?, 1) ON CONFLICT (character_id, effect_id) DO UPDATE SET copies = excluded.copies').bind(id, card.id, rules.stats.maxLevel).run();
+    }
+    assert.deepEqual([(await tab()).pack.empty, (await tab()).pack.effectChance], [true, 0]);
     assert.equal((await call('POST', '/api/cards/pack', { cookie })).data.error.code, 'pack_empty');
+    await set('gold = 500, card_packs = 1');
+    const third2 = (await tab()).pack.cardGold;
+    const found = await call('POST', '/api/cards/pack/open', { cookie });
+    assert.equal(found.status, 200, JSON.stringify(found.data));
+    assert.deepEqual([found.data.pack, found.data.packLacking, found.data.packGold], [[], rules.pack.cards, rules.pack.cards * third2]);
+    assert.deepEqual([(await row()).card_packs, (await row()).gold], [0, 500 + rules.pack.cards * third2]);
+  });
+
+  test('a pack with fewer creatures left than it has cards gives those and gold for the rest', async () => {
+    await set('level = 64, class_level = 64, gold = 0, card_packs = 1');
+    await call('POST', '/api/cards/starter', { cookie });
+    const database = await db();
+    const { id } = await row();
+    const [last, ...others] = cardHomes(content).keys();
+    for (const card of others) {
+      await database.prepare('INSERT INTO cards (character_id, monster_id, copies, created_at) VALUES (?, ?, ?, 1) ON CONFLICT (character_id, monster_id) DO UPDATE SET copies = excluded.copies').bind(id, card, rules.stats.maxLevel).run();
+    }
+    const { left, cardGold, empty } = (await tab()).pack;
+    assert.deepEqual([left, empty], [1, false]);
+    const { data } = await call('POST', '/api/cards/pack/open', { cookie });
+    const effects = data.pack.filter((card) => card.effect).length;
+    assert.ok(data.pack.some((card) => card.id === last), 'the creature left comes, also beside an effect card');
+    assert.deepEqual([data.pack.length, data.packLacking, data.packGold], [1 + effects, 2 - effects, (2 - effects) * cardGold]);
+    assert.equal((await row()).gold, data.packGold);
   });
 
   // The author's 920 B (13.11.2026): the pack is drawn with a key of the

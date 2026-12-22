@@ -832,13 +832,15 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
     const head = (state) => h('div', { class: 'cards-section-head' }, h('h3', { class: 'section-title', text: t('Pakiet kart') }), h('span', { class: 'muted', text: state }));
     const left = () => view.pack?.missing ?? 0;
     const missingLine = () => (left() > 0 ? t('W kolekcji brakuje Ci jeszcze {cards}.', { cards: countOf(left(), 'karty', 'kart', 'kart') }) : t('Masz już wszystkie karty.'));
+    const goldFor = ({ gold, lacking }) => gold > 0 && t('Zamiast {cards} zgarniasz {gold} zł.', { cards: countOf(lacking, 'karty', 'kart', 'kart'), gold: formatNumber(gold) });
     // What an opened pack gave: an effect card, cards new in the collection
     // and cards a level higher.
-    const gave = (cards) => {
+    // and gold for the cards it had nothing left for.
+    const gave = (cards, lack) => {
       const fresh = cards.filter((card) => card.fresh && !card.effect).map((card) => card.name);
       const higher = cards.filter((card) => !card.fresh && !card.effect).map((card) => card.name);
       const effect = cards.find((card) => card.effect);
-      return [effect && filled(view.effects?.texts.inPack, { card: effect.name }), fresh.length > 0 && t('Nowe w kolekcji: {cards}.', { cards: listOf(fresh) }), higher.length > 0 && t('Na wyższy poziom wchodzą: {cards}.', { cards: listOf(higher) })];
+      return [effect && filled(view.effects?.texts.inPack, { card: effect.name }), fresh.length > 0 && t('Nowe w kolekcji: {cards}.', { cards: listOf(fresh) }), higher.length > 0 && t('Na wyższy poziom wchodzą: {cards}.', { cards: listOf(higher) }), goldFor(lack)];
     };
     // What can be had next: the found packs left, the day's second pack, or
     // none till tomorrow.
@@ -856,13 +858,16 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
       withButton(event.currentTarget, () =>
         orAgain(async () => {
           const answer = await call('POST', path);
-          opened = motionOn() ? null : { cards: answer.pack, found };
+          const lack = { gold: answer.packGold, lacking: answer.packLacking };
+          // Nothing to turn over in a pack of gold alone.
+          const moving = motionOn() && answer.pack.length > 0;
+          opened = moving ? null : { cards: answer.pack, found, lack };
           apply(answer);
-          if (motionOn()) {
+          if (moving) {
             openPack(answer.pack, {
               face: (card) => face(card),
               words: found ? view.texts.pack.openedFound : view.texts.pack.opened,
-              summary: [...gave(answer.pack), missingLine()].filter(Boolean).join(' '),
+              summary: [...gave(answer.pack, lack), missingLine()].filter(Boolean).join(' '),
               onClose: () => render(),
             });
           } else playSound('chest');
@@ -874,9 +879,11 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
         'section',
         { class: 'card stack cards-pack', 'data-guide': 'cards-pack' },
         head(t('kupione dziś: {count} z 2', { count: bought })),
-        h('p', { text: opened.found ? words.openedFound : words.opened }),
-        h('div', { class: 'tcard-grid tcard-grid--reserve' }, opened.cards.map((card) => face(card, { marks: { fresh: card.fresh } }))),
-        h('p', { class: 'muted', text: [...gave(opened.cards), missingLine()].filter(Boolean).join(' ') }),
+        opened.cards.length > 0 && [
+          h('p', { text: opened.found ? words.openedFound : words.opened }),
+          h('div', { class: 'tcard-grid tcard-grid--reserve' }, opened.cards.map((card) => face(card, { marks: { fresh: card.fresh } }))),
+        ],
+        h('p', { class: 'muted', text: [...gave(opened.cards, opened.lack), missingLine()].filter(Boolean).join(' ') }),
         nextLine() && h('p', { class: 'muted', text: nextLine() }),
         h('button', {
           type: 'button',
@@ -898,6 +905,13 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
         .filter((one) => one[key] > 0)
         .map((one) => `${one.name} ${formatDecimal(Math.round(one[key] * 1000) / 10)}%`)
         .join(', ');
+    // Fewer creatures left than a pack has cards: gold for the rest.
+    const lackLine = () =>
+      pack.left < pack.count &&
+      h('p', {
+        class: 'muted',
+        text: [pack.empty ? t('Masz już wszystkie karty na najwyższym poziomie.') : pack.left === 0 && t('Karty stworów masz już wszystkie na najwyższym poziomie, ale możesz trafić kartę efektu.'), t('Za każdą kartę, której w pakiecie zabraknie, zgarniesz {gold} zł.', { gold: formatNumber(pack.cardGold) })].filter(Boolean).join(' '),
+      });
     const backs = (count) => h('span', { class: 'cards-pack-backs', 'aria-hidden': 'true' }, Array.from({ length: count }, () => h('span', { class: 'cards-back' })));
     return h(
       'section',
@@ -905,9 +919,8 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
       head(t('kupione dziś: {count} z 2', { count: bought })),
       pack.found > 0 && [
         h('div', { class: 'cards-pack-row cards-pack-found' }, backs(pack.count), h('p', { text: filled(words.found, { count: formatNumber(pack.found) }) })),
-        pack.empty
-          ? h('p', { class: 'muted', text: t('Masz już wszystkie karty na najwyższym poziomie.') })
-          : h('button', { type: 'button', class: 'button button--system', text: t('Otwórz pakiet'), onClick: unpack('/api/cards/pack/open', true) }),
+        lackLine(),
+        h('button', { type: 'button', class: 'button button--system', text: t('Otwórz pakiet'), onClick: unpack('/api/cards/pack/open', true) }),
         h('hr', { class: 'cards-pack-rule' }),
       ],
       h('div', { class: 'cards-pack-row' }, backs(pack.count), h('p', { text: words.offer })),
@@ -922,6 +935,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
         : pack.empty
           ? h('p', { class: 'muted', text: t('Masz już wszystkie karty na najwyższym poziomie.') })
           : [
+              pack.found === 0 && lackLine(),
               pack.bought && h('p', { class: 'muted', text: t('Pakiet na dziś już kupiony. Drugi kosztuje dziś {times} razy tyle.', { times: formatNumber(pack.second.times) }) }),
               h('button', {
                 type: 'button',

@@ -101,6 +101,8 @@ describe('a card at its top level held only with copies from others keeps coming
     );
     assert.deepEqual(await held(card), { copies: TOP + 1, traded: TOP });
     assert.equal(await found(card), true);
+    // Two cards short of a pack: gold for each.
+    assert.equal(bought.data.packLacking, 2);
     // Done now, with a copy of its own: the next pack has nothing to give.
     assert.equal(bought.data.cards.pack.empty, true);
     assert.equal((await call('POST', '/api/cards/pack', { cookie })).data.error.code, 'pack_empty');

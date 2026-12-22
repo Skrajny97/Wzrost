@@ -204,6 +204,9 @@ export async function effectCollection(db, characterId) {
 // The effect cards at their top level already, of an effect collection.
 export const maxedEffects = (effects) => [...effects].filter(([, copies]) => copies >= rules().stats.maxLevel).map(([id]) => id);
 
+// Whether any effect card can still come: one below its top level.
+const effectLeft = (effects) => (effectRules(content())?.cards ?? []).some((card) => (effects.get(card.id) ?? 0) < rules().stats.maxLevel);
+
 // A rare effect card (977.3 B, effects.drops) for the character, with the
 // chance `chance` from `seed`: its id and its view at the level it has now,
 // or null. The effect collection is read only when one comes.
@@ -549,9 +552,10 @@ function packPrice(row, stored = settlementOf(row)) {
 // whether any is left to draw (none once all are at their top level; of the
 // dropCollection, so a card held only with copies from others is still
 // there to draw, 1193 B).
-function packView(row, game, collection) {
+function packView(row, game, collection, effects) {
   const { pack, stats } = rules();
   const ids = [...cardHomes(content()).keys()];
+  const left = ids.filter((id) => (collection.get(id) ?? 0) < stats.maxLevel).length;
   const rarity = (id) => content().raritiesById[id];
   const price = packPrice(row);
   return {
@@ -563,9 +567,14 @@ function packView(row, game, collection) {
     found: row.card_packs ?? 0,
     odds: packOdds(content()).map((odds) => ({ ...odds, name: rarity(odds.rarity).forms?.f ?? rarity(odds.rarity).name, color: rarity(odds.rarity).color })),
     missing: ids.filter((id) => !collection.has(id)).length,
-    empty: ids.every((id) => (collection.get(id) ?? 0) >= stats.maxLevel),
+    // How many of the creatures can still come, and whether nothing can,
+    // the effect cards too; the gold for each card a pack has not left
+    // (packDraw).
+    left,
+    empty: left === 0 && !effectLeft(effects),
+    cardGold: Math.floor(price.price / pack.cards),
     // The chance of an effect card in place of a creature (977.3 B).
-    effectChance: effectRules(content())?.packChance ?? 0,
+    effectChance: effectLeft(effects) ? effectRules(content()).packChance : 0,
   };
 }
 
@@ -663,7 +672,7 @@ async function cardsView(db, player, now) {
     residents: residentsView(row, game, drops),
     // None in the iPhone app without the Salon's games (parlour.js).
     staked: parlourClosed() ? { today: 0, limit: 0 } : { today: game.staked, limit: data.stakes.perDay },
-    pack: game.starter ? packView(row, game, drops) : null,
+    pack: game.starter ? packView(row, game, drops, effects) : null,
     match: running ? { id: running.id, ...opponentOf(running), mode: running.mode, stake: running.stake, ...matchView(JSON.parse(running.state), content()) } : null,
     last: last ? { id: last.id, ...opponentOf(last), mode: last.mode, stake: last.stake, result: last.result, at: last.finished_at, ...summaryOf(last) } : null,
     endsAt: day.endsAt,
@@ -836,21 +845,24 @@ export async function keyedSeed(db, parts) {
 }
 
 // A pack's draw from `seed`, as Szczęsny's (902 C): its cards (packCards),
-// an effect card in place of the first creature by its chance (977.3 B),
-// the ids to add and the cards as they will be in the collection; null
-// once every card is at its top level.
+// an effect card by its chance (977.3 B), in place of the first creature
+// where the pack has creatures enough; the ids to add, the cards as they
+// will be in the collection, and gold for each card the pack should have and
+// no creature is left for, a third of the usual price of a pack each (the
+// author's A, 23.12.2026: before it such a pack gave less, or did not open).
 async function packDraw(db, row, seed) {
   const collection = await dropCollection(db, row.id);
   const effects = await effectCollection(db, row.id);
   const effect = packEffect({ maxed: maxedEffects(effects), seed }, content());
-  const drawn = packCards({ maxed: maxedCards(collection), seed, count: rules().pack.cards }, content());
-  if (drawn.length === 0) return null;
-  const cards = effect ? drawn.slice(1) : drawn;
+  const count = rules().pack.cards;
+  const drawn = packCards({ maxed: maxedCards(collection), seed, count }, content());
+  const cards = effect && drawn.length === count ? drawn.slice(1) : drawn;
   const opened = [
     ...(effect ? [effectView(effect, (effects.get(effect) ?? 0) + 1, content(), { fresh: !effects.has(effect) })] : []),
     ...cards.map((id) => cardView(id, (collection.get(id) ?? 0) + 1, content(), { fresh: !collection.has(id) })),
   ];
-  return { cards, effect, opened };
+  const lacking = Math.max(0, count - opened.length);
+  return { cards, effect, opened, lacking, gold: lacking * Math.floor(packPrice(row).price / count), empty: drawn.length === 0 && !effectLeft(effects) };
 }
 
 // POST /api/cards/pack: the day's pack at Szczęsny's (902 C), like a
@@ -876,7 +888,7 @@ export async function buyPack(context) {
   if (game.pack && game.packSecond) throw new ApiError(409, 'pack_bought', 'Dwa pakiety na dziś już kupione. Następne jutro.');
   const second = game.pack;
   const draw = await packDraw(db, row, await keyedSeed(db, `${day}:${row.id}${second ? ':second' : ''}`));
-  if (!draw) throw new ApiError(409, 'pack_empty', 'Masz już wszystkie karty na najwyższym poziomie.');
+  if (draw.empty) throw new ApiError(409, 'pack_empty', 'Masz już wszystkie karty na najwyższym poziomie.');
   const stored = settlementOf(row);
   const price = packPrice(row, stored).price * (second ? rules().pack.second : 1);
   if (row.gold < price) throw new ApiError(409, 'no_gold', t('Brakuje złota: potrzeba {price} zł.', { price }));
@@ -888,13 +900,13 @@ export async function buyPack(context) {
       assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT gold FROM characters WHERE id = ?) >= ?', [row.id, row.version, row.id, price]),
       db
         .prepare('UPDATE characters SET gold = gold - ?, card_game = ?, settlement = ?, version = version + 1 WHERE id = ?')
-        .bind(price, JSON.stringify(second ? { ...game, packSecond: true } : { ...game, pack: true }), JSON.stringify({ ...stored, relations }), row.id),
+        .bind(price - draw.gold, JSON.stringify(second ? { ...game, packSecond: true } : { ...game, pack: true }), JSON.stringify({ ...stored, relations }), row.id),
       ...cardUpserts(db, row.id, draw.cards, now),
       ...(draw.effect ? effectUpserts(db, row.id, [draw.effect], now) : []),
     ],
     characterChanged,
   );
-  return respond(context, session, { pack: draw.opened });
+  return respond(context, session, { pack: draw.opened, packGold: draw.gold, packLacking: draw.lacking });
 }
 
 // POST /api/cards/pack/open: a pack of cards found on an exploration, in the
@@ -912,18 +924,17 @@ export async function openFoundPack(context) {
   const now = context.now;
   if ((row.card_packs ?? 0) < 1) throw new ApiError(409, 'no_pack', 'Nie masz pakietu do otwarcia.');
   const draw = await packDraw(db, row, await keyedSeed(db, `${row.id}:found-pack:${row.version}`));
-  if (!draw) throw new ApiError(409, 'pack_empty', 'Masz już wszystkie karty na najwyższym poziomie.');
   await atomically(
     db,
     [
       assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT card_packs FROM characters WHERE id = ?) >= 1', [row.id, row.version, row.id]),
-      db.prepare('UPDATE characters SET card_packs = card_packs - 1, version = version + 1 WHERE id = ?').bind(row.id),
+      db.prepare('UPDATE characters SET card_packs = card_packs - 1, gold = gold + ?, version = version + 1 WHERE id = ?').bind(draw.gold, row.id),
       ...cardUpserts(db, row.id, draw.cards, now),
       ...(draw.effect ? effectUpserts(db, row.id, [draw.effect], now) : []),
     ],
     characterChanged,
   );
-  return respond(context, session, { pack: draw.opened });
+  return respond(context, session, { pack: draw.opened, packGold: draw.gold, packLacking: draw.lacking });
 }
 
 // POST /api/cards/match { tier, staked } or { resident, staked }: a match
