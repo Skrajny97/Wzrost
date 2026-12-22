@@ -1,0 +1,14 @@
+{
+  "id": "frame-chram",
+  "tool": "pixellab generate-image-v2",
+  "description": "an ornate portrait frame in the manner of the oldest Slavic wooden temples: two thick square posts of warm honey brown oak on the left and right sides carved with deep geometric notches, a stern bearded idol face carved in the upper part of each post, a carved oak beam along the bottom, in the middle of the top edge the carved wooden head of a four-faced god: one bearded face looking straight ahead and two half faces in profile looking left and right under one low round hat, big polished pieces of glowing orange honey amber in bronze settings in the four corners, a red and white woven ribbon with a geometric pattern wound around both posts, a large empty window in the middle for a portrait, no ornaments inside the window, no letters, no wheels, no crosses, seen flat from the front, pixel art user interface",
+  "style": "src/client/art/cosmetics/frame-gold.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.1154238285223643
+  },
+  "images": 4
+}
