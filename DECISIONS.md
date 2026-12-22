@@ -3694,6 +3694,17 @@ Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” z
 9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
 10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
 
+## Moc tylko w trybie uproszczonym (22.12.2026)
+
+Autor o nowym Targowisku: „Targowisko pokazuje teraz moc nawet pomimo wyłączenia trybu uproszczonego - nie powinno tak być”.
+
+1. **Zasada.** Liczby Mocy widać tylko z włączonym trybem uproszczonym. Kto go nie ma, nie zobaczy na Targowisku słowa „Moc”.
+2. **Bez trybu** wiersz oferty mówi, co przedmiot zmienia wobec noszonego, najwyżej dwiema liczbami, zielonymi albo czerwonymi. Przy broni to obrażenia, przy zbroi i tarczy pancerz, a obok największa z pozostałych różnic w drugą stronę, jeśli taka jest. Przy biżuterii i reszcie: największy zysk i największa strata. Okno oferty pokazuje od razu wszystkie liczby i porównanie, jak karta w plecaku.
+3. **„Lepsze niż Twoje” i kolejność „Najlepsze”** liczą się tak samo w obu trybach. Pod listą stoi zdanie, że „lepsze” to przedmioty, z którymi postać ma więcej siły w walce.
+4. **Przełączenie w Ustawieniach** widać od razu. Strona pyta przy tym serwer od nowa, bo tryb rozdaje też wolne punkty i Moc się zmienia.
+5. **Reszta gry** pytała o tryb wszędzie. Jedyny wyjątek to zdanie o Wieży Przymierzy („ma mniejszą Moc niż Ty”), które mówi teraz „jest słabszy od Ciebie”.
+6. **Testy:** każda strona Targowiska w obu trybach (`test/market-screens-page.test.js`) i spis wszystkich tekstów z Mocą (`test/simple-mode-words.test.js`): nowy tekst trzeba tam dopisać razem z tym, co go chowa.
+
 ## Targowisko od nowa (0.8.53, 22.12.2026)
 
 Autor chciał, żeby Targowisko wyglądało i działało bardziej intuicyjnie. Makiety przyjął na stronie ocen: 3173 (układ), 3174 B (przedmioty jako lista, nie kafelki) i 3175 (wszystkie pięć zmian zasad). Obrazki czterech kwadratów wybrał z wersji PixelLab: Kupuję 2, Sprzedaję 1, Moje oferty 2, Kupcy 2 (`src/client/art/squares/market-*.png`).
@@ -3760,6 +3771,12 @@ Zasady Apple nie pozwalają aplikacji wspominać o innych sklepach, telefonach i
 11. **Po wyłączeniu** w aplikacji nie ma Loterii, Koła Fortuny, Jednorękiego bandyty i partii kart o stawkę, a serwer odmawia ich także na wprost. Zostają karty: trening u Szczęsnego i mieszkańców, pakiety, talie, Arena kart i partie na żywo bez stawki. Wyzwanie o złoto wysłane z przeglądarki można na iPhonie tylko odrzucić, z podpowiedzią, żeby wysłać własne bez złota. Znikają też słowa o tych grach: u Szczęsnego (własna historia i powitania, `withoutGames`), w zasadach kart (`withoutStakes`), w samouczku, na czacie, w „Co nowego?” i w FAQ, a zadanie „Zagraj partie kart” prowadzi na Arenę. W przeglądarce i na Androidzie to samo konto ma wszystko.
 12. **Powiadomienia:** 22.12.2026 wersja testowa sprawdziła, że serwer gry sam łączy się z usługą powiadomień Apple (odpowiedź 403 `InvalidProviderToken` na zmyślony klucz, czyli taka, jak trzeba). Nie potrzeba pośrednika.
 13. **Tłumaczenie czatu pyta na iPhonie o zgodę.** Apple chce, żeby gracz wiedział, że treść trafia do cudzej sztucznej inteligencji, i zgodził się, zanim to się stanie. Przy pierwszym „Przetłumacz”, na czacie albo pod wpisem w „Co nowego?”, okno mówi, co i dokąd idzie (treść jednej wiadomości do Workers AI firmy Cloudflare, bez imienia i konta). Bez zgody serwer niczego nie wysyła. Zgoda jest na koncie (`users.translate_consent_at`), a cofa się ją w ustawieniach czatu. Zasady czatu w aplikacji mają też zdanie dla piszących, że ich wiadomość ktoś może przetłumaczyć. W przeglądarce i na Androidzie nic się nie zmienia: mówi o tym Polityka prywatności.
+14. **„Masz skończone 18 lat?” tylko w aplikacji na iPhone’a** (3209 A, 22.12.2026). W przeglądarce i na Androidzie gra zostaje od 16 lat, nikt tam nie pyta i nic nie znika.
+    - Gra pyta raz, przy pierwszym wejściu do Salonu Gier w aplikacji. Kto wcześniej zagra o stawkę gdzie indziej (stół mieszkańca, partia na żywo), odpowiada przy tej stawce.
+    - Bez odpowiedzi serwer odmawia każdej gry losowej i każdej stawki z aplikacji (`requireParlour`, kod `adult_question`), a strona pyta i po „Tak” dokańcza to, co gracz stuknął. Zamknięcie okna niczego nie zapisuje, więc następne wejście pyta znowu.
+    - „Tak”: cały Salon. „Nie”: dla tego konta aplikacja działa jak z wyłącznikiem z punktu 11, czyli karty bez stawek i cała reszta gry. W przeglądarce to samo konto ma dalej wszystko.
+    - Odpowiedź jest na koncie (`adult_answered_at`, a po „Tak” też `adult_confirmed_at`, migracja 0231). Zmienia się ją pod planszą Salonu, w obie strony.
+    - Nowe konto zakładane w aplikacji zaznacza „Mam co najmniej 18 lat” zamiast 16 i w Salonie nie jest już pytane. Tak samo nowe konto z logowania przez Google. Serwer nie przyjmuje w aplikacji potwierdzenia od 16 lat.
 
 ## Skrzynia Konta pod ręką (0.8.49, 22.12.2026)
 

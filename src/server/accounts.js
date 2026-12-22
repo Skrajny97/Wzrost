@@ -14,6 +14,7 @@ import { marketRemoval } from './market.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
 import { hashPassword, needsRehash, verifyPassword } from './passwords.js';
+import { iosApp } from './platform.js';
 import { testModeFor, tutorialTestsFor } from './test-mode.js';
 import { isAuthor, openBugReports } from './author.js';
 import { content } from './content.js';
@@ -92,7 +93,10 @@ export async function register({ request, env, now }) {
   if (!email) throw new ApiError(400, 'email_required', 'Podaj adres e-mail: wyślemy na niego link, który otworzy konto.');
   const password = validatePassword(body.password);
   // The game is for people aged 16 or over (725 A): the form's "Mam co
-  // najmniej 16 lat".
+  // najmniej 16 lat"; the iPhone app, rated 18+, asks for 18 (3209 A), which
+  // answers the Salon's question too (parlour.js).
+  const inApp = iosApp();
+  if (inApp && body.adult18 !== true) throw new ApiError(400, 'age_required', 'Aplikacja Insight jest dla osób, które mają co najmniej 18 lat. Zaznacz „Mam co najmniej 18 lat”.');
   if (body.adult !== true) throw new ApiError(400, 'age_required', 'Insight jest dla osób, które mają co najmniej 16 lat. Zaznacz „Mam co najmniej 16 lat”.');
   // The language picked in the form ("Język gry"), else the page's; Polish
   // where English is off.
@@ -118,8 +122,8 @@ export async function register({ request, env, now }) {
   let userId;
   try {
     const result = await db
-      .prepare('INSERT INTO users (login, email, password_hash, created_at, email_required, language, age_confirmed_at) VALUES (?, ?, ?, ?, 1, ?, ?)')
-      .bind(login, email, passwordHash, now, chosenLanguage, now)
+      .prepare('INSERT INTO users (login, email, password_hash, created_at, email_required, language, age_confirmed_at, adult_confirmed_at, adult_answered_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)')
+      .bind(login, email, passwordHash, now, chosenLanguage, now, inApp ? now : null, inApp ? now : null)
       .run();
     userId = result.meta.last_row_id;
   } catch (error) {
@@ -144,7 +148,7 @@ export async function register({ request, env, now }) {
     if (!(error instanceof ApiError)) throw error;
     emailSent = false;
   }
-  const user = userView({ login, email, created_at: now, google_sub: null, email_confirmed_at: null, email_required: 1, skip_tutorials: 0, language: chosenLanguage, has_password: 1, rating_asked_at: null });
+  const user = userView({ login, email, created_at: now, google_sub: null, email_confirmed_at: null, email_required: 1, skip_tutorials: 0, language: chosenLanguage, has_password: 1, rating_asked_at: null, adult_confirmed_at: inApp ? now : null });
   return json({ user: { ...user, testMode: testModeFor(env, login), tutorialTests: tutorialTestsFor(env, login), author: false, discord: null, discordRewarded: false }, emailSent }, 201, {
     'Set-Cookie': sessionCookie(session.token, session.expiresAt, now),
   });
@@ -179,7 +183,7 @@ export async function login({ request, env, now }) {
   }
 
   const columns =
-    "id, login, email, password_hash, password_hash != 'google' AS has_password, google_sub, created_at, email_confirmed_at, email_required, skip_tutorials, language, age_confirmed_at, age_required, account_name, account_name_at, account_name_hint, rating_asked_at";
+    "id, login, email, password_hash, password_hash != 'google' AS has_password, google_sub, created_at, email_confirmed_at, email_required, skip_tutorials, language, age_confirmed_at, age_required, adult_confirmed_at, adult_answered_at, account_name, account_name_at, account_name_hint, rating_asked_at";
   const query = identifier.includes('@') ? `SELECT ${columns} FROM users WHERE email = ?` : `SELECT ${columns} FROM users WHERE login = ?`;
   const user = await db.prepare(query).bind(identifier).first();
   // The attempt is counted already (takeLoginAttempt); a wrong password
@@ -249,11 +253,12 @@ export async function deleteAccount(context) {
 // POST /api/me/age { adult }: a new account made by signing in with Google
 // answers once whether its player is 16 or over (725 A). "Mam co najmniej
 // 16 lat" lets it play; "Nie mam 16 lat" deletes it at once, as "Usuń
-// konto" does.
+// konto" does. In the iPhone app both are of 18 (`adult18`, 3209 A).
 export async function confirmAge(context) {
   const session = await requireSession(context);
   const body = await readJson(context.request);
-  if (typeof body.adult !== 'boolean') throw new ApiError(400, 'invalid_answer', 'Wybierz jedną z odpowiedzi.');
+  const inApp = iosApp();
+  if (typeof body.adult !== 'boolean' || (inApp && body.adult && body.adult18 !== true)) throw new ApiError(400, 'invalid_answer', 'Wybierz jedną z odpowiedzi.');
   // "Nie" removes the account only while the question waits: an account
   // that answered goes only with "Usuń konto" and its typed login (review
   // of 12.11.2026).
@@ -263,7 +268,8 @@ export async function confirmAge(context) {
     return json({ deleted: true }, 200, { 'Set-Cookie': clearedSessionCookie() });
   }
   await context.env.DB.prepare('UPDATE users SET age_confirmed_at = COALESCE(age_confirmed_at, ?), age_required = 0 WHERE id = ?').bind(context.now, session.userId).run();
-  return json({ user: { ...session.user, ageRequired: false } });
+  if (inApp) await context.env.DB.prepare('UPDATE users SET adult_confirmed_at = ?, adult_answered_at = ? WHERE id = ?').bind(context.now, context.now, session.userId).run();
+  return json({ user: { ...session.user, ageRequired: false, ...(inApp && { parlour: 'yes' }) } });
 }
 
 // The account goes for good, with its characters and everything they have,
