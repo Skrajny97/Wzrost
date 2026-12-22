@@ -4,7 +4,7 @@
 // the server's API, the share sheet, the clipboard, the phone's taps
 // (haptics) and its notifications. The app puts `insightNative` on the page
 // before its first script: { platform: 'ios', build, version, site, push,
-// signIn }.
+// signIn, store }.
 // Everywhere else (a browser, the app from the Sklep Play) it is not there,
 // and every function here does what the page always did.
 
@@ -107,3 +107,14 @@ export const openPhoneSettings = () => tell('phone-settings');
 // session (native-sign-in.js), or to { result } when there is nothing.
 export const offersNativeSignIn = () => native?.signIn === true;
 export const nativeSignIn = (kind, message) => tell(`sign-in-${kind}`, message);
+
+// Apple's shop, only in a build of the app that has it (`store`;
+// apple-billing.js): the packs with Apple's prices, a purchase of one for an
+// order's mark, those the server has not credited yet, one it has (Apple
+// then stops bringing it up), and Apple's sheet to ask for the money back.
+export const offersStore = () => native?.store === true;
+export const storeOffers = async () => (await tell('store-offers')) ?? [];
+export const storeBuy = async (product, order) => (await tell('store-buy', { product, order })) ?? { result: 'failed' };
+export const storeUnfinished = async () => (await tell('store-unfinished')) ?? [];
+export const storeFinish = (transaction) => tell('store-finish', { transaction });
+export const storeRefund = (transaction) => tell('store-refund', { transaction });

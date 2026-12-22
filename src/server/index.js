@@ -74,7 +74,7 @@ import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from '.
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
 import { answerAdult, parlourOpen, readParlour, turnParlour } from './parlour.js';
 import { fromIosApp, iosApp, runOnPlatform } from './platform.js';
-import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
+import { appStoreMaintenance, authorPaymentAction, authorPayments, cancelOrder, confirmApplePurchase, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
 import {
   autoPoints,
@@ -334,6 +334,7 @@ const routes = [
   // A purchase the app made in Google Play, and an order left there unpaid
   // (867 A; payments.js).
   ['POST', '/api/payments/play', confirmPlayPurchase],
+  ['POST', '/api/payments/app-store', confirmApplePurchase],
   ['POST', '/api/payments/cancel', cancelOrder],
   ['POST', '/api/payments/notify/:provider', paymentNotice],
   ['GET', '/api/payments/notify/:provider', paymentNoticeAddress],
@@ -889,6 +890,9 @@ export default {
       // The orders of the game's page whose gateway's news has not come,
       // asked about at the gateway (payments.js), where the game sells there.
       () => webMaintenance(env, controller.scheduledTime),
+      // The iPhone app's purchases given back at Apple (payments.js), where
+      // the game sells there.
+      () => appStoreMaintenance(env, controller.scheduledTime),
       // The links to Apple of accounts deleted, ended there (apple.js),
       // where the game has Apple's service key.
       () => endAppleLinks(env, controller.scheduledTime),

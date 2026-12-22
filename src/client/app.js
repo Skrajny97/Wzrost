@@ -64,6 +64,7 @@ import { mountLabyrinthBoard } from './labyrinth.js';
 import { mountCandidatePage, mountCompanionPage } from './companion-page.js';
 import { mountShop } from './screens/shop.js';
 import { takePaymentReturn } from './screens/shop-points.js';
+import { settleApplePurchases } from './apple-billing.js';
 import { settlePlayPurchases } from './play-billing.js';
 import { mountProfessions } from './screens/professions.js';
 import { mountReport } from './screens/report.js';
@@ -607,10 +608,16 @@ function openGame() {
 // every 15 seconds; says only the points that came, and a purchase not
 // confirmed yet waits for the next time (the server's cron reads it too).
 let playLookedAt = 0;
+// One Apple has just let through, as after a parent's yes.
+window.addEventListener('insight-purchase', () => {
+  playLookedAt = 0;
+  if (state.character) checkPlayPurchases();
+});
 async function checkPlayPurchases() {
   if (location.hash.startsWith('#/sklep/punkty') || Date.now() - playLookedAt < 15000) return;
   playLookedAt = Date.now();
-  const { points } = await settlePlayPurchases();
+  // In the iPhone app Apple's, the same way (apple-billing.js).
+  const { points } = await (inIosApp() ? settleApplePurchases() : settlePlayPurchases());
   if (points > 0) toast(t('Dodano {points}.', { points: systemPoints(points) }));
 }
 
