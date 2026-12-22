@@ -1,0 +1,23 @@
+{
+  "id": "gods-shadow-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman rogue in the cloak of the goddess of winter and death of the old Slavs, tall adult heroine with realistic proportions and a small head, a slim womanly figure with a narrow waist, silent and dangerous, standing in the middle of the image, small full body figure from the top of the head to the feet, the whole figure and everything she holds well inside the image, about eight empty pixels on every side, a tall pointed hood woven of pale yellow straw pulled over the head, its edge white with hoarfrost, two long locks of brown hair falling out of the hood onto the chest, a smooth white mask of birch bark covering her whole face, slender with a pointed chin, no mouth on it, a few short dark marks, two narrow clear glowing ice blue eyes of the same size on one even line, a huge ragged cape woven of long bundles of pale yellow straw covering the shoulders and hanging to the calves, its ends white with hoarfrost, long dark red ribbons tied into the straw and flying to both sides, fitted black clothes and black leather bracers, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak and a large piece of honey amber hanging from it, black boots, holding two long curved dark iron sickles with frosted white edges, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/gods-shadow-male.png",
+      "usage": "the pattern of the outfit: the same straw hood and cape, white bark mask with ice blue eyes, red ribbons, black clothes, red embroidered hem, sickles, colours, size and pixel art style as this character, but worn by a slim woman"
+    },
+    {
+      "path": "src/client/art/portraits/shadow-female.png",
+      "usage": "her own slim build and brown hair as this character, not her poor clothes"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0805051957766215
+  },
+  "images": 4
+}
