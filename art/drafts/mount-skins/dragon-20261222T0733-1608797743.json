@@ -1,0 +1,19 @@
+{
+  "id": "dragon",
+  "tool": "pixellab generate-image-v2",
+  "description": "a slender noble Slavic dragon used as a flying riding mount, in full flight high in the air, seen exactly from the side in profile facing right, in the layout of the reference: an empty dark leather saddle with a stirrup on the shoulders at the base of the neck, over a small deep blue saddle cloth with a golden Slavic folk pattern border, and two long bat-like wings with deep wine red membranes growing from the back behind the saddle, both wings raised high and swept backwards, one just behind the other, open air above the saddle, burnished copper and bronze scales with a pale golden belly, a slim long body held level, a long gracefully curved neck, a small elegant narrow head with two swept-back golden horns and a calm proud look, the front legs folded close under the chest, the hind legs stretched out backwards under the tail like a flying bird, a short tail curled upwards, a thin leather bridle with reins, the empty saddle has no rider, the whole dragon visible from the nose to the tip of the tail and the wing tips, the creature alone in the air, no ground, no shadow, no rocks, no clouds, no fire, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/layout-dragon.png",
+      "usage": "a rough cut-and-paste layout to follow: the saddle on the shoulders at the base of the neck, the wings growing behind the saddle, the front legs folded, the hind legs stretched back; draw the dragon anew as one clean whole creature"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11557472467422486
+  },
+  "images": 4
+}
