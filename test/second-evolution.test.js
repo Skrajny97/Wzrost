@@ -246,6 +246,11 @@ describe('the second evolution in the engine', () => {
       assert.equal(walkerSheet('warrior', 'female', undefined, 'berserker'), 'art/walkers/berserker-female.png');
       assert.equal(riderFile('cleric', 'male', undefined, 'high-priest'), 'art/riders/high-priest-male.png');
       assert.deepEqual(artChain('ent-summon'), ['ent-summon', 'elemental-summon']);
+      // Every evolution's skill has its own icon (22.12.2026) and shows it;
+      // one the author turns down leaves the list and goes here.
+      const own = (id) => SPRITES.skills.ids.includes(id);
+      assert.deepEqual(content.evolutions.flatMap((evolution) => evolution.skills).filter((id) => !own(id)), []);
+      for (const id of ['bear-summon', 'ent-summon', 'ancient-herd']) assert.equal(artChain(id).find(own), id);
       assert.deepEqual(artChain('power-strike'), ['power-strike']);
     } finally {
       state.content = before;
