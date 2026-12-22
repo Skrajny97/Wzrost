@@ -4185,7 +4185,7 @@ Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór na
    - **W pamięci, raz na rodzaj wierzchowca:** po rozpakowaniu, tak jak trzyma je Safari, Turoń 3,7 MB, a Bies 5,1 MB (Smok 12,7 MB). W Chromie i Firefoksie są to numery kolorów: 0,9 i 1,3 MB (Smok 3,2 MB).
    - **Światło aury w Safari** to osobny arkusz: Turoń 10,9 MB, Bies 12,5 MB (Smok 17,8 MB). Powstaje dopiero, gdy ktoś na takim wierzchowcu ma aurę.
    - **Zmierzone w WebKit** (22.12.2026, `Wierzchowce`, przebieg 51162346400): pięć Turoniów kosztuje 0,9, a pięć Biesów 1,0 tego, co pięć koni, z aurami do 1,2, przy 20 klatkach na sekundę. Żadna strona się nie zamknęła.
-   - **Po ukryciu i ponownym pokazaniu strony:** drugi przebieg, wynik do dopisania. W pierwszym narzędzie miało wtedy w scenie innego wierzchowca, więc o Turoniu i Biesie nic nie mówi.
+   - **Czarne prostokąty i powrót do gry:** drugi przebieg (22.12.2026, WebKit 26 na Linuksie) nie znalazł czarnych prostokątów na żadnym z 432 zdjęć, przed ukryciem strony ani po jej ponownym pokazaniu, a wierzchowce ruszają dalej po powrocie, około 20 obrazów na sekundę. W pierwszym przebiegu narzędzie miało po powrocie w scenie innego wierzchowca, bo odpowiedź serwera omijała podstawiony wygląd. To nie jest prawdziwy iPhone.
 4. **Jeźdźcy.** Wszystkie 192 wyglądy w ośmiu odcieniach i 160 obrazków towarzyszy siedzą w tym samym miejscu siodła, bez nowych rysunków i bez osobnej warstwy wodzy. Nowy wygląd nie wymaga tu żadnej zmiany: wystarczy jego jeździec na zwykłym siodle.
 5. **Po angielsku:** Turoń i Fiend (Bies jest tak nazwany w słowniku od bestiariusza).
 
