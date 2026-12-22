@@ -1,0 +1,45 @@
+# Every form of a stage on the same gear (tools/equal-gear.mjs): each
+# character of the live Arena remade as every form of its stage, of every
+# class, with its own levels, items, Rdzeń and professions, and fighting
+# itself, in the game as it is and with tools/proposals/*.patch applied; a job
+# for each stage. Only reads; prints means over all characters of a stage, in
+# whole percent, and nothing for fewer than three (the repository is public).
+name: Formy na równym ekwipunku
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/equal-gear.mjs, tools/equal-gear.json, .github/workflows/equal-gear.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  equal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      # The live game's own database: not all at once.
+      max-parallel: 4
+      matrix:
+        stage: [1, 2, 3, 4]
+        game: [gra, propozycja]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Propozycja (tools/proposals)
+        if: matrix.game == 'propozycja'
+        run: for patch in tools/proposals/*.patch; do git apply "$patch"; done
+      - name: Formy etapu na równym ekwipunku
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          STAGE: ${{ matrix.stage }}
+          PROPOSAL: ${{ matrix.game == 'propozycja' && '1' || '0' }}
+        run: node tools/equal-gear.mjs
