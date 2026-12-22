@@ -1,5 +1,5 @@
 diff --git a/data/balance.json b/data/balance.json
-index 59c2ec079..2c1b133c0 100644
+index 59c2ec0..2c1b133 100644
 --- a/data/balance.json
 +++ b/data/balance.json
 @@ -32,6 +32,7 @@
@@ -19,7 +19,7 @@ index 59c2ec079..2c1b133c0 100644
    "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
  }
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 8526527bf..e86789e4d 100644
+index 8526527..e86789e 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
 @@ -8,7 +8,7 @@
@@ -288,7 +288,7 @@ index 8526527bf..e86789e4d 100644
      "last-harvest": {
        "name": "Last Harvest",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 856895072..57951ab67 100644
+index 8568950..57951ab 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -17,7 +17,7 @@
@@ -1358,7 +1358,7 @@ index 856895072..57951ab67 100644
      {
        "id": "starless-night",
 diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
-index 3d6b938bd..5c798cf76 100644
+index 3d6b938..5c798cf 100644
 --- a/data/schemas/balance.schema.json
 +++ b/data/schemas/balance.schema.json
 @@ -224,6 +224,7 @@
@@ -1381,7 +1381,7 @@ index 3d6b938bd..5c798cf76 100644
          "step": { "type": "number", "minimum": 0 },
          "cap": { "type": "number", "minimum": 0, "maximum": 1 }
 diff --git a/data/schemas/evolutions.schema.json b/data/schemas/evolutions.schema.json
-index eb8fed97b..772f286c3 100644
+index eb8fed9..772f286 100644
 --- a/data/schemas/evolutions.schema.json
 +++ b/data/schemas/evolutions.schema.json
 @@ -88,6 +88,8 @@
@@ -1394,9 +1394,18 @@ index eb8fed97b..772f286c3 100644
            "statDamage": { "type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "Tylko u formy, która zmienia rodzaj klasy (gear, scaling, as, autoPoints albo weaponDamage), i jej następnych form: tyle razy obrażeń za punkt statystyki głównej w bazie ciosu, ile daje klasa (statDamage w classes.json; DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”). Np. 0,86: Strzelec Burzy liczy Zręczność jako Intelekt, więc ma więcej statystyki głównej niż Snajper przy tym samym ekwipunku." },
            "towerSummonRoot": { "type": "number", "minimum": 0, "maximum": 2, "description": "1249 B (dostrojone w 1271 B): siła korzeni przywołańców tej formy (o ile trafiony wróg zwalnia) w Wieżach Systemu (Wieża Solo i Wieża Drużyn) jako część ich siły poza Wieżami, samej tej formy, także u gracza Drużyny i towarzysza: poniżej 1 korzenie spowalniają tam słabiej, powyżej 1 mocniej. Cel: forma wchodzi w Wieży Solo mniej więcej tak wysoko jak najlepsza inna forma tej samej ewolucji." },
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index 8652069c2..55cddfb52 100644
+index 8652069..6f8dbfa 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
+@@ -180,7 +180,7 @@
+ // random number, so a fight without them goes as before.
+ 
+ import { damageOf } from './damage-kinds.js';
+-import { armorPierce, cappedChance, reduction, spellPower } from './formulas.js';
++import { armorPierce, cappedChance, critChance, reduction, spellPower } from './formulas.js';
+ import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
+ import { say, word } from './text.js';
+ 
 @@ -1518,7 +1518,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // exploration (#491: a summon has its whole HP there), not `tempo` times
    // weaker as at a character (the actor's `blow`, #469), and counts for the
@@ -1468,6 +1477,15 @@ index 8652069c2..55cddfb52 100644
      }
      if (evolving && target.stances.some((/** @type {Stance} */ stance) => stance.vanish)) {
        missed(actor, target, t, move, 'vanished');
+@@ -1778,7 +1788,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     const opening = Boolean(actor.openingCrit) && !actor.openedCrit && ownBlow(move);
+     if (opening) actor.openedCrit = true;
+     const critBonus = (move.critBonus ?? 0) + (actor.critChance ?? 0) + (steady?.critBonus ?? 0) + (evolving ? (target.bloodMark?.crit ?? 0) : 0) + (trait?.critBonus ?? 0);
+-    const critical = move.alwaysCrit || sure || Boolean(vanished) || opening || rng.chance(Math.min(1, cappedChance(actor.critRating, target.level, tuning.critCap, balance) + critBonus));
++    const critical = move.alwaysCrit || sure || Boolean(vanished) || opening || rng.chance(Math.min(1, critChance(/** @type {any} */ (actor), target.level, balance) + critBonus));
+     const critFactor = critical ? tuning.critMultiplier * (feat?.critDamage ? 1 + feat.critDamage : 1) : 1;
+     // A blow of several elements (Promień Żywiołów) is split between them
+     // evenly, each against its resistance and weakness. Mur tarcz hardens
 @@ -2823,7 +2833,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        // its card's {healTotal%}, regenValues) or down to the danger mark
        // (needsHeal); a choir sings on time for its damage.
@@ -1478,7 +1496,7 @@ index 8652069c2..55cddfb52 100644
        if (!manaFor(actor, skill.mana, t)) continue;
        actor.mana -= skill.mana;
 diff --git a/src/engine/combatant.js b/src/engine/combatant.js
-index e21f39ee5..b7742438d 100644
+index e21f39e..2349e41 100644
 --- a/src/engine/combatant.js
 +++ b/src/engine/combatant.js
 @@ -59,7 +59,8 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
@@ -1500,8 +1518,16 @@ index e21f39ee5..b7742438d 100644
    const hpBase = maxHp(totals.vitality, character.classLevel, perClassLevel, balance) + spare.hp;
    const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
    // The evolution's trait (evolutions.js) works in fights (combat.js); some
+@@ -205,6 +206,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+     // theirs, balance.monsters.dodgePerDexterity).
+     dodgeRating: totals[agile] * balance.combat.dodgePerDexterity * (1 + dodgeBonus) * (1 + (core?.dodge ?? 0)),
+     critRating: totals.perception * balance.combat.critPerPerception * (1 + (core?.crit ?? 0)),
++    ...(balance.combat.critCurve && { critCurve: balance.combat.critCurve }),
+     willRating: totals.will * balance.combat.willPerPoint * (1 + (core?.will ?? 0)),
+     speed: speed(totals[agile], character.level, balance) * (feat?.kind === 'shadowStep' ? 1 + feat.speed : 1) * (1 + (core?.speed ?? 0)),
+     // Skills and the mana they spend, full at the start of a fight, but on
 diff --git a/src/engine/companions.js b/src/engine/companions.js
-index 0b1fb60de..a2f07bc0a 100644
+index 0b1fb60..a2f07bc 100644
 --- a/src/engine/companions.js
 +++ b/src/engine/companions.js
 @@ -1022,7 +1022,7 @@ export function companionValues(companion, owner, content, gear = null) {
@@ -1513,8 +1539,34 @@ index 0b1fb60de..a2f07bc0a 100644
    const balance = content.balance;
    const tuning = balance.combat;
    const level = at.level;
+diff --git a/src/engine/formulas.js b/src/engine/formulas.js
+index 80fa0be..081b0f6 100644
+--- a/src/engine/formulas.js
++++ b/src/engine/formulas.js
+@@ -34,6 +34,21 @@ export function cappedChance(rating, opponentLevel, cap, balance) {
+   return cap * reduction(rating, opponentLevel, balance);
+ }
+ 
++// A unit's chance of a critical hit. A character's (a companion's, an echo's)
++// has a curve of its own when the data name one (balance.combat.critCurve,
++// put on it by playerCombatant): up to `cap`, each next point losing its
++// worth `slow` times slower (3202 A). Without it, and for a creature, the
++// chance goes by critCap.
++/**
++ * @param {{ critRating: number, critCurve?: { cap: number, slow: number } }} unit
++ * @param {number} opponentLevel
++ * @param {Balance} balance
++ */
++export function critChance({ critRating, critCurve }, opponentLevel, balance) {
++  if (!critCurve) return cappedChance(critRating, opponentLevel, balance.combat.critCap, balance);
++  return critRating > 0 ? (critCurve.cap * critRating) / (critRating + critCurve.slow * kValue(opponentLevel, balance)) : 0;
++}
++
+ // Zręczność pierces the armour (1588 B, the author's choice, 9.12.2026): the
+ // blows of a character, a companion or a pact's echo skip this share of the
+ // target's armour, the share of the dodge chance their dodge rating gives
 diff --git a/src/engine/hunt.js b/src/engine/hunt.js
-index 07173a9ef..ad64d4ba9 100644
+index 07173a9..ad64d4b 100644
 --- a/src/engine/hunt.js
 +++ b/src/engine/hunt.js
 @@ -1081,7 +1081,8 @@ export function simulateHunt(
@@ -1528,7 +1580,7 @@ index 07173a9ef..ad64d4ba9 100644
    // its share more gold and materials from the creatures, on top of the
    // late class levels' part; on a trip each member's own, from its own loot.
 diff --git a/src/engine/preview.js b/src/engine/preview.js
-index 7062341f0..703ff9b1b 100644
+index 7062341..703ff9b 100644
 --- a/src/engine/preview.js
 +++ b/src/engine/preview.js
 @@ -10,7 +10,7 @@ import { gearKey } from './gear.js';
@@ -1624,7 +1676,7 @@ index 7062341f0..703ff9b1b 100644
        /** @type {Partial<Record<ShareKey, number>>} */
        const shares = {};
 diff --git a/src/engine/side-stats.js b/src/engine/side-stats.js
-index fc46d12f2..37b361506 100644
+index fc46d12..37b3615 100644
 --- a/src/engine/side-stats.js
 +++ b/src/engine/side-stats.js
 @@ -16,11 +16,12 @@ import { gearKey, gearLists, statAsOf, weaponScalingOf } from './gear.js';
@@ -1706,7 +1758,7 @@ index fc46d12f2..37b361506 100644
    };
  }
 diff --git a/src/engine/stats.js b/src/engine/stats.js
-index 1b0f5f281..cd876a32d 100644
+index 1b0f5f2..cd876a3 100644
 --- a/src/engine/stats.js
 +++ b/src/engine/stats.js
 @@ -3,7 +3,7 @@
@@ -1798,10 +1850,10 @@ index 1b0f5f281..cd876a32d 100644
  
  // Each character level gives as many points as there are stats, each class
 diff --git a/src/server/characters.js b/src/server/characters.js
-index 7f8e8ee35..ddaa830f0 100644
+index d097775..7757a0d 100644
 --- a/src/server/characters.js
 +++ b/src/server/characters.js
-@@ -1456,7 +1456,7 @@ export const equippedItems = (player) => player.items.filter((item) => item.equi
+@@ -1504,7 +1504,7 @@ export const equippedItems = (player) => player.items.filter((item) => item.equi
  // the pace of now too.
  export function currentHp(player, now) {
    const character = engineCharacter(player.row);
@@ -1811,10 +1863,10 @@ index 7f8e8ee35..ddaa830f0 100644
    const camp = restBonus(player.buildings, player.row.hp_at, now, content());
    const paced = weeksOn() ? weekRest(camp, player.row.hp_at, now, content(), restOmens(player.row)) : camp;
 diff --git a/src/server/professions.js b/src/server/professions.js
-index 010e8b0bb..048ebcb5d 100644
+index df41b2a..cdf8c9c 100644
 --- a/src/server/professions.js
 +++ b/src/server/professions.js
-@@ -85,7 +85,8 @@ export function workGains(player, profession, before, minutes, avatar, now) {
+@@ -86,7 +86,8 @@ export function workGains(player, profession, before, minutes, avatar, now) {
    const share = avatar ? content().avatar.share : 1;
    const professionShare = avatar ? (content().avatar.professionShare ?? share) : 1;
    const week = weekFactor(keptWeek(workOf(player, avatar).activity?.options), 'profession-xp');
