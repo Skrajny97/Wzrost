@@ -143,7 +143,7 @@
       "topic": "start",
       "screen": "professions",
       "question": "Jak ustawić kilka prac w Profesjach jedna po drugiej?",
-      "answer": "W zakładce Profesje stuknij postać albo Awatara, a potem „Dodaj zlecenie”. Gdy praca się skończy, następna ruszy sama, także gdy nie grasz.\n- Postać i każdy Awatar mają osobną kolejkę. Mieszczą się w niej 3 zlecenia, razem z tym, które trwa. Za Punkty Systemu powiększysz ją do 5, a potem do 8.\n- Czekające zlecenia mogą razem trwać najwyżej 24 godziny.\n- Składniki schodzą od razu. Gdy usuniesz czekające zlecenie z kolejki, wszystko wróci do postaci.\n- Gdy przerwiesz pracę postaci, jej kolejka stanie i poczeka, aż ją wznowisz. Możesz wtedy iść na wyprawę.\n- To, co gotowe, odbierzesz naraz, z jedną minigrą."
+      "answer": "W zakładce Profesje stuknij postać albo Awatara, a potem „Dodaj zlecenie”. Gdy praca się skończy, następna ruszy sama, także gdy nie grasz.\n- Postać i każdy Awatar mają osobną kolejkę. Mieszczą się w niej 3 zlecenia, licząc to, które trwa, i gotowe, które czekają na odbiór. Za Punkty Systemu powiększysz ją do 5, a potem do 8.\n- Czekające zlecenia mogą razem trwać najwyżej 24 godziny.\n- Składniki schodzą od razu. Gdy usuniesz czekające zlecenie z kolejki, wszystko wróci do postaci.\n- Gdy przerwiesz pracę postaci, jej kolejka stanie i poczeka, aż ją wznowisz. Możesz wtedy iść na wyprawę.\n- To, co gotowe, odbierzesz naraz, z jedną minigrą."
     },
     {
       "id": "evolution",
@@ -185,7 +185,7 @@
       "topic": "items",
       "screen": "professions",
       "question": "Czy muszę wyjmować materiały ze Skrzyni Konta, żeby ich użyć?",
-      "answer": "Nie. Od 20. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i wymianie zasobów na Stole rozbiórki.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, datki dla Gildii i prezenty biorą tylko to, co postać ma przy sobie. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
+      "answer": "Nie. Od 20. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i wymianie zasobów na Stole rozbiórki.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę albo usuniesz ją z kolejki, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, datki dla Gildii i prezenty biorą tylko to, co postać ma przy sobie. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
     },
     {
       "id": "gem-levels",
@@ -233,7 +233,7 @@
       "topic": "account",
       "screen": "shop",
       "question": "Skąd się biorą Punkty Systemu i na co je wydać?",
-      "answer": "Dostajesz je za skrzynie zadań od narratora: 5 za dzienną, 30 za tygodniową i 100 za miesięczną. Dają je też osiągnięcia, nagrody Areny i siódmy dzień gry z rzędu. W aplikacji ze Sklepu Play możesz je również kupić.\nWydasz je w Sklepie Systemu: na ozdoby, które zmieniają tylko wygląd, i na dodatkowe miejsce w plecaku, w Skrzyni Konta i w kolejce budowy."
+      "answer": "Dostajesz je za skrzynie zadań od narratora: 5 za dzienną, 30 za tygodniową i 100 za miesięczną. Dają je też osiągnięcia, nagrody Areny i siódmy dzień gry z rzędu. W aplikacji ze Sklepu Play możesz je również kupić.\nWydasz je w Sklepie Systemu: na ozdoby, które zmieniają tylko wygląd, i na dodatkowe miejsce w plecaku, w Skrzyni Konta i w kolejce budowy. W Profesjach powiększysz za nie kolejkę zleceń."
     },
     {
       "id": "rate-changes",

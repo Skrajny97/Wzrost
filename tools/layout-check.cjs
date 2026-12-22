@@ -118,6 +118,13 @@ const SCREENS = [
   // The Awatar's page, opened by its square (#375).
   '#/profesje/awatar',
   '#/profesje/jubilerstwo',
+  // A queue of orders in the Profesje (3197): one that stands, with orders of
+  // the longest names, and the steps of a new order.
+  '#/profesje/kolejka/postac',
+  '#/profesje/kolejka/postac/nowe',
+  '#/profesje/kolejka/postac/alchemia',
+  '#/profesje/kolejka/postac/oprawianie',
+  '#/profesje/kolejka/postac/rzemioslo',
   '#/oboz',
   '#/oboz/craft-table',
   '#/oboz/anvil',
@@ -233,6 +240,11 @@ const TRANSLATED = new Set([
   '#/profesje',
   '#/profesje/awatar',
   '#/profesje/jubilerstwo',
+  '#/profesje/kolejka/postac',
+  '#/profesje/kolejka/postac/nowe',
+  '#/profesje/kolejka/postac/alchemia',
+  '#/profesje/kolejka/postac/oprawianie',
+  '#/profesje/kolejka/postac/rzemioslo',
   '#/oboz',
   '#/oboz/craft-table',
   '#/oboz/anvil',
@@ -1097,6 +1109,16 @@ async function main() {
     ],
   });
   sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${longest}', 1 FROM characters WHERE name = '${name}'`);
+  // Two orders waiting in the character's queue, which stands (3197): a gem
+  // for an item of the longest name, and many hours of brewing.
+  for (const [kind, place, minutes, options] of [
+    ['jewels', 'system-lapidary', 240, { set: true, gem: 'diamond', item: 0, itemName: 'Gadożerczy Naszyjnik Najdłuższych Imion Świata Ponad Światami' }],
+    ['potions', 'system-workshop', 600, { recipe: 'greater-healing', count: 120, herbs: {}, ingredients: {} }],
+  ]) {
+    sql(
+      `INSERT INTO work_orders (character_id, worker, kind, region_id, minutes, span, seed, options, added_at) SELECT id, 0, '${kind}', '${place}', ${minutes}, ${minutes * 60000}, 'queue-${kind}', '${JSON.stringify(options)}', 1 FROM characters WHERE name = '${name}'`,
+    );
+  }
   const gems = { quartz: 123456, agate: 234567, amethyst: 345678, emerald: 456789, sapphire: 567890, ruby: 678901, diamond: 987654 };
   sql(`UPDATE characters SET minerals = '${JSON.stringify(gems)}', professions = json_set(COALESCE(professions, '{}'), '$.jewelcrafting', json('{"level":200,"xp":0}')) WHERE name = '${name}'`);
   // The bag's six tabs with big numbers (24.11.2026): the herbs in their
