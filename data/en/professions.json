@@ -827,6 +827,13 @@
       "description": "A grain of the earth goddess. Where it falls, nobody goes hungry for a year."
     }
   },
+  "orders": {
+    "game": {
+      "kicker": "Order queue · one mini-game for all",
+      "text": "Tap “{button}” while the marker is in the green field. Each hit: +5% finds, three hits: +20%. Items and jewellery get a better chance of a higher rarity.",
+      "bonus": "+{value}% finds"
+    }
+  },
   "minigame": {
     "kinds": {
       "herbs": {

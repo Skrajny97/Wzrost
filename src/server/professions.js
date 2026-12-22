@@ -27,7 +27,7 @@ import {
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { content } from './content.js';
-import { avatarMark, avatarTexts, characterView, currentHp, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, avatarTexts, characterView, currentHp, engineCharacter, equippedItems, loadPlayer, loadSettled, questsNow, requirePlayer, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { toHex } from './encoding.js';
 import { professionsOn } from './features.js';
@@ -41,6 +41,7 @@ import { trimReports } from './reports.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { withMinigame } from './minigame.js';
 import { workHaste } from './guild-lab.js';
+import { insertOrder, requirePlace } from './work-orders.js';
 
 // A JSON path for an id with a hyphen.
 const path = (id) => `$."${id}"`;
@@ -105,13 +106,14 @@ export function workGains(player, profession, before, minutes, avatar, now) {
 }
 
 // The head of the batch of a work's claim that brings a report (atomic.js):
-// the work is still there in `table` and the character's row is as read.
+// the work is still there in its table (`work`: workOf in characters.js)
+// and the character's row is as read.
 // The claim writes the character's level, XP and professions as workGains
 // computed them from that row, and since 10.11.2026 its Awatar's claim
 // writes them too, so neither claim may undo what the other or an entry of
 // the Wieże gave meanwhile; a retry claims anew.
-export const workClaim = (db, row, table, activity) =>
-  assertion(db, `EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND started_at = ?) AND (SELECT version FROM characters WHERE id = ?) = ?`, [
+export const workClaim = (db, row, { table, same, activity }) =>
+  assertion(db, `EXISTS (SELECT 1 FROM ${table} WHERE ${same}) AND (SELECT version FROM characters WHERE id = ?) = ?`, [
     row.id,
     activity.started_at,
     row.id,
@@ -123,8 +125,8 @@ export const alreadyClaimed = () => new ApiError(409, 'already_claimed', 'Ten ra
 
 // Why such a claim failed on its head: the work claimed or called back by
 // another request a moment ago, or the character changed meanwhile.
-export async function workClaimFailed(db, row, table, activity) {
-  const still = await db.prepare(`SELECT 1 AS found FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at).first();
+export async function workClaimFailed(db, row, { table, same, activity }) {
+  const still = await db.prepare(`SELECT 1 AS found FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at).first();
   return still ? characterChanged() : alreadyClaimed();
 }
 
@@ -148,16 +150,60 @@ export const startLevels = (row) => ({ levels: { level: row.level, classLevel: r
 // levels it begins with (startLevels). `haste`: the Laboratorium Gildii's
 // Mechanika's share faster (guild-lab.js, workHaste): the work ends that
 // much sooner, its minutes and what they give the same (workSpan).
-export function insertWork(db, avatar, row, { kind, placeId, minutes, now, seed, hp, options, haste = 0 }) {
+//
+// `queued`: the work is an order of the queue (work-orders.js) and begins
+// when its turn comes, with the week and the levels of that moment. `mark`:
+// the page's own word for it, by which one sent twice is known
+// (requireWorker). `alone`: nothing is written with it, so nothing of the
+// character is asked.
+export function insertWork(db, avatar, row, { kind, placeId, minutes, now, seed, hp, options: chosen, haste = 0, queued = false, mark = null, alone = false }) {
+  const options = { ...chosen, ...(mark && { mark }) };
+  if (queued) return insertOrder(db, avatar, row, { kind, placeId, minutes, span: workSpan(minutes, haste), now, seed, options });
   const week = weekFor(row, now);
   const columns = ['character_id', 'kind', 'region_id', 'minutes', 'started_at', 'ends_at', 'seed', ...(avatar ? [] : ['hp_at_start']), 'options'];
   const values = [row.id, kind, placeId, minutes, now, now + workSpan(minutes, haste), seed, ...(avatar ? [] : [hp]), JSON.stringify({ ...options, ...startLevels(row), ...(week && { week }) })];
-  return db
-    .prepare(
-      `INSERT INTO ${workTable(avatar)} (${columns.join(', ')})
-       SELECT ${values.map(() => '?').join(', ')} WHERE EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)`,
-    )
-    .bind(...values, row.id, row.version + 1);
+  const insert = `INSERT INTO ${workTable(avatar)} (${columns.join(', ')}) SELECT ${values.map(() => '?').join(', ')}`;
+  if (alone) return db.prepare(insert).bind(...values);
+  return db.prepare(`${insert} WHERE EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)`).bind(...values, row.id, row.version + 1);
+}
+
+// The condition of such a start's first statement, over the character's id:
+// its worker does nothing yet; an order of the queue needs none, as it waits.
+export const workerFree = (avatar, queued) => (queued ? '? IS NOT NULL' : `NOT EXISTS (SELECT 1 FROM ${workTable(avatar)} WHERE character_id = ?)`);
+
+// The start of a work that takes nothing (a gathering, a digging, a fishing,
+// a farming), for the `worker` as requireWorker gave it: from now on, or
+// into its queue. The character's own saves the HP rested so far, and
+// resting goes on from now; the HP is computed from the row read, so the
+// start holds only while it is as read: a healing potion drunk or a level
+// that heals at the same moment is not undone (the code review, 13.11.2026;
+// atomic.js). An Awatar's leaves the character be, and two taps at once
+// start one work, as its table holds one for each character.
+export async function beginWork(context, { session, player, avatar, queued, mark }, { kind, placeId, minutes, options }) {
+  const now = context.now;
+  const db = context.env.DB;
+  const { row } = player;
+  if (queued) requirePlace(player, avatar, minutes, now);
+  const { hp } = currentHp(player, now);
+  const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  // `begun`: when it really began, for the Próby Gildii (takenBefore).
+  const work = { kind, placeId, minutes, now, seed, hp, haste: workHaste(player), queued, mark, options: { ...options, begun: now } };
+  try {
+    await db.batch(
+      avatar && !queued
+        ? [insertWork(db, avatar, row, { ...work, alone: true })]
+        : [
+            sameVersion(db, row),
+            db.prepare(`UPDATE characters SET version = version + 1${queued ? '' : ', hp = ?, hp_at = ?'} WHERE id = ?`).bind(...(queued ? [] : [hp, now]), row.id),
+            insertWork(db, avatar, row, work),
+          ],
+    );
+  } catch (error) {
+    if (raced(error)) throw characterChanged();
+    if (String(error?.message).includes('constraint')) throw new ApiError(409, 'busy', avatar ? avatarTexts(avatar).busy[0] : 'Postać jest już zajęta.');
+    throw error;
+  }
+  return json({ character: characterView(await loadSettled(db, session.userId, now), now) }, 201);
 }
 
 // Professions need this deployment to show them and the character's level.
@@ -173,7 +219,8 @@ export function requireProfessions(player) {
 // character or by its Awatar Systemu (`avatar` in the request).
 export async function startGathering(context) {
   const body = await readJson(context.request);
-  const { session, player, avatar } = await requireWorker(context, body);
+  const worker = await requireWorker(context, body, { queue: true });
+  const { player } = worker;
   requireProfessions(player);
   const { gathering } = content();
   const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), gathering.profession);
@@ -191,49 +238,10 @@ export async function startGathering(context) {
   }
   if (!gatheringMinutes(content()).includes(body.minutes)) throw new ApiError(400, 'invalid_duration', 'Wybierz czas zbierania.');
 
-  const now = context.now;
-  const { hp } = currentHp(player, now);
-  const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const db = context.env.DB;
-  // `begun`: when it really began, for the Próby Gildii (takenBefore);
   // `more`: the Bractwo Zielarzy's share of herbs more (589 A) and its
-  // rank's (the Bractwa module, 1813), as now;
-  // `levels`: for its Kulki Profesji (startLevels); `week`: the week of
-  // the year it begins in (weeks.js).
+  // rank's (the Bractwa module, 1813), as now.
   const more = perkWithRank(player.row, 'herbYield');
-  const week = weekFor(player.row, now);
-  const options = JSON.stringify({ herbs: herbIds, begun: now, ...(more > 0 && { more }), ...startLevels(player.row), ...(week && { week }) });
-  // Sooner by the Laboratorium Gildii's Mechanika (guild-lab.js).
-  const ends = now + workSpan(body.minutes, workHaste(player));
-  try {
-    await db.batch(
-      avatar
-        ? [
-            db
-              .prepare(`INSERT INTO ${workTable(avatar)} (character_id, kind, region_id, minutes, started_at, ends_at, seed, options) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-              .bind(player.row.id, 'herbs', gathering.place.id, body.minutes, now, ends, seed, options),
-          ]
-        : [
-            // The HP rested so far is computed from the row read: the start
-            // holds only while it is as read, so a healing potion drunk or a
-            // level that heals at the same moment is not undone (the code
-            // review, 13.11.2026; atomic.js).
-            sameVersion(db, player.row),
-            db
-              .prepare(
-                'INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-              )
-              .bind(player.row.id, 'herbs', gathering.place.id, body.minutes, now, ends, seed, hp, options),
-            // The HP rested so far is saved, and resting goes on from now.
-            db.prepare('UPDATE characters SET hp = ?, hp_at = ?, version = version + 1 WHERE id = ?').bind(hp, now, player.row.id),
-          ],
-    );
-  } catch (error) {
-    if (raced(error)) throw characterChanged();
-    if (String(error?.message).includes('constraint')) throw new ApiError(409, 'busy', avatar ? avatarTexts(avatar).busy[0] : 'Postać jest już zajęta.');
-    throw error;
-  }
-  return json({ character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return beginWork(context, worker, { kind: 'herbs', placeId: gathering.place.id, minutes: body.minutes, options: { herbs: herbIds, ...(more > 0 && { more }) } });
 }
 
 // The report of a finished gathering (claimHunt sends a gathering here), of
@@ -242,7 +250,7 @@ export async function startGathering(context) {
 // (workGains).
 export async function finishGathering(db, player, now, { avatar = false, minigame = null } = {}) {
   const { row } = player;
-  const { table, activity, key } = workOf(player, avatar);
+  const { table, same, activity, key } = workOf(player, avatar);
   const { gathering } = content();
   const profession = content().professionsById[gathering.profession];
   const before = professionState(JSON.parse(row.professions ?? '{}'), profession.id);
@@ -290,7 +298,7 @@ export async function finishGathering(db, player, now, { avatar = false, minigam
       // Only while the gathering is still there (atomic.js): one called
       // back a moment ago brings no report (the code review); and while the
       // character is as read (workClaim).
-      workClaim(db, row, table, activity),
+      workClaim(db, row, { table, same, activity }),
       db
         .prepare('INSERT INTO reports (character_id, activity_key, kind, created_at, summary, data) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(row.id, key, 'herbs', now, JSON.stringify(summary), JSON.stringify(report)),
@@ -306,14 +314,14 @@ export async function finishGathering(db, player, now, { avatar = false, minigam
       // The card the work left, a copy (cards.js).
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
-      db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at),
+      db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at),
       // What the masters' trials count (the Bractwa module, #366), last, so
       // the batch's results keep their places.
       ...featGains(db, row.id, { herbs: Object.values(found).reduce((sum, count) => sum + count, 0) }),
     ]);
   } catch (error) {
     if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();
-    if (raced(error)) throw await workClaimFailed(db, row, table, activity);
+    if (raced(error)) throw await workClaimFailed(db, row, { table, same, activity });
     throw error;
   }
   return { id: results[1].meta.last_row_id, report };

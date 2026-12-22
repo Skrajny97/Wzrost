@@ -16,6 +16,7 @@ import { content, contentIn } from './content.js';
 import { fromBase64Url } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { rallyNotices } from './guild-rally.js';
+import { waitingBehind } from './work-orders.js';
 import { accountLanguage } from './i18n.js';
 import { mentionNotices, privateNotices } from './mentions.js';
 import { requireSession } from './sessions.js';
@@ -204,9 +205,11 @@ async function claimWindow(db, now) {
 async function notificationsByUser(db, from, to) {
   const subscribed = "role = 'player' AND user_id IN (SELECT user_id FROM push_subscriptions)";
   const producing = content().buildings.filter((building) => building.effect.kind === 'production').map((building) => building.id);
+  // One notice for a whole queue of orders in the Profesje, as its last one
+  // ends (work-orders.js).
   const ending = (table) =>
     db
-      .prepare(`SELECT character_id, kind, region_id, ends_at FROM ${table} WHERE ends_at > ? AND ends_at <= ? AND character_id IN (SELECT id FROM characters WHERE ${subscribed})`)
+      .prepare(`SELECT a.character_id, a.kind, a.region_id, a.ends_at FROM ${table} a WHERE a.ends_at > ? AND a.ends_at <= ? AND a.character_id IN (SELECT id FROM characters WHERE ${subscribed}) AND NOT ${waitingBehind(table)}`)
       .bind(from, to);
   const [characters, activities, avatarActivities, avatar2Activities, buildings] = await db.batch([
     // With the Zbieracz Systemu (collector_at) no store stands full. The

@@ -2265,6 +2265,40 @@
         }
       }
     },
+    "orders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["places", "hours", "spaces", "game"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "places": { "type": "integer", "minimum": 1, "description": "Miejsca w kolejce każdego pracującego, razem z pracą w toku i z gotowymi do odbioru." },
+        "hours": { "type": "integer", "minimum": 1, "description": "Ile godzin mogą trwać razem zlecenia czekające." },
+        "spaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["places", "price"],
+            "properties": {
+              "places": { "type": "integer", "minimum": 2, "description": "Miejsca po zakupie." },
+              "price": { "type": "integer", "minimum": 1, "description": "Cena w Punktach Systemu." }
+            }
+          },
+          "description": "Kolejne rozszerzenia, kupowane po kolei."
+        },
+        "game": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kicker", "text", "bonus"],
+          "properties": {
+            "kicker": { "type": "string", "minLength": 1 },
+            "text": { "type": "string", "minLength": 1 },
+            "bonus": { "type": "string", "minLength": 1 }
+          },
+          "description": "Słowa jednej minigry dla wszystkich odbieranych zleceń."
+        }
+      }
+    },
     "minigame": {
       "type": "object",
       "additionalProperties": false,

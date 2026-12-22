@@ -210,6 +210,7 @@ import { andrzejkiView } from './andrzejki.js';
 import { newYearOfCharacter } from './newyear.js';
 import { orbsView } from './orbs.js';
 import { workOrbsView } from './profession-orbs.js';
+import { allWorks, isWork, ordersOf, queueView, settleWorks, workBy } from './work-orders.js';
 
 // A character's name (names.js): 2 to 20 signs, the filter of words, and no
 // two players share one, whatever the letter case; neither does a character
@@ -366,7 +367,7 @@ async function canonicalMaterials(db, row) {
 // A character's row with its items, activities and camp buildings.
 async function playerOf(db, row) {
   await canonicalMaterials(db, row);
-  const [items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored] = await db.batch([
+  const [items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored, orders] = await db.batch([
     db.prepare('SELECT id, slot, data FROM items WHERE character_id = ? ORDER BY id').bind(row.id),
     db.prepare('SELECT * FROM activities WHERE character_id = ?').bind(row.id),
     db.prepare('SELECT * FROM avatar_activities WHERE character_id = ?').bind(row.id),
@@ -382,7 +383,8 @@ async function playerOf(db, row) {
     // places left there (bagMarket in market.js). Whether it has the
     // Większy Plecak (bagCapacityOf), the Dłuższa kolejka budowy
     // (queueSizeOf) and its account the Większa Skrzynia Konta
-    // (chestSlots). The day of its last duel on the Arena and of its last
+    // (chestSlots), and the places it bought for its queues of orders in the
+    // Profesje (work-orders.js). The day of its last duel on the Arena and of its last
     // match of cards there, with how many fell on it, for the quests'
     // limits (activitiesLeft). The names its player has to change
     // (refused-names.js).
@@ -395,14 +397,17 @@ async function playerOf(db, row) {
            EXISTS (SELECT 1 FROM bag_space WHERE character_id = ?) AS bag_space,
            EXISTS (SELECT 1 FROM queue_space WHERE character_id = ?) AS queue_space,
            (SELECT chest_space FROM users WHERE id = ?) AS chest_space,
+           (SELECT json_group_array(step) FROM work_places WHERE character_id = ?) AS work_places,
            (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = ?) AS arena_day,
            (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = ?) AS card_arena_day,
            ${waitingNamesSql('?')} AS renames`,
       )
-      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id, row.user_id),
+      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id, row.id, row.user_id),
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
     db.prepare('SELECT id, data FROM storage_items WHERE character_id = ? ORDER BY id').bind(row.id),
+    // The orders of its queues in the Profesje (work-orders.js).
+    db.prepare('SELECT * FROM work_orders WHERE character_id = ? ORDER BY id').bind(row.id),
   ]);
   // Its guild's patron goes with the row, as weekFor reads the row alone.
   if (parcels.results[0]?.guild_patron) row.guild_patron = parcels.results[0].guild_patron;
@@ -431,6 +436,10 @@ async function playerOf(db, row) {
     // and of the second Awatar (1066).
     avatarActivity: avatarActivities.results[0] ?? null,
     avatar2Activity: avatar2Activities.results[0] ?? null,
+    // The orders before and after those works, and the places bought for
+    // them (work-orders.js).
+    orders: orders.results,
+    workPlaces: JSON.parse(parcels.results[0]?.work_places ?? '[]'),
     // What waits to be collected at the Targowisko (market.js), and when
     // each of its offers open there ends.
     marketWaiting: parcels.results[0]?.waiting ?? 0,
@@ -497,6 +506,9 @@ export async function requirePlayer(context) {
 // (requirePlayer); also for a Drużyna's member whose report its party's
 // setting out claims, as its own "Odbierz raport" would (parties.js).
 export async function settleCharacter(db, player, now) {
+  // The queues of orders first: a work that ended gives its place to the
+  // next (work-orders.js).
+  await settleWorks(db, player, now);
   await settleBuilds(db, player, now);
   // The Zbieracz Systemu collects here, where every request of the player
   // settles what time brought: so GET /api/character and every action see
@@ -561,10 +573,12 @@ export function taughtPattern(item, learned) {
   return { id, name: base.name, at: say(texts, 'patternAt', 0) };
 }
 
-// The character as it is now, with the builds whose time has come started:
-// for an answer after something moved the camp's time (a skipped build).
+// The character as it is now, with the builds and the orders of the
+// Profesje whose time has come started: for an answer after something moved
+// the camp's time or a work's (Przewiń, a work called back).
 export async function loadSettled(db, userId, now) {
   const player = await loadPlayer(db, userId);
+  await settleWorks(db, player, now);
   await settleBuilds(db, player, now);
   return player;
 }
@@ -630,11 +644,12 @@ export function requireOffRack(player, ...items) {
 
 // The ids of the character's items a gem is being set in now, by the
 // character or by its Awatary Systemu (jewelcraft.js: a setting's options
-// name its item).
+// name its item), or will be: in an order of the queue, or in one that
+// ended and waits for its report.
 export function itemsInSetting(player) {
   const ids = new Set();
-  for (const work of [player.activity, player.avatarActivity, player.avatar2Activity]) {
-    if (work?.kind !== 'jewels') continue;
+  for (const work of allWorks(player)) {
+    if (work.kind !== 'jewels') continue;
     const options = JSON.parse(work.options ?? '{}');
     if (options.set === true && options.item !== undefined) ids.add(options.item);
   }
@@ -1325,28 +1340,58 @@ export const avatarAsked = (body) => (body?.avatar === 2 ? 2 : body?.avatar === 
 // The same for a Kultywacja (cultivation.js): an Awatar meditating is busy
 // for a work too, as it is one slot (the author, 26.11.2026: „żeby użycie
 // go zajmowało też slot tego z Profesji”), and says so in its own words.
-export async function requireWorker(context, body) {
+//
+// With `queue` (every work of a profession, and no Kultywacja) a worker busy
+// with a work takes the next one as an order of its queue (work-orders.js)
+// when the request asks for it: `queue` in the body is the order's mark, a
+// word the page makes anew for each order. The mark stays with the order, so
+// a request sent twice adds it once. The answer has `queued`, whether the
+// work waits in the queue, and `mark`.
+export async function requireWorker(context, body, { queue = false } = {}) {
   const avatar = avatarAsked(body);
-  if (!avatar) return { ...(await requireIdlePlayer(context)), avatar: false };
   const found = await requirePlayer(context);
   const { row } = found.player;
-  if (avatar === 2 ? !row.avatar2_at : !row.avatar_at) throw new ApiError(409, 'no_avatar', avatar === 2 ? 'Nie masz jeszcze drugiego Awatara Systemu.' : 'Nie masz jeszcze Awatara Systemu.');
+  if (avatar && (avatar === 2 ? !row.avatar2_at : !row.avatar_at)) throw new ApiError(409, 'no_avatar', avatar === 2 ? 'Nie masz jeszcze drugiego Awatara Systemu.' : 'Nie masz jeszcze Awatara Systemu.');
+  const mark = queue && typeof body.queue === 'string' && /^[\w-]{8,64}$/.test(body.queue) ? body.queue : null;
+  if (mark) {
+    const { done, waiting } = ordersOf(found.player, avatar);
+    const running = workBy(found.player, avatar);
+    if ([...done, running, ...waiting].some((work) => work && JSON.parse(work.options ?? '{}').mark === mark)) throw new ApiError(409, 'already_added', 'To zlecenie jest już w kolejce.');
+    if (isWork(running) || (!running && waiting.length > 0)) return { ...found, avatar, queued: true, mark };
+  }
+  if (!avatar) {
+    requireIdle(found.player, context.now);
+    return { ...found, avatar, queued: false, mark };
+  }
   const work = avatarWorkOf(found.player, avatar);
   if (work) {
     const texts = avatarTexts(avatar);
     const [ended, going] = work.kind === 'cultivation' ? [texts.meditated, texts.meditating] : [texts.claimFirst, texts.busy];
     throw work.ends_at <= context.now ? new ApiError(409, 'claim_first', ended[0]) : new ApiError(409, 'busy', going[0]);
   }
-  return { ...found, avatar };
+  return { ...found, avatar, queued: false, mark };
 }
 
 // The work of the character or, with `avatar`, of its Awatar Systemu (true)
-// or second Awatar (2): the table it sits in, the activity and the key of
-// its report.
+// or second Awatar (2): the table it sits in, the activity, the condition
+// that finds its row (`same`, over the character's id and its start) and the
+// key of its report. While the ended orders of a queue are collected
+// (work-queue.js), the one collected now is `player.order`.
 export function workOf(player, avatar) {
-  const activity = avatar ? avatarWorkOf(player, avatar) : player.activity;
+  const { order } = player;
+  const activity = order ?? (avatar ? avatarWorkOf(player, avatar) : player.activity);
   const own = avatar === 2 ? ':avatar2' : avatar ? ':avatar' : '';
-  return { table: workTable(avatar), activity, key: `${player.row.id}${own}:${activity.started_at}` };
+  // An order of the queue begins to the millisecond the one before it ends,
+  // so one skipped by as many minutes as that one lasted has its very start:
+  // its seed tells the two apart.
+  const queued = JSON.parse(activity.options ?? '{}').queued ? `:${activity.seed.slice(0, 16)}` : '';
+  return {
+    table: order ? 'work_orders' : workTable(avatar),
+    // An ended order is told from another worker's by its own row.
+    same: `character_id = ? AND started_at = ?${order ? ` AND id = ${Number(order.id)}` : ''}`,
+    activity,
+    key: `${player.row.id}${own}:${activity.started_at}${queued}`,
+  };
 }
 
 // The stat points as stored, only those of known stats in whole numbers, so
@@ -2488,6 +2533,9 @@ export function characterView(player, now) {
     professions: professions && {
       ...professions,
       avatar: avatarView(player, now),
+      // The queues of orders (work-orders.js): the character's and each
+      // Awatar's.
+      queue: queueView(player, (order) => activityView(order, row.level, now)),
       // The share sooner the Laboratorium Gildii's Mechanika ends every work
       // of the professions (guild-lab.js, workHaste), said on their screens
       // (gracz (poz. 135), 3.12.2026: 8 h of herbs ending in 7 h 12 min).
@@ -3145,6 +3193,9 @@ export function characterRemoval(db, id, now) {
     db.prepare('DELETE FROM hunt_runs WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM avatar_activities WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM avatar2_activities WHERE character_id = ?').bind(id),
+    // Its queues of orders and the places it bought for them (work-orders.js).
+    db.prepare('DELETE FROM work_orders WHERE character_id = ?').bind(id),
+    db.prepare('DELETE FROM work_places WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM items WHERE character_id = ?').bind(id),
     // What waits in its Przechowalnia (storage.js).
     db.prepare('DELETE FROM storage_items WHERE character_id = ?').bind(id),

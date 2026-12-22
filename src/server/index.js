@@ -113,6 +113,8 @@ import { discardPantry, sellPantry, startFishing } from './fishing.js';
 import { startFarming } from './farming.js';
 import { startCooking } from './cooking.js';
 import { startMinigame } from './minigame.js';
+import { advanceWorks } from './work-orders.js';
+import { buyPlaces, collectWorks, removeOrders, resumeQueue } from './work-queue.js';
 import { jewelSettingPower, startJewelcraft, transmuteGemsNow } from './jewelcraft.js';
 import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } from './push.js';
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
@@ -399,6 +401,11 @@ const routes = [
   ['POST', '/api/professions/farm', startFarming],
   ['POST', '/api/professions/cook', startCooking],
   ['POST', '/api/minigame', startMinigame],
+  // The queues of orders (work-queue.js, 3197).
+  ['POST', '/api/professions/queue/remove', removeOrders],
+  ['POST', '/api/professions/queue/resume', resumeQueue],
+  ['POST', '/api/professions/queue/collect', collectWorks],
+  ['POST', '/api/professions/queue/places', buyPlaces],
   ['POST', '/api/professions/jewel', startJewelcraft],
   ['GET', '/api/professions/jewel/power', jewelSettingPower],
   ['POST', '/api/professions/transmute', transmuteGemsNow],
@@ -843,6 +850,9 @@ export default {
       // The Targowisko's offers that ended (market.js), where the Osada is.
       () => settlementOn() && settleMarket(env.DB, controller.scheduledTime),
       () => settlementOn() && drawLotteries(env.DB, controller.scheduledTime),
+      // The queues of orders in the Profesje whose work ended with nobody in
+      // the game (work-orders.js), before the notices of what ended.
+      () => advanceWorks(env.DB, controller.scheduledTime),
       () => sendNotifications(env, controller.scheduledTime),
       // A code's rewards moved by the author's word (gift-codes.js).
       () => moveGiftRewards(env, controller.scheduledTime),

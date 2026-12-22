@@ -256,7 +256,7 @@ export async function startCultivation(context) {
 // claim and a "Przerwij" at once give it once or not at all.
 export async function finishCultivation(db, player, now, { avatar = false } = {}) {
   const { row } = player;
-  const { table, activity, key } = workOf(player, avatar);
+  const { table, same, activity, key } = workOf(player, avatar);
   const character = engineCharacter(row);
   const full = keptXp(activity);
   const { gained, capped, after } = cultivationGain(character, full, content());
@@ -303,7 +303,7 @@ export async function finishCultivation(db, player, now, { avatar = false } = {}
   let results;
   try {
     results = await db.batch([
-      workClaim(db, row, table, activity),
+      workClaim(db, row, { table, same, activity }),
       db
         .prepare('INSERT INTO reports (character_id, activity_key, kind, created_at, summary, data) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(row.id, key, CULTIVATION, now, JSON.stringify(listed), JSON.stringify(report)),
@@ -313,11 +313,11 @@ export async function finishCultivation(db, player, now, { avatar = false } = {}
           `UPDATE characters SET level = ?, xp = ?, time_points = time_points + ?, cultivation_level = ?, cultivation_xp = ?${hp === null ? '' : ', hp = ?, hp_at = ?'}, version = version + 1 WHERE id = ?`,
         )
         .bind(after.level, after.xp, after.timePoints, grown.level, grown.xp, ...(hp === null ? [] : [hp, now]), row.id),
-      db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at),
+      db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at),
     ]);
   } catch (error) {
     if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();
-    if (raced(error)) throw await workClaimFailed(db, row, table, activity);
+    if (raced(error)) throw await workClaimFailed(db, row, { table, same, activity });
     throw error;
   }
   return { id: results[1].meta.last_row_id, report };
