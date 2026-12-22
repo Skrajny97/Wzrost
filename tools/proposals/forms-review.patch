@@ -11,7 +11,7 @@ index 4236d0be3..c8252cbcf 100644
        "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
        "companions": 0.5,
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 00704f340..4296f767c 100644
+index 00704f340..ff90fbf93 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
 @@ -8,7 +8,7 @@
@@ -199,6 +199,17 @@ index 00704f340..4296f767c 100644
      },
      "fate-reversal": {
        "name": "Reversal of Fate",
+@@ -1873,8 +1873,8 @@
+       "name": "Shadow Strike",
+       "style": "attack",
+       "description": "The character melts into the shadow and emerges behind the victim. Before it turns, it is all over.",
+-      "effect": "The character vanishes into the shadow and emerges behind the enemy with the least HP: a blow dealing {power%} damage, always critical. Until their next turn no one can hit them.",
+-      "brief": "A sure critical blow at the enemy lowest on HP, then it vanishes until its next move."
++      "effect": "The character vanishes into the shadow and emerges behind the enemy with the least HP: a blow dealing {power%} damage, always critical. On the way its shadow cuts the other enemies for {splash%}. Until their next turn no one can hit them.",
++      "brief": "A sure critical blow at the enemy lowest on HP, a cut at the others, then it vanishes until its next move."
+     },
+     "devastation": {
+       "name": "Devastation",
 @@ -1901,7 +1901,7 @@
        "name": "Triumph",
        "style": "empowerment",
@@ -220,7 +231,7 @@ index 00704f340..4296f767c 100644
      "last-harvest": {
        "name": "Last Harvest",
 diff --git a/data/en/sources.json b/data/en/sources.json
-index 68084a39b..24e2dc50f 100644
+index 68084a39b..ba71cb465 100644
 --- a/data/en/sources.json
 +++ b/data/en/sources.json
 @@ -2401,6 +2401,7 @@
@@ -414,7 +425,7 @@ index 68084a39b..24e2dc50f 100644
    "evolutions:skills.earthquake.name": "2fc82ad20d33",
    "evolutions:skills.earthquake.params.stunLabel": "6bf7240dc92d",
    "evolutions:skills.earthquake.style": "ab3f9bb01683",
-@@ -4544,7 +4545,7 @@
+@@ -4544,12 +4545,12 @@
    "evolutions:skills.shadow-double.style": "b5d3347f7ef7",
    "evolutions:skills.shadow-storm.brief": "b4b7a295226d",
    "evolutions:skills.shadow-storm.description": "bd08c8d85c6d",
@@ -422,7 +433,14 @@ index 68084a39b..24e2dc50f 100644
 +  "evolutions:skills.shadow-storm.effect": "202e23503c34",
    "evolutions:skills.shadow-storm.name": "832245b4d2a0",
    "evolutions:skills.shadow-storm.style": "ab3f9bb01683",
-   "evolutions:skills.shadow-strike.brief": "9a355e2e9d81",
+-  "evolutions:skills.shadow-strike.brief": "9a355e2e9d81",
++  "evolutions:skills.shadow-strike.brief": "b72fcfa5284d",
+   "evolutions:skills.shadow-strike.description": "d6bf9dff5bd3",
+-  "evolutions:skills.shadow-strike.effect": "ef9fb1d77920",
++  "evolutions:skills.shadow-strike.effect": "ff305d18b480",
+   "evolutions:skills.shadow-strike.name": "bb4f45d7f19d",
+   "evolutions:skills.shadow-strike.style": "b5d3347f7ef7",
+   "evolutions:skills.shadow-whirl.brief": "8fbd3dedfcb8",
 @@ -4678,7 +4679,7 @@
    "evolutions:skills.toxic-slime.style": "bed14801101e",
    "evolutions:skills.triumph.brief": "6f203165f16f",
@@ -542,7 +560,7 @@ index 68084a39b..24e2dc50f 100644
 +  "world-bosses:texts.you": "ad531a64e039"
  }
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 33754601d..283f6f4e7 100644
+index 33754601d..ad7341dc8 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -17,7 +17,7 @@
@@ -1192,6 +1210,22 @@ index 33754601d..283f6f4e7 100644
      },
      {
        "id": "eternal-night",
+@@ -2640,12 +2640,12 @@
+       "name": "Cios z cienia",
+       "style": "atak",
+       "description": "Postać rozpływa się w cieniu i wynurza za plecami ofiary. Zanim ta się odwróci, jest już po wszystkim.",
+-      "effect": "Postać znika w cieniu i wynurza się za wrogiem z najmniejszą liczbą HP: cios za {power%} obrażeń, zawsze krytyczny. Do jej następnego ruchu nikt nie może jej trafić.",
+-      "brief": "Pewny cios krytyczny we wroga z najmniejszym HP, a do następnego ruchu znika wrogom z oczu.",
++      "effect": "Postać znika w cieniu i wynurza się za wrogiem z najmniejszą liczbą HP: cios za {power%} obrażeń, zawsze krytyczny. Po drodze jej cień tnie pozostałych wrogów za {splash%}. Do jej następnego ruchu nikt nie może jej trafić.",
++      "brief": "Pewny cios krytyczny we wroga z najmniejszym HP, cięcie w pozostałych, a do następnego ruchu postać znika wrogom z oczu.",
+       "kind": "strike",
+       "mana": 18,
+       "cooldown": 4,
+-      "params": { "power": [9.958, 15.39], "alwaysCrit": true, "target": "weakest", "vanish": true }
++      "params": { "power": [9.958, 15.39], "alwaysCrit": true, "target": "weakest", "vanish": true, "splash": [3.0, 4.8] }
+     },
+     {
+       "id": "devastation",
 @@ -2659,7 +2659,7 @@
        "kind": "sweep",
        "mana": 22,
@@ -1435,7 +1469,7 @@ index 33754601d..283f6f4e7 100644
        "mana": 20,
        "cooldown": 4,
 -      "params": { "power": [3.443, 6.195], "single": [10.42, 18.76], "alwaysCrit": true, "vanish": true }
-+      "params": { "power": [3.443, 6.195], "single": [13.5, 23], "alwaysCrit": true, "vanish": true }
++      "params": { "power": [4.8, 7.2], "single": [13.5, 23], "alwaysCrit": true, "vanish": true }
      },
      {
        "id": "starless-night",
