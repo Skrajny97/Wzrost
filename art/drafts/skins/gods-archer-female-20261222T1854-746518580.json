@@ -1,0 +1,23 @@
+{
+  "id": "gods-archer-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman archer in the garb of the wild huntress goddess of the old Slavs, tall adult heroine with realistic proportions and a small head, a beautiful woman's face with soft feminine features and big clear eyes, a womanly figure with a narrow waist, agile and calm, a long light brown braid falling over the shoulder, standing in the middle of the image, small full body figure from the top of the head to the feet, the whole figure and everything she holds well inside the image, about eight empty pixels on every side, a wide mantle of golden tawny lynx fur with dark spots over the shoulders and the back, tall spikes of bright yellow mullein flowers with a few green leaves growing behind one shoulder, a golden circlet with two small slender golden antlers in her hair, a fitted light golden brown leather jerkin with golden edges, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, fawn trousers, tall soft leather boots trimmed with lynx fur, one hand holding a big longbow of pale living wood that blooms with small yellow flowers along its limbs, the other hand on her hip, a quiver of golden-feathered arrows at the side, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/gods-archer-male.png",
+      "usage": "the pattern of the outfit: the same idea, clothes, weapon, ornaments, colours, size and pixel art style as this character, but worn by a woman, not his face, hair or broad build"
+    },
+    {
+      "path": "src/client/art/portraits/archer-female.png",
+      "usage": "her own face, skin and brown hair as this character, not her poor clothes"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041470037566291
+  },
+  "images": 4
+}
