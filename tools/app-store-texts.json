@@ -1,0 +1,113 @@
+{
+  "$comment": "The words of the game's card in the App Store, which tools/app-store-texts.mjs puts at Apple: the texts of the App Store guide, as the author reads them there. This file is the one that counts: words changed by hand at Apple are put back at the next run. A description is written here line by line. What is new (whatsNew) has no place in the first version. The copyright and the contact hold the author's name, so he types them at Apple himself and they never stand here.",
+  "categories": {
+    "primaryCategory": "GAMES",
+    "primarySubcategoryOne": "GAMES_ROLE_PLAYING",
+    "primarySubcategoryTwo": "GAMES_ADVENTURE"
+  },
+  "release": "MANUAL",
+  "game": {
+    "en-US": {
+      "name": "Insight RPG",
+      "subtitle": "Explore a Slavic pixel world",
+      "privacyPolicyUrl": "https://insightrpg.com/privacy",
+      "privacyChoicesUrl": "https://insightrpg.com/delete-account"
+    },
+    "pl": {
+      "name": "Insight RPG",
+      "subtitle": "Wyprawy w słowiański świat",
+      "privacyPolicyUrl": "https://insightrpg.com/prywatnosc",
+      "privacyChoicesUrl": "https://insightrpg.com/usun-konto"
+    }
+  },
+  "version": {
+    "en-US": {
+      "promotionalText": "Pick a place and how long to explore. Your character fights creatures from Slavic folklore on its own and returns with a report, even while the game is closed.",
+      "keywords": "fantasy,pixel art,idle,adventure,monsters,guild,boss,crafting,mythology,companions,loot,card game",
+      "supportUrl": "https://insightrpg.com/support",
+      "marketingUrl": "https://insightrpg.com/en",
+      "description": [
+        "Insight is a pixel-art RPG. Pick a place and how long the exploration lasts, and your character fights creatures from Slavic folklore on its own, gathers loot and comes back with a report. You can close the game meanwhile: the exploration goes on, and the game can send you a notification when the report is ready.",
+        "",
+        "EXPLORATIONS AND FIGHTS",
+        "• Twenty lands, from the Windfalls to the Top of the World. Each has five regions.",
+        "• The Drowned Maiden, the Shriekwing, the Werewolf, Baba Yaga, Koschei the Deathless, Veles and many more: over 350 creatures in all. Those you defeat go into the Bestiary.",
+        "• Events at the end of an exploration where you decide what to do.",
+        "• The System Labyrinth: a new map of chambers every day, with fights, treasures and the guardians of Artifacts.",
+        "• System Towers and System Portals: quick fights for the next floor and the next stage.",
+        "",
+        "CHARACTER AND CLASSES",
+        "• Five classes: Warrior, Archer, Mage, Cleric and Shadow.",
+        "• Each class has three evolution paths. At class level 50 you choose yours, and later your character evolves again, with new skills and a new look.",
+        "• Items in seven rarities, from common to divine. Upgrade them on the Anvil and at the Enchantress, and set stones in them with Jewelcrafting.",
+        "• Cultivation: your character meditates instead of exploring and earns more experience afterwards.",
+        "",
+        "CAMP, SETTLEMENT AND PROFESSIONS",
+        "• A camp with buildings that in time becomes a Stronghold.",
+        "• A settlement with residents, orders, a Marketplace and a Stable.",
+        "• Companions, each with a story of their own and full gear. They go exploring with you.",
+        "• Eight professions: Herbalism, Alchemy, Crafting, Mining, Jewelcrafting, Fishing, Farming and Cooking.",
+        "",
+        "TOGETHER WITH OTHERS",
+        "• Chat, friends and rankings.",
+        "• Pacts: you set out whenever you like, and your allies' echoes fight at your side.",
+        "• The World Boss: fought together by all players in your band of levels.",
+        "• Guilds with a hall, trials, expeditions, a Guild Beast and guild wars.",
+        "• An Arena where you face other players' characters.",
+        "• The System Deck: a card game with creatures from the Bestiary.",
+        "",
+        "The narrator's voice guides you through the game, and the Encyclopedia gathers everything you discover.",
+        "",
+        "The game is free, without ads, in English and Polish. You earn System Points in the game or buy them in the app. In the System Shop you can spend them on portrait frames and backgrounds, auras, pets, outfits and mount looks, and on more room in the bag and the Account Chest, a longer building queue and the System Collector, which empties the Camp's stores for you. They do not buy levels, items or gold.",
+        "",
+        "The Games Parlour has a Lottery, a Wheel of Fortune, a One-Armed Bandit and card matches for a stake. This is simulated gambling: you stake only in-game gold, which cannot be bought or exchanged for money. System Points cannot be staked or won there.",
+        "",
+        "On iPhone the game is for players aged 18 and over. It needs an account and an internet connection."
+      ]
+    },
+    "pl": {
+      "promotionalText": "Wybierz miejsce i długość wyprawy, a postać sama powalczy ze stworami ze słowiańskich podań i wróci z raportem. Możesz w tym czasie zamknąć grę.",
+      "keywords": "fantasy,pixel art,przygoda,stwory,gildia,boss,klasy,walka,ekwipunek,baśnie,rozwój postaci,karty",
+      "supportUrl": "https://insightrpg.com/pomoc",
+      "marketingUrl": "https://insightrpg.com",
+      "description": [
+        "Insight to gra RPG w pikselowej grafice. Wybierasz miejsce i długość wyprawy, a postać sama walczy ze stworami ze słowiańskich podań, zbiera łupy i wraca z raportem. Możesz w tym czasie zamknąć grę: wyprawa trwa dalej, a gdy raport będzie gotowy, gra może dać Ci znać powiadomieniem.",
+        "",
+        "WYPRAWY I WALKI",
+        "• Dwadzieścia krain, od Wiatrołomów po Wierzchołek Świata. W każdej jest pięć regionów.",
+        "• Topielica, Strzyga, Wilkołak, Baba Jaga, Kościej Nieśmiertelny, Weles i wiele innych: razem ponad 350 stworów. Pokonane trafiają do Bestiariusza.",
+        "• Zdarzenia na końcu wyprawy, w których to Ty decydujesz, co zrobić.",
+        "• Labirynt Systemu: codziennie nowa mapa komnat z walkami, skarbami i strażnikami Artefaktów.",
+        "• Wieże i Portale Systemu: szybkie walki o kolejne piętra i stopnie.",
+        "",
+        "POSTAĆ I KLASY",
+        "• Pięć klas: Wojownik, Łucznik, Mag, Kleryk i Cień.",
+        "• Każda klasa ma trzy ścieżki ewolucji. Na 50. poziomie klasy wybierasz swoją, a potem postać ewoluuje dalej, z nowymi umiejętnościami i nowym wyglądem.",
+        "• Przedmioty w siedmiu rzadkościach, od pospolitych po boskie. Ulepszasz je na Kowadle i u Zaklinaczki, a w Jubilerstwie oprawiasz w nie kamienie.",
+        "• Kultywacja: postać medytuje zamiast iść na wyprawę i dzięki temu zdobywa potem więcej doświadczenia.",
+        "",
+        "OBÓZ, OSADA I PROFESJE",
+        "• Obóz z budynkami, który z czasem staje się Warownią.",
+        "• Osada z mieszkańcami, zleceniami, Targowiskiem i Stajnią.",
+        "• Towarzysze, każdy z własną historią i pełnym ekwipunkiem. Chodzą z Tobą na wyprawy.",
+        "• Osiem profesji: Zielarstwo, Alchemia, Rzemiosło, Górnictwo, Jubilerstwo, Rybołówstwo, Rolnictwo i Gotowanie.",
+        "",
+        "RAZEM Z INNYMI",
+        "• Czat, znajomi i ranking.",
+        "• Przymierza: ruszasz na wyprawę, kiedy chcesz, a echa sprzymierzeńców walczą u Twojego boku.",
+        "• Postrach Krainy: boss, z którym walczą razem wszyscy gracze z Twojego przedziału poziomów.",
+        "• Gildie z siedzibą, próbami, wyprawami, Bestią Gildii i wojnami.",
+        "• Arena, na której mierzysz się z postaciami innych graczy.",
+        "• Talia Systemu: gra karciana ze stworami z Bestiariusza.",
+        "",
+        "Głos narratora prowadzi Cię przez grę, a Encyklopedia zbiera wszystko, co odkryjesz.",
+        "",
+        "Gra jest bezpłatna, bez reklam, po polsku i po angielsku. Punkty Systemu zdobywasz w grze albo kupujesz w aplikacji. W Sklepie Systemu wydasz je na ramki i tła portretu, aury, chowańce, stroje i wygląd wierzchowca, a także na więcej miejsca w plecaku i w Skrzyni Konta, dłuższą kolejkę budowy i Zbieracza Systemu, który sam opróżnia magazyny Obozu. Nie kupisz za nie poziomów, przedmiotów ani złota.",
+        "",
+        "W Salonie Gier są Loteria, Koło Fortuny, Jednoręki bandyta i karty o stawkę. To udawany hazard: stawiasz tylko złoto z gry, którego nie da się kupić ani wymienić na pieniądze. Punktów Systemu nie postawisz i nie wygrasz.",
+        "",
+        "Gra na iPhonie jest dla osób od 18 lat. Wymaga konta i połączenia z internetem."
+      ]
+    }
+  }
+}
