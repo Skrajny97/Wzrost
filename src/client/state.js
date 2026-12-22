@@ -13,6 +13,8 @@ export const state = {
   offset: 0,
   // Whether the server offers Google sign-in (/api/health).
   googleLogin: false,
+  // Whether the server sends the iPhone app's notifications (/api/health).
+  nativePush: false,
   // The report just claimed, until the player leaves it: it has the music
   // of its result (data/music.json "reports").
   freshReport: null,

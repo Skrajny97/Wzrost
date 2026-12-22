@@ -239,6 +239,22 @@ jobs:
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" DISCORD_BOT_TOKEN
+      # The iPhone app's keys (stage 3), GitHub secrets the author adds: the
+      # service key for Apple's sign-in and notifications (src/server/apple.js,
+      # apns.js) and the In-App Purchase key (app-store.js). All three stay off
+      # until APPLE_SIGN_IN, APNS and PAYMENTS_APP in wrangler.jsonc say so.
+      - name: Klucze Apple
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_SERVICE_KEY_ID: ${{ secrets.APPLE_SERVICE_KEY_ID }}
+          APPLE_SERVICE_KEY_P8: ${{ secrets.APPLE_SERVICE_KEY_P8 }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_KEY_P8: ${{ secrets.APPLE_IAP_KEY_P8 }}
+        run: |
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" APPLE_TEAM_ID APPLE_SERVICE_KEY_ID APPLE_SERVICE_KEY_P8
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" ASC_ISSUER_ID APPLE_IAP_KEY_ID APPLE_IAP_KEY_P8
       - name: Wdrożenie Workera
         shell: bash
         env:
@@ -253,6 +269,9 @@ jobs:
           # iPhone, 2.11.2026). Only this checkout's index.html changes.
           sed -i "s|href=\"/styles.css\"|href=\"/styles.css?v=${GITHUB_SHA::7}\"|" src/client/index.html
           grep -q "href=\"/styles.css?v=${GITHUB_SHA::7}\"" src/client/index.html
+          # What the iPhone app changes on the legal pages, once announced
+          # (IPHONE_TEXTS in wrangler.jsonc; tools/legal-pages.mjs).
+          node tools/legal-pages.mjs
           # The page's scripts as one file (3068 A), the one the introduction was
           # walked through on just now.
           node tools/build-client.mjs "${GITHUB_SHA::7}"
@@ -301,6 +320,22 @@ jobs:
           AUTOPAY_SERVICE_ID: ${{ secrets.AUTOPAY_TEST_SERVICE_ID }}
           AUTOPAY_SHARED_KEY: ${{ secrets.AUTOPAY_TEST_SHARED_KEY }}
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" AUTOPAY_SERVICE_ID AUTOPAY_SHARED_KEY
+      # The iPhone app's keys (stage 3), GitHub secrets the author adds: the
+      # service key for Apple's sign-in and notifications (src/server/apple.js,
+      # apns.js) and the In-App Purchase key (app-store.js). All three stay off
+      # until APPLE_SIGN_IN, APNS and PAYMENTS_APP in wrangler.jsonc say so.
+      - name: Klucze Apple
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_SERVICE_KEY_ID: ${{ secrets.APPLE_SERVICE_KEY_ID }}
+          APPLE_SERVICE_KEY_P8: ${{ secrets.APPLE_SERVICE_KEY_P8 }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_KEY_P8: ${{ secrets.APPLE_IAP_KEY_P8 }}
+        run: |
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" APPLE_TEAM_ID APPLE_SERVICE_KEY_ID APPLE_SERVICE_KEY_P8
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" ASC_ISSUER_ID APPLE_IAP_KEY_ID APPLE_IAP_KEY_P8
       - name: Wdrożenie wersji testowej
         shell: bash
         env:
@@ -314,6 +349,9 @@ jobs:
           # iPhone, 2.11.2026). Only this checkout's index.html changes.
           sed -i "s|href=\"/styles.css\"|href=\"/styles.css?v=${GITHUB_SHA::7}\"|" src/client/index.html
           grep -q "href=\"/styles.css?v=${GITHUB_SHA::7}\"" src/client/index.html
+          # What the iPhone app changes on the legal pages (the same tool, with
+          # the test version's switches).
+          node tools/legal-pages.mjs --env test
           # The page's scripts as one file (3068 A), the one the introduction was
           # walked through on just now, unless main had these very files.
           node tools/build-client.mjs "${GITHUB_SHA::7}"

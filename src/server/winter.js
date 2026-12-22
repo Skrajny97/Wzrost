@@ -37,6 +37,7 @@ import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { winterTestOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { limitedGood } from './limited-goods.js';
 import { foreign } from './market.js';
 import { addTo } from './professions.js';
 import { scrollAdds, scrollById } from './scroll-goods.js';
@@ -69,6 +70,13 @@ function dayView(day) {
 // The cosmetics the character owns (characters.cosmetics).
 const ownedOf = (row) => cosmeticsOf(JSON.parse(row.cosmetics ?? '{}'), content()).owned;
 
+// The day's discount on a piece of the set, as the Sklep Systemu sells it
+// (limited-goods.js, discounts.js), or nothing: one price in both places.
+function loweredNow(id, now) {
+  const { was, price, percent, lowest } = limitedGood(id, now) ?? {};
+  return was ? { price, was, percent, lowest } : {};
+}
+
 // The calendar of the character's row at `now`, or null outside it, with
 // the winter set's sale (its pieces, prices and those owned, names too).
 function viewOf(row, now) {
@@ -79,7 +87,7 @@ function viewOf(row, now) {
   return {
     ...calendar,
     days: calendar.days.map(dayView),
-    sale: { ...sale, items: sale.items.map((item) => ({ ...item, name: content().cosmeticsById[item.id]?.name ?? item.id, kind: content().cosmeticsById[item.id]?.kind ?? null })) },
+    sale: { ...sale, items: sale.items.map((item) => ({ ...item, ...loweredNow(item.id, now), name: content().cosmeticsById[item.id]?.name ?? item.id, kind: content().cosmeticsById[item.id]?.kind ?? null })) },
     systemPoints: row.system_points,
   };
 }
@@ -154,13 +162,14 @@ export async function buyWinterSet(context) {
   const row = player.row;
   const body = await readJson(context.request);
   const owned = ownedOf(row);
-  const block = winterSaleBlock(winterNow(context.now), body.id, owned, row.system_points, content());
+  const good = typeof body.id === 'string' ? limitedGood(body.id, context.now) : null;
+  const block = winterSaleBlock(winterNow(context.now), body.id, owned, row.system_points, content(), good?.price);
   if (block) {
     const texts = words();
     const say = { sale_closed: texts.saleClosed, sale_unknown: texts.saleUnknown, sale_owned: texts.saleOwned, sale_points: texts.salePoints.replace('{price}', String(block.price)) };
     throw new ApiError(block.code === 'sale_unknown' ? 400 : 409, block.code, say[block.code]);
   }
-  const price = winter().calendar.sale.prices[body.id];
+  const price = good?.price ?? winter().calendar.sale.prices[body.id];
   const stored = JSON.parse(row.cosmetics ?? '{}');
   const next = JSON.stringify({ ...stored, owned: [...new Set([...(Array.isArray(stored.owned) ? stored.owned : []), body.id])] });
   const { meta } = await db

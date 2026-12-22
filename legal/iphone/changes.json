@@ -1,0 +1,201 @@
+{
+  "$comment": "The words the iPhone app changes on today's legal pages (src/client/*.html), accepted by the author on 22.12.2026 (3271 A, 3272 A, 3273 A) and shown only from the day IPHONE_TEXTS in wrangler.jsonc names (3274 B). tools/legal-pages.mjs puts them in as the game is deployed. `old` stands exactly once on today's page, or the tool and test/legal-pages.test.js say so: whoever changes such a sentence there changes it here too. `terms`: the Regulamin, whose changed points wait 14 days after the announcement, shown until then as a list under the date. `pages`: changed at once; {announced} is the day of the announcement in the page's language.",
+  "terms": {
+    "regulamin": {
+      "heading": "Zmiany od {inForce}",
+      "lead": "Od tego dnia te punkty brzmią tak:",
+      "point": "Punkt {point}:",
+      "after": "Jeśli się z nimi nie zgadzasz, możesz wcześniej usunąć konto (punkt 10).",
+      "date": {
+        "old": "Obowiązuje od 15 grudnia 2026 r. Zmiana punktu o nazwach wchodzi 8 stycznia 2027 r.",
+        "new": "Obowiązuje od {inForce}"
+      },
+      "gone": "    <p class=\"doc-date\">Do 14 grudnia 2026 r. obowiązuje wersja z 7 listopada 2026 r. Różni się od tej tylko jednym słowem: w punkcie 2.1 zamiast „przymierza” stoi tam „drużyny”.</p>\n",
+      "points": [
+        {
+          "point": "1.1",
+          "old": "Regulamin określa zasady korzystania z gry Insight, dostępnej pod adresem insightrpg.com i jako aplikacja Insight w Google Play (dalej: Gra).",
+          "new": "Regulamin określa zasady korzystania z gry Insight, dostępnej pod adresem insightrpg.com, jako aplikacja Insight w Google Play i jako aplikacja Insight RPG na iPhone’a (dalej: Gra)."
+        },
+        {
+          "point": "2.4",
+          "old": "Do gry potrzebne są: urządzenie z aktualną przeglądarką internetową (na przykład Chrome, Safari albo Firefox) z włączonym JavaScriptem i ciasteczkami, dostęp do internetu oraz adres e-mail albo konto Google.",
+          "new": "Do gry potrzebne są: urządzenie z aktualną przeglądarką internetową (na przykład Chrome, Safari albo Firefox) z włączonym JavaScriptem i ciasteczkami albo iPhone z systemem iOS 17 lub nowszym i aplikacją Insight RPG, dostęp do internetu oraz adres e-mail, konto Google albo, w aplikacji na iPhone’a, konto Apple."
+        },
+        {
+          "point": "3.1",
+          "old": "Konto może założyć osoba, która ma co najmniej 16 lat.",
+          "new": "Konto może założyć osoba, która ma co najmniej 16 lat, a w aplikacji na iPhone’a co najmniej 18."
+        },
+        {
+          "point": "3.2",
+          "old": "Konto zakłada się formularzem (login, e-mail i hasło) albo logując się przez Google. Konto z hasłem działa po potwierdzeniu adresu e-mail linkiem z maila.",
+          "new": "Konto zakłada się formularzem (login, e-mail i hasło) albo logując się przez Google, a w aplikacji na iPhone’a także przez Apple. Na konto założone przez Apple wejdziesz poza tą aplikacją dopiero, gdy ustawisz hasło w Ustawieniach albo połączysz konto z Google. Konto z hasłem działa po potwierdzeniu adresu e-mail linkiem z maila."
+        }
+      ]
+    },
+    "terms": {
+      "heading": "Changes from {inForce}",
+      "lead": "From that day these points read:",
+      "point": "Point {point}:",
+      "after": "If you do not agree with them, you can delete your account before then (point 10).",
+      "date": {
+        "old": "In force from 15 December 2026. The change to the point on names takes effect on 8 January 2027.",
+        "new": "In force from {inForce}."
+      },
+      "gone": "    <p class=\"doc-date\">Until 14 December 2026 the version of 7 November 2026 applies. It differs from this one in one word only: point 2.1 says “parties” there instead of “pacts”.</p>\n",
+      "points": [
+        {
+          "point": "1.1",
+          "old": "These Terms set out the rules for using the game Insight, available at insightrpg.com and as the Insight app on Google Play (the Game).",
+          "new": "These Terms set out the rules for using the game Insight, available at insightrpg.com, as the Insight app on Google Play and as the Insight RPG app for iPhone (the Game)."
+        },
+        {
+          "point": "2.4",
+          "old": "To play you need a device with an up-to-date web browser (for example Chrome, Safari or Firefox) with JavaScript and cookies enabled, internet access, and an e-mail address or a Google account.",
+          "new": "To play you need a device with an up-to-date web browser (for example Chrome, Safari or Firefox) with JavaScript and cookies enabled, or an iPhone with iOS 17 or later and the Insight RPG app; internet access; and an e-mail address, a Google account or, in the iPhone app, an Apple Account."
+        },
+        {
+          "point": "3.1",
+          "old": "An account may be made by a person aged 16 or over.",
+          "new": "An account may be made by a person aged 16 or over, and in the iPhone app 18 or over."
+        },
+        {
+          "point": "3.2",
+          "old": "An account is made with the form (login, e-mail and password) or by signing in with Google. An account with a password works once its e-mail address is confirmed with the link from the e-mail.",
+          "new": "An account is made with the form (login, e-mail and password) or by signing in with Google, and in the iPhone app also with Apple. You can open an account made with Apple outside that app only once you set a password in the Settings or link the account with Google. An account with a password works once its e-mail address is confirmed with the link from the e-mail."
+        }
+      ]
+    }
+  },
+  "pages": {
+    "prywatnosc": [
+      {
+        "old": "Obowiązuje od 22 grudnia 2026 r.",
+        "new": "Obowiązuje od {announced}"
+      },
+      {
+        "old": "twórca gry Insight, dostępnej pod adresem insightrpg.com i jako aplikacja Insight w Google Play.",
+        "new": "twórca gry Insight, dostępnej pod adresem insightrpg.com, jako aplikacja Insight w Google Play i jako aplikacja Insight RPG na iPhone’a."
+      },
+      {
+        "old": "Nie dostajemy hasła ani innych danych z konta Google.</li>",
+        "new": "Nie dostajemy hasła ani innych danych z konta Google. W aplikacji na iPhone’a logujesz się w przeglądarce telefonu. Zanim wrócisz do aplikacji, identyfikator i adres czekają na naszym serwerze najwyżej 2 minuty.</li>\n      <li><strong>Logowanie przez Apple</strong> (tylko w aplikacji na iPhone’a): losowy identyfikator od Apple, inny dla każdego twórcy aplikacji, i adres e-mail, który udostępnisz. Może to być Twój adres albo zastępczy, z którego Apple przekazuje pocztę do Ciebie. Nie prosimy o imię i nazwisko i nie dostajemy hasła. Przechowujemy też klucz od Apple, którym po usunięciu konta kończymy połączenie z Apple.</li>"
+      },
+      {
+        "old": "(token zakupu Google Play albo numer płatności Stripe)",
+        "new": "(token zakupu Google Play, numer płatności Stripe albo numer transakcji Apple)"
+      },
+      {
+        "old": "Danych karty ani innych danych płatniczych nie dostajemy.",
+        "new": "Przy zakupie w aplikacji na iPhone’a zapisujemy też kwotę i walutę, które pobrało Apple, i kraj Twojego App Store. Danych karty ani innych danych płatniczych nie dostajemy."
+      },
+      {
+        "old": "Wyłączenie powiadomień kasuje subskrypcję.",
+        "new": "Wyłączenie powiadomień kasuje subskrypcję. W aplikacji na iPhone’a zapisujemy adres powiadomień, który Apple nadało telefonowi, i datę zapisu, najwyżej dla 10 telefonów na konto. Powiadomienia dostarcza Apple, a ich tytuł i treść nie są przed nim zaszyfrowane. Powiadomienie o wiadomości na czacie mówi tam tylko, która postać ją napisała, bez treści wiadomości. Gdy telefon nie ma sieci, Apple przechowuje powiadomienie najwyżej 6 godzin. Adres telefonu kasujemy, gdy wyłączysz powiadomienia, wylogujesz się, zmienisz hasło albo usuniesz konto, a także gdy Apple da znać, że telefon już ich nie odbiera."
+      },
+      {
+        "old": "Zakupy: wykonanie umowy sprzedaży (art. 6 ust. 1 lit. b RODO) oraz obowiązki księgowe i podatkowe (art. 6 ust. 1 lit. c RODO).",
+        "new": "Zakupy: wykonanie umowy, czyli sprzedaż punktów albo, gdy sprzedaje Apple, dostarczenie ich do gry (art. 6 ust. 1 lit. b RODO), oraz obowiązki księgowe i podatkowe (art. 6 ust. 1 lit. c RODO). Klucz od Apple po usunięciu konta: prawnie uzasadniony interes, czyli zakończenie połączenia z Apple (art. 6 ust. 1 lit. f RODO)."
+      },
+      {
+        "old": "w aplikacji z Google Play jest nim <strong>Google Play</strong>, a w przeglądarce <strong>Stripe Payments Europe, Limited</strong> (Irlandia).",
+        "new": "w aplikacji z Google Play jest nim <strong>Google Play</strong>, w aplikacji na iPhone’a <strong>Apple</strong>, a w przeglądarce <strong>Stripe Payments Europe, Limited</strong> (Irlandia)."
+      },
+      {
+        "old": "<li><strong>Usługi powiadomień</strong> przeglądarki albo telefonu dostają tylko zaszyfrowane powiadomienia.</li>",
+        "new": "<li><strong>Apple</strong>, gdy logujesz się przez Apple, kupujesz w aplikacji na iPhone’a albo włączysz w niej powiadomienia. Przy zakupie gra podaje Apple pakiet i numer zamówienia, a Apple podaje grze numer transakcji, kwotę, walutę, kraj App Store i wiadomość o zwrocie. Apple przetwarza dane według własnej polityki prywatności.</li>\n      <li><strong>Usługi powiadomień</strong> przeglądarki dostają tylko zaszyfrowane powiadomienia. W aplikacji na iPhone’a Apple dostaje ich tytuł i treść.</li>"
+      },
+      {
+        "old": "wiadomości, zgłoszenia i subskrypcje powiadomień.",
+        "new": "wiadomości, zgłoszenia, subskrypcje i adresy powiadomień. Klucz od Apple zostaje tylko do chwili, gdy Apple potwierdzi koniec połączenia. Zwykle trwa to kilka minut, a gdy Apple nie odpowiada, najwyżej 2 dni."
+      }
+    ],
+    "privacy": [
+      {
+        "old": "In force from 22 December 2026.",
+        "new": "In force from {announced}."
+      },
+      {
+        "old": "the creator of the game Insight, available at insightrpg.com and as the Insight app on Google Play.",
+        "new": "the creator of the game Insight, available at insightrpg.com, as the Insight app on Google Play and as the Insight RPG app for iPhone."
+      },
+      {
+        "old": "We get no password or other data from the Google account.</li>",
+        "new": "We get no password or other data from the Google account. In the iPhone app you sign in in the phone's browser. Until you are back in the app, the ID and the address wait on our server for 2 minutes at most.</li>\n      <li><strong>Sign-in with Apple</strong> (only in the iPhone app): a random ID from Apple, different for every app developer, and the e-mail address you share. It can be your own address or a substitute one from which Apple forwards mail to you. We do not ask for your name and get no password. We also keep a key from Apple, with which we end the link to Apple after you delete the account.</li>"
+      },
+      {
+        "old": "(the Google Play purchase token or the Stripe payment number)",
+        "new": "(the Google Play purchase token, the Stripe payment number or the Apple transaction number)"
+      },
+      {
+        "old": "We do not receive card details or any other payment details.",
+        "new": "For a purchase in the iPhone app we also keep the amount and currency Apple charged and the country of your App Store. We do not receive card details or any other payment details."
+      },
+      {
+        "old": "Turning notifications off deletes the subscription.",
+        "new": "Turning notifications off deletes the subscription. In the iPhone app we store the notification address Apple gave the phone and the date it was stored, for 10 phones per account at most. Apple delivers the notifications, and their title and text are not encrypted from Apple. A notification about a chat message says there only which character wrote it, without the message. When the phone is offline, Apple keeps a notification for 6 hours at most. We delete the phone's address when you turn notifications off, sign out, change your password or delete the account, and when Apple says the phone no longer receives them."
+      },
+      {
+        "old": "Purchases: performance of the sales contract (Article 6(1)(b) GDPR) and accounting and tax obligations (Article 6(1)(c) GDPR).",
+        "new": "Purchases: performance of the contract, namely the sale of the points or, when Apple sells, their delivery to the game (Article 6(1)(b) GDPR), and accounting and tax obligations (Article 6(1)(c) GDPR). The key from Apple after the account is deleted: legitimate interest, namely ending the link to Apple (Article 6(1)(f) GDPR)."
+      },
+      {
+        "old": "in the app from Google Play it is <strong>Google Play</strong>, and in a browser <strong>Stripe Payments Europe, Limited</strong> (Ireland).",
+        "new": "in the app from Google Play it is <strong>Google Play</strong>, in the iPhone app <strong>Apple</strong>, and in a browser <strong>Stripe Payments Europe, Limited</strong> (Ireland)."
+      },
+      {
+        "old": "<li><strong>Push services</strong> of your browser or phone receive only encrypted notifications.</li>",
+        "new": "<li><strong>Apple</strong>, when you sign in with Apple, buy in the iPhone app or turn on its notifications. For a purchase the game gives Apple the pack and the order number, and Apple gives the game the transaction number, the amount, the currency, the App Store's country and word of a refund. Apple processes data under its own privacy policy.</li>\n      <li><strong>Push services</strong> of your browser receive only encrypted notifications. In the iPhone app Apple receives their title and text.</li>"
+      },
+      {
+        "old": "messages, reports and notification subscriptions.",
+        "new": "messages, reports, notification subscriptions and addresses. The key from Apple stays only until Apple confirms that the link is ended. That usually takes a few minutes and, if Apple does not answer, 2 days at most."
+      }
+    ],
+    "zakupy": [
+      {
+        "old": "<p class=\"doc-date\">Obowiązuje od 9 grudnia 2026 r.</p>",
+        "new": "<p class=\"doc-date\">Obowiązuje od 9 grudnia 2026 r.</p>\n    <p>Zakupy w aplikacji na iPhone’a opisuje osobny <a href=\"/zakupy-iphone\">Regulamin zakupu na iPhonie</a>.</p>"
+      }
+    ],
+    "purchases": [
+      {
+        "old": "<p class=\"doc-date\">In force from 9 December 2026.</p>",
+        "new": "<p class=\"doc-date\">In force from 9 December 2026.</p>\n    <p>Purchases in the iPhone app have their own <a href=\"/purchases-iphone\">Terms of Purchase on the iPhone</a>.</p>"
+      }
+    ],
+    "pomoc": [
+      {
+        "old": "Całość opisuje <a href=\"/zakupy\">Regulamin zakupu</a>.</p>",
+        "new": "Całość opisuje <a href=\"/zakupy\">Regulamin zakupu</a>.</p>\n    <p>Zakup w aplikacji na iPhone’a zwraca Apple: przy zakupie w grze stuknij „Poproś o zwrot” albo wejdź na <a href=\"https://reportaproblem.apple.com\" rel=\"noopener\">reportaproblem.apple.com</a>. Całość opisuje <a href=\"/zakupy-iphone\">Regulamin zakupu na iPhonie</a>.</p>"
+      }
+    ],
+    "support": [
+      {
+        "old": "The <a href=\"/purchases\">Terms of Purchase</a> describe it in full.</p>",
+        "new": "The <a href=\"/purchases\">Terms of Purchase</a> describe it in full.</p>\n    <p>A purchase in the iPhone app is refunded by Apple: tap “Ask for a refund” by the purchase in the game, or go to <a href=\"https://reportaproblem.apple.com\" rel=\"noopener\">reportaproblem.apple.com</a>. The <a href=\"/purchases-iphone\">Terms of Purchase on the iPhone</a> describe it in full.</p>"
+      }
+    ],
+    "usun-konto": [
+      {
+        "old": "połączenie z kontem Google,",
+        "new": "połączenia z kontami Google i Apple,"
+      },
+      {
+        "old": "Kopie zapasowe bazy znikają najpóźniej po 30 dniach.",
+        "new": "Kopie zapasowe bazy znikają najpóźniej po 30 dniach, a klucz, którym kończymy połączenie z Apple, najpóźniej po 2."
+      }
+    ],
+    "delete-account": [
+      {
+        "old": "the link to the Google account,",
+        "new": "the links to the Google and Apple accounts,"
+      },
+      {
+        "old": "Database backups are gone after 30 days at most.",
+        "new": "Database backups are gone after 30 days at most, and the key with which we end the link to Apple after 2."
+      }
+    ]
+  }
+}

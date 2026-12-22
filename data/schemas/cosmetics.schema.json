@@ -11,6 +11,22 @@
     "$comment": {
       "type": "string"
     },
+    "discounts": {
+      "description": "Obniżki (src/engine/discounts.js): o ile procent, pierwszy i ostatni dzień czasu polskiego (oba całe) i id przecenionych przedmiotów.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "percent", "from", "until", "goods"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "percent": { "type": "integer", "minimum": 1, "maximum": 90 },
+          "from": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "until": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "goods": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } }
+        }
+      }
+    },
     "items": {
       "type": "array",
       "minItems": 1,

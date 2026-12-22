@@ -39,9 +39,10 @@ import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { inShop, limitedGood, limitedItems, limitedLabel, limitedNews, limitedSeen } from '../limited-goods.js';
+import { inShop, limitedGood, limitedItems, limitedLabel, limitedNews, limitedSeen, loweredItems, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
 import { motionOn } from '../motion.js';
 import { ownPets, petPicker } from '../pet-picker.js';
+import { inIosApp, offersStore } from '../native-app.js';
 import { appBuild, inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
@@ -52,6 +53,9 @@ import { mountShopPoints } from './shop-points.js';
 const HOME = '#/sklep';
 // The tab over the others, only while something is limited (limited-goods.js).
 const LIMITED = { id: 'limitowane', kind: null, name: 'Limitowane' };
+// The tab beside it, only while something the character does not have is
+// cheaper (discounts.js).
+const LOWERED = { id: 'przecenione', kind: null, name: 'Przecenione' };
 // The tabs, their names shown in the page's language (t()).
 const TABS = [
   { id: 'ramki', kind: 'frame', name: 'Ramki' },
@@ -132,7 +136,7 @@ function playNote(kind) {
 export function mountShop(container, { params }) {
   if (params.tab === 'punkty') return mountShopPoints(container);
   // The tab of the address, or the first one there is (render).
-  let tab = [LIMITED, ...TABS].find((each) => each.id === params.tab) ?? null;
+  let tab = [LIMITED, LOWERED, ...TABS].find((each) => each.id === params.tab) ?? null;
   // The Skórki's side tapped, none till a tap: a new visit, or another tab,
   // starts with the two buttons alone.
   let side = null;
@@ -144,6 +148,7 @@ export function mountShop(container, { params }) {
     call('GET', '/api/payments')
       .then(
         async (shop) => {
+          if (inIosApp()) return offersStore() ? 'open' : 'none';
           const play = shop.provider === 'google-play' ? (await playBilling()) !== null : Boolean(shop.provider);
           if (play || (Boolean(shop.web) && (await webPurchaseHere()))) return 'open';
           if (shop.provider !== 'google-play' || !inPlayApp()) return 'none';
@@ -167,12 +172,15 @@ export function mountShop(container, { params }) {
     // outfit, or with looks of evolution; Rozszerzenia for every one.
     const tabs = TABS.filter((each) => each.kind === 'space' || (each.kind === 'outfit' && looks.length > 0) || items.some((item) => item.kind === each.kind && inShop(item, character)));
     const limited = limitedItems(character);
+    const lowered = loweredItems(character);
+    if (lowered.length > 0) tabs.unshift(LOWERED);
     if (limited.length > 0) tabs.unshift(LIMITED);
     if (!tabs.includes(tab)) [tab] = tabs;
-    const all = tab === LIMITED;
-    if (all) limitedSeen(limited);
+    // The tabs over the others hold goods of every kind.
+    const all = tab === LIMITED ? limited : tab === LOWERED ? lowered : null;
+    if (tab === LIMITED) limitedSeen(limited);
     const pets = tab.kind === 'pet' && ownPets(character).length > 0;
-    const sold = all ? limited : items.filter((item) => item.kind === tab.kind && inShop(item, character) && !(pets && character.cosmetics.owned.includes(item.id)));
+    const sold = all ?? items.filter((item) => item.kind === tab.kind && inShop(item, character) && !(pets && character.cosmetics.owned.includes(item.id)));
     if (pets) {
       picker ??= petPicker();
       picker.render();
@@ -199,8 +207,8 @@ export function mountShop(container, { params }) {
       h(
         'div',
         { class: 'shop-sections', role: 'group', 'aria-label': t('Działy Sklepu Systemu') },
-        limited.length > 0 && h('div', { class: 'segmented shop-limited' }, limitedButton()),
-        h('div', { class: 'segmented shop-tabs' }, tabs.filter((each) => each !== LIMITED).map(tabButton)),
+        (limited.length > 0 || lowered.length > 0) && h('div', { class: 'segmented shop-limited' }, limited.length > 0 && limitedButton(), lowered.length > 0 && loweredButton()),
+        h('div', { class: 'segmented shop-tabs' }, tabs.filter((each) => each !== LIMITED && each !== LOWERED).map(tabButton)),
       ),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
       skins && h('div', { class: 'segmented shop-sides', role: 'group', 'aria-label': t('Skórki darmowe i płatne') }, SIDES.map((each) => sideButton(each, open[each.id]))),
@@ -227,7 +235,7 @@ export function mountShop(container, { params }) {
   function openTab(each) {
     tab = each;
     side = null;
-    const first = limitedItems(state.character).length > 0 ? LIMITED : TABS[0];
+    const first = limitedItems(state.character).length > 0 ? LIMITED : loweredItems(state.character).length > 0 ? LOWERED : TABS[0];
     history.replaceState(history.state, '', each === first ? HOME : `${HOME}/${each.id}`);
     render();
   }
@@ -250,6 +258,10 @@ export function mountShop(container, { params }) {
       h('span', { text: t(LIMITED.name) }),
     );
   }
+
+  // „Przecenione” beside it, or across the top alone.
+  const loweredButton = () =>
+    h('button', { type: 'button', class: 'segmented-option', 'aria-pressed': tab === LOWERED, onClick: () => openTab(LOWERED) }, icon('tag', { size: 16 }), h('span', { text: t(LOWERED.name) }));
 
   // „Darmowe” or „Płatne” in the tabs' look: a tap shows its list, the other
   // one's in its place; one with nothing for the character stays off, with
@@ -367,7 +379,8 @@ export function mountShop(container, { params }) {
         h('h2', { class: 'shop-item-name' }, item.name, worn && [' ', h('span', { class: 'chip chip--success', text: t('W użyciu') })]),
         limitedLabel(item, owned),
         h('p', { class: 'muted', text: item.description }),
-        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(priceOf(item))),
+        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), priceWas(limitedGood(item.id)), priceNow(limitedGood(item.id)) ?? systemPoints(priceOf(item)), priceCut(limitedGood(item.id))),
+        !owned && priceLowest(limitedGood(item.id)),
         action(item, character, { owned, worn }),
       ),
     );

@@ -17,6 +17,7 @@
 // it.
 
 import { isUnlocked, rallyDay, rallySlots, rallyStartAllowed, rallyState } from '../engine/index.js';
+import { PHONES } from './apns.js';
 import { assertion, atomically, raced } from './atomic.js';
 import { requirePlayer } from './characters.js';
 import { content } from './content.js';
@@ -103,7 +104,7 @@ export async function rallyNotices(db, from, to) {
        FROM guild_rallies r JOIN guilds g ON g.id = r.guild_id
        JOIN guild_members m ON m.guild_id = r.guild_id JOIN characters c ON c.id = m.character_id
        WHERE r.starts_at > ? AND r.starts_at <= ? AND c.role = 'player'
-         AND c.user_id IN (SELECT user_id FROM push_subscriptions WHERE gone_at IS NULL)
+         AND c.user_id IN (${PHONES})
        ORDER BY r.starts_at, c.user_id`,
     )
     .bind(from, to)

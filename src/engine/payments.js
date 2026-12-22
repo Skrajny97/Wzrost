@@ -23,7 +23,7 @@ import { zoneClock, zoneMidnight } from './quests.js';
 /** @typedef {{ id: string, points: number, price: number }} Pack */
 /**
  * @typedef {{ currency: string, monthlyLimit: number, limitDays: number, withdrawalDays: number, adultOnly: boolean,
- *   termsVersion: string, pendingHours: number, timeZone: string, quarterLimit: number | null, packs: Pack[] }} Rules
+ *   termsVersion: string, appTermsVersion: string, pendingHours: number, timeZone: string, quarterLimit: number | null, packs: Pack[] }} Rules
  */
 /** @typedef {{ status: string, price: number, points?: number, createdAt: number, paidAt?: number | null }} Purchase */
 /** @typedef {{ systemPoints: number, systemPointsPaid: number }} Balance */

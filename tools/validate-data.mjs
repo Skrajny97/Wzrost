@@ -2804,6 +2804,20 @@ function checkCosmetics(data) {
   const FRAME = { width: 120, height: 160 };
   const where = (id) => `cosmetics.json: ${id}`;
   uniqueIds(errors, 'cosmetics', data.cosmetics.items);
+  // The discounts (discounts.js): real days in their order, and goods of the
+  // shop that leave it with some day, which alone it lowers so far.
+  uniqueIds(errors, 'cosmetics', data.cosmetics.discounts ?? []);
+  const byId = new Map(data.cosmetics.items.map((item) => [item.id, item]));
+  for (const { id, from, until, goods } of data.cosmetics.discounts ?? []) {
+    const real = (day) => new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) === day;
+    if (!real(from) || !real(until)) errors.push(`${where(id)}: nie ma takiego dnia`);
+    else if (from > until) errors.push(`${where(id)}: from po until`);
+    for (const good of goods) {
+      const item = byId.get(good);
+      if (!item) errors.push(`${where(id)}: nie ma przedmiotu ${good}`);
+      else if (!item.sale && !item.season && !Object.hasOwn(data.winter.calendar.sale.prices, good)) errors.push(`${where(id)}: ${good} jest w stałej sprzedaży, a obniżki liczą się na razie tylko w Limitowanych`);
+    }
+  }
   const inside = ([x, y]) => x < FRAME.width && y < FRAME.height;
   const mounts = new Set((data.settlement.stable?.mounts ?? []).map((mount) => mount.id));
   for (const item of data.cosmetics.items) {

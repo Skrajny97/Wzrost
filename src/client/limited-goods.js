@@ -8,6 +8,7 @@
 // to the player.
 
 import { h, icon } from './dom.js';
+import { formatNumber } from './format.js';
 import { language, t } from './i18n.js';
 import { serverNow, state } from './state.js';
 
@@ -45,6 +46,28 @@ export function limitedItems(character) {
     .map((good) => items.find((item) => item.id === good.id))
     .filter((item) => item && inShop(item, character));
 }
+
+// What is cheaper now and the character does not have yet (the author,
+// 22.12.2026: „poza kategorią Limitowane zrobić jeszcze kategorię
+// "Przecenione"”), for the shop's tab of that name: the greatest discount
+// first, then the server's order.
+export const loweredItems = (character) =>
+  limitedItems(character)
+    .filter((item) => limitedGood(item.id).was && !character.cosmetics.owned.includes(item.id))
+    .sort((a, b) => limitedGood(b.id).percent - limitedGood(a.id).percent);
+
+// A lowered price (discounts.js) in one short line: the full one crossed
+// out, the one now and by how much it is lowered; nothing where `good` has
+// no discount.
+export const priceWas = (good) =>
+  good?.was ? h('span', { class: 'price-was' }, h('span', { class: 'visually-hidden', text: t('Cena przed obniżką:') }), h('s', { text: formatNumber(good.was) })) : null;
+export const priceNow = (good) => (good?.was ? h('span', { text: t('{count} PS', { count: formatNumber(good.price) }) }) : null);
+export const priceCut = (good) => (good?.was ? h('span', { class: 'chip price-cut', text: `−${good.percent}%` }) : null);
+
+// The lowest price of the thirty days before the discount, which the law on
+// prices wants beside a lowered one.
+export const priceLowest = (good) =>
+  good?.was ? h('p', { class: 'price-lowest', text: t('Najniższa cena z 30 dni przed obniżką: {count} PS', { count: formatNumber(good.lowest) }) }) : null;
 
 // The Polish day of a moment, as a number of days.
 function dayNumber(at) {
@@ -84,7 +107,8 @@ export function limitedLabel(item, owned) {
 // The goods the player has seen in the tab, kept on this device by the id
 // and the day they leave on, so those of next year are new again.
 const SEEN_KEY = 'insight-limited-seen';
-const markOf = (good) => `${good.id}@${good.endsAt}`;
+// A lowered price is news again.
+const markOf = (good) => `${good.id}@${good.endsAt}${good.was ? `@${good.price}` : ''}`;
 let seen = new Set();
 try {
   seen = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]'));

@@ -19,6 +19,7 @@
 // application, but for a reported one, which waits for the moderation.
 
 import { classNameOf, isUnlocked, powerJudge } from '../engine/index.js';
+import { PHONES } from './apns.js';
 import { assertion, atomically } from './atomic.js';
 import { engineCharacter, requirePlayer, simpleOn } from './characters.js';
 import { cleanText, mutedText } from './chat.js';
@@ -479,7 +480,7 @@ export async function setApplications(context) {
 // account, nor by a player one hides.
 export async function applicationNotices(db, from, to) {
   const told = to - rules().pushEveryMinutes * 60000;
-  const phone = "c.role = 'player' AND c.user_id IN (SELECT user_id FROM push_subscriptions WHERE gone_at IS NULL)";
+  const phone = `c.role = 'player' AND c.user_id IN (${PHONES})`;
   const [waiting, accepted] = await db.batch([
     db
       .prepare(

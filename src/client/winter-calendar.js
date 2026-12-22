@@ -17,6 +17,7 @@ import { formatNumber } from './format.js';
 import { fxStreak } from './game-fx.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
+import { priceCut, priceLowest, priceWas } from './limited-goods.js';
 import { systemPoints } from './quests.js';
 import { call, state } from './state.js';
 import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
@@ -119,6 +120,8 @@ function salePart(view) {
       { class: 'winter-sale-item' },
       portraitBox(characterLook(character), { frame, background, aura, pet, [item.kind]: item.id }, 'winter-sale-preview'),
       h('span', { class: 'winter-sale-name', text: item.name }),
+      !item.owned && item.was && h('p', { class: 'winter-sale-cut' }, priceWas(item), priceCut(item)),
+      !item.owned && priceLowest(item),
       item.owned
         ? h('span', { class: 'chip chip--success', text: words().owned })
         : h('button', {

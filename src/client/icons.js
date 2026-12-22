@@ -73,6 +73,8 @@ export const ICONS = {
     solid('M10.2 8h3.6L12 10.4z'),
     solid('M9.5 20h5L12 17.2z'),
   ],
+  // „Przecenione” in the Sklep Systemu (screens/shop.js): a price tag.
+  tag: [path('M4 4h7.5L20.5 13 13 20.5 4 11.5z'), solid('M8.2 6.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z')],
   // The weeks of the year (weeks.js): a calendar's page with its rings.
   calendar: [path('M4 6.5h16V20H4z'), path('M4 10.5h16'), path('M8.5 4v4M15.5 4v4'), solid('M7.5 13.5h3v3h-3z')],
   chevron: [path('M9 5l7 7-7 7')],

@@ -3675,6 +3675,19 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 5. **Trwająca wyprawa kończy się po staremu.** „Tylko będzie to trzeba zrobić tak, żeby nie kolidowało z trwającymi wyprawami, czyli po ich zakończeniu” oraz „i niech wyprawa ma zapisany stary tryb jakby”. Wyprawa zaczęta przed zmianą liczy się do końca według starych zasad i statystyk, a prośbę o rozdanie punktów gracz widzi dopiero po niej.
 6. **Kolejność:** najpierw jedna strona dla autora (co robi każda statystyka i kto rozdaje punkty), potem liczby, na końcu balans form (3203–3207) na nowych statystykach. Postacie, które już są, nie mogą na zmianie stracić punktów.
 
+## Sklep Systemu: obniżki na Święta i zakładka „Przecenione” (22.12.2026)
+
+Autor: „Trzeba też zrobić jakieś rabaty.”, „myślę o przecenieniu tych limitowanych rzeczy, które są do 24 grudnia właśnie w dzień 24 grudnia na przykład o 50%, a do tego od 24 grudnia do 31 grudnia reszta (czyli renifer i reszta limitek) o 20%” i „w kwestii rabatów oczywiście warto wtedy poza kategorią Limitowane zrobić jeszcze kategorię "Przecenione"”.
+
+1. **24 grudnia o 50% taniej:** Szron 150, Szczodre Gody 75 i Śnieżyca 250 Punktów Systemu, w sklepie i w oknie kalendarza. Od 25 grudnia nie ma ich już w sprzedaży, jak dotąd.
+2. **Od 24 do 31 grudnia o 20% taniej:** Renifer 800 i zimowe stroje po 640.
+3. **Rzeczy z Nocy Sylwestrowej bez obniżki.** Wchodzą do sklepu 31 grudnia, więc nie mają ceny, od której można by je przecenić.
+4. **„Przecenione”** stoi obok „Limitowanych” na górze sklepu i pokazuje tylko to, co jest tańsze i czego postać jeszcze nie ma, od największej obniżki. Gdy nic takiego nie ma, zakładki nie widać.
+5. **Przy cenie** jest cena przekreślona, procent i najniższa cena z 30 dni przed obniżką, jak każe ustawa o informowaniu o cenach (art. 4 ust. 2).
+6. **Dane, nie kod:** `discounts` w `data/cosmetics.json` ma procent, pierwszy i ostatni dzień i listę rzeczy (`src/engine/discounts.js`). Dwie obniżki się nie dodają, liczy się większa.
+7. **Brakujący szczegół:** kto kupił coś przed obniżką, nie dostaje różnicy. Autor o tym nie pisał.
+8. **Następny krok, jeszcze nie w grze: piątki.** „w piątki robić rabaty ogólne na rzeczy w sklepie systemu, które najrzadziej schodzą - 5 takich itemów, każdy z innej kategorii. Rabat też 20%”.
+
 ## Zaklinaczka: „Warto zakląć” według tego, co statystyka naprawdę daje (zgłoszenie gracza, 22.12.2026)
 
 1. **Zgłoszenie:** Zręczność dawała Klerykowi 3000 Mocy, a Zaklinaczka radziła ją wymienić. Podpowiedź (319 A) patrzyła tylko na to, w co klasa wkłada punkty, a żaden Kleryk nie wkłada ich w Zręczność.
@@ -3808,6 +3821,20 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 1. **Pożyczony iPhone.** Autor nie ma własnego, więc pożycza telefon i sprawdza grę samodzielnie (wybór B).
 2. **Zaproszenie na konto Apple właściciela telefonu.** „sposób logowania to będzie opcja numer 1”. Na telefonie nie zmienia się żadne konto, a do gry autor loguje się swoim kontem Insight. Pierwszą wersję dla takiego testera zatwierdza najpierw Apple.
 3. **Adres i nazwisko właściciela** autor wpisuje sam w App Store Connect. Nie trafiają do repozytorium ani do logów.
+
+## Aplikacja na iPhone’a: logowanie, powiadomienia i zakupy (etap 3, 22.12.2026, wyłączone)
+
+Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple. W grze nic się nie zmienia, dopóki trzy przełączniki w `wrangler.jsonc` są puste: `APPLE_SIGN_IN` (`on`), `APNS` (`on`), `PAYMENTS_APP` (`app-store`, a `PAYMENTS_APP_FOR` `authors` zostawia zakup tylko na kontach autora). Kluczy nie ma w repozytorium, są tylko nazwy sekretów: `APPLE_TEAM_ID`, `APPLE_SERVICE_KEY_ID`, `APPLE_SERVICE_KEY_P8`, `ASC_ISSUER_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_KEY_P8`. Bez kluczy powiadomienia i zakupy zostają wyłączone.
+
+1. **Google w aplikacji** otwiera przeglądarkę telefonu, bo Google nie pozwala logować się na stronie wewnątrz aplikacji. Przeglądarka wraca do aplikacji z jednorazowym kodem na minutę, a sesję daje dopiero serwer, gdy aplikacja pokaże też swój sekret (`src/server/app-sign-in.js`). Niedokończone logowanie, razem z adresem e-mail, serwer kasuje sam najpóźniej po dwóch minutach. Przycisk Google pojawia się w aplikacji tylko razem z przyciskiem Apple, bo tego wymaga Apple.
+2. **Logowanie przez Apple** (D3 A, `src/server/apple.js`): serwer sprawdza podpis Apple, aplikację, czas i jednorazową liczbę. Konto znajduje po numerze gracza u Apple, nigdy po mailu, więc nikt nie wejdzie na cudze konto z tym samym adresem. Konto autora i konta z trybem testowym otwierają się nadal tylko przez Google. Po usunięciu konta gra kończy też jego połączenie u Apple. Przycisk ma logo z pliku Apple i napis Apple („Zaloguj się, używając konta Apple”), bo Apple nie pozwala na inne, a logo jest rysunkiem w kodzie, więc nie zależy od czcionki.
+3. **Konto założone przez Apple** może ustawić hasło w Ustawieniach (link na mail). Bez hasła nie weszłoby się na nie w przeglądarce ani na Androidzie.
+4. **Powiadomienia** (`src/server/apns.js`) mają te same treści co w przeglądarce. Wyjątek: powiadomienie o wiadomości na czacie mówi na iPhonie tylko, kto napisał, bez treści (3272 A, 22.12.2026), bo Apple dostaje je niezaszyfrowane. Dotyczy to rozmów prywatnych i tak samo oznaczeń na czacie gildii. Otwarte kanały nie wysyłają powiadomień wcale. Telefon należy do konta, które ostatnio się na nim zalogowało. Nowe hasło i usunięcie konta wypisują jego telefony.
+5. **Zakupy** (`src/server/app-store.js`, `payments.js`): ta sama księga i te same limity co w Google Play i Stripe. Punkty daje wyłącznie odpowiedź Apple, raz, na konto, dla którego powstało zamówienie, także gdy na telefonie jest już zalogowany ktoś inny. Zakup przerwany (zamknięta gra, brak sieci) dochodzi przy następnym otwarciu gry.
+6. **Zwroty** daje Apple, bo to ono sprzedaje. Przycisk „Poproś o zwrot” jest przy zakupie w aplikacji, a gra po zwrocie zabiera punkty. Gdy Apple cofnie zwrot, punkty oddaje autor ręcznie (wpis w logach).
+7. **Darmowe zakupy testerów** (TestFlight i recenzent Apple) dają prawdziwe punkty, najwyżej 6 zakupów na konto. Zwrócony też się liczy, bo jego punkty mogły być już wydane. Są oznaczone (`sandbox`), nie liczą się do limitów i po premierze można je cofnąć.
+8. **Regulaminy i polityka** (3271 A, 3273 A, 3274 B, 22.12.2026). Przyjęte zmiany czekają w `legal/iphone/changes.json` jako pary „było, będzie”, a wdrożenie wstawia je na strony (`tools/legal-pages.mjs`) dopiero, gdy `IPHONE_TEXTS` w `wrangler.jsonc` ma dwie daty: ogłoszenia i wejścia, co najmniej 14 dni później. To osobny przełącznik, bo logowanie, powiadomienia i zakupy włączą się wcześniej, na próbę u autora, a ogłoszenie ma przyjść dopiero po niej. Do dnia wejścia Regulamin pokazuje nowe punkty na liście pod datą, a stare zostają na miejscu.
+9. **Regulamin zakupu na iPhonie** to osobna, krótsza strona tylko z zasadami Apple (`/zakupy-iphone`, `/purchases-iphone`). Prowadzi do niej ekran zakupu w aplikacji, a po ogłoszeniu także jedno zdanie w Regulaminie zakupu i Pomoc. Zakup zapisuje, którą jej wersję przyjął gracz (`appTermsVersion`). Sprzedaż dla wszystkich bez ogłoszonych zmian zatrzymuje wdrożenie.
 
 ## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
 

@@ -173,12 +173,13 @@ export function winterSale(today, owned, content) {
  * @param {string[]} owned
  * @param {number} systemPoints
  * @param {Content} content
+ * @param {number} [lowered] Its price now, lowered by a discount of the day (discounts.js).
  * @returns {{ code: string, price?: number } | null}
  */
-export function winterSaleBlock(today, id, owned, systemPoints, content) {
+export function winterSaleBlock(today, id, owned, systemPoints, content, lowered) {
   const { fromDay, prices } = content.winter.calendar.sale;
   if (!today || today.day < fromDay) return { code: 'sale_closed' };
-  const price = typeof id === 'string' && Object.hasOwn(prices, id) ? prices[id] : null;
+  const price = typeof id === 'string' && Object.hasOwn(prices, id) ? (lowered ?? prices[id]) : null;
   if (price === null) return { code: 'sale_unknown' };
   if (owned.includes(/** @type {string} */ (id))) return { code: 'sale_owned' };
   if (systemPoints < price) return { code: 'sale_points', price };

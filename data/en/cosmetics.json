@@ -273,6 +273,7 @@
     "rules": [
       "An item belongs to the character who bought it, just like their System Points.",
       "The Limited tab holds the items you can buy only until the day shown. When there are none, the tab is hidden. An item you have bought stays with your character for good.",
+      "The Reduced tab holds the items that are cheaper right now. You see it only when something is reduced.",
       "A frame and a background adorn the portrait in the Character tab and on the character card that other players see.",
       "With a frame on, the character's name can take the frame's colour: in the chat, in the Ranking, among Friends, in the Pact and in the Guild.",
       "A mount changes only the look of the one bought at the Stable, so only a character who already has a mount can buy it.",
