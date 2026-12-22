@@ -1670,14 +1670,72 @@ a.combat-door:active .combat-door-scene {
   text-align: right;
 }
 
+/* A light that breathes is drawn once, on a layer of its own, and only the
+   layer's opacity changes, which the phone's graphics do alone. A
+   `box-shadow` or a `background` that changes is drawn anew sixty times a
+   second, and these stand over every screen for as long as the game is open
+   (22.12.2026, the author: „użytkownicy skarżą się, że gra się zacina”).
+   The strip's fill goes from the 7% of --system-fill to 18%: 11.83% more
+   over it. */
 .activity--done {
+  position: relative;
+  isolation: isolate;
   border-color: var(--system);
-  animation: pulse 1.6s ease-in-out infinite;
 }
 
-@keyframes pulse {
+.activity--done::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgba(143, 227, 239, 0.1183);
+  opacity: 0;
+  animation: glow-bright 1.6s ease-in-out infinite;
+}
+
+/* The same for a glow round a thing: at its dimmest (--glow-dim) and at its
+   brightest (--glow-bright), one fading into the other over --glow-time.
+   The layers lie on the thing's outer edge (--glow-edge: its border). */
+.streak-tab--waiting,
+.guild-help-bubble,
+.camp-materials--collector .camp-material {
+  position: relative;
+  isolation: isolate;
+}
+
+.streak-tab--waiting::before,
+.streak-tab--waiting::after,
+.guild-help-bubble::before,
+.guild-help-bubble::after,
+.camp-materials--collector .camp-material::before,
+.camp-materials--collector .camp-material::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--glow-edge, -1px);
+  border-radius: inherit;
+  box-shadow: var(--glow-dim);
+  pointer-events: none;
+  animation: glow-dim var(--glow-time, 2.4s) ease-in-out infinite;
+}
+
+.streak-tab--waiting::after,
+.guild-help-bubble::after,
+.camp-materials--collector .camp-material::after {
+  box-shadow: var(--glow-bright);
+  opacity: 0;
+  animation-name: glow-bright;
+}
+
+@keyframes glow-dim {
   50% {
-    background: rgba(143, 227, 239, 0.18);
+    opacity: 0;
+  }
+}
+
+@keyframes glow-bright {
+  50% {
+    opacity: 1;
   }
 }
 
@@ -6886,28 +6944,19 @@ a.camp-level-button {
    animations off he stays at the row's right end and the frames glow
    still (the .calm rules). */
 .camp-materials--collector {
+  container-type: inline-size;
   position: relative;
 }
 
 .camp-materials--collector .camp-material {
+  --glow-dim: 0 0 2px rgba(143, 227, 239, 0.2), inset 0 0 2px rgba(143, 227, 239, 0.1);
+  --glow-bright: 0 0 10px rgba(143, 227, 239, 0.55), inset 0 0 6px rgba(143, 227, 239, 0.25);
   border-color: var(--system-line);
-  animation: collector-glow 2.4s ease-in-out infinite;
 }
 
-@keyframes collector-glow {
-  0%,
-  100% {
-    border-color: var(--system-line);
-    box-shadow:
-      0 0 2px rgba(143, 227, 239, 0.2),
-      inset 0 0 2px rgba(143, 227, 239, 0.1);
-  }
-  50% {
-    border-color: var(--system);
-    box-shadow:
-      0 0 10px rgba(143, 227, 239, 0.55),
-      inset 0 0 6px rgba(143, 227, 239, 0.25);
-  }
+/* The bright layer's border over the frame's own. */
+.camp-materials--collector .camp-material::after {
+  border: 1px solid var(--system);
 }
 
 .camp-collector-flyer {
@@ -6932,26 +6981,22 @@ a.camp-level-button {
   filter: drop-shadow(0 0 3px rgba(143, 227, 239, 0.7)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
 }
 
+/* From one end of the row (his 30 px off its width, 100cqw) to the other. */
 @keyframes collector-fly {
   0% {
-    left: 0;
-    transform: scaleX(-1);
+    transform: translateX(0) scaleX(-1);
   }
   46% {
-    left: calc(100% - 30px);
-    transform: scaleX(-1);
+    transform: translateX(calc(100cqw - 30px)) scaleX(-1);
   }
   50% {
-    left: calc(100% - 30px);
-    transform: scaleX(1);
+    transform: translateX(calc(100cqw - 30px)) scaleX(1);
   }
   96% {
-    left: 0;
-    transform: scaleX(1);
+    transform: translateX(0) scaleX(1);
   }
   100% {
-    left: 0;
-    transform: scaleX(-1);
+    transform: translateX(0) scaleX(-1);
   }
 }
 
@@ -7947,14 +7992,29 @@ a.camp-level-button {
 }
 
 .camp-bubble--full {
+  isolation: isolate;
   background: var(--gold);
   color: var(--bg-deep);
+}
+
+/* The ring that grows out from under it, 5 px round its border. */
+.camp-bubble--full::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -6px;
+  border-radius: 999px;
+  background: rgba(217, 180, 90, 0.25);
+  opacity: 0;
+  transform: scale(0.82);
+  pointer-events: none;
   animation: bubble-pulse 1.6s ease-in-out infinite;
 }
 
 @keyframes bubble-pulse {
   50% {
-    box-shadow: 0 0 0 5px rgba(217, 180, 90, 0.25);
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -9899,14 +9959,19 @@ a.camp-level-button {
 /* With the animations off in the settings (motion.js) the pulsing and
    sliding stop; the fight playback stays, in a calmer form (see arena.js).
    Last in the file, so it wins over the rules it calms. */
-.calm .activity--done,
+.calm .activity--done::before,
 .calm .minigame-marker--hit::before,
 .calm .minigame-marker--miss,
-.calm .camp-bubble--full,
+.calm .camp-bubble--full::after,
+.calm .streak-tab--waiting::before,
+.calm .streak-tab--waiting::after,
+.calm .guild-help-bubble::before,
+.calm .guild-help-bubble::after,
+.calm .camp-materials--collector .camp-material::before,
+.calm .camp-materials--collector .camp-material::after,
 .calm .camp-collector-art,
 .calm .camp-collector-flyer,
 .calm .camp-collector-flyer-art,
-.calm .camp-materials--collector .camp-material,
 .calm .gold--collector .gold-stock-value,
 .calm .camp-fire-glow,
 .calm .camp-smoke,
@@ -9930,7 +9995,7 @@ a.camp-level-button {
 
 .calm .camp-materials--collector .camp-material {
   border-color: var(--system);
-  box-shadow: 0 0 6px rgba(143, 227, 239, 0.4);
+  --glow-dim: 0 0 6px rgba(143, 227, 239, 0.4);
 }
 
 :root.calm[data-layout='desktop'] .gold--collector .gold-stock:not(.gold-stock--time) .gold-stock-value {
@@ -15585,24 +15650,16 @@ button.farm-plot {
 }
 
 .streak-tab--waiting {
+  --glow-edge: -1px -1px -1px 0;
+  --glow-dim: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 4px rgba(201, 161, 74, 0.35);
+  --glow-bright: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 12px rgba(201, 161, 74, 0.75);
   border-color: var(--gold);
+  box-shadow: none;
   color: var(--gold);
-  animation: streak-tab-glow 2.4s ease-in-out infinite;
-}
-
-@keyframes streak-tab-glow {
-  0%,
-  100% {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 4px rgba(201, 161, 74, 0.35);
-  }
-  50% {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 12px rgba(201, 161, 74, 0.75);
-  }
 }
 
 .calm .streak-tab--waiting {
-  animation: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 8px rgba(201, 161, 74, 0.6);
+  --glow-dim: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 8px rgba(201, 161, 74, 0.6);
 }
 
 /* The list in its sheet: one player a line, as the chat names its writer;
@@ -22968,14 +23025,12 @@ button.tcard-slot {
   border: 2px solid var(--gold);
   border-radius: 50%;
   background: var(--bg-deep);
-  box-shadow:
-    0 4px 14px rgba(0, 0, 0, 0.55),
-    0 0 10px rgba(217, 180, 90, 0.45);
+  --glow-edge: -2px;
+  --glow-dim: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 8px rgba(217, 180, 90, 0.35);
+  --glow-bright: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 18px rgba(217, 180, 90, 0.8);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  animation:
-    guild-help-bubble-in 0.4s ease-out,
-    guild-help-bubble-glow 2.4s ease-in-out 0.4s infinite;
+  animation: guild-help-bubble-in 0.4s ease-out;
 }
 
 .guild-help-bubble img {
@@ -23009,6 +23064,7 @@ button.tcard-slot {
 
 .calm .guild-help-bubble,
 .calm .guild-help-bubble--gone {
+  --glow-dim: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 10px rgba(217, 180, 90, 0.45);
   animation: none;
 }
 
@@ -23025,21 +23081,6 @@ button.tcard-slot {
 
   100% {
     transform: scale(1);
-  }
-}
-
-@keyframes guild-help-bubble-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 4px 14px rgba(0, 0, 0, 0.55),
-      0 0 8px rgba(217, 180, 90, 0.35);
-  }
-
-  50% {
-    box-shadow:
-      0 4px 14px rgba(0, 0, 0, 0.55),
-      0 0 18px rgba(217, 180, 90, 0.8);
   }
 }
 
