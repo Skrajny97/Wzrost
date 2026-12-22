@@ -4203,16 +4203,17 @@ Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór na
 4. **Jeźdźcy.** Wszystkie 192 wyglądy w ośmiu odcieniach i 160 obrazków towarzyszy siedzą w tym samym miejscu siodła, bez nowych rysunków i bez osobnej warstwy wodzy. Nowy wygląd nie wymaga tu żadnej zmiany: wystarczy jego jeździec na zwykłym siodle.
 5. **Po angielsku:** Turoń i Fiend (Bies jest tak nazwany w słowniku od bestiariusza).
 
-## Nowe kroki starszych wierzchowców (3312, 3324–3326, 0.8.61, 22.12.2026)
+## Nowe kroki starszych wierzchowców (3312, 3324–3326, 3342–3345, 0.8.61, 23.12.2026)
 
-Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że teraz animowane są one jakoś o wiele płynniej i warto byłoby podrównać te starsze opcje pod tym względem”. Przyjęte bez uwag: Koń (3312), Kuc (3324), Rumak (3325) i siwy koń towarzyszy (3326). Tak samo dostają chód Tygrys szablozębny, Żubr, Renifer i Jeleń.
+Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że teraz animowane są one jakoś o wiele płynniej i warto byłoby podrównać te starsze opcje pod tym względem”. Przyjęte bez uwag: Koń (3312), Kuc (3324), Rumak (3325), siwy koń towarzyszy (3326), Renifer (3344) i Jeleń (3345). Odrzucone i poprawione: Tygrys szablozębny (3342, „powinny mu się przednie łapy uginać tak jak dziś”) i Żubr (3343, „broda nie powinna się tak kołysać i trochę powinien racice uginać”).
 
 1. **Skąd była różnica.** Koń miał 8 obrazków na sekundę, więc każdy stał przez jedną ósmą sekundy. Między nimi ruszały się naprawdę tylko nogi i ogon, a głowa, szyja i grzywa były jednym sztywnym obrazkiem przesuwanym o piksel lub dwa.
 2. **Ten sam wierzchowiec, tylko lepiej się rusza.** Chód powstaje z rysunku, który wierzchowiec ma od początku (`tools/gait-rig.py`). Kolory, wielkość, siodło i miejsce jeźdźca zostają.
    - **24 obrazki na sekundę**, każdy inny.
    - **Kopyta nie ślizgają się:** na ziemi cofają się dokładnie z drogą (94 piksele na sekundę).
    - **Cztery takty chodu:** kolano, pęcina i staw skokowy zginają się jak u prawdziwego konia, szyja kiwa, a grzywa, wodze, strzemię i ogon idą za ruchem.
-   - **Każdy ma coś swojego:** Kuc drepcze szybciej (20 obrazków na krok zamiast 24), Rumak ciężko stawia wielkie kopyta, Tygrys skrada się i porusza łopatkami, Żubr kołysze się i macha brodą, a Renifer i Jeleń niosą głowy bez drgnięcia poroża.
+   - **Każdy ma coś swojego:** Kuc drepcze szybciej (20 obrazków na krok zamiast 24), Rumak ciężko stawia wielkie kopyta, Tygrys skrada się, porusza łopatkami i podwija pod siebie przednie łapy jak w dotychczasowym chodzie, Żubr stąpa ciężko i zgina racice, a Renifer i Jeleń niosą głowy bez drgnięcia poroża.
+   - **Uniesiona noga zawsze się zgina** w kolanie i nad kopytem, a łapa kota podwija się cała. To, co zwisa, nie kołysze się samo: broda Żubra idzie tylko z głową.
    - **Obrazki są od razu w wielkości gry**, więc przeglądarka niczego nie skaluje.
    - **Tygrys** ma za wzór pierwszy obrazek swojego dotychczasowego chodu (`art/references/mounts/sabertooth-walk.png`), bo w pierwszym rysunku brakuje mu ogona i części łap.
    - **Wodze** jeźdźców Renifera i Jelenia są narysowane od nowa pod nowy krok, także tych w strojach dawnych bogów (`tools/reindeer-reins.py`).
