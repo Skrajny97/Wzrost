@@ -88,7 +88,7 @@
 import { loadData } from './validate-data.mjs';
 import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
 import * as engine from '../src/engine/index.js';
-import { proposalVariants } from './proposal-variants.mjs';
+import { proposalVariants, put } from './proposal-variants.mjs';
 import { sealed } from './seal.mjs';
 
 const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
