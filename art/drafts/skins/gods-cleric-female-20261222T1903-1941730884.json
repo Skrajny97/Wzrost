@@ -1,0 +1,23 @@
+{
+  "id": "gods-cleric-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman cleric in the magnificent vestments of the generous sun god of the old Slavs, tall adult heroine with realistic proportions and a small head, a beautiful woman's face with soft feminine features and big clear eyes, a womanly figure with a narrow waist, calm and kind, dark brown hair in one long braid, standing in the middle of the image, small full body figure from the top of the head to the feet, the whole figure and everything she holds well inside the image, about eight empty pixels on every side, a tall golden crown shaped like the rising sun: a half disc of smooth gold with short straight golden rays around its upper edge, set with a row of amber, no halo behind the head, a long open robe of bright saffron orange cloth fading to deep crimson at the bottom, fitted at the waist, with a broad golden collar and rich golden geometric embroidery on the edges, a smooth round golden sun disc on the chest, a wide crimson cloak with a golden lining flowing to one side, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, golden brown boots, one arm holding a big sheaf of ripe golden wheat tied with a red ribbon, the other hand holding a long golden sceptre topped with a smooth golden disc that shines with warm light, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/gods-cleric-male.png",
+      "usage": "the pattern of the outfit: the same idea, clothes, weapon, ornaments, colours, size and pixel art style as this character, but worn by a woman, not his face, hair or broad build"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-female.png",
+      "usage": "her own face, skin and dark brown braided hair as this character, not her poor clothes"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08054213036431207
+  },
+  "images": 4
+}
