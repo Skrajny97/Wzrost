@@ -731,7 +731,8 @@ const appleToken = (number, sandbox) => `${sandbox ? 'apple-sandbox' : 'apple'}:
 const appleDown = () => new ApiError(502, 'gateway_error', 'Apple nie odpowiada. Spróbuj za chwilę.');
 // How many free purchases an account may make in Apple's sandbox, where
 // TestFlight's testers and Apple's own review buy: enough to try every pack,
-// and no way to points without end.
+// and no way to points without end. One given back still counts: its points
+// may be spent by then, and a refund takes only what is left.
 const SANDBOX_MOST = 6;
 
 // A purchase settled by Apple's word on it (`bought`, applePurchase): given
@@ -745,7 +746,7 @@ async function settleApple(db, row, bought, now) {
   }
   if (!['pending', 'failed', 'expired'].includes(row.status)) return row.status === 'paid' ? 'paid' : 'canceled';
   if (bought.sandbox) {
-    const { count } = await db.prepare("SELECT COUNT(*) AS count FROM purchases WHERE user_id = ? AND provider = ? AND sandbox = 1 AND status = 'paid'").bind(row.user_id, APP_STORE).first();
+    const { count } = await db.prepare("SELECT COUNT(*) AS count FROM purchases WHERE user_id = ? AND provider = ? AND sandbox = 1 AND paid_at IS NOT NULL").bind(row.user_id, APP_STORE).first();
     if (count >= SANDBOX_MOST) return 'limit';
   }
   // Apple checked the money: the order's own amount, as for Google Play.

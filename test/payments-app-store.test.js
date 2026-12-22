@@ -83,6 +83,7 @@ describe('Punkty Systemu in the iPhone app', () => {
   }
   const give = (cookie, transaction) => ask('POST', '/api/payments/app-store', { cookie, body: { transaction } });
   const points = async (name) => (await first('SELECT system_points AS points, system_points_paid AS paid FROM characters WHERE name = ?', name));
+  const freeOnes = (status) => first("SELECT COUNT(*) AS count FROM purchases WHERE sandbox = 1 AND status = ?", status);
   const news = (number, type = 'REFUND', environment = 'Production') =>
     ask('POST', '/api/payments/notify/app-store', { headers: {}, body: { signedPayload: part({ notificationType: type, data: { bundleId: BUNDLE, environment, signedTransactionInfo: part({ transactionId: number }) } }) } });
 
@@ -188,6 +189,26 @@ describe('Punkty Systemu in the iPhone app', () => {
     apple.sandbox.set(number, { ...apple.store.get(number), environment: 'Sandbox' });
     assert.equal((await give(cookie, number)).data.credited, true);
     assert.equal((await first('SELECT sandbox FROM purchases WHERE provider_token = ?', `apple:${number}`)).sandbox, 0);
+  });
+
+  test('a tester who spends the points and gets the free purchase back does not buy again for it', async () => {
+    const cookie = await player('Sprytnatesterka');
+    const buyFree = async () => {
+      const number = bought((await order(cookie, 'ps-2500')).data.mark, { product: 'ps_2500', books: apple.sandbox });
+      return { number, state: (await give(cookie, number)).data.state };
+    };
+    const taken = [];
+    for (let index = 0; index < 6; index += 1) taken.push(await buyFree());
+    assert.deepEqual(taken.map((one) => one.state), Array(6).fill('paid'));
+    // Everything spent, then the money of all six given back at Apple.
+    await sql("UPDATE characters SET system_points = 0, system_points_paid = 0 WHERE name = 'Sprytnatesterka'");
+    for (const { number } of taken) {
+      apple.sandbox.get(number).revocationDate = Date.now();
+      await news(number, 'REFUND', 'Sandbox');
+    }
+    assert.equal((await freeOnes('refunded')).count, 6);
+    assert.equal((await buyFree()).state, 'limit');
+    assert.equal((await points('Sprytnatesterka')).points, 0);
   });
 
   test('the limits count what is bought there too', async () => {
