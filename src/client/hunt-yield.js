@@ -66,6 +66,9 @@ export function yieldBox({ told = null } = {}) {
   );
   let timer = null;
   let wanted = '';
+  // An answer that comes once another length is asked for, or the screen is
+  // left, draws nothing.
+  const awaited = (key) => wanted === key && element.isConnected;
   // Words in place of the averages, with what may stand under them.
   const say = (words, under = null) => fill(list, h('li', {}, h('small', { class: 'hunt-yield-words', text: words })), under);
   say(t('Liczę, co przyniesie wyprawa…'));
@@ -153,11 +156,11 @@ export function yieldBox({ told = null } = {}) {
       asked.then(
         (answer) => {
           answers.set(key, answer);
-          if (wanted === key) render(answer.yield, place);
+          if (awaited(key)) render(answer.yield, place);
         },
         () => {
           answers.delete(key);
-          if (wanted !== key) return;
+          if (!awaited(key)) return;
           element.classList.remove('hunt-yield--loading');
           told?.(null);
           const again = h('button', { type: 'button', class: 'button', text: t('Spróbuj ponownie'), onClick: () => show({ place, minutes, query, build }) });

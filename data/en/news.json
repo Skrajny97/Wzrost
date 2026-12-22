@@ -2663,7 +2663,7 @@
     },
     "0.8.48": {
       "title": "Version 0.8.48",
-      "body": "- “Loot” before an exploration is fixed: its window could stand empty when you took potions. The forecast now counts them as the threat does.\n- A Guild announcement can have up to 5000 characters and keeps its lines and spaces. A long one opens with “Show all”.\n- On narrow phones the names of the squares before an exploration fit their frames."
+      "body": "- “Loot” before an exploration is fixed: its window could stand empty when you took potions. The forecast now counts them as the threat does.\n- A Guild announcement can have up to 5000 characters and keeps its lines and spaces. A long one opens with “Show all”.\n- On narrow phones the names of the squares before an exploration fit their frames.\n- 23 skills of the second forms have sounds of their own, and four others are easier to hear on a phone."
     }
   }
 }
