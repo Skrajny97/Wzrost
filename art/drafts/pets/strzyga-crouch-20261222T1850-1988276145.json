@@ -1,0 +1,14 @@
+{
+  "id": "strzyga-crouch",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small tame Strzyga, the night creature of old Slavic village tales, a loyal companion that is frightening and likeable at once: a lean wiry beast-like body crouching low on all fours, its long thin arms with big hooked claws planted in front, bony shoulders higher than the head, bent hind legs ready to leap, ash grey skin with a blue tint, long matted dark blue grey hair in clumps hanging from the head along the back like a mane, a flat pale face turned a little towards the viewer so that both eyes are seen, two round glowing golden eyes of the same size on one line, a wide open jaw with two full rows of small sharp white teeth, long pointed ears, rags of an old white linen shroud with a red embroidered edge around the hips, no wings, no feathers, no beak, seen from the side facing right, creeping forward, the creature alone, no ground, no background, the whole creature inside the image, isolated on a plain background, forest fantasy",
+  "style": "art/references/pets/mossling-hop-48.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024235673709869388
+  },
+  "images": 1
+}
