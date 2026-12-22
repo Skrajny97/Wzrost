@@ -156,7 +156,9 @@ export class Refused extends Error {
 }
 
 export function asker(apple, pass) {
-  return async (method, path, body) => {
+  // Apple's `data`, or with `whole` all of its answer. An answer without any
+  // (204, something deleted) is null.
+  return async (method, path, body, { whole = false } = {}) => {
     let response;
     try {
       response = await fetch(apple + path, {
@@ -170,16 +172,17 @@ export function asker(apple, pass) {
     } catch {
       throw new Refused(0);
     }
+    if (response.status === 204) return null;
     const answer = await response.json().catch(() => null);
     if (!response.ok) throw new Refused(response.status, answer?.errors?.[0]?.code);
     if (!answer?.data) throw new Refused(response.status);
-    return answer.data;
+    return whole ? answer : answer.data;
   };
 }
 
 // The game's identifier in the account, or null. Apple's filter also finds
 // longer ones that begin with it, so the very one is looked for.
-async function find(ask) {
+export async function find(ask) {
   const query = new URLSearchParams({ 'filter[identifier]': IDENTIFIER, 'fields[bundleIds]': 'identifier', limit: '200' });
   const rows = await ask('GET', `/v1/bundleIds?${query}`);
   return rows.find((row) => row.attributes?.identifier === IDENTIFIER)?.id ?? null;

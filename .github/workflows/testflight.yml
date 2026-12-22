@@ -1,0 +1,84 @@
+# The iPhone app signed and sent to TestFlight (tools/app-store-build.mjs), on
+# a Mac GitHub lends for free to a public repository. Nobody gets the build by
+# it: the author adds testers by hand, himself first. A push of these files to
+# the working branch does what TASK below says:
+# - rehearse: the whole way with made-up keys and a stand-in for Apple; no
+#   secret is in the job, and nothing leaves the Mac;
+# - look: what stands at Apple, changing nothing;
+# - send: a certificate and a profile where there is none that fits, the
+#   signature, and the build to TestFlight.
+# The app is built before the keys are there, from main, the game the players
+# have (a rehearsal from the pushed commit). The repository and its logs are
+# public: the step with the keys prints only the script's own words, and the
+# signed package, which holds the author's name, is not kept as an artifact.
+name: TestFlight
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/app-store-build.mjs, test/helpers/apple.js, .github/workflows/testflight.yml]
+  workflow_dispatch:
+    inputs:
+      task:
+        description: rehearse to próba bez kluczy, look tylko patrzy, send wysyła
+        type: choice
+        options: [rehearse, look, send]
+        default: rehearse
+
+permissions:
+  contents: read
+
+# One at a time, and none cut in the middle of sending.
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+env:
+  # What a push does.
+  TASK: ${{ inputs.task || 'rehearse' }}
+
+jobs:
+  testflight:
+    # Only from the working branch, and never in a copy of the repository.
+    if: github.ref == 'refs/heads/ccr-4b1a11f5-e89xyi' && !github.event.repository.fork
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/checkout@v6
+        if: env.TASK != 'look'
+        with:
+          ref: ${{ env.TASK == 'send' && 'main' || github.sha }}
+          path: source
+          persist-credentials: false
+
+      # As the App Store wants it, only unsigned. The number of the build
+      # grows with every run, also with one run again, as Apple takes none
+      # twice; the server reads it from the app (src/server/platform.js).
+      - name: Budowanie bez podpisu
+        if: env.TASK != 'look'
+        working-directory: source
+        run: |
+          xcodebuild -version
+          APP_VERSION="$(node -p "require('./package.json').version") ($(git rev-parse --short=7 HEAD))" node tools/ios-bundle.mjs
+          xcodebuild archive -project ios/Insight.xcodeproj -scheme Insight -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Insight.xcarchive" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$((GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT)) > "$RUNNER_TEMP/archive.log" 2>&1 \
+            || { grep -E 'error|ARCHIVE' "$RUNNER_TEMP/archive.log" | sort -u | head -n 40; exit 1; }
+          test -x "$RUNNER_TEMP/Insight.xcarchive/Products/Applications/Insight.app/Insight"
+
+      - name: Próba bez kluczy
+        if: env.TASK == 'rehearse'
+        run: node tools/app-store-build.mjs rehearse "$RUNNER_TEMP/Insight.xcarchive/Products/Applications/Insight.app" source/ios
+
+      # Only this step has the keys.
+      - name: Apple
+        if: env.TASK == 'look' || env.TASK == 'send'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node tools/app-store-build.mjs "$TASK" "$RUNNER_TEMP/Insight.xcarchive/Products/Applications/Insight.app" source/ios
