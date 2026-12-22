@@ -278,6 +278,7 @@
         "CONQUEST": "on",
         // The defenders' HP bars, as in the game (3062).
         "CONQUEST_BARS": "on",
+        "GUILD_GATE": "on",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",
         // The effects of the Oblężenia and the Podbój, as in the game

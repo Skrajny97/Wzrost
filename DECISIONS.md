@@ -3627,6 +3627,52 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Brama Wypraw: tydzień bossów (flaga GUILD_GATE, wyłączona, 22.12.2026)
+
+Autor (22.12.2026): „Kolejna sprawa dotycząca Gildii to problem z Bramą Wypraw - trwa to wszystko za krótko. Powinien być solidny rework i podział na dni, że każdego dnia trzeba działać i jak uda się wszystkie bossy dzień po dniu w tygodniu pokonać to na końcu tygodnia jest jeden główny boss tygodnia. Codzienne bossy wtedy powinny dawać złoto, materiały i czasem jakiś przedmiot (od epickiego do mitycznego z wiadomym skalowaniem prawdopodobieństwa), a boss tygodnia - jeszcze lepsze materiały, czasem jakieś inne rzeczy typu zioła, mikstury itp. w drobnych ilościach, złoto, ale przede wszystkim przedmioty, tym razem w zakresie legendarne-boskie. Boss tygodnia powinien być dość trudny do pokonania.”
+
+Oceny autora z 22.12.2026:
+- wygląd (3055) odrzucony: „Zbyt rozjechana ta makieta, powinna być bardziej skondensowane wszystko, dążymy do kafelkowości jak wszędzie a nie scrollowania”; zasad, liczb ani nagród nie zakwestionował;
+- drugi wygląd, z kafelków (3063), też odrzucony: „zbyt nieestetycznie, napaćkane, za mało spójności stylistycznej”. Dwa nowe wyglądy do wyboru: punkt 15;
+- boss niepokonany w swoim dniu (3056): A, czeka do końca tygodnia;
+- kwestia narratora (3057), słowa autora: „Codziennie o północy przy Bramie pojawia się nowy boss. Możesz atakować 3 razy dziennie. Pokonajcie wszystkich sześciu, a staniecie w szranki z Nemezis”. Dlatego boss tygodnia nazywa się w grze **Nemezis** (po angielsku Nemesis), a imię czempiona stoi pod tą nazwą.
+
+Kod jest gotowy, ale za flagą: do gry trafi po akceptacji nowych makiet. Do tego czasu Brama prowadzi trasę minut (621 A).
+
+1. **Dlaczego trwało za krótko.** HP strażników liczyło się z tabeli „typowych” obrażeń (`beast.damage`), a prawdziwe postacie biją wielokrotnie mocniej. Pięcioosobowa gildia na 200. poziomie zabijała strażnika 0,5–1,1 ciosu całej gildii razem, na 300. poziomie 0,2–0,4 ciosu.
+2. **Tydzień.** Od poniedziałku do soboty codziennie o północy (czas polski) przychodzi jeden boss: sześć różnych stworów elitarnych z całej gry, losowanych dla gildii, bez tych z zeszłego tygodnia. W niedzielę przychodzi boss tygodnia, czempion, o ile padła cała szóstka. Stoi do północy. Podział 6 + 1 wygrał w symulacjach z 5 + weekend: przy dwóch dniach na bossa tygodnia padał on zwykłym gildiom w około połowie tygodni.
+3. **Boss niepokonany w swoim dniu** (`missedWaits`): czeka do końca tygodnia, a bije się go tymi samymi atakami (A, wybór autora). Odrzucone B: odchodzi, a boss tygodnia nie przychodzi (zostaje w kodzie jako `missedWaits: false`). Przy B aktywna gildia spotyka bossa tygodnia w 22–78% tygodni, a zwykła w 6–38%. Gdy ostatni zaległy padnie w niedzielę, boss tygodnia staje od razu.
+4. **Ataki.** 3 na dobę na wszystkich bossów Bramy razem, osobno od Bestii i Podboju. Minuty wypraw przestają się liczyć: atakuje każdy członek. Klasa dnia, podcięcia i Róg zbiórki działają jak przy Bestii.
+5. **Każdy na swoim poziomie.** Boss ma w walce poziom atakującego, a pasek traci tyle, ile obrażenia znaczą wobec zwykłych obrażeń tego poziomu (`typical`, 21 poziomów zmierzonych przez `tools/guild-gate-sim.mjs --typical --write`). Dzięki temu w gildii o nierównych poziomach liczy się atak każdego. Pasek pokazuje procenty.
+6. **HP bossa z prawdziwej siły gildii.** Gdy boss przychodzi, serwer rozgrywa z nim po jednej walce każdego członka, który był w grze w ostatnich 2 dniach (i tego, kto patrzy). Pasek mieści 1,2 / 1,25 / 1,3 / 1,35 / 1,4 / 1,45 takiego ataku na członka, a boss tygodnia 2, razy premie klasy dnia i podcięć (`strikeHpGrowth`). Siła ponad zwykłą liczy się w 85%, a najmniejsza to 0,25 zwykłej. Kto zdejmie rynsztunek na przyjście bossa, liczy się co najmniej w połowie swojej średniej z trzech ostatnich bossów.
+7. **Bez poprawiania HP z historii.** Sprawdzone i odrzucone: HP rosnące po łatwym tygodniu karało silne, duże gildie (boss tygodnia padał im w 19% tygodni zamiast w 64%). Pomiar członków sam nadąża za ich rozwojem.
+8. **Skrzynie.** Kto choć raz zaatakował bossa, otwiera pełną. Członek, który był w gildii, gdy boss padł, ale go nie atakował, dostaje połowę złota i materiałów, bez przedmiotu i zapasów. Jedna skrzynia na postać, tydzień i bossa, do końca następnego tygodnia, także po odejściu z gildii (za bossów, których się atakowało). Gdy w skrzyni jest przedmiot, a plecak jest pełny, skrzynia czeka.
+9. **Nagrody.** Boss dnia: 30 + 11–18 × poziom złota, 5–8 materiałów krainy bossa i z szansą 15% przedmiot epicki–mityczny. Boss tygodnia: 120 + 56 × poziom złota, 10 lepszych materiałów (od epickich), na pewno jeden przedmiot legendarny–boski i z szansą 60% 4 paczki zapasów. Pełny tydzień na 250. poziomie, dziś → po zmianie: złoto 28 280 → 35 300, przedmioty epickie 0,80 → 0,72, legendarne 0,15 → 1,00, mityczne 0,04 → 0,15, boskie 0,01 → 0,025, paczki zapasów 16 → 2,4.
+10. **Sława.** 20 za bossa dnia i 70 za bossa tygodnia, razem do 190 (trasa: do 170).
+11. **Dołączenie i odejście w tygodniu.** Nowy członek atakuje od razu, a HP podnosi dopiero następnym bossom. Gildia założona w środku tygodnia ma te same zasady: wcześniejsi bossowie są dla niej zaległi.
+12. **Włączenie od razu.** Autor (22.12.2026): „nowa Brama Wypraw ma wejść od razu - zostać zresetowana i ustawiona normalnie na dzisiaj, jak już będzie zrobiona”. `GUILD_GATE` ma jedną wartość, „on”, bez daty: dzień startu serwer znajduje sam. To dzień, w którym pierwsza gildia zobaczyła bossów (`gate_at`), o ile w zeszłym tygodniu żadna ich nie miała, więc kolejne wdrożenia niczego nie zmieniają.
+    - Trasa minut z tego tygodnia kończy się od razu, a boss tego dnia stoi od startu, z trzema atakami. Ataki zrobione tego dnia na dawnego strażnika się nie liczą.
+    - Dni tygodnia sprzed startu są „poza grą” (`out`): ani zaległe, ani pokonane, bez skrzyni i bez przeszkody dla Nemezis, która przychodzi w niedzielę, gdy padną wszyscy bossowie od dnia startu do soboty.
+    - Start w niedzielę: tego dnia nie ma bossa ani Nemezis, a ekran mówi „Pierwszy boss stanie tu dziś o północy.”
+    - Nic zdobytego nie przepada: skrzynie pokonanych strażników trasy czekają tyle, ile by czekały, a ich Sława się liczy. Przepada tylko etap w toku i jego minuty.
+    - Bossowie mają w bazie etapy 11–17, a strażnicy trasy 1–7, więc w tygodniu startu stoją w jednym wierszu tygodnia i nie zderzają się skrzyniami. Migracja 0209 dodaje trzy kolumny (`gate_at`, `starts`, `strengths`).
+13. **Symulacja** (`tools/guild-gate-sim.mjs`, 200 tygodni na wiersz, 3–20 osób, poziomy 50–300). Rodzaje gildii (kto ile dni gra) są założeniem, nie spisem prawdziwych gildii: przed włączeniem i po pierwszym tygodniu warto sprawdzić je spisem (`game-census`, tylko sumy).
+
+| Gildia | Boss dnia w swoim dniu | Boss tygodnia przychodzi | Boss tygodnia pada |
+|---|---|---|---|
+| zgrana (wszyscy, podcięcia, zbiórki) | 93–100% | 100% | 89–100% |
+| aktywna | 64–97% | 86–100% | 35–63% |
+| zwykła | 48–84% | 71–100% | 15–36% |
+| luźna | 31–56% | 43–96% | 6–17% |
+
+14. **Narrator.** Nowa kwestia `guild-gate` ma słowa autora i wskazuje kafelki tygodnia; gra tylko tam, gdzie Brama ma bossów, a dawna (`guild-expedition`) tylko tam, gdzie jest trasa. Nagrania wybrał autor 22.12.2026: po polsku wersja 1, po angielsku wersja 2.
+15. **Ekran: jedna malowana scena (A) albo kwadraty (B), do wyboru autora.** W kodzie jest A, B istnieje tylko jako makieta.
+    - **Scena.** Brama narysowana w PixelLab w stylu Komory Czasu (`src/client/art/gate/scene.png`, 168 × 112, `lands` w `art/prompts.json`: pierwszy rysunek miał za małe wnęki, więc drugi powstał na jego wzór i na szkicu układu z `art/references/gate/`). `dusk.png` to ten sam obrazek o zmierzchu, ze zgaszonymi pochodniami. Sześć wnęk to dni, a wielki łuk to Nemezis (`SPRITES.gate`: gdzie kto stoi, w pikselach obrazka).
+    - **Stany bez ramek i znaczków.** Boss, który stoi, jest widoczny, przyszły to cień, po pokonanym zostaje pusta wnęka z ptaszkiem albo jego skrzynia (`icons/gate-chest.png`), a dni sprzed startu są puste. Światło pochodni pada tylko na wybraną wnękę i tylko to prowadzi wzrok.
+    - **Pod sceną** nazwa bossa, pasek, jedna linijka („Do północy 5 h 12 min · 3 ataki”) i jeden przycisk: „Walcz” albo „Otwórz skrzynię”. „Walcz” otwiera okienko z nagrodą oraz Ciosem i Podcięciem jak przy Bestii. Zbiórka, Ataki, Zasady i skrzynie z wcześniej to ciche słowa pod kartą.
+    - **Piksele.** Scena ma piksel 2 × 2 na telefonie i 4 × 4 na komputerze. Zakładki przy brzegach ekranu i dymek czatu niczego do stuknięcia nie zakrywają. Bez przewijania od 360 × 800, przy 390 × 740 i na komputerze; przy 320 × 568 strona trochę się przewija.
+16. **Zostaje na później:** nowe źródło w `tools/loot-flow.mjs` w miejsce trasy, własne rysunki bossa tygodnia (sam pomysł: jeden lub kilku stałych Strażników Bramy).
+
 ## Podbój: nadmiarowa kopia terytorium znika z mapy na czas (22.12.2026)
 
 Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem i Obeliskiem Systemu juz od dluzszego czasu - nie wiem czy to nie jakiś exploit”.
@@ -11131,6 +11177,7 @@ Autor: „Automatyczne jedzenie w drużynie i w ogóle trzeba ustawić tak mogł
 4. **Bez zmian (brakujący szczegół):** „Zjedz” na karcie potrawy w Spiżarni dalej zaczyna od 1 porcji, bo to jedzenie ręczne, a autor pisał o automatycznym.
 5. **API.** `PUT /api/party/meal { dish, auto, portions }`: `portions` od 1 do 3, bez niego 3; inna liczba: „Wybierz od 1 do 3 porcji.”. `GET /api/party`: `meal` z `portions` i `mealMost` (najwięcej porcji naraz, `cooking.meal.portions`) dla rubryki.
 6. **Kod i testy.** `portionsWanted` i `mealRefill` (teraz `{ dish, portions }`) w `src/engine/cooking.js`; `partyMealOf`, `memberMeal`, `setPartyMeal` i widok drużyny w `src/server/parties.js`; `mealRubric` w `src/client/screens/party.js`; `mealPicker` w `src/client/screens/combat.js` (w przeglądarce `wzrost.meal-portions`, tylko gdy wybrano mniej niż najwięcej); słowa `party.texts.mealHint` w `data/community.json` i `data/en/community.json`. Testy: `test/party-meal.test.js` (silnik i API: 3 porcje naraz, potem reszta Spiżarni, ×1 i ×2, stary wybór jak ×3, posiłek tej samej potrawy bez dokładania, sprawdzanie liczby), `test/party-meal-page.test.js` (rubryka: ×3 na początku, −/+ zapisuje liczbę z wyborem), `test/meal-picker-page.test.js` („Opcje wyprawy”: start od najwięcej, granice Spiżarni i działającego posiłku, zapamiętana liczba). Rubryka i wybór posiłku z rozwiniętą listą sprawdzone na 320, 360, 375, 390, 414, 430, 768, 1366 i 1920 px, z potrawą o najdłuższej nazwie i 123 456 porcjami: bez przewijania na boki i bez tekstu poza ramką.
+
 ## Kultywacja (1230 A, 24.11.2026)
 
 Autor po pytaniu 1227 („Jest straszny rozstrzał między Poziomami Klasy a Poziomami Postaci”, 24.11.2026) zaproponował „coś w rodzaju Kultywacji, która powoduje że postać medytuje i wtedy zdobywa mocno zwiększony XP postaci”, a na stronie ocen wybrał wariant A (1230 A, w symulacji `tools/level-gap-sim.mjs` wariant `cult4cap`). Potem dodał: „Niech Kultywacja ma swoje poziomy (max 100) i daje +1% do XP postaci podczas wypraw” i „wbicie pierwszego poziomu powinno zająć już z 4 godziny” (24.11.2026). Na stronie ocen autor przyjął makiety ekranu i karty w Walce (1247-1 i 1247-2) i wybrał tempo poziomów Kultywacji 1248 B: „od 4 godzin na pierwszy poziom do 20 godzin na setny” (24.11.2026). Odrzucił A (każdy poziom o 4 godziny dłuższy, jak w profesjach: setny po 20 200 godzinach) i C (każdy poziom po 4 godziny: setny po 400 godzinach). Scenę (v1), jej animację (v1) i muzykę przysłał autor.
@@ -18692,6 +18739,7 @@ Autor: „439 A / 440 OK … 461 OK” z poprawkami grafik, a po poprawkach „4
 1. **Grafiki.** Wszystkie 17 stworów z materiałami, kręgi pięciu miejsc, kraina z tłem A (439 A) i panorama sceny Walki. Poprawki po ocenie autora: Ważka bez zbędnych pikseli w lewym górnym rogu (447), Szczupak z całym ogonem (448), czarniejszy Drewniany bożek (451), Wąż Welesa narysowany od nowa, cały i bardziej majestatyczny (452), nowy Róg biesa (457) i cały Warkocz mamuny (460). Wybory i poprawki zapisuje `picks.json` roboczego skryptu `install.py`.
 2. **Wielki Kleszcz (455).** Kleszcz nazywa się Wielki Kleszcz, w Bestiariuszu i w nazwach przedmiotów („… Wielkiego Kleszcza”). Brakujący szczegół: jego materiał to Pancerz wielkiego kleszcza zamiast Pancerzyka kleszcza, a opis Trzęsawiska mówi o wielkich kleszczach, żeby nazwy do siebie pasowały.
 3. **Dźwięki stworów.** Autor: „Też do wszystkich stworów trzeba wygenerować”. Stwory czterech pierwszych krain miały już odgłosy bólu i śmierci, brakowało ich tylko 17 stworom Czarnego Bagna. Mają je teraz z ElevenLabs (`voices` w `audio/prompts.json`), po dwie wersje grane na zmianę, przerobione `tools/build-drafts.py` jak pozostałe. Autor dostał film z odsłuchem (504) i przyjął wszystko poza dwoma nagraniami: „ważki śmierć do poprawy, bo to jakieś bąbelki wody a nie śmierć ważki” i „bóle Rokity o wiele bardziej groźne horrorowe”. Te dwa są nagrane od nowa (gasnące bzyczenie skrzydeł bez wody; groźny, piekielny ryk) i poszły do odsłuchu; wchodzą do gry od razu, bo zastępują odrzucone, a jeśli nie spodobają się autorowi, następna wersja je wymieni. Stwory kolejnych krain dostaną odgłosy razem z grafikami.
+
 ## Kod PC dla jednej postaci i odpowiedzi 500.7, 500.14, 500.17 (3.11.2026)
 
 Autor: „Przygotuj jednorazowy kod podarunkowy "PC" dla gracza […] 60 Punktów Czasu za zaangażowanie”, „Ogólnie na stałe może byc ten kod, ale dostępny tylko dla danej konkretnej postaci i tylko na moje polecenie przy takich sytuacjach”, „500.7 wyższa rozdzielczość potrzebna”, „500.14 A”, „500.17 B”.
@@ -19010,6 +19058,7 @@ Autor: „przez Przelosowanie zadań chowa sie troche klawisz »Odbierz wszystko
     - Na tym komputerze przeszły wszystkie testy (857). Test dwóch równoczesnych odbiorów raportu przyjmuje teraz także „character_changed”: przegrany wyścig dostaje 409 i nic nie zarabia, tak jak przy dwóch dotychczasowych kodach, a pod obciążeniem test czasem trafiał na ten trzeci.
     - Nowa postać przeszła w przeglądarce wprowadzenie do pierwszej wyprawy na telefonie, komputerze i dużym monitorze (`tools/first-steps.cjs`).
     - Pergamin zadań sprawdzono w przeglądarce na telefonach 360×640, 390×844 i 412×732: „Odbierz wszystkie” cały na widoku, także po przewinięciu listy do końca.
+
 ## Czarne Bagno: poziomy 101–125 (propozycja 439–461, 2.11.2026)
 
 Autor: „Od 20:00 popracujesz nad kolejnymi krainami i regionami wewnętrznymi + ich stworami.” Dokument projektowy zapowiada trzecią część Torfowisk, Czarne Bagno. To propozycja do oceny autora, pozycja po pozycji (439–461), i nie wchodzi do gry bez zatwierdzonych grafik.

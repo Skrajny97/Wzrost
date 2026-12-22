@@ -781,8 +781,9 @@ export const SPRITES = {
     // The Róg zbiórki and the Bestia's "Cios" and "Podcięcie" (1199 A,
     // 1203), drawn in PixelLab, the author's choice. The help of Pomoc przy
     // budowach i pracy (1196 A and B). The Rdzeń's slot in the equipment
-    // (1646, version 2, the author's pick).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot'],
+    // (1646, version 2, the author's pick). The chest in a niche of the
+    // Brama Wypraw (guild-gate.js).
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest'],
   },
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
@@ -851,6 +852,25 @@ export const SPRITES = {
       [81.5, 60],
       [117.5, 60],
     ],
+  },
+  // The Brama Wypraw's week of bosses (guild-gate.js, 22.12.2026): the gate
+  // in the light of its torches (`scene`) and at dusk, the torches out
+  // (`dusk`, made of it), 168×112. Where the bosses stand: each niche's middle, its floor, how
+  // wide and how tall it is inside, and the gateway's, in the scene's
+  // pixels.
+  gate: {
+    width: 168,
+    height: 112,
+    ids: ['scene', 'dusk'],
+    niches: [
+      [18.5, 37, 20, 27],
+      [44, 37, 20, 27],
+      [70.5, 37, 21, 27],
+      [97.5, 37, 21, 27],
+      [124, 37, 20, 27],
+      [148.5, 37, 19, 27],
+    ],
+    gateway: [84, 100, 48, 45],
   },
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
@@ -1509,6 +1529,10 @@ export const placeArt = (placeId) => (available.places.has(placeId) ? `/art/plac
 export const squareArt = (id) => (available.squares.has(id) ? `/art/squares/${id}.png` : null);
 // The Pustelnik's pictures (hermit above), or null while it has none.
 export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.png` : null);
+// The Brama Wypraw's scene, in the light of its torches or at dusk, and the
+// chest that waits in a niche (guild-gate.js).
+export const gateArt = (id) => `/art/gate/${id}.png`;
+export const gateChestSprite = () => iconArt('gate-chest', 32, 'gift');
 // The pictures of the Labirynt Systemu and the Rdzeń (art/labyrinth/, 850–866,
 // accepted in 868 and 869): its rooms (room-<type>), its Artefakty
 // (artifact-<element>), the Odłamki (shards) and the Rdzeń itself (core). A
