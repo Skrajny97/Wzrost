@@ -61,6 +61,7 @@ let teamArena = false;
 let brotherhoods = false;
 let guildGate = false;
 let exploreCompact = false;
+let newsComments = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -100,6 +101,7 @@ export function readFeatures(env) {
   brotherhoods = env.BROTHERHOODS === 'on';
   guildGate = env.GUILD_GATE === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
+  newsComments = env.NEWS_COMMENTS === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -273,6 +275,10 @@ export const guildGateOn = () => guildGate;
 // (the tests, unless one asks for it), the long screens as before; no rule,
 // number or answer of the server hangs on it.
 export const exploreCompactOn = () => exploreCompact;
+// The comments under the bigger changes of "Co nowego?" (news.js, the
+// channel "news:<id>" in chat.js), where NEWS_COMMENTS is "on". Without it
+// the changes are only rated, and the comments already written wait.
+export const newsCommentsOn = () => newsComments;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.

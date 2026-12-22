@@ -115,8 +115,8 @@ const hasLink = (message) => (message.links === true || message.role === 'admin'
 // A message's words with what in them leads somewhere: the addresses where
 // it may hold them (hasLink), and the questions of the FAQ it names, which
 // anyone may send (../links.js, faqMarks).
-const hasWay = (message) => hasLink(message) || namesFaq(message.text ?? '');
-const withWays = (message) => (hasLink(message) ? linkedText(message.text) : [message.text]).flatMap((part) => (typeof part === 'string' ? faqMarks(part) : [part]));
+export const hasWay = (message) => hasLink(message) || namesFaq(message.text ?? '');
+export const withWays = (message) => (hasLink(message) ? linkedText(message.text) : [message.text]).flatMap((part) => (typeof part === 'string' ? faqMarks(part) : [part]));
 
 // The most messages the page keeps; older ones leave from the top.
 const SHOWN = 200;
@@ -158,7 +158,7 @@ const STAFF = {
 
 // A silence "na stałe" (chat.js).
 const FOREVER = 8.64e15;
-const untilText = (until) => (until >= FOREVER ? t('na stałe') : t('do {time}', { time: dateTimeFormat.format(new Date(until)) }));
+export const untilText = (until) => (until >= FOREVER ? t('na stałe') : t('do {time}', { time: dateTimeFormat.format(new Date(until)) }));
 
 // The chat's channels the character has, in the order of their tabs: the
 // player's own on this device (chat-order.js, 1039.3), else the game's, with
@@ -1624,6 +1624,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                     dateTimeFormat.format(new Date(report.createdAt)),
                     t('zgłoszenia: {count}', { count: report.reports }),
                     report.private && t('prywatna'),
+                    // Under a change of "Co nowego?" (screens/news.js).
+                    report.comment && t('komentarz do zmiany'),
                     // Taken down by its writer since it was reported: it
                     // stays down, so there is nothing to keep (deleteChat).
                     report.deleted ? t('usunięta przez nadawcę') : report.hidden && t('ukryta do decyzji'),

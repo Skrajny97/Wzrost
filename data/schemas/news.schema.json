@@ -4,18 +4,39 @@
   "description": "Szkice wpisów „Co nowego?” (odpowiedzi autora 594 A + C i 595 A): po każdej wersji szkic czeka w Panelu autora, a gracze widzą wpis dopiero, gdy autor go opublikuje (src/server/news.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["drafts", "limits"],
+  "required": ["drafts", "limits", "votes", "arts"],
   "properties": {
     "$comment": { "type": "string" },
     "limits": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "body", "shown"],
+      "required": ["title", "body", "shown", "big", "name", "question", "answer"],
       "properties": {
         "title": { "type": "integer", "minimum": 1, "description": "Najdłuższy tytuł wpisu w znakach." },
         "body": { "type": "integer", "minimum": 1, "description": "Najdłuższa treść wpisu w znakach." },
-        "shown": { "type": "integer", "minimum": 1, "description": "Ile ostatnich wpisów pokazuje lista pod ikoną zwoju." }
+        "shown": { "type": "integer", "minimum": 1, "description": "Ile ostatnich wpisów pokazuje zakładka „Wszystkie”." },
+        "big": { "type": "integer", "minimum": 1, "maximum": 60, "description": "Ile ostatnich większych zmian pokazuje ich zakładka." },
+        "name": { "type": "integer", "minimum": 1, "description": "Najdłuższa nazwa większej zmiany w znakach." },
+        "question": { "type": "integer", "minimum": 1, "description": "Najdłuższe pytanie w grze w znakach." },
+        "answer": { "type": "integer", "minimum": 1, "description": "Najdłuższa odpowiedź autora w znakach." }
       }
+    },
+    "votes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groups", "askDays", "everySeconds"],
+      "properties": {
+        "groups": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "Ostatni poziom grup „Nowi” i „Średni” w Panelu Autora; wyżej są „Starzy”." },
+        "askDays": { "type": "integer", "minimum": 1, "description": "Ile dni po zmianie gra jeszcze o nią pyta." },
+        "everySeconds": { "type": "integer", "minimum": 1, "description": "Co ile sekund konto może zmienić głos na jedną zmianę." }
+      }
+    },
+    "arts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^art/[a-z0-9-]+/[a-z0-9-]+$" },
+      "description": "Obrazki do wyboru przy większej zmianie: pliki w src/client/ bez .png."
     },
     "drafts": {
       "type": "array",
@@ -26,7 +47,18 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "Wersja gry, której dotyczy szkic; opublikowany szkic gra pamięta po tym id." },
           "title": { "type": "string", "minLength": 1 },
-          "body": { "type": "string", "minLength": 1, "description": "Treść: wiersze zaczynające się od „- ” są punktami listy." }
+          "body": { "type": "string", "minLength": 1, "description": "Treść: wiersze zaczynające się od „- ” są punktami listy." },
+          "big": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "art"],
+            "description": "Większa zmiana, którą gracze oceniają: Panel Autora podpowiada ją przy szkicu i przy opublikowanym wpisie.",
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "art": { "type": "string", "minLength": 1, "description": "Jeden z arts." },
+              "question": { "type": "string", "minLength": 1, "description": "Gra zadaje je raz, dzień po zmianie. Bez niego nie pyta." }
+            }
+          }
         }
       }
     }

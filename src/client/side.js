@@ -13,6 +13,7 @@ import { $, fill, h } from './dom.js';
 import { faqChatButton } from './faq.js';
 import { t } from './i18n.js';
 import { desktopLayout } from './layout-mode.js';
+import { newsChatButton } from './news.js';
 import { mountChat } from './screens/community.js';
 import { isUnlocked, state, unlockInfo } from './state.js';
 
@@ -58,7 +59,7 @@ export function updateSide() {
     const chat = mountChat(shown.chatBody, { bar: shown.bar, id: 'side-chat', scroller: shown.scroller });
     // "Ustawienia czatu" by the column's title (#355), with every option of
     // the chat (#356).
-    shown.head.append(...[faqChatButton(), chat.settingsButton].filter(Boolean));
+    shown.head.append(...[newsChatButton(), faqChatButton(), chat.settingsButton].filter(Boolean));
     // "Prywatna wiadomość" and "Oznacz" on a character's sheet.
     const stopAsking = onChatNews(() => {
       const person = takeConversation();

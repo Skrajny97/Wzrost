@@ -33,6 +33,7 @@ import { screenshotPicker } from './screenshot.js';
 import { mountAuthor } from './screens/author.js';
 import { mountEncyclopedia } from './screens/encyclopedia.js';
 import { mountFaq } from './screens/faq.js';
+import { mountNews } from './screens/news.js';
 import { mountEvolution } from './screens/evolution.js';
 import { mountEvolutionTree } from './screens/evolution-tree.js';
 import { mountCamp } from './screens/camp.js';
@@ -76,6 +77,7 @@ import { setSnow } from './snowfall.js';
 import { ZOOM_MAX, ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
 import { forgetNews, watchNews } from './news.js';
+import { askAboutChange } from './news-ask.js';
 import { checkAchievements, forgetAchievements } from './achievements.js';
 import { LANGUAGES, LANGUAGE_NAMES, englishOffered, followAccount, language, languageSwitch, pickLanguage, prepareLanguage, t } from './i18n.js';
 import { pushDiagnosis, pushRow, stopPush, syncPush } from './push.js';
@@ -189,6 +191,8 @@ const ROUTES = [
   { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
   // The FAQ (faq.js), or it at one of its questions.
   { pattern: /^#\/faq(?:\/(?<id>\d{1,9}))?$/, nav: 'main', tab: null, lit: 'faq', mount: mountFaq },
+  // "Co nowego?" (screens/news.js): the bigger changes, every entry, or one.
+  { pattern: /^#\/co-nowego(?:\/(?<at>\d{1,9}|wszystkie))?$/, nav: 'main', tab: null, lit: 'news', mount: mountNews },
   // The author's panel, from the settings of the author's account.
   { pattern: /^#\/autor$/, nav: 'main', tab: null, mount: mountAuthor },
 ];
@@ -697,6 +701,9 @@ function route() {
   // at the address the screen has once drawn: one that opens on a tab of
   // its own puts it in the address (the Gildia's Wyprawa, 664).
   narrate(location.hash || hash);
+  // The question about a bigger change, once, over a quiet screen as it is
+  // put up (news-ask.js).
+  askAboutChange(location.hash || hash);
 }
 
 // The main view's address, for "Powrót" and the menu's tab.

@@ -40,6 +40,7 @@ import { chatAccountName } from './names.js';
 import { partyNews } from './parties.js';
 import { tradeNews } from './trades.js';
 import { duelNews } from './card-duel.js';
+import { newsCommentsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -162,10 +163,28 @@ function staffChannelFor(role) {
   if (!role) throw new ApiError(403, 'no_staff', 'Ten kanał jest tylko dla administracji.');
   return STAFF;
 }
+// The comments under a bigger change of "Co nowego?" (news.js; the author,
+// 22.12.2026: „dodać opcje "Zostaw komentarz"”), a channel for each entry,
+// kept as "news:<entry's id>": every player with the Społeczność reads and
+// writes it, with the chat's rules, silences, reports and hidden players.
+// Its tags are only words (findMentions), as it lights nothing. The entry's
+// deletion takes the channel along (news.js, deleteNews).
+const NEWS = 'news';
+export const newsChannel = (id) => `${NEWS}:${id}`;
+const ofNews = (channel) => typeof channel === 'string' && channel.startsWith(`${NEWS}:`);
+// SQL true while the entry (its id bound) takes comments.
+const TAKES_COMMENTS = 'EXISTS (SELECT 1 FROM news WHERE id = ? AND big = 1)';
+async function newsChannelFor(db, asked) {
+  const id = whole(asked.slice(NEWS.length + 1));
+  const there = newsCommentsOn() && id > 0 && (await db.prepare(`SELECT ${TAKES_COMMENTS} AS there`).bind(id).first()).there === 1;
+  if (!there) throw new ApiError(404, 'no_entry', 'Tu nie można już pisać komentarzy.');
+  return newsChannel(id);
+}
 // The channel of the character's own group a request names: its guild's
-// (GUILD_KINDS), its party's or the moderation's (`role`, chatRole), or
-// null for another channel.
+// (GUILD_KINDS), its party's or the moderation's (`role`, chatRole), or the
+// comments' of an entry; null for another channel.
 function groupChannelFor(db, character, asked, writing = false, role = null) {
+  if (ofNews(asked)) return newsChannelFor(db, asked);
   if (GUILD_KINDS.includes(asked)) return guildChannelFor(db, character, asked, writing);
   if (asked === PARTY) return partyChannelFor(db, character);
   if (asked === STAFF) return staffChannelFor(role);
@@ -556,7 +575,8 @@ export async function readChat(context) {
          WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))
          ORDER BY m.id DESC LIMIT ?`,
       )
-      .bind(...binds, after, userId, content().chat.rules.page),
+      // The comments of an entry all at once: nothing asks for them again.
+      .bind(...binds, after, userId, group && ofNews(group) ? content().chat.rules.keep : content().chat.rules.page),
     db.prepare(`SELECT m.id FROM chat_messages m WHERE ${where} AND m.id >= ? AND m.id <= ? AND m.hidden_at IS NOT NULL`).bind(...binds, from || after, after),
     blockedList(db, userId),
     db.prepare(role ? 'SELECT COUNT(DISTINCT message_id) AS count FROM chat_reports WHERE closed_at IS NULL' : 'SELECT NULL AS count'),
@@ -797,13 +817,15 @@ export async function sendChat(context) {
   const { everySeconds, keep, privateKeep } = content().chat.rules;
   const where = other ? `m.channel = '${PRIVATE}' AND ${PAIR}` : 'm.channel = ?';
   const binds = other ? pairOf(character.id, other.id) : [group ?? channel.id];
+  // The entry a comment is written under: still there at the write, too.
+  const entry = group && ofNews(group) ? whole(group.slice(NEWS.length + 1)) : 0;
   const [sent] = await db.batch([
     db
       .prepare(
         `INSERT INTO chat_messages (channel, user_id, character_id, recipient_id, name, level, class_id, text, items, stacks, created_at)
-         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM chat_messages WHERE user_id = ? AND created_at > ? AND system = 0)`,
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM chat_messages WHERE user_id = ? AND created_at > ? AND system = 0)${entry ? ` AND ${TAKES_COMMENTS}` : ''}`,
       )
-      .bind(other ? PRIVATE : (group ?? channel.id), userId, character.id, other?.id ?? null, character.name, character.level, character.class_id, text, items, stacks, now, userId, now - everySeconds * 1000),
+      .bind(other ? PRIVATE : (group ?? channel.id), userId, character.id, other?.id ?? null, character.name, character.level, character.class_id, text, items, stacks, now, userId, now - everySeconds * 1000, ...(entry ? [entry] : [])),
     db
       .prepare(
         `DELETE FROM chat_messages WHERE id IN (SELECT m.id FROM chat_messages m WHERE ${where}
@@ -812,6 +834,7 @@ export async function sendChat(context) {
       )
       .bind(...binds, ...binds, other ? privateKeep : keep),
   ]);
+  if (sent.meta.changes !== 1 && entry) await newsChannelFor(db, group);
   if (sent.meta.changes !== 1) throw new ApiError(429, 'too_fast', `Za szybko. Kolejną wiadomość wyślesz po ${everySeconds} sekundach.`);
   const id = sent.meta.last_row_id;
   // The message is written: tags that fail to keep do not undo it.
@@ -863,6 +886,8 @@ async function readable(db, character, userId, row, role = null) {
     if (row.channel !== (await partyChannelOf(db, character.id))) return false;
   } else if (row.channel === STAFF) {
     if (!role) return false;
+  } else if (ofNews(row.channel)) {
+    if (!newsCommentsOn()) return false;
   } else if (!chatChannels().some((channel) => channel.id === row.channel)) return false;
   return !(await db.prepare('SELECT 1 FROM chat_blocks WHERE user_id = ? AND blocked_id = ?').bind(userId, row.user_id).first());
 }
@@ -1122,6 +1147,7 @@ export async function chatReports(context) {
       text: row.text,
       private: row.channel === PRIVATE,
       guild: ofGuild(row.channel),
+      comment: ofNews(row.channel),
       createdAt: row.created_at,
       hidden: row.hidden_at !== null,
       deleted: row.deleted_at !== null,

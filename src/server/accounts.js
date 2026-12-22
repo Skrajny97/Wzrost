@@ -281,6 +281,7 @@ async function removeAccount(db, session, now) {
       .bind(id, id, id),
     db.prepare(`DELETE FROM chat_messages WHERE user_id = ? OR recipient_id IN (${characters})`).bind(id, id),
     db.prepare('DELETE FROM chat_blocks WHERE user_id = ? OR blocked_id = ?').bind(id, id),
+    db.prepare('DELETE FROM news_votes WHERE user_id = ?').bind(id),
     db.prepare(`DELETE FROM chat_closed WHERE character_id IN (${characters}) OR other_id IN (${characters})`).bind(id, id),
     db.prepare('DELETE FROM trade_blocks WHERE user_id = ? OR blocked_id = ?').bind(id, id),
     db.prepare(`DELETE FROM trades WHERE from_id IN (${characters}) OR to_id IN (${characters})`).bind(id, id),

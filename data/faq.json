@@ -111,6 +111,11 @@
       "id": "tutorials",
       "label": "Przejdź do Samouczków",
       "hash": "#/samouczki"
+    },
+    {
+      "id": "news",
+      "label": "Przejdź do „Co nowego?”",
+      "hash": "#/co-nowego"
     }
   ],
   "entries": [
@@ -222,6 +227,13 @@
       "screen": "shop",
       "question": "Skąd się biorą Punkty Systemu i na co je wydać?",
       "answer": "Dostajesz je za skrzynie zadań od narratora: 5 za dzienną, 30 za tygodniową i 100 za miesięczną. Dają je też osiągnięcia, nagrody Areny i siódmy dzień gry z rzędu. W aplikacji ze Sklepu Play możesz je również kupić.\nWydasz je w Sklepie Systemu: na ozdoby, które zmieniają tylko wygląd, i na dodatkowe miejsce w plecaku, w Skrzyni Konta i w kolejce budowy."
+    },
+    {
+      "id": "rate-changes",
+      "topic": "other",
+      "screen": "news",
+      "question": "Gdzie napisać, co myślę o zmianach w grze?",
+      "answer": "W „Co nowego?”: stuknij zwój w górnym pasku albo ikonę zwoju przy tytule Czatu. Większe zmiany ocenisz tam łapką w górę albo w dół, a gdy otworzysz zmianę, zostawisz też komentarz. Potrzebujesz 5. poziomu postaci.\nWynik zobaczysz po oddaniu głosu, a głos możesz zmienić. Gdy coś nie działa, użyj „Zgłoś błąd” w Ustawieniach."
     }
   ]
 }

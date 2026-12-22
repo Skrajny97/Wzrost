@@ -22,7 +22,7 @@ import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js
 import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
-import { newsWaiting, openNews } from './news.js';
+import { NEWS_HASH, newsWaiting } from './news.js';
 import { faqTile } from './faq.js';
 import { desktopLayout } from './layout-mode.js';
 import { t } from './i18n.js';
@@ -197,7 +197,7 @@ export function buildTopbar(onSettings) {
   const settings = h('button', { type: 'button', class: 'icon-button settings-button', 'aria-label': t('Ustawienia'), onClick: onSettings }, icon('gear'));
   // "Co nowego?" beside them (594 C): the latest entries, with a yellow dot
   // while an entry the account has not seen waits (news.js).
-  const news = h('button', { type: 'button', class: 'icon-button news-button', 'aria-label': t('Co nowego?'), onClick: () => openNews().catch((error) => toast(error.message)) }, icon('scroll'));
+  const news = h('a', { class: 'icon-button news-button', href: NEWS_HASH, 'aria-label': t('Co nowego?') }, icon('scroll'));
 
   const element = $('#topbar');
   fill(element,
@@ -758,6 +758,9 @@ export function updateNav({ kind, active, part = null, onBack }) {
   const faq = topbar?.activityRow.querySelector('.faq-button');
   if (active === 'faq') faq?.setAttribute('aria-current', 'page');
   else faq?.removeAttribute('aria-current');
+  const news = $('.news-button');
+  if (active === 'news') news?.setAttribute('aria-current', 'page');
+  else news?.removeAttribute('aria-current');
   if (active === 'encyklopedia') encyclopedia?.setAttribute('aria-current', 'page');
   else encyclopedia?.removeAttribute('aria-current');
   const shop = $('.system-shop');

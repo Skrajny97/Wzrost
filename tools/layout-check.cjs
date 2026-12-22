@@ -193,6 +193,11 @@ const SCREENS = [
   '#/encyklopedia',
   '#/encyklopedia/cards',
   '#/faq',
+  // "Co nowego?" (3169): the bigger changes, every entry with a long
+  // address, and one change with its votes, answer and comments.
+  '#/co-nowego',
+  '#/co-nowego/wszystkie',
+  '#/co-nowego/900000',
   '#/dziennik',
 ];
 // The screens already in English (data/en/scope.json, stages 2 to 4 of
@@ -291,6 +296,11 @@ const TRANSLATED = new Set([
   '#/encyklopedia',
   '#/encyklopedia/cards',
   '#/faq',
+  // "Co nowego?" (3169): the bigger changes, every entry with a long
+  // address, and one change with its votes, answer and comments.
+  '#/co-nowego',
+  '#/co-nowego/wszystkie',
+  '#/co-nowego/900000',
   '#/dziennik',
 ]);
 // Tabs opened on a screen after its first look, by the start of their
@@ -504,15 +514,14 @@ const SHEETS = {
   ],
   // A card of the starter deck in the Encyklopedia's "Karty": its sheet.
   '#/encyklopedia/cards': [{ name: 'karta', tap: '[data-guide="encyclopedia-card"]', ready: '.encyclopedia-card-sheet', words: true }],
-  // "Parametry dodatkowe" (with the side stats, 1218), then, that sheet
-  // closed first (`anew`), "Co nowego?" under the scroll in the top bar,
-  // with its long address.
+  // "Parametry dodatkowe" (with the side stats, 1218).
   '#/postac/statystyki': [
     { name: 'Parametry dodatkowe', tap: '.combat-extra', ready: `h2.sheet-title:text-is("${said('Parametry dodatkowe')}")`, words: true },
     // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026).
     { name: 'Rozdaj ręcznie', anew: true, tap: `button:text-is("${said('Rozdaj ręcznie')}")`, ready: '.manual-list > .manual-stat:first-child .manual-input', words: true },
-    { name: 'Co nowego?', anew: true, tap: '.topbar .news-button', ready: '.news-entries > .news-entry:first-child .news-text .news-link' },
   ],
+  // The entry with the long address, unfolded.
+  '#/co-nowego/wszystkie': [{ name: 'długi adres', tap: '.news-small > summary', ready: '.news-small[open] .news-link' }],
   // The card of the bag's first item, the newest, of the longest name, with
   // "Wystaw na Targowisku" by "Sprzedaj" (27.11.2026), and the Targowisko's
   // price sheet it opens; the Ustawienia after them, that sheet closed; the
@@ -727,6 +736,12 @@ async function main() {
   // Made anew on each run, so that it has the highest number (the game
   // shows the entries newest number first).
   sql(`DELETE FROM news WHERE title = 'Sprawdzenie układu'`);
+  // A bigger change (3169) with the longest name, an answer, a vote and a
+  // comment without a space, under a number of its own.
+  sql(`INSERT OR REPLACE INTO news (id, title, body, published_at, big, name, art, question, answer, answered_at) VALUES (900000, 'Wersja 99.99.999', '- ${'Długi opis większej zmiany w grze. '.repeat(12)}', ${Date.now()}, 1, 'Najdłuższa nazwa większej zmiany w grze!', 'art/squares/combat-explore', 'Pytanie?', 'Dzięki! ${longLink}', ${Date.now()})`);
+  sql(`INSERT OR REPLACE INTO news_votes (news_id, user_id, vote, level, voted_at) SELECT 900000, id, 1, 300, 1 FROM users WHERE login = '${login}'`);
+  sql(`DELETE FROM chat_messages WHERE channel = 'news:900000'`);
+  sql(`INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'news:900000', user_id, id, name, 300, class_id, '${'BardzoDługiKomentarzBezSpacji'.repeat(5)}', ${Date.now()} FROM characters WHERE name = '${name}'`);
   sql(`INSERT INTO news (title, body, published_at) VALUES ('Sprawdzenie układu', 'Dołącz przez link: ${longLink}\n- Albo tu: [Zostań testerem](${longLink})', ${Date.now()})`);
   // The Portale high up, and one entry for the Dziennik's row.
   sql(`UPDATE characters SET portals = '${JSON.stringify({ best: { gold: 100, wood: 99, materials: 95, parts: 12 } })}' WHERE name = '${name}'`);

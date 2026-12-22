@@ -129,6 +129,9 @@
     // 1.01.2027. Stays on after them: the outfit, the frame and the aura
     // bought there are known only with it.
     "NEWYEAR": "on",
+    // "on": comments under the bigger changes of "Co nowego?" (src/server/
+    // news.js; 3169–3172). Without it the changes are only rated.
+    "NEWS_COMMENTS": "on",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.
@@ -291,6 +294,7 @@
         "GUILD_GATE": "on",
         // The condensed screens of the Eksploracja, as in the game.
         "EXPLORE_COMPACT": "on",
+        "NEWS_COMMENTS": "on",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",
         // The effects of the Oblężenia and the Podbój, as in the game
