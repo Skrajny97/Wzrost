@@ -3689,6 +3689,13 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Statystyki od podstaw: decyzje autora (22.12.2026, jeszcze nie w grze)
+
+1. **Każda bazowa statystyka ma coś dawać.** „Mądrość + Intelekt, ogólnie jego bazowe statystyki powinny się liczyć” (o Kleryku) i „klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”. Pojedynki na 300. poziomie, ta sama postać z dużym dodatkiem do jednej statystyki przeciw kopii bez niego: Mądrość daje Magowi 49% i Klerykowi 53% wygranych, Percepcja Łucznikowi 52% i Cieniowi 49%, Wytrzymałość i Wola Wojownikowi 51 i 52%, Wytrzymałość Klerykowi 52%. 50% oznacza, że nie dają nic.
+2. **Statystyki spoza klasy to lekki bonus.** „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować”. Dziś Zręczność daje Klerykowi 100%, a Wojownikowi 74% w takim pojedynku.
+3. **Punkty rozdaje gracz.** „Może w ogóle też niech gra nie daje bazowych statystyk żadnych i niech gracz po prostu dostaje więcej za poziom postaci do własnego rozdysponowania też?” oraz „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Każda klasa dostaje tyle samo punktów za poziom, wszystkie rozdaje gracz, a gra tylko podpowiada rozkład („Rozdaj według klasy”).
+4. **Kolejność:** najpierw jedna strona dla autora (co robi każda statystyka i kto rozdaje punkty), potem liczby, na końcu balans form (3203–3207) na nowych statystykach. Postacie, które już są, nie mogą na zmianie stracić punktów.
+
 ## Zaklinaczka: „Warto zakląć” według tego, co statystyka naprawdę daje (zgłoszenie gracza, 22.12.2026)
 
 1. **Zgłoszenie:** Zręczność dawała Klerykowi 3000 Mocy, a Zaklinaczka radziła ją wymienić. Podpowiedź (319 A) patrzyła tylko na to, w co klasa wkłada punkty, a żaden Kleryk nie wkłada ich w Zręczność.
