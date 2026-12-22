@@ -1,0 +1,23 @@
+{
+  "id": "gods-warrior-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman warrior in the magnificent divine armour of the heavenly smith god of the old Slavs, tall adult heroine with realistic proportions and a small head, a beautiful woman's face with soft feminine features and big clear eyes, a womanly figure with a narrow waist, strong and proud, fiery red hair in one long thick braid falling over the shoulder, standing in the middle of the image, small full body figure from the top of the head to the feet, the whole figure and everything she holds well inside the image, about eight empty pixels on every side, massive shining golden bronze plate armour shaped for a woman, richly engraved with geometric ornaments, bright molten orange light glowing from every seam, two layered shoulder plates of blackened iron shaped like anvils with red hot edges, a broad bronze crown band with three big pieces of amber on the forehead, bronze gauntlets with glowing knuckles, a wide heavy cloak of dark charcoal leather whose torn hem burns into glowing embers and flying golden sparks, a short dark leather smith's apron, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, bronze greaves with glowing lines, one hand holding a colossal smith's hammer with a carved oak shaft resting on her shoulder, its massive iron head glowing white and orange hot, golden sparks in the open palm of the other hand, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/gods-warrior-male.png",
+      "usage": "the pattern of the outfit: the same idea, clothes, weapon, ornaments, colours, size and pixel art style as this character, but worn by a woman, not his face, hair or broad build"
+    },
+    {
+      "path": "src/client/art/portraits/warrior-female.png",
+      "usage": "her own face, skin and red hair as this character, not her poor clothes"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08038854983117845
+  },
+  "images": 4
+}
