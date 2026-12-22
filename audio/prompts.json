@@ -996,9 +996,8 @@
         "seconds": 1.5
       },
       "skill-black-venom": {
-        "text": "thick black venom coating a steel blade: loud wet bubbling and a sharp acidic sizzle on metal with a short metallic ring, close up, clean, no bass, no music",
-        "seconds": 1.4,
-        "influence": 0.7
+        "text": "thick black venom dripping from a blade, slow heavy viscous drops sizzling and bubbling with acid, close up, dark, no music",
+        "seconds": 1.5
       },
       "skill-toxic-slime": {
         "text": "a big blob of toxic green slime squelching and bubbling as it rises up from the ground, wet gloopy sounds with a soft acidic fizz, close up, no music",
@@ -1449,9 +1448,8 @@
         "influence": 0.7
       },
       "skill-wings-of-light": {
-        "text": "wings of pure light spreading: a loud quick rush of big feathered wings and a bright shimmering heavenly chord, clear and clean, no bass, no rumble, no hiss, no music",
-        "seconds": 1.7,
-        "influence": 0.7
+        "text": "wings of pure light spreading: a great soft rush of feathered wings, a bright shimmering hum and a crackle of holy fire, fantasy, no music",
+        "seconds": 1.7
       },
       "skill-day-of-wrath": {
         "text": "the day of judgement: a huge deep heavenly bell toll, a colossal holy fire explosion with a massive cinematic boom and a long powerful rumble, epic, apocalyptic, clean, no hiss, no music",
