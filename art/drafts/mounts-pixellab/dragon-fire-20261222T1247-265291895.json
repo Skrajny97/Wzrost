@@ -1,0 +1,15 @@
+{
+  "id": "dragon-fire",
+  "payload": {
+    "first_frame": "art/references/mounts/dragon-fire.png",
+    "action": "the dragon keeps its head still and breathes one short burst of bright yellow and orange fire out of its open mouth to the right, the flame shoots out flat, curls at its end and quickly dies away into a small puff of grey smoke",
+    "frame_count": 12,
+    "seed": 265291895,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.018973417162895204
+  },
+  "frames": 13
+}
