@@ -1,0 +1,14 @@
+{
+  "id": "roof-merchants",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, the top part of a small slavic log house seen straight from the front, side view with no perspective: only the gable roof with its attic and a short strip of the log wall under it, the roof reaching both side edges, a little round attic window with warm light, crisp dark outlines, muted natural colours, transparent background, no ground, no people, no text: a roof of dark boards with a red and white striped awning along the eaves and a small hanging lantern",
+  "style": "src/client/art/brotherhoods/hunters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08107720494270325
+  },
+  "images": 4
+}

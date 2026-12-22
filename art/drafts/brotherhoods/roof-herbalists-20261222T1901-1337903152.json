@@ -1,0 +1,14 @@
+{
+  "id": "roof-herbalists",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, the top part of a small slavic log house seen straight from the front, side view with no perspective: only the gable roof with its attic and a short strip of the log wall under it, the roof reaching both side edges, a little round attic window with warm light, crisp dark outlines, muted natural colours, transparent background, no ground, no people, no text: a steep roof overgrown with green moss and small white flowers, bunches of herbs under the eaves",
+  "style": "src/client/art/brotherhoods/hunters-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08059217593404983
+  },
+  "images": 4
+}
