@@ -197,6 +197,13 @@ class Body:
         px, py = x + dx - PIVOT[0], y + dy - PIVOT[1]
         return PIVOT[0] + px * math.cos(a) - py * math.sin(a) - x, PIVOT[1] + px * math.sin(a) + py * math.cos(a) - y + pose['bob']
 
+    def moved(self, pose, point):
+        """By how many whole pixels this point of the trunk, the neck or the
+        head goes."""
+        x, y = round(point[0]) + self.margin[0], round(point[1]) + self.margin[1]
+        dx, dy = self.field('main', pose)
+        return round(float(dx[y, x])), round(float(dy[y, x]))
+
     def draw(self, pose):
         """The body in this pose, on the drawing's canvas with its margins."""
         h, w = self.x.shape

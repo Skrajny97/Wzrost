@@ -2,31 +2,34 @@
 (tools/mount-trots.py, "flight" of a mount's "trot" in art/mounts.json): the
 dragon.
 
-Its body is the accepted drawing without its wings, the same pixels in every
-frame, moved as a whole: so its dense scales never shimmer. Only the wings are
-drawn anew for each pose of the beat (tools/mount-flight.py, PixelLab), each
-alone on its own layer: the far one behind the body, the near one in front of
-it, both under the rider.
+Its body is the accepted drawing without its wings, alive: the neck, the head,
+the tail, the legs and the belly bend with the flight (tools/flight-rig.py).
+Its wings are drawn anew for each pose of an even stroke
+(tools/mount-flight.py, PixelLab), each alone on its own layer: the far one
+behind the body, the near one in front of it, both under the rider.
 
-  "body": the drawing without its wings,
-  "near", "far": the drafts of each wing ({"draft", "colours"}: its name
-      without the frame's number, and the picture whose colours it keeps to;
-      "but": {"7": name}, a pose better drawn in another of them),
-  "poses": the pose of the beat in each frame of the loop (from 1),
-  "high": how high the saddle is over the scene's bottom in each frame: the
-      body rises with the downstroke and sinks softly in the glide,
-  "seat": the saddle in the drawing, "left", "width": the columns kept,
-  "head": [column, row]: from this column on, all above the row (the head
-      with its horns) follows the body a frame later, by a pixel,
-  "tail": [column, end]: from "column" to its "end" the tail follows two
-      frames later, more and more, by up to three pixels,
-  "legs": [[from, to, row], ...]: below the row, between the columns, the legs
-      trail a frame behind, by a pixel,
-  "flex": the pixels the wings' tips give in each frame ("ends": from where
-      to where on each wing, [near, far]), so they live in the glide too,
+  "body": the drawing without its wings; "mouth": the same with its jaws
+      half open and open,
+  "loop", "stroke", "down": the frames of the loop and of one stroke, and how
+      much of a stroke is its way down,
+  "near", "far": each wing's {"colours": the picture whose colours it keeps
+      to, "sets": [[first pose, last pose, draft, the pose its first frame
+      is], ...]}; the far one goes "behind" the near one by so many frames,
+  "seat": the saddle in the drawing, "row": the saddle's row in the sheet
+      as the dragon neither rises nor sinks,
+  "cell": [left, width]: the columns of the drawing in the sheet; "box": those
+      the mount takes among others (its wings and tail reach over them),
+  "breath": the burst of fire: {"draft", "at": where that picture lies on the
+      drawing, "past": the column it starts at, "from": the loop's frame it
+      starts in, "order": its frames, "loose": the place in the order from
+      which the smoke stays behind, "drift": how it moves then},
   "shadow": [width, height]: on the path, wider the lower it flies: a strip of
       its own, so the light of an aura about the mount leaves it dark.
 """
+import importlib.util
+import math
+import os
+
 from PIL import Image
 
 RIDE_BOTTOM = 18    # styles.css --ride-bottom
@@ -98,57 +101,6 @@ def clean(wing, colours):
     return out
 
 
-def shift(im, box, by, towards):
-    """The part of `im` in box [left, top, right, bottom) moved `by` pixels
-    down (up when less than 0), the row next to its fixed side ("top" or
-    "bottom") drawn twice or left out, so nothing opens between them."""
-    if not by:
-        return
-    left, top, right, bottom = box
-    px, src = im.load(), im.copy().load()
-    for x in range(max(0, left), min(im.width, right)):
-        for y in range(top, bottom):
-            if towards == 'bottom':       # fixed below, moves above
-                at = y - by if y - by < bottom else bottom - 1
-            else:                         # fixed above, moves below
-                at = y - by if y - by >= top else top
-            px[x, y] = src[x, at] if 0 <= at < im.height else CLEAR
-
-
-def limited(value, most):
-    return max(-most, min(most, value))
-
-
-def give(im, start, end, by, power=1.5):
-    """The columns from `start` to `end` moved down more and more, by up to
-    `by` pixels at the end."""
-    if not by:
-        return im
-    out = im.copy()
-    src, px = im.load(), out.load()
-    for x in range(end, start):
-        step = round(by * ((start - x) / (start - end)) ** power)
-        if step:
-            for y in range(im.height):
-                px[x, y] = src[x, y - step] if 0 <= y - step < im.height else CLEAR
-    return out
-
-
-def body(drawing, rule, down, at):
-    """The body in frame `at`, its head, tail and legs a little behind it."""
-    out = drawing.copy()
-    behind = lambda frames: down[at - frames] - down[at]
-    W, H = out.size
-    if rule.get('head'):
-        column, row = rule['head']
-        shift(out, (column, 0, W, row), limited(behind(1), 1), 'bottom')
-    if rule.get('tail'):
-        out = give(out, *rule['tail'], limited(behind(2), 3))
-    for left, right, row in rule.get('legs', []):
-        shift(out, (left, row, right, H), limited(behind(1), 1), 'top')
-    return out
-
-
 def shadow(width, height, high, least, most):
     """The mount's shadow on the path, narrower the higher it flies."""
     frame = Image.new('RGBA', (width, height), CLEAR)
@@ -180,28 +132,91 @@ def save_indexed(sheet, path):
 
 
 def frames(rule, load, draft):
-    """The loop's frames, the saddle in each and its shadow in each. `load`
-    opens a picture of the repository, `draft` a draft's frame."""
-    drawing = load(rule['body'])
-    wing = lambda one: {n: clean(draft(one.get('but', {}).get(str(n), one['draft']), n), load(one['colours'])) for n in set(rule['poses'])}
+    """The loop: its frames, the saddle in each, its shadow in each and its
+    breath. `load` opens a picture of the repository, `draft` a draft's
+    frame."""
+    spec = importlib.util.spec_from_file_location('flight_rig', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flight-rig.py'))
+    rig = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rig)
+    margin = (24, 28, 20)
+    bodies = [rig.Body(load(path), margin) for path in (rule['body'], *rule['mouth'])]
+
+    def wing(one):
+        colours = load(one['colours'])
+        return {n: clean(draft(name, n - first + 1), colours) for start, end, name, first in one['sets'] for n in range(start, end + 1)}
+
     near, far = wing(rule['near']), wing(rule['far'])
-    seat_x, seat_y = rule['seat']
-    high, W = rule['high'], drawing.width
-    # The rows of the frame go from the scene's top to the ride's bottom.
+    loop, stroke, breath = rule['loop'], rule['stroke'], rule['breath']
+    pose_of = lambda frame: frame % stroke + 1
     height = SCENE - 1 - RIDE_BOTTOM
-    down = [SCENE - 1 - value - seat_y for value in high]
-    out, seats, shadows = [], [], []
-    for at, pose in enumerate(rule['poses']):
-        whole = Image.new('RGBA', drawing.size, CLEAR)
-        flex = rule['flex'][at] if rule.get('flex') else 0
-        whole.alpha_composite(give(far[pose], *rule['ends'][1], flex, 1) if flex else far[pose])
-        whole.alpha_composite(body(drawing, rule, down, at))
-        whole.alpha_composite(give(near[pose], *rule['ends'][0], flex, 1) if flex else near[pose])
-        frame = Image.new('RGBA', (W, height), CLEAR)
-        by = down[at]
-        frame.alpha_composite(whole.crop((0, max(0, -by), W, min(drawing.height, height - by))), (0, max(0, by)))
-        frame = frame.crop((rule['left'], 0, rule['left'] + rule['width'], height))
-        shadows.append(shadow(*rule['shadow'], high[at], min(high), max(high)))
+    left, width = rule['cell']
+    seat = rule['seat']
+    drop = rule['row'] - seat[1]
+    fire = fires(breath, load, draft)
+    # The jaws: half open for a frame on either side of the burst.
+    burst = range(breath['from'] - 1, breath['from'] + breath['loose'])
+    out, seats, highs, puffs, held = [], [], [], [], None
+    for at in range(loop):
+        pose = rig.flight(at, stroke, rule['down'], loop)
+        jaws = 0 if at not in burst else 1 if at in (burst[0], burst[-1]) else 2
+        layers, moved = bodies[jaws].draw(pose), lambda point: bodies[0].moved(pose, point)
+        body = rig.unpacked(rig.stacked(layers))
+        whole = Image.new('RGBA', body.size, CLEAR)
+        put = lambda picture, dx, dy: whole.alpha_composite(picture, (margin[0] + dx, margin[1] + dy))
+        put(far[pose_of(at - rule['far']['behind'])], *moved(rule['far']['root']))
+        whole.alpha_composite(body)
+        put(near[pose_of(at)], *moved(rule['near']['root']))
+        corner = (margin[0] + left, margin[1] - drop)
+        frame = whole.crop((*corner, corner[0] + width, corner[1] + height))
         out.append(frame)
-        seats.append((seat_x - rule['left'], seat_y + by))
-    return out, seats, shadows
+        dx, dy = moved(seat)
+        seats.append((seat[0] - left + dx, rule['row'] + dy))
+        highs.append(SCENE - 1 - (rule['row'] + pose['bob']))
+        # The fire leaves the mouth, wherever that is, and its smoke stays
+        # where it was while the dragon flies on; both behind the head.
+        number = at - breath['from']
+        if 0 <= number < len(fire):
+            if number < breath['loose']:
+                held = bodies[0].moved(pose, breath['mouth'])
+            late = max(0, number - breath['loose'] + 1)
+            puff = Image.new('RGBA', (width + breath['room'], height), CLEAR)
+            x = breath['at'][0] + held[0] + round(late * breath['drift'][0]) - left
+            y = breath['at'][1] + held[1] + round(late * breath['drift'][1]) + drop
+            puff.paste(fire[number], (x, y))
+            own, over = puff.load(), frame.load()
+            for py in range(height):
+                for px in range(width):
+                    if over[px, py][3]:
+                        own[px, py] = CLEAR
+            puffs.append(puff)
+    boxes = [puff.getbbox() for puff in puffs if puff.getbbox()]
+    box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    shadows = [shadow(*rule['shadow'], high, min(highs), max(highs)) for high in highs]
+    return out, seats, shadows, {'from': breath['from'], 'x': box[0], 'y': box[1], 'frames': [puff.crop(box) for puff in puffs]}
+
+
+def fires(breath, load, draft):
+    """The burst alone, cut from the frames of a head breathing it: all that is
+    not the head, past the column the mouth ends at, in the colours of fire
+    and smoke."""
+    out, rest = {}, load(breath['head']).load()
+    for number in sorted(set(breath['order'])):
+        im = draft(breath['draft'], number).copy()
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b, a = px[x, y]
+                smoke = max(r, g, b) - min(r, g, b) < 40 and light((r, g, b)) > 40
+                flame = r > 170 and (b < 75 or light((r, g, b)) > 190)
+                near_head = any(0 <= x + dx < im.width and 0 <= y + dy < im.height and rest[x + dx, y + dy][3] for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                # Beside the head only what is bright enough to be no scale of it.
+                if a < 128 or x < breath['past'] or not (smoke or flame) or (near_head and not (r > 235 and g > 200)):
+                    px[x, y] = CLEAR
+                else:
+                    px[x, y] = (r, g, b, 255)
+        for part in parts(im)[1:]:
+            if len(part) < 14 and min(x for x, _ in part) < breath['past'] + 18:
+                for p in part:
+                    px[p] = CLEAR
+        out[number] = im
+    return [out[number] for number in breath['order']]
