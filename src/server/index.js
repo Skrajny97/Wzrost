@@ -6,6 +6,7 @@ import { authorPanel, authorSearch, authorSkillDemo, authorSkills, bugReportImag
 import { authorNews, deleteNews, dismissDraft, editNews, listNews, publishNews, seeNews } from './news.js';
 import { addFaq, authorFaq, deleteFaq, editFaq, hideFaq, listFaq, moveFaq } from './faq.js';
 import { BUG_IMAGE, reportBug } from './bugs.js';
+import { apnsProbe } from './apns-probe.js';
 import { getOnline, getOnlinePlayers } from './online.js';
 import { buyAvatar, cancelAvatar, claimAvatar } from './avatar.js';
 import { openBestiaryChest } from './bestiary.js';
@@ -169,6 +170,8 @@ import { exchangeParts, startCrafting } from './workshop.js';
 
 const routes = [
   ['GET', '/api/health', health],
+  // The test version's question to Apple's push service (apns-probe.js).
+  ['GET', '/api/apns-probe', apnsProbe],
   ['POST', '/api/auth/register', register],
   ['POST', '/api/auth/login', login],
   ['POST', '/api/auth/logout', logout],
