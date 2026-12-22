@@ -17,7 +17,8 @@ const WISP_SPOTS = {
   'high-priest-female': [0, 15], 'hunter-female': [0, 16], 'hunter-male': [2, 14], 'ice-lord-female': [-1, 13], 'ice-lord-male': [-1, 9],
   'inquisitor-female': [-2, 11], 'marksman-female': [-3, 40], 'marksman-male': [-3, -4], 'master-hunter-male': [0, 9],
   'miracle-worker-female': [-1, 15], 'miracle-worker-male': [-3, 14], 'necromancer-female': [-3, 18], 'night-dancer-female': [1, 17],
-  'phantom-male': [2, 8], 'sniper-male': [-3, 52],
+  'phantom-male': [2, 8], 'skin-gods-archer-female': [-3, -3], 'skin-gods-archer-male': [-3, -3], 'skin-gods-cleric-female': [66, -3],
+  'skin-gods-cleric-male': [66, -2], 'sniper-male': [-3, 52],
 };
 
 // The raven's own place on every portrait (SPRITES.portraits.petSpots): the
@@ -73,6 +74,9 @@ const RAVEN_SPOTS = {
   'skin-winter-cleric-female': [16, 21], 'skin-winter-cleric-male': [17, 20], 'skin-winter-mage-female': [18, 17],
   'skin-winter-mage-male': [18, 19], 'skin-winter-shadow-female': [15, 7], 'skin-winter-shadow-male': [18, 3],
   'skin-newyear-female': [16, 24], 'skin-newyear-male': [16, 17],
+  'skin-gods-warrior-female': [18, 11], 'skin-gods-warrior-male': [60, 5], 'skin-gods-archer-female': [16, 14], 'skin-gods-archer-male': [16, 15],
+  'skin-gods-mage-female': [57, 11], 'skin-gods-mage-male': [50, 14], 'skin-gods-cleric-female': [14, 21],
+  'skin-gods-cleric-male': [15, 20], 'skin-gods-shadow-female': [54, 9], 'skin-gods-shadow-male': [13, 14],
   'skin-winter-warrior-female': [20, 5], 'skin-winter-warrior-male': [19, 5], 'sniper-female': [12, 11],
   'sniper-male': [13, 8], 'soul-lord-female': [14, 7], 'soul-lord-male': [14, 8], 'soul-reaper-female': [15, 14],
   'soul-reaper-male': [16, 9], 'star-lord-female': [18, 9], 'star-lord-male': [15, 8], 'storm-archer-female': [11, 12],
@@ -259,6 +263,10 @@ export const SPRITES = {
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
       // The outfit of New Year's Eve, one for every class (newyear.js).
       'skin-newyear-female', 'skin-newyear-male',
+      // The old gods of the Slavs, an outfit for each class.
+      'skin-gods-warrior-female', 'skin-gods-warrior-male', 'skin-gods-archer-female', 'skin-gods-archer-male',
+      'skin-gods-mage-female', 'skin-gods-mage-male', 'skin-gods-cleric-female', 'skin-gods-cleric-male',
+      'skin-gods-shadow-female', 'skin-gods-shadow-male',
       // Five more outfits of the Sklep Systemu, one for each class.
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
@@ -285,6 +293,8 @@ export const SPRITES = {
       'skin-dawn-female': 48, 'skin-dawn-male': 52, 'skin-eclipse-female': 50, 'skin-eclipse-male': 50,
       'skin-winter-warrior-male': 49, 'skin-winter-warrior-female': 50, 'skin-winter-archer-male': 49, 'skin-winter-archer-female': 49, 'skin-winter-mage-male': 51,
       'skin-winter-mage-female': 51, 'skin-winter-cleric-male': 49, 'skin-winter-cleric-female': 48, 'skin-winter-shadow-male': 49, 'skin-winter-shadow-female': 48, 'skin-newyear-male': 48, 'skin-newyear-female': 48,
+      'skin-gods-warrior-female': 51, 'skin-gods-warrior-male': 54, 'skin-gods-archer-female': 50, 'skin-gods-archer-male': 50, 'skin-gods-mage-female': 49,
+      'skin-gods-mage-male': 43, 'skin-gods-cleric-female': 46, 'skin-gods-cleric-male': 48, 'skin-gods-shadow-female': 50, 'skin-gods-shadow-male': 50,
       'skin-paladin-male': 52, 'skin-paladin-female': 52, 'skin-dragon-scale-male': 50, 'skin-dragon-scale-female': 49, 'skin-steppe-male': 51,
       'skin-steppe-female': 49, 'skin-deep-male': 50, 'skin-deep-female': 50, 'skin-fox-male': 48, 'skin-fox-female': 61,
       // The fourth forms (the face's middle, measured on the skin of the head).
@@ -353,6 +363,9 @@ export const SPRITES = {
       'skin-winter-archer-female': [50, 22], 'skin-winter-archer-male': [50, 22], 'skin-winter-mage-female': [52, 27],
       'skin-winter-mage-male': [52, 27], 'skin-winter-cleric-female': [50, 29], 'skin-winter-cleric-male': [50, 26],
       'skin-winter-shadow-female': [50, 20], 'skin-winter-shadow-male': [50, 21], 'skin-newyear-female': [47, 32], 'skin-newyear-male': [48, 26],
+      'skin-gods-warrior-female': [51, 29], 'skin-gods-warrior-male': [54, 26], 'skin-gods-archer-female': [50, 24], 'skin-gods-archer-male': [50, 24],
+      'skin-gods-mage-female': [49, 26], 'skin-gods-mage-male': [43, 25], 'skin-gods-cleric-female': [46, 31],
+      'skin-gods-cleric-male': [48, 29], 'skin-gods-shadow-female': [50, 28], 'skin-gods-shadow-male': [50, 28],
       'skin-paladin-female': [51, 22], 'skin-paladin-male': [52, 22], 'skin-dragon-scale-female': [49, 30], 'skin-dragon-scale-male': [50, 30],
       'skin-steppe-female': [49, 28], 'skin-steppe-male': [52, 29], 'skin-deep-female': [50, 29], 'skin-deep-male': [51, 26],
       'skin-fox-female': [61, 45], 'skin-fox-male': [49, 26],
@@ -386,6 +399,9 @@ export const SPRITES = {
       'skin-winter-warrior-male': [34, 31], 'skin-winter-warrior-female': [35, 31], 'skin-winter-archer-male': [35, 34], 'skin-winter-archer-female': [35, 34],
       'skin-winter-mage-male': [37, 39], 'skin-winter-mage-female': [37, 40], 'skin-winter-cleric-male': [37, 37], 'skin-winter-cleric-female': [36, 38],
       'skin-winter-shadow-male': [35, 29], 'skin-winter-shadow-female': [34, 29], 'skin-newyear-male': [36, 34], 'skin-newyear-female': [36, 41],
+      'skin-gods-warrior-female': [37, 36], 'skin-gods-warrior-male': [36, 34], 'skin-gods-archer-female': [37, 34], 'skin-gods-archer-male': [38, 36],
+      'skin-gods-mage-female': [36, 38], 'skin-gods-mage-male': [28, 36], 'skin-gods-cleric-female': [33, 43],
+      'skin-gods-cleric-male': [36, 42], 'skin-gods-shadow-female': [38, 38], 'skin-gods-shadow-male': [34, 38],
       'skin-paladin-male': [36, 34], 'skin-paladin-female': [36, 35], 'skin-dragon-scale-male': [34, 42], 'skin-dragon-scale-female': [34, 42],
       'skin-steppe-male': [35, 40], 'skin-steppe-female': [36, 41], 'skin-deep-male': [37, 38], 'skin-deep-female': [36, 40],
       'skin-fox-male': [34, 36], 'skin-fox-female': [44, 54],
@@ -417,6 +433,7 @@ export const SPRITES = {
       raven: RAVEN_SPOTS,
       wisp: WISP_SPOTS,
       'ember-wisp': WISP_SPOTS,
+      rusalka: WISP_SPOTS,
     },
     toned: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
     tonedEvolutions: [
@@ -455,6 +472,10 @@ export const SPRITES = {
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
       // The outfit of New Year's Eve, one for every class (newyear.js).
       'skin-newyear-female', 'skin-newyear-male',
+      // The old gods of the Slavs, an outfit for each class.
+      'skin-gods-warrior-female', 'skin-gods-warrior-male', 'skin-gods-archer-female', 'skin-gods-archer-male',
+      'skin-gods-mage-female', 'skin-gods-mage-male', 'skin-gods-cleric-female', 'skin-gods-cleric-male',
+      'skin-gods-shadow-female', 'skin-gods-shadow-male',
       // Five more outfits of the Sklep Systemu, one for each class.
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
@@ -611,6 +632,10 @@ export const SPRITES = {
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
       // The outfit of New Year's Eve, one for every class (newyear.js).
       'skin-newyear-female', 'skin-newyear-male',
+      // The old gods of the Slavs, an outfit for each class.
+      'skin-gods-warrior-female', 'skin-gods-warrior-male', 'skin-gods-archer-female', 'skin-gods-archer-male',
+      'skin-gods-mage-female', 'skin-gods-mage-male', 'skin-gods-cleric-female', 'skin-gods-cleric-male',
+      'skin-gods-shadow-female', 'skin-gods-shadow-male',
       // Five more outfits of the Sklep Systemu, one for each class, walking
       // as the author accepted them (1618–1627, 1643, 1645).
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
@@ -1300,7 +1325,7 @@ export const SPRITES = {
     width: 120,
     height: 160,
     fit: true,
-    ids: ['frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'frame-newyear'],
+    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'frame-newyear'],
   },
   // The character riding, <class>-<look> or an evolution's
   // <evolution>-<look>: one picture sitting in a saddle that is not drawn
@@ -1350,6 +1375,10 @@ export const SPRITES = {
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
       // The outfit of New Year's Eve, one for every class (newyear.js).
       'skin-newyear-female', 'skin-newyear-male',
+      // The old gods of the Slavs, an outfit for each class.
+      'skin-gods-warrior-female', 'skin-gods-warrior-male', 'skin-gods-archer-female', 'skin-gods-archer-male',
+      'skin-gods-mage-female', 'skin-gods-mage-male', 'skin-gods-cleric-female', 'skin-gods-cleric-male',
+      'skin-gods-shadow-female', 'skin-gods-shadow-male',
       // Five more outfits of the Sklep Systemu, one for each class.
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',

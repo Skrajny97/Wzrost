@@ -61,6 +61,42 @@
       "effect": { "kind": "frost", "points": [[14, 17], [107, 18], [15, 148], [107, 148], [59, 22]] }
     },
     {
+      "id": "frame-chram",
+      "kind": "frame",
+      "name": "Słupy chramu",
+      "description": "Rzeźbione dębowe słupy dawnego chramu, bursztyny i czerwona krajka, a na górze czterolica głowa Świętowita. Bursztyny zapalają się po kolei ciepłym światłem.",
+      "price": 500,
+      "art": "frame-chram",
+      "window": [
+        26,
+        33,
+        94,
+        133
+      ],
+      "nameColor": "#ffb347",
+      "effect": {
+        "kind": "amber",
+        "points": [
+          [
+            12,
+            17
+          ],
+          [
+            107,
+            17
+          ],
+          [
+            107,
+            146
+          ],
+          [
+            12,
+            146
+          ]
+        ]
+      }
+    },
+    {
       "id": "frame-szron",
       "kind": "frame",
       "name": "Szron",
@@ -134,6 +170,14 @@
       "description": "Królewska sala ze złotymi kolumnami, chorągwiami i pustym tronem pod witrażem.",
       "price": 300,
       "art": "bg-throne"
+    },
+    {
+      "id": "bg-grove",
+      "kind": "background",
+      "name": "Gaj posągów",
+      "description": "Drewniane posągi dawnych bogów w dębowym gaju, małe ogniska i nocna mgła.",
+      "price": 300,
+      "art": "bg-grove"
     },
     {
       "id": "bg-szczodre",
@@ -258,6 +302,20 @@
       "aura": { "glow": "#fff4d6", "spark": "#ffffff", "sparks": "twinkle" }
     },
     {
+      "id": "aura-fern",
+      "kind": "aura",
+      "name": "Aura Kwiatu Paproci",
+      "description": "Postać otacza złote światło, które na brzegach przechodzi w granat nocy, a wokół niej wznoszą się dwa warkocze iskier, złoty i niebieski.",
+      "price": 500,
+      "aura": {
+        "glow": "#ffd257",
+        "glow2": "#3f6bff",
+        "spark": "#ffe48a",
+        "spark2": "#86bcff",
+        "sparks": "bloom"
+      }
+    },
+    {
       "id": "aura-newyear",
       "switch": "newyear",
       "kind": "aura",
@@ -314,6 +372,17 @@
       "description": "Za postacią w scenie Walki wyrasta trawa i drobne kwiaty. Kołyszą się na wietrze, a potem więdną.",
       "price": 300,
       "trail": { "color": "#6fd35c", "style": "forest" }
+    },
+    {
+      "id": "trail-fern",
+      "kind": "trail",
+      "name": "Ślady Kwiatu Paproci",
+      "description": "Przy każdym kroku za postacią wyrasta paproć i na chwilę zakwita na niej złoty kwiat z nocy Kupały.",
+      "price": 300,
+      "trail": {
+        "color": "#ffcf5a",
+        "style": "fern"
+      }
     },
     {
       "id": "fox",
@@ -420,6 +489,100 @@
       }
     },
     {
+      "id": "domowik",
+      "kind": "pet",
+      "name": "Chowaniec: Domowik",
+      "description": "Mały kudłaty duch domu z długą brodą. Idzie przy postaci i świeci latarenką.",
+      "price": 1000,
+      "pet": {
+        "walk": {
+          "file": "art/pets/domowik-walk.png",
+          "size": 64,
+          "frames": 8,
+          "fps": 8
+        },
+        "foot": {
+          "edge": "front",
+          "x": -36,
+          "bottom": -10
+        },
+        "ride": {
+          "edge": "front",
+          "x": -14,
+          "bottom": -10
+        },
+        "portrait": {
+          "file": "art/pets/domowik-portrait.png",
+          "size": 32,
+          "frames": 8,
+          "fps": 8,
+          "x": 65,
+          "y": 96
+        }
+      }
+    },
+    {
+      "id": "rusalka",
+      "kind": "pet",
+      "name": "Chowaniec: Rusałka",
+      "description": "Mała rusałka z zielonymi włosami i wiankiem. Unosi się przy postaci, a za nią spadają krople wody.",
+      "price": 1000,
+      "pet": {
+        "walk": {
+          "file": "art/pets/rusalka-float.png",
+          "size": 64,
+          "frames": 8,
+          "fps": 8,
+          "feet": 11,
+          "tall": 43
+        },
+        "foot": { "edge": "front", "x": -32, "top": -6 },
+        "ride": { "edge": "front", "x": -28, "top": -4 },
+        "portrait": {
+          "file": "art/pets/rusalka-portrait.png",
+          "size": 32,
+          "frames": 8,
+          "fps": 8,
+          "anchor": "shoulder",
+          "x": 25,
+          "y": -24
+        }
+      }
+    },
+    {
+      "id": "strzyga",
+      "kind": "pet",
+      "name": "Chowaniec: Strzyga",
+      "description": "Mała strzyga z dwoma rzędami zębów i świecącymi oczami. Skrada się przy postaci na długich rękach.",
+      "price": 1000,
+      "pet": {
+        "walk": {
+          "file": "art/pets/strzyga-crouch.png",
+          "size": 64,
+          "frames": 8,
+          "fps": 8
+        },
+        "foot": {
+          "edge": "front",
+          "x": -36,
+          "bottom": -10
+        },
+        "ride": {
+          "edge": "front",
+          "x": -14,
+          "bottom": -10
+        },
+        "portrait": {
+          "file": "art/pets/strzyga-portrait.png",
+          "size": 32,
+          "frames": 8,
+          "fps": 8,
+          "x": 65,
+          "y": 96
+        }
+      }
+    },
+    {
       "id": "snowman",
       "kind": "pet",
       "name": "Chowaniec: Bałwanek",
@@ -521,6 +684,51 @@
       "price": 800,
       "classId": "shadow",
       "look": "skin-fox"
+    },
+    {
+      "id": "svarog",
+      "kind": "outfit",
+      "name": "Zbroja Swaroga",
+      "description": "Brąz i czarne żelazo prosto z niebiańskiej kuźni, żar w szwach i wielki kowalski młot. Wojownik nosi ją na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "warrior",
+      "look": "skin-gods-warrior"
+    },
+    {
+      "id": "devana",
+      "kind": "outfit",
+      "name": "Strój Dziewanny",
+      "description": "Futro rysia, złote różki i łuk, który kwitnie żółtą dziewanną. Łucznik nosi go na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "archer",
+      "look": "skin-gods-archer"
+    },
+    {
+      "id": "veles",
+      "kind": "outfit",
+      "name": "Szata Welesa",
+      "description": "Ciemna zieleń haftowana srebrem, bycze rogi i srebrny wąż na kosturze. Mag nosi ją na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "mage",
+      "look": "skin-gods-mage"
+    },
+    {
+      "id": "dazhbog",
+      "kind": "outfit",
+      "name": "Szaty Dadźboga",
+      "description": "Szafran i czerwień, korona jak wschodzące słońce i snop dojrzałego zboża. Kleryk nosi je na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "cleric",
+      "look": "skin-gods-cleric"
+    },
+    {
+      "id": "marzanna",
+      "kind": "outfit",
+      "name": "Płaszcz Marzanny",
+      "description": "Kaptur i płaszcz z oszronionej słomy, maska z brzozowej kory i dwa żelazne sierpy. Cień nosi go na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 800,
+      "classId": "shadow",
+      "look": "skin-gods-shadow"
     },
     {
       "id": "winter-warrior",
