@@ -3573,6 +3573,15 @@ Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targo
 - **Trzeci wygląd Faktorii Kompanii** (2829, wersja 2) jest już wśród grafik siedzib w kodzie (`merchants-3`), obok Ogrodu Zielarzy i Huty Kowali (2783, 2784).
 - Moduł nadal jest wyłączony w grze i na wersji testowej.
 
+## Jeleń i smok: dwa nowe wierzchowce do Sklepu Systemu (22.12.2026)
+
+Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szybować w powietrzu, a przy tym nie być olbrzymi, żeby inne postaci na ekranie też się zmieściły. Do tego później trzeba poustawiać wszystkich jeźdźców w różnych odcieniach na tym wierzchowcu.” oraz „Niech ten Jeleń wygląda majestatycznie i smukło, nie jakiś przywalisty.”
+
+1. **Jeleń: wersja 2 przyjęta.** Smukły, brunatny jeleń szlachetny z wysokim porożem, w zielonej derce ze złotym szlaczkiem (`art/references/mounts/stag.png`, wpisy `stag` i `stag-b` w grupie `mount-skins` w `art/prompts.json`). Poroże zaczyna się przed głową jeźdźca, więc nikomu nie wychodzi z głowy.
+2. **Smok: wersje 1 i 2 odrzucone.** Autor: „zdecydowanie zbyt chudy ten smok, wygląda na wychudzonego, powinien być bardziej dostojny”. Smok idzie od nowa: masywny, umięśniony tułów, gruba szyja i nasada ogona, większa głowa z koroną rogów. Długość (ok. 156 pikseli) i wysokość lotu zostają, żeby reszta drużyny mieściła się na ekranie. Pozę i masę podaje szary manekin (`art/references/mounts/mannequin-dragon.png`).
+3. **Miejsce w scenie Walki.** Scena ma 192 piksele wysokości. Smok leci z siodłem 114 pikseli nad jej dołem i lekko się unosi i opada, a na ścieżce ma cień. Oba wierzchowce są narysowane od razu w wielkości gry (skala 1).
+4. **Brakujące szczegóły.** Oba kosztują po 1000 Punktów Systemu, jak pozostałe wierzchowce w Sklepie Systemu. Wierzchowiec w locie nie zostawia śladów na ziemi (kupiony ślad widać pod nim tylko wtedy, gdy sam unosi się w powietrzu), a w szeregu jest rysowany za pozostałymi jeźdźcami, żeby nikogo nie zasłaniał.
+
 ## Bractwa: ilustracje rozdziałów i Kontraktów w kodzie (#504, 2973–3002, 3024–3027, 22.12.2026)
 
 - **Przyjęte na stronie ocen (20.12.2026)** i wstawione do kodu na gałęzi roboczej: 23 ilustracje rozdziałów (`src/client/art/brotherhoods-tale/chapter-…`, wzory w `art/references/brotherhoods/`) oraz obrazki Kontraktu skupu (3000, wersja 2) i Kontraktu karawanowego (3001, wersja 1). Autor (22.12.2026): „Wstaw te 25 obrazków do kodu, żeby to się nie zgubiło, ale moduł pozostaje wyłączony”.
