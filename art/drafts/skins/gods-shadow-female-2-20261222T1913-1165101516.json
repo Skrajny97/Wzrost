@@ -1,0 +1,23 @@
+{
+  "id": "gods-shadow-female-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman rogue in the cloak of the goddess of winter and death of the old Slavs, tall adult heroine with realistic proportions and a small head, a slim womanly figure with a narrow waist, silent and dangerous, standing in the middle of the image, a small full body figure drawn small enough that the tip of the hood, both boots, both whole sickles and all the ribbons are inside the image, about ten empty pixels above the hood, ten below the boots and eight on both sides, both arms close to the body, the sickles held low beside the legs, a tall pointed hood woven of pale yellow straw pulled over the head, its edge white with hoarfrost, two long locks of brown hair falling out of the hood onto the chest, a smooth white mask of birch bark covering her whole face, slender with a pointed chin, perfectly smooth, no mouth and no lips on it, a few short dark marks, two narrow clear glowing ice blue eyes of the same size on one even line, a huge ragged cape woven of long bundles of pale yellow straw covering the shoulders and hanging to the calves, its ends white with hoarfrost, long dark red ribbons tied into the straw and flying to both sides, fitted black clothes and black leather bracers, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak and a large piece of honey amber hanging from it, black boots, holding two long curved dark iron sickles with frosted white edges, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-winter-shadow-female.png",
+      "usage": "the size of the figure in the image, her height, slim womanly build, brown hair and pixel size: the whole figure with both boots inside the image, exactly this small; not her black fur coat, red scarf or daggers"
+    },
+    {
+      "path": "art/references/skins/gods-shadow-male.png",
+      "usage": "the pattern of the outfit: the same straw hood and cape with frosted ends, smooth white bark mask with two ice blue eyes and no mouth, red ribbons, black clothes, red embroidered hem, sickles, colours and pixel art style"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08035348603460524
+  },
+  "images": 4
+}
