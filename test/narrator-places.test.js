@@ -506,3 +506,14 @@ test("Szybkie Polowanie's line comes right after its card (1630 A), and Szczodre
   assert.match(cards()[0].textContent, new RegExp(words('winter-welcome')));
   globalThis.location.hash = '#/walka';
 });
+
+test("Szybkie Polowanie's card takes the player to it from any screen, as the introduction ends on the Encyklopedia", async () => {
+  state.character = character({ level: 2, features: ['stats', 'quick-hunts'], read: intro });
+  globalThis.location.hash = '#/encyklopedia';
+  narrator.narrate('#/encyklopedia');
+  assert.match(cards()[0].textContent, new RegExp(words('quick-hunts-welcome')));
+  button('narrator-next').click();
+  await settled();
+  assert.equal(globalThis.location.hash, '#/walka/windfalls/windfalls-edge');
+  globalThis.location.hash = '#/walka';
+});
