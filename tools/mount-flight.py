@@ -17,7 +17,8 @@ fingers) goes a frame behind the arm, and the wing folds on its way up.
 
 A wing drawn alone ("of" the mount whose skeleton it has, "part": near or
 far) has only its own joints, the shoulder its root: so nothing of the body
-shows through its membrane.
+shows through its membrane. Its start frame may show it in another pose
+than the mount's ("first": that pose's number in BEAT, counted from 1).
 
     python3 -I tools/mount-flight.py SKELETONS_DIR [--ids dragon,dragon-wing]
 
@@ -107,7 +108,7 @@ def main():
             for side, joints in WINGS.items():
                 pose.update(wing(joints, side, arm, hand, spread))
             frames.append([point(joint['name'], pose[joint['name']]) for joint in rig])
-        data['mounts'][mount_id] = {'template': mount['gait']['template'], 'action': mount['gait']['action'], 'rig': rig, 'first': [point(joint['name'], base[joint['name']]) for joint in rig], 'frames': frames}
+        data['mounts'][mount_id] = {'template': mount['gait']['template'], 'action': mount['gait']['action'], 'rig': rig, 'first': frames[mount['gait']['first'] - 1] if mount['gait'].get('first') else [point(joint['name'], base[joint['name']]) for joint in rig], 'frames': frames}
         print(mount_id, 'flight', len(frames), 'frames,', len(rig), 'joints')
     with open(path, 'w', encoding='utf8') as file:
         file.write('{\n')
