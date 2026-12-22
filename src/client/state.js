@@ -98,6 +98,13 @@ export const handleSessionLost = (handler) => {
   onSessionLost = handler;
 };
 
+// Called when a game of chance or a stake waits for „Masz skończone 18 lat?”
+// (adult.js, the iPhone app only): resolves to whether it may go on.
+let askAge = null;
+export const onAdultQuestion = (handler) => {
+  askAge = handler;
+};
+
 // The Skrzynia Konta's goods after an answer (chest-goods.js): those a work
 // took out of it (`fromChest`) are gone from the counts at once, and a change
 // made in the chest itself (`stale`) has the next page that needs them ask
@@ -129,6 +136,7 @@ export async function call(method, path, body, { hold = false } = {}) {
     data = await request(method, path, body);
   } catch (error) {
     if (action && error instanceof ApiError && error.status === 409) state.chest.at = {};
+    if (error instanceof ApiError && error.code === 'adult_question' && askAge && (await askAge())) return call(method, path, body, { hold });
     if (error instanceof ApiError && error.status === 401) onSessionLost();
     // The server says the character is not as this page shows it (409), or
     // the answer was lost on the way, as when the phone puts the browser in

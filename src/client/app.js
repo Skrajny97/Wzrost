@@ -7,7 +7,7 @@ import { ApiError, request } from './api.js';
 import { watchPlayTime } from './play-time.js';
 import { forgetReferral, referralCode, showInvite, takeReferral } from './referral-invite.js';
 import { $, $$, clear, fill, h, icon } from './dom.js';
-import { legalLinks, mustConfirmAge, renderAge } from './age.js';
+import { ageAsked, legalLinks, mustConfirmAge, renderAge } from './age.js';
 import { emailRow, hideInvite, inviteToConfirm, mustConfirm, renderConfirm, takeEmailResult } from './email.js';
 import { openForgotPassword, openResetPassword, passwordRow, takeResetToken } from './password.js';
 import { countOf, formatNumber } from './format.js';
@@ -474,7 +474,7 @@ function showAge() {
   show('confirm');
   renderAge($('#confirm-panel'), {
     onConfirmed: () => enterGame({ choose: true }),
-    onDeleted: () => enterAuth(t('Konto zostało usunięte. Insight jest dla osób, które mają co najmniej 16 lat.')),
+    onDeleted: () => enterAuth(ageAsked().gone),
   });
 }
 
@@ -2229,9 +2229,11 @@ for (const toggle of $$('.password-toggle')) {
 bindForm($('#login-form'), (data) => request('POST', '/api/auth/login', data));
 // "Nie pamiętam hasła" (838 A), with what the login field holds.
 $('#forgot-password').addEventListener('click', () => openForgotPassword($('#login-identifier').value.trim()));
+// The form's words in the iPhone app, before the page is translated.
+if (inIosApp()) $('#register-adult + span').textContent = 'Mam co najmniej 18 lat';
 bindForm($('#register-form'), async (data) => {
-  // "Mam co najmniej 16 lat" (age.js).
-  const answer = await request('POST', '/api/auth/register', { ...data, adult: data.adult === 'on', ...(referralCode() && { ref: referralCode() }) });
+  // "Mam co najmniej 16 lat", in the iPhone app 18 (age.js).
+  const answer = await request('POST', '/api/auth/register', { ...data, adult: data.adult === 'on', ...(data.adult === 'on' && ageAsked().sent), ...(referralCode() && { ref: referralCode() }) });
   emailUnsent = answer.emailSent === false;
   forgetReferral();
   return answer;

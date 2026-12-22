@@ -13,7 +13,8 @@
 //
 // Kept apart for each request, as its language is (i18n.js); outside a
 // request (the cron) it is no app. With it goes whether the app has the
-// Salon Gier's games now (parlour.js).
+// Salon Gier's games now (parlour.js) and, once the session is read
+// (sessions.js), what its account answered to „Masz skończone 18 lat?”.
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 
@@ -21,9 +22,19 @@ const storage = new AsyncLocalStorage();
 const IOS = /^ios\/\d{1,6}$/;
 
 export const fromIosApp = (request) => IOS.test(request.headers.get('X-Insight-App') ?? '');
-export const runOnPlatform = ({ ios, parlour = true }, task) => storage.run({ ios, parlour }, task);
+export const runOnPlatform = ({ ios, parlour = true, adult = null }, task) => storage.run({ ios, parlour, adult }, task);
 export const iosApp = () => storage.getStore()?.ios === true;
-export const parlourClosed = () => iosApp() && !storage.getStore().parlour;
+// The answer of a row of users to the question of the Salon (0231): 'yes',
+// 'no', or 'ask' while it is not answered.
+export const adultAnswer = (row) => ((row.adult_confirmed_at ?? null) !== null ? 'yes' : (row.adult_answered_at ?? null) !== null ? 'no' : 'ask');
+export function noteAdult(answer) {
+  if (iosApp()) storage.getStore().adult = answer;
+}
+// What the Salon asks or was told, null where it does not ask: in a browser,
+// on Android, and in the app while its games are off for everyone.
+export const parlourAnswer = () => (iosApp() && storage.getStore().parlour ? storage.getStore().adult : null);
+// Without the games: off for everyone, or „Nie” to that question.
+export const parlourClosed = () => iosApp() && (!storage.getStore().parlour || storage.getStore().adult === 'no');
 
 // The words of other shops, phones and ways of paying, and of the codes, in
 // the game's texts in both languages.

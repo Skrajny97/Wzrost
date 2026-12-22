@@ -439,6 +439,7 @@ export async function answerDuel(context) {
   const stake = found.stake;
   if (stake > 0) {
     if (parlourClosed()) throw new ApiError(409, 'no_stakes', say('noStakes'));
+    requireParlour();
     if (row.gold < stake) throw new ApiError(409, 'no_gold', t('Brakuje Ci złota na stawkę: potrzeba {stake} zł.', { stake }));
     if (challenger.gold < stake) await lapse('no_gold_other', t('{name} nie ma już złota na tę stawkę. Wyzwanie przepada.', { name }));
     const [used, usedOther] = await Promise.all([stakedToday(db, row.id, now), stakedToday(db, challenger.id, now)]);

@@ -92,6 +92,17 @@ function said() {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
     }
+    // „Masz skończone 18 lat?” at the first entry to the Salon (adult.js),
+    // answered so that the walk sees all of it.
+    if (!OFF) {
+      // Asked in each language: the account answers only once.
+      await sql('UPDATE users SET adult_answered_at = NULL, adult_confirmed_at = NULL');
+      await page.evaluate(() => (location.hash = '#/osada/casino'));
+      await page.waitForSelector('dialog[open] .sheet-title');
+      await look('pytanie o wiek');
+      await page.click('dialog[open] .sheet-actions .button--system');
+      await page.waitForSelector('dialog[open]', { state: 'detached' });
+    }
     const queue = [...FIRST];
     const seen = new Set();
     const kinds = new Map();
