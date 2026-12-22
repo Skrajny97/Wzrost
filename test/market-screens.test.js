@@ -175,6 +175,38 @@ describe("the Targowisko's screens through the API", () => {
     const slot = (id) => view.slots.find((one) => one.id === id);
     assert.deepEqual([slot('ring'), slot('head'), slot('weapon')], [{ id: 'ring', offers: 3, better: 2 }, { id: 'head', offers: 1, better: 1 }, { id: 'weapon', offers: 0, better: 0 }]);
     assert.deepEqual([view.kinds.find((one) => one.id === 'herb').offers, view.kinds.some((one) => one.id === 'effect-card'), view.better, view.best.length], [1, false, 3, 3]);
+    // All the items and all the auctions; what has one price alone is none.
+    await byPiece('Zielarka', 20, 11);
+    await stands('Zielarka', { kind: 'item', item: piece('ring', 30), start: 50, buy: 50 });
+    const more = await screen('Kupiec', 'buy');
+    assert.deepEqual([view.items, view.auctions, more.items, more.auctions], [4, 5, 5, 5]);
+  });
+
+  test('auctions: items and goods together, the soonest to end first; by kind with its filters; none that has one price, is the character\'s own or its account\'s', async () => {
+    await inBag('Kupiec', piece('ring', 50), 'ring');
+    const ids = {
+      herbs: await stands('Zielarka', { count: 50, start: 40, hours: 3 }),
+      ring: await stands('Zielarka', { kind: 'item', item: piece('ring', 60, 'epic'), start: 200, buy: 900, hours: 1 }),
+      low: await stands('Zielarka', { kind: 'item', item: piece('ring', 5), start: 10, hours: 9 }),
+      potion: await stands('Zielarka', { kind: 'potion', good: content.potions[0].id, count: 2, start: 7, hours: 2 }),
+    };
+    await byPiece('Zielarka', 20, 11);
+    await stands('Zielarka', { kind: 'item', item: piece('ring', 60), start: 50, buy: 50 });
+    await stands('Kupiec', { count: 9 });
+    await run('UPDATE market_offers SET seller_user_id = ? WHERE id = ?', (await row('Kupiec')).user_id, await stands('Handlarz', { count: 8 }));
+    const seen = async (asked = {}) => (await screen('Kupiec', 'auctions', asked)).offers.map((offer) => offer.id);
+    const view = await screen('Kupiec', 'auctions');
+    assert.deepEqual(view.offers.map((offer) => offer.id), [ids.ring, ids.potion, ids.herbs, ids.low]);
+    assert.deepEqual([view.found, view.counts.all, view.counts.kinds, view.view.kind], [4, 4, { item: 2, herb: 1, potion: 1 }, null]);
+    assert.ok(view.offers[0].power.change > 0 && view.offers[1].power === null && view.offers.every((offer) => !offer.fixed));
+    assert.deepEqual([await seen({ kind: 'herb' }), await seen({ kind: 'item' }), await seen({ kind: 'item', rarity: 'epic' }), await seen({ kind: 'item', level: 'mine' })], [[ids.herbs], [ids.ring, ids.low], [ids.ring], [ids.ring]]);
+    assert.deepEqual([await seen({ kind: 'item', sort: 'cheap' }), await seen({ kind: 'item', sort: 'best' }), await seen({ limit: 2 })], [[ids.low, ids.ring], [ids.ring, ids.low], [ids.ring, ids.potion]]);
+    const items = await screen('Kupiec', 'auctions', { kind: 'item' });
+    assert.ok(Object.keys(items.counts.tiers).length > 0 && items.tiers.length > 0 && items.near.to > items.near.from);
+    // A kind nobody auctions gives way to all; a bid answers with the list.
+    assert.equal((await screen('Kupiec', 'auctions', { kind: 'mineral' })).view.kind, null);
+    const after = good(await act('Kupiec', 'bid', { offerId: ids.herbs, amount: 40, at: { at: 'auctions', kind: 'herb' } }));
+    assert.deepEqual([after.screen.at, after.screen.offers[0].leading, after.screen.offers[0].bid], ['auctions', true, 40]);
   });
 
   test('items: a slot\'s offers, the best first with its Moc and the change; for a companion; all of them; the filters and the pages', async () => {
@@ -360,6 +392,7 @@ describe("the Targowisko's screens through the API", () => {
     }
     const items = await screen('Kupiec', 'items', { slot: 'ring', fit: 'all', limit: 150 });
     assert.deepEqual([items.found, items.offers.length], [130, 130]);
+    assert.equal((await screen('Kupiec', 'auctions', { limit: 150 })).offers.length, 130);
     assert.equal((await screen('Kupiec', 'bids', { limit: 150 })).offers.length, 130);
     assert.equal((await screen('Kupiec', 'good', { kind: 'herb', key: HERB })).pieces.length, 130);
     const { sellers } = tuning.browse;

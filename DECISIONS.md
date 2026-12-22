@@ -3642,6 +3642,17 @@ Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” z
 9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
 10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
 
+## Targowisko: wszystkie licytacje, rzadkość i Tier pod ręką (22.12.2026)
+
+Dwie uwagi graczy do nowego Targowiska: żeby coś zalicytować, trzeba było zaglądać do każdego towaru w każdej kategorii, a filtrów rzadkości i Tieru nie było widać (stały tylko w „Filtry”). Do tego na komputerze rząd rodzajów w „Sprzedaję” nie dawał się przewinąć.
+
+1. **„Licytacje”** w „Kupuję” (`#/osada/market/auctions`): przedmioty i towary razem, najpierw te, które kończą się najwcześniej. Nad listą rodzaje z liczbą ofert. Wiersz mówi, od ilu można licytować i jak stoi oferta gracza, a stuknięcie otwiera okno z polem na ofertę. Oferty z samym „Kup teraz” tu nie stoją. Kolejność i filtry tej listy są jej własne i nie zmieniają list przedmiotów.
+2. **„Wszystkie przedmioty”** w „Kupuję” (`#/osada/market/items`): każde miejsce w jednej liście. Otwiera się na „Wszystkie”, a „Dla mnie” zostaje pod ręką.
+3. **Rzadkość i Tier** stoją jako osobne przyciski obok „Filtry”. Stuknięcie otwiera krótki wybór z liczbą ofert, a przycisk pokazuje potem to, co wybrano. W oknie „Filtry” już ich nie ma. Tier jest tylko tam, gdzie stoją same przedmioty.
+4. **Rzędy, które przewija się w bok bez paska,** od szerokości tabletu i wszędzie, gdzie jest mysz, stoją w tylu wierszach, ilu potrzebują: rodzaje na Targowisku, postacie konta, zakładki Rankingu, Gildii, Garbarni i pozostałe takie same. Zakładki walk w raporcie dostają kilka wierszy, a resztę przewija kółko myszy. Na telefonie bez zmian.
+5. **Bez trybu uproszczonego** cena i licytowanie stoją w oknie oferty nad liczbami przedmiotu, żeby nie trzeba było do nich przewijać.
+6. **Testy:** `test/market-screens.test.js` i `test/market-screens-page.test.js`.
+
 ## Moc tylko w trybie uproszczonym (22.12.2026)
 
 Autor o nowym Targowisku: „Targowisko pokazuje teraz moc nawet pomimo wyłączenia trybu uproszczonego - nie powinno tak być”.

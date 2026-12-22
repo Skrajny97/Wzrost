@@ -8,6 +8,8 @@
 //   them are better than what the character wears, and for each kind of goods;
 // - items: the offers of items, of one slot or all, the best for the one they
 //   are looked at for first, with the search of browseOffers;
+// - auctions: all that is sold by an auction, items and goods in one list, the
+//   soonest to end first, with the same search;
 // - goods: a tile a good of one kind (goodsOnSale); good: one of them, those who
 //   sell it by the piece and the offers of all of it at once;
 // - find: anything by its name;
@@ -21,7 +23,7 @@
 // market.js). Offers of the account's other characters stay out of what is to be
 // bought: the characters of one account do not buy from one another (241).
 
-import { browseOffers, goodsOnSale, goodsRarity, itemName, kindTab, minimumBid, similarPrice } from '../engine/index.js';
+import { browseOffers, fixedPrice, goodsOnSale, goodsRarity, itemName, kindTab, minimumBid, similarPrice } from '../engine/index.js';
 import { powerCounter } from './characters.js';
 import { content } from './content.js';
 import { json } from './http.js';
@@ -60,7 +62,7 @@ export async function marketScreen(db, player, now, asked) {
   return { at, ...(await SCREENS[at](db, player, now, asked ?? {})) };
 }
 
-const SCREENS = { home, buy, items, goods, good, find, sell, worth, mine, bids, merchants };
+const SCREENS = { home, buy, items, auctions, goods, good, find, sell, worth, mine, bids, merchants };
 
 // The numbers of the character's own trade: the fee, the hours, the highest
 // price, its places and how many are taken.
@@ -183,7 +185,9 @@ async function shelves(db, player, now) {
     .slots.filter((slot) => !slot.locked)
     .map((slot) => ({ id: slot.id, offers: of(light, slot.id), better: of(better, slot.id) }));
   const kinds = [...new Set(tuning().kinds.filter((kind) => kind !== 'item').map(kindTab))].map((kind) => ({ id: kind, offers: light.filter((offer) => kindTab(offer.kind) === kind).length }));
-  return { offers: light.length, better: better.length, slots, kinds, best: [...better].sort((a, b) => changes.get(b.id).change - changes.get(a.id).change).slice(0, 3).map((offer) => offer.id) };
+  // All the items of every place, and all the auctions.
+  const ways = { items: light.filter((offer) => offer.kind === 'item').length, auctions: light.filter((offer) => !fixedPrice(offer)).length };
+  return { offers: light.length, better: better.length, ...ways, slots, kinds, best: [...better].sort((a, b) => changes.get(b.id).change - changes.get(a.id).change).slice(0, 3).map((offer) => offer.id) };
 }
 
 async function buy(db, player, now) {
@@ -249,7 +253,42 @@ async function items(db, player, now, asked) {
     people,
     worn: search.slot ? powerCounter(player, who).worn(search.slot) : null,
     team: teamView(team),
-    tiers: content().encyclopedia.tiers.map((tier, index) => ({ id: String(index + 1), name: tier.name, classLevel: tier.classLevel })),
+    tiers: tiersView(),
+  };
+}
+const tiersView = () => content().encyclopedia.tiers.map((tier, index) => ({ id: String(index + 1), name: tier.name, classLevel: tier.classLevel }));
+
+// Every auction, whatever is sold (players' remark through the author,
+// 22.12.2026: to bid, one had to look into each good of each kind): `kind`, one
+// kind's or all; of the items alone also their Tier, their level and the
+// class, as in their own list. Each item with the change of Moc for the
+// character where it can put it on.
+async function auctions(db, player, now, asked) {
+  const { row } = player;
+  const team = teamOf(row);
+  const light = (await lightOf(db, row, now)).filter((offer) => !fixedPrice(offer));
+  const kinds = {};
+  for (const { kind } of light) kinds[kindTab(kind)] = (kinds[kindTab(kind)] ?? 0) + 1;
+  const kind = kinds[asked.kind] > 0 ? asked.kind : null;
+  const changes = await changesOf(db, player, 'me', browseOffers(light, { show: 'for-me', limit: 1 }, team, content()).fits);
+  const found = browseOffers(
+    light.map((offer) => ({ ...offer, change: changes.get(offer.id)?.change })),
+    { show: 'all', kind, classId: word(asked.classId), level: word(asked.level), from: whole(asked.from), to: whole(asked.to), tier: word(asked.tier), rarity: word(asked.rarity), sort: word(asked.sort), limit: whole(asked.limit) },
+    team,
+    content(),
+  );
+  const { browse } = tuning();
+  return {
+    ...(await cardsOf(db, row)),
+    offers: (await wholeOffers(db, row, found.ids, team)).map((offer) => ({ ...offer, power: changes.get(offer.id) ?? null })),
+    found: found.found,
+    counts: { all: light.length, kinds, tiers: found.counts.tiers ?? {}, rarities: found.counts.rarities },
+    view: { ...found.view, kind },
+    near: found.near,
+    page: browse.page,
+    most: browse.most,
+    team: teamView(team),
+    tiers: tiersView(),
   };
 }
 
