@@ -24,15 +24,9 @@ enum App {
         return URL(string: "https://insightrpg.com")!
     }()
 
-    /// Whether the settings offer the phone's notifications: not before the
-    /// server can send them through Apple (build plan, stage 3).
-    static let offersPush: Bool = {
-        #if DEBUG
-        return true
-        #else
-        return false
-        #endif
-    }()
+    /// This build can take the phone's notifications; whether the settings
+    /// offer them is the server's word (src/client/push.js).
+    static let offersPush = true
 
     static let background = UIColor(named: "LaunchBackground") ?? .black
 }
@@ -47,6 +41,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         // the app reaches it.
         UNUserNotificationCenter.current().delegate = Notifications.shared
         return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Task { await Notifications.shared.registered(deviceToken) }
     }
 }
 

@@ -19,7 +19,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
 
     /// What the page knows of the app, put on it before its first script.
     static func introduction() -> WKUserScript {
-        let facts: [String: Any] = ["platform": "ios", "build": App.build, "version": App.version, "site": site, "push": App.offersPush]
+        let facts: [String: Any] = ["platform": "ios", "build": App.build, "version": App.version, "site": site, "push": App.offersPush, "signIn": true, "store": true]
         let json = (try? JSONSerialization.data(withJSONObject: facts, options: .withoutEscapingSlashes)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
         return WKUserScript(source: "Object.defineProperty(window, 'insightNative', { value: Object.freeze(\(json)) });", injectionTime: .atDocumentStart, forMainFrameOnly: true)
     }
@@ -59,6 +59,20 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             return (await Notifications.shared.ask().rawValue, nil)
         case "push-stop" where App.offersPush:
             return (await Notifications.shared.stop().rawValue, nil)
+        case "sign-in-google":
+            return (await SignIn.shared.google(server: App.server, ref: text("ref"), over: game?.view.window), nil)
+        case "sign-in-apple":
+            return (await SignIn.shared.apple(over: game?.view.window), nil)
+        case "store-offers":
+            return (await Store.shared.offers(), nil)
+        case "store-buy":
+            return (await Store.shared.buy(text("product"), order: text("order")), nil)
+        case "store-unfinished":
+            return (await Store.shared.unfinished(), nil)
+        case "store-finish":
+            await Store.shared.finish(text("transaction"))
+        case "store-refund":
+            return (await Store.shared.askForRefund(text("transaction"), in: game?.view.window?.windowScene), nil)
         default:
             #if DEBUG
             if type == "probe" {

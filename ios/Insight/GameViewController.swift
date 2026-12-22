@@ -41,6 +41,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
             ])
         }
         cover.onRetry = { [weak self] in self?.retry() }
+        Notifications.shared.server = server
         network.pathUpdateHandler = { [weak self] path in
             Task { @MainActor in self?.networkChanged(path.status != .unsatisfied) }
         }
@@ -136,6 +137,10 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
             self.cover.alpha = 1
         }
         Notifications.shared.open = { [weak self] hash in self?.webView.evaluateJavaScript("location.hash = '\(hash)'", completionHandler: nil) }
+        // The phone's address for notifications may change between starts.
+        Task { await Notifications.shared.signUpAgain() }
+        Store.shared.waiting = { [weak self] in self?.webView.evaluateJavaScript("window.dispatchEvent(new Event('insight-purchase'))", completionHandler: nil) }
+        Store.shared.listen()
     }
 
     // MARK: Connection
@@ -205,7 +210,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     private func openOutside(_ url: URL) {
         var url = url
         if url.scheme == App.scheme {
-            // The API is not a page: a sign-in through a browser comes later.
+            // The API is not a page: signing in goes through SignIn.
             guard !url.path.hasPrefix("/api/"), var address = URLComponents(url: App.server, resolvingAgainstBaseURL: false) else { return }
             address.path = url.path
             address.query = url.query()
