@@ -29,7 +29,7 @@ for (const [vars, on] of [
 describe('a place on the condensed screens', () => {
   const page = narratorPage();
   const area = { id: 'windfalls-edge', name: 'Skraj Wiatrołomów', minLevel: 1, maxLevel: 5, unlockClassLevel: 1, description: 'Polana.', dangers: [{ monsterId: 'boar' }], chest: { gold: 10, timePoints: 1, systemPoints: 1 } };
-  const region = { id: 'windfalls', name: 'Wiatrołomy', minLevel: 1, maxLevel: 10, areas: [area] };
+  const region = { id: 'windfalls', name: 'Wiatrołomy', minLevel: 1, maxLevel: 10, description: 'Las.', trait: { name: 'Wiatr', description: 'Wieje.' }, areas: [area] };
   let state;
   let kept;
   before(async () => {
@@ -132,6 +132,36 @@ describe('a place on the condensed screens', () => {
       screen.remove();
     });
   }
+
+  // The author, 22.12.2026: „List gończy w nowej Eksploracji musi być
+  // podpisany ikonką stwora też, najlepiej starym paskiem tak naprawdę”.
+  test('the wanted poster in hand has its strip with the target’s picture on the lands, on its land and on its place', async () => {
+    state.content = { ...state.content, exploreCompact: true, unlocks: [] };
+    const { mountCombat } = await import('../src/client/screens/combat.js');
+    const strips = async (params, wanted) => {
+      state.character = { ...character(60), wanted };
+      const screen = globalThis.document.createElement('main');
+      globalThis.document.body.append(screen);
+      const view = mountCombat(screen, { params, navigate() {} });
+      await settled();
+      const found = screen.find((node) => node.classList.contains('wanted-strip') && !hidden(node));
+      const told = found.map((node) => [node.textContent, node.find((one) => one.tagName === 'IMG').length, node.getAttribute('href')]);
+      const tags = screen.find((node) => node.classList.contains('ex-line') && /List gończy/.test(node.textContent)).length;
+      await new Promise((done) => setTimeout(done, 450));
+      view.unmount?.();
+      screen.remove();
+      return [told, tags];
+    };
+    const poster = { monsterId: 'boar', areaId: area.id, label: 'List gończy', name: 'Stary Odyniec', note: 'Szukaj na Skraju.', beaten: false };
+    const words = 'List gończyStary OdyniecSzukaj na Skraju.';
+    assert.deepEqual(await strips({}, poster), [[[words, 1, '#/walka/windfalls/windfalls-edge']], 0]);
+    assert.deepEqual(await strips({ region: region.id }, poster), [[[words, 1, '#/walka/windfalls/windfalls-edge']], 0]);
+    assert.deepEqual(await strips({ region: region.id, area: area.id }, poster), [[[words, 1, null]], 0]);
+    // Beaten: the way to the bounty; and nothing without a poster.
+    const [[[, , claim]]] = await strips({}, { ...poster, beaten: true });
+    assert.equal(claim, '#/osada/board/wanted');
+    assert.deepEqual(await strips({}, null), [[], 0]);
+  });
 
   // What the chance is of (the author, 22.12.2026: „Po prostu powinno liczyć
   // zawsze jakbyś spotkał elitę lub czempiona (silniejszego)”), what

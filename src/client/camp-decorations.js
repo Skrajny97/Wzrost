@@ -29,7 +29,7 @@ import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
-import { inShop, limitedLabel } from './limited-goods.js';
+import { buyAt, inShop, limitedLabel, priceCut, priceLowest, priceNow, priceWas, saleOf } from './limited-goods.js';
 import { systemPoints } from './quests.js';
 import { call, state } from './state.js';
 import { confirmAction, foldPart, toast, withButton } from './ui.js';
@@ -221,7 +221,9 @@ function stylesPart(character, words) {
 export function campStyleCard(style, character) {
   const worn = character.cosmetics?.campStyle ?? null;
   const owned = character.cosmetics?.owned ?? [];
-  return styleCard(style, { worn: style.id === worn, owned: style.id === null || owned.includes(style.id) }, character, state.content.winter.texts);
+  // Cheaper on some days, as the shop's other goods (limited-goods.js).
+  const sale = style.id === null ? null : saleOf(style.id);
+  return styleCard({ ...style, price: sale?.price ?? style.price, sale }, { worn: style.id === worn, owned: style.id === null || owned.includes(style.id) }, character, state.content.winter.texts);
 }
 
 function styleCard(style, { worn, owned }, character, words) {
@@ -235,7 +237,8 @@ function styleCard(style, { worn, owned }, character, words) {
       h('strong', { class: 'camp-style-name' }, style.name, worn && [' ', h('span', { class: 'chip chip--success', text: words.styleWorn })]),
       limitedLabel(style, owned),
       h('span', { class: 'camp-style-line', text: style.description }),
-      !owned && h('span', { class: 'shop-price camp-decor-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(style.price)),
+      !owned && h('span', { class: 'shop-price camp-decor-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), priceWas(style.sale), priceNow(style.sale) ?? systemPoints(style.price), priceCut(style.sale)),
+      !owned && priceLowest(style.sale),
       worn
         ? null
         : owned
@@ -259,7 +262,7 @@ async function buyStyle(button, style, words) {
   });
   if (!sure) return;
   await withButton(button, async () => {
-    await call('POST', '/api/cosmetics/buy', { id: style.id });
+    await buyAt(style.id, style.price);
     await call('POST', '/api/cosmetics/wear', { kind: 'campStyle', id: style.id });
     toast(t(words.styleBought, { name: style.name }));
   });

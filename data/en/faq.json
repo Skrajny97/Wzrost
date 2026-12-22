@@ -93,7 +93,7 @@
     },
     "work-queue": {
       "question": "How do I set up several works in the Professions one after another?",
-      "answer": "In the Professions tab, tap your character or an Avatar, then “Add an order”. When a work ends, the next one starts by itself, also while you are not playing.\n- Your character and each Avatar have a queue of their own. It holds 3 orders, counting the one under way and the finished ones still to be claimed. For System Points you can extend it to 5, and then to 8.\n- The waiting orders can take 24 hours together at most.\n- The ingredients are taken at once. Remove a waiting order from the queue and all of it goes back to your character.\n- When you stop your character's work, its queue pauses until you resume it. You can then go on an exploration.\n- What is done you claim all at once, with one mini-game."
+      "answer": "In the Professions tab, tap your character or an Avatar, then “Add an order”. When a work ends, the next one starts by itself, also while you are not playing.\n- Your character and each Avatar have a queue of their own. It holds 3 orders, counting the one under way and the finished ones still to be claimed. For System Points you can extend it to 5, and then to 8.\n- You can set the queue at most 15 hours ahead, counting the work under way: 18 hours with 5 orders and 24 with 8.\n- The ingredients are taken at once. Remove a waiting order from the queue and all of it goes back to your character.\n- When you stop your character's work, its queue pauses until you resume it. You can then go on an exploration.\n- What is done you claim all at once, with one mini-game."
     },
     "evolution": {
       "question": "At what level are the evolutions?",

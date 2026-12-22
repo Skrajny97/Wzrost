@@ -2272,15 +2272,16 @@
       "properties": {
         "$comment": { "type": "string" },
         "places": { "type": "integer", "minimum": 1, "description": "Miejsca w kolejce każdego pracującego, razem z pracą w toku i z gotowymi do odbioru." },
-        "hours": { "type": "integer", "minimum": 1, "description": "Ile godzin mogą trwać razem zlecenia czekające." },
+        "hours": { "type": "integer", "minimum": 1, "description": "Na ile godzin naprzód można ustawić kolejkę: reszta pracy w toku i czekające zlecenia razem." },
         "spaces": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["places", "price"],
+            "required": ["places", "hours", "price"],
             "properties": {
               "places": { "type": "integer", "minimum": 2, "description": "Miejsca po zakupie." },
+              "hours": { "type": "integer", "minimum": 1, "description": "Godziny kolejki po zakupie." },
               "price": { "type": "integer", "minimum": 1, "description": "Cena w Punktach Systemu." }
             }
           },

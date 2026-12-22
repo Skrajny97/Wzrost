@@ -15,7 +15,7 @@
 // moved by it (atomic.js), so of two looks at once one moves them, and an
 // action computed before the move never lands after it.
 
-import { MINIGAME_KINDS, chainWorks, nextWorkPlaces, workOrderBlock, plannedTimes, workPlaces, workSpan, workTimeLeft } from '../engine/index.js';
+import { MINIGAME_KINDS, chainWorks, nextWorkPlaces, workOrderBlock, plannedTimes, workHours, workPlaces, workSpan, workTimeLeft } from '../engine/index.js';
 import { assertion, raced, sameVersion } from './atomic.js';
 import { avatarWorkOf, loadCharacter, loadPlayer, workTable } from './characters.js';
 import { content } from './content.js';
@@ -157,6 +157,12 @@ export const waitingBehind = (table) =>
 // The places of the character's queues, and how many a worker's works take:
 // the ended ones and the one under way too.
 export const placesOf = (player) => workPlaces(player.workPlaces ?? [], content());
+const hoursOf = (player) => workHours(player.workPlaces ?? [], content());
+// How long the orders added behind the worker's works may still last (ms).
+const leftFor = (player, avatar, now) => {
+  const running = workBy(player, avatar);
+  return workTimeLeft({ hours: hoursOf(player), endsAt: isWork(running) ? running.ends_at : null, waiting: ordersOf(player, avatar).waiting.map(waits), now });
+};
 export const takenPlaces = (player, avatar) => {
   const { done, waiting } = ordersOf(player, avatar);
   return done.length + waiting.length + (isWork(workBy(player, avatar)) ? 1 : 0);
@@ -171,9 +177,9 @@ export function requirePlace(player, avatar, minutes, now) {
   const running = workBy(player, avatar);
   // Behind a work that ended, or with none, it begins as it is added.
   const atOnce = waiting.length === 0 && (!running || running.ends_at <= now);
-  const block = workOrderBlock({ taken: takenPlaces(player, avatar), places, waiting: waiting.map(waits), span, atOnce }, content());
+  const block = workOrderBlock({ taken: takenPlaces(player, avatar), places, left: leftFor(player, avatar, now), span, atOnce });
   if (block === 'full') throw new ApiError(409, 'queue_full', `Kolejka jest pełna (${places} z ${places}).`);
-  if (block === 'long') throw new ApiError(409, 'queue_too_long', `Zlecenia czekające w kolejce mogą razem trwać najwyżej ${content().orders.hours} h. Wybierz krótszą pracę.`);
+  if (block === 'long') throw new ApiError(409, 'queue_too_long', `Cała kolejka może trwać najwyżej ${hoursOf(player)} h. Wybierz krótszą pracę.`);
 }
 
 // The statement that puts an order of the queue in its row, once the
@@ -188,19 +194,19 @@ export const insertOrder = (db, avatar, row, { kind, placeId, minutes, span, now
     .bind(row.id, workerNumber(avatar), kind, placeId, minutes, span, seed, JSON.stringify(options), now, row.id, row.version + 1);
 
 // The queues for the page (characterView: professions.queue): the places
-// and the next to buy, how many hours the orders waiting may last together,
+// and the next to buy, how many hours a queue may last from now on,
 // and for each worker the character has its ended works and its waiting
 // ones, each as a work under way shows (`view`), with when it begins and
 // ends (null while the queue stands) and its id, and how long the orders
-// waiting may still last (`left`, ms). The work under way itself is the
+// added to it may still last (`left`, ms). The work under way itself is the
 // character's or the Awatar's own.
-export function queueView(player, view) {
+export function queueView(player, view, now) {
   const bought = player.workPlaces ?? [];
   const next = nextWorkPlaces(bought, content());
   const owned = { 0: true, 1: Boolean(player.row.avatar_at), 2: Boolean(player.row.avatar2_at) };
   return {
     places: placesOf(player),
-    hours: content().orders.hours,
+    hours: hoursOf(player),
     // The places to buy now, and those that come to buy after them.
     next,
     later: next && nextWorkPlaces([...bought, next.step], content()),
@@ -212,7 +218,7 @@ export function queueView(player, view) {
         worker: workerNumber(avatar),
         done: done.map((order) => ({ id: order.id, ...view(order) })),
         waiting: waiting.map((order, index) => ({ id: order.id, span: order.span, ...view({ ...order, started_at: planned[index]?.startedAt ?? null, ends_at: planned[index]?.endsAt ?? null }) })),
-        left: workTimeLeft(waiting.map(waits), content()),
+        left: leftFor(player, avatar, now),
       };
     }),
   };

@@ -157,7 +157,7 @@
       "topic": "start",
       "screen": "professions",
       "question": "Jak ustawić kilka prac w Profesjach jedna po drugiej?",
-      "answer": "W zakładce Profesje stuknij postać albo Awatara, a potem „Dodaj zlecenie”. Gdy praca się skończy, następna ruszy sama, także gdy nie grasz.\n- Postać i każdy Awatar mają osobną kolejkę. Mieszczą się w niej 3 zlecenia, licząc to, które trwa, i gotowe, które czekają na odbiór. Za Punkty Systemu powiększysz ją do 5, a potem do 8.\n- Czekające zlecenia mogą razem trwać najwyżej 24 godziny.\n- Składniki schodzą od razu. Gdy usuniesz czekające zlecenie z kolejki, wszystko wróci do postaci.\n- Gdy przerwiesz pracę postaci, jej kolejka stanie i poczeka, aż ją wznowisz. Możesz wtedy iść na wyprawę.\n- To, co gotowe, odbierzesz naraz, z jedną minigrą."
+      "answer": "W zakładce Profesje stuknij postać albo Awatara, a potem „Dodaj zlecenie”. Gdy praca się skończy, następna ruszy sama, także gdy nie grasz.\n- Postać i każdy Awatar mają osobną kolejkę. Mieszczą się w niej 3 zlecenia, licząc to, które trwa, i gotowe, które czekają na odbiór. Za Punkty Systemu powiększysz ją do 5, a potem do 8.\n- Kolejkę ustawisz najwyżej na 15 godzin naprzód, z pracą, która trwa. Przy 5 zleceniach na 18 godzin, a przy 8 na 24.\n- Składniki schodzą od razu. Gdy usuniesz czekające zlecenie z kolejki, wszystko wróci do postaci.\n- Gdy przerwiesz pracę postaci, jej kolejka stanie i poczeka, aż ją wznowisz. Możesz wtedy iść na wyprawę.\n- To, co gotowe, odbierzesz naraz, z jedną minigrą."
     },
     {
       "id": "evolution",

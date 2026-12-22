@@ -611,12 +611,12 @@
     }
   },
   "orders": {
-    "$comment": "Kolejka zleceń (decyzje autora 3139–3143 A i wygląd 3197, 22.12.2026; src/engine/work-orders.js, src/server/work-orders.js, src/server/work-queue.js): places: miejsca w kolejce każdego pracującego, razem z pracą w toku i zleceniami gotowymi do odbioru; hours: ile godzin mogą trwać razem zlecenia czekające; spaces: kolejne rozszerzenia (miejsca po zakupie i cena w Punktach Systemu), kupowane po kolei, raz i na stałe. game: słowa jednej minigry dla wszystkich odbieranych zleceń ({button}: przycisk minigry pierwszego z nich, {value}: procent).",
+    "$comment": "Kolejka zleceń (decyzje autora 3139–3143 A i wygląd 3197, 22.12.2026; src/engine/work-orders.js, src/server/work-orders.js, src/server/work-queue.js): places: miejsca w kolejce każdego pracującego, razem z pracą w toku i zleceniami gotowymi do odbioru; hours: na ile godzin naprzód można ustawić kolejkę, czyli reszta pracy w toku i czekające zlecenia razem (autor 22.12.2026: 15 h przy 3 zleceniach, 18 h przy 5 i 24 h przy 8; dłuższych kolejek ustawionych wcześniej gra nie skraca); spaces: kolejne rozszerzenia (miejsca i godziny po zakupie i cena w Punktach Systemu), kupowane po kolei, raz i na stałe. game: słowa jednej minigry dla wszystkich odbieranych zleceń ({button}: przycisk minigry pierwszego z nich, {value}: procent).",
     "places": 3,
-    "hours": 24,
+    "hours": 15,
     "spaces": [
-      { "places": 5, "price": 500 },
-      { "places": 8, "price": 500 }
+      { "places": 5, "hours": 18, "price": 500 },
+      { "places": 8, "hours": 24, "price": 500 }
     ],
     "game": {
       "kicker": "Kolejka zleceń · jedna minigra dla wszystkich",

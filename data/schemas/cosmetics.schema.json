@@ -11,6 +11,18 @@
     "$comment": {
       "type": "string"
     },
+    "fridays": {
+      "description": "Piątkowe obniżki (src/engine/friday-sale.js): co piątek, cały dzień czasu polskiego, goods przedmiotów ze stałej oferty o percent % taniej, każdy innego rodzaju, najrzadziej kupowane. againDays: po ilu dniach ta sama rzecz może wrócić; newDays: tyle pierwszych dni w sklepie (od since przedmiotu) rzecz nie jest przeceniana. Obu co najmniej tyle, żeby najniższa cena z 30 dni była pełną ceną.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["percent", "goods", "againDays", "newDays"],
+      "properties": {
+        "percent": { "type": "integer", "minimum": 1, "maximum": 90 },
+        "goods": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "againDays": { "type": "integer", "minimum": 31 },
+        "newDays": { "type": "integer", "minimum": 30 }
+      }
+    },
     "discounts": {
       "description": "Obniżki (src/engine/discounts.js): o ile procent, pierwszy i ostatni dzień czasu polskiego (oba całe) i id przecenionych przedmiotów.",
       "type": "array",
@@ -102,7 +114,8 @@
                   "shine",
                   "frost",
                   "pulse",
-                  "fireflies"
+                  "fireflies",
+                  "amber"
                 ]
               },
               "points": {
@@ -115,7 +128,7 @@
             }
           },
           "aura": {
-            "description": "Światło aury: kolor poświaty (glow), kolor drobinek (spark) i ich ruch (sparks: drift krąży, rise leci w górę, fall prószy w dół, leaves opada liśćmi na boki, flare strzela w górę przy bijącej poświacie, orbit okrąża postać, twinkle rozbłyskuje gwiazdkami w miejscu, sparkler strzela na boki jak zimne ognie).",
+            "description": "Światło aury: kolor poświaty (glow), kolor drobinek (spark) i ich ruch (sparks: drift krąży, rise leci w górę, fall prószy w dół, leaves opada liśćmi na boki, flare strzela w górę przy bijącej poświacie, orbit okrąża postać, twinkle rozbłyskuje gwiazdkami w miejscu, sparkler strzela na boki jak zimne ognie, bloom wznosi się wokół postaci dwoma warkoczami iskier). glow2: drugi kolor poświaty, w który przechodzi pierwszy; spark2: kolor drugiego warkocza.",
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -128,7 +141,15 @@
                 "type": "string",
                 "pattern": "^#[0-9a-f]{6}$"
               },
+              "glow2": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
               "spark": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "spark2": {
                 "type": "string",
                 "pattern": "^#[0-9a-f]{6}$"
               },
@@ -141,7 +162,8 @@
                   "flare",
                   "orbit",
                   "twinkle",
-                  "sparkler"
+                  "sparkler",
+                  "bloom"
                 ]
               }
             }
@@ -164,7 +186,8 @@
                   "smoke",
                   "fire",
                   "frost",
-                  "forest"
+                  "forest",
+                  "fern"
                 ]
               }
             }
@@ -214,6 +237,11 @@
                     "description": "Ile pustych wierszy klatka ma pod łapami, gdy innych niż 14 (src/client/pet-places.js).",
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "tall": {
+                    "description": "Ile wierszy ma to, co narysowane, u chowańca przy głowie postaci, gdy innych niż 35 (Rusałka): ogniki omijają go wyżej albo niżej (src/client/pet-places.js).",
+                    "type": "integer",
+                    "minimum": 1
                   },
                   "fly": {
                     "description": "Lata po całej scenie Walki (ogniki): od krawędzi do krawędzi i od drogi pod niebo, raz przed postacią, raz za nią, według scene-pet-fly-x w styles.css, a nie stoi w swoim miejscu (foot, ride). Dwa naraz lecą każdy na swojej wysokości. Arkusz to ruch w miejscu, ogonem w lewo.",
@@ -306,6 +334,11 @@
             "enum": [
               "winter"
             ]
+          },
+          "since": {
+            "description": "Dzień (czasu polskiego), od którego przedmiot jest w stałej ofercie. Przez pierwsze dni (fridays.newDays) nie trafia do piątkowych obniżek. Bez tego pola przedmiot jest w sklepie od dawna.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "sale": {
             "description": "Przedmiot w sprzedaży tylko od dnia from (bez niego: od razu) do końca dnia until, czasu polskiego. Do tego dnia stoi też w zakładce Limitowane (src/engine/limited-goods.js), a potem widać go tylko u postaci, która go kupiła. Nie dla przedmiotów z event albo season, które mają swoje dni.",

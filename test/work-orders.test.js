@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { chainWorks, createRng, generateItem, minigameChallenge, nextWorkPlaces, plannedTimes, workOrderBlock, workPlaces, workTimeLeft } from '../src/engine/index.js';
+import { chainWorks, createRng, generateItem, minigameChallenge, nextWorkPlaces, plannedTimes, workHours, workOrderBlock, workPlaces, workTimeLeft } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -48,18 +48,25 @@ describe('the queue of orders in the engine', () => {
     assert.deepEqual(plannedTimes(null, [order('a', 30)]), [null]);
   });
 
-  test('three places, five and eight for 500 Punkty Systemu each, and a day of waiting orders at most', () => {
+  // The author, 22.12.2026, on a player's idea: „mądre z tym ograniczeniem
+  // godzin” and „przy 8 kolejkach wtedy maksymalne zlecenia ustawione do 24h”.
+  test('three places, five and eight for 500 Punkty Systemu each, set 15, 18 and 24 hours ahead', () => {
     assert.deepEqual([[], [1], [1, 2]].map((steps) => workPlaces(steps, content)), [3, 5, 8]);
-    assert.deepEqual([[], [1], [1, 2]].map((steps) => nextWorkPlaces(steps, content)), [{ step: 1, places: 5, price: 500 }, { step: 2, places: 8, price: 500 }, null]);
-    const waiting = [order('a', 12 * 60), order('b', 8 * 60)];
-    assert.equal(workTimeLeft(waiting, content), 4 * HOUR);
-    const block = (more) => workOrderBlock({ taken: 2, places: 5, waiting, span: 4 * HOUR, ...more }, content);
+    assert.deepEqual([[], [1], [1, 2]].map((steps) => workHours(steps, content)), [15, 18, 24]);
+    assert.deepEqual([[], [1], [1, 2]].map((steps) => nextWorkPlaces(steps, content)), [{ step: 1, places: 5, hours: 18, price: 500 }, { step: 2, places: 8, hours: 24, price: 500 }, null]);
+    // What is left of the work under way counts, not what has passed of it.
+    const queue = { hours: 15, endsAt: 7 * HOUR, waiting: [order('a', 4 * 60)], now: 1 * HOUR };
+    assert.equal(workTimeLeft(queue), 5 * HOUR);
+    assert.equal(workTimeLeft({ ...queue, now: 5 * HOUR }), 9 * HOUR);
+    assert.equal(workTimeLeft({ ...queue, now: 8 * HOUR }), 11 * HOUR);
+    assert.equal(workTimeLeft({ ...queue, endsAt: null }), 11 * HOUR);
+    assert.equal(workTimeLeft({ ...queue, waiting: [order('a', 12 * 60), order('b', 12 * 60)] }), 0);
+    const block = (more) => workOrderBlock({ taken: 2, places: 5, left: 4 * HOUR, span: 4 * HOUR, ...more });
     assert.equal(block({}), null);
     assert.equal(block({ span: 4 * HOUR + 1 }), 'long');
     assert.equal(block({ taken: 5 }), 'full');
     // One that begins at once may be as long as its profession allows.
-    assert.equal(block({ waiting: [], span: 48 * HOUR, atOnce: true }), null);
-    assert.equal(block({ waiting: [], span: 48 * HOUR }), 'long');
+    assert.equal(block({ left: 0, span: 48 * HOUR, atOnce: true }), null);
   });
 });
 
@@ -209,7 +216,7 @@ describe('the queue of orders through the API', () => {
     assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409]);
     assert.equal((await buy(1)).data.error.code, 'owned');
     const five = await look(0);
-    assert.deepEqual([five.systemPoints, five.professions.queue.places, five.professions.queue.next, five.professions.queue.later], [700, 5, { step: 2, places: 8, price: 500 }, null]);
+    assert.deepEqual([five.systemPoints, five.professions.queue.places, five.professions.queue.next, five.professions.queue.later], [700, 5, { step: 2, places: 8, hours: 24, price: 500 }, null]);
     assert.equal((await rows('characters'))[0].system_points_paid, 700);
     await gather(60);
     await gather(60);
@@ -221,17 +228,33 @@ describe('the queue of orders through the API', () => {
     assert.equal((await gather(60)).data.error.code, 'queue_full');
   });
 
-  test('the orders waiting last a day together at most; the one under way does not count', async () => {
+  test('a queue is set 15 hours ahead at most with three places, 18 with five and 24 with eight, the work under way counted', async () => {
     await gather(720);
-    assert.equal((await gather(720)).status, 201);
-    assert.equal(queueOf(await look(0)).left, 12 * HOUR);
-    assert.equal((await gather(720)).status, 201);
+    assert.deepEqual([queueOf(await look(0)).left, (await look(0)).professions.queue.hours], [3 * HOUR, 15]);
+    const long = await gather(240);
+    assert.deepEqual([long.status, long.data.error.code], [409, 'queue_too_long']);
+    assert.match(long.data.error.message, /najwyżej 15 h/);
+    assert.equal((await gather(180)).status, 201);
+    assert.equal((await gather(30)).data.error.code, 'queue_too_long');
     await set('system_points = 1000');
     await post('/api/professions/queue/places', { step: 1 });
-    const long = await gather(60);
-    assert.deepEqual([long.status, long.data.error.code], [409, 'queue_too_long']);
-    // Once the first ends, twelve of those hours are under way.
-    assert.equal((await gather(60, 721)).status, 201);
+    assert.deepEqual([queueOf(await look(0)).left, (await look(0)).professions.queue.hours], [3 * HOUR, 18]);
+    await post('/api/professions/queue/places', { step: 2 });
+    assert.deepEqual([queueOf(await look(0)).left, (await look(0)).professions.queue.hours], [9 * HOUR, 24]);
+    // Two hours on there are two more to set.
+    assert.equal(queueOf(await look(120)).left, 11 * HOUR);
+  });
+
+  test('a queue set longer before stays as it is, and takes an order again once it is short enough', async () => {
+    await gather(720);
+    await gather(180);
+    // As the queue of 0.8.57 let it: 24 hours of waiting orders.
+    await (await db()).prepare('UPDATE work_orders SET minutes = 1440, span = ?').bind(24 * HOUR).run();
+    const own = queueOf(await look(0));
+    assert.deepEqual([own.waiting.length, own.waiting[0].span, own.left], [1, 24 * HOUR, 0]);
+    assert.equal((await gather(30)).data.error.code, 'queue_too_long');
+    // The long one is under way with 14 hours of it left.
+    assert.equal((await gather(60, 22 * 60)).status, 201);
   });
 
   test('the character and each Awatar have queues of their own', async () => {

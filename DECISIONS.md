@@ -3678,6 +3678,21 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 6. **Kolejność:** najpierw jedna strona dla autora (co robi każda statystyka i kto rozdaje punkty), potem liczby, na końcu balans form (3203–3207) na nowych statystykach. Postacie, które już są, nie mogą na zmianie stracić punktów.
 7. **Jedno wydanie.** „nowe statystyki mają być razem z pełnym balansem wdrażane”: statystyki, rozdawanie punktów i balans form wchodzą do gry razem.
 
+## Kolejka zleceń: na ile godzin naprzód (22.12.2026)
+
+Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała limit godzin: krótkie prace da się wtedy ustawić jedna za drugą, a gracz i tak zagląda do gry. Autor: „mądre z tym ograniczeniem godzin, ale jak ktoś sobie ustawił już coś na dłużej to tego nie bedziemy kasować. I przy 8 kolejkach wtedy maksymalne zlecenia ustawione do 24h”.
+
+1. **Limit:** 3 zlecenia do 15 godzin, 5 zleceń do 18 godzin, 8 zleceń do 24 godzin (`orders` w `data/professions.json`: `hours` i `spaces[].hours`).
+2. **Co się liczy** (brakujący szczegół): reszta pracy, która trwa, i wszystkie czekające zlecenia razem. Z każdą godziną robi się więc miejsce na następną. Dotąd limit wynosił 24 godziny samych czekających, przy każdej liczbie miejsc.
+3. **Dłuższe kolejki ustawione wcześniej zostają.** Nowe zlecenie dodasz do takiej, gdy zostanie w niej mniej godzin niż limit.
+4. **Pierwsza praca** może trwać tyle, na ile pozwala jej profesja.
+5. **Okno „Więcej miejsc”** mówi też, na ile godzin naprzód ustawisz kolejkę po zakupie.
+
+## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
+
+1. **List gończy ma znowu swój pasek** z obrazkiem poszukiwanego, imieniem i miejscem. Autor: „List gończy w nowej Eksploracji musi być podpisany ikonką stwora też, najlepiej starym paskiem tak naprawdę”. Stoi pod „Twoją wyprawą”, w krainie i na miejscu, gdzie poszukiwany żyje, oraz w trakcie wyprawy do tego miejsca. Znikł za to sam napis „List gończy” i pasek schowany w oknie Bestiariusza.
+2. **Kwadraty rodzajów ekwipunku na Targowisku** pokazują przedmiot Tier I klasy postaci, a nie to, co postać nosi. Autor: „powinny jawić się jakieś ustandaryzowane wybrane pod daną klasę, najlepiej Tier I danej klasy, bo jak talizman niezałożony na przykład to się świeci puste miejsce”. Forma, która walczy bronią innej klasy (np. Nekromanta), ma jej przedmioty (`firstBase` w `src/engine/gear.js`).
+
 ## Sklep Systemu: obniżki na Święta i zakładka „Przecenione” (22.12.2026)
 
 Autor: „Trzeba też zrobić jakieś rabaty.”, „myślę o przecenieniu tych limitowanych rzeczy, które są do 24 grudnia właśnie w dzień 24 grudnia na przykład o 50%, a do tego od 24 grudnia do 31 grudnia reszta (czyli renifer i reszta limitek) o 20%” i „w kwestii rabatów oczywiście warto wtedy poza kategorią Limitowane zrobić jeszcze kategorię "Przecenione"”.
@@ -3689,7 +3704,21 @@ Autor: „Trzeba też zrobić jakieś rabaty.”, „myślę o przecenieniu tych
 5. **Przy cenie** jest cena przekreślona, procent i najniższa cena z 30 dni przed obniżką, jak każe ustawa o informowaniu o cenach (art. 4 ust. 2).
 6. **Dane, nie kod:** `discounts` w `data/cosmetics.json` ma procent, pierwszy i ostatni dzień i listę rzeczy (`src/engine/discounts.js`). Dwie obniżki się nie dodają, liczy się większa.
 7. **Brakujący szczegół:** kto kupił coś przed obniżką, nie dostaje różnicy. Autor o tym nie pisał.
-8. **Następny krok, jeszcze nie w grze: piątki.** „w piątki robić rabaty ogólne na rzeczy w sklepie systemu, które najrzadziej schodzą - 5 takich itemów, każdy z innej kategorii. Rabat też 20%”.
+8. **Piątki** są osobno: zob. „Sklep Systemu: piątkowe obniżki”.
+
+## Sklep Systemu: piątkowe obniżki (22.12.2026)
+
+Autor: „w piątki robić rabaty ogólne na rzeczy w sklepie systemu, które najrzadziej schodzą - 5 takich itemów, każdy z innej kategorii. Rabat też 20%”.
+
+1. **Co piątek, przez cały dzień czasu polskiego,** pięć rzeczy ze stałej oferty jest o 20% tańszych, każda innego rodzaju (ramka, tło, aura, ślady, wygląd wierzchowca, chowaniec, skórka, wygląd Obozu). Pierwszy raz 25.12.2026. Bez rzeczy limitowanych, sezonowych i z wydarzeń oraz bez Rozszerzeń.
+2. **„Najrzadziej schodzą”.** Gra nie prowadzi spisu zakupów, więc liczy, ile postaci ma daną rzecz (`characters.cosmetics`). W każdym rodzaju wybiera tę, którą ma najmniejsza część postaci, a z tych pięć najrzadszych. Skórkę liczy tylko wśród postaci jej klasy. Rzecz z kodu albo podarowana przez autora liczy się jak kupiona.
+3. **Raz na tydzień, nie przy każdym wejściu.** Wybór robi zegar serwera w ostatnie dwie godziny czwartku i zapisuje go w bazie (`friday_sales`), więc jest ten sam dla wszystkich przez cały dzień. Gdyby w czwartek się nie udało, robi to pierwsza minuta piątku.
+4. **Odpoczynek.** Ta sama rzecz wraca najwcześniej po ośmiu tygodniach, a nowa (`since` w `data/cosmetics.json`) nie jest przeceniana przez pierwsze 30 dni. Dzięki temu najniższa cena z 30 dni zawsze jest pełną ceną. Rzecz bez `since` jest w sklepie od dawna. Gdy w jakimś rodzaju nic nie zostaje, wchodzi inny rodzaj.
+5. **W sklepie:** zakładka „Przecenione” i zakładka danej rzeczy, z napisem „Tylko dziś”, ceną przekreśloną, −20% i najniższą ceną z 30 dni. Kropka na stoisku i na zakładce, dopóki gracz tam nie zajrzy.
+6. **Cenę ustala serwer.** Strona wysyła cenę, na którą zgodził się gracz. Gdy obniżka skończyła się o północy, serwer nic nie sprzedaje i mówi, ile rzecz kosztuje teraz.
+7. **Liczby w danych:** `fridays` w `data/cosmetics.json` (procent, ile rzeczy, po ilu dniach rzecz wraca, ile dni nowa rzecz czeka). `discounts` może teraz obniżać także rzeczy ze stałej oferty, a sprawdzanie danych to przepuszcza.
+8. **Dlaczego osiem tygodni** (brakujący szczegół): przy pięciu te same 25 rzeczy wracałyby co piąty piątek, a 19 z 44 nie trafiłoby na obniżkę nigdy. Przy ośmiu dostają ją prawie wszystkie, dalej po pięć w tygodniu. To jedna liczba (`againDays`).
+9. **Testy:** `test/friday-sale.test.js` (wybór, cały rok piątków, północ czasu polskiego, zakup) i `test/limited-goods-page.test.js` (strona).
 
 ## Zaklinaczka: „Warto zakląć” według tego, co statystyka naprawdę daje (zgłoszenie gracza, 22.12.2026)
 
@@ -4202,9 +4231,27 @@ Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szy
    - **W Safari i we wszystkich przeglądarkach iPhone'a rysuje strona, prosto z arkuszy** (22.12.2026, `drawsAsSafari` w `src/client/flight.js`). W silniku Safari (WebKit 26 na Linuksie) wątek rusza i jego próba przechodzi, ale przy dwóch i więcej Smokach strona padała po kilku sekundach, a raz zamiast jednego Smoka stał czarny prostokąt. Dzieje się to w części WebKita, która na Linuksie zastępuje kartę graficzną: bez niej strona stoi. iPhone tej części nie ma, więc nie wiadomo, czy zdarza się to na telefonie. Wątek i tak nic tam nie daje: rysowanie z arkuszy zamiast z liczb kosztuje główny wątek prawie tyle co konie (pięć Smoków 52 ms na sekundę, konie 46; z aurami 85 i 77; z liczb było 80 i 207). Obraz jest ten sam (najwyżej 2 z 255 odcieni różnicy w pojedynczych pikselach). Światło aury to jeden biały arkusz dla całej drużyny (ok. 18 MB, tylko gdy Smok ma aurę), barwiony przy rysowaniu.
    - **Aura** świeci wokół Smoka i jeźdźca, a cień i ogień zostają bez niej.
 
-## Turoń i Bies: wierzchowce ze słowiańskich podań (22.12.2026, chód czeka na ocenę)
+## Kolekcja słowiańska w Sklepie Systemu (3213–3327, 22.12.2026)
 
-Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś”. Przyjął rysunek Turonia (wersja 1) i Biesa (wersja 1), każdy po 1200 Punktów Systemu, na stałe w Sklepie Systemu.
+Autor (22.12.2026): „chcemy zrobić jakiegoś wierzchowca i w ogóle trochę kosmetyków (w tym skórek) w stylu słowiańskim” i „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś. Skórki musisz motyw wymyślić i zrobić każdą klasę w tym motywie. Ramkę motyw typowo słowiański pradawny. Chowaniec też jakiś stwór”.
+
+1. **Co jest w kolekcji.** Pięć strojów dawnych bogów, po jednym dla klasy, po 800 Punktów Systemu: Zbroja Swaroga (Wojownik), Strój Dziewanny (Łucznik), Szata Welesa (Mag), Szaty Dadźboga (Kleryk), Płaszcz Marzanny (Cień). Ramka Słupy chramu i aura Kwiatu Paproci po 500, tło Gaj posągów i ślady Kwiatu Paproci po 300. Chowańce Domowik, Rusałka i Strzyga po 1000. Wszystko zostaje w sklepie na stałe. Wierzchowce Turoń i Bies mają własny wpis.
+2. **Bez kołowrotów.** Hafty to szachownice, linie i kropki, a słońce to gładki krąg, żeby żaden wzór nie przypominał znaków używanych przez skrajne ugrupowania.
+3. **Przyjęte rysunki.** Mężczyźni: Swaróg 1, Dziewanna 2, Weles 1, Dadźbóg 1, Marzanna 2. Kobiety: Swaróg 1, Dziewanna 1, Weles 1, Dadźbóg 2, Marzanna 1. Ramka i tło w wersji 2.
+4. **Chody.** Głowa z klatki startowej jest w każdej klatce ta sama, a czerwony haft na dole koszuli namalowany ręcznie jednakowo w ośmiu klatkach, bo PixelLab gubił jego kolor. Marzanna wróciła raz z uwagą „słabo zarysowane oczy w masce”: szczelina to teraz ciemny, skośny migdał z bladoniebieskim światłem w środku, te same piksele w każdej klatce i na wierzchowcu.
+5. **Jeźdźcy.** Mężczyźni: Swaróg 1, Dziewanna 2, Weles 2, Dadźbóg 2, Marzanna 2. Kobiety: Swaróg 1, Dziewanna 2, Weles 2, Dadźbóg 1, Marzanna 1. Autor o jeźdźcu Welesa: „nie jest taka sama jak w chodzie ta twarz a jeśli jest to w chodzie też do zmiany”, a o Dziewannie: „twarz brzydka”. Dlatego każdy z dziesięciu jeźdźców ma teraz głowę wziętą ze swojego chodu: zmniejszoną do 85% (`tools/rider-bake.py`, całe wiersze i kolumny) i z twarzą poprawioną ręcznie. Strój i siedzenie zostały z rysunku PixelLab. Weles dostał nową twarz także w chodzie, według portretu, jednakową w ośmiu klatkach. Autor przyjął dziewięciu z dziesięciu (3313–3320, 3322, 3323), a o zmniejszonych twarzach napisał: „W jeździe jest skurczona ta twarz, ale chyba tak musi być dla proporcji...”. Kobieta Welesa wróciła (3321): „trzeba ten piksel czarny na brodzie w chodzie ogarnąć i poprawić całą twarz w jeździe”. Ciemny piksel w rogu jej brody jest teraz cieniem skóry, a samotne czarne piksele pod brodą są włosami, w każdej klatce i odcieniu. Twarz na wierzchowcu jest narysowana od nowa według chodu, jego kolorami: miękka brew, małe ciemne oko z jednym jasnym pikselem i blade usta. Tę wersję przyjął (3327). Jeźdźców pokazujemy autorowi na jednym wierzchowcu i duże, bo: „jak dajesz wyglądy jeźdźców to dawaj na jednym wierzchowcu bo nie widać ich dobrze”.
+6. **Miejsce w siodle.** `tools/rider-place.py` liczy siodło 21 pikseli za kolanem na szkicu, więc jeździec narysowany mniejszy i potem powiększony siedział za bardzo z przodu. Jeźdźcy kolekcji są cofnięci o 21 × (skala − 1) pikseli, tak że kolano wypada tam, gdzie u jeźdźców w grze.
+7. **Chowańce.** Rusałka jest na portrecie i na karcie sklepu mniejsza (22 piksele), po uwadze autora „w karcie sklepu systemu powinna być mniejsza (i na karcie postaci pewnie też)”. Unosi się przy postaci, a nie lata po całej scenie jak ogniki. Strzyga ma w każdej klatce tę samą twarz, a jej krok to pół kroku tam i z powrotem.
+8. **Dwa chowańce przy głowie naraz.** Kruk i Rusałka mają to samo miejsce, więc drugi z nich leci za postacią, także z Drużyną. `walk.tall` w danych mówi, ile wierszy zajmuje taki chowaniec, żeby ogniki omijały go wyżej albo niżej (`src/client/pet-places.js`).
+9. **Własne miejsca na portrecie.** Kruk ma miejsce na każdym z dziesięciu portretów, a Rusałka i ogniki osobne przy Dziewannie i Dadźbogu, żeby nie zasłaniały dziewanny i snopa.
+10. **Ramka i połysk.** Na Słupach chramu błyszczą tylko cztery bursztyny, jeden po drugim, a połysk nie idzie po całej ramce. Przy okazji zniknęła jasna smuga, którą połysk zostawiał na Złotej ramce i na pozostałych.
+11. **Odcienie skóry.** Kolor skóry zmienia tylko skóra. Obok szyi Wojownika odcień łapał też brzeg kołnierza, a u innych pojedyncze piksele włosów, rękawów i rąbka: to, co w chodzie rusza się z ubraniem, zostaje teraz w kolorze ubrania.
+12. **Aura i ślady** Kwiatu Paproci rysuje sama gra, bez nowych obrazków. Aura to złote światło, które na brzegach przechodzi w granat, i dwa warkocze iskier, złoty i niebieski (`sparks: bloom`, `src/client/cosmetics.js`, `scenes.js`, `baked.js`). Przy każdym kroku wyrasta paproć i na chwilę zakwita na niej złoty kwiat (`src/client/trail-bands.js`).
+13. **Od kiedy w sklepie.** Każda rzecz z kolekcji ma w danych `since`, dzień wydania. Niczego nie ogranicza: późniejsze piątkowe rabaty na rzeczy, które schodzą najrzadziej, mają nie liczyć nowości z pierwszych tygodni.
+
+## Turoń i Bies: wierzchowce ze słowiańskich podań (3264, 3265, 22.12.2026)
+
+Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś”. Przyjął rysunek Turonia (wersja 1) i Biesa (wersja 1), każdy po 1200 Punktów Systemu, na stałe w Sklepie Systemu. Chód obu też jest przyjęty (3264, 3265).
 
 1. **Chód jest z przyjętych rysunków, bez nowych.** `tools/walk-rig.py` rozcina rysunek na części (nogi, szczękę, dzwonki, wstążki, ogon, bursztyn, czaprak) i porusza nimi z dokładnością do piksela. `tools/mount-trots.py` składa z tego klatki, a `test/flight.test.js` pilnuje, że żadna się nie powtarza, że stopy są na drodze i że jeździec nie podskakuje.
    - **Tempo:** 20 klatek na sekundę. Jeden krok Turonia trwa 1,1 s, a Biesa 1,2 s. Cała pętla to cztery kroki, więc głowa, szczęka i wstążki nie robią w kółko tego samego.
@@ -7698,7 +7745,7 @@ Czwarty etap przyjętych propozycji 1575–1584 (zob. niżej „Znak dnia i «Co
    - Wyprawa, która wyruszyła przed 0.6.70, nie ma wieści: karty nie ma.
 2. **Walki liczą się przy wyruszeniu.** `beginHunt` liczy całą wyprawę od razu (`runAtStart` w `src/server/hunts.js`) i zapisuje ją w osobnej tabeli `hunt_runs` (migracja 0195), a nie w `activities`. Dzięki temu wczytanie postaci nie ciągnie 17–47 KB wyprawy, a strona nigdy nie dostaje tego, co dopiero się zdarzy: serwer (`GET /api/hunts/news`) daje tylko to, co już minęło, i chwilę następnej wieści. „Walka 3 z 6” liczy walki zaplanowane, więc wcześniejszy koniec wyprawy nie wychodzi przed czasem.
 3. **Czas prawdziwy.** Chwila każdej wieści to jej część prawdziwego czekania (`newsMoment`): wierzchowiec, dar Drużyny i „Przewiń” skracają je, więc wieści przychodzą o tyle wcześniej.
-4. **Raport mówi to samo co wieści:** odbiór bierze zapisaną wyprawę. Wyprawy sprzed 0.6.70 oraz Szybkie i Błyskawiczne Polowanie, które kończą się od razu, liczą się przy odbiorze jak dotąd. Wyprawa Przymierza liczy się przy wyruszeniu z całą drużyną echa.
+4. **Raport mówi to samo co wieści:** odbiór bierze zapisaną wyprawę. Wyprawy sprzed 0.6.70 liczą się przy odbiorze jak dotąd, a Szybkie i Błyskawiczne Polowanie od 22.12.2026 też przy wyruszeniu (zob. ostatni punkt). Wyprawa Przymierza liczy się przy wyruszeniu z całą drużyną echa.
 5. **Mikstury wzmacniające (rozstrzygnięte bez pytania, zgodnie z 1581 A i z wyprawami Przymierza):** liczą się te, z którymi postać wyruszyła. Wypita w drodze albo po powrocie, przed odebraniem raportu, działa od następnej wyprawy, a gra mówi to przy piciu: „Postać walczy w tej wyprawie tak, jak wyruszyła, więc ten bonus zadziała od następnej wyprawy.” Odbiór raportu nadal zdejmuje tylko walki, w których mikstury zadziałały, „w wysokości zadanej przed wyprawą”. Mikstury leczenia działają jak dotąd.
 6. **Przerwanie wyprawy:** dopóki wieści nie pokazały omdlenia, jak dotąd (nic nie zyskujesz i nic nie tracisz). Gdy już pokazały, wyprawy nie da się przerwać, bo przerwanie cofnęłoby omdlenie i jego koszt: „Postać omdlała w walce i wraca już do obozu, więc tej wyprawy nie da się przerwać. Odbierz raport, gdy wróci.” Przycisk „Przerwij eksplorację” znika wtedy z ekranu.
 7. **Co jeszcze bierze się przy wyruszeniu:** czy to pierwsza wyprawa postaci, poznane stwory Bestiariusza i kolekcja kart Talii Systemu. Teksty znalezisk i imiona stworów są w języku z chwili wyruszenia. „Uczciwy wynik” zostaje: ekwipunek i punkty są zablokowane do odbioru raportu.
@@ -7716,6 +7763,7 @@ Czwarty etap przyjętych propozycji 1575–1584 (zob. niżej „Znak dnia i «Co
     - Tytuł karty zwija ją i rozwija (`foldPart` z kluczem `hunt-news`, jak inne zwijane części gry). Na początku karta jest rozwinięta, a gra pamięta wybór na tym urządzeniu, także po wczytaniu strony od nowa.
     - Drobna zmiana w istniejącym ekranie, więc bez makiet. Sprawdzone na zrzutach z telefonu (375 px) i komputera (1366 px): kolejność, zwijanie, stan po wczytaniu strony od nowa, bez przewijania na boki.
     - Pliki: `src/client/hunt-news.js`, `src/client/screens/combat.js`.
+13. **Szybkie i Błyskawiczne Polowanie też zapisane przy wyruszeniu (22.12.2026).** Autor o zmianie statystyk: „niech wyprawa ma zapisany stary tryb jakby”. Oba polowania ruszają i oddają raport w jednym żądaniu, więc dla gracza nic się nie zmienia: raport jest ten sam i od razu, wieści nie ma. Zapis (`hunt_runs`) przydaje się tylko wtedy, gdy odbiór się nie uda, np. zerwie się połączenie z bazą: odebrane później polowanie kończy się tak, jak wyruszyło, nawet gdy postać albo zasady zdążyły się zmienić. Tak samo z echami Przymierza (`setOut` w `src/server/parties.js`). Test: `test/set-out-rules.test.js`.
 
 ## Znak dnia i „Co przyniesie wyprawa” (1578, 1583; 8.12.2026, od 0.6.69)
 

@@ -71,6 +71,25 @@ export function gearLists(key, content) {
   return { weapons: gear?.weapons ?? cls.weapons, offhands: gear?.offhands ?? cls.offhands, armor: gear?.armor ?? cls.armor };
 }
 
+// The Tier I item of a slot for a gear key: the first of the kinds it wears
+// there, or of the slot where every class wears one kind (gloves, boots, the
+// jewellery). For a picture that stands for the slot whatever the character
+// wears (the author, 22.12.2026, on the Targowisko: „zamiast ikony z
+// ekwipunku powinny jawić się jakieś ustandaryzowane wybrane pod daną klasę,
+// najlepiej Tier I danej klasy, bo jak talizman niezałożony na przykład to
+// się świeci puste miejsce”).
+/**
+ * @param {string} slotId
+ * @param {string} key
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function firstBase(slotId, key, content) {
+  const first = /** @type {Record<string, any>[]} */ (Object.values(content.basesById)).filter((base) => base.slot === slotId && !base.family);
+  const worn = Object.values(gearLists(key, content)).flat();
+  return worn.find((id) => first.some((base) => base.id === id)) ?? first[0]?.id ?? null;
+}
+
 // Who wears a kind of gear (a base's family) beside the classes whose own
 // gear it is, for the cards (the author, 15.11.2026: „niech Nekromanta czy
 // jego dalsze ewolucje mogą nosić tylko to co Mag za broń i w ogóle tak

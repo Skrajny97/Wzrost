@@ -205,7 +205,7 @@ export function mountWorkQueue(container, { params, navigate }) {
       .map(({ href, name: label, note }) => [note && small(t(note)), h('a', { class: 'button button--world', href, text: t(label) })]),
   ];
   // Why the slider ends before the goods do: the hours the queue has left.
-  const shortQueue = (fits, most) => fits < most && small(t('Czekające zlecenia mogą razem trwać najwyżej {hours} h.', { hours: character().professions.queue.hours }));
+  const shortQueue = (fits, most) => fits < most && small(t('Cała kolejka może trwać najwyżej {hours} h.', { hours: character().professions.queue.hours }));
   // The last step's button, in sight over the bottom tabs however long the
   // step is.
   const goBar = (button) => h('div', { class: 'wq-go' }, button);
@@ -226,7 +226,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     if (!worker.queued) return Infinity;
     return Math.floor(worker.left / 60000 / (1 - (character().professions.haste ?? 0)) + 1e-6);
   };
-  const tooLong = () => h('p', { class: 'herb-room herb-room--full', text: t('Zlecenia czekające w kolejce mogą razem trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours: character().professions.queue.hours }) });
+  const tooLong = () => h('p', { class: 'herb-room herb-room--full', text: t('Cała kolejka może trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours: character().professions.queue.hours }) });
   // The most of a work of `each` minutes a piece that fits there.
   function mostInQueue(most, each) {
     const left = minutesLeft();
@@ -464,6 +464,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     openSheet(
       h('h2', { class: 'sheet-title', text: t('Więcej miejsc w kolejce') }),
       h('p', { class: 'sheet-text', text: t('{next} zleceń zamiast {now}, na zawsze: dla tej postaci i jej Awatarów, we wszystkich profesjach.', { next: next.places, now: places }) }),
+      h('p', { class: 'sheet-text', text: t('Kolejkę ustawisz wtedy na {next} h naprzód zamiast {now} h.', { next: next.hours, now: hours }) }),
       h('p', { class: 'wq-row' }, h('span', { text: t('Masz') }), h('b', { class: 'wq-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), countOf(have, 'Punkt Systemu', 'Punkty Systemu', 'Punktów Systemu'))),
       h('button', {
         type: 'button',
@@ -479,7 +480,7 @@ export function mountWorkQueue(container, { params, navigate }) {
           }),
       }),
       have < next.price && h('p', { class: 'muted', text: t('Brakuje jeszcze {points} Punktów Systemu.', { points: count(next.price - have) }) }),
-      h('p', { class: 'muted', text: [later && t('Potem możesz dokupić miejsca do {places} zleceń, za kolejne {price}.', { places: later.places, price: count(later.price) }), t('Czekające zlecenia mogą razem trwać najwyżej {hours} h.', { hours })].filter(Boolean).join(' ') }),
+      later && h('p', { class: 'muted', text: t('Potem możesz dokupić miejsca do {places} zleceń i {hours} h, za kolejne {price}.', { places: later.places, hours: later.hours, price: count(later.price) }) }),
     );
   }
 
@@ -1102,7 +1103,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     const who = {
       send: (path, body) => add(path, body),
       start: (button, words) => (button.textContent = workerState(number).queued ? t('Dodaj do kolejki') : words),
-      when: (minutes) => (minutes > minutesLeft() ? t('Zlecenia czekające w kolejce mogą razem trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours: character().professions.queue.hours }) : whenText(number, minutes)),
+      when: (minutes) => (minutes > minutesLeft() ? t('Cała kolejka może trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours: character().professions.queue.hours }) : whenText(number, minutes)),
     };
     step(
       t('Co oprawić?'),

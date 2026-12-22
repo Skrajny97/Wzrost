@@ -32,6 +32,7 @@ import {
 } from './fortress.js';
 import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
+import { fridaysReady, pickFridayGoods } from './friday-sale.js';
 import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duels.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
@@ -867,6 +868,9 @@ export default {
       // The Targowisko's offers that ended (market.js), where the Osada is.
       () => settlementOn() && settleMarket(env.DB, controller.scheduledTime),
       () => settlementOn() && drawLotteries(env.DB, controller.scheduledTime),
+      // The five goods of the Sklep Systemu cheaper on the Friday that comes,
+      // picked late on the Thursday (friday-sale.js).
+      () => pickFridayGoods(env.DB, controller.scheduledTime),
       // The queues of orders in the Profesje whose work ended with nobody in
       // the game (work-orders.js), before the notices of what ended.
       () => advanceWorks(env.DB, controller.scheduledTime),
@@ -967,6 +971,7 @@ async function answer(request, env, url) {
     // league's tests in guild-wars.test.js): a request may give its moment
     // in X-Test-Now, so a test of a week runs the same on any day.
     const now = env.TEST_CLOCK === 'on' && request.headers.has('X-Test-Now') ? Number(request.headers.get('X-Test-Now')) : Date.now();
+    await fridaysReady(env.DB, now);
     return await found.route.handler({ request, env, now, params: found.params });
   } catch (error) {
     if (error instanceof ApiError) return errorResponse(error);

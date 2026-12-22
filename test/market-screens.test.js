@@ -173,7 +173,7 @@ describe("the Targowisko's screens through the API", () => {
     await stands('Zielarka', { count: 5 });
     const view = await screen('Kupiec', 'buy');
     const slot = (id) => view.slots.find((one) => one.id === id);
-    assert.deepEqual([slot('ring'), slot('head'), slot('weapon')], [{ id: 'ring', offers: 3, better: 2 }, { id: 'head', offers: 1, better: 1 }, { id: 'weapon', offers: 0, better: 0 }]);
+    assert.deepEqual([slot('ring'), slot('head'), slot('weapon')], [{ id: 'ring', base: 'ring', offers: 3, better: 2 }, { id: 'head', base: 'helmet', offers: 1, better: 1 }, { id: 'weapon', base: 'sword', offers: 0, better: 0 }]);
     assert.deepEqual([view.kinds.find((one) => one.id === 'herb').offers, view.kinds.some((one) => one.id === 'effect-card'), view.better, view.best.length], [1, false, 3, 3]);
     // All the items and all the auctions; what has one price alone is none.
     await byPiece('Zielarka', 20, 11);

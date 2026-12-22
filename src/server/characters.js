@@ -205,6 +205,7 @@ import { tradeBlockOf, tradesEnded } from './trades.js';
 import { skipIntroduction } from './tutorial.js';
 import { restOmens, weekFactorFor, weekOfCharacter } from './weeks.js';
 import { campLooksView, winterQuestsPeriod } from './winter.js';
+import { loweredGoodsNow } from './friday-sale.js';
 import { limitedGoodsNow } from './limited-goods.js';
 import { wantedLeft } from './wanted.js';
 import { andrzejkiView } from './andrzejki.js';
@@ -2545,7 +2546,7 @@ export function characterView(player, now) {
       avatar: avatarView(player, now),
       // The queues of orders (work-orders.js): the character's and each
       // Awatar's.
-      queue: queueView(player, (order) => activityView(order, row.level, now)),
+      queue: queueView(player, (order) => activityView(order, row.level, now), now),
       // The share sooner the Laboratorium Gildii's Mechanika ends every work
       // of the professions (guild-lab.js, workHaste), said on their screens
       // (gracz (poz. 135), 3.12.2026: 8 h of herbs ending in 7 h 12 min).
@@ -2567,6 +2568,9 @@ export function characterView(player, now) {
     // soonest first, for its tab „Limitowane” and the labels on its cards;
     // the same for every character.
     limitedGoods: limitedGoodsNow(now),
+    // Its standing goods cheaper now, on a Friday (friday-sale.js), for the
+    // tab „Przecenione” and their cards; the same for every character too.
+    loweredGoods: loweredGoodsNow(now),
     // Andrzejki's fortune evening and the omens running (andrzejki.js, 1082
     // C): the card on the Walka screen and the line by the week; null
     // outside them.

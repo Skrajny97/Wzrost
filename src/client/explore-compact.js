@@ -184,7 +184,7 @@ export function placePage(parts) {
     { class: 'card ex-card ex-place', 'aria-label': area.name },
     split(
       placeScene(area.id, { onClick: parts.openCreatures, label: area.name, marks: parts.marks }),
-      h('div', { class: 'ex-body' }, threat.element, h('div', { class: 'duration-row' }, parts.less, parts.slider, parts.more), parts.riding, hint, parts.start, row),
+      h('div', { class: 'ex-body' }, parts.poster, threat.element, h('div', { class: 'duration-row' }, parts.less, parts.slider, parts.more), parts.riding, hint, parts.start, row),
     ),
     [threatBox, optionsBox, partyBox, lootBox, quickBox].filter(Boolean).map((box) => box.element),
   );
@@ -223,7 +223,7 @@ export function runningPage(parts) {
     'section',
     { class: 'card ex-card ex-running' },
     parts.scene,
-    h('div', { class: 'ex-body' }, h('div', { class: 'ex-time' }, parts.countdown, h('p', { class: 'ex-caption', text: parts.ready })), parts.bar, last, parts.intro && parts.skip, squares([skip, details, back])),
+    h('div', { class: 'ex-body' }, h('div', { class: 'ex-time' }, parts.countdown, h('p', { class: 'ex-caption', text: parts.ready })), parts.bar, parts.poster, last, parts.intro && parts.skip, squares([skip, details, back])),
     [newsBox, detailsBox, skipBox].filter(Boolean).map((box) => box.element),
   );
   return {

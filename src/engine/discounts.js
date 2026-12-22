@@ -10,11 +10,14 @@
 // Beside a lowered price the shop tells the lowest one of the thirty days
 // before it, as the Polish act on prices wants (its art. 4, point 2):
 // `lowest`.
+//
+// The five things of the standing goods cheaper every Friday (friday-sale.js)
+// are discounts too, of that day alone, kept in the database: `more`.
 
 /** @typedef {{ price: number, was: number, percent: number, lowest: number }} Lowered A price in Punkty Systemu lowered now, the full one, by how many percent, and the lowest of the thirty days before. */
 /** @typedef {{ percent: number, from: string, until: string, goods: string[] }} Discount */
 
-const DAYS_BEFORE = 30;
+export const DAYS_BEFORE = 30;
 
 /**
  * @param {number} price
@@ -28,10 +31,27 @@ const lowered = (price, percent) => Math.floor((price * (100 - percent)) / 100);
  * @param {number} days
  * @returns {string}
  */
-const dayBefore = (key, days) => {
+export const dayBefore = (key, days) => {
   const [year, month, day] = key.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day - days)).toISOString().slice(0, 10);
 };
+
+/**
+ * Every discount there was, is and will be on the good `id`.
+ * @param {string} id
+ * @param {Record<string, any>} content
+ * @param {Discount[]} more
+ * @returns {Discount[]}
+ */
+export const discountsOf = (id, content, more) => [.../** @type {Discount[]} */ (content.cosmeticDiscounts ?? []), ...more].filter((discount) => discount.goods.includes(id));
+
+/**
+ * Of `all` the one that counts on the Polish day `key`: the greatest.
+ * @param {Discount[]} all
+ * @param {string} key
+ * @returns {Discount | undefined}
+ */
+export const greatestOn = (all, key) => all.filter((discount) => discount.from <= key && key <= discount.until).sort((a, b) => b.percent - a.percent)[0];
 
 /**
  * The discount on the good `id`, whose full price is `price`, on the Polish
@@ -40,11 +60,12 @@ const dayBefore = (key, days) => {
  * @param {number} price
  * @param {string} key
  * @param {Record<string, any>} content
+ * @param {Discount[]} [more]
  * @returns {Lowered | null}
  */
-export function discountOn(id, price, key, content) {
-  const all = /** @type {Discount[]} */ (content.cosmeticDiscounts ?? []).filter((discount) => discount.goods.includes(id));
-  const now = all.filter((discount) => discount.from <= key && key <= discount.until).sort((a, b) => b.percent - a.percent)[0];
+export function discountOn(id, price, key, content, more = []) {
+  const all = discountsOf(id, content, more);
+  const now = greatestOn(all, key);
   if (!now) return null;
   const first = dayBefore(now.from, DAYS_BEFORE);
   const before = all.filter((discount) => discount !== now && discount.from < now.from && discount.until >= first);

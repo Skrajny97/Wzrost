@@ -44,7 +44,7 @@
 import { evolutionLine, evolutionName } from './evolutions.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, event?: string, season?: string, sale?: { from?: string, until: string } }} Cosmetic An entry of data/cosmetics.json. */
+/** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, event?: string, season?: string, since?: string, sale?: { from?: string, until: string } }} Cosmetic An entry of data/cosmetics.json. */
 /** @typedef {{ code: string, message: string }} Block */
 /** @typedef {{ classId: string, evolution?: string | null, appearance?: string | null }} Wearer A character as its looks of evolution take it. */
 
