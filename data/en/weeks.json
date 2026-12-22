@@ -89,6 +89,7 @@
     "long-night": { "name": "Week of the Long Night" },
     "mistletoe": { "name": "Week of Mistletoe" },
     "solstice": { "name": "Week of the Solstice" },
-    "gody": { "name": "Week of Gody" }
+    "gody": { "name": "Week of Gody" },
+    "new-year": { "name": "Week of the New Year" }
   }
 }
