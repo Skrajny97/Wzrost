@@ -219,7 +219,8 @@ export function placeView(player, place, now) {
         house: room.house,
         makes: record.make && goodView({ kind: room.kind, key: record.make }),
         aDay: { house: aDay.house, wagon: aDay.wagon },
-        offers: [...new Set([...(record.make ? [record.make] : []), ...offers])].map((key) => goodView({ kind: room.kind, key, count: aDay.you(key) })),
+        // What it makes now stays among them when the week's offers change.
+        offers: (record.make && !offers.includes(record.make) ? [record.make, ...offers] : offers).map((key) => goodView({ kind: room.kind, key, count: aDay.you(key) })),
       }),
     };
   };
