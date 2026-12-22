@@ -1,0 +1,23 @@
+{
+  "id": "gods-shadow-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man rogue in the cloak of the goddess of winter and death of the old Slavs, tall adult hero with realistic proportions and a small head, lean and silent, pale, messy black hair, the face free and clearly visible, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure and everything he holds well inside the image, empty space above the head and below the feet, a huge ragged cape woven of long bundles of pale yellow straw covering the shoulders and hanging to the calves like the straw effigy drowned at the end of winter, its ends white with hoarfrost, a wreath of dry thorny twigs with red rowan berries on the head, a long thin torn white veil falling from the wreath down behind the shoulders, long red ribbons tied into the straw, fitted black clothes and black leather bracers, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, black boots, holding two long curved dark iron sickles with frosted white edges, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-fox-male.png",
+      "usage": "the same body proportions, height, small head size, crisp shading and pixel art style as this character, not his fox cloak, hood, ears, tail or daggers"
+    },
+    {
+      "path": "src/client/art/portraits/shadow-male.png",
+      "usage": "the same face and hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0804637212753296
+  },
+  "images": 4
+}
