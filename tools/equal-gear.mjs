@@ -163,9 +163,10 @@ async function loadCharacters() {
 // The statistics by their part in a build: its own first (the points of
 // „Rozdaj według klasy”, the most first, the Witalność always in its place),
 // the ones it does not take after them, in the stats' order.
-/** @param {string} key a gear key */
-const order = (key) => {
-  const auto = engine.autoPointsOf(key, content);
+// `game`: the rules whose spread it is, as a proposal may spread them anew.
+/** @param {string} key a gear key @param {Any} [game] */
+const order = (key, game = content) => {
+  const auto = engine.autoPointsOf(key, game);
   const taken = Object.keys(auto)
     .filter((stat) => stat !== 'vitality')
     .sort((a, b) => auto[b] - auto[a] || content.statIds.indexOf(a) - content.statIds.indexOf(b));
@@ -176,7 +177,7 @@ function as(fighter, form, game) {
   const { character: own, equipped } = fighter;
   const was = engine.gearKey(own.classId, own.evolution, game);
   const key = engine.gearKey(form.classId, form.id, game);
-  const [from, to] = [order(was), order(key)];
+  const [from, to] = [order(was), order(key, game)];
   const stat = Object.fromEntries(from.map((id, k) => [id, to[k]]));
   const levels = game.evolutionsById[own.evolution].skills.map((/** @type {string} */ id) => own.skills?.[id] ?? 0);
   const character = {
