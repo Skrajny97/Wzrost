@@ -1304,7 +1304,7 @@ export function mountProfessions(container, { params, navigate }) {
           choose,
         ),
       );
-      lucky.textContent = t('Każda uwarzona mikstura ma {chance}% szans na jedną dodatkową.', { chance: formatNumber(Math.round(brewing.bonusChance * 100)) });
+      lucky.textContent = t('Każda uwarzona mikstura ma {chance}% szans na jedną dodatkową.', { chance: formatDecimal(Math.round(brewing.bonusChance * 1000) / 10) });
       if (recipe.most === 0) {
         fill(picker, shortage());
         return;

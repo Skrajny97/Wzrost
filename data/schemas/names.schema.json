@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Nazwy, których gra nie przyjmuje",
+  "description": "Zakazane nazwy postaci, kont i Gildii, wyjątki od zakazów, neutralne nazwy do czasu zmiany i słowa okna (src/engine/names.js, src/server/refused-names.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kinds", "allowed", "placeholders", "awayDays", "guilds", "texts"],
+  "definitions": {
+    "pattern": {
+      "type": "string",
+      "pattern": "^\\*?[a-z0-9]+( [a-z0-9]+)*\\*?$",
+      "description": "Małe litery bez polskich znaków i cyfry; „*” na początku albo na końcu to dowolny ciąg, odstęp dzieli słowa obok siebie."
+    }
+  },
+  "properties": {
+    "$comment": { "type": "string" },
+    "kinds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "why", "words", "codes", "capitals", "tags"],
+        "properties": {
+          "id": { "type": "string", "enum": ["terror", "hate", "vulgar"] },
+          "why": { "type": "string", "minLength": 1, "description": "Dalszy ciąg zdania „Nazwa …” i „Skrót …” w odmowie." },
+          "words": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/definitions/pattern" } },
+          "codes": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z0-9]{2,8}$" }, "description": "Tylko jako całe osobne słowo, liczba albo skrót." },
+          "capitals": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z]{2,8}$" }, "description": "Jak codes, ale tylko zapisane wielkimi literami." },
+          "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z0-9]{2,4}$" }, "description": "Tylko jako cały skrót Gildii." }
+        }
+      }
+    },
+    "allowed": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/pattern" } },
+    "placeholders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character", "guild", "tag"],
+      "properties": {
+        "character": { "type": "string", "pattern": "\\{id\\}" },
+        "guild": { "type": "string", "pattern": "\\{id\\}" },
+        "tag": { "type": "string", "pattern": "\\{id\\}" }
+      }
+    },
+    "awayDays": { "type": "integer", "minimum": 1 },
+    "guilds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "tag"],
+        "properties": { "name": { "type": "string", "minLength": 3, "maxLength": 20 }, "tag": { "type": "string", "pattern": "^[A-Z]{2,4}$" } }
+      }
+    },
+    "texts": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } }
+  }
+}

@@ -59,6 +59,9 @@ import { claimFameChest, getGuildFameChest } from './guild-fame-chest.js';
 import { getGuildHelp, helpGuildAll, helpGuildMember } from './guild-help.js';
 import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
+import { renameGuild } from './guild-name.js';
+import { settleRefusedNames } from './refused-names.js';
+import { authorGuilds, authorNames, orderNames, withdrawName } from './author-names.js';
 import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
@@ -81,7 +84,6 @@ import {
   listCharacters,
   nameNoticeSeen,
   weekNoticeSeen,
-  renameBlockedNames,
   renameCharacter,
   resetPoints,
   setSimpleMode,
@@ -184,16 +186,23 @@ const routes = [
   // The account's language, PL or EN, where English is on (i18n.js).
   ['POST', '/api/me/language', setLanguage],
   ['POST', '/api/account/name', setAccountName],
+  // A guild's new name in place of one the game does not allow (guild-name.js).
+  ['POST', '/api/guild/name', renameGuild],
   ['POST', '/api/account/name/hint', accountNameHintSeen],
   ['POST', '/api/account/rating', ratingAsked],
   // The English of the page's own texts, for a page in English (i18n.js).
   ['GET', '/api/strings', strings],
   ['GET', '/api/author', authorPanel],
   ['GET', '/api/author/search', authorSearch],
+  // „Każ zmienić nazwę” and the names that wait (author-names.js).
+  ['GET', '/api/author/names', authorNames],
+  ['GET', '/api/author/guilds', authorGuilds],
   ['GET', '/api/author/gift-codes', authorGiftCodes],
   ['POST', '/api/author/gift-codes', createGiftCode],
   ['POST', '/api/author/gift-codes/end', endGiftCode],
   ['POST', '/api/author/bugs/resolve', resolveBugReport],
+  ['POST', '/api/author/names', orderNames],
+  ['POST', '/api/author/names/withdraw', withdrawName],
   // A report's screenshot, for the author's panel (?id= the report).
   ['GET', '/api/author/bugs/image', bugReportImage],
   ['POST', '/api/bug-reports', reportBug],
@@ -789,8 +798,8 @@ export default {
   },
 
   // The cron trigger (wrangler.jsonc), every minute: the phone notifications
-  // that came due (push.js), and at the top of an hour the new names of
-  // characters whose names break the rules (characters.js). The scheduled
+  // that came due (push.js), and the names the game does not allow, looked
+  // at every hour (refused-names.js). The scheduled
   // minute is the clock here, so each run takes the time since the one
   // before. Each job runs even when one before it fails (the code review:
   // a failed rename stopped the Targowisko and the notifications). The
@@ -799,7 +808,7 @@ export default {
   async scheduled(controller, env) {
     readFeatures(env);
     const jobs = [
-      () => renameBlockedNames(env, controller.scheduledTime),
+      () => settleRefusedNames(env, controller.scheduledTime),
       // The Targowisko's offers that ended (market.js), where the Osada is.
       () => settlementOn() && settleMarket(env.DB, controller.scheduledTime),
       () => settlementOn() && drawLotteries(env.DB, controller.scheduledTime),

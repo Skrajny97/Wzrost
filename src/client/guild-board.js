@@ -80,7 +80,11 @@ function mountCourt(container, board) {
   const { texts } = board;
   const title = h('h1', { class: 'page-title', tabindex: '-1', text: t('Gildia') });
   const heading = h('div', { class: 'page-heading guild-board-heading' }, title, h('p', { class: 'page-subtitle', text: texts.lead }));
-  const strip = guildFameStrip((guild) => fill(title, `${guild.name} `, guildTag(guild.tag)));
+  const strip = guildFameStrip((guild) => {
+    fill(title, `${guild.name} `, guildTag(guild.tag));
+    // Its leader has its name to change (rename.js).
+    if (guild.renaming) heading.append(h('p', { class: 'page-subtitle', text: guild.renaming }));
+  });
   const court = guildBoardArt(board.art);
   const map = h(
     'div',

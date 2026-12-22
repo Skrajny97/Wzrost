@@ -1,4 +1,4 @@
-# Usage: python3 tools/reindeer-reins.py [--check OUT_DIR]
+# Usage: python3 tools/reindeer-reins.py [--mount stag] [--check OUT_DIR]
 #
 # The reindeer's reins (the author, 17.11.2026: „te paski muszą być
 # dostosowane do każdego wierzchowca” and „jeden sznur wodzy na reniferze
@@ -22,6 +22,12 @@
 #   is a point inside a fist that holds no strand of its own, higher than
 #   the common reins reach: a strap in the common reins' colours starts
 #   there, under the fist, so the reins come out of the hand.
+#
+# The Jeleń (--mount stag) has its reins in its drawing, in a loop from the
+# bit along the neck to the saddle, and the strands the riders hold end in
+# the air short of it. Its reins.bits are the place on that loop where a
+# rider's strands join it, and reins.hands leads to the same place, so the
+# common picture has nothing more than the loop has.
 #
 # Writes the pictures under src/client/; with --check, the trot with the
 # reins and each rider over them, frame by frame, into OUT_DIR.
@@ -59,13 +65,13 @@ def js_round(value):
     return math.floor(value + 0.5)
 
 
-def placed(walk, look, box):
+def placed(walk, look, box, mount):
     # The rider as scenes.js ride() draws it: its picture's size at its scale
     # (walk.rider.scales), and the point of it put on the saddle (its seat
-    # less its nudge on the reindeer, both at that scale).
+    # less its nudge on this mount, both at that scale).
     factor = walk['rider'].get('scales', {}).get(look, 1)
     rw, rh = round(box['width'] * factor), round(box['height'] * factor)
-    nudge_x, nudge_y = walk['rider'].get('nudge', {}).get(look, {}).get('reindeer', [0, 0])
+    nudge_x, nudge_y = walk['rider'].get('nudge', {}).get(look, {}).get(mount, [0, 0])
     anchor_x = box['seat'][0] * rw / box['width'] - nudge_x * factor
     anchor_y = box['seat'][1] * rh / box['height'] - nudge_y * factor
     return rw, rh, anchor_x, anchor_y
@@ -89,7 +95,8 @@ def strand_end(rider, x, y):
 
 def main():
     walk = json.load(open(os.path.join(ROOT, 'data', 'animations.json'), encoding='utf8'))['walk']
-    trot = walk['mounts']['reindeer']
+    mount = sys.argv[sys.argv.index('--mount') + 1] if '--mount' in sys.argv else 'reindeer'
+    trot = walk['mounts'][mount]
     reins = trot['reins']
     w, h, frames, scale = trot['width'], trot['height'], trot['frames'], trot.get('scale', 1)
     # The scene shows the sheet at these many pixels (scenes.js ride).
@@ -114,7 +121,7 @@ def main():
     large = walk['rider'].get('large', {})
     for look, ends in reins['riders'].items():
         box = large if look in large.get('ids', []) else walk['rider']
-        rw, rh, anchor_x, anchor_y = placed(walk, look, box)
+        rw, rh, anchor_x, anchor_y = placed(walk, look, box, mount)
         rider = Image.open(os.path.join(CLIENT, 'art', 'riders', look + '.png')).convert('RGBA')
         sheet = Image.new('RGBA', (ws * frames, hs), (0, 0, 0, 0))
         spx = sheet.load()
@@ -142,11 +149,11 @@ def main():
         written.append(name)
 
     if '--check' in sys.argv:
-        check(walk, trot, reins, sys.argv[sys.argv.index('--check') + 1])
+        check(walk, trot, reins, sys.argv[sys.argv.index('--check') + 1], mount)
     print(len(written), 'pictures:', ', '.join(written[:3]), '...')
 
 
-def check(walk, trot, reins, out_dir):
+def check(walk, trot, reins, out_dir, mount):
     # Each rider of reins.riders (and one that holds none of its own) on the
     # trot with its reins, the eight frames in a row, twice as big.
     os.makedirs(out_dir, exist_ok=True)
@@ -158,7 +165,7 @@ def check(walk, trot, reins, out_dir):
         box = large if look in large.get('ids', []) else walk['rider']
         own = look in reins['riders']
         layer = Image.open(os.path.join(CLIENT, reins['file'][:-4] + '-' + look + '.png' if own else reins['file'])).convert('RGBA').resize((ws * frames, hs), Image.NEAREST)
-        rw, rh, anchor_x, anchor_y = placed(walk, look, box)
+        rw, rh, anchor_x, anchor_y = placed(walk, look, box, mount)
         rider = Image.open(os.path.join(CLIENT, 'art', 'riders', look + '.png')).convert('RGBA').resize((rw, rh), Image.NEAREST)
         row = Image.new('RGBA', (ws * frames, hs + 40), (226, 222, 212, 255))
         for f in range(frames):

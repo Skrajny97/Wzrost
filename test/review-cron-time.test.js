@@ -9,6 +9,8 @@ import { questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
+const HOUR = 3600000;
+
 const famePoints = (id) => content.fame.sources.find((source) => source.id === id).points;
 
 // Punkty Sławy go to the week of the action's clock (fame.js: famePoints),
@@ -143,17 +145,20 @@ describe('review: Punkty Sławy that come for a week already closed', () => {
   });
 });
 
-// characters.js renameBlockedNames (the cron, at the top of every hour):
-// it reads every character's name, then gives each blocked one a new name
-// with an UPDATE that does not ask whether the name is still the one read.
-// A player who meanwhile chose a name in the rename window (POST
-// /api/character/name, free for a blocked name) has it overwritten by a
-// generated one and is told that the System named the character. Here the
-// second player's choice lands while the run renames the first character
-// (a trigger on that write), as when the run goes through many names.
+// The hourly rename (refused-names.js settleRefusedNames; in the review
+// characters.js renameBlockedNames) read every character's name, then gave
+// each blocked one a new name with an UPDATE that did not ask whether the
+// name was still the one read. A player who meanwhile chose a name in the
+// rename window (POST /api/character/name, free for a blocked name) had it
+// overwritten by a generated one and was told that the System named the
+// character. Here the second player's choice lands while the run renames
+// the first character (a trigger on that write), as when the run goes
+// through many names. Since 22.12.2026 a name refused first gives way to a
+// neutral one, and the System names only a character away for 14 days.
 describe('review: the hourly rename of blocked names', () => {
   const { server, call, db, signUp } = useServer({ SETTLEMENT: 'on' });
-  const at = Date.parse(content.chat.names.renameAt);
+  const at = Math.ceil(Date.now() / HOUR) * HOUR;
+  const later = at + 15 * 24 * HOUR;
   const run = (when) => server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(when) });
 
   test('a name its player chose while the hourly rename runs stays the chosen one', async () => {
@@ -170,6 +175,7 @@ describe('review: the hourly rename of blocked names', () => {
     }
     const [first, second] = ids;
     const database = await db();
+    await run(at);
     // The second player's own rename (characters.js renameCharacter), saved
     // while the run writes the first character's new name.
     await database
@@ -179,7 +185,7 @@ describe('review: the hourly rename of blocked names', () => {
       )
       .run();
     try {
-      await run(at);
+      await run(later);
     } finally {
       await database.prepare('DROP TRIGGER IF EXISTS chosen_meanwhile').run();
     }
@@ -207,8 +213,8 @@ describe('review: the hourly rename of blocked names', () => {
     const listed = await call('POST', '/api/market/list', { cookie: cookies.handlarka, body: { kind: 'herb', key: herb, count: 1, startPrice: 20 } });
     assert.equal(listed.status, 200, JSON.stringify(listed.data).slice(0, 300));
     await run(at);
-    const renamed = (await database.prepare("SELECT name FROM characters WHERE name_key != 'kurwa testowa' AND user_id = (SELECT id FROM users WHERE login = 'handlarka')").first()).name;
-    assert.ok(content.chat.names.generated.female.includes(renamed), `the System renamed the seller (${renamed})`);
+    const { id, name: renamed } = await database.prepare("SELECT id, name FROM characters WHERE name_key != 'kurwa testowa' AND user_id = (SELECT id FROM users WHERE login = 'handlarka')").first();
+    assert.equal(renamed, content.names.placeholders.character.replace('{id}', id));
     const seen = (await call('GET', '/api/market', { cookie: cookies.klientka })).data.market.offers.map((offer) => offer.seller);
     assert.deepEqual(seen, [renamed], `the Targowisko still shows the blocked name to everyone: ${JSON.stringify(seen)}`);
   });

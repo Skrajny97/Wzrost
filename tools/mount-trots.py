@@ -38,6 +38,12 @@ A "trot" in art/mounts.json:
   "graft": parts of a frame drawn anew from another frame of the loop:
            {"frame": n, "from": m, "box": [left, top, right, bottom),
            "shift": [x, y]}, frames counted from 1 in the loop's order;
+  "own": {"keep": [[column, row], ...], "edge": "#rrggbb"}: the mount as its
+         accepted drawing (the start frame) wherever it does not step: up to
+         each "column" (from the one before it) everything down to "row" is
+         the start frame's own, so the antlers, the head, the back and the
+         saddle never shimmer; below it are the draft's legs, in the start
+         frame's colours only, their outline "edge" (the stag);
   "still": {"from": n, "boxes": [[left, top, right, bottom), ...]}: the
            parts of the mount that do not move (the back, the saddle, the
            head) taken in every frame from the loop's frame n, so they
@@ -46,7 +52,10 @@ A "trot" in art/mounts.json:
   "bob": the mount's body sinking a little with its steps (the bison; the
          author about 1893: "żubr w ogóle nie rusza ciałem"):
          {"rows": [r1, r2], "body": [px per frame], "head": {"from": x0,
-         "to": x1, "bottom": y, "nod": [px per frame]}}. In each frame
+         "to": x1, "bottom": y, "nod": [px per frame]}}, or for a head moved
+         whole, antlers and all, its "rigid": [[from column, to column,
+         bottom row], ...] in place of "from", "to" and "bottom" (the stag).
+         In each frame
          everything above row r1 goes "body" pixels down (one row dropped
          at r1, then one at r2 for a second pixel, low in the legs under
          the knees), so the hooves stay on the ground and the legs bend a
@@ -69,7 +78,10 @@ A "trot" in art/mounts.json:
              picture on its card in the Stajnia and the Sklep Systemu, cut
              to the mount, so the card shows the mount as it walks.
 
-    python3 -I tools/mount-trots.py [DRAFTS_DIR]
+    python3 -I tools/mount-trots.py [DRAFTS_DIR] [--ids stag]
+
+With --ids only those mounts are made anew. A mount's entry keeps what is
+set by hand beside the sheet: its "scale", "afoot" and "reins".
 
 DRAFTS_DIR (art/drafts/mounts-pixellab by default) holds the drafts'
 frames, e.g. after `git fetch origin art-drafts` and
@@ -267,6 +279,37 @@ def specks(frames, rule):
     return out
 
 
+def light(pixel):
+    return 0.3 * pixel[0] + 0.59 * pixel[1] + 0.11 * pixel[2]
+
+
+def own(frame, start, rule):
+    """The mount as its accepted drawing where it does not step, the draft's
+    legs below in the drawing's colours ("own", see the top of this file)."""
+    W, H = frame.size
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    px, drawn, kept = out.load(), frame.load(), start.load()
+    colours = [colour[:3] for _, colour in start.getcolors(W * H) if colour[3]]
+    nearest = {}
+    bottom = [next(row for column, row in rule['keep'] if x < column) for x in range(W)]
+    for y in range(H):
+        for x in range(W):
+            if y <= bottom[x]:
+                px[x, y] = kept[x, y]
+            elif drawn[x, y][3] >= 128:
+                r, g, b = drawn[x, y][:3]
+                if (r, g, b) not in nearest:
+                    nearest[r, g, b] = min(colours, key=lambda c: 2 * (c[0] - r) ** 2 + 4 * (c[1] - g) ** 2 + 3 * (c[2] - b) ** 2)
+                px[x, y] = (*nearest[r, g, b], 255)
+    clear = lambda x, y: not (0 <= x < W and 0 <= y < H) or px[x, y][3] == 0
+    edge = [(x, y) for x in range(W) for y in range(bottom[x] + 1, H)
+            if px[x, y][3] and light(px[x, y]) > 38
+            and any(clear(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for p in edge:
+        px[p] = (*walk.rgb(rule['edge']), 255)
+    return clean(out, [])
+
+
 def sink(frame, column, top, bottom, by):
     """Column `column` of `frame` from row `top` to row `bottom` moved `by`
     pixels down: the rows it moves over are lost, the ones it leaves clear."""
@@ -286,7 +329,11 @@ def bob(frame, rule, index):
     W, H = out.size
     head = rule.get('head')
     nod = head['nod'][index] if head else 0
-    if nod:
+    if nod and head.get('rigid'):
+        for x0, x1, bottom in head['rigid']:
+            for x in range(x0, x1):
+                sink(out, x, 0, bottom, nod)
+    elif nod:
         x0, x1 = head['from'], head['to']
         for x in range(x0, W):
             share = min(1, (x - x0) / max(1, x1 - x0))
@@ -298,7 +345,13 @@ def bob(frame, rule, index):
 
 
 def main():
-    drafts = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'art', 'drafts', 'mounts-pixellab')
+    args = sys.argv[1:]
+    only = None
+    if '--ids' in args:
+        at = args.index('--ids')
+        only = args[at + 1].split(',')
+        del args[at:at + 2]
+    drafts = args[0] if args else os.path.join(ROOT, 'art', 'drafts', 'mounts-pixellab')
     config = json.load(open(os.path.join(ROOT, 'art', 'mounts.json'), encoding='utf8'))
     data_path = os.path.join(ROOT, 'data', 'animations.json')
     out_dir = os.path.join(ROOT, 'src', 'client', 'art', 'scenes', 'mounts')
@@ -306,10 +359,13 @@ def main():
     mounts = {}
     for mount_id, mount in config['mounts'].items():
         trot = mount.get('trot')
-        if not trot:
+        if not trot or (only and mount_id not in only):
             continue
         folder = os.path.join(os.path.dirname(drafts), trot['dir']) if trot.get('dir') else drafts
         frames = [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
+        if trot.get('own'):
+            start = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA')
+            frames = [own(frame, start, trot['own']) for frame in frames]
         for rule in trot.get('graft', []):
             frames[rule['frame'] - 1] = graft(frames[rule['frame'] - 1], frames[rule['from'] - 1], rule)
         if trot.get('still'):
@@ -365,7 +421,13 @@ def main():
     text = open(data_path, encoding='utf8').read()
     start = text.index('"mounts": ', text.index('"walk"')) + len('"mounts": ')
     _, length = json.JSONDecoder().raw_decode(text[start:])
-    lines = [f'      {json.dumps(key)}: {json.dumps(value, ensure_ascii=False).replace("{", "{ ").replace("}", " }")}' for key, value in mounts.items()]
+    before, _ = json.JSONDecoder().raw_decode(text[start:])
+    for key, value in mounts.items():
+        for extra in ('scale', 'afoot', 'reins'):
+            if extra in before.get(key, {}):
+                value[extra] = before[key][extra]
+    mounts = {**{key: value for key, value in before.items() if key not in mounts}, **mounts} if only else mounts
+    lines = [f'      {json.dumps(key)}: {{ {json.dumps(value, ensure_ascii=False)[1:-1]} }}' for key, value in mounts.items()]
     block = '{\n' + ',\n'.join(lines) + '\n    }' if lines else '{}'
     open(data_path, 'w', encoding='utf8').write(text[:start] + block + text[start + length:])
 

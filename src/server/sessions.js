@@ -6,6 +6,7 @@ import { sha256Hex, toBase64Url } from './encoding.js';
 import { englishOn } from './features.js';
 import { accountLanguage } from './i18n.js';
 import { accountNameView } from './names.js';
+import { renameFirst, waitingNamesSql } from './refused-names.js';
 
 export const SESSION_COOKIE = '__Host-sid';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -45,7 +46,7 @@ export async function getSession(db, request, now) {
     .prepare(
       `SELECT s.expires_at, u.id AS user_id, u.login, u.email, u.created_at, u.google_sub, u.email_confirmed_at, u.email_required, u.news_seen,
          u.skip_tutorials, u.language, u.age_confirmed_at, u.age_required, u.password_hash != 'google' AS has_password,
-         u.account_name, u.account_name_at, u.account_name_hint, u.rating_asked_at
+         u.account_name, u.account_name_at, u.account_name_hint, u.rating_asked_at, ${waitingNamesSql('u.id')} AS renames
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.id = ?`,
     )
@@ -64,6 +65,9 @@ export async function getSession(db, request, now) {
     user: userView(row),
     // The newest "Co nowego?" entry the account has seen (news.js).
     newsSeen: row.news_seen ?? 0,
+    // The names its player has to change before anything else
+    // (refused-names.js): [{ kind, name }].
+    renames: JSON.parse(row.renames ?? '[]'),
   };
 }
 
@@ -106,13 +110,15 @@ export async function requireSession({ request, env, now }) {
 }
 
 // The game itself waits for a confirmed e-mail on an account that needs one
-// (email.js). The account, signing out and sending the link do not.
+// (email.js), and for a new name in place of one the game does not allow
+// (refused-names.js). The account, signing out and sending the link do not.
 export async function requirePlayable(context) {
   const session = await requireSession(context);
   if (session.user.emailRequired && !session.user.emailConfirmed) {
     throw new ApiError(403, 'email_unconfirmed', 'Najpierw potwierdź adres e-mail: link czeka w skrzynce.');
   }
   if (session.user.ageRequired) throw new ApiError(403, 'age_unconfirmed', 'Najpierw potwierdź, że masz co najmniej 16 lat.');
+  renameFirst(context, session.renames);
   return session;
 }
 

@@ -168,6 +168,14 @@
       "art": "bison"
     },
     {
+      "id": "stag",
+      "kind": "mountSkin",
+      "name": "Jeleń",
+      "description": "Postać jedzie na smukłym jeleniu z wysokim porożem, w zielonej derce ze złotym szlaczkiem, zamiast na wierzchowcu ze Stajni.",
+      "price": 1000,
+      "art": "stag"
+    },
+    {
       "id": "aura-system",
       "kind": "aura",
       "name": "Aura Systemu",

@@ -1,0 +1,29 @@
+{
+  "$comment": "English texts of data/names.json (src/engine/overlay.js): why a name is refused, the window that asks for a new one and the line in the Guild. The lists of words, the neutral names („Postać {id}”) and the names the System gives a guild are the same in both languages.",
+  "kinds": {
+    "terror": { "why": "cannot refer to criminal ideologies, organizations or their leaders" },
+    "hate": { "why": "cannot insult other people" },
+    "vulgar": { "why": "cannot contain vulgar words" }
+  },
+  "texts": {
+    "refused": "The name {why}. Choose another.",
+    "refusedTag": "The tag {why}. Choose another.",
+    "again": "You can no longer use this name. Choose another.",
+    "againTag": "You can no longer use this tag. Choose another.",
+    "first": "Choose a new name first.",
+    "notNow": "Only the leader changes the Guild's name, and only when it breaks the rules of the game.",
+    "character": "Your character's name, “{name}”, breaks the rules of the game. Choose a new one to keep playing.",
+    "account": "Your account's name, “{name}”, breaks the rules of the game. Choose a new one to keep playing.",
+    "guild": "Your Guild's name, “{name}”, breaks the rules of the game. Choose a new one to keep playing.",
+    "tag": "Your Guild's tag, “{tag}”, breaks the rules of the game. Choose a new one to keep playing.",
+    "guildAndTag": "Your Guild's name and tag, “{name}” and “{tag}”, break the rules of the game. Choose new ones to keep playing.",
+    "free": "The change is free.",
+    "guildLabel": "New Guild name",
+    "tagLabel": "New Guild tag",
+    "button": "Save",
+    "done": "Done: {name}.",
+    "members": "The leader has to change the Guild's name.",
+    "membersTag": "The leader has to change the Guild's tag.",
+    "guildRenamed": "Your Guild's name broke the rules of the game, so the System gave it a new one: {name} [{tag}]."
+  }
+}
