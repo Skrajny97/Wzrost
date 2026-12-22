@@ -1,0 +1,14 @@
+{
+  "id": "perk-second-herb",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a glass bell jar with two different herbs growing inside, one with green leaves and one with a yellow flower, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02324129750823975
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "perk-quick-scrap",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a rusty sword broken in two halves crossed over an iron gear and a pair of pincers, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023142778791215686
+  },
+  "images": 1
+}

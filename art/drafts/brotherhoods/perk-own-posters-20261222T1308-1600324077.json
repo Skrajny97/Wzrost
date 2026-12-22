@@ -1,0 +1,14 @@
+{
+  "id": "perk-own-posters",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an old parchment wanted poster with the dark head of a snarling wolf on it, held by a big green pin at the top, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02315361712604099
+  },
+  "images": 1
+}

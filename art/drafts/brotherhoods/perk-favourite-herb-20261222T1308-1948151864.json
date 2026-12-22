@@ -1,0 +1,14 @@
+{
+  "id": "perk-favourite-herb",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a yellow arnica flower with green leaves tied with a red ribbon bow, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02319942798021105
+  },
+  "images": 1
+}

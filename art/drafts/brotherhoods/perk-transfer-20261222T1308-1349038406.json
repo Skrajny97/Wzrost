@@ -1,0 +1,14 @@
+{
+  "id": "perk-transfer",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two iron helmets one before the other, the back one old and rusty, the front one new and shining, a golden glow passing between them, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02324601522276137
+  },
+  "images": 1
+}

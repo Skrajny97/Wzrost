@@ -1,0 +1,14 @@
+{
+  "id": "perk-gold-back",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a dark iron anvil with a bright heap of gold coins on its top and a few orange sparks, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023211961938434177
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "perk-bargain-bell",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a shining brass hand bell with a gold coin hanging beside it, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023078603024376768
+  },
+  "images": 1
+}

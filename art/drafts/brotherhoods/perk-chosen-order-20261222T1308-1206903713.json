@@ -1,0 +1,14 @@
+{
+  "id": "perk-chosen-order",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a parchment note with a white goose quill writing on it and one big green tick, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023205338987138537
+  },
+  "images": 1
+}

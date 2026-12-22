@@ -1,0 +1,14 @@
+{
+  "id": "perk-sure-trophy",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a hunting trophy: the head of a brown boar with white tusks mounted on a round dark wooden shield, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023131840854644776
+  },
+  "images": 1
+}

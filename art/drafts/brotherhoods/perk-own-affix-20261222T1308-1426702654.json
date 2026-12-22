@@ -1,0 +1,14 @@
+{
+  "id": "perk-own-affix",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "three small square rune stones in a row, two grey and dull, the middle one glowing gold, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023241955189598935
+  },
+  "images": 1
+}

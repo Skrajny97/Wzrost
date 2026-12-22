@@ -1,0 +1,14 @@
+{
+  "id": "perk-generous-client",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an open brown leather purse overflowing with many gold coins, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023166058340496492
+  },
+  "images": 1
+}

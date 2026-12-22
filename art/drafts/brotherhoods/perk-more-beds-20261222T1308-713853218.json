@@ -1,0 +1,14 @@
+{
+  "id": "perk-more-beds",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two small wooden garden beds one above the other, with young green sprouts in dark earth, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0232489779847463
+  },
+  "images": 1
+}
