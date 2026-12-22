@@ -1,0 +1,14 @@
+{
+  "id": "play-stag",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game sprite, crisp dark outlines, natural colours: a calm wild red deer stag standing still on all four slender legs, seen exactly from the side in profile facing right, reddish-brown coat, a darker shaggy neck, a pale rump, a short tail, large branched antlers, head held a little lowered, mouth closed, peaceful, the whole animal visible, the creature alone, no saddle, no collar, no rocks, no ground, no shadow, no background",
+  "style": "src/client/art/mounts/bison.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08039580811394585
+  },
+  "images": 4
+}
