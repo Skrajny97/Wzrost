@@ -2,8 +2,9 @@ import XCTest
 
 /// A new player's way through the app, in the simulator, against the game
 /// running beside it (.github/workflows/ios.yml): the sign-up, the
-/// narrator's introduction up to the first exploration, the chat, the Sklep
-/// Systemu, a notification, and the phone without a network.
+/// narrator's introduction with the first exploration and its report, and the
+/// Sklep Systemu. The chat, a notification and the phone without a network
+/// are in the film (FilmTests), with an account that has them open.
 @MainActor
 final class JourneyTests: XCTestCase {
     override func setUp() async throws {
@@ -56,12 +57,11 @@ final class JourneyTests: XCTestCase {
             try game.wait(for: ".narrator[open]", seconds: 30)
             game.rest(2)
         }
-        try step("05 introduction") { try followNarrator(game, until: "hunt") }
-        try step("06 first exploration") { game.rest(3) }
-        try step("07 chat") {
-            _ = game.see("document.querySelector('.guide-skip, .narrator-skip')?.click(); return true")
-            game.go("#/czat")
+        try step("05 introduction") { try followNarrator(game, until: "/EKSPLORACJA/i.test(document.querySelector('#topbar').innerText)") }
+        try step("06 first exploration") { try followNarrator(game, until: "location.hash.startsWith('#/raport/')") }
+        try step("07 report") {
             game.rest(3)
+            _ = game.see("document.querySelector('.guide-skip, .narrator-skip')?.click(); return true")
         }
         try step("08 shop") {
             game.go("#/sklep")
@@ -69,20 +69,20 @@ final class JourneyTests: XCTestCase {
         }
     }
 
-    /// What the narrator points at, tapped as he asks, until the character
-    /// is out on an exploration (tools/first-steps.cjs does the same in a
-    /// browser).
-    private func followNarrator(_ game: Game, until kind: String) throws {
+    /// What the narrator points at, tapped as he asks, until the page is where
+    /// it should be (tools/first-steps.cjs does the same in a browser).
+    private func followNarrator(_ game: Game, until there: String) throws {
         for _ in 0..<40 {
-            if game.shows(".activity-timer, [data-guide=skip-activity], .hunt-running") { return }
+            if game.see("return Boolean(\(there))") as? Bool == true { return }
             let next = game.see("""
                 const middle = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return b.width > 0 ? [b.x + b.width / 2, b.y + b.height / 2] : null; };
-                return middle(document.querySelector('.narrator-choice button')) ?? middle([...document.querySelectorAll('.narrator-actions button:not(.narrator-skip)')].at(-1))
-                  ?? middle([...document.querySelectorAll('.guide-note:not(.guide-note--hidden) .guide-next')][0]) ?? middle(document.querySelector('.guide-ring'));
+                return middle(document.querySelector('#sheet[open] .button--system')) ?? middle(document.querySelector('.narrator-choice button'))
+                  ?? middle([...document.querySelectorAll('.narrator-actions button:not(.narrator-skip)')].at(-1))
+                  ?? middle(document.querySelector('.guide-note:not(.guide-note--hidden) .guide-next')) ?? middle(document.querySelector('.guide-ring'));
                 """) as? [Double]
             if let next { game.tap((next[0], next[1])) }
             game.rest(1.3)
         }
-        throw Game.NotThere(description: "po 40 krokach pierwsza wyprawa nie ruszyła")
+        throw Game.NotThere(description: "narrator nie doprowadził: \(there)")
     }
 }
