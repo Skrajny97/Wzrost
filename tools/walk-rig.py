@@ -154,6 +154,27 @@ def strands(where, colours):
     return np.where(where, pick[None, :], 0).astype(np.uint32)
 
 
+def locks(where, colours):
+    """Strands that end in locks, as the coat does: the sides are jagged, the
+    lower end falls to pieces, and the edge is dark."""
+    noise = lambda n, most: (n * 7919 + n * n * 104729) % 97 % (most + 1)
+    cut = where.copy()
+    for y in np.nonzero(where.any(1))[0]:
+        x = np.nonzero(where[y])[0]
+        cut[y, x[0]:x[0] + noise(y // 2, 2)] = False
+        cut[y, x[-1] + 1 - noise(y // 3 + 40, 3) - (y % 3 == 2):x[-1] + 1] = False
+    for x in np.nonzero(cut.any(0))[0]:
+        y = np.nonzero(cut[:, x])[0][-1]
+        cut[y - noise(x // 2 + 11, 5):y + 1, x] = False
+    out = strands(cut, colours)
+    inside = cut.copy()
+    inside[:, 1:-1] &= cut[:, :-2] & cut[:, 2:]
+    inside[:-1] &= cut[1:]
+    r, g, b = min(colours, key=sum)
+    edge = (r * 6 // 10 << 24) | (g * 6 // 10 << 16) | (b * 7 // 10 << 8) | 255
+    return np.where(cut & ~inside, np.uint32(edge), out).astype(np.uint32)
+
+
 def darker(a, by, blue=0):
     """The same colours in the shade, for the legs on the far side."""
     r, g, b, alpha = [(a >> s) & 255 for s in (24, 16, 8, 0)]
@@ -197,7 +218,7 @@ class Beast:
             own = np.where(mask[name], whole, 0)
             hidden = plan.get('hidden', {}).get(name)
             if hidden:
-                own = self.unseen(own, strands(polygon(hidden, image.size), plan['fur'][name if name in plan['fur'] else 'dark']))
+                own = self.unseen(own, locks(polygon(hidden, image.size), plan['fur'][name if name in plan['fur'] else 'dark']))
             self.parts[name] = Part(own)
         for name, (source, shade, blue) in plan.get('copies', {}).items():
             own = np.where(mask[source], whole, 0)
@@ -318,11 +339,11 @@ TURON = {
     # Where the body goes on under what lies over it.
     'flesh': [(86, 42), (100, 40), (112, 41), (120, 44), (128, 43), (140, 45), (142, 52), (150, 62), (150, 73), (136, 70), (134, 79), (122, 82), (118, 88), (110, 96), (90, 112), (20, 104), (20, 70), (60, 60)],
     'hidden': {
-        'hind_near': [(22, 74), (42, 74), (42, 92), (31, 107), (21, 107), (20, 100)], 'fore_near': [(87, 74), (98, 74), (96, 98), (96, 112), (88, 112)],
+        'hind_near': [(22, 74), (42, 74), (42, 90), (32, 107), (21, 107), (20, 100)], 'fore_near': [(87, 74), (98, 74), (96, 98), (96, 112), (88, 112)],
         'hind_far': [(40, 72), (60, 72), (58, 94), (50, 104), (41, 104)], 'fore_far': [(96, 72), (114, 72), (113, 92), (108, 110), (99, 110)],
         'horn_far': [(135, 42), (142, 42), (142, 52), (135, 52)], 'beard': [(127, 75.6), (134, 75.6), (138, 82), (127, 82)],
     },
-    'fur': {'hind_near': [(34, 25, 27), (48, 35, 33), (26, 18, 24)], 'fore_near': [(38, 28, 28), (54, 40, 36), (28, 20, 24)], 'horn_far': [(40, 30, 30), (30, 22, 25)], 'beard': [(16, 10, 18), (26, 18, 22), (12, 7, 15)], 'dark': [(7, 4, 13), (14, 8, 17), (7, 4, 13)]},
+    'fur': {'hind_near': [(28, 20, 24), (38, 28, 28), (20, 14, 21)], 'fore_near': [(30, 22, 25), (42, 31, 30), (22, 15, 21)], 'horn_far': [(40, 30, 30), (30, 22, 25)], 'beard': [(16, 10, 18), (26, 18, 22), (12, 7, 15)], 'dark': [(7, 4, 13), (14, 8, 17), (7, 4, 13)]},
     'legs': {
         # The chain in the drawing; the hip it steps from; the middle of its
         # step on the ground; its moment of the stride.
