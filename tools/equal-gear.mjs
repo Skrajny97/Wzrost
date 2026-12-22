@@ -308,6 +308,62 @@ function makeup(fighters) {
   console.log(`  umiejętności: ${skills.map((sum) => pct(sum, n)).join(', ')} pełnego poziomu; Rdzeń: ${Object.entries(core).map(([name, sum]) => `${name} ${(sum / n).toFixed(3)}`).join(', ') || '–'}`);
 }
 
+// --- The first day of a proposal ---
+
+// What a proposal does to the characters as they stand: each as it is
+// today, against itself under the proposal's rules with its points given
+// anew by „Rozdaj według klasy” and its items untouched, and then with each
+// affix of a statistic its form does not live by changed into one it does.
+// The strength is its blows' damage over time and what it stands against
+// blows half physical, half magical, both in per cent of today's: means over
+// a class, and over the weakest tenth of the stage (by today's strength
+// beside the model player's of its level), nothing for fewer than LEAST.
+/** @param {{ character: Any, equipped: Any[] }[]} fighters @param {Any} game @param {string} name */
+function firstDay(fighters, game, name) {
+  console.log(`\n=== ${name}: ${STAGE}. etap, pierwszy dzień: siła wobec dzisiejszej (cios / wytrzymałość), średnio ===`);
+  /** @param {Any} one @param {Any} rules @returns {[number, number]} */
+  const strength = (one, rules) => {
+    const unit = /** @type {Any} */ (engine.playerCombatant({ ...one, name: 'x' }, rules));
+    const { combat } = rules.balance;
+    const level = one.character.level;
+    const crit = /** @type {any} */ (engine).critChance(unit, level, rules.balance);
+    const blow = ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale * unit.speed * (1 + crit * (combat.critMultiplier - 1 + (unit.critPower ?? 0)));
+    const taken = ((1 - engine.reduction(unit.armor, level, rules.balance)) * (1 - engine.cappedChance(unit.dodgeRating, level, combat.dodgeCap, rules.balance)) + 1 - engine.reduction(unit.magicResist, level, rules.balance)) / 2;
+    return [Math.log(blow), Math.log(unit.maxHp / taken)];
+  };
+  const rows = fighters.map((fighter, index) => {
+    const { character, equipped } = fighter;
+    const now = strength({ character, equipped }, content);
+    const anew = { ...character, points: {} };
+    anew.points = engine.autoDistribute(anew, game);
+    const same = strength({ character: anew, equipped }, game);
+    const lives = /** @type {any} */ (engine).ownStatsOf(character, game);
+    const as = engine.statAsOf(engine.gearKey(character.classId, character.evolution, game), game);
+    const into = content.statIds.filter((/** @type {string} */ stat) => lives.includes(stat));
+    let turn = 0;
+    const changed = equipped.map((item) => ({
+      ...item,
+      affixes: (item.affixes ?? []).map((/** @type {Any} */ affix) => (content.statIds.includes(affix.stat) && !lives.includes(as[affix.stat] ?? affix.stat) ? { ...affix, stat: into[turn++ % into.length] } : affix)),
+    }));
+    const later = strength({ character: anew, equipped: changed }, game);
+    let first = content.evolutionsById[character.evolution];
+    while (first.from) first = content.evolutionsById[first.from];
+    const model = playerOf('realistic', character.classId, character.level, content, index % 8, first.path);
+    const theirs = strength({ ...model, character: { ...model.character, evolution: character.evolution } }, content);
+    return { classId: character.classId, beside: now[0] + now[1] - theirs[0] - theirs[1], same: [same[0] - now[0], same[1] - now[1]], later: [later[0] - now[0], later[1] - now[1]] };
+  });
+  /** @param {string} who @param {typeof rows} some */
+  const line = (who, some) => {
+    if (some.length < LEAST) return console.log(`  ${who}: –`);
+    /** @param {(row: (typeof rows)[number]) => number} pick */
+    const mean = (pick) => `${Math.round(100 * Math.exp(some.reduce((sum, row) => sum + pick(row), 0) / some.length))}%`;
+    console.log(`  ${who}: przedmioty bez zmian ${mean((row) => row.same[0])} / ${mean((row) => row.same[1])}, po zamianie cudzych właściwości ${mean((row) => row.later[0])} / ${mean((row) => row.later[1])}`);
+  };
+  for (const id of CLASSES) line(className[id], rows.filter((row) => row.classId === id));
+  const weakest = [...rows].sort((a, b) => a.beside - b.beside).slice(0, Math.max(LEAST, Math.round(rows.length / 10)));
+  line('najsłabsza dziesiąta część etapu', rows.length < LEAST ? [] : weakest);
+}
+
 // --- The duels ---
 
 const SCORE = /** @type {Record<string, number>} */ ({ win: 1, draw: 0.5, loss: 0 });
@@ -398,6 +454,8 @@ if (process.env.PROPOSAL === '1' && existsSync(sets)) {
     if (performance.now() - started > 12 * 60 * 1000) break;
     const data = structuredClone(raw);
     for (const [path, value] of Object.entries(set)) put(data, path, value);
-    measure(fighters, engine.buildContent(data), name);
+    const game = engine.buildContent(data);
+    measure(fighters, game, name);
+    if (/** @type {any} */ (engine).ownStatsOf) firstDay(fighters, game, name);
   }
 }
