@@ -11077,6 +11077,25 @@ a.camp-level-button {
   overflow-wrap: anywhere;
 }
 
+/* A long one's beginning. */
+.guild-notice-text--short {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 12;
+}
+
+.guild-notice-more {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--system);
+  font: inherit;
+  cursor: pointer;
+}
+
 .guild-notice-report {
   align-self: flex-end;
   min-height: 32px;
@@ -11105,6 +11124,8 @@ a.camp-level-button {
 
 .guild-notice-form .guild-notice-field {
   min-height: 84px;
+  max-height: 50vh;
+  field-sizing: content;
 }
 
 .guild-notice-count {

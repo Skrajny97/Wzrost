@@ -123,6 +123,8 @@ describe('a place on the condensed screens', () => {
       const words = (square) => drawn.find((node) => node.getAttribute('data-square') === square).textContent;
       assert.match(words('creatures'), /1\/1/);
       if (!first) assert.match(words('quick'), /4 z 5/);
+      // Its window never opens empty, also before the server's answer.
+      if (!first) assert.match(all('hunt-yield')[0].textContent, /Liczę, co przyniesie wyprawa/);
       // „Co przyniesie wyprawa” is asked a moment after the length rests.
       await new Promise((done) => setTimeout(done, 450));
       view.unmount?.();

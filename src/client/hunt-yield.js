@@ -6,7 +6,9 @@
 // their rarities' colours, and how many of the place's creatures the
 // Bestiariusz still misses. Asked of the server once for each length and
 // set of choices, a moment after the slider stops, and kept while the page
-// is open.
+// is open. The frame always says something: that it counts, that such an
+// exploration seldom comes to its end, or that the answer did not come (the
+// author, 22.12.2026: its window stood empty).
 
 import { goldArt, resourceArt } from './art.js';
 import { materialIcon } from './craft-table.js';
@@ -50,31 +52,34 @@ function bestiaryLine(place, character) {
 }
 
 // The frame and its `show`, called with every change of the length or of
-// the choices that change the rewards (`query`: "&avoid=1&hard=1&meal=…").
+// the choices that change the rewards (`query`:
+// "&avoid=1&hard=1&heal=2&below=0.4&meal=…").
 // `told` hears each answer shown, null for none (explore-compact.js).
 export function yieldBox({ told = null } = {}) {
   const note = h('span', { class: 'hunt-yield-note' });
   const list = h('ul', { class: 'hunt-yield-list' });
   const element = h(
     'section',
-    { class: 'hunt-yield', 'aria-label': t('Co przyniesie wyprawa'), hidden: true },
+    { class: 'hunt-yield', 'aria-label': t('Co przyniesie wyprawa') },
     h('p', { class: 'hunt-yield-head' }, h('span', { class: 'hunt-yield-title', text: t('Co przyniesie wyprawa') }), note),
     list,
   );
   let timer = null;
   let wanted = '';
+  // Words in place of the averages, with what may stand under them.
+  const say = (words, under = null) => fill(list, h('li', {}, h('small', { class: 'hunt-yield-words', text: words })), under);
+  say(t('Liczę, co przyniesie wyprawa…'));
 
   function render(found, place) {
     element.classList.remove('hunt-yield--loading');
     told?.(found ?? null);
-    // None of the samples went as planned: the threat above says why.
+    const character = state.character;
+    // None of the samples went as planned.
     if (!found) {
-      element.hidden = true;
+      say(t('Tak długa wyprawa rzadko kończy się tu powodzeniem. Wybierz krótszą albo zabierz mikstury leczenia.'), bestiaryLine(place, character));
       return;
     }
-    const character = state.character;
     const resources = state.content.resources.filter((resource) => found.resources?.[resource.id] > 0);
-    element.hidden = false;
     fill(
       list,
       h(
@@ -152,7 +157,11 @@ export function yieldBox({ told = null } = {}) {
         },
         () => {
           answers.delete(key);
-          if (wanted === key) element.hidden = true;
+          if (wanted !== key) return;
+          element.classList.remove('hunt-yield--loading');
+          told?.(null);
+          const again = h('button', { type: 'button', class: 'button', text: t('Spróbuj ponownie'), onClick: () => show({ place, minutes, query, build }) });
+          say(t('Nie udało się policzyć łupów.'), h('li', {}, again));
         },
       );
     }, WAIT_MS);
