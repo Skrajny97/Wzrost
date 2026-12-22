@@ -9,8 +9,8 @@
 // (lightAround), a byte a pixel too, the first time each picture is shown.
 //
 // The Turoń and the Bies walk the same way (tools/walk-rig.py): what comes
-// back with every stride is one sheet, and the head and all that hangs from it,
-// which go on for four strides, another.
+// back with every stride is one sheet, and what goes on for four strides (the
+// head and all that hangs from it, the tail) is another.
 //
 // The same painter works for the scene's clock and, twenty pictures a second
 // being more than twice a horse's, in a worker of its own, off the page's

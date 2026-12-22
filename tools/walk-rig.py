@@ -188,6 +188,9 @@ class Beast:
     def __init__(self, image, plan):
         self.plan, self.size = plan, image.size
         whole = packed(image)
+        # Loose hairs of the drawing, that would hang in the air once it moves.
+        for x, y in plan.get('drop', ()):
+            whole[y, x] = 0
         mask = {name: polygon(points, image.size) & (whole != 0) for name, points in plan['cut'].items()}
         for name, others in plan.get('without', {}).items():
             for other in others:
@@ -308,7 +311,7 @@ def footfall(plan, middle, ahead, up, foot):
 TURON = {
     'cut': {
         'hind_near': [(19, 104), (24, 103), (31, 103), (30, 108), (29, 114), (33, 119), (33, 125), (21, 125), (19, 114)],
-        'fore_near': [(87, 112), (90, 109), (96, 109), (97, 113), (97, 117), (99, 119.6), (101, 122), (101, 127), (90, 127), (87, 121)],
+        'fore_near': [(87, 117.4), (89.6, 116.6), (89.6, 109), (96, 109), (97, 113), (97, 117), (99, 119.6), (101, 122), (101, 127), (90, 127), (87, 121)],
         'hind_far': [(38, 101), (41, 93), (46, 89), (52, 87.5), (58, 92.5), (54, 97), (50, 102), (49, 106), (50, 112), (55, 117), (55, 122), (45, 122), (42, 113), (39, 104)],
         'fore_far': [(100.5, 92), (107, 88), (113, 89), (113, 99), (109, 108), (107, 110), (107, 115), (112, 119), (112, 124), (101.6, 124), (98, 119), (99, 110), (101, 107)],
         'cloth': [(49, 46), (56, 45), (56, 38), (78, 38), (80, 34), (86, 34), (86, 42), (87, 44), (86, 85), (81, 85), (81, 89), (72, 89), (72, 85), (49, 85)],
@@ -332,6 +335,7 @@ TURON = {
         'bell_5': [(116, 84), (121, 84), (121, 90.5), (116, 90.5)],
     },
     'without': {
+        'fore_far': ['fore_near'],
         'sleeve_hind': ['hind_near', 'hind_far'], 'sleeve_fore': ['fore_near', 'fore_far', 'cloth'],
         'ribbon_near_down': ['ribbon_near_up'], 'ribbon_far_down': ['ribbon_far_up', 'bell_far'], 'ribbon_far_up': ['bell_far'], 'beard': ['jaw'],
         'horn_near': ['ribbon_near_up', 'ribbon_near_down', 'bell_near'], 'horn_far': ['ribbon_far_up', 'ribbon_far_down', 'bell_far'],
@@ -339,7 +343,7 @@ TURON = {
     # Where the body goes on under what lies over it.
     'flesh': [(86, 42), (100, 40), (112, 41), (120, 44), (128, 43), (140, 45), (142, 52), (150, 62), (150, 73), (136, 70), (134, 79), (122, 82), (118, 88), (110, 96), (90, 112), (20, 104), (20, 70), (60, 60)],
     'hidden': {
-        'hind_near': [(22, 74), (42, 74), (42, 90), (32, 107), (21, 107), (20, 100)], 'fore_near': [(87, 74), (98, 74), (96, 98), (96, 112), (88, 112)],
+        'hind_near': [(22, 74), (42, 74), (42, 90), (32, 107), (21, 107), (20, 100)], 'fore_near': [(87, 74), (98, 74), (96, 98), (95.4, 112), (90.6, 112), (90, 98)],
         'hind_far': [(40, 72), (60, 72), (58, 94), (50, 104), (41, 104)], 'fore_far': [(96, 72), (114, 72), (113, 92), (108, 110), (99, 110)],
         'horn_far': [(135, 42), (142, 42), (142, 52), (135, 52)], 'beard': [(127, 75.6), (134, 75.6), (138, 82), (127, 82)],
     },
@@ -472,6 +476,7 @@ def turon(beast, frame, stride, loop):
 # ---- The Bies ----
 
 BIES = {
+    'drop': [(112, 89), (112, 90), (85, 94), (88, 95), (88, 96), (89, 96), (88, 97), (89, 97), (90, 97), (89, 98), (89, 99)],
     'cut': {
         'tail': [(37, 46), (31, 48), (20, 57), (9, 71), (5, 82), (5, 108), (14, 108), (19, 100), (18, 90), (12, 82), (13, 75), (22, 66), (28, 61.5), (30, 57), (36, 53)],
         'hind_near': [(30, 62), (37, 57), (46, 60), (50, 70), (50, 86), (45, 94), (41, 99), (36, 100), (35, 107), (43, 113), (44, 121), (21, 121), (19, 110), (20, 94), (27, 87), (25, 80), (27, 66)],
@@ -593,20 +598,19 @@ def frames(rule, image):
     left, top, right, bottom = xs.min(), ys.min(), xs.max() + 1, ys.max() + 4
     pictures = [picture[top:bottom, left:right] for picture, _ in drawn]
     seats = [[int(MARGIN[0] + x - left), int(MARGIN[1] + y - top)] for _, (x, y) in drawn]
-    changing = np.any([pictures[frame] != pictures[(frame + stride) % loop] for frame in range(loop)], axis=0)
-    # The columns that change along the loop, in groups with room between them.
-    columns, groups = np.nonzero(changing.any(0))[0], []
+    # What a pixel shows at the same moment of every stride goes to the sheet of
+    # one stride; what differs, to the sheets of the whole loop.
+    again = [np.all([pictures[at] == pictures[frame] for at in range(frame, loop, stride)], axis=0) for frame in range(stride)]
+    rest = [np.where(again[frame % stride], 0, picture) for frame, picture in enumerate(pictures)]
+    # The columns with something of the whole loop, in groups with room between.
+    columns, groups = np.nonzero(np.any([picture != 0 for picture in rest], axis=(0, 1)))[0], []
     for column in columns:
         if groups and column - groups[-1][1] < 6:
             groups[-1][1] = column
         else:
             groups.append([column, column])
-    layers, rest = [], np.ones(changing.shape, bool)
+    layers = [((0, 0, right - left, bottom - top), [np.where(again[frame], pictures[frame], 0) for frame in range(stride)])]
     for first, last in groups:
-        rows = np.nonzero(changing[:, first:last + 1].any(1))[0]
-        box = (int(first), int(rows[0]), int(last) + 1, int(rows[-1]) + 1)
-        rest[box[1]:box[3], box[0]:box[2]] = False
-        layers.append((box, [picture[box[1]:box[3], box[0]:box[2]] for picture in pictures]))
-    layers.insert(0, ((0, 0, right - left, bottom - top), [np.where(rest, picture, 0) for picture in pictures[:stride]]))
+        layers.append(((int(first), 0, int(last) + 1, bottom - top), [picture[:, first:last + 1] for picture in rest]))
     out = [unpacked(picture.astype(np.uint32)) for picture in pictures]
     return out, seats, [(box, [unpacked(picture.astype(np.uint32)) for picture in part]) for box, part in layers]
