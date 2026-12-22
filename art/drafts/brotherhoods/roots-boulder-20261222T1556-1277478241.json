@@ -1,0 +1,14 @@
+{
+  "id": "roots-boulder",
+  "tool": "pixellab generate-image-v2",
+  "description": "a single big round grey boulder with a few cracks and a little moss, seen straight from the side, filling the canvas, crisp dark outline, muted colours, pixel art game piece with large clear pixels, the boulder alone, no ground, no background, no text",
+  "style": "art/inputs/oak/bare.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08051586855782403
+  },
+  "images": 4
+}

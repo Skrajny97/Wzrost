@@ -1,0 +1,14 @@
+{
+  "id": "roots-spring",
+  "tool": "pixellab generate-image-v2",
+  "description": "an underground spring seen straight from the side: a small hollow between dark stones full of clear glowing blue water, a few drops rising and a soft blue light on the stones, crisp dark outline, pixel art game piece with large clear pixels, the spring alone, no background, no text, no creatures",
+  "style": "art/inputs/oak/bare.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0804606007999844
+  },
+  "images": 4
+}

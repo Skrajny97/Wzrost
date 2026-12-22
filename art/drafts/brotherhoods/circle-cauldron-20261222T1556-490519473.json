@@ -1,0 +1,14 @@
+{
+  "id": "circle-cauldron",
+  "tool": "pixellab generate-image-v2",
+  "description": "a huge old black iron cauldron seen from above at a slight angle, its wide round mouth taking most of the picture and full of softly glowing amber brew with a few bubbles, standing on a low ring of hearth stones with burning logs and embers under it, crisp dark outlines, muted colours, pixel art game map object, the cauldron alone, no ladle, no people, no ground, no background, no text",
+  "style": "src/client/art/brotherhoods/smiths-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11564518131150141
+  },
+  "images": 4
+}

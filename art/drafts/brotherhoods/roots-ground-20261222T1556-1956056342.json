@@ -1,0 +1,14 @@
+{
+  "id": "roots-ground",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game board background, a cross-section of the ground deep beneath an ancient oak, seen straight from the side like a clean cut through the earth: rich dark brown soil in soft wavy layers, small pebbles, tiny buried bones and thin pale rootlets, larger half-buried grey rocks and thick old roots only along the left and the right edge, the whole middle calm open soil without big objects, muted dark palette of warm earth browns with bluish shadows, low contrast in the middle, crisp dark outlines, seamless vertical tiling: the top edge continues exactly the bottom edge, no sky, no grass, no tunnels, no grid, no text, no people, no creatures",
+  "style": "art/inputs/oak/bare.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
