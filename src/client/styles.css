@@ -43308,7 +43308,6 @@ button.siege-tag {
 .gfx-bit,
 .gfx-banner,
 .gfx-chest,
-.gfx-loot,
 .gfx-lost {
   position: absolute;
   pointer-events: none;
@@ -43319,8 +43318,7 @@ button.siege-tag {
 .gfx-cut,
 .gfx-bit,
 .gfx-banner,
-.gfx-chest,
-.gfx-loot {
+.gfx-chest {
   translate: -50% -50%;
 }
 
@@ -43420,15 +43418,6 @@ button.siege-tag {
   height: 40px;
   image-rendering: pixelated;
   filter: drop-shadow(0 2px 0 rgba(13, 17, 11, 0.9));
-}
-
-.gfx-loot img,
-.gfx-loot svg {
-  display: block;
-  width: 26px;
-  height: 26px;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 1px 0 rgba(13, 17, 11, 0.9));
 }
 
 /* The bulk buttons (1491 B, bulk.js): „Walcz 5 razy” beside each of the
@@ -48057,6 +48046,10 @@ button.siege-tag {
   gap: 6px;
 }
 
+.mk-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .mk-grid--five {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
@@ -48112,6 +48105,83 @@ button.siege-tag {
 
 .mk-scroll .market-filter {
   flex: none;
+}
+
+/* Whose offers, and what narrows them: each in a row of its own where both do
+   not fit in one. */
+.mk-narrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.mk-choice {
+  padding-right: 9px;
+}
+
+.mk-choice > svg {
+  transform: rotate(90deg);
+  opacity: 0.8;
+}
+
+/* One choice of a search alone. */
+.mk-options {
+  display: grid;
+}
+
+.mk-option {
+  min-height: 44px;
+}
+
+.mk-option + .mk-option {
+  border-top: 1px solid var(--line);
+}
+
+.mk-option .ex-line-name {
+  color: var(--rarity, var(--text));
+}
+
+.mk-option[aria-pressed='true'] .ex-line-name {
+  font-weight: 700;
+}
+
+.mk-option > svg {
+  color: var(--system);
+}
+
+/* A row that scrolls sideways without a bar moves under a finger alone: from a
+   tablet's width up and wherever there is a mouse, it stands in as many lines
+   as it needs (a player on a computer, 22.12.2026, of the kinds in
+   "Sprzedaję"). */
+@media (min-width: 640px), (hover: hover) and (pointer: fine) {
+  .mk-scroll,
+  .char-switch,
+  .community-tabs,
+  .chat-tabs:not(.chat-tabs--rooms) {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  /* Many fights of a long exploration: a few lines, the rest under a wheel. */
+  .fight-tabs {
+    flex-wrap: wrap;
+    max-height: 160px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+
+  .fight-tabs::-webkit-scrollbar {
+    display: block;
+  }
+}
+
+/* The chat's rooms on a tablet keep their one line, for the messages' sake; a
+   mouse in a narrow window sees them all. */
+@media (hover: hover) and (pointer: fine) {
+  .chat-tabs--rooms {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
 }
 
 /* A line of a list: the picture, what it is, and the price at its end. */

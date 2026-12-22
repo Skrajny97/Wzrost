@@ -140,24 +140,3 @@ export function strikeEffect(before, attack) {
 // The effect of a duel with a defender's echo (`duel`, the answer's): the
 // territory taken, the echo broken, or the echo standing.
 export const duelEffect = (duel) => ({ kind: duel.taken ? 'capture' : duel.result === 'win' ? 'broken' : 'held' });
-
-// The pieces out of a chest of a hold (`goods`, the answer's), as the
-// pictures flying out of it: the gold first, then the goods by kind, at
-// most `most` of them.
-export function chestPieces(goods, most = 5) {
-  const pieces = [];
-  if (goods?.gold > 0) pieces.push({ kind: 'gold' });
-  const kinds = [
-    ['resources', 'resource'],
-    ['materials', 'material'],
-    ['parts', 'material'],
-    ['minerals', 'mineral'],
-    ['herbs', 'herb'],
-    ['pantry', 'pantry'],
-    ['scrolls', 'scroll'],
-  ];
-  for (const [column, kind] of kinds) {
-    for (const [id, count] of Object.entries(goods?.[column] ?? {})) if (count > 0) pieces.push({ kind, id });
-  }
-  return pieces.slice(0, most);
-}

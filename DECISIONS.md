@@ -3694,6 +3694,17 @@ Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” z
 9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
 10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
 
+## Targowisko: wszystkie licytacje, rzadkość i Tier pod ręką (22.12.2026)
+
+Dwie uwagi graczy do nowego Targowiska: żeby coś zalicytować, trzeba było zaglądać do każdego towaru w każdej kategorii, a filtrów rzadkości i Tieru nie było widać (stały tylko w „Filtry”). Do tego na komputerze rząd rodzajów w „Sprzedaję” nie dawał się przewinąć.
+
+1. **„Licytacje”** w „Kupuję” (`#/osada/market/auctions`): przedmioty i towary razem, najpierw te, które kończą się najwcześniej. Nad listą rodzaje z liczbą ofert. Wiersz mówi, od ilu można licytować i jak stoi oferta gracza, a stuknięcie otwiera okno z polem na ofertę. Oferty z samym „Kup teraz” tu nie stoją. Kolejność i filtry tej listy są jej własne i nie zmieniają list przedmiotów.
+2. **„Wszystkie przedmioty”** w „Kupuję” (`#/osada/market/items`): każde miejsce w jednej liście. Otwiera się na „Wszystkie”, a „Dla mnie” zostaje pod ręką.
+3. **Rzadkość i Tier** stoją jako osobne przyciski obok „Filtry”. Stuknięcie otwiera krótki wybór z liczbą ofert, a przycisk pokazuje potem to, co wybrano. W oknie „Filtry” już ich nie ma. Tier jest tylko tam, gdzie stoją same przedmioty.
+4. **Rzędy, które przewija się w bok bez paska,** od szerokości tabletu i wszędzie, gdzie jest mysz, stoją w tylu wierszach, ilu potrzebują: rodzaje na Targowisku, postacie konta, zakładki Rankingu, Gildii, Garbarni i pozostałe takie same. Zakładki walk w raporcie dostają kilka wierszy, a resztę przewija kółko myszy. Na telefonie bez zmian.
+5. **Bez trybu uproszczonego** cena i licytowanie stoją w oknie oferty nad liczbami przedmiotu, żeby nie trzeba było do nich przewijać.
+6. **Testy:** `test/market-screens.test.js` i `test/market-screens-page.test.js`.
+
 ## Moc tylko w trybie uproszczonym (22.12.2026)
 
 Autor o nowym Targowisku: „Targowisko pokazuje teraz moc nawet pomimo wyłączenia trybu uproszczonego - nie powinno tak być”.
@@ -4005,14 +4016,20 @@ Autor (22.12.2026): „Otwarcie skrzyni w Bramie Wypraw też powinno być ładni
    - Brama Wypraw: skrzynie bossów, Nemezis i zaległe z „Skrzynie”;
    - Próby Gildii: skrzynia każdego progu, także z zeszłego tygodnia i z poprzedniej gildii. Skrzynia wychodzi z dotkniętego przycisku;
    - Skrzynia Sławy: na miejscu swojego okienka.
-   W obu nowych miejscach zamiast dymka z listą jest okienko z otwartą skrzynią. Punkty Czasu i Punkty Systemu są w nim jak zapasy: obrazek i liczba.
+   - Skrzynia Bestii i Skrzynie Podboju, od następnego wydania (punkt 13).
+   Wszędzie zamiast dymka z listą jest okienko z otwartą skrzynią. Punkty Czasu i Punkty Systemu są w nim jak zapasy: obrazek i liczba.
 10. **Bez zmian.**
-   - Skrzynia Bestii i Skrzynie Podboju mają własne animacje, które autor przyjął 3.12.2026 („Efekty w innych modułach”, „Efekty Oblężeń i Podboju”).
    - Skrzyń za pierścienie Oblężenia i skrzyni wojennej nikt nie otwiera: serwer dolicza je sam, a skrzynia wojenna trafia do Skrzyni Gildii.
    - Skrzynia Gildii to magazyn, a nie nagroda.
    - Dawna trasa Wyprawy (tylko tam, gdzie `GUILD_GATE` jest wyłączone) zostaje bez animacji. Jej zaległe skrzynie otwierają się w Bramie tak jak pozostałe.
 11. **Skrzynia Nemezis tylko u Nemezis.** Skrzynia Sławy z V progu jest warta co najmniej tyle samo, ale czaszka i fiolet to znak Nemezis, więc otwiera się zwykła skrzynia.
 12. **Testy:** `test/gate-chest.test.js` i `test/gate-chest-page.test.js`.
+13. **Skrzynia Bestii i Skrzynie Podboju** (1 B, 22.12.2026). Autor wybrał dla nich to samo otwarcie w miejsce własnych animacji przyjętych 3.12.2026, więc tamta zgoda już nie obowiązuje („Efekty w innych modułach”, punkt 9; „Efekty Oblężeń i Podboju”, punkt 8). Postrach Krainy nie jest w Gildii i zostaje przy swojej.
+    - Okienko mówi, która to skrzynia: u Bestii tydzień i czy padła, a jeśli nie, ile paska zbiła gildia; w Podboju terytorium, godziny władania i premia za władanie z rzędu. Imienia bestii te ekrany nigdy nie podawały.
+    - Opis łupu zostaje na stronie jak dotąd („W środku: …”, u Bestii z ikonami do dotykania), ale pojawia się dopiero po animacji.
+    - W tych skrzyniach złota zwykle nie ma. Wtedy okienko nie ma wiersza ze złotem, a ze skrzyni lecą iskry zamiast monet. Skrzynia pusta (władanie za krótkie) otwiera się słabiej, jak połowa skrzyni, i mówi, dlaczego nic w niej nie było.
+    - Serwer podaje łup Podboju także kawałek po kawałku (`held`), z nazwami i kolorami: surowce, części, minerały, zioła, spiżarnia i zwoje mają te same obrazki co w plecaku.
+14. **Poprawka szybkiego otwarcia.** Skrzynia druga pod rząd z najwyżej dwiema rzeczami i bez przedmiotu otwierała się od razu, bez ruchu, bo jej światło miało przygasać, zanim skończył się błysk. Teraz przygasa najwcześniej po błysku (`glare`, `dims` w `gate-chest-plan.js`).
 
 ## Nowa nazwa od ręki w Panelu Autora (#561, 0.8.45, 22.12.2026)
 
@@ -8532,7 +8549,7 @@ Autor po ocenie efektów Oblężeń i Podboju: „Wszystko ocenione, super te an
 6. **Nagroda za kolejne dni.** Po „Odbierz nagrodę dnia …” okienko rysuje się od nowa, a dzisiejszy dzień świeci złotem, z dwoma złotymi kółkami, złotym błyskiem i złotymi iskrami. Jego ptaszek wbija się jak pieczęć, nagrody rosną na chwilę, a zdanie „Odebrane. Wróć jutro…” wsuwa się pod dniami.
 7. **Atak na Postrach Krainy.** Efekt gra na karcie Postrachu po zamknięciu okienka z przebiegiem walki, jak cios w Podboju. Przez obrazek bossa przechodzi złota linia, boss drży, błyska i świeci na czerwono, sypią się iskry, a obok jego imienia wypływa czerwona liczba obrażeń („−98 649”). Pasek HP spada od miejsca, w którym stał przed ciosem, z jasnym śladem tego, co ubyło, i z HP liczonymi w dół. Pasek pokazuje tylko Twój cios: to, co inni zabrali w tym czasie, już na nim jest. Po ciosie, który powalił bossa, nad obrazkiem pękają złote kółka i iskry, przez kartę przechodzi złoty błysk, a „Boss padł …” wbija się jak pieczęć. Gdy obrazek i pasek są poza ekranem, strona najpierw płynnie do nich przewija, a pasek stoi tak jak przed ciosem.
 8. **Cios i Podcięcie na Bestię Gildii.** Tak samo jak przy Postrachu, na karcie Bestii. Podcięcie przecinają dwie niebieskie linie, a jego obrażenia są w kolorze Systemu. Bestia powalona: złoto i wbite „Bestia padła …”.
-9. **Skrzynia Postrachu i Skrzynia Bestii.** Po „Otwórz skrzynię” w wierszu tytułu („Skrzynia Bossa”, „Skrzynia Bestii”), za jego słowami, spada skrzynia, chwieje się i pęka ze złotymi iskrami. Pod tytułem wsuwa się opis łupu, a pod nim po kolei wyskakują obrazki tego, co było w skrzyni, każdy ze złotymi drobinkami. To ten sam pomysł co przy Skrzyni Podboju.
+9. **Skrzynia Postrachu i Skrzynia Bestii.** Po „Otwórz skrzynię” w wierszu tytułu („Skrzynia Bossa”, „Skrzynia Bestii”), za jego słowami, spada skrzynia, chwieje się i pęka ze złotymi iskrami. Pod tytułem wsuwa się opis łupu, a pod nim po kolei wyskakują obrazki tego, co było w skrzyni, każdy ze złotymi drobinkami. To ten sam pomysł co przy Skrzyni Podboju. *Od 22.12.2026 (1 B) tak otwiera się tylko Skrzynia Postrachu, a Skrzynia Bestii jak inne skrzynie Gildii: zob. „Skrzynie w Gildii: otwarcie”, punkt 13.*
 10. **Pominięte.**
     - Wszystko, co ma już własny ruch: odtwarzanie walk (wyprawy, lochy, Wieże, Labirynt, Arena, okienko walki z Postrachem i Bestią), gra karciana, Arena, umiejętności i otwieranie pakietów kart.
     - Wybory i przejścia: zakładki, zwijanie części, filtry, ustawienia, przechodzenie między ekranami.
@@ -8565,7 +8582,7 @@ Autor: „Trzeba też później jakoś urozmaicić i zanimować Oblężenia i Po
 5. **Cios i Podcięcie w Podboju.** Efekt gra, gdy po walce terytorium pokazuje się znowu: na telefonie po „Wróć do …” w okienku walki, na komputerze w panelu obok mapy. Strażnika przecina złota linia (Cios) albo dwie niebieskie (Podcięcie), strażnik drży i błyska, sypią się iskry, a pasek spada od miejsca, w którym stał, z jasnym śladem tego, co ubyło, i z HP liczonymi w dół. Liczba obrażeń („−12 345”) wypływa obok strażnika, w wierszu jego imienia, tuż za nim, gdzie niczego nie zasłania; na najwęższych telefonach staje przy prawej krawędzi karty i na chwilę zachodzi na koniec imienia. Przy Podcięciu Twój wiersz na liście czekających podcięć wbija się jak pieczęć. Gdy gracz zamknie okienko walki, zamiast wrócić do terytorium, na mapie świeci na czerwono miejsce tego terytorium.
 6. **Zdobyte terytorium.** Obok nazwy terytorium wsuwa się „Twoja gildia” ze znaczkiem gildii, a tuż za tym napisem spada sztandar, gdzie niczego nie zasłania, ze złotymi kółkami, iskrami i błyskiem. Karta świeci złotem, a zielony kwadracik przy nazwie, ten sam co przy „Twojej gildii” na mapie, wbija się jak pieczęć. Na mapie miejsce terytorium świeci złotem, na telefonie po zamknięciu okienka. Po „Zajmij terytorium” (bez walki) okienko terytorium na telefonie otwiera się od nowa, już z nowym właścicielem i z efektem; bez przełącznika zostaje tak jak dotąd.
 7. **Pojedynek z echem.** Złamane echo przecina złota linia, echo drży i szarzeje, a jego „złamane” wbija się jak pieczęć. Echo, które się obroniło, świeci na niebiesko, z kółkiem.
-8. **Skrzynia Podboju.** Po „Odbierz” w wierszu tytułu „Skrzynie Podboju”, za jego słowami, spada skrzynia, chwieje się i pęka ze złotymi iskrami, a wyskakuje z niej na boki, w tym samym wierszu, gdzie niczego nie zasłania, do pięciu obrazków tego, co w niej było: najpierw złoto, potem zasoby, materiały, części, minerały, zioła, spiżarnia i zwoje. Pod tytułem pojawia się opis łupu.
+8. **Skrzynia Podboju.** Po „Odbierz” w wierszu tytułu „Skrzynie Podboju”, za jego słowami, spada skrzynia, chwieje się i pęka ze złotymi iskrami, a wyskakuje z niej na boki, w tym samym wierszu, gdzie niczego nie zasłania, do pięciu obrazków tego, co w niej było: najpierw złoto, potem zasoby, materiały, części, minerały, zioła, spiżarnia i zwoje. Pod tytułem pojawia się opis łupu. *Od 22.12.2026 (1 B) otwiera się jak inne skrzynie Gildii: zob. „Skrzynie w Gildii: otwarcie”, punkt 13.*
 9. **Pominięte**, bo to wybór albo przejście, a nie działanie, albo ma już własny ruch: przełącznik „Nasz atak” i „Nasza obrona”, zwijanie części i „Zwiń wszystko”, wybór odcinka i sposobu w okienku rozkazu (efekt przychodzi po „Wydaj rozkaz”), „Obejrzyj walkę” (odtwarzanie walki ma własne animacje), „Ustaw czempionów” (to formularz, a wynik widać w pojedynkach), samouczek Oblężenia, chodzenie po mapie Podboju i „Powrót”, a także linia Twojego starcia w turze.
 10. **Ustalone przy makiecie** (do zmiany przez autora przy ocenie):
     - Każdy efekt trwa najwyżej około półtorej sekundy, gra po narysowaniu odpowiedzi serwera, nie blokuje stukania i nie wychodzi poza swoją kartę albo planszę.

@@ -163,7 +163,9 @@ const SCREENS = [
   // (market-screens.js, 22.12.2026).
   '#/osada/market',
   '#/osada/market/buy',
+  '#/osada/market/auctions',
   '#/osada/market/better',
+  '#/osada/market/items',
   '#/osada/market/items/amulet',
   '#/osada/market/goods/herb',
   '#/osada/market/find',
@@ -276,7 +278,9 @@ const TRANSLATED = new Set([
   // (market-screens.js, 22.12.2026).
   '#/osada/market',
   '#/osada/market/buy',
+  '#/osada/market/auctions',
   '#/osada/market/better',
+  '#/osada/market/items',
   '#/osada/market/items/amulet',
   '#/osada/market/goods/herb',
   '#/osada/market/find',
@@ -533,6 +537,15 @@ const SHEETS = {
   // and of a herb; what one's own offer brought, the bids, the history and
   // the places; the merchant's goods and who he is.
   '#/osada/market': [{ name: 'Jak to działa?', tap: '[data-guide="market-how"]', ready: '.sheet-title', words: true }],
+  '#/osada/market/auctions': [
+    { name: 'przedmiot', tap: '[data-row^="offer:"]:has-text("350")', script: true, ready: '#market-bid', words: true },
+    { name: 'towar', anew: true, tap: '[data-row^="offer:"]:has-text("×")', script: true, ready: '#market-bid', words: true },
+    { name: 'Rzadkość', anew: true, tap: '[data-chip="rarity"]', ready: '.mk-options', words: true },
+  ],
+  '#/osada/market/items': [
+    { name: 'Tier', tap: '[data-chip="tier"]', ready: '.mk-options', words: true },
+    { name: 'Rzadkość', anew: true, tap: '[data-chip="rarity"]', ready: '.mk-options', words: true },
+  ],
   '#/osada/market/items/amulet': [
     { name: 'oferta', tap: '[data-row^="offer:"]:has-text("350")', ready: '.item-title', words: true, script: true },
     { name: 'wszystkie liczby', tap: '#sheet details > summary', script: true, ready: 'details[open]', words: true },

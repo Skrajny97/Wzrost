@@ -314,9 +314,8 @@ export function goldBurst(run, layer, sparks, at, row) {
 }
 
 // A chest of the effect's own dropping in at `at` (in the layer), shaking
-// and bursting open in gold: the chests of the Podbój's holds and of the
-// Postrach Krainy and the Bestia Gildii. Resolves as it bursts, 900 ms in;
-// it fades out by itself 600 ms later.
+// and bursting open in gold: the Postrach Krainy's. Resolves as it bursts,
+// 900 ms in; it fades out by itself 600 ms later.
 export async function dropChest(run, layer, sparks, at) {
   const chest = put(layer, h('span', { class: 'gfx-chest' }, materialSprite('chest') ?? icon('pouch', { size: 28 })), at);
   run.animate(

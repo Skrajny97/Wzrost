@@ -32,7 +32,7 @@ const TRADE = { today: 3, daily: 30, perPoint: 100, toNext: 20 };
 const RESIDENT = { id: 'merchant', name: 'Gościwit', title: 'kupiec', story: 'Przyjechał z karawaną.', greeting: 'Patrz i wybieraj.', standing: { name: 'Obcy' }, relation: { points: 10, next: 50, line: 'Znajomy: taniej' }, gift: { kind: 'gold' }, present: null };
 const offer = (id, goods, fields = {}) => ({ id, seller: 'Zielarka', goods, startPrice: 100, buyNow: 100, minBid: 100, bid: null, bids: 0, own: false, leading: false, myBid: null, fixed: true, endsAt: Date.now() + 5 * HOUR, wearers: ['me'], wearFrom: [], ...fields });
 const HOME = { at: 'home', numbers: NUMBERS, trade: TRADE, waiting: { gold: 0, sold: 0, returned: 0, won: 0, bought: 0 }, offers: 7, better: 2, bids: { bids: 0, outbid: 0 }, merchants: { endsAt: Date.now() + HOUR, wanderer: null } };
-const ITEMS = (offers, more = {}) => ({ at: 'items', offers, found: offers.length, counts: { all: 3, better: 2, rarities: { rare: 2, epic: 1 }, tiers: { 1: 2, 2: 1 } }, view: { fit: 'near', who: 'me', way: null, tier: null, rarity: null }, near: { from: 24, to: 60 }, page: 30, most: 150, people: [], worn: 40, team: [], tiers: [{ id: '1', name: 'Tier I' }, { id: '2', name: 'Tier II' }], ...more });
+const ITEMS = (offers, more = {}) => ({ at: 'items', offers, found: offers.length, counts: { all: 3, better: 2, rarities: { rare: 2, epic: 1 }, tiers: { 1: 2, 2: 1 } }, view: { fit: 'near', who: 'me', way: null, tier: null, rarity: null }, near: { from: 24, to: 60 }, page: 30, most: 150, people: [], worn: 40, team: [], tiers: [{ id: '1', name: 'Tier I', classLevel: 1 }, { id: '2', name: 'Tier II', classLevel: 25 }], ...more });
 
 before(async () => {
   await page.ready;
@@ -107,8 +107,8 @@ const type = (input, value) => {
 
 describe('the Targowisko from square to square', () => {
   test('the addresses it has, and no others', () => {
-    for (const [tab, sub] of [['buy'], ['better'], ['items'], ['items', 'ring'], ['goods', 'herb'], ['goods', 'card'], ['find'], ['sell'], ['mine'], ['merchants']]) assert.ok(screens.marketPage(tab, sub ?? null), `${tab}/${sub}`);
-    for (const [tab, sub] of [['items', 'core'], ['items', 'nowhere'], ['goods', null], ['goods', 'item'], ['mine', 'x'], ['nowhere', null], [null, null]]) assert.ok(!screens.marketPage(tab, sub), `${tab}/${sub}`);
+    for (const [tab, sub] of [['buy'], ['better'], ['auctions'], ['items'], ['items', 'ring'], ['goods', 'herb'], ['goods', 'card'], ['find'], ['sell'], ['mine'], ['merchants']]) assert.ok(screens.marketPage(tab, sub ?? null), `${tab}/${sub}`);
+    for (const [tab, sub] of [['auctions', 'herb'], ['items', 'core'], ['items', 'nowhere'], ['goods', null], ['goods', 'item'], ['mine', 'x'], ['nowhere', null], [null, null]]) assert.ok(!screens.marketPage(tab, sub), `${tab}/${sub}`);
   });
 
   test('the start: four squares, each with what it holds now; the rules a tap away', async () => {
@@ -140,9 +140,12 @@ describe('the Targowisko from square to square', () => {
 
   test('"Kupuję": what is better, the places of the gear, the kinds of goods; with nothing on sale, only that', async () => {
     let offers = 9;
-    screenOf = () => ({ at: 'buy', offers, better: 2, slots: [{ id: 'head', offers: 0, better: 0 }, { id: 'ring', offers: 4, better: 2 }], kinds: [{ id: 'herb', offers: 5 }, { id: 'card', offers: 0 }], best: [{ base: 'ring', color: '#fff' }] });
+    screenOf = () => ({ at: 'buy', offers, better: 2, auctions: 6, items: 8, slots: [{ id: 'head', offers: 0, better: 0 }, { id: 'ring', offers: 4, better: 2 }], kinds: [{ id: 'herb', offers: 5 }, { id: 'card', offers: 0 }], best: [{ base: 'ring', color: '#fff' }] });
     await mount('buy');
-    for (const words of ['Czego szukasz?', 'Dla Ciebie', 'lepsze niż Twoje: 2', 'Hełm', 'ofert: 0', 'lepsze: 2', 'Zioła', 'ofert: 5', 'Wyszukaj']) assert.ok(says(container, words), words);
+    for (const words of ['Czego szukasz?', 'Dla Ciebie', 'lepsze niż Twoje: 2', 'Hełm', 'ofert: 0', 'lepsze: 2', 'Zioła', 'ofert: 5', 'Wyszukaj', 'Licytacjeofert: 6', 'Wszystkie przedmiotyofert: 8']) assert.ok(says(container, words), words);
+    by(container, 'data-square', 'auctions').click();
+    by(container, 'data-square', 'items').click();
+    assert.deepEqual(opened.splice(0), ['#/osada/market/auctions', '#/osada/market/items']);
     by(container, 'data-square', 'ring').click();
     by(container, 'data-square', 'herb').click();
     by(container, 'data-square', 'find').click();
@@ -178,19 +181,58 @@ describe('the offers of items in a list', () => {
     assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'all', sort: 'best', limit: '10' });
   });
 
-  test('every filter in one window, sent together; the levels and the order stay for the next visit', async () => {
+  test('the rarity and the Tier in sight, each a tap and a choice, saying what is chosen; "Filtry" counts the rest', async () => {
+    screenOf = (asked) => ITEMS(OFFERS, { view: { fit: 'near', who: 'me', way: null, tier: asked.tier ?? null, rarity: asked.rarity ?? null } });
+    await mount('items', 'ring');
+    button(container, 'Rzadkość').click();
+    assert.deepEqual(buttons(dialog).filter((one) => one.classList.contains('mk-option')).map((one) => plain(one.textContent)), ['Każda', 'Rzadkiofert: 2', 'Epickiofert: 1']);
+    button(dialog, /^Epicki/).click();
+    await settled();
+    assert.deepEqual([dialog.open, asks().at(-1).rarity], [false, 'epic']);
+    button(container, 'Tier').click();
+    assert.ok(says(dialog, 'Tier IIod poz. klasy 25 · ofert: 1'));
+    button(dialog, /^Tier II/).click();
+    await settled();
+    assert.deepEqual([asks().at(-1).rarity, asks().at(-1).tier], ['epic', '2']);
+    // The chips say so, for the eye and for a reader, and only they.
+    assert.ok(button(container, 'Epicki') && button(container, 'Tier II') && button(container, 'Filtry') && !button(container, 'Rzadkość'));
+    assert.equal(by(container, 'data-chip', 'rarity').getAttribute('aria-label'), 'Rzadkość: Epicki');
+    button(container, 'Epicki').click();
+    button(dialog, 'Każda').click();
+    await settled();
+    assert.deepEqual([asks().at(-1).rarity, asks().at(-1).tier], [undefined, '2']);
+  });
+
+  test('all the items of every place in one list, or those for the character; the choice of one place stays its own', async () => {
+    screenOf = () => ITEMS(OFFERS);
+    await mount('items');
+    assert.deepEqual([asks().at(-1).fit, asks().at(-1).slot], ['all', undefined]);
+    button(container, 'Dla mnie').click();
+    await settled();
+    assert.equal(asks().at(-1).fit, 'near');
+    panel.go({ tab: 'items', sub: 'ring' });
+    await settled();
+    assert.equal(asks().at(-1).fit, 'near');
+    button(container, 'Wszystkie').click();
+    await settled();
+    panel.go({ tab: 'items', sub: null });
+    await settled();
+    assert.deepEqual([asks().at(-1).fit, asks().at(-1).slot], ['near', undefined]);
+  });
+
+  test('the other filters in one window, sent together; the levels and the order stay for the next visit', async () => {
     screenOf = (asked) => ITEMS(OFFERS, { found: 45, view: { fit: 'all', who: 'me', way: asked.way ?? null, tier: asked.tier ?? null, rarity: asked.rarity ?? null } });
     await mount('items', 'ring');
     button(container, 'Wszystkie').click();
     await settled();
     button(container, 'Filtry').click();
-    for (const name of ['Mag', 'Epicki', 'II', 'Tylko „Kup teraz”', 'Najtańsze', 'Od–do']) button(dialog, name).click();
+    for (const name of ['Mag', 'Tylko „Kup teraz”', 'Najtańsze', 'Od–do']) button(dialog, name).click();
     type(field('market-level-from'), 80);
     type(field('market-level-to'), 40);
     button(dialog, 'Pokaż').click();
     await settled();
-    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'all', classId: 'mage', way: 'fixed', from: '40', to: '80', tier: '2', rarity: 'epic', sort: 'cheap', limit: '10' });
-    assert.ok(says(container, 'Filtry: 5'));
+    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'all', classId: 'mage', way: 'fixed', from: '40', to: '80', sort: 'cheap', limit: '10' });
+    assert.ok(says(container, 'Filtry: 3'));
     button(container, 'Pokaż kolejne (42)').click();
     await settled();
     assert.equal(asks().at(-1).limit, '33');
@@ -320,7 +362,8 @@ describe('with the tryb uproszczony on and off', () => {
   const WANDERER = { startsAt: 0, endsAt: Date.now() + HOUR, goods: [{ id: 'w', price: 800, bought: false, item: HELMS[0].goods.item, wearers: ['me'], wearFrom: [] }] };
   const SCREENS = {
     home: HOME,
-    buy: { at: 'buy', offers: 9, better: 2, slots: [{ id: 'head', offers: 3, better: 2 }], kinds: [], best: [{ base: 'hood', color: '#fff' }] },
+    auctions: { at: 'auctions', cards: null, offers: HELMS.map((one) => ({ ...one, fixed: false, buyNow: null })), found: 3, counts: { all: 3, kinds: { item: 3 }, rarities: {}, tiers: {} }, view: { kind: null, tier: null, rarity: null }, near: { from: 1, to: 9 }, page: 30, most: 150, team, tiers: [] },
+    buy: { at: 'buy', offers: 9, better: 2, auctions: 3, items: 3, slots: [{ id: 'head', offers: 3, better: 2 }], kinds: [], best: [{ base: 'hood', color: '#fff' }] },
     find: { at: 'find', q: 'heł', cards: null, team, goods: [], offers: HELMS, found: 3 },
     sell: { at: 'sell', cards: null, numbers: NUMBERS, days: 30, items: [helm(41, 'Hełm Kupca', [armour(3)], { price: 60, power, usual: null })], stacks: [] },
     worth: { at: 'worth', days: 30, usual: null, cheapest: null },
@@ -337,6 +380,8 @@ describe('with the tryb uproszczony on and off', () => {
     ['better', null, ['offer:1', 'offer:2', 'offer:3']],
     ['items', 'head', ['offer:1', 'offer:3']],
     ['items', 'ring', ['offer:4']],
+    ['items', null, ['offer:2']],
+    ['auctions', null, ['offer:1']],
     ['find', null, ['offer:1']],
     ['sell', null, ['item:41']],
     ['mine', null, ['parcel:4', 'mine:2', 'bids', 'bid:1']],
@@ -437,6 +482,92 @@ describe('with the tryb uproszczony on and off', () => {
     // Any other change of the character asks for nothing.
     panel.refresh();
     assert.equal(sent.length, before_ + 2);
+  });
+});
+
+describe('every auction in one list', () => {
+  const lot = (id, count, fields = {}) => offer(id, herb('yarrow', 'Krwawnik', count), { fixed: false, buyNow: null, minBid: 40, ...fields });
+  const LOTS = [
+    lot(11, 50, { myBid: 30, bid: 38 }),
+    offer(12, { kind: 'item', item: ringItem(null, 'Pierścień Lisa', 40) }, { fixed: false, buyNow: 900, minBid: 210, power: { item: 60, change: 20 } }),
+    lot(13, 1, { leading: true, bid: 77, myBid: 77, minBid: 81 }),
+  ];
+  const AUCTIONS = (asked, more = {}) => ({ at: 'auctions', cards: null, offers: LOTS, found: 30, counts: { all: 30, kinds: { item: 12, herb: 18 }, rarities: { rare: 4 }, tiers: asked.kind === 'item' ? { 1: 3 } : {} }, view: { kind: asked.kind ?? null, tier: asked.tier ?? null, rarity: asked.rarity ?? null }, near: { from: 24, to: 60 }, page: 30, most: 150, team: [], tiers: [{ id: '1', name: 'Tier I', classLevel: 1 }], ...more });
+
+  test('items and goods together, the soonest to end first: what is left, how the bid stands and what to bid', async () => {
+    screenOf = (asked) => AUCTIONS(asked);
+    await mount('auctions');
+    assert.deepEqual(asks(), [{ at: 'auctions', sort: 'ends', limit: '10' }]);
+    const lines = rowsOf(container);
+    assert.match(lines[0], /^Krwawnik ×50zioło · przebito Cię, .+0,8 za szt\.od 40$/);
+    assert.match(lines[1], /^Pierścień Lisapoz\. 40 · .+\+20od 210$/);
+    assert.match(lines[2], /^Krwawnikzioło · prowadzisz, .+77$/);
+    for (const words of ['Licytacje', 'Kto da więcej?', 'Wszystko 30', 'Przedmioty 12', 'Zioła 18', 'Pokaż kolejne (27)']) assert.ok(says(container, words), words);
+    button(container, 'Powrót').click();
+    assert.equal(opened.at(-1), 'back #/osada/market/buy');
+  });
+
+  test('by kind; of items also the Tier, the level and the class; a filter of one kind does not follow to another', async () => {
+    screenOf = (asked) => AUCTIONS(asked);
+    await mount('auctions');
+    assert.ok(!button(container, 'Tier') && button(container, 'Rzadkość'));
+    button(container, 'Filtry').click();
+    for (const words of ['Klasa', 'Poziom', 'Sprzedaż', 'Najlepsze']) assert.ok(!says(dialog, words), words);
+    button(dialog, 'Najtańsze').click();
+    button(dialog, 'Pokaż').click();
+    await settled();
+    assert.deepEqual(asks().at(-1), { at: 'auctions', sort: 'cheap', limit: '10' });
+    button(container, 'Przedmioty 12').click();
+    await settled();
+    button(container, 'Tier').click();
+    button(dialog, /^Tier I/).click();
+    await settled();
+    button(container, 'Filtry').click();
+    button(dialog, 'Mag').click();
+    button(dialog, 'Na mój: 24–60').click();
+    button(dialog, 'Pokaż').click();
+    await settled();
+    assert.deepEqual(asks().at(-1), { at: 'auctions', kind: 'item', classId: 'mage', tier: '1', level: 'mine', sort: 'cheap', limit: '10' });
+    button(container, 'Zioła 18').click();
+    await settled();
+    assert.deepEqual(asks().at(-1), { at: 'auctions', kind: 'herb', sort: 'cheap', limit: '10' });
+    // The lists of items keep their own order and levels.
+    panel.unmount();
+    screenOf = () => ITEMS([]);
+    await mount('items', 'ring');
+    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'near', sort: 'best', limit: '10' });
+  });
+
+  test("a bid right from the line's sheet, for goods and for an item, and the list as it is after it", async () => {
+    screenOf = (asked) => AUCTIONS(asked);
+    postOf = (path, body) => ({ screen: AUCTIONS(body.at, { offers: LOTS.slice(1) }), bid: { amount: body.amount } });
+    await mount('auctions');
+    by(container, 'data-row', 'offer:12').click();
+    await settled();
+    assert.ok(button(dialog, 'Kup za 900 zł') && says(dialog, 'Licytuj, co najmniej 210 zł'));
+    by(container, 'data-row', 'offer:11').click();
+    for (const words of ['50 szt.', 'Co to jest?', 'Wystawia Zielarka', 'Przebij, co najmniej 40 zł']) assert.ok(says(dialog, words), words);
+    type(field('market-bid'), 45);
+    button(dialog, 'Licytuj').click();
+    await settled();
+    assert.deepEqual(posts(), [['bid', { offerId: 11, amount: 45, at: { at: 'auctions', sort: 'ends', limit: 10 } }]]);
+    assert.deepEqual([rowsOf(container).length, plain(page.toastBox.textContent)], [2, 'Prowadzisz: 45 zł.']);
+  });
+
+  test('nothing up for auction, and nothing for the filters', async () => {
+    screenOf = (asked) => AUCTIONS(asked, { offers: [], found: 0, counts: { all: 0, kinds: {}, rarities: {}, tiers: {} } });
+    await mount('auctions');
+    assert.ok(says(container, 'Nikt nie wystawia teraz nic na licytację.') && !button(container, 'Filtry'));
+    panel.unmount();
+    screenOf = (asked) => AUCTIONS(asked, asked.rarity ? { offers: [], found: 0 } : {});
+    await mount('auctions');
+    button(container, 'Rzadkość').click();
+    button(dialog, /^Rzadki/).click();
+    await settled();
+    assert.ok(says(container, 'Nic tu nie pasuje do wybranych filtrów.'));
+    button(container, 'Wyczyść filtry').click();
+    await settled();
+    assert.equal(asks().at(-1).rarity, undefined);
   });
 });
 

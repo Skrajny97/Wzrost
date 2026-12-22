@@ -46,6 +46,20 @@ describe("the opening's parts in turn", () => {
     assert.ok(totals.at(-1) <= 4500, `${totals}`);
   });
 
+  // The browser refuses a motion whose moments go back: a chest with little
+  // in it, the second in a row, would have opened with nothing to see.
+  test("the light's moments never go back, however little the chest holds", () => {
+    for (const pieces of [0, 1, 2, 3, 9])
+      for (const rarity of [null, 'common', 'epic', 'divine'])
+        for (const weekly of [false, true])
+          for (const half of [false, true])
+            for (const quick of [false, true]) {
+              const plan = gateChestPlan({ pieces, rarity, weekly, half, quick });
+              const moments = [0, plan.arrive, plan.burst, plan.burst + 90, plan.glare, plan.dims, plan.total];
+              moments.forEach((moment, index) => assert.ok(index === 0 || moment >= moments[index - 1], `${JSON.stringify({ pieces, rarity, weekly, half, quick })}: ${moments}`));
+            }
+  });
+
   test('many goods take no longer than a few', () => {
     const few = gateChestPlan({ pieces: 6 }).total;
     assert.ok(gateChestPlan({ pieces: 14 }).total <= few + 1);

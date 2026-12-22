@@ -9,7 +9,9 @@
 //   places of the gear, and the kinds of goods;
 // - …/better and …/items/<slot>: the offers of items in a list (3174 B), the
 //   best first, with what it changes (its Moc in the tryb uproszczony, the
-//   numbers of its place without it), the price and the time left;
+//   numbers of its place without it), the price and the time left; …/items
+//   alone those of every place;
+// - …/auctions: all that is sold by an auction, items and goods in one list;
 // - …/goods/<kind>: a tile a good, with the lowest price of a piece;
 // - …/find: anything by its name;
 // - …/sell: the bag, each thing with what it usually sells for;
@@ -64,10 +66,10 @@ const slotsOf = () => state.content.slots.filter((slot) => !slot.locked);
 export function marketPage(tab, sub) {
   if (tab === 'items') return !sub || slotsOf().some((slot) => slot.id === sub);
   if (tab === 'goods') return KINDS.some(([kind]) => kind === sub);
-  return ['buy', 'better', 'find', 'sell', 'mine', 'merchants'].includes(tab) && !sub;
+  return ['buy', 'better', 'auctions', 'find', 'sell', 'mine', 'merchants'].includes(tab) && !sub;
 }
 // Where "Powrót" of a page leads.
-const parentOf = ({ tab }) => (['items', 'better', 'goods', 'find'].includes(tab) ? `${MARKET}/buy` : MARKET);
+const parentOf = ({ tab }) => (['items', 'better', 'auctions', 'goods', 'find'].includes(tab) ? `${MARKET}/buy` : MARKET);
 
 // --- What the player chose, kept on the device ------------------------------
 
@@ -83,6 +85,8 @@ const SORTS = [
   ['high', 'Od najwyższego poziomu'],
   ['low', 'Od najniższego poziomu'],
 ];
+// Those that order goods too, over a list that mixes them with items.
+const MIXED_SORTS = ['ends', 'cheap', 'dear', 'new'];
 const SORT_KEY = 'insight-market-sort';
 // The levels of the items looked for: "mine" for "Na mój poziom", "40-80" for
 // from and to (either may be missing), or nothing.
@@ -192,8 +196,15 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   const pages = new Map();
   // The search over the items and over the goods, for this visit; its order and
   // the levels stay on the device.
-  const look = { all: false, who: 'me', classId: null, way: null, tier: null, rarity: null, sort: savedSort(), ...savedLevel(), limit: null };
+  const look = { all: false, every: true, who: 'me', classId: null, way: null, tier: null, rarity: null, sort: savedSort(), ...savedLevel(), limit: null };
   const shelf = { sort: 'name', rarity: null, limit: null };
+  // The auctions' own: the soonest to end first.
+  const lots = { kind: null, classId: null, tier: null, rarity: null, level: null, from: null, to: null, sort: 'ends', limit: null };
+  // What a search changes on the screen on show, and whether its items are all
+  // there are or only those for the character: those of every place are all,
+  // until one asks for less.
+  const searched = () => (at.tab === 'goods' ? shelf : at.tab === 'auctions' ? lots : look);
+  const wide = () => at.tab === 'items' && (at.sub ? look.all : look.every);
   let bagCategory = ALL;
   let bagShown = null;
   let wanted = '';
@@ -207,7 +218,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const { tab, sub } = at;
     const filled = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null && value !== undefined && value !== ''));
     if (tab === 'items' || tab === 'better') {
-      const all = tab === 'items' && look.all;
+      const all = wide();
       return filled({
         at: 'items',
         slot: sub,
@@ -225,6 +236,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       });
     }
     if (tab === 'goods') return filled({ at: 'goods', kind: sub, ...shelf });
+    if (tab === 'auctions') return filled({ at: 'auctions', ...lots, limit: lots.limit ?? ROWS });
     if (tab === 'find') return filled({ at: 'find', q: wanted });
     return { at: tab ?? 'home' };
   }
@@ -237,6 +249,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     // The choices with nothing left in them gave way.
     if (screen.at === 'items') Object.assign(look, { way: screen.view.way, tier: screen.view.tier, rarity: screen.view.rarity }, at.tab === 'better' && { who: screen.view.who });
     if (screen.at === 'goods') shelf.rarity = screen.view.rarity;
+    if (screen.at === 'auctions') Object.assign(lots, { kind: screen.view.kind, tier: screen.view.tier, rarity: screen.view.rarity });
   }
 
   async function load() {
@@ -294,7 +307,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   // A change of a search: the controls show it at once over the list as it was,
   // dimmed, until the server's answer.
   function search(change = {}) {
-    Object.assign(at.tab === 'goods' ? shelf : look, { limit: null }, change);
+    Object.assign(searched(), { limit: null }, change);
     searching = true;
     render();
     load();
@@ -358,10 +371,13 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     return h('span', { class: 'mk-note', text: offer.equipBlock === 'item_level' && item.wearLevel ? t('od poz. {level}', { level: item.wearLevel }) : offer.equipBlock === 'class_level' ? t('od poz. klasy {level}', { level: item.classLevel }) : t('dla innej klasy') });
   }
 
+  // How the character's bid on an offer stands, or null without one.
+  const bidding = (offer) => (offer.leading ? h('span', { class: 'mk-good', text: t('prowadzisz') }) : offer.myBid ? h('span', { class: 'mk-bad', text: t('przebito Cię') }) : null);
+
   function itemRow(offer) {
     const { item } = offer.goods;
     const until = clock(offer.endsAt);
-    const bids = offer.leading ? h('span', { class: 'mk-good', text: t('prowadzisz') }) : offer.myBid ? h('span', { class: 'mk-bad', text: t('przebito Cię') }) : null;
+    const bids = bidding(offer);
     return row({
       goods: offer.goods,
       id: `offer:${offer.id}`,
@@ -369,6 +385,23 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       under: numbers(offer),
       end: [change(offer), coin(offer.buyNow ? shortGold(offer.buyNow) : t('od {gold}', { gold: shortGold(offer.minBid) }))],
       onClick: () => offerSheet(offer),
+    });
+  }
+
+  // An auction in the list of them all: what to bid, over how long is left.
+  function auctionRow(offer) {
+    const { goods } = offer;
+    const single = goods.kind === 'item';
+    const asks = offer.leading ? offer.bid : offer.minBid;
+    const bids = bidding(offer);
+    return row({
+      goods,
+      id: `offer:${offer.id}`,
+      name: `${nameOf(goods)}${goods.count > 1 ? ` ×${formatNumber(goods.count)}` : ''}`,
+      words: [single ? t('poz. {level}', { level: goods.item.level }) : goodsMeta(goods), ' · ', bids && [bids, ', '], clock(offer.endsAt)],
+      under: single ? numbers(offer) : null,
+      end: [single ? change(offer) : goods.count > 1 && h('span', { class: 'mk-note', text: t('{gold} za szt.', { gold: tenth(asks / goods.count) }) }), coin(offer.leading ? shortGold(asks) : t('od {gold}', { gold: shortGold(asks) }))],
+      onClick: () => (single ? offerSheet(offer) : stackBidSheet(offer)),
     });
   }
 
@@ -428,13 +461,14 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const facts = itemFacts(item, { wearers: offer.wearers, wearFrom: offer.wearFrom, team, first: who });
     const wears = offer.wearers?.length > 0;
     const box = wears && simpleMode() ? powerBox(() => call('GET', `/api/market/power?offerId=${offer.id}`), { team, first: who, details: facts }) : null;
+    const sale = [ends(offer), h('div', { class: 'mk-buttons' }, buyButton(offer, (answer) => boughtSheet(offer, answer.bought.waits)), bidParts(offer))];
+    const why = () => (offer.equipBlock === 'item_level' && item.wearLevel ? t('Założysz go od poziomu {level}.', { level: item.wearLevel }) : offer.equipBlock === 'class_level' ? t('Założysz go od poziomu klasy {level}.', { level: item.classLevel }) : t('Twoja klasa nie może go używać.'));
     openSheet(
       goodsHead(offer.goods, itemMeta(item)),
-      // Without the tryb uproszczony its numbers and the comparisons at once, as
-      // on the bag's card.
-      box ? box.box : wears ? h('div', { class: 'mk-item' }, facts) : [h('p', { class: 'region-warning', text: offer.equipBlock === 'item_level' && item.wearLevel ? t('Założysz go od poziomu {level}.', { level: item.wearLevel }) : offer.equipBlock === 'class_level' ? t('Założysz go od poziomu klasy {level}.', { level: item.classLevel }) : t('Twoja klasa nie może go używać.') }), detailsFold(t('Wszystkie liczby'), facts)],
-      ends(offer),
-      h('div', { class: 'mk-buttons' }, buyButton(offer, (answer) => boughtSheet(offer, answer.bought.waits)), bidParts(offer)),
+      // Without the tryb uproszczony all its numbers and the comparisons, as on
+      // the bag's card: under the price and the bid, which they would push out
+      // of sight.
+      wears && !box ? [sale, h('div', { class: 'mk-item' }, facts)] : [box ? box.box : [h('p', { class: 'region-warning', text: why() }), detailsFold(t('Wszystkie liczby'), facts)], sale],
     );
     box?.start();
   }
@@ -569,7 +603,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       screen.packsFound > screen.packs.length && h('p', { class: 'mk-note', text: t('Widać {shown} z {found} ofert.', { shown: formatNumber(screen.packs.length), found: formatNumber(screen.packsFound) }) }),
     );
   }
-  const stackBidSheet = (offer) => openSheet(goodsHead(offer.goods, `${goodsMeta(offer.goods)} · ${t('{count} szt.', { count: formatNumber(offer.goods.count) })}`), ends(offer), h('div', { class: 'mk-buttons' }, buyButton(offer, () => toast(came(offer.goods.name, offer.goods.count, offer.buyNow))), bidParts(offer)));
+  const stackBidSheet = (offer) => openSheet(goodsHead(offer.goods, `${goodsMeta(offer.goods)} · ${t('{count} szt.', { count: formatNumber(offer.goods.count) })}`), detailsFold(t('Co to jest?'), goodsFacts(offer.goods)), ends(offer), h('div', { class: 'mk-buttons' }, buyButton(offer, () => toast(came(offer.goods.name, offer.goods.count, offer.buyNow))), bidParts(offer)));
 
   // --- The screens ----------------------------------------------------------
 
@@ -657,6 +691,12 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           h('span', { class: 'mk-hero-words' }, h('strong', { text: t('Dla Ciebie') }), h('span', { class: screen.better > 0 ? 'mk-good' : 'mk-note', text: screen.better > 0 ? t('lepsze niż Twoje: {count}', { count: formatNumber(screen.better) }) : t('Nic lepszego od tego, co nosisz.') })),
           icon('chevron', { size: 20 }),
         ),
+        h(
+          'div',
+          { class: 'mk-grid mk-grid--two' },
+          tile({ id: 'auctions', art: goldArt(32), name: t('Licytacje'), value: t('ofert: {count}', { count: formatNumber(screen.auctions) }), off: screen.auctions === 0, hash: `${MARKET}/auctions` }),
+          tile({ id: 'items', art: materialSprite('chest'), name: t('Wszystkie przedmioty'), value: t('ofert: {count}', { count: formatNumber(screen.items) }), off: screen.items === 0, hash: `${MARKET}/items` }),
+        ),
         label(t('Do założenia')),
         h(
           'div',
@@ -685,76 +725,186 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const team = screen?.team ?? [];
     const mate = team.find((one) => one.id === look.who) ?? null;
     const title = slot ? slot.name : at.tab === 'better' ? (mate ? mate.name : t('Dla Ciebie')) : t('Przedmioty');
+    const all = wide();
+    const show = (value) => search({ [slot ? 'all' : 'every']: value, ...(!value && { classId: null }) });
     if (!screen) return [heading(title), waitWords()];
     const { offers, counts, found, view, near, people, page: size, most } = screen;
     const better = counts.better;
-    // What the numbers of the lines mean: the first that is better with its
-    // Moc, or the differences, and then what "lepsze" is counted by.
-    const gain = simpleMode() && offers.find((offer) => offer.power?.change > 0);
-    const compares = !simpleMode() && offers.some((offer) => offer.wearers?.includes(view.who));
     const worn = slot && state.character.equipment?.[slot.id];
-    const filters = [look.way, look.tier, look.rarity, look.all && look.classId, look.level || look.from || look.to].filter(Boolean).length;
+    const filters = chosenFilters(look);
     return [
       heading(title, better > 0 ? (mate ? t('lepsze niż to, co nosi: {count}', { count: formatNumber(better) }) : t('lepsze niż Twoje: {count}', { count: formatNumber(better) })) : mate ? t('Nic lepszego od tego, co nosi.') : t('Nic lepszego od tego, co nosisz.')),
       card(
         worn && h('div', { class: 'mk-worn' }, slotArt({ kind: 'item', item: worn }), h('span', {}, t('Nosisz: '), h('strong', { vars: tint(worn.color), text: itemTitle(worn) }), !simpleMode() && h('span', { class: 'mk-note mk-worn-numbers', text: mainNumbers(worn) })), simpleMode() && screen.worn !== null && h('span', { class: 'mk-note', text: t('Moc {power}', { power: formatNumber(screen.worn) }) })),
-        h(
-          'div',
-          { class: 'market-filters mk-chips', role: 'group', 'aria-label': t('Które oferty') },
-          at.tab === 'better' && people.length > 1 && people.map((one) => chip(`${one.id === 'me' ? t('Ty') : (team.find((mateOne) => mateOne.id === one.id)?.name ?? '')} ${formatNumber(one.better)}`, view.who === one.id, () => search({ who: one.id }), `who-${one.id}`)),
-          at.tab === 'items' && [chip(t('Dla mnie'), !look.all, () => look.all && search({ all: false, classId: null }), 'near'), chip(t('Wszystkie'), look.all, () => !look.all && search({ all: true }), 'all')],
-          chip(filters > 0 ? t('Filtry: {count}', { count: filters }) : t('Filtry'), filters > 0, () => filterSheet(screen), 'filters'),
+        narrowed(
+          at.tab === 'better'
+            ? people.length > 1 && people.map((one) => chip(`${one.id === 'me' ? t('Ty') : (team.find((mateOne) => mateOne.id === one.id)?.name ?? '')} ${formatNumber(one.better)}`, view.who === one.id, () => search({ who: one.id }), `who-${one.id}`))
+            : [chip(t('Dla mnie'), !all, () => all && show(false), 'near'), chip(t('Wszystkie'), all, () => !all && show(true), 'all')],
+          screen,
+          look,
         ),
         results(
           offers.length === 0
             ? h('p', { class: 'mk-empty', text: nothing(filters) })
             : [
                 rows(offers.map(itemRow)),
-                gain && h('p', { class: 'mk-legend' }, h('span', { class: 'mk-good', text: signedPower(gain.power.change) }), ' ', mate ? t('to o tyle więcej Mocy niż to, co nosi {name}.', { name: mate.name }) : t('to o tyle więcej Mocy niż to, co nosisz.')),
-                compares && h('p', { class: 'mk-legend', text: mate ? t('Liczby to różnica wobec tego, co nosi {name}. „Lepsze” to przedmioty, z którymi {name} będzie mieć więcej siły w walce.', { name: mate.name }) : t('Liczby to różnica wobec tego, co nosisz. „Lepsze” to przedmioty, z którymi będziesz mieć więcej siły w walce.') }),
+                legend(offers, mate, true),
               ],
-          offers.length === 0 && at.tab === 'items' && !look.all && counts.all > 0 && h('button', { type: 'button', class: 'button button--world', text: t('Pokaż wszystkie'), onClick: () => search({ all: true }) }),
+          offers.length === 0 && at.tab === 'items' && !all && counts.all > 0 && h('button', { type: 'button', class: 'button button--world', text: t('Pokaż wszystkie'), onClick: () => show(true) }),
           offers.length === 0 && filters > 0 && h('button', { type: 'button', class: 'button button--world', text: t('Wyczyść filtry'), onClick: clearFilters }),
           moreOffers(found, offers.length, size, most, () => search({ limit: offers.length + size })),
         ),
       ),
     ];
   }
-  const nothing = (filters) => (filters > 0 ? t('Nic tu nie pasuje do wybranych filtrów.') : at.tab === 'better' ? t('Nikt nie wystawia teraz nic lepszego.') : look.all ? t('Nikt nie wystawia teraz takiego przedmiotu.') : t('Nikt nie wystawia teraz nic, co możesz założyć i co jest blisko Twojego poziomu.'));
+  const nothing = (filters) => (filters > 0 ? t('Nic tu nie pasuje do wybranych filtrów.') : at.tab === 'better' ? t('Nikt nie wystawia teraz nic lepszego.') : wide() ? t('Nikt nie wystawia teraz takiego przedmiotu.') : t('Nikt nie wystawia teraz nic, co możesz założyć i co jest blisko Twojego poziomu.'));
   const moreOffers = (found, shown, size, most, onMore) =>
     found > shown &&
     (shown < most
       ? h('button', { type: 'button', class: 'button button--world', text: t('Pokaż kolejne ({count})', { count: formatNumber(found - shown) }), onClick: onMore })
       : h('p', { class: 'mk-note', text: t('Widać pierwsze {shown} z {found} ofert. Zawęź wyszukiwanie, żeby zobaczyć resztę.', { shown: formatNumber(shown), found: formatNumber(found) }) }));
 
+  // What the numbers of the lines mean: in the tryb uproszczony the Moc of the
+  // first that is better, without it the differences and, where the list counts
+  // what is better (`better`), by what.
+  function legend(offers, mate = null, better = false) {
+    if (simpleMode()) {
+      const gain = offers.find((offer) => offer.power?.change > 0);
+      return gain && h('p', { class: 'mk-legend' }, h('span', { class: 'mk-good', text: signedPower(gain.power.change) }), ' ', mate ? t('to o tyle więcej Mocy niż to, co nosi {name}.', { name: mate.name }) : t('to o tyle więcej Mocy niż to, co nosisz.'));
+    }
+    if (!offers.some((offer) => offer.wearers?.includes(shopper()))) return null;
+    return h('p', {
+      class: 'mk-legend',
+      text: [
+        mate ? t('Liczby to różnica wobec tego, co nosi {name}.', { name: mate.name }) : t('Liczby to różnica wobec tego, co nosisz.'),
+        better && (mate ? t('„Lepsze” to przedmioty, z którymi {name} będzie mieć więcej siły w walce.', { name: mate.name }) : t('„Lepsze” to przedmioty, z którymi będziesz mieć więcej siły w walce.')),
+      ]
+        .filter(Boolean)
+        .join(' '),
+    });
+  }
+
+  // Every auction there is, of one kind or all (players' remark, 22.12.2026: to
+  // bid, one had to look into each good of each kind).
+  function auctions() {
+    const screen = page();
+    const top = heading(t('Licytacje'), t('Kto da więcej?'));
+    if (!screen) return [top, waitWords()];
+    const { offers, counts, found, page: size, most } = screen;
+    if (counts.all === 0) return [top, card(h('p', { class: 'mk-empty', text: t('Nikt nie wystawia teraz nic na licytację.') }))];
+    const filters = chosenFilters(lots);
+    const kinds = [['item', t('Przedmioty')], ...KINDS.map(([kind]) => [kind, kindName(kind)])].filter(([kind]) => counts.kinds[kind] > 0);
+    const only = (kind) => search({ ...noFilters, kind, sort: MIXED_SORTS.includes(lots.sort) ? lots.sort : 'ends' });
+    return [
+      top,
+      card(
+        kinds.length > 1 &&
+          h(
+            'div',
+            { class: 'mk-scroll', role: 'group', 'aria-label': t('Rodzaj towaru') },
+            chip(`${t('Wszystko')} ${formatNumber(counts.all)}`, !lots.kind, () => lots.kind && only(null), 'kind-any'),
+            kinds.map(([kind, name]) => chip(`${name} ${formatNumber(counts.kinds[kind])}`, lots.kind === kind, () => lots.kind !== kind && only(kind), `kind-${kind}`)),
+          ),
+        narrowed(null, screen, lots),
+        results(
+          offers.length === 0 ? h('p', { class: 'mk-empty', text: nothing(filters) }) : [rows(offers.map(auctionRow)), legend(offers)],
+          offers.length === 0 && filters > 0 && h('button', { type: 'button', class: 'button button--world', text: t('Wyczyść filtry'), onClick: clearFilters }),
+          moreOffers(found, offers.length, size, most, () => search({ limit: offers.length + size })),
+        ),
+      ),
+    ];
+  }
+
+  // --- The search -----------------------------------------------------------
+
   const noFilters = { classId: null, way: null, tier: null, rarity: null, level: null, from: null, to: null };
+  const chosenFilters = (view) => [view.way, view.tier, view.rarity, view.classId, view.level || view.from || view.to].filter(Boolean).length;
   function clearFilters() {
-    saveLevel(noFilters);
+    if (searched() === look) saveLevel(noFilters);
     search(noFilters);
   }
 
-  // Every choice of the search in one window: made there, shown on "Pokaż".
-  function filterSheet({ counts, near, tiers }) {
-    const draft = { ...look };
+  // The chips over a list: whose or which offers (`first`), then what narrows
+  // it: the rarity and the Tier in sight (players' remark, 22.12.2026), the
+  // rest under "Filtry". On a phone each of the two has a row of its own.
+  function narrowed(first, screen, view) {
+    const { counts, tiers } = screen;
+    const rarity = state.content.rarities.find((one) => one.id === view.rarity);
+    const tier = tiers.find((one) => one.id === view.tier);
+    const rest = chosenFilters({ ...view, rarity: null, tier: null });
+    const opens = (id, name, chosen, options, pick) =>
+      (chosen || options.length > 0) &&
+      h('button', { type: 'button', class: 'market-filter mk-choice', 'data-chip': id, 'aria-pressed': String(Boolean(chosen)), 'aria-label': chosen ? `${name}: ${chosen}` : name, onClick: () => choiceSheet(id, name, options, pick) }, chosen ?? name, icon('chevron', { size: 14 }));
+    return h(
+      'div',
+      { class: 'mk-narrow' },
+      first && h('div', { class: 'market-filters mk-chips', role: 'group', 'aria-label': t('Które oferty') }, first),
+      h(
+        'div',
+        { class: 'market-filters mk-chips', role: 'group', 'aria-label': t('Filtry') },
+        opens(
+          'rarity',
+          t('Rzadkość'),
+          rarity && capital(rarity.name),
+          state.content.rarities.filter((one) => counts.rarities?.[one.id] > 0).map((one) => ({ id: one.id, name: capital(one.name), color: one.color, count: counts.rarities[one.id], picked: one.id === view.rarity })),
+          (id) => search({ rarity: id }),
+        ),
+        opens(
+          'tier',
+          'Tier',
+          tier?.name,
+          tiers.filter((one) => counts.tiers?.[one.id] > 0).map((one) => ({ id: one.id, name: one.name, more: one.classLevel > 1 && t('od poz. klasy {level}', { level: one.classLevel }), count: counts.tiers[one.id], picked: one.id === view.tier })),
+          (id) => search({ tier: id }),
+        ),
+        chip(rest > 0 ? t('Filtry: {count}', { count: rest }) : t('Filtry'), rest > 0, () => filterSheet(screen, view), 'filters'),
+      ),
+    );
+  }
+
+  // One choice of the search alone: a tap makes it at once.
+  function choiceSheet(id, name, options, pick) {
+    const option = (value, text, picked, words = null, color = null) =>
+      h(
+        'button',
+        { type: 'button', class: 'ex-line mk-option', 'data-option': value ?? 'any', 'aria-pressed': String(picked), onClick: () => { closeSheet(); pick(value); } },
+        h('span', { class: 'ex-line-name', vars: tint(color), text }),
+        words && h('span', { class: 'ex-line-value', text: words }),
+        picked && icon('check', { size: 18 }),
+      );
+    openSheet(
+      h('h2', { class: 'sheet-title', text: name }),
+      h(
+        'div',
+        { class: 'mk-options', role: 'group', 'aria-label': name },
+        option(null, id === 'tier' ? t('Każdy') : t('Każda'), !options.some((one) => one.picked)),
+        options.map((one) => option(one.id, one.name, one.picked, [one.more, t('ofert: {count}', { count: formatNumber(one.count) })].filter(Boolean).join(' · '), one.color)),
+      ),
+    );
+  }
+
+  // The rest of the search in one window: made there, shown on "Pokaż".
+  // `view`: whose it is, the items' (look) or the auctions' (lots), where only
+  // items have a level and a class.
+  function filterSheet({ near }, view) {
+    const gear = view === look || view.kind === 'item';
+    const draft = { ...view };
     const body = h('div', { class: 'ex-window mk-filters' });
-    const from = numberField('market-level-from', t('Od poziomu'), look.from, 1, 9999);
-    const to = numberField('market-level-to', t('Do poziomu'), look.to, 1, 9999);
-    let range = Boolean(look.from || look.to);
+    const from = numberField('market-level-from', t('Od poziomu'), view.from, 1, 9999);
+    const to = numberField('market-level-to', t('Do poziomu'), view.to, 1, 9999);
+    let range = Boolean(view.from || view.to);
     const group = (name, options, picked, pick) =>
       options.length > 1 && h('div', { role: 'group', 'aria-label': name }, h('p', { class: 'mk-label', text: name }), h('div', { class: 'market-filters' }, options.map(([id, text]) => chip(text, id === picked, () => { pick(id); draw(); }, `${id}`))));
     const draw = () =>
       fill(
         body,
-        look.all && group(t('Klasa'), [[null, t('Każda')], ...state.content.classes.map((cls) => [cls.id, cls.name])], draft.classId, (id) => (draft.classId = id)),
-        group(t('Poziom'), [['any', t('Każdy')], ['mine', t('Na mój: {from}–{to}', near)], ['range', t('Od–do')]], range ? 'range' : draft.level === 'mine' ? 'mine' : 'any', (id) => {
+        (view === look ? wide() : gear) && group(t('Klasa'), [[null, t('Każda')], ...state.content.classes.map((cls) => [cls.id, cls.name])], draft.classId, (id) => (draft.classId = id)),
+        gear && group(t('Poziom'), [['any', t('Każdy')], ['mine', t('Na mój: {from}–{to}', near)], ['range', t('Od–do')]], range ? 'range' : draft.level === 'mine' ? 'mine' : 'any', (id) => {
           range = id === 'range';
           draft.level = id === 'mine' ? 'mine' : null;
         }),
         range && h('div', { class: 'mk-range' }, from.element, to.element),
-        group(t('Rzadkość'), [[null, t('Każda')], ...state.content.rarities.filter((rarity) => counts.rarities?.[rarity.id] > 0 || rarity.id === draft.rarity).map((rarity) => [rarity.id, capital(rarity.name)])], draft.rarity, (id) => (draft.rarity = id)),
-        group('Tier', [[null, t('Każdy')], ...tiers.filter((tier) => counts.tiers?.[tier.id] > 0 || tier.id === draft.tier).map((tier) => [tier.id, tier.name.replace(/^Tier /, '')])], draft.tier, (id) => (draft.tier = id)),
-        group(t('Sprzedaż'), [[null, t('Każda')], ['fixed', t('Tylko „Kup teraz”')], ['auction', t('Licytacja')]], draft.way, (id) => (draft.way = id)),
-        group(t('Najpierw'), SORTS.map(([id, name]) => [id, t(name)]), draft.sort, (id) => (draft.sort = id)),
+        view === look && group(t('Sprzedaż'), [[null, t('Każda')], ['fixed', t('Tylko „Kup teraz”')], ['auction', t('Licytacja')]], draft.way, (id) => (draft.way = id)),
+        group(t('Najpierw'), SORTS.filter(([id]) => gear || MIXED_SORTS.includes(id)).map(([id, name]) => [id, t(name)]), draft.sort, (id) => (draft.sort = id)),
       );
     draw();
     openSheet(
@@ -777,10 +927,12 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
               return;
             }
             const level = { level: range ? null : draft.level, from: low && high && low > high ? high : low, to: low && high && low > high ? low : high };
-            keep(SORT_KEY, draft.sort);
-            saveLevel(level);
+            if (view === look) {
+              keep(SORT_KEY, draft.sort);
+              saveLevel(level);
+            }
             closeSheet();
-            search({ classId: draft.classId, way: draft.way, tier: draft.tier, rarity: draft.rarity, sort: draft.sort, ...level });
+            search({ classId: draft.classId, way: draft.way, sort: draft.sort, ...level });
           },
         }),
       ),
@@ -1176,7 +1328,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     box?.start();
   }
 
-  const SCREENS = { buy, better: items, items, goods: goodsOfKind, find, sell, mine, merchants };
+  const SCREENS = { buy, better: items, items, auctions, goods: goodsOfKind, find, sell, mine, merchants };
 
   function render() {
     if (gone) return;
@@ -1201,7 +1353,9 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       from = at;
       at = next;
       failure = null;
-      Object.assign(look, { limit: null, who: 'me' });
+      // A class is looked for only among all the items there are.
+      Object.assign(look, { limit: null, who: 'me', ...(!wide() && { classId: null }) });
+      lots.limit = null;
       Object.assign(shelf, { limit: null, rarity: null });
       searching = false;
       render();

@@ -1,7 +1,8 @@
 // The chests of the Gildia opened on their pages (guild-chest-open.js,
 // gate-chest-fx.js in src/client): the Brama Wypraw's (guild-gate.js), a
-// threshold's of the Próby Gildii (guild-trials.js) and the Skrzynia Sławy
-// (guild-fame-chest.js). The server's answer first, then its opening, which
+// threshold's of the Próby Gildii (guild-trials.js), the Skrzynia Sławy
+// (guild-fame-chest.js), the Bestia Gildii's (guild-beast.js) and those of
+// the Podbój's holds (guild-conquest.js). The server's answer first, then its opening, which
 // a tap ends at once and which leaves nothing behind it; with "Oszczędne
 // animacje", with none, on a page out of sight or without its pictures the
 // sheet stands at once with the open chest; and a refusal opens nothing. On
@@ -33,6 +34,8 @@ const view = (chests) => ({
 let mountGuildGate;
 let mountGuildTrials;
 let guildFameStrip;
+let mountGuildBeast;
+let mountConquest;
 // What the server says to each GET of a page.
 const pages = new Map();
 let motion;
@@ -53,6 +56,7 @@ before(async () => {
     delete this.attributes[name];
   };
   globalThis.SVGElement = class SVGElement {};
+  globalThis.window.removeEventListener ??= () => {};
   const { createElement } = globalThis.document;
   // A canvas that takes all that is drawn on it, and a chest's picture that
   // comes once the test lets it.
@@ -79,6 +83,8 @@ before(async () => {
   ({ mountGuildGate } = await import('../src/client/guild-gate.js'));
   ({ mountGuildTrials } = await import('../src/client/guild-trials.js'));
   ({ guildFameStrip } = await import('../src/client/guild-fame-chest.js'));
+  ({ mountGuildBeast } = await import('../src/client/guild-beast.js'));
+  ({ mountConquest } = await import('../src/client/guild-conquest.js'));
   motion = await import('../src/client/motion.js');
 });
 after(() => {
@@ -255,4 +261,92 @@ test('the Skrzynia Sławy opens in place of its sheet, its item last', async () 
   assert.equal(named(sheet, 'sheet-text')[0].textContent, 'Skrzynia Sławy. Próg V');
   assert.deepEqual(slots(), ['Gończe Berło, legendarny', 'Skóra wilka, epicki, 3', 'Punkty Systemu, 75']);
   assert.equal(named(place, 'fame-strip-waiting').length, 0);
+});
+
+// A button of a page by its words.
+const button = (root, text) => root.find((node) => node.tagName === 'BUTTON' && node.textContent === text);
+
+test("the Bestia's chest opens the same way, with no gold in it: the sheet says which week's it was, and what it held stays on the card", async () => {
+  const beast = { beast: null, attacks: { left: 0, perDay: 3 }, contribution: [], own: { damage: 0, hits: 0 }, strike: null, texts: guilds.beast.texts };
+  const waiting = [
+    { week: '2026-12-14', fallen: true, share: 100, item: true, until: Date.UTC(2026, 11, 28) },
+    { week: '2026-12-07', fallen: false, share: 62, item: false, until: Date.UTC(2026, 11, 28) },
+  ];
+  pages.set('/api/guild/beast', { ...beast, chests: waiting });
+  const container = globalThis.document.createElement('main');
+  body().append(container);
+  const mounted = mountGuildBeast(container);
+  await settled();
+  page.toastBox.replaceChildren();
+  const held = { week: '2026-12-14', item: { id: ITEM.id, name: ITEM.name, rarity: ITEM.rarity, color: ITEM.color }, materials: [HIDE], goods: [CARP], text: 'Skrzynia Bestii otwarta. W środku: Gończe Berło.' };
+  answer = { status: 200, data: { ...beast, chests: waiting.slice(1), chest: held, character: characterWith(ITEM) } };
+  button(container, guilds.beast.texts.open)[0].click();
+  await settled();
+  assert.equal(stages().length, 1);
+  assert.equal(named(container, 'guild-beast-opened').length, 0);
+  stages()[0].click();
+  await settled();
+  assert.deepEqual(shown(), { picture: DAY.picture, gold: [], item: [ITEM.name] });
+  assert.equal(named(sheet, 'gate-gold').length, 0);
+  assert.equal(named(sheet, 'sheet-text')[0].textContent, 'Tydzień 14.12–20.12: bestia padła');
+  assert.deepEqual(slots(), ['Gończe Berło, legendarny', 'Skóra wilka, epicki, 3', 'Karp, 2']);
+  assert.equal(page.toastBox.textContent, '');
+  assert.deepEqual(named(container, 'guild-beast-opened').map((node) => node.textContent), [held.text]);
+  assert.equal(named(container, 'slot').length, 3);
+  // The one still waiting says how much of the bar the guild took.
+  answer = { status: 200, data: { ...beast, chests: [], chest: { ...held, week: '2026-12-07', item: null, goods: [], text: 'Skrzynia Bestii otwarta. W środku: 3 × skóra wilka.' }, character: characterWith(null) } };
+  button(container, guilds.beast.texts.open)[0].click();
+  await settled();
+  stages()[0]?.click();
+  await settled();
+  assert.equal(named(sheet, 'sheet-text')[0].textContent, 'Tydzień 7.12–13.12: gildia zbiła 62% paska');
+  assert.deepEqual(slots(), ['Skóra wilka, epicki, 3']);
+  mounted.unmount();
+});
+
+test("a chest of a hold of the Podbój opens the same way, with the hold's words and each kind of goods; an empty one says so", async () => {
+  const { conquest } = guilds;
+  page.state.content = { ...page.state.content, animations: { dayParts: [] }, conquest: { ...conquest, defenderBars: false } };
+  const loot = Object.fromEntries(conquest.kinds.map((kind) => [kind.id, { hourly: [], bonus: [], known: [] }]));
+  const board = (chests) => ({ level: 60, guild: null, attacks: { left: 0, perDay: 3 }, strike: null, territories: [], loot, chests });
+  const waiting = [
+    { id: 4, kind: 'mine', copy: 1, name: 'Kopalnia I', hours: 24, bonus: true, heldFrom: 0, heldTo: 0 },
+    { id: 5, kind: 'altar', copy: 1, name: 'Ołtarz Pradawnych I', hours: 0.4, bonus: false, heldFrom: 0, heldTo: 0 },
+  ];
+  pages.set('/api/guild/conquest', { conquest: board(waiting) });
+  const container = globalThis.document.createElement('main');
+  body().append(container);
+  const mounted = mountConquest(container);
+  await settled();
+  page.toastBox.replaceChildren();
+  const goods = [
+    { kind: 'resource', id: 'iron-ore', name: 'Ruda żelaza', count: 40 },
+    { kind: 'part', id: 'strap', name: 'Rzemień', count: 2 },
+    { kind: 'mineral', id: 'quartz', name: 'Kwarc', count: 9 },
+    { kind: 'scroll', id: 'ward-scroll', name: 'Zwój Ochrony', count: 1 },
+  ];
+  const text = 'Skrzynia z terytorium Kopalnia I otwarta. W środku: 9 × Kwarc.';
+  answer = { status: 200, data: { chest: { id: 4, goods: {}, held: { gold: 810, timePoints: 30, materials: [HIDE], goods }, text }, conquest: board(waiting.slice(1)), character: characterWith(null) } };
+  button(container, conquest.texts.chestOpen)[0].click();
+  await settled();
+  assert.deepEqual(page.sent.filter((one) => one.path.endsWith('/claim')).map((one) => [one.path, one.body]), [['/api/guild/conquest/claim', { chest: 4 }]]);
+  assert.equal(stages().length, 1);
+  stages()[0].click();
+  await settled();
+  assert.deepEqual(shown(), { picture: DAY.picture, gold: ['810 złota'], item: [] });
+  assert.equal(named(sheet, 'sheet-text')[0].textContent, 'Kopalnia I: 24 h władania. Z premią za władanie z rzędu');
+  assert.deepEqual(slots(), ['Skóra wilka, epicki, 3', 'Ruda żelaza, 40', 'Rzemień, 2', 'Kwarc, 9', 'Zwój Ochrony, 1', 'Punkty Czasu, 30']);
+  assert.equal(page.toastBox.textContent, '');
+  assert.deepEqual(named(container, 'conquest-opened').map((node) => node.textContent), [text]);
+  // Held too short for anything.
+  const none = 'Skrzynia z terytorium Ołtarz Pradawnych I otwarta. W środku: nic, bo władanie trwało za krótko.';
+  answer = { status: 200, data: { chest: { id: 5, goods: {}, held: { gold: 0, timePoints: 0, materials: [], goods: [] }, text: none }, conquest: board([]), character: characterWith(null) } };
+  button(container, conquest.texts.chestOpen)[0].click();
+  await settled();
+  stages()[0]?.click();
+  await settled();
+  assert.deepEqual(shown().gold, []);
+  assert.deepEqual(slots(), []);
+  assert.ok(sheet.textContent.includes(none), sheet.textContent);
+  mounted.unmount();
 });
