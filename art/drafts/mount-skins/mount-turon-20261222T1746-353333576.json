@@ -1,0 +1,23 @@
+{
+  "id": "mount-turon",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tamed Turon, the horned beast of the old Slavic winter processions, used as a riding mount, a giant shaggy beast like an ancient aurochs standing on all four legs, as big and heavy as a warhorse, a deep massive chest, strong shoulders, a broad nearly level back, a very long shaggy black brown coat hanging in thick locks down to the knees, sturdy legs with dark hooves, a long carved wooden muzzle with a big hinged snapping jaw and two rows of square wooden teeth, one bright yellow eye, two very long great curved pale horns rising high in front of the rider's place, wound with red ribbons that flutter from their tips, small golden bells hanging on the horns, a wide red woven collar hung with a row of round golden bells, red pompoms on the bridle, a dark leather saddle with one stirrup in the middle of the back over a long crimson saddle cloth with a wide cream and black geometric Slavic embroidery border and golden fringe, reins, dignified, festive and mighty, standing still, seen exactly from the side in profile facing right, full body from the horns to the feet and the tail, all four legs visible, the empty saddle has no rider, the creature alone, no rocks, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/bison.png",
+      "usage": "only the layout: seen exactly from the side, the size of the body, the place of the saddle and the stirrup, the level back and the four legs; draw another animal, not a bison"
+    },
+    {
+      "path": "src/client/art/monsters/turon.png",
+      "usage": "the creature players know: the same shaggy horned beast with the long wooden snapping jaw with wooden teeth and red ribbons on the horns; here tamed, bigger, richer, darker and on all four legs"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11549034611384075
+  },
+  "images": 4
+}
