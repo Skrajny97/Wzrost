@@ -3679,6 +3679,16 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
 
+## Mniej zacinania: gra rysuje tylko to, co się rusza (#556, 0.8.44, 22.12.2026)
+
+Autor (22.12.2026): „optymalizacja - użytkownicy skarżą się, że gra się zacina, szczególnie na iOS, trzeba zrobić porządny przegląd sytuacji i zaproponować rozwiązanie, jeśli takie istnieje.”
+
+1. **Skąd zacinanie.** Gra rysowała cały ekran 60 razy na sekundę także wtedy, gdy nic się na nim nie działo: przez poświaty (dymek pomocy gildii, seria dni), paski czasu z płynnym ruchem szerokości, tło sceny Walki, aury i ślady z setek cieni, światło ramek portretu i śnieg.
+2. **Co zmienione, bez zmiany wyglądu:** poświaty rysują się raz i zmieniają tylko przezroczystość; paski czasu i ziemia w scenie Walki przesuwają się bez liczenia układu strony; klatki postaci w scenie mają jeden zegar (`src/client/scene-clock.js`), a aury i ślady raz narysowany obraz (`src/client/baked.js`); śnieg rysuje się tak często, jak się rusza, i wcale, gdy gra jest w tle; dźwięki umiejętności ładują się do walki, w której są potrzebne, a nie wszystkie naraz przy pierwszym dotknięciu.
+3. **Pomiar** (Chromium w wielkości telefonu, środkowy z 3 przebiegów, czas procesora na sekundę gry): Dziennik 93 → 14 ms, z grudniowym śniegiem 128 → 47, Czat 207 → 16, Obóz 166 → 17, Postać 215 → 68, Sklep Systemu 349 → 121, scena Walki w pojedynkę 157 → 49. Drużyna pięciu osób z kosmetykami jest dalej najcięższa, ale rysuje się dwa razy częściej (11 → 23 klatki na sekundę), a walka na planszy prawie się nie zmieniła. Po pierwszym dotknięciu 56 plików dźwięku zamiast 189.
+4. **Czego nie wiadomo.** Na prawdziwym iPhonie nikt tego nie zmierzył. Przyczyny nie dotyczą tylko iPhone'ów, a poświaty i filtry Safari zwykle znosi gorzej.
+5. **Drobne różnice:** płomienie śladów zmieniają się 8 razy na sekundę, w równych odstępach, a w środku rozbłysku poświata ma odrobinę inny odcień.
+
 ## Podbój: paski HP obrońców (#555, 3062, 0.8.44, 22.12.2026)
 
 Autor (22.12.2026): „Podboje w Gildii działające w ten sposób, że pokonywanie tych 3 postaci graczy odbywa się tak samo jak pokonywanie potwora danego terytorium, czyli zbijanie paska hp, żeby gildie z niskolvlowymi graczami też miały jakiekolwiek szanse. Wtedy paski HP graczy powinny wyświetlać się w terytorium - podobnie jak stworów przed ich pokonaniem.”

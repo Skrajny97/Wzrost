@@ -4,9 +4,8 @@
 // naprawdę dobrze zrobiony”). Each print is a band of pixels as long as a
 // stride, its left end under the heel, shown as it drifts past the heel
 // (styles.css), so the prints join into one ribbon from the heel back; the
-// band is drawn frame by frame as the box-shadows of one small square (2 px
-// a pixel) and lives through its frames as it drifts away with the path
-// (scenes.js footprints): by the heel the newest burn, freeze or sprout,
+// band (2 px a pixel) lives through its frames as it drifts away with the
+// path (scenes.js footprints): by the heel the newest burn, freeze or sprout,
 // down the ribbon the older cool, melt or wilt.
 //
 // fire (the Ogniste ślady): tongues of flame leaning back over a bed of
@@ -16,8 +15,12 @@
 // melting into drops. forest (the Ślady Puszczy): tufts of grass and
 // flowers sprouting from the moss, swaying, a firefly or two over them,
 // then wilting as the petals fall. Three variants of each, so the ribbon
-// does not repeat; the frames are made once per variant and played by the
-// Web Animations API.
+// does not repeat; the frames are drawn once per variant, in a row
+// (baked.js), and played by the scene's clock (scene-clock.js). A still
+// print (the animations off, the shop's preview) is the box-shadows of one
+// small square, a pixel each.
+
+import { baked, drawing, lightOf, reachOf } from './baked.js';
 
 const P = 2;
 const W = 24;
@@ -330,27 +333,97 @@ const TRACKS = { fire: fireTrack, frost: frostTrack, forest: forestTrack };
 const PRIME = { fire: 3, frost: 4, forest: 4 };
 const made = new Map();
 
-// A variant's frames as the Web Animations API takes them, each held until
-// the next, and its still frame.
+// A variant's frames as the scene's clock takes them (scene-clock.js), each
+// held until the next, and the pixels of its still frame.
 function bandOf(style, variant) {
   const key = `${style}:${variant}`;
   if (!made.has(key)) {
     const track = TRACKS[style](variant);
-    made.set(key, {
-      frames: track.map(([percent, pixels]) => ({ offset: percent / 100, boxShadow: shadows(pixels), easing: 'steps(1, end)' })),
-      still: shadows(track[PRIME[style]][1]),
-    });
+    made.set(key, { track, times: track.map(([percent]) => percent / 100), still: shadows(track[PRIME[style]][1]) });
   }
   return made.get(key);
 }
 
-// The band of a print: the square whose shadows are the pixels, still, or
-// living through its frames for `life` seconds.
-export function bandPrint(style, variant, life = null) {
+// The band of a still print (the animations off, the shop's preview): the
+// square whose shadows are the pixels.
+export function bandPrint(style, variant) {
   const band = document.createElement('span');
   band.className = `trail-band trail-band--${style}`;
-  const { frames, still } = bandOf(style, variant % BAND_VARIANTS);
-  band.style.boxShadow = still;
-  if (life && typeof band.animate === 'function') band.animate([...frames, { offset: 1, boxShadow: frames.at(-1).boxShadow }], { duration: life * 1000, fill: 'both' });
+  band.style.boxShadow = bandOf(style, variant % BAND_VARIANTS).still;
   return band;
+}
+
+// The light of a style's flames and frost on the dark path (styles.css has
+// the still print's), and how far it reaches.
+const LIGHTS = { fire: 'rgb(255 122 26 / 85%)', frost: 'rgb(180 225 255 / 80%)' };
+const BLURS = [2];
+const REACH = reachOf(BLURS);
+
+// A variant's frames in a row, as pictures made once (baked.js): the pixels,
+// one to a pixel, and their light. `null`s where they cannot be made.
+function bandPictures(style, variant) {
+  const { track } = bandOf(style, variant);
+  const row = (scale, pad) => {
+    const cell = W * scale + 2 * pad;
+    const drawn = drawing(cell * track.length, H * scale + 2 * pad);
+    track.forEach(([, pixels], index) => {
+      for (const [key, color] of pixels) {
+        const [x, y] = key.split(',').map(Number);
+        if (!drawn || x < 0 || x >= W || y < 0 || y >= H) continue;
+        drawn.context.fillStyle = color;
+        drawn.context.fillRect(index * cell + pad + x * scale, pad + (H - 1 - y) * scale, scale, scale);
+      }
+    });
+    return drawn?.canvas ?? null;
+  };
+  const light = LIGHTS[style];
+  return Promise.all([
+    baked(`band:${style}:${variant}`, () => row(1, 0)),
+    light
+      ? baked(`band-light:${style}:${variant}`, () => {
+          const pixels = row(P, REACH);
+          return pixels && lightOf(pixels, light, BLURS);
+        })
+      : null,
+  ]);
+}
+
+// Makes a style's pictures ahead of its first print.
+export const prepareBands = (style) => {
+  for (let variant = 0; variant < BAND_VARIANTS; variant += 1) bandPictures(style, variant);
+};
+
+// The band of a print living through its frames for `life` seconds: its
+// element and what the scene's clock plays.
+export function livingBand(style, offset, life) {
+  const variant = offset % BAND_VARIANTS;
+  const { track, times } = bandOf(style, variant);
+  const pixels = document.createElement('span');
+  pixels.className = 'trail-band-frames';
+  const light = document.createElement('span');
+  light.className = 'trail-band-light';
+  const band = document.createElement('span');
+  band.className = 'trail-band';
+  band.append(light, pixels);
+  bandPictures(style, variant).then(([own, around]) => {
+    // Without them the band stands still, as with the animations off.
+    if (!own) {
+      band.style.boxShadow = bandOf(style, variant).still;
+      return;
+    }
+    pixels.style.backgroundImage = `url("${own}")`;
+    pixels.style.backgroundSize = `${track.length * BAND_WIDTH}px 100%`;
+    if (around) light.style.backgroundImage = `url("${around}")`;
+  });
+  return {
+    element: band,
+    part: {
+      at: times.map((time) => time * life * 1000),
+      period: life * 1000,
+      draw: (index) => {
+        pixels.style.backgroundPosition = `${-index * BAND_WIDTH}px 0px`;
+        light.style.backgroundPosition = `${-index * (BAND_WIDTH + 2 * REACH)}px 0px`;
+      },
+    },
+  };
 }

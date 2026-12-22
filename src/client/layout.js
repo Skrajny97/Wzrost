@@ -11,7 +11,7 @@ import { encyclopediaArt, goldArt, narratorFace, navArt, resourceArt, timePoints
 import { bestiaryReady } from './bestiary.js';
 import { activeBuffs, bonusList, fightsLeft } from './bonuses.js';
 import { communityNews, communityNewsText } from './chat-news.js';
-import { $, fill, h, icon, setTimer } from './dom.js';
+import { $, fill, h, icon, say, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { CULTIVATION_HASH } from './cultivation.js';
@@ -397,19 +397,19 @@ document.addEventListener('keydown', (event) => {
 export function updateTopbar(now = serverNow()) {
   const character = state.character;
   if (!topbar || !character) return;
-  topbar.level.textContent = t('POZ. {level}', { level: character.level });
+  say(topbar.level, t('POZ. {level}', { level: character.level }));
   // The class by its short name, so the bar fits a phone (classTag).
-  topbar.className.textContent = classTag(character);
-  topbar.classNumber.textContent = String(character.classLevel);
+  say(topbar.className, classTag(character));
+  say(topbar.classNumber, String(character.classLevel));
   topbar.classLevel.setAttribute('aria-label', `${character.className} ${character.classLevel}`);
-  topbar.gold.textContent = formatShort(character.gold);
-  topbar.points.textContent = formatShort(character.systemPoints);
+  say(topbar.gold, formatShort(character.gold));
+  say(topbar.points, formatShort(character.systemPoints));
   // The resources and the Punkty Czasu beside the gold on a computer, the
   // hourglass saying under the mouse when the next point comes.
   const time = timePointsNow(character, now);
   const stocked = topbar.stock.map((entry) => {
     const amount = entry.id === 'time' ? time.points : (character.resources[entry.id] ?? 0);
-    entry.value.textContent = formatShort(amount);
+    say(entry.value, formatShort(amount));
     // Not while the mouse is over it: a pointer's words changed every second
     // went out and came back each time (a player, 16.11.2026: „co sekundę
     // znika stara wartość i się nowa pojawia”); they show the moment the
@@ -455,7 +455,7 @@ export function updateTopbar(now = serverNow()) {
   topbar.camp.classList.toggle('camp-button--busy', camp.busy);
   topbar.camp.classList.toggle('camp-button--ready', camp.ready);
   if (camp.busy) setTimer(topbar.campLabel, formatCountdown(camp.building.endsAt - now));
-  else topbar.campLabel.textContent = t(CAMP_TAB.label);
+  else say(topbar.campLabel, t(CAMP_TAB.label));
   topbar.camp.setAttribute('aria-label', camp.said);
   updateNavTimers(now);
   topbar.hp.set(currentHp(character, now), character.maxHp);
@@ -473,8 +473,8 @@ export function updateTopbar(now = serverNow()) {
   const left = Math.max(0, ...buffs.map((buff) => buff.fights));
   topbar.speed.hidden = !(left > 0);
   if (left > 0) {
-    topbar.speedTime.textContent = fightsLeft(left);
-    topbar.speedCount.textContent = String(left);
+    say(topbar.speedTime, fightsLeft(left));
+    say(topbar.speedCount, String(left));
     topbar.speed.setAttribute('aria-label', buffs.map((buff) => t('{name}, jeszcze {fights}', { name: buff.label, fights: fightsLeft(buff.fights) })).join('; '));
   }
   // The open list follows the bonuses: redrawn when one changes, closed
@@ -490,20 +490,25 @@ export function updateTopbar(now = serverNow()) {
   const meditating = activity?.kind === 'cultivation';
   topbar.activity.setAttribute('href', work ? work.href : meditating ? CULTIVATION_HASH : '#/walka');
   if (activity) {
-    activityLabel.textContent = work
-      ? t('{work} · {place}', { work: t(work.label), place: activity.placeName })
-      : meditating
-        ? t('KULTYWACJA')
-        : t('EKSPLORACJA · {area}', { area: activity.areaName });
+    say(
+      activityLabel,
+      work
+        ? t('{work} · {place}', { work: t(work.label), place: activity.placeName })
+        : meditating
+          ? t('KULTYWACJA')
+          : t('EKSPLORACJA · {area}', { area: activity.areaName }),
+    );
     if (!activityFinished(activity, now)) setTimer(activityTime, formatCountdown(activity.endsAt - now));
-    else activityTime.textContent = t('RAPORT GOTOWY');
+    else say(activityTime, t('RAPORT GOTOWY'));
   } else {
     const hpNow = currentHp(character, now);
-    activityLabel.textContent = t('ODPOCZYNEK');
-    activityTime.textContent =
+    say(activityLabel, t('ODPOCZYNEK'));
+    say(
+      activityTime,
       hpNow >= character.maxHp
         ? t('PEŁNE HP')
-        : t('PEŁNE HP ZA {time}', { time: formatMinutes(Math.ceil((character.maxHp - hpNow) / restRate(character))) }).toUpperCase();
+        : t('PEŁNE HP ZA {time}', { time: formatMinutes(Math.ceil((character.maxHp - hpNow) / restRate(character))) }).toUpperCase(),
+    );
   }
 
   // The Awatar's work (1021 B): how long it still works, or that its report
@@ -527,8 +532,8 @@ export function updateTopbar(now = serverNow()) {
     topbar.avatarWork.classList.toggle('activity--done', finished);
     // One Awatar meditating (cultivation.js) leads to the Kultywacja.
     topbar.avatarWork.setAttribute('href', both ? '#/profesje' : avatarHref(shown));
-    topbar.avatarLabel.textContent = both ? `${t('AWATARY')} ${topbar.avatarDrop.hidden ? '▾' : '▴'}` : label;
-    if (finished) topbar.avatarTime.textContent = t('RAPORT');
+    say(topbar.avatarLabel, both ? `${t('AWATARY')} ${topbar.avatarDrop.hidden ? '▾' : '▴'}` : label);
+    if (finished) say(topbar.avatarTime, t('RAPORT'));
     else setTimer(topbar.avatarTime, formatCountdown(shown.endsAt - now));
     const left = finished ? t('raport czeka') : topbar.avatarTime.textContent;
     const what = [screen && t(screen.label), shown.placeName].filter(Boolean).join(' · ');
@@ -790,7 +795,7 @@ export function updateNavTimers(now = serverNow()) {
     item.classList.toggle('nav-item--busy', running);
     item.classList.toggle('nav-item--ready', ready);
     if (running) setTimer(label, formatCountdown(work.endsAt - now));
-    else label.textContent = t(tab.label);
+    else say(label, t(tab.label));
     // An Awatar meditating counts down on Profesje too, as its slot's.
     const whose = byAvatar ? (work.kind === 'cultivation' ? t('Kultywacja Awatara') : t('praca Awatara')) : t(tab.doing);
     item.setAttribute('aria-label', [t(tab.label), running && `${whose}: ${label.textContent}`, ready && waitingText(id)].filter(Boolean).join(', '));
@@ -802,7 +807,7 @@ export function updateNavTimers(now = serverNow()) {
   camp.classList.toggle('nav-item--busy', busy);
   camp.classList.toggle('nav-item--ready', ready);
   if (busy) setTimer(label, formatCountdown(building.endsAt - now));
-  else label.textContent = t(CAMP_TAB.label);
+  else say(label, t(CAMP_TAB.label));
   camp.setAttribute('aria-label', said);
 }
 

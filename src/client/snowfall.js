@@ -18,9 +18,16 @@ const DENSITIES = {
 };
 // A pixel of the flakes, in screen pixels: as chunky as the game's art.
 const PIXEL = 2;
+// The snow is drawn as many times a second as its fastest flake passes a
+// pixel of its own (light: 23), so none skips one: drawn more often it looks
+// no different, as every flake stands on whole pixels, and it would keep
+// the phone drawing the whole game sixty times a second on every screen.
+const picturesASecond = ({ speed }) => speed[1] / PIXEL;
+// With the animations off, how often it looks whether they are on again (ms).
+const REST = 500;
 // The longest step of a frame, in seconds, so a flake does not jump after a
 // pause.
-const LONGEST_STEP = 0.05;
+const LONGEST_STEP = 0.1;
 
 let density = null;
 let canvas = null;
@@ -28,7 +35,7 @@ let context = null;
 let flakes = [];
 let width = 0;
 let height = 0;
-let frame = 0;
+let timer = 0;
 let last = 0;
 
 const between = ([low, high]) => low + Math.random() * (high - low);
@@ -51,44 +58,48 @@ function fit() {
   const config = DENSITIES[density];
   width = Math.ceil(window.innerWidth / PIXEL);
   height = Math.ceil(window.innerHeight / PIXEL);
-  canvas.width = width;
-  canvas.height = height;
+  // (Set, even to the same size, a canvas is made anew.)
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
   const count = Math.round(config.perArea * window.innerWidth * window.innerHeight);
   while (flakes.length < count) flakes.push(flake(config, false));
   flakes.length = count;
 }
 
-function draw(now) {
-  frame = 0;
-  if (!canvas || !density) return;
+function draw() {
+  timer = 0;
+  if (!canvas || !density || document.hidden) return;
+  const now = performance.now();
   const step = Math.min(LONGEST_STEP, (now - last) / 1000);
   last = now;
+  const config = DENSITIES[density];
   context.clearRect(0, 0, width, height);
-  if (motionOn() && !document.hidden) {
-    const config = DENSITIES[density];
-    for (const one of flakes) {
-      one.y += (one.speed / PIXEL) * step;
-      one.phase += one.pace * step;
-      if (one.y > height + 2) Object.assign(one, flake(config, true));
-      const x = (((Math.round(one.x + Math.sin(one.phase) * (one.sway / PIXEL)) % width) + width) % width);
-      const y = Math.round(one.y);
-      context.fillStyle = `rgba(255, 255, 255, ${one.alpha})`;
-      context.fillRect(x, y, one.size, one.size);
-      // The biggest flakes with a faint fringe on both sides, as a puff.
-      if (one.size === 3) {
-        context.fillStyle = `rgba(220, 236, 255, ${one.alpha * 0.6})`;
-        context.fillRect(x - 1, y + 1, 1, 1);
-        context.fillRect(x + 3, y + 1, 1, 1);
-      }
+  if (!motionOn()) {
+    timer = setTimeout(draw, REST);
+    return;
+  }
+  for (const one of flakes) {
+    one.y += (one.speed / PIXEL) * step;
+    one.phase += one.pace * step;
+    if (one.y > height + 2) Object.assign(one, flake(config, true));
+    const x = (((Math.round(one.x + Math.sin(one.phase) * (one.sway / PIXEL)) % width) + width) % width);
+    const y = Math.round(one.y);
+    context.fillStyle = `rgba(255, 255, 255, ${one.alpha})`;
+    context.fillRect(x, y, one.size, one.size);
+    // The biggest flakes with a faint fringe on both sides, as a puff.
+    if (one.size === 3) {
+      context.fillStyle = `rgba(220, 236, 255, ${one.alpha * 0.6})`;
+      context.fillRect(x - 1, y + 1, 1, 1);
+      context.fillRect(x + 3, y + 1, 1, 1);
     }
   }
-  frame = requestAnimationFrame(draw);
+  timer = setTimeout(draw, 1000 / picturesASecond(config));
 }
 
 function resume() {
-  if (canvas && density && !frame && !document.hidden) {
+  if (canvas && density && !timer && !document.hidden) {
     last = performance.now();
-    frame = requestAnimationFrame(draw);
+    draw();
   }
 }
 
@@ -98,8 +109,8 @@ export function setSnow(next) {
   if (wanted === density) return;
   density = wanted;
   if (!density) {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
+    clearTimeout(timer);
+    timer = 0;
     canvas?.remove();
     canvas = null;
     context = null;

@@ -9,12 +9,14 @@
 // to three pets go with it (the Sklep Systemu; pet-places.js).
 
 import { companionRiderId, companionWalkerSheet, dishSprite, herbSprite, itemSprite, monsterSprite, placeArt, potionSprite, riderFile, riderLook, walkerSheet } from './art.js';
+import { bakedLight, reachOf } from './baked.js';
 import { characterLook, cosmeticOf } from './cosmetics.js';
 import { h } from './dom.js';
 import { motionOn } from './motion.js';
 import { petSpots, petsShown } from './pet-places.js';
+import { WALK_BEATS, evenly, sceneClock } from './scene-clock.js';
 import { state } from './state.js';
-import { BAND_WIDTH, bandPrint, isBand } from './trail-bands.js';
+import { bandPrint, isBand, livingBand, prepareBands } from './trail-bands.js';
 
 // Sheets and lands are drawn at twice their size (a sheet with its own
 // scale at that), the path at three times.
@@ -54,6 +56,21 @@ function frames(sheet, className) {
   element.style.setProperty('--duration', `${sheet.frames / sheet.fps}s`);
   return element;
 }
+
+// The same in the Walka scene, where the scene's clock plays them
+// (scene-clock.js) instead of CSS.
+function clockedFrames(clock, sheet, className) {
+  const element = frames(sheet, className);
+  const size = sheet.size * (sheet.scale ?? SCALE);
+  const part = clock.add({ ...evenly(sheet.frames, sheet.fps), draw: sheetDrawer(element, size) });
+  PICTURES.set(element, [{ element, src: `/${sheet.file}`, frames: sheet.frames, width: size, height: size, part }]);
+  return element;
+}
+
+// Shows picture `index` of a row of them, each `width` pixels wide.
+const sheetDrawer = (element, width) => (index) => {
+  element.style.backgroundPosition = `${-index * width}px 0px`;
+};
 
 // The scene of a work under way: the figure at work (over the picture of
 // its place, when the place has one) and a shelf of the things done so far;
@@ -103,13 +120,21 @@ export function loopScene(sheet, className = '', { avatar = false } = {}) {
 export function walkScene(activity, character = state.character) {
   const walk = config()?.walk;
   if (!walk) return null;
-  const stage = h('div', { class: `scene-walk scene--${dayPart()}` }, h('div', { class: 'scene-path' }));
+  const land = h('div', { class: 'scene-land' });
+  const stage = h('div', { class: `scene-walk scene--${dayPart()}` }, land, h('div', { class: 'scene-path' }));
+  // The scene's loops (the land, the path, the walk and the trot) at the
+  // phase of the page's clock, all together as before: a screen drawn anew,
+  // as a catch of a Kulka Systemu draws it (orbs.js), goes on where it was
+  // instead of starting the land and the path over (styles.css).
+  const phase = performance.now();
+  stage.style.setProperty('--scene-phase', `${(-phase / 1000).toFixed(3)}s`);
+  const clock = sceneClock(stage, land, phase);
   const party = [
     character,
     ...(activity.party?.walkers ?? []).map(wayCharacter),
     ...(activity.companions ?? []).map(companionWalker),
   ];
-  const members = party.map((each, index) => member(walk, each, index, party.length));
+  const members = party.map((each, index) => member(clock, walk, each, index, party.length));
   stage.append(...members);
   const rides = members.flatMap((holder) => [...holder.querySelectorAll('.scene-ride')]);
   if (rides.length > 0) {
@@ -119,9 +144,9 @@ export function walkScene(activity, character = state.character) {
     const afoot = Math.min(...rides.map((element) => Number(element.dataset.afoot) || AFOOT));
     if (afoot !== AFOOT) stage.style.setProperty('--afoot-scale', String(afoot));
   }
-  arrange(stage, members, petsAlong(stage, party), boxOf(walk, members[0]));
-  const land = walk.lands[activity.regionId];
-  if (land) stage.style.setProperty('--land', `url("/${land}")`);
+  arrange(stage, members, petsAlong(clock, stage, party), boxOf(walk, members[0]));
+  const strip = walk.lands[activity.regionId];
+  if (strip) stage.style.setProperty('--land', `url("/${strip}")`);
   stage.style.setProperty('--land-width', `${LAND.width * SCALE}px`);
   stage.style.setProperty('--land-height', `${LAND.height * SCALE}px`);
   stage.style.setProperty('--land-duration', `${(LAND.width * SCALE) / walk.landSpeed}s`);
@@ -129,11 +154,6 @@ export function walkScene(activity, character = state.character) {
   stage.style.setProperty('--path-width', `${PATH.width * PATH.scale}px`);
   stage.style.setProperty('--path-height', `${PATH.height * PATH.scale}px`);
   stage.style.setProperty('--path-duration', `${(PATH.width * PATH.scale) / walk.pathSpeed}s`);
-  // Its loops (the land, the path, the walk and the trot) at the phase of
-  // the page's clock, all together as before: a screen drawn anew, as a
-  // catch of a Kulka Systemu draws it (orbs.js), goes on where it was
-  // instead of starting the land and the path over (styles.css).
-  stage.style.setProperty('--scene-phase', `${(-performance.now() / 1000).toFixed(3)}s`);
   nowAndThen(stage, () => (pick(walk.moments) === 'shadow' ? shadow(stage, activity) : bird(stage)));
   return { element: h('div', { class: 'scene', 'aria-hidden': 'true' }, stage), update: () => {} };
 }
@@ -186,7 +206,7 @@ function arrange(stage, members, pets, figure) {
     pets.forEach(({ element }, index) => {
       const spot = spots[shown.indexOf(index)];
       element.hidden = !spot;
-      if (spot) stand(element, spot, figure);
+      if (spot) stand(pets[index], spot, figure);
     });
   };
   if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(stage);
@@ -231,10 +251,10 @@ function walkerOf(character) {
 // .scene-member--party): the character in front, on the right, leading the
 // way, and each next one a step behind it to the left, on the same ground.
 // One on foot (.scene-member--afoot) walks smaller beside a rider.
-function member(walk, character, index, count) {
+function member(clock, walk, character, index, count) {
   const own = character?.companion ? companionWalkerSheet(character.classId, character.appearance, character.form) : character ? walkerOf(character) : null;
-  const ridden = ride(walk, character);
-  const figure = ridden ?? (own ? frames({ ...walk.walker, file: own }, 'scene-walker scene-walker--own') : frames(walk.figure, 'scene-walker'));
+  const ridden = ride(clock, walk, character);
+  const figure = ridden ?? (own ? clockedFrames(clock, { ...walk.walker, file: own }, 'scene-walker scene-walker--own') : clockedFrames(clock, walk.figure, 'scene-walker'));
   const holder = h('div', { class: `scene-member${count > 1 ? ' scene-member--party' : ''}${ridden ? '' : ' scene-member--afoot'}` }, figure);
   if (count > 1) {
     holder.style.setProperty('--slot', String((count - 1) / 2 - index));
@@ -244,7 +264,7 @@ function member(walk, character, index, count) {
   const aura = cosmeticOf(worn?.aura)?.aura;
   if (aura) lightWalker(holder, figure, aura);
   const trail = cosmeticOf(worn?.trail)?.trail;
-  if (trail) footprints(holder, trail, walk, figure.classList.contains('scene-ride'));
+  if (trail) footprints(clock, holder, trail, walk, figure.classList.contains('scene-ride'));
   return holder;
 }
 
@@ -269,7 +289,42 @@ function lightWalker(holder, figure, { glow, spark, sparks }) {
     motes.append(mote);
   }
   figure.after(motes);
+  bakeAura(figure, glow);
 }
+
+// The aura's light as the filter of .scene-aura (styles.css) draws it, but
+// drawn once for all the frames of a walker, a mount or its reins, and of
+// the rider (baked.js), each light under its own picture and moving with it;
+// the filter goes once they are all there.
+const AURA_BLURS = [2, 5];
+function bakeAura(figure, color) {
+  const pictures = PICTURES.get(figure) ?? [];
+  const pad = reachOf(AURA_BLURS);
+  const lights = pictures.map(({ src, frames, width, height }) => bakedLight(src, { frames, width, height, color, blurs: AURA_BLURS }));
+  Promise.all(lights).then((made) => {
+    if (made.length === 0 || made.includes(null)) return;
+    pictures.forEach(({ element, frames, width, height, part, riding }, index) => {
+      const cell = width + 2 * pad;
+      const light = h('div', { class: `${element.className.replace(/\bscene-aura\b/, '')} scene-light` });
+      for (const name of ['--frame', '--sheet-width']) light.style.setProperty(name, element.style.getPropertyValue(name));
+      Object.assign(light.style, { width: `${cell}px`, height: `${height + 2 * pad}px`, margin: `${-pad}px`, background: `url("${made[index]}") 0 0 / ${cell * frames}px 100% no-repeat` });
+      element.before(light);
+      const drawer = riding ? null : sheetDrawer(light, cell);
+      const { draw } = part;
+      part.draw = (at) => {
+        draw(at);
+        if (drawer) drawer(at);
+        else light.style.transform = element.style.transform;
+      };
+      part.shown = undefined;
+    });
+    figure.classList.remove('scene-aura');
+  });
+}
+// The pictures a figure on the way is drawn with, for its aura's light: of
+// each its element, its file, its frames and their size, and what the
+// scene's clock plays it by.
+const PICTURES = new WeakMap();
 
 // A mote about the walker, as on the portrait (cosmetics.js moteWay), in
 // pixels: up (rise, and flare higher), down and swaying (leaves), round the
@@ -295,29 +350,38 @@ function walkerMote(sparks, index) {
 // the Cieniste ślady), or a band along the ground as long as a stride
 // (fire, frost and forest, trail-bands.js), the bands of the steps joined
 // into one ribbon behind the walker.
-function footprints(holder, { color, style = 'glow' }, walk, riding) {
+function footprints(clock, holder, { color, style = 'glow' }, walk, riding) {
   holder.style.setProperty('--trail', color);
   const bottom = riding ? 'var(--ride-bottom) + 2px' : 'var(--walker-bottom)';
   const band = isBand(style);
   const kind = style === 'glow' ? '' : ` scene-step--${band ? 'band' : style}`;
+  // A band shows what of it has passed the heel, so the ribbon starts at the
+  // heel however far the newest band has drifted: the bands lie in a box that
+  // ends there and cuts them off.
+  const ground = band ? h('div', { class: 'scene-ribbon' }) : holder;
+  if (band) {
+    holder.append(ground);
+    prepareBands(style);
+  }
+  const parts = new Map();
   const step = (offset, age = 0) => {
     const far = !band && offset % 2;
     const print = h('span', { class: `scene-step${kind}${far ? ' scene-step--far' : ''}` });
     print.style.bottom = `calc(${bottom} + ${far ? 4 : 0}px)`;
     print.style.setProperty('--away', `${-walk.pathSpeed * STEP_LIFE}px`);
     print.style.setProperty('--life', `${STEP_LIFE}s`);
-    // A band shows what of it has passed the heel, so the ribbon starts
-    // at the heel however far the newest band has drifted.
-    if (band) {
-      print.style.setProperty('--reveal', `${BAND_WIDTH / walk.pathSpeed}s`);
-      print.append(bandPrint(style, offset, age ? null : STEP_LIFE));
+    if (band && age) print.append(bandPrint(style, offset));
+    else if (band) {
+      const { element, part } = livingBand(style, offset, STEP_LIFE);
+      print.append(element);
+      parts.set(print, clock.add({ ...part, once: clock.now(), beats: WALK_BEATS }));
     }
     if (age) {
       print.style.transform = `translateX(${-walk.pathSpeed * age}px)`;
       print.style.opacity = String(Math.max(0.15, 1 - age / STEP_LIFE));
       print.classList.add('scene-step--still');
     }
-    holder.append(print);
+    ground.append(print);
     return print;
   };
   if (!motionOn()) {
@@ -331,7 +395,11 @@ function footprints(holder, { color, style = 'glow' }, walk, riding) {
       if (!holder.isConnected) return;
       if (motionOn() && !document.hidden) {
         const print = step(count);
-        setTimeout(() => print.remove(), STEP_LIFE * 1000);
+        setTimeout(() => {
+          print.remove();
+          if (parts.has(print)) clock.drop(parts.get(print));
+          parts.delete(print);
+        }, STEP_LIFE * 1000);
         count += 1;
       }
       next();
@@ -361,7 +429,7 @@ function boxOf(walk, holder) {
 // each other member, their frames drawn for the walking frame's scale. Which
 // of them show and where is `arrange`'s, with the scene's width. A trip that
 // set out before there were three has the one (`pet`) of each alone.
-function petsAlong(stage, party) {
+function petsAlong(clock, stage, party) {
   const pets = party.flatMap((character, member) =>
     (character?.cosmetics?.pets ?? [character?.cosmetics?.pet])
       .slice(0, member === 0 ? undefined : 1)
@@ -370,12 +438,51 @@ function petsAlong(stage, party) {
       .map((pet) => ({ pet, member })),
   );
   for (const each of pets) {
-    each.element = frames({ ...each.pet.walk, scale: 1 }, 'scene-pet');
-    each.element.hidden = true;
-    stage.append(each.element);
+    const { walk } = each.pet;
+    const element = frames({ ...walk, scale: 1 }, 'scene-pet');
+    element.hidden = true;
+    stage.append(element);
+    each.element = element;
+    // Its frames, and what of its way changes at once: a flying one's turns
+    // (data below) and whether one that flies or roams is in front.
+    each.parts = [
+      clock.add({ ...evenly(walk.frames, walk.fps), draw: sheetDrawer(element, walk.size) }),
+      walk.fly &&
+        clock.add({
+          at: TURNS.map(({ at }) => at),
+          period: FLIGHT,
+          draw: (index) => {
+            if (!element.classList.contains('scene-pet--fly')) return;
+            const { z, back } = motionOn() ? TURNS[index] : { z: each.z, back: false };
+            element.style.zIndex = String(z);
+            element.style.scale = back ? '-1 1' : '';
+          },
+        }),
+      walk.roam &&
+        clock.add({
+          at: [0, 0.75 * ROAM_HOPS * (walk.frames / walk.fps) * 1000],
+          period: ROAM_HOPS * (walk.frames / walk.fps) * 1000,
+          draw: (index) => {
+            if (element.classList.contains('scene-pet--roam')) element.style.zIndex = String(!motionOn() ? each.z : index ? 1 : 3);
+          },
+        }),
+    ].filter(Boolean);
   }
   return pets;
 }
+
+// A flying pet's loop across the scene (styles.css, scene-pet-fly-x, 16 s):
+// at each turn it faces the other way, and goes before everybody or behind.
+const FLIGHT = 16000;
+const TURNS = [
+  { at: 0, z: 11 },
+  { at: 0.3 * FLIGHT, z: 1, back: true },
+  { at: 0.52 * FLIGHT, z: 11 },
+  { at: 0.75 * FLIGHT, z: 1, back: true },
+];
+// A roaming pet's hops to a loop (styles.css, scene-pet-roam), the last two
+// back, behind the figure.
+const ROAM_HOPS = 8;
 
 // A pet at its spot (pet-places.js): where it stands, by the two properties
 // of its place (styles.css, .scene-pet), and how it moves there: it walks,
@@ -386,7 +493,8 @@ function petsAlong(stage, party) {
 // tak samo tego niebieskiego"). With the animations off each stands on its
 // first frame at its place.
 const MOTIONS = ['walk', 'pace', 'hop', 'roam', 'fly'];
-function stand(element, { x, rise, from, z, motion, heights, lag }, figure) {
+function stand(pet, { x, rise, from, z, motion, heights, lag }, figure) {
+  const { element, parts } = pet;
   for (const each of MOTIONS) element.classList.toggle(`scene-pet--${each}`, each === motion);
   // Beside others in the air it keeps to heights of its own; alone it has
   // those of styles.css.
@@ -399,7 +507,11 @@ function stand(element, { x, rise, from, z, motion, heights, lag }, figure) {
   element.style.setProperty('--x', `${x}px`);
   element.style.setProperty('--y', from === 'figure' ? `calc(${figure.bottom} + ${rise}px)` : `${rise}px`);
   element.style.setProperty('--lag', `${lag}s`);
+  pet.z = z;
   element.style.zIndex = String(z);
+  element.style.removeProperty('scale');
+  // (Its frames ahead by whole pictures of the walk, so they change together.)
+  for (const part of parts) Object.assign(part, { lag: Math.round(lag * 8) * 125, shown: undefined });
 }
 
 // With a mount from the Stajnia the character rides it (the author:
@@ -408,16 +520,15 @@ function stand(element, { x, rise, from, z, motion, heights, lag }, figure) {
 // data/animations.json) and over it the rider in the character's look and
 // skin tone, sitting where the saddle is in each frame (`seats`, found by
 // tools/ride-sheets.py; the rider's own `seat` in walk.rider). The rider's
-// rise and fall is the mount's keyframes in styles.css (ride-<id>), started
-// with its frames, so the two keep in step. Null without a mount, or while
-// the mount or the look has no pictures. A mount's look from the Sklep
-// Systemu (the Tygrys szablozębny) trots in its place, by its own key in
+// rise and fall is drawn with the mount's frames, so the two keep in step.
+// Null without a mount, or while the mount or the look has no pictures. A
+// mount's look from the Sklep Systemu (the Tygrys szablozębny) trots in its place, by its own key in
 // walk.mounts, once that is drawn; till then the mount itself does.
 // Those on foot beside a rider: at this scale (659 B), or at a mount's own
 // `afoot` when it has one.
 const AFOOT = 0.7;
 
-function ride(walk, character) {
+function ride(clock, walk, character) {
   const id = mountLook(walk, character);
   const trot = id && walk.mounts?.[id];
   const rider = trot ? riderOf(walk, character) : null;
@@ -453,29 +564,36 @@ function ride(walk, character) {
   const reins = trot.reins && (trot.reins.riders?.[look] ? trot.reins.file.replace(/\.png$/, `-${look}.png`) : trot.reins.file);
   const layer = reins ? h('div', { class: 'scene-ride-mount scene-ride-reins' }) : null;
   layer?.style.setProperty('--sheet', `url("/${reins}")`);
-  const element = h(
-    'div',
-    { class: 'scene-ride' },
-    h('div', { class: 'scene-ride-mount' }),
-    layer,
-    h('img', { src: `/${file}`, alt: '', width: riderWidth, height: riderHeight, class: 'scene-ride-rider', draggable: 'false' }),
-  );
+  const mount = h('div', { class: 'scene-ride-mount' });
+  const person = h('img', { src: `/${file}`, alt: '', width: riderWidth, height: riderHeight, class: 'scene-ride-rider', draggable: 'false' });
+  const element = h('div', { class: 'scene-ride' }, mount, layer, person);
   if (trot.afoot) element.dataset.afoot = String(trot.afoot);
   element.style.setProperty('--ride-width', `${width}px`);
   element.style.setProperty('--ride-height', `${height + top}px`);
   element.style.setProperty('--mount-height', `${height}px`);
   element.style.setProperty('--sheet', `url("/${trot.file}")`);
   element.style.setProperty('--sheet-width', `${width * trot.frames}px`);
-  element.style.setProperty('--frames', String(trot.frames));
-  element.style.setProperty('--duration', `${trot.frames / trot.fps}s`);
   element.style.setProperty('--rider-x', `${Math.round(x - seatX + nudgeX)}px`);
   element.style.setProperty('--rider-y', `${Math.round(top + y - seatY + nudgeY)}px`);
-  // The rider follows the saddle frame by frame (ride-<frames> in styles.css).
-  seats.forEach(([seatXi, seatYi], i) => {
-    element.style.setProperty(`--rx${i}`, `${seatXi - x}px`);
-    element.style.setProperty(`--ry${i}`, `${seatYi - y}px`);
+  // The rider follows the saddle frame by frame, at one with the mount.
+  const sheets = [mount, layer].filter(Boolean).map((sheet) => sheetDrawer(sheet, width));
+  const part = clock.add({
+    ...evenly(trot.frames, trot.fps),
+    draw: (index) => {
+      for (const draw of sheets) draw(index);
+      const [seatXi, seatYi] = seats[index];
+      person.style.transform = `translate(${seatXi - x}px, ${seatYi - y}px)`;
+    },
   });
-  element.style.setProperty('--ride', `ride-${trot.frames}`);
+  const row = { frames: trot.frames, width, height, part };
+  PICTURES.set(
+    element,
+    [
+      { ...row, element: mount, src: `/${trot.file}` },
+      layer && { ...row, element: layer, src: `/${reins}` },
+      { element: person, src: `/${file}`, frames: 1, width: riderWidth, height: riderHeight, part, riding: true },
+    ].filter(Boolean),
+  );
   return element;
 }
 
