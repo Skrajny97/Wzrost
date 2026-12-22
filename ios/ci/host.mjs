@@ -145,6 +145,15 @@ const words = {
   },
 };
 
+// A second that takes much longer: this process stood still, and the game
+// behind the door with it.
+let last = Date.now();
+setInterval(() => {
+  const gap = Date.now() - last;
+  last = Date.now();
+  if (gap > 4000) say(`Postój ${Math.round(gap / 1000)} s do ${new Date().toISOString().slice(11, 19)}`);
+}, 1000);
+
 await openDoor();
 if (device !== 'none') statusBar(true).then(() => say('Pasek stanu ustawiony.'), (error) => say(`Pasek stanu: ${error.code ?? 'failed'}`));
 createServer((client) => {

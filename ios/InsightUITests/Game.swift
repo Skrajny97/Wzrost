@@ -29,6 +29,9 @@ struct Game {
         return try? JSONSerialization.jsonObject(with: Data(answer.utf8), options: .fragmentsAllowed)
     }
 
+    /// The page's layers in the graphics memory (Probe.swift).
+    var layers: String { Wire.ask(8791, "layers", timeout: 20) ?? "?" }
+
     func shows(_ selector: String) -> Bool { see("const e = [...document.querySelectorAll(\(quoted(selector)))].find((e) => e.checkVisibility?.() ?? e.offsetParent); return Boolean(e)") as? Bool == true }
 
     func wait(_ what: String, seconds: Double = 20, until ready: () -> Bool) throws {

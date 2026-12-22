@@ -86,7 +86,8 @@ jobs:
         id: game
         run: |
           cd "$RUNNER_TEMP"
-          openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout ca.key -out ca.crt -subj '/CN=Insight simulator' -addext 'basicConstraints=critical,CA:TRUE' 2> /dev/null
+          printf '[req]\ndistinguished_name=name\nx509_extensions=ca\nprompt=no\n[name]\nCN=Insight simulator\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n' > ca.cnf
+          openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout ca.key -out ca.crt -config ca.cnf 2> /dev/null
           openssl req -newkey rsa:2048 -nodes -keyout game.key -out game.csr -subj '/CN=127.0.0.1' 2> /dev/null
           printf 'subjectAltName=IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n' > game.ext
           openssl x509 -req -in game.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 30 -extfile game.ext -out game.crt 2> /dev/null
@@ -104,8 +105,8 @@ jobs:
           # How the machine and the game are while the tests run.
           mkdir -p "$RUNNER_TEMP/film"
           (while true; do
-            answer=$(curl -s -o /dev/null -w '%{http_code} po %{time_total} s' --max-time 60 --cacert "$RUNNER_TEMP/ca.crt" https://127.0.0.1:8788/api/health)
-            echo "$(date +%T) gra $answer, obciążenie $(sysctl -n vm.loadavg), wymiana $(sysctl -n vm.swapusage | cut -d' ' -f 7), $(ps -Aceo %cpu=,rss=,comm= | sort -rn | head -n 4 | awk '{printf "%s %d%% %d MB; ", $3, $1, $2 / 1024}')"
+            answer=$(curl -s -o /dev/null -w '%{http_code} po %{time_total} s' --max-time 60 --cacert "$RUNNER_TEMP/ca.crt" https://127.0.0.1:8788/api/health || true)
+            echo "$(date +%T) gra $answer, obciążenie $(sysctl -n vm.loadavg), wymiana $(sysctl -n vm.swapusage | cut -d' ' -f 7), $(ps -Aceo %cpu=,rss=,comm= | sort -rn | head -n 4 | awk '{printf "%s %d%% %d MB; ", $3, $1, $2 / 1024}') największe: $(ps -Aceo rss=,%cpu=,comm= | sort -rn | head -n 5 | awk '{printf "%s %d MB; ", $3, $1 / 1024}') $(memory_pressure | tail -n 1)" || true
             sleep 5
           done > "$RUNNER_TEMP/film/maszyna.txt" 2>&1 &)
           xcrun simctl keychain "$DEVICE" add-root-cert ca.crt

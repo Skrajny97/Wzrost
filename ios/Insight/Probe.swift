@@ -77,6 +77,28 @@ final class Probe {
         return Date(timeIntervalSince1970: Double(start.tv_sec) + Double(start.tv_usec) / 1_000_000)
     }()
 
+    /// The page as the phone's graphics hold it: WebKit keeps each part of
+    /// the page that moves, fades or has a filter as a layer of its own, a
+    /// picture of its whole size in the graphics memory. How many there are,
+    /// how much they take (4 bytes a pixel) and the largest.
+    private func layers(of webView: WKWebView) -> String {
+        var found: [(name: String, mb: Double)] = []
+        var filters = 0
+        func look(_ layer: CALayer) {
+            guard !layer.isHidden else { return }
+            if !(layer.filters ?? []).isEmpty { filters += 1 }
+            if layer.contents != nil {
+                let scale = layer.contentsScale
+                let size = "\(Int(layer.bounds.width))×\(Int(layer.bounds.height))"
+                found.append((size, layer.bounds.width * layer.bounds.height * scale * scale * 4 / 1_048_576))
+            }
+            for each in layer.sublayers ?? [] { look(each) }
+        }
+        look(webView.layer)
+        let largest = found.sorted { $0.mb > $1.mb }.prefix(6).map { "\($0.name): \(Int($0.mb.rounded())) MB" }.joined(separator: ", ")
+        return "\"\(found.count) warstw, \(Int(found.reduce(0) { $0 + $1.mb }.rounded())) MB, z filtrem \(filters); największe \(largest)\""
+    }
+
     // MARK: Looking at the page
 
     /// The body of a JavaScript function, ended by a zero byte; the answer is
@@ -100,6 +122,7 @@ final class Probe {
 
     private func evaluate(_ body: String) async -> String {
         guard let webView else { return "null" }
+        if body == "layers" { return layers(of: webView) }
         return await withCheckedContinuation { continuation in
             webView.callAsyncJavaScript("return JSON.stringify((await (async () => { \(body) })()) ?? null)", arguments: [:], in: nil, in: .defaultClient) { result in
                 switch result {

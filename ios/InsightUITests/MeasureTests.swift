@@ -41,6 +41,7 @@ final class MeasureTests: XCTestCase {
             game.go(hash)
             game.rest(3)
             Host.call("measure \(name)")
+            print("▶︎ \(name): \(game.layers)")
         }
         print("▶︎ frames, a screen at rest: \(frames(game, seconds: 4))")
         // The last report, its fight.
@@ -48,6 +49,7 @@ final class MeasureTests: XCTestCase {
         try game.wait(for: ".arena", seconds: 20)
         _ = game.see("document.querySelector('.arena').scrollIntoView({ block: 'center' }); return true")
         print("▶︎ frames, a fight: \(frames(game, seconds: 8))")
+        print("▶︎ walka w raporcie: \(game.layers)")
         Host.call("measure fight")
     }
 }
