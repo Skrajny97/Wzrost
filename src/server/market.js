@@ -1233,16 +1233,14 @@ export async function cancelOffer(context) {
   return respond(db, session, now, {}, askedView(body.view));
 }
 
-// One change of a JSON column of counts: `adds` by key, each its own
-// json_set, with what the SQL needs bound in order.
+// One change of a JSON column of counts: `adds` by key, with what the SQL
+// needs bound. All of them go as one value, however many keys there are: D1
+// takes a hundred bound values a query, and three for each key left no room
+// for the goods of a trader's day.
 export function counted(column, adds) {
-  let sql = column;
-  const binds = [];
-  for (const [key, count] of Object.entries(adds)) {
-    sql = `json_set(${sql}, ?, COALESCE(json_extract(${column}, ?), 0) + ?)`;
-    binds.push(jsonPath(key), jsonPath(key), count);
-  }
-  return { sql, binds };
+  if (Object.keys(adds).length === 0) return { sql: column, binds: [] };
+  const sum = `a.value + COALESCE((SELECT b.value FROM json_each(${column}) AS b WHERE b.key = a.key), 0)`;
+  return { sql: `json_patch(${column}, (SELECT json_group_object(a.key, ${sum}) FROM json_each(?) AS a))`, binds: [JSON.stringify(adds)] };
 }
 
 // Pieces taken off a JSON column of counts of the characters row, `taken`
@@ -1258,8 +1256,8 @@ export function takenOff(column, taken) {
   return {
     sql: `(SELECT COALESCE(json_group_object(key, value), '{}') FROM json_each(${less.sql}) WHERE value > 0)`,
     binds: less.binds,
-    enough: entries.map(() => `COALESCE(json_extract(${column}, ?), 0) >= ?`).join(' AND '),
-    enoughBinds: entries.flatMap(([key, count]) => [jsonPath(key), count]),
+    enough: `NOT EXISTS (SELECT 1 FROM json_each(?) AS n WHERE COALESCE((SELECT h.value FROM json_each(${column}) AS h WHERE h.key = n.key), 0) < n.value)`,
+    enoughBinds: [JSON.stringify(taken)],
   };
 }
 
