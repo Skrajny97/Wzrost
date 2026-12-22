@@ -123,13 +123,11 @@ describe("the bag's „Wystaw na Targowisku” on the page", () => {
     const button = listButton();
     assert.ok(button, 'Wystaw na Targowisku');
     assert.equal(button.getAttribute('disabled'), null);
-    // Between "Sprzedaj za … złota" and the row of "Wyrzuć" and "Załóż",
-    // with the line on binding (#418) right above that row.
+    // Between "Sprzedaj za … złota" and the row of "Wyrzuć" and "Załóż".
     const body = dialog.children[0].children;
     const at = (node) => body.findIndex((one) => one === node || one.contains(node));
     assert.equal(at(button), at(buttonNamed('Sprzedaj za 60 złota')) + 1);
-    assert.equal(at(button) + 2, at(buttonNamed('Wyrzuć')));
-    assert.match(body[at(button) + 1].textContent, /^Po założeniu przypisze się do konta/);
+    assert.equal(at(button) + 1, at(buttonNamed('Wyrzuć')));
     button.click();
     // The price sheet: the item's name, what the scrapper pays, what the
     // Targowisko's list says, and no count for an item.

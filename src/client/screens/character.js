@@ -6,6 +6,7 @@
 import { coreSlotArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { bonusList } from '../bonuses.js';
 import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
+import { bindingNote, sureToBind } from '../binding.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
 import { chestPut } from '../chest-put.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
@@ -247,12 +248,15 @@ function companionGains(item, { busy }) {
         fill(box);
       }
     };
-    const put = (event) =>
-      withButton(event.currentTarget, async () => {
+    const put = async (event) => {
+      const button = event.currentTarget;
+      if (!(await sureToBind(item))) return itemSheet(item, { equipped: false });
+      return withButton(button, async () => {
         await call('POST', '/api/settlement/equip', { companionId: companion.id, itemId: item.id });
         closeSheet();
         toast(t('{name} nosi teraz: {item}.', { name: companion.name, item: item.name }));
       });
+    };
     const actions = h(
       'div',
       { class: 'sheet-actions' },
@@ -1599,12 +1603,15 @@ function slotSheet(slot) {
   const wearable = bestFirst(fitting.filter((item) => !item.equipBlock));
   const later = bestFirst(fitting.filter((item) => item.equipBlock));
   const card = worn && itemCard(worn, { equipped: true, preview: false, reopen: () => reopenSlot(slot) });
-  const put = (item) => (event) =>
-    withButton(event.currentTarget, async () => {
+  const put = (item) => async (event) => {
+    const button = event.currentTarget;
+    if (!(await sureToBind(item))) return slotSheet(slot);
+    return withButton(button, async () => {
       const { racked } = await call('POST', `/api/items/${item.id}/equip`);
       closeSheet();
       if (racked) toast(rackedText(racked));
     });
+  };
   // In the simplified mode each with its Moc in place of its numbers, and
   // unfolded the Moc's card over the comparison, which waits under
   // "Szczegóły" (1690 A).
@@ -1721,6 +1728,7 @@ async function bestSheet() {
         ? t('Zdjęte przedmioty trafią do plecaka, a te z zapisanych zestawów na stojaki w Zbrojowni.')
         : t('Zdjęte przedmioty trafią do plecaka.'),
     }),
+    bindingNote(picks.map((pick) => pick.item)),
     h(
       'div',
       { class: 'sheet-actions' },
@@ -1804,12 +1812,15 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   const early = usable && item.classLevel !== null && character.classLevel < item.classLevel;
   const high = usable && !equipped && levelLocked(item, character);
   const worn = equipped ? null : character.equipment[item.slot];
-  const act = (path) => async (event) =>
-    withButton(event.currentTarget, async () => {
+  const act = (path) => async (event) => {
+    const button = event.currentTarget;
+    if (path === 'equip' && !(await sureToBind(item))) return itemSheet(item, { equipped: false, anvil, chest });
+    return withButton(button, async () => {
       const { racked } = await call('POST', `/api/items/${item.id}/${path}`);
       closeSheet();
       if (racked) toast(rackedText(racked));
     });
+  };
 
   const discard = async (event) => {
     if (item.favorite) return refuseFavorite('discard');
@@ -1997,15 +2008,6 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
         !high &&
         worn?.inSet &&
         h('p', { class: 'muted', text: t('„{item}” należy do zapisanego zestawu: po zamianie wróci na stojak w Zbrojowni, a nie do plecaka.', { item: worn.name }) }),
-      // Put on, an item binds to the account (#418, #453): so it says
-      // before „Załóż”, of one the character can wear now.
-      !equipped &&
-        inBag(item) &&
-        !item.bound &&
-        usable &&
-        !early &&
-        !high &&
-        h('p', { class: 'muted', text: t('Po założeniu przypisze się do konta: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii.') }),
       h(
         'div',
         { class: 'sheet-actions' },

@@ -82,12 +82,10 @@ test("a bag item's card puts it in the Skrzynia Konta: the sheet closes and the 
   await settled();
   const button = chestButton();
   assert.ok(button, 'Włóż do Skrzyni Konta');
-  // Over the row of "Wyrzuć" and "Załóż", with only the line on binding
-  // between: the amulet binds to the account once put on (#418, #453).
+  // Right over the row of "Wyrzuć" and "Załóż".
   const body = dialog.children[0].children;
   const at = (node) => body.findIndex((one) => one === node || one.contains(node));
-  assert.equal(at(button) + 2, at(buttonNamed('Wyrzuć')));
-  assert.equal(body[at(button) + 1].textContent, 'Po założeniu przypisze się do konta: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii.');
+  assert.equal(at(button) + 1, at(buttonNamed('Wyrzuć')));
   button.click();
   await settled();
   assert.deepEqual(
@@ -122,9 +120,40 @@ test('no button below the chest\'s level, on a worn item, on a report\'s copy, n
 
 });
 
+// An item not bound yet binds once put on, so „Załóż” asks first (the
+// author, 22.12.2026; binding.js); one bound already goes on at once.
+test('„Załóż” of an item not bound yet asks before it binds to the account', async () => {
+  const equips = () => sent.filter((one) => one.path === '/api/items/41/equip').length;
+  const title = () => dialog.find((node) => node.tagName === 'H2').map((node) => node.textContent)[0];
+  state.character = character();
+  itemSheet(AMULET, { equipped: false });
+  await settled();
+  const before = equips();
+  buttonNamed('Załóż').click();
+  await settled();
+  assert.equal(title(), 'Przypisać do konta?');
+  assert.equal(equips(), before);
+  // „Anuluj” leads back to the item's card, and nothing went on.
+  buttonNamed('Anuluj').click();
+  await settled();
+  assert.ok(buttonNamed('Wyrzuć'));
+  assert.equal(equips(), before);
+  buttonNamed('Załóż').click();
+  await settled();
+  buttonNamed('Załóż').click();
+  await settled();
+  assert.equal(equips(), before + 1);
+
+  state.character = character();
+  itemSheet({ ...AMULET, bound: true }, { equipped: false });
+  await settled();
+  buttonNamed('Załóż').click();
+  await settled();
+  assert.equal(equips(), before + 2);
+});
+
 // An item bound to the account (#418; since #453 not to the character) has
-// the button too, as its card says, but no "Wystaw na Targowisku" and no
-// line on binding before „Załóż”.
+// the button too, as its card says, but no "Wystaw na Targowisku".
 test('an item bound to the account has the button, and its card says where it may go', async () => {
   state.character = character();
   itemSheet({ ...AMULET, bound: true }, { equipped: false });
@@ -134,5 +163,4 @@ test('an item bound to the account has the button, and its card says where it ma
   assert.ok(buttonNamed('Wyrzuć'));
   const lines = dialog.find((node) => node.tagName === 'LI' || node.tagName === 'P').map((node) => node.textContent);
   assert.ok(lines.includes('Przypisany do konta: nie trafi do Wymiany, na Targowisko ani do Skrzyni Gildii, ale przez Skrzynię Konta przekażesz go innej swojej postaci.'), lines.join(' | '));
-  assert.ok(!lines.some((line) => line.startsWith('Po założeniu przypisze się')), lines.join(' | '));
 });
