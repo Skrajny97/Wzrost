@@ -3659,9 +3659,9 @@ Kod jest gotowy, ale za flagą: do gry trafi po akceptacji nowych makiet. Do teg
 | zwykła | 48–84% | 71–100% | 15–36% |
 | luźna | 31–56% | 43–96% | 6–17% |
 
-14. **Narrator.** Nowa kwestia `guild-gate` ma słowa autora i wskazuje kafelki tygodnia; gra tylko tam, gdzie Brama ma bossów, a dawna (`guild-expedition`) tylko tam, gdzie jest trasa. Na razie bez nagrania: nagranie idzie najpierw na stronę odsłuchu.
+14. **Narrator.** Nowa kwestia `guild-gate` ma słowa autora i wskazuje kafelki tygodnia; gra tylko tam, gdzie Brama ma bossów, a dawna (`guild-expedition`) tylko tam, gdzie jest trasa. Nagrania wybrał autor 22.12.2026: po polsku wersja 1, po angielsku wersja 2.
 15. **Ekran z kafelków.** Wszystko, co potrzebne do ataku, mieści się na jednym ekranie bez przewijania: od 360 × 800 do 430 × 932, przy 390 × 740 (przeglądarka z paskami, tydzień w jednym rzędzie) i na komputerze (1366 × 768, 1920 × 1080). Tydzień to sześć kwadratów z bossami w ich krainach i większy kafelek Nemezis; ramka i znaczek mówią, czy boss padł, stoi, jest zaległy albo jeszcze nie przyszedł, a prezent, że czeka skrzynia, którą otwiera stuknięcie kafelka. Pod nim (na komputerze obok) wybrany boss: obrazek, pasek HP, czas do północy, nagrody jako ikony z liczbami (słowa po stuknięciu), ataki, Cios i Podcięcie obok siebie. „Atakuj ×3”, Zbiórka, Ataki, Zasady i skrzynie z zeszłego tygodnia to małe kafelki, które otwierają okienka. Przy 320 px strona trochę się przewija.
-16. **Zostaje na później:** nagranie kwestii narratora, nowe źródło w `tools/loot-flow.mjs` w miejsce trasy, własne rysunki bossa tygodnia (sam pomysł: jeden lub kilku stałych Strażników Bramy).
+16. **Zostaje na później:** nowe źródło w `tools/loot-flow.mjs` w miejsce trasy, własne rysunki bossa tygodnia (sam pomysł: jeden lub kilku stałych Strażników Bramy).
 
 ## Jeleń i Smok: dwa nowe wierzchowce do Sklepu Systemu (#554, 3035–3039, 3058, 3059, Jeleń w grze od 0.8.43, 22.12.2026)
 
