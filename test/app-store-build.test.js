@@ -13,7 +13,9 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { PROFILE, certificateRequest, entitlements, run, signingKey } from '../tools/app-store-build.mjs';
-import { PRIVATE, standIn } from './helpers/apple.js';
+import words from '../tools/app-store-testers.json' with { type: 'json' };
+import { REFUNDS } from '../tools/app-store-testers.mjs';
+import { PRIVATE, TYPED, fresh, newBuild, standIn } from './helpers/apple.js';
 
 // A made-up key, and the beginning of what comes of it.
 const FIXED = { x: 'O_BYt1wyaH8WSSrLitaRU8UzAkG6QYMjFT7WrNx_8ck', y: 'r33WAYH9YejPUAYXJ-cUpRQOQG3r_-auqZSDdO2XyKE', n: '2liacLf8VMAAbtbqtr34IzDW' };
@@ -33,14 +35,14 @@ describe('The build for TestFlight', () => {
     writeFileSync(join(folder, 'Insight.entitlements'), ASKED);
   });
   beforeEach(() => {
-    Object.assign(stand.apple, { app: true, certificates: [], profiles: [], uploads: [], received: null, asked: [], sent: [], states: ['PROCESSING', 'COMPLETE'], errors: [], most: 3, may: ['aps-environment', 'com.apple.developer.applesignin'], breaks: 0, special: null });
+    Object.assign(stand.apple, fresh());
     build = 101;
   });
   after(() => {
     stand.close();
     rmSync(folder, { recursive: true, force: true });
     const all = printed.join('\n');
-    const inside = [...Object.values(PRIVATE), ...Object.values(stand.env).flatMap((value) => value.split('\n').filter((line) => line && !line.startsWith('-----')))];
+    const inside = [...Object.values(PRIVATE), ...Object.values(TYPED), ...Object.values(stand.env).flatMap((value) => value.split('\n').filter((line) => line && !line.startsWith('-----')))];
     for (const value of inside) assert.ok(!all.includes(value), 'something of Apple’s or of the secrets was printed');
   });
 
@@ -98,7 +100,27 @@ describe('The build for TestFlight', () => {
   test('„look” only looks', async () => {
     const { good, lines } = await job('look');
     assert.ok(good);
-    assert.deepEqual(lines.slice(3), ['aplikacja w App Store Connect: jest', 'identyfikator: jest', 'certyfikaty wydawnicze: 0, nasz: nie ma, powstanie przy wysyłaniu', 'nasz profil: nie ma, powstanie przy wysyłaniu', 'WYNIK: sprawdzone, nic nie zostało zmienione.']);
+    assert.deepEqual(lines.slice(3), [
+      'aplikacja w App Store Connect: jest',
+      'identyfikator: jest',
+      'certyfikaty wydawnicze: 0, nasz: nie ma, powstanie przy wysyłaniu',
+      'nasz profil: nie ma, powstanie przy wysyłaniu',
+      'adres zwrotów: nie ma',
+      'informacje o teście po angielsku: brak',
+      'informacje o teście po polsku: brak',
+      'grupa Ja: nie ma',
+      'grupa Testerzy: nie ma',
+      'notatka dla recenzenta: nie ma',
+      'dane, które wpisuje autor: są wszystkie',
+      'wersja w TestFlight: nie ma jeszcze żadnej',
+      'WYNIK: sprawdzone, nic nie zostało zmienione.',
+    ]);
+    // What stands there already, and the author's sign-in not typed yet.
+    stand.apple.builds = [newBuild('99')];
+    stand.apple.told = { subscriptionStatusUrl: 'https://insight.test/old', subscriptionStatusUrlVersion: 'V1' };
+    stand.apple.review = { ...TYPED, demoAccountName: '', demoAccountPassword: null, notes: PRIVATE.name };
+    const { text } = await job('look');
+    assert.match(text, /adres zwrotów: inny niż nasz\n[^]*notatka dla recenzenta: do poprawienia\ndane, które wpisuje autor: brakuje: login konta dla recenzenta, hasło konta dla recenzenta\nwersja 1\.0 \(99\): Apple jeszcze ją przygotowuje\nWYNIK: sprawdzone/);
     assert.deepEqual(stand.apple.sent, []);
     stand.apple.app = false;
     assert.match((await job('look')).text, /nie ma, czeka na krok 17/);
@@ -107,8 +129,8 @@ describe('The build for TestFlight', () => {
   test('the first sending makes the certificate and the profile, signs and sends the whole file; the next uses them', async () => {
     const { good, text, tools } = await job('send');
     assert.ok(good, text);
-    assert.match(text, /paczka: wersja 1\.0 \(101\), od iOS 17\.0\ncertyfikat: nowy, na rok\nprofil: nowy\npodpis: sprawdzony, paczka 0\.\d MB\nwysłana do Apple\nApple sprawdziło paczkę: gotowa do TestFlight\nWYNIK: gotowe\.$/);
-    assert.deepEqual(made(), ['certificates', 'profiles', 'buildUploads', 'buildUploadFiles', 'buildUploadFiles']);
+    assert.match(text, /paczka: wersja 1\.0 \(101\), od iOS 17\.0\ncertyfikat: nowy, na rok\nprofil: nowy\npodpis: sprawdzony, paczka 0\.\d MB\nwysłana do Apple\nApple sprawdziło paczkę: gotowa do TestFlight\nadres zwrotów: wpisany\n[^]*wersja 1\.0 \(101\): wysłana do sprawdzenia przez Apple\nwersja 1\.0 \(101\) w grupie Testerzy: dodana\nwersja 1\.0 \(101\): czeka na sprawdzenie przez Apple\nWYNIK: wersja czeka na Apple\. Testerów autor dodaje sam\.$/);
+    assert.deepEqual(made().slice(0, 5), ['certificates', 'profiles', 'buildUploads', 'buildUploadFiles', 'buildUploadFiles']);
     const [certificate, profile, upload, file, sent] = stand.apple.sent;
     assert.equal(certificate.attributes.certificateType, 'DISTRIBUTION');
     assert.deepEqual([profile.attributes, profile.relationships.certificates.data], [{ name: PROFILE, profileType: 'IOS_APP_STORE' }, [{ type: 'certificates', id: 'CERT1' }]]);
@@ -128,7 +150,137 @@ describe('The build for TestFlight', () => {
     build = 102;
     const next = await job('send');
     assert.ok(next.good, next.text);
-    assert.deepEqual(made(), ['buildUploads', 'buildUploadFiles', 'buildUploadFiles']);
+    // And of the test only what belongs to the new build.
+    assert.deepEqual(made().slice(0, 3), ['buildUploads', 'buildUploadFiles', 'buildUploadFiles']);
+    assert.deepEqual(made().slice(3), ['betaBuildLocalizations', 'betaBuildLocalizations', 'buildBetaDetails', 'betaAppReviewSubmissions', [{ type: 'builds', id: 'BUILD102' }]]);
+    assert.deepEqual(stand.apple.builds.map((one) => one.groups), [['GROUP2'], ['GROUP2']]);
+    // The very build it sent, not one found in Apple's list.
+    assert.ok(!stand.apple.asked.includes('GET /v1/builds'));
+  });
+
+  test('„testers” prepares the test before there is a build, and a second run changes nothing', async () => {
+    stand.apple.review = { notes: null, demoAccountRequired: false };
+    // A language Apple added by itself, and one the author wrote in.
+    stand.apple.information = { A: { locale: 'en-GB' }, B: { locale: 'de-DE', description: PRIVATE.name } };
+    const first = await job('testers');
+    assert.equal(first.good, false);
+    assert.match(first.text, /adres zwrotów: wpisany\n[^]*grupa Ja: założona\ngrupa Testerzy: założona\nnotatka dla recenzenta: wpisana\ndane, które wpisuje autor: brakuje: imię, nazwisko, telefon, e-mail, login konta dla recenzenta, hasło konta dla recenzenta\nwersja w TestFlight: nie ma jeszcze żadnej\nWYNIK: przygotowane, czeka na dane autora i na wersję aplikacji\.$/);
+    assert.deepEqual(stand.apple.told, { subscriptionStatusUrl: REFUNDS, subscriptionStatusUrlVersion: 'V2', subscriptionStatusUrlForSandbox: REFUNDS, subscriptionStatusUrlVersionForSandbox: 'V2' });
+    // Nobody can come in by a link: the outside group has none.
+    assert.deepEqual(stand.apple.groups, { GROUP1: { name: 'Ja', isInternalGroup: true, hasAccessToAllBuilds: true }, GROUP2: { name: 'Testerzy', isInternalGroup: false } });
+    assert.deepEqual(stand.apple.information['INFO-pl'], { locale: 'pl', feedbackEmail: words.feedback, ...words.information.pl });
+    assert.equal(stand.apple.information.A.description, words.information['en-US'].description);
+    assert.equal(stand.apple.information.B.description, PRIVATE.name);
+    assert.equal(stand.apple.review.notes, words.note.join('\n\n'));
+
+    // Apple keeps other line ends, and the author another address for words.
+    stand.apple.review = { ...TYPED, demoAccountRequired: false, notes: `${words.note.join('\r\n\r\n')}\r\n` };
+    stand.apple.information['INFO-pl'].feedbackEmail = TYPED.contactEmail;
+    stand.apple.sent = [];
+    const second = await job('testers');
+    assert.ok(second.good);
+    assert.match(second.text, /adres zwrotów: jest\ninformacje o teście po angielsku: gotowe\n[^]*WYNIK: przygotowane, czeka na wersję aplikacji\.$/);
+    // Only that the sign-in is needed, now that it is there; then nothing.
+    assert.deepEqual(stand.apple.sent.map((one) => one.attributes), [{ demoAccountRequired: true }]);
+    await job('testers');
+    assert.equal(stand.apple.sent.length, 1);
+    assert.equal(stand.apple.information['INFO-pl'].feedbackEmail, TYPED.contactEmail);
+    stand.apple.app = false;
+    assert.match((await job('testers')).text, /nie ma, czeka na krok 17\nWYNIK: nie ma czego przygotować/);
+  });
+
+  test('no build goes to Apple’s look while a field of the author’s is empty; filled in, the same build goes, once', async () => {
+    const names = { contactFirstName: 'imię', contactLastName: 'nazwisko', contactPhone: 'telefon', contactEmail: 'e-mail', demoAccountName: 'login konta dla recenzenta', demoAccountPassword: 'hasło konta dla recenzenta' };
+    stand.apple.builds = [newBuild('7')];
+    for (const [field, name] of Object.entries(names)) {
+      for (const nothing of [null, ' ']) {
+        stand.apple.review = { ...TYPED, demoAccountRequired: true, notes: null, [field]: nothing };
+        const { good, text } = await job('testers');
+        assert.equal(good, false);
+        assert.ok(text.includes(`wersja 1.0 (7): nie wysyłam jej do sprawdzenia. Brakuje: ${name}. Miejsce: `), text);
+        assert.match(text, /WYNIK: wersja czeka na dane autora\./);
+      }
+    }
+    assert.ok(!made().includes('betaAppReviewSubmissions') && stand.apple.builds[0].groups.length === 0);
+    stand.apple.review = { ...TYPED, demoAccountRequired: false, notes: null };
+    const sent = await job('testers');
+    assert.ok(sent.good, sent.text);
+    assert.deepEqual([stand.apple.builds[0].groups, stand.apple.builds[0].notifies, stand.apple.review.demoAccountRequired], [['GROUP2'], true, true]);
+    assert.deepEqual(stand.apple.builds[0].words['WORDS-BUILD7-pl'], { locale: 'pl', ...words.whatToTest.pl });
+    stand.apple.sent = [];
+    const again = await job('testers');
+    assert.ok(again.good);
+    assert.match(again.text, /w grupie Testerzy: jest\nwersja 1\.0 \(7\): czeka na sprawdzenie przez Apple/);
+    assert.deepEqual(stand.apple.sent, []);
+    stand.apple.builds[0].external = ['BETA_APPROVED'];
+    assert.match((await job('testers')).text, /przyjęta przez Apple\nWYNIK: wersja jest po sprawdzeniu\. Autor może dodawać testerów\.$/);
+    assert.deepEqual(stand.apple.sent, []);
+  });
+
+  test('a build Apple sent back, still prepares or asks about is not sent, and an unknown state is not printed', async () => {
+    for (const [state, words] of [
+      ['BETA_REJECTED', /odrzucona przez Apple\. Powód jest w App Store Connect/],
+      ['PROCESSING', /Apple jeszcze ją przygotowuje/],
+      ['MISSING_EXPORT_COMPLIANCE', /Apple pyta o szyfrowanie/],
+      [PRIVATE.name, /Apple podaje stan, którego nie znam/],
+      ['constructor', /Apple podaje stan, którego nie znam/],
+    ]) {
+      stand.apple.builds = [{ ...newBuild('8'), external: [state] }];
+      const { good, text } = await job('testers');
+      assert.equal(good, false, state);
+      assert.match(text, words);
+      assert.match(text, /WYNIK: wersja nie poszła do sprawdzenia, zob\. wyżej\.$/);
+    }
+    assert.ok(!made().includes('betaAppReviewSubmissions') && !made().some(Array.isArray));
+    // Its number and version are Apple's words too.
+    stand.apple.builds = [{ ...newBuild(PRIVATE.id, PRIVATE.name), external: ['PROCESSING'] }];
+    assert.match((await job('look')).text, /wersja \? \(\?\): /);
+  });
+
+  test('what Apple refuses in the middle is told, and the next run ends it', async () => {
+    // Without Polish the test goes on.
+    stand.apple.special = (asked, refuse) => asked === 'POST /v1/betaAppLocalizations' && stand.apple.information['INFO-en-US'] && (refuse(409, 'ENTITY_ERROR.ATTRIBUTE.INVALID'), true);
+    const english = await job('send');
+    assert.ok(english.good, english.text);
+    assert.match(english.text, /informacje o teście po polsku: Apple odmówiło: 409 ENTITY_ERROR\.ATTRIBUTE\.INVALID\. Wystarczy po angielsku\./);
+    // A refusal after the build has gone does not say that it has not.
+    Object.assign(stand.apple, fresh(), { special: (asked, refuse) => asked === 'POST /v1/betaGroups' && (refuse(403, 'FORBIDDEN_ERROR'), true) });
+    build = 102;
+    const half = await job('send');
+    assert.equal(half.good, false);
+    assert.match(half.text, /403 FORBIDDEN_ERROR\.[^]*WYNIK: wersja jest w TestFlight, ale reszta nie jest skończona\. Dokończy ją zadanie testers/);
+    assert.match((await job('testers')).text, /WYNIK: nie skończone\. Można uruchomić jeszcze raz: to, co już jest, zostanie\.$/);
+    stand.apple.special = null;
+    const rest = await job('testers');
+    assert.ok(rest.good, rest.text);
+    assert.match(rest.text, /wersja 1\.0 \(102\): wysłana do sprawdzenia/);
+    // Without English it does not go on; an address Apple takes and does not
+    // keep is told; and a group of the other kind stops the build.
+    Object.assign(stand.apple, fresh(), { builds: [newBuild('9')], special: (asked, refuse) => asked === 'POST /v1/betaAppLocalizations' && (refuse(409, 'ENTITY_ERROR'), true) });
+    assert.match((await job('testers')).text, /Apple odmówiło: 409 ENTITY_ERROR\.\nWYNIK: nie skończone/);
+    assert.ok(!made().includes('betaAppReviewSubmissions'));
+    Object.assign(stand.apple, fresh(), { told: new Proxy({}, { set: () => true }) });
+    const forgotten = await job('testers');
+    assert.equal(forgotten.good, false);
+    assert.match(forgotten.text, /adres zwrotów: Apple go nie zapamiętało\n/);
+    // Refused, it does not hold the build back.
+    Object.assign(stand.apple, fresh(), { builds: [newBuild('9')], special: (asked, refuse) => asked.startsWith('PATCH /v1/apps/') && (refuse(409, 'ENTITY_ERROR'), true) });
+    const without = await job('testers');
+    assert.equal(without.good, false);
+    assert.match(without.text, /adres zwrotów: Apple odmówiło: 409 ENTITY_ERROR\.\n[^]*wysłana do sprawdzenia przez Apple/);
+    Object.assign(stand.apple, fresh(), { groups: { OWN: { name: 'Testerzy', isInternalGroup: true } }, builds: [newBuild('9')] });
+    const other = await job('testers');
+    assert.match(other.text, /grupa Testerzy: jest, ale tylko dla osób z konta\. Zmień jej nazwę[^]*WYNIK: grupa do poprawienia/);
+    assert.ok(!made().includes('betaAppReviewSubmissions'));
+  });
+
+  test('the words at Apple fit its fields, and the address of refunds is the server’s own', async () => {
+    const { APP_STORE } = await import('../src/server/app-store.js');
+    assert.ok(REFUNDS.endsWith(`/api/payments/notify/${APP_STORE}`));
+    assert.match(readFileSync(new URL('../src/server/index.js', import.meta.url), 'utf8'), /\['POST', '\/api\/payments\/notify\/:provider', paymentNotice\]/);
+    assert.ok(readFileSync(new URL('../src/client/regulamin.html', import.meta.url), 'utf8').includes(words.feedback), 'an address the game does not give itself');
+    for (const text of [words.note.join('\n\n'), ...Object.values(words.information).map((one) => one.description), ...Object.values(words.whatToTest).map((one) => one.whatsNew)]) assert.ok(text.length > 0 && text.length <= 4000 && !/[—<>]{2}|—/.test(text));
+    assert.deepEqual(Object.keys(words.information), Object.keys(words.whatToTest));
   });
 
   test('nothing of the key is left on the Mac, whichever step fails, and the failure names no one', async () => {
@@ -255,7 +407,7 @@ describe('The script on its own', () => {
   test('a rehearsal goes the whole way and says so', async () => {
     const { code, out, err } = await rehearse();
     assert.deepEqual([code, err], [0, ''], out);
-    assert.match(out, /paczka: wersja 1\.0 \(31\), od iOS 17\.0\ncertyfikat: nowy[^]*wysłana do Apple[^]*to, co doszło: podpis dobry, uprawnienia całe[^]*certyfikaty wydawnicze: 1, nasz: jest\nnasz profil: jest[^]*PRÓBA: udana, cała droga działa\.\n$/);
+    assert.match(out, /paczka: wersja 1\.0 \(31\), od iOS 17\.0\ncertyfikat: nowy[^]*wysłana do Apple[^]*to, co doszło: podpis dobry, uprawnienia całe[^]*drugi raz to samo: nic nie trzeba było zmieniać[^]*certyfikaty wydawnicze: 1, nasz: jest\nnasz profil: jest[^]*PRÓBA: udana, cała droga działa\.\n$/);
   });
 
   test('a tool that fails is quoted in a rehearsal, which has no secrets and takes none', async () => {

@@ -3822,6 +3822,16 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 2. **Zaproszenie na konto Apple właściciela telefonu.** „sposób logowania to będzie opcja numer 1”. Na telefonie nie zmienia się żadne konto, a do gry autor loguje się swoim kontem Insight. Pierwszą wersję dla takiego testera zatwierdza najpierw Apple.
 3. **Adres i nazwisko właściciela** autor wpisuje sam w App Store Connect. Nie trafiają do repozytorium ani do logów.
 
+## Aplikacja na iPhone’a: test w TestFlight kluczem (22.12.2026)
+
+`tools/app-store-build.mjs` ma zadanie `testers`, a `send` kończy się tym samym. Autor nie klika przez to grup, opisów ani wysyłania.
+
+1. **Co robi klucz:** adres, pod którym Apple mówi grze o zwrotach (prawdziwych i próbnych), opis testu i „What to Test” po angielsku i po polsku, angielską notatkę dla recenzenta, grupy „Ja” i „Testerzy”, dodanie najnowszej wersji do „Testerzy” i wysłanie jej do sprawdzenia przez Apple. Grupa nie ma otwartego linku, więc wchodzi tylko ten, kogo doda autor.
+2. **Co zostaje autorowi, wpisywane tylko u Apple:** kontakt dla Apple, login i hasło konta dla recenzenta, testerzy. Dopóki któreś z tych pól jest puste, wersja nie idzie do sprawdzenia, a log mówi naszymi słowami, czego brakuje.
+3. **Można uruchamiać wiele razy.** Każdy krok najpierw patrzy, co jest u Apple, i zapisuje tylko różnice. Wersji odrzuconej nie wysyła drugi raz.
+4. **Teksty są w `tools/app-store-testers.json`** i to one się liczą: słowa zmienione ręcznie u Apple wrócą do nich przy następnym uruchomieniu. Adresu na uwagi, jeśli autor wpisze swój, narzędzie nie rusza.
+5. **Klucz do zakupów** sprawdza zadanie `refunds` w `tools/app-store.mjs`: prosi Apple o próbną wiadomość do gry i mówi, czy serwer ją odebrał. Pełny wynik da dopiero po włączeniu `PAYMENTS_APP`.
+
 ## Aplikacja na iPhone’a: logowanie, powiadomienia i zakupy (etap 3, 22.12.2026, wyłączone)
 
 Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple. W grze nic się nie zmienia, dopóki trzy przełączniki w `wrangler.jsonc` są puste: `APPLE_SIGN_IN` (`on`), `APNS` (`on`), `PAYMENTS_APP` (`app-store`, a `PAYMENTS_APP_FOR` `authors` zostawia zakup tylko na kontach autora). Kluczy nie ma w repozytorium, są tylko nazwy sekretów: `APPLE_TEAM_ID`, `APPLE_SERVICE_KEY_ID`, `APPLE_SERVICE_KEY_P8`, `ASC_ISSUER_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_KEY_P8`. Bez kluczy powiadomienia i zakupy zostają wyłączone.

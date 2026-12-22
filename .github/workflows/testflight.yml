@@ -1,12 +1,15 @@
 # The iPhone app signed and sent to TestFlight (tools/app-store-build.mjs), on
 # a Mac GitHub lends for free to a public repository. Nobody gets the build by
-# it: the author adds testers by hand, himself first. A push of these files to
-# the working branch does what TASK below says:
+# it: the author adds testers by hand. A push of these files to the working
+# branch does what TASK below says:
 # - rehearse: the whole way with made-up keys and a stand-in for Apple; no
 #   secret is in the job, and nothing leaves the Mac;
 # - look: what stands at Apple, changing nothing;
+# - testers: the test's words, its two groups, the address where Apple tells
+#   the game of refunds, and the newest build given to Apple's look; what
+#   stands there already stays, so it can be run at any time;
 # - send: a certificate and a profile where there is none that fits, the
-#   signature, and the build to TestFlight.
+#   signature, the build to TestFlight, and then the same as testers.
 # The app is built before the keys are there, from main, the game the players
 # have (a rehearsal from the pushed commit). The repository and its logs are
 # public: the step with the keys prints only the script's own words, and the
@@ -16,13 +19,13 @@ name: TestFlight
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/app-store-build.mjs, test/helpers/apple.js, .github/workflows/testflight.yml]
+    paths: [tools/app-store-build.mjs, tools/app-store-testers.mjs, tools/app-store-testers.json, test/helpers/apple.js, .github/workflows/testflight.yml]
   workflow_dispatch:
     inputs:
       task:
-        description: rehearse to próba bez kluczy, look tylko patrzy, send wysyła
+        description: rehearse to próba bez kluczy, look tylko patrzy, testers przygotowuje test, send wysyła
         type: choice
-        options: [rehearse, look, send]
+        options: [rehearse, look, testers, send]
         default: rehearse
 
 permissions:
@@ -51,7 +54,7 @@ jobs:
         with:
           node-version: 22
       - uses: actions/checkout@v6
-        if: env.TASK != 'look'
+        if: env.TASK == 'rehearse' || env.TASK == 'send'
         with:
           ref: ${{ env.TASK == 'send' && 'main' || github.sha }}
           path: source
@@ -61,7 +64,7 @@ jobs:
       # grows with every run, also with one run again, as Apple takes none
       # twice; the server reads it from the app (src/server/platform.js).
       - name: Budowanie bez podpisu
-        if: env.TASK != 'look'
+        if: env.TASK == 'rehearse' || env.TASK == 'send'
         working-directory: source
         run: |
           xcodebuild -version
@@ -76,7 +79,7 @@ jobs:
 
       # Only this step has the keys.
       - name: Apple
-        if: env.TASK == 'look' || env.TASK == 'send'
+        if: env.TASK != 'rehearse'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
