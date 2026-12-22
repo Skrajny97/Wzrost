@@ -28106,6 +28106,47 @@ a.social-button {
   font-size: 14px;
 }
 
+/* An offer without bidding says so at a glance, under its price. */
+.market-offer .market-fixed {
+  color: var(--system);
+}
+
+/* "Wystaw": an auction or "Kup teraz" alone, and what the prices come to. */
+.market-ways {
+  margin: 10px 0 6px;
+}
+
+.market-way-note,
+.market-share,
+.market-cheaper {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.trade-field[hidden],
+.avoid-rare[hidden] {
+  display: none;
+}
+
+/* "Kup sztuki" and "Kup całość", as wide as each other. */
+.settlement-actions.market-actions--split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* "Kup sztuki": how many, between "−" and "+". */
+.market-pieces-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.market-pieces-row .trade-number {
+  width: 132px;
+  text-align: center;
+}
+
 /* An auction it bids on and leads no longer ("Licytuję"). */
 .market-outbid {
   align-self: center;

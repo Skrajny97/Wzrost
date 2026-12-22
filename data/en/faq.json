@@ -98,7 +98,7 @@
     },
     "market": {
       "question": "How do I sell things to other players?",
-      "answer": "On the Marketplace in the Settlement, from character level 20. You can put up items, herbs, potions, materials and cards. An offer waits up to 24 hours, and you can have 5 offers at a time. When something sells, the Marketplace takes 1% of the price. What nobody buys comes back to you."
+      "answer": "On the Marketplace in the Settlement, from character level 20. You can put up items, herbs, potions, materials and cards. You choose an auction, with a “Buy now” price beside if you like, or “Buy now” only, with no bidding.\nMore pieces at once, 500 herbs for example, you can also sell by the piece. Choose “Buy now” only and tick “Sell by the piece too”, and everyone buys as many as they need.\nAn offer waits up to 24 hours, and you can have 5 offers at a time. When something sells, the Marketplace takes 1% of the price. What nobody buys comes back to you."
     },
     "chest-at-hand": {
       "question": "Do I have to take materials out of the Account Chest to use them?",
