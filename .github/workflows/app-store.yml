@@ -14,7 +14,7 @@ name: App Store Connect
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/app-store.mjs, tools/app-store-card.mjs, tools/app-store-prices.mjs, tools/app-store-card.json, tools/app-store-card.jpg, .github/workflows/app-store.yml]
+    paths: [tools/app-store.mjs, tools/app-store-card.mjs, tools/app-store-prices.mjs, tools/app-store-level.mjs, tools/app-store-card.json, tools/app-store-card.jpg, .github/workflows/app-store.yml]
   workflow_dispatch:
     inputs:
       task:

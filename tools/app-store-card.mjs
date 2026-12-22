@@ -16,14 +16,13 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 
 import payments from '../data/payments.json' with { type: 'json' };
 import card from './app-store-card.json' with { type: 'json' };
+import { levelled } from './app-store-level.mjs';
 import { compare, price } from './app-store-prices.mjs';
-import { Refused, Stopped, all, asker, at, fields, holds, link, maybe, number, patch, readSecrets, sayIfCut, saying, sendPart, settled, theApp, token } from './app-store.mjs';
+import { Refused, Stopped, all, at, fields, holds, infoOf, link, maybe, number, onItsOwn, opened, patch, saying, sendPart, settled } from './app-store.mjs';
 
-const APPLE = 'https://api.appstoreconnect.apple.com';
 // The page of the purchase in the game, for Apple's reviewer alone.
 const PICTURE = new URL('./app-store-card.jpg', import.meta.url);
 const LANGUAGES = { 'en-US': 'po angielsku', pl: 'po polsku' };
@@ -52,6 +51,7 @@ const known = (words, value, other) => (Object.hasOwn(words, String(value)) ? wo
 async function countries(ask, app, { say, wait, change }) {
   const { rows } = await all(ask, `/v1/territories?${fields('territories', ['currency'], { limit: '200' })}`);
   const every = rows.map((row) => row.id);
+  if (every.some((one) => !/^[A-Z]{3}$/.test(one))) throw new Stopped('lista krajów Apple wygląda inaczej niż zwykle.');
   if ([card.base, ...card.without].some((one) => !every.includes(one))) throw new Stopped('Apple nie ma na liście kraju z tools/app-store-card.json.');
   const wanted = every.filter((one) => !card.without.includes(one));
   const told = `${wanted.length} z ${every.length}, bez: ${card.without.join(', ')}`;
@@ -95,12 +95,7 @@ const OLD = { FREQUENT_OR_INTENSE: 'FREQUENT', INFREQUENT_OR_MILD: 'INFREQUENT' 
 const ANSWERS = ['NONE', 'INFREQUENT', 'FREQUENT', ...Object.keys(OLD), 'true', 'false'];
 
 async function age(ask, app, { say, wait, change }) {
-  const infos = await ask('GET', at('apps', app, `/appInfos?${fields('appInfos', ['state'], { limit: '200' })}`));
-  const info = infos.find((row) => ['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'REJECTED', 'DEVELOPER_REJECTED'].includes(row.attributes?.state)) ?? infos[0];
-  if (!info) {
-    say('odpowiedzi o wiek: Apple nie ma jeszcze karty gry');
-    return false;
-  }
+  const info = await infoOf(ask, app);
   // What Apple makes of the answers, once it has them all.
   const rated = async () => {
     const { rows } = await all(ask, at('appInfos', info.id, `/territoryAgeRatings?${fields('territoryAgeRatings', ['appStoreAgeRating', 'territory'], { include: 'territory', limit: '200' })}`));
@@ -199,10 +194,12 @@ async function picture(ask, id, file, { tell, wait, change }) {
   return !failed;
 }
 
-async function packs(ask, app, where, { say, wait, change, file }) {
+async function packs(ask, app, where, { say, part, wait, change, file }) {
   const have = new Map((await all(ask, at('apps', app, `/inAppPurchasesV2?${fields('inAppPurchases', ['name', 'productId', 'inAppPurchaseType', 'reviewNote'], { limit: '200' })}`))).rows.map((row) => [row.attributes?.productId, row]));
   // The packs' own numbers at Apple, by ours.
   where.ids = new Map([...have].map(([sku, row]) => [sku, row.id]));
+  // One that cannot be worked out leaves the prices as they are.
+  if (card.prices.level) where.plans = await part(() => levelled(ask, where, { say }));
   // One pack, as far as it goes; true when it is whole.
   const one = async (pack, tell) => {
     const options = { tell, wait, change, app };
@@ -256,53 +253,13 @@ async function packs(ask, app, where, { say, wait, change, file }) {
 
 /* ---------------------------------------------------------------- the work */
 
-export async function run(task, env, { say, apple = APPLE, clock = Date.now, wait = (ms) => new Promise((done) => setTimeout(done, ms)), file = null }) {
-  if (!['look', 'write'].includes(task)) {
-    say('Nieznane zadanie: ma być look albo write.');
-    return false;
-  }
-  const secrets = readSecrets(env, (words) => words.startsWith('ASC_') && say(words));
-  if (!secrets.keyId || !secrets.issuer || !secrets.key) {
-    say('WYNIK: najpierw popraw sekrety. Apple o nic nie pytano.');
-    return false;
-  }
-  const ask = (method, path, body, options) => asker(apple, token(secrets, clock()))(method, path, body, options);
-  const change = task === 'write';
-  const options = { say, wait, change, file: file ?? readFileSync(PICTURE) };
-  // One part that Apple refuses does not hold the others back.
-  const part = async (work) => {
-    try {
-      return await work();
-    } catch (error) {
-      if (!(error instanceof Refused || error instanceof Stopped)) throw error;
-      say(error instanceof Refused ? saying(error) : `Przerwane: ${error.message}`);
-      return null;
-    }
-  };
-  const app = await part(() => theApp(ask));
-  if (!app) {
-    say('WYNIK: nie ma czego przygotować bez aplikacji w App Store Connect.');
-    return false;
-  }
-  const where = await part(() => countries(ask, app, options));
-  const old = await part(() => age(ask, app, options));
-  const sold = where && (await part(() => packs(ask, app, where, options)));
-  const good = Boolean(where?.good && old && sold);
-  if (!change) say(`WYNIK: sprawdzone, nic nie zostało zmienione.${good ? ' Wszystko gotowe.' : ''}`);
-  else say(`WYNIK: ${good ? 'pakiety, kraje i wiek gotowe.' : 'nie wszystko gotowe, zob. wyżej. Można uruchomić jeszcze raz: to, co już jest, zostanie.'} Do App Store nic nie poszło.`);
-  return !change || good;
-}
+export const run = (task, env, { file = null, ...options }) =>
+  opened(task, env, options, async ({ ask, app, part, say, wait, change }) => {
+    const all = { say, part, wait, change, file: file ?? readFileSync(PICTURE) };
+    const where = await part(() => countries(ask, app, all));
+    const old = await part(() => age(ask, app, all));
+    const sold = where && (await part(() => packs(ask, app, where, all)));
+    return { good: Boolean(where?.good && old && sold), what: 'pakiety, kraje i wiek' };
+  });
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const say = (words) => console.log(words);
-  let good = false;
-  sayIfCut(say);
-  try {
-    good = await run(process.argv[2] || 'look', process.env, { say });
-  } catch (error) {
-    // Not its message, which could hold what must not be printed.
-    console.log(`Błąd w naszym narzędziu (${error instanceof TypeError ? 'TypeError' : 'inny'}). Nic więcej nie wypisujemy, bo log jest publiczny.`);
-  }
-  process.exitCode = good ? 0 : 1;
-  sayIfCut.done = true;
-}
+await onItsOwn(import.meta.url, run);

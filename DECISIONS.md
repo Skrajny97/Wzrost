@@ -3869,7 +3869,10 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 `tools/app-store-card.mjs` (zadania `card-look` i `card` w `app-store.yml`) wpisuje u Apple to, co jest w `tools/app-store-card.json`. Zapisuje tylko różnice, a do App Store niczego nie wysyła: pakiety wyśle autor razem z grą.
 
 1. **Pakiety:** `ps_250`, `ps_500`, `ps_1000` i `ps_2500` z numerami i cenami z `data/payments.json`, nazwą i opisem po polsku i po angielsku, notatką i zrzutem zakupu dla recenzenta. Ceną podstawową jest cena w Polsce, a na inne kraje przelicza ją Apple.
-2. **Cena spoza listy Apple** nie jest ustawiana. Narzędzie podaje dwie najbliższe i ile to jest w innych krajach, a wybraną wpisuje się w `prices`. Ceny, która już stoi u Apple i jest inna, narzędzie nie zmienia. Ceny można też ustawić osobno w wybranych krajach (`tools/app-store-prices.mjs`). `propose` to propozycje, które `card-look` tylko liczy, bo o cenach decyduje autor.
+2. **Ceny** (autor, 22.12.2026: „1 A, 2 A”). `ps_250` kosztuje w Polsce 6,00 zł, bo 6,09 zł nie ma na liście Apple, a pozostałe 11,99, 24,99 i 60,99 zł. Za granicą punkt ma kosztować mniej więcej tyle samo w każdym pakiecie, jak w Polsce (np. 250 punktów za 1,49 EUR). Samo przeliczenie Apple tego nie daje: 250 punktów kosztowało 0,99 EUR, a 500 już 2,99.
+   - Narzędzie (`tools/app-store-level.mjs`) szuka cen, przy których Apple myli się w najmniejszej liczbie krajów, a w tych krajach ustawia ręcznie jak najmniej cen. W większym pakiecie punkt może być za granicą najwyżej o 10% tańszy i nigdy droższy (1% zostaje na zaokrąglenie groszy).
+   - Ceny ustawionej ręcznie Apple nie zmienia razem z kursem ani podatkiem, dlatego ma ich być mało.
+   - Cenę, która już stoi u Apple, narzędzie zmienia tylko dla pakietów wymienionych w `prices` i tylko zanim pakiet trafi do sprzedaży albo do sprawdzenia. Potem mówi o różnicy i niczego nie rusza.
 3. **Kraje** (D5 A): wszystkie bez Chin kontynentalnych, Wietnamu i Korei. Japonii też nie ma, bo instrukcja Sklepu Play (krok 9) każe ją usunąć i tam. Kraje, które Apple dopiero doda, czekają na decyzję.
 4. **Wiek** (D2 B): 18+, bo udawany hazard jest „często”. Odpowiedzi są z tabeli w instrukcji App Store. Brakujący szczegół: na nowsze pytanie o dojrzałe lub sugestywne tematy odpowiadamy „rzadko”, bo w zdarzeniach są wybory moralne. Nie zmienia to wieku.
 

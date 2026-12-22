@@ -242,6 +242,67 @@ export async function theApp(ask) {
   return (await ask('GET', `/v1/apps?${query}`)).find((row) => row.attributes?.bundleId === IDENTIFIER)?.id ?? null;
 }
 
+// The part of the card that waits for the next version, not the one the
+// store shows.
+export async function infoOf(ask, app) {
+  const infos = await ask('GET', at('apps', app, `/appInfos?${fields('appInfos', ['state'], { limit: '200' })}`));
+  const info = infos.find((row) => ['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'REJECTED', 'DEVELOPER_REJECTED'].includes(row.attributes?.state)) ?? infos[0];
+  if (!info) throw new Stopped('Apple nie ma jeszcze karty gry.');
+  return info;
+}
+
+// The way in of the scripts that look at the card (`look`) or write in it
+// (`write`): the key, the app, and the work itself, given `part`, by which
+// something Apple refuses in one part does not hold the others back. The
+// work answers { good, what }.
+export async function opened(task, env, { say, apple = APPLE, clock = Date.now, wait = (ms) => new Promise((done) => setTimeout(done, ms)) }, work) {
+  if (!['look', 'write'].includes(task)) {
+    say('Nieznane zadanie: ma być look albo write.');
+    return false;
+  }
+  const secrets = readSecrets(env, (words) => words.startsWith('ASC_') && say(words));
+  if (!secrets.keyId || !secrets.issuer || !secrets.key) {
+    say('WYNIK: najpierw popraw sekrety. Apple o nic nie pytano.');
+    return false;
+  }
+  const ask = (method, path, body, options) => asker(apple, token(secrets, clock()))(method, path, body, options);
+  const part = async (one) => {
+    try {
+      return await one();
+    } catch (error) {
+      if (!(error instanceof Refused || error instanceof Stopped)) throw error;
+      say(error instanceof Refused ? saying(error) : `Przerwane: ${error.message}`);
+      return null;
+    }
+  };
+  const app = await part(() => theApp(ask));
+  if (!app) {
+    say('WYNIK: nie ma czego przygotować bez aplikacji w App Store Connect.');
+    return false;
+  }
+  const change = task === 'write';
+  const { good, what } = await work({ ask, app, part, say, wait, change });
+  if (!change) say(`WYNIK: sprawdzone, nic nie zostało zmienione.${good ? ' Wszystko gotowe.' : ''}`);
+  else say(`WYNIK: ${good ? `${what}: gotowe.` : 'nie wszystko gotowe, zob. wyżej. Można uruchomić jeszcze raz: to, co już jest, zostanie.'} Do App Store nic nie poszło.`);
+  return !change || good;
+}
+
+// Such a script started by itself, not brought in by another.
+export async function onItsOwn(url, run) {
+  if (url !== pathToFileURL(process.argv[1] ?? '').href) return;
+  const say = (words) => console.log(words);
+  let good = false;
+  sayIfCut(say);
+  try {
+    good = await run(process.argv[2] || 'look', process.env, { say });
+  } catch (error) {
+    // Not its message, which could hold what must not be printed.
+    console.log(`Błąd w naszym narzędziu (${error instanceof TypeError ? 'TypeError' : 'inny'}). Nic więcej nie wypisujemy, bo log jest publiczny.`);
+  }
+  process.exitCode = good ? 0 : 1;
+  sayIfCut.done = true;
+}
+
 // One part of the file, to the address Apple gave for it. That address is a
 // pass of its own, so our token does not go there, and it is never printed.
 export async function sendPart({ method, url, offset, length, requestHeaders }, packed, wait) {
