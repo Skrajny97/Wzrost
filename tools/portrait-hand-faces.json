@@ -1,5 +1,5 @@
 {
- "$comment": "Faces painted by hand over every skin tone (tools/evolution-tones.py, #547): rows from \"at\" [x, y]; '.' the tone's own pixel, 'o' the drawing's, '0'-'5' the tone's ramp from the darkest shading to the shine, 'K' the eyes' dark, 'W' their white, 'R'/'r' the lips, other letters the portrait's \"colours\".",
+ "$comment": "Faces painted by hand over every skin tone (tools/portrait-tones.py, #547): rows from \"at\" [x, y]; '.' the tone's own pixel, 'o' the drawing's, '0'-'5' the tone's ramp from the darkest shading to the shine, 'K' the eyes' dark, 'W' their white, 'R'/'r' the lips, other letters the portrait's \"colours\".",
  "perun-son-male": {
   "at": [
    45,
@@ -98,53 +98,6 @@
    "2....33."
   ]
  },
- "necromancer-female": {
-  "at": [
-   40,
-   23
-  ],
-  "colours": {
-   "P": "#5a2e5e",
-   "M": "#4a1e3a",
-   "N": "#7a3a5e"
-  },
-  "rows": [
-   "...233...",
-   "...34442.",
-   "..2344432",
-   "...34442.",
-   "..PP34PP.",
-   "..WK33KW.",
-   ".23344332",
-   "234443442",
-   "244443343",
-   "234442242",
-   "23344443.",
-   ".343MM33.",
-   "..34NN3..",
-   "...3442..",
-   ".21111...",
-   ".23222..."
-  ]
- },
- "star-lord-male": {
-  "at": [
-   46,
-   24
-  ],
-  "colours": {
-   "B": "#1c1a2e"
-  },
-  "rows": [
-   ".BBB..BB.",
-   ".3333.33.",
-   ".WK3..WK.",
-   ".........",
-   ".........",
-   ".........",
-   "....RRR.."
-  ]
- },
  "star-lord-female": {
   "at": [
    46,
@@ -169,6 +122,20 @@
   ],
   "rows": [
    "RRR.3"
+  ]
+ },
+ "shadow-female": {
+  "at": [
+   45,
+   21
+  ],
+  "colours": {
+   "W": "#e4dcd4",
+   "w": "#b9aca6"
+  },
+  "rows": [
+   ".W......W",
+   "wW......."
   ]
  }
 }

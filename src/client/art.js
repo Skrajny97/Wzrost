@@ -210,7 +210,7 @@ export const SPRITES = {
   // is the place in the film the author approved (541). `toned`: the
   // classes' portraits with a file for every skin tone (the class cards fetch
   // them ahead); `tonedEvolutions`: the evolutions' with theirs, recoloured
-  // through masks made by hand (tools/evolution-tones.py).
+  // through masks made by hand (tools/portrait-tones.py).
   portraits: {
     width: 96,
     height: 128,
@@ -1702,7 +1702,7 @@ export const settlementGround = (winter = false) =>
       : null;
 
 // A skin tone other than the one drawn has its own recoloured file
-// (data/skins.json, tools/skin-tones.py).
+// (data/skins.json, tools/portrait-tones.py).
 function toneFile(id, skin) {
   const tone = state.content?.skins?.tones.find((candidate) => candidate.id === skin);
   return tone && !tone.drawn ? `${id}-${tone.id}` : id;
