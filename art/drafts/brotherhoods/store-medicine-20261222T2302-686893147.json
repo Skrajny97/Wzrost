@@ -1,0 +1,14 @@
+{
+  "id": "store-medicine",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, natural warm colours, very simple big shapes readable at a tiny size, a small tied pouch of pale linen with a bunch of green healing herbs sticking out of it and one little green glass bottle with a cork leaning on it, the item alone, no hands, no people, no ground, no background, no letters, no text",
+  "style": "src/client/art/resources/wood.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023221899338192412
+  },
+  "images": 1
+}
