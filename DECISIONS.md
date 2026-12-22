@@ -3627,6 +3627,13 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Tło sceny Walki we wszystkich krainach (0.8.46, 22.12.2026)
+
+1. **Usterka.** Od 201. poziomu postać szła w scenie Walki na czarnym tle. Dwanaście krain od Gołoborza po Wierzchołek Świata nie miało swojego pasa za idącymi (`walk.lands` w `data/animations.json`), bo pasy powstały tylko dla ośmiu pierwszych i nic tego nie sprawdzało.
+2. **Pasy bez nowych rysunków.** Powstały tak jak osiem dotychczasowych: przyjęty obraz krainy i jego lustrzane odbicie obok siebie (384 × 96), więc pas zapętla się bez szwu. Porównanie piksel po pikselu potwierdza, że tak samo zrobione są dotychczasowe. PixelLab nie był potrzebny.
+3. **Na przyszłość.** `python3 -I tools/land-strips.py . --write` robi brakujące pasy, a sprawdzanie danych (`tools/validate-data.mjs`) nie przejdzie, gdy kraina nie ma pasa.
+4. **Pliki:** `src/client/art/scenes/lands/` (12 nowych), `data/animations.json`, `tools/land-strips.py`, `tools/validate-data.mjs`.
+
 ## Brama Wypraw: tydzień bossów (flaga GUILD_GATE, w grze od 0.8.45, 22.12.2026)
 
 Autor (22.12.2026): „Kolejna sprawa dotycząca Gildii to problem z Bramą Wypraw - trwa to wszystko za krótko. Powinien być solidny rework i podział na dni, że każdego dnia trzeba działać i jak uda się wszystkie bossy dzień po dniu w tygodniu pokonać to na końcu tygodnia jest jeden główny boss tygodnia. Codzienne bossy wtedy powinny dawać złoto, materiały i czasem jakiś przedmiot (od epickiego do mitycznego z wiadomym skalowaniem prawdopodobieństwa), a boss tygodnia - jeszcze lepsze materiały, czasem jakieś inne rzeczy typu zioła, mikstury itp. w drobnych ilościach, złoto, ale przede wszystkim przedmioty, tym razem w zakresie legendarne-boskie. Boss tygodnia powinien być dość trudny do pokonania.”
