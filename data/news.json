@@ -3434,6 +3434,11 @@
       "id": "0.8.55",
       "title": "Wersja 0.8.55",
       "body": "- Targowisko pokazuje Moc tylko w trybie uproszczonym. Bez niego przy każdym przedmiocie widzisz, co zmieni wobec tego, co nosisz."
+    },
+    {
+      "id": "0.8.56",
+      "title": "Wersja 0.8.56",
+      "body": "- Targowisko: w „Kupuję” są „Licytacje”, czyli wszystko, co można licytować, w jednej liście, od tych, które zaraz się kończą. Obok „Wszystkie przedmioty” ze wszystkich miejsc naraz.\n- Rzadkość i Tier wybierzesz teraz od razu nad listą przedmiotów.\n- Na komputerze rzędy zakładek i filtrów, których nie dało się przewinąć myszą, stoją w kilku wierszach.\n- Skrzynia Bestii i Skrzynie Podboju otwierają się teraz tak samo jak skrzynie w Bramie Wypraw. Poprawiliśmy też drugą skrzynię otwieraną pod rząd: gdy było w niej mało rzeczy, otwierała się bez animacji."
     }
   ]
 }
