@@ -2,9 +2,9 @@
 // players: „gra się zacina, szczególnie na iOS”): the screens that stand
 // still under the glows and the snow, and the Walka scene alone and with a
 // Drużyna, each as it is and with one thing at a time taken away or done
-// another way. For each it measures the processor time WebKit's processes
-// use in a second of the game (from /proc, so it counts drawing too, which
-// this WebKit does on the processor), then how many frames a second the page
+// another way. For each it measures the processor time the page's own thread
+// and the browser's other threads use in a second of the game (from /proc;
+// this WebKit draws on the processor too), then how many frames a second the page
 // gets. The variants take turns, several rounds, and cost.md has the medians.
 //
 // Playwright's WebKit on Linux has Safari's way of working out styles,
@@ -27,22 +27,31 @@ const BASE = process.env.BASE ?? 'https://127.0.0.1:8787';
 const OUT = process.env.OUT ?? 'checks/iphone-cost';
 const ROUNDS = Number(process.env.ROUNDS ?? 3);
 const SECONDS = Number(process.env.SECONDS ?? 5);
+// No new page after this many minutes.
+const MINUTES = Number(process.env.MINUTES ?? 30);
 const ONLY = process.env.ONLY?.split(',') ?? null;
 const PERSIST = process.env.PERSIST ? ['--persist-to', process.env.PERSIST] : [];
 mkdirSync(OUT, { recursive: true });
 const sql = (command) => execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', ...PERSIST, '--command', command], { stdio: 'ignore' });
 
-// ---- The processor time of the browser's processes ----
+// ---- The processor time of the browser's threads ----
 
 const TICKS = Number(execFileSync('getconf', ['CLK_TCK']));
-// Every process under this one, with its name and the time it has used (ms).
-function processes() {
+const stat = (path) => {
+  const text = readFileSync(path, 'utf8');
+  const rest = text.slice(text.lastIndexOf(')') + 2).split(' ');
+  return { parent: Number(rest[1]), name: text.slice(text.indexOf('(') + 1, text.lastIndexOf(')')), ms: ((Number(rest[11]) + Number(rest[12])) * 1000) / TICKS };
+};
+const numbers = (path) => readdirSync(path).filter((name) => /^\d+$/.test(name));
+// The time (ms) every thread of the browser's processes has used, by its
+// number, with its name; the first thread of a web process, where the page's
+// scripts, styles, layout and the lists of what to draw are worked out, is
+// "page".
+function threads() {
   const all = new Map();
-  for (const pid of readdirSync('/proc').filter((name) => /^\d+$/.test(name))) {
+  for (const pid of numbers('/proc')) {
     try {
-      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
-      const rest = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-      all.set(Number(pid), { parent: Number(rest[1]), name: stat.slice(stat.indexOf('(') + 1, stat.lastIndexOf(')')), ms: ((Number(rest[11]) + Number(rest[12])) * 1000) / TICKS });
+      all.set(Number(pid), stat(`/proc/${pid}/stat`));
     } catch {
       // Gone meanwhile.
     }
@@ -51,16 +60,34 @@ function processes() {
     for (let at = all.get(pid); at; at = all.get(at.parent)) if (at.parent === process.pid) return true;
     return false;
   };
-  return new Map([...all].filter(([pid, { name: own }]) => under(pid) || /webkit|minibrowser|wpe/i.test(own)));
+  const found = new Map();
+  for (const [pid, { name: own }] of all) {
+    if (!under(pid) && !/webkit|minibrowser|wpe/i.test(own)) continue;
+    try {
+      for (const thread of numbers(`/proc/${pid}/task`)) {
+        const { name, ms } = stat(`/proc/${pid}/task/${thread}/stat`);
+        const first = Number(thread) === pid;
+        found.set(Number(thread), { ms, name: first && /WebProc|WebKitWeb|renderer/i.test(own) ? 'page' : first ? `(${own})` : name.replace(/[-:]?\d+$/, '') });
+      }
+    } catch {
+      // Gone meanwhile.
+    }
+  }
+  return found;
 }
+// The time a second of the game takes: { page, other, by: each thread's name }.
 async function cpu(page, seconds) {
-  const before = processes();
+  const before = threads();
   const started = performance.now();
   await page.waitForTimeout(seconds * 1000);
   const took = (performance.now() - started) / 1000;
-  let sum = 0;
-  for (const [pid, now] of processes()) sum += now.ms - (before.get(pid)?.ms ?? 0);
-  return sum / took;
+  const by = {};
+  for (const [thread, now] of threads()) {
+    const used = (now.ms - (before.get(thread)?.ms ?? 0)) / took;
+    if (used >= 1) by[now.name] = (by[now.name] ?? 0) + used;
+  }
+  const all = Object.values(by).reduce((sum, ms) => sum + ms, 0);
+  return { page: by.page ?? 0, other: all - (by.page ?? 0), by };
 }
 
 // ---- The character ----
@@ -136,12 +163,15 @@ const STRIPS = `${styles(
 )} (() => { const stage = document.querySelector('.scene-walk'); for (const name of ['cost-path', 'cost-land']) { const strip = document.createElement('div'); strip.className = name; stage.prepend(strip); } })();`;
 const NO_AURA_FILTER = styles('.scene-aura, .scene-ride.scene-aura > * { filter: none !important }');
 const NO_TRAIL = styles('.scene-step { display: none !important }');
+// The frames changed by one timer, eight times a second, not by CSS.
+const CLOCK = `${styles('.scene-walk .scene-frames, .scene-walk .scene-ride-mount { animation-name: none !important }')} (() => { let at = 0; const sheets = [...document.querySelectorAll('.scene-walk .scene-frames, .scene-walk .scene-ride-mount')].map((sheet) => { const own = getComputedStyle(sheet); const frames = Number(own.getPropertyValue('--frames')) || 1; return { sheet, frames, width: parseFloat(own.getPropertyValue('--sheet-width')) / frames }; }); setInterval(() => { at += 1; for (const { sheet, frames, width } of sheets) sheet.style.backgroundPosition = -(at % frames) * width + 'px 0px'; }, 125); })();`;
 const NO_FRAMES = styles('.scene-walk .scene-frames, .scene-walk .scene-ride-mount, .scene-walk .scene-ride-rider { animation: none !important }');
 const NO_MOTES = styles('.scene-aura-motes { display: none !important }');
 const NO_SLIDING_BAR = styles('.bar-fill { transition: none !important }');
 const REST = styles(STILL_GLOWS);
 const NIGHT = "(() => { const stage = document.querySelector('.scene-walk'); stage.classList.remove('scene--dawn', 'scene--day', 'scene--dusk'); stage.classList.add('scene--night'); })();";
 
+const SLIDES = REST + NO_SLIDING_BAR + STRIPS;
 const SCREENS = {
   'Dziennik, bez ruchu': {
     hash: '#/dziennik',
@@ -154,10 +184,11 @@ const SCREENS = {
     look: { snow: false, plain: true },
     variants: {
       'jak dotąd': REST,
-      'bez przesuwania paska czasu': REST + NO_SLIDING_BAR,
-      'pasek i kraina przez transform': REST + NO_SLIDING_BAR + STRIPS,
-      'noc': REST + NIGHT,
-      'noc, pasek i kraina przez transform': REST + NIGHT + NO_SLIDING_BAR + STRIPS,
+      'pasek czasu i kraina przez transform': SLIDES,
+      'i klatki jednym zegarem': SLIDES + CLOCK,
+      'i bez klatek': SLIDES + NO_FRAMES,
+      'noc, jak dotąd': REST + NIGHT,
+      'noc, wszystkie poprawki': SLIDES + CLOCK + NIGHT,
     },
   },
   'Walka, drużyna pięciu z ozdobami': {
@@ -165,11 +196,10 @@ const SCREENS = {
     look: { snow: false, party: true },
     variants: {
       'jak dotąd': REST,
-      'pasek i kraina przez transform': REST + NO_SLIDING_BAR + STRIPS,
-      'i bez filtrów aur': REST + NO_SLIDING_BAR + STRIPS + NO_AURA_FILTER,
-      'i bez śladów': REST + NO_SLIDING_BAR + STRIPS + NO_TRAIL,
-      'i bez iskier aur': REST + NO_SLIDING_BAR + STRIPS + NO_MOTES,
-      'i bez filtrów, śladów i klatek': REST + NO_SLIDING_BAR + STRIPS + NO_AURA_FILTER + NO_TRAIL + NO_FRAMES,
+      'pasek, kraina i zegar': SLIDES + CLOCK,
+      'i bez filtrów aur': SLIDES + CLOCK + NO_AURA_FILTER,
+      'i bez śladów': SLIDES + CLOCK + NO_AURA_FILTER + NO_TRAIL,
+      'i bez iskier aur': SLIDES + CLOCK + NO_AURA_FILTER + NO_TRAIL + NO_MOTES,
     },
   },
 };
@@ -205,7 +235,7 @@ async function measure(screen, { hash, look, variants }, variant) {
     });
     await page.evaluate(variants[variant]);
     await page.waitForTimeout(3000);
-    const ms = await cpu(page, SECONDS);
+    const used = await cpu(page, SECONDS);
     const frames = await page.evaluate(
       () =>
         new Promise((resolve) => {
@@ -221,8 +251,9 @@ async function measure(screen, { hash, look, variants }, variant) {
           requestAnimationFrame(step);
         }),
     );
-    results.push({ screen, variant, ms, ...frames });
-    console.log(`${screen} | ${variant}: ${ms.toFixed(0)} ms/s, ${frames.fps.toFixed(0)} kl./s`);
+    results.push({ screen, variant, ...used, ...frames });
+    const most = Object.entries(used.by).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([thread, ms]) => `${thread} ${ms.toFixed(0)}`);
+    console.log(`${screen} | ${variant}: strona ${used.page.toFixed(0)} ms/s, reszta ${used.other.toFixed(0)} ms/s, ${frames.fps.toFixed(0)} kl./s (${most.join(', ')})`);
     if (!shots.has(`${screen}${variant}`)) {
       shots.add(`${screen}${variant}`);
       await page.screenshot({ path: join(OUT, `cost-${shots.size}.png`) }).catch(() => {});
@@ -235,23 +266,35 @@ async function measure(screen, { hash, look, variants }, variant) {
 }
 const shots = new Set();
 
-for (let round = 0; round < ROUNDS; round += 1)
-  for (const [screen, setting] of Object.entries(SCREENS)) if (!ONLY || ONLY.some((part) => screen.includes(part))) for (const variant of Object.keys(setting.variants)) await measure(screen, setting, variant);
-
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
-const version = browser.version();
-const lines = [`# Koszt ruchomych rzeczy (${process.env.BROWSER === 'chromium' ? 'Chromium' : 'WebKit'} ${version}, Linux)`, '', `Czas procesora wszystkich procesów przeglądarki w ms na sekundę gry, mediana z ${ROUNDS} rund, w nawiasie najmniej i najwięcej. To nie jest iPhone.`, ''];
-for (const screen of Object.keys(SCREENS)) {
-  lines.push(`## ${screen}`, '', '| Wariant | ms/s | klatki na sekundę | 95% klatek krótszych niż |', '|---|---|---|---|');
-  for (const variant of Object.keys(SCREENS[screen].variants)) {
-    const rows = results.filter((row) => row.screen === screen && row.variant === variant);
-    if (rows.length === 0) continue;
-    const all = rows.map((row) => row.ms);
-    lines.push(`| ${variant} | ${median(all).toFixed(0)} (${Math.min(...all).toFixed(0)}–${Math.max(...all).toFixed(0)}) | ${median(rows.map((row) => row.fps)).toFixed(0)} | ${median(rows.map((row) => row.slow)).toFixed(0)} ms |`);
+function report(rounds) {
+  const lines = [`# Koszt ruchomych rzeczy (${process.env.BROWSER === 'chromium' ? 'Chromium' : 'WebKit'} ${browser.version()}, Linux)`, '', `Czas procesora w ms na sekundę gry, mediana z rund (${rounds}), w nawiasie najmniej i najwięcej: „strona” to główny wątek (skrypty, style, układ, spis tego, co narysować), „rysowanie” to reszta wątków przeglądarki. To nie jest iPhone.`, ''];
+  for (const screen of Object.keys(SCREENS)) {
+    lines.push(`## ${screen}`, '', '| Wariant | strona | rysowanie | klatki na sekundę | 95% klatek krótszych niż |', '|---|---|---|---|---|');
+    for (const variant of Object.keys(SCREENS[screen].variants)) {
+      const rows = results.filter((row) => row.screen === screen && row.variant === variant);
+      if (rows.length === 0) continue;
+      const spread = (key) => {
+        const all = rows.map((row) => row[key]);
+        return `${median(all).toFixed(0)} (${Math.min(...all).toFixed(0)}–${Math.max(...all).toFixed(0)})`;
+      };
+      lines.push(`| ${variant} | ${spread('page')} | ${spread('other')} | ${median(rows.map((row) => row.fps)).toFixed(0)} | ${median(rows.map((row) => row.slow)).toFixed(0)} ms |`);
+    }
+    lines.push('');
   }
-  lines.push('');
+  writeFileSync(join(OUT, 'cost.md'), lines.join('\n'));
+  return lines.join('\n');
 }
-writeFileSync(join(OUT, 'cost.md'), lines.join('\n'));
-console.log(lines.join('\n'));
+
+// Written after each round, so that a run cut short keeps what it has.
+const until = Date.now() + MINUTES * 60000;
+for (let round = 0; round < ROUNDS && Date.now() < until; round += 1) {
+  for (const [screen, setting] of Object.entries(SCREENS)) {
+    if (ONLY && !ONLY.some((part) => screen.includes(part))) continue;
+    for (const variant of Object.keys(setting.variants)) if (Date.now() < until) await measure(screen, setting, variant);
+  }
+  report(round + 1);
+}
+console.log(report(ROUNDS));
 await browser.close();
 if (results.length === 0) process.exit(1);
