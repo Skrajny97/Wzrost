@@ -3627,6 +3627,26 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Eksploracja na jednym ekranie (3096–3098, 0.8.46, 22.12.2026)
+
+Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, ale powinny być skondensowane jakimiś kafelkami/przyciskami i rozwijane dopiero po kliknięciu, bo tak jak teraz jest to wszystko się mieni w oczach” (22.12.2026). Z dwóch wariantów autor wybrał A dla miejsca (3096) i A dla wyprawy w toku (3097), a listę krain, krainę i raport przyjął w całości (3098). Wariant B (wszystko w obrazie, mapa walk zamiast idących) nie wszedł i nie ma go w kodzie.
+
+1. **Wysokość na telefonie 390 × 844:** miejsce 2,1–2,6 ekranu → 1, wyprawa w toku 2,7–2,8 → 1, kraina 2,2 → 1, raport ok. 4 → 1, lista krain 1,5–1,6 → 1,1–1,2.
+2. **Jeden układ wszędzie:** jedna karta, obraz od krawędzi do krawędzi, pod nim jedna rzecz do zrobienia i rząd jednakowych kwadratów, które otwierają okna. Jeden kolor ramek, błękit tylko dla startu wyprawy, złota kropka tam, gdzie coś czeka. Piksel obrazu to zawsze całe piksele ekranu. Na komputerze obraz stoi obok reszty.
+3. **Miejsce:** obraz (stuknięcie otwiera Bestiariusz i opis), zagrożenie w jednej linijce, suwak długości, godzina końca, „Wyrusz” i kwadraty Opcje, Drużyna (tylko w Przymierzu), Łupy, Bestiariusz i Szybkie. Przy pięciu kwadratach i na najwęższych telefonach Bestiariusz nazywa się krótko „Stwory”.
+4. **Wyprawa w toku:** idące postacie (tu widać wierzchowca, aurę i chowańce), czas, ostatnia z Wieści i kwadraty Przewiń, Szczegóły i Przerwij.
+5. **Krainy:** „Twoja wyprawa” z „Powtórz ostatnią”, trzy krainy najbliższe poziomowi postaci i okno „Wszystkie krainy”. **Kraina:** miejsca na ścieżce w jednym obrazie, podpisy na własnych tabliczkach, za którymi idzie ścieżka, a pod obrazem Bestiariusz, Znak dnia, „O krainie” i „Dalej” z następną krainą. Zagrożenie miejsca jest słowem, a nie kolorem obwódki. Złota kropka przy miejscu mówi o stworze z zadania albo listu gończego.
+6. **Raport:** wynik, XP, złoto, zasoby, znaleziska i „Wyrusz ponownie”, a walki, komunikaty Systemu, szczegóły i pełna relacja są pod kwadratami.
+7. **Nic nie zniknęło.** Każda część dawnych ekranów jest o jedno stuknięcie dalej i liczy się jak dotąd, bo czeka w tej samej stronie, tylko ukryta. Zasady, liczby i odpowiedzi serwera są te same.
+8. **Samouczek.** Autor: „pamiętaj, że jak eksploracje zmieniasz i wszystko to samouczki też trzeba edytować, nie zapomnij o tym” (22.12.2026).
+   - Wskaźniki Szybkiego Polowania i Trudnej wyprawy stoją na kwadratach „Szybkie” i „Opcje”, a na pierwszej wyprawie jest tylko kwadrat „Bestiariusz”, bo tak nazywa go narrator.
+   - Pierwszy raport z narratorem zostaje długi, bo narrator pokazuje jego części po kolei. W czasie wprowadzenia „Przewiń” stoi od razu na ekranie wyprawy.
+   - Zmienia się jedna kwestia (`party-intro`): znikają z niej słowa „nad »Wyrusz«”, bo wybór „Z przymierzem” jest teraz w oknie „Drużyna”. Autor zatwierdził nowe słowa (3104), a nagranie wybiera na słuch.
+   - Naprawiony błąd sprzed tej zmiany: po karcie o Szybkim Polowaniu narrator miał od razu prowadzić gracza do miejsca z tym polowaniem, ale robił to tylko wtedy, gdy gracz był już w Walce. Wprowadzenie kończy się w Encyklopedii, więc nikogo tam nie zaprowadzał (`justPassed` w `src/client/narrator.js`, test w `test/narrator-places.test.js`).
+   - Sprawdzone w przeglądarce na 390, 1366 i 1920 px: całe wprowadzenie od pierwszej karty do końca oraz późniejsze kwestie o Szybkim Polowaniu, Trudnej wyprawie, Przymierzu i porażce.
+9. **Powrót do długich ekranów:** `EXPLORE_COMPACT` w `wrangler.jsonc` (włączone w grze i na wersji testowej, w testach tylko tam, gdzie test o to prosi).
+10. **Pliki:** `src/client/explore-compact.js` (układ), `src/client/screens/combat.js` (`compactPlace`, `compactRunning`, `compactLands`, `compactTrip`, `compactLand`, `compactRest`), `src/client/screens/report.js` (`renderCompact`), `src/client/styles.css` (klasy `ex-`), `test/explore-compact.test.js`.
+
 ## Tło sceny Walki we wszystkich krainach (0.8.46, 22.12.2026)
 
 1. **Usterka.** Od 201. poziomu postać szła w scenie Walki na czarnym tle. Dwanaście krain od Gołoborza po Wierzchołek Świata nie miało swojego pasa za idącymi (`walk.lands` w `data/animations.json`), bo pasy powstały tylko dla ośmiu pierwszych i nic tego nie sprawdzało.

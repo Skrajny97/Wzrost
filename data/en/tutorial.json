@@ -748,7 +748,7 @@
     },
     "party-intro": {
       "text": [
-        "A Pact is up to three wanderers. Each of you sets out whenever you like: tick “With the pact” above “Set out”, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."
+        "A Pact is up to three wanderers. Each of you sets out whenever you like: tick “With the pact”, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."
       ],
       "voice": "audio/narration/en/party-intro.mp3"
     },

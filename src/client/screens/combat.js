@@ -12,10 +12,10 @@ import { landArt, materialSprite, monsterSprite, trophySprite } from '../art.js'
 import { bonusList } from '../bonuses.js';
 import { kindsLine, kindsText } from '../damage-kinds.js';
 import { keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
-import { newsCard } from '../hunt-news.js';
+import { lastNews, newsCard } from '../hunt-news.js';
 import { leaveView as leaveHistoryView, openView as openHistoryView, openViews as openHistoryViews, swapView } from '../history.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
-import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
+import { countOf, dateTimeFormat, formatCompact, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
 import { preloadReportMusic } from '../music.js';
 import { systemPoints } from '../quests.js';
@@ -53,19 +53,20 @@ import {
 import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
 import { formatWait, stableNote, stableWait } from '../stable.js';
-import { confirmAction, lockLabel, openSheet, systemPanel, toast, withButton } from '../ui.js';
+import { confirmAction, lockLabel, openSheet, pageHeading, systemPanel, toast, withButton } from '../ui.js';
 import { simpleMode } from '../power.js';
 import { openEvent } from '../event.js';
 import { copyShort, partyCopies, partyEchoes, setOutTrip } from './party.js';
 import { doingText } from '../party-doing.js';
 import { huntManyButton, huntOnce, huntsRunning } from '../quick-hunts.js';
-import { combatHeading } from '../combat-modes.js';
+import { COMBAT_HUB, combatHeading, combatHubOn } from '../combat-modes.js';
 import { weekLine } from '../weeks.js';
 import { omenLines } from '../andrzejki.js';
-import { bannerChip, bannerLine } from '../guild-lands.js';
-import { signCard, signChip, signChipText, signedArea } from '../day-signs.js';
+import { bannerChip, bannerLine, bannerTag } from '../guild-lands.js';
+import { signBrief, signCard, signChip, signChipText, signedArea } from '../day-signs.js';
 import { yieldBox } from '../hunt-yield.js';
 import { cultivationBusy } from '../cultivation.js';
+import { compactPages, drawer, finishedPage, landScene, line, placePage, placeScene, runningPage, split, square, squares } from '../explore-compact.js';
 
 // Shown through t(), as the page loads its English after this module.
 const THREAT_NAMES = { low: 'niskie', moderate: 'umiarkowane', high: 'wysokie', 'very-high': 'bardzo wysokie' };
@@ -302,7 +303,7 @@ function elementLine(label, kind, entries) {
 // Odporność na magię as takes that back from a foe of their level (1689 A),
 // so the share is of what a spell does to a foe without any: as before at
 // the creature's level, more far below it, less far above.
-function dangersSheet(place, land = false) {
+function dangersSheet(place, land = false, lead = null) {
   const met = new Set(state.character.met ?? []);
   // The creatures whose trophies the character has (#343): beside each its
   // trophy, a shadow until won.
@@ -323,8 +324,10 @@ function dangersSheet(place, land = false) {
   let explained = false;
   let dealing = false;
   openSheet(
-    h('h2', { class: 'sheet-title', text: t('Bestiariusz') }),
-    h('p', { class: 'sheet-text', text: place.name }),
+    h('h2', { class: 'sheet-title', text: lead ? place.name : t('Bestiariusz') }),
+    // On the condensed screens (explore-compact.js) the place's story and
+    // its chest come first.
+    lead ?? h('p', { class: 'sheet-text', text: place.name }),
     h(
       'ul',
       { class: 'danger-list' },
@@ -670,6 +673,15 @@ export function mountCombat(container, { params, navigate }) {
     // running under it (andrzejki.js, 1082 C); the help in the guild went
     // from here to its bubble over the game (guild-help.js, #364). The fortune evenings' card is at the
     // Zaklinaczka's in the Osada (24.11.2026).
+    const compact = compactPages();
+    if (compact && activity?.kind === 'hunt') {
+      fill(container, compactHeading(activity.areaName, activityFinished(activity) ? t('Eksploracja') : `${t('Eksploracja')} · ${formatMinutes(activity.minutes)}`), testTools(), activityCard(activity));
+      return;
+    }
+    if (compact && !activity && !region) {
+      fill(container, combatHeading('explore'), testTools(), h('div', { class: 'stack ex-lands' }, weekLine(character), omenLines(character), compactRest(character), compactLands(character)));
+      return;
+    }
     if (activity || !region) {
       fill(
         container,
@@ -686,7 +698,7 @@ export function mountCombat(container, { params, navigate }) {
         container,
         backHeading(region.name, t('poz. {min}–{max}', { min: region.minLevel, max: region.maxLevel }), () => leaveView(HOME, 1)),
         testTools(),
-        regionView(character),
+        compact ? h('div', { class: 'stack' }, compactRest(character), compactLand(character)) : regionView(character),
       );
       return;
     }
@@ -699,6 +711,10 @@ export function mountCombat(container, { params, navigate }) {
     );
     if (open) loadOptions();
   }
+
+  // The condensed screens' heading while away: the place, with the way back
+  // to the Walka's board (explore-compact.js).
+  const compactHeading = (title, subtitle) => pageHeading(title, subtitle, combatHubOn() ? { back: COMBAT_HUB } : {});
 
   // A title with a large "Powrót" on the right, as in the report.
   function backHeading(title, subtitle, onBack) {
@@ -818,6 +834,7 @@ export function mountCombat(container, { params, navigate }) {
             else open(answer.report);
           }),
       });
+      if (compactPages()) return h('div', { class: 'stack' }, finishedPage(activity.areaId ?? activity.regionId, `${t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) })}`, claim));
       return h(
         'div',
         { class: 'stack' },
@@ -845,11 +862,19 @@ export function mountCombat(container, { params, navigate }) {
     skipper = skipControl('activity', (now) => activity.endsAt - now, activity.party ? t('Wyprawa z przymierzem') : t('Eksploracja'));
     // Once the news tell a faint, the exploration can no longer be called
     // back (1581 A).
+    let page = null;
     news = newsCard(activity, {
       onFaint: () => {
         cancel.hidden = true;
+        page?.fainted();
       },
+      onShow: (answer) => page?.news(lastNews(answer)),
     });
+    if (compactPages()) {
+      page = compactRunning(activity, cancel);
+      tick(serverNow());
+      return h('div', { class: 'stack' }, page.element);
+    }
     const scene = walkScene(activity);
     const card = h(
       'div',
@@ -887,6 +912,296 @@ export function mountCombat(container, { params, navigate }) {
     tick(serverNow());
     return card;
   }
+
+  // The same condensed (explore-compact.js): the scene, the time, the last
+  // of the Wieści and three squares; the choices the trip set out with and
+  // the week wait under "Szczegóły".
+  function compactRunning(activity, cancel) {
+    const shorter = activity.endsAt - activity.startedAt < activity.minutes * 60000;
+    const said = [
+      activity.avoidRare && t('Postać omija elity i czempionów.'),
+      activity.seekRare && t('Postać tropi elity i czempiony.'),
+      activity.hard && t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.'),
+      activity.hell && t('Piekielna wyprawa: dużo silniejsze stwory, więcej XP, złota i łupów.'),
+      activity.tracksQuests && t('Postać tropi stwory z zadań.'),
+      shorter && t('Z wierzchowcem: {time}.', { time: formatWait(activity.endsAt - activity.startedAt) }),
+      activity.party?.copies &&
+        activity.party.names?.length > 1 &&
+        t('Z przymierzem: {names}. Idą z Tobą ich echa.', { names: activity.party.names.filter((name) => name !== state.character.name).join(', ') }),
+    ].filter(Boolean);
+    const about = h(
+      'div',
+      { class: 'ex-window' },
+      h('p', { text: t('Eksploracja w toku: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }) }),
+      said.length > 0 && h('ul', { class: 'ex-facts' }, said.map((text) => h('li', { text }))),
+      wantedStrip(state.character),
+      weekLine(state.character),
+      omenLines(state.character),
+    );
+    const scene = walkScene(activity);
+    const page = runningPage({
+      stale: render,
+      intro: !introOver(state.character),
+      // With the Kulki Systemu over it (orbs.js).
+      scene: scene && orbField(activity, scene.element),
+      countdown,
+      bar: h('div', { class: 'bar bar--system' }, progress),
+      ready: t('Raport o {time}', { time: timeFormat.format(new Date(activity.endsAt)) }),
+      news: news.list,
+      about,
+      skip: skipper.element,
+      onCancel: () => cancel.click(),
+    });
+    const inner = skipper;
+    skipper = {
+      element: inner.element,
+      update: (now) => {
+        inner.update(now);
+        const cost = inner.element.querySelector('.time-cost')?.textContent;
+        page.skip(inner.element.hidden ? '' : (cost ?? ''));
+      },
+    };
+    return page;
+  }
+
+  // The rest, condensed: one line with the time left, and "Przewiń" with the
+  // wounded companions in its window.
+  function compactRest(character) {
+    const panel = restSkip(character);
+    const inner = skipper;
+    const box = drawer(t('Odpoczynek'), [panel], { stale: render });
+    const row = line({ onClick: box.open, className: 'ex-line--rest' });
+    const update = (now) => {
+      inner.update(now);
+      row.element.hidden = panel.hidden;
+      const said = panel.querySelector('.rest-skip-text')?.textContent ?? '';
+      if (row.name.textContent !== said) row.set(said, t('Przewiń'));
+    };
+    update();
+    skipper = { element: row.element, update };
+    return [row.element, box.element];
+  }
+
+  // The lands condensed: „Twoja wyprawa” with the place's picture, the lands
+  // nearest the character's level as the Walka's squares, and all of them in
+  // a window.
+  function compactLands(character) {
+    const lands = state.content.regions;
+    const open = lands.filter((candidate) => candidate.areas.some((place) => areaOpen(place, character)));
+    const yours = open.find((candidate) => character.level >= candidate.minLevel && character.level <= candidate.maxLevel) ?? open.at(-1);
+    const near = open.slice(-3);
+    if (yours && !near.includes(yours)) near.splice(0, 1, yours);
+    const landTile = (candidate) => {
+      const hash = `${HOME}/${candidate.id}`;
+      const art = landArt(candidate.id);
+      return h(
+        'a',
+        { class: `combat-door ex-land-door${candidate === yours ? ' ex-land-door--yours' : ''}`, href: hash, 'data-guide': `region-${candidate.id}`, onClick: (event) => openView(event, hash) },
+        h('span', { class: 'combat-door-scene' }, art && h('img', { class: 'combat-door-art', src: art, alt: '', decoding: 'async', draggable: 'false' })),
+        h('span', { class: 'combat-door-name', text: candidate.name }),
+        h('span', { class: 'combat-door-level', text: t('poz. {min}–{max}', { min: candidate.minLevel, max: candidate.maxLevel }) }),
+        // The guild whose banner stands over the land this week (1200 A).
+        bannerTag(candidate.id),
+      );
+    };
+    const landRow = (candidate) => {
+      const hash = `${HOME}/${candidate.id}`;
+      const shut = !open.includes(candidate);
+      const thumb = h('span', { class: 'region-later-art' });
+      const art = landArt(candidate.id);
+      if (art) thumb.style.setProperty('--land-art', `url("${art}")`);
+      return h(
+        'a',
+        { class: `region-later-row${shut ? ' ex-land-row--shut' : ''}`, href: hash, onClick: (event) => openView(event, hash) },
+        thumb,
+        h('span', { class: 'region-later-text' }, h('strong', { text: candidate.name }), h('span', { text: t('poz. {min}–{max}', { min: candidate.minLevel, max: candidate.maxLevel }) })),
+        shut ? lockLabel(t('poz. klasy {level}', { level: candidate.areas[0].unlockClassLevel })) : [bannerChip(candidate.id), icon('chevron', { size: 18 })],
+      );
+    };
+    const all = line({ onClick: () => openSheet(h('h2', { class: 'sheet-title', text: t('Krainy') }), h('div', { class: 'region-later-list ex-land-list' }, lands.map(landRow))) });
+    all.set(t('Wszystkie krainy'), t('otwarte: {open} z {all}', { open: open.length, all: lands.length }));
+    const poster = character.wanted;
+    const wantedLand = poster && lands.find((candidate) => candidate.areas.some((place) => place.id === poster.areaId));
+    const wanted =
+      poster &&
+      line(
+        poster.beaten
+          ? { href: '#/osada/board/wanted' }
+          : { href: wantedLand ? `${HOME}/${wantedLand.id}/${poster.areaId}` : HOME, onClick: (event) => wantedLand && openView(event, `${HOME}/${wantedLand.id}/${poster.areaId}`) },
+      );
+    wanted?.set([t('List gończy'), ': ', h('strong', { text: poster.name })], poster.beaten ? t('Odbierz') : (wantedLand?.areas.find((place) => place.id === poster.areaId)?.name ?? ''));
+    return [
+      introOver(character) && yours && compactTrip(character, open),
+      h('nav', { class: 'combat-doors ex-land-doors', 'aria-label': t('Krainy') }, h('div', { class: 'combat-doors-row' }, near.map(landTile))),
+      h('div', { class: 'ex-lines' }, wanted?.element, all.element),
+    ];
+  }
+
+  // „Twoja wyprawa” (1575) condensed: the same place, start and repeat as
+  // tripCard's.
+  function compactTrip(character, lands) {
+    const ask = landAsk(character);
+    const card = h('section', { class: 'card ex-card ex-trip', 'data-guide': 'trip-card' }, h('div', { class: 'ex-body' }, h('p', { class: 'ex-caption', text: t('Szukam miejsca na Twój poziom…') })));
+    const show = (pick) => {
+      if (!pick) {
+        fill(card, h('div', { class: 'ex-body' }, h('p', { class: 'ex-caption', text: t('Nie udało się sprawdzić zagrożenia. Wybierz miejsce w krainie poniżej.') })));
+        return;
+      }
+      const { place, land, rating, minutes } = pick;
+      const landHash = `${HOME}/${land.id}`;
+      const hash = `${landHash}/${place.id}`;
+      const last = lastTrip(character);
+      const lastPlace = last && state.content.regions.flatMap((candidate) => candidate.areas).find((one) => one.id === last.areaId);
+      const again = lastPlace && areaOpen(lastPlace, character) && character.huntDurations.includes(last.minutes) && !(lastPlace === place && last.minutes === minutes);
+      const repeat = again && line({ mark: 'swap', onClick: (event) => withButton(event.currentTarget, () => setOutNow(lastPlace.id, last.minutes, last.pact)) });
+      if (repeat) repeat.set([t('Powtórz ostatnią'), ': ', h('strong', { text: lastPlace.name })], formatMinutes(last.minutes));
+      const open = (event) => openHistoryViews(event, [landHash, hash], 'walka');
+      const chosen = line({ href: hash, onClick: open, guide: 'trip-place', className: `ex-threat-line threat--${rating}` });
+      chosen.set(h('strong', { class: 'ex-trip-name', text: place.name }), t('zagrożenie {level}', { level: t(THREAT_NAMES[rating]) }));
+      fill(
+        card,
+        split(
+          placeScene(place.id, { href: hash, onClick: open, label: place.name, marks: [t('Polecane'), t('poz. {min}–{max}', { min: place.minLevel, max: place.maxLevel }), signedArea(land.id, place.id) && signChipText()] }),
+          h(
+            'div',
+            { class: 'ex-body' },
+            chosen.element,
+            h('button', {
+              type: 'button',
+              class: 'button button--system',
+              'data-guide': 'trip-start',
+              text: t('Wyrusz · {time}', { time: formatMinutes(minutes) }),
+              onClick: (event) => withButton(event.currentTarget, () => setOutNow(place.id, minutes)),
+            }),
+            repeat && repeat.element,
+          ),
+        ),
+      );
+    };
+    const now = tripPick(character, lands, (land) => landsDone.get(ask.key(land)));
+    if (now !== undefined) show(now);
+    else
+      tripPickAsked(character, lands, ask).then((pick) => {
+        if (card.isConnected) show(pick);
+      });
+    return card;
+  }
+
+  // A land condensed: its picture with the places on the path from the camp
+  // (1584), each with its levels and its threat in words, and the squares:
+  // the Bestiariusz, the day's sign, what the land is and the next one.
+  function compactLand(character) {
+    const minutes = ringMinutes(character);
+    const met = new Set(character.met ?? []);
+    const tiles = region.areas.map((place) => areaTile(place, character));
+    for (const [index, node] of tiles.entries()) {
+      node.classList.add('ex-node', index % 2 === 0 ? 'ex-node--low' : 'ex-node--high');
+      node.style.setProperty('--x', `${17 + (index * 66) / Math.max(1, tiles.length - 1)}%`);
+      // Its words on a plate of their own, over the path (as the captions of
+      // the Komora Czasu's niches).
+      const circle = node.querySelector('.area-circle');
+      node.append(h('span', { class: 'ex-node-plate' }, [...node.children].filter((child) => child !== circle)));
+    }
+    // A gold dot by a place where a creature its quests ask for lives, or the
+    // target of the wanted poster in hand.
+    const wanted = questTargets(character);
+    const sought = character.wanted && !character.wanted.beaten ? character.wanted.areaId : null;
+    for (const [index, place] of introOver(character) ? region.areas.entries() : []) {
+      if (!areaOpen(place, character) || !(place.id === sought || (place.dangers ?? []).some((danger) => wanted.has(danger.monsterId)))) continue;
+      tiles[index].append(h('span', { class: 'ex-node-dot', role: 'img', 'aria-label': place.id === sought ? t('List gończy') : t('zadanie') }));
+    }
+    const path = h('div', { class: 'area-path ex-nodes' }, tiles);
+    let goldTo = -1;
+    for (const [index, place] of region.areas.entries()) if ((place.dangers ?? []).some((danger) => met.has(danger.monsterId))) goldTo = index;
+    const draw = () => drawPath(path, goldTo);
+    if (typeof ResizeObserver === 'function') {
+      const watch = new ResizeObserver(() => (path.isConnected ? draw() : watch.disconnect()));
+      watch.observe(path);
+    }
+    const opened = region.areas.filter((place) => areaOpen(place, character));
+    if (introOver(character) && opened.length > 0) {
+      const ask = landAsk(character);
+      const mark = (answers) => {
+        if (!answers) return;
+        for (const [index, place] of region.areas.entries()) {
+          const rating = areaOpen(place, character) ? keptRating(answers[place.id], minutes) : null;
+          if (THREAT_ORDER.includes(rating)) tiles[index].querySelector('.area-levels')?.after(h('span', { class: `ex-node-threat threat--${rating}`, text: t(THREAT_NAMES[rating]) }));
+        }
+        const best = highestSafe(
+          opened.filter((place) => answers[place.id]),
+          answers,
+          minutes,
+        );
+        if (best) tiles[region.areas.indexOf(best.place)].classList.add('ex-node--best');
+      };
+      const known = landsDone.get(ask.key(region));
+      if (known !== undefined) mark(known);
+      else
+        askLand(region, ask).then((answers) => {
+          if (path.isConnected) mark(answers);
+        });
+    }
+    const dangers = region.dangers ?? [];
+    const known = dangers.filter((danger) => met.has(danger.monsterId)).length;
+    // The land the path leads to (nextLand), as the last square.
+    const following = state.content.regions[state.content.regions.indexOf(region) + 1];
+    const nextOpen = following?.areas.some((place) => areaOpen(place, character));
+    const brief = signBrief(region);
+    const sign = brief && drawer(t('Znak dnia'), [signCard(region)], { stale: render });
+    const about = drawer(
+      region.name,
+      [
+        h('p', { class: 'region-description', text: region.description }),
+        h('p', {}, h('strong', { text: `${region.trait.name}. ` }), region.trait.description),
+        bannerLine(region.id),
+        h('p', { class: 'muted', text: t('Zagrożenie pod nazwą miejsca jest dla wyprawy na {time}.', { time: formatMinutes(minutes) }) }),
+        h('p', { class: 'muted', text: t('Złota kropka: żyje tam stwór z Twojego zadania albo listu gończego.') }),
+      ],
+      { stale: render },
+    );
+    return h(
+      'section',
+      { class: 'card ex-card', 'aria-label': region.name },
+      landScene(region.id, 'ex-land--places', path),
+      h(
+        'div',
+        { class: 'ex-body' },
+        squares([
+          dangers.length > 0 &&
+            square({
+              id: 'creatures',
+              name: t('Bestiariusz'),
+              short: t('Stwory'),
+              value: `${known}/${dangers.length}`,
+              dot: known === dangers.length && !(character.bestiary ?? []).includes(region.id),
+              guide: `bestiary-${region.id}`,
+              onClick: () => dangersSheet(region, true, h('div', { class: 'ex-window' }, chestButton(region, true))),
+            }),
+          sign && square({ id: 'sign', art: brief.art, name: t('Znak dnia'), value: brief.place, onClick: sign.open }),
+          square({ id: 'about', art: thumbOf(region.id), name: t('O krainie'), onClick: about.open }),
+          following &&
+            square({
+              id: 'next',
+              art: thumbOf(following.id),
+              name: t('Dalej'),
+              value: nextOpen ? t('poz. {min}–{max}', { min: following.minLevel, max: following.maxLevel }) : t('poz. klasy {level}', { level: following.areas[0].unlockClassLevel }),
+              label: t('Dalej: {name}', { name: following.name }),
+              className: nextOpen ? '' : 'ex-square--shut',
+              href: `${HOME}/${following.id}`,
+              onClick: (event) => swapView(event, `${HOME}/${following.id}`),
+            }),
+        ]),
+      ),
+      sign?.element,
+      about.element,
+    );
+  }
+
+  // A land's picture in a square.
+  const thumbOf = (landId) => {
+    const art = landArt(landId);
+    return art && h('img', { class: 'ex-square-land', src: art, alt: '', decoding: 'async', draggable: 'false' });
+  };
 
   // Step one: the regions.
   function regionList(character) {
@@ -1704,7 +2019,18 @@ export function mountCombat(container, { params, navigate }) {
     // the threat, what the length chosen brings on average with the choices
     // that change the rewards (the elite and the champion, the Trudna or the
     // Piekielna, the meal); not on the narrator's first exploration.
-    const haul = first ? null : yieldBox();
+    // What the condensed screen's squares say (compactPlace below), kept
+    // right by every change.
+    let compact = null;
+    let brings = null;
+    const haul = first
+      ? null
+      : yieldBox({
+          told: (found) => {
+            brings = found;
+            compact?.();
+          },
+        });
     const yieldQuery = () => {
       const dish = meal?.chosen();
       return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}`;
@@ -1745,7 +2071,7 @@ export function mountCombat(container, { params, navigate }) {
         fill(
           saferLink,
           h('span', { class: 'threat-safer-art' }, areaArt(safer.place.id)),
-          h('span', { text: t('Bezpieczniej: {place}, zagrożenie {level}', { place: safer.place.name, level: t(THREAT_NAMES[safer.level]) }) }),
+          h('span', { text: compactPages() ? t('Bezpieczniej: {place}', { place: safer.place.name }) : t('Bezpieczniej: {place}, zagrożenie {level}', { place: safer.place.name, level: t(THREAT_NAMES[safer.level]) }) }),
         );
       }
       threatAlone.hidden = !partyKey() || !ratings;
@@ -1766,6 +2092,7 @@ export function mountCombat(container, { params, navigate }) {
       showScout(known?.scout);
       showSummary();
       haul?.show({ place: area, minutes, query: yieldQuery(), build: buildKey(state.character) });
+      compact?.();
     };
     // The folded "Opcje wyprawy" tells the length, the potions taken and
     // how many choices differ from the usual: the switches only where they
@@ -1781,6 +2108,7 @@ export function mountCombat(container, { params, navigate }) {
       ]
         .filter(Boolean)
         .join(' · ');
+      compact?.();
     }
 
     // A slider with buttons for one step at a time, and the length's name.
@@ -1957,6 +2285,66 @@ export function mountCombat(container, { params, navigate }) {
         : character.level > area.maxLevel + (state.content.easyAbove ?? 3)
           ? h('p', { class: 'region-warning', text: t('To miejsce jest już dla Ciebie za łatwe: dostaniesz mało doświadczenia.') })
           : null;
+
+    if (compactPages()) return compactPlace();
+
+    // The same parts condensed (explore-compact.js): the picture, the threat
+    // in one line, the length and "Wyrusz", the rest in the windows of the
+    // squares, each square with what it holds now.
+    function compactPlace() {
+      const page = placePage({
+        area,
+        first,
+        stale: render,
+        marks: [t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel }), signedArea(region.id, area.id) && signChipText(), character.wanted?.areaId === area.id && !character.wanted.beaten && t('List gończy')],
+        openCreatures: () =>
+          dangersSheet(area, false, h('div', { class: 'ex-window' }, h('p', { class: 'region-description', text: area.description }), character.wanted?.areaId === area.id && wantedStrip(character, true), chestButton(area))),
+        gauge,
+        threatAlone,
+        watchLine,
+        notes: [levelNote, area.companionsAdvice && h('p', { class: 'region-warning', text: area.companionsAdvice })],
+        less,
+        slider,
+        more,
+        kind,
+        value,
+        riding,
+        longer: longer && h('p', { class: 'duration-lock', text: t('Dłuższe wyprawy, do {time}, od poziomu {level}.', { time: formatMinutes(longer.minutes), level: longer.level }) }),
+        bonuses: bonusList(character),
+        potions: potions?.element,
+        meal: meal?.element,
+        choices,
+        scoutBox,
+        party: party?.element,
+        haul: haul?.element,
+        start,
+        quick,
+      });
+      const dangers = area.dangers ?? [];
+      const known = dangers.filter((danger) => met.has(danger.monsterId)).length;
+      compact = () => {
+        const answer = options[area.id];
+        const threat = fresh(answer) ? ratingsOf(answer)?.[minutes] : undefined;
+        const chosen =
+          Object.values(potions?.taken() ?? {}).filter((count) => count > 0).length +
+          [Boolean(meal?.chosen()), avoiding(), seeking(), questsTraced(), unknownTraced(), Boolean(scouted), hardOn(), hellOn()].filter(Boolean).length;
+        page.show({
+          threat,
+          threatName: threat ? t(THREAT_NAMES[threat]) : '…',
+          chance: threat ? t('porażka {chance}', { chance: faintText(threat, faintsOf(answer)?.[minutes]) }) : '',
+          hint: safer ? saferLink : threat === 'low' && character.level > area.maxLevel + (state.content.easyAbove ?? 3) ? t('Za łatwe miejsce: mało doświadczenia') : null,
+          time: formatMinutes(minutes),
+          options: chosen > 0 ? t('wybrane: {count}', { count: chosen }) : '',
+          party: partyIn ? (partyGoers ? countOf(partyGoers.length, 'echo', 'echa', 'ech') : t('bez ech')) : '',
+          loot: brings ? `${formatCompact(brings.xp >= 1e4 && brings.xp < 1e6 ? Math.round(brings.xp / 1000) * 1000 : brings.xp)}${partyIn ? '' : ' XP'}` : '',
+          creatures: `${known}/${dangers.length}`,
+          chest: dangers.length > 0 && known === dangers.length && !(character.bestiary ?? []).includes(area.id),
+          quick: character.quickHunts ? t('{known} z {all}', { known: character.quickHunts.left + (character.quickHunts.flash?.left ?? 0), all: character.quickHunts.count + (character.quickHunts.flash?.count ?? 0) }) : '',
+        });
+      };
+      compact();
+      return h('div', { class: 'stack' }, compactRest(character), page.element);
+    }
 
     return h(
       'div',

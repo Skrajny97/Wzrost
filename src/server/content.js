@@ -11,7 +11,7 @@ import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildConten
 import { withGateWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildGateOn } from './features.js';
-import { conquestBarsOn } from './features.js';
+import { conquestBarsOn, exploreCompactOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -531,6 +531,10 @@ export function publicContent() {
     // game-fx.js), where GAME_FX is on (features.js): a mock-up for the
     // author. False where it is off: no effect of them plays.
     gameFx: gameFxOn(),
+    // The condensed screens of the Eksploracja (src/client/
+    // explore-compact.js), where EXPLORE_COMPACT is on (features.js). False
+    // where it is off: the long screens of before 0.8.46.
+    exploreCompact: exploreCompactOn(),
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,

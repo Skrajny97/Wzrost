@@ -23178,7 +23178,7 @@ button.tcard-slot {
 
 /* On the computer the column is wider: the route a little taller. */
 :root[data-layout='desktop'] .expedition-route {
-  height: 156px;
+  height: 150px;
   margin: 8px 12px 6px;
 }
 
@@ -44775,4 +44775,819 @@ button.siege-tag {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--time), var(--gold));
+}
+
+/* The condensed screens of the Eksploracja (explore-compact.js;
+   EXPLORE_COMPACT; the author, 22.12.2026: „strasznie dużo
+   scrolluje się w wyprawach”): one card, its picture from edge to edge on
+   top, one thing to do under it and a row of the same squares. One frame
+   for everything (--bark-line), the System's blue only for what starts the
+   exploration, gold for a dot that something waits. A picture's pixel is a
+   whole number of the screen's (--px). */
+.ex-card {
+  --px: 3;
+
+  container-type: inline-size;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--bark-line);
+  border-radius: 6px;
+}
+
+/* A condensed screen ends above the chat's round button, so it needs less
+   room under it. */
+.with-chat-bubble .screen--game:has(.ex-card) {
+  padding-bottom: calc(var(--nav-height) + 56px + env(safe-area-inset-bottom));
+}
+
+.ex-body {
+  display: grid;
+  gap: 9px;
+  padding: 10px 14px 12px;
+}
+
+.ex-scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 156px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 1px solid var(--bark-line);
+  background: var(--scene-art, none) 50% 45% / calc(128px * var(--px)) auto no-repeat, var(--bg-deep);
+  color: inherit;
+  image-rendering: pixelated;
+}
+
+.ex-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(13, 17, 11, 0.55), transparent 45%);
+  pointer-events: none;
+}
+
+.ex-scene-marks {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ex-mark {
+  padding: 1px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 999px;
+  background: rgba(13, 17, 11, 0.85);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* A line that leads into a window: what, what it says, the way in. */
+.ex-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+}
+
+.ex-line[hidden] {
+  display: none;
+}
+
+.ex-line-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.ex-line-value {
+  flex: none;
+  max-width: 55%;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: right;
+}
+
+.ex-line > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* The threat's word in its colour, the only one of the four on the screen. */
+.ex-threat-line .ex-line-name strong {
+  color: inherit;
+}
+
+.ex-threat-line.threat--low .ex-line-name strong,
+.ex-trip .threat--low .ex-line-value,
+.ex-node-threat.threat--low {
+  color: var(--leaf);
+}
+
+.ex-threat-line.threat--moderate .ex-line-name strong,
+.ex-trip .threat--moderate .ex-line-value,
+.ex-node-threat.threat--moderate {
+  color: var(--gold);
+}
+
+.ex-threat-line.threat--high .ex-line-name strong,
+.ex-trip .threat--high .ex-line-value,
+.ex-node-threat.threat--high {
+  color: #e69a5c;
+}
+
+.ex-threat-line.threat--very-high .ex-line-name strong,
+.ex-trip .threat--very-high .ex-line-value,
+.ex-node-threat.threat--very-high {
+  color: var(--danger);
+}
+
+.ex-line .ex-trip-name,
+.ex-trip .ex-threat-line .ex-line-name strong {
+  color: var(--text);
+  font-size: 20px;
+}
+
+.ex-hint {
+  margin: -3px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.ex-hint .threat-safer {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.ex-hint .threat-safer-art {
+  display: none;
+}
+
+.ex-place .duration-end {
+  margin: -8px 0 0;
+  text-align: center;
+}
+
+.ex-place .duration-row,
+.ex-window .duration-row {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+
+.ex-place .duration-step {
+  min-height: 44px;
+}
+
+/* The squares. */
+.ex-squares {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.ex-square {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 2px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text);
+  font-family: var(--font-world);
+  text-align: center;
+  text-decoration: none;
+}
+
+.ex-square[hidden] {
+  display: none;
+}
+
+.ex-square:active {
+  border-color: var(--accent);
+}
+
+.ex-square-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  color: var(--accent);
+}
+
+.ex-square-art > img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.ex-square-art > .ex-square-land {
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.ex-square--shut .ex-square-land {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.ex-square-name {
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The Bestiariusz by its short name where the squares are narrow: five of
+   them, or a phone 360 px wide or narrower (container queries below). */
+.ex-square-name--short,
+.ex-squares--five .ex-square-name--long {
+  display: none;
+}
+
+.ex-squares--five .ex-square-name--short {
+  display: inline;
+}
+
+.ex-square-value {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A place's name and a class level may take two lines. */
+.ex-square[data-square='sign'] .ex-square-value,
+.ex-square[data-square='next'] .ex-square-value {
+  text-wrap: balance;
+  white-space: normal;
+}
+
+.ex-square-dot {
+  position: absolute;
+  top: -2px;
+  right: -8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.ex-square-dot[hidden] {
+  display: none;
+}
+
+/* A window's parts one under another, a thin line between them. */
+.ex-window {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ex-window:empty {
+  display: none;
+}
+
+.ex-window > p {
+  margin: 0;
+}
+
+/* The window has the frame and the name already. */
+.ex-window .hunt-yield,
+.ex-window .threat-gauge {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ex-window .hunt-yield-title {
+  display: none;
+}
+
+.ex-window .bestiary-chest {
+  justify-self: start;
+}
+
+.ex-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+}
+
+/* The exploration under way. */
+.ex-running .scene-walk {
+  border-radius: 0;
+}
+
+.ex-running .orb-host {
+  border-bottom: 1px solid var(--bark-line);
+}
+
+.ex-time {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ex-time .countdown {
+  margin: 0;
+  font-size: 34px;
+}
+
+.ex-caption {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.ex-caption--loss {
+  color: var(--danger);
+  text-align: center;
+}
+
+.ex-caption--large {
+  color: var(--text);
+  font-size: 17px;
+  text-align: center;
+}
+
+.ex-news {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-world);
+  text-align: left;
+}
+
+.ex-news[hidden] {
+  display: none;
+}
+
+.ex-news-art {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.ex-news-art > img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ex-news-text {
+  display: grid;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ex-news-text > strong {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A find says it all in its one sentence. */
+.ex-news-text > strong:only-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+.ex-news-text > span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.ex-news > svg {
+  color: var(--accent);
+}
+
+/* A land's picture: still, whole in height, its middle in sight. */
+.ex-land {
+  position: relative;
+  height: 288px;
+  overflow: hidden;
+  background: var(--scene-art, none) 50% 100% / calc(192px * var(--px)) auto no-repeat, var(--bg-deep);
+  image-rendering: pixelated;
+}
+
+.ex-land::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 17, 11, 0.42);
+}
+
+/* A land's places on the path in its picture. */
+.ex-nodes.area-path {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+}
+
+.ex-nodes.area-path > .ex-node {
+  position: absolute;
+  z-index: 1;
+  left: var(--x);
+  width: 32%;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+}
+
+.ex-nodes.area-path > .ex-node--high {
+  top: 14px;
+  margin: 0;
+}
+
+.ex-nodes.area-path > .ex-node--low {
+  top: 152px;
+  margin: 0;
+}
+
+.ex-node .area-circle {
+  width: 58px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(13, 17, 11, 0.7);
+}
+
+.ex-node-dot {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 17px);
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--bg-deep);
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.ex-node.area-tile--locked .area-circle,
+.ex-node.area-next-land--shut .area-circle {
+  border-color: var(--bark-line);
+}
+
+.ex-node--best .area-circle {
+  border-color: var(--system);
+  box-shadow: 0 0 0 3px rgba(13, 17, 11, 0.7), 0 0 16px 3px rgba(143, 227, 239, 0.5);
+}
+
+/* Only the recommended place glows: the day's sign has a square that names
+   its place. */
+.ex-node.area-tile--sign .area-circle {
+  filter: none;
+  animation: none;
+}
+
+/* The words of a place on their own calm plate, which the path goes behind
+   (as the captions of the Komora Czasu's niches). */
+.ex-node-plate {
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
+  margin-top: 3px;
+  padding: 2px 7px 3px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.92);
+}
+
+.ex-node .area-tile-name {
+  font-size: 14px;
+  line-height: 1.1;
+  text-shadow: none;
+}
+
+.ex-node .area-levels,
+.ex-node .lock-label,
+.ex-node-threat {
+  font-family: var(--font-system);
+  font-size: 11px;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+/* The circle over it has the lock already. */
+.ex-node .lock-label svg {
+  display: none;
+}
+
+.ex-node .area-badge--sign,
+.ex-node .area-wanted-tag {
+  display: none;
+}
+
+/* The lands nearest the character's level, as the Walka's squares. */
+.ex-land-doors .combat-doors-row {
+  gap: 12px 10px;
+}
+
+.ex-land-doors .combat-door {
+  width: calc((100% - 20px) / 3);
+  gap: 5px;
+}
+
+.ex-land-doors .combat-door-scene {
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.ex-land-door--yours .combat-door-scene {
+  border-color: var(--accent);
+}
+
+.ex-land-doors .combat-door-name {
+  padding: 0;
+  font-size: 14px;
+}
+
+/* The guild whose banner stands over the land, the character's own lit. */
+.ex-land-tag {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.ex-land-tag--own {
+  color: var(--gold);
+}
+
+.ex-lines {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.ex-lines > .ex-line {
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ex-lands > .week-line {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ex-line--rest {
+  min-height: 24px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.ex-line--rest .ex-line-value {
+  color: var(--time);
+}
+
+.ex-land-list {
+  padding: 0;
+}
+
+.ex-land-row--shut .region-later-art {
+  filter: grayscale(1) brightness(0.5);
+}
+
+/* A phone 360 px wide or narrower: the threat in one line. */
+@container (max-width: 340px) {
+  .ex-place .ex-scene,
+  .ex-trip .ex-scene {
+    height: 114px;
+  }
+
+  .ex-nodes.area-path > .ex-node--low {
+    top: 146px;
+  }
+
+  .ex-node-plate {
+    padding-inline: 3px;
+  }
+
+  .ex-threat-line {
+    font-size: 15px;
+  }
+
+  .ex-threat-line .ex-line-value {
+    font-size: 13px;
+  }
+
+  .ex-square-name {
+    font-size: 13px;
+  }
+
+  .ex-square:not(:only-child) > .ex-square-name--long {
+    display: none;
+  }
+
+  .ex-square:not(:only-child) > .ex-square-name--short {
+    display: inline;
+  }
+}
+
+@container (max-width: 300px) {
+  .ex-place .ex-threat-line .ex-line-value {
+    display: none;
+  }
+
+  .ex-squares {
+    gap: 5px;
+  }
+
+  .ex-square-value {
+    font-size: 10px;
+  }
+}
+
+/* A phone wider than 416 px, then a tablet and a computer, where the
+   picture stands beside the rest. */
+@container (min-width: 385px) {
+  .ex-scene {
+    --px: 4;
+
+    height: 176px;
+  }
+
+  .ex-land--places {
+    --px: 4;
+
+    height: 312px;
+  }
+
+  .ex-nodes.area-path > .ex-node--low {
+    top: 168px;
+  }
+
+}
+
+@container (min-width: 560px) {
+  .ex-split {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  }
+
+  .ex-split > .ex-scene {
+    --px: 3;
+
+    height: 100%;
+    min-height: 260px;
+    border-right: 1px solid var(--bark-line);
+    border-bottom: 0;
+  }
+
+  .ex-split > .ex-body {
+    align-content: center;
+  }
+
+  .ex-land--places {
+    height: 320px;
+  }
+
+  .ex-nodes.area-path > .ex-node--high {
+    top: 24px;
+  }
+
+  .ex-nodes.area-path > .ex-node--low {
+    top: 176px;
+  }
+}
+
+/* An exploration's report condensed: the result, the XP, the goods, what
+   was found as the same squares, and "Wyrusz ponownie". */
+.ex-report .result {
+  margin: 0;
+  text-align: center;
+}
+
+.ex-gains {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ex-report .report-tile {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ex-report .report-haul {
+  justify-content: center;
+}
+
+.ex-finds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ex-find {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--rarity, var(--bark-line));
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text);
+}
+
+.ex-find > img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ex-find-count {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(13, 17, 11, 0.85);
+  font-family: var(--font-system);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.ex-report .start-bar {
+  position: static;
+  padding: 0;
+  background: none;
+}
+
+/* The card has said the result and what it brought. */
+.ex-window .report-tiles,
+.ex-window .report-summary .result {
+  display: none;
+}
+
+.ex-window .report-summary {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ex-finished .ex-scene {
+  height: 240px;
 }

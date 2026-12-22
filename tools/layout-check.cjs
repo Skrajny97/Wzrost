@@ -478,7 +478,7 @@ const SHEETS = {
   // The Bestiariusz of the whole first land, from its row on the land's
   // screen, every creature met (#342: each one's weak points, Odporność na
   // magię and Atak żywiołem, the longest rows).
-  '#/walka/windfalls': [{ name: 'Bestiariusz', tap: '.danger-link >> nth=0', ready: '.danger-list', words: true }],
+  '#/walka/windfalls': [{ name: 'Bestiariusz', tap: '.danger-link, [data-square="creatures"] >> nth=0', ready: '.danger-list', words: true }],
   // The sheet of the Wieża Solo's next floor on a phone (a step's `phone`;
   // a computer has its panel, opened in TABS): a champion's with its guard,
   // the most on its plate and in its sheet.
