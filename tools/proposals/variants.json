@@ -1,5 +1,4 @@
 [
-  { "name": "propozycja, cios umiejętności kończy się na przywołańcu (jak w grze)", "set": { "balance.combat.summonThrough": 0 } },
-  { "name": "propozycja, za przywołańca przechodzi połowa reszty ciosu", "set": { "balance.combat.summonThrough": 0.5 } },
+  { "name": "propozycja, Chór Arcykapłana jak w grze", "set": { "skill:choir.heal": [0.08213, 0.09906], "skill:choir.chorus": [0.3063, 0.6126] } },
   { "name": "propozycja, Nieprzełamany Kolosa leczy jak w grze", "set": { "skill:unbroken.heal": [0.4233, 0.5738] } }
 ]
