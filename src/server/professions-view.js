@@ -5,11 +5,13 @@
 import {
   baseClasses,
   baseFamily,
+  brewCap,
   brewChance,
   carryLimit,
   companionAt,
   companionFormId,
   companionSlots,
+  cookCap,
   craftChance,
   craftCost,
   craftLevels,
@@ -349,6 +351,9 @@ export function professionsView(row, now) {
       // rounded up to a whole minute (brewMinutes).
       potionMinutes: potionMinutes(brewer.level, content(), perkOf(row, 'brewFaster')),
       maxMinutes: brewing.maxMinutes,
+      // The most potions one brewing holds, whatever the goods at hand, for
+      // the page that counts the Skrzynia Konta's too (chest-goods.js).
+      cap: brewCap(brewer.level, content(), perkOf(row, 'brewFaster')),
       bonusChance: potionChance,
       recipes: content().potions.map((potion) =>
         potion.level <= brewer.level
@@ -436,6 +441,8 @@ function cookingView(level, row) {
     place: cooking.place,
     dishMinutes: dishMinutes(level, content(), faster),
     maxMinutes: cooking.maxMinutes,
+    // The most dishes one cooking holds, as the brewing's.
+    cap: cookCap(level, content(), faster),
     mealMinutes: cooking.meal.minutes,
     about: cooking.about.map((_, index) => say(cooking, 'about', index)),
     mastery: masteryText(cooking, cooking.texts, level),

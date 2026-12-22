@@ -42,6 +42,7 @@ import {
   spiritGold,
   spiritSaleBlock,
   upgradeCost,
+  wantsOf,
 } from '../engine/index.js';
 import { content } from './content.js';
 import { buildingOn, fortressOn } from './features.js';
@@ -60,6 +61,7 @@ import {
   storeCollection,
   walletOf,
 } from './characters.js';
+import { goodsAtHand } from './at-hand.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { campShare } from './guild-lab.js';
@@ -71,8 +73,8 @@ const path = (id) => `$."${id}"`;
 export async function startBuilding(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
-  await beginBuilding(context.env.DB, player, body.buildingId, context.now);
-  return json({ character: characterView(await loadPlayer(context.env.DB, session.userId), context.now) }, 201);
+  const told = await beginBuilding(context.env.DB, player, body.buildingId, context.now);
+  return json({ ...told, character: characterView(await loadPlayer(context.env.DB, session.userId), context.now) }, 201);
 }
 
 const atTop = (building) =>
@@ -88,7 +90,8 @@ const shortOf = (building) =>
 // build is under way, it goes to the queue. The skipped introduction builds
 // the Ognisko this way too (tutorial.js). The camp's own level (buildingId
 // "camp") grows the same way, from its first level, which it has without
-// building.
+// building. The resources the character lacks come from the Skrzynia Konta
+// (at-hand.js), and the answer tells them (`fromChest`).
 export async function beginBuilding(db, player, buildingId, now) {
   const building = typeof buildingId === 'string' ? content().buildingsById[buildingId] : undefined;
   const fortress = Boolean(building) && building.id === content().camp.fortress?.id;
@@ -115,8 +118,7 @@ export async function beginBuilding(db, player, buildingId, now) {
   }
   const queue = buildQueue(player.row);
   if (buildsUnderWay(player.buildings, queue, now) > 0) {
-    await queueBuilding(db, player, building, queue, now);
-    return;
+    return queueBuilding(db, player, building, queue, now);
   }
   const built = buildingLevel(player.buildings[building.id], now);
   const level = Math.max(building.startLevel ?? 0, built);
@@ -124,7 +126,8 @@ export async function beginBuilding(db, player, buildingId, now) {
   if (level >= buildingTop(building, player.buildings, now, content())) throw atTop(building);
   const target = level + 1;
   const cost = upgradeCost(building, target);
-  if (missingFor(cost, walletOf(player.row)).length > 0) throw shortOf(building);
+  const hand = await resourcesFor(db, player, cost, now);
+  if (missingFor(cost, walletOf(hand.player.row)).length > 0) throw shortOf(building);
 
   const row = player.row;
   const stored = player.buildings[building.id];
@@ -191,9 +194,14 @@ export async function beginBuilding(db, player, buildingId, now) {
   // the one build the first had started, and each paid for it, below zero
   // too (the code review, 0.2.72).
   const changed_ = () => new ApiError(409, 'conflict', 'Obóz zmienił się w międzyczasie. Spróbuj ponownie.');
-  const [, started] = await atomically(db, [sameVersion(db, row), start, pay], changed_);
+  const [, started] = await hand.run([sameVersion(db, row), start, pay], changed_);
   if (started.meta.changes !== 1) throw changed_();
+  return hand.told;
 }
+
+// The camp's resources a cost takes, those the character lacks from the
+// Skrzynia Konta (at-hand.js); its gold is the character's own.
+const resourcesFor = (db, player, { gold: _, ...resources }, now) => goodsAtHand(db, player, wantsOf('resource', resources), now);
 
 // A build while another is under way: the level after those under way and
 // waiting, paid now, from the end of the last one, in the camp they leave
@@ -213,7 +221,8 @@ async function queueBuilding(db, player, building, queue, now) {
   }
   const target = level + 1;
   const cost = upgradeCost(building, target);
-  if (missingFor(cost, walletOf(player.row)).length > 0) throw shortOf(building);
+  const hand = await resourcesFor(db, player, cost, now);
+  if (missingFor(cost, walletOf(hand.player.row)).length > 0) throw shortOf(building);
   const startsAt = queueEnd(player.buildings, queue, now);
   const minutes = buildMinutes(building, target, plannedLevel(camp, player.buildings, queue), content());
   // The cost paid is kept with the build: "Anuluj" gives back exactly that.
@@ -225,7 +234,7 @@ async function queueBuilding(db, player, building, queue, now) {
   const spend = resources.length
     ? `, resources = json_set(resources, ${resources.map(() => '?, COALESCE(json_extract(resources, ?), 0) - ?').join(', ')})`
     : '';
-  const result = await db
+  const queued = db
     .prepare(
       `UPDATE characters SET gold = gold - ?${spend}, build_queue = ?, version = version + 1
        WHERE id = ? AND version = ? AND gold >= ?
@@ -239,9 +248,11 @@ async function queueBuilding(db, player, building, queue, now) {
       row.id, row.version, gold,
       ...resources.flatMap((id) => [path(id), cost[id]]),
       ...(running ? [row.id, running.buildingId, running.endsAt] : []),
-    )
-    .run();
-  if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Obóz zmienił się w międzyczasie. Spróbuj ponownie.');
+    );
+  const changed = () => new ApiError(409, 'conflict', 'Obóz zmienił się w międzyczasie. Spróbuj ponownie.');
+  const [result] = await hand.run([queued], changed);
+  if (result.meta.changes !== 1) throw changed();
+  return hand.told;
 }
 
 // "Anuluj" by a waiting build: it leaves the queue with the higher levels of
@@ -446,19 +457,23 @@ export async function exchangeResources(context) {
   const row = player.row;
   const level = buildingLevel(player.buildings[exchangeBuilding(content())?.id], now);
   const { from, to, amount } = body;
-  const block = exchangeBlock({ level, resources: walletOf(row), from, to, amount }, content());
-  if (block) throw new ApiError(block.code.startsWith('invalid') ? 400 : 409, block.code, block.message);
-  const given = amount * resourceExchange(level, content()).rate;
   const db = context.env.DB;
-  const result = await db
+  // The Skrzynia Konta's resources too (at-hand.js).
+  const given = amount * (resourceExchange(level, content())?.rate ?? 0);
+  const hand = await goodsAtHand(db, player, content().resourcesById[from] ? wantsOf('resource', { [from]: given }) : [], now);
+  const block = exchangeBlock({ level, resources: walletOf(hand.player.row), from, to, amount }, content());
+  if (block) throw new ApiError(block.code.startsWith('invalid') ? 400 : 409, block.code, block.message);
+  const exchange = db
     .prepare(
       `UPDATE characters SET resources = json_set(resources, ?, json_extract(resources, ?) - ?, ?, COALESCE(json_extract(resources, ?), 0) + ?), version = version + 1
        WHERE id = ? AND version = ? AND COALESCE(json_extract(resources, ?), 0) >= ?`,
     )
-    .bind(path(from), path(from), given, path(to), path(to), amount, row.id, row.version, path(from), given)
-    .run();
-  if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Obóz zmienił się w międzyczasie. Spróbuj ponownie.');
+    .bind(path(from), path(from), given, path(to), path(to), amount, row.id, row.version, path(from), given);
+  const changed = () => new ApiError(409, 'conflict', 'Obóz zmienił się w międzyczasie. Spróbuj ponownie.');
+  const [result] = await hand.run([exchange], changed);
+  if (result.meta.changes !== 1) throw changed();
   return json({
+    ...hand.told,
     exchanged: { from, to, given, amount },
     character: characterView(await loadPlayer(db, session.userId), now),
   });

@@ -70,6 +70,19 @@ export function dishMinutes(level, content, faster = 0) {
  */
 export const cookMinutes = (count, level, content, faster = 0) => Math.ceil(Math.round(count * dishMinutes(level, content, faster) * 1000) / 1000);
 
+// The most dishes the longest cooking holds, whatever the goods at hand.
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @param {number} [faster]
+ */
+export function cookCap(level, content, faster = 0) {
+  const { maxMinutes } = content.cooking;
+  let count = Math.floor(maxMinutes / dishMinutes(level, content, faster));
+  while (count > 0 && cookMinutes(count, level, content, faster) > maxMinutes) count -= 1;
+  return count;
+}
+
 // The most dishes of a recipe cooked at once: as many as the longest
 // cooking allows and the ingredients (`stock`: the Spiżarnia's and the
 // bag's herbs, by id) suffice for.
@@ -81,9 +94,7 @@ export const cookMinutes = (count, level, content, faster = 0) => Math.ceil(Math
  * @param {number} [faster]
  */
 export function mostDishes(dish, level, stock, content, faster = 0) {
-  const { maxMinutes } = content.cooking;
-  let count = Math.floor(maxMinutes / dishMinutes(level, content, faster));
-  while (count > 0 && cookMinutes(count, level, content, faster) > maxMinutes) count -= 1;
+  let count = cookCap(level, content, faster);
   for (const [id, need] of Object.entries(dish.ingredients)) count = Math.min(count, Math.floor((stock[id] ?? 0) / need));
   return count;
 }

@@ -28,6 +28,7 @@ import {
   scrollCost,
   scrollOrderMinutes,
   settleCrafting,
+  wantsOf,
   workshopReport,
   workElapsed,
 } from '../engine/index.js';
@@ -35,6 +36,7 @@ import { featGains } from './achievements.js';
 import { content } from './content.js';
 import { avatarMark, characterView, craftingState, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, walletOf, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
+import { goodsAtHand } from './at-hand.js';
 import { toHex } from './encoding.js';
 import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
@@ -58,18 +60,22 @@ import { withMinigame } from './minigame.js';
 // waits in the Przechowalnia (842, madeItems in storage.js).
 export async function startCrafting(context) {
   const body = await readJson(context.request);
-  const { session, player, avatar } = await requireWorker(context, body);
-  requireProfessions(player);
+  const { session, player: found, avatar } = await requireWorker(context, body);
+  requireProfessions(found);
   if (!craftingOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const { workshop } = content();
-  requireOpen(player, content().professionsById[workshop.profession]);
-  const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), workshop.profession);
+  requireOpen(found, content().professionsById[workshop.profession]);
+  const { level } = professionState(JSON.parse(found.row.professions ?? '{}'), workshop.profession);
   // As many as the parts and the resources allow (checked below).
   if (!Number.isSafeInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
-  const order = body.scroll === true || body.scroll === 'steady' ? scrollOrder(player.row, level, body.count, body.scroll === 'steady') : itemOrder(player.row, level, body);
+  const order = body.scroll === true || body.scroll === 'steady' ? scrollOrder(found.row, level, body.count, body.scroll === 'steady') : itemOrder(found.row, level, body);
   const { cost } = order;
 
   const now = context.now;
+  const db = context.env.DB;
+  // What the character lacks of them comes from the Skrzynia Konta, if it
+  // is there (at-hand.js).
+  const { player, told, run } = await goodsAtHand(db, found, [...wantsOf('part', cost.parts), ...wantsOf('resource', cost.resources)], now);
   // The parts include those of the table's orders done by now.
   const table = settleCrafting(craftingState(player.row), now);
   const { parts } = table;
@@ -86,10 +92,9 @@ export async function startCrafting(context) {
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const { row } = player;
-  const db = context.env.DB;
   // The batch holds only while the character is as read (atomic.js), so
   // the work starts only with what it takes taken by this request.
-  const [, taken] = await atomically(db, [
+  const [, taken] = await run([
     sameVersion(db, row),
     // The HP rested so far is saved, and resting goes on from now; the
     // Awatar's work leaves it be.
@@ -113,7 +118,7 @@ export async function startCrafting(context) {
     }),
   ]);
   if (taken.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return json({ ...told, character: characterView(await loadPlayer(db, session.userId), now) }, 201);
 }
 
 // The parts' exchange: `count` parts of a kind for `rate` times as many of
@@ -122,26 +127,28 @@ export async function startCrafting(context) {
 // now; saved only if the character is as seen, so two taps make one.
 export async function exchangeParts(context) {
   const body = await readJson(context.request);
-  const { session, player } = await requirePlayer(context);
-  requireProfessions(player);
+  const { session, player: found } = await requirePlayer(context);
+  requireProfessions(found);
   if (!craftingOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  requireOpen(player, content().professionsById[content().workshop.profession]);
+  requireOpen(found, content().professionsById[content().workshop.profession]);
   const now = context.now;
-  const table = settleCrafting(craftingState(player.row), now);
+  const db = context.env.DB;
   const { partId, count } = body;
+  const source = partSource(partId, content());
+  // The Skrzynia Konta's parts too (at-hand.js).
+  const { player, told, run } = await goodsAtHand(db, found, source ? wantsOf('part', { [source.partId]: count * source.rate }) : [], now);
+  const table = settleCrafting(craftingState(player.row), now);
   const block = partExchangeBlock({ parts: table.parts, partId, count }, content());
   if (block) throw new ApiError(block.code.startsWith('invalid') ? 400 : 409, block.code, block.message);
-  const source = partSource(partId, content());
   const given = count * source.rate;
   const parts = { ...table.parts, [source.partId]: table.parts[source.partId] - given, [partId]: (table.parts[partId] ?? 0) + count };
   const { row } = player;
-  const db = context.env.DB;
-  const result = await db
-    .prepare('UPDATE characters SET parts = ?, crafting = ?, version = version + 1 WHERE id = ? AND version = ?')
-    .bind(JSON.stringify(parts), JSON.stringify(table.queue), row.id, row.version)
-    .run();
+  const [result] = await run([
+    db.prepare('UPDATE characters SET parts = ?, crafting = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(parts), JSON.stringify(table.queue), row.id, row.version),
+  ]);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
   return json({
+    ...told,
     exchanged: { from: source.partId, partId, given, count },
     character: characterView(await loadPlayer(db, session.userId), now),
   });

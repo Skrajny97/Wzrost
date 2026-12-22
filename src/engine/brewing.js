@@ -52,6 +52,18 @@ export function potionMinutes(level, content, faster = 0) {
  */
 export const brewMinutes = (count, level, content, faster = 0) => Math.ceil(Math.round(count * potionMinutes(level, content, faster) * 1000) / 1000);
 
+// The most potions the longest brewing holds, whatever the goods at hand.
+/**
+ * @param {number} level
+ * @param {Content} content
+ */
+export function brewCap(level, content, faster = 0) {
+  const { maxMinutes } = content.brewing;
+  let count = Math.floor(maxMinutes / potionMinutes(level, content, faster));
+  while (count > 0 && brewMinutes(count, level, content, faster) > maxMinutes) count -= 1;
+  return count;
+}
+
 // The most potions of a recipe brewed at once: as many as the longest
 // brewing allows and the herbs and the ingredients at hand suffice for
 // (`stock`: the bag's herbs, the Spiżarnia's fish and crops and the parts,
@@ -63,9 +75,7 @@ export const brewMinutes = (count, level, content, faster = 0) => Math.ceil(Math
  * @param {Content} content
  */
 export function mostPotions(potion, level, stock, content, faster = 0) {
-  const { maxMinutes } = content.brewing;
-  let count = Math.floor(maxMinutes / potionMinutes(level, content, faster));
-  while (count > 0 && brewMinutes(count, level, content, faster) > maxMinutes) count -= 1;
+  let count = brewCap(level, content, faster);
   for (const [id, need] of [...Object.entries(potion.herbs), ...Object.entries(potion.ingredients ?? {})]) count = Math.min(count, Math.floor((stock[id] ?? 0) / need));
   return count;
 }

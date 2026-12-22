@@ -38,11 +38,13 @@ import {
   settingMark,
   transmuteBlock,
   transmuteGems,
+  wantsOf,
   weakerGem,
   workElapsed,
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
 import { featGains } from './achievements.js';
+import { goodsAtHand } from './at-hand.js';
 import { content } from './content.js';
 import { avatarMark, characterView, coreOf, currentHp, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, requireSimple, requireWorker, workOf, workTable } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
@@ -241,13 +243,17 @@ export async function jewelSettingPower(context) {
 // bag's room does not count: the jewels wait in the Przechowalnia (842).
 export async function startJewelcraft(context) {
   const body = await readJson(context.request);
-  const { session, player, avatar } = await requireWorker(context, body);
-  requireProfessions(player);
+  const { session, player: found, avatar } = await requireWorker(context, body);
+  requireProfessions(found);
   const { jewelcrafting } = content();
-  requireOpen(player, content().professionsById[jewelcrafting.profession]);
-  const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), jewelcrafting.profession);
+  requireOpen(found, content().professionsById[jewelcrafting.profession]);
+  const { level } = professionState(JSON.parse(found.row.professions ?? '{}'), jewelcrafting.profession);
   const now = context.now;
-  const order = body.set === true ? settingOrder(player, level, body) : jewelOrder(player, level, body);
+  const db = context.env.DB;
+  const order = body.set === true ? settingOrder(found, level, body) : jewelOrder(found, level, body);
+  // What the character lacks of the gems and the ore comes from the
+  // Skrzynia Konta, if it is there (at-hand.js).
+  const { player, told, run } = await goodsAtHand(db, found, wantsOf('mineral', order.cost), now);
   const have = mineralsOf(player.row);
   const short = Object.entries(order.cost).find(([id, amount]) => (have[id] ?? 0) < amount);
   if (short) throw new ApiError(409, 'no_minerals', `Brakuje: ${content().mineralsById[short[0]].name} (potrzeba ${short[1]}).`);
@@ -260,10 +266,9 @@ export async function startJewelcraft(context) {
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const { row } = player;
-  const db = context.env.DB;
   // The batch holds only while the character is as read (atomic.js), so the
   // work starts only with what it takes taken by this request.
-  const [, taken] = await atomically(db, [
+  const [, taken] = await run([
     sameVersion(db, row),
     // The HP rested so far is saved, and resting goes on from now; the
     // Awatar's work leaves it be.
@@ -286,7 +291,7 @@ export async function startJewelcraft(context) {
     }),
   ]);
   if (taken.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return json({ ...told, character: characterView(await loadPlayer(db, session.userId), now) }, 201);
 }
 
 // POST /api/professions/transmute: the przemiana of gems (913 A and B):
@@ -297,24 +302,27 @@ export async function startJewelcraft(context) {
 // once never use the same gems twice.
 export async function transmuteGemsNow(context) {
   const body = await readJson(context.request);
-  const { session, player } = await requirePlayer(context);
-  requireProfessions(player);
+  const { session, player: found } = await requirePlayer(context);
+  requireProfessions(found);
   const { jewelcrafting } = content();
-  requireOpen(player, content().professionsById[jewelcrafting.profession]);
-  const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), jewelcrafting.profession);
+  requireOpen(found, content().professionsById[jewelcrafting.profession]);
+  const { level } = professionState(JSON.parse(found.row.professions ?? '{}'), jewelcrafting.profession);
   const gemId = typeof body.gem === 'string' ? body.gem : '';
+  const db = context.env.DB;
+  // The Skrzynia Konta's gems too (at-hand.js), of a gem the data has.
+  const wants = content().mineralsById[gemId]?.kind === 'gem' ? wantsOf('mineral', { [gemId]: body.count * jewelcrafting.transmute.cost }) : [];
+  const { player, told, run } = await goodsAtHand(db, found, wants, context.now);
   const have = mineralsOf(player.row);
   const blocked = transmuteBlock({ gemId, count: body.count, have: have[gemId] ?? 0, level }, content());
   if (blocked) throw new ApiError(blocked.code === 'unknown_gem' || blocked.code === 'invalid_count' ? 400 : 409, blocked.code, blocked.message);
   const left = transmuteGems(have, gemId, body.count, content());
   const { row } = player;
-  const db = context.env.DB;
-  const [, saved] = await atomically(db, [
+  const [, saved] = await run([
     sameVersion(db, row),
     db.prepare('UPDATE characters SET minerals = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(left), row.id, row.version),
   ]);
   if (saved.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ transmuted: { from: gemId, to: nextGem(gemId, content())?.id ?? null, count: body.count }, character: characterView(await loadPlayer(db, session.userId), context.now) });
+  return json({ ...told, transmuted: { from: gemId, to: nextGem(gemId, content())?.id ?? null, count: body.count }, character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
 // The report of a work in the Szlifiernia (claimHunt sends a finished one
