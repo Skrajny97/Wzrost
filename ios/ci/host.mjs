@@ -133,7 +133,15 @@ const words = {
       const process = path && ['Insight.app/Insight', 'WebKit.WebContent', 'WebKit.GPU', 'WebKit.Networking'].find((one) => path.includes(one));
       if (process) found[process.replace('Insight.app/', 'app ').replace('WebKit.', '')] = { mb: Math.round(Number(rss) / 1024), cpu: Number(cpu.replace(',', '.')) };
     }
-    appendFileSync(join(out, 'measures.jsonl'), `${JSON.stringify({ at: name, ...found })}\n`);
+    // And what weighs on the Mac itself, the simulator's own processes too.
+    const biggest = stdout
+      .split('\n')
+      .map((line) => /^\s*(\d+)\s+([\d.,]+)\s+(.*)$/.exec(line))
+      .filter(Boolean)
+      .map(([, rss, cpu, path]) => ({ name: path.split('/').at(-1).slice(0, 30), mb: Math.round(Number(rss) / 1024), cpu: Number(cpu.replace(',', '.')) }));
+    const top = (by) => [...biggest].sort((a, b) => b[by] - a[by]).slice(0, 5).map((one) => `${one.name} ${one.mb} MB ${one.cpu}%`);
+    const { stdout: swap } = await run('sysctl', ['-n', 'vm.swapusage']);
+    appendFileSync(join(out, 'measures.jsonl'), `${JSON.stringify({ at: name, ...found, heavy: top('mb'), busy: top('cpu'), swap: /used = (\S+)/.exec(swap)?.[1] })}\n`);
   },
 };
 

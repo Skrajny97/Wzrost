@@ -28,9 +28,13 @@ env:
 
 jobs:
   simulator:
-    name: Symulator
+    name: Symulator, ${{ matrix.part }}
     runs-on: macos-26
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [droga, film]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -41,8 +45,12 @@ jobs:
 
       - name: Pliki strony w aplikacji
         run: |
+          # The app gets an older version of the page than the server has, so
+          # its first start brings the newer one (checked at the end).
+          echo '// An older version.' >> src/client/app.js
+          APP_VERSION=starsza node tools/ios-bundle.mjs
+          git checkout src/client/app.js
           node tools/client-manifest.mjs
-          node tools/ios-bundle.mjs
 
       - name: Symulator iPhone’a
         run: |
@@ -59,12 +67,6 @@ jobs:
           echo "$NAME"
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          # A Polish phone, before it starts for the first time.
-          settings="$HOME/Library/Developer/CoreSimulator/Devices/$DEVICE/data/Library/Preferences"
-          mkdir -p "$settings"
-          defaults write "$settings/.GlobalPreferences" AppleLanguages -array pl-PL
-          defaults write "$settings/.GlobalPreferences" AppleLocale pl_PL
-          defaults write "$settings/.GlobalPreferences" AppleKeyboards -array 'pl_PL@sw=QWERTY-Polish;hw=Automatic' 'emoji@sw=Emoji'
           xcrun simctl boot "$DEVICE"
 
       - name: Budowanie
@@ -86,6 +88,15 @@ jobs:
           openssl x509 -req -in game.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 30 -extfile game.ext -out game.crt 2> /dev/null
           xcrun simctl bootstatus "$DEVICE" > /dev/null
           xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          # A Polish phone, from its next start.
+          xcrun simctl spawn "$DEVICE" defaults write -g AppleLanguages -array pl-PL
+          xcrun simctl spawn "$DEVICE" defaults write -g AppleLocale pl_PL
+          xcrun simctl spawn "$DEVICE" defaults write -g AppleKeyboards -array 'pl_PL@sw=QWERTY-Polish;hw=Automatic' 'emoji@sw=Emoji'
+          xcrun simctl shutdown "$DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" > /dev/null
+          # What the build left behind takes the memory the simulator needs.
+          pkill -f XCBBuildService || true
           xcrun simctl keychain "$DEVICE" add-root-cert ca.crt
           cd "$GITHUB_WORKSPACE"
           node ios/ci/host.mjs "$DEVICE" "$RUNNER_TEMP/film" "$RUNNER_TEMP/game.key" "$RUNNER_TEMP/game.crt" > "$RUNNER_TEMP/host.log" 2>&1 &
@@ -93,7 +104,7 @@ jobs:
           curl -sf --max-time 10 --cacert "$RUNNER_TEMP/ca.crt" https://127.0.0.1:8788/api/health || { tail -n 30 "$RUNNER_TEMP/host.log"; exit 1; }
 
       # What a test prints of what it types stays in the log's file.
-      - name: Testy aplikacji
+      - name: Skrypt testów
         run: |
           cat > "$RUNNER_TEMP/tests.sh" <<'END'
           only=$1
@@ -104,32 +115,28 @@ jobs:
           grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
           exit $result
           END
-          bash "$RUNNER_TEMP/tests.sh" InsightTests
+
+      - name: Testy aplikacji
+        if: matrix.part == 'droga'
+        run: bash "$RUNNER_TEMP/tests.sh" InsightTests
 
       - name: Droga nowego gracza
-        if: ${{ !cancelled() && steps.game.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'droga' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/JourneyTests
 
-      - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() && steps.game.outcome == 'success' }}
-        with:
-          name: droga
-          path: ${{ runner.temp }}/film
-          retention-days: 14
-
       - name: Film dla autora
-        if: ${{ !cancelled() && steps.game.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/FilmTests
 
       - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() && steps.game.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         with:
           name: film
           path: ${{ runner.temp }}/film
           retention-days: 14
 
       - name: Liczby
-        if: ${{ !cancelled() && steps.game.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/MeasureTests
 
       - name: Zapis aplikacji i błędy
@@ -142,10 +149,12 @@ jobs:
           cat "$RUNNER_TEMP/film/measures.jsonl" 2> /dev/null || true
           grep -E '"(mark|failed)"' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 60 || true
           echo "Pobrane z serwera, bo aplikacja ich nie niesie: $(grep -c fetched "$RUNNER_TEMP/film/probe.jsonl")"
+          # The very first page was already the server's version.
+          grep -m1 '"page ' "$RUNNER_TEMP/film/probe.jsonl" | tee /dev/stderr | grep -q 'page dev'
 
       # As the App Store gets it, only unsigned: how big the app is.
       - name: Wielkość aplikacji
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'droga' }}
         working-directory: ios
         run: |
           xcodebuild build -project Insight.xcodeproj -scheme Insight -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/release" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/release.log" 2>&1 \
@@ -157,6 +166,33 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: wszystko
-          path: ${{ runner.temp }}/film
+          name: zapis-${{ matrix.part }}
+          path: |
+            ${{ runner.temp }}/film
+            !${{ runner.temp }}/film/*.mp4
+          retention-days: 14
+
+  # The film as a phone plays it, and a sheet of its frames to look through.
+  film:
+    name: Film na telefon
+    needs: simulator
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: film
+          path: film
+      - run: |
+          command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg > /dev/null; }
+          ffmpeg -v error -y -i film/insight.mp4 -vf 'fps=30,scale=804:-2:flags=lanczos' -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart insight-telefon.mp4
+          ffmpeg -v error -y -i insight-telefon.mp4 -vf "fps=1,scale=160:-1,drawtext=text='%{eif\:t\:d}':fontsize=24:fontcolor=yellow:box=1:boxcolor=black:x=4:y=4,tile=16x16" klatki-%d.jpg
+          ls -la
+      - uses: actions/upload-artifact@v6
+        with:
+          name: film-telefon
+          path: |
+            insight-telefon.mp4
+            klatki-*.jpg
           retention-days: 14

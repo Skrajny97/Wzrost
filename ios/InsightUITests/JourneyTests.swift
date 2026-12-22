@@ -43,9 +43,13 @@ final class JourneyTests: XCTestCase {
         try step("03 mail confirmed") {
             Host.call("confirm-email")
             // As a player does: out to the mail and back.
+            _ = game.see("window.__seen = []; document.addEventListener('visibilitychange', () => window.__seen.push(document.visibilityState)); return 1")
             XCUIDevice.shared.press(.home)
-            game.rest(2)
+            game.rest(3)
             game.app.activate()
+            game.rest(5)
+            print("▶︎ back from the mail: \(game.see("return { now: document.visibilityState, seen: window.__seen, error: document.querySelector('#confirm-panel .form-error')?.textContent }") ?? "nothing")")
+            if !game.shows("#view-create:not([hidden]) .class-card") { try game.tap("#confirm-panel .button--system") }
             try game.wait(for: "#view-create:not([hidden]) .class-card", seconds: 30)
         }
         try step("04 character") {

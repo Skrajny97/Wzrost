@@ -39,7 +39,12 @@ final class ClientSchemeHandler: NSObject, WKURLSchemeHandler {
         guard let url = task.request.url else { return }
         let path = url.path.isEmpty ? "/" : url.path
         // A new page begins: from here on it runs the newest whole set.
-        if path == "/" { files.switchToPending() }
+        if path == "/" {
+            files.switchToPending()
+            #if DEBUG
+            Probe.shared.mark("page \(files.current.version)")
+            #endif
+        }
         do {
             guard let data = try await contents(of: path) else {
                 try send(task, id, url, status: 404, type: "text/plain", data: Data())

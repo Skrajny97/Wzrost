@@ -62,7 +62,6 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self
         webView.uiDelegate = self
-        webView.isOpaque = false
         webView.backgroundColor = App.background
         webView.underPageBackgroundColor = App.background
         webView.scrollView.backgroundColor = App.background
@@ -83,6 +82,8 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     /// The newest version first, if it comes soon; then the page.
     private func start() {
         phase = .starting
+        cover.quiet()
+        cover.isHidden = false
         Task {
             let slow = Task {
                 try await Task.sleep(for: .seconds(1.5))
@@ -118,7 +119,6 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
 
     private func load() {
         cover.quiet()
-        cover.isHidden = false
         webView.load(URLRequest(url: App.page))
     }
 
@@ -237,7 +237,6 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         #if DEBUG
         Probe.shared.mark("page-process-ended")
         #endif
-        phase = .starting
         start()
     }
 }
