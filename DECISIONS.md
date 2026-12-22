@@ -3666,6 +3666,19 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Kropki Gildii: Podbój i Prośby (#552, 0.8.43, 22.12.2026)
+
+Autor (22.12.2026): „Podboje nie powinny się świecić na żółto powiadomieniem, jeśli Gildia ma wszystkie 3 tereny możliwe zajęte, za to Prośby od Gildii powinny wywoływać powiadomienie u innych graczy.”
+
+1. **Podbój, było.** Kropka świeciła, gdy na postać czekała skrzynia albo gdy został jej dziś atak, a gildia miała zaczęty pasek strażnika. Świeciła więc też wtedy, gdy gildia miała już wszystkie tereny, a gra i tak nie pozwalała zaatakować.
+2. **Podbój, jest.** Atak zapala kropkę tylko wtedy, gdy gildia może jeszcze zająć bite terytorium: ma mniej niż `conquest.maxHeld` terenów, nie ma terenu tego rodzaju i ma co najmniej `minActive` aktywnych członków (te same zasady, które odmawiają ataku). Skrzynia do odebrania dalej świeci, także przy trzech terenach, bo to nagroda tej postaci i kropka gaśnie po jej otwarciu (brakujący szczegół). O obronie terenów kropka nie mówi, bo bronią ich echa i gracz nic tam nie robi.
+3. **Prośby.** Prośba innego członka, której postać jeszcze nie widziała, zapala kropkę na zakładce Prośby, na Tablicy w grodzie, na Gildii w Społeczności i na dolnym pasku. Nie zapala jej własna prośba, prośba postaci z tego samego konta (nic sobie nie dają), prośba spełniona, wycofana ani po czasie, a postaci poniżej poziomu próśb nie zapala żadna. Kropka za dar bez podziękowania zostaje jak była. Dawanie nie ma w grze limitu dla gracza, więc nie ma czego sprawdzać.
+4. **Bez względu na zapasy (brakujący szczegół).** Kropka świeci także wtedy, gdy postać nie ma tego, o co ktoś prosi: może to zdobyć, a po obejrzeniu listy kropka i tak gaśnie.
+5. **Gaśnie po obejrzeniu listy.** Otwarcie Próśb gasi kropkę od razu i na wszystkich urządzeniach, a zwinięta lista sama się wtedy rozwija. Prośba, która przyjdzie przy otwartej liście, od razu się na niej pojawia. Kto dopiero dołączył, widzi kropkę tylko za prośby wciąż otwarte.
+6. **Skąd gra wie.** Znacznik leży obok znaczników czatu i ogłoszeń (`requests` w `characters.chat_seen`), bez nowej kolumny. Zapisuje chwilę, w której najnowsza prośba dotarła do postaci (dodanie prośby albo dołączenie do gildii, gdy było później), więc zmiana gildii niczego nie psuje. Serwer podaje ją w `asked` w `/api/guild/todo`, o które gra i tak pyta co minutę, z wierszy, które i tak czytał.
+7. **Bez powiadomień na telefon.** Prośby nie wysyłają powiadomień push: Ustawienia mają jeden wspólny przełącznik, więc każda prośba budziłaby telefony całej gildii.
+8. **Testy:** `test/guild-dots.test.js` (kropki na stronie), `test/guild-requests.test.js` i `test/conquest.test.js` (serwer).
+
 ## FAQ w grze (#550, 3040, 3041 C, 0.8.43, 22.12.2026)
 
 Autor: „musisz dać propozycje gdzie można wrzucić sekcję FAQ w grze - bo wiele pytań się powtarza. Powinna tam być opcja łatwego dodawania z pozycji Panelu Autora kolejnych pytań i odpowiedzi, a sama sekcja powinna być względnie łatwo dostępna dla graczy.”

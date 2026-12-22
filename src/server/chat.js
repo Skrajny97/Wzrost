@@ -570,8 +570,11 @@ export async function readChat(context) {
 // conversations: the Globalny, the Wymiana (where tags light it,
 // mentions.js), the English one where English is on, the guild's, under
 // "guild", its board, "notice", and its leaders', "lead", and the party's,
-// under "party".
-const seenChannels = () => [...chatChannels().map((channel) => channel.id), ...GUILD_KINDS, PARTY, STAFF];
+// under "party". The Prośby Gildii, no channel of the chat, keep their mark
+// with them, under "requests": the moment of the newest request seen
+// (guild-requests.js, `asked`).
+const REQUESTS = 'requests';
+const seenChannels = () => [...chatChannels().map((channel) => channel.id), ...GUILD_KINDS, PARTY, STAFF, REQUESTS];
 
 // What a character has read, as POST /api/chat/seen keeps it: the newest
 // message of each channel and of each private conversation, by the other
@@ -651,12 +654,12 @@ export async function latestChat(context) {
 }
 
 // POST /api/chat/seen {global: id}, {trade: id}, {english: id} where
-// English is on, {guild: id}, {notice: id}, {lead: id}, {party: id}, or {with:
-// character id, id}: the character has read a channel, or its private
-// conversation with that character, up to message `id` on one of its
-// devices; the others hear it from /api/chat/latest and put out the light
-// (the tester: a message read on the computer still waited as new on the
-// phone). A mark only goes forward.
+// English is on, {guild: id}, {notice: id}, {lead: id}, {party: id},
+// {requests: moment} for the Prośby Gildii, or {with: character id, id}: the
+// character has read a channel, or its private conversation with that
+// character, up to message `id` on one of its devices; the others hear it
+// from /api/chat/latest and put out the light (the tester: a message read on
+// the computer still waited as new on the phone). A mark only goes forward.
 export async function markChatSeen(context) {
   const { character, db } = await requireChatter(context);
   const body = await readJson(context.request);

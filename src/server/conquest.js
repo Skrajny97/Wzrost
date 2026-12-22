@@ -349,16 +349,31 @@ export async function conquestView(db, player, guild, now) {
 
 // Whether something waits in Podbój for the guild's dots (guild-todo.js):
 // a chest of a hold to open, or an attack left today while the guild
-// strikes a guardian.
+// strikes a guardian whose territory it may still take: not with all its
+// maxHeld territories held (the author, 22.12.2026: „Podboje nie powinny się
+// świecić na żółto powiadomieniem, jeśli Gildia ma wszystkie 3 tereny
+// możliwe zajęte”), nor one of that kind, nor with too few active members,
+// as the attack would be refused then (takeRefusal). The members are read
+// only once everything else says there is an attack to make.
 export async function conquestTodo(db, row, guild, now) {
   if (!conquestOn() || !guild) return false;
   const day = questPeriod('daily', now, content()).key;
-  const [chest, used, striking] = await db.batch([
+  const [chest, used, own] = await db.batch([
     db.prepare('SELECT 1 FROM conquest_chests WHERE character_id = ? AND opened_at IS NULL AND created_at >= ? LIMIT 1').bind(row.id, row.created_at),
     attacksToday(db, row, day),
-    db.prepare('SELECT 1 FROM conquest_bars b JOIN conquest_territories t ON t.id = b.territory_id AND t.tenure = b.tenure AND t.guild_id IS NULL WHERE b.guild_id = ? AND b.hp > 0 LIMIT 1').bind(guild.id),
+    // The kinds the guild holds, and those of the guardians it strikes.
+    db
+      .prepare(
+        `SELECT t.kind, t.guild_id IS NOT NULL AS held FROM conquest_territories t
+         WHERE t.guild_id = ?1 OR (t.guild_id IS NULL AND EXISTS (SELECT 1 FROM conquest_bars b WHERE b.territory_id = t.id AND b.tenure = t.tenure AND b.guild_id = ?1 AND b.hp > 0))`,
+      )
+      .bind(guild.id),
   ]);
-  return chest.results.length > 0 || (striking.results.length > 0 && (used.results[0]?.count ?? 0) < rules().attacksPerDay);
+  if (chest.results.length > 0) return true;
+  if ((used.results[0]?.count ?? 0) >= rules().attacksPerDay) return false;
+  const held = own.results.filter((one) => one.held);
+  if (!own.results.some((one) => !one.held && !placeRefusal(held, one.kind))) return false;
+  return !activeRefusal(await membersOf(db, guild.id, now));
 }
 
 // --- The routes -----------------------------------------------------------
@@ -389,11 +404,16 @@ async function territoryOf(db, body) {
 // What stops the character's guild from taking one more territory of
 // `kind`, or null: fewer than minActive active members, maxHeld held, one
 // of that kind held (1418 A, 1427 C).
-function takeRefusal(members, held, kind) {
+const takeRefusal = (members, held, kind) => activeRefusal(members) ?? placeRefusal(held, kind);
+
+function activeRefusal(members) {
   const conquest = rules();
-  if (members.filter((member) => member.active).length < conquest.minActive) {
-    return new ApiError(409, 'not_qualified', filled(errors().notQualified, { count: conquest.minActive, days: conquest.activeDays }));
-  }
+  if (members.filter((member) => member.active).length >= conquest.minActive) return null;
+  return new ApiError(409, 'not_qualified', filled(errors().notQualified, { count: conquest.minActive, days: conquest.activeDays }));
+}
+
+function placeRefusal(held, kind) {
+  const conquest = rules();
   if (held.some((one) => one.kind === kind)) return new ApiError(409, 'kind_taken', words().kindTaken);
   if (held.length >= conquest.maxHeld) return new ApiError(409, 'full', filled(words().full, { max: conquest.maxHeld }));
   return null;
