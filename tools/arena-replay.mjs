@@ -187,8 +187,10 @@ const PROPOSAL = process.env.PROPOSAL === '1';
 // value it takes on top of the proposal: "skill:<id>.<param>" for a skill of
 // a form or a class (its params; its "cooldown" and "once" are the skill's
 // own; "pack.0.hp" reaches into a pack), "trait:<form>.<param>" for a form's
-// trait, and a plain path ("balance.combat.reflectCap") for the rest; null
-// drops the value.
+// trait, "form:<form>.<key>" and "class:<class>.<key>" for a form's or a
+// class's own value (its "growth": the stats a class level gives), and a
+// plain path ("balance.combat.reflectCap") for the rest; null drops the
+// value.
 const put = (data, path, value) => {
   const [head, ...rest] = path.split('.');
   let target = data;
@@ -203,6 +205,11 @@ const put = (data, path, value) => {
     const form = data.evolutions.evolutions.find((one) => one.id === head.slice('trait:'.length));
     if (!form?.trait) throw new Error(`variants.json: no trait in ${path}`);
     target = form.trait.params ??= {};
+    keys = rest;
+  } else if (head.startsWith('form:') || head.startsWith('class:')) {
+    const [kind, id] = head.split(':');
+    target = (kind === 'form' ? data.evolutions.evolutions : data.classes).find((one) => one.id === id);
+    if (!target) throw new Error(`variants.json: no ${head}`);
     keys = rest;
   }
   for (const key of keys.slice(0, -1)) {

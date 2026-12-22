@@ -42168,6 +42168,11 @@ button.siege-tag {
   color: var(--danger);
 }
 
+/* On a copy too many of its kind: that it goes from the map. */
+.conquest-surplus {
+  color: var(--gold);
+}
+
 /* The race for a free copy (1435 B): how many other guilds strike its
    guardian and how far the furthest is. */
 .conquest-race {
@@ -42375,6 +42380,234 @@ button.siege-tag {
   color: var(--text-muted);
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* A bar's words over its HP on a narrow phone, rather than the HP cut. */
+.conquest-bar .meter-label {
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+/* The defenders with their HP bars (CONQUEST_BARS): each a row as the
+   guardian's, a tap picks the target. */
+.conquest-foes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+
+.conquest-foes-count {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.conquest-foes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conquest-foe,
+.conquest-foe-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.conquest-foe {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.conquest-foe--open {
+  padding: 0;
+  border: 0;
+}
+
+.conquest-foe-pick {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.conquest-foe-pick:hover {
+  border-color: var(--bark-line);
+}
+
+.conquest-foe-pick:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.conquest-foe-pick[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.1);
+}
+
+.conquest-foe-face {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 35%, #1c2b2f, #0a1114);
+  color: var(--text-muted);
+}
+
+.conquest-foe-who {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.conquest-foe-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+
+.conquest-foe-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.conquest-foe .meter {
+  gap: 3px;
+}
+
+.conquest-foe .meter-label {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.conquest-foe .meter-track,
+.conquest-foe .meter-fill {
+  display: block;
+}
+
+.conquest-foe .meter-track {
+  height: 8px;
+}
+
+.conquest-foe .meter-fill {
+  height: 100%;
+}
+
+.conquest-foe--down {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.conquest-foe--down .conquest-foe-face {
+  filter: grayscale(1) brightness(0.7);
+}
+
+.conquest-foe--down .conquest-foe-name,
+.conquest-foe--down .meter-value {
+  color: var(--text-muted);
+}
+
+.conquest-foe-beaten {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--leaf);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+/* One of the guild's own defenders beaten by another. */
+.conquest-copy--ours .conquest-foe-beaten {
+  color: var(--danger);
+}
+
+.conquest-target {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.conquest-target-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.conquest-hits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 0;
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.conquest-hits-label {
+  color: var(--text-muted);
+}
+
+.conquest-hit--own {
+  color: var(--gold);
+}
+
+.conquest-assault {
+  align-items: flex-start;
+}
+
+.conquest-assault svg {
+  margin-top: 2px;
+}
+
+/* The three defenders' bars on a territory's plate, on the map. */
+.conquest-foe-pips {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.conquest-foe-pip {
+  display: block;
+  flex: none;
+  width: clamp(10px, 3.4cqw, 14px);
+  height: 4px;
+  overflow: hidden;
+  outline: 1px solid rgba(200, 85, 61, 0.45);
+  outline-offset: -1px;
+  background: var(--hp-track);
+}
+
+.conquest-foe-pip-fill {
+  display: block;
+  height: 100%;
+  background: var(--hp);
+}
+
+.conquest-legend .conquest-foe-pip {
+  width: 12px;
 }
 
 /* The loot at the character's level: an hour and a day. */
@@ -45209,4 +45442,16 @@ button.siege-tag {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--time), var(--gold));
+}
+
+/* The iPhone app (native-app.js): the page lies under the notch too, so
+   whatever scrolls there passes behind a strip as dark as the top bar. */
+.ios-app body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 19;
+  height: env(safe-area-inset-top);
+  background: var(--bg-deep);
+  pointer-events: none;
 }

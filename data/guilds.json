@@ -363,6 +363,7 @@
       "wardenFemale": "{name} zostaje Strażniczką Sztandaru.",
       "conquestTaken": "Podbój: gildia zajmuje terytorium {territory}. Ostatni cios: {name}.",
       "conquestWon": "Podbój: gildia odbiera terytorium {territory} gildii [{tag}] {guild}. Ostatni pojedynek: {name}.",
+      "conquestWonBars": "Podbój: gildia odbiera terytorium {territory} gildii [{tag}] {guild}. Ostatni cios: {name}.",
       "conquestLost": "Podbój: [{tag}] {guild} odbiera gildii terytorium {territory} po {hours} godz. Skrzynie za te godziny czekają w Podboju.",
       "conquestEnded": "Podbój: terytorium {territory} wraca do Systemu po {hours} godz. Skrzynie za te godziny czekają w Podboju."
     }
@@ -1686,6 +1687,8 @@
       "heldSince": "Władają od {time}",
       "ownSince": "Władacie od {time}",
       "endsIn": "Wraca do Systemu za {time}",
+      "surplus": "Ta kopia zniknie z mapy, gdy wróci do Systemu.",
+      "surplusTake": "Przejęcie nie przedłuża jej czasu.",
       "shield": "Ochrona Systemu jeszcze {time}",
       "guardian": "Strażnik: {name}",
       "level": "poz. {level}",
@@ -1720,6 +1723,7 @@
       "bonusHours": "{hours} h łupu więcej",
       "bonusReached": "premia zdobyta",
       "bonusIn": "premia za {time}",
+      "bonusNever": "za krótko na premię",
       "summary": "Podbój Twojej gildii",
       "slotFree": "Wolne miejsce",
       "slotFreeLine": "Pokonajcie strażnika wolnego terytorium albo złamcie echa obrońców cudzego.",
@@ -1751,6 +1755,42 @@
       "timePointsChance": "Skrzynia za pełną dobę władania: {chance}% szansy na {min}–{max} Punktów Czasu. Za krótsze władanie szansa jest mniejsza.",
       "timePointForms": ["Punkt Czasu", "Punkty Czasu", "Punktów Czasu"],
       "nothing": "nic, bo władanie trwało za krótko",
+      "bars": {
+        "defendersLead": "Terytorium bierze gildia, która pierwsza pokona całą trójkę.",
+        "ownQuiet": "Nikt teraz nie atakuje Waszych obrońców.",
+        "ownAssault": "zbiła {percent}% HP obrońców.",
+        "ownAssaultMore": "Inne atakujące gildie: {count}.",
+        "beatenForms": { "male": "pokonany", "female": "pokonana" },
+        "brokenCount": "Pokonani: {broken} z {total}",
+        "pick": "Cel: {name}",
+        "hits": "Kto ile zbił:",
+        "hit": "{name} {percent}%",
+        "you": "Ty",
+        "assaultOthers": "Atakuje ich też {count} {guilds}. Prowadząca zbiła już {percent}% ich HP.",
+        "defenderBar": "Pasek obrońcy: {name}",
+        "defenderTitle": "Walka z obrońcą: {name}",
+        "struck": "Zbijasz {damage} HP z paska obrońcy: {name}.",
+        "beaten": "Pasek pusty: {name} już nie broni terytorium.",
+        "takenBack": "Cała trójka pokonana: {territory} przechodzi na Twoją gildię!",
+        "emptied": "Cała trójka pokonana, ale terytorium nie przeszło na Twoją gildię.",
+        "slotFreeLine": "Pokonajcie strażnika wolnego terytorium albo trójkę obrońców cudzego.",
+        "legendBars": "HP obrońców",
+        "errors": {
+          "held": "To terytorium ma już właściciela. Pokonaj jego obrońców.",
+          "broken": "Ten obrońca jest już pokonany."
+        },
+        "how": [
+          "Ziemie Niczyje mają dziewięć rodzajów terytoriów, każdy z innym łupem. Im więcej gildii gra, tym więcej kopii każdego rodzaju: jedna na każde rozpoczęte 7 gildii z co najmniej 3 członkami aktywnymi w ostatnich 7 dniach.",
+          "Wolnego terytorium pilnuje strażnik Systemu. Każda gildia bije własny pasek jego HP, a terytorium bierze ta, która pierwsza go opróżni.",
+          "Każda postać ma 3 ataki Podboju dziennie, nowe o północy. Klasa dnia, Róg zbiórki i podcięcia działają jak przy Bestii Gildii.",
+          "Cudzego terytorium broni 3 członków gildii, która nim włada. Wybierasz jednego z nich i walczysz z nim jak na Arenie. Ile HP mu zbijesz, tyle ubywa z jego paska, więc następna osoba z Twojej gildii walczy już z osłabionym.",
+          "Zbite HP nie wraca do końca władania. Obrońca może się leczyć tylko w trakcie walki. Każda gildia bije własne paski obrońców, a terytorium bierze ta, która pierwsza pokona całą trójkę.",
+          "Po zmianie właściciela terytorium ma godzinę ochrony Systemu.",
+          "Gildia ma najwyżej 3 terytoria, najwyżej jedno każdego rodzaju.",
+          "Za każdą godzinę władania każdy członek gildii zgarnie łup terytorium, liczony od poziomu swojej postaci. Po 12 godzinach władania z rzędu dochodzi premia.",
+          "Po 24 godzinach od zdobycia terytorium wraca do Systemu ze świeżym strażnikiem, a każdy członek dostaje swój łup w skrzyni."
+        ]
+      },
       "errors": {
         "locked": "Gildie odblokujesz na poziomie postaci {level}.",
         "noGuild": "Nie należysz do gildii.",

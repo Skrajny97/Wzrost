@@ -457,6 +457,90 @@ describe('Podbój on', () => {
     assert.equal((await chest('mira')).last.state, 'unearned');
   });
 
+  // A kind with a copy too many (the author, 22.12.2026: „Wszystkiego w
+  // Podboju jest po jednej kopii poza Skarbcem i Obeliskiem Systemu juz od
+  // dluzszego czasu”): taken from guild to guild, it had a new clock every
+  // time and never came back to the System to go.
+  describe('a copy too many of a kind', () => {
+    // Gontyna's hold of a copy since 5 hours, till `ends`, by its three weak
+    // members; the Kruki's Wrona and Kruk of level 200.
+    const NAMES = ['Wódz', 'Druh', 'Mira'];
+    async function held(kind, copy, ends) {
+      await run('INSERT OR IGNORE INTO conquest_territories (kind, copy, tenure, guild_id, since) VALUES (?, ?, 1, NULL, ?)', kind, copy, TUESDAY - 9 * HOUR);
+      const place = await territory(kind, copy);
+      await run('UPDATE conquest_territories SET guild_id = ?, tenure = 2, since = ?, ends_at = ?, shield_until = ? WHERE id = ?', await guildOf('GT'), TUESDAY - 5 * HOUR, ends, TUESDAY - 4 * HOUR, place.id);
+      for (const [index, name] of NAMES.entries()) await run('INSERT INTO conquest_defenders (territory_id, tenure, character_id, place) VALUES (?, 2, ?, ?)', place.id, await idOf(name), index);
+    }
+    async function scene() {
+      clock.now = TUESDAY;
+      await gontyna();
+      await kruki();
+      await view('wodz');
+      await run("UPDATE characters SET level = 1, class_level = 1, created_at = ? WHERE name IN ('Wódz', 'Druh', 'Mira')", TUESDAY - DAY);
+      for (const name of ['Wrona', 'Kruk']) await makeClimber(await server.db(), await idOf(name));
+    }
+    // All three echoes broken by `login`: the territory taken.
+    async function take(login, kind, copy) {
+      const place = await territory(kind, copy);
+      for (const name of NAMES) {
+        const duel = await as(login, 'POST', '/api/guild/conquest/challenge', { territory: place.id, defender: await idOf(name) });
+        assert.equal(duel.data.duel?.result, 'win', JSON.stringify(duel.data).slice(0, 300));
+      }
+      return territory(kind, copy);
+    }
+    const copiesOf = async (kind) => (await all('SELECT copy, guild_id FROM conquest_territories WHERE kind = ? ORDER BY copy', kind)).map((one) => [one.copy, one.guild_id !== null]);
+    const surplusOf = async (login, kind) => (await view(login)).territories.filter((one) => one.kind === kind).map((one) => one.surplus);
+
+    test('taken from another guild it keeps its clock and goes from the map once it ends; a rightful one gets 24 hours', async () => {
+      await scene();
+      const ends = TUESDAY + 6 * HOUR;
+      await held('mine', 1, ends);
+      await held('mine', 2, TUESDAY + 19 * HOUR);
+      await held('forge', 1, TUESDAY + 6 * HOUR);
+      // Two guilds play: one copy of each kind is right.
+      assert.deepEqual([await surplusOf('wrona', 'mine'), await surplusOf('wrona', 'forge')], [[true, true], [false]]);
+      const mine = await take('wrona', 'mine', 1);
+      assert.deepEqual([mine.guild_id, mine.since, mine.ends_at, mine.shield_until], [await guildOf('KR'), TUESDAY, ends, TUESDAY + rules.protectionHours * HOUR]);
+      const forge = await take('kruk', 'forge', 1);
+      assert.deepEqual([forge.guild_id, forge.ends_at], [await guildOf('KR'), TUESDAY + rules.holdHours * HOUR]);
+      // On time it is back with the System and gone, the other copy stays, no
+      // longer one too many, and once it is free too there is still one.
+      await cron(ends);
+      assert.deepEqual(await copiesOf('mine'), [[2, true]]);
+      assert.equal((await first("SELECT COUNT(*) AS count FROM conquest_chests WHERE kind = 'mine' AND hours = 6")).count, 3);
+      clock.now = ends;
+      assert.deepEqual(await surplusOf('wrona', 'mine'), [false]);
+      await cron(TUESDAY + 19 * HOUR);
+      assert.deepEqual(await copiesOf('mine'), [[2, false]]);
+      await cron(TUESDAY + 20 * HOUR);
+      assert.deepEqual(await copiesOf('mine'), [[2, false]]);
+    });
+
+    test('its shield ends with it; more guilds playing keep it, with 24 hours again', async () => {
+      await scene();
+      const soon = TUESDAY + 20 * 60000;
+      await held('mine', 1, soon);
+      await held('mine', 2, TUESDAY + 9 * HOUR);
+      const mine = await take('wrona', 'mine', 1);
+      assert.deepEqual([mine.ends_at, mine.shield_until], [soon, soon]);
+      // Six more guilds of three: eight call for two copies of each kind.
+      await run("INSERT INTO users (login, password_hash, created_at, seen_at) VALUES ('reszta', 'x', 1, ?)", TUESDAY + 3 * HOUR);
+      const { id: user } = await first("SELECT id FROM users WHERE login = 'reszta'");
+      for (let n = 1; n <= 6; n += 1) {
+        await run('INSERT INTO guilds (name, name_key, tag, created_at) VALUES (?, ?, ?, 1)', `Gród ${n}`, `gród ${n}`, `G${n}`);
+        for (let m = 1; m <= 3; m += 1) {
+          await run("INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, level, class_level, position, hp, hp_at, created_at) SELECT ?, 'aside', ?, ?, class_id, appearance, 50, 50, position, hp, hp_at, 1 FROM characters WHERE name = 'Sowa'", user, `Osadnik ${n}${m}`, `osadnik ${n}${m}`);
+          await run("INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES (?, ?, 'member', 2)", await idOf(`Osadnik ${n}${m}`), await guildOf(`G${n}`));
+        }
+      }
+      assert.deepEqual(await surplusOf('wrona', 'mine'), [false, false]);
+      await cron(soon);
+      assert.deepEqual(await copiesOf('mine'), [[1, false], [2, true]]);
+      const second = await take('kruk', 'mine', 2);
+      assert.equal(second.ends_at, TUESDAY + rules.holdHours * HOUR);
+    });
+  });
+
   // The copies are counted anew every hour on the hour too, not only when a
   // hold ends, so that more guilds playing, or a new guildsPerCopy (7 since
   // 0.8.40, 6 since 0.8.31, 5 before), show on the map within the hour.

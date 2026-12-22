@@ -12,3 +12,7 @@ checks/
 .claude/worktrees/
 # Python bytecode from the art tools.
 __pycache__/
+# The page's files with their hashes, made before each deployment
+# (tools/client-manifest.mjs), and what the iPhone app is built from.
+src/client/client-manifest.json
+ios/build/

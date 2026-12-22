@@ -3,12 +3,19 @@
 # screens, the install steps and a name already taken. The game runs locally
 # in the job, so nothing touches the live game. Run by hand from the Actions
 # tab or the API; the screenshots and report.md go to the iphone-checks
-# branch.
+# branch. With `what: measure` it measures instead what the game's moving
+# things cost in that engine (tools/webkit-cost.mjs, cost.md there).
 
 name: iPhone (WebKit)
 
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: Przejście gry (check) albo koszt animacji (measure)
+        type: choice
+        options: [check, measure]
+        default: check
 
 permissions:
   contents: write
@@ -20,7 +27,8 @@ concurrency:
 jobs:
   check:
     name: Przejście gry
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 has no WebKit for the newer ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
@@ -40,7 +48,14 @@ jobs:
           npx wrangler dev --local-protocol https --var TEST_LOGINS: > "$RUNNER_TEMP/dev.log" 2>&1 &
           for i in $(seq 1 120); do curl -sk -o /dev/null https://127.0.0.1:8787/api/health && break; sleep 1; done
           curl -skf https://127.0.0.1:8787/api/health
+      - name: Koszt animacji
+        if: ${{ inputs.what == 'measure' }}
+        env:
+          BROWSER: webkit
+          OUT: checks/iphone-cost
+        run: node tools/webkit-cost.mjs
       - name: Przejście gry
+        if: ${{ inputs.what != 'measure' }}
         env:
           BROWSER: webkit
           OUT: checks/iphone
@@ -48,9 +63,11 @@ jobs:
       # Also after a failed step: its screenshot shows what went wrong.
       - name: Zapis na gałęzi iphone-checks
         if: ${{ always() }}
+        env:
+          DIR: ${{ inputs.what == 'measure' && 'checks/iphone-cost' || 'checks/iphone' }}
         run: |
-          [ -d checks/iphone ] || exit 0
-          mkdir -p "$RUNNER_TEMP/checks" && cp -r checks/iphone/. "$RUNNER_TEMP/checks/"
+          [ -d "$DIR" ] || exit 0
+          mkdir -p "$RUNNER_TEMP/checks" && cp -r "$DIR/." "$RUNNER_TEMP/checks/"
           cp "$RUNNER_TEMP/dev.log" "$RUNNER_TEMP/checks/dev.log" || true
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -60,7 +77,7 @@ jobs:
             git checkout --orphan iphone-checks
             git rm -rf --quiet .
           fi
-          rm -rf checks/iphone && mkdir -p checks/iphone && cp -r "$RUNNER_TEMP/checks/." checks/iphone/
-          git add -f checks/iphone
+          rm -rf "$DIR" && mkdir -p "$DIR" && cp -r "$RUNNER_TEMP/checks/." "$DIR/"
+          git add -f "$DIR"
           git commit -m "Przejście gry w WebKit: ${GITHUB_SHA::7}" || exit 0
           git push origin iphone-checks

@@ -1,0 +1,83 @@
+import XCTest
+
+/// A new player's way through the app, in the simulator, against the game
+/// running beside it (.github/workflows/ios.yml): the sign-up, the
+/// narrator's introduction up to the first exploration, the chat, the Sklep
+/// Systemu, a notification, and the phone without a network.
+@MainActor
+final class JourneyTests: XCTestCase {
+    override func setUp() async throws {
+        continueAfterFailure = false
+    }
+
+    private func step(_ name: String, _ body: () throws -> Void) rethrows {
+        print("▶︎ \(name)")
+        try body()
+        Host.call("shot \(name.lowercased().replacing(" ", with: "-"))")
+    }
+
+    func testNewPlayer() throws {
+        Host.call("network on")
+        let game = Game.launch()
+        // Made up for this run; never printed.
+        let login = "nowy\(Int(Date().timeIntervalSince1970) % 1_000_000)"
+        let password = UUID().uuidString.lowercased().prefix(12)
+
+        try step("01 start") { try game.wait(for: "#view-auth", seconds: 60) }
+        try step("02 new account") {
+            try game.tap("[data-auth-mode=register]")
+            try game.type(login, into: "#register-login")
+            try game.type("\(login)@insight.test", into: "#register-email")
+            try game.type(String(password), into: "#register-password")
+            game.hideKeyboard()
+            try game.tap("label[for=register-adult]")
+            try game.tap("#register-form button[type=submit]")
+            try game.wait(for: "#view-confirm:not([hidden]), #view-create:not([hidden])", seconds: 30)
+        }
+        try step("03 mail confirmed") {
+            Host.call("confirm-email")
+            // As a player does: out to the mail and back.
+            XCUIDevice.shared.press(.home)
+            game.rest(2)
+            game.app.activate()
+            try game.wait(for: "#view-create:not([hidden]) .class-card", seconds: 30)
+        }
+        try step("04 character") {
+            try game.tap("[data-look=female]")
+            try game.tap(".class-card[data-class-id=archer]")
+            try game.type("Wierzba", into: "#character-name")
+            game.hideKeyboard()
+            try game.tap("#create-screen button[type=submit]")
+            try game.wait(for: ".narrator[open]", seconds: 30)
+            game.rest(2)
+        }
+        try step("05 introduction") { try followNarrator(game, until: "hunt") }
+        try step("06 first exploration") { game.rest(3) }
+        try step("07 chat") {
+            _ = game.see("document.querySelector('.guide-skip, .narrator-skip')?.click(); return true")
+            game.go("#/czat")
+            game.rest(3)
+        }
+        try step("08 shop") {
+            game.go("#/sklep")
+            game.rest(4)
+        }
+    }
+
+    /// What the narrator points at, tapped as he asks, until the character
+    /// is out on an exploration (tools/first-steps.cjs does the same in a
+    /// browser).
+    private func followNarrator(_ game: Game, until kind: String) throws {
+        for _ in 0..<40 {
+            if game.shows(".activity-timer, [data-guide=skip-activity], .hunt-running") { return }
+            let next = game.see("""
+                const middle = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return b.width > 0 ? [b.x + b.width / 2, b.y + b.height / 2] : null; };
+                return middle(document.querySelector('.narrator-choice button')) ?? middle([...document.querySelectorAll('.narrator-actions button:not(.narrator-skip)')].at(-1))
+                  ?? middle([...document.querySelectorAll('.guide-note:not(.guide-note--hidden) .guide-next')][0]) ?? middle(document.querySelector('.guide-ring'));
+                """) as? [Double]
+            if let next { game.tap((next[0], next[1])) }
+            game.rest(1.3)
+        }
+        throw Game.NotThere(description: "po 40 krokach pierwsza wyprawa nie ruszyła")
+    }
+}

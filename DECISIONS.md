@@ -3584,6 +3584,17 @@ Autor (22.12.2026): „App Store: D1 A, D2 B, D3 A, D4 A, D5 A, D6 A, D7 A, D8 A
 5. **D7 A:** opłata dla Apple dopiero po nagraniu aplikacji z symulatora. **D8 A:** testerzy z iPhone’em przez TestFlight.
 6. **Muzyka z Suno** powstała na płatnym planie, więc może iść razem z grą.
 
+## Aplikacja na iPhone’a: pierwszy etap (22.12.2026, na gałęzi roboczej)
+
+Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symulatorze Apple na GitHubie. Konta Apple jeszcze nie ma i nic nie jest podpisane.
+
+1. **Gra jest w aplikacji.** Pliki strony (kod, czcionki i grafiki pierwszych ekranów) idą razem z aplikacją i otwierają się pod jej własnym adresem `insight://app`. Resztę grafik, dźwięków i filmów aplikacja pobiera, gdy strona o nie poprosi, i zachowuje na telefonie (`tools/ios-bundle.mjs`, `ios/Insight/ClientFiles.swift`).
+2. **Zapytania do serwera wysyła aplikacja**, nie strona (`src/client/native-app.js`, `ios/Insight/Bridge.swift`). Sesja gracza zostaje w aplikacji, a strona może prosić tylko o adresy `/api/` naszego serwera.
+3. **Nowe wersje gry bez nowej aplikacji.** Każde wdrożenie zapisuje spis plików strony ze skrótami (`tools/client-manifest.mjs`, `client-manifest.json`). Aplikacja porównuje go ze swoim, pobiera to, co się zmieniło, i przełącza się dopiero, gdy ma cały komplet. Plik ze złym skrótem albo brak sieci niczego nie zmienia. `minAppBuild` w spisie każe starej aplikacji zaktualizować się w App Store.
+4. **Bez aplikacji nic się nie zmienia.** W przeglądarce i w aplikacji ze Sklepu Play strona działa jak dotąd: `native-app.js` robi wtedy to samo co wcześniej.
+5. **Od iPhone’a:** ekran bez sieci z „Spróbuj ponownie” (słowa z `offline.html`), krótkie drgnięcia telefonu przy nagrodach i minigrach, okno udostępniania, strony regulaminu w przeglądarce nad grą, ikona i ekran startowy z logo gry.
+6. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
+
 ## Bractwa: ilustracje rozdziałów i Kontraktów w kodzie (#504, 2973–3002, 3024–3027, 22.12.2026)
 
 - **Przyjęte na stronie ocen (20.12.2026)** i wstawione do kodu na gałęzi roboczej: 23 ilustracje rozdziałów (`src/client/art/brotherhoods-tale/chapter-…`, wzory w `art/references/brotherhoods/`) oraz obrazki Kontraktu skupu (3000, wersja 2) i Kontraktu karawanowego (3001, wersja 1). Autor (22.12.2026): „Wstaw te 25 obrazków do kodu, żeby to się nie zgubiło, ale moduł pozostaje wyłączony”.
@@ -3657,6 +3668,47 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Podbój: nadmiarowa kopia terytorium znika z mapy na czas (22.12.2026)
+
+Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem i Obeliskiem Systemu juz od dluzszego czasu - nie wiem czy to nie jakiś exploit”.
+
+1. **Co się działo.** Liczy się 7 gildii, więc od 0.8.40 (kopia na każde rozpoczęte 7 gildii) każdy rodzaj ma mieć jedną kopię. Nadmiarowa kopia znika dopiero wtedy, gdy wróci do Systemu, a terytorium przejęte od innej gildii dostawało za każdym razem nowe 24 godziny. Dopóki gildie odbijały sobie Skarbiec i Obelisk, druga kopia mogła nie wrócić nigdy. To luka w zegarze terytorium: nikt nie musiał niczego obchodzić, żeby kopia zostawała, a łup i tak liczył się tylko za prawdziwe godziny władania.
+2. **Zasada.** Gdy rodzaj ma na mapie więcej kopii, niż wychodzi z liczby gildii, kopia przejęta od innej gildii zachowuje zegar, który miała (`conquestSurplus` i `conquestEndsAt` w `src/engine/conquest.js`, `endsAfterTaking` w `src/server/conquest.js`). Wraca więc do Systemu o swojej godzinie i znika. Dotyczy to każdej przejętej kopii takiego rodzaju, bo nie ma znaczenia, która z nich zniknie. Gdy zostanie tyle kopii, ile trzeba, pełne 24 godziny wracają. Kopie, które już stoją, znikną najpóźniej dobę po wdrożeniu.
+3. **Nigdy za mało.** Liczba kopii nie spada poniżej należnej: przeliczenie usuwa tylko nadmiar, a brakującą kopię dodaje od razu. Gdy w międzyczasie przybędzie gildii i druga kopia znów się należy, zostaje.
+4. **Karta terytorium** mówi o tym przed atakiem: „Ta kopia zniknie z mapy, gdy wróci do Systemu. Przejęcie nie przedłuża jej czasu.” Gildia, która włada, widzi pierwsze zdanie.
+5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
+6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
+
+## Podbój: paski HP obrońców (#555, 3062, 0.8.44, 22.12.2026)
+
+Autor (22.12.2026): „Podboje w Gildii działające w ten sposób, że pokonywanie tych 3 postaci graczy odbywa się tak samo jak pokonywanie potwora danego terytorium, czyli zbijanie paska hp, żeby gildie z niskolvlowymi graczami też miały jakiekolwiek szanse. Wtedy paski HP graczy powinny wyświetlać się w terytorium - podobnie jak stworów przed ich pokonaniem.”
+
+Pierwsza wersja wzmacniała atakujących o niższym poziomie i wydłużała paski z wielkością gildii (3060, 3061 A i B). Autor odrzucił ją: „Żadnego wzmacniania atakującego, po prostu zbija pasek dzięki czemu kolejny słabszy z gildii też może bić tego samego i mają jakąkolwiek szansę po prostu.” i „Wszystko ma być tak jak rzeczywiście jest - żadnego skalowania, zwyczajnie tak jak na Arenie liczone.” Do wyglądu nie miał uwag.
+
+Wersję bez skalowania autor przyjął bez uwag (3062). Włącza ją `CONQUEST_BARS` w `wrangler.jsonc`; bez niego obrońcy są jak przedtem echami, które łamie się wygranym pojedynkiem. Przełącznik można włączyć w trakcie władania: echo złamane wcześniej liczy się jako pokonany obrońca.
+
+1. **Pasek** to HP z karty obrońcy. Jak przy strażniku (1425 A) każda gildia bije własne paski, a terytorium bierze ta, która pierwsza pokona całą trójkę. Paski powstają przy pierwszym ataku gildii i zostają do końca władania (najwyżej doba), także po północy.
+2. **Atak** to pojedynek z Areny między postaciami takimi, jakie są: te same zasady, tempo i najwyżej 80 ruchów, bez żadnego wyrównywania. Atakujący zaczyna z pełnym HP, a obrońca z tym, co zostało mu na pasku. Pierwszy atak na obrońcę z pełnym paskiem to dokładnie ta sama walka co na Arenie, ruch w ruch (pilnuje tego test). Umiejętności liczą się od HP, które postać ma w tej walce.
+3. **Leczenie.** Pasek zostaje na najniższym HP, do którego obrońca spadł w walce. Leczy się i wstaje w niej jak na Arenie, ale zbite HP nie wraca na pasek. Drugi odczyt, czyli HP z końca walki, sprawdziły symulacje (po 60 ataków z rzędu na każdą formę, `tools/conquest-sim.mjs --healing`): równi biją tak samo w obu, ale przy obrońcy o 60 poziomów wyżej 14 z 45 obrońców na 120. poziomie i 4 z 45 na 200. nie padło wcale (m.in. Święty, Prorok, Kolos), więc zbijanie przez kolejnych słabszych nic by nie dawało. Przy najniższym HP padają wszyscy.
+4. **Klasa dnia, Podcięcie i Róg zbiórki** działają jak przy strażniku. To taktyka gildii, a nie wyrównywanie poziomów. Podcięcia jednego terytorium stoją w jednej kolejce dla całej trójki.
+5. **Reszta jak przy strażniku:** cel wybiera atakujący, 3 ataki Podboju dziennie na postać, wspólne dla strażników i obrońców.
+6. **Ile ataków na całą trójkę** (średnio, w nawiasie od–do; wszystkie klasy i ścieżki z ekwipunkiem, formami i Rdzeniem, połowa atakujących gorzej ubrana, z klasą dnia, bez podcięć i Rogu; `tools/conquest-sim.mjs`). Wielkość gildii zmienia tylko to, ile ataków ma dziennie: 3 osoby 9, 10 osób 30, 20 osób 60.
+
+   | poziom atakujących | obrońcy −60 | równi | +30 | +60 | +150 |
+   | --- | --- | --- | --- | --- | --- |
+   | 60 | – | 5,4 (4–7) | 40 (26–55) | 135 (70–188) | ponad 200 |
+   | 120 | 3 | 5,2 (4–7) | 15 (9–22) | 65 (54–82) | ponad 200 |
+   | 200 | 3 | 5,1 (4–8) | 13 (9–21) | 28 (21–42) | ponad 120 |
+   | 300 | 3 | 5,0 (3–7) | 6,6 (5–9) | 12 (7–16) | 25 (14–31) |
+
+   - *Kto ma szansę w jeden dzień:* z równymi każda gildia. Z obrońcami o 30 poziomów wyżej 14 osób na 60. poziomie, 6 na 120., 5 na 200. i 3 na 300. O 60 wyżej 45, 22, 10 i 4 osoby. O 150 wyżej dopiero od 300. poziomu (9 osób). Władanie, które przechodzi przez północ, daje dwa razy tyle ataków.
+   - *Dotąd (trzy wygrane pojedynki):* z równymi średnio 9–13 ataków, a z obrońcami o 30 poziomów wyżej ponad 200 na 60., 120. i 200. poziomie. Paski dają więc szansę słabszym, ale równa gildia odbija terytorium o połowę mniejszą liczbą ataków, a wystarczą do tego 2 osoby.
+7. **Odejście i zmiany obrońcy.** Obrońca, który odszedł z gildii, broni do końca władania (1439 A), a usunięty liczy się jako pokonany. Nowy ekwipunek i poziom działają w walce od razu, ale HP w walce to zawsze HP z paska, więc zdjęcie ekwipunku nie wydłuża obrony.
+8. **Po przejęciu** bronią ci, którzy zbili obrońcom najwięcej, dopełnieni najsilniejszymi aktywnymi, terytorium ma godzinę ochrony, a stara gildia dostaje skrzynie za godziny władania, jak dotąd. Gdy trójka leży, a gildia nie mogła wtedy wziąć terytorium, zostaje przycisk „Zajmij terytorium” bez zużycia ataku.
+9. **Ekran.** Karta terytorium pokazuje trójkę z portretem, poziomem i paskiem, „Kto ile zbił” (udziały we wszystkich trzech paskach), ile innych gildii atakuje i jak daleko jest prowadząca. Gildia, która włada, widzi paski z perspektywy tej, która zaszła najdalej, i jej nazwę. Na mapie pod kwadracikami kopii są trzy małe paski: przy terytorium, które bije Twoja gildia, i przy własnym, które ktoś bije.
+10. **Kropka** (#552) świeci też, gdy została postaci ataku, a gildia zaczęła bić obrońców terytorium, które może jeszcze zająć: ma mniej niż 3 terytoria, żadnego tego rodzaju i co najmniej 3 aktywnych członków.
+11. **Kod.** `src/engine/conquest.js` (`conquestDefenderFight`, `conquestCardHp`, `conquestAssaults`), `lowest` w wyniku `simulateFight` (najniższe HP, liczone tylko w pojedynkach), `src/server/conquest-defenders.js`, migracja `0211_conquest_defender_bars.sql`, `foesPart` w `src/client/guild-conquest.js`, słowa w `data/guilds.json` (`conquest.texts.bars`), testy `conquest-defenders-engine` i `conquest-defenders`.
+
 ## Jeleń i Smok: dwa nowe wierzchowce do Sklepu Systemu (#554, 3035–3039, 3058, 3059, Jeleń w grze od 0.8.43, 22.12.2026)
 
 Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szybować w powietrzu, a przy tym nie być olbrzymi, żeby inne postaci na ekranie też się zmieściły. Do tego później trzeba poustawiać wszystkich jeźdźców w różnych odcieniach na tym wierzchowcu.” oraz „Niech ten Jeleń wygląda majestatycznie i smukło, nie jakiś przywalisty.”
@@ -3685,6 +3737,7 @@ Autor: „Zakładane są gildie typu III Rzesza ze skrótami nazw SS albo nazwy 
 7. **Filtr przegląda nazwy** w pierwszej minucie po zmianie listy i o każdej pełnej godzinie (`src/server/refused-names.js`).
 8. **„Każ zmienić nazwę” w Panelu Autora.** Przycisk stoi przy każdej postaci i nazwie konta w „Szukaj gracza”, a przy Gildii (nazwa, skrót albo oba) w nowej części „Nazwy do zmiany”, gdzie Gildii szuka się po nazwie albo skrócie. Działa tak samo jak filtr, a kazanej nazwy ten gracz ani ta Gildia nie weźmie drugi raz. Ta sama część pokazuje, co czeka na zmianę, od kiedy i czy zatrzymał to filtr, czy autor. „Cofnij” oddaje nazwę, dopóki gracz jej nie zmienił. Brakujący szczegół: przy nazwie zatrzymanej przez filtr stoi „Zostaw nazwę”, które oddaje ją na stałe, gdy filtr się pomylił. Tylko konto autora, a `refused_names` pamięta, kto i kiedy wydał polecenie i jak się skończyło.
 9. **Sprawdzenie w grze.** `tools/names-census.mjs` (Actions, „Nazwy w liczbach”, uruchamiane ręcznie) podaje tylko liczby według rodzajów, bez nazw.
+10. **Regulamin i zakładanie Gildii (0.8.44).** Autor (22.12.2026) o propozycji punktu: „bez "taką nazwę zabieramy, a nową wybiera gracz albo lider Gildii"”, a o zdaniu przy zakładaniu Gildii: „Tak”. Nowy punkt o nazwach wchodzi 8 stycznia 2027 r., bo Regulamin (punkt 10) każe zapowiedzieć zmianę w grze co najmniej 14 dni wcześniej (brakujący szczegół). Do tego dnia stoją obok siebie stary i nowy zakaz; potem zostanie sam nowy.
 
 ## Kropki Gildii: Podbój i Prośby (#552, 0.8.43, 22.12.2026)
 
