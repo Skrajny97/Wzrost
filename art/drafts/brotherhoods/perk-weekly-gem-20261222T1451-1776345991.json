@@ -1,0 +1,14 @@
+{
+  "id": "perk-weekly-gem",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "four cut gemstones of different colours lying together on a folded parchment letter: one green, one blue, one violet and one red, single game icon, one clear big shape that fills the picture, crisp dark outline, no letters, no text, no numbers, no background, no ground, no shadow",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023197297272576228
+  },
+  "images": 1
+}
