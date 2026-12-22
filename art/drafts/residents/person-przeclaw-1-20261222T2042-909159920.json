@@ -1,0 +1,14 @@
+{
+  "id": "person-przeclaw-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, a thin slavic merchant of forty-nine, a narrow face with a large hooked nose and thick eyebrows, clean-shaven chin with a long drooping grey moustache, short grey hair, a plain brown kaftan with ink stains on the cuffs, a quill behind his ear, holding a wooden tally stick with many notches, a calm natural face as in a friendly talk, eyes open and looking at the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029202220175001
+  },
+  "images": 4
+}
