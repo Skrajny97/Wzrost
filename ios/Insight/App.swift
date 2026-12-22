@@ -12,10 +12,14 @@ enum App {
 
     /// The game's server. A debug build can be pointed at another one, the
     /// simulator's tests at the game running beside them:
-    /// `-InsightServer https://127.0.0.1:8788`.
+    /// `-InsightServer https://127.0.0.1:8788`. It stays with it, also when
+    /// opened from its icon.
     static let server: URL = {
         #if DEBUG
-        if let address = UserDefaults.standard.string(forKey: "InsightServer"), let url = URL(string: address) { return url }
+        if let address = UserDefaults.standard.string(forKey: "InsightServer"), let url = URL(string: address) {
+            UserDefaults.standard.set(address, forKey: "InsightServer")
+            return url
+        }
         #endif
         return URL(string: "https://insightrpg.com")!
     }()

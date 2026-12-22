@@ -20,7 +20,9 @@ final class Probe {
     func start(_ webView: WKWebView) {
         self.webView = webView
         mark("window")
-        guard let port = NWEndpoint.Port(rawValue: UInt16(clamping: UserDefaults.standard.integer(forKey: "InsightRemote"))), port.rawValue > 0 else { return }
+        let number = UserDefaults.standard.integer(forKey: "InsightRemote")
+        guard number > 0, let port = NWEndpoint.Port(rawValue: UInt16(clamping: number)) else { return }
+        UserDefaults.standard.set(number, forKey: "InsightRemote")
         let parameters = NWParameters.tcp
         parameters.requiredInterfaceType = .loopback
         parameters.allowLocalEndpointReuse = true

@@ -3584,6 +3584,17 @@ Autor (22.12.2026): „App Store: D1 A, D2 B, D3 A, D4 A, D5 A, D6 A, D7 A, D8 A
 5. **D7 A:** opłata dla Apple dopiero po nagraniu aplikacji z symulatora. **D8 A:** testerzy z iPhone’em przez TestFlight.
 6. **Muzyka z Suno** powstała na płatnym planie, więc może iść razem z grą.
 
+## Aplikacja na iPhone’a: pierwszy etap (22.12.2026, na gałęzi roboczej)
+
+Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symulatorze Apple na GitHubie. Konta Apple jeszcze nie ma i nic nie jest podpisane.
+
+1. **Gra jest w aplikacji.** Pliki strony (kod, czcionki i grafiki pierwszych ekranów) idą razem z aplikacją i otwierają się pod jej własnym adresem `insight://app`. Resztę grafik, dźwięków i filmów aplikacja pobiera, gdy strona o nie poprosi, i zachowuje na telefonie (`tools/ios-bundle.mjs`, `ios/Insight/ClientFiles.swift`).
+2. **Zapytania do serwera wysyła aplikacja**, nie strona (`src/client/native-app.js`, `ios/Insight/Bridge.swift`). Sesja gracza zostaje w aplikacji, a strona może prosić tylko o adresy `/api/` naszego serwera.
+3. **Nowe wersje gry bez nowej aplikacji.** Każde wdrożenie zapisuje spis plików strony ze skrótami (`tools/client-manifest.mjs`, `client-manifest.json`). Aplikacja porównuje go ze swoim, pobiera to, co się zmieniło, i przełącza się dopiero, gdy ma cały komplet. Plik ze złym skrótem albo brak sieci niczego nie zmienia. `minAppBuild` w spisie każe starej aplikacji zaktualizować się w App Store.
+4. **Bez aplikacji nic się nie zmienia.** W przeglądarce i w aplikacji ze Sklepu Play strona działa jak dotąd: `native-app.js` robi wtedy to samo co wcześniej.
+5. **Od iPhone’a:** ekran bez sieci z „Spróbuj ponownie” (słowa z `offline.html`), krótkie drgnięcia telefonu przy nagrodach i minigrach, okno udostępniania, strony regulaminu w przeglądarce nad grą, ikona i ekran startowy z logo gry.
+6. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
+
 ## Bractwa: ilustracje rozdziałów i Kontraktów w kodzie (#504, 2973–3002, 3024–3027, 22.12.2026)
 
 - **Przyjęte na stronie ocen (20.12.2026)** i wstawione do kodu na gałęzi roboczej: 23 ilustracje rozdziałów (`src/client/art/brotherhoods-tale/chapter-…`, wzory w `art/references/brotherhoods/`) oraz obrazki Kontraktu skupu (3000, wersja 2) i Kontraktu karawanowego (3001, wersja 1). Autor (22.12.2026): „Wstaw te 25 obrazków do kodu, żeby to się nie zgubiło, ale moduł pozostaje wyłączony”.

@@ -72,8 +72,9 @@ export async function seed({ base, sql, login, password }) {
   // An exploration that has just ended, its report still to take.
   await api('POST', '/api/hunts', { areaId: 'beaver-dams', minutes: 60 });
   await sql(`UPDATE activities SET started_at = started_at - 3605000, ends_at = ends_at - 3605000 WHERE character_id = ${own}`);
-  // What the game would ask at the first look: the day's reward and the
-  // calendar taken, so the film begins with the game.
-  for (const [method, path, body] of [['GET', '/api/character'], ['POST', '/api/streak', {}]]) await api(method, path, body).catch(() => {});
+  // What the game would ask at the first look, answered, so the film begins
+  // with the game: the day's reward and the calendar's window taken, the
+  // week's notice read, the chat's rules accepted.
+  for (const path of ['/api/streak', '/api/winter', '/api/wigilia', '/api/character/week/seen', '/api/chat/rules']) await api('POST', path, {}).catch(() => {});
   return { login, password };
 }
