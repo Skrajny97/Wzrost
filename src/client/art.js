@@ -1363,8 +1363,10 @@ function sprite(kind, id, className) {
 // own art (the server's evolutionArt): the skill itself first, then the
 // skill it grew from, or the earlier form's skill in its place, and so on
 // back to the first evolution's (a third form's through its second form's).
-// Any other skill: itself.
-export const artChain = (skillId) => [skillId, ...(state.content?.evolutionArt?.skills?.[skillId] ?? [])];
+// Any other skill: itself. The one a trait raises (Żniwo, Władca Nawii:
+// combat.js RISEN) sounds like the Wskrzeszenie.
+const RAISED = { risen: ['raise-dead'] };
+export const artChain = (skillId) => [skillId, ...(state.content?.evolutionArt?.skills?.[skillId] ?? RAISED[skillId] ?? [])];
 
 // The first of `ids` with a sprite of `kind`.
 const firstSprite = (kind, ids, className) => {

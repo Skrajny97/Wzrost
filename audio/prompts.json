@@ -883,8 +883,9 @@
         "seconds": 1.3
       },
       "skill-blood-frenzy": {
-        "text": "a fierce rising war cry turning into a low growl over a fast pounding heartbeat, raw and savage, fantasy battle, close up, dry, no music",
-        "seconds": 1.5
+        "text": "a warrior going into a bloody frenzy: one fierce rising male war cry turning into a loud savage snarl, raw, close up, clean, no heartbeat, no bass, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
       },
       "skill-millstone": {
         "text": "a heavy curved sword spun around in a full circle, two fast whooshes in a row with the blade scraping across shields and armor, fantasy battle, close up, no music",
@@ -1010,6 +1011,241 @@
         "text": "a whirlwind of shadows spinning fast, a dark swirling whoosh with a soft ghostly whisper and three quick blade slashes inside it, fantasy, no music",
         "seconds": 1.6
       },
+      "skill-shattering-blow": {
+        "text": "a berserker's huge battle axe smashing a steel breastplate to pieces: one heavy crunching metal impact, armour plates cracking apart and steel shards clattering to the ground, powerful, punchy and clean, close up, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-berserker-roar": {
+        "text": "a berserker's battle roar: one long deep savage male war cry, loud and furious, ending in a powerful shockwave blast pushing outward, epic and clean, no hiss, no heartbeat, no music",
+        "seconds": 1.7,
+        "influence": 0.7
+      },
+      "skill-steel-whirl": {
+        "text": "one sword swept through the air in one wide fast circle: a single clean airy swoosh that swells and falls away, ending in a short bright ring of the blade, real foley recording, close, dry, no reverb, no music",
+        "seconds": 1.0,
+        "influence": 0.7
+      },
+      "skill-steel-whirl-start": {
+        "text": "a sword pulled fast from its scabbard, one short bright steel shing, real foley recording, close, dry, no reverb, no music",
+        "seconds": 0.7,
+        "influence": 0.7
+      },
+      "skill-steel-whirl-hit": {
+        "text": "one hard sword cut through leather and chain mail, a single short sharp slicing hit, real foley recording, close, dry, no reverb, no music",
+        "seconds": 0.7,
+        "influence": 0.7
+      },
+      "skill-duel": {
+        "text": "a duel begins: two heavy swords crossed with one loud bright metallic clang that rings out, then the blades sliding apart with a sharp steel scrape, tense and clean, close up, no hiss, no music",
+        "seconds": 1.4,
+        "influence": 0.7
+      },
+      "skill-unbending": {
+        "text": "a sword strikes a thick steel shield with a loud ringing clang and snaps, then a long warm golden bell-like chime rings out and slowly fades, bright, solid and clean, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-shield-wall": {
+        "text": "three wooden shields with iron rims slammed together one after another: clack, clack, and a loud final metallic clang that rings, sharp, bright and close up, dry, no bass, no hiss, no music",
+        "seconds": 1.4,
+        "influence": 0.7
+      },
+      "skill-heart-shot": {
+        "text": "a deadly arrow shot: an arrow whizzing fast through the air and three sharp piercing hits right after one another, crisp, bright and punchy, close up, no bass, no bow string, no guitar, no plucked sound, no music",
+        "seconds": 1.4,
+        "influence": 0.7
+      },
+      "skill-target-lock": {
+        "text": "a magical sight locking on a target: three quick bright metallic clicks and then one clear ringing crystal ping that fades for a second, close up, clean, no electronic beep, no hiss, no music",
+        "seconds": 1.4,
+        "influence": 0.7
+      },
+      "skill-sky-thunder": {
+        "text": "arrows and lightning falling from the sky together: a few arrows rushing down, then one sharp loud lightning crack striking the ground with a heavy thunder boom and crackling sparks, powerful and clean, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-thunder-orb": {
+        "text": "a small ball of electricity: a few separate quiet electric crackles, a short pause, then one single loud sharp discharge snap, real tesla coil recording, close, dry, no hum, no reverb, no music",
+        "seconds": 1.2,
+        "influence": 0.7
+      },
+      "skill-thunder-orb-start": {
+        "text": "an electric charge building up: a short buzzing that climbs in pitch for half a second, clean, close, no reverb, no music",
+        "seconds": 0.8,
+        "influence": 0.7
+      },
+      "skill-thunder-orb-hit": {
+        "text": "one violent short electric spark crack, a single very sharp snap, close, dry, no rumble, no reverb, no music",
+        "seconds": 0.6,
+        "influence": 0.7
+      },
+      "skill-harpoon": {
+        "text": "an iron harpoon thrown and hitting: a quick rushing whoosh, a sharp crunching stab as the barbs bite in, then a rope pulled tight with a loud dry creak, crisp, close up, no bass, no rumble, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-wolf-call": {
+        "text": "one short clear howl of a single grey wolf, real wildlife recording, close, natural, no reverb, no whistle, no wind, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-wolf-call-start": {
+        "text": "a single real grey wolf growling low and then snarling with its teeth bared, wildlife recording, close, dry, no reverb, no music",
+        "seconds": 1.2,
+        "influence": 0.7
+      },
+      "skill-wolf-call-hit": {
+        "text": "a wolf's jaws snapping shut in one hard bite, a single short snap, close, dry, no reverb, no music",
+        "seconds": 0.6,
+        "influence": 0.7
+      },
+      "skill-meteor-shower": {
+        "text": "two burning meteors crashing down one after another: a roaring crackling fire streaking down, a loud sharp explosion with rocks cracking and flying, then the second one, bright crackling flames, close up, clean, no low rumble, no hiss, no music",
+        "seconds": 2.0,
+        "influence": 0.7
+      },
+      "skill-elemental-harmony": {
+        "text": "one clear warm stroke of a metal singing bowl, a single note in the middle register that rings and gently fades, real recording, close, no other sounds, no music",
+        "seconds": 1.4,
+        "influence": 0.7
+      },
+      "skill-elemental-harmony-start": {
+        "text": "a match struck and lit: one short flare of a small flame, real foley recording, close, dry, no reverb, no music",
+        "seconds": 0.6,
+        "influence": 0.7
+      },
+      "skill-elemental-harmony-hit": {
+        "text": "one small ice cube cracking with a single bright glassy clink, real foley recording, close, dry, no reverb, no music",
+        "seconds": 0.5,
+        "influence": 0.7
+      },
+      "skill-ice-star": {
+        "text": "a great star of ice hurled at an enemy: a fast spinning crystalline rush through the air, then a loud glassy shattering impact with ice splinters scattering, sharp, punchy and clean, no wind, no hiss, no music",
+        "seconds": 1.4,
+        "influence": 0.7
+      },
+      "skill-ice-armor": {
+        "text": "a suit of ice armour growing over a warrior: fast crackling and creaking ice, then three hard crystalline clacks as its plates lock together and a short glassy ring, clean, no wind, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-ent-summon": {
+        "text": "a thick old tree trunk bending: one long slow wooden creak ending in one loud crack of the wood, real recording, close, dry, no wind, no voice, no reverb, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-ent-summon-start": {
+        "text": "thick roots tearing out of dry soil, earth and small stones falling, real foley recording, close, dry, no reverb, no music",
+        "seconds": 1.0,
+        "influence": 0.7
+      },
+      "skill-ent-summon-hit": {
+        "text": "one huge log dropped on hard ground, a single heavy wooden thud with a crack, real foley recording, close, dry, no reverb, no music",
+        "seconds": 0.8,
+        "influence": 0.7
+      },
+      "skill-bear-summon": {
+        "text": "one single loud roar of a real brown bear, one clear throaty bellow, wildlife recording, close, natural, no branches, no reverb, no music",
+        "seconds": 1.4,
+        "influence": 0.7
+      },
+      "skill-bear-summon-start": {
+        "text": "two heavy footsteps breaking dry branches in a forest, real foley recording, close, dry, no reverb, no voice, no music",
+        "seconds": 0.9,
+        "influence": 0.7
+      },
+      "skill-bear-summon-hit": {
+        "text": "one heavy swipe of a bear's paw, claws ripping through thick leather in a single tearing hit, real foley recording, close, dry, no reverb, no music",
+        "seconds": 0.7,
+        "influence": 0.7
+      },
+      "skill-ancient-herd": {
+        "text": "a few heavy hoofbeats of a bull on hard ground and then one loud bellow of the bull, real farm recording, close, natural, dry, no reverb, no music",
+        "seconds": 1.6,
+        "influence": 0.7
+      },
+      "skill-ancient-herd-start": {
+        "text": "heavy hooves of several big animals galloping closer fast on hard ground, only hoofbeats, real recording, close, dry, no voice, no reverb, no music",
+        "seconds": 1.2,
+        "influence": 0.7
+      },
+      "skill-ancient-herd-hit": {
+        "text": "one loud deep bellow of a single real bison bull, one call, wildlife recording, close, natural, no reverb, no music",
+        "seconds": 1.2,
+        "influence": 0.7
+      },
+      "skill-great-renewal": {
+        "text": "a great healing spell over a whole party: warm bell chimes rising one after another in a swelling wave, a quiet rustle of growing leaves and a bright gentle sparkle at the end, pure and clean, no hiss, no wind, no music",
+        "seconds": 2.0,
+        "influence": 0.7
+      },
+      "skill-life-aura": {
+        "text": "a warm aura of life: a soft bright choir-like glow swelling up and three gentle clear bell notes in the middle register, calm and pure, no bass, no hiss, no wind, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-final-verdict": {
+        "text": "one single stroke of a church bell with a clear ringing voice and a heavy hammer blow at the very same moment, real recording, close, no other sounds, no reverb, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-final-verdict-start": {
+        "text": "a short fast rush of fire falling from above, half a second, close, clean, no explosion, no reverb, no music",
+        "seconds": 0.8,
+        "influence": 0.7
+      },
+      "skill-final-verdict-hit": {
+        "text": "one massive blow of an iron hammer on stone, a single hard punchy impact with a crack, real foley recording, close, dry, no reverb, no music",
+        "seconds": 0.8,
+        "influence": 0.7
+      },
+      "skill-pyre": {
+        "text": "a pyre bursting into holy flames: dry wood catching fire with one big roaring burst, then loud crackling and popping logs with a bright radiant ring above them, clean, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-choir": {
+        "text": "an unseen choir of angels: several clear high voices singing one bright harmonious chord together, swelling and gently fading, pure and clean, voices only, no words, no instruments, no hiss, no music",
+        "seconds": 2.2,
+        "influence": 0.7
+      },
+      "skill-divine-shield": {
+        "text": "a golden dome of holy light closing over a party: a bright rising magical shimmer, then one clear ringing golden bell strike with a warm bright glow, high and crystal clear, no bass, no rumble, no hiss, no music",
+        "seconds": 1.7,
+        "influence": 0.7
+      },
+      "skill-beheading": {
+        "text": "an executioner's axe: one fast heavy swing and one loud brutal wooden chop as the axe hits a wooden block, a short crack of splitting wood, dry, punchy and clean, close up, no ringing, no hiss, no music",
+        "seconds": 1.3,
+        "influence": 0.7
+      },
+      "skill-vanish": {
+        "text": "an assassin vanishing: one quick loud swish of a cloak, a sharp airy puff of smoke and a short high mystical reversed shimmer, crisp and clean, no bass, no rumble, no whisper, no music",
+        "seconds": 1.3,
+        "influence": 0.7
+      },
+      "skill-raise-dead": {
+        "text": "a skeleton warrior rising from its grave: hard earth breaking open, dry bones rattling and clicking together and a rusty sword scraped out of the stones, dark, loud and clear, no voice, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-curse-of-decay": {
+        "text": "a curse of decay: a dark magical pulse, then steel armour rusting and crumbling with loud dry creaks and cracks and a thick wet bubbling of rot, dark fantasy, clean, no whispers, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-blade-storm": {
+        "text": "a fast flurry of eight sword slashes one right after another, each a sharp metallic clang, like a storm of steel blades striking from all sides, crisp, bright and clean, no hiss, no music",
+        "seconds": 1.6,
+        "influence": 0.7
+      },
+      "skill-shadow-double": {
+        "text": "a shadow tearing itself off the ground and standing up: a deep dark magical swell, then a quick blade slash and the very same slash again like its dark echo, mysterious, punchy and clean, no whisper, no hiss, no music",
+        "seconds": 1.6,
+        "influence": 0.7
+      },
       "skill-smashing-blow": {
         "text": "a colossal war axe smashing down into stone: a heavy crushing impact, cracking rock and rumbling debris rolling outward, deep and powerful, close up, no music",
         "seconds": 1.5
@@ -1047,8 +1283,9 @@
         "seconds": 1.8
       },
       "skill-thunder-sign": {
-        "text": "a glowing rune drawn in the air: a rising electric hum, crackling sparks and a short deep thunder rumble as the sign flares, fantasy, no music",
-        "seconds": 1.6
+        "text": "a rune of thunder flaring in the air: crackling electric sparks building up fast and one sharp loud electric crack, bright and close up, no bass, no low rumble, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
       },
       "skill-pack-leader": {
         "text": "a great white wolf howling long and loud at night, echoing, wild and proud, no music",
@@ -1197,8 +1434,9 @@
         "seconds": 1.8
       },
       "skill-ice-heart": {
-        "text": "a heart turning to ice: a single deep heartbeat, then a cold crystalline freezing crackle hardening into icy armour with a glassy chime, fantasy, no music",
-        "seconds": 1.5
+        "text": "a heart turning to ice: fast loud crackling ice spreading, then one hard glassy crystal chime as it locks into icy armour, bright and clean, no heartbeat, no bass, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
       },
       "skill-oak-of-ages": {
         "text": "an ancient giant oak rising from the ground: the earth rumbling, roots tearing out, deep creaking and groaning wood and leaves rustling in the wind, fantasy, no music",
@@ -1247,8 +1485,9 @@
         "influence": 0.7
       },
       "skill-navia-mist": {
-        "text": "a green poisonous mist of the underworld creeping out of the ground: a low eerie hiss, soft bubbling and distant ghostly whispers, dark, no music",
-        "seconds": 1.8
+        "text": "a poisonous mist of the underworld: thick loud bubbling and a chorus of eerie ghostly moans rising, dark but clear and close up, no bass, no low rumble, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
       },
       "skill-eternal-night": {
         "text": "night falling in the middle of the day: a deep ominous drone swallowing all sound, a cold wind, then a sudden sharp blade slash from the darkness, dark fantasy, no music",
