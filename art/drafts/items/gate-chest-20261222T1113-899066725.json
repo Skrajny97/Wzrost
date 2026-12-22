@@ -1,0 +1,14 @@
+{
+  "id": "gate-chest",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an old closed treasure chest seen straight from the front, dark weathered oak planks bound with two iron bands and an iron lock, a thin line of warm golden light under its lid, the chest alone, no ground, no shadow, no background",
+  "style": "src/client/art/items/estoc.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023146017971462676
+  },
+  "images": 1
+}
