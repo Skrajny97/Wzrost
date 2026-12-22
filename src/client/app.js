@@ -84,6 +84,8 @@ import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
 import { discordLinkRow, discordRow, offerDiscordLink, offerDiscordReward, takeDiscordLink } from './discord.js';
 import { offerRating, ratingRow } from './rating.js';
+import { offerSaving } from './saving-offer.js';
+import { watchSmoothness } from './smoothness.js';
 import { socialRows } from './social.js';
 import { closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
@@ -532,11 +534,15 @@ function openGame() {
     // a character of level 20 or more, after the windows above (#396,
     // rating.js).
     offerRating();
+    // The economical animations, once, where the phone does not keep up
+    // (saving-offer.js).
+    offerSaving();
     // A minute with the game on the screen (993 A, play-time.js).
     watchPlayTime();
   }, 1000);
   checkChat({ now: true });
   checkPlayPurchases();
+  watchSmoothness();
 }
 
 // The purchases of Punkty Systemu Google Play has that the server did not
@@ -1222,7 +1228,13 @@ function openSettings() {
       volumeRow('effects-volume', t('Efekty dźwiękowe'), effectsVolume(), setEffectsVolume, () => playSound('system')),
       h('div', { class: 'status-row' }, h('dt', { id: 'voice-label', text: t('Głos narratora') }), h('dd', {}, voiceSwitch('voice-label'))),
       tutorialsRow(),
-      h('div', { class: 'status-row' }, h('dt', { id: 'motion-label', text: t('Animacje') }), h('dd', {}, motionSwitch('motion-label'))),
+      h(
+        'div',
+        { class: 'status-row status-row--hinted status-row--motion' },
+        h('dt', { id: 'motion-label', text: t('Animacje') }),
+        h('dd', {}, motionSwitch('motion-label')),
+        h('dd', { class: 'status-hint', id: 'motion-label-hint', text: t('Oszczędne wyłączają padający śnieg oraz iskry i ślady innych z Twojej drużyny na wyprawie.') }),
+      ),
       chatBubbleRow(),
       pushRow(),
       tradeRows(),
