@@ -1,0 +1,23 @@
+{
+  "id": "skin-gods-shadow-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "a slim young woman with one long lock of brown hair falling out of the hood onto the chest, a deep pointed hood of pale yellow straw with a white frosted edge, a smooth white birch bark mask covering the whole face with one narrow glowing ice blue eye, a cape of long bundles of pale yellow straw on the shoulders and hanging close behind her from the shoulders to the calves, calm and heavy, in one simple shape with a single pointed lower corner, not blown by the wind and not spread wide, its ends white with frost, two dark red ribbons tied into the straw, fitted black clothes, black leather bracers, a dark belt with an amber buckle, a white linen tunic to the knees with one wide band of dark red embroidery round the hem, black boots, no sickles and nothing in the hands, seen exactly from the side in a strict profile, facing and walking to the right, the nose pointing right and only one eye showing, the chest, belly and hips turned fully to the right and not towards the viewer, only the near arm showing, hanging relaxed beside the body with an empty open hand, the far arm hidden behind the body, the back and shoulders straight and upright, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/walks/start/skin-winter-cleric-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/gods-shadow-female.png",
+      "usage": "the character's look in detail: the face, the hair, the straw hood, the white bark mask with ice blue eyes, the straw cape with frosted ends, the red ribbons, the black clothes, the white tunic with the red hem and the colours; the hands empty, without the sickles"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08123623911539714
+  },
+  "images": 4
+}
