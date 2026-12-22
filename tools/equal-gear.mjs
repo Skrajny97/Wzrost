@@ -13,6 +13,10 @@
 // it fights itself: each form against each other form of the stage, both
 // attacking as often, by the Arena's rules.
 //
+// Beside the duels, in the game as it is: how the players of a class have
+// given their points against „Rozdaj według klasy”, and what the affixes they
+// wear add to (spreads), as means over the class's characters.
+//
 // Only reads the live database. The repository and its logs are public, so
 // it prints only means over all characters of a stage, in whole percent, and
 // nothing at all for fewer than LEAST of them; no names, ids, guilds or
@@ -116,7 +120,7 @@ async function loadCharacters() {
 
   const mine = forms.map((/** @type {Any} */ form) => form.id);
   const rows = await select(
-    `SELECT c.id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.bonus_points, c.position, c.skills, c.evolution, c.professions, c.core
+    `SELECT c.id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.skills, c.evolution, c.professions, c.core
      FROM arena_ratings r JOIN characters c ON c.id = r.character_id WHERE c.evolution IN (${mine.map(() => '?').join(', ')})`,
     mine,
   );
@@ -131,7 +135,7 @@ async function loadCharacters() {
         xp: row.xp,
         classLevel: row.class_level,
         classXp: row.class_xp,
-        points: {},
+        points: parse(row.points, {}),
         bonusPoints: row.bonus_points ?? 0,
         position: row.position,
         skills: parse(row.skills, {}),
@@ -192,6 +196,59 @@ function as(fighter, form, game) {
       return { ...made, affixes: (made.affixes ?? []).map((/** @type {Any} */ affix) => (stat[affix.stat] ? { ...affix, stat: stat[affix.stat] } : affix)) };
     }),
   };
+}
+
+// --- The points given ---
+
+// How the players of each class have given their points: the mean shares of
+// the statistics by their part in the spread of their form („Rozdaj według
+// klasy”): its first, its second, the Witalność, its others and those
+// outside it; the share left ungiven, and how much of what is given lies
+// elsewhere than the spread puts it. The same shares of what the affixes
+// they wear add. Only means of whole characters' shares, in whole percent,
+// and nothing for a class with fewer than LEAST of them.
+/** @param {{ character: Any, equipped: Any[] }[]} fighters */
+function spreads(fighters) {
+  console.log(`\n=== rozdane punkty: ${STAGE}. etap, średni udział po postaciach klasy ===`);
+  const PARTS = /** @type {const} */ (['główna', 'druga', 'Witalność', 'inne swoje', 'cudze']);
+  for (const id of CLASSES) {
+    const own = fighters.filter(({ character }) => character.classId === id);
+    if (own.length < LEAST) {
+      console.log(`  ${className[id]}: –`);
+      continue;
+    }
+    const given = PARTS.map(() => 0);
+    const worn = PARTS.map(() => 0);
+    let free = 0;
+    let moved = 0;
+    for (const { character, equipped } of own) {
+      const key = engine.gearKey(character.classId, character.evolution, content);
+      const auto = engine.autoPointsOf(key, content);
+      const as = engine.statAsOf(key, content);
+      const [first, second] = order(key);
+      /** @param {string} stat */
+      const part = (stat) => (stat === 'vitality' ? 2 : stat === first ? 0 : !auto[stat] ? 4 : stat === second ? 1 : 3);
+      /** @param {[string, number][]} entries @returns {Record<string, number>} */
+      const shares = (entries) => {
+        /** @type {Record<string, number>} */
+        const sums = {};
+        for (const [stat, value] of entries) if (content.statIds.includes(stat) && value > 0) sums[as[stat] ?? stat] = (sums[as[stat] ?? stat] ?? 0) + value;
+        const all = Object.values(sums).reduce((sum, value) => sum + value, 0);
+        return Object.fromEntries(Object.entries(sums).map(([stat, value]) => [stat, value / all]));
+      };
+      const points = shares(Object.entries(character.points));
+      for (const [stat, share] of Object.entries(points)) given[part(stat)] += share;
+      const affixes = equipped.flatMap((item) => (item.affixes ?? []).map((/** @type {Any} */ affix) => /** @type {[string, number]} */ ([affix.stat, affix.value])));
+      for (const [stat, share] of Object.entries(shares(affixes))) worn[part(stat)] += share;
+      const spent = engine.spentPoints(character);
+      free += Math.max(0, 1 - spent / Math.max(1, engine.earnedPoints(character, content)));
+      const suggested = shares(Object.entries(auto));
+      moved += content.statIds.reduce((/** @type {number} */ sum, /** @type {string} */ stat) => sum + Math.abs((points[stat] ?? 0) - (suggested[stat] ?? 0)), 0) / 2;
+    }
+    /** @param {number[]} sums */
+    const line = (sums) => PARTS.map((name, index) => `${name} ${pct(sums[index], own.length)}`).join(', ');
+    console.log(`  ${className[id]}: punkty: ${line(given)}; nierozdane ${pct(free, own.length)}, inaczej niż podpowiedź ${pct(moved, own.length)}; właściwości przedmiotów: ${line(worn)}`);
+  }
 }
 
 // --- The duels ---
@@ -273,6 +330,7 @@ const fighters = (await loadCharacters()).filter((one) => stageOf(one.character.
 const started = performance.now();
 const label = process.env.PROPOSAL === '1' ? 'propozycja' : 'gra teraz';
 measure(fighters, content, label);
+if (process.env.PROPOSAL !== '1') spreads(fighters);
 const sets = new URL('./equal-gear.json', import.meta.url);
 if (process.env.PROPOSAL === '1' && existsSync(sets)) {
   for (const { name, set } of JSON.parse(readFileSync(sets, 'utf8'))) {
