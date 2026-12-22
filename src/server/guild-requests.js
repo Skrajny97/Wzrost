@@ -17,8 +17,8 @@
 // author's 830 A: „Prośby od 20. poziomu postaci po obu stronach, jak obie
 // Wymiany”), so new characters of other accounts move no finds to a main
 // one; a request made before by one below it shows to no one but its
-// maker, who may still thank for gifts and take it back. Herbs and potions go into
-// the bag, so a request for them, and each gift, needs room there; the bag
+// maker, who may still thank for gifts and take it back. None of the goods
+// takes the bag's places (the potions none since #337), and the stock
 // stays at hand during an exploration and a profession's work
 // (DECISIONS.md, "Plecak poza obozem i mikstury na drogę"), so giving and
 // getting works then too. No line in the guild's chat: the chat has no

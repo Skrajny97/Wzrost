@@ -67,6 +67,24 @@
     "message": "Odblokowano Jubilerstwo. Systemowa Szlifiernia czeka w zakładce Profesje."
   },
   {
+    "id": "fishing",
+    "name": "Rybołówstwo",
+    "level": 25,
+    "message": "Odblokowano Rybołówstwo. Systemowy Staw czeka w zakładce Profesje."
+  },
+  {
+    "id": "farming",
+    "name": "Rolnictwo",
+    "level": 25,
+    "message": "Odblokowano Rolnictwo. Systemowe Pole czeka w zakładce Profesje."
+  },
+  {
+    "id": "cooking",
+    "name": "Gotowanie",
+    "level": 25,
+    "message": "Odblokowano Gotowanie. Systemowa Kuchnia czeka w zakładce Profesje."
+  },
+  {
     "id": "settlement",
     "name": "Osada",
     "level": 20,

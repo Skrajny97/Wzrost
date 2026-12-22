@@ -21,6 +21,7 @@ import {
   gearSetCount,
   gearSetIds,
   greenhouseCollectorTakes,
+  greenhouseGroveHours,
   greenhouseHours,
   greenhouseStore,
   knownHerbs,
@@ -1506,13 +1507,13 @@ function blessingView(player, levels, now, building) {
 // The Szklarnia as its screen shows it: the herbs it may grow (those known
 // from Zielarstwa), how much of the chosen one a day, and its store now.
 function greenhouseView(player, levels, now) {
-  const hours = greenhouseHours(levels, content());
-  if (!fortressOn() || hours <= 0) return null;
+  if (!fortressOn() || greenhouseHours(levels, content()) <= 0) return null;
   const herbalism = professionState(JSON.parse(player.row.professions ?? '{}'), content().gathering.profession).level;
   const { greenhouse } = JSON.parse(player.row.fortress ?? '{}');
   const store = greenhouseStore(levels, greenhouse, herbalism, now, content(), rankGoodsOf(player.row, 'herbalists'));
   return {
-    hours,
+    // As hours in the Zagajnik (greenhouseGroveHours): what the page says.
+    hours: greenhouseGroveHours(levels, content()),
     herbs: knownHerbs(herbalism, content()).map((herb) => ({ id: herb.id, name: herb.name })),
     current: store && { herb: store.herb, name: content().herbsById[store.herb].name, perDay: store.perDay, limit: store.limit, capacity: store.capacity, amount: store.amount, since: store.since },
   };

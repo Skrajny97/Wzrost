@@ -105,7 +105,9 @@ describe('the Próby Gildii', () => {
     assert.equal(trialNote('towers', 60, limited), 'Liczą się piętra od 1. w górę.');
     assert.equal(trialNote('towers', 73, limited), 'Liczą się piętra od 14. w górę.');
     // Other notes as they are, and none where a kind has none.
-    assert.equal(trialNote('makeAny', 60, content), rules.kinds.find((kind) => kind.id === 'makeAny').note);
+    assert.equal(trialNote('upgrade', 60, content), rules.kinds.find((kind) => kind.id === 'upgrade').note);
+    // Every item of the Warsztat comes out, so nothing is said of those that do.
+    assert.equal(trialNote('makeAny', 60, content), null);
     assert.equal(trialNote('explore', 60, content), null);
     assert.equal(trialNote('gone', 60, content), null);
   });

@@ -44,6 +44,18 @@
     "name": "Jewelcrafting",
     "message": "Jewelcrafting unlocked. The System Gem Workshop waits in the Professions tab."
   },
+  "fishing": {
+    "name": "Fishing",
+    "message": "Fishing unlocked. The System Pond waits in the Professions tab."
+  },
+  "farming": {
+    "name": "Farming",
+    "message": "Farming unlocked. The System Field waits in the Professions tab."
+  },
+  "cooking": {
+    "name": "Cooking",
+    "message": "Cooking unlocked. The System Kitchen waits in the Professions tab."
+  },
   "settlement": {
     "name": "Settlement",
     "message": "Settlement unlocked. The residents wait in the Settlement tab."

@@ -478,7 +478,7 @@
       { "id": "towers", "text": "Wygraj w Wieżach {count} {noun}.", "counted": ["walkę", "walki", "walk"], "requires": "towers", "weight": 1, "count": [4, 8] },
       { "id": "gatherAny", "text": "Zbierz łącznie {count} {noun}.", "counted": ["zioło", "zioła", "ziół"], "requires": "professions", "weight": 1, "count": [80, 160], "step": 5 },
       { "id": "brewAny", "text": "Uwarz łącznie {count} {noun}.", "counted": ["miksturę", "mikstury", "mikstur"], "requires": "professions", "weight": 1, "count": [20, 32] },
-      { "id": "makeAny", "text": "Wykonaj w Warsztacie {count} {noun}.", "counted": ["przedmiot", "przedmioty", "przedmiotów"], "note": "Liczą się udane wyroby.", "requires": "crafting", "weight": 1, "count": [6, 10] },
+      { "id": "makeAny", "text": "Wykonaj w Warsztacie {count} {noun}.", "counted": ["przedmiot", "przedmioty", "przedmiotów"], "requires": "crafting", "weight": 1, "count": [6, 10] },
       { "id": "process", "text": "Przerób na Stole rozbiórki {count} {noun}.", "counted": ["materiał", "materiały", "materiałów"], "requires": "table", "weight": 1, "count": [30, 60], "step": 5 },
       { "id": "salvage", "text": "Rozbierz na Stole rozbiórki {count} {noun}.", "counted": ["przedmiot", "przedmioty", "przedmiotów"], "requires": "table", "weight": 1, "count": [12, 24] },
       { "id": "orders", "text": "Wykonaj {count} {noun} w Osadzie.", "counted": ["zlecenie", "zlecenia", "zleceń"], "requires": "settlement", "weight": 1, "count": [4, 6] },
@@ -511,7 +511,7 @@
         "W poniedziałek na tablicy są {first} próby, a co dzień dochodzą {daily} nowe. Na pasek gildii wchodzą najwyżej {perDay} Twoje próby za każdy dzień tygodnia: do wtorku razem {twoDays}, do środy {threeDays} i tak dalej. Wykonane ponad to wejdą na pasek w kolejnych dniach.",
         "Wykonane próby członków napełniają wspólny pasek z {thresholds} progami. Każdy osiągnięty próg daje skrzynię każdemu, kto w tym tygodniu wykona choć jedną próbę.",
         "Progi rosną z liczbą aktywnych członków, czyli tych, których konto było w grze w ostatnich {days} dniach, liczonych przy losowaniu tablicy. Kto dołączy później, podnosi progi w części: tym mniej, im mniej dni zostało do niedzieli.",
-        "W skrzyni jest złoto, Punkty Czasu, materiał stworów z miejsca, do którego chodzi Twoja klasa, i zapasy: zioła, ryby, plony, potrawy albo mikstury. Mikstury trafiają do plecaka, a te, które się w nim nie zmieszczą, przepadają. Cztery ostatnie progi dają też Punkty Systemu.",
+        "W skrzyni jest złoto, Punkty Czasu, materiał stworów z miejsca, do którego chodzi Twoja klasa, i zapasy: zioła, ryby, plony, potrawy albo mikstury. Cztery ostatnie progi dają też Punkty Systemu.",
         "Skrzynię odbierzesz do końca następnego tygodnia. Nowa tablica przychodzi w poniedziałek o północy."
       ],
       "bar": "Pasek gildii",
@@ -574,7 +574,7 @@
       "how": [
         "Naraz wisi jedna Twoja prośba, do {most} sztuk jednego materiału, zioła, mikstury, minerału, zwoju albo towaru ze Spiżarni. Kolejną dodasz {wait} godzin po poprzedniej. Prośbę, na którą nikt nic jeszcze nie dał, wycofasz i od razu dodasz nową.",
         "Prośba wisi, aż ktoś ją spełni, aż ją wycofasz albo przez {open} godzin. Dane sztuki trafiają od razu do Ciebie, z imieniem dającego, a za każdy dar podziękujesz jednym stuknięciem.",
-        "Mikstury trafiają do plecaka, więc potrzebują w nim miejsca. O przedmioty i złoto prosić nie można. Encyklopedia nie zaliczy danych sztuk: liczy się tylko to, co postać sama zdobędzie albo wytworzy.",
+        "O przedmioty i złoto prosić nie można. Encyklopedia nie zaliczy danych sztuk: liczy się tylko to, co postać sama zdobędzie albo wytworzy.",
         "Dawanie nie przynosi złota ani nagród Systemu. Liczy się do rankingu Dobroczyńcy tygodnia i do Prób Gildii. Postacie jednego konta nic sobie nie dają."
       ],
       "ask": "Poproś gildię",

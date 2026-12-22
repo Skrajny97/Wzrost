@@ -3690,6 +3690,18 @@ Autor (22.12.2026): „w sklepie systemu powinna powstać osobna zakładka, wyś
 6. **Kropka.** Na sklepie w górnym pasku i na zakładce, tylko dopóki jest w niej coś, czego postać nie ma i czego gracz jeszcze nie widział na tym urządzeniu. Gaśnie po otwarciu zakładki.
 7. **Bez dat zostają** nagrody, których nie da się kupić: ozdoby z kalendarza, Bałwanek, Sanie Mikołaja i Izba z kominkiem z Wigilii oraz tło z Andrzejek.
 
+## Przegląd Profesji: teksty zgodne z grą (22.12.2026)
+
+Autor (22.12.2026): „Kolejne zadanie to przyjrzenie się Profesjom i znalezieniu nieścisłości logicznych albo gameplayowych.” Zwykłe błędy poprawione od razu, a sprawy do decyzji (blokada przepisów Jagny, plony Zielarstwa i Rybołówstwa i inne) czekają na autora.
+
+1. **Odblokowanie trzech nowszych Profesji.** Awans na 25. poziom postaci mówił tylko o Górnictwie i Jubilerstwie. Teraz ma też linie „Odblokowano Rybołówstwo. Systemowy Staw czeka w zakładce Profesje.”, „Odblokowano Rolnictwo. Systemowe Pole czeka w zakładce Profesje.” i „Odblokowano Gotowanie. Systemowa Kuchnia czeka w zakładce Profesje.” (`data/unlocks.json`).
+2. **Szklarnia.** Od #535 godzina w Systemowym Zagajniku daje 1,5 raza więcej ziół, a Szklarnia liczy jak dotąd, więc jej opis obiecywał za dużo: na 1. poziomie „2,5 h zbierania”, choć to 1 h 40 min. Opis budynku i napis nad grządkami podają teraz czas liczony tak jak w Zagajniku: 1,7 h na 1. poziomie i 16,7 h na 10. (`greenhouseGroveHours` w `src/engine/fortress.js`, `effectText` w `src/engine/camp.js`). Sama liczba ziół się nie zmienia.
+3. **Mikstury a plecak.** Próby Gildii mówiły, że mikstury ze skrzyni, które nie zmieszczą się w plecaku, przepadają, a Prośby Gildii, że mikstury potrzebują w nim miejsca. Od #337 mikstury nie zajmują miejsca, więc oba zdania zniknęły.
+4. **Próba „Wykonaj w Warsztacie”** nie ma już dopisku „Liczą się udane wyroby.”, bo od 0.5.98 każdy wyrób się udaje. Dopisek przy ulepszaniu zostaje, bo ulepszenie może się nie udać.
+5. **Jubilerstwo, „Jak to działa?”.** Opis mówił, że biżuteria ma zawsze poziom postaci. Od #321 poziom się wybiera, więc teraz: „Biżuterię zrobisz na swoim poziomie postaci albo na niższym…” i „Im wyższy poziom biżuterii, tym więcej kruszcu na sztukę.”.
+6. **Alchemia, szansa na dodatkową miksturę.** Ekran zaokrąglał ją do całych procent (5,5% pokazywał jako 6%). Teraz ma jedno miejsce po przecinku, tak jak szanse mistrzostwa w pozostałych Profesjach.
+7. **Testy:** `test/engine.test.js` (każda Profesja otwierana później niż zakładka ma swój komunikat), `test/fortress.test.js`, `test/guild-trials.test.js` i `test/alchemy-chance-page.test.js`.
+
 ## Widmo mocniejsze od Nocnego Tancerza od początku etapu (#543, 3010 A, 0.8.42, 21.12.2026)
 
 Autor przyjął na stronie ocen 3010 A: Widmo ma wygrywać z Nocnym Tancerzem, z którego wyrasta, już od początku drugiego etapu, a nie dopiero pod jego koniec.
