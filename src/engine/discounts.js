@@ -28,7 +28,10 @@ const lowered = (price, percent) => Math.floor((price * (100 - percent)) / 100);
  * @param {number} days
  * @returns {string}
  */
-const dayBefore = (key, days) => new Date(Date.parse(`${key}T00:00:00Z`) - days * 86400000).toISOString().slice(0, 10);
+const dayBefore = (key, days) => {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day - days)).toISOString().slice(0, 10);
+};
 
 /**
  * The discount on the good `id`, whose full price is `price`, on the Polish
