@@ -20,7 +20,6 @@
 import {
   alphabetOf,
   alphabetsOf,
-  blockedName,
   isUnlocked,
   joinShare,
   laboratoryLevels,
@@ -40,6 +39,8 @@ import { offersReturned, settleOffers } from './guild-exchange.js';
 import { championFrom, championOf, championStatement } from './guild-fame.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, runInLanguage, t } from './i18n.js';
+import { refuseBlocked } from './names.js';
+import { guildRenaming, refuseOrdered } from './refused-names.js';
 import { joinGuildTrials } from './guild-trials.js';
 import { beastJoin } from './guild-beast.js';
 import { chronicle } from './guild-chronicle.js';
@@ -95,12 +96,13 @@ async function requireGuildPlayer(context) {
   return found;
 }
 
-// The guild a character is in: its id, name, tag, the character's role and
-// till when it is the guild's Nowicjusz (`probationUntil`, ms, or null;
-// noviceIn), or null. A membership whose guild is gone goes too.
+// The guild a character is in: its id, name, tag, the character's role,
+// when it joined (`joinedAt`, ms) and till when it is the guild's Nowicjusz
+// (`probationUntil`, ms, or null; noviceIn), or null. A membership whose
+// guild is gone goes too.
 export async function guildOf(db, characterId) {
   const row = await db
-    .prepare('SELECT m.guild_id, m.role, m.probation_until, g.name, g.tag FROM guild_members m LEFT JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ?')
+    .prepare('SELECT m.guild_id, m.role, m.joined_at, m.probation_until, g.name, g.tag FROM guild_members m LEFT JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ?')
     .bind(characterId)
     .first();
   if (!row) return null;
@@ -108,7 +110,7 @@ export async function guildOf(db, characterId) {
     await db.prepare('DELETE FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(characterId, row.guild_id).run();
     return null;
   }
-  return { id: row.guild_id, name: row.name, tag: row.tag, role: row.role, probationUntil: row.probation_until ?? null };
+  return { id: row.guild_id, name: row.name, tag: row.tag, role: row.role, joinedAt: row.joined_at, probationUntil: row.probation_until ?? null };
 }
 
 // The ranks of a guild's members (1062; data/guilds.json `ranks`): R4 the
@@ -205,6 +207,8 @@ export async function guildView(db, characterId, now) {
       // After how many days away a leader hands the guild to a deputy.
       leaderAwayDays: rules().leaderAway.days,
       champion: championFrom(best.results[0])?.id === guild.id,
+      // The line its members see while the leader has its name to change.
+      renaming: await guildRenaming(db, guild.id),
       members: members.results.map((row) => ({
         id: row.id,
         name: row.name,
@@ -366,7 +370,7 @@ export async function getGuild(context) {
 // character's name (characters.js validateName; the security review of
 // 12.11.2026), wide or mathematical letters become plain ones, and the
 // letters come from one alphabet: Latin, Greek or Cyrillic.
-function guildName(value) {
+export function guildName(value) {
   const { min, max } = rules().name;
   const text = typeof value === 'string' ? value.normalize('NFKC').replace(/\p{Cf}/gu, '').trim().replace(/\s+/g, ' ').replace(/[‘’ʼ]/g, "'") : '';
   const length = [...text].length;
@@ -375,12 +379,12 @@ function guildName(value) {
   if (!allowed || !/^[\p{L}0-9](?:.*[\p{L}0-9])?$/u.test(text) || alphabetsOf(text).size > 1) {
     throw new ApiError(400, 'invalid_name', 'Nazwa gildii może mieć litery jednego alfabetu (łacińskiego, greckiego albo cyrylicy), cyfry, spacje, łączniki i apostrofy, a zaczynać i kończyć się literą albo cyfrą.');
   }
-  if (blockedName(text, content())) throw new ApiError(400, 'invalid_name', 'Ta nazwa łamie zasady. Wybierz inną.');
+  refuseBlocked(text);
   return text;
 }
 
 // A guild's tag: letters of one alphabet and digits, kept in capitals.
-function guildTag(value) {
+export function guildTag(value) {
   const { min, max } = rules().tag;
   const text = typeof value === 'string' ? value.normalize('NFKC').trim().toLocaleUpperCase('pl-PL') : '';
   const signs = [...text];
@@ -388,8 +392,25 @@ function guildTag(value) {
   if (signs.length < min || signs.length > max || !allowed || alphabetsOf(text).size > 1) {
     throw new ApiError(400, 'invalid_tag', `Skrót gildii to od ${min} do ${max} liter albo cyfr.`);
   }
-  if (blockedName(text, content())) throw new ApiError(400, 'invalid_tag', 'Ten skrót łamie zasady. Wybierz inny.');
+  refuseBlocked(text, { tag: true });
   return text;
+}
+
+// Throws when another guild than `except` has the name or the tag, or one
+// looking like it (names.js nameLook): the same letters but for some of
+// another alphabet.
+export async function refuseGuildTaken(db, name, tag, except = 0) {
+  const nameKeys = [...new Set([name.toLowerCase(), nameLook(name)])];
+  const tags = [...new Set([tag, nameLook(tag).toLocaleUpperCase('pl-PL')])];
+  const taken = await db
+    .prepare(
+      `SELECT name_key IN (${nameKeys.map(() => '?').join(', ')}) AS name, tag IN (${tags.map(() => '?').join(', ')}) AS tag FROM guilds
+       WHERE (name_key IN (${nameKeys.map(() => '?').join(', ')}) OR tag IN (${tags.map(() => '?').join(', ')})) AND id != ? LIMIT 1`,
+    )
+    .bind(...nameKeys, ...tags, ...nameKeys, ...tags, except)
+    .first();
+  if (taken?.name) throw new ApiError(409, 'name_taken', 'Gildia o tej nazwie już istnieje.');
+  if (taken?.tag) throw new ApiError(409, 'tag_taken', 'Gildia z tym skrótem już istnieje.');
 }
 
 // POST /api/guild/found { name, tag }: the character founds a guild for
@@ -405,19 +426,9 @@ export async function foundGuild(context) {
   const name = guildName(body.name);
   const tag = guildTag(body.tag);
   if (row.gold < found.gold) throw new ApiError(409, 'no_gold', `Założenie gildii kosztuje ${found.gold} złota.`);
-  // A name or a tag looking like another guild's counts as it (names.js
-  // nameLook): the same letters but for some of another alphabet.
-  const nameKeys = [...new Set([name.toLowerCase(), nameLook(name)])];
-  const tags = [...new Set([tag, nameLook(tag).toLocaleUpperCase('pl-PL')])];
-  const taken = await db
-    .prepare(
-      `SELECT name_key IN (${nameKeys.map(() => '?').join(', ')}) AS name, tag IN (${tags.map(() => '?').join(', ')}) AS tag FROM guilds
-       WHERE name_key IN (${nameKeys.map(() => '?').join(', ')}) OR tag IN (${tags.map(() => '?').join(', ')}) LIMIT 1`,
-    )
-    .bind(...nameKeys, ...tags, ...nameKeys, ...tags)
-    .first();
-  if (taken?.name) throw new ApiError(409, 'name_taken', 'Gildia o tej nazwie już istnieje.');
-  if (taken?.tag) throw new ApiError(409, 'tag_taken', 'Gildia z tym skrótem już istnieje.');
+  await refuseOrdered(db, ['guild'], { userId: session.userId }, name);
+  await refuseOrdered(db, ['tag'], { userId: session.userId }, tag);
+  await refuseGuildTaken(db, name, tag);
   try {
     await atomically(db, [
       sameVersion(db, row),

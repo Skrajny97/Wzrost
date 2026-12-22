@@ -1,0 +1,141 @@
+{
+ "$comment": "Faces painted by hand over every skin tone (tools/portrait-tones.py, #547): rows from \"at\" [x, y]; '.' the tone's own pixel, 'o' the drawing's, '0'-'5' the tone's ramp from the darkest shading to the shine, 'K' the eyes' dark, 'W' their white, 'R'/'r' the lips, other letters the portrait's \"colours\".",
+ "perun-son-male": {
+  "at": [
+   45,
+   24
+  ],
+  "colours": {
+   "B": "#5a3a16"
+  },
+  "rows": [
+   "...........",
+   "...BBB..BB.",
+   "...WK..WK..",
+   "...........",
+   "...........",
+   "...........",
+   ".....RRR..."
+  ]
+ },
+ "perun-son-female": {
+  "at": [
+   45,
+   29
+  ],
+  "colours": {
+   "B": "#6a4420"
+  },
+  "rows": [
+   ".BBB..BB",
+   "..WK..KW",
+   "........",
+   "........",
+   "........",
+   "....RR.."
+  ]
+ },
+ "demiurge-male": {
+  "at": [
+   45,
+   28
+  ],
+  "colours": {
+   "B": "#2a1a10",
+   "G": "#fff6dc"
+  },
+  "rows": [
+   ".2233322.",
+   ".BB23BBB.",
+   ".1G1221G.",
+   ".2432332.",
+   ".2331332.",
+   "..23...32",
+   ".........",
+   "....2R2.."
+  ]
+ },
+ "demiurge-female": {
+  "at": [
+   44,
+   29
+  ],
+  "colours": {
+   "B": "#4a2a1c",
+   "E": "#e8b440",
+   "G": "#fff6dc"
+  },
+  "rows": [
+   "..23G32..",
+   "..BB32BB.",
+   ".WE232EW.",
+   ".3444443.",
+   ".3443443.",
+   ".3442442.",
+   ".24RR34..",
+   "..24442..",
+   "..33333..",
+   "..32223..",
+   "..34443.."
+  ]
+ },
+ "hunt-god-male": {
+  "at": [
+   46,
+   24
+  ],
+  "colours": {
+   "B": "#4a2e14",
+   "E": "#f8d060",
+   "Y": "#fff0b8"
+  },
+  "rows": [
+   "....4332",
+   "..BB2BB.",
+   "..YE2EY2",
+   "3.433332",
+   "3.42333.",
+   "2....33."
+  ]
+ },
+ "star-lord-female": {
+  "at": [
+   46,
+   27
+  ],
+  "colours": {
+   "B": "#1c1a2e"
+  },
+  "rows": [
+   ".BBB3.BB.",
+   ".WK3..WK.",
+   ".........",
+   ".........",
+   ".........",
+   "....RRR.."
+  ]
+ },
+ "marksman-female": {
+  "at": [
+   48,
+   23
+  ],
+  "rows": [
+   "RRR.3"
+  ]
+ },
+ "shadow-female": {
+  "at": [
+   45,
+   21
+  ],
+  "colours": {
+   "W": "#e4dcd4",
+   "w": "#b9aca6"
+  },
+  "rows": [
+   ".W......W",
+   "wW......."
+  ]
+ }
+}

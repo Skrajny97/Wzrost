@@ -22,7 +22,9 @@ import {
   gearSetCount,
   gearSetIds,
   gearSetPlan,
+  gatheringYield,
   greenhouseCollectorTakes,
+  greenhouseGroveHours,
   greenhouseHours,
   greenhouseSince,
   greenhouseStore,
@@ -136,8 +138,8 @@ describe('the Warownia', () => {
     assert.equal(effectText(building('watchtower'), 5, content), 'Szanse na elitę, czempiona i zdarzenie przed wyprawą, tropiony stwór częściej o 100%');
     assert.equal(effectText(building('system-altar'), 1, content), 'Błogosławieństwo raz dziennie na 4 walki: +10% XP, złota albo szans na rzadsze przedmioty');
     assert.equal(effectText(building('system-altar'), 10, content), 'Błogosławieństwo raz dziennie na 40 walk: +10% XP, złota albo szans na rzadsze przedmioty');
-    assert.equal(effectText(building('greenhouse'), 1, content), 'Hoduje wybrane zioło: tyle, ile 2,5 h zbierania w Systemowym Zagajniku na dobę');
-    assert.equal(effectText(building('greenhouse'), 10, content), 'Hoduje wybrane zioło: tyle, ile 25 h zbierania w Systemowym Zagajniku na dobę');
+    assert.equal(effectText(building('greenhouse'), 1, content), 'Hoduje wybrane zioło: tyle, ile 1,7 h zbierania w Systemowym Zagajniku na dobę');
+    assert.equal(effectText(building('greenhouse'), 10, content), 'Hoduje wybrane zioło: tyle, ile 16,7 h zbierania w Systemowym Zagajniku na dobę');
     assert.equal(effectText(building('shrine'), 10, content), 'Po porażce postać traci o 50% mniej doświadczenia');
   });
 
@@ -600,6 +602,15 @@ describe('the Ołtarz Systemu on a trip with Przymierze', () => {
 
 describe('the Szklarnia', () => {
   const herb = content.herbs.find((one) => one.level <= 1);
+  test('its texts tell its day in hours of the Zagajnik, which brings more an hour than it counts with (#535)', () => {
+    const levels = { ...campLevels({}, 0, content), greenhouse: 1 };
+    const hours = greenhouseGroveHours(levels, content);
+    assert.equal(hours, 2.5 / 1.5);
+    // As many herbs as the page promises, that many hours of the Zagajnik bring.
+    const { perDay } = greenhouseStore(levels, { herb: herb.id, since: 0 }, 1, 0, content);
+    assert.ok(Math.abs(perDay - hours * herbsPerHour(herb, 1, content) * gatheringYield(content)) < 1e-9);
+  });
+
   test('its herb grows all day as gathering would, up to a day of it, and what is left stays (426 A)', () => {
     const levels = { ...campLevels({}, 0, content), greenhouse: 10 };
     const day = 24 * 3600000;
@@ -697,7 +708,8 @@ describe('the Szklarnia in the game', () => {
 
   test('a herb known from Zielarstwo grows, and is collected into the bag', async () => {
     const view = (await house()).greenhouse;
-    assert.equal(view.hours, 10);
+    // As hours in the Zagajnik (#535): 10 of those it counts with.
+    assert.equal(view.hours, 10 / gatheringYield(content));
     assert.ok(view.herbs.some((one) => one.id === herb.id));
     assert.equal(view.current, null);
     if (unknownHerb) assert.equal((await choose(unknownHerb.id)).data.error.code, 'unknown_herb');

@@ -272,6 +272,8 @@ export function buildContent(raw) {
     avatar: raw.professions?.avatar,
     // The chat of the Społeczność tab (src/server/chat.js).
     chat: raw.chat,
+    // The names the game does not allow (names.js; data/names.json).
+    names: raw.names,
     // The Społeczność's list, Ranking, Znajomi and Upominek (community.json).
     community: raw.community,
     gathering: raw.professions?.gathering,
@@ -346,6 +348,8 @@ export function buildContent(raw) {
     // Its Rozszerzenia (1633 A, 1634 A): the Większy Plecak and the Większa
     // Skrzynia Konta, their prices, places and words (spaceBlock).
     cosmeticSpace: raw.cosmetics?.space ?? null,
+    // How many pets go along on an exploration (petsBlock).
+    petsOnTrip: raw.cosmetics?.petsOnTrip ?? 1,
     residentsById: byId(raw.settlement?.residents ?? []),
     // The weeks of the year with their effects (weeks.js), by their number.
     weeks: raw.weeks ?? null,

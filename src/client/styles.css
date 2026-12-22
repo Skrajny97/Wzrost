@@ -945,7 +945,7 @@ a.combat-door:active .combat-door-scene {
   font-size: 14px;
 }
 
-/* The System's warning of a name the filter blocks (rename.js). */
+/* The System's warning of a name the game does not allow (rename.js). */
 .rename-warning {
   font-weight: 600;
 }
@@ -1419,7 +1419,8 @@ a.combat-door:active .combat-door-scene {
   gap: 6px;
 }
 
-.encyclopedia-button {
+.encyclopedia-button,
+.faq-button {
   position: relative;
   display: flex;
   flex: none;
@@ -1433,7 +1434,12 @@ a.combat-door:active .combat-door-scene {
   color: var(--text-muted);
 }
 
-.encyclopedia-button[aria-current='page'] {
+.faq-button {
+  color: var(--gold);
+}
+
+.encyclopedia-button[aria-current='page'],
+.faq-button[aria-current='page'] {
   background: var(--bark-active);
   box-shadow: inset 0 -2px 0 var(--system);
 }
@@ -1496,6 +1502,31 @@ a.combat-door:active .combat-door-scene {
 @media (max-width: 340px) {
   .activity-row--crowded .speed-chip-count {
     display: none;
+  }
+}
+
+/* With "?" of the FAQ in the row too (faq.js), both its tiles are narrower
+   there, the potion's number goes a little sooner, and on the narrowest the
+   Awatar's strip is its time alone, so the character's keeps its own. */
+@media (max-width: 400px) {
+  .activity-row--crowded:has(.faq-button) :is(.encyclopedia-button, .faq-button) {
+    width: 36px;
+  }
+}
+
+@media (max-width: 372px) {
+  .activity-row--crowded:has(.faq-button) .speed-chip-count {
+    display: none;
+  }
+}
+
+@media (max-width: 352px) {
+  .activity-row--crowded:has(.faq-button) .activity--avatar .activity-label {
+    display: none;
+  }
+
+  .activity-row--crowded:has(.faq-button) .activity--avatar .activity-time {
+    min-width: max-content;
   }
 }
 
@@ -13459,7 +13490,7 @@ button.farm-plot {
   animation: scene-land var(--land-duration) linear var(--scene-phase, 0s) infinite;
   /* Where the figures stand, the bottom of each one's box over the scene's:
      the System's figure, the character's own walking frame and the ride. A
-     pet keeps to its figure's box (scenes.js companion). */
+     pet keeps to its character's box (pet-places.js). */
   --figure-bottom: 22px;
   --walker-bottom: 28px;
   --ride-bottom: 18px;
@@ -13471,8 +13502,8 @@ button.farm-plot {
 /* When one of them rides, those on foot walk on the line of the hooves and
    smaller, their head at the height of the horse's back (the author:
    "nierówno z postacią i są za duży", 659 B: 0.7): their frame stands on
-   the ride's bottom, and the whole holder (the figure with its light, trail
-   and pet) is drawn at --afoot-scale from the feet. */
+   the ride's bottom, and the whole holder (the figure with its light and
+   trail) is drawn at --afoot-scale from the feet. */
 .scene-walk--riders {
   --party-step: clamp(72px, 26%, 120px);
   --walker-bottom: var(--ride-bottom);
@@ -13521,7 +13552,7 @@ button.farm-plot {
 .scene-walker--own {
   bottom: var(--walker-bottom);
 }
-/* A walker on the way with its light, trail and pet (scenes.js member), in a
+/* A walker on the way with its light and trail (scenes.js member), in a
    holder the size of the scene. In a Drużyna, or with companions, the
    holders stand in a line on one ground (the author:
    "nierówno z postacią"): the character in front on the right, leading, and
@@ -13538,92 +13569,134 @@ button.farm-plot {
 .scene-member--party {
   left: calc(var(--slot) * var(--party-step) + var(--party-shift, 0px));
 }
-/* A pet on the way (scenes.js companion): its frames beside the figure, at
-   the place its data gives against the figure's box; in front of the figure,
-   or behind it, put before it. */
+/* A pet on the way (scenes.js stand, pet-places.js): its frames at its place
+   in the scene, --x from the scene's middle and --y over its bottom, in
+   front of the figures or behind them (its z-index from there). Pets start
+   at their own points of the loop (--lag), so they do not step as one. */
 .scene-pet {
   position: absolute;
-  z-index: 2;
+  left: calc(50% + var(--x, 0px));
+  bottom: var(--y, 0px);
 }
-/* A pet that roams (scenes.js companion, walk.roam: the Mchowiec; the
-   author: "mógłby skakać na przykład po ekranie"): eight hops to a loop, in
-   step with its nine frames, a hop each (a tenth of a second a frame: up
-   at the second, down at the seventh). Six hops forward, in front of the
-   figure, and two back, turned round and behind it. On the ground it stays
-   where it landed, so it moves back with the land (94 px a second, as
-   the path); in the air it hops on. Its place (--roam-from) is taken back
-   first, so the hops go from the figure's middle. */
+.scene-walk .scene-pet {
+  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s));
+}
+/* A pet beside others on the ground keeps a pace of its own: now a few
+   pixels ahead, now behind, a whole pixel at a time, so its picture stays
+   sharp and nothing is drawn between two steps. */
+.scene-walk .scene-pet--pace {
+  animation:
+    scene-frames var(--duration) steps(var(--frames)) infinite,
+    scene-pet-pace 6s steps(8) infinite alternate;
+  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s)), calc(var(--scene-phase, 0s) - var(--lag, 0s) * 7);
+}
+@keyframes scene-pet-pace {
+  from { transform: translateX(-4px); }
+  to { transform: translateX(4px); }
+}
+/* A pet that hops (walk.roam: the Mchowiec), beside others on the ground: in
+   its place, a hop to a loop of its nine frames (a tenth of a second a
+   frame: up at the second, down at the seventh), forward in the air and
+   back with the land on the ground (94 px a second, as the path). */
+.scene-walk .scene-pet--hop {
+  animation:
+    scene-frames var(--duration) steps(var(--frames)) infinite,
+    scene-pet-hop var(--duration) linear infinite;
+  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s));
+}
+@keyframes scene-pet-hop {
+  0%,
+  100% { transform: translateX(0); }
+  22.2222% { transform: translateX(-19px); }
+  77.7778% { transform: translateX(19px); }
+}
+/* The same pet alone on the ground roams (the author: "mógłby skakać na
+   przykład po ekranie"): eight hops to a loop, in step with its nine frames,
+   a hop each. Six hops forward, in front of the figure, and two back,
+   turned round and behind it. On the ground it stays where it landed, so it
+   moves back with the land; in the air it hops on. Its hops go from the
+   figure's middle; with the animations off it stands at its place. */
 .scene-walk .scene-pet--roam {
+  left: 50%;
   animation:
     scene-frames var(--duration) steps(var(--frames)) infinite,
     scene-pet-roam calc(var(--duration) * 8) linear infinite;
   animation-delay: var(--scene-phase, 0s);
 }
-@keyframes scene-pet-roam {
-  0% { z-index: 3; transform: translateX(calc(var(--roam-from) - 121px)) scaleX(1); }
-  2.7778% { transform: translateX(calc(var(--roam-from) - 140px)) scaleX(1); }
-  9.7222% { transform: translateX(calc(var(--roam-from) - 72px)) scaleX(1); }
-  15.2778% { transform: translateX(calc(var(--roam-from) - 110px)) scaleX(1); }
-  22.2222% { transform: translateX(calc(var(--roam-from) - 42px)) scaleX(1); }
-  27.7778% { transform: translateX(calc(var(--roam-from) - 80px)) scaleX(1); }
-  34.7222% { transform: translateX(calc(var(--roam-from) - 12px)) scaleX(1); }
-  40.2778% { transform: translateX(calc(var(--roam-from) - 50px)) scaleX(1); }
-  47.2222% { transform: translateX(calc(var(--roam-from) + 18px)) scaleX(1); }
-  52.7778% { transform: translateX(calc(var(--roam-from) - 20px)) scaleX(1); }
-  59.7222% { transform: translateX(calc(var(--roam-from) + 48px)) scaleX(1); }
-  65.2778% { transform: translateX(calc(var(--roam-from) + 10px)) scaleX(1); }
-  72.2222% { transform: translateX(calc(var(--roam-from) + 78px)) scaleX(1); }
-  75% { z-index: 3; transform: translateX(calc(var(--roam-from) + 59px)) scaleX(1); }
-  75.001% { z-index: 1; transform: translateX(calc(var(--roam-from) + 59px)) scaleX(-1); }
-  77.7778% { transform: translateX(calc(var(--roam-from) + 40px)) scaleX(-1); }
-  84.7222% { transform: translateX(calc(var(--roam-from) - 12px)) scaleX(-1); }
-  90.2778% { transform: translateX(calc(var(--roam-from) - 50px)) scaleX(-1); }
-  97.2222% { transform: translateX(calc(var(--roam-from) - 102px)) scaleX(-1); }
-  100% { z-index: 1; transform: translateX(calc(var(--roam-from) - 121px)) scaleX(-1); }
+.calm .scene-walk .scene-pet--roam {
+  left: calc(50% + var(--x, 0px));
 }
-/* A pet that flies (scenes.js companion, walk.fly: the wisps; the author:
-   "niech lata po ekranie wtedy całym tak samo tego niebieskiego"): about
-   the whole scene, from edge to edge and from over the path up under the
-   sky, by three loops of its own. Across (scene-pet-fly-x, 16 s): twice to
-   the right in front of the figure and twice back behind it, slowing at
-   each turn; the way it faces and whether it is in front (scene-pet-fly-turn)
-   change at the turns, its tail always trailing. Up and down
-   (scene-pet-fly-y, 5.3 s), so its path is never quite the same. The
-   places are the middle of its 64 px frame in the scene's width; in a
-   Drużyna they leave out the member's place in the line (--fly-shift), so
-   each pet flies the whole scene, at its own point of the loop
-   (--fly-lag). Left out of the line's measure (scenes.js fitLine). */
+@keyframes scene-pet-roam {
+  0% { z-index: 3; transform: translateX(-121px) scaleX(1); }
+  2.7778% { transform: translateX(-140px) scaleX(1); }
+  9.7222% { transform: translateX(-72px) scaleX(1); }
+  15.2778% { transform: translateX(-110px) scaleX(1); }
+  22.2222% { transform: translateX(-42px) scaleX(1); }
+  27.7778% { transform: translateX(-80px) scaleX(1); }
+  34.7222% { transform: translateX(-12px) scaleX(1); }
+  40.2778% { transform: translateX(-50px) scaleX(1); }
+  47.2222% { transform: translateX(18px) scaleX(1); }
+  52.7778% { transform: translateX(-20px) scaleX(1); }
+  59.7222% { transform: translateX(48px) scaleX(1); }
+  65.2778% { transform: translateX(10px) scaleX(1); }
+  72.2222% { transform: translateX(78px) scaleX(1); }
+  75% { z-index: 3; transform: translateX(59px) scaleX(1); }
+  75.001% { z-index: 1; transform: translateX(59px) scaleX(-1); }
+  77.7778% { transform: translateX(40px) scaleX(-1); }
+  84.7222% { transform: translateX(-12px) scaleX(-1); }
+  90.2778% { transform: translateX(-50px) scaleX(-1); }
+  97.2222% { transform: translateX(-102px) scaleX(-1); }
+  100% { z-index: 1; transform: translateX(-121px) scaleX(-1); }
+}
+/* A pet that flies (walk.fly: the wisps; the author: "niech lata po ekranie
+   wtedy całym tak samo tego niebieskiego"): about the whole scene, from edge
+   to edge and from over the path up under the sky, by three loops of its
+   own. Across (scene-pet-fly-x, 16 s): twice to the right in front of
+   everybody and twice back behind them, slowing at each turn; the way it
+   faces and whether it is in front (scene-pet-fly-turn) change at the turns,
+   its tail always trailing. Up and down (scene-pet-fly-y, 5.3 s), so its
+   path is never quite the same. The places are the middle of its 64 px frame
+   in the scene's width (--scene-width, from scenes.js), moved to, so the
+   page is not laid out again at each frame. Beside others in the air each
+   keeps to heights of its own (scenes.js stand), and two are half a loop
+   apart, so they never meet. With the animations off each stands at its
+   place. */
 .scene-walk .scene-pet--fly {
+  --fly-start: -72px;
+  --fly-top: -128px;
+  --fly-low: -40px;
+  left: 0;
+  bottom: 0;
   animation:
     scene-frames var(--duration) steps(var(--frames)) infinite,
     scene-pet-fly-x 16s ease-in-out infinite,
     scene-pet-fly-turn 16s step-end infinite,
     scene-pet-fly-y 5.3s ease-in-out infinite;
-  animation-delay: calc(var(--scene-phase, 0s) - var(--fly-lag, 0s));
+  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s));
 }
-.scene-member--party .scene-pet--fly {
-  --fly-shift: calc(var(--slot) * var(--party-step) + var(--party-shift, 0px));
-  --fly-lag: calc((var(--slot) + 4) * 3.7s);
+.calm .scene-walk .scene-pet--fly {
+  left: calc(50% + var(--x, 0px));
+  bottom: var(--y, 0px);
 }
 @keyframes scene-pet-fly-x {
   0%,
-  100% { left: calc(10% - 32px - var(--fly-shift, 0px)); }
-  30% { left: calc(90% - 32px - var(--fly-shift, 0px)); }
-  52% { left: calc(22% - 32px - var(--fly-shift, 0px)); }
-  75% { left: calc(78% - 32px - var(--fly-shift, 0px)); }
+  100% { translate: calc(var(--scene-width) * 0.1 - 32px); }
+  30% { translate: calc(var(--scene-width) * 0.9 - 32px); }
+  52% { translate: calc(var(--scene-width) * 0.22 - 32px); }
+  75% { translate: calc(var(--scene-width) * 0.78 - 32px); }
 }
 @keyframes scene-pet-fly-turn {
-  0% { z-index: 3; transform: scaleX(1); }
-  30% { z-index: 1; transform: scaleX(-1); }
-  52% { z-index: 3; transform: scaleX(1); }
+  0% { z-index: 11; scale: 1; }
+  30% { z-index: 1; scale: -1 1; }
+  52% { z-index: 11; scale: 1; }
   75%,
-  100% { z-index: 1; transform: scaleX(-1); }
+  100% { z-index: 1; scale: -1 1; }
 }
 @keyframes scene-pet-fly-y {
   0%,
-  100% { bottom: 72px; }
-  30% { bottom: 128px; }
-  62% { bottom: 40px; }
+  100% { transform: translateY(var(--fly-start)); }
+  30% { transform: translateY(var(--fly-top)); }
+  62% { transform: translateY(var(--fly-low)); }
 }
 /* The aura on the way (scenes.js lightWalker): the walking figure, or the
    rider with the mount, in its light, and its motes about it. */
@@ -15950,6 +16023,26 @@ button.farm-plot {
   margin: 0;
   color: var(--text-muted);
   font-size: 13px;
+}
+
+/* A dot on the Sklep Systemu's stall, and on its „Limitowane”, while some of
+   its goods sold only until some day are new to the player. */
+.system-shop--ready::after,
+.shop-limited--ready::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--bg-deep);
+}
+
+.shop-limited--ready::after {
+  top: 6px;
+  right: 6px;
 }
 
 /* The settings' gear with a dot when bug reports wait for the author, and
@@ -23699,6 +23792,57 @@ button.tcard-slot {
   grid-column: span 3;
 }
 
+/* „Limitowane” (limited-goods.js) across the top of the tabs while
+   something is sold only until some day, in gold: in one frame with them. */
+.shop-limited {
+  grid-template-columns: minmax(0, 1fr);
+  border-color: rgba(217, 180, 90, 0.75);
+}
+
+.shop-limited + .shop-tabs {
+  border-top: 0;
+}
+
+.shop-limited .segmented-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, rgba(217, 180, 90, 0.16), rgba(217, 180, 90, 0.05));
+  color: var(--gold);
+}
+
+.shop-limited .segmented-option[aria-pressed='true'] {
+  background: linear-gradient(180deg, rgba(217, 180, 90, 0.36), rgba(217, 180, 90, 0.18));
+  color: #ffe6a6;
+}
+
+/* Until when an item can be bought, under its name; in the last days in
+   red. Long dates ("Do 31 października") wrap on the narrowest phones. */
+.shop-until {
+  gap: 5px;
+  border-color: rgba(217, 180, 90, 0.6);
+  color: var(--gold);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.shop-until svg {
+  flex: none;
+}
+
+.shop-until--soon {
+  border-color: rgba(239, 154, 133, 0.7);
+  background: rgba(239, 154, 133, 0.12);
+  color: var(--danger);
+}
+
+.shop-until--owned {
+  border-color: var(--bark-line);
+  color: var(--text-muted);
+}
+
 /* An expansion's picture: its icon three times its size on the trail's
    dark ground. */
 .shop-space-art {
@@ -24112,6 +24256,162 @@ button.tcard-slot {
 
 .trail-band--frost {
   filter: drop-shadow(0 0 2px rgb(180 225 255 / 80%));
+}
+
+/* The pets that go along and the one on the portrait (pet-picker.js), over
+   the shop's cards of the others: the Walka scene, a tile for each pet to
+   tap, its number in the order in gold, and the portrait beside the same
+   tiles. */
+.pet-picker {
+  gap: 10px;
+}
+
+.pet-picker > *,
+.pet-portrait > * {
+  min-width: 0;
+}
+
+.pet-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pet-picker h2,
+.shop-more {
+  margin: 0;
+  font-size: 18px;
+}
+
+.pet-picker-part {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.pet-picker-part + .pet-picker-part {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pet-count {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-weight: 600;
+}
+
+.pet-count--full {
+  animation: pet-count-full 0.4s ease-in-out;
+}
+
+@keyframes pet-count-full {
+  0%,
+  100% { transform: none; }
+  20%,
+  60% { transform: translateX(-5px); }
+  40%,
+  80% { transform: translateX(5px); }
+}
+
+.calm .pet-count--full {
+  animation: none;
+}
+
+.pet-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 8px;
+}
+
+.pet-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 6px 2px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.pet-tile:active {
+  transform: scale(0.95);
+}
+
+.pet-tile[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.12);
+  color: var(--text);
+}
+
+/* The pet's frame, 64 px, less the empty rows over and under it. */
+.pet-tile-art {
+  flex: none;
+  width: 64px;
+  height: 48px;
+  background: 0 -4px no-repeat;
+  image-rendering: pixelated;
+}
+
+.pet-tile-art--hop {
+  background-position-y: -16px;
+}
+
+.pet-tile-art--none {
+  background: linear-gradient(var(--icon-muted), var(--icon-muted)) center / 20px 2px no-repeat;
+}
+
+.pet-tile-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.pet-tile-place {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1b1408;
+  font-family: var(--font-system);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pet-picker-hint {
+  margin: 0;
+  font-size: 15px;
+}
+
+.pet-portrait {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.pet-portrait .pet-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+}
+
+.pet-portrait-box {
+  width: 96px;
 }
 
 .shop-switch {
@@ -25264,6 +25564,259 @@ button.tcard-slot {
 .author-news-entry summary {
   cursor: pointer;
   padding: 8px 0;
+}
+
+/* The FAQ (screens/faq.js): the questions of a topic in its card, each a line
+   as wide as the card that unfolds its answer. */
+.faq-search {
+  margin-bottom: 14px;
+}
+
+.faq-topics {
+  display: grid;
+  gap: 12px;
+}
+
+.faq-topic {
+  padding-bottom: 6px;
+}
+
+.faq-topic .card-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.faq-topic .card-title img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.faq-entry {
+  border-top: 1px solid var(--line);
+}
+
+.faq-question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 0;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question-text {
+  overflow-wrap: anywhere;
+}
+
+.faq-marker::before {
+  content: '▾';
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.faq-entry[open] > .faq-question {
+  color: var(--gold);
+}
+
+.faq-entry[open] > .faq-question .faq-marker::before {
+  content: '▴';
+}
+
+.faq-answer {
+  padding: 0 0 14px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.faq-answer .news-points {
+  margin-bottom: 8px;
+}
+
+.faq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.button.faq-copy,
+.button.faq-chat-button,
+.button.author-faq-add {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The question a link opened. */
+.faq-entry--asked {
+  margin: 6px -10px;
+  padding: 0 10px;
+  border: 1px solid var(--gold);
+  background: rgba(217, 180, 90, 0.07);
+}
+
+.faq-none {
+  margin: 4px 0;
+}
+
+.faq-more {
+  margin-top: 12px;
+}
+
+/* On a computer the topics stand in two columns, each as tall as it is. */
+@media (min-width: 1500px) {
+  :root[data-layout='desktop'] .faq-topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* The ways into the FAQ (faq.js): at the top of "Co nowego?" and by the
+   title of the Czat; the one in the top bar is with the Encyklopedia's. */
+.button.faq-offer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+  text-align: left;
+}
+
+.faq-offer > svg:first-child {
+  color: var(--gold);
+}
+
+.faq-offer-words {
+  display: grid;
+  line-height: 1.3;
+}
+
+.button.faq-chat-button {
+  flex: none;
+  width: auto;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 6px 14px;
+}
+
+.faq-chat-button svg {
+  color: var(--gold);
+}
+
+.side-chat-head .button.faq-chat-button {
+  min-height: 40px;
+  padding: 4px 12px;
+}
+
+/* The Panel autora's FAQ (screens/author-faq.js): the questions by topic,
+   each a row as tall as a thumb with its ≡, and the window that writes them. */
+.author-faq-list {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.author-faq-row {
+  position: relative;
+  border: 1px solid var(--line);
+  background: rgba(13, 17, 11, 0.45);
+}
+
+.author-faq-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.author-faq-row--moves .author-faq-open {
+  padding-left: 48px;
+}
+
+.author-faq-words {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.author-faq-marks {
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.author-faq-row--hidden .author-faq-words > span:first-child {
+  color: var(--text-muted);
+}
+
+.author-faq-handle {
+  width: 46px;
+  padding-left: 12px;
+}
+
+.author-faq-form {
+  display: grid;
+  gap: 14px;
+}
+
+.author-faq-question {
+  min-height: 64px;
+}
+
+.author-faq-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.author-faq-picks select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 0;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: inherit;
+}
+
+.author-faq-preview {
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.author-faq-preview .faq-entry {
+  border-top: 0;
 }
 
 /* The Panel autora's gift codes (the author, 17.11.2026): the form of a new
@@ -43839,4 +44392,264 @@ button.siege-tag {
   width: min(100%, 220px);
   max-width: none;
   margin: 0 auto 8px;
+}
+
+/* The Pustelnik's hut on squares (#548, hermit.js): a space's words over
+   its squares, a service's picture beside its words, and the Komora
+   Czasu's hours by rarity and its places. */
+.hermit-lead {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.hermit-panel > p {
+  margin: 0;
+}
+
+.hermit-service {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.hermit-service-art {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.7);
+}
+
+.hermit-service-art img {
+  image-rendering: pixelated;
+}
+
+.hermit-service-words {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hermit-service-words p {
+  margin: 0;
+}
+
+.hermit-facts {
+  color: var(--text-muted);
+}
+
+.hermit-facts strong {
+  color: var(--gold);
+}
+
+.hermit-buy {
+  justify-content: center;
+}
+
+.chamber-hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chamber-hour {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 2px 8px;
+  border: 1px solid var(--rarity);
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.chamber-hour-name {
+  color: var(--rarity);
+}
+
+.chamber-hour-time {
+  color: var(--text);
+  font-family: var(--font-system);
+}
+
+/* The Komora Czasu (#548, 3021): the chamber's picture with a slot in
+   each of its niches (SPRITES.hermit.niches), as large as the picture lets
+   them be; an empty slot dashed with a plus, one with an item with the
+   time left under it, glowing once the time is up. */
+.chamber-room {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  aspect-ratio: 168 / 96;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--room) center / 100% 100% no-repeat, #120e09;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+  container-type: inline-size;
+}
+
+.chamber-room--plain {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(227, 155, 91, 0.18), transparent 60%),
+    linear-gradient(180deg, #2a2119, #120e09);
+}
+
+.chamber-niches {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chamber-niche {
+  --slot: clamp(46px, 15cqw, 104px);
+
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 22cqw;
+  transform: translate(-50%, calc(var(--slot) / -2));
+}
+
+.chamber-room .chamber-slot {
+  width: var(--slot);
+  height: var(--slot);
+  cursor: pointer;
+  box-shadow: 0 0 0 2px rgba(13, 17, 11, 0.7), 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.chamber-room .chamber-slot .sprite--item {
+  width: 82%;
+  height: 82%;
+}
+
+.chamber-room .chamber-slot--empty {
+  border: 2px dashed color-mix(in srgb, var(--gold) 55%, transparent);
+  background: rgba(13, 17, 11, 0.55);
+  color: var(--gold);
+}
+
+.chamber-slot--ready {
+  animation: chamber-ready 1.8s ease-in-out infinite;
+}
+
+@keyframes chamber-ready {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(13, 17, 11, 0.7), 0 0 8px 2px color-mix(in srgb, var(--gold) 45%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 0 2px rgba(13, 17, 11, 0.7), 0 0 18px 6px color-mix(in srgb, var(--gold) 75%, transparent);
+  }
+}
+
+.chamber-meter {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  width: clamp(52px, 17cqw, 110px);
+}
+
+.chamber-note {
+  padding: 1px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 999px;
+  background: rgba(13, 17, 11, 0.85);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: clamp(11px, 2.4cqw, 14px);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.chamber-note--ready {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.chamber-meter .chamber-bar {
+  width: 100%;
+  height: 4px;
+  box-shadow: 0 0 0 1px rgba(13, 17, 11, 0.85);
+}
+
+.chamber-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* The bag to pick from: the items the Komora does not take dimmed. */
+.chamber-bag-off .slot {
+  opacity: 0.35;
+  filter: grayscale(0.7);
+}
+
+/* An item's sheet: its tile beside its name, time and bar. */
+.chamber-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.chamber-item .chamber-slot {
+  width: 64px;
+  height: 64px;
+}
+
+.chamber-slot {
+  width: 56px;
+  height: 56px;
+}
+
+.chamber-words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chamber-words p {
+  margin: 0;
+}
+
+.chamber-name {
+  color: var(--rarity, var(--text));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chamber-status {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.chamber-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bark-line);
+}
+
+.chamber-bar-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--time), var(--gold));
 }

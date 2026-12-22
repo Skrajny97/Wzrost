@@ -10,7 +10,12 @@
 // "417 akcept", "418 akcept") leaves glowing footprints behind it there,
 // and a pet ("chowaniec": the fox, the raven and the will-o'-the-wisp; 413,
 // 414, "415 A") goes with the character in the Walka scene and keeps it
-// company on the portrait. An outfit (skórka; 763 A, 764–768) dresses a
+// company on the portrait. Up to three of them go along on an exploration, in
+// the player's order (`pets`), and one of the character's own, whichever, or
+// none stands on the portrait (`pet`; the author, 22.12.2026: „możliwość
+// włączenia na raz więcej niż jednego chowańca (do 3) na ekranie eksploracji
+// (z jednym wyświetlanym tylko w portrecie na karcie postaci - lub wcale)”).
+// An outfit (skórka; 763 A, 764–768) dresses a
 // character of its starting class in another look at every evolution: its
 // own portrait, walk and ride, in the character's skin tone, for both
 // genders with one purchase (the author: "Niech kupno przedmiotu
@@ -29,14 +34,17 @@
 //
 // Stored state (characters.cosmetics): {"owned": [ids], "frame": id,
 // "background": id, "mountSkin": id, "aura": id, "trail": id, "pet": id,
-// "outfit": id, "campStyle": id, "form": id, "nameFromFrame": true}; `form` is the id of the
+// "pets": [ids], "outfit": id, "campStyle": id, "form": id, "nameFromFrame": true}; `form` is the id of the
 // class (its look before the first evolution) or of an evolution of its
-// line, none for its current form's.
+// line, none for its current form's. `pet` is the pet of the portrait and
+// `pets` those of the way, the first first. A character saved before there
+// were three has no `pets`: its one pet is in both places, as it was, so
+// nothing is moved in the database and nothing is lost.
 
 import { evolutionLine, evolutionName } from './evolutions.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, event?: string, season?: string }} Cosmetic An entry of data/cosmetics.json. */
+/** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, event?: string, season?: string, sale?: { from?: string, until: string } }} Cosmetic An entry of data/cosmetics.json. */
 /** @typedef {{ code: string, message: string }} Block */
 /** @typedef {{ classId: string, evolution?: string | null, appearance?: string | null }} Wearer A character as its looks of evolution take it. */
 
@@ -72,6 +80,10 @@ export function cosmeticsOf(stored, content) {
     const id = stored?.[kind];
     return owned.includes(id) && itemOf(id, content)?.kind === kind ? id : null;
   };
+  // The pets on the way: the player's list, or the one pet of before.
+  /** @type {string[]} */
+  const along = Array.isArray(stored?.pets) ? stored.pets : [stored?.pet];
+  const pets = [...new Set(along)].filter((id) => owned.includes(id) && itemOf(id, content)?.kind === 'pet').slice(0, petsOnTrip(content));
   return {
     owned,
     frame: worn('frame'),
@@ -80,6 +92,7 @@ export function cosmeticsOf(stored, content) {
     aura: worn('aura'),
     trail: worn('trail'),
     pet: worn('pet'),
+    pets,
     outfit: worn('outfit'),
     campStyle: worn('campStyle'),
     // The look of evolution worn, a class's or an evolution's id the data
@@ -87,6 +100,32 @@ export function cosmeticsOf(stored, content) {
     form: knownForm(stored?.form, content) ? stored?.form : null,
     nameFromFrame: stored?.nameFromFrame === true,
   };
+}
+
+// How many pets go along on an exploration at most (data/cosmetics.json).
+/**
+ * @param {Content} content
+ * @returns {number}
+ */
+export const petsOnTrip = (content) => content.petsOnTrip ?? 1;
+
+// Why the character cannot take the pets `pets` (ids, the first first; none:
+// it goes alone) on its way, as { code, message }, or null: its own ones,
+// each once, and no more than three.
+/**
+ * @param {unknown} pets
+ * @param {Record<string, any> | null | undefined} stored
+ * @param {Content} content
+ * @returns {Block | null}
+ */
+export function petsBlock(pets, stored, content) {
+  if (!Array.isArray(pets) || new Set(pets).size !== pets.length) return { code: 'invalid_pets', message: 'Wybierz chowańce jeszcze raz.' };
+  if (pets.length > petsOnTrip(content)) return { code: 'too_many_pets', message: `Na wyprawę idą najwyżej ${petsOnTrip(content)} chowańce. Najpierw odznacz jednego z nich.` };
+  for (const id of pets) {
+    const block = id === null ? { code: 'invalid_cosmetic', message: 'Nie ma takiego przedmiotu.' } : wearBlock('pet', id, stored, content);
+    if (block) return block;
+  }
+  return null;
 }
 
 // Whether `id` names a class or an evolution of the data.
@@ -162,27 +201,33 @@ export function wornLook(stored, character, content) {
 // none) and its class, cannot buy the cosmetic `id` now, as { code,
 // message }, or null when it can. A mount's look needs a mount to change,
 // and an outfit is for the characters of its class. A cosmetic of an event
-// (`event`: the winter set of Szczodre Gody, 1044.2 B) is not sold. A
+// (`event`: the winter set of Szczodre Gody, 1044.2 B) is not sold, but
+// while its limited sale is on. A
 // cosmetic of a season (`season`: the winter outfits and the reindeer,
 // 1049 A) is sold only while that season is on (`season` of the
-// character: "winter" in December, as the winter camp, else null).
+// character: "winter" in December, as the winter camp, else null), and one
+// with days of its own (`sale`) only on them. `sale` of the character is
+// the cosmetic's limited sale now, with its price (limited-goods.js), or
+// null.
 /**
  * @param {unknown} id
  * @param {Record<string, any> | null | undefined} stored
- * @param {{ systemPoints: number, mount: unknown, classId: string, season?: string | null }} character
+ * @param {{ systemPoints: number, mount: unknown, classId: string, season?: string | null, sale?: { price: number } | null }} character
  * @param {Content} content
  * @returns {Block | null}
  */
-export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season = null }, content) {
+export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season = null, sale = null }, content) {
   const item = itemOf(id, content);
   if (!item) return { code: 'invalid_cosmetic', message: 'Nie ma takiego przedmiotu.' };
   if (cosmeticsOf(stored, content).owned.includes(item.id)) return { code: 'owned', message: 'Masz już ten przedmiot.' };
-  // The winter set comes only from the calendar of Szczodre Gody (winter.js).
-  if (item.event) return { code: 'event_only', message: 'Tego przedmiotu nie ma w sprzedaży: daje go tylko wydarzenie.' };
+  // The winter set comes from the calendar of Szczodre Gody (winter.js) and,
+  // from its sale's first day to its last, for Punkty Systemu.
+  if (item.event && !sale) return { code: 'event_only', message: 'Tego przedmiotu nie ma w sprzedaży: daje go tylko wydarzenie.' };
   if (item.season && item.season !== season) return { code: 'out_of_season', message: 'Ten przedmiot jest w sprzedaży tylko w grudniu.' };
+  if (item.sale && !sale) return { code: 'not_on_sale', message: 'Tego przedmiotu nie ma teraz w sprzedaży.' };
   if (item.kind === 'mountSkin' && !mount) return { code: 'no_mount', message: 'Najpierw kup wierzchowca w Stajni.' };
   if (item.kind === 'outfit' && item.classId !== classId) return { code: 'other_class', message: 'Ta skórka jest dla innej klasy.' };
-  if (systemPoints < item.price) return { code: 'not_enough_points', message: 'Brakuje Punktów Systemu.' };
+  if (systemPoints < (sale?.price ?? item.price)) return { code: 'not_enough_points', message: 'Brakuje Punktów Systemu.' };
   return null;
 }
 
@@ -258,7 +303,12 @@ export function wearBlock(kind, id, stored, content, character = null) {
 // outfit takes off the look of evolution, and a look of evolution the
 // outfit. Its current form's look is the one worn without any: worn, it is
 // kept as none, so after a further evolution the character shows its new
-// form, while an earlier form's look stays, still one of its own.
+// form, while an earlier form's look stays, still one of its own. A pet
+// worn this way is a page's from before there were three (cosmetics.js in
+// the server, wearCosmetic), which knows one: it goes to both places, on the
+// portrait and first on the way, in place of the one that was on the
+// portrait, and the others on the way stay (cosmeticsOf keeps three); taken
+// off, it leaves both.
 /**
  * @param {string} kind
  * @param {string | null} id
@@ -268,6 +318,10 @@ export function wearBlock(kind, id, stored, content, character = null) {
  */
 export function afterWearing(kind, id, stored, character) {
   if (kind === 'form') return { ...stored, form: id === character.evolution ? null : id, ...(id !== null && { outfit: null }) };
+  if (kind === 'pet') {
+    const others = (stored.pets ?? []).filter((/** @type {string} */ each) => each !== id && each !== stored.pet);
+    return { ...stored, pet: id, pets: id === null ? others : [id, ...others] };
+  }
   return { ...stored, [kind]: id, ...(kind === 'outfit' && id !== null && { form: null }) };
 }
 

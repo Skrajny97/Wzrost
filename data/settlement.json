@@ -446,7 +446,17 @@
     "statsFromLevel": 21,
     "statsGoldPerLevel": 100,
     "relationGain": 10,
-    "timePoints": { "gold": 3000, "daily": 30 },
+    "timePoints": { "hours": 1.25, "minGold": 50, "daily": 30 },
+    "chamber": { "places": 3, "hours": { "common": 6, "rare": 12, "unique": 18, "epic": 24, "legendary": 48, "mythic": 96, "divine": 168 } },
+    "spaces": {
+      "growth": { "name": "Przestrzeń Rozwoju", "description": "Zacznij część rozwoju od nowa: kup Zwój Niepamięci albo zmień ewolucję." },
+      "time": { "name": "Przestrzeń Czasu", "description": "Kup Punkty Czasu albo zostaw przedmiot w Komorze Czasu, by czas zdjął z niego przypisanie do konta." },
+      "scroll": { "name": "Zwój Niepamięci", "description": "Zwojem wyzerujesz rozdane punkty statystyk w Statystykach, kiedy zechcesz. Pustelnik sprzeda Ci kolejny, gdy zużyjesz ten." },
+      "evolution": { "name": "Zmiana ewolucji", "description": "Zmień ewolucję na inną z Twojej klasy. Umiejętności nowej ewolucji zaczniesz od zera, a punkty z obecnych wrócą do rozdania." },
+      "path": { "name": "Zmiana ścieżki", "description": "Umiejętności klasy wrócą jako Punkty Umiejętności, a ścieżki wybierzesz od nowa." },
+      "points": { "name": "Punkty Czasu", "description": "Każdy Punkt Czasu skraca o minutę wyprawę, pracę, budowę albo czekanie w Komorze Czasu. Cena rośnie z Twoim poziomem." },
+      "chamber": { "name": "Komora Czasu", "description": "Włóż tu przedmiot przypisany do konta. Upływ czasu ściągnie z niego Twoje znamię i przedmiot wróci do plecaka bez przypisania. Im rzadszy przedmiot, tym dłużej to trwa." }
+    },
     "scroll": { "id": "oblivion-scroll", "name": "Zwój Niepamięci", "description": "Zwój Systemu. W Statystykach zeruje rozdane punkty statystyk, by rozdać je od nowa." }
   },
   "stable": {

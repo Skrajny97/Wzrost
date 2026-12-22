@@ -210,7 +210,7 @@ export const SPRITES = {
   // is the place in the film the author approved (541). `toned`: the
   // classes' portraits with a file for every skin tone (the class cards fetch
   // them ahead); `tonedEvolutions`: the evolutions' with theirs, recoloured
-  // through masks made by hand (tools/evolution-tones.py).
+  // through masks made by hand (tools/portrait-tones.py).
   portraits: {
     width: 96,
     height: 128,
@@ -840,6 +840,18 @@ export const SPRITES = {
     height: 96,
     ids: ['system-grove', 'system-workshop', 'system-workbench', 'system-mine', 'system-lapidary', 'system-pond', 'system-field', 'system-kitchen', 'system-spring', 'tower-solo', 'tower-party', 'guild-keep', 'casino-hall', 'trial-hall', 'wanted-board', 'portal-gold', 'portal-wood', 'portal-stone', 'portal-ore', 'portal-materials', 'portal-parts', 'arena'],
   },
+  // The Komora Czasu's chamber in the Pustelnik's hut (#548, 3021), and
+  // the middle of each of its three niches, where the slots stand.
+  hermit: {
+    width: 168,
+    height: 96,
+    ids: ['chamber-room'],
+    niches: [
+      [44.5, 60],
+      [81.5, 60],
+      [117.5, 60],
+    ],
+  },
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
   // do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”,
@@ -885,6 +897,14 @@ export const SPRITES = {
       // the Osada and the Teren Bractw.
       'world-settlement',
       'world-brotherhoods',
+      // The Pustelnik's hut (#548, hermit.js): its two spaces and the four
+      // squares behind them.
+      'hermit-growth',
+      'hermit-time',
+      'hermit-scroll',
+      'hermit-evolution',
+      'hermit-time-points',
+      'hermit-chamber',
     ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;
@@ -1167,13 +1187,14 @@ export const SPRITES = {
   // and seen from the side, cut to their outline, on their cards in the
   // Stajnia, and the look a mount can wear from the Sklep Systemu
   // ("sabertooth", the Tygrys szablozębny, a frame of its walk with its long
-  // tail; "reindeer", the Renifer; "bison", the Żubr). Their trot for the
-  // Walka scene is a sheet of its own (data/animations.json, walk.mounts).
+  // tail; "reindeer", the Renifer; "bison", the Żubr; "stag", the Jeleń).
+  // Their trot for the Walka scene is a sheet of its own
+  // (data/animations.json, walk.mounts).
   mounts: {
     width: 176,
-    height: 144,
+    height: 160,
     fit: true,
-    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison'],
+    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag'],
   },
   // The Sklep Systemu's frames of the portrait, 120×160 with a window in the
   // middle, and its backgrounds behind the figure, 96×128
@@ -1459,6 +1480,9 @@ export const coreSlotArt = () => sprite('icons', 'core-slot', 'sprite--item') ??
 // The picture of a menu tab (layout.js), by the tab's id, or null.
 const NAV_ART = { postac: 'character', walka: 'combat', profesje: 'professions', osada: 'settlement', spolecznosc: 'community', oboz: 'camp', back: 'back', stats: 'stats', skills: 'skills', evolution: 'evolution' };
 export const navArt = (tabId) => (tabId === 'core' ? sprite('icons', 'core-slot', 'nav-art') : NAV_ART[tabId] ? sprite('nav', NAV_ART[tabId], 'nav-art') : null);
+// The picture of a topic of the FAQ (data/faq.json `art`): a menu tab's or
+// one of the game's icons.
+export const faqTopicArt = (id) => navArt(id) ?? iconArt(id, 32, 'help');
 // The Kulka Systemu (data/orbs.json `art`) at `scale` times its 32 px, a
 // whole number, so its pixels stay sharp; null while it has no picture.
 export function orbArt(id, scale) {
@@ -1483,6 +1507,8 @@ export const guildHelpArt = (size = 32) => iconArt('guild-help', size, 'hands');
 export const placeArt = (placeId) => (available.places.has(placeId) ? `/art/places/${placeId}.png` : null);
 // A square door's scene (squares above), or null while it has none.
 export const squareArt = (id) => (available.squares.has(id) ? `/art/squares/${id}.png` : null);
+// The Pustelnik's pictures (hermit above), or null while it has none.
+export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.png` : null);
 // The pictures of the Labirynt Systemu and the Rdzeń (art/labyrinth/, 850–866,
 // accepted in 868 and 869): its rooms (room-<type>), its Artefakty
 // (artifact-<element>), the Odłamki (shards) and the Rdzeń itself (core). A
@@ -1635,7 +1661,7 @@ export const settlementGround = (winter = false) =>
       : null;
 
 // A skin tone other than the one drawn has its own recoloured file
-// (data/skins.json, tools/skin-tones.py).
+// (data/skins.json, tools/portrait-tones.py).
 function toneFile(id, skin) {
   const tone = state.content?.skins?.tones.find((candidate) => candidate.id === skin);
   return tone && !tone.drawn ? `${id}-${tone.id}` : id;

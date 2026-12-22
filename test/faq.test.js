@@ -1,0 +1,240 @@
+// The FAQ (src/server/faq.js; the author, 22.12.2026): the questions of
+// data/faq.json and the author's own, by topic, for every player; adding,
+// correcting, moving, hiding and deleting them in the Panel autora; their
+// English; and a question's address in the chat.
+
+import assert from 'node:assert/strict';
+import { beforeEach, describe, test } from 'node:test';
+
+import balance from '../data/balance.json' with { type: 'json' };
+import enFaq from '../data/en/faq.json' with { type: 'json' };
+import faq from '../data/faq.json' with { type: 'json' };
+import guilds from '../data/guilds.json' with { type: 'json' };
+import quests from '../data/quests.json' with { type: 'json' };
+import settlement from '../data/settlement.json' with { type: 'json' };
+import unlocks from '../data/unlocks.json' with { type: 'json' };
+import { useServer } from './helpers/server.js';
+
+const starter = (id) => faq.entries.find((entry) => entry.id === id);
+
+describe('FAQ', () => {
+  const { call, db, signUp } = useServer({ AUTHOR_LOGINS: 'szef' });
+  let player;
+  let author;
+
+  beforeEach(async () => {
+    ({ cookie: player } = await signUp('gracz'));
+    await call('POST', '/api/character', { cookie: player, body: { name: 'Gracz', classId: 'mage', appearance: 'female' } });
+    ({ cookie: author } = await signUp('szef'));
+    await (await db()).prepare("UPDATE users SET google_sub = 'szef' WHERE login = 'szef'").run();
+  });
+
+  const read = async () => (await call('GET', '/api/faq', { cookie: player })).data;
+  const change = (path, body, cookie = author) => call('POST', `/api/author/faq${path}`, { cookie, body });
+  const add = async (body) => {
+    const answer = await change('', { topic: 'other', question: 'Nowe pytanie?', answer: 'Nowa odpowiedź.', ...body });
+    assert.equal(answer.status, 200, JSON.stringify(answer.data));
+    return answer.data.entries.find((entry) => entry.question === (body.question ?? 'Nowe pytanie?').trim());
+  };
+
+  test('every player reads the starting questions, by topic, with their screens; without an account nobody does', async () => {
+    assert.equal((await call('GET', '/api/faq')).status, 401);
+    const { topics, entries } = await read();
+    assert.deepEqual(entries.map((entry) => entry.question).sort(), faq.entries.map((entry) => entry.question).sort());
+    // In each topic, in the order of the data; a topic with no question is
+    // not there.
+    for (const topic of topics) {
+      assert.deepEqual(
+        entries.filter((entry) => entry.topic === topic.id).map((entry) => entry.question),
+        faq.entries.filter((entry) => entry.topic === topic.id).map((entry) => entry.question),
+      );
+    }
+    assert.deepEqual(
+      topics.map((topic) => topic.id),
+      faq.topics.map((topic) => topic.id).filter((id) => faq.entries.some((entry) => entry.topic === id)),
+    );
+    const evolution = entries.find((entry) => entry.question === starter('evolution').question);
+    assert.deepEqual(evolution.screen, { label: 'Przejdź do Ewolucji', hash: faq.screens.find((one) => one.id === 'evolution').hash });
+    // The Ustawienia are a window, with no address.
+    assert.equal(entries.find((entry) => entry.question === starter('skin').question).screen.hash, null);
+    // Two players at once, and again: each question is there once.
+    await Promise.all([read(), read()]);
+    assert.equal((await read()).entries.length, faq.entries.length);
+  });
+
+  test('only the author finds the editor', async () => {
+    const [{ id }] = (await read()).entries;
+    assert.equal((await call('GET', '/api/author/faq', { cookie: player })).status, 404);
+    assert.equal((await call('GET', '/api/author/faq')).status, 401);
+    for (const [path, body] of [
+      ['', { topic: 'other', question: 'x', answer: 'y' }],
+      ['/edit', { id, topic: 'other', question: 'x', answer: 'y' }],
+      ['/move', { id, before: null }],
+      ['/hide', { id, hidden: true }],
+      ['/delete', { id }],
+    ]) {
+      const answer = await change(path, body, player);
+      assert.equal(answer.status, 404, path);
+      assert.equal(answer.data.error.code, 'not_found', path);
+    }
+    assert.equal((await read()).entries.length, faq.entries.length);
+  });
+
+  test('a new question goes to the end of its topic; its words stay words, and its limits hold', async () => {
+    const { id } = await add({ topic: 'start', question: '  Co to jest <b>Obóz</b>?\n', answer: 'Pierwszy wiersz.\r\n\r\n- punkt\u0007', screen: 'camp' });
+    const { entries } = await read();
+    const mine = entries.find((entry) => entry.id === id);
+    assert.equal(mine.question, 'Co to jest <b>Obóz</b>?');
+    assert.equal(mine.answer, 'Pierwszy wiersz.\n\n- punkt');
+    assert.equal(mine.screen.hash, '#/oboz');
+    assert.equal(entries.filter((entry) => entry.topic === 'start').at(-1).id, id);
+    for (const [body, code] of [
+      [{ question: '   ' }, 'invalid_question'],
+      [{ question: 7 }, 'invalid_question'],
+      [{ question: 'a'.repeat(faq.limits.question + 1) }, 'invalid_question'],
+      [{ answer: '' }, 'invalid_answer'],
+      [{ answer: 'a'.repeat(faq.limits.answer + 1) }, 'invalid_answer'],
+      [{ topic: 'nowy' }, 'invalid_topic'],
+      [{ screen: 'https://example.com' }, 'invalid_screen'],
+      [{ screen: 'toString' }, 'invalid_screen'],
+      [{ screen: ['camp'] }, 'invalid_screen'],
+    ]) {
+      const answer = await change('', { topic: 'other', question: 'x', answer: 'y', ...body });
+      assert.equal(answer.status, 400, JSON.stringify(body).slice(0, 60));
+      assert.equal(answer.data.error.code, code);
+    }
+    // The longest answer there may be, in signs JSON writes longest.
+    await add({ question: 'Najdłuższa?', answer: '„'.repeat(faq.limits.answer) });
+  });
+
+  test('the FAQ holds only so many questions', async () => {
+    await read();
+    const base = await db();
+    await base.batch(Array.from({ length: faq.limits.entries - faq.entries.length }, (_, i) => base.prepare("INSERT INTO faq (topic, position, question, answer, created_at) VALUES ('other', ?, 'x', 'y', 1)").bind(i + 1)));
+    const answer = await change('', { topic: 'other', question: 'x', answer: 'y' });
+    assert.equal(answer.data.error.code, 'faq_full');
+  });
+
+  test('a question is corrected, and in another topic goes to its end; a starting one left in its words stays the data’s', async () => {
+    const view = (await call('GET', '/api/author/faq', { cookie: author })).data;
+    const skin = view.entries.find((entry) => entry.question === starter('skin').question);
+    assert.equal(skin.starter, true);
+    const moved = (await change('/edit', { ...skin, topic: 'account' })).data.entries;
+    assert.equal(moved.filter((entry) => entry.topic === 'account').at(-1).id, skin.id);
+    assert.equal(moved.find((entry) => entry.id === skin.id).starter, true);
+    const { data } = await change('/edit', { ...skin, topic: 'account', answer: 'W Ustawieniach.', screen: null });
+    const corrected = data.entries.find((entry) => entry.id === skin.id);
+    assert.deepEqual([corrected.answer, corrected.starter, corrected.screen], ['W Ustawieniach.', false, null]);
+    const seen = (await read()).entries.find((entry) => entry.id === skin.id);
+    assert.equal(seen.answer, 'W Ustawieniach.');
+    assert.equal(seen.screen, undefined);
+    for (const id of [undefined, null, 0, -1, 1.5, '1', [], 2 ** 60]) assert.equal((await change('/edit', { ...skin, id })).status, 400, String(id));
+    assert.equal((await change('/edit', { ...skin, id: 9999 })).status, 404);
+  });
+
+  test('a question moves within its topic only', async () => {
+    const ids = async () => (await read()).entries.filter((entry) => entry.topic === 'start').map((entry) => entry.id);
+    const [first, second, third] = await ids();
+    await change('/move', { id: third, before: first });
+    assert.deepEqual(await ids(), [third, first, second]);
+    await change('/move', { id: third, before: null });
+    assert.deepEqual(await ids(), [first, second, third]);
+    const other = (await read()).entries.find((entry) => entry.topic !== 'start').id;
+    for (const before of [other, 9999, '1', first]) assert.equal((await change('/move', { id: first, before })).data.error.code, 'invalid_place', String(before));
+    assert.deepEqual(await ids(), [first, second, third]);
+  });
+
+  test('a hidden question leaves the players and waits for the author; a deleted one never comes back', async () => {
+    const { entries } = await read();
+    const [{ id }, { id: gone }] = entries;
+    const hidden = (await change('/hide', { id, hidden: true })).data.entries.find((entry) => entry.id === id);
+    assert.equal(hidden.hidden, true);
+    assert.ok(!(await read()).entries.some((entry) => entry.id === id));
+    await change('/hide', { id, hidden: false });
+    assert.ok((await read()).entries.some((entry) => entry.id === id));
+    const after = (await change('/delete', { id: gone })).data.entries;
+    assert.ok(!after.some((entry) => entry.id === gone));
+    // Not even as a starting question put in anew.
+    assert.equal((await read()).entries.length, entries.length - 1);
+    assert.equal((await change('/hide', { id: gone, hidden: false })).status, 404);
+  });
+
+  test('a question’s address in the chat becomes its number, so a player may send it; any other link is still refused', async () => {
+    await (await db()).prepare('UPDATE characters SET level = 10').run();
+    await call('POST', '/api/chat/rules', { cookie: player, body: {} });
+    const say = (text) => call('POST', '/api/chat', { cookie: player, body: { channel: 'global', text } });
+    const sent = await say('Zobacz: Jak działa Arena? https://insightrpg.com/#/faq/9');
+    assert.equal(sent.status, 201, JSON.stringify(sent.data));
+    assert.equal(sent.data.message.text, 'Zobacz: Jak działa Arena? FAQ #9');
+    await (await db()).prepare('UPDATE chat_messages SET created_at = created_at - 600000').run();
+    for (const text of ['https://insightrpg.com/#/faq/9/obce', 'https://obca.example/inne#/faq/9', 'www.obca.pl']) assert.equal((await say(text)).status, 400, text);
+  });
+});
+
+// The author's words in English by the translator, kept once made; the
+// starting ones by hand (data/en/faq.json).
+describe('FAQ po angielsku', () => {
+  const { server, db, signUp } = useServer({ AUTHOR_LOGINS: 'szef', ENGLISH: 'on', FAKE_TRANSLATOR: 'on' });
+  const ask = async (method, path, { body, cookie, lang } = {}) => {
+    const headers = { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...(cookie && { Cookie: cookie }), ...(lang && { 'X-Lang': lang }) };
+    const response = await server.fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: response.status, data: await response.json() };
+  };
+
+  test('a starting question reads in its own English, the author’s in the translator’s, and a corrected one anew', async () => {
+    const { cookie } = await signUp('szef');
+    await (await db()).prepare("UPDATE users SET google_sub = 'szef' WHERE login = 'szef'").run();
+    const list = async (lang) => (await ask('GET', '/api/faq', { cookie, lang })).data;
+    const english = await list('en');
+    const names = Object.fromEntries(english.topics.map((topic) => [topic.id, topic.name]));
+    assert.equal(names.character, enFaq.topics.character.name);
+    const arena = english.entries.find((entry) => entry.question === enFaq.entries.arena.question);
+    assert.equal(arena.answer, enFaq.entries.arena.answer);
+    assert.equal(arena.screen.label, enFaq.screens.arena.label);
+    // The author's panel stays in Polish.
+    const panel = (await ask('GET', '/api/author/faq', { cookie, lang: 'en' })).data;
+    assert.ok(panel.entries.some((entry) => entry.question === starter('arena').question && entry.english));
+
+    const made = await ask('POST', '/api/author/faq', { cookie, body: { topic: 'other', question: 'Czy będzie zima?', answer: 'Tak:\n- w grudniu.' } });
+    const mine = made.data.entries.find((entry) => entry.question === 'Czy będzie zima?');
+    assert.equal(mine.english, true);
+    const shown = async (lang) => (await list(lang)).entries.find((entry) => entry.id === mine.id);
+    assert.equal((await shown('pl')).question, 'Czy będzie zima?');
+    assert.deepEqual([(await shown('en')).question, (await shown('en')).answer], ['[pl→en] Czy będzie zima?', '[pl→en] Tak:\n- [pl→en] w grudniu.']);
+    await ask('POST', '/api/author/faq/edit', { cookie, body: { ...mine, answer: 'Tak, w grudniu.' } });
+    assert.equal((await shown('en')).answer, '[pl→en] Tak, w grudniu.');
+    // One without its English gets it on the first list in English.
+    await (await db()).prepare('UPDATE faq SET question_en = NULL, answer_en = NULL WHERE id = ?').bind(mine.id).run();
+    assert.equal((await shown('en')).question, '[pl→en] Czy będzie zima?');
+    const kept = await (await db()).prepare('SELECT question_en FROM faq WHERE id = ?').bind(mine.id).first();
+    assert.equal(kept.question_en, '[pl→en] Czy będzie zima?');
+  });
+});
+
+// The answers name numbers of the game: one changed in the data wants its
+// answer changed too, in both languages.
+describe('the numbers in the starting answers', () => {
+  const level = (id) => unlocks.find((unlock) => unlock.id === id).level;
+  const { hermit, arena, market } = settlement;
+  const { timePoints, parties, progression, hunt } = balance;
+  const chests = ['daily', 'weekly', 'monthly'].map((period) => quests.periods[period].chest.systemPoints);
+  const numbers = {
+    'time-points': [timePoints.generateMinutes, timePoints.play.daily, hermit.timePoints.daily],
+    defeat: [hunt.lateFaint.fromLevel],
+    evolution: progression.classEvolutionLevels.slice(0, 5),
+    bound: [hermit.chamber.hours.common, hermit.chamber.hours.divine],
+    market: [level('settlement'), market.offers, market.hours, market.fee * 100],
+    arena: [level('arena'), arena.fightsPerDay],
+    guild: [guilds.found.level, guilds.found.gold],
+    party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],
+    'system-points': chests,
+  };
+  for (const [id, wanted] of Object.entries(numbers)) {
+    test(id, () => {
+      for (const answer of [starter(id).answer, enFaq.entries[id].answer]) {
+        const there = [...answer.replace(/(\d)[ ,\u00a0](?=\d{3}\b)/g, '$1').matchAll(/\d+/g)].map((found) => Number(found[0]));
+        for (const number of wanted) assert.ok(there.includes(number), `${id}: ${number} in "${answer}"`);
+      }
+    });
+  }
+});

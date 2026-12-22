@@ -1740,8 +1740,16 @@ describe('tutorial unlocks', () => {
     assert.deepEqual(unlockMessages(25, content), [
       'Odblokowano Górnictwo. Systemowa Kopalnia czeka w zakładce Profesje.',
       'Odblokowano Jubilerstwo. Systemowa Szlifiernia czeka w zakładce Profesje.',
+      'Odblokowano Rybołówstwo. Systemowy Staw czeka w zakładce Profesje.',
+      'Odblokowano Rolnictwo. Systemowe Pole czeka w zakładce Profesje.',
+      'Odblokowano Gotowanie. Systemowa Kuchnia czeka w zakładce Profesje.',
       'Odblokowano eksploracje do 1 godziny.',
     ]);
+    // Every profession that opens after the tab has its message, at its level.
+    for (const profession of content.professions.filter((one) => one.unlockLevel > content.unlocksById.professions.level)) {
+      assert.equal(content.unlocksById[profession.id]?.level, profession.unlockLevel, profession.id);
+      assert.ok(content.unlocksById[profession.id].message.startsWith(`Odblokowano ${profession.name}.`), profession.id);
+    }
     // The Drużyna opens with the Profesje, at level 10 (642 B).
     assert.deepEqual(unlockMessages(10, content), ['Odblokowano Profesje. Zajrzyj do zakładki Profesje.', content.unlocksById.party.message]);
     // Rzemiosło's message only where the game has it on; the World

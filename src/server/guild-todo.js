@@ -8,8 +8,11 @@
 // Wyprawa's guardian barring the way, for one who added minutes this week,
 // or a guardian's chest to open, and in a week of the Brama's bosses
 // (guild-gate.js) an attack left while one of them stands, or a chest;
-// a gift to its request not thanked for yet; an item waiting for it in the
-// Skrzynia Gildii (guild-chest.js; the author, 10.11.2026: an item left
+// a gift to its request not thanked for yet, and a request of another
+// member it may give to and has not seen (the author, 22.12.2026: „Prośby od
+// Gildii powinny wywoływać powiadomienie u innych graczy”; `asked` of
+// guild-requests.js, held by the page against its mark); an item waiting
+// for it in the Skrzynia Gildii (guild-chest.js; the author, 10.11.2026: an item left
 // for one member lights its dot); a build or a work of another member the
 // character may help (guild-help.js, 1196 A and B), on the Gildia tab, with
 // how many of them for the shortcut on the Walka screen (20.11.2026); its
@@ -17,9 +20,9 @@
 // the Siedziba's; where the Gildia is a board, its Skrzynia Sławy of the
 // week before to open (guild-fame-chest.js, 1385 A), on the Sława's strip
 // over the board (`fame`); where CONQUEST is on, a chest of Podbój to open
-// or an attack left today while the guild strikes a guardian (conquest.js),
-// on its part of the Namiot Wojenny. The page asks
-// for it about once a minute (src/client/chat-news.js) and after its
+// or an attack left today while the guild strikes a guardian whose
+// territory it may still take (conquest.js), on its part of the Namiot
+// Wojenny. The page asks for it about once a minute (src/client/chat-news.js) and after its
 // actions in the guild. The cards of Talia Systemu left by the Próby
 // finished since the last look (903, trialCards in guild-trials.js) come
 // with it, for the page's toast. A threshold of the Próby reached since is
@@ -39,10 +42,11 @@ import { guildPlayer, trialCards, trialsView } from './guild-trials.js';
 import { json } from './http.js';
 
 // GET /api/guild/todo: {todo: {trials, beast, expedition, requests,
-// chest, guild, seat, fame?, conquest?}, help, cards?}, or {todo: null} outside a
-// guild; each key of `todo` the id of the tab whose dot it lights (`fame`
-// the board's Sława strip), `help` how many builds and works the character
-// may help now.
+// chest, guild, seat, fame?, conquest?}, help, asked, cards?}, or {todo: null}
+// outside a guild; each key of `todo` the id of the tab whose dot it lights
+// (`fame` the board's Sława strip), `help` how many builds and works the
+// character may help now, `asked` when the newest request it may give to
+// came to it, 0 with none: past the page's mark it lights the Prośby's too.
 export async function getGuildTodo(context) {
   const { player, guild, db } = await guildPlayer(context);
   if (!guild) return json({ todo: null });
@@ -83,6 +87,7 @@ export async function getGuildTodo(context) {
       ...(conquestOn() && { conquest }),
     },
     help,
+    asked: requests.asked,
     ...(cards.length > 0 && { cards }),
   });
 }

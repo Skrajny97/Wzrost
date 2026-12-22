@@ -11,9 +11,11 @@
 // (data/guilds.json, requests.texts), in the page's language; their own few
 // words go through t() (i18n.js). mountGuildRequests(container) adds
 // the card to the container and gives { unmount() }, which takes it away.
+// The others' requests on it are seen: the dots a new one lights go out
+// (chat-news.js, requestsSeen), and the list opens by itself for it.
 
 import { herbSprite, mineralSprite, pantrySprite, potionSprite, scrollArt } from './art.js';
-import { checkGuildTodo } from './chat-news.js';
+import { checkGuildTodo, onChatNews, requestNews, requestsSeen } from './chat-news.js';
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
@@ -234,12 +236,15 @@ function fillAskSheet(body, view, ask, onAsked) {
 export function mountGuildRequests(container) {
   let view = null;
   let gone = false;
+  // A request not seen before came with the card: its list is unfolded.
+  let fresh = false;
   const card = h('section', { class: 'card guild-requests', 'aria-labelledby': 'guild-requests-title' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   container.append(card);
 
   function show(next) {
     if (gone) return;
     view = next;
+    if (view.guild && requestsSeen(view.asked)) fresh = true;
     render();
   }
 
@@ -370,7 +375,7 @@ export function mountGuildRequests(container) {
       'div',
       { class: 'guild-part', 'data-guide': 'guild-requests' },
       foldPart(
-        { key: 'guild-requests-others', title: texts.others, line: filled(texts.othersLine, { count: formatNumber(others.length) }) },
+        { key: 'guild-requests-others', title: texts.others, line: filled(texts.othersLine, { count: formatNumber(others.length) }), force: fresh },
         h('ul', { class: 'guild-requests-list' }, others.map(requestRow)),
       ),
     );
@@ -413,15 +418,27 @@ export function mountGuildRequests(container) {
     fill(card, title(), how, minePart(), othersPart(), rankingPart());
   }
 
-  call('GET', '/api/guild/requests')
-    .then(show)
-    .catch((error) => {
-      if (!gone) fill(card, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Próśb Gildii.') }));
-    });
+  // Its answer is left out when another one came onto the card meanwhile (an
+  // action's, newer than this one may be).
+  const load = () => {
+    const shown = view;
+    return call('GET', '/api/guild/requests').then((next) => view === shown && show(next));
+  };
+  load().catch((error) => {
+    if (!gone) fill(card, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Próśb Gildii.') }));
+  });
+  // A request made while the card is open comes onto it, so its dot does not
+  // stay lit over the list; not while the player writes how many to give, as
+  // the number would go.
+  const writing = () => [...card.querySelectorAll('.guild-give-count')].some((field) => field === document.activeElement || field.value !== field.defaultValue);
+  const stopNews = onChatNews(() => {
+    if (view && requestNews() && !writing()) load().catch(() => {});
+  });
 
   return {
     unmount() {
       gone = true;
+      stopNews();
       card.remove();
     },
   };

@@ -31,6 +31,7 @@ import { offerWeekNotice } from './weeks.js';
 import { screenshotPicker } from './screenshot.js';
 import { mountAuthor } from './screens/author.js';
 import { mountEncyclopedia } from './screens/encyclopedia.js';
+import { mountFaq } from './screens/faq.js';
 import { mountEvolution } from './screens/evolution.js';
 import { mountEvolutionTree } from './screens/evolution-tree.js';
 import { mountCamp } from './screens/camp.js';
@@ -181,6 +182,8 @@ const ROUTES = [
   { pattern: /^#\/encyklopedia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'encyklopedia', mount: mountEncyclopedia },
   // The Sklep Systemu, from its stall in the top bar, at one of its tabs.
   { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
+  // The FAQ (faq.js), or it at one of its questions.
+  { pattern: /^#\/faq(?:\/(?<id>\d{1,9}))?$/, nav: 'main', tab: null, lit: 'faq', mount: mountFaq },
   // The author's panel, from the settings of the author's account.
   { pattern: /^#\/autor$/, nav: 'main', tab: null, mount: mountAuthor },
 ];
@@ -504,11 +507,13 @@ function openGame() {
     checkAchievements();
     checkChat();
     checkOnline();
+    // A new name in place of one the game does not allow comes before all
+    // the rest (rename.js).
+    offerRename();
     offerTrade();
     // A live card match: a challenge to answer, one sent, the move (card-duel.js).
     offerDuel();
     offerPointsReset();
-    offerRename();
     offerNameNotice();
     // A new week of the year, named once (weeks.js).
     offerWeekNotice();
@@ -662,7 +667,7 @@ function route() {
     view.part = id;
     if (current?.view === view && desktopLayout()) renderNav();
   };
-  const screen = candidate.mount(container, { params, navigate, backHash: lastTabHash, setPart, switchCharacter }) ?? {};
+  const screen = candidate.mount(container, { params, navigate, backHash: lastTabHash, setPart, switchCharacter, openSettings }) ?? {};
   current = { route: candidate, screen, view };
   // An inner region or a region can have its own music, and so can the camp
   // and the tabs with a music place (Umiejętności, Profesje). A report opened

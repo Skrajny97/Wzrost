@@ -7,7 +7,9 @@
 // on; thanks once; the week's ranking; a request's time running out; herbs
 // and potions only with room in the bag; a member who left has no request
 // hanging, and old requests go with their gifts; characters of one account
-// give each other nothing; both sides from character level 20 (830 A).
+// give each other nothing; both sides from character level 20 (830 A); and
+// a request the others may give to and have not seen lights their dots (the
+// author, 22.12.2026).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -353,5 +355,99 @@ describe('the Prośby Gildii through the API', () => {
     const card = (await as('druh', 'GET', '/api/guild/requests')).data;
     assert.deepEqual([card.mine.id, card.mine.state], [own.id, 'open']);
     assert.equal((await as('druh', 'POST', '/api/guild/requests/cancel')).status, 200);
+  });
+
+  // The author, 22.12.2026: „Prośby od Gildii powinny wywoływać
+  // powiadomienie u innych graczy”. The page lights the dots while `asked`
+  // is past the mark the server keeps (src/client/chat-news.js).
+  describe('a request lights the dots of the others', () => {
+    const asked = async (login) => (await as(login, 'GET', '/api/guild/todo')).data.asked;
+    const mark = async (login) => (await as(login, 'GET', '/api/chat/latest')).data.seen.requests;
+    // What the page does: the dots lit, and the card looked at.
+    const lit = async (login) => (await asked(login)) > (await mark(login));
+    async function look(login) {
+      const card = (await as(login, 'GET', '/api/guild/requests')).data;
+      assert.equal((await as(login, 'POST', '/api/chat/seen', { requests: card.asked })).status, 200);
+    }
+    const common = { kind: 'material', key: 'material:common', count: 5 };
+
+    test('not of the one who asked, until seen, and again for the next one', async () => {
+      assert.deepEqual([await lit('mistrz'), await lit('druh')], [false, false]);
+      const { mine } = (await ask('mistrz', common)).data;
+      assert.deepEqual([await asked('mistrz'), await asked('druh')], [0, mine.createdAt]);
+      assert.equal(await lit('druh'), true);
+      // A gift to thank for is another matter: `requests` stays as it was.
+      assert.equal((await as('druh', 'GET', '/api/guild/todo')).data.todo.requests, false);
+      await look('druh');
+      assert.equal(await lit('druh'), false);
+      // The mark only goes forward, and the chat's own marks keep it.
+      await as('druh', 'POST', '/api/chat/seen', { requests: 1 });
+      await as('druh', 'POST', '/api/chat/seen', { global: 1 });
+      assert.equal(await mark('druh'), mine.createdAt);
+      // Taken back and made anew: a new request.
+      await as('mistrz', 'POST', '/api/guild/requests/cancel');
+      assert.equal(await lit('druh'), false);
+      await ask('mistrz', common);
+      assert.equal(await lit('druh'), true);
+    });
+
+    test('no more once filled, taken back or out of time', async () => {
+      await player('trzeci', 'Trzeci');
+      const { guild_id: guild } = await first("SELECT guild_id FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.name = 'Mistrz'");
+      await run("INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES ((SELECT id FROM characters WHERE name = 'Trzeci'), ?, 'member', 0)", guild);
+      await setStacks('Druh', 'materials', { 'material:common': 10 });
+      const { mine } = (await ask('mistrz', common)).data;
+      assert.equal(await lit('trzeci'), true);
+      await give('druh', mine.id, 5);
+      assert.deepEqual([await asked('trzeci'), await asked('druh')], [0, 0]);
+      // The one who asked has the gift to thank for, as before.
+      assert.equal((await as('mistrz', 'GET', '/api/guild/todo')).data.todo.requests, true);
+      await ask('druh', common);
+      assert.equal(await lit('trzeci'), true);
+      await as('druh', 'POST', '/api/guild/requests/cancel');
+      assert.equal(await asked('trzeci'), 0);
+      await ask('druh', common);
+      assert.equal(await lit('trzeci'), true);
+      await run("UPDATE guild_requests SET ends_at = ? WHERE state = 'open'", Date.now() - 1000);
+      assert.equal(await asked('trzeci'), 0);
+    });
+
+    test('none for one who may not give: below the level, or of the same account', async () => {
+      await run("UPDATE characters SET level = ? WHERE name = 'Druh'", content.community.trade.minLevel - 1);
+      await ask('mistrz', common);
+      assert.equal(await asked('druh'), 0);
+      // At the level it may give: the request still open lights.
+      await run("UPDATE characters SET level = ? WHERE name = 'Druh'", content.community.trade.minLevel);
+      assert.equal(await lit('druh'), true);
+      // A second character of Mistrz's account in the guild, played now.
+      const { guild_id: guild } = await first("SELECT guild_id FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.name = 'Mistrz'");
+      await call('POST', '/api/character', { cookie: cookies.mistrz, body: { name: 'Bliźniak', classId: 'mage', appearance: 'male' } });
+      await run("UPDATE characters SET level = 30 WHERE name = 'Bliźniak'");
+      await run("INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES ((SELECT id FROM characters WHERE name = 'Bliźniak'), ?, 'member', 0)", guild);
+      assert.equal(await asked('mistrz'), 0);
+    });
+
+    test('one who joins hears of the requests still open, not of those closed, whatever it saw in the guild before', async () => {
+      // Seen in the guild of before, after the request here was made.
+      const { mine } = (await ask('mistrz', common)).data;
+      await player('obcy', 'Obcy');
+      await as('obcy', 'POST', '/api/guild/found', { name: 'Inna Gildia', tag: 'IG' });
+      await as('obcy', 'POST', '/api/chat/seen', { requests: Date.now() });
+      assert.equal(await asked('obcy'), 0);
+      assert.equal((await as('obcy', 'POST', '/api/guild/leave')).status, 200);
+      const guildId = (await as('mistrz', 'GET', '/api/guild')).data.guild.id;
+      await as('mistrz', 'POST', '/api/guild/invite', { name: 'Obcy' });
+      assert.equal((await as('obcy', 'POST', '/api/guild/accept', { guildId })).status, 200);
+      assert.ok((await asked('obcy')) > mine.createdAt);
+      assert.equal(await lit('obcy'), true);
+      await look('obcy');
+      assert.equal(await lit('obcy'), false);
+      // Closed before it joined: nothing.
+      await as('mistrz', 'POST', '/api/guild/requests/cancel');
+      await player('nowy', 'Nowy');
+      await as('mistrz', 'POST', '/api/guild/invite', { name: 'Nowy' });
+      assert.equal((await as('nowy', 'POST', '/api/guild/accept', { guildId })).status, 200);
+      assert.equal(await asked('nowy'), 0);
+    });
   });
 });

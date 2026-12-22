@@ -149,6 +149,14 @@ const SCREENS = [
   '#/osada/casino/cards/play',
   '#/osada/casino/cards/packs',
   '#/osada/casino/cards/deck',
+  // The Pustelnik's hut on squares and the pages behind them (#548).
+  '#/osada/hermitage',
+  '#/osada/hermitage/growth',
+  '#/osada/hermitage/growth/scroll',
+  '#/osada/hermitage/growth/evolution',
+  '#/osada/hermitage/time',
+  '#/osada/hermitage/time/points',
+  '#/osada/hermitage/time/chamber',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
   '#/osada/market',
@@ -184,6 +192,7 @@ const SCREENS = [
   '#/sklep/rozszerzenia',
   '#/encyklopedia',
   '#/encyklopedia/cards',
+  '#/faq',
   '#/dziennik',
 ];
 // The screens already in English (data/en/scope.json, stages 2 to 4 of
@@ -238,6 +247,14 @@ const TRANSLATED = new Set([
   '#/osada/casino/cards/play',
   '#/osada/casino/cards/packs',
   '#/osada/casino/cards/deck',
+  // The Pustelnik's hut on squares and the pages behind them (#548).
+  '#/osada/hermitage',
+  '#/osada/hermitage/growth',
+  '#/osada/hermitage/growth/scroll',
+  '#/osada/hermitage/growth/evolution',
+  '#/osada/hermitage/time',
+  '#/osada/hermitage/time/points',
+  '#/osada/hermitage/time/chamber',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
   '#/osada/market',
@@ -273,6 +290,7 @@ const TRANSLATED = new Set([
   '#/sklep/rozszerzenia',
   '#/encyklopedia',
   '#/encyklopedia/cards',
+  '#/faq',
   '#/dziennik',
 ]);
 // Tabs opened on a screen after its first look, by the start of their

@@ -1,0 +1,206 @@
+{
+  "$comment": "FAQ (src/server/faq.js, src/client/faq.js; autor 22.12.2026: „musisz dać propozycje gdzie można wrzucić sekcję FAQ w grze - bo wiele pytań się powtarza”). topics: tematy, w tej kolejności; temat bez pytań się nie pokazuje. screens: ekrany, do których może prowadzić przycisk pod odpowiedzią: hash to adres ekranu w grze, a bez hash przycisk otwiera Ustawienia. entries: pytania na start, od których autor zaczyna w Panelu autora: id zostaje na zawsze, a nowe pytanie dopisane tutaj dochodzi do gry samo, na koniec swojego tematu. Dopóki autor go nie przeredaguje, gra pokazuje tekst stąd, po polsku i po angielsku (data/en/faq.json), więc poprawka tutaj od razu działa. W odpowiedzi wiersz zaczynający się od „- ” jest punktem listy. limits: najdłuższe pytanie i odpowiedź w znakach oraz ile pytań mieści FAQ. Liczby w odpowiedziach pilnuje test/faq.test.js.",
+  "limits": {
+    "question": 120,
+    "answer": 2000,
+    "entries": 200
+  },
+  "topics": [
+    {
+      "id": "start",
+      "name": "Wyprawy i czas",
+      "art": "walka"
+    },
+    {
+      "id": "character",
+      "name": "Postać i ewolucje",
+      "art": "postac"
+    },
+    {
+      "id": "items",
+      "name": "Przedmioty i handel",
+      "art": "osada"
+    },
+    {
+      "id": "players",
+      "name": "Arena, gildie i przymierza",
+      "art": "spolecznosc"
+    },
+    {
+      "id": "account",
+      "name": "Konto i Punkty Systemu",
+      "art": "system-orb"
+    },
+    {
+      "id": "other",
+      "name": "Inne pytania",
+      "art": "encyclopedia"
+    }
+  ],
+  "screens": [
+    {
+      "id": "settings",
+      "label": "Otwórz Ustawienia"
+    },
+    {
+      "id": "combat",
+      "label": "Przejdź do Walki",
+      "hash": "#/walka"
+    },
+    {
+      "id": "character",
+      "label": "Przejdź do Postaci",
+      "hash": "#/postac"
+    },
+    {
+      "id": "skills",
+      "label": "Przejdź do Umiejętności",
+      "hash": "#/postac/umiejetnosci"
+    },
+    {
+      "id": "evolution",
+      "label": "Przejdź do Ewolucji",
+      "hash": "#/postac/ewolucja"
+    },
+    {
+      "id": "camp",
+      "label": "Przejdź do Obozu",
+      "hash": "#/oboz"
+    },
+    {
+      "id": "professions",
+      "label": "Przejdź do Profesji",
+      "hash": "#/profesje"
+    },
+    {
+      "id": "settlement",
+      "label": "Przejdź do Osady",
+      "hash": "#/osada"
+    },
+    {
+      "id": "hermit",
+      "label": "Przejdź do Pustelnika",
+      "hash": "#/osada/hermitage"
+    },
+    {
+      "id": "market",
+      "label": "Przejdź na Targowisko",
+      "hash": "#/osada/market"
+    },
+    {
+      "id": "arena",
+      "label": "Przejdź na Arenę",
+      "hash": "#/osada/arena"
+    },
+    {
+      "id": "guild",
+      "label": "Przejdź do Gildii",
+      "hash": "#/spolecznosc/guilds"
+    },
+    {
+      "id": "party",
+      "label": "Przejdź do Przymierza",
+      "hash": "#/spolecznosc/party"
+    },
+    {
+      "id": "shop",
+      "label": "Przejdź do Sklepu Systemu",
+      "hash": "#/sklep"
+    },
+    {
+      "id": "tutorials",
+      "label": "Przejdź do Samouczków",
+      "hash": "#/samouczki"
+    }
+  ],
+  "entries": [
+    {
+      "id": "away",
+      "topic": "start",
+      "screen": "combat",
+      "question": "Czy wyprawa trwa dalej, gdy zamknę grę?",
+      "answer": "Tak. Wyprawa, odpoczynek, praca w profesji i budowa w Obozie idą dalej, nawet gdy telefon jest wyłączony. Raport z wyprawy poczeka, aż wrócisz do gry."
+    },
+    {
+      "id": "time-points",
+      "topic": "start",
+      "question": "Skąd się biorą Punkty Czasu i do czego służą?",
+      "answer": "Jeden Punkt Czasu skraca o minutę wyprawę, odpoczynek, pracę w profesji albo budowę w Obozie. Użyjesz ich przyciskiem „Przewiń”.\nPunkty Czasu dostajesz:\n- co 30 minut jeden, także gdy nie grasz,\n- za każdą minutę w grze jeden, do 60 dziennie,\n- za nowe poziomy postaci i klasy,\n- za skrzynie zadań od narratora.\nPustelnik w Osadzie sprzeda Ci do 30 dziennie za złoto. Swój stan zobaczysz, gdy stukniesz złoto w górnym pasku."
+    },
+    {
+      "id": "defeat",
+      "topic": "start",
+      "question": "Co tracę po porażce na wyprawie?",
+      "answer": "Przepada wszystko z tej wyprawy: łupy, złoto i XP. Postać traci też część XP ze swojego obecnego poziomu: najwyżej połowę tego, ile trzeba na następny poziom, a od 250. poziomu najwyżej ćwierć.\nPoziom nigdy nie spada, a Twój ekwipunek, złoto i rzeczy z plecaka zostają. Przed kolejną wyprawą odpocznij, bo postać wraca z małą ilością HP."
+    },
+    {
+      "id": "evolution",
+      "topic": "character",
+      "screen": "evolution",
+      "question": "Od jakiego poziomu są ewolucje?",
+      "answer": "Liczy się poziom klasy, a nie postaci. Kolejne ewolucje czekają na 50., 100., 200., 300. i 400. poziomie klasy. Przed każdą rozdaj wszystkie Punkty Umiejętności, a przed pierwszą wybierz też ścieżkę poboczną.\nPrzy pierwszej ewolucji wybierasz jedną z dwóch dróg, a następne prowadzą już dalej tą samą."
+    },
+    {
+      "id": "evolution-change",
+      "topic": "character",
+      "screen": "hermit",
+      "question": "Czy mogę zmienić wybraną ewolucję?",
+      "answer": "Tak, u Pustelnika w Osadzie. Pierwsza zmiana jest za darmo, a każda następna kosztuje złoto. Umiejętności nowej ewolucji zaczynasz od zera, a punkty ze starych wracają do rozdania."
+    },
+    {
+      "id": "skin",
+      "topic": "character",
+      "screen": "settings",
+      "question": "Jak zmienić kolor skóry albo płeć postaci?",
+      "answer": "W Ustawieniach, pod zębatką w górnym pasku. Kolor skóry wybierzesz przy „Kolor skóry”, a płeć przy „Wygląd”. Zmiana jest za darmo i możesz ją robić, ile razy chcesz."
+    },
+    {
+      "id": "bound",
+      "topic": "items",
+      "screen": "hermit",
+      "question": "Dlaczego nie mogę sprzedać przedmiotu innemu graczowi?",
+      "answer": "Ten przedmiot jest przypisany do Twojego konta. Przypisuje się każdy, który Twoja postać albo towarzysz choć raz założyli, i każdy zrobiony w Warsztacie albo w Szlifierni. Takiego przedmiotu nie wystawisz na Targowisku, nie oddasz w Wymianie i nie włożysz do Skrzyni Gildii. Innej swojej postaci przekażesz go przez Skrzynię Konta.\nPrzypisanie zdejmie Komora Czasu u Pustelnika w Osadzie. Trwa to od 6 godzin dla pospolitego do 168 godzin dla boskiego przedmiotu, a czas możesz przewinąć Punktami Czasu."
+    },
+    {
+      "id": "market",
+      "topic": "items",
+      "screen": "market",
+      "question": "Jak sprzedać coś innym graczom?",
+      "answer": "Na Targowisku w Osadzie, od 20. poziomu postaci. Wystawisz tam przedmioty, zioła, mikstury, materiały i karty. Oferta czeka do 24 godzin, a naraz możesz mieć 5 ofert. Gdy coś się sprzeda, Targowisko bierze 1% ceny. Czego nikt nie kupi, wraca do Ciebie."
+    },
+    {
+      "id": "arena",
+      "topic": "players",
+      "screen": "arena",
+      "question": "Jak działa Arena?",
+      "answer": "Arena jest w Osadzie, od 25. poziomu postaci. Masz 5 walk dziennie. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nWalczysz swoim ekwipunkiem i umiejętnościami, bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nW poniedziałek o północy zamyka się tabela tygodnia i możesz odebrać nagrodę za swoje miejsce."
+    },
+    {
+      "id": "guild",
+      "topic": "players",
+      "screen": "guild",
+      "question": "Jak dołączyć do gildii albo założyć własną?",
+      "answer": "Do gildii zaprasza jej lider albo zastępca. Napisz na czacie, że szukasz gildii, a zaproszenie znajdziesz w Społeczności, w części Gildia.\nWłasną gildię założysz od 30. poziomu postaci, za 1000 złota."
+    },
+    {
+      "id": "party",
+      "topic": "players",
+      "screen": "party",
+      "question": "Jak grać razem ze znajomymi?",
+      "answer": "Załóż Przymierze w Społeczności, od 10. poziomu postaci. Zmieszczą się w nim 3 osoby.\nNie musicie grać o tej samej porze. Wyrusz na wyprawę „Z przymierzem”, a System przywoła echa sprzymierzeńców, które walczą obok Ciebie. Każdy ma własne łupy. Poziomy klas mogą się różnić najwyżej o 30, a powyżej 100. poziomu klasy o 50."
+    },
+    {
+      "id": "device",
+      "topic": "account",
+      "question": "Jak grać na drugim telefonie albo na komputerze?",
+      "answer": "Zaloguj się tam tym samym loginem i hasłem albo tym samym kontem Google. Postacie i postępy są zapisane na serwerze, więc niczego nie przenosisz.\nNie pamiętasz hasła? Stuknij „Nie pamiętam hasła” na ekranie logowania, a wyślemy Ci link na e-mail konta."
+    },
+    {
+      "id": "system-points",
+      "topic": "account",
+      "screen": "shop",
+      "question": "Skąd się biorą Punkty Systemu i na co je wydać?",
+      "answer": "Dostajesz je za skrzynie zadań od narratora: 5 za dzienną, 30 za tygodniową i 100 za miesięczną. Dają je też osiągnięcia, nagrody Areny i siódmy dzień gry z rzędu. W aplikacji ze Sklepu Play możesz je również kupić.\nWydasz je w Sklepie Systemu: na ozdoby, które zmieniają tylko wygląd, i na dodatkowe miejsce w plecaku, w Skrzyni Konta i w kolejce budowy."
+    }
+  ]
+}

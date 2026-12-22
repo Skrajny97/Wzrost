@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -294,6 +294,16 @@ function checkReferences(data) {
   const unlocks = uniqueIds(errors, 'unlocks', data.unlocks);
   const resources = uniqueIds(errors, 'resources', data.resources);
   uniqueIds(errors, 'buildings', data.buildings);
+  // The FAQ (faq.js): each starting question in a topic there is, with a
+  // screen there is, within the limits its author's own keep to.
+  const faqTopics = uniqueIds(errors, 'faq', data.faq.topics);
+  const faqScreens = uniqueIds(errors, 'faq', data.faq.screens);
+  uniqueIds(errors, 'faq', data.faq.entries);
+  for (const entry of data.faq.entries) {
+    if (!faqTopics.has(entry.topic)) errors.push(`faq.json: pytanie ${entry.id} ma nieznany temat "${entry.topic}"`);
+    if (entry.screen !== undefined && !faqScreens.has(entry.screen)) errors.push(`faq.json: pytanie ${entry.id} prowadzi do nieznanego ekranu "${entry.screen}"`);
+    if (entry.question.length > data.faq.limits.question || entry.answer.length > data.faq.limits.answer) errors.push(`faq.json: pytanie ${entry.id} jest za długie`);
+  }
   for (const id of REQUIRED_UNLOCKS) {
     if (!unlocks.has(id)) errors.push(`unlocks.json: brak wpisu "${id}", którego używa kod gry`);
   }
@@ -796,7 +806,7 @@ function checkReferences(data) {
     for (const cls of data.classes) {
       for (const look of data.appearances) {
         // The portrait, and the walking figure of the Walka scene.
-        for (const [kind, tool] of [['portraits', 'skin-tones.py'], ['walkers', 'walk-tones.py']]) {
+        for (const [kind, tool] of [['portraits', 'portrait-tones.py'], ['walkers', 'walk-tones.py']]) {
           const file = `art/${kind}/${cls.id}-${look.id}-${tone.id}.png`;
           if (existsSync(new URL(`art/${kind}/${cls.id}-${look.id}.png`, CLIENT_DIR)) && !existsSync(new URL(file, CLIENT_DIR))) {
             errors.push(`skins.json: brak pliku src/client/${file} (python3 tools/${tool})`);
@@ -2751,6 +2761,14 @@ function checkCosmetics(data) {
     // An aura and a trail have no picture: the game draws them.
     if ((item.kind === 'frame' || item.kind === 'background') && !existsSync(new URL(`art/cosmetics/${item.art}.png`, CLIENT_DIR))) {
       errors.push(`${where(item.id)}: brak obrazka src/client/art/cosmetics/${item.art}.png`);
+    }
+    // Days of its own on sale (limited-goods.js): real days, in their order.
+    if (item.sale) {
+      const { from = item.sale.until, until } = item.sale;
+      const real = (day) => new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) === day;
+      if (!real(from) || !real(until)) errors.push(`${where(item.id)}: sale: nie ma takiego dnia`);
+      else if (from > until) errors.push(`${where(item.id)}: sale: from po until`);
+      if (item.event || item.season) errors.push(`${where(item.id)}: sale nie idzie razem z event ani season, które mają swoje dni`);
     }
     if (item.kind === 'mountSkin' && (mounts.has(item.id) || mounts.has(item.art))) errors.push(`${where(item.id)} ma id albo obrazek wierzchowca ze Stajni`);
     if (item.kind === 'pet') {

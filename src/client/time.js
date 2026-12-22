@@ -32,7 +32,9 @@ function plan(ms, now) {
 // as many as the points skip now; it starts at the end, where it skips all
 // it can, and stays there as the wait runs down. A smaller choice stays as
 // it is, until the wait gets shorter than it.
-export function skipControl(target, left, name) {
+// `done` runs after a skip (the Komora Czasu's page loads the Osada again,
+// #548).
+export function skipControl(target, left, name, { done = null } = {}) {
   // The minutes chosen on the slider, or null for all it can skip.
   let chosen = null;
   let most = 0;
@@ -46,7 +48,7 @@ export function skipControl(target, left, name) {
       type: 'button',
       class: 'button button--time',
       'data-guide': `skip-${target}`,
-      onClick: (event) => withButton(event.currentTarget, () => skip(target, left, name, chosen)),
+      onClick: (event) => withButton(event.currentTarget, async () => (await skip(target, left, name, chosen)) && done?.()),
     },
     timePointsArt(20),
     label,
@@ -96,7 +98,7 @@ async function skip(target, left, name, chosen) {
   const now = serverNow();
   const { minutes, points, spend: most } = plan(left(now), now);
   const spend = chosen === null ? most : Math.min(chosen, most);
-  if (spend < 1) return;
+  if (spend < 1) return false;
   const sure = await confirmAction({
     title: t('Przewinąć czas?'),
     text: t('{name}: {how}. To kosztuje {cost}, zostanie {left}.', {
@@ -107,8 +109,9 @@ async function skip(target, left, name, chosen) {
     }),
     confirmLabel: t('Przewiń'),
   });
-  if (!sure) return;
+  if (!sure) return false;
   const { spent } = await call('POST', '/api/time/skip', spend < most ? { target, minutes: spend } : { target });
   playSound('system');
   toast(t('Przewinięto {time}.', { time: formatMinutes(spent) }));
+  return true;
 }

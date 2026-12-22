@@ -168,7 +168,8 @@ export async function authorPanel(context) {
 // GET /api/author/search?q=…: a player by name (1027; the author: „dodaj
 // opcje wyszukania konkretnego gracza po pseudonimie w grze (jakbym chcial
 // jego maila albo cokolwiek)”). The accounts whose character's name,
-// account name, login or e-mail holds the words, the latest in the game
+// account name, login or e-mail holds the words, also a name taken off it
+// that waits for a change (author-names.js), the latest in the game
 // first, at most SEARCH_MAX, each with every character it has.
 const SEARCH_MAX = 20;
 export async function authorSearch(context) {
@@ -181,10 +182,12 @@ export async function authorSearch(context) {
   const found = await db
     .prepare(
       `SELECT u.id, u.login, u.account_name, u.email, u.google_sub IS NOT NULL AS google, u.email_confirmed_at IS NOT NULL AS email_confirmed,
-         u.created_at, u.seen_at, u.chat_muted_until, u.chat_moderator
+         u.created_at, u.seen_at, u.chat_muted_until, u.chat_moderator,
+         (SELECT r.name FROM refused_names r WHERE r.kind = 'account' AND r.subject_id = u.id AND r.ended_at IS NULL) AS refused
        FROM users u
        WHERE lower(u.login) LIKE ?1 ESCAPE '\\' OR COALESCE(u.account_name_key, '') LIKE ?1 ESCAPE '\\' OR lower(COALESCE(u.email, '')) LIKE ?1 ESCAPE '\\'
          OR EXISTS (SELECT 1 FROM characters c WHERE c.user_id = u.id AND ${ownOf('c')} AND c.name_key LIKE ?1 ESCAPE '\\')
+         OR EXISTS (SELECT 1 FROM refused_names r WHERE r.user_id = u.id AND r.ended_at IS NULL AND r.kind IN ('character', 'account') AND r.name_key LIKE ?1 ESCAPE '\\')
        ORDER BY u.seen_at IS NULL, u.seen_at DESC, u.id DESC
        LIMIT ${SEARCH_MAX + 1}`,
     )
@@ -195,7 +198,9 @@ export async function authorSearch(context) {
     ? (
         await db
           .prepare(
-            `SELECT user_id, name, class_id, level, class_level, role, created_at, seen_at FROM characters
+            `SELECT id, user_id, name, class_id, level, class_level, role, created_at, seen_at,
+               (SELECT r.name FROM refused_names r WHERE r.kind = 'character' AND r.subject_id = characters.id AND r.ended_at IS NULL) AS refused
+             FROM characters
              WHERE user_id IN (${users.map(() => '?').join(', ')}) AND ${OWN_CHARACTERS}
              ORDER BY role = 'player' DESC, created_at`,
           )
@@ -206,8 +211,11 @@ export async function authorSearch(context) {
   return json({
     more: found.results.length > SEARCH_MAX,
     accounts: users.map((user) => ({
+      id: user.id,
       login: user.login,
       accountName: user.account_name ?? null,
+      // The name that waits for a change (author-names.js), as it was.
+      refused: user.refused ?? null,
       email: user.email,
       google: Boolean(user.google),
       emailConfirmed: Boolean(user.google) || Boolean(user.email_confirmed),
@@ -218,7 +226,9 @@ export async function authorSearch(context) {
       characters: characters
         .filter((one) => one.user_id === user.id)
         .map((one) => ({
+          id: one.id,
           name: one.name,
+          refused: one.refused ?? null,
           className: content().classesById[one.class_id]?.name ?? one.class_id,
           level: one.level,
           classLevel: one.class_level,

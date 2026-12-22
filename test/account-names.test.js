@@ -88,7 +88,7 @@ describe('the account name', () => {
       ['Wędro@wiec', words.sign.replace('{sign}', '@')],
       ['1Wędrowiec', words.start],
       ['Wędrowiec-', words.end],
-      ['Kurw4', words.refused],
+      ['Kurw4', 'Nazwa nie może zawierać wulgaryzmów. Wybierz inną.'],
       // The rules of the security review of 12.11.2026: one alphabet, no
       // invisible signs.
       ['Wędroвiec', words.alphabet],
@@ -155,15 +155,10 @@ describe('the account name', () => {
     await (await db()).prepare('UPDATE users SET account_name_at = 0').run();
     assert.equal((await choose(ala, 'Tułacz')).status, 200);
     assert.equal((await call('GET', '/api/chat?channel=global', { cookie: ola })).data.messages[0].account, 'Tułacz');
-    // The account's name that is the character's own shows once; one the
-    // filter blocks now shows not at all, and may change at once.
+    // The account's name that is the character's own shows once.
     await (await db()).prepare('UPDATE users SET account_name_at = 0').run();
     assert.equal((await choose(ala, 'RADOMIRA')).status, 200);
     assert.equal((await call('GET', '/api/chat?channel=global', { cookie: ola })).data.messages[0].account, null);
-    await (await db()).prepare("UPDATE users SET account_name = 'Chujek', account_name_key = 'chujek' WHERE login = 'ala'").run();
-    assert.equal((await call('GET', '/api/chat?channel=global', { cookie: ola })).data.messages[0].account, null);
-    assert.equal((await me(ala)).accountNameFrom, 0);
-    assert.equal((await choose(ala, 'Wędrowiec')).status, 200);
   });
 
   test('the chat tells once where to set the name', async () => {

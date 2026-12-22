@@ -3,7 +3,8 @@
 // look of the Stajnia's mount, auras, trails and pets (chowańce), bought
 // for Punkty Systemu, each for good and for the character that bought it
 // (characters.cosmetics), and worn or taken off at will, one of a kind at a
-// time. With a frame worn, the character's name may show in
+// time, but for the pets: up to three go along on an exploration and one, or
+// none, stands on the portrait (choosePets). With a frame worn, the character's name may show in
 // the frame's colour wherever names show, as its guild's tag does
 // (nameColorOf beside guildTagSql). In the Skórki, besides the outfits,
 // the looks of evolution: after its first evolution the character may wear
@@ -12,15 +13,16 @@
 // (1633 A, 1634 A): the Większy Plecak and the Większa Skrzynia Konta,
 // bought once and for good (buySpace).
 
-import { afterWearing, cosmeticBlock, cosmeticsOf, mountView, nameColor, spaceBlock, wearBlock } from '../engine/index.js';
+import { afterWearing, cosmeticBlock, cosmeticsOf, mountView, nameColor, petsBlock, spaceBlock, wearBlock } from '../engine/index.js';
 import { assertion, atomically, characterChanged } from './atomic.js';
 import { characterView, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { limitedGood } from './limited-goods.js';
 import { winterQuestsKey } from './winter.js';
 
-const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, invalid_form: 400, invalid_space: 400, not_owned: 403, chest_locked: 403 };
+const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, invalid_form: 400, invalid_space: 400, invalid_pets: 400, not_owned: 403, chest_locked: 403 };
 
 // What the character of a row owns and wears.
 export const cosmeticsOfRow = (row) => cosmeticsOf(JSON.parse(row.cosmetics ?? '{}'), content());
@@ -47,7 +49,10 @@ export function wayLook(row) {
     mountSkin: worn.mountSkin,
     aura: worn.aura,
     trail: worn.trail,
-    pet: worn.pet,
+    // Its pets on the way, and the first alone for a page from before there
+    // were three.
+    pets: worn.pets,
+    pet: worn.pets[0] ?? null,
     ...lookOfRow(row),
   };
 }
@@ -82,11 +87,15 @@ export async function buyCosmetic(context) {
   const mount = settlementOn() ? mountView(JSON.parse(row.settlement ?? '{}'), content()) : null;
   // A season's cosmetic only in its season: the winter one in December, as the winter camp.
   const season = winterQuestsKey(context.now) ? 'winter' : null;
-  const block = cosmeticBlock(body.id, stored, { systemPoints: row.system_points, mount, classId: row.class_id, season }, content());
+  // The winter set and an item with days of its own only while on sale, at
+  // that sale's price.
+  const sale = limitedGood(body.id, context.now);
+  const block = cosmeticBlock(body.id, stored, { systemPoints: row.system_points, mount, classId: row.class_id, season, sale }, content());
   if (block) throw refuse(block);
   const item = content().cosmeticsById[body.id];
-  const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, item.price);
-  return json({ bought: { id: item.id, name: item.name, price: item.price }, character: characterView(after, context.now) });
+  const price = sale?.price ?? item.price;
+  const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, price);
+  return json({ bought: { id: item.id, name: item.name, price }, character: characterView(after, context.now) });
 }
 
 // POST /api/cosmetics/space { kind }: a Rozszerzenie for its Punkty
@@ -144,6 +153,23 @@ export async function wearCosmetic(context) {
   const block = wearBlock(body.kind, id, stored, content(), character);
   if (block) throw refuse(block);
   const after = await save(context, session, player.row, afterWearing(body.kind, id, stored, character));
+  return json({ character: characterView(after, context.now) });
+}
+
+// POST /api/cosmetics/pets { pets, portrait }: the character's own pets that
+// go along on its explorations, up to three in the player's order, and the
+// one on its portrait, whichever of its own, or null for none; each part
+// only when it is given.
+export async function choosePets(context) {
+  const { session, player } = await requirePlayer(context);
+  const { pets, portrait } = await readJson(context.request);
+  const stored = cosmeticsOfRow(player.row);
+  const block =
+    (pets === undefined && portrait === undefined ? petsBlock(undefined, stored, content()) : null) ??
+    (pets === undefined ? null : petsBlock(pets, stored, content())) ??
+    (portrait === undefined ? null : wearBlock('pet', portrait, stored, content()));
+  if (block) throw refuse(block);
+  const after = await save(context, session, player.row, { ...stored, ...(pets !== undefined && { pets }), ...(portrait !== undefined && { pet: portrait }) });
   return json({ character: characterView(after, context.now) });
 }
 

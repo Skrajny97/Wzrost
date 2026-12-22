@@ -441,7 +441,7 @@
     "hermit": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["resident", "pathGoldPerLevel", "evolutionGold", "evolutionGoldFactor", "evolutionGrowth", "statsFromLevel", "statsGoldPerLevel", "relationGain", "timePoints"],
+      "required": ["resident", "pathGoldPerLevel", "evolutionGold", "evolutionGoldFactor", "evolutionGrowth", "statsFromLevel", "statsGoldPerLevel", "relationGain", "timePoints", "chamber", "spaces"],
       "properties": {
         "pathGoldPerLevel": { "type": "number", "exclusiveMinimum": 0 },
         "evolutionGold": { "type": "integer", "minimum": 1 },
@@ -454,12 +454,30 @@
         "timePoints": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Punkty Czasu za złoto u Pustelnika (autor 10.11.2026): gold złota za sztukę, najwyżej daily na dobę zadań narratora.",
-          "required": ["gold", "daily"],
+          "description": "Punkty Czasu za złoto u Pustelnika (autor 10.11.2026), najwyżej daily na dobę zadań narratora. Od #548 cena sztuki to złoto z hours godzin wyprawy na poziomie postaci (exploringHourGold), nie mniej niż minGold (autor 21.12.2026: „skalowane do poziomu sensownie, 30 sztuk dalej”).",
+          "required": ["hours", "minGold", "daily"],
           "properties": {
-            "gold": { "type": "integer", "minimum": 1 },
+            "hours": { "type": "number", "exclusiveMinimum": 0 },
+            "minGold": { "type": "integer", "minimum": 1 },
             "daily": { "type": "integer", "minimum": 1 }
           }
+        },
+        "chamber": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Komora Czasu (#548, src/engine/time-chamber.js): places miejsc na przedmioty przypisane do konta; przedmiot leży tyle godzin, ile hours podaje dla jego rzadkości, i wraca do plecaka bez przypisania.",
+          "required": ["places", "hours"],
+          "properties": {
+            "places": { "type": "integer", "minimum": 1 },
+            "hours": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
+          }
+        },
+        "spaces": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Kafelki Chaty Pustelnika (#548): dwie przestrzenie (growth, time) i ich strony (scroll, evolution albo path przed ewolucją, points, chamber), każda z nazwą pod kafelkiem i opisem na stronie.",
+          "required": ["growth", "time", "scroll", "evolution", "path", "points", "chamber"],
+          "patternProperties": { "": { "type": "object", "additionalProperties": false, "required": ["name", "description"], "properties": { "name": { "type": "string", "minLength": 1 }, "description": { "type": "string", "minLength": 1 } } } }
         },
         "scroll": {
           "type": "object",

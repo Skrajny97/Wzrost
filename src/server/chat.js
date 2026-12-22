@@ -78,6 +78,13 @@ const WORD = /[\p{L}\p{N}_]+/gu;
 // ones, or a bare address; http(s) only, the address without spaces.
 export const ADMIN_LINK = /\[([^[\]]{1,80})\]\((https?:\/\/[^\s()]{1,500})\)|(https?:\/\/[^\s()]{1,500})/giu;
 
+// The address of a question of the FAQ, as its "Kopiuj link" copies it: kept
+// as the question's number, "FAQ #12", which the page shows as the way there
+// (src/client/links.js, faqMarks), so a moderator or any player may send it
+// to someone who asks, with no link in the message. An address under the
+// admin's label stays a link.
+const FAQ_ADDRESS = /(?<!\]\()https?:\/\/[^\s()/]{1,200}\/#\/faq\/(\d{1,9})(?![\d/])/giu;
+
 // The end of a silence, Polish time, as the request's language writes it:
 // "06.11, 14:30", in English "06/11, 14:30".
 const untilOptions = { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' };
@@ -270,7 +277,7 @@ export const chatRole = (env, row) =>
 // hears who adds links there.
 export function cleanText(raw, { admin = false, links = admin, guild = false } = {}) {
   if (typeof raw !== 'string') throw new ApiError(400, 'empty', 'Napisz wiadomość.');
-  const text = unseen(raw.normalize('NFC')).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim();
+  const text = unseen(raw.normalize('NFC')).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim().replace(FAQ_ADDRESS, 'FAQ #$1');
   if (!text) throw new ApiError(400, 'empty', 'Napisz wiadomość.');
   // The admin writes much longer (the author, 1.12.2026: „admin powinien
   // mieć nieograniczoną albo bardzo dużą liczbę znaków”; 500 for everyone
@@ -563,8 +570,11 @@ export async function readChat(context) {
 // conversations: the Globalny, the Wymiana (where tags light it,
 // mentions.js), the English one where English is on, the guild's, under
 // "guild", its board, "notice", and its leaders', "lead", and the party's,
-// under "party".
-const seenChannels = () => [...chatChannels().map((channel) => channel.id), ...GUILD_KINDS, PARTY, STAFF];
+// under "party". The Prośby Gildii, no channel of the chat, keep their mark
+// with them, under "requests": the moment of the newest request seen
+// (guild-requests.js, `asked`).
+const REQUESTS = 'requests';
+const seenChannels = () => [...chatChannels().map((channel) => channel.id), ...GUILD_KINDS, PARTY, STAFF, REQUESTS];
 
 // What a character has read, as POST /api/chat/seen keeps it: the newest
 // message of each channel and of each private conversation, by the other
@@ -644,12 +654,12 @@ export async function latestChat(context) {
 }
 
 // POST /api/chat/seen {global: id}, {trade: id}, {english: id} where
-// English is on, {guild: id}, {notice: id}, {lead: id}, {party: id}, or {with:
-// character id, id}: the character has read a channel, or its private
-// conversation with that character, up to message `id` on one of its
-// devices; the others hear it from /api/chat/latest and put out the light
-// (the tester: a message read on the computer still waited as new on the
-// phone). A mark only goes forward.
+// English is on, {guild: id}, {notice: id}, {lead: id}, {party: id},
+// {requests: moment} for the Prośby Gildii, or {with: character id, id}: the
+// character has read a channel, or its private conversation with that
+// character, up to message `id` on one of its devices; the others hear it
+// from /api/chat/latest and put out the light (the tester: a message read on
+// the computer still waited as new on the phone). A mark only goes forward.
 export async function markChatSeen(context) {
   const { character, db } = await requireChatter(context);
   const body = await readJson(context.request);

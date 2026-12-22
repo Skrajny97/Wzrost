@@ -119,7 +119,7 @@ export function greenhouseSection(greenhouse, ticks) {
       ),
     ),
   );
-  const intro = h('p', { class: 'muted', text: t('Szklarnia hoduje jedno zioło znane z Zielarstwa: na dobę tyle, ile {time} zbierania w Systemowym Zagajniku.', { time: formatHours(greenhouse.hours) }) });
+  const intro = h('p', { class: 'muted', text: t('Szklarnia hoduje jedno zioło znane z Zielarstwa: na dobę tyle, ile {time} zbierania w Systemowym Zagajniku.', { time: formatMinutes(Math.round(greenhouse.hours * 60)) }) });
   if (!current) return part(t('Grządki'), intro, h('p', { class: 'store-hint', text: t('Wybierz zioło:') }), herbs);
   const amount = h('strong', {});
   const fill = h('div', { class: 'bar-fill bar-fill--gold' });

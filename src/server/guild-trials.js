@@ -390,8 +390,7 @@ const chestView = (chest) => ({
 });
 
 // A chest in words: "330 złota, 10 Punktów Czasu, skóra wilka ×2, żywokost
-// ×3". `goods`: the supplies it gives, when not all it holds (the potions
-// a full bag lost).
+// ×3". `goods`: the supplies it gives, when not all it holds.
 function chestText(chest, goods = chest.goods) {
   const texts = words();
   return [
