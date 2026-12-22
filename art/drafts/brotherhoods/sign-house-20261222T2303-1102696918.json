@@ -1,0 +1,14 @@
+{
+  "id": "sign-house",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, natural warm colours, very simple big shapes readable at a tiny size, one tiny slavic log hut seen straight from the front, a steep straw roof, a dark wooden door and one square window glowing warm yellow, the item alone, no hands, no people, no ground, no background, no letters, no text",
+  "style": "art/references/brotherhoods/contract-caravan.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02321849529414707
+  },
+  "images": 1
+}
