@@ -3627,6 +3627,28 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Skrzynia Konta pod ręką (0.8.49, 22.12.2026)
+
+Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiały do craftu znajdujące się w skrzyni konta były dostępne do użytku dla wszystkich postaci bez wyciągania ich. Uciążliwe jest ciągłe przerzucanie tych materiałów pomiędzy postaciami”. Autor: „nie zamykaj opcji za Punktami Systemu, zrób żeby to było domyślnie dostępne za darmo”.
+
+1. **Zasada.** To, co postać sama zużywa, może leżeć w Skrzyni Konta i nie trzeba go wyjmować. Najpierw idą zapasy postaci, a czego zabraknie, bierze ze skrzyni: najpierw to, co włożyła ta postać, potem to, co inne. Za darmo, zawsze, bez przełącznika, dla każdej postaci od poziomu Skrzyni Konta (`balance.account.chestLevel`); niżej nic się nie zmienia.
+2. **Gdzie działa:**
+   - Warsztat (przedmioty i zwoje, z zasobami obozu) i wymiana części,
+   - Alchemia i Gotowanie,
+   - Szlifiernia: biżuteria, oprawianie (przedmiot, Rdzeń, przedmiot towarzysza) i przemiana kamieni,
+   - Kowadło (ruda, materiały, zwoje), też na przedmiotach towarzyszy,
+   - Kuźnia (przekucie), Zaklinaczka (afiks, żywioł, Gwiazdki) i Garbarnia (przeszywanie),
+   - Obóz: budowa, kolejka budowy, przemiana w Warownię i wymiana zasobów na Stole rozbiórki.
+3. **Gdzie gra pyta** (bez zmian, #534): zlecenia z tablicy i Prośby Gildii.
+4. **Gdzie liczy się tylko to, co postać ma przy sobie,** bo gracz coś oddaje i sam o tym decyduje: sprzedaż, Targowisko, Wymiana, Wymiana Gildii, datki dla Gildii, prezenty dla mieszkańców Osady, Kontrakty Kupców. Tak samo materiały przerabiane na części („Przerób wszystko” opróżniłoby wspólną skrzynię), mikstury i potrawy (bierze się je ze sobą) oraz złoto (ma w skrzyni osobny wiersz).
+5. **Na stronie** liczby są razem: „masz 13, w tym 8 ze Skrzyni Konta”, największa liczba sztuk liczy oba zapasy, a pod zużyciem stoi, ile pójdzie ze skrzyni: „Ze Skrzyni Konta: 4 × Mięta.”. W Skrzyni Konta przy towarach stoi zdanie, że nie trzeba ich wyjmować.
+6. **Przerwana praca** oddaje wszystko postaci, która ją zaczęła. Towary nie zajmują miejsca w plecaku, więc zawsze się zmieszczą.
+7. **Serwer** (`goodsAtHand` w `src/server/at-hand.js`; rachunek w `src/engine/account-chest.js`). Gdy postaci starcza własnych zapasów, nie ma żadnego dodatkowego zapytania. Gdy czegoś brakuje, jedno zapytanie czyta tylko wiersze brakujących towarów. Sztuki wychodzą ze skrzyni w tej samej transakcji, w której zaczyna się praca, pod warunkiem, że postać i te wiersze są takie jak przy odczycie. Dwie postacie albo dwa urządzenia naraz nie zużyją więc tej samej sztuki, a gdy praca się nie zacznie, wszystko zostaje w skrzyni. Odpowiedź mówi, co wyszło ze skrzyni (`fromChest`).
+8. **Strona** (`src/client/chest-goods.js`) pyta o stan skrzyni osobno (`GET /api/chest/stock?kinds=…`), tylko o rodzaje towarów, których używa otwarty ekran, najwyżej raz na pół minuty. `GET /api/character` nie czyta skrzyni.
+9. **Nowe miejsce, które zużywa towary,** podłącza się tak: `goodsAtHand` przed sprawdzeniem zapasów, `run` w miejsce `atomically` i `...told` w odpowiedzi, a na stronie `withChest` i `atHand`.
+10. **Kwestia narratora przy Skrzyni Konta** zostaje bez zmian: nadal mówi prawdę i nie każe niczego wyjmować. Skrzynia Konta nie ma dziennika, więc nie było czego dopisywać.
+11. **Testy:** `test/at-hand.test.js` (każde z tych miejsc, własne zapasy najpierw, przerwana praca, dwa żądania naraz) i `test/chest-at-hand-page.test.js` (liczby na stronie).
+
 ## „Łupy” przed eksploracją i ogłoszenie Gildii do 5000 znaków (0.8.48, 22.12.2026)
 
 Autor (ze zrzutem pustego okienka): „Pole Łupów jest wadliwe i się nie wyświetla”, a do prośby gracza o dłuższe ogłoszenia: „limit znaków daj 5000”.

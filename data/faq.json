@@ -169,6 +169,13 @@
       "answer": "Na Targowisku w Osadzie, od 20. poziomu postaci. Wystawisz tam przedmioty, zioła, mikstury, materiały i karty. Oferta czeka do 24 godzin, a naraz możesz mieć 5 ofert. Gdy coś się sprzeda, Targowisko bierze 1% ceny. Czego nikt nie kupi, wraca do Ciebie."
     },
     {
+      "id": "chest-at-hand",
+      "topic": "items",
+      "screen": "professions",
+      "question": "Czy muszę wyjmować materiały ze Skrzyni Konta, żeby ich użyć?",
+      "answer": "Nie. Od 20. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i wymianie zasobów na Stole rozbiórki.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, datki dla Gildii i prezenty biorą tylko to, co postać ma przy sobie. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
+    },
+    {
       "id": "gem-levels",
       "topic": "items",
       "screen": "professions",

@@ -225,6 +225,7 @@ describe('the numbers in the starting answers', () => {
     evolution: progression.classEvolutionLevels.slice(0, 5),
     bound: [hermit.chamber.hours.common, hermit.chamber.hours.divine],
     market: [level('settlement'), market.offers, market.hours, market.fee * 100],
+    'chest-at-hand': [balance.account.chestLevel],
     'gem-levels': professions.minerals.filter((mineral) => mineral.formerLevel).map((mineral) => mineral.level),
     arena: [level('arena'), arena.fightsPerDay],
     guild: [guilds.found.level, guilds.found.gold],

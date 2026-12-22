@@ -100,6 +100,10 @@
       "question": "How do I sell things to other players?",
       "answer": "On the Marketplace in the Settlement, from character level 20. You can put up items, herbs, potions, materials and cards. An offer waits up to 24 hours, and you can have 5 offers at a time. When something sells, the Marketplace takes 1% of the price. What nobody buys comes back to you."
     },
+    "chest-at-hand": {
+      "question": "Do I have to take materials out of the Account Chest to use them?",
+      "answer": "No. From level 20 a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and exchange resources at the Disassembly Table.\nThe character's own goods go first, and only then those from the chest. When you call a work off, the ingredients come back to the character that began it.\nSelling, trading with players, donations to the Guild and presents take only what the character carries. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
+    },
     "gem-levels": {
       "question": "From what level can I set an Emerald, a Sapphire, a Ruby and a Diamond?",
       "answer": "From the same levels at which Crafting makes items of that rarity:\n- an Emerald from level 30,\n- a Sapphire from level 50,\n- a Ruby from level 80,\n- a Diamond from level 120.\nYour Mining level decides whether you find the stone, and your Jewelcrafting level whether you can set it and make jewellery from it. A stone you already have stays yours. You can keep it, sell it or give it as a gift."
