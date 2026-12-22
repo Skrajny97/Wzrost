@@ -10,7 +10,9 @@
 // line, one territory of a kind and three at most; the defenders' echoes
 // broken in duels of the Arena passing the territory on with the old
 // holders' chests; a hold's 24 hours ended by the cron with the bonus, a
-// chest opened once; and the Skrzynia Sławy counting a Podbój attack.
+// chest opened once; the Skrzynia Sławy counting a Podbój attack; and the
+// dot of Podbój only for an attack the guild may make or a chest (the
+// author, 22.12.2026).
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -304,6 +306,47 @@ describe('Podbój on', () => {
     // the achievements (0.6.26), those refused before them not.
     assert.equal((await view('wrona')).attacks.left, 0);
     assert.equal(JSON.parse((await first('SELECT feats FROM characters WHERE id = ?', await idOf('Wrona'))).feats).conquestAttacks, 3);
+  });
+
+  // The author, 22.12.2026: „Podboje nie powinny się świecić na żółto
+  // powiadomieniem, jeśli Gildia ma wszystkie 3 tereny możliwe zajęte”.
+  test('the dot: an attack left while the guild strikes a guardian it may beat, never with all its territories held', async () => {
+    clock.now = TUESDAY;
+    await gontyna();
+    const dot = async (login) => (await as(login, 'GET', '/api/guild/todo')).data.todo.conquest;
+    const gt = await guildOf('GT');
+    const hold = (kind) => run('UPDATE conquest_territories SET guild_id = ?, tenure = 2, since = ?, ends_at = ? WHERE kind = ?', gt, TUESDAY - HOUR, TUESDAY + 23 * HOUR, kind);
+    const free = (kind) => run('UPDATE conquest_territories SET guild_id = NULL, ends_at = NULL WHERE kind = ?', kind);
+    await view('wodz');
+    assert.equal(await dot('druh'), false);
+    // A guardian struck: the others' attacks wait.
+    assert.equal((await attack('wodz', await territory('mine'))).status, 200);
+    assert.equal(await dot('druh'), true);
+    // One place left: still an attack to make.
+    const others = rules.kinds.map((kind) => kind.id).filter((kind) => kind !== 'mine');
+    for (const kind of others.slice(0, rules.maxHeld - 1)) await hold(kind);
+    assert.equal(await dot('druh'), true);
+    // The last one held: nothing to take, so no dot, and the attack itself is refused.
+    await hold(others[rules.maxHeld - 1]);
+    assert.equal((await view('druh')).guild.held, rules.maxHeld);
+    assert.equal(await dot('druh'), false);
+    assert.equal((await attack('druh', await territory('mine'))).data.error.code, 'full');
+    // A chest waits for its owner alone, whatever the guild holds.
+    await run('INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at) VALUES (?, ?, ?, 1, 24, 1, 0, 1, ?)', await idOf('Druh'), gt, 'lake', TUESDAY);
+    await run('UPDATE characters SET created_at = ? WHERE name = ?', TUESDAY - DAY, 'Druh');
+    assert.deepEqual([await dot('druh'), await dot('mira')], [true, false]);
+    // A place free again: the attack calls anew, but not one on a kind held
+    // already nor of a guild with too few active members.
+    await free(others[0]);
+    assert.equal(await dot('mira'), true);
+    await run("INSERT INTO conquest_territories (kind, copy, tenure, guild_id, since, ends_at) VALUES ('mine', 2, 2, ?, ?, ?)", gt, TUESDAY - HOUR, TUESDAY + 23 * HOUR);
+    await free(others[1]);
+    assert.equal(await dot('mira'), false);
+    assert.equal((await attack('mira', await territory('mine'))).data.error.code, 'kind_taken');
+    await run("DELETE FROM conquest_territories WHERE kind = 'mine' AND copy = 2");
+    assert.equal(await dot('mira'), true);
+    await run('UPDATE users SET seen_at = ? WHERE login = ?', TUESDAY - 8 * DAY, 'druh');
+    assert.equal(await dot('mira'), false);
   });
 
   test("a hold's 24 hours: the cron gives the territory back to the System with a fresh guardian, the members' chests with the bonus, each opened once", async () => {

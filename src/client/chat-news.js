@@ -68,6 +68,10 @@ let guildTodo = null;
 // now (guild-todo.js `help`), for the help's bubble over the game
 // (guild-help.js, guildHelpBubble).
 let guildHelp = 0;
+// When the newest request in the guild that the character may give to came
+// to it (guild-todo.js `asked`), 0 with none; the newest one it has seen on
+// the Prośby's card is kept with the channels' marks (`channelSeen.requests`).
+let guildAsked = 0;
 let todoAskedAt = 0;
 const TODO_EVERY_MS = 60000;
 // The newest message read in each private conversation, by the other
@@ -195,9 +199,13 @@ export function mentionChannel() {
 export const friendNews = () => open() && invites + gifts + unsent + friendDuels > 0;
 export const partyNews = () => open() && isUnlocked('party') && partyInvites > 0;
 export const guildNews = () => open() && guildInvites > 0;
+// A request of another member of the guild that the character may give to
+// and has not seen on the Prośby's card yet (the author, 22.12.2026).
+export const requestNews = () => open() && Boolean(guild) && guildAsked > (channelSeen.requests ?? 0);
 // Something to do in the guild: in its part `part` (trials, beast,
 // requests), or in any (the author: a trial not taken lights the dot).
-export const guildTodoNews = (part) => open() && Boolean(guild) && Boolean(guildTodo) && (part ? Boolean(guildTodo[part]) : Object.values(guildTodo).some(Boolean));
+export const guildTodoNews = (part) =>
+  open() && Boolean(guild) && Boolean(guildTodo) && ((part ? Boolean(guildTodo[part]) : Object.values(guildTodo).some(Boolean)) || ((!part || part === 'requests') && requestNews()));
 // How many builds and works the character may help now, while the Gildia
 // tab's dot says so (0 otherwise: no guild, no Społeczność yet).
 export const guildHelpWaiting = () => (guildTodoNews('guild') ? guildHelp : 0);
@@ -269,6 +277,7 @@ const lights = () =>
     guild?.name,
     JSON.stringify(guildTodo),
     guildHelp,
+    requestNews(),
     trade && `${trade.id}:${trade.state}:${trade.proposer}`,
     // A conversation's last message shows in the bar over the chat (#397).
     ...conversations.map((entry) => `${entry.id}:${conversationNews(entry.id, entry.latest)}:${entry.last}`),
@@ -298,6 +307,7 @@ onCharacterChange((character) => {
     guild = null;
     guildTodo = null;
     guildHelp = 0;
+    guildAsked = 0;
     guildInvites = 0;
     party = null;
     staff = null;
@@ -433,6 +443,19 @@ export function guildSeen(view) {
   });
 }
 
+// The Prośby Gildii as their card shows them (guild-requests.js), the newest
+// one the character may give to come at `asked`: seen, on its other devices
+// too. Whether one of them was not seen before.
+export function requestsSeen(asked) {
+  const fresh = asked > (channelSeen.requests ?? 0);
+  update(() => {
+    guildAsked = asked;
+    if (fresh) channelSeen = { ...channelSeen, requests: asked };
+  });
+  if (fresh) keep({ requests: asked });
+  return fresh;
+}
+
 // The Globalny shows messages up to `id`.
 export function chatSeen(id) {
   if (id <= seen) return;
@@ -554,6 +577,7 @@ export async function checkGuildTodo({ now = false } = {}) {
       update(() => {
         guildTodo = null;
         guildHelp = 0;
+        guildAsked = 0;
       });
     }
     return;
@@ -569,6 +593,7 @@ export async function checkGuildTodo({ now = false } = {}) {
   update(() => {
     guildTodo = answer.todo ?? null;
     guildHelp = answer.help ?? 0;
+    guildAsked = answer.asked ?? 0;
   });
   // The cards of Talia Systemu the Próby Gildii finished since the last
   // look left (903, src/server/guild-trials.js).

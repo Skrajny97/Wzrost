@@ -95,12 +95,13 @@ async function requireGuildPlayer(context) {
   return found;
 }
 
-// The guild a character is in: its id, name, tag, the character's role and
-// till when it is the guild's Nowicjusz (`probationUntil`, ms, or null;
-// noviceIn), or null. A membership whose guild is gone goes too.
+// The guild a character is in: its id, name, tag, the character's role,
+// when it joined (`joinedAt`, ms) and till when it is the guild's Nowicjusz
+// (`probationUntil`, ms, or null; noviceIn), or null. A membership whose
+// guild is gone goes too.
 export async function guildOf(db, characterId) {
   const row = await db
-    .prepare('SELECT m.guild_id, m.role, m.probation_until, g.name, g.tag FROM guild_members m LEFT JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ?')
+    .prepare('SELECT m.guild_id, m.role, m.joined_at, m.probation_until, g.name, g.tag FROM guild_members m LEFT JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ?')
     .bind(characterId)
     .first();
   if (!row) return null;
@@ -108,7 +109,7 @@ export async function guildOf(db, characterId) {
     await db.prepare('DELETE FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(characterId, row.guild_id).run();
     return null;
   }
-  return { id: row.guild_id, name: row.name, tag: row.tag, role: row.role, probationUntil: row.probation_until ?? null };
+  return { id: row.guild_id, name: row.name, tag: row.tag, role: row.role, joinedAt: row.joined_at, probationUntil: row.probation_until ?? null };
 }
 
 // The ranks of a guild's members (1062; data/guilds.json `ranks`): R4 the

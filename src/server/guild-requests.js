@@ -136,7 +136,12 @@ function cardTexts() {
 // knows to ask for, the week's Dobroczyńcy tygodnia (pieces given in the
 // guild since Monday, with the thanks they brought), whether it is below the
 // level to ask and give (`locked`, 830 A), and the words. Only requests of
-// members at that level hang on the card.
+// members at that level hang on the card. `asked` is the moment the newest
+// of the others' open requests came to this character: when it was made, or
+// when the character joined, if later; 0 with none it may give to (its own,
+// its account's other characters' and all of them below the level do not
+// count). The card keeps it as read (POST /api/chat/seen, "requests"), and a
+// later one lights the dots (guild-todo.js; the author, 22.12.2026).
 export async function requestsView(db, player, guild, now) {
   const { row } = player;
   const { most, waitHours, openHours } = rules();
@@ -182,6 +187,7 @@ export async function requestsView(db, player, guild, now) {
   // The account's chest counts too (#534): what is missing may come from it,
   // after the page asks.
   const chest = await chestStocks(db, row.user_id, row);
+  const toGive = locked ? [] : open.results.filter((request) => request.user_id !== row.user_id);
   return {
     guild: { name: guild.name, tag: guild.tag },
     requests: open.results.map((request) => {
@@ -223,6 +229,7 @@ export async function requestsView(db, player, guild, now) {
     nextAt: !waiting && nextAt > now ? nextAt : null,
     waiting: Boolean(waiting),
     locked,
+    asked: toGive.reduce((newest, request) => Math.max(newest, request.created_at, guild.joinedAt), 0),
     known: knownGoods(row),
     ranking: ranking.results.map((one) => ({ id: one.giver_id, name: one.name, classId: one.class_id, pieces: one.pieces, thanks: one.thanks, own: one.giver_id === row.id })),
     rules: { most, waitHours, openHours, kinds: rules().kinds },
