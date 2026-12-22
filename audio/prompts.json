@@ -1162,18 +1162,18 @@
         "influence": 0.7
       },
       "skill-ancient-herd": {
-        "text": "one long dark bellow of a gigantic ancient beast, like a huge deep war horn blown in a forest at night, low, hoarse, resonant and ominous, a single held note that swells, not a cow, no moo, no music",
-        "seconds": 2.0,
+        "text": "a large herd of wild horses galloping past very close, heavy hooves on hard ground, no music, no animal voices",
+        "seconds": 5.0,
         "influence": 0.7
       },
       "skill-ancient-herd-start": {
-        "text": "a stampede of a hundred heavy bison: a roaring mass of thundering hooves shaking the ground, growing louder and louder and rolling over the listener, deep, powerful, cinematic, no animal voices, no music",
-        "seconds": 2.2,
+        "text": "many heavy horses in full gallop on hard dirt, hooves only, coming closer, passing right by the microphone, real field recording, no music, no animal voices",
+        "seconds": 5.0,
         "influence": 0.7
       },
       "skill-ancient-herd-hit": {
-        "text": "a charging herd crashing into a wall of shields: one enormous impact, splintering wood, breaking metal and heavy debris, deep and powerful, cinematic, no voices, no music",
-        "seconds": 1.4,
+        "text": "a heavy wooden gate smashed open by a battering ram, one single big crash of breaking wood, close, no music, no voices",
+        "seconds": 1.5,
         "influence": 0.7
       },
       "skill-great-renewal": {
