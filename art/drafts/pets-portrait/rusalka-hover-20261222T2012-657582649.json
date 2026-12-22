@@ -1,0 +1,14 @@
+{
+  "id": "rusalka-hover",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the same small graceful water spirit as in the reference style: a tiny grown woman with adult proportions, very long flowing sea green hair, a wreath of small white and yellow flowers, a long modest pale blue green dress with long sleeves covering her whole body, its hem dissolving into water drops, floating upright and still, one hand resting on her chest, a clear calm face, clean outline, seen from the side in profile facing right, no ground, no background, the whole creature inside the image, forest fantasy",
+  "style": "art/references/pets/portrait/rusalka-rough.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023693904688517255
+  },
+  "images": 1
+}
