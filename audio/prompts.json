@@ -1067,18 +1067,18 @@
         "influence": 0.7
       },
       "skill-thunder-orb": {
-        "text": "a small ball of electricity: a few separate quiet electric crackles, a short pause, then one single loud sharp discharge snap, real tesla coil recording, close, dry, no hum, no reverb, no music",
-        "seconds": 1.2,
+        "text": "lightning striking right next to the listener: one enormous sharp tearing crack and at once a heavy deep thunder boom that rolls away, deafening, close, cinematic, clean, no rain, no wind, no music",
+        "seconds": 2.0,
         "influence": 0.7
       },
       "skill-thunder-orb-start": {
-        "text": "an electric charge building up: a short buzzing that climbs in pitch for half a second, clean, close, no reverb, no music",
-        "seconds": 0.8,
+        "text": "air sucked inward with a deep electric hum that rises fast and gets louder and louder until it is about to burst, powerful, cinematic, clean, no music",
+        "seconds": 1.2,
         "influence": 0.7
       },
       "skill-thunder-orb-hit": {
-        "text": "one violent short electric spark crack, a single very sharp snap, close, dry, no rumble, no reverb, no music",
-        "seconds": 0.6,
+        "text": "big bright electric arcs snapping and showering sparks after a strike, loud heavy crackling that dies away, close, clean, no hum, no music",
+        "seconds": 1.2,
         "influence": 0.7
       },
       "skill-harpoon": {
@@ -1147,33 +1147,33 @@
         "influence": 0.7
       },
       "skill-bear-summon": {
-        "text": "one single loud roar of a real brown bear, one clear throaty bellow, wildlife recording, close, natural, no branches, no reverb, no music",
-        "seconds": 1.4,
+        "text": "a huge adult grizzly bear standing up and roaring right in front of the microphone: one long deep hoarse guttural roar from its chest, low pitched, wet and rattling in the throat, ending in a heavy breath, real animal recording, close, dry, not a lion, not a dinosaur, no reverb, no music",
+        "seconds": 2.0,
         "influence": 0.7
       },
       "skill-bear-summon-start": {
-        "text": "two heavy footsteps breaking dry branches in a forest, real foley recording, close, dry, no reverb, no voice, no music",
-        "seconds": 0.9,
+        "text": "the very low guttural growl of a huge bear, a wet rattling rumble deep in its chest, slow and threatening, real animal recording, very close, dry, no reverb, no music",
+        "seconds": 1.8,
         "influence": 0.7
       },
       "skill-bear-summon-hit": {
-        "text": "one heavy swipe of a bear's paw, claws ripping through thick leather in a single tearing hit, real foley recording, close, dry, no reverb, no music",
-        "seconds": 0.7,
+        "text": "a giant bear's paw slamming down: one massive heavy blow with a deep thud, cracking earth and tearing leather, a single powerful impact, close, no reverb, no music",
+        "seconds": 1.0,
         "influence": 0.7
       },
       "skill-ancient-herd": {
-        "text": "a few heavy hoofbeats of a bull on hard ground and then one loud bellow of the bull, real farm recording, close, natural, dry, no reverb, no music",
-        "seconds": 1.6,
+        "text": "a large herd of wild horses galloping past very close, heavy hooves on hard ground, no music, no animal voices",
+        "seconds": 5.0,
         "influence": 0.7
       },
       "skill-ancient-herd-start": {
-        "text": "heavy hooves of several big animals galloping closer fast on hard ground, only hoofbeats, real recording, close, dry, no voice, no reverb, no music",
-        "seconds": 1.2,
+        "text": "many heavy horses in full gallop on hard dirt, hooves only, coming closer, passing right by the microphone, real field recording, no music, no animal voices",
+        "seconds": 5.0,
         "influence": 0.7
       },
       "skill-ancient-herd-hit": {
-        "text": "one loud deep bellow of a single real bison bull, one call, wildlife recording, close, natural, no reverb, no music",
-        "seconds": 1.2,
+        "text": "a heavy wooden gate smashed open by a battering ram, one single big crash of breaking wood, close, no music, no voices",
+        "seconds": 1.5,
         "influence": 0.7
       },
       "skill-great-renewal": {

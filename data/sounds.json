@@ -1561,6 +1561,8 @@
     "skill-elemental-harmony": { "files": ["audio/sfx/skill-elemental-harmony-1.mp3"], "gain": 0.7 },
     "skill-ent-summon": { "files": ["audio/sfx/skill-ent-summon-1.mp3"], "gain": 0.7 },
     "skill-final-verdict": { "files": ["audio/sfx/skill-final-verdict-1.mp3"], "gain": 0.7 },
+    "skill-bear-summon": { "files": ["audio/sfx/skill-bear-summon-1.mp3"], "gain": 0.7 },
+    "skill-thunder-orb": { "files": ["audio/sfx/skill-thunder-orb-1.mp3"], "gain": 0.7 },
     "skill-smashing-blow": { "files": ["audio/sfx/skill-smashing-blow-1.mp3"], "gain": 0.7 },
     "skill-slaughter": { "files": ["audio/sfx/skill-slaughter-1.mp3"], "gain": 0.7 },
     "skill-steel-hurricane": { "files": ["audio/sfx/skill-steel-hurricane-1.mp3"], "gain": 0.7 },

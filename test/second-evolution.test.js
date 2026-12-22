@@ -252,12 +252,12 @@ describe('the second evolution in the engine', () => {
       const own = (id) => SPRITES.skills.ids.includes(id);
       assert.deepEqual(content.evolutions.flatMap((evolution) => evolution.skills).filter((id) => !own(id)), []);
       for (const id of ['bear-summon', 'ent-summon', 'ancient-herd']) assert.equal(artChain(id).find(own), id);
-      // So has every skill its own sound (22.12.2026) but the three whose
-      // takes the author turned down, and what a trait raises sounds
+      // So has every skill its own sound (22.12.2026) but the Pradawne
+      // stado, whose takes the author turned down, and what a trait raises sounds
       // like the Wskrzeszenie.
       const { effects } = JSON.parse(readFileSync(new URL('../data/sounds.json', import.meta.url), 'utf8'));
       const heard = (id) => effects[`skill-${id}`]?.files.every((sound) => existsSync(new URL(`../src/client/${sound}`, import.meta.url)));
-      const waiting = ['thunder-orb', 'bear-summon', 'ancient-herd'];
+      const waiting = ['ancient-herd'];
       assert.deepEqual(Object.keys(content.skillsById).filter((id) => !heard(id)).sort(), waiting.sort());
       assert.deepEqual(artChain('risen'), ['risen', 'raise-dead']);
       assert.deepEqual(artChain('power-strike'), ['power-strike']);
