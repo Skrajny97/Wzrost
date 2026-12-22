@@ -46,6 +46,15 @@ describe('the words of other shops and phones', () => {
     }
   });
 
+  test('the help pages name no other store or phone, and no address or phone number of the seller', () => {
+    for (const page of ['pomoc', 'support']) {
+      const html = readFileSync(new URL(`../src/client/${page}.html`, import.meta.url), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+      assert.ok(!ELSEWHERE.test(html), page);
+      assert.match(html, /mailto:kontakt@insightrpg\.com/);
+      assert.ok(!/\d{2}-\d{3}|\+48|tel:|(?:\d[ -]?){9}/.test(html.replace(/<head>[\s\S]*?<\/head>/, '')), page);
+    }
+  });
+
   // A file here has such words for players elsewhere; a new one has to say
   // why the app never shows them.
   const ELSEWHERE_ONLY = {

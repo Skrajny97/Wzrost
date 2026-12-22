@@ -3703,6 +3703,7 @@ Zasady Apple nie pozwalają aplikacji wspominać o innych sklepach, telefonach i
 6. **Losowanie na Discordzie zostaje** (życzenie autora do D2, żeby nie wyłączać funkcji). Apple chce wtedy zasad losowania w aplikacji, więc w Ustawieniach pod przyciskiem Discorda jest „Jak to działa?” z zasadami i zdaniem, że Apple nie jest sponsorem.
 7. **Jednoręki bandyta** pokazuje w aplikacji szanse od razu nad przyciskami, a nie dopiero pod „Jak to działa?”.
 8. **Pilnują tego** `test/ios-platform.test.js` (odpowiedzi serwera i pliki strony) i `tools/ios-words.cjs`, który przechodzi w przeglądarce ok. 80 ekranów po polsku i po angielsku i czyta każde słowo (zadanie „Słowa na ekranach” w `ios.yml`).
+9. **Strony pomocy** `insightrpg.com/pomoc` i `/support`, których wymaga App Store: kontakt (tylko mail z Regulaminu), zgłaszanie błędów i graczy, zwroty i usunięcie konta. Nie wymieniają żadnego sklepu. Link „Pomoc” jest w Ustawieniach samej aplikacji, a w przeglądarce prowadzi do nich tylko adres.
 
 ## Skrzynia Konta pod ręką (0.8.49, 22.12.2026)
 

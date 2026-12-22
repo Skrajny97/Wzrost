@@ -7,6 +7,7 @@
 import { request } from './api.js';
 import { clear, h } from './dom.js';
 import { language, t } from './i18n.js';
+import { inIosApp } from './native-app.js';
 import { state } from './state.js';
 import { withButton } from './ui.js';
 
@@ -15,12 +16,14 @@ export const mustConfirmAge = (user) => Boolean(user?.ageRequired);
 const PAGES = {
   terms: { pl: '/regulamin', en: '/terms' },
   privacy: { pl: '/prywatnosc', en: '/privacy' },
+  help: { pl: '/pomoc', en: '/support' },
 };
 const pageLink = (page, text) => h('a', { href: PAGES[page][language() === 'en' ? 'en' : 'pl'], target: '_blank', rel: 'noopener', text });
 
-// "Regulamin · Polityka prywatności", in the language shown.
+// "Regulamin · Polityka prywatności", in the language shown; in the iPhone
+// app also "Pomoc", the way to write to the game Apple wants in it.
 export function legalLinks() {
-  return h('span', { class: 'legal-links' }, pageLink('terms', t('Regulamin')), ' · ', pageLink('privacy', t('Polityka prywatności')));
+  return h('span', { class: 'legal-links' }, pageLink('terms', t('Regulamin')), ' · ', pageLink('privacy', t('Polityka prywatności')), inIosApp() && [' · ', pageLink('help', t('Pomoc'))]);
 }
 
 // The screen of a new Google account in place of the game. `onConfirmed`
