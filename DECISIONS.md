@@ -3691,6 +3691,19 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 6. **Sprawdzone w symulatorze:** moduły strony, zapis ustawień, dźwięki, muzyka, filmy i obrazki na płótnie działają pod własnym adresem aplikacji, więc wyjście awaryjne z planu (otwieranie strony insightrpg.com) nie jest potrzebne. Nowy gracz przechodzi rejestrację, wprowadzenie i pierwszą wyprawę, a po powrocie z poczty gra sama widzi potwierdzony adres. Film i przejście gry powstają na iOS 18, a aplikację buduje i sprawdza też najnowszy system (iOS 26), na którym darmowej maszynie GitHuba brakuje pamięci na całą grę.
 7. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
 
+## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
+
+Zasady Apple nie pozwalają aplikacji wspominać o innych sklepach, telefonach i sposobach płacenia ani dawać niczego za kod. Aplikacja podpisuje każde zapytanie nagłówkiem `X-Insight-App`, a serwer (`src/server/platform.js`) odpowiada wtedy bez tych rzeczy. Nagłówek można podrobić, więc nigdy nic nie daje, tylko chowa. W przeglądarce i na Androidzie nic się nie zmienia.
+
+1. **Zakupy:** w aplikacji serwer odpowiada, że zakupu nie ma, a Sklep Systemu nie pokazuje przycisku „Kup Punkty Systemu”. Wróci z zakupem przez Apple (etap 3). Punkty kupione w przeglądarce są na koncie także na iPhonie.
+2. **Kody podarunkowe:** pola nie ma, a serwer odmawia. Obejście dla gracza: ten sam kod wpisze w przeglądarce, na tym samym koncie.
+3. **Ocena w Sklepie Play:** okna i wiersza nie ma.
+4. **„Co nowego?” i FAQ:** znika punkt albo zdanie ze słowami o Google Play, Stripe, BLIK-u, Androidzie, Chrome albo kodach. Reszta wpisu zostaje. Dotyczy też wpisów, które autor doda później.
+5. **Zmienione imię:** gracz z iPhone’em czyta, że imię łamało „zasady gry”, a nie „zasady Google Play”.
+6. **Losowanie na Discordzie zostaje** (życzenie autora do D2, żeby nie wyłączać funkcji). Apple chce wtedy zasad losowania w aplikacji, więc w Ustawieniach pod przyciskiem Discorda jest „Jak to działa?” z zasadami i zdaniem, że Apple nie jest sponsorem.
+7. **Jednoręki bandyta** pokazuje w aplikacji szanse od razu nad przyciskami, a nie dopiero pod „Jak to działa?”.
+8. **Pilnują tego** `test/ios-platform.test.js` (odpowiedzi serwera i pliki strony) i `tools/ios-words.cjs`, który przechodzi w przeglądarce ok. 80 ekranów po polsku i po angielsku i czyta każde słowo (zadanie „Słowa na ekranach” w `ios.yml`).
+
 ## Skrzynia Konta pod ręką (0.8.49, 22.12.2026)
 
 Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiały do craftu znajdujące się w skrzyni konta były dostępne do użytku dla wszystkich postaci bez wyciągania ich. Uciążliwe jest ciągłe przerzucanie tych materiałów pomiędzy postaciami”. Autor: „nie zamykaj opcji za Punktami Systemu, zrób żeby to było domyślnie dostępne za darmo”.

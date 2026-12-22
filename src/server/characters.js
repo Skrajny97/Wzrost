@@ -176,6 +176,7 @@ import { favoriteIds } from './favorites.js';
 import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { noticeForIos } from './platform.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { bagMarket, marketRemoval, teamOf, teamView } from './market.js';
 import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName, withPoints } from './names.js';
@@ -2331,7 +2332,7 @@ export function characterView(player, now) {
     // The one change of the name the Ustawienia offer, and the System's
     // word after it gave the character a new name itself.
     canRename: !row.name_changed,
-    nameNotice: row.name_notice ?? null,
+    nameNotice: noticeForIos(row.name_notice ?? null),
     // An order of the Osada that can be delivered now lights its tab.
     settlementWaiting: osada || Boolean(grounds),
     // With the Bractwa module (#366), what waits on the Teren Bractw and

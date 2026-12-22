@@ -194,6 +194,27 @@ jobs:
             !${{ runner.temp }}/film/*.mp4
           retention-days: 14
 
+  # No word of other phones, shops and ways of paying on any screen of the
+  # app (tools/ios-words.cjs): the page in a browser, asked for as the app.
+  words:
+    name: Słowa na ekranach
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium || npx playwright install chromium
+          npx wrangler d1 migrations apply DB --local
+          npx wrangler dev --port 8787 > words.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:8787/api/health > /dev/null && break; sleep 2; done
+          node tools/ios-words.cjs http://localhost:8787 || { tail -n 40 words.log; exit 1; }
+
   # The film as a phone plays it, and a sheet of its frames to look through.
   film:
     name: Film na telefon

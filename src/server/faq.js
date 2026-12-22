@@ -17,6 +17,7 @@ import { OVERLAYS } from './content.js';
 import { englishOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
+import { forIos, iosApp } from './platform.js';
 import { requireSession } from './sessions.js';
 import { translateLines, translateText } from './translate.js';
 
@@ -101,10 +102,18 @@ export async function listFaq(context) {
   const lang = language() === 'en' ? 'en' : 'pl';
   const rows = (await readRows(context.env.DB, context.now)).filter((row) => row.hidden === 0);
   if (lang === 'en') await fillEnglish(context.env, rows, context.now);
-  const entries = rows.map((row) => {
-    const screen = screens[lang][row.screen];
-    return { id: row.id, topic: topicOf(row), ...wordsOf(row, lang), ...(screen && { screen: { label: screen.label, hash: screen.hash ?? null } }) };
-  });
+  // In the iPhone app an answer comes without its sentences on other shops
+  // and phones, and a question of nothing else not at all (platform.js).
+  const said = (row) => {
+    const words = wordsOf(row, lang);
+    return iosApp() ? { question: forIos(words.question), answer: forIos(words.answer) } : words;
+  };
+  const entries = rows
+    .map((row) => {
+      const screen = screens[lang][row.screen];
+      return { id: row.id, topic: topicOf(row), ...said(row), ...(screen && { screen: { label: screen.label, hash: screen.hash ?? null } }) };
+    })
+    .filter((entry) => entry.question && entry.answer);
   return json({ topics: dataIn[lang].topics.filter((topic) => entries.some((entry) => entry.topic === topic.id)), entries });
 }
 

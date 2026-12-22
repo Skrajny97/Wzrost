@@ -34,6 +34,7 @@ import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatShort } from './format.js';
 import { language, t } from './i18n.js';
 import { motionOn } from './motion.js';
+import { inIosApp } from './native-app.js';
 import { openProfile } from './profile.js';
 import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
@@ -784,11 +785,14 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
         { class: 'bandit-rule-pictures', role: 'img', 'aria-label': count > 1 ? `${count} × ${symbol.name}` : symbol.name },
         Array.from({ length: count }, () => monsterSprite(symbol.monster)),
       );
+    const odds = say(texts.banditOdds, { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) });
     const rules = h(
       'div',
       { class: 'bandit-rules', 'data-guide': 'casino-bandit-rules' },
       h('p', { class: 'bandit-rule' }, pictures(cheapest, 3), h('span', { text: say(texts.banditRuleThree, { pays: cheapest.pays }) })),
       wild && h('p', { class: 'bandit-rule' }, pictures(wild, 1), h('span', { text: texts.banditRuleWild })),
+      // Apple wants the chances in sight, not under „Jak to działa?”.
+      inIosApp() && h('p', { class: 'bandit-rule', text: odds }),
     );
     return h(
       'section',
@@ -808,7 +812,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
             texts.banditLinesAbout,
             texts.banditPaysAbout,
             wild && say(texts.banditWildAbout, { name: wild.name }),
-            say(texts.banditOdds, { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) }),
+            !inIosApp() && odds,
             texts.banditStakeAbout,
             texts.banditAutoAbout,
           ].filter(Boolean)),

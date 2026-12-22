@@ -34,6 +34,9 @@ export async function seed({ base, sql, login, password }) {
     if (!response.ok) throw new Error(`${path}: ${response.status}`);
     return response.json();
   };
+  // Its people of an earlier time on this database keep out of the way.
+  const names = [HERO, ...OTHERS].map((one) => quoted(one.name)).join(', ');
+  await sql(`UPDATE characters SET name = name || id, name_key = name_key || id WHERE name IN (${names})`);
   await api('POST', '/api/auth/register', { login, email: `${login}@insight.test`, password, adult: true });
   await sql(`UPDATE users SET email_confirmed_at = 1 WHERE login = ${quoted(login)}`);
   await api('POST', '/api/character', { name: HERO.name, classId: HERO.classId, appearance: HERO.look });

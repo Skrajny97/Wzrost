@@ -72,6 +72,7 @@ import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
 import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
+import { runOnPlatform } from './platform.js';
 import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
 import {
@@ -806,16 +807,19 @@ export default {
   async fetch(request, env) {
     readFeatures(env);
     const url = new URL(request.url);
-    // Everything the request does, in its language (i18n.js).
-    return runInLanguage(requestLanguage(request), () => {
-      if (!url.pathname.startsWith('/api/')) {
-        return new Response(t('Nie znaleziono strony.'), {
-          status: 404,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
-        });
-      }
-      return answer(request, env, url);
-    });
+    // Everything the request does, in its language (i18n.js) and for the
+    // iPhone app where it comes from it (platform.js).
+    return runOnPlatform(request, () =>
+      runInLanguage(requestLanguage(request), () => {
+        if (!url.pathname.startsWith('/api/')) {
+          return new Response(t('Nie znaleziono strony.'), {
+            status: 404,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
+          });
+        }
+        return answer(request, env, url);
+      }),
+    );
   },
 
   // The cron trigger (wrangler.jsonc), every minute: the phone notifications
