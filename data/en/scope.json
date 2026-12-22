@@ -1110,6 +1110,7 @@
     "src/client/online.js",
     "src/client/saving-offer.js",
     "src/client/smoothness.js",
+    "src/client/smoothness-words.js",
     "src/client/rename.js",
     "src/client/screens/chat.js",
     "src/server/guild-chest.js",

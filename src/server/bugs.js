@@ -1,7 +1,8 @@
 // "Zgłoś błąd" in the settings (the author: "Trzeba dodac przycisk Zgłoś
 // błąd i zeby przychodzil mi w Panel Autora"): a player writes what went
 // wrong, and the game adds where they were (the screen), its version, the
-// phone, the state of its notifications there (`details`, pushDiagnosis in
+// phone, how smoothly it runs there and the state of its notifications
+// (`details`: src/client/smoothness-words.js, pushDiagnosis in
 // src/client/push.js) and the character as it is now. The report waits in the author's
 // panel (author.js) until marked done. A few a day per account, so that
 // no one floods the panel.
@@ -72,7 +73,7 @@ export async function reportBug(context) {
     .first();
   const screen = typeof body.screen === 'string' ? body.screen.slice(0, 120) : null;
   const device = (context.request.headers.get('user-agent') ?? '').slice(0, 300) || null;
-  const details = typeof body.details === 'string' ? body.details.slice(0, 500) || null : null;
+  const details = typeof body.details === 'string' ? body.details.slice(0, 800) || null : null;
   // The day's count is checked again in the statement that writes, so
   // reports sent at once cannot all pass the count read above.
   const report = db
