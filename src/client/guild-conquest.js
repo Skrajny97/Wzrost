@@ -11,7 +11,9 @@
 // "Podcięcie" with the classes of the day and the podcięcia waiting, as at
 // the Bestia (guild-strike.js; 1425 A); another guild's three defenders'
 // echoes with "Wyzwij" and those broken, a duel played back as the Arena's
-// (1426 A); and the loot at the character's level, an hour, a day and the
+// (1426 A), or, where CONQUEST_BARS is on (the content's defenderBars), the
+// three defenders each with its HP bar, struck as the guardian: a tap picks
+// the target, and "Cios" or "Podcięcie" strikes it (foesPart); and the loot at the character's level, an hour, a day and the
 // bonus after 12 hours in a row (1424 A). Under the map, the guild's part:
 // its territories with their hours and what the members have gathered so
 // far, its free places, and the chests of holds ended, "Odbierz" for each.
@@ -130,6 +132,9 @@ export function mountConquest(container) {
   // The effect of the last strike or duel (GUILD_FX, guild-fx.js), waiting
   // for its territory to show again after the fight's playback.
   let pending = null;
+  // The defender picked as the target on each territory (CONQUEST_BARS), by
+  // its id, while the page stays.
+  const targets = new Map();
   // The map's picture, made once, so a new answer does not blink it.
   const art = conquestArt(rules.art);
   const ground = art && h('img', { class: 'conquest-map-ground', src: art, alt: '', decoding: 'async', draggable: 'false' });
@@ -219,6 +224,25 @@ export function mountConquest(container) {
     const effect = before && { ...strikeEffect(before, done), kindId: territory.kind, copy: copyIndex(territory) };
     if (done.fight) {
       playFight(texts.fightTitle, line, done.fight, territory.kind);
+      if (effect) afterFight(effect);
+    } else {
+      toast(line);
+      if (effect) showEffect(effect);
+    }
+  }
+
+  // A Cios or a Podcięcie (`kind`) on a defender of another guild's
+  // territory (CONQUEST_BARS), or the territory taken once all three are
+  // down (`foe` null).
+  async function strikeFoe(territory, foe, kind) {
+    const answer = await act(() => call('POST', '/api/guild/conquest/challenge', { territory: territory.id, defender: foe?.id, kind }));
+    checkGuildTodo({ now: true });
+    show(answer.conquest);
+    const { attack: done } = answer;
+    const line = [done.text, done.boostsText, done.kind === 'undercut' && view.strike?.texts.undercut.undercutDone].filter(Boolean).join(' ');
+    const effect = guildFxOn() && { ...strikeEffect(foe ?? { hp: 0, maxHp: 0 }, done), kindId: territory.kind, copy: copyIndex(territory), foe: foe ? territory.defenders.findIndex((one) => one.id === foe.id) : -1 };
+    if (done.fight) {
+      playFight(filled(texts.defenderTitle, { name: foe.name }), line, done.fight, territory.kind);
       if (effect) afterFight(effect);
     } else {
       toast(line);
@@ -316,6 +340,7 @@ export function mountConquest(container) {
           { class: 'conquest-pips' },
           copies.map((territory) => h('span', { class: `conquest-pip conquest-pip--${stateOf(territory)}` })),
         ),
+        foePips(copies),
       ),
     );
     button.style.left = `${(left / BOARD_WIDTH) * 100}%`;
@@ -325,6 +350,26 @@ export function mountConquest(container) {
     return button;
   }
 
+  // The three defenders' bars of the copy the guild strikes, or of its own
+  // one struck by another (CONQUEST_BARS), as small bars on its plate; of
+  // several copies the one where the guild got the furthest.
+  function foePips(copies) {
+    if (!rules.defenderBars) return null;
+    const left = (territory) => territory.defenders.reduce((sum, foe) => sum + (foe.gone ? 0 : foe.hp / foe.maxHp), 0);
+    const struck = copies.filter((territory) => territory.assault && (territory.assault.started || (territory.holder.own && territory.assault.leader))).sort((a, b) => left(a) - left(b));
+    return struck.length > 0 ? foeBars(struck[0].defenders.map((foe) => (foe.gone ? 0 : foe.hp / foe.maxHp))) : null;
+  }
+  const foeBars = (shares) =>
+    h(
+      'span',
+      { class: 'conquest-foe-pips' },
+      shares.map((share) => {
+        const fillBar = h('span', { class: 'conquest-foe-pip-fill' });
+        fillBar.style.width = `${share * 100}%`;
+        return h('span', { class: 'conquest-foe-pip' }, fillBar);
+      }),
+    );
+
   const board = () => h('div', { class: `conquest-map conquest-map--${dayPart()}`, role: 'group', 'aria-label': texts.board }, ground, kinds.map(place));
 
   const legend = () =>
@@ -332,6 +377,7 @@ export function mountConquest(container) {
       'p',
       { class: 'conquest-legend' },
       ['free', 'ours', 'theirs'].map((which) => h('span', { class: 'conquest-legend-item' }, h('span', { class: `conquest-pip conquest-pip--${which}` }), texts.legend[which])),
+      rules.defenderBars && view.territories.some((territory) => territory.assault?.started || (territory.holder?.own && territory.assault?.leader)) && h('span', { class: 'conquest-legend-item' }, foeBars([1, 0.6, 0.2]), texts.legendBars),
     );
 
   // The guild's territories and the character's attacks, over the board,
@@ -438,12 +484,120 @@ export function mountConquest(container) {
   }
 
   // Why the character's guild cannot challenge a held copy now, or null.
-  function challengeBlock(territory, now) {
+  // Without `attacks`, the attacks left today do not count (the choice of
+  // the attack shows them itself).
+  function challengeBlock(territory, now, { attacks = true } = {}) {
     if (territory.shieldUntil > now) return texts.shielded;
     const blocked = takeBlock(territory.kind);
     if (blocked) return blocked;
-    if (view.attacks.left === 0) return [filled(texts.attacksLeft, { left: 0, perDay: view.attacks.perDay }), texts.newAttacks].join('. ');
+    if (attacks && view.attacks.left === 0) return [filled(texts.attacksLeft, { left: 0, perDay: view.attacks.perDay }), texts.newAttacks].join('. ');
     return null;
+  }
+
+  // How far the furthest of the guilds that strike the guild's own
+  // territory has got, and how many more strike it (CONQUEST_BARS).
+  const assaultLine = ({ leader, others }) => [
+    guildTag(leader.tag),
+    ' ',
+    h('span', { text: [`${leader.name} ${filled(texts.ownAssault, { percent: Math.max(1, Math.floor(leader.share * 100)) })}`, others > 0 && filled(texts.ownAssaultMore, { count: others })].filter(Boolean).join(' ') }),
+  ];
+
+  // A defender of a held copy (CONQUEST_BARS): its portrait, name and level
+  // and its HP bar, as the guardian's; `pick` where it may be the target.
+  function foeRow(foe, { pick = null } = {}) {
+    if (foe.gone) {
+      return h('li', { class: 'conquest-foe conquest-foe--down' }, h('span', { class: 'conquest-foe-face' }, icon('person', { size: 24 })), h('span', { class: 'conquest-foe-who' }, h('span', { class: 'conquest-foe-name muted', text: texts.echoGone })));
+    }
+    const bar = h('span', { class: 'meter-fill' });
+    bar.style.width = `${foe.maxHp > 0 ? Math.max(0, Math.min(1, foe.hp / foe.maxHp)) * 100 : 0}%`;
+    const parts = [
+      h('span', { class: 'conquest-foe-face' }, portraitFace(foe.classId, foe.appearance, { skin: foe.skin, evolution: foe.evolution }) ?? icon('person', { size: 24 })),
+      h(
+        'span',
+        { class: 'conquest-foe-who' },
+        h('span', { class: 'conquest-foe-line' }, h('span', { class: 'conquest-foe-name', text: foe.name }), foe.broken && h('span', { class: 'conquest-foe-beaten' }, icon('check', { size: 14 }), texts.beatenForms[foe.appearance] ?? texts.beatenForms.male)),
+        h(
+          'span',
+          { class: 'meter meter--hp conquest-bar' },
+          h('span', { class: 'meter-label' }, h('span', { text: filled(texts.level, { level: foe.level }) }), h('span', { class: 'meter-value', text: filled(texts.barLine, { hp: formatNumber(foe.hp), max: formatNumber(foe.maxHp) }) })),
+          h('span', { class: 'meter-track', role: 'progressbar', 'aria-label': filled(texts.defenderBar, { name: foe.name }), 'aria-valuemin': 0, 'aria-valuemax': foe.maxHp, 'aria-valuenow': foe.hp }, bar),
+        ),
+      ),
+    ];
+    const kind = `conquest-foe${foe.broken ? ' conquest-foe--down' : ''}`;
+    if (!pick || foe.broken) return h('li', { class: kind }, parts);
+    return h('li', { class: `${kind} conquest-foe--open` }, h('button', { type: 'button', class: 'conquest-foe-pick', 'data-foe': foe.id, onClick: () => pick(foe) }, parts));
+  }
+
+  // The six who knocked off the most, the character's own always among them.
+  const shownHits = (hits) => {
+    const own = hits.findIndex((hit) => hit.own);
+    return own < 6 ? hits.slice(0, 6) : [...hits.slice(0, 5), hits[own]];
+  };
+
+  // The defenders of a held copy with their HP bars (CONQUEST_BARS): the
+  // guild's own as the furthest of the guilds striking them left them;
+  // another guild's to strike as the guardian is: the target picked by a
+  // tap (the first one standing at first), the race and who of the guild
+  // knocked off how much.
+  function foesPart(territory, now) {
+    const { defenders, assault } = territory;
+    const own = territory.holder.own;
+    const beaten = defenders.filter((foe) => foe.broken).length;
+    const heading = h('div', { class: 'conquest-foes-head' }, h('h4', { class: 'conquest-subtitle', text: own ? texts.ownDefenders : texts.defenders }), (!own || beaten > 0) && h('span', { class: 'conquest-foes-count', text: filled(texts.brokenCount, { broken: beaten, total: defenders.length }) }));
+    if (own) {
+      return h(
+        'div',
+        { class: 'conquest-defenders' },
+        heading,
+        h('ul', { class: 'conquest-foes' }, defenders.map((foe) => foeRow(foe))),
+        assault.leader ? h('p', { class: 'conquest-race conquest-race--on conquest-assault' }, icon('swords', { size: 14 }), h('span', {}, assaultLine(assault))) : h('p', { class: 'conquest-race', text: texts.ownQuiet }),
+      );
+    }
+    const standing = defenders.filter((foe) => !foe.broken);
+    const blocked = challengeBlock(territory, now, { attacks: false });
+    const strike = view.strike && { ...view.strike, undercuts: territory.undercuts ?? view.strike.undercuts };
+    const open = !blocked && strike && standing.length > 0;
+    const list = h('ul', { class: 'conquest-foes' });
+    const target = h('div', { class: 'conquest-target' });
+    const pick = (foe) => {
+      targets.set(territory.id, foe.id);
+      for (const button of list.querySelectorAll('.conquest-foe-pick')) button.setAttribute('aria-pressed', String(Number(button.dataset.foe) === foe.id));
+      fill(
+        target,
+        h('p', { class: 'conquest-target-name' }, icon('swords', { size: 16 }), filled(texts.pick, { name: foe.name })),
+        attackChoice(strike, { disabled: view.attacks.left === 0, onAttack: (kind) => strikeFoe(territory, foe, kind) }),
+      );
+    };
+    list.append(...defenders.map((foe) => foeRow(foe, { pick: open ? pick : null })));
+    if (open) pick(standing.find((foe) => foe.id === targets.get(territory.id)) ?? standing[0]);
+    const [one, few, many] = texts.raceForms;
+    return h(
+      'div',
+      { class: 'conquest-defenders' },
+      heading,
+      list,
+      assault.hits.length > 0 &&
+        h(
+          'p',
+          { class: 'conquest-hits' },
+          h('span', { class: 'conquest-hits-label', text: texts.hits }),
+          shownHits(assault.hits).map((hit) => h('span', { class: `conquest-hit${hit.own ? ' conquest-hit--own' : ''}`, text: filled(texts.hit, { name: hit.own ? texts.you : hit.name, percent: Math.max(1, Math.round(hit.share * 100)) }) })),
+        ),
+      assault.others > 0 &&
+        h('p', { class: 'conquest-race conquest-race--on' }, icon('swords', { size: 14 }), filled(texts.assaultOthers, { count: assault.others, guilds: plural(assault.others, one, few, many), percent: Math.floor(assault.leader * 100) })),
+      h('p', { class: 'conquest-note muted', text: texts.defendersLead }),
+      blocked
+        ? h('p', { class: 'conquest-note conquest-note--blocked', text: blocked })
+        : assault.cleared
+          ? h('button', { type: 'button', class: 'button button--system conquest-act', text: texts.occupy, onClick: (event) => withButton(event.currentTarget, () => strikeFoe(territory, null, 'strike')) })
+          : open && [
+              h('p', { class: 'conquest-attacks', text: [filled(texts.attacksLeft, { left: view.attacks.left, perDay: view.attacks.perDay }), view.attacks.left === 0 && texts.newAttacks].filter(Boolean).join('. ') }),
+              classDayPart(strike),
+              assault.started && undercutsPart(strike),
+              target,
+            ],
+    );
   }
 
   // The defenders' echoes of a held copy: another guild's with "Wyzwij" and
@@ -498,7 +652,7 @@ export function mountConquest(container) {
       { class: `conquest-copy conquest-copy--${which}` },
       h('div', { class: 'conquest-copy-head' }, h('span', { class: `conquest-pip conquest-pip--${which}`, 'aria-hidden': 'true' }), h('h3', { class: 'conquest-copy-title', text: territory.name }), holder),
       shielded && h('p', { class: 'conquest-shield' }, icon('shield', { size: 14 }), filled(texts.shield, { time: span(territory.shieldUntil - now) })),
-      which === 'free' ? guardianPart(territory) : [clockLines(territory, now), which === 'ours' && holdBar(territory, now), defendersPart(territory, now)],
+      which === 'free' ? guardianPart(territory) : [clockLines(territory, now), which === 'ours' && holdBar(territory, now), rules.defenderBars ? foesPart(territory, now) : defendersPart(territory, now)],
     );
   }
 
@@ -636,6 +790,7 @@ export function mountConquest(container) {
                 h('h3', { class: 'conquest-copy-title', text: territory.name }),
                 clockLines(territory, now),
                 holdBar(territory, now),
+                territory.assault?.leader && h('p', { class: 'conquest-race conquest-race--on conquest-assault' }, icon('swords', { size: 14 }), h('span', {}, assaultLine(territory.assault))),
                 got.length > 0 &&
                   h(
                     'div',

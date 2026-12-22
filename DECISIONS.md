@@ -3638,6 +3638,36 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
 
+## Podbój: paski HP obrońców (za przełącznikiem CONQUEST_BARS, 22.12.2026)
+
+Autor (22.12.2026): „Podboje w Gildii działające w ten sposób, że pokonywanie tych 3 postaci graczy odbywa się tak samo jak pokonywanie potwora danego terytorium, czyli zbijanie paska hp, żeby gildie z niskolvlowymi graczami też miały jakiekolwiek szanse. Wtedy paski HP graczy powinny wyświetlać się w terytorium - podobnie jak stworów przed ich pokonaniem.”
+
+Pierwsza wersja wzmacniała atakujących o niższym poziomie i wydłużała paski z wielkością gildii (3060, 3061 A i B). Autor odrzucił ją: „Żadnego wzmacniania atakującego, po prostu zbija pasek dzięki czemu kolejny słabszy z gildii też może bić tego samego i mają jakąkolwiek szansę po prostu.” i „Wszystko ma być tak jak rzeczywiście jest - żadnego skalowania, zwyczajnie tak jak na Arenie liczone.” Do wyglądu nie miał uwag.
+
+Kod jest gotowy, ale wyłączony. Przy wyłączonym `CONQUEST_BARS` obrońcy są jak dotąd echami, które łamie się wygranym pojedynkiem. W `npm run dev` włącza go `--var CONQUEST_BARS:on`. Przełącznik można włączyć w trakcie władania: echo złamane wcześniej liczy się jako pokonany obrońca.
+
+1. **Pasek** to HP z karty obrońcy. Jak przy strażniku (1425 A) każda gildia bije własne paski, a terytorium bierze ta, która pierwsza pokona całą trójkę. Paski powstają przy pierwszym ataku gildii i zostają do końca władania (najwyżej doba), także po północy.
+2. **Atak** to pojedynek z Areny między postaciami takimi, jakie są: te same zasady, tempo i najwyżej 80 ruchów, bez żadnego wyrównywania. Atakujący zaczyna z pełnym HP, a obrońca z tym, co zostało mu na pasku. Pierwszy atak na obrońcę z pełnym paskiem to dokładnie ta sama walka co na Arenie, ruch w ruch (pilnuje tego test). Umiejętności liczą się od HP, które postać ma w tej walce.
+3. **Leczenie.** Pasek zostaje na najniższym HP, do którego obrońca spadł w walce. Leczy się i wstaje w niej jak na Arenie, ale zbite HP nie wraca na pasek. Drugi odczyt, czyli HP z końca walki, sprawdziły symulacje (po 60 ataków z rzędu na każdą formę, `tools/conquest-sim.mjs --healing`): równi biją tak samo w obu, ale przy obrońcy o 60 poziomów wyżej 14 z 45 obrońców na 120. poziomie i 4 z 45 na 200. nie padło wcale (m.in. Święty, Prorok, Kolos), więc zbijanie przez kolejnych słabszych nic by nie dawało. Przy najniższym HP padają wszyscy.
+4. **Klasa dnia, Podcięcie i Róg zbiórki** działają jak przy strażniku. To taktyka gildii, a nie wyrównywanie poziomów. Podcięcia jednego terytorium stoją w jednej kolejce dla całej trójki.
+5. **Reszta jak przy strażniku:** cel wybiera atakujący, 3 ataki Podboju dziennie na postać, wspólne dla strażników i obrońców.
+6. **Ile ataków na całą trójkę** (średnio, w nawiasie od–do; wszystkie klasy i ścieżki z ekwipunkiem, formami i Rdzeniem, połowa atakujących gorzej ubrana, z klasą dnia, bez podcięć i Rogu; `tools/conquest-sim.mjs`). Wielkość gildii zmienia tylko to, ile ataków ma dziennie: 3 osoby 9, 10 osób 30, 20 osób 60.
+
+   | poziom atakujących | obrońcy −60 | równi | +30 | +60 | +150 |
+   | --- | --- | --- | --- | --- | --- |
+   | 60 | – | 5,4 (4–7) | 40 (26–55) | 135 (70–188) | ponad 200 |
+   | 120 | 3 | 5,2 (4–7) | 15 (9–22) | 65 (54–82) | ponad 200 |
+   | 200 | 3 | 5,1 (4–8) | 13 (9–21) | 28 (21–42) | ponad 120 |
+   | 300 | 3 | 5,0 (3–7) | 6,6 (5–9) | 12 (7–16) | 25 (14–31) |
+
+   - *Kto ma szansę w jeden dzień:* z równymi każda gildia. Z obrońcami o 30 poziomów wyżej 14 osób na 60. poziomie, 6 na 120., 5 na 200. i 3 na 300. O 60 wyżej 45, 22, 10 i 4 osoby. O 150 wyżej dopiero od 300. poziomu (9 osób). Władanie, które przechodzi przez północ, daje dwa razy tyle ataków.
+   - *Dotąd (trzy wygrane pojedynki):* z równymi średnio 9–13 ataków, a z obrońcami o 30 poziomów wyżej ponad 200 na 60., 120. i 200. poziomie. Paski dają więc szansę słabszym, ale równa gildia odbija terytorium o połowę mniejszą liczbą ataków, a wystarczą do tego 2 osoby.
+7. **Odejście i zmiany obrońcy.** Obrońca, który odszedł z gildii, broni do końca władania (1439 A), a usunięty liczy się jako pokonany. Nowy ekwipunek i poziom działają w walce od razu, ale HP w walce to zawsze HP z paska, więc zdjęcie ekwipunku nie wydłuża obrony.
+8. **Po przejęciu** bronią ci, którzy zbili obrońcom najwięcej, dopełnieni najsilniejszymi aktywnymi, terytorium ma godzinę ochrony, a stara gildia dostaje skrzynie za godziny władania, jak dotąd. Gdy trójka leży, a gildia nie mogła wtedy wziąć terytorium, zostaje przycisk „Zajmij terytorium” bez zużycia ataku.
+9. **Ekran.** Karta terytorium pokazuje trójkę z portretem, poziomem i paskiem, „Kto ile zbił” (udziały we wszystkich trzech paskach), ile innych gildii atakuje i jak daleko jest prowadząca. Gildia, która włada, widzi paski z perspektywy tej, która zaszła najdalej, i jej nazwę. Na mapie pod kwadracikami kopii są trzy małe paski: przy terytorium, które bije Twoja gildia, i przy własnym, które ktoś bije.
+10. **Kropka** (#552) świeci też, gdy została postaci ataku, a gildia zaczęła bić obrońców terytorium, które może jeszcze zająć: ma mniej niż 3 terytoria, żadnego tego rodzaju i co najmniej 3 aktywnych członków.
+11. **Kod.** `src/engine/conquest.js` (`conquestDefenderFight`, `conquestCardHp`, `conquestAssaults`), `lowest` w wyniku `simulateFight` (najniższe HP, liczone tylko w pojedynkach), `src/server/conquest-defenders.js`, migracja `0211_conquest_defender_bars.sql`, `foesPart` w `src/client/guild-conquest.js`, słowa w `data/guilds.json` (`conquest.texts.bars`), testy `conquest-defenders-engine` i `conquest-defenders`.
+
 ## Jeleń i Smok: dwa nowe wierzchowce do Sklepu Systemu (#554, 3035–3039, 3058, 3059, Jeleń w grze od 0.8.43, 22.12.2026)
 
 Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szybować w powietrzu, a przy tym nie być olbrzymi, żeby inne postaci na ekranie też się zmieściły. Do tego później trzeba poustawiać wszystkich jeźdźców w różnych odcieniach na tym wierzchowcu.” oraz „Niech ten Jeleń wygląda majestatycznie i smukło, nie jakiś przywalisty.”

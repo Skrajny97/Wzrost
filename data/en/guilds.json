@@ -269,6 +269,7 @@
       "wardenFemale": "{name} becomes a Banner Warden.",
       "conquestTaken": "Conquest: the guild takes {territory}. Last blow: {name}.",
       "conquestWon": "Conquest: the guild takes {territory} from [{tag}] {guild}. Last duel: {name}.",
+      "conquestWonBars": "Conquest: the guild takes {territory} from [{tag}] {guild}. Last blow: {name}.",
       "conquestLost": "Conquest: [{tag}] {guild} takes {territory} from the guild after {hours} h. Chests for those hours wait in Conquest.",
       "conquestEnded": "Conquest: {territory} goes back to the System after {hours} h. Chests for those hours wait in Conquest."
     }
@@ -1538,6 +1539,42 @@
       "timePointsChance": "A chest for a full day of holding: {chance}% chance of {min}–{max} Time Points. A shorter hold gives a smaller chance.",
       "timePointForms": ["Time Point", "Time Points", "Time Points"],
       "nothing": "nothing, the hold was too short",
+      "bars": {
+        "defendersLead": "The territory goes to the guild that beats all three first.",
+        "ownQuiet": "Nobody is attacking your defenders now.",
+        "ownAssault": "has knocked off {percent}% of the defenders' HP.",
+        "ownAssaultMore": "Other guilds attacking: {count}.",
+        "beatenForms": { "male": "defeated", "female": "defeated" },
+        "brokenCount": "Defeated: {broken} of {total}",
+        "pick": "Target: {name}",
+        "hits": "Who took how much:",
+        "hit": "{name} {percent}%",
+        "you": "You",
+        "assaultOthers": "Also attacked by {count} {guilds}. The leader has already knocked off {percent}% of their HP.",
+        "defenderBar": "The defender's bar: {name}",
+        "defenderTitle": "Fight with a defender: {name}",
+        "struck": "You take {damage} HP off the defender's bar: {name}.",
+        "beaten": "The bar is empty: {name} defends the territory no more.",
+        "takenBack": "All three defeated: {territory} passes to your guild!",
+        "emptied": "All three are defeated, but the territory has not passed to your guild.",
+        "slotFreeLine": "Beat the guardian of a free territory or the three defenders of another guild's.",
+        "legendBars": "defenders' HP",
+        "errors": {
+          "held": "This territory already has a holder. Beat its defenders.",
+          "broken": "This defender is already defeated."
+        },
+        "how": [
+          "No Man's Land has nine kinds of territories, each with its own loot. The more guilds play, the more copies of each kind: one for each started group of 7 guilds with at least 3 members active in the last 7 days.",
+          "A System guardian keeps a free territory. Every guild strikes its own bar of the guardian's HP, and the territory goes to the guild that empties its bar first.",
+          "Every character has 3 conquest attacks a day, new ones at midnight. The classes of the day, the Rally horn and hamstrings work as at the Guild Beast.",
+          "Another guild's territory is defended by 3 of its members. You pick one and fight them as on the Arena. The HP you take off is gone from their bar, so the next person of your guild fights them already weakened.",
+          "HP taken off does not come back until the hold ends. A defender can heal only during a fight. Every guild strikes its own bars of the defenders, and the territory goes to the guild that beats all three first.",
+          "After it changes hands, a territory has an hour of the System's shield.",
+          "A guild holds at most 3 territories, at most one of each kind.",
+          "For every hour of holding, each member of the guild collects the territory's loot, counted from their own character's level. After 12 hours of holding in a row, a bonus comes too.",
+          "24 hours after it was taken, the territory goes back to the System with a fresh guardian, and each member gets their loot in a chest."
+        ]
+      },
       "errors": {
         "locked": "You will unlock guilds at character level {level}.",
         "noGuild": "You are not in a guild.",
