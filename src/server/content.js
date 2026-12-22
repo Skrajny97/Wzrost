@@ -805,7 +805,9 @@ export function publicContent() {
       itemsMax: game.chat.rules.items,
       stacksMax: game.chat.rules.stacks,
       pollSeconds: game.chat.rules.pollSeconds,
-      rules: game.chat.texts.rules,
+      // In the iPhone app with a word on the machine translation, which gets
+      // the messages (chat.js, translateChat).
+      rules: iosApp() && languageOffered('en') ? [...game.chat.texts.rules, game.chat.texts.translated] : game.chat.texts.rules,
       // The change of a character's name (rename.js).
       names: iosApp() ? { ...game.chat.names, renamed: noticeForIos(game.chat.names.renamed) } : game.chat.names,
       // The account's name for the chat (832 A, account-name.js).

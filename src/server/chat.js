@@ -39,6 +39,7 @@ import { findMentions, mentionPeople, mentionsSaved, mentionsSql, mentionsView, 
 import { chatAccountName } from './names.js';
 import { withoutDraws } from './parlour.js';
 import { partyNews } from './parties.js';
+import { iosApp } from './platform.js';
 import { tradeNews } from './trades.js';
 import { duelNews } from './card-duel.js';
 import { newsCommentsOn } from './features.js';
@@ -744,9 +745,11 @@ export async function acceptChatRules(context) {
 // (#355): whether "@wszyscy" in its guild's channel tags it (`everyone`),
 // on unless its player turned it off (mentions.js).
 export async function chatSettings(context) {
-  const { character, db } = await requireChatter(context);
+  const { session, character, db } = await requireChatter(context);
   const row = await db.prepare("SELECT CASE WHEN json_valid(prefs) THEN json_extract(prefs, '$.everyone') END AS everyone FROM characters WHERE id = ?").bind(character.id).first();
-  return json({ everyone: row?.everyone !== 0 });
+  // In the iPhone app also whether the player agreed to the translations.
+  const translate = iosApp() && translationOn(context.env) ? { translate: await agreedToTranslate(db, session.userId) } : {};
+  return json({ everyone: row?.everyone !== 0, ...translate });
 }
 
 // POST /api/chat/settings {everyone}: "@wszyscy" tags the character again,
@@ -755,8 +758,14 @@ export async function chatSettings(context) {
 // ustawień czatu”). Kept with the character, as its guild is its own, on
 // every device; its other preferences stay as they are.
 export async function setChatSettings(context) {
-  const { character, db } = await requireChatter(context);
+  const { session, character, db } = await requireChatter(context);
   const body = await readJson(context.request);
+  // {translate}: the iPhone app's agreement to the translations, given or
+  // taken back.
+  if (typeof body?.translate === 'boolean' && iosApp()) {
+    await db.prepare('UPDATE users SET translate_consent_at = ? WHERE id = ?').bind(body.translate ? context.now : null, session.userId).run();
+    return chatSettings(context);
+  }
   if (typeof body?.everyone !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
   await db
     .prepare("UPDATE characters SET prefs = json_set(CASE WHEN json_valid(prefs) THEN prefs ELSE '{}' END, '$.everyone', json(?)) WHERE id = ?")
@@ -896,6 +905,10 @@ async function readable(db, character, userId, row, role = null) {
   return !(await db.prepare('SELECT 1 FROM chat_blocks WHERE user_id = ? AND blocked_id = ?').bind(userId, row.user_id).first());
 }
 
+// Whether the player agreed to the machine translation, which the iPhone app
+// asks for (0230).
+const agreedToTranslate = async (db, userId) => Boolean(await db.prepare('SELECT translate_consent_at AS at FROM users WHERE id = ?').bind(userId).first('at'));
+
 // POST /api/chat/translate {id}: the message in the language the player
 // plays in, by the machine (714 A, translate.js). A translation made once
 // is kept for everyone who asks in that language; a new one counts towards
@@ -906,6 +919,12 @@ export async function translateChat(context) {
   const { env, now } = context;
   if (!translationOn(env)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const body = await readJson(context.request);
+  // In the iPhone app only once the player agreed (0230): asked by the page
+  // at the first tap, which then asks again with `consent`.
+  if (iosApp()) {
+    if (body.consent === true) await db.prepare('UPDATE users SET translate_consent_at = COALESCE(translate_consent_at, ?) WHERE id = ?').bind(now, session.userId).run();
+    else if (!(await agreedToTranslate(db, session.userId))) throw new ApiError(403, 'translate_consent', 'Najpierw zgódź się na tłumaczenie wiadomości.');
+  }
   const id = Number.isInteger(body.id) && body.id > 0 ? body.id : 0;
   const row = id
     ? await db

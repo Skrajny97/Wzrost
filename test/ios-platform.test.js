@@ -55,6 +55,12 @@ describe('the words of other shops and phones', () => {
     }
   });
 
+  test('every button that translates asks for the agreement first (translation.js)', () => {
+    const client = fileURLToPath(new URL('../src/client', import.meta.url));
+    const files = readdirSync(client, { recursive: true }).filter((file) => String(file).endsWith('.js') && readFileSync(join(client, file), 'utf8').includes("'/api/chat/translate'"));
+    assert.deepEqual(files, ['translation.js']);
+  });
+
   // A file here has such words for players elsewhere; a new one has to say
   // why the app never shows them.
   const ELSEWHERE_ONLY = {

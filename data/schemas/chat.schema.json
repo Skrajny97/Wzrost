@@ -180,14 +180,15 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rules", "link"],
+      "required": ["rules", "translated", "link"],
       "properties": {
         "link": {
           "type": "object",
           "required": ["button", "title", "lead", "label", "url", "insert", "noLabel", "invalid"],
           "additionalProperties": { "type": "string", "minLength": 1 }
         },
-        "rules": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        "rules": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "translated": { "type": "string", "minLength": 1, "description": "Dopisek do zasad czatu w aplikacji na iPhone’a: co się dzieje z wiadomością, którą ktoś tłumaczy (src/server/chat.js, translateChat)." }
       }
     }
   }
