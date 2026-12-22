@@ -27,7 +27,7 @@ const W = 24;
 const H = 12;
 // A band's length on the screen (styles.css .scene-step--band).
 export const BAND_WIDTH = W * P;
-export const BAND_STYLES = ['fire', 'frost', 'forest'];
+export const BAND_STYLES = ['fire', 'frost', 'forest', 'fern'];
 export const BAND_VARIANTS = 3;
 export const isBand = (style) => BAND_STYLES.includes(style);
 
@@ -327,10 +327,99 @@ function forestTrack(variant) {
   ];
 }
 
-const TRACKS = { fire: fireTrack, frost: frostTrack, forest: forestTrack };
+// ---- fern ----
+
+const FERN = { stem: '#1f7a63', leaf: '#35a67e', tip: '#93f0c0', dim: '#1d5148', dust: '#ffcf5a', dustDim: '#a9782c', dustBlue: '#5f93e0' };
+const BLOOM = { core: '#fffdf0', light: '#ffeb9a', gold: '#ffcf3f', deep: '#ff9f2a', blue: '#6db2ff', violet: '#9a8cff' };
+// The flower from its middle: the petals of gold, then their blue tips.
+const PETALS = [[1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1]];
+const OUTER = [[2, 0], [-2, 0], [0, 2], [2, 1], [-2, 1], [1, 2], [-1, 2]];
+const TIPS = [[3, 1], [-3, 1], [2, 2], [-2, 2], [0, 3]];
+
+// One fern a step, its flower over it, and golden dust on the ground.
+function fernLayout(seed) {
+  const rnd = seeded(seed);
+  const dust = [];
+  for (let x = 0; x < W; x += 1) dust.push(rnd.random());
+  const x = rnd.range(10, 14);
+  const fronds = [[-1, 6, 0], [1, 6, 0], [-1, 4, 2], [1, 4, 2]];
+  const motes = Array.from({ length: 7 }, (_, index) => ({ x: (index * 7 + rnd.range(0, 5)) % W, y: rnd.range(3, 9), gold: index % 2 === 0 }));
+  return { dust, x, fronds, motes };
+}
+
+// The fern grown to `grow`, its flower open to `open` (a bud, then petals,
+// then their blue tips), the motes of light at step `tick`, all of it going
+// out with `dim`.
+function fernFrame({ dust, x, fronds, motes }, grow, { open = 0, tick = 0, dim = 0 } = {}) {
+  const px = new Map();
+  dust.forEach((value, at) => {
+    if (value < 0.55 + dim * 0.4) return;
+    const lit = (at + tick) % 3 !== 0 && dim < 0.5;
+    put(px, at, 0, value > 0.9 ? FERN.dustBlue : lit ? FERN.dust : FERN.dustDim);
+  });
+  for (const [lean, height, out] of fronds) {
+    const tall = Math.round(height * grow * (1 - dim * 0.5));
+    for (let y = 1; y <= tall; y += 1) {
+      const cx = x + lean * (out + Math.round((y * y) / 9 + y * 0.35));
+      put(px, cx, y, dim > 0.4 ? FERN.dim : y === tall ? FERN.tip : FERN.stem);
+      if (y > 1 && y < tall) {
+        put(px, cx + lean, y - 1, dim > 0.4 ? FERN.dim : FERN.leaf);
+        if (y % 2 === 0) put(px, cx - lean, y + 1, dim > 0.4 ? FERN.dim : FERN.leaf);
+      }
+      // A young frond's tip is still curled.
+      if (y === tall && grow < 0.8 && y > 2) put(px, cx + lean, y - 1, FERN.tip);
+    }
+  }
+  if (open > 0) {
+    const top = Math.max(3, Math.round(7 * grow));
+    for (let y = 1; y < top; y += 1) put(px, x, y, FERN.leaf);
+    if (open < 0.4) {
+      put(px, x, top, BLOOM.gold);
+      put(px, x, top + 1, BLOOM.blue);
+    } else {
+      if (open >= 1) for (const [dx, dy] of TIPS) put(px, x + dx, top + dy, dy % 2 ? BLOOM.violet : BLOOM.blue);
+      if (open >= 0.7) for (const [dx, dy] of OUTER) put(px, x + dx, top + dy, dy === 2 && dx === 0 ? BLOOM.gold : dy === 0 ? BLOOM.deep : BLOOM.gold);
+      for (const [dx, dy] of PETALS) put(px, x + dx, top + dy, BLOOM.light);
+      put(px, x, top, BLOOM.deep);
+      put(px, x, top + 1, BLOOM.core);
+    }
+  }
+  if (open > 0.4) motes.forEach(({ x: mx, y, gold }, index) => {
+    if ((index + tick) % 3 === 0) return;
+    const at = y + ((tick + index) % 4);
+    if (at < H) put(px, mx + (((tick + index) % 2) * 2 - 1), at, gold ? BLOOM.gold : BLOOM.blue);
+  });
+  return px;
+}
+
+function fernTrack(variant) {
+  const layout = fernLayout(400 + variant);
+  return [
+    [0, fernFrame(layout, 0.3)],
+    [4, fernFrame(layout, 0.55, { tick: 1 })],
+    [8, fernFrame(layout, 0.8, { open: 0.3, tick: 2 })],
+    [12, fernFrame(layout, 1, { open: 0.5, tick: 3 })],
+    [16, fernFrame(layout, 1, { open: 0.8, tick: 4 })],
+    [20, fernFrame(layout, 1, { open: 1, tick: 5 })],
+    [26, fernFrame(layout, 1, { open: 1, tick: 6 })],
+    [32, fernFrame(layout, 1, { open: 1, tick: 7 })],
+    [38, fernFrame(layout, 1, { open: 1, tick: 8 })],
+    [44, fernFrame(layout, 1, { open: 1, tick: 9 })],
+    [50, fernFrame(layout, 1, { open: 1, tick: 10 })],
+    [56, fernFrame(layout, 1, { open: 0.8, tick: 11 })],
+    [61, fernFrame(layout, 1, { open: 0.5, tick: 12 })],
+    [66, fernFrame(layout, 1, { open: 0.3, tick: 13 })],
+    [73, fernFrame(layout, 1, { dim: 0.3, tick: 14 })],
+    [81, fernFrame(layout, 0.9, { dim: 0.6, tick: 15 })],
+    [89, fernFrame(layout, 0.7, { dim: 0.8, tick: 16 })],
+    [95, fernFrame(layout, 0.4, { dim: 1, tick: 17 })],
+  ];
+}
+
+const TRACKS = { fire: fireTrack, frost: frostTrack, forest: forestTrack, fern: fernTrack };
 // The frame a still print shows (the animations off, the shop's preview):
 // the band in its prime.
-const PRIME = { fire: 3, frost: 4, forest: 4 };
+const PRIME = { fire: 3, frost: 4, forest: 4, fern: 5 };
 const made = new Map();
 
 // A variant's frames as the scene's clock takes them (scene-clock.js), each
@@ -355,7 +444,7 @@ export function bandPrint(style, variant) {
 
 // The light of a style's flames and frost on the dark path (styles.css has
 // the still print's), and how far it reaches.
-const LIGHTS = { fire: 'rgb(255 122 26 / 85%)', frost: 'rgb(180 225 255 / 80%)' };
+const LIGHTS = { fire: 'rgb(255 122 26 / 85%)', frost: 'rgb(180 225 255 / 80%)', fern: 'rgb(255 206 84 / 70%)' };
 const BLURS = [2];
 const REACH = reachOf(BLURS);
 
