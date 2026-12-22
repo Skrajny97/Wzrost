@@ -1,5 +1,5 @@
 // Gathers what the iPhone app is built with (ios/): the page's code and the
-// art and sounds of a player's first hour, about a tenth of all. The rest
+// art and sounds of a player's first days, about a tenth of all. The rest
 // the app fetches when the page first asks for it, and keeps
 // (ios/Insight/ClientFiles.swift). Run before xcodebuild:
 //   APP_VERSION="0.8.43 (abc1234)" node tools/ios-bundle.mjs [folder, ios/build/web]
@@ -12,12 +12,15 @@ import { MANIFEST, clientManifest } from './client-manifest.mjs';
 
 const CLIENT = join(dirname(fileURLToPath(import.meta.url)), '../src/client');
 
-// What a new player meets before the second or third day.
+// What a player meets on the main screens; not the evolutions, the
+// companions, the winter's looks and what else comes later or for a while.
 const CARRIED = [
   // The login, the choice of the class, the narrator.
   /^\/art\/portraits\/(warrior|archer|mage|cleric|shadow)-(fe)?male(-[a-z]+)?\.png$/,
   /^\/art\/walkers\/(warrior|archer|mage|cleric|shadow)-(fe)?male(-[a-z]+)?\.png$/,
   /^\/art\/(classes|narrator|nav|icons|resources|professions|squares|lands|places)\//,
+  // The explorations and their fights, the bag, the camp and the Osada.
+  /^\/art\/(areas|boards|monsters|items|potions|herbs|board|board-tall|camp|settlement|settlement-board)\//,
 ];
 
 // The first music, and the sounds the page asks for at its first touch

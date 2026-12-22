@@ -49,9 +49,24 @@ final class FilmTests: XCTestCase {
         Host.call("network on")
         let account = try JSONDecoder().decode(Account.self, from: Data(Host.call("seed", timeout: 240).utf8))
 
-        // Once before the film: the app learns where the game is, and the
-        // home screen shows the page with its icon.
-        let game = Game.launch(fresh: true)
+        // Once before the film, the same screens, so their pictures are on the
+        // phone already, as for anyone who has played before; then signed out.
+        // The app also learns where the game is, for a start from its icon.
+        var game = Game.launch(fresh: true)
+        try game.wait(for: "#view-auth", seconds: 60)
+        _ = game.see("""
+            document.querySelector('#login-identifier').value = '\(account.login)';
+            document.querySelector('#login-password').value = '\(account.password)';
+            document.querySelector('#login-form').requestSubmit();
+            return true;
+            """)
+        try game.wait(for: "#view-game:not([hidden])", seconds: 60)
+        for hash in ["#/postac", "#/oboz", "#/osada", "#/czat", "#/sklep", "#/walka"] {
+            game.go(hash)
+            game.rest(4)
+        }
+        game.app.terminate()
+        game = Game.launch(fresh: true)
         try game.wait(for: "#view-auth", seconds: 60)
         game.app.terminate()
         XCUIDevice.shared.press(.home)
