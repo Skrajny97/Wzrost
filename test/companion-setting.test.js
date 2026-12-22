@@ -114,7 +114,7 @@ describe("Oprawianie in a companion's item through the API", () => {
     const started = await setIn('weapon', 'quartz');
     assert.equal(started.status, 201, JSON.stringify(started.data));
     const work = started.data.character.activity;
-    assert.deepEqual(work.set, { gem: 'Kwarc', item: `${weapon.name} (Dobrogost)` });
+    assert.deepEqual(work.set, { gem: 'Kwarc', item: `${weapon.name} (Dobrogost)`, gemId: 'quartz', companionId: 'wojownik-1', slot: 'weapon' });
     assert.deepEqual(minerals(started.data.character), { quartz: 2, agate: 1 });
     await age(work.minutes);
     const claimed = await claim();

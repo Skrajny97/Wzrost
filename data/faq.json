@@ -124,7 +124,7 @@
       "topic": "start",
       "screen": "combat",
       "question": "Czy wyprawa trwa dalej, gdy zamknę grę?",
-      "answer": "Tak. Wyprawa, odpoczynek, praca w profesji i budowa w Obozie idą dalej, nawet gdy telefon jest wyłączony. Raport z wyprawy poczeka, aż wrócisz do gry."
+      "answer": "Tak. Wyprawa, odpoczynek, praca w profesji i budowa w Obozie idą dalej, nawet gdy telefon jest wyłączony. W Profesjach rusza też następne zlecenie z kolejki. Raport z wyprawy poczeka, aż wrócisz do gry."
     },
     {
       "id": "time-points",
@@ -137,6 +137,13 @@
       "topic": "start",
       "question": "Co tracę po porażce na wyprawie?",
       "answer": "Przepada wszystko z tej wyprawy: łupy, złoto i XP. Postać traci też część XP ze swojego obecnego poziomu: najwyżej połowę tego, ile trzeba na następny poziom, a od 250. poziomu najwyżej ćwierć.\nPoziom nigdy nie spada, a Twój ekwipunek, złoto i rzeczy z plecaka zostają. Przed kolejną wyprawą odpocznij, bo postać wraca z małą ilością HP."
+    },
+    {
+      "id": "work-queue",
+      "topic": "start",
+      "screen": "professions",
+      "question": "Jak ustawić kilka prac w Profesjach jedna po drugiej?",
+      "answer": "W zakładce Profesje stuknij postać albo Awatara, a potem „Dodaj zlecenie”. Gdy praca się skończy, następna ruszy sama, także gdy nie grasz.\n- Postać i każdy Awatar mają osobną kolejkę. Mieszczą się w niej 3 zlecenia, razem z tym, które trwa. Za Punkty Systemu powiększysz ją do 5, a potem do 8.\n- Czekające zlecenia mogą razem trwać najwyżej 24 godziny.\n- Składniki schodzą od razu. Gdy usuniesz czekające zlecenie z kolejki, wszystko wróci do postaci.\n- Gdy przerwiesz pracę postaci, jej kolejka stanie i poczeka, aż ją wznowisz. Możesz wtedy iść na wyprawę.\n- To, co gotowe, odbierzesz naraz, z jedną minigrą."
     },
     {
       "id": "evolution",

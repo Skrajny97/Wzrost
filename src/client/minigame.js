@@ -47,11 +47,13 @@ const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Obje
 // the second Awatar's, 2) and
 // resolves with what the claim sends: { taps } after the tries, { skip: true }
 // when skipped, or null when the work has none or the game cannot begin.
-export async function playMinigame(activity, avatar) {
+// With `all`, the one game for every work that ended (work-queue.js, 3141 A):
+// `activity` is any of them that has one, or null.
+export async function playMinigame(activity, avatar, { all = false } = {}) {
   if (!hasMinigame(activity)) return null;
   let game;
   try {
-    ({ minigame: game } = await call('POST', '/api/minigame', avatar === 2 ? { avatar: 2 } : avatar ? { avatar: true } : {}));
+    ({ minigame: game } = await call('POST', '/api/minigame', all ? { all: true } : avatar === 2 ? { avatar: 2 } : avatar ? { avatar: true } : {}));
   } catch {
     return null;
   }
@@ -68,7 +70,8 @@ export async function playMinigame(activity, avatar) {
     let standsUntil = 0;
     let stoodAt = 0;
     const standing = () => serverNow() < standsUntil;
-    const rarity = game.kind === 'items' || game.kind === 'jewels';
+    // One game for several works tells the share more of what they bring.
+    const rarity = !game.works && (game.kind === 'items' || game.kind === 'jewels');
     const zone = h('div', { class: 'minigame-zone' });
     const marker = h('div', { class: 'minigame-marker' });
     const gauge = h('div', { class: `minigame-gauge minigame-gauge--${game.look}`, role: 'img', 'aria-label': game.title }, zone, marker);

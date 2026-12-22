@@ -598,9 +598,12 @@ function tabTime(id, now = serverNow()) {
   const avatarRunning = Boolean(avatar);
   const byAvatar = !ownRunning && avatarRunning;
   const work = byAvatar ? avatar : own;
-  const ready = id === 'walka' ? Boolean(combatNews()) : (Boolean(own) && !ownRunning) || avatars.some((one) => one.kind !== 'cultivation' && activityFinished(one, now));
+  const ready = id === 'walka' ? Boolean(combatNews()) : (Boolean(own) && !ownRunning) || avatars.some((one) => one.kind !== 'cultivation' && activityFinished(one, now)) || ordersDone();
   return { work, running: ownRunning || avatarRunning, ready, byAvatar };
 }
+// Whether an order of a queue in the Profesje ended and waits for its report
+// while the queue goes on (work-queue.js).
+const ordersDone = () => (state.character?.professions?.queue?.workers ?? []).some((one) => one.done.length > 0);
 // The build under way in the camp and whether a production building's
 // store is full and waits: the tent in the top bar shows both on a phone,
 // the camp's tab in the menu on a computer.

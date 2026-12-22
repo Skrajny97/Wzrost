@@ -400,7 +400,8 @@ describe('Time Points and the narrator', () => {
     const ids = (chapter) => tutorial.lines.filter((line) => kept(line) && line.chapter === chapter).map((line) => line.id);
     const intro = tutorial.lines.filter((line) => kept(line) && !line.chapter).map((line) => line.id);
     const chapter = ids('professions');
-    assert.deepEqual(chapter, ['professions-welcome', 'professions-intro', 'professions-list', 'professions-ending']);
+    // The queue of orders (3144 A) after the chapter, on its own first look.
+    assert.deepEqual(chapter, ['professions-welcome', 'professions-intro', 'professions-list', 'professions-ending', 'professions-queue']);
     // Its lines stand after those of the Umiejętności, which come first.
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(at('professions-welcome') > at('skills-ending'));

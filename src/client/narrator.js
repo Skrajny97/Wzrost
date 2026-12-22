@@ -81,6 +81,8 @@ const skillsHere = (hash, read) => onSkills(hash) && skillsTour(hash, read);
 // where the skills are chosen and the main bar with the Profesje tab is
 // hidden. It leads to the Profesje tab and goes through it.
 const onProfessions = (hash) => hash === '#/profesje';
+// Whether the character has worked in a profession, or works now.
+const workedOnce = () => Boolean(state.character.professions?.queue) && (state.character.professions.list.some((one) => one.level > 1 || one.xp > 0) || Object.hasOwn(state.character.activity ?? {}, 'profession'));
 const onCharacter = (hash) => hash.startsWith('#/postac');
 const professionsDue = (hash, read) =>
   Boolean(state.character.professions) && !onReport(hash) && !onCharacter(hash) && !skillsWaiting(read) && !read.has('professions-ending');
@@ -569,6 +571,9 @@ const BEATS = {
   'professions-intro': { place: mark('professions-intro'), unfold: true, when: professionsHere },
   'professions-list': { place: mark('professions-list'), when: professionsHere },
   'professions-ending': { when: professionsHere },
+  // Orders one after another (3144 A, 22.12.2026), on a line of its own once
+  // the character has worked: at who works on the tab (work-queue.js).
+  'professions-queue': { place: mark('professions-queue'), whole: true, when: (hash, read) => onProfessions(hash) && workedOnce() && quietDue(read) },
   // The Społeczność chapter, after the Profesje.
   'community-welcome': { when: communityDue },
   'community-lead': {

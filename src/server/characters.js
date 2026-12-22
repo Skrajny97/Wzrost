@@ -1988,15 +1988,24 @@ function activityPlace(activity, level) {
   // A Kultywacja (cultivation.js).
   if (activity.kind === 'cultivation') return cultivationPlace();
   if (activity.kind === 'jewels') {
-    const { base: baseId, rarity, count, set, gem, itemName, companionName } = JSON.parse(activity.options ?? '{}');
+    const { base: baseId, rarity, count, set, gem, itemName, companionName, companion, slot, item, core } = JSON.parse(activity.options ?? '{}');
     const base = content().basesById[baseId];
     return {
       profession: content().jewelcrafting.profession,
       placeName: content().jewelcrafting.place.name,
       // A setting in an item a companion wears names the companion after
-      // the item (jewelcraft.js, 1.12.2026).
+      // the item (jewelcraft.js, 1.12.2026); with the gem and which item it
+      // is, for their pictures in the queue of orders and so the page asks
+      // for no second gem in it.
       ...(set
-        ? { set: { gem: content().mineralsById[gem]?.name ?? '', item: companionName ? `${itemName ?? ''} (${companionName})` : (itemName ?? '') } }
+        ? {
+            set: {
+              gem: content().mineralsById[gem]?.name ?? '',
+              item: companionName ? `${itemName ?? ''} (${companionName})` : (itemName ?? ''),
+              gemId: gem,
+              ...(core ? { core: true } : companion !== undefined ? { companionId: companion, slot } : { itemId: item }),
+            },
+          }
         : { base: base ? { id: base.id, name: base.name } : null, rarityName: content().raritiesById[rarity]?.name ?? '', count: count ?? 0 }),
     };
   }

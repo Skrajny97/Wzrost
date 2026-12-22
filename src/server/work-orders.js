@@ -172,7 +172,7 @@ export function requirePlace(player, avatar, minutes, now) {
   // Behind a work that ended, or with none, it begins as it is added.
   const atOnce = waiting.length === 0 && (!running || running.ends_at <= now);
   const block = workOrderBlock({ taken: takenPlaces(player, avatar), places, waiting: waiting.map(waits), span, atOnce }, content());
-  if (block === 'full') throw new ApiError(409, 'queue_full', `Kolejka jest pełna: mieści ${places} zleceń.`);
+  if (block === 'full') throw new ApiError(409, 'queue_full', `Kolejka jest pełna (${places} z ${places}).`);
   if (block === 'long') throw new ApiError(409, 'queue_too_long', `Zlecenia czekające w kolejce mogą razem trwać najwyżej ${content().orders.hours} h. Wybierz krótszą pracę.`);
 }
 
@@ -195,11 +195,15 @@ export const insertOrder = (db, avatar, row, { kind, placeId, minutes, span, now
 // waiting may still last (`left`, ms). The work under way itself is the
 // character's or the Awatar's own.
 export function queueView(player, view) {
+  const bought = player.workPlaces ?? [];
+  const next = nextWorkPlaces(bought, content());
   const owned = { 0: true, 1: Boolean(player.row.avatar_at), 2: Boolean(player.row.avatar2_at) };
   return {
     places: placesOf(player),
     hours: content().orders.hours,
-    next: nextWorkPlaces(player.workPlaces ?? [], content()),
+    // The places to buy now, and those that come to buy after them.
+    next,
+    later: next && nextWorkPlaces([...bought, next.step], content()),
     workers: WORKERS.filter((avatar) => owned[workerNumber(avatar)]).map((avatar) => {
       const { done, waiting } = ordersOf(player, avatar);
       const running = workBy(player, avatar);

@@ -198,7 +198,7 @@ describe('the queue of orders through the API', () => {
     await gather(60);
     assert.equal((await gather(60)).status, 201);
     const full = await gather(60);
-    assert.deepEqual([full.status, full.data.error.code, full.data.error.message], [409, 'queue_full', 'Kolejka jest pełna: mieści 3 zleceń.']);
+    assert.deepEqual([full.status, full.data.error.code, full.data.error.message], [409, 'queue_full', 'Kolejka jest pełna (3 z 3).']);
     // The first ended and waits for its report: it keeps its place.
     assert.equal((await gather(60, 61)).data.error.code, 'queue_full');
     const buy = (step) => post('/api/professions/queue/places', { step });
@@ -209,7 +209,7 @@ describe('the queue of orders through the API', () => {
     assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409]);
     assert.equal((await buy(1)).data.error.code, 'owned');
     const five = await look(0);
-    assert.deepEqual([five.systemPoints, five.professions.queue.places, five.professions.queue.next], [700, 5, { step: 2, places: 8, price: 500 }]);
+    assert.deepEqual([five.systemPoints, five.professions.queue.places, five.professions.queue.next, five.professions.queue.later], [700, 5, { step: 2, places: 8, price: 500 }, null]);
     assert.equal((await rows('characters'))[0].system_points_paid, 700);
     await gather(60);
     await gather(60);

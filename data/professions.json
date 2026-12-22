@@ -4,7 +4,7 @@
     "characterXpShare": 0.1,
     "stack": 1000
   },
-  "intro": "W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej.",
+  "intro": "W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej. Następne zlecenia poczekają w kolejce i ruszą same, jedno po drugim.",
   "avatar": {
     "name": "Awatar Systemu",
     "price": 10000,

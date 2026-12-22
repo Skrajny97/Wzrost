@@ -73,7 +73,7 @@
   "entries": {
     "away": {
       "question": "Does an exploration go on when I close the game?",
-      "answer": "Yes. An exploration, a rest, work in a profession and building in the Camp all go on, even with the phone switched off. The exploration's report waits until you come back to the game."
+      "answer": "Yes. An exploration, a rest, work in a profession and building in the Camp all go on, even with the phone switched off. In the Professions the next order in the queue begins too. The exploration's report waits until you come back to the game."
     },
     "time-points": {
       "question": "Where do Time Points come from and what are they for?",
@@ -82,6 +82,10 @@
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",
       "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level: at most half of what the next level needs, and from level 250 at most a quarter.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
+    },
+    "work-queue": {
+      "question": "How do I set up several works in the Professions one after another?",
+      "answer": "In the Professions tab, tap your character or an Avatar, then “Add an order”. When a work ends, the next one starts by itself, also while you are not playing.\n- Your character and each Avatar have a queue of their own. It holds 3 orders, counting the one under way. For System Points you can extend it to 5, and then to 8.\n- The waiting orders can take 24 hours together at most.\n- The ingredients are taken at once. Remove a waiting order from the queue and all of it goes back to your character.\n- When you stop your character's work, its queue pauses until you resume it. You can then go on an exploration.\n- What is done you claim all at once, with one mini-game."
     },
     "evolution": {
       "question": "At what level are the evolutions?",
