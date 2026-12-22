@@ -21,6 +21,10 @@
       "name": "Starry Frame",
       "description": "Midnight-blue enamel with golden constellations and a silver crescent moon with a star on top. A cold gleam runs across the frame, and the stars in its corners glitter."
     },
+    "frame-chram": {
+      "name": "Temple Posts",
+      "description": "Carved oak posts of an old temple, amber and a red woven band, and at the top the four-faced head of Svetovit. The ambers light up one after another with a warm glow."
+    },
     "frame-szron": {
       "name": "Hoarfrost",
       "description": "A frame bound in ice, with icicles and snowflakes in the corners. Every few seconds a frosty gleam runs across it. Part of the Generous Feast winter set: a reward for all 24 calendar windows, or for System Points."
@@ -52,6 +56,10 @@
     "bg-throne": {
       "name": "Throne Room",
       "description": "A royal hall with golden pillars, banners and an empty throne beneath a stained-glass window."
+    },
+    "bg-grove": {
+      "name": "Grove of Idols",
+      "description": "Wooden idols of the old gods in an oak grove, small fires and the mist of the night."
     },
     "bg-szczodre": {
       "name": "Generous Feast",
@@ -89,6 +97,14 @@
       "name": "Dragon",
       "description": "The character flies on a copper dragon with golden horns and wine-red wings instead of riding the mount from the Stable."
     },
+    "turon": {
+      "name": "Turoń",
+      "description": "Your character rides a shaggy turoń with a snapping wooden jaw, bells and red ribbons on its horns."
+    },
+    "bies": {
+      "name": "Fiend",
+      "description": "Your character rides a tamed fiend: ferns and mushrooms grow in its black fur, and amber hangs from its broken chain."
+    },
     "aura-system": {
       "name": "System Aura",
       "description": "The System's cool light shines around the character, and bright motes drift in the air."
@@ -112,6 +128,10 @@
     "aura-radiance": {
       "name": "Radiant Aura",
       "description": "The character shines pure white, and little stars flash and fade around it."
+    },
+    "aura-fern": {
+      "name": "Fern Flower Aura",
+      "description": "Golden light surrounds the character, fading into the deep blue of the night, and two strands of sparks, gold and blue, wind up around it."
     },
     "aura-newyear": {
       "name": "Golden Sparks",
@@ -140,6 +160,10 @@
     "trail-forest": {
       "name": "Forest Trail",
       "description": "Grass and small flowers grow behind the character in the Combat scene. They sway in the wind, then wilt."
+    },
+    "trail-fern": {
+      "name": "Fern Flower Trail",
+      "description": "At every step a fern grows behind the character, and for a moment the golden flower of Kupala Night blooms on it."
     },
     "fox": {
       "name": "Familiar: Fox",
@@ -172,6 +196,18 @@
     "dog": {
       "name": "Familiar: Dog",
       "description": "A loyal brown dog in a red collar runs beside the character in the Combat scene, and on the portrait it sits at their feet."
+    },
+    "domowik": {
+      "name": "Familiar: Domowik",
+      "description": "A small shaggy house spirit with a long beard. It walks beside the character and lights the way with a lantern."
+    },
+    "rusalka": {
+      "name": "Familiar: Rusalka",
+      "description": "A small rusalka with green hair and a wreath. She floats beside the character, drops of water falling behind her."
+    },
+    "strzyga": {
+      "name": "Familiar: Strzyga",
+      "description": "A small strzyga with two rows of teeth and glowing eyes. It creeps beside the character on its long arms."
     },
     "snowman": {
       "name": "Familiar: Snowman",
@@ -216,6 +252,26 @@
     "red-fox": {
       "name": "Red Fox Cloak",
       "description": "A cloak of red fox fur with a fox-eared hood, a white-tipped fox tail, black leather with brass buckles and two daggers in golden flame. The Shadow wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "svarog": {
+      "name": "Svarog's Armour",
+      "description": "Bronze and black iron straight from the heavenly forge, embers glowing in the seams and a great smith's hammer. The Warrior wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "devana": {
+      "name": "Devana's Garb",
+      "description": "Lynx fur, small golden antlers and a bow that blooms with yellow mullein. The Archer wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "veles": {
+      "name": "Veles's Robe",
+      "description": "Dark green embroidered with silver, bull horns and a silver serpent on the staff. The Mage wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "dazhbog": {
+      "name": "Dazhbog's Vestments",
+      "description": "Saffron and crimson, a crown like the rising sun and a sheaf of ripe wheat. The Cleric wears them on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "marzanna": {
+      "name": "Marzanna's Cloak",
+      "description": "A hood and cloak of frosted straw, a mask of birch bark and two iron sickles. The Shadow wears it on the portrait, on the march and in the saddle, at every evolution."
     },
     "winter-warrior": {
       "name": "Generous Feast Armour",

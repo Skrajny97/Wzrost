@@ -61,12 +61,14 @@ export function lightOf(source, color, blurs) {
   const { width, height } = source;
   /** @type {HTMLCanvasElement[]} */
   const lights = [];
-  for (const blur of blurs) {
+  // One colour for every blur, or one each: a rim fading into another colour.
+  const colors = [color].flat();
+  for (const [index, blur] of blurs.entries()) {
     const lit = drawing(width, height);
     if (!lit) return null;
     // The filter's length is the blur's deviation, a canvas's twice that. The
     // picture itself is drawn off the canvas, its shadow moved back onto it.
-    lit.context.shadowColor = color;
+    lit.context.shadowColor = colors[Math.min(index, colors.length - 1)];
     lit.context.shadowBlur = blur * 2;
     lit.context.shadowOffsetX = width * 2;
     const under = drawing(width, height);

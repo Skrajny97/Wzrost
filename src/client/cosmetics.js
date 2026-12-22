@@ -94,8 +94,9 @@ export function portraitBox(look, worn, className) {
 // across the gold now and then, and glints on its rubies as it passes
 // (shine; frost the same in a cold light, the Szron of Szczodre Gody); a
 // pulsing glow and a line of light running down it (pulse);
-// fireflies drifting and blinking about it (fireflies). The band and the
-// line light only the frame's own pixels.
+// fireflies drifting and blinking about it (fireflies); its ambers lit from
+// within, one after another (amber, the Słupy chramu). The band and the line
+// light only the frame's own pixels.
 function frameLayer(item) {
   const src = cosmeticArt(item.art);
   if (!src) return null;
@@ -105,20 +106,20 @@ function frameLayer(item) {
     { class: `portrait-frame portrait-frame--${kind}` },
     h('img', { src, alt: '', class: 'sprite portrait-frame-art', decoding: 'async', draggable: 'false' }),
   );
-  if (kind !== 'fireflies') {
+  if (kind !== 'fireflies' && kind !== 'amber') {
     const light = h('span', { class: 'portrait-frame-light' });
     light.style.maskImage = `url("${src}")`;
     light.style.webkitMaskImage = `url("${src}")`;
     layer.append(light);
   }
   points.forEach(([x, y], index) => {
-    const glints = kind === 'shine' || kind === 'frost';
+    const glints = kind === 'shine' || kind === 'frost' || kind === 'amber';
     const spark = h('span', { class: glints ? 'portrait-frame-glint' : 'portrait-frame-firefly' });
     spark.style.left = across(x + 0.5);
     spark.style.top = down(y + 0.5);
     if (glints) {
       // As the band, from the left, reaches the ruby.
-      spark.style.animationDelay = `${(0.2 + (x / FRAME.width) * 1.3).toFixed(2)}s`;
+      spark.style.animationDelay = kind === 'amber' ? `${(index * 1.5).toFixed(2)}s` : `${(0.2 + (x / FRAME.width) * 1.3).toFixed(2)}s`;
     } else {
       const [dx, dy] = FLIGHTS[index % FLIGHTS.length];
       spark.style.setProperty('--dx', String(dx));
@@ -132,6 +133,9 @@ function frameLayer(item) {
   return layer;
 }
 
+// The motes of a braid (bloom), a half of them in each strand.
+export const BRAID = 22;
+
 // An aura (the Sklep Systemu; the author: "416 akcept", "417 akcept"): its
 // light around the figure's outline, a halo behind it that swells and fades,
 // and its motes drifting about the figure (drift), sparks rising from it
@@ -144,9 +148,11 @@ function frameLayer(item) {
 // sparks flying off to the sides (sparkler, the Złote Iskry of New Year).
 // The halo is the figure again, under it, all in the light; the game's
 // switch of animations stills it all (.calm in styles.css).
-export function light(art, figure, { glow, spark, sparks }) {
+export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, sparks }) {
   art.style.setProperty('--aura-glow', glow);
+  art.style.setProperty('--aura-glow-2', glow2);
   art.style.setProperty('--aura-spark', spark);
+  art.style.setProperty('--aura-spark-2', spark2);
   art.classList.add(`aura-art--${sparks}`);
   figure.classList.add('aura-figure');
   const halo = figure.cloneNode(true);
@@ -154,7 +160,7 @@ export function light(art, figure, { glow, spark, sparks }) {
   figure.before(halo);
   const motes = h('div', { class: `aura-motes aura-motes--${sparks}` });
   // Snow falls thicker: the motes twice, the second time mirrored.
-  const spots = sparks === 'fall' ? [...MOTES, ...MOTES.map(([x, y, dx, dy]) => [100 - x, Math.min(96, y + 8), -dx, dy])] : MOTES;
+  const spots = sparks === 'bloom' ? Array.from({ length: BRAID }, () => [50, 92, 0, 0]) : sparks === 'fall' ? [...MOTES, ...MOTES.map(([x, y, dx, dy]) => [100 - x, Math.min(96, y + 8), -dx, dy])] : MOTES;
   spots.forEach((spot, index) => {
     const mote = h('span');
     const { x, y, dx, dy } = moteWay(sparks, spot, index);
@@ -162,7 +168,7 @@ export function light(art, figure, { glow, spark, sparks }) {
     mote.style.top = `${y}%`;
     mote.style.setProperty('--dx', `${dx}cqw`);
     mote.style.setProperty('--dy', `${dy}cqh`);
-    mote.style.animationDelay = `${(-index * 0.53).toFixed(2)}s`;
+    mote.style.animationDelay = `${(-index * (sparks === 'bloom' ? 8.4 / BRAID : 0.53)).toFixed(2)}s`;
     motes.append(mote);
   });
   art.append(motes);
@@ -180,6 +186,7 @@ function moteWay(sparks, [x, y, dx, dy], index) {
   if (sparks === 'sparkler') return { x: 50 + (x - 50) * 0.45, y: Math.min(78, y * 0.8), dx: (x < 50 ? -1 : 1) * (10 + (index % 4) * 5), dy: -6 - (index % 3) * 4 };
   if (sparks === 'fall') return { x, y: Math.max(0, y - 24), dx: dx / 2, dy: 16 + (index % 4) * 5 };
   if (sparks === 'leaves') return { x, y: Math.max(0, y - 30), dx: 4 + (index % 3) * 2, dy: 24 + (index % 4) * 5 };
+  if (sparks === 'bloom') return { x: 50, y: 93, dx: (index % 2 ? -1 : 1) * 32, dy: -84 };
   if (sparks === 'orbit') return { x: 50, y, dx: 30 + (index % 3) * 5, dy: (index % 2 ? 1 : -1) * 3 };
   return { x, y, dx, dy };
 }

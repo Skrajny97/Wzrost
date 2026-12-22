@@ -113,6 +113,7 @@ def load_module(name, file):
 ride = load_module('ride_sheets', 'ride-sheets.py')
 walk = load_module('walk_tones', 'walk-tones.py')
 flight = load_module('flight_frames', 'flight-frames.py')
+stroll = load_module('walk_rig', 'walk-rig.py')
 
 
 def clean(frame, rules):
@@ -374,6 +375,29 @@ def fly(mount_id, rule, out_dir, layers, shadows, breath):
     return out
 
 
+def tread(mount_id, out_dir, parts, frames):
+    """The sheets of a mount that walks along a long loop (tools/walk-rig.py),
+    in layers as a flight's (src/client/flight.js)."""
+    out = {'layers': []}
+    made = []
+    for number, (box, pictures) in enumerate(parts):
+        name = f"{mount_id}-{'walk' if number == 0 else 'part-' + str(number)}.png"
+        one = flight.layer(name, [placed(picture, box, frames[0].size) for picture in pictures], [(0, 0)] * len(frames), 0, len(parts[0][1]) // 2)
+        made.append(one)
+        flight.save_plain(one['sheet'], os.path.join(out_dir, name))
+        out['layers'].append({'file': f'art/scenes/mounts/{name}', **{key: one[key] for key in ('width', 'height', 'columns', 'frames', 'lag', 'at')}})
+    for at, frame in enumerate(frames):
+        if flight.put_together(made, at, frame.size).tobytes() != frame.tobytes():
+            raise ValueError(f'{mount_id}: frame {at} is not what its layers give')
+    return out
+
+
+def placed(picture, box, size):
+    whole = Image.new('RGBA', size, (0, 0, 0, 0))
+    whole.paste(picture, (box[0], box[1]))
+    return whole
+
+
 def in_a_row(pictures):
     w, h = pictures[0].size
     sheet = Image.new('RGBA', (w * len(pictures), h), (0, 0, 0, 0))
@@ -407,6 +431,8 @@ def main():
                 lambda path: Image.open(os.path.join(ROOT, path)).convert('RGBA'),
                 lambda draft, n: Image.open(os.path.join(folder, f'{draft}-{n}.png')).convert('RGBA'),
             )
+        if trot.get('walk'):
+            frames, seats, parts = stroll.frames(trot['walk'], Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA'))
         frames = frames if seats else [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
         if trot.get('own'):
             start = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA')
@@ -451,10 +477,10 @@ def main():
             # author: "zmienić wygląd w karcie na najnowszy, jeśli jest nowy").
             # One that flies is shown as its drawing, without the shadow
             # of its sheet.
-            shown = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA') if seats and trot.get('flight') else frames[trot['picture'] - 1]
+            shown = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA') if trot.get('flight') or trot.get('walk') else frames[trot['picture'] - 1]
             shown.crop(shown.getbbox()).save(os.path.join(ROOT, 'src', 'client', 'art', 'mounts', f'{mount_id}.png'), optimize=True)
         path = os.path.join(out_dir, f'{mount_id}.png')
-        if not trot.get('flight'):
+        if not (trot.get('flight') or trot.get('walk')):
             sheet = Image.new('RGBA', (width * len(frames), height), (0, 0, 0, 0))
             for index, frame in enumerate(frames):
                 sheet.alpha_composite(frame, (index * width, 0))
@@ -469,6 +495,8 @@ def main():
         }
         if trot.get('flight'):
             mounts[mount_id] = {**fly(mount_id, trot['flight'], out_dir, layers, shadows, breath), **{key: value for key, value in mounts[mount_id].items() if key != 'file'}}
+        if trot.get('walk'):
+            mounts[mount_id] = {**tread(mount_id, out_dir, parts, frames), **{key: value for key, value in mounts[mount_id].items() if key != 'file'}}
         print(mount_id, len(frames), 'frames', [list(seat) for seat in seats])
     # Only walk.mounts changes, in the file's own style: an entry a line.
     text = open(data_path, encoding='utf8').read()

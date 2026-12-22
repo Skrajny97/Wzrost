@@ -17,20 +17,20 @@
 //                  nearer; the third nearest of all, at the path's edge
 //                  under the character, so it hides no more than its boots
 //                  or the mount's hooves;
-//   by the head    (pet.foot.top: the raven) ahead, its own place; another
-//                  one behind;
+//   by the head    (pet.foot.top: the raven, the Rusałka) ahead, its own
+//                  place; another one behind;
 //   flying about   (walk.fly: the wisps) the whole scene; beside others in
 //                  the air each at a height of its own, two of them half a
 //                  loop apart, so they never meet.
 // With others on the way all this would fall on their figures, so those on
 // the ground go in a row at the path's edge, before everybody's boots, from
-// under the one who leads, back; those by the head over their owner's; at
-// most two fly about.
+// under the one who leads, back; those by the head over their owner's, a
+// second one of the same owner behind the first; at most two fly about.
 // A pet that hops about the figure (walk.roam) does so only while no other
 // is on the ground; beside others it hops in its place.
 
 /** @typedef {{ edge: 'front' | 'back', x: number, top?: number, bottom?: number, behind?: boolean }} Place */
-/** @typedef {{ walk: { size: number, feet?: number, fly?: boolean, roam?: boolean }, foot: Place, ride: Place }} Pet */
+/** @typedef {{ walk: { size: number, feet?: number, tall?: number, fly?: boolean, roam?: boolean }, foot: Place, ride: Place }} Pet */
 /** @typedef {{ width: number, height: number, riding: boolean }} Figure The box of the character, or of its mount with it. */
 /** @typedef {{ pet: Pet, member: number }} Walker A pet and whose it is, the character's own first (0). */
 /** @typedef {{ x: number, rise: number, from: 'figure' | 'ground', z: number, motion: 'walk' | 'pace' | 'hop' | 'roam' | 'fly', heights?: [number, number], lag: number }} Spot `heights`: the lowest and the highest bottom of the frame in its flight, over the scene's. */
@@ -59,18 +59,28 @@ const NEAR_X = { foot: -14, ride: -6 };
 // Over the heads, and how far ahead of its owner.
 const SKY = 134;
 const SKY_X = 24;
+// How much higher than the first the second one by the head flies.
+const SECOND = 8;
 // The bottoms of the boxes over the scene's, as in styles.css (.scene-walk:
 // --walker-bottom, --ride-bottom).
 const BOTTOM = { foot: 28, ride: 18 };
 // The heights of those that fly about, by the bottoms of their frames: from
 // just over the path, or over the backs of those on the ground, up to the
-// scene's top. What is drawn in the air (a wisp, the raven) is 35 px high.
+// scene's top. What is drawn in the air (a wisp, the raven) is 35 px high,
+// or as many as its data says (the Rusałka: `tall`).
 const AIR = { low: 24, overGround: 44, high: 132, top: 141, tall: 35 };
 
 /** @param {Pet} pet @param {boolean} riding */
 const placeOf = (pet, riding) => (riding ? pet.ride : pet.foot);
 /** @param {Pet} pet */
 const feet = (pet) => pet.walk.feet ?? FEET;
+// Between which bottoms of their frames those flying about meet one by the
+// head whose own frame has its bottom at `rise`.
+/** @param {Pet} pet @param {number} rise @returns {[number, number]} */
+const aloft = (pet, rise) => {
+  const from = rise + feet(pet) - FEET;
+  return [from, from + (pet.walk.tall ?? AIR.tall)];
+};
 
 // Which of the pets on the way show in a scene `width` wide, by their place
 // in `pets` (the character's own in the player's order, then the first of
@@ -98,11 +108,11 @@ export function petsShown(pets, { width, company }) {
 
 // The heights of `count` that fly about, the first the higher: null for one
 // alone in the air, which has the whole of it (styles.css); others share it,
-// under those by the head (`heads`, the bottoms of their frames) and over
-// them while there is room.
+// under those by the head (`heads`, see aloft) and over them while there is
+// room.
 /**
  * @param {number} count
- * @param {{ heads: number[], ground: boolean }} others
+ * @param {{ heads: [number, number][], ground: boolean }} others
  * @returns {([number, number] | null)[]}
  */
 function flightHeights(count, { heads, ground }) {
@@ -113,8 +123,8 @@ function flightHeights(count, { heads, ground }) {
     return [[from + share + AIR.tall, to], [from, from + share]];
   };
   if (heads.length === 0) return count > 1 ? halves(low, AIR.high) : [null];
-  const under = Math.min(...heads) - AIR.tall;
-  const over = Math.max(...heads) + AIR.tall;
+  const under = Math.min(...heads.map(([from]) => from)) - AIR.tall;
+  const over = Math.max(...heads.map(([, to]) => to));
   if (count === 1) return [[low, under]];
   return AIR.top - over >= 6 ? [[over, AIR.top], [low, under]] : halves(low, under);
 }
@@ -148,7 +158,7 @@ export function petSpots(pets, { width, figure, line = null }) {
       z: place.behind ? 1 : 3,
     };
   };
-  const heads = pets.filter((each, order) => kinds[order] === 'head').map(({ pet }) => (line ? SKY : BOTTOM[way] + own(pet).rise));
+  const heads = pets.filter((each, order) => kinds[order] === 'head').map(({ pet }, index) => aloft(pet, line ? SKY : BOTTOM[way] + own(pet).rise + SECOND * index));
   const flights = flightHeights(count.fly, { heads, ground: count.ground > 0 });
   return pets.map(({ pet, member }, order) => {
     const kind = kinds[order];
@@ -167,9 +177,10 @@ export function petSpots(pets, { width, figure, line = null }) {
       return { x: index === 0 ? -ahead - size : ahead, rise: Math.round((heights[0] + heights[1]) / 2), from: 'ground', z: 3, motion: 'fly', heights, lag: index * 8 };
     }
     if (kind === 'head') {
-      if (line) return { x: Math.round((line.at[member] ?? 0) + SKY_X - size / 2), rise: SKY, from: 'ground', z: 9, motion: 'walk', lag };
+      const before = pets.slice(0, order).filter((each, index) => kinds[index] === 'head' && each.member === member).length;
+      if (line) return { x: Math.round((line.at[member] ?? 0) + (before % 2 ? -SKY_X : SKY_X) - size / 2), rise: SKY, from: 'ground', z: 9, motion: 'walk', lag };
       const spot = own(pet);
-      return index === 0 ? { ...spot, motion: 'walk', lag } : { ...spot, x: -figure.width / 2 - size + REAR_REACH[way], rise: spot.rise + 8 * index, motion: 'walk', lag };
+      return index === 0 ? { ...spot, motion: 'walk', lag } : { ...spot, x: -figure.width / 2 - size + REAR_REACH[way], rise: spot.rise + SECOND * index, motion: 'walk', lag };
     }
     const beside = pet.walk.roam ? 'hop' : 'pace';
     if (line) {

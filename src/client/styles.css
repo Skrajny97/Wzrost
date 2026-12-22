@@ -13890,7 +13890,7 @@ button.farm-plot {
 /* The aura on the way (scenes.js lightWalker): the walking figure, or the
    rider with the mount, in its light, and its motes about it. */
 .scene-aura {
-  filter: drop-shadow(0 0 2px var(--aura-glow)) drop-shadow(0 0 5px var(--aura-glow));
+  filter: drop-shadow(0 0 2px var(--aura-glow)) drop-shadow(0 0 5px var(--aura-glow-2, var(--aura-glow)));
 }
 /* Riding, the rider and the mount each glow on their own: the rider moved on
    a layer of its own, and Safari lit the ride's box around
@@ -13900,7 +13900,7 @@ button.farm-plot {
 }
 .scene-ride.scene-aura > .scene-ride-mount,
 .scene-ride.scene-aura > .scene-ride-rider {
-  filter: drop-shadow(0 0 2px var(--aura-glow)) drop-shadow(0 0 5px var(--aura-glow));
+  filter: drop-shadow(0 0 2px var(--aura-glow)) drop-shadow(0 0 5px var(--aura-glow-2, var(--aura-glow)));
 }
 /* That light drawn once, ahead, under each picture it is around (scenes.js
    bakeAura); the filters above are what shows until it is there. */
@@ -24556,7 +24556,7 @@ button.tcard-slot {
 }
 
 .portrait-art .aura-halo {
-  filter: drop-shadow(0 0 4px var(--aura-glow)) drop-shadow(0 0 8px var(--aura-glow));
+  filter: drop-shadow(0 0 4px var(--aura-glow)) drop-shadow(0 0 8px var(--aura-glow-2, var(--aura-glow)));
   opacity: 0.55;
   animation: aura-halo 2.6s ease-in-out infinite;
   will-change: opacity;
@@ -24678,6 +24678,93 @@ button.tcard-slot {
   }
   34% {
     opacity: 0.95;
+  }
+}
+
+/* Bloom (the Aura Kwiatu Paproci): a golden rim of light fading into the blue
+   of the night, and two strands of motes, golden and blue, winding up round
+   the figure as one braid: big and bright in front of it, small behind. */
+.aura-motes--bloom span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  box-shadow: 0 0 5px 1px var(--aura-spark);
+  animation: aura-bloom 8.4s linear infinite;
+}
+
+.aura-motes--bloom span:nth-child(even) {
+  background: var(--aura-spark-2);
+  box-shadow: 0 0 5px 1px var(--aura-spark-2);
+}
+
+@keyframes aura-bloom {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 0), calc(var(--dy) * 0)) scale(0.5);
+  }
+  6.25% {
+    opacity: 0.91;
+    transform: translate(calc(var(--dx) * 0.71), calc(var(--dy) * 0.062)) scale(1.37);
+  }
+  12.5% {
+    opacity: 0.7;
+    transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 0.125)) scale(1.05);
+  }
+  18.75% {
+    opacity: 0.49;
+    transform: translate(calc(var(--dx) * 0.71), calc(var(--dy) * 0.188)) scale(0.73);
+  }
+  25% {
+    opacity: 0.4;
+    transform: translate(calc(var(--dx) * 0), calc(var(--dy) * 0.25)) scale(0.6);
+  }
+  31.25% {
+    opacity: 0.49;
+    transform: translate(calc(var(--dx) * -0.71), calc(var(--dy) * 0.312)) scale(0.73);
+  }
+  37.5% {
+    opacity: 0.7;
+    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * 0.375)) scale(1.05);
+  }
+  43.75% {
+    opacity: 0.91;
+    transform: translate(calc(var(--dx) * -0.71), calc(var(--dy) * 0.438)) scale(1.37);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0), calc(var(--dy) * 0.5)) scale(1.5);
+  }
+  56.25% {
+    opacity: 0.91;
+    transform: translate(calc(var(--dx) * 0.71), calc(var(--dy) * 0.562)) scale(1.37);
+  }
+  62.5% {
+    opacity: 0.7;
+    transform: translate(calc(var(--dx) * 1), calc(var(--dy) * 0.625)) scale(1.05);
+  }
+  68.75% {
+    opacity: 0.49;
+    transform: translate(calc(var(--dx) * 0.71), calc(var(--dy) * 0.688)) scale(0.73);
+  }
+  75% {
+    opacity: 0.4;
+    transform: translate(calc(var(--dx) * 0), calc(var(--dy) * 0.75)) scale(0.6);
+  }
+  81.25% {
+    opacity: 0.49;
+    transform: translate(calc(var(--dx) * -0.71), calc(var(--dy) * 0.812)) scale(0.73);
+  }
+  87.5% {
+    opacity: 0.7;
+    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * 0.875)) scale(1.05);
+  }
+  93.75% {
+    opacity: 0.91;
+    transform: translate(calc(var(--dx) * -0.71), calc(var(--dy) * 0.938)) scale(1.37);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 0), calc(var(--dy) * 1)) scale(0.5);
   }
 }
 
@@ -24926,14 +25013,16 @@ button.tcard-slot {
     radial-gradient(circle, rgba(214, 240, 255, 0.95) 0 10%, transparent 38%);
 }
 
+/* From past the left edge to past the right one: the band leans, so its
+   ends need more room than its middle, or a corner of it rests on the frame. */
 @keyframes portrait-frame-sweep {
   from {
-    transform: translateX(-60%);
+    transform: translateX(-75%);
   }
 
   30%,
   to {
-    transform: none;
+    transform: translateX(15%);
   }
 }
 
@@ -24968,6 +25057,32 @@ button.tcard-slot {
     opacity: 0;
     scale: 0.2;
     rotate: 90deg;
+  }
+}
+
+/* The ambers of the Słupy chramu: each lit from within in its turn, warm and
+   slow, a small glint in its middle; nothing sweeps over the wood. */
+.portrait-frame--amber .portrait-frame-glint {
+  width: 17cqw;
+  height: 17cqw;
+  background:
+    linear-gradient(90deg, transparent 38%, #fff3cf 50%, transparent 62%) center / 46% 7% no-repeat,
+    linear-gradient(0deg, transparent 38%, #fff3cf 50%, transparent 62%) center / 7% 46% no-repeat,
+    radial-gradient(circle, rgba(255, 206, 110, 0.85) 0 12%, rgba(255, 150, 40, 0.45) 30%, transparent 62%);
+  animation: portrait-frame-amber 6s ease-in-out infinite;
+}
+
+@keyframes portrait-frame-amber {
+  from,
+  26%,
+  to {
+    opacity: 0;
+    scale: 0.7;
+  }
+
+  12% {
+    opacity: 1;
+    scale: 1;
   }
 }
 

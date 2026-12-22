@@ -34,12 +34,15 @@ describe('the Sklep Systemu in the engine', () => {
         // 300)”; 3013–3016).
         ['frame-dragon', 'frame', 'Smocza ramka', 500],
         ['frame-stars', 'frame', 'Gwiezdna ramka', 500],
+        // The Slavic collection (the author, 22.12.2026: „trochę kosmetyków (w tym skórek) w stylu słowiańskim”).
+        ['frame-chram', 'frame', 'Słupy chramu', 500],
         ['frame-newyear', 'frame', 'Wybiła północ', 300],
         ['bg-spring', 'background', 'Źródło Systemu', 150],
         ['bg-tower', 'background', 'Wieża', 150],
         ['bg-camp', 'background', 'Obóz nocą', 150],
         ['bg-aurora', 'background', 'Zorza', 300],
         ['bg-throne', 'background', 'Sala tronowa', 300],
+        ['bg-grove', 'background', 'Gaj posągów', 300],
         ['sabertooth', 'mountSkin', 'Tygrys szablozębny', 1000],
         // The reindeer (1059 C, 1064): sold only in December (1049 A).
         ['reindeer', 'mountSkin', 'Renifer', 1000],
@@ -47,6 +50,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['bison', 'mountSkin', 'Żubr', 1000],
         ['stag', 'mountSkin', 'Jeleń', 1000],
         ['dragon', 'mountSkin', 'Smok', 1500],
+        ['turon', 'mountSkin', 'Turoń', 1200],
+        ['bies', 'mountSkin', 'Bies', 1200],
         ['aura-system', 'aura', 'Aura Systemu', 500],
         ['aura-ember', 'aura', 'Aura Żaru', 500],
         // The auras of #431 (the author, 17.12.2026: „opcja dodania nowych
@@ -55,6 +60,7 @@ describe('the Sklep Systemu in the engine', () => {
         ['aura-wrath', 'aura', 'Aura Gniewu', 500],
         ['aura-spell', 'aura', 'Aura Czarów', 500],
         ['aura-radiance', 'aura', 'Aura Jasności', 500],
+        ['aura-fern', 'aura', 'Aura Kwiatu Paproci', 500],
         // New Year's, on sale on its two days (newyear.js).
         ['aura-newyear', 'aura', 'Złote Iskry', 500],
         ['trail-light', 'trail', 'Świetliste ślady', 300],
@@ -66,6 +72,7 @@ describe('the Sklep Systemu in the engine', () => {
         ['trail-fire', 'trail', 'Ogniste ślady', 300],
         ['trail-frost', 'trail', 'Szronowe ślady', 300],
         ['trail-forest', 'trail', 'Ślady Puszczy', 300],
+        ['trail-fern', 'trail', 'Ślady Kwiatu Paproci', 300],
         // The pets (413, 414, "415 A"): each for 600 PS, the
         // will-o'-the-wisp too from 0.4.6 (till then 800; the author, 16.11.2026).
         ['fox', 'pet', 'Chowaniec: Lis', 600],
@@ -89,6 +96,10 @@ describe('the Sklep Systemu in the engine', () => {
         // as dear as the other new familiars.
         ['cat', 'pet', 'Chowaniec: Kot', 1000],
         ['dog', 'pet', 'Chowaniec: Pies', 1000],
+        // Three creatures of the old tales (the author: „Chowaniec też jakiś stwór”).
+        ['domowik', 'pet', 'Chowaniec: Domowik', 1000],
+        ['rusalka', 'pet', 'Chowaniec: Rusałka', 1000],
+        ['strzyga', 'pet', 'Chowaniec: Strzyga', 1000],
         // The outfits (skórki, 763 A: about 800 PS), the Cień's first.
         ['night-raven', 'outfit', 'Płaszcz Nocnego Kruka', 800],
         ['forest-lord', 'outfit', 'Strój Leśnego Pana', 800],
@@ -102,6 +113,13 @@ describe('the Sklep Systemu in the engine', () => {
         ['steppe', 'outfit', 'Strój Jeźdźca Stepów', 800],
         ['deep', 'outfit', 'Szata Głębin', 800],
         ['red-fox', 'outfit', 'Płaszcz Rudego Lisa', 800],
+        // The old gods, one for each class (the author, 22.12.2026: „Skórki
+        // musisz motyw wymyślić i zrobić każdą klasę w tym motywie”).
+        ['svarog', 'outfit', 'Zbroja Swaroga', 800],
+        ['devana', 'outfit', 'Strój Dziewanny', 800],
+        ['veles', 'outfit', 'Szata Welesa', 800],
+        ['dazhbog', 'outfit', 'Szaty Dadźboga', 800],
+        ['marzanna', 'outfit', 'Płaszcz Marzanny', 800],
         // The winter outfits of Szczodre Gody (1044), sold only in December.
         ['winter-warrior', 'outfit', 'Zbroja Szczodrych Godów', 800],
         ['winter-archer', 'outfit', 'Strój Zimowego Strzelca', 800],
@@ -114,10 +132,16 @@ describe('the Sklep Systemu in the engine', () => {
         ['camp-style-future', 'campStyle', 'Obóz przyszłości', 2000],
       ],
     );
+    // The Slavic collection came all on one day, and its goods tell which: a
+    // thing new in the shop is not one that nobody buys.
+    const collection = ['frame-chram', 'bg-grove', 'aura-fern', 'trail-fern', 'domowik', 'rusalka', 'strzyga', 'svarog', 'devana', 'veles', 'dazhbog', 'marzanna'];
+    const days = new Set(collection.map((id) => content.cosmetics.find((one) => one.id === id).since));
+    assert.equal(days.size, 1);
+    assert.match([...days][0], /^\d{4}-\d{2}-\d{2}$/);
     // A name in its frame's colour: gold brighter than the names' own gold.
     assert.deepEqual(
       content.cosmetics.filter((one) => one.kind === 'frame' && !one.event).map((one) => one.nameColor),
-      ['#ffd76a', '#8fe3ef', '#7fd36b', '#ff9a3c', '#b9c8ff', '#ffdf8a'],
+      ['#ffd76a', '#8fe3ef', '#7fd36b', '#ff9a3c', '#b9c8ff', '#ffb347', '#ffdf8a'],
     );
     // The winter set of Szczodre Gody (1044.2 B): only from the calendar's
     // 24th day (winter.js), and Andrzejki's background, only for fortunes on
