@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-gods-mage-female-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the rider from the first picture, the same pose, the same size, the same clothes and the same place, but a young woman: very long straight light brown hair, one long strand of it lying on the front of the chest, a soft young woman's face in a strict side profile, slimmer shoulders; the silver headband with bull horns, the black fur mantle, the dark green robe with silver edges, the white tunic with the red hem, as in the first picture; the short cloak hanging behind the saddle and ending above the foot, not touching the ground; the upper leg level and forward, the white tunic over the knee, one single dark boot hanging straight down, no second foot; both hands together in front holding short reins, no staff, no serpent; seen exactly from the side, facing right; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/riders/gods-mage-male-draft.png",
+      "usage": "the pattern: copy this rider's pose, size, place, strict side view, clothes, cloak and the one single boot exactly"
+    },
+    {
+      "path": "art/references/skins/gods-mage-female.png",
+      "usage": "only her face, her hair and her slimmer build; not her standing pose, not her long robe and nothing that she holds"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08068666524357267
+  },
+  "images": 4
+}
