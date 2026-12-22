@@ -21,6 +21,9 @@ final class StoreTests: XCTestCase {
     func testThePacksWithTheirPrices() async throws {
         // Asked straight first, so that a silent store says why.
         let products = try await Product.products(for: Store.packs)
+        if products.isEmpty {
+            do { _ = try await session.buyProduct(identifier: "ps_250") } catch { XCTFail("the test store: \(error)") }
+        }
         XCTAssertEqual(products.count, 4, "the simulator's store has \(products.map(\.id))")
         let offers = await Store.shared.offers()
         XCTAssertEqual(offers.compactMap { $0["id"] }, ["ps_250", "ps_500", "ps_1000", "ps_2500"])

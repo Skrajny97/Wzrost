@@ -50,7 +50,8 @@ final class PageTests: XCTestCase {
         window.rootViewController?.view.addSubview(webView)
         window.isHidden = false
         webView.load(URLRequest(url: App.page))
-        for _ in 0..<100 where try await run("return window.modules === 2") as? Bool != true { try await Task.sleep(for: .seconds(0.1)) }
+        // Longer than it takes: the shared machine is slow at times.
+        for _ in 0..<400 where try await run("return window.modules === 2") as? Bool != true { try await Task.sleep(for: .seconds(0.1)) }
     }
 
     override func tearDown() async throws {

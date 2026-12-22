@@ -76,9 +76,8 @@ jobs:
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 
-      # Signed for this machine only ("-", no account): Apple's stand-in of its
-      # store knows an app by its signature (StoreTests). What needs an
-      # account (ios/Insight.entitlements) is left out.
+      # Signed for this machine only ("-", no account), as Xcode does for the
+      # simulator. What needs an account (ios/Insight.entitlements) is left out.
       - name: Budowanie
         working-directory: ios
         run: |
@@ -128,9 +127,10 @@ jobs:
         run: |
           cat > "$RUNNER_TEMP/tests.sh" <<'END'
           only=$1
+          shift
           log="$RUNNER_TEMP/tests-${only//\//-}.log"
           result=0
-          xcodebuild test-without-building -project ios/Insight.xcodeproj -scheme Insight -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:"$only" > "$log" 2>&1 || result=$?
+          xcodebuild test-without-building -project ios/Insight.xcodeproj -scheme Insight -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:"$only" "$@" > "$log" 2>&1 || result=$?
           mkdir -p "$RUNNER_TEMP/film"
           grep -E '^ *t = ' "$log" | grep -viE 'typ(e|ing)' > "$RUNNER_TEMP/film/${only//\//-}-kroki.txt" || true
           grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
@@ -139,7 +139,14 @@ jobs:
 
       - name: Testy aplikacji
         if: matrix.part == 'budowa'
-        run: bash "$RUNNER_TEMP/tests.sh" InsightTests
+        run: bash "$RUNNER_TEMP/tests.sh" InsightTests -skip-testing:InsightTests/StoreTests
+
+      # Buying, against Apple's stand-in of its store. Only on the iOS before:
+      # in the simulator of the newest that store has nothing in it.
+      - name: Zakupy na niby
+        timeout-minutes: 10
+        if: matrix.part == 'droga'
+        run: bash "$RUNNER_TEMP/tests.sh" InsightTests/StoreTests
 
       - name: Droga nowego gracza
         timeout-minutes: 15
