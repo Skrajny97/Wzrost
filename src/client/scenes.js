@@ -320,7 +320,7 @@ function bakeAura(figure, color) {
       const [cell, tall] = [width + 2 * pad, height + 2 * pad];
       const light = h('div', { class: `${element.className.replace(/\bscene-aura\b/, '')} scene-light` });
       if (step) {
-        Object.assign(light.style, { width: `${cell}px`, height: `${tall}px`, margin: `${-pad}px` });
+        Object.assign(light.style, { height: `${tall}px`, margin: `${-pad}px` });
         step(light, { src: made[index], frames, columns: columnsOf(frames, cell), width: cell, height: tall });
         element.before(light);
         return;
@@ -614,6 +614,9 @@ function ride(clock, walk, character, place = 0) {
   // Riders side by side do not step as one.
   const lag = (Math.round(place * trot.frames * 0.37) * 1000) / trot.fps;
   const step = (window, pictures) => {
+    // Its hooves may reach out of its place among the others (`reach`).
+    window.style.left = `${-reachLeft}px`;
+    window.style.width = `${pictures.width}px`;
     const strip = stripOf(pictures);
     window.append(strip);
     clock.move(strip, placesOf(pictures), trot.fps, lag);

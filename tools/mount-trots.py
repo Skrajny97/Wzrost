@@ -437,7 +437,8 @@ def main():
         if trot.get('rig'):
             # The drawing it has had from the start, stepping by its plan in
             # tools/gait-rig.py, in the size it has in the game.
-            frames, seats = gait.frames(trot['rig'], Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA'))
+            start = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA')
+            frames, seats, room, bits = gait.frames(trot['rig'], patch(start, trot['patch'], (0, 0)) if trot.get('patch') else start)
         frames = frames if seats else [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
         if trot.get('own'):
             start = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA')
@@ -468,7 +469,7 @@ def main():
         if trot.get('bob', {}).get('seat'):
             sx, sy = trot['bob']['seat']
             seats = [(sx, sy + sunk) for sunk in trot['bob']['body']]
-        if trot.get('patch'):
+        if trot.get('patch') and not trot.get('rig'):
             sx, sy = trot['seat'] if trot.get('seat_in') == 'start' else seats[0]
             frames = [patch(frame, trot['patch'], (x - sx, y - sy)) for frame, (x, y) in zip(frames, seats)]
             # The Stajnia's picture is the start frame cut to the mount.
@@ -498,6 +499,8 @@ def main():
             'fps': trot['fps'],
             'seats': [list(seat) for seat in seats],
         }
+        if trot.get('rig') and any(room):
+            mounts[mount_id]['reach'] = list(room)
         if trot.get('flight'):
             mounts[mount_id] = {**fly(mount_id, trot['flight'], out_dir, layers, shadows, breath), **{key: value for key, value in mounts[mount_id].items() if key != 'file'}}
         if trot.get('walk'):
