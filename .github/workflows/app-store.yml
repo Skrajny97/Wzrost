@@ -14,7 +14,7 @@ name: App Store Connect
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/app-store.mjs, tools/app-store-card.mjs, tools/app-store-card.json, tools/app-store-card.jpg, .github/workflows/app-store.yml]
+    paths: [tools/app-store.mjs, tools/app-store-card.mjs, tools/app-store-prices.mjs, tools/app-store-card.json, tools/app-store-card.jpg, .github/workflows/app-store.yml]
   workflow_dispatch:
     inputs:
       task:
@@ -35,7 +35,7 @@ jobs:
     # Only from the working branch, and never in a copy of the repository.
     if: github.ref == 'refs/heads/ccr-4b1a11f5-e89xyi' && !github.event.repository.fork
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
