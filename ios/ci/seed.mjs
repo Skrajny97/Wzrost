@@ -48,26 +48,24 @@ export async function seed({ base, sql, login, password }) {
   const bag = Array.from({ length: 14 }, () => engine.randomItem(HERO.level - 2 + Math.floor(rng.next() * 4), rng, content, { classId: HERO.classId, maxClassLevel: hero.character.classLevel, rarityBonus: 3 }));
   const now = Date.now();
   await sql(
-    [
-      `DELETE FROM items WHERE character_id = ${own}`,
-      `UPDATE characters SET ${set({ ...looks(hero), hp: 1000000, hp_at: now, tutorial: null, gold: 48250, system_points: 120, time_points: 260, resources: { wood: 8420, stone: 6310, 'iron-ore': 3980 }, minerals: { ruby: 6, sapphire: 4, emerald: 5 } })} WHERE id = ${own}`,
-      ...hero.equipped.map((item) => `INSERT INTO items (character_id, slot, data, created_at) VALUES (${own}, ${quoted(item.slot)}, ${quoted(item)}, 1)`),
-      ...bag.map((item) => `INSERT INTO items (character_id, slot, data, created_at) VALUES (${own}, NULL, ${quoted(item)}, 1)`),
-      ...Object.entries(CAMP).map(([id, level]) => `INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (${own}, ${quoted(id)}, ${level}, 0, 1)`),
-      ...OTHERS.flatMap((one, index) => {
-        const key = `${login}-${index}`;
-        const { level, class_level, points, skills, evolution } = looks(player(one));
-        return [
-          `INSERT INTO users (login, password_hash, created_at, seen_at) VALUES (${quoted(key)}, 'x', 1, ${now})`,
-          `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, level, class_level, points, skills, evolution, position, hp, hp_at, seen_at, created_at)
-            VALUES ((SELECT id FROM users WHERE login = ${quoted(key)}), 'player', ${quoted(one.name)}, ${quoted(one.name.toLowerCase())}, ${quoted(one.classId)}, ${quoted(one.look)}, ${level}, ${class_level}, ${quoted(points)}, ${quoted(skills)}, ${quoted(evolution)}, ${quoted(content.classes.find((cls) => cls.id === one.classId).position)}, 1000, ${now}, ${now}, 1)`,
-        ];
-      }),
-      ...TALK.map(
-        ([who, text], index) =>
-          `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'global', user_id, id, name, level, class_id, ${quoted(text)}, ${now - (TALK.length - index) * 95000} FROM characters WHERE name = ${quoted(OTHERS[who - 1].name)}`,
-      ),
-    ].join('; '),
+    `DELETE FROM items WHERE character_id = ${own}`,
+    `UPDATE characters SET ${set({ ...looks(hero), hp: 1000000, hp_at: now, tutorial: null, gold: 48250, system_points: 120, time_points: 260, resources: { wood: 8420, stone: 6310, 'iron-ore': 3980 }, minerals: { ruby: 6, sapphire: 4, emerald: 5 } })} WHERE id = ${own}`,
+    ...hero.equipped.map((item) => `INSERT INTO items (character_id, slot, data, created_at) VALUES (${own}, ${quoted(item.slot)}, ${quoted(item)}, 1)`),
+    ...bag.map((item) => `INSERT INTO items (character_id, slot, data, created_at) VALUES (${own}, NULL, ${quoted(item)}, 1)`),
+    ...Object.entries(CAMP).map(([id, level]) => `INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (${own}, ${quoted(id)}, ${level}, 0, 1)`),
+    ...OTHERS.flatMap((one, index) => {
+      const key = `${login}-${index}`;
+      const { level, class_level, points, skills, evolution } = looks(player(one));
+      return [
+        `INSERT INTO users (login, password_hash, created_at, seen_at) VALUES (${quoted(key)}, 'x', 1, ${now})`,
+        `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, level, class_level, points, skills, evolution, position, hp, hp_at, seen_at, created_at)
+          VALUES ((SELECT id FROM users WHERE login = ${quoted(key)}), 'player', ${quoted(one.name)}, ${quoted(one.name.toLowerCase())}, ${quoted(one.classId)}, ${quoted(one.look)}, ${level}, ${class_level}, ${quoted(points)}, ${quoted(skills)}, ${quoted(evolution)}, ${quoted(content.classes.find((cls) => cls.id === one.classId).position)}, 1000, ${now}, ${now}, 1)`,
+      ];
+    }),
+    ...TALK.map(
+      ([who, text], index) =>
+        `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'global', user_id, id, name, level, class_id, ${quoted(text)}, ${now - (TALK.length - index) * 95000} FROM characters WHERE name = ${quoted(OTHERS[who - 1].name)}`,
+    ),
   );
   // An exploration that has just ended, its report still to take.
   await api('POST', '/api/hunts', { areaId: 'beaver-dams', minutes: 60 });
@@ -75,6 +73,6 @@ export async function seed({ base, sql, login, password }) {
   // What the game would ask at the first look, answered, so the film begins
   // with the game: the day's reward and the calendar's window taken, the
   // week's notice read, the chat's rules accepted.
-  for (const path of ['/api/streak', '/api/winter', '/api/wigilia', '/api/character/week/seen', '/api/chat/rules']) await api('POST', path, {}).catch(() => {});
+  for (const path of ['/api/streak', '/api/winter', '/api/wigilia', '/api/character/week/seen', '/api/chat/rules', '/api/account/name/hint']) await api('POST', path, {}).catch(() => {});
   return { login, password };
 }
