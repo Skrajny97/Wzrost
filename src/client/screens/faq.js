@@ -11,6 +11,7 @@ import { $, fill, h, icon } from '../dom.js';
 import { t } from '../i18n.js';
 import { writtenText } from '../links.js';
 import { motionOn } from '../motion.js';
+import { copyText, siteOrigin } from '../native-app.js';
 import { call, isUnlocked } from '../state.js';
 import { pageHeading, toast } from '../ui.js';
 
@@ -29,14 +30,14 @@ export function searched(entries, words) {
   });
 }
 
-const addressOf = (entry) => `${location.origin}/#/faq/${entry.id}`;
+const addressOf = (entry) => `${siteOrigin()}/#/faq/${entry.id}`;
 
 // The question with its address, on the clipboard; where the phone will not
 // copy, the note has the address to write down.
 function copy(entry) {
   const failed = () => toast(t('Nie udało się skopiować. Adres pytania: {address}', { address: addressOf(entry) }));
   try {
-    navigator.clipboard.writeText(`${entry.question} ${addressOf(entry)}`).then(() => toast(t('Skopiowano pytanie z linkiem. Wklej je na czacie.')), failed);
+    copyText(`${entry.question} ${addressOf(entry)}`).then(() => toast(t('Skopiowano pytanie z linkiem. Wklej je na czacie.')), failed);
   } catch {
     failed();
   }

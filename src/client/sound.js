@@ -6,6 +6,8 @@
 // volume is set in the settings and kept in this browser. The same audio
 // context plays the background music (music.js).
 
+import { haptic } from './native-app.js';
+
 const VOLUME_KEY = 'insight.effectsVolume';
 const OLD_SWITCH_KEY = 'wzrost.sound'; // the earlier on/off switch
 // 40% at first: with the music at 100% the author found the two best balanced.
@@ -286,7 +288,12 @@ const SOUNDS = {
   chest: () => [0, 0.07, 0.15, 0.24].forEach((delay, index) => bell(660 + index * 110, { gain: 0.04, delay, length: 0.5 })),
 };
 
+// The sounds the iPhone app answers with a tap of the phone (native-app.js):
+// a reward taken, something finished.
+const TAPS = { chest: 'success', done: 'success', 'evolution-transform': 'success' };
+
 export function playSound(name) {
+  if (volume > 0 && TAPS[name]) haptic(TAPS[name]);
   if (volume === 0 || !context || context.state !== 'running') return;
   try {
     const recorded = recordings?.effects?.[name];

@@ -15,6 +15,8 @@
 // counts and the element slides along the row. While it slides, the row is
 // not to be drawn anew (its `sliding` class says so).
 
+import { haptic } from './native-app.js';
+
 const HOLD = 350;
 // How far a finger may stray before the lift: further, it scrolls.
 const SLOP = 8;
@@ -118,7 +120,7 @@ export function slideInRow(element, row, { items, lifted: liftedClass, sliding, 
       point = { x: start.x, y: start.y };
       element.classList.add(liftedClass);
       row.classList.add(sliding);
-      navigator.vibrate?.(15);
+      haptic('light', 15);
       if (row.scrollWidth > row.clientWidth + 1) frame = requestAnimationFrame(roll);
     }, HOLD);
   });

@@ -12,6 +12,7 @@ import { changeFields, createChangeRatings } from './author-changes.js';
 import { createFaqEditor } from './author-faq.js';
 import { fill, h, icon } from '../dom.js';
 import { dateFormat, dateTimeFormat, formatNumber } from '../format.js';
+import { copyText } from '../native-app.js';
 import { call, state } from '../state.js';
 import { confirmAction, systemPanel, toast, withButton } from '../ui.js';
 
@@ -700,7 +701,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
     };
     const copy = () => {
       try {
-        navigator.clipboard.writeText(text).then(() => toast(`Skopiowano adresy: ${formatNumber(list.length)}.`), show);
+        copyText(text).then(() => toast(`Skopiowano adresy: ${formatNumber(list.length)}.`), show);
       } catch {
         show();
       }

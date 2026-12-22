@@ -20,6 +20,7 @@
 // while it has none. {name} is filled in from `vars`, in both languages.
 
 import { h } from './dom.js';
+import { apiFetch, tellLanguage } from './native-app.js';
 
 export const LANGUAGES = ['pl', 'en'];
 // The language chosen on this phone, and whether the server offered
@@ -95,7 +96,7 @@ export function englishForms(one, few, many) {
 async function loadStrings() {
   if (lang === 'pl' || stringsOf === lang) return;
   try {
-    const response = await fetch('/api/strings', { headers: { Accept: 'application/json', 'X-Lang': lang }, credentials: 'same-origin' });
+    const response = await apiFetch('/api/strings', { headers: { Accept: 'application/json', 'X-Lang': lang }, credentials: 'same-origin' });
     const data = response.ok ? await response.json() : null;
     strings = data?.strings ?? {};
     stringsOf = lang;
@@ -110,6 +111,8 @@ async function loadStrings() {
 const originals = new WeakMap();
 export function translatePage(root = document) {
   document.documentElement.lang = lang;
+  // The iPhone app's own words follow (native-app.js).
+  tellLanguage(lang);
   // Links to a page that has its own English (data-href-en), as the
   // terms and the privacy policy (0.2.3).
   for (const link of root.querySelectorAll('a[data-href-en]')) {
@@ -146,7 +149,7 @@ export async function prepareLanguage(health) {
 }
 
 async function sendLanguage(next) {
-  const response = await fetch('/api/me/language', {
+  const response = await apiFetch('/api/me/language', {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Lang': next },
     credentials: 'same-origin',

@@ -9,6 +9,7 @@
 
 import { h, icon } from './dom.js';
 import { t } from './i18n.js';
+import { inIosApp } from './native-app.js';
 import { openSheet, toast } from './ui.js';
 
 // The game's page in the Sklep Play (data/payments.json, play.package).
@@ -26,9 +27,10 @@ window.addEventListener('appinstalled', () => {
 // The app from the Sklep Play opens the game with its package as the
 // referrer, besides running it in a window of its own. Only its own
 // package: Chrome opened from a link in another app (Discord, Messenger)
-// has that app's package there.
+// has that app's package there. The iPhone app says so itself.
 export function runsAsApp() {
   return (
+    inIosApp() ||
     window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
     navigator.standalone === true ||
