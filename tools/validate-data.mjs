@@ -1868,17 +1868,23 @@ function checkMinerals(data, ids) {
     if (level <= before || gold < goldBefore) errors.push('professions.json: mining.veins.explorationGold musi rosnąć z poziomem');
   });
   const rarities = data.rarities.map((rarity) => rarity.id);
-  const gems = minerals.filter((mineral) => mineral.kind === 'gem');
+  // Those jewellery is made of, one for each rarity, and after them the
+  // stronger ones only to set (`setOnly`, 3046), each in its own colour.
+  const allGems = minerals.filter((mineral) => mineral.kind === 'gem');
+  const gems = allGems.filter((gem) => !gem.setOnly);
   const ores = minerals.filter((mineral) => mineral.kind === 'ore');
   if (gems.map((gem) => gem.rarity).join() !== rarities.join()) errors.push('professions.json: minerals musi mieć jeden kamień na każdą rzadkość, w kolejności z rarities.json');
-  gems.forEach((gem, index) => {
+  if (allGems.slice(0, gems.length).some((gem) => gem.setOnly)) errors.push('professions.json: kamienie z setOnly muszą stać po kamieniach biżuterii');
+  allGems.forEach((gem, index) => {
+    if (Boolean(gem.setOnly) !== Boolean(gem.color)) errors.push(`professions.json: kamień ${gem.id} potrzebuje setOnly i color razem`);
+    if (!rarities.includes(gem.rarity)) errors.push(`professions.json: kamień ${gem.id} ma nieznaną rzadkość`);
     if (gem.for) errors.push(`professions.json: kamień ${gem.id} nie ma for`);
     if (!(gem.setBonus > 0)) errors.push(`professions.json: kamień ${gem.id} potrzebuje setBonus`);
-    const before = gems[index - 1];
+    const before = allGems[index - 1];
     if (before && (gem.level <= before.level || gem.setBonus <= before.setBonus)) errors.push(`professions.json: kamień ${gem.id} musi mieć wyższy poziom i setBonus niż ${before.id}`);
   });
   for (const ore of ores) {
-    if (ore.rarity || ore.setBonus) errors.push(`professions.json: kruszec ${ore.id} nie ma rarity ani setBonus`);
+    if (ore.rarity || ore.setBonus || ore.setOnly) errors.push(`professions.json: kruszec ${ore.id} nie ma rarity, setBonus ani setOnly`);
     if (!ore.for) errors.push(`professions.json: kruszec ${ore.id} potrzebuje for`);
     for (const rarity of ore.for ?? []) if (!rarities.includes(rarity)) errors.push(`professions.json: kruszec ${ore.id} ma nieznaną rzadkość "${rarity}"`);
   }
@@ -1961,7 +1967,7 @@ const ENCYCLOPEDIA_TEXTS = [
   'accessories', 'tierItems', 'tierItemsFirst', 'tierLevels', 'itemDrop', 'itemDropAny', 'itemClasses', 'itemClass', 'itemAnyClass',
   'itemOtherClasses', 'itemWear', 'itemPattern', 'itemJewelPattern', 'itemBest', 'potionRecipe', 'potionHerbs', 'herbGather', 'herbEvent',
   'pantryFish', 'pantryCrops', 'pantryDishes', 'fishCatch', 'cropGrow', 'dishRecipe', 'dishBonus',
-  'materialSource', 'materialTannery', 'partTable', 'partExchange', 'partShop', 'mineralMine', 'mineralCraft', 'mineralGem', 'mineralOre', 'unknown',
+  'materialSource', 'materialTannery', 'partTable', 'partExchange', 'partShop', 'mineralMine', 'mineralCraft', 'mineralGem', 'mineralOre', 'mineralGemSet', 'unknown',
 ];
 
 function checkEncyclopedia(data) {

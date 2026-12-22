@@ -270,8 +270,9 @@ const towersTrip = (hash, read) => (onCombatHome(hash) && towersTour(hash, read)
 // when no other chapter waits. Not on the character's screens either. It
 // leads to the Profesje tab, from where the narrator itself opens the
 // Systemowa Kopalnia and points at the digging, then opens the Systemowa
-// Szlifiernia, points at its jewellery and at its Oprawianie tab, and ends
-// there.
+// Szlifiernia, points at its jewellery and at its Oprawianie tab, names the
+// other three professions of that level (3054 A) and ends there. A character
+// that heard the ending before has the whole chapter behind it.
 const onMine = (hash) => hash === '#/profesje/gornictwo';
 const onLapidary = (hash) => hash === '#/profesje/jubilerstwo';
 const towersWaiting = (read) => isUnlocked('towers') && !read.has('towers-ending');
@@ -663,6 +664,7 @@ const BEATS = {
   'mining-dig': { place: mark('mining-form'), go: mineTrip, when: (hash, read) => onMine(hash) && miningTour(hash, read) },
   'mining-jewels': { place: mark('jewel-patterns'), go: lapidaryTrip, when: atLapidary },
   'mining-setting': { place: mark('jewel-tab-set'), go: lapidaryTrip, when: atLapidary },
+  'mining-more': { go: lapidaryTrip, when: atLapidary },
   'mining-ending': { go: lapidaryTrip, when: atLapidary },
   // The Portale chapter, after all the others (738).
   'portals-welcome': { when: portalsDue },

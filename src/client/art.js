@@ -827,7 +827,7 @@ export const SPRITES = {
   // drawn in PixelLab (545).
   minerals: {
     size: 32,
-    ids: ['quartz', 'agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond', 'silver-ore', 'gold-ore', 'star-ore'],
+    ids: ['quartz', 'agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond', 'perun-ore', 'vyraj-ore', 'silver-ore', 'gold-ore', 'star-ore'],
   },
   // The fish of Rybołówstwo (data/professions.json, fish), 32×32, drawn in
   // PixelLab (1001, 1057).

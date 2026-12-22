@@ -1296,6 +1296,13 @@
       "voice": "audio/narration/mining-setting.mp3"
     },
     {
+      "id": "mining-more",
+      "kind": "card",
+      "chapter": "mining",
+      "text": ["To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie."],
+      "voice": "audio/narration/mining-more.mp3"
+    },
+    {
       "id": "mining-ending",
       "kind": "card",
       "chapter": "mining",

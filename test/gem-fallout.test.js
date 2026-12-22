@@ -175,7 +175,7 @@ describe('a gem falls out of an item lost, through the API', () => {
   test('"Rozbierz kilka": each item gives its gem back, jewellery its own gem and ore on top', async () => {
     await build('craft-table', 10);
     const own = salvageYield(ring(), content).minerals;
-    const ids = [await inBag(sword({ gem: 'emerald' })), await inBag(ring({ gem: 'emerald' })), await inBag(sword())];
+    const ids = [await inBag(sword({ gem: 'emerald' })), await inBag(ring({ gem: 'emerald', rolls: { part: 0.99, gem: 0.99 } })), await inBag(sword())];
     const taken = await call('POST', '/api/items/salvage', { cookie, body: { ids } });
     assert.equal(taken.status, 200, JSON.stringify(taken.data));
     assert.deepEqual(

@@ -100,7 +100,7 @@ export function jewelPatternFrom(item, learned, content) {
  * @param {Content} content
  * @returns {Mineral | undefined}
  */
-export const gemOf = (rarityId, content) => content.minerals.find((/** @type {Mineral} */ mineral) => mineral.kind === 'gem' && mineral.rarity === rarityId);
+export const gemOf = (rarityId, content) => content.minerals.find((/** @type {Mineral} */ mineral) => mineral.kind === 'gem' && mineral.rarity === rarityId && !mineral.setOnly);
 /**
  * @param {string} rarityId
  * @param {Content} content
@@ -352,8 +352,9 @@ export const companionSettingItem = (companion, slot, mark) => (companion.gear ?
  */
 export const gemOnCompanion = (companion, item, gemId) => ({ ...companion, gear: companion.gear.map((worn) => (worn === item ? { ...worn, gem: gemId } : worn)) });
 
-// The gem one rarity up from a gem (Kwarc → Agat → … → Diament), or null
-// for the rarest and for a mineral that is no gem.
+// The next stronger gem after a gem (Kwarc → Agat → … → Diament → Kamień
+// Peruna → Kamień Wyraju), or null for the strongest and for a mineral that
+// is no gem.
 /**
  * @param {string} gemId
  * @param {Content} content
@@ -362,9 +363,8 @@ export const gemOnCompanion = (companion, item, gemId) => ({ ...companion, gear:
 export function nextGem(gemId, content) {
   const gem = content.mineralsById[gemId];
   if (gem?.kind !== 'gem') return null;
-  const step = rarityStep(gem.rarity, content);
-  const up = content.minerals.filter((/** @type {Mineral} */ mineral) => mineral.kind === 'gem' && rarityStep(mineral.rarity, content) > step);
-  up.sort((/** @type {Mineral} */ a, /** @type {Mineral} */ b) => rarityStep(a.rarity, content) - rarityStep(b.rarity, content));
+  const up = content.minerals.filter((/** @type {Mineral} */ mineral) => mineral.kind === 'gem' && mineral.setBonus > gem.setBonus);
+  up.sort((/** @type {Mineral} */ a, /** @type {Mineral} */ b) => a.setBonus - b.setBonus);
   return up[0] ?? null;
 }
 

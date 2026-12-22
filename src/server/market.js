@@ -109,6 +109,7 @@ const rarityName = (id) => content().raritiesById[id]?.name ?? id;
 // the jewellery of its rarities.
 function mineralEffect(mineral) {
   if (!mineral) return null;
+  if (mineral.setOnly) return t('Oprawiony w przedmiot podnosi o {percent}% każdą jego wartość. Biżuterii z niego nie zrobisz.', { percent: Math.round(mineral.setBonus * 100) });
   if (mineral.kind === 'gem') return t('Oprawiony w przedmiot podnosi o {percent}% każdą jego wartość. Biżuteria z niego ma rzadkość: {rarity}.', { percent: Math.round(mineral.setBonus * 100), rarity: rarityName(mineral.rarity) });
   return t('Kruszec na oprawy biżuterii: {rarities}.', { rarities: (mineral.for ?? []).map(rarityName).join(', ') });
 }

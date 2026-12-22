@@ -38,7 +38,7 @@ import { playMinigame } from '../minigame.js';
 import { characterLook, portraitLayers } from '../cosmetics.js';
 import { CLASS_ICONS, SLOT_ICONS } from '../icons.js';
 import { itemTip } from '../item-tip.js';
-import { bareCompare, bareOf, bareTitle, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
+import { bareCompare, bareOf, bareTitle, chancesWords, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
 import { detailsFold, powerBox, powerChange, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 import { squareDoors } from '../square-doors.js';
@@ -1881,7 +1881,7 @@ export function mountProfessions(container, { params, navigate }) {
     // The parts the marked items make on the Stół rozbiórki, by kind.
     const partsOf = (marked) => {
       const parts = new Map();
-      for (const { salvage: what } of marked) if (what) parts.set(what.part, { color: what.color, count: (parts.get(what.part)?.count ?? 0) + what.parts });
+      for (const { salvage: what } of marked) if (what?.parts > 0) parts.set(what.part, { color: what.color, count: (parts.get(what.part)?.count ?? 0) + what.parts });
       return [...parts];
     };
     function update() {
@@ -1905,6 +1905,7 @@ export function mountProfessions(container, { params, navigate }) {
               ' ',
               partsOf(marked).map(([part, { color, count }], index) => [index > 0 && ', ', h('span', { class: 'item-name', vars: { '--rarity': color }, text: `${part} ×${formatNumber(count)}` })]),
               '.',
+              chancesWords(marked) && ` ${chancesWords(marked)}`,
             ],
       );
       roomNote.hidden = marked.length <= free;

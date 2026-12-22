@@ -1323,11 +1323,12 @@
         "salvage": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Rozbiórka biżuterii na Stole rozbiórki (autor 4.11.2026: „Niech wisiory amulety pierscienie itd. dają też z rozbiórki bardziej rzeczy do Jubilerstwa niż do Rzemieślnictwa”): części jest partsDivisor razy mniej niż z innego przedmiotu (co najmniej 1), kruszcu oprawy tyle sztuk, ile byłoby części, a od drugiej rzadkości dochodzi kamień o gemRarityDown rzadkość niżej. Kamień i kruszec przychodzą od razu, części po rozbiórce.",
-          "required": ["partsDivisor", "gemRarityDown"],
+          "description": "Rozbiórka biżuterii na Stole rozbiórki (autor 4.11.2026: „Niech wisiory amulety pierscienie itd. dają też z rozbiórki bardziej rzeczy do Jubilerstwa niż do Rzemieślnictwa”): części jest partsDivisor razy mniej niż z innego przedmiotu (co najmniej 1), kruszcu oprawy tyle sztuk, ile byłoby części, a z szansą gemChance dochodzi kamień tej samej rzadkości. Kamień i kruszec przychodzą od razu, części po rozbiórce.",
+          "required": ["partsDivisor", "madeParts", "gemChance"],
           "properties": {
             "partsDivisor": { "type": "integer", "minimum": 1 },
-            "gemRarityDown": { "type": "integer", "minimum": 1 }
+            "madeParts": { "type": "integer", "minimum": 1, "description": "Biżuteria zrobiona w Szlifierni: tyle części daje na każdym poziomie (3131 A), bo żadnych na nią nie poszło." },
+            "gemChance": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.6, "description": "Szansa na kamień rzadkości biżuterii." }
           }
         },
         "setting": {
@@ -1701,7 +1702,7 @@
           "rarity": {
             "type": "string",
             "minLength": 1,
-            "description": "Kamień: rzadkość biżuterii, którą wyznacza (rarities.json)."
+            "description": "Kamień: rzadkość biżuterii, którą wyznacza (rarities.json). Kamień z setOnly biżuterii nie wyznacza."
           },
           "for": {
             "type": "array",
@@ -1717,6 +1718,15 @@
             "type": "integer",
             "minimum": 1,
             "description": "Poziom Górnictwa, od którego się go kopie, i Jubilerstwa, od którego się go szlifuje i oprawia."
+          },
+          "setOnly": {
+            "const": true,
+            "description": "Kamień tylko do oprawiania (3046): biżuterii z niego nie ma, a z wyprawy, Podboju ani rozbiórki się go nie dostaje."
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Kolor nazwy kamienia z setOnly, bo rzadkość ma tę samą co Diament."
           },
           "formerLevel": {
             "type": "integer",

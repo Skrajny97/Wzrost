@@ -319,7 +319,8 @@
     "about": [
       "Kopiesz wszystko, co System już Ci odsłonił: kamienie szlachetne, po jednym na każdą rzadkość, i kruszce. Każdy poziom Górnictwa daje {yield}% więcej urobku.",
       "Po drodze kilof trafia na żyły złota. Dają średnio {share}% złota, które przynosi godzina wyprawy na Twoim poziomie postaci.",
-      "Kamienie i kruszce nie zajmują miejsca w plecaku. Kupi je złomiarz, a w Jubilerstwie zrobisz z nich biżuterię."
+      "Kamienie i kruszce nie zajmują miejsca w plecaku. Kupi je złomiarz, a w Jubilerstwie zrobisz z nich biżuterię.",
+      "Od 140. poziomu Górnictwa trafisz na Kamień Peruna, a od 170. na Kamień Wyraju. Są rzadsze i mocniejsze niż Diament."
     ],
     "texts": {
       "report": [
@@ -396,7 +397,7 @@
     "chances": { "common": 1, "rare": 1, "unique": 1, "epic": 1, "legendary": 1, "mythic": 1, "divine": 1 },
     "chancePerLevel": 0.005,
     "maxChance": 0.95,
-    "salvage": { "partsDivisor": 3, "gemRarityDown": 1 },
+    "salvage": { "partsDivisor": 3, "madeParts": 1, "gemChance": 0.5 },
     "setting": { "minutes": 15, "rarityTime": 2 },
     "transmute": { "cost": 10 },
     "mastery": { "from": 100, "to": 200, "chance": 0.1 },
@@ -407,7 +408,8 @@
       ],
       "set": [
         "W każdym przedmiocie może tkwić jeden kamień. Podnosi wszystkie wartości przedmiotu o tyle procent, ile podaje kamień: im rzadszy, tym więcej.",
-        "Nowy kamień niszczy poprzedni, a w miejsce kamienia oprawisz tylko mocniejszy. Kamień oprawisz od tego poziomu Jubilerstwa, od którego Górnictwo go znajduje."
+        "Nowy kamień niszczy poprzedni, a w miejsce kamienia oprawisz tylko mocniejszy. Kamień oprawisz od tego poziomu Jubilerstwa, od którego Górnictwo go znajduje.",
+        "Kamień Peruna i Kamień Wyraju tylko oprawisz w przedmiot. Biżuterii z nich nie zrobisz."
       ],
       "transmute": [
         "Z dziesięciu kamieni powstaje jeden kamień o stopień rzadszy. Przemiana dzieje się od razu i nie zajmuje postaci.",
@@ -456,6 +458,8 @@
     { "id": "sapphire", "kind": "gem", "name": "Szafir", "genitive": "Szafiru", "rarity": "legendary", "level": 50, "formerLevel": 40, "perHour": 0.12, "price": 32, "setBonus": 0.25, "description": "Głęboko niebieski i twardy jak stal." },
     { "id": "ruby", "kind": "gem", "name": "Rubin", "genitive": "Rubinu", "rarity": "mythic", "level": 80, "formerLevel": 60, "perHour": 0.06, "price": 64, "setBonus": 0.3, "description": "Czerwony jak żar w palenisku, a twardy jak szafir." },
     { "id": "diamond", "kind": "gem", "name": "Diament", "genitive": "Diamentu", "rarity": "divine", "level": 120, "formerLevel": 80, "perHour": 0.03, "price": 128, "setBonus": 0.35, "description": "Najtwardszy kamień Kopalni. W świetle mieni się wszystkimi kolorami tęczy." },
+    { "id": "perun-ore", "kind": "gem", "name": "Kamień Peruna", "genitive": "Kamienia Peruna", "rarity": "divine", "setOnly": true, "color": "#b9c8ff", "level": 140, "perHour": 0.015, "price": 256, "setBonus": 0.4, "description": "Kamień z miejsca, w które uderzył piorun. W środku wciąż iskrzy." },
+    { "id": "vyraj-ore", "kind": "gem", "name": "Kamień Wyraju", "genitive": "Kamienia Wyraju", "rarity": "divine", "setOnly": true, "color": "#b8f5b0", "level": 170, "perHour": 0.0075, "price": 512, "setBonus": 0.45, "description": "Jasny kamień z kraju wiecznej wiosny. Nawet zimą jest ciepły." },
     { "id": "silver-ore", "kind": "ore", "name": "Srebrny kruszec", "genitive": "Srebrnego kruszcu", "for": ["common", "rare", "unique"], "level": 1, "perHour": 5, "price": 2, "description": "Ruda srebra na oprawy biżuterii pospolitej, rzadkiej i unikalnej." },
     { "id": "gold-ore", "kind": "ore", "name": "Złoty kruszec", "genitive": "Złotego kruszcu", "for": ["epic", "legendary"], "level": 25, "perHour": 2.5, "price": 4, "description": "Ruda złota na oprawy biżuterii epickiej i legendarnej." },
     { "id": "star-ore", "kind": "ore", "name": "Gwiezdny kruszec", "genitive": "Gwiezdnego kruszcu", "for": ["mythic", "divine"], "level": 60, "perHour": 1.25, "price": 8, "description": "Ruda z odłamków gwiazd na oprawy biżuterii mitycznej i boskiej." }

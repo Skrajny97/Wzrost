@@ -106,10 +106,13 @@ describe('gifts for the residents in the engine', () => {
   test('gold and the commonest pieces give +10, a rarer piece more, and never less than a commoner one', () => {
     assert.equal(rules.relation[0], 10);
     assert.equal(giftRelation('gold', null, content), 10);
-    // Gems and materials: their rarity is their step.
-    for (const gem of content.minerals.filter((mineral) => mineral.kind === 'gem')) {
-      assert.equal(giftStep('gem', gem.id, content), content.rarities.findIndex((rarity) => rarity.id === gem.rarity), gem.id);
-    }
+    // Gems and materials: their rarity is their step, and those only to set
+    // (3046) stand a step apart above the Diament, at the same top relation.
+    content.minerals.filter((mineral) => mineral.kind === 'gem').forEach((gem, index) => {
+      assert.equal(giftStep('gem', gem.id, content), index, gem.id);
+      if (!gem.setOnly) assert.equal(index, content.rarities.findIndex((rarity) => rarity.id === gem.rarity), gem.id);
+      else assert.equal(giftRelation('gem', gem.id, content), giftRelation('gem', 'diamond', content), gem.id);
+    });
     content.rarities.forEach((rarity, index) => assert.equal(giftStep('material', `wolf-pelt:${rarity.id}`, content), index, rarity.id));
     assert.equal(giftRelation('material', 'material:common', content), 10);
     assert.ok(giftRelation('material', 'material:rare', content) > 10);
