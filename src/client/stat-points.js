@@ -13,8 +13,8 @@
 // may be looked through first (lootFirst). Without STATS_BY_HAND on the
 // server the character has no `giving`, and nothing here shows.
 
-import { h, fill, icon } from './dom.js';
-import { portraitFace } from './art.js';
+import { formShown, portraitFace } from './art.js';
+import { fill, h, icon } from './dom.js';
 import { formatNumber, plural } from './format.js';
 import { t } from './i18n.js';
 import { mountFaq } from './screens/faq.js';
@@ -379,7 +379,7 @@ function requestSheet() {
   const character = state.character;
   const stats = statsGiven(character);
   const pool = character.giving.anew.points;
-  const face = portraitFace(character.classId, character.appearance, { skin: character.skin, evolution: character.cosmetics?.form ?? character.evolution?.current?.id, outfit: character.cosmetics?.outfit, span: 60 });
+  const face = portraitFace(character.classId, character.appearance, { skin: character.skin, evolution: formShown({ classId: character.classId, evolution: character.evolution?.current?.id ?? null, form: character.cosmetics?.form ?? null }), outfit: character.cosmetics?.outfit, span: 60 });
   const choice = (title, text, more, className, onClick) =>
     h(
       'button',

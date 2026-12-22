@@ -209,12 +209,17 @@ export function offerPointsReset() {
   const offer = state.character?.evolutionReset;
   if (!offer || state.character.activity || !narratorIdle() || document.querySelector('dialog[open]')) return;
   const words = texts();
+  // Where the player gives the points by hand, all of them from the
+  // character's levels; they may go out by the class by themselves there too
+  // (stat-points.js).
+  const { giving } = state.character;
+  const byItself = simpleMode() || giving?.auto === true;
   const decide = (reset) => (event) =>
     withButton(event.currentTarget, async () => {
       try {
         const result = await call('POST', '/api/evolution/points', { reset });
         // In the simplified mode they go out again at once (1692 B).
-        if (result.reset) toast(simpleMode() ? words.resetDoneSimple : words.resetDone);
+        if (result.reset) toast(byItself ? words.resetDoneSimple : words.resetDone);
       } finally {
         // Refused (the character set out from another device, say), the
         // window waits for the character as read again.
@@ -224,11 +229,11 @@ export function offerPointsReset() {
   openDecision(
     h('p', { class: 'system-label', text: '[ SYSTEM ]' }),
     h('h2', { class: 'sheet-title', text: words.resetTitle }),
-    h('p', { class: 'sheet-text', text: simpleMode() ? words.resetTextSimple : words.resetText }),
+    h('p', { class: 'sheet-text', text: simpleMode() ? words.resetTextSimple : giving ? words.resetTextHand : words.resetText }),
     h(
       'p',
       { class: 'sheet-text evolution-reset-pool' },
-      filled(offer.bonus > 0 ? words.resetPoolBonus : words.resetPool, {
+      filled(giving ? words.resetPoolHand : offer.bonus > 0 ? words.resetPoolBonus : words.resetPool, {
         points: formatNumber(offer.total),
         character: formatNumber(offer.character),
         class: formatNumber(offer.class),

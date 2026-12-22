@@ -141,6 +141,7 @@
             "minLength": 1,
             "description": "Akapity w osobnych wierszach; wiersz zaczynający się od „- ” jest punktem listy."
           },
+          "switch": { "enum": ["stats"], "description": "Część gry z własnym przełącznikiem, o której mówi pytanie: do jego włączenia pytania nie ma (stats: STATS_BY_HAND)." },
           "screen": {
             "type": "string",
             "description": "Ekran, do którego prowadzi przycisk pod odpowiedzią (screens)."

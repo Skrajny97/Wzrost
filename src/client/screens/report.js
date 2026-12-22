@@ -27,7 +27,7 @@ import {
   trackUnknownOn,
   unlockInfo,
 } from '../state.js';
-import { goToPoints, lootFirst } from '../stat-points.js';
+import { goToPoints, lootFirst, pointsSheet } from '../stat-points.js';
 import { guided, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { materialIcon } from '../craft-table.js';
 import { droppedCardsSection } from '../cards.js';
@@ -84,7 +84,9 @@ function pointsBox(report) {
   });
   box.append(
     h('p', { class: 'system-text', text: t('Wolne punkty statystyk: {count}.', { count: formatNumber(character.freePoints) }) }),
-    h('div', { class: 'report-points-buttons' }, auto, h('a', { class: 'button button--world button--small system-action', href: '#/postac/statystyki', text: t('Rozdaj ręcznie') })),
+    h('div', { class: 'report-points-buttons' }, auto, character.giving
+        ? h('button', { type: 'button', class: 'button button--world button--small system-action', text: t('Rozdaj suwakami'), onClick: () => pointsSheet({ onSent: () => box.replaceChildren(h('p', { class: 'system-text report-points-done', text: t('Punkty rozdane.') })) }) })
+        : h('a', { class: 'button button--world button--small system-action', href: '#/postac/statystyki', text: t('Rozdaj ręcznie') })),
   );
   return box;
 }

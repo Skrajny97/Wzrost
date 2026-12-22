@@ -110,6 +110,8 @@ const OPEN = new Set([
   'POST /api/character/points/preview',
   'GET /api/characters',
   'POST /api/characters/choose',
+  'POST /api/character',
+  'DELETE /api/character',
   'POST /api/character/name',
   'POST /api/account/name',
   'POST /api/guild/name',
@@ -158,7 +160,8 @@ export function pointsFirst({ request, now }, waiting) {
 // --- The two weeks of free changes of affixes (3338) ----------------------
 
 // The moment the change came: the first request with the switch on writes it
-// down (server_settings), and it never moves again.
+// down (server_settings), and it never moves again. A read that fails leaves
+// it for the next request.
 const KEY = 'stats_by_hand_at';
 let since = null;
 
@@ -166,12 +169,15 @@ export async function statsByHandSince(db, now) {
   if (!statsByHandOn()) return null;
   if (since !== null) return since;
   const read = async () => Number(await db.prepare('SELECT value FROM server_settings WHERE key = ?').bind(KEY).first('value')) || null;
-  let at = await read();
-  if (at === null) {
-    await db.prepare('INSERT INTO server_settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING').bind(KEY, String(now)).run();
-    at = await read();
+  try {
+    since = await read();
+    if (since === null) {
+      await db.prepare('INSERT INTO server_settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING').bind(KEY, String(now)).run();
+      since = await read();
+    }
+  } catch (error) {
+    console.error(error);
   }
-  since = at;
   return since;
 }
 

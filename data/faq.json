@@ -53,6 +53,11 @@
       "hash": "#/postac"
     },
     {
+      "id": "stats",
+      "label": "Przejdź do Statystyk",
+      "hash": "#/postac/statystyki"
+    },
+    {
       "id": "skills",
       "label": "Przejdź do Umiejętności",
       "hash": "#/postac/umiejetnosci"
@@ -172,6 +177,29 @@
       "screen": "hermit",
       "question": "Czy mogę zmienić wybraną ewolucję?",
       "answer": "Tak, u Pustelnika w Osadzie. Pierwsza zmiana jest za darmo, a każda następna kosztuje złoto. Umiejętności nowej ewolucji zaczynasz od zera, a punkty ze starych wracają do rozdania."
+    },
+    {
+      "id": "stat-points",
+      "topic": "character",
+      "screen": "stats",
+      "switch": "stats",
+      "question": "Skąd mam punkty statystyk i jak je rozdać?",
+      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nStatystyki spoza Twojej klasy też coś dają, ale tylko mały dodatek."
+    },
+    {
+      "id": "stat-reset",
+      "topic": "character",
+      "screen": "stats",
+      "switch": "stats",
+      "question": "Czy mogę zmienić rozdane punkty?",
+      "answer": "Tak, przyciskiem „Wyzeruj punkty” w Statystykach. Do 20. poziomu postaci jest za darmo, a potem zużywa Zwój Niepamięci. Zwój dostajesz od Systemu za każdą ewolucję, a kolejny sprzeda Ci Pustelnik w Osadzie."
+    },
+    {
+      "id": "stat-anew",
+      "topic": "character",
+      "switch": "stats",
+      "question": "Dlaczego gra prosi mnie o rozdanie punktów na nowo?",
+      "answer": "Statystyki działają teraz inaczej: klasa daje tylko dwie główne, a o reszcie decydujesz Ty. Dlatego każda postać rozdaje wszystkie swoje punkty jeszcze raz. Nic nie przepada: kto miałby teraz mniej punktów niż przedtem, dostał różnicę.\n- Reszta gry poczeka, aż rozdasz wszystkie punkty.\n- Wyprawa, która trwa, skończy się po staremu. Gra zapyta o punkty dopiero po niej.\n- Nie wiesz, co wybrać? „Rozdaj według klasy” zrobi to za Ciebie, a punkty możesz potem zmienić.\nPrzez dwa tygodnie od zmiany Zaklinaczka za darmo zmieni afiksy statystyk spoza Twojej klasy, każdy raz."
     },
     {
       "id": "skin",
