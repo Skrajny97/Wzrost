@@ -312,6 +312,10 @@
         // Wigilia (src/server/wigilia.js): Mikołaj's gift all day, every
         // day, once a day, so it can be tried before Christmas Eve.
         "WIGILIA": "test",
+        // Niebo życzeń (src/server/newyear.js): New Year's Eve and New
+        // Year's Day over and over, five minutes each. The game takes "on",
+        // the event on its two days; without it there is nothing of it.
+        "NEWYEAR": "test",
         // The payments for Punkty Systemu: off here. The app from the Sklep
         // Play opens the game's own address, not this one, so Google Play
         // Billing has nothing to buy on the test version; Stripe has no keys

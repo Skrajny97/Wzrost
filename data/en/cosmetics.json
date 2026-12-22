@@ -25,6 +25,10 @@
       "name": "Hoarfrost",
       "description": "A frame bound in ice, with icicles and snowflakes in the corners. Every few seconds a frosty gleam runs across it. Part of the Generous Feast winter set: a reward for all 24 calendar windows, or for System Points."
     },
+    "frame-newyear": {
+      "name": "The Stroke of Midnight",
+      "description": "Midnight blue enamel in silver, golden fireworks in the corners and a clock at the top just striking midnight. Every few seconds a gleam runs across the frame and the fireworks sparkle. On sale only on 31 December and 1 January."
+    },
     "frame-guild-banner": {
       "name": "Banner Frame",
       "description": "A portrait frame with the guild banner. Every few seconds a gleam runs across it. Only from the Guild Stall, for Guild Marks."
@@ -60,6 +64,10 @@
     "bg-izba": {
       "name": "Room by the Hearth",
       "description": "A warm room on Christmas Eve: a fire in the hearth, stockings for gifts and a Christmas tree. Only from Santa's gift."
+    },
+    "bg-newyear": {
+      "name": "Night of Fireworks",
+      "description": "A snowy village at midnight under golden, red and silver fireworks. Only for a firework lit on New Year's Eve or New Year's Day."
     },
     "sabertooth": {
       "name": "Sabre-Toothed Tiger",
@@ -100,6 +108,10 @@
     "aura-radiance": {
       "name": "Radiant Aura",
       "description": "The character shines pure white, and little stars flash and fade around it."
+    },
+    "aura-newyear": {
+      "name": "Golden Sparks",
+      "description": "The character gleams in warm gold and sparks fly around it as from a sparkler. On sale only on 31 December and 1 January."
     },
     "aura-sniezyca": {
       "name": "Snowstorm",
@@ -220,6 +232,10 @@
     "winter-shadow": {
       "name": "Winter Night Cloak",
       "description": "A black cloak with white fur, a red scarf over the face and ice daggers. The Shadow wears it on the portrait, on the march and in the saddle, in every evolution. On sale only in December."
+    },
+    "newyear-night": {
+      "name": "New Year's Eve Attire",
+      "description": "Midnight blue velvet in golden sparks, a fur-trimmed hat, a golden mask and a sparkler in the hand. For every class: on the portrait, walking and in the saddle, at every evolution. On sale only on 31 December and 1 January."
     },
     "camp-style-future": {
       "name": "Camp of the Future",

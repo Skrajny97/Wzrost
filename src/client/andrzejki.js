@@ -17,6 +17,7 @@ import { goldArt, omenSprite, timePointsArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
+import { wishLines } from './newyear.js';
 import { call, setCharacter, state } from './state.js';
 import { toast, withButton } from './ui.js';
 
@@ -27,11 +28,16 @@ const words = () => state.content?.winter?.andrzejki?.texts ?? null;
 let told = null;
 
 // The lines under the week's: each omen still running, its premium and the
-// hour it ends; nothing when none runs.
+// hour it ends, and the New Year's wishes with theirs (newyear.js); nothing
+// when none runs.
 export function omenLines(character = state.character) {
+  const lines = [...tellOmens(character), ...wishLines(character)];
+  return lines.length > 0 ? lines : null;
+}
+function tellOmens(character) {
   const texts = words();
   const active = character?.andrzejki?.active ?? [];
-  if (!texts || active.length === 0) return null;
+  if (!texts) return [];
   return active.map((omen) =>
     h(
       'p',

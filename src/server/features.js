@@ -52,6 +52,8 @@ let cards = false;
 let winterTest = false;
 let andrzejkiTest = false;
 let wigiliaTest = false;
+let newYear = false;
+let newYearTest = false;
 let conquest = false;
 let conquestBars = false;
 let friendDuels = false;
@@ -89,6 +91,8 @@ export function readFeatures(env) {
   winterTest = env.WINTER === 'test';
   andrzejkiTest = env.ANDRZEJKI === 'test';
   wigiliaTest = env.WIGILIA === 'test';
+  newYear = env.NEWYEAR === 'on' || env.NEWYEAR === 'test';
+  newYearTest = env.NEWYEAR === 'test';
   conquest = env.CONQUEST === 'on';
   conquestBars = env.CONQUEST_BARS === 'on';
   friendDuels = env.FRIEND_DUELS === 'on';
@@ -211,6 +215,12 @@ export const andrzejkiTestOn = () => andrzejkiTest;
 // December 3:00 everywhere; where WIGILIA is "test" (the test version) all
 // day, every day, once a day, so it can be tried before Christmas Eve.
 export const wigiliaTestOn = () => wigiliaTest;
+// Niebo życzeń (newyear.js), the fireworks of 31 December and 1 January:
+// accepted by the author (3087, 22.12.2026). "on": on its two days; "test"
+// (the test version): over and over, five minutes of the eve and five of New
+// Year's Day; without the setting nothing of it is in the game.
+export const newYearOn = () => newYear;
+export const newYearTestOn = () => newYearTest;
 // Podbój, the Ziemie Niczyje of the new Gildia (1415–1442; conquest.js),
 // where CONQUEST is "on": the game and the test version from 0.6.16 (the
 // author's 1442) and local work (npm run dev). Off (the tests, unless one

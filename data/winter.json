@@ -330,5 +330,79 @@
       "changed": "Coś się zmieniło w międzyczasie. Spróbuj jeszcze raz.",
       "film": "Film: Mikołaj przychodzi przez komin z prezentem"
     }
+  },
+  "newyear": {
+    "$comment": "Niebo życzeń, Sylwester i Nowy Rok (3087–3094, 22.12.2026; src/engine/newyear.js, src/server/newyear.js, src/client/newyear.js), tylko gdzie NEWYEAR to on albo test. from: pierwszy dzień; przed nim nic z tego nie widać, także osiągnięcia. 31 grudnia i 1 stycznia (czas polski, całe dni) każda postać odpala raz dziennie fajerwerk nad zaśnieżoną Osadą i wybiera do niego życzenie (wishes): przez hours godzin value procent więcej jednego rodzaju premii tygodni (kind jak w weeks.json), w kolorze color i kształcie burst (willow, peony, ring albo snow). Każdy fajerwerk daje rewards, pierwszy także tło portretu background, a fajerwerki w oba dni dopisują do feats postaci feat, z którego liczy się osiągnięcie z tytułem. sky.latest: ile ostatnich fajerwerków innych graczy pokazuje okno. scene: niebo i Osada, 160 × 160. O północy okno odlicza i gra pokaz z rokiem z iskier, który 1 stycznia można obejrzeć jeszcze raz; pokaz niczego nie daje. Wersja testowa (NEWYEAR: test) gra całość w kółko w 10 minut: 5 minut jak 31 grudnia, z odliczaniem do północy, i 5 minut jak 1 stycznia.",
+    "from": "2026-12-31",
+    "hours": 24,
+    "value": 10,
+    "rewards": {
+      "systemPoints": 50,
+      "timePoints": 50
+    },
+    "background": "bg-newyear",
+    "feat": "newyear",
+    "scene": "/art/newyear/night.png",
+    "sky": {
+      "latest": 12
+    },
+    "wishes": [
+      {
+        "id": "wealth",
+        "name": "Bogactwo",
+        "kind": "gold",
+        "color": "#ffd257",
+        "burst": "willow"
+      },
+      {
+        "id": "strength",
+        "name": "Siła",
+        "kind": "xp",
+        "color": "#ff5a4a",
+        "burst": "peony"
+      },
+      {
+        "id": "luck",
+        "name": "Szczęście",
+        "kind": "items",
+        "color": "#6fe06a",
+        "burst": "ring"
+      },
+      {
+        "id": "wisdom",
+        "name": "Mądrość",
+        "kind": "profession-xp",
+        "color": "#8fd0ff",
+        "burst": "snow"
+      }
+    ],
+    "texts": {
+      "label": "Sylwester i Nowy Rok",
+      "title": "Niebo życzeń",
+      "toMidnight": "Do północy",
+      "toMidnightPoland": "Do północy w Polsce",
+      "year": "Nowy Rok",
+      "lead": "Wybierz życzenie noworoczne",
+      "lit": "Ogień Twojego życzenia rozbłysnął na niebie",
+      "count": "Fajerwerki na niebie: {count}",
+      "here": "Stuknij tutaj",
+      "sky": "Niebo nad Osadą. Stuknij, żeby odpalić fajerwerk.",
+      "wishes": "Życzenie",
+      "gives": "Za fajerwerk",
+      "background": "tło portretu",
+      "eveDay": "31 grudnia",
+      "newDay": "1 stycznia",
+      "dayLit": "odpalony",
+      "both": "Za oba dni osiągnięcie z tytułem",
+      "show": "Pokaz z północy",
+      "close": "Zamknij",
+      "tab": "Niebo życzeń: Twój fajerwerk czeka",
+      "tabLit": "Niebo życzeń",
+      "running": "Życzenie: {wish}",
+      "report": "Życzenie {wish}: {effects}.",
+      "closed": "Niebo życzeń czeka 31 grudnia i 1 stycznia.",
+      "already": "Dzisiejszy fajerwerk jest już na niebie.",
+      "changed": "Coś się zmieniło w międzyczasie. Spróbuj jeszcze raz."
+    }
   }
 }

@@ -226,7 +226,7 @@ export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season
   if (item.season && item.season !== season) return { code: 'out_of_season', message: 'Ten przedmiot jest w sprzedaży tylko w grudniu.' };
   if (item.sale && !sale) return { code: 'not_on_sale', message: 'Tego przedmiotu nie ma teraz w sprzedaży.' };
   if (item.kind === 'mountSkin' && !mount) return { code: 'no_mount', message: 'Najpierw kup wierzchowca w Stajni.' };
-  if (item.kind === 'outfit' && item.classId !== classId) return { code: 'other_class', message: 'Ta skórka jest dla innej klasy.' };
+  if (item.kind === 'outfit' && item.classId && item.classId !== classId) return { code: 'other_class', message: 'Ta skórka jest dla innej klasy.' };
   if (systemPoints < (sale?.price ?? item.price)) return { code: 'not_enough_points', message: 'Brakuje Punktów Systemu.' };
   return null;
 }

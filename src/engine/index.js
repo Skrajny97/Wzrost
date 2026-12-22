@@ -133,6 +133,7 @@ export * from './winter.js';
 export * from './limited-goods.js';
 export * from './andrzejki.js';
 export * from './wigilia.js';
+export * from './newyear.js';
 export * from './orbs.js';
 export * from './profession-orbs.js';
 export * from './world-boss.js';

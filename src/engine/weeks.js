@@ -58,7 +58,7 @@ import { decimalText } from './text.js';
 const DAY = 86400000;
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ kind: string, value: number, stat?: string, omen?: string, patron?: string }} WeekEffect An effect of a week (data/weeks.json), or of an Andrzejki omen kept with it (`omen`, andrzejki.js), or of the guild's patron from the Kącina (`patron`, guild-shrine.js, 1201 A). */
+/** @typedef {{ kind: string, value: number, stat?: string, omen?: string, wish?: string, patron?: string }} WeekEffect An effect of a week (data/weeks.json), or of an Andrzejki omen kept with it (`omen`, andrzejki.js), or of a New Year's wish (`wish`, newyear.js), or of the guild's patron from the Kącina (`patron`, guild-shrine.js, 1201 A). */
 /** @typedef {{ number?: number, effects?: WeekEffect[] } & Record<string, any>} Week A week as an activity keeps it ({ number, effects }). */
 /** @typedef {{ timeZone: string, startsAt: number, endsAt: number, isoYear: number, iso: number }} Span */
 
@@ -279,7 +279,7 @@ const CHANGED = {
  * @returns {string | null}
  */
 export function weekLine(hunt, content) {
-  const changed = effectsOf(hunt.week).filter((effect) => !effect.omen && !effect.patron && CHANGED[effect.kind]?.(hunt));
+  const changed = effectsOf(hunt.week).filter((effect) => !effect.omen && !effect.wish && !effect.patron && CHANGED[effect.kind]?.(hunt));
   const name = content.weeksByNumber?.[hunt.week?.number]?.name;
   if (changed.length === 0 || !name) return null;
   return content.weeks.texts.report.replace('{week}', name).replace('{effects}', weekEffectsText(changed, content, true));
@@ -304,7 +304,25 @@ export function omenLines(hunt, content) {
     const name = rules.omens.find((/** @type {{ id: string }} */ omen) => omen.id === id)?.name ?? id;
     return rules.texts.report.replace('{omen}', name).replace('{effects}', weekEffectsText(changed.filter((effect) => effect.omen === id), content, true));
   });
-  return [...omens, ...patronLines(hunt, content)];
+  return [...omens, ...wishLines(hunt, content), ...patronLines(hunt, content)];
+}
+
+// The System's lines of a report on the New Year's wishes the hunt kept
+// (the effects of `hunt.week` marked with their wish, newyear.js) that
+// changed its result ("Życzenie Siła: +10% XP z walk.").
+/**
+ * @param {Record<string, any>} hunt
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function wishLines(hunt, content) {
+  const rules = content.winter?.newyear;
+  if (!rules) return [];
+  const changed = effectsOf(hunt.week).filter((effect) => effect.wish && CHANGED[effect.kind]?.(hunt));
+  return [...new Set(changed.map((effect) => effect.wish))].map((id) => {
+    const name = rules.wishes.find((/** @type {{ id: string }} */ wish) => wish.id === id)?.name ?? id;
+    return rules.texts.report.replace('{wish}', name).replace('{effects}', weekEffectsText(changed.filter((effect) => effect.wish === id), content, true));
+  });
 }
 
 // The System's line of a report on the guild's patron the hunt kept (the

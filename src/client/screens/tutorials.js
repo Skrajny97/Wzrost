@@ -20,18 +20,19 @@ import { confirmAction, foldPart, toast, withButton } from '../ui.js';
 // The parts: the introduction, then the chapters in the order the data
 // lists them, each once the character has come to it (one of its lines told
 // or passed: a chapter skipped counts too); for a character made before the
-// narrator (no list of lines read), which heard none of them, every part.
+// narrator (no list of lines read), which heard none of them, every part,
+// an event's (`event`) only while it is on.
 // Their lines with words for this character (narrator.js).
 function parts() {
   const tutorial = state.content.tutorial;
   const before = !state.character?.tutorial;
   const read = new Set(state.character?.tutorial ?? []);
   const shown = (line) => line.kind !== 'tap' && line.speaker !== 'author' && lineWords(line).some((text) => text.trim() !== '');
-  const reached = (id) => before || tutorial.lines.some((line) => line.chapter === id && read.has(line.id));
+  const reached = (id, event) => (before && (!event || Boolean(state.character[event]))) || tutorial.lines.some((line) => line.chapter === id && read.has(line.id));
   return [
     { id: 'intro', title: tutorial.introTitle, lines: tutorial.lines.filter((line) => !line.chapter && shown(line)) },
     ...Object.entries(tutorial.chapters)
-      .filter(([id]) => reached(id))
+      .filter(([id, chapter]) => reached(id, chapter.event))
       .map(([id, chapter]) => ({ id, title: chapter.title, replay: Boolean(chapter.replay), lines: tutorial.lines.filter((line) => line.chapter === id && shown(line)) })),
   ].filter((part) => part.lines.length > 0);
 }

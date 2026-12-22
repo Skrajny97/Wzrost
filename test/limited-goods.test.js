@@ -23,6 +23,8 @@ const withItems = (...items) => {
 };
 const SET = ['frame-szron', 'bg-szczodre', 'aura-sniezyca'];
 const DECEMBER = ['reindeer', 'winter-warrior', 'winter-archer', 'winter-mage', 'winter-cleric', 'winter-shadow'];
+// New Year's own goods, sold on its two days (newyear.js).
+const NEW_YEAR = ['frame-newyear', 'aura-newyear', 'newyear-night'];
 
 describe('the goods sold only until some day', () => {
   test('on 22 December: the winter set to the 24th, then the reindeer and the winter outfits to the 31st', () => {
@@ -43,8 +45,10 @@ describe('the goods sold only until some day', () => {
     assert.deepEqual(ids(limitedGoods(winterTime(2026, 12, 12, 0), content)), [...SET, ...DECEMBER]);
     assert.deepEqual(ids(limitedGoods(winterTime(2026, 12, 24, 23, 59), content)), [...SET, ...DECEMBER]);
     assert.deepEqual(ids(limitedGoods(winterTime(2026, 12, 25, 0), content)), DECEMBER);
-    assert.deepEqual(ids(limitedGoods(winterTime(2026, 12, 31, 23, 59), content)), DECEMBER);
-    assert.deepEqual(limitedGoods(winterTime(2027, 1, 1, 0), content), []);
+    assert.deepEqual(ids(limitedGoods(winterTime(2026, 12, 30, 23, 59), content)), DECEMBER);
+    assert.deepEqual(ids(limitedGoods(winterTime(2026, 12, 31, 0), content)), [...DECEMBER, ...NEW_YEAR]);
+    assert.deepEqual(ids(limitedGoods(winterTime(2027, 1, 1, 23, 59), content)), NEW_YEAR);
+    assert.deepEqual(limitedGoods(winterTime(2027, 1, 2, 0), content), []);
     assert.deepEqual(limitedGoods(summerTime(2027, 6, 15), content), []);
   });
 
@@ -98,7 +102,7 @@ describe('the goods sold only until some day through the API', () => {
   test('the character carries them at the server’s time, and none once they are over', async () => {
     const now = winterTime(2026, 12, 22);
     assert.deepEqual((await character(now)).limitedGoods, limitedGoods(now, content));
-    assert.deepEqual((await character(winterTime(2027, 1, 1, 0))).limitedGoods, []);
+    assert.deepEqual((await character(winterTime(2027, 1, 2, 0))).limitedGoods, []);
     assert.deepEqual((await character(summerTime(2027, 6, 1))).limitedGoods, []);
   });
 

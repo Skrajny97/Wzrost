@@ -335,6 +335,7 @@ function walkerMote(sparks, index) {
   const side = index % 2 ? 1 : -1;
   if (sparks === 'flare') return { x, y: Math.min(95, y + 10), dx: side * (2 + (index % 3) * 2), dy: -60 - (index % 4) * 12 };
   if (sparks === 'leaves') return { x, y: Math.max(0, y - 20), dx: 6 + (index % 3) * 3, dy: 30 + (index % 4) * 8 };
+  if (sparks === 'sparkler') return { x: 50 + side * 8, y: Math.min(75, y), dx: side * (16 + (index % 3) * 8), dy: -8 - (index % 4) * 6 };
   if (sparks === 'orbit') return { x: 50, y, dx: 30 + (index % 3) * 4, dy: side * 4 };
   return { x, y, dx: side * (4 + (index % 3) * 3), dy: sparks === 'rise' ? -40 - (index % 4) * 10 : -10 - (index % 3) * 6 };
 }

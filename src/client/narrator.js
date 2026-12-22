@@ -354,6 +354,9 @@ const noChapterWaits = (read) => chaptersDone(read) && !quickHuntsWaiting(read);
 const quietDue = (read) => read.has('ending') && noChapterWaits(read);
 // Szczodre Gody's winter quests run (the character has their period).
 const winterRuns = () => Boolean(state.character?.quests?.winter);
+// The Niebo życzeń's day now: New Year's Eve ("eve") or New Year's Day
+// ("day"), as the server gives it with the character.
+const newYearRuns = (day) => Boolean(state.character?.newyear?.on) && state.character.newyear.eve === (day === 'eve');
 const winterQuestDone = () => Boolean(state.character?.quests?.winter?.quests?.some((quest) => quest.done));
 
 // The Gildia (646, and the author's lines of 6.11.2026), for a member: its
@@ -735,6 +738,10 @@ const BEATS = {
   'winter-quests': { when: (hash, read) => winterRuns() && !onReport(hash) && quietDue(read) },
   'winter-first-quest': { when: (hash, read) => read.has('winter-quests') && winterQuestDone() && !onReport(hash) && quietDue(read) },
   'winter-eve': { when: (hash, read) => read.has('winter-quests') && winterLastDay() && !onReport(hash) && quietDue(read) },
+  // The Niebo życzeń (newyear.js, 3094): on New Year's Eve before its window
+  // opens, and at the first moment of the new year with nothing else open.
+  'newyear-eve': { when: (hash, read) => newYearRuns('eve') && !onReport(hash) && quietDue(read) },
+  'newyear-midnight': { when: (hash, read) => newYearRuns('day') && !onReport(hash) && quietDue(read) },
 };
 
 let place = '#/walka';

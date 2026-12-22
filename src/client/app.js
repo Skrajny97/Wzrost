@@ -22,6 +22,7 @@ import { forgetCharacter } from './character-order.js';
 import { mountStreakTab, offerStreak } from './daily-streak.js';
 import { mountWinterTab, offerWinter } from './winter-calendar.js';
 import { mountWigiliaTab, offerWigilia } from './wigilia.js';
+import { mountNewYearTab, offerNewYear } from './newyear.js';
 import { mountGuildHelpBubble } from './guild-help.js';
 // The computer's keys 1–6 for the main tabs (477 A, 508 A).
 import './keys.js';
@@ -482,6 +483,8 @@ function openGame() {
   mountWinterTab($('#view-game'));
   // Mikołaj's gift under it, while it waits on Christmas Eve (wigilia.js).
   mountWigiliaTab($('#view-game'));
+  // The sky of wishes on New Year's Eve and New Year's Day (newyear.js).
+  mountNewYearTab($('#view-game'));
   // The help's bubble under them, while someone in the guild waits for the
   // character's help (guild-help.js, #364).
   mountGuildHelpBubble($('#view-game'));
@@ -527,6 +530,8 @@ function openGame() {
     offerWinter();
     // Mikołaj's gift after it, on Christmas Eve (wigilia.js).
     offerWigilia();
+    // The sky of wishes on New Year's Eve and New Year's Day (newyear.js).
+    offerNewYear();
     // The Punkty Systemu for a Discord account linked before they came
     // into the game, given at this visit, said once; then the link from the
     // game's bot on Discord, once (discord.js).
@@ -1472,6 +1477,7 @@ async function openTutorialTests() {
       row(t('Skrzynia Konta'), t('Przy wejściu do Skrzyni Konta w obozie.'), repeatAccountChestTour, told),
       row(t('Porażka'), t('Przy pierwszym raporcie z wyprawy zakończonej porażką.'), repeatFaintTour, told),
       row(t('Szczodre Gody'), t('W grudniu: powitanie i zimowe zadania, pierwsze zimowe zadanie i ostatnie okienko kalendarza.'), repeatWinterTour, told),
+      state.content.winter?.newyear && row(t('Sylwester i Nowy Rok'), t('31 grudnia przed oknem Nieba życzeń i po północy.'), repeatNewYearTour, told),
     ),
   );
 }
@@ -1932,6 +1938,24 @@ async function repeatWinterTour() {
   try {
     await call('POST', '/api/test/winter-tour');
     forgetPart('winter');
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+// Test mode: the narrator's lines of New Year's Eve and New Year's Day from
+// the start (testing.js).
+async function repeatNewYearTour() {
+  const sure = await confirmAction({
+    title: t('Sylwester i Nowy Rok od nowa?'),
+    text: t('Narrator powie o fajerwerkach przy następnym wejściu do gry w dniach Nieba życzeń.'),
+    confirmLabel: t('Od nowa'),
+  });
+  if (!sure) return;
+  closeSheet();
+  try {
+    await call('POST', '/api/test/newyear-tour');
+    forgetPart('newyear');
   } catch (error) {
     toast(error.message);
   }

@@ -11,7 +11,8 @@ import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildConten
 import { withGateWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildGateOn } from './features.js';
-import { conquestBarsOn, exploreCompactOn } from './features.js';
+import { conquestBarsOn, exploreCompactOn, newYearOn } from './features.js';
+import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -330,6 +331,26 @@ function prepare(built, lang) {
   // that speak of the Wyprawa's route elsewhere.
   const guildParts = { on: withGateWords(built.guilds), off: built.guilds };
   Object.defineProperty(built, 'guilds', { get: () => guildParts[guildGateOn() ? 'on' : 'off'] });
+
+  // What belongs to an event with a switch of its own (`switch` of a cosmetic
+  // and of an achievement: "newyear" for the Niebo życzeń, NEWYEAR) is not
+  // in the Sklep Systemu, on the page nor among the Osiągnięcia while the
+  // switch is off, also on the days of its sale. `cosmeticsById` keeps them
+  // all, for a character that owns one.
+  const without = (all, filter) => {
+    const kept = new WeakMap();
+    return () => {
+      const whole = all();
+      if (newYearOn()) return whole;
+      if (!kept.has(whole)) kept.set(whole, filter(whole));
+      return kept.get(whole);
+    };
+  };
+  const now = (key) => Object.getOwnPropertyDescriptor(built, key)?.get ?? (({ [key]: value }) => () => value)(built);
+  const cosmetics = without(now('cosmetics'), (all) => all.filter((item) => !item.switch));
+  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch) ? { ...group, list: group.list.filter((one) => !one.switch) } : group)) }));
+  Object.defineProperty(built, 'cosmetics', { get: cosmetics, configurable: true });
+  Object.defineProperty(built, 'achievements', { get: achievements, configurable: true });
   return built;
 }
 
@@ -412,6 +433,23 @@ function ascensionContent(game) {
   const { chances, texts } = game.settlement.ascension;
   const { errors: _refusals, ...words } = texts;
   return { max: chances.length, upgrade: game.balance.upgrades.chances.length, bonus: game.balance.upgrades.bonusPerStar, texts: words };
+}
+
+// Niebo życzeń for the page (data/winter.json `newyear`, newyear.js): its
+// words, its four wishes with their premiums, what a firework gives and the
+// sky's picture.
+function newYearContent(game) {
+  const { texts, wishes, rewards, value, hours, scene, sky, background } = game.winter.newyear;
+  const { name, art } = game.cosmeticsById[background];
+  return {
+    texts,
+    rewards,
+    hours,
+    scene,
+    sky,
+    background: { id: background, name, art },
+    wishes: wishes.map(({ id, name: wish, kind, color, burst }) => ({ id, name: wish, color, burst, short: weekEffectText({ kind, value }, game, true) })),
+  };
 }
 
 // Podbój for the page (data/guilds.json `conquest`, 1415–1436): the map's
@@ -595,6 +633,8 @@ export function publicContent() {
       snow: game.winter.snow ?? null,
       andrzejki: { texts: game.winter.andrzejki.texts, omens: game.winter.andrzejki.omens.map(({ id, name, kind }) => ({ id, name, kind })) },
       wigilia: { texts: game.winter.wigilia.texts, film: game.winter.wigilia.film, poster: game.winter.wigilia.poster, curtain: game.winter.wigilia.curtain },
+      // Niebo życzeń (newyear.js), only where it is on (features.js).
+      newyear: newYearOn() ? newYearContent(game) : null,
     },
     giftTexts: game.giftTexts,
     elements: game.elements.map(({ id, name, from, color }) => ({ id, name, from, color })),

@@ -6,7 +6,7 @@
 // happens, and what one of its kinds multiplies. Where the weeks are off
 // (WEEKS, features.js) there is no week, and every factor is 1.
 
-import { omenEffects, patronEffects, questPeriod, weekAt, weekFactor, weekView } from '../engine/index.js';
+import { omenEffects, patronEffects, questPeriod, weekAt, weekFactor, weekView, wishEffects } from '../engine/index.js';
 import { content } from './content.js';
 import { weeksOn } from './features.js';
 
@@ -41,6 +41,17 @@ function fortunesOf(row) {
 // of the weeks, marked with its omen, and until when it runs.
 export const omensOf = (row, now) => omenEffects(fortunesOf(row), now, content().winter.andrzejki);
 
+// The wishes of the character's New Year fireworks running at `now`
+// (newyear.js): each an effect of the weeks, marked with its wish.
+function wishesOf(row, now) {
+  if (!row?.winter || !row.winter.includes('"newyear"')) return [];
+  try {
+    return wishEffects(JSON.parse(row.winter), now, content().winter.newyear);
+  } catch {
+    return [];
+  }
+}
+
 // The effects of the guild's patron from the Kącina (1201 A) for a
 // character at `now`, marked with its god (patronEffects): those of the
 // patron its row brings (`guild_patron`, the latest one of its guild,
@@ -58,7 +69,8 @@ function patronOfRow(row, now) {
 }
 
 // The week at `now` for a character (its row): the week's effects, its
-// Andrzejki omens running then and its guild's patron of the week, so an
+// Andrzejki omens and its New Year wishes running then and its guild's
+// patron of the week, so an
 // activity keeps them and a factor takes them as the week's own; the week
 // alone when it has none of them. The omens are a character's own week
 // effects, so where the weeks are off they are too; the patron is the
@@ -66,7 +78,8 @@ function patronOfRow(row, now) {
 export function weekFor(row, now) {
   const week = weekNow(now);
   const omens = week ? omensOf(row, now).map(({ kind, value, omen }) => ({ kind, value, omen })) : [];
-  const own = [...omens, ...patronOfRow(row, now)];
+  const wishes = week ? wishesOf(row, now).map(({ kind, value, wish }) => ({ kind, value, wish })) : [];
+  const own = [...omens, ...wishes, ...patronOfRow(row, now)];
   return own.length === 0 ? week : { ...week, effects: [...(week?.effects ?? []), ...own] };
 }
 

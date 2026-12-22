@@ -69,6 +69,11 @@
       "skipLabel": "Skip the explanation",
       "skippedText": "Explanation skipped. The winter quests wait in the narrator's quests, and the calendar at the left edge of the screen."
     },
+    "newyear": {
+      "title": "New Year's Eve and New Year",
+      "skipLabel": "Skip the explanation",
+      "skippedText": "Explanation skipped. Open the Sky of Wishes with the button on the left edge of the screen."
+    },
     "skills": {
       "title": "Skills",
       "skipLabel": "Skip the explanation",
@@ -1166,6 +1171,14 @@
         "Christmas Eve. The last window of the calendar hides the winter set: the Hoarfrost frame, the Generous Feast background and the Snowstorm aura. Happy Generous Feast!"
       ],
       "voice": "audio/narration/en/winter-eve.mp3"
+    },
+    "newyear-eve": {
+      "text": ["Hear that boom? For ages people have made noise to drive evil spirits off, so none of them follow us into the new year. Choose a wish and light your firework."],
+      "voice": "audio/narration/en/newyear-eve.mp3"
+    },
+    "newyear-midnight": {
+      "text": ["The old year has gone up in smoke. Welcome to the year two thousand and twenty-seven."],
+      "voice": "audio/narration/en/newyear-midnight.mp3"
     }
   }
 }

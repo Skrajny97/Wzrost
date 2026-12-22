@@ -10,6 +10,7 @@
 // level, the tab says so as the other locked modules do.
 
 import { cropSprite, dishSprite, fishSprite, herbSprite, itemSprite, materialSprite, mineralSprite, placeArt, potionSprite, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
+import { boardFireworks } from '../board-fireworks.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
@@ -1944,6 +1945,8 @@ export function mountSettlement(container, { params = {} } = {}) {
           ground && h('img', { class: 'settlement-map-ground', src: ground, alt: '', decoding: 'async', draggable: 'false' }),
           (data.torches ?? []).map((torch, index) => torchLight(torch, index, part !== 'day')),
           data.places.map(placeLink),
+          // Fireworks on New Year's Eve and New Year's Day (board-fireworks.js).
+          boardFireworks(),
         ),
       ),
     );

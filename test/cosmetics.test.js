@@ -34,6 +34,7 @@ describe('the Sklep Systemu in the engine', () => {
         // 300)”; 3013–3016).
         ['frame-dragon', 'frame', 'Smocza ramka', 500],
         ['frame-stars', 'frame', 'Gwiezdna ramka', 500],
+        ['frame-newyear', 'frame', 'Wybiła północ', 300],
         ['bg-spring', 'background', 'Źródło Systemu', 150],
         ['bg-tower', 'background', 'Wieża', 150],
         ['bg-camp', 'background', 'Obóz nocą', 150],
@@ -53,6 +54,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['aura-wrath', 'aura', 'Aura Gniewu', 500],
         ['aura-spell', 'aura', 'Aura Czarów', 500],
         ['aura-radiance', 'aura', 'Aura Jasności', 500],
+        // New Year's, on sale on its two days (newyear.js).
+        ['aura-newyear', 'aura', 'Złote Iskry', 500],
         ['trail-light', 'trail', 'Świetliste ślady', 300],
         // The trail of #432 (the author, 17.12.2026: „Ślady, bo są tylko
         // świetliste, a trzeba by dodać inne”).
@@ -104,6 +107,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['winter-mage', 'outfit', 'Futro Mroźnego Maga', 800],
         ['winter-cleric', 'outfit', 'Szaty Gwiazdora', 800],
         ['winter-shadow', 'outfit', 'Płaszcz Zimowej Nocy', 800],
+        // New Year's, one for every class (newyear.js).
+        ['newyear-night', 'outfit', 'Strój Nocy Sylwestrowej', 800],
         // The look of the whole camp (#292).
         ['camp-style-future', 'campStyle', 'Obóz przyszłości', 2000],
       ],
@@ -111,7 +116,7 @@ describe('the Sklep Systemu in the engine', () => {
     // A name in its frame's colour: gold brighter than the names' own gold.
     assert.deepEqual(
       content.cosmetics.filter((one) => one.kind === 'frame' && !one.event).map((one) => one.nameColor),
-      ['#ffd76a', '#8fe3ef', '#7fd36b', '#ff9a3c', '#b9c8ff'],
+      ['#ffd76a', '#8fe3ef', '#7fd36b', '#ff9a3c', '#b9c8ff', '#ffdf8a'],
     );
     // The winter set of Szczodre Gody (1044.2 B): only from the calendar's
     // 24th day (winter.js), and Andrzejki's background, only for fortunes on
@@ -126,6 +131,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['bg-szczodre', 'background', 'Szczodre Gody', undefined, 'winter'],
         ['bg-andrzejki', 'background', 'Wieczór andrzejkowy', undefined, 'andrzejki'],
         ['bg-izba', 'background', 'Izba z kominkiem', undefined, 'wigilia'],
+        // For a firework on New Year's Eve or New Year's Day (newyear.js).
+        ['bg-newyear', 'background', 'Noc fajerwerków', undefined, 'newyear'],
         ['aura-sniezyca', 'aura', 'Śnieżyca', undefined, 'winter'],
         ['snowman', 'pet', 'Chowaniec: Bałwanek', undefined, 'wigilia'],
       ],
@@ -339,7 +346,10 @@ describe('the Sklep Systemu through the API', () => {
     assert.equal(character.nameColor, null);
     // The page has the cosmetics and the words of the shop.
     const { cosmetics } = (await call('GET', '/api/content')).data;
-    assert.equal(cosmetics.items.length, content.cosmetics.length);
+    // An event's own goods (`switch`) are among them only where it is on.
+    const events = cosmetics.items.filter((one) => one.switch).length;
+    assert.ok([0, content.cosmetics.filter((one) => one.switch).length].includes(events));
+    assert.equal(cosmetics.items.length - events, content.cosmetics.filter((one) => !one.switch).length);
     assert.deepEqual(cosmetics.items[0].window, [25, 26, 94, 130]);
     assert.ok(cosmetics.texts.lead.length > 0);
   });

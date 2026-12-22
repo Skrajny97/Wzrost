@@ -16,6 +16,7 @@ import { getStreak, takeStreak } from './streak.js';
 import { buyCampDecoration, buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
 import { tellFortune } from './andrzejki.js';
 import { getWigilia, takeWigilia } from './wigilia.js';
+import { getNewYear, getNewYearSky, lightFirework } from './newyear.js';
 import { claimAchievement, claimAllAchievements, getAchievements, getAchievementsWaiting, wearTitle } from './achievements.js';
 import { discardPotions, drinkPotion, sellPotions, startBrewing } from './brewing.js';
 import { buyCollector, buyParts, cancelBuilding, collectProduction, exchangeResources, sellToSpirit, startBuilding, tradeAtFire } from './camp.js';
@@ -127,6 +128,7 @@ import {
   repeatEvolutionTour,
   repeatFaintTour,
   repeatWinterTour,
+  repeatNewYearTour,
   repeatFortressTour,
   repeatGuildTour,
   repeatHardHuntTour,
@@ -289,6 +291,10 @@ const routes = [
   // (wigilia.js).
   ['GET', '/api/wigilia', getWigilia],
   ['POST', '/api/wigilia', takeWigilia],
+  // Niebo życzeń, the fireworks of 31 December and 1 January (newyear.js).
+  ['GET', '/api/newyear', getNewYear],
+  ['GET', '/api/newyear/sky', getNewYearSky],
+  ['POST', '/api/newyear', lightFirework],
   // The achievements and their titles (achievements.js, 1036); their
   // rewards claimed by hand and how many wait, for the dot (3.12.2026).
   ['GET', '/api/achievements', getAchievements],
@@ -757,6 +763,7 @@ const routes = [
   ['POST', '/api/test/account-chest-tour', repeatAccountChestTour],
   ['POST', '/api/test/faint-tour', repeatFaintTour],
   ['POST', '/api/test/winter-tour', repeatWinterTour],
+  ['POST', '/api/test/newyear-tour', repeatNewYearTour],
   ['GET', '/api/test/tutorials', tutorialTests],
   ['GET', '/api/test/events', eventTests],
   ['POST', '/api/test/events', chooseTestEvent],

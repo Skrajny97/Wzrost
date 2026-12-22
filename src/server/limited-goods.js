@@ -6,7 +6,7 @@
 
 import { limitedGoods, questPeriod } from '../engine/index.js';
 import { content } from './content.js';
-import { winterTestOn } from './features.js';
+import { newYearOn, newYearTestOn, winterTestOn } from './features.js';
 
 // They change only at midnight, while every view of a character asks for
 // them: kept for the day.
@@ -15,7 +15,10 @@ let kept = null;
 export function limitedGoodsNow(now) {
   const { key } = questPeriod('daily', now, content());
   const test = winterTestOn();
-  if (kept?.key !== key || kept.test !== test) kept = { key, test, goods: limitedGoods(now, content(), test) };
+  // New Year's goods by its switch (NEWYEAR): none while it is off, on its
+  // two days where it is "on", every day where it is "test".
+  const newYear = newYearTestOn() ? 'test' : newYearOn() ? 'on' : 'off';
+  if (kept?.key !== key || kept.test !== test || kept.newYear !== newYear) kept = { key, test, newYear, goods: limitedGoods(now, content(), test, newYear === 'test' ? ['newyear'] : []) };
   return kept.goods;
 }
 

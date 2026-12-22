@@ -255,5 +255,49 @@
       "changed": "Something changed in the meantime. Try again.",
       "film": "Film: Santa comes down the chimney with a gift"
     }
+  },
+  "newyear": {
+    "wishes": {
+      "wealth": {
+        "name": "Wealth"
+      },
+      "strength": {
+        "name": "Strength"
+      },
+      "luck": {
+        "name": "Luck"
+      },
+      "wisdom": {
+        "name": "Wisdom"
+      }
+    },
+    "texts": {
+      "label": "New Year's Eve and New Year",
+      "title": "Sky of Wishes",
+      "toMidnight": "To midnight",
+      "toMidnightPoland": "To midnight in Poland",
+      "year": "New Year",
+      "lead": "Choose your New Year's wish",
+      "lit": "The fire of your wish has lit up the sky",
+      "count": "Fireworks in the sky: {count}",
+      "here": "Tap here",
+      "sky": "The sky over the Settlement. Tap to light a firework.",
+      "wishes": "Wish",
+      "gives": "For a firework",
+      "background": "portrait background",
+      "eveDay": "31 December",
+      "newDay": "1 January",
+      "dayLit": "lit",
+      "both": "Both days: an achievement with a title",
+      "show": "The midnight show",
+      "close": "Close",
+      "tab": "Sky of Wishes: your firework is waiting",
+      "tabLit": "Sky of Wishes",
+      "running": "Wish: {wish}",
+      "report": "The wish {wish}: {effects}.",
+      "closed": "The Sky of Wishes waits on 31 December and 1 January.",
+      "already": "Today's firework is already in the sky.",
+      "changed": "Something changed in the meantime. Try again."
+    }
   }
 }
