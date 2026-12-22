@@ -507,11 +507,13 @@ function openGame() {
     checkAchievements();
     checkChat();
     checkOnline();
+    // A new name in place of one the game does not allow comes before all
+    // the rest (rename.js).
+    offerRename();
     offerTrade();
     // A live card match: a challenge to answer, one sent, the move (card-duel.js).
     offerDuel();
     offerPointsReset();
-    offerRename();
     offerNameNotice();
     // A new week of the year, named once (weeks.js).
     offerWeekNotice();

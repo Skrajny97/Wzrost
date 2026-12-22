@@ -9,8 +9,6 @@
     }
   },
   "names": {
-    "blocked": "WARNING: your character's name breaks the Google Play rules on inappropriate content. You must change your name.",
-    "refused": "This name breaks the Google Play rules on inappropriate content. Choose another.",
     "label": "New character name",
     "button": "Change name",
     "done": "Your character is now called {name}.",
@@ -49,7 +47,6 @@
     "alphabet": "An account name must be written in one alphabet.",
     "start": "An account name must start with a letter.",
     "end": "An account name must end with a letter or a digit.",
-    "refused": "This name breaks the Google Play rules on inappropriate content. Choose another one.",
     "reserved": "This name is reserved. Choose another one.",
     "login": "The account name cannot be your login: the chat shows it to everyone, and your login is better kept to yourself.",
     "hint": "New: the account name. The chat can show it before the character's name, e.g. “{example} ({name})”, for every character on this account. Set it now or later in the Settings (the cog).",

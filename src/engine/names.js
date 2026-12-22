@@ -1,11 +1,13 @@
 // @ts-check
-// Character names the game does not allow (the author: "Chcemy
-// najłagodniejszego filtra jaki jest możliwy, ale [...] musi być"): a name
-// that holds one of the chat's words (data/chat.json, only strong
-// vulgarities and slurs), also when it is hidden behind digits or
-// look-alike letters, doubled letters, or spaces, hyphens, apostrophes and
-// underscores between its letters. Nothing else counts, so a name is never
-// refused for a word that merely looks rude.
+// The names the game does not allow (characters, accounts, guilds and their
+// tags; data/names.json, the author, 22.12.2026: „spróbuj zrobić cenzurę na
+// takie”): Nazism and other criminal ideologies, slurs and vulgar words, on
+// top of the chat's strong words (data/chat.json `words`, whose own filter
+// stays mild). Also when they hide behind digits or look-alike letters,
+// doubled letters, or spaces, hyphens, apostrophes and underscores between
+// their letters. A word counts as a whole word, its start, its end or a part
+// of it, as its pattern in the data says, and never across two ordinary
+// words, so a name is not refused for a word that merely looks rude.
 //
 // And the alphabets a name may be written in, and how it looks (review of
 // 12.11.2026): letters of other scripts, as the Hangul fillers, show as
@@ -79,40 +81,171 @@ const LOOKALIKES = {
   ł: 'l',
 };
 
-// The name in plain Latin letters, without accents and what stands between
-// them; "1" is read both as "i" and as "l". Wide, raised or mathematical
+// A text in plain Latin letters and digits: lower case, without accents,
+// look-alike letters as those they show. Wide, raised or mathematical
 // letters (NFKD) read as the plain ones.
 /**
- * @param {string} name
+ * @param {string} text
+ * @returns {string}
+ */
+const plain = (text) => nameLook(text.normalize('NFKD').replace(/\p{M}/gu, '')).normalize('NFKD').replace(/\p{M}/gu, '').replace(/ł/g, 'l').replace(/[^a-z0-9]/g, '');
+
+// The three readings of a word: as it is written, and with its digits as the
+// letters they stand for, "1" as "i" and as "l".
+/**
+ * @param {string} word
  * @returns {string[]}
  */
-function readings(name) {
-  const letters = [...nameLook(name.normalize('NFKD').replace(/\p{M}/gu, '')).normalize('NFKD').replace(/\p{M}/gu, '')]
-    .map((sign) => LOOKALIKES[sign] ?? sign)
-    .join('');
-  return ['i', 'l'].map((one) => letters.replaceAll('1', one).replace(/[^a-z]/g, ''));
+function readings(word) {
+  const written = plain(word);
+  const letters = (/** @type {string} */ one) => [...written].map((sign) => (sign === '1' ? one : (LOOKALIKES[sign] ?? sign))).join('').replace(/[^a-z]/g, '');
+  return [written, letters('i'), letters('l')];
 }
 
-// A word with each of its letters allowed more than once ("kuurwa").
-/** @type {Map<string, RegExp>} */
-const patterns = new Map();
-/** @param {string} word */
-const pattern = (word) => {
-  let found = patterns.get(word);
-  if (!found) {
-    found = new RegExp([...word].map((letter) => `${letter}+`).join(''));
-    patterns.set(word, found);
+// A pattern of the data as an expression, its spaces dropped: each letter
+// allowed more than once ("duuża"), "*" at an end any letters there.
+/** @param {string} pattern */
+const source = (pattern) => [...pattern.replaceAll(' ', '')].map((sign) => (sign === '*' ? '[a-z0-9]*' : /\d/.test(sign) ? sign : `${sign}+`)).join('');
+/** @param {readonly string[]} patterns */
+const anyOf = (patterns) => (patterns.length > 0 ? new RegExp(`^(?:${patterns.map(source).join('|')})$`) : null);
+
+/** @typedef {{ id: string, words: string[], codes: string[], capitals: string[], tags: string[] }} NameKind */
+/** @typedef {{ any?: RegExp, allowed?: RegExp | null, kinds: { id: string, word: RegExp | null, run: RegExp | null, codes: Set<string>, capitals: Set<string>, tags: Set<string> }[] }} NameRules */
+
+// The data's lists as expressions, made once for each content. `any`: all
+// of them anywhere, a quick look that lets most names through. `run`: what
+// counts across several words, the phrases and the words of five letters
+// and more ("gó wno"), without their "*".
+/** @type {WeakMap<object, NameRules>} */
+const compiled = new WeakMap();
+/**
+ * @param {{ allowed: string[], kinds: NameKind[] }} names
+ * @returns {NameRules}
+ */
+function rulesOf(names) {
+  let rules = compiled.get(names);
+  if (!rules) {
+    const { kinds } = names;
+    const inside = [...new Set(kinds.flatMap((kind) => [...kind.words.map((word) => word.replaceAll('*', '')), ...[...kind.codes, ...kind.capitals].map((code) => code.toLowerCase())]))];
+    rules = {
+      any: new RegExp(inside.map(source).join('|')),
+      allowed: anyOf(names.allowed),
+      kinds: names.kinds.map((kind) => ({
+        id: kind.id,
+        word: anyOf(kind.words),
+        run: anyOf(kind.words.map((word) => word.replaceAll('*', '')).filter((word) => word.includes(' ') || word.length >= 5)),
+        codes: new Set(kind.codes),
+        capitals: new Set(kind.capitals),
+        tags: new Set(kind.tags),
+      })),
+    };
+    compiled.set(names, rules);
   }
-  return found;
-};
+  return rules;
+}
+
+// Where a capital starts a new word inside one ("SuperBohater",
+// "IIIDywizja"), and where digits meet letters ("Imię88").
+const CAPITALS = /(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})/u;
+const DIGITS = /(?<=\p{L})(?=\p{N})|(?<=\p{N})(?=\p{L})/u;
+
+// Every run of neighbouring words of a name, the longest first.
+/**
+ * @param {string[]} words
+ * @returns {{ from: number, to: number, words: string[] }[]}
+ */
+const runsOf = (words) => words.flatMap((_, from) => words.slice(from).map((__, index) => ({ from, to: from + index + 1, words: words.slice(from, from + index + 1) }))).sort((a, b) => b.words.length - a.words.length);
+
+// The parts of a name left once the ordinary words the lists only happen to
+// touch are taken out ("Scunthorpe"), each as its words.
+/**
+ * @param {string[]} words
+ * @param {RegExp | null | undefined} allowed
+ * @returns {string[][]}
+ */
+function withoutAllowed(words, allowed) {
+  const fine = allowed && runsOf(words).find((run) => readings(run.words.join('')).some((reading) => allowed.test(reading)));
+  if (!fine) return words.length > 0 ? [words] : [];
+  return [...withoutAllowed(words.slice(0, fine.from), allowed), ...withoutAllowed(words.slice(fine.to), allowed)];
+}
+
+// Whether neighbouring words of a name say what a kind refuses.
+/**
+ * @param {string[]} words
+ * @param {NameRules['kinds'][number]} kind
+ * @returns {boolean}
+ */
+function says(words, kind) {
+  const read = (/** @type {string} */ text, /** @type {RegExp | null} */ pattern) => pattern !== null && readings(text).some((reading) => pattern.test(reading));
+  const code = (/** @type {string} */ text) => kind.codes.has(nameLook(text).toUpperCase()) || kind.capitals.has(text);
+  for (const word of words) {
+    // The word, without the digits around it, and the words in it.
+    const bare = word.replace(/^\p{N}+|\p{N}+$/gu, '');
+    if ([word, bare, ...word.split(CAPITALS), ...bare.split(CAPITALS)].some((part) => part !== '' && read(part, kind.word))) return true;
+    if ([word, ...word.split(DIGITS)].some(code)) return true;
+  }
+  return runsOf(words)
+    .filter((run) => run.words.length > 1)
+    .some((run) => {
+      const joined = run.words.join('');
+      // Letters alone or in twos beside each other are one word: "K u r-wa".
+      const split = joined.length >= 4 && run.words.every((word) => [...word].length <= 2);
+      return read(joined, kind.run) || (split && read(joined, kind.word)) || (joined.length >= 3 && code(joined));
+    });
+}
+
+// Whether one of the chat's words stands anywhere in a word, or goes over
+// the next ones from the start of a word ("Kur wa", but not "Rapier Dusz").
+/** @type {WeakMap<readonly string[], { inside: RegExp, start: RegExp }>} */
+const swearing = new WeakMap();
+/**
+ * @param {string[]} words
+ * @param {readonly string[]} chatWords
+ * @returns {boolean}
+ */
+function swears(words, chatWords) {
+  if (chatWords.length === 0) return false;
+  let found = swearing.get(chatWords);
+  if (!found) {
+    const any = chatWords.map((word) => source(plain(word))).join('|');
+    found = { inside: new RegExp(any), start: new RegExp(`^(?:${any})`) };
+    swearing.set(chatWords, found);
+  }
+  const { inside, start } = found;
+  return words.some((word, index) => readings(word).some((reading) => inside.test(reading)) || readings(words.slice(index).join('')).some((reading) => start.test(reading)));
+}
+
+// What a name says that the game does not allow: the id of a kind of
+// data/names.json, "vulgar" for the chat's words, or null for a name that
+// may stand. `tag`: a guild's tag, whose few signs may be a code on their
+// own (kinds' `tags`).
+/**
+ * @param {unknown} name
+ * @param {{ chat?: { words?: readonly string[] }, names?: { allowed: string[], kinds: NameKind[] } }} content
+ * @param {{ tag?: boolean }} [options]
+ * @returns {string | null}
+ */
+export function refusedNameKind(name, content, { tag = false } = {}) {
+  const text = String(name ?? '').normalize('NFKC');
+  const rules = content.names ? rulesOf(content.names) : { kinds: [] };
+  if (tag) {
+    const own = rules.kinds.find((kind) => kind.tags.has(nameLook(text).toUpperCase()));
+    if (own) return own.id;
+  }
+  const chatWords = content.chat?.words ?? [];
+  const whole = readings(text);
+  const suspect = rules.any && whole.some((reading) => rules.any?.test(reading));
+  if (!suspect && !swears([text], chatWords)) return null;
+  const parts = withoutAllowed(text.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean), rules.allowed);
+  const kind = suspect && rules.kinds.find((one) => parts.some((words) => says(words, one)));
+  if (kind) return kind.id;
+  return parts.some((words) => swears(words, chatWords)) ? 'vulgar' : null;
+}
 
 /**
  * @param {unknown} name
- * @param {{ chat?: { words?: readonly string[] } }} content
+ * @param {Parameters<typeof refusedNameKind>[1]} content
+ * @param {{ tag?: boolean }} [options]
  * @returns {boolean}
  */
-export function blockedName(name, content) {
-  const words = content.chat?.words ?? [];
-  const plain = readings(String(name ?? ''));
-  return words.some((word) => plain.some((reading) => pattern(word.normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l')).test(reading)));
-}
+export const blockedName = (name, content, options) => refusedNameKind(name, content, options) !== null;

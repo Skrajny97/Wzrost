@@ -28,6 +28,7 @@ import { championOf, guildWeekFame } from './guild-fame.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { goodsWrite } from './reward-goods.js';
+import { guildRenaming } from './refused-names.js';
 import { numberText } from './i18n.js';
 
 const rules = () => content().guilds.fameChest;
@@ -129,7 +130,9 @@ async function chestView(db, player, guild, now) {
   const next = fameChestNext(fame, content());
   const last = guild ? await lastChest(db, player, guild, now) : null;
   return {
-    guild: guild && { name: guild.name, tag: guild.tag },
+    // `renaming`: the line under the board's title while the guild's leader
+    // has its name to change (refused-names.js).
+    guild: guild && { name: guild.name, tag: guild.tag, renaming: await guildRenaming(db, guild.id) },
     guildFame: fame,
     tiers: tiers.map((tier) => ({ id: tier.id, roman: roman(tier), fame: tier.fame, points: tier.points, contents: tier.contents })),
     reached: reached?.id ?? null,

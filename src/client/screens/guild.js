@@ -646,6 +646,8 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       // The tag as beside the names, in gold for the best guild of last
       // week, which its page names so (380 C).
       h('h2', { class: 'card-title', id: 'guild-title' }, icon('banner', { size: 22 }), `${guild.name} `, guildTag(guild.tag)),
+      // Its name or tag its leader has to change (rename.js).
+      guild.renaming && h('p', { class: 'muted', text: guild.renaming }),
       guild.champion && h('p', { class: 'guild-champion' }, icon('trophy', { size: 18 }), state.content.guildFame.champion),
       // In the Członkowie part the members stand unfolded under their count
       // (#448); in the Gildia's whole tab folded (the author: "lista

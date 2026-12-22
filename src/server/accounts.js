@@ -18,6 +18,7 @@ import { testModeFor, tutorialTestsFor } from './test-mode.js';
 import { isAuthor, openBugReports } from './author.js';
 import { content } from './content.js';
 import { ACCOUNT_NAMES, OTHER_CHARACTERS, accountNameView, checkedName, looksLike, looksTaken, nameKey, withPoints } from './names.js';
+import { endWait, refuseOrdered } from './refused-names.js';
 import { assertion, atomically } from './atomic.js';
 import { OWN_CHARACTERS } from './roles.js';
 import {
@@ -305,6 +306,10 @@ async function removeAccount(db, session, now) {
     ...detachedRows(db, `IN (${characters})`, [id]),
     // Its referrals both ways (referrals.js).
     ...referralRemoval(db, id),
+    // The names taken off it and its characters (refused-names.js); a
+    // guild's that waits stays, for its next leader.
+    db.prepare("DELETE FROM refused_names WHERE user_id = ? AND kind IN ('character', 'account')").bind(id),
+    db.prepare('UPDATE refused_names SET user_id = NULL WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM characters WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM email_links WHERE user_id = ?').bind(id),
@@ -369,11 +374,11 @@ const fromFormats = { pl: new Intl.DateTimeFormat('pl-PL', fromOptions), en: new
 // writes, "Wędrowiec (Radomira)". By the rules of a character's name, not
 // another account's name or another player's character's (no two players
 // share a name), nor the account's login, and it changes at most once in
-// accounts.days days (data/chat.json); the first choice, and the change of
-// a name the filter blocks now, at once. Before the days are up it changes
-// for accounts.price Punkty Systemu of the character played now (#434, the
-// author, 17.12.2026: "zmiany nazwy postaci (i nazwy konta [...]) za
-// Punkty Systemu"), only when the page asked to pay (`paid`), and the days
+// accounts.days days (data/chat.json); the first choice, also in place of a
+// name the game does not allow (refused-names.js), at once. Before the days
+// are up it changes for accounts.price Punkty Systemu of the character
+// played now (#434, the author, 17.12.2026: "zmiany nazwy postaci (i nazwy
+// konta [...]) za Punkty Systemu"), only when the page asked to pay (`paid`), and the days
 // count again from the change. The answer is the account's name as the
 // page sees it (accountNameView), with the character that paid.
 export async function setAccountName(context) {
@@ -388,7 +393,9 @@ export async function setAccountName(context) {
   // everyone, and with the login a stranger would need only the password
   // (the security review of 12.11.2026).
   if (looksLike(name, row.login)) throw new ApiError(400, 'account_name_login', words.login);
+  await refuseOrdered(db, ['character', 'account'], { userId: session.userId }, name);
   const { accountNameFrom } = accountNameView(row);
+  const forced = session.renames.some((one) => one.kind === 'account');
   let payer = null;
   if (context.now < accountNameFrom) {
     const date = (fromFormats[language()] ?? fromFormats.pl).format(new Date(accountNameFrom));
@@ -430,13 +437,23 @@ export async function setAccountName(context) {
         ],
         changed,
       );
-    } else if ((await rename.run()).meta.changes !== 1) throw changed();
+    } else {
+      await atomically(
+        db,
+        [
+          assertion(db, '(SELECT account_name_at FROM users WHERE id = ?) IS ?', [session.userId, row.account_name_at ?? null]),
+          rename,
+          ...(forced ? [endWait(db, 'account', session.userId, 'changed', context.now)] : []),
+        ],
+        changed,
+      );
+    }
   } catch (error) {
     if (String(error?.message).includes('account_name_key')) throw taken();
     throw error;
   }
   const view = accountNameView({ account_name: name, account_name_at: context.now, account_name_hint: 1 });
-  return json(payer ? { ...view, character: characterView(await loadPlayer(db, session.userId), context.now) } : view);
+  return json(payer || forced ? { ...view, character: characterView(await loadPlayer(db, session.userId), context.now) } : view);
 }
 
 // POST /api/account/name/hint: the chat told the player once where to set

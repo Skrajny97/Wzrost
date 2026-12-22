@@ -58,6 +58,7 @@ import orbs from '../../data/orbs.json' with { type: 'json' };
 import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
 import daySigns from '../../data/day-signs.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
+import names from '../../data/names.json' with { type: 'json' };
 // The English texts (data/en/), by the data file they translate. A file
 // added there is named here too (tools/i18n-check.mjs checks it).
 import enAffixes from '../../data/en/affixes.json' with { type: 'json' };
@@ -108,6 +109,7 @@ import enOrbs from '../../data/en/orbs.json' with { type: 'json' };
 import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' };
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
+import enNames from '../../data/en/names.json' with { type: 'json' };
 
 // The data files by their names, as data/en/ names its translations.
 const polishData = {
@@ -159,6 +161,7 @@ const polishData = {
   'world-bosses': worldBosses,
   'day-signs': daySigns,
   trophies,
+  names,
 };
 
 export const OVERLAYS = {
@@ -213,6 +216,7 @@ export const OVERLAYS = {
     'world-bosses': enWorldBosses,
     'day-signs': enDaySigns,
     trophies: enTrophies,
+    names: enNames,
   },
 };
 
@@ -731,7 +735,7 @@ export function publicContent() {
       stacksMax: game.chat.rules.stacks,
       pollSeconds: game.chat.rules.pollSeconds,
       rules: game.chat.texts.rules,
-      // The window of a name the filter blocks (names.js).
+      // The change of a character's name (rename.js).
       names: game.chat.names,
       // The account's name for the chat (832 A, account-name.js).
       accounts: game.chat.accounts,
@@ -742,6 +746,9 @@ export function publicContent() {
         texts: { button: game.chat.mentions.texts.button, suggestions: game.chat.mentions.texts.suggestions, tagged: game.chat.mentions.texts.tagged, news: game.chat.mentions.texts.news },
       },
     },
+    // The window of the names the game does not allow (rename.js): its
+    // words, and how long a guild's name and tag may be. The lists stay here.
+    names: { texts: game.names.texts, guild: { name: game.guilds.name.max, tag: game.guilds.tag.max } },
     // The weeks of the year (weeks.js): the words of the line on the Walka
     // screen and of the sheet Tygodnie, and every week with its effects.
     weeks: weeksContent(game),
