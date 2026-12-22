@@ -1385,7 +1385,7 @@
   "Skrót gildii": "Guild tag",
   "Załóż za {gold} złota": "Found for {gold} gold",
   "Załóż gildię": "Found a guild",
-  "Nazwa: od {min} do {max} znaków. Skrót: od {tagMin} do {tagMax} liter albo cyfr, widoczny przy nazwie.": "Name: {min} to {max} characters. Tag: {tagMin} to {tagMax} letters or digits, shown next to the name.",
+  "Nazwa: od {min} do {max} znaków. Skrót: od {tagMin} do {tagMax} liter albo cyfr, widoczny przy nazwie. Nazwa i skrót nie mogą być wulgarne ani obraźliwe.": "Name: {min} to {max} characters. Tag: {tagMin} to {tagMax} letters or digits, shown next to the name. The name and the tag cannot be vulgar or offensive.",
   "Brakuje złota: masz {gold}.": "Not enough gold: you have {gold}.",
   "Na członka": "Make member",
   "Na zastępcę": "Make deputy",

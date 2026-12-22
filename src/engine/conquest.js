@@ -13,7 +13,13 @@
 //     own bar, fought as the Bestia is (guildBeastFight);
 //   - the defenders: three echoes of the holding guild's members, those who
 //     dealt the guardian the most (after a takeover, who broke the echoes),
-//     topped up with the strongest active members (1426 A);
+//     topped up with the strongest active members (1426 A); fought in duels
+//     of the Arena, or, where CONQUEST_BARS is on (features.js; the author,
+//     22.12.2026: „pokonywanie tych 3 postaci graczy odbywa się tak samo jak
+//     pokonywanie potwora danego terytorium, czyli zbijanie paska hp”), each
+//     with a bar of its card's HP for every guild that strikes it, struck in
+//     the same duels, what one takes off staying off for the next
+//     (conquestDefenderFight);
 //   - the loot (1424 A with the author's note): for every hour a member was
 //     in the guild while it held the territory, the territory's hourly
 //     package at the member's character level (package: `minutes` of the
@@ -22,6 +28,8 @@
 //     piece of the Ołtarz, the Kuźnia and the Kopalnia, more loot of the
 //     others. A chest holds it, drawn as it opens.
 
+import { simulateFight } from './combat.js';
+import { combatantView, playerCombatant } from './combatant.js';
 import { beastAttackDamage, guildBeastFight } from './guild-beast.js';
 import { strikeHpGrowth } from './guild-strike.js';
 import { expectedExploration, placeMaterialWeights } from './hunt.js';
@@ -31,6 +39,7 @@ import { fishPerHour } from './fishing.js';
 import { cropsPerHour } from './farming.js';
 import { knownMinerals, mineralsPerHour, veinGoldPerHour } from './mining.js';
 import { areaOfLevel, landPiece } from './land.js';
+import { arenaRules, duelist, duelRules, duelTempo } from './pvp-arena.js';
 import { countEvents, createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -72,6 +81,32 @@ export const conquestTerritoryName = (kindId, copy, content) => `${conquestKind(
  * @returns {number}
  */
 export const conquestCopies = (qualifying, content) => Math.max(1, Math.ceil(Math.max(0, qualifying) / conquestRules(content).guildsPerCopy));
+
+// Whether a kind has more copies on the map than it should (`copies` of
+// them, for `qualifying` guilds): one of them is to go.
+/**
+ * @param {{ copies: number, qualifying: number }} kind
+ * @param {Content} content
+ * @returns {boolean}
+ */
+export const conquestSurplus = ({ copies, qualifying }, content) => copies > conquestCopies(qualifying, content);
+
+// When a territory taken at `now` goes back to the System: holdHours later,
+// but one taken from another guild (`endsAt`, its clock then; null from the
+// System) while its kind has a copy too many (`surplus`) keeps the clock it
+// had. Only a free copy goes from the map, so with a new clock at every
+// taking a surplus one stayed for as long as guilds took it from each other
+// (the author, 22.12.2026: „juz od dluzszego czasu - nie wiem czy to nie
+// jakiś exploit”).
+/**
+ * @param {{ now: number, endsAt: number | null, surplus: boolean }} taking
+ * @param {Content} content
+ * @returns {number}
+ */
+export function conquestEndsAt({ now, endsAt, surplus }, content) {
+  const whole = now + conquestRules(content).holdHours * HOUR;
+  return surplus && endsAt !== null ? Math.min(endsAt, whole) : whole;
+}
 
 // A guild's bar of a guardian of `kind`: `members` active members (at least
 // one) at `level` (their average), each kind.attacks typical attacks of a
@@ -132,6 +167,84 @@ export function conquestDefenders({ hits, members }, count) {
     .map(([id]) => id);
   const rest = [...members].sort((a, b) => Number(b.active) - Number(a.active) || b.level - a.level || a.id - b.id).map((member) => member.id);
   return [...new Set([...first, ...rest])].slice(0, count);
+}
+
+// --- The defenders' bars (CONQUEST_BARS) ----------------------------------
+
+// The most HP a character has in a fight, that of its card: a defender's
+// bar for each guild that strikes it, as it is on the Arena, with nothing
+// added or evened out (the author, 22.12.2026: „Wszystko ma być tak jak
+// rzeczywiście jest - żadnego skalowania, zwyczajnie tak jak na Arenie
+// liczone.”).
+/**
+ * @param {import('./pvp-arena.js').Fighter} fighter
+ * @param {Content} content
+ * @returns {number}
+ */
+export const conquestCardHp = ({ character, equipped, name }, content) => playerCombatant(/** @type {any} */ ({ character, equipped, name }), content).maxHp;
+
+// An attack on a defender of a held territory, `bar` its bar for the
+// attacker's guild (the HP left and the most HP): a duel of the Arena
+// (arenaDuel: the two characters as they are, the same tempo, rules and most
+// moves), the attacker at full HP, the defender with what is left on its
+// bar, as the territory's guardian. The defender's HP in the fight is the
+// bar's, so gear it takes off after the hold began never makes the bar last
+// longer. `power` is the attack's as at the guardian (the class of the day,
+// the rally, Cios or podcięcie, guild-strike.js). The bar stays at the defender's lowest point in the fight: it heals and
+// rises in it as on the Arena, but not on the bar, or weak attackers in a row
+// would never take a healer (tools/conquest-sim.mjs --healing). `won`: true
+// when the defender was down at the end, false when the attacker was, null
+// when the moves ran out.
+/**
+ * @param {{ attacker: import('./pvp-arena.js').Fighter, defender: import('./pvp-arena.js').Fighter, bar: { hp: number, maxHp: number }, seed: unknown, power?: number }} attack
+ * @param {Content} content
+ * @param {{ record?: boolean }} [options]
+ */
+export function conquestDefenderFight({ attacker, defender, bar, seed, power = 1 }, content, { record = true } = {}) {
+  const tempo = duelTempo(attacker.character.level, defender.character.level, content);
+  const own = duelist(attacker, 'a0', 'ally', tempo, content);
+  /** @type {Record<string, any>} */
+  const ally = power === 1 ? own : { ...own, damageScale: own.damageScale * power };
+  /** @type {Record<string, any>} */
+  const foe = { ...duelist(defender, 'e0', 'enemy', tempo, content), maxHp: bar.maxHp, hp: bar.hp };
+  // combat.js is not checked yet.
+  const fight = simulateFight(/** @type {any} */ ({ allies: [ally], enemies: [foe], rng: createRng(`arena:${seed}`), content, record, maxActions: arenaRules(content).duel.maxMoves, duel: duelRules(content) }));
+  /** @type {number} */
+  const left = fight.lowest[foe.id];
+  return {
+    damage: bar.hp - left,
+    left,
+    fallen: left <= 0,
+    ended: /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ unit) => unit.id === foe.id)).hp,
+    won: /** @type {boolean | null} */ (fight.won),
+    actions: fight.actions,
+    replay: {
+      won: fight.won,
+      allies: [combatantView(ally, foe.level, content)],
+      enemies: [combatantView(foe, ally.level, content)],
+      events: fight.events,
+    },
+  };
+}
+
+// How far each guild has got with a territory's defenders (`bars`, theirs:
+// a guild, the HP left and the most HP of one defender's bar), the furthest
+// first: the share of the three bars knocked off and how many are empty.
+/**
+ * @param {{ guildId: number, hp: number, maxHp: number }[]} bars
+ * @returns {{ guildId: number, share: number, down: number }[]}
+ */
+export function conquestAssaults(bars) {
+  /** @type {Map<number, { hp: number, maxHp: number, down: number }>} */
+  const by = new Map();
+  for (const { guildId, hp, maxHp } of bars) {
+    const sum = by.get(guildId) ?? { hp: 0, maxHp: 0, down: 0 };
+    by.set(guildId, { hp: sum.hp + hp, maxHp: sum.maxHp + maxHp, down: sum.down + (hp <= 0 ? 1 : 0) });
+  }
+  return [...by.entries()]
+    .map(([guildId, { hp, maxHp, down }]) => ({ guildId, share: maxHp > 0 ? (maxHp - hp) / maxHp : 0, down }))
+    .filter((one) => one.share > 0)
+    .sort((a, b) => b.share - a.share || a.guildId - b.guildId);
 }
 
 // The race for a free territory (1435 B), as a guild sees it: how many other

@@ -15,6 +15,7 @@ import {
   conquestChest,
   conquestCopies,
   conquestDefenders,
+  conquestEndsAt,
   conquestGuardianArea,
   conquestGuardianFight,
   conquestGuardianHp,
@@ -23,6 +24,7 @@ import {
   conquestPayout,
   conquestRace,
   conquestRareOdds,
+  conquestSurplus,
   conquestTerritoryName,
   cropsPerHour,
   expectedFish,
@@ -58,6 +60,22 @@ describe('Podbój: the map, the guardians and the defenders', () => {
     assert.equal(conquestTerritoryName('obelisk', 1, content), 'Obelisk Systemu I');
     assert.equal(conquestKind('altar', content).monster, 'veles');
     assert.equal(conquestKind('nowhere', content), null);
+    // A copy too many (22.12.2026): only over what the guilds call for.
+    assert.deepEqual(
+      [[1, 0], [2, 7], [2, 8], [3, 8], [2, 0]].map(([copies, qualifying]) => conquestSurplus({ copies, qualifying }, content)),
+      [false, true, false, true, true],
+    );
+  });
+
+  test("a territory taken has 24 hours, a surplus copy taken from another guild the clock it had", () => {
+    const now = 1_000_000_000;
+    const whole = now + rules.holdHours * HOUR;
+    assert.equal(conquestEndsAt({ now, endsAt: null, surplus: false }, content), whole);
+    assert.equal(conquestEndsAt({ now, endsAt: now + 5 * HOUR, surplus: false }, content), whole);
+    assert.equal(conquestEndsAt({ now, endsAt: now + 5 * HOUR, surplus: true }, content), now + 5 * HOUR);
+    // From the System it has no clock to keep, and never more than 24 hours.
+    assert.equal(conquestEndsAt({ now, endsAt: null, surplus: true }, content), whole);
+    assert.equal(conquestEndsAt({ now, endsAt: now + 90 * HOUR, surplus: true }, content), whole);
   });
 
   test("a guardian's bar: kind.attacks typical attacks for each active member at the guild's level, grown as the Bestia's", () => {
