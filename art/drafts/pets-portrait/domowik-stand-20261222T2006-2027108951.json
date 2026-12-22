@@ -1,0 +1,14 @@
+{
+  "id": "domowik-stand",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the same small shaggy house spirit as in the reference style: a little old creature covered in long grey brown fur with a very big bushy pale beard, a big round nose, a bushy brow over one warm yellow eye, a small pointed ear, a white linen shirt with red embroidery, straw shoes, holding a small lantern with a warm yellow light, standing still, clean dark outline, seen from the side in profile facing right, no ground, no background, the whole creature inside the image, forest fantasy",
+  "style": "art/references/pets/portrait/domowik-rough.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023984320311440366
+  },
+  "images": 1
+}
