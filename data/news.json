@@ -3411,6 +3411,12 @@
       "id": "0.8.51",
       "title": "Wersja 0.8.51",
       "body": "- W Ustawieniach jest „Widok eksploracji”. Podstawowy mieści się na jednym ekranie, a Alternatywny to poprzedni widok, w którym wszystko widać od razu, jedno pod drugim."
+    },
+    {
+      "id": "0.8.52",
+      "title": "Wersja 0.8.52",
+      "body": "- „Co nowego?” ma nowy wygląd: większe zmiany są teraz osobno i ocenisz je łapką w górę albo w dół. Wynik zobaczysz po oddaniu głosu.\n- Pod każdą większą zmianą możesz zostawić komentarz i przeczytać, co sądzą inni. Obowiązują zasady czatu, od 5. poziomu.\n- „Co nowego?” otworzysz zwojem w górnym pasku albo ikoną zwoju przy tytule Czatu.",
+      "big": {"name": "Oceny zmian w grze", "art": "art/squares/community-friends"}
     }
   ]
 }

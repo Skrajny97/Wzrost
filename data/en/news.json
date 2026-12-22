@@ -2696,6 +2696,11 @@
     "0.8.51": {
       "title": "Version 0.8.51",
       "body": "- Settings now have “Exploration view”. Basic fits on one screen, and Alternative is the previous view, with everything at once, one part under another."
+    },
+    "0.8.52": {
+      "title": "Version 0.8.52",
+      "body": "- “What's new?” has a new look: the bigger changes stand apart, and you can rate them with a thumb up or down. You will see the result once you vote.\n- Under every bigger change you can leave a comment and read what others think. The chat's rules hold there, from level 5.\n- Open “What's new?” with the scroll in the top bar or the scroll icon by the title of the Chat.",
+      "big": {"name": "Rate the changes in the game"}
     }
   }
 }

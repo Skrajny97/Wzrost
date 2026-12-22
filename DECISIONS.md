@@ -3627,7 +3627,7 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
-## Oceny i komentarze do zmian w „Co nowego?” (3169–3172, 22.12.2026, w wydaniu po 0.8.50)
+## Oceny i komentarze do zmian w „Co nowego?” (3169–3172, 22.12.2026, 0.8.52)
 
 Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” zmianę, „jak hotfixy”, ale „te najbardziej znaczące”. Autor: „Albo po prostu do "Co nowego?" dodać taką opcję oceniania, dzięki czemu miałbym wgląd w to co gracze sądzą” i „Można też dodać opcje "Zostaw komentarz" do każdej aktualizacji”. Przyjął makiety (3169), ocenianie tylko większych zmian, które sam zaznaczy (3170 A), liczby widoczne po oddaniu głosu (3171 A) i komentarze od 5. poziomu (3172 A).
 
