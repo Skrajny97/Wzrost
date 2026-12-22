@@ -22,9 +22,12 @@ final class FilmTests: XCTestCase {
         Host.call("network on")
     }
 
-    private func scene(_ name: String, _ body: () throws -> Void) rethrows {
+    private func scene(_ name: String, _ body: () throws -> Void) throws {
         print("▶︎ \(name)")
-        try body()
+        do { try body() } catch {
+            shot("failed")
+            throw error
+        }
     }
 
     private func shot(_ name: String) { Host.call("shot film-\(name)") }
@@ -46,7 +49,7 @@ final class FilmTests: XCTestCase {
 
         // Once before the film: the app learns where the game is, and the
         // home screen shows the page with its icon.
-        let game = Game.launch()
+        let game = Game.launch(fresh: true)
         try game.wait(for: "#view-auth", seconds: 60)
         game.app.terminate()
         XCUIDevice.shared.press(.home)

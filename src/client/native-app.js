@@ -18,8 +18,13 @@ const ask = (type, message = {}) => globalThis.webkit.messageHandlers.insight.po
 // For what is only a nicety: never an error, null without the app.
 const tell = (type, message) => (inIosApp() ? ask(type, message).catch(() => null) : Promise.resolve(null));
 
-// The styles of the app alone (styles.css, .ios-app).
-if (inIosApp()) globalThis.document?.documentElement.classList.add('ios-app');
+// The styles of the app alone (styles.css, .ios-app), and whether the page is
+// scrolled: only then does anything pass under the notch.
+if (inIosApp() && globalThis.document) {
+  const { classList } = document.documentElement;
+  classList.add('ios-app');
+  addEventListener('scroll', () => classList.toggle('ios-app--scrolled', scrollY > 8), { passive: true });
+}
 
 const base64 = (blob) =>
   new Promise((resolve, reject) => {

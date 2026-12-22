@@ -121,6 +121,6 @@ test('lista plików strony: kod z całym skrótem, grafiki i dźwięki osobno, b
 test('aplikacja niesie grafiki pierwszych ekranów, a nie całość', () => {
   const { media } = clientManifest(CLIENT, 'x');
   const carried = mediaOf(media);
-  for (const path of ['/art/narrator/narrator.png', '/art/portraits/mage-female.png', '/art/nav/combat.png']) assert.ok(carried.includes(path), path);
+  for (const path of ['/art/narrator/narrator.png', '/art/portraits/mage-female.png', '/art/nav/combat.png', '/audio/sfx/tab-1.mp3', '/audio/music/background-v1.mp3']) assert.ok(carried.includes(path), path);
   assert.ok(carried.length < Object.keys(media).length / 3);
 });

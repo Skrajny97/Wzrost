@@ -10,15 +10,19 @@ final class JourneyTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func step(_ name: String, _ body: () throws -> Void) rethrows {
+    private func step(_ name: String, _ body: () throws -> Void) throws {
+        let picture = name.lowercased().replacing(" ", with: "-")
         print("▶︎ \(name)")
-        try body()
-        Host.call("shot \(name.lowercased().replacing(" ", with: "-"))")
+        do { try body() } catch {
+            Host.call("shot \(picture)-failed")
+            throw error
+        }
+        Host.call("shot \(picture)")
     }
 
     func testNewPlayer() throws {
         Host.call("network on")
-        let game = Game.launch()
+        let game = Game.launch(fresh: true)
         // Made up for this run; never printed.
         let login = "nowy\(Int(Date().timeIntervalSince1970) % 1_000_000)"
         let password = UUID().uuidString.lowercased().prefix(12)

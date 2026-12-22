@@ -4,7 +4,7 @@
 // (ios/Insight/ClientFiles.swift). Run before xcodebuild:
 //   APP_VERSION="0.8.43 (abc1234)" node tools/ios-bundle.mjs [folder, ios/build/web]
 
-import { cpSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,7 +20,12 @@ const CARRIED = [
   /^\/art\/(classes|narrator|nav|icons|resources|professions|squares|lands|places)\//,
 ];
 
-export const mediaOf = (media) => Object.keys(media).filter((path) => CARRIED.some((pattern) => pattern.test(path)));
+// The first music, and the sounds the page asks for at its first touch
+// (src/client/sound.js): the blows and the named effects.
+const sounds = JSON.parse(readFileSync(join(CLIENT, '../../data/sounds.json'), 'utf8'));
+const HEARD = new Set(['/audio/music/background-v1.mp3', ...[sounds.sounds, sounds.effects].flatMap(Object.values).flatMap((sound) => sound.files.map((file) => `/${file}`))]);
+
+export const mediaOf = (media) => Object.keys(media).filter((path) => HEARD.has(path) || CARRIED.some((pattern) => pattern.test(path)));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = process.argv[2] ?? join(CLIENT, '../../ios/build/web');

@@ -40,6 +40,9 @@ enum App {
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "InsightFresh") { HTTPCookieStorage.shared.removeCookies(since: .distantPast) }
+        #endif
         // Set before the launch ends, so a tap on a notification that opens
         // the app reaches it.
         UNUserNotificationCenter.current().delegate = Notifications.shared

@@ -1,6 +1,7 @@
 #if DEBUG
 import Foundation
 import Network
+import UIKit
 import WebKit
 
 /// For the simulator's tests (ios/InsightUITests, .github/workflows/ios.yml),
@@ -8,7 +9,7 @@ import WebKit
 /// files fetched from the server because the app does not carry them, and a
 /// way for the tests to look at the page, as their taps find only what the
 /// page names aloud. Listens only on the machine itself and only when
-/// started with `-InsightRemote <port>`.
+/// started with `-InsightRemote <port>`; `-InsightFresh YES` signs out first.
 @MainActor
 final class Probe {
     static let shared = Probe()
@@ -23,6 +24,19 @@ final class Probe {
         let number = UserDefaults.standard.integer(forKey: "InsightRemote")
         guard number > 0, let port = NWEndpoint.Port(rawValue: UInt16(clamping: number)) else { return }
         UserDefaults.standard.set(number, forKey: "InsightRemote")
+        listen(port)
+        // The phone closes the app's connections while it is in the
+        // background.
+        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                self?.listener?.cancel()
+                try? await Task.sleep(for: .seconds(0.2))
+                self?.listen(port)
+            }
+        }
+    }
+
+    private func listen(_ port: NWEndpoint.Port) {
         let parameters = NWParameters.tcp
         parameters.requiredInterfaceType = .loopback
         parameters.allowLocalEndpointReuse = true

@@ -8,9 +8,11 @@ import XCTest
 struct Game {
     let app: XCUIApplication
 
+    /// `fresh`: signed out, whoever played before.
     static func launch(fresh: Bool = false) -> Game {
         let app = XCUIApplication()
         app.launchArguments = ["-InsightServer", "https://127.0.0.1:8788", "-InsightRemote", "8791", "-AppleLanguages", "(pl)", "-AppleLocale", "pl_PL"]
+        if fresh { app.launchArguments += ["-InsightFresh", "YES"] }
         app.launch()
         return Game(app: app)
     }
