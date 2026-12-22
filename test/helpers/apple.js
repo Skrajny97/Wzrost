@@ -1,7 +1,8 @@
 // A stand-in for the part of Apple that tools/app-store-build.mjs speaks to:
-// the account with its app, certificates, profiles and uploads. It checks
-// each token as Apple does, gives real certificates (of a house made here)
-// for real requests, and puts into its answers what must never be printed.
+// the account with its app, certificates, profiles and uploads, and the test
+// on TestFlight. It checks each token as Apple does, gives real certificates
+// (of a house made here) for real requests, and puts into its answers what
+// must never be printed.
 // `rehearse` is a whole run against it on a real Mac, with made-up keys.
 
 import { execFileSync } from 'node:child_process';
@@ -14,6 +15,112 @@ import { join } from 'node:path';
 import { IDENTIFIER } from '../../tools/app-store.mjs';
 
 export const PRIVATE = { team: 'TEAM9SEED9', id: 'ROWID12345', name: 'Imię Nazwisko' };
+// What the author types at Apple himself, here made up.
+export const TYPED = { contactFirstName: 'Próbimir', contactLastName: 'Zmyślony', contactPhone: '+48 000 000 000', contactEmail: 'ktos@insight.test', demoAccountName: 'zmyslony_login', demoAccountPassword: 'zmyslone-haslo-1' };
+
+// The account as it stands before anything was sent, with the author's own
+// fields filled in.
+export const fresh = () => ({
+  app: true,
+  certificates: [],
+  profiles: [],
+  uploads: [],
+  received: null,
+  asked: [],
+  sent: [],
+  states: ['PROCESSING', 'COMPLETE'],
+  errors: [],
+  most: 3,
+  may: ['aps-environment', 'com.apple.developer.applesignin'],
+  breaks: 0,
+  special: null,
+  // The test on TestFlight: attributes by their row's id.
+  told: {},
+  groups: {},
+  information: {},
+  review: { ...TYPED, demoAccountRequired: false, notes: null },
+  builds: [],
+  after: 'WAITING_FOR_BETA_REVIEW',
+});
+
+export const newBuild = (number, version = '1.0') => ({ id: `BUILD${number}`, number, version, external: ['PROCESSING', 'READY_FOR_BETA_SUBMISSION'], notifies: false, words: {}, groups: [] });
+
+// The test on TestFlight, by the rules Apple writes down: no build goes to its
+// look without the contact, the sign-in and a description in every language,
+// and one it has sent back does not go again.
+async function onTestFlight({ apple, asked, row, send, refuse, path, method, fields }) {
+  const [, , kind, id, rest] = path.split('/');
+  const rows = (type, found) => Object.entries(found).map(([key, attributes]) => row(type, key, attributes));
+  const put = (type, found, key) => {
+    const { locale, ...attributes } = asked.attributes;
+    found[key] = { ...(locale && { locale }), ...found[key], ...attributes };
+    return send(method === 'POST' ? 201 : 200, { data: row(type, key, found[key]) });
+  };
+  const missing = ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', 'demoAccountName', 'demoAccountPassword'].filter((name) => !apple.review[name]);
+  const build = apple.builds.find((one) => one.id === id);
+  switch (`${method} ${kind}${rest ? `/${rest}` : ''}`) {
+    case 'GET apps':
+      return send(200, { data: row('apps', id, apple.told) });
+    case 'PATCH apps':
+      Object.assign(apple.told, asked.attributes);
+      return send(200, { data: row('apps', id, apple.told) });
+    case 'GET apps/betaGroups':
+      return send(200, { data: rows('betaGroups', apple.groups) });
+    case 'POST betaGroups': {
+      const { isInternalGroup = false } = asked.attributes;
+      if (!isInternalGroup && !Object.values(apple.groups).some((one) => one.isInternalGroup)) return refuse(409, 'ENTITY_ERROR');
+      asked.attributes.isInternalGroup = isInternalGroup;
+      return put('betaGroups', apple.groups, `GROUP${Object.keys(apple.groups).length + 1}`);
+    }
+    case 'GET betaGroups/relationships':
+      return send(200, { data: apple.builds.filter((one) => one.groups.includes(id)).map((one) => ({ type: 'builds', id: one.id })) });
+    case 'POST betaGroups/relationships':
+      for (const one of asked) apple.builds.find((have) => have.id === one.id).groups.push(id);
+      return send(204);
+    case 'GET apps/betaAppLocalizations':
+      return send(200, { data: rows('betaAppLocalizations', apple.information) });
+    case 'POST betaAppLocalizations':
+      return put('betaAppLocalizations', apple.information, `INFO-${asked.attributes.locale}`);
+    case 'PATCH betaAppLocalizations':
+      return put('betaAppLocalizations', apple.information, id);
+    case 'GET apps/betaAppReviewDetail':
+      return send(200, { data: row('betaAppReviewDetails', 'REVIEW1', apple.review) });
+    case 'PATCH betaAppReviewDetails':
+      if (asked.attributes.demoAccountRequired && !(apple.review.demoAccountName && apple.review.demoAccountPassword)) return refuse(409, 'ENTITY_ERROR.ATTRIBUTE.REQUIRED');
+      Object.assign(apple.review, asked.attributes);
+      return send(200, { data: row('betaAppReviewDetails', id, apple.review) });
+    case 'GET builds': {
+      const found = apple.builds.at(-1);
+      if (fields.get('sort') !== '-uploadedDate' || fields.get('limit') !== '1') return refuse(400, 'PARAMETER_ERROR.ILLEGAL');
+      return send(200, { data: found ? [row('builds', found.id, { version: found.number })] : [], ...(found && { included: [row('preReleaseVersions', 'PRE1', { version: found.version })] }) });
+    }
+    case 'GET builds/betaBuildLocalizations':
+      return send(200, { data: rows('betaBuildLocalizations', build.words) });
+    case 'POST betaBuildLocalizations': {
+      const { id: whose } = asked.relationships.build.data;
+      return put('betaBuildLocalizations', apple.builds.find((one) => one.id === whose).words, `WORDS-${whose}-${asked.attributes.locale}`);
+    }
+    case 'PATCH betaBuildLocalizations':
+      return put('betaBuildLocalizations', apple.builds.find((one) => id.startsWith(`WORDS-${one.id}-`)).words, id);
+    case 'GET builds/buildBetaDetail': {
+      const externalBuildState = build.external.length > 1 ? build.external.shift() : build.external[0];
+      return send(200, { data: row('buildBetaDetails', `DETAIL-${id}`, { autoNotifyEnabled: build.notifies, externalBuildState }) });
+    }
+    case 'PATCH buildBetaDetails':
+      apple.builds.find((one) => id === `DETAIL-${one.id}`).notifies = asked.attributes.autoNotifyEnabled;
+      return send(200, { data: row('buildBetaDetails', id, asked.attributes) });
+    case 'POST betaAppReviewSubmissions': {
+      const one = apple.builds.find((have) => have.id === asked.relationships.build.data.id);
+      const written = Object.values(apple.information);
+      if (missing.length || !apple.review.demoAccountRequired || !written.length || written.some((each) => !each.description) || one.external.at(-1) !== 'READY_FOR_BETA_SUBMISSION') return refuse(422, 'ENTITY_UNPROCESSABLE');
+      // Its list says so a moment later.
+      one.external = ['READY_FOR_BETA_SUBMISSION', apple.after];
+      return send(201, { data: row('betaAppReviewSubmissions', one.id, { betaReviewState: 'WAITING_FOR_REVIEW' }) });
+    }
+    default:
+      return null;
+  }
+}
 
 export async function standIn() {
   const folder = mkdtempSync(join(tmpdir(), 'insight-apple-'));
@@ -32,7 +139,7 @@ export async function standIn() {
 
   const main = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const env = { ASC_KEY_ID: 'MAIN234567', ASC_ISSUER_ID: '57246542-96fe-1a63-e053-0824d0110aaa', ASC_KEY_P8: main.privateKey.export({ type: 'pkcs8', format: 'pem' }) };
-  const apple = { app: true, certificates: [], profiles: [], uploads: [], files: [], received: null, asked: [], sent: [], states: ['PROCESSING', 'COMPLETE'], errors: [], most: 3, may: ['aps-environment', 'com.apple.developer.applesignin'], breaks: 0, special: null };
+  const apple = fresh();
 
   // As Apple writes a profile: a plain list inside a signed file.
   const profileOf = (certificates) =>
@@ -117,10 +224,13 @@ export async function standIn() {
       case 'GET /v1/buildUploads/{id}': {
         const state = apple.states.length > 1 ? apple.states.shift() : apple.states[0];
         const errors = apple.errors.map((code) => ({ code, description: `${PRIVATE.name} ${PRIVATE.team}` }));
-        return send(200, { data: row('buildUploads', id, { state: { state, errors, warnings: [] } }), ...(state === 'COMPLETE' && { included: [row('builds', 'BUILD1', { processingState: 'VALID' })] }) });
+        if (state !== 'COMPLETE') return send(200, { data: row('buildUploads', id, { state: { state, errors, warnings: [] } }) });
+        const { cfBundleVersion, cfBundleShortVersionString } = apple.uploads.find((one) => one.id === id).attributes;
+        const build = apple.builds.find((one) => one.number === cfBundleVersion) ?? apple.builds[apple.builds.push(newBuild(cfBundleVersion, cfBundleShortVersionString)) - 1];
+        return send(200, { data: row('buildUploads', id, { state: { state, errors, warnings: [] } }), included: [row('builds', build.id, { processingState: 'VALID' })] });
       }
       default:
-        return refuse(404, 'PATH_ERROR');
+        return (await onTestFlight({ apple, asked, row, send, refuse, path: pathname, method: request.method, fields: searchParams })) ?? refuse(404, 'PATH_ERROR');
     }
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
@@ -140,9 +250,10 @@ export async function standIn() {
   };
 }
 
-// A whole run on a Mac against the stand-in: look, send, and a second look
-// that finds what the first made. Then the app that arrived is opened and
-// its signature read. The house above the certificate is trusted by this
+// A whole run on a Mac against the stand-in: look, send as far as Apple's
+// look, `testers` again with nothing left to do, and a second look that finds
+// what the first made. Then the app that arrived is opened and its signature
+// read. The house above the certificate is trusted by this
 // machine for the while, as Apple's is by every Mac. `run` and `tools` are
 // app-store-build.mjs's own, which calls this.
 export async function rehearse({ app, project, say, run, tools }) {
@@ -173,8 +284,12 @@ export async function rehearse({ app, project, say, run, tools }) {
     const whole = [`${PRIVATE.team}.${IDENTIFIER}`, 'aps-environment', 'production', 'com.apple.developer.applesignin', 'beta-reports-active'].every((word) => may.includes(word));
     say(`to, co doszło: podpis dobry, uprawnienia ${whole ? 'całe' : 'niecałe'}`);
     const made = [stand.apple.certificates.length, stand.apple.profiles.length];
+    const asked = stand.apple.sent.length;
+    const again = await run('testers', null, stand.env, options);
+    const still = stand.apple.sent.length === asked;
+    say(`drugi raz to samo: ${still ? 'nic nie trzeba było zmieniać' : 'coś zmieniło się drugi raz'}`);
     await run('look', null, stand.env, options);
-    return over(whole && made.every((count) => count === 1));
+    return over(whole && again && still && made.every((count) => count === 1));
   } finally {
     try {
       trust('remove-trusted-cert', '-d', stand.ca);

@@ -105,7 +105,7 @@ describe('The job at Apple', () => {
       'APPLE_IAP_KEY_ID: wygląda dobrze',
       'APPLE_IAP_KEY_P8: klucz czytelny',
       'klucz działa',
-      'klucz do zakupów: osobny i czytelny. U Apple sprawdzi się go dopiero po założeniu aplikacji.',
+      'klucz do zakupów: osobny i czytelny. U Apple sprawdza go zadanie refunds.',
       'identyfikator: nie ma',
       'WYNIK: sprawdzone, nic nie zostało zmienione.',
     ]);

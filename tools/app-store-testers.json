@@ -1,0 +1,27 @@
+{
+  "$comment": "The words of the iPhone app's test on TestFlight, which tools/app-store-testers.mjs puts at Apple. This file is the one that counts: words changed by hand at Apple are put back at the next run. Nothing private may stand here: the contact for Apple, the sign-in for the reviewer and the testers are typed by the author at Apple alone. `feedback` is the address the game gives in its Regulamin; it is written only where the author has put no other.",
+  "feedback": "kontakt@insightrpg.com",
+  "information": {
+    "en-US": {
+      "description": "Insight is a pixel-art RPG. This is a test version for iPhone: we are checking sign-in, notifications, test purchases and how the screens look.",
+      "privacyPolicyUrl": "https://insightrpg.com/privacy",
+      "marketingUrl": "https://insightrpg.com/en"
+    },
+    "pl": {
+      "description": "Insight to gra RPG w pikselowej grafice. To wersja testowa na iPhone’a: sprawdzamy logowanie, powiadomienia, zakupy próbne i wygląd ekranów.",
+      "privacyPolicyUrl": "https://insightrpg.com/prywatnosc",
+      "marketingUrl": "https://insightrpg.com"
+    }
+  },
+  "whatToTest": {
+    "en-US": { "whatsNew": "Please check signing in with Apple and Google, a test purchase and its refund, a notification with the game closed, the sound, and how the screens look on your iPhone." },
+    "pl": { "whatsNew": "Sprawdź logowanie przez Apple i Google, próbny zakup i zwrot, powiadomienie przy zamkniętej grze, dźwięk i wygląd ekranów na Twoim iPhonie." }
+  },
+  "note": [
+    "Insight is an online pixel-art RPG for players aged 18 and over. Please sign in with the user name and password given here, in the two fields of the sign-in screen, not with Apple or Google. It is an ordinary player's account made for this review. No code from an e-mail is needed.",
+    "Start an exploration: Combat > choose a place > choose a duration > start. The character fights on its own and comes back with a report. The game can be switched to English in Settings (the cog at the top right).",
+    "Simulated gambling: Settlement > Games Parlour, open from character level 20. It uses only in-game gold, which is not sold and cannot be exchanged for money. The app first asks whether the player is 18.",
+    "In-App Purchases are tested on the developer's own account first, so this account does not show them yet.",
+    "Contact: https://insightrpg.com/support"
+  ]
+}

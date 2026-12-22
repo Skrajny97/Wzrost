@@ -4,9 +4,15 @@
 //
 //   node tools/app-store-build.mjs look             what stands at Apple;
 //                                                   changes nothing
+//   node tools/app-store-build.mjs testers          the test's words, groups
+//                                                   and the address of refunds,
+//                                                   and the newest build given
+//                                                   to Apple's look
+//                                                   (app-store-testers.mjs)
 //   node tools/app-store-build.mjs send <app> <ios>     signs the unsigned
 //                                                   Insight.app, built from the
-//                                                   project in <ios>, and sends it
+//                                                   project in <ios>, sends it and
+//                                                   ends as `testers` does
 //   node tools/app-store-build.mjs rehearse <app> <ios> the same, with made-up
 //                                                   keys and a stand-in for Apple
 //                                                   (test/helpers/apple.js): all
@@ -34,6 +40,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { testers } from './app-store-testers.mjs';
 import { IDENTIFIER, Refused, asker, find, readSecrets, sayIfCut, saying, token } from './app-store.mjs';
 
 const APPLE = 'https://api.appstoreconnect.apple.com';
@@ -289,9 +296,11 @@ async function look(ask, secrets, say, now) {
   return { app, identifier, key, mine, own, good };
 }
 
+const NOT_SENT = { good: false, result: 'nie wysłano, zob. wyżej.' };
+
 async function send(ask, secrets, app, project, { say, now, wait, clock, tools, authority }) {
   const there = await look(ask, secrets, say, now);
-  if (!there.app || !there.identifier) return false;
+  if (!there.app || !there.identifier) return NOT_SENT;
   const list = join(project ?? '', 'Insight.entitlements');
   if (!existsSync(list)) throw new Stopped('w tej wersji gry nie ma ios/Insight.entitlements, czyli etapu 3.');
   const asked = readFileSync(list, 'utf8');
@@ -350,19 +359,26 @@ async function send(ask, secrets, app, project, { say, now, wait, clock, tools, 
   for (;;) {
     const { data, included } = await ask('GET', state, undefined, { whole: true });
     const { state: how } = data.attributes ?? {};
-    const made = included?.find((row) => row.type === 'builds')?.attributes?.processingState;
+    const its = included?.find((row) => row.type === 'builds');
+    const made = its?.attributes?.processingState;
     if (how?.state === 'FAILED' || made === 'INVALID' || made === 'FAILED') {
       say(`Apple odrzuciło paczkę. Kody: ${codes(how).join(', ') || 'brak'}. Szczegóły dostał autor mailem od Apple.`);
-      return false;
+      return NOT_SENT;
     }
     if (made === 'VALID') {
       say('Apple sprawdziło paczkę: gotowa do TestFlight');
       if (how?.warnings?.length) say(`uwagi Apple, kody: ${codes({ warnings: how.warnings }).join(', ')}`);
-      return true;
+      try {
+        return await testers(ask, there.app, { say, wait, change: true, build: { id: its.id, name: `${version} (${build})` } });
+      } catch (error) {
+        if (!(error instanceof Refused)) throw error;
+        say(saying(error));
+        return { good: false, result: 'wersja jest w TestFlight, ale reszta nie jest skończona. Dokończy ją zadanie testers: to, co już jest, zostanie.' };
+      }
     }
     if (clock() > until) {
       say('Apple jeszcze sprawdza paczkę. To nie błąd: wynik pokaże App Store Connect.');
-      return true;
+      return { good: true, result: 'wysłane. Grupy i teksty zrobi zadanie testers, gdy Apple skończy.' };
     }
     await wait(MINUTE / 2);
   }
@@ -382,8 +398,8 @@ async function sendPart({ method, url, offset, length, requestHeaders }, packed,
 }
 
 export async function run(task, app, env, { say, project, apple = APPLE, authority = AUTHORITY, tools = machine(), clock = Date.now, wait = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
-  if (!['look', 'send'].includes(task)) {
-    say('Nieznane zadanie: ma być look albo send.');
+  if (!['look', 'testers', 'send'].includes(task)) {
+    say('Nieznane zadanie: ma być look, testers albo send.');
     return false;
   }
   if (task === 'send' && !(app && existsSync(app) && statSync(app).isDirectory())) {
@@ -398,15 +414,28 @@ export async function run(task, app, env, { say, project, apple = APPLE, authori
   }
   // Uploading and waiting outlast a token, so each request has a fresh one.
   const ask = (method, path, body, options) => asker(apple, token(secrets, clock()))(method, path, body, options);
+  const tasks = {
+    look: async () => {
+      const { app: there } = await look(ask, secrets, say, clock());
+      if (there) await testers(ask, there, { say, wait, change: false });
+      return { good: true, result: 'sprawdzone, nic nie zostało zmienione.' };
+    },
+    testers: async () => {
+      const there = await theApp(ask);
+      say(`aplikacja w App Store Connect: ${there ? 'jest' : 'nie ma, czeka na krok 17'}`);
+      return there ? testers(ask, there, { say, wait, change: true }) : { good: false, result: 'nie ma czego przygotować.' };
+    },
+    send: () => send(ask, secrets, app, project, { say, now: clock(), wait, clock, tools, authority }),
+  };
   try {
-    const good = task === 'look' ? Boolean(await look(ask, secrets, say, clock())) : await send(ask, secrets, app, project, { say, now: clock(), wait, clock, tools, authority });
-    say(`WYNIK: ${task === 'look' ? 'sprawdzone, nic nie zostało zmienione.' : good ? 'gotowe.' : 'nie wysłano, zob. wyżej.'}`);
+    const { good, result } = await tasks[task]();
+    say(`WYNIK: ${result}`);
     return good;
   } catch (error) {
     if (error instanceof Refused) say(saying(error));
     else if (error instanceof Stopped) say(`Przerwane: ${error.message}`);
     else throw error;
-    say('WYNIK: nie wysłano. Można uruchomić od nowa: certyfikat i profil, jeśli już powstały, zostaną użyte.');
+    say(`WYNIK: ${{ look: 'nie wszystko dało się sprawdzić.', testers: 'nie skończone. Można uruchomić jeszcze raz: to, co już jest, zostanie.' }[task] ?? 'nie wysłano. Można uruchomić od nowa: certyfikat i profil, jeśli już powstały, zostaną użyte.'}`);
     return false;
   }
 }
