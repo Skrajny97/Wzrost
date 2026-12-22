@@ -1,5 +1,1 @@
-[
-  {"name": "ciosy przegrywającego do +120%", "set": {"trait:bow-master.behind": {"per": 8, "max": 1.2}, "trait:perun-chosen.behind": {"per": 8, "max": 1.2}, "trait:wild-lord.behind": {"per": 8, "max": 1.2}, "trait:celestial-archer.behind": {"per": 8, "max": 1.2}, "trait:thunderer.behind": {"per": 8, "max": 1.2}, "trait:beast-lord.behind": {"per": 8, "max": 1.2}, "trait:star-lord.behind": {"per": 8, "max": 1.2}, "trait:perun-son.behind": {"per": 8, "max": 1.2}, "trait:hunt-god.behind": {"per": 8, "max": 1.2}}},
-  {"name": "mocniejsze umiejętności trzeciej formy Łucznika", "set": {"skill:master-shot.power": [4.792, 6.707], "skill:perun-wrath.single": [6.2, 8.7], "skill:pack-leader.power": [3.1, 5.0]}},
-  {"name": "cios nie przebija się przez przywołańca (decyzja 1, B)", "set": {"balance.combat.summonThrough": 0}}
-]
+[]

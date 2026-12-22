@@ -1010,6 +1010,161 @@
         "text": "a whirlwind of shadows spinning fast, a dark swirling whoosh with a soft ghostly whisper and three quick blade slashes inside it, fantasy, no music",
         "seconds": 1.6
       },
+      "skill-shattering-blow": {
+        "text": "a berserker's huge battle axe smashing a steel breastplate to pieces: one heavy crunching metal impact, armour plates cracking apart and steel shards clattering to the ground, powerful, punchy and clean, close up, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-berserker-roar": {
+        "text": "a berserker's battle roar: one long deep savage male war cry, loud and furious, ending in a powerful shockwave blast pushing outward, epic and clean, no hiss, no heartbeat, no music",
+        "seconds": 1.7,
+        "influence": 0.7
+      },
+      "skill-steel-whirl": {
+        "text": "a champion spinning with a longsword: one fast full spin of ringing steel that merges into a single bright slicing flash, then several quick cuts landing at once, crisp, punchy and clean, no whistle, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-duel": {
+        "text": "a duel begins: two heavy swords crossed with one loud bright metallic clang that rings out, then the blades sliding apart with a sharp steel scrape, tense and clean, close up, no hiss, no music",
+        "seconds": 1.4,
+        "influence": 0.7
+      },
+      "skill-unbending": {
+        "text": "a knight who will not bend: a heavy sword blow clanging off a thick steel shield, the attacker's blade snapping in two, then a short warm golden healing chime, solid and clean, no hiss, no music",
+        "seconds": 1.6,
+        "influence": 0.7
+      },
+      "skill-shield-wall": {
+        "text": "a wall of shields: three heavy shields slammed side by side one after another, three solid wooden and metallic thumps, the last one the strongest with a short resonant ring, firm and clean, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-heart-shot": {
+        "text": "a deadly shot to the heart: one strong heartbeat, then an arrow rushing fast through the air and a hard piercing impact, followed by two quicker thuds behind it, punchy and clean, no guitar, no strings, no twang, no plucked sound, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-target-lock": {
+        "text": "a magical sight locking on its target: three short clicks closing in faster and faster and one clear sharp confirming ping with a soft magical pulse, precise and clean, no electronic beep, no hiss, no music",
+        "seconds": 1.2,
+        "influence": 0.7
+      },
+      "skill-sky-thunder": {
+        "text": "arrows and lightning falling from the sky together: a few arrows rushing down, then one sharp loud lightning crack striking the ground with a heavy thunder boom and crackling sparks, powerful and clean, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-thunder-orb": {
+        "text": "a floating ball of lightning waking up: electric arcs crackling around it faster and faster, then one sharp loud electric zap striking out, energetic, close and clean, no static noise, no hiss, no music",
+        "seconds": 1.6,
+        "influence": 0.7
+      },
+      "skill-harpoon": {
+        "text": "a heavy iron harpoon thrown hard: a deep rushing whoosh, a hard meaty thud as its barbs bite deep, then a thick rope snapping tight with a loud creak, close up, punchy and clean, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-wolf-call": {
+        "text": "a hunter's short sharp whistle, then a grey wolf leaping in: quick running paws on the forest floor, a fierce snarling growl and one hard bite, natural animal sounds, clean, no howl, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-meteor-shower": {
+        "text": "burning rocks falling from the sky: two roaring fiery rushes coming down one after another and crashing into the ground with heavy explosive impacts, flying stones and crackling flames, epic and clean, no hiss, no music",
+        "seconds": 2.0,
+        "influence": 0.7
+      },
+      "skill-elemental-harmony": {
+        "text": "three elements joined in harmony: a short burst of flame, a clear ice crystal chime and a small electric spark one after another, then all of them merging into one warm bright magical tone, clean, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-ice-star": {
+        "text": "a great star of ice hurled at an enemy: a fast spinning crystalline rush through the air, then a loud glassy shattering impact with ice splinters scattering, sharp, punchy and clean, no wind, no hiss, no music",
+        "seconds": 1.4,
+        "influence": 0.7
+      },
+      "skill-ice-armor": {
+        "text": "a suit of ice armour growing over a warrior: fast crackling and creaking ice, then three hard crystalline clacks as its plates lock together and a short glassy ring, clean, no wind, no hiss, no music",
+        "seconds": 1.5,
+        "influence": 0.7
+      },
+      "skill-ent-summon": {
+        "text": "a walking tree creature rising from the ground: roots tearing out of the earth, loud creaking and cracking wood, rustling leaves and one heavy wooden footstep, natural and clean, no voice, no wind, no music",
+        "seconds": 1.9,
+        "influence": 0.7
+      },
+      "skill-bear-summon": {
+        "text": "a big brown bear coming out of the thicket: branches snapping, then one loud deep bear roar right in front, close up, wild, natural animal sounds, clean, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-ancient-herd": {
+        "text": "a bison and a bear called out of an ancient forest: heavy thundering hooves, a deep bison bellow, a hard ramming impact and a loud bear roar, wild and epic, natural animal sounds, clean, no music",
+        "seconds": 2.0,
+        "influence": 0.7
+      },
+      "skill-great-renewal": {
+        "text": "a great healing spell over a whole party: warm bell chimes rising one after another in a swelling wave, a quiet rustle of growing leaves and a bright gentle sparkle at the end, pure and clean, no hiss, no wind, no music",
+        "seconds": 2.0,
+        "influence": 0.7
+      },
+      "skill-life-aura": {
+        "text": "a warm aura of life opening around a healer: a soft swelling glowing hum and three clear gentle chimes, calm, warm and pure, clean, no hiss, no wind, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-final-verdict": {
+        "text": "the final verdict of heaven: a short bright rising holy tone, then a spear of holy fire striking down with a huge heavy impact, a deep bell boom and a roaring burst of flame, epic and powerful, cinematic, clean, no hiss, no music",
+        "seconds": 1.7,
+        "influence": 0.7
+      },
+      "skill-pyre": {
+        "text": "a pyre bursting into holy flames: dry wood catching fire with one big roaring burst, then loud crackling and popping logs with a bright radiant ring above them, clean, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-choir": {
+        "text": "an unseen choir of angels: several clear high voices singing one bright harmonious chord together, swelling and gently fading, pure and clean, voices only, no words, no instruments, no hiss, no music",
+        "seconds": 2.2,
+        "influence": 0.7
+      },
+      "skill-divine-shield": {
+        "text": "a golden dome of light closing over a party: a short rising bright hum, one deep resonant golden gong as the dome locks and a soft shimmer around it, strong and clean, no hiss, no music",
+        "seconds": 1.7,
+        "influence": 0.7
+      },
+      "skill-beheading": {
+        "text": "an executioner's stroke: a long heavy blade drawn with a cold steel ring, one fast powerful swing and one clean brutal chop into a wooden block, dark, punchy and clean, close up, no hiss, no music",
+        "seconds": 1.3,
+        "influence": 0.7
+      },
+      "skill-vanish": {
+        "text": "an assassin vanishing into the shadows: one quick swish of a cloak, a short dark puff of smoke sucked inward and one soft deep magical pulse, mysterious and clean, no whisper, no hiss, no music",
+        "seconds": 1.3,
+        "influence": 0.7
+      },
+      "skill-raise-dead": {
+        "text": "a skeleton warrior rising from its grave: hard earth breaking open, dry bones rattling and clicking together and a rusty sword scraped out of the stones, dark, loud and clear, no voice, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-curse-of-decay": {
+        "text": "a curse of decay: a dark magical pulse, then steel armour rusting and crumbling with loud dry creaks and cracks and a thick wet bubbling of rot, dark fantasy, clean, no whispers, no hiss, no music",
+        "seconds": 1.8,
+        "influence": 0.7
+      },
+      "skill-blade-storm": {
+        "text": "a storm of blades raining down: a fast flurry of many sharp steel blades striking from all sides in quick succession, ending with one hard metallic hit, crisp, punchy and clean, no whoosh, no hiss, no music",
+        "seconds": 1.6,
+        "influence": 0.7
+      },
+      "skill-shadow-double": {
+        "text": "a shadow tearing itself off the ground and standing up: a deep dark magical swell, then a quick blade slash and the very same slash again like its dark echo, mysterious, punchy and clean, no whisper, no hiss, no music",
+        "seconds": 1.6,
+        "influence": 0.7
+      },
       "skill-smashing-blow": {
         "text": "a colossal war axe smashing down into stone: a heavy crushing impact, cracking rock and rumbling debris rolling outward, deep and powerful, close up, no music",
         "seconds": 1.5
@@ -1801,7 +1956,7 @@
       "guild-seat": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Tu gildia stawia cztery budynki, a każdy ich poziom daje premię wszystkim członkom. Wpłacasz złoto i zasoby na ten, który wybierzesz. Wpłaty nie wracają."},
       "guild-requests": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Gdy zabraknie Ci materiału, zioła albo mikstury, poproś tu gildię. Ty też możesz dać innym to, o co proszą."},
       "guild-exchange": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Tu wymienisz zasoby z innymi członkami gildii, także na złoto."},
-      "party-intro": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz nad „Wyrusz” „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt."},
+      "party-intro": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses]", "text": "Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt."},
       "fortress-stone": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "W tym miejscu stanie kiedyś Warownia. Kamień pokaże Ci, ile jeszcze brakuje, a duch budowniczego odkupi od Ciebie nadmiar drewna, kamienia i rudy."},
       "shop-system": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Punkty Systemu wydasz w Sklepie Systemu. Kupisz w nim ozdoby, które zmieniają wygląd."},
       "hard-hunt": {"voice": "Narrator", "model": "eleven_v3", "settings": {"stability": 0.5}, "ending": " [pauses] Tak.", "text": "Od dziesiątego poziomu możesz zaznaczyć Trudną wyprawę. Stwory są wtedy silniejsze, ale dają więcej doświadczenia i złota."},
@@ -1882,6 +2037,7 @@
       "winter-quests": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "In December, three winter quests come as well: fir branches from your explorations, a carp for Christmas Eve and something warm from the kitchen. Finish all three in one day, and I will add a card pack."},
       "winter-first-quest": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Your first winter quest is done. The wilds smell of fir and campfire smoke. This is how the Feast begins."},
       "winter-eve": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Christmas Eve. The last window of the calendar hides the winter set: the Hoarfrost frame, the Generous Feast background and the Snowstorm aura. Happy Generous Feast!"},
+      "party-intro": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "A Pact is up to three wanderers. Each of you sets out whenever you like: tick “With the pact”, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."},
       "guild-gate": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Every midnight a new boss appears at the Gate. You can attack three times a day. Defeat all six and you will face Nemesis."},
       "brotherhoods-glade": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "Beyond the Crossroads lies the glade of the four Brotherhoods: the Herbalists, the Smiths, the Hunters and the Merchants. Their masters see what you do in the world. When a dot lights up at a seat, its master has a new chapter for you."},
       "brotherhoods-hunting-ground": {"voice": "NarratorEn", "model": "eleven_v3", "settings": {"stability": 1.0}, "ending": " The fire crackles softly. [pauses]", "text": "At the Hunting Ground you hunt a creature whose trophy you don't have yet. The hunt lasts an hour, and if you win, the trophy is yours."}
