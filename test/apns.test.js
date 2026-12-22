@@ -4,6 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, verify } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { after, beforeEach, describe, test } from 'node:test';
 
@@ -164,6 +165,14 @@ describe('notifications of the iPhone app', () => {
     assert.equal((await ask('POST', '/api/push/apns', { cookie, headers: {}, body: { token: phone('a') } })).status, 404);
     assert.deepEqual([(await ask('GET', '/api/health')).data.push, 'push' in (await ask('GET', '/api/health', { headers: {} })).data], [true, false]);
   });
+});
+
+// A new kind of notice asks whom to write to by PHONES, or it never reaches
+// an iPhone (the guild applications of 0.8.58 did not).
+test('only the browsers’ own files know of their phones by themselves', () => {
+  const folder = new URL('../src/server/', import.meta.url);
+  const files = readdirSync(folder).filter((name) => name.endsWith('.js') && /push_subscriptions/.test(readFileSync(new URL(name, folder), 'utf8')));
+  assert.deepEqual(files.sort(), ['apns.js', 'password.js', 'push.js']);
 });
 
 describe('without APNS', () => {
