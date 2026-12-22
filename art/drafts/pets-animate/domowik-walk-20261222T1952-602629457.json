@@ -1,0 +1,15 @@
+{
+  "id": "domowik-walk",
+  "payload": {
+    "first_frame": "art/references/pets/start/domowik-walk.png",
+    "action": "walking at a calm waddling pace in place, seen from the side and facing right, the two short legs in straw shoes stepping one after the other in a smooth seamless walk loop, the body rocking a little from side to side, the big beard swaying gently and keeping its shape, the small lantern swinging a little on its handle, the yellow eye, the big nose and the ears the same in every frame, the fur solid in every frame",
+    "frame_count": 8,
+    "seed": 602629457,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.01386113778087828
+  },
+  "frames": 9
+}
