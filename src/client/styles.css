@@ -13685,6 +13685,21 @@ button.farm-plot {
 .scene-member--party {
   left: calc(var(--slot) * var(--party-step) + var(--party-shift, 0px));
 }
+/* Mounts in the air beside others (the Smok): no layer of the holder's own,
+   but all these mounts in one and all their riders in the next, so no wing
+   hides the face of the one who flies behind; both behind those on the
+   ground (their holders from 3 up). */
+.scene-member--air,
+.scene-member--air > .scene-ride {
+  z-index: auto;
+}
+.scene-member--air > .scene-ride > .scene-ride-mount {
+  z-index: 1;
+}
+.scene-member--air > .scene-ride > .scene-ride-rider,
+.scene-member--air > .scene-aura-motes {
+  z-index: 2;
+}
 /* A pet on the way (scenes.js stand, pet-places.js): its frames at its place
    in the scene, --x from the scene's middle and --y over its bottom, in
    front of the figures or behind them (its z-index from there). Pets start

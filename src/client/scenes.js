@@ -12,6 +12,7 @@ import { companionRiderId, companionWalkerSheet, dishSprite, herbSprite, itemSpr
 import { bakedLight, reachOf } from './baked.js';
 import { characterLook, cosmeticOf } from './cosmetics.js';
 import { h } from './dom.js';
+import { flyOn } from './flight-stage.js';
 import { fullMotion, motionOn } from './motion.js';
 import { petSpots, petsShown } from './pet-places.js';
 import { WALK_BEATS, evenly, sceneClock } from './scene-clock.js';
@@ -135,7 +136,11 @@ export function walkScene(activity, character = state.character) {
     ...(activity.companions ?? []).map(companionWalker),
   ];
   const members = party.map((each, index) => member(clock, walk, each, index, party.length));
-  stage.append(...members);
+  // A mount in the air (the Smok) goes behind those on the ground, so its
+  // wings and tail hide nobody; of several the one behind over the one ahead,
+  // so no wing covers the next one's head, and their riders over all of them
+  // (styles.css, .scene-member--air).
+  stage.append(...members.filter(inAir), ...members.filter((holder) => !inAir(holder)));
   const rides = members.flatMap((holder) => [...holder.querySelectorAll('.scene-ride')]);
   if (rides.length > 0) {
     stage.classList.add('scene-walk--riders');
@@ -245,6 +250,9 @@ function walkerOf(character) {
   return walkerSheet(look.classId, look.appearance, look.skin, look.evolution, look.outfit);
 }
 
+// Whether the one in this holder rides through the air (walk.mounts.<id>.flies).
+const inAir = (holder) => holder.querySelector('.scene-ride')?.dataset.flies !== undefined;
+
 // One walker on the way, in a holder of its own with its light and its
 // trail. With others on the way (`count` over one: a Drużyna, the
 // companions) the holders stand in a line (styles.css,
@@ -253,18 +261,21 @@ function walkerOf(character) {
 // One on foot (.scene-member--afoot) walks smaller beside a rider.
 function member(clock, walk, character, index, count) {
   const own = character?.companion ? companionWalkerSheet(character.classId, character.appearance, character.form) : character ? walkerOf(character) : null;
-  const ridden = ride(clock, walk, character);
+  const ridden = ride(clock, walk, character, index);
   const figure = ridden ?? (own ? clockedFrames(clock, { ...walk.walker, file: own }, 'scene-walker scene-walker--own') : clockedFrames(clock, walk.figure, 'scene-walker'));
   const holder = h('div', { class: `scene-member${count > 1 ? ' scene-member--party' : ''}${index > 0 ? ' scene-member--other' : ''}${ridden ? '' : ' scene-member--afoot'}` }, figure);
   if (count > 1) {
     holder.style.setProperty('--slot', String((count - 1) / 2 - index));
-    holder.style.zIndex = String(2 + count - index);
+    if (inAir(holder)) holder.classList.add('scene-member--air');
+    else holder.style.zIndex = String(2 + count - index);
   }
   const worn = character?.cosmetics;
   const aura = cosmeticOf(worn?.aura)?.aura;
   if (aura) lightWalker(holder, figure, aura);
   const trail = cosmeticOf(worn?.trail)?.trail;
-  if (trail) footprints(clock, holder, trail, walk, figure.classList.contains('scene-ride'), index > 0 ? fullMotion : motionOn);
+  // Nothing in the air leaves a print on the path: only a trail that itself
+  // floats is left there, under the claws.
+  if (trail && (!inAir(holder) || FLOATING.has(trail.style))) footprints(clock, holder, trail, walk, { riding: figure.classList.contains('scene-ride'), flying: inAir(holder), wanted: index > 0 ? fullMotion : motionOn });
   return holder;
 }
 
@@ -273,7 +284,8 @@ function member(clock, walk, character, index, count) {
 function lightWalker(holder, figure, { glow, spark, sparks }) {
   holder.style.setProperty('--aura-glow', glow);
   holder.style.setProperty('--aura-spark', spark);
-  figure.classList.add('scene-aura');
+  // One in the air has its light on its own canvases (fly).
+  if (!figure.querySelector('canvas')) figure.classList.add('scene-aura');
   const riding = figure.classList.contains('scene-ride');
   const motes = h('div', { class: `scene-aura-motes${riding ? ' scene-aura-motes--ride' : ''} aura-motes aura-motes--${sparks}` });
   // Riding, the motes go about the rider and the mount, the ride's own box.
@@ -340,6 +352,11 @@ function walkerMote(sparks, index) {
   return { x, y, dx: side * (4 + (index % 3) * 3), dy: sparks === 'rise' ? -40 - (index % 4) * 10 : -10 - (index % 3) * 6 };
 }
 
+// The trails that float in the air, left by a flying mount too, and how high
+// its claws are over the ride's bottom.
+const FLOATING = new Set(['smoke']);
+const CLAWS = 18;
+
 // The trail on the way: a glowing footprint under the figure at each step
 // (two to a stride of the walk, or of the mount's trot), each staying where it
 // fell as the path drifts on, fading. Only while the scene is on the screen,
@@ -353,9 +370,9 @@ function walkerMote(sparks, index) {
 // into one ribbon behind the walker. `wanted`: whether it leaves them now,
 // the character's own while the animations are on, another's only while
 // they are full (motion.js).
-function footprints(clock, holder, { color, style = 'glow' }, walk, riding, wanted) {
+function footprints(clock, holder, { color, style = 'glow' }, walk, { riding, flying, wanted }) {
   holder.style.setProperty('--trail', color);
-  const bottom = riding ? 'var(--ride-bottom) + 2px' : 'var(--walker-bottom)';
+  const bottom = flying ? `var(--ride-bottom) + ${CLAWS}px` : riding ? 'var(--ride-bottom) + 2px' : 'var(--walker-bottom)';
   const band = isBand(style);
   const kind = style === 'glow' ? '' : ` scene-step--${band ? 'band' : style}`;
   // A band shows what of it has passed the heel, so the ribbon starts at the
@@ -531,7 +548,7 @@ function stand(pet, { x, rise, from, z, motion, heights, lag }, figure) {
 // `afoot` when it has one.
 const AFOOT = 0.7;
 
-function ride(clock, walk, character) {
+function ride(clock, walk, character, place = 0) {
   const id = mountLook(walk, character);
   const trot = id && walk.mounts?.[id];
   const rider = trot ? riderOf(walk, character) : null;
@@ -545,6 +562,9 @@ function ride(clock, walk, character) {
   const height = Math.round(trot.height * scale);
   const seats = trot.seats.map(([seatXi, seatYi]) => [Math.round(seatXi * scale), Math.round(seatYi * scale)]);
   const [x, y] = seats[0];
+  // The wings and the tail of one in the air reach over its place among the
+  // others by so much on the left and on the right (`reach`).
+  const [reachLeft, reachRight] = trot.reach ?? [0, 0];
   // Every rider is as big as a person beside it (the author: „skalowanie
   // postaci gracza jest trochę bezsensowne, trzeba to policzyć tak by się
   // zgadzało perspektywicznie”): its look's picture drawn at its own scale
@@ -571,21 +591,27 @@ function ride(clock, walk, character) {
   const person = h('img', { src: `/${file}`, alt: '', width: riderWidth, height: riderHeight, class: 'scene-ride-rider', draggable: 'false' });
   const element = h('div', { class: 'scene-ride' }, mount, layer, person);
   if (trot.afoot) element.dataset.afoot = String(trot.afoot);
-  element.style.setProperty('--ride-width', `${width}px`);
+  if (trot.flies) element.dataset.flies = '';
+  element.style.setProperty('--ride-width', `${width - reachLeft - reachRight}px`);
   element.style.setProperty('--ride-height', `${height + top}px`);
   element.style.setProperty('--mount-height', `${height}px`);
-  element.style.setProperty('--sheet', `url("/${trot.file}")`);
-  element.style.setProperty('--sheet-width', `${width * trot.frames}px`);
-  element.style.setProperty('--rider-x', `${Math.round(x - seatX + nudgeX)}px`);
+  if (trot.file) {
+    element.style.setProperty('--sheet', `url("/${trot.file}")`);
+    element.style.setProperty('--sheet-width', `${width * trot.frames}px`);
+  }
+  element.style.setProperty('--rider-x', `${Math.round(x - reachLeft - seatX + nudgeX)}px`);
   element.style.setProperty('--rider-y', `${Math.round(top + y - seatY + nudgeY)}px`);
+  if (trot.layers) {
+    fly(clock, element, { trot, place, width, height, seats, reachLeft, glow: cosmeticOf(character.cosmetics?.aura)?.aura?.glow, factor, file, mount, person, riderWidth, riderHeight });
+    return element;
+  }
   // The rider follows the saddle frame by frame, at one with the mount.
   const sheets = [mount, layer].filter(Boolean).map((sheet) => sheetDrawer(sheet, width));
   const part = clock.add({
     ...evenly(trot.frames, trot.fps),
     draw: (index) => {
       for (const draw of sheets) draw(index);
-      const [seatXi, seatYi] = seats[index];
-      person.style.transform = `translate(${seatXi - x}px, ${seatYi - y}px)`;
+      sit(person, seats, index);
     },
   });
   const row = { frames: trot.frames, width, height, part };
@@ -598,6 +624,39 @@ function ride(clock, walk, character) {
     ].filter(Boolean),
   );
   return element;
+}
+
+// The rider in the saddle where it is in picture `index` of the mount.
+function sit(person, seats, index) {
+  person.style.transform = `translate(${seats[index][0] - seats[0][0]}px, ${seats[index][1] - seats[0][1]}px)`;
+}
+
+// A long flight (walk.mounts.<id>.layers, the Smok's) in place of a mount's row
+// of pictures: on a canvas, with its shadow on the path, its own light and, in
+// the lead, its fire now and then; the rider on another over it
+// (flight-stage.js). Beside others each is at another place of its loop.
+function fly(clock, element, { trot, place, width, height, seats, reachLeft, glow, factor, file, mount, person, riderWidth, riderHeight }) {
+  const pad = glow ? reachOf(AURA_BLURS) : 0;
+  const light = glow ? { color: glow, blurs: AURA_BLURS, pad } : null;
+  const layers = trot.layers.filter(({ lead }) => !lead || place === 0);
+  const room = Math.max(0, ...layers.map((layer) => (layer.unlit ? Math.max(...layer.at.map(([x]) => x)) + layer.width - width : 0)));
+  const highest = Math.min(...seats.map((seat) => seat[1]));
+  // A rider drawn at a scale of its own (walk.rider.scales) keeps to its style,
+  // as on any mount.
+  const drawn = factor === 1;
+  const rider = drawn ? { src: `/${file}`, width: riderWidth, height: riderHeight, rises: seats.map((seat) => seat[1] - highest) } : null;
+  const lag = Math.round(place * 0.37 * trot.frames);
+  const flown = { flight: { width, height, room, layers }, rider, light };
+  const { under, over } = flyOn(clock, flown, { frames: trot.frames, fps: trot.fps, lag }, { under: 'scene-ride-mount', over: 'scene-ride-rider' }, () => element.classList.add('scene-aura'));
+  Object.assign(under.style, { left: `${-reachLeft - pad}px`, bottom: `${-pad}px`, width: `${width + room + 2 * pad}px`, height: `${height + 2 * pad}px` });
+  mount.replaceWith(under);
+  if (over) {
+    Object.assign(over.style, { left: `calc(var(--rider-x) - ${pad}px)`, top: `calc(var(--rider-y) - ${seats[0][1] - highest + pad}px)` });
+    person.replaceWith(over);
+    return;
+  }
+  const part = clock.add({ ...evenly(trot.frames, trot.fps), beats: 24 / trot.fps, lag: (lag * 1000) / trot.fps, draw: (index) => sit(person, seats, index) });
+  PICTURES.set(element, [{ element: person, src: `/${file}`, frames: 1, width: riderWidth, height: riderHeight, part, riding: true }]);
 }
 
 // The rider's picture, its canvas and its look's id: a companion in its fixed

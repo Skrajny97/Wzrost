@@ -85,6 +85,10 @@
       "name": "Stag",
       "description": "The character rides a slender stag with tall antlers, in a green saddle cloth with a golden pattern border, instead of the mount from the Stable."
     },
+    "dragon": {
+      "name": "Dragon",
+      "description": "The character flies on a copper dragon with golden horns and wine-red wings instead of riding the mount from the Stable."
+    },
     "aura-system": {
       "name": "System Aura",
       "description": "The System's cool light shines around the character, and bright motes drift in the air."

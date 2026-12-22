@@ -117,10 +117,21 @@ export function sceneClock(stage, anchor, phase) {
     if (wait < Infinity) timer = setTimeout(tick, wait);
   }
 
+  // Those told when the scene comes on the screen and goes off it, or the page
+  // is hidden (a flight a worker draws, flight-stage.js).
+  /** @type {Set<(running: boolean) => void>} */
+  const watchers = new Set();
+  function tell() {
+    if (watchers.size === 0) return;
+    for (const watcher of watchers) watcher(running && !document.hidden);
+    if (!stage.isConnected) document.removeEventListener('visibilitychange', tell);
+  }
+
   if (typeof IntersectionObserver === 'function') {
     new IntersectionObserver((entries) => {
       running = entries[entries.length - 1].isIntersecting;
       tick();
+      tell();
     }).observe(stage);
   }
 
@@ -131,6 +142,12 @@ export function sceneClock(stage, anchor, phase) {
       parts.add(part);
       if (running) tick();
       return part;
+    },
+    /** @param {(running: boolean) => void} watcher */
+    watch(watcher) {
+      if (watchers.size === 0) document.addEventListener('visibilitychange', tell);
+      watchers.add(watcher);
+      watcher(running && !document.hidden);
     },
     /** A part gone from the scene. @param {Part} part */
     drop(part) {
