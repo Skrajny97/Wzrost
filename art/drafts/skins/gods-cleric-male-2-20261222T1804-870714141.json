@@ -1,0 +1,23 @@
+{
+  "id": "gods-cleric-male-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "young man cleric in the magnificent vestments of the generous sun god of the old Slavs, tall adult hero with realistic proportions and a small head, calm and kind, standing in the middle of the image, small full body figure from the top of the head to the feet, the whole figure, the crown and the sceptre well inside the image, about ten empty pixels above the crown and below the feet, a tall golden crown on his head shaped like the rising sun: a half disc of smooth gold with short straight golden rays around its upper edge, set with a row of amber, no halo behind the head, a long open robe of bright saffron orange cloth fading to deep crimson at the bottom, with a broad golden collar and rich golden geometric embroidery on the edges, a heavy smooth round golden sun disc on the chest, a wide crimson cloak with a golden lining flowing to one side, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of glowing honey amber, golden brown boots, one arm holding a big sheaf of ripe golden wheat tied with a red ribbon, the other hand holding a long golden sceptre topped with a smooth golden disc that shines with warm light, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-newyear-male.png",
+      "usage": "the same body proportions, small size in the image, small head size, crisp shading and pixel art style as this character, not his dark blue coat, hat, mask or sparkler"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-male.png",
+      "usage": "the same face and hair as this character"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08034876897599962
+  },
+  "images": 4
+}
