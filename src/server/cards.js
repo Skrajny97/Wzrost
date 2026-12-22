@@ -236,10 +236,11 @@ export const effectUpserts = (db, characterId, ids, now) =>
 export async function effectDecksOf(db, ids) {
   const found = new Map();
   if (ids.length === 0) return found;
-  const marks = ids.map(() => '?').join(', ');
+  // One list however many: D1 takes a hundred bound values a query.
+  const list = JSON.stringify(ids);
   const [decks, owned] = await db.batch([
-    db.prepare(`SELECT character_id, effects FROM card_decks WHERE character_id IN (${marks})`).bind(...ids),
-    db.prepare(`SELECT character_id, effect_id, copies FROM card_effects WHERE character_id IN (${marks})`).bind(...ids),
+    db.prepare(`SELECT character_id, effects FROM card_decks WHERE character_id IN (SELECT value FROM json_each(?))`).bind(list),
+    db.prepare(`SELECT character_id, effect_id, copies FROM card_effects WHERE character_id IN (SELECT value FROM json_each(?))`).bind(list),
   ]);
   const copies = new Map(owned.results.map((one) => [`${one.character_id}:${one.effect_id}`, one.copies]));
   for (const deck of decks.results) {

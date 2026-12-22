@@ -3642,6 +3642,13 @@ Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” z
 9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
 10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
 
+## Listy w zapytaniach do bazy (22.12.2026)
+
+1. **Co się psuło.** D1 przyjmuje najwyżej 100 wartości w jednym zapytaniu. Lista wpisana po jednej wartości (`IN (?, ?, …)`) działa, dopóki gracz nie ma czegoś więcej niż 100. Tak przestawały działać „Odbierz wszystko” przy 48 paczkach albo około 17 różnych towarach i sprzedaż 99 przedmiotów naraz (poprawione w 0.8.50).
+2. **Zasada.** Lista, która rośnie z tym, co ma gracz, gildia albo gra, idzie jako jedna wartość: `IN (SELECT value FROM json_each(?))` i `JSON.stringify(lista)`.
+3. **Pilnuje tego** `test/bound-values.test.js`: każda lista wpisywana po jednej wartości musi być tam wymieniona razem z powodem, dla którego zawsze jest krótka.
+4. Tak samo zmienione zostały listy gildii, wojowników, rywali, Artefaktów i kart, choć tam jeszcze nic się nie zepsuło.
+
 ## Skrzynia Konta pod ręką (0.8.49, 22.12.2026)
 
 Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiały do craftu znajdujące się w skrzyni konta były dostępne do użytku dla wszystkich postaci bez wyciągania ich. Uciążliwe jest ciągłe przerzucanie tych materiałów pomiędzy postaciami”. Autor: „nie zamykaj opcji za Punktami Systemu, zrób żeby to było domyślnie dostępne za darmo”.

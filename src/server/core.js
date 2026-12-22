@@ -248,11 +248,12 @@ export async function synthesizeArtifacts(context) {
   if (block) throw new ApiError(409, `synthesis_${block}`, SYNTHESIS_ERRORS[block]());
   const result = synthesize(chosen, createRng(toHex(crypto.getRandomValues(new Uint8Array(16)))), content());
   const core = coreOf(row);
-  const marks = ids.map(() => '?').join(', ');
+  // One list however many: D1 takes a hundred bound values a query.
+  const list = JSON.stringify(ids);
   await atomically(db, [
     sameVersion(db, row),
-    assertion(db, `(SELECT COUNT(*) FROM core_artifacts WHERE character_id = ? AND id IN (${marks})) = ?`, [row.id, ...ids, ids.length]),
-    db.prepare(`DELETE FROM core_artifacts WHERE character_id = ? AND id IN (${marks})`).bind(row.id, ...ids),
+    assertion(db, `(SELECT COUNT(*) FROM core_artifacts WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))) = ?`, [row.id, list, ids.length]),
+    db.prepare(`DELETE FROM core_artifacts WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))`).bind(row.id, list),
     ...result.artifacts.map((artifact) => db.prepare('INSERT INTO core_artifacts (character_id, data, created_at) VALUES (?, ?, ?)').bind(row.id, artifactData(artifact), context.now)),
     setCore(db, row, { ...core, shards: core.shards + result.shards }),
   ]);
@@ -306,10 +307,11 @@ export async function absorbBest(context) {
     throw new ApiError(409, 'picks_changed', 'Rdzeń, Skrytka albo założone przedmioty się zmieniły. Sprawdź jeszcze raz.');
   }
   const core = coreOf(row);
-  const marks = ids.map(() => '?').join(', ');
+  // One list however many: D1 takes a hundred bound values a query.
+  const list = JSON.stringify(ids);
   return saved(context, session, player, [
-    assertion(db, `(SELECT COUNT(*) FROM core_artifacts WHERE character_id = ? AND id IN (${marks})) = ?`, [row.id, ...ids, ids.length]),
-    db.prepare(`DELETE FROM core_artifacts WHERE character_id = ? AND id IN (${marks})`).bind(row.id, ...ids),
+    assertion(db, `(SELECT COUNT(*) FROM core_artifacts WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))) = ?`, [row.id, list, ids.length]),
+    db.prepare(`DELETE FROM core_artifacts WHERE character_id = ? AND id IN (SELECT value FROM json_each(?))`).bind(row.id, list),
     setCore(db, row, { ...core, absorbed: [...core.absorbed, ...picks.map(({ artifact }) => artifact)] }),
   ]);
 }
