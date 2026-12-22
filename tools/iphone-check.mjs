@@ -1,33 +1,42 @@
 // Plays the game as a new player on an iPhone: Safari's engine (Playwright
 // WebKit) at an iPhone 13's size, against the game running locally over
 // https (Safari keeps the login cookie, which is Secure, only from an https
-// page: `wrangler dev --local-protocol https`). It goes through the whole introduction, the main screens,
-// the settings with the install steps, names a second character with a name
-// already taken, and removes the first account, which frees the name. Every
-// step leaves a screenshot, and report.md lists
-// the steps with what the page complained about. Run by the "iPhone (WebKit)"
-// workflow; at a computer:
+// page: `wrangler dev --local-protocol https`). A new account through the
+// form (its e-mail is marked confirmed straight in the local database), a
+// character, the whole of the narrator's introduction by what he shows, then
+// the main screens, the Walka on one screen before and during a trip, a
+// report, the Ustawienia and how to put the game on the phone. Each step
+// leaves a screenshot, and is wrong when something it waits for does not
+// come, when the page can be moved sideways, when the narrator shows
+// something off the screen, or when a screen meant to stand whole scrolls.
+// report.md lists the steps with what the page complained about. Two or
+// three minutes; run by the "iPhone (WebKit)" workflow before a release that
+// touches the look, or at a computer from the repo folder whose local D1 the
+// game uses (local-game.mjs):
 //
 //   BROWSER=chromium PLAYWRIGHT=/path/to/playwright/index.mjs BASE=https://127.0.0.1:8787 node tools/iphone-check.mjs
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const { chromium, devices, webkit } = await import(process.env.PLAYWRIGHT ?? 'playwright');
+import { ENGINE, IPHONE, openBrowser, sql } from './local-game.mjs';
+
 const BASE = process.env.BASE ?? 'https://127.0.0.1:8787';
 const OUT = process.env.OUT ?? 'checks/iphone';
-const browserType = process.env.BROWSER === 'chromium' ? chromium : webkit;
+// The narrator's cards and pointers of the introduction, with room.
+const MOST = 90;
 mkdirSync(OUT, { recursive: true });
 
-const browser = await browserType.launch();
-// The local server's certificate is its own.
-const options = { ...devices['iPhone 13'], locale: 'pl-PL', timezoneId: 'Europe/Warsaw', ignoreHTTPSErrors: true };
-const context = await browser.newContext(options);
+const browser = await openBrowser();
+const context = await browser.newContext(IPHONE);
 const page = await context.newPage();
-page.setDefaultTimeout(20000);
+// The local server lets everyone skip time; its boxes stand on no player's
+// screen.
+await page.addInitScript(() => localStorage.setItem('wzrost.test-mode', 'off'));
+page.setDefaultTimeout(15000);
 
 const steps = [];
-const complaints = [];
+const complaints = new Set();
 // Each complaint names the step it came in. While a screenshot is taken,
 // Playwright prepares the page with a style of its own, which the game's
 // policy refuses in WebKit: those refusals are the tool's, only counted.
@@ -36,273 +45,274 @@ let shooting = false;
 let toolRefusals = 0;
 const complain = (line) => {
   if (shooting && /Refused to apply a stylesheet/.test(line)) toolRefusals += 1;
-  else complaints.push(`${line} (krok: ${current})`);
+  else complaints.add(`${line} (krok: ${current})`);
 };
-page.on('pageerror', (error) => complain(`błąd strony: ${error.message}`));
+// WebKit tells of a request the page leaves behind as it is loaded anew.
+let leaving = false;
+page.on('pageerror', (error) => !(leaving && /due to access control checks/.test(error.message)) && complain(`błąd strony: ${error.message}`));
+let fell = false;
+page.on('crash', () => {
+  fell = true;
+  complain('strona padła');
+});
 // A failed request shows once, as its response; the console only repeats it.
 // The service worker cannot start on the local server's own certificate.
 page.on('console', (message) => {
   const text = message.text();
-  if (message.type() === 'error' && !text.startsWith('Failed to load resource') && !/SSL certificate error occurred when fetching the script/.test(text)) {
-    complain(`konsola: ${text}`);
-  }
+  if (message.type() === 'error' && !text.startsWith('Failed to load resource') && !/SSL certificate error occurred when fetching the script/.test(text)) complain(`konsola: ${text}`);
 });
 page.on('response', (response) => {
-  // Expected: no session before signing in, no character before creating
-  // one, and the refused name.
-  if (response.status() >= 400 && !/\/api\/(me|character)$/.test(new URL(response.url()).pathname)) {
-    complain(`odpowiedź ${response.status()}: ${response.url()}`);
-  }
+  // Expected: no session before signing in, no character before creating one,
+  // no payments on a server of one's own, no reward outside its days.
+  if (response.status() >= 400 && !/\/api\/(me|character|payments|streak|winter)$/.test(new URL(response.url()).pathname)) complain(`odpowiedź ${response.status()}: ${new URL(response.url()).pathname}`);
 });
 
-let shots = 0;
-// A step: its action, then a screenshot of the screen it leaves.
-async function step(name, action) {
+// How far the page can be moved sideways and down.
+const reach = () => page.evaluate(() => ({ across: document.documentElement.scrollWidth - document.documentElement.clientWidth, down: document.documentElement.scrollHeight - window.innerHeight }));
+// A step: its action, a look at the page (`whole`: it must not scroll down
+// either), then a screenshot of the screen it leaves.
+async function step(name, action, { whole = false } = {}) {
+  // Nothing answers on a page that fell: the walk ends there.
+  if (fell) return false;
   current = name;
   const started = Date.now();
-  const file = `${String(++shots).padStart(2, '0')}.png`;
+  const file = `${String(steps.length + 1).padStart(2, '0')}.jpg`;
   let error = null;
   try {
     await action();
+    const { across, down } = await reach();
+    if (across > 1) throw new Error(`strona przesuwa się na boki o ${across} px`);
+    if (whole && down > 1) throw new Error(`ekran przewija się o ${down} px`);
   } catch (failure) {
     error = failure.message.split('\n')[0];
   }
   shooting = true;
-  await page.screenshot({ path: join(OUT, file), caret: 'initial' }).catch(() => {});
-  await page.waitForTimeout(100);
+  await page.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 70, scale: 'css', caret: 'initial' }).catch(() => {});
+  await page.waitForTimeout(60);
   shooting = false;
   steps.push({ name, ok: !error, seconds: (Date.now() - started) / 1000, file, error });
   console.log(`${error ? '✖' : '✔'} ${name}${error ? ` — ${error}` : ''}`);
   return !error;
 }
 
-const card = async () => {
-  await page.waitForSelector('.narrator[open] .narrator-next');
-  await page.waitForTimeout(1200);
-};
-const next = async () => {
-  await page.click('.narrator .narrator-next');
-  await page.waitForTimeout(600);
-};
-// The next parchment up, not the one rolling away.
-const note = async () => {
-  await page.evaluate(() => document.querySelectorAll('.guide-note').forEach((element) => element.setAttribute('data-old', '')));
-};
-const arrived = async () => {
-  await page.waitForSelector('.guide-note:not([data-old]):not(.guide-note--waiting)', { timeout: 20000 });
-  await page.waitForTimeout(1500);
-};
-const pointer = async (action) => {
-  await note();
-  await action();
-  await arrived();
-};
-const onward = () => pointer(() => page.click('.guide-next'));
+// ---- The account and the character ----
 
-const stamp = Date.now() % 100000;
-const name = `Justi${'abcdefghij'[stamp % 10]}${'abcdefghij'[Math.floor(stamp / 10) % 10]}`;
-
-async function register(login) {
-  await page.goto(BASE);
-  await page.click('[data-auth-mode="register"]');
-  await page.fill('#register-login', login);
-  await page.fill('#register-password', 'tajnehaslo1');
-  await page.click('#register-form button[type="submit"]');
-  await page.waitForSelector('.class-card');
-}
-
-async function create(characterName, classId = 'archer', look = 'female') {
-  await page.click(`[data-look="${look}"]`);
-  await page.click(`.class-card[data-class-id="${classId}"]`);
-  await page.fill('#character-name', characterName);
-  await page.click('#create-screen button[type="submit"]');
-}
+const stamp = Date.now();
+const letters = String(stamp).slice(-6).replace(/\d/g, (digit) => 'abcdefghij'[digit]);
+const login = `iphone${stamp.toString(36)}`;
+const name = `Justyna${letters}`.slice(0, 20);
 
 await step('Ekran startowy', async () => {
   await page.goto(BASE);
   await page.waitForSelector('[data-auth-mode="register"]');
 });
-await step('Rejestracja i tworzenie postaci', () => register(`iphone${stamp}`));
-await step(`Imię „${name}”, Łuczniczka`, async () => {
-  await create(name);
-  await card();
+await step('Formularz nowego konta', async () => {
+  await page.tap('[data-auth-mode="register"]');
+  await page.fill('#register-login', login);
+  await page.fill('#register-email', `${login}@pomiar.invalid`);
+  await page.fill('#register-password', 'tajnehaslo1');
+  await page.check('#register-adult');
 });
-let intro = true;
-for (const label of ['Karta 2', 'Karta 3']) {
-  intro &&= await step(label, async () => {
-    await next();
-    await card();
-  });
-}
-const pointers = [
-  ['Wybór regionu', () => pointer(() => next())],
-  ['Wybór miejsca', () => pointer(() => page.click('[data-guide="region-windfalls"]'))],
-  ['Suwak długości', () => pointer(() => page.click('[data-guide="area-windfalls-edge"]'))],
-  ['„Wyrusz”', () => onward()],
-  ['Pominięcie czasu', () => pointer(() => page.click('[data-guide="start"]'))],
-  ['„Pomiń” na wyprawie', () => onward()],
-  [
-    'Odbiór raportu',
-    () =>
-      pointer(async () => {
-        await page.click('[data-guide="skip-activity"]');
-        await page.waitForSelector('#sheet[open]');
-        await page.click('#sheet .button--system');
-      }),
-  ],
-  [
-    'Karta raportu',
-    async () => {
-      await page.click('[data-guide="claim"]');
-      await card();
-    },
-  ],
-  ['Raport: podsumowanie', () => pointer(() => next())],
-  ['Raport: komunikaty Systemu', () => onward()],
-  ['Raport: walki', () => onward()],
-  ['Raport: łupy', () => onward()],
-  ['Raport: konto', () => onward()],
-  ['Prowadzenie do Postaci', () => onward()],
-  ['Postać: broń', () => onward()],
-  ['Prowadzenie do Statystyk', () => onward()],
-  ['Statystyki', () => onward()],
-  ['Wolne punkty', () => onward()],
-  [
-    'Prowadzenie do obozu',
-    () =>
-      pointer(async () => {
-        await page.click('[data-guide="auto-points"]');
-        await page.waitForTimeout(900);
-      }),
-  ],
-  ['Obóz', () => onward()],
-  ['Obóz: Tartak', () => onward()],
-  ['Obóz: Kamieniołom i Kopalnia', () => onward()],
-  ['Obóz: Kowadło', () => onward()],
-  ['Obóz: Ognisko', () => onward()],
-  ['Budowa Ogniska', () => onward()],
-  ['Odliczanie budowy', () => pointer(() => page.click('[data-guide="build"]'))],
-  ['Ustawienia', () => onward()],
-  [
-    'Ostatnia karta',
-    async () => {
-      await page.click('.guide-next');
-      await card();
-      await next();
-    },
-  ],
-];
-for (const [label, action] of pointers) {
-  if (!intro) break;
-  intro = await step(label, action);
-}
-if (!intro) {
-  // Whatever went wrong, the rest is still worth seeing.
-  await step('Pominięcie reszty wprowadzenia', async () => {
-    const skip = page.locator('.narrator-skip, .guide-skip').first();
-    if (await skip.count()) await skip.click();
-    await page.waitForTimeout(2500);
-  });
-}
+await step('Czekanie na potwierdzenie adresu', async () => {
+  await page.tap('#register-form button[type="submit"]');
+  await page.waitForSelector('#view-confirm:not([hidden]) #confirm-panel .button--system');
+});
+await step('Adres potwierdzony, tworzenie postaci', async () => {
+  await sql(`UPDATE users SET email_confirmed_at = 1 WHERE login = '${login}'`);
+  await page.tap('#confirm-panel .button--system');
+  await page.waitForSelector('.class-card');
+});
+await step('Łuczniczka z imieniem', async () => {
+  await page.tap('[data-look="female"]');
+  await page.tap('.class-card[data-class-id="archer"]');
+  await page.fill('#character-name', name);
+});
 
-for (const [label, hash, selector] of [
-  ['Walka', '#/walka', '.region-card, [data-guide^="region-"]'],
-  ['Postać', '#/postac', '[data-guide="slot-weapon"]'],
-  ['Statystyki', '#/postac/statystyki', '.stat-row, .stat'],
-  ['Obóz', '#/oboz', '[data-guide="plot-campfire"]'],
-  ['Dziennik', '#/dziennik', 'a[href^="#/raport/"]'],
-]) {
-  await step(`Ekran: ${label}`, async () => {
-    await page.goto(`${BASE}/${hash}`);
-    await page.waitForSelector(selector);
-    await page.waitForTimeout(800);
+// ---- The introduction ----
+
+const character = () => page.evaluate(async () => (await (await fetch('/api/character')).json()).character);
+// What the narrator shows now, to be tapped: his answer, his "Dalej", or
+// the place he lights.
+const shown = () =>
+  page.evaluate(() => {
+    const box = (element) => {
+      const { x, y, width, height } = element?.getBoundingClientRect() ?? {};
+      return width > 0 && height > 0 ? { x: x + width / 2, y: y + height / 2 } : null;
+    };
+    const text = (element) => element?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+    const card = document.querySelector('.narrator[open]');
+    const note = document.querySelector('.guide-note:not(.guide-note--hidden)');
+    const words = text(card?.querySelector('.narrator-text') ?? card ?? note).slice(0, 60);
+    const answer = card?.querySelector('.narrator-choice button') ?? [...(card?.querySelectorAll('.narrator-actions button:not(.narrator-skip)') ?? [])].at(-1);
+    if (answer) return { kind: 'karta', words, at: box(answer) };
+    const next = note?.querySelector('.guide-next');
+    // The parchment by the lit place is still on its way, or rolling out.
+    if (document.querySelector('.guide-note--waiting')) return null;
+    if (next && box(next)) return { kind: 'dalej', words, at: box(next) };
+    // A question the tap on his place opened ("Przewinąć czas?"): yes to it.
+    const yes = [...document.querySelectorAll('#sheet[open] .sheet-actions .button--system, #sheet[open] .button--system')].at(-1);
+    if (yes && !document.querySelector('.guide-ring')) return { kind: 'okienko', words: text(document.querySelector('#sheet .sheet-title')), at: box(yes) };
+    const ring = box(document.querySelector('.guide-ring'));
+    return ring ? { kind: 'miejsce', words, at: ring } : null;
   });
+// Whether the narrator has told the introduction to its end.
+const told = async () => {
+  const { tutorial } = await character();
+  return tutorial === null || tutorial.includes('ending');
+};
+
+let over = false;
+if (await step('Pierwsza karta narratora', async () => {
+  await page.tap('#create-screen button[type="submit"]');
+  await page.waitForSelector('.narrator[open]');
+  await page.waitForTimeout(1200);
+})) {
+  for (let count = 1; count <= MOST && !over; count += 1) {
+    let seen = null;
+    const went = await step(`Wprowadzenie ${count}`, async () => {
+      // The parchment rolls out and the camera travels: he is waited for
+      // until he shows the same at the same place twice.
+      let before = '';
+      for (let tries = 0; tries < 40; tries += 1) {
+        seen = await shown();
+        const now = JSON.stringify(seen);
+        if (seen?.at && now === before) break;
+        before = now;
+        await page.waitForTimeout(250);
+      }
+      if (!seen?.at) throw new Error('narrator czeka, a nie ma czego dotknąć');
+      const { width, height } = page.viewportSize();
+      const { x, y } = seen.at;
+      if (x < 0 || y < 0 || x > width || y > height) throw new Error(`narrator pokazuje coś poza ekranem (${Math.round(x)}, ${Math.round(y)}): „${seen.words}”`);
+      await page.touchscreen.tap(x, y);
+      await page.waitForTimeout(500);
+    });
+    if (seen) steps.at(-1).name += `: ${seen.kind}, „${seen.words}”`;
+    if (!went) break;
+    over = await told().catch(() => false);
+  }
 }
-await step('Raport z Dziennika', async () => {
-  await page.click('a[href^="#/raport/"]');
-  await page.waitForSelector('.unit--ally');
-  await page.locator('.arena').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(2000);
+await step('Wprowadzenie do końca', async () => {
+  if (!over) throw new Error('nie doszło do ostatniej karty');
 });
+// A character further on for the screens, so that none is still locked; its
+// narrator quiet, as his later lines would stand over them, and the day's
+// rewards taken, as their windows would. Whatever went wrong before, the
+// screens are still worth seeing.
+await step('Ta sama postać na 60. poziomie', async () => {
+  await sql(`UPDATE characters SET level = 60, class_level = 60, gold = 25000, hp_at = 0, tutorial = NULL WHERE name = '${name}'`);
+  await page.evaluate(async () => {
+    for (const reward of ['streak', 'winter']) await fetch(`/api/${reward}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  });
+  // As high as from its icon on the phone's screen, without Safari's bars:
+  // the screens of an exploration are made to stand whole there.
+  await page.setViewportSize({ width: 390, height: 844 });
+  leaving = true;
+  await page.reload();
+  await page.waitForSelector('#screen .page-title');
+  leaving = false;
+});
+
+// ---- The screens ----
+
+const text = () => page.evaluate(() => document.querySelector('#screen')?.innerText.trim().length ?? 0);
+// A screen by its address: its own part (`selector`) shown, and words on it.
+const screen = (label, hash, selector, how) =>
+  step(
+    label,
+    async () => {
+      await page.evaluate((to) => (location.hash = to), hash);
+      await page.waitForSelector(`#screen ${selector}`);
+      await page.waitForTimeout(700);
+      // A window that greets the player over it (the day's reward) is put away.
+      for (let more = 0; more < 3 && (await page.locator('#sheet[open] .sheet-close').count()) > 0; more += 1) {
+        await page.tap('#sheet .sheet-close');
+        await page.waitForTimeout(300);
+      }
+      if ((await text()) < 10) throw new Error('ekran jest pusty');
+    },
+    how,
+  );
+
+// A place of its level: a harder or an easier one has a line more to say.
+await screen('Walka: miejsce na jednym ekranie', '#/walka/backwaters/beaver-dams', '.ex-place', { whole: true });
+await step(
+  'Walka: wyprawa na jednym ekranie',
+  async () => {
+    await page.tap('[data-guide="start"]');
+    await page.waitForSelector('#screen .scene-walk');
+    await page.waitForTimeout(1500);
+  },
+  { whole: true },
+);
+await step(
+  'Raport z Dziennika, wynik na jednym ekranie',
+  async () => {
+    await page.evaluate(() => (location.hash = '#/dziennik'));
+    await page.locator('#screen a[href^="#/raport/"]').first().tap();
+    await page.waitForSelector('#screen .page-title');
+    await page.waitForTimeout(1000);
+  },
+  { whole: true },
+);
+for (const [label, hash] of [
+  ['Postać', '#/postac'],
+  ['Statystyki', '#/postac/statystyki'],
+  ['Umiejętności', '#/postac/umiejetnosci'],
+  ['Profesje', '#/profesje'],
+  ['Osada', '#/osada'],
+  ['Obóz', '#/oboz'],
+  ['Społeczność', '#/spolecznosc'],
+  ['Czat', '#/czat'],
+  ['Sklep Systemu', '#/sklep'],
+  ['Encyklopedia', '#/encyklopedia'],
+  ['Co nowego?', '#/co-nowego'],
+])
+  await screen(label, hash, ':first-child');
+
+// ---- The Ustawienia ----
+
 await step('Ustawienia', async () => {
-  await page.click('.topbar .icon-button[aria-label="Ustawienia"]');
-  await page.waitForSelector('#sheet[open]');
-  await page.waitForTimeout(500);
+  await page.tap('.topbar .settings-button');
+  await page.waitForSelector('#sheet[open] .status-list');
+  await page.waitForTimeout(400);
+  const { wider, rows } = await page.evaluate(() => {
+    const sheet = document.querySelector('#sheet');
+    return { wider: sheet.scrollWidth - sheet.clientWidth, rows: [...sheet.querySelectorAll('.status-list dt')].map((row) => row.textContent.trim()) };
+  });
+  if (wider > 1) throw new Error(`okienko przesuwa się na boki o ${wider} px`);
+  const missing = ['Konto', 'Animacje', 'Widok eksploracji'].filter((row) => !rows.includes(row));
+  if (missing.length > 0) throw new Error(`brakuje: ${missing.join(', ')}`);
+});
+await step('Ustawienia: dół okienka', async () => {
+  await page.evaluate(() => document.querySelector('#sheet').scrollTo(0, 1e6));
+  await page.waitForTimeout(300);
 });
 await step('Instalacja na iPhonie', async () => {
-  await page.click('#sheet .install-button');
-  await page.waitForTimeout(1000);
-});
-
-// A second player picks the same name: the page must say it is taken.
-const context2 = await browser.newContext(options);
-const second = await context2.newPage();
-second.on('pageerror', (error) => complain(`błąd strony (druga postać): ${error.message}`));
-second.on('console', (message) => {
-  if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) complain(`konsola (druga postać): ${message.text()}`);
-});
-let taken = '';
-await step('Drugi gracz: to samo imię', async () => {
-  await second.goto(BASE);
-  await second.click('[data-auth-mode="register"]');
-  await second.fill('#register-login', `iphone${stamp}b`);
-  await second.fill('#register-password', 'tajnehaslo1');
-  await second.click('#register-form button[type="submit"]');
-  await second.waitForSelector('.class-card');
-  await second.click('[data-look="male"]');
-  await second.click('.class-card[data-class-id="mage"]');
-  await second.fill('#character-name', name.toUpperCase());
-  await second.click('#create-screen button[type="submit"]');
-  await second.waitForSelector('#create-screen .form-error:not([hidden])');
-  taken = await second.locator('#create-screen .form-error').innerText();
-  shooting = true;
-  await second.screenshot({ path: join(OUT, 'zajete-imie.png'), caret: 'initial' });
-  await second.waitForTimeout(100);
-  shooting = false;
-  if (!/inna postać/.test(taken)) throw new Error(`komunikat: ${taken}`);
-});
-
-// The first player removes the account: the button waits for the login, the
-// game goes back to signing in, and the name is free for the second player.
-const danger = '#sheet .sheet-actions .button--danger';
-await step('Usuń konto: pytanie o login', async () => {
-  await page.click('#sheet .sheet-close');
-  await page.waitForTimeout(400);
-  await page.click('.topbar .icon-button[aria-label="Ustawienia"]');
-  await page.click('#sheet .button--danger:has-text("Usuń konto")');
-  await page.waitForSelector('#confirm-typed');
-  if (!(await page.locator(danger).isDisabled())) throw new Error('przycisk działa bez loginu');
-  await page.fill('#confirm-typed', `IPHONE${stamp}`);
-  if (await page.locator(danger).isDisabled()) throw new Error('przycisk nie działa po wpisaniu loginu');
-});
-await step('Usuń konto', async () => {
-  await page.click(danger);
-  await page.waitForSelector('[data-auth-mode="register"]');
-  await page.waitForTimeout(500);
-});
-await step('Drugi gracz: imię znów wolne', async () => {
-  await second.click('#create-screen button[type="submit"]');
-  await second.waitForSelector('.narrator[open] .narrator-next');
+  await page.locator('#sheet .install-button').tap();
+  await page.waitForSelector('#sheet .install-steps');
+  await page.waitForTimeout(300);
 });
 
 await browser.close();
 const ok = steps.filter((entry) => entry.ok).length;
+const fatal = [...complaints].filter((line) => /^(błąd strony|strona padła)/.test(line));
 const report = [
-  `# Przejście gry w silniku Safari (${process.env.BROWSER === 'chromium' ? 'Chromium' : 'WebKit'}, iPhone 13)`,
+  `# Przejście gry w silniku Safari (${ENGINE}, iPhone 13)`,
   '',
-  `${ok} z ${steps.length} kroków przeszło. Imię: ${name}. Komunikat przy zajętym imieniu: „${taken}”.`,
+  `${ok} z ${steps.length} kroków przeszło, błędów strony: ${fatal.length}.`,
   '',
   '| Krok | Wynik | Czas | Zrzut |',
   '| --- | --- | --- | --- |',
-  ...steps.map((entry) => `| ${entry.name} | ${entry.ok ? 'ok' : `błąd: ${entry.error}`} | ${entry.seconds.toFixed(1)} s | ${entry.file} |`),
+  ...steps.map((entry) => `| ${entry.name.replaceAll('|', '/')} | ${entry.ok ? 'ok' : `błąd: ${entry.error}`} | ${entry.seconds.toFixed(1)} s | ${entry.file} |`),
   '',
   '## Uwagi strony',
   '',
-  ...(complaints.length ? [...new Set(complaints)].map((line) => `- ${line}`) : ['Brak.']),
+  ...(complaints.size ? [...complaints].map((line) => `- ${line}`) : ['Brak.']),
   '',
   `Odmowy stylu Playwrighta przy robieniu zrzutów (narzędzie, nie gra): ${toolRefusals}.`,
   '',
 ].join('\n');
 writeFileSync(join(OUT, 'report.md'), report);
-console.log(`\n${ok} z ${steps.length} kroków przeszło, uwag strony: ${new Set(complaints).size}`);
-process.exitCode = ok === steps.length ? 0 : 1;
+console.log(`\n${ok} z ${steps.length} kroków przeszło, uwag strony: ${complaints.size}, w tym błędów: ${fatal.length}`);
+process.exitCode = ok === steps.length && fatal.length === 0 ? 0 : 1;

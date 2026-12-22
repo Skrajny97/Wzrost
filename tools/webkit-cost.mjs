@@ -23,13 +23,14 @@
 // game running locally (wrangler dev), from the repo folder whose local D1 it
 // uses:
 //   BROWSER=chromium BASE=http://localhost:8787 node tools/webkit-cost.mjs
-// SQLITE=<file>: the game's database as a file of node:sqlite instead.
+// Another browser or database: local-game.mjs.
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const { chromium, devices, webkit } = await import(process.env.PLAYWRIGHT ?? 'playwright');
+import { ENGINE, IPHONE, openBrowser, sql } from './local-game.mjs';
+
 const BASE = process.env.BASE ?? 'https://127.0.0.1:8787';
 const OUT = process.env.OUT ?? 'checks/iphone-cost';
 const ROUNDS = Number(process.env.ROUNDS || 3);
@@ -37,15 +38,7 @@ const SECONDS = Number(process.env.SECONDS || 5);
 // No new page after this many minutes.
 const MINUTES = Number(process.env.MINUTES || 30);
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',').map((part) => part.trim()) : null;
-const PERSIST = process.env.PERSIST ? ['--persist-to', process.env.PERSIST] : [];
 mkdirSync(OUT, { recursive: true });
-async function sql(command) {
-  if (!process.env.SQLITE) return execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', ...PERSIST, '--command', command], { stdio: 'ignore' });
-  const { DatabaseSync } = await import('node:sqlite');
-  const database = new DatabaseSync(process.env.SQLITE);
-  database.exec(command);
-  database.close();
-}
 
 // ---- The processor time of the browser's threads ----
 
@@ -105,20 +98,18 @@ async function cpu(page, seconds) {
 
 // ---- The character ----
 
-const engine = process.env.BROWSER === 'chromium' ? chromium : webkit;
 // One pixel a point, not the phone's three: here the processor puts the
 // picture of the screen together in place of a graphics chip, and at three it
 // did nothing else, so the page got eight frames a second and all else less
 // than its own.
-const phone = { ...devices['iPhone 13'], deviceScaleFactor: Number(process.env.SCALE || 1), locale: 'pl-PL', timezoneId: 'Europe/Warsaw', ignoreHTTPSErrors: true };
-delete phone.defaultBrowserType;
+const phone = { ...IPHONE, deviceScaleFactor: Number(process.env.SCALE || 1) };
 const stamp = Date.now().toString(36).slice(-6);
 const login = `pomiar${stamp}`;
 const name = `Pomiarowa${stamp.replace(/\d/g, (digit) => 'abcdefghij'[digit])}`.slice(0, 20);
 let version = '';
 let signedIn;
 {
-  const browser = await engine.launch();
+  const browser = await openBrowser();
   version = browser.version();
   const context = await browser.newContext(phone);
   const first = await context.newPage();
@@ -278,7 +269,7 @@ const failures = [];
 async function measure(screen, setting, variant) {
   const { run = '', init = null, flight = false } = setting.variants[variant];
   const look = { ...setting.look, ...setting.variants[variant].look };
-  const browser = await engine.launch();
+  const browser = await openBrowser();
   let fell = false;
   try {
     const context = await browser.newContext({ ...phone, storageState: signedIn });
@@ -332,7 +323,8 @@ async function measure(screen, setting, variant) {
       await page.waitForTimeout(600);
       const hidden = await page.evaluate(flights, 1500);
       await page.evaluate(hide, false);
-      await page.waitForTimeout(150);
+      // The page asks how things stand and may draw the scene anew.
+      await page.waitForTimeout(1500);
       const again = await page.evaluate(flights, 2000);
       const clip = await page.locator('.scene-walk').boundingBox();
       const eye = await browser.newPage();
@@ -343,7 +335,7 @@ async function measure(screen, setting, variant) {
         await page.waitForTimeout(170);
       }
       const most = (list, key) => Math.max(...list.map((one) => one[key]));
-      const least = (list, key) => Math.min(...list.map((one) => one[key]));
+      const least = (list, key) => (list.length > 0 ? Math.min(...list.map((one) => one[key])) : 0);
       row.flight = {
         worker: first.filter((one) => one.worker).length,
         of: first.length,
@@ -376,7 +368,7 @@ const inTime = (work) => Promise.race([work, new Promise((_, reject) => setTimeo
 
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 function report(rounds) {
-  const lines = [`# Koszt ruchomych rzeczy (${process.env.BROWSER === 'chromium' ? 'Chromium' : 'WebKit'} ${version}, Linux)`, '', `Czas procesora w ms na sekundę gry, mediana z rund (${rounds}), w nawiasie najmniej i najwięcej: „strona” to główny wątek (skrypty, style, układ, spis tego, co narysować), „reszta” to pozostałe wątki przeglądarki (rysowanie, a u Smoka także jego wątek). To nie jest iPhone.`, ''];
+  const lines = [`# Koszt ruchomych rzeczy (${ENGINE} ${version}, Linux)`, '', `Czas procesora w ms na sekundę gry, mediana z rund (${rounds}), w nawiasie najmniej i najwięcej: „strona” to główny wątek (skrypty, style, układ, spis tego, co narysować), „reszta” to pozostałe wątki przeglądarki (rysowanie, a u Smoka także jego wątek). To nie jest iPhone.`, ''];
   for (const [screen, { variants }] of Object.entries(SCREENS)) {
     const of = (variant) => results.filter((row) => row.screen === screen && row.variant === variant);
     if (!Object.keys(variants).some((variant) => of(variant).length > 0)) continue;

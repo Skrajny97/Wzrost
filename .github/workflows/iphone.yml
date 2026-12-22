@@ -1,10 +1,12 @@
 # Plays the game as a new player in Safari's engine (Playwright WebKit) at an
-# iPhone's size (tools/iphone-check.mjs): the whole introduction, the main
-# screens, the install steps and a name already taken. The game runs locally
-# in the job, so nothing touches the live game. Run by hand from the Actions
-# tab or the API; the screenshots and report.md go to the iphone-checks
-# branch. With `what: measure` it measures instead what the game's moving
-# things cost in that engine (tools/webkit-cost.mjs, cost.md there).
+# iPhone's size (tools/iphone-check.mjs): a new account, the whole
+# introduction, the main screens, the Walka on one screen, a report, the
+# Ustawienia and the install steps; some five minutes in all, before a
+# release that touches the look. The game runs locally in the job, so nothing
+# touches the live game. Run by hand from the Actions tab or the API; the
+# screenshots and report.md go to the iphone-checks branch, and the run fails
+# when a step does. With `what: measure` it measures instead what the game's
+# moving things cost in that engine (tools/webkit-cost.mjs, cost.md there).
 
 name: iPhone (WebKit)
 
