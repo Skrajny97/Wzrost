@@ -33,6 +33,7 @@ import { monsterSprite, resourceArt, salonArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatShort } from './format.js';
 import { language, t } from './i18n.js';
+import { adultLine, askAdult } from './adult.js';
 import { motionOn } from './motion.js';
 import { inIosApp } from './native-app.js';
 import { openProfile } from './profile.js';
@@ -241,12 +242,18 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   const opened = new Set();
   // Whether today's players are unfolded, kept while the panel redraws.
   let playersOpen = false;
+  let askedAdult = false;
 
   // The Salon as an answer brings it; the stake chosen stays while it is
   // still one of the day's. In the iPhone app it may have the Karty alone
   // (src/server/parlour.js).
   function take(answer) {
     casino = answer.casino;
+    // The iPhone app asks for 18 once, at the first entry (adult.js).
+    if (casino.adult === 'ask' && !askedAdult) {
+      askedAdult = true;
+      askAdult().then((adult) => adult && !gone && load());
+    }
     if (!casino.wheel) return;
     if (!casino.wheel.stakes.includes(stake)) stake = casino.wheel.stake;
     if (!casino.lottery.multipliers.some((one) => one.multiplier === multiplier)) multiplier = casino.lottery.multipliers[0].multiplier;
@@ -311,7 +318,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
       casino.cards && { id: 'cards', art: 'casino-cards', name: t('Karty'), hash: CARDS_BOARD },
       bandit && { id: 'bandit', art: 'casino-bandit', name: bandit.name, hash: `${BOARD}/bandit` },
     ].filter(Boolean);
-    return squareDoors(doors, { label: t('Salon Gier'), guide: 'casino-door', open });
+    return [squareDoors(doors, { label: t('Salon Gier'), guide: 'casino-door', open }), adultLine(casino.adult)];
   }
 
   // A page's heading: its name, where it lies, and „Powrót” to the page

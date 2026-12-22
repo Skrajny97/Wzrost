@@ -170,7 +170,7 @@ function questWay(quest) {
     if (place) return { href: `#/walka/${place.region.id}/${place.area.id}`, where: place.area.name };
   }
   // Without matches for a stake (the iPhone app, src/server/parlour.js).
-  if (quest.kind === 'cards' && state.content.parlour === false) return { href: '#/osada/arena/cards', where: null };
+  if (quest.kind === 'cards' && (state.content.parlour === false || state.user?.parlour === 'no')) return { href: '#/osada/arena/cards', where: null };
   return WAYS[quest.kind] ? { href: WAYS[quest.kind], where: null } : null;
 }
 

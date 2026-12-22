@@ -7,11 +7,17 @@
 // their training, packs, decks and the card Arena stay. A browser and
 // Android always have all of it. No new app and no deployment: a row of
 // server_settings, turned in the Panel autora.
+//
+// On, the app asks each account once whether its player is 18 (3209 A, 0231),
+// as Apple rates such games 18+: at the first entry to the Salon, or at the
+// first game or stake elsewhere. Until the answer the games are shown and
+// refused; after „Nie” the account has the app as with the switch off, until
+// it answers otherwise in the Salon.
 
 import { isAuthor } from './author.js';
 import { content, contentIn } from './content.js';
 import { ApiError, json, readJson } from './http.js';
-import { forIos, parlourClosed } from './platform.js';
+import { forIos, iosApp, noteAdult, parlourAnswer, parlourClosed } from './platform.js';
 import { requireSession } from './sessions.js';
 
 const KEY = 'ios_parlour';
@@ -52,8 +58,24 @@ export async function turnParlour(context) {
   return json({ open });
 }
 
+// Before every game of chance and every stake, once the session is read: a
+// request whose account did not say yes goes no further. The page asks the
+// question at 'adult_question' and tries again (src/client/adult.js).
 export function requireParlour() {
   if (parlourClosed()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  if (iosApp() && parlourAnswer() !== 'yes') throw new ApiError(403, 'adult_question', 'Najpierw odpowiedz, czy masz skończone 18 lat.');
+}
+
+// POST /api/me/adult { adult }: the answer to „Masz skończone 18 lat?”, given
+// or changed; only in the app, the one place that asks.
+export async function answerAdult(context) {
+  const session = await requireSession(context);
+  if (!iosApp()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { adult } = await readJson(context.request);
+  if (typeof adult !== 'boolean') throw new ApiError(400, 'invalid_answer', 'Wybierz jedną z odpowiedzi.');
+  await context.env.DB.prepare('UPDATE users SET adult_confirmed_at = ?, adult_answered_at = ? WHERE id = ?').bind(adult ? context.now : null, context.now, session.userId).run();
+  noteAdult(adult ? 'yes' : 'no');
+  return json({ user: { ...session.user, parlour: parlourAnswer() } });
 }
 
 // A resident as the app shows it with the games off: Szczęsny speaks of his

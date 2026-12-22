@@ -1,7 +1,9 @@
 // The switch of the Salon Gier in the iPhone app (src/server/parlour.js; the
 // author's D2 B): on, the app has the Salon as a browser does; off, every
 // way to a game of chance or a stake is closed there and unsaid, the cards'
-// training stays, and a browser loses nothing.
+// training stays, and a browser loses nothing. And „Masz skończone 18 lat?”
+// (3209 A): until the account says yes nothing is played for gold in the
+// app, „Nie” is as the switch off for it alone, and a browser never asks.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -28,6 +30,7 @@ describe('the Salon Gier in the iPhone app', () => {
     await call('GET', '/api/chat/latest', { cookie });
     return cookie;
   };
+  const answer = async (cookie, adult) => assert.equal((await ask('POST', '/api/me/adult', { cookie, body: { adult } })).data.user.parlour, adult ? 'yes' : 'no');
   const idOf = async (name) => (await db()).prepare('SELECT id FROM characters WHERE name = ?').bind(name).first('id');
   const gold = async (name) => (await db()).prepare('SELECT gold FROM characters WHERE name = ?').bind(name).first('gold');
   const turn = async (open) => {
@@ -51,7 +54,9 @@ describe('the Salon Gier in the iPhone app', () => {
   test('on, the app has the Salon whole', async () => {
     await turn(true);
     const cookie = await player('Gracz');
+    await answer(cookie, true);
     const { casino } = (await ask('GET', '/api/settlement/casino', { cookie })).data;
+    assert.equal(casino.adult, 'yes');
     assert.ok(casino.lottery && casino.wheel && casino.bandit && casino.cards);
     assert.equal((await ask('POST', '/api/settlement/casino/ticket', { cookie, body: { multiplier: 1 } })).status, 200);
     assert.equal((await ask('POST', '/api/settlement/casino/spin', { cookie, body: { free: true } })).status, 200);
@@ -69,6 +74,7 @@ describe('the Salon Gier in the iPhone app', () => {
     const before = await gold('Gracz');
     const { casino } = (await ask('GET', '/api/settlement/casino', { cookie })).data;
     assert.deepEqual([casino.lottery, casino.wheel, casino.bandit, casino.cards], [null, null, null, true]);
+    assert.equal('adult' in casino, false, 'nothing to ask about while the games are off for everyone');
     for (const [path, body] of [
       ['/api/settlement/casino/ticket', { multiplier: 1 }],
       ['/api/settlement/casino/spin', { free: true }],
@@ -141,5 +147,83 @@ describe('the Salon Gier in the iPhone app', () => {
     const inBrowser = (await call('GET', '/api/settlement', { cookie })).data;
     assert.ok(!JSON.stringify(inBrowser).includes('withoutGames'));
     assert.equal((await call('GET', '/api/character', { cookie })).data.character.quests[period].quests[0].text, 'Zagraj 2 partie kart o stawkę albo na Arenie.');
+  });
+
+  // Every way to play for gold, and what a stopped one leaves: no gold moved.
+  const gambles = async (cookie, bandit = 10) =>
+    Promise.all(
+      [
+        ['/api/settlement/casino/ticket', { multiplier: 1 }],
+        ['/api/settlement/casino/spin', { free: true }],
+        ['/api/settlement/casino/bandit', { stake: bandit, lines: 1 }],
+        ['/api/cards/match', { tier: 1, staked: true }],
+      ].map(async ([path, body]) => (await ask('POST', path, { cookie, body })).data.error?.code ?? null),
+    );
+
+  test('not asked yet: the Salon shows and asks, and refuses every game and stake until the answer', async () => {
+    await turn(true);
+    const cookie = await player('Gracz');
+    assert.equal((await ask('GET', '/api/me', { cookie })).data.user.parlour, 'ask');
+    const { casino } = (await ask('GET', '/api/settlement/casino', { cookie })).data;
+    assert.equal(casino.adult, 'ask');
+    assert.ok(casino.lottery && casino.wheel && casino.bandit);
+    assert.deepEqual(await gambles(cookie), Array(4).fill('adult_question'));
+    assert.equal((await ask('POST', '/api/cards/match', { cookie, body: { tier: 1, staked: false } })).status, 200, 'a training needs no answer');
+    const web = await player('Przegladarka');
+    assert.equal((await ask('POST', '/api/cards/duel/challenge', { cookie, body: { id: await idOf('Przegladarka'), stake: 100 } })).data.error.code, 'adult_question');
+    const sent = await call('POST', '/api/cards/duel/challenge', { cookie: web, body: { id: await idOf('Gracz'), stake: 100 } });
+    assert.equal((await ask('POST', '/api/cards/duel/answer', { cookie, body: { id: sent.data.duel.id, accept: true } })).data.error.code, 'adult_question');
+    assert.deepEqual([await gold('Gracz'), await gold('Przegladarka')], [100000, 100000]);
+    // The same challenge goes on after „Tak”.
+    await answer(cookie, true);
+    assert.equal((await ask('POST', '/api/cards/duel/answer', { cookie, body: { id: sent.data.duel.id, accept: true } })).data.duel.state, 'playing');
+  });
+
+  test('„Nie” leaves cards without stakes there and the browser whole, and may be changed later', async () => {
+    await turn(true);
+    const cookie = await player('Gracz');
+    assert.equal((await ask('POST', '/api/me/adult', { cookie, body: { adult: 'tak' } })).data.error.code, 'invalid_answer');
+    await answer(cookie, false);
+    const { casino } = (await ask('GET', '/api/settlement/casino', { cookie })).data;
+    assert.deepEqual([casino.adult, casino.lottery, casino.wheel, casino.bandit, casino.cards], ['no', null, null, null, true]);
+    assert.deepEqual(await gambles(cookie), Array(4).fill('not_found'));
+    assert.deepEqual((await ask('GET', '/api/cards', { cookie })).data.cards.staked, { today: 0, limit: 0 });
+    const host = (view) => view.data.settlement.residents.find((one) => one.id === 'gamehost').story;
+    assert.ok(!GAMES.test(host(await ask('GET', '/api/settlement', { cookie }))));
+    // In a browser the same account has the Salon, is not asked and cannot be told.
+    const inBrowser = (await call('GET', '/api/settlement/casino', { cookie })).data.casino;
+    assert.ok(inBrowser.lottery && !('adult' in inBrowser));
+    assert.equal('parlour' in (await call('GET', '/api/me', { cookie })).data.user, false);
+    assert.equal((await call('POST', '/api/me/adult', { cookie, body: { adult: true } })).status, 404);
+    assert.equal((await call('POST', '/api/settlement/casino/ticket', { cookie, body: { multiplier: 1 } })).status, 200);
+    await answer(cookie, true);
+    assert.equal((await ask('GET', '/api/settlement/casino', { cookie })).data.casino.adult, 'yes');
+    assert.deepEqual((await gambles(cookie, casino.bandit?.stakes?.[0] ?? 100)).slice(1, 2), [null]);
+    // And back again.
+    await answer(cookie, false);
+    assert.deepEqual(await gambles(cookie), Array(4).fill('not_found'));
+  });
+
+  test('a new account made in the app says 18 in its form, so the Salon does not ask; in a browser it says 16', async () => {
+    await turn(true);
+    const form = (login) => ({ login, email: `${login}@insight.test`, password: 'tajnehaslo1', adult: true });
+    const refused = await ask('POST', '/api/auth/register', { body: form('szesnascie') });
+    assert.deepEqual([refused.status, refused.data.error.code], [400, 'age_required']);
+    assert.match(refused.data.error.message, /18 lat/);
+    const made = await ask('POST', '/api/auth/register', { body: { ...form('osiemnascie'), adult18: true } });
+    assert.deepEqual([made.status, made.data.user.parlour], [201, 'yes']);
+    const web = await call('POST', '/api/auth/register', { body: form('przegladarka') });
+    assert.equal(web.status, 201);
+    const row = async (login) => (await db()).prepare('SELECT age_confirmed_at IS NOT NULL AS sixteen, adult_confirmed_at IS NOT NULL AS adult FROM users WHERE login = ?').bind(login).first();
+    assert.deepEqual([await row('osiemnascie'), await row('przegladarka')], [{ sixteen: 1, adult: 1 }, { sixteen: 1, adult: 0 }]);
+  });
+
+  test('a new Google account in the app is asked for 18 before it plays; the answer for 16 is not taken there', async () => {
+    const { cookie } = await signUp('zgoogle');
+    await sql("UPDATE users SET age_required = 1, age_confirmed_at = NULL WHERE login = 'zgoogle'");
+    assert.match((await ask('GET', '/api/character', { cookie })).data.error.message, /18 lat/);
+    assert.equal((await ask('POST', '/api/me/age', { cookie, body: { adult: true } })).data.error.code, 'invalid_answer');
+    const { user } = (await ask('POST', '/api/me/age', { cookie, body: { adult: true, adult18: true } })).data;
+    assert.deepEqual([user.ageRequired, user.parlour], [false, 'yes']);
   });
 });

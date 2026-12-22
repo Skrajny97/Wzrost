@@ -72,7 +72,7 @@ import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
 import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
-import { parlourOpen, readParlour, turnParlour } from './parlour.js';
+import { answerAdult, parlourOpen, readParlour, turnParlour } from './parlour.js';
 import { fromIosApp, runOnPlatform } from './platform.js';
 import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
@@ -188,6 +188,7 @@ const routes = [
   ['GET', '/api/me', me],
   ['DELETE', '/api/me', deleteAccount],
   ['POST', '/api/me/age', confirmAge],
+  ['POST', '/api/me/adult', answerAdult],
   // The account's language, PL or EN, where English is on (i18n.js).
   ['POST', '/api/me/language', setLanguage],
   ['POST', '/api/account/name', setAccountName],

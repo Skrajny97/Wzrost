@@ -3429,6 +3429,11 @@
       "id": "0.8.54",
       "title": "Wersja 0.8.54",
       "body": "- Skrzynie w Bramie Wypraw, w Próbach Gildii i Skrzynia Sławy otwierają się teraz z animacją. Dotknij ekranu, żeby ją pominąć.\n- Wszystko, co było w skrzyni, zobaczysz w jednym okienku.\n- iPhone i Safari: Smok działa pewniej, także gdy w drużynie jest ich kilka."
+    },
+    {
+      "id": "0.8.55",
+      "title": "Wersja 0.8.55",
+      "body": "- Targowisko pokazuje Moc tylko w trybie uproszczonym. Bez niego przy każdym przedmiocie widzisz, co zmieni wobec tego, co nosisz."
     }
   ]
 }

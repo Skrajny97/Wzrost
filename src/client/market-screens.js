@@ -8,7 +8,8 @@
 // - …/buy: "Czego szukasz?": what is better than the character's own, the
 //   places of the gear, and the kinds of goods;
 // - …/better and …/items/<slot>: the offers of items in a list (3174 B), the
-//   best first, with the change of Moc, the price and the time left;
+//   best first, with what it changes (its Moc in the tryb uproszczony, the
+//   numbers of its place without it), the price and the time left;
 // - …/goods/<kind>: a tile a good, with the lowest price of a piece;
 // - …/find: anything by its name;
 // - …/sell: the bag, each thing with what it usually sells for;
@@ -30,7 +31,7 @@ import { line, square } from './explore-compact.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from './format.js';
 import { t } from './i18n.js';
 import { itemIcon } from './icons.js';
-import { detailsFold, powerBox, signedPower } from './power.js';
+import { detailsFold, powerBox, signedPower, simpleMode } from './power.js';
 import { cardWord, goodsColor, goodsFacts, goodsMeta, goodsSheet, itemEntry, left, numberField, setCards, stackArt } from './screens/market.js';
 import { itemTitle, rackedText } from './screens/character.js';
 import { buyPanel } from './shop-tiles.js';
@@ -131,16 +132,45 @@ const label = (text, more = null) => h('p', { class: 'mk-label' }, h('span', { t
 const card = (...parts) => h('section', { class: 'card ex-card mk-card' }, h('div', { class: 'ex-body' }, parts));
 
 // One line of a list: the picture, two lines of words, and what stands at the
-// end of it. With `onClick` all of it is a button.
-const row = ({ goods, name = nameOf(goods), words, bar = null, end = null, onClick = null, id = null, free = false }) =>
+// end of it; `under` both, a line of its own. With `onClick` all of it is a button.
+const row = ({ goods, name = nameOf(goods), words, under = null, bar = null, end = null, onClick = null, id = null, free = false }) =>
   h(
     onClick ? 'button' : 'div',
-    { ...(onClick && { type: 'button', onClick }), class: `mk-row${free ? ' mk-row--free' : ''}`, 'data-row': id },
+    { ...(onClick && { type: 'button', onClick }), class: `mk-row${free ? ' mk-row--free' : ''}${under ? ' mk-row--under' : ''}`, 'data-row': id },
     slotArt(goods),
     h('span', { class: 'mk-row-words' }, h('strong', { vars: tint(colorOf(goods)), text: name }), h('span', {}, words), bar !== null && h('span', { class: 'mk-bar', 'aria-hidden': 'true' }, h('span', { vars: { '--part': `${Math.round(bar * 100)}%` } }))),
     end && h('span', { class: 'mk-row-end' }, end),
+    under,
   );
 const rows = (list) => h('ul', { class: 'mk-rows' }, list.filter(Boolean).map((one) => h('li', {}, one)));
+
+// Moc belongs to the tryb uproszczony alone (the author, 22.12.2026: „Targowisko
+// pokazuje teraz moc nawet pomimo wyłączenia trybu uproszczonego - nie powinno
+// tak być”). Without it a line says what an item changes against what is worn
+// (`worn`, null for nothing), in at most two numbers, { label, change }: the
+// one of its place, the damage of a weapon and the armour of armour, with the
+// greatest of the others that goes the other way, if one does; of jewellery
+// the greatest gain and the greatest loss.
+const ARMOURED = ['head', 'chest', 'hands', 'feet'];
+const mainLine = (item) => (item.slot === 'weapon' ? 'damage' : ARMOURED.includes(item.slot) || item.family === 'shield' ? 'armor' : null);
+function differences(item, worn) {
+  const names = new Map([...(worn?.lines ?? []), ...(item.lines ?? [])].map((one) => [one.id, one.label]));
+  const value = (of, id) => of?.lines?.find((one) => one.id === id)?.value ?? 0;
+  const changes = [...names].map(([id, name]) => ({ id, label: name, change: Math.round((value(item, id) - value(worn, id)) * 10) / 10 })).filter((one) => one.change !== 0);
+  const main = changes.find((one) => one.id === mainLine(item));
+  const rest = changes.filter((one) => one !== main).sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+  const first = main ?? rest[0];
+  if (!first) return [];
+  const others = rest.filter((one) => one !== first);
+  const second = others.find((one) => one.change > 0 !== first.change > 0) ?? others[0];
+  return [first, second].filter(Boolean);
+}
+// The same numbers of an item as it is: "Pancerz +45".
+function mainNumbers(item) {
+  const lines = item.lines ?? [];
+  const main = lines.find((one) => one.id === mainLine(item));
+  return (main ? [main] : [...lines].sort((a, b) => b.value - a.value).slice(0, 2)).map((one) => `${one.label} ${one.text}`).join(' · ');
+}
 
 // The whole of an item on a sheet: its numbers, the comparisons and who can
 // wear it.
@@ -157,6 +187,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   let timer = null;
   let clocks = [];
   let shownAt = serverNow();
+  let simple = simpleMode();
   // The screens the server gave, by their address.
   const pages = new Map();
   // The search over the items and over the goods, for this visit; its order and
@@ -298,10 +329,31 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
 
   const priceOf = (offer) => offer.buyNow ?? offer.minBid;
 
+  // Who the offers are looked at for, 'me' or a companion's id, and what they
+  // wear in a slot.
+  const shopper = () => page()?.view?.who ?? 'me';
+  const wornBy = (who, slot) => (who === 'me' ? (state.character.equipment?.[slot] ?? null) : ((page()?.team ?? []).find((one) => one.id === who)?.wear.find((place) => place.slot === slot)?.item ?? null));
+
+  // What an offered item changes for them against what they wear, without the
+  // tryb uproszczony; null in it, or for what they cannot put on.
+  function numbers(offer) {
+    const { item } = offer.goods;
+    if (simpleMode() || !offer.wearers?.includes(shopper())) return null;
+    const changes = differences(item, wornBy(shopper(), item.slot));
+    return h(
+      'span',
+      { class: 'mk-diffs' },
+      changes.length === 0
+        ? h('span', { text: t('bez różnicy') })
+        : changes.map((one) => h('span', {}, `${one.label} `, h('span', { class: one.change > 0 ? 'mk-good' : 'mk-bad', text: `${one.change > 0 ? '+' : '−'}${formatDecimal(Math.abs(one.change))}` }))),
+    );
+  }
+
   // What an offered item does for the one it is looked at for: the change of
-  // Moc, or why it is not for the character.
+  // Moc in the tryb uproszczony, or why it is not for the character.
   function change(offer) {
     const { item } = offer.goods;
+    if (offer.wearers?.includes(shopper()) && !simpleMode()) return null;
     if (offer.power) return h('span', { class: `mk-change verdict--${offer.power.change > 0 ? 'better' : offer.power.change < 0 ? 'worse' : 'same'}`, text: signedPower(offer.power.change) });
     return h('span', { class: 'mk-note', text: offer.equipBlock === 'item_level' && item.wearLevel ? t('od poz. {level}', { level: item.wearLevel }) : offer.equipBlock === 'class_level' ? t('od poz. klasy {level}', { level: item.classLevel }) : t('dla innej klasy') });
   }
@@ -314,6 +366,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       goods: offer.goods,
       id: `offer:${offer.id}`,
       words: [t('poz. {level}', { level: item.level }), ' · ', bids ? [bids, ', '] : offer.buyNow ? `${t('jeszcze')} ` : `${t('licytacja')}, `, until],
+      under: numbers(offer),
       end: [change(offer), coin(offer.buyNow ? shortGold(offer.buyNow) : t('od {gold}', { gold: shortGold(offer.minBid) }))],
       onClick: () => offerSheet(offer),
     });
@@ -374,10 +427,12 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const who = page()?.view?.who ?? 'me';
     const facts = itemFacts(item, { wearers: offer.wearers, wearFrom: offer.wearFrom, team, first: who });
     const wears = offer.wearers?.length > 0;
-    const box = wears ? powerBox(() => call('GET', `/api/market/power?offerId=${offer.id}`), { team, first: who, details: facts }) : null;
+    const box = wears && simpleMode() ? powerBox(() => call('GET', `/api/market/power?offerId=${offer.id}`), { team, first: who, details: facts }) : null;
     openSheet(
       goodsHead(offer.goods, itemMeta(item)),
-      box ? box.box : [h('p', { class: 'region-warning', text: offer.equipBlock === 'item_level' && item.wearLevel ? t('Założysz go od poziomu {level}.', { level: item.wearLevel }) : offer.equipBlock === 'class_level' ? t('Założysz go od poziomu klasy {level}.', { level: item.classLevel }) : t('Twoja klasa nie może go używać.') }), detailsFold(t('Wszystkie liczby'), facts)],
+      // Without the tryb uproszczony its numbers and the comparisons at once, as
+      // on the bag's card.
+      box ? box.box : wears ? h('div', { class: 'mk-item' }, facts) : [h('p', { class: 'region-warning', text: offer.equipBlock === 'item_level' && item.wearLevel ? t('Założysz go od poziomu {level}.', { level: item.wearLevel }) : offer.equipBlock === 'class_level' ? t('Założysz go od poziomu klasy {level}.', { level: item.classLevel }) : t('Twoja klasa nie może go używać.') }), detailsFold(t('Wszystkie liczby'), facts)],
       ends(offer),
       h('div', { class: 'mk-buttons' }, buyButton(offer, (answer) => boughtSheet(offer, answer.bought.waits)), bidParts(offer)),
     );
@@ -633,14 +688,16 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     if (!screen) return [heading(title), waitWords()];
     const { offers, counts, found, view, near, people, page: size, most } = screen;
     const better = counts.better;
-    // The first that is better says what its number means.
-    const gain = offers.find((offer) => offer.power?.change > 0);
+    // What the numbers of the lines mean: the first that is better with its
+    // Moc, or the differences, and then what "lepsze" is counted by.
+    const gain = simpleMode() && offers.find((offer) => offer.power?.change > 0);
+    const compares = !simpleMode() && offers.some((offer) => offer.wearers?.includes(view.who));
     const worn = slot && state.character.equipment?.[slot.id];
     const filters = [look.way, look.tier, look.rarity, look.all && look.classId, look.level || look.from || look.to].filter(Boolean).length;
     return [
       heading(title, better > 0 ? (mate ? t('lepsze niż to, co nosi: {count}', { count: formatNumber(better) }) : t('lepsze niż Twoje: {count}', { count: formatNumber(better) })) : mate ? t('Nic lepszego od tego, co nosi.') : t('Nic lepszego od tego, co nosisz.')),
       card(
-        worn && h('div', { class: 'mk-worn' }, slotArt({ kind: 'item', item: worn }), h('span', {}, t('Nosisz: '), h('strong', { vars: tint(worn.color), text: itemTitle(worn) })), screen.worn !== null && h('span', { class: 'mk-note', text: t('Moc {power}', { power: formatNumber(screen.worn) }) })),
+        worn && h('div', { class: 'mk-worn' }, slotArt({ kind: 'item', item: worn }), h('span', {}, t('Nosisz: '), h('strong', { vars: tint(worn.color), text: itemTitle(worn) }), !simpleMode() && h('span', { class: 'mk-note mk-worn-numbers', text: mainNumbers(worn) })), simpleMode() && screen.worn !== null && h('span', { class: 'mk-note', text: t('Moc {power}', { power: formatNumber(screen.worn) }) })),
         h(
           'div',
           { class: 'market-filters mk-chips', role: 'group', 'aria-label': t('Które oferty') },
@@ -654,6 +711,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
             : [
                 rows(offers.map(itemRow)),
                 gain && h('p', { class: 'mk-legend' }, h('span', { class: 'mk-good', text: signedPower(gain.power.change) }), ' ', mate ? t('to o tyle więcej Mocy niż to, co nosi {name}.', { name: mate.name }) : t('to o tyle więcej Mocy niż to, co nosisz.')),
+                compares && h('p', { class: 'mk-legend', text: mate ? t('Liczby to różnica wobec tego, co nosi {name}. „Lepsze” to przedmioty, z którymi {name} będzie mieć więcej siły w walce.', { name: mate.name }) : t('Liczby to różnica wobec tego, co nosisz. „Lepsze” to przedmioty, z którymi będziesz mieć więcej siły w walce.') }),
               ],
           offers.length === 0 && at.tab === 'items' && !look.all && counts.all > 0 && h('button', { type: 'button', class: 'button button--world', text: t('Pokaż wszystkie'), onClick: () => search({ all: true }) }),
           offers.length === 0 && filters > 0 && h('button', { type: 'button', class: 'button button--world', text: t('Wyczyść filtry'), onClick: clearFilters }),
@@ -1100,11 +1158,12 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const { item } = good;
     const team = page()?.team ?? [];
     const facts = itemFacts(item, { wearers: good.wearers, wearFrom: good.wearFrom, team });
-    const box = good.wearers?.length > 0 ? powerBox(() => call('GET', `/api/market/power?wanderer=${encodeURIComponent(good.id)}`), { team, details: facts }) : null;
+    const wears = good.wearers?.length > 0;
+    const box = wears && simpleMode() ? powerBox(() => call('GET', `/api/market/power?wanderer=${encodeURIComponent(good.id)}`), { team, details: facts }) : null;
     const short = good.price - state.character.gold;
     openSheet(
       goodsHead({ kind: 'item', item }, itemMeta(item)),
-      box ? box.box : detailsFold(t('Wszystkie liczby'), facts),
+      box ? box.box : wears ? h('div', { class: 'mk-item' }, facts) : detailsFold(t('Wszystkie liczby'), facts),
       good.bought
         ? h('p', { class: 'mk-total', text: t('Kupione') })
         : h(
@@ -1149,10 +1208,16 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       load();
       if (at.tab === 'find') finder?.input.focus();
     },
-    // Redraws from what it has, as the character changes.
+    // Redraws from what it has, as the character changes. The tryb uproszczony
+    // switched, it asks anew: the mode also gives out the character's points, so
+    // what was counted before is no longer so.
     refresh: (next = {}) => {
       if (next.resident) resident = next.resident;
+      const switched = simple !== simpleMode();
+      simple = simpleMode();
+      if (switched) pages.clear();
       render();
+      if (switched) load();
     },
     unmount() {
       gone = true;
