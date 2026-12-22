@@ -1,0 +1,14 @@
+{
+  "id": "bear-summon",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a whole big brown bear standing on all four paws in side view facing right, roaring with its mouth wide open and white fangs, a few green forest leaves around its paws, the whole animal visible, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/monsters/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02340071750047472
+  },
+  "images": 1
+}

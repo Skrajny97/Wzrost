@@ -1,0 +1,14 @@
+{
+  "id": "shadow-double",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a hooded rogue in a dark grey cloak with a silver dagger on the left and his mirror image on the right made of pure bright violet shadow holding the same dagger, two full figures side by side, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/blade-dance.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023237053265465633
+  },
+  "images": 1
+}

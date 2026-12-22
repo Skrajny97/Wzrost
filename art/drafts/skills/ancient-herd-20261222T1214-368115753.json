@@ -1,0 +1,14 @@
+{
+  "id": "ancient-herd",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two animal heads side by side seen from the front, on the left the head of a dark brown European bison with curved pale horns and a shaggy beard, on the right the head of a lighter brown roaring bear with white fangs, green leaves below them, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/bison-call.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023291663222206965
+  },
+  "images": 1
+}

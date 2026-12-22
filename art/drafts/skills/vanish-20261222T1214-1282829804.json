@@ -1,0 +1,14 @@
+{
+  "id": "vanish",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a hooded assassin in a dark grey cloak standing upright, his left half solid and clear, his right half breaking up into bright violet smoke and flying particles, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/poisoned-blade.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023203879833645292
+  },
+  "images": 1
+}

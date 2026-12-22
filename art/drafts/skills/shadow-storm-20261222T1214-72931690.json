@@ -1,0 +1,19 @@
+{
+  "id": "shadow-storm",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a dark violet tornado with five big silver daggers circling around it, clean bold shapes, only a few particles, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/blade-dance.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/skills/shadow-whirl.png",
+      "usage": "the same motif and colours as this skill icon, drawn grander and more powerful as its upgraded form"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023241018390019737
+  },
+  "images": 1
+}

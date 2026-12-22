@@ -1,0 +1,14 @@
+{
+  "id": "choir",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "three solemn adult angels singing, white and golden hooded robes, big white wings, serious pale faces with open mouths, one golden ring of light behind them and two golden music notes above, not childish, the whole picture inside the frame with a small empty margin on every side, fantasy RPG skill icon, bold readable shape, isolated on a plain flat background",
+  "style": "src/client/art/skills/great-blessing.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023273977680630154
+  },
+  "images": 1
+}
