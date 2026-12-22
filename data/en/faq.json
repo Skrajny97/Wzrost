@@ -79,6 +79,14 @@
       "question": "Where do Time Points come from and what are they for?",
       "answer": "One Time Point takes a minute off an exploration, a rest, work in a profession or building in the Camp. You use them with the “Skip” button.\nYou get Time Points:\n- one every 30 minutes, also while you are not playing,\n- one for each minute in the game, up to 60 a day,\n- for new character and class levels,\n- for the chests of the narrator's quests.\nThe Hermit in the Settlement sells you up to 30 a day for gold. To see how many you have, tap the gold in the top bar."
     },
+    "threat": {
+      "question": "What does the percentage by the threat mean?",
+      "answer": "It is the chance of defeat on an exploration where you run into the elite or the champion of the place. The one more dangerous to you counts.\nOn most explorations you meet neither, so you lose less often than the number says. When you choose “Avoid” in the Options, the percentage is for an exploration without elites and champions, and it is much lower.\nWhen you hold a wanted poster for the place, the wanted one counts too. “Avoid” does not avoid them."
+    },
+    "place-levels": {
+      "question": "Why does the same exploration not get easier as I level up?",
+      "answer": "As long as your level is within the levels of the place, the creatures grow with you. Once you are above them they stop growing, and the exploration gets much easier.\nThe levels of a place stand by its name, e.g. “lvl 21–25”."
+    },
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",
       "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level: at most half of what the next level needs, and from level 250 at most a quarter.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."

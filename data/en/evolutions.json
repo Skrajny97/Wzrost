@@ -388,7 +388,7 @@
       "weak": "Does not support or protect the party.",
       "trait": {
         "name": "Arrow of Fate",
-        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the bosses of the Expedition Gate.",
+        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites, champions and the wanted from posters, except the World Boss, the Guild Beast and the bosses of the Expedition Gate.",
         "brief": "Heals for every enemy it defeats, and its critical hits pierce armour."
       }
     },

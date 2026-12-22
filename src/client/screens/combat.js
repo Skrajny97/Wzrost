@@ -53,7 +53,7 @@ import {
 import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
 import { formatWait, stableNote, stableWait } from '../stable.js';
-import { confirmAction, lockLabel, openSheet, pageHeading, systemPanel, toast, withButton } from '../ui.js';
+import { afterSheet, closeSheet, confirmAction, lockLabel, openSheet, pageHeading, systemPanel, toast, withButton } from '../ui.js';
 import { simpleMode } from '../power.js';
 import { openEvent } from '../event.js';
 import { copyShort, partyCopies, partyEchoes, setOutTrip } from './party.js';
@@ -231,6 +231,8 @@ const buildKey = (character) =>
     Object.values(character.equipment),
     character.skills,
     character.companionsKey ?? null,
+    // A wanted poster taken, given back or fulfilled (22.12.2026).
+    character.wanted ?? null,
   ]);
 
 // Names in a sentence: "A", "A i B", "A, B i C".
@@ -544,6 +546,10 @@ export function mountCombat(container, { params, navigate }) {
     faint: found.faint,
     faintAvoiding: found.faintAvoiding,
     faintSeeking: found.faintSeeking,
+    // Which of the two the chance counts as met, the elite or the champion,
+    // and the poster in hand for the place, with the chances without it.
+    foe: found.foe ?? null,
+    wanted: found.wanted ?? null,
     chances: found.chances,
     chancesSeeking: found.chancesSeeking,
     scout: found.scout,
@@ -1781,11 +1787,17 @@ export function mountCombat(container, { params, navigate }) {
     // as usual, or sought rareSeekFactor times as often, which raises it.
     const rarePicked = () => (avoidRareOn() ? 'avoid' : seekRareOn() ? 'seek' : 'plain');
     const rareNote = h('p', { class: 'hunt-choice-note' });
+    // A poster in hand for this place: its target comes all the same.
+    const wantedHere = () => {
+      const poster = options[area.id]?.wanted;
+      if (!poster) return null;
+      return poster.female ? t('Poszukiwaną z Twojego listu i tak możesz spotkać.') : t('Poszukiwanego z Twojego listu i tak możesz spotkać.');
+    };
     const showRare = () => {
       const picked = rarePicked();
       rareNote.textContent =
         picked === 'avoid'
-          ? t('Nie spotkasz elit ani czempionów, a wyprawa robi się łatwiejsza.')
+          ? [t('Nie spotkasz elit ani czempionów, a wyprawa robi się łatwiejsza.'), wantedHere()].filter(Boolean).join(' ')
           : picked === 'seek'
             ? t('Spotkasz je {times} razy częściej, ale wyprawa robi się trudniejsza.', { times: decimal(String(odds.seekRare)) })
             : t('Elity i czempiony spotkasz tak często jak zwykle.');
@@ -1941,8 +1953,10 @@ export function mountCombat(container, { params, navigate }) {
     const ratingsOf = (known) => (avoiding() ? known.threatAvoiding : seeking() ? (known.threatSeeking ?? known.threat) : known.threat);
     const faintsOf = (known) => (avoiding() ? known.faintAvoiding : seeking() ? (known.faintSeeking ?? known.faint) : known.faint);
     const limits = state.content.threatLimits ?? [0.01, 0.05, 0.15];
+    const levelOf = (chance) => THREAT_ORDER[limits.findIndex((limit) => chance < limit)] ?? THREAT_ORDER.at(-1);
     const percentOf = (chance) => Math.min(99, Math.max(1, Math.round((chance ?? 0) * 100)));
-    const faintText = (level, chance) => (level === 'low' ? t('poniżej 1%') : t('ok. {percent}%', { percent: percentOf(chance) }));
+    // Kept in one line, "ok." with its number.
+    const faintText = (level, chance) => (level === 'low' ? t('poniżej 1%') : t('ok. {percent}%', { percent: percentOf(chance) })).replaceAll(' ', '\u00a0');
     // The marker within its level's step, by where the chance lies between
     // the step's limits.
     function markerAt(level, chance) {
@@ -1952,7 +1966,7 @@ export function mountCombat(container, { params, navigate }) {
       const share = chance === undefined ? 0.5 : Math.min(1, Math.max(0, (chance - from) / (to - from)));
       return (step + 0.12 + 0.76 * share) * 25;
     }
-    function adviceFor(ratings, faints) {
+    function adviceFor(known, ratings, faints) {
       const level = ratings[minutes];
       if (level === 'low') {
         let longest = index;
@@ -1960,7 +1974,16 @@ export function mountCombat(container, { params, navigate }) {
         return longest > index ? { good: true, text: t('Możesz śmiało iść nawet na {time}: zagrożenie zostaje niskie.', { time: formatMinutes(allowed[longest]) }) } : null;
       }
       if (level !== 'high' && level !== 'very-high') return null;
-      const lead = level === 'high' ? t('Spore ryzyko.') : t('Za trudne na teraz.');
+      // Where only the elite or the champion is too strong, it says so.
+      const calm = calmer(known, level);
+      const lead =
+        level === 'high'
+          ? t('Spore ryzyko.')
+          : calm && ['low', 'moderate'].includes(calm.level)
+            ? known.foe === 'champion'
+              ? t('Czempion jest na razie za silny.')
+              : t('Elita jest na razie za silna.')
+            : t('Za trudne na teraz.');
       for (let shorter = index - 1; shorter >= 0; shorter -= 1) {
         const at = allowed[shorter];
         if (ratings[at] === 'low') return { good: false, text: `${lead} ${t('Przy {time} szansa porażki spada poniżej 1% (niskie).', { time: formatMinutes(at) })}` };
@@ -1986,6 +2009,64 @@ export function mountCombat(container, { params, navigate }) {
     const gaugeSteps = THREAT_ORDER.map(() => h('i', {}));
     const gaugeMarker = h('span', { class: 'threat-gauge-marker', hidden: true });
     const chanceLine = h('p', { class: 'threat-gauge-chance', hidden: true });
+    // Of what the chance is, whole sentences (22.12.2026; the author: „Po
+    // prostu powinno liczyć zawsze jakbyś spotkał elitę lub czempiona
+    // (silniejszego)”): of an exploration that meets the elite or the
+    // champion, or with them avoided of one without them; in a place without
+    // either, or a safe one, of any. The simplified mode without what a
+    // defeat takes (#299).
+    const chanceSentence = (known) => {
+      if (avoiding()) return 'Szansa porażki bez elit i czempionów: {chance}.';
+      if (known.foe === 'champion') return 'Szansa porażki, gdy trafisz na czempiona: {chance}.';
+      if (known.foe === 'elite') return 'Szansa porażki, gdy trafisz na elitę: {chance}.';
+      return 'Szansa porażki: {chance}.';
+    };
+    // The same beside the threat's level on the condensed screen.
+    const chanceShort = (known) => (avoiding() || !known.foe ? 'porażka {chance}' : known.foe === 'champion' ? 'z czempionem {chance}' : 'z elitą {chance}');
+    // The poster in hand for this place: that its target is counted, and the
+    // chance without it where that is another step of the gauge.
+    const wantedLine = h('p', { class: 'threat-gauge-wanted', hidden: true });
+    const showWanted = (known, chance) => {
+      const poster = known?.wanted;
+      wantedLine.hidden = !poster;
+      if (!poster) return;
+      const without = (avoiding() ? poster.faintAvoiding : seeking() ? poster.faintSeeking : poster.faint)?.[minutes] ?? chance;
+      const other = levelOf(without) !== levelOf(chance);
+      const values = { name: poster.name, chance: faintText(levelOf(without), without) };
+      wantedLine.textContent = other
+        ? poster.female
+          ? t('Liczymy też poszukiwaną z Twojego listu: {name}. Bez niej {chance}.', values)
+          : t('Liczymy też poszukiwanego z Twojego listu: {name}. Bez niego {chance}.', values)
+        : poster.female
+          ? t('Liczymy też poszukiwaną z Twojego listu: {name}.', values)
+          : t('Liczymy też poszukiwanego z Twojego listu: {name}.', values);
+    };
+    // What "Unikaj" brings the chance down to, where that is another step of
+    // the gauge, so „bardzo wysokie” because of the elite alone does not read
+    // as „do not go” ({ level, chance }, or null); a tap leads to the choice.
+    const calmer = (known, threat) => {
+      if (!known?.foe || avoiding() || !threat) return null;
+      const chance = known.faintAvoiding?.[minutes];
+      if (chance === undefined || THREAT_ORDER.indexOf(levelOf(chance)) >= THREAT_ORDER.indexOf(threat)) return null;
+      return { level: levelOf(chance), chance: faintText(levelOf(chance), chance) };
+    };
+    const toAvoid = () => {
+      const show = () => {
+        if (openOptions) openOptions();
+        else {
+          const fold = rare.closest('.hunt-options')?.querySelector('.hunt-options-toggle');
+          if (fold?.getAttribute('aria-expanded') === 'false') fold.click();
+        }
+        rare.scrollIntoView?.({ block: 'center' });
+      };
+      // From the threat's own window: once it has closed.
+      if (!gauge.closest('dialog')) return show();
+      afterSheet(show);
+      closeSheet();
+    };
+    // Opens the condensed screen's "Opcje wyprawy" (compactPage below).
+    let openOptions = null;
+    const avoidLink = h('button', { type: 'button', class: 'threat-avoid', onClick: toAvoid });
     const adviceLine = h('p', { class: 'threat-gauge-advice', hidden: true });
     let safer = null;
     const saferLink = h('a', {
@@ -2012,6 +2093,7 @@ export function mountCombat(container, { params, navigate }) {
         THREAT_ORDER.map((level) => h('span', { text: t(THREAT_NAMES[level]) })),
       ),
       chanceLine,
+      wantedLine,
       adviceLine,
       saferLink,
     );
@@ -2051,13 +2133,20 @@ export function mountCombat(container, { params, navigate }) {
       if (threat) gaugeMarker.style.setProperty('left', `${markerAt(threat, faints?.[minutes]).toFixed(1)}%`);
       chanceLine.hidden = !threat;
       if (threat) {
+        const sentence = boldIn(chanceSentence(known), { chance: faintText(threat, faints?.[minutes]) }, 'chance');
+        const calm = calmer(known, threat);
         fill(
           chanceLine,
-          // The simplified mode without what a defeat takes (#299).
-          ...boldIn(simpleMode() ? 'Szansa porażki: {chance}.' : 'Szansa porażki: {chance}. Po porażce wracasz bez łupów z tej wyprawy i tracisz część doświadczenia.', { chance: faintText(threat, faints?.[minutes]) }, 'chance'),
+          calm
+            ? h('button', { type: 'button', class: 'threat-gauge-both', onClick: toAvoid }, h('span', {}, ...sentence, ' ', ...boldIn('Z „Unikaj elit i czempionów”: {chance}.', { chance: calm.chance }, 'chance')), icon('chevron', { size: 18 }))
+            : h('span', {}, ...sentence),
+          simpleMode() ? null : ' ',
+          simpleMode() ? null : h('span', { text: t('Po porażce wracasz bez łupów z tej wyprawy i tracisz część doświadczenia.') }),
         );
       }
-      const advice = threat ? adviceFor(ratings, faints) : null;
+      showWanted(threat ? known : null, faints?.[minutes]);
+      showRare();
+      const advice = threat ? adviceFor(known, ratings, faints) : null;
       adviceLine.hidden = !advice;
       if (advice) {
         adviceLine.className = `threat-gauge-advice${advice.good ? '' : ' threat-gauge-advice--bad'}`;
@@ -2323,6 +2412,18 @@ export function mountCombat(container, { params, navigate }) {
       });
       const dangers = area.dangers ?? [];
       const known = dangers.filter((danger) => met.has(danger.monsterId)).length;
+      openOptions = page.openOptions;
+      // Under the length: the way to a lower chance, "Unikaj" where that is
+      // low or moderate, else a safer place; or that this one is too easy.
+      const hintOf = (answer, threat) => {
+        const calm = calmer(answer, threat);
+        if (calm && (['low', 'moderate'].includes(calm.level) || !safer)) {
+          avoidLink.textContent = t('Z „Unikaj elit i czempionów”: {chance}', { chance: calm.chance });
+          return avoidLink;
+        }
+        if (safer) return saferLink;
+        return threat === 'low' && character.level > area.maxLevel + (state.content.easyAbove ?? 3) ? t('Za łatwe miejsce: mało doświadczenia') : null;
+      };
       compact = () => {
         const answer = options[area.id];
         const threat = fresh(answer) ? ratingsOf(answer)?.[minutes] : undefined;
@@ -2332,8 +2433,8 @@ export function mountCombat(container, { params, navigate }) {
         page.show({
           threat,
           threatName: threat ? t(THREAT_NAMES[threat]) : '…',
-          chance: threat ? t('porażka {chance}', { chance: faintText(threat, faintsOf(answer)?.[minutes]) }) : '',
-          hint: safer ? saferLink : threat === 'low' && character.level > area.maxLevel + (state.content.easyAbove ?? 3) ? t('Za łatwe miejsce: mało doświadczenia') : null,
+          chance: threat ? t(chanceShort(answer), { chance: faintText(threat, faintsOf(answer)?.[minutes]) }) : '',
+          hint: hintOf(answer, threat),
           time: formatMinutes(minutes),
           options: chosen > 0 ? t('wybrane: {count}', { count: chosen }) : '',
           party: partyIn ? (partyGoers ? countOf(partyGoers.length, 'echo', 'echa', 'ech') : t('bez ech')) : '',

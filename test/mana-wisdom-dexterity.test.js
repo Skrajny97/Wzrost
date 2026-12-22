@@ -24,7 +24,6 @@ import {
   potionBonus,
   simulateFight,
   statShares,
-  threatSamples,
 } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
@@ -80,15 +79,16 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
 
   test('the threat counts the healing potions as strong as Mądrość makes them', () => {
     const { character, equipped } = wise(800);
-    const areaId = content.areas.find((area) => area.minLevel <= 12 && area.maxLevel >= 12).id;
-    const samples = threatSamples({ character, equipped, areaId }, content);
-    assert.equal(samples.potionBonus, unitOf({ character, equipped }).potionBonus);
-    const healing = { count: 3, amount: 0.2, below: 0.4 };
-    const input = { character, equipped, hp: 1, areaId, healing };
-    const weak = faintChances(input, content, { ...samples, potionBonus: 0 });
-    const strong = faintChances(input, content, samples);
+    // The place above its level: in its own none is lost either way.
+    const areaId = 'viper-heaps';
+    const healing = { count: 3, amount: 0.2, below: 0.4, potions: { 'lesser-healing': 3 } };
+    const input = { character, equipped, areaId, healing };
+    // The same character in a game whose Mądrość gives the potions nothing.
+    const { potionWisdom: _, ...balance } = content.balance;
+    const weak = faintChances(input, { ...content, balance });
+    const strong = faintChances(input, content);
     assert.ok(Object.keys(strong).every((minutes) => strong[minutes] <= weak[minutes] + 1e-12));
-    assert.ok(Object.keys(strong).some((minutes) => strong[minutes] < weak[minutes]));
+    assert.ok(Object.keys(strong).some((minutes) => strong[minutes] < weak[minutes]), JSON.stringify([weak, strong]));
   });
 
   test('Postać › Statystyki: what Mądrość gives the potions, with the rule', () => {

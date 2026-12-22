@@ -300,7 +300,9 @@ describe('potions in fights', () => {
     // 3.5% and 3.1%), as the one of level 20 in Omszałe Głazy since the
     // creatures stand halfway (25.11.2026).
     const { character, equipped } = typicalCharacter('shadow', 20, content);
-    const input = { character, equipped, hp: 9999, areaId: 'spider-gully' };
+    // With the elites avoided since 22.12.2026, as the elite, else met for
+    // sure, beats it nearly every time.
+    const input = { character, equipped, hp: 9999, areaId: 'spider-gully', avoidRare: true };
     const chances = (healing) => faintChances({ ...input, healing }, calm, threatSamples({ ...input, healing }, calm));
     const plain = chances(null);
     const none = chances({ count: 0, amount: 0.2, below: 0.4, potions: {} });

@@ -155,15 +155,16 @@ export function landScene(landId, className, ...children) {
 // A place's screen (step three of screens/combat.js): `parts` are its own
 // (areaView): the place's picture (a tap: its creatures and its story), the
 // threat in one line (a tap: the gauge with the advice), the length,
-// "Wyrusz" and the row of squares. { element, show(facts) }: `facts` say
+// "Wyrusz" and the row of squares. { element, openOptions, show(facts) }:
+// `openOptions` opens the window of the choices, `facts` say
 // what the lines and the squares tell now, as every choice changes them. On
 // the narrator's first exploration only the Bestiariusz has a square.
 export function placePage(parts) {
   const { area, first, stale } = parts;
   const threat = line({ guide: 'threat', onClick: () => threatBox.open() });
   const threatBox = drawer(t('Zagrożenie'), [parts.gauge, parts.threatAlone, parts.watchLine, parts.notes], { stale });
-  // Only where there is something to say: a safer place, or that this one
-  // is too easy.
+  // Only where there is something to say: what "Unikaj" brings the chance
+  // down to, a safer place, or that this one is too easy.
   const hint = h('p', { class: 'ex-hint', hidden: true });
   // The rules of the potions and of the meal fold under "Jak to działa?".
   const rules = [parts.potions, parts.meal].map((part) => part?.querySelector(':scope > p.muted')).filter(Boolean);
@@ -189,6 +190,7 @@ export function placePage(parts) {
   );
   return {
     element,
+    openOptions: optionsBox?.open ?? null,
     show(facts) {
       threat.element.className = `ex-line ex-threat-line threat--${facts.threat ?? 'unknown'}`;
       threat.set([t('Zagrożenie'), ' ', h('strong', { text: facts.threatName })], facts.chance);

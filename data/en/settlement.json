@@ -1682,6 +1682,7 @@
     "texts": {
       "title": "Wanted",
       "intro": "Every day Headman Bogumił posts three wanted posters for creatures from places a few levels below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. He also posts one for an outlaw. Still, a poster earns you as much gold as in your highest places. Take a poster, and you may meet the wanted one on a regular exploration of that place. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
+      "strength": "The wanted are as strong as the elites of their places. On a longer exploration you will usually meet the one from your poster, even when you avoid elites.",
       "footer": "For defeating the wanted one, the headman pays a reward: gold, Time Points and reputation with the Brotherhood of Hunters. A creature leaves a trophy: a material of the same rarity as itself. An outlaw leaves rare loot. One poster at a time, new posters every day.",
       "wanted": "Wanted",
       "outlaw": "Outlaw",

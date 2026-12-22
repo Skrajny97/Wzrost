@@ -133,6 +133,20 @@
       "answer": "Jeden Punkt Czasu skraca o minutę wyprawę, odpoczynek, pracę w profesji albo budowę w Obozie. Użyjesz ich przyciskiem „Przewiń”.\nPunkty Czasu dostajesz:\n- co 30 minut jeden, także gdy nie grasz,\n- za każdą minutę w grze jeden, do 60 dziennie,\n- za nowe poziomy postaci i klasy,\n- za skrzynie zadań od narratora.\nPustelnik w Osadzie sprzeda Ci do 30 dziennie za złoto. Swój stan zobaczysz, gdy stukniesz złoto w górnym pasku."
     },
     {
+      "id": "threat",
+      "topic": "start",
+      "screen": "combat",
+      "question": "Co oznacza procent przy zagrożeniu?",
+      "answer": "To szansa porażki na wyprawie, na której trafisz na elitę albo czempiona tego miejsca. Liczy się ten z nich, który jest dla Ciebie groźniejszy.\nNa większości wypraw nie spotkasz żadnego z nich, więc przegrywasz rzadziej, niż mówi ta liczba. Gdy w Opcjach wybierzesz „Unikaj”, procent mówi o wyprawie bez elit i czempionów i jest dużo niższy.\nGdy masz list gończy na to miejsce, liczymy też poszukiwanego. „Unikaj” go nie omija."
+    },
+    {
+      "id": "place-levels",
+      "topic": "start",
+      "screen": "combat",
+      "question": "Dlaczego ta sama wyprawa nie robi się łatwiejsza, gdy awansuję?",
+      "answer": "Dopóki Twój poziom mieści się w poziomach miejsca, stwory rosną razem z Tobą. Gdy je przekroczysz, przestają rosnąć i wyprawa robi się dużo łatwiejsza.\nPoziomy miejsca stoją przy jego nazwie, np. „poz. 21–25”."
+    },
+    {
       "id": "defeat",
       "topic": "start",
       "question": "Co tracę po porażce na wyprawie?",

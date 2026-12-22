@@ -132,6 +132,79 @@ describe('a place on the condensed screens', () => {
     });
   }
 
+  // What the chance is of (the author, 22.12.2026: „Po prostu powinno liczyć
+  // zawsze jakbyś spotkał elitę lub czempiona (silniejszego)”), what
+  // "Unikaj" brings it down to, and the poster in hand for the place.
+  test('the chance says of what it is, what avoiding brings it down to, and that the poster in hand counts', async () => {
+    state.content = { ...state.content, exploreCompact: true };
+    const kept = globalThis.fetch;
+    const boxes = {};
+    const answered = async (more) => {
+      globalThis.fetch = async (path) => {
+        const answer = {
+          id: area.id,
+          threat: { 5: 'high', 15: 'very-high', 30: 'very-high' },
+          threatAvoiding: { 5: 'low', 15: 'low', 30: 'moderate' },
+          threatSeeking: { 5: 'high', 15: 'very-high', 30: 'very-high' },
+          faint: { 5: 0.1, 15: 0.81, 30: 0.9 },
+          faintAvoiding: { 5: 0, 15: 0.002, 30: 0.02 },
+          faintSeeking: { 5: 0.1, 15: 0.82, 30: 0.92 },
+          ...more,
+        };
+        return new Response(JSON.stringify(String(path).startsWith('/api/hunts/options') ? { areas: [answer] } : {}), { status: 200 });
+      };
+      state.character = { ...character(44 + Object.keys(boxes).length), wanted: more.wanted ? { areaId: area.id } : null };
+      boxes[state.character.id] = true;
+      const { mountCombat } = await import('../src/client/screens/combat.js');
+      const screen = globalThis.document.createElement('main');
+      globalThis.document.body.append(screen);
+      const view = mountCombat(screen, { params: { region: region.id, area: area.id }, navigate() {} });
+      await settled();
+      const text = (name) => screen.find((node) => node.classList.contains(name) && !node.hidden).map((node) => node.textContent).join(' | ');
+      const press = async (id) => {
+        screen.find((node) => node.getAttribute('id') === id)[0].click();
+        await settled();
+      };
+      return { text, press, close: async () => (await new Promise((done) => setTimeout(done, 450)), view.unmount?.(), screen.remove()) };
+    };
+    try {
+      const elite = await answered({ foe: 'elite' });
+      assert.match(elite.text('threat-gauge-chance'), /^Szansa porażki, gdy trafisz na elitę: ok\.\s81%\./);
+      assert.match(elite.text('ex-threat-line'), /z elitą ok\.\s81%/);
+      // Both chances in one line where they stand on different steps, and a
+      // tap on it leads to the choice; the advice does not say „do not go”.
+      assert.match(elite.text('threat-gauge-both'), /na elitę: ok\.\s81%\. Z „Unikaj elit i czempionów”: poniżej\s1%\.$/);
+      assert.equal(elite.text('ex-hint'), 'Z „Unikaj elit i czempionów”: poniżej\u00a01%');
+      assert.match(elite.text('threat-gauge-advice'), /^Elita jest na razie za silna\./);
+      assert.equal(elite.text('threat-gauge-wanted'), '');
+      await elite.press('avoid-rare');
+      assert.match(elite.text('threat-gauge-chance'), /^Szansa porażki bez elit i czempionów: poniżej\s1%\./);
+      assert.equal(elite.text('threat-gauge-both'), '');
+      await elite.press('plain-rare');
+      await elite.close();
+
+      const listed = await answered({ foe: 'champion', wanted: { name: 'Stary Basior', female: false, faint: { 5: 0.1, 15: 0.1, 30: 0.85 }, faintAvoiding: { 5: 0, 15: 0.002, 30: 0 }, faintSeeking: { 5: 0.1, 15: 0.5, 30: 0.9 } } });
+      assert.match(listed.text('threat-gauge-chance'), /^Szansa porażki, gdy trafisz na czempiona: ok\.\s81%\./);
+      assert.equal(listed.text('threat-gauge-wanted'), 'Liczymy też poszukiwanego z Twojego listu: Stary Basior. Bez niego ok.\u00a010%.');
+      await listed.press('avoid-rare');
+      // The same step without him: only that he counts, and by the choice
+      // that avoiding does not keep him away.
+      assert.equal(listed.text('threat-gauge-wanted'), 'Liczymy też poszukiwanego z Twojego listu: Stary Basior.');
+      assert.match(listed.text('hunt-choice-note'), /Poszukiwanego z Twojego listu i tak możesz spotkać\./);
+      await listed.press('plain-rare');
+      await listed.close();
+
+      // A safe place, or one without them: the chance as it is.
+      const plain = await answered({});
+      assert.match(plain.text('threat-gauge-chance'), /^Szansa porażki: ok\.\s81%\./);
+      assert.equal(plain.text('threat-gauge-both'), '');
+      assert.match(plain.text('threat-gauge-advice'), /^Za trudne na teraz\./);
+      await plain.close();
+    } finally {
+      globalThis.fetch = kept;
+    }
+  });
+
   // "Widok eksploracji" in the Ustawienia (the author, 22.12.2026): the long
   // screens of before 0.8.46 for who likes them better, kept on the device.
   test('the alternative view shows the long screen, and the choice stays', async () => {
