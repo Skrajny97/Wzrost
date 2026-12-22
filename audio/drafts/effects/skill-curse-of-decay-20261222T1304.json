@@ -1,0 +1,13 @@
+{
+  "id": "skill-curse-of-decay",
+  "payload": {
+    "text": "a curse of decay: a dark magical pulse, then steel armour rusting and crumbling with loud dry creaks and cracks and a thick wet bubbling of rot, dark fantasy, clean, no whispers, no hiss, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-curse-of-decay-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-curse-of-decay-20261222T1304-1.mp3"
+  ],
+  "credits": 72
+}

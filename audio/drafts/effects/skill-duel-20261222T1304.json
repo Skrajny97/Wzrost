@@ -1,0 +1,13 @@
+{
+  "id": "skill-duel",
+  "payload": {
+    "text": "a duel begins: two heavy swords crossed with one loud bright metallic clang that rings out, then the blades sliding apart with a sharp steel scrape, tense and clean, close up, no hiss, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-duel-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-duel-20261222T1304-1.mp3"
+  ],
+  "credits": 56
+}

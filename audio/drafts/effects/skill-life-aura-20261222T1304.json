@@ -1,0 +1,13 @@
+{
+  "id": "skill-life-aura",
+  "payload": {
+    "text": "a warm aura of life opening around a healer: a soft swelling glowing hum and three clear gentle chimes, calm, warm and pure, clean, no hiss, no wind, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-life-aura-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-life-aura-20261222T1304-1.mp3"
+  ],
+  "credits": 72
+}

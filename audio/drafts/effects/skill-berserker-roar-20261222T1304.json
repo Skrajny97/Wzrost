@@ -1,0 +1,13 @@
+{
+  "id": "skill-berserker-roar",
+  "payload": {
+    "text": "a berserker's battle roar: one long deep savage male war cry, loud and furious, ending in a powerful shockwave blast pushing outward, epic and clean, no hiss, no heartbeat, no music",
+    "duration_seconds": 1.7,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-berserker-roar-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-berserker-roar-20261222T1304-1.mp3"
+  ],
+  "credits": 68
+}

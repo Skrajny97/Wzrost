@@ -1,0 +1,13 @@
+{
+  "id": "skill-ancient-herd",
+  "payload": {
+    "text": "a bison and a bear called out of an ancient forest: heavy thundering hooves, a deep bison bellow, a hard ramming impact and a loud bear roar, wild and epic, natural animal sounds, clean, no music",
+    "duration_seconds": 2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ancient-herd-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-ancient-herd-20261222T1304-1.mp3"
+  ],
+  "credits": 80
+}

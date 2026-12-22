@@ -1,0 +1,13 @@
+{
+  "id": "skill-heart-shot",
+  "payload": {
+    "text": "a deadly shot to the heart: one strong heartbeat, then an arrow rushing fast through the air and a hard piercing impact, followed by two quicker thuds behind it, punchy and clean, no guitar, no strings, no twang, no plucked sound, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-heart-shot-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-heart-shot-20261222T1304-1.mp3"
+  ],
+  "credits": 60
+}

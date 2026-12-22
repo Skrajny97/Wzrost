@@ -1,0 +1,13 @@
+{
+  "id": "skill-great-renewal",
+  "payload": {
+    "text": "a great healing spell over a whole party: warm bell chimes rising one after another in a swelling wave, a quiet rustle of growing leaves and a bright gentle sparkle at the end, pure and clean, no hiss, no wind, no music",
+    "duration_seconds": 2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-great-renewal-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-great-renewal-20261222T1304-1.mp3"
+  ],
+  "credits": 80
+}

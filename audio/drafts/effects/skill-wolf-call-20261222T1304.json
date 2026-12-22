@@ -1,0 +1,13 @@
+{
+  "id": "skill-wolf-call",
+  "payload": {
+    "text": "a hunter's short sharp whistle, then a grey wolf leaping in: quick running paws on the forest floor, a fierce snarling growl and one hard bite, natural animal sounds, clean, no howl, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-wolf-call-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-wolf-call-20261222T1304-1.mp3"
+  ],
+  "credits": 72
+}

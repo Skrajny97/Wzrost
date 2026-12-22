@@ -1,0 +1,13 @@
+{
+  "id": "skill-pyre",
+  "payload": {
+    "text": "a pyre bursting into holy flames: dry wood catching fire with one big roaring burst, then loud crackling and popping logs with a bright radiant ring above them, clean, no hiss, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-pyre-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-pyre-20261222T1304-1.mp3"
+  ],
+  "credits": 72
+}

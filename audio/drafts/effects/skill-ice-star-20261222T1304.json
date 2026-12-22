@@ -1,0 +1,13 @@
+{
+  "id": "skill-ice-star",
+  "payload": {
+    "text": "a great star of ice hurled at an enemy: a fast spinning crystalline rush through the air, then a loud glassy shattering impact with ice splinters scattering, sharp, punchy and clean, no wind, no hiss, no music",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ice-star-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-ice-star-20261222T1304-1.mp3"
+  ],
+  "credits": 56
+}

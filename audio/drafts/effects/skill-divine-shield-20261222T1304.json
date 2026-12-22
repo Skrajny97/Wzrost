@@ -1,0 +1,13 @@
+{
+  "id": "skill-divine-shield",
+  "payload": {
+    "text": "a golden dome of light closing over a party: a short rising bright hum, one deep resonant golden gong as the dome locks and a soft shimmer around it, strong and clean, no hiss, no music",
+    "duration_seconds": 1.7,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-divine-shield-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-divine-shield-20261222T1304-1.mp3"
+  ],
+  "credits": 68
+}

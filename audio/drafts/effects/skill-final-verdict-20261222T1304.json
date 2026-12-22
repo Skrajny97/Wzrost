@@ -1,0 +1,13 @@
+{
+  "id": "skill-final-verdict",
+  "payload": {
+    "text": "the final verdict of heaven: a short bright rising holy tone, then a spear of holy fire striking down with a huge heavy impact, a deep bell boom and a roaring burst of flame, epic and powerful, cinematic, clean, no hiss, no music",
+    "duration_seconds": 1.7,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-final-verdict-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-final-verdict-20261222T1304-1.mp3"
+  ],
+  "credits": 68
+}

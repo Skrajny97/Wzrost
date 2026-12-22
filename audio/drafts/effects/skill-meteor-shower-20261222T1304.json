@@ -1,0 +1,13 @@
+{
+  "id": "skill-meteor-shower",
+  "payload": {
+    "text": "burning rocks falling from the sky: two roaring fiery rushes coming down one after another and crashing into the ground with heavy explosive impacts, flying stones and crackling flames, epic and clean, no hiss, no music",
+    "duration_seconds": 2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-meteor-shower-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-meteor-shower-20261222T1304-1.mp3"
+  ],
+  "credits": 80
+}

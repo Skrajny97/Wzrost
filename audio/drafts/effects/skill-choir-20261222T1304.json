@@ -1,0 +1,13 @@
+{
+  "id": "skill-choir",
+  "payload": {
+    "text": "an unseen choir of angels: several clear high voices singing one bright harmonious chord together, swelling and gently fading, pure and clean, voices only, no words, no instruments, no hiss, no music",
+    "duration_seconds": 2.2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-choir-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-choir-20261222T1304-1.mp3"
+  ],
+  "credits": 88
+}

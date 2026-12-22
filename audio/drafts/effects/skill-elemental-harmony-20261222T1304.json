@@ -1,0 +1,13 @@
+{
+  "id": "skill-elemental-harmony",
+  "payload": {
+    "text": "three elements joined in harmony: a short burst of flame, a clear ice crystal chime and a small electric spark one after another, then all of them merging into one warm bright magical tone, clean, no hiss, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-elemental-harmony-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-elemental-harmony-20261222T1304-1.mp3"
+  ],
+  "credits": 72
+}

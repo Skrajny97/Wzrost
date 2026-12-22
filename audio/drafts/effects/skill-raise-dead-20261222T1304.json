@@ -1,0 +1,13 @@
+{
+  "id": "skill-raise-dead",
+  "payload": {
+    "text": "a skeleton warrior rising from its grave: hard earth breaking open, dry bones rattling and clicking together and a rusty sword scraped out of the stones, dark, loud and clear, no voice, no hiss, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-raise-dead-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-raise-dead-20261222T1304-1.mp3"
+  ],
+  "credits": 72
+}

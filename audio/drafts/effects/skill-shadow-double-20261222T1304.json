@@ -1,0 +1,13 @@
+{
+  "id": "skill-shadow-double",
+  "payload": {
+    "text": "a shadow tearing itself off the ground and standing up: a deep dark magical swell, then a quick blade slash and the very same slash again like its dark echo, mysterious, punchy and clean, no whisper, no hiss, no music",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-shadow-double-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-shadow-double-20261222T1304-1.mp3"
+  ],
+  "credits": 64
+}

@@ -1,0 +1,13 @@
+{
+  "id": "skill-thunder-orb",
+  "payload": {
+    "text": "a floating ball of lightning waking up: electric arcs crackling around it faster and faster, then one sharp loud electric zap striking out, energetic, close and clean, no static noise, no hiss, no music",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-thunder-orb-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-thunder-orb-20261222T1304-1.mp3"
+  ],
+  "credits": 64
+}

@@ -1,0 +1,13 @@
+{
+  "id": "skill-unbending",
+  "payload": {
+    "text": "a knight who will not bend: a heavy sword blow clanging off a thick steel shield, the attacker's blade snapping in two, then a short warm golden healing chime, solid and clean, no hiss, no music",
+    "duration_seconds": 1.6,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-unbending-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-unbending-20261222T1304-1.mp3"
+  ],
+  "credits": 64
+}

@@ -1,0 +1,13 @@
+{
+  "id": "skill-ent-summon",
+  "payload": {
+    "text": "a walking tree creature rising from the ground: roots tearing out of the earth, loud creaking and cracking wood, rustling leaves and one heavy wooden footstep, natural and clean, no voice, no wind, no music",
+    "duration_seconds": 1.9,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-ent-summon-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-ent-summon-20261222T1304-1.mp3"
+  ],
+  "credits": 76
+}

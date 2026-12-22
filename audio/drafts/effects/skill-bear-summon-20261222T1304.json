@@ -1,0 +1,13 @@
+{
+  "id": "skill-bear-summon",
+  "payload": {
+    "text": "a big brown bear coming out of the thicket: branches snapping, then one loud deep bear roar right in front, close up, wild, natural animal sounds, clean, no music",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-bear-summon-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-bear-summon-20261222T1304-1.mp3"
+  ],
+  "credits": 72
+}

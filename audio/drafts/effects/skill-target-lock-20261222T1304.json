@@ -1,0 +1,13 @@
+{
+  "id": "skill-target-lock",
+  "payload": {
+    "text": "a magical sight locking on its target: three short clicks closing in faster and faster and one clear sharp confirming ping with a soft magical pulse, precise and clean, no electronic beep, no hiss, no music",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-target-lock-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-target-lock-20261222T1304-1.mp3"
+  ],
+  "credits": 48
+}

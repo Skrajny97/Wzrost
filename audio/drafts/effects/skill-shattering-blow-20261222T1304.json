@@ -1,0 +1,13 @@
+{
+  "id": "skill-shattering-blow",
+  "payload": {
+    "text": "a berserker's huge battle axe smashing a steel breastplate to pieces: one heavy crunching metal impact, armour plates cracking apart and steel shards clattering to the ground, powerful, punchy and clean, close up, no hiss, no music",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.7
+  },
+  "files": [
+    "audio/drafts/effects/skill-shattering-blow-20261222T1304-0.mp3",
+    "audio/drafts/effects/skill-shattering-blow-20261222T1304-1.mp3"
+  ],
+  "credits": 60
+}
