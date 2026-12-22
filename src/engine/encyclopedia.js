@@ -17,6 +17,7 @@ import { knownStack, stackKey } from './crafting.js';
 import { gearWearers } from './gear.js';
 import { baseClasses, baseClassLevel, baseFamily } from './items.js';
 import { jewelPatternLevel, jewelPatternMade } from './jewelcraft.js';
+import { mealBonusText } from './cooking.js';
 import { professionOpen, professionState, professionUnlockLevel } from './professions.js';
 import { shopLevelFor } from './shop.js';
 import { tannerySellsFrom } from './tannery.js';
@@ -27,7 +28,7 @@ import { partSource, patternLevel, patternMade } from './workshop.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Entry An entry of the game's data: a rarity, a tier, a creature's material… */
 /** @typedef {Record<string, number>} Discovered The record of discoveries by key (characters.discovered). */
-/** @typedef {{ items?: Entry[], potions?: Record<string, number>, herbs?: Record<string, number>, materials?: Record<string, number>, parts?: Record<string, number>, minerals?: Record<string, number> }} Held What a character holds. */
+/** @typedef {{ items?: Entry[], potions?: Record<string, number>, herbs?: Record<string, number>, pantry?: Record<string, number>, materials?: Record<string, number>, parts?: Record<string, number>, minerals?: Record<string, number> }} Held What a character holds. */
 /** @typedef {{ id: string, tier: number, name: string, bases: string[] }} ItemSet A set of item bases, with a chest. */
 /** @typedef {{ id: string, tab: string, chest: any, set?: ItemSet, count?: number }} Chest A chest of the Encyklopedia. */
 /** @typedef {Chest & { have: number, need: number, opened: boolean, ready: boolean }} ChestState A chest with how far it is. */
@@ -56,14 +57,14 @@ const text = (content, key, vars) => say(content.encyclopedia.texts, key, 0, var
 const levels = (from, to) => (from === to ? `${from}` : `${from}–${to}`);
 
 // The keys of what a character holds now: its items, worn or in the bag
-// (each base with the best rarity among them), and its potions, herbs,
-// grades of materials, parts and minerals.
+// (each base with the best rarity among them), and its potions, herbs, the
+// Spiżarnia's goods, grades of materials, parts and minerals.
 /**
  * @param {Held} held
  * @param {Content} content
  * @returns {Discovered}
  */
-export function heldDiscoveries({ items = [], potions = {}, herbs = {}, materials = {}, parts = {}, minerals = {} }, content) {
+export function heldDiscoveries({ items = [], potions = {}, herbs = {}, pantry = {}, materials = {}, parts = {}, minerals = {} }, content) {
   /** @type {Discovered} */
   const found = {};
   for (const item of items) {
@@ -74,6 +75,7 @@ export function heldDiscoveries({ items = [], potions = {}, herbs = {}, material
   for (const [kind, held, known] of [
     ['potion', potions, content.potionsById],
     ['herb', herbs, content.herbsById],
+    ['pantry', pantry, content.pantryById],
     ['part', parts, content.partsById],
     ['mineral', minerals, content.mineralsById],
   ]) {
@@ -97,7 +99,7 @@ export function heldDiscoveries({ items = [], potions = {}, herbs = {}, material
  * @param {Content} content
  * @returns {{ found: Discovered, foreign: Record<string, number> }}
  */
-export function ownDiscoveries({ items = [], potions = {}, herbs = {}, materials = {}, parts = {}, minerals = {} }, foreign, content) {
+export function ownDiscoveries({ items = [], potions = {}, herbs = {}, pantry = {}, materials = {}, parts = {}, minerals = {} }, foreign, content) {
   /** @type {Record<string, number>} */
   const left = {};
   /**
@@ -117,6 +119,7 @@ export function ownDiscoveries({ items = [], potions = {}, herbs = {}, materials
       items: items.filter((item) => !item.traded && !item.chest),
       potions: own('potion', potions),
       herbs: own('herb', herbs),
+      pantry: own('pantry', pantry),
       materials: own('material', materials),
       parts: own('part', parts),
       minerals: own('mineral', minerals),
@@ -209,6 +212,8 @@ export const itemSets = once((content) => {
 const TALLIES = {
   potions: (discovered, content) => content.potions.filter((/** @type {Entry} */ potion) => discovered[`potion:${potion.id}`]).length,
   herbs: (discovered, content) => content.herbs.filter((/** @type {Entry} */ herb) => discovered[`herb:${herb.id}`]).length,
+  // The Spiżarnia's fish, crops and dishes together (3048 A).
+  pantry: (discovered, content) => content.pantry.filter((/** @type {Entry} */ good) => discovered[`pantry:${good.id}`]).length,
   materials: (discovered, content) => content.rarities.filter((/** @type {Entry} */ rarity) => discovered[`material:${stackKey(content.materials[0].id, rarity.id)}`]).length,
   parts: (discovered, content) => content.parts.filter((/** @type {Entry} */ part) => discovered[`part:${part.id}`]).length,
   minerals: (discovered, content) => content.minerals.filter((/** @type {Entry} */ mineral) => discovered[`mineral:${mineral.id}`]).length,
@@ -467,6 +472,31 @@ function herbEntry(herb, discovered, content, fromEvents) {
   };
 }
 
+// A good of the Spiżarnia (3048 A): a fish, a crop, or a dish, whose recipe
+// and meal's bonus show once it is discovered; its profession and level.
+/**
+ * @param {Entry} good
+ * @param {Discovered} discovered
+ * @param {Content} content
+ */
+function pantryEntry(good, discovered, content) {
+  const found = Boolean(discovered[`pantry:${good.id}`]);
+  const where = { fish: 'fishCatch', crop: 'cropGrow', dish: 'dishRecipe' }[/** @type {'fish' | 'crop' | 'dish'} */ (good.group)];
+  const dish = found && good.group === 'dish';
+  return {
+    id: good.id,
+    found,
+    name: found ? good.name : text(content, 'unknown'),
+    level: good.level,
+    description: found ? good.description : null,
+    sources: [
+      text(content, where, { level: good.level }),
+      dish && text(content, 'potionHerbs', { herbs: Object.entries(good.ingredients).map(([id, count]) => `${count} × ${(content.pantryById[id] ?? content.herbsById[id])?.name ?? id}`).join(', ') }),
+      dish && text(content, 'dishBonus', { bonus: mealBonusText(/** @type {any} */ (good), content) }),
+    ].filter(Boolean),
+  };
+}
+
 // The universal material's entry in a rarity (#295): its stack as the id,
 // left by beaten creatures, and sold by the tanner from a standing of the
 // relation with him (tannerySellsFrom).
@@ -612,6 +642,15 @@ export function encyclopediaView({ discovered, claimed, met = [], levels = null,
   const items = content.bases.map((/** @type {import('./workshop.js').Base} */ base) => ({ ...itemEntry(base, discovered, content, maker), tier: baseTier(base.id, content) }));
   const potions = [...content.potions].sort((a, b) => a.level - b.level).map((potion) => potionEntry(potion, discovered, content));
   const herbs = [...content.herbs].sort((a, b) => a.level - b.level).map((herb) => herbEntry(herb, discovered, content, fromEvents));
+  // The Spiżarnia in its three parts, each by level.
+  const larder = [
+    ['fish', 'pantryFish'],
+    ['crop', 'pantryCrops'],
+    ['dish', 'pantryDishes'],
+  ].map(([id, name]) => {
+    const entries = content.pantry.filter((/** @type {Entry} */ good) => good.group === id).sort((/** @type {Entry} */ a, /** @type {Entry} */ b) => a.level - b.level).map((/** @type {Entry} */ good) => pantryEntry(good, discovered, content));
+    return { id, name: text(content, name), entries };
+  });
   const materials = content.rarities.map((/** @type {Entry} */ rarity) => materialEntry(content.materials[0], rarity, discovered, content));
   const parts = [...content.parts].sort((a, b) => rarityIndex(a.rarity, content) - rarityIndex(b.rarity, content)).map((part) => partEntry(part, discovered, content));
   const minerals = [...content.minerals].sort((a, b) => a.level - b.level).map((mineral) => mineralEntry(mineral, discovered, content));
@@ -632,6 +671,7 @@ export function encyclopediaView({ discovered, claimed, met = [], levels = null,
     },
     potions: { ...count(potions), tiers: byTier(potions, (entry) => levelTier(entry.level, content), tierHeadings(content, false), 'potions'), chests: tabChests('potions') },
     herbs: { ...count(herbs), tiers: byTier(herbs, (entry) => levelTier(entry.level, content), tierHeadings(content, false), 'herbs'), chests: tabChests('herbs') },
+    pantry: { ...count(larder.flatMap((group) => group.entries)), groups: larder, chests: tabChests('pantry') },
     materials: { ...count(materials), entries: materials, chests: tabChests('materials') },
     parts: { ...count(parts), entries: parts, chests: tabChests('parts') },
     minerals: { ...count(minerals), tiers: byTier(minerals, (entry) => levelTier(entry.level, content), tierHeadings(content, false), 'minerals'), chests: tabChests('minerals') },

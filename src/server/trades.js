@@ -66,7 +66,7 @@ const CARD_FIELDS = [
 const STACKS = ['herbs', 'potions', 'materials', 'parts', 'minerals', 'resources', 'pantry'];
 // A stack's key in the Encyklopedia's record of goods got in a trade; the
 // camp's resources are in no Encyklopedia, so none is kept for them.
-const FOREIGN = { herbs: 'herb', potions: 'potion', materials: 'material', parts: 'part', minerals: 'mineral' };
+const FOREIGN = { herbs: 'herb', potions: 'potion', materials: 'material', parts: 'part', minerals: 'mineral', pantry: 'pantry' };
 // An offer as kept. One made before #295 (the author, 12.12.2026: one
 // material per rarity) holds its creatures' own materials ("wolf-pelt:rare"),
 // read as the universal material of each rarity, which the characters hold

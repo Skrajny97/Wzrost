@@ -1944,6 +1944,7 @@ function checkWorkshop(data, ids) {
 const ENCYCLOPEDIA_TEXTS = [
   'accessories', 'tierItems', 'tierItemsFirst', 'tierLevels', 'itemDrop', 'itemDropAny', 'itemClasses', 'itemClass', 'itemAnyClass',
   'itemOtherClasses', 'itemWear', 'itemPattern', 'itemJewelPattern', 'itemBest', 'potionRecipe', 'potionHerbs', 'herbGather', 'herbEvent',
+  'pantryFish', 'pantryCrops', 'pantryDishes', 'fishCatch', 'cropGrow', 'dishRecipe', 'dishBonus',
   'materialSource', 'materialTannery', 'partTable', 'partExchange', 'partShop', 'mineralMine', 'mineralCraft', 'mineralGem', 'mineralOre', 'unknown',
 ];
 
@@ -1962,6 +1963,7 @@ function checkEncyclopedia(data) {
   const totals = {
     potions: data.professions.potions.length,
     herbs: data.professions.herbs.length,
+    pantry: data.professions.fish.length + data.professions.crops.length + data.professions.dishes.length,
     // The rarities of the universal material (#295).
     materials: data.rarities.length,
     parts: data.materials.parts.length,

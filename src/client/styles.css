@@ -16320,6 +16320,19 @@ button.farm-plot {
   border-left: 0;
 }
 
+/* Ten tabs with the Spiżarnia's (3048) and the trophies': three, three and four. */
+.encyclopedia-tabs--ten .segmented-option {
+  grid-column: span 4;
+}
+
+.encyclopedia-tabs--ten .segmented-option:nth-child(n + 7) {
+  grid-column: span 3;
+}
+
+.encyclopedia-tabs--ten .segmented-option:nth-child(7) {
+  border-left: 0;
+}
+
 .encyclopedia-cards-head {
   display: flex;
   flex-direction: column;

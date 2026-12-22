@@ -1058,7 +1058,7 @@ export function takenOff(column, taken) {
 }
 
 // The kinds of goods whose pieces got from others foreign_stacks keeps.
-export const FOREIGN_KINDS = ['herb', 'potion', 'material', 'part', 'mineral'];
+export const FOREIGN_KINDS = ['herb', 'potion', 'material', 'part', 'mineral', 'pantry'];
 
 // The goods got from other players count as a trade's for the Encyklopedia
 // (ownDiscoveries in the engine), as those of the Wymiana do: the parts too,

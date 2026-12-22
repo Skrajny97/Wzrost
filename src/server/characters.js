@@ -510,8 +510,9 @@ export async function settleCharacter(db, player, now) {
 }
 
 // The Encyklopedia's record with what the character holds now: its items,
-// those waiting in the Przechowalnia too, potions, herbs, materials and
-// parts, those of the Stół rozbiórki's finished orders too (encyclopedia.js
+// those waiting in the Przechowalnia too, potions, herbs, the Spiżarnia's
+// goods (since 0.8.49, 3048 A: what a character held then counted at once),
+// materials and parts, those of the Stół rozbiórki's finished orders too (encyclopedia.js
 // in the engine). So whatever passes through the bag or the Przechowalnia
 // between two requests is written down, but for what came from a Wymiana
 // or the Skrzynia Konta (ownDiscoveries): of the stacks from a trade, only
@@ -523,7 +524,7 @@ export async function settleDiscoveries(db, player, now) {
   const { row } = player;
   const { materials, parts } = settleCrafting(craftingState(row), now);
   const stored = JSON.parse(row.foreign_stacks ?? '{}');
-  const holdings = { items: [...player.items, ...(player.stored ?? [])], potions: JSON.parse(row.potions ?? '{}'), herbs: JSON.parse(row.herbs ?? '{}'), materials, parts, minerals: JSON.parse(row.minerals ?? '{}') };
+  const holdings = { items: [...player.items, ...(player.stored ?? [])], potions: JSON.parse(row.potions ?? '{}'), herbs: JSON.parse(row.herbs ?? '{}'), pantry: JSON.parse(row.pantry ?? '{}'), materials, parts, minerals: JSON.parse(row.minerals ?? '{}') };
   const { found, foreign } = ownDiscoveries(holdings, stored, content());
   // The trade pieces used up meanwhile are written down as gone.
   if (Object.keys(stored).some((key) => foreign[key] !== stored[key])) {
