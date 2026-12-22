@@ -3684,6 +3684,12 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
 
+## Nowa nazwa od ręki w Panelu Autora (#561, 0.8.45, 22.12.2026)
+
+Autor (22.12.2026): „Pozwól mi ręcznie wymusić zmianę nazwy przed upływem dwóch tygodni nielogowania się do gry”.
+
+W „Nazwy do zmiany” każda czekająca nazwa ma przycisk „Nadaj nową teraz”. Autor wpisuje nazwę, a gdy zostawi pole puste, losuje ją System (konto zostaje wtedy bez nazwy). Wpisana nazwa przechodzi te same zasady i ten sam filtr co wybierana przez gracza. Gracz gra dalej bez okienka i przy wejściu czyta, jak teraz nazywa się jego postać albo Gildia. Zapis w `refused_names` mówi, kto ją wybrał (`given` autor, `generated` System).
+
 ## Oszczędne animacje i płynność w „Zgłoś błąd” (3066–3069, #556, 0.8.45, 22.12.2026)
 
 Autor wybrał na stronie ocen: 3066 B, 3067 B, 3068 A, 3069 A.

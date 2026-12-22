@@ -15,7 +15,10 @@
 // every other action is refused (renameFirst), and the page shows a window
 // that cannot be closed (src/client/rename.js). After `awayDays` days
 // without the player the System gives a name itself, and an account stays
-// without one.
+// without one; the author may do it sooner, with a name of his own or one
+// the System draws (giveNewName; the author, 22.12.2026: „Pozwól mi ręcznie
+// wymusić zmianę nazwy przed upływem dwóch tygodni nielogowania się do
+// gry”).
 
 import { createRng, refusedNameKind } from '../engine/index.js';
 import { assertion, raced } from './atomic.js';
@@ -329,10 +332,72 @@ async function refuseByFilter(db, now) {
 // game: a character below the chat's level has only the account's time.
 const LAST_SEEN = "MAX(c.created_at, COALESCE(c.seen_at, 0), CASE WHEN c.role = 'player' THEN COALESCE(u.seen_at, 0) ELSE 0 END)";
 
-// The names that waited `awayDays` days, their player not in the game since:
-// a character gets one of names.generated for its look and is told (the
-// author, 31.10.2026: "Po prostu im je wygeneruj."), a guild one of
-// data/names.json, told to its leader, and an account stays without one.
+// --- A new name without the player ---------------------------------------
+
+// The statements that give a waiting character, account or guild its new
+// name, `written` or else one drawn: a character one of names.generated for
+// its look, and it is told (the author, 31.10.2026: "Po prostu im je
+// wygeneruj."); a guild one of data/names.json, told to its leader; an
+// account stays without one. `outcome` tells the record who chose it.
+const CHARACTER_TO_NAME = 'SELECT c.id, c.user_id, c.name, c.appearance, u.language FROM refused_names r JOIN characters c ON c.id = r.subject_id JOIN users u ON u.id = c.user_id';
+const GUILD_TO_NAME = `SELECT g.id, g.name, g.tag, c.id AS leader_id, u.language, group_concat(r.kind) AS kinds
+           FROM refused_names r JOIN guilds g ON g.id = r.subject_id JOIN guild_members m ON m.guild_id = g.id AND m.role = 'leader' JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id`;
+const outcomeOf = (written) => (written ? 'given' : 'generated');
+
+async function characterNamed(db, row, now, written = null) {
+  const pool = shuffled(content().chat.names.generated[row.appearance === 'female' ? 'female' : 'male'], `name:${row.id}`);
+  const name = written ?? (await freeOf(pool, (one) => taken.character(db, one, row), `${pool[0]}${row.id}`));
+  const notice = runInLanguage(accountLanguage(row.language), () => content().chat.names.renamed.replace('{name}', () => name));
+  return {
+    name,
+    statements: [...renamed(db, 'character', row, name), db.prepare('UPDATE characters SET name_notice = ? WHERE id = ?').bind(notice, row.id), endWait(db, 'character', row.id, outcomeOf(written), now)],
+  };
+}
+
+async function guildGivenName(db, row, now, written = null) {
+  const kinds = row.kinds.split(',');
+  const pool = shuffled(rules().guilds, `guild:${row.id}`);
+  const free = async ({ name, tag }) => (!kinds.includes('guild') || !(await taken.guild(db, name, row))) && (!kinds.includes('tag') || !(await taken.tag(db, tag, row)));
+  const found = written ? { name: written, tag: written } : await freeOf(pool, async (one) => !(await free(one)), { name: `${pool[0].name} ${row.id}`, tag: row.tag });
+  const next = { name: kinds.includes('guild') ? found.name : row.name, tag: kinds.includes('tag') ? found.tag : row.tag };
+  const notice = runInLanguage(accountLanguage(row.language), () => filled(rules().texts.guildRenamed, next));
+  return {
+    name: kinds.includes('guild') ? next.name : next.tag,
+    statements: [
+      assertion(db, 'EXISTS (SELECT 1 FROM guilds WHERE id = ? AND name = ? AND tag = ?)', [row.id, row.name, row.tag]),
+      ...guildNamed(db, row, next),
+      db.prepare('UPDATE characters SET name_notice = COALESCE(name_notice, ?) WHERE id = ?').bind(notice, row.leader_id),
+      ...kinds.map((kind) => endWait(db, kind, row.id, outcomeOf(written), now)),
+    ],
+  };
+}
+
+// The author gives a name that waits (`waiting`, of refused_names) its new
+// one at once: `written`, checked already, or none for one the System draws
+// (an account then stays without a name). Answers { name }, or 'gone'
+// (changed meanwhile) or 'taken' by someone else.
+export async function giveNewName(db, waiting, written, now) {
+  const { kind, subject_id: id } = waiting;
+  const bound = (text) => db.prepare(`${text} WHERE r.id = ? AND r.ended_at IS NULL`).bind(waiting.id).first();
+  const row = kind === 'account' ? { id, user_id: id, name: null } : await bound(kind === 'character' ? CHARACTER_TO_NAME : GUILD_TO_NAME);
+  if (!row?.id) return 'gone';
+  if (written && (await taken[kind](db, written, row))) return 'taken';
+  const { name, statements } =
+    kind === 'account'
+      ? { name: written, statements: [...(written ? renamed(db, 'account', row, written) : []), endWait(db, 'account', id, written ? 'given' : 'cleared', now)] }
+      : await (kind === 'character' ? characterNamed : guildGivenName)(db, row, now, written);
+  try {
+    await db.batch([assertion(db, 'EXISTS (SELECT 1 FROM refused_names WHERE id = ? AND ended_at IS NULL)', [waiting.id]), ...statements]);
+    return { name };
+  } catch (error) {
+    if (raced(error)) return 'gone';
+    if (/UNIQUE/i.test(String(error?.message))) return 'taken';
+    throw error;
+  }
+}
+
+// The names that waited `awayDays` days, their player not in the game since,
+// get a new one (characterNamed, guildGivenName).
 async function nameTheAway(db, now) {
   const before = now - rules().awayDays * DAY;
   // The names of guilds gone wait for nobody.
@@ -340,13 +405,12 @@ async function nameTheAway(db, now) {
   const [characters, accounts, guilds] = (
     await db.batch([
       db
-        .prepare(`SELECT c.id, c.user_id, c.name, c.appearance, u.language FROM refused_names r JOIN characters c ON c.id = r.subject_id JOIN users u ON u.id = c.user_id WHERE r.kind = 'character' AND r.ended_at IS NULL AND r.since <= ?1 AND ${LAST_SEEN} <= ?1 LIMIT ${RUN_NAMES}`)
+        .prepare(`${CHARACTER_TO_NAME} WHERE r.kind = 'character' AND r.ended_at IS NULL AND r.since <= ?1 AND ${LAST_SEEN} <= ?1 LIMIT ${RUN_NAMES}`)
         .bind(before),
       db.prepare("SELECT u.id FROM refused_names r JOIN users u ON u.id = r.subject_id WHERE r.kind = 'account' AND r.ended_at IS NULL AND r.since <= ?1 AND COALESCE(u.seen_at, u.created_at) <= ?1 LIMIT 100").bind(before),
       db
         .prepare(
-          `SELECT g.id, g.name, g.tag, c.id AS leader_id, u.language, group_concat(r.kind) AS kinds
-           FROM refused_names r JOIN guilds g ON g.id = r.subject_id JOIN guild_members m ON m.guild_id = g.id AND m.role = 'leader' JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id
+          `${GUILD_TO_NAME}
            WHERE r.kind IN ('guild', 'tag') AND r.ended_at IS NULL AND r.since <= ?1 AND ${LAST_SEEN} <= ?1 GROUP BY g.id LIMIT ${RUN_NAMES}`,
         )
         .bind(before),
@@ -361,27 +425,9 @@ async function nameTheAway(db, now) {
       if (!raced(error) && !/UNIQUE/i.test(String(error?.message))) throw error;
     }
   };
-  for (const row of characters) {
-    const pool = content().chat.names.generated[row.appearance === 'female' ? 'female' : 'male'];
-    const name = await freeOf(shuffled(pool, `name:${row.id}`), (one) => taken.character(db, one, row), `${shuffled(pool, `name:${row.id}`)[0]}${row.id}`);
-    const notice = runInLanguage(accountLanguage(row.language), () => content().chat.names.renamed.replace('{name}', () => name));
-    await attempt([...renamed(db, 'character', row, name), db.prepare('UPDATE characters SET name_notice = ? WHERE id = ?').bind(notice, row.id), endWait(db, 'character', row.id, 'generated', now)]);
-  }
+  for (const row of characters) await attempt((await characterNamed(db, row, now)).statements);
   for (const row of accounts) await attempt([endWait(db, 'account', row.id, 'cleared', now)]);
-  for (const row of guilds) {
-    const kinds = row.kinds.split(',');
-    const pool = shuffled(rules().guilds, `guild:${row.id}`);
-    const free = async ({ name, tag }) => (!kinds.includes('guild') || !(await taken.guild(db, name, row))) && (!kinds.includes('tag') || !(await taken.tag(db, tag, row)));
-    const found = await freeOf(pool, async (one) => !(await free(one)), { name: `${pool[0].name} ${row.id}`, tag: row.tag });
-    const next = { name: kinds.includes('guild') ? found.name : row.name, tag: kinds.includes('tag') ? found.tag : row.tag };
-    const notice = runInLanguage(accountLanguage(row.language), () => filled(rules().texts.guildRenamed, next));
-    await attempt([
-      assertion(db, 'EXISTS (SELECT 1 FROM guilds WHERE id = ? AND name = ? AND tag = ?)', [row.id, row.name, row.tag]),
-      ...guildNamed(db, row, next),
-      db.prepare('UPDATE characters SET name_notice = COALESCE(name_notice, ?) WHERE id = ?').bind(notice, row.leader_id),
-      ...kinds.map((kind) => endWait(db, kind, row.id, 'generated', now)),
-    ]);
-  }
+  for (const row of guilds) await attempt((await guildGivenName(db, row, now)).statements);
 }
 
 // A list in an order drawn from `seed`, and its first one that is not taken.

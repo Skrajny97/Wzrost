@@ -61,7 +61,7 @@ import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
 import { renameGuild } from './guild-name.js';
 import { settleRefusedNames } from './refused-names.js';
-import { authorGuilds, authorNames, orderNames, withdrawName } from './author-names.js';
+import { authorGuilds, authorNames, giveName, orderNames, withdrawName } from './author-names.js';
 import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
@@ -202,6 +202,7 @@ const routes = [
   ['POST', '/api/author/gift-codes/end', endGiftCode],
   ['POST', '/api/author/bugs/resolve', resolveBugReport],
   ['POST', '/api/author/names', orderNames],
+  ['POST', '/api/author/names/give', giveName],
   ['POST', '/api/author/names/withdraw', withdrawName],
   // A report's screenshot, for the author's panel (?id= the report).
   ['GET', '/api/author/bugs/image', bugReportImage],
