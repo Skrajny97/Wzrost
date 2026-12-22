@@ -10,8 +10,8 @@
 #   stands there already stays, so it can be run at any time;
 # - send: a certificate and a profile where there is none that fits, the
 #   signature, the build to TestFlight, and then the same as testers.
-# The app is built before the keys are there, from main, the game the players
-# have (a rehearsal from the pushed commit). The repository and its logs are
+# The app is built before the keys are there, from main, and only when that is
+# the game the players have (a rehearsal from the pushed commit). The repository and its logs are
 # public: the step with the keys prints only the script's own words, and the
 # signed package, which holds the author's name, is not kept as an artifact.
 name: TestFlight
@@ -59,6 +59,17 @@ jobs:
           ref: ${{ env.TASK == 'send' && 'main' || github.sha }}
           path: source
           persist-credentials: false
+
+      # main's tip may be ahead of the game the players have, while it is still
+      # tested or when its tests failed. What goes to TestFlight is their game.
+      - name: Czy to gra, którą mają gracze
+        if: env.TASK == 'send'
+        working-directory: source
+        run: |
+          ours="$(node -p "require('./package.json').version") ($(git rev-parse HEAD | cut -c1-7))"
+          live="$(curl -fsS --retry 5 --retry-all-errors https://insightrpg.com/api/health | node -p "JSON.parse(require('node:fs').readFileSync(0, 'utf8')).version")"
+          echo "Do aplikacji idzie main: $ours. Gracze mają: $live."
+          test "$ours" = "$live" || { echo 'To nie ta sama gra. Poczekaj na koniec wdrożenia i uruchom od nowa.'; exit 1; }
 
       # As the App Store wants it, only unsigned. The number of the build
       # grows with every run, also with one run again, as Apple takes none
