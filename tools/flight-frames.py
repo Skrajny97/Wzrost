@@ -166,6 +166,20 @@ def shadow(frame, width, height, high, least, most):
                     px[x, y] = (6, 4, 8, min(255, a + alpha))
 
 
+def save_indexed(sheet, path):
+    """The sheet with a palette, the half-clear shades of its shadow among its
+    colours."""
+    colours = sorted({colour for _, colour in sheet.getcolors(1 << 20)}, key=lambda c: (c[3] == 255, c))
+    colours = [CLEAR] + [c for c in colours if c[3]]
+    if len(colours) > 256:
+        raise ValueError(f'{len(colours)} colours, no palette holds them')
+    place = {colour: at for at, colour in enumerate(colours)}
+    out = Image.new('P', sheet.size)
+    out.putdata([place[colour if colour[3] else CLEAR] for colour in sheet.getdata()])
+    out.putpalette([part for colour in colours for part in colour[:3]])
+    out.save(path, optimize=True, transparency=bytes(colour[3] for colour in colours))
+
+
 def frames(rule, load, draft):
     """The loop's frames and the saddle in each. `load` opens a picture of
     the repository, `draft` a draft's frame."""
