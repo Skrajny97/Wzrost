@@ -501,6 +501,9 @@ export function publicContent() {
     // the Bestia, the Próby, the Prośby Gildii, the Wymiana, the Skrzynia
     // and, where the guild wars are on (features.js), the Wojna.
     guildTabs: game.guilds.tabs.filter((tab) => tab.id !== 'war' || guildWarsOn()),
+    // Whether the Brama Wypraw has its week of bosses (GUILD_GATE), for the
+    // narrator's line about it.
+    guildGate: guildGateOn(),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
     // the parts of the page it opens (the Wojna only where the guild wars

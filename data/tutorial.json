@@ -1452,6 +1452,12 @@
       "voice": "audio/narration/guild-expedition.mp3"
     },
     {
+      "id": "guild-gate",
+      "kind": "point",
+      "chapter": "guild",
+      "text": ["Codziennie o północy przy Bramie pojawia się nowy boss. Możesz atakować 3 razy dziennie. Pokonajcie wszystkich sześciu, a staniecie w szranki z Nemezis."]
+    },
+    {
       "id": "guild-siege",
       "kind": "point",
       "chapter": "guild",

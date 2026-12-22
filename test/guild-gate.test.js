@@ -242,6 +242,11 @@ describe('the week of bosses through the API', () => {
     assert.equal(gate.bosses[0].hp, gate.bosses[0].maxHp);
     assert.deepEqual(gate.bosses[0].prize.map((one) => one.kind), ['gold', 'pieces', 'item']);
     assert.match(gate.bosses[0].prize[2].text, /epicki–mityczny.*15%/);
+    // The number under each icon of the card, also for the bosses to come.
+    assert.deepEqual(gate.bosses[0].prize.slice(1).map((one) => one.note), [String(rules.days[0].pieces), '15%']);
+    assert.deepEqual(gate.bosses[6].prize.map((one) => one.kind), ['gold', 'pieces', 'item', 'goods']);
+    assert.ok(gate.bosses[0].power >= 1);
+    assert.equal(gate.bosses[1].power, undefined);
     assert.deepEqual(attacks, { left: 3, perDay: 3 });
     assert.deepEqual([chests, contribution], [[], []]);
     assert.ok(strike.classDay);
@@ -289,6 +294,7 @@ describe('the week of bosses through the API', () => {
     const fallen = await fell('lowczyni', 1);
     assert.equal(fallen.gate.bosses[0].state, 'fallen');
     assert.equal(fallen.gate.bosses[0].fallenBy, 'Łowczyni');
+    assert.equal(fallen.gate.bosses[0].prize, undefined);
     assert.deepEqual(fallen.chests.map((chest) => [chest.stage, chest.full]), [[1, true]]);
     assert.equal(await dot('tropiciel'), true);
     // One who joins after the fall gets none of it.
@@ -343,6 +349,8 @@ describe('the week of bosses through the API', () => {
     const chest = (await claim('tropiciel', 7)).data.chest;
     assert.ok(rarityIndex(chest.item.rarity) >= rarityIndex('legendary'));
     // The Sława: 20 a boss of the day and 70 for the boss of the week.
+    assert.match((await first("SELECT text FROM chat_messages WHERE chronicle LIKE '%gateLast%'")).text, /^Nemezis pokonana: .*! Ostatni cios: Tropiciel\.$/);
+    assert.equal(weekly.chests.find((one) => one.stage === 7).title.split(':')[0], 'Nemezis');
     const fame = content.guilds.fame.expedition;
     const { rows } = (await as('lowczyni', 'GET', '/api/ranking/guilds?period=week')).data;
     assert.equal(rows.find((one) => one.tag === 'SF').fame, 6 * fame.perGuardian + fame.bossOfWeek);

@@ -1,12 +1,13 @@
 // Screenshots of the Brama Wypraw's week of bosses (GUILD_GATE;
 // src/client/guild-gate.js) for the author's review page: the middle of the
 // week with an overdue boss (a), a boss just beaten with its chest (b), the
-// boss of the week standing (c), the boss of the week beaten and its chest
-// opened (d) and "Jak to działa?" (e), each on a phone (390 px at twice the
-// pixels) and on computers (1366 and 1920 px), the whole page. On each it
-// also looks, at those sizes and at 320 and 430 px, for a page wider than
-// the screen and text out of its box, and lists them, and makes one attack
-// with the page's button.
+// Nemezis standing (c), the Nemezis beaten and its chest opened (d) and the
+// rules (e), each on a phone (390 × 844 at twice the pixels) and on
+// computers (1366 × 768 and 1920 × 1080), the screen as it is, without
+// scrolling. On each it also looks, at those sizes and at 320, 360 and
+// 430 px, for a page that scrolls (not at 320 px), text out of its box and
+// a button under the round chat button, and lists them, also with each
+// sheet open and in English, and makes one attack with the page's button.
 //
 // A character of level 146 with a guild of twelve, made in the local
 // database, with old Slavic names, no player's; the bosses, their bars,
@@ -17,7 +18,7 @@
 //
 // Against a dev server started with --var GUILD_GATE:on --var TEST_CLOCK:on,
 // from the repo folder:
-//   NODE_PATH=$(npm root -g) node tools/guild-gate-shots.cjs [base URL] [folder] [--persist-to <the server's state folder>]
+//   NODE_PATH=$(npm root -g) node tools/guild-gate-shots.cjs [base URL] [folder] [--persist-to <the server's state folder>] [--sheets <folder for the sheets' screenshots>]
 // Exit code 1 when a screen has a problem.
 
 const { execFileSync } = require('node:child_process');
@@ -30,6 +31,8 @@ const persistAt = args.indexOf('--persist-to');
 const PERSIST = persistAt >= 0 ? args.splice(persistAt, 2) : [];
 const onlyAt = args.indexOf('--only');
 const ONLY = onlyAt >= 0 ? new Set(args.splice(onlyAt, 2)[1].split(',')) : null;
+const sheetsAt = args.indexOf('--sheets');
+const SHEETS = sheetsAt >= 0 ? args.splice(sheetsAt, 2)[1] : null;
 const BASE = args[0] ?? 'http://localhost:8787';
 const OUT = args[1] ?? path.join(process.cwd(), 'guild-gate-shots');
 const sql = (command) => JSON.parse(execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--json', ...PERSIST, '--command', command], { stdio: ['ignore', 'pipe', 'pipe'] }).toString())[0]?.results ?? [];
@@ -38,7 +41,9 @@ const SIZES = [
   { id: '390', width: 390, height: 844, scale: 2, mobile: true, keep: true },
   { id: '1366', width: 1366, height: 768, scale: 1, mobile: false, keep: true },
   { id: '1920', width: 1920, height: 1080, scale: 1, mobile: false, keep: true },
-  { id: '320', width: 320, height: 568, scale: 1, mobile: true },
+  { id: '320', width: 320, height: 568, scale: 1, mobile: true, scrolls: true },
+  { id: '360', width: 360, height: 800, scale: 1, mobile: true },
+  { id: '390-short', width: 390, height: 740, scale: 1, mobile: true },
   { id: '430', width: 430, height: 932, scale: 1, mobile: true },
 ];
 const NAME = 'Wojmira';
@@ -52,11 +57,14 @@ const at = (day, hour, minute = 0) => MONDAY + day * DAY + hour * 3600000 + minu
 const dayKey = (day) => new Date(MONDAY + day * DAY + 12 * 3600000).toISOString().slice(0, 10);
 
 // What is out of place (as in tools/layout-check.cjs).
-function audit() {
+function audit(scrolls) {
   const found = [];
-  const vw = document.documentElement.clientWidth;
-  if (document.documentElement.scrollWidth - vw > 1) found.push(`strona szersza od ekranu o ${document.documentElement.scrollWidth - vw} px`);
-  for (const el of document.querySelectorAll('.guild-gate *')) {
+  const page = document.documentElement;
+  const vw = page.clientWidth;
+  if (page.scrollWidth - vw > 1) found.push(`strona szersza od ekranu o ${page.scrollWidth - vw} px`);
+  const under = page.scrollHeight - window.innerHeight;
+  if (under > 1 && !scrolls) found.push(`strona przewija się o ${under} px`);
+  for (const el of document.querySelectorAll('.guild-gate *, #sheet[open] *')) {
     const style = getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden' || el.closest('svg')) continue;
     const box = el.getBoundingClientRect();
@@ -65,12 +73,19 @@ function audit() {
     const name = `${el.tagName.toLowerCase()}.${String(el.className).split(/\s+/)[0]}`;
     if (text && box.right > vw + 1) found.push(`${name}: „${text.slice(0, 40)}” wychodzi za ekran`);
     if (text && style.display !== 'inline' && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) found.push(`${name}: „${text.slice(0, 40)}” wychodzi z ramki (${el.scrollWidth} w ${el.clientWidth} px)`);
+    // A short word broken out of its button.
+    const holder = text && el.closest('button');
+    if (holder && el !== holder && !el.matches('.slot-level')) {
+      const outer = holder.getBoundingClientRect();
+      if (box.left < outer.left - 1 || box.right > outer.right + 1) found.push(`${name}: „${text.slice(0, 40)}” szerszy od przycisku`);
+    }
   }
-  const stops = [...document.querySelectorAll('.gate-stop-button')].map((stop) => stop.getBoundingClientRect());
-  for (let index = 1; index < stops.length; index += 1) {
-    const [a, b] = [stops[index - 1], stops[index]];
-    const apart = Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) - (a.width + b.width) / 2;
-    if (apart < 0) found.push(`przystanki ${index} i ${index + 1} nachodzą na siebie o ${Math.round(-apart)} px`);
+  const bubble = [...document.querySelectorAll('.chat-bubble')].map((one) => one.getBoundingClientRect()).find((box) => box.width > 0);
+  if (bubble && !scrolls) {
+    for (const button of document.querySelectorAll('.guild-gate button')) {
+      const box = button.getBoundingClientRect();
+      if (box.right > bubble.left && box.left < bubble.right && box.bottom > bubble.top && box.top < bubble.bottom) found.push(`przycisk „${button.textContent.trim().slice(0, 20)}” pod dymkiem czatu`);
+    }
   }
   return found;
 }
@@ -170,7 +185,7 @@ async function main() {
         view.on('pageerror', (error) => errors.push(error.message));
         await view.clock.setFixedTime(new Date(now));
         await view.goto(`${BASE}/#/gildia/expedition`);
-        await view.waitForSelector('.gate-path', { timeout: 20000 });
+        await view.waitForSelector('.gate-week', { timeout: 20000 });
         for (let tries = 0; tries < 4 && (await view.locator('#sheet[open]').count()) > 0; tries += 1) {
           await view.keyboard.press('Escape');
           await view.waitForTimeout(300);
@@ -181,14 +196,11 @@ async function main() {
           for (const part of document.querySelectorAll('#toast, .snowfall')) part.style.display = 'none';
         });
         await view.waitForTimeout(700);
-        for (const one of [...(await view.evaluate(audit)), ...errors]) {
+        for (const one of [...(await view.evaluate(audit, Boolean(size.scrolls))), ...errors]) {
           console.log(`✖ ${size.id} ${name}: ${one}`);
           problems += 1;
         }
         if (size.keep) {
-          const height = Math.min(4000, await view.evaluate(() => document.documentElement.scrollHeight));
-          if (height > size.height) await view.setViewportSize({ width: size.width, height });
-          await view.waitForTimeout(500);
           await view.screenshot({ path: path.join(OUT, `${letter}-${name}-${size.id}.png`) });
         }
         await context.close();
@@ -213,8 +225,44 @@ async function main() {
     await look();
     beaten(4, 3, [0, 1, 4], 0.35);
     await shoot('a', 'week');
-    // (e) "Jak to działa?" open.
-    await shoot('e', 'how', async (view) => view.locator('.guild-gate .how-more > summary').first().evaluate((summary) => summary.click()));
+    // (e) The rules' sheet.
+    await shoot('e', 'rules', async (view) => view.locator('[data-tool="rules"]').evaluate((button) => button.click()));
+    // Each sheet of the small tiles and of the chest's icons, in both
+    // languages on a phone, and the page itself in English.
+    for (const locale of ['pl-PL', 'en-GB']) {
+      const speak = (language) => sql(`UPDATE users SET language = '${language}' WHERE login = '${login}'`);
+      speak(locale.slice(0, 2));
+      for (const width of [390, 320]) {
+        const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, locale, timezoneId: 'Europe/Warsaw', storageState: storage, extraHTTPHeaders: { 'X-Test-Now': String(now) } });
+        const view = await context.newPage();
+        await view.clock.setFixedTime(new Date(now));
+        await view.goto(`${BASE}/#/gildia/expedition`);
+        // In the account's language the page loads its words first.
+        await view.waitForSelector('.gate-week', { timeout: 20000 });
+        await view.reload();
+        await view.waitForSelector('.gate-week', { timeout: 20000 });
+        const part = `${locale.slice(0, 2)}-${width}`;
+        const looked = async (what) => {
+          await view.waitForTimeout(500);
+          for (const one of await view.evaluate(audit, false)) {
+            console.log(`✖ ${part} ${what}: ${one}`);
+            problems += 1;
+          }
+          if (SHEETS) await view.screenshot({ path: path.join(SHEETS, `${what}-${part}.png`) });
+        };
+        await looked('page');
+        for (const what of ['[data-tool="many"]', '[data-tool="rally"]', '[data-tool="attacks"]', '.gate-prize-row']) {
+          await view.locator(what).evaluate((button) => button.click());
+          await view.waitForSelector('#sheet[open]', { timeout: 10000 });
+          await looked(what.replace(/[^a-z-]/g, ''));
+          await view.keyboard.press('Escape');
+          await view.waitForTimeout(300);
+        }
+        await context.close();
+      }
+      speak('pl');
+    }
+    console.log('okienka');
     // One attack with the page's own button: its fight plays, and its words
     // and the attacks left follow.
     {
@@ -223,10 +271,10 @@ async function main() {
       const errors = [];
       view.on('pageerror', (error) => errors.push(error.message));
       await view.goto(`${BASE}/#/gildia/expedition`);
-      await view.waitForSelector('.guild-strike-button', { timeout: 20000 });
-      await view.locator('.guild-strike-button').first().evaluate((button) => button.click());
+      await view.waitForSelector('.gate-strike', { timeout: 20000 });
+      await view.locator('.gate-strike').first().evaluate((button) => button.click());
       await view.waitForSelector('#sheet[open] .arena-controls', { timeout: 30000 });
-      const said = await view.evaluate(() => [document.querySelector('#sheet .sheet-text')?.textContent, document.querySelector('.guild-gate .guild-beast-attacks')?.textContent]);
+      const said = await view.evaluate(() => [document.querySelector('#sheet .sheet-text')?.textContent, document.querySelector('.gate-attacks')?.textContent]);
       console.log(`atak: ${said.join(' | ')}`);
       if (errors.length > 0 || !/zabrał bossowi/.test(said[0] ?? '') || !/2 z 3/.test(said[1] ?? '')) {
         console.log(`✖ atak: ${errors.join('; ')}`);
@@ -240,7 +288,7 @@ async function main() {
     beaten(4, 3, [2, 3, 5, 6, 8], 1, { own: 2, by: null });
     now = at(3, 20, 5);
     await shoot('b', 'beaten');
-    // (c) Sunday: all six beaten, the boss of the week at two thirds.
+    // (c) Sunday: all six beaten, the Nemezis at two thirds.
     await claim(4);
     for (const [stage, day] of [[5, 4], [6, 5]]) {
       now = at(day, 9);
@@ -253,16 +301,16 @@ async function main() {
     seen();
     await look();
     beaten(7, 6, [0, 1, 2, 3, 4], 0.41, { own: 1 });
-    await shoot('c', 'weekly');
+    await shoot('c', 'nemesis');
     // (d) It is beaten, and its chest opened on the page itself.
     beaten(7, 6, [5, 6, 7, 8, 9], 1, { by: 4 });
     now = at(6, 21, 10);
-    await shoot('d', 'weekly-chest', async (view, size) => {
+    await shoot('d', 'nemesis-chest', async (view, size) => {
       if (size.id !== SIZES[0].id) sql(`DELETE FROM guild_expedition_chests WHERE stage = 7 AND character_id = (SELECT id FROM characters WHERE name = '${NAME}')`);
       await view.reload();
-      await view.waitForSelector('.gate-chests .expedition-chest .button', { timeout: 20000 });
-      await view.locator('.gate-chests .expedition-chest .button').first().evaluate((button) => button.click());
-      await view.waitForSelector('.gate-opened', { timeout: 20000 });
+      await view.waitForSelector('.gate-tile--chest', { timeout: 20000 });
+      await view.locator('.gate-tile--chest').first().evaluate((button) => button.click());
+      await view.waitForSelector('#sheet[open] .gate-opened', { timeout: 20000 });
       await view.waitForTimeout(500);
     });
   } finally {

@@ -23326,151 +23326,175 @@ button.tcard-slot {
 }
 
 /* The Brama Wypraw's week of bosses (guild-gate.js), in the Wyprawa's place
-   on the same tab: the path of seven days with a boss's picture in each
-   stop, and the boss's card with the boss standing in its land. Every
-   picture is drawn at a whole number of its pixels. */
-.gate-path {
-  position: relative;
-  height: 124px;
-  margin: 2px 0 6px;
+   on the same tab: one screen of tiles without scrolling (the author,
+   22.12.2026). The week: three squares over three and the Nemezis beside
+   them, two rows high, each with its boss before its land; the boss picked:
+   its picture beside its name and bar, its chest as a row of icons, the
+   attacks; and the small tiles of the sheets under it. The pictures are
+   drawn at a whole number of their pixels. */
+.guild-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.gate-path-line,
-.gate-step {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.guild-gate p {
+  margin: 0;
 }
 
-.gate-step line {
-  stroke: var(--bark-line);
-  stroke-width: 3;
-  stroke-dasharray: 1 7;
-  stroke-linecap: round;
-}
-
-.gate-step--walked line {
-  stroke: var(--gold);
-}
-
-.gate-stops {
-  position: absolute;
-  inset: 0;
+.gate-week {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2.09fr);
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.gate-stop {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 0;
+.gate-day {
+  min-width: 0;
+  aspect-ratio: 1;
 }
 
-.gate-stop-button {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-top: -22px;
-  padding: 0;
-  border: 2px solid var(--bark-line);
-  border-radius: 50%;
-  background: var(--bg-deep);
-  cursor: pointer;
+.gate-day--nemesis {
+  grid-row: 1 / span 2;
+  grid-column: 4;
+  aspect-ratio: auto;
 }
 
-.gate-stop-art {
+.gate-tile {
   position: relative;
+  display: block;
   width: 100%;
   height: 100%;
+  padding: 0;
   overflow: hidden;
-  border-radius: 50%;
+  border: 2px solid var(--bark-line);
+  border-radius: 8px;
+  background: linear-gradient(to top, rgba(12, 10, 8, 0.9), rgba(12, 10, 8, 0.15) 55%), var(--scene) center / 192px 96px var(--bg-deep);
+  color: var(--text);
+  cursor: pointer;
+  image-rendering: pixelated;
 }
 
-.gate-stop-art .sprite {
+.gate-day--nemesis .gate-tile {
+  border-color: #b3121f;
+  background-size: auto, 384px 192px;
+}
+
+.gate-tile-art .sprite {
   position: absolute;
-  top: 50%;
+  bottom: 12px;
   left: 50%;
   width: 48px;
   height: 48px;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
 }
 
-.gate-stop-day {
-  margin-top: 3px;
-  color: var(--text-muted);
+.gate-day--nemesis .gate-tile-art .sprite {
+  bottom: 24px;
+  width: 96px;
+  height: 96px;
+}
+
+.gate-tile-name {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  left: 0;
   font-family: var(--font-system);
   font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 14px;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
 }
 
-.gate-stop--picked .gate-stop-day {
-  margin-top: 7px;
+.gate-day--nemesis .gate-tile-name {
+  bottom: 4px;
+  color: var(--champion-gold);
+  font-family: var(--font-world);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 20px;
 }
 
-.gate-stop--ahead .gate-stop-art .sprite,
-.gate-stop--shut .gate-stop-art .sprite,
-.gate-stop--lost .gate-stop-art .sprite {
-  opacity: 0.5;
-  filter: grayscale(0.7);
-}
-
-.gate-stop--fallen .gate-stop-button {
-  border-color: var(--gold);
-}
-
-.gate-stop--fallen .gate-stop-day {
-  color: var(--gold);
-}
-
-.gate-stop--today .gate-stop-button {
+/* A boss that stands: its red frame and what is left of its bar along the
+   top of the tile. */
+.gate-tile--today {
   border-color: #e8414d;
-  box-shadow: 0 0 0 3px rgba(232, 65, 77, 0.22);
+  box-shadow: 0 0 10px rgba(232, 65, 77, 0.45);
 }
 
-.gate-stop--today .gate-stop-day {
-  color: var(--text);
-}
-
-.gate-stop--late .gate-stop-button {
+.gate-tile--late {
   border-color: #e8414d;
   border-style: dashed;
 }
 
-.gate-stop--late .gate-stop-day {
-  color: var(--danger);
+.gate-tile--late .gate-tile-name {
+  color: #ff8f96;
 }
 
-.gate-stop--weekly .gate-stop-button {
-  width: 56px;
-  height: 56px;
-  margin-top: -28px;
-  border-color: var(--champion-gold);
-  background: radial-gradient(circle at 50% 60%, rgba(179, 18, 31, 0.4), var(--bg-deep) 75%);
-}
-
-.gate-stop--weekly.gate-stop--today .gate-stop-button {
-  box-shadow: 0 0 0 3px rgba(232, 65, 77, 0.3), 0 0 16px rgba(247, 211, 106, 0.4);
-}
-
-.gate-stop--picked .gate-stop-button {
-  outline: 2px solid var(--system);
-  outline-offset: 3px;
-}
-
-.gate-stop-mark {
+.gate-tile-hp {
   position: absolute;
-  right: -5px;
-  bottom: -4px;
+  top: 3px;
+  left: 4px;
+  width: calc(100% - 8px);
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #d8574a var(--left), rgba(12, 10, 8, 0.75) var(--left));
+}
+
+.gate-tile--late .gate-tile-hp {
+  width: calc(100% - 28px);
+}
+
+.gate-tile--fallen {
+  border-color: var(--gold);
+}
+
+.gate-day--nemesis .gate-tile--fallen {
+  border-color: var(--champion-gold);
+}
+
+.gate-tile--fallen .gate-tile-art .sprite {
+  filter: grayscale(0.85) brightness(0.7);
+}
+
+.gate-tile--fallen .gate-tile-name {
+  color: var(--gold);
+}
+
+.gate-tile--ahead .gate-tile-art .sprite,
+.gate-tile--shut .gate-tile-art .sprite,
+.gate-tile--lost .gate-tile-art .sprite {
+  filter: brightness(0.35) grayscale(0.5);
+}
+
+.gate-tile--ahead .gate-tile-name,
+.gate-tile--shut .gate-tile-name,
+.gate-tile--lost .gate-tile-name {
+  color: var(--text-muted);
+}
+
+.gate-day--nemesis .gate-tile--ahead .gate-tile-name {
+  color: var(--champion-gold);
+}
+
+.gate-tile--chest {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(224, 160, 60, 0.6);
+}
+
+.gate-tile[aria-pressed='true'] {
+  outline: 2px solid var(--system);
+  outline-offset: 0;
+}
+
+.gate-tile-mark {
+  position: absolute;
+  top: 3px;
+  right: 3px;
   display: grid;
   place-items: center;
   width: 18px;
@@ -23478,162 +23502,164 @@ button.tcard-slot {
   border-radius: 50%;
   background: var(--gold);
   color: var(--bg-deep);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.gate-stop-mark--chest {
-  top: -8px;
-  right: -8px;
-  bottom: auto;
-  width: 22px;
-  height: 22px;
+.gate-tile-mark--chest {
+  width: 24px;
+  height: 24px;
 }
 
-.gate-stop-mark--lock {
-  border: 1px solid var(--champion-gold);
-  background: var(--bg-deep);
-  color: var(--champion-gold);
+.gate-tile-mark--late {
+  background: #e8414d;
+  color: #fff;
+}
+
+.gate-tile-mark--closed {
+  background: rgba(12, 10, 8, 0.8);
+  color: var(--text-muted);
 }
 
 .gate-boss {
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 8px 10px;
+  padding: 10px;
 }
 
-.gate-boss--weekly {
+.gate-boss > :not(.gate-scene, .gate-who) {
+  grid-column: 1 / -1;
+}
+
+.gate-boss--nemesis {
   border-color: #6b1a1f;
-  box-shadow: inset 0 0 0 1px rgba(179, 18, 31, 0.25), 0 0 18px rgba(179, 18, 31, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(179, 18, 31, 0.25), 0 0 14px rgba(179, 18, 31, 0.16);
 }
 
 .gate-scene {
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 200px;
+  height: 104px;
   overflow: hidden;
   border: 1px solid var(--bark-line);
-  border-radius: 4px;
-  background: linear-gradient(to top, rgba(12, 10, 8, 0.94) 6%, rgba(12, 10, 8, 0.1) 60%), var(--scene) center top / 384px 192px repeat-x var(--bg-deep);
+  border-radius: 6px;
+  background: linear-gradient(to top, rgba(12, 10, 8, 0.75), rgba(12, 10, 8, 0.05) 50%), var(--scene) center / 384px 192px var(--bg-deep);
   image-rendering: pixelated;
 }
 
-.gate-scene--weekly {
+.gate-boss--nemesis .gate-scene {
   border-color: #b3121f;
-  box-shadow: inset 0 0 24px rgba(200, 20, 35, 0.35);
-}
-
-.gate-scene-art {
-  position: absolute;
-  bottom: 46px;
-  left: 50%;
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.45));
-  transform: translateX(-50%);
 }
 
 .gate-scene-art .sprite {
-  width: 144px;
-  height: 144px;
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  transform: translateX(-50%);
 }
 
-.gate-scene--ahead .gate-scene-art .sprite,
-.gate-scene--shut .gate-scene-art .sprite,
-.gate-scene--lost .gate-scene-art .sprite {
-  filter: brightness(0.35) grayscale(0.6);
+.gate-boss--fallen .gate-scene-art .sprite {
+  filter: grayscale(0.85) brightness(0.7);
 }
 
-.gate-scene--fallen .gate-scene-art .sprite {
-  opacity: 0.55;
-  filter: grayscale(0.8);
+.gate-boss--ahead .gate-scene-art .sprite,
+.gate-boss--shut .gate-scene-art .sprite,
+.gate-boss--lost .gate-scene-art .sprite {
+  filter: brightness(0.35) grayscale(0.5);
 }
 
-.gate-scene-who {
-  position: relative;
-  width: 100%;
-  padding: 0 10px 8px;
-  text-align: center;
+.gate-who {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
 }
 
-.gate-scene-title {
+.gate-kind {
   color: var(--text-muted);
   font-family: var(--font-system);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.2;
 }
 
-.gate-scene--late .gate-scene-title {
-  color: var(--danger);
+.gate-boss--today .gate-kind,
+.gate-boss--late .gate-kind,
+.gate-boss--nemesis .gate-kind {
+  color: #ff8f96;
 }
 
-.gate-scene--weekly .gate-scene-title {
-  color: #ff7a82;
-}
-
-.gate-scene-name {
+.gate-name {
   margin: 0;
   font-family: var(--font-world);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
-.gate-scene--weekly .gate-scene-name {
+.gate-boss--nemesis .gate-name {
   color: var(--champion-gold);
 }
 
-.gate-midnight,
-.gate-scene-stamp {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: rgba(12, 10, 8, 0.82);
-  font-family: var(--font-system);
-  font-size: 13px;
-  font-weight: 600;
+.gate-who .guild-beast-hp .meter-label {
+  margin-bottom: 2px;
 }
 
-.gate-scene-stamp {
-  border: 1px solid var(--gold);
+.gate-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.gate-line svg {
+  flex: none;
+}
+
+.gate-line--fallen {
   color: var(--gold);
 }
 
-.gate-boss-look,
-.gate-boss-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.gate-prize {
-  padding: 8px 10px;
-  border: 1px solid var(--bark-line);
-  border-radius: 4px;
-  background: var(--bg-deep);
+.gate-next {
+  justify-content: center;
 }
 
 .gate-prize-title {
-  font-weight: 700;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.2;
 }
 
-.gate-prize-list {
+.gate-prize-row {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 6px 0 0;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
   padding: 0;
-  list-style: none;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
 }
 
-.gate-prize-part {
+.gate-prize-tile {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 4px;
   min-width: 0;
-  color: var(--rarity);
+  height: 36px;
+  border: 1px solid var(--rarity);
+  border-radius: 6px;
+  background: var(--bg-deep);
 }
 
 .gate-prize-art {
@@ -23641,27 +23667,183 @@ button.tcard-slot {
   flex: none;
   place-items: center;
   width: 32px;
-  height: 24px;
+  height: 32px;
 }
 
 .gate-prize-art .sprite--item {
   width: 32px;
   height: 32px;
-  margin: -4px 0;
 }
 
-.gate-fallen {
-  color: var(--accent);
+.gate-prize-note {
+  font-family: var(--font-system);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gate-prize-words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gate-prize-words li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rarity);
+}
+
+.gate-fight {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gate-attacks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-system);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.gate-pips {
+  display: flex;
+  gap: 2px;
+  color: var(--gold);
+}
+
+.gate-pip {
+  display: flex;
+}
+
+.gate-pip--made {
+  color: var(--bark-line);
+}
+
+.gate-strikes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gate-strikes .gate-strike {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.gate-strike .sprite {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.gate-strike-power {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--gold);
+  color: var(--bg-deep);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.gate-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.gate-tools {
+  display: grid;
+  grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.gate-tool {
+  position: relative;
+  align-content: center;
+  gap: 3px;
+  height: 62px;
+  padding: 4px 1px 6px;
+}
+
+.gate-tool .craft-step-art {
+  width: 32px;
+  height: 32px;
+}
+
+.gate-tool .craft-step-name {
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gate-tool:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.gate-tool--on {
+  border-color: var(--gold);
+}
+
+.gate-tool .community-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
+/* The round chat button stands in the screen's corner on a phone
+   (chat-bubble.js): the small tiles end beside it, so nothing lies under
+   it and the page needs no room to scroll past it. */
+:root.with-chat-bubble:not([data-layout='desktop']) .gate-tools {
+  padding-right: calc(62px - var(--gutter));
+}
+
+.screen--game:has(.gate-week):not(:has(.pending-bar)) {
+  padding-top: 12px;
+  padding-bottom: calc(var(--nav-height) + 8px + env(safe-area-inset-bottom));
+  gap: 10px;
+}
+
+.gate-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
 }
 
 .gate-opened {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 10px;
   border: 1px solid var(--gold);
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg-deep);
 }
 
-.gate-opened--weekly {
+.gate-opened p {
+  margin: 0;
+}
+
+.gate-opened--nemesis {
   border-color: var(--champion-gold);
   box-shadow: 0 0 14px rgba(247, 211, 106, 0.22);
 }
@@ -23671,11 +23853,10 @@ button.tcard-slot {
   font-weight: 700;
 }
 
-.gate-opened .gate-opened-gold {
+.gate-opened-gold {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
 }
 
 .gate-opened-item {
@@ -23684,55 +23865,136 @@ button.tcard-slot {
   overflow-wrap: anywhere;
 }
 
-.gate-opened .bag-grid {
-  margin-top: 8px;
+/* A short phone, or one whose browser keeps its bars: the week in one row,
+   so the boss and the attacks still fit. */
+@media (max-height: 780px) {
+  :root:not([data-layout='desktop']) .gate-week {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 1.5fr);
+    gap: 4px;
+  }
+
+  :root:not([data-layout='desktop']) .gate-day {
+    aspect-ratio: auto;
+    height: 64px;
+  }
+
+  :root:not([data-layout='desktop']) .gate-day--nemesis {
+    grid-row: 1;
+    grid-column: 7;
+  }
+
+  :root:not([data-layout='desktop']) .gate-day--nemesis .gate-tile-art .sprite {
+    bottom: 12px;
+    width: 48px;
+    height: 48px;
+  }
+
+  :root:not([data-layout='desktop']) .gate-day--nemesis .gate-tile-name {
+    bottom: 1px;
+    font-size: 13px;
+    line-height: 14px;
+  }
 }
 
-.gate-chest--weekly {
-  border-color: var(--champion-gold);
+/* A phone too small for the whole screen, or a short one: it scrolls a
+   little, past the chat button. */
+@media (max-height: 700px) {
+  .with-chat-bubble .screen--game:has(.gate-week):not(:has(.pending-bar)) {
+    padding-bottom: calc(var(--nav-height) + 68px + env(safe-area-inset-bottom));
+  }
 }
 
-.gate-chest-half {
-  color: var(--text-muted);
-}
-
-/* A narrow phone: the stops a little smaller, so they do not touch. */
 @media (max-width: 374px) {
-  .gate-stop-button {
-    width: 38px;
-    height: 38px;
-    margin-top: -19px;
+  .gate-strikes .gate-strike {
+    gap: 4px;
+    padding: 0 3px;
+    font-size: 14px;
+    letter-spacing: 0;
   }
 
-  .gate-stop--weekly .gate-stop-button {
-    width: 46px;
-    height: 46px;
-    margin-top: -23px;
+  .gate-prize-row {
+    gap: 4px;
+  }
+
+  .gate-prize-row:has(:nth-child(4)) .gate-prize-art {
+    width: 26px;
+  }
+
+  .gate-prize-row:has(:nth-child(4)) .gate-prize-tile {
+    gap: 2px;
+  }
+
+  .gate-prize-row:has(:nth-child(4)) .gate-prize-note {
+    font-size: 13px;
   }
 }
 
-/* On a computer the boss stands beside its bar and buttons. */
-:root[data-layout='desktop'] .gate-path {
-  height: 132px;
+/* A little less air on a screen a little lower, so all of it fits. */
+@media (max-height: 820px) {
+  :root:not([data-layout='desktop']) .guild-gate {
+    gap: 6px;
+  }
+
+  :root:not([data-layout='desktop']) .gate-prize-tile {
+    height: 32px;
+  }
+
+  :root:not([data-layout='desktop']) .gate-tool {
+    height: 58px;
+  }
 }
 
-@media (min-width: 1100px) {
-  :root[data-layout='desktop'] .gate-boss {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    align-items: start;
-  }
+/* On a computer the week stands beside the boss, the small tiles under it. */
+:root[data-layout='desktop'] .guild-gate {
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+  align-items: start;
+}
 
-  :root[data-layout='desktop'] .gate-scene {
-    height: 260px;
-    background: linear-gradient(to top, rgba(12, 10, 8, 0.94) 6%, rgba(12, 10, 8, 0.1) 60%), var(--scene) center top / 576px 288px no-repeat var(--bg-deep);
-  }
+:root[data-layout='desktop'] .guild-gate > :only-child {
+  grid-column: 1 / -1;
+}
 
-  :root[data-layout='desktop'] .gate-scene-art .sprite {
-    width: 192px;
-    height: 192px;
-  }
+:root[data-layout='desktop'] .gate-week {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+:root[data-layout='desktop'] .gate-day--nemesis {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  height: 150px;
+}
+
+:root[data-layout='desktop'] .gate-boss {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+
+:root[data-layout='desktop'] .gate-scene {
+  height: 176px;
+}
+
+:root[data-layout='desktop'] .gate-scene-art .sprite {
+  bottom: 12px;
+  width: 144px;
+  height: 144px;
+}
+
+:root[data-layout='desktop'] .gate-name {
+  font-size: 24px;
+}
+
+:root[data-layout='desktop'] .gate-tools {
+  grid-column: 1;
+}
+
+:root[data-layout='desktop'] .gate-tool {
+  height: 68px;
 }
 
 /* The Sklep Systemu (screens/shop.js): the Punkty Systemu, its tabs and a

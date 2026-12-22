@@ -169,7 +169,7 @@ export async function gateChests(db, row, { current, previous, nextEndsAt }) {
           weekly,
           full: one.full === 1,
           item: false,
-          title: [filled(weekly ? words().chestWeek : words().chest, { day: words().dayNames[one.stage - 1], name: monsterName(one.monster_id) }), one.week !== current.key && words().chestPast].filter(Boolean).join(', '),
+          title: [filled(weekly ? words().chestNemesis : words().chest, { day: words().dayNames[one.stage - 1], name: monsterName(one.monster_id) }), one.week !== current.key && words().chestPast].filter(Boolean).join(', '),
           until: one.week === current.key ? nextEndsAt : current.endsAt,
         },
       ];
@@ -178,21 +178,23 @@ export async function gateChests(db, row, { current, previous, nextEndsAt }) {
 }
 
 // What the full chest of a boss may hold for a character of `row`'s level,
-// part by part, in words for the boss's card ("Za wygraną zgarniesz:").
+// part by part, for the row of icons on the boss's card ("Za wygraną
+// zgarniesz"): the number under the icon (`note`: the gold, the pieces, a
+// chance) and its words for a tap (`text`).
 function prize(stage, row) {
   const plan = gateChestPlan({ stage, level: row.level, classLevel: row.class_level }, content());
   const texts = words();
   const weekly = gateWeekly(stage, content());
   const { items } = rules();
   const drawn = Object.keys(gateRarities(weekly ? items.week : items.day, row.level)).map((id) => content().raritiesById[id]);
-  const pieces = (text, count, forms) => filled(text, { count, materials: countedForm(count, forms) });
-  const item = { from: drawn[0].name.toLowerCase(), to: drawn.at(-1).name.toLowerCase(), percent: Math.round(plan.itemChance * 100) };
+  const count = plan.fine || plan.pieces;
+  const [itemPercent, goodsPercent] = [plan.itemChance, plan.goodsChance].map((chance) => Math.round(chance * 100));
+  const item = { from: drawn[0].name.toLowerCase(), to: drawn.at(-1).name.toLowerCase(), percent: itemPercent };
   return [
-    { kind: 'gold', text: filled(texts.winGold, { gold: numberText(plan.gold) }) },
-    plan.pieces > 0 && { kind: 'pieces', text: pieces(texts.winPieces, plan.pieces, texts.pieceForms) },
-    plan.fine > 0 && { kind: 'pieces', text: pieces(texts.winFine, plan.fine, texts.fineForms) },
-    plan.itemChance > 0 && { kind: 'item', color: drawn.at(-1).color, text: filled(plan.itemChance < 1 ? texts.winItemChance : texts.winItem, item) },
-    plan.goods > 0 && { kind: 'goods', text: texts.winGoods },
+    { kind: 'gold', note: numberText(plan.gold), text: filled(texts.winGold, { gold: numberText(plan.gold) }) },
+    count > 0 && { kind: 'pieces', note: String(count), text: filled(texts.winPieces, { count, materials: countedForm(count, plan.fine ? texts.fineForms : texts.pieceForms) }) },
+    itemPercent > 0 && { kind: 'item', color: drawn.at(-1).color, note: itemPercent < 100 ? `${itemPercent}%` : '1', text: filled(itemPercent < 100 ? texts.winItemChance : texts.winItem, item) },
+    goodsPercent > 0 && { kind: 'goods', note: `${goodsPercent}%`, text: filled(texts.winGoods, { percent: goodsPercent }) },
   ].filter(Boolean);
 }
 
@@ -202,12 +204,12 @@ function gateTexts() {
   const fame = content().guilds.fame.expedition;
   const { attacksPerDay, activeDays, missedWaits } = rules();
   const numbers = { attacks: `${attacksPerDay} ${countedForm(attacksPerDay, texts.attackForms)}`, days: activeDays, fame: fame.perGuardian, fameLast: fame.bossOfWeek };
-  return { ...texts, how: [howMissed[missedWaits ? 'waits' : 'closes'], ...how].map((line) => filled(line, numbers)) };
+  return { ...texts, how: [how[0], howMissed[missedWaits ? 'waits' : 'closes'], ...how.slice(1)].map((line) => filled(line, numbers)) };
 }
 
 // The week for the tab: every boss with its picture, day and state, its bar
-// once it came and whether its chest waits; those standing now with what
-// their chests may hold; the attacks left; and midnight. `chests` are all
+// once it came, whether its chest waits, and until it falls what that may
+// hold; the attacks left; and midnight. `chests` are all
 // the character may open (guild-expedition.js, chestView). Outside a guild
 // no bosses.
 export async function gateView(db, { row, guild, route, chests, now }) {
@@ -230,7 +232,7 @@ export async function gateView(db, { row, guild, route, chests, now }) {
       standing,
       chest: waiting.has(stage),
       ...(came && { hp: came.hp, maxHp: came.max_hp, fallenAt: came.fallen_at, fallenBy: came.fallen_name ?? null }),
-      ...(standing && { prize: prize(stage, row) }),
+      ...(!(came && came.hp <= 0) && { prize: prize(stage, row) }),
     };
   });
   return {

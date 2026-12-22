@@ -48,6 +48,7 @@ import {
   materialView,
   questPeriod,
   rewardGoodsText,
+  strikePower,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
@@ -409,7 +410,14 @@ async function gatePage(db, row, guild, view, now) {
     undercutsOn(db, standing.map((boss) => target(boss.stage)), row),
     gateContribution(db, { row, guild, week: view.gate.week }),
   ]);
-  const bosses = view.gate.bosses.map((boss) => (boss.standing ? { ...boss, undercuts: undercuts.get(target(boss.stage)) } : boss));
+  // How much harder a Cios hits each of them now, for its button: the class
+  // of the day, the rally on and a podcięcie waiting (strikePower).
+  const boosts = { classDay: strike.classDay.own, rally: strike.rally.current?.state === 'on' };
+  const bosses = view.gate.bosses.map((boss) => {
+    if (!boss.standing) return boss;
+    const waiting = undercuts.get(target(boss.stage));
+    return { ...boss, undercuts: waiting, power: strikePower({ ...boosts, bonus: Boolean(waiting.bonus) }, content()) };
+  });
   return { ...view, gate: { ...view.gate, bosses }, contribution, strike };
 }
 

@@ -2554,15 +2554,12 @@
           "additionalProperties": false,
           "required": [
             "title",
-            "lead",
-            "leadLast",
-            "leadDone",
-            "leadShut",
+            "nemesis",
             "how",
             "howMissed",
             "howStrikes",
             "attackForms",
-            "path",
+            "week",
             "dayShort",
             "dayNames",
             "dayOn",
@@ -2570,21 +2567,19 @@
             "states",
             "bossDay",
             "bossLate",
-            "bossWeek",
             "midnight",
             "comes",
-            "comesWeek",
+            "comesNemesis",
             "comesLast",
             "gone",
             "shut",
             "beaten",
+            "beatenNemesis",
             "lastBlow",
             "next",
-            "nextWeek",
             "win",
             "winGold",
             "winPieces",
-            "winFine",
             "pieceForms",
             "fineForms",
             "winItem",
@@ -2592,6 +2587,8 @@
             "winGoods",
             "attacksLeft",
             "newAttacks",
+            "power",
+            "powerSaid",
             "attackDone",
             "fell",
             "fellLast",
@@ -2599,17 +2596,24 @@
             "bulkTitle",
             "bulkTotal",
             "log",
+            "toolMany",
+            "manyTitle",
+            "toolRally",
+            "rallyOn",
+            "toolAttacks",
+            "toolRules",
+            "toolChests",
             "chestTitle",
             "chest",
-            "chestWeek",
+            "chestNemesis",
             "chestPast",
             "chestHalf",
             "chestUntil",
             "claim",
+            "openChest",
             "openedTitle",
             "opened",
             "contribution",
-            "contributionLine",
             "contributionRow",
             "noHits",
             "notInBag",
@@ -2621,19 +2625,7 @@
               "type": "string",
               "minLength": 1
             },
-            "lead": {
-              "type": "string",
-              "minLength": 1
-            },
-            "leadLast": {
-              "type": "string",
-              "minLength": 1
-            },
-            "leadDone": {
-              "type": "string",
-              "minLength": 1
-            },
-            "leadShut": {
+            "nemesis": {
               "type": "string",
               "minLength": 1
             },
@@ -2675,7 +2667,7 @@
                 "minLength": 1
               }
             },
-            "path": {
+            "week": {
               "type": "string",
               "minLength": 1
             },
@@ -2716,7 +2708,8 @@
                 "late",
                 "ahead",
                 "lost",
-                "shut"
+                "shut",
+                "chest"
               ],
               "properties": {
                 "fallen": {
@@ -2742,6 +2735,10 @@
                 "shut": {
                   "type": "string",
                   "minLength": 1
+                },
+                "chest": {
+                  "type": "string",
+                  "minLength": 1
                 }
               }
             },
@@ -2753,10 +2750,6 @@
               "type": "string",
               "minLength": 1
             },
-            "bossWeek": {
-              "type": "string",
-              "minLength": 1
-            },
             "midnight": {
               "type": "string",
               "minLength": 1
@@ -2765,7 +2758,7 @@
               "type": "string",
               "minLength": 1
             },
-            "comesWeek": {
+            "comesNemesis": {
               "type": "string",
               "minLength": 1
             },
@@ -2785,15 +2778,15 @@
               "type": "string",
               "minLength": 1
             },
+            "beatenNemesis": {
+              "type": "string",
+              "minLength": 1
+            },
             "lastBlow": {
               "type": "string",
               "minLength": 1
             },
             "next": {
-              "type": "string",
-              "minLength": 1
-            },
-            "nextWeek": {
               "type": "string",
               "minLength": 1
             },
@@ -2806,10 +2799,6 @@
               "minLength": 1
             },
             "winPieces": {
-              "type": "string",
-              "minLength": 1
-            },
-            "winFine": {
               "type": "string",
               "minLength": 1
             },
@@ -2849,6 +2838,14 @@
               "type": "string",
               "minLength": 1
             },
+            "power": {
+              "type": "string",
+              "minLength": 1
+            },
+            "powerSaid": {
+              "type": "string",
+              "minLength": 1
+            },
             "attackDone": {
               "type": "string",
               "minLength": 1
@@ -2877,6 +2874,34 @@
               "type": "string",
               "minLength": 1
             },
+            "toolMany": {
+              "type": "string",
+              "minLength": 1
+            },
+            "manyTitle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toolRally": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rallyOn": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toolAttacks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toolRules": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toolChests": {
+              "type": "string",
+              "minLength": 1
+            },
             "chestTitle": {
               "type": "string",
               "minLength": 1
@@ -2885,7 +2910,7 @@
               "type": "string",
               "minLength": 1
             },
-            "chestWeek": {
+            "chestNemesis": {
               "type": "string",
               "minLength": 1
             },
@@ -2905,6 +2930,10 @@
               "type": "string",
               "minLength": 1
             },
+            "openChest": {
+              "type": "string",
+              "minLength": 1
+            },
             "openedTitle": {
               "type": "string",
               "minLength": 1
@@ -2914,10 +2943,6 @@
               "minLength": 1
             },
             "contribution": {
-              "type": "string",
-              "minLength": 1
-            },
-            "contributionLine": {
               "type": "string",
               "minLength": 1
             },
