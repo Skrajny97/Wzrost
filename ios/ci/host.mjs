@@ -11,6 +11,7 @@
 //   push <hash> <title> | <text>   a notification, as Apple would bring it
 //   record <name>, stop    a film of the screen (H.264)
 //   shot <name>            a picture of the screen
+//   health <name>          how soon the game answers, into this log
 //   measure <name>         the memory of the app's processes now
 //
 // The way to the server is a door of its own (8788) before the game's (8787),
@@ -50,7 +51,10 @@ function openDoor() {
     const to = connect(GAME, '127.0.0.1');
     for (const [one, other] of [[from, to], [to, from]]) {
       passing.add(one);
-      one.on('error', () => other.destroy());
+      one.on('error', (error) => {
+        console.log(`Drzwi: ${one === from ? 'aplikacja' : 'gra'} ${error.code}`);
+        other.destroy();
+      });
       one.on('close', () => {
         passing.delete(one);
         other.destroy();
@@ -82,6 +86,16 @@ const words = {
     if (state === 'off') closeDoor();
     else await openDoor();
     await statusBar(state !== 'off');
+  },
+  // How soon the game answers now, past the door and through it.
+  async health(name) {
+    const times = [];
+    for (const port of [GAME, DOOR]) {
+      const start = Date.now();
+      const status = await fetch(`https://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(20000) }).then((answer) => answer.status, (error) => error.cause?.code ?? error.name);
+      times.push(`${port}: ${status} po ${Date.now() - start} ms`);
+    }
+    console.log(`Gra (${name}): ${times.join(', ')}`);
   },
   async push(rest) {
     const [, url, title, body] = /^(\S+) (.*?) \| (.*)$/.exec(rest);

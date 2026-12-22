@@ -26,6 +26,7 @@ final class FilmTests: XCTestCase {
         print("▶︎ \(name)")
         do { try body() } catch {
             shot("failed")
+            Host.call("health \(name)")
             throw error
         }
     }

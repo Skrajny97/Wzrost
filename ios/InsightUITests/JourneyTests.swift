@@ -15,6 +15,7 @@ final class JourneyTests: XCTestCase {
         print("▶︎ \(name)")
         do { try body() } catch {
             Host.call("shot \(picture)-failed")
+            Host.call("health \(picture)")
             throw error
         }
         Host.call("shot \(picture)")

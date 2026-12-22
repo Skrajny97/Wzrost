@@ -45318,7 +45318,7 @@ button.siege-tag {
 .ios-app--scrolled body::before {
   content: '';
   position: fixed;
-  inset: 0 0 auto;
+  inset: var(--ios-raised, 0) 0 auto;
   z-index: 19;
   height: env(safe-area-inset-top);
   background: var(--bg-deep);

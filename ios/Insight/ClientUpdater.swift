@@ -46,7 +46,12 @@ final class ClientUpdater {
 
     private func look() async -> Outcome {
         let version: String?
-        do { version = try await serverVersion() } catch { return .offline }
+        do { version = try await serverVersion() } catch {
+            #if DEBUG
+            Probe.shared.failed("version", error)
+            #endif
+            return error.isNoConnection ? .offline : .failed
+        }
         guard let version else { return .failed }
         if version == files.pending?.version { return .ready }
         if version == files.current.version { return .current }

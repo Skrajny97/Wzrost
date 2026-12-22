@@ -53,6 +53,7 @@ final class Probe {
     /// Seconds since the app's process began.
     func mark(_ name: String) { write(["mark": name, "seconds": (Date().timeIntervalSince(Self.processStart) * 1000).rounded() / 1000]) }
     func fetched(_ path: String) { write(["fetched": path]) }
+    func failed(_ path: String, _ error: Error) { write(["failed": path, "code": (error as NSError).code, "seconds": Date().timeIntervalSince(Self.processStart).rounded()]) }
     func page(_ message: [String: Any]) { write(message) }
 
     private func write(_ entry: [String: Any]) {

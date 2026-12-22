@@ -127,9 +127,10 @@ final class GameServer: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
 }
 
 extension Error {
-    /// The phone has no way to the server, rather than the server saying no.
+    /// The phone has no way to the server, rather than the server saying no
+    /// or a slow network keeping the answer.
     var isNoConnection: Bool {
         guard let error = self as? URLError else { return false }
-        return [.notConnectedToInternet, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed, .timedOut, .dataNotAllowed, .internationalRoamingOff].contains(error.code)
+        return [.notConnectedToInternet, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed, .dataNotAllowed, .internationalRoamingOff].contains(error.code)
     }
 }

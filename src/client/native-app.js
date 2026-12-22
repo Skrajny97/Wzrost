@@ -19,11 +19,19 @@ const ask = (type, message = {}) => globalThis.webkit.messageHandlers.insight.po
 const tell = (type, message) => (inIosApp() ? ask(type, message).catch(() => null) : Promise.resolve(null));
 
 // The styles of the app alone (styles.css, .ios-app), and whether the page is
-// scrolled: only then does anything pass under the notch.
+// scrolled: only then does anything pass under the notch. With the keyboard
+// up the phone moves the whole page higher (`raised`), its fixed parts too.
 if (inIosApp() && globalThis.document) {
-  const { classList } = document.documentElement;
+  const { classList, style } = document.documentElement;
   classList.add('ios-app');
-  addEventListener('scroll', () => classList.toggle('ios-app--scrolled', scrollY > 8), { passive: true });
+  let raised = 0;
+  const moved = () => {
+    const now = Math.round(globalThis.visualViewport?.offsetTop ?? 0);
+    if (now !== raised) style.setProperty('--ios-raised', `${(raised = now)}px`);
+    classList.toggle('ios-app--scrolled', scrollY + now > 8);
+  };
+  addEventListener('scroll', moved, { passive: true });
+  for (const event of ['scroll', 'resize']) globalThis.visualViewport?.addEventListener(event, moved);
 }
 
 const base64 = (blob) =>

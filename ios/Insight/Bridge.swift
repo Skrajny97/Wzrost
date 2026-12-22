@@ -90,6 +90,9 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             let answer = try await server.send(request)
             return (["status": answer.status, "contentType": answer.contentType, "body": answer.body] as [String: Any], nil)
         } catch {
+            #if DEBUG
+            Probe.shared.failed(body["path"] as? String ?? "", error)
+            #endif
             if error.isNoConnection { game?.requestFailed() }
             return (nil, "network")
         }

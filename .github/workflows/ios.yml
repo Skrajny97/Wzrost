@@ -59,6 +59,12 @@ jobs:
           echo "$NAME"
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          # A Polish phone, before it starts for the first time.
+          settings="$HOME/Library/Developer/CoreSimulator/Devices/$DEVICE/data/Library/Preferences"
+          mkdir -p "$settings"
+          defaults write "$settings/.GlobalPreferences" AppleLanguages -array pl-PL
+          defaults write "$settings/.GlobalPreferences" AppleLocale pl_PL
+          defaults write "$settings/.GlobalPreferences" AppleKeyboards -array 'pl_PL@sw=QWERTY-Polish;hw=Automatic' 'emoji@sw=Emoji'
           xcrun simctl boot "$DEVICE"
 
       - name: Budowanie
@@ -98,7 +104,8 @@ jobs:
           log="$RUNNER_TEMP/tests-${only//\//-}.log"
           result=0
           xcodebuild test-without-building -project ios/Insight.xcodeproj -scheme Insight -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:"$only" > "$log" 2>&1 || result=$?
-          grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 || true
+          mkdir -p "$RUNNER_TEMP/film"
+          grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
           exit $result
           END
           bash "$RUNNER_TEMP/tests.sh" InsightTests
@@ -107,9 +114,23 @@ jobs:
         if: ${{ !cancelled() && steps.game.outcome == 'success' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/JourneyTests
 
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && steps.game.outcome == 'success' }}
+        with:
+          name: droga
+          path: ${{ runner.temp }}/film
+          retention-days: 14
+
       - name: Film dla autora
         if: ${{ !cancelled() && steps.game.outcome == 'success' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/FilmTests
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && steps.game.outcome == 'success' }}
+        with:
+          name: film
+          path: ${{ runner.temp }}/film
+          retention-days: 14
 
       - name: Liczby
         if: ${{ !cancelled() && steps.game.outcome == 'success' }}
@@ -124,7 +145,7 @@ jobs:
           grep -iE 'error|exception' "$RUNNER_TEMP/dev.log" | sort | uniq -c | sort -rn | head -n 10 || true
           ls ~/Library/Logs/DiagnosticReports 2> /dev/null | grep -i insight || true
           cat "$RUNNER_TEMP/film/measures.jsonl" 2> /dev/null || true
-          grep '"mark"' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 40 || true
+          grep -E '"(mark|failed)"' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 60 || true
           echo "Pobrane z serwera, bo aplikacja ich nie niesie: $(grep -c fetched "$RUNNER_TEMP/film/probe.jsonl")"
 
       # As the App Store gets it, only unsigned: how big the app is.
@@ -141,6 +162,6 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: film
+          name: wszystko
           path: ${{ runner.temp }}/film
           retention-days: 14
