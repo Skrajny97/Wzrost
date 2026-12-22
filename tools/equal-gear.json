@@ -1,0 +1,1132 @@
+[
+ {
+  "name": "druga propozycja",
+  "set": {
+   "form:poisoner.weaponDamage": 0.7,
+   "skill:bison-call.pack.0.power": [
+    1.3324,
+    1.5441
+   ],
+   "skill:bison-call.pack.0.charge": [
+    4.4249,
+    5.1282
+   ],
+   "skill:ancient-herd.pack.0.power": [
+    1.0908,
+    1.2298
+   ],
+   "skill:ancient-herd.pack.0.charge": [
+    3.6228,
+    4.0843
+   ],
+   "skill:ancient-herd.pack.0.hp": [
+    0.1949,
+    0.4921
+   ],
+   "skill:ancient-herd.pack.1.hp": [
+    0.1343,
+    0.3445
+   ],
+   "skill:eternal-herd.pack.0.power": [
+    0.6201,
+    1.3333
+   ],
+   "skill:eternal-herd.pack.0.charge": [
+    2.0176,
+    4.439
+   ],
+   "skill:eternal-herd.pack.2.power": [
+    0.268,
+    0.5593
+   ],
+   "skill:eternal-herd.pack.2.charge": [
+    0.8435,
+    1.8529
+   ],
+   "form:bow-master.statWorth": null,
+   "form:perun-chosen.statWorth": null,
+   "form:wild-lord.statWorth": null,
+   "skill:eternal-herd.pack.0.hp": [
+    0.2006,
+    0.4163
+   ],
+   "skill:eternal-herd.pack.1.hp": [
+    0.1434,
+    0.2906
+   ],
+   "skill:oak-of-ages.root": [
+    0.2061,
+    0.3187
+   ],
+   "form:elder-druid.towerSummonRoot": 2,
+   "skill:eternal-grove.root": [
+    0.288,
+    0.558
+   ],
+   "form:wilds-father.towerSummonRoot": 0.37,
+   "form:saint.statWorth": null,
+   "skill:choir.heal": [
+    0.06,
+    0.085
+   ],
+   "skill:choir.chorus": [
+    0.25,
+    0.55
+   ],
+   "skill:earthquake.armorIgnore": [
+    0.1,
+    0.2
+   ],
+   "skill:unbroken.heal": [
+    0.34,
+    0.46
+   ],
+   "skill:clairvoyance.regen": true,
+   "skill:clairvoyance.heal": [
+    0.012,
+    0.016
+   ],
+   "skill:clairvoyance.evasion": [
+    0.2,
+    0.32
+   ],
+   "skill:book-of-fate.regen": true,
+   "skill:book-of-fate.heal": [
+    0.015,
+    0.023
+   ],
+   "skill:mana-mirror.pool": 0.2,
+   "skill:mana-mirror.ratio": [
+    2.8,
+    3.75
+   ],
+   "skill:blizzard.power": [
+    1,
+    1.62
+   ],
+   "skill:ice-lance.power": [
+    1.48,
+    2.2
+   ],
+   "skill:elemental-ray.power": [
+    1.44,
+    2.02
+   ],
+   "skill:fire-burst.power": [
+    2.1,
+    2.7
+   ],
+   "skill:execution.power": [
+    2.32,
+    3.35
+   ],
+   "skill:death-mark.echo": [
+    0.36,
+    0.57
+   ],
+   "skill:black-venom.dotPower": [
+    0.34,
+    0.41
+   ],
+   "skill:toxic-slime.dotPower": [
+    0.28,
+    0.37
+   ],
+   "skill:toxic-slime.hp": 0.15,
+   "trait:barbarian.damage": 0.45,
+   "skill:raise-dead.hp": [
+    0.28,
+    0.34
+   ],
+   "skill:raise-dead.power": [
+    2,
+    2.06
+   ],
+   "skill:curse-of-decay.dotPower": [
+    0.44,
+    0.46
+   ],
+   "skill:ice-star.power": [
+    1.98,
+    3.05
+   ],
+   "skill:harpoon.power": [
+    1.9,
+    2.24
+   ],
+   "skill:wolf-call.power": [
+    1.74,
+    2.24
+   ],
+   "skill:sky-thunder.single": [
+    2.627,
+    3.875
+   ],
+   "skill:ice-armor.pool": 0.17,
+   "skill:ice-armor.ratio": [
+    3.1,
+    4.5
+   ],
+   "skill:smashing-blow.power": [
+    5.6,
+    5.8
+   ],
+   "skill:slaughter.single": [
+    3.65,
+    3.75
+   ],
+   "skill:carnage.single": [
+    3.75,
+    4.9
+   ],
+   "trait:frost-monarch.weaken": 0.35,
+   "skill:ice-storm.single": [
+    4.25,
+    5.55
+   ],
+   "skill:ice-tomb.power": [
+    2.14,
+    3.1
+   ],
+   "skill:elemental-shield.pool": 0.17,
+   "skill:elemental-shield.ratio": [
+    4.829,
+    6.545
+   ],
+   "skill:cataclysm.single": [
+    4.9,
+    6.5
+   ],
+   "skill:bison-call.pack.1.power": [
+    9.05,
+    10.4
+   ],
+   "skill:final-blow.power": [
+    5.55,
+    6.15
+   ],
+   "skill:blood-mark.power": [
+    2.92,
+    3.4
+   ],
+   "skill:shadow-storm.power": [
+    2.54,
+    2.8
+   ],
+   "skill:army-of-dead.power": [
+    2.6,
+    3.8
+   ],
+   "skill:death-touch.power": [
+    3.25,
+    4.75
+   ],
+   "skill:death-touch.dotPower": [
+    0.44,
+    0.61
+   ],
+   "skill:perun-wrath.single": [
+    5.45,
+    7.55
+   ],
+   "skill:last-judgment.power": [
+    5.4,
+    6.75
+   ],
+   "skill:pack-leader.hp": [
+    0.4489,
+    0.6412
+   ],
+   "skill:pack-leader.power": [
+    1.82,
+    2.98
+   ],
+   "skill:pack-chief.hp": [
+    0.5,
+    0.692
+   ],
+   "skill:pack-chief.power": [
+    2.2,
+    3.25
+   ],
+   "skill:glory-hurricane.single": [
+    1.84,
+    4.05
+   ],
+   "skill:glory-hurricane.power": [
+    0.48,
+    1.64
+   ],
+   "skill:mountain-wrath.single": [
+    9.2,
+    12.1
+   ],
+   "skill:mountain-wrath.power": [
+    5.15,
+    6.7
+   ],
+   "skill:earth-wrath.single": [
+    9.25,
+    12.9
+   ],
+   "skill:earth-wrath.power": [
+    5.05,
+    7.15
+   ],
+   "skill:titan-shield.reduction": [
+    0.18,
+    0.28
+   ],
+   "skill:stronghold.reduction": [
+    0.18,
+    0.3
+   ],
+   "skill:ice-eternity.power": [
+    15.5,
+    21.6
+   ],
+   "skill:primal-chaos.single": [
+    6.5,
+    12.85
+   ],
+   "skill:gods-hurricane.single": [
+    3.9,
+    6.5
+   ],
+   "skill:gods-hurricane.power": [
+    1.5,
+    2.5
+   ],
+   "skill:last-frenzy.below": 0.7,
+   "skill:last-frenzy.damage": [
+    0.52,
+    0.61
+   ],
+   "skill:last-frenzy.lifesteal": [
+    0.14,
+    0.2
+   ],
+   "skill:devastation.single": [
+    7.15,
+    9.05
+   ],
+   "skill:last-harvest.power": [
+    14.2,
+    22.7
+   ],
+   "skill:soul-lament.power": [
+    6.35,
+    10
+   ],
+   "skill:world-genesis.single": [
+    11.4,
+    17.35
+   ],
+   "skill:sunbirth.power": [
+    3.55,
+    5.35
+   ],
+   "skill:white-pack.hp": [
+    0.2,
+    0.25
+   ],
+   "skill:white-pack.power": [
+    1.96,
+    3.25
+   ],
+   "skill:eternal-legion.power": [
+    2.86,
+    4.4
+   ],
+   "skill:pestilence.power": [
+    7,
+    8
+   ],
+   "skill:pestilence.dotPower": [
+    1.2,
+    1.35
+   ],
+   "trait:heaven-avenger.aloneSteal": 0.2,
+   "skill:fiery-sword.power": [
+    11.5,
+    23
+   ],
+   "skill:heavenly-host.hp": [
+    0.35,
+    0.75
+   ],
+   "skill:heavenly-host.power": [
+    1.1,
+    2.5
+   ],
+   "skill:great-frost.power": [
+    20.65,
+    29.95
+   ],
+   "skill:thousand-shadows.power": [
+    18.85,
+    19.85
+   ],
+   "skill:thousand-shadows.single": [
+    23.95,
+    25.6
+   ],
+   "skill:judgement.single": [
+    2.82,
+    4.15
+   ],
+   "skill:verdict.power": [
+    2.26,
+    3.95
+   ],
+   "skill:great-blessing.damage": [
+    0.21,
+    0.32
+   ],
+   "skill:renewal.below": 0.45,
+   "skill:renewal.heal": [
+    0.55,
+    0.6
+   ],
+   "skill:renewal.hot": [
+    0.14,
+    0.18
+   ],
+   "skill:great-renewal.below": 0.6,
+   "skill:great-renewal.heal": [
+    0.6,
+    0.65
+   ],
+   "skill:great-renewal.hot": [
+    0.21,
+    0.26
+   ],
+   "skill:life-aura.heal": [
+    0.26,
+    0.31
+   ],
+   "skill:miraculous-healing.hot": [
+    0.23,
+    0.28
+   ],
+   "skill:divine-healing.hot": [
+    0.25,
+    0.29
+   ],
+   "skill:breath-of-life.hot": [
+    0.25,
+    0.3
+   ],
+   "skill:cataclysm.dotPower": [
+    0.42,
+    0.58
+   ],
+   "skill:glory-hurricane.dotPower": [
+    0.29,
+    0.44
+   ],
+   "skill:world-genesis.dotPower": [
+    0.48,
+    0.89
+   ],
+   "skill:raise-dead.dotPower": [
+    0.42,
+    0.44
+   ],
+   "skill:heaven-arrow.power": [
+    5,
+    7.85
+   ],
+   "skill:star-rain.power": [
+    0.84,
+    1.3
+   ],
+   "skill:elemental-summon.hp": 0.75,
+   "skill:pack-leader.cooldown": 7,
+   "skill:pack-chief.cooldown": 7,
+   "skill:white-pack.cooldown": 7,
+   "skill:perun-storm.stunChance": [
+    0.4,
+    0.47
+   ],
+   "skill:perun-storm.single": [
+    8.95,
+    11.4
+   ],
+   "skill:primal-chaos.dotPower": [
+    0.47,
+    0.69
+   ],
+   "skill:gods-hurricane.dotPower": [
+    0.42,
+    0.52
+   ],
+   "skill:miracle.hp": [
+    0.75,
+    0.95
+   ],
+   "skill:life-aura.miracle": [
+    0.55,
+    0.75
+   ],
+   "skill:steel-hurricane.single": [
+    2.28,
+    3.1
+   ],
+   "skill:steel-hurricane.power": [
+    0.987,
+    1.381
+   ],
+   "skill:bear-call.hp": [
+    0.33,
+    0.5
+   ],
+   "skill:bear-call.power": [
+    1.22,
+    1.9
+   ],
+   "form:healer.statWorth": {
+    "intellect": 1.46
+   },
+   "form:miracle-worker.statWorth": {
+    "intellect": 1.9
+   },
+   "skill:holy-light.power": [
+    1.42,
+    2.04
+   ],
+   "skill:holy-light.single": [
+    2.22,
+    3.25
+   ],
+   "form:elemental-avatar.statWorth": null,
+   "form:frost-monarch.statWorth": {
+    "vitality": 1.2
+   },
+   "form:archdruid.statWorth": {
+    "vitality": 1.2
+   },
+   "skill:miraculous-healing.below": 0.5,
+   "skill:miraculous-healing.heal": [
+    0.65,
+    0.7
+   ],
+   "skill:divine-healing.below": 0.5,
+   "skill:divine-healing.heal": [
+    0.7,
+    0.74
+   ],
+   "skill:breath-of-life.below": 0.5,
+   "skill:breath-of-life.heal": [
+    0.74,
+    0.75
+   ],
+   "skill:renewal.hotTurns": 4,
+   "skill:six-wings.flareSingle": [
+    5.25,
+    7.45
+   ],
+   "skill:ent-summon.hp": [
+    0.64,
+    0.8751
+   ],
+   "trait:archangel.aloneSmite": 2,
+   "trait:seraph.aloneSmite": 3,
+   "trait:archangel.alone": 1.5,
+   "skill:perun-storm.power": [
+    5.35,
+    6.25
+   ],
+   "skill:ball-lightning.power": [
+    2.58,
+    3.95
+   ],
+   "form:druid.statWorth": null,
+   "skill:shadow-strike.power": [
+    12.85,
+    19.55
+   ],
+   "balance.combat.critCap": 0.7,
+   "balance.character.manaPerWisdom": 10,
+   "skill:holy-light.partyHeal": [
+    0.03,
+    0.04
+   ],
+   "skill:crushing-blow.power": [
+    1.78,
+    2.88
+   ],
+   "skill:blood-frenzy.damage": [
+    0.16,
+    0.43
+   ],
+   "skill:blood-frenzy.lifesteal": [
+    0.055,
+    0.16
+   ],
+   "skill:millstone.power": [
+    0.87,
+    1.28
+   ],
+   "skill:millstone.single": [
+    1.38,
+    2.04
+   ],
+   "skill:riposte.power": [
+    0.41,
+    0.97
+   ],
+   "skill:riposte.dotPower": [
+    0.08,
+    0.16
+   ],
+   "skill:riposte.dodge": 0.115,
+   "skill:indomitable.heal": [
+    0.13,
+    0.195
+   ],
+   "skill:indomitable.armor": [
+    2.78,
+    3.3
+   ],
+   "skill:indomitable.reflect": [
+    0.085,
+    0.22
+   ],
+   "skill:challenge.reflect": [
+    0.11,
+    0.32
+   ],
+   "skill:challenge.damage": [
+    0.57,
+    1.14
+   ],
+   "form:guardian.statWorth": {
+    "strength": 1.1
+   },
+   "skill:piercing-shot.power": [
+    1.8,
+    2.78
+   ],
+   "skill:ambush-shot.power": [
+    1.86,
+    3.25
+   ],
+   "skill:arrow-storm.power": [
+    1.04,
+    1.44
+   ],
+   "skill:arrow-storm.single": [
+    1.62,
+    2.32
+   ],
+   "skill:storm-cloud.power": [
+    0.115,
+    0.31
+   ],
+   "skill:barbed-arrow.power": [
+    1.1,
+    1.8
+   ],
+   "skill:barbed-arrow.dotPower": [
+    0.09,
+    0.23
+   ],
+   "skill:falcon.power": [
+    0.11,
+    0.29
+   ],
+   "skill:fire-burst.dotPower": [
+    0.18,
+    0.26
+   ],
+   "skill:mana-mirror.reflect": [
+    0.135,
+    0.34
+   ],
+   "skill:elemental-summon.power": [
+    2.7,
+    3.2
+   ],
+   "skill:judgement.power": [
+    1.4,
+    2.22
+   ],
+   "skill:great-blessing.armor": [
+    0.32,
+    0.5
+   ],
+   "skill:psalm.heal": [
+    0.021,
+    0.031
+   ],
+   "skill:blade-dance.dodge": [
+    0.74,
+    0.88
+   ],
+   "skill:blade-dance.counter": [
+    2.14,
+    2.6
+   ],
+   "skill:shadow-whirl.power": [
+    0.6,
+    1.2
+   ],
+   "skill:shattering-blow.power": [
+    2.3,
+    3.55
+   ],
+   "skill:berserker-roar.damage": [
+    0.4225,
+    0.7394
+   ],
+   "skill:berserker-roar.lifesteal": [
+    0.155,
+    0.2
+   ],
+   "skill:steel-whirl.power": [
+    1.16,
+    1.78
+   ],
+   "skill:steel-whirl.single": [
+    1.88,
+    2.8
+   ],
+   "skill:steel-whirl.dotPower": [
+    0.125,
+    0.25
+   ],
+   "skill:duel.damage": [
+    0.2,
+    0.5
+   ],
+   "skill:unbending.heal": [
+    0.2,
+    0.28
+   ],
+   "skill:unbending.armor": [
+    3.35,
+    4.05
+   ],
+   "skill:unbending.reflect": [
+    0.23,
+    0.4
+   ],
+   "skill:shield-wall.wall": [
+    0.57,
+    1.14
+   ],
+   "skill:shield-wall.damage": [
+    0.81,
+    1.62
+   ],
+   "form:bastion.statWorth": {
+    "strength": 1.24
+   },
+   "skill:heart-shot.power": [
+    2.533,
+    3.905
+   ],
+   "skill:target-lock.damage": [
+    0.21,
+    0.48
+   ],
+   "skill:sky-thunder.power": [
+    1.54,
+    2.34
+   ],
+   "skill:thunder-orb.power": [
+    0.28,
+    0.57
+   ],
+   "skill:harpoon.dotPower": [
+    0.195,
+    0.31
+   ],
+   "skill:meteor-shower.power": [
+    2.82,
+    2.98
+   ],
+   "skill:meteor-shower.single": [
+    3.95,
+    4.15
+   ],
+   "skill:meteor-shower.dotPower": [
+    0.46,
+    0.49
+   ],
+   "skill:elemental-harmony.bonus": [
+    0.2,
+    0.22
+   ],
+   "skill:ent-summon.power": [
+    2.44,
+    4.1
+   ],
+   "skill:bear-summon.power": [
+    2.44,
+    3.85
+   ],
+   "skill:final-verdict.power": [
+    3.1,
+    4.95
+   ],
+   "skill:pyre.power": [
+    0.34,
+    0.67
+   ],
+   "skill:pyre.single": [
+    1.34,
+    2.68
+   ],
+   "skill:beheading.power": [
+    3.5,
+    4.75
+   ],
+   "skill:vanish.power": [
+    0.155,
+    0.62
+   ],
+   "skill:shadow-double.power": [
+    0.46,
+    0.76
+   ],
+   "skill:slaughter.power": [
+    1.84,
+    1.94
+   ],
+   "skill:steel-hurricane.dotPower": [
+    0.2691,
+    0.4037
+   ],
+   "skill:cheers.chorus": [
+    0.25,
+    0.4
+   ],
+   "skill:unbroken.armor": [
+    4.8,
+    5
+   ],
+   "skill:unbroken.reflect": [
+    0.58,
+    0.6
+   ],
+   "skill:earthquake.power": [
+    4.15,
+    4.35
+   ],
+   "skill:earthquake.single": [
+    7.45,
+    7.8
+   ],
+   "skill:master-shot.power": [
+    4.792,
+    6.707
+   ],
+   "skill:perun-wrath.power": [
+    2.68,
+    3.75
+   ],
+   "skill:thunder-sign.power": [
+    0.58,
+    1.02
+   ],
+   "skill:eagle-talon.power": [
+    3.9,
+    5.5
+   ],
+   "skill:cataclysm.power": [
+    2.568,
+    3.555
+   ],
+   "skill:ice-storm.power": [
+    2.4,
+    3.4
+   ],
+   "skill:ice-tomb.bonus": [
+    0.21,
+    0.42
+   ],
+   "skill:oak-awakening.power": [
+    5.3,
+    6.15
+   ],
+   "skill:holy-seal.power": [
+    3.1,
+    4.2
+   ],
+   "skill:holy-seal.damage": [
+    0.31,
+    0.46
+   ],
+   "skill:hymn.heal": [
+    0.095,
+    0.125
+   ],
+   "skill:hymn.chorus": [
+    0.57,
+    0.79
+   ],
+   "form:prophet.statWorth": {
+    "intellect": 1.18
+   },
+   "skill:blood-mark.dotPower": [
+    0.47,
+    0.58
+   ],
+   "skill:death-touch.drain": [
+    0.19,
+    0.32
+   ],
+   "form:lich.statWorth": {
+    "vitality": 1.1
+   },
+   "skill:eclipse.eclipse": [
+    0.26,
+    0.31
+   ],
+   "skill:carnage.power": [
+    1.6,
+    2.7
+   ],
+   "skill:breach.power": [
+    3.95,
+    6.55
+   ],
+   "skill:champion-challenge.power": [
+    1.16,
+    2.2
+   ],
+   "skill:pack-chief.dotPower": [
+    0.18,
+    0.28
+   ],
+   "skill:primal-chaos.power": [
+    2.7,
+    5.95
+   ],
+   "skill:elemental.power": [
+    2.98,
+    11.75
+   ],
+   "form:primordial.statWorth": {
+    "vitality": 1.1
+   },
+   "skill:ice-eternity.bonus": [
+    0.6,
+    1.4
+   ],
+   "form:frost-god.statWorth": {
+    "vitality": 1.25
+   },
+   "skill:oak-of-ages.power": [
+    5.6,
+    6.35
+   ],
+   "skill:oak-of-ages.partyHeal": [
+    0.003,
+    0.014
+   ],
+   "skill:ancient-herd.pack.1.power": [
+    9.6,
+    10.75
+   ],
+   "skill:wings-of-light.flare": [
+    1.96,
+    2.84
+   ],
+   "skill:wings-of-light.flareSingle": [
+    3.05,
+    4.5
+   ],
+   "skill:wings-of-light.partyShield": [
+    0.065,
+    0.095
+   ],
+   "skill:day-of-wrath.power": [
+    9.397,
+    14.55
+   ],
+   "skill:pillar-of-light.power": [
+    4.727,
+    7.303
+   ],
+   "skill:pillar-of-light.single": [
+    15.26,
+    23.6
+   ],
+   "skill:clairvoyance.counter": [
+    0.96,
+    1.48
+   ],
+   "skill:fate-reversal.heal": [
+    0.19,
+    0.29
+   ],
+   "skill:fate-reversal.afterHeal": [
+    0.055,
+    0.075
+   ],
+   "skill:fate-reversal.afterChorus": [
+    0.32,
+    0.45
+   ],
+   "skill:soul-harvest.power": [
+    12.25,
+    17.2
+   ],
+   "skill:scythe-dance.power": [
+    2.18,
+    3.05
+   ],
+   "skill:navia-mist.power": [
+    6.15,
+    6.5
+   ],
+   "skill:navia-mist.dotPower": [
+    1.08,
+    1.14
+   ],
+   "skill:navia-mist.drain": [
+    0.27,
+    0.28
+   ],
+   "skill:eternal-night.eclipse": [
+    0.29,
+    0.56
+   ],
+   "skill:eternal-night.counter": [
+    1.26,
+    1.94
+   ],
+   "skill:devastation.power": [
+    2.78,
+    4.2
+   ],
+   "skill:devastation.dotPower": [
+    0.29,
+    0.45
+   ],
+   "skill:triumph.chorus": [
+    0.1406,
+    0.2897
+   ],
+   "skill:stronghold.partyShield": [
+    0.029,
+    0.07
+   ],
+   "skill:comet.power": [
+    5.7,
+    10.3
+   ],
+   "skill:comet.dotPower": [
+    0.34,
+    0.6
+   ],
+   "skill:constellation.power": [
+    1.18,
+    2.12
+   ],
+   "skill:perun-arrows.power": [
+    0.78,
+    7.7
+   ],
+   "skill:perun-arrows.single": [
+    7,
+    12.6
+   ],
+   "skill:storm-eye.power": [
+    2,
+    3.6
+   ],
+   "skill:storm-eye.damage": [
+    0.185,
+    0.4
+   ],
+   "skill:white-pack.dotPower": [
+    0.27,
+    0.52
+   ],
+   "skill:aurochs-call.power": [
+    2.7,
+    4.85
+   ],
+   "skill:aurochs-call.charge": [
+    1.78,
+    3.9
+   ],
+   "skill:world-genesis.power": [
+    1.68,
+    9.7
+   ],
+   "skill:sunbirth.dotPower": [
+    0.055,
+    0.74
+   ],
+   "form:demiurge.statWorth": {
+    "vitality": 1.2
+   },
+   "skill:great-frost.bonus": [
+    0.54,
+    1.92
+   ],
+   "skill:winter-cloak.partyShield": [
+    0.06,
+    0.53
+   ],
+   "form:winter-incarnate.statWorth": {
+    "vitality": 1.35
+   },
+   "skill:eternal-grove.power": [
+    2.5,
+    7.25
+   ],
+   "skill:eternal-grove.partyHeal": [
+    0.007,
+    0.031
+   ],
+   "skill:eternal-herd.pack.1.power": [
+    5.7,
+    12.1
+   ],
+   "skill:six-wings.flare": [
+    3.25,
+    4.7
+   ],
+   "skill:six-wings.partyShield": [
+    0.05,
+    0.135
+   ],
+   "skill:destiny.heal": [
+    0.3,
+    0.53
+   ],
+   "skill:book-of-fate.chorus": [
+    0.25,
+    0.41
+   ],
+   "skill:book-of-fate.counter": [
+    2.26,
+    4.1
+   ],
+   "form:all-seeing.statWorth": {
+    "intellect": 1.22
+   },
+   "skill:soul-lament.drain": [
+    0.15,
+    0.27
+   ],
+   "form:soul-lord.statWorth": {
+    "vitality": 1.15
+   },
+   "skill:eternal-legion.dotPower": [
+    0.35,
+    0.63
+   ],
+   "skill:starless-night.eclipse": [
+    0.53,
+    0.59
+   ]
+  }
+ }
+]
