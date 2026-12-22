@@ -807,7 +807,7 @@ export const SPRITES = {
     // budowach i pracy (1196 A and B). The Rdzeń's slot in the equipment
     // (1646, version 2, the author's pick). The chest in a niche of the
     // Brama Wypraw (guild-gate.js).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest'],
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest'],
   },
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
@@ -1566,7 +1566,15 @@ export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.
 // The Brama Wypraw's scene, in the light of its torches or at dusk, and the
 // chest that waits in a niche (guild-gate.js).
 export const gateArt = (id) => `/art/gate/${id}.png`;
-export const gateChestSprite = () => iconArt('gate-chest', 32, 'gift');
+// The chest of a day's boss and of the Nemezis large (gate-chest-fx.js),
+// each shut (<id>-closed), breaking with light (<id>-crack) and open
+// (<id>-open), on one canvas so that they lie on each other: its size,
+// the row its lid opens over and the middle row of the gold inside.
+export const GATE_CHESTS = {
+  day: { id: 'chest', width: 104, height: 116, seam: 67, mouth: 60 },
+  week: { id: 'nemesis', width: 128, height: 150, seam: 92, mouth: 84 },
+};
+export const gateChestSprite = (weekly = false) => iconArt(weekly ? 'gate-nemesis-chest' : 'gate-chest', 32, 'gift');
 // The pictures of the Labirynt Systemu and the Rdzeń (art/labyrinth/, 850–866,
 // accepted in 868 and 869): its rooms (room-<type>), its Artefakty
 // (artifact-<element>), the Odłamki (shards) and the Rdzeń itself (core). A

@@ -3920,6 +3920,20 @@ Autor (22.12.2026): „Brakuje animacji i wartości liczbowej paska HP w Bramie 
 2. Po zamknięciu walki cios widać na scenie jak u Bestii (`fxBossBlow`): błysk na bossie, liczba obrażeń przy nazwie, a pasek i liczba HP schodzą do nowej wartości. Kilka ataków naraz pokazuje się jako jeden cios po podsumowaniu.
 3. Tekst ataku i podsumowanie podają obrażenia i procent, a „Ataki” obrażenia każdej osoby, a pod nimi liczbę ataków i udział.
 
+## Brama Wypraw: otwarcie skrzyni (22.12.2026)
+
+Autor (22.12.2026): „Otwarcie skrzyni w Bramie Wypraw też powinno być ładnie zanimowane”.
+
+1. **Co widać.** Po „Otwórz skrzynię” Brama ciemnieje, skrzynia wychodzi z wnęki na środek, drży, przez szczeliny bije światło, wieko odskakuje z błyskiem i promieniami, złoto tryska i opada. Dookoła skrzyni wysuwa się okienko z zawartością: złoto się dolicza, materiały i zapasy wpadają kolejno na swoje miejsca, a przedmiot wychodzi na końcu, sam, w słupie światła koloru swojej rzadkości. Zostaje okienko z otwartą skrzynią u góry i zawartością do dotykania jak dotąd.
+2. **Czas** (`src/client/gate-chest-plan.js`). Skrzynia bez przedmiotu 2,5 s, z epickim do 3,5 s, z legendarnym około 3,7 s, z mitycznym 4,1 s, z boskim 4,4 s: im rzadszy przedmiot, tym dłużej wisi w świetle. Liczba materiałów nie wydłuża animacji. Od drugiej skrzyni pod rząd (minuta od poprzedniej) 1,3 s, ale chwila przedmiotu legendarnego i rzadszego zostaje cała. Połowa skrzyni drży słabiej, bez promieni i z mniejszą ilością złota.
+3. **Skrzynia Nemezis** jest większa, z czarnego dębu i żelaza, z rogatą czaszką, i świeci na fioletowo. Fiolet, bo w tej skrzyni nie ma przedmiotów epickich, więc światło skrzyni nie myli się ze światłem przedmiotu. We wnęce bramy stoi od razu jej własna mała skrzynia (`gate-nemesis-chest`), nie ta co u bossów dnia.
+4. **Najpierw odpowiedź serwera**, potem animacja tego, co naprawdę było w skrzyni. Gdy serwer odmówi, nic się nie otwiera. Dotknięcie, Escape albo „wstecz” kończą animację od razu; kończy ją też schowanie strony.
+5. **Oszczędne albo wyłączone animacje**, strona w tle i skrzynia, której obrazki jeszcze się nie wczytały: od razu okienko z otwartą skrzynią, bez ruchu.
+6. **Lekkość na telefonie.** Ruszają się tylko gotowe obrazki (`transform` i `opacity`), światło rysuje się raz, a monety lecą na jednym małym płótnie w pikselach skrzyni. Każda część wchodzi na warstwę tuż przed swoim ruchem i znika zaraz po nim, a na końcu nic nie zostaje. Piksel skrzyni to zawsze pełna liczba pikseli ekranu.
+7. **Grafika.** PixelLab (`art/prompts.json`, `gate-chest-*` i `gate-nemesis-chest*`): zamknięte skrzynie narysowane od nowa na wzór dotychczasowej z wnęki, a pęknięcia ze światłem i otwarte wieka domalowane w tym samym obrazku, więc wszystkie trzy stany leżą na sobie co do piksela.
+8. **Dźwięki** z gry: monety skrzyni przy otwarciu (u Nemezis z głuchym uderzeniem), czar przy epickim przedmiocie, wygrana z Kasyna przy legendarnym i rzadszym, ciche stuki przy drżeniu.
+9. **Testy:** `test/gate-chest.test.js` i `test/gate-chest-page.test.js`.
+
 ## Nowa nazwa od ręki w Panelu Autora (#561, 0.8.45, 22.12.2026)
 
 Autor (22.12.2026): „Pozwól mi ręcznie wymusić zmianę nazwy przed upływem dwóch tygodni nielogowania się do gry”.

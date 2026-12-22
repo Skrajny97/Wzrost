@@ -25,6 +25,7 @@ import { fill, h, icon } from './dom.js';
 import { formatMinutes, formatNumber } from './format.js';
 import { BOSS_PARTS, fxBossBlow } from './game-fx.js';
 import { bossBlow } from './game-fx-plan.js';
+import { fitGateChest, fxGateChest, gateChestPicture, preloadGateChest } from './gate-chest-fx.js';
 import { bar, chestLoot, lastDay } from './guild-loot.js';
 import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
 import { language } from './i18n.js';
@@ -172,22 +173,50 @@ export function mountGuildGate(container, first) {
 
   // --- Chests ---------------------------------------------------------------
 
-  // A chest opened: what it held in a sheet, its items and materials to tap.
+  // A chest opened: what it held in a sheet under the open chest itself, its
+  // items and materials to tap; the chest comes there from its niche and
+  // opens over it (gate-chest-fx.js), only once the answer is here.
   async function claim(chest) {
     const answer = await call('POST', '/api/guild/expedition/claim', { week: chest.week, stage: chest.stage });
     checkGuildTodo({ now: true });
     const { chest: held, character } = answer;
-    if (chest.gate && chest.week === view.gate.week) picked = chest.boss;
+    const here = chest.gate && chest.week === view.gate.week;
+    const niche = here ? body.querySelector(`.gate-niche:nth-child(${view.gate.bosses.findIndex((boss) => boss.stage === chest.boss) + 1}) .sprite`)?.getBoundingClientRect() : null;
+    if (here) picked = chest.boss;
     show(answer);
     const { texts } = answer;
     const item = held.item && character.bag.find((one) => one.id === held.item.id);
-    openSheet(
+    const weekly = Boolean(chest.weekly);
+    const amount = (value) => filled(texts.winGold, { gold: formatNumber(value) });
+    const picture = gateChestPicture(weekly);
+    const gold = h('span', { class: 'gate-gold-count', text: amount(held.gold) });
+    const name = item && h('p', { class: 'gate-item', vars: { '--rarity': item.color }, text: item.name });
+    const loot = chestLoot({ ...held, item }, texts.notInBag);
+    const dusk = !document.querySelector('#sheet')?.open;
+    const sheet = openSheet(
+      picture,
       h('h2', { class: 'sheet-title', text: texts.openedTitle }),
       h('p', { class: 'sheet-text', text: [chest.title ?? chest.name, chest.full === false && texts.chestHalf].filter(Boolean).join('. ') }),
-      h('p', { class: 'gate-gold' }, goldArt(24), filled(texts.winGold, { gold: formatNumber(held.gold) })),
-      item && h('p', { class: 'gate-item', vars: { '--rarity': item.color }, text: item.name }),
-      chestLoot({ ...held, item }, texts.notInBag),
+      h('p', { class: 'gate-gold' }, goldArt(24), gold),
+      name,
+      loot,
     );
+    sheet.scrollTop = 0;
+    const scale = fitGateChest(sheet, picture, weekly);
+    fxGateChest({
+      sheet,
+      picture,
+      scale,
+      weekly,
+      half: chest.full === false,
+      from: niche?.width > 0 ? niche : null,
+      dusk,
+      gold: { element: gold, value: held.gold, format: amount },
+      name,
+      item,
+      slots: [...loot.querySelectorAll('.slot')],
+      label: texts.openedTitle,
+    });
   }
 
   const chestOf = (boss) => view.chests.find((chest) => chest.gate && chest.week === view.gate.week && chest.boss === boss.stage);
@@ -258,7 +287,7 @@ export function mountGuildGate(container, first) {
                   render();
                 },
               },
-              chest ? gateChestSprite() : seen ? monsterSprite(boss.monsterId) : boss.state === 'fallen' && icon('check', { size: 20 }),
+              chest ? gateChestSprite(boss.weekly) : seen ? monsterSprite(boss.monsterId) : boss.state === 'fallen' && icon('check', { size: 20 }),
             ),
             h('span', { class: 'gate-day', 'aria-hidden': 'true', text: boss.weekly ? texts.nemesis : texts.dayShort[boss.stage - 1] }),
           );
@@ -413,6 +442,7 @@ export function mountGuildGate(container, first) {
     const wait = view.strike?.rally ? rallyTurn(view.strike.rally) : null;
     if (wait !== null && wait < 2 ** 31) turn = setTimeout(refresh, wait);
     fill(body, h('section', { class: 'card gate-card', 'aria-label': texts.title }, scenePart(), bossPart()), linksPart());
+    for (const weekly of new Set(chests.map((chest) => Boolean(chest.weekly)))) preloadGateChest(weekly);
   }
 
   show(first);
