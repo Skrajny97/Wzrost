@@ -3657,6 +3657,17 @@ Autor: „klasa daje tylko swoje główne statystyki, a resztę rozdaje gracz”
 11. **Liczby pod suwakami** pokazują przy rozdawaniu od nowa różnicę wobec podziału według klasy, bo do tej chwili postać liczy się właśnie tak.
 12. **Czekające darmowe zerowanie po ewolucji** przepada razem z rozdaniem od nowa: to było to samo.
 
+**Opisy statystyk po pomiarach (3353 A–F, przyjęte 23.12.2026).** Autor przyjął sześć zmian w opisach z 3335 i 3336:
+
+- **A.** Mądrość: „Twoje ciosy, leczenie i osłony są mocniejsze. Masz też więcej many.” Wzmacnia także zwykłe ciosy.
+- **B.** Wytrzymałość i Wola dają też trochę HP.
+- **C.** Dwie trzecie ciosu zależy od statystyki, a jedna trzecia od broni (było po połowie). Mówi o tym nowe pytanie w FAQ.
+- **D.** Punkt statystyki spoza klasy liczy się w jednej dziesiątej, tak samo w każdej z nich.
+- **E.** Podpowiedź Kleryka i linii Wielkiego Inkwizytora: Wytrzymałość 1 i Wola 1 zamiast Wytrzymałości 2.
+- **F.** Wojownik, Mag i Kleryk mają stałą szybkość swojej klasy, więc ich opis Zręczności mówi już tylko o unikach.
+
+Krótkie zdania są w `data/stat-points.json`, a pełne opisy w `data/stats.json`, od razu po polsku i po angielsku. Liczby i zasadę wprowadza osobna zmiana silnika (`balance.statRule`), która wchodzi w tym samym wydaniu.
+
 **Na co dzień:** Statystyki mają najpierw statystyki klasy, a pod nimi pozostałe z dopiskiem, że dają tylko mały dodatek. „Rozdaj suwakami” otwiera te same suwaki, a punkty mogą tu poczekać. „Rozdawaj punkty automatycznie” (na początku wyłączone) rozdaje je po każdym poziomie według klasy. „Wyzeruj punkty” wyłącza to rozdawanie, bo inaczej punkty rozeszłyby się od razu z powrotem.
 
 **Zaklinaczka (3338):** „Przez dwa tygodnie każdy może za darmo zmienić u Zaklinaczki afiksy statystyk spoza swojej klasy, każdy raz.” Dwa tygodnie liczą się od pierwszej chwili z włączonym przełącznikiem (zapisanej w `server_settings`) do końca czternastego dnia po niej, a datę końca widać u Zaklinaczki. Statystyki klasy to jej dwie główne i te z podpowiedzi. W rzeczach towarzysza liczy się jego klasa. Darmowa zmiana nie podnosi ceny następnej i nie daje relacji, żeby nie opłacało się nią nabijać. Dotyczy też rzeczy zdobytych w tych dwóch tygodniach.
