@@ -35,7 +35,7 @@ concurrency:
 
 env:
   # What a push does.
-  TASK: ${{ inputs.task || 'rehearse' }}
+  TASK: ${{ inputs.task || 'look' }}
 
 jobs:
   testflight:
