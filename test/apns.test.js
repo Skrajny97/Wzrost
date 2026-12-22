@@ -176,7 +176,7 @@ test('only the browsers’ own files know of their phones by themselves', () => 
 });
 
 describe('without APNS', () => {
-  const setup = useServer({ ...VARS, APNS: undefined });
+  const setup = useServer({ ...VARS, APNS: '' });
   const { ask } = tools(setup);
   test('the app is not offered them', async () => {
     const { cookie } = await setup.signUp('gracz');
