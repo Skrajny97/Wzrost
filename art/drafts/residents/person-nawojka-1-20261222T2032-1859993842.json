@@ -1,0 +1,14 @@
+{
+  "id": "person-nawojka-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, a tall thin slavic woman of sixty-three, a herb gardener, a long narrow suntanned face with many fine wrinkles, a long nose and light grey eyes, silver-grey hair in one loose braid with a sprig of small yellow flowers stuck in it, no headscarf, a moss-green wool vest over a rolled-up linen shirt, thin strong hands with earth on the fingers, holding a small clay pot with a young green plant, a calm natural face as in a friendly talk, eyes open and looking at the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08031687519285415
+  },
+  "images": 4
+}
