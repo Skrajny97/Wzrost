@@ -3725,6 +3725,15 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
 
+## Oszczędne animacje i płynność w „Zgłoś błąd” (3066–3069, #556, 0.8.45, 22.12.2026)
+
+Autor wybrał na stronie ocen: 3066 B, 3067 B, 3068 A, 3069 A.
+
+1. **Oszczędne animacje** (3066 B): trzecia opcja w Ustawieniach obok pełnych i wyłączonych. Wyłącza padający śnieg oraz iskry i ślady innych osób z drużyny, reszta zostaje. Gra proponuje ją raz na urządzeniu, gdy przez około 2 minuty rysuje wyraźnie za wolno (poniżej 24 klatek na sekundę w 9 z 12 pomiarów). Bez zgody gracza nic się nie zmienia.
+2. **Iskry i ślady w drużynie** (3067 B) zostają bez zmian, bo gracze kupują te ozdoby także po to, żeby widzieli je inni.
+3. **Pliki gry łączone w jeden** (3068 A): osobne wydanie, żeby było widać jego skutek. Składa je `tools/build-client.mjs` przy wdrożeniu, a źródła i testy zostają jak są.
+4. **Płynność w „Zgłoś błąd”** (3069 A): do zgłoszenia dołącza się liczba klatek na sekundę z ostatnich minut, dłuższe pauzy, ustawienie animacji i rodzaj urządzenia. Gracz widzi to przed wysłaniem, a autor w Panelu Autora. Polityka prywatności mówi o tym od 22.12.2026.
+
 ## 53. tydzień roku ma własną premię (#558, 0.8.44, 22.12.2026)
 
 Autor (22.12.2026): „Powtarzają się dwa tygodnie z rzędu?” (na liście Tygodnie dwa razy stał Tydzień Godów). Rok 2026 ma 53 tygodnie, a lista premii miała 52 wpisy, więc ostatni brał wpis poprzedniego. Teraz ma własny: „Tydzień Nowego Roku” („Week of the New Year”), o 5% większa szansa na przedmiot w łupach, od 28 grudnia do 3 stycznia. Lista „Cały rok” pokazuje go tylko w latach, które mają 53 tygodnie (następny taki rok to 2032).
