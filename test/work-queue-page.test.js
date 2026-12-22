@@ -118,7 +118,7 @@ describe('the queue of orders on the page', () => {
     button.click();
     await settled();
   };
-  const clock = (at) => new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }).format(new Date(at)).replace(/^0/, '');
+  const clock = (at) => new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }).format(new Date(at));
 
   test('the tab tells what each one does, how long yet and what comes next, each leading to its own queue', () => {
     const work = dig(0.5);
