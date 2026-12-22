@@ -1071,6 +1071,9 @@ describe('the Osada through the API', () => {
     const add = async (item) => (await database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)').bind(characterId, JSON.stringify(item)).run()).meta.last_row_id;
     const made = (rarityId, seed) => generateItem({ baseId: 'sword', level: 20, rarityId, area: content.areas[0] }, createRng(seed), content);
     const { places } = content.settlement.hermit.chamber;
+    const { resident, relationGain } = content.settlement.hermit;
+    const relation = async () => JSON.parse((await database.prepare('SELECT settlement FROM characters').first()).settlement).relations?.[resident] ?? 0;
+    const known = await relation();
     assert.deepEqual((await view()).hermit.chamber.items, []);
     assert.equal((await view()).hermit.chamber.places, places);
     // Only a bound item goes in.
@@ -1082,10 +1085,24 @@ describe('the Osada through the API', () => {
     const [entry] = (await view()).hermit.chamber.items;
     assert.equal(entry.until - entry.since, 12 * HOUR);
     assert.equal(entry.item.rarity, 'rare');
+    // „Odbierz” of a page whose clock runs ahead of the server's: refused,
+    // and the item lies on, its time kept.
+    const ahead = await call('POST', '/api/settlement/hermit', { cookie, body: { service: 'chamber-take', id: entry.id, ready: true } });
+    assert.equal(ahead.status, 409);
+    assert.equal(ahead.data.error.code, 'not_ready');
+    assert.deepEqual((await view()).hermit.chamber.items.map(({ id, until }) => ({ id, until })), [{ id: entry.id, until: entry.until }]);
+    // With no place in the bag it stays in the Komora too.
+    const bagSize = (await call('GET', '/api/character', { cookie })).data.character.bagCapacity;
+    await database.prepare("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?) INSERT INTO items (character_id, slot, data, created_at) SELECT ?, NULL, ?, -1 FROM n").bind(bagSize, characterId, JSON.stringify(made('common', 'filler'))).run();
+    assert.equal((await take(entry.id)).data.error.code, 'bag_full');
+    assert.equal((await view()).hermit.chamber.items.length, 1);
+    await database.prepare('DELETE FROM items WHERE created_at = -1').run();
     // Taken out sooner, it comes back still bound.
     const early = await take(entry.id);
     assert.equal(early.status, 200);
     assert.equal(early.data.taken.unbound, false);
+    // Putting in and taking out sooner raises no relation, or it would for nothing.
+    assert.equal(await relation(), known);
     const back = await database.prepare('SELECT id, data FROM items WHERE character_id = ? AND slot IS NULL ORDER BY id DESC').bind(characterId).first();
     assert.equal(JSON.parse(back.data).bound, true);
     assert.equal((await take(entry.id)).data.error.code, 'item_not_found');
@@ -1099,9 +1116,15 @@ describe('the Osada through the API', () => {
     assert.equal(again.until - later.until, 60 * 60000);
     assert.equal((await call('POST', '/api/time/skip', { cookie, body: { target: `chamber:${again.id}` } })).status, 200);
     assert.equal((await database.prepare('SELECT time_points FROM characters').first()).time_points, 5);
-    const done = await take(again.id);
-    assert.equal(done.status, 200);
+    // Two taps at once bring one item back.
+    const held = async () => database.prepare('SELECT COUNT(*) AS n FROM items WHERE character_id = ?').bind(characterId).first('n');
+    const before = await held();
+    const both = await Promise.all([take(again.id), take(again.id)]);
+    assert.deepEqual(both.map(({ status }) => status === 200).sort(), [false, true]);
+    assert.equal(await held(), before + 1);
+    const done = both.find(({ status }) => status === 200);
     assert.equal(done.data.taken.unbound, true);
+    assert.equal(await relation(), known + relationGain);
     const free = await database.prepare('SELECT data FROM items WHERE character_id = ? AND slot IS NULL ORDER BY id DESC').bind(characterId).first();
     assert.equal(JSON.parse(free.data).bound, undefined);
     assert.equal((await call('POST', '/api/time/skip', { cookie, body: { target: 'chamber:999' } })).status, 404);

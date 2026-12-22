@@ -15,7 +15,7 @@ import { englishOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
 import { requireSession } from './sessions.js';
-import { translateText } from './translate.js';
+import { translateLines, translateText } from './translate.js';
 
 const { limits } = news;
 const draftsById = Object.fromEntries(news.drafts.map((draft) => [draft.id, draft]));
@@ -54,18 +54,8 @@ async function englishOf(env, row, budget) {
   const named = version ? (version[2] ? await translate(version[2]) : '') : await translate(row.title);
   if (named === null) return null;
   const title = version ? `Version ${version[1]}${named ? `: ${named}` : ''}` : named;
-  const body = [];
-  for (const line of lines) {
-    const [, mark = '', text] = line.match(/^(- )?([\s\S]*)$/);
-    if (!text.trim()) {
-      body.push(line);
-      continue;
-    }
-    const english = await translate(text);
-    if (!english) return null;
-    body.push(mark + english);
-  }
-  return { title, body: body.join('\n') };
+  const body = await translateLines(env, row.body, 'pl', 'en');
+  return body === null ? null : { title, body };
 }
 
 // After the translator failed, players' listings leave it alone for a while

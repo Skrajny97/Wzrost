@@ -6,7 +6,8 @@
 
 import { h } from './dom.js';
 import { language, t } from './i18n.js';
-import { linkedText } from './links.js';
+import { faqOffer } from './faq.js';
+import { writtenText } from './links.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet } from './ui.js';
 
@@ -14,37 +15,12 @@ import { closeSheet, openSheet } from './ui.js';
 // dates follow the page's language.
 const dateFormat = { format: (date) => new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'pl-PL', { day: 'numeric', month: 'numeric', year: 'numeric' }).format(date) };
 
-// The entry's text: a line beginning with "- " is a point of a list, any
-// other line a paragraph of its own. An address in it is a link, and
-// [label](address) shows the label, as in the admin's chat messages (the
-// author, 14.11.2026: the testers' link went out of the frame).
-function textOf(body) {
-  const blocks = [];
-  let list = null;
-  for (const line of body.split('\n')) {
-    const text = line.trim();
-    if (!text) {
-      list = null;
-    } else if (text.startsWith('- ')) {
-      if (!list) {
-        list = h('ul', { class: 'news-points' });
-        blocks.push(list);
-      }
-      list.append(h('li', {}, linkedText(text.slice(2), 'news-link')));
-    } else {
-      list = null;
-      blocks.push(h('p', { class: 'news-text' }, linkedText(text, 'news-link')));
-    }
-  }
-  return blocks;
-}
-
 export const newsEntry = (entry) =>
   h(
     'article',
     { class: 'card news-entry' },
     h('h3', { class: 'news-title' }, entry.title, h('span', { class: 'news-date', text: ` · ${dateFormat.format(new Date(entry.publishedAt))}` })),
-    textOf(entry.body),
+    writtenText(entry.body),
   );
 
 // The newest entry the account has seen, as the server last told it, and
@@ -91,6 +67,7 @@ export async function openNews() {
   seenUpTo = Math.max(seenUpTo, before);
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Co nowego?') }),
+    faqOffer(),
     entries.length === 0 ? h('p', { class: 'sheet-text muted', text: t('Na razie nie ma tu wpisów.') }) : h('div', { class: 'news-entries' }, entries.map(newsEntry)),
     h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Zamknij'), onClick: closeSheet })),
   );

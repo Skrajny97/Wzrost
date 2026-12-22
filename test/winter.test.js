@@ -350,8 +350,9 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     assert.equal((await look(2)).taken, true);
   });
 
-  test('the 24th gives the winter set for all the windows taken, which the shop does not sell and the character can wear', async () => {
-    const buy = await call('POST', '/api/cosmetics/buy', { cookie, body: { id: 'frame-szron' } });
+  test('the 24th gives the winter set for all the windows taken, which the shop does not sell before its sale and the character can wear', async () => {
+    // The day before the sale of the 12th to the 24th (limited-goods.test.js).
+    const buy = await call('POST', '/api/cosmetics/buy', { cookie, now: noon(11), body: { id: 'frame-szron' } });
     assert.equal(buy.status, 409);
     assert.equal(buy.data.error.code, 'event_only');
     // The 1st to the 23rd taken (the author, 18.11.2026: the set only for

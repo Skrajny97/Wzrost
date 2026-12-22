@@ -33,6 +33,7 @@ class FakeNode {
       remove: (...less) => (this.className = names().filter((name) => !less.includes(name)).join(' ')),
       toggle: (name, on = !names().includes(name)) => (on ? this.classList.add(name) : this.classList.remove(name)),
       contains: (name) => names().includes(name),
+      replace: (name, by) => (this.className = names().map((each) => (each === name ? by : each)).join(' ')),
     };
   }
   append(...nodes) {
@@ -50,6 +51,18 @@ class FakeNode {
   }
   remove() {
     this.parentNode?.removeChild(this);
+  }
+  // A copy without its children, as an aura's halo is of a figure.
+  cloneNode() {
+    const copy = new FakeNode(this.tagName);
+    copy.className = this.className;
+    copy.attributes = { ...this.attributes };
+    return copy;
+  }
+  before(node) {
+    node.parentNode?.removeChild(node);
+    node.parentNode = this.parentNode;
+    this.parentNode?.childNodes.splice(this.parentNode.childNodes.indexOf(this), 0, node);
   }
   replaceChildren(...nodes) {
     for (const child of this.childNodes) if (child instanceof FakeNode) child.parentNode = null;

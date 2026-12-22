@@ -3,7 +3,9 @@
 // the glowing trail and the three pets (chowańce), bought for
 // Punkty Systemu once each, never below none, a second quick tap buying
 // nothing more; the tiger only with a mount from the Stajnia. What is owned
-// is worn and taken off, one of a kind at a time, and with a frame the name
+// is worn and taken off, one of a kind at a time (of the pets up to three go
+// along on an exploration, and one or none stands on the portrait), and with
+// a frame the name
 // may take its colour in the chat, the Ranking, the Znajomi, the Drużyna,
 // the Gildia and on the card another player sees. And the Rozszerzenia: a
 // bigger bag for one character, a bigger chest for the whole account.
@@ -12,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
-import { bagCapacity, cosmeticBlock, cosmeticsOf, nameColor, spaceBlock, spacePlaces, wearBlock } from '../src/engine/index.js';
+import { afterWearing, bagCapacity, cosmeticBlock, cosmeticsOf, nameColor, petsBlock, petsOnTrip, spaceBlock, spacePlaces, wearBlock } from '../src/engine/index.js';
 import { combatantView, playerCombatant } from '../src/engine/combatant.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -147,7 +149,7 @@ describe('the Sklep Systemu in the engine', () => {
   });
 
   test('the stored state holds only what the data has, owned once, worn only when owned and of its kind', () => {
-    assert.deepEqual(cosmeticsOf(null, content), { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, campStyle: null, form: null, nameFromFrame: false });
+    assert.deepEqual(cosmeticsOf(null, content), { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, pets: [], outfit: null, campStyle: null, form: null, nameFromFrame: false });
     assert.deepEqual(cosmeticsOf({}, content), cosmeticsOf(null, content));
     const stored = {
       owned: ['frame-gold', 'frame-gold', 'nope', 'bg-camp', 'constructor'],
@@ -156,7 +158,7 @@ describe('the Sklep Systemu in the engine', () => {
       mountSkin: 'bg-camp',
       nameFromFrame: 'tak',
     };
-    assert.deepEqual(cosmeticsOf(stored, content), { owned: ['frame-gold', 'bg-camp'], frame: 'frame-gold', background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, campStyle: null, form: null, nameFromFrame: false });
+    assert.deepEqual(cosmeticsOf(stored, content), { owned: ['frame-gold', 'bg-camp'], frame: 'frame-gold', background: null, mountSkin: null, aura: null, trail: null, pet: null, pets: [], outfit: null, campStyle: null, form: null, nameFromFrame: false });
     assert.deepEqual(cosmeticsOf({ owned: 'frame-gold', frame: 'frame-gold' }, content).owned, []);
   });
 
@@ -229,7 +231,7 @@ describe('the Sklep Systemu in the engine', () => {
     }
     // The mossling hops about the figure (styles.css, scene-pet-roam): a hop
     // a sheet, nine frames at ten a second, eight hops to the keyframes' loop.
-    assert.deepEqual(item('mossling').pet.walk, { file: 'art/pets/mossling-hop.png', size: 64, frames: 9, fps: 10, roam: true });
+    assert.deepEqual(item('mossling').pet.walk, { file: 'art/pets/mossling-hop.png', size: 64, frames: 9, fps: 10, roam: true, feet: 2 });
     // The wisp behind the character, the fox and the raven ahead of it.
     assert.deepEqual(['fox', 'raven', 'wisp'].map((id) => [item(id).pet.foot.behind ?? false, item(id).pet.ride.behind ?? false]), [[false, false], [false, false], [true, true]]);
     // Both wisps fly about the whole scene (styles.css, scene-pet-fly-x; the
@@ -237,6 +239,49 @@ describe('the Sklep Systemu in the engine', () => {
     // niebieskiego”), from the blue one's place when the animations are off.
     assert.deepEqual(['wisp', 'ember-wisp'].map((id) => item(id).pet.walk.fly), [true, true]);
     assert.deepEqual(['foot', 'ride', 'portrait'].map((place) => item('ember-wisp').pet[place]), ['foot', 'ride', 'portrait'].map((place) => ({ ...item('wisp').pet[place], ...(place === 'portrait' && { file: 'art/pets/ember-wisp-portrait.png' }) })));
+  });
+
+  // The author, 22.12.2026: „możliwość włączenia na raz więcej niż jednego
+  // chowańca (do 3) na ekranie eksploracji (z jednym wyświetlanym tylko w
+  // portrecie na karcie postaci - lub wcale)”.
+  test('up to three pets go along in their order, and one or none stands on the portrait', () => {
+    const owned = ['fox', 'raven', 'wisp', 'cat', 'aura-system'];
+    assert.equal(petsOnTrip(content), 3);
+    const worn = cosmeticsOf({ owned, pet: 'cat', pets: ['wisp', 'fox', 'raven'] }, content);
+    assert.deepEqual([worn.pet, worn.pets], ['cat', ['wisp', 'fox', 'raven']]);
+    // None on the portrait, or none on the way, each by itself.
+    assert.deepEqual([cosmeticsOf({ owned, pet: null, pets: ['fox'] }, content)].map(({ pet, pets }) => [pet, pets]), [[null, ['fox']]]);
+    assert.deepEqual([cosmeticsOf({ owned, pet: 'fox', pets: [] }, content)].map(({ pet, pets }) => [pet, pets]), [['fox', []]]);
+    // A character from before there were three keeps its one pet in both places.
+    assert.deepEqual(cosmeticsOf({ owned, pet: 'raven' }, content).pets, ['raven']);
+    assert.deepEqual(cosmeticsOf({ owned }, content).pets, []);
+    // Only its own pets, each once, never a fourth, whatever is stored.
+    assert.deepEqual(cosmeticsOf({ owned, pets: ['dog', 'fox', 'fox', 'aura-system', 7, null, 'raven', 'wisp', 'cat'] }, content).pets, ['fox', 'raven', 'wisp']);
+    assert.deepEqual(cosmeticsOf({ owned, pets: 'fox' }, content).pets, []);
+
+    const stored = cosmeticsOf({ owned }, content);
+    for (const pets of [[], ['fox'], ['wisp', 'fox', 'raven']]) assert.equal(petsBlock(pets, stored, content), null, pets.join());
+    assert.deepEqual(petsBlock(['wisp', 'fox', 'raven', 'cat'], stored, content), { code: 'too_many_pets', message: 'Na wyprawę idą najwyżej 3 chowańce. Najpierw odznacz jednego z nich.' });
+    for (const pets of [undefined, null, 'fox', { 0: 'fox' }, ['fox', 'fox']]) assert.equal(petsBlock(pets, stored, content).code, 'invalid_pets', JSON.stringify(pets));
+    assert.equal(petsBlock(['fox', 'dog'], stored, content).code, 'not_owned');
+    for (const id of ['aura-system', 'nope', 'constructor', null, 7]) assert.equal(petsBlock([id], stored, content).code, 'invalid_cosmetic', String(id));
+  });
+
+  test('a page from before there were three wears its one pet in both places', () => {
+    const character = { classId: 'warrior' };
+    const owned = ['fox', 'raven', 'wisp', 'cat'];
+    const after = (stored, id) => {
+      const { pet, pets } = cosmeticsOf(afterWearing('pet', id, cosmeticsOf({ owned, ...stored }, content), character), content);
+      return [pet, pets];
+    };
+    // As before for a character with one pet or none.
+    assert.deepEqual(after({}, 'fox'), ['fox', ['fox']]);
+    assert.deepEqual(after({ pet: 'fox' }, 'raven'), ['raven', ['raven']]);
+    assert.deepEqual(after({ pet: 'fox' }, null), [null, []]);
+    // Chosen meanwhile on a newer page, the others stay on the way.
+    assert.deepEqual(after({ pet: 'fox', pets: ['fox', 'raven', 'wisp'] }, 'cat'), ['cat', ['cat', 'raven', 'wisp']]);
+    assert.deepEqual(after({ pet: 'fox', pets: ['raven', 'fox'] }, null), [null, ['raven']]);
+    assert.deepEqual(after({ pet: null, pets: ['fox', 'raven', 'wisp'] }, 'cat'), ['cat', ['cat', 'fox', 'raven']]);
   });
 
   test('an outfit is for the characters of its class, and worn in its own place (763 A)', () => {
@@ -289,7 +334,7 @@ describe('the Sklep Systemu through the API', () => {
 
   test('a new character owns nothing and wears nothing', async () => {
     const { character } = (await as('kupiec', 'GET', '/api/character')).data;
-    assert.deepEqual(character.cosmetics, { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, outfit: null, campStyle: null, form: null, nameFromFrame: false });
+    assert.deepEqual(character.cosmetics, { owned: [], frame: null, background: null, mountSkin: null, aura: null, trail: null, pet: null, pets: [], outfit: null, campStyle: null, form: null, nameFromFrame: false });
     assert.equal(character.nameColor, null);
     // The page has the cosmetics and the words of the shop.
     const { cosmetics } = (await call('GET', '/api/content')).data;
@@ -407,6 +452,59 @@ describe('the Sklep Systemu through the API', () => {
     assert.equal((await wear('kupiec', 'pet', null)).data.character.cosmetics.pet, null);
     assert.equal((await as('sasiad', 'GET', '/api/profile/Kupiec')).data.profile.pet, null);
     assert.equal((await stored('Kupiec')).system_points, 200);
+  });
+
+  test('up to three pets go along and one or none stands on the portrait, each chosen by itself', async () => {
+    await player('sasiad', 'Sasiad');
+    await points('Kupiec', 4000);
+    for (const id of ['fox', 'wisp', 'raven', 'cat']) assert.equal((await buy('kupiec', id)).status, 200, id);
+    const pets = (body) => as('kupiec', 'POST', '/api/cosmetics/pets', body);
+    const chosen = ({ data }) => [data.character.cosmetics.pets, data.character.cosmetics.pet];
+
+    // The way alone, the portrait alone, and both at once.
+    assert.deepEqual(chosen(await pets({ pets: ['cat', 'wisp', 'fox'] })), [['cat', 'wisp', 'fox'], null]);
+    assert.deepEqual(chosen(await pets({ portrait: 'raven' })), [['cat', 'wisp', 'fox'], 'raven']);
+    assert.deepEqual(chosen(await pets({ pets: ['fox'], portrait: null })), [['fox'], null]);
+    assert.deepEqual(chosen(await pets({ pets: ['fox', 'cat', 'raven'], portrait: 'cat' })), [['fox', 'cat', 'raven'], 'cat']);
+
+    // Refused, and nothing changes: a fourth, one twice, one not its own,
+    // no choice at all, or no pet.
+    const refused = async (body) => {
+      const { status, data } = await pets(body);
+      return [status, data.error?.code];
+    };
+    assert.deepEqual(await refused({ pets: ['fox', 'cat', 'raven', 'wisp'] }), [409, 'too_many_pets']);
+    assert.deepEqual(await refused({ pets: ['fox', 'fox'] }), [400, 'invalid_pets']);
+    assert.deepEqual(await refused({}), [400, 'invalid_pets']);
+    assert.deepEqual(await refused({ pets: null }), [400, 'invalid_pets']);
+    assert.deepEqual(await refused({ pets: ['dog'] }), [403, 'not_owned']);
+    assert.deepEqual(await refused({ pets: ['fox'], portrait: 'dog' }), [403, 'not_owned']);
+    assert.deepEqual(await refused({ portrait: 'frame-gold' }), [400, 'invalid_cosmetic']);
+    const { character } = (await as('kupiec', 'GET', '/api/character')).data;
+    assert.deepEqual([character.cosmetics.pets, character.cosmetics.pet], [['fox', 'cat', 'raven'], 'cat']);
+    // The card another player sees has the portrait's.
+    assert.equal((await as('sasiad', 'GET', '/api/profile/Kupiec')).data.profile.pet, 'cat');
+
+    // Another cosmetic leaves both as they are, and a page from before there
+    // were three changes the one it knows.
+    await buy('kupiec', 'trail-light');
+    assert.deepEqual(chosen(await wear('kupiec', 'trail', 'trail-light')), [['fox', 'cat', 'raven'], 'cat']);
+    assert.deepEqual(chosen(await wear('kupiec', 'pet', 'wisp')), [['wisp', 'fox', 'raven'], 'wisp']);
+    assert.deepEqual(chosen(await wear('kupiec', 'pet', null)), [['fox', 'raven'], null]);
+  });
+
+  test('a character from before there were three keeps its pet in both places, with nothing moved', async () => {
+    const before = JSON.stringify({ owned: ['fox', 'raven'], pet: 'raven', nameFromFrame: false });
+    await (await db()).prepare('UPDATE characters SET cosmetics = ? WHERE name = ?').bind(before, 'Kupiec').run();
+    const { character } = (await as('kupiec', 'GET', '/api/character')).data;
+    assert.deepEqual([character.cosmetics.pet, character.cosmetics.pets], ['raven', ['raven']]);
+    assert.equal((await stored('Kupiec')).cosmetics, before);
+    const two = (await as('kupiec', 'POST', '/api/cosmetics/pets', { pets: ['raven', 'fox'] })).data.character.cosmetics;
+    assert.deepEqual([two.pet, two.pets], ['raven', ['raven', 'fox']]);
+    // Taken off the portrait alone, it still goes along.
+    await (await db()).prepare('UPDATE characters SET cosmetics = ? WHERE name = ?').bind(before, 'Kupiec').run();
+    const bare = (await as('kupiec', 'POST', '/api/cosmetics/pets', { portrait: null })).data.character.cosmetics;
+    assert.deepEqual([bare.pet, bare.pets], [null, ['raven']]);
   });
 
   test('migration 0201 gives the 200 back to each character that bought the Ognisty ognik for 1000 (0.7.8)', async () => {

@@ -29,6 +29,7 @@ import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
+import { inShop, limitedLabel } from './limited-goods.js';
 import { systemPoints } from './quests.js';
 import { call, state } from './state.js';
 import { confirmAction, foldPart, toast, withButton } from './ui.js';
@@ -210,15 +211,17 @@ export function campStylesList(character) {
 // The looks of the whole camp: its own first, then those of the Sklep
 // Systemu, each with a picture of the camp in it.
 function stylesPart(character, words) {
+  const styles = (state.content?.cosmetics?.items ?? []).filter((item) => item.kind === 'campStyle' && inShop(item, character));
+  const plain = { id: null, look: 'plain', name: words.stylePlain, description: words.stylePlainLine };
+  return h('ul', { class: 'camp-style-list' }, [plain, ...styles].map((style) => campStyleCard(style, character)));
+}
+
+// A look of the camp's card, here and in the Sklep Systemu's „Limitowane”
+// while it is sold only until some day (limited-goods.js), with until when.
+export function campStyleCard(style, character) {
   const worn = character.cosmetics?.campStyle ?? null;
   const owned = character.cosmetics?.owned ?? [];
-  const styles = (state.content?.cosmetics?.items ?? []).filter((item) => item.kind === 'campStyle');
-  const plain = { id: null, look: 'plain', name: words.stylePlain, description: words.stylePlainLine };
-  return h(
-    'ul',
-    { class: 'camp-style-list' },
-    [plain, ...styles].map((style) => styleCard(style, { worn: style.id === worn, owned: style.id === null || owned.includes(style.id) }, character, words)),
-  );
+  return styleCard(style, { worn: style.id === worn, owned: style.id === null || owned.includes(style.id) }, character, state.content.winter.texts);
 }
 
 function styleCard(style, { worn, owned }, character, words) {
@@ -230,6 +233,7 @@ function styleCard(style, { worn, owned }, character, words) {
       'span',
       { class: 'camp-style-text' },
       h('strong', { class: 'camp-style-name' }, style.name, worn && [' ', h('span', { class: 'chip chip--success', text: words.styleWorn })]),
+      limitedLabel(style, owned),
       h('span', { class: 'camp-style-line', text: style.description }),
       !owned && h('span', { class: 'shop-price camp-decor-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(style.price)),
       worn

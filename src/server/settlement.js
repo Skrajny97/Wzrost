@@ -2418,7 +2418,7 @@ async function putIntoChamber(context, body) {
   if (refusal === 'chamber_full') throw new ApiError(409, 'chamber_full', 'Wszystkie miejsca w Komorze Czasu są zajęte.');
   if (refusal) throw new ApiError(409, refusal, 'Tego przedmiotu Komora Czasu nie przyjmie.');
   const { id, equippedSlot, ...data } = item;
-  const next = { ...stored, chamber: putInChamber(entries, id, data, context.now, content()), relations: grow(stored.relations, content().settlement.hermit) };
+  const next = { ...stored, chamber: putInChamber(entries, id, data, context.now, content()) };
   const db = context.env.DB;
   await atomically(db, [
     sameVersion(db, row),
@@ -2429,9 +2429,11 @@ async function putIntoChamber(context, body) {
   return json({ put: { id }, character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
-// { service: "chamber-take", id }: an item of the Komora Czasu back to the
-// bag, while it has a free place: without the binding once its time is up
-// (chamberTaken), else bound as it went in, its time lost.
+// { service: "chamber-take", id, ready }: an item of the Komora Czasu back
+// to the bag, while it has a free place: without the binding once its time
+// is up (chamberTaken), else bound as it went in, its time lost. „Odbierz”
+// sends `ready`: then only once its time is up by the server's clock, as a
+// page with a clock ahead of it shows an item ready too soon.
 async function takeFromChamber(context, body) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -2442,7 +2444,11 @@ async function takeFromChamber(context, body) {
   if (!entry) throw new ApiError(404, 'item_not_found', 'Tego przedmiotu nie ma już w Komorze Czasu.');
   if (bagCapacityOf(player, context.now) - bagPlaces(player) < 1) throw new ApiError(409, 'bag_full', 'Zrób miejsce w plecaku.');
   const { item, unbound } = chamberTaken(entry, context.now);
-  const next = { ...stored, chamber: entries.filter((one) => one !== entry) };
+  if (body.ready === true && !unbound) throw new ApiError(409, 'not_ready', 'Znamię jeszcze nie zeszło z tego przedmiotu. Spróbuj za chwilę.');
+  // The relation grows with an item collected once ready, never with one put
+  // in, or putting and taking out would raise it for nothing.
+  const relations = unbound ? grow(stored.relations, content().settlement.hermit) : stored.relations;
+  const next = { ...stored, chamber: entries.filter((one) => one !== entry), relations };
   const db = context.env.DB;
   await atomically(db, [
     sameVersion(db, row),

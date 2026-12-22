@@ -1,0 +1,124 @@
+{
+  "$comment": "English texts of data/faq.json (src/engine/overlay.js), by the id of each topic, screen and question. A question the author wrote or rewrote in the Panel autora is translated by machine (src/server/faq.js).",
+  "topics": {
+    "start": {
+      "name": "Explorations and time"
+    },
+    "character": {
+      "name": "Character and evolutions"
+    },
+    "items": {
+      "name": "Items and trading"
+    },
+    "players": {
+      "name": "Arena, guilds and pacts"
+    },
+    "account": {
+      "name": "Account and System Points"
+    },
+    "other": {
+      "name": "Other questions"
+    }
+  },
+  "screens": {
+    "settings": {
+      "label": "Open the Settings"
+    },
+    "combat": {
+      "label": "Go to Combat"
+    },
+    "character": {
+      "label": "Go to Character"
+    },
+    "skills": {
+      "label": "Go to Skills"
+    },
+    "evolution": {
+      "label": "Go to Evolution"
+    },
+    "camp": {
+      "label": "Go to the Camp"
+    },
+    "professions": {
+      "label": "Go to Professions"
+    },
+    "settlement": {
+      "label": "Go to the Settlement"
+    },
+    "hermit": {
+      "label": "Go to the Hermit"
+    },
+    "market": {
+      "label": "Go to the Marketplace"
+    },
+    "arena": {
+      "label": "Go to the Arena"
+    },
+    "guild": {
+      "label": "Go to the Guild"
+    },
+    "party": {
+      "label": "Go to the Pact"
+    },
+    "shop": {
+      "label": "Go to the System Shop"
+    },
+    "tutorials": {
+      "label": "Go to the Tutorials"
+    }
+  },
+  "entries": {
+    "away": {
+      "question": "Does an exploration go on when I close the game?",
+      "answer": "Yes. An exploration, a rest, work in a profession and building in the Camp all go on, even with the phone switched off. The exploration's report waits until you come back to the game."
+    },
+    "time-points": {
+      "question": "Where do Time Points come from and what are they for?",
+      "answer": "One Time Point takes a minute off an exploration, a rest, work in a profession or building in the Camp. You use them with the “Skip” button.\nYou get Time Points:\n- one every 30 minutes, also while you are not playing,\n- one for each minute in the game, up to 60 a day,\n- for new character and class levels,\n- for the chests of the narrator's quests.\nThe Hermit in the Settlement sells you up to 30 a day for gold. To see how many you have, tap the gold in the top bar."
+    },
+    "defeat": {
+      "question": "What do I lose after a defeat on an exploration?",
+      "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level: at most half of what the next level needs, and from level 250 at most a quarter.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
+    },
+    "evolution": {
+      "question": "At what level are the evolutions?",
+      "answer": "What counts is the class level, not the character's. The evolutions wait at class levels 50, 100, 200, 300 and 400. Before each one spend all your Skill Points, and before the first one choose a side path too.\nAt the first evolution you pick one of two ways, and the next ones lead further along it."
+    },
+    "evolution-change": {
+      "question": "Can I change the evolution I chose?",
+      "answer": "Yes, at the Hermit's in the Settlement. The first change is free, and each one after it costs gold. You start the new evolution's skills from zero, and the points from the old ones come back to spend."
+    },
+    "skin": {
+      "question": "How do I change my character's skin tone or sex?",
+      "answer": "In the Settings, under the gear in the top bar. You pick the skin tone by “Skin tone” and the sex by “Look”. The change is free, and you can make it as often as you like."
+    },
+    "bound": {
+      "question": "Why can't I sell an item to another player?",
+      "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points."
+    },
+    "market": {
+      "question": "How do I sell things to other players?",
+      "answer": "On the Marketplace in the Settlement, from character level 20. You can put up items, herbs, potions, materials and cards. An offer waits up to 24 hours, and you can have 5 offers at a time. When something sells, the Marketplace takes 1% of the price. What nobody buys comes back to you."
+    },
+    "arena": {
+      "question": "How does the Arena work?",
+      "answer": "The Arena is in the Settlement, from character level 25. You have 5 fights a day. You pick one of three rivals and the fight takes place at once, as the rival's character defends itself. Yours does too when someone challenges it.\nYou fight with your own gear and skills, without companions and potions. With your companions you fight in the Team Arena.\nOn Monday at midnight the week's table closes and you can claim the reward for your place."
+    },
+    "guild": {
+      "question": "How do I join a guild or found my own?",
+      "answer": "A guild's leader or a deputy invites new members. Write in the chat that you are looking for a guild, and you will find the invitation in the Community, in the Guild part.\nYou can found a guild of your own from character level 30, for 1000 gold."
+    },
+    "party": {
+      "question": "How do I play together with friends?",
+      "answer": "Make a Pact in the Community, from character level 10. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. Everyone gets their own loot. Your class levels may differ by at most 30, and above class level 100 by 50."
+    },
+    "device": {
+      "question": "How do I play on another phone or on a computer?",
+      "answer": "Sign in there with the same login and password or the same Google account. Your characters and progress are kept on the server, so there is nothing to move.\nForgot your password? Tap “I forgot my password” on the sign-in screen and we will send a link to the account's e-mail."
+    },
+    "system-points": {
+      "question": "Where do System Points come from and what can I spend them on?",
+      "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue."
+    }
+  }
+}

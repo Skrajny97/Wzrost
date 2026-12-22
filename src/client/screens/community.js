@@ -94,7 +94,7 @@ import { language, t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { GOODS_KINDS, goodsArt, goodsHeading, goodsKindName, ownedCount, ownedGoods } from '../goods.js';
 import { appendMention, matchingPeople, taggedParts, typedMention, withMention } from '../mentions.js';
-import { linkedText } from '../links.js';
+import { faqMarks, linkedText, namesFaq } from '../links.js';
 import { slideInRow } from '../slide-row.js';
 import { squareDoors } from '../square-doors.js';
 import { openProfile } from '../profile.js';
@@ -111,6 +111,12 @@ import { tradeBanner } from './trade.js';
 // The links in a message (links.js): the admin's, and those of a guild's
 // leader and deputies in its channels (#360), as the server marks them.
 const hasLink = (message) => (message.links === true || message.role === 'admin') && /https?:\/\//i.test(message.text);
+
+// A message's words with what in them leads somewhere: the addresses where
+// it may hold them (hasLink), and the questions of the FAQ it names, which
+// anyone may send (../links.js, faqMarks).
+const hasWay = (message) => hasLink(message) || namesFaq(message.text ?? '');
+const withWays = (message) => (hasLink(message) ? linkedText(message.text) : [message.text]).flatMap((part) => (typeof part === 'string' ? faqMarks(part) : [part]));
 
 // The most messages the page keeps; older ones leave from the top.
 const SHOWN = 200;
@@ -1203,7 +1209,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       // The admin's message with links: its words with the links to tap, and
       // a tap beside them opens what can be done with it. One's own message
       // opens its own sheet (ownActions).
-      hasLink(message)
+      hasWay(message)
         ? h(
             'p',
             {
@@ -1214,7 +1220,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                 else actions(message);
               },
             },
-            linkedText(message.text).flatMap((part) => (typeof part === 'string' ? withTags(part, message) : [part])),
+            withWays(message).flatMap((part) => (typeof part === 'string' ? withTags(part, message) : [part])),
           )
         : h('button', { type: 'button', class: 'chat-text chat-text--button', onClick: () => (message.own ? ownActions(message) : actions(message)) }, withTags(message.text, message)),
       ...translation(message),
@@ -1397,7 +1403,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   function ownActions(message) {
     openSheet(
       h('h2', { class: 'sheet-title chat-sheet', text: message.name }),
-      hasLink(message) ? h('p', { class: 'sheet-text chat-sheet-text' }, linkedText(message.text)) : h('p', { class: 'sheet-text chat-sheet-text', text: message.text }),
+      hasWay(message) ? h('p', { class: 'sheet-text chat-sheet-text' }, withWays(message)) : h('p', { class: 'sheet-text chat-sheet-text', text: message.text }),
       h('div', { class: 'chat-sheet-actions' }, pinAction(message), act(t('Usuń wiadomość'), () => deleteOwn(message), 'danger')),
     );
   }
@@ -1538,7 +1544,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     };
     openSheet(
       h('h2', { class: 'sheet-title chat-sheet', text: message.name }),
-      hasLink(message) ? h('p', { class: 'sheet-text chat-sheet-text' }, linkedText(message.text)) : h('p', { class: 'sheet-text chat-sheet-text', text: message.text }),
+      hasWay(message) ? h('p', { class: 'sheet-text chat-sheet-text' }, withWays(message)) : h('p', { class: 'sheet-text chat-sheet-text', text: message.text }),
       h(
         'div',
         { class: 'chat-sheet-actions' },

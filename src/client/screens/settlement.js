@@ -2015,8 +2015,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       return;
     }
     // A page of the Pustelnik's hut (#548): a space's squares, or one of
-    // its pages (hermit.js).
-    if (place.id === 'hermitage' && !place.soon && hermitAt.tab && data.hermit?.spaces) {
+    // its pages (hermit.js); his card table (RESIDENT_CARDS) stays under
+    // his bust.
+    if (place.id === 'hermitage' && !place.soon && HERMIT_TABS.includes(hermitAt.tab) && data.hermit?.spaces) {
       fill(
         container,
         ...hermitPage(data.hermit, {
@@ -2061,8 +2062,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       // Szczęsny's card (#380, the author, 16.12.2026: „W Salonie Gier
       // powinny się kafelki wyświetlać pod Szczęsnym nie nad nim”).
       place.id === 'casino' && !place.soon && casinoPanel(),
-      // The Pustelnik's two spaces as squares under his card (#548).
-      place.id === 'hermitage' && !place.soon && data.hermit?.spaces && hermitBoard(data.hermit, { base: `${SETTLEMENT}/${place.id}`, open: (event, hash) => openView(event, hash, HISTORY_KEY) }),
+      // The Pustelnik's two spaces as squares under his card (#548), not
+      // over his card table while a match is on it.
+      place.id === 'hermitage' && !place.soon && !compact && data.hermit?.spaces && hermitBoard(data.hermit, { base: `${SETTLEMENT}/${place.id}`, open: (event, hash) => openView(event, hash, HISTORY_KEY) }),
       // The resident's card table under its bust (904 B, mock-up 910.2).
       plays && cardsOpen && residentCardsPanel(resident),
       !place.soon && resident && !compact && services(resident),
@@ -2139,7 +2141,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       if (gone || !data || next.place !== placeId) return false;
       if (placeId === 'casino' && casino) casinoAt = { tab: next.tab ?? null, sub: next.sub ?? null };
       else if (placeId === 'arena' && pvpArena) arenaAt = { tab: next.tab ?? null, sub: next.sub ?? null };
-      else if (placeId === 'hermitage') hermitAt = { tab: next.tab ?? null, sub: next.sub ?? null };
+      // Not to his card table's address or from it, which opens or closes
+      // the table as the hut is mounted.
+      else if (placeId === 'hermitage' && ![hermitAt.tab, next.tab].includes(RESIDENT_CARDS)) hermitAt = { tab: next.tab ?? null, sub: next.sub ?? null };
       else return false;
       render();
       return true;

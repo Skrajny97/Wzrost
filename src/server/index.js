@@ -4,6 +4,7 @@
 import { accountNameHintSeen, confirmAge, deleteAccount, login, logout, me, ratingAsked, register, setAccountName, setLanguage } from './accounts.js';
 import { authorPanel, authorSearch, authorSkillDemo, authorSkills, bugReportImage, resolveBugReport } from './author.js';
 import { authorNews, deleteNews, dismissDraft, editNews, listNews, publishNews, seeNews } from './news.js';
+import { addFaq, authorFaq, deleteFaq, editFaq, hideFaq, listFaq, moveFaq } from './faq.js';
 import { BUG_IMAGE, reportBug } from './bugs.js';
 import { getOnline, getOnlinePlayers } from './online.js';
 import { buyAvatar, cancelAvatar, claimAvatar } from './avatar.js';
@@ -65,7 +66,7 @@ import { attackConquest, challengeConquest, claimConquestChest, getConquest, set
 import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
-import { buyCosmetic, buySpace, setNameColor, wearCosmetic } from './cosmetics.js';
+import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
 import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
@@ -209,6 +210,14 @@ const routes = [
   ['POST', '/api/author/news/delete', deleteNews],
   ['POST', '/api/author/news/dismiss', dismissDraft],
   ['GET', '/api/news', listNews],
+  // The FAQ, and the author's hand on it (faq.js).
+  ['GET', '/api/faq', listFaq],
+  ['GET', '/api/author/faq', authorFaq],
+  ['POST', '/api/author/faq', addFaq],
+  ['POST', '/api/author/faq/edit', editFaq],
+  ['POST', '/api/author/faq/move', moveFaq],
+  ['POST', '/api/author/faq/hide', hideFaq],
+  ['POST', '/api/author/faq/delete', deleteFaq],
   ['GET', '/api/online', getOnline],
   ['GET', '/api/online/players', getOnlinePlayers],
   ['POST', '/api/news/seen', seeNews],
@@ -280,6 +289,7 @@ const routes = [
   ['POST', '/api/cosmetics/buy', buyCosmetic],
   ['POST', '/api/cosmetics/space', buySpace],
   ['POST', '/api/cosmetics/wear', wearCosmetic],
+  ['POST', '/api/cosmetics/pets', choosePets],
   ['POST', '/api/cosmetics/name-color', setNameColor],
   // Punkty Systemu bought for money (payments.js), only where PAYMENTS names
   // a gateway; the gateway's own news comes to /notify/<its name>.
