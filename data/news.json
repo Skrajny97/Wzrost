@@ -3325,6 +3325,11 @@
       "id": "0.8.46",
       "title": "Wersja 0.8.46",
       "body": "- Wyprawy mieszczą się teraz na jednym ekranie: miejsce, wyprawa w toku, kraina i raport. Resztę otworzysz kwadratami pod obrazem, np. Opcje, Łupy albo Bestiariusz.\n- Od 201. poziomu za idącymi postaciami przesuwa się kraina. Dotąd było tam czarne tło.\n- Gdy narrator przedstawi Szybkie Polowanie, od razu zaprowadzi Cię do miejsca, w którym je znajdziesz.\n- Brama Wypraw: pasek bossa pokazuje HP w liczbach, a po ataku widać cios i spadający pasek. „Ataki” mówią, ile obrażeń zadała każda osoba.\n- Zanim założysz przedmiot, który nie jest przypisany do konta, gra zapyta, czy na pewno."
+    },
+    {
+      "id": "0.8.47",
+      "title": "Wersja 0.8.47",
+      "body": "- Przedmiot zrobiony w Warsztacie oddaje przy rozbieraniu najwyżej 60% części, z których powstał, także po ulepszeniach."
     }
   ]
 }
