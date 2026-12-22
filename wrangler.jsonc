@@ -327,9 +327,7 @@
         // here either.
         "PAYMENTS": "",
         "PAYMENTS_WEB": "",
-        "AUTOPAY_HOST": "https://testpay.autopay.eu",
-        // The question to Apple's push service (src/server/apns-probe.js).
-        "APNS_PROBE": "on"
+        "AUTOPAY_HOST": "https://testpay.autopay.eu"
       },
       "triggers": {
         "crons": ["* * * * *"]
