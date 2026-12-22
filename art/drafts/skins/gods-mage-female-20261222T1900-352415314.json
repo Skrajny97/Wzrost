@@ -1,0 +1,23 @@
+{
+  "id": "gods-mage-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "young woman mage in the robes of the horned god of the underworld waters, cattle and magic of the old Slavs, tall adult heroine with realistic proportions and a small head, a beautiful woman's face with soft feminine features and big clear eyes, a womanly figure with a narrow waist, calm and mysterious, very long straight light brown hair, standing in the middle of the image, small full body figure from the top of the head to the feet, the whole figure and everything she holds well inside the image, about eight empty pixels on every side, a silver headband with two great curved silver bull horns, a long heavy open robe of very dark green velvet fitted at the waist with rich silver embroidery along the edges, a huge black bear fur mantle on the shoulders falling to the ground behind her, under it a white linen tunic whose hem hangs to the knees with a very wide band of deep red geometric Slavic folk embroidery, a broad belt with a big round buckle of carved dark oak holding a large piece of honey amber, dark boots, a tall staff of black twisted wood in one hand with a giant silver scaled serpent with an amber eye winding around it, the serpent's raised head at the top of the staff, epic, noble and mighty, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/gods-mage-male.png",
+      "usage": "the pattern of the outfit: the same idea, clothes, weapon, ornaments, colours, size and pixel art style as this character, but worn by a woman, not his face, hair or broad build"
+    },
+    {
+      "path": "src/client/art/portraits/mage-female.png",
+      "usage": "her own face, skin and long light brown hair as this character, not her poor clothes"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08028586684332954
+  },
+  "images": 4
+}
