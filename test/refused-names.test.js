@@ -263,6 +263,49 @@ describe('names already in the game', () => {
       assert.deepEqual(await waiting(), []);
     });
 
+    test('a new name at once, without waiting for the player: the written one, or one the System draws', async () => {
+      const give = (id, name) => as('szef', 'POST', '/api/author/names/give', { id, name });
+      await as('szef', 'POST', '/api/author/names', { kinds: ['character'], id: ids.ola });
+      const [order] = await waiting();
+      assert.equal((await as('ala', 'POST', '/api/author/names/give', { id: order.id })).status, 404, 'only the author');
+      for (const [name, code] of [['Olimpia', 'same_name'], ['Obsrane Jaja', 'invalid_name'], ['Alina', 'name_taken'], ['x', 'invalid_name']]) {
+        assert.equal((await give(order.id, name)).data.error.code, code, name);
+      }
+      const written = await give(order.id, 'Oliwka');
+      assert.deepEqual([written.status, written.data.name, written.data.waiting], [200, 'Oliwka', []]);
+      assert.equal((await one('SELECT name FROM characters WHERE id = ?', ids.ola)).name, 'Oliwka');
+      assert.equal((await one('SELECT outcome FROM refused_names')).outcome, 'given');
+      // Its player plays on at once, and reads of it.
+      assert.deepEqual(await renames('ola'), []);
+      assert.match((await as('ola', 'GET', '/api/character')).data.character.nameNotice, /Oliwka/);
+      assert.equal((await give(order.id, 'Oliwia')).data.error.code, 'gone');
+
+      // One drawn for a character; an account stays without a name.
+      await as('szef', 'POST', '/api/author/names', { kinds: ['character'], id: ids.ala });
+      const drawn = await give((await waiting())[0].id, ' ');
+      assert.ok(content.chat.names.generated.female.includes(drawn.data.name), drawn.data.name);
+      assert.equal((await one('SELECT name FROM characters WHERE id = ?', ids.ala)).name, drawn.data.name);
+      assert.equal((await as('ola', 'POST', '/api/account/name', { name: 'Wędrowiec' })).status, 200);
+      const account = (await one('SELECT user_id AS id FROM characters WHERE id = ?', ids.ola)).id;
+      const [asked] = (await as('szef', 'POST', '/api/author/names', { kinds: ['account'], id: account })).data.waiting;
+      const none = await give(asked.id, '');
+      assert.deepEqual([none.status, none.data.name, none.data.waiting], [200, null, []]);
+      const [again] = (await as('ola', 'POST', '/api/account/name', { name: 'Wędrowniczka' })).status === 200 ? (await as('szef', 'POST', '/api/author/names', { kinds: ['account'], id: account })).data.waiting : [];
+      assert.equal((await give(again.id, 'Podróżniczka')).data.name, 'Podróżniczka');
+      assert.equal((await one('SELECT account_name AS name FROM users WHERE id = ?', account)).name, 'Podróżniczka');
+
+      // A guild's name written, its tag drawn.
+      const id = await guild();
+      await as('szef', 'POST', '/api/author/names', { kinds: ['guild', 'tag'], id });
+      for (const order of await waiting()) {
+        const answer = await give(order.id, order.kind === 'guild' ? 'Leśna Straż' : '');
+        assert.equal(answer.status, 200, JSON.stringify(answer.data));
+      }
+      const now = await one('SELECT name, tag FROM guilds');
+      assert.equal(now.name, 'Leśna Straż');
+      assert.ok(names.guilds.some((one) => one.tag === now.tag), now.tag);
+    });
+
     test("a guild's name, tag or both, and an account's name", async () => {
       const id = await guild();
       const [found] = (await as('szef', 'GET', '/api/author/guilds?q=le%C5%9Bni')).data.guilds;

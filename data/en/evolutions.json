@@ -280,7 +280,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Grace",
-        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Healing removes all harmful effects and smites creatures."
       }
     },
@@ -304,7 +304,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Great Anointing",
-        "text": "Bonuses from blessings are 40% greater and are not split in a party. With no one at its side, it deals 25% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Bonuses from blessings are 40% greater and are not split in a party. With no one at its side, it deals 25% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blessings give more and are never split in a party."
       }
     },
@@ -388,7 +388,7 @@
       "weak": "Does not support or protect the party.",
       "trait": {
         "name": "Arrow of Fate",
-        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the Guild Expedition's guardians.",
+        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the bosses of the Expedition Gate.",
         "brief": "Heals for every enemy it defeats, and its critical hits pierce armour."
       }
     },
@@ -462,7 +462,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises a fallen ally once a fight, and healing smites creatures."
       }
     },
@@ -474,7 +474,7 @@
       "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Great Exorcism",
-        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of the blow's damage. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of the blow's damage. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Deals more sacred damage, most to spirits and demons, and heals from its blows."
       }
     },
@@ -486,7 +486,7 @@
       "weak": "Does less to save the party when things get dangerous.",
       "trait": {
         "name": "Prophecy",
-        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blesses the party from the start, and alone it hits harder."
       }
     },
@@ -647,7 +647,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Once a fight raises a fallen member of the party: they rise with 35% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Once a fight raises a fallen member of the party: they rise with 35% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises a fallen ally once a fight, and overhealing becomes a shield."
       }
     },
@@ -659,7 +659,7 @@
       "weak": "Does not heal or shield the party.",
       "trait": {
         "name": "Fire of Heaven",
-        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Deals more sacred damage, most to spirits and demons, and may blind the enemy."
       }
     },
@@ -671,7 +671,7 @@
       "weak": "Heals the party only once a fight.",
       "trait": {
         "name": "Gift of Sight",
-        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blesses the party from the start, and the first blow at each member misses."
       }
     },
@@ -830,7 +830,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Once a fight raises every fallen member of the party: each rises with 40% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Once a fight raises every fallen member of the party: each rises with 40% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises every fallen ally once a fight, and healing smites creatures."
       }
     },
@@ -853,7 +853,7 @@
       "weak": "Heals only once a fight, when someone in the party falls.",
       "trait": {
         "name": "Omniscience",
-        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blesses the party from the start, and enemy blows miss more often."
       }
     },

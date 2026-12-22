@@ -3668,17 +3668,17 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
-## Brama Wypraw: tydzień bossów (flaga GUILD_GATE, wyłączona, 22.12.2026)
+## Brama Wypraw: tydzień bossów (flaga GUILD_GATE, w grze od 0.8.45, 22.12.2026)
 
 Autor (22.12.2026): „Kolejna sprawa dotycząca Gildii to problem z Bramą Wypraw - trwa to wszystko za krótko. Powinien być solidny rework i podział na dni, że każdego dnia trzeba działać i jak uda się wszystkie bossy dzień po dniu w tygodniu pokonać to na końcu tygodnia jest jeden główny boss tygodnia. Codzienne bossy wtedy powinny dawać złoto, materiały i czasem jakiś przedmiot (od epickiego do mitycznego z wiadomym skalowaniem prawdopodobieństwa), a boss tygodnia - jeszcze lepsze materiały, czasem jakieś inne rzeczy typu zioła, mikstury itp. w drobnych ilościach, złoto, ale przede wszystkim przedmioty, tym razem w zakresie legendarne-boskie. Boss tygodnia powinien być dość trudny do pokonania.”
 
 Oceny autora z 22.12.2026:
 - wygląd (3055) odrzucony: „Zbyt rozjechana ta makieta, powinna być bardziej skondensowane wszystko, dążymy do kafelkowości jak wszędzie a nie scrollowania”; zasad, liczb ani nagród nie zakwestionował;
-- drugi wygląd, z kafelków (3063), też odrzucony: „zbyt nieestetycznie, napaćkane, za mało spójności stylistycznej”. Dwa nowe wyglądy do wyboru: punkt 15;
+- drugi wygląd, z kafelków (3063), też odrzucony: „zbyt nieestetycznie, napaćkane, za mało spójności stylistycznej”. Trzeci, malowana scena, przyjęty: punkt 15;
 - boss niepokonany w swoim dniu (3056): A, czeka do końca tygodnia;
 - kwestia narratora (3057), słowa autora: „Codziennie o północy przy Bramie pojawia się nowy boss. Możesz atakować 3 razy dziennie. Pokonajcie wszystkich sześciu, a staniecie w szranki z Nemezis”. Dlatego boss tygodnia nazywa się w grze **Nemezis** (po angielsku Nemesis), a imię czempiona stoi pod tą nazwą.
 
-Kod jest gotowy, ale za flagą: do gry trafi po akceptacji nowych makiet. Do tego czasu Brama prowadzi trasę minut (621 A).
+Brama ma bossów tam, gdzie włączona jest `GUILD_GATE`: w grze od 0.8.45.
 
 1. **Dlaczego trwało za krótko.** HP strażników liczyło się z tabeli „typowych” obrażeń (`beast.damage`), a prawdziwe postacie biją wielokrotnie mocniej. Pięcioosobowa gildia na 200. poziomie zabijała strażnika 0,5–1,1 ciosu całej gildii razem, na 300. poziomie 0,2–0,4 ciosu.
 2. **Tydzień.** Od poniedziałku do soboty codziennie o północy (czas polski) przychodzi jeden boss: sześć różnych stworów elitarnych z całej gry, losowanych dla gildii, bez tych z zeszłego tygodnia. W niedzielę przychodzi boss tygodnia, czempion, o ile padła cała szóstka. Stoi do północy. Podział 6 + 1 wygrał w symulacjach z 5 + weekend: przy dwóch dniach na bossa tygodnia padał on zwykłym gildiom w około połowie tygodni.
@@ -3707,12 +3707,25 @@ Kod jest gotowy, ale za flagą: do gry trafi po akceptacji nowych makiet. Do teg
 | luźna | 31–56% | 43–96% | 6–17% |
 
 14. **Narrator.** Nowa kwestia `guild-gate` ma słowa autora i wskazuje kafelki tygodnia; gra tylko tam, gdzie Brama ma bossów, a dawna (`guild-expedition`) tylko tam, gdzie jest trasa. Nagrania wybrał autor 22.12.2026: po polsku wersja 1, po angielsku wersja 2.
-15. **Ekran: jedna malowana scena (A) albo kwadraty (B), do wyboru autora.** W kodzie jest A, B istnieje tylko jako makieta.
+15. **Ekran: jedna malowana scena** (3095 A, przyjęta przez autora 22.12.2026; kwadraty, wersja B, odrzucone i nigdy nie były w kodzie). Startuje w dniu wydania, zgodnie z jego słowami z punktu 12.
     - **Scena.** Brama narysowana w PixelLab w stylu Komory Czasu (`src/client/art/gate/scene.png`, 168 × 112, `lands` w `art/prompts.json`: pierwszy rysunek miał za małe wnęki, więc drugi powstał na jego wzór i na szkicu układu z `art/references/gate/`). `dusk.png` to ten sam obrazek o zmierzchu, ze zgaszonymi pochodniami. Sześć wnęk to dni, a wielki łuk to Nemezis (`SPRITES.gate`: gdzie kto stoi, w pikselach obrazka).
     - **Stany bez ramek i znaczków.** Boss, który stoi, jest widoczny, przyszły to cień, po pokonanym zostaje pusta wnęka z ptaszkiem albo jego skrzynia (`icons/gate-chest.png`), a dni sprzed startu są puste. Światło pochodni pada tylko na wybraną wnękę i tylko to prowadzi wzrok.
     - **Pod sceną** nazwa bossa, pasek, jedna linijka („Do północy 5 h 12 min · 3 ataki”) i jeden przycisk: „Walcz” albo „Otwórz skrzynię”. „Walcz” otwiera okienko z nagrodą oraz Ciosem i Podcięciem jak przy Bestii. Zbiórka, Ataki, Zasady i skrzynie z wcześniej to ciche słowa pod kartą.
     - **Piksele.** Scena ma piksel 2 × 2 na telefonie i 4 × 4 na komputerze. Zakładki przy brzegach ekranu i dymek czatu niczego do stuknięcia nie zakrywają. Bez przewijania od 360 × 800, przy 390 × 740 i na komputerze; przy 320 × 568 strona trochę się przewija.
 16. **Zostaje na później:** nowe źródło w `tools/loot-flow.mjs` w miejsce trasy, własne rysunki bossa tygodnia (sam pomysł: jeden lub kilku stałych Strażników Bramy).
+17. **Teksty i samouczki po zmianie** (autor: „jak eksploracje zmieniasz i wszystko to samouczki też trzeba edytować”). Narrator mówi o bossach przy pierwszym wejściu do Bramy z planszy gildii i wskazuje całą scenę (sprawdzone przy 390 i 1366 px). Słowa o dawnych strażnikach zniknęły z reguł kart, z opisów cech 11 ewolucji („poza … Bestią Gildii i bossami Bramy Wypraw”) i z komunikatu o błędzie wczytania, po polsku i po angielsku; reszta Gildii ma swoje słowa w `gate.words`. Dawna trasa (`expedition`) i jej kwestia zostają w danych tylko dla wyłączonej flagi.
+
+## Ikony umiejętności: własne ikony drugich form i 11 narysowanych od nowa (3099–3103, 0.8.45, 22.12.2026)
+
+Autor (22.12.2026): „Przywołanie niedźwiedzia i przywołanie enta ma nieadekwatne i dziwne ikony umiejętności. Przejrzyj też inne ikony umiejętności i sprawdź czy nie są absurdalne lub nieadekwatne - jeśli tak - wygeneruj nowe i daj propozycje do sprawdzenia wtedy.”
+
+1. **Skąd dziwne ikony.** Drugie formy (100. poziom klasy) nigdy nie dostały ikon umiejętności: 30 umiejętności, a do tego Pradawne stado Pradruida, pokazywało ikonę zastępczą, czyli ikonę umiejętności wcześniejszej formy (`evolutionArt`). Dlatego niedźwiedź miał tarczę Lustra many, ent ognistego żywiołaka, Wilk sokoła, a Wskrzeszenie szlam.
+2. **Przegląd.** Obejrzane są wszystkie 165 umiejętności, w powiększeniu i w wielkości z gry (56 i 42 px). Od nowa narysowanych jest 11 ikon, które nie pokazywały swojej umiejętności: Wyrok (kielnia), Cud (samo piórko, a umiejętność podnosi poległego), Ognisty miecz (niebieski i taki sam jak Dzień gniewu), Taniec cieni (szara plama), Strzał z ukrycia, Kataklizm i Promień Żywiołów (nieczytelne, Promień ucięty w rogach), Ognisty wybuch (obręcz zamiast wybuchu), Młyn (miecz na pniaku), Nawałnica cieni (fioletowy kosz) i Sokół (skrzydła ucięte na brzegach). Pozostałe 123 zostają.
+3. **Razem 42 ikony, wszystkie przyjęte przez autora.** Przywołania pokazują tego samego stwora, który staje w walce (niedźwiedź, ent, wilk, szkielet); ich wzorem stylu jest jego obrazek z gry, a pozostałych ikona umiejętności, z której wyrastają, albo inna w podobnych kolorach (`skills` w `art/prompts.json`, `pixellab.styles`).
+4. **Rysunek.** PixelLab Pro Flash, 48 × 48, przezroczyste tło: po 2 wersje, a 8 umiejętności, w których żadna nie pasowała, dostało jeszcze 2 (cztery to najwięcej). Razem 100 wywołań, 2,33 USD. Żaden rysunek nie dotyka brzegu. Około 40 pojedynczych pikseli w złym kolorze jest poprawionych ręcznie (13 ikon), a Strzał z ukrycia dostał cięciwę.
+5. **Pliki:** `src/client/art/skills/<id umiejętności>.png` i lista `skills` w `src/client/art.js`, na której każda druga forma ma osobny wiersz. Gdy autor odrzuci ikonę drugiej formy, wystarczy usunąć jej plik i id: umiejętność znowu pokaże zastępczą (id trzeba też wpisać w `test/second-evolution.test.js`). Odrzucona ikona z jedenastki wraca do poprzedniego pliku.
+6. **Czego to nie zmienia.** Umiejętności Towarzyszy, cechy klas i przyciski walki nie mają ikon, tylko nazwy. Dźwięki i wygląd w walce drugich form dalej są zastępcze: Przywołanie niedźwiedzia brzmi jak Lustro many (`skill-<id>` w `data/sounds.json`).
+7. **Testy:** `test/second-evolution.test.js` (każda umiejętność ewolucji ma swoją ikonę).
 
 ## Podbój: nadmiarowa kopia terytorium znika z mapy na czas (22.12.2026)
 
@@ -3724,6 +3737,12 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 4. **Karta terytorium** mówi o tym przed atakiem: „Ta kopia zniknie z mapy, gdy wróci do Systemu. Przejęcie nie przedłuża jej czasu.” Gildia, która włada, widzi pierwsze zdanie.
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
+
+## Nowa nazwa od ręki w Panelu Autora (#561, 0.8.45, 22.12.2026)
+
+Autor (22.12.2026): „Pozwól mi ręcznie wymusić zmianę nazwy przed upływem dwóch tygodni nielogowania się do gry”.
+
+W „Nazwy do zmiany” każda czekająca nazwa ma przycisk „Nadaj nową teraz”. Autor wpisuje nazwę, a gdy zostawi pole puste, losuje ją System (konto zostaje wtedy bez nazwy). Wpisana nazwa przechodzi te same zasady i ten sam filtr co wybierana przez gracza. Gracz gra dalej bez okienka i przy wejściu czyta, jak teraz nazywa się jego postać albo Gildia. Zapis w `refused_names` mówi, kto ją wybrał (`given` autor, `generated` System).
 
 ## Oszczędne animacje i płynność w „Zgłoś błąd” (3066–3069, #556, 0.8.45, 22.12.2026)
 
@@ -18896,7 +18915,7 @@ Plan „Druga ewolucja, Warownia i dwie nowe profesje” (punkt 1: 382 A, 383 A,
 8. **Bez zerowania statystyk.** Po drugiej ewolucji nie ma darmowego zerowania punktów statystyk, bo ścieżka zostaje ta sama. Zerowanie po pierwszej ewolucji, jeśli jeszcze czeka, czeka dalej.
 9. **Pustelnik.** Postać z dalszą postacią zmienia u Pustelnika ścieżkę i dostaje dalszą postać innej ewolucji swojej klasy, np. Berserker zmienia się w Czempiona Areny albo Bastion. Umiejętności zaczynają od 0, a punkty wracają. Ceny i darmowe zerowanie statystyk są jak przy zmianie pierwszej ewolucji.
 10. **Testuj ewolucję.** Na wersji testowej postać z pierwszą ewolucją może wypróbować jej dalszą postać na dowolnym poziomie klasy. „Ustaw 100. poziom klasy” zostawia pierwszą ewolucję. „Cofnij ewolucję” wraca do stanu sprzed testu: do pierwszej ewolucji przyjętej na stałe albo do klasy, z umiejętnościami sprzed testu.
-11. **Grafika zastępcza.** Dopóki dalsza postać nie ma swojej grafiki, ma portret, chód i jazdę pierwszej ewolucji, w swoim kolorze skóry. Rozwinięta umiejętność ma ikonę, dźwięk i wygląd w walce umiejętności, z której wyrasta. Nowa ma te umiejętności pierwszej ewolucji, która stoi na tym samym miejscu, a gdy rozwinięta wyrasta właśnie z niej, tej drugiej: Boska ochrona ma Wielkie błogosławieństwo, a Przywołanie niedźwiedzia Lustro many. Przywołaniec bez obrazka pokazuje stwora z Bestiariusza (wilk, niedźwiedź, szkielet), a ent żywiołaka. *Od 0.3.1 ent i Prastary dąb mają własne postacie (893 B i C).* Prawdziwa grafika potrzebuje tylko plików i ich id na listach w `src/client/art.js`, a dźwięk wpisu `skill-<id>` w `data/sounds.json`, bez zmian w kodzie.
+11. **Grafika zastępcza.** Dopóki dalsza postać nie ma swojej grafiki, ma portret, chód i jazdę pierwszej ewolucji, w swoim kolorze skóry. Rozwinięta umiejętność ma ikonę, dźwięk i wygląd w walce umiejętności, z której wyrasta. Nowa ma te umiejętności pierwszej ewolucji, która stoi na tym samym miejscu, a gdy rozwinięta wyrasta właśnie z niej, tej drugiej: Boska ochrona ma Wielkie błogosławieństwo, a Przywołanie niedźwiedzia Lustro many. Przywołaniec bez obrazka pokazuje stwora z Bestiariusza (wilk, niedźwiedź, szkielet), a ent żywiołaka. *Od 0.3.1 ent i Prastary dąb mają własne postacie (893 B i C).* Prawdziwa grafika potrzebuje tylko plików i ich id na listach w `src/client/art.js`, a dźwięk wpisu `skill-<id>` w `data/sounds.json`, bez zmian w kodzie. *Od 22.12.2026 umiejętności drugich form mają własne ikony: zob. „Ikony umiejętności”.*
 12. **Walka.**
     - Kruszący cios ogłusza na dwa ruchy. Wir stali i Deszcz meteorów kładą swój efekt na każdego trafionego.
     - Ryk berserkera osłabia ciosy wszystkich wrogów, Mur tarcz wzmacnia pancerz całej drużyny, a Chór dodaje jej obrażeń, każde przez kilka ruchów postaci. Chór nie czeka na rany.

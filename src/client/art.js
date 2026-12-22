@@ -516,21 +516,38 @@ export const SPRITES = {
     size: 48,
     ids: [
       'power-strike', 'wide-sweep', 'unyielding', 'aimed-shot', 'arrow-rain', 'pinning-shot', 'fireball', 'frost-gust', 'mana-shield', 'prayer-of-health', 'exorcism', 'blessing', 'backstab', 'poisoned-blade', 'shadow-dance',
-      // The class evolutions' skills, as the author approved them, or the
-      // drafts in their place till the author picks (DECISIONS.md).
+      // The class evolutions' skills. Eleven icons of this list were drawn
+      // anew on 22.12.2026 (DECISIONS.md, „Ikony umiejętności”).
       'crushing-blow', 'blood-frenzy', 'millstone', 'riposte', 'indomitable', 'challenge', 'piercing-shot', 'ambush-shot', 'arrow-storm', 'storm-cloud',
       'barbed-arrow', 'falcon', 'fire-burst', 'elemental-ray', 'blizzard', 'ice-lance', 'mana-mirror', 'elemental-summon', 'renewal', 'miracle',
       'judgement', 'verdict', 'great-blessing', 'psalm', 'execution', 'death-mark', 'black-venom', 'toxic-slime', 'blade-dance', 'shadow-whirl',
+      // The second forms' skills at class level 100 (22.12.2026), a form a
+      // line. One taken off this list, its file with it, shows the skill it
+      // grew from again (artChain).
+      'shattering-blow', 'berserker-roar',
+      'steel-whirl', 'duel',
+      'unbending', 'shield-wall',
+      'heart-shot', 'target-lock',
+      'sky-thunder', 'thunder-orb',
+      'harpoon', 'wolf-call',
+      'meteor-shower', 'elemental-harmony',
+      'ice-star', 'ice-armor',
+      'ent-summon', 'bear-summon',
+      'great-renewal', 'life-aura',
+      'final-verdict', 'pyre',
+      'choir', 'divine-shield',
+      'beheading', 'vanish',
+      'raise-dead', 'curse-of-decay',
+      'blade-storm', 'shadow-double',
       // The third forms' skills at class level 200, as the author accepted
-      // them (823). The second forms' skills have none of their own yet and
-      // stand in with the skills they grew from (artChain).
+      // them (823).
       'smashing-blow', 'slaughter', 'steel-hurricane', 'cheers', 'unbroken', 'earthquake', 'master-shot', 'steady-hand', 'perun-wrath', 'thunder-sign',
       'pack-leader', 'eagle-talon', 'cataclysm', 'elemental-shield', 'ice-storm', 'ice-tomb', 'oak-awakening', 'bison-call', 'miraculous-healing', 'holy-light',
       'last-judgment', 'holy-seal', 'hymn', 'vision', 'final-blow', 'blood-mark', 'army-of-dead', 'death-touch', 'shadow-storm', 'eclipse',
       // The fourth forms' skills at class level 300, as the author chose them
-      // (1100).
+      // (1100), the Pradawne stado's own since 22.12.2026.
       'carnage', 'breach', 'glory-hurricane', 'champion-challenge', 'mountain-wrath', 'titan-shield', 'heaven-arrow', 'star-rain', 'perun-storm', 'ball-lightning',
-      'pack-chief', 'bear-call', 'primal-chaos', 'elemental', 'ice-eternity', 'ice-heart', 'oak-of-ages', 'divine-healing', 'wings-of-light',
+      'pack-chief', 'bear-call', 'primal-chaos', 'elemental', 'ice-eternity', 'ice-heart', 'oak-of-ages', 'ancient-herd', 'divine-healing', 'wings-of-light',
       'day-of-wrath', 'pillar-of-light', 'clairvoyance', 'fate-reversal', 'soul-harvest', 'scythe-dance', 'navia-legion', 'navia-mist', 'eternal-night', 'shadow-strike',
       // The fifth forms' skills at class level 400, as the author accepted
       // them (1265).

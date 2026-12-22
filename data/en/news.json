@@ -2648,6 +2648,10 @@
     "0.8.44": {
       "title": "Version 0.8.44",
       "body": "- Conquest: the defenders of another guild's territory now have HP bars. Each attack is a fight as in the Arena, and what you knock off stays off for the next members of your guild. The territory changes hands once all three have fallen.\n- Conquest: when a territory has more copies on the map than the number of guilds calls for, the extra copy disappears once it is back with the System. Taking it from another guild no longer extends its time, and the territory's card says so before you attack.\n- The game stutters less: on most screens your phone has several times less to do, and nothing looks different.\n- From 8 January 2027 the point of the Terms on names changes: characters, accounts and Guilds may not have names that are vulgar, offensive or refer to criminal ideologies.\n- From 28 December to 3 January the Week of the New Year is on: a 5% better chance of an item in the loot. The Week of Gody will not come twice in a row any more."
+    },
+    "0.8.45": {
+      "title": "Version 0.8.45",
+      "body": "- The new Expedition Gate! From Monday to Saturday a different boss stands there each day, and once your guild has defeated all six, Nemesis comes on Sunday. A boss you have not beaten waits for you beside the next one. Chests already won stay.\n- 42 new skill icons. Summoning a bear finally shows a bear, not a mirror.\n- New “Reduced animations” in Settings: no falling snow, and no sparks or trails of others in your party. When the game slows down on your device, it will suggest them itself.\n- “Report a bug” now also says how smoothly the game ran. You see it before you send it."
     }
   }
 }
