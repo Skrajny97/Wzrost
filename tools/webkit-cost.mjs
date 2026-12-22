@@ -2,7 +2,8 @@
 // players: „gra się zacina, szczególnie na iOS”): the screens that stand
 // still under the glows and the snow, the Walka scene alone and with a
 // Drużyna, and the mounts, a horse beside the Smok, one and five of them,
-// with auras and without. For each it measures the processor time the page's
+// with auras and without, and five Turonie, five Biesy and both beside two
+// Smoki. For each it measures the processor time the page's
 // own thread and the browser's other threads use in a second of the game
 // (from /proc; this WebKit draws on the processor too), then how many frames
 // a second the page gets, and for the Smok whether the worker draws it
@@ -153,6 +154,9 @@ const PLAIN = { aura: null, trail: null, pet: null, pets: [], mountSkin: null };
 // Five riding the same, with auras of their own or none.
 const AURAS = ['aura-wrath', 'aura-ember', 'aura-spell', 'aura-radiance', 'aura-system'];
 const five = (mountSkin, lit) => PARTY.map((one, index) => ({ ...one, ...PLAIN, mount: 'steed', mountSkin, aura: lit ? AURAS[index + 1] : null }));
+// Each on another: the character's own mount first, then the others'.
+const mixed = (skins, lit) => ({ snow: false, own: { ...PLAIN, mountSkin: skins[0], aura: lit ? AURAS[0] : null }, mount: { id: 'steed' }, party: five(null, lit).map((one, index) => ({ ...one, mountSkin: skins[index + 1] })) });
+const TALES = ['turon', 'dragon', 'bies', 'turon', 'dragon'];
 const riding = (mountSkin, lit, many) => ({ snow: false, own: { ...PLAIN, mountSkin, aura: lit ? AURAS[0] : null }, mount: { id: 'steed' }, party: many ? five(mountSkin, lit) : null });
 
 // ---- The screens and their variants ----
@@ -198,6 +202,21 @@ const SCREENS = {
       'pięć Smoków bez wątku': { run: REST, look: riding('dragon', false, true), init: NO_WORKER, flight: true, beside: 'pięć koni' },
       'pięć koni z aurami': { run: REST, look: riding(null, true, true) },
       'pięć Smoków z aurami': { run: REST, look: riding('dragon', true, true), flight: true, beside: 'pięć koni z aurami' },
+    },
+  },
+  // The Turoń and the Bies walk on canvases as the Smok flies.
+  'Wierzchowce z podań': {
+    hash: '#/walka',
+    look: { snow: false },
+    variants: {
+      'pięć koni obok': { run: REST, look: riding(null, false, true) },
+      'pięć Turoni': { run: REST, look: riding('turon', false, true), flight: true, beside: 'pięć koni obok' },
+      'pięć Biesów': { run: REST, look: riding('bies', false, true), flight: true, beside: 'pięć koni obok' },
+      'dwa Turonie, Bies i dwa Smoki': { run: REST, look: mixed(TALES, false), flight: true, beside: 'pięć koni obok' },
+      'pięć koni z aurami obok': { run: REST, look: riding(null, true, true) },
+      'pięć Turoni z aurami': { run: REST, look: riding('turon', true, true), flight: true, beside: 'pięć koni z aurami obok' },
+      'pięć Biesów z aurami': { run: REST, look: riding('bies', true, true), flight: true, beside: 'pięć koni z aurami obok' },
+      'dwa Turonie, Bies i dwa Smoki z aurami': { run: REST, look: mixed(TALES, true), flight: true, beside: 'pięć koni z aurami obok' },
     },
   },
 };
