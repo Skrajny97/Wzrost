@@ -3642,6 +3642,17 @@ Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” z
 9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
 10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
 
+## Moc tylko w trybie uproszczonym (22.12.2026)
+
+Autor o nowym Targowisku: „Targowisko pokazuje teraz moc nawet pomimo wyłączenia trybu uproszczonego - nie powinno tak być”.
+
+1. **Zasada.** Liczby Mocy widać tylko z włączonym trybem uproszczonym. Kto go nie ma, nie zobaczy na Targowisku słowa „Moc”.
+2. **Bez trybu** wiersz oferty mówi, co przedmiot zmienia wobec noszonego, najwyżej dwiema liczbami, zielonymi albo czerwonymi. Przy broni to obrażenia, przy zbroi i tarczy pancerz, a obok największa z pozostałych różnic w drugą stronę, jeśli taka jest. Przy biżuterii i reszcie: największy zysk i największa strata. Okno oferty pokazuje od razu wszystkie liczby i porównanie, jak karta w plecaku.
+3. **„Lepsze niż Twoje” i kolejność „Najlepsze”** liczą się tak samo w obu trybach. Pod listą stoi zdanie, że „lepsze” to przedmioty, z którymi postać ma więcej siły w walce.
+4. **Przełączenie w Ustawieniach** widać od razu. Strona pyta przy tym serwer od nowa, bo tryb rozdaje też wolne punkty i Moc się zmienia.
+5. **Reszta gry** pytała o tryb wszędzie. Jedyny wyjątek to zdanie o Wieży Przymierzy („ma mniejszą Moc niż Ty”), które mówi teraz „jest słabszy od Ciebie”.
+6. **Testy:** każda strona Targowiska w obu trybach (`test/market-screens-page.test.js`) i spis wszystkich tekstów z Mocą (`test/simple-mode-words.test.js`): nowy tekst trzeba tam dopisać razem z tym, co go chowa.
+
 ## Targowisko od nowa (0.8.53, 22.12.2026)
 
 Autor chciał, żeby Targowisko wyglądało i działało bardziej intuicyjnie. Makiety przyjął na stronie ocen: 3173 (układ), 3174 B (przedmioty jako lista, nie kafelki) i 3175 (wszystkie pięć zmian zasad). Obrazki czterech kwadratów wybrał z wersji PixelLab: Kupuję 2, Sprzedaję 1, Moje oferty 2, Kupcy 2 (`src/client/art/squares/market-*.png`).

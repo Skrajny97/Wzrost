@@ -66,7 +66,7 @@ beforeEach(() => {
   dialog.open = false;
   dialog.replaceChildren();
   page.toastBox.textContent = '';
-  page.state.character = { id: 7, name: 'Kupiec', classId: 'warrior', level: 30, classLevel: 30, gold: 1000, bag: [], equipment: { ring: ringItem(1, 'Pierścień Kruka', 28) }, stats: [] };
+  page.state.character = { id: 7, name: 'Kupiec', classId: 'warrior', level: 30, classLevel: 30, gold: 1000, bag: [], equipment: { ring: ringItem(1, 'Pierścień Kruka', 28) }, stats: [], simpleMode: true };
   screenOf = (asked) => ({ home: HOME })[asked.at] ?? HOME;
   postOf = (path, body) => ({ screen: screenOf(body.at), bought: { price: body.price, count: body.count, sellers: 1, waits: false }, collected: { count: 1, left: 0, gold: 0 } });
 });
@@ -297,6 +297,146 @@ describe('the offers of items in a list', () => {
     button(dialog, 'Kup za 900 zł').click();
     await settled();
     assert.deepEqual([page.toastBox.textContent, dialog.open, asks().length], ['Ta oferta już się skończyła.', false, before_ + 1]);
+  });
+});
+
+// Moc belongs to the tryb uproszczony alone (the author, 22.12.2026:
+// „Targowisko pokazuje teraz moc nawet pomimo wyłączenia trybu uproszczonego -
+// nie powinno tak być”).
+describe('with the tryb uproszczony on and off', () => {
+  const stat = (id, label, value, text = `+${value}`) => ({ id, label, value, text });
+  const armour = (value) => stat('armor', 'Pancerz', value);
+  const helm = (id, name, lines, extra = {}) => ringItem(id, name, 30, { base: 'hood', slot: 'head', slotName: 'Hełm', lines, properties: lines.map((line) => `${line.label}: ${line.text}`), ...extra });
+  const LINES = [stat('strength', 'Siła', 12), stat('vitality', 'Witalność', 40), armour(1)];
+  // Numbers no statistic has, so that none is mistaken for another.
+  const power = { item: 7771, change: 7772 };
+  const team = [{ id: 'c1', name: 'Milena', appearance: 'female', wear: [{ slot: 'head', slotName: 'Hełm', item: helm(null, 'Czepiec Mileny', [armour(30)]) }] }];
+  const HELMS = [
+    offer(1, { kind: 'item', item: helm(null, 'Hełm Lisa', [armour(1250), stat('strength', 'Siła', 5), stat('wisdom', 'Mądrość', 2)]) }, { power, wearers: ['me', 'c1'] }),
+    offer(2, { kind: 'item', item: helm(null, 'Hełm Żmii', [armour(45)]) }, { power }),
+    offer(3, { kind: 'item', item: helm(null, 'Hełm Orła', [armour(9)]) }, { equipBlock: 'wrong_class', wearers: [], power: null }),
+  ];
+  const RINGS = [offer(4, { kind: 'item', item: ringItem(null, 'Pierścień Lisa', 40, { lines: LINES }) }, { power }), offer(5, { kind: 'item', item: ringItem(null, 'Pierścień Żmii', 40, { slot: 'weapon', slotName: 'Broń', lines: [stat('damage', 'Obrażenia', 50.5, '40–61')] }) }, { power })];
+  const WANDERER = { startsAt: 0, endsAt: Date.now() + HOUR, goods: [{ id: 'w', price: 800, bought: false, item: HELMS[0].goods.item, wearers: ['me'], wearFrom: [] }] };
+  const SCREENS = {
+    home: HOME,
+    buy: { at: 'buy', offers: 9, better: 2, slots: [{ id: 'head', offers: 3, better: 2 }], kinds: [], best: [{ base: 'hood', color: '#fff' }] },
+    find: { at: 'find', q: 'heł', cards: null, team, goods: [], offers: HELMS, found: 3 },
+    sell: { at: 'sell', cards: null, numbers: NUMBERS, days: 30, items: [helm(41, 'Hełm Kupca', [armour(3)], { price: 60, power, usual: null })], stacks: [] },
+    worth: { at: 'worth', days: 30, usual: null, cheapest: null },
+    mine: { at: 'mine', cards: null, numbers: NUMBERS, trade: TRADE, bids: { bids: 1, outbid: 0 }, parcels: [{ id: 4, reason: 'won', goods: HELMS[0].goods }], offers: [{ ...HELMS[1], own: true }] },
+    bids: { at: 'bids', cards: null, offers: [{ ...HELMS[0], fixed: false, buyNow: null, bid: 100, myBid: 90 }], found: 1, team },
+    merchants: { at: 'merchants', team, merchant: { endsAt: Date.now() + HOUR, discount: 0, slower: 0, goods: [] }, wanderer: WANDERER },
+  };
+  const itemsOf = (asked) => ITEMS(asked.slot === 'ring' ? RINGS : HELMS, { team, worn: 7773, people: [{ id: 'me', better: 1 }, { id: 'c1', better: 1 }], view: { fit: asked.fit, who: asked.who ?? 'me', way: null, tier: null, rarity: null } });
+  // Every page of the Targowisko with the sheets that open on it, and all they
+  // say.
+  const PAGES = [
+    [null, null, ['[data-guide="market-how"]']],
+    ['buy', null, []],
+    ['better', null, ['offer:1', 'offer:2', 'offer:3']],
+    ['items', 'head', ['offer:1', 'offer:3']],
+    ['items', 'ring', ['offer:4']],
+    ['find', null, ['offer:1']],
+    ['sell', null, ['item:41']],
+    ['mine', null, ['parcel:4', 'mine:2', 'bids', 'bid:1']],
+    ['merchants', null, ['w']],
+  ];
+  const marks = ['data-row', 'data-square', 'data-sell-pick', 'data-stall'];
+  async function everything() {
+    const said = [];
+    screenOf = (asked) => (asked.at === 'items' ? itemsOf(asked) : (SCREENS[asked.at] ?? HOME));
+    for (const [tab, sub, opens] of PAGES) {
+      dialog.open = false;
+      dialog.replaceChildren();
+      await mount(tab, sub);
+      if (tab === 'find') {
+        type(by(container, 'id', 'market-find'), 'heł');
+        await new Promise((resolve) => setTimeout(resolve, 340));
+        await settled();
+      }
+      said.push([`${tab}/${sub}`, plain(container.textContent)]);
+      for (const mark of opens) {
+        const opener = marks.map((name) => by(container, name, mark) ?? by(dialog, name, mark)).find(Boolean) ?? by(container, 'data-guide', 'market-how');
+        opener.click();
+        await settled();
+        said.push([`${tab}/${sub} ${mark}`, plain(dialog.textContent)]);
+      }
+      panel.unmount();
+    }
+    return said;
+  }
+  const MOC = /\bMoc|7771|7772|7773/;
+
+  beforeEach(() => {
+    page.state.character = { ...page.state.character, equipment: { head: helm(2, 'Hełm Kruka', [armour(50)]), ring: ringItem(1, 'Pierścień Kruka', 28, { lines: [stat('strength', 'Siła', 30)] }) } };
+  });
+
+  test('off: no Moc on any page or sheet, and none asked of the server', async () => {
+    page.state.character.simpleMode = false;
+    for (const [where, words] of await everything()) assert.doesNotMatch(words, MOC, where);
+    assert.deepEqual(sent.filter((one) => one.path === '/api/market/power'), []);
+  });
+
+  test('on: the lists and the offers with Moc, as they were', async () => {
+    const said = Object.fromEntries(await everything());
+    for (const where of ['better/null', 'items/head', 'better/null offer:1', 'find/null', 'merchants/null w']) assert.match(said[where], where === 'find/null' ? /7772/ : MOC, where);
+    assert.match(said['items/head'], /Moc 7773/);
+    assert.doesNotMatch(said['items/head'], /Pancerz|siły w walce/);
+    assert.ok(sent.some((one) => one.path === '/api/market/power'));
+  });
+
+  test('off: what the item changes against what is worn: of armour its armour, of a weapon its damage, of the rest the greatest gain and loss', async () => {
+    page.state.character.simpleMode = false;
+    screenOf = itemsOf;
+    await mount('items', 'head');
+    const lines = rowsOf(container);
+    assert.match(lines[0], /100Pancerz \+1200Siła \+5$/);
+    assert.match(lines[1], /100Pancerz −5$/);
+    assert.match(lines[2], /dla innej klasy100$/);
+    for (const words of ['Nosisz: Hełm KrukaPancerz +50', 'Liczby to różnica wobec tego, co nosisz.', '„Lepsze” to przedmioty, z którymi będziesz mieć więcej siły w walce.']) assert.ok(says(container, words), words);
+    const colours = all(by(container, 'data-row', 'offer:1'), (one) => one.classList.contains('mk-good')).length;
+    assert.deepEqual([colours, all(by(container, 'data-row', 'offer:2'), (one) => one.classList.contains('mk-bad')).length], [2, 1]);
+    // Its sheet compares them all, as the bag's card.
+    by(container, 'data-row', 'offer:1').click();
+    for (const words of ['Pancerz: +1250', 'Porównanie z założonym', 'Porównanie z tym, co nosi Milena', '+1200', '+1220']) assert.ok(says(dialog, words), words);
+    panel.unmount();
+    await mount('items', 'ring');
+    assert.match(rowsOf(container)[0], /100Witalność \+40Siła −18$/);
+    assert.match(rowsOf(container)[1], /100Obrażenia \+50,5$/);
+    // For a companion, against what she wears.
+    panel.unmount();
+    await mount('better');
+    button(container, 'Milena 1').click();
+    await settled();
+    assert.match(rowsOf(container)[0], /100Pancerz \+1220Siła \+5$/);
+    assert.ok(says(container, 'z którymi Milena będzie mieć więcej siły w walce.'));
+  });
+
+  test('switched in the Ustawienia, the page on show follows at once and is asked anew, and no answer of before stays', async () => {
+    let now = 7772;
+    screenOf = (asked) => {
+      const view = itemsOf(asked);
+      return { ...view, offers: view.offers.map((one) => ({ ...one, power: one.power && { ...one.power, change: now } })) };
+    };
+    await mount('items', 'head');
+    assert.match(plain(container.textContent), MOC);
+    const before_ = sent.length;
+    page.state.character = { ...page.state.character, simpleMode: false };
+    panel.refresh();
+    assert.doesNotMatch(plain(container.textContent), MOC);
+    await settled();
+    assert.ok(says(container, 'Pancerz +1200') && !MOC.test(plain(container.textContent)));
+    // The mode gives out the free points, so the numbers are others.
+    now = 9100;
+    page.state.character = { ...page.state.character, simpleMode: true };
+    panel.refresh();
+    assert.doesNotMatch(plain(container.textContent), /7772/);
+    await settled();
+    assert.match(plain(container.textContent), /\+9100/);
+    // Any other change of the character asks for nothing.
+    panel.refresh();
+    assert.equal(sent.length, before_ + 2);
   });
 });
 

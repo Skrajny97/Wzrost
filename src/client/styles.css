@@ -47188,6 +47188,39 @@ button.siege-tag {
   overflow-wrap: anywhere;
 }
 
+/* What an item changes against what is worn, without the tryb uproszczony:
+   under its words and its price, beside the picture. */
+.mk-row--under {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1px 10px;
+}
+
+.mk-row--under > .slot {
+  grid-row: 1 / span 2;
+}
+
+.mk-diffs {
+  display: flex;
+  grid-column: 2 / -1;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.mk-diffs .mk-good,
+.mk-diffs .mk-bad {
+  font-weight: 600;
+}
+
+.mk-item {
+  display: grid;
+  gap: 12px;
+}
+
 .mk-row-end {
   display: grid;
   flex: none;
@@ -47279,6 +47312,10 @@ button.siege-tag {
 .mk-worn > span:nth-child(2) {
   flex: 1;
   min-width: 0;
+}
+
+.mk-worn-numbers {
+  display: block;
 }
 
 .mk-worn strong {
