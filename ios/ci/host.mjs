@@ -14,47 +14,53 @@
 //   health <name>          how soon the game answers, into this log
 //   measure <name>         the memory of the app's processes now
 //
-// The way to the server is a door of its own (8788) before the game's (8787),
-// so the app loses it for real: its connections break and new ones are
-// refused. Never prints a login or a password: the job's log is public.
+// The game itself runs here too, in the harness of the project's own tests,
+// so its database is asked in the same process (another one's writing locks
+// the game out of it on a Mac). The way to it is a door of its own over https
+// (8788), as the live game's, so the app loses the server for real: its
+// connections break and new ones are refused. Never prints a login or a
+// password: the job's log is public.
 //
-//   node ios/ci/host.mjs <simulator's id> <folder for films and pictures>
+//   node ios/ci/host.mjs <simulator's id> <folder for films and pictures> <key> <certificate>
 
 import { execFile, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { connect, createServer } from 'node:net';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { createServer as createSecureServer } from 'node:tls';
 import { promisify } from 'node:util';
+import { createTestHarness } from 'wrangler';
 
 import { seed } from './seed.mjs';
 
 const run = promisify(execFile);
-const [device, out] = process.argv.slice(2);
-const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const GAME = 8787;
+const [device, out, key, certificate] = process.argv.slice(2);
 const DOOR = 8788;
 const HOST = 8790;
 const APP = 'com.insightrpg.app';
 mkdirSync(out, { recursive: true });
 
+// Marked, as the harness writes the game's mails here too.
+const say = (text) => console.log(`» ${text}`);
 const simctl = (...args) => run('xcrun', ['simctl', ...args], { timeout: 60000 });
-export const sql = (command) => run('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { cwd: ROOT, maxBuffer: 1 << 26 });
+
+const game = createTestHarness({ workers: [{ configPath: './wrangler.jsonc' }] });
+const { url: inside } = await game.listen();
+await game.getWorker().applyD1Migrations('DB');
+const { DB } = await game.getWorker().getEnv();
+const sql = (...statements) => DB.batch(statements.map((statement) => DB.prepare(statement)));
 
 // The door before the game's server.
 const passing = new Set();
 let door = null;
 function openDoor() {
   if (door) return Promise.resolve();
-  door = createServer((from) => {
-    const to = connect(GAME, '127.0.0.1');
+  door = createSecureServer({ key: readFileSync(key), cert: readFileSync(certificate) }, (from) => {
+    const to = connect(Number(inside.port), inside.hostname);
     for (const [one, other] of [[from, to], [to, from]]) {
       passing.add(one);
-      one.on('error', (error) => {
-        console.log(`Drzwi: ${one === from ? 'aplikacja' : 'gra'} ${error.code}`);
-        other.destroy();
-      });
+      one.on('error', () => other.destroy());
       one.on('close', () => {
         passing.delete(one);
         other.destroy();
@@ -62,6 +68,7 @@ function openDoor() {
       one.pipe(other);
     }
   });
+  door.on('tlsClientError', (error) => say(`Drzwi: ${error.code}`));
   return new Promise((resolve) => door.listen(DOOR, '127.0.0.1', resolve));
 }
 function closeDoor() {
@@ -80,22 +87,18 @@ const words = {
     await sql('UPDATE users SET email_confirmed_at = 1 WHERE id = (SELECT MAX(id) FROM users)');
   },
   async seed() {
-    return JSON.stringify(await seed({ base: `https://127.0.0.1:${GAME}`, sql, login: `gracz${randomBytes(3).toString('hex')}`, password: randomBytes(9).toString('hex') }));
+    return JSON.stringify(await seed({ base: inside.origin, sql, login: `gracz${randomBytes(3).toString('hex')}`, password: randomBytes(9).toString('hex') }));
   },
   async network(state) {
     if (state === 'off') closeDoor();
     else await openDoor();
     await statusBar(state !== 'off');
   },
-  // How soon the game answers now, past the door and through it.
+  // How soon the game answers now, past the door.
   async health(name) {
-    const times = [];
-    for (const port of [GAME, DOOR]) {
-      const start = Date.now();
-      const status = await fetch(`https://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(20000) }).then((answer) => answer.status, (error) => error.cause?.code ?? error.name);
-      times.push(`${port}: ${status} po ${Date.now() - start} ms`);
-    }
-    console.log(`Gra (${name}): ${times.join(', ')}`);
+    const start = Date.now();
+    const status = await fetch(`${inside.origin}/api/health`, { signal: AbortSignal.timeout(20000) }).then((answer) => answer.status, (error) => error.cause?.code ?? error.name);
+    say(`Gra (${name}): ${status} po ${Date.now() - start} ms`);
   },
   async push(rest) {
     const [, url, title, body] = /^(\S+) (.*?) \| (.*)$/.exec(rest);
@@ -135,7 +138,7 @@ const words = {
 };
 
 await openDoor();
-if (device !== 'none') statusBar(true).then(() => console.log('Pasek stanu ustawiony.'), (error) => console.log(`Pasek stanu: ${error.code ?? 'failed'}`));
+if (device !== 'none') statusBar(true).then(() => say('Pasek stanu ustawiony.'), (error) => say(`Pasek stanu: ${error.code ?? 'failed'}`));
 createServer((client) => {
   let heard = '';
   client.on('error', () => {});
@@ -146,11 +149,8 @@ createServer((client) => {
     try {
       client.end((await words[word](rest.join(' '))) ?? 'ok');
     } catch (error) {
-      // A command that failed names itself with all it was given: only what it
-      // answered.
-      const said = error?.stderr ? /(?:ERROR|error)[^\n]*/.exec(error.stderr)?.[0] ?? 'failed' : String(error?.message).split('\n')[0];
-      console.log(`${word}: ${said}`);
+      say(`${word}: ${error?.stderr ? 'polecenie symulatora nie wyszło' : String(error?.message).split('\n')[0].slice(0, 200)}`);
       client.end('failed');
     }
   });
-}).listen(HOST, '127.0.0.1', () => console.log('Pomocnik testów gotowy.'));
+}).listen(HOST, '127.0.0.1', () => say('Pomocnik testów gotowy.'));
