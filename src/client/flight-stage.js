@@ -5,10 +5,10 @@
 // worker takes it over on canvases of its own (flight-worker.js), and the
 // page's thread rests: with twenty pictures a second and a party of five it
 // had more than twice the work it has with horses. Where the worker does not
-// do, the clock goes on drawing.
+// do, and in Safari always (flight.js), the clock goes on drawing.
 
 import { h } from './dom.js';
-import { fetchFlight, isHere, painterOf, sizesOf } from './flight.js';
+import { SAFARI, fetchFlight, isHere, painterOf, sizesOf } from './flight.js';
 import { motionOn } from './motion.js';
 import { evenly, pictureAt } from './scene-clock.js';
 
@@ -26,7 +26,7 @@ let count = 0;
 const TRY_MS = 4000;
 function worker() {
   asked ??= new Promise((resolve) => {
-    if (typeof Worker !== 'function' || typeof HTMLCanvasElement.prototype.transferControlToOffscreen !== 'function' || typeof DecompressionStream !== 'function') return resolve(null);
+    if (SAFARI || typeof Worker !== 'function' || typeof HTMLCanvasElement.prototype.transferControlToOffscreen !== 'function' || typeof DecompressionStream !== 'function') return resolve(null);
     try {
       const one = new Worker('/flight-worker.js', { type: 'module' });
       const canvas = h('canvas', { width: 4, height: 4 });

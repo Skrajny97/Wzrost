@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lightAround, putLayer, readNumbers } from '../src/client/flight.js';
+import { drawsAsSafari, lightAround, putLayer, readNumbers } from '../src/client/flight.js';
 
 const dragon = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8')).walk.mounts.dragon;
 const sheet = async (file) => {
@@ -49,4 +49,23 @@ test('the light of an aura is full about the picture and fades to nothing at its
   for (let x = 1; x <= pad; x += 1) assert.ok(row[x] >= row[x - 1], 'it only grows towards the picture');
   assert.deepEqual(row, [...row].reverse(), 'the same on both sides');
   assert.ok(row[pad - 1] > 120 && row[pad - 4] < row[pad - 1], 'bright at the edge of the picture');
+});
+
+test('Safari and every browser of an iPhone draw the flight from its sheets, the others from numbers in a worker', () => {
+  const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+  for (const agent of [
+    `${phone} Version/18.5 Mobile/15E148 Safari/604.1`,
+    `${phone} CriOS/140.0.7339.101 Mobile/15E148 Safari/604.1`,
+    `${phone} FxiOS/142.0 Mobile/15E148 Safari/605.1.15`,
+    // The game's own app, and as from its icon on the phone's screen.
+    `${phone} Mobile/15E148`,
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15',
+  ])
+    assert.ok(drawsAsSafari(agent), agent);
+  for (const agent of [
+    'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0',
+    'Mozilla/5.0 (Android 15; Mobile; rv:142.0) Gecko/142.0 Firefox/142.0',
+  ])
+    assert.ok(!drawsAsSafari(agent), agent);
 });
