@@ -69,6 +69,25 @@ export function combatValues(character, equipped, content) {
   };
 }
 
+// The few numbers the sliders of the points show at their foot (the server's
+// previewPoints): the HP, the middle of the blow, the armour and the mana.
+/**
+ * @param {Character} character
+ * @param {Item[]} equipped
+ * @param {Content} content
+ * @returns {{ id: 'maxHp' | 'damage' | 'armor' | 'mana', value: number }[]}
+ */
+export function pointValues(character, equipped, content) {
+  const { damage, maxHp, mana } = combatValues(character, equipped, content);
+  const { armor } = playerCombatant(/** @type {any} */ ({ character, equipped, name: '' }), content);
+  return [
+    { id: 'maxHp', value: Math.round(maxHp) },
+    { id: 'damage', value: Math.round(damage) },
+    { id: 'armor', value: Math.round(armor) },
+    { id: 'mana', value: Math.round(mana) },
+  ];
+}
+
 // How many times harder a unit's weapon blows strike: a magic weapon's are
 // spells (spellPower in formulas.js), the others strike as they are.
 /**

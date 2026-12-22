@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'stat-points',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -440,6 +440,11 @@ function checkReferences(data) {
       if (!living.some((id) => names.get(id)?.prefix)) errors.push(`affixes.json: w ${area.id} nie żyje żaden stwór z przedrostkiem`);
     }
   }
+
+  // The points given by the player (stat-points.js): every class has what
+  // it gave before, and every stat its sentence.
+  for (const cls of data.classes) if (!data['stat-points'].before.growth[cls.id]) errors.push(`stat-points.json: brakuje klasy "${cls.id}"`);
+  statKeys('stat-points', 'texts', data['stat-points'].texts, { all: true });
 
   for (const cls of data.classes) {
     statKeys('classes', cls.id, cls.baseStats, { all: true });

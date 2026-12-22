@@ -27,6 +27,7 @@ import {
   trackUnknownOn,
   unlockInfo,
 } from '../state.js';
+import { goToPoints, lootFirst } from '../stat-points.js';
 import { guided, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { materialIcon } from '../craft-table.js';
 import { droppedCardsSection } from '../cards.js';
@@ -1164,6 +1165,19 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
   }
 
   function renderActions() {
+    // The points to give anew come next, once this report is looked through
+    // (stat-points.js): nothing else can be done until then.
+    if (lootFirst()) {
+      huntAgainBox.hidden = true;
+      againBar.hidden = false;
+      fill(
+        againBar,
+        h('p', { class: 'points-trip', text: t('Obejrzyj łupy, a potem rozdaj punkty.') }),
+        h('button', { type: 'button', class: 'button button--system', text: t('Rozdaj punkty na nowo'), onClick: goToPoints }),
+      );
+      fill(actionBox);
+      return;
+    }
     renderHuntAgain();
     const character = state.character;
     const idle = !character.activity;

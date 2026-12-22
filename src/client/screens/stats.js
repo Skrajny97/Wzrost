@@ -9,6 +9,7 @@ import { formatDecimal, formatHours, formatNumber, formatPrecise, plural } from 
 import { t } from '../i18n.js';
 import { detailsFold, simpleMode } from '../power.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state, unlockInfo } from '../state.js';
+import { pointsSheet, statArt, statsGiven } from '../stat-points.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, withButton } from '../ui.js';
 
 // Segments of the source bar; profession and Core segments appear once unlocked.
@@ -294,7 +295,7 @@ export function mountStats(container) {
         ),
         h('p', { class: 'simple-auto', text: t('Wolne punkty rozdają się same, tak jak „Rozdaj według klasy”.') }),
         detailsFold(t('Szczegóły: atrybuty i wartości bojowe'), [
-          h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, character.stats.map((stat) => statRow(stat, sources, widest, false))),
+          h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, statRows(character, sources, widest, false)),
           combatValues(character),
         ]),
       );
@@ -321,7 +322,7 @@ export function mountStats(container) {
       h(
         'section',
         { class: 'stat-list', 'aria-label': t('Atrybuty') },
-        character.stats.map((stat) => statRow(stat, sources, widest, free > 0 && !busy)),
+        statRows(character, sources, widest, free > 0 && !busy),
       ),
       combatValues(character),
       pendingTotal > 0 && pendingBar(pendingTotal),
@@ -417,6 +418,37 @@ export function mountStats(container) {
     );
   }
 
+  // The stats' rows: where the player gives the points (stat-points.js) the
+  // class's own first, and the others under a word of what they are.
+  function statRows(character, sources, widest, canAdd) {
+    if (!character.giving) return character.stats.map((stat) => statRow(stat, sources, widest, canAdd));
+    const rows = (list) => list.map((one) => statRow(character.stats.find((stat) => stat.id === one.id), sources, widest, canAdd, one));
+    const given = statsGiven(character);
+    const others = given.filter((one) => !one.own);
+    return [...rows(given.filter((one) => one.own)), others.length > 0 && h('p', { class: 'points-side', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }), ...rows(others)];
+  }
+
+  // „Rozdawaj punkty automatycznie” (3331): the points of every new level go
+  // out by the class by themselves.
+  function autoSwitch(character, busy) {
+    const { auto } = character.giving;
+    const button = h('button', {
+      type: 'button',
+      class: 'toggle',
+      role: 'switch',
+      'aria-labelledby': 'points-auto',
+      'aria-checked': auto,
+      disabled: busy && !auto && character.freePoints > 0,
+      text: auto ? t('Włączone') : t('Wyłączone'),
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          pending = {};
+          await call('POST', '/api/character/points/auto-always', { on: !auto });
+        }),
+    });
+    return h('div', { class: 'points-auto' }, h('div', {}, h('p', { id: 'points-auto', text: t('Rozdawaj punkty automatycznie') }), h('p', { class: 'points-text', text: t('Po każdym poziomie, według klasy.') })), button);
+  }
+
   function actions(character, busy, pendingTotal) {
     const auto = h('button', {
       type: 'button',
@@ -436,8 +468,17 @@ export function mountStats(container) {
       type: 'button',
       class: 'button button--world button--small',
       disabled: busy || character.freePoints === 0,
-      text: t('Rozdaj ręcznie'),
-      onClick: () => manualSheet(character),
+      text: character.giving ? t('Rozdaj suwakami') : t('Rozdaj ręcznie'),
+      onClick: () =>
+        character.giving
+          ? pointsSheet({
+              given: pending,
+              onSent: () => {
+                pending = {};
+                render();
+              },
+            })
+          : manualSheet(character),
     });
     const reset = character.canResetPoints
       ? h('button', {
@@ -464,9 +505,10 @@ export function mountStats(container) {
           },
         })
       : null;
-    if (character.freePoints === 0 && !reset && pendingTotal === 0) return null;
+    if (character.freePoints === 0 && !reset && pendingTotal === 0) return character.giving ? autoSwitch(character, busy) : null;
     return [
       h('div', { class: 'stat-actions' }, auto, manual, reset),
+      character.giving && autoSwitch(character, busy),
       // The Zwój Niepamięci the character holds (989, mock-up 989.2).
       character.resetWithScroll &&
         h(
@@ -579,7 +621,8 @@ export function mountStats(container) {
     );
   }
 
-  function statRow(stat, sources, widest, canAdd) {
+  // `given`: the stat as the points' screens tell it (statsGiven).
+  function statRow(stat, sources, widest, canAdd, given = null) {
     const extra = pending[stat.id] ?? 0;
     const isOpen = open.has(stat.id);
     const segments = sources.map((source) => {
@@ -605,7 +648,7 @@ export function mountStats(container) {
       h(
         'span',
         { class: 'stat-head' },
-        h('span', { class: 'stat-name', text: stat.name }),
+        h('span', { class: 'stat-name' }, given && statArt(stat.id, 'points-art points-art--small'), stat.name, given?.share > 0 && h('i', { class: 'points-mark', title: t('sugerowane') })),
         h(
           'span',
           { class: 'stat-total' },
@@ -615,7 +658,7 @@ export function mountStats(container) {
       ),
       // A stat the character's form counts as another (988, `countsAs`)
       // says so instead of what the stat does elsewhere.
-      h('span', { class: 'stat-effect', text: stat.countsAs ? t('Każdy punkt liczy się u Ciebie jako {stat}.', { stat: stat.countsAs.name }) : stat.effect }),
+      h('span', { class: 'stat-effect', text: given ? given.text : stat.countsAs ? t('Każdy punkt liczy się u Ciebie jako {stat}.', { stat: stat.countsAs.name }) : stat.effect }),
       extra > 0 && gains.key === pointsKey(pending) && gainLine(gains.stats[stat.id], 'stat-gain'),
       h('span', { class: 'source-bar', 'aria-hidden': 'true' }, segments),
     );
@@ -640,7 +683,7 @@ export function mountStats(container) {
       'div',
       { class: 'stat-row' },
       h('div', { class: 'stat-line' }, toggle, add),
-      isOpen && statDetail(stat, sources, detailId),
+      isOpen && statDetail(stat, sources, detailId, given),
     );
   }
 
@@ -650,13 +693,15 @@ export function mountStats(container) {
   // how many of its points count as the other, by source, as they all are
   // in the other's (`countsAs`), and the other how many of its points are
   // that stat's (`counted`): „w tym Intelekt: 594”.
-  function statDetail(stat, sources, id) {
+  function statDetail(stat, sources, id, given) {
     const effects = EFFECTS.filter((effect) => stat.gives[effect.key] !== undefined);
     const as = stat.countsAs;
     const sourceLine = (values, shown) => shown.map((source) => `${t(source.label)} ${formatNumber(values[source.id])}`).join(' · ');
     return h(
       'div',
       { class: 'stat-detail', id },
+      // The row says it in one sentence (stat-points.js), here it is whole.
+      given && !as && h('p', { class: 'points-text', text: stat.effect }),
       h(
         'p',
         { class: 'stat-detail-title' },

@@ -52,7 +52,7 @@ import { bannerLine } from './guild-lands.js';
 import { partyTripXpShare } from './parties.js';
 import { gearKey } from './gear.js';
 import { sideStats } from './side-stats.js';
-import { computeStats } from './stats.js';
+import { computeStats, pointSources } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character, as the engine takes it. */
@@ -1690,7 +1690,8 @@ export function levelUpMessages(character, { level, classLevel = character.class
   const classLevels = classLevel - character.classLevel;
   if (levels <= 0 && classLevels <= 0) return [];
   const { texts } = content;
-  const perLevel = content.statIds.length;
+  // The points the levels give (pointSources in stats.js).
+  const earned = { before: pointSources(character, content), now: pointSources({ ...character, level, classLevel }, content) };
   const time = content.balance.timePoints;
   const unlockLevel = content.unlocksById.stats.level;
   // Skill Points come with each class level from the one the skills open at,
@@ -1701,15 +1702,21 @@ export function levelUpMessages(character, { level, classLevel = character.class
   const messages = [];
   if (levels > 0) messages.push(say(texts, 'levelUp', 0, { level }));
   if (classLevels > 0) messages.push(say(texts, 'classLevelUp', 0, { className: classNameOf(character, content), level: classLevel }));
-  messages.push(
-    // In the simplified mode they go out by the class at once (`simple`,
+  // Where the class's levels give no points, they give its main stats by
+  // themselves (computeStats).
+  if (classLevels > 0 && earned.now.class === 0) {
+    const [before, after] = [character.classLevel, classLevel].map((at) => computeStats({ ...character, classLevel: at }, [], content).sources);
+    const grown = content.statIds.filter((/** @type {string} */ stat) => after[stat].class > before[stat].class).map((/** @type {string} */ stat) => `${content.statsById[stat].name} +${after[stat].class - before[stat].class}`);
+    if (grown.length > 0) messages.push(say(texts, 'classStatsGained', 0, { stats: grown.join(', ') }));
+  }
+  const points = earned.now.total - earned.before.total;
+  if (points > 0) {
+    // In the simplified mode they go out by the class at once, and with
+    // „Rozdawaj punkty automatycznie” (`simple` and `autoPoints`,
     // engineCharacter on the server; 1692 B).
-    say(texts, level < unlockLevel ? 'statPointsWaiting' : character.simple ? 'statPointsAuto' : 'statPointsGained', 0, {
-      points: perLevel * levels + Math.floor(perLevel / 4) * classLevels,
-      unlockLevel,
-    }),
-    say(texts, 'timePointsGained', 0, { time: time.perLevel * levels + time.perClassLevel * classLevels }),
-  );
+    messages.push(say(texts, level < unlockLevel ? 'statPointsWaiting' : character.simple || character.autoPoints ? 'statPointsAuto' : 'statPointsGained', 0, { points, unlockLevel }));
+  }
+  messages.push(say(texts, 'timePointsGained', 0, { time: time.perLevel * levels + time.perClassLevel * classLevels }));
   if (skillGain > 0) messages.push(say(texts, 'skillPoints', 0, { points: skillGain }));
   if (heal) messages.push(say(texts, character.appearance === 'female' ? 'levelHealFemale' : 'levelHeal', 0, {}));
   for (let at = character.level + 1; at <= level; at++) messages.push(...unlockMessages(at, content));

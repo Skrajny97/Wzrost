@@ -1,0 +1,13 @@
+{
+  "$comment": "English texts of data/stat-points.json (src/engine/stat-points.js): what a statistic gives, in one sentence.",
+  "texts": {
+    "strength": { "own": "Your sword and axe hit harder.", "hits": "Your weapon hits harder.", "side": "A small extra: some HP and resources from explorations." },
+    "dexterity": { "own": "Your dagger and bow hit harder, you move faster and dodge more often.", "quick": "You move faster and dodge more often.", "side": "A small extra: some speed and dodge." },
+    "vitality": { "own": "You have more HP." },
+    "endurance": { "own": "Your armour stops blows better. Spells too, a little." },
+    "intellect": { "own": "Your staff and aspergillum hit harder.", "hits": "Your weapon hits harder.", "side": "A small extra: some magic resistance and profession XP." },
+    "wisdom": { "own": "Stronger skills and healing, more mana." },
+    "perception": { "own": "You land critical hits more often, and they hurt more." },
+    "will": { "own": "You take spells, stuns and poisons better. Blows too, a little." }
+  }
+}

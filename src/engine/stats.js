@@ -3,7 +3,7 @@
 // distributing them by class.
 
 import { coreEffects } from './core.js';
-import { classSpans, levelsIn } from './evolutions.js';
+import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
 import { autoPointsOf, gearKey, statAsOf } from './gear.js';
 import { baseResist, elementResistOf, upgradedItem, wornNow } from './items.js';
 import { professionStats } from './professions.js';
@@ -30,6 +30,22 @@ import { professionStats } from './professions.js';
  */
 export function statMagicResist(totals, balance) {
   return Object.entries(/** @type {Record<string, number>} */ (balance.combat.magicResistPerStat ?? {})).map(([id, per]) => ({ id, value: Math.round((totals[id] ?? 0) * per) }));
+}
+
+// The stats a character lives by: those its form's spread of points takes
+// („Rozdaj według klasy”) and those its class levels give now, each by the
+// stat the form counts it as (`as`, 988).
+/**
+ * @param {Character} character
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function ownStatsOf(character, content) {
+  const key = gearKey(character.classId, character.evolution, content);
+  const as = statAsOf(key, content);
+  const growth = (evolutionOf(character, content) ?? content.classesById[character.classId]).growth ?? {};
+  const own = new Set([...Object.keys(autoPointsOf(key, content)), ...Object.keys(growth)].map((stat) => as[stat] ?? stat));
+  return content.statIds.filter((/** @type {string} */ stat) => own.has(stat));
 }
 
 // Totals and their sources (the segments of the source bar on the stats
