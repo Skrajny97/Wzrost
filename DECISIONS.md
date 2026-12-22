@@ -3573,29 +3573,6 @@ Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targo
 - **Trzeci wygląd Faktorii Kompanii** (2829, wersja 2) jest już wśród grafik siedzib w kodzie (`merchants-3`), obok Ogrodu Zielarzy i Huty Kowali (2783, 2784).
 - Moduł nadal jest wyłączony w grze i na wersji testowej.
 
-## App Store: decyzje autora (D1–D8, 22.12.2026)
-
-Autor (22.12.2026): „App Store: D1 A, D2 B, D3 A, D4 A, D5 A, D6 A, D7 A, D8 A”. Instrukcja ze wszystkimi wariantami: https://claude.ai/artifact/D6GoagW5BKpArHaETuxYCf.
-
-1. **D1 A:** sprzedawcą jest osoba prywatna. **D4 A:** adres z umowy.
-2. **D2 B:** Salon Gier zostaje na iPhonie w całości, więc wiek to 18+. Na wypadek odmowy Apple te cztery gry da się ukryć na iPhonie z serwera, bez nowej wersji aplikacji.
-3. **D3 A:** logowanie Google zostaje, a obok dochodzi logowanie Apple.
-4. **D5 A:** kraje jak w Sklepie Play, bez tych, które nie dopuszczają takiej gry (Chiny, Wietnam, a przez D2 B także Korea). **D6 A:** nazwa „Insight RPG”.
-5. **D7 A:** opłata dla Apple dopiero po nagraniu aplikacji z symulatora. **D8 A:** testerzy z iPhone’em przez TestFlight.
-6. **Muzyka z Suno** powstała na płatnym planie, więc może iść razem z grą.
-
-## Aplikacja na iPhone’a: pierwszy etap (22.12.2026, na gałęzi roboczej)
-
-Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symulatorze Apple na GitHubie. Konta Apple jeszcze nie ma i nic nie jest podpisane.
-
-1. **Gra jest w aplikacji.** Pliki strony (kod, czcionki, grafiki głównych ekranów, pierwsza muzyka i dźwięki walk) idą razem z aplikacją i otwierają się pod jej własnym adresem `insight://app`. Aplikacja zajmuje 24 MB, do pobrania ok. 16 MB. Resztę grafik, dźwięków i filmów aplikacja pobiera, gdy strona o nie poprosi, i zachowuje na telefonie (`tools/ios-bundle.mjs`, `ios/Insight/ClientFiles.swift`).
-2. **Zapytania do serwera wysyła aplikacja**, nie strona (`src/client/native-app.js`, `ios/Insight/Bridge.swift`). Sesja gracza zostaje w aplikacji, a strona może prosić tylko o adresy `/api/` naszego serwera.
-3. **Nowe wersje gry bez nowej aplikacji.** Każde wdrożenie zapisuje spis plików strony ze skrótami (`tools/client-manifest.mjs`, `client-manifest.json`). Aplikacja porównuje go ze swoim, pobiera to, co się zmieniło, i przełącza się dopiero, gdy ma cały komplet. Plik ze złym skrótem albo brak sieci niczego nie zmienia. `minAppBuild` w spisie każe starej aplikacji zaktualizować się w App Store.
-4. **Bez aplikacji nic się nie zmienia.** W przeglądarce i w aplikacji ze Sklepu Play strona działa jak dotąd: `native-app.js` robi wtedy to samo co wcześniej.
-5. **Od iPhone’a:** ekran bez sieci z „Spróbuj ponownie” (słowa z `offline.html`), krótkie drgnięcia telefonu przy nagrodach i minigrach, okno udostępniania, strony regulaminu w przeglądarce nad grą, ikona i ekran startowy z logo gry.
-6. **Sprawdzone w symulatorze:** moduły strony, zapis ustawień, dźwięki, muzyka, filmy i obrazki na płótnie działają pod własnym adresem aplikacji, więc wyjście awaryjne z planu (otwieranie strony insightrpg.com) nie jest potrzebne. Nowy gracz przechodzi rejestrację, wprowadzenie i pierwszą wyprawę, a po powrocie z poczty gra sama widzi potwierdzony adres. Film i przejście gry powstają na iOS 18, a aplikację buduje i sprawdza też najnowszy system (iOS 26), na którym darmowej maszynie GitHuba brakuje pamięci na całą grę.
-7. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
-
 ## Bractwa: sercem modułu są ludzie (22.12.2026, za flagą BROTHERHOODS)
 
 1. **Odrzucone: Korzenie Dębu i Ziemia Bractw (3210, 3211).** Autor: „nieciekawe i zbyt takie typowo jakby to AI wymyśliło, czyli takie bez duszy a także mało angażujące długoterminowo. Chodzi o naprawdę rozbudowany moduł złożony jak Karty”. Wcześniej o drobnych grach i próbach: „miałkie i generyczne albo głupkowato przekombinowane”, a moduł ma być „schludny” i robić wrażenie jak Karty czy Wieże.
@@ -3825,6 +3802,12 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 5. **Od iPhone’a:** ekran bez sieci z „Spróbuj ponownie” (słowa z `offline.html`), krótkie drgnięcia telefonu przy nagrodach i minigrach, okno udostępniania, strony regulaminu w przeglądarce nad grą, ikona i ekran startowy z logo gry.
 6. **Sprawdzone w symulatorze:** moduły strony, zapis ustawień, dźwięki, muzyka, filmy i obrazki na płótnie działają pod własnym adresem aplikacji, więc wyjście awaryjne z planu (otwieranie strony insightrpg.com) nie jest potrzebne. Nowy gracz przechodzi rejestrację, wprowadzenie i pierwszą wyprawę, a po powrocie z poczty gra sama widzi potwierdzony adres. Film i przejście gry powstają na iOS 18, a aplikację buduje i sprawdza też najnowszy system (iOS 26), na którym darmowej maszynie GitHuba brakuje pamięci na całą grę.
 7. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
+
+## Aplikacja na iPhone’a: pierwsze sprawdzenie na prawdziwym telefonie (22.12.2026)
+
+1. **Pożyczony iPhone.** Autor nie ma własnego, więc pożycza telefon i sprawdza grę samodzielnie (wybór B).
+2. **Zaproszenie na konto Apple właściciela telefonu.** „sposób logowania to będzie opcja numer 1”. Na telefonie nie zmienia się żadne konto, a do gry autor loguje się swoim kontem Insight. Pierwszą wersję dla takiego testera zatwierdza najpierw Apple.
+3. **Adres i nazwisko właściciela** autor wpisuje sam w App Store Connect. Nie trafiają do repozytorium ani do logów.
 
 ## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
 
