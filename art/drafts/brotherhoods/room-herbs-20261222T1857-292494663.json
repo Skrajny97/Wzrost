@@ -1,0 +1,14 @@
+{
+  "id": "room-herbs",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, one room of a dwelling cut open from the side like a doll's house, seen straight from the front, side view with no perspective on the floor: a flat plank floor along the whole bottom edge, a thick timber post at the left and at the right edge and a timber beam along the top edge, a back wall of rammed earth and old logs with a few oak roots growing through, all furniture standing low against the back wall and at most half as tall as the room, the front of the floor empty so that small figures can walk there, warm lamp light, bright clear readable shapes, crisp dark outlines, muted natural colours, slavic forest village fantasy, no people, no animals, no text: a herb cellar: bunches of drying herbs hanging from the beam, shelves with jars and clay pots, a wooden drying rack with green leaves, a big mortar on a low table",
+  "style": "art/inputs/oak/bare.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
