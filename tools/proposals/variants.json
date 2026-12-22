@@ -1,3 +1,4 @@
 [
-  {"name": "Łucznicy: 7 HP za punkt Witalności", "set": {"form:bow-master.statWorth": {"vitality": 1.4}, "form:perun-chosen.statWorth": {"vitality": 1.4}, "form:wild-lord.statWorth": {"vitality": 1.15}}}
+  {"name": "bez zmiany pobocznych statystyk", "set": {"balance.sideStats.strengthHpByClass": null, "balance.sideStats.mergedHp": null, "balance.sideStats.mergedResist": null}},
+  {"name": "Łucznicy: mniej HP z punktu", "set": {"form:bow-master.statWorth": {"vitality": 1.3}, "form:perun-chosen.statWorth": {"vitality": 1.3}, "form:wild-lord.statWorth": {"vitality": 1.05}}}
 ]
