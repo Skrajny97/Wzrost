@@ -28070,10 +28070,12 @@ a.social-button {
   margin: 0;
 }
 
-/* The Targowisko's four orders ("Najnowsze" since 17.11.2026): beside
+/* The Targowisko's four orders ("Najnowsze" since 17.11.2026), six over the
+   items (by level, 22.12.2026): beside
    "Sortuj:" where they fit, under it, the whole width, where they do not,
    and in two rows of two on the narrowest phones, so no name is squeezed. */
-.market-sort .bag-sort-options--4 {
+.market-sort .bag-sort-options--4,
+.market-sort .bag-sort-options--6 {
   flex-basis: 300px;
 }
 

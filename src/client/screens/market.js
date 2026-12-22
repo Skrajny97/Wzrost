@@ -117,11 +117,18 @@ const SORTS = [
   ['dear', 'Najdroższe'],
   ['new', 'Najnowsze'],
 ];
+// Over the items also by their level (a player's wish passed on by the
+// author, 22.12.2026: „oprócz ceny i czasu dać jeszcze po lvlu”).
+const LEVEL_SORTS = [
+  ['high', 'Poziom ↓', 'Od najwyższego poziomu'],
+  ['low', 'Poziom ↑', 'Od najniższego poziomu'],
+];
+const ALL_SORTS = [...SORTS, ...LEVEL_SORTS];
 const SORT_KEY = 'insight-market-sort';
 function savedSort() {
   try {
     const saved = localStorage.getItem(SORT_KEY);
-    return SORTS.some(([id]) => id === saved) ? saved : 'ends';
+    return ALL_SORTS.some(([id]) => id === saved) ? saved : 'ends';
   } catch {
     return 'ends';
   }
@@ -141,6 +148,9 @@ const WAYS = [
 ];
 const WAY_KEY = 'insight-market-way';
 const PIECES_KEY = 'insight-market-pieces';
+// The levels of the items looked for, kept the same way: "mine" for "Na mój
+// poziom", "40-80" for from and to (either may be missing), or nothing.
+const LEVEL_KEY = 'insight-market-level';
 function kept(key) {
   try {
     return localStorage.getItem(key);
@@ -155,6 +165,12 @@ function keep(key, value) {
     // The choice then lasts for this sheet only.
   }
 }
+function savedLevel() {
+  const saved = kept(LEVEL_KEY);
+  const [, from, to] = /^(\d*)-(\d*)$/.exec(saved ?? '') ?? [];
+  return { level: saved === 'mine' ? 'mine' : null, from: Number(from) || null, to: Number(to) || null };
+}
+const saveLevel = ({ level, from, to }) => keep(LEVEL_KEY, level ?? (from || to ? `${from ?? ''}-${to ?? ''}` : ''));
 const REASONS = { won: 'wygrana licytacja', bought: 'kupione', returned: 'wraca do Ciebie', sold: 'zapłata za sprzedaż' };
 // The cards of Talia Systemu as the Targowisko's last answer brings them:
 // the copies of each the character has (`have`, by "kind:id"), the top
@@ -927,9 +943,12 @@ export function mountMarket(holder) {
   // who of the character's own shops ("Dla mnie": 'me' or a companion's
   // id), how an offer is sold (`way`: an auction or "Kup teraz" alone), the
   // Tier of an item, the rarity, the category, the order and how many offers
-  // (null: a page). The server answers with the search as it made it
-  // (`view`), a choice with nothing left in it given way.
-  const view = { show: ALL, kind: 'item', classId: null, who: 'me', way: null, tier: null, rarity: null, category: ALL, sort: savedSort(), limit: null };
+  // (null: a page), and the levels of the items (savedLevel), which stay
+  // from visit to visit as the order does. The server answers with the
+  // search as it made it (`view`), a choice with nothing left in it given way.
+  const view = { show: ALL, kind: 'item', classId: null, who: 'me', way: null, tier: null, rarity: null, category: ALL, sort: savedSort(), limit: null, ...savedLevel() };
+  // Whether the list is of items, which have levels.
+  const ofItems = () => view.show === FOR_ME || (view.show === ALL && view.kind === 'item');
   // The search as the server takes it, in a query or an action's body.
   const asked = () => {
     const search = { show: view.show, sort: view.sort };
@@ -937,6 +956,9 @@ export function mountMarket(holder) {
     if (view.show === ALL && view.kind === 'item' && view.classId) search.classId = view.classId;
     if (view.show === FOR_ME) search.who = view.who;
     if (view.way && view.show !== BIDDING) search.way = view.way;
+    if (ofItems() && view.level) search.level = view.level;
+    if (ofItems() && view.from) search.from = String(view.from);
+    if (ofItems() && view.to) search.to = String(view.to);
     if (view.tier) search.tier = view.tier;
     if (view.rarity) search.rarity = view.rarity;
     if (view.category !== ALL) search.category = view.category;
@@ -1578,6 +1600,60 @@ export function mountMarket(holder) {
   const choice = (id, label, value, options, choose) =>
     pickList({ id, label, options: options.map((option) => ({ id: option.value, name: option.text })), picked: value ?? '', onPick: (picked) => choose(picked || null) });
 
+  // The levels of the items looked for (22.12.2026): "Na mój poziom" with
+  // the levels it means and how many there are, one tap on and off, and the
+  // sheet of from and to.
+  const chooseLevel = (level) => {
+    saveLevel(level);
+    search(level);
+  };
+  const levelText = () => (view.from && view.to ? t('Poziom {from}–{to}', view) : view.from ? t('Poziom od {from}', view) : view.to ? t('Poziom do {to}', view) : t('Poziom od–do'));
+  function levelSheet() {
+    const from = numberField('market-level-from', t('Od poziomu'), view.from, 1, 9999);
+    const to = numberField('market-level-to', t('Do poziomu'), view.to, 1, 9999);
+    const choose = (level) => {
+      closeSheet();
+      chooseLevel({ level: null, ...level });
+    };
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Poziom przedmiotu') }),
+      h('p', { class: 'sheet-text', text: t('Wystarczy wypełnić jedno pole.') }),
+      from.element,
+      to.element,
+      h(
+        'div',
+        { class: 'sheet-actions' },
+        h('button', { type: 'button', class: 'button button--world', text: t('Każdy poziom'), onClick: () => choose({ from: null, to: null }) }),
+        h('button', {
+          type: 'button',
+          class: 'button button--system',
+          text: t('Pokaż'),
+          onClick: () => {
+            try {
+              const [low, high] = [from.read(true), to.read(true)];
+              choose(low && high && low > high ? { from: high, to: low } : { from: low, to: high });
+            } catch (error) {
+              toast(error.message);
+            }
+          },
+        }),
+      ),
+    );
+  }
+  const levelRow = () =>
+    h(
+      'div',
+      { class: 'market-filters', role: 'group', 'aria-label': t('Poziom przedmiotu') },
+      h(
+        'button',
+        { type: 'button', class: 'market-filter', 'data-level': 'mine', 'aria-pressed': String(view.level === 'mine'), onClick: () => chooseLevel({ level: view.level === 'mine' ? null : 'mine', from: null, to: null }) },
+        t('Na mój poziom: {from}–{to}', market.near),
+        ' ',
+        h('span', { class: 'market-filter-count', text: formatNumber(market.counts.near ?? 0) }),
+      ),
+      h('button', { type: 'button', class: 'market-filter', 'data-level': 'range', 'aria-pressed': String(Boolean(view.from || view.to)), text: levelText(), onClick: levelSheet }),
+    );
+
   // The search's controls over the players' offers (a player's remarks
   // passed on by the author, 11.11.2026): under "Wszystko" the kinds of
   // goods as tabs, and for items the class they are for (the player looks
@@ -1585,7 +1661,8 @@ export function mountMarket(holder) {
   // character's own shops, the character or one of its companions; over
   // items their Tier (a player's remark passed on by the author, 12.11.2026:
   // "żeby szybciej znaleźć przedmiot odpowiedni dla poziomu naszej
-  // postaci"), with the class level it asks for; the rarity, the categories
+  // postaci"), with the class level it asks for, and their level (levelRow);
+  // the rarity, the categories
   // as chips (2.11.2026) and the order.
   function searchControls() {
     const { counts, team = [] } = market;
@@ -1633,6 +1710,10 @@ export function mountMarket(holder) {
         ),
     ].filter(Boolean);
     const total = categories.reduce((sum, category) => sum + category.count, 0);
+    // The orders by level stand over items only; elsewhere the server falls
+    // back to the soonest to end.
+    const sorts = ofItems() ? ALL_SORTS : SORTS;
+    const sort = sorts.some(([id]) => id === view.sort) ? view.sort : 'ends';
     return [
       view.show === ALL &&
         switchRow(
@@ -1642,6 +1723,7 @@ export function mountMarket(holder) {
           view.kind,
           (kind) => search({ kind, category: ALL, tier: null, rarity: null }),
         ),
+      ofItems() && market.near && levelRow(),
       lists.length > 0 && h('div', { class: 'market-choices' }, lists),
       // Who a companion is and what it wears, as the list holds only what
       // it can put on now.
@@ -1666,15 +1748,16 @@ export function mountMarket(holder) {
         h('span', { class: 'bag-sort-label', text: t('Sortuj:') }),
         h(
           'div',
-          { class: `segmented bag-sort-options bag-sort-options--${SORTS.length}`, role: 'group', 'aria-label': t('Kolejność ofert') },
-          SORTS.map(([id, label]) =>
+          { class: `segmented bag-sort-options bag-sort-options--${sorts.length}`, role: 'group', 'aria-label': t('Kolejność ofert') },
+          sorts.map(([id, label, name = null]) =>
             h('button', {
               type: 'button',
               class: 'segmented-option',
-              'aria-pressed': String(id === view.sort),
+              'aria-pressed': String(id === sort),
+              'aria-label': name && t(name),
               text: t(label),
               onClick: () => {
-                if (id === view.sort) return;
+                if (id === sort) return;
                 saveSort(id);
                 search({ sort: id });
               },
@@ -1687,6 +1770,7 @@ export function mountMarket(holder) {
 
   // What the search shows when it finds nothing.
   function nothingFound() {
+    if (ofItems() && (view.level || view.from || view.to)) return t('Nic tu nie pasuje do wybranych filtrów.');
     if (view.show === FOR_ME) {
       const companion = market.team?.find((one) => one.id === view.who);
       return companion ? t('Nikt nie wystawia teraz przedmiotu, który {name} może założyć.', { name: companion.name }) : t(NO_OFFERS[FOR_ME]);

@@ -22,7 +22,7 @@ import { potionPrice } from './brewing.js';
 import { companionWearBlock, companionWearFrom } from './companions.js';
 import { materialPrice, parseStack, stackKey } from './crafting.js';
 import { cardRarity, effectById, isCard } from './cards.js';
-import { baseClassLevel, canUse, equipBlock, randomItem, sellPrice } from './items.js';
+import { baseClassLevel, canUse, equipBlock, itemLevelCap, randomItem, sellPrice, wearerLevel } from './items.js';
 import { exploringHourGold } from './pvp-arena.js';
 import { questPeriod } from './quests.js';
 import { createRng } from './rng.js';
@@ -521,7 +521,25 @@ export const itemBuyCeiling = (item, content) => sellPrice(item, content, topSel
 // for the views of the page only, so the filters see every offer, not
 // just the first hundred.
 export const OFFER_SHOWS = ['all', 'for-me', 'bidding'];
-export const OFFER_SORTS = ['ends', 'cheap', 'dear', 'new'];
+export const OFFER_SORTS = ['ends', 'cheap', 'dear', 'new', 'high', 'low'];
+// The two orders by an item's level, over a list of items only.
+const LEVEL_SORTS = ['high', 'low'];
+
+// The item levels "Na mój poziom" shows a character (a player's wish passed
+// on by the author, 22.12.2026: „dodać więcej filtrowania przedmiotów np
+// oprócz ceny i czasu dać jeszcze po lvlu”): up to the highest the level lock
+// lets it wear (itemLevelCap), and down to `browse.nearShare` of the lower of
+// its two levels. A fifth below, an item of the next rarity is about as
+// strong as one at the level (rarities.json `budget` grows by a quarter a
+// rarity); lower than that it falls behind.
+/**
+ * @param {{ level?: number, classLevel: number }} wearer
+ * @param {Content} content
+ * @returns {{ from: number, to: number }}
+ */
+export function levelsNear({ classLevel, level = classLevel }, content) {
+  return { from: Math.max(1, Math.floor(Math.min(level, classLevel) * tuning(content).browse.nearShare)), to: itemLevelCap(wearerLevel({ level, classLevel }), content) };
+}
 
 // How an offer is sold, as the search tells them apart (22.12.2026):
 // auctions, and those with "Kup teraz" alone (fixedPrice), by the piece among
@@ -657,6 +675,8 @@ const ORDERS = {
   dear: (a, b) => piecePrice(b) - piecePrice(a) || a.endsAt - b.endsAt || a.id - b.id,
   // The offers' ids grow as they are put up, so the highest is the newest.
   new: (a, b) => b.id - a.id,
+  high: (a, b) => (b.item?.level ?? 0) - (a.item?.level ?? 0) || a.endsAt - b.endsAt || a.id - b.id,
+  low: (a, b) => (a.item?.level ?? 0) - (b.item?.level ?? 0) || a.endsAt - b.endsAt || a.id - b.id,
 };
 
 // The offers (`offers`: { id, kind, key, count, item: { base, slot, rarity,
@@ -669,15 +689,19 @@ const ORDERS = {
 // Over a list of items, the Tier too (offerTier; a player's remark passed on
 // by the author, 12.11.2026: "żeby szybciej znaleźć przedmiot odpowiedni
 // dla poziomu naszej postaci"), and how an offer is sold (offerWay), giving
-// way the same.
+// way the same. Over a list of items also their level: `level` "mine" for
+// what the character can wear of about its level (levelsNear; of a class
+// chosen, what that class can), or `from` and `to`; these stay as asked, also
+// with nothing left, so a list never shows other levels than it says.
 // `limit` offers at most, `browse.page` without one, never past
 // `browse.most`. Returns `view`, the search as it was made; `counts`, how
 // many each choice holds where it stands (`shows` over all the offers,
 // `people` the items each of the team can put on now, `kinds` and
-// `classes` under "Wszystko", `ways` but under "Licytuję", `tiers` over
+// `classes` under "Wszystko", `near` for "Na mój poziom", `ways` but under "Licytuję", `tiers` over
 // items, `rarities` and `categories` under the choices before them);
 // `found`, how many it shows in all; `ids`, the offers of the page in their
-// order; `wearers`, who can put each item of the page on.
+// order; `wearers`, who can put each item of the page on; `near`, the levels
+// of "Na mój poziom".
 /**
  * @param {Offer[]} offers
  * @param {any} asked the search as the request asks it, unchecked
@@ -698,8 +722,8 @@ export function browseOffers(offers, asked, team, content) {
   /** @type {Record<string, any>} */
   const counts = { shows: { all: offers.length, 'for-me': people.me, bidding: bidding.length }, people };
   const show = OFFER_SHOWS.includes(asked?.show) ? asked.show : 'all';
-  /** @type {{ show: string, kind: string, classId: string | null, who: string | null, way: string | null, tier: string | null, rarity: string | null, category: string, sort: string, limit?: number }} */
-  const view = { show, kind: 'any', classId: null, who: null, way: null, tier: null, rarity: null, category: 'all', sort: OFFER_SORTS.includes(asked?.sort) ? asked.sort : 'ends' };
+  /** @type {{ show: string, kind: string, classId: string | null, who: string | null, way: string | null, level: string | null, from: number | null, to: number | null, tier: string | null, rarity: string | null, category: string, sort: string, limit?: number }} */
+  const view = { show, kind: 'any', classId: null, who: null, way: null, level: null, from: null, to: null, tier: null, rarity: null, category: 'all', sort: OFFER_SORTS.includes(asked?.sort) ? asked.sort : 'ends' };
   /** @type {Offer[]} */
   let shown;
   if (show === 'for-me') {
@@ -727,6 +751,31 @@ export function browseOffers(offers, asked, team, content) {
       }
     }
   }
+  const near = levelsNear(team, content);
+  if (view.kind === 'item') {
+    /**
+     * @param {Offer} offer
+     * @param {number | null} from
+     * @param {number | null} to
+     */
+    const within = (offer, from, to) => (offer.item?.level ?? 1) >= (from ?? 1) && (offer.item?.level ?? 1) <= (to ?? Infinity);
+    // In "Dla mnie" the list holds only what its wearer can put on already.
+    /** @param {Offer} offer */
+    const fits = (offer) => within(offer, near.from, near.to) && (show === 'for-me' || (view.classId ? canUse(offer.item?.base, view.classId, content, team.classLevel) : wears(offer, 'me')));
+    const mine = shown.filter(fits);
+    counts.near = mine.length;
+    /** @param {unknown} value */
+    const asLevel = (value) => (Number.isInteger(value) && Number(value) >= 1 ? Number(value) : null);
+    if (asked?.level === 'mine') {
+      view.level = 'mine';
+      shown = mine;
+    } else {
+      const [from, to] = [asLevel(asked?.from), asLevel(asked?.to)];
+      // The two the other way round mean the same.
+      [view.from, view.to] = from !== null && to !== null && from > to ? [to, from] : [from, to];
+      if (from !== null || to !== null) shown = shown.filter((offer) => within(offer, view.from, view.to));
+    }
+  } else if (LEVEL_SORTS.includes(view.sort)) view.sort = 'ends';
   if (show !== 'bidding') {
     counts.ways = tally(shown, offerWay);
     if (counts.ways[asked?.way] > 0) {
@@ -757,5 +806,5 @@ export function browseOffers(offers, asked, team, content) {
   const limit = Number.isInteger(asked?.limit) && asked.limit > 0 ? Math.min(asked.limit, most) : page;
   view.limit = limit;
   const ids = [...shown].sort(ORDERS[view.sort]).slice(0, limit).map((offer) => offer.id);
-  return { view, counts, found: shown.length, ids, wearers: Object.fromEntries(ids.filter((id) => wearers.has(id)).map((id) => [id, wearers.get(id)])) };
+  return { view, counts, near, found: shown.length, ids, wearers: Object.fromEntries(ids.filter((id) => wearers.has(id)).map((id) => [id, wearers.get(id)])) };
 }

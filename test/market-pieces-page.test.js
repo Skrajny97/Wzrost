@@ -4,7 +4,10 @@
 // (helpers/narrator-page.js): what an auction's card, one with "Kup teraz"
 // alone and one sold by the piece say and which buttons they have; "Kup
 // sztuki" up to what is left and what the gold allows; what goes to the
-// server; and what a buyer sees when someone else was faster. The rules and
+// server; and what a buyer sees when someone else was faster. Over a list of
+// items also their levels (22.12.2026; „Targowisko: poziom przedmiotów”):
+// "Na mój poziom", from and to, the orders by level, and that the choice
+// stays for the next visit. The rules and
 // the server: market-pieces.test.js; the sheet of "Wystaw":
 // market-bag-page.test.js.
 
@@ -20,6 +23,7 @@ let mountMarket;
 let sent;
 let offers;
 let refusal;
+let asKind;
 
 const herbs = (count) => ({ kind: 'herb', key: 'yarrow', name: 'Krwawnik', count });
 const OFFER = { seller: 'Zielarka', bid: null, bids: 0, own: false, leading: false, myBid: null, fixed: false };
@@ -27,8 +31,9 @@ const market = () => ({
   offers,
   mine: [],
   parcels: [],
-  view: { show: 'all', kind: 'herb', classId: null, who: null, way: null, tier: null, rarity: null, category: 'all', sort: 'ends', limit: 30 },
-  counts: { shows: { all: 3, 'for-me': 0, bidding: 0 }, people: { me: 0 }, kinds: { item: 0, herb: 3 }, ways: { auction: 1, fixed: 2 } },
+  view: { show: 'all', kind: asKind, classId: null, who: null, way: null, level: null, from: null, to: null, tier: null, rarity: null, category: 'all', sort: 'ends', limit: 30 },
+  counts: { shows: { all: 3, 'for-me': 0, bidding: 0 }, people: { me: 0 }, kinds: { item: 0, herb: 3 }, ways: { auction: 1, fixed: 2 }, near: 14 },
+  near: { from: 24, to: 60 },
   found: offers.length,
   team: [],
   fee: 0.01,
@@ -52,6 +57,10 @@ before(async () => {
   dialog = globalThis.document.createElement('dialog');
   page.places.set('#sheet', [dialog]);
   globalThis.HTMLElement ??= globalThis.Node;
+  // What the page keeps on the device, kept here too.
+  const kept = {};
+  const { getItem } = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (key) => kept[key] ?? getItem(key), setItem: (key, value) => (kept[key] = value), removeItem: (key) => delete kept[key] };
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
     sent.push({ path: String(path).split('?')[0], query: String(path).split('?')[1] ?? '', body });
@@ -65,6 +74,7 @@ before(async () => {
 beforeEach(async () => {
   sent = [];
   refusal = null;
+  asKind = 'herb';
   dialog.open = false;
   dialog.replaceChildren();
   page.toastBox.textContent = '';
@@ -142,5 +152,49 @@ describe('offers without bidding at the Targowisko', () => {
     assert.equal(page.toastBox.textContent, 'Ktoś był szybszy. Zostało 7 szt.');
     assert.equal(dialog.open, false);
     assert.equal(sent.filter((one) => one.path === '/api/market').length, before + 1);
+  });
+});
+
+describe('the items at the Targowisko by their level', () => {
+  const lastAsked = () => Object.fromEntries(new URLSearchParams(sent.filter((one) => one.path === '/api/market').at(-1).query));
+  const chip = (level) => holder.find((node) => node.getAttribute('data-level') === level)[0];
+  const field = (id) => dialog.find((node) => node.getAttribute('id') === id)[0];
+  const orders = () => holder.find((node) => node.classList.contains('bag-sort-options'))[0].children.map((node) => node.textContent);
+
+  test('„Na mój poziom” in one tap, from and to in a sheet, and both kept for the next visit', async () => {
+    // The Targowisko opens on the items.
+    assert.equal(lastAsked().level, undefined);
+    assert.equal(plain(chip('mine').textContent), 'Na mój poziom: 24–60 14');
+    chip('mine').click();
+    await settled();
+    assert.deepEqual([lastAsked().level, chip('mine').getAttribute('aria-pressed')], ['mine', 'true']);
+    // Another visit finds it as it was left.
+    panel.unmount();
+    holder = globalThis.document.createElement('div');
+    panel = mountMarket(holder);
+    await settled();
+    assert.equal(lastAsked().level, 'mine');
+
+    chip('range').click();
+    field('market-level-from').value = '80';
+    field('market-level-to').value = '40';
+    button(dialog, 'Pokaż').click();
+    await settled();
+    assert.deepEqual([lastAsked().level, lastAsked().from, lastAsked().to], [undefined, '40', '80']);
+    assert.deepEqual([chip('range').textContent, chip('range').getAttribute('aria-pressed'), chip('mine').getAttribute('aria-pressed')], ['Poziom 40–80', 'true', 'false']);
+    chip('range').click();
+    button(dialog, 'Każdy poziom').click();
+    await settled();
+    assert.deepEqual([lastAsked().from, lastAsked().to, chip('range').textContent], [undefined, undefined, 'Poziom od–do']);
+  });
+
+  test('the orders by level stand over the items only, and nothing of levels goes with the herbs', async () => {
+    assert.deepEqual(orders(), ['Kończące się', 'Najtańsze', 'Najdroższe', 'Najnowsze', 'Poziom ↓', 'Poziom ↑']);
+    chip('mine').click();
+    button(holder, 'Zioła3').click();
+    await settled();
+    assert.deepEqual([lastAsked().kind, lastAsked().level], ['herb', undefined]);
+    assert.equal(chip('mine'), undefined);
+    assert.equal(orders().length, 4);
   });
 });

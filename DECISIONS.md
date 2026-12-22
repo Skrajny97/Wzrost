@@ -3648,6 +3648,19 @@ Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiał
 9. **Nowe miejsce, które zużywa towary,** podłącza się tak: `goodsAtHand` przed sprawdzeniem zapasów, `run` w miejsce `atomically` i `...told` w odpowiedzi, a na stronie `withChest` i `atHand`.
 10. **Kwestia narratora przy Skrzyni Konta** zostaje bez zmian: nadal mówi prawdę i nie każe niczego wyjmować. Skrzynia Konta nie ma dziennika, więc nie było czego dopisywać.
 11. **Testy:** `test/at-hand.test.js` (każde z tych miejsc, własne zapasy najpierw, przerwana praca, dwa żądania naraz) i `test/chest-at-hand-page.test.js` (liczby na stronie).
+## Targowisko: poziom przedmiotów w wyszukiwaniu (0.8.49, 22.12.2026)
+
+Gracz: „Czy można pomyśleć aby w markecie dodać więcej filtrowania przedmiotów np oprócz ceny i czasu dać jeszcze po lvlu. Im dalej w las tym więcej drzew i teraz często trzeba przewijać dziesiątki niskolvlowych przedmiotów w poszukiwaniu czegoś dla siebie”. Autor: „A najlepiej to przerobić targowisko by wyglądało i działało bardziej intuicyjnie”. To jest pierwszy, mały krok w dzisiejszym ekranie. Nowy wygląd idzie najpierw jako makiety.
+
+1. **„Na mój poziom”** jednym stuknięciem pokazuje przedmioty, które postać może teraz założyć, z poziomów bliskich jej poziomowi. Na przycisku od razu widać poziomy i liczbę ofert, np. „Na mój poziom: 116–185”.
+2. **Jakie poziomy.** W górę do najwyższego, na jaki pozwala blokada poziomu przedmiotów. W dół do czterech piątych niższego z dwóch poziomów, postaci i klasy (`browse.nearShare` w `data/settlement.json`). Skąd 4/5: każda wyższa rzadkość daje przedmiotowi o około 1/4 więcej, więc przedmiot o 1/5 niższy, ale o jedną rzadkość lepszy, jest mniej więcej tak samo dobry. Niżej już odstaje. Niższy z dwóch poziomów, bo przedmiot z własnego poziomu postaci zawsze musi się zmieścić.
+3. **W „Dla mnie”** działa też dla wybranego towarzysza, a po wybraniu klasy w „Wszystko” pokazuje przedmioty tej klasy.
+4. **„Poziom od–do”** otwiera okienko z dwoma polami. Wystarczy wypełnić jedno, a wpisane na odwrót same się zamieniają.
+5. **Kolejność** „Poziom ↓” i „Poziom ↑” jest tylko przy przedmiotach, bo zioła i materiały poziomu nie mają.
+6. **Serwer** liczy to po wszystkich ofertach, a nie po wczytanej stronie (`levelsNear` i `browseOffers` w `src/engine/market.js`).
+7. **Pamięć.** Wybór zostaje w przeglądarce do następnej wizyty. Inne filtry bez pasujących ofert same się wyłączają, a ten zostaje, żeby lista nigdy nie pokazywała innych poziomów, niż mówi przycisk.
+8. **Testy:** `test/market-search.test.js`, `test/market-pieces-page.test.js`.
+
 ## Targowisko: „Tylko Kup teraz” i sprzedaż na sztuki (22.12.2026)
 
 Pomysł gracza: „chętnie bym zobaczył zmianę w targowisku dotyczącą itemów w dużych ilościach typu jedzenie, potki, matsy, zamiast wystawiać jakieś "pakiety" po 50 po prostu wystawić np. 500 i niech każdy kupi tyle, ile chce/potrzebuje”. Autor: „Zmiana targowiska, polegająca na pozwalaniu z pozycji sprzedającego włączyć opcje kupowania po sztuce (i ustawić cenę za sztukę, choćby inną niż za komplet)”, „nie może się licytować jako całość, bo wtedy się wszystko rozsypie, nie da się tego skonstruować, więc tylko kup teraz wchodzi w grę” oraz „też jeśli to nie jest dostępne - włączyć możliwość sprzedawania na zasadzie tylko Kup teraz, bez licytacji”.
