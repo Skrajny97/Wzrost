@@ -4165,7 +4165,7 @@ Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór na
    - Bliższa wstążka Turonia jest krótsza niż na rysunku i wisi przy rogu, żeby nigdy nie zasłaniała twarzy jeźdźca.
    - Dalsze nogi Biesa to przyciemnione bliższe, bo na rysunku dalsza przednia łapa jest podwinięta i nie dałoby się na niej stanąć.
    - Siodło i czaprak opadają razem z jeźdźcem o całe piksele, bo zginany wzór w kratkę migotał.
-3. **Rysowanie jak u Smoka** (`src/client/flight.js`): to, co wraca co krok, jest w arkuszu raz, a przez całą pętlę zmienia się tylko głowa i to, co z niej zwisa (u Biesa także ogon). Turoń ma 152 kB, a Bies 220 kB.
+3. **Rysowanie jak u Smoka** (`src/client/flight.js`): to, co wraca co krok, jest w arkuszu raz, a przez całą pętlę zmienia się tylko głowa i to, co z niej zwisa (u Biesa także ogon). Turoń ma 151 kB, a Bies 220 kB.
 4. **Po angielsku:** Turoń i Fiend (Bies jest tak nazwany w słowniku od bestiariusza).
 
 ## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
