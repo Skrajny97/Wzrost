@@ -152,7 +152,7 @@
         "texts": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["button", "suggestions", "tagged", "news", "pushTitle", "pushBody", "pushPrivate", "pushEveryone", "everyone", "everyoneNote", "channels"],
+          "required": ["button", "suggestions", "tagged", "news", "pushTitle", "pushBody", "pushPrivate", "pushEveryone", "pushPrivateBare", "pushBodyBare", "pushEveryoneBare", "everyone", "everyoneNote", "channels"],
           "properties": {
             "button": { "type": "string", "minLength": 1 },
             "suggestions": { "type": "string", "minLength": 1 },
@@ -162,6 +162,9 @@
             "pushBody": { "type": "string", "pattern": "\\{name\\}[\\s\\S]*\\{text\\}" },
             "pushPrivate": { "type": "string", "pattern": "\\{name\\}[\\s\\S]*\\{text\\}", "description": "Powiadomienie na telefon o prywatnej wiadomości (privateNotices w src/server/mentions.js), z formą żeńską i męską w nawiasie." },
             "pushEveryone": { "type": "string", "pattern": "\\{name\\}[\\s\\S]*\\{text\\}", "description": "Powiadomienie na telefon o oznaczeniu całej gildii przez „@wszyscy” (mentionNotices w src/server/mentions.js), z formą żeńską i męską w nawiasie." },
+            "pushPrivateBare": { "type": "string", "pattern": "^(?=[\\s\\S]*\\{name\\})(?![\\s\\S]*\\{text\\})", "description": "To samo co pushPrivate, ale bez treści wiadomości: na iPhonie powiadomienie dostarcza Apple i może je przeczytać (3272 A)." },
+            "pushBodyBare": { "type": "string", "pattern": "^(?=[\\s\\S]*\\{name\\})(?![\\s\\S]*\\{text\\})", "description": "To samo co pushBody, bez treści wiadomości, na iPhone’a." },
+            "pushEveryoneBare": { "type": "string", "pattern": "^(?=[\\s\\S]*\\{name\\})(?![\\s\\S]*\\{text\\})", "description": "To samo co pushEveryone, bez treści wiadomości, na iPhone’a." },
             "everyone": { "type": "string", "minLength": 2, "description": "Słowo „@wszyscy” w języku gracza, pierwsze na liście podpowiedzi pod „@” na czacie gildii; musi być na liście mentions.everyoneWords." },
             "everyoneNote": { "type": "string", "minLength": 1, "description": "Dopisek przy „wszyscy” na liście podpowiedzi." },
             "channels": {

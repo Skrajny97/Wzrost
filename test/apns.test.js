@@ -31,6 +31,7 @@ after(() => http.close());
 
 const VARS = {
   APNS: 'on',
+  ENGLISH: 'on',
   APNS_URL: `http://127.0.0.1:${http.address().port}`,
   APPLE_TEAM_ID: 'made-up-team',
   APPLE_SERVICE_KEY_ID: 'made-up-key',
@@ -120,6 +121,42 @@ describe('notifications of the iPhone app', () => {
     await ask('POST', '/api/push/apns', { cookie: other, body: { token: phone('f') } });
     await call('DELETE', '/api/me', { cookie: other, body: { login: 'cudzy' } });
     assert.equal(await count(), 0, 'nor a phone of an account deleted');
+  });
+
+  // 3272 A: what a player wrote never goes to Apple, only that they did. In a
+  // browser the same notice has the words, encrypted (chat-mentions.test.js).
+  test('a message of the chat comes without its words: private or in the guild, in both languages; a tag on an open channel sends none', async () => {
+    const [mira, olek] = [await player('Mira'), await player('Olek')];
+    await sql("UPDATE characters SET level = 30, gold = 5000, appearance = 'female' WHERE name = 'Mira'");
+    await sql("UPDATE characters SET level = 30 WHERE name = 'Olek'");
+    for (const cookie of [mira, olek]) await call('POST', '/api/chat/rules', { cookie });
+    await ask('POST', '/api/push/apns', { cookie: olek, body: { token: phone('a') } });
+    const founded = await call('POST', '/api/guild/found', { cookie: mira, body: { name: 'Leśni Bracia', tag: 'LB' } });
+    await call('POST', '/api/guild/invite', { cookie: mira, body: { name: 'Olek' } });
+    assert.equal((await call('POST', '/api/guild/accept', { cookie: olek, body: { guildId: founded.data.guild.id } })).status, 200);
+    const [{ id: olekId }] = await all("SELECT id FROM characters WHERE name = 'Olek'");
+    const SAID = 'tajemnica';
+    let clock = Date.now();
+    await run(clock);
+    const heard = async (body) => {
+      received.length = 0;
+      await sql('UPDATE chat_messages SET created_at = created_at - 3600000');
+      await sql('UPDATE chat_mentions SET created_at = created_at - 3600000');
+      assert.equal((await call('POST', '/api/chat', { cookie: mira, body })).status, 201);
+      clock += 60000;
+      await sql('UPDATE chat_messages SET created_at = ? WHERE id = (SELECT MAX(id) FROM chat_messages)', clock - 1000);
+      await sql('UPDATE chat_mentions SET created_at = ? WHERE message_id = (SELECT MAX(id) FROM chat_messages)', clock - 1000);
+      await run(clock);
+      if (received.length === 0) return null;
+      assert.ok(!JSON.stringify(received).includes(SAID), 'the words of the message went to Apple');
+      return Object.values(received[0].body.aps.alert);
+    };
+    assert.deepEqual(await heard({ with: olekId, text: `Hej, ${SAID}` }), ['Czat: prywatna rozmowa', 'Mira napisała do Ciebie.']);
+    assert.deepEqual(await heard({ channel: 'guild', text: `@Olek ${SAID}` }), ['Czat: Gildia', 'Mira oznaczyła Cię na czacie.']);
+    assert.deepEqual(await heard({ channel: 'guild', text: `@wszyscy ${SAID}` }), ['Czat: Gildia', 'Mira oznaczyła całą gildię na czacie.']);
+    assert.equal(await heard({ channel: 'global', text: `@Olek ${SAID}` }), null);
+    await sql("UPDATE users SET language = 'en' WHERE login = 'olek'");
+    assert.deepEqual(await heard({ with: olekId, text: SAID }), ['Chat: private conversation', 'Mira wrote to you.']);
   });
 
   test('only from the app', async () => {

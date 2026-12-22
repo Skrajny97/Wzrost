@@ -78,8 +78,12 @@ const hostOf = (env, sandbox) => env.APNS_URL || (sandbox ? 'https://api.sandbox
 
 // What a notice is on the phone: its words, the game's place it opens and,
 // of the same `tag`, the newest in place of the one before (as sw.js does).
-function message({ title, body, url, always }) {
-  return JSON.stringify({ aps: { alert: { title, body }, sound: 'default' }, url, ...(always && { always: true }) });
+// A browser's notice is encrypted for that browser alone; Apple gets this one
+// as it is, so nothing anyone wrote on the chat goes into it, only that they
+// did (`bare`, mentions.js): not a private talk (3272 A), and by the same
+// rule not a guild's. The open channels send no notices.
+function message({ title, body, bare, url, always }) {
+  return JSON.stringify({ aps: { alert: { title, body: bare ?? body }, sound: 'default' }, url, ...(always && { always: true }) });
 }
 
 // Sends each account's notices (Map of user id → [{ tag, url, title, body }])

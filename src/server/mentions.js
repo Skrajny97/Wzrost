@@ -219,7 +219,9 @@ const channelName = (channel) =>
       : (content().chat.channels.find((entry) => entry.id === channel)?.name ?? channel);
 
 // The phone notifications of the tags made after `from` up to `to`: Map of
-// user id → [{ tag, url, at, title, body }], oldest first. Only to a played
+// user id → [{ tag, url, at, title, body, bare }], oldest first; `bare` says
+// the same without the message, for a phone whose notifications another can
+// read (apns.js). Only to a played
 // character whose player has a phone signed up, while its message is still
 // there, the character has not read its channel that far (chat_seen) and
 // does not hide its writer, and in a guild's channel only while the
@@ -267,6 +269,7 @@ export async function mentionNotices(db, from, to) {
         at: row.created_at,
         title: filled(texts.pushTitle, words),
         body: filled(gendered(all ? texts.pushEveryone : texts.pushBody, row.appearance), words),
+        bare: filled(gendered(all ? texts.pushEveryoneBare : texts.pushBodyBare, row.appearance), words),
       };
     });
     due.set(row.user_id, [...(due.get(row.user_id) ?? []), notice]);
@@ -316,6 +319,7 @@ export async function privateNotices(db, from, to) {
         at: row.created_at,
         title: filled(texts.pushTitle, words),
         body: filled(gendered(texts.pushPrivate, row.appearance), words),
+        bare: filled(gendered(texts.pushPrivateBare, row.appearance), words),
       };
     });
     due.set(row.user_id, [...(due.get(row.user_id) ?? []), notice]);
