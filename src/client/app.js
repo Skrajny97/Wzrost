@@ -86,6 +86,7 @@ import { discordLinkRow, discordRow, offerDiscordLink, offerDiscordReward, takeD
 import { offerRating, ratingRow } from './rating.js';
 import { offerSaving } from './saving-offer.js';
 import { watchSmoothness } from './smoothness.js';
+import { smoothFacts, smoothLine } from './smoothness-words.js';
 import { socialRows } from './social.js';
 import { closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
@@ -1282,17 +1283,20 @@ function languageRow() {
 // the server adds the game's version and the character, and this the screen
 // the player was on under the settings and the notifications' state
 // (pushDiagnosis: a report that they would not switch on, 12.11.2026, could
-// not say why). A screenshot may go with it (screenshot.js), and then the
+// not say why), and how smoothly the game runs there. A screenshot may go with it (screenshot.js), and then the
 // report goes as a form; not from an account whose e-mail waits for
 // confirmation, as the server takes none from it.
 function openBugReport() {
   const screen = location.hash;
+  const smooth = smoothFacts();
   const text = h('textarea', { class: 'bug-text', id: 'bug-text', rows: '6', maxlength: '2000', placeholder: t('Np. po stuknięciu „Wyrusz” ekran przestał reagować.') });
   const shot = state.user?.emailRequired && !state.user?.emailConfirmed ? null : screenshotPicker();
   const report = async () => {
     // The version this page runs, which a page kept open since before a
     // deploy shows apart from the server's (the report's own version).
-    const details = [`page ${loadedVersion ?? '?'}`, await pushDiagnosis().catch(() => null)].filter(Boolean).join('; ');
+    // Under the line on how smoothly the game runs, which the player reads
+    // in this window (3069 A, smoothness-words.js).
+    const details = `${smoothLine(smooth)}\n${[`page ${loadedVersion ?? '?'}`, await pushDiagnosis().catch(() => null)].filter(Boolean).join('; ')}`;
     const image = shot ? await shot.image() : null;
     if (!image) return { text: text.value, screen, details };
     const form = new FormData();
@@ -1308,6 +1312,7 @@ function openBugReport() {
     h('label', { class: 'field-label', for: 'bug-text', text: t('Opis błędu') }),
     text,
     shot?.element ?? null,
+    h('p', { class: 'muted small bug-smooth', text: `${t('Zgłoszenie powie też, jak płynnie działa tu gra.')} ${smoothLine(smooth, t)}` }),
     h(
       'div',
       { class: 'sheet-actions' },
