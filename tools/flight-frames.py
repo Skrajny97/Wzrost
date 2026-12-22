@@ -24,7 +24,8 @@ it, both under the rider.
       trail a frame behind, by a pixel,
   "flex": the pixels the wings' tips give in each frame ("ends": from where
       to where on each wing, [near, far]), so they live in the glide too,
-  "shadow": [width, height]: on the path, wider and darker the lower it flies.
+  "shadow": [width, height]: on the path, wider the lower it flies: a strip of
+      its own, so the light of an aura about the mount leaves it dark.
 """
 from PIL import Image
 
@@ -148,10 +149,10 @@ def body(drawing, rule, down, at):
     return out
 
 
-def shadow(frame, width, height, high, least, most):
+def shadow(width, height, high, least, most):
     """The mount's shadow on the path, narrower the higher it flies."""
+    frame = Image.new('RGBA', (width, height), CLEAR)
     px = frame.load()
-    W, H = frame.size
     lower = (most - high) / max(1, most - least)
     wide = round(width * (0.88 + 0.12 * lower))
     for step, (share, alpha) in enumerate(((1, 70), (0.72, 56))):
@@ -159,11 +160,9 @@ def shadow(frame, width, height, high, least, most):
         for row in range(h):
             k = (row + 0.5 - h / 2) / (h / 2)
             half = int(w / 2 * (1 - k * k) ** 0.5)
-            y = H - 3 - height + step + row
-            for x in range(W // 2 - half, W // 2 + half):
-                r, g, b, a = px[x, y]
-                if a < 255:
-                    px[x, y] = (6, 4, 8, min(255, a + alpha))
+            for x in range(width // 2 - half, width // 2 + half):
+                px[x, step + row] = (6, 4, 8, px[x, step + row][3] + alpha)
+    return frame
 
 
 def save_indexed(sheet, path):
@@ -181,8 +180,8 @@ def save_indexed(sheet, path):
 
 
 def frames(rule, load, draft):
-    """The loop's frames and the saddle in each. `load` opens a picture of
-    the repository, `draft` a draft's frame."""
+    """The loop's frames, the saddle in each and its shadow in each. `load`
+    opens a picture of the repository, `draft` a draft's frame."""
     drawing = load(rule['body'])
     wing = lambda one: {n: clean(draft(one.get('but', {}).get(str(n), one['draft']), n), load(one['colours'])) for n in set(rule['poses'])}
     near, far = wing(rule['near']), wing(rule['far'])
@@ -191,7 +190,7 @@ def frames(rule, load, draft):
     # The rows of the frame go from the scene's top to the ride's bottom.
     height = SCENE - 1 - RIDE_BOTTOM
     down = [SCENE - 1 - value - seat_y for value in high]
-    out, seats = [], []
+    out, seats, shadows = [], [], []
     for at, pose in enumerate(rule['poses']):
         whole = Image.new('RGBA', drawing.size, CLEAR)
         flex = rule['flex'][at] if rule.get('flex') else 0
@@ -202,7 +201,7 @@ def frames(rule, load, draft):
         by = down[at]
         frame.alpha_composite(whole.crop((0, max(0, -by), W, min(drawing.height, height - by))), (0, max(0, by)))
         frame = frame.crop((rule['left'], 0, rule['left'] + rule['width'], height))
-        shadow(frame, *rule['shadow'], high[at], min(high), max(high))
+        shadows.append(shadow(*rule['shadow'], high[at], min(high), max(high)))
         out.append(frame)
         seats.append((seat_x - rule['left'], seat_y + by))
-    return out, seats
+    return out, seats, shadows
