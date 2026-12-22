@@ -1,0 +1,14 @@
+{
+  "id": "glade-belltower",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tall open wooden bell tower of thick dark oak beams with iron fittings on a square foundation of grey stones, a steep shingled roof on top, one big shining bronze bell hanging in the middle under the roof, a rope hanging down from the bell, isometric view from slightly above like a small building on a game board, crisp dark outline, clear readable shape, the thing alone, no ground, no grass, no shadow, no background, no people, no letters, no text",
+  "style": "src/client/art/brotherhoods/smiths-3.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08071531589825948
+  },
+  "images": 4
+}

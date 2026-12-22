@@ -1,0 +1,19 @@
+{
+  "id": "glade-oak",
+  "tool": "pixellab generate-image-v2",
+  "description": "one single majestic ancient oak tree for the middle of a game board, seen slightly from above, a thick gnarled brown trunk with wide roots, dividing into four strong clear boughs that spread to the upper left, the upper right, the left and the right, the boughs bare with thin twigs and a few tiny green buds; in front of its roots a small round stone table on two stone steps with an open book lying on it; crisp dark outline, muted natural colours, the whole tree visible with a little empty room round it, no leaves, no ground, no grass, no shadow, no background, no people, no letters, no text",
+  "style": "src/client/art/brotherhoods/merchants-3.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/oak/bare.png",
+      "usage": "the same oak tree: its trunk, its four boughs, its bark, the stone table with the open book; not the sky and not the meadow"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11549889005555047
+  },
+  "images": 4
+}
