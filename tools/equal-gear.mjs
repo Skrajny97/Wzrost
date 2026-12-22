@@ -252,6 +252,62 @@ function spreads(fighters) {
   }
 }
 
+// --- What a character of the stage is made of ---
+
+// What the characters of the stage have on average, so that a model of them
+// (outside the live database) can be built alike: what the affixes they wear
+// and their professions add to each statistic, a level, by its place in the
+// spread of their form (order), the armour, the resistance and the weapon of
+// their items against the model player's of the same form and level, their
+// skills' levels and what their Rdzeń adds. One line of means over all the
+// stage's characters, nothing for fewer than LEAST of them.
+/** @param {{ character: Any, equipped: Any[] }[]} fighters */
+function makeup(fighters) {
+  console.log(`\n=== z czego jest postać: ${STAGE}. etap, średnio po postaciach etapu ===`);
+  if (fighters.length < LEAST) return console.log('–');
+  const PLACES = 8;
+  const worn = Array.from({ length: PLACES }, () => 0);
+  const learned = Array.from({ length: PLACES }, () => 0);
+  const items = { armor: 0, magicResist: 0, weapon: 0 };
+  const skills = [0, 0];
+  /** @type {Record<string, number>} */
+  const core = {};
+  const top = content.evolutionStages[STAGE - 1].skillMaxLevel;
+  for (const [index, { character, equipped }] of fighters.entries()) {
+    const key = engine.gearKey(character.classId, character.evolution, content);
+    const as = engine.statAsOf(key, content);
+    const places = ['vitality', ...order(key)];
+    const { sources, bonuses } = engine.computeStats(character, equipped, content);
+    for (const [stat, { equipment, professions }] of /** @type {[string, Any][]} */ (Object.entries(sources))) {
+      const place = places.indexOf(as[stat] ?? stat);
+      worn[place] += equipment / character.level;
+      learned[place] += professions / character.level;
+    }
+    let first = content.evolutionsById[character.evolution];
+    while (first.from) first = content.evolutionsById[first.from];
+    const model = playerOf('realistic', character.classId, character.level, content, index % 8, first.path);
+    const theirs = engine.computeStats({ ...model.character, evolution: character.evolution }, model.equipped, content).bonuses;
+    /** @param {Any[]} list */
+    const blow = (list) => {
+      const held = list.find((item) => item.equippedSlot === 'weapon' || (!item.equippedSlot && item.slot === 'weapon'));
+      const { min, max } = held ? engine.upgradedItem(held, content).damage : { min: 1, max: 1 };
+      return (min + max) / 2;
+    };
+    items.armor += Math.log(Math.max(1, bonuses.armor) / Math.max(1, theirs.armor));
+    items.magicResist += Math.log(Math.max(1, bonuses.magicResist) / Math.max(1, theirs.magicResist));
+    items.weapon += Math.log(blow(equipped) / blow(model.equipped));
+    content.evolutionsById[character.evolution].skills.forEach((/** @type {string} */ id, /** @type {number} */ k) => (skills[k] += (character.skills?.[id] ?? 0) / top));
+    for (const [name, value] of Object.entries(character.core ? engine.coreEffects(character.core, key, content) : {})) if (typeof value === 'number') core[name] = (core[name] ?? 0) + value;
+  }
+  const n = fighters.length;
+  /** @param {number[]} sums */
+  const line = (sums) => sums.map((sum, place) => `${place === 0 ? 'Witalność' : place} ${(sum / n).toFixed(2)}`).join(', ');
+  console.log(`  właściwości przedmiotów na poziom, według miejsca w rozkładzie: ${line(worn)}`);
+  console.log(`  profesje na poziom: ${line(learned)}`);
+  console.log(`  wobec modelu: ${[['pancerz', items.armor], ['odporność na magię', items.magicResist], ['broń', items.weapon]].map(([name, sum]) => `${name} ${Math.round(100 * Math.exp(Number(sum) / n))}%`).join(', ')}`);
+  console.log(`  umiejętności: ${skills.map((sum) => pct(sum, n)).join(', ')} pełnego poziomu; Rdzeń: ${Object.entries(core).map(([name, sum]) => `${name} ${(sum / n).toFixed(3)}`).join(', ') || '–'}`);
+}
+
 // --- The duels ---
 
 const SCORE = /** @type {Record<string, number>} */ ({ win: 1, draw: 0.5, loss: 0 });
@@ -331,7 +387,10 @@ const fighters = (await loadCharacters()).filter((one) => stageOf(one.character.
 const started = performance.now();
 const label = process.env.PROPOSAL === '1' ? 'propozycja' : 'gra teraz';
 measure(fighters, content, label);
-if (process.env.PROPOSAL !== '1') spreads(fighters);
+if (process.env.PROPOSAL !== '1') {
+  spreads(fighters);
+  makeup(fighters);
+}
 const sets = new URL('./equal-gear.json', import.meta.url);
 if (process.env.PROPOSAL === '1' && existsSync(sets)) {
   for (const { name, set } of JSON.parse(readFileSync(sets, 'utf8'))) {
