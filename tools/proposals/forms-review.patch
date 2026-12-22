@@ -1,0 +1,1378 @@
+diff --git a/data/balance.json b/data/balance.json
+index 4236d0be3..c8252cbcf 100644
+--- a/data/balance.json
++++ b/data/balance.json
+@@ -32,6 +32,7 @@
+       "fromLevel": 25,
+       "fullLevel": 50
+     },
++    "summonThrough": 1,
+     "soloShare": {
+       "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
+       "companions": 0.5,
+diff --git a/data/en/evolutions.json b/data/en/evolutions.json
+index 00704f340..20748d3ab 100644
+--- a/data/en/evolutions.json
++++ b/data/en/evolutions.json
+@@ -19,7 +19,7 @@
+       "weak": "Does worse against one strong enemy.",
+       "trait": {
+         "name": "Spectacle",
+-        "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%.",
++        "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%. Every quarter of HP missing from the most wounded enemy counts as one defeated.",
+         "brief": "Hits harder with each enemy it defeats, until the end of the fight."
+       }
+     },
+@@ -103,11 +103,11 @@
+       "name": "Healer",
+       "nameFemale": "Healer",
+       "strong": "Heals the whole party and once a fight raises a fallen ally.",
+-      "weak": "Does worse in long fights.",
++      "weak": "Deals less damage.",
+       "trait": {
+         "name": "Caretaker",
+-        "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
+-        "brief": "Each heal removes one harmful effect, such as poison."
++        "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used. With each of its moves it heals the most wounded party member by 2% of their max HP. Its plain blows deal 20% more damage. With no one at its side, its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
++        "brief": "Heals the most wounded with every move; healing removes a harmful effect and smites creatures."
+       }
+     },
+     "inquisitor": {
+@@ -185,7 +185,7 @@
+       "weak": "Does worse against one strong enemy.",
+       "trait": {
+         "name": "Ovation",
+-        "text": "Every enemy defeated gives +8% damage until the end of the fight, up to +40%, and heals 5% of max HP.",
++        "text": "Every enemy defeated gives +8% damage until the end of the fight, up to +40%, and heals 5% of max HP. Every quarter of HP missing from the most wounded enemy counts for the damage as one defeated.",
+         "brief": "Hits harder and heals wounds with each enemy it defeats."
+       }
+     },
+@@ -277,11 +277,11 @@
+       "nameFemale": "Miracle Worker",
+       "description": "Their touch closes wounds faster than the enemy can deal them.",
+       "strong": "Heals the whole party at once and all fight long.",
+-      "weak": "Deals less damage with someone at its side.",
++      "weak": "Deals less damage.",
+       "trait": {
+         "name": "Grace",
+-        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+-        "brief": "Healing removes all harmful effects and smites creatures."
++        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With each of its moves it heals the most wounded party member by 2.5% of their max HP. Its plain blows deal 35% more damage. With no one at its side, its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
++        "brief": "Heals the most wounded with every move; healing removes harmful effects and smites creatures."
+       }
+     },
+     "grand-inquisitor": {
+@@ -365,7 +365,7 @@
+       "weak": "Does worse against one strong enemy.",
+       "trait": {
+         "name": "Glory",
+-        "text": "+10% damage for every enemy defeated, up to +60%, and 8% of max HP back.",
++        "text": "+10% damage for every enemy defeated, up to +60%, and 8% of max HP back. Every quarter of HP missing from the most wounded enemy counts for the damage as one defeated.",
+         "brief": "Hits even harder and heals wounds with each enemy it defeats."
+       }
+     },
+@@ -435,7 +435,7 @@
+       "weak": "Deals less damage.",
+       "trait": {
+         "name": "Eternal Ice",
+-        "text": "Chilled enemies deal 30% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
++        "text": "Chilled enemies deal 35% less damage and may freeze for a turn: each of their turns is lost with a 30% chance. The character takes 30% less damage from frost, and every frost spell chills those hit until the end of the fight.",
+         "brief": "Chilled enemies deal less damage and sometimes freeze, losing a move.",
+         "params": {
+           "freezeLabel": "frozen"
+@@ -548,7 +548,7 @@
+       "weak": "Does worse in a long fight against one strong enemy.",
+       "trait": {
+         "name": "Eternal Glory",
+-        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
++        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Every quarter of HP missing from the most wounded enemy counts for the damage as one defeated. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
+         "brief": "Hits harder and heals with each enemy it defeats; once a fight it escapes death."
+       }
+     },
+@@ -584,7 +584,7 @@
+       "weak": "Does not shield the party from blows.",
+       "trait": {
+         "name": "Lord of the Storm",
+-        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 20% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time.",
++        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 30% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time.",
+         "brief": "Arrows often strike with lightning that leaps to every enemy in turn."
+       }
+     },
+@@ -647,7 +647,7 @@
+       "weak": "Deals less damage with someone at its side.",
+       "trait": {
+         "name": "Angelic Care",
+-        "text": "Once a fight raises a fallen member of the party: they rise with 35% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
++        "text": "Once a fight raises a fallen member of the party: they rise with 35% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With each of its moves it heals the most wounded party member by 2% of their max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+         "brief": "Raises a fallen ally once a fight, and overhealing becomes a shield."
+       }
+     },
+@@ -659,7 +659,7 @@
+       "weak": "Does not heal or shield the party.",
+       "trait": {
+         "name": "Fire of Heaven",
+-        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
++        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+         "brief": "Deals more sacred damage, most to spirits and demons, and may blind the enemy."
+       }
+     },
+@@ -683,7 +683,7 @@
+       "weak": "Does worse against one strong enemy.",
+       "trait": {
+         "name": "Harvest",
+-        "text": "Critical hits deal 80% more, and after killing an enemy the character moves again at once. A poisoned target takes 20% more. Every enemy killed is a soul gathered: each makes the character’s blows 15% stronger until the end of the fight, up to 75%.",
++        "text": "Critical hits deal 80% more, and after killing an enemy the character moves again at once. A poisoned target takes 20% more. Every enemy killed is a soul gathered: each makes the character’s blows 15% stronger until the end of the fight, up to 75%. Every quarter of HP missing from the most wounded enemy counts as one soul.",
+         "brief": "Gathers a soul with each kill and hits harder, until the end of the fight."
+       }
+     },
+@@ -734,7 +734,7 @@
+       "weak": "Does worse against one strong enemy.",
+       "trait": {
+         "name": "Divine Glory",
+-        "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
++        "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Every quarter of HP missing from the most wounded enemy counts for the damage as one defeated. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
+         "brief": "Strengthens and heals the party as enemies fall; once a fight it escapes death."
+       }
+     },
+@@ -803,7 +803,7 @@
+       "weak": "Deals less damage.",
+       "trait": {
+         "name": "Everlasting Winter",
+-        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow.",
++        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow. Freezes and chills ignore 90% of the enemies' Will.",
+         "brief": "From the start, enemies hit less hard, may freeze and lose HP every move.",
+         "params": {
+           "freezeLabel": "frozen"
+@@ -830,7 +830,7 @@
+       "weak": "Deals less damage with someone at its side.",
+       "trait": {
+         "name": "Choir of Seraphim",
+-        "text": "Once a fight raises every fallen member of the party: each rises with 40% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
++        "text": "Once a fight raises every fallen member of the party: each rises with 40% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With each of its moves it heals the most wounded party member by 2.5% of their max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+         "brief": "Raises every fallen ally once a fight, and healing smites creatures."
+       }
+     },
+@@ -841,7 +841,7 @@
+       "weak": "Does not heal or strengthen the party.",
+       "trait": {
+         "name": "Holy Flame",
+-        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each turn, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once.",
++        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each turn, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+         "brief": "Deals more sacred damage, and the enemies it hits burn and may go blind."
+       }
+     },
+@@ -865,7 +865,7 @@
+       "weak": "Does worse against champions: it cannot finish them off at once.",
+       "trait": {
+         "name": "Dominion over Souls",
+-        "text": "Critical hits deal 100% more, and after killing an enemy the character moves again at once. A poisoned target takes 25% more. An enemy with less than 12% HP left falls to any blow of the character (except champions). Every enemy killed is a gathered soul: each strengthens the character’s blows by 18% until the end of the fight, up to 90%.",
++        "text": "Critical hits deal 100% more, and after killing an enemy the character moves again at once. A poisoned target takes 25% more. An enemy with less than 12% HP left falls to any blow of the character (except champions). Every enemy killed is a gathered soul: each strengthens the character’s blows by 18% until the end of the fight, up to 90%. Every quarter of HP missing from the most wounded enemy counts as one soul.",
+         "brief": "Finishes off nearly dead enemies with any blow, except champions."
+       }
+     },
+@@ -1388,7 +1388,7 @@
+       "name": "Cheers",
+       "style": "empowerment",
+       "description": "The stands go wild. With every enemy that falls, the roar of the crowd lifts the party higher.",
+-      "effect": "For {turns} of their own turns the whole party deals {chorus%} more damage, and {perKill%} more again for every enemy defeated.",
++      "effect": "For {turns} of their own turns the whole party deals {chorus%} more damage, and {perKill%} more again for every enemy defeated. Every quarter of HP missing from the most wounded enemy counts as one defeated.",
+       "brief": "For a few moves the whole party hits harder, and harder still for every enemy defeated."
+     },
+     "unbroken": {
+@@ -1402,7 +1402,7 @@
+       "name": "Earthquake",
+       "style": "area",
+       "description": "The Colossus strikes the ground with the shield. The earth cracks, and the front rank of enemies is knocked off its feet.",
+-      "effect": "A shield blow to the ground deals {power%} damage to every enemy, without a miss, and {single%} to a single enemy. Every enemy in front may lose its next turn ({stunChance%} chance).",
++      "effect": "A shield blow to the ground deals {power%} damage to every enemy, without a miss, and {single%} to a single enemy. It ignores {armorIgnore%} of the armour of those hit. Every enemy in front may lose its next turn ({stunChance%} chance).",
+       "brief": "A shield blow to the ground that hits every enemy and may stun those in front.",
+       "params": {
+         "stunLabel": "stunned"
+@@ -1598,7 +1598,7 @@
+       "name": "Shadow Storm",
+       "style": "area",
+       "description": "Shadows tear off the ground and cut together with the Shadow Lord. There are more blows than the enemy can see.",
+-      "effect": "Shadow Storm: {blows} blows of {power%} damage, each at a random enemy.",
++      "effect": "Shadow Storm: {blows} blows of {power%} damage, each at a random enemy. They cannot be dodged.",
+       "brief": "Shadows and blades deal many strong blows to random enemies."
+     },
+     "eclipse": {
+@@ -1818,8 +1818,8 @@
+       "name": "Clairvoyance",
+       "style": "dodge",
+       "description": "The Seer sees every blow before it falls. The party steps aside and answers.",
+-      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it.",
+-      "brief": "For a few moves the whole party dodges blows more often, even spells, and hits back after a dodge."
++      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it. Every turn each recovers {heal%.1} of max HP.",
++      "brief": "For a few moves the whole party dodges blows more often, even spells, hits back after a dodge and recovers HP."
+     },
+     "fate-reversal": {
+       "name": "Reversal of Fate",
+@@ -1901,7 +1901,7 @@
+       "name": "Triumph",
+       "style": "empowerment",
+       "description": "The Champion raises the sword, and the sky answers with thunder. The party feels that the gods stand on its side today.",
+-      "effect": "For {turns|turn|turns|turns} the whole party deals {chorus%} more damage, and another {perKill%} more for every defeated enemy.",
++      "effect": "For {turns|turn|turns|turns} the whole party deals {chorus%} more damage, and another {perKill%} more for every defeated enemy. Every quarter of HP missing from the most wounded enemy counts as one defeated.",
+       "brief": "For a few moves the whole party hits harder, and harder still for every enemy defeated."
+     },
+     "earth-wrath": {
+@@ -2091,8 +2091,8 @@
+       "name": "Book of Fate",
+       "style": "empowerment",
+       "description": "The cards of the book of fate circle around the party. Each shows a blow before it falls, and the place where to strike.",
+-      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it.",
+-      "brief": "For a few moves the party deals more damage, dodges more often and hits back after a dodge."
++      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it. Every turn each recovers {heal%.1} of max HP.",
++      "brief": "For a few moves the party deals more damage, dodges more often, hits back after a dodge and recovers HP."
+     },
+     "last-harvest": {
+       "name": "Last Harvest",
+diff --git a/data/en/sources.json b/data/en/sources.json
+index 9d597ea54..9f40edc29 100644
+--- a/data/en/sources.json
++++ b/data/en/sources.json
+@@ -3363,7 +3363,7 @@
+   "evolutions:evolutions.archangel.strong": "b7fb9efb23d4",
+   "evolutions:evolutions.archangel.trait.brief": "e77c3a260adb",
+   "evolutions:evolutions.archangel.trait.name": "08c98e0cece8",
+-  "evolutions:evolutions.archangel.trait.text": "e8da88aba063",
++  "evolutions:evolutions.archangel.trait.text": "50e35bec4a68",
+   "evolutions:evolutions.archangel.weak": "f9893a74584d",
+   "evolutions:evolutions.archdruid.description": "79dfb8a9e10d",
+   "evolutions:evolutions.archdruid.name": "26b0f0799924",
+@@ -3387,14 +3387,14 @@
+   "evolutions:evolutions.arena-champion.strong": "be7c0ae94def",
+   "evolutions:evolutions.arena-champion.trait.brief": "1caf95103e1d",
+   "evolutions:evolutions.arena-champion.trait.name": "917088508204",
+-  "evolutions:evolutions.arena-champion.trait.text": "eb2a882d1032",
++  "evolutions:evolutions.arena-champion.trait.text": "66c3bed35b67",
+   "evolutions:evolutions.arena-champion.weak": "54d1d5072e7d",
+   "evolutions:evolutions.arena-legend.description": "3cd2a263d46c",
+   "evolutions:evolutions.arena-legend.name": "4bc03ec256dc",
+   "evolutions:evolutions.arena-legend.strong": "1e1e7f96a9be",
+   "evolutions:evolutions.arena-legend.trait.brief": "a5a2bfecfdc6",
+   "evolutions:evolutions.arena-legend.trait.name": "dc1c0c99f8d1",
+-  "evolutions:evolutions.arena-legend.trait.text": "109d8a48356e",
++  "evolutions:evolutions.arena-legend.trait.text": "2a713bc031e6",
+   "evolutions:evolutions.arena-legend.weak": "54d1d5072e7d",
+   "evolutions:evolutions.assassin.name": "966b70d0c2da",
+   "evolutions:evolutions.assassin.nameFemale": "f65370cb7d90",
+@@ -3533,14 +3533,14 @@
+   "evolutions:evolutions.frost-monarch.trait.brief": "e94672072139",
+   "evolutions:evolutions.frost-monarch.trait.name": "07aadc537605",
+   "evolutions:evolutions.frost-monarch.trait.params.freezeLabel": "536eccd9694d",
+-  "evolutions:evolutions.frost-monarch.trait.text": "9f0e5ccdeabb",
++  "evolutions:evolutions.frost-monarch.trait.text": "f5171d48ab7b",
+   "evolutions:evolutions.frost-monarch.weak": "a5472e5eb5b4",
+   "evolutions:evolutions.gladiator.name": "c3b751c5b3c1",
+   "evolutions:evolutions.gladiator.nameFemale": "be953ede153f",
+   "evolutions:evolutions.gladiator.strong": "be7c0ae94def",
+   "evolutions:evolutions.gladiator.trait.brief": "851e07bd1987",
+   "evolutions:evolutions.gladiator.trait.name": "0c4965f34cb5",
+-  "evolutions:evolutions.gladiator.trait.text": "d67510c715e5",
++  "evolutions:evolutions.gladiator.trait.text": "4a7db95f6f51",
+   "evolutions:evolutions.gladiator.weak": "54d1d5072e7d",
+   "evolutions:evolutions.gods-champion.description": "c82ec36ebcf6",
+   "evolutions:evolutions.gods-champion.name": "39afde2b579f",
+@@ -3548,7 +3548,7 @@
+   "evolutions:evolutions.gods-champion.strong": "a2fe52cd2077",
+   "evolutions:evolutions.gods-champion.trait.brief": "e2b6fa0866eb",
+   "evolutions:evolutions.gods-champion.trait.name": "e5878438d958",
+-  "evolutions:evolutions.gods-champion.trait.text": "a5626321d7d7",
++  "evolutions:evolutions.gods-champion.trait.text": "291f93633ea8",
+   "evolutions:evolutions.gods-champion.weak": "54d1d5072e7d",
+   "evolutions:evolutions.godslayer.description": "e5babf18629c",
+   "evolutions:evolutions.godslayer.name": "3eaf5449d56c",
+@@ -3576,24 +3576,24 @@
+   "evolutions:evolutions.healer.name": "d81174ac81ea",
+   "evolutions:evolutions.healer.nameFemale": "43153be1cdea",
+   "evolutions:evolutions.healer.strong": "490ae93d2b03",
+-  "evolutions:evolutions.healer.trait.brief": "f6567b78ee7a",
++  "evolutions:evolutions.healer.trait.brief": "16708c28090c",
+   "evolutions:evolutions.healer.trait.name": "daaf3bf2ec35",
+-  "evolutions:evolutions.healer.trait.text": "07641879b10f",
+-  "evolutions:evolutions.healer.weak": "5d637e3bee9e",
++  "evolutions:evolutions.healer.trait.text": "f9f2706cdc4e",
++  "evolutions:evolutions.healer.weak": "a5472e5eb5b4",
+   "evolutions:evolutions.heaven-avenger.description": "7078d03ea7ed",
+   "evolutions:evolutions.heaven-avenger.name": "59098e5f855c",
+   "evolutions:evolutions.heaven-avenger.nameFemale": "9bb3ff647335",
+   "evolutions:evolutions.heaven-avenger.strong": "07b3529612c5",
+   "evolutions:evolutions.heaven-avenger.trait.brief": "8966aa4df936",
+   "evolutions:evolutions.heaven-avenger.trait.name": "ae374b0892c7",
+-  "evolutions:evolutions.heaven-avenger.trait.text": "058bf9f31b55",
++  "evolutions:evolutions.heaven-avenger.trait.text": "182de5fe7e63",
+   "evolutions:evolutions.heaven-avenger.weak": "028e12b848cb",
+   "evolutions:evolutions.heaven-sword.description": "57a2705f5524",
+   "evolutions:evolutions.heaven-sword.name": "c919a778a7af",
+   "evolutions:evolutions.heaven-sword.strong": "2ac2e901bdf4",
+   "evolutions:evolutions.heaven-sword.trait.brief": "3accdc0d1a20",
+   "evolutions:evolutions.heaven-sword.trait.name": "1003cf8b0de2",
+-  "evolutions:evolutions.heaven-sword.trait.text": "ef8e84c2844a",
++  "evolutions:evolutions.heaven-sword.trait.text": "34857571cbb8",
+   "evolutions:evolutions.heaven-sword.weak": "697acac4021d",
+   "evolutions:evolutions.high-priest.description": "34802e3b97d5",
+   "evolutions:evolutions.high-priest.name": "221bc50f4567",
+@@ -3638,7 +3638,7 @@
+   "evolutions:evolutions.immortal.strong": "918c229dd754",
+   "evolutions:evolutions.immortal.trait.brief": "d12bb12c43b2",
+   "evolutions:evolutions.immortal.trait.name": "6c325659de25",
+-  "evolutions:evolutions.immortal.trait.text": "a84fade5483f",
++  "evolutions:evolutions.immortal.trait.text": "df16bf779af3",
+   "evolutions:evolutions.immortal.weak": "6ccbb001bea6",
+   "evolutions:evolutions.inquisitor.name": "e807fee87499",
+   "evolutions:evolutions.inquisitor.nameFemale": "d73751c961fe",
+@@ -3683,10 +3683,10 @@
+   "evolutions:evolutions.miracle-worker.name": "a6abd934eab4",
+   "evolutions:evolutions.miracle-worker.nameFemale": "0d427a41c06a",
+   "evolutions:evolutions.miracle-worker.strong": "80bc35bff296",
+-  "evolutions:evolutions.miracle-worker.trait.brief": "c0883baf8a60",
++  "evolutions:evolutions.miracle-worker.trait.brief": "2e5ff62d2893",
+   "evolutions:evolutions.miracle-worker.trait.name": "826dd7a2982a",
+-  "evolutions:evolutions.miracle-worker.trait.text": "2c850662c155",
+-  "evolutions:evolutions.miracle-worker.weak": "f9893a74584d",
++  "evolutions:evolutions.miracle-worker.trait.text": "67032e873594",
++  "evolutions:evolutions.miracle-worker.weak": "a5472e5eb5b4",
+   "evolutions:evolutions.navia-emperor.description": "345b54c59b0a",
+   "evolutions:evolutions.navia-emperor.name": "b1fc48b79766",
+   "evolutions:evolutions.navia-emperor.nameFemale": "1154326df82d",
+@@ -3804,7 +3804,7 @@
+   "evolutions:evolutions.seraph.strong": "9e84a6757891",
+   "evolutions:evolutions.seraph.trait.brief": "a05198f65d91",
+   "evolutions:evolutions.seraph.trait.name": "ca5dc0fc2e7a",
+-  "evolutions:evolutions.seraph.trait.text": "8fbdc7866172",
++  "evolutions:evolutions.seraph.trait.text": "4a45e5c5fcae",
+   "evolutions:evolutions.seraph.weak": "f9893a74584d",
+   "evolutions:evolutions.shadow-lord.description": "90f057e68365",
+   "evolutions:evolutions.shadow-lord.name": "101b3cfb4083",
+@@ -3827,7 +3827,7 @@
+   "evolutions:evolutions.soul-lord.strong": "b6e6be90461f",
+   "evolutions:evolutions.soul-lord.trait.brief": "19163c51fab0",
+   "evolutions:evolutions.soul-lord.trait.name": "fb5b7eb363b5",
+-  "evolutions:evolutions.soul-lord.trait.text": "1361d31834ec",
++  "evolutions:evolutions.soul-lord.trait.text": "a26db6ca3b76",
+   "evolutions:evolutions.soul-lord.weak": "f51813a12ad9",
+   "evolutions:evolutions.soul-reaper.description": "4d6c462fdcba",
+   "evolutions:evolutions.soul-reaper.name": "28d77a119833",
+@@ -3835,7 +3835,7 @@
+   "evolutions:evolutions.soul-reaper.strong": "be7c0ae94def",
+   "evolutions:evolutions.soul-reaper.trait.brief": "726e2362797b",
+   "evolutions:evolutions.soul-reaper.trait.name": "cc052d35a97f",
+-  "evolutions:evolutions.soul-reaper.trait.text": "e852499000ef",
++  "evolutions:evolutions.soul-reaper.trait.text": "3df55f52372d",
+   "evolutions:evolutions.soul-reaper.weak": "54d1d5072e7d",
+   "evolutions:evolutions.star-lord.description": "32ee0b658fb6",
+   "evolutions:evolutions.star-lord.name": "b23f62df483a",
+@@ -3866,7 +3866,7 @@
+   "evolutions:evolutions.thunderer.strong": "dd54935fe1aa",
+   "evolutions:evolutions.thunderer.trait.brief": "162e3aafb75b",
+   "evolutions:evolutions.thunderer.trait.name": "8ebf882961c1",
+-  "evolutions:evolutions.thunderer.trait.text": "eabdecaf00c0",
++  "evolutions:evolutions.thunderer.trait.text": "18567bf92cda",
+   "evolutions:evolutions.thunderer.weak": "5faf5716d89e",
+   "evolutions:evolutions.titan.description": "a08c932e9271",
+   "evolutions:evolutions.titan.name": "923216736dc4",
+@@ -3906,7 +3906,7 @@
+   "evolutions:evolutions.winter-incarnate.trait.brief": "bfb5783c73f8",
+   "evolutions:evolutions.winter-incarnate.trait.name": "3cf69f821c9a",
+   "evolutions:evolutions.winter-incarnate.trait.params.freezeLabel": "536eccd9694d",
+-  "evolutions:evolutions.winter-incarnate.trait.text": "68ba307d3fce",
++  "evolutions:evolutions.winter-incarnate.trait.text": "8a44e7de6ee1",
+   "evolutions:evolutions.winter-incarnate.weak": "a5472e5eb5b4",
+   "evolutions:evolutions.winter-lord.description": "b177d9f268c2",
+   "evolutions:evolutions.winter-lord.name": "95dfafdc8762",
+@@ -4029,9 +4029,9 @@
+   "evolutions:skills.blood-mark.effect": "ac6162c7ba84",
+   "evolutions:skills.blood-mark.name": "e856b2346775",
+   "evolutions:skills.blood-mark.style": "b5d3347f7ef7",
+-  "evolutions:skills.book-of-fate.brief": "6e932411279e",
++  "evolutions:skills.book-of-fate.brief": "676b54a4b094",
+   "evolutions:skills.book-of-fate.description": "c2aaad2f29ea",
+-  "evolutions:skills.book-of-fate.effect": "a4a0458de22e",
++  "evolutions:skills.book-of-fate.effect": "0833caa5103c",
+   "evolutions:skills.book-of-fate.name": "5905dd98bb2e",
+   "evolutions:skills.book-of-fate.style": "7d79ed3257b0",
+   "evolutions:skills.breach.brief": "8daf4d748da8",
+@@ -4068,7 +4068,7 @@
+   "evolutions:skills.champion-challenge.style": "6ad9fb716d1a",
+   "evolutions:skills.cheers.brief": "6f203165f16f",
+   "evolutions:skills.cheers.description": "354f017c4dc1",
+-  "evolutions:skills.cheers.effect": "0b8f5d6460d7",
++  "evolutions:skills.cheers.effect": "beb746dfdbc4",
+   "evolutions:skills.cheers.name": "fccaa5e0d790",
+   "evolutions:skills.cheers.style": "7d79ed3257b0",
+   "evolutions:skills.choir.brief": "6cfbcc4059c1",
+@@ -4076,9 +4076,9 @@
+   "evolutions:skills.choir.effect": "7f2368ea1de5",
+   "evolutions:skills.choir.name": "53f181a2b469",
+   "evolutions:skills.choir.style": "81dff0e98cec",
+-  "evolutions:skills.clairvoyance.brief": "fc933c8ed23b",
++  "evolutions:skills.clairvoyance.brief": "d834771ff9cc",
+   "evolutions:skills.clairvoyance.description": "4c09214e870c",
+-  "evolutions:skills.clairvoyance.effect": "9984892855a9",
++  "evolutions:skills.clairvoyance.effect": "a14abd1120a0",
+   "evolutions:skills.clairvoyance.name": "51e5e2f5beb7",
+   "evolutions:skills.clairvoyance.style": "0ec98ef6c65a",
+   "evolutions:skills.comet.brief": "23a3a3d2850b",
+@@ -4156,7 +4156,7 @@
+   "evolutions:skills.earth-wrath.style": "ab3f9bb01683",
+   "evolutions:skills.earthquake.brief": "eb204b5bf6eb",
+   "evolutions:skills.earthquake.description": "d21245e11df4",
+-  "evolutions:skills.earthquake.effect": "469bad053044",
++  "evolutions:skills.earthquake.effect": "9aa522be4a22",
+   "evolutions:skills.earthquake.name": "2fc82ad20d33",
+   "evolutions:skills.earthquake.params.stunLabel": "6bf7240dc92d",
+   "evolutions:skills.earthquake.style": "ab3f9bb01683",
+@@ -4544,7 +4544,7 @@
+   "evolutions:skills.shadow-double.style": "b5d3347f7ef7",
+   "evolutions:skills.shadow-storm.brief": "b4b7a295226d",
+   "evolutions:skills.shadow-storm.description": "bd08c8d85c6d",
+-  "evolutions:skills.shadow-storm.effect": "541abd71fd73",
++  "evolutions:skills.shadow-storm.effect": "202e23503c34",
+   "evolutions:skills.shadow-storm.name": "832245b4d2a0",
+   "evolutions:skills.shadow-storm.style": "ab3f9bb01683",
+   "evolutions:skills.shadow-strike.brief": "9a355e2e9d81",
+@@ -4678,7 +4678,7 @@
+   "evolutions:skills.toxic-slime.style": "bed14801101e",
+   "evolutions:skills.triumph.brief": "6f203165f16f",
+   "evolutions:skills.triumph.description": "9a098f295f38",
+-  "evolutions:skills.triumph.effect": "0b8f5d6460d7",
++  "evolutions:skills.triumph.effect": "beb746dfdbc4",
+   "evolutions:skills.triumph.name": "403701292f85",
+   "evolutions:skills.triumph.style": "7d79ed3257b0",
+   "evolutions:skills.unbending.brief": "ce5a5dd90ece",
+diff --git a/data/evolutions.json b/data/evolutions.json
+index 33754601d..bb9c8a06f 100644
+--- a/data/evolutions.json
++++ b/data/evolutions.json
+@@ -29,7 +29,7 @@
+       "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
+       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
+       "growth": { "strength": 2, "dexterity": 2, "vitality": 2, "endurance": 1 },
+-      "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.05, "max": 0.25 } },
++      "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%. Każda ćwiartka HP, której brakuje najciężej rannemu wrogowi, liczy się jak jeden pokonany.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.05, "max": 0.25, "wounds": 4 } },
+       "skills": ["millstone", "riposte"]
+     },
+     {
+@@ -132,9 +132,9 @@
+       "name": "Uzdrowiciel",
+       "nameFemale": "Uzdrowicielka",
+       "strong": "Leczy całą drużynę, a raz na walkę podnosi poległego.",
+-      "weak": "Słabiej radzi sobie w długich walkach.",
++      "weak": "Zadaje mniej obrażeń.",
+       "growth": { "wisdom": 3, "vitality": 1, "endurance": 1 },
+-      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej.", "brief": "Leczenie zdejmuje jeden zły efekt, np. zatrucie.", "kind": "caretaker", "params": {} },
++      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej. Co swój ruch leczy najciężej rannego z drużyny o 2% jego maks. HP. Zwykłe ciosy zadają o 20% więcej obrażeń. Bez nikogo u boku leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Co ruch leczy najciężej rannego, a leczenie zdejmuje zły efekt i razi stwory.", "kind": "caretaker", "params": { "aloneSmite": 1, "plain": 0.2, "tend": 0.02 } },
+       "skills": ["renewal", "miracle"]
+     },
+     {
+@@ -182,7 +182,7 @@
+       "strong": "Trucizną powoli zabija nawet silnych wrogów.",
+       "weak": "Słabiej radzi sobie w krótkich walkach.",
+       "growth": { "dexterity": 3, "perception": 1, "will": 1 },
+-      "weaponDamage": 0.7,
++      "weaponDamage": 0.81,
+       "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Zatrucie rani mocniej i dłużej, a od trucizny dostaje mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
+       "skills": ["black-venom", "toxic-slime"]
+     },
+@@ -221,7 +221,7 @@
+       "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
+       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
+       "growth": { "strength": 3, "dexterity": 3, "vitality": 2, "endurance": 1 },
+-      "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +8% obrażeń do końca walki, najwyżej +40%, i leczy 5% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.08, "max": 0.4, "heal": 0.05 } },
++      "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +8% obrażeń do końca walki, najwyżej +40%, i leczy 5% maks. HP. Każda ćwiartka HP, której brakuje najciężej rannemu wrogowi, liczy się do obrażeń jak jeden pokonany.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.08, "max": 0.4, "heal": 0.05, "wounds": 4 } },
+       "skills": ["steel-whirl", "duel"]
+     },
+     {
+@@ -325,9 +325,9 @@
+       "nameFemale": "Cudotwórczyni",
+       "description": "Jego dotyk zamyka rany szybciej, niż wróg zdąży je zadać.",
+       "strong": "Leczy całą drużynę od razu i przez całą walkę.",
+-      "weak": "Z kimś u boku zadaje mniej obrażeń.",
++      "weak": "Zadaje mniej obrażeń.",
+       "growth": { "intellect": 3, "wisdom": 2, "vitality": 2 },
+-      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
++      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Co swój ruch leczy najciężej rannego z drużyny o 2,5% jego maks. HP. Zwykłe ciosy zadają o 35% więcej obrażeń. Bez nikogo u boku leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Co ruch leczy najciężej rannego, a leczenie zdejmuje złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "aloneSmite": 1, "plain": 0.35, "tend": 0.025 } },
+       "skills": ["great-renewal", "life-aura"]
+     },
+     {
+@@ -425,7 +425,7 @@
+       "strong": "Rozbija tłumy wrogów i dodaje sił całej drużynie.",
+       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
+       "growth": { "strength": 4, "dexterity": 3, "vitality": 3, "endurance": 1 },
+-      "trait": { "name": "Chwała", "text": "+10% obrażeń za każdego pokonanego wroga, najwyżej +60%, i 8% maks. HP z powrotem.", "brief": "Z każdym pokonanym wrogiem bije jeszcze mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.1, "max": 0.6, "heal": 0.08 } },
++      "trait": { "name": "Chwała", "text": "+10% obrażeń za każdego pokonanego wroga, najwyżej +60%, i 8% maks. HP z powrotem. Każda ćwiartka HP, której brakuje najciężej rannemu wrogowi, liczy się do obrażeń jak jeden pokonany.", "brief": "Z każdym pokonanym wrogiem bije jeszcze mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.1, "max": 0.6, "heal": 0.08, "wounds": 4 } },
+       "skills": ["steel-hurricane", "cheers"]
+     },
+     {
+@@ -502,7 +502,7 @@
+       "strong": "Zamraża i spowalnia wrogów, a ci słabiej biją.",
+       "weak": "Zadaje mniej obrażeń.",
+       "growth": { "intellect": 4, "wisdom": 3, "vitality": 2 },
+-      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 30% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Wychłodzeni wrogowie słabiej biją i czasem zamarzają, tracąc ruch.", "kind": "winter", "params": { "weaken": 0.3, "resist": 0.3, "frostChills": true, "freeze": 0.3, "freezeLabel": "zamarznięty" } },
++      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 35% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Wychłodzeni wrogowie słabiej biją i czasem zamarzają, tracąc ruch.", "kind": "winter", "params": { "weaken": 0.35, "resist": 0.3, "frostChills": true, "freeze": 0.3, "freezeLabel": "zamarznięty" } },
+       "skills": ["ice-storm", "ice-tomb"]
+     },
+     {
+@@ -622,7 +622,7 @@
+       "strong": "Szybko rozprawia się z wieloma wrogami naraz.",
+       "weak": "Słabiej radzi sobie w długiej walce z jednym silnym wrogiem.",
+       "growth": { "strength": 5, "dexterity": 3, "vitality": 4, "endurance": 1 },
+-      "trait": { "name": "Wieczna chwała", "text": "+12% obrażeń za każdego pokonanego wroga, najwyżej +72%, i 12% maks. HP z powrotem. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 30% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.12, "max": 0.72, "heal": 0.12, "undying": true, "undyingHeal": 0.3 } },
++      "trait": { "name": "Wieczna chwała", "text": "+12% obrażeń za każdego pokonanego wroga, najwyżej +72%, i 12% maks. HP z powrotem. Każda ćwiartka HP, której brakuje najciężej rannemu wrogowi, liczy się do obrażeń jak jeden pokonany. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 30% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.12, "max": 0.72, "heal": 0.12, "undying": true, "undyingHeal": 0.3, "wounds": 4 } },
+       "skills": ["glory-hurricane", "champion-challenge"]
+     },
+     {
+@@ -661,7 +661,7 @@
+       "strong": "Smaga całą gromadę piorunami, które skaczą od wroga do wroga.",
+       "weak": "Nie osłania drużyny przed ciosami.",
+       "growth": { "intellect": 7, "perception": 2, "vitality": 2 },
+-      "trait": { "name": "Władca burzy", "text": "Każda strzała ma 35% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 20% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 25% słabszy.", "brief": "Strzały często razią piorunem, który skacze po kolei na każdego wroga.", "kind": "charged", "params": { "chance": 0.35, "power": 0.6, "element": "lightning", "slow": 0.2, "chain": true, "chainAll": true, "chainDecay": 0.25 } },
++      "trait": { "name": "Władca burzy", "text": "Każda strzała ma 35% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 25% słabszy.", "brief": "Strzały często razią piorunem, który skacze po kolei na każdego wroga.", "kind": "charged", "params": { "chance": 0.35, "power": 0.6, "element": "lightning", "slow": 0.3, "chain": true, "chainAll": true, "chainDecay": 0.25 } },
+       "skills": ["perun-storm", "ball-lightning"]
+     },
+     {
+@@ -731,7 +731,7 @@
+       "strong": "Leczy całą drużynę i chroni ją skrzydłami światła.",
+       "weak": "Z kimś u boku zadaje mniej obrażeń.",
+       "growth": { "intellect": 5, "wisdom": 3, "vitality": 3 },
+-      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 35% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.35, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
++      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 35% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Co swój ruch leczy najciężej rannego z drużyny o 2% jego maks. HP. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.35, "overheal": 0.3, "alone": 2, "aloneSmite": 3, "tend": 0.02 } },
+       "skills": ["divine-healing", "wings-of-light"]
+     },
+     {
+@@ -745,7 +745,7 @@
+       "strong": "Bije wszystkich wrogów naraz i dobija rannych.",
+       "weak": "Nie leczy ani nie osłania drużyny.",
+       "growth": { "strength": 5, "wisdom": 2, "vitality": 4 },
+-      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 10% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.1 } },
++      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.2 } },
+       "skills": ["day-of-wrath", "pillar-of-light"]
+     },
+     {
+@@ -771,7 +771,7 @@
+       "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
+       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
+       "growth": { "dexterity": 6, "perception": 2, "vitality": 3 },
+-      "trait": { "name": "Żniwo", "text": "Krytyki zadają o 80% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 20% więcej. Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 15% do końca walki, najwyżej o 75%.", "brief": "Z każdym zabitym wrogiem zbiera duszę i bije mocniej, aż do końca walki.", "kind": "precision", "params": { "critDamage": 0.8, "poisoned": 0.2, "extraMove": true, "soul": 0.15, "soulMax": 0.75 } },
++      "trait": { "name": "Żniwo", "text": "Krytyki zadają o 80% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 20% więcej. Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 15% do końca walki, najwyżej o 75%. Każda ćwiartka HP, której brakuje najciężej rannemu wrogowi, liczy się jak jedna dusza.", "brief": "Z każdym zabitym wrogiem zbiera duszę i bije mocniej, aż do końca walki.", "kind": "precision", "params": { "critDamage": 0.8, "poisoned": 0.2, "extraMove": true, "soul": 0.15, "soulMax": 0.75, "wounds": 4 } },
+       "skills": ["soul-harvest", "scythe-dance"]
+     },
+     {
+@@ -824,7 +824,7 @@
+       "strong": "W drużynie najlepiej radzi sobie, gdy wrogów jest wielu.",
+       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
+       "growth": { "strength": 6, "dexterity": 3, "vitality": 5, "endurance": 1 },
+-      "trait": { "name": "Boska chwała", "text": "+15% obrażeń za każdego pokonanego wroga, najwyżej +90%, i 15% maks. HP z powrotem, dla całej drużyny. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 35% maks. HP.", "brief": "Z każdym pokonanym wrogiem wzmacnia i leczy drużynę, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.15, "max": 0.9, "heal": 0.15, "party": true, "undying": true, "undyingHeal": 0.35 } },
++      "trait": { "name": "Boska chwała", "text": "+15% obrażeń za każdego pokonanego wroga, najwyżej +90%, i 15% maks. HP z powrotem, dla całej drużyny. Każda ćwiartka HP, której brakuje najciężej rannemu wrogowi, liczy się do obrażeń jak jeden pokonany. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 35% maks. HP.", "brief": "Z każdym pokonanym wrogiem wzmacnia i leczy drużynę, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.15, "max": 0.9, "heal": 0.15, "party": true, "undying": true, "undyingHeal": 0.35, "wounds": 4 } },
+       "skills": ["gods-hurricane", "triumph"]
+     },
+     {
+@@ -901,7 +901,7 @@
+       "strong": "Osłania drużynę i zamraża najsilniejszych wrogów.",
+       "weak": "Zadaje mniej obrażeń.",
+       "growth": { "intellect": 6, "wisdom": 3, "vitality": 4 },
+-      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Postać dostaje od mrozu o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci.", "brief": "Od początku walki wrogowie słabiej biją, czasem zamarzają i co ruch tracą HP.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.4, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3 } },
++      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Postać dostaje od mrozu o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "brief": "Od początku walki wrogowie słabiej biją, czasem zamarzają i co ruch tracą HP.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.4, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3, "willPierce": 0.9 } },
+       "skills": ["great-frost", "winter-cloak"]
+     },
+     {
+@@ -930,7 +930,7 @@
+       "strong": "Leczy i osłania całą drużynę, a kto w nią uderzy, sam obrywa.",
+       "weak": "Z kimś u boku zadaje mniej obrażeń.",
+       "growth": { "intellect": 6, "wisdom": 3, "vitality": 4 },
+-      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
++      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Co swój ruch leczy najciężej rannego z drużyny o 2,5% jego maks. HP. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4, "tend": 0.025 } },
+       "skills": ["six-wings", "breath-of-life"]
+     },
+     {
+@@ -943,7 +943,7 @@
+       "weak": "Nie leczy ani nie wzmacnia drużyny.",
+       "growth": { "strength": 6, "wisdom": 2, "vitality": 5 },
+       "weaponDamage": 0.68,
+-      "trait": { "name": "Święty płomień", "text": "Sakrum o 70% silniejsze, a przeciw duchom i demonom o 140%. Trafione sakrum duchy płoną: przez 4 ruchy tracą po 40% obrażeń ciosu, a inni wrogowie po 15%. Każde trafienie sakrum ma 25% szans oślepić wroga: przez 2 ruchy chybia 35% ciosów. Dwa przywołańce naraz.", "brief": "Zadaje więcej obrażeń sakrum, a trafieni wrogowie płoną i mogą oślepnąć.", "kind": "zeal", "params": { "damage": 0.7, "spirits": 1.4, "element": "sacred", "burn": 0.4, "burnTicks": 4, "burnAll": 0.15, "blindChance": 0.25, "blind": 0.35, "blindTurns": 2, "summons": 2 } },
++      "trait": { "name": "Święty płomień", "text": "Sakrum o 70% silniejsze, a przeciw duchom i demonom o 140%. Trafione sakrum duchy płoną: przez 4 ruchy tracą po 40% obrażeń ciosu, a inni wrogowie po 15%. Każde trafienie sakrum ma 25% szans oślepić wroga: przez 2 ruchy chybia 35% ciosów. Dwa przywołańce naraz. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, a trafieni wrogowie płoną i mogą oślepnąć.", "kind": "zeal", "params": { "damage": 0.7, "spirits": 1.4, "element": "sacred", "burn": 0.4, "burnTicks": 4, "burnAll": 0.15, "blindChance": 0.25, "blind": 0.35, "blindTurns": 2, "summons": 2, "aloneSteal": 0.2 } },
+       "skills": ["fiery-sword", "heavenly-host"]
+     },
+     {
+@@ -969,7 +969,7 @@
+       "strong": "Kosi tłumy wrogów, a z każdą duszą bije mocniej.",
+       "weak": "Słabiej radzi sobie z czempionami, których nie dobija od razu.",
+       "growth": { "dexterity": 7, "perception": 2, "vitality": 4 },
+-      "trait": { "name": "Władza nad duszami", "text": "Krytyki zadają o 100% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 25% więcej. Wróg, któremu zostało mniej niż 12% HP, pada od każdego ciosu postaci (poza czempionami). Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 18% do końca walki, najwyżej o 90%.", "brief": "Każdym ciosem dobija ledwo żywych wrogów, poza czempionami.", "kind": "precision", "params": { "critDamage": 1.0, "poisoned": 0.25, "extraMove": true, "soul": 0.18, "soulMax": 0.9, "killBelow": 0.12 } },
++      "trait": { "name": "Władza nad duszami", "text": "Krytyki zadają o 100% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 25% więcej. Wróg, któremu zostało mniej niż 12% HP, pada od każdego ciosu postaci (poza czempionami). Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 18% do końca walki, najwyżej o 90%. Każda ćwiartka HP, której brakuje najciężej rannemu wrogowi, liczy się jak jedna dusza.", "brief": "Każdym ciosem dobija ledwo żywych wrogów, poza czempionami.", "kind": "precision", "params": { "critDamage": 1.0, "poisoned": 0.25, "extraMove": true, "soul": 0.18, "soulMax": 0.9, "killBelow": 0.12, "wounds": 4 } },
+       "skills": ["last-harvest", "soul-lament"]
+     },
+     {
+@@ -1174,7 +1174,7 @@
+       "kind": "strike",
+       "mana": 14,
+       "cooldown": 3,
+-      "params": { "power": [1.494, 2.369], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.6, 0.85], "dotPower": [0.1736, 0.2552], "dotTicks": 3, "splash": [0.831, 1.662] }
++      "params": { "power": [2.0, 2.6], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.6, 0.85], "dotPower": [0.1736, 0.2552], "dotTicks": 3, "splash": [0.831, 1.662] }
+     },
+     {
+       "id": "elemental-ray",
+@@ -1187,7 +1187,7 @@
+       "kind": "sweep",
+       "mana": 16,
+       "cooldown": 4,
+-      "params": { "power": [0.5872, 1.643], "category": "magical", "elements": "fire frost lightning", "slow": [0.5, 0.69] }
++      "params": { "power": [1.3, 1.85], "category": "magical", "elements": "fire frost lightning", "slow": [0.5, 0.69] }
+     },
+     {
+       "id": "blizzard",
+@@ -1201,7 +1201,7 @@
+       "kind": "sweep",
+       "mana": 16,
+       "cooldown": 3,
+-      "params": { "power": [0.6721, 1.241], "category": "magical", "element": "frost", "slow": [0.6405, 0.7625], "stunChance": [0.05, 0.2], "stunLabel": "zamarznięty", "chill": true }
++      "params": { "power": [0.95, 1.55], "category": "magical", "element": "frost", "slow": [0.6405, 0.7625], "stunChance": [0.05, 0.2], "stunLabel": "zamarznięty", "chill": true }
+     },
+     {
+       "id": "ice-lance",
+@@ -1214,7 +1214,7 @@
+       "kind": "strike",
+       "mana": 14,
+       "cooldown": 3,
+-      "params": { "power": [0.8117, 1.488], "category": "magical", "element": "frost", "chilledBonus": [0.2, 0.5] }
++      "params": { "power": [1.4, 2.1], "category": "magical", "element": "frost", "chilledBonus": [0.2, 0.5] }
+     },
+     {
+       "id": "mana-mirror",
+@@ -1227,7 +1227,7 @@
+       "brief": "Raz na walkę, gdy robi się groźnie, zamienia manę w tarczę, która odbija część obrażeń.",
+       "kind": "shield",
+       "mana": 0,
+-      "params": { "below": 0.5, "pool": 0.3, "ratio": [1.35, 2.2], "reflect": [0.1316, 0.329] }
++      "params": { "below": 0.5, "pool": 0.2, "ratio": [2.025, 3.3], "reflect": [0.1316, 0.329] }
+     },
+     {
+       "id": "elemental-summon",
+@@ -1334,7 +1334,7 @@
+       "kind": "strike",
+       "mana": 12,
+       "cooldown": 3,
+-      "params": { "power": [1.931, 3.063], "alwaysCrit": true, "target": "back", "executeBelow": 0.3, "executeBonus": [0.5675, 1.136] }
++      "params": { "power": [2.2, 3.15], "alwaysCrit": true, "target": "back", "executeBelow": 0.3, "executeBonus": [0.5675, 1.136] }
+     },
+     {
+       "id": "death-mark",
+@@ -1347,7 +1347,7 @@
+       "kind": "mark",
+       "mana": 14,
+       "cooldown": 6,
+-      "params": { "turns": 3, "echo": [0.2, 0.5] }
++      "params": { "turns": 3, "echo": [0.35, 0.55] }
+     },
+     {
+       "id": "black-venom",
+@@ -1520,7 +1520,7 @@
+       "kind": "sweep",
+       "mana": 16,
+       "cooldown": 3,
+-      "params": { "power": [1.602, 2.428], "single": [2.627, 3.875], "category": "magical", "element": "lightning", "stunChance": [0.15, 0.3], "stunLabel": "porażony" }
++      "params": { "power": [1.602, 2.428], "single": [2.8, 4.05], "category": "magical", "element": "lightning", "stunChance": [0.15, 0.3], "stunLabel": "porażony" }
+     },
+     {
+       "id": "thunder-orb",
+@@ -1547,7 +1547,7 @@
+       "kind": "strike",
+       "mana": 16,
+       "cooldown": 4,
+-      "params": { "power": [1.617, 2.336], "stun": true, "stunLabel": "przyszpilony", "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2246, 0.3593], "dotTicks": 5 }
++      "params": { "power": [1.85, 2.65], "stun": true, "stunLabel": "przyszpilony", "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2246, 0.3593], "dotTicks": 5 }
+     },
+     {
+       "id": "wolf-call",
+@@ -1560,7 +1560,7 @@
+       "kind": "summon",
+       "mana": 18,
+       "cooldown": 7,
+-      "params": { "turns": 6, "hp": [0.2152, 0.2985], "power": [1.176, 2.345], "physical": true, "summon": "wolf", "summonName": "Wilk" }
++      "params": { "turns": 6, "hp": [0.2152, 0.2985], "power": [1.45, 2.65], "physical": true, "summon": "wolf", "summonName": "Wilk" }
+     },
+     {
+       "id": "meteor-shower",
+@@ -1600,7 +1600,7 @@
+       "kind": "strike",
+       "mana": 16,
+       "cooldown": 3,
+-      "params": { "power": [2.136, 3.382], "category": "magical", "element": "frost", "chilledBonus": [0.496, 0.8928] }
++      "params": { "power": [2.4, 3.75], "category": "magical", "element": "frost", "chilledBonus": [0.496, 0.8928] }
+     },
+     {
+       "id": "ice-armor",
+@@ -1612,7 +1612,7 @@
+       "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się lodową zbroją, która spowalnia napastników.",
+       "kind": "shield",
+       "mana": 0,
+-      "params": { "below": 0.85, "pool": 0.3472, "ratio": [1.8, 2.6], "slow": [0.4, 0.6] }
++      "params": { "below": 0.85, "pool": 0.17, "ratio": [3.676, 5.31], "slow": [0.4, 0.6] }
+     },
+     {
+       "id": "ent-summon",
+@@ -1709,7 +1709,7 @@
+       "kind": "stance",
+       "mana": 18,
+       "cooldown": 5,
+-      "params": { "turns": 4, "regen": true, "heal": [0.08213, 0.09906], "chorus": [0.3063, 0.6126], "words": "stanceChoir" }
++      "params": { "turns": 4, "regen": true, "heal": [0.06, 0.085], "chorus": [0.25, 0.55], "words": "stanceChoir" }
+     },
+     {
+       "id": "divine-shield",
+@@ -1762,7 +1762,7 @@
+       "kind": "summon",
+       "mana": 20,
+       "cooldown": 8,
+-      "params": { "turns": 6, "hp": [0.2245, 0.3368], "power": [1.048, 1.888], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.1579, 0.2527], "dotTicks": 3 }
++      "params": { "turns": 6, "hp": [0.34, 0.4], "power": [1.8, 2.5], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.1579, 0.2527], "dotTicks": 3 }
+     },
+     {
+       "id": "curse-of-decay",
+@@ -1775,7 +1775,7 @@
+       "kind": "sweep",
+       "mana": 16,
+       "cooldown": 5,
+-      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2368, 0.3788], "dotTicks": 4, "decay": [0.03, 0.06] }
++      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.4, 0.46], "dotTicks": 4, "decay": [0.03, 0.06] }
+     },
+     {
+       "id": "blade-storm",
+@@ -1816,7 +1816,7 @@
+       "kind": "strike",
+       "mana": 16,
+       "cooldown": 3,
+-      "params": { "power": [3.313, 4.638], "armorIgnore": [0.7, 0.85], "stunChance": [0.4, 0.55], "stunMoves": 2, "stunLabel": "ogłuszony", "pierce": [1.0, 1.6], "pierces": 1 }
++      "params": { "power": [3.75, 5.1], "armorIgnore": [0.7, 0.85], "stunChance": [0.4, 0.55], "stunMoves": 2, "stunLabel": "ogłuszony", "pierce": [1.0, 1.6], "pierces": 1 }
+     },
+     {
+       "id": "slaughter",
+@@ -1829,7 +1829,7 @@
+       "kind": "sweep",
+       "mana": 18,
+       "cooldown": 4,
+-      "params": { "power": [1.326, 1.905], "single": [2.153, 3.064], "rage": [0.4, 0.8], "rageAt": 0.1 }
++      "params": { "power": [1.326, 1.905], "single": [2.5, 3.4], "rage": [0.4, 0.8], "rageAt": 0.1 }
+     },
+     {
+       "id": "steel-hurricane",
+@@ -1851,12 +1851,12 @@
+       "name": "Wiwaty",
+       "style": "wzmocnienie",
+       "description": "Trybuny szaleją. Z każdym wrogiem, który pada, okrzyk tłumu niesie drużynę wyżej.",
+-      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna zadaje o {chorus%} więcej obrażeń i jeszcze o {perKill%} więcej za każdego pokonanego wroga.",
++      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna zadaje o {chorus%} więcej obrażeń i jeszcze o {perKill%} więcej za każdego pokonanego wroga. Każda ćwiartka HP, której brakuje najciężej rannemu wrogowi, liczy się jak jeden pokonany.",
+       "brief": "Na kilka ruchów cała drużyna bije mocniej, a za każdego pokonanego wroga jeszcze mocniej.",
+       "kind": "stance",
+       "mana": 18,
+       "cooldown": 6,
+-      "params": { "turns": 4, "chorus": [0.2661, 0.4258], "perKill": [0.08, 0.15], "words": "stanceCheers" }
++      "params": { "turns": 4, "chorus": [0.2661, 0.4258], "perKill": [0.08, 0.15], "words": "stanceCheers", "wounds": 4 }
+     },
+     {
+       "id": "unbroken",
+@@ -1877,12 +1877,12 @@
+       "name": "Trzęsienie ziemi",
+       "style": "grupa",
+       "description": "Kolos uderza tarczą w ziemię. Grunt pęka, a pierwszy szereg wrogów leci z nóg.",
+-      "effect": "Uderzenie tarczą w ziemię zadaje każdemu wrogowi {power%} obrażeń, bez chybień, a jednemu wrogowi {single%}. Każdy wróg z przodu ma {stunChance%} szans stracić najbliższy ruch.",
++      "effect": "Uderzenie tarczą w ziemię zadaje każdemu wrogowi {power%} obrażeń, bez chybień, a jednemu wrogowi {single%}. Pomija przy tym {armorIgnore%} pancerza trafionych. Każdy wróg z przodu ma {stunChance%} szans stracić najbliższy ruch.",
+       "brief": "Uderzenie tarczą w ziemię, które trafia wszystkich wrogów i może ogłuszyć tych z przodu.",
+       "kind": "sweep",
+       "mana": 18,
+       "cooldown": 4,
+-      "params": { "power": [3.459, 4.974], "single": [6.306, 8.904], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4] }
++      "params": { "power": [3.459, 4.974], "single": [6.306, 8.904], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.15, 0.3] }
+     },
+     {
+       "id": "master-shot",
+@@ -1923,7 +1923,7 @@
+       "kind": "sweep",
+       "mana": 18,
+       "cooldown": 3,
+-      "params": { "power": [2.789, 3.931], "single": [4.311, 6.085], "category": "magical", "element": "lightning", "stunChance": [0.3, 0.45], "stunLabel": "porażony", "chainChance": [0.35, 0.55], "chainPower": [0.9391, 1.41] }
++      "params": { "power": [2.789, 3.931], "single": [4.7, 6.6], "category": "magical", "element": "lightning", "stunChance": [0.3, 0.45], "stunLabel": "porażony", "chainChance": [0.35, 0.55], "chainPower": [0.9391, 1.41] }
+     },
+     {
+       "id": "thunder-sign",
+@@ -1977,7 +1977,7 @@
+       "kind": "sweep",
+       "mana": 20,
+       "cooldown": 3,
+-      "params": { "power": [2.568, 3.555], "single": [3.628, 4.919], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.3389, 0.4594], "dotTicks": 3, "chill": true, "chillWeaken": [0.1, 0.2], "stunChance": [0.1, 0.2], "stunLabel": "porażony" }
++      "params": { "power": [2.568, 3.555], "single": [4.9, 6.5], "category": "magical", "elements": "fire frost lightning", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.3389, 0.4594], "dotTicks": 3, "chill": true, "chillWeaken": [0.1, 0.2], "stunChance": [0.1, 0.2], "stunLabel": "porażony" }
+     },
+     {
+       "id": "elemental-shield",
+@@ -1989,7 +1989,7 @@
+       "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
+       "kind": "shield",
+       "mana": 0,
+-      "params": { "below": 0.85, "pool": 0.3461, "ratio": [2.372, 3.215], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.4, 0.6], "shock": [0.3, 0.5], "shockLabel": "porażony" }
++      "params": { "below": 0.85, "pool": 0.17, "ratio": [4.829, 6.545], "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.4, 0.6], "shock": [0.3, 0.5], "shockLabel": "porażony" }
+     },
+     {
+       "id": "ice-storm",
+@@ -2003,7 +2003,7 @@
+       "kind": "sweep",
+       "mana": 18,
+       "cooldown": 3,
+-      "params": { "power": [1.112, 1.567], "single": [2.593, 3.514], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.7246, 0.9823], "slow": [0.3, 0.45] }
++      "params": { "power": [1.112, 1.567], "single": [4.0, 5.2], "category": "magical", "element": "frost", "chill": true, "chilledBonus": [0.7246, 0.9823], "slow": [0.3, 0.45] }
+     },
+     {
+       "id": "ice-tomb",
+@@ -2016,7 +2016,7 @@
+       "kind": "strike",
+       "mana": 18,
+       "cooldown": 5,
+-      "params": { "power": [0.8085, 1.214], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "stunMoves": 2, "bonus": [0.2027, 0.4054], "stunLabel": "zamrożony" }
++      "params": { "power": [2.0, 2.9], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "stunMoves": 2, "bonus": [0.2027, 0.4054], "stunLabel": "zamrożony" }
+     },
+     {
+       "id": "oak-awakening",
+@@ -2031,7 +2031,7 @@
+       "mana": 22,
+       "manaShare": 0.125,
+       "cooldown": 10,
+-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [4.3754, 5.0873], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [6.0, 7.0], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
+     },
+     {
+       "id": "bison-call",
+@@ -2051,8 +2051,8 @@
+         "turns": 5,
+         "physical": true,
+         "pack": [
+-          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [1.3324, 1.5441], "charge": [4.4249, 5.1282], "stunLabel": "ogłuszony" },
+-          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [5.7484, 6.662] }
++          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2902, 0.4155], "power": [2.0, 2.3], "charge": [6.5, 7.5], "stunLabel": "ogłuszony" },
++          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.2753, 0.3907], "power": [8.5, 9.8] }
+         ]
+       }
+     },
+@@ -2095,7 +2095,7 @@
+       "kind": "strike",
+       "mana": 18,
+       "cooldown": 3,
+-      "params": { "power": [4.386, 5.946], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
++      "params": { "power": [4.8, 6.2], "category": "magical", "element": "sacred", "below": 0.6, "loneAny": true, "family": "spirit", "familyBonus": [0.2242, 0.4484] }
+     },
+     {
+       "id": "holy-seal",
+@@ -2149,7 +2149,7 @@
+       "kind": "strike",
+       "mana": 16,
+       "cooldown": 3,
+-      "params": { "power": [3.32, 4.648], "alwaysCrit": true, "target": "back", "executeBelow": 0.35, "executeBonus": [1.595, 2.192], "killBelow": 0.25 }
++      "params": { "power": [3.95, 5.05], "alwaysCrit": true, "target": "back", "executeBelow": 0.35, "executeBonus": [1.595, 2.192], "killBelow": 0.25 }
+     },
+     {
+       "id": "blood-mark",
+@@ -2162,7 +2162,7 @@
+       "kind": "strike",
+       "mana": 14,
+       "cooldown": 4,
+-      "params": { "power": [1.635, 2.451], "bloodMark": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.3574, 0.5107], "dotTicks": 4, "critMark": [0.15, 0.3] }
++      "params": { "power": [2.0, 2.75], "bloodMark": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.3574, 0.5107], "dotTicks": 4, "critMark": [0.15, 0.3] }
+     },
+     {
+       "id": "army-of-dead",
+@@ -2176,7 +2176,7 @@
+       "kind": "summon",
+       "mana": 22,
+       "cooldown": 8,
+-      "params": { "turns": 6, "hp": [0.425, 0.5759], "power": [2.456, 3.549], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4045, 0.556], "dotTicks": 3 }
++      "params": { "turns": 6, "hp": [0.425, 0.5759], "power": [4.0, 5.7], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4045, 0.556], "dotTicks": 3 }
+     },
+     {
+       "id": "death-touch",
+@@ -2189,7 +2189,7 @@
+       "kind": "strike",
+       "mana": 16,
+       "cooldown": 3,
+-      "params": { "power": [1.415, 2.022], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.2527, 0.3539], "dotTicks": 4, "drain": [0.1505, 0.2508] }
++      "params": { "power": [3.6, 5.0], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.33, 0.46], "dotTicks": 4, "drain": [0.1505, 0.2508] }
+     },
+     {
+       "id": "shadow-storm",
+@@ -2198,12 +2198,12 @@
+       "name": "Nawałnica cieni",
+       "style": "grupa",
+       "description": "Cienie odrywają się od ziemi i tną razem z Władcą. Ciosów jest więcej, niż wróg zdąży zobaczyć.",
+-      "effect": "Nawałnica cieni: {blows} ciosów po {power%} obrażeń, każdy w losowego wroga.",
++      "effect": "Nawałnica cieni: {blows} ciosów po {power%} obrażeń, każdy w losowego wroga. Nie da się ich uniknąć.",
+       "brief": "Cienie i ostrza zadają wiele mocnych ciosów losowym wrogom.",
+       "kind": "whirl",
+       "mana": 18,
+       "cooldown": 4,
+-      "params": { "blows": 7, "power": [1.623, 2.199] }
++      "params": { "blows": 7, "power": [1.85, 2.35], "undodgeable": true }
+     },
+     {
+       "id": "eclipse",
+@@ -2284,7 +2284,7 @@
+       "kind": "sweep",
+       "mana": 20,
+       "cooldown": 4,
+-      "params": { "power": [3.54, 5.472], "single": [6.338, 9.795], "undodgeable": true, "armorIgnore": [0.6, 0.8], "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
++      "params": { "power": [4.1, 6.1], "single": [7.4, 11.0], "undodgeable": true, "armorIgnore": [0.6, 0.8], "stunChance": [0.24, 0.46], "stunLabel": "ogłuszony" }
+     },
+     {
+       "id": "titan-shield",
+@@ -2297,7 +2297,7 @@
+       "kind": "stance",
+       "mana": 20,
+       "cooldown": 7,
+-      "params": { "turns": 4, "guardAll": true, "reduction": [0.1189, 0.2014], "words": "stanceTitan" }
++      "params": { "turns": 4, "guardAll": true, "reduction": [0.18, 0.28], "words": "stanceTitan" }
+     },
+     {
+       "id": "heaven-arrow",
+@@ -2392,7 +2392,7 @@
+       "kind": "sweep",
+       "mana": 22,
+       "cooldown": 3,
+-      "params": { "power": [2.584, 5.671], "single": [2.834, 8.101], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2103, 0.5641], "dotTicks": 3, "chill": true, "chillWeaken": [0.1009, 0.2883], "stunChance": [0.12, 0.23], "stunLabel": "porażony", "frontStun": [0.18, 0.34] }
++      "params": { "power": [2.584, 5.671], "single": [6.0, 12], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2103, 0.5641], "dotTicks": 3, "chill": true, "chillWeaken": [0.1009, 0.2883], "stunChance": [0.12, 0.23], "stunLabel": "porażony", "frontStun": [0.18, 0.34] }
+     },
+     {
+       "id": "elemental",
+@@ -2420,7 +2420,7 @@
+       "kind": "strike",
+       "mana": 20,
+       "cooldown": 5,
+-      "params": { "power": [7.086, 16.64], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 2, "stunMoves": 2, "bonus": [0.5623, 1.313], "stunLabel": "zamrożony" }
++      "params": { "power": [13, 21], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 2, "stunMoves": 2, "bonus": [0.5623, 1.313], "stunLabel": "zamrożony" }
+     },
+     {
+       "id": "ice-heart",
+@@ -2451,7 +2451,7 @@
+         "hpFrom": "mana",
+         "turns": 6,
+         "hp": [0.1442, 0.6247],
+-        "power": [3.5845, 4.0518],
++        "power": [4.2, 4.8],
+         "physical": true,
+         "tank": true,
+         "root": [0.2061, 0.3187],
+@@ -2480,8 +2480,8 @@
+         "turns": 6,
+         "physical": true,
+         "pack": [
+-          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.1949, 0.4921], "power": [1.0908, 1.2298], "charge": [3.6228, 4.0843], "stunLabel": "ogłuszony" },
+-          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1343, 0.3445], "power": [4.7063, 5.3059] }
++          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.1949, 0.4921], "power": [1.47, 1.66], "charge": [4.9, 5.5], "stunLabel": "ogłuszony" },
++          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1343, 0.3445], "power": [6.35, 7.15] }
+         ]
+       }
+     },
+@@ -2546,12 +2546,12 @@
+       "name": "Jasnowidzenie",
+       "style": "unik",
+       "description": "Wieszcz widzi każdy cios, zanim padnie. Drużyna schodzi z drogi i odpowiada.",
+-      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec.",
+-      "brief": "Na kilka ruchów cała drużyna częściej unika ciosów, nawet czarów, i po uniku kontratakuje.",
++      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec. Co ruch każdy odzyskuje po {heal%.1} maks. HP.",
++      "brief": "Na kilka ruchów cała drużyna częściej unika ciosów, nawet czarów, po uniku kontratakuje i odzyskuje HP.",
+       "kind": "stance",
+       "mana": 18,
+       "cooldown": 6,
+-      "params": { "turns": 6, "evasion": [0.259, 0.4003], "counter": [1.371, 2.12], "words": "stanceClairvoyance", "anyBlow": true }
++      "params": { "turns": 6, "evasion": [0.2, 0.32], "counter": [1.371, 2.12], "words": "stanceClairvoyance", "anyBlow": true, "regen": true, "heal": [0.01, 0.015] }
+     },
+     {
+       "id": "fate-reversal",
+@@ -2605,7 +2605,7 @@
+       "kind": "summon",
+       "mana": 24,
+       "cooldown": 10,
+-      "params": { "turns": 5, "count": 2, "hp": [0.4004, 0.6161], "power": [2.014, 3.099], "physical": true, "summon": "upior", "summonName": "Upiór Nawii", "dotEffect": "poisoned", "dotPower": [0.3693, 0.5682], "dotTicks": 3 }
++      "params": { "turns": 5, "count": 2, "hp": [0.4004, 0.6161], "power": [4, 5.7], "physical": true, "summon": "upior", "summonName": "Upiór Nawii", "dotEffect": "poisoned", "dotPower": [0.3693, 0.5682], "dotTicks": 3 }
+     },
+     {
+       "id": "navia-mist",
+@@ -2618,7 +2618,7 @@
+       "kind": "sweep",
+       "mana": 20,
+       "cooldown": 4,
+-      "params": { "power": [1.957, 3.011], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.3445, 0.53], "dotTicks": 4, "drain": [0.1482, 0.228] }
++      "params": { "power": [4.8, 6.9], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.55, 0.82], "dotTicks": 4, "drain": [0.1482, 0.228] }
+     },
+     {
+       "id": "eternal-night",
+@@ -2659,7 +2659,7 @@
+       "kind": "sweep",
+       "mana": 22,
+       "cooldown": 4,
+-      "params": { "power": [1.854, 4.107], "single": [2.714, 6.203], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.1912, 0.4367], "dotTicks": 3 }
++      "params": { "power": [1.854, 4.107], "single": [4.0, 8.0], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.1912, 0.4367], "dotTicks": 3 }
+     },
+     {
+       "id": "last-frenzy",
+@@ -2672,7 +2672,7 @@
+       "kind": "stance",
+       "mana": 20,
+       "cooldown": 7,
+-      "params": { "turns": 4, "below": 0.5, "damage": [0.176, 0.4031], "lifesteal": [0.0704, 0.1649], "words": "stanceLastFrenzy" }
++      "params": { "turns": 4, "below": 0.7, "damage": [0.35, 0.55], "lifesteal": [0.1, 0.2], "words": "stanceLastFrenzy" }
+     },
+     {
+       "id": "gods-hurricane",
+@@ -2686,7 +2686,7 @@
+       "kind": "sweep",
+       "mana": 22,
+       "cooldown": 3,
+-      "params": { "power": [1.19, 2.147], "single": [2.588, 5.179], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1676, 0.3338], "dotTicks": 3 }
++      "params": { "power": [1.19, 2.147], "single": [2.85, 5.45], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1676, 0.3338], "dotTicks": 3 }
+     },
+     {
+       "id": "triumph",
+@@ -2694,12 +2694,12 @@
+       "name": "Triumf",
+       "style": "wzmocnienie",
+       "description": "Czempion unosi miecz, a niebo odpowiada grzmotem. Drużyna czuje, że tego dnia bogowie stoją po jej stronie.",
+-      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna zadaje o {chorus%} więcej obrażeń i jeszcze o {perKill%} więcej za każdego pokonanego wroga.",
++      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna zadaje o {chorus%} więcej obrażeń i jeszcze o {perKill%} więcej za każdego pokonanego wroga. Każda ćwiartka HP, której brakuje najciężej rannemu wrogowi, liczy się jak jeden pokonany.",
+       "brief": "Na kilka ruchów cała drużyna bije mocniej, a za każdego pokonanego wroga jeszcze mocniej.",
+       "kind": "stance",
+       "mana": 20,
+       "cooldown": 7,
+-      "params": { "turns": 4, "chorus": [0.1406, 0.2897], "perKill": [0.07, 0.15], "words": "stanceCheers" }
++      "params": { "turns": 4, "chorus": [0.1406, 0.2897], "perKill": [0.07, 0.15], "words": "stanceCheers", "wounds": 4 }
+     },
+     {
+       "id": "earth-wrath",
+@@ -2726,7 +2726,7 @@
+       "kind": "stance",
+       "mana": 20,
+       "cooldown": 7,
+-      "params": { "turns": 4, "reduction": [0.1033, 0.2382], "partyShield": [0.04074, 0.1], "words": "stanceStronghold" }
++      "params": { "turns": 4, "reduction": [0.18, 0.3], "partyShield": [0.04074, 0.1], "words": "stanceStronghold" }
+     },
+     {
+       "id": "comet",
+@@ -2740,7 +2740,7 @@
+       "kind": "strike",
+       "mana": 20,
+       "cooldown": 3,
+-      "params": { "power": [5.004, 8.988], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2938, 0.5287], "dotTicks": 3 }
++      "params": { "power": [5.6, 9.3], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2938, 0.5287], "dotTicks": 3 }
+     },
+     {
+       "id": "constellation",
+@@ -2794,7 +2794,7 @@
+       "kind": "summon",
+       "mana": 24,
+       "cooldown": 8,
+-      "params": { "turns": 6, "count": 3, "hp": [0.1365, 0.2606], "power": [0.8346, 1.607], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.1647, 0.3177], "dotTicks": 3 }
++      "params": { "turns": 6, "count": 3, "hp": [0.19, 0.3], "power": [1.4, 2.2], "physical": true, "summon": "alpha-wolf", "summonName": "Biały wilk", "howl": [0.19, 0.42], "dotEffect": "bleeding", "dotPower": [0.1647, 0.3177], "dotTicks": 3 }
+     },
+     {
+       "id": "aurochs-call",
+@@ -2821,7 +2821,7 @@
+       "kind": "sweep",
+       "mana": 24,
+       "cooldown": 3,
+-      "params": { "power": [1.414, 8.169], "single": [1.048, 12.28], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.055, 0.6126], "dotTicks": 3, "chill": true, "chillWeaken": [0.0325, 0.3729], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
++      "params": { "power": [1.414, 8.169], "single": [4.5, 12.8], "category": "magical", "elements": "fire frost lightning earth", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.055, 0.6126], "dotTicks": 3, "chill": true, "chillWeaken": [0.0325, 0.3729], "stunChance": [0.13, 0.28], "stunLabel": "porażony", "frontStun": [0.19, 0.41] }
+     },
+     {
+       "id": "sunbirth",
+@@ -2834,7 +2834,7 @@
+       "kind": "stance",
+       "mana": 22,
+       "cooldown": 7,
+-      "params": { "turns": 4, "orb": true, "power": [0.252, 3.402], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.0458, 0.6186], "dotTicks": 3, "words": "stanceSun" }
++      "params": { "turns": 4, "orb": true, "power": [1.3, 3.5], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": 1, "dotPower": [0.0458, 0.6186], "dotTicks": 3, "words": "stanceSun" }
+     },
+     {
+       "id": "great-frost",
+@@ -2848,7 +2848,7 @@
+       "kind": "strike",
+       "mana": 22,
+       "cooldown": 5,
+-      "params": { "power": [5.468, 19.52], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 3, "stunMoves": 2, "bonus": [0.431, 1.541], "stunLabel": "zamrożony" }
++      "params": { "power": [7.5, 21.5], "category": "magical", "element": "frost", "target": "strongest", "tomb": true, "targets": 3, "stunMoves": 2, "bonus": [0.431, 1.541], "stunLabel": "zamrożony" }
+     },
+     {
+       "id": "winter-cloak",
+@@ -2880,7 +2880,7 @@
+         "hpFrom": "mana",
+         "turns": 6,
+         "hp": [0.1843, 0.739],
+-        "power": [1.6141, 4.6852],
++        "power": [1.9, 5.0],
+         "physical": true,
+         "tank": true,
+         "root": [0.288, 0.558],
+@@ -2909,9 +2909,9 @@
+         "turns": 6,
+         "physical": true,
+         "pack": [
+-          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2006, 0.4163], "power": [0.6201, 1.3333], "charge": [2.0176, 4.439], "stunLabel": "ogłuszony" },
+-          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1434, 0.2906], "power": [2.7082, 5.7442] },
+-          { "summon": "elk", "summonName": "Łoś", "hp": [0.1474, 0.2951], "power": [0.268, 0.5593], "charge": [0.8435, 1.8529], "stunLabel": "ogłuszony" }
++          { "summon": "aurochs", "summonName": "Żubr", "hp": [0.2006, 0.4163], "power": [0.9, 1.66], "charge": [3.0, 5.5], "stunLabel": "ogłuszony" },
++          { "summon": "bear", "summonName": "Niedźwiedź", "hp": [0.1434, 0.2906], "power": [3.9, 7.15] },
++          { "summon": "elk", "summonName": "Łoś", "hp": [0.1474, 0.2951], "power": [0.38, 0.7], "charge": [1.2, 2.3], "stunLabel": "ogłuszony" }
+         ]
+       }
+     },
+@@ -2954,7 +2954,7 @@
+       "kind": "strike",
+       "mana": 22,
+       "cooldown": 3,
+-      "params": { "power": [4.8, 17.63], "category": "magical", "element": "sacred", "below": 0.75, "loneAny": true, "family": "spirit", "familyBonus": [0.8164, 1.573], "onKill": 0.6, "chain": true }
++      "params": { "power": [10, 20], "category": "magical", "element": "sacred", "below": 0.75, "loneAny": true, "family": "spirit", "familyBonus": [0.8164, 1.573], "onKill": 0.6, "chain": true }
+     },
+     {
+       "id": "heavenly-host",
+@@ -2988,12 +2988,12 @@
+       "name": "Księga losu",
+       "style": "wzmocnienie",
+       "description": "Karty księgi losu krążą wokół drużyny. Każda pokazuje cios, zanim padnie, i miejsce, w które trzeba uderzyć.",
+-      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} karty księgi losu prowadzą drużynę: każdy zadaje o {chorus%} więcej obrażeń i unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec.",
+-      "brief": "Na kilka ruchów drużyna mocniej bije i częściej unika ciosów, a po uniku kontratakuje.",
++      "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} karty księgi losu prowadzą drużynę: każdy zadaje o {chorus%} więcej obrażeń i unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec. Co ruch każdy odzyskuje po {heal%.1} maks. HP.",
++      "brief": "Na kilka ruchów drużyna mocniej bije, częściej unika ciosów, po uniku kontratakuje i odzyskuje HP.",
+       "kind": "stance",
+       "mana": 20,
+       "cooldown": 7,
+-      "params": { "turns": 5, "chorus": [0.24, 0.4], "evasion": [0.2467, 0.4438], "counter": [2.198, 3.956], "anyBlow": true, "words": "stanceBookOfFate" }
++      "params": { "turns": 5, "chorus": [0.24, 0.4], "evasion": [0.2467, 0.4438], "counter": [2.198, 3.956], "anyBlow": true, "words": "stanceBookOfFate", "regen": true, "heal": [0.015, 0.022] }
+     },
+     {
+       "id": "last-harvest",
+@@ -3007,7 +3007,7 @@
+       "kind": "strike",
+       "mana": 20,
+       "cooldown": 2,
+-      "params": { "power": [7.824, 14.07], "alwaysCrit": true, "killBelow": 0.35, "cleave": [0.3999, 0.7192] }
++      "params": { "power": [11, 18], "alwaysCrit": true, "killBelow": 0.35, "cleave": [0.3999, 0.7192] }
+     },
+     {
+       "id": "soul-lament",
+@@ -3020,7 +3020,7 @@
+       "kind": "sweep",
+       "mana": 22,
+       "cooldown": 4,
+-      "params": { "power": [2.774, 4.988], "perSoul": [0.5151, 0.9267], "drain": [0.139, 0.2503] }
++      "params": { "power": [4.8, 7.7], "perSoul": [0.5151, 0.9267], "drain": [0.139, 0.2503] }
+     },
+     {
+       "id": "eternal-legion",
+@@ -3034,7 +3034,7 @@
+       "kind": "summon",
+       "mana": 26,
+       "cooldown": 11,
+-      "params": { "turns": 6, "count": 2, "hp": [0.3991, 0.7176], "power": [2.29, 4.121], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.417, 0.7497], "dotTicks": 3, "returns": 0.5 }
++      "params": { "turns": 6, "count": 2, "hp": [0.3991, 0.7176], "power": [4.1, 6.3], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.417, 0.7497], "dotTicks": 3, "returns": 0.5 }
+     },
+     {
+       "id": "pestilence",
+@@ -3047,7 +3047,7 @@
+       "kind": "sweep",
+       "mana": 22,
+       "cooldown": 5,
+-      "params": { "power": [1.884, 3.65], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.3811, 0.6852], "dotTicks": 4, "weaken": [0.2125, 0.3826], "drain": [0.168, 0.302] }
++      "params": { "power": [4.8, 7.2], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.55, 0.85], "dotTicks": 4, "weaken": [0.2125, 0.3826], "drain": [0.168, 0.302] }
+     },
+     {
+       "id": "thousand-shadows",
+@@ -3061,7 +3061,7 @@
+       "kind": "sweep",
+       "mana": 20,
+       "cooldown": 4,
+-      "params": { "power": [3.443, 6.195], "single": [10.42, 18.76], "alwaysCrit": true, "vanish": true }
++      "params": { "power": [3.443, 6.195], "single": [13.5, 23], "alwaysCrit": true, "vanish": true }
+     },
+     {
+       "id": "starless-night",
+diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
+index ae904db05..c5ecc18fe 100644
+--- a/data/schemas/balance.schema.json
++++ b/data/schemas/balance.schema.json
+@@ -224,6 +224,7 @@
+           },
+           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
+         },
++        "summonThrough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Gdy cios umiejętności zabije przywołańca, ta część siły, która mu została, leci dalej: w następnego przywołańca, a potem w przywołującego (1: cała reszta, 0: cios kończy się na przywołańcu). Zwykły cios zawsze kończy się na przywołańcu." },
+         "soloShare": {
+           "type": "object",
+           "additionalProperties": false,
+diff --git a/data/schemas/evolutions.schema.json b/data/schemas/evolutions.schema.json
+index eb8fed97b..d424470b0 100644
+--- a/data/schemas/evolutions.schema.json
++++ b/data/schemas/evolutions.schema.json
+@@ -115,6 +115,9 @@
+                 "type": "object",
+                 "properties": {
+                   "wisdomPower": { "const": false, "description": "1271 B: punkty Mądrości (wisdomPer) dają przywołańcom tylko HP, a nie siłę ciosów (Pradruid, Ojciec Puszczy): ciosy przywołańców rosną z Intelektem postaci jak u innych, a nie bez końca z Mądrością." },
++                  "wounds": { "type": "integer", "minimum": 2, "maximum": 10, "description": "Cechy, które liczą pokonanych wrogów albo dusze (Widowisko, Żniwo i ich dalsze formy), i umiejętności, które z nich korzystają (Wiwaty, Triumf: to samo w ich params): przeciw jednemu wrogowi nikt nie pada przed końcem walki, więc każda z tylu równych części HP, które stracił najciężej ranny żywy wróg (4: każda ćwiartka), liczy się jak jeden pokonany albo jedna dusza." },
++                  "tend": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1, "description": "Opieka (formy leczące Kleryka): co swój ruch forma leczy najciężej rannego ze swojej drużyny o tę część jego maks. HP w tej walce. Gdy nikt nie jest ranny, nic się nie dzieje." },
++                  "plain": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Uzdrowiciel i Cudotwórca, którzy nie mają umiejętności zadającej obrażenia: zwykłe ciosy zadają o tyle więcej obrażeń w każdej walce." },
+                   "willPierce": { "type": "number", "minimum": 0, "maximum": 1, "description": "1282 C: ta część Woli celu nie odpiera efektów kontroli tej formy (zamrożeń, wychłodzeń, ogłuszeń, spowolnień, oślepień): odporność × (1 − willPierce). Tylko Lodowy Bóg, 0,9." },
+                   "alone": { "type": "number", "exclusiveMinimum": 0, "maximum": 5, "description": "Samotność (2.12.2026, Kleryk): forma, która zaczyna walkę ze stworami bez nikogo po swojej stronie (bez towarzyszy i innych graczy: Wieże, wyprawa, portal, zdarzenie), zadaje im tyle więcej obrażeń do końca walki (np. 0,75: o 75% więcej). Nie działa z towarzyszami, w drużynie, w pojedynkach graczy (Arena, wojny gildii) ani na Postrachu Krainy i Bestii Gildii (1407 B; soloBonus false w combat.js). Tekst cechy kończy się zdaniem „Bez nikogo u boku zadaje stworom o …% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.” (z aloneSmite: osobnym zdaniem o Leczeniu razi; z aloneSteal: zob. aloneSteal)." },
+                   "aloneSmite": { "type": "number", "exclusiveMinimum": 0, "maximum": 6, "multipleOf": 0.5, "description": "Leczenie razi (1487, 4.12.2026, Uzdrowiciel): w walce ze stworami, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii, HP przywrócone własnym leczeniem formy (umiejętność lecząca, Święte światło, leczenie co ruch, aura) rani też wroga w zasięgu z najmniejszą liczbą HP, jako obrażenia od sakrum w tej części (1: równe przywróconemu HP, 0,5: połowie, 2,5: dwa i pół raza tyle; od #414 co pół, do 6, i nigdy mniej niż w formie, z której forma wyrosła), w pojedynkę w pełni, a od 0.6.46 obok towarzyszy i ech sprzymierzeńców w części z balance.combat.soloShare. Liczą się odporność i słabość na sakrum, nie premia Samotności." },
+diff --git a/src/engine/combat.js b/src/engine/combat.js
+index 1fede8bd1..1793c10f7 100644
+--- a/src/engine/combat.js
++++ b/src/engine/combat.js
+@@ -1243,6 +1243,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+   };
+ 
+   const fallenFoes = (/** @type {Unit} */ unit) => units.filter((other) => other.side !== unit.side && other.hp <= 0).length;
++  // `wounds` of Widowisko, Wiwaty and Żniwo: against a lone foe (a duel, a
++  // champion) none falls before the fight is over, so a trait that counts
++  // the fallen, or their souls, did nothing there. Each of so many parts of
++  // its HP (at 4, each quarter) that the most wounded living foe has lost
++  // counts like one more.
++  const woundsOf = (/** @type {Unit} */ unit, /** @type {number | undefined} */ parts) => {
++    if (!parts) return 0;
++    let most = 0;
++    for (const foe of units) if (foe.side !== unit.side && foe.hp > 0) most = Math.max(most, Math.floor(parts * (1 - foe.hp / foe.maxHp)));
++    return most;
++  };
+   const isChilled = (/** @type {Unit} */ unit) => Boolean(unit.chilled) || unit.dots.some((/** @type {Dot} */ dot) => dot.effect === 'chilled');
+   // A stance of a living unit of `side` that answers a blow (`counter`)
+   // and has `kind` (Jasnowidzenie: evasion; Wieczna noc: eclipse), with its
+@@ -1322,7 +1333,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     for (const unit of units) {
+       if (unit.hp <= 0 || unit.side !== side) continue;
+       for (const stance of unit.stances) {
+-        const value = (stance.chorus ?? 0) + (stance.perKill ? stance.perKill * fallenFoes(unit) : 0);
++        const value = (stance.chorus ?? 0) + (stance.perKill ? stance.perKill * (fallenFoes(unit) + woundsOf(unit, stance.wounds)) : 0);
+         if (value > most) most = value;
+       }
+     }
+@@ -1376,7 +1387,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     let factor = 1;
+     const feat = actor.feat;
+     if (feat?.kind === 'fury') factor *= 1 + feat.damage * furyShare(actor, feat.at);
+-    else if (feat?.kind === 'spectacle') factor *= 1 + Math.min(feat.max, feat.perKill * fallenFoes(actor));
++    else if (feat?.kind === 'spectacle') factor *= 1 + Math.min(feat.max, feat.perKill * (fallenFoes(actor) + woundsOf(actor, feat.wounds)));
+     else if (feat?.kind === 'tracker' && feat.families.includes(target.family)) factor *= 1 + feat.damage;
+     else if (feat?.kind === 'elements' && category === 'magical' && elements.some((/** @type {string} */ element) => feat.elements.includes(element))) factor *= 1 + feat.damage;
+     else if (feat?.kind === 'zeal' && elements.includes(feat.element)) factor *= 1 + (target.family === 'spirit' ? feat.spirits : feat.damage);
+@@ -1391,7 +1402,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     // whole party (the member's own counts above).
+     if (feat?.kind !== 'spectacle') {
+       const champion = partyFeat(actor, 'spectacle');
+-      if (champion) factor *= 1 + Math.min(champion.feat.max, champion.feat.perKill * fallenFoes(champion));
++      if (champion) factor *= 1 + Math.min(champion.feat.max, champion.feat.perKill * (fallenFoes(champion) + woundsOf(champion, champion.feat.wounds)));
+     }
+     if (feat?.kind !== 'tracker') {
+       const hunter = partyFeat(actor, 'tracker');
+@@ -1406,8 +1417,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     }
+     // Samotność: a Kleryk form alone against creatures (at the fight's start).
+     if (actor.aloneBonus) factor *= 1 + actor.aloneBonus;
++    // Opiekun (`plain`): the plain blows of a healing form, which has no
++    // striking skill of its own at first, are stronger in every fight.
++    if (feat?.plain && !move.skill) factor *= 1 + feat.plain;
+     // Żniwo: every soul the unit gathered strengthens its blows.
+-    if (feat?.soul && actor.souls) factor *= 1 + Math.min(feat.soulMax, feat.soul * actor.souls);
++    if (feat?.soul) factor *= 1 + Math.min(feat.soulMax, feat.soul * ((actor.souls ?? 0) + woundsOf(actor, feat.wounds)));
+     // Tarcza tytana: the Tytan's party takes less; Lodowe serce: so does the
+     // one in its ice armour while it lasts.
+     const sheltered = stanceShare('reduction', (/** @type {Unit} */ unit) => unit.side === target.side);
+@@ -1522,8 +1536,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
+     const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
+     const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
++    // What a skill's blow has left once the summon falls (below).
++    const rest = move.skill && !move.summoned && !move.counter && amount > decoy.hp ? (1 - decoy.hp / amount) * (tuning.summonThrough ?? 0) : 0;
+     decoy.hp = Math.max(0, decoy.hp - amount);
+-    dealt[actor.id] += Math.max(1, Math.round(struck));
++    dealt[actor.id] += Math.max(1, Math.round(struck * (1 - rest)));
+     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
+     log(() => ({
+       t,
+@@ -1542,7 +1558,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       hp: owner.hp,
+       text: say(texts, 'summonTaken', actions, { summon: decoy.name, attack, damage: amount }),
+     }));
+-    if (decoy.hp > 0) return;
++    if (decoy.hp > 0) return false;
+     owner.summons = owner.summons.filter((/** @type {Unit} */ one) => one !== decoy);
+     // Wieczny legion (`returns`): a knight that falls rises again at its
+     // summoner's next move (evolutionMove), while its time runs.
+@@ -1560,9 +1576,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       hp: owner.hp,
+       text: say(texts, 'summonFell', actions, { summon: decoy.name }),
+     }));
+-    if (!decoy.burst || !decoy.dot) return;
+-    log(() => ({ t, kind: 'skill', actor: owner.id, skill: decoy.skill.id, skillName: decoy.skill.name, targets: foesOf(owner).map((unit) => unit.id), text: say(texts, 'summonBurst', actions, { summon: decoy.name }) }));
+-    for (const foe of foesOf(owner)) applyDot(owner, foe, decoy.dot, decoy.raw, t, { actor: owner.name, target: foe.name });
++    if (decoy.burst && decoy.dot) {
++      log(() => ({ t, kind: 'skill', actor: owner.id, skill: decoy.skill.id, skillName: decoy.skill.name, targets: foesOf(owner).map((unit) => unit.id), text: say(texts, 'summonBurst', actions, { summon: decoy.name }) }));
++      for (const foe of foesOf(owner)) applyDot(owner, foe, decoy.dot, decoy.raw, t, { actor: owner.name, target: foe.name });
++    }
++    // A skill's blow that fells a summon goes on with what it has left
++    // (balance.combat.summonThrough of it): at the next summon, then at the
++    // summoner. A plain blow stops at the summon, as before. A skill worth
++    // several of the summoner's HP bars, a sweep at everyone among them, was
++    // lost whole on a summon with a third of one.
++    return rest > 0 && actor.hp > 0 && owner.hp > 0 && strike(actor, owner, t, { ...move, power: (move.power ?? 1) * rest });
+   };
+ 
+   const foesOf = (/** @type {Unit} */ unit) => units.filter((other) => other.side !== unit.side && other.hp > 0);
+@@ -1670,8 +1693,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       }
+     }
+     if (evolving && target.summons.length > 0 && !move.counter) {
+-      summonTakes(actor, target, t, move);
+-      return;
++      return summonTakes(actor, target, t, move);
+     }
+     if (evolving && target.stances.some((/** @type {Stance} */ stance) => stance.vanish)) {
+       missed(actor, target, t, move, 'vanished');
+@@ -2645,7 +2667,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+         // stronger single blow. Huragan stali turns twice (`spins`); a bolt
+         // of Gniew Peruna may jump on to another foe (`chainChance`).
+         // Lament dusz: more for every soul gathered in this fight (`perSoul`).
+-        const power = (opponents.length === 1 && skill.params.single !== undefined ? skill.params.single : skill.params.power) + (p.perSoul ?? 0) * (actor.souls ?? 0);
++        const power = (opponents.length === 1 && skill.params.single !== undefined ? skill.params.single : skill.params.power) + (p.perSoul ? p.perSoul * ((actor.souls ?? 0) + woundsOf(actor, actor.feat?.wounds)) : 0);
+         /** @type {Unit[]} */
+         const hit = [];
+         const spins = Math.max(1, Math.round(p.spins ?? 1));
+@@ -2801,6 +2823,19 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       if (foe.rally) rally(foe, t);
+     }
+     if (actor.feat?.kind === 'arcana') actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
++    // Opiekun (a Kleryk healing form's trait `tend`): with each of its moves
++    // the most wounded member of its party gets back a share of its own HP,
++    // so the form heals all fight long, not only once somebody is near
++    // death. Nobody wounded, nothing healed. Draws no random numbers.
++    if (evolving && actor.feat?.tend) {
++      const hurt = units.filter((unit) => unit.side === actor.side && unit.hp > 0 && unit.hp < unit.maxHp);
++      if (hurt.length > 0) {
++        const member = hurt.reduce((low, unit) => (unit.hp / unit.maxHp < low.hp / low.maxHp ? unit : low));
++        const amount = mend(member, actor.feat.tend * member.maxHp);
++        if (amount > 0) log(() => ({ t, kind: 'heal', actor: actor.id, target: member.id, skillName: actor.feat.name, amount, hp: member.hp, quiet: true, text: say(texts, 'regen', actions, { skill: actor.feat.name, target: member.name, amount }) }));
++        smite(actor, amount, t);
++      }
++    }
+     // Harmonia żywiołów: the elements of the unit's last move count from now.
+     if (actor.harmony) {
+       for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
+@@ -2818,7 +2853,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       // its card's {healTotal%}, regenValues) or down to the danger mark
+       // (needsHeal); a choir sings on time for its damage.
+       if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && unit.hp < p.below * unit.maxHp)) continue;
+-      if (p.regen && p.below === undefined && p.chorus === undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && needsHeal(unit, p.heal * unit.maxHp * Math.round(p.turns)))) continue;
++      if (p.regen && p.below === undefined && p.chorus === undefined && p.evasion === undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && needsHeal(unit, p.heal * unit.maxHp * Math.round(p.turns)))) continue;
+       if (!p.regen && p.below !== undefined && actor.hp >= p.below * actor.maxHp) continue;
+       if (!manaFor(actor, skill.mana, t)) continue;
+       actor.mana -= skill.mana;
+@@ -2857,6 +2892,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+         steady: p.steady,
+         critBonus: p.critBonus,
+         perKill: p.perKill,
++        wounds: p.wounds,
+         sign: p.sign,
+         chance: p.chance,
+         evasion: p.evasion,
