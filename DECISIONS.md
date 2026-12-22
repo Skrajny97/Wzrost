@@ -3596,6 +3596,16 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 6. **Sprawdzone w symulatorze:** moduły strony, zapis ustawień, dźwięki, muzyka, filmy i obrazki na płótnie działają pod własnym adresem aplikacji, więc wyjście awaryjne z planu (otwieranie strony insightrpg.com) nie jest potrzebne. Nowy gracz przechodzi rejestrację, wprowadzenie i pierwszą wyprawę, a po powrocie z poczty gra sama widzi potwierdzony adres. Film i przejście gry powstają na iOS 18, a aplikację buduje i sprawdza też najnowszy system (iOS 26), na którym darmowej maszynie GitHuba brakuje pamięci na całą grę.
 7. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
 
+## Bractwa: sercem modułu są ludzie (22.12.2026, za flagą BROTHERHOODS)
+
+1. **Odrzucone: Korzenie Dębu i Ziemia Bractw (3210, 3211).** Autor: „nieciekawe i zbyt takie typowo jakby to AI wymyśliło, czyli takie bez duszy a także mało angażujące długoterminowo. Chodzi o naprawdę rozbudowany moduł złożony jak Karty”. Wcześniej o drobnych grach i próbach: „miałkie i generyczne albo głupkowato przekombinowane”, a moduł ma być „schludny” i robić wrażenie jak Karty czy Wieże.
+2. **Przyjęte serce modułu:** „ludzie Bractw jako serce modułu to baaardzo złożony ale świetny motyw, to czego oczekiwałem”. Gracz zbiera ludzi czterech Bractw tak, jak w Kartach zbiera stwory. Na start około 60 osób, każda z portretem, fachem, wadą i historią. Wada albo zwyczaj osoby jest zarazem zasadą gry.
+3. **Skąd się biorą:** spotyka się ich w reszcie gry, każdego inaczej (po czempionie, za zlecenia, w karczmie, z Portalu), a nie losuje z pakietu.
+4. **Piątka do pracy to talia:** liczy się fach, charakter i to, kto kogo lubi, a kogo nie znosi. Stopniom Szczęsnego odpowiada kilkadziesiąt Dzieł, które zużywają towary z Profesji. Ludzie uczą się przy pracy, a drugą cechę wybiera im gracz.
+5. **Cotygodniowy Jarmark** to Arena tego modułu: piątka gracza przeciw piątkom innych, z rankingiem.
+6. **Wszystko na polanie:** ludzie mieszkają w chatkach, chodzą i pracują, a skończone Dzieła zostają na planszy. Dzieła wzmacniają dąb, a dąb daje 30 przyjętych przywilejów (3123, 3164). Zostają też chatki, które rosną (3186), i opowieści mistrzów.
+7. **Bez wdrażania,** dopóki autor wyraźnie nie powie.
+
 ## Bractwa: ilustracje rozdziałów i Kontraktów w kodzie (#504, 2973–3002, 3024–3027, 22.12.2026)
 
 - **Przyjęte na stronie ocen (20.12.2026)** i wstawione do kodu na gałęzi roboczej: 23 ilustracje rozdziałów (`src/client/art/brotherhoods-tale/chapter-…`, wzory w `art/references/brotherhoods/`) oraz obrazki Kontraktu skupu (3000, wersja 2) i Kontraktu karawanowego (3001, wersja 1). Autor (22.12.2026): „Wstaw te 25 obrazków do kodu, żeby to się nie zgubiło, ale moduł pozostaje wyłączony”.
