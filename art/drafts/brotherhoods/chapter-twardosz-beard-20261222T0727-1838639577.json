@@ -1,0 +1,19 @@
+{
+  "id": "chapter-twardosz-beard",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: a bald blacksmith roaring with laughter, his head thrown back, his mouth wide open in a huge laugh with a row of big white teeth and a red tongue, his eyes squeezed shut into two happy curved lines, his eyebrows raised high, round rosy cheeks, a white lightning-shaped scar on his bald head, a black leather vest over blue sleeves; a big wooden tub full of bright blue water stands right in front of his chest and the end of his very long bushy orange-red beard hangs down into the water, wet and dripping, water drops splashing around, both his hands on the rim of the tub; behind him a plain dark smithy wall and a glowing hearth, morning light, seen from the front, close, his laughing face very large, half of the picture's height, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/residents/twardosz.png",
+      "usage": "only who this blacksmith is: his bald head with the white lightning scar, his orange-red beard and his clothes; not his stern face, not his pose and not his tongs: in the new picture he laughs out loud with his mouth wide open and his eyes shut"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}

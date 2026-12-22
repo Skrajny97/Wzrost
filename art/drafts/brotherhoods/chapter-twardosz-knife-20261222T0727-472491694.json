@@ -1,0 +1,14 @@
+{
+  "id": "chapter-twardosz-knife",
+  "tool": "pixellab generate-image-v2",
+  "description": "detailed pixel art illustration of a story scene, crisp and clear, bold clean dark outlines, large simple readable shapes with few small details, the scene filling the whole picture: a cheerful boy about ten years old, a blacksmith's little apprentice, with a smooth round childlike face, big bright open eyes, freckles, a smudge of soot on one cheek and thick tousled ginger hair, a broad happy smile with white teeth, thin child's arms, in a simple blue linen shirt with rolled sleeves and a leather apron much too big for him, proudly holding up beside his face his first small knife, its short iron blade crooked and bent, with a simple wooden handle; behind him a big anvil and the glowing hearth of a smithy, warm orange light, seen from the front, close, his smiling face very large, half of the picture's height, his head and upper body in the middle of the picture, only this one child in the picture, no letters, no text",
+  "style": "art/references/brotherhoods/chapter-wiesna-mint.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
