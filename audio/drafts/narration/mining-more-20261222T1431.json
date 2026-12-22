@@ -1,0 +1,17 @@
+{
+  "id": "mining-more",
+  "payload": {
+    "text": "To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/mining-more-20261222T1431-0.mp3",
+    "audio/drafts/narration/mining-more-20261222T1431-1.mp3"
+  ],
+  "credits": 252
+}

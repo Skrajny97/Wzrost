@@ -1,0 +1,17 @@
+{
+  "id": "professions-queue",
+  "payload": {
+    "text": "Zlecenia w Profesjach możesz teraz ustawiać jedno za drugim. Gdy pierwsze się skończy, ruszy następne, także wtedy, gdy śpisz. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/professions-queue-20261222T1431-0.mp3",
+    "audio/drafts/narration/professions-queue-20261222T1431-1.mp3"
+  ],
+  "credits": 270
+}
