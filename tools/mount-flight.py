@@ -60,8 +60,9 @@ BEAT = [
 # of its time, up slower, eased at both ends. The hand goes LAG of the stroke
 # behind the arm and each finger a little more, the farther from the leading
 # edge the later, so the tips trail and bend; the wing reaches forward on its
-# way down and draws in, folded, on its way up.
-STROKE, DOWN = 24, 0.45
+# way down and draws in, folded, on its way up. PixelLab draws the first and
+# the last pose of a set too near its start frame: the sets overlap there.
+STROKE, DOWN = 30, 0.45
 ARM, HAND = (76, -46), (86, -64)
 LAG, FINGER_LAG = 0.07, (0.03, 0.045, 0.06, 0.075)
 FOLD, REACH = 0.2, 7
