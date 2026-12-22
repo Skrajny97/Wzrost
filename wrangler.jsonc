@@ -119,6 +119,7 @@
     // "on": the HP bars of Podbój's defenders (conquest-defenders.js), in the
     // game from version 0.8.44 (the author's 3062).
     "CONQUEST_BARS": "on",
+    "GUILD_GATE": "on",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.

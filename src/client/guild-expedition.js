@@ -30,7 +30,7 @@ import { dateTimeFormat, formatNumber } from './format.js';
 import { mountGuildGate } from './guild-gate.js';
 import { bar, chestLoot, lastDay } from './guild-loot.js';
 import { language, t } from './i18n.js';
-import { call } from './state.js';
+import { call, state } from './state.js';
 import { foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
 import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
 
@@ -414,7 +414,7 @@ export function mountGuildExpedition(container) {
     return call('GET', '/api/guild/expedition')
       .then(show)
       .catch((error) => {
-        if (!gone) fill(body, h('section', { class: 'card' }, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Wyprawy Gildii.') })));
+        if (!gone) fill(body, h('section', { class: 'card' }, h('p', { class: 'muted', text: error.message ?? (state.content.guildGate ? t('Nie udało się wczytać Bramy Wypraw.') : t('Nie udało się wczytać Wyprawy Gildii.')) })));
       });
   }
   refresh();

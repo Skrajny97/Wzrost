@@ -279,6 +279,39 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   const NAME_KINDS = { character: 'postać', account: 'konto', guild: 'Gildia', tag: 'skrót Gildii' };
   const REASONS = { terror: 'zbrodnicza ideologia albo organizacja', hate: 'obraża ludzi', vulgar: 'wulgaryzm' };
 
+  // The waiting name whose new one is being written (its id), and what was
+  // written, kept over the panel's redrawing.
+  let giving = null;
+  let given = '';
+
+  // „Nadaj nową teraz”: the new name at once, without waiting for the
+  // player: the author's own, or one the System draws.
+  function giveForm(one) {
+    const id = `author-give-${one.id}`;
+    const field = h('input', { id, type: 'text', maxlength: { tag: '4', guild: '24' }[one.kind] ?? '20', autocomplete: 'off', enterkeyhint: 'done', placeholder: one.kind === 'account' ? 'Puste: konto bez nazwy' : 'Puste: wylosuje System' });
+    field.value = given;
+    field.addEventListener('input', () => {
+      given = field.value;
+    });
+    const give = async () => {
+      const answer = await call('POST', '/api/author/names/give', { id: one.id, name: field.value });
+      names = answer.waiting;
+      giving = null;
+      given = '';
+      toast(answer.name ? `Nowa nazwa: ${answer.name}.` : 'Konto zostaje bez nazwy.');
+      if (found) await find(words);
+      if (guilds) await findGuilds(guildWords);
+      if (!gone) render();
+    };
+    const form = h(
+      'form',
+      { class: 'author-search-form', onSubmit: (event) => { event.preventDefault(); withButton(form.querySelector('button'), give); } },
+      h('div', { class: 'field author-search-field' }, h('label', { class: 'field-label', for: id, text: one.kind === 'tag' ? 'Nowy skrót' : 'Nowa nazwa' }), field),
+      h('button', { type: 'submit', class: 'button button--system', text: 'Nadaj' }),
+    );
+    return form;
+  }
+
   function nameCard(one) {
     const own = one.source === 'author';
     const back = async () => {
@@ -305,7 +338,24 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       h('p', { class: 'author-account-character', text: own ? 'Twoje polecenie' : `Filtr${REASONS[one.reason] ? `: ${REASONS[one.reason]}` : ''}` }),
       h('p', { class: 'author-account-date', text: [`czeka od ${dateTimeFormat.format(new Date(one.since))}`, one.kind === 'tag' && `Gildia „${one.guild}”`, one.now ? `teraz: ${one.now}` : 'teraz bez nazwy'].filter(Boolean).join(' · ') }),
       h('p', { class: 'author-account-date', text: `${one.login ? `${one.kind === 'guild' || one.kind === 'tag' ? 'Lider' : 'Login'}: ${one.login}` : 'bez konta'} · ostatnio w grze: ${one.seenAt ? dateTimeFormat.format(new Date(one.seenAt)) : 'brak zapisu'}` }),
-      h('div', { class: 'author-account-chat' }, h('button', { type: 'button', class: 'button button--world button--small', text: own ? 'Cofnij' : 'Zostaw nazwę', onClick: (event) => withButton(event.currentTarget, back) })),
+      h(
+        'div',
+        { class: 'author-account-chat' },
+        h('button', { type: 'button', class: 'button button--world button--small', text: own ? 'Cofnij' : 'Zostaw nazwę', onClick: (event) => withButton(event.currentTarget, back) }),
+        h('button', {
+          type: 'button',
+          class: 'button button--system button--small',
+          text: 'Nadaj nową teraz',
+          'aria-expanded': String(giving === one.id),
+          onClick: () => {
+            giving = giving === one.id ? null : one.id;
+            given = '';
+            render();
+            document.getElementById(`author-give-${giving}`)?.focus();
+          },
+        }),
+      ),
+      giving === one.id && giveForm(one),
     );
   }
 
@@ -343,7 +393,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       'section',
       { class: 'card stack author-search', 'aria-label': 'Nazwy do zmiany' },
       h('h2', { class: 'card-title', text: 'Nazwy do zmiany' }),
-      h('p', { class: 'muted small', text: 'Te nazwy zatrzymał filtr albo Ty. Gracz wybierze nową przy najbliższym wejściu do gry, a po 14 dniach bez niego nazwę nada System. Nazwę postaci albo konta każesz zmienić w „Szukaj gracza” niżej.' }),
+      h('p', { class: 'muted small', text: 'Te nazwy zatrzymał filtr albo Ty. Gracz wybierze nową przy najbliższym wejściu do gry, a po 14 dniach bez niego nazwę nada System. „Nadaj nową teraz” robi to od razu. Nazwę postaci albo konta każesz zmienić w „Szukaj gracza” niżej.' }),
       form,
       guildError && h('p', { class: 'muted', text: guildError }),
       guilds && (guilds.length === 0 ? h('p', { class: 'muted', text: `Nie ma takiej Gildii: „${guildWords}”.` }) : h('ol', { class: 'author-accounts', 'aria-label': 'Znalezione Gildie' }, guilds.map(guildCard))),
