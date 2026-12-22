@@ -1,0 +1,14 @@
+{
+  "id": "dragon-body",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the back of a copper dragon seen from the side: one smooth back line running from the tail to the dark saddle, a row of small dark red triangular plates standing along it, burnished copper scales under it, dark outline, no wings, transparent background above the back",
+  "style": "art/references/mounts/steed.png",
+  "input": "art/inputs/mounts/dragon-body.png",
+  "mask": "art/inputs/mounts/dragon-body-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026599444283379
+  },
+  "images": 1
+}
