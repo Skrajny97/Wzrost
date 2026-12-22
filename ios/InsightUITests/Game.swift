@@ -89,9 +89,13 @@ struct Game {
 
     /// Types into a field of the page, with the phone's keyboard.
     func type(_ text: String, into selector: String) throws {
-        try tap(selector)
-        let keyboard = app.keyboards.firstMatch
-        if !keyboard.waitForExistence(timeout: 5) { try tap(selector) }
+        // The page may move under the finger as the keyboard comes.
+        let ready = { app.keyboards.firstMatch.exists && see("return document.activeElement?.matches(\(quoted(selector))) ?? false") as? Bool == true }
+        for _ in 0..<4 where !ready() {
+            try tap(selector)
+            rest(0.8)
+        }
+        guard ready() else { throw NotThere(description: "pole \(selector) nie przyjmuje pisania") }
         app.typeText(text)
     }
 

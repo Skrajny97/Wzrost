@@ -28,13 +28,16 @@ env:
 
 jobs:
   simulator:
-    name: Symulator, ${{ matrix.part }}
-    runs-on: macos-26
+    name: Symulator, ${{ matrix.part }}, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        part: [droga, film]
+        include:
+          - { part: droga, os: macos-26, ios: '26' }
+          - { part: film, os: macos-26, ios: '26' }
+          - { part: film, os: macos-15, ios: '18' }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -55,11 +58,12 @@ jobs:
       - name: Symulator iPhone’a
         run: |
           xcodebuild -version
-          # The newest plain iPhone the runner has: with a notch (Dynamic
-          # Island) and a home bar.
-          read -r DEVICE NAME < <(xcrun simctl list devices available -j | node -e '
+          xcrun simctl list runtimes | grep iOS
+          # The newest plain iPhone of that iOS the runner has: with a notch
+          # (Dynamic Island) and a home bar.
+          read -r DEVICE NAME < <(xcrun simctl list devices available -j | IOS=${{ matrix.ios }} node -e '
             const { devices } = JSON.parse(require("fs").readFileSync(0));
-            const found = Object.entries(devices).filter(([runtime]) => runtime.includes("iOS")).flatMap(([runtime, list]) => list.map((one) => ({ ...one, os: runtime.split("iOS-")[1] })))
+            const found = Object.entries(devices).filter(([runtime]) => runtime.includes(`iOS-${process.env.IOS}-`)).flatMap(([runtime, list]) => list.map((one) => ({ ...one, os: runtime.split("iOS-")[1] })))
               .filter((one) => /^iPhone \d+$/.test(one.name));
             const number = (text) => text.split(/\D+/).filter(Boolean).reduce((sum, part) => sum * 100 + Number(part), 0);
             const best = found.sort((a, b) => number(b.os.padEnd(4, "-0")) - number(a.os.padEnd(4, "-0")) || number(b.name) - number(a.name))[0];
@@ -97,6 +101,13 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" > /dev/null
           # What the build left behind takes the memory the simulator needs.
           pkill -f XCBBuildService || true
+          # How the machine and the game are while the tests run.
+          mkdir -p "$RUNNER_TEMP/film"
+          (while true; do
+            answer=$(curl -s -o /dev/null -w '%{http_code} po %{time_total} s' --max-time 60 --cacert "$RUNNER_TEMP/ca.crt" https://127.0.0.1:8788/api/health)
+            echo "$(date +%T) gra $answer, obciążenie $(sysctl -n vm.loadavg), wymiana $(sysctl -n vm.swapusage | cut -d' ' -f 7), $(ps -Aceo %cpu=,rss=,comm= | sort -rn | head -n 4 | awk '{printf "%s %d%% %d MB; ", $3, $1, $2 / 1024}')"
+            sleep 5
+          done > "$RUNNER_TEMP/film/maszyna.txt" 2>&1 &)
           xcrun simctl keychain "$DEVICE" add-root-cert ca.crt
           cd "$GITHUB_WORKSPACE"
           node ios/ci/host.mjs "$DEVICE" "$RUNNER_TEMP/film" "$RUNNER_TEMP/game.key" "$RUNNER_TEMP/game.crt" > "$RUNNER_TEMP/host.log" 2>&1 &
@@ -112,6 +123,7 @@ jobs:
           result=0
           xcodebuild test-without-building -project ios/Insight.xcodeproj -scheme Insight -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:"$only" > "$log" 2>&1 || result=$?
           mkdir -p "$RUNNER_TEMP/film"
+          grep -E '^ *t = ' "$log" | grep -viE 'typ(e|ing)' > "$RUNNER_TEMP/film/${only//\//-}-kroki.txt" || true
           grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
           exit $result
           END
@@ -131,7 +143,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         with:
-          name: film
+          name: film-${{ matrix.ios }}
           path: ${{ runner.temp }}/film
           retention-days: 14
 
@@ -149,8 +161,9 @@ jobs:
           cat "$RUNNER_TEMP/film/measures.jsonl" 2> /dev/null || true
           grep -E '"(mark|failed)"' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 60 || true
           echo "Pobrane z serwera, bo aplikacja ich nie niesie: $(grep -c fetched "$RUNNER_TEMP/film/probe.jsonl")"
-          # The very first page was already the server's version.
-          grep -m1 '"page ' "$RUNNER_TEMP/film/probe.jsonl" | tee /dev/stderr | grep -q 'page dev'
+          # The app, built with an older version of the page, runs the server's
+          # ("page 1" is the test page of InsightTests).
+          grep '"page ' "$RUNNER_TEMP/film/probe.jsonl" | grep -v 'page 1"' | tail -n 1 | tee /dev/stderr | grep -q 'page dev'
 
       # As the App Store gets it, only unsigned: how big the app is.
       - name: Wielkość aplikacji
@@ -166,7 +179,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: zapis-${{ matrix.part }}
+          name: zapis-${{ matrix.part }}-${{ matrix.ios }}
           path: |
             ${{ runner.temp }}/film
             !${{ runner.temp }}/film/*.mp4
@@ -179,10 +192,14 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        ios: ['26', '18']
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: film
+          name: film-${{ matrix.ios }}
           path: film
       - run: |
           command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg > /dev/null; }
@@ -191,7 +208,7 @@ jobs:
           ls -la
       - uses: actions/upload-artifact@v6
         with:
-          name: film-telefon
+          name: film-telefon-${{ matrix.ios }}
           path: |
             insight-telefon.mp4
             klatki-*.jpg
