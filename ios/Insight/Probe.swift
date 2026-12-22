@@ -28,15 +28,13 @@ final class Probe {
         // The phone closes the app's connections while it is in the
         // background.
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in
-                self?.listener?.cancel()
-                try? await Task.sleep(for: .seconds(0.2))
-                self?.listen(port)
-            }
+            Task { @MainActor in self?.listen(port) }
         }
     }
 
     private func listen(_ port: NWEndpoint.Port) {
+        listener?.stateUpdateHandler = nil
+        listener?.cancel()
         let parameters = NWParameters.tcp
         parameters.requiredInterfaceType = .loopback
         parameters.allowLocalEndpointReuse = true
@@ -44,6 +42,15 @@ final class Probe {
         listener?.newConnectionHandler = { [weak self] connection in
             connection.start(queue: .main)
             Task { @MainActor in self?.read(connection, Data()) }
+        }
+        // The port may still belong to the listener from before: then again
+        // in a moment.
+        listener?.stateUpdateHandler = { [weak self] state in
+            guard case .failed = state else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(0.5))
+                self?.listen(port)
+            }
         }
         listener?.start(queue: .main)
     }
