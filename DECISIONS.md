@@ -3627,6 +3627,13 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Zaklinaczka: „Warto zakląć” według tego, co statystyka naprawdę daje (zgłoszenie gracza, 22.12.2026)
+
+1. **Zgłoszenie:** Zręczność dawała Klerykowi 3000 Mocy, a Zaklinaczka radziła ją wymienić. Podpowiedź (319 A) patrzyła tylko na to, w co klasa wkłada punkty, a żaden Kleryk nie wkłada ich w Zręczność.
+2. **Sprawdzone:** z tym samym afiksem w każdej statystyce po kolei Zręczność daje Świętemu i Archaniołowi najwięcej Mocy ze wszystkich. W pojedynkach z własną kopią bez tego afiksu Kleryk ze Zręcznością wygrywał 100% walk, a z Percepcją 61–64%.
+3. **Od teraz:** gwiazdkę ma statystyka, w którą klasa wkłada dużo punktów, i ta, która daje co najmniej połowę tego, co najlepsza. „Warto zakląć” wskazuje spośród pozostałych afiksów ten, który daje najmniej. Liczy się Moc z tego, co postać ma na sobie (`powerPerPoint`), a przy przedmiotach towarzyszy Moc towarzysza. Działa także bez trybu uproszczonego, bo samej Mocy nie pokazuje.
+4. **Bez zmian:** Zręczność Nekromanty liczona jako Intelekt i Mądrość ważna dla form, których przywołańcy biorą HP z many (#506).
+
 ## Zagrożenie liczy spotkanie z elitą albo czempionem (22.12.2026)
 
 Gracz zgłosił, że przegrał kilka wypraw, przy których gra pokazywała „poniżej 1%”, i że w każdej był czempion albo elita. Autor: „Po prostu powinno liczyć zawsze jakbyś spotkał elitę lub czempiona (silniejszego)”, a o unikaniu: „Tak "unikaj elit i czempionów" liczy tak jak do tej pory - z szansą o wiele mniejszą”.
