@@ -40,7 +40,7 @@
 import { countedForm, laboratoryTechnologies, questPeriod } from '../engine/index.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
-import { guildLeagueOn, guildWarsOn } from './features.js';
+import { guildGateOn, guildLeagueOn, guildWarsOn } from './features.js';
 import { requireMember } from './guild-trials.js';
 import { json } from './http.js';
 import { numberText } from './i18n.js';
@@ -90,11 +90,11 @@ export function memberFame(week, guildId = null) {
     {
       part: 'expedition',
       sql: `SELECT e.guild_id, h.character_id,
-                   CAST(SUM(h.damage) * (CASE WHEN s.stage = ? THEN ? ELSE ? END) / (SELECT SUM(a.damage) FROM guild_expedition_hits a WHERE a.guardian_id = s.id) AS INTEGER) AS points
+                   CAST(SUM(h.damage) * (CASE WHEN s.stage < ? THEN ? WHEN e.gate = 1 THEN ? ELSE ? END) / (SELECT SUM(a.damage) FROM guild_expedition_hits a WHERE a.guardian_id = s.id) AS INTEGER) AS points
             FROM guild_expeditions e JOIN guild_expedition_guardians s ON s.expedition_id = e.id
               JOIN guild_expedition_hits h ON h.guardian_id = s.id JOIN characters c ON c.id = h.character_id AND c.created_at <= h.created_at
             WHERE e.week = ? AND s.fallen_at IS NOT NULL${only('e.guild_id')} GROUP BY s.id, h.character_id`,
-      binds: [content().guilds.expedition.guardians.length, expedition.last, expedition.perGuardian, week.key, ...guild],
+      binds: [content().guilds.expedition.guardians.length, expedition.perGuardian, expedition.bossOfWeek, expedition.last, week.key, ...guild],
     },
     // The Próby done, up to the cap.
     {
@@ -257,7 +257,7 @@ export function fameNumbers() {
     beastPercent: points(beast.perPercent),
     beastFell: points(beast.fell),
     perGuardian: points(expedition.perGuardian),
-    lastGuardian: points(expedition.last),
+    lastGuardian: points(guildGateOn() ? expedition.bossOfWeek : expedition.last),
     perTrial: points(trials.perTrial),
     trialCap: content().guilds.trials.cap,
     perPiece: points(requests.perPiece),

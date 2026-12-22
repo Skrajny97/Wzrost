@@ -215,7 +215,7 @@ export async function settleConquest(db, now, { cron = false } = {}) {
 
 // The fighters of characters (their rows): each as it is saved, its stats,
 // skills, evolution and the items it wears (as the sieges' fightersOf).
-async function fightersOf(db, rows) {
+export async function fightersOf(db, rows) {
   const ids = [...new Set(rows.map((row) => row.id))];
   const { results } = await db
     .prepare(`SELECT id, character_id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${ids.map(() => '?').join(', ')}) ORDER BY id`)

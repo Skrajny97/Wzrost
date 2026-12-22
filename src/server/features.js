@@ -56,6 +56,10 @@ let conquest = false;
 let friendDuels = false;
 let teamArena = false;
 let brotherhoods = false;
+let guildGate = false;
+
+// The day in Poland, "2026-12-28", for a flag that waits for its day.
+const polishDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' });
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -90,6 +94,7 @@ export function readFeatures(env) {
   friendDuels = env.FRIEND_DUELS === 'on';
   teamArena = env.TEAM_ARENA === 'on';
   brotherhoods = env.BROTHERHOODS === 'on';
+  guildGate = env.GUILD_GATE === 'on' || (/^\d{4}-\d{2}-\d{2}$/.test(env.GUILD_GATE ?? '') && polishDay.format(Date.now()) >= env.GUILD_GATE);
 }
 
 export const professionsOn = () => professions;
@@ -231,6 +236,14 @@ export const teamArenaOn = () => arena && teamArena;
 // mock-ups, as the trophies (#343) that come with it: there the Osada is
 // as before it. The dev server takes it on with --var BROTHERHOODS:on.
 export const brotherhoodsOn = () => settlement && brotherhoods;
+// The Brama Wypraw as a week of bosses (guild-gate.js; DECISIONS.md, "Brama
+// Wypraw: tydzień bossów"), where GUILD_GATE is "on" or a day in Poland
+// that has come ("2026-12-28": a Monday, so the bosses start with a whole
+// week). Off in the game and on the test version until the author has
+// accepted its mock-ups: there the Brama leads the Wyprawa Gildii's route of
+// minutes (guild-expedition.js). The dev server takes it on with
+// --var GUILD_GATE:on.
+export const guildGateOn = () => guildGate;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.

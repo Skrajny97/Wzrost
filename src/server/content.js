@@ -8,7 +8,9 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, trophyHallWithTrophies, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { withGateWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
+import { guildGateOn } from './features.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
@@ -314,6 +316,12 @@ function prepare(built, lang) {
       }
     }
   }
+
+  // The Gildia's words where the Brama Wypraw brings a week of bosses
+  // (GUILD_GATE; withGateWords): the Sława's, the rally's and the others'
+  // that speak of the Wyprawa's route elsewhere.
+  const guildParts = { on: withGateWords(built.guilds), off: built.guilds };
+  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildGateOn() ? 'on' : 'off'] });
   return built;
 }
 
