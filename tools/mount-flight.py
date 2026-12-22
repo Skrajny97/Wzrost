@@ -15,7 +15,11 @@ the viewer (near) or away (far), seen from a little above (VIEW degrees), so
 the near wing flattens before the far one does. The hand (the wrist and the
 fingers) goes a frame behind the arm, and the wing folds on its way up.
 
-    python3 -I tools/mount-flight.py SKELETONS_DIR [--ids dragon]
+A wing drawn alone ("of" the mount whose skeleton it has, "part": near or
+far) has only its own joints, the shoulder its root: so nothing of the body
+shows through its membrane.
+
+    python3 -I tools/mount-flight.py SKELETONS_DIR [--ids dragon,dragon-wing]
 
 Writes the mount's entry in art/mount-gaits.json, with its `rig`.
 """
@@ -82,13 +86,16 @@ def main():
     data = json.load(open(path, encoding='utf8'))
     for mount_id in ids:
         mount = config['mounts'][mount_id]
-        found = json.load(open(os.path.join(args[0], f'{mount_id}-skeleton.json'), encoding='utf8'))
+        part = mount['gait'].get('part')
+        found = json.load(open(os.path.join(args[0], f"{mount['gait'].get('of', mount_id)}-skeleton.json"), encoding='utf8'))
         w, h = Image.open(os.path.join(ROOT, mount['start'])).size
         rig = [joint for joint in found['rig']]
         for name in (n for side in WINGS.values() for n in side):
             if not any(joint['name'] == name for joint in rig):
                 side = name.split('_')[1]
                 rig.append({'name': name, 'parent': f'wing_{side}_wrist', 'side': side, 'estimate': None})
+        if part:
+            rig = [{**joint, 'parent': None} if joint['name'] == f'wing_{part}_shoulder' else joint for joint in rig if joint['name'] in WINGS[part]]
         base = {point['label']: (point['x'] * w, point['y'] * h) for point in found['keypoints']}
         z = {point['label']: point.get('z_index', 0) for point in found['keypoints']}
         for side in WINGS.values():
