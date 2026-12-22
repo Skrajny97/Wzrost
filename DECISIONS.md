@@ -4208,7 +4208,12 @@ Autor chciał kolejkowania zleceń tam, gdzie wystarcza materiałów, z kolejką
 13. **Ekrany.** Na zakładce Profesje „Kto pracuje” pokazuje każdego z jego animacją, czasem i następnym zleceniem. Stuknięcie otwiera jego kolejkę (`#/profesje/kolejka/postac`, `awatar`, `awatar2`): scena pracy, która trwa, a pod nią czekające zlecenia, jedno po drugim. Nowe zlecenie to trzy krótkie kroki: jaka praca, co, ile. Ekrany Profesji zostały, a gdy wybrana osoba pracuje, ich przycisk to „Dodaj do kolejki”. Ostatnie wybory są wspólne dla obu dróg. Dlatego formularze i ikony przeszły do wspólnych plików (`work-parts.js`, `choice-list.js`, `farm-field.js`, `setting-form.js`).
 14. **Kwestia narratora** (3144, `professions-queue`) pada raz, na zakładce Profesje, gdy postać już kiedyś pracowała w Profesji. Wskazuje „Kto pracuje”. Nowy gracz słyszy ją dopiero po pierwszej pracy, żeby początek gry się nie wydłużył.
 15. **Do sprawdzenia po tygodniu:** ceny na Targowisku. Kolejka zapełnia noce, więc towarów z Profesji może przybyć.
-16. **Testy:** `test/work-orders.test.js`, `test/work-queue-page.test.js`, `test/narrator-places.test.js`, `test/faq.test.js`.
+16. **Ile czego masz i ile zużyjesz** (autor, 22.12.2026, po pierwszej grze z kolejką: „W Gotowaniu i Alchemii pokazuje na ile czego starczy, a powinno ile czego się ma i też wcześniej pokazywało ile czego się zużyje, trochę w tych Profesjach uciąłeś info...”). Nowe zlecenie pokazuje wszystko, co ekrany Profesji sprzed kolejki:
+    - lista przepisów to wiersze: ile gotowych sztuk masz, na ile starczy składników i przy każdym składniku „2 z 84” (tyle bierze jedna sztuka z tego, co masz), a brakujący na czerwono;
+    - formularz ma obrazki z liczbami „48 z 84”, które zmieniają się z suwakiem, i pod nimi, ile idzie na sztukę i ile z tego leży w Skrzyni Konta. Przy zbiorach, połowach, plonach i urobku są tak samo zapisane spodziewane ilości i to, co już masz;
+    - gdy czegoś brakuje, formularz mówi, ile masz i ile potrzeba, i prowadzi tam, skąd to wziąć, także na Stół rozbiórki i do Górnictwa;
+    - pod przyciskiem Rzemiosła i Jubilerstwa są klasy, poziomy, szanse i kolejne rzadkości, a pod pierwszym krokiem każdej pracy poziom Profesji z „Jak to działa?”. Kafelek ukrytych po stuknięciu wypisuje poziomy, od których się odsłonią.
+17. **Testy:** `test/work-orders.test.js`, `test/work-queue-page.test.js`, `test/narrator-places.test.js`, `test/faq.test.js`.
 
 ## Awatar daje połowę XP postaci (3139, 22.12.2026, od 0.8.49)
 
