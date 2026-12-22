@@ -23232,6 +23232,416 @@ button.tcard-slot {
   margin: 8px 12px 6px;
 }
 
+/* The Brama Wypraw's week of bosses (guild-gate.js), in the Wyprawa's place
+   on the same tab: the path of seven days with a boss's picture in each
+   stop, and the boss's card with the boss standing in its land. Every
+   picture is drawn at a whole number of its pixels. */
+.gate-path {
+  position: relative;
+  height: 124px;
+  margin: 2px 0 6px;
+}
+
+.gate-path-line,
+.gate-step {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gate-step line {
+  stroke: var(--bark-line);
+  stroke-width: 3;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+}
+
+.gate-step--walked line {
+  stroke: var(--gold);
+}
+
+.gate-stops {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gate-stop {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 0;
+}
+
+.gate-stop-button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  border: 2px solid var(--bark-line);
+  border-radius: 50%;
+  background: var(--bg-deep);
+  cursor: pointer;
+}
+
+.gate-stop-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.gate-stop-art .sprite {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+}
+
+.gate-stop-day {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.gate-stop--picked .gate-stop-day {
+  margin-top: 7px;
+}
+
+.gate-stop--ahead .gate-stop-art .sprite,
+.gate-stop--shut .gate-stop-art .sprite,
+.gate-stop--lost .gate-stop-art .sprite {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+
+.gate-stop--fallen .gate-stop-button {
+  border-color: var(--gold);
+}
+
+.gate-stop--fallen .gate-stop-day {
+  color: var(--gold);
+}
+
+.gate-stop--today .gate-stop-button {
+  border-color: #e8414d;
+  box-shadow: 0 0 0 3px rgba(232, 65, 77, 0.22);
+}
+
+.gate-stop--today .gate-stop-day {
+  color: var(--text);
+}
+
+.gate-stop--late .gate-stop-button {
+  border-color: #e8414d;
+  border-style: dashed;
+}
+
+.gate-stop--late .gate-stop-day {
+  color: var(--danger);
+}
+
+.gate-stop--weekly .gate-stop-button {
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+  border-color: var(--champion-gold);
+  background: radial-gradient(circle at 50% 60%, rgba(179, 18, 31, 0.4), var(--bg-deep) 75%);
+}
+
+.gate-stop--weekly.gate-stop--today .gate-stop-button {
+  box-shadow: 0 0 0 3px rgba(232, 65, 77, 0.3), 0 0 16px rgba(247, 211, 106, 0.4);
+}
+
+.gate-stop--picked .gate-stop-button {
+  outline: 2px solid var(--system);
+  outline-offset: 3px;
+}
+
+.gate-stop-mark {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--bg-deep);
+}
+
+.gate-stop-mark--chest {
+  top: -8px;
+  right: -8px;
+  bottom: auto;
+  width: 22px;
+  height: 22px;
+}
+
+.gate-stop-mark--lock {
+  border: 1px solid var(--champion-gold);
+  background: var(--bg-deep);
+  color: var(--champion-gold);
+}
+
+.gate-boss {
+  overflow: hidden;
+}
+
+.gate-boss--weekly {
+  border-color: #6b1a1f;
+  box-shadow: inset 0 0 0 1px rgba(179, 18, 31, 0.25), 0 0 18px rgba(179, 18, 31, 0.16);
+}
+
+.gate-scene {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 200px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: linear-gradient(to top, rgba(12, 10, 8, 0.94) 6%, rgba(12, 10, 8, 0.1) 60%), var(--scene) center top / 384px 192px repeat-x var(--bg-deep);
+  image-rendering: pixelated;
+}
+
+.gate-scene--weekly {
+  border-color: #b3121f;
+  box-shadow: inset 0 0 24px rgba(200, 20, 35, 0.35);
+}
+
+.gate-scene-art {
+  position: absolute;
+  bottom: 46px;
+  left: 50%;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.45));
+  transform: translateX(-50%);
+}
+
+.gate-scene-art .sprite {
+  width: 144px;
+  height: 144px;
+}
+
+.gate-scene--ahead .gate-scene-art .sprite,
+.gate-scene--shut .gate-scene-art .sprite,
+.gate-scene--lost .gate-scene-art .sprite {
+  filter: brightness(0.35) grayscale(0.6);
+}
+
+.gate-scene--fallen .gate-scene-art .sprite {
+  opacity: 0.55;
+  filter: grayscale(0.8);
+}
+
+.gate-scene-who {
+  position: relative;
+  width: 100%;
+  padding: 0 10px 8px;
+  text-align: center;
+}
+
+.gate-scene-title {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gate-scene--late .gate-scene-title {
+  color: var(--danger);
+}
+
+.gate-scene--weekly .gate-scene-title {
+  color: #ff7a82;
+}
+
+.gate-scene-name {
+  margin: 0;
+  font-family: var(--font-world);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.gate-scene--weekly .gate-scene-name {
+  color: var(--champion-gold);
+}
+
+.gate-midnight,
+.gate-scene-stamp {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(12, 10, 8, 0.82);
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gate-scene-stamp {
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.gate-boss-look,
+.gate-boss-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gate-prize {
+  padding: 8px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--bg-deep);
+}
+
+.gate-prize-title {
+  font-weight: 700;
+}
+
+.gate-prize-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gate-prize-part {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--rarity);
+}
+
+.gate-prize-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 24px;
+}
+
+.gate-prize-art .sprite--item {
+  width: 32px;
+  height: 32px;
+  margin: -4px 0;
+}
+
+.gate-fallen {
+  color: var(--accent);
+}
+
+.gate-opened {
+  padding: 10px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  background: var(--bg-deep);
+}
+
+.gate-opened--weekly {
+  border-color: var(--champion-gold);
+  box-shadow: 0 0 14px rgba(247, 211, 106, 0.22);
+}
+
+.gate-opened-title {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.gate-opened .gate-opened-gold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.gate-opened-item {
+  color: var(--rarity);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.gate-opened .bag-grid {
+  margin-top: 8px;
+}
+
+.gate-chest--weekly {
+  border-color: var(--champion-gold);
+}
+
+.gate-chest-half {
+  color: var(--text-muted);
+}
+
+/* A narrow phone: the stops a little smaller, so they do not touch. */
+@media (max-width: 374px) {
+  .gate-stop-button {
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+  }
+
+  .gate-stop--weekly .gate-stop-button {
+    width: 46px;
+    height: 46px;
+    margin-top: -23px;
+  }
+}
+
+/* On a computer the boss stands beside its bar and buttons. */
+:root[data-layout='desktop'] .gate-path {
+  height: 132px;
+}
+
+@media (min-width: 1100px) {
+  :root[data-layout='desktop'] .gate-boss {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  :root[data-layout='desktop'] .gate-scene {
+    height: 260px;
+    background: linear-gradient(to top, rgba(12, 10, 8, 0.94) 6%, rgba(12, 10, 8, 0.1) 60%), var(--scene) center top / 576px 288px no-repeat var(--bg-deep);
+  }
+
+  :root[data-layout='desktop'] .gate-scene-art .sprite {
+    width: 192px;
+    height: 192px;
+  }
+}
+
 /* The Sklep Systemu (screens/shop.js): the Punkty Systemu, its tabs and a
    card for each cosmetic, its preview on the character's own portrait at
    the frames' own size, 120 × 160. */

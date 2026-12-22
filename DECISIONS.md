@@ -3627,6 +3627,35 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Brama Wypraw: tydzień bossów (flaga GUILD_GATE, wyłączona, 22.12.2026)
+
+Autor (22.12.2026): „Kolejna sprawa dotycząca Gildii to problem z Bramą Wypraw - trwa to wszystko za krótko. Powinien być solidny rework i podział na dni, że każdego dnia trzeba działać i jak uda się wszystkie bossy dzień po dniu w tygodniu pokonać to na końcu tygodnia jest jeden główny boss tygodnia. Codzienne bossy wtedy powinny dawać złoto, materiały i czasem jakiś przedmiot (od epickiego do mitycznego z wiadomym skalowaniem prawdopodobieństwa), a boss tygodnia - jeszcze lepsze materiały, czasem jakieś inne rzeczy typu zioła, mikstury itp. w drobnych ilościach, złoto, ale przede wszystkim przedmioty, tym razem w zakresie legendarne-boskie. Boss tygodnia powinien być dość trudny do pokonania.”
+
+Kod jest gotowy, ale za flagą: do gry trafi po akceptacji makiet i zasad (strona ocen). Do tego czasu Brama prowadzi trasę minut (621 A).
+
+1. **Dlaczego trwało za krótko.** HP strażników liczyło się z tabeli „typowych” obrażeń (`beast.damage`), a prawdziwe postacie biją wielokrotnie mocniej. Pięcioosobowa gildia na 200. poziomie zabijała strażnika 0,5–1,1 ciosu całej gildii razem, na 300. poziomie 0,2–0,4 ciosu.
+2. **Tydzień.** Od poniedziałku do soboty codziennie o północy (czas polski) przychodzi jeden boss: sześć różnych stworów elitarnych z całej gry, losowanych dla gildii, bez tych z zeszłego tygodnia. W niedzielę przychodzi boss tygodnia, czempion, o ile padła cała szóstka. Stoi do północy. Podział 6 + 1 wygrał w symulacjach z 5 + weekend: przy dwóch dniach na bossa tygodnia padał on zwykłym gildiom w około połowie tygodni.
+3. **Boss niepokonany w swoim dniu** (`missedWaits`): czeka do końca tygodnia, a bije się go tymi samymi atakami (A, zalecane, tak jest w kodzie), albo odchodzi i boss tygodnia nie przychodzi (B). Przy B aktywna gildia spotyka bossa tygodnia w 22–78% tygodni, a zwykła w 6–38%. Wybór należy do autora. Gdy ostatni zaległy padnie w niedzielę, boss tygodnia staje od razu.
+4. **Ataki.** 3 na dobę na wszystkich bossów Bramy razem, osobno od Bestii i Podboju. Minuty wypraw przestają się liczyć: atakuje każdy członek. Klasa dnia, podcięcia i Róg zbiórki działają jak przy Bestii.
+5. **Każdy na swoim poziomie.** Boss ma w walce poziom atakującego, a pasek traci tyle, ile obrażenia znaczą wobec zwykłych obrażeń tego poziomu (`typical`, 21 poziomów zmierzonych przez `tools/guild-gate-sim.mjs --typical --write`). Dzięki temu w gildii o nierównych poziomach liczy się atak każdego. Pasek pokazuje procenty.
+6. **HP bossa z prawdziwej siły gildii.** Gdy boss przychodzi, serwer rozgrywa z nim po jednej walce każdego członka, który był w grze w ostatnich 2 dniach (i tego, kto patrzy). Pasek mieści 1,2 / 1,25 / 1,3 / 1,35 / 1,4 / 1,45 takiego ataku na członka, a boss tygodnia 2, razy premie klasy dnia i podcięć (`strikeHpGrowth`). Siła ponad zwykłą liczy się w 85%, a najmniejsza to 0,25 zwykłej. Kto zdejmie rynsztunek na przyjście bossa, liczy się co najmniej w połowie swojej średniej z trzech ostatnich bossów.
+7. **Bez poprawiania HP z historii.** Sprawdzone i odrzucone: HP rosnące po łatwym tygodniu karało silne, duże gildie (boss tygodnia padał im w 19% tygodni zamiast w 64%). Pomiar członków sam nadąża za ich rozwojem.
+8. **Skrzynie.** Kto choć raz zaatakował bossa, otwiera pełną. Członek, który był w gildii, gdy boss padł, ale go nie atakował, dostaje połowę złota i materiałów, bez przedmiotu i zapasów. Jedna skrzynia na postać, tydzień i bossa, do końca następnego tygodnia, także po odejściu z gildii (za bossów, których się atakowało). Gdy w skrzyni jest przedmiot, a plecak jest pełny, skrzynia czeka.
+9. **Nagrody.** Boss dnia: 30 + 11–18 × poziom złota, 5–8 materiałów krainy bossa i z szansą 15% przedmiot epicki–mityczny. Boss tygodnia: 120 + 56 × poziom złota, 10 lepszych materiałów (od epickich), na pewno jeden przedmiot legendarny–boski i z szansą 60% 4 paczki zapasów. Pełny tydzień na 250. poziomie, dziś → po zmianie: złoto 28 280 → 35 300, przedmioty epickie 0,80 → 0,72, legendarne 0,15 → 1,00, mityczne 0,04 → 0,15, boskie 0,01 → 0,025, paczki zapasów 16 → 2,4.
+10. **Sława.** 20 za bossa dnia i 70 za bossa tygodnia, razem do 190 (trasa: do 170).
+11. **Dołączenie i odejście w tygodniu.** Nowy członek atakuje od razu, a HP podnosi dopiero następnym bossom. Gildia założona w środku tygodnia ma te same zasady: wcześniejsi bossowie są dla niej zaległi.
+12. **Włączenie.** `GUILD_GATE` przyjmuje „on” albo dzień („2026-12-28”, poniedziałek), od którego Brama ma bossów. Gildia, która ma już w tym tygodniu trasę minut, idzie nią do końca tygodnia, a jej skrzynie otwiera się jak dotąd. Migracja 0209 dodaje tylko dwie kolumny.
+13. **Symulacja** (`tools/guild-gate-sim.mjs`, 200 tygodni na wiersz, 3–20 osób, poziomy 50–300). Rodzaje gildii (kto ile dni gra) są założeniem, nie spisem prawdziwych gildii: przed włączeniem i po pierwszym tygodniu warto sprawdzić je spisem (`game-census`, tylko sumy).
+
+| Gildia | Boss dnia w swoim dniu | Boss tygodnia przychodzi | Boss tygodnia pada |
+|---|---|---|---|
+| zgrana (wszyscy, podcięcia, zbiórki) | 93–100% | 100% | 89–100% |
+| aktywna | 64–97% | 86–100% | 35–63% |
+| zwykła | 48–84% | 71–100% | 15–36% |
+| luźna | 31–56% | 43–96% | 6–17% |
+
+14. **Zostaje na później:** nowa kwestia narratora (dzisiejsza mówi o minutach, więc przy bossach nie gra) i nagranie po akceptacji tekstu, nowe źródło w `tools/loot-flow.mjs` w miejsce trasy, własne rysunki bossa tygodnia (sam pomysł: jeden lub kilku stałych Strażników Bramy).
+
 ## Widmo mocniejsze od Nocnego Tancerza od początku etapu (#543, 3010 A, 0.8.42, 21.12.2026)
 
 Autor przyjął na stronie ocen 3010 A: Widmo ma wygrywać z Nocnym Tancerzem, z którego wyrasta, już od początku drugiego etapu, a nie dopiero pod jego koniec.

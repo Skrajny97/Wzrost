@@ -13,16 +13,17 @@
 // allows (bestPlayerOf: every profession at 100, +10, divine and
 // legendary), each fighting every boss it meets with its own measured
 // attack (two fights differ by about 6%; a blow p times as strong takes
-// p^1.1 of the HP, measured). The kinds of guild (KINDS): how many of the
-// members play on how many days, whether a day in the game is a day of
-// attacks, and whether they play the podcięcia and the zbiórka. On a day it
-// attacks a member makes all three attacks 85% of the time. A boss counts
-// the members who were in the game in the last activeDays days. Attacks go
-// to the oldest boss standing.
+// p^1.1 of the HP, measured), a boss's bar taken from such measures beside
+// the last three of the week, as the game takes it (gateStrength). The
+// kinds of guild (KINDS): how many of the members play on how many days,
+// whether a day in the game is a day of attacks, and whether they play the
+// podcięcia and the zbiórka. On a day it attacks a member makes all three
+// attacks 85% of the time. A boss counts the members who were in the game
+// in the last activeDays days. Attacks go to the oldest boss standing.
 //
 //   node tools/guild-gate-sim.mjs                          the week, sizes 3, 5, 10 and 20, levels 50, 100, 200 and 300
 //   node tools/guild-gate-sim.mjs --levels 200 --sizes 5 --weeks 400
-//   node tools/guild-gate-sim.mjs --missed closes          a missed boss closes the way to the boss of the week
+//   node tools/guild-gate-sim.mjs --closes                 a missed boss closes the way to the boss of the week
 //   node tools/guild-gate-sim.mjs --days 1.1,1.2,1.2,1.3,1.3,1.4 --week 2.2   other numbers of attacks
 //   node tools/guild-gate-sim.mjs --above 1                strength above the usual counts in full
 //   node tools/guild-gate-sim.mjs --route                  today's route of minutes: how many attacks of such a guild its guardians take
@@ -120,9 +121,16 @@ function playWeek({ size, kind, strengths, monday, seed }, content) {
   const stages = bosses.length;
   const left = new Map();
   const fell = new Map();
+  // The strengths measured for each member as the last three bosses came.
+  const past = new Map(members.map((member) => [member, []]));
   const come = (stage) => {
     const counted = members.filter((_, index) => seen.slice(-gate.activeDays).some((day) => day[index]));
-    const strong = (counted.length > 0 ? counted : members.slice(0, 1)).map((member) => engine.gateStrength(hits(member, bosses[stage - 1]) * noise(), [], content));
+    const strong = (counted.length > 0 ? counted : members.slice(0, 1)).map((member) => {
+      const measured = hits(member, bosses[stage - 1]) * noise();
+      const strength = engine.gateStrength(measured, past.get(member).slice(-3), content);
+      past.get(member).push(measured);
+      return strength;
+    });
     const { attacks } = engine.gateTuning(stage, content);
     left.set(stage, attacks * strong.reduce((sum, one) => sum + one, 0) * engine.strikeHpGrowth(content));
   };
@@ -216,7 +224,7 @@ function main(args) {
   const gate = data.guilds.gate;
   if (args.includes('--days')) numbers(option(args, 'days')).forEach((attacks, index) => { gate.days[index].attacks = attacks; });
   if (args.includes('--week')) gate.week.attacks = Number(option(args, 'week'));
-  if (args.includes('--missed')) gate.missed = option(args, 'missed');
+  if (args.includes('--closes')) gate.missedWaits = false;
   if (args.includes('--above')) gate.strength.above = Number(option(args, 'above'));
   if (args.includes('--active')) gate.activeDays = Number(option(args, 'active'));
   const content = engine.buildContent(data);

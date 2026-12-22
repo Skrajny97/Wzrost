@@ -10,8 +10,8 @@
 // Monday to Saturday each bring a boss at midnight, six different elites of
 // the whole game, and Sunday the boss of the week, a champion, to a guild
 // that beat all six. A boss not beaten on its day waits for the rest of the
-// week (`missed` "waits"), or closes the way to the boss of the week
-// ("closes"). Every member fights it at its own level, as the Postrach
+// week (`missedWaits`), or leaves and closes the way to the boss of the
+// week. Every member fights it at its own level, as the Postrach
 // Krainy, and what the bar loses is the damage against the usual damage of
 // that level (`typical`), so an attack of a member far below the others'
 // levels weighs as much as theirs.
@@ -41,7 +41,7 @@ import { createRng, shuffled } from './rng.js';
 
 /**
  * @param {Content} content
- * @returns {{ attacksPerDay: number, activeDays: number, missed: 'waits' | 'closes', days: GateTuning[], week: GateTuning, absentShare: number, strength: { floor: number, above: number, kept: number }, typical: [number, number][], items: { day: RarityStep[], week: RarityStep[] }, fine: RarityStep[] }}
+ * @returns {{ attacksPerDay: number, activeDays: number, missedWaits: boolean, days: GateTuning[], week: GateTuning, absentShare: number, strength: { floor: number, above: number, kept: number }, typical: [number, number][], items: { day: RarityStep[], week: RarityStep[] }, fine: RarityStep[] }}
  */
 const rules = (content) => content.guilds.gate;
 
@@ -179,13 +179,13 @@ export function gateMaxHp({ stage, level, strengths }, content) {
  */
 export function gateStates({ day, fallen }, content) {
   const down = new Set(fallen);
-  const { days, missed } = rules(content);
+  const { days, missedWaits } = rules(content);
   /** @type {GateState[]} */
   const states = days.map((_, index) => {
     if (down.has(index + 1)) return 'fallen';
     if (index > day) return 'ahead';
     if (index === day) return 'today';
-    return missed === 'closes' ? 'lost' : 'late';
+    return missedWaits ? 'late' : 'lost';
   });
   const all = states.every((state) => state === 'fallen');
   const last = days.length + 1;

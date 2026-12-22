@@ -35,7 +35,6 @@ import {
   gateWeekly,
   questPeriod,
   trialDay,
-  zoneMidnight,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
@@ -46,6 +45,7 @@ import { toHex } from './encoding.js';
 import { chronicle } from './guild-chronicle.js';
 import { boostsText, strikePlan } from './guild-strike.js';
 import { ApiError } from './http.js';
+import { numberText } from './i18n.js';
 
 const rules = () => content().guilds.gate;
 const words = () => rules().texts;
@@ -54,8 +54,6 @@ const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(va
 const DAY = 24 * 3600000;
 
 const monsterName = (id) => content().monstersById[id]?.name ?? id;
-// A boss's day, "Środa" or, for a list, "śr.".
-const dayName = (stage, names = 'dayFull') => words()[names][stage - 1];
 
 // The guild's week of bosses, made by the first look at it: the bosses
 // drawn for it (not last week's), and the members' average level, at which
@@ -161,7 +159,6 @@ export async function gateChests(db, row, { current, previous, nextEndsAt }) {
       if (seen.has(key)) return [];
       seen.add(key);
       const weekly = gateWeekly(one.stage, content());
-      const past = one.week === current.key ? null : filled(words().chestPast, { week: one.week.slice(5).split('-').reverse().map(Number).join('.') });
       return [
         {
           id: one.id,
@@ -172,7 +169,7 @@ export async function gateChests(db, row, { current, previous, nextEndsAt }) {
           weekly,
           full: one.full === 1,
           item: false,
-          title: [filled(weekly ? words().chestWeek : words().chest, { day: dayName(one.stage), name: monsterName(one.monster_id) }), past].filter(Boolean).join(', '),
+          title: [filled(weekly ? words().chestWeek : words().chest, { day: words().dayNames[one.stage - 1], name: monsterName(one.monster_id) }), one.week !== current.key && words().chestPast].filter(Boolean).join(', '),
           until: one.week === current.key ? nextEndsAt : current.endsAt,
         },
       ];
@@ -180,54 +177,45 @@ export async function gateChests(db, row, { current, previous, nextEndsAt }) {
     .sort((a, b) => a.week.localeCompare(b.week) || a.stage - b.stage);
 }
 
-// What a boss's chest may hold for a character of `row`'s level, for the
-// boss's card: the gold, the pieces of materials and their best rarity, and
-// the item's chance with its lowest and highest rarity.
+// What the full chest of a boss may hold for a character of `row`'s level,
+// part by part, in words for the boss's card ("Za wygraną zgarniesz:").
 function prize(stage, row) {
   const plan = gateChestPlan({ stage, level: row.level, classLevel: row.class_level }, content());
+  const texts = words();
   const weekly = gateWeekly(stage, content());
   const { items } = rules();
   const drawn = Object.keys(gateRarities(weekly ? items.week : items.day, row.level)).map((id) => content().raritiesById[id]);
-  const rarity = (one) => ({ id: one.id, name: one.name, color: one.color });
-  return { gold: plan.gold, pieces: plan.pieces, fine: plan.fine, itemChance: plan.itemChance, from: rarity(drawn[0]), to: rarity(drawn.at(-1)), goods: plan.goods > 0 };
+  const pieces = (text, count, forms) => filled(text, { count, materials: countedForm(count, forms) });
+  const item = { from: drawn[0].name.toLowerCase(), to: drawn.at(-1).name.toLowerCase(), percent: Math.round(plan.itemChance * 100) };
+  return [
+    { kind: 'gold', text: filled(texts.winGold, { gold: numberText(plan.gold) }) },
+    plan.pieces > 0 && { kind: 'pieces', text: pieces(texts.winPieces, plan.pieces, texts.pieceForms) },
+    plan.fine > 0 && { kind: 'pieces', text: pieces(texts.winFine, plan.fine, texts.fineForms) },
+    plan.itemChance > 0 && { kind: 'item', color: drawn.at(-1).color, text: filled(plan.itemChance < 1 ? texts.winItemChance : texts.winItem, item) },
+    plan.goods > 0 && { kind: 'goods', text: texts.winGoods },
+  ].filter(Boolean);
 }
 
+// The tab's words with the rules' numbers in "Jak to działa?".
 function gateTexts() {
-  const { errors: _, how, howMissed, leadLast, attackForms, ...texts } = words();
-  const fame = content().guilds.fame;
-  const { attacksPerDay, activeDays, missed } = rules();
-  const numbers = {
-    attacks: `${attacksPerDay} ${countedForm(attacksPerDay, attackForms)}`,
-    days: activeDays,
-    fame: fame.expedition.perGuardian,
-    fameLast: fame.expedition.bossOfWeek,
-  };
-  return { ...texts, leadLast, attackForms, how: [how[0], howMissed[missed], ...how.slice(1)].map((line) => filled(line, numbers)) };
+  const { errors: _, how, howMissed, ...texts } = words();
+  const fame = content().guilds.fame.expedition;
+  const { attacksPerDay, activeDays, missedWaits } = rules();
+  const numbers = { attacks: `${attacksPerDay} ${countedForm(attacksPerDay, texts.attackForms)}`, days: activeDays, fame: fame.perGuardian, fameLast: fame.bossOfWeek };
+  return { ...texts, how: [howMissed[missedWaits ? 'waits' : 'closes'], ...how].map((line) => filled(line, numbers)) };
 }
 
 // The week for the tab: every boss with its picture, day and state, its bar
-// once it came, whether the character attacked it and whether its chest
-// waits; those standing now with what their chests may hold; the attacks
-// left; midnight; and who attacked how many times this week with their part
-// of all the damage. `chests` are all the character may open
-// (guild-expedition.js, chestView). Outside a guild no bosses.
+// once it came and whether its chest waits; those standing now with what
+// their chests may hold; the attacks left; and midnight. `chests` are all
+// the character may open (guild-expedition.js, chestView). Outside a guild
+// no bosses.
 export async function gateView(db, { row, guild, route, chests, now }) {
   const texts = gateTexts();
   const perDay = rules().attacksPerDay;
   if (!guild) return { gate: { bosses: [] }, expedition: null, attacks: { left: 0, perDay }, chests, texts };
   const state = await gateState(db, { guild, row, route, now });
-  const { results: hits } = await db
-    .prepare(
-      `SELECT h.character_id, h.guardian_id, c.name, COUNT(*) AS attacks, SUM(CAST(h.damage AS REAL) / g.max_hp) AS part
-       FROM guild_expedition_hits h JOIN guild_expedition_guardians g ON g.id = h.guardian_id
-       LEFT JOIN characters c ON c.id = h.character_id AND c.created_at <= h.created_at
-       WHERE g.expedition_id = ? GROUP BY h.character_id, h.guardian_id`,
-    )
-    .bind(route.id)
-    .all();
   const waiting = new Set(chests.filter((chest) => chest.week === route.week).map((chest) => chest.stage));
-  const mine = new Set(hits.filter((hit) => hit.character_id === row.id).map((hit) => hit.guardian_id));
-  const { timeZone } = content().quests;
   const bosses = JSON.parse(route.guardians).map((boss, index) => {
     const stage = index + 1;
     const came = state.bosses.get(stage);
@@ -237,38 +225,45 @@ export async function gateView(db, { row, guild, route, chests, now }) {
       weekly: gateWeekly(stage, content()),
       monsterId: boss.monsterId,
       name: monsterName(boss.monsterId),
-      place: content().areasById[boss.areaId]?.name ?? null,
+      land: content().areasById[boss.areaId]?.regionId ?? null,
       state: state.states[index],
-      comesAt: zoneMidnight(now, timeZone, index - state.day),
       standing,
-      attacked: Boolean(came && mine.has(came.id)),
       chest: waiting.has(stage),
       ...(came && { hp: came.hp, maxHp: came.max_hp, fallenAt: came.fallen_at, fallenBy: came.fallen_name ?? null }),
       ...(standing && { prize: prize(stage, row) }),
     };
   });
-  const members = new Map();
-  for (const hit of hits) {
-    const one = members.get(hit.character_id) ?? { name: hit.name, attacks: 0, part: 0, own: hit.character_id === row.id };
-    members.set(hit.character_id, { ...one, attacks: one.attacks + hit.attacks, part: one.part + hit.part });
-  }
-  const total = [...members.values()].reduce((sum, one) => sum + one.part, 0);
   return {
     gate: { week: route.week, day: state.day, midnight: state.today.endsAt, bosses },
     expedition: null,
     attacks: { left: state.left, perDay },
     chests,
-    contribution: [...members.values()]
-      .filter((one) => one.name)
-      .sort((a, b) => b.part - a.part)
-      .map(({ name, attacks, part, own }) => ({ name, attacks, own, share: total > 0 ? part / total : 0 })),
     texts,
   };
 }
 
-// The boss that waits the longest of those standing (`view.gate`), for the
-// podcięcia of the page's answer (strikeView).
-export const gateTargets = (db, routeId) => db.prepare('SELECT id, stage FROM guild_expedition_guardians WHERE expedition_id = ? AND hp > 0 ORDER BY stage').bind(routeId);
+// Who attacked the guild's bosses of a week how many times, and their part
+// of all the damage, each boss's in parts of its bar, the most first.
+export async function gateContribution(db, { row, guild, week }) {
+  const { results } = await db
+    .prepare(
+      `SELECT h.character_id, c.name, COUNT(*) AS attacks, SUM(CAST(h.damage AS REAL) / g.max_hp) AS part
+       FROM guild_expeditions e JOIN guild_expedition_guardians g ON g.expedition_id = e.id JOIN guild_expedition_hits h ON h.guardian_id = g.id
+       LEFT JOIN characters c ON c.id = h.character_id AND c.created_at <= h.created_at
+       WHERE e.guild_id = ? AND e.week = ? GROUP BY h.character_id ORDER BY part DESC, h.character_id`,
+    )
+    .bind(guild.id, week)
+    .all();
+  const total = results.reduce((sum, one) => sum + one.part, 0);
+  return results
+    .filter((one) => one.name)
+    .map((one) => ({ name: one.name, attacks: `${one.attacks} ${countedForm(one.attacks, words().attackForms)}`, own: one.character_id === row.id, share: total > 0 ? one.part / total : 0 }));
+}
+
+// The ids of a guild's bosses standing in a week, for the podcięcia waiting
+// on them (guild-expedition.js, gatePage).
+export const gateTargets = (db, guildId, week) =>
+  db.prepare('SELECT g.id, g.stage FROM guild_expedition_guardians g JOIN guild_expeditions e ON e.id = g.expedition_id WHERE e.guild_id = ? AND e.week = ? AND g.hp > 0 ORDER BY g.stage').bind(guildId, week);
 
 // One attack on the boss of `stage` standing before the Brama (else the
 // one waiting the longest): a fight at the character's own level, as hard
