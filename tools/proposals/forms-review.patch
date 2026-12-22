@@ -11,7 +11,7 @@ index 4236d0be3..c8252cbcf 100644
        "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
        "companions": 0.5,
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 00704f340..fbf248c5e 100644
+index 8526527bf..8670bb19a 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
 @@ -8,7 +8,7 @@
@@ -42,7 +42,7 @@ index 00704f340..fbf248c5e 100644
          "name": "Caretaker",
 -        "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
 -        "brief": "Each heal removes one harmful effect, such as poison."
-+        "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used. With each of its moves it heals the most wounded party member by 2% of their max HP. Its plain blows deal 15% more damage. With no one at its side, its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
++        "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used. With each of its moves it heals the most wounded party member by 2% of their max HP. Its plain blows deal 15% more damage. With no one at its side, its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
 +        "brief": "Heals the most wounded with every move; healing removes a harmful effect and smites creatures."
        }
      },
@@ -64,9 +64,9 @@ index 00704f340..fbf248c5e 100644
 +      "weak": "Deals less damage.",
        "trait": {
          "name": "Grace",
--        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+-        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With no one at its side, it deals 25% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
 -        "brief": "Healing removes all harmful effects and smites creatures."
-+        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With each of its moves it heals the most wounded party member by 2.5% of their max HP. Its plain blows deal 35% more damage. With no one at its side, its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
++        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. With each of its moves it heals the most wounded party member by 2.5% of their max HP. Its plain blows deal 35% more damage. With no one at its side, its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
 +        "brief": "Heals the most wounded with every move; healing removes harmful effects and smites creatures."
        }
      },
@@ -84,8 +84,8 @@ index 00704f340..fbf248c5e 100644
        "weak": "Does not support or protect the party.",
        "trait": {
          "name": "Arrow of Fate",
--        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the Guild Expedition's guardians.",
-+        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the Guild Expedition's guardians. The more max HP an enemy has than the character, the harder it hits: +10% damage for every 10% of extra HP, up to +60%.",
+-        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the bosses of the Expedition Gate.",
++        "text": "Critical hits deal 60% more, and the first three shots of a fight are always critical. Critical hits ignore 30% of armour. Aims at the most dangerous enemy first and regains 15% of max HP for every enemy it kills. Deals double damage to elites and champions, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. When an enemy has a larger share of its HP left than the character, its hits are stronger: +50% damage for every 10% of difference, up to +80%.",
          "brief": "Heals for every enemy it defeats, and its critical hits pierce armour."
        }
      },
@@ -94,7 +94,7 @@ index 00704f340..fbf248c5e 100644
        "trait": {
          "name": "Perun's Thunder",
 -        "text": "Every arrow has a 25% chance to add 40% lightning damage, and the enemy hit then loses 30% of its speed. The lightning from the arrowhead jumps to a second enemy.",
-+        "text": "Every arrow has a 25% chance to add 40% lightning damage, and the enemy hit then loses 30% of its speed. The lightning from the arrowhead jumps to a second enemy. The more max HP an enemy has than the character, the harder it hits: +10% damage for every 10% of extra HP, up to +60%.",
++        "text": "Every arrow has a 25% chance to add 40% lightning damage, and the enemy hit then loses 30% of its speed. The lightning from the arrowhead jumps to a second enemy. When an enemy has a larger share of its HP left than the character, its hits are stronger: +50% damage for every 10% of difference, up to +80%.",
          "brief": "Some arrows strike with lightning that slows and leaps to a second enemy."
        }
      },
@@ -103,7 +103,7 @@ index 00704f340..fbf248c5e 100644
        "trait": {
          "name": "Law of the Wilds",
 -        "text": "+30% damage against beasts and birds, and 30% more materials from creatures.",
-+        "text": "+30% damage against beasts and birds, and 30% more materials from creatures. The more max HP an enemy has than the character, the harder it and its summons hit: +10% damage for every 10% of extra HP, up to +60%.",
++        "text": "+30% damage against beasts and birds, and 30% more materials from creatures. When an enemy has a larger share of its HP left than the character, it and its summons hit harder: +50% damage for every 10% of difference, up to +80%.",
          "brief": "Hits beasts and birds much harder and gets far more materials from creatures."
        }
      },
@@ -130,7 +130,7 @@ index 00704f340..fbf248c5e 100644
        "trait": {
          "name": "Star Arrowhead",
 -        "text": "Critical hits deal 80% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour.",
-+        "text": "Critical hits deal 80% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour. The more max HP an enemy has than the character, the harder it hits: +10% damage for every 10% of extra HP, up to +60%.",
++        "text": "Critical hits deal 80% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour. When an enemy has a larger share of its HP left than the character, its hits are stronger: +50% damage for every 10% of difference, up to +80%.",
          "brief": "Arrows never miss, and critical hits pierce armour."
        }
      },
@@ -139,7 +139,7 @@ index 00704f340..fbf248c5e 100644
        "trait": {
          "name": "Lord of the Storm",
 -        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 20% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time.",
-+        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 30% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time. The more max HP an enemy has than the character, the harder it hits: +10% damage for every 10% of extra HP, up to +60%.",
++        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 30% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time. When an enemy has a larger share of its HP left than the character, its hits are stronger: +50% damage for every 10% of difference, up to +80%.",
          "brief": "Arrows often strike with lightning that leaps to every enemy in turn."
        }
      },
@@ -148,7 +148,7 @@ index 00704f340..fbf248c5e 100644
        "trait": {
          "name": "Law of the Herd",
 -        "text": "+40% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage.",
-+        "text": "+40% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage. The more max HP an enemy has than the character, the harder it and its summons hit: +10% damage for every 10% of extra HP, up to +60%.",
++        "text": "+40% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage. When an enemy has a larger share of its HP left than the character, it and its summons hit harder: +50% damage for every 10% of difference, up to +80%.",
          "brief": "Can have two summons at once and hits beasts, birds and snakes harder."
        }
      },
@@ -156,8 +156,8 @@ index 00704f340..fbf248c5e 100644
        "weak": "Does not heal or shield the party.",
        "trait": {
          "name": "Fire of Heaven",
--        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
-+        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
+-        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
++        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
          "brief": "Deals more sacred damage, most to spirits and demons, and may blind the enemy."
        }
      },
@@ -184,7 +184,7 @@ index 00704f340..fbf248c5e 100644
        "trait": {
          "name": "Seven Stars",
 -        "text": "Critical hits deal 100% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%.",
-+        "text": "Critical hits deal 100% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%. The more max HP an enemy has than the character, the harder it hits: +10% damage for every 10% of extra HP, up to +60%.",
++        "text": "Critical hits deal 100% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%. When an enemy has a larger share of its HP left than the character, its hits are stronger: +50% damage for every 10% of difference, up to +80%.",
          "brief": "Arrows never miss and pierce armour, critical hits even more."
        }
      },
@@ -193,7 +193,7 @@ index 00704f340..fbf248c5e 100644
        "trait": {
          "name": "Blood of Perun",
 -        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed.",
-+        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed. The more max HP an enemy has than the character, the harder it hits: +10% damage for every 10% of extra HP, up to +60%.",
++        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed. When an enemy has a larger share of its HP left than the character, its hits are stronger: +50% damage for every 10% of difference, up to +80%.",
          "brief": "Arrows often strike with lightning that slows every enemy it leaps to."
        }
      },
@@ -202,7 +202,7 @@ index 00704f340..fbf248c5e 100644
        "trait": {
          "name": "Law of the Hunt",
 -        "text": "The whole party deals 50% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage.",
-+        "text": "The whole party deals 50% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage. The more max HP an enemy has than the character, the harder it and its summons hit: +10% damage for every 10% of extra HP, up to +60%.",
++        "text": "The whole party deals 50% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage. When an enemy has a larger share of its HP left than the character, it and its summons hit harder: +50% damage for every 10% of difference, up to +80%.",
          "brief": "Has up to four summons; the party hits beasts, birds and snakes harder."
        }
      },
@@ -220,7 +220,7 @@ index 00704f340..fbf248c5e 100644
        "trait": {
          "name": "Holy Flame",
 -        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each turn, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once.",
-+        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each turn, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the Guild Expedition's guardians. Against players this works at a quarter of its strength.",
++        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each turn, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
          "brief": "Deals more sacred damage, and the enemies it hits burn and may go blind."
        }
      },
@@ -303,7 +303,7 @@ index 00704f340..fbf248c5e 100644
      "last-harvest": {
        "name": "Last Harvest",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 33754601d..dd7bd1993 100644
+index 856895072..694855404 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -17,7 +17,7 @@
@@ -332,7 +332,7 @@ index 33754601d..dd7bd1993 100644
 +      "weak": "Zadaje mniej obrażeń.",
        "growth": { "wisdom": 3, "vitality": 1, "endurance": 1 },
 -      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej.", "brief": "Leczenie zdejmuje jeden zły efekt, np. zatrucie.", "kind": "caretaker", "params": {} },
-+      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej. Co swój ruch leczy najciężej rannego z drużyny o 2% jego maks. HP. Zwykłe ciosy zadają o 15% więcej obrażeń. Bez nikogo u boku leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Co ruch leczy najciężej rannego, a leczenie zdejmuje zły efekt i razi stwory.", "kind": "caretaker", "params": { "aloneSmite": 1, "plain": 0.15, "tend": 0.02 } },
++      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej. Co swój ruch leczy najciężej rannego z drużyny o 2% jego maks. HP. Zwykłe ciosy zadają o 15% więcej obrażeń. Bez nikogo u boku leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Co ruch leczy najciężej rannego, a leczenie zdejmuje zły efekt i razi stwory.", "kind": "caretaker", "params": { "aloneSmite": 1, "plain": 0.15, "tend": 0.02 } },
        "skills": ["renewal", "miracle"]
      },
      {
@@ -361,8 +361,8 @@ index 33754601d..dd7bd1993 100644
 -      "weak": "Z kimś u boku zadaje mniej obrażeń.",
 +      "weak": "Zadaje mniej obrażeń.",
        "growth": { "intellect": 3, "wisdom": 2, "vitality": 2 },
--      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
-+      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Co swój ruch leczy najciężej rannego z drużyny o 2,5% jego maks. HP. Zwykłe ciosy zadają o 35% więcej obrażeń. Bez nikogo u boku leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Co ruch leczy najciężej rannego, a leczenie zdejmuje złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "aloneSmite": 1, "plain": 0.35, "tend": 0.025 } },
+-      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
++      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Co swój ruch leczy najciężej rannego z drużyny o 2,5% jego maks. HP. Zwykłe ciosy zadają o 35% więcej obrażeń. Bez nikogo u boku leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Co ruch leczy najciężej rannego, a leczenie zdejmuje złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "aloneSmite": 1, "plain": 0.35, "tend": 0.025 } },
        "skills": ["great-renewal", "life-aura"]
      },
      {
@@ -379,8 +379,8 @@ index 33754601d..dd7bd1993 100644
        "strong": "Najlepiej radzi sobie z elitami i czempionami.",
        "weak": "Nie wspiera drużyny ani jej nie chroni.",
        "growth": { "dexterity": 4, "perception": 3, "vitality": 2 },
--      "trait": { "name": "Strzała przeznaczenia", "text": "Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom i czempionom zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.", "brief": "Za każdego pokonanego wroga leczy rany, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.6, "sure": 3, "critArmorIgnore": 0.3, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
-+      "trait": { "name": "Strzała przeznaczenia", "text": "Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom i czempionom zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii. Im więcej maks. HP ma wróg od postaci, tym mocniejsze jej ciosy: +10% obrażeń za każde 10% HP więcej, najwyżej +60%.", "brief": "Za każdego pokonanego wroga leczy rany, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.6, "sure": 3, "critArmorIgnore": 0.3, "focus": true, "killHeal": 0.15, "bigGame": 1, "prey": { "per": 1, "max": 0.6 } } },
+-      "trait": { "name": "Strzała przeznaczenia", "text": "Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom i czempionom zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.", "brief": "Za każdego pokonanego wroga leczy rany, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.6, "sure": 3, "critArmorIgnore": 0.3, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
++      "trait": { "name": "Strzała przeznaczenia", "text": "Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom i czempionom zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Gdy wrogowi została większa część HP niż postaci, jej ciosy są mocniejsze: +50% obrażeń za każde 10% różnicy, najwyżej +80%.", "brief": "Za każdego pokonanego wroga leczy rany, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.6, "sure": 3, "critArmorIgnore": 0.3, "focus": true, "killHeal": 0.15, "bigGame": 1, "behind": { "per": 5, "max": 0.8 } } },
        "skills": ["master-shot", "steady-hand"]
      },
      {
@@ -389,7 +389,7 @@ index 33754601d..dd7bd1993 100644
        "weak": "Słabiej radzi sobie, gdy wróg jest tylko jeden.",
        "growth": { "intellect": 6, "perception": 2, "vitality": 1 },
 -      "trait": { "name": "Grom Peruna", "text": "Każda strzała ma 25% szans dodać 40% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje na drugiego wroga.", "brief": "Strzały czasem razią piorunem, który spowalnia i skacze na drugiego wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3, "chain": true } },
-+      "trait": { "name": "Grom Peruna", "text": "Każda strzała ma 25% szans dodać 40% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje na drugiego wroga. Im więcej maks. HP ma wróg od postaci, tym mocniejsze jej ciosy: +10% obrażeń za każde 10% HP więcej, najwyżej +60%.", "brief": "Strzały czasem razią piorunem, który spowalnia i skacze na drugiego wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3, "chain": true, "prey": { "per": 1, "max": 0.6 } } },
++      "trait": { "name": "Grom Peruna", "text": "Każda strzała ma 25% szans dodać 40% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje na drugiego wroga. Gdy wrogowi została większa część HP niż postaci, jej ciosy są mocniejsze: +50% obrażeń za każde 10% różnicy, najwyżej +80%.", "brief": "Strzały czasem razią piorunem, który spowalnia i skacze na drugiego wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3, "chain": true, "behind": { "per": 5, "max": 0.8 } } },
        "skills": ["perun-wrath", "thunder-sign"]
      },
      {
@@ -398,7 +398,7 @@ index 33754601d..dd7bd1993 100644
        "growth": { "strength": 5, "perception": 2, "vitality": 2 },
        "weaponDamage": 0.6,
 -      "trait": { "name": "Prawo puszczy", "text": "+30% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów.", "brief": "Dużo mocniej rani zwierzęta i ptaki, a ze stworów zdobywa dużo więcej materiałów.", "kind": "tracker", "params": { "damage": 0.3, "families": ["beast", "bird"], "materials": 0.3 } },
-+      "trait": { "name": "Prawo puszczy", "text": "+30% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów. Im więcej maks. HP ma wróg od postaci, tym mocniej biją ona i jej przywołańce: +10% obrażeń za każde 10% HP więcej, najwyżej +60%.", "brief": "Dużo mocniej rani zwierzęta i ptaki, a ze stworów zdobywa dużo więcej materiałów.", "kind": "tracker", "params": { "damage": 0.3, "families": ["beast", "bird"], "materials": 0.3, "prey": { "per": 1, "max": 0.6 } } },
++      "trait": { "name": "Prawo puszczy", "text": "+30% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów. Gdy wrogowi została większa część HP niż postaci, ona i jej przywołańce biją mocniej: +50% obrażeń za każde 10% różnicy, najwyżej +80%.", "brief": "Dużo mocniej rani zwierzęta i ptaki, a ze stworów zdobywa dużo więcej materiałów.", "kind": "tracker", "params": { "damage": 0.3, "families": ["beast", "bird"], "materials": 0.3, "behind": { "per": 5, "max": 0.8 } } },
        "skills": ["pack-leader", "eagle-talon"]
      },
      {
@@ -425,7 +425,7 @@ index 33754601d..dd7bd1993 100644
        "weak": "Nie leczy się ani nie zatrzymuje wrogów.",
        "growth": { "dexterity": 5, "perception": 3, "vitality": 3 },
 -      "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4 } },
-+      "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza. Im więcej maks. HP ma wróg od postaci, tym mocniejsze jej ciosy: +10% obrażeń za każde 10% HP więcej, najwyżej +60%.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4, "prey": { "per": 1, "max": 0.6 } } },
++      "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza. Gdy wrogowi została większa część HP niż postaci, jej ciosy są mocniejsze: +50% obrażeń za każde 10% różnicy, najwyżej +80%.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4, "behind": { "per": 5, "max": 0.8 } } },
        "skills": ["heaven-arrow", "star-rain"]
      },
      {
@@ -434,7 +434,7 @@ index 33754601d..dd7bd1993 100644
        "weak": "Nie osłania drużyny przed ciosami.",
        "growth": { "intellect": 7, "perception": 2, "vitality": 2 },
 -      "trait": { "name": "Władca burzy", "text": "Każda strzała ma 35% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 20% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 25% słabszy.", "brief": "Strzały często razią piorunem, który skacze po kolei na każdego wroga.", "kind": "charged", "params": { "chance": 0.35, "power": 0.6, "element": "lightning", "slow": 0.2, "chain": true, "chainAll": true, "chainDecay": 0.25 } },
-+      "trait": { "name": "Władca burzy", "text": "Każda strzała ma 35% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 25% słabszy. Im więcej maks. HP ma wróg od postaci, tym mocniejsze jej ciosy: +10% obrażeń za każde 10% HP więcej, najwyżej +60%.", "brief": "Strzały często razią piorunem, który skacze po kolei na każdego wroga.", "kind": "charged", "params": { "chance": 0.35, "power": 0.6, "element": "lightning", "slow": 0.3, "chain": true, "chainAll": true, "chainDecay": 0.25, "prey": { "per": 1, "max": 0.6 } } },
++      "trait": { "name": "Władca burzy", "text": "Każda strzała ma 35% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 25% słabszy. Gdy wrogowi została większa część HP niż postaci, jej ciosy są mocniejsze: +50% obrażeń za każde 10% różnicy, najwyżej +80%.", "brief": "Strzały często razią piorunem, który skacze po kolei na każdego wroga.", "kind": "charged", "params": { "chance": 0.35, "power": 0.6, "element": "lightning", "slow": 0.3, "chain": true, "chainAll": true, "chainDecay": 0.25, "behind": { "per": 5, "max": 0.8 } } },
        "skills": ["perun-storm", "ball-lightning"]
      },
      {
@@ -443,7 +443,7 @@ index 33754601d..dd7bd1993 100644
        "growth": { "strength": 6, "perception": 2, "vitality": 3 },
        "weaponDamage": 0.6,
 -      "trait": { "name": "Prawo stada", "text": "+40% obrażeń przeciw zwierzętom, ptakom i wężom i 40% więcej materiałów ze stworów. Dwa przywołańce naraz, a każdy z nich zadaje o 30% więcej obrażeń.", "brief": "Może mieć dwa przywołańce naraz i mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.4, "families": ["beast", "bird", "snake"], "materials": 0.4, "summons": 2, "summonPower": 0.3 } },
-+      "trait": { "name": "Prawo stada", "text": "+40% obrażeń przeciw zwierzętom, ptakom i wężom i 40% więcej materiałów ze stworów. Dwa przywołańce naraz, a każdy z nich zadaje o 30% więcej obrażeń. Im więcej maks. HP ma wróg od postaci, tym mocniej biją ona i jej przywołańce: +10% obrażeń za każde 10% HP więcej, najwyżej +60%.", "brief": "Może mieć dwa przywołańce naraz i mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.4, "families": ["beast", "bird", "snake"], "materials": 0.4, "summons": 2, "summonPower": 0.3, "prey": { "per": 1, "max": 0.6 } } },
++      "trait": { "name": "Prawo stada", "text": "+40% obrażeń przeciw zwierzętom, ptakom i wężom i 40% więcej materiałów ze stworów. Dwa przywołańce naraz, a każdy z nich zadaje o 30% więcej obrażeń. Gdy wrogowi została większa część HP niż postaci, ona i jej przywołańce biją mocniej: +50% obrażeń za każde 10% różnicy, najwyżej +80%.", "brief": "Może mieć dwa przywołańce naraz i mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.4, "families": ["beast", "bird", "snake"], "materials": 0.4, "summons": 2, "summonPower": 0.3, "behind": { "per": 5, "max": 0.8 } } },
        "skills": ["pack-chief", "bear-call"]
      },
      {
@@ -451,8 +451,8 @@ index 33754601d..dd7bd1993 100644
        "strong": "Bije wszystkich wrogów naraz i dobija rannych.",
        "weak": "Nie leczy ani nie osłania drużyny.",
        "growth": { "strength": 5, "wisdom": 2, "vitality": 4 },
--      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 10% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.1 } },
-+      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.2 } },
+-      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 10% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.1 } },
++      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.2 } },
        "skills": ["day-of-wrath", "pillar-of-light"]
      },
      {
@@ -479,7 +479,7 @@ index 33754601d..dd7bd1993 100644
        "weak": "Stawia wszystko na atak i nikogo nie chroni.",
        "growth": { "dexterity": 6, "perception": 3, "vitality": 4 },
 -      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1.0, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4 } },
-+      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%. Im więcej maks. HP ma wróg od postaci, tym mocniejsze jej ciosy: +10% obrażeń za każde 10% HP więcej, najwyżej +60%.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1.0, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4, "prey": { "per": 1, "max": 0.6 } } },
++      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%. Gdy wrogowi została większa część HP niż postaci, jej ciosy są mocniejsze: +50% obrażeń za każde 10% różnicy, najwyżej +80%.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1.0, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4, "behind": { "per": 5, "max": 0.8 } } },
        "skills": ["comet", "constellation"]
      },
      {
@@ -488,7 +488,7 @@ index 33754601d..dd7bd1993 100644
        "weak": "Traci moc skaczących piorunów w walce z jednym wrogiem.",
        "growth": { "intellect": 8, "perception": 2, "vitality": 3 },
 -      "trait": { "name": "Krew Peruna", "text": "Każda strzała ma 45% szans dodać 75% obrażeń od elektryczności, a trafiony traci wtedy 50% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 20% słabszy, i każdemu odbiera 50% szybkości.", "brief": "Strzały często razią piorunem, który skacze po wrogach i ich spowalnia.", "kind": "charged", "params": { "chance": 0.45, "power": 0.75, "element": "lightning", "slow": 0.5, "chain": true, "chainAll": true, "chainDecay": 0.2, "slowLeaps": true } },
-+      "trait": { "name": "Krew Peruna", "text": "Każda strzała ma 45% szans dodać 75% obrażeń od elektryczności, a trafiony traci wtedy 50% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 20% słabszy, i każdemu odbiera 50% szybkości. Im więcej maks. HP ma wróg od postaci, tym mocniejsze jej ciosy: +10% obrażeń za każde 10% HP więcej, najwyżej +60%.", "brief": "Strzały często razią piorunem, który skacze po wrogach i ich spowalnia.", "kind": "charged", "params": { "chance": 0.45, "power": 0.75, "element": "lightning", "slow": 0.5, "chain": true, "chainAll": true, "chainDecay": 0.2, "slowLeaps": true, "prey": { "per": 1, "max": 0.6 } } },
++      "trait": { "name": "Krew Peruna", "text": "Każda strzała ma 45% szans dodać 75% obrażeń od elektryczności, a trafiony traci wtedy 50% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 20% słabszy, i każdemu odbiera 50% szybkości. Gdy wrogowi została większa część HP niż postaci, jej ciosy są mocniejsze: +50% obrażeń za każde 10% różnicy, najwyżej +80%.", "brief": "Strzały często razią piorunem, który skacze po wrogach i ich spowalnia.", "kind": "charged", "params": { "chance": 0.45, "power": 0.75, "element": "lightning", "slow": 0.5, "chain": true, "chainAll": true, "chainDecay": 0.2, "slowLeaps": true, "behind": { "per": 5, "max": 0.8 } } },
        "skills": ["perun-arrows", "storm-eye"]
      },
      {
@@ -497,7 +497,7 @@ index 33754601d..dd7bd1993 100644
        "growth": { "strength": 7, "perception": 2, "vitality": 4 },
        "weaponDamage": 0.75,
 -      "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 50% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń.", "brief": "Ma do czterech przywołańców, a drużyna mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4 } },
-+      "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 50% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń. Im więcej maks. HP ma wróg od postaci, tym mocniej biją ona i jej przywołańce: +10% obrażeń za każde 10% HP więcej, najwyżej +60%.", "brief": "Ma do czterech przywołańców, a drużyna mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4, "prey": { "per": 1, "max": 0.6 } } },
++      "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 50% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń. Gdy wrogowi została większa część HP niż postaci, ona i jej przywołańce biją mocniej: +50% obrażeń za każde 10% różnicy, najwyżej +80%.", "brief": "Ma do czterech przywołańców, a drużyna mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4, "behind": { "per": 5, "max": 0.8 } } },
        "skills": ["white-pack", "aurochs-call"]
      },
      {
@@ -515,7 +515,7 @@ index 33754601d..dd7bd1993 100644
        "growth": { "strength": 6, "wisdom": 2, "vitality": 5 },
        "weaponDamage": 0.68,
 -      "trait": { "name": "Święty płomień", "text": "Sakrum o 70% silniejsze, a przeciw duchom i demonom o 140%. Trafione sakrum duchy płoną: przez 4 ruchy tracą po 40% obrażeń ciosu, a inni wrogowie po 15%. Każde trafienie sakrum ma 25% szans oślepić wroga: przez 2 ruchy chybia 35% ciosów. Dwa przywołańce naraz.", "brief": "Zadaje więcej obrażeń sakrum, a trafieni wrogowie płoną i mogą oślepnąć.", "kind": "zeal", "params": { "damage": 0.7, "spirits": 1.4, "element": "sacred", "burn": 0.4, "burnTicks": 4, "burnAll": 0.15, "blindChance": 0.25, "blind": 0.35, "blindTurns": 2, "summons": 2 } },
-+      "trait": { "name": "Święty płomień", "text": "Sakrum o 70% silniejsze, a przeciw duchom i demonom o 140%. Trafione sakrum duchy płoną: przez 4 ruchy tracą po 40% obrażeń ciosu, a inni wrogowie po 15%. Każde trafienie sakrum ma 25% szans oślepić wroga: przez 2 ruchy chybia 35% ciosów. Dwa przywołańce naraz. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, a trafieni wrogowie płoną i mogą oślepnąć.", "kind": "zeal", "params": { "damage": 0.7, "spirits": 1.4, "element": "sacred", "burn": 0.4, "burnTicks": 4, "burnAll": 0.15, "blindChance": 0.25, "blind": 0.35, "blindTurns": 2, "summons": 2, "aloneSteal": 0.2 } },
++      "trait": { "name": "Święty płomień", "text": "Sakrum o 70% silniejsze, a przeciw duchom i demonom o 140%. Trafione sakrum duchy płoną: przez 4 ruchy tracą po 40% obrażeń ciosu, a inni wrogowie po 15%. Każde trafienie sakrum ma 25% szans oślepić wroga: przez 2 ruchy chybia 35% ciosów. Dwa przywołańce naraz. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, a trafieni wrogowie płoną i mogą oślepnąć.", "kind": "zeal", "params": { "damage": 0.7, "spirits": 1.4, "element": "sacred", "burn": 0.4, "burnTicks": 4, "burnAll": 0.15, "blindChance": 0.25, "blind": 0.35, "blindTurns": 2, "summons": 2, "aloneSteal": 0.2 } },
        "skills": ["fiery-sword", "heavenly-host"]
      },
      {
@@ -779,7 +779,7 @@ index 33754601d..dd7bd1993 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [4.792, 6.707], "undodgeable": true, "critBonus": [0.4948, 0.6707], "pierce": [0.8, 1.2], "pierceAll": true }
-+      "params": { "power": [4.6, 6.4], "undodgeable": true, "critBonus": [0.4948, 0.6707], "pierce": [0.8, 1.2], "pierceAll": true }
++      "params": { "power": [4.5, 6.3], "undodgeable": true, "critBonus": [0.4948, 0.6707], "pierce": [0.8, 1.2], "pierceAll": true }
      },
      {
        "id": "steady-hand",
@@ -792,21 +792,12 @@ index 33754601d..dd7bd1993 100644
      },
      {
        "id": "thunder-sign",
-@@ -1936,7 +1936,7 @@
-       "kind": "stance",
-       "mana": 16,
-       "cooldown": 6,
--      "params": { "turns": 4, "sign": true, "chance": [0.25, 0.4], "power": [0.6086, 1.065], "words": "stanceSign" }
-+      "params": { "turns": 4, "sign": true, "chance": [0.25, 0.4], "power": [0.75, 1.3], "words": "stanceSign" }
-     },
-     {
-       "id": "pack-leader",
 @@ -1950,7 +1950,7 @@
        "kind": "summon",
        "mana": 20,
        "cooldown": 8,
 -      "params": { "turns": 6, "hp": [0.4489, 0.6412], "power": [2.424, 3.948], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
-+      "params": { "turns": 6, "hp": [0.55, 0.79], "power": [2.85, 4.6], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
++      "params": { "turns": 6, "hp": [0.75, 1.05], "power": [2.6, 4.25], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
      },
      {
        "id": "eagle-talon",
@@ -967,7 +958,7 @@ index 33754601d..dd7bd1993 100644
        "mana": 18,
        "cooldown": 3,
 -      "params": { "power": [5.0, 8.171], "undodgeable": true, "alwaysCrit": true, "pierce": [1.0, 1.92], "pierceAll": true }
-+      "params": { "power": [4.5, 7.3], "undodgeable": true, "alwaysCrit": true, "pierce": [1.0, 1.92], "pierceAll": true }
++      "params": { "power": [4.4, 7.15], "undodgeable": true, "alwaysCrit": true, "pierce": [1.0, 1.92], "pierceAll": true }
      },
      {
        "id": "star-rain",
@@ -976,7 +967,7 @@ index 33754601d..dd7bd1993 100644
        "mana": 18,
        "cooldown": 4,
 -      "params": { "blows": 8, "power": [0.926, 1.435], "critBonus": [0.2421, 0.374] }
-+      "params": { "blows": 8, "power": [0.85, 1.3], "critBonus": [0.2421, 0.374] }
++      "params": { "blows": 8, "power": [0.83, 1.28], "critBonus": [0.2421, 0.374] }
      },
      {
        "id": "perun-storm",
@@ -985,7 +976,7 @@ index 33754601d..dd7bd1993 100644
        "mana": 22,
        "cooldown": 8,
 -      "params": { "turns": 6, "hp": [0.4565, 0.7054], "power": [2.81, 4.344], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.2388, 0.3693], "dotTicks": 3 }
-+      "params": { "turns": 6, "hp": [0.49, 0.76], "power": [3.11, 4.65], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.2388, 0.3693], "dotTicks": 3 }
++      "params": { "turns": 6, "hp": [0.68, 0.95], "power": [2.81, 4.344], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.2388, 0.3693], "dotTicks": 3 }
      },
      {
        "id": "bear-call",
@@ -1160,7 +1151,7 @@ index 33754601d..dd7bd1993 100644
        "mana": 20,
        "cooldown": 3,
 -      "params": { "power": [5.004, 8.988], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2938, 0.5287], "dotTicks": 3 }
-+      "params": { "power": [5.6, 8.7], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2938, 0.5287], "dotTicks": 3 }
++      "params": { "power": [5.3, 8.5], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2938, 0.5287], "dotTicks": 3 }
      },
      {
        "id": "constellation",
@@ -1355,7 +1346,7 @@ index ae904db05..c5ecc18fe 100644
            "type": "object",
            "additionalProperties": false,
 diff --git a/data/schemas/evolutions.schema.json b/data/schemas/evolutions.schema.json
-index eb8fed97b..8b4f3a950 100644
+index eb8fed97b..717d4ea27 100644
 --- a/data/schemas/evolutions.schema.json
 +++ b/data/schemas/evolutions.schema.json
 @@ -115,6 +115,10 @@
@@ -1365,12 +1356,12 @@ index eb8fed97b..8b4f3a950 100644
 +                  "wounds": { "type": "integer", "minimum": 2, "maximum": 10, "description": "Cechy, które liczą pokonanych wrogów albo dusze (Widowisko, Żniwo i ich dalsze formy), i umiejętności, które z nich korzystają (Wiwaty, Triumf: to samo w ich params): przeciw jednemu wrogowi nikt nie pada przed końcem walki, więc każda z tylu równych części HP, które stracił najciężej ranny żywy wróg (4: każda ćwiartka), liczy się jak jeden pokonany albo jedna dusza." },
 +                  "tend": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1, "description": "Opieka (formy leczące Kleryka): co swój ruch forma leczy najciężej rannego ze swojej drużyny o tę część jego maks. HP w tej walce. Gdy nikt nie jest ranny, nic się nie dzieje." },
 +                  "plain": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Uzdrowiciel i Cudotwórca, którzy nie mają umiejętności zadającej obrażenia: zwykłe ciosy zadają o tyle więcej obrażeń w każdej walce." },
-+                  "prey": { "type": "object", "additionalProperties": false, "required": ["per", "max"], "properties": { "per": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 }, "max": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 } }, "description": "Gruby zwierz (trzecia forma Łucznika i dalsze): wrogowi, który ma więcej maks. HP niż postać, ona i jej przywołańce zadają o per × nadwyżka więcej obrażeń, najwyżej o max (per 1, max 0,6: wróg z HP większym o 30% dostaje o 30% więcej, a z dwa razy większym o 60%)." },
++                  "behind": { "type": "object", "additionalProperties": false, "required": ["per", "max"], "properties": { "per": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 }, "max": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 } }, "description": "Trzecia forma Łucznika i dalsze: gdy wrogowi została większa część jego HP niż postaci, ona i jej przywołańce zadają mu o per × różnica więcej obrażeń, najwyżej o max (per 5, max 0,8: różnica 10 punktów procentowych daje +50%)." },
                    "willPierce": { "type": "number", "minimum": 0, "maximum": 1, "description": "1282 C: ta część Woli celu nie odpiera efektów kontroli tej formy (zamrożeń, wychłodzeń, ogłuszeń, spowolnień, oślepień): odporność × (1 − willPierce). Tylko Lodowy Bóg, 0,9." },
                    "alone": { "type": "number", "exclusiveMinimum": 0, "maximum": 5, "description": "Samotność (2.12.2026, Kleryk): forma, która zaczyna walkę ze stworami bez nikogo po swojej stronie (bez towarzyszy i innych graczy: Wieże, wyprawa, portal, zdarzenie), zadaje im tyle więcej obrażeń do końca walki (np. 0,75: o 75% więcej). Nie działa z towarzyszami, w drużynie, w pojedynkach graczy (Arena, wojny gildii) ani na Postrachu Krainy i Bestii Gildii (1407 B; soloBonus false w combat.js). Tekst cechy kończy się zdaniem „Bez nikogo u boku zadaje stworom o …% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii.” (z aloneSmite: osobnym zdaniem o Leczeniu razi; z aloneSteal: zob. aloneSteal)." },
                    "aloneSmite": { "type": "number", "exclusiveMinimum": 0, "maximum": 6, "multipleOf": 0.5, "description": "Leczenie razi (1487, 4.12.2026, Uzdrowiciel): w walce ze stworami, poza Postrachem Krainy, Bestią Gildii i strażnikami Wyprawy Gildii, HP przywrócone własnym leczeniem formy (umiejętność lecząca, Święte światło, leczenie co ruch, aura) rani też wroga w zasięgu z najmniejszą liczbą HP, jako obrażenia od sakrum w tej części (1: równe przywróconemu HP, 0,5: połowie, 2,5: dwa i pół raza tyle; od #414 co pół, do 6, i nigdy mniej niż w formie, z której forma wyrosła), w pojedynkę w pełni, a od 0.6.46 obok towarzyszy i ech sprzymierzeńców w części z balance.combat.soloShare. Liczą się odporność i słabość na sakrum, nie premia Samotności." },
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index 8652069c2..eb1e211c0 100644
+index 8652069c2..70e33afcb 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -1248,6 +1248,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
@@ -1409,13 +1400,16 @@ index 8652069c2..eb1e211c0 100644
      else if (feat?.kind === 'tracker' && feat.families.includes(target.family)) factor *= 1 + feat.damage;
      else if (feat?.kind === 'elements' && category === 'magical' && elements.some((/** @type {string} */ element) => feat.elements.includes(element))) factor *= 1 + feat.damage;
      else if (feat?.kind === 'zeal' && elements.includes(feat.element)) factor *= 1 + (target.family === 'spirit' ? feat.spirits : feat.damage);
-@@ -1392,11 +1403,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1392,11 +1403,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        factor *= 1 + actor.nextBlow;
        actor.nextBlow = 0;
      }
-+    // Gruby zwierz (`prey`): an archer's form strikes a foe the harder the
-+    // more HP that foe has than the archer itself, up to a bound.
-+    if (feat?.prey && target.maxHp > actor.maxHp) factor *= 1 + Math.min(feat.prey.max, feat.prey.per * (target.maxHp / actor.maxHp - 1));
++    // Zimna głowa (`behind`): an archer's form that is losing strikes the
++    // harder the more of its HP the foe has left than the archer itself.
++    if (feat?.behind) {
++      const gap = target.hp / target.maxHp - actor.hp / actor.maxHp;
++      if (gap > 0) factor *= 1 + Math.min(feat.behind.max, feat.behind.per * gap);
++    }
      // Boska chwała and Prawo łowów: a party member's trait shared with the
      // whole party (the member's own counts above).
      if (feat?.kind !== 'spectacle') {
@@ -1425,7 +1419,7 @@ index 8652069c2..eb1e211c0 100644
      }
      if (feat?.kind !== 'tracker') {
        const hunter = partyFeat(actor, 'tracker');
-@@ -1411,8 +1425,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1411,8 +1428,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      }
      // Samotność: a Kleryk form alone against creatures (at the fight's start).
      if (actor.aloneBonus) factor *= 1 + actor.aloneBonus;
@@ -1438,7 +1432,7 @@ index 8652069c2..eb1e211c0 100644
      // Tarcza tytana: the Tytan's party takes less; Lodowe serce: so does the
      // one in its ice armour while it lasts.
      const sheltered = stanceShare('reduction', (/** @type {Unit} */ unit) => unit.side === target.side);
-@@ -1518,7 +1535,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1518,7 +1538,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // exploration (#491: a summon has its whole HP there), not `tempo` times
    // weaker as at a character (the actor's `blow`, #469), and counts for the
    // actor as what it would take of a character, as before.
@@ -1448,7 +1442,7 @@ index 8652069c2..eb1e211c0 100644
      const decoy = owner.summons[0];
      const weapon = actor.weapon;
      const category = move.category ?? weapon.category;
-@@ -1527,8 +1545,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1527,8 +1548,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
      const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
      const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
@@ -1460,7 +1454,7 @@ index 8652069c2..eb1e211c0 100644
      const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
      log(() => ({
        t,
-@@ -1547,7 +1567,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1547,7 +1570,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        hp: owner.hp,
        text: say(texts, 'summonTaken', actions, { summon: decoy.name, attack, damage: amount }),
      }));
@@ -1469,7 +1463,7 @@ index 8652069c2..eb1e211c0 100644
      owner.summons = owner.summons.filter((/** @type {Unit} */ one) => one !== decoy);
      // Wieczny legion (`returns`): a knight that falls rises again at its
      // summoner's next move (evolutionMove), while its time runs.
-@@ -1565,9 +1585,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1565,9 +1588,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        hp: owner.hp,
        text: say(texts, 'summonFell', actions, { summon: decoy.name }),
      }));
@@ -1489,7 +1483,7 @@ index 8652069c2..eb1e211c0 100644
    };
  
    const foesOf = (/** @type {Unit} */ unit) => units.filter((other) => other.side !== unit.side && other.hp > 0);
-@@ -1628,7 +1655,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1628,7 +1658,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // One blow, plain or shaped by a skill (`move`): its power, the share of
    // armour it ignores, whether it can be dodged or always lands critically,
    // its kind of damage, an effect it carries and whether it pins the target.
@@ -1499,7 +1493,7 @@ index 8652069c2..eb1e211c0 100644
      // Mgła zaświatów (the place's trait `missChance`): any blow may miss in
      // the fog, on both sides (an answer to a blow never does). Draws a
      // number only where the trait is.
-@@ -1675,8 +1703,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1675,8 +1706,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        }
      }
      if (evolving && target.summons.length > 0 && !move.counter) {
@@ -1509,7 +1503,7 @@ index 8652069c2..eb1e211c0 100644
      }
      if (evolving && target.stances.some((/** @type {Stance} */ stance) => stance.vanish)) {
        missed(actor, target, t, move, 'vanished');
-@@ -2650,7 +2677,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2650,7 +2680,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          // stronger single blow. Huragan stali turns twice (`spins`); a bolt
          // of Gniew Peruna may jump on to another foe (`chainChance`).
          // Lament dusz: more for every soul gathered in this fight (`perSoul`).
@@ -1518,7 +1512,7 @@ index 8652069c2..eb1e211c0 100644
          /** @type {Unit[]} */
          const hit = [];
          const spins = Math.max(1, Math.round(p.spins ?? 1));
-@@ -2806,6 +2833,19 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2806,6 +2836,19 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        if (foe.rally) rally(foe, t);
      }
      if (actor.feat?.kind === 'arcana') actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
@@ -1538,7 +1532,7 @@ index 8652069c2..eb1e211c0 100644
      // Harmonia żywiołów: the elements of the unit's last move count from now.
      if (actor.harmony) {
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
-@@ -2823,7 +2863,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2823,7 +2866,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        // its card's {healTotal%}, regenValues) or down to the danger mark
        // (needsHeal); a choir sings on time for its damage.
        if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && unit.hp < p.below * unit.maxHp)) continue;
@@ -1547,7 +1541,7 @@ index 8652069c2..eb1e211c0 100644
        if (!p.regen && p.below !== undefined && actor.hp >= p.below * actor.maxHp) continue;
        if (!manaFor(actor, skill.mana, t)) continue;
        actor.mana -= skill.mana;
-@@ -2862,6 +2902,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2862,6 +2905,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          steady: p.steady,
          critBonus: p.critBonus,
          perKill: p.perKill,
