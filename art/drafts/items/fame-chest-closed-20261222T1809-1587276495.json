@@ -1,0 +1,19 @@
+{
+  "id": "fame-chest-closed",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a magnificent closed treasure chest of gold and dark oak seen straight from the front, wide and low, the coat of a grand prize: planks of dark polished oak framed in thick shining gold, two broad vertical bands of chased gold over its front and its rounded lid, massive gold corners and a wide gold rim along the edge of the lid with a row of red and amber gems set in it, in the middle of its front a big round gold lock plate shaped as a radiant sun inside a laurel wreath with a keyhole in it, short golden feet, the lid shut tight, no light, no coins, no skull, no violet, the whole chest in the picture, the chest alone, no ground, no shadow, no background",
+  "style": "src/client/art/guild/guild-treasury.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/gate-chest/closed.png",
+      "usage": "the same view straight from the front, the same size, proportions and pixel size, the chest itself far richer: gold and dark oak"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08020126107003954
+  },
+  "images": 4
+}
