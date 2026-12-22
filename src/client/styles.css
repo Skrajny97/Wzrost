@@ -45439,6 +45439,20 @@ button.siege-tag {
   .ex-square:not(:only-child) > .ex-square-name--short {
     display: inline;
   }
+
+  /* Five in a row: the longest name ("Drużyna") inside its frame at 320. */
+  .ex-squares.ex-squares--five {
+    gap: 3px;
+  }
+
+  .ex-squares--five .ex-square-name {
+    font-size: 12px;
+    letter-spacing: -0.2px;
+  }
+
+  .ex-square[data-square='sign'] .ex-square-value {
+    font-size: 10px;
+  }
 }
 
 @container (max-width: 300px) {
