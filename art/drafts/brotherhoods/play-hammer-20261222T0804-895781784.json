@@ -1,0 +1,14 @@
+{
+  "id": "play-hammer",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game object, crisp dark outlines, a single isolated blacksmith's sledgehammer seen exactly from the side: a heavy square dark steel head at the left with its flat striking face pointing straight down, a thick straight wooden handle with a leather grip running horizontally from the head to the right edge, warm orange light on the lower edge of the steel, the hammer alone, no hand, no anvil, no background, no letters",
+  "style": "src/client/art/camp-decor/decor-lantern.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08017553589079116
+  },
+  "images": 4
+}
