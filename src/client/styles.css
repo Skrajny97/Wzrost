@@ -13490,7 +13490,7 @@ button.farm-plot {
   animation: scene-land var(--land-duration) linear var(--scene-phase, 0s) infinite;
   /* Where the figures stand, the bottom of each one's box over the scene's:
      the System's figure, the character's own walking frame and the ride. A
-     pet keeps to its figure's box (scenes.js companion). */
+     pet keeps to its character's box (pet-places.js). */
   --figure-bottom: 22px;
   --walker-bottom: 28px;
   --ride-bottom: 18px;
@@ -13502,8 +13502,8 @@ button.farm-plot {
 /* When one of them rides, those on foot walk on the line of the hooves and
    smaller, their head at the height of the horse's back (the author:
    "nierówno z postacią i są za duży", 659 B: 0.7): their frame stands on
-   the ride's bottom, and the whole holder (the figure with its light, trail
-   and pet) is drawn at --afoot-scale from the feet. */
+   the ride's bottom, and the whole holder (the figure with its light and
+   trail) is drawn at --afoot-scale from the feet. */
 .scene-walk--riders {
   --party-step: clamp(72px, 26%, 120px);
   --walker-bottom: var(--ride-bottom);
@@ -13552,7 +13552,7 @@ button.farm-plot {
 .scene-walker--own {
   bottom: var(--walker-bottom);
 }
-/* A walker on the way with its light, trail and pet (scenes.js member), in a
+/* A walker on the way with its light and trail (scenes.js member), in a
    holder the size of the scene. In a Drużyna, or with companions, the
    holders stand in a line on one ground (the author:
    "nierówno z postacią"): the character in front on the right, leading, and
@@ -13569,92 +13569,134 @@ button.farm-plot {
 .scene-member--party {
   left: calc(var(--slot) * var(--party-step) + var(--party-shift, 0px));
 }
-/* A pet on the way (scenes.js companion): its frames beside the figure, at
-   the place its data gives against the figure's box; in front of the figure,
-   or behind it, put before it. */
+/* A pet on the way (scenes.js stand, pet-places.js): its frames at its place
+   in the scene, --x from the scene's middle and --y over its bottom, in
+   front of the figures or behind them (its z-index from there). Pets start
+   at their own points of the loop (--lag), so they do not step as one. */
 .scene-pet {
   position: absolute;
-  z-index: 2;
+  left: calc(50% + var(--x, 0px));
+  bottom: var(--y, 0px);
 }
-/* A pet that roams (scenes.js companion, walk.roam: the Mchowiec; the
-   author: "mógłby skakać na przykład po ekranie"): eight hops to a loop, in
-   step with its nine frames, a hop each (a tenth of a second a frame: up
-   at the second, down at the seventh). Six hops forward, in front of the
-   figure, and two back, turned round and behind it. On the ground it stays
-   where it landed, so it moves back with the land (94 px a second, as
-   the path); in the air it hops on. Its place (--roam-from) is taken back
-   first, so the hops go from the figure's middle. */
+.scene-walk .scene-pet {
+  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s));
+}
+/* A pet beside others on the ground keeps a pace of its own: now a few
+   pixels ahead, now behind, a whole pixel at a time, so its picture stays
+   sharp and nothing is drawn between two steps. */
+.scene-walk .scene-pet--pace {
+  animation:
+    scene-frames var(--duration) steps(var(--frames)) infinite,
+    scene-pet-pace 6s steps(8) infinite alternate;
+  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s)), calc(var(--scene-phase, 0s) - var(--lag, 0s) * 7);
+}
+@keyframes scene-pet-pace {
+  from { transform: translateX(-4px); }
+  to { transform: translateX(4px); }
+}
+/* A pet that hops (walk.roam: the Mchowiec), beside others on the ground: in
+   its place, a hop to a loop of its nine frames (a tenth of a second a
+   frame: up at the second, down at the seventh), forward in the air and
+   back with the land on the ground (94 px a second, as the path). */
+.scene-walk .scene-pet--hop {
+  animation:
+    scene-frames var(--duration) steps(var(--frames)) infinite,
+    scene-pet-hop var(--duration) linear infinite;
+  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s));
+}
+@keyframes scene-pet-hop {
+  0%,
+  100% { transform: translateX(0); }
+  22.2222% { transform: translateX(-19px); }
+  77.7778% { transform: translateX(19px); }
+}
+/* The same pet alone on the ground roams (the author: "mógłby skakać na
+   przykład po ekranie"): eight hops to a loop, in step with its nine frames,
+   a hop each. Six hops forward, in front of the figure, and two back,
+   turned round and behind it. On the ground it stays where it landed, so it
+   moves back with the land; in the air it hops on. Its hops go from the
+   figure's middle; with the animations off it stands at its place. */
 .scene-walk .scene-pet--roam {
+  left: 50%;
   animation:
     scene-frames var(--duration) steps(var(--frames)) infinite,
     scene-pet-roam calc(var(--duration) * 8) linear infinite;
   animation-delay: var(--scene-phase, 0s);
 }
-@keyframes scene-pet-roam {
-  0% { z-index: 3; transform: translateX(calc(var(--roam-from) - 121px)) scaleX(1); }
-  2.7778% { transform: translateX(calc(var(--roam-from) - 140px)) scaleX(1); }
-  9.7222% { transform: translateX(calc(var(--roam-from) - 72px)) scaleX(1); }
-  15.2778% { transform: translateX(calc(var(--roam-from) - 110px)) scaleX(1); }
-  22.2222% { transform: translateX(calc(var(--roam-from) - 42px)) scaleX(1); }
-  27.7778% { transform: translateX(calc(var(--roam-from) - 80px)) scaleX(1); }
-  34.7222% { transform: translateX(calc(var(--roam-from) - 12px)) scaleX(1); }
-  40.2778% { transform: translateX(calc(var(--roam-from) - 50px)) scaleX(1); }
-  47.2222% { transform: translateX(calc(var(--roam-from) + 18px)) scaleX(1); }
-  52.7778% { transform: translateX(calc(var(--roam-from) - 20px)) scaleX(1); }
-  59.7222% { transform: translateX(calc(var(--roam-from) + 48px)) scaleX(1); }
-  65.2778% { transform: translateX(calc(var(--roam-from) + 10px)) scaleX(1); }
-  72.2222% { transform: translateX(calc(var(--roam-from) + 78px)) scaleX(1); }
-  75% { z-index: 3; transform: translateX(calc(var(--roam-from) + 59px)) scaleX(1); }
-  75.001% { z-index: 1; transform: translateX(calc(var(--roam-from) + 59px)) scaleX(-1); }
-  77.7778% { transform: translateX(calc(var(--roam-from) + 40px)) scaleX(-1); }
-  84.7222% { transform: translateX(calc(var(--roam-from) - 12px)) scaleX(-1); }
-  90.2778% { transform: translateX(calc(var(--roam-from) - 50px)) scaleX(-1); }
-  97.2222% { transform: translateX(calc(var(--roam-from) - 102px)) scaleX(-1); }
-  100% { z-index: 1; transform: translateX(calc(var(--roam-from) - 121px)) scaleX(-1); }
+.calm .scene-walk .scene-pet--roam {
+  left: calc(50% + var(--x, 0px));
 }
-/* A pet that flies (scenes.js companion, walk.fly: the wisps; the author:
-   "niech lata po ekranie wtedy całym tak samo tego niebieskiego"): about
-   the whole scene, from edge to edge and from over the path up under the
-   sky, by three loops of its own. Across (scene-pet-fly-x, 16 s): twice to
-   the right in front of the figure and twice back behind it, slowing at
-   each turn; the way it faces and whether it is in front (scene-pet-fly-turn)
-   change at the turns, its tail always trailing. Up and down
-   (scene-pet-fly-y, 5.3 s), so its path is never quite the same. The
-   places are the middle of its 64 px frame in the scene's width; in a
-   Drużyna they leave out the member's place in the line (--fly-shift), so
-   each pet flies the whole scene, at its own point of the loop
-   (--fly-lag). Left out of the line's measure (scenes.js fitLine). */
+@keyframes scene-pet-roam {
+  0% { z-index: 3; transform: translateX(-121px) scaleX(1); }
+  2.7778% { transform: translateX(-140px) scaleX(1); }
+  9.7222% { transform: translateX(-72px) scaleX(1); }
+  15.2778% { transform: translateX(-110px) scaleX(1); }
+  22.2222% { transform: translateX(-42px) scaleX(1); }
+  27.7778% { transform: translateX(-80px) scaleX(1); }
+  34.7222% { transform: translateX(-12px) scaleX(1); }
+  40.2778% { transform: translateX(-50px) scaleX(1); }
+  47.2222% { transform: translateX(18px) scaleX(1); }
+  52.7778% { transform: translateX(-20px) scaleX(1); }
+  59.7222% { transform: translateX(48px) scaleX(1); }
+  65.2778% { transform: translateX(10px) scaleX(1); }
+  72.2222% { transform: translateX(78px) scaleX(1); }
+  75% { z-index: 3; transform: translateX(59px) scaleX(1); }
+  75.001% { z-index: 1; transform: translateX(59px) scaleX(-1); }
+  77.7778% { transform: translateX(40px) scaleX(-1); }
+  84.7222% { transform: translateX(-12px) scaleX(-1); }
+  90.2778% { transform: translateX(-50px) scaleX(-1); }
+  97.2222% { transform: translateX(-102px) scaleX(-1); }
+  100% { z-index: 1; transform: translateX(-121px) scaleX(-1); }
+}
+/* A pet that flies (walk.fly: the wisps; the author: "niech lata po ekranie
+   wtedy całym tak samo tego niebieskiego"): about the whole scene, from edge
+   to edge and from over the path up under the sky, by three loops of its
+   own. Across (scene-pet-fly-x, 16 s): twice to the right in front of
+   everybody and twice back behind them, slowing at each turn; the way it
+   faces and whether it is in front (scene-pet-fly-turn) change at the turns,
+   its tail always trailing. Up and down (scene-pet-fly-y, 5.3 s), so its
+   path is never quite the same. The places are the middle of its 64 px frame
+   in the scene's width (--scene-width, from scenes.js), moved to, so the
+   page is not laid out again at each frame. Beside others in the air each
+   keeps to heights of its own (scenes.js stand), and two are half a loop
+   apart, so they never meet. With the animations off each stands at its
+   place. */
 .scene-walk .scene-pet--fly {
+  --fly-start: -72px;
+  --fly-top: -128px;
+  --fly-low: -40px;
+  left: 0;
+  bottom: 0;
   animation:
     scene-frames var(--duration) steps(var(--frames)) infinite,
     scene-pet-fly-x 16s ease-in-out infinite,
     scene-pet-fly-turn 16s step-end infinite,
     scene-pet-fly-y 5.3s ease-in-out infinite;
-  animation-delay: calc(var(--scene-phase, 0s) - var(--fly-lag, 0s));
+  animation-delay: calc(var(--scene-phase, 0s) - var(--lag, 0s));
 }
-.scene-member--party .scene-pet--fly {
-  --fly-shift: calc(var(--slot) * var(--party-step) + var(--party-shift, 0px));
-  --fly-lag: calc((var(--slot) + 4) * 3.7s);
+.calm .scene-walk .scene-pet--fly {
+  left: calc(50% + var(--x, 0px));
+  bottom: var(--y, 0px);
 }
 @keyframes scene-pet-fly-x {
   0%,
-  100% { left: calc(10% - 32px - var(--fly-shift, 0px)); }
-  30% { left: calc(90% - 32px - var(--fly-shift, 0px)); }
-  52% { left: calc(22% - 32px - var(--fly-shift, 0px)); }
-  75% { left: calc(78% - 32px - var(--fly-shift, 0px)); }
+  100% { translate: calc(var(--scene-width) * 0.1 - 32px); }
+  30% { translate: calc(var(--scene-width) * 0.9 - 32px); }
+  52% { translate: calc(var(--scene-width) * 0.22 - 32px); }
+  75% { translate: calc(var(--scene-width) * 0.78 - 32px); }
 }
 @keyframes scene-pet-fly-turn {
-  0% { z-index: 3; transform: scaleX(1); }
-  30% { z-index: 1; transform: scaleX(-1); }
-  52% { z-index: 3; transform: scaleX(1); }
+  0% { z-index: 11; scale: 1; }
+  30% { z-index: 1; scale: -1 1; }
+  52% { z-index: 11; scale: 1; }
   75%,
-  100% { z-index: 1; transform: scaleX(-1); }
+  100% { z-index: 1; scale: -1 1; }
 }
 @keyframes scene-pet-fly-y {
   0%,
-  100% { bottom: 72px; }
-  30% { bottom: 128px; }
-  62% { bottom: 40px; }
+  100% { transform: translateY(var(--fly-start)); }
+  30% { transform: translateY(var(--fly-top)); }
+  62% { transform: translateY(var(--fly-low)); }
 }
 /* The aura on the way (scenes.js lightWalker): the walking figure, or the
    rider with the mount, in its light, and its motes about it. */
@@ -23804,6 +23846,162 @@ button.tcard-slot {
 
 .trail-band--frost {
   filter: drop-shadow(0 0 2px rgb(180 225 255 / 80%));
+}
+
+/* The pets that go along and the one on the portrait (pet-picker.js), over
+   the shop's cards of the others: the Walka scene, a tile for each pet to
+   tap, its number in the order in gold, and the portrait beside the same
+   tiles. */
+.pet-picker {
+  gap: 10px;
+}
+
+.pet-picker > *,
+.pet-portrait > * {
+  min-width: 0;
+}
+
+.pet-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pet-picker h2,
+.shop-more {
+  margin: 0;
+  font-size: 18px;
+}
+
+.pet-picker-part {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.pet-picker-part + .pet-picker-part {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pet-count {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-weight: 600;
+}
+
+.pet-count--full {
+  animation: pet-count-full 0.4s ease-in-out;
+}
+
+@keyframes pet-count-full {
+  0%,
+  100% { transform: none; }
+  20%,
+  60% { transform: translateX(-5px); }
+  40%,
+  80% { transform: translateX(5px); }
+}
+
+.calm .pet-count--full {
+  animation: none;
+}
+
+.pet-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 8px;
+}
+
+.pet-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 6px 2px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.pet-tile:active {
+  transform: scale(0.95);
+}
+
+.pet-tile[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.12);
+  color: var(--text);
+}
+
+/* The pet's frame, 64 px, less the empty rows over and under it. */
+.pet-tile-art {
+  flex: none;
+  width: 64px;
+  height: 48px;
+  background: 0 -4px no-repeat;
+  image-rendering: pixelated;
+}
+
+.pet-tile-art--hop {
+  background-position-y: -16px;
+}
+
+.pet-tile-art--none {
+  background: linear-gradient(var(--icon-muted), var(--icon-muted)) center / 20px 2px no-repeat;
+}
+
+.pet-tile-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.pet-tile-place {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1b1408;
+  font-family: var(--font-system);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pet-picker-hint {
+  margin: 0;
+  font-size: 15px;
+}
+
+.pet-portrait {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.pet-portrait .pet-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+}
+
+.pet-portrait-box {
+  width: 96px;
 }
 
 .shop-switch {

@@ -28,6 +28,9 @@
 // evolution and each form's since, each on the character's portrait, worn
 // and taken off as an outfit is, one look at a time, the current form's
 // worn while no other is; and the outfits bought for Punkty Systemu.
+// The Chowańce begin with the pets the character has: which of them go along
+// on an exploration, up to three, and which one stands on the portrait
+// (pet-picker.js); under them, „Do kupienia”, the cards of the others.
 
 import { formShown, mountArt, walkerSheet } from '../art.js';
 import { campStyleCard, campStylesList } from '../camp-decorations.js';
@@ -37,6 +40,8 @@ import { countOf, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { inShop, limitedGood, limitedItems, limitedLabel, limitedNews, limitedSeen } from '../limited-goods.js';
+import { motionOn } from '../motion.js';
+import { ownPets, petPicker } from '../pet-picker.js';
 import { appBuild, inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
@@ -131,6 +136,7 @@ export function mountShop(container, { params }) {
   // The Skórki's side tapped, none till a tap: a new visit, or another tab,
   // starts with the two buttons alone.
   let side = null;
+  let picker = null;
   if (paymentsOpen === null) {
     // Through Google Play only in the app from the Sklep Play (867 A): a
     // browser has nothing to buy with there (play-billing.js); on Stripe's
@@ -165,7 +171,12 @@ export function mountShop(container, { params }) {
     if (!tabs.includes(tab)) [tab] = tabs;
     const all = tab === LIMITED;
     if (all) limitedSeen(limited);
-    const sold = all ? limited : items.filter((item) => item.kind === tab.kind && inShop(item, character));
+    const pets = tab.kind === 'pet' && ownPets(character).length > 0;
+    const sold = all ? limited : items.filter((item) => item.kind === tab.kind && inShop(item, character) && !(pets && character.cosmetics.owned.includes(item.id)));
+    if (pets) {
+      picker ??= petPicker();
+      picker.render();
+    }
     // In the Skórki, „Darmowe” (the looks of evolution) and „Płatne” (the
     // outfits), each while it has something.
     const skins = tab.kind === 'outfit';
@@ -193,6 +204,8 @@ export function mountShop(container, { params }) {
       ),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
       skins && h('div', { class: 'segmented shop-sides', role: 'group', 'aria-label': t('Skórki darmowe i płatne') }, SIDES.map((each) => sideButton(each, open[each.id]))),
+      pets && picker.element,
+      pets && sold.length > 0 && h('h2', { class: 'shop-more', text: t('Do kupienia') }),
       tab.kind === 'campStyle' && campStylesList(character),
       tab.kind !== 'campStyle' &&
         (!skins || side) &&
@@ -473,6 +486,12 @@ export function mountShop(container, { params }) {
     if (!sure) return;
     await withButton(button, async () => {
       await call('POST', '/api/cosmetics/buy', { id: item.id });
+      if (item.kind === 'pet') {
+        // Its card is gone from under the thumb: its tile waits at the top.
+        toast(t('Kupiono: {name}. Wybierz, czy idzie na wyprawę.', { name: item.name }));
+        picker?.element.scrollIntoView({ block: 'start', behavior: motionOn() ? 'smooth' : 'auto' });
+        return;
+      }
       toast(t('Kupiono: {name}.', { name: item.name }));
     });
   }

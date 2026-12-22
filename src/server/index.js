@@ -66,7 +66,7 @@ import { attackConquest, challengeConquest, claimConquestChest, getConquest, set
 import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
-import { buyCosmetic, buySpace, setNameColor, wearCosmetic } from './cosmetics.js';
+import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
 import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
 import { confirmEmail, requestLink } from './email.js';
@@ -289,6 +289,7 @@ const routes = [
   ['POST', '/api/cosmetics/buy', buyCosmetic],
   ['POST', '/api/cosmetics/space', buySpace],
   ['POST', '/api/cosmetics/wear', wearCosmetic],
+  ['POST', '/api/cosmetics/pets', choosePets],
   ['POST', '/api/cosmetics/name-color', setNameColor],
   // Punkty Systemu bought for money (payments.js), only where PAYMENTS names
   // a gateway; the gateway's own news comes to /notify/<its name>.

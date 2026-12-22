@@ -5,13 +5,14 @@
 // still. They take the light of the hour in Poland, and now and then show a
 // rare moment: a bird crossing the sky, steam from the cauldron, sparks from
 // the hammer, or the shadow of a creature of the place passing far away. On
-// the way the character's aura lights it, its trail glows behind it and its
-// pet goes with it (the Sklep Systemu).
+// the way the character's aura lights it, its trail glows behind it and up
+// to three pets go with it (the Sklep Systemu; pet-places.js).
 
 import { companionRiderId, companionWalkerSheet, dishSprite, herbSprite, itemSprite, monsterSprite, placeArt, potionSprite, riderFile, riderLook, walkerSheet } from './art.js';
 import { characterLook, cosmeticOf } from './cosmetics.js';
 import { h } from './dom.js';
 import { motionOn } from './motion.js';
+import { petSpots, petsShown } from './pet-places.js';
 import { state } from './state.js';
 import { BAND_WIDTH, bandPrint, isBand } from './trail-bands.js';
 
@@ -91,22 +92,24 @@ export function loopScene(sheet, className = '', { avatar = false } = {}) {
 // The Walka scene of an exploration under way: the character in its own look
 // and skin tone (or its evolution's), or the System's figure for a look not
 // drawn walking yet, in the light of its aura, with its trail behind and its
-// pet beside it. On a Drużyna's trip the others who went walk beside it, each
-// in its own look, on its own mount and with its own aura, trail and pet
-// (640 A; a player's idea via the author: "dostawić dane klasy w danym
+// pets beside it. On a Drużyna's trip the others who went walk beside it, each
+// in its own look, on its own mount and with its own aura and trail, and with
+// its first pet while there is room (640 A; a player's idea via the author: "dostawić dane klasy w danym
 // odcieniu skóry i kolejności obok siebie w jakiejś odległości by sie nie
 // nakladaly"; since 1.12.2026 the copies of the others), and the companions
 // from the Kwatery who went walk in the same line, after them (648).
-export function walkScene(activity) {
+// `character` is another than the player's own as it is only where pets are
+// being chosen (pet-picker.js).
+export function walkScene(activity, character = state.character) {
   const walk = config()?.walk;
   if (!walk) return null;
   const stage = h('div', { class: `scene-walk scene--${dayPart()}` }, h('div', { class: 'scene-path' }));
   const party = [
-    state.character,
+    character,
     ...(activity.party?.walkers ?? []).map(wayCharacter),
     ...(activity.companions ?? []).map(companionWalker),
   ];
-  const members = party.map((character, index) => member(walk, character, index, party.length));
+  const members = party.map((each, index) => member(walk, each, index, party.length));
   stage.append(...members);
   const rides = members.flatMap((holder) => [...holder.querySelectorAll('.scene-ride')]);
   if (rides.length > 0) {
@@ -116,7 +119,7 @@ export function walkScene(activity) {
     const afoot = Math.min(...rides.map((element) => Number(element.dataset.afoot) || AFOOT));
     if (afoot !== AFOOT) stage.style.setProperty('--afoot-scale', String(afoot));
   }
-  if (members.length > 1) fitLine(stage, members);
+  arrange(stage, members, petsAlong(stage, party), boxOf(walk, members[0]));
   const land = walk.lands[activity.regionId];
   if (land) stage.style.setProperty('--land', `url("/${land}")`);
   stage.style.setProperty('--land-width', `${LAND.width * SCALE}px`);
@@ -135,30 +138,27 @@ export function walkScene(activity) {
   return { element: h('div', { class: 'scene', 'aria-hidden': 'true' }, stage), update: () => {} };
 }
 
-// The line of a Drużyna or the companions kept whole in the
-// scene (the author, 16.11.2026: „źle ustawione są postaci w wyprawie -
-// chowańca ucina”): once the scene has its width, and again when it
-// changes, the line is measured with its mounts and pets (all but a pet
-// that flies about the whole scene, as the wisps do); while it is wider
-// than the scene the step between the walkers shrinks, and then the whole
-// line moves so its middle is the scene's.
+// The scene laid out for its width: once it has one, and again when it
+// changes, never in between. The line of a Drużyna or the companions first,
+// kept whole in the scene (the author, 16.11.2026: „źle ustawione są postaci
+// w wyprawie - chowańca ucina”): it is measured with its mounts; while it is
+// wider than the scene the step between the walkers shrinks, and then the
+// whole line moves so its middle is the scene's. Then the pets, each at its
+// spot about the figures (pet-places.js), out of the line's measure.
 const LINE_MARGIN = 6;
-function fitLine(stage, members) {
-  const parts = () => members.flatMap((holder) => [...holder.querySelectorAll('.scene-walker, .scene-ride, .scene-pet:not(.scene-pet--fly)')]);
+function arrange(stage, members, pets, figure) {
+  const company = members.length > 1;
+  if (!company && pets.length === 0) return;
+  const parts = company ? members.flatMap((holder) => [...holder.querySelectorAll('.scene-walker, .scene-ride')]) : [];
   const extent = () => {
-    const rects = parts()
-      .map((part) => part.getBoundingClientRect())
-      .filter((rect) => rect.width > 0);
+    const rects = parts.map((part) => part.getBoundingClientRect()).filter((rect) => rect.width > 0);
     return rects.length > 0 ? { left: Math.min(...rects.map((rect) => rect.left)), right: Math.max(...rects.map((rect) => rect.right)) } : null;
   };
-  const fit = () => {
-    if (!stage.isConnected) return;
-    const box = stage.getBoundingClientRect();
-    if (box.width === 0) return;
+  const fitLine = (box) => {
     stage.style.removeProperty('--party-step');
     stage.style.removeProperty('--party-shift');
     let line = extent();
-    if (!line) return;
+    if (!line) return null;
     const room = box.width - 2 * LINE_MARGIN;
     if (line.right - line.left > room) {
       // The holders stand a step apart, so the first two give the step: by
@@ -169,7 +169,25 @@ function fitLine(stage, members) {
       stage.style.setProperty('--party-step', `${Math.max(24, step - shrink)}px`);
       line = extent() ?? line;
     }
-    stage.style.setProperty('--party-shift', `${Math.round(box.left + box.width / 2 - (line.left + line.right) / 2)}px`);
+    const shift = Math.round(box.left + box.width / 2 - (line.left + line.right) / 2);
+    stage.style.setProperty('--party-shift', `${shift}px`);
+    // The holders are as wide as the scene, so their places are their
+    // figures' from its middle.
+    return { half: (line.right - line.left) / 2, at: members.map((holder) => holder.offsetLeft) };
+  };
+  const fit = () => {
+    if (!stage.isConnected) return;
+    const box = stage.getBoundingClientRect();
+    if (box.width === 0) return;
+    const line = company ? fitLine(box) : null;
+    stage.style.setProperty('--scene-width', `${Math.round(box.width)}px`);
+    const shown = petsShown(pets, { width: box.width, company });
+    const spots = petSpots(shown.map((index) => pets[index]), { width: box.width, figure, line });
+    pets.forEach(({ element }, index) => {
+      const spot = spots[shown.indexOf(index)];
+      element.hidden = !spot;
+      if (spot) stand(element, spot, figure);
+    });
   };
   if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(stage);
 }
@@ -184,7 +202,7 @@ function wayCharacter(look) {
     skin: look.skin,
     evolution: look.evolution ? { current: { id: look.evolution } } : null,
     mount: look.mount ? { id: look.mount } : null,
-    cosmetics: { mountSkin: look.mountSkin, aura: look.aura, trail: look.trail, pet: look.pet, outfit: look.outfit ?? null, form: look.form ?? null },
+    cosmetics: { mountSkin: look.mountSkin, aura: look.aura, trail: look.trail, pets: look.pets, pet: look.pet, outfit: look.outfit ?? null, form: look.form ?? null },
   };
 }
 
@@ -207,8 +225,8 @@ function walkerOf(character) {
   return walkerSheet(look.classId, look.appearance, look.skin, look.evolution, look.outfit);
 }
 
-// One walker on the way, in a holder of its own with its light, its trail
-// and its pet. With others on the way (`count` over one: a Drużyna, the
+// One walker on the way, in a holder of its own with its light and its
+// trail. With others on the way (`count` over one: a Drużyna, the
 // companions) the holders stand in a line (styles.css,
 // .scene-member--party): the character in front, on the right, leading the
 // way, and each next one a step behind it to the left, on the same ground.
@@ -227,8 +245,6 @@ function member(walk, character, index, count) {
   if (aura) lightWalker(holder, figure, aura);
   const trail = cosmeticOf(worn?.trail)?.trail;
   if (trail) footprints(holder, trail, walk, figure.classList.contains('scene-ride'));
-  const pet = cosmeticOf(worn?.pet)?.pet;
-  if (pet) companion(figure, pet, figureBox(walk, figure, own));
   return holder;
 }
 
@@ -323,46 +339,67 @@ function footprints(holder, { color, style = 'glow' }, walk, riding) {
   next();
 }
 
-// The box the figure stands in on the way, as a pet takes it: its size in
-// pixels and the bottom it stands at over the scene's (in styles.css, on
-// .scene-walk): the ride's (the mount with the rider), the character's own
-// walking frame, or the System's figure.
-function figureBox(walk, figure, own) {
-  if (figure.classList.contains('scene-ride')) {
-    const pixels = (name) => Number.parseFloat(figure.style.getPropertyValue(name));
-    return { width: pixels('--ride-width'), height: pixels('--ride-height'), bottom: 'var(--ride-bottom)' };
+// The box the character stands in on the way, as its pets take it: its size
+// in pixels, whether it is a ride's (the mount with the rider), and the
+// bottom it stands at over the scene's (in styles.css, on .scene-walk): the
+// ride's, the character's own walking frame's or the System's figure's.
+function boxOf(walk, holder) {
+  const riding = holder.querySelector('.scene-ride');
+  if (riding) {
+    const pixels = (name) => Number.parseFloat(riding.style.getPropertyValue(name));
+    return { width: pixels('--ride-width'), height: pixels('--ride-height'), bottom: 'var(--ride-bottom)', riding: true };
   }
+  const own = holder.querySelector('.scene-walker--own');
   const sheet = own ? walk.walker : walk.figure;
   const size = sheet.size * (sheet.scale ?? SCALE);
-  return { width: size, height: size, bottom: own ? 'var(--walker-bottom)' : 'var(--figure-bottom)' };
+  return { width: size, height: size, bottom: own ? 'var(--walker-bottom)' : 'var(--figure-bottom)', riding: false };
 }
 
-// The pet worn on the way (the Sklep Systemu's chowaniec; the author:
-// "Zatwierdzam 540.1, 540.2 i 540.3"): its frames, drawn for the walking
-// frame's scale, where its place (pet.foot walking, pet.ride riding, in
-// data/cosmetics.json) puts them against the figure's box: across from the
-// box's front or back edge, and up from its bottom or down from its top; in
-// front of the figure, or behind it and the mount. With the animations off
-// it stands on its first frame, as the figure does. A pet that roams
-// (walk.roam: the Mchowiec; the author: "mógłby skakać na przykład po
-// ekranie") hops about the figure instead, by its keyframes from the
-// figure's middle (styles.css, scene-pet-roam); with the animations off it
-// stands at its place. A pet that flies (walk.fly: the wisps; the author:
-// "niech lata po ekranie wtedy całym tak samo tego niebieskiego") flies
-// about the whole scene, now in front of the figure and now behind it
-// (styles.css, scene-pet-fly-x); with the animations off it too stands at
-// its place.
-function companion(figure, { walk, foot, ride: riding }, box) {
-  const place = figure.classList.contains('scene-ride') ? riding : foot;
-  const motion = walk.fly ? ' scene-pet--fly' : walk.roam ? ' scene-pet--roam' : '';
-  const element = frames({ ...walk, scale: 1 }, `scene-pet${motion}`);
-  const left = (place.edge === 'front' ? box.width / 2 : -box.width / 2) + place.x;
-  const rise = place.bottom ?? box.height - place.top - walk.size;
-  element.style.left = `calc(50% + ${left}px)`;
-  element.style.bottom = `calc(${box.bottom} + ${rise}px)`;
-  if (walk.roam) element.style.setProperty('--roam-from', `${-left}px`);
-  if (place.behind) figure.before(element);
-  else figure.after(element);
+// The pets that may go with those on the way (the Sklep Systemu's chowańce;
+// the author: "Zatwierdzam 540.1, 540.2 i 540.3"), in the scene: all of the
+// character's own, up to three, in the player's order, then the first of
+// each other member, their frames drawn for the walking frame's scale. Which
+// of them show and where is `arrange`'s, with the scene's width. A trip that
+// set out before there were three has the one (`pet`) of each alone.
+function petsAlong(stage, party) {
+  const pets = party.flatMap((character, member) =>
+    (character?.cosmetics?.pets ?? [character?.cosmetics?.pet])
+      .slice(0, member === 0 ? undefined : 1)
+      .map((id) => cosmeticOf(id)?.pet)
+      .filter(Boolean)
+      .map((pet) => ({ pet, member })),
+  );
+  for (const each of pets) {
+    each.element = frames({ ...each.pet.walk, scale: 1 }, 'scene-pet');
+    each.element.hidden = true;
+    stage.append(each.element);
+  }
+  return pets;
+}
+
+// A pet at its spot (pet-places.js): where it stands, by the two properties
+// of its place (styles.css, .scene-pet), and how it moves there: it walks,
+// or keeps a pace of its own (pace), hops in its place (hop) or about the
+// figure (roam: the Mchowiec; the author: "mógłby skakać na przykład po
+// ekranie"), or flies about the whole scene, now in front of everybody and
+// now behind (fly: the wisps; the author: "niech lata po ekranie wtedy całym
+// tak samo tego niebieskiego"). With the animations off each stands on its
+// first frame at its place.
+const MOTIONS = ['walk', 'pace', 'hop', 'roam', 'fly'];
+function stand(element, { x, rise, from, z, motion, heights, lag }, figure) {
+  for (const each of MOTIONS) element.classList.toggle(`scene-pet--${each}`, each === motion);
+  // Beside others in the air it keeps to heights of its own; alone it has
+  // those of styles.css.
+  const [low, top] = heights ?? [];
+  const flight = heights ? { '--fly-low': low, '--fly-top': top, '--fly-start': Math.round(low + (top - low) * 0.36) } : { '--fly-low': null, '--fly-top': null, '--fly-start': null };
+  for (const [name, value] of Object.entries(flight)) {
+    if (value === null) element.style.removeProperty(name);
+    else element.style.setProperty(name, `${-value}px`);
+  }
+  element.style.setProperty('--x', `${x}px`);
+  element.style.setProperty('--y', from === 'figure' ? `calc(${figure.bottom} + ${rise}px)` : `${rise}px`);
+  element.style.setProperty('--lag', `${lag}s`);
+  element.style.zIndex = String(z);
 }
 
 // With a mount from the Stajnia the character rides it (the author:

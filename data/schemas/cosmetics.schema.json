@@ -190,11 +190,16 @@
                     "exclusiveMinimum": 0
                   },
                   "roam": {
-                    "description": "Skacze wokół postaci (Mchowiec): osiem skoków na pętlę, po jednym na każde przejście klatek, według scene-pet-roam w styles.css, a nie stoi w swoim miejscu (foot, ride). Arkusz to wtedy jeden skok: w powietrzu od trzeciej do siódmej klatki.",
+                    "description": "Skacze wokół postaci (Mchowiec): osiem skoków na pętlę, po jednym na każde przejście klatek, według scene-pet-roam w styles.css, a nie stoi w swoim miejscu (foot, ride). Obok innych chowańców na ziemi skacze w swoim miejscu (scene-pet-hop). Arkusz to wtedy jeden skok: w powietrzu od trzeciej do siódmej klatki.",
                     "type": "boolean"
                   },
+                  "feet": {
+                    "description": "Ile pustych wierszy klatka ma pod łapami, gdy innych niż 14 (src/client/pet-places.js).",
+                    "type": "integer",
+                    "minimum": 0
+                  },
                   "fly": {
-                    "description": "Lata po całej scenie Walki (ogniki): od krawędzi do krawędzi i od drogi pod niebo, raz przed postacią, raz za nią, według scene-pet-fly-x w styles.css, a nie stoi w swoim miejscu (foot, ride). Arkusz to ruch w miejscu, ogonem w lewo.",
+                    "description": "Lata po całej scenie Walki (ogniki): od krawędzi do krawędzi i od drogi pod niebo, raz przed postacią, raz za nią, według scene-pet-fly-x w styles.css, a nie stoi w swoim miejscu (foot, ride). Dwa naraz lecą każdy na swojej wysokości. Arkusz to ruch w miejscu, ogonem w lewo.",
                     "type": "boolean"
                   }
                 }
@@ -444,6 +449,12 @@
           }
         ]
       }
+    },
+    "petsOnTrip": {
+      "description": "Ilu chowańców naraz idzie z postacią na wyprawę (autor, 22.12.2026: „do 3”).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
     },
     "space": {
       "description": "Rozszerzenia (1633 A, 1634 A, 1641): Większy Plecak postaci (bag), Większa Skrzynia Konta całego konta (chest) i Dłuższa kolejka budowy postaci (queue), każde kupowane raz, na stałe.",
