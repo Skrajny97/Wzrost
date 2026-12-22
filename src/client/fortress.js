@@ -7,6 +7,7 @@
 // in the page's language (t(), i18n.js).
 
 import { herbSprite, resourceArt } from './art.js';
+import { atHand, costUse, withChest } from './chest-goods.js';
 import { growBar, h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
@@ -266,8 +267,16 @@ export function fortressPart(fortress, back) {
     return h('section', { class: 'fortress-transform' }, title, h('p', { text: fortress.texts.building }), h('p', { class: 'store-hint', text: t('Koniec: {time}.', { time: dateTimeFormat.format(new Date(fortress.building.endsAt)) }) }));
   }
   if (fortress.queued) return h('section', { class: 'fortress-transform' }, title, h('p', { class: 'muted', text: t('Przemiana czeka w kolejce budowy.') }));
-  const have = Object.fromEntries(walletEntries().map((entry) => [entry.id, entry.amount]));
-  const lacking = costShortfall(fortress.cost);
+  return withChest(['resource'], () => transformPart(fortress, title, back));
+}
+
+// Its cost, with the Skrzynia Konta's resources among the character's
+// (chest-goods.js), its time and the start.
+function transformPart(fortress, title, back) {
+  const mine = atHand(state.character);
+  const have = Object.fromEntries(walletEntries(mine).map((entry) => [entry.id, entry.amount]));
+  const lacking = costShortfall(fortress.cost, mine);
+  const fromChest = lacking.length === 0 && costUse(fortress.cost);
   return h(
     'section',
     { class: 'fortress-transform' },
@@ -286,6 +295,7 @@ export function fortressPart(fortress, back) {
         ),
       ),
     ),
+    fromChest && h('p', { class: 'muted', text: fromChest }),
     h('p', { class: 'building-time' }, icon('hourglass', { size: 16 }), t('Czas przemiany: {time}', { time: formatMinutes(fortress.minutes) })),
     h('button', {
       type: 'button',

@@ -42,6 +42,7 @@ import { bareCompare, bareOf, bareTitle, classFits, compareTable, findMark, item
 import { detailsFold, powerBox, powerChange, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 import { squareDoors } from '../square-doors.js';
+import { atHand, chestUse, haveText, inChest, withChest } from '../chest-goods.js';
 import { classArt } from '../class-art.js';
 import { itemPanel, itemTiles, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
 
@@ -154,6 +155,17 @@ const formBust = (character) => {
 };
 // An ingredient's picture by its group: a herb, a fish, a crop or a part.
 const supplyIcon = (one) => (one.group === 'herb' ? herbIcon(one.id) : one.group === 'fish' ? fishIcon(one.id) : one.group === 'crop' ? cropIcon(one.id) : materialIcon(one.id, 24));
+// A form of a work, made for the character with the Skrzynia Konta's goods
+// of these kinds among its own, and again once their counts come.
+const atChest = (character, kinds, form) => withChest(kinds, () => form(atHand(character)));
+// What one piece of a work takes and how many the character has, with the
+// Skrzynia Konta's among them (chest-goods.js).
+const heldBoth = (one) => t('{count} × {name} (masz {have})', { count: one.need, name: one.name, have: haveText(one.have, one.chest) });
+// Sentences in one line, those there are.
+const inLine = (...parts) => parts.filter(Boolean).join(' ');
+// What a work of `count` pieces takes out of the chest, by its ingredients.
+const chestOf = (ingredients, count) => chestUse(ingredients.map((one) => ({ name: one.name, count: one.need * count, have: one.have, chest: one.chest })));
+
 // What the character has of each, for the row high on a form (stockStrip).
 const stockOf = (list, art, count = (each) => each.count) => list.map((each) => ({ id: each.id, art: art(each), name: each.name, count: count(each) }));
 // The ingredients of `known` recipes, each once, in their order.
@@ -678,7 +690,7 @@ export function mountProfessions(container, { params, navigate }) {
       testTools(character, 'potions', t('Tryb testowy: warzenie skończy się od razu, z tym samym wynikiem.')),
       placeCard(brewing.place),
       levelCard(profession, t('warzenia')),
-      brewForm(character, brewing),
+      atChest(character, ['herb', 'pantry', 'part'], (mine) => brewForm(mine, mine.professions.brewing)),
     );
   }
 
@@ -716,13 +728,13 @@ export function mountProfessions(container, { params, navigate }) {
       workshopTab === 'storage' && storage
         ? storageCard(character)
         : workshopTab === 'exchange'
-        ? partExchange(character, workshop)
+        ? atChest(character, ['part'], (mine) => partExchange(mine, workshop))
         : [
             placeCard(workshop.place),
             levelCard(profession, t('wyrobu')),
-            craftForm(character, workshop),
-            scrollForm(character, workshop),
-            workshop.steadyScroll && scrollForm(character, workshop, 'steadyScroll'),
+            atChest(character, ['part', 'resource'], (mine) => craftForm(mine, workshop)),
+            atChest(character, ['part'], (mine) => scrollForm(mine, workshop)),
+            workshop.steadyScroll && atChest(character, ['part'], (mine) => scrollForm(mine, workshop, 'steadyScroll')),
           ],
     );
   }
@@ -1253,9 +1265,11 @@ export function mountProfessions(container, { params, navigate }) {
     // them, as in the Kuchnia: the fish and the crops in the Spiżarnia, the
     // herbs and the parts in the bag.
     const held = (one) =>
-      one.group === 'fish' || one.group === 'crop'
-        ? t('{count} × {name} (w Spiżarni {have})', { count: one.need, name: one.name, have: formatNumber(one.have) })
-        : t('{count} × {name} (w plecaku {have})', { count: one.need, name: one.name, have: formatNumber(one.have) });
+      one.chest
+        ? heldBoth(one)
+        : one.group === 'fish' || one.group === 'crop'
+          ? t('{count} × {name} (w Spiżarni {have})', { count: one.need, name: one.name, have: formatNumber(one.have) })
+          : t('{count} × {name} (w plecaku {have})', { count: one.need, name: one.name, have: formatNumber(one.have) });
     // The professions that bring a missing fish or crop; a part comes from
     // the Stół rozbiórki or the Skup złomu, as the Warsztat says.
     const SOURCES = { fish: ['fishing', 'Do Rybołówstwa'], crop: ['farming', 'Do Rolnictwa'] };
@@ -1352,8 +1366,9 @@ export function mountProfessions(container, { params, navigate }) {
         value.textContent = label;
         less.disabled = count === 1;
         more.disabled = count === most;
-        const used = [...recipe.herbs, ...ingredientsOf(recipe)].map((one) => `${one.need * count} × ${one.name}`).join(', ');
-        estimate.textContent = t('Czas warzenia: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, brewing.potionMinutes)), used });
+        const takes = [...recipe.herbs, ...ingredientsOf(recipe)];
+        const used = takes.map((one) => `${one.need * count} × ${one.name}`).join(', ');
+        estimate.textContent = inLine(t('Czas warzenia: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, brewing.potionMinutes)), used }), chestOf(takes, count));
       }
       set(count);
       const start = h('button', {
@@ -1430,7 +1445,8 @@ export function mountProfessions(container, { params, navigate }) {
     // the slider hides (the author, 3.12.2026: „Spraw by ten suwak poziomów
     // można było ukryć jednym kliknięciem opcji…”); kept for the next visit.
     const topLevel = () => craftChoice.topLevel !== false;
-    const partCount = (id) => character.crafting.parts.find((part) => part.id === id)?.count ?? 0;
+    const ownPart = (id) => character.crafting.parts.find((part) => part.id === id);
+    const partCount = (id) => ownPart(id)?.count ?? 0;
     const need = (resource) => resource.amount * rarity.step;
     // What one item of the pattern takes at the items' level.
     const costOf = () => patternCost(pattern, itemLevel, workshop.levelCost);
@@ -1562,11 +1578,11 @@ export function mountProfessions(container, { params, navigate }) {
     function shortage({ byParts, byResources }) {
       const cost = costOf();
       const lines = [];
-      if (byParts === 0) lines.push(t('Brakuje części: {name} (masz {have}, potrzeba {need}).', { name: rarity.part.name, have: formatNumber(partCount(rarity.part.id)), need: formatNumber(cost.parts) }));
+      if (byParts === 0) lines.push(t('Brakuje części: {name} (masz {have}, potrzeba {need}).', { name: rarity.part.name, have: haveText(partCount(rarity.part.id), ownPart(rarity.part.id)?.chest), need: formatNumber(cost.parts) }));
       if (byResources === 0) {
         for (const resource of cost.resources) {
           const have = character.resources[resource.id] ?? 0;
-          if (have < need(resource)) lines.push(t('Brakuje zasobów: {name} (masz {have}, potrzeba {need}).', { name: resource.name, have: formatNumber(have), need: formatNumber(need(resource)) }));
+          if (have < need(resource)) lines.push(t('Brakuje zasobów: {name} (masz {have}, potrzeba {need}).', { name: resource.name, have: haveText(have, inChest('resource', resource.id)), need: formatNumber(need(resource)) }));
         }
       }
       return [
@@ -1641,7 +1657,11 @@ export function mountProfessions(container, { params, navigate }) {
           count === 1
             ? t('Czas wyrobu jednego przedmiotu: {time}', { time: each })
             : t('Czas wyrobu: {time}, po {each} na przedmiot', { time: formatMinutes(workMinutes(count, rarity.itemMinutes)), each });
-        estimate.textContent = t('{time}. Zużyjesz: {used}.', { time, used: used.join(', ') });
+        const fromChest = chestUse([
+          { name: rarity.part.name, count: cost.parts * count, have: partCount(rarity.part.id), chest: ownPart(rarity.part.id)?.chest },
+          ...cost.resources.map((resource) => ({ name: resource.name, count: need(resource) * count, have: character.resources[resource.id] ?? 0, chest: inChest('resource', resource.id) })),
+        ]);
+        estimate.textContent = inLine(t('{time}. Zużyjesz: {used}.', { time, used: used.join(', ') }), fromChest);
       }
       set(count);
       const chance = Math.round(rarity.chance * 100);
@@ -1730,9 +1750,9 @@ export function mountProfessions(container, { params, navigate }) {
                 'span',
                 { class: 'item-meta shop-meta' },
                 h('strong', { class: 'shop-price', text: t('{count} × {name} za 1', { count: formatNumber(exchange.rate), name: source.name }) }),
-                h('span', { text: t('masz {count}', { count: formatNumber(part.count) }) }),
+                h('span', { text: t('masz {count}', { count: haveText(part.count, part.chest) }) }),
               ),
-              h('span', { class: 'item-meta', text: t('{name}: masz {count}', { name: source.name, count: formatNumber(source.count) }) }),
+              h('span', { class: 'item-meta', text: t('{name}: masz {count}', { name: source.name, count: haveText(source.count, source.chest) }) }),
             ),
             h(
               'span',
@@ -1786,7 +1806,10 @@ export function mountProfessions(container, { params, navigate }) {
     function set(next) {
       count = Math.min(most, Math.max(1, next));
       pieces.show(count);
-      costs.textContent = t('Oddasz {given} × {from} i dostaniesz {amount} × {to}.', { given: formatNumber(count * rate), from: source.name, amount: formatNumber(count), to: part.name });
+      costs.textContent = inLine(
+        t('Oddasz {given} × {from} i dostaniesz {amount} × {to}.', { given: formatNumber(count * rate), from: source.name, amount: formatNumber(count), to: part.name }),
+        chestUse([{ name: source.name, count: count * rate, have: source.count, chest: source.chest }]),
+      );
       go.textContent = t('Wymień {count}', { count: formatNumber(count) });
     }
     set(count);
@@ -1798,9 +1821,9 @@ export function mountProfessions(container, { params, navigate }) {
           'div',
           { class: 'item-head' },
           h('span', { class: 'item-art', vars: { '--rarity': part.color } }, materialIcon(part.id, 32)),
-          h('div', {}, h('h2', { class: 'item-title', vars: { '--rarity': part.color }, text: part.name }), h('p', { class: 'item-meta', text: t('masz {count}', { count: formatNumber(part.count) }) })),
+          h('div', {}, h('h2', { class: 'item-title', vars: { '--rarity': part.color }, text: part.name }), h('p', { class: 'item-meta', text: t('masz {count}', { count: haveText(part.count, part.chest) }) })),
         ),
-        h('p', { class: 'sheet-text', text: t('{name}: masz {count}', { name: source.name, count: formatNumber(source.count) }) }),
+        h('p', { class: 'sheet-text', text: t('{name}: masz {count}', { name: source.name, count: haveText(source.count, source.chest) }) }),
         costs,
       ),
       pieces.node,
@@ -2056,7 +2079,7 @@ export function mountProfessions(container, { params, navigate }) {
     ];
     const card = (...children) => h('section', { class: 'card gather-card', 'aria-labelledby': titleId }, head, children);
     if (scroll.hidden) return card(h('p', { class: 'system-hint', text: scroll.hint }));
-    const have = character.crafting.parts.find((part) => part.id === scroll.part.id)?.count ?? 0;
+    const { count: have = 0, chest = 0 } = character.crafting.parts.find((part) => part.id === scroll.part.id) ?? {};
     const most = Math.floor(have / scroll.parts);
     const needs = t('Jeden zwój to {count} × {part} i {time}.', { count: formatNumber(scroll.parts), part: scroll.part.name, time: formatMinutes(workMinutes(1, scroll.minutes)) });
     if (most === 0) {
@@ -2094,7 +2117,10 @@ export function mountProfessions(container, { params, navigate }) {
       more.disabled = count === most;
       const each = formatMinutes(workMinutes(1, scroll.minutes));
       const time = count === 1 ? t('Czas jednego zwoju: {time}', { time: each }) : t('Czas: {time}, po {each} na zwój', { time: formatMinutes(workMinutes(count, scroll.minutes)), each });
-      estimate.textContent = t('{time}. Zużyjesz: {used}.', { time, used: `${formatNumber(scroll.parts * count)} × ${scroll.part.name}` });
+      estimate.textContent = inLine(
+        t('{time}. Zużyjesz: {used}.', { time, used: `${formatNumber(scroll.parts * count)} × ${scroll.part.name}` }),
+        chestUse([{ name: scroll.part.name, count: scroll.parts * count, have, chest }]),
+      );
     }
     set(count);
     const start = h('button', {
@@ -2746,7 +2772,7 @@ export function mountProfessions(container, { params, navigate }) {
       testTools(character, 'dishes', t('Tryb testowy: gotowanie skończy się od razu, z tym samym wynikiem.')),
       placeCard(cooking.place, cooking.about),
       levelCard(profession, t('gotowania')),
-      cookForm(character, cooking),
+      atChest(character, ['herb', 'pantry'], (mine) => cookForm(mine, mine.professions.cooking)),
     );
   }
 
@@ -2771,9 +2797,11 @@ export function mountProfessions(container, { params, navigate }) {
     };
     // Where an ingredient is kept, and what it has there.
     const held = (ingredient) =>
-      ingredient.group === 'herb'
-        ? t('{count} × {name} (w plecaku {have})', { count: ingredient.need, name: ingredient.name, have: formatNumber(ingredient.have) })
-        : t('{count} × {name} (w Spiżarni {have})', { count: ingredient.need, name: ingredient.name, have: formatNumber(ingredient.have) });
+      ingredient.chest
+        ? heldBoth(ingredient)
+        : ingredient.group === 'herb'
+          ? t('{count} × {name} (w plecaku {have})', { count: ingredient.need, name: ingredient.name, have: formatNumber(ingredient.have) })
+          : t('{count} × {name} (w Spiżarni {have})', { count: ingredient.need, name: ingredient.name, have: formatNumber(ingredient.have) });
     const recipeMeta = (each) => `${t('w Spiżarni: {count}', { count: formatNumber(each.count) })}${each.most === 0 ? ` · ${t('brak składników')}` : ''}`;
     // The professions that bring what is missing.
     const SOURCES = { fish: ['fishing', 'Do Rybołówstwa'], crop: ['farming', 'Do Rolnictwa'], herb: ['herbalism', 'Do Zielarstwa'] };
@@ -2859,7 +2887,7 @@ export function mountProfessions(container, { params, navigate }) {
         less.disabled = count === 1;
         more.disabled = count === most;
         const used = recipe.ingredients.map((ingredient) => `${ingredient.need * count} × ${ingredient.name}`).join(', ');
-        estimate.textContent = t('Czas gotowania: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, cooking.dishMinutes)), used });
+        estimate.textContent = inLine(t('Czas gotowania: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, cooking.dishMinutes)), used }), chestOf(recipe.ingredients, count));
       }
       set(count);
       const start = h('button', {
@@ -2992,7 +3020,7 @@ export function mountProfessions(container, { params, navigate }) {
               levelCard(profession, t('pracy')),
               // The Oprawianie's figure and „Z plecaka” show also with no
               // one free, dim (21.11.2026).
-              setting ? setForm(character, jewelcrafting) : jewelForm(character, jewelcrafting),
+              atChest(character, ['mineral'], (mine) => (setting ? setForm : jewelForm)(mine, mine.professions.jewelcrafting)),
             ],
     );
   }
@@ -3112,10 +3140,10 @@ export function mountProfessions(container, { params, navigate }) {
       needs.textContent = t('Rzadkość: {rarity}. Na sztukę: 1 × {gem} (masz {gems}) i {count} × {ore} (masz {ores}).', {
         rarity: rarity.name,
         gem: rarity.gem.name,
-        gems: formatNumber(rarity.gem.have),
+        gems: haveText(rarity.gem.have, rarity.gem.chest),
         count: formatNumber(oresEach()),
         ore: rarity.ore.name,
-        ores: formatNumber(rarity.ore.have),
+        ores: haveText(rarity.ore.have, rarity.ore.chest),
       });
       const plan = affordable();
       if (plan.most === 0) {
@@ -3130,7 +3158,7 @@ export function mountProfessions(container, { params, navigate }) {
     function shortage({ byGems, byOre }) {
       const lines = [];
       if (byGems === 0) lines.push(t('Brakuje kamienia: {name} (masz 0, potrzeba 1).', { name: rarity.gem.name }));
-      if (byOre === 0) lines.push(t('Brakuje kruszcu: {name} (masz {have}, potrzeba {need}).', { name: rarity.ore.name, have: formatNumber(rarity.ore.have), need: formatNumber(oresEach()) }));
+      if (byOre === 0) lines.push(t('Brakuje kruszcu: {name} (masz {have}, potrzeba {need}).', { name: rarity.ore.name, have: haveText(rarity.ore.have, rarity.ore.chest), need: formatNumber(oresEach()) }));
       return [
         lines.map((text) => h('p', { class: 'herb-room herb-room--full', text })),
         (byGems === 0 || byOre === 0) && h('p', { class: 'muted', text: t('Kamienie i kruszce wydobędziesz w Górnictwie.') }),
@@ -3205,7 +3233,13 @@ export function mountProfessions(container, { params, navigate }) {
           count === 1
             ? t('Czas wyrobu jednej sztuki: {time}', { time: each })
             : t('Czas wyrobu: {time}, po {each} na sztukę', { time: formatMinutes(workMinutes(count, rarity.itemMinutes)), each });
-        estimate.textContent = t('{time}. Zużyjesz: {used}.', { time, used: `${formatNumber(count)} × ${rarity.gem.name}, ${formatNumber(count * oresEach())} × ${rarity.ore.name}` });
+        estimate.textContent = inLine(
+          t('{time}. Zużyjesz: {used}.', { time, used: `${formatNumber(count)} × ${rarity.gem.name}, ${formatNumber(count * oresEach())} × ${rarity.ore.name}` }),
+          chestUse([
+            { name: rarity.gem.name, count, have: rarity.gem.have, chest: rarity.gem.chest },
+            { name: rarity.ore.name, count: count * oresEach(), have: rarity.ore.have, chest: rarity.ore.chest },
+          ]),
+        );
       }
       set(count);
       const start = h('button', {
@@ -3306,7 +3340,8 @@ export function mountProfessions(container, { params, navigate }) {
     const itemArt = (each) => (each.core ? coreSlotArt() : (itemSprite(each) ?? icon('ring', { size: 24 })));
     const titleOf = (each) => (each.core ? each.name : itemTitle(each));
     const gemNow = (each) => (each.gem ? `${each.gem.name} +${percentText(each.gem.bonus)}` : t('bez kamienia'));
-    const gemMeta = (each) => `+${percentText(each.bonus)} · ${t('w plecaku: {count}', { count: formatNumber(each.have) })} · ${formatMinutes(each.minutes)}`;
+    const gemMeta = (each) =>
+      `+${percentText(each.bonus)} · ${each.chest ? t('masz: {have}', { have: haveText(each.have, each.chest) }) : t('w plecaku: {count}', { count: formatNumber(each.have) })} · ${formatMinutes(each.minutes)}`;
     // A gem's mark on a slot: its picture in a ring of its colour, or a
     // dashed socket when the item has none.
     const gemMark = (gem) => {
@@ -3537,7 +3572,7 @@ export function mountProfessions(container, { params, navigate }) {
               ? t('Wszystkie liczby wchłoniętych Artefaktów wzrosną o {bonus}.', { bonus: percentText(gem.bonus) })
               : t('Wszystkie liczby przedmiotu wzrosną o {bonus}, każda co najmniej o 1.', { bonus: percentText(gem.bonus) }),
           }),
-          h('p', { class: 'herb-estimate', text: t('Czas oprawiania: {time}. Zużyjesz: 1 × {gem}.', { time: formatMinutes(gem.minutes), gem: gem.name }) }),
+          h('p', { class: 'herb-estimate', text: inLine(t('Czas oprawiania: {time}. Zużyjesz: 1 × {gem}.', { time: formatMinutes(gem.minutes), gem: gem.name }), chestUse([{ name: gem.name, count: 1, have: gem.have, chest: gem.chest }])) }),
           item.gem && !same && !weaker && h('p', { class: 'herb-room herb-room--full', text: t('Nowy kamień zniszczy obecny: {gem}.', { gem: gemNow(item) }) }),
           same && h('p', { class: 'herb-room', text: item.core ? t('{gem} już tkwi w Rdzeniu.', { gem: gem.name }) : t('{gem} już tkwi w tym przedmiocie.', { gem: gem.name }) }),
           weaker &&

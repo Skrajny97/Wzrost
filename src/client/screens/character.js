@@ -8,6 +8,7 @@ import { bonusList } from '../bonuses.js';
 import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
 import { bindingNote, sureToBind } from '../binding.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
+import { atHand, costUse, haveText, inChest, needAtHand, needUse, withChest } from '../chest-goods.js';
 import { chestPut } from '../chest-put.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
@@ -2581,8 +2582,13 @@ const anvilPower = ({ item, change }) =>
 // card after it: by default those of the character's own item; a
 // companion's item has its own (companions.js).
 export function anvilSection(item, busy, open = false, { send = (choices) => call('POST', `/api/items/${item.id}/upgrade`, choices), reopen = reopenOwned } = {}) {
+  if (!item.anvil) return null;
+  // The Skrzynia Konta's goods pay too (chest-goods.js).
+  return withChest(['resource', 'material', 'scroll'], () => anvilPart(item, busy, open, { send, reopen }));
+}
+
+function anvilPart(item, busy, open, { send, reopen }) {
   const anvil = item.anvil;
-  if (!anvil) return null;
   const title = h('p', { class: 'compare-title', text: t('Kowadło') });
   if (anvil.level >= anvil.max) {
     return h('div', { class: 'compare anvil' }, title, h('p', { class: 'muted', text: t('Przedmiot ma najwyższe ulepszenie: +{max}.', { max: anvil.max }) }));
@@ -2595,15 +2601,17 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
         : t('Kowadło na poziomie {level} ulepsza do +{level}. Rozbuduj je w obozie, żeby iść wyżej.', { level: anvil.cap });
     return h('div', { class: 'compare anvil' }, title, h('p', { class: 'system-hint', text: hint }), h('a', { class: 'link-button', href: '#/oboz/anvil', onClick: closeSheet, text: t('Przejdź do Kowadła') }));
   }
-  const have = Object.fromEntries(walletEntries().map((entry) => [entry.id, entry]));
+  const mine = atHand(state.character);
+  const have = Object.fromEntries(walletEntries(mine).map((entry) => [entry.id, entry]));
   const short = Object.entries(next.cost).some(([resource, amount]) => (have[resource]?.amount ?? 0) < amount);
   // From +5 on materials of the item's rarity too (proposal 4: "Wyższe
   // ulepszenia biorą też materiał rzadkości przedmiotu"), since #295 the
   // one material of the rarity: the pieces held (`have`) and those the
   // server takes (`takes`, null while too few).
-  const need = next.materials;
+  const need = needAtHand(next.materials);
   const lacks = Boolean(need && !need.takes);
   const missing = short || lacks;
+  const fromChest = !missing && [costUse(next.cost), needUse(need)].filter(Boolean).join(' ');
   const rarityName = need ? (state.content.rarities.find((rarity) => rarity.id === need.rarity)?.name ?? need.rarity) : '';
   const paid = need ? t('złoto, rudę i materiały') : t('złoto i rudę');
   const risk =
@@ -2631,10 +2639,10 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
   // utrwalenia only where a failure would take a level (the author's of
   // 4.11.2026); the boxes start empty, so a scroll goes only when the player
   // says so.
-  const scrolls = state.character.scrolls ?? 0;
+  const scrolls = (state.character.scrolls ?? 0) + inChest('scroll', 'ward-scroll');
   const ward =
     next.breakChance > 0 && scrolls > 0 ? h('input', { type: 'checkbox', class: 'avoid-rare-box', id: `ward-${item.id}`, 'aria-describedby': `ward-note-${item.id}` }) : null;
-  const steadyScrolls = state.character.steadyScrolls ?? 0;
+  const steadyScrolls = (state.character.steadyScrolls ?? 0) + inChest('scroll', 'steady-scroll');
   const steady =
     anvil.level > 0 && steadyScrolls > 0 ? h('input', { type: 'checkbox', class: 'avoid-rare-box', id: `steady-${item.id}`, 'aria-describedby': `steady-note-${item.id}` }) : null;
   const failed = (done) => {
@@ -2704,6 +2712,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
     ),
     // Which pieces go: the server's pick (481 B).
     need && !lacks && h('p', { class: 'muted', text: t('Ulepszenie weźmie: {pieces}.', { pieces: piecesText(need.takes) }) }),
+    fromChest && h('p', { class: 'muted', text: fromChest }),
     lacks && h('p', { class: 'system-hint', text: t('To ulepszenie bierze też {count} szt. materiałów tej samej rzadkości co przedmiot.', { count: formatNumber(need.count) }) }),
     // A material of the item's rarity, from the guild (346 A): what is
     // missing in all, of whichever material is asked for.
@@ -2715,7 +2724,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
         { class: 'avoid-rare', for: `ward-${item.id}` },
         ward,
         scrollArt('ward-scroll', 24),
-        h('span', { text: t('Użyj Zwoju ochronnego (masz {count})', { count: formatNumber(scrolls) }) }),
+        h('span', { text: t('Użyj Zwoju ochronnego (masz {count})', { count: haveText(scrolls, inChest('scroll', 'ward-scroll')) }) }),
       ),
     ward && h('p', { class: 'muted', id: `ward-note-${item.id}`, text: t('Zwój chroni przed rozpadem, ale nie przed spadkiem ulepszenia. Przepada przy tej próbie.') }),
     steady &&
@@ -2724,7 +2733,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
         { class: 'avoid-rare', for: `steady-${item.id}` },
         steady,
         scrollArt('steady-scroll', 24),
-        h('span', { text: t('Użyj Zwoju utrwalenia (masz {count})', { count: formatNumber(steadyScrolls) }) }),
+        h('span', { text: t('Użyj Zwoju utrwalenia (masz {count})', { count: haveText(steadyScrolls, inChest('scroll', 'steady-scroll')) }) }),
       ),
     steady && h('p', { class: 'muted', id: `steady-note-${item.id}`, text: t('Po nieudanej próbie przedmiot zostaje na swoim poziomie. Zwój przepada przy tej próbie.') }),
     next.breakChance > 0 && !ward && canGet && h('p', { class: 'system-hint', text: where(t('Zwój ochronny chroni przed rozpadem na Kowadle.'), state.character.professions?.workshop?.scroll) }),
@@ -2737,7 +2746,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
       class: 'button button--system',
       disabled: busy || missing,
       onClick: upgrade,
-      text: short ? t('Brakuje: {what}', { what: costShortfall(next.cost).join(', ') }) : missing ? t('Brakuje materiału') : t('Ulepsz do +{level}', { level: next.level }),
+      text: short ? t('Brakuje: {what}', { what: costShortfall(next.cost, mine).join(', ') }) : missing ? t('Brakuje materiału') : t('Ulepsz do +{level}', { level: next.level }),
     }),
   );
   if (open) return full;
@@ -2745,7 +2754,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
   // "Niech Ulepsz jeśli chodzi o przedmiot nie otwiera się tylko pokazuje
   // czego brakuje jeśli nie da się ulepszyć").
   const lacking = [
-    ...costShortfall(next.cost),
+    ...costShortfall(next.cost, mine),
     lacks && t('{count} szt. materiałów ({rarity}): to ulepszenie bierze {need} szt.', { count: formatNumber(need.count - need.have), rarity: rarityName, need: formatNumber(need.count) }),
   ].filter(Boolean);
   const note = h('p', { class: 'region-warning', role: 'status', hidden: true });

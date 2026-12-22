@@ -30,6 +30,7 @@ import { mountLabyrinth } from '../labyrinth.js';
 import { trialHallCards } from '../trial-hall.js';
 import { mountPvpArena } from '../pvp-arena.js';
 import { stableCard } from '../stable.js';
+import { chestTold, chestUse, haveText, inChest, needAtHand, needUse, withChest } from '../chest-goods.js';
 import { stackName, stitchChange, tanneryCard } from '../tannery.js';
 import { wantedCard } from '../wanted.js';
 import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from '../hermit.js';
@@ -572,9 +573,11 @@ export function mountSettlement(container, { params = {} } = {}) {
   // graficznie to przedstawić"). `need` is the materials' count and rarity
   // with the pieces of that rarity held (`have`; since #295 the one material
   // of the rarity) and those the server takes (`takes`, null while too
-  // few), or null; `takes` and `rule` are the
+  // few), or null, the Skrzynia Konta's counted with them (chest-goods.js);
+  // `takes` and `rule` are the
   // sentences on them (t(), with {pieces}, and {count} and {rarity}).
-  function costPart({ gold, need, title, takes, rule }) {
+  function costPart({ gold, need: own, title, takes, rule }) {
+    const need = needAtHand(own);
     const goldShort = Math.max(0, gold - state.character.gold);
     const chip = (art, label, have, wanted) =>
       h('li', { class: `cost${have < wanted ? ' cost--missing' : ''}` }, art, h('span', { text: label }), h('strong', { text: `${formatNumber(have)} / ${formatNumber(wanted)}` }));
@@ -599,6 +602,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             class: 'muted',
             text: need.takes ? t(takes, { pieces: piecesText(need.takes) }) : t(rule, { count: formatNumber(need.count), rarity: need.rarityName }),
           }),
+        needUse(need) && h('p', { class: 'muted', text: needUse(need) }),
         missing.length > 0 && h('p', { class: 'region-warning', text: t('Brakuje: {what}.', { what: missing.join(', ') }) }),
         materialShort > 0 && h('p', { class: 'system-hint', text: t('Materiały tej rzadkości wypadają ze stworów na wyprawach. Kupisz je też na Targowisku.') }),
         // A material of the rarity, from the guild (346 A): what is missing
@@ -651,22 +655,26 @@ export function mountSettlement(container, { params = {} } = {}) {
       const item = data.imbue.items.find((one) => one.id === itemId);
       if (!item) return pickItem();
       const now = item.element && data.imbue.elements.find((one) => one.element === item.element);
+      // The same parts of the item's rarity, whatever the element (#308), the
+      // Skrzynia Konta's among those at hand (chest-goods.js).
+      const chest = inChest('part', item.part.id);
+      const cost = { ...item.part, have: item.part.have + chest, chest };
+      const head = h('div', { class: 'settlement-reforge-item' }, itemHead(item));
+      chestTold(['part'], () => head.isConnected && pickElement(itemId));
       fill(
         body,
         h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
-        h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
+        head,
         // A new element takes the place of the old one, on a weapon and on
         // armour alike (#342; from #193 armour kept its first).
         now && h('p', { class: 'muted', text: t('Ma już żywioł: {element}. Nowy zastąpi stary.', { element: now.name }) }),
         // Where the parts come from, while they are short (#308).
-        item.part.have < item.part.count &&
+        cost.have < cost.count &&
           h('p', { class: 'system-hint', text: t('Części tej rzadkości kupisz na Ladzie złomiarza i na Targowisku, a Stół rozbiórki robi je z rozebranych przedmiotów tej rzadkości.') }),
         data.imbue.elements.map((element) => {
           // What it gives (#342): a weapon extra damage of the element on top
           // of every blow, an armour piece resistance to it.
           const gives = item.gives.share !== undefined ? `${element.damage} +${Math.round(item.gives.share * 100)}%` : `${element.resist} +${formatNumber(item.gives.resist)}`;
-          // The same parts of the item's rarity, whatever the element (#308).
-          const cost = item.part;
           const ready = cost.have >= cost.count && state.character.gold >= item.gold && item.element !== element.element;
           return h(
             'div',
@@ -674,7 +682,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             h('p', {}, h('strong', { text: capital(element.name) }), ` · ${gives}`),
             h('p', {
               class: 'muted',
-              text: t('{gold} zł. i {count} × {material} (masz {have})', { gold: formatNumber(item.gold), count: cost.count, material: cost.name, have: formatNumber(cost.have) }),
+              text: t('{gold} zł. i {count} × {material} (masz {have})', { gold: formatNumber(item.gold), count: cost.count, material: cost.name, have: haveText(cost.have, cost.chest) }),
             }),
             h('button', {
               type: 'button',
@@ -792,8 +800,11 @@ export function mountSettlement(container, { params = {} } = {}) {
               }),
           }),
         );
+        shown = cost.element[0];
       };
+      let shown = null;
       draw();
+      chestTold(['material'], () => shown.isConnected && draw());
     }
 
     // The affixes she drew: the one tapped goes on the item.
@@ -1271,8 +1282,11 @@ export function mountSettlement(container, { params = {} } = {}) {
               }),
           }),
         );
+        shown = cost.element[0];
       };
+      let shown = null;
       draw();
+      chestTold(['material'], () => shown.isConnected && draw());
     }
 
     function showResult(raised) {
@@ -1304,7 +1318,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     function pickCount(stack) {
       // As many pieces as the stack has and the gold pays for, one at least.
       // On a slider beside "−" and "+", as his buying and selling (#330).
-      const most = Math.max(1, Math.min(stack.count, Math.floor(state.character.gold / stack.gold)));
+      // The Skrzynia Konta's pieces count too (chest-goods.js).
+      const chest = inChest('material', stack.key);
+      const have = stack.count + chest;
+      const most = Math.max(1, Math.min(have, Math.floor(state.character.gold / stack.gold)));
       let count = 1;
       const cost = h('div', { class: 'stack' });
       const go = h('button', { type: 'button', class: 'button button--world' });
@@ -1313,7 +1330,8 @@ export function mountSettlement(container, { params = {} } = {}) {
         count = Math.min(most, Math.max(1, next));
         pieces.show(count);
         const part = costPart({ gold: stack.gold * count, need: null, title: t('Koszt przeszycia') });
-        fill(cost, part.element);
+        const fromChest = chestUse([{ name: stack.name, count, have, chest }]);
+        fill(cost, part.element, fromChest && h('p', { class: 'muted', text: fromChest }));
         go.textContent = part.goldShort > 0 ? t('Brakuje złota') : t('Przeszyj');
         go.disabled = part.goldShort > 0;
       }
@@ -1326,7 +1344,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       );
       fill(
         body,
-        stackName(stack),
+        stackName({ ...stack, count: have }),
         stitchChange(stack.rarity, stack.rarityName, stack.next, stack.nextName),
         h('p', { class: 'muted', text: t('Przeszycie jednej sztuki kosztuje {gold} zł.', { gold: formatNumber(stack.gold) }) }),
         pieces.node,
@@ -1426,6 +1444,10 @@ export function mountSettlement(container, { params = {} } = {}) {
       ),
     );
 
+  // The parts of a star at hand, the Skrzynia Konta's among them
+  // (chest-goods.js), and what it would take out of the chest.
+  const partsFor = (next) => next.have + inChest('part', next.part);
+  const starChest = (next) => chestUse([{ name: next.partName, count: next.count, have: partsFor(next), chest: partsFor(next) < next.count ? 0 : inChest('part', next.part) }]);
   // What the next star takes, as had / needed, red while short (as costPart).
   const starCost = (next) => {
     const chip = (art, label, have, wanted) =>
@@ -1434,7 +1456,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       'ul',
       { class: 'cost-list', 'aria-label': starWords('cost') },
       chip(resourceArt('gold', 16), t('Złoto'), state.character.gold, next.gold),
-      chip(materialIcon(next.part, 16), next.partName, next.have, next.count),
+      chip(materialIcon(next.part, 16), next.partName, partsFor(next), next.count),
     );
   };
 
@@ -1445,7 +1467,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       ? starWords('lockedButton', { standing: data.ascension.standing })
       : state.character.gold < next.gold
         ? starWords('noGold')
-        : next.have < next.count
+        : partsFor(next) < next.count
           ? starWords('noParts')
           : null;
 
@@ -1487,7 +1509,8 @@ export function mountSettlement(container, { params = {} } = {}) {
           ? [
               h('p', { class: 'stars-next', text: starWords('next', { star: next.star, max, chance: chanceText(next.chance) }) }),
               starCost(next),
-              view.open && next.have < next.count && h('p', { class: 'system-hint', text: starWords('partsHint') }),
+              starChest(next) && h('p', { class: 'muted', text: starChest(next) }),
+              view.open && partsFor(next) < next.count && h('p', { class: 'system-hint', text: starWords('partsHint') }),
               h('button', {
                 type: 'button',
                 class: 'button button--world',
@@ -1611,7 +1634,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           data.reforge.pending ? choiceCard(data.reforge.pending) : h('button', { type: 'button', class: 'button button--world', text: t('Zaklnij afiks'), onClick: reforgeSheet }),
           data.imbue && h('button', { type: 'button', class: 'button button--world', text: t('Zaklnij żywioł'), onClick: imbueSheet }),
         ),
-        starsCard(),
+        withChest(['part'], starsCard),
       ];
     if (resident.service === 'tavern') return tavernTabs();
     if (resident.service === 'herbalist') return herbalistCard();

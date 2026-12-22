@@ -40,6 +40,10 @@ export const state = {
   // (3.12.2026), and when the server last told it, by the page's clock.
   achievementsWaiting: 0,
   achievementsAt: -Infinity,
+  // The goods of the Skrzynia Konta as last told (chest-goods.js): whose
+  // account's, the pieces by kind and good, and when each kind was asked for,
+  // how many times something left the chest, and the answers on their way.
+  chest: { user: null, goods: {}, at: {}, moves: 0, waiting: {} },
 };
 
 const listeners = new Set();
@@ -94,6 +98,19 @@ export const handleSessionLost = (handler) => {
   onSessionLost = handler;
 };
 
+// The Skrzynia Konta's goods after an answer (chest-goods.js): those a work
+// took out of it (`fromChest`) are gone from the counts at once, and a change
+// made in the chest itself (`stale`) has the next page that needs them ask
+// again.
+function chestMoved(data, stale) {
+  if (stale) state.chest.at = {};
+  if (stale || data?.fromChest) state.chest.moves += 1;
+  for (const [kind, taken] of Object.entries(data?.fromChest ?? {})) {
+    const goods = state.chest.goods[kind];
+    if (goods) for (const [id, count] of Object.entries(taken)) goods[id] = Math.max(0, (goods[id] ?? 0) - count);
+  }
+}
+
 // Answers to actions (all but GET) shown so far. A read sent before the
 // last of them may come back after it, with the character as it was before.
 let actionsShown = 0;
@@ -111,6 +128,7 @@ export async function call(method, path, body, { hold = false } = {}) {
   try {
     data = await request(method, path, body);
   } catch (error) {
+    if (action && error instanceof ApiError && error.status === 409) state.chest.at = {};
     if (error instanceof ApiError && error.status === 401) onSessionLost();
     // The server says the character is not as this page shows it (409), or
     // the answer was lost on the way, as when the phone puts the browser in
@@ -121,6 +139,7 @@ export async function call(method, path, body, { hold = false } = {}) {
     }
     throw error;
   }
+  chestMoved(data, action && (path.startsWith('/api/chest/') || body?.fromChest === true));
   if (data && Object.hasOwn(data, 'championTag')) state.championTag = data.championTag;
   if (data && Object.hasOwn(data, 'fame')) state.fame = data.fame;
   if (data && Object.hasOwn(data, 'landBanners')) state.landBanners = data.landBanners ?? {};
