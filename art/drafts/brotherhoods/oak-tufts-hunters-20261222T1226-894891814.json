@@ -1,0 +1,14 @@
+{
+  "id": "oak-tufts-hunters",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the bare twigs of an old oak bough just coming into leaf: exactly seven small separate round tufts of small oak leaves sitting at the ends of single twigs, in muted autumn amber and ochre tones, every tuft a little cloud of leaves about 14 pixels wide with a leafy uneven edge, darker leaves below and lighter leaf tips above on the upper left, the tufts well apart from one another with wide gaps of open pale sky between them, most of the twigs still bare, the pale misty morning sky unchanged behind, no fruits, no birds, no text",
+  "style": "src/client/art/camp/quarters-3.png",
+  "input": "art/inputs/oak/bare.png",
+  "mask": "art/inputs/oak/mask-hunters.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
