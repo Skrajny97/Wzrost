@@ -1,0 +1,666 @@
+{
+  "id": "dragon-stroke-far-3",
+  "payload": {
+    "description": "the far bat wing of a copper dragon seen from its shaded back, a copper arm, long copper finger bones, a dark brown membrane with a scalloped edge and a small claw at the wrist",
+    "action": "flapping",
+    "direction": "east",
+    "view": "side",
+    "first_frame": "art/references/mounts/dragon-wing-far.png",
+    "first_frame_keypoints": [
+      {
+        "x": 0.642,
+        "y": 0.464,
+        "label": "wing_far_shoulder",
+        "z_index": 0
+      },
+      {
+        "x": 0.562,
+        "y": 0.421,
+        "label": "wing_far_elbow",
+        "z_index": 0
+      },
+      {
+        "x": 0.58,
+        "y": 0.326,
+        "label": "wing_far_wrist",
+        "z_index": 0
+      },
+      {
+        "x": 0.295,
+        "y": 0.243,
+        "label": "wing_far_finger_1",
+        "z_index": 0
+      },
+      {
+        "x": 0.432,
+        "y": 0.381,
+        "label": "wing_far_finger_2",
+        "z_index": 0
+      },
+      {
+        "x": 0.449,
+        "y": 0.464,
+        "label": "wing_far_finger_3",
+        "z_index": 0
+      }
+    ],
+    "keypoints": [
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.556,
+          "y": 0.39,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.56,
+          "y": 0.238,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.313,
+          "y": 0.236,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.432,
+          "y": 0.289,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.446,
+          "y": 0.314,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.557,
+          "y": 0.386,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.563,
+          "y": 0.218,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.31,
+          "y": 0.201,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.432,
+          "y": 0.28,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.447,
+          "y": 0.324,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.558,
+          "y": 0.382,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.567,
+          "y": 0.203,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.307,
+          "y": 0.172,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.432,
+          "y": 0.274,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.447,
+          "y": 0.335,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.559,
+          "y": 0.38,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.571,
+          "y": 0.192,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.303,
+          "y": 0.15,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.432,
+          "y": 0.269,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.448,
+          "y": 0.344,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.561,
+          "y": 0.377,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.575,
+          "y": 0.183,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.3,
+          "y": 0.131,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.432,
+          "y": 0.262,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.448,
+          "y": 0.347,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.562,
+          "y": 0.374,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.58,
+          "y": 0.174,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.295,
+          "y": 0.113,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.432,
+          "y": 0.252,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.449,
+          "y": 0.343,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.566,
+          "y": 0.373,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.589,
+          "y": 0.174,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.305,
+          "y": 0.108,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.441,
+          "y": 0.248,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.458,
+          "y": 0.339,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.569,
+          "y": 0.372,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.597,
+          "y": 0.172,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.313,
+          "y": 0.1,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.45,
+          "y": 0.241,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.467,
+          "y": 0.331,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.571,
+          "y": 0.373,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.605,
+          "y": 0.171,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.321,
+          "y": 0.091,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.457,
+          "y": 0.234,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.474,
+          "y": 0.322,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.574,
+          "y": 0.375,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.611,
+          "y": 0.173,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.327,
+          "y": 0.082,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.464,
+          "y": 0.232,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.481,
+          "y": 0.32,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.575,
+          "y": 0.382,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.616,
+          "y": 0.186,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.332,
+          "y": 0.08,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.468,
+          "y": 0.24,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.485,
+          "y": 0.33,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.576,
+          "y": 0.394,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.619,
+          "y": 0.213,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.335,
+          "y": 0.092,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.471,
+          "y": 0.261,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.488,
+          "y": 0.355,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.576,
+          "y": 0.411,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.619,
+          "y": 0.255,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.335,
+          "y": 0.126,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.472,
+          "y": 0.299,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.489,
+          "y": 0.395,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.576,
+          "y": 0.431,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.618,
+          "y": 0.311,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.334,
+          "y": 0.181,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.47,
+          "y": 0.347,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.487,
+          "y": 0.443,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ],
+      [
+        {
+          "x": 0.642,
+          "y": 0.464,
+          "label": "wing_far_shoulder",
+          "z_index": 0
+        },
+        {
+          "x": 0.575,
+          "y": 0.451,
+          "label": "wing_far_elbow",
+          "z_index": 0
+        },
+        {
+          "x": 0.614,
+          "y": 0.374,
+          "label": "wing_far_wrist",
+          "z_index": 0
+        },
+        {
+          "x": 0.33,
+          "y": 0.253,
+          "label": "wing_far_finger_1",
+          "z_index": 0
+        },
+        {
+          "x": 0.466,
+          "y": 0.399,
+          "label": "wing_far_finger_2",
+          "z_index": 0
+        },
+        {
+          "x": 0.483,
+          "y": 0.489,
+          "label": "wing_far_finger_3",
+          "z_index": 0
+        }
+      ]
+    ],
+    "template_id": "mannequin",
+    "rig": [
+      {
+        "name": "wing_far_shoulder",
+        "side": "far",
+        "parent": null,
+        "estimate": null
+      },
+      {
+        "name": "wing_far_elbow",
+        "side": "far",
+        "parent": "wing_far_shoulder",
+        "estimate": null
+      },
+      {
+        "name": "wing_far_wrist",
+        "side": "far",
+        "parent": "wing_far_elbow",
+        "estimate": null
+      },
+      {
+        "name": "wing_far_finger_1",
+        "side": "far",
+        "parent": "wing_far_wrist",
+        "estimate": null
+      },
+      {
+        "name": "wing_far_finger_2",
+        "side": "far",
+        "parent": "wing_far_wrist",
+        "estimate": null
+      },
+      {
+        "name": "wing_far_finger_3",
+        "parent": "wing_far_wrist",
+        "side": "far",
+        "estimate": null
+      }
+    ],
+    "seed": 730627770,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.009786949376265208
+  },
+  "frames": 15
+}
