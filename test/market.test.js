@@ -248,6 +248,15 @@ describe('the Targowisko through the API', () => {
     await player('Druga');
   });
 
+  test('any number of parcels is collected at once (D1 takes a hundred bound values a query)', async () => {
+    const { id } = await row('Kramarka');
+    const now = Date.now();
+    for (let n = 0; n < 60; n += 1) await (await db()).prepare("INSERT INTO market_parcels (character_id, kind, count, reason, price, created_at) VALUES (?, 'gold', 10, 'sold', 10, ?)").bind(id, now).run();
+    const collected = await act('Kramarka', 'collect', {});
+    assert.equal(collected.status, 200, JSON.stringify(collected.data));
+    assert.deepEqual([collected.data.collected.count, await gold('Kramarka')], [60, 100600]);
+  });
+
   test('the seller chooses how many hours the auction lasts, from 1 to 24', async () => {
     const herb = content.herbs[0].id;
     await (await db()).prepare('UPDATE characters SET herbs = ? WHERE name = ?').bind(JSON.stringify({ [herb]: 10 }), 'Kramarka').run();
