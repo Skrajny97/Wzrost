@@ -1,0 +1,14 @@
+{
+  "id": "person-goworek-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, a lean suntanned slavic fisherman of forty-one, a boastful wide grin with a missing tooth, a long thin brown moustache, a crumpled straw hat with fishhooks stuck in it, a wet blue-green linen shirt open at the neck, a fishing net over one shoulder, both hands spread wide apart in front of him to show the size of a huge fish, no fish in his hands, facing the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08034138536453247
+  },
+  "images": 4
+}

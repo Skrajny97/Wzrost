@@ -1,0 +1,14 @@
+{
+  "id": "person-mszczuj-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, a very big heavy slavic man of seventy-one, an old retired smith, a broad good-natured face with a wide gentle smile, a bald head with tufts of white hair growing out of his large ears, a white moustache, a hand cupped behind one ear to hear better, a worn dark leather vest over a checked grey-blue shirt, an iron frying pan hammered out of an old sword blade in the other hand, facing the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08044225647714404
+  },
+  "images": 4
+}

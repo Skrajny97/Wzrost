@@ -1,0 +1,14 @@
+{
+  "id": "person-dobrochna-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, a wiry strong slavic woman of forty-seven, a miner, a tired stubborn face with crow's feet and grey stone dust on her cheeks, dark hair with a few grey strands tied under a faded ochre headscarf, a patched brown wool jacket with rolled sleeves, a pickaxe on her shoulder, holding a small lit oil lamp in front of her chest with a hand that has only four fingers, the ring finger missing, facing the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026228896776835
+  },
+  "images": 4
+}

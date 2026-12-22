@@ -1,0 +1,14 @@
+{
+  "id": "person-gniewko-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, a skinny slavic boy of sixteen, a smith's apprentice, a freckled narrow face smudged with soot, messy straw-blond hair sticking up, his eyes squeezed tightly shut and his whole face screwed up in fear, one eyebrow noticeably higher than the other, big ears, a leather apron much too large for him over a grey linen shirt with burnt little holes, both hands holding a small smith's hammer raised beside his shoulder, facing the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08103530690405104
+  },
+  "images": 4
+}

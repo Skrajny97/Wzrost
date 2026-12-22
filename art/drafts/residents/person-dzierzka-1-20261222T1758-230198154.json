@@ -1,0 +1,14 @@
+{
+  "id": "person-dzierzka-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "a half-length portrait seen from a little further away, the whole figure from the top of the head down to the belt inside the picture with empty space above the head and at both sides, a tall broad-shouldered slavic woman of twenty-seven, a wagon driver, a cheerful wind-burnt face with red cheeks, a thick chestnut braid thrown forward over her shoulder with a piece of straw in it, a short sheepskin coat over a mustard-yellow dress, a coiled leather whip on her belt, a horse's bridle in one hand, dust on her clothes, facing the viewer, three-quarter view, isolated figure on a plain background, slavic forest village fantasy, muted natural colours",
+  "style": "src/client/art/residents/hermit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08035291351212395
+  },
+  "images": 4
+}
