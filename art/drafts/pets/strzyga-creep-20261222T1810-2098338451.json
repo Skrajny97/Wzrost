@@ -1,0 +1,14 @@
+{
+  "id": "strzyga-creep",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small tame Strzyga from old Slavic village tales, a spooky but endearing little night creature, a loyal companion: a thin small hunched body with pale blue grey skin, a big head with huge round shining golden eyes like an owl's, a wide grin with two rows of tiny sharp white teeth, wild tangled long black hair like a nest with a few dry leaves in it, long thin arms with small claws, dressed in a ragged old white linen shroud with a faded red embroidered edge, bare feet, no wings, no feathers, no beak, seen from the side in profile facing right, creeping mid-stride with one hand raised, the creature alone, no ground, no background, the whole creature inside the image, isolated on a plain background, forest fantasy",
+  "style": "art/references/pets/mossling-hop-48.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023993589577568905
+  },
+  "images": 1
+}
