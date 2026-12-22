@@ -47,6 +47,7 @@ import { attackWorldBoss, claimWorldBossChest, getWorldBoss } from './world-boss
 import { attackGuildGuardian, claimGuildExpeditionChest, getGuildExpedition } from './guild-expedition.js';
 import { claimGuildTrialChest, dropGuildTrial, getGuildTrials, openGuildTrials, takeGuildTrial } from './guild-trials.js';
 import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, thankForGuildGift } from './guild-requests.js';
+import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApplication, setApplications, sweepApplications, withdrawApplication } from './guild-applications.js';
 import { getGuildTodo } from './guild-todo.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
 import { getGuildExchange, postGuildOffer, takeGuildOffer, withdrawGuildOffer } from './guild-exchange.js';
@@ -621,6 +622,14 @@ const routes = [
   ['POST', '/api/guild/decline', declineGuildInvite],
   ['POST', '/api/guild/cancel', cancelGuildInvite],
   ['POST', '/api/guild/leave', leaveGuild],
+  // Applying to a guild (guild-applications.js).
+  ['GET', '/api/guild/recruiting', getRecruiting],
+  ['GET', '/api/guild/card', getGuildCard],
+  ['POST', '/api/guild/apply', applyToGuild],
+  ['POST', '/api/guild/withdraw', withdrawApplication],
+  ['POST', '/api/guild/applications/accept', acceptApplication],
+  ['POST', '/api/guild/applications/refuse', refuseApplication],
+  ['POST', '/api/guild/applications/settings', setApplications],
   ['POST', '/api/guild/kick', kickFromGuild],
   ['POST', '/api/guild/role', setGuildRole],
   ['POST', '/api/guild/promote', promoteGuildNovice],
@@ -865,6 +874,8 @@ export default {
       // guild's chat (guild-rally.js, 1199 A; the phones hear it from
       // sendNotifications).
       () => announceRallies(env.DB, controller.scheduledTime),
+      // The applications to the guilds past their time (guild-applications.js).
+      () => sweepApplications(env.DB, controller.scheduledTime),
       // The guild wars' rivals drawn as the week starts and their battles
       // fought every evening at 20:00 (guild-wars.js), where they are on;
       // once the Oblężenia Grodów have taken the league's place (1382 A), no

@@ -18,6 +18,7 @@ const NAMED = {
   'app.js': [1, 'the switch in the Ustawienia, which says what the mode does'],
   'companion-page.js': [8, 'simpleFor, and "Załóż najlepsze" there only then'],
   'companions.js': [1, 'simpleMode()'],
+  'guild-apply.js': [1, 'simpleMode()'],
   'market-screens.js': [3, 'simpleMode()'],
   'power.js': [10, 'the cards of Moc themselves, for those who asked for the mode'],
   'screens/character.js': [8, 'simpleMode(), and "Załóż najlepsze" there only then'],

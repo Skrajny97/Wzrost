@@ -24,7 +24,8 @@ class FakeNode {
     this.attributes = {};
     this.dataset = {};
     this.className = '';
-    this.style = { setProperty() {} };
+    const styles = new Map();
+    this.style = { setProperty: (name, value) => styles.set(name, value), getPropertyValue: (name) => styles.get(name) ?? '' };
     this.listeners = {};
     this.open = false;
     const names = () => this.className.split(' ').filter(Boolean);
@@ -63,6 +64,11 @@ class FakeNode {
     node.parentNode?.removeChild(node);
     node.parentNode = this.parentNode;
     this.parentNode?.childNodes.splice(this.parentNode.childNodes.indexOf(this), 0, node);
+  }
+  after(node) {
+    node.parentNode?.removeChild(node);
+    node.parentNode = this.parentNode;
+    this.parentNode?.childNodes.splice(this.parentNode.childNodes.indexOf(this) + 1, 0, node);
   }
   replaceChildren(...nodes) {
     for (const child of this.childNodes) if (child instanceof FakeNode) child.parentNode = null;

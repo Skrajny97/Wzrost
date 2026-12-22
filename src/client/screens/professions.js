@@ -71,7 +71,7 @@ const AVATAR_HASH = `${HOME}/${AVATAR_SLUG}`;
 // both are bought (or the second is not in this deployment).
 const nextAvatar = (avatar) => (!avatar.owned ? { avatar, which: 1 } : avatar.second && !avatar.second.owned ? { avatar: avatar.second, which: 2 } : null);
 // The Stół rozbiórki, where parts are made.
-const TABLE = '#/oboz/craft-table';
+export const TABLE = '#/oboz/craft-table';
 
 // A pattern asked for in the address (#/profesje/rzemieslnictwo/<base>,
 // #/profesje/jubilerstwo/<base>), from the Encyklopedia's „Do Warsztatu”
@@ -116,14 +116,14 @@ const atChest = (character, kinds, form) => withChest(kinds, () => form(atHand(c
 const stockOf = (list, art, count = (each) => each.count) => list.map((each) => ({ id: each.id, art: art(each), name: each.name, count: count(each) }));
 // The chances that a made item comes out upgraded already, or the level of
 // Rzemiosło it may from.
-const upgradesText = (workshop) =>
+export const upgradesText = (workshop) =>
   workshop.upgrades.length === 0
     ? t('Od {level}. poziomu Rzemiosła wyrób może wyjść od razu ulepszony.', { level: workshop.upgradesFrom })
     : t('Wyrób może wyjść od razu ulepszony: {chances}.', { chances: workshop.upgrades.map((tier) => `+${tier.upgrade} (${formatDecimal(tier.chance * 100)}%)`).join(', ') });
 
 // The chances that luck alone makes an item one or two rarities above the
 // ordered one, in the author's words.
-const luckText = (workshop) =>
+export const luckText = (workshop) =>
   t('Łut szczęścia: {one}% szans na przedmiot o wyższej rzadkości, {two}% szans na przedmiot rzadkości wyższej o 2 stopnie. Szanse rosną co 20 poziomów Rzemiosła.', {
     one: formatDecimal(workshop.luck.oneUp * 100),
     two: formatDecimal(workshop.luck.twoUp * 100),
@@ -144,13 +144,57 @@ const RARITY_LEVELS = {
     first: (vars) => t('{name} od {level}. poziomu Jubilerstwa', vars),
   },
 };
-function hiddenRarities(rarities, professionId) {
+export function hiddenRarities(rarities, professionId) {
   const hidden = rarities.filter((rarity) => rarity.hidden).map(({ name, level }) => ({ name, level }));
   if (hidden.length === 0) return null;
   const say = RARITY_LEVELS[professionId];
   if (hidden.length === 1) return h('p', { class: 'muted', text: say.one(hidden[0]) });
   const list = hidden.map((vars, index) => (index === 0 ? say.first(vars) : t('{name} od {level}.', vars))).join(', ');
   return h('p', { class: 'muted', text: t('Kolejne rzadkości: {list}', { list }) });
+}
+
+// `work`: the work in the genitive, "zbierania".
+export function levelCard(profession, work) {
+  const top = profession.xpToNext === 0;
+  const haste = Math.round((state.character?.professions?.haste ?? 0) * 1000) / 10;
+  const share = top ? 100 : (profession.xp / profession.xpToNext) * 100;
+  return h(
+    'section',
+    { class: 'card profession-card', 'aria-label': t('{name}, poziom {level}', { name: profession.name, level: profession.level }) },
+    h(
+      'p',
+      { class: 'profession-card-head' },
+      h('strong', { text: t('Poziom {level}', { level: profession.level }) }),
+      h('span', { class: 'muted', text: ` ${t('z {max}', { max: profession.maxLevel })}` }),
+    ),
+    h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${share}%` } })),
+    h('p', { class: 'muted', text: top ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} {work}.', { time: formatMinutes(profession.xpToNext - profession.xp), work }) }),
+    h('p', { class: 'profession-stats', text: profession.stats.map((stat) => `${stat.name} +${formatNumber(stat.bonus)}`).join(' · ') }),
+    // The guild's Mechanika: every work here ends that much sooner, the
+    // character's and the Awatar's (gracz (poz. 135), 3.12.2026).
+    haste > 0 && h('p', { class: 'muted', text: t('Mechanika Gildii: praca w profesjach trwa o {share}% krócej.', { share: formatDecimal(haste) }) }),
+  );
+}
+
+// What the System still hides, as shadows: a row for each level that
+// shows them, with its words (`unknown(count)` names them: "2 nieznane
+// minerały").
+export function shadows(hidden, art, unknown) {
+  const levels = [...new Set(hidden.map((each) => each.level))].sort((a, b) => a - b);
+  if (levels.length === 0) return null;
+  return h(
+    'ul',
+    { class: 'choice-rows mine-shadows' },
+    levels.map((level) => {
+      const group = hidden.filter((each) => each.level === level);
+      return h(
+        'li',
+        { class: 'choice-hidden', role: 'img', 'aria-label': `${unknown(group.length)}. ${group[0].hint}` },
+        h('span', { class: 'choice-shadows' }, group.map((each) => h('span', { class: 'choice-shadow' }, art(each.id)))),
+        h('span', { class: 'choice-meta', text: group[0].hint }),
+      );
+    }),
+  );
 }
 
 // A title with a large "Powrót" on the right, as in the report.
@@ -761,29 +805,6 @@ export function mountProfessions(container, { params, navigate }) {
     );
     if (art) card.style.setProperty('--place-art', `url("${art}")`);
     return card;
-  }
-
-  // `work`: the work in the genitive, "zbierania".
-  function levelCard(profession, work) {
-    const top = profession.xpToNext === 0;
-    const haste = Math.round((state.character?.professions?.haste ?? 0) * 1000) / 10;
-    const share = top ? 100 : (profession.xp / profession.xpToNext) * 100;
-    return h(
-      'section',
-      { class: 'card profession-card', 'aria-label': t('{name}, poziom {level}', { name: profession.name, level: profession.level }) },
-      h(
-        'p',
-        { class: 'profession-card-head' },
-        h('strong', { text: t('Poziom {level}', { level: profession.level }) }),
-        h('span', { class: 'muted', text: ` ${t('z {max}', { max: profession.maxLevel })}` }),
-      ),
-      h('div', { class: 'bar bar--xp', role: 'presentation' }, h('div', { class: 'bar-fill', style: { width: `${share}%` } })),
-      h('p', { class: 'muted', text: top ? t('Najwyższy poziom.') : t('Do następnego poziomu: {time} {work}.', { time: formatMinutes(profession.xpToNext - profession.xp), work }) }),
-      h('p', { class: 'profession-stats', text: profession.stats.map((stat) => `${stat.name} +${formatNumber(stat.bonus)}`).join(' · ') }),
-      // The guild's Mechanika: every work here ends that much sooner, the
-      // character's and the Awatar's (gracz (poz. 135), 3.12.2026).
-      haste > 0 && h('p', { class: 'muted', text: t('Mechanika Gildii: praca w profesjach trwa o {share}% krócej.', { share: formatDecimal(haste) }) }),
-    );
   }
 
   // "Odbierz raport" of a work that has ended, the character's or the
@@ -1961,27 +1982,6 @@ export function mountProfessions(container, { params, navigate }) {
       estimate,
       h('p', { class: 'muted', text: t('Zwoje nie zajmują miejsca w plecaku.') }),
       start,
-    );
-  }
-
-  // What the System still hides, as shadows: a row for each level that
-  // shows them, with its words (`unknown(count)` names them: "2 nieznane
-  // minerały").
-  function shadows(hidden, art, unknown) {
-    const levels = [...new Set(hidden.map((each) => each.level))].sort((a, b) => a - b);
-    if (levels.length === 0) return null;
-    return h(
-      'ul',
-      { class: 'choice-rows mine-shadows' },
-      levels.map((level) => {
-        const group = hidden.filter((each) => each.level === level);
-        return h(
-          'li',
-          { class: 'choice-hidden', role: 'img', 'aria-label': `${unknown(group.length)}. ${group[0].hint}` },
-          h('span', { class: 'choice-shadows' }, group.map((each) => h('span', { class: 'choice-shadow' }, art(each.id)))),
-          h('span', { class: 'choice-meta', text: group[0].hint }),
-        );
-      }),
     );
   }
 

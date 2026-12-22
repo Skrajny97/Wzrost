@@ -82,7 +82,6 @@ import {
   estimateThreat,
   explorationPace,
   faintChances,
-  threatSamples,
   faintPenalty,
   freePoints,
   gainedTimePoints,
@@ -107,8 +106,6 @@ import {
   itemUpgradeCost,
   itemProperties,
   lowLevelMultiplier,
-  lowerThreat,
-  higherThreat,
   withRareOdds,
   easyPlace,
   rareCatchUp,
@@ -182,7 +179,7 @@ import {
   warChest,
   wheelPrizes,
 } from '../src/engine/index.js';
-import { simulateMany, typicalCharacter } from '../tools/simulate.mjs';
+import { typicalCharacter } from '../tools/simulate.mjs';
 import { content, newCharacter } from './helpers/content.js';
 import { progressionBefore } from './helpers/curve-before.js';
 
@@ -2090,10 +2087,16 @@ test('the threat level follows the simulated chance of fainting', () => {
   // A level 26 mage, new to the first unsafe inner region, faints now and then on a 4-hour exploration
   // (with the slower levels of 28.10.2026 its gear lags less, so about one in twenty).
   const { character, equipped } = typicalCharacter('mage', 26, content);
-  const estimated = faintChances({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content)[240];
-  const simulated = simulateMany({ classId: 'mage', level: 26, minutes: 240, hunts: 300 }, content).faintRate;
+  // With the elites avoided on both sides; with one met for sure
+  // (22.12.2026) no lower (threat-trips.test.js).
+  const input = { character, equipped, hp: 9999, areaId: 'mossy-boulders' };
+  const estimated = faintChances({ ...input, avoidRare: true }, content)[240];
+  let fainted = 0;
+  for (let i = 0; i < 300; i++) if (simulateHunt({ ...input, avoidRare: true, name: 'Próba', minutes: 240, seed: `zagrożenie:${i}` }, content).result === 'fainted') fainted += 1;
+  const simulated = fainted / 300;
   assert.ok(simulated > 0.03, `simulated ${simulated}`);
   assert.ok(Math.abs(estimated - simulated) < 0.1, `estimated ${estimated}, simulated ${simulated}`);
+  assert.ok(faintChances(input, content)[240] >= estimated);
   assert.ok(['moderate', 'high', 'very-high'].includes(estimateThreat({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content)[240]));
 
   // An inner region far above the character is hopeless, by sample fights too.
@@ -2119,12 +2122,18 @@ test('the threat estimate for one inner region stays well within the CPU budget'
   // explorations of 1, 2 and 4 hours too, as with companions: about 1450
   // fights for each of these estimates instead of 65, 38 ms instead of 2.5
   // here, so the limits are 100 ms here and 200 ms there, from 6 and 10.
-  const limit = process.env.CI ? 200 : 100;
+  // Since 22.12.2026 those that meet the elite for sure are fought beside
+  // those without, from where the two part, and the sample fights are gone:
+  // about 1.4 times the work, so 140 and 300. Counted in the processor's
+  // time, not the clock's: beside other programs the clock told 227 ms where
+  // the work took about 95.
+  const limit = process.env.CI ? 300 : 140;
   let best = Infinity;
   for (let round = 0; round < 5; round++) {
-    const started = performance.now();
+    const started = process.cpuUsage();
     for (const { character, equipped } of cases) faintChances({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content);
-    best = Math.min(best, (performance.now() - started) / cases.length);
+    const { user, system } = process.cpuUsage(started);
+    best = Math.min(best, (user + system) / 1000 / cases.length);
   }
   assert.ok(best < limit, `the average estimate took too long: ${best.toFixed(2)} ms (limit ${limit} ms)`);
 });
@@ -2832,17 +2841,19 @@ describe('champions', () => {
     assert.deepEqual(glade.fights[0].enemies.map((enemy) => enemy.monsterId), ['basilisk']);
   });
 
-  test('the threat estimate counts the champion: a retreat in a safe region, fainting elsewhere', () => {
-    const weak = geared('mage', 24);
-    const input = { ...weak, hp: 99999, areaId: 'boar-thicket' };
-    const usual = faintChances(input, content);
-    const met = faintChances(input, always());
-    // In Wiatrołomy a lost champion fight ends the exploration without fainting.
-    assert.ok(met[60] <= usual[60] + 1e-9, `${met[60]} vs ${usual[60]}`);
+  test('the threat estimate counts the elite and the champion met for sure, but where a lost fight with them is a retreat', () => {
+    // In the safe Dzicza Głusza a lost fight with either ends the
+    // exploration without a defeat: the chance is that of the other fights,
+    // however often they come.
+    const input = { ...geared('mage', 24), hp: 99999, areaId: 'boar-thicket' };
+    assert.deepEqual(faintChances(input, always()), faintChances(input, content));
+    assert.deepEqual(faintChances({ ...input, avoidRare: true }, content), faintChances(input, content));
     // A mage below the place's levels: since the weaker creatures
     // (24.11.2026) one of its own levels hardly ever faints there.
     const glade = { ...geared('mage', 40), hp: 99999, areaId: 'glade-heart' };
-    assert.ok(faintChances(glade, always())[60] > faintChances(glade, content)[60]);
+    assert.ok(faintChances(glade, content)[60] > faintChances({ ...glade, avoidRare: true }, content)[60]);
+    // Met in every fight, more of them than the one for sure.
+    assert.ok(faintChances(glade, always())[60] >= faintChances(glade, content)[60]);
   });
 
   test('an exploration that avoids them meets neither the elite nor the champion, and its threat counts neither', () => {
@@ -2856,40 +2867,20 @@ describe('champions', () => {
       const avoids = simulateHunt({ ...hero, hp: 99999, name: 'Mira', areaId, minutes: 60, seed: `unik:${areaId}`, avoidRare: true }, game);
       assert.ok(avoids.fights.length > 0 && avoids.fights.every((fight) => !fight.elite && !fight.champion), areaId);
     }
-    // Without them, fainting in Serce Uroczyska is as likely as with neither
-    // in the game at all (a mage below the place's levels, as above). Here
-    // every exploration of the estimate meets them, so with them avoided none
-    // is left to count, and the sample fights tell it alone, as they do with
-    // neither in the game; where the odds are the game's, only the
-    // explorations that met neither count (threat-trips.test.js), which a
-    // character alone goes on too since 1429 B.
+    // Avoided, the threat is the same however often they come, as neither is
+    // met; else it is higher (a mage below the place's levels, as above).
     const glade = { ...geared('mage', 40), hp: 99999, areaId: 'glade-heart' };
-    const none = {
-      ...content,
-      balance: { ...content.balance, hunt: { ...content.balance.hunt, eliteChancePerFight: 0, championChancePerFight: 0 } },
-    };
     const avoided = faintChances({ ...glade, avoidRare: true }, game);
-    const without = faintChances(glade, none, { ...threatSamples(glade, none), trips: null });
-    for (const minutes of [15, 60]) assert.ok(Math.abs(avoided[minutes] - without[minutes]) < 1e-9, `${minutes}: ${avoided[minutes]} vs ${without[minutes]}`);
+    assert.deepEqual(avoided, faintChances({ ...glade, avoidRare: true }, content));
     assert.ok(avoided[60] < faintChances(glade, game)[60]);
   });
 
-  test('avoiding them never shows a higher threat, even where a retreat before them would end the exploration early', () => {
-    // In the safe Dzicza Głusza every fight would be the champion's: without
-    // the box the first lost one is a retreat, with it the regular fights go on.
-    const game = always();
-    // An archer far below the place (since the weaker creatures of
-    // 24.11.2026 one of 18 meets no threat there either way).
-    const hero = { ...geared('archer', 14), hp: 99999, areaId: 'boar-thicket' };
-    const threat = estimateThreat(hero, game);
-    const avoiding = estimateThreat({ ...hero, avoidRare: true }, game);
-    assert.ok(THREAT_LEVELS.indexOf(avoiding[60]) > THREAT_LEVELS.indexOf(threat[60]), `${avoiding[60]} vs ${threat[60]}`);
-    const shown = lowerThreat(avoiding, threat);
-    for (const minutes of Object.keys(threat)) {
-      assert.ok(THREAT_LEVELS.indexOf(shown[minutes]) <= THREAT_LEVELS.indexOf(threat[minutes]), minutes);
-      assert.ok(THREAT_LEVELS.indexOf(shown[minutes]) <= THREAT_LEVELS.indexOf(avoiding[minutes]), minutes);
+  test('avoiding them never shows a higher threat, nor seeking them a lower one', () => {
+    for (const hero of [{ ...geared('archer', 14), areaId: 'boar-thicket' }, { ...geared('warrior', 49), areaId: 'glade-heart' }]) {
+      const plain = faintChances({ ...hero, hp: 99999 }, content);
+      const avoiding = faintChances({ ...hero, hp: 99999, avoidRare: true }, content);
+      for (const minutes of Object.keys(plain)) assert.ok(avoiding[minutes] <= plain[minutes], `${hero.areaId}, ${minutes} min: ${avoiding[minutes]} / ${plain[minutes]}`);
     }
-    assert.deepEqual(lowerThreat({ 15: 'high', 60: 'low' }, { 15: 'moderate', 60: 'very-high' }), { 15: 'moderate', 60: 'low' });
   });
 
   test('an exploration that seeks them meets the elite and the champion twice as often, and its threat counts them so', () => {
@@ -2916,11 +2907,10 @@ describe('champions', () => {
     const plain = rareShare(false);
     const seeking = rareShare(true);
     assert.ok(seeking > plain * 1.7 && seeking < plain * 2.3, `${seeking} vs ${plain}`);
-    // Outside a safe region more of them make fainting more likely (a mage
-    // below the place's levels, as above).
+    // Outside a safe region more of them make fainting no less likely (a mage
+    // below the place's levels, as above, who meets one for sure anyway).
     const glade = { ...geared('mage', 40), hp: 99999, areaId: 'glade-heart' };
-    assert.ok(faintChances({ ...glade, seekRare: true }, content)[240] > faintChances(glade, content)[240]);
-    assert.deepEqual(higherThreat({ 15: 'high', 60: 'low' }, { 15: 'moderate', 60: 'very-high' }), { 15: 'high', 60: 'very-high' });
+    assert.ok(faintChances({ ...glade, seekRare: true }, content)[240] >= faintChances(glade, content)[240]);
   });
 
   test('in a place too easy for the character, the elite and the champion it has not met come far more often, until met', () => {

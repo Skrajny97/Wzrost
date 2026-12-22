@@ -15,6 +15,7 @@ import { say } from '../engine/text.js';
 import { content, contentIn } from './content.js';
 import { fromBase64Url } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
+import { applicationNotices } from './guild-applications.js';
 import { rallyNotices } from './guild-rally.js';
 import { waitingBehind } from './work-orders.js';
 import { accountLanguage } from './i18n.js';
@@ -148,8 +149,9 @@ export async function sendNotifications(env, now) {
 
   const due = await notificationsByUser(db, from, now);
   // The tags in the chat and the private messages made meanwhile
-  // (mentions.js), and the guilds' rallies started meanwhile (guild-rally.js).
-  for (const [userId, notices] of [...(await mentionNotices(db, from, now)), ...(await privateNotices(db, from, now)), ...(await rallyNotices(db, from, now))]) {
+  // (mentions.js), the guilds' rallies started meanwhile (guild-rally.js) and the
+  // applications to the guilds (guild-applications.js).
+  for (const [userId, notices] of [...(await mentionNotices(db, from, now)), ...(await privateNotices(db, from, now)), ...(await rallyNotices(db, from, now)), ...(await applicationNotices(db, from, now))]) {
     due.set(userId, [...(due.get(userId) ?? []), ...notices]);
   }
   const keys = await vapidKeys(db);

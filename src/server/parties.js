@@ -566,6 +566,8 @@ export async function threatCrew(db, player) {
     equipped: equippedItems(member),
     hpShare: 1,
     potions: {},
+    // For what the trip takes of it at the place (its trophies, hunts.js).
+    member,
   }));
 }
 

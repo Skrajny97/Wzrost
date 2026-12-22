@@ -4899,6 +4899,41 @@ summary {
   font-size: 15px;
 }
 
+.threat-gauge-chance > span {
+  display: block;
+}
+
+/* Both chances, with the elites and without them: a tap leads to the
+   choice. */
+.threat-gauge-both {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.threat-gauge-both svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* The poster counted in. */
+.threat-gauge-wanted {
+  margin: 0;
+  color: var(--gold);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
 .threat-gauge-advice {
   display: flex;
   align-items: flex-start;
@@ -27092,6 +27127,12 @@ button.tcard-slot {
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
 }
 
+.wanted-strength {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
 .wanted-posters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -46475,6 +46516,19 @@ button.siege-tag {
   text-align: center;
 }
 
+/* What "Unikaj" brings the chance down to. */
+.ex-hint .threat-avoid {
+  margin: -6px 0;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
 .ex-hint .threat-safer {
   min-height: 0;
   padding: 0;
@@ -49347,6 +49401,7 @@ a.wq-job:active .wq-job-art {
 .wq-card {
   padding: 0;
   overflow: hidden;
+  overflow: clip;
 }
 .wq-stage {
   position: relative;
@@ -49423,24 +49478,179 @@ a.wq-job:active .wq-job-art {
   gap: 5px;
   color: var(--system);
 }
-.wq-yields {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin: 0;
+/* What a work takes or brings: small pictures with numbers, side by side. */
+.wq-goods-title {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+.wq-goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 9px 10px;
+  margin: -4px 0 0;
   padding: 0;
   list-style: none;
+}
+.wq-good-cell {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 7px;
+  min-width: 0;
+}
+.wq-good-art .sprite,
+.wq-good-art svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+.wq-good-words {
+  display: grid;
+  align-content: start;
+  min-width: 0;
   font-family: var(--font-system);
   font-size: 13.5px;
+  line-height: 1.25;
 }
-.wq-yields li {
-  display: flex;
+.wq-good-words strong {
+  font-family: var(--font-world);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.wq-good-count,
+.wq-good-words small,
+.wq-chip {
+  color: var(--text-muted);
+}
+.wq-good-count b,
+.wq-chip b {
+  color: var(--text);
+  font-weight: 600;
+}
+.wq-good-words small {
+  font-size: 12px;
+}
+.wq-good-cell--short .wq-good-count,
+.wq-chip--short,
+.wq-chip--short b {
+  color: var(--danger);
+}
+.wq-owned {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+.wq-row span small {
+  display: block;
+  font-size: 13px;
+}
+.wq-details {
+  display: grid;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bark-line);
+}
+.wq-details .wq-row {
+  font-size: 14px;
+}
+/* The recipes, a row each: what one takes and what of it the character has. */
+.wq-recipes {
+  display: grid;
+  gap: 8px;
+}
+.wq-recipes-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.wq-recipe {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
   align-items: center;
-  gap: 5px;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px 9px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
 }
-.wq-yields .sprite {
-  width: 24px;
-  height: 24px;
+.wq-recipe:active {
+  border-color: var(--accent);
+}
+.wq-recipe-art .sprite,
+.wq-recipe-art svg {
+  display: block;
+  width: 50px;
+  height: 50px;
+  image-rendering: pixelated;
+}
+.wq-recipe--short .wq-recipe-art {
+  opacity: 0.45;
+}
+.wq-recipe-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.wq-recipe-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wq-recipe strong {
+  min-width: 0;
+  font-family: var(--font-world);
+  font-size: 15.5px;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+.wq-recipe small {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.wq-recipe-head small {
+  flex: none;
+}
+.wq-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 11px;
+  margin-top: 1px;
+}
+.wq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-system);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.wq-chip .sprite,
+.wq-chip svg {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+}
+.wq-recipe--hidden {
+  grid-template-columns: 50px minmax(0, 1fr);
+  opacity: 0.6;
+}
+.wq-recipe--hidden svg {
+  justify-self: center;
+  color: var(--accent);
 }
 /* „Co oprawić?”: the Oprawianie's figure, the others' items beside it. */
 .wq-dollpage {
@@ -49695,6 +49905,16 @@ a.wq-job:active .wq-job-art {
 [data-layout='desktop'] .wq-picks {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+[data-layout='desktop'] .wq-recipes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+[data-layout='desktop'] .wq-recipes-note {
+  grid-column: 1 / -1;
+}
+[data-layout='desktop'] .wq-goods {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
 [data-layout='desktop'] .wq-picks--jobs {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
@@ -49730,6 +49950,25 @@ a.wq-job:active .wq-job-art {
 .wq-nextbar:not(:has(> :not([hidden]))) {
   display: none;
 }
+.wq-go {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  z-index: 3;
+  display: grid;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--bark-line);
+  background: var(--surface);
+}
+[data-layout='desktop'] .wq-go {
+  bottom: 0;
+}
+/* On a short screen it would cover the choice itself. */
+@media (max-height: 799px) {
+  .wq-go {
+    position: static;
+  }
+}
 [data-layout='desktop'] .wq-nextbar {
   bottom: 0;
   margin: 0;
@@ -49749,6 +49988,12 @@ a.wq-job:active .wq-job-art {
 [data-layout='desktop'] .wq-stage .scene-stage {
   margin-top: 0;
 }
+/* With what it takes under it, the picture leaves room for it on a laptop. */
+@media (max-height: 900px) {
+  [data-layout='desktop'] .wq-stage--short {
+    height: 170px;
+  }
+}
 [data-layout='desktop'] .wq-all > .button,
 [data-layout='desktop'] .wq-stands > .button {
   justify-self: center;
@@ -49757,4 +50002,127 @@ a.wq-job:active .wq-job-art {
 [data-layout='desktop'] .wq-info .wq-all > .button {
   justify-self: stretch;
   min-width: 0;
+}
+
+/* Applying to a Gildia (guild-apply.js; 3243, 3244 A), in the rows of the
+   Targowisko (.mk-…): a guild's crest is its tag, as it has no picture. */
+.apply-crest {
+  display: grid;
+  place-items: center;
+  border-color: var(--bark-line);
+  background: var(--bg-deep);
+  color: var(--accent);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.apply-crest--big {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  font-size: 20px;
+}
+
+.apply-head .item-title {
+  color: var(--text);
+}
+
+.apply-field {
+  display: grid;
+  gap: 8px;
+}
+
+.apply-field .mk-label > span + span {
+  flex: none;
+  white-space: nowrap;
+}
+
+.apply-word {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--system-line);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 17px;
+  resize: none;
+}
+
+/* One who waits: the row, the words, and the two answers under them. */
+.apply-one {
+  display: grid;
+  gap: 6px;
+  padding: 4px 0 10px;
+}
+
+.apply-face {
+  overflow: hidden;
+}
+
+.apply-face > * {
+  width: 100%;
+  height: 100%;
+}
+
+.apply-quote,
+.apply-aside,
+.apply-actions {
+  margin: 0 0 0 54px;
+}
+
+.apply-quote {
+  color: var(--text);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.apply-report {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.apply-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apply-actions .button {
+  width: 100%;
+  min-height: 40px;
+}
+
+@container (min-width: 560px) {
+  .apply-actions {
+    grid-template-columns: repeat(2, 150px);
+  }
+}
+
+.apply-settings {
+  display: grid;
+  gap: 14px;
+}
+
+.apply-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.apply-switch .toggle {
+  flex: none;
+}
+
+/* A guild's name in the Ranking opens its card; long, it takes a second line
+   and stays in its cell on the narrowest phone. */
+button.ranking-guild {
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

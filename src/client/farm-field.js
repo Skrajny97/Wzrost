@@ -196,18 +196,20 @@ export function farmField(farming, choice, { onSow }) {
   return { title: fieldTitle(count, locked), elements: [board, legend, h('div', { class: 'farm-actions' }, sowEmpty, clear)], plots: () => plots, sown: () => plots.filter(Boolean).length };
 }
 
-// What a field sown so should bring in `minutes`: each crop's plots, each
-// growing on its own (perHour: one plot's).
-export function farmYield(farming, plots, minutes) {
+// What a field sown so should bring in `minutes`: each crop with its range,
+// from all its plots, each growing on its own (perHour: one plot's).
+export function farmExpected(farming, plots, minutes) {
   const byId = new Map(farming.crops.map((crop) => [crop.id, crop]));
   const counts = new Map();
   for (const id of plots) if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
-  if (counts.size === 0) return t('Obsiej co najmniej jedną grządkę.');
-  const expected = [...counts].map(([id, many]) => {
+  return [...counts].map(([id, many]) => {
     const middle = ((byId.get(id).perHour * minutes) / 60) * many;
     const low = Math.max(0, Math.floor(middle * (1 - farming.spread)));
     const high = Math.ceil(middle * (1 + farming.spread));
-    return `${byId.get(id).name} ${low === high ? formatNumber(low) : `${formatNumber(low)}–${formatNumber(high)}`}`;
+    return { crop: byId.get(id), range: low === high ? formatNumber(low) : `${formatNumber(low)}–${formatNumber(high)}` };
   });
-  return t('Spodziewane plony: {crops}.', { crops: expected.join(', ') });
+}
+export function farmYield(farming, plots, minutes) {
+  const expected = farmExpected(farming, plots, minutes);
+  return expected.length === 0 ? t('Obsiej co najmniej jedną grządkę.') : t('Spodziewane plony: {crops}.', { crops: expected.map(({ crop, range }) => `${crop.name} ${range}`).join(', ') });
 }

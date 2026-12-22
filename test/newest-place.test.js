@@ -232,7 +232,7 @@ describe('what follows and what keeps its measure', () => {
       const areaId = placeAt(level, offset).id;
       const chances = (data) => {
         const samples = threatSamples({ character, equipped, areaId, companions }, data);
-        return faintChances({ character, equipped, hp: samples.maxHp, areaId }, data, samples);
+        return faintChances({ character, equipped, areaId }, data, samples);
       };
       const [now, was] = [chances(content), chances(before)];
       if (higher) assert.ok(now[240] > was[240], `${now[240]} vs ${was[240]}`);

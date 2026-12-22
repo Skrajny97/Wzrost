@@ -3,7 +3,7 @@
 // professions, the pictures of what they gather and make, the last choices
 // kept on this device, and the sliders of a work's time and count.
 
-import { cropSprite, dishSprite, fishSprite, herbSprite, itemSprite, mineralSprite, potionSprite } from './art.js';
+import { cropSprite, dishSprite, fishSprite, herbSprite, itemSprite, mineralSprite, potionSprite, resourceArt } from './art.js';
 import { chestUse, haveText } from './chest-goods.js';
 import { materialIcon } from './craft-table.js';
 import { h, icon } from './dom.js';
@@ -59,6 +59,59 @@ export const dishIcon = (id) => dishSprite(id) ?? icon('pot', { size: 24 });
 export const jewelIcon = (id) => itemSprite({ base: id }) ?? icon('ring', { size: 24 });
 // An ingredient's picture by its group: a herb, a fish, a crop or a part.
 export const supplyIcon = (one) => (one.group === 'herb' ? herbIcon(one.id) : one.group === 'fish' ? fishIcon(one.id) : one.group === 'crop' ? cropIcon(one.id) : materialIcon(one.id, 24));
+
+// The same for all that a work takes: also a gem or an ore and the camp's
+// resources, as `group` says; an ingredient without one is a herb.
+export const goodIcon = (one) => (one.group === 'resource' ? resourceArt(one.id, 24) : one.group === 'mineral' ? mineralIcon(one.id) : supplyIcon({ ...one, group: one.group ?? 'herb' }));
+
+// What a work takes, as small pictures with numbers (a player's words of
+// 22.12.2026, through the author: „pokazuje na ile czego starczy, a powinno
+// ile czego się ma i też wcześniej pokazywało ile czego się zużyje”). A good:
+// { id, group, name, need (one piece's), have, chest (the Skrzynia Konta's
+// among them) }.
+const ofHave = (need, have) => [h('b', { text: formatNumber(need) }), ` ${t('z {max}', { max: formatNumber(have) })}`];
+const lackText = (one) => t('masz {have}, potrzeba {need}', { have: formatNumber(one.have), need: formatNumber(one.need) });
+// One piece's goods in a line of a list: „2 z 84”, in the warning's colour
+// where the character has too few.
+export const goodChips = (goods) =>
+  h(
+    'span',
+    { class: 'wq-chips' },
+    goods.map((one) =>
+      h('span', { class: `wq-chip${one.have < one.need ? ' wq-chip--short' : ''}`, title: one.name, role: 'img', 'aria-label': `${one.name}: ${lackText(one)}` }, goodIcon(one), h('span', { 'aria-hidden': 'true' }, ofHave(one.need, one.have))),
+    ),
+  );
+// Goods side by side under `title`: each cell a picture, a name, a number
+// (`value`) and a few words under it (`notes`).
+export const goodCells = (title, cells) => [
+  h('p', { class: 'wq-goods-title', text: title }),
+  h(
+    'ul',
+    { class: 'wq-goods', 'aria-label': title },
+    cells.map(({ art, name, value, notes = [], short = false }) =>
+      h(
+        'li',
+        { class: `wq-good-cell${short ? ' wq-good-cell--short' : ''}` },
+        h('span', { class: 'wq-good-art', 'aria-hidden': 'true' }, art),
+        h('span', { class: 'wq-good-words' }, h('strong', { text: name }), h('span', { class: 'wq-good-count' }, value), notes.filter(Boolean).map((text) => h('small', { text }))),
+      ),
+    ),
+  ),
+];
+const inChestText = (one) => one.chest > 0 && t('w Skrzyni Konta: {count}', { count: formatNumber(one.chest) });
+// What an order of `count` pieces uses up of what the character has:
+// „48 z 84”, one piece's share under it.
+export const usedCells = (goods, count) =>
+  goodCells(
+    t('Zużyjesz'),
+    goods.map((one) => ({ art: goodIcon(one), name: one.name, value: ofHave(one.need * count, one.have), notes: [t('po {count} na sztukę', { count: formatNumber(one.need) }), inChestText(one)] })),
+  );
+// One piece's goods when some are too few for it.
+export const lackCells = (goods) =>
+  goodCells(
+    t('Na jedną sztukę'),
+    goods.map((one) => ({ art: goodIcon(one), name: one.name, value: one.have < one.need ? lackText(one) : ofHave(one.need, one.have), notes: [inChestText(one)], short: one.have < one.need })),
+  );
 
 // What one piece of a work takes and how many the character has, with the
 // Skrzynia Konta's among them (chest-goods.js).

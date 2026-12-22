@@ -109,8 +109,10 @@ describe('the challenge in the engine', () => {
   });
 
   test('the threat estimate counts the Trudna wyprawa\'s stronger creatures', () => {
+    // With the elites avoided: this Mag falls to the elite, met for sure
+    // since 22.12.2026, on either exploration.
     const { character, equipped } = typicalCharacter('mage', 30, content);
-    const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders' };
+    const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders', avoidRare: true };
     const plain = faintChances(input, content);
     const hard = faintChances({ ...input, hard: true }, content);
     // On the shortest exploration: from an hour on a typical Mag faints
@@ -155,7 +157,7 @@ describe('the Piekielna wyprawa in the engine', () => {
 
   test('the threat estimate counts its creatures, stronger than the Trudna\'s', () => {
     const { character, equipped } = typicalCharacter('warrior', 40, content);
-    const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders' };
+    const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders', avoidRare: true };
     const hard = faintChances({ ...input, hard: true }, content);
     const hellish = faintChances({ ...input, hard: 'hell' }, content);
     assert.ok(hellish[60] > hard[60], `${hellish[60]} vs ${hard[60]}`);

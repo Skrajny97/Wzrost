@@ -587,6 +587,13 @@ const SHEETS = {
     { name: 'O nim', anew: true, tap: '[data-square="about"]', ready: '.sheet-title', words: true },
   ],
   // "Parametry dodatkowe" (with the side stats, 1218).
+  // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose
+  // "Gildie" TABS opens last; whom the guild takes, and the words to report.
+  '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-crest--big', words: true }],
+  '#/gildia/members': [
+    { name: 'Kto może się zgłosić', tap: '[data-apply="settings"]', ready: '.apply-settings', words: true },
+    { name: 'Zgłoś słowa', anew: true, tap: '.apply-report', ready: '.button--danger', words: true },
+  ],
   '#/postac/statystyki': [
     { name: 'Parametry dodatkowe', tap: '.combat-extra', ready: `h2.sheet-title:text-is("${said('Parametry dodatkowe')}")`, words: true },
     // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026).
@@ -1268,6 +1275,12 @@ async function main() {
     if ((await api('POST', '/api/character', { name: otherName, classId: index === 0 ? 'cleric' : 'shadow', appearance: 'male' })) >= 400) throw new Error('Nie powstała postać do wyboru.');
   }
   sql(`UPDATE characters SET level = 146, class_level = 99 WHERE name = '${otherNames[0]}'`);
+  // The first of them has applied to the character's guild with the longest
+  // words there may be (guild-applications.js): the Sala Narad's list.
+  const guildOf = `(SELECT guild_id FROM guild_members WHERE character_id = (SELECT id FROM characters WHERE name = '${name}'))`;
+  const applied = 'Nieprzewidywalnie najgorliwszy obrońca Oblężenia, gram codziennie wieczorem i chętnie pomogę na Bestii oraz w Podboju.';
+  sql(`INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'apply:' || ${guildOf}, user_id, id, name, level, class_id, '${applied}', ${Date.now()} FROM characters WHERE name = '${otherNames[0]}'`);
+  sql(`INSERT INTO guild_applications (guild_id, character_id, message_id, created_at) SELECT ${guildOf}, id, (SELECT MAX(id) FROM chat_messages), ${Date.now()} FROM characters WHERE name = '${otherNames[0]}'`);
   await first.close();
   const names = [name, ...otherNames, marked, ...mates, login, other, `Bractwo Żelaznych ${stamp}`, ...(hired?.name ? [hired.name] : [])];
 

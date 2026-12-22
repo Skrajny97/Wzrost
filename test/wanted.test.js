@@ -18,7 +18,9 @@ import {
   gendered,
   generateItem,
   monsterCombatant,
+  playerCombatant,
   questPeriod,
+  simulateFight,
   simulateHunt,
   trialTarget,
   wantedEncounter,
@@ -119,6 +121,35 @@ describe('the wanted posters', () => {
     assert.ok(Math.abs(enemy.maxHp / elite.maxHp - rules.strength[1]) < 0.01, `${enemy.maxHp} / ${elite.maxHp}`);
     const hit = (unit) => unit.weapon.min + unit.weapon.max;
     assert.ok(Math.abs(hit(enemy) / hit(elite) - rules.strength[0]) < 0.05, `${hit(enemy)} / ${hit(elite)}`);
+  });
+
+  // Found on 22.12.2026: the wanted bore no mark in the fight, so a Mistrz
+  // Łuku's „Strzała przeznaczenia” struck it as an ordinary creature, and it
+  // stood twice as long as the elite it matches. The mark is its own, not
+  // the elite's, so nothing that counts elites counts it; and it turns no
+  // other form's fight.
+  test('„Strzała przeznaczenia” strikes the target as hard as an elite, and its mark changes nothing for any other form', () => {
+    const area = content.areasById['stone-altars'];
+    const target = { ...rules.variants.find((one) => one.area === area.id), level: area.maxLevel + 1 };
+    const [marked] = encounterCombatants(wantedEncounter({ monsterId: target.monster, level: target.level, name: target.name }), content);
+    assert.equal(marked.wanted, true);
+    assert.ok(!marked.elite && !marked.champion);
+    const { wanted: _, ...plain } = marked;
+    const dealt = (evolution, enemy) => {
+      const character = newCharacter(evolution.classId, { level: 265, classLevel: 265, evolution: evolution.id });
+      character.points = autoDistribute(character, content);
+      const player = playerCombatant({ character, equipped: [], name: 'Próba', area }, content);
+      // Foes too strong to fall, so the blows of a whole fight count.
+      const fight = simulateFight({ allies: [{ ...player, hp: 1e8, maxHp: 1e8 }], enemies: [{ ...enemy, hp: 1e12, maxHp: 1e12 }], rng: createRng('znak'), content });
+      return 1e12 - fight.units.find((unit) => unit.id === enemy.id).hp;
+    };
+    for (const evolution of content.evolutions) {
+      const [without, withMark] = [dealt(evolution, plain), dealt(evolution, marked)];
+      if (evolution.id === 'bow-master') {
+        assert.equal(withMark, dealt(evolution, { ...plain, elite: true }));
+        assert.ok(withMark > without * 1.5, `${withMark} / ${without}`);
+      } else assert.equal(withMark, without, evolution.id);
+    }
   });
 
   test('an exploration without the poster, or with one for another place, goes as ever; one that does not meet its target too', () => {
@@ -286,6 +317,29 @@ describe('the wanted posters through the API', () => {
     assert.equal(fight.enemies[0].name, poster.name);
     const after = await wanted();
     assert.equal(after.posters.find((one) => one.id === poster.id).state, fight.won ? 'beaten' : 'taken');
+  });
+
+  // Until 22.12.2026 the threat of a place knew nothing of the poster in
+  // hand for it, though its target comes in four of five long explorations.
+  test('the threat of the poster\'s place counts its target, avoided or not, and tells the chances without it; elsewhere nothing', async () => {
+    // Of places where a defeat is one, not a retreat.
+    await set('class_level = 47');
+    const view = await wanted();
+    const poster = view.posters.find((one) => one.kind === 'creature' && !content.areasById[one.areaId].safe);
+    const options = async (areaId) => (await call('GET', `/api/hunts/options?area=${areaId}`, { cookie })).data.areas[0];
+    const before = await options(poster.areaId);
+    assert.equal(before.wanted, undefined);
+    assert.ok(['elite', 'champion'].includes(before.foe));
+    await take(poster.id);
+    const now = await options(poster.areaId);
+    assert.equal(now.wanted.name, poster.name);
+    assert.equal(now.wanted.female, poster.female === true);
+    assert.deepEqual([now.wanted.faint, now.wanted.faintAvoiding, now.wanted.faintSeeking], [before.faint, before.faintAvoiding, before.faintSeeking]);
+    for (const choice of ['faint', 'faintAvoiding', 'faintSeeking']) {
+      for (const minutes of Object.keys(now[choice])) assert.ok(now[choice][minutes] >= before[choice][minutes], `${choice}, ${minutes} min`);
+    }
+    const other = view.posters.find((one) => one.areaId !== poster.areaId);
+    assert.equal((await options(other.areaId)).wanted, undefined);
   });
 
   // A player's remark, 12.11.2026: „w okienku wypraw fajnie byłoby widzieć,

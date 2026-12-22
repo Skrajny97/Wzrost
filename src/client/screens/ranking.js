@@ -31,6 +31,7 @@ import { pickList } from '../pick-list.js';
 import { openProfile } from '../profile.js';
 import { rankingPage } from '../ranking-pages.js';
 import { call, state } from '../state.js';
+import { openGuildCard } from '../guild-apply.js';
 import { framedName, guildTag, howItWorks, withButton } from '../ui.js';
 
 // The orders and their columns, their words shown in the page's language
@@ -415,7 +416,7 @@ function mountGuildRanking(container) {
                     'tr',
                     { class: row.own ? 'ranking-own' : undefined },
                     h('td', { class: 'ranking-number', text: formatNumber(row.place) }),
-                    h('td', { class: 'ranking-name' }, h('span', { class: 'ranking-who' }, guildTag(row.tag), h('span', { class: 'ranking-guild', text: row.name }))),
+                    h('td', { class: 'ranking-name' }, h('span', { class: 'ranking-who' }, guildTag(row.tag), h('button', { type: 'button', class: 'chat-name ranking-guild', text: row.name, 'aria-label': t('{name}: zobacz gildię', { name: row.name }), onClick: (event) => withButton(event.currentTarget, () => openGuildCard(row.id)) }))),
                     h('td', { text: formatNumber(row.members) }),
                     h('td', { class: 'ranking-sorted', text: formatNumber(row.fame) }),
                   ),

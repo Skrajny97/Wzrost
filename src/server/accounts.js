@@ -11,6 +11,7 @@ import { duelRemoval } from './card-duel.js';
 import { characterView, detachedRows, loadPlayer, requirePlayer } from './characters.js';
 import { accountDiscord } from './discord.js';
 import { marketRemoval } from './market.js';
+import { applicationsOf } from './guild-applications.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
 import { hashPassword, needsRehash, verifyPassword } from './passwords.js';
@@ -303,6 +304,7 @@ async function removeAccount(db, session, now) {
     ...marketRemoval(db, characters, [id]),
     ...partyRemoval(db, characters, [id]),
     ...guildRemoval(db, characters, [id], now),
+    applicationsOf(db, characters, [id]),
     // Its purchases of Punkty Systemu stay for the bookkeeping, detached
     // (the ids made negative), as its ids may be given again (payments.js).
     db

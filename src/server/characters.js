@@ -187,6 +187,7 @@ import { badgesOf, badgeView } from './guild-heroes.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
 import { fameNotice } from './fame.js';
+import { applicationsOf } from './guild-applications.js';
 import { guildOf, guildRemoval, guildTagSql } from './guilds.js';
 import { campShare, guildPerks } from './guild-lab.js';
 import { guildSeatSql } from './guild-seat.js';
@@ -2781,7 +2782,7 @@ export async function characterProfile(context) {
       classLevel: view.classLevel,
       role: chatRole(context.env, found),
       // Its guild, by name and tag (guilds.js), or null.
-      guild: guild && { name: guild.name, tag: guild.tag },
+      guild: guild && { id: guild.id, name: guild.name, tag: guild.tag },
       // Its badges of the Bohaterowie tygodnia of the week before (1198 A,
       // guild-heroes.js), worn the whole week, whatever its guild now.
       heroes: (await badgesOf(db, found.id, context.now)).map((kind) => badgeView(kind, found.appearance)),
@@ -3226,6 +3227,8 @@ export function characterRemoval(db, id, now) {
     ...marketRemoval(db, '?', [id]),
     ...partyRemoval(db, '?', [id]),
     ...guildRemoval(db, '?', [id], now),
+    // Its applications to guilds (guild-applications.js).
+    applicationsOf(db, '?', [id]),
     // Its purchases of Punkty Systemu stay for the bookkeeping, detached
     // (the id made negative), as its id may be given again (payments.js).
     db.prepare('UPDATE purchases SET character_id = -character_id WHERE character_id = ?').bind(id),

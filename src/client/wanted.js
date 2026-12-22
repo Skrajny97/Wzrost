@@ -75,6 +75,8 @@ export function wantedCard(view, apply) {
     // first (the author's screenshot, 5.11.2026: „Ten opis schowaj pod »Jak
     // to działa?«”).
     howItWorks(null, view.texts.intro),
+    // What one takes on with a poster, said before it is taken (22.12.2026).
+    view.texts.strength && h('p', { class: 'wanted-strength', text: view.texts.strength }),
     // The dice's rerolls left today, while a poster has its die.
     view.reroll && view.posters.some((poster) => poster.state === 'open') && h('p', { class: 'board-rerolls wanted-rerolls', text: rerollsText(view.reroll) }),
     h(

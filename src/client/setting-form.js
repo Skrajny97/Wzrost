@@ -46,6 +46,7 @@ function gemTiles() {
             h('strong', { text: entry.name }),
             h('small', { class: 'wq-good', text: entry.bonus }),
             h('small', { text: t('masz {count}', { count: formatNumber(entry.have) }) }),
+            h('small', { text: entry.time }),
           ),
         ),
         hidden.map((each) => h('span', { class: 'wq-pick wq-pick--off wq-pick--hidden', role: 'img', 'aria-label': each.hint }, icon('lock', { size: 20 }), h('small', { text: t('od {level}. poz.', { level: each.level }) }))),
@@ -290,7 +291,7 @@ export function settingForm(character, jewelcrafting, { who, idle = false, tiles
     function show() {
       stones.show(
         gem && { art: mineralIcon(gem.id), name: gem.name, meta: gemMeta(gem) },
-        gems.map((each) => ({ id: each.id, art: mineralIcon(each.id), name: each.name, meta: gemMeta(each), on: each.id === gem?.id, bonus: `+${percentText(each.bonus)}`, have: each.have })),
+        gems.map((each) => ({ id: each.id, art: mineralIcon(each.id), name: each.name, meta: gemMeta(each), on: each.id === gem?.id, bonus: `+${percentText(each.bonus)}`, have: each.have, time: formatMinutes(each.minutes) })),
         allGems.filter((each) => each.hidden).map((each) => ({ art: mineralIcon(each.id), level: each.level, hint: each.hint })),
         (id) => {
           gem = gems.find((each) => each.id === id);
@@ -344,6 +345,7 @@ export function settingForm(character, jewelcrafting, { who, idle = false, tiles
         tiles
           ? [
               h('p', { class: 'herb-estimate', text: t('Zużyjesz: 1 × {gem} (masz {have}).', { gem: gem.name, have: haveText(gem.have, gem.chest) }) }),
+              chestUse([{ name: gem.name, count: 1, have: gem.have, chest: gem.chest }]) && h('p', { class: 'muted small', text: chestUse([{ name: gem.name, count: 1, have: gem.have, chest: gem.chest }]) }),
               h('p', { class: 'herb-estimate', text: who.when(gem.minutes) }),
             ]
           : h('p', { class: 'herb-estimate', text: inLine(t('Czas oprawiania: {time}. Zużyjesz: 1 × {gem}.', { time: formatMinutes(gem.minutes), gem: gem.name }), chestUse([{ name: gem.name, count: 1, have: gem.have, chest: gem.chest }])) }),

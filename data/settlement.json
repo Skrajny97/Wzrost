@@ -1519,6 +1519,7 @@
     "texts": {
       "title": "Poszukiwani",
       "intro": "Sołtys Bogumił wywiesza co dzień trzy listy gończe za stworami z miejsc kilka poziomów niżej niż najwyższe, które masz otwarte: o jedno miejsce niżej, a gdy najwyższe sięga ponad 50. poziom, o dwa, a ponad 100. poziom, o trzy. Wywiesza też jeden list za wyjętym spod prawa. Za list zgarniesz jednak tyle złota, ile w Twoich najwyższych miejscach. Weź list, a na zwykłej wyprawie w tym miejscu możesz spotkać poszukiwanego. Poszukiwanych nie spotkasz na Szybkim Polowaniu ani na Błyskawicznym polowaniu. Na wyprawie z przymierzem liczą się tylko Twoje listy: echa sprzymierzeńców nie przynoszą swoich.",
+      "strength": "Poszukiwani są tak silni jak elity ze swoich miejsc. Na dłuższej wyprawie zwykle spotkasz poszukiwanego z listu, także wtedy, gdy unikasz elit.",
       "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto, Punkty Czasu i reputacja Bractwa Łowców. Stwór zostawia trofeum: materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Jeden list naraz, nowe listy co dzień.",
       "wanted": "[Poszukiwana|Poszukiwany]",
       "outlaw": "[Wyjęta|Wyjęty] spod prawa",

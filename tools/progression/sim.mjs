@@ -308,9 +308,9 @@ export function runCharacter(classId, runIndex, content, policyIn = {}) {
     }
     while (index > 0 && !engine.areaUnlocked(content.areas[index], character.classLevel, content)) index -= 1;
     let minutes = engine.longestHunt(character.level, content);
-    // 'threatAware' (sensitivity): the longest length the game rates below
-    // "high" (faint chance under 5%) at the current HP; if even 5 minutes is
-    // rated high or worse, one inner region lower; the shortest as a last resort.
+    // 'threatAware' (sensitivity): the longest length whose threat is under
+    // 5% at the current HP; if even 5 minutes is not, one inner region lower;
+    // the shortest as a last resort.
     if (policy.threatAware) {
       const hpNow = Math.min(hp, maxHpNow());
       for (;;) {

@@ -39,6 +39,10 @@ describe('the queue of orders on the page', () => {
     };
     globalThis.HTMLElement ??= globalThis.Node;
     globalThis.window.scrollTo = () => {};
+    globalThis.Node.prototype.replaceWith ??= function replaceWith(node) {
+      this.before(node);
+      this.remove();
+    };
     dialog = globalThis.document.createElement('dialog');
     page.places.set('#sheet', [dialog]);
     globalThis.fetch = async (path, options = {}) => {
@@ -277,6 +281,100 @@ describe('the queue of orders on the page', () => {
     queue.watchWorkQueues();
     await settled();
     assert.deepEqual(sent, []);
+  });
+
+  // What a potion takes of what the character has (the author, 22.12.2026:
+  // „powinno ile czego się ma i też wcześniej pokazywało ile czego się
+  // zużyje”).
+  const brewing = (nettle) => ({
+    professionId: 'alchemy',
+    place: { id: 'laboratory', name: 'Pracownia', description: 'Kociołek.' },
+    potionMinutes: 5,
+    bonusChance: 0.05,
+    cap: 144,
+    recipes: [
+      {
+        id: 'healing',
+        name: 'Mikstura leczenia',
+        description: 'Leczy.',
+        level: 1,
+        count: 12,
+        most: 24,
+        herbs: [{ id: 'yarrow', name: 'Krwawnik', need: 2, have: 84 }],
+        ingredients: [{ id: 'carp', name: 'Karp', need: 1, have: 24, group: 'fish' }],
+      },
+      { id: 'speed', name: 'Mikstura szybkości', description: 'Przyspiesza.', level: 5, count: 0, most: 0, herbs: [{ id: 'nettle', name: 'Pokrzywa', need: 3, have: nettle }], ingredients: [{ id: 'scraps', name: 'Ścinki', need: 2, have: 0, group: 'part' }] },
+      { id: 'mana', level: 9, hidden: true, hint: 'Ukryte przez System do 9. poziomu Alchemii.' },
+    ],
+  });
+  const alchemist = () => {
+    character();
+    const { professions } = state.character;
+    professions.list.push({ id: 'alchemy', name: 'Alchemia', level: 6, maxLevel: 200, xp: 10, xpToNext: 100, stats: [{ name: 'Intelekt', bonus: 40 }] });
+    professions.brewing = brewing(1);
+  };
+
+  test('each recipe says how many of it one has, and what one takes of what is there, with what is short marked', async () => {
+    alchemist();
+    const { root } = queueOf('postac', 'alchemia');
+    const rows = root.find((node) => node.getAttribute('data-recipe') !== null);
+    assert.deepEqual(rows.map((row) => row.getAttribute('data-recipe')), ['speed', 'healing']);
+    assert.match(rows[1].textContent, /^Mikstura leczeniapoz\. 1W plecaku: 12 · starczy na 242 z 841 z 24$/);
+    assert.match(rows[0].textContent, /W plecaku: 0 · brak składników3 z 12 z 0$/);
+    assert.deepEqual(byClass(rows[1], 'wq-chip--short').length, 0);
+    assert.deepEqual(byClass(rows[0], 'wq-chip--short').map((chip) => chip.getAttribute('aria-label')), ['Pokrzywa: masz 1, potrzeba 3', 'Ścinki: masz 0, potrzeba 2']);
+    // The level of the profession under them, and the hidden ones' levels
+    // after a tap.
+    assert.match(root.textContent, /Poziom 6 z 200.*Do następnego poziomu: 1 h 30 min warzenia\./);
+    byClass(root, 'wq-recipe--hidden')[0].click();
+    await settled();
+    assert.match(dialog.textContent, /Ukryte przez System do 9\. poziomu Alchemii\./);
+  });
+
+  test('the form tells what the order uses of what is there, and follows the slider', () => {
+    alchemist();
+    const { root } = queueOf('postac', 'alchemia', 'healing');
+    const used = () => texts(root, 'wq-good-cell');
+    assert.deepEqual(used(), ['Krwawnik12 z 84po 2 na sztukę', 'Karp6 z 24po 1 na sztukę']);
+    assert.match(root.textContent, /W plecaku: 12 · poz\. 1/);
+    const [, more] = byClass(root, 'duration-step');
+    more.click();
+    assert.deepEqual(used(), ['Krwawnik14 z 84po 2 na sztukę', 'Karp7 z 24po 1 na sztukę']);
+    assert.match(root.textContent, /Potrwa 35 minpo 5 min na sztukę/);
+  });
+
+  test('a scroll counts what the Skrzynia Konta holds too, as soon as it is told', async () => {
+    character();
+    const { professions } = state.character;
+    professions.list.push({ id: 'crafting', name: 'Rzemiosło', level: 30, maxLevel: 200, xp: 10, xpToNext: 100, stats: [{ name: 'Siła', bonus: 40 }] });
+    professions.workshop = { professionId: 'crafting', place: { id: 'workbench', name: 'Warsztat', description: 'Stół.' }, slots: [], scroll: { id: 'ward-scroll', name: 'Zwój ochronny', description: 'Chroni.', owned: 3, level: 20, part: { id: 'crystals', name: 'Okruchy kryształu' }, parts: 2, minutes: 30 } };
+    state.character.crafting = { parts: [{ id: 'crystals', name: 'Okruchy kryształu', count: 4 }] };
+    const { content, user } = state;
+    state.content = { ...content, chestLevel: 20 };
+    state.user = { ...user, id: 5 };
+    answer = (path) => (path.startsWith('/api/chest/stock') ? { data: { stock: { part: { crystals: 6 } } } } : null);
+    const { root } = queueOf('postac', 'rzemioslo', 'zwoj');
+    assert.deepEqual(texts(root, 'wq-good-cell'), ['Okruchy kryształu2 z 4po 2 na sztukę']);
+    await settled();
+    assert.deepEqual(sent.map((one) => one.path), ['/api/chest/stock?kinds=part']);
+    assert.deepEqual(texts(root, 'wq-good-cell'), ['Okruchy kryształu2 z 10po 2 na sztukęw Skrzyni Konta: 6']);
+    assert.match(root.textContent, /Masz 3/);
+    state.content = content;
+    state.user = user;
+  });
+
+  test('a form with too little says how much is there and needed, and leads to where each comes from', () => {
+    alchemist();
+    const { root } = queueOf('postac', 'alchemia', 'speed');
+    assert.deepEqual(texts(root, 'wq-good-cell--short'), ['Pokrzywamasz 1, potrzeba 3', 'Ścinkimasz 0, potrzeba 2']);
+    assert.deepEqual(
+      root.find((node) => node.tagName === 'A' && node.classList.contains('button--world')).map((node) => [node.textContent, node.getAttribute('href')]),
+      [
+        ['Do Zielarstwa', '#/profesje/zielarstwo'],
+        ['Do Stołu rozbiórki', '#/oboz/craft-table'],
+      ],
+    );
+    assert.equal(root.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Zacznij pracę').length, 0);
   });
 
   test("a profession's own screen gives a busy one the work as an order, and with no place left says so", async () => {

@@ -301,12 +301,16 @@ export function wantedTrophy(monsterId, content) {
   return material ? stackKey(material.id, material.rarity) : null;
 }
 
-// The wanted's encounter: alone, at its level, by its own name.
+// The wanted's encounter: alone, at its level, by its own name. Its mark
+// (`wanted`) goes into the fight: as strong as the place's elite, it is big
+// game to whoever strikes elites harder (combat.js, `bigGame`). Until
+// 22.12.2026 it was not, so a Mistrz Łuku fought it twice as long as the
+// elite, and lost to it every time where the elite beat it one time in four.
 /** @param {Target} target */
 export const wantedEncounter = (target) => ({
   elite: false,
   wanted: true,
-  members: [{ monsterId: target.monsterId, level: target.level, name: target.name }],
+  members: [{ monsterId: target.monsterId, level: target.level, name: target.name, wanted: true }],
 });
 
 // The [damage, HP] multipliers of the wanted on an exploration of `area`

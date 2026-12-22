@@ -75,6 +75,7 @@ import {
   spendFights,
   threatLevel,
   threatSamples,
+  weekStats,
   unknownCreatures,
   withBoon,
   yardClassXp,
@@ -140,8 +141,8 @@ import { winterGainSql } from './winter.js';
 // A JSON path for a resource id with a hyphen ("iron-ore").
 const resourcePath = (id) => `$."${id}"`;
 
-// Sample fights for the threat level depend only on the build, so the Worker
-// keeps them in memory while the build stays the same.
+// The threat's sample explorations depend only on the build and what it sets
+// out with, so the Worker keeps them in memory while those stay the same.
 const samplesCache = new Map();
 const SAMPLES_CACHE_SIZE = 200;
 
@@ -204,8 +205,10 @@ export function companionsKey(player, now, rested) {
 // trips, alone too since 1429 B), so they are part of the key. `crew`: the
 // others of a Drużyna's trip as it would go (parties.js: threatCrew), who
 // fight beside the character in place of its companions, each whole in the
-// key.
-function cachedSamples(player, character, equipped, areaId, now, hard = false, healing = null, crew = null) {
+// key. `hpShare`: the HP it sets out with, in tenths of its most (hpTenths).
+// `wanted`: the poster in hand for this place (wantedGoing), or null.
+// `week`: the week of the year it would set out in.
+function cachedSamples(player, character, equipped, areaId, now, { hard = false, healing = null, crew = null, hpShare = 1, wanted = null, week = null } = {}) {
   // Each item worn whole: an upgrade, a reforged affix or an element keeps
   // the item's id; and the evolution and the professions, whose levels give
   // stats (the code review: the threat stayed as before them).
@@ -215,17 +218,21 @@ function cachedSamples(player, character, equipped, areaId, now, hard = false, h
   // (companions.js); a Drużyna's trip goes without them.
   const companions = settlementOn() && !crew ? companionsGoing(player, now) : [];
   const party = companionsInFights(companions);
-  const partners = (crew ?? []).map((one) => ({ character: one.character, equipped: one.equipped, name: one.name, hpShare: one.hpShare, potions: one.potions, healBelow: one.healBelow }));
+  // The Sala trofeów's bonuses for the place's creatures, the copies' too,
+  // as the exploration takes them (beginHunt, parties.js).
+  const ids = areaDangers(content().areasById[areaId], content()).map((danger) => danger.monsterId);
+  const trophies = trophiesFor(player, now, ids);
+  const partners = (crew ?? []).map((one) => ({ character: one.character, equipped: one.equipped, name: one.name, hpShare: one.hpShare, potions: one.potions, healBelow: one.healBelow, trophies: trophiesFor(one.member, now, ids) }));
   const others = (crew ?? []).map((one) => [one.id, one.character, gearOf(one.equipped), one.hpShare, one.potions, one.healBelow ?? null]);
   // The potions the explorations drink, alone too (1429 B).
   const potions = healing ? [healing.potions, healing.below] : null;
   // The Rdzeń's Artefakty and gem too (core.js), which change the fights.
-  const key = JSON.stringify([player.row.id, areaId, character.level, character.classLevel, character.points, character.skills, character.evolution, character.professions, gear, party, hard, character.core ?? null, potions, others]);
+  const key = JSON.stringify([player.row.id, areaId, character.level, character.classLevel, character.points, character.skills, character.evolution, character.professions, gear, party, hard, character.core ?? null, potions, others, hpShare, wanted && [wanted.kind, wanted.monsterId, wanted.level], weekStats(week), trophies, partners.map((one) => one.trophies)]);
   let samples = samplesCache.get(key);
   if (!samples) {
     // Its explorations only up to the character's longest (#335): a longer
     // one is never shown.
-    samples = threatSamples({ character, equipped, areaId, companions, partners, hard, healing, longest: longestHunt(character.level, content()) }, content());
+    samples = threatSamples({ character, equipped, areaId, hpShare, companions, partners, hard, healing, longest: longestHunt(character.level, content()), wanted, week, trophies }, content());
     if (samplesCache.size >= SAMPLES_CACHE_SIZE) samplesCache.delete(samplesCache.keys().next().value);
     samplesCache.set(key, samples);
   }
@@ -361,14 +368,20 @@ export async function huntOptions(context) {
       ? land.areas.filter(opened)
       : content().regions.map((region) => areaFor(region.id, character.level, content())).filter(opened);
   // threatAvoiding and threatSeeking: the same exploration with the elite and
-  // the champion avoided or sought, from the same sample fights; the first is
-  // never above the threat without them, the second never below it. In a
-  // place too easy for the character, the elite and the champion it has not
-  // met come far more often (rareCatchUp). Healing potions taken along
-  // count too (healingFor).
+  // the champion avoided or sought, from the same sample explorations; the
+  // first is never above the threat, the second never below it. Healing
+  // potions taken along count too (healingFor).
   const met = JSON.parse(player.row.met ?? '[]');
   const healing = healingFor(player, params);
   const crew = params.get('party') === '1' ? await threatCrew(context.env.DB, player) : null;
+  // What the exploration would set out with now, as beginHunt takes it: the
+  // HP in tenths, as the page asks again (its hpStep), the week of the year,
+  // a rumor and the reputation's rareOdds, which bring the elite and the
+  // champion more often, and the poster in hand for the place.
+  const hpShare = Math.min(1, Math.max(0.05, Math.floor((hp / maxHp) * 10) / 10));
+  const week = weekFor(player.row, context.now);
+  const stored = JSON.parse(player.row.settlement ?? '{}');
+  const rareMore = perkOf(player.row, 'rareOdds');
   // Each length the character may go on, no longer one (#335): the slider
   // offers no other, and the lengths up to 8 hours would double the work
   // and the answer for those who may not go on them yet.
@@ -399,15 +412,32 @@ export async function huntOptions(context) {
     maxHp,
     areas: areas.map((place) => {
       const { id } = place;
-      const samples = cachedSamples(player, character, equipped, id, context.now, hard, healing, crew);
-      const catchUp = rareCatchUp(character.level, place, met, content());
-      // The chance of a faint for each length: plain, with the elite and
-      // the champion avoided (never above the plain one) and sought (never
-      // below it), each with its level. The Walka screen shows the chance
-      // under the level since 1579 (8.12.2026).
-      const plain = faintChances({ character, equipped, hp, areaId: id, catchUp, healing, longest }, content(), samples);
-      const avoiding = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, avoidRare: true, healing, longest }, content(), samples), Math.min);
-      const seeking = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, seekRare: true, catchUp, healing, longest }, content(), samples), Math.max);
+      const rumor = rumorFactor(stored.rumor, id, context.now, content());
+      // The chance of a defeat for each length: on an exploration that
+      // meets the place's elite or champion, whichever is stronger for the
+      // character (the author, 22.12.2026), with them sought (never below
+      // it), and avoided, on one without them (never above it), each with
+      // its level. The Walka screen shows the chance under the level since
+      // 1579 (8.12.2026).
+      const chancesWith = (wanted) => {
+        const samples = cachedSamples(player, character, equipped, id, context.now, { hard, healing, crew, hpShare, wanted, week });
+        const input = { character, equipped, areaId: id, longest };
+        const plain = faintChances({ ...input, rumor, rareMore }, content(), samples);
+        return {
+          foe: samples.foe,
+          plain,
+          avoiding: eachLength(plain, faintChances({ ...input, avoidRare: true }, content(), samples), Math.min),
+          seeking: eachLength(plain, faintChances({ ...input, seekRare: true, rumor, rareMore }, content(), samples), Math.max),
+        };
+      };
+      // With a poster in hand for the place its target is met too, avoided
+      // or not, and the page tells what the chance is without it (`wanted`).
+      // Not in a safe place, where one only flees from it.
+      const poster = settlementOn() && !place.safe ? wantedGoing(player.row, stored, place) : null;
+      const without = poster && chancesWith(null);
+      // Never lower with it: the samples of the two are not the same.
+      const { foe, ...found } = chancesWith(poster);
+      const { plain, avoiding, seeking } = without ? Object.fromEntries(Object.entries(found).map(([choice, chances]) => [choice, eachLength(chances, without[choice], Math.max)])) : found;
       const threat = levelsOf(plain);
       return {
         id,
@@ -419,7 +449,9 @@ export async function huntOptions(context) {
         faint: chancesOf(plain),
         faintAvoiding: chancesOf(avoiding),
         faintSeeking: chancesOf(seeking),
-        ...(watch && scoutView(place, threat, catchUp)),
+        ...(foe && { foe }),
+        ...(without && { wanted: { name: poster.name, female: poster.female === true, faint: chancesOf(without.plain), faintAvoiding: chancesOf(without.avoiding), faintSeeking: chancesOf(without.seeking) } }),
+        ...(watch && scoutView(place, threat, rareCatchUp(character.level, place, met, content()))),
       };
     }),
   });

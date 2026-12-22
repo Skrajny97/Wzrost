@@ -9,9 +9,12 @@
 // with two companions on a Trudna wyprawa a +1 on the weapon moved 54 of
 // their 120 ratings (lengths of 1 to 4 hours, plain, avoiding and seeking
 // the elite), the chance by up to 12 points. Now each fight draws from its
-// own seed, the place's (src/engine/threat.js: sampleKind, tripFaints), and
-// the explorations meet the encounters in strata: 11 of the 120, up to 3
-// points.
+// own seed, the place's (src/engine/threat.js: tripsOf), and the
+// explorations meet the encounters in strata: 11 of the 120, up to 3 points.
+// Since 22.12.2026 the chance is that of an exploration that meets the
+// place's elite or champion for sure (the author: „Po prostu powinno liczyć
+// zawsze jakbyś spotkał elitę lub czempiona (silniejszego)”), which hangs on
+// that one fight more than the average of all explorations did.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -47,7 +50,7 @@ function setup(classId, level, { echoes = [], areaId = null, hard = true } = {})
 // huntOptions), at full HP.
 function chances({ area, local, character, equipped, companions, partners, healing, hard }) {
   const samples = threatSamples({ character, equipped, areaId: area.id, companions, partners, hard, healing }, local);
-  return faintChances({ character, equipped, hp: samples.maxHp, areaId: area.id, healing, hard }, local, samples);
+  return faintChances({ character, equipped, areaId: area.id, healing, hard }, local, samples);
 }
 
 // The weapon one upgrade higher.
@@ -121,9 +124,14 @@ describe('the threat of the same setup', () => {
     assert.ok(moved <= cells / 5, `the rating moved in ${moved} of ${cells}`);
   });
 
-  // The explorations of the estimate, each as the kinds of its encounters.
+  // The explorations of the estimate, each as the kinds of its encounters:
+  // those without elites and champions, and those that meet one for sure.
   const paths = (who) =>
-    threatSamples({ character: who.character, equipped: who.equipped, areaId: who.area.id, companions: who.companions, hard: who.hard, healing: who.healing }, who.local).trips;
+    threatSamples({ character: who.character, equipped: who.equipped, areaId: who.area.id, companions: who.companions, hard: who.hard, healing: who.healing }, who.local).trips.map((went) => ({
+      minutes: went.minutes,
+      avoiding: went.avoiding.map((one) => one.path),
+      meeting: went.meeting.map((one) => one.path),
+    }));
 
   test('its explorations meet the encounters of the place, whatever the build', () => {
     // Another player, one level lower, with its own companions, and the same
@@ -134,25 +142,31 @@ describe('the threat of the same setup', () => {
     const other = setup('warrior', 252);
     for (const theirs of [paths(other), paths({ ...other, companions: [] })]) {
       mine.forEach((went, length) => {
-        went.paths.forEach((path, trip) => {
-          const another = theirs[length].paths[trip];
-          assert.ok(path.startsWith(another) || another.startsWith(path), `${went.minutes} min, exploration ${trip}: ${path} / ${another}`);
-        });
+        for (const set of ['avoiding', 'meeting']) {
+          went[set].forEach((path, trip) => {
+            const another = theirs[length][set][trip];
+            assert.ok(path.startsWith(another) || another.startsWith(path), `${went.minutes} min, ${set}, exploration ${trip}: ${path} / ${another}`);
+          });
+        }
       });
     }
   });
 
-  test('in each fight of its explorations the elite comes as often as its odds say, within two', () => {
+  test('in each fight the elite comes as often as its odds say, within two, and the sure meeting in as many of them as in any other', () => {
     // Where no exploration ends early (Wiedźmia Polana, 241–245, is easy at
     // level 253 on a plain one), so every fight of all THREAT_TRIPS counts.
     const easy = setup('warrior', 253, { areaId: 'witch-glade', hard: false });
-    for (const went of paths(easy)) {
-      const pace = explorationPace(went.minutes, content, easy.character.level);
-      assert.ok(went.paths.every((path) => path.length === pace.fights), `${went.minutes} min: some ended early`);
+    for (const { minutes, avoiding, meeting } of paths(easy)) {
+      const pace = explorationPace(minutes, content, easy.character.level);
+      assert.ok([...avoiding, ...meeting].every((path) => path.length === pace.fights), `${minutes} min: some ended early`);
+      assert.ok(avoiding.every((path) => !/[cem]/.test(path)), `${minutes} min: an elite or a champion with them avoided`);
+      assert.ok(meeting.every((path) => path.split('m').length === 2), `${minutes} min: each meets one for sure`);
       const elite = (1 - (easy.area.champion ? pace.championChance : 0)) * pace.eliteChance * THREAT_TRIPS;
       for (let fight = 0; fight < pace.fights; fight++) {
-        const met = went.paths.filter((path) => path[fight] === 'e').length;
-        assert.ok(Math.abs(met - elite) <= 2, `${went.minutes} min, fight ${fight + 1}: the elite ${met} times, by the odds ${elite.toFixed(1)}`);
+        const met = meeting.filter((path) => path[fight] === 'e').length;
+        assert.ok(Math.abs(met - elite) <= 2, `${minutes} min, fight ${fight + 1}: the elite ${met} times, by the odds ${elite.toFixed(1)}`);
+        const sure = meeting.filter((path) => path[fight] === 'm').length;
+        assert.ok(Math.abs(sure - THREAT_TRIPS / pace.fights) < 1, `${minutes} min, fight ${fight + 1}: the sure meeting ${sure} times`);
       }
     }
   });
