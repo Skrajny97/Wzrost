@@ -1,0 +1,14 @@
+{
+  "id": "glade-mare",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small pixel art animal for a game map, the creature alone, no rocks, no grass, no ground, no background, no shadow, no rider, no cart: a sturdy good-natured old draught mare grazing calmly, standing on all four legs with her neck stretched down and her muzzle at the level of her hooves, seen exactly from the side in profile facing left, about 54 pixels long and 36 pixels tall at the back, crisp dark outline, muted natural colours, big simple readable shapes, a warm dun-brown coat, a shaggy cream mane and tail, a white blaze on the face, wearing only a plain brown leather halter and a brown leather work collar, no saddle, no blanket, no text",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02412638121753269
+  },
+  "images": 1
+}
