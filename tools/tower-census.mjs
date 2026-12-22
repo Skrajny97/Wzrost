@@ -13,6 +13,7 @@
 //
 //   node tools/tower-census.mjs
 
+import { sealed } from './seal.mjs';
 import { readFileSync } from 'node:fs';
 
 const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
@@ -88,9 +89,12 @@ for (const [tower, label] of [['solo', 'Wieża Solo'], ['party', 'Wieża Drużyn
   console.log(`\n== ${label}, formy z co najmniej 3 postaciami (liczba, środkowy poziom klasy, środkowe najwyższe piętro, środkowe piętro ponad piętrem poziomu klasy, ile stoi tuż pod piętrem setnym):`);
   const lines = [];
   let hidden = 0;
+  /** The forms of fewer than 3 characters, only sealed (tools/seal.mjs). */
+  const secret = [];
   for (const [key, list] of groups) {
     if (list.length < 3) {
       hidden += list.length;
+      secret.push(`${key}: ${list.map((one) => `klasa ${one.cl}, piętro ${one[tower]}`).join('; ')}`);
       continue;
     }
     const above = middle(list.map((one) => one[tower] - (one.cl - firstLevel + 1)));
@@ -100,6 +104,7 @@ for (const [tower, label] of [['solo', 'Wieża Solo'], ['party', 'Wieża Drużyn
   lines.sort((a, b) => b.above - a.above);
   for (const line of lines) console.log(`  ${line.key.padEnd(34)} ${String(line.n).padStart(4)}  klasa ${String(line.cl).padStart(5)}  piętro ${String(line.floor).padStart(6)}  ponad ${String(line.above).padStart(6)}  pod setnym ${line.stuck}`);
   console.log(`  (formy z mniej niż 3 postaciami: razem ${hidden})`);
+  for (const line of sealed(`wieże ${tower}`, secret.join('\n'))) console.log(line);
   // The forms of the class levels 250 and up alone, where the 3rd and
   // 4th forms stand.
   const high = new Map();
@@ -113,3 +118,13 @@ for (const [tower, label] of [['solo', 'Wieża Solo'], ['party', 'Wieża Drużyn
   console.log(`  -- tylko poziom klasy 250 i wyżej:`);
   for (const line of highLines) console.log(`  ${line.key.padEnd(34)} ${String(line.n).padStart(4)}  klasa ${String(line.cl).padStart(5)}  piętro ${String(line.floor).padStart(6)}  ponad ${String(line.above).padStart(6)}`);
 }
+
+// The explorations the forms of fewer than 3 characters read last, only
+// sealed: how many, their fights and faints, for an answer to the author.
+const rare = await sql(
+  `SELECT c.class_id AS cls, COALESCE(c.evolution, '') AS form, COUNT(DISTINCT c.id) AS people, COUNT(*) AS n, GROUP_CONCAT(r.summary, char(10)) AS summaries
+   FROM reports r JOIN characters c ON c.id = r.character_id
+   WHERE c.role = 'player' AND c.class_level >= 200 AND r.kind = 'hunt' AND r.created_at > ? GROUP BY c.class_id, c.evolution HAVING people < 3`,
+  [now - 7 * DAY],
+);
+for (const line of sealed('wyprawy', rare.map((row) => `${nameOf(row)} [postaci ${row.people}] wypraw ${row.n}: ${row.summaries}`).join('\n\n').slice(0, 24000))) console.log(line);

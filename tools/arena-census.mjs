@@ -20,6 +20,7 @@
 //
 //   node tools/arena-census.mjs
 
+import { sealed } from './seal.mjs';
 import { readFileSync } from 'node:fs';
 
 const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
@@ -531,6 +532,11 @@ for (const size of [10, 20, 50]) {
     console.log(`Formy z co najmniej 3 postaciami (wygrane, liczba walk, postaci): ${shown.map((row) => `${nameOf(row.c, row.e)} ${pct(row.score, row.n)}/${row.n}/${row.people}`).join(', ') || '-'}`);
     const fewer = forms.filter((row) => row.people < 3 && row.e).map((row) => `${nameOf(row.c, row.e)} ${row.people}`);
     if (fewer.length) console.log(`  formy z mniej niż 3 postaciami (tylko ich liczba): ${fewer.join(', ')}`);
+    // Their recorded results only sealed (tools/seal.mjs): whole, and against
+    // each form they met.
+    const alone = forms.filter((row) => row.people < 3 && row.e);
+    const told = alone.map((row) => `${nameOf(row.c, row.e)} [postaci ${row.people}]: ${pct(row.score, row.n)} z ${row.n}; ${rows.filter((one) => one.mc === row.c && one.mf === row.e).map((one) => `${nameOf(one.tc, one.tf)} ${one.score}/${one.n}`).join(', ')}`);
+    for (const line of sealed(`zapisane ${label}`.replace(/[^A-Za-z0-9. ąćęłńóśźż-]/g, ''), told.join('\n'))) console.log(line);
     const pairs = rows.filter((row) => row.mine >= 3 && row.theirs >= 3 && row.n >= 6 && row.mf && row.tf);
     console.log('Forma przeciw formie (wygrane formy z wiersza / liczba walk; średni poziom: jej i rywala):');
     const byForm = new Map();
