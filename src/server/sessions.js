@@ -45,7 +45,7 @@ export async function getSession(db, request, now) {
   const id = await sha256Hex(token);
   const row = await db
     .prepare(
-      `SELECT s.expires_at, u.id AS user_id, u.login, u.email, u.created_at, u.google_sub, u.email_confirmed_at, u.email_required, u.news_seen,
+      `SELECT s.expires_at, u.id AS user_id, u.login, u.email, u.created_at, u.google_sub, u.apple_sub, u.email_confirmed_at, u.email_required, u.news_seen,
          u.skip_tutorials, u.language, u.age_confirmed_at, u.age_required, u.adult_confirmed_at, u.adult_answered_at, u.password_hash != 'google' AS has_password,
          u.account_name, u.account_name_at, u.account_name_hint, u.rating_asked_at, ${waitingNamesSql('u.id')} AS renames
        FROM sessions s JOIN users u ON u.id = s.user_id
@@ -94,7 +94,8 @@ export function userView(row) {
     // over before it plays (725 A, accounts.js confirmAge).
     ageRequired: row.age_required === 1 && (row.age_confirmed_at ?? null) === null,
     // In the iPhone app, the answer to „Masz skończone 18 lat?” (parlour.js).
-    ...(iosApp() && { parlour: adultAnswer(row) }),
+    // And whether Apple signs it in (apple.js).
+    ...(iosApp() && { parlour: adultAnswer(row), apple: (row.apple_sub ?? null) !== null }),
     // A password to change in the Ustawienia (838 A, password.js): an
     // account made with Google has none (NO_PASSWORD in google.js).
     password: row.has_password === 1,

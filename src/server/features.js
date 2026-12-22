@@ -47,6 +47,8 @@ let payments = '';
 let paymentsForAuthors = false;
 let paymentsWeb = '';
 let paymentsWebForAuthors = false;
+let paymentsApp = '';
+let paymentsAppForAuthors = false;
 let labyrinth = false;
 let cards = false;
 let winterTest = false;
@@ -87,6 +89,8 @@ export function readFeatures(env) {
   paymentsForAuthors = env.PAYMENTS_FOR === 'authors';
   paymentsWeb = typeof env.PAYMENTS_WEB === 'string' ? env.PAYMENTS_WEB.trim() : '';
   paymentsWebForAuthors = env.PAYMENTS_WEB_FOR === 'authors';
+  paymentsApp = typeof env.PAYMENTS_APP === 'string' ? env.PAYMENTS_APP.trim() : '';
+  paymentsAppForAuthors = env.PAYMENTS_APP_FOR === 'authors';
   labyrinth = env.LABYRINTH === 'on';
   cards = env.CARDS === 'on';
   winterTest = env.WINTER === 'test';
@@ -193,6 +197,10 @@ export const paymentsWebProvider = () => paymentsWeb;
 // "authors" in PAYMENTS_WEB_FOR: that way only for the author's accounts, as
 // the first real purchase through it is tried.
 export const paymentsWebOnlyForAuthors = () => paymentsWebForAuthors;
+// And in the iPhone app (PAYMENTS_APP "app-store", app-store.js), the only
+// way there, for the author's accounts only with PAYMENTS_APP_FOR "authors".
+export const paymentsAppProvider = () => paymentsApp;
+export const paymentsAppOnlyForAuthors = () => paymentsAppForAuthors;
 // The Labirynt Systemu and the Rdzeń with its Artefakty (labyrinth.js,
 // core.js; 850–866), only where LABYRINTH is "on": locally and on the test
 // version first. Off, nothing of them shows: not the Labirynt's part of the

@@ -42,6 +42,7 @@ import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { inShop, limitedGood, limitedItems, limitedLabel, limitedNews, limitedSeen, loweredItems, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
 import { motionOn } from '../motion.js';
 import { ownPets, petPicker } from '../pet-picker.js';
+import { inIosApp, offersStore } from '../native-app.js';
 import { appBuild, inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
@@ -147,6 +148,7 @@ export function mountShop(container, { params }) {
     call('GET', '/api/payments')
       .then(
         async (shop) => {
+          if (inIosApp()) return offersStore() ? 'open' : 'none';
           const play = shop.provider === 'google-play' ? (await playBilling()) !== null : Boolean(shop.provider);
           if (play || (Boolean(shop.web) && (await webPurchaseHere()))) return 'open';
           if (shop.provider !== 'google-play' || !inPlayApp()) return 'none';

@@ -5,12 +5,14 @@
 // switch in the settings asks the phone for permission and hands the server
 // its push subscription; every minute the cron trigger (wrangler.jsonc)
 // takes the minute that passed and sends what came due in it to the phones
-// of those players. The service worker (src/client/sw.js) shows them. The
+// of those players. The service worker (src/client/sw.js) shows them; to the
+// iPhone app they go through Apple (apns.js). The
 // cron runs outside any request, so each player's are written in the
 // language of its account (users.language, i18n.js); a test notification
 // in the language of the page that asks for it.
 
 import { notificationsDue } from '../engine/index.js';
+import { PHONES, sendToIphones } from './apns.js';
 import { say } from '../engine/text.js';
 import { content, contentIn } from './content.js';
 import { fromBase64Url } from './encoding.js';
@@ -145,7 +147,7 @@ export async function sendNotifications(env, now) {
   const from = await claimWindow(db, now);
   if (from === null) return { sent: 0, gone: 0 };
   const subscriptions = (await db.prepare('SELECT endpoint, user_id, p256dh, auth FROM push_subscriptions WHERE gone_at IS NULL').all()).results;
-  if (subscriptions.length === 0) return { sent: 0, gone: 0 };
+  if (subscriptions.length === 0 && !(await db.prepare('SELECT 1 FROM apns_devices LIMIT 1').first())) return { sent: 0, gone: 0 };
 
   const due = await notificationsByUser(db, from, now);
   // The tags in the chat and the private messages made meanwhile
@@ -186,7 +188,8 @@ export async function sendNotifications(env, now) {
       db.prepare('DELETE FROM push_subscriptions WHERE gone_at < ?').bind(now - GONE_KEPT_MS),
     ]);
   }
-  return { sent, gone: gone.size };
+  const iphones = await sendToIphones(env, due, now);
+  return { sent: sent + iphones.sent, gone: gone.size + iphones.gone };
 }
 
 // The start of this run's stretch of time, or null when another run has
@@ -205,7 +208,7 @@ async function claimWindow(db, now) {
 // The players with a phone signed up, each with what came due between
 // `from` and `to`: Map of user id → notifications.
 async function notificationsByUser(db, from, to) {
-  const subscribed = "role = 'player' AND user_id IN (SELECT user_id FROM push_subscriptions)";
+  const subscribed = `role = 'player' AND user_id IN (${PHONES})`;
   const producing = content().buildings.filter((building) => building.effect.kind === 'production').map((building) => building.id);
   // One notice for a whole queue of orders in the Profesje, as its last one
   // ends (work-orders.js).

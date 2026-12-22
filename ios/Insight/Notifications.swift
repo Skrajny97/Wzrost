@@ -1,8 +1,9 @@
 import UIKit
 import UserNotifications
 
-/// The phone's notifications. The server cannot send them through Apple yet
-/// (build plan, stage 3), so for now only a debug build offers them.
+/// The phone's notifications. Apple gives the app an address for this phone,
+/// and the server sends the player's news there (src/server/apns.js). The
+/// page offers them only where the server can send them.
 @MainActor
 final class Notifications: NSObject, @preconcurrency UNUserNotificationCenterDelegate {
     enum State: String { case on, off, denied }
@@ -17,6 +18,9 @@ final class Notifications: NSObject, @preconcurrency UNUserNotificationCenterDel
             open(waiting)
         }
     }
+
+    /// Where the phone's address goes (GameViewController).
+    var server: GameServer?
 
     /// The place of a notification that opened the app, before the page is there.
     private var waiting: String?
@@ -40,8 +44,44 @@ final class Notifications: NSObject, @preconcurrency UNUserNotificationCenterDel
 
     func stop() async -> State {
         UserDefaults.standard.set(false, forKey: Self.wanted)
+        await tell("/api/push/apns/remove")
         UIApplication.shared.unregisterForRemoteNotifications()
         return await state()
+    }
+
+    // MARK: The phone's address
+
+    private var address: String?
+
+    /// At every start: Apple may have changed the address, and the server
+    /// forgets one that no longer works.
+    func signUpAgain() async {
+        if await state() == .on { UIApplication.shared.registerForRemoteNotifications() }
+    }
+
+    func registered(_ token: Data) async {
+        address = SignIn.hex(token)
+        await tell("/api/push/apns")
+    }
+
+    /// Tells the server this phone's address, with the player's session.
+    private func tell(_ path: String) async {
+        guard let server, let address, let body = Self.words(on: address),
+              let request = try? server.request(method: "POST", path: path, headers: ["Content-Type": "application/json"], body: body, form: nil)
+        else { return }
+        _ = try? await server.send(request)
+    }
+
+    /// `sandbox`: Apple sends to a build from Xcode through another server
+    /// than to one from the store or from TestFlight.
+    static func words(on address: String) -> String? {
+        #if DEBUG
+        let sandbox = true
+        #else
+        let sandbox = false
+        #endif
+        guard let data = try? JSONSerialization.data(withJSONObject: ["token": address, "sandbox": sandbox] as [String: Any], options: .sortedKeys) else { return nil }
+        return String(decoding: data, as: UTF8.self)
     }
 
     /// The addresses the server sends (src/server/push.js), nothing else.

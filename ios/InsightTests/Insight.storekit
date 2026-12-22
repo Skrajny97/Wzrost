@@ -1,0 +1,13 @@
+{
+  "identifier" : "1A5C0F10",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    { "displayPrice" : "5.99", "familyShareable" : false, "internalID" : "1A5C0F11", "localizations" : [ { "description" : "Points to spend in the System Shop.", "displayName" : "250 System Points", "locale" : "en_US" } ], "productID" : "ps_250", "referenceName" : "ps_250", "type" : "Consumable" },
+    { "displayPrice" : "11.99", "familyShareable" : false, "internalID" : "1A5C0F12", "localizations" : [ { "description" : "Points to spend in the System Shop.", "displayName" : "500 System Points", "locale" : "en_US" } ], "productID" : "ps_500", "referenceName" : "ps_500", "type" : "Consumable" },
+    { "displayPrice" : "24.99", "familyShareable" : false, "internalID" : "1A5C0F13", "localizations" : [ { "description" : "Points to spend in the System Shop.", "displayName" : "1000 System Points", "locale" : "en_US" } ], "productID" : "ps_1000", "referenceName" : "ps_1000", "type" : "Consumable" },
+    { "displayPrice" : "59.99", "familyShareable" : false, "internalID" : "1A5C0F14", "localizations" : [ { "description" : "Points to spend in the System Shop.", "displayName" : "2500 System Points", "locale" : "en_US" } ], "productID" : "ps_2500", "referenceName" : "ps_2500", "type" : "Consumable" }
+  ],
+  "settings" : { "_locale" : "en_US", "_storefront" : "POL" },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

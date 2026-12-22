@@ -62,10 +62,11 @@
 
 import rules from '../../data/payments.json' with { type: 'json' };
 import { orderBlock, packOf, quarterAt, quarterBlock, quarterFits, spentLately, withdrawalBlock } from '../engine/index.js';
+import { APP_STORE, applePurchase, partOf } from './app-store.js';
 import { isAuthor } from './author.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { toHex } from './encoding.js';
-import { paymentsOnlyForAuthors, paymentsProvider, paymentsWebOnlyForAuthors, paymentsWebProvider } from './features.js';
+import { paymentsAppOnlyForAuthors, paymentsAppProvider, paymentsOnlyForAuthors, paymentsProvider, paymentsWebOnlyForAuthors, paymentsWebProvider } from './features.js';
 import { consumePurchase, packOfProduct, productOf, productPurchase, serviceAccount, voidedPurchases, voidedStatus } from './google-play.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
@@ -100,6 +101,8 @@ function wayOf(name, env) {
 }
 const mainWay = (env) => wayOf(paymentsProvider(), env);
 const webWay = (env) => wayOf(paymentsWebProvider(), env);
+// The iPhone app's (PAYMENTS_APP: Apple), the only one there.
+const appWay = (env) => wayOf(paymentsAppProvider(), env);
 
 // The gateway a purchase was paid through, for its refund or its closing:
 // null where its keys are gone.
@@ -111,6 +114,10 @@ const gatewayOf = (env, provider) => providerFor(provider, env);
 // keys are Stripe's test ones (test cards pay there).
 function waysFor(env, user) {
   const author = isAuthor(env, user);
+  if (iosApp()) {
+    const app = appWay(env);
+    return { main: app && (author || !paymentsAppOnlyForAuthors()) ? app : null, web: null };
+  }
   const main = mainWay(env);
   const web = webWay(env);
   return {
@@ -120,11 +127,10 @@ function waysFor(env, user) {
 }
 
 // The player and the account's ways of paying, or "not found" where there are
-// no payments or the account may not buy yet, and in the iPhone app, which
-// sells only through Apple (platform.js).
+// no payments or the account may not buy yet; the iPhone app sells only
+// through Apple (platform.js).
 async function requireBuyer(context) {
-  if (iosApp()) throw notFound();
-  if (!mainWay(context.env) && !webWay(context.env)) throw notFound();
+  if (iosApp() ? !appWay(context.env) : !mainWay(context.env) && !webWay(context.env)) throw notFound();
   const found = await requirePlayer(context);
   const ways = waysFor(context.env, found.session.user);
   if (!ways.main && !ways.web) throw notFound();
@@ -223,7 +229,8 @@ export async function getPayments(context) {
     adultOnly: rules.adultOnly,
     termsVersion: rules.termsVersion,
     blocked: Boolean(user?.purchases_blocked),
-    purchases: rows.slice(0, 20).map(purchaseView),
+    // The iPhone app names no other way of paying, not even one of before.
+    purchases: rows.filter((row) => !iosApp() || row.provider === APP_STORE).slice(0, 20).map((row) => ({ ...purchaseView(row), ...(iosApp() && row.provider_token && { transaction: row.provider_token.split(':')[1] }) })),
   });
 }
 
@@ -265,7 +272,7 @@ export async function orderPoints(context) {
   // The country of the connection (Cloudflare's), one piece of the buyer's
   // place for the VAT across the EU (OSS).
   const country = typeof context.request.cf?.country === 'string' ? context.request.cf.country : null;
-  const consents = JSON.stringify({ terms: rules.termsVersion, adult: body.adult === true, at: context.now });
+  const consents = JSON.stringify({ terms: way.name === APP_STORE ? rules.appTermsVersion : rules.termsVersion, adult: body.adult === true, at: context.now });
   // Written only if the quarter and the account's limit still have room for
   // it, counted in the same statement: two orders at once never both pass.
   const written = await db
@@ -330,8 +337,9 @@ export async function orderPoints(context) {
     throw error;
   }
   if (payment.ref) await db.prepare('UPDATE purchases SET provider_ref = ? WHERE public_id = ?').bind(payment.ref, orderId).run();
-  // `sku`: the product the app buys in Google Play for it (google-play.js).
-  return json({ orderId, url: payment.url ?? null, sku: payment.sku ?? null }, 201);
+  // `sku`: the product the app buys in Google Play for it (google-play.js),
+  // or in the App Store, with the order's `mark` on it (app-store.js).
+  return json({ orderId, url: payment.url ?? null, sku: payment.sku ?? null, ...(payment.mark && { mark: payment.mark }) }, 201);
 }
 
 // A payment the gateway confirmed: the purchase paid (also one closed as
@@ -486,6 +494,7 @@ async function noteNews(db, name, how, what, now) {
 // (1589 B), and the news finds its order by the order's number, else by the
 // gateway's number of the payment (Stripe's refunds and disputes).
 export async function paymentNotice(context) {
+  if (context.params.provider === APP_STORE) return appStoreNotice(context);
   const way = [mainWay(context.env), webWay(context.env)].find((each) => each && each.name === context.params.provider);
   if (!way) throw notFound();
   const { name, gateway } = way;
@@ -714,6 +723,156 @@ export async function confirmPlayPurchase(context) {
   }
 }
 
+// --- Apple, in the iPhone app (stage 3; app-store.js) ------------------------
+
+// Apple's number of a purchase as the ledger keeps it; the sandbox counts
+// its own, so a free purchase never stands for a paid one.
+const appleToken = (number, sandbox) => `${sandbox ? 'apple-sandbox' : 'apple'}:${number}`;
+const appleDown = () => new ApiError(502, 'gateway_error', 'Apple nie odpowiada. Spróbuj za chwilę.');
+// How many free purchases an account may make in Apple's sandbox, where
+// TestFlight's testers and Apple's own review buy: enough to try every pack,
+// and no way to points without end. One given back still counts: its points
+// may be spent by then, and a refund takes only what is left.
+const SANDBOX_MOST = 6;
+
+// A purchase settled by Apple's word on it (`bought`, applePurchase): given
+// back, its points go or its order closes; else credited, once (markPaid).
+// Returns 'paid', 'canceled' or 'limit' (one free purchase too many).
+async function settleApple(db, row, bought, now) {
+  if (bought.revoked) {
+    if (['paid', 'refunding'].includes(row.status)) await takeBack(db, row, 'refunded', now);
+    else await db.prepare("UPDATE purchases SET status = 'expired', closed_at = ? WHERE id = ? AND status IN ('pending', 'failed')").bind(now, row.id).run();
+    return 'canceled';
+  }
+  if (!['pending', 'failed', 'expired'].includes(row.status)) return row.status === 'paid' ? 'paid' : 'canceled';
+  if (bought.sandbox) {
+    const { count } = await db.prepare("SELECT COUNT(*) AS count FROM purchases WHERE user_id = ? AND provider = ? AND sandbox = 1 AND paid_at IS NOT NULL").bind(row.user_id, APP_STORE).first();
+    if (count >= SANDBOX_MOST) return 'limit';
+  }
+  // Apple checked the money: the order's own amount, as for Google Play.
+  return (await markPaid(db, row, { ref: bought.number, amount: row.price, currency: row.currency }, now)) === 'mismatch' ? 'canceled' : 'paid';
+}
+
+// POST /api/payments/app-store { transaction }: a purchase the app made,
+// credited once Apple says it is one. It goes to the order whose mark it
+// carries, whoever is signed in on the phone now, so a purchase finished
+// after changing the account is never lost and never someone else's. One
+// without a mark of ours (Apple can sell a pack from its store's page) gets
+// an order of its own for the character in play, as the money is Apple's
+// already. A number already in the ledger answers with its own purchase.
+// The app finishes the purchase only at a `state` of this answer.
+export async function confirmApplePurchase(context) {
+  if (!iosApp() || !appWay(context.env)) throw notFound();
+  const { session, player } = await requirePlayer(context);
+  const { transaction } = await readJson(context.request);
+  if (!/^\d{1,25}$/.test(String(transaction ?? ''))) throw new ApiError(400, 'invalid_token', 'Nie ma takiego zakupu.');
+  const { env, now } = context;
+  const db = env.DB;
+  let bought;
+  try {
+    bought = await applePurchase(env, transaction, now);
+  } catch (error) {
+    console.error(`app store: ${error?.message ?? error}`);
+    throw appleDown();
+  }
+  if (!bought) throw new ApiError(400, 'invalid_purchase', 'Apple nie zna tego zakupu.');
+  const token = appleToken(transaction, bought.sandbox);
+  const known = () => db.prepare('SELECT * FROM purchases WHERE provider_token = ?').bind(token).first();
+  let row = await known();
+  if (!row) {
+    const { pack } = bought;
+    const order = bought.orderId
+      ? await db.prepare('SELECT * FROM purchases WHERE public_id = ? AND provider = ? AND provider_token IS NULL AND pack_id = ?').bind(bought.orderId, APP_STORE, pack.id).first()
+      : null;
+    let orderId = order?.public_id;
+    if (!orderId) {
+      if (bought.revoked) return json({ state: 'canceled', credited: false, purchase: null });
+      orderId = newToken();
+      const consents = JSON.stringify({ terms: rules.appTermsVersion, adult: true, at: now, recovered: true });
+      await db
+        .prepare(
+          `INSERT INTO purchases (public_id, user_id, character_id, pack_id, points, price, currency, provider, status, consents, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+        )
+        .bind(orderId, session.userId, player.row.id, pack.id, pack.points, pack.price, rules.currency, APP_STORE, consents, now)
+        .run();
+      console.error(`app store: a purchase of ${pack.id} without its order; a new order ${orderId} for it`);
+    }
+    // The number claimed for the order: the unique index lets one request
+    // have it, and the other finds it in the ledger.
+    try {
+      const claimed = await db
+        .prepare('UPDATE purchases SET provider_token = ?, sandbox = ?, charged = ?, charged_currency = ?, storefront = ? WHERE public_id = ? AND provider_token IS NULL')
+        .bind(token, bought.sandbox ? 1 : 0, bought.charged, bought.currency, bought.storefront, orderId)
+        .run();
+      if (claimed.meta.changes !== 1) throw new Error('the order has its number');
+    } catch {
+      if (!order) await db.prepare("DELETE FROM purchases WHERE public_id = ? AND provider_token IS NULL AND status = 'pending'").bind(orderId).run();
+      if (!(await known())) throw new ApiError(409, 'busy', 'Ten zakup jest już sprawdzany. Spróbuj za chwilę.');
+    }
+    row = await known();
+  }
+  const state = await settleApple(db, row, bought, now);
+  const after = await db.prepare('SELECT * FROM purchases WHERE id = ?').bind(row.id).first();
+  const mine = after.user_id === session.userId;
+  return json({
+    state,
+    credited: mine && row.status !== 'paid' && after.status === 'paid',
+    // Another account's purchase says nothing more of itself.
+    purchase: mine ? purchaseView(after) : null,
+    ...(mine && { character: characterView(await loadPlayer(db, session.userId), now) }),
+  });
+}
+
+// One purchase of the ledger read again at Apple and settled.
+async function lookAgain(env, row, now) {
+  const bought = await applePurchase(env, String(row.provider_token).split(':')[1], now);
+  if (bought && bought.sandbox === Boolean(row.sandbox)) await settleApple(env.DB, row, bought, now);
+}
+
+// Apple's news of a purchase (App Store Server Notifications V2). Anyone can
+// send here, so it is only a hint of which purchase to ask Apple about, and
+// only of one the ledger has: nothing in it is believed. Apple sends again
+// what is not taken with a 200.
+async function appStoreNotice(context) {
+  if (!appWay(context.env)) throw notFound();
+  const { env, now } = context;
+  const body = await readJson(context.request).catch(() => null);
+  const notice = partOf(body?.signedPayload);
+  const number = partOf(notice?.data?.signedTransactionInfo)?.transactionId;
+  const row = /^\d{1,25}$/.test(String(number ?? '')) ? await env.DB.prepare('SELECT * FROM purchases WHERE provider_token = ?').bind(appleToken(number, notice.data.environment === 'Sandbox')).first() : null;
+  if (!row) return json({ ok: true });
+  try {
+    await lookAgain(env, row, now);
+  } catch (error) {
+    console.error(`app store: ${error?.message ?? error}`);
+    throw appleDown();
+  }
+  // Money taken from the player again after Apple gave it back: rare, and
+  // the points come back by the author's hand.
+  if (notice.notificationType === 'REFUND_REVERSED') console.error(`app store: the refund of ${row.public_id} was reversed; its points wait for the author`);
+  await noteNews(env.DB, APP_STORE, 'taken', String(notice.notificationType ?? 'none').slice(0, 40), now);
+  return json({ ok: true });
+}
+
+// The cron (index.js) where the iPhone app sells: every hour a part of the
+// month's purchases read again at Apple, each once a day, so a refund whose
+// news never came takes its points back too.
+export async function appStoreMaintenance(env, now) {
+  if (!appWay(env) || Math.floor(now / 60000) % 60 !== 25) return;
+  const hour = Math.floor(now / HOUR) % 24;
+  const { results } = await env.DB.prepare("SELECT * FROM purchases WHERE provider = ? AND status = 'paid' AND provider_token IS NOT NULL AND paid_at > ? AND id % 24 = ? ORDER BY paid_at DESC LIMIT 50")
+    .bind(APP_STORE, now - 60 * DAY, hour)
+    .all();
+  for (const row of results) {
+    try {
+      await lookAgain(env, row, now);
+    } catch (error) {
+      console.error(`app store: ${row.public_id} not read again: ${error?.message ?? error}`);
+    }
+  }
+}
+
 // POST /api/payments/cancel { orderId }: an order the player left without
 // paying (Google Play's window closed, Stripe's page left, or given up on
 // the page), closed at once, so it holds no limit; where the gateway has a
@@ -780,6 +939,7 @@ export async function withdrawPurchase(context) {
   const body = await readJson(context.request);
   const db = context.env.DB;
   const row = await db.prepare('SELECT * FROM purchases WHERE public_id = ? AND user_id = ?').bind(String(body.orderId ?? ''), session.userId).first();
+  if (row?.provider === APP_STORE) throw new ApiError(409, 'apple_refund', 'Ten zakup sprzedało Apple, więc o zwrot poprosisz Apple: w aplikacji na iPhonie, przy tym zakupie, albo na stronie reportaproblem.apple.com.');
   const gateway = row && gatewayOf(context.env, row.provider);
   if (row && !gateway) throw notFound();
   const character = row && (await db.prepare('SELECT system_points, system_points_paid FROM characters WHERE id = ? AND user_id = ?').bind(row.character_id, session.userId).first());

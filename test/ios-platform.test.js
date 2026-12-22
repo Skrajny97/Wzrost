@@ -5,6 +5,7 @@
 // for a reason. tools/ios-words.cjs reads the screens themselves.
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
@@ -59,6 +60,22 @@ describe('the words of other shops and phones', () => {
     const client = fileURLToPath(new URL('../src/client', import.meta.url));
     const files = readdirSync(client, { recursive: true }).filter((file) => String(file).endsWith('.js') && readFileSync(join(client, file), 'utf8').includes("'/api/chat/translate'"));
     assert.deepEqual(files, ['translation.js']);
+  });
+
+  test('the button „Sign in with Apple” is Apple’s: its logo file unchanged and as tall as the button, its own titles, and only in the app', () => {
+    const source = (name) => readFileSync(new URL(`../src/client/${name}`, import.meta.url), 'utf8');
+    const [code, css, html] = [source('native-sign-in.js'), source('styles.css'), source('index.html')];
+    // The drawing of "Logo – SIWA – Left-aligned – Black – Medium.svg".
+    const [, drawing] = code.match(/<path [^>]*d="([^"]+)"/);
+    assert.equal(createHash('sha256').update(drawing).digest('hex'), '870e7f7ff994651ec0d878cd0dd6007c2b99089332e65efb656a4862d3cabf74');
+    assert.match(code, /viewBox="0 0 31 44"/);
+    assert.match(css, /\.apple-button \{[^}]*height: 44px;[^}]*background: #fff;[^}]*color: #000;/);
+    assert.match(css, /\.apple-logo \{[^}]*height: 44px;\s*width: 31px;/);
+    assert.ok(code.includes("t('Zaloguj się, używając konta Apple')"));
+    assert.equal(read('en/strings')['Zaloguj się, używając konta Apple'], 'Sign in with Apple');
+    // No letter that only Apple's fonts have, and nothing of it on the web's page.
+    for (const file of readdirSync(new URL('../src/client', import.meta.url), { recursive: true })) if (/\.(js|css|html)$/.test(String(file))) assert.ok(!/\uF8FF|xF8FF/i.test(source(String(file))), String(file));
+    assert.ok(!html.includes('apple-button'));
   });
 
   // A file here has such words for players elsewhere; a new one has to say

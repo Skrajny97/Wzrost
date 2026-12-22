@@ -14,6 +14,7 @@ import { marketRemoval } from './market.js';
 import { applicationsOf } from './guild-applications.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
+import { endAppleLink } from './apple.js';
 import { hashPassword, needsRehash, verifyPassword } from './passwords.js';
 import { iosApp } from './platform.js';
 import { testModeFor, tutorialTestsFor } from './test-mode.js';
@@ -184,7 +185,7 @@ export async function login({ request, env, now }) {
   }
 
   const columns =
-    "id, login, email, password_hash, password_hash != 'google' AS has_password, google_sub, created_at, email_confirmed_at, email_required, skip_tutorials, language, age_confirmed_at, age_required, adult_confirmed_at, adult_answered_at, account_name, account_name_at, account_name_hint, rating_asked_at";
+    "id, login, email, password_hash, password_hash != 'google' AS has_password, google_sub, apple_sub, created_at, email_confirmed_at, email_required, skip_tutorials, language, age_confirmed_at, age_required, adult_confirmed_at, adult_answered_at, account_name, account_name_at, account_name_hint, rating_asked_at";
   const query = identifier.includes('@') ? `SELECT ${columns} FROM users WHERE email = ?` : `SELECT ${columns} FROM users WHERE login = ?`;
   const user = await db.prepare(query).bind(identifier).first();
   // The attempt is counted already (takeLoginAttempt); a wrong password
@@ -338,6 +339,8 @@ async function removeAccount(db, session, now) {
     db.prepare('DELETE FROM bug_report_images WHERE report_id IN (SELECT id FROM bug_reports WHERE user_id = ?)').bind(id),
     db.prepare('DELETE FROM bug_reports WHERE user_id = ?').bind(id),
     db.prepare('DELETE FROM login_failures WHERE identifier IN (?, ?)').bind(login.toLowerCase(), email ?? ''),
+    // Its link to an Apple account is ended there by the cron (apple.js).
+    endAppleLink(db, id, now),
     db.prepare('DELETE FROM users WHERE id = ?').bind(id),
   ]);
 }

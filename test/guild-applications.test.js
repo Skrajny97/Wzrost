@@ -339,7 +339,9 @@ describe('applying to a Gildia', () => {
 
   test('the phones: the leader and the deputies at most once an hour, the accepted player once', async () => {
     const database = await db();
-    for (const name of ['Mistrz', 'Zastepca', 'Druh', 'Mira']) await run('INSERT INTO push_subscriptions (endpoint, user_id, p256dh, auth, created_at) VALUES (?, ?, ?, ?, 0)', `https://x/${name}`, (await row(name)).user_id, 'p', 'a');
+    // The deputy plays on an iPhone (apns.js), the others in a browser.
+    await run('INSERT INTO apns_devices (token, user_id, created_at) VALUES (?, ?, 0)', 'a'.repeat(64), (await row('Zastepca')).user_id);
+    for (const name of ['Mistrz', 'Druh', 'Mira']) await run('INSERT INTO push_subscriptions (endpoint, user_id, p256dh, auth, created_at) VALUES (?, ?, ?, ?, 0)', `https://x/${name}`, (await row(name)).user_id, 'p', 'a');
     const heard = async (at) => Object.fromEntries([...(await applicationNotices(database, at - 60000, at))].map(([id, notices]) => [id, notices.map((notice) => notice.body)]));
     const [mistrz, zastepca, druh] = await Promise.all(['Mistrz', 'Zastepca', 'Druh'].map(async (name) => (await row(name)).user_id));
     good(await apply('Druh', 'DAB'));
