@@ -303,7 +303,7 @@ index 8526527bf..8670bb19a 100644
      "last-harvest": {
        "name": "Last Harvest",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 856895072..694855404 100644
+index 856895072..e861d8b35 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -17,7 +17,7 @@
@@ -797,7 +797,7 @@ index 856895072..694855404 100644
        "mana": 20,
        "cooldown": 8,
 -      "params": { "turns": 6, "hp": [0.4489, 0.6412], "power": [2.424, 3.948], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
-+      "params": { "turns": 6, "hp": [0.75, 1.05], "power": [2.6, 4.25], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
++      "params": { "turns": 6, "hp": [0.75, 1.05], "power": [3.1, 5.0], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
      },
      {
        "id": "eagle-talon",
@@ -976,7 +976,7 @@ index 856895072..694855404 100644
        "mana": 22,
        "cooldown": 8,
 -      "params": { "turns": 6, "hp": [0.4565, 0.7054], "power": [2.81, 4.344], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.2388, 0.3693], "dotTicks": 3 }
-+      "params": { "turns": 6, "hp": [0.68, 0.95], "power": [2.81, 4.344], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.2388, 0.3693], "dotTicks": 3 }
++      "params": { "turns": 6, "hp": [0.7, 1.0], "power": [3.1, 4.65], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.18, 0.34], "dotEffect": "bleeding", "dotPower": [0.2388, 0.3693], "dotTicks": 3 }
      },
      {
        "id": "bear-call",
@@ -1151,7 +1151,7 @@ index 856895072..694855404 100644
        "mana": 20,
        "cooldown": 3,
 -      "params": { "power": [5.004, 8.988], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2938, 0.5287], "dotTicks": 3 }
-+      "params": { "power": [5.3, 8.5], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2938, 0.5287], "dotTicks": 3 }
++      "params": { "power": [5.1, 8.4], "undodgeable": true, "alwaysCrit": true, "pierce": [1.05, 2.31], "pierceAll": true, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.2938, 0.5287], "dotTicks": 3 }
      },
      {
        "id": "constellation",
@@ -1160,7 +1160,7 @@ index 856895072..694855404 100644
        "mana": 20,
        "cooldown": 6,
 -      "params": { "turns": 5, "cloud": true, "undodgeable": true, "power": [1.026, 1.851], "words": "stanceConstellation", "tickWords": "constellationStrike" }
-+      "params": { "turns": 5, "cloud": true, "undodgeable": true, "power": [1.45, 2.1], "words": "stanceConstellation", "tickWords": "constellationStrike" }
++      "params": { "turns": 5, "cloud": true, "undodgeable": true, "power": [1.3, 1.95], "words": "stanceConstellation", "tickWords": "constellationStrike" }
      },
      {
        "id": "perun-arrows",
