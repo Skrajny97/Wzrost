@@ -3674,6 +3674,16 @@ Autor (21.12.2026): „Syn Peruna, Bóg Łowów i Pan Gwiazd mają niedorobione 
 5. **Kod:** `src/client/sharp.js` (przelicza przy zmianie rozmiaru obrazka i gęstości ekranu), a obrazki z `src/client/art.js` idą przez niego. `src/client/_headers` pozwala na obrazki `blob:` (`img-src 'self' blob:`), bo powiększone kopie powstają w przeglądarce.
 6. **Sprawdzone** na telefonie (390 px, gęstość 2,625) i na komputerze (1366 px, gęstość 1): drzewko, karty klas przy tworzeniu postaci i karta postaci.
 
+## Portrety w odcieniach skóry od nowa (#547, 3017, 3018, 3023, 3028–3034, 0.8.43, 22.12.2026)
+
+Autor (21.12.2026): „musisz mocno poprawić zatem wszystkie portrety jeśli chodzi o odcienie skóry”, „wystarczy po prostu oczu ust itp mu nie przemalowywać i innym tak samo” i „choćby i ręcznie to zrobić”. O 3023: „Wszystkie akceptuję, ale Nekromantka i Pan Gwiazd wyglądali lepiej w oryginale tylko mieli popsute cieniowanie”. Autor (22.12.2026): „Trzeba jeszcze popracować nad tymi odcieniami skóry, przejrzeć wszystkie portrety raz jeszcze.”
+
+1. **Maska każdego portretu.** 190 portretów ma własną maskę, piksel po pikselu (`tools/portrait-masks/<portret>.txt`): skóra razem z cieniami, usta, skóra w innym świetle oraz to, co zostaje w kolorach rysunku (brwi, źrenice, broda, malowidła). Maski poprawiono ręcznie, portret po portrecie, całe postacie, a nie tylko twarze. Zastąpiły progi kolorów z dawnych narzędzi, które omijały kawałki skóry i brały za skórę hełmy i brody. Podgląd i poprawki: `tools/portrait-mask.py`.
+2. **Cieniowanie.** `tools/portrait-tones.py` zachowuje światło i cień rysunku w kolorach odcienia: cienie na twarzy są ciemniejszą skórą danego odcienia, a nie brązowymi kreskami rysunku (to one robiły plamy na Szarej, Żółtej i Złocistej). Typowa skóra twarzy ma na każdym portrecie ten sam kolor odcienia, więc ta sama postać nie jaśnieje ani nie ciemnieje między formami. Usta są skórą odcienia z domieszką czerwieni.
+3. **Twarze namalowane ręcznie** (`tools/portrait-hand-faces.json`), przyjęte w 3023: Syn Peruna i Córka Peruna, Demiurg (mężczyzna i kobieta), Bóg Łowów, Pani Gwiazd i Strzelczyni Wyborowa. Nekromantka i Pan Gwiazd wrócili do rysunku, z poprawionym cieniowaniem. U Cienia (kobieta) ręcznie są tylko białka oczu, bo rysunek ma je w kolorze skóry.
+4. **Chody** zostają przyjęte, bez zmian w plikach. Od teraz `tools/walk-tones.py` bierze kolory skóry z tych samych masek, więc skorzystają z nich dopiero nowe chody.
+5. **Przyjęte** wszystkie (3028–3034, 22.12.2026), bez uwag do pojedynczych portretów. Do gry idą w 0.8.43.
+
 ## Smocza i Gwiezdna ramka, Zorza i Sala tronowa w Sklepie Systemu (#545, 0.8.41, 21.12.2026)
 
 Autor (21.12.2026): „Potrzebujemy też nowych ramek i nowe tła do Sklepu Systemu. Po dwie sztuki, dopracowane i ładne, tak żeby były ekskluzywniejsze i droższe (ramki po 500 Punktów Systemu, tła po 300)”.
