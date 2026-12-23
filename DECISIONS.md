@@ -22226,3 +22226,17 @@ Pomiar po zmianie z 0.8.64: 68% bossów dnia i 60% bossów niedzielnych było du
 9. **Moc i tryb uproszczony.** Moc nie liczy darów na rodzaj stwora, więc ani jej liczba, ani rady się nie zmieniają. Ekran bossa, okienko „Walcz”, wynik ataku i skrzynia pokazują w obu trybach te same liczby.
 10. **Od kiedy.** Trwający tydzień zostaje. Nowy skład przychodzi z pierwszym tygodniem, który zacznie się po wydaniu. Losuje go jedno miejsce (`gateBosses`), więc działa tak samo w Bramie i w Leżu Bestii (`GUILD_DEN`).
 11. **Kod:** `gate.pool` w `data/guilds.json`, `gatePool` i `gateBosses` w `src/engine/guild-gate.js`, sprawdzenie danych w `tools/validate-data.mjs`. **Testy:** `test/guild-gate.test.js`.
+
+## Audyt zasad pojedynku: poprawki silnika i tekst zasad (0.8.68, szkic, 23.12.2026)
+
+Autor poprosił, żeby zespół agentów przejrzał cały system (statystyki, Moc, umiejętności, zasady pojedynku, towarzyszy). Pierwszy skończył audytor zasad pojedynku na Arenie. Co z jego znalezisk jest już poprawione:
+
+1. **Zamrożony rywal dostaje ruch po trzech ruchach przeciwnika.** Zasada silnika: nikt nie rusza się więcej niż trzy razy z rzędu (`maxConsecutiveMoves`). Ruch stracony przez cechę linii Władcy Lodu (Wieczny lód: Lodowy Król, Lodowy Bóg, Wcielenie Zimy) liczył się jak własny ruch zamrożonego, więc licznik zaczynał od nowa i rywal oglądał nawet kilkanaście ruchów z rzędu. Teraz stracony ruch nie rusza licznika. Błąd był też w grze na żywo. Kod: `src/engine/combat.js`, test: `test/third-evolution.test.js`.
+2. **Ostatni pokonany wróg nie wstaje.** Wróg zabity trucizną Nekromanty albo dowolnym ciosem przy Królu Nawii wstawał jako przywołaniec także wtedy, gdy był ostatni. Wygrany pojedynek kończył się linijką „… wstaje jako upiór Nawii i walczy teraz przeciw swoim”, po której nic już nie było. Teraz ostatni wróg nie wstaje. Wynik żadnej walki się nie zmienia. Kod: `rise` w `src/engine/combat.js`, testy: `test/second-evolution.test.js`, `test/arena-summons.test.js`.
+3. **Zasady Areny mówią o dwóch rzeczach, które gra robiła po cichu.** Przywołańce postaci do trzeciej ewolucji biją w pojedynku o 30% słabiej (1711 A), a osłony z many słabną w pojedynku tak samo jak ciosy (#469). Po jednym zdaniu w „Jak to działa?”, po polsku i po angielsku, z liczbą czytaną z zasad (`summonLess`). Kod: `data/settlement.json`, `data/en/settlement.json`, `src/server/pvp-arena.js`, `src/client/pvp-arena.js`, test: `test/pvp-arena.test.js`.
+
+Co zostaje bez zmiany i dlaczego:
+
+- **Zamieć Władcy Lodu i ogłuszenia Łowcy.** Spowolniony albo ogłuszony rywal wykonuje mniej ruchów, ale to jest siła tych form: bez spowolnienia Władca Lodu wygrywa 11% pojedynków zamiast 50%, a po osłabieniu Zamieci pary robią się bardziej jednostronne, nie mniej.
+- **Pierwszy ruch.** Kto zaczyna, o tym decyduje los, i między dwiema takimi samymi postaciami daje to 58–69% wygranych. Żadna liczba tego nie zmienia, a między różnymi formami jest to 49–58%.
+- **Długość pojedynku** (sędzia po 80 ruchach, leczenie gaśnie do 70. ruchu) to zasada Areny, więc decyduje autor: pytanie 3433 na stronie ocen (100, 120 albo 80 ruchów).
