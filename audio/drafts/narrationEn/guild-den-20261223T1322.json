@@ -1,0 +1,17 @@
+{
+  "id": "guild-den",
+  "payload": {
+    "text": "Every midnight a new boss appears in the Beast's Lair. You can attack three times a day. Defeat all six and you will face Nemesis. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/guild-den-20261223T1322-0.mp3",
+    "audio/drafts/narrationEn/guild-den-20261223T1322-1.mp3"
+  ],
+  "credits": 330
+}
