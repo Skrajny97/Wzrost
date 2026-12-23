@@ -188,6 +188,14 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* What stays a link, in a sentence only: the legal pages and the addresses
+   the author or a player writes. In the System's colour, never the browser's
+   blue and violet; any class of its own says otherwise. */
+:where(a) {
+  color: var(--system);
+  text-underline-offset: 3px;
+}
+
 .screen {
   width: 100%;
   max-width: 440px;
@@ -941,10 +949,7 @@ a.combat-door:active .combat-door-scene {
    line under the words only, the tap area above them. */
 .forgot-password {
   align-self: center;
-  padding: 10px 0 2px;
-  color: var(--system);
-  font-family: var(--font-system);
-  font-size: 14px;
+  margin-top: 8px;
 }
 
 /* The System's warning of a name the game does not allow (rename.js). */
@@ -2467,9 +2472,7 @@ a.segmented-option {
 
 .push-test {
   align-self: flex-start;
-  color: var(--system);
-  font-size: 12px;
-  text-align: left;
+  margin-top: 4px;
 }
 
 .push-test[hidden] {
@@ -2791,15 +2794,11 @@ a.segmented-option {
 .bag-elsewhere {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 0;
-  font-size: 14px;
+  gap: 6px;
 }
 
-.bag-elsewhere .link-button {
-  color: var(--gold);
-  text-align: left;
-  text-decoration: none;
+.bag-elsewhere .way-row {
+  flex: 1 1 260px;
 }
 
 /* The Spiżarnia's groups, Potrawy over Składniki (24.11.2026). */
@@ -5051,6 +5050,7 @@ summary {
   min-height: 44px;
   padding: 6px 10px 6px 6px;
   border: 1px solid rgba(167, 196, 127, 0.6);
+  border-radius: 4px;
   background: rgba(13, 17, 11, 0.5);
   color: var(--text);
   font-family: var(--font-world);
@@ -6269,17 +6269,116 @@ summary {
   font-size: 11px;
 }
 
-.link-button {
-  padding: 0;
-  border: 0;
-  border-bottom: 1px dashed currentColor;
-  background: none;
-  font: inherit;
-  text-align: right;
+/* The three forms that took the place of underlined links (ui.js, wayRow;
+   the author, 23.12.2026: „wszędzie z takich hiperlinków trzeba zrezygnować i
+   dać ładne przyciski”). A small button for a small thing: „wszystkie”,
+   „Zgłoś słowa”, „Jak to działa?”, the Brama's sheets. */
+.quiet-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: rgba(43, 34, 25, 0.75);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* A link under an item's part (the Kowadło) stands at the right, its line
-   only under its words (the author: "tylko sam napis w prawym dolnym rogu"). */
+.quiet-button:active:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--bark-active);
+}
+
+.quiet-button svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* The way to another place, the whole row to tap, with a chevron. */
+.way-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px 6px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: rgba(43, 34, 25, 0.75);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 16px;
+  line-height: 1.25;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.way-row:active {
+  border-color: var(--accent);
+  background: var(--bark-active);
+}
+
+.way-row span {
+  flex: 1;
+  min-width: 0;
+}
+
+.way-row svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* A name that shows what it names, an item, a player or a companion, on a
+   plate of its own colour (the players' names of the lists and the chat have
+   it as .chat-name). */
+.name-button {
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+/* Gold, as the players' names; an item's and a companion's have their own. */
+:where(.name-button) {
+  color: var(--gold);
+}
+
+/* Lower than what a thumb takes: the plate leaves the border out. */
+button.chat-name {
+  padding: 0 6px;
+  border: solid transparent;
+  border-width: 4px 0;
+  border-radius: 8px;
+}
+
+@media (max-width: 374px) {
+  button.chat-name {
+    padding: 0 4px;
+  }
+}
+
+.name-button,
+button.chat-name {
+  background: color-mix(in srgb, currentColor 13%, transparent) padding-box;
+}
+
+:is(.name-button, button.chat-name):active {
+  background-color: color-mix(in srgb, currentColor 26%, transparent);
+}
+
 /* A guild's tag in square brackets beside a character's name (ui.js). */
 .guild-tag {
   color: var(--accent, currentColor);
@@ -6312,17 +6411,13 @@ summary {
   font-size: 14px;
 }
 
-.compare > .link-button {
-  align-self: flex-end;
-}
-
-.link-button:has(.sprite) {
+.name-button:has(.sprite) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.link-button .sprite {
+.name-button .sprite {
   width: 32px;
   height: 32px;
 }
@@ -7781,7 +7876,7 @@ a.camp-level-button {
 .builder-spirit-quick {
   display: flex;
   justify-content: flex-end;
-  gap: 18px;
+  gap: 8px;
   margin: 0;
 }
 
@@ -8563,16 +8658,16 @@ a.camp-level-button {
 .craft-pieces-head {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  margin: 0;
+  margin: 0 0 4px;
 }
 
 .craft-pieces-head > .fire-trade-amount {
   grid-column: 2;
 }
 
-.craft-pieces-head > .link-button {
+.craft-pieces-head > .quiet-button {
   grid-column: 3;
   justify-self: end;
 }
@@ -9210,13 +9305,14 @@ a.camp-level-button {
 }
 
 .narrator-skip {
-  padding: 10px 0;
-  border: none;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid rgba(122, 92, 52, 0.6);
+  border-radius: 4px;
   background: none;
   color: #7a5c34;
   font-family: var(--font-world);
   font-size: 15px;
-  text-decoration: underline;
 }
 
 .narrator-next,
@@ -10534,8 +10630,6 @@ a.camp-level-button {
   font-family: var(--font-world);
   font-size: 15px;
   font-weight: 700;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -11258,26 +11352,10 @@ a.camp-level-button {
 
 .guild-notice-more {
   align-self: flex-start;
-  min-height: 40px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: var(--system);
-  font: inherit;
-  cursor: pointer;
 }
 
 .guild-notice-report {
   align-self: flex-end;
-  min-height: 32px;
-  padding: 4px 8px;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 13px;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .guild-notices-old {
@@ -17799,17 +17877,7 @@ button.farm-plot {
    page, at the item's slot with the item unfolded (openCompanionFor; a
    player, 2.12.2026: „po kliknięciu od razu odsyła do niego”). */
 .market-wearers-link {
-  padding: 2px 0;
-  border: 0;
-  background: none;
   color: var(--companion-wear);
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-}
-
-.market-wearers-link:hover,
-.market-wearers-link:focus-visible {
-  text-decoration-style: solid;
 }
 
 /* The Salon Gier (casino.js): the Loteria and the Koło Fortuny, each a card
@@ -21027,7 +21095,7 @@ button.tcard-slot {
   min-width: 0;
 }
 
-.party-part-items .link-button {
+.party-part-items .name-button {
   min-width: 0;
   overflow-wrap: anywhere;
   text-align: left;
@@ -21341,24 +21409,25 @@ button.tcard-slot {
 }
 
 .how-more {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
-.how-toggle {
-  display: inline-block;
-  padding: 4px 0;
-  color: var(--accent);
-  font-family: var(--font-system);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  cursor: pointer;
+.how-toggle::-webkit-details-marker {
+  display: none;
 }
 
 .how-more[open] > .how-toggle {
-  margin-bottom: 4px;
+  margin-bottom: 8px;
+  border-color: var(--accent);
 }
 
 .how-more--system .how-toggle {
+  border-color: var(--system-line);
+  background: var(--system-fill);
+  color: var(--system-text);
+}
+
+.how-more--system .how-toggle svg {
   color: var(--system);
 }
 
@@ -23540,18 +23609,9 @@ button.tcard-slot {
 
 .gate-links {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 28px;
-}
-
-.gate-link {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  font-size: 16px;
-  cursor: pointer;
+  gap: 8px;
 }
 
 .gate-gold,
@@ -23769,10 +23829,6 @@ button.tcard-slot {
 
   :root:not([data-layout='desktop']) .gate-card {
     gap: 10px;
-  }
-
-  :root:not([data-layout='desktop']) .gate-link {
-    min-height: 36px;
   }
 
   :root:not([data-layout='desktop']) .gate-scene {
@@ -28269,8 +28325,6 @@ a.social-button {
    each source and its points, the words wrapping on a narrow phone. */
 .name--fame {
   color: var(--champion-gold);
-  text-decoration-color: rgba(247, 211, 106, 0.85);
-  text-decoration-style: solid;
   text-shadow: 0 0 6px rgba(247, 211, 106, 0.6), 0 0 1px rgba(247, 211, 106, 0.9);
 }
 
@@ -30723,7 +30777,7 @@ button.core-socket:focus-visible {
 .core-synthesis-tools {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 8px;
 }
 
 .core-synthesis-tools:empty,
@@ -43666,12 +43720,7 @@ button.siege-tag {
 }
 
 .wigilia-again {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   align-self: center;
-  color: var(--text-muted);
-  font-size: 14px;
 }
 
 .wigilia-controls {
@@ -44359,13 +44408,7 @@ button.siege-tag {
 }
 
 .newyear-again {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   align-self: center;
-  min-height: 32px;
-  color: var(--gold);
-  font-size: 14px;
 }
 
 /* On a computer the sky on the left, the rest beside it. */
@@ -45963,28 +46006,11 @@ button.siege-tag {
   text-align: center;
 }
 
-/* What "Unikaj" brings the chance down to. */
-.ex-hint .threat-avoid {
-  margin: -6px 0;
-  padding: 6px 4px;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 3px;
-}
-
+/* What "Unikaj" brings the chance down to, or the way to a safer place: a
+   small button each (.quiet-button). */
 .ex-hint .threat-safer {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 3px;
+  min-height: 36px;
+  padding: 5px 12px;
 }
 
 .ex-hint .threat-safer-art {
@@ -46872,19 +46898,6 @@ button.siege-tag {
   line-height: 1.3;
 }
 
-.change-quiet {
-  flex: none;
-  min-height: 32px;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  font-family: var(--font-world);
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .news-small {
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -47490,7 +47503,7 @@ button.siege-tag {
 }
 
 .mk-foot {
-  margin: -14px 0 0;
+  margin: -6px 0 0;
   text-align: center;
 }
 
@@ -49210,9 +49223,6 @@ a.wq-job:active .wq-job-art {
   font-weight: 600;
   white-space: nowrap;
 }
-.wq-collected .link-button {
-  justify-self: center;
-}
 @media (max-width:374px) {
   .wq-path {
     gap: 22px 24px;
@@ -49545,9 +49555,9 @@ a.wq-job:active .wq-job-art {
 }
 
 .apply-report {
+  display: flex;
+  margin-top: 6px;
   color: var(--text-muted);
-  font-size: 13px;
-  font-style: normal;
 }
 
 .apply-actions {

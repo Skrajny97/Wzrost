@@ -34,13 +34,12 @@ async function guildPage(guildTag) {
 }
 
 for (const [where, tag] of [['outside a guild', null], ['over the guild’s board', 'DĄB']]) {
-  test(`${where}: „Gildia” on the left, „Powrót” to the Społeczność on the right, and no link of another look`, async () => {
+  test(`${where}: „Gildia” on the left, „Powrót” to the Społeczność on the right`, async () => {
     const root = await guildPage(tag);
     const [heading] = root.find((node) => node.classList.contains('page-heading--back'));
     const [text, back] = heading.children;
     assert.match(text.textContent, /^Gildia/);
     assert.deepEqual([back.tagName, back.className, back.textContent, back.getAttribute('href')], ['A', 'button button--system back-button', 'Powrót', '#/spolecznosc']);
     assert.equal(root.find((node) => node.getAttribute('href') === '#/spolecznosc').length, 1);
-    assert.equal(root.find((node) => node.classList.contains('link-button')).length, 0);
   });
 }

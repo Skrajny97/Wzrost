@@ -22075,3 +22075,15 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 Gracz szukał na karcie przedmiotu ulubionych i nie zauważył szarej gwiazdki. Autor: „można trochę uwydatnić opcję "Ulubiony"” i „może nie aż przycisk pełnej szerokości, ale bardziej widoczne, tylko bez przesady”.
 
 Zamiast szarej pigułki stoi mały przycisk ze złotą gwiazdką: „Dodaj do ulubionych”, a po stuknięciu złoty „Ulubiony” z tym samym zdaniem co dotąd. Kod: `favoriteToggle` w `src/client/screens/character.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Przyciski zamiast odnośników, część druga (0.8.65, 23.12.2026)
+
+Autor: „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ładne przyciski”. Część pierwsza jest wyżej. Tę autor przyjął na stronie ocen (3404–3406).
+
+1. **Trzy formy zamiast podkreślenia.**
+    - Mały przycisk (`quiet-button`) na drobną rzecz: „wszystkie”, „najwięcej”, „nadmiar”, „Anuluj”, „Zgłoś słowa”, „Pokaż całość”, „Zaznacz najsłabsze”, „Nie pamiętam hasła”, a także „Jak to działa?” ze znakiem zapytania i „Zbiórka”, „Ataki”, „Zasady” pod Bramą Wypraw.
+    - Wiersz ze strzałką (`wayRow` w `src/client/ui.js`) tam, gdzie słowa prowadzą w inne miejsce: „W Skrzyni Konta: 1245 szt.”, „Twój towarzysz czeka w Kwaterach.”, „Zaklnij u Zaklinaczki”, „Przejdź do Kowadła”, „Pełne raporty są w Dzienniku”.
+    - Imię albo przedmiot na jasnej plakietce we własnym kolorze (`name-button`, w listach i na czacie `chat-name`): stuknięcie pokazuje postać, towarzysza albo przedmiot.
+2. **„Bezpieczniej: …” i podpowiedź o „Unikaj…”** na ekranie miejsca to też małe przyciski, a „Pomiń wprowadzenie” ma ramkę na pergaminie narratora.
+3. **Podkreślone zostają** adresy, które autor i gracze piszą na czacie i w „Co nowego?”, strony prawne w zdaniach (Regulamin, Polityka prywatności) i „zbuduj Kwatery w obozie” w Karczmie, bo o to podkreślenie prosił autor. Linki mają kolor Systemu zamiast niebieskiego i fioletowego z przeglądarki.
+4. **Test:** `test/client.test.js` pilnuje, żeby w stylach gry nie przybyło podkreślonych odnośników.

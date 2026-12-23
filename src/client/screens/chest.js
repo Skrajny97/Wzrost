@@ -247,7 +247,7 @@ export function mountChest(container, onBack) {
       }),
       h('p', { class: 'fire-trade-pick' }, value),
       h('div', { class: 'duration-row' }, less, slider, more),
-      h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(most) })),
+      h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'quiet-button', text: t('wszystkie'), onClick: () => set(most) })),
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
     );
   }
@@ -972,7 +972,7 @@ export function mountChest(container, onBack) {
       }),
       h('p', { class: 'fire-trade-pick' }, value),
       h('div', { class: 'duration-row' }, less, slider, more),
-      h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(most) })),
+      h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'quiet-button', text: t('wszystkie'), onClick: () => set(most) })),
       after,
       warn,
       // Copies of another character: the level, not the Encyklopedia.

@@ -345,7 +345,7 @@ function nativePushRow() {
 export function pushRow() {
   if (inIosApp()) return nativePushRow();
   const hint = h('small', { class: 'status-hint' });
-  const test = h('button', { type: 'button', class: 'link-button push-test', text: t('Wyślij próbne powiadomienie') });
+  const test = h('button', { type: 'button', class: 'quiet-button push-test', text: t('Wyślij próbne powiadomienie') });
   test.hidden = true;
   const row = (value) =>
     h('div', { class: 'status-row status-row--push' }, h('dt', {}, h('span', { id: 'push-label', text: t('Powiadomienia') }), hint, test), h('dd', {}, value));
