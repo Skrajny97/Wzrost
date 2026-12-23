@@ -140,12 +140,21 @@ async function requireBuyer(context) {
 const purchaseOf = (row) => ({ status: row.status, price: row.price, points: row.points, createdAt: row.created_at, paidAt: row.paid_at });
 // The purchases the limits count: not a licence tester's (sandbox).
 const counted = (row) => !row.sandbox;
+// What the player pays: Apple's own price in its store's money (`charged`,
+// in thousandths), which is not the pack's in data/payments.json (6,00 zł or
+// 1,49 EUR for its 6,09 zł); none while Apple has not said it. The pack's
+// stays what the limits and the author's sums count.
+const paidPrice = (row) =>
+  row.provider !== APP_STORE
+    ? { price: row.price, currency: row.currency }
+    : Number.isInteger(row.charged) && /^[A-Z]{3}$/.test(row.charged_currency)
+      ? { price: Math.round(row.charged / 10), currency: row.charged_currency }
+      : { price: null, currency: null };
 const purchaseView = (row) => ({
   id: row.public_id,
   packId: row.pack_id,
   points: row.points,
-  price: row.price,
-  currency: row.currency,
+  ...paidPrice(row),
   status: row.status,
   createdAt: row.created_at,
   paidAt: row.paid_at,
@@ -1042,7 +1051,7 @@ export async function authorPayments(context) {
     )
     .bind(since)
     .all();
-  const authorView = (row) => ({ ...purchaseView(row), country: row.country, provider: row.provider, refundState: row.refund_state ?? null });
+  const authorView = (row) => ({ ...purchaseView(row), price: row.price, currency: row.currency, country: row.country, provider: row.provider, refundState: row.refund_state ?? null });
   return json({
     currency: rules.currency,
     quarter: { startsAt: quarter.startsAt, endsAt: quarter.endsAt, limit: rules.quarterLimit, paid: sums?.paid ?? 0, waiting: sums?.waiting ?? 0 },

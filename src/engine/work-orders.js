@@ -15,6 +15,8 @@
 // maksymalne zlecenia ustawione do 24h”). A queue set longer before stays as
 // it is, and takes the next order once it is short enough.
 
+import { questPeriod, zoneMidnight } from './quests.js';
+
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ startedAt: number, endsAt: number }} WorkTimes A work with its time. */
 /** @typedef {{ span: number, addedAt: number }} WaitingOrder An order waiting: how long it runs (ms) and when it was added. */
@@ -89,6 +91,30 @@ export function nextWorkPlaces(steps, content) {
   if (index === -1) return null;
   const { places, hours, price } = content.orders.spaces[index];
   return { step: index + 1, places, hours, price };
+}
+
+// The places bought before the queues had their hours, which the character
+// may give back for a week (the author, 22.12.2026: „Osoby, które kupiły
+// miejsca w kolejce mają zwrot na życzenie przez tydzień”): all of them
+// together, for what the data's prices say they cost, and the queue as it is
+// after it. `since`: when the first of them was bought. Null when there is
+// nothing to give back, or the last day (`returns.until`, Polish and whole)
+// is over. What waits in a queue stays there.
+/**
+ * @param {number[]} steps
+ * @param {number | null} since
+ * @param {number} now
+ * @param {Content} content
+ * @returns {{ points: number, places: number, hours: number, endsAt: number } | null}
+ */
+export function returnedWorkPlaces(steps, since, now, content) {
+  const { returns, spaces, places, hours } = content.orders;
+  if (!returns || since === null || steps.length === 0) return null;
+  if (questPeriod('daily', since, content).key > returns.bought) return null;
+  const { key } = questPeriod('daily', now, content);
+  if (key > returns.until) return null;
+  const days = (Date.parse(returns.until) - Date.parse(key)) / (24 * HOUR);
+  return { points: steps.reduce((sum, step) => sum + (spaces[step - 1]?.price ?? 0), 0), places, hours, endsAt: zoneMidnight(now, content.quests.timeZone, days + 1) };
 }
 
 // How many hours a queue of such a character may last from now on.

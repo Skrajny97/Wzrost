@@ -215,6 +215,39 @@ describe('Punkty Systemu in the iPhone app', () => {
     assert.equal((await points('Sprytnatesterka')).points, 0);
   });
 
+  test('Apple’s own price is taken as it is, in any country, and is the one the player sees', async () => {
+    const cookie = await player('Zagranica');
+    const seen = async (orderId) => {
+      const { price, currency, status } = (await ask('GET', '/api/payments', { cookie })).data.purchases.find((one) => one.id === orderId);
+      return [status, price, currency];
+    };
+    // 250 points: 6,09 zł in data/payments.json, and at Apple 6,00 zł in
+    // Poland, 1,49 EUR in Germany, 200 yen (Apple counts in thousandths).
+    // One of them says no price at all.
+    const pack = RULES.packs.find((one) => one.playId === 'ps_250');
+    assert.equal(pack.price, 609);
+    const before = await points('Zagranica');
+    const cases = [
+      [{ price: 6000, currency: 'PLN', storefront: 'POL' }, 600, 'PLN'],
+      [{ price: 1490, currency: 'EUR', storefront: 'DEU' }, 149, 'EUR'],
+      [{ price: 200000, currency: 'JPY', storefront: 'JPN' }, 20000, 'JPY'],
+      [{ price: undefined, currency: undefined, storefront: 'USA' }, null, null],
+    ];
+    for (const [apples, price, currency] of cases) {
+      const { orderId, mark } = (await order(cookie, 'ps-250')).data;
+      // Ours is never shown for it, not even before Apple's is known.
+      assert.deepEqual(await seen(orderId), ['pending', null, null]);
+      const { state, purchase } = (await give(cookie, bought(mark, { product: 'ps_250', ...apples }))).data;
+      assert.deepEqual([state, purchase.price, purchase.currency], ['paid', price, currency]);
+      assert.deepEqual(await seen(orderId), ['paid', price, currency]);
+      // The books keep the pack's own beside it, for the limits.
+      assert.deepEqual(await first('SELECT price, currency FROM purchases WHERE public_id = ?', orderId), { price: 609, currency: 'PLN' });
+    }
+    const now = await points('Zagranica');
+    assert.equal(now.paid - before.paid, cases.length * 250);
+    assert.equal((await ask('GET', '/api/payments', { cookie })).data.spent, cases.length * 609);
+  });
+
   test('the limits count what is bought there too', async () => {
     const cookie = await player('Bogacz');
     for (let index = 0; index < 6; index += 1) await give(cookie, bought((await order(cookie, 'ps-2500')).data.mark, { product: 'ps_2500' }));

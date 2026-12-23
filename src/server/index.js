@@ -122,7 +122,7 @@ import { startFarming } from './farming.js';
 import { startCooking } from './cooking.js';
 import { startMinigame } from './minigame.js';
 import { advanceWorks } from './work-orders.js';
-import { buyPlaces, collectWorks, removeOrders, resumeQueue } from './work-queue.js';
+import { buyPlaces, collectWorks, removeOrders, resumeQueue, returnPlaces } from './work-queue.js';
 import { jewelSettingPower, startJewelcraft, transmuteGemsNow } from './jewelcraft.js';
 import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } from './push.js';
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
@@ -421,6 +421,7 @@ const routes = [
   ['POST', '/api/professions/queue/resume', resumeQueue],
   ['POST', '/api/professions/queue/collect', collectWorks],
   ['POST', '/api/professions/queue/places', buyPlaces],
+  ['POST', '/api/professions/queue/places/return', returnPlaces],
   ['POST', '/api/professions/jewel', startJewelcraft],
   ['GET', '/api/professions/jewel/power', jewelSettingPower],
   ['POST', '/api/professions/transmute', transmuteGemsNow],

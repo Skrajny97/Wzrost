@@ -6,7 +6,7 @@
 
 import { settleApplePurchases } from '../apple-billing.js';
 import { fill, h, icon } from '../dom.js';
-import { dateTimeFormat, formatMoney, formatNumber } from '../format.js';
+import { formatMoney, formatNumber, purchaseLine } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { storeBuy, storeOffers, storeRefund } from '../native-app.js';
@@ -174,7 +174,7 @@ export function mountShopPointsApp(container) {
           return h(
             'li',
             { class: 'card points-history-row' },
-            h('div', { class: 'points-history-text' }, h('strong', { text: systemPoints(purchase.points) }), h('span', { class: 'muted', text: dateTimeFormat.format(new Date(purchase.paidAt ?? purchase.createdAt)) })),
+            h('div', { class: 'points-history-text' }, h('strong', { text: systemPoints(purchase.points) }), h('span', { class: 'muted', text: purchaseLine(purchase) })),
             h('span', { class: `chip ${status.kind}`.trim(), text: t(status.text) }),
             purchase.status === 'paid' &&
               purchase.transaction &&

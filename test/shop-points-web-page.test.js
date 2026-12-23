@@ -65,13 +65,14 @@ beforeEach(() => {
 // A node's words, with the narrow spaces of the money's format as plain ones.
 const words = (node) => node.textContent.replace(/\s/g, ' ');
 
+let mounted;
 async function open() {
   globalThis.document.body.replaceChildren();
   page.state.character = { name: 'Kupująca', level: 30, classLevel: 30, systemPoints: 0, features: [] };
   const { mountShopPoints } = await import('../src/client/screens/shop-points.js');
   const screen = globalThis.document.createElement('main');
   globalThis.document.body.append(screen);
-  mountShopPoints(screen);
+  mounted = mountShopPoints(screen);
   await settled();
   await settled();
   return screen;
@@ -110,6 +111,26 @@ test("back from Stripe's page unpaid: the order is closed, the mark taken off th
   assert.match(words(page.toastBox), /Płatność przerwana\. Zamówienie anulowane\./);
   // The page loads after it, with the order closed.
   assert.ok(sent.some((one) => one.method === 'GET' && one.path === '/api/payments'));
+});
+
+test('a purchase of the iPhone app shows what Apple took for it, and no price while Apple has not said it', async () => {
+  const at = { points: 250, createdAt: Date.now(), closedAt: null, provider: 'app-store' };
+  shop.purchases = [
+    { ...at, id: 'a-1', status: 'paid', price: 149, currency: 'EUR', paidAt: Date.now() },
+    { ...at, id: 'a-2', status: 'pending', price: null, currency: null, paidAt: null },
+    { ...at, id: 's-1', status: 'paid', price: 609, currency: 'PLN', paidAt: Date.now(), provider: 'stripe' },
+  ];
+  try {
+    const screen = await open();
+    const rows = screen.find((node) => node.classList.contains('points-history-row')).map(words);
+    assert.deepEqual(rows.map((row) => /1,49 €|6,09 zł/.exec(row)?.[0] ?? null), ['1,49 €', null, '6,09 zł']);
+    assert.match(words(screen.find((node) => node.classList.contains('points-waiting'))[0]), /Punktów Systemu\. Pojawią się tu same, zwykle w kilka sekund/);
+    assert.doesNotMatch(words(screen), /null|NaN/);
+  } finally {
+    // The page left, it looks no more for the payment that waits.
+    mounted.unmount();
+    shop.purchases = [];
+  }
 });
 
 test('in the app from the Sklep Play the page neither offers Stripe nor names it, also after a reload', async () => {

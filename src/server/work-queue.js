@@ -5,7 +5,7 @@
 // a queue that stands going on, everything that ended collected at once with
 // its one mini-game, and more places bought for Punkty Systemu.
 
-import { nextWorkPlaces } from '../engine/index.js';
+import { nextWorkPlaces, returnedWorkPlaces } from '../engine/index.js';
 import { FINISH } from './avatar.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { avatarAsked, characterView, loadPlayer, requireIdle, requirePlayer } from './characters.js';
@@ -164,4 +164,30 @@ export async function buyPlaces(context) {
     db.prepare('INSERT INTO work_places (character_id, step, bought_at) VALUES (?, ?, ?)').bind(row.id, offer.step, context.now),
   ]);
   return json({ bought: { places: offer.places, price: offer.price }, character: characterView(await loadPlayer(db, session.userId), context.now) });
+}
+
+// POST /api/professions/queue/places/return: every place the character
+// bought, given back for the Punkty Systemu it cost (returnedWorkPlaces).
+// Of these as many count again as bought ones as its purchases still give
+// and it has not: a pack bought for the places can then be given back too
+// (withdrawPurchase in payments.js). What waits in the queues stays.
+export async function returnPlaces(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  const back = returnedWorkPlaces(player.workPlaces, player.workPlacesSince, context.now, content());
+  if (!back) throw new ApiError(409, 'no_return', 'Tych miejsc nie można już oddać.');
+  const db = context.env.DB;
+  await atomically(db, [
+    assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT COUNT(*) FROM work_places WHERE character_id = ?) = ?', [row.id, row.version, row.id, player.workPlaces.length]),
+    db
+      .prepare(
+        `UPDATE characters SET system_points = system_points + ?,
+           system_points_paid = system_points_paid + MAX(0, MIN(?, (SELECT COALESCE(SUM(points), 0) FROM purchases WHERE character_id = characters.id AND status = 'paid') - system_points_paid)),
+           version = version + 1
+         WHERE id = ?`,
+      )
+      .bind(back.points, back.points, row.id),
+    db.prepare('DELETE FROM work_places WHERE character_id = ?').bind(row.id),
+  ]);
+  return json({ returned: { points: back.points }, character: characterView(await loadPlayer(db, session.userId), context.now) });
 }

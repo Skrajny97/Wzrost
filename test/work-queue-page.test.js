@@ -118,7 +118,7 @@ describe('the queue of orders on the page', () => {
     button.click();
     await settled();
   };
-  const clock = (at) => new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }).format(new Date(at)).replace(/^0/, '');
+  const clock = (at) => new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }).format(new Date(at));
 
   test('the tab tells what each one does, how long yet and what comes next, each leading to its own queue', () => {
     const work = dig(0.5);
@@ -245,6 +245,22 @@ describe('the queue of orders on the page', () => {
     assert.doesNotMatch(dialog.textContent, /za kolejne/);
     const [buy] = dialog.find((node) => node.tagName === 'BUTTON' && node.textContent.startsWith('Kup za'));
     assert.notEqual(buy.getAttribute('disabled'), null);
+  });
+
+  test('the bought places are given back from the queue, while they can be', async () => {
+    character({ own: { work: dig(0.5) }, places: 5 });
+    assert.doesNotMatch(queueOf('postac').root.textContent, /Oddaj kupione miejsca/);
+    state.character.professions.queue.returns = { points: 500, places: 3, hours: 15, endsAt: Date.now() + 40 * 86400000 };
+    const { root } = queueOf('postac');
+    const [row] = byClass(root, 'wq-more').filter((one) => /Oddaj kupione miejsca/.test(one.textContent));
+    assert.match(row.textContent, /500 Punktów Systemu z powrotem\. Do \d+ \p{L}+\./u);
+    row.click();
+    await settled();
+    assert.match(dialog.textContent, /z powrotem 500 Punktów Systemu\. Każda Twoja kolejka pomieści znowu 3 zlecenia, ustawione na 15 h/);
+    await press(dialog, 'Oddaj za 500 Punktów Systemu');
+    assert.ok(sent.some((one) => one.path.endsWith('/places/return')));
+    state.character.professions.queue.returns.endsAt = Date.now() - 1000;
+    assert.doesNotMatch(queueOf('postac').root.textContent, /Oddaj kupione miejsca/);
   });
 
   test('everything that ended is collected at once: one report opens, of more their sum', async () => {
