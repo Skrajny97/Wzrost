@@ -263,6 +263,9 @@ function followed(attacker, defender, seed) {
 function measure({ fighter, index, form, classLevel, variant }) {
   use({ variant, form });
   const one = asForm(fighter, form, classLevel, variant, index);
+  // `drop`: the form without its first (0) or its second (1) skill, against
+  // the others as they are.
+  if (variant.drop !== undefined && content.evolutionsById[form]) one.character.skills = Object.fromEntries(Object.entries(one.character.skills).filter(([id]) => id !== content.evolutionsById[form].skills[variant.drop]));
   const rivals = formsAt(STAGE).filter((id) => id !== form);
   const lines = { warrior: formsAt(STAGE).filter((id) => classOf(id) === 'warrior').at(-1), archer: formsAt(STAGE).find((id) => classOf(id) === 'archer') };
   const mates = [lines.warrior, lines.archer].map((id) => asForm(fighter, id, classLevel, variant));
@@ -453,7 +456,7 @@ async function main() {
   // The damage on a boss against the mean of the stage's forms on the same
   // character, of the variant itself or of the one it changes a form of.
   const bossOf = (variant, index) => {
-    const of = alone(variant) ? (chosen.find((one) => one.name === (variant.on ?? variants[0].name)) ?? variant) : variant;
+    const of = alone(variant) || variant.drop !== undefined ? (chosen.find((one) => one.name === (variant.on ?? variants[0].name)) ?? variant) : variant;
     return mean(jobs.flatMap((job, place) => (job.variant === of && job.index === index && out[place] ? [out[place].boss] : [])));
   };
   const means = new Map(chosen.flatMap((variant) => people.map((_, index) => [`${variant.name}|${index}`, bossOf(variant, index)])));
