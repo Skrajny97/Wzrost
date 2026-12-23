@@ -128,58 +128,31 @@
    "set": {}
   },
   {
-   "name": "free",
+   "name": "m100",
    "set": {
-    "balance.skills.manaCost.share": 0
+    "settlement.arena.duel.maxMoves": 100
    }
   },
   {
-   "name": "M60",
+   "name": "m120",
    "set": {
-    "classes.2.levelMana": 60
+    "settlement.arena.duel.maxMoves": 120
    }
   },
   {
-   "name": "M60_noshield",
+   "name": "m100_h10",
    "set": {
-    "classes.2.levelMana": 60,
-    "skill:mana-shield.ratio": [
-     0.01,
-     0.01
-    ]
+    "settlement.arena.duel.maxMoves": 100,
+    "settlement.arena.duel.healFade.from": 10,
+    "settlement.arena.duel.healFade.perMove": 0.03
    }
   },
   {
-   "name": "noshield",
+   "name": "m120_h10",
    "set": {
-    "skill:mana-shield.ratio": [
-     0.01,
-     0.01
-    ]
-   }
-  },
-  {
-   "name": "tempo",
-   "set": {
-    "settlement.arena.duel.manaByTempo": true
-   }
-  },
-  {
-   "name": "M8",
-   "set": {
-    "classes.2.levelMana": 8
-   }
-  },
-  {
-   "name": "M14",
-   "set": {
-    "classes.2.levelMana": 14
-   }
-  },
-  {
-   "name": "M24",
-   "set": {
-    "classes.2.levelMana": 24
+    "settlement.arena.duel.maxMoves": 120,
+    "settlement.arena.duel.healFade.from": 10,
+    "settlement.arena.duel.healFade.perMove": 0.03
    }
   },
   {
@@ -187,13 +160,6 @@
    "set": {
     "settlement.arena.duel.healFade.from": 10,
     "settlement.arena.duel.healFade.perMove": 0.03
-   }
-  },
-  {
-   "name": "heal0",
-   "set": {
-    "settlement.arena.duel.healFade.from": 0,
-    "settlement.arena.duel.healFade.perMove": 0.05
    }
   }
  ],
