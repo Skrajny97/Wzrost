@@ -13,6 +13,7 @@
 
 import { hutsArt } from './art.js';
 import { groundOf } from './huts-ground.js';
+import { bubble, bubbleOf, bubblePictures, ice, troubleAt, troubleInRoom, troublePictures, visitor, visits } from './huts-life.js';
 import { ROOM } from './huts-plan.js';
 
 const GLOW = 32;
@@ -244,12 +245,15 @@ function terrace(context, plan, { y, h, stairs }, earth, roots) {
 
 // Where the people of a room stand: beside one another in the free middle
 // of the floor, a master first.
-const PLACES = { 1: [66], 2: [54, 98], 3: [40, 72, 104], 4: [30, 58, 84, 110] };
+const PLACES = { 1: [66], 2: [54, 98], 3: [40, 72, 104], 4: [30, 58, 84, 110], 5: [22, 45, 68, 91, 114] };
+// The same while they keep away from somebody who has come into the room.
+const AWAY = { 1: [28], 2: [20, 46], 3: [16, 36, 56], 4: [14, 30, 46, 62], 5: [12, 26, 40, 54, 68] };
 
 // What a person does at `time` (seconds): stands and works at their own
 // spot, now and then goes a few steps and comes back. `seed` keeps two of
 // them from moving as one.
-function living({ spot, floor, trade, seed, way }, time) {
+function living({ spot, floor, trade, seed, way, still, scared, sleeps }, time) {
+  if (sleeps) return { x: spot, y: floor, up: 0, flip: false };
   if (way) {
     way.from ??= time;
     let left = (time - way.from) * PACE;
@@ -264,6 +268,7 @@ function living({ spot, floor, trade, seed, way }, time) {
       left -= long;
     }
   }
+  if (still || scared) return { x: spot, y: floor, up: scared ? (Math.sin(time * 11 + seed) > 0.7 ? 1 : 0) : (time * 0.7 + hash(seed)) % 1 < 0.5 ? 0 : 1, flip: false };
   const round = 11 + hash(seed) * 6;
   const at = ((time + hash(seed + 1) * round) % round) / round;
   const reach = (hash(seed + 2) < 0.5 ? -1 : 1) * (12 + Math.floor(hash(seed + 3) * 8));
@@ -305,7 +310,7 @@ export class HutsPicture {
     const rooms = plan.rooms.map((room) => `room-${room.id}-${room.view.level}`);
     const goods = plan.rooms.filter((room) => room.view.ready).map((room) => this.goodSrc(room.view.ready));
     const wide = plan.wide ? ['ground-wide-top', 'ground-wide-plain', 'oak-roots'] : ['ground-top', 'ground-plain', 'ground-ring', 'ground-end'];
-    const ids = [...wide, 'earth', 'oak', ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep ? [`head-${one.id}`] : [])]), 'wagon', 'mare', ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
+    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
     const loaded = Object.fromEntries(await Promise.all([...new Set(ids)].map(async (id) => [id, await picture(id)])));
     this.pictures = loaded;
     this.plan = plan;
@@ -368,7 +373,11 @@ export class HutsPicture {
       .map((one) => ({ id: one.id, ...living(one, time) }))
       .filter((one) => Math.abs(one.x - x) <= 17 && y <= one.y + 6 && y >= one.y - 46)
       .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
-    return near[0]?.id ?? null;
+    if (near[0]) return near[0].id;
+    // What has gone wrong on the glade.
+    const { trouble } = this.place;
+    const at = trouble && troubleAt(trouble, this.plan);
+    return at && !at.room && Math.abs(at.x - x) <= 32 && y <= at.y + 4 && y >= at.top - 24 ? 'trouble' : null;
   }
 
   // Everybody with the spot they stand at: in their room, or under the oak
@@ -377,9 +386,17 @@ export class HutsPicture {
     const list = [];
     for (const room of plan.rooms) {
       const own = room.view.people;
-      own.forEach((id, index) => {
+      // Whoever puts right here what went wrong, and in a hut without a free
+      // bunk whoever sleeps by the stove.
+      const mends = place.people.filter((one) => one.busy && one.busyAt === room.id).map((one) => one.id);
+      const first = plan.huts.find((hut) => hut.id === room.hut)?.rooms[0].id === room.id;
+      const sleep = first ? place.people.filter((one) => (one.asleep || one.sick) && !one.bed && one.hut === room.hut).map((one) => one.id) : [];
+      const everybody = [...own, ...mends, ...sleep];
+      const scared = place.trouble?.room === room.id && (visits(place.trouble) || place.trouble.id === 'fire');
+      const spots = scared ? AWAY : PLACES;
+      everybody.forEach((id, index) => {
         const one = place.people.find((person) => person.id === id);
-        list.push({ id, trade: one?.trade, spot: room.x + (PLACES[own.length] ?? PLACES[4])[Math.min(index, 3)], floor: room.y + ROOM.height - 5, inside: true, seed: [...id].reduce((sum, letter) => sum * 31 + letter.charCodeAt(0), 7) % 997 });
+        list.push({ id, trade: mends.includes(id) ? 'forging' : one?.trade, spot: room.x + sideOf(room) + (spots[everybody.length] ?? spots[5])[Math.min(index, 4)], floor: room.y + ROOM.height - 5, inside: true, room: room.id, scared, sleeps: sleep.includes(id), mends: mends.includes(id), seed: [...id].reduce((sum, letter) => sum * 31 + letter.charCodeAt(0), 7) % 997 });
       });
     }
     // Whoever builds stands at the scaffolding with a hammer's beat.
@@ -387,15 +404,18 @@ export class HutsPicture {
       const at = this.siteAt(site, plan);
       list.push({ id: site.by, trade: 'forging', spot: Math.round(at.x + at.wide * 0.68), floor: at.y + at.tall + 1, inside: false, builds: true, seed: 11 });
     }
-    const outside = place.people.filter((person) => !person.room && !person.away && !person.asleep && !person.builds);
+    // Those at something on the glade, beside the oak or the mare.
+    place.people.filter((person) => person.busy && person.busyAt === 'glade').forEach((person, index) => list.push({ id: person.id, trade: 'digging', spot: plan.waits[0] + 22 - index * 24, floor: plan.oak.y + 150, inside: false, mends: true, seed: 17 + index }));
+    const waiting = place.guests.map((guest) => ({ id: guest.id, isNew: true, guest: true }));
+    const outside = [...waiting, ...place.people.filter((person) => !person.room && !person.busy && !person.asleep && !person.sick && !person.builds)];
     outside.forEach((person, index) => {
-      const spot = plan.oak.x + 80 + (index % 2 === 0 ? -1 : 1) * (62 + 24 * Math.floor(index / 2));
+      const spot = plan.waits[index % 2] + (index % 2 === 0 ? -1 : 1) * 24 * Math.floor(index / 2);
       const floor = plan.oak.y + 146;
       const before = this.people?.find((one) => one.id === person.id);
       // Seen for the first time, they come out of the wood along the path.
       const way = before ? before.way : come.has(person.id) || !person.isNew ? undefined : { from: null, points: [[plan.middle, 6 - index * 40], [plan.middle, plan.oak.y - 6], [spot, plan.oak.y + 70], [spot, floor]] };
       come.add(person.id);
-      list.push({ id: person.id, spot, floor, inside: false, waits: true, seed: index + 3, way });
+      list.push({ id: person.id, spot, floor, inside: false, waits: !person.guest, guest: Boolean(person.guest), still: Boolean(person.guest), seed: index + 3, way });
     });
     return list;
   }
@@ -406,7 +426,7 @@ export class HutsPicture {
   }
 
   frame(time, high) {
-    const { plan, pictures: loaded } = this;
+    const { plan } = this;
     if (!plan || !this.still) return;
     const { width } = plan;
     if (this.high !== high || this.width !== width) {
@@ -415,8 +435,52 @@ export class HutsPicture {
       this.high = high;
       this.width = width;
     }
-    const c = this.pen;
-    const cam = Math.round(this.cam);
+    this.compose(this.pen, Math.round(this.cam), high, time);
+    this.brush.drawImage(this.small, 0, 0, width * 3, high * 3);
+    const { canvas } = this;
+    const across = Math.round(canvas.clientWidth * devicePixelRatio);
+    const down = Math.round((across * high) / width);
+    if (canvas.width !== across || canvas.height !== down) {
+      canvas.width = across;
+      canvas.height = down;
+    }
+    const out = canvas.getContext('2d');
+    out.imageSmoothingEnabled = true;
+    out.imageSmoothingQuality = 'high';
+    out.drawImage(this.large, 0, 0, across, down);
+  }
+
+  // A part of the picture as it is now (`box`, in the plan's pixels) on a
+  // canvas of a sheet, four times its size; `cast` for a moment with
+  // somebody, who then stand there alone, `dark` how dark it is, `cold` with
+  // the fire gone out.
+  stage(canvas, { x, y, wide, tall, cast = null, dark = 0, cold = false }, time) {
+    if (!this.plan || !this.still) return;
+    if (this.part?.canvas.width !== this.plan.width || this.part.canvas.height !== tall) [, this.part] = board(this.plan.width, tall);
+    const { held, people } = this;
+    this.held = null;
+    if (cast) this.people = cast;
+    this.quiet = Boolean(cast);
+    this.cold = cold;
+    this.compose(this.part, y, tall, time);
+    Object.assign(this, { held, people, quiet: false, cold: false });
+    if (dark > 0) {
+      this.part.fillStyle = `rgba(6,8,22,${dark})`;
+      this.part.fillRect(0, 0, this.plan.width, tall);
+    }
+    if (canvas.width !== wide * 4) {
+      canvas.width = wide * 4;
+      canvas.height = tall * 4;
+    }
+    const out = canvas.getContext('2d');
+    out.imageSmoothingEnabled = false;
+    out.drawImage(this.part.canvas, x, 0, wide, tall, 0, 0, wide * 4, tall * 4);
+  }
+
+  // The rows from `cam` down as they are at `time`, `high` of them.
+  compose(c, cam, high, time) {
+    const { plan, pictures: loaded } = this;
+    const { width } = plan;
     c.globalAlpha = 1;
     c.fillStyle = '#0c120b';
     c.fillRect(0, 0, width, high);
@@ -426,6 +490,16 @@ export class HutsPicture {
       const light = LIGHTS[room.id];
       if (!light || !seen(room.y, ROOM.height)) return;
       const [x, y, reach, colour] = light;
+      // Nothing burns in a hearth gone cold, nor in a room shut till tomorrow.
+      if (this.cold || (room.view.shut && colour === FIRE)) {
+        const ash = c.createRadialGradient(room.x + x, room.y + y - cam, 4, room.x + x, room.y + y - cam, 26);
+        ash.addColorStop(0, 'rgba(12,12,20,.9)');
+        ash.addColorStop(0.55, 'rgba(12,12,20,.72)');
+        ash.addColorStop(1, 'rgba(12,12,20,0)');
+        c.fillStyle = ash;
+        c.fillRect(room.x, room.y - cam, ROOM.width, ROOM.height);
+        return;
+      }
       const flicker = 0.75 + 0.25 * Math.sin(time * 7 + index * 2) * Math.sin(time * 3.1 + index);
       const glow = c.createRadialGradient(room.x + x, room.y + y - cam, 1, room.x + x, room.y + y - cam, reach);
       glow.addColorStop(0, `rgba(${colour},${0.34 * flicker})`);
@@ -436,10 +510,17 @@ export class HutsPicture {
     const { held } = this;
     const leaves = held?.over && held.over !== held.from ? held.prospects[held.over]?.leaves : null;
     let goes = null;
+    // What is said over the heads is drawn over everything else.
+    const said = [];
+    this.over = [];
     if (held) this.marks(c, held, cam, high);
-    // The mare and the wagon while it stands on the glade.
+    const trouble = this.quiet ? null : this.place.trouble;
+    const at = trouble && troubleAt(trouble, plan);
+    // The mare and the wagon while it stands on the glade; a stubborn mare
+    // stands on the path.
     if (!this.place.wagon.away) {
-      const { wagon, mare } = plan;
+      const { wagon } = plan;
+      const mare = trouble?.id === 'mare' ? { x: at.x - 34, y: at.y } : plan.mare;
       if (loaded.wagon && seen(wagon.y - 70, 72)) c.drawImage(loaded.wagon, wagon.x, wagon.y - loaded.wagon.height - cam);
       if (loaded.mare && seen(mare.y - 50, 52)) {
         c.fillStyle = 'rgba(6,10,4,.35)';
@@ -451,11 +532,20 @@ export class HutsPicture {
         c.drawImage(loaded.mare, 0, 0, head, loaded.mare.height, mare.x, mare.y - loaded.mare.height - cam - up, head, loaded.mare.height);
       }
     }
+    if (loaded.well && seen(plan.well.y - 50, 52)) {
+      const { x, y } = plan.well;
+      c.fillStyle = 'rgba(6,10,4,.35)';
+      c.fillRect(x + 2, y - 2 - cam, loaded.well.width - 4, 3);
+      c.drawImage(loaded.well, x, y - loaded.well.height - cam);
+      if (trouble?.id === 'well') ice(c, x + 5, y - cam, loaded.well.width - 10, time);
+    }
     for (const room of plan.rooms) {
       if (!seen(room.y, ROOM.height)) continue;
       (room.view.asleep ?? []).forEach((id, index) => this.sleeper(c, id, room, index, time, cam));
     }
+    if (at?.room && seen(at.room.y, ROOM.height)) this.inRoom(c, at.room, cam, () => troubleInRoom(c, trouble, { x: at.room.x, y: at.room.y - cam, level: at.room.view.level }, time));
     for (const site of this.place.sites) this.works(c, site, time, cam);
+    if (at && !at.room) visitor(c, trouble, at, loaded, time, cam);
     for (const one of this.people) {
       if (one.id === held?.id) continue;
       const doing = living(one, time);
@@ -463,21 +553,40 @@ export class HutsPicture {
       this.person(c, one, doing, time, cam);
       // Still on the way, they pass behind the oak.
       if (doing.comes && this.oak && doing.y > plan.oak.y) c.drawImage(this.oak, plan.oak.x, plan.oak.y - cam);
-      if (one.waits && !held && !doing.comes) this.sign(c, 'new', doing.x, doing.y - 53 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
-      const { tired } = this.place.people.find((person) => person.id === one.id) ?? {};
-      if (tired && !held && !doing.comes) this.sign(c, 'tired', doing.x + 9, doing.y - 47 - cam + (Math.sin(time * 2 + one.seed) > 0 ? 0 : 1));
       if (one.id === leaves) goes = doing;
+      if (held || this.quiet || doing.comes) continue;
+      const over = [doing.x, doing.y - 45 - cam - (Math.sin(time * 2.4 + one.seed) > 0 ? 0 : 1)];
+      const person = this.place.people.find((other) => other.id === one.id);
+      const says = one.guest ? { glyph: 'who', asked: true } : person && one.room !== at?.room?.id && this.bubbleOf(person);
+      if (says) said.push(() => bubble(c, ...over, says, time));
+      else if (one.sleeps) this.sign(c, 'asleep', doing.x + 8, doing.y - 46 - cam - (Math.sin(time * 1.4 + one.seed) > 0 ? 0 : 2));
+      else if (one.waits) this.sign(c, 'new', doing.x, doing.y - 53 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
+      if (says) this.over.push({ room: one.room, x: doing.x });
+      if (person?.tired && !one.sleeps) this.sign(c, 'tired', doing.x + (says ? 15 : 9), doing.y - (says ? 40 : 47) - cam + (Math.sin(time * 2 + one.seed) > 0 ? 0 : 1));
     }
-    plan.rooms.forEach((room, index) => {
-      if (room.view.ready && !held && seen(room.y, ROOM.height)) this.good(c, loaded[this.goodSrc(room.view.ready)], room.x + ROOM.width / 2, room.y + 20 - cam + Math.round(Math.sin(time * 2.6 + index) * 2), 1);
+    if (at?.room && seen(at.room.y, ROOM.height)) this.inRoom(c, at.room, cam, () => visitor(c, trouble, at, loaded, time, cam));
+    // A room shut till tomorrow lies in the dark.
+    for (const room of plan.rooms) if (room.view.shut && !held && seen(room.y, ROOM.height)) this.inRoom(c, room, cam, () => {
+      c.fillStyle = 'rgba(8,6,10,.58)';
+      c.fillRect(room.x, room.y - cam, ROOM.width, ROOM.height);
     });
+    plan.rooms.forEach((room, index) => {
+      if (room.view.ready && !held && !this.quiet && seen(room.y, ROOM.height)) this.good(c, loaded[this.goodSrc(room.view.ready)], room.x + this.goodAt(room), room.y + 20 - cam + Math.round(Math.sin(time * 2.6 + index) * 2), 1);
+    });
+    for (const say of said) say();
+    // The red sign over what has gone wrong, or over whom.
+    if (trouble && !held) {
+      const whom = trouble.person && this.people.find((one) => one.id === trouble.person);
+      const [x, y] = whom ? [whom.spot, whom.floor - 45] : trouble.person ? [0, -99] : [at.x, at.top];
+      if (seen(y - 24, 30)) bubble(c, x, y - cam - (Math.sin(time * 5) > 0 ? 0 : 2), { glyph: 'alarm' }, time);
+    }
     // Whom each room works for, in its upper corner; a new room asks.
-    if (!held) for (const room of plan.rooms) if (room.view.aim && seen(room.y, 20)) {
+    if (!held && !this.quiet) for (const room of plan.rooms) if (room.view.aim && seen(room.y, 20)) {
       const x = room.x + sideOf(room) + 10;
       if (room.view.told) this.sign(c, room.view.helps ? 'house' : room.view.aim, x, room.y + 9 - cam);
       else this.sign(c, 'new', room.x + ROOM.width / 2, room.y + 13 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
     }
-    if (this.place.wagon.ready && !held && seen(plan.wagon.y - 90, 60)) this.good(c, loaded[this.goodSrc(this.place.wagon.ready[0])], plan.wagon.x + 38, plan.wagon.y - 62 - cam + Math.round(Math.sin(time * 2.6) * 2), 1);
+    if (this.place.wagon.ready && !held && !this.quiet && seen(plan.wagon.y - 90, 60)) this.good(c, loaded[this.goodSrc(this.place.wagon.ready[0])], plan.wagon.x + 38, plan.wagon.y - 62 - cam + Math.round(Math.sin(time * 2.6) * 2), 1);
     const kitchen = plan.rooms.find((room) => room.id === 'kitchen');
     if (kitchen && !held && this.place.house.food.have === 0 && !kitchen.view.ready && seen(kitchen.y, ROOM.height)) this.bowl(c, kitchen.x + ROOM.width / 2, kitchen.y + 22 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
     this.taken = this.taken.filter((one) => time - one.time < 0.7);
@@ -493,18 +602,31 @@ export class HutsPicture {
     if (held) this.carried(c, held, cam);
     // Who would change places, beside whoever hangs over them.
     if (goes) this.sign(c, 'swap', goes.x + (goes.x < held.x ? -20 : 20), goes.y - 44 - cam);
-    this.brush.drawImage(this.small, 0, 0, width * 3, high * 3);
-    const { canvas } = this;
-    const across = Math.round(canvas.clientWidth * devicePixelRatio);
-    const down = Math.round((across * high) / width);
-    if (canvas.width !== across || canvas.height !== down) {
-      canvas.width = across;
-      canvas.height = down;
-    }
-    const out = canvas.getContext('2d');
-    out.imageSmoothingEnabled = true;
-    out.imageSmoothingQuality = 'high';
-    out.drawImage(this.large, 0, 0, across, down);
+  }
+
+  // Draws something of a room, nothing of it past the room's walls.
+  inRoom(c, room, cam, draws) {
+    const side = sideOf(room);
+    c.save();
+    c.beginPath();
+    c.rect(room.x + side, room.y - cam, ROOM.width - side * 2, ROOM.height);
+    c.clip();
+    draws();
+    c.restore();
+  }
+
+  // What stands over somebody's head; nothing over whoever a trouble is
+  // about, whose sign is the trouble's.
+  bubbleOf(person) {
+    if (this.place.trouble?.person === person.id) return null;
+    return bubbleOf(person, { goodSrc: this.goodSrc, loaded: this.pictures });
+  }
+
+  // Where in a room its ready good hangs: in the middle, or aside from
+  // whatever its people say.
+  goodAt(room) {
+    const said = this.over.filter((one) => one.room === room.id).map((one) => one.x - room.x);
+    return [68, 112, 30].find((x) => said.every((other) => Math.abs(other - x) > 27)) ?? 68;
   }
 
   // A good over its room, with a little light behind it.
@@ -603,6 +725,10 @@ export class HutsPicture {
     const [bx, by, bw, bh] = feet === 0 ? [x - 2, y + head.height - 4, head.width + 4, 8] : feet > 0 ? [x + head.width - 2, y - 1, 16, head.height + 2] : [x - 14, y - 1, 16, head.height + 2];
     c.drawImage(this.still, bx, by, bw, bh, bx, by - cam, bw, bh);
     c.restore();
+    if (this.place.trouble?.person === id) {
+      bubble(c, room.x + px, room.y + py - 9 - cam - (Math.sin(time * 5) > 0 ? 0 : 2), { image: this.pictures['store-medicine'], asked: true }, time);
+      return;
+    }
     const breath = (time * 0.45 + index * 0.37) % 1;
     c.globalAlpha = Math.sin(breath * Math.PI);
     const away = px > ROOM.width / 2 ? -1 : 1;

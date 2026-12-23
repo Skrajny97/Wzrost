@@ -1250,9 +1250,9 @@ export const SPRITES = {
     height: 512,
     fit: true,
     ids: [
-      'earth', 'folk-dobrochna', 'folk-dzierzka', 'folk-gniewko', 'folk-goworek', 'folk-jarogniew', 'folk-mikora', 'folk-mszczuj', 'folk-nawojka',
-      'folk-pakoslawa', 'folk-przeclaw', 'folk-sobieslawa', 'folk-stronislawa', 'folk-twardosz', 'folk-wiesna', 'folk-wojslaw', 'folk-zegota', 'ground-end', 'ground-plain', 'ground-ring',
-      'ground-top', 'ground-wide-plain', 'ground-wide-top', 'head-dobrochna', 'head-dzierzka', 'head-gniewko', 'head-goworek', 'head-mikora', 'head-mszczuj',
+      'earth', 'folk-boy', 'folk-dobrochna', 'folk-dzierzka', 'folk-gniewko', 'folk-goworek', 'folk-jarogniew', 'folk-mikora', 'folk-mszczuj', 'folk-nawojka',
+      'folk-pakoslawa', 'folk-pedlar', 'folk-przeclaw', 'folk-sobieslawa', 'folk-stronislawa', 'folk-twardosz', 'folk-wiesna', 'folk-wojslaw', 'folk-zegota', 'ground-end', 'ground-plain', 'ground-ring',
+      'ground-top', 'ground-wide-plain', 'ground-wide-top', 'guest-goat', 'guest-mouse', 'head-dobrochna', 'head-dzierzka', 'head-gniewko', 'head-goworek', 'head-mikora', 'head-mszczuj',
       'head-nawojka', 'head-pakoslawa', 'head-przeclaw', 'head-stronislawa', 'head-wojslaw', 'head-zegota', 'mare', 'oak', 'oak-roots', 'roof-herbalists-1', 'roof-herbalists-2', 'roof-herbalists-3',
       'roof-hunters-1', 'roof-hunters-2', 'roof-hunters-3', 'roof-merchants-1', 'roof-merchants-2', 'roof-merchants-3', 'roof-smiths-1', 'roof-smiths-2',
       'roof-smiths-3', 'room-brewery-1', 'room-brewery-2', 'room-brewery-3', 'room-counting-room-1', 'room-counting-room-2', 'room-counting-room-3',
@@ -1263,7 +1263,7 @@ export const SPRITES = {
       'room-merchants-beds-1', 'room-merchants-beds-2', 'room-merchants-beds-3', 'room-smiths-beds-1', 'room-smiths-beds-2', 'room-smiths-beds-3',
       'room-smokehouse-1', 'room-smokehouse-2', 'room-smokehouse-3', 'room-still-room-1', 'room-still-room-2', 'room-still-room-3', 'room-workshop-1',
       'room-workshop-2', 'room-workshop-3', 'seal-herbalists', 'seal-hunters', 'seal-merchants', 'seal-smiths', 'sign-house',
-      'sign-wagon', 'sign-you', 'store-food', 'store-medicine', 'store-tools', 'wagon',
+      'sign-wagon', 'sign-you', 'store-food', 'store-medicine', 'store-tools', 'wagon', 'well',
     ],
   },
   // The glade they stand on (2484 A), 320×352.
@@ -1726,6 +1726,9 @@ export function brotherhoodPlaceArt(placeId, look = 1) {
   const id = [...Array(look).keys()].map((index) => `${placeId}-${look - index}`).find((one) => available.brotherhoods.has(one)) ?? (available.brotherhoods.has(placeId) ? placeId : null);
   return id ? h('img', { src: `/art/brotherhoods/${id}.png`, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
 }
+// The file of a creature's drawing, for a canvas, or null while it is not
+// there.
+export const monsterFile = (id) => (available.monsters.has(id) ? `/art/monsters/${id}.png` : null);
 // The file of a drawing of the Teren Bractw's open huts, for their canvas
 // (huts-draw.js), or null while it is not there.
 export const hutsArt = (id) => (available['brotherhoods-huts'].has(id) ? `/art/brotherhoods-huts/${id}.png` : null);

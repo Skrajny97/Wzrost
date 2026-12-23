@@ -63,7 +63,7 @@ export function likedMore(place, personId, points, content) {
  * is built, and what the player has done for them.
  * @param {Place} place
  * @param {string} personId
- * @param {{ room?: string[], notIn?: string[], beside?: string, here?: string[], built?: string, opened?: string } | undefined} so
+ * @param {{ room?: string[], notIn?: string[], beside?: string, here?: string[], built?: string, opened?: string, wagon?: true } | undefined} so
  */
 function isTrue(place, personId, so) {
   if (!so) return true;
@@ -75,7 +75,8 @@ function isTrue(place, personId, so) {
     (!so.beside || (here && workersOf(place, room ?? '').includes(so.beside))) &&
     (so.here ?? []).every((id) => place.people[id]) &&
     (!so.built || Boolean(place.rooms[so.built])) &&
-    (!so.opened || place.opened.includes(so.opened))
+    (!so.opened || place.opened.includes(so.opened)) &&
+    (!so.wagon || !place.wagon.until)
   );
 }
 
@@ -239,7 +240,7 @@ export function answerTrouble(place, nth, sent, content) {
   for (const id of [...(way.hands ? chosen : []), ...(way.who ?? [])]) {
     if (!next.people[id] || !atHand(next, id)) continue;
     next = likedMore(next, id, life.helpPoints, content);
-    next = { ...next, people: { ...next.people, [id]: { ...next.people[id], busy: place.at + ((way.quick ?? []).includes(id) ? life.quickHours : life.errandHours) * HOUR } } };
+    next = { ...next, people: { ...next.people, [id]: { ...next.people[id], busy: place.at + ((way.quick ?? []).includes(id) ? life.quickHours : life.errandHours) * HOUR, busyAt: way.out ? null : (trouble.room ?? 'glade') } } };
   }
   const shut = way.shut === 'here' ? trouble.room : (way.shut ?? null);
   if (shut && next.rooms[shut]) next = { ...next, rooms: { ...next.rooms, [shut]: { ...next.rooms[shut], shut: place.at + life.errandHours * HOUR } } };

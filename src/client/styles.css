@@ -17407,6 +17407,178 @@ button.farm-plot {
   color: var(--text-muted);
 }
 
+/* What happens on the glade: a living part of the picture at the top of the
+   sheet, what somebody says, their hearts, and the ways out of a trouble. */
+.huts-stage {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+}
+
+.sheet-body:has(.huts-stage) .sheet-close {
+  border-radius: 50%;
+  background: rgba(12, 9, 8, 0.72);
+}
+
+.sheet-body .huts-happened {
+  margin: 4px 0 10px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.huts-says {
+  position: relative;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #efe3c6;
+  color: #2a1d14;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.huts-says::before {
+  position: absolute;
+  bottom: 100%;
+  left: 26px;
+  border: 8px solid transparent;
+  border-bottom-color: #efe3c6;
+  content: '';
+}
+
+.huts-says + .huts-says::before {
+  display: none;
+}
+
+.huts-hearts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: 2px 0 4px;
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.huts-hearts .is-full {
+  color: #d8525c;
+}
+
+.huts-hearts .is-full svg {
+  fill: currentColor;
+}
+
+.huts-hearts span,
+.huts-hearts svg {
+  display: block;
+}
+
+.huts-ask {
+  border-color: var(--gold);
+}
+
+.huts-wish {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.huts-faces {
+  display: flex;
+  gap: 6px;
+}
+
+.huts-faces img,
+.huts-guest > img {
+  height: 72px;
+  width: auto;
+}
+
+.huts-guest {
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.huts-guest > div {
+  display: grid;
+  gap: 3px;
+}
+
+.huts-guest > .button {
+  grid-column: 1 / -1;
+}
+
+/* The two ways out, or the two guests: one under the other on a phone, side
+   by side on a computer. */
+.huts-ways {
+  display: grid;
+  gap: 12px;
+}
+
+.huts-ways > .huts-build {
+  align-content: start;
+  min-width: 0;
+  margin-top: 0;
+}
+
+:root[data-layout='desktop'] .huts-ways {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root[data-layout='desktop'] .sheet:has(.huts-ways) {
+  width: min(720px, calc(100vw - 64px));
+  max-width: 720px;
+}
+
+:root[data-layout='desktop'] .huts-stage {
+  max-width: 400px;
+}
+
+.huts-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.huts-choices .huts-place-choice {
+  padding: 12px 14px;
+}
+
+.huts-pot-good.is-loved {
+  border-color: var(--gold);
+}
+
+.huts-pot-good.is-disliked {
+  opacity: 0.6;
+}
+
+/* Somebody in this hut waits for the player; red: something has gone wrong. */
+.huts-seal.is-waiting::after,
+.huts-seal.is-wrong::after {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #1a1210;
+  border-radius: 50%;
+  background: var(--gold);
+  content: '';
+}
+
+.huts-seal.is-waiting,
+.huts-seal.is-wrong {
+  opacity: 1;
+}
+
+.huts-seal.is-wrong::after {
+  background: #e0503a;
+}
+
 /* A master's chapter: its number and title, the scene as the master tells
    it, the trial with its bar, the reward and „Odbierz”. */
 .brotherhoods-chapter {

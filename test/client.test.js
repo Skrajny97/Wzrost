@@ -217,7 +217,7 @@ test('every sprite on the list has its file at its size, and every class has its
       ...data('brotherhood-place').people.map((person) => `folk-${person.id}`),
       ...data('brotherhood-place').huts.map((hut) => `seal-${hut.id}`),
       ...data('brotherhood-place').people.filter((person) => !person.master).map((person) => `head-${person.id}`),
-      ...['house', 'you', 'wagon'].map((aim) => `sign-${aim}`), ...['food', 'tools', 'medicine'].map((store) => `store-${store}`), 'wagon', 'mare',
+      ...['house', 'you', 'wagon'].map((aim) => `sign-${aim}`), ...['food', 'tools', 'medicine'].map((store) => `store-${store}`), 'wagon', 'mare', 'well', 'folk-boy', 'folk-pedlar', 'guest-goat', 'guest-mouse',
       'oak', 'oak-roots', 'earth', 'ground-top', 'ground-plain', 'ground-ring', 'ground-end', 'ground-wide-top', 'ground-wide-plain',
     ],
     'brotherhoods-board': data('settlement').brotherhoodsModule?.glade ? ['glade'] : [],

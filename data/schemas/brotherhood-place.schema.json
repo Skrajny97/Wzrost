@@ -992,7 +992,30 @@
                 },
                 "opened": {
                   "type": "string"
+                },
+                "wagon": {
+                  "const": true
                 }
+              }
+            }
+          },
+          "sceneAt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "glade": {
+                "enum": [
+                  "mare",
+                  "well",
+                  "oak",
+                  "path"
+                ]
+              },
+              "dark": {
+                "type": "number"
+              },
+              "cold": {
+                "const": true
               }
             }
           }
@@ -1570,6 +1593,9 @@
                   "const": true
                 },
                 "slow": {
+                  "const": true
+                },
+                "out": {
                   "const": true
                 }
               }

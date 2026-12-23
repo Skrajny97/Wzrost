@@ -24,7 +24,7 @@ import { createRng } from './rng.js';
 /** @typedef {'house' | 'you' | 'wagon'} Aim Whom a room works for. */
 /** @typedef {'food' | 'tools' | 'medicine'} HouseStore */
 /** @typedef {{ level: number, aim: Aim, make: string | null, told: boolean, piles: Record<string, number>, gathered: number, round: number, shut?: number }} RoomRecord A room's level, whom it works for and whether the player has said so, the good it makes for the player (null: it makes none), the minutes of work that lie in each good made and not gathered; when it was last gathered and how many times, which is what its next goods hang on. */
-/** @typedef {{ room: string | null, points: number, tired: number, asleep?: number, bed?: string | null, from?: string | null, talked?: string, choices?: number[], known?: Record<string, string>, away?: number, placed?: boolean, busy?: number, sick?: number, asked?: string[], said?: string[] }} PersonRecord `busy` and `sick`: till when they are out on an errand or lie ill; `asked`: their requests behind the player; `said`: what they have said already, never to be said again; `tired`: the days worked since the last sleep; `asleep`: till when, and in which bedroom (`bed`; null: by the stove of their hut's first room); `from`: the room of somebody who only stands in for one asleep or building; `placed`: the player has already given them a room, or taken one from them. */
+/** @typedef {{ room: string | null, points: number, tired: number, asleep?: number, bed?: string | null, from?: string | null, talked?: string, choices?: number[], known?: Record<string, string>, away?: number, placed?: boolean, busy?: number, busyAt?: string | null, sick?: number, asked?: string[], said?: string[] }} PersonRecord `busy` and `sick`: till when they are out on an errand or lie ill, and `busyAt` where: a room, „glade”, or null somewhere out of sight; `asked`: their requests behind the player; `said`: what they have said already, never to be said again; `tired`: the days worked since the last sleep; `asleep`: till when, and in which bedroom (`bed`; null: by the stove of their hut's first room); `from`: the room of somebody who only stands in for one asleep or building; `placed`: the player has already given them a room, or taken one from them. */
 /** @typedef {'timber' | 'gold' | 'gem'} Cargo What the wagon comes back with. */
 /** @typedef {{ load: number, back: Cargo, until: number | null, comes: { back: Cargo, hours: number } | null }} Wagon `load`: what lies on it, in hours of exploration gold; `until`: the hour it comes back, null while it stands on the glade; `comes`: what it has brought or is bringing. */
 /** @typedef {{ person: string, id: string, hours: number, done: boolean }} Ask Somebody's request: which of theirs, the hours it has been so as they asked, and whether it is met and they wait to thank. */
@@ -472,7 +472,7 @@ function hourBegins(place, content) {
       const { asleep, sick, bed, ...awake } = next.people[id];
       next = backToWork({ ...next, people: { ...next.people, [id]: { ...awake, tired: 0 } } }, id, content);
     } else if (one.busy && one.busy <= place.at) {
-      const { busy, ...home } = next.people[id];
+      const { busy, busyAt, ...home } = next.people[id];
       next = backToWork({ ...next, people: { ...next.people, [id]: home } }, id, content);
     }
   }

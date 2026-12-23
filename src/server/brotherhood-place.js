@@ -35,6 +35,7 @@ import {
   heartsOf,
   helpsItself,
   houseNeeds,
+  isAsAsked,
   isTired,
   knownKeys,
   materialView,
@@ -74,6 +75,7 @@ import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { t } from './i18n.js';
 import { addTo } from './professions.js';
 import { requireOpen, settlementOf } from './settlement.js';
 
@@ -166,6 +168,7 @@ const heldOf = (row, column, key) => Math.floor(JSON.parse(row[column] ?? '{}')[
 // What of a character's bag can be given to somebody: everything the rooms'
 // people know what to do with, and the camp's ore.
 const GIFTS = () => ({ herb: content().herbs, crop: content().crops, fish: content().fish, dish: content().dishes, potion: content().potions, mineral: content().minerals, resource: content().resources.filter((one) => one.id === 'iron-ore') });
+const giftName = (key) => Object.values(GIFTS()).flat().find((good) => good.id === key)?.name ?? null;
 const bagOf = (row) => {
   const held = {};
   return Object.entries(GIFTS()).flatMap(([kind, list]) => {
@@ -251,7 +254,7 @@ function troubleView(row, place) {
       const costs = [...storeCosts(place, stores), ...priceOf(row, price).costs];
       const free = way.hands ? handsFor(place, way, game) : [];
       const shut = way.shut === 'here' ? trouble.room : way.shut;
-      return { do: words.ways[nth].do, costs, gains: Object.entries(wayGains(place, way, game)).map(([key, count]) => ({ kind: 'store', key, count })), hands: way.hands ?? 0, free, quick: way.quick ?? [], who: way.who ?? [], shut: shut && place.rooms[shut] ? roomOf(shut, game).name : null, enough: enough(costs) && free.length >= (way.hands ?? 0) };
+      return { do: words.ways[nth].do, costs, gains: Object.entries(wayGains(place, way, game)).map(([key, count]) => ({ kind: 'store', key, count })), hands: way.hands ?? 0, free, quick: way.quick ?? [], who: way.who ?? [], tires: way.tires ?? 0, sleeps: way.sleeps ?? 0, rests: Boolean(way.rests), cures: Boolean(way.cures), potion: Boolean(way.gains?.potion), shut: shut && place.rooms[shut] ? roomOf(shut, game).name : null, enough: enough(costs) && free.length >= (way.hands ?? 0) };
     }),
   };
 }
@@ -266,14 +269,15 @@ function askView(row, place, personId) {
   const words = game.brotherhoodWords.people[personId].asks[ask.id];
   const cost = askCost(need);
   const costs = cost ? [...storeCosts(place, cost.stores), ...priceOf(row, cost.price).costs] : [];
-  return { id: ask.id, says: words.says, need: words.need ?? null, button: words.button ?? null, costs, tap: Boolean(cost), enough: enough(costs), done: ask.done, waits: Boolean(need.away) && ask.hours > 0, hours: ask.hours, of: askHours(need, game) };
+  return { id: ask.id, says: words.says, need: words.need ?? null, button: words.button ?? null, costs, tap: Boolean(cost), enough: enough(costs), done: ask.done, now: isAsAsked(place, need, ask, game) === true, waits: Boolean(need.away) && ask.hours > 0, hours: ask.hours, of: askHours(need, game) };
 }
 
 // Somebody's scene with a choice, as it stands before the player chooses.
 function sceneView(place, personId) {
   if (place.day.scenes >= rules().scene.perDay || !sceneWaits(place, personId, content())) return null;
   const { when, says, choices } = content().brotherhoodWords.people[personId].scene;
-  return { when, says, choices: choices.map((choice) => choice.you) };
+  const { glade = null, dark = 0, cold = false } = personOf(personId, content()).sceneAt ?? {};
+  return { when, says, choices: choices.map((choice) => choice.you), glade, dark, cold };
 }
 
 // Who waits under the oak to be taken in: what they can do and where, and
@@ -298,7 +302,9 @@ function buildsOf(row, place) {
   const costs = [...storeCosts(place, stores), ...priceOf(row, { resources }).costs];
   return buildable(place, content()).map(({ room: roomId, level }) => {
     const room = roomOf(roomId, content());
-    return { room: roomId, hut: room.hut, name: room.name, at: room.at, gives: givesOf(room), level, opens: opensAt(room, level), hours, costs, enough: enough(costs) };
+    // Once everybody lives here a bed more is only for sleeping.
+    const opens = room.powers?.beds && Object.keys(place.people).length === rules().people.length ? t('Więcej osób będzie mogło spać w tym samym czasie.') : opensAt(room, level);
+    return { room: roomId, hut: room.hut, name: room.name, at: room.at, gives: givesOf(room), level, opens, hours, costs, enough: enough(costs) };
   });
 }
 
@@ -390,6 +396,7 @@ export function placeView(player, place, now) {
         asleep: one.asleep ?? null,
         sick: one.sick ?? null,
         busy: one.busy ?? one.away ?? null,
+        busyAt: one.busyAt ?? null,
         unwell: place.unwell === id,
         bed: one.bed ?? null,
         hearts: heartsOf(one.points, game),
@@ -398,7 +405,7 @@ export function placeView(player, place, now) {
         scene: sceneView(place, id),
         wish: place.wish?.person === id && place.day.gifts < gift.perDay ? goodView(place.wish) : null,
         birthday: person.birthday === day.slice(5),
-        tastes: Object.entries(one.known ?? {}).map(([key, taste]) => ({ key, taste })),
+        tastes: Object.entries(one.known ?? {}).map(([key, taste]) => ({ key, taste, name: giftName(key) })),
         builds: site?.room ?? null,
         standsIn: one.from !== undefined,
         prospects: prospectsOf(place, id),

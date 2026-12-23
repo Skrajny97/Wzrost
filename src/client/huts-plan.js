@@ -11,8 +11,9 @@
 /** @typedef {{ id: string, hut: string, floor: number, x: number, y: number, view: RoomView }} PlacedRoom */
 /** @typedef {{ id: string, x: number, base: number, roof: { y: number, stage: number }, rooms: PlacedRoom[] }} PlacedHut */
 /** @typedef {{ y: number, h: number, stairs: boolean }} Terrace */
-/** @typedef {{ x: number, y: number }} Spot Its left side and the ground under it. */
-/** @typedef {{ width: number, height: number, wide: boolean, huts: PlacedHut[], rooms: PlacedRoom[], oak: { x: number, y: number }, wagon: Spot, mare: Spot, terraces: Terrace[], middle: number }} HutsPlan */
+/** @typedef {{ x: number, y: number }} Spot Its left side (the path's middle) and the ground under it. */
+/** `waits`: where those under the oak stand, on its left and on its right. */
+/** @typedef {{ width: number, height: number, wide: boolean, huts: PlacedHut[], rooms: PlacedRoom[], oak: { x: number, y: number }, wagon: Spot, mare: Spot, well: Spot, path: Spot, waits: number[], terraces: Terrace[], middle: number }} HutsPlan */
 
 export const ROOM = { width: 136, height: 80 };
 // A room with the floor under it, a roof over the top room, and a cellar
@@ -48,7 +49,7 @@ export function hutsPlan(huts, { wide = false, foot = 0 } = {}) {
     const base = 26 + ROOF + Math.max(2, ...ORDER.map(up)) * FLOOR;
     const placed = ORDER.map((id) => place(id, WIDE_AT[id], base));
     const height = base + CELLAR + 6;
-    return { width: WIDE, height, wide, huts: placed, rooms: placed.flatMap((hut) => hut.rooms), oak: { x: 301, y: base - OAK_HEIGHT + 8 }, wagon: { x: 386, y: base - OAK_HEIGHT - 16 }, mare: { x: 318, y: base - OAK_HEIGHT - 8 }, terraces: [{ y: base + 4, h: height - base - 4, stairs: false }], middle: WIDE / 2 };
+    return { width: WIDE, height, wide, huts: placed, rooms: placed.flatMap((hut) => hut.rooms), oak: { x: 301, y: base - OAK_HEIGHT + 8 }, wagon: { x: 386, y: base - OAK_HEIGHT - 16 }, mare: { x: 318, y: base - OAK_HEIGHT - 8 }, well: { x: 301, y: base - 6 }, path: { x: WIDE / 2, y: base }, waits: [352, 440], terraces: [{ y: base + 4, h: height - base - 4, stairs: false }], middle: WIDE / 2 };
   }
   /** @type {PlacedHut[]} */
   const placed = [];
@@ -67,5 +68,5 @@ export function hutsPlan(huts, { wide = false, foot = 0 } = {}) {
       y += OAK_HEIGHT - 8;
     }
   });
-  return { width: NARROW, height: y + (terraces.some((one) => one.y > oak.y) ? 6 : 24) + foot, wide, huts: placed, rooms: placed.flatMap((hut) => hut.rooms), oak, wagon: { x: 240, y: oak.y + 104 }, mare: { x: 236, y: oak.y + 142 }, terraces, middle: NARROW / 2 };
+  return { width: NARROW, height: y + (terraces.some((one) => one.y > oak.y) ? 6 : 24) + foot, wide, huts: placed, rooms: placed.flatMap((hut) => hut.rooms), oak, wagon: { x: 240, y: oak.y + 104 }, mare: { x: 236, y: oak.y + 142 }, well: { x: 24, y: oak.y + 122 }, path: { x: NARROW / 2, y: oak.y + 178 }, waits: [98, 222], terraces, middle: NARROW / 2 };
 }
