@@ -1,0 +1,195 @@
+// The Arena's characters as they are now against others of nearly their level
+// (part 2 of tools/arena-review.mjs), under the rules of this copy of the
+// game, twice: with the points of each as its player gave them, and with all
+// of them spread as „Rozdaj według klasy” does (POINTS). Each form's share,
+// each class's by its level, before and after the evolution, those who
+// strike with blows against those who cast spells, and line against line.
+// Run by .github/workflows/form-balance.yml (`tool: arena`), under the
+// draft's rules and under those of the live game. Only reads; prints only
+// forms, classes, counts and shares, and nothing of a group of fewer than
+// three characters (the repository is public).
+//   POINTS  now, auto or both (the default)
+//   SEEDS   fights of a pair each way (4)
+//   THREADS workers
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { availableParallelism } from 'node:os';
+import { loadData } from './validate-data.mjs';
+import { givenPoints } from './given-points.mjs';
+import { playerOf } from './difficulty-sim.mjs';
+import * as engine from '../src/engine/index.js';
+
+const content = engine.buildContent(loadData());
+const SEEDS = Number(process.env.SEEDS || 4);
+const NEAREST = 10;
+const SCORE = { win: 1, draw: 0.5, loss: 0 };
+const LEAST = 3;
+
+// --- The fights, a part of the pairs in each worker ---
+if (!isMainThread) {
+  const { fighters, pairs } = workerData;
+  const out = pairs.map(([i, j, index]) => {
+    let score = 0;
+    let judged = 0;
+    for (const [one, two] of [[i, j], [j, i]]) {
+      for (let seed = 0; seed < SEEDS; seed++) {
+        const duel = engine.arenaDuel({ attacker: fighters[one], defender: fighters[two], seed: `draft:${index}:${one === i ? 'a' : 'd'}:${seed}` }, content, { record: false });
+        score += one === i ? SCORE[duel.result] : 1 - SCORE[duel.result];
+        if (duel.limit) judged += 1;
+      }
+    }
+    return [i, j, score / (2 * SEEDS), judged / (2 * SEEDS)];
+  });
+  parentPort.postMessage(out);
+}
+
+async function database() {
+  const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+  if (!token || !account) throw new Error('no Cloudflare token or account');
+  const clean = (text) => String(text ?? '').replace(/[^\s@]+@[^\s@]+/g, '[e-mail]').replace(/\d{6,}/g, '[number]').slice(0, 300);
+  const cf = async (path, init = {}) => {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+      const read = { status: response.status, answer: await response.json().catch(() => null) };
+      await new Promise((done) => setTimeout(done, read.status === 429 && attempt < 8 ? 15000 : 400));
+      if (read.status !== 429 || attempt >= 8) return read;
+    }
+  };
+  const found = await cf('/d1/database?name=wzrost');
+  const base = (found.answer?.result ?? []).find((one) => one.name === 'wzrost');
+  if (!base) throw new Error(`database not found: ${found.status}`);
+  return async (text, params = []) => {
+    const read = await cf(`/d1/database/${base.uuid}/query`, { method: 'POST', body: JSON.stringify({ sql: text, params }) });
+    if (read.status !== 200) throw new Error(`query ${read.status}: ${clean(JSON.stringify(read.answer?.errors ?? []))}`);
+    return read.answer?.result?.[0]?.results ?? [];
+  };
+}
+
+// The stored points and the Rdzeń, as arena-review.mjs reads them.
+const statPoints = (stored) => Object.fromEntries(Object.entries(givenPoints(stored)).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
+const parse = (text, fallback) => {
+  try {
+    return JSON.parse(text ?? '') ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const coreOf = (text) => {
+  const stored = parse(text, {});
+  const absorbed = (Array.isArray(stored.absorbed) ? stored.absorbed : []).filter((artifact) => engine.knownArtifact(artifact, content));
+  return absorbed.length > 0 ? { absorbed, gem: typeof stored.gem === 'string' ? stored.gem : null } : null;
+};
+
+// The characters of the Arena, each as the server makes it for a duel
+// (engineCharacter in src/server/characters.js), as arena-review.mjs reads
+// them.
+async function arena() {
+  const sql = await database();
+  const rows = await sql(
+    `SELECT c.id, c.user_id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.appearance, c.skin, c.skills, c.evolution, c.professions, c.core, c.prefs
+     FROM arena_ratings r JOIN characters c ON c.id = r.character_id`,
+  );
+  const byId = new Map();
+  for (const row of rows) {
+    const core = coreOf(row.core);
+    const character = {
+      classId: row.class_id, level: row.level, xp: row.xp, classLevel: row.class_level, classXp: row.class_xp, points: statPoints(parse(row.points, {})), bonusPoints: row.bonus_points ?? 0,
+      position: row.position, appearance: row.appearance, skin: row.skin ?? content.defaultSkin, skills: parse(row.skills, {}), evolution: row.evolution ?? null, professions: parse(row.professions, {}), ...(core && { core }),
+    };
+    if (parse(row.prefs, {}).simple === true) {
+      character.simple = true;
+      if (engine.freePoints(character, content) > 0) character.points = engine.autoDistribute(character, content);
+    }
+    byId.set(row.id, { user: row.user_id, character, equipped: [] });
+  }
+  const ids = [...byId.keys()];
+  for (let start = 0; start < ids.length; start += 50) {
+    const batch = ids.slice(start, start + 50);
+    const worn = await sql(`SELECT character_id AS c, id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${batch.map(() => '?').join(', ')})`, batch);
+    for (const item of worn) {
+      const fighter = byId.get(item.c);
+      const data = parse(item.data, null);
+      if (!fighter || !data) continue;
+      const key = engine.gearKey(fighter.character.classId, fighter.character.evolution, content);
+      fighter.equipped.push({ id: item.id, equippedSlot: item.slot, ...(engine.regearItem(data, key, content) ?? data) });
+    }
+  }
+  return [...byId.values()];
+}
+
+const lineOf = (form) => {
+  let at = form;
+  while (at && content.evolutionsById[at]?.from) at = content.evolutionsById[at].from;
+  return at;
+};
+const BANDS = [1, 25, 50, 100, 150, 200, 250, 300, 400];
+const bandOf = (level) => { const place = BANDS.findLastIndex((least) => level >= least); return `${BANDS[place]}${BANDS[place + 1] ? `-${BANDS[place + 1] - 1}` : '+'}`; };
+
+// Model players in the database's place, to try the code.
+function models() {
+  const all = [];
+  for (const { id } of content.classes) for (const path of [0, 1, 2]) for (const level of [30, 44, 70, 120, 200, 310]) { const { character, equipped } = playerOf('realistic', id, level, content, path); all.push({ user: all.length, character, equipped }); }
+  return all;
+}
+
+async function main() {
+  const people = process.env.FAKE === '1' ? models() : await arena();
+  const close = (one, two) => Math.abs(one.character.level - two.character.level) <= Math.max(5, 0.08 * Math.max(one.character.level, two.character.level));
+  const keys = new Set();
+  const pairs = [];
+  for (const [i, one] of people.entries()) {
+    const rivals = people.map((two, j) => [two, j]).filter(([two, j]) => j !== i && two.user !== one.user && close(one, two))
+      .sort(([two, j], [three, k]) => Math.abs(two.character.level - one.character.level) - Math.abs(three.character.level - one.character.level) || j - k).slice(0, NEAREST);
+    for (const [, j] of rivals) {
+      const key = i < j ? `${i}:${j}` : `${j}:${i}`;
+      if (keys.has(key)) continue;
+      keys.add(key);
+      pairs.push([Math.min(i, j), Math.max(i, j), pairs.length]);
+    }
+  }
+  console.log(`=== arena, postaci ${people.length}, par ${pairs.length}`);
+  for (const mode of (process.env.POINTS && process.env.POINTS !== 'both' ? [process.env.POINTS] : ['now', 'auto'])) {
+    const fighters = people.map(({ character, equipped }, index) => ({ name: `p${index}`, equipped, character: mode === 'auto' ? { ...character, points: engine.autoDistribute({ ...character, points: {} }, content) } : character }));
+    const magical = fighters.map((one) => engine.playerCombatant(one, content).weapon?.category === 'magical');
+    const count = Math.max(1, Math.min(Number(process.env.THREADS || availableParallelism()), 8));
+    const parts = Array.from({ length: count }, (_, place) => pairs.filter((_pair, index) => index % count === place));
+    const scored = (await Promise.all(parts.map((part) => new Promise((done, broken) => {
+      const worker = new Worker(new URL(import.meta.url), { workerData: { fighters, pairs: part } });
+      worker.on('message', done);
+      worker.on('error', broken);
+    })))).flat();
+    const groups = new Map();
+    const add = (key, who, score, judged) => {
+      const one = groups.get(key) ?? { who: new Set(), n: 0, score: 0, judged: 0 };
+      one.who.add(who);
+      one.n += 1;
+      one.score += score;
+      one.judged += judged;
+      groups.set(key, one);
+    };
+    const about = fighters.map(({ character }) => {
+      const form = character.evolution;
+      return { form: form ?? `class:${character.classId}`, classId: character.classId, line: form ? lineOf(form) : `class:${character.classId}`, stage: form ? (content.evolutionsById[form].stage ?? 1) : 0, band: bandOf(character.level) };
+    });
+    for (const [i, j, score, judged] of scored) {
+      for (const [me, rival, mine] of [[i, j, score], [j, i, 1 - score]]) {
+        const [one, two] = [about[me], about[rival]];
+        add(`form|${one.form}`, me, mine, judged);
+        add(`class|${one.classId}|${one.band}|${one.stage > 0 ? 'evolved' : 'before'}`, me, mine, judged);
+        add(`stage|${one.stage}|${one.line}`, me, mine, judged);
+        if (one.stage === two.stage && one.line !== two.line) add(`pair|${one.stage}|${one.line}|${two.line}`, me, mine, judged);
+        if (one.stage === 0 && two.stage === 0 && one.classId !== two.classId) add(`pair0|${one.band}|${one.classId}|${two.classId}`, me, mine, judged);
+        if (!magical[me] && magical[rival]) add(`kind|${one.band}`, me, mine, judged);
+      }
+    }
+    const rows = [...groups].map(([key, one]) => [key, one.who.size, one.n, Number((one.score / one.n).toFixed(3)), Number((one.judged / one.n).toFixed(3))]).filter(([, who]) => who >= LEAST);
+    for (const row of rows.sort(([a], [b]) => (a < b ? -1 : 1))) console.log(`AR ${JSON.stringify([mode, ...row])}`);
+  }
+}
+if (isMainThread) {
+  main().catch((error) => {
+    const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+    console.log(`stopped: ${error?.name ?? 'error'} ${String(error?.message ?? '').startsWith('query') || String(error?.message ?? '').startsWith('no ') || String(error?.message ?? '').startsWith('database') ? error.message : ''} at ${places.slice(0, 5).join(', ') || 'an unknown place'}`);
+    process.exit(1);
+  });
+}

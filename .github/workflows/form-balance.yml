@@ -33,6 +33,9 @@ on:
       rules:
         description: game for the rules of the live game (main) in place of the draft's
         default: ''
+      tool:
+        description: arena for the live Arena's characters against each other (tools/arena-draft.mjs)
+        default: ''
 
 permissions:
   contents: read
@@ -70,4 +73,6 @@ jobs:
           MANY: ${{ inputs.many || 14 }}
           REPEAT: ${{ inputs.repeat || 2 }}
           VARIANTS: ${{ inputs.variants }}
-        run: node tools/form-balance.mjs
+          TOOL: ${{ inputs.tool }}
+        run: |
+          if [ "$TOOL" = arena ]; then node tools/arena-draft.mjs; else node tools/form-balance.mjs; fi

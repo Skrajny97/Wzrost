@@ -252,16 +252,18 @@ function measure({ fighter, index, form, classLevel, variant }) {
   const lone = STAGE === 0 && wanted('lone') ? again((time) => hardest(one, `lone:${index}:${time}`, [])) : null;
   const team = wanted('team') ? again((time) => hardest(one, `team:${index}:${time}`, companions)) : null;
   const seeds = STAGE === 0 ? 4 * REPEAT : REPEAT;
+  // The duels, form by form of its stage, and then all of them together.
+  const against = !wanted('duels') ? null : Object.fromEntries(rivals.map((id) => {
+    const rival = asForm(fighter, id, classLevel, variant, index + 1);
+    return [id, mean(Array.from({ length: seeds }, (_, time) => [duel(one, rival, `duel:${index}:${form}:${id}:${time}`), 1 - duel(rival, one, `duel:${index}:${id}:${form}:${time}`)]).flat())];
+  }));
   const found = {
     ...(wanted('solo') && { solo: again((time) => climb(one, `${index}:${time}`, [])) }),
     ...(wanted('party') && { party: again((time) => climb(one, `${index}:${time}`, mates)) }),
     ...(lone !== null && { lone }),
     ...(team !== null && { team }),
     ...(wanted('echo') && { echo: again((time) => hardest(one, `echo:${index}:${time}`, [], mates)) }),
-    ...(wanted('duels') && { duels: mean(rivals.flatMap((id) => {
-      const rival = asForm(fighter, id, classLevel, variant, index + 1);
-      return Array.from({ length: seeds }, (_, time) => [duel(one, rival, `duel:${index}:${form}:${id}:${time}`), 1 - duel(rival, one, `duel:${index}:${id}:${form}:${time}`)]).flat();
-    })) }),
+    ...(against && { duels: mean(Object.values(against)) }),
     boss: !wanted('boss') ? 1 : bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
   };
   const judge = judged / (rivals.length * seeds * 2);
@@ -285,6 +287,7 @@ function measure({ fighter, index, form, classLevel, variant }) {
   const kit = { blow: (now.damage * now.speed * now.spell) / (first.damage * first.speed * first.spell), hp: now.maxHp / first.maxHp, armor: now.reduction, resist: now.magicResist, dodge: now.dodge, crit: now.crit, will: now.effectResist, blowsToFall: first.maxHp / (first.damage * first.spell) };
   return {
     ...found,
+    against,
     judge,
     ...(battle !== null && { battle }),
     ...kit,
@@ -406,11 +409,12 @@ async function main() {
     for (const form of forms) {
       const own = jobs.flatMap((job, place) => (job.variant === variant && job.form === form && out[place] ? [out[place]] : []));
       if (own.length < LEAST) continue;
-      const row = Object.fromEntries(Object.keys(own[0]).map((key) => {
+      const row = Object.fromEntries(Object.keys(own[0]).filter((key) => key !== 'against').map((key) => {
         const values = own.map((one) => one[key]);
         return [key, Number(mean(values).toFixed(['solo', 'party', 'lone', 'team', 'echo'].includes(key) ? 2 : 4))];
       }));
       console.log(`FB ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, form, ...row })}`);
+      if (!alone(variant) && own[0].against) console.log(`PR ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, form, against: Object.fromEntries(Object.keys(own[0].against).map((id) => [id, Number(mean(own.map((one) => one.against[id])).toFixed(3))])) })}`);
     }
   }
   console.log(`  (${Math.round((performance.now() - started) / 1000)} s)`);
