@@ -1,0 +1,32 @@
+# The guilds of the live game in sums, before the Mapa za Bramą is built
+# (tools/fives-census.mjs): how far apart the class levels of a guild's
+# members are, how many characters one account has in it, and how its fives
+# would fill and vote with the members' real hours. Run on a push of the
+# tool to the work branch, and again with "Re-run" later. Only reads;
+# prints counts, quartiles and shares over at least 3 guilds, no names (the
+# repository is public).
+name: Piątki gildii w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/fives-census.mjs, .github/workflows/fives-census.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Gildie z bazy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/fives-census.mjs
