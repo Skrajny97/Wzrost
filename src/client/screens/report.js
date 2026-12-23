@@ -6,6 +6,9 @@
 
 import { createArena } from '../arena.js';
 import { eventFigure, goldArt, itemSprite, materialSprite, monsterSprite, resourceArt } from '../art.js';
+// [Bractwa]
+import { trophySprite } from '../art.js';
+// [/Bractwa]
 import { fill, h, icon } from '../dom.js';
 import { fightManaLine } from '../fight-mana.js';
 import { countOf, dateTimeFormat, formatMinutes, formatNumber, formatOffset } from '../format.js';
@@ -383,6 +386,10 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       h(open ? 'button' : 'span', { ...(open && { type: 'button', onClick: open }), class: 'ex-find', title: label, 'aria-label': label, vars: color ? { '--rarity': color } : {} }, art, many && h('span', { class: 'ex-find-count', text: many }));
     const place = state.content.regions.flatMap((region) => region.areas).find((one) => one.id === report.areaId);
     const finds = [
+      // [Bractwa]
+      // The trophies won first: on the Łowisko (#366) the hunt was for one.
+      ...(report.trophies ?? []).map((trophy) => tile(trophySprite(trophy.id), { label: t('Trofeum: {trophy}', { trophy: trophy.name }) })),
+      // [/Bractwa]
       ...report.items.map((item) => tile(itemSprite(item) ?? icon('chest', { size: 28 }), { label: item.name, color: item.color, open: () => findSheet(item) })),
       ...(summary.materials ?? []).map((material) => tile(materialIcon(material, 32), { label: capitalized(material.label), color: material.color, many: `×${formatNumber(material.count)}` })),
       ...(summary.firstMet ?? []).map((id) => tile(monsterSprite(id) ?? icon('beast', { size: 28 }), { label: `${t('Nowe w Bestiariuszu')}: ${place?.dangers?.find((danger) => danger.monsterId === id)?.name ?? ''}`, many: t('nowy') })),
@@ -418,6 +425,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     fill(
       container,
       heading(
+        // [Bractwa]
+        report.quarry ? t('Łowisko: {creature}', { creature: report.quarry.name }) :
+        // [/Bractwa]
         report.flash ? t('Błyskawiczne polowanie') : report.quick ? t('Szybkie Polowanie') : t('Raport z wyprawy'),
         `${report.areaName ?? report.regionName} · ${formatMinutes(report.minutes)}`,
         huntBack(report),

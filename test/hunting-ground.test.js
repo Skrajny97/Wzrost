@@ -175,6 +175,9 @@ for (const on of [true, false]) {
       assert.ok(report.fights.every((fight) => fight.enemies.every((enemy) => enemy.monsterId === 'wolf')));
       assert.ok(report.fights.some((fight) => fight.won));
       assert.equal(JSON.parse((await row()).discovered ?? '{}')[trophyKey('wolf')], 1);
+      // The condensed report shows it among the finds.
+      const { id, name } = content.trophyByMonster.wolf;
+      assert.deepEqual(report.trophies, [{ id, name }]);
       // The trophy held, the wolf is no longer offered.
       assert.deepEqual(
         (await ground()).creatures.map((one) => one.id),

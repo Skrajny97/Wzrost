@@ -3776,7 +3776,7 @@ Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-s
 
 **Tła zdarzeń Bractw** (23.12.2026). Zdarzenie, które mówi, gdzie się dzieje, stoi na własnym tle, na wyprawie i w Księdze, a pozostałe dziewięć na tle krainy, w której się trafiło. `scene` w `data/events.json` to teraz obrazek zdarzeń, kraina albo miejsce (`eventScene` w `src/client/art.js`; z kwadratowego obrazka miejsca widać środek). Nowe są cztery tła z PixelLab: targ w wiosce, rozstaj w lesie, leśna droga i pod mostem.
 
-**Zwój opowieści** (23.12.2026, uwaga autora przy 3421: „ten zwój wygląda tragicznie na ekranie telefonu, rozpikselowany i cienie paskudne”). Rysunek zwoju miał 106 × 129 pikseli i rozciągał się na cały ekran: rogi dwa razy, a środek prawie cztery, więc piksele miały różną wielkość, a cieniowanie zamieniało się w plamy. Rysunku już nie ma. Rozdział leży na tym samym pergaminie z drążkami co kwestie narratora, a ilustracja ma zawsze całą liczbę pikseli ekranu na swój piksel (`showChapter` w `src/client/brotherhood-tale.js`). Czeka na ocenę autora razem z drugą wersją, z rolkami z pergaminu.
+**Zwój opowieści** (23.12.2026, uwaga autora przy 3421: „ten zwój wygląda tragicznie na ekranie telefonu, rozpikselowany i cienie paskudne”). Rysunek zwoju miał 106 × 129 pikseli i rozciągał się na cały ekran: rogi dwa razy, a środek prawie cztery, więc piksele miały różną wielkość, a cieniowanie zamieniało się w plamy. Rysunku już nie ma. Autor wybrał 3423 B (a nie zwój narratora, 3423 A): pergamin zwinięty na obu końcach, w pikselach ilustracji, w jednym tonie i z cienkim brzegiem. Rolki rysuje kod (`drawRoll` w `src/client/brotherhood-tale.js`), a jeden piksel ilustracji, rolek i brzegu to zawsze ta sama, całkowita liczba pikseli ekranu, także nieparzysta (3 na 320 px, 5 na 360 i 412 px, 6 na 390 px).
 
 **Pierwsza wizyta** (23.12.2026): nowa postać z 20. poziomem przeszła polanę od pierwszej kwestii narratora do pierwszego zebranego towaru, podarunku, żołędzia i nocy, na telefonie i na komputerze. Poprawione:
 
@@ -3785,6 +3785,12 @@ Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-s
 3. Łowisko trwa godzinę dla każdego, tak jak chciał autor (2249) i jak mówi narrator. Od 20. do 24. poziomu trwało pół godziny, bo tyle trwa tam najdłuższa eksploracja.
 4. Obraz dębu w wąskim oknie na zwykłym monitorze był tak mały, że nazwy konarów i przywilejów zachodziły na siebie. Teraz wypełnia okno.
 5. Samouczki Osady (20. poziom) i Labiryntu stawały przy zakładce Świat: narrator szukał dawnej zakładki Osady i nie znajdował. Teraz wskazuje Świat, a z niego sam prowadzi dalej.
+
+**Tryb uproszczony** (autor 23.12.2026: „Mam nadzieję, że nie zapomniałeś o trybie uproszczonym i żeby w nim wszystko działało i Moc też się dobrze liczyła”). Obejrzane w tym trybie na 390 px: zwój, okno osoby, Łowisko z raportem, trofea, wędrowny handlarz, raport z Warsztatu, Stół rozbiórki, opcje wyprawy, Szklarnia, Ołtarz i wystawianie na Targowisku, a na 1366 px zwój, okno osoby i raport z Łowiska. Zostały: reszta okien polany i Tablica, a na 1366 px także ekrany przywilejów. Przedmiot od mistrza pokazuje na zwoju swoją Moc i różnicę do założonego, liczone tak jak w plecaku. Towar od wędrownego handlarza (Rzadki towar) ma Moc na swojej karcie. Drugi egzemplarz stoi w raporcie z Warsztatu jak każdy wyrób (jego karty jeszcze nie otwierano). Żaden tekst modułu nie wymienia statystyk, a żaden przywilej nie zmienia Mocy postaci.
+
+**Raport z Łowiska** w skróconym widoku ma w tytule stwora, a zdobyte trofeum stoi pierwsze wśród łupów (`report.trophies`). Wcześniej było o nim słychać dopiero pod „System”. Trofeum z każdej innej eksploracji pokazuje się tak samo.
+
+**Podarunek:** gdy dzisiejszy jest już dany, okno osoby mówi „Następny podarunek możesz dać jutro.”
 
 **Dane poprawia się od teraz wprost w plikach JSON.** Skrypty, którymi powstały, były robocze i nie ma ich w repozytorium.
 
@@ -3806,7 +3812,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Od 23.12.2026 moduł jest też na gałęzi roboczej, za wyłączoną flagą.
 2. **Zrobione 23.12.2026:** przywileje działają w reszcie gry i są policzone na balansie 0.8.64, a stary moduł zniknął (oba punkty wyżej). Po następnym dużym balansie: `node tools/brotherhood-oak-worth.mjs`.
 3. **Migracja 0310** (`keep_hours` w ofertach Targowiska) wchodzi sama z pierwszym wdrożeniem gałęzi i nic nie zmienia bez przywileju.
-4. **Ocena autora:** zwój opowieści. Księgę Bractw (3420), dary mistrzów (3421) i cztery tła zdarzeń (3422) już przyjął.
+4. **Oceny autora:** wszystkie są. Przyjął Księgę Bractw (3420), dary mistrzów (3421), cztery tła zdarzeń (3422) i wybrał zwój 3423 B.
 5. **Zrobione 23.12.2026:** pierwsza wizyta, FAQ i sprawdzenie układu polany z oknami na dziewięciu rozmiarach ekranu (`npm run dev -- --var BROTHERHOODS:on`, potem `node tools/layout-check.cjs <adres> --only bractwa,swiat,faq`; polanę w pełnym rozkwicie zakłada `tools/glade-scene.mjs`).
 
 ### W dniu, w którym autor powie „włącz”

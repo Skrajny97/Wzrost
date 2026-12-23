@@ -5,8 +5,8 @@
 //   chapter: broken where the chapter is read (a tap reads it again),
 //   glowing where the chapter is the next, brighter still with sparks once
 //   the master will tell it, dim before its hearts;
-// - the chapter is read on a scroll like the narrator's, with its
-//   illustration;
+// - the chapter is read on a parchment rolled up at both ends, in the pixels
+//   of its illustration (3423 B);
 // - told for the first time („Posłuchaj”), its seal drops in, trembles and
 //   bursts in a flash and sparks, and the scroll unrolls with the chapter,
 //   sentence by sentence. A tap skips to the end; with the game's animations
@@ -17,6 +17,9 @@ import { h } from './dom.js';
 import { t } from './i18n.js';
 import { motionOn } from './motion.js';
 import { rewardGoodArt } from './goods.js';
+import { signedPower, simpleMode } from './power.js';
+import { state } from './state.js';
+import { formatNumber } from './format.js';
 
 // How long the claim's scene takes, and the read's.
 // When the words begin (the CSS --d0): after the seal bursts and the scroll
@@ -85,6 +88,42 @@ export function taleSeals(master, { read, claim }) {
   );
 }
 
+// An item the master gives, by its name, and in the simplified mode its Moc
+// and by how much it is above or below what is worn there: it lies in the bag
+// already, where the server has reckoned both.
+function givenItem(item) {
+  const power = simpleMode() && state.character.bag.find((one) => one.base === item.base && one.name === item.name)?.power;
+  return h(
+    'span',
+    {},
+    h('span', { class: 'item-name', text: item.name }),
+    power && h('span', { class: 'tale-show-power', text: `${t('Moc przedmiotu: {power}', { power: formatNumber(power.item) })} (${signedPower(power.change)})` }),
+  );
+}
+
+// An end of the parchment, rolled up (3423 B), in pixels of the illustration:
+// a dark line round it, its light, its middle and its shade, a curl at each
+// side, the four corners cut. `out`: how far it reaches past the sheet.
+const ROLL = { high: 9, curl: 7, out: 4, ink: '#54391d', bands: [['#f8efd6', 1, 2], ['#e9dab4', 3, 3], ['#c8ae7a', 6, 2]] };
+function drawRoll(canvas, wide) {
+  const { high, curl, ink, bands } = ROLL;
+  canvas.width = wide;
+  canvas.height = high;
+  const c = canvas.getContext('2d');
+  const box = (colour, x, y, w, tall) => {
+    c.fillStyle = colour;
+    c.fillRect(x, y, w, tall);
+  };
+  box(ink, 0, 0, wide, high);
+  for (const [colour, y, tall] of bands) box(colour, curl, y, wide - 2 * curl, tall);
+  for (const x of [0, wide - curl]) {
+    box('#c8ae7a', x + 1, 1, curl - 2, high - 2);
+    box('#e9dab4', x + 2, 3, 3, 3);
+    box(ink, x + 3, 4, 1, 1);
+  }
+  for (const [x, y] of [[0, 0], [wide - 1, 0], [0, high - 1], [wide - 1, high - 1]]) c.clearRect(x, y, 1, 1);
+}
+
 // The chapter's sentences, each its own line to come in after the other.
 const sentences = (text) => text.match(/[^.!?…]+[.!?…]+["”»]?\s*|[^.!?…]+$/g)?.map((one) => one.trim()).filter(Boolean) ?? [text];
 
@@ -104,6 +143,7 @@ export function showChapter(master, chapter, { claim = false } = {}) {
         return h('span', { class: 'tale-show-spark', vars: { '--sx': `${Math.round(Math.cos(angle) * reach)}px`, '--sy': `${Math.round(Math.sin(angle) * reach)}px` } });
       })
     : [];
+  const rolls = [0, 1].map(() => h('canvas', { class: 'tale-show-roll', 'aria-hidden': 'true' }));
   const { gift } = chapter;
   const given =
     gift &&
@@ -115,7 +155,7 @@ export function showChapter(master, chapter, { claim = false } = {}) {
       gift.goods.map((good) =>
         h('li', { title: good.name }, rewardGoodArt({ kind: good.kind, id: good.key }, 32), h('span', gift.goods.length > 4 ? { 'aria-label': `${good.name} ×${good.count}`, text: `×${good.count}` } : { text: `${good.name} ×${good.count}` })),
       ),
-      gift.item && h('li', { vars: { '--rarity': gift.item.color } }, itemSprite({ base: gift.item.base }), h('span', { class: 'item-name', text: gift.item.name })),
+      gift.item && h('li', { vars: { '--rarity': gift.item.color } }, itemSprite({ base: gift.item.base }), givenItem(gift.item)),
     );
   const close = h('button', { type: 'button', class: 'button narrator-next tale-show-close', text: claim ? t('Dalej') : t('Zamknij') });
   const scene = h(
@@ -128,10 +168,10 @@ export function showChapter(master, chapter, { claim = false } = {}) {
     h(
       'div',
       { class: 'tale-show-scroll' },
-      h('span', { class: 'narrator-rod', 'aria-hidden': 'true' }),
+      rolls[0],
       h(
         'div',
-        { class: 'tale-show-paper narrator-sheet' },
+        { class: 'tale-show-paper' },
         h('p', { class: 'tale-show-number', text: t('Rozdział {index} z {count}', { index: chapter.index + 1, count: master.chapters }) }),
         h('h2', { class: 'tale-show-title', text: chapter.title }),
         picture && h('div', { class: 'tale-show-picture' }, picture),
@@ -143,18 +183,32 @@ export function showChapter(master, chapter, { claim = false } = {}) {
         given,
         close,
       ),
-      h('span', { class: 'narrator-rod', 'aria-hidden': 'true' }),
+      rolls[1],
     ),
   );
   if (!motionOn()) scene.classList.add('tale-show--done');
   document.body.append(scene);
   // The illustration as large as the paper has room for in whole pixels of
-  // the screen, so that each of its own is as large as the others.
+  // the screen, so that each of its own is as large as the others; the
+  // scroll as wide as a whole number of them, its rolls and its edge in the
+  // same pixel.
   const fit = () => {
     if (!picture) return;
-    const frame = picture.parentElement;
-    const step = Math.max(1, Math.floor((Math.min(frame.clientWidth, PICTURE_MOST) * devicePixelRatio) / PICTURE_WIDTH));
-    picture.style.width = `${(PICTURE_WIDTH * step) / devicePixelRatio}px`;
+    const scroll = rolls[0].parentElement;
+    scroll.style.width = '';
+    const room = Math.min(picture.parentElement.clientWidth, PICTURE_MOST) * devicePixelRatio;
+    const pixel = Math.max(1, Math.floor(room / PICTURE_WIDTH)) / devicePixelRatio;
+    const wide = Math.floor(scroll.clientWidth / pixel);
+    picture.style.width = `${PICTURE_WIDTH * pixel}px`;
+    scroll.style.width = `${wide * pixel}px`;
+    scene.style.setProperty('--edge', `${pixel}px`);
+    for (const roll of rolls) {
+      drawRoll(roll, wide + 2 * ROLL.out);
+      roll.style.width = `${(wide + 2 * ROLL.out) * pixel}px`;
+      roll.style.height = `${ROLL.high * pixel}px`;
+      // Half a pixel over the sheet, so no line of the night shows between.
+      roll.style.margin = `-0.5px ${-ROLL.out * pixel}px`;
+    }
   };
   fit();
   addEventListener('resize', fit);
