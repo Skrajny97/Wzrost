@@ -229,8 +229,25 @@ index 08db52d4b..03a5d411d 100644
      }
    }
  }
+diff --git a/data/en/settlement.json b/data/en/settlement.json
+index 773d21490..3c935e833 100644
+--- a/data/en/settlement.json
++++ b/data/en/settlement.json
+@@ -652,11 +652,11 @@
+     }
+   },
+   "arena": {
+     "texts": {
+       "intro": "In the Arena you face other players' characters. Your rival need not be in the game: their character defends itself.",
+-      "rules": "Fights a day: {perDay}, from midnight. You pick one of three rivals of a similar level and with a similar rating, and the fight takes place at once: your character against the rival's character as it is saved now, with its stats, gear, skills and evolution, but without companions and potions. Both characters fight with exactly what is on their cards, their HP too. So that the fight lasts a few rounds, blows, spells and poisons hit weaker than on explorations, for both sides alike. At your level, {tempo} times weaker. Summons have as much HP as their skill says, and blows at them strike with full force, as on explorations. Healing and shields count from the HP on the card, as everywhere. From move {fadeFrom} every heal and every new shield grows weaker with each move, and from move {fadeEnd} they give nothing. Reflection gives the rival back at most {reflect}% of a blow. After {moves} moves the judge ends the fight: the character with more HP left on its bar wins. When both characters have almost the same HP left, it is a draw.",
++      "rules": "Fights a day: {perDay}, from midnight. You pick one of three rivals of a similar level and with a similar rating, and the fight takes place at once: your character against the rival's character as it is saved now, with its stats, gear, skills and evolution, but without companions and potions. Both characters fight with exactly what is on their cards, their HP too. So that the fight lasts a few rounds, blows, spells and poisons hit weaker than on explorations, for both sides alike. At your level, {tempo} times weaker. Summons have as much HP as their skill says, and blows at them strike with full force, as on explorations. Up to the third evolution, a character's summons hit {summonLess}% weaker in a duel. Healing and shields count from the HP on the card, as everywhere. The exception: shields made of mana weaken in a duel just as blows do. From move {fadeFrom} every heal and every new shield grows weaker with each move, and from move {fadeEnd} they give nothing. Reflection gives the rival back at most {reflect}% of a blow. After {moves} moves the judge ends the fight: the character with more HP left on its bar wins. When both characters have almost the same HP left, it is a draw.",
+       "rerollRule": "If the rivals don't suit you, you can reroll them for others of a similar level and with a similar rating. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
+       "ratingRules": "The rating starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated rival brings you more. When someone challenges your character, its rating moves less. On the first Monday of each month at midnight, together with a new week's table, a new season begins: every rating then goes back to {start}.",
+       "tableRules": "The week's table lists the characters that fought in the Arena at least once this week. On Monday at midnight the table closes. Your place in your league brings you System Points and gold, and a place on the league's podium also a random item of your class. You claim the reward here, and the item goes to your bag.",
+       "rating": "Rating: {rating}",
+       "place": "Place {place} on the week's table ({league})",
 diff --git a/data/en/sources.json b/data/en/sources.json
-index 232cd1ab9..7c328c8f7 100644
+index 232cd1ab9..ac491a154 100644
 --- a/data/en/sources.json
 +++ b/data/en/sources.json
 @@ -11233,11 +11233,11 @@
@@ -246,6 +263,19 @@ index 232cd1ab9..7c328c8f7 100644
    "news:drafts.0.8.7.title": "301869553a81",
    "news:drafts.0.8.8.body": "4ef447cca4d0",
    "news:drafts.0.8.8.title": "5a24c879917f",
+@@ -12729,11 +12729,11 @@
+   "settlement:arena.texts.rewardItem": "e3d97c223528",
+   "settlement:arena.texts.rewards": "f09d6a8c5ddc",
+   "settlement:arena.texts.rewardsLeague": "517334a7bf57",
+   "settlement:arena.texts.rival": "ee997566ca05",
+   "settlement:arena.texts.rivals": "fd3945be820f",
+-  "settlement:arena.texts.rules": "9624f218fe88",
++  "settlement:arena.texts.rules": "cf67da04e4a9",
+   "settlement:arena.texts.season": "6e9066263f48",
+   "settlement:arena.texts.stake": "3f5780e2fc63",
+   "settlement:arena.texts.tabFights": "b52808bbdda4",
+   "settlement:arena.texts.tabTable": "941366888044",
+   "settlement:arena.texts.tableEmpty": "1fafcca4b910",
 diff --git a/data/evolutions.json b/data/evolutions.json
 index d0a122e17..4be93cba4 100644
 --- a/data/evolutions.json
@@ -2825,8 +2855,25 @@ index 7bad4a298..176d0a03c 100644
            "additionalProperties": false,
            "required": ["companions", "players"],
            "properties": {
+diff --git a/data/settlement.json b/data/settlement.json
+index 85e4a6800..628116cce 100644
+--- a/data/settlement.json
++++ b/data/settlement.json
+@@ -593,11 +593,11 @@
+       { "upTo": 50, "systemPoints": 6, "goldHours": 4 },
+       { "systemPoints": 3, "goldHours": 2 }
+     ],
+     "texts": {
+       "intro": "Na Arenie mierzysz się z postaciami innych graczy. Rywal nie musi być w grze: jego postać broni się sama.",
+-      "rules": "Walki dziennie: {perDay}, od północy. Wybierasz jednego z trzech rywali z podobnego poziomu i o podobnej ocenie, a walka toczy się od razu: Twoja postać przeciw postaci rywala takiej, jaka jest zapisana teraz, ze statystykami, ekwipunkiem, umiejętnościami i ewolucją, ale bez towarzyszy i mikstur. Obie postacie walczą dokładnie tym, co mają na karcie, także z HP z karty. Żeby walka trwała kilka rund, ciosy, czary i trucizny biją słabiej niż na wyprawach, po obu stronach tak samo. Na Twoim poziomie {tempo} razy słabiej. Przywołańce mają tyle HP, ile podaje ich umiejętność, a ciosy w nie biją z pełną siłą, jak na wyprawach. Leczenie i osłony liczą się od HP z karty, jak wszędzie. Od {fadeFrom}. ruchu każde leczenie i każda nowa osłona z każdym ruchem słabną, a od {fadeEnd}. ruchu nic już nie dają. Odbicie oddaje rywalowi najwyżej {reflect}% ciosu. Po {moves} ruchach walkę kończy sędzia: wygrywa postać, której na pasku zostało więcej HP. Gdy obu postaciom zostało prawie tyle samo HP, jest remis.",
++      "rules": "Walki dziennie: {perDay}, od północy. Wybierasz jednego z trzech rywali z podobnego poziomu i o podobnej ocenie, a walka toczy się od razu: Twoja postać przeciw postaci rywala takiej, jaka jest zapisana teraz, ze statystykami, ekwipunkiem, umiejętnościami i ewolucją, ale bez towarzyszy i mikstur. Obie postacie walczą dokładnie tym, co mają na karcie, także z HP z karty. Żeby walka trwała kilka rund, ciosy, czary i trucizny biją słabiej niż na wyprawach, po obu stronach tak samo. Na Twoim poziomie {tempo} razy słabiej. Przywołańce mają tyle HP, ile podaje ich umiejętność, a ciosy w nie biją z pełną siłą, jak na wyprawach. Przywołańce postaci do trzeciej ewolucji włącznie biją w pojedynku o {summonLess}% słabiej. Leczenie i osłony liczą się od HP z karty, jak wszędzie. Wyjątek: osłony z many słabną w pojedynku tak samo jak ciosy. Od {fadeFrom}. ruchu każde leczenie i każda nowa osłona z każdym ruchem słabną, a od {fadeEnd}. ruchu nic już nie dają. Odbicie oddaje rywalowi najwyżej {reflect}% ciosu. Po {moves} ruchach walkę kończy sędzia: wygrywa postać, której na pasku zostało więcej HP. Gdy obu postaciom zostało prawie tyle samo HP, jest remis.",
+       "rerollRule": "Gdy rywale Ci nie pasują, możesz wylosować innych z podobnego poziomu i o podobnej ocenie. Losowania dziennie: {rerolls}, od północy. Losowanie nie zabiera walki.",
+       "ratingRules": "Ocena zaczyna się od {start}. Wygrana ją podnosi, a przegrana obniża, tym mocniej, im większa różnica ocen: za wygraną z wyżej ocenionym rywalem zgarniesz więcej. Gdy ktoś wyzwie Twoją postać, jej ocena zmienia się mniej. W pierwszy poniedziałek miesiąca o północy, razem z nową tabelą tygodnia, zaczyna się nowy sezon: każda ocena wraca wtedy do {start}.",
+       "tableRules": "W tabeli tygodnia są postacie, które w tym tygodniu stoczyły na Arenie choć jedną walkę. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, a za podium ligi także losowy przedmiot Twojej klasy. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
+       "rating": "Ocena: {rating}",
+       "place": "{place}. miejsce w tabeli tygodnia ({league})",
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index f005b63ef..260301f09 100644
+index f005b63ef..516579913 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -377,11 +377,10 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
@@ -2841,7 +2888,22 @@ index f005b63ef..260301f09 100644
    // `duel.summonStages` (all stages where the rules name none), 1 outside
    // the duels. A companion's stage is its form's (`formStage`, as it keeps
    // its own look, companionCombatant).
-@@ -1405,14 +1404,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1034,10 +1033,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     const killer = units.find((unit) => unit.id === sourceId);
+     const king = killer ? units.find((unit) => unit.side === killer.side && unit.hp > 0 && unit.feat?.raiseAll) : null;
+     const source = king ?? killer;
+     const feat = source?.feat;
+     if (!source || feat?.kind !== 'toxins' || !feat.raise || source.hp <= 0 || source.summons.length >= summonLimit(source)) return;
++    // The last foe to fall ends the fight, so no one rises for it: a won
++    // duel closed with "… wstaje jako upiór Nawii i walczy teraz przeciw
++    // swoim" and nothing after it (the audit of the duel's rules, 23.12.2026).
++    if (!units.some((unit) => unit.side !== source.side && unit.hp > 0)) return;
+     // In a players' duel by the duel's rules, as every summon's (#491).
+     const hp = Math.max(1, Math.round(source.maxHp * feat.raiseHp * summonHpShare));
+     const name = feat.raiseName;
+     // The summon's blows go under the trait's name.
+     source.summons.push({
+@@ -1405,14 +1408,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      }
      if (feat?.kind !== 'tracker') {
        const hunter = partyFeat(actor, 'tracker');
@@ -2856,7 +2918,7 @@ index f005b63ef..260301f09 100644
        if (stance.taken) factor *= 1 + stance.taken;
        // Oko burzy: the calm in the eye of the storm shelters its user alone
        // (#414), not the party as the Tytan's shelter does.
-@@ -2705,17 +2700,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2705,17 +2704,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          }
          // A slow of 50% halves a hit enemy's speed until its next move: it
          // waits twice as long for it, 1 / (1 - slow) times. Only those the
@@ -2876,7 +2938,7 @@ index f005b63ef..260301f09 100644
              const one = slowed.length === 1;
              log(() => ({ ...base, kind: 'slow', targets: slowed.map((/** @type {Unit} */ unit) => unit.id), text: say(texts, one ? 'slowOne' : 'slow', actions, { target: slowed[0].name }) }));
            }
-@@ -2827,20 +2819,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2827,20 +2823,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        // As after a blow (throwBack above).
        if (foe.skills.length > 0) wounded(foe, t);
        if (foe.potions?.heal) healPotion(foe, t);
@@ -2898,7 +2960,7 @@ index f005b63ef..260301f09 100644
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
        actor.harmony.fresh.clear();
      }
-@@ -3163,10 +3146,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3163,10 +3150,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
  
      let actor = /** @type {Unit} */ (earliest(alive));
      if (actor === lastActor && streak >= tuning.maxConsecutiveMoves) {
@@ -2910,7 +2972,7 @@ index f005b63ef..260301f09 100644
      actions += 1;
      const t = Math.round(actor.next);
      actor.next += actor.interval;
-@@ -3206,10 +3190,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3206,10 +3194,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      if (evolving && isChilled(actor) && !unstoppable(actor)) {
        const monarch = units.find((unit) => unit.side !== actor.side && unit.hp > 0 && unit.feat?.freeze);
        if (monarch && lands(monarch, actor, monarch.feat.freeze)) {
@@ -2944,3 +3006,21 @@ index 36e116ac7..30bb2069e 100644
      crit: crit.chance,
      speed,
      attributes: view.stats.map((/** @type {any} */ stat) => ({ id: stat.id, name: stat.name, total: stat.total, sources: stat.sources })),
+diff --git a/src/server/pvp-arena.js b/src/server/pvp-arena.js
+index f02e9a101..cc7e8257f 100644
+--- a/src/server/pvp-arena.js
++++ b/src/server/pvp-arena.js
+@@ -305,10 +305,13 @@ async function arenaView(db, player, record, rivals, now, defences = null) {
+       tempo: Math.round(duelTempo(row.level, row.level, content()) * 10) / 10,
+       fadeFrom: arena.duel.healFade.from,
+       fadeEnd: Math.ceil(arena.duel.healFade.from + 1 / arena.duel.healFade.perMove),
+       reflect: Math.round((arena.duel.reflectCap ?? content().balance.combat.reflectCap) * 100),
+       moves: arena.duel.maxMoves,
++      // How much weaker a summon strikes in a duel up to the stage the rules
++      // name (1711 A); the rules' text tells it since the audit of 23.12.2026.
++      summonLess: Math.round((1 - (arena.duel.summonPower ?? 1)) * 100),
+       start: arena.rating.start,
+       share: Math.round(arena.season.share * 100),
+     },
+     texts: arena.texts,
+     cards,

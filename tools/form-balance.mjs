@@ -29,6 +29,11 @@
 // (`judge`) and what the form gives over the one before it on the same
 // character: the duels won against it (`prev`) and how much stronger
 // creatures it stands with companions (`step`). One line of numbers a form and variant.
+// Of a variant's duels together (MV): how many moves they take, the share the
+// judge ends, the share won by whoever moves first (against a copy of itself
+// and against the other forms), and by class what a side heals in a duel (in
+// its own HP), how often it uses a skill and how often it ends with no mana
+// for any; the same lengths for the battles of three (BV).
 // Only reads. The repository and its logs are public: only forms and means
 // over at least 3 characters. An error says only where it was.
 // Run by .github/workflows/form-balance.yml.
@@ -40,6 +45,9 @@ import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 
 import * as engine from '../src/engine/index.js';
 import { companionsOf, playerOf } from './difficulty-sim.mjs';
+import { simulateFight } from '../src/engine/combat.js';
+import { duelist, duelRules, duelTempo } from '../src/engine/pvp-arena.js';
+import { createRng } from '../src/engine/rng.js';
 import { evolvedSkills } from './evolution-sim.mjs';
 import { put } from './proposal-variants.mjs';
 import { areaForLevel, typicalCharacter } from './simulate.mjs';
@@ -227,6 +235,31 @@ function hardest(one, tag, companions, allies = null) {
 }
 const SCORE = { win: 1, draw: 0.5, loss: 0 };
 
+// A duel followed move by move: who moved first and whether it won, and for
+// each side what it healed in its own HP, its moves with a skill and without
+// one, and whether it ended with no mana for any of its skills.
+function followed(attacker, defender, seed) {
+  const { duel } = content.settlement.arena;
+  const tempo = duelTempo(attacker.character.level, defender.character.level, content);
+  const sides = [duelist(attacker, 'a0', 'ally', tempo, content), duelist(defender, 'e0', 'enemy', tempo, content)];
+  const fight = simulateFight({ allies: [sides[0]], enemies: [sides[1]], rng: createRng(`arena:${seed}`), content, record: true, maxActions: duel.maxMoves, duel: duelRules(content) });
+  const shares = sides.map((side) => Math.max(0, fight.units.find((one) => one.id === side.id).hp) / side.maxHp);
+  const won = fight.won ?? (Math.abs(shares[0] - shares[1]) <= duel.drawMargin ? null : shares[0] > shares[1]);
+  const first = fight.events.find((event) => event.t > 0 && (event.actor === 'a0' || event.actor === 'e0'))?.actor;
+  const told = sides.map((side) => {
+    const turns = new Map();
+    let healed = 0;
+    for (const event of fight.events) {
+      if (event.kind === 'heal' && event.target === side.id) healed += event.amount ?? 0;
+      if (event.t > 0 && event.actor === side.id && ['hit', 'miss', 'skill', 'heal', 'shield'].includes(event.kind)) turns.set(event.t, turns.get(event.t) || Boolean(event.skill));
+    }
+    const skills = [...turns.values()];
+    const costs = side.skills.map((skill) => skill.mana ?? 0).filter((mana) => mana > 0);
+    return { healed: healed / side.maxHp, turns: skills.length, cast: skills.filter(Boolean).length, dry: costs.length > 0 && fight.units.find((one) => one.id === side.id).mana < Math.min(...costs) ? 1 : 0 };
+  });
+  return { first: won === null ? 0.5 : Number((first === 'a0') === won), told };
+}
+
 function measure({ fighter, index, form, classLevel, variant }) {
   use({ variant, form });
   const one = asForm(fighter, form, classLevel, variant, index);
@@ -241,11 +274,13 @@ function measure({ fighter, index, form, classLevel, variant }) {
   const past = from ? asForm(fighter, from, classLevel, variant, Math.max(0, path)) : null;
   let judged = 0;
   let [fights, turns] = [0, 0];
+  const lengths = [];
   const duel = (attacker, defender, seed) => {
     const fought = engine.arenaDuel({ attacker, defender, seed: `${SALT}${seed}` }, content, { record: false });
     if (fought.limit) judged += 1;
     fights += 1;
     turns += fought.moves;
+    if (!seed.startsWith('prev')) lengths.push(fought.limit ? -fought.moves : fought.moves);
     return SCORE[fought.result];
   };
   const again = (measured) => mean(Array.from({ length: REPEAT }, (_, time) => measured(time)));
@@ -272,17 +307,26 @@ function measure({ fighter, index, form, classLevel, variant }) {
   };
   const judge = judged / (rivals.length * seeds * 2);
   const moves = fights > 0 ? turns / fights : 0;
+  // Its duels told move by move: against its copy, and against every rival once.
+  const mirror = against && Array.from({ length: 4 }, (_, time) => followed(one, one, `${SALT}mirror:${index}:${form}:${time}`).first);
+  const told = against && index % 4 === 0 ? rivals.map((id) => followed(one, asForm(fighter, id, classLevel, variant, index + 1), `${SALT}told:${index}:${form}:${id}`)) : null;
+  const battles = [];
   // The battles of three on three, each side with the same two companions;
   // three pairs of them take turns, so that no kind of help decides it all.
   const battle = STAGE === 0 || !wanted('battle') ? null : (() => {
     const { level } = one.character;
     const pairs = ['warrior', 'mage', 'cleric'].map((id, set) => companionsOf(playerOf('realistic', id, Math.max(30, level), content, set).plan, level, set, content).slice(0, 2));
     const all = formsAt(STAGE);
+    const fought = (attacker, defender, seed) => {
+      const { result, limit, moves: long } = engine.teamBattle({ attacker, defender, seed }, content, { record: false });
+      battles.push(limit ? -long : long);
+      return result;
+    };
     return mean(rivals.flatMap((id) => {
       const [mine, theirs] = [one, asForm(fighter, id, classLevel, variant, index + 1)].map((of) => ({ ...of, companions: pairs[(index + all.indexOf(form) + all.indexOf(id)) % 3] }));
       return Array.from({ length: REPEAT }, (_, time) => [
-        SCORE[engine.teamBattle({ attacker: mine, defender: theirs, seed: `${SALT}battle:${index}:${form}:${id}:${time}` }, content, { record: false }).result],
-        1 - SCORE[engine.teamBattle({ attacker: theirs, defender: mine, seed: `${SALT}battle:${index}:${id}:${form}:${time}` }, content, { record: false }).result],
+        SCORE[fought(mine, theirs, `${SALT}battle:${index}:${form}:${id}:${time}`)],
+        1 - SCORE[fought(theirs, mine, `${SALT}battle:${index}:${id}:${form}:${time}`)],
       ]).flat();
     }));
   })();
@@ -297,6 +341,10 @@ function measure({ fighter, index, form, classLevel, variant }) {
     moves,
     ...(battle !== null && { battle }),
     ...kit,
+    lengths,
+    battles,
+    ...(mirror && { mirror }),
+    ...(told && { told }),
     ...(past && wanted('prev') && {
       prev: mean(Array.from({ length: 6 }, (_, time) => [duel(one, past, `prev:${index}:${time}`), 1 - duel(past, one, `prev:${index}:${time}:d`)]).flat()),
       step: 1.1 ** (STAGE === 0 || team === null ? 0 : team - hardest(past, `team:${index}:0`, companions)),
@@ -412,11 +460,23 @@ async function main() {
   jobs.forEach((job, place) => {
     if (out[place]) out[place].boss /= means.get(`${job.variant.name}|${job.index}`);
   });
+  const spread = (lengths) => {
+    const long = lengths.map(Math.abs).sort((a, b) => a - b);
+    const at = (part) => long[Math.min(long.length - 1, Math.floor(part * long.length))];
+    return { n: long.length, p10: at(0.1), p25: at(0.25), p50: at(0.5), p75: at(0.75), p90: at(0.9), mean: Number(mean(long).toFixed(1)), judge: Number(mean(lengths.map((one) => Number(one <= 0))).toFixed(4)), short: Number(mean(long.map((one) => Number(one <= 8))).toFixed(4)) };
+  };
   for (const variant of chosen) {
+    const rows = jobs.flatMap((job, place) => (job.variant === variant && out[place] ? [{ form: job.form, ...out[place] }] : []));
+    if (people.length >= LEAST && rows.some((one) => one.lengths.length > 0)) {
+      const told = rows.flatMap((one) => (one.told ?? []).map((duel) => ({ classId: classOf(one.form), first: duel.first, ...duel.told[0] })));
+      const byClass = (key) => Object.fromEntries(plain.classes.map(({ id }) => [id, told.filter((one) => one.classId === id)]).filter(([, list]) => list.length > 0).map(([id, list]) => [id, Number((key === 'cast' ? list.reduce((sum, one) => sum + one.cast, 0) / list.reduce((sum, one) => sum + one.turns, 0) : mean(list.map((one) => one[key]))).toFixed(3))]));
+      console.log(`MV ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, ...spread(rows.flatMap((one) => one.lengths)), copy: Number(mean(rows.flatMap((one) => one.mirror)).toFixed(3)), first: Number(mean(told.map((one) => one.first)).toFixed(3)), healed: byClass('healed'), cast: byClass('cast'), dry: byClass('dry') })}`);
+    }
+    if (people.length >= LEAST && rows.some((one) => one.battles.length > 0)) console.log(`BV ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, ...spread(rows.flatMap((one) => one.battles)) })}`);
     for (const form of forms) {
       const own = jobs.flatMap((job, place) => (job.variant === variant && job.form === form && out[place] ? [out[place]] : []));
       if (own.length < LEAST) continue;
-      const row = Object.fromEntries(Object.keys(own[0]).filter((key) => key !== 'against').map((key) => {
+      const row = Object.fromEntries(Object.keys(own[0]).filter((key) => !['against', 'lengths', 'battles', 'mirror', 'told'].includes(key)).map((key) => {
         const values = own.map((one) => one[key]);
         return [key, Number(mean(values).toFixed(['solo', 'party', 'lone', 'team', 'echo'].includes(key) ? 2 : 4))];
       }));
