@@ -1,0 +1,14 @@
+{
+  "id": "feast-table",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small pixel art prop for a game map, big simple readable shapes, crisp dark outline, muted natural colours, seen straight from the front and slightly from above, a long old slavic feast table standing on trestles, about 88 pixels wide and 30 pixels tall, a white linen cloth with a red embroidered edge, on it one big baked fish on a wooden board, a round loaf of dark bread, two brown clay jugs, a row of small wooden bowls and a cheese, the thing alone, no people, no grass, no ground, no background, no shadow, no letters, no text",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024363089231279163
+  },
+  "images": 1
+}
