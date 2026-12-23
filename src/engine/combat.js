@@ -1035,6 +1035,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const source = king ?? killer;
     const feat = source?.feat;
     if (!source || feat?.kind !== 'toxins' || !feat.raise || source.hp <= 0 || source.summons.length >= summonLimit(source)) return;
+    // The last foe to fall ends the fight, so no one rises for it: a won
+    // duel closed with "… wstaje jako upiór Nawii i walczy teraz przeciw
+    // swoim" and nothing after it (the audit of the duel's rules, 23.12.2026).
+    if (!units.some((unit) => unit.side !== source.side && unit.hp > 0)) return;
     // In a players' duel by the duel's rules, as every summon's (#491).
     const hp = Math.max(1, Math.round(source.maxHp * feat.raiseHp * summonHpShare));
     const name = feat.raiseName;

@@ -13,8 +13,9 @@
 // with half of their HP, as their words say; the playback showed such a
 // knight's card full (6 332 / 6 332 for a knight of 12 664 HP) and now
 // keeps its full HP (summonMaxHp, src/client/summon-place.js). A foe
-// raised by poison (Żniwo, Nieśmiertelność) rises the moment it falls, so
-// in a duel only as it ends. Since the same day (the author: „Każda forma
+// raised by poison (Żniwo, Nieśmiertelność) rises the moment it falls, and
+// the last foe to fall ends the fight, so in a duel no one rises (up to
+// 23.12.2026 the rival rose as the duel ended). Since the same day (the author: „Każda forma
 // która ma Przywołańców powinna mieć je silniejsze/częstsze a sama bić
 // słabiej, jej siła ma z nich wynikać”) Armia umarłych is ready again 8 of
 // the Licz's moves after it was used and its knight stands 6. Since 1495 A
@@ -155,7 +156,10 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.ok(again >= 20, `again ${again}, once ${once}`);
   });
 
-  test('a foe raised by poison rises only as it falls, so in a duel only at its end: no blow comes after it', () => {
+  // Up to 23.12.2026 the rival killed by the Licz's poison rose as the duel
+  // ended, a line with nothing after it; the last foe to fall no longer rises
+  // (the audit of the duel's rules; rise, src/engine/combat.js).
+  test('a foe raised by poison rises only as it falls, and the last foe ends the fight, so no one rises in a duel', () => {
     // Since 0.6.95 (the Licz's skills ×0.9) its poison ends fewer of
     // these duels, and since 0.7.26 (1689 A) the poison meets the rival's
     // whole Odporność na magię, striking half as hard again: of 32 duels
@@ -167,19 +171,19 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     // forms (22.12.2026) it ends none of those, so the rival is a Bogobójca.
     const rival = fighter('shadow', LEVEL, 1, null, 'Rywal');
     assert.equal(rival.character.evolution, 'godslayer');
-    let raised = 0;
+    let poisoned = 0;
     for (const side of [fighter('shadow', LEVEL, 2, 'poisoned-blade', 'Licz'), fighter('shadow', LEVEL, 7, 'poisoned-blade', 'Licz')]) {
       for (let seed = 0; seed < 16; seed++) {
         const { events } = arenaDuel({ attacker: side, defender: rival, seed: `licz-${seed}` }, content).fight;
-        const at = events.findIndex((event) => event.kind === 'summon' && event.skill === 'risen');
-        if (at < 0) continue;
-        raised += 1;
-        assert.equal(events[at - 1].kind, 'kill');
-        assert.equal(events[at - 1].target, 'e0');
-        assert.ok(events.slice(at + 1).every((event) => !MOVES.has(event.kind) && event.kind !== 'summon'), `licz-${seed}`);
+        assert.ok(!events.some((event) => event.kind === 'summon' && event.skill === 'risen'), `licz-${seed}`);
+        // The duels the poison ended: the rival's fall is their last line.
+        const fall = events.findIndex((event) => event.kind === 'kill' && event.target === 'e0');
+        if (fall < 1 || events[fall - 1].kind !== 'tick') continue;
+        poisoned += 1;
+        assert.ok(events.slice(fall + 1).every((event) => !MOVES.has(event.kind) && event.kind !== 'summon'), `licz-${seed}`);
       }
     }
-    assert.ok(raised >= 1);
+    assert.ok(poisoned >= 1);
   });
 });
 
