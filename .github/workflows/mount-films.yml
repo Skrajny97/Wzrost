@@ -1,0 +1,53 @@
+# The mounts of the Walka scene filmed in several browsers, new and older, and
+# every frame looked at for a missing part (tools/mount-films.cjs): the game of
+# this branch, and the live one (main) beside it. The game runs in the job, so
+# nothing touches the live game or its data. Run on a push of the tool to the
+# work branch, or by hand.
+name: Wierzchowce na filmie
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/mount-films.cjs, .github/workflows/mount-films.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  films:
+    name: ${{ matrix.browser }} (Playwright ${{ matrix.playwright }}${{ matrix.slow && ', wolny procesor' || '' }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, playwright: 1.56.1, browser: chromium }
+          - { os: ubuntu-24.04, playwright: 1.56.1, browser: chromium, slow: '6', flags: --enable-low-end-device-mode --force-gpu-mem-available-mb=64 }
+          - { os: ubuntu-24.04, playwright: 1.56.1, browser: firefox }
+          - { os: ubuntu-24.04, playwright: 1.56.1, browser: webkit }
+          - { os: ubuntu-22.04, playwright: 1.28.1, browser: chromium }
+          - { os: ubuntu-22.04, playwright: 1.28.1, browser: firefox }
+          - { os: ubuntu-22.04, playwright: 1.28.1, browser: webkit }
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: new }
+      - uses: actions/checkout@v6
+        with: { path: live, ref: main }
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: (cd new && npm ci) && (cd live && npm ci)
+      - run: mkdir films && cd films && npm init -y > /dev/null && npm install playwright@${{ matrix.playwright }} && npx playwright install --with-deps ${{ matrix.browser }} && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Obie gry na miejscu
+        run: |
+          (cd new && npx wrangler dev --port 8787 --inspector-port 9301 > "$RUNNER_TEMP/new.log" 2>&1 &)
+          (cd live && npx wrangler dev --port 8788 --inspector-port 9302 > "$RUNNER_TEMP/live.log" 2>&1 &)
+          for port in 8787 8788; do for i in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:$port/scenes.js && break; sleep 1; done; done
+      - name: Gra dziś (main)
+        env: { BASE: 'http://localhost:8788', BROWSER: '${{ matrix.browser }}', SLOW: "${{ matrix.slow || '1' }}", FLAGS: '${{ matrix.flags }}' }
+        run: cp new/tools/mount-films.cjs films/ && cd films && node mount-films.cjs
+      - name: Nowe rysowanie
+        env: { BASE: 'http://localhost:8787', BROWSER: '${{ matrix.browser }}', SLOW: "${{ matrix.slow || '1' }}", FLAGS: '${{ matrix.flags }}' }
+        run: cd films && node mount-films.cjs
