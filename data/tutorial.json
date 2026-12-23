@@ -942,7 +942,8 @@
       "chapter": "settlement",
       "text": [
         "Za Rozstajami leży polana czterech Bractw: Zielarzy, Kowali, Łowców i Kupców. Mieszka tu czworo mistrzów i kilka osób, a z czasem przyjdą następne. Od dziś to Ty masz wpływ na to, kto gdzie pracuje."
-      ]
+      ],
+      "voice": "audio/narration/brotherhoods-glade.mp3"
     },
     {
       "id": "brotherhoods-rooms",
@@ -954,8 +955,10 @@
       "desktop": {
         "text": [
           "Każda izba pracuje dla domu, dla Ciebie albo na wóz Kupców. Kliknij izbę i wybierz. Dom też musi jeść, więc na początek zostaw mu Kuchnię."
-        ]
-      }
+        ],
+        "voice": "audio/narration/brotherhoods-rooms-desktop.mp3"
+      },
+      "voice": "audio/narration/brotherhoods-rooms.mp3"
     },
     {
       "id": "brotherhoods-people",
@@ -971,7 +974,8 @@
       "chapter": "settlement",
       "text": [
         "Gdy nad kimś zobaczysz dymek, ta osoba ma do Ciebie sprawę. Im bardziej ludzie Cię lubią, tym szybciej rośnie dąb. Za jego żołędzie wybierzesz przywileje, które działają w całej grze."
-      ]
+      ],
+      "voice": "audio/narration/brotherhoods-oak.mp3"
     },
     {
       "id": "brotherhoods-hunting-ground",
