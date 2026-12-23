@@ -422,7 +422,7 @@ export async function chooseOrderKinds(context) {
   if (leafOf(row, 'chosen-order') === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const body = await readJson(context.request);
   const known = orderKinds(row);
-  if (!Array.isArray(body.kinds) || body.kinds.some((kind) => !known.includes(kind))) throw new ApiError(400, 'invalid_kind', 'Wybierz, o co mają prosić zlecenia.');
+  if (!Array.isArray(body.kinds) || body.kinds.some((kind) => !known.includes(kind))) throw new ApiError(400, 'invalid_kind', 'Wybierz, co chcesz oddawać w zleceniach.');
   const chosen = known.filter((kind) => body.kinds.includes(kind));
   const db = context.env.DB;
   const next = withOakNotes(settlementOf(row), { orders: chosen.length > 0 ? chosen : null });

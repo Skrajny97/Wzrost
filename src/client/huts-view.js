@@ -112,9 +112,9 @@ const gives = (room) =>
     part: t('Tu powstają części do Rzemiosła.'),
     mineral: t('Stąd pochodzą kamienie i kruszce.'),
     beds: t('Tu śpią mieszkańcy.'),
-    mood: t('Z browarem wszyscy mają lepszy nastrój.'),
-    storeHours: t('Dzięki spichlerzowi izby mieszczą więcej.'),
-    cheaper: t('Dzięki warsztatowi budowa jest tańsza.'),
+    mood: t('Dzięki Browarowi wszyscy mają lepszy nastrój.'),
+    storeHours: t('Dzięki Spichlerzowi izby mieszczą więcej.'),
+    cheaper: t('Dzięki Warsztatowi budowa jest tańsza.'),
   })[room.gives] ?? '';
 
 export function mountHuts(container, { title, back }) {
@@ -513,7 +513,7 @@ export function mountHuts(container, { title, back }) {
     const trade = tradeName(one.teachesTrade);
     if (one.teaches) {
       const pupil = personNow(one.teaches);
-      return h('section', { class: 'huts-build huts-care' }, face(one.teaches), h('div', {}, h('h3', { class: 'section-title', text: t('Uczy się tu: {name}', { name: pupil.name }) }), h('p', { text: t('Fach: {trade}. Dni pracy do końca nauki: {days}.', { trade, days: pupil.learns.left }) }), !one.teachesNow && line(t('Nauka teraz stoi. Trwa tylko wtedy, gdy oboje pracują w tej izbie.'))));
+      return h('section', { class: 'huts-build huts-care' }, face(one.teaches), h('div', {}, h('h3', { class: 'section-title', text: t('Uczy się tu: {name}', { name: pupil.name }) }), h('p', { text: t('Fach: {trade}. Dni pracy do końca nauki: {days}.', { trade, days: pupil.learns.left }) }), !one.teachesNow && line(t('Nauka teraz stoi. Trwa tylko wtedy, gdy mistrz i uczeń pracują razem w tej izbie.'))));
     }
     if (one.pupils.length === 0) return null;
     let who = one.pupils[0];
@@ -635,7 +635,7 @@ export function mountHuts(container, { title, back }) {
       one.tale && taleCard(one),
       one.book && bookCard(one),
       one.unwell && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Źle się dziś czuje. Bez leku albo łóżka jutro będzie mieć gorączkę.') }), h('button', { type: 'button', class: 'button button--world', disabled: place.house.medicine.have < 1, text: t('Podaj lek'), onClick: () => change('medicine', { person: id }, () => personSheet(id, null, h('p', { class: 'huts-asks', text: t('Po leku czuje się już dobrze.') }))) })),
-      one.tired && up && h('p', { class: 'huts-asks', text: t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać, ale możesz przenieść tę postać do łóżka już teraz.') }),
+      one.tired && up && h('p', { class: 'huts-asks', text: t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać, ale możesz przenieść tę osobę do łóżka już teraz.') }),
       one.tired && up && !one.builds && place.brew?.ready && h('button', { type: 'button', class: 'button button--world', text: t('Podaj napar z Warzelni'), onClick: () => change('brew', { person: id }, () => personSheet(id)) }),
       place.bag && !one.busy && h('section', { class: 'huts-build huts-gift' }, one.birthday && h('p', { class: 'huts-asks', text: t('Dziś ma urodziny. Każdy podarunek liczy się podwójnie.') }), one.wish && h('p', { class: 'huts-wish' }, goodArt(one.wish), h('span', { text: t('Najlepszy podarunek na dziś: {good}.', { good: goodName(one.wish) }) })), loved.length > 0 && line(t('Lubi najbardziej: {goods}.', { goods: loved.join(', ') })), h('button', { type: 'button', class: 'button button--world', disabled: place.bag.length === 0, text: t('Daj podarunek'), onClick: () => giftSheet(id) })),
       one.trades.length > 1 && line(t('Zna dwa fachy: {trades}.', { trades: one.trades.map(tradeName).join(', ') })),

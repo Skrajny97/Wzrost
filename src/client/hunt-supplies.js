@@ -220,7 +220,7 @@ function mealPicker(character) {
       // The simplified mode's rule in one line (#299).
       h('p', {
         class: 'muted',
-        text: simpleMode() ? t('Potrawa działa przez {time} wypraw. Inna potrawa zastępuje poprzednią.', { time: lasts }) : t('Zjedzona potrawa działa przez {lasts} wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie pierwszych {strong} się sumują, a każda kolejna wydłuża posiłek ({most} porcji działa ×{strong} przez {time}). Każda porcja przywraca pełny czas. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.', {
+        text: simpleMode() ? t('Potrawa działa przez {time} eksploracji. Inna potrawa zastępuje poprzednią.', { time: lasts }) : t('Zjedzona potrawa działa przez {lasts} wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie pierwszych {strong} się sumują, a każda kolejna wydłuża posiłek ({most} porcji działa ×{strong} przez {time}). Każda porcja przywraca pełny czas. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.', {
           lasts,
           most: atOnce,
           strong: fullest.strength,

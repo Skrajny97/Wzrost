@@ -119,7 +119,7 @@ export function wantedPlaces(open, content) {
 // The places of the day's posters for a character of `classLevel`
 // (`early`: the place the Sala prób opened for it, if any), and for each of
 // them the place whose bounty its poster pays, `shift` places higher.
-// With `land`, the land the player chose (the oak's Twoje listy gończe,
+// With `land`, the land the player chose (the oak's Wybrana kraina,
 // 3369), all its open places, each paying its own bounty.
 /**
  * @param {number} classLevel

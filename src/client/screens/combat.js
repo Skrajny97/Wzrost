@@ -1779,7 +1779,7 @@ export function mountCombat(container, { params, navigate }) {
       };
       fill(
         scoutBox,
-        h('p', { class: 'hunt-scout-title', text: t(most > 1 ? 'Strażnica: 2 tropione stwory, spotykane o {share}% częściej' : 'Strażnica: tropiony stwór, spotykany o {share}% częściej', { share: Math.round(scout.share * 100) }) }),
+        h('p', { class: 'hunt-scout-title', text: t(most > 1 ? 'Strażnica: 2 tropione stwory, spotkasz je o {share}% częściej' : 'Strażnica: tropiony stwór, spotykany o {share}% częściej', { share: Math.round(scout.share * 100) }) }),
         h(
           'div',
           { class: 'fortress-choices' },

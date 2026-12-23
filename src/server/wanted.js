@@ -22,7 +22,7 @@ import { weekFactorFor } from './weeks.js';
 
 const today = (now) => questPeriod('daily', now, content()).key;
 
-// The land the player chose for the posters (the oak's Twoje listy gończe,
+// The land the player chose for the posters (the oak's Wybrana kraina,
 // oak.js), or null for those the game chooses.
 function landOf(row, early) {
   if (leafOf(row, 'own-posters') === 0) return null;
@@ -151,7 +151,7 @@ export function wantedView(row, stored, now) {
 const untouched = (record) => record.done.length === 0 && !record.taken && !record.rerolled;
 
 // POST /api/settlement/wanted/land { land }: the land of the day's posters
-// (null: those the game chooses), with the oak's Twoje listy gończe: today's
+// (null: those the game chooses), with the oak's Wybrana kraina: today's
 // at once while they are untouched, otherwise from the next day on, so a
 // day never has two sets of them.
 export async function chooseWantedLand(context) {

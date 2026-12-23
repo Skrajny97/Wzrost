@@ -974,8 +974,7 @@
       "until": "05-07",
       "powers": {
         "more:herb-room": 0.5,
-        "more:drying-loft": 0.5,
-        "more:granary": 0.5
+        "more:drying-loft": 0.5
       }
     },
     {

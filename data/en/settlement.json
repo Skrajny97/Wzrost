@@ -294,17 +294,17 @@
           "mint": { "title": "Mint or Lemon Balm", "story": "Wiesna pours two handfuls of leaves onto the table and tells you to point out the mint. Your mistake does not surprise her, because she took mint for lemon balm herself for her whole first year of learning." },
           "sickle": { "title": "Grandmother's Sickle", "story": "Wiesna shows you the small bronze sickle she wears at her belt. It was her grandmother's. Her grandmother cut herbs only at dawn, because she said that is when they have the most strength." },
           "goats": { "title": "The Neighbour's Goats", "story": "A neighbour brings two sick goats, and Wiesna puts them back on their feet with chamomile tea. She says goats are the best patients, because they never ask whether the medicine will be bitter." },
-          "kupala": { "title": "Kupala Night", "story": "You dry herbs together in the attic. Wiesna admits that as a girl she found a fern flower on Kupala Night. She never showed it to anyone, because nobody would have believed her anyway. She wears the fern wreath in its memory." },
+          "kupala": { "title": "Kupala Night", "story": "You dry herbs together in the attic. Wiesna admits that as a girl she found a fern flower on Kupala Night. She never told anyone about it, because nobody would have believed her anyway. She wears the fern wreath in its memory." },
           "zorka": { "title": "Zorka", "story": "Zorka, the miller's daughter, comes to the Garden wanting to learn. Wiesna puts her in your care for a few days. She says the best teacher is someone who has only just started." },
           "rue": { "title": "The Rue Wreath", "story": "Every newcomer to the Brotherhood was once welcomed with a wreath of rue. Wiesna weaves one for you, and Zorka carries it through the whole Garden." },
-          "herbarium": { "title": "The Herbarium", "story": "Wiesna gives you the herbarium of recipes she has gathered for twenty years. Between its pages lies the dried fern flower from that night. She says that now you teach Zorka, and she finally has time for her own garden." }
+          "herbarium": { "title": "The Herbarium", "story": "Wiesna gives you the herbarium of recipes she has gathered for twenty years. Between its pages lies the dried fern flower from that night. Now you teach Zorka, and Wiesna finally has time for her own garden." }
         }
       },
       "twardosz": {
         "name": "Twardosz", "title": "master of the Smiths", 
         "description": "A bald smith with a red beard and a scar left by lightning, in a black leather vest.",
         "chapters": {
-          "tongs": { "title": "Tongs", "story": "Twardosz hands you tongs holding a red-hot rod and watches whether you drop it. You don't, so he lets you past the threshold of the Ironworks. Strangers never get that far." },
+          "tongs": { "title": "Tongs", "story": "Twardosz hands you tongs holding a red-hot rod and watches whether you drop it. You hold it tight, so he asks you past the threshold of the Ironworks. Strangers never get that far." },
           "beard": { "title": "The Beard", "story": "He laughs that sparks burned all the hair off his head. He saved his beard only because he soaks it in a tub every morning." },
           "scar": { "title": "The Scar", "story": "He tells how lightning struck the anvil he was forging at during a storm. He survived, and since then he does not even light the hearth when a storm comes." },
           "lump": { "title": "The Lump", "story": "Where the lightning struck, the anvil melted into a lump of iron. Twardosz keeps it under the bench and says he has never seen harder iron in his life." },
@@ -319,11 +319,11 @@
         "chapters": {
           "quiet": { "title": "Quiet", "story": "Jarogniew tells you to cross the Watchtower without a single board creaking. The first time, seven of them creak." },
           "lynx": { "title": "The Lynx", "story": "All winter long Jarogniew tracked a lynx that showed itself only for a moment and vanished. In the end he caught it, and he wears its fur to this day. He says it was the lynx that taught him patience, not his father." },
-          "aurochs": { "title": "The Aurochs Horn", "story": "The horn Jarogniew wears on his chest is an aurochs horn. His grandfather hunted the beast. Jarogniew blows it once a year, when the hunters come back from the autumn hunt." },
+          "aurochs": { "title": "The Aurochs Horn", "story": "On his chest Jarogniew wears the horn of an aurochs his grandfather hunted. He blows it once a year, when the hunters come back from the autumn hunt." },
           "tracks": { "title": "Tracks", "story": "At the edge of the forest Jarogniew teaches you to read tracks: a fox sets its paws in a single line, a dog wide apart. From the prints he can even tell whether the animal was in a hurry." },
           "night": { "title": "An Empty Night", "story": "Jarogniew takes you on a night watch in a hide. Nothing comes until dawn, but he is pleased all the same. He says the forest was calm, and that is the point." },
           "claw": { "title": "The Lynx Claw", "story": "Jarogniew cuts a claw from the lynx fur, threads it on a leather thong and hangs it around your neck. He says that from today the lynx watches over you too." },
-          "horn": { "title": "The Horn", "story": "Jarogniew gives you his horn. This year you will be the one to blow it when the hunters come back from the autumn hunt." }
+          "horn": { "title": "The Horn", "story": "Jarogniew gives you his horn. In autumn you will be the one to blow it when the hunters come back from the hunt." }
         }
       },
       "sobieslawa": {
@@ -334,9 +334,9 @@
           "amber": { "title": "A Fly in Amber", "story": "Sobiesława shows you a piece of amber with a fly inside. It was her first good bargain. As a girl she bought it from a fisherman for a penny, because he thought it was an ordinary stone." },
           "fog": { "title": "Fog", "story": "Sobiesława's first caravan lost its way in the fog and reached the fair three days late. The goods sold anyway, because the other merchants had already left." },
           "candle": { "title": "One Candle", "story": "Sobiesława keeps the Company's accounts herself, in the evenings, by a single candle. She says that whoever counts their own money sleeps well." },
-          "supper": { "title": "Supper", "story": "Merchants from the lowlands have come. At supper Sobiesława seats you beside her and introduces you as a partner of the Company, though you are not yet in its books." },
+          "supper": { "title": "Supper", "story": "Merchants from the lowlands have come. At supper Sobiesława seats you beside her and introduces you as a partner of the Company, though the books don't say so yet." },
           "seal": { "title": "The Seal", "story": "Sobiesława gives you the Company's amber seal. From today your seal on a contract means as much as hers." },
-          "partner": { "title": "Partner", "story": "Sobiesława writes you into the Company's books as a partner. As a keepsake you get her amber scale, because a partner weighs their own goods." }
+          "partner": { "title": "Partner", "story": "Sobiesława writes you into the Company's books as a partner. You also get her amber scale, because a partner weighs their own goods." }
         }
       }
     },
