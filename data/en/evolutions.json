@@ -17,7 +17,7 @@
       "name": "Gladiator",
       "nameFemale": "Gladiator",
       "strong": "Does best when there are many enemies.",
-      "weak": "Does worse against one strong enemy.",
+      "weak": "Does worse against great bosses.",
       "style": { "text": "The Arena is your element: a foe before you, a crowd around. On an empty trail you miss the applause." },
       "trait": {
         "name": "Spectacle",
@@ -112,7 +112,7 @@
       "name": "Healer",
       "nameFemale": "Healer",
       "strong": "Heals the whole party and once a fight raises a fallen ally.",
-      "weak": "Does worse in long fights.",
+      "weak": "Deals little damage.",
       "style": { "text": "Your wounds heal on the march, so no road is too long. In a duel, though, you lack a hard blow." },
       "trait": {
         "name": "Caretaker",
@@ -123,7 +123,7 @@
     "inquisitor": {
       "name": "Inquisitor",
       "nameFemale": "Inquisitor",
-      "strong": "Does best against many enemies, especially spirits.",
+      "strong": "Burns every enemy, spirits and demons the most.",
       "weak": "Does not heal or strengthen the party.",
       "style": { "text": "The greatest evil draws you as a flame draws a moth, only it is the evil that burns. In a crowded Arena it is harder to point out." },
       "trait": {
@@ -197,7 +197,7 @@
       "nameFemale": "Arena Champion",
       "description": "The terror of the arena, known to the crowd by name. Every enemy defeated adds to their strength.",
       "strong": "Does best when there are many enemies.",
-      "weak": "Does worse against one strong enemy.",
+      "weak": "Does worse against great bosses.",
       "trait": {
         "name": "Ovation",
         "text": "Every enemy defeated gives +8% damage until the end of the fight, up to +40%, and heals 5% of max HP.",
@@ -377,7 +377,7 @@
       "name": "Arena Legend",
       "description": "Every arena chants the Legend's name. With every enemy defeated, the Legend fights better.",
       "strong": "Breaks up crowds of enemies and strengthens the whole party.",
-      "weak": "Does worse against one strong enemy.",
+      "weak": "Does worse against great bosses.",
       "trait": {
         "name": "Glory",
         "text": "+10% damage for every enemy defeated, up to +60%, and 8% of max HP back.",
@@ -560,7 +560,7 @@
       "nameFemale": "Immortal",
       "description": "A champion who rises after every fall. The crowds at the arenas chant their name.",
       "strong": "Quickly deals with many enemies at once.",
-      "weak": "Does worse in a long fight against one strong enemy.",
+      "weak": "Does worse in a long fight with a great boss.",
       "trait": {
         "name": "Eternal Glory",
         "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
@@ -746,7 +746,7 @@
       "nameFemale": "Champion of the Gods",
       "description": "Chosen by the gods themselves. Wherever they stand to fight, the whole party grows stronger.",
       "strong": "Does best in a party when there are many enemies.",
-      "weak": "Does worse against one strong enemy.",
+      "weak": "Does worse against great bosses.",
       "trait": {
         "name": "Divine Glory",
         "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
