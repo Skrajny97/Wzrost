@@ -28,6 +28,10 @@ export const chestOpen = () => Boolean(state.character) && state.character.level
 // shut to the character.
 export const inChest = (kind, id) => (chestOpen() && state.chest.user === state.user?.id ? (state.chest.goods[kind]?.[id] ?? 0) : 0);
 
+// All the pieces of a kind of goods in the chest, as last told, for a line
+// that says how much lies there.
+export const chestPieces = (kind) => (chestOpen() && state.chest.user === state.user?.id ? Object.values(state.chest.goods[kind] ?? {}).reduce((sum, count) => sum + count, 0) : 0);
+
 // Asks for the kinds of goods not told lately. True once they are here and
 // some of the counts of `kinds` are not as before; the parts of one page
 // share the answer on its way (`waiting`).

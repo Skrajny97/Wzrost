@@ -3369,6 +3369,8 @@
   "{name}: {count} szt. u postaci.": "{name}: ×{count} with the character.",
   "Masz {count} szt. Włożone czekają w Skrzyni Konta na każdą postać tego konta.": "You have {count}. What you put in waits in the Account Chest for every character on this account.",
   "W Skrzyni Konta: {count} szt.": "In the Account Chest: {count}.",
+  "W kolejce Stołu rozbiórki: {count} szt.": "In the Disassembly Table's queue: {count}.",
+  "Ta kieszeń plecaka jest pusta.": "This pocket of the backpack is empty.",
   "Encyklopedia nie zaliczy przedmiotu ani towaru od innej postaci: liczy się tylko to, co postać sama zdobędzie albo wytworzy.": "The Encyclopedia will not count an item or a good from another character: only what a character finds or makes on its own counts.",
   "Towary": "Goods",
   "Takich towarów Skrzynia Konta nie przyjmuje.": "The Account Chest takes no such goods.",

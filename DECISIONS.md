@@ -21866,3 +21866,11 @@ Rysunki gry ważyły 75,3 MB, teraz 51,0 MB, bez zmiany ani jednego widocznego p
 2. **Narzędzie:** `python3 tools/thin-art.py` pokazuje, ile da się zyskać, a z `--write` zapisuje pliki. Każdy nowy plik odczytuje z powrotem i porównuje ze starym: przezroczystość w każdym pikselu, kolor w każdym widocznym. Można je puszczać po każdej nowej partii grafik.
 3. **Czego nie rusza:** plików, które już mają paletę (Smok, Turoń i Bies są czytane wprost po jej numerach, `src/client/flight.js`, tak samo jak niektóre narzędzia do chodów), rysunków o większej liczbie kolorów i plików z profilem kolorów.
 4. **Sprawdzenie:** poza samym narzędziem 700 rysunków porównano w Chromium, piksel po pikselu, bez różnic.
+
+## Plecak mówi, co leży gdzie indziej (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 303) przekazane przez autora: „Robiłem przemianę materiałów i znikły mi z podglądu, a w warsztacie dalej mam do przeróbki”.
+
+1. **Nic nie ginie.** Materiał zlecony na Stole rozbiórki od razu znika z Plecaka i czeka w kolejce Stołu, a kamienie i inne towary ze Skrzyni Konta liczą się w warsztatach razem z tymi z Plecaka. Plecak nie mówił ani o jednym, ani o drugim, a przy pustej kieszeni pisał „Nie masz jeszcze…”.
+2. **Teraz** nad zawartością kieszeni stoi „W kolejce Stołu rozbiórki: 120 szt.” (tylko przy Materiałach) i „W Skrzyni Konta: 12 450 szt.” (przy Materiałach, Częściach, Ziołach, Miksturach, Minerałach i Spiżarni). Stuknięcie prowadzi do Stołu albo do Skrzyni. Pusta kieszeń, której towary leżą gdzie indziej, mówi „Ta kieszeń plecaka jest pusta.”
+3. **Kod:** `elsewhere` i `emptyPocket` w `src/client/screens/character.js`, `chestPieces` w `src/client/chest-goods.js`. **Test:** `test/pocket-elsewhere-page.test.js`. Obejrzane na 320, 390 i 1366 px.
