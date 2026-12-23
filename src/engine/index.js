@@ -35,6 +35,7 @@ export * from './stats.js';
 export * from './items.js';
 export * from './gear.js';
 export * from './side-stats.js';
+export * from './stat-gives.js';
 export * from './stat-points.js';
 export * from './play-time.js';
 export * from './progression.js';

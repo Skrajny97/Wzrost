@@ -94,8 +94,8 @@
           "scaling": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom"], "description": "988: statystyka, którą biją bronie tej formy i jej następnych form zamiast swojej." },
           "as": { "type": "object", "additionalProperties": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom", "vitality", "endurance", "perception", "will"] }, "description": "988: każdy punkt jednej statystyki tej formy i jej następnych form liczy się jako innej, z klasy, z punktów, z profesji i z przedmiotów (np. Zręczność Nekromanty jako Intelekt), a statystyka, która przejmuje jej miejsce, daje też szybkość i unik." },
           "autoPoints": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "988: rozkład „Rozdaj według klasy” tej formy i jej następnych form zamiast klasowego; jego największa część to główna statystyka (Rdzeń)." },
-          "levelHp": { "type": "number", "minimum": 0, "description": "23.12.2026: HP za sam poziom postaci w tej formie i jej następnych formach, zamiast liczby klasy (levelHp w classes.json, wzór w formulas.js)." },
-          "pointSpread": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "23.12.2026: ile punktów z dziesięciu „Rozdaj według klasy” daje każdej statystyce w tej formie i jej następnych formach (do formy z własnym rozkładem albo z autoPoints), główna pierwsza. Bez tego pola idą według autoPoints. Statystyki, którymi forma żyje, podpowiedzi i ekwipunek bierze się dalej z autoPoints." },
+          "hp": { "type": "number", "minimum": 1, "maximum": 4, "description": "Tyle razy więcej HP z punktów statystyk i z samego poziomu postaci ma ta forma i jej następne formy niż klasa przed ewolucją (formHpOf w src/engine/stat-gives.js); nigdy mniej niż forma przed nią." },
+          "statGives": { "type": "object", "additionalProperties": { "$ref": "#/definitions/effects" }, "description": "Co z tabeli klasy (statGives w classes.json) ta forma i jej następne formy mają inaczej, efekt po efekcie (src/engine/stat-gives.js)." },
           "skillStat": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom", "vitality", "endurance", "perception", "will"], "description": "986 B: statystyka, którą wzrost ewolucji daje, a broń jej klasy nie używa; umiejętności ewolucji liczą się od statystyki broni razem z nią (balance.json skills.skillStatWeight razy)." },
           "perClassLevel": {
             "type": "object",
@@ -185,5 +185,28 @@
       }
     },
     "texts": { "type": "object", "additionalProperties": { "type": "string" } }
+  },
+  "definitions": {
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": { "type": "number", "minimum": 0 },
+        "armor": { "type": "number", "minimum": 0 },
+        "magicResist": { "type": "number", "minimum": 0 },
+        "mana": { "type": "number", "minimum": 0 },
+        "dodge": { "type": "number", "minimum": 0 },
+        "crit": { "type": "number", "minimum": 0 },
+        "effectResist": { "type": "number", "minimum": 0 },
+        "speed": { "type": "number", "minimum": 0 },
+        "blows": { "type": "number", "minimum": 0 },
+        "plain": { "type": "number", "minimum": 0 },
+        "skills": { "type": "number", "minimum": 0 },
+        "heals": { "type": "number", "minimum": 0 },
+        "potions": { "type": "number", "minimum": 0 },
+        "critPower": { "type": "number", "minimum": 0 },
+        "recovery": { "type": "number", "minimum": 0 }
+      }
+    }
   }
 }

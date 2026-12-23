@@ -98,78 +98,16 @@ export function creatureMagicResist(monster, level, balance) {
   return Math.round(power * own + (power - 1) * kValue(level, balance));
 }
 
-// What the statistics give a character (balance.statRule, 22.12.2026; the
-// author: „weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki,
-// które im nic nie dają”, and of the stats outside a class: „lekkie bonusy,
-// ale też pomijalne”). One logic from the first level on (23.12.2026: „ogarnięcie
-// tego logicznie, nie łatanie, całościowo”): until then a stat outside the
-// class acted in full up to the 25th level, so a Mag gained more from Siła or
-// Zręczność than from its Intelekt, and Mądrość and Percepcja strengthened
-// nothing. At the character's level: `others`, what a point of a stat the
-// character does not live by counts for (ownStatsOf in stats.js), the same at
-// every level; `hp`, `armor` and `magicResist`, what a point of each stat
-// gives; `share`, how much there is already of what the high levels add
-// (the HP and the mana of the level itself, the class's own speed, and the
-// little HP, Pancerz and Odporność of Wytrzymałość and Wola): nothing up to
-// `fromLevel`, straight to all of it at `fullLevel`. Without the rule in the
-// data, as before it.
-/**
- * @typedef {{ share: number, others: number, hp: Record<string, number>, armor: Record<string, number>, magicResist: Record<string, number> }} StatRule
- */
+// How much there is already, at a level, of what the first levels build up:
+// the speed a class without Zręczność has of its own and the mana of the
+// classes that live without Mądrość (`ownSpeed` and `levelMana` in
+// classes.json). Nothing at the 1st level, straight to all of it at
+// statRule.fullLevel.
 /**
  * @param {number} level
  * @param {Balance} balance
- * @returns {StatRule}
  */
-export function statRule(level, balance) {
-  const rule = /** @type {Record<string, any> | undefined} */ (/** @type {any} */ (balance).statRule);
-  const start = {
-    // The points put more into Witalność than before the rule, so each gives
-    // less from the first level on, and the start is as hard as it was.
-    hp: { vitality: rule?.hp.vitality ?? balance.character.hpPerVitality },
-    armor: { endurance: balance.combat.armorPerEndurance },
-    magicResist: /** @type {Record<string, number>} */ (balance.combat.magicResistPerStat ?? {}),
-  };
-  if (!rule) return { share: 0, others: 1, ...start };
-  const share = clamp((level - rule.fromLevel) / Math.max(1, rule.fullLevel - rule.fromLevel), 0, 1);
-  /** @param {Record<string, number>} from @param {Record<string, number>} to */
-  const mix = (from, to) => Object.fromEntries([...new Set([...Object.keys(from), ...Object.keys(to)])].map((stat) => [stat, (from[stat] ?? 0) + share * ((to[stat] ?? 0) - (from[stat] ?? 0))]));
-  return { share, others: rule.others, hp: mix(start.hp, rule.hp), armor: mix(start.armor, rule.armor), magicResist: mix(start.magicResist, rule.magicResist) };
-}
-
-// Mądrość strengthens the blows, the heals, the shields and the healing and
-// mana potions, all by one and the same share, and Percepcja the critical
-// blows: by 1% for every hundredth of K of the character's own level, each
-// point as much as the one before it and as much at every level, so a point
-// never takes anything away and none goes to waste. The share more; nothing
-// without the rule in the data.
-/**
- * @param {number} points
- * @param {number} level
- * @param {Balance} balance
- */
-export function statForce(points, level, balance) {
-  return /** @type {any} */ (balance).statRule ? Math.max(0, points) / kValue(level, balance) : 0;
-}
-
-// The share of the missing HP that is back after a won fight on an
-// exploration: `own` for everybody (balance, the class's base, the place and
-// the Rdzeń) and, for a class whose Mądrość gives it (`wisdom`, the Kleryk),
-// a share of the rest by the points against K of its level, as the Pancerz
-// takes the blows: it never reaches the whole, so every point gives
-// something. A point gave 0.2% flat until 23.12.2026, over the whole from
-// about the 60th level on (a player: „nie powinien on przekraczać 100%”).
-/**
- * @param {number} own
- * @param {number} wisdom What the class's Mądrość counts for, 0 to 1.
- * @param {number} points
- * @param {number} level
- * @param {Balance} balance
- */
-export function recoveryShare(own, wisdom, points, level, balance) {
-  const base = clamp(own, 0, 1);
-  return base + (1 - base) * wisdom * reduction(points, level, balance);
-}
+export const levelShare = (level, balance) => clamp((level - 1) / Math.max(1, balance.statRule.fullLevel - 1), 0, 1);
 
 // A character's chance of a critical hit (and a companion's and an echo's)
 // goes by a curve of its own (balance.combat.critCurve, which playerCombatant
@@ -239,10 +177,10 @@ export function speed(dexterity, level, balance) {
   return 1 + ((speedMax - 1) * dexterity) / (dexterity + speedKBase + speedKPerLevel * level);
 }
 
-// HP grows with the statistics, by what a point of each gives at the
-// character's level (statRule), with each class level, by as much as the
-// class gives (perClassLevel in data/classes.json), and by the level's own
-// part (`fromLevel`, levelHp).
+// HP grows with the statistics, by what a point of each gives the class
+// (statGives), with each class level, by as much as the class gives
+// (perClassLevel in data/classes.json), and with the character's level
+// (`fromLevel`, levelHp).
 /**
  * @param {number} fromStats
  * @param {number} classLevel
@@ -254,49 +192,28 @@ export function maxHp(fromStats, classLevel, perClassLevel, balance, fromLevel =
   return Math.round(balance.character.hpBase + fromStats + perClassLevel.hp * classLevel + fromLevel);
 }
 
-// The HP a character has from its level alone: its class's number
-// (`levelHp` in data/classes.json) a level, a level worth the more the
-// higher it is (twice as much at statRule.levelHpDouble), so that they keep
-// up with the gear's. The number is one for every level or points [level,
-// number], straight between two, as the first before it and as the last past
-// it.
+// The HP a character has from its level alone, the same for every class
+// (balance.statRule.levelHp a level, a level worth the more the higher it
+// is: twice as much at levelHpDouble; built up over the first levels,
+// levelShare), times as much as its form gives (formHpOf). The rest of its HP
+// comes from Witalność, and that differs by the class (statGives), as do the
+// HP of a class level.
 /**
  * @param {number} level
- * @param {{ levelHp?: number | number[][] }} cls
  * @param {Balance} balance
  */
-export function levelHp(level, cls, balance) {
-  const rule = /** @type {Record<string, any> | undefined} */ (/** @type {any} */ (balance).statRule);
-  if (!rule) return 0;
-  const own = cls.levelHp ?? 0;
-  return statRule(level, balance).share * (Array.isArray(own) ? betweenPoints(level, own) : own) * level * (1 + level / rule.levelHpDouble);
-}
+export const levelHp = (level, balance) => levelShare(level, balance) * balance.statRule.levelHp * level * (1 + level / balance.statRule.levelHpDouble);
 
-// The value at `x` on points [x, value] of rising x, straight between two, as
-// the first before it and as the last past it.
+// Mana grows with the statistics (Mądrość) and, so that every class can use
+// its skills, with each class level, by as much as the class gives.
 /**
- * @param {number} x
- * @param {number[][]} points
- * @returns {number}
- */
-function betweenPoints(x, points) {
-  const next = points.findIndex(([at]) => at >= x);
-  if (next <= 0) return next === 0 ? points[0][1] : points[points.length - 1][1];
-  const [[a, from], [b, to]] = [points[next - 1], points[next]];
-  return from + ((to - from) * (x - a)) / (b - a);
-}
-
-// Mana grows with Wisdom and, so that every class can use its skills, with
-// each class level, by as much as the class gives.
-/**
- * @param {number} wisdom
+ * @param {number} fromStats
  * @param {number} classLevel
  * @param {PerClassLevel} perClassLevel
  * @param {Balance} balance
  */
-export function maxMana(wisdom, classLevel, perClassLevel, balance) {
-  const { manaBase, manaPerWisdom } = balance.character;
-  return Math.round(manaBase + manaPerWisdom * wisdom + perClassLevel.mana * classLevel);
+export function maxMana(fromStats, classLevel, perClassLevel, balance) {
+  return Math.round(balance.character.manaBase + fromStats + perClassLevel.mana * classLevel);
 }
 
 // Stat budget of an item (or of a monster's natural weapon and hide) at a level.
