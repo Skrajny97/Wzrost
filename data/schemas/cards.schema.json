@@ -394,7 +394,7 @@
         "pack": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["offer", "opened", "odds", "relation", "noDiscount", "openedFound", "found"],
+          "required": ["offer", "opened", "odds", "relation", "noDiscount", "openedFound", "found", "complete", "extra"],
           "properties": {
             "offer": { "type": "string", "minLength": 1 },
             "opened": { "type": "string", "minLength": 1 },
@@ -402,7 +402,9 @@
             "relation": { "type": "string", "minLength": 1 },
             "noDiscount": { "type": "string", "minLength": 1 },
             "openedFound": { "type": "string", "minLength": 1 },
-            "found": { "type": "string", "minLength": 1 }
+            "found": { "type": "string", "minLength": 1 },
+            "complete": { "type": "string", "minLength": 1 },
+            "extra": { "type": "string", "minLength": 1 }
           }
         },
         "live": {
@@ -441,7 +443,7 @@
           "type": "object",
           "additionalProperties": false,
           "description": "Słowa rubryki „Karty” w Encyklopedii i premii za kolekcję (src/engine/card-collection.js).",
-          "required": ["summary", "note", "unknown", "land", "kinds", "meta", "type", "level", "copies", "copiesTop", "places", "chance", "bonusNow", "bonusNext", "bonusTop", "bonusRule", "report"],
+          "required": ["summary", "note", "unknown", "land", "kinds", "meta", "type", "level", "copies", "copiesTop", "copiesExtra", "places", "chance", "bonusNow", "bonusNext", "bonusTop", "bonusRule", "report"],
           "properties": {
             "kinds": {
               "type": "object",
@@ -462,6 +464,7 @@
             "level": { "$ref": "#/definitions/texts" },
             "copies": { "$ref": "#/definitions/texts" },
             "copiesTop": { "$ref": "#/definitions/texts" },
+            "copiesExtra": { "$ref": "#/definitions/texts" },
             "places": { "$ref": "#/definitions/texts" },
             "chance": { "$ref": "#/definitions/texts" },
             "bonusRule": { "$ref": "#/definitions/texts" },

@@ -13,7 +13,7 @@
 // the stake back; the first staked win over a resident gives a card of its
 // deck the character has not got, and every later one a chance of one
 // (`chance`): the one picker of every source (pickCard), so first a card it
-// has not got, never one at its top level.
+// has not got, and one at its top level only once the collection is complete.
 
 import { cardFrom, cardRules, hostTiers, stakeBase } from './cards.js';
 import { createRng } from './rng.js';
@@ -62,30 +62,30 @@ export const aboveTiers = (table, content) => table.after >= hostTiers(content).
 
 // The card a staked win at a table gives (904 B), drawn from the match's
 // seed: at the first staked win over the resident always one, at a later
-// one with the residents' chance; a card of the deck the character has not
-// got first (`owned` holds those it has), else one below its top level
-// (`maxed` holds those at it). Null when none comes or none is left. Both
-// draws are always made, as a source's (cardFrom).
+// one with the residents' chance; a card of the deck as every source picks
+// it (pickCard), of what the character has (cardHave). Null when none comes
+// or none is left. Both draws are always made, as a source's (cardFrom).
 /**
- * @param {{ table: ResidentTable, first: boolean, seed: string, owned?: Iterable<string>, maxed?: Iterable<string> }} win
+ * @param {import('./cards.js').CardHave & { table: ResidentTable, first: boolean, seed: string }} win
  * @param {Content} content
  * @returns {string | null}
  */
-export function residentWinCard({ table, first, seed, owned = [], maxed = [] }, content) {
+export function residentWinCard({ table, first, seed, ...have }, content) {
   const chance = first ? 1 : (cardRules(content).residents?.chance ?? 0);
-  return cardFrom(residentDeck(table), createRng(`${seed}:resident-card`), { chance, owned, maxed });
+  return cardFrom(residentDeck(table), createRng(`${seed}:resident-card`), { ...have, chance });
 }
 
-// What a table's cards are to the character: how many of them it has not
-// got, and whether any can still come (one below its top level).
+// What a table's cards are to the character (`have`, cardHave): how many of
+// them it has never got, how many are not done, and whether its collection
+// is complete, so any of them comes as a copy past the top level.
 /**
  * @param {ResidentTable} table
- * @param {Map<string, number>} collection the copies the character has, by card
- * @param {Content} content
- * @returns {{ missing: number, left: number }}
+ * @param {import('./cards.js').CardHave} have
+ * @returns {{ missing: number, left: number, complete: boolean }}
  */
-export function residentCardsLeft(table, collection, content) {
-  const top = cardRules(content).stats.maxLevel;
+export function residentCardsLeft(table, { owned = [], maxed = [], complete = false }) {
   const deck = residentDeck(table);
-  return { missing: deck.filter((id) => !collection.has(id)).length, left: deck.filter((id) => (collection.get(id) ?? 0) < top).length };
+  const mine = new Set(owned);
+  const done = new Set(maxed);
+  return { missing: deck.filter((id) => !mine.has(id)).length, left: deck.filter((id) => !done.has(id)).length, complete };
 }

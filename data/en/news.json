@@ -2748,7 +2748,7 @@
     },
     "0.8.62": {
       "title": "Version 0.8.62",
-      "body": "- When you have almost every creature card at the top level, a pack of cards is no longer poorer: you get gold for each missing card. You can open the packs you find even when you already have everything.\n- Effect cards come from packs also after you have collected all the creatures."
+      "body": "- Once you have collected every creature card at the top level, cards keep coming: extra copies, which you can sell on the Marketplace, trade or keep. They come from packs, explorations, the Labyrinth, Professions, the Guild and matches with the residents of the Settlement. Effect cards work the same way, separately from creature cards.\n- A pack of cards now always has three cards. Szczęsny also sells packs when your collection is complete, and you can always open a pack you find.\n- A card you sell or give away does not drop more often because of it."
     }
   }
 }

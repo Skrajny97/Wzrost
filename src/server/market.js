@@ -82,7 +82,7 @@ import { requireOpen, settlementOf } from './settlement.js';
 import { weekFor } from './weeks.js';
 import { saleFamePoints } from './fame.js';
 import { SCROLL_COLUMNS, scrollAdds, scrollById, scrollHeld, scrollsOf } from './scroll-goods.js';
-import { addCopies, cardBusy, cardDecks, cardNames, faceOf, filled, freeCondition, goodsWords, heldCards, heldCondition, isCardGood, knownCard, leaving, ownedCards, setCopies } from './card-goods.js';
+import { addCopies, cardBusy, cardDecks, cardNames, faceOf, filled, freeCondition, givenAway, givenBack, goodsWords, heldCards, heldCondition, isCardGood, knownCard, leaving, ownedCards, setCopies } from './card-goods.js';
 import { cardCollection, cardsHere, effectCollection } from './cards.js';
 import { sellBonusWith } from './perks.js';
 
@@ -1046,7 +1046,7 @@ async function listCard(context, session, player, body) {
   if (block) throw new ApiError(block.code === 'too_many' ? 409 : 400, block.code, block.message);
   if (busy) throw new ApiError(409, 'card_in_match', goodsWords().inMatch);
   const { count } = body;
-  const { after, foreign } = leaving(held, count);
+  const { after, foreign, own } = leaving(held, count);
   const same = heldCondition(kind, row.id, key, held);
   const free = freeCondition(kind, row.id, key);
   const now = context.now;
@@ -1060,6 +1060,7 @@ async function listCard(context, session, player, body) {
       ...free.binds,
     ]),
     setCopies(db, kind, row.id, key, after, now),
+    ...givenAway(db, kind, row.id, { [key]: own }),
     // The version moves with the collection (card-goods.js).
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
     opened(db, row, { kind, good: key, count, prices, hours, foreignCount: foreign }, now),
@@ -1428,7 +1429,7 @@ function intoBag(db, player, parcels, now) {
   const items = [];
   // Copies of cards of Talia Systemu (card-goods.js): into the collection, all
   // of a purchase or a win as from others, of copies back only what came
-  // from others before.
+  // from others before; the character's own back with it (givenBack).
   const cards = [];
   const taken = [];
   let gold = 0;
@@ -1444,7 +1445,8 @@ function intoBag(db, player, parcels, now) {
     } else if (parcel.kind === 'gold') {
       gold += parcel.count;
     } else if (isCardGood(parcel.kind)) {
-      cards.push(addCopies(db, parcel.kind, row.id, parcel.good, parcel.count, parcel.reason === 'returned' ? Math.min(parcel.count, parcel.foreign_count ?? 0) : parcel.count, now));
+      const others = parcel.reason === 'returned' ? Math.min(parcel.count, parcel.foreign_count ?? 0) : parcel.count;
+      cards.push(addCopies(db, parcel.kind, row.id, parcel.good, parcel.count, others, now), ...givenBack(db, parcel.kind, row.id, { [parcel.good]: parcel.count - others }));
     } else {
       adds[parcel.kind][parcel.good] = (adds[parcel.kind][parcel.good] ?? 0) + parcel.count;
       fromOthers(parcel);

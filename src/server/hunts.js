@@ -111,7 +111,7 @@ import { assertion, atomically, characterChanged, raced, sameVersion } from './a
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
-import { cardsDropFor, cardUpserts, dropCollection, droppedCards, droppedEffect, effectChance, effectFoundLine, effectUpserts, maxedCards, ownCardCollection, packGains, packViews } from './cards.js';
+import { cardsDropFor, cardUpserts, droppedCards, droppedEffect, dropsOf, effectChance, effectFoundLine, effectUpserts, ownCardCollection, packGains, packViews } from './cards.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { expeditionMinutes } from './guild-expedition.js';
 import { bannerBonus, landMinutes } from './guild-lands.js';
@@ -1357,10 +1357,10 @@ function huntBasics(row, activity) {
 const firstExploration = async (db, characterId) => !(await db.prepare('SELECT 1 AS found FROM reports WHERE character_id = ? LIMIT 1').bind(characterId).first());
 
 // simulateHunt's input for an exploration, from huntBasics: `windows`, the
-// strengthening potions' windows its fights count; `collection` and
-// `ownCards`, Talia Systemu's collection as its sources weigh it and the
-// count of the character's own cards, or null and 0 without the cards.
-function huntInput(player, activity, { options, fighter, area, trip }, { first, windows, collection, ownCards }) {
+// strengthening potions' windows its fights count; `cardsHave` and
+// `ownCards`, Talia Systemu's collection as its sources weigh it (dropsOf)
+// and the count of the character's own cards, or null and 0 without the cards.
+function huntInput(player, activity, { options, fighter, area, trip }, { first, windows, cardsHave, ownCards }) {
   const row = player.row;
   return {
     character: fighter,
@@ -1416,7 +1416,7 @@ function huntInput(player, activity, { options, fighter, area, trip }, { first, 
     week: keptWeek(options),
     // The meal eaten as it set out (cooking.js): its own, so on a trip too.
     meal: options.meal ?? null,
-    cards: collection && { maxed: maxedCards(collection), owned: [...collection.keys()], ...cardExplorationBonus(ownCards, content()) },
+    cards: cardsHave && { ...cardsHave, ...cardExplorationBonus(ownCards, content()) },
   };
 }
 
@@ -1431,12 +1431,12 @@ function huntInput(player, activity, { options, fighter, area, trip }, { first, 
 // tell the same, whatever a deploy changes meanwhile.
 export async function runAtStart(db, player, activity) {
   const basics = huntBasics(player.row, activity);
-  const collection = cardsOn() && content().cards ? await dropCollection(db, player.row.id) : null;
+  const drops = cardsOn() && content().cards ? await dropsOf(db, player.row.id) : null;
   const input = huntInput(player, activity, basics, {
     first: await firstExploration(db, player.row.id),
     windows: optionWindows(basics.options),
-    collection,
-    ownCards: collection ? (await ownCardCollection(db, player.row.id)).size : 0,
+    cardsHave: drops && drops.have,
+    ownCards: drops ? (await ownCardCollection(db, player.row.id)).size : 0,
   });
   return simulateHunt(input, content());
 }
@@ -1485,21 +1485,22 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // Talia Systemu (cards.js), where the game has it on: the creatures beaten
   // may leave their cards (874 A), each fight won a card of a lower land's
   // creature, one the character has not got first (902 B), none of a card
-  // at its top level, and the collection's bonus gives more XP and gold
+  // at its top level before the collection is complete, and the collection's bonus gives more XP and gold
   // (884 A, card-collection.js), from the cards won before this report (one
   // simulated as it set out: before it set out). The collection as read; the
   // claim holds only while the character is, and every change of the
-  // collection changes it too. As the sources weigh it (dropCollection): a
+  // collection changes it too. As the sources weigh it (dropsOf): a
   // card at its top level held only with copies from others still comes,
   // till a copy of the character's own does (1193 B).
-  const collection = cardsOn() && content().cards ? await dropCollection(db, row.id) : null;
+  const drops = cardsOn() && content().cards ? await dropsOf(db, row.id) : null;
+  const collection = drops && drops.collection;
   let hunt =
     stored ??
     simulateHunt(
       huntInput(player, activity, { options, fighter, area, trip }, {
         first,
         windows: claimed.windows,
-        collection,
+        cardsHave: drops && drops.have,
         // The bonus counts its own cards only, as the Encyklopedia does:
         // those from others (the Wymiana, the Targowisko, the Skrzynia Konta)
         // add nothing to it (ownCardCollection in cards.js).

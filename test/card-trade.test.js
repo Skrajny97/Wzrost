@@ -34,6 +34,8 @@ function holdings({ db, call }) {
       return row ? { copies: row.copies, traded: row.traded } : null;
     },
     effects: async (characterId, id) => (await first('SELECT copies FROM card_effects WHERE character_id = ? AND effect_id = ?', characterId, id))?.copies ?? 0,
+    // Its own copies that left it and have not come back (cards_given).
+    given: async (characterId, id = FIND, kind = 'card') => (await first('SELECT copies FROM cards_given WHERE character_id = ? AND kind = ? AND card = ?', characterId, kind, id))?.copies ?? 0,
     found: async (cookie, id = FIND) => {
       const book = (await call('GET', '/api/encyclopedia', { cookie })).data.encyclopedia.cards;
       return book.lands.flatMap((land) => land.cards).some((card) => card.id === id && card.found);
@@ -52,7 +54,7 @@ function holdings({ db, call }) {
 
 describe('cards of Talia Systemu on the Targowisko', () => {
   const { server, call, db, signUp } = useServer({ SETTLEMENT: 'on', CARDS: 'on' });
-  const { held, effects, found, give, giveEffect } = holdings({ db, call });
+  const { held, effects, found, given, give, giveEffect } = holdings({ db, call });
   const cookies = {};
   const ids = {};
 
@@ -126,6 +128,7 @@ describe('cards of Talia Systemu on the Targowisko', () => {
     assert.equal(await gold('Kupiec'), 100000 - 300);
     // Straight into the buyer's collection (22.12.2026).
     assert.deepEqual(await held(ids.Kupiec), { copies: 2, traded: 2 });
+    assert.deepEqual([await given(ids.Kramarka), await given(ids.Kupiec)], [2, 0]);
     // They count for the level, not in the Encyklopedia.
     const salon = (await call('GET', '/api/cards', { cookie: cookies.Kupiec })).data.cards.collection.find((card) => card.id === FIND);
     assert.equal(salon.level, 2);
@@ -176,18 +179,34 @@ describe('cards of Talia Systemu on the Targowisko', () => {
     assert.deepEqual(await held(ids.Kupiec), { copies: 1, traded: 0 });
     assert.equal(await found(cookies.Kupiec), true);
     assert.equal((await offers())[0].foreign_count, 2);
+    assert.equal(await given(ids.Kupiec), 0, 'none of its own left');
     assert.equal((await act('Kupiec', 'cancel', { offerId: (await offers())[0].id })).status, 200);
     assert.equal((await act('Kupiec', 'collect', {})).status, 200);
     assert.deepEqual(await held(ids.Kupiec), { copies: 3, traded: 2 });
     // All three go up and end unsold: its own copy comes back as its own.
     assert.equal((await act('Kupiec', 'list', { kind: 'card', key: FIND, count: 3, startPrice: 50, hours: 1 })).status, 200);
     assert.deepEqual([await held(ids.Kupiec), await found(cookies.Kupiec)], [null, false]);
+    assert.equal(await given(ids.Kupiec), 1);
     await (await db()).prepare("UPDATE market_offers SET ends_at = ? WHERE state = 'open'").bind(Date.now() - 1).run();
     const parcels = (await market('Kupiec')).parcels;
     assert.deepEqual(parcels.map((parcel) => [parcel.reason, parcel.goods.kind, parcel.goods.count]), [['returned', 'card', 3]]);
     assert.equal((await act('Kupiec', 'collect', {})).status, 200);
     assert.deepEqual(await held(ids.Kupiec), { copies: 3, traded: 2 });
     assert.equal(await found(cookies.Kupiec), true);
+    assert.equal(await given(ids.Kupiec), 0, 'back with it, its own copy counts as given no more');
+  });
+
+  // A complete collection brings copies past the top level (23.12.2026).
+  test('copies past the top level go up as any, and the card stays at its top level', async () => {
+    const top = content.cards.stats.maxLevel;
+    await give(ids.Kramarka, FIND, top + 2);
+    const listed = await act('Kramarka', 'list', { kind: 'card', key: FIND, count: 2, startPrice: 100, buyNow: 300 });
+    assert.equal(listed.status, 200, JSON.stringify(listed.data));
+    assert.deepEqual(await held(ids.Kramarka), { copies: top, traded: 0 });
+    assert.equal((await act('Kupiec', 'buy', { offerId: (await offers())[0].id })).status, 200);
+    assert.deepEqual(await held(ids.Kupiec), { copies: 2, traded: 2 });
+    const card = (await call('GET', '/api/cards', { cookie: cookies.Kramarka })).data.cards.collection.find((one) => one.id === FIND);
+    assert.deepEqual([card.level, card.copies], [top, top]);
   });
 
   test('effect cards go up and are bought the same way', async () => {
@@ -198,6 +217,7 @@ describe('cards of Talia Systemu on the Targowisko', () => {
     assert.deepEqual(seen.offers.map((offer) => [offer.goods.kind, offer.goods.key, offer.goods.face.effect]), [['effect-card', 'mist', true]]);
     assert.equal((await act('Kupiec', 'buy', { offerId: seen.offers[0].id })).status, 200);
     assert.equal(await effects(ids.Kupiec, 'mist'), 2);
+    assert.deepEqual([await given(ids.Kramarka, 'mist', 'effect-card'), await given(ids.Kramarka, 'mist')], [2, 0]);
   });
 
   test('two taps at once put the copies up once', async () => {
@@ -215,7 +235,7 @@ describe('cards of Talia Systemu on the Targowisko', () => {
 
 describe('cards of Talia Systemu in the Wymiana', () => {
   const { call, db, signUp } = useServer({ SETTLEMENT: 'on', CARDS: 'on' });
-  const { held, effects, found, give, giveEffect } = holdings({ db, call });
+  const { held, effects, found, given, give, giveEffect } = holdings({ db, call });
   const players = {};
   const ids = {};
 
@@ -280,6 +300,7 @@ describe('cards of Talia Systemu in the Wymiana', () => {
     assert.equal(done.data.trade.state, 'done');
     assert.deepEqual([await held(ids.Ala), await held(ids.Ola)], [null, { copies: 2, traded: 2 }]);
     assert.deepEqual([await effects(ids.Ala, 'mist'), await effects(ids.Ola, 'mist')], [0, 1]);
+    assert.deepEqual([await given(ids.Ala), await given(ids.Ala, 'mist', 'effect-card'), await given(ids.Ola, 'wisp'), await given(ids.Ola)], [2, 1, 1, 0]);
     assert.deepEqual([await held(ids.Ala, 'wisp'), await held(ids.Ola, 'wisp')], [{ copies: 1, traded: 1 }, null]);
     // Got in a trade: the level, not the Encyklopedia.
     assert.equal(await found(players.Ola), false);
@@ -300,6 +321,7 @@ describe('cards of Talia Systemu in the Wymiana', () => {
       { copies: 1, traded: 1 },
     ]);
     assert.equal(await found(players.Ala), true, 'her own copies stayed');
+    assert.deepEqual([await given(ids.Ala), await given(ids.Ola)], [0, 1], 'only a copy of their own that left counts');
     assert.equal(await found(players.Ola), false);
   });
 

@@ -3478,7 +3478,7 @@
     {
       "id": "0.8.62",
       "title": "Wersja 0.8.62",
-      "body": "- Gdy masz już prawie wszystkie karty stworów na najwyższym poziomie, pakiet kart nie jest już uboższy: za każdą brakującą kartę zgarniasz złoto. Znalezione pakiety otworzysz także wtedy, gdy masz już wszystko.\n- Karty efektów wypadają z pakietów także po zebraniu wszystkich stworów."
+      "body": "- Gdy zbierzesz wszystkie karty stworów na najwyższym poziomie, dalej trafiają Ci się karty: dodatkowe sztuki, które możesz sprzedać na Targowisku, wymienić albo zatrzymać. Dają je pakiety, wyprawy, Labirynt, Profesje, Gildia i partie z mieszkańcami Osady. Z kartami efektów jest tak samo, osobno od kart stworów.\n- Pakiet kart ma teraz zawsze trzy karty. Szczęsny sprzedaje pakiety także przy pełnej kolekcji, a znaleziony pakiet otworzysz zawsze.\n- Karta, którą sprzedasz albo oddasz, nie wypada przez to częściej."
     }
   ]
 }

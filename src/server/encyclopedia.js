@@ -10,7 +10,7 @@
 // where this deployment hides its profession.
 
 import { cardCollectionView, encyclopediaChest, encyclopediaView } from '../engine/index.js';
-import { ownCardCollection } from './cards.js';
+import { dropsOf, ownCardCollection } from './cards.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { cardsOn, craftingOn, professionsOn } from './features.js';
@@ -38,7 +38,8 @@ async function bookOf(db, row) {
   // Its own cards only: those from others fill no Encyklopedia (the author,
   // 19.11.2026: „karty z wymiany/targowiska niech nie uzupełniają
   // encyklopedii jakby coś”).
-  return { ...book, cards: cardCollectionView(await ownCardCollection(db, row.id), content()) };
+  const [own, { have }] = await Promise.all([ownCardCollection(db, row.id), dropsOf(db, row.id)]);
+  return { ...book, cards: cardCollectionView(own, content(), have.complete) };
 }
 
 // GET /api/encyclopedia: every tab with its entries and chests.

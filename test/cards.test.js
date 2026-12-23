@@ -641,6 +641,10 @@ describe('Talia Systemu: cards from the explorations (874 A)', () => {
     const always = { ...content, cards: { ...rules, drops: { ordinary: 1, elite: 1, champion: 1, guardian: 1 } } };
     assert.equal(cardDrop('wolf', rng(), {}, always), 'wolf');
     assert.equal(cardDrop('wolf', rng(), { maxed: ['wolf'] }, always), null);
+    // Below its top level again, a copy given away; or the collection complete.
+    assert.equal(cardDrop('wolf', rng(), { maxed: ['wolf'], back: ['wolf'] }, always), 'wolf');
+    assert.equal(cardDrop('wolf', rng(), { maxed: ['wolf'], complete: true }, always), 'wolf');
+    assert.equal(cardDrop('wolf', rng(), { found: ['wolf'], complete: true }, always), null);
     assert.equal(cardDrop('nobody', rng(), {}, always), null);
     const never = { ...content, cards: { ...rules, drops: { ordinary: 0, elite: 0, champion: 0, guardian: 0 } } };
     assert.equal(cardDrop('wolf', rng(), {}, never), null);

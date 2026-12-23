@@ -71,6 +71,8 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     run('INSERT INTO card_effects (character_id, effect_id, copies, created_at) VALUES (?, ?, ?, 1) ON CONFLICT (character_id, effect_id) DO UPDATE SET copies = excluded.copies', characterId, effect, copies);
   const copiesOf = async (characterId, monster) => (await first('SELECT copies FROM cards WHERE character_id = ? AND monster_id = ?', characterId, monster))?.copies ?? 0;
   const effectCopies = async (characterId, effect) => (await first('SELECT copies FROM card_effects WHERE character_id = ? AND effect_id = ?', characterId, effect))?.copies ?? 0;
+  // Its own copies that left it and have not come back (cards_given).
+  const givenOf = async (characterId, card, kind = 'card') => (await first('SELECT copies FROM cards_given WHERE character_id = ? AND kind = ? AND card = ?', characterId, kind, card))?.copies ?? 0;
   const versionOf = async (characterId) => (await first('SELECT version FROM characters WHERE id = ?', characterId)).version;
   const put = (kind, id, count, who = cookie) => call('POST', '/api/chest/goods/put', { cookie: who, body: { kind, id, count } });
   const take = (kind, id, count, who = cookie) => call('POST', '/api/chest/goods/take', { cookie: who, body: { kind, id, count } });
@@ -131,6 +133,7 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     assert.equal((await put('card', FIND, 1)).status, 200);
     assert.equal(await first('SELECT 1 AS found FROM cards WHERE character_id = ? AND monster_id = ?', mira, FIND), null);
     assert.deepEqual(cardsIn(await chest()), [{ kind: 'card', id: FIND, count: 3, own: 3, have: 0 }]);
+    assert.equal(await givenOf(mira, FIND), 3, 'its own copies that left it are counted');
 
     // Another character of the account, with a copy of its own.
     const druga = await create('Druga');
@@ -139,6 +142,7 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     answer = await take('card', FIND, 2);
     assert.equal(answer.status, 200, JSON.stringify(answer.data));
     assert.equal(await copiesOf(druga, FIND), 3, 'the copies add up: the card at level 3');
+    assert.deepEqual([await givenOf(mira, FIND), await givenOf(druga, FIND)], [3, 0]);
     assert.deepEqual(cardsIn(answer.data.chest), [{ kind: 'card', id: FIND, count: 1, own: 0, have: 3 }]);
     // A card it never had comes new, at the level of its copies.
     await choose(mira);
@@ -164,6 +168,7 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     answer = await take('effect-card', 'mist', 2);
     assert.equal(answer.status, 200, JSON.stringify(answer.data));
     assert.equal(await effectCopies(druga, 'mist'), 2);
+    assert.deepEqual([await givenOf(mira, 'mist', 'effect-card'), await givenOf(mira, 'mist'), await givenOf(druga, 'mist', 'effect-card')], [2, 0, 0]);
     assert.deepEqual(cardsIn(answer.data.chest), []);
     // A creature's id is no effect card, nor the other way round.
     assert.equal((await put('effect-card', FIND, 1)).data.error.code, 'invalid_goods');
@@ -213,6 +218,11 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     await give(druga, FIND, TOP - 1);
     assert.equal((await take('card', FIND, 2)).status, 200);
     assert.equal(await copiesOf(druga, FIND), TOP + 1);
+    // Of a card whose copies from others go first, only its own are counted.
+    assert.equal((await put('card', FIND, 3)).status, 200);
+    assert.equal(await givenOf(druga, FIND), 1);
+    assert.equal((await take('card', FIND, 3)).status, 200);
+    assert.deepEqual([await copiesOf(druga, FIND), await givenOf(druga, FIND)], [TOP + 1, 0]);
     const card = (await call('GET', '/api/cards', { cookie })).data.cards.collection.find((one) => one.id === FIND);
     assert.deepEqual([card.level, card.copies], [TOP, TOP + 1]);
     assert.deepEqual(cardsIn(await chest()), [{ kind: 'card', id: FIND, count: 1, own: 0, have: TOP + 1 }]);
@@ -379,6 +389,7 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     assert.equal(await copiesOf(mira, busy), 1, 'a card the match plays stays');
     // All the copies went in, those from others marked so.
     assert.deepEqual({ ...(await first("SELECT count, traded FROM chest_goods WHERE kind = 'card' AND good = ?", FIND)) }, { count: 2, traded: 1 });
+    assert.deepEqual([await givenOf(mira, FIND), await givenOf(mira, spare[0]), await givenOf(mira, effectSpare, 'effect-card'), await givenOf(mira, IN_DECK)], [1, 1, 2, 0]);
     assert.deepEqual(
       cardsIn(answer.data.chest).filter((good) => good.id === effectSpare),
       [{ kind: 'effect-card', id: effectSpare, count: 2, own: 2, have: 0 }],
@@ -388,6 +399,11 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     assert.equal(cards.decks.slots[cards.decks.active - 1].whole, true, 'the deck stays whole');
     // Nothing more to put in.
     assert.deepEqual(refusal(await call('POST', '/api/chest/put-many', { cookie, body: { all: 'cards' } })), [409, 'no_spare_cards', WORDS.spareNone]);
+    // Out again all at once: her own copies are back, and count for given no more.
+    const back = await call('POST', '/api/chest/take-many', { cookie, body: { all: 'goods' } });
+    assert.equal(back.status, 200, JSON.stringify(back.data));
+    assert.deepEqual([await copiesOf(mira, FIND), await copiesOf(mira, spare[0]), await effectCopies(mira, effectSpare)], [2, 1, 2]);
+    assert.equal((await first('SELECT SUM(copies) AS n FROM cards_given WHERE character_id = ?', mira)).n, 0);
   });
 
   test("a write that finds the card changed meanwhile moves nothing and says so", async () => {

@@ -36,6 +36,7 @@ import {
   aboveTiers,
   addQuestProgress,
   bestDeck,
+  cardHave,
   cardHomes,
   cardLevel,
   cardsDrop,
@@ -64,8 +65,7 @@ import {
   matchPayout,
   matchView,
   newMatch,
-  packCards,
-  packEffect,
+  openPack,
   packOdds,
   pickCard,
   playOut,
@@ -167,24 +167,27 @@ export async function ownCardCollection(db, characterId) {
   return new Map(results.filter((row) => isCard(row.monster_id, content())).map((row) => [row.monster_id, row.copies]));
 }
 
-// The collection as the sources of cards weigh it (1193 B; the author,
-// 19.11.2026: a card at its top level held only with copies from others
-// „wypada dalej, aż postać znajdzie własną kopię”): the copies of each card,
-// but such a card's one below its top level, so no source takes it for done
-// (maxedCards, a tier's first win, the pack's and a resident's cards left)
-// till a copy of the character's own comes, and the Encyklopedia counts it
-// (ownCardCollection). Only to draw by: a card it gives shows at its top
-// level all the same (the copies + 1, droppedCards), and the keys are the
-// collection's, so a card held only so is no card not got yet.
-export async function dropCollection(db, characterId) {
-  const below = rules().stats.maxLevel - 1;
-  const { results } = await db.prepare('SELECT monster_id, copies, traded FROM cards WHERE character_id = ?').bind(characterId).all();
-  return new Map(results.filter((row) => isCard(row.monster_id, content())).map((row) => [row.monster_id, row.copies > row.traded ? row.copies : Math.min(row.copies, below)]));
-}
+// The character's own copies of the cards of a kind that left it
+// (cards_given; givenAway in card-goods.js), read with its collection.
+const givenRows = (db, characterId, kind) => db.prepare('SELECT card, copies FROM cards_given WHERE character_id = ? AND kind = ? AND copies > 0').bind(characterId, kind);
+const givenOf = ({ results }) => new Map(results.map((row) => [row.card, row.copies]));
 
-// The cards at their top level, which no source gives again: of a
-// dropCollection, so never one held only with copies from others (1193 B).
-export const maxedCards = (collection) => [...collection].filter(([, copies]) => copies >= rules().stats.maxLevel).map(([id]) => id);
+// What the sources of cards weigh: `collection`, the copies of each card, but
+// of a card at its top level held only with copies from others one below it
+// (1193 B; the author, 19.11.2026: such a card „wypada dalej, aż postać
+// znajdzie własną kopię”), so no source takes it for done till a copy of the
+// character's own comes, and the Encyklopedia counts it (ownCardCollection);
+// and `have`, the cards got, those done and whether all are, the copies it
+// gave away counted as still there (cardHave in the engine). Only to draw by:
+// a card it gives shows at its top level all the same (the copies + 1,
+// droppedCards), and the keys are the collection's, so a card held only so is
+// no card not got yet.
+export async function dropsOf(db, characterId) {
+  const below = rules().stats.maxLevel - 1;
+  const [rows, given] = await db.batch([db.prepare('SELECT monster_id, copies, traded FROM cards WHERE character_id = ?').bind(characterId), givenRows(db, characterId, 'card')]);
+  const collection = new Map(rows.results.filter((row) => isCard(row.monster_id, content())).map((row) => [row.monster_id, row.copies > row.traded ? row.copies : Math.min(row.copies, below)]));
+  return { collection, have: cardHave(cardHomes(content()).keys(), collection, givenOf(given), content()) };
+}
 
 // The statements that add a copy of each card of `ids` to the collection.
 export const cardUpserts = (db, characterId, ids, now) =>
@@ -201,20 +204,30 @@ export async function effectCollection(db, characterId) {
   return new Map(rows.results.filter((row) => isEffect(row.effect_id, content())).map((row) => [row.effect_id, row.copies]));
 }
 
-// The effect cards at their top level already, of an effect collection.
-export const maxedEffects = (effects) => [...effects].filter(([, copies]) => copies >= rules().stats.maxLevel).map(([id]) => id);
+// The same of the effect cards as the sources weigh them (dropsOf): a set of
+// their own, complete or not whatever the creatures' cards are.
+export async function effectDropsOf(db, characterId) {
+  const [rows, given] = await db.batch([db.prepare('SELECT effect_id, copies FROM card_effects WHERE character_id = ?').bind(characterId), givenRows(db, characterId, 'effect-card')]);
+  const collection = new Map(rows.results.filter((row) => isEffect(row.effect_id, content())).map((row) => [row.effect_id, row.copies]));
+  return { collection, have: cardHave((effectRules(content())?.cards ?? []).map((card) => card.id), collection, givenOf(given), content()) };
+}
 
-// Whether any effect card can still come: one below its top level.
-const effectLeft = (effects) => (effectRules(content())?.cards ?? []).some((card) => (effects.get(card.id) ?? 0) < rules().stats.maxLevel);
+// A card won, a creature's or an effect card (`view`), as it is with the
+// copy won: at its level then, new in the `collection` or not, and whether
+// the copy is past the top level (`extra`).
+function wonView(view, id, collection) {
+  const copies = collection.get(id) ?? 0;
+  return view(id, copies + 1, content(), { fresh: copies === 0, ...(copies >= rules().stats.maxLevel && { extra: true }) });
+}
 
 // A rare effect card (977.3 B, effects.drops) for the character, with the
 // chance `chance` from `seed`: its id and its view at the level it has now,
 // or null. The effect collection is read only when one comes.
 export async function droppedEffect(db, characterId, seed, chance) {
-  if (!effectDrop({ maxed: [], seed, chance }, content())) return null;
-  const effects = await effectCollection(db, characterId);
-  const id = effectDrop({ maxed: maxedEffects(effects), seed, chance }, content());
-  return id ? { id, view: effectView(id, (effects.get(id) ?? 0) + 1, content(), { fresh: !effects.has(id) }) } : null;
+  if (!effectDrop({ seed, chance }, content())) return null;
+  const { collection: effects, have } = await effectDropsOf(db, characterId);
+  const id = effectDrop({ ...have, seed, chance }, content());
+  return id ? { id, view: wonView(effectView, id, effects) } : null;
 }
 
 // The line of a report with an effect card found (`view`, effectView).
@@ -259,9 +272,8 @@ export async function effectDecksOf(db, ids) {
 }
 
 // The cards an exploration left as its report shows them, each at the level
-// it has now (`collection`: as it was before them), new or not.
-export const droppedCards = (ids, collection) =>
-  ids.map((id) => cardView(id, (collection.get(id) ?? 0) + 1, content(), { fresh: !collection.has(id) }));
+// it has now (`collection`: as it was before them), new or not (wonView).
+export const droppedCards = (ids, collection) => ids.map((id) => wonView(cardView, id, collection));
 
 // The cards of a report as its Dziennik's row keeps them.
 export const cardSummary = (cards) => cards.map(({ name, color, level }) => ({ name, color, level }));
@@ -282,8 +294,8 @@ const sourceLevel = (row) => Math.max(row.level, row.class_level ?? 0);
 // The cards of the sources of 903 for the character of `row`, one roll for
 // each seed of `seeds` with `chance` (dropKind) and, for each that comes,
 // a creature of the lands at the character's level or lower (pickCard),
-// one it has not got first, none at its top level, none twice, or, for the
-// pack's share of the chance (drops.packShare), a pack of cards; the
+// one it has not got first, none at its top level before the collection is
+// complete, none twice, or, for the pack's share of the chance (drops.packShare), a pack of cards; the
 // collection is read only when a card comes. A seed of the source's own
 // gives the same draw however often it is tried. Returns { ids, packs,
 // cards, seeds } (the ids to add, the packs, the cards and the packs as a
@@ -300,11 +312,11 @@ export async function sourceCards(db, row, seeds, chance) {
   if (rolls.length === 0) return null;
   const packs = rolls.filter((roll) => roll.kind === 'pack').length;
   const drawn = rolls.filter((roll) => roll.kind === 'card');
-  const collection = drawn.length > 0 ? await dropCollection(db, row.id) : new Map();
+  const { collection, have } = drawn.length > 0 ? await dropsOf(db, row.id) : { collection: new Map(), have: {} };
   const pool = cardsUpTo(sourceLevel(row), content());
   const ids = [];
   for (const { rng } of drawn) {
-    const id = pickCard(pool, rng, { owned: collection.keys(), maxed: maxedCards(collection), found: ids });
+    const id = pickCard(pool, rng, { ...have, found: ids });
     if (id) ids.push(id);
   }
   if (ids.length === 0 && packs === 0) return null;
@@ -491,9 +503,9 @@ function opponentOf(match) {
 // among Szczęsny's tiers, the stake at the character's level and what a win
 // gives, whether its first staked win is behind the character, how many of
 // its cards the character has not got and how many can still come (of the
-// dropCollection, 1193 B), its first cards (the rest it shows at the table)
-// and its words after a match.
-function residentsView(row, game, collection) {
+// dropsOf, 1193 B) and whether they come as copies past the top level, its
+// first cards (the rest it shows at the table) and its words after a match.
+function residentsView(row, game, have) {
   const data = rules();
   const { places, residents } = content().settlement;
   return residentTables(content()).map((table) => {
@@ -514,7 +526,7 @@ function residentsView(row, game, collection) {
       win: 2 * stake,
       chance: data.residents.chance,
       beaten: game.residents.includes(table.id),
-      ...residentCardsLeft(table, collection, content()),
+      ...residentCardsLeft(table, have),
       size: table.cards.length,
       cards: table.cards.slice(0, data.residents.shown).map((card) => cardView(card.monster, card.level, content())),
       texts: { win: table.win, loss: table.loss, draw: table.draw },
@@ -549,13 +561,11 @@ function packPrice(row, stored = settlementOf(row)) {
 // price, pack.second times as much, and whether it is bought), the packs
 // found to open (drops.packShare), the odds of each rarity (of every card
 // and of the last), the cards of the game the character still misses and
-// whether any is left to draw (none once all are at their top level; of the
-// dropCollection, so a card held only with copies from others is still
-// there to draw, 1193 B).
-function packView(row, game, collection, effects) {
-  const { pack, stats } = rules();
+// whether its creatures' cards and its effect cards are complete (`have` and
+// `effects`, dropsOf): from then on the packs give copies past the top level.
+function packView(row, game, collection, have, effects) {
+  const { pack } = rules();
   const ids = [...cardHomes(content()).keys()];
-  const left = ids.filter((id) => (collection.get(id) ?? 0) < stats.maxLevel).length;
   const rarity = (id) => content().raritiesById[id];
   const price = packPrice(row);
   return {
@@ -567,14 +577,11 @@ function packView(row, game, collection, effects) {
     found: row.card_packs ?? 0,
     odds: packOdds(content()).map((odds) => ({ ...odds, name: rarity(odds.rarity).forms?.f ?? rarity(odds.rarity).name, color: rarity(odds.rarity).color })),
     missing: ids.filter((id) => !collection.has(id)).length,
-    // How many of the creatures can still come, and whether nothing can,
-    // the effect cards too; the gold for each card a pack has not left
-    // (packDraw).
-    left,
-    empty: left === 0 && !effectLeft(effects),
-    cardGold: Math.floor(price.price / pack.cards),
-    // The chance of an effect card in place of a creature (977.3 B).
-    effectChance: effectLeft(effects) ? effectRules(content()).packChance : 0,
+    complete: have.complete,
+    effectsComplete: effects.complete,
+    // The chance of an effect card in place of a creature (977.3 B): none
+    // once they are complete, till the creatures are too (openPack).
+    effectChance: effects.complete && !have.complete ? 0 : (effectRules(content())?.packChance ?? 0),
   };
 }
 
@@ -592,13 +599,13 @@ async function cardsView(db, player, now) {
   const { row } = player;
   const day = casinoDay(now, content());
   const game = cardGameOf(row, day.key);
-  const [collection, drops, running, last, effects] = await Promise.all([
+  const [collection, { have }, running, last, { collection: effects, have: effectsHave }] = await Promise.all([
     cardCollection(db, row.id),
-    // What can still come (1193 B): the pack's and the residents' cards left.
-    dropCollection(db, row.id),
+    // What can still come: the pack's and the residents' cards left.
+    dropsOf(db, row.id),
     runningMatch(db, row.id),
     db.prepare('SELECT * FROM card_matches WHERE character_id = ? AND result IS NOT NULL ORDER BY id DESC LIMIT 1').bind(row.id).first(),
-    effectCollection(db, row.id),
+    effectDropsOf(db, row.id),
   ]);
   // The deck in play: its slot's, when whole (deckSlots).
   const decks = await deckSlots(db, row.id, collection);
@@ -669,10 +676,10 @@ async function cardsView(db, player, now) {
         levels: [Math.min(...tier.cards.map((card) => card.level)), Math.max(...tier.cards.map((card) => card.level))],
       };
     }),
-    residents: residentsView(row, game, drops),
+    residents: residentsView(row, game, have),
     // None in the iPhone app without the Salon's games (parlour.js).
     staked: parlourClosed() ? { today: 0, limit: 0 } : { today: game.staked, limit: data.stakes.perDay },
-    pack: game.starter ? packView(row, game, drops, effects) : null,
+    pack: game.starter ? packView(row, game, collection, have, effectsHave) : null,
     match: running ? { id: running.id, ...opponentOf(running), mode: running.mode, stake: running.stake, ...matchView(JSON.parse(running.state), content()) } : null,
     last: last ? { id: last.id, ...opponentOf(last), mode: last.mode, stake: last.stake, result: last.result, at: last.finished_at, ...summaryOf(last) } : null,
     endsAt: day.endsAt,
@@ -844,25 +851,13 @@ export async function keyedSeed(db, parts) {
   return toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(parts))));
 }
 
-// A pack's draw from `seed`, as Szczęsny's (902 C): its cards (packCards),
-// an effect card by its chance (977.3 B), in place of the first creature
-// where the pack has creatures enough; the ids to add, the cards as they
-// will be in the collection, and gold for each card the pack should have and
-// no creature is left for, a third of the usual price of a pack each (the
-// author's A, 23.12.2026: before it such a pack gave less, or did not open).
+// A pack's draw from `seed`, as Szczęsny's (902 C, openPack): the creatures'
+// ids and the effect card's to add, and the cards as they will be in the
+// collection (wonView).
 async function packDraw(db, row, seed) {
-  const collection = await dropCollection(db, row.id);
-  const effects = await effectCollection(db, row.id);
-  const effect = packEffect({ maxed: maxedEffects(effects), seed }, content());
-  const count = rules().pack.cards;
-  const drawn = packCards({ maxed: maxedCards(collection), seed, count }, content());
-  const cards = effect && drawn.length === count ? drawn.slice(1) : drawn;
-  const opened = [
-    ...(effect ? [effectView(effect, (effects.get(effect) ?? 0) + 1, content(), { fresh: !effects.has(effect) })] : []),
-    ...cards.map((id) => cardView(id, (collection.get(id) ?? 0) + 1, content(), { fresh: !collection.has(id) })),
-  ];
-  const lacking = Math.max(0, count - opened.length);
-  return { cards, effect, opened, lacking, gold: lacking * Math.floor(packPrice(row).price / count), empty: drawn.length === 0 && !effectLeft(effects) };
+  const [creatures, effects] = await Promise.all([dropsOf(db, row.id), effectDropsOf(db, row.id)]);
+  const { cards, effect } = openPack({ cards: creatures.have, effects: effects.have, seed }, content());
+  return { cards, effect, opened: [...(effect ? [wonView(effectView, effect, effects.collection)] : []), ...droppedCards(cards, creatures.collection)] };
 }
 
 // POST /api/cards/pack: the day's pack at Szczęsny's (902 C), like a
@@ -888,7 +883,6 @@ export async function buyPack(context) {
   if (game.pack && game.packSecond) throw new ApiError(409, 'pack_bought', 'Dwa pakiety na dziś już kupione. Następne jutro.');
   const second = game.pack;
   const draw = await packDraw(db, row, await keyedSeed(db, `${day}:${row.id}${second ? ':second' : ''}`));
-  if (draw.empty) throw new ApiError(409, 'pack_empty', 'Masz już wszystkie karty na najwyższym poziomie.');
   const stored = settlementOf(row);
   const price = packPrice(row, stored).price * (second ? rules().pack.second : 1);
   if (row.gold < price) throw new ApiError(409, 'no_gold', t('Brakuje złota: potrzeba {price} zł.', { price }));
@@ -900,13 +894,13 @@ export async function buyPack(context) {
       assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT gold FROM characters WHERE id = ?) >= ?', [row.id, row.version, row.id, price]),
       db
         .prepare('UPDATE characters SET gold = gold - ?, card_game = ?, settlement = ?, version = version + 1 WHERE id = ?')
-        .bind(price - draw.gold, JSON.stringify(second ? { ...game, packSecond: true } : { ...game, pack: true }), JSON.stringify({ ...stored, relations }), row.id),
+        .bind(price, JSON.stringify(second ? { ...game, packSecond: true } : { ...game, pack: true }), JSON.stringify({ ...stored, relations }), row.id),
       ...cardUpserts(db, row.id, draw.cards, now),
       ...(draw.effect ? effectUpserts(db, row.id, [draw.effect], now) : []),
     ],
     characterChanged,
   );
-  return respond(context, session, { pack: draw.opened, packGold: draw.gold, packLacking: draw.lacking });
+  return respond(context, session, { pack: draw.opened });
 }
 
 // POST /api/cards/pack/open: a pack of cards found on an exploration, in the
@@ -928,13 +922,13 @@ export async function openFoundPack(context) {
     db,
     [
       assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT card_packs FROM characters WHERE id = ?) >= 1', [row.id, row.version, row.id]),
-      db.prepare('UPDATE characters SET card_packs = card_packs - 1, gold = gold + ?, version = version + 1 WHERE id = ?').bind(draw.gold, row.id),
+      db.prepare('UPDATE characters SET card_packs = card_packs - 1, version = version + 1 WHERE id = ?').bind(row.id),
       ...cardUpserts(db, row.id, draw.cards, now),
       ...(draw.effect ? effectUpserts(db, row.id, [draw.effect], now) : []),
     ],
     characterChanged,
   );
-  return respond(context, session, { pack: draw.opened, packGold: draw.gold, packLacking: draw.lacking });
+  return respond(context, session, { pack: draw.opened });
 }
 
 // POST /api/cards/match { tier, staked } or { resident, staked }: a match
@@ -1011,20 +1005,20 @@ async function endStatements(db, player, match, state, now) {
   const game = cardGameOf(row, day);
   const firstTier = Boolean(tier) && won && !game.beaten.includes(number);
   const firstResident = Boolean(table) && won && !game.residents.includes(table.id);
-  const collection = firstTier || (table && won) ? await dropCollection(db, row.id) : new Map();
+  const { collection, have } = firstTier || (table && won) ? await dropsOf(db, row.id) : { collection: new Map(), have: null };
   // The tier's effect card at its first staked win since the effect cards
   // came (977.3 B), of the rarity effects.firstWin gives the tier.
   const effectTier = Boolean(tier) && won && !game.effectTiers.includes(number);
-  const effects = effectTier ? await effectCollection(db, row.id) : new Map();
+  const { collection: effects, have: effectsHave } = effectTier ? await effectDropsOf(db, row.id) : { collection: new Map(), have: null };
   const effectRarity = effectTier ? effectFirst(number, game) : null;
-  const effectCard = effectRarity ? effectOfRarity(effectRarity, { owned: effects.keys(), maxed: maxedEffects(effects) }, state.seed, content()) : null;
+  const effectCard = effectRarity ? effectOfRarity(effectRarity, effectsHave, state.seed, content()) : null;
   // The tier's card at its first win; when every card of its rarity is at
   // its top level already, it would be lost, so the tier's stake comes once
   // more instead (the author's 919 B, 13.11.2026: nothing else in the game
   // prices a card of a rarity, and the stake is the tier's own number). A
   // card held only with copies from others is not done yet (1193 B,
-  // dropCollection): it comes before those done.
-  const drawn = firstTier ? firstWinCard(tier, collection, state.seed, content()) : null;
+  // dropsOf): it comes before those done.
+  const drawn = firstTier ? firstWinCard(tier, have.had, state.seed, content(), have.back) : null;
   const spent = drawn !== null && (collection.get(drawn) ?? 0) >= rules().stats.maxLevel;
   const cardGold = spent ? match.stake : 0;
   const payout = matchPayout({
@@ -1037,15 +1031,15 @@ async function endStatements(db, player, match, state, now) {
     firstCard: spent ? null : drawn,
   });
   const card =
-    table && won ? residentWinCard({ table, first: firstResident, seed: state.seed, owned: collection.keys(), maxed: maxedCards(collection) }, content()) : payout.card;
+    table && won ? residentWinCard({ ...have, table, first: firstResident, seed: state.seed }, content()) : payout.card;
   const summary = {
     end: state.end,
     rounds: state.round,
     left: { me: cardsLeft(state.me), foe: cardsLeft(state.foe) },
     gold: payout.gold,
     daily: payout.daily,
-    card: card ? cardView(card, (collection.get(card) ?? 0) + 1, content(), { fresh: !collection.has(card) }) : null,
-    ...(effectCard && { effectCard: effectView(effectCard, (effects.get(effectCard) ?? 0) + 1, content(), { fresh: !effects.has(effectCard) }) }),
+    card: card ? wonView(cardView, card, collection) : null,
+    ...(effectCard && { effectCard: wonView(effectView, effectCard, effects) }),
     // The gold in place of a first win's card already at its top level (919 B).
     ...(cardGold > 0 && { cardGold, maxLevel: rules().stats.maxLevel }),
     tierName: tier?.name ?? null,
@@ -1190,4 +1184,4 @@ export async function quickCards(context) {
 // `character_id`, with `binds`), removed with them (characters.js,
 // accounts.js).
 export const cardRemoval = (db, which, binds) =>
-  ['cards', 'card_effects', 'card_decks', 'card_deck_slots', 'card_matches'].map((table) => db.prepare(`DELETE FROM ${table} WHERE character_id ${which}`).bind(...binds));
+  ['cards', 'card_effects', 'cards_given', 'card_decks', 'card_deck_slots', 'card_matches'].map((table) => db.prepare(`DELETE FROM ${table} WHERE character_id ${which}`).bind(...binds));

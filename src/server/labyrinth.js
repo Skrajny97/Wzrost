@@ -58,7 +58,7 @@ import {
 import { say } from '../engine/text.js';
 import { atomically, sameVersion } from './atomic.js';
 import { featGains } from './achievements.js';
-import { cardsDropFor, cardSummary, cardUpserts, dropCollection, droppedCards, droppedEffect, effectChance, effectFoundLine, effectUpserts, maxedCards, packGains, packViews } from './cards.js';
+import { cardsDropFor, cardSummary, cardUpserts, droppedCards, droppedEffect, dropsOf, effectChance, effectFoundLine, effectUpserts, packGains, packViews } from './cards.js';
 import { characterView, coreOf, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, trophiesFor, trophiesWon } from './characters.js';
 import { content } from './content.js';
 import { artifactData } from './core.js';
@@ -319,13 +319,14 @@ export async function enterLabyrinth(context) {
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const week = weekFor(row, now);
   // Talia Systemu (cards.js), where the game has it on: the creatures beaten
-  // may leave their cards (903), none at its top level (but one held only
-  // with copies from others, 1193 B: dropCollection). The collection as
-  // read, for a fight only; the room's save holds only while the character
-  // is as read, and every change of the collection changes it too. None
-  // below the level the cards drop from (cardsDropFor, the Osada's).
-  const collection = foes.length > 0 && cardsDropFor(row) ? await dropCollection(db, row.id) : null;
-  const done = enterRoom(state, target, { character, equipped, name: row.name, companions, trophies, week, cards: collection && { maxed: maxedCards(collection) } }, seed, content());
+  // may leave their cards (903), as the sources weigh the collection
+  // (dropsOf). The collection as read, for a fight only; the room's save
+  // holds only while the character is as read, and every change of the
+  // collection changes it too. None below the level the cards drop from
+  // (cardsDropFor, the Osada's).
+  const drops = foes.length > 0 && cardsDropFor(row) ? await dropsOf(db, row.id) : null;
+  const collection = drops && drops.collection;
+  const done = enterRoom(state, target, { character, equipped, name: row.name, companions, trophies, week, cards: drops && drops.have }, seed, content());
   const { hunt, gains, artifact, completion, spent } = done;
   const next = done.state;
   const texts = rules().texts;

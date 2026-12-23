@@ -111,13 +111,15 @@ const percentOf = (share) => Math.round(share * 1000) / 10;
 // threshold with the cards missing for it), then each land's cards with its
 // count. A card of the collection comes as on the Salon's table, at its
 // level, with its copies and the sheet's lines: its type and what it beats,
-// its level, its copies, where it lives and its chance on an exploration; a
+// its level, its copies, where it lives and its chance on an exploration (at
+// the top level once the collection is `complete`, cardHave in cards.js); a
 // card not found yet only by its creature, for its shadow.
 /**
  * @param {Map<string, number>} collection the copies won of each card
  * @param {Content} content
+ * @param {boolean} [complete]
  */
-export function cardCollectionView(collection, content) {
+export function cardCollectionView(collection, content, complete = false) {
   const rules = cardRules(content);
   const texts = rules.texts.collection;
   /** @param {string} key @param {Record<string, unknown>} [vars] */
@@ -143,9 +145,9 @@ export function cardCollectionView(collection, content) {
       details: [
         line('type', { type: card.typeName, beats: beats?.name ?? '', percent: percentOf(rules.typeBonus) }),
         line('level', { level: card.level, max: maxLevel, attack: card.attack, life: card.life }),
-        top ? line('copiesTop', { copies }) : line('copies', { copies, next: card.level + 1 }),
+        top ? line(complete ? 'copiesExtra' : 'copiesTop', { copies }) : line('copies', { copies, next: card.level + 1 }),
         line('places', { land: regions.get(home?.regionId)?.name ?? '', places: (places.get(id) ?? []).join(', ') }),
-        !top && line('chance', { percent: percentOf(rules.drops[card.kind] ?? 0) }),
+        (!top || complete) && line('chance', { percent: percentOf(rules.drops[card.kind] ?? 0) }),
       ].filter(Boolean),
     };
   };

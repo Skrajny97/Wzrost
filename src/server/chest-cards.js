@@ -34,6 +34,8 @@ import {
   filled,
   freeCondition,
   freeManyCondition,
+  givenAway,
+  givenBack,
   goodsWords,
   heldCards,
   heldCondition,
@@ -118,14 +120,16 @@ export async function putSpareCardsInChest(context, session, player, { changed, 
     const held = await heldCards(db, row.id, kind, ids[kind]);
     heads.push(heldManyCondition(kind, row.id, Object.fromEntries(held)), freeManyCondition(kind, row.id, ids[kind]));
     const finals = {};
+    const given = {};
     for (const [id, one] of held) {
       if (one.copies < 1) continue;
-      const { after, foreign } = leaving(one, one.copies);
+      const { after, foreign, own } = leaving(one, one.copies);
       finals[id] = after;
+      given[id] = own;
       rows.push([kind, id, one.copies, foreign]);
       copies += one.copies;
     }
-    moves.push(...setManyCopies(db, kind, row.id, finals, context.now));
+    moves.push(...setManyCopies(db, kind, row.id, finals, context.now), ...givenAway(db, kind, row.id, given));
   }
   if (rows.length === 0) throw new ApiError(409, 'no_spare_cards', goodsWords().spareNone);
   await atomically(
@@ -159,7 +163,7 @@ export async function putCardInChest(context, session, player, { kind, id, count
   if (held.copies < 1) throw new ApiError(409, 'not_enough', goodsWords().missing);
   if (count > held.copies) throw new ApiError(409, 'not_enough', filled(goodsWords().fewer, { count: held.copies }));
   if (busy) throw new ApiError(409, 'card_in_match', goodsWords().inMatch);
-  const { after, foreign } = leaving(held, count);
+  const { after, foreign, own } = leaving(held, count);
   const same = heldCondition(kind, row.id, id, held);
   const free = freeCondition(kind, row.id, id);
   await atomically(
@@ -167,6 +171,7 @@ export async function putCardInChest(context, session, player, { kind, id, count
     [
       assertion(db, `(SELECT version FROM characters WHERE id = ?) = ? AND ${same.sql} AND ${free.sql}`, [row.id, row.version, ...same.binds, ...free.binds]),
       setCopies(db, kind, row.id, id, after, context.now),
+      ...givenAway(db, kind, row.id, { [id]: own }),
       // The character's version moves with its collection, as with every
       // card it gets (cardGains in cards.js).
       db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
@@ -208,7 +213,7 @@ export async function takeCardFromChest(context, session, player, { kind, id, co
           ? db.prepare('DELETE FROM chest_goods WHERE id = ?').bind(take.row.id)
           : db.prepare('UPDATE chest_goods SET count = count - ?, traded = traded - ? WHERE id = ?').bind(take.count, take.traded, take.row.id),
       ),
-      addCopies(db, kind, row.id, id, count, CARD_KINDS[kind].traded ? plan.foreign : 0, context.now),
+      ...cardsTaken(db, row.id, [{ kind, id, count, foreign: plan.foreign }], context.now),
       db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
     ],
     changed,
@@ -218,7 +223,7 @@ export async function takeCardFromChest(context, session, player, { kind, id, co
 // The statements that put the cards taken out of the chest whole into the
 // character's collection ("Wyjmij wszystko" and "Wyjmij zaznaczone",
 // takeManyFromChest in chest.js): each `taken` { kind, id, count, foreign }
-// with all its copies, those of others as from others, as takeCardFromChest
-// does.
+// with its copies, those of others as from others, the character's own
+// counted off those it gave away (givenBack).
 export const cardsTaken = (db, characterId, taken, now) =>
-  taken.map(({ kind, id, count, foreign }) => addCopies(db, kind, characterId, id, count, CARD_KINDS[kind].traded ? foreign : 0, now));
+  taken.flatMap(({ kind, id, count, foreign }) => [addCopies(db, kind, characterId, id, count, CARD_KINDS[kind].traded ? foreign : 0, now), ...givenBack(db, kind, characterId, { [id]: count - foreign })]);
