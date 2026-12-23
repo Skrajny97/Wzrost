@@ -74,8 +74,7 @@ const SIGNS = {
   asleep: { rows: ['####', '..#.', '.#..', '####'], colours: { '#': '#bcd6f2' } },
   // A room in somebody's care.
   care: { rows: ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'], colours: { '#': '#e0525c' } },
-  // An acorn on the oak, for a privilege to be taken, and a song at the table.
-  acorn: { rows: ['......kk.....', '.....kSk.....', '....kkSkk....', '..kkCcCcCkk..', '.kCcCcCcCcCk.', '.kcCcCcCcCck.', '.kkkkkkkkkkk.', '..kNnmmmddk..', '..kNnmmmddk..', '..knnmmmddk..', '...knmmmdk...', '...kkmmdkk...', '.....kdk.....', '......k......'], colours: { k: '#1c1206', S: '#8a6a3c', C: '#8b7040', c: '#66502a', N: '#ffe0a0', n: '#e2ac4c', m: '#c78836', d: '#935a22' } },
+  // A song at the table.
   note: { rows: ['..##', '..#.', '..#.', '###.', '##..'], colours: { '#': '#ffe9ae' } },
   new: { rows: ['###', '###', '###', '###', '###', '###', '.#.', '...', '###', '###'], colours: { '#': GOLD } },
 };
@@ -344,7 +343,7 @@ export class HutsPicture {
     const rooms = plan.rooms.map((room) => `room-${room.id}-${room.view.level}`);
     const goods = plan.rooms.filter((room) => room.view.ready).map((room) => this.goodSrc(room.view.ready));
     const wide = plan.wide ? ['ground-wide-top', 'ground-wide-plain', 'oak-roots'] : ['ground-top', 'ground-plain', 'ground-ring', 'ground-end'];
-    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...(place.evening ? ['feast-table'] : []), ...place.huts.filter((hut) => hut.way).map((hut) => `way-${hut.way.id}`), ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
+    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...(place.oak.ready.length > 0 ? ['oak-acorn'] : []), ...(place.evening ? ['feast-table'] : []), ...place.huts.filter((hut) => hut.way).map((hut) => `way-${hut.way.id}`), ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
     const loaded = Object.fromEntries(await Promise.all([...new Set(ids)].map(async (id) => [id, await picture(id)])));
     this.pictures = loaded;
     this.plan = plan;
@@ -680,8 +679,7 @@ export class HutsPicture {
       if (feast?.in === 0) bubble(c, x - (oak.ready.length > 0 ? 16 : 0), plan.oak.y + 44 - cam - (Math.sin(time * 2.4) > 0 ? 0 : 1), { glyph: 'ask', asked: true }, time);
       if (oak.ready.length > 0) {
         const ax = x + (feast?.in === 0 ? 16 : 0);
-        shineAt(c, '255,224,138', ax, plan.oak.y + 34 - cam, 22, 0.5 + 0.2 * Math.sin(time * 3));
-        this.sign(c, 'acorn', ax, plan.oak.y + 34 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
+        this.good(c, loaded['oak-acorn'], ax, plan.oak.y + 34 - cam + (Math.sin(time * 3) > 0 ? 0 : 1), 1);
       }
     }
     // What a hut has become hangs at its gable; one that may choose asks.

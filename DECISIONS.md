@@ -3660,7 +3660,7 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 
 **Krok piąty w kodzie: dąb i święta** (`src/engine/brotherhood-oak.js`, ekran w `src/client/huts-oak.js`). Działanie przywilejów poza polaną czeka: zmiany w nich (3369), święta (3370) i zdania przy stole (3371) ocenia autor. Do tego czasu wybrany przywilej tylko świeci na dębie. Szczegóły, których nie było w opisie:
 
-1. **Karta dębu** jest zrobiona według przyjętego obrazka: konary z liśćmi, świece za przywileje wspólne, a przy każdym przywileju, jak jest dziś i jak będzie. Otwiera ją stuknięcie dębu na polanie. Żołądź nad dębem i kropka przy jego znaku mówią, że coś czeka.
+1. **Karta dębu** jest zrobiona według przyjętego obrazka: konary z liśćmi, świece za przywileje wspólne, a przy każdym przywileju, jak jest dziś i jak będzie. Otwiera ją stuknięcie dębu na polanie. Żołądź nad dębem i kropka przy jego znaku obok pieczęci mówią, że coś czeka. Oba miejsca pokazują ten sam żołądź z PixelLab (`oak-acorn`).
 2. **Jeden żołądź to jeden przywilej, wybrany na zawsze.** Na konarze idzie się od dołu, osobno po lewej i po prawej stronie. Wspólny przywilej bierze żołądź jednego z dwóch Bractw. Gra sama tak rozlicza żołędzie, żeby wszystkie trzydzieści dało się zdobyć w każdej kolejności. Przywilej usunięty z danych oddaje swój żołądź.
 3. **Konar rośnie** od serc ludzi z jego chaty, budów, scen i świąt, a nie od reputacji, jak było w pierwszym opisie. Dlatego zdanie o tym, od czego rośnie, jest nowe.
 4. **Święto** zapowiada się tydzień wcześniej. Stół kosztuje jedzenie całego domu na cztery dni, więc na początku trzeba na niego nastawić izby. Nakryć go można w każdym z siedmiu dni, raz w roku. Tego wieczoru nikt nie pracuje (dziesięć godzin), a na polanie widać wszystkich przy stole i ogniu.
@@ -3669,6 +3669,80 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 7. **Święto odrzucone przez autora to sprawa samych danych,** jak droga chaty.
 8. **Wielkość przywilejów policzona od nowa** (silnik 0.8.62, poziomy 50, 120 i 300). Wcześniejszy rachunek dla dwóch potraw był za niski: druga potrawa na złoto dawałaby 15% dnia na 120. poziomie i 32% na 300. Z tego powodu poszły do autora zmiany 3369. Po wejściu nowego balansu trzeba policzyć jeszcze raz.
 9. **Tempo** (poziom 120, dwie minuty dziennie): 3 przywileje po 25 dniach, 6 po 73, 9 po 165, 16 po 361, wszystkie 30 po 751.
+
+## Bractwa: przekazanie modułu, od ocen autora do „włącz” (23.12.2026)
+
+**Nic z tego nie włącza się bez jasnego słowa autora.** Kod polany stoi na gałęzi `ccr-brac-place` (kroki od pierwszego do piątego, za flagą `BROTHERHOODS`). Ta strona mówi, co zrobić z odpowiedziami, co przełącza flaga i co trzeba zrobić w dniu, w którym autor powie „włącz”.
+
+### Kolejność odpowiedzi autora
+
+Odpowiedzi można brać w tej kolejności, bo późniejsze rysunki i testy zależą od wcześniejszych. Uwaga do wcześniejszego kroku ma pierwszeństwo przed późniejszym.
+
+1. **3361 i 3362** (krok drugi, chłopiec, domokrążca, koza, mysz, studnia): odrzucony rysunek idzie od nowa do PixelLab, a plik wymienia się pod tą samą nazwą w `src/client/art/brotherhoods-huts/`.
+2. **3363, 3367, 3371** (zdania z dróg, mistrzów i opieki oraz przy stole): zmiana w `data/brotherhood-words.json` i od razu w `data/en/brotherhood-words.json`.
+3. **3365 i 3368** (wygląd kroku trzeciego i czwartego): zmiana w `src/client/huts-view.js` i `huts-draw.js`.
+4. **3366** (osiem dróg chat): droga odrzucona znika z obu plików danych. Chata z jedną drogą o nic nie pyta, więc potrzebna jest druga. Potem zamawia się znaki przyjętych dróg (gałąź `ccr-brac-art-ways`). Gra sama zawiesi je na chatach, gdy pliki `way-<droga>.png` dojdą do listy w `src/client/art.js`. Na koniec `node tools/brotherhood-place-sim.mjs 120 ways`: żadna droga nie może dawać dwa razy tyle co druga, a całość ma zostać poniżej jednej dziesiątej dnia.
+5. **3370** (osiem świąt): odrzucone znika z obu plików danych. Potem znaki przyjętych świąt (gałąź `ccr-brac-art-feasts`), pliki `feast-<święto>.png`.
+6. **3378** (krok piąty na ekranie).
+7. **3369 A do H** (zmienione przywileje) na końcu, bo dotyczą reszty gry. Tekst zmienia się w `leaves` w `data/brotherhood-words.json` i po angielsku.
+
+**Dane poprawia się od teraz wprost w plikach JSON.** Skrypty, którymi powstały, były robocze i nie ma ich w repozytorium.
+
+### Co przełącza flaga `BROTHERHOODS`
+
+Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na wersji testowej. Działa tylko razem z `SETTLEMENT`. Włączona zmienia naraz:
+
+- **Świat i Teren Bractw.** Zakładka Osady staje się Światem z dwoma kwadratami, a Teren Bractw to polana z chatami (`/api/brotherhoods/place…`, tabela `brotherhood_places`).
+- **Panel „Akceptacja Bractw” znika z Osady,** a z nim przycisk „Odbierz” przy nagrodzie za stopień. Miał być na ekranach siedzib, do których z nowej polany nic już nie prowadzi (zob. niżej).
+- **Stary moduł:** stopnie Brat i Mistrz, rangi, dary i opowieści mistrzów, Kontrakty Kupców, tytuły w Osiągnięciach. Dąb zastępuje stopnie, rangi, dary i Kontrakty.
+- **Trofea:** stwory zostawiają trofea, Encyklopedia ma ich zakładkę, a Sala trofeów liczy trofea zamiast całych rodzin (1871 A; 3369 E pyta autora, czy zostaje przy rodzinach). Do tego Łowisko.
+- **24 zdarzenia Bractw na wyprawach** (1810 A), które są na razie tylko na gałęzi roboczej.
+- **Aplikacja na iPhone’a:** `tools/ios-client.mjs` wycina wyłączony moduł z paczki i sam go przywraca, gdy flaga jest włączona.
+
+### Do zrobienia przed włączeniem
+
+1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Przy łączeniu z gałęzią roboczą kolidują cztery pliki: `DECISIONS.md`, `data/en/scope.json`, `src/client/art.js` i `src/client/screens/brotherhoods.js` (tam są jeszcze zwarte ekrany siedzib z 19.12.2026, zastąpione przez polanę).
+2. **Policzyć przywileje od nowa:** `node tools/brotherhood-oak-worth.mjs`. Założenia, których silnik nie mierzy, są opisane na początku pliku. Suma po roku ma być blisko 15% dnia. Dziś, po 3369 A do H, wychodzi około 23% przy najlepszej kolejności wybierania i 16% przy losowej, razem z towarem polany.
+3. **Zbudować działanie przywilejów w reszcie gry,** każdy tam, gdzie mówi lista w raporcie do 3369. Dwie zasady: „Twoje listy gończe” płacą według wybranej krainy, a przy „Oszczędnym kowalu” rozbiórka nie oddaje więcej części, niż przedmiot kosztował.
+4. **W tym samym kroku usunąć** Brata i Mistrza, rangi, dary i Kontrakty (`merchant-contracts.js`, `contracts.js`, `ranks`, `rewards` i `perks` w `brotherhoodsModule`) razem z ich testami.
+5. **Oddać graczom panel stopni i nagrodę za stopień.** Najprościej: „Akceptacja Bractw” zostaje w Osadzie jak dziś.
+6. **Kropka przy Świecie** nie wie jeszcze o polanie: liczy tylko nagrody za stopnie i stare opowieści (`brotherhoodsWaiting` w `src/server/characters.js`).
+7. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Potrzebny jest nowy tekst, zgoda autora na polski i nowe nagrania.
+8. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
+9. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
+
+**Pytania do autora, na które nie ma odpowiedzi:**
+
+- **Łowisko.** Skąd się na nie wchodzi, skoro na nowej polanie go nie ma? Propozycja: jako jeszcze jedna droga przy drogowskazie, tylko dla gracza.
+- **Opowieści mistrzów** (28 rozdziałów z ilustracjami, dziś w starym module). Zostają w jakiejś postaci, czy wypadają?
+- **Zdarzenia Bractw na wyprawach.** Dają reputację i trafiały do Księgi Bractw. Czy zostają bez Księgi?
+
+### W dniu, w którym autor powie „włącz”
+
+1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `vars` środowiska `test` w `wrangler.jsonc`, i dopiero po słowie autora w `vars` gry. Każde z tych słów to osobna zgoda.
+2. **Migracja 0280** zakłada pustą tabelę `brotherhood_places`. Wchodzi sama z pierwszym wdrożeniem gałęzi, także przy wyłączonej fladze, i niczego nie zmienia w danych graczy. Numer jest niższy od 0290 i 0291, które już są w grze, ale Cloudflare wykonuje każdą migrację, której jeszcze nie było. Miejsce postaci powstaje przy jej pierwszym wejściu na polanę.
+3. **Gracze z reputacją.** Nikt niczego nie traci: reputacja zostaje. Stopień w Bractwie daje na start serca jego mistrza (Znajomy 1, Stały klient 3, Zaufany 4, Przyjaciel 5), a od Stałego klienta także pierwszy żołądź na konarze tego Bractwa.
+4. **Ślady starego modułu.** Według tych zapisów flaga nie była włączona ani w grze, ani na wersji testowej, więc nikt nie powinien mieć stopnia Brat albo Mistrz, darów ani Kontraktów. Danych graczy nie sprawdzano. Przed włączeniem trzeba to sprawdzić jednym zapytaniem: ile postaci ma w `settlement` pola `masters` albo `meetings`, i ile ma w `rewarded` liczbę większą niż 4. Zero oznacza, że nic nie trzeba robić. Inaczej pola zostają w spokoju, bo po usunięciu starego modułu nic ich nie czyta, a wydane nagrody zostają u graczy.
+5. **Testy:** pełny zestaw, `tools/layout-check.cjs`, `tools/first-steps.cjs` i jedno przejście polany palcem.
+6. **Wyłączenie z powrotem** to ta sama flaga. Miejsca postaci zostają w tabeli i wracają po ponownym włączeniu, a godziny z przerwy policzą się najwyżej za ostatnie 21 dni (`work.countDays`).
+7. **Aplikacje.** Android bierze stronę z sieci, więc nie potrzebuje nowej wersji. Na iPhonie moduł dochodzi do paczki, więc trzeba sprawdzić, czy nie wymaga to ponownej oceny Apple.
+8. **„Co nowego?”** jako większa zmiana, z obrazkiem `art/squares/world-brotherhoods` (trzeba go dopisać do `arts` w `data/news.json`). Szkic poniżej autor może poprawić przed publikacją.
+
+> **Teren Bractw**
+> - Za Rozstajami stoją cztery chaty, a w nich mieszkają i pracują ludzie Bractw. Wejdziesz tam od 20. poziomu, z zakładki Świat.
+> - Ty decydujesz, kto gdzie pracuje i dla kogo: dla domu, dla Ciebie albo na wóz Kupców.
+> - Każdy ma swoje prośby, kłopoty i ulubione podarunki. Im bardziej ludzie Cię lubią, tym szybciej rośnie dąb.
+> - Za żołędzie z dębu wybierasz przywileje, które działają w całej grze.
+> - Osiem razy w roku na polanie jest święto. Najbliższe zapowie dąb.
+> - Twoje stopnie w Bractwach liczą się na start.
+
+> **Brotherhood Grounds**
+> - Beyond the Crossroads stand four huts where the people of the Brotherhoods live and work. You can go there from level 20, from the World tab.
+> - You decide who works where and for whom: for the house, for you or for the Merchants' wagon.
+> - Everybody has their own requests, troubles and favourite gifts. The more they like you, the faster the oak grows.
+> - For the oak's acorns you choose privileges that work in the whole game.
+> - Eight times a year there is a feast on the glade. The oak tells you of the next one.
+> - Your standings with the Brotherhoods count at the start.
 
 ## Towarzysze w strojach form: kod na gałęzi roboczej, męskie formy trzeciego, czwartego i piątego etapu na ocenie (#371, 2421–2465, 19.12.2026)
 

@@ -17327,6 +17327,13 @@ button.farm-plot {
   height: 40px;
 }
 
+/* Drawn at 32 × 32, where the seals are 40 × 40: as large as they in its own
+   pixels. */
+.huts-seal[data-hut='oak'] img {
+  box-sizing: border-box;
+  padding: 10%;
+}
+
 /* On the narrower phones the seals, the oak's among them, and the stores
    share one row; on the narrowest the oak has none. */
 @media (max-width: 480px) {

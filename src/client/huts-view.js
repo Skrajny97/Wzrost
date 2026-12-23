@@ -42,6 +42,8 @@ const HOUR = 3600000;
 const FRAME = 1000 / 20;
 const SLOWEST = 1000 / 5;
 const SEALS = ['hunters', 'merchants', 'herbalists', 'smiths'];
+// The oak beside the seals has an acorn for its own.
+const sealOf = (id) => (id === 'oak' ? 'oak-acorn' : `seal-${id}`);
 const STORES = ['food', 'tools', 'medicine'];
 const AIMS = ['house', 'you', 'wagon'];
 // How long a finger rests on a person before they come up in the hand, and
@@ -1084,7 +1086,7 @@ export function mountHuts(container, { title, back }) {
     if (!board.isConnected) {
       fill(
         seals,
-        [...SEALS.slice(0, 2), 'oak', ...SEALS.slice(2)].map((id) => h('button', { type: 'button', class: 'huts-seal', 'data-hut': id, 'aria-label': id === 'oak' ? t('Dąb Bractw') : place.huts.find((hut) => hut.id === id).name, onClick: () => goTo(id) }, hutsArt(`seal-${id}`) ? h('img', { src: hutsArt(`seal-${id}`), alt: '', width: 40, height: 40, class: 'sprite', draggable: 'false' }) : icon('banner', { size: 24 }))),
+        [...SEALS.slice(0, 2), 'oak', ...SEALS.slice(2)].map((id) => h('button', { type: 'button', class: 'huts-seal', 'data-hut': id, 'aria-label': id === 'oak' ? t('Dąb Bractw') : place.huts.find((hut) => hut.id === id).name, onClick: () => goTo(id) }, hutsArt(sealOf(id)) ? h('img', { src: hutsArt(sealOf(id)), alt: '', width: 40, height: 40, class: 'sprite', draggable: 'false' }) : icon('banner', { size: 24 }))),
       );
       heading.classList.add('huts-heading');
       fill(container, heading, stores, frame);
