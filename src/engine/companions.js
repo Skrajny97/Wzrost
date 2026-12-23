@@ -38,7 +38,7 @@ import { gearKey } from './gear.js';
 import { combatValues, equipVerdict, gearVerdict, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
-import { questPeriod, samePeriod } from './quests.js';
+import { questPeriod, samePeriod, zoneMidnight } from './quests.js';
 import { createRng } from './rng.js';
 import { topLevel } from './skills.js';
 import { autoDistribute, computeStats } from './stats.js';
@@ -744,6 +744,40 @@ export function staying(companion, stays) {
   const { stays: _, ...rest } = companion;
   return stays ? { ...rest, stays: true } : rest;
 }
+
+// The companions sent away not long ago (23.12.2026: a player took the
+// button that sends one away for the one that sends it on an exploration),
+// kept in the Osada (`departed`, the oldest first, each { until, companion })
+// so each can be called back in the Kwatery: until the end of the day
+// balance.companions.recall.days days on, by the game's clock, and only the
+// recall.most last.
+/** @typedef {{ until: number, companion: Companion }} Departed */
+
+/**
+ * @param {number} now
+ * @param {Content} content
+ * @returns {number}
+ */
+export const recallUntil = (now, content) => zoneMidnight(now, content.quests.timeZone, content.balance.companions.recall.days + 1);
+
+/**
+ * @param {Departed[]} departed
+ * @param {number} now
+ * @returns {Departed[]}
+ */
+export const recallable = (departed, now) => departed.filter((one) => one.until > now);
+
+// Those kept once `companion` leaves now: whole, but for the items it got
+// from the bag (`given`), which it gives back.
+/**
+ * @param {Departed[]} departed
+ * @param {Companion} companion
+ * @param {number} now
+ * @param {Content} content
+ * @returns {Departed[]}
+ */
+export const departing = (departed, companion, now, content) =>
+  [...recallable(departed, now), { until: recallUntil(now, content), companion: { ...companion, gear: companion.gear.filter((/** @type {Item} */ item) => !item.given) } }].slice(-content.balance.companions.recall.most);
 
 // One of the companions' texts (texts in data/settlement.json) for a
 // companion: in its own form ([a|b]), with its {name} and `vars` filled in.

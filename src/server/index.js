@@ -170,7 +170,7 @@ import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamAren
 import { ascendAtEnchantress } from './ascension.js';
 import { claimBrotherhoodChapter, getBrotherhoods, getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { exchangeByContract, getContracts, orderByContract, sellByContract } from './contracts.js';
-import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
+import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
@@ -500,6 +500,7 @@ const routes = [
   ['POST', '/api/market/relist', relistParcel],
   ['POST', '/api/market/resident', buyFromResident],
   ['POST', '/api/settlement/dismiss', dismissCompanion],
+  ['POST', '/api/settlement/recall', recallCompanion],
   ['POST', '/api/settlement/gift', takeCompanionGift],
   ['POST', '/api/settlement/equip', equipCompanion],
   ['POST', '/api/settlement/unequip', unequipCompanion],

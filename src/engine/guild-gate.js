@@ -20,7 +20,11 @@
 // server fights it once with each member who was in the game in the last
 // `activeDays` days (gateMeasure), and the bar takes the day's `attacks` of
 // each of them. No table of levels tells how hard a real character hits:
-// at one level the best one hits it 3 to 25 times as hard as the least.
+// at one level the best one hits it 3 to 25 times as hard as the least. The
+// attacks are as many as about two of three of those members make in a day,
+// for the boss of the week three of four, so a boss falls only when most of
+// them attack it (the author, 23.12.2026: „trzeba tak ustawić żeby było po
+// co bić”; tools/guild-gate-sim.mjs --needed, --most).
 // Pure: the time, the members and the seeds are the server's.
 
 import { addCounts, stackKey } from './crafting.js';
@@ -41,7 +45,7 @@ import { createRng, shuffled } from './rng.js';
 
 /**
  * @param {Content} content
- * @returns {{ attacksPerDay: number, activeDays: number, missedWaits: boolean, days: GateTuning[], week: GateTuning, absentShare: number, strength: { floor: number, above: number, kept: number }, typical: [number, number][], items: { day: RarityStep[], week: RarityStep[] }, fine: RarityStep[] }}
+ * @returns {{ attacksPerDay: number, activeDays: number, missedWaits: boolean, days: GateTuning[], week: GateTuning, strength: { floor: number, above: number, kept: number }, typical: [number, number][], items: { day: RarityStep[], week: RarityStep[] }, fine: RarityStep[] }}
  */
 const rules = (content) => content.guilds.gate;
 
@@ -211,23 +215,22 @@ export const gateRarities = (steps, level) => (steps.findLast((step) => step.fro
 
 // The plain numbers of a boss's chest for a character: its gold, how many
 // pieces of materials (`pieces` of the boss's land, `fine` of the better
-// ones), the chance of an item and the chance of a few supplies. A member
-// who never attacked the boss (`full` false) gets `absentShare` of the gold
-// and the pieces, and nothing else.
+// ones), the chance of an item and the chance of a few supplies. The same
+// for every member of the guild as the boss fell, whether or not it
+// attacked (the author, 23.12.2026: „niech każdy dostaje wszystko”).
 /**
- * @param {{ stage: number, level: number, classLevel: number, full?: boolean }} chest
+ * @param {{ stage: number, level: number, classLevel: number }} chest
  * @param {Content} content
  */
-export function gateChestPlan({ stage, level, classLevel, full = true }, content) {
+export function gateChestPlan({ stage, level, classLevel }, content) {
   const tuning = gateTuning(stage, content);
-  const share = full ? 1 : rules(content).absentShare;
   return {
-    gold: Math.round((tuning.gold.base + tuning.gold.perLevel * level) * share * lateRewards(classLevel, content)),
-    pieces: Math.ceil((tuning.pieces ?? 0) * share),
-    fine: Math.ceil((tuning.fine ?? 0) * share),
-    itemChance: full ? tuning.itemChance : 0,
-    goods: full ? (tuning.goods ?? 0) : 0,
-    goodsChance: full ? (tuning.goodsChance ?? 0) : 0,
+    gold: Math.round((tuning.gold.base + tuning.gold.perLevel * level) * lateRewards(classLevel, content)),
+    pieces: tuning.pieces ?? 0,
+    fine: tuning.fine ?? 0,
+    itemChance: tuning.itemChance,
+    goods: tuning.goods ?? 0,
+    goodsChance: tuning.goodsChance ?? 0,
   };
 }
 
@@ -238,12 +241,12 @@ export function gateChestPlan({ stage, level, classLevel, full = true }, content
 // `items.week`, favouring its empty slots; and the supplies. The same seed,
 // the same chest.
 /**
- * @param {{ stage: number, level: number, classId: string, classLevel: number, wornSlots?: string[], full?: boolean, boss: GateBoss, seed: unknown }} chest
+ * @param {{ stage: number, level: number, classId: string, classLevel: number, wornSlots?: string[], boss: GateBoss, seed: unknown }} chest
  * @param {Content} content
  * @returns {{ gold: number, materials: Record<string, number>, item: Record<string, any> | null, goods: import('./reward-goods.js').RewardGoods }}
  */
-export function gateChest({ stage, level, classId, classLevel, wornSlots = [], full = true, boss, seed }, content) {
-  const plan = gateChestPlan({ stage, level, classLevel, full }, content);
+export function gateChest({ stage, level, classId, classLevel, wornSlots = [], boss, seed }, content) {
+  const plan = gateChestPlan({ stage, level, classLevel }, content);
   const { items, fine } = rules(content);
   const rng = createRng(`${seed}:chest`);
   const area = content.areasById[boss.areaId];

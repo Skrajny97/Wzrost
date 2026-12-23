@@ -16285,14 +16285,23 @@ button.farm-plot {
   letter-spacing: 0.04em;
 }
 
-/* A chest waits behind the tab: a gold dot in its corner. */
+/* A chest waits behind the tab: the tab in gold with a dot in the middle of
+   its top. In the corner the dot of the right column lay under the tabs at
+   the edge of the game (.edge-tabs) and a player saw a dot on the book with
+   nothing to show what it was about (23.12.2026). */
+.encyclopedia-tabs .encyclopedia-tab--ready {
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: var(--gold);
+}
+
 .encyclopedia-tab--ready::after {
   content: '';
   position: absolute;
   top: 5px;
-  right: 5px;
-  width: 8px;
-  height: 8px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
   border-radius: 50%;
   background: var(--gold);
 }
@@ -38766,6 +38775,35 @@ button.core-socket:focus-visible {
   color: var(--icon-muted);
 }
 
+/* Those sent away not long ago, below the companions: the same card, not a
+   way anywhere, with "Zawołaj z powrotem" under it on a phone and at its
+   end on a wider screen. */
+.quarters-departed {
+  margin-top: 20px;
+}
+
+.quarters-gone {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+  padding: 10px 12px;
+}
+
+.quarters-gone .button {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 600px) {
+  .quarters-gone {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .quarters-gone .button {
+    grid-column: auto;
+  }
+}
+
 /* A companion's own page (companion-page.js, 1287 B): on a phone who it is
    and its numbers first, then its equipment and skills; on a computer the
    equipment and skills on the left, as the figure on the Postać, and who
@@ -38972,6 +39010,31 @@ button.core-socket:focus-visible {
 
 .companion-actions {
   flex-wrap: wrap;
+}
+
+/* "Zwolnij na zawsze", a quieter button on a line of its own at the end of the
+   card, away from the switch of the explorations (a player pressed the one
+   for the other, 23.12.2026); and what its window says under the first
+   sentence. */
+.companion-dismiss-line {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.companion-dismiss {
+  margin-top: 10px;
+  color: var(--text-muted);
+}
+
+.companion-dismiss-more {
+  display: grid;
+  gap: 8px;
+}
+
+.companion-dismiss-more p {
+  margin: 0;
 }
 
 /* The companion's Ekwipunek: its bust, never a whole figure (the author,

@@ -185,13 +185,11 @@ export function mountGuildGate(container, first) {
     if (here) picked = chest.boss;
     show(answer);
     const { texts } = answer;
-    const half = chest.full === false;
     openGuildChest({
-      line: [chest.title ?? chest.name, half && texts.chestHalf].filter(Boolean).join('. '),
+      line: chest.title ?? chest.name,
       held,
       character,
       chest: chest.weekly ? 'week' : 'day',
-      half,
       from: niche,
       words: { opened: texts.openedTitle, gold: texts.winGold, notInBag: texts.notInBag },
     });

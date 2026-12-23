@@ -21,7 +21,7 @@ const WEEK = '2026-12-21';
 const ITEM = { id: 7, name: 'Gończe Berło', rarity: 'legendary', rarityName: 'legendarny', color: '#e0a03c' };
 const NAMES = ['Błędnica', 'Indryk', 'Światogór', 'Topielica', 'Obłocznik', 'Strzyga', 'Nocny Łowczy'];
 
-const chestOf = (boss, rest = {}) => ({ week: WEEK, stage: 10 + boss, boss, gate: true, weekly: boss === 7, full: true, monsterId: 'wolf', name: NAMES[boss - 1], title: `Skrzynia: ${NAMES[boss - 1]}`, until: 0, ...rest });
+const chestOf = (boss, rest = {}) => ({ week: WEEK, stage: 10 + boss, boss, gate: true, weekly: boss === 7, monsterId: 'wolf', name: NAMES[boss - 1], title: `Skrzynia: ${NAMES[boss - 1]}`, until: 0, ...rest });
 const view = (chests) => ({
   gate: { week: WEEK, day: 6, midnight: 0, starts: 0, bosses: NAMES.map((name, index) => ({ stage: index + 1, name, monsterId: 'wolf', state: 'fallen', standing: false, weekly: index === 6, fallenBy: 'Ala' })) },
   attacks: { left: 0, perDay: 3 },

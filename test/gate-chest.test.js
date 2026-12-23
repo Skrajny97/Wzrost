@@ -52,11 +52,11 @@ describe("the opening's parts in turn", () => {
     for (const pieces of [0, 1, 2, 3, 9])
       for (const rarity of [null, 'common', 'epic', 'divine'])
         for (const weekly of [false, true])
-          for (const half of [false, true])
+          for (const empty of [false, true])
             for (const quick of [false, true]) {
-              const plan = gateChestPlan({ pieces, rarity, weekly, half, quick });
+              const plan = gateChestPlan({ pieces, rarity, weekly, empty, quick });
               const moments = [0, plan.arrive, plan.burst, plan.burst + 90, plan.glare, plan.dims, plan.total];
-              moments.forEach((moment, index) => assert.ok(index === 0 || moment >= moments[index - 1], `${JSON.stringify({ pieces, rarity, weekly, half, quick })}: ${moments}`));
+              moments.forEach((moment, index) => assert.ok(index === 0 || moment >= moments[index - 1], `${JSON.stringify({ pieces, rarity, weekly, empty, quick })}: ${moments}`));
             }
   });
 
@@ -66,9 +66,9 @@ describe("the opening's parts in turn", () => {
     assert.ok(gateChestPlan({ pieces: 0 }).total <= few);
   });
 
-  test('half a chest is shorter, and from the second in a row all of it but the moment of a legendary item', () => {
+  test('an empty chest is shorter, and from the second in a row all of it but the moment of a legendary item', () => {
     const whole = gateChestPlan({ pieces: 3 });
-    assert.ok(gateChestPlan({ pieces: 3, half: true }).total < whole.total);
+    assert.ok(gateChestPlan({ empty: true }).total < gateChestPlan({}).total);
     const quick = gateChestPlan({ pieces: 3, quick: true });
     assert.ok(quick.total <= whole.total * 0.6, `${quick.total}`);
     assert.ok(gateChestPlan({ pieces: 3, rarity: 'epic', quick: true }).total <= 2000);

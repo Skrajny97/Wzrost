@@ -2279,7 +2279,6 @@
         "missedWaits",
         "days",
         "week",
-        "absentShare",
         "strength",
         "typical",
         "items",
@@ -2306,7 +2305,7 @@
           "type": "boolean"
         },
         "days": {
-          "description": "Bossowie dni od poniedziałku: attacks (zwykłe ataki na członka w HP bossa) i skrzynia.",
+          "description": "Bossowie dni od poniedziałku: attacks (zwykłe ataki na policzonego członka w HP bossa, razy strikeHpGrowth) i skrzynia.",
           "type": "array",
           "minItems": 1,
           "maxItems": 6,
@@ -2422,12 +2421,6 @@
               "maximum": 1
             }
           }
-        },
-        "absentShare": {
-          "description": "Część złota i materiałów skrzyni dla członka, który nie atakował bossa.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
         },
         "strength": {
           "type": "object",
@@ -2638,7 +2631,6 @@
             "chest",
             "chestNemesis",
             "chestPast",
-            "chestHalf",
             "chestUntil",
             "claim",
             "openChest",
@@ -2894,10 +2886,6 @@
               "minLength": 1
             },
             "chestPast": {
-              "type": "string",
-              "minLength": 1
-            },
-            "chestHalf": {
               "type": "string",
               "minLength": 1
             },

@@ -4089,9 +4089,9 @@ Brama ma bossów tam, gdzie włączona jest `GUILD_GATE`: w grze od 0.8.45.
 3. **Boss niepokonany w swoim dniu** (`missedWaits`): czeka do końca tygodnia, a bije się go tymi samymi atakami (A, wybór autora). Odrzucone B: odchodzi, a boss tygodnia nie przychodzi (zostaje w kodzie jako `missedWaits: false`). Przy B aktywna gildia spotyka bossa tygodnia w 22–78% tygodni, a zwykła w 6–38%. Gdy ostatni zaległy padnie w niedzielę, boss tygodnia staje od razu.
 4. **Ataki.** 3 na dobę na wszystkich bossów Bramy razem, osobno od Bestii i Podboju. Minuty wypraw przestają się liczyć: atakuje każdy członek. Klasa dnia, podcięcia i Róg zbiórki działają jak przy Bestii.
 5. **Każdy na swoim poziomie.** Boss ma w walce poziom atakującego, a pasek traci tyle, ile obrażenia znaczą wobec zwykłych obrażeń tego poziomu (`typical`, 21 poziomów zmierzonych przez `tools/guild-gate-sim.mjs --typical --write`). Dzięki temu w gildii o nierównych poziomach liczy się atak każdego. Pasek pokazuje procenty.
-6. **HP bossa z prawdziwej siły gildii.** Gdy boss przychodzi, serwer rozgrywa z nim po jednej walce każdego członka, który był w grze w ostatnich 2 dniach (i tego, kto patrzy). Pasek mieści 1,2 / 1,25 / 1,3 / 1,35 / 1,4 / 1,45 takiego ataku na członka, a boss tygodnia 2, razy premie klasy dnia i podcięć (`strikeHpGrowth`). Siła ponad zwykłą liczy się w 85%, a najmniejsza to 0,25 zwykłej. Kto zdejmie rynsztunek na przyjście bossa, liczy się co najmniej w połowie swojej średniej z trzech ostatnich bossów.
+6. **HP bossa z prawdziwej siły gildii.** Gdy boss przychodzi, serwer rozgrywa z nim po jednej walce każdego członka, który był w grze w ostatnich 2 dniach (i tego, kto patrzy). Pasek mieści 1,2 / 1,25 / 1,3 / 1,35 / 1,4 / 1,45 takiego ataku na członka, a boss tygodnia 2, razy premie klasy dnia i podcięć (`strikeHpGrowth`); od 0.8.63 więcej, zob. „Brama Wypraw: mocniejsi bossowie”. Siła ponad zwykłą liczy się w 85%, a najmniejsza to 0,25 zwykłej. Kto zdejmie rynsztunek na przyjście bossa, liczy się co najmniej w połowie swojej średniej z trzech ostatnich bossów.
 7. **Bez poprawiania HP z historii.** Sprawdzone i odrzucone: HP rosnące po łatwym tygodniu karało silne, duże gildie (boss tygodnia padał im w 19% tygodni zamiast w 64%). Pomiar członków sam nadąża za ich rozwojem.
-8. **Skrzynie.** Kto choć raz zaatakował bossa, otwiera pełną. Członek, który był w gildii, gdy boss padł, ale go nie atakował, dostaje połowę złota i materiałów, bez przedmiotu i zapasów. Jedna skrzynia na postać, tydzień i bossa, do końca następnego tygodnia, także po odejściu z gildii (za bossów, których się atakowało). Gdy w skrzyni jest przedmiot, a plecak jest pełny, skrzynia czeka.
+8. **Skrzynie.** Kto choć raz zaatakował bossa, otwiera pełną. Członek, który był w gildii, gdy boss padł, ale go nie atakował, dostaje połowę złota i materiałów, bez przedmiotu i zapasów (od 0.8.63 taką samą skrzynię jak atakujący, zob. „Brama Wypraw: ta sama skrzynia dla każdego”). Jedna skrzynia na postać, tydzień i bossa, do końca następnego tygodnia, także po odejściu z gildii (za bossów, których się atakowało). Gdy w skrzyni jest przedmiot, a plecak jest pełny, skrzynia czeka.
 9. **Nagrody.** Boss dnia: 30 + 11–18 × poziom złota, 5–8 materiałów krainy bossa i z szansą 15% przedmiot epicki–mityczny. Boss tygodnia: 120 + 56 × poziom złota, 10 lepszych materiałów (od epickich), na pewno jeden przedmiot legendarny–boski i z szansą 60% 4 paczki zapasów. Pełny tydzień na 250. poziomie, dziś → po zmianie: złoto 28 280 → 35 300, przedmioty epickie 0,80 → 0,72, legendarne 0,15 → 1,00, mityczne 0,04 → 0,15, boskie 0,01 → 0,025, paczki zapasów 16 → 2,4.
 10. **Sława.** 20 za bossa dnia i 70 za bossa tygodnia, razem do 190 (trasa: do 170).
 11. **Dołączenie i odejście w tygodniu.** Nowy członek atakuje od razu, a HP podnosi dopiero następnym bossom. Gildia założona w środku tygodnia ma te same zasady: wcześniejsi bossowie są dla niej zaległi.
@@ -4101,7 +4101,7 @@ Brama ma bossów tam, gdzie włączona jest `GUILD_GATE`: w grze od 0.8.45.
     - Start w niedzielę: tego dnia nie ma bossa ani Nemezis, a ekran mówi „Pierwszy boss stanie tu dziś o północy.”
     - Nic zdobytego nie przepada: skrzynie pokonanych strażników trasy czekają tyle, ile by czekały, a ich Sława się liczy. Przepada tylko etap w toku i jego minuty.
     - Bossowie mają w bazie etapy 11–17, a strażnicy trasy 1–7, więc w tygodniu startu stoją w jednym wierszu tygodnia i nie zderzają się skrzyniami. Migracja 0209 dodaje trzy kolumny (`gate_at`, `starts`, `strengths`).
-13. **Symulacja** (`tools/guild-gate-sim.mjs`, 200 tygodni na wiersz, 3–20 osób, poziomy 50–300). Rodzaje gildii (kto ile dni gra) są założeniem, nie spisem prawdziwych gildii: przed włączeniem i po pierwszym tygodniu warto sprawdzić je spisem (`game-census`, tylko sumy).
+13. **Symulacja** (`tools/guild-gate-sim.mjs`, 200 tygodni na wiersz, 3–20 osób, poziomy 50–300). Rodzaje gildii (kto ile dni gra) są założeniem, nie spisem prawdziwych gildii: przed włączeniem i po pierwszym tygodniu warto sprawdzić je spisem (`game-census`, tylko sumy). Spis z 23.12.2026 i nowe HP: „Brama Wypraw: mocniejsi bossowie”.
 
 | Gildia | Boss dnia w swoim dniu | Boss tygodnia przychodzi | Boss tygodnia pada |
 |---|---|---|---|
@@ -4172,7 +4172,7 @@ Autor (22.12.2026): „Brakuje animacji i wartości liczbowej paska HP w Bramie 
 Autor (22.12.2026): „Otwarcie skrzyni w Bramie Wypraw też powinno być ładnie zanimowane”. Nagranie z Bramy (3208) przyjęte, a zaraz potem: „Te otwarcie skrzyni co w Bramie Wypraw to możesz też zrobić w innych miejscach w Gildii”.
 
 1. **Co widać.** Po „Otwórz skrzynię” Brama ciemnieje, skrzynia wychodzi z wnęki na środek, drży, przez szczeliny bije światło, wieko odskakuje z błyskiem i promieniami, złoto tryska i opada. Dookoła skrzyni wysuwa się okienko z zawartością: złoto się dolicza, materiały i zapasy wpadają kolejno na swoje miejsca, a przedmiot wychodzi na końcu, sam, w słupie światła koloru swojej rzadkości. Zostaje okienko z otwartą skrzynią u góry i zawartością do dotykania jak dotąd.
-2. **Czas** (`src/client/gate-chest-plan.js`). Skrzynia bez przedmiotu 2,5 s, z epickim do 3,5 s, z legendarnym około 3,7 s, z mitycznym 4,1 s, z boskim 4,4 s: im rzadszy przedmiot, tym dłużej wisi w świetle. Liczba materiałów nie wydłuża animacji. Od drugiej skrzyni pod rząd (minuta od poprzedniej, z dowolnego miejsca) 1,3 s, ale chwila przedmiotu legendarnego i rzadszego zostaje cała. Połowa skrzyni drży słabiej, bez promieni i z mniejszą ilością złota.
+2. **Czas** (`src/client/gate-chest-plan.js`). Skrzynia bez przedmiotu 2,5 s, z epickim do 3,5 s, z legendarnym około 3,7 s, z mitycznym 4,1 s, z boskim 4,4 s: im rzadszy przedmiot, tym dłużej wisi w świetle. Liczba materiałów nie wydłuża animacji. Od drugiej skrzyni pod rząd (minuta od poprzedniej, z dowolnego miejsca) 1,3 s, ale chwila przedmiotu legendarnego i rzadszego zostaje cała. Połowa skrzyni drży słabiej, bez promieni i z mniejszą ilością złota (od 0.8.63 połówek nie ma; tak otwiera się już tylko pusta skrzynia z Podboju).
 3. **Skrzynia Nemezis** jest większa, z czarnego dębu i żelaza, z rogatą czaszką, i świeci na fioletowo. Fiolet, bo w tej skrzyni nie ma przedmiotów epickich, więc światło skrzyni nie myli się ze światłem przedmiotu. We wnęce bramy stoi od razu jej własna mała skrzynia (`gate-nemesis-chest`), nie ta co u bossów dnia.
 4. **Najpierw odpowiedź serwera**, potem animacja tego, co naprawdę było w skrzyni. Gdy serwer odmówi, nic się nie otwiera. Dotknięcie, Escape albo „wstecz” kończą animację od razu; kończy ją też schowanie strony.
 5. **Oszczędne albo wyłączone animacje**, strona w tle i skrzynia, której obrazki jeszcze się nie wczytały: od razu okienko z otwartą skrzynią, bez ruchu.
@@ -4327,14 +4327,14 @@ Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór na
 
 ## Nowe kroki starszych wierzchowców (3312, 3324–3326, 3342–3345, 0.8.63, 23.12.2026)
 
-Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że teraz animowane są one jakoś o wiele płynniej i warto byłoby podrównać te starsze opcje pod tym względem”. Przyjęte bez uwag: Koń (3312), Kuc (3324), Rumak (3325), siwy koń towarzyszy (3326), Renifer (3344) i Jeleń (3345). Odrzucone i poprawione: Tygrys szablozębny (3342, „powinny mu się przednie łapy uginać tak jak dziś”) i Żubr (3343, „broda nie powinna się tak kołysać i trochę powinien racice uginać”).
+Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że teraz animowane są one jakoś o wiele płynniej i warto byłoby podrównać te starsze opcje pod tym względem”. Przyjęte bez uwag: Koń (3312), Kuc (3324), Rumak (3325), siwy koń towarzyszy (3326), Renifer (3344) i Jeleń (3345). Odrzucone i poprawione: Tygrys szablozębny (3342, „powinny mu się przednie łapy uginać tak jak dziś”) i Żubr (3343, „broda nie powinna się tak kołysać i trochę powinien racice uginać”). Poprawiony Żubr (3354) jest przyjęty, a poprawiony Tygrys (3364) odrzucony: „to wygląda jakby mu się łapa przednia wyrywała całkowicie nie powinno tak być”. Dlatego 0.8.63 zostawia Tygrysowi dotychczasowy chód, a nowy dostanie w jednej z następnych wersji.
 
 1. **Skąd była różnica.** Koń miał 8 obrazków na sekundę, więc każdy stał przez jedną ósmą sekundy. Między nimi ruszały się naprawdę tylko nogi i ogon, a głowa, szyja i grzywa były jednym sztywnym obrazkiem przesuwanym o piksel lub dwa.
 2. **Ten sam wierzchowiec, tylko lepiej się rusza.** Chód powstaje z rysunku, który wierzchowiec ma od początku (`tools/gait-rig.py`). Kolory, wielkość, siodło i miejsce jeźdźca zostają.
    - **24 obrazki na sekundę**, każdy inny.
    - **Kopyta nie ślizgają się:** na ziemi cofają się dokładnie z drogą (94 piksele na sekundę).
    - **Cztery takty chodu:** kolano, pęcina i staw skokowy zginają się jak u prawdziwego konia, szyja kiwa, a grzywa, wodze, strzemię i ogon idą za ruchem.
-   - **Każdy ma coś swojego:** Kuc drepcze szybciej (20 obrazków na krok zamiast 24), Rumak ciężko stawia wielkie kopyta, Tygrys skrada się, porusza łopatkami i podwija pod siebie przednie łapy jak w dotychczasowym chodzie, Żubr stąpa ciężko i zgina racice, a Renifer i Jeleń niosą głowy bez drgnięcia poroża.
+   - **Każdy ma coś swojego:** Kuc drepcze szybciej (20 obrazków na krok zamiast 24), Rumak ciężko stawia wielkie kopyta, Żubr stąpa ciężko i zgina racice, a Renifer i Jeleń niosą głowy bez drgnięcia poroża.
    - **Uniesiona noga zawsze się zgina** w kolanie i nad kopytem, a łapa kota podwija się cała. To, co zwisa, nie kołysze się samo: broda Żubra idzie tylko z głową.
    - **Obrazki są od razu w wielkości gry**, więc przeglądarka niczego nie skaluje.
    - **Tygrys** ma za wzór pierwszy obrazek swojego dotychczasowego chodu (`art/references/mounts/sabertooth-walk.png`), bo w pierwszym rysunku brakuje mu ogona i części łap.
@@ -21963,3 +21963,82 @@ Zgłoszenie gracza (poz. 303) przekazane przez autora: „Robiłem przemianę ma
 1. **Nic nie ginie.** Materiał zlecony na Stole rozbiórki od razu znika z Plecaka i czeka w kolejce Stołu, a kamienie i inne towary ze Skrzyni Konta liczą się w warsztatach razem z tymi z Plecaka. Plecak nie mówił ani o jednym, ani o drugim, a przy pustej kieszeni pisał „Nie masz jeszcze…”.
 2. **Teraz** nad zawartością kieszeni stoi „W kolejce Stołu rozbiórki: 120 szt.” (tylko przy Materiałach) i „W Skrzyni Konta: 12 450 szt.” (przy Materiałach, Częściach, Ziołach, Miksturach, Minerałach i Spiżarni). Stuknięcie prowadzi do Stołu albo do Skrzyni. Pusta kieszeń, której towary leżą gdzie indziej, mówi „Ta kieszeń plecaka jest pusta.”
 3. **Kod:** `elsewhere` i `emptyPocket` w `src/client/screens/character.js`, `chestPieces` w `src/client/chest-goods.js`. **Test:** `test/pocket-elsewhere-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Kropka w zakładkach Encyklopedii (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 18) przekazane przez autora: „mam kropkę w encyklopedii po pokonaniu bossa pod bramą ale nie mam czego dotyczy”.
+
+1. **Przyczyna.** Zakładka z czekającą skrzynią miała kropkę w prawym górnym rogu. Na telefonie róg „Materiałów” leży pod boczną zakładką graczy online, więc na książce świeciła kropka, a w zakładkach nie było widać żadnej.
+2. **Teraz** zakładka z czekającą skrzynią ma złotą ramkę, złoty napis i kropkę pośrodku u góry, gdzie boczne zakładki nie sięgają.
+3. **Kod:** `.encyclopedia-tab--ready` w `src/client/styles.css`. Obejrzane na 320, 412, 1366 i 1920 px.
+
+## Nowe grządki w trakcie uprawy (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 89) przekazane przez autora: „25 poziom rolnictwa a nie mam odblokowanych pól”.
+
+1. **Przyczyna.** Pole w trakcie uprawy rysowało kłódki od liczby grządek z chwili sadzenia, a nie od poziomu Rolnictwa. Gdy 25. poziom przyszedł w trakcie uprawy, przy grządkach z tego poziomu stała kłódka „poz. 25”. Grządki były odblokowane, tylko pole tego nie pokazywało.
+2. **Teraz** takie grządki są od razu otwarte, z podpisem „nowa”, tytuł liczy je do pola („9 z 16”), a pod polem stoi „Nowe grządki (3) obsiejesz, gdy ustawisz następną uprawę.”. Zlecenia ustawione w kolejce wcześniej zostają takie, jakie były.
+3. **Kod:** `growingField` w `src/client/screens/professions.js`. **Test:** `test/farm-board-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Brama Wypraw: ta sama skrzynia dla każdego (0.8.63, 23.12.2026)
+
+Wiadomość gracza przekazana przez autora: „Godzina 9 rano, Boss z bramy wypraw już leży martwy, a ja dostaję połowę materiałów w skrzyni za niego, bo nie miałam nawet szans, żeby go zobaczyć i uderzyć.” Autor (23.12.2026): „Albo nie powinno być połowy materiałów za brak uderzenia albo i powinien być silniejszy a najlepiej dwa jednocześnie”, a potem: „no trzeba tak ustawić żeby było po co bić w sensie zbić go rzeczywiście, bo trudno jak prawie wszyscy w gildii nie zaatakują i niech każdy dostaje wszystko”.
+
+1. **Było:** kto nie zaatakował bossa, dostawał połowę złota i materiałów, bez przedmiotu i zapasów.
+2. **Jest:** każdy, kto był w gildii, gdy boss padł, otwiera taką samą skrzynię: całe złoto, materiały, przedmiot z tą samą szansą (u Nemezis na pewno) i zapasy. Powodem do bicia jest samo pokonanie bossa: gdy prawie nikt nie zaatakuje, boss stoi i skrzyni nie ma dla nikogo.
+3. **Bez zmian.** Kto dołączył po upadku bossa, nie dostaje jego skrzyni. Kto bossa zaatakował, a potem odszedł z gildii, swoją skrzynię zachowuje. Kto w tygodniu zmieni gildię, otwiera jedną skrzynię na etap tygodnia, nawet gdy padli bossowie obu gildii.
+4. **Skrzynie, które już czekają,** też są całe, bo zawartość liczy się przy otwarciu. Połówki otwarte przed tą wersją zostają połówkami.
+5. **Usunięte:** `absentShare`, `chestHalf` i słabsze otwarcie połowy skrzyni. Słabiej (`empty`) otwiera się już tylko pusta skrzynia z Podboju.
+6. **Kod:** `gateChestPlan` w `src/engine/guild-gate.js`, `GATE_CHESTS_SQL` w `src/server/guild-gate.js`, słowa w `data/guilds.json` (`gate.texts.how`). **Testy:** `test/guild-gate.test.js`, `test/gate-chest.test.js`, `test/gate-chest-page.test.js`.
+
+## Brama Wypraw: mocniejsi bossowie (0.8.63, 23.12.2026)
+
+Ta sama wiadomość gracza co wyżej, dalej: „Czy Boss nie powinien być mocniejszy, żeby więcej osób mogło go uderzyć?” Autor (23.12.2026): „no trzeba tak ustawić żeby było po co bić w sensie zbić go rzeczywiście, bo trudno jak prawie wszyscy w gildii nie zaatakują i niech każdy dostaje wszystko”.
+
+1. **Zasada.** Boss pada dopiero wtedy, gdy zaatakuje większość grających członków. Gdy prawie nikt nie bije, boss stoi, i tak ma być. Zmienia się tylko długość paska. Osłabianie bossa wieczorem i liczenie HP z wczorajszych wejść, o których była mowa wcześniej, odpadły.
+2. **Prawdziwy obraz** (bossowie z 22 i 23.12.2026; mediany, a liczby o upadku i atakujących z gildii, w których boss policzył co najmniej 8 członków):
+   - boss z 23.12 padł o 5:22, 5 godzin po przyjściu;
+   - zaatakowało go 40% policzonych członków (tych, którzy grali w ostatnich 2 dniach), a w grze było tego dnia 91% z nich;
+   - tylko 54% tych, którzy weszli tego dnia do gry, zrobiło to przed upadkiem;
+   - użyte ataki: 39% z możliwych (3 na policzonego), a kto atakuje, robi średnio 2,9 ataku;
+   - atak zabiera 1,55 raza tyle co zwykły atak zmierzony przy przyjściu bossa: klasa dnia, podcięcia (co czwarty atak) i zbiórki. Poza klasą dnia to średnio ×1,25;
+   - pierwsze wejście dnia: 23% przed 1:00, 63% przed 9:00, 81% przed południem;
+   - gdy Bestia stoi cały dzień, bije ją 93% aktywnych członków dużych gildii; w dniach, w których cel padał w trakcie, 53–70%.
+3. **Długości paska.** Pierwsze kolumny mówią, jaka część policzonych członków musi zaatakować (boss dnia / Nemezis). Dalej jest tydzień 14–20.12 rozegrany na nowo dla gildii z 10 i więcej grającymi, z prawdziwymi dniami, godzinami, siłą i zwyczajami członków.
+
+| Boss dnia / Nemezis (ataków na członka) | Musi zaatakować, po 3 ataki | Musi zaatakować, średnio 2,9 ataku | Boss w swoim dniu | Pada o | Weszło przed upadkiem | Nemezis pada |
+|---|---|---|---|---|---|---|
+| dotąd: 1,2–1,45 / 2 | 41% / 59% | 43% / 62% | 100% | 6:50 | 53% | 88% |
+| ×1,25 / 2,25 | 51% / 67% | 53% / 71% | 97% | 8:18 | 66% | 71% |
+| ×1,4 / 2,25 | 57% / 67% | 60% / 71% | 94% | 9:35 | 73% | 65% |
+| **×1,5 / 2,4** | **62% / 71%** | **65% / 75%** | **88%** | **10:35** | **79%** | **53%** |
+| ×1,6 / 2,5 | 66% / 74% | 69% / 78% | 81% | 11:01 | 84% | 30% |
+| ×1,75 / 2,6 | 72% / 77% | 75% / 81% | 66% | 11:50 | 90% | 16% |
+| ×2 / 2,75 | 82% / 82% | 86% / 86% | 33% | 12:24 | 97% | 1% |
+
+4. **Wybrane: półtora raza więcej HP.** Boss dnia ma 1,8 / 1,9 / 1,95 / 2,05 / 2,1 / 2,2 ataku na policzonego członka, a Nemezis 2,4. Musi więc zaatakować około dwóch na trzech grających, a Nemezis trzech z czterech. Gdy bije połowa, boss dnia pada w około 5% dni, gdy 60%, w około 25%, gdy 70%, w około 80%, a gdy 80%, prawie zawsze. Przy ×1,6 i więcej zapas jest za mały: do policzonych należy też ten, kto zajrzał raz, a w grze jest danego dnia 91% z nich. Gdyby z będących w grze atakowało tylko 75%, boss padałby w swoim dniu w 64% dni przy ×1,5, w 49% przy ×1,6 i w 30% przy ×1,75.
+5. **Gildia bez podcięć i zbiórek** potrzebuje 77% policzonych zamiast 62%, więc współpraca też się liczy.
+6. **Bez zmian:** pomiar siły członków, liczenie grających z ostatnich 2 dni, 3 ataki, klasa dnia, podcięcia, Róg zbiórki i to, że niepokonany boss czeka do końca tygodnia. Boss, który już stoi, zostaje przy swoim HP. Mocniejsi są ci, którzy przyjdą po wydaniu.
+7. **Symulacja** (`tools/guild-gate-sim.mjs`) ma teraz siłę, godziny i ataki członków ze spisu, a rodzaje gildii według niego. Nowe tabele: `--needed` (ilu musi zaatakować), `--most` (jak często boss pada, gdy atakuje dana część), `--bar`. Przy nowych HP, gildie 20 osób:
+
+| Gildia | Boss w swoim dniu | Nemezis przychodzi | Nemezis pada |
+|---|---|---|---|
+| zgrana | 99% | 100% | 96% |
+| aktywna | 93% | 100% | 65% |
+| zwykła (atakuje mniej więcej 6 na 10) | 40%, ale do niedzieli zwykle cała szóstka | 95% | 5% |
+| luźna (atakuje co drugi z będących w grze) | 2% | 0% | 0% |
+
+8. **Nagrody.** Z tą samą skrzynią dla każdego i nowymi HP członek dużej aktywnej gildii na 250. poziomie dostaje z Bramy średnio 32 300 złota tygodniowo zamiast 26 800 i 1,7 przedmiotu zamiast 1,0 (legendarnych i rzadszych 0,97 zamiast 0,72). To około 2% więcej epickich i 5–6% więcej legendarnych i mitycznych przedmiotów, niż aktywny gracz zbiera w tygodniu ze wszystkiego (`tools/loot-flow.mjs`). Nikt nie dostaje więcej, niż dotąd dawała pełna skrzynia.
+9. **Teksty.** W „Zasadach” Bramy nowa linijka: „Boss padnie dopiero wtedy, gdy zaatakuje go większość z nich, najlepiej wszystkimi atakami.”, a o Nemezis „Jest najsilniejsza z nich”.
+10. **Kod:** `gate.days` i `gate.week` w `data/guilds.json`. **Spis** (`tools/gate-census.mjs`, „Brama w liczbach”) jest na gałęzi roboczej: puszczony jeszcze raz po kilku dniach pokaże, czy gildie nadążają. **Testy:** `test/guild-gate.test.js` („a boss falls only when most of the members counted attack it”, „a guild that plays beats all six”).
+
+## Towarzysza można zawołać z powrotem (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza przekazane przez autora: gracz zwerbował Strażnika, a potem nacisnął przy nim „Odpraw”, bo wziął to za wysłanie na wyprawę („Strażnikowi kazałem iść na odprawę i też zniknął”).
+
+1. **Przyczyna.** Na stronie towarzysza „Odpraw” stało obok „Idź na wyprawy” i „Zostań w kwaterze”, w tym samym wyglądzie, a okienko pisało tylko, że towarzysz „odejdzie na dobre”. Cofnąć się tego nie dało, a nowi kandydaci przychodzą dopiero w poniedziałek.
+2. **Przycisk** nazywa się teraz „Zwolnij na zawsze”. Stoi cicho we własnej linijce na końcu karty, z dala od przełącznika wypraw. Okienko z czerwonym przyciskiem mówi, że to nie jest wysłanie na wyprawę, co przepadnie (relacja, z nazwą stopnia powyżej pierwszego) i do którego dnia można się rozmyślić.
+3. **Powrót.** Zwolniony czeka w Kwaterach pod towarzyszami, w części „Odeszli niedawno”, do końca siódmego dnia po zwolnieniu, a czeka tam najwyżej czworo ostatnich (`companions.recall` w `data/balance.json`). „Zawołaj z powrotem” jest za darmo i wymaga wolnego posłania. Towarzysz wraca cały: z relacją, rozmowami, historią i własnym ekwipunkiem, bez przedmiotów oddanych do plecaka i bez drugiego prezentu tygodnia. Gdy na wyprawy chodzi już dwóch, wraca jako rezerwowy, tak jak przy werbunku.
+4. **Zwolnieni wcześniej w tym tygodniu.** Po nich został tylko numer, ale z numeru gra losuje tę samą osobę: imię, klasę, cechy i umiejętności. Czekają w tej samej części do końca tygodnia, z relacją od zera, a ich prezent tego tygodnia liczy się jako odebrany. Kod tego jest osobno (`src/server/departed-before.js` i `test/departed-before.test.js`) i można go usunąć po 4.01.2027.
+5. **Nagrana kwestia** narratora o Kwaterach (`settlement-quarters`) zostaje ze słowem „odprawisz”, bo ma nagranie.
+6. **Kod:** `departing`, `recallable` i `recallUntil` w `src/engine/companions.js`, `recallCompanion` i `departedOf` w `src/server/settlement.js` (`departed` w Osadzie postaci, bez zmiany bazy), `dismissButton` i `departedSection` w `src/client/companions.js`. **Testy:** `test/companion-recall.test.js`, `test/companion-recall-page.test.js`, `test/departed-before.test.js`. Obejrzane na 320, 390, 768, 1366 i 1920 px.
