@@ -1,0 +1,14 @@
+{
+  "id": "scene-under-bridge",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape seen from the bank of a stream under an old timber road bridge: the thick wooden beams and planks of the bridge cross the whole upper part of the picture from edge to edge, heavy log posts hold it on the left and on the right, a shallow stream flows under it at the back, a flat bank of gravel and grass in front, willows and pale daylight behind the bridge, the lower middle of the picture calm and empty so that one figure can stand there, wide panorama for a background, clear readable shapes, no readable text, no border, no frame, no people, no animals, muted palette of browns, grey-blues and deep greens",
+  "style": "src/client/art/lands/backwaters.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
