@@ -1,0 +1,14 @@
+{
+  "id": "scene-crossroads",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, a crossroads in an old forest by day: one wide rutted dirt road comes from the front and splits into two roads that go away to the left and to the right between tall dark spruces and oaks, a plain old wooden signpost with two blank boards stands where the roads part, moss and ferns at the edges, pale misty light between the trees, the lower middle of the picture calm and empty so that one figure can stand there, wide panorama for a background, clear readable shapes, no readable text, no border, no frame, no people, no animals, muted palette of deep greens and earthy browns",
+  "style": "src/client/art/event-scenes/forest-ambush.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
