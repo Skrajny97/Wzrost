@@ -1,8 +1,8 @@
 diff --git a/data/balance.json b/data/balance.json
-index 42e0f3051..4837412f4 100644
+index 42e0f3051..052814252 100644
 --- a/data/balance.json
 +++ b/data/balance.json
-@@ -32,11 +32,10 @@
+@@ -32,29 +32,28 @@
        "share": 0.667,
        "fromLevel": 1,
        "fullLevel": 50
@@ -14,19 +14,28 @@ index 42e0f3051..4837412f4 100644
        "companions": 0.5,
        "players": 0.25
      }
-@@ -48,11 +47,11 @@
+   },
+   "character": {
+-    "hpBase": 65,
++    "hpBase": 80,
+     "hpPerVitality": 5,
+     "manaBase": 20
    },
    "statRule": {
      "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich, więc nową formę od razu widać po HP. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz.",
      "pointsPerLevel": 14,
      "fullLevel": 50,
 -    "levelHp": 15.5,
-+    "levelHp": 29,
-     "evolutionHp": [1.17, 1.4, 1.72, 2.03, 2.34],
-     "companionLevelHp": 0.4
+-    "evolutionHp": [1.17, 1.4, 1.72, 2.03, 2.34],
+-    "companionLevelHp": 0.4
++    "levelHp": 32,
++    "evolutionHp": [1.2, 1.6, 2.2, 2.8, 3.4],
++    "companionLevelHp": 0.18
    },
    "skills": {
      "unlockClassLevel": 10,
+     "maxLevel": 20,
+     "pointsPerClassLevel": 1,
 @@ -316,7 +315,8 @@
      "recoveryAfterFight": 0.15,
      "restBonusByMinutes": [[1, 0], [30, 0], [60, 0.05], [240, 0.1]],
@@ -38,7 +47,7 @@ index 42e0f3051..4837412f4 100644
 +  "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
  }
 diff --git a/data/classes.json b/data/classes.json
-index 477afc74d..f60029f1c 100644
+index 477afc74d..0bebecfc5 100644
 --- a/data/classes.json
 +++ b/data/classes.json
 @@ -6,26 +6,26 @@
@@ -48,13 +57,14 @@ index 477afc74d..f60029f1c 100644
      "baseStats": { "strength": 8, "dexterity": 4, "vitality": 8, "endurance": 8, "intellect": 2, "wisdom": 2, "perception": 3, "will": 4 },
      "growth": { "strength": 2, "endurance": 2 },
 -    "perClassLevel": { "hp": 11, "mana": 1 },
-+    "perClassLevel": { "hp": 9.5, "mana": 1 },
++    "perClassLevel": { "hp": 4, "mana": 1 },
      "statGives": {
        "strength": {},
 -      "dexterity": { "speed": 0.07, "dodge": 0.6 },
-+      "dexterity": { "speed": 0.35, "dodge": 0.6 },
-       "vitality": { "hp": 2.8 },
+-      "vitality": { "hp": 2.8 },
 -      "endurance": { "armor": 4, "magicResist": 2.5 },
++      "dexterity": { "speed": 0.18, "dodge": 0.6 },
++      "vitality": { "hp": 3.6 },
 +      "endurance": { "armor": 3.2, "magicResist": 1.5 },
        "intellect": { "skills": 0.45 },
 -      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
@@ -67,27 +77,24 @@ index 477afc74d..f60029f1c 100644
      "autoPoints": { "strength": 4, "vitality": 4, "endurance": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.11], [12, 0.12], [16, 0.135], [20, 0.15], [25, 0.1503], [30, 0.1317], [35, 0.1232], [40, 0.1187], [44, 0.1196], [48, 0.1151], [50, 0.1161], [70, 0.1258], [100, 0.1428], [150, 0.1662], [200, 0.1921], [250, 0.2142], [300, 0.2363], [350, 0.2414], [400, 0.2439], [500, 0.2474]],
-+    "statDamage": [[1, 0.145], [7, 0.145], [12, 0.151], [20, 0.2], [30, 0.241], [42, 0.171], [50, 0.184], [70, 0.199], [100, 0.227], [150, 0.264], [200, 0.305], [250, 0.34], [300, 0.375], [350, 0.383], [400, 0.388], [500, 0.392]],
++    "statDamage": [[1, 0.155], [7, 0.155], [12, 0.167], [20, 0.223], [30, 0.272], [42, 0.195], [50, 0.15], [62, 0.115], [85, 0.141], [125, 0.151], [150, 0.167], [225, 0.171], [260, 0.192], [310, 0.229], [350, 0.209], [395, 0.177], [440, 0.164], [500, 0.164]],
      "weapons": ["sword", "axe"],
      "offhands": ["shield"],
      "armor": ["helmet", "chainmail"]
    },
    {
-@@ -35,25 +35,25 @@
-     "role": "dystans",
-     "description": "Strzela z tylnej linii. Jest szybki i celny, ale słabo znosi ciosy.",
+@@ -37,23 +37,23 @@
      "position": "back",
      "baseStats": { "strength": 3, "dexterity": 8, "vitality": 6, "endurance": 4, "intellect": 2, "wisdom": 3, "perception": 7, "will": 4 },
      "growth": { "dexterity": 2, "perception": 2 },
--    "perClassLevel": { "hp": 4, "mana": 1 },
-+    "perClassLevel": { "hp": 3.5, "mana": 1 },
+     "perClassLevel": { "hp": 4, "mana": 1 },
      "statGives": {
 -      "strength": { "plain": 0.6 },
 -      "dexterity": { "speed": 1, "dodge": 3 },
 -      "vitality": { "hp": 2.5 },
 +      "strength": { "plain": 0.4 },
 +      "dexterity": { "speed": 0.5, "dodge": 3 },
-+      "vitality": { "hp": 3.3 },
++      "vitality": { "hp": 3.1 },
        "endurance": { "armor": 1.2 },
 -      "intellect": { "skills": 0.45 },
 -      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
@@ -102,23 +109,26 @@ index 477afc74d..f60029f1c 100644
      "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.1], [12, 0.103], [16, 0.107], [20, 0.107], [25, 0.1041], [30, 0.1039], [35, 0.1016], [40, 0.098], [44, 0.094], [48, 0.0872], [50, 0.084], [100, 0.085], [200, 0.0855], [300, 0.086], [400, 0.0865], [500, 0.087]],
-+    "statDamage": [[1, 0.0607], [7, 0.0607], [12, 0.0409], [19, 0.0675], [29, 0.109], [40, 0.0933], [50, 0.0806], [100, 0.0814], [200, 0.0838], [300, 0.0838], [400, 0.0838], [500, 0.0838]],
++    "statDamage": [[1, 0.0546], [7, 0.0546], [12, 0.038], [19, 0.0735], [29, 0.12], [40, 0.1], [50, 0.0845], [62, 0.0714], [85, 0.0814], [125, 0.071], [150, 0.0718], [225, 0.0548], [260, 0.0661], [310, 0.0588], [350, 0.0508], [395, 0.0516], [440, 0.0455], [500, 0.0455]],
      "weapons": ["bow"],
      "offhands": ["quiver"],
      "armor": ["hood", "tunic"]
    },
    {
-@@ -65,24 +65,23 @@
+@@ -63,26 +63,25 @@
+     "role": "magia",
+     "description": "Rzuca zaklęcia żywiołów z tylnej linii. Magii nie da się uniknąć ani zatrzymać pancerzem, ale mag jest kruchy.",
      "position": "back",
      "baseStats": { "strength": 1, "dexterity": 4, "vitality": 7, "endurance": 3, "intellect": 9, "wisdom": 5, "perception": 4, "will": 4 },
      "growth": { "intellect": 2, "wisdom": 2 },
-     "perClassLevel": { "hp": 3, "mana": 3 },
+-    "perClassLevel": { "hp": 3, "mana": 3 },
++    "perClassLevel": { "hp": 4, "mana": 3 },
      "statGives": {
 -      "strength": { "plain": 0.6 },
 +      "strength": { "plain": 0.4 },
        "dexterity": { "speed": 0.06, "dodge": 0.5 },
 -      "vitality": { "hp": 2.2 },
-+      "vitality": { "hp": 3.1 },
++      "vitality": { "hp": 2.8 },
        "endurance": { "armor": 1 },
        "intellect": {},
 -      "wisdom": { "blows": 0.8, "mana": 3, "heals": 0.8, "potions": 0.3 },
@@ -131,7 +141,7 @@ index 477afc74d..f60029f1c 100644
      "autoPoints": { "intellect": 4, "vitality": 4, "wisdom": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.52], [5, 0.47], [8, 0.375], [10, 0.32], [12, 0.275], [14, 0.239], [16, 0.21], [18, 0.187], [20, 0.1685], [22, 0.1533], [25, 0.137], [30, 0.115], [35, 0.0992], [40, 0.0878], [44, 0.0804], [48, 0.0744], [50, 0.0716], [100, 0.0735], [150, 0.076], [200, 0.084], [250, 0.089], [300, 0.092], [400, 0.093], [500, 0.094]],
-+    "statDamage": [[1, 0.205], [7, 0.205], [12, 0.11], [19, 0.098], [27, 0.0832], [37, 0.162], [50, 0.141], [100, 0.146], [150, 0.15], [200, 0.165], [250, 0.175], [300, 0.183], [400, 0.187], [500, 0.188]],
++    "statDamage": [[1, 0.205], [7, 0.205], [12, 0.11], [19, 0.0978], [27, 0.0855], [37, 0.165], [50, 0.111], [62, 0.0742], [85, 0.0911], [125, 0.081], [150, 0.0836], [225, 0.11], [260, 0.12], [310, 0.109], [350, 0.0996], [395, 0.0645], [440, 0.0676], [500, 0.0676]],
      "weapons": ["staff"],
      "offhands": ["focus"],
      "armor": ["hood", "robe"]
@@ -144,7 +154,7 @@ index 477afc74d..f60029f1c 100644
      "baseStats": { "strength": 3, "dexterity": 3, "vitality": 5, "endurance": 5, "intellect": 6, "wisdom": 8, "perception": 3, "will": 4 },
      "growth": { "wisdom": 2, "intellect": 2 },
 -    "perClassLevel": { "hp": 10, "mana": 2 },
-+    "perClassLevel": { "hp": 6, "mana": 2 },
++    "perClassLevel": { "hp": 4, "mana": 2 },
      "statGives": {
 -      "strength": { "plain": 0.4 },
 +      "strength": { "plain": 0.3 },
@@ -164,7 +174,7 @@ index 477afc74d..f60029f1c 100644
      "autoPoints": { "intellect": 4, "vitality": 4, "wisdom": 2 },
      "recovery": { "base": 0.07 },
 -    "statDamage": [[1, 0.3], [12, 0.23], [14, 0.1975], [16, 0.173], [18, 0.154], [20, 0.139], [22, 0.1267], [25, 0.1115], [30, 0.0935], [35, 0.081], [40, 0.0715], [44, 0.0655], [48, 0.0625], [50, 0.0605], [100, 0.0635], [150, 0.068], [200, 0.08], [250, 0.089], [300, 0.096], [400, 0.097], [500, 0.098]],
-+    "statDamage": [[1, 0.173], [7, 0.173], [12, 0.105], [20, 0.129], [30, 0.191], [40, 0.172], [50, 0.156], [100, 0.165], [150, 0.176], [200, 0.204], [250, 0.227], [300, 0.245], [400, 0.248], [500, 0.251]],
++    "statDamage": [[1, 0.173], [7, 0.173], [12, 0.105], [20, 0.129], [30, 0.182], [40, 0.166], [50, 0.118], [62, 0.0841], [85, 0.0883], [125, 0.0879], [150, 0.0907], [225, 0.139], [260, 0.142], [310, 0.151], [350, 0.118], [395, 0.0968], [440, 0.0903], [500, 0.0903]],
      "weapons": ["aspergillum"],
      "offhands": ["shield", "focus"],
      "armor": ["cowl", "surplice"]
@@ -177,14 +187,14 @@ index 477afc74d..f60029f1c 100644
      "baseStats": { "strength": 4, "dexterity": 8, "vitality": 7, "endurance": 5, "intellect": 2, "wisdom": 1, "perception": 7, "will": 3 },
      "growth": { "dexterity": 2, "perception": 2 },
 -    "perClassLevel": { "hp": 5, "mana": 1 },
-+    "perClassLevel": { "hp": 4.5, "mana": 1 },
++    "perClassLevel": { "hp": 4, "mana": 1 },
      "statGives": {
 -      "strength": { "plain": 0.6 },
 -      "dexterity": { "speed": 1, "dodge": 3 },
 -      "vitality": { "hp": 2.5 },
 +      "strength": { "plain": 0.4 },
 +      "dexterity": { "speed": 0.5, "dodge": 3 },
-+      "vitality": { "hp": 3.3 },
++      "vitality": { "hp": 3.1 },
        "endurance": { "armor": 1.2 },
 -      "intellect": { "skills": 0.45 },
 -      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
@@ -198,14 +208,14 @@ index 477afc74d..f60029f1c 100644
      "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.09], [12, 0.095], [16, 0.1], [20, 0.106], [25, 0.1194], [30, 0.1153], [35, 0.1091], [40, 0.1008], [44, 0.0933], [48, 0.0855], [50, 0.082], [100, 0.082], [200, 0.0825], [300, 0.083], [400, 0.0835], [500, 0.084]],
-+    "statDamage": [[1, 0.0506], [7, 0.0506], [12, 0.0452], [19, 0.0618], [29, 0.116], [40, 0.1], [50, 0.0863], [100, 0.0863], [200, 0.0878], [300, 0.0893], [400, 0.0908], [500, 0.0908]],
++    "statDamage": [[1, 0.0437], [7, 0.0437], [12, 0.044], [19, 0.0669], [29, 0.123], [40, 0.105], [50, 0.0868], [62, 0.0717], [85, 0.0702], [125, 0.0545], [150, 0.0591], [225, 0.0534], [260, 0.0478], [310, 0.0566], [350, 0.0501], [395, 0.0425], [440, 0.0357], [500, 0.0357]],
      "weapons": ["dagger"],
      "offhands": ["misericorde"],
      "armor": ["hood", "tunic"]
    }
  ]
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 09685b2a8..8573ff59e 100644
+index 09685b2a8..d3d578898 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
 @@ -448,11 +448,11 @@
@@ -286,6 +296,19 @@ index 09685b2a8..8573ff59e 100644
          "shockLabel": "shocked"
        }
      },
+@@ -2094,11 +2094,11 @@
+     },
+     "destiny": {
+       "name": "Destiny",
+       "style": "control",
+       "description": "Destiny had another ending, but the All-Seeing turns a page in the book of fate. The fallen rise, and the enemies stand rooted to the spot.",
+-      "effect": "Once a fight, when someone in the party falls, the character turns destiny around: the fallen rises with {hp%} of max HP, the rest of the party recovers {heal%} of max HP, and every enemy loses its next turn.",
++      "effect": "Once a fight, when someone in the party falls, the character turns destiny around: the fallen rises with {hp%} of max HP, the rest of the party recovers {heal%} of max HP, and every enemy loses its next turn. Then for {afterTurns|turn|turns|turns} the whole party recovers {afterHeal%} of max HP each turn and deals {afterChorus%} more damage.",
+       "brief": "Once a fight, a fallen party member rises again, every enemy loses a move and the rest heal.",
+       "params": {
+         "stunLabel": "dazed"
+       }
+     },
 diff --git a/data/en/news.json b/data/en/news.json
 index 08db52d4b..03a5d411d 100644
 --- a/data/en/news.json
@@ -349,7 +372,7 @@ index 232cd1ab9..ac491a154 100644
    "settlement:arena.texts.tabTable": "941366888044",
    "settlement:arena.texts.tableEmpty": "1fafcca4b910",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index d0a122e17..e172a05da 100644
+index d0a122e17..c7503f22d 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -16,13 +16,13 @@
@@ -361,8 +384,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.2,
 -      "weaponDamage": 1.22,
 -      "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1, "bosses": 0.25 } },
-+      "hp": 1.04,
-+      "weaponDamage": 1.09,
++      "hp": 1,
++      "weaponDamage": 1.18,
 +      "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1 } },
        "skills": ["crushing-blow", "blood-frenzy"]
      },
@@ -378,7 +401,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.31,
 -      "weaponDamage": 1.11,
 +      "hp": 1,
-+      "weaponDamage": 1.13,
++      "weaponDamage": 1.18,
        "statDamage": 0.93,
        "autoPoints": { "strength": 4, "vitality": 4, "dexterity": 2 },
 -      "statGives": { "dexterity": { "speed": 0.2, "dodge": 1.8 } },
@@ -400,8 +423,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "strength": 3, "endurance": 2 },
 -      "hp": 1.48,
 -      "weaponDamage": 1.11,
-+      "hp": 1.14,
-+      "weaponDamage": 1.05,
++      "hp": 1,
++      "weaponDamage": 1.18,
        "trait": { "name": "Opoka", "text": "+10% pancerza i odporności na magię, a wrogowie częściej biją w Strażnika niż w resztę drużyny.", "brief": "Mocniej się broni i ściąga na siebie ciosy wrogów.", "kind": "bulwark", "params": { "armor": 0.1, "resist": 0.1, "aggro": 2 } },
        "skills": ["indomitable", "challenge"]
      },
@@ -415,8 +438,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "dexterity": 3, "perception": 2 },
 -      "hp": 1.29,
 -      "weaponDamage": 1.08,
-+      "hp": 1.14,
-+      "weaponDamage": 1.06,
++      "hp": 1,
++      "weaponDamage": 1.05,
        "trait": { "name": "Zimna krew", "text": "Krytyki zadają o 25% więcej, a pierwszy strzał w walce jest zawsze krytyczny.", "brief": "Krytyki zadają więcej, a pierwszy strzał w walce jest zawsze krytyczny.", "kind": "coldBlood", "params": { "critDamage": 0.25 } },
        "skills": ["piercing-shot", "ambush-shot"]
      },
@@ -430,7 +453,7 @@ index d0a122e17..e172a05da 100644
        "growth": { "intellect": 3, "perception": 2 },
 -      "hp": 1.31,
 -      "weaponDamage": 1.02,
-+      "hp": 1.14,
++      "hp": 1,
 +      "weaponDamage": 1.05,
        "scaling": "intellect",
        "as": { "dexterity": "intellect" },
@@ -444,7 +467,7 @@ index d0a122e17..e172a05da 100644
        "growth": { "strength": 3, "perception": 2 },
        "hp": 1,
 -      "weaponDamage": 1.15,
-+      "weaponDamage": 1.21,
++      "weaponDamage": 1.05,
        "scaling": "strength",
        "as": { "dexterity": "strength" },
        "autoPoints": { "strength": 4, "vitality": 4, "perception": 2 },
@@ -465,7 +488,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.14,
 -      "weaponDamage": 1.2,
 -      "trait": { "name": "Przewodnik żywiołów", "text": "Zaklęcia ognia, mrozu i elektryczności są o 15% silniejsze, a ich efekty trwają ruch dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.27, "elements": ["fire", "frost", "lightning"], "ticks": 1 } },
-+      "hp": 1.26,
++      "hp": 1,
 +      "weaponDamage": 1.05,
 +      "trait": { "name": "Przewodnik żywiołów", "text": "Zaklęcia ognia, mrozu i elektryczności są o 15% silniejsze, a ich efekty trwają ruch dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.15, "elements": ["fire", "frost", "lightning"], "ticks": 1 } },
        "skills": ["fire-burst", "elemental-ray"]
@@ -481,7 +504,7 @@ index d0a122e17..e172a05da 100644
        "growth": { "intellect": 3, "wisdom": 2 },
 -      "hp": 1.03,
 -      "weaponDamage": 1,
-+      "hp": 1.16,
++      "hp": 1,
 +      "weaponDamage": 1.05,
        "trait": { "name": "Zimowy oddech", "text": "Wychłodzeni wrogowie zadają o 10% mniej obrażeń, a postać dostaje od mrozu o 15% mniej obrażeń.", "brief": "Osłabia wychłodzonych wrogów, a od mrozu obrywa mniej.", "kind": "winter", "params": { "weaken": 0.1, "resist": 0.15 } },
        "skills": ["blizzard", "ice-lance"]
@@ -497,7 +520,7 @@ index d0a122e17..e172a05da 100644
 +      "statGives": { "wisdom": { "heals": 0.8 } },
        "growth": { "intellect": 3, "wisdom": 2 },
 -      "hp": 1.26,
-+      "hp": 1.09,
++      "hp": 1,
        "perClassLevel": { "hp": 3, "mana": 4 },
 -      "weaponDamage": 1,
 -      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03, "lure": true } },
@@ -517,8 +540,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.23,
 -      "weaponDamage": 1.21,
 -      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej.", "brief": "Leczenie zdejmuje jeden zły efekt, np. zatrucie.", "kind": "caretaker", "params": { "alone": 0.19 } },
-+      "hp": 1.14,
-+      "weaponDamage": 1.49,
++      "hp": 1,
++      "weaponDamage": 1.05,
 +      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej.", "brief": "Leczenie zdejmuje jeden zły efekt, np. zatrucie.", "kind": "caretaker", "params": {} },
        "skills": ["renewal", "miracle"]
      },
@@ -533,8 +556,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "wisdom": 3, "intellect": 2 },
 -      "hp": 1.26,
 -      "weaponDamage": 1.15,
-+      "hp": 1.11,
-+      "weaponDamage": 1.41,
++      "hp": 1,
++      "weaponDamage": 1.05,
        "trait": { "name": "Żarliwość", "text": "Sakrum jest o 20% silniejsze, a przeciw duchom o 40%.", "brief": "Zadaje więcej obrażeń sakrum, a duchom jeszcze więcej.", "kind": "zeal", "params": { "damage": 0.2, "spirits": 0.4, "element": "sacred" } },
        "skills": ["judgement", "verdict"]
      },
@@ -548,8 +571,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "wisdom": 3, "intellect": 2 },
 -      "hp": 1.35,
 -      "weaponDamage": 1,
-+      "hp": 1.15,
-+      "weaponDamage": 1.31,
++      "hp": 1,
++      "weaponDamage": 1.05,
        "trait": { "name": "Namaszczenie", "text": "Premie z Błogosławieństwa są o 25% większe i słabiej dzielą się w drużynie.", "brief": "Błogosławieństwo daje więcej, a w drużynie mniej się dzieli.", "kind": "anointing", "params": { "bonus": 0.25, "crowd": 0.25 } },
        "skills": ["great-blessing", "psalm"]
      },
@@ -580,23 +603,21 @@ index d0a122e17..e172a05da 100644
        "growth": { "dexterity": 3, "perception": 2 },
 -      "hp": 1.33,
 -      "weaponDamage": 1.09,
-+      "hp": 1.15,
++      "hp": 1,
 +      "weaponDamage": 0.7,
        "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Zatrucie rani mocniej i dłużej, a od trucizny dostaje mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
        "skills": ["black-venom", "toxic-slime"]
      },
      {
        "id": "night-dancer",
-@@ -237,13 +239,13 @@
-       "nameFemale": "Nocna Tancerka",
+@@ -238,12 +240,12 @@
        "strong": "Wymyka się ciosom i potrafi szybko kontrować.",
        "weak": "Słabiej radzi sobie z magią, której nie da się uniknąć.",
        "style": { "shines": ["duels", "teams"], "uphill": ["bosses"], "text": "Ruszasz się szybciej niż inni i trudno Cię trafić, więc na Arenie sprawiasz rywalom dużo kłopotów. Ran jednak nie leczysz, dlatego długie walki z bossami są dla Ciebie trudniejsze." },
        "growth": { "dexterity": 3, "perception": 2 },
--      "hp": 1,
+       "hp": 1,
 -      "weaponDamage": 1,
 -      "trait": { "name": "Krok cienia", "text": "+10% szybkości, a po każdym uniku następny cios jest o 50% silniejszy.", "brief": "Szybciej się rusza, a po uniku następny cios jest mocniejszy.", "kind": "shadowStep", "params": { "speed": 0.21, "afterDodge": 0.8 } },
-+      "hp": 1.04,
 +      "weaponDamage": 1.05,
 +      "trait": { "name": "Krok cienia", "text": "+10% szybkości, a po każdym uniku następny cios jest o 50% silniejszy.", "brief": "Szybciej się rusza, a po uniku następny cios jest mocniejszy.", "kind": "shadowStep", "params": { "speed": 0.1, "afterDodge": 0.5 } },
        "skills": ["blade-dance", "shadow-whirl"]
@@ -613,8 +634,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.24,
 -      "weaponDamage": 1.22,
 -      "trait": { "name": "Szał", "text": "Im mniej HP, tym więcej obrażeń: do +50% przy 10% HP. Poniżej 30% HP postać leczy się o 5% zadanych obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.5, "at": 0.1, "lifesteal": 0.05, "lifestealBelow": 0.3, "bosses": 0.25 } },
-+      "hp": 1.04,
-+      "weaponDamage": 1.15,
++      "hp": 1,
++      "weaponDamage": 1.24,
 +      "trait": { "name": "Szał", "text": "Im mniej HP, tym więcej obrażeń: do +50% przy 10% HP. Poniżej 30% HP postać leczy się o 5% zadanych obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.5, "at": 0.1, "lifesteal": 0.05, "lifestealBelow": 0.3 } },
        "skills": ["shattering-blow", "berserker-roar"]
      },
@@ -630,8 +651,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.43,
 -      "weaponDamage": 1.41,
 -      "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +8% obrażeń do końca walki, najwyżej +40%, i leczy 5% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.08, "max": 0.4, "heal": 0.08 } },
-+      "hp": 1.07,
-+      "weaponDamage": 1.3,
++      "hp": 1,
++      "weaponDamage": 1.24,
 +      "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +8% obrażeń do końca walki, najwyżej +40%, i leczy 5% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.08, "max": 0.4, "heal": 0.05 } },
        "skills": ["steel-whirl", "duel"]
      },
@@ -647,8 +668,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.54,
 -      "weaponDamage": 1.19,
 -      "trait": { "name": "Twierdza", "text": "+15% pancerza i odporności na magię, wrogowie jeszcze częściej biją w Bastion niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocniej się broni, ściąga na siebie ciosy i czasem zatrzymuje je tarczą.", "kind": "bulwark", "params": { "armor": 0.15, "resist": 0.15, "aggro": 3, "block": 0.05, "intercept": 0.31 } },
-+      "hp": 1.29,
-+      "weaponDamage": 1.13,
++      "hp": 1,
++      "weaponDamage": 1.24,
 +      "trait": { "name": "Twierdza", "text": "+15% pancerza i odporności na magię, wrogowie jeszcze częściej biją w Bastion niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocniej się broni, ściąga na siebie ciosy i czasem zatrzymuje je tarczą.", "kind": "bulwark", "params": { "armor": 0.15, "resist": 0.15, "aggro": 3, "block": 0.05 } },
        "skills": ["unbending", "shield-wall"]
      },
@@ -663,8 +684,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "dexterity": 4, "perception": 2 },
 -      "hp": 1.3,
 -      "weaponDamage": 1.08,
-+      "hp": 1.32,
-+      "weaponDamage": 1.17,
++      "hp": 1,
++      "weaponDamage": 1.11,
        "trait": { "name": "Sokole oko", "text": "Krytyki zadają o 40% więcej, a dwa pierwsze strzały w walce są zawsze krytyczne.", "brief": "Krytyki zadają więcej, a dwa pierwsze strzały w walce są zawsze krytyczne.", "kind": "coldBlood", "params": { "critDamage": 0.4, "sure": 2 } },
        "skills": ["heart-shot", "target-lock"]
      },
@@ -678,7 +699,7 @@ index d0a122e17..e172a05da 100644
        "growth": { "intellect": 4, "perception": 2 },
 -      "hp": 1.5,
 -      "weaponDamage": 1.02,
-+      "hp": 1.28,
++      "hp": 1,
 +      "weaponDamage": 1.11,
        "trait": { "name": "Gromowe groty", "text": "Każda strzała ma 25% szans dodać 40% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości.", "brief": "Strzały czasem razią piorunem, który spowalnia wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3 } },
        "skills": ["sky-thunder", "thunder-orb"]
@@ -694,7 +715,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.11,
 -      "weaponDamage": 1.15,
 -      "trait": { "name": "Pan puszczy", "text": "+20% obrażeń przeciw zwierzętom i ptakom i 20% więcej materiałów ze stworów.", "brief": "Jeszcze mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.2, "families": ["beast", "bird"], "materials": 0.2, "lure": true } },
-+      "hp": 1.25,
++      "hp": 1,
 +      "weaponDamage": 0.6,
 +      "trait": { "name": "Pan puszczy", "text": "+20% obrażeń przeciw zwierzętom i ptakom i 20% więcej materiałów ze stworów.", "brief": "Jeszcze mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.2, "families": ["beast", "bird"], "materials": 0.2 } },
        "skills": ["harpoon", "wolf-call"]
@@ -711,8 +732,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.45,
 -      "weaponDamage": 1.2,
 -      "trait": { "name": "Władanie żywiołami", "text": "Zaklęcia ognia, mrozu i elektryczności są o 25% silniejsze, a ich efekty trwają 2 ruchy dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają jeszcze mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.29, "elements": ["fire", "frost", "lightning"], "ticks": 2 } },
-+      "hp": 1.3,
-+      "weaponDamage": 1.57,
++      "hp": 1,
++      "weaponDamage": 1.11,
 +      "trait": { "name": "Władanie żywiołami", "text": "Zaklęcia ognia, mrozu i elektryczności są o 25% silniejsze, a ich efekty trwają 2 ruchy dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają jeszcze mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.25, "elements": ["fire", "frost", "lightning"], "ticks": 2 } },
        "skills": ["meteor-shower", "elemental-harmony"]
      },
@@ -727,8 +748,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "intellect": 4, "wisdom": 2 },
 -      "hp": 1.67,
 -      "weaponDamage": 1,
-+      "hp": 1.49,
-+      "weaponDamage": 1.21,
++      "hp": 1,
++      "weaponDamage": 1.11,
        "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 35% mniej obrażeń, postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Każde zaklęcie mrozu wychładza wrogów, a wychłodzeni słabiej biją.", "kind": "winter", "params": { "weaken": 0.35, "resist": 0.3, "frostChills": true } },
        "skills": ["ice-star", "ice-armor"]
      },
@@ -741,7 +762,7 @@ index d0a122e17..e172a05da 100644
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 4, "wisdom": 2 },
 -      "hp": 1.34,
-+      "hp": 1.47,
++      "hp": 1,
        "perClassLevel": { "hp": 4, "mana": 5 },
 -      "weaponDamage": 1,
 -      "trait": { "name": "Moc puszczy", "text": "Maks. mana +25%, co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Dwa przywołańce naraz: Ent i Niedźwiedź. Każdy ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a dwa silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "mana": 0.25, "regen": 0.03, "summonHp": 0.3, "summonPower": 0.3, "summons": 2, "summonLife": 0.75, "lure": true } },
@@ -760,8 +781,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "wisdom": 4, "intellect": 2 },
 -      "hp": 1.25,
 -      "weaponDamage": 1.35,
-+      "hp": 1.14,
-+      "weaponDamage": 1.57,
++      "hp": 1,
++      "weaponDamage": 1.11,
        "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
        "skills": ["great-renewal", "life-aura"]
      },
@@ -774,10 +795,10 @@ index d0a122e17..e172a05da 100644
        "weak": "Nie leczy ani nie chroni drużyny.",
        "growth": { "strength": 4, "wisdom": 2 },
 -      "hp": 1.3,
-+      "hp": 1.11,
++      "hp": 1,
        "gear": { "weapons": ["sword", "axe"], "offhands": ["shield"], "armor": ["helmet", "chainmail"], "element": "sacred" },
 -      "weaponDamage": 0.96,
-+      "weaponDamage": 1.24,
++      "weaponDamage": 1.11,
        "as": { "intellect": "strength" },
        "autoPoints": { "strength": 4, "vitality": 4, "wisdom": 2 },
        "statDamage": 1.2,
@@ -791,8 +812,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "wisdom": 4, "intellect": 2 },
 -      "hp": 1.45,
 -      "weaponDamage": 1.42,
-+      "hp": 1.28,
-+      "weaponDamage": 1.92,
++      "hp": 1,
++      "weaponDamage": 1.11,
        "trait": { "name": "Wielkie namaszczenie", "text": "Premie z błogosławieństw są o 40% większe i nie dzielą się w drużynie. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Błogosławieństwa dają więcej i w drużynie wcale się nie dzielą.", "kind": "anointing", "params": { "bonus": 0.4, "crowd": 1, "alone": 0.25 } },
        "skills": ["choir", "divine-shield"]
      },
@@ -806,7 +827,7 @@ index d0a122e17..e172a05da 100644
        "growth": { "dexterity": 4, "perception": 2 },
 -      "hp": 1.34,
 -      "weaponDamage": 1.01,
-+      "hp": 1,
++      "hp": 1.04,
 +      "weaponDamage": 1.11,
        "trait": { "name": "Śmiertelna precyzja", "text": "Krytyki zadają o 45% więcej, a zatruty cel dostaje o 15% więcej.", "brief": "Krytyki są jeszcze mocniejsze, a zatruty wróg dostaje więcej obrażeń.", "kind": "precision", "params": { "critDamage": 0.45, "poisoned": 0.15 } },
        "skills": ["beheading", "vanish"]
@@ -820,7 +841,7 @@ index d0a122e17..e172a05da 100644
        "weak": "Własnymi ciosami zadaje mało obrażeń.",
        "growth": { "intellect": 4, "perception": 2 },
 -      "hp": 1.34,
-+      "hp": 1.26,
++      "hp": 1.04,
        "gear": { "weapons": ["staff"], "offhands": ["focus"], "armor": ["hood", "robe"] },
 -      "weaponDamage": 1.16,
 +      "weaponDamage": 0.48,
@@ -859,8 +880,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.25,
 -      "weaponDamage": 1.44,
 -      "trait": { "name": "Szał bez granic", "text": "Im mniej HP, tym więcej obrażeń, do +70% przy 10% HP; poniżej 30% HP leczy się o 8% zadanych obrażeń.", "brief": "Im mniej HP, tym jeszcze mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.7, "at": 0.1, "lifesteal": 0.08, "lifestealBelow": 0.3, "bosses": 0.25 } },
-+      "hp": 1.3,
-+      "weaponDamage": 1.21,
++      "hp": 1,
++      "weaponDamage": 1.3,
 +      "trait": { "name": "Szał bez granic", "text": "Im mniej HP, tym więcej obrażeń, do +70% przy 10% HP; poniżej 30% HP leczy się o 8% zadanych obrażeń.", "brief": "Im mniej HP, tym jeszcze mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.7, "at": 0.1, "lifesteal": 0.08, "lifestealBelow": 0.3 } },
        "skills": ["smashing-blow", "slaughter"]
      },
@@ -875,8 +896,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "strength": 4, "dexterity": 3 },
 -      "hp": 1.44,
 -      "weaponDamage": 1.66,
-+      "hp": 1.07,
-+      "weaponDamage": 1.37,
++      "hp": 1,
++      "weaponDamage": 1.3,
        "trait": { "name": "Chwała", "text": "+10% obrażeń za każdego pokonanego wroga, najwyżej +60%, i 8% maks. HP z powrotem.", "brief": "Z każdym pokonanym wrogiem bije jeszcze mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.1, "max": 0.6, "heal": 0.08 } },
        "skills": ["steel-hurricane", "cheers"]
      },
@@ -891,8 +912,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.55,
 -      "weaponDamage": 1.75,
 -      "trait": { "name": "Niezdobyty", "text": "+30% pancerza i odporności na magię, a część ciosów wymierzonych w drużynę przyjmuje na siebie: 35% ciosów w kogoś innego z drużyny.", "brief": "Mocniej się broni i przyjmuje część ciosów wymierzonych w drużynę.", "kind": "bulwark", "params": { "armor": 0.3, "resist": 0.3, "intercept": 0.48 } },
-+      "hp": 1.44,
-+      "weaponDamage": 1.19,
++      "hp": 1,
++      "weaponDamage": 1.3,
 +      "trait": { "name": "Niezdobyty", "text": "+30% pancerza i odporności na magię, a część ciosów wymierzonych w drużynę przyjmuje na siebie: 35% ciosów w kogoś innego z drużyny.", "brief": "Mocniej się broni i przyjmuje część ciosów wymierzonych w drużynę.", "kind": "bulwark", "params": { "armor": 0.3, "resist": 0.3, "intercept": 0.35, "aggro": 3, "block": 0.05 } },
        "skills": ["unbroken", "earthquake"]
      },
@@ -907,8 +928,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "dexterity": 4, "perception": 3 },
 -      "hp": 1.31,
 -      "weaponDamage": 1.38,
-+      "hp": 1.34,
-+      "weaponDamage": 1.23,
++      "hp": 1.03,
++      "weaponDamage": 1.16,
        "trait": { "name": "Strzała przeznaczenia", "text": "Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.", "brief": "Za każdego pokonanego wroga leczy rany, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.6, "sure": 3, "critArmorIgnore": 0.3, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
        "skills": ["master-shot", "steady-hand"]
      },
@@ -922,8 +943,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "intellect": 4, "perception": 3 },
 -      "hp": 1.51,
 -      "weaponDamage": 1.02,
-+      "hp": 1.39,
-+      "weaponDamage": 1.17,
++      "hp": 1.03,
++      "weaponDamage": 1.16,
        "trait": { "name": "Grom Peruna", "text": "Każda strzała ma 25% szans dodać 40% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje na drugiego wroga.", "brief": "Strzały czasem razią piorunem, który spowalnia i skacze na drugiego wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3, "chain": true } },
        "skills": ["perun-wrath", "thunder-sign"]
      },
@@ -938,7 +959,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.57,
 -      "weaponDamage": 1.21,
 -      "trait": { "name": "Prawo puszczy", "text": "+30% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów.", "brief": "Dużo mocniej rani zwierzęta i ptaki, a ze stworów zdobywa dużo więcej materiałów.", "kind": "tracker", "params": { "damage": 0.3, "families": ["beast", "bird"], "materials": 0.3, "lure": true } },
-+      "hp": 1.58,
++      "hp": 1.03,
 +      "weaponDamage": 0.6,
 +      "trait": { "name": "Prawo puszczy", "text": "+30% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów.", "brief": "Dużo mocniej rani zwierzęta i ptaki, a ze stworów zdobywa dużo więcej materiałów.", "kind": "tracker", "params": { "damage": 0.3, "families": ["beast", "bird"], "materials": 0.3 } },
        "skills": ["pack-leader", "eagle-talon"]
@@ -954,8 +975,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "intellect": 4, "wisdom": 3 },
 -      "hp": 1.52,
 -      "weaponDamage": 1.2,
-+      "hp": 1.45,
-+      "weaponDamage": 1.65,
++      "hp": 1,
++      "weaponDamage": 1.16,
        "trait": { "name": "Jedność żywiołów", "text": "Zaklęcia ognia, mrozu i elektryczności są o 35% silniejsze, a ich efekty trwają o 3 ruchy dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają dużo mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.35, "elements": ["fire", "frost", "lightning"], "ticks": 3 } },
        "skills": ["cataclysm", "elemental-shield"]
      },
@@ -970,19 +991,22 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.69,
 -      "weaponDamage": 1,
 -      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 30% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Wychłodzeni wrogowie słabiej biją i czasem zamarzają, tracąc ruch.", "kind": "winter", "params": { "weaken": 0.3, "resist": 0.3, "frostChills": true, "freeze": 0.5, "freezeLabel": "zamarznięty" } },
-+      "hp": 1.59,
-+      "weaponDamage": 1.28,
++      "hp": 1,
++      "weaponDamage": 1.16,
 +      "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 35% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 30%. Postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Wychłodzeni wrogowie słabiej biją i czasem zamarzają, tracąc ruch.", "kind": "winter", "params": { "weaken": 0.35, "resist": 0.3, "frostChills": true, "freeze": 0.3, "freezeLabel": "zamarznięty" } },
        "skills": ["ice-storm", "ice-tomb"]
      },
      {
        "id": "archdruid",
        "classId": "mage",
-@@ -602,12 +604,12 @@
+@@ -600,14 +602,14 @@
+       "nameFemale": "Arcydruidka",
+       "description": "Najstarsze drzewa puszczy budzą się na jego wezwanie.",
        "strong": "Chroni drużynę: dąb, żubr i niedźwiedź ściągają na siebie ciosy.",
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 4, "wisdom": 3 },
-       "hp": 1.67,
+-      "hp": 1.67,
++      "hp": 1,
        "perClassLevel": { "hp": 5, "mana": 6 },
 -      "weaponDamage": 1,
 -      "trait": { "name": "Serce puszczy", "text": "+40% many i do trzech przywołańców naraz: Prastary dąb, Żubr i Niedźwiedź. Co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a trzy silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "mana": 0.4, "regen": 0.04, "summonHp": 0.3, "summonPower": 0.3, "summons": 3, "summonLife": 0.75, "lure": true } },
@@ -1002,9 +1026,9 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.26,
 -      "weaponDamage": 1.96,
 -      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 30% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.3, "alone": 0.5, "aloneSmite": 2 } },
-+      "hp": 1.4,
-+      "weaponDamage": 1.69,
-+      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 30% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.3, "alone": 1.25, "aloneSmite": 2 } },
++      "hp": 1,
++      "weaponDamage": 1.16,
++      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 30% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
        "skills": ["miraculous-healing", "holy-light"]
      },
      {
@@ -1018,8 +1042,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "strength": 4, "wisdom": 3 },
 -      "hp": 1.48,
 -      "weaponDamage": 0.96,
-+      "hp": 1.32,
-+      "weaponDamage": 1.31,
++      "hp": 1,
++      "weaponDamage": 1.16,
        "trait": { "name": "Wielki egzorcyzm", "text": "Sakrum o 40% silniejsze, a przeciw duchom i demonom o 80%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń ciosu. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i leczy się z ciosów.", "kind": "zeal", "params": { "damage": 0.4, "spirits": 0.8, "element": "sacred", "burn": 0.2, "burnTicks": 3, "aloneSteal": 0.2 } },
        "skills": ["last-judgment", "holy-seal"]
      },
@@ -1034,8 +1058,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.48,
 -      "weaponDamage": 1.75,
 -      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a w pojedynkę mocniej bije.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.11, "resist": 0.11, "damage": 0.06 }, "alone": 0.5, "aloneSteal": 0.05 } },
-+      "hp": 1.44,
-+      "weaponDamage": 2.38,
++      "hp": 1,
++      "weaponDamage": 1.16,
 +      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a w pojedynkę mocniej bije.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
        "skills": ["hymn", "vision"]
      },
@@ -1050,8 +1074,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "dexterity": 4, "perception": 3 },
 -      "hp": 1.65,
 -      "weaponDamage": 1.01,
-+      "hp": 1.37,
-+      "weaponDamage": 1.17,
++      "hp": 1.12,
++      "weaponDamage": 1.16,
        "trait": { "name": "Ostatni cios", "text": "Krytyki zadają o 60% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 15% więcej.", "brief": "Krytyki są bardzo mocne, a po zabiciu wroga od razu rusza się jeszcze raz.", "kind": "precision", "params": { "critDamage": 0.6, "poisoned": 0.15, "extraMove": true } },
        "skills": ["final-blow", "blood-mark"]
      },
@@ -1066,7 +1090,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.45,
 -      "weaponDamage": 1.16,
 -      "trait": { "name": "Nieśmiertelność", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 60% więcej. Zatrucie trwa 2 ruchy dłużej, a wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki.", "brief": "Raz na walkę przeżywa śmiertelny cios, a Zatrucie rani jeszcze mocniej.", "kind": "toxins", "params": { "damage": 0.48, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 0.43, "raiseName": "Szkielet", "undying": true } },
-+      "hp": 1.61,
++      "hp": 1.12,
 +      "weaponDamage": 0.48,
 +      "trait": { "name": "Nieśmiertelność", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 60% więcej. Zatrucie trwa 2 ruchy dłużej, a wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki.", "brief": "Raz na walkę przeżywa śmiertelny cios, a Zatrucie rani jeszcze mocniej.", "kind": "toxins", "params": { "damage": 0.6, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 1.11, "raiseName": "Szkielet", "undying": true, "resist": 0.2 } },
        "skills": ["army-of-dead", "death-touch"]
@@ -1074,19 +1098,21 @@ index d0a122e17..e172a05da 100644
      {
        "id": "shadow-lord",
        "classId": "shadow",
-@@ -690,11 +692,11 @@
+@@ -690,12 +692,12 @@
        "nameFemale": "Władczyni Cieni",
        "description": "Ciemność jest jego płaszczem. Zanim wróg go zobaczy, już leży.",
        "strong": "Sprawia, że wrogowie chybiają, i zasypuje ich ciosami.",
        "weak": "Słabiej radzi sobie w długich walkach, bo się nie leczy.",
        "growth": { "dexterity": 4, "perception": 3 },
 -      "hp": 1.31,
-+      "hp": 1.14,
-       "weaponDamage": 1.17,
+-      "weaponDamage": 1.17,
++      "hp": 1.12,
++      "weaponDamage": 1.16,
        "trait": { "name": "Cienista forma", "text": "+25% szybkości, a po uniku następny cios jest o 120% silniejszy. Unik rośnie o 5 pkt proc.", "brief": "Rusza się jeszcze szybciej i częściej unika, a po uniku bije bardzo mocno.", "kind": "shadowStep", "params": { "speed": 0.25, "afterDodge": 1.2, "dodge": 0.05 } },
        "skills": ["shadow-storm", "eclipse"]
      },
      {
+       "id": "ravager",
 @@ -705,13 +707,13 @@
        "nameFemale": "Burzycielka",
        "description": "Jego gniew kruszy mury twierdz. Gdzie przejdzie, tam szyk wrogów się rozpada.",
@@ -1096,8 +1122,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.46,
 -      "weaponDamage": 1.56,
 -      "trait": { "name": "Gniew bez dna", "text": "Im mniej HP, tym więcej obrażeń, do +100% przy 10% HP; poniżej 40% HP leczy się o 12% zadanych obrażeń. Każdy zwykły cios trafia też wroga stojącego za celem, za 40% obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a zwykłe ciosy ranią też wroga za celem.", "kind": "fury", "params": { "damage": 1, "at": 0.1, "lifesteal": 0.12, "lifestealBelow": 0.4, "pierce": 0.4, "bosses": 0.25 } },
-+      "hp": 1.38,
-+      "weaponDamage": 1.28,
++      "hp": 1,
++      "weaponDamage": 1.37,
 +      "trait": { "name": "Gniew bez dna", "text": "Im mniej HP, tym więcej obrażeń, do +100% przy 10% HP; poniżej 40% HP leczy się o 12% zadanych obrażeń. Każdy zwykły cios trafia też wroga stojącego za celem, za 40% obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a zwykłe ciosy ranią też wroga za celem.", "kind": "fury", "params": { "damage": 1.0, "at": 0.1, "lifesteal": 0.12, "lifestealBelow": 0.4, "pierce": 0.4 } },
        "skills": ["carnage", "breach"]
      },
@@ -1112,8 +1138,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "strength": 5, "dexterity": 3 },
 -      "hp": 1.61,
 -      "weaponDamage": 1.94,
-+      "hp": 1.07,
-+      "weaponDamage": 1.44,
++      "hp": 1,
++      "weaponDamage": 1.37,
        "trait": { "name": "Wieczna chwała", "text": "+12% obrażeń za każdego pokonanego wroga, najwyżej +72%, i 12% maks. HP z powrotem. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 30% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.12, "max": 0.72, "heal": 0.12, "undying": true, "undyingHeal": 0.3 } },
        "skills": ["glory-hurricane", "champion-challenge"]
      },
@@ -1128,8 +1154,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.6,
 -      "weaponDamage": 1.9,
 -      "trait": { "name": "Żywa forteca", "text": "+45% pancerza i +30% odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 15% obrażeń w napastnika.", "brief": "Mocno się broni, często przyjmuje ciosy za innych i odbija ich część.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.5, "thorns": 0.06, "regen": 0.02 } },
-+      "hp": 1.75,
-+      "weaponDamage": 1.25,
++      "hp": 1,
++      "weaponDamage": 1.37,
 +      "trait": { "name": "Żywa forteca", "text": "+45% pancerza i +30% odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 15% obrażeń w napastnika.", "brief": "Mocno się broni, często przyjmuje ciosy za innych i odbija ich część.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.5, "thorns": 0.15, "aggro": 3, "block": 0.05 } },
        "skills": ["mountain-wrath", "titan-shield"]
      },
@@ -1145,8 +1171,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.42,
 -      "weaponDamage": 1.38,
 -      "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 1, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4 } },
-+      "hp": 1.64,
-+      "weaponDamage": 1.34,
++      "hp": 1.03,
++      "weaponDamage": 1.22,
 +      "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza. Za każdego zabitego wroga odzyskuje 15% maks. HP.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
        "skills": ["heaven-arrow", "star-rain"]
      },
@@ -1161,8 +1187,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "intellect": 5, "perception": 3 },
 -      "hp": 1.59,
 -      "weaponDamage": 1.02,
-+      "hp": 1.5,
-+      "weaponDamage": 1.23,
++      "hp": 1.03,
++      "weaponDamage": 1.22,
        "trait": { "name": "Władca burzy", "text": "Każda strzała ma 35% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 20% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 25% słabszy.", "brief": "Strzały często razią piorunem, który skacze po kolei na każdego wroga.", "kind": "charged", "params": { "chance": 0.35, "power": 0.6, "element": "lightning", "slow": 0.2, "chain": true, "chainAll": true, "chainDecay": 0.25 } },
        "skills": ["perun-storm", "ball-lightning"]
      },
@@ -1177,7 +1203,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.67,
 -      "weaponDamage": 1.33,
 -      "trait": { "name": "Prawo stada", "text": "+40% obrażeń przeciw zwierzętom, ptakom i wężom i 40% więcej materiałów ze stworów. Dwa przywołańce naraz, a każdy z nich zadaje o 30% więcej obrażeń.", "brief": "Może mieć dwa przywołańce naraz i mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.4, "families": ["beast", "bird", "snake"], "materials": 0.4, "summons": 2, "summonPower": 0.3, "lure": true } },
-+      "hp": 1.69,
++      "hp": 1.03,
 +      "weaponDamage": 0.6,
 +      "trait": { "name": "Prawo stada", "text": "+40% obrażeń przeciw zwierzętom, ptakom i wężom i 40% więcej materiałów ze stworów. Dwa przywołańce naraz, a każdy z nich zadaje o 30% więcej obrażeń.", "brief": "Może mieć dwa przywołańce naraz i mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.4, "families": ["beast", "bird", "snake"], "materials": 0.4, "summons": 2, "summonPower": 0.3 } },
        "skills": ["pack-chief", "bear-call"]
@@ -1194,7 +1220,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.61,
 -      "weaponDamage": 1.2,
 -      "trait": { "name": "Pierwotna moc", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 55% silniejsze, a ich efekty trwają o 4 ruchy dłużej. Zwykły atak bierze zawsze ten z czterech żywiołów, na który cel jest najsłabszy.", "brief": "Cztery żywioły biją mocniej, a zwykły atak dobiera żywioł pod wroga.", "kind": "elements", "params": { "damage": 0.39, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 4, "weakest": true } },
-+      "hp": 1.66,
++      "hp": 1,
 +      "weaponDamage": 0.85,
 +      "trait": { "name": "Pierwotna moc", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 55% silniejsze, a ich efekty trwają o 4 ruchy dłużej. Zwykły atak bierze zawsze ten z czterech żywiołów, na który cel jest najsłabszy.", "brief": "Cztery żywioły biją mocniej, a zwykły atak dobiera żywioł pod wroga.", "kind": "elements", "params": { "damage": 0.55, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 4, "weakest": true } },
        "skills": ["primal-chaos", "elemental"]
@@ -1211,8 +1237,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.71,
 -      "weaponDamage": 1,
 -      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 40% mniej obrażeń, a każdy ich ruch przepada z szansą 35%. Postać dostaje od mrozu o 40% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "brief": "Od początku walki wrogowie słabiej biją i czasem zamarzają.", "kind": "winter", "params": { "weaken": 0.4, "resist": 0.4, "frostChills": true, "freeze": 0.53, "freezeLabel": "zamarznięty", "chillAll": true, "willPierce": 0.9 } },
-+      "hp": 1.59,
-+      "weaponDamage": 1.35,
++      "hp": 1,
++      "weaponDamage": 1.22,
 +      "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 40% mniej obrażeń, a każdy ich ruch przepada z szansą 35%. Postać dostaje od mrozu o 40% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "brief": "Od początku walki wrogowie słabiej biją i czasem zamarzają.", "kind": "winter", "params": { "weaken": 0.4, "resist": 0.4, "frostChills": true, "freeze": 0.35, "freezeLabel": "zamarznięty", "chillAll": true, "willPierce": 0.9 } },
        "skills": ["ice-eternity", "ice-heart"]
      },
@@ -1227,7 +1253,7 @@ index d0a122e17..e172a05da 100644
        "growth": { "intellect": 5, "wisdom": 3 },
 -      "hp": 1.67,
 -      "weaponDamage": 1,
-+      "hp": 1.68,
++      "hp": 1,
 +      "weaponDamage": 0.6,
        "trait": { "name": "Korzenie świata", "text": "+50% many i do czterech przywołańców naraz: dwa Dęby wieków, Żubr i Niedźwiedź. Co ruch wraca 6% many, a przywołańce mają o 135% więcej HP i zadają o 40% więcej obrażeń. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Dębów wieków spowalniają wrogów dwa razy mocniej.", "brief": "Ma więcej many, a cztery przywołańce walczą razem i mają dużo HP.", "kind": "arcana", "params": { "mana": 0.5, "regen": 0.06, "summonHp": 1.35, "summonPower": 0.4, "summons": 4, "summonLife": 0.75, "lure": true } },
        "skills": ["oak-of-ages", "ancient-herd"]
@@ -1243,9 +1269,9 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.47,
 -      "weaponDamage": 2.4,
 -      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 35% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.35, "overheal": 0.3, "alone": 0.75, "aloneSmite": 3 } },
-+      "hp": 1.64,
-+      "weaponDamage": 1.78,
-+      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 35% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.35, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
++      "hp": 1,
++      "weaponDamage": 1.22,
++      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 35% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
        "skills": ["divine-healing", "wings-of-light"]
      },
      {
@@ -1256,13 +1282,13 @@ index d0a122e17..e172a05da 100644
        "nameFemale": "Mścicielka Niebios",
        "description": "Światło, które pali zło. Duchy i demony uciekają przed nim, zanim podniesie broń.",
 -      "weaponDamage": 0.96,
-+      "weaponDamage": 1.38,
++      "weaponDamage": 1.22,
        "strong": "Bije wszystkich wrogów naraz i dobija rannych.",
        "weak": "Nie leczy ani nie osłania drużyny.",
        "growth": { "strength": 5, "wisdom": 3 },
 -      "hp": 1.59,
 -      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 10% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.2, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.1 } },
-+      "hp": 1.32,
++      "hp": 1,
 +      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 10% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.1 } },
        "skills": ["day-of-wrath", "pillar-of-light"]
      },
@@ -1278,8 +1304,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.49,
 -      "weaponDamage": 1.9,
 -      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a pierwszy cios w każdego chybia.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.12, "resist": 0.12, "damage": 0.06 }, "firstMiss": true, "alone": 0.75 } },
-+      "hp": 1.44,
-+      "weaponDamage": 2.5,
++      "hp": 1,
++      "weaponDamage": 1.22,
 +      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a pierwszy cios w każdego chybia.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.25, "resist": 0.25, "damage": 0.12 }, "firstMiss": true, "alone": 1.5 } },
        "skills": ["clairvoyance", "fate-reversal"]
      },
@@ -1295,8 +1321,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.71,
 -      "weaponDamage": 1.01,
 -      "trait": { "name": "Żniwo", "text": "Krytyki zadają o 80% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 20% więcej. Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 15% do końca walki, najwyżej o 75%.", "brief": "Z każdym zabitym wrogiem zbiera duszę i bije mocniej, aż do końca walki.", "kind": "precision", "params": { "critDamage": 0.8, "poisoned": 0.2, "extraMove": true, "soul": 0.1, "soulMax": 0.48 } },
-+      "hp": 1.62,
-+      "weaponDamage": 1.23,
++      "hp": 1.12,
++      "weaponDamage": 1.22,
 +      "trait": { "name": "Żniwo", "text": "Krytyki zadają o 80% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 20% więcej. Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 15% do końca walki, najwyżej o 75%.", "brief": "Z każdym zabitym wrogiem zbiera duszę i bije mocniej, aż do końca walki.", "kind": "precision", "params": { "critDamage": 0.8, "poisoned": 0.2, "extraMove": true, "soul": 0.15, "soulMax": 0.75 } },
        "skills": ["soul-harvest", "scythe-dance"]
      },
@@ -1312,7 +1338,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.66,
 -      "weaponDamage": 1.16,
 -      "trait": { "name": "Władca Nawii", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 80% więcej i trwa 3 ruchy dłużej. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej trzech naraz.", "brief": "Zabici wrogowie wstają jako upiory Nawii i walczą po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.8, "ticks": 3, "raise": true, "raiseAll": true, "summons": 3, "raiseHp": 0.35, "raisePower": 0.59, "raiseName": "Upiór Nawii", "undying": true } },
-+      "hp": 1.95,
++      "hp": 1.12,
 +      "weaponDamage": 0.48,
 +      "trait": { "name": "Władca Nawii", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 80% więcej i trwa 3 ruchy dłużej. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej trzech naraz.", "brief": "Zabici wrogowie wstają jako upiory Nawii i walczą po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.8, "ticks": 3, "raise": true, "raiseAll": true, "summons": 3, "raiseHp": 0.35, "raisePower": 1.23, "raiseName": "Upiór Nawii", "undying": true, "resist": 0.2 } },
        "skills": ["navia-legion", "navia-mist"]
@@ -1328,8 +1354,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "dexterity": 5, "perception": 3 },
 -      "hp": 1.32,
 -      "weaponDamage": 1.4,
-+      "hp": 1.14,
-+      "weaponDamage": 1.23,
++      "hp": 1.12,
++      "weaponDamage": 1.22,
        "trait": { "name": "Dziecię nocy", "text": "+35% szybkości, a po uniku następny cios jest o 160% silniejszy. Unik rośnie o 10 pkt proc. Przez dwa pierwsze ruchy walki postać kryje się w cieniu i nikt nie może jej trafić.", "brief": "Na początku walki jest nie do trafienia, a po uniku bije bardzo mocno.", "kind": "shadowStep", "params": { "speed": 0.35, "afterDodge": 1.6, "dodge": 0.1, "hidden": 2 } },
        "skills": ["eternal-night", "shadow-strike"]
      },
@@ -1344,8 +1370,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.63,
 -      "weaponDamage": 1.56,
 -      "trait": { "name": "Gniew wulkanu", "text": "Im mniej HP, tym więcej obrażeń, do +130% przy 10% HP, i tym więcej leczenia z zadanych obrażeń, do 25% przy 10% HP. Każdy zwykły cios trafia też wroga stojącego za celem, za 50% obrażeń. Raz na walkę śmiertelny cios zostawia postać z 1 HP, a przez 3 kolejne ruchy nic jej nie powali ani nie zatrzyma.", "brief": "Im mniej HP, tym mocniej bije i więcej się leczy, a raz na walkę nie ginie.", "kind": "fury", "params": { "damage": 1.3, "at": 0.1, "lifesteal": 0.25, "lifestealGrows": true, "pierce": 0.5, "lastStand": 2, "bosses": 0.08 } },
-+      "hp": 1.38,
-+      "weaponDamage": 1.35,
++      "hp": 1,
++      "weaponDamage": 1.43,
 +      "trait": { "name": "Gniew wulkanu", "text": "Im mniej HP, tym więcej obrażeń, do +130% przy 10% HP, i tym więcej leczenia z zadanych obrażeń, do 25% przy 10% HP. Każdy zwykły cios trafia też wroga stojącego za celem, za 50% obrażeń. Raz na walkę śmiertelny cios zostawia postać z 1 HP, a przez 3 kolejne ruchy nic jej nie powali ani nie zatrzyma.", "brief": "Im mniej HP, tym mocniej bije i więcej się leczy, a raz na walkę nie ginie.", "kind": "fury", "params": { "damage": 1.3, "at": 0.1, "lifesteal": 0.25, "lifestealGrows": true, "pierce": 0.5, "lastStand": 3 } },
        "skills": ["devastation", "last-frenzy"]
      },
@@ -1360,8 +1386,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "strength": 6, "dexterity": 3 },
 -      "hp": 1.65,
 -      "weaponDamage": 1.99,
-+      "hp": 1.44,
-+      "weaponDamage": 1.52,
++      "hp": 1,
++      "weaponDamage": 1.43,
        "trait": { "name": "Boska chwała", "text": "+15% obrażeń za każdego pokonanego wroga, najwyżej +90%, i 15% maks. HP z powrotem, dla całej drużyny. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 35% maks. HP.", "brief": "Z każdym pokonanym wrogiem wzmacnia i leczy drużynę, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.15, "max": 0.9, "heal": 0.15, "party": true, "undying": true, "undyingHeal": 0.35 } },
        "skills": ["gods-hurricane", "triumph"]
      },
@@ -1376,8 +1402,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.62,
 -      "weaponDamage": 1.92,
 -      "trait": { "name": "Mury świata", "text": "+45% pancerza i +30% odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń.", "brief": "Bierze na siebie większość ciosów, a póki stoi, cała drużyna mniej obrywa.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.7, "thorns": 0.08, "aura": 0.2, "regen": 0.02 } },
-+      "hp": 1.9,
-+      "weaponDamage": 1.32,
++      "hp": 1,
++      "weaponDamage": 1.43,
 +      "trait": { "name": "Mury świata", "text": "+45% pancerza i +30% odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń.", "brief": "Bierze na siebie większość ciosów, a póki stoi, cała drużyna mniej obrywa.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.7, "thorns": 0.2, "aura": 0.2, "aggro": 3, "block": 0.05 } },
        "skills": ["earth-wrath", "stronghold"]
      },
@@ -1393,8 +1419,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.58,
 -      "weaponDamage": 1.38,
 -      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4, "killHeal": 0.1 } },
-+      "hp": 1.81,
-+      "weaponDamage": 1.68,
++      "hp": 1.03,
++      "weaponDamage": 1.28,
 +      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%. Za każdego zabitego wroga odzyskuje 15% maks. HP.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
        "skills": ["comet", "constellation"]
      },
@@ -1410,8 +1436,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.71,
 -      "weaponDamage": 1.02,
 -      "trait": { "name": "Krew Peruna", "text": "Każda strzała ma 45% szans dodać 75% obrażeń od elektryczności, a trafiony traci wtedy 50% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 20% słabszy, i każdemu odbiera 50% szybkości.", "brief": "Strzały często razią piorunem, który skacze po wrogach i ich spowalnia.", "kind": "charged", "params": { "chance": 0.45, "power": 0.75, "element": "lightning", "slow": 0.31, "chain": true, "chainAll": true, "chainDecay": 0.2, "slowLeaps": true } },
-+      "hp": 1.69,
-+      "weaponDamage": 1.3,
++      "hp": 1.03,
++      "weaponDamage": 1.28,
 +      "trait": { "name": "Krew Peruna", "text": "Każda strzała ma 45% szans dodać 75% obrażeń od elektryczności, a trafiony traci wtedy 50% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 20% słabszy, i każdemu odbiera 50% szybkości.", "brief": "Strzały często razią piorunem, który skacze po wrogach i ich spowalnia.", "kind": "charged", "params": { "chance": 0.45, "power": 0.75, "element": "lightning", "slow": 0.5, "chain": true, "chainAll": true, "chainDecay": 0.2, "slowLeaps": true } },
        "skills": ["perun-arrows", "storm-eye"]
      },
@@ -1427,7 +1453,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.76,
 -      "weaponDamage": 1.43,
 -      "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 50% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń.", "brief": "Ma do czterech przywołańców, a drużyna mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4, "lure": true } },
-+      "hp": 1.96,
++      "hp": 1.03,
 +      "weaponDamage": 0.75,
 +      "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 50% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń.", "brief": "Ma do czterech przywołańców, a drużyna mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4 } },
        "skills": ["white-pack", "aurochs-call"]
@@ -1443,8 +1469,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "intellect": 6, "wisdom": 3 },
 -      "hp": 1.88,
 -      "weaponDamage": 1.2,
-+      "hp": 2.04,
-+      "weaponDamage": 1.34,
++      "hp": 1,
++      "weaponDamage": 1.28,
        "trait": { "name": "Moc stworzenia", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 60% silniejsze, a ich efekty trwają o 5 ruchów dłużej. Każde zaklęcie, zarówno zwykły atak, jak i umiejętność, bije tym z czterech żywiołów, na który cel jest najsłabszy.", "brief": "Każde zaklęcie bije mocniej i dobiera żywioł pod wroga.", "kind": "elements", "params": { "damage": 0.6, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 5, "weakest": true, "weakestAll": true } },
        "skills": ["world-genesis", "sunbirth"]
      },
@@ -1461,8 +1487,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.72,
 -      "weaponDamage": 1.19,
 -      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Postać dostaje od mrozu o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci.", "brief": "Od początku walki wrogowie słabiej biją, czasem zamarzają i co ruch tracą HP.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.53, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3 } },
-+      "hp": 1.59,
-+      "weaponDamage": 1.42,
++      "hp": 1,
++      "weaponDamage": 1.28,
 +      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Postać dostaje od mrozu o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci.", "brief": "Od początku walki wrogowie słabiej biją, czasem zamarzają i co ruch tracą HP.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.4, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3, "willPierce": 0.9 } },
        "skills": ["great-frost", "winter-cloak"]
      },
@@ -1478,7 +1504,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.84,
 -      "weaponDamage": 1,
 -      "trait": { "name": "Dusza puszczy", "text": "+60% many i do pięciu przywołańców naraz: dwa Odwieczne dęby, Żubr, Niedźwiedź i Łoś. Co ruch wraca 6,5% many, a przywołańce mają o 185% więcej HP i zadają o 45% więcej obrażeń. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Odwiecznych dębów spowalniają wrogów o 63% słabiej.", "brief": "Ma więcej many, a pięć przywołańców walczy razem i ma dużo HP.", "kind": "arcana", "params": { "mana": 0.6, "regen": 0.06, "summonHp": 1.85, "summonPower": 0.45, "summons": 5, "summonLife": 0.75, "lure": true } },
-+      "hp": 1.96,
++      "hp": 1,
 +      "weaponDamage": 0.6,
 +      "trait": { "name": "Dusza puszczy", "text": "+60% many i do pięciu przywołańców naraz: dwa Odwieczne dęby, Żubr, Niedźwiedź i Łoś. Co ruch wraca 6,5% many, a przywołańce mają o 185% więcej HP i zadają o 45% więcej obrażeń. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Odwiecznych dębów spowalniają wrogów o 63% słabiej.", "brief": "Ma więcej many, a pięć przywołańców walczy razem i ma dużo HP.", "kind": "arcana", "params": { "mana": 0.6, "regen": 0.065, "summonHp": 1.85, "summonPower": 0.45, "summons": 5, "summonLife": 0.75, "lure": true } },
        "skills": ["eternal-grove", "eternal-herd"]
@@ -1495,9 +1521,9 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.75,
 -      "weaponDamage": 2.6,
 -      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "reviveAll": true, "overheal": 0.4, "alone": 1, "aloneSmite": 4 } },
-+      "hp": 1.7,
-+      "weaponDamage": 1.87,
-+      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
++      "hp": 1,
++      "weaponDamage": 1.28,
++      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
        "skills": ["six-wings", "breath-of-life"]
      },
      {
@@ -1512,7 +1538,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.61,
 -      "weaponDamage": 0.96,
 -      "trait": { "name": "Święty płomień", "text": "Sakrum o 70% silniejsze, a przeciw duchom i demonom o 140%. Trafione sakrum duchy płoną: przez 4 ruchy tracą po 40% obrażeń ciosu, a inni wrogowie po 15%. Każde trafienie sakrum ma 25% szans oślepić wroga: przez 2 ruchy chybia 35% ciosów. Dwa przywołańce naraz.", "brief": "Zadaje więcej obrażeń sakrum, a trafieni wrogowie płoną i mogą oślepnąć.", "kind": "zeal", "params": { "damage": 0.7, "spirits": 1.4, "element": "sacred", "burn": 0.21, "burnTicks": 4, "burnAll": 0.15, "blindChance": 0.25, "blind": 0.35, "blindTurns": 2, "summons": 2 } },
-+      "hp": 1.92,
++      "hp": 1,
 +      "weaponDamage": 0.68,
 +      "trait": { "name": "Święty płomień", "text": "Sakrum o 70% silniejsze, a przeciw duchom i demonom o 140%. Trafione sakrum duchy płoną: przez 4 ruchy tracą po 40% obrażeń ciosu, a inni wrogowie po 15%. Każde trafienie sakrum ma 25% szans oślepić wroga: przez 2 ruchy chybia 35% ciosów. Dwa przywołańce naraz.", "brief": "Zadaje więcej obrażeń sakrum, a trafieni wrogowie płoną i mogą oślepnąć.", "kind": "zeal", "params": { "damage": 0.7, "spirits": 1.4, "element": "sacred", "burn": 0.4, "burnTicks": 4, "burnAll": 0.15, "blindChance": 0.25, "blind": 0.35, "blindTurns": 2, "summons": 2 } },
        "skills": ["fiery-sword", "heavenly-host"]
@@ -1529,8 +1555,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.51,
 -      "weaponDamage": 2,
 -      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +60%, obrażenia +30%. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a ciosy wrogów częściej chybiają.", "kind": "anointing", "params": { "bonus": 1, "crowd": 1, "start": { "armor": 0.13, "resist": 0.13, "damage": 0.06 }, "firstMiss": true, "foresee": 0.25, "alone": 1 } },
-+      "hp": 1.44,
-+      "weaponDamage": 2.63,
++      "hp": 1,
++      "weaponDamage": 1.28,
 +      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +60%, obrażenia +30%. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a ciosy wrogów częściej chybiają.", "kind": "anointing", "params": { "bonus": 1.0, "crowd": 1, "start": { "armor": 0.3, "resist": 0.3, "damage": 0.15 }, "firstMiss": true, "foresee": 0.25, "alone": 1.5 } },
        "skills": ["destiny", "book-of-fate"]
      },
@@ -1545,8 +1571,8 @@ index d0a122e17..e172a05da 100644
        "growth": { "dexterity": 6, "perception": 3 },
 -      "hp": 1.73,
 -      "weaponDamage": 1.01,
-+      "hp": 1.79,
-+      "weaponDamage": 1.32,
++      "hp": 1.12,
++      "weaponDamage": 1.28,
        "trait": { "name": "Władza nad duszami", "text": "Krytyki zadają o 100% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 25% więcej. Wróg, któremu zostało mniej niż 12% HP, pada od każdego ciosu postaci (poza czempionami). Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 18% do końca walki, najwyżej o 90%.", "brief": "Każdym ciosem dobija ledwo żywych wrogów, poza czempionami.", "kind": "precision", "params": { "critDamage": 1.0, "poisoned": 0.25, "extraMove": true, "soul": 0.18, "soulMax": 0.9, "killBelow": 0.12 } },
        "skills": ["last-harvest", "soul-lament"]
      },
@@ -1561,7 +1587,7 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.74,
 -      "weaponDamage": 1.16,
 -      "trait": { "name": "Cesarstwo umarłych", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 100% więcej i trwa 4 ruchy dłużej. Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej czterech naraz.", "brief": "Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga.", "kind": "toxins", "params": { "damage": 1, "ticks": 4, "raise": true, "raiseAll": true, "summons": 4, "raiseHp": 0.45, "raisePower": 0.59, "raiseName": "Upiór Nawii", "undying": true, "spread": true } },
-+      "hp": 1.95,
++      "hp": 1.12,
 +      "weaponDamage": 0.48,
 +      "trait": { "name": "Cesarstwo umarłych", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 100% więcej i trwa 4 ruchy dłużej. Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej czterech naraz.", "brief": "Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga.", "kind": "toxins", "params": { "damage": 1, "ticks": 4, "raise": true, "raiseAll": true, "summons": 4, "raiseHp": 0.45, "raisePower": 1.39, "raiseName": "Upiór Nawii", "undying": true, "spread": true, "resist": 0.2 } },
        "skills": ["eternal-legion", "pestilence"]
@@ -1578,8 +1604,8 @@ index d0a122e17..e172a05da 100644
 -      "hp": 1.4,
 -      "weaponDamage": 1.4,
 -      "trait": { "name": "Serce nocy", "text": "+45% szybkości, a po uniku następny cios jest o 200% silniejszy. Unik rośnie o 15 pkt proc. Przez trzy pierwsze ruchy walki postać kryje się w cieniu i nikt nie może jej trafić. Cienie powtarzają każdy jej cios za 30% obrażeń.", "brief": "Na początku walki jest nie do trafienia, a cienie powtarzają każdy cios.", "kind": "shadowStep", "params": { "speed": 0.45, "afterDodge": 2, "dodge": 0.15, "hidden": 3, "shadows": 0.39 } },
-+      "hp": 1.29,
-+      "weaponDamage": 1.3,
++      "hp": 1.12,
++      "weaponDamage": 1.28,
 +      "trait": { "name": "Serce nocy", "text": "+45% szybkości, a po uniku następny cios jest o 200% silniejszy. Unik rośnie o 15 pkt proc. Przez trzy pierwsze ruchy walki postać kryje się w cieniu i nikt nie może jej trafić. Cienie powtarzają każdy jej cios za 30% obrażeń.", "brief": "Na początku walki jest nie do trafienia, a cienie powtarzają każdy cios.", "kind": "shadowStep", "params": { "speed": 0.45, "afterDodge": 2.0, "dodge": 0.15, "hidden": 3, "shadows": 0.3 } },
        "skills": ["thousand-shadows", "starless-night"]
      }
@@ -1593,7 +1619,7 @@ index d0a122e17..e172a05da 100644
        "mana": 14,
        "cooldown": 3,
 -      "params": { "power": [1.3, 1.9], "single": [1.32, 1.98], "undodgeable": true, "armorShred": [0.1, 0.24] }
-+      "params": { "power": [1.32, 1.98], "single": [1.32, 1.98], "undodgeable": true, "armorShred": [0.04, 0.1] }
++      "params": { "power": [0.836, 1.22], "single": [1.32, 1.98], "undodgeable": true, "armorShred": [0.04, 0.1] }
      },
      {
        "id": "riposte",
@@ -1894,7 +1920,7 @@ index d0a122e17..e172a05da 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [1.55, 2.35], "single": [1.62, 2.42], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1054, 0.2106], "dotTicks": 3 }
-+      "params": { "power": [1.62, 2.42], "single": [1.62, 2.42], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1054, 0.2106], "dotTicks": 3 }
++      "params": { "power": [0.9989, 1.519], "single": [1.62, 2.42], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1054, 0.2106], "dotTicks": 3 }
      },
      {
        "id": "duel",
@@ -2004,15 +2030,13 @@ index d0a122e17..e172a05da 100644
        "id": "ent-summon",
        "evolution": "druid",
        "from": "elemental-summon",
-@@ -1772,12 +1775,12 @@
-       "effect": "Przywołuje enta na {turns|swój ruch|swoje ruchy|swoich ruchów}. Ent staje przed postacią z HP równym {hp%} jej maks. many i ściąga na siebie ciosy wrogów. Co ruch bije gałęziami losowego wroga za {power%} obrażeń.",
+@@ -1773,11 +1776,11 @@
        "brief": "Przywołuje wytrzymałego enta, który długo ściąga na siebie ciosy i bije wrogów gałęziami.",
        "kind": "summon",
        "mana": 20,
        "manaShare": 0.125,
--      "cooldown": 10,
+       "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.15, 1.95], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
-+      "cooldown": 8,
 +      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [3.4, 4.4], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
      },
      {
@@ -2052,7 +2076,7 @@ index d0a122e17..e172a05da 100644
        "mana": 16,
        "cooldown": 4,
 -      "params": { "turns": 3, "regen": true, "heal": [0.06, 0.07], "miracle": [0.3, 0.45], "words": "stanceAura" }
-+      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.3, 0.45], "words": "stanceAura" }
++      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.25, 0.35], "words": "stanceAura" }
      },
      {
        "id": "final-verdict",
@@ -2169,7 +2193,7 @@ index d0a122e17..e172a05da 100644
        "mana": 18,
        "cooldown": 3,
 -      "params": { "power": [1.8, 2.55], "single": [2.09, 2.84], "undodgeable": true, "spins": 2, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2, 0.29], "dotTicks": 3 }
-+      "params": { "power": [2, 2.67], "single": [2, 2.67], "undodgeable": true, "spins": 2, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.274, 0.41], "dotTicks": 3 }
++      "params": { "power": [0.91, 1.28], "single": [2.09, 2.84], "undodgeable": true, "spins": 2, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.274, 0.41], "dotTicks": 3 }
      },
      {
        "id": "cheers",
@@ -2333,15 +2357,13 @@ index d0a122e17..e172a05da 100644
        "id": "oak-awakening",
        "evolution": "archdruid",
        "from": "ent-summon",
-@@ -2176,12 +2179,12 @@
-       "effect": "Przywołuje prastary dąb na {turns|swój ruch|swoje ruchy|swoich ruchów}. Dąb staje przed postacią z HP równym {hp%} jej maks. many i ściąga na siebie ciosy wrogów. Co ruch bije gałęziami losowego wroga za {power%} obrażeń i oplata go korzeniami: trafiony zwalnia o {root%}.",
+@@ -2177,11 +2180,11 @@
        "brief": "Przywołuje prastary dąb, który ściąga na siebie ciosy, bije gałęziami i spowalnia wrogów.",
        "kind": "summon",
        "mana": 22,
        "manaShare": 0.125,
--      "cooldown": 10,
+       "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [3.55, 4.1], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.16, 0.26] }
-+      "cooldown": 8,
 +      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.7382, 1.0007], "power": [6.05, 7.05], "physical": true, "tank": true, "summon": "oak", "summonName": "Prastary dąb", "root": [0.3, 0.5] }
      },
      {
@@ -2395,7 +2417,7 @@ index d0a122e17..e172a05da 100644
        "mana": 20,
 -      "cooldown": 8,
 -      "params": { "turns": 5, "regen": true, "heal": [0.06, 0.08], "chorus": [0.28, 0.38], "words": "stanceChoir" }
-+      "cooldown": 6,
++      "cooldown": 7,
 +      "params": { "turns": 5, "regen": true, "heal": [0.046, 0.06], "chorus": [0.28, 0.38], "words": "stanceChoir" }
      },
      {
@@ -2415,16 +2437,14 @@ index d0a122e17..e172a05da 100644
        "id": "blood-mark",
        "evolution": "godslayer",
        "name": "Krwawy znak",
-@@ -2313,12 +2316,12 @@
-       "description": "Z ziemi wstaje szkieletowy rycerz w zardzewiałej zbroi. Jego miecz ocieka zielonym jadem.",
+@@ -2314,11 +2317,11 @@
        "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstaje szkieletowy rycerz. Staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu.",
        "brief": "Na kilka ruchów wstaje szkieletowy rycerz: przyjmuje ciosy, mocno bije i zatruwa wrogów.",
        "kind": "summon",
        "mana": 22,
--      "cooldown": 10,
+       "cooldown": 10,
 -      "params": { "turns": 5, "hp": [0.34, 0.46], "power": [0.96, 1.4], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.4045, 0.556], "dotTicks": 3 }
-+      "cooldown": 8,
-+      "params": { "turns": 5, "hp": [0.425, 0.5759], "power": [3.9, 5.6], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.64, 0.88], "dotTicks": 3 }
++      "params": { "turns": 5, "hp": [0.43, 0.585], "power": [3.9, 5.6], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.64, 0.88], "dotTicks": 3 }
      },
      {
        "id": "death-touch",
@@ -2489,7 +2509,7 @@ index d0a122e17..e172a05da 100644
        "mana": 20,
        "cooldown": 3,
 -      "params": { "power": [1.25, 3.3], "single": [1.75, 3.6], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.25, 0.31], "dotTicks": 3 }
-+      "params": { "power": [1.95, 3.3], "single": [1.95, 3.3], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.38, 0.46], "dotTicks": 3 }
++      "params": { "power": [0.65, 1.74], "single": [2.06, 4.25], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.38, 0.46], "dotTicks": 3 }
      },
      {
        "id": "champion-challenge",
@@ -2777,7 +2797,7 @@ index d0a122e17..e172a05da 100644
        "mana": 22,
        "cooldown": 3,
 -      "params": { "power": [2.15, 3.9], "single": [2.6, 5.2], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.34, 0.45], "dotTicks": 3 }
-+      "params": { "power": [2.5, 4.6], "single": [2.5, 4.6], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.42, 0.51], "dotTicks": 3 }
++      "params": { "power": [1.4, 2.56], "single": [3.05, 6.15], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.42, 0.51], "dotTicks": 3 }
      },
      {
        "id": "triumph",
@@ -2924,7 +2944,7 @@ index d0a122e17..e172a05da 100644
        "manaShare": 0.25,
        "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [1.45, 4.15], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.01, 0.048], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
-+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [2, 5.75], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.004, 0.02], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
++      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [2, 5.75], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.005, 0.022], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
      },
      {
        "id": "eternal-herd",
@@ -2982,7 +3002,7 @@ index d0a122e17..e172a05da 100644
        "id": "heavenly-host",
        "evolution": "heaven-sword",
        "name": "Zastęp niebios",
-@@ -3062,11 +3065,11 @@
+@@ -3062,24 +3065,24 @@
        "effect": "Przywołuje dwóch świetlistych rycerzy na {turns|swój ruch|swoje ruchy|swoich ruchów}. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch każdy tnie losowego wroga za {power%} obrażeń sakrum.",
        "brief": "Przywołuje dwóch świetlistych rycerzy: przyjmują ciosy wrogów i tną ich świętym ogniem.",
        "kind": "summon",
@@ -2995,14 +3015,16 @@ index d0a122e17..e172a05da 100644
        "id": "destiny",
        "evolution": "all-seeing",
        "from": "fate-reversal",
-@@ -3075,11 +3078,11 @@
+       "name": "Przeznaczenie",
+       "style": "kontrola",
        "description": "Przeznaczenie miało inny koniec, ale Wszechwidzący przewraca kartę w księdze losu. Poległy wstaje, a wrogowie stają jak wryci.",
-       "effect": "Raz na walkę, gdy ktoś z drużyny padnie, postać odwraca przeznaczenie: poległy wstaje z {hp%} maks. HP, reszta drużyny odzyskuje {heal%} maks. HP, a wszyscy wrogowie tracą najbliższy ruch.",
+-      "effect": "Raz na walkę, gdy ktoś z drużyny padnie, postać odwraca przeznaczenie: poległy wstaje z {hp%} maks. HP, reszta drużyny odzyskuje {heal%} maks. HP, a wszyscy wrogowie tracą najbliższy ruch.",
++      "effect": "Raz na walkę, gdy ktoś z drużyny padnie, postać odwraca przeznaczenie: poległy wstaje z {hp%} maks. HP, reszta drużyny odzyskuje {heal%} maks. HP, a wszyscy wrogowie tracą najbliższy ruch. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń.",
        "brief": "Raz na walkę poległy z drużyny wstaje, wszyscy wrogowie tracą ruch, a reszta się leczy.",
        "kind": "miracle",
        "mana": 22,
 -      "params": { "hp": [0.25, 0.45], "heal": [0.15, 0.24], "stunFoes": true, "stunLabel": "oszołomiony" }
-+      "params": { "hp": [0.25, 0.45], "heal": [0.2, 0.245], "stunFoes": true, "stunLabel": "oszołomiony" }
++      "params": { "hp": [0.25, 0.45], "heal": [0.2, 0.245], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.05, 0.061], "afterChorus": [0.24, 0.28] }
      },
      {
        "id": "book-of-fate",
@@ -3218,7 +3240,7 @@ index eb735be4b..ee0fdb32d 100644
      "path": "Uzdrowiciel",
      "classId": "cleric",
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index f005b63ef..7d142cf3e 100644
+index f005b63ef..dcb049eff 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -377,11 +377,10 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
@@ -3260,7 +3282,36 @@ index f005b63ef..7d142cf3e 100644
    // Mana enough for `need`, from a mana potion when short of it.
    const manaFor = (/** @type {Unit} */ unit, /** @type {number} */ need, /** @type {number} */ t) => unit.mana >= need || (Boolean(unit.potions?.mana) && drink(unit, 'mana', t) && unit.mana >= need);
  
-@@ -1034,10 +1034,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -681,12 +681,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       targets: stopped.map((foe) => foe.id),
+       text: say(texts, words, actions, { actor: actor.name, skill: skill.name, targets: named(stopped) }),
+     }));
+   };
+ 
+-  // Odwrócenie losu (3005 A, `after*`): for a few of its user's moves the
+-  // party heals every move and strikes harder, as under Proroka Hymn.
++  // Odwrócenie losu (3005 A, `after*`) and Przeznaczenie, which grows out of
++  // it: for a few of its user's moves the party heals every move and strikes
++  // harder, as under Proroka Hymn.
+   const fateHymn = (/** @type {Unit} */ actor, /** @type {Skill} */ skill, /** @type {number} */ t) => {
+     const p = skill.params;
+     const turns = Math.round(p.afterTurns);
+     actor.stances.push({ skill, until: actor.moves + 1 + turns, regen: true, heal: p.afterHeal, chorus: p.afterChorus });
+     log(() => ({ t, kind: 'skill', actor: actor.id, target: actor.id, skill: skill.id, skillName: skill.name, text: say(texts, 'fateHymn', actions, { turns, heal: Math.round(p.afterHeal * 100), chorus: Math.round(p.afterChorus * 100) }) }));
+@@ -727,10 +728,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+           const healed = mend(member, p.heal * member.maxHp);
+           if (healed > 0) log(() => ({ t, kind: 'heal', actor: saint.id, target: member.id, skill: skill.id, skillName: skill.name, amount: healed, hp: member.hp, text: say(texts, 'regen', actions, { skill: skill.name, target: member.name, amount: healed }) }));
+         }
+       }
+       if (own && p.stunFoes) stopFoes(saint, skill, t);
++      // It grows out of Odwrócenie losu, so what that does after it goes on.
++      if (own && p.afterTurns) fateHymn(saint, skill, t);
+       return true;
+     }
+     return false;
+   };
+ 
+@@ -1034,10 +1037,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      const killer = units.find((unit) => unit.id === sourceId);
      const king = killer ? units.find((unit) => unit.side === killer.side && unit.hp > 0 && unit.feat?.raiseAll) : null;
      const source = king ?? killer;
@@ -3275,7 +3326,7 @@ index f005b63ef..7d142cf3e 100644
      const name = feat.raiseName;
      // The summon's blows go under the trait's name.
      source.summons.push({
-@@ -1286,12 +1290,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1286,12 +1293,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // for its death (the skills' tuning, 17.12.2026: a heal of more than half
    // the HP waited until its target nearly fell, the bigger the later). Since
    // #508 a quarter of the HP, not a half (the author, 19.12.2026: Wielka
@@ -3295,7 +3346,7 @@ index f005b63ef..7d142cf3e 100644
    const overheal = (/** @type {Unit} */ healer, /** @type {Unit} */ member, /** @type {number} */ meant, /** @type {number} */ healed) => {
      const cap = evolving && healer.feat?.overheal ? Math.round(healer.feat.overheal * member.maxHp) : 0;
      // What the heal gave past full HP: of what it would give now (a duel's
-@@ -1405,14 +1414,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1405,14 +1417,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      }
      if (feat?.kind !== 'tracker') {
        const hunter = partyFeat(actor, 'tracker');
@@ -3310,7 +3361,7 @@ index f005b63ef..7d142cf3e 100644
        if (stance.taken) factor *= 1 + stance.taken;
        // Oko burzy: the calm in the eye of the storm shelters its user alone
        // (#414), not the party as the Tytan's shelter does.
-@@ -2415,11 +2420,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2415,11 +2423,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          // big heals of the Uzdrowiciel's line, #508) for anyone of its
          // party below it, any other for anyone missing at least its share
          // of the HP, the number its card names (#508: without the HP of
@@ -3325,7 +3376,7 @@ index f005b63ef..7d142cf3e 100644
        // in sight below its mark (verdictOpen).
        if (p.opener && actor.moves > 0) continue;
        if (p.below !== undefined && skill.kind === 'strike' && !verdictOpen(inSight(opponents), p)) continue;
-@@ -2705,17 +2712,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2705,17 +2715,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          }
          // A slow of 50% halves a hit enemy's speed until its next move: it
          // waits twice as long for it, 1 / (1 - slow) times. Only those the
@@ -3345,7 +3396,7 @@ index f005b63ef..7d142cf3e 100644
              const one = slowed.length === 1;
              log(() => ({ ...base, kind: 'slow', targets: slowed.map((/** @type {Unit} */ unit) => unit.id), text: say(texts, one ? 'slowOne' : 'slow', actions, { target: slowed[0].name }) }));
            }
-@@ -2827,20 +2831,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2827,20 +2834,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        // As after a blow (throwBack above).
        if (foe.skills.length > 0) wounded(foe, t);
        if (foe.potions?.heal) healPotion(foe, t);
@@ -3367,7 +3418,7 @@ index f005b63ef..7d142cf3e 100644
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
        actor.harmony.fresh.clear();
      }
-@@ -2853,11 +2848,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2853,11 +2851,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        // for its user's own HP below it. A regeneration with nothing else
        // (Psalm, Aura życia) waits for someone of the party missing at least
        // what it gives in all its moves (#414: no healing lost past full HP;
@@ -3382,7 +3433,7 @@ index f005b63ef..7d142cf3e 100644
        if (!manaFor(actor, skill.mana, t)) continue;
        actor.mana -= skill.mana;
        skill.ready = actor.moves + skill.cooldown;
-@@ -3163,10 +3160,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3163,10 +3163,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
  
      let actor = /** @type {Unit} */ (earliest(alive));
      if (actor === lastActor && streak >= tuning.maxConsecutiveMoves) {
@@ -3395,7 +3446,7 @@ index f005b63ef..7d142cf3e 100644
      actions += 1;
      const t = Math.round(actor.next);
      actor.next += actor.interval;
-@@ -3206,10 +3205,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3206,10 +3208,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      if (evolving && isChilled(actor) && !unstoppable(actor)) {
        const monarch = units.find((unit) => unit.side !== actor.side && unit.hp > 0 && unit.feat?.freeze);
        if (monarch && lands(monarch, actor, monarch.feat.freeze)) {
