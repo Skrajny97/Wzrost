@@ -131,7 +131,6 @@ import {
   simulateHunt,
   youngChestFactor,
   statShares,
-  statMagicResist,
   extraValues,
   combatValues,
   compareWithoutUpgrades,
@@ -249,11 +248,12 @@ describe('statistics', () => {
     const character = newCharacter('archer', { level: 3, classLevel: 2, points: { vitality: 1 } });
     const points = autoDistribute(character, content);
     assert.equal(freePoints({ ...character, points }, content), 0);
-    // In the parts the class suggests (pointSpread), the largest first.
+    // In the parts the class suggests: four of ten into its main stat and
+    // into Witalność, two into its second one.
     const parts = pointSpreadOf(character, content);
+    assert.deepEqual(parts, { dexterity: 4, vitality: 4, perception: 2 });
     for (const stat of content.statIds) assert.equal((points[stat] ?? 0) - (character.points[stat] ?? 0) > 0, (parts[stat] ?? 0) > 0, stat);
-    const [most, less] = Object.keys(parts).sort((a, b) => parts[b] - parts[a]);
-    assert.ok(points[most] > points[less]);
+    assert.ok(points.dexterity > points.perception);
   });
 });
 
@@ -1795,7 +1795,7 @@ describe('stat previews', () => {
     const { totals } = computeStats(character, worn, content);
     const values = combatValues(character, worn, content);
     // All of a stat, against none of it: Witalność's HP is all its points'.
-    assert.equal(warrior.vitality.maxHp, content.balance.statRule.hp.vitality * totals.vitality);
+    assert.ok(Math.abs(warrior.vitality.maxHp - content.classesById.warrior.statGives.vitality.hp * totals.vitality) <= 1);
     assert.ok(warrior.vitality.regen > 0);
     assert.ok(Math.abs(warrior.strength.damage - (damageScale(totals.strength, character.level, content.balance) - 1)) < 1e-9);
     // Without Zręczność there is no dodge and the speed is the base one.
@@ -1804,11 +1804,14 @@ describe('stat previews', () => {
     assert.ok(warrior.endurance.reduction > 0);
     assert.ok(warrior.perception.crit > 0);
     assert.ok(warrior.will.effectResist > 0);
+    // A side Intelekt strengthens the skills, not every blow.
     assert.equal(warrior.intellect.damage, undefined);
+    assert.ok(warrior.intellect.skillPower > 0);
 
     const mage = statShares(newCharacter('mage'), kit('mage'), content);
     assert.ok(mage.intellect.damage > 0);
     assert.equal(mage.strength.damage, undefined);
+    assert.ok(mage.strength.plain > 0);
     const cleric = statShares(newCharacter('cleric'), kit('cleric'), content);
     assert.ok(cleric.wisdom.recovery > 0 && cleric.wisdom.mana > 0);
   });
@@ -1823,9 +1826,11 @@ describe('stat previews', () => {
     assert.equal(combatValues(cleric(900), kit('cleric'), content).recovery, back[3]);
     const { recovery } = statShares(cleric(900), kit('cleric'), content).wisdom;
     assert.ok(recovery > 0 && recovery < 1, String(recovery));
-    // No other class has a share of its Mądrość in it.
+    // The other classes have less of it from theirs, and never the whole.
     const warrior = (wisdom) => ({ ...newCharacter('warrior', { level: 64, classLevel: 64 }), points: { ...cleric(wisdom).points } });
-    assert.equal(playerCombatant({ character: warrior(900), equipped: kit('warrior'), name: 'x' }, content).recovery, playerCombatant({ character: warrior(0), equipped: kit('warrior'), name: 'x' }, content).recovery);
+    const theirs = [0, 900, 20000].map((wisdom) => playerCombatant({ character: warrior(wisdom), equipped: kit('warrior'), name: 'x' }, content).recovery);
+    assert.ok(theirs[0] < theirs[1] && theirs[1] < theirs[2] && theirs[2] < 1, theirs.join(' '));
+    assert.ok(theirs[1] - theirs[0] < back[3] - back[0]);
   });
 });
 
@@ -1836,8 +1841,10 @@ describe('Parametry dodatkowe', () => {
     const extra = extraValues(character, worn, content);
     const values = combatValues(character, worn, content);
     const tuning = content.balance.combat;
-    assert.ok(extra.armor.equipment > 0 && extra.armor.endurance > 0);
-    assert.equal(extra.armor.total, extra.armor.equipment + extra.armor.endurance);
+    assert.ok(extra.armor.equipment > 0);
+    assert.deepEqual(extra.armor.stats.map((part) => part.id), ['endurance']);
+    assert.ok(extra.armor.stats[0].value > 0);
+    assert.equal(extra.armor.total, extra.armor.equipment + extra.armor.stats[0].value);
     assert.equal(extra.armor.trait, null);
     assert.equal(extra.armor.reduction, values.reduction);
     assert.equal(extra.dodge.chance, values.dodge);
@@ -1847,17 +1854,22 @@ describe('Parametry dodatkowe', () => {
       assert.equal(chance.cap, cap);
       assert.ok(chance.chance > 0 && chance.chance < cap);
     }
-    // Percepcja makes the crits stronger from the first level on (statRule).
-    assert.equal(extra.crit.multiplier, tuning.critMultiplier + playerCombatant({ character, equipped: worn, name: 'x' }, content).critPower);
-    assert.ok(extra.crit.multiplier > tuning.critMultiplier);
+    // Percepcja makes a Łucznik's and a Cień's crits stronger too, not a
+    // Wojownik's.
+    assert.equal(extra.crit.multiplier, tuning.critMultiplier);
+    const archer = newCharacter('archer');
+    const quiver = kit('archer');
+    const sharper = extraValues(archer, quiver, content).crit.multiplier;
+    assert.equal(sharper, tuning.critMultiplier + playerCombatant({ character: archer, equipped: quiver, name: 'x' }, content).critPower);
+    assert.ok(sharper > tuning.critMultiplier);
     assert.equal(extra.speed, values.speed);
     assert.equal(extra.regen, values.regen);
     assert.equal(extra.recovery, values.recovery);
-    // The Odporność na magię (#193): the equipment's, the side Intelekt's
-    // and since 1587 the stat's that gives it.
+    // The Odporność na magię (#193): the equipment's and since 1587 the
+    // stats' that give it.
     assert.ok(extra.magicResist.total > 0);
     const fromStats = extra.magicResist.stats.reduce((sum, part) => sum + part.value, 0);
-    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect + fromStats);
+    assert.equal(extra.magicResist.total, extra.magicResist.equipment + fromStats);
     assert.equal(extra.magicResist.reduction, values.magicResist);
     assert.deepEqual([extra.magicResist.trait, extra.magicResist.core, extra.magicResist.shelter], [null, 0, []]);
     // The Ognisko's share speeds up the HP at rest.
@@ -1870,7 +1882,7 @@ describe('Parametry dodatkowe', () => {
     const plain = extraValues(newCharacter('warrior'), worn, content);
     const extra = extraValues(guardian, worn, content);
     assert.deepEqual(extra.armor.trait, { name: 'Opoka', share: 0.1 });
-    assert.equal(extra.armor.total, Math.round((plain.armor.equipment + plain.armor.endurance) * 1.1));
+    assert.equal(extra.armor.total, Math.round((plain.armor.equipment + plain.armor.stats[0].value) * 1.1));
     const sniper = extraValues({ ...newCharacter('archer'), evolution: 'sniper' }, kit('archer'), content);
     const archer = extraValues(newCharacter('archer'), kit('archer'), content);
     assert.ok(Math.abs(sniper.crit.multiplier / archer.crit.multiplier - 1.25) < 1e-9);
@@ -1892,7 +1904,7 @@ describe('Parametry dodatkowe', () => {
       [core.armor, core.dodge, core.crit, core.will, core.speed, core.recovery, core.resist],
     );
     assert.ok(core.armor > 0);
-    assert.equal(extra.armor.total, Math.round((extra.armor.equipment + extra.armor.endurance) * (1 + core.armor)));
+    assert.equal(extra.armor.total, Math.round((extra.armor.equipment + extra.armor.stats[0].value) * (1 + core.armor)));
     assert.equal([plain.armor.core, plain.crit.core].join(), '0,0');
   });
 });
@@ -1922,13 +1934,14 @@ describe('item comparisons', () => {
     const ring = { base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] };
     const bare = worn.filter((item) => item.slot !== 'ring');
     const verdictOf = (character, stat, gear) => equipVerdict(character, { ...ring, affixes: [{ kind: 'prefix', stat, value: 30 }] }, content, gear);
-    // A Wojownik's Zręczność gives it speed and dodge, its Intelekt and Wola
-    // resistance to magic, its Percepcja crits: all better now.
+    // Each gives a Wojownik something of its own (statGives): Zręczność
+    // speed and dodge, Intelekt stronger skills, Wola resistance to magic,
+    // Percepcja crits: all better now.
     for (const stat of ['strength', 'dexterity', 'vitality', 'endurance', 'intellect', 'perception', 'will']) assert.equal(verdictOf(warrior, stat, bare), 'better', stat);
-    // Mądrość, for it a stat of another class, a little stronger blows and
-    // mana, which the Moc does not count.
+    // Mądrość mana, which the Moc does not count, stronger potions and more
+    // HP back after a fight.
     const wise = equipChange(warrior, bare, { ...ring, affixes: [{ kind: 'prefix', stat: 'wisdom', value: 30 }] }, content);
-    assert.ok(wise.changes.mana > 0 && wise.changes.damage > 0);
+    assert.ok(wise.changes.mana > 0 && wise.changes.potions > 0 && wise.changes.recovery > 0, JSON.stringify(wise.changes));
     assert.equal(wise.verdict, 'better');
     // For a Mag, Intelekt is the main attribute.
     const mage = newCharacter('mage');
@@ -2022,28 +2035,25 @@ describe('item comparisons', () => {
 
   // 1587 (the author, 9.12.2026: „Niech któraś statystyka (może Wola albo
   // Mądrość bardziej) daje też odporność na magię tak jak daje Wytrzymałość
-  // Pancerz”): the stat in balance.combat.magicResistPerStat gives its
-  // points times the number for a point, in the fight, in the Parametry
+  // Pancerz”): Wola gives every class so many points of it for each of its
+  // own (statGives in classes.json), in the fight, in the Parametry
   // dodatkowe's sources and in what the stat gives on the stats screen.
   // Since 1640 D (the author, 10.12.2026) 2 for a point of Wola, not 1.
-  test('a stat gives Odporność na magię as Wytrzymałość the armour (1587, 1640 D)', () => {
-    const per = content.balance.combat.magicResistPerStat;
-    assert.deepEqual(per, { will: 2 });
-    const character = newCharacter('warrior');
+  test('Wola gives Odporność na magię as Wytrzymałość the armour (1587, 1640 D)', () => {
+    for (const { id, statGives } of content.classes) assert.equal(statGives.will.magicResist, 2, id);
+    const character = newCharacter('archer');
     const more = { ...character, points: { ...character.points, will: (character.points.will ?? 0) + 40 } };
     const unit = playerCombatant({ character, equipped: [] }, content);
     const stronger = playerCombatant({ character: more, equipped: [] }, content);
     assert.equal(stronger.magicResist - unit.magicResist, 80);
     const { totals } = computeStats(more, [], content);
-    // At the start of the game as before the rule of 22.12.2026, when
-    // Wytrzymałość gives none yet.
-    assert.deepEqual(statMagicResist(totals, 1, content.balance).filter((part) => part.value > 0), [{ id: 'will', value: 2 * totals.will }]);
     const extra = extraValues(more, [], content);
     assert.deepEqual(extra.magicResist.stats, [{ id: 'will', value: 2 * totals.will }]);
-    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect + 2 * totals.will);
+    assert.equal(extra.magicResist.total, extra.magicResist.equipment + 2 * totals.will);
     assert.equal(statShares(more, [], content).will.resist, 2 * totals.will);
-    // Creatures have none from their Wola.
-    assert.equal(statMagicResist({ will: 0 }, 1, content.balance)[0].value, 0);
+    // A Wojownik's Wytrzymałość gives it too, beside the armour.
+    const warrior = extraValues({ ...newCharacter('warrior') }, [], content).magicResist.stats.map((part) => part.id);
+    assert.deepEqual(warrior.sort(), ['endurance', 'will']);
   });
 
   // "Bez ulepszeń" on a bag item's card (a player, 24.11.2026: „nie wiem

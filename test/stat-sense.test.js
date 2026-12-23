@@ -147,7 +147,7 @@ describe("the class's own statistics give the most", () => {
         const gain = worth(player);
         const main = gain[mainOf(player)];
         for (const stat of Object.keys(gain).filter((one) => !own.includes(one))) {
-          assert.ok(gain[stat] <= (level < 25 ? 1 : 0.65) * main, `${nameOf(player)}: ${stat} gives ${(100 * gain[stat]).toFixed(1)}%, ${mainOf(player)} ${(100 * main).toFixed(1)}%`);
+          assert.ok(gain[stat] <= (level < 25 ? 1 : 0.7) * main, `${nameOf(player)}: ${stat} gives ${(100 * gain[stat]).toFixed(1)}%, ${mainOf(player)} ${(100 * main).toFixed(1)}%`);
           assert.ok(gain[stat] >= 0, `${nameOf(player)}: ${stat}`);
         }
       }

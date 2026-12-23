@@ -17,7 +17,7 @@
       "intellect": { "skills": 0.45 },
       "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
       "perception": { "crit": 1 },
-      "will": { "magicResist": 1.8, "effectResist": 2 }
+      "will": { "magicResist": 2, "effectResist": 2 }
     },
     "ownSpeed": 0.35,
     "levelMana": 10,
@@ -46,7 +46,7 @@
       "intellect": { "skills": 0.45 },
       "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
       "perception": { "crit": 2, "critPower": 1 },
-      "will": { "magicResist": 1.8, "effectResist": 2 }
+      "will": { "magicResist": 2, "effectResist": 2 }
     },
     "levelMana": 10,
     "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },
@@ -74,7 +74,7 @@
       "intellect": {},
       "wisdom": { "blows": 0.8, "mana": 3, "heals": 0.8, "potions": 0.3 },
       "perception": { "crit": 1 },
-      "will": { "magicResist": 1.8, "effectResist": 2 }
+      "will": { "magicResist": 2, "effectResist": 2 }
     },
     "ownSpeed": 0.35,
     "levelMana": 4,
@@ -103,7 +103,7 @@
       "intellect": {},
       "wisdom": { "heals": 1.2, "recovery": 0.5, "blows": 0.6, "mana": 4, "potions": 0.3 },
       "perception": { "crit": 1 },
-      "will": { "magicResist": 1.8, "effectResist": 2 }
+      "will": { "magicResist": 2, "effectResist": 2 }
     },
     "ownSpeed": 0.35,
     "levelMana": 5,
@@ -132,7 +132,7 @@
       "intellect": { "skills": 0.45 },
       "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
       "perception": { "crit": 2, "critPower": 1 },
-      "will": { "magicResist": 1.8, "effectResist": 2 }
+      "will": { "magicResist": 2, "effectResist": 2 }
     },
     "levelMana": 10,
     "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },

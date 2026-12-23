@@ -117,7 +117,7 @@ export function skillDemo(skillId, content) {
     : skill.kind === 'heal' || skill.params.regen || (skill.kind === 'stance' && skill.params.below !== undefined)
       ? (skill.params.below ?? 0.8) - 0.1
       : skill.kind === 'miracle'
-        ? 0.08
+        ? 0.03
         : 1;
   // Its blow all from its weapon (statBase false), as the preview was built
   // for: its plain items carry none of its class's stat, and it is no
