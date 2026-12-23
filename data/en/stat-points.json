@@ -6,7 +6,7 @@
     "strength": { "side": "Your plain blows hit harder, and you bring back a few more resources from explorations." },
     "dexterity": { "own": "You move faster and dodge more often.", "side": "You move a little faster and sometimes dodge a blow." },
     "vitality": { "own": "You have more HP." },
-    "endurance": { "own": "You have more armour, so blows hurt you less, and spells a little less too.", "side": "You have more armour, so blows hurt you less." },
+    "endurance": { "own": "You take both blows and spells better.", "side": "You have more armour, so blows hurt you less." },
     "intellect": { "side": "Your skills hit harder, and professions give a little more XP." },
     "wisdom": {
       "mage": "Your spells are stronger and you have more mana.",

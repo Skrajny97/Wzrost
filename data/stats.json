@@ -24,7 +24,7 @@
     "id": "endurance",
     "name": "Wytrzymałość",
     "accusative": "Wytrzymałość",
-    "combat": "Pancerz: zmniejsza obrażenia od ciosów fizycznych, ale nie od magii ani efektów okresowych. Wojownikowi punkt daje go najwięcej, a do tego trochę odporności na magię.",
+    "combat": "Pancerz: zmniejsza obrażenia od ciosów fizycznych, ale nie od magii ani efektów okresowych. Wojownikowi punkt daje go najwięcej, a do tego odporność na magię.",
     "events": "Upadek, zimno, pułapki."
   },
   {
