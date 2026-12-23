@@ -3817,6 +3817,11 @@ Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple.
 10. **Cena u Apple jest inna niż w `data/payments.json`** (22.12.2026: 250 Punktów za 6,00 zł albo 1,49 EUR zamiast 6,09 zł). Serwer nie porównuje kwoty ani waluty: przyjmuje zakup, gdy Apple go potwierdzi. „Twoje zakupy”, w aplikacji i w przeglądarce, pokazują kwotę, którą pobrało Apple, a dopóki jej nie znamy, sam czas (`paidPrice` w `src/server/payments.js`). Limity i zestawienia autora liczą dalej cenę pakietu z gry.
 11. **Przełączniki włączone od 0.8.62, na próbę autora** w TestFlight: `APPLE_SIGN_IN`, `APNS` i `PAYMENTS_APP`, a zakup dzięki `PAYMENTS_APP_FOR` `authors` tylko na kontach autora. Gracz w przeglądarce i w aplikacji ze Sklepu Play nie widzi żadnej różnicy (`test/ios-switches.test.js`). Po każdym wdrożeniu `tools/smoke-phone.mjs` pyta grę jak aplikacja na iPhone’a i zatrzymuje się na błędzie, gdy coś nie działa tak, jak mówią przełączniki, np. gdy brakuje klucza.
 12. **Innych testerów nie zapraszamy, dopóki** Polityka prywatności nie mówi o Apple (`IPHONE_TEXTS`). Sprzedaż w aplikacji dla wszystkich też czeka na to ogłoszenie.
+13. **Wyłączony moduł nie wchodzi do aplikacji na iPhone’a** (23.12.2026). Apple nie chce w paczce uśpionych funkcji, a stary kod modułu Bractw leży w grze za wyłączoną flagą `BROTHERHOODS`. Aplikacja dostaje kod strony bez niego (`tools/ios-client.mjs`), a gra w przeglądarce i na Androidzie zostaje, jak jest.
+    - To, co należy tylko do modułu, stoi w plikach strony między znacznikami `// [Bractwa]` i `// [/Bractwa]`. Pliki, do których nic już nie prowadzi, odpadają same.
+    - Przy każdym wdrożeniu ten sam kod trafia pod `/ios/`, skąd aplikacja się aktualizuje, więc moduł nie wróci z aktualizacją. Pierwsza wersja w TestFlight (121) aktualizuje się jeszcze po staremu.
+    - Gdy flaga będzie włączona dla graczy, aplikacja dostanie moduł razem z nimi.
+    - `test/ios-client.test.js` szuka nazw modułu w całej paczce. Nowa część modułu bez znaczników zatrzyma testy.
 
 ## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
 

@@ -12,7 +12,8 @@
 
 import { appendFileSync, readFileSync } from 'node:fs';
 
-import { phoneProblems, varsOf } from './smoke-phone.mjs';
+import { varsOf } from './legal-pages.mjs';
+import { phoneProblems } from './smoke-phone.mjs';
 
 const [logFile, expectedVersion, environment] = process.argv.slice(2);
 const ATTEMPTS = 60;

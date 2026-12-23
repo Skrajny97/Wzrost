@@ -58,6 +58,7 @@ jobs:
           APP_VERSION=starsza node tools/ios-bundle.mjs
           git checkout src/client/app.js
           node tools/client-manifest.mjs
+          node tools/ios-client.mjs
 
       - name: Symulator iPhone’a
         run: |

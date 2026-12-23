@@ -8,7 +8,8 @@ import { generateKeyPairSync } from 'node:crypto';
 import { createServer } from 'node:http';
 import { after, describe, test } from 'node:test';
 
-import { phoneProblems, varsOf } from '../tools/smoke-phone.mjs';
+import { varsOf } from '../tools/legal-pages.mjs';
+import { phoneProblems } from '../tools/smoke-phone.mjs';
 import { useServer } from './helpers/server.js';
 
 const SWITCHES = { APPLE_SIGN_IN: 'on', APNS: 'on', PAYMENTS_APP: 'app-store', PAYMENTS_APP_FOR: 'authors' };

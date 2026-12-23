@@ -64,7 +64,7 @@ final class ClientFilesTests: XCTestCase {
 
     func testNewerSetWaitsForThePageThenStays() async throws {
         let files = try files()
-        let server = ["/client-manifest.json": try manifest(version: "2", code: ["/index.html": "old page", "/app.js": "new code"], media: ["/art/a.png": "new picture"]), "/app.js": Data("new code".utf8)]
+        let server = ["/ios/client-manifest.json": try manifest(version: "2", code: ["/index.html": "old page", "/app.js": "new code"], media: ["/art/a.png": "new picture"]), "/ios/app.js": Data("new code".utf8)]
         let outcome = await updater(files, server: server).check()
         XCTAssertEqual(outcome, .ready)
         // The page that runs keeps its own set.
@@ -82,7 +82,7 @@ final class ClientFilesTests: XCTestCase {
 
     func testBrokenFileChangesNothing() async throws {
         let files = try files()
-        let server = ["/client-manifest.json": try manifest(version: "2", code: ["/index.html": "old page", "/app.js": "new code"]), "/app.js": Data("half of new".utf8)]
+        let server = ["/ios/client-manifest.json": try manifest(version: "2", code: ["/index.html": "old page", "/app.js": "new code"]), "/ios/app.js": Data("half of new".utf8)]
         let outcome = await updater(files, server: server).check()
         XCTAssertEqual(outcome, .failed)
         XCTAssertNil(files.pending)
@@ -93,7 +93,7 @@ final class ClientFilesTests: XCTestCase {
 
     func testMissingFileOfAKeptSetFallsBackToTheAppsOwn() async throws {
         let files = try files()
-        let server = ["/client-manifest.json": try manifest(version: "2", code: ["/app.js": "new code"]), "/app.js": Data("new code".utf8)]
+        let server = ["/ios/client-manifest.json": try manifest(version: "2", code: ["/app.js": "new code"]), "/ios/app.js": Data("new code".utf8)]
         _ = await updater(files, server: server).check()
         files.switchToPending()
         try FileManager.default.removeItem(at: folder.appending(path: "storage/code/\(ClientFiles.hash(of: Data("new code".utf8)))"))
@@ -107,7 +107,7 @@ final class ClientFilesTests: XCTestCase {
         // The server does not have the list yet.
         let none = await updater(files, server: [:]).check()
         XCTAssertEqual(none, .failed)
-        let newApp = await updater(files, server: ["/client-manifest.json": try manifest(version: "2", minAppBuild: 9, code: [:])]).check()
+        let newApp = await updater(files, server: ["/ios/client-manifest.json": try manifest(version: "2", minAppBuild: 9, code: [:])]).check()
         XCTAssertEqual(newApp, .appTooOld)
         let offline = await ClientUpdater(files: files, build: 1, serverVersion: { throw URLError(.notConnectedToInternet) }, fetch: { _ in Data() }).check()
         XCTAssertEqual(offline, .offline)

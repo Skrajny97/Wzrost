@@ -3,15 +3,6 @@
 // PAYMENTS_APP), and a browser nothing of it. A switch that is on without its
 // key stays off on the server without a word, so it is asked for here.
 
-import { readFileSync } from 'node:fs';
-
-import { settings } from './legal-pages.mjs';
-
-export const varsOf = (env = null) => {
-  const config = settings(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
-  return (env ? config.env[env] : config).vars;
-};
-
 // The server's words for the app of the build 1 and later (src/server/platform.js).
 const APP = { 'X-Insight-App': 'ios/1' };
 
