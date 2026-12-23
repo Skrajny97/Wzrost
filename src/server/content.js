@@ -339,23 +339,28 @@ function prepare(built, lang) {
   const guildParts = { map: withMapWords(built.guilds), den: withDenWords(built.guilds), on: withGateWords(built.guilds), off: built.guilds };
   Object.defineProperty(built, 'guilds', { get: () => guildParts[guildMapOn() ? 'map' : guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off'] });
 
-  // What belongs to an event with a switch of its own (`switch` of a cosmetic
-  // and of an achievement: "newyear" for the Niebo życzeń, NEWYEAR) is not
-  // in the Sklep Systemu, on the page nor among the Osiągnięcia while the
-  // switch is off, also on the days of its sale. `cosmeticsById` keeps them
-  // all, for a character that owns one.
+  // What has a switch of its own (`switch` of a cosmetic and of an
+  // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
+  // the gifts of the Mapa za Bramą, GUILD_MAP) is not in the Sklep Systemu,
+  // on the page nor among the Osiągnięcia while its switch is off, also on
+  // the days of its sale. `cosmeticsById` keeps them all, for a character
+  // that owns one.
+  const switches = { newyear: newYearOn, guildMap: guildMapOn };
+  const shownNow = (one) => !one.switch || switches[one.switch]();
   const without = (all, filter) => {
     const kept = new WeakMap();
     return () => {
       const whole = all();
-      if (newYearOn()) return whole;
-      if (!kept.has(whole)) kept.set(whole, filter(whole));
-      return kept.get(whole);
+      const on = Object.values(switches).map((isOn) => Number(isOn())).join('');
+      if (!on.includes('0')) return whole;
+      if (!kept.has(whole)) kept.set(whole, new Map());
+      if (!kept.get(whole).has(on)) kept.get(whole).set(on, filter(whole));
+      return kept.get(whole).get(on);
     };
   };
   const now = (key) => Object.getOwnPropertyDescriptor(built, key)?.get ?? (({ [key]: value }) => () => value)(built);
-  const cosmetics = without(now('cosmetics'), (all) => all.filter((item) => !item.switch));
-  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch) ? { ...group, list: group.list.filter((one) => !one.switch) } : group)) }));
+  const cosmetics = without(now('cosmetics'), (all) => all.filter(shownNow));
+  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch) ? { ...group, list: group.list.filter(shownNow) } : group)) }));
   Object.defineProperty(built, 'cosmetics', { get: cosmetics, configurable: true });
   Object.defineProperty(built, 'achievements', { get: achievements, configurable: true });
   return built;

@@ -163,7 +163,8 @@
                   "orbit",
                   "twinkle",
                   "sparkler",
-                  "bloom"
+                  "bloom",
+                  "five"
                 ]
               }
             }
@@ -314,19 +315,21 @@
             "pattern": "^[a-z0-9-]+$"
           },
           "event": {
-            "description": "Przedmiot tylko z wydarzenia, bez ceny w sklepie: winter (kalendarz Szczodrych Godów, data/winter.json, z ceną i dniami sprzedaży w calendar.sale), andrzejki (wróżby w oba wieczory Andrzejek, winter.json: andrzejki), guild (Kram Gildii za Znaki Gildii, data/guilds.json: stall; 1202 A), wigilia (prezent od Mikołaja w Wigilię, winter.json: wigilia), newyear (fajerwerk w Niebie życzeń w Sylwestra albo w Nowy Rok, winter.json: newyear).",
+            "description": "Przedmiot tylko z wydarzenia, bez ceny w sklepie: winter (kalendarz Szczodrych Godów, data/winter.json, z ceną i dniami sprzedaży w calendar.sale), andrzejki (wróżby w oba wieczory Andrzejek, winter.json: andrzejki), guild (Kram Gildii za Znaki Gildii, data/guilds.json: stall; 1202 A), wigilia (prezent od Mikołaja w Wigilię, winter.json: wigilia), newyear (fajerwerk w Niebie życzeń w Sylwestra albo w Nowy Rok, winter.json: newyear), guildMap (wielkie skrzynie Mapy za Bramą, data/guilds.json: map.gifts).",
             "enum": [
               "winter",
               "andrzejki",
               "guild",
               "wigilia",
-              "newyear"
+              "newyear",
+              "guildMap"
             ]
           },
           "switch": {
-            "description": "Przedmiot wydarzenia, które ma swój przełącznik na serwerze: newyear to NEWYEAR (Niebo życzeń, src/server/features.js). Dopóki przełącznik jest wyłączony, przedmiotu nie ma w sklepie, w danych strony ani w sprzedaży, także w jego dniach (sale).",
+            "description": "Przedmiot wydarzenia, które ma swój przełącznik na serwerze: newyear to NEWYEAR (Niebo życzeń), a guildMap to GUILD_MAP (Mapa za Bramą; src/server/features.js). Dopóki przełącznik jest wyłączony, przedmiotu nie ma w sklepie, w danych strony ani w sprzedaży, także w jego dniach (sale).",
             "enum": [
-              "newyear"
+              "newyear",
+              "guildMap"
             ]
           },
           "season": {

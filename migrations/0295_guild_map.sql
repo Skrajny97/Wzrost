@@ -70,7 +70,8 @@ CREATE TABLE guild_five_members (
   UNIQUE (five_id, user_id)
 );
 
--- The great chests opened: one a character and week, whatever its guild.
+-- The great chests opened: one a character and week, whatever its guild; kept
+-- for good, as the gifts count them (data/guilds.json `map.gifts`).
 CREATE TABLE guild_map_chests (
   character_id INTEGER NOT NULL,
   week TEXT NOT NULL,

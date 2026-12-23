@@ -48,7 +48,7 @@ import { createRng, shuffled } from './rng.js';
 
 /**
  * @param {Content} content
- * @returns {{ seats: number, hours: number, band: { spread: number, highSpread: { above: number, spread: number } }, size: { most: number, rows: number[], tripsPerPlace: number, playing: number, left: number, tall: number }, leaves: { weekend: number, noon: number }, openFives: number, activeDays: number, fame: { place: number, heart: number }, pace: { road: number, roads: number, rows: number[], chests: number }, fights: { kind: string }[], rest: number, blow: number, forFighters: { damage: number[], hp: number[] }, groups: number[], aims: { places: number[], door: number }, measure: { fives: number, trips: number, first: number, step: number, kept: number }, heart: { weaker: number }, kinds: { id: string, effect?: string }[], lands: { least: number }, chest: ChestTuning, great: ChestTuning }}
+ * @returns {{ seats: number, hours: number, band: { spread: number, highSpread: { above: number, spread: number } }, size: { most: number, rows: number[], tripsPerPlace: number, playing: number, left: number, tall: number }, leaves: { weekend: number, noon: number }, openFives: number, activeDays: number, gifts: { chests: number, cosmetic: string }[], fame: { place: number, heart: number }, pace: { road: number, roads: number, rows: number[], chests: number }, fights: { kind: string }[], rest: number, blow: number, forFighters: { damage: number[], hp: number[] }, groups: number[], aims: { places: number[], door: number }, measure: { fives: number, trips: number, first: number, step: number, kept: number }, heart: { weaker: number }, kinds: { id: string, effect?: string }[], lands: { least: number }, chest: ChestTuning, great: ChestTuning }}
  */
 const rules = (content) => content.guilds.map;
 
@@ -411,6 +411,15 @@ function groupOf(kind, { guard, fighters, level }, rng, content) {
   const count = rules(content).groups[Math.min(fighters, rules(content).groups.length) - 1];
   return Array.from({ length: count }, (_, index) => ({ monsterId: monsters[index % monsters.length], level }));
 }
+
+// Every creature a five may meet on a trip to a place: those that live
+// there and the guard.
+/**
+ * @param {Guard} guard
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export const tripCreatures = (guard, content) => [...new Set([...content.areasById[guard.areaId].encounters.flatMap((/** @type {{ monsters: string[] }} */ one) => one.monsters), guard.monsterId])];
 
 // A trip of a five: its fights one after another (`fights`), each fighter
 // going on with the HP it has left and `rest` of what it lost given back

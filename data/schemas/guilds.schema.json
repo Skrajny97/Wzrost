@@ -2286,13 +2286,14 @@
       "description": "Mapa za Bramą: piątki, mapa tygodnia i jej skrzynie (src/engine/guild-map.js; flaga GUILD_MAP).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["seats", "hours", "band", "size", "fights", "rest", "blow", "groups", "forFighters", "aims", "measure", "heart", "lands", "chest", "great", "kinds", "deeds", "leaves", "openFives", "activeDays", "fame", "pace", "words", "texts"],
+      "required": ["seats", "hours", "band", "size", "fights", "rest", "blow", "groups", "forFighters", "aims", "measure", "heart", "lands", "chest", "great", "kinds", "deeds", "leaves", "openFives", "activeDays", "fame", "gifts", "pace", "words", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "leaves": { "type": "object", "additionalProperties": false, "required": ["weekend", "noon"], "properties": { "weekend": { "type": "integer", "minimum": 1, "maximum": 23 }, "noon": { "type": "integer", "minimum": 1, "maximum": 23 } } },
         "openFives": { "type": "integer", "minimum": 1 },
         "activeDays": { "type": "integer", "minimum": 1 },
         "fame": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "integer", "minimum": 0 }, "heart": { "type": "integer", "minimum": 0 } } },
+        "gifts": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["chests", "cosmetic"], "properties": { "chests": { "type": "integer", "minimum": 1 }, "cosmetic": { "type": "string" } } } },
         "pace": { "type": "object", "additionalProperties": false, "required": ["road", "roads", "rows", "chests"], "properties": { "road": { "type": "number", "exclusiveMinimum": 0 }, "roads": { "type": "number", "minimum": 0 }, "rows": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0 } }, "chests": { "type": "number", "minimum": 0 } } },
         "words": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
         "texts": { "type": "object", "required": ["title", "how", "errors", "states"], "additionalProperties": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "array", "items": { "type": "string", "minLength": 1 } }, { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } }] } },
@@ -2349,8 +2350,8 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "name", "guild", "chest"],
-            "properties": { "id": { "type": "string", "pattern": "^[a-z-]+$" }, "effect": { "enum": ["sight", "heart"] }, "name": { "type": "string", "minLength": 1 }, "guild": { "type": "string", "minLength": 1 }, "chest": { "type": "string", "minLength": 1 } }
+            "required": ["id", "art", "name", "guild", "chest"],
+            "properties": { "id": { "type": "string", "pattern": "^[a-z-]+$" }, "art": { "type": "string", "pattern": "^[a-z-]+$" }, "effect": { "enum": ["sight", "heart"] }, "name": { "type": "string", "minLength": 1 }, "guild": { "type": "string", "minLength": 1 }, "chest": { "type": "string", "minLength": 1 } }
           }
         },
         "deeds": {

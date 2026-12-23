@@ -42,7 +42,9 @@ export function openGuildChest({ line, held, character, empty = null, chest = 'd
   const picture = gateChestPicture(chest);
   const gold = held.gold > 0 ? h('span', { class: 'gate-gold-count', text: amount(held.gold) }) : null;
   const name = item && h('p', { class: 'gate-item', vars: { '--rarity': item.color }, text: item.name });
-  const loot = chestLoot({ ...held, item }, words.notInBag);
+  // The items beside the first (two chests of the Mapa opened at once).
+  const more = (held.more ?? []).map((other) => character.bag.find((one) => one.id === other.id)).filter(Boolean);
+  const loot = chestLoot({ ...held, item, more }, words.notInBag);
   const slots = [...loot.querySelectorAll('.slot')];
   const nothing = !gold && slots.length === 0;
   const dusk = !document.querySelector('#sheet')?.open;

@@ -52,9 +52,10 @@ import {
   teamCompanions,
   trialDay,
   trialFives,
+  tripCreatures,
 } from '../engine/index.js';
 import { assertion, atomically, raced, sameVersion } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, lookOfRow, requirePlayer, trophiesFor } from './characters.js';
 import { fightersOf } from './conquest.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
@@ -96,13 +97,13 @@ const mapRow = (row) => row && { ...row, bands: JSON.parse(row.bands), map: JSON
 const readMap = async (db, guildId, week) => mapRow(await db.prepare('SELECT * FROM guild_maps WHERE guild_id = ? AND week = ?').bind(guildId, week).first());
 
 // The rows of the weeks before `week`, of every guild, taken away as a new
-// week's first map comes: nothing of them shows or opens any more.
+// week's first map comes: nothing of them shows or opens any more. The great
+// chests opened stay: the gifts count them (giftsOf).
 const clearedBefore = (db, week) => [
   db.prepare('DELETE FROM guild_five_members WHERE five_id IN (SELECT f.id FROM guild_fives f JOIN guild_maps m ON m.id = f.map_id WHERE m.week < ?)').bind(week),
   db.prepare('DELETE FROM guild_fives WHERE map_id IN (SELECT id FROM guild_maps WHERE week < ?)').bind(week),
   db.prepare('DELETE FROM guild_map_places WHERE map_id IN (SELECT id FROM guild_maps WHERE week < ?)').bind(week),
   db.prepare('DELETE FROM guild_maps WHERE week < ?').bind(week),
-  db.prepare('DELETE FROM guild_map_chests WHERE week < ?').bind(week),
 ];
 
 // The guild's map of the week, made now at the first look at it: its bands
@@ -159,17 +160,31 @@ function progressOf(rows) {
 
 // --- How strong a place is -----------------------------------------------
 
-// The members of a guild as copies for the trips, by their rows: each with
-// the gear it wears and the companions set to go with it.
-async function copiesOf(db, rows) {
-  const fighters = await fightersOf(db, rows);
-  return rows.map((row) => ({ id: row.id, row, ...fighters.get(row.id), companions: teamCompanions(JSON.parse(row.settlement ?? '{}').companions ?? [], content()) }));
+// The members of a guild as copies for a trip to `guard`'s place, by their
+// rows: each with the gear it wears, its Sala trofeów's bonus against the
+// creatures there, as in the guild's other fights (guild-gate.js), and the
+// companions set to go with it.
+async function copiesOf(db, rows, guard, now) {
+  const [fighters, { results }] = await Promise.all([
+    fightersOf(db, rows),
+    db.prepare('SELECT character_id, building_id, level, started_at, ends_at, collected_at FROM buildings WHERE character_id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(rows.map((row) => row.id))).all(),
+  ]);
+  const camps = new Map(rows.map((row) => [row.id, {}]));
+  for (const one of results) camps.get(one.character_id)[one.building_id] = { level: one.level, startedAt: one.started_at, endsAt: one.ends_at, collectedAt: one.collected_at };
+  const creatures = tripCreatures(guard, content());
+  return rows.map((row) => ({
+    id: row.id,
+    row,
+    ...fighters.get(row.id),
+    trophies: trophiesFor({ row, buildings: camps.get(row.id) }, now, creatures),
+    companions: teamCompanions(JSON.parse(row.settlement ?? '{}').companions ?? [], content()),
+  }));
 }
 
 // The fighters of a five for the engine: people, copies, then companions,
 // each beside the levels of the one it fights for.
 const engineFive = ({ seated, echoes, companions }) => [
-  ...[...seated, ...echoes].map(({ name, character, equipped }) => ({ name, character, equipped })),
+  ...[...seated, ...echoes].map(({ name, character, equipped, trophies }) => ({ name, character, equipped, trophies })),
   ...companions.map(({ owner, companion }) => ({ kind: 'companion', name: companion.name, character: { level: owner.character.level, classLevel: owner.character.classLevel }, companion })),
 ];
 
@@ -191,7 +206,7 @@ async function strengthOf(db, map, id, now) {
   const kept = await read();
   if (kept !== null) return kept;
   const place = id >= DOOR ? doorOf(map, id) : placeOf(map, id);
-  const members = await copiesOf(db, await bandRows(db, map, place.band, now));
+  const members = await copiesOf(db, await bandRows(db, map, place.band, now), place, now);
   const seed = `${map.guild_id}:${map.week}:${id}`;
   const fives = trialFives({ members, seed }, content()).map(engineFive);
   const strength = measuredStrength({ fives, guard: place, aim: mapAim(id >= DOOR ? 'door' : place.row, content()), seed, before: await strengthsBefore(db, map, place.band, now) }, content());
@@ -223,7 +238,12 @@ const seatedIn = (db, fiveId) =>
     )
     .bind(fiveId);
 
-const lookOf = (row) => ({ classId: row.class_id, appearance: row.appearance, skin: row.skin ?? content().defaultSkin, evolution: content().evolutionsById[row.evolution] ? row.evolution : null });
+// How one looks, for its face and its figure: with the outfit and the look of
+// evolution it wears (characters.js).
+const lookOf = (row) => {
+  const { outfit = null, form = null } = row.cosmetics ? lookOfRow(row) : {};
+  return { classId: row.class_id, appearance: row.appearance, skin: row.skin ?? content().defaultSkin, evolution: content().evolutionsById[row.evolution] ? row.evolution : null, outfit, form };
+};
 
 // A waiting five sets out at `at`: its people, the copies of the band's
 // other members, first of those without a seat that day, and companions
@@ -247,9 +267,9 @@ async function setOut(db, map, five, at) {
   const others = rows.results.filter((row) => !ids.includes(row.id) && bandOf(row.class_level, map.bands) === five.band);
   // The copies are chosen before their gear is read: five at most go.
   const chosen = fillFive({ seated: ids.map((id) => ({ id })), others: others.map((row) => ({ id: row.id, rests: !busy.has(row.id) })), seed: five.id }, content()).echoes.map((one) => one.id);
-  const copies = new Map((await copiesOf(db, [...ids, ...chosen].map((id) => byId.get(id)))).map((copy) => [copy.id, copy]));
-  const filledFive = fillFive({ seated: ids.map((id) => copies.get(id)), others: chosen.map((id) => ({ ...copies.get(id), rests: true })), seed: five.id }, content());
   const place = door ? doorOf(map, five.place) : placeOf(map, five.place);
+  const copies = new Map((await copiesOf(db, [...ids, ...chosen].map((id) => byId.get(id)), place, at)).map((copy) => [copy.id, copy]));
+  const filledFive = fillFive({ seated: ids.map((id) => copies.get(id)), others: chosen.map((id) => ({ ...copies.get(id), rests: true })), seed: five.id }, content());
   const { progress } = progressOf((await deedsOf(db, map.id).all()).results);
   const strength = (await strengthOf(db, map, five.place, at)) * (door ? 1 - heartWeaker(map.map, progress, content()) : 1);
   const fighters = engineFive(filledFive);
@@ -408,7 +428,7 @@ async function stateOf(db, row, guild, now) {
     db.prepare('SELECT id, place, band, day, state, created_at, leaves_by, left_at, back_at, won, deed FROM guild_fives WHERE map_id = ? ORDER BY id').bind(map.id),
     db
       .prepare(
-        `SELECT s.five_id, s.character_id, s.user_id, s.vote, s.claimed_at, c.name, c.level, c.class_level, c.class_id, c.appearance, c.skin, c.evolution FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id
+        `SELECT s.five_id, s.character_id, s.user_id, s.vote, s.claimed_at, c.name, c.level, c.class_level, c.class_id, c.appearance, c.skin, c.evolution, c.cosmetics FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id
          JOIN characters c ON c.id = s.character_id AND c.created_at <= s.sat_at WHERE f.map_id = ? ORDER BY s.sat_at, s.character_id`,
       )
       .bind(map.id),
@@ -629,10 +649,23 @@ async function greatChests(db, row, weeks) {
   return [...best.values()].sort((a, b) => a.week.localeCompare(b.week));
 }
 
+// The gifts of the great chests (data `gifts`): the background for the
+// character's first one and the aura for its fifth, each with how many it
+// takes, how many the character has opened, and whether it has it.
+async function giftsOf(db, row) {
+  const { count } = await db.prepare('SELECT COUNT(*) AS count FROM guild_map_chests WHERE character_id = ? AND claimed_at >= ?').bind(row.id, row.created_at).first();
+  const { owned = [] } = JSON.parse(row.cosmetics ?? '{}');
+  return rules().gifts.map(({ chests, cosmetic }) => {
+    const item = content().cosmeticsById[cosmetic];
+    return { id: cosmetic, kind: item.kind, name: item.name, description: item.description, chests, opened: Math.min(chests, count), owned: owned.includes(cosmetic) };
+  });
+}
+
 // The statements that put chests into the character's hands: the gold, the
-// materials and the items, together with `marks`, what says they are open;
-// held to the character as read. Gives the answer's part about them.
-async function open(context, { session, player, db }, { chests, marks, claimed }) {
+// materials, the items and `gifts` among its cosmetics, together with
+// `marks`, what says they are open; held to the character as read. Gives
+// the answer's part about them.
+async function open(context, { session, player, db }, { chests, marks, claimed, gifts = [] }) {
   const { row } = player;
   const { now } = context;
   const items = chests.flatMap((chest) => (chest.item ? [chest.item] : []));
@@ -642,13 +675,15 @@ async function open(context, { session, player, db }, { chests, marks, claimed }
   for (const chest of chests) for (const [key, count] of Object.entries(chest.materials)) materials[key] = (materials[key] ?? 0) + count;
   const found = Object.entries(materials);
   const setMaterials = found.length > 0 ? `, materials = json_set(materials, ${found.map(() => '?, COALESCE(json_extract(materials, ?), 0) + ?').join(', ')})` : '';
+  const cosmetics = JSON.parse(row.cosmetics ?? '{}');
+  const given = gifts.length > 0 ? JSON.stringify({ ...cosmetics, owned: [...new Set([...(Array.isArray(cosmetics.owned) ? cosmetics.owned : []), ...gifts.map((gift) => gift.id)])] }) : null;
   try {
     await atomically(db, [
       sameVersion(db, row),
       ...marks,
       db
-        .prepare(`UPDATE characters SET gold = gold + ?${setMaterials}, version = version + 1 WHERE id = ? AND version = ?`)
-        .bind(gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), row.id, row.version),
+        .prepare(`UPDATE characters SET gold = gold + ?${setMaterials}${given ? ', cosmetics = ?' : ''}, version = version + 1 WHERE id = ? AND version = ?`)
+        .bind(gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), ...(given ? [given] : []), row.id, row.version),
       ...items.map((item) =>
         db.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT ?, NULL, ?, ? WHERE EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)').bind(row.id, JSON.stringify(item), now, row.id, row.version + 1),
       ),
@@ -672,6 +707,7 @@ async function open(context, { session, player, db }, { chests, marks, claimed }
         return { key, materialId: view.materialId, name: view.name, label: view.label, color: view.color, rarityName: view.rarityName, count };
       }),
       text: filled(words().opened, { contents }),
+      ...(gifts.length > 0 && { gifts: gifts.map(({ id, kind, name }) => ({ id, kind, name })) }),
     },
   };
 }
@@ -706,6 +742,8 @@ export async function claimMapChest(context) {
         db.prepare('INSERT OR REPLACE INTO guild_map_chests (character_id, week, map_id, claimed_at) VALUES (?, ?, ?, ?)').bind(row.id, great.week, great.id, now),
       ],
       claimed,
+      // What this chest is the first, or the fifth, for.
+      gifts: (await giftsOf(db, row)).filter((gift) => !gift.owned && gift.opened + 1 >= gift.chests),
     };
   } else {
     const five = await ownFive(db, row, id);
@@ -785,7 +823,8 @@ function fiveView(state, five, row) {
 function mapTexts() {
   const { errors: _, rarities: __, dangers: ___, dangerDoor: ____, ...texts } = words();
   const numbers = { weekend: hourOf(rules().leaves.weekend), noon: hourOf(rules().leaves.noon) };
-  return { ...texts, how: texts.how.map((line) => filled(line, numbers)), hours: filled(texts.hours, { hours: rules().hours }) };
+  const gate = content().guilds.gate.texts;
+  return { ...texts, how: texts.how.map((line) => filled(line, numbers)), hours: filled(texts.hours, { hours: rules().hours }), sundayShut: filled(texts.sundayShut, numbers), opening: { opened: gate.openedTitle, gold: gate.winGold, notInBag: gate.notInBag } };
 }
 
 // Everything the tab shows: the week's land, day and bands; each place with
@@ -798,7 +837,7 @@ async function mapPage(db, player, guild, now) {
   const weeks = weeksAround(now);
   const texts = mapTexts();
   const state = guild ? await stateOf(db, row, guild, now) : null;
-  const [won, great] = await Promise.all([wonFives(db, row, weeks).all(), greatChests(db, row, weeks)]);
+  const [won, great, gifts] = await Promise.all([wonFives(db, row, weeks).all(), greatChests(db, row, weeks), giftsOf(db, row)]);
   const chests = [
     ...won.results.map((five) => {
       const map = JSON.parse(five.map);
@@ -807,7 +846,7 @@ async function mapPage(db, player, guild, now) {
     }),
     ...great.map((one) => ({ week: one.week, great: true, name: one.week === weeks.current.key ? words().greatChest : words().greatPast, holds: chestWords(row, one.share), until: one.week === weeks.current.key ? weeks.nextEndsAt : weeks.current.endsAt })),
   ];
-  if (!state) return { map: null, chests, texts, noGuild: words().errors.noGuild };
+  if (!state) return { map: null, chests, gifts, texts, noGuild: words().errors.noGuild };
   const { map, today: date, band, progress, fallen, states } = state;
   const reached = heartReached(map.map, progress);
   const opens = (id) => {
@@ -840,6 +879,7 @@ async function mapPage(db, player, guild, now) {
           opened: placeOpened(place, progress),
           ...(!hidden && {
             kind: place.kind,
+            art: kind.art,
             name: kind.name,
             band: place.band,
             levels: levelsText(map.bands[place.band]),
@@ -869,6 +909,7 @@ async function mapPage(db, player, guild, now) {
     },
     holds: chestWords(row),
     chests,
+    gifts,
     texts,
   };
 }
@@ -905,7 +946,11 @@ export async function getFiveTrip(context) {
     five: id,
     won: trip.won,
     level: trip.level,
-    crew: crew.map(({ role, name, level, classLevel, classId, appearance, skin, evolution }) => ({ role, name, level: classLevel ?? level, ...(role !== 'companion' && { classId, appearance, skin, evolution }) })),
+    crew: crew.map(({ role, name, level, classLevel, character, companion, classId, appearance, skin, evolution, outfit, form }) =>
+      role === 'companion'
+        ? { role, name, level: character.classLevel, classId: companion.classId, appearance: companion.appearance }
+        : { role, name, level: classLevel ?? level, classId, appearance, skin, evolution, outfit, form },
+    ),
     fights: trip.fights,
   });
 }

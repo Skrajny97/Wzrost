@@ -944,6 +944,13 @@ export const SPRITES = {
     gateway: [85, 101, 48, 45],
     chest: [150.5, 100, 20, 18],
   },
+  // The land of a week's Mapa za Bramą seen from above (guild-map.js), under
+  // its roads and places.
+  maps: {
+    width: 256,
+    height: 176,
+    ids: ['black-bog'],
+  },
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
   // do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”,
@@ -1357,7 +1364,7 @@ export const SPRITES = {
     width: 120,
     height: 160,
     fit: true,
-    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'frame-newyear'],
+    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear'],
   },
   // The character riding, <class>-<look> or an evolution's
   // <evolution>-<look>: one picture sitting in a saddle that is not drawn
@@ -1498,6 +1505,9 @@ export const areaSprite = (areaId) => sprite('areas', areaId, 'area-art');
 // The picture of a place as a CSS url, for a card's background; null when
 // the place has none.
 export const areaArtUrl = (areaId) => (available.areas.has(areaId) ? `url("/art/areas/${areaId}.png")` : null);
+// The land of a week's Mapa za Bramą (guild-map.js), Czarne Bagno's while
+// a land has none of its own.
+export const mapArt = (landId) => `/art/maps/${available.maps.has(landId) ? landId : 'black-bog'}.png`;
 // The address of a land's background, or null while it has none.
 export const landArt = (regionId) => (available.lands.has(regionId) ? `/art/lands/${regionId}.png` : null);
 // The address of the camp board's ground and of a camp building's picture at
