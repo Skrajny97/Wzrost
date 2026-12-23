@@ -1,0 +1,32 @@
+# The Arena's week tables in sums (tools/arena-leagues-census.mjs): how many
+# characters play by level, and the leagues and rewards a narrower range
+# would give. Run on a push of the tool to the work branch, and again with
+# "Re-run" later. Only reads; prints counts of at least 3 characters, sums
+# and shares, no names (the repository is public).
+name: Ligi Areny w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/arena-leagues-census.mjs, .github/workflows/arena-leagues-census.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      # The tool runs the engine with the game's data (ajv).
+      - run: npm ci
+      - name: Tabele tygodnia Areny z bazy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/arena-leagues-census.mjs
