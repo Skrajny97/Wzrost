@@ -149,16 +149,17 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       assert.match(skill(id).effect, /^Gdy komuś z drużyny brakuje co najmniej \{healTotal%\} HP,/, id);
       assert.match(english.skills[id].effect, /^When someone in the party is missing at least \{healTotal%\} HP,/, id);
     }
-    // The big heals (#508: Wielka odnowa healed more than was lost) wait
-    // for someone below the mark their cards name, and heal everyone by a
-    // share of their own max HP. The mark was a quarter of the HP for all
-    // until 22.12.2026; now each has its own, the last two higher, as their
-    // forms turn what is left of the heal into a shield.
-    for (const [id, mark] of [['renewal', 0.25], ['great-renewal', 0.35], ['miraculous-healing', 0.35], ['divine-healing', 0.5], ['breath-of-life', 0.6]]) {
-      assert.equal(skill(id).params.below, mark, id);
-      assert.match(skill(id).effect, /^(Raz na walkę, gdy|Gdy) ktoś z drużyny ma mniej niż \{below%\} HP,/, id);
+    // The big heals (#508: Wielka odnowa healed more than was lost) are small
+    // and frequent since 23.12.2026 (the author: „wystarczy tak naprawdę
+    // zrobić częstsze a mniejsze leczenie”): they go out every few moves, as
+    // soon as someone misses as much as they give back.
+    for (const id of ['renewal', 'great-renewal', 'miraculous-healing', 'divine-healing', 'breath-of-life']) {
+      assert.equal(skill(id).params.below, undefined, id);
+      assert.equal(skill(id).once, undefined, id);
+      assert.ok(skill(id).cooldown >= 4 && skill(id).cooldown <= 8, id);
+      assert.match(skill(id).effect, /^Gdy komuś z drużyny brakuje co najmniej \{heal%\.1\} HP,/, id);
       assert.match(skill(id).effect, /jego maks\. HP/, id);
-      assert.match(english.skills[id].effect, /^(Once per fight, when|When) someone in the party is below \{below%\} HP,/, id);
+      assert.match(english.skills[id].effect, /^When someone in the party is missing at least \{heal%\.1\} HP,/, id);
     }
     assert.match(content.evolutionsById.thunderer.trait.text, /traci wtedy 20% szybkości/);
     assert.match(english.evolutions.thunderer.trait.text, /loses 20% speed/);
@@ -246,7 +247,6 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       const harder = first({ ...unit, damageScale: unit.damageScale * 1.2 });
       assert.equal(harder.hp, plain.hp, evolutionId);
       assert.ok(harder.blow > plain.blow, evolutionId);
-      assert.deepEqual(first({ ...unit, wisdom: unit.wisdom + 400 }), plain, evolutionId);
     }
   });
 });

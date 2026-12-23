@@ -4,7 +4,6 @@
 
 import { coreEffects } from './core.js';
 import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
-import { statRule } from './formulas.js';
 import { autoPointsOf, gearKey, pointSpreadOf, statAsOf } from './gear.js';
 import { baseResist, elementResistOf, upgradedItem, wornNow } from './items.js';
 import { professionStats } from './professions.js';
@@ -20,35 +19,12 @@ import { professionStats } from './professions.js';
  * @typedef {{ to: string, class: number, character: number, professions: number, equipment: number }} Moved
  */
 
-// The Odporność na magię the stats give (1587, the author 9.12.2026: „Niech
-// któraś statystyka (może Wola albo Mądrość bardziej) daje też odporność na
-// magię tak jak daje Wytrzymałość Pancerz”), and the Pancerz and the HP the
-// same way: each stat's points as they act (`acting`, computeStats) times
-// what a point of it gives at the character's level (statRule).
-/**
- * @param {'hp' | 'armor' | 'magicResist'} kind
- * @param {Record<string, number>} acting
- * @param {number} level
- * @param {Record<string, any>} balance
- * @returns {{ id: string, value: number }[]}
- */
-export function statParts(kind, acting, level, balance) {
-  return Object.entries(statRule(level, /** @type {any} */ (balance))[kind]).map(([id, per]) => ({ id, value: (acting[id] ?? 0) * per }));
-}
-
-/**
- * @param {Record<string, number>} acting
- * @param {number} level
- * @param {Record<string, any>} balance
- */
-export const statMagicResist = (acting, level, balance) => statParts('magicResist', acting, level, balance).map(({ id, value }) => ({ id, value: Math.round(value) }));
-
-// The stats a character lives by: those its form's spread of points takes
-// („Rozdaj według klasy”) and those its class levels give now, each by the
-// stat the form counts it as (`as`, 988). Every point of theirs acts in
-// full; one of any other counts for a share (statRule, `others`; the author,
-// 22.12.2026: „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też
-// pomijalne w pewnym większym obrazku, a nie dominować”).
+// The stats a character lives by: those its class's and its form's spread of
+// points takes („Rozdaj według klasy”) and those its class levels give now,
+// each by the stat the form counts it as (`as`, 988). A point of theirs gives the most;
+// one of any other less, and something else (statGives, stat-gives.js; the
+// author, 22.12.2026: „Te dodatkowe statystyki miały dawać lekkie bonusy, ale
+// też pomijalne w pewnym większym obrazku, a nie dominować”).
 /**
  * @param {Character} character
  * @param {Content} content
@@ -57,23 +33,10 @@ export const statMagicResist = (acting, level, balance) => statParts('magicResis
 export function ownStatsOf(character, content) {
   const key = gearKey(character.classId, character.evolution, content);
   const as = statAsOf(key, content);
-  const growth = (evolutionOf(character, content) ?? content.classesById[character.classId]).growth ?? {};
-  const own = new Set([...Object.keys(autoPointsOf(key, content)), ...Object.keys(growth)].map((stat) => as[stat] ?? stat));
+  const cls = content.classesById[character.classId];
+  const growth = (evolutionOf(character, content) ?? cls).growth ?? {};
+  const own = new Set([...Object.keys(cls.autoPoints ?? {}), ...Object.keys(autoPointsOf(key, content)), ...Object.keys(growth)].map((stat) => as[stat] ?? stat));
   return content.statIds.filter((/** @type {string} */ stat) => own.has(stat));
-}
-
-// The points as they act in a fight, at the character's level.
-/**
- * @param {Character} character
- * @param {Record<string, number>} totals
- * @param {Content} content
- * @returns {Record<string, number>}
- */
-function actingStats(character, totals, content) {
-  const { others } = statRule(character.level, content.balance);
-  if (others === 1) return totals;
-  const own = ownStatsOf(character, content);
-  return Object.fromEntries(Object.entries(totals).map(([stat, points]) => [stat, own.includes(stat) ? points : points * others]));
 }
 
 // Totals and their sources (the segments of the source bar on the stats
@@ -83,12 +46,11 @@ function actingStats(character, totals, content) {
 // the form counts as others, with their points by source (Moved), for the
 // stats screen to say where those points went (a gracz at level 86,
 // 26.11.2026: a Wielki Inkwizytor's Intelekt showed 0 from everywhere).
-// `acting`: the totals as they act in a fight (actingStats).
 /**
  * @param {Character} character
  * @param {Record<string, any>[]} equipped
  * @param {Content} content
- * @returns {{ totals: Record<string, number>, sources: Record<string, Source>, bonuses: Bonuses, moved: Record<string, Moved>, acting: Record<string, number> }}
+ * @returns {{ totals: Record<string, number>, sources: Record<string, Source>, bonuses: Bonuses, moved: Record<string, Moved> }}
  */
 export function computeStats(character, equipped, content) {
   const cls = content.classesById[character.classId];
@@ -169,7 +131,7 @@ export function computeStats(character, equipped, content) {
     const s = sources[stat];
     totals[stat] = s.class + s.character + s.professions + s.equipment + s.core;
   }
-  return { totals, sources, bonuses, moved, acting: actingStats(character, totals, content) };
+  return { totals, sources, bonuses, moved };
 }
 
 // Each character level gives the same number of points to everybody

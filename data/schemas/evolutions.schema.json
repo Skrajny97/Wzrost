@@ -76,6 +76,13 @@
           "description": { "type": "string", "minLength": 1, "description": "Opis pod nazwą na karcie ewolucji." },
           "strong": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): mocna strona formy jednym krótkim zdaniem bez liczb, na jej karcie (zielony trójkąt). Pełne liczby są wtedy pod „Szczegóły”." },
           "weak": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): słabsza strona formy jednym krótkim zdaniem bez liczb (czerwony trójkąt)." },
+          "style": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["shines", "uphill", "text"],
+            "description": "Styl walki całej linii, tylko u pierwszej formy (0.8.67; autor, 23.12.2026: „jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w czymś innym”): miejsca gry, w których formy tej linii są wyraźnie mocniejsze i słabsze od innych form swojej ewolucji, i jedno, dwa zdania dla gracza bez liczb. Miejsca muszą zgadzać się z pomiarem (tools/form-profile.mjs).",
+            "properties": { "shines": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["company", "duels", "teams", "tower", "alliance", "bosses"] } }, "uphill": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["company", "duels", "teams", "tower", "alliance", "bosses"] } }, "text": { "type": "string", "minLength": 1 } }
+          },
           "growth": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "Przyrost statystyk na poziom klasy po ewolucji, zamiast przyrostu klasy." },
           "gear": {
             "type": "object",
@@ -88,14 +95,14 @@
             },
             "description": "988: broń, druga ręka i zbroja (rodziny z item-bases.json), których ta forma i jej następne formy używają zamiast klasowych, np. kostury i fokusy Maga u Nekromanty i Licza (src/engine/gear.js)."
           },
-          "weaponDamage": { "type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "988: część obrażeń, którą bronie tej formy i jej następnych form biją u niej (np. 0,8: kostury Nekromanty biją o 20% słabiej niż u Maga, bo zostaje mu szybkość, unik i HP Cienia). Od 2.12.2026 mają ją wszystkie formy z przywołańcami: same biją słabiej, a ich siła wynika z przywołańców, których liczby są częściami tego słabszego ciosu. Nie zmienia klucza sprzętu (gearKey)." },
+          "weaponDamage": { "type": "number", "exclusiveMinimum": 0, "maximum": 3, "description": "988: część obrażeń, którą bronie tej formy i jej następnych form biją u niej (np. 0,8: kostury Nekromanty biją o 20% słabiej niż u Maga, bo zostaje mu szybkość, unik i HP Cienia). Od 2.12.2026 mają ją wszystkie formy z przywołańcami: same biją słabiej, a ich siła wynika z przywołańców, których liczby są częściami tego słabszego ciosu. Nie zmienia klucza sprzętu (gearKey)." },
           "statDamage": { "type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "Tylko u formy, która zmienia rodzaj klasy (gear, scaling, as, autoPoints albo weaponDamage), i jej następnych form: tyle razy obrażeń za punkt statystyki głównej w bazie ciosu, ile daje klasa (statDamage w classes.json; DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”). Np. 0,86: Strzelec Burzy liczy Zręczność jako Intelekt, więc ma więcej statystyki głównej niż Snajper przy tym samym ekwipunku." },
           "towerSummonRoot": { "type": "number", "minimum": 0, "maximum": 2, "description": "1249 B (dostrojone w 1271 B): siła korzeni przywołańców tej formy (o ile trafiony wróg zwalnia) w Wieżach Systemu (Wieża Solo i Wieża Drużyn) jako część ich siły poza Wieżami, samej tej formy, także u gracza Drużyny i towarzysza: poniżej 1 korzenie spowalniają tam słabiej, powyżej 1 mocniej. Cel: forma wchodzi w Wieży Solo mniej więcej tak wysoko jak najlepsza inna forma tej samej ewolucji." },
           "scaling": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom"], "description": "988: statystyka, którą biją bronie tej formy i jej następnych form zamiast swojej." },
           "as": { "type": "object", "additionalProperties": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom", "vitality", "endurance", "perception", "will"] }, "description": "988: każdy punkt jednej statystyki tej formy i jej następnych form liczy się jako innej, z klasy, z punktów, z profesji i z przedmiotów (np. Zręczność Nekromanty jako Intelekt), a statystyka, która przejmuje jej miejsce, daje też szybkość i unik." },
           "autoPoints": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "988: rozkład „Rozdaj według klasy” tej formy i jej następnych form zamiast klasowego; jego największa część to główna statystyka (Rdzeń)." },
-          "levelHp": { "type": "number", "minimum": 0, "description": "23.12.2026: HP za sam poziom postaci w tej formie i jej następnych formach, zamiast liczby klasy (levelHp w classes.json, wzór w formulas.js)." },
-          "pointSpread": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "23.12.2026: ile punktów z dziesięciu „Rozdaj według klasy” daje każdej statystyce w tej formie i jej następnych formach (do formy z własnym rozkładem albo z autoPoints), główna pierwsza. Bez tego pola idą według autoPoints. Statystyki, którymi forma żyje, podpowiedzi i ekwipunek bierze się dalej z autoPoints." },
+          "hp": { "type": "number", "minimum": 1, "maximum": 4, "description": "Tyle razy więcej HP z punktów statystyk i z samego poziomu postaci ma ta forma i jej następne formy niż klasa przed ewolucją (formHpOf w src/engine/stat-gives.js); nigdy mniej niż forma przed nią." },
+          "statGives": { "type": "object", "additionalProperties": { "$ref": "#/definitions/effects" }, "description": "Co z tabeli klasy (statGives w classes.json) ta forma i jej następne formy mają inaczej, efekt po efekcie (src/engine/stat-gives.js)." },
           "skillStat": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom", "vitality", "endurance", "perception", "will"], "description": "986 B: statystyka, którą wzrost ewolucji daje, a broń jej klasy nie używa; umiejętności ewolucji liczą się od statystyki broni razem z nią (balance.json skills.skillStatWeight razy)." },
           "perClassLevel": {
             "type": "object",
@@ -184,6 +191,30 @@
         }
       }
     },
-    "texts": { "type": "object", "additionalProperties": { "type": "string" } }
+    "texts": { "type": "object", "properties": { "atOnceParts": { "type": "object", "additionalProperties": false, "required": ["hp", "blow"], "properties": { "hp": { "type": "string", "minLength": 1 }, "blow": { "type": "string", "minLength": 1 } }, "description": "Co forma daje tej postaci od razu (atOnceOf w evolutions.js): hp: maks. HP przed ewolucją i po niej ({from}, {to}), blow: o ile procent mocniejsze są ciosy ({share})." },
+          "places": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } } }, "additionalProperties": { "type": "string" } }
+  },
+  "definitions": {
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": { "type": "number", "minimum": 0 },
+        "armor": { "type": "number", "minimum": 0 },
+        "magicResist": { "type": "number", "minimum": 0 },
+        "mana": { "type": "number", "minimum": 0 },
+        "dodge": { "type": "number", "minimum": 0 },
+        "crit": { "type": "number", "minimum": 0 },
+        "effectResist": { "type": "number", "minimum": 0 },
+        "speed": { "type": "number", "minimum": 0 },
+        "blows": { "type": "number", "minimum": 0 },
+        "plain": { "type": "number", "minimum": 0 },
+        "skills": { "type": "number", "minimum": 0 },
+        "heals": { "type": "number", "minimum": 0 },
+        "potions": { "type": "number", "minimum": 0 },
+        "critPower": { "type": "number", "minimum": 0 },
+        "recovery": { "type": "number", "minimum": 0 }
+      }
+    }
   }
 }

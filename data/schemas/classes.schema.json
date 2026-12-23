@@ -6,7 +6,7 @@
   "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "name", "short", "role", "description", "position", "baseStats", "growth", "perClassLevel", "autoPoints", "recovery", "weapons", "offhands", "armor"],
+    "required": ["id", "name", "short", "role", "description", "position", "baseStats", "growth", "perClassLevel", "statGives", "autoPoints", "recovery", "weapons", "offhands", "armor"],
     "properties": {
       "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
       "name": { "type": "string", "minLength": 1 },
@@ -26,34 +26,32 @@
           "mana": { "type": "number", "minimum": 0 }
         }
       },
-      "levelHp": {
-        "anyOf": [
-          { "type": "number", "minimum": 0 },
-          { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": [{ "type": "integer", "minimum": 1 }, { "type": "number", "minimum": 0 }] } }
-        ],
-        "description": "HP za sam poziom postaci: levelHp × poziom × (1 + poziom / statRule.levelHpDouble), od poziomów z balance.statRule (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). Jedna liczba na każdy poziom albo punkty [poziom postaci, liczba] rosnącym poziomem, prosto między dwoma (23.12.2026). Dobrane tak, żeby zwykła postać klasy znosiła tyle co przed zmianą statystyk."
+      "statGives": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["strength", "dexterity", "vitality", "endurance", "intellect", "wisdom", "perception", "will"],
+        "properties": { "strength": { "$ref": "#/definitions/effects" }, "dexterity": { "$ref": "#/definitions/effects" }, "vitality": { "$ref": "#/definitions/effects" }, "endurance": { "$ref": "#/definitions/effects" }, "intellect": { "$ref": "#/definitions/effects" }, "wisdom": { "$ref": "#/definitions/effects" }, "perception": { "$ref": "#/definitions/effects" }, "will": { "$ref": "#/definitions/effects" } },
+        "description": "Co i ile daje tej klasie punkt każdej statystyki (src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każda statystyka daje coś każdej klasie, a siła ciosu statystyki, którą bije broń, jest osobno (statDamage). hp, armor, magicResist i mana: tyle za punkt. dodge, crit i effectResist: tyle wskaźnika za punkt, a szansę daje wskaźnik wobec K poziomu przeciwnika. speed: ile punktów liczy się do szybkości. blows (każdy cios i umiejętność), plain (ciosy bez umiejętności), skills (umiejętności), heals (leczenie i osłony), potions (mikstury) i critPower (siła krytyka): o tyle razy punkty / K poziomu postaci więcej. recovery: najwyżej taka część reszty brakującego HP więcej po wygranej walce na wyprawie, według punktów wobec K."
       },
       "levelMana": {
         "type": "number",
         "minimum": 0,
-        "description": "Mana za poziom postaci u klasy, która nie żyje Mądrością (od poziomów z balance.statRule), żeby starczało jej na umiejętności."
+        "description": "Mana za poziom postaci u klasy, która nie żyje Mądrością, żeby starczało jej na umiejętności (rośnie do całości na balance.statRule.fullLevel)."
       },
       "ownSpeed": {
         "type": "number",
         "minimum": 0,
         "maximum": 2,
-        "description": "Szybkość postaci klasy, która nie żyje Zręcznością (linia Gladiatora nią żyje, więc tego nie dostaje), dodana do szybkości ze statystyki (od poziomów z balance.statRule): tyle, ile średnio dawała jej przypadkowa Zręczność z przedmiotów i profesji."
+        "description": "Szybkość klasy, która nie bije Zręcznością, dodana do szybkości ze statystyk (rośnie do całości na balance.statRule.fullLevel)."
       },
       "autoPoints": { "$ref": "#/definitions/statMap" },
-      "pointSpread": { "$ref": "#/definitions/statMap", "description": "23.12.2026: ile punktów z dziesięciu „Rozdaj według klasy” daje każdej statystyce, zanim postać wybierze pierwszą ewolucję. Potem według formy (evolutions.json)." },
       "recovery": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["base", "wisdom"],
-        "description": "Część brakującego HP, która wraca po wygranej walce na wyprawie, ponad wspólną (balance.hunt i balance.challenge): base zawsze, a wisdom mówi, jak Mądrość klasy daje część reszty: wisdom × M / (M + K poziomu), więc nigdy całość (recoveryShare w src/engine/formulas.js).",
+        "required": ["base"],
+        "description": "Część brakującego HP, która wraca klasie po każdej wygranej walce na wyprawie, ponad wspólną (balance.hunt i balance.challenge). Ile dokłada Mądrość, mówi tabela statystyk (statGives, recovery).",
         "properties": {
-          "base": { "type": "number", "minimum": 0, "maximum": 1 },
-          "wisdom": { "type": "number", "minimum": 0, "maximum": 1 }
+          "base": { "type": "number", "minimum": 0, "maximum": 1 }
         }
       },
       "statDamage": {
@@ -90,6 +88,27 @@
     }
   },
   "definitions": {
-    "statMap": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
+    "statMap": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": { "type": "number", "minimum": 0 },
+        "armor": { "type": "number", "minimum": 0 },
+        "magicResist": { "type": "number", "minimum": 0 },
+        "mana": { "type": "number", "minimum": 0 },
+        "dodge": { "type": "number", "minimum": 0 },
+        "crit": { "type": "number", "minimum": 0 },
+        "effectResist": { "type": "number", "minimum": 0 },
+        "speed": { "type": "number", "minimum": 0 },
+        "blows": { "type": "number", "minimum": 0 },
+        "plain": { "type": "number", "minimum": 0 },
+        "skills": { "type": "number", "minimum": 0 },
+        "heals": { "type": "number", "minimum": 0 },
+        "potions": { "type": "number", "minimum": 0 },
+        "critPower": { "type": "number", "minimum": 0 },
+        "recovery": { "type": "number", "minimum": 0 }
+      }
+    }
   }
 }

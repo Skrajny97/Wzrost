@@ -2538,7 +2538,7 @@ export function characterView(player, now) {
     // The Umiejętności tab: the choices, the skills learned and the Skill Points.
     skills: skillsView(character, content(), values.mana, values.wisdomForce, 1 + values.critPower),
     // The evolution taken, or the two to choose from at class level 50.
-    evolution: evolutionPanel(character, content()),
+    evolution: evolutionPanel(character, content(), equipped),
     // On the test version, a test evolution can be undone (evolutions.js).
     evolutionUndo: Boolean(row.evolution_undo),
     // The free reset of the stat points after an evolution, while the player

@@ -6,6 +6,7 @@ import { updateChatBubble } from '../chat-bubble.js';
 import { scrollArt } from '../art.js';
 import { cultivationBonusText } from '../cultivation.js';
 import { fill, h, icon } from '../dom.js';
+import { fightStyleSection } from '../fight-style.js';
 import { formatDecimal, formatHours, formatNumber, formatPrecise, plural } from '../format.js';
 import { t } from '../i18n.js';
 import { detailsFold, simpleMode } from '../power.js';
@@ -28,8 +29,11 @@ const SOURCES = [
 // percentage points, shown simply as "%".
 const EFFECTS = [
   { key: 'damage', label: 'obrażenia', format: (v) => `+${formatDecimal(v * 100)}%` },
-  // The evolution's skills, from its stat (986 B).
-  { key: 'skillPower', label: 'umiejętności ewolucji', format: (v) => `+${formatDecimal(v * 100)}%` },
+  // What a side Siła and a side Intelekt give (stat-gives.js), and what
+  // Mądrość gives the heals and the shields.
+  { key: 'plain', label: 'zwykłe ciosy', format: percentPoints },
+  { key: 'skillPower', label: 'umiejętności', format: percentPoints },
+  { key: 'wisdomForce', label: 'siła leczenia i osłon', format: percentPoints },
   { key: 'maxHp', label: 'maks. HP', format: (v) => `+${formatNumber(v)}` },
   { key: 'regen', label: 'regeneracja', format: (v) => `+${formatPrecise(v)} HP/min` },
   { key: 'reduction', label: 'redukcja obrażeń', format: percentPoints },
@@ -39,7 +43,6 @@ const EFFECTS = [
   { key: 'crit', label: 'trafienie krytyczne', format: percentPoints },
   { key: 'critPower', label: 'siła krytyka', format: percentPoints },
   { key: 'effectResist', label: 'odporność na efekty', format: percentPoints },
-  // Intelekt the weapon does not use (poboczne statystyki, 1218).
   { key: 'resist', label: 'odporność na magię', format: (v) => `+${formatNumber(v)}` },
   { key: 'speed', label: 'szybkość', format: (v) => `+${formatPrecise(v)}` },
   { key: 'recovery', label: 'odzysk HP po walce', format: percentPoints },
@@ -119,10 +122,11 @@ function openExtra(character) {
   // The Rdzeń's share in a number, where its Artefakty give one (preview.js).
   const fromCore = (share) => share > 0 && t('Rdzeń +{share}%', { share: formatDecimal(share * 100) });
   const group = (title, ...rows) => [h('h3', { class: 'extra-title', text: title }), h('dl', { class: 'extra-list' }, rows)];
+  // The stats that give it, each with how much (preview.js).
+  const fromStats = (parts) => (parts ?? []).filter((part) => part.value > 0).map((part) => `${state.content.stats.find((stat) => stat.id === part.id)?.name ?? part.id} ${formatNumber(part.value)}`);
   const armorFrom = [
     t('ekwipunek {armor}', { armor: formatNumber(armor.equipment) }),
-    t('Wytrzymałość {armor}', { armor: formatNumber(armor.endurance) }),
-    armor.will > 0 && t('Wola {armor}', { armor: formatNumber(armor.will) }),
+    ...fromStats(armor.stats),
     armor.trait && t('cecha {name} +{share}%', { name: armor.trait.name, share: formatDecimal(armor.trait.share * 100) }),
     fromCore(armor.core),
   ].filter(Boolean);
@@ -132,38 +136,24 @@ function openExtra(character) {
   const magicFrom = magic
     ? [
         t('ekwipunek {armor}', { armor: formatNumber(magic.equipment) }),
-        magic.intellect > 0 && t('Intelekt {resist}', { resist: formatNumber(magic.intellect) }),
-        // The stat that gives it since 1587, as Wytrzymałość the armour.
-        ...(magic.stats ?? []).map((part) => `${state.content.stats.find((stat) => stat.id === part.id)?.name ?? part.id} ${formatNumber(part.value)}`),
+        ...fromStats(magic.stats),
         magic.trait && t('cecha {name} +{share}%', { name: magic.trait.name, share: formatDecimal(magic.trait.share * 100) }),
         fromCore(magic.core),
       ].filter(Boolean)
     : [];
-  // Poboczne statystyki (1218): Siła and Intelekt the weapon does not use,
-  // only those the character has, with the rule's numbers (preview.js) and
-  // what a point of them gives this character.
+  // Poboczne statystyki (1218 D): Siła and Intelekt the weapon does not use,
+  // only those the character has: what they give outside the fights, with the
+  // rule's numbers (preview.js). What they give in the fights is in their own
+  // rows of the Statystyki.
   const side = extra.side;
   const rule = side?.rule;
   const steps = rule && { step: formatDecimal(rule.step * 100), per: formatNumber(rule.per), cap: formatDecimal(rule.cap * 100) };
   const sideRows = side
     ? [
         side.ids.includes('strength') &&
-          row(
-            t('Siła (poboczna)'),
-            formatNumber(side.strength),
-            t('+{hp} HP · +{share}% zasobów z wypraw', { hp: formatNumber(side.hp), share: formatDecimal(side.resources * 100) }),
-            t('Twoja broń jej nie używa: {hp} HP za punkt i +{step}% zasobów za każde {per} pkt, najwyżej +{cap}%.', { hp: formatDecimal(side.strength > 0 ? side.hp / side.strength : rule.strengthHp), ...steps }),
-          ),
+          row(t('Zasoby z wypraw'), `+${formatDecimal(side.resources * 100)}%`, t('Siła {points}: +{step}% za każde {per} pkt, najwyżej +{cap}%', { points: formatNumber(side.strength), ...steps })),
         side.ids.includes('intellect') &&
-          row(
-            t('Intelekt (poboczny)'),
-            formatNumber(side.intellect),
-            t('+{resist} do odporności na magię · +{share}% doświadczenia profesji', { resist: formatNumber(side.resist), share: formatDecimal(side.professionXp * 100) }),
-            t('Twoja broń go nie używa: +{resist} do odporności na magię za punkt i +{step}% doświadczenia profesji za każde {per} pkt, najwyżej +{cap}%.', {
-              resist: formatDecimal(side.intellect > 0 ? side.resist / side.intellect : rule.intellectResist),
-              ...steps,
-            }),
-          ),
+          row(t('Doświadczenie profesji'), `+${formatDecimal(side.professionXp * 100)}%`, t('Intelekt {points}: +{step}% za każde {per} pkt, najwyżej +{cap}%', { points: formatNumber(side.intellect), ...steps })),
       ].filter(Boolean)
     : [];
   openSheet(
@@ -237,9 +227,9 @@ function openExtra(character) {
       row(t('Regeneracja'), `${formatPrecise(extra.regen)} HP/min`, t('między wyprawami, z premią Ogniska')),
       row(t('Odzysk HP po walce'), percent(Math.min(1, extra.recovery)), t('tyle brakującego HP wraca po każdej walce na wyprawie'), extra.recoveryCore > 0 && t('Rdzeń +{share} pkt proc.', { share: formatDecimal(extra.recoveryCore * 100) })),
       // Mądrość strengthens the healing and mana potions (preview.js).
-      potions && row(t('Mikstury leczenia i many'), `+${formatDecimal(potions.bonus * 100)}%`, t('Mądrość wzmacnia je o tyle samo co leczenie i osłony')),
+      potions && row(t('Mikstury leczenia i many'), `+${formatDecimal(potions.bonus * 100)}%`, t('tyle więcej HP i many przywracają, dzięki Mądrości')),
     ),
-    sideRows.length > 0 && group(t('Poboczne statystyki'), ...sideRows),
+    sideRows.length > 0 && group(t('Poza walką'), ...sideRows),
   );
 }
 
@@ -288,6 +278,7 @@ export function mountStats(container) {
           h('p', { class: 'simple-note', text: t('Rośnie z poziomami, punktami i lepszymi przedmiotami.') }),
         ),
         h('p', { class: 'simple-auto', text: t('Wolne punkty rozdają się same, tak jak „Rozdaj według klasy”.') }),
+        fightStyleSection(character),
         detailsFold(t('Szczegóły: atrybuty i wartości bojowe'), [
           h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, statRows(character, sources, widest, false)),
           combatValues(character),
@@ -319,6 +310,7 @@ export function mountStats(container) {
         statRows(character, sources, widest, free > 0 && !busy),
       ),
       combatValues(character),
+      fightStyleSection(character),
       pendingTotal > 0 && pendingBar(pendingTotal),
     );
     // The round chat button goes up over the bar with „Zatwierdź”.

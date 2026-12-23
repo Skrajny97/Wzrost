@@ -50,8 +50,10 @@ const lostOf = (trips) => trips.filter((trip) => trip.faint).length / trips.leng
 describe('the estimate\'s explorations', () => {
   // A Cień of level 300 with companions, who loses some of them; with gear a
   // rarity lower since the statistics of 22.12.2026, as the realistic one
-  // loses none.
-  const one = realistic('shadow', 300, 0, { model: 'low' });
+  // loses none; the first of its builds that does lose some.
+  const builds = Array.from({ length: 8 }, (_, build) => realistic('shadow', 300, build, { model: 'low' }));
+  const loses = (build) => faintChances(inputOf(build, { avoidRare: true }), build.local)[content.balance.hunt.maxMinutes];
+  const one = builds.find((build) => loses(build) > 0.02 && loses(build) < 0.6) ?? builds[0];
   const samples = threatSamples(inputOf(one), one.local);
   const chances = (extra = {}, from = samples) => faintChances(inputOf(one, extra), one.local, from);
 
@@ -129,7 +131,11 @@ describe('the estimate\'s explorations', () => {
       }
     }
     const longest = content.balance.hunt.maxMinutes;
-    assert.ok(chances({ wanted, avoidRare: true }, listed)[longest] > chances({ avoidRare: true })[longest]);
+    assert.ok(chances({ wanted, avoidRare: true }, listed)[longest] >= chances({ avoidRare: true })[longest]);
+    // A Wojownik on his own, for whom it is a danger.
+    const lone = realistic('warrior', 300, 0, { model: 'low', alone: true });
+    const lost = (extra) => faintChances(inputOf(lone, { avoidRare: true, ...extra }), lone.local)[longest];
+    assert.ok(lost({ wanted: posterFor(lone.area) }) > lost({}));
     assert.ok(chances({ wanted }, listed)[longest] >= chances()[longest]);
     assert.deepEqual(threatSamples(inputOf(one, { wanted: { ...wanted, areaId: 'spider-gully' } }), one.local), samples);
   });

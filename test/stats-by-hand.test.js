@@ -26,15 +26,25 @@ describe('what the screens of the points tell (engine)', () => {
       for (const stat of main) assert.ok(own.includes(stat), `${cls.id} ${stat}`);
       for (const stat of content.statIds) assert.ok(statSentence(stat, character, content).length > 0, `${cls.id} ${stat}`);
     }
-    // In the class's words, and as a small extra outside it.
-    const { texts } = content.statPoints;
-    assert.equal(statSentence('strength', counted('warrior', 50, 40), content), texts.strength.own);
+    // In the class's words, and otherwise outside it.
+    const { main, mainQuick, texts } = content.statPoints;
+    assert.equal(statSentence('strength', counted('warrior', 50, 40), content), main);
+    assert.equal(statSentence('dexterity', counted('archer', 50, 40), content), mainQuick);
     assert.equal(statSentence('strength', counted('mage', 50, 40), content), texts.strength.side);
-    // Mądrość gives the mana, and the summons of a Druid have their HP from it.
-    assert.equal(statSentence('wisdom', counted('mage', 50, 40), content), texts.wisdom.own);
+    assert.equal(statSentence('endurance', counted('warrior', 50, 40), content), texts.endurance.own);
+    assert.equal(statSentence('endurance', counted('mage', 50, 40), content), texts.endurance.side);
+    // Mądrość gives each class something else, and the summons of a Druid
+    // have their HP from the mana.
+    assert.equal(statSentence('wisdom', counted('mage', 50, 40), content), texts.wisdom.mage);
+    assert.equal(statSentence('wisdom', counted('cleric', 50, 40), content), texts.wisdom.cleric);
+    assert.equal(statSentence('wisdom', counted('archer', 50, 40), content), texts.wisdom.side);
     assert.equal(statSentence('wisdom', counted('mage', 230, 210, 'archdruid'), content), texts.wisdom.summons);
-    // A bow that hits with Intelekt is no kostur.
-    assert.equal(statSentence('intellect', counted('archer', 120, 90, 'storm-archer'), content), texts.intellect.hits);
+    // A form that hits with another stat has it in the old one's place, its
+    // speed and its dodge too.
+    for (const form of ['storm-archer', 'thunder-lord']) assert.equal(statSentence('intellect', counted('archer', 120, 90, form), content), mainQuick);
+    assert.equal(statSentence('strength', counted('archer', 120, 90, 'hunter'), content), mainQuick);
+    assert.equal(statSentence('strength', counted('cleric', 120, 110, 'grand-inquisitor'), content), main);
+    assert.equal(statSentence('dexterity', counted('warrior', 120, 110, 'gladiator'), content), texts.dexterity.own);
   });
 
   test('nobody has fewer points after the change than before it: the difference is added (3335)', () => {

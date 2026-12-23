@@ -343,8 +343,7 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 // teams of characters were not equal: the allies won four battles in five.
 // `soloBonus`: false for an attack on a boss whose damage goes into a bar
 // shared by many (the Postrach Krainy, world-boss.js; the Bestia Gildii,
-// guild-beast.js), where the Kleryk's Samotność counts only at a part
-// (1407 B; balance.combat.soloShare.bosses).
+// guild-beast.js), where the Kleryk's Samotność does not count (1407 B).
 // `duel`: the players' duels' own rules (settlement.json arena.duel, 1498
 // A; the Arena and the sieges' fights, pvp-arena.js, and the guild wars'
 // battles, guild-wars.js), or null: from move `healFade.from` on, every
@@ -380,6 +379,7 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
  */
 export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
   const balance = content.balance;
+  const manaPerMove = /** @type {any} */ (balance.combat).manaPerMove ?? 0;
   // The share of a summoner's summons' blows and poison in a players' duel
   // (`duel.summonPower`, 1711 A): its form's stage up to
   // `duel.summonStages` (all stages where the rules name none), 1 outside
@@ -915,10 +915,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           // kazdym poziomem umiejetnosci daje z tego wiecej osłony").
           // Lodowa zbroja slows those who strike it (`slow`); Tarcza
           // żywiołów burns, slows or shocks them (`retort`, in strike).
-          const taken = Math.min(unit.mana, Math.round((unit.maxMana ?? 0) * p.pool));
+          // The forms' shields hold up to a share of the maximum HP (`most`,
+          // 23.12.2026: with every point in Mądrość one held 1.6 times the
+          // HP) and take no more mana than that asks for.
+          const most = p.most ? p.most * unit.maxHp : Infinity;
+          const taken = Math.min(unit.mana, Math.round((unit.maxMana ?? 0) * p.pool), Math.ceil(most / p.ratio));
           unit.mana -= taken;
           unit.shield = {
-            points: Math.round(taken * p.ratio * faded() * duelBlow(unit)),
+            points: Math.round(Math.min(taken * p.ratio, most) * faded() * duelBlow(unit)),
             reflect: p.reflect,
             ...(p.slow && { slow: p.slow }),
             ...(p.retort && { retort: { burn: p.burn, burnTicks: p.burnTicks, frost: p.frost, shock: p.shock, label: p.shockLabel } }),
@@ -1403,6 +1407,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       const hunter = partyFeat(actor, 'tracker');
       if (hunter && hunter.feat.families.includes(target.family)) factor *= 1 + hunter.feat.damage;
     }
+    // Furia and those that grew from it (the trait's `bosses`, 23.12.2026):
+    // so much more damage on a boss whose bar many share (`soloBonus`
+    // false: the Brama Wypraw's, the Bestia Gildii, the Postrach Krainy).
+    if (feat?.bosses && !soloBonus) factor *= 1 + feat.bosses;
     for (const stance of actor.stances) if (stance.damage) factor *= 1 + stance.damage;
     for (const stance of target.stances) {
       if (stance.taken) factor *= 1 + stance.taken;
@@ -1498,6 +1506,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const resistOf = (/** @type {Unit} */ actor, /** @type {Unit} */ unit, /** @type {Move} */ move) =>
     actor.coreMagicPierce && !move.summoned && !move.pet ? unit.magicResist * (1 - actor.coreMagicPierce) : unit.magicResist;
 
+  // A blow without a skill, as many times stronger as the unit's stats make
+  // those (a side Siła, stat-gives.js); 1 for a skill's, a summon's, a pet's
+  // or a cloud's.
+  const plainly = (/** @type {Unit} */ actor, /** @type {Move} */ move) => (actor.plainPower && !move.skill && !move.summoned && !move.pet && !move.cloud ? actor.plainPower : 1);
+
   // A summon (Przywołanie żywiołaka, Trujący Szlam) stands before its
   // summoner and takes the foes' blows meant for it: it cannot dodge, it has
   // the summoner's armour and magic resistance, and when its HP runs out it falls
@@ -1525,7 +1538,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const weapon = actor.weapon;
     const category = move.category ?? weapon.category;
     const element = move.element ?? weapon.element;
-    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
+    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * plainly(actor, move) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
     const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
     const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
     const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
@@ -1775,7 +1788,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // stronger.
     const vanished = evolving && actor.nextCrit && ownBlow(move) ? actor.nextCrit : null;
     if (vanished) actor.nextCrit = null;
-    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1) * (vanished ? 1 + vanished.power : 1);
+    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * plainly(actor, move) * (actor.damageBonus ? 1 + actor.damageBonus : 1) * (vanished ? 1 + vanished.power : 1);
     const feat = evolving ? actor.feat : null;
     // Zimna krew: the first blow that lands is critical (Sokole oko: the
     // first two).
@@ -2694,10 +2707,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // waits twice as long for it, 1 / (1 - slow) times. Only those the
         // sweep hit ("Każdy trafiony"): not one that vanished, blocked or
         // dodged it, or whose summon took the blow, nor one whose Will kept
-        // the slow off (stops).
+        // the slow off (stops). Where the skill says so (`slowMany`, Zamieć,
+        // 23.12.2026), many foes hit at once are slowed less than a lone one:
+        // three quarters off every move of a whole group left it standing.
         if (skill.params.slow && actor.hp > 0) {
           const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && stops(actor, unit));
-          const delay = skill.params.slow / (1 - skill.params.slow);
+          const slow = hit.length > 1 ? (skill.params.slowMany ?? skill.params.slow) : skill.params.slow;
+          const delay = slow / (1 - slow);
           for (const unit of slowed) unit.next += delay * unit.interval;
           if (slowed.length > 0) {
             const one = slowed.length === 1;
@@ -2813,7 +2829,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (foe.potions?.heal) healPotion(foe, t);
       if (foe.rally) rally(foe, t);
     }
-    if (actor.feat?.kind === 'arcana') actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
+    // Each own move gives back a share of the maximum mana (`manaPerMove`,
+    // 23.12.2026: without it everybody's skills ended after some 35 of the
+    // 195 moves of a long fight); a trait's own share stands in its place
+    // (Arkana's and those that grew from it).
+    if (actor.feat?.regen) actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
+    else if (manaPerMove > 0 && (actor.maxMana ?? 0) > 0) {
+      // Whole points, as many over the moves as the share gives.
+      const back = manaPerMove * (actor.maxMana ?? 0);
+      actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.floor((actor.moves + 1) * back) - Math.floor(actor.moves * back));
+    }
     // Harmonia żywiołów: the elements of the unit's last move count from now.
     if (actor.harmony) {
       for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
@@ -3009,10 +3034,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // Drużyna, nor in the players' duels (the Arena, the guild wars), whose
   // foes are players, nor on the Postrach Krainy and the Bestia Gildii
   // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
-  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”); since
-  // 23.12.2026 on these at a part of it (`soloShare.bosses`), as against
-  // players: with none of it the healing forms struck a boss at half of what
-  // the other forms of their stage did.
+  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”).
   //
   // Leczenie razi (the trait's `aloneSmite`, 1487 B) and Ciosy leczą
   // (`aloneSteal`, 1489 B, 4.12.2026: the form heals by that share of what
@@ -3027,14 +3049,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // give them (`duel.solo`, pvp-arena.js duelRules: a quarter since 1709 A,
   // 12.12.2026; never before), the fight's opening line naming that share
   // and its foes, not creatures (aloneDuel…). Draws no random numbers.
-  const aloneShare = soloBonus ? 1 : (balance.combat.soloShare?.bosses ?? 0);
-  for (const unit of evolving && aloneShare > 0 ? units : NO_SKILLS) {
+  for (const unit of evolving && soloBonus ? units : NO_SKILLS) {
     const alone = unit.feat?.alone ?? 0;
     const smites = unit.feat?.aloneSmite ?? 0;
     const steals = unit.feat?.aloneSteal ?? 0;
     if (!alone && !smites && !steals) continue;
     const players = units.some((other) => other.side !== unit.side && other.isPlayer);
-    const share = players ? (duel?.solo ?? 0) : aloneShare;
+    const share = players ? (duel?.solo ?? 0) : 1;
     if (!share) continue;
     const mates = units.filter((other) => other !== unit && other.side === unit.side);
     const lone = mates.length === 0;

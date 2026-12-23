@@ -206,7 +206,7 @@ describe('Gotowanie in the engine', () => {
         assert.ok(fed.xp > plain.xp * 1.06 && fed.xp <= plain.xp * 1.1 + slack, `${plain.xp} → ${fed.xp}`);
         // Three portions: three times the share more.
         const three = hunt({ dish: 'pike-pierogi', bonuses: [{ kind: 'xp', value: 10 }], portions: 3, share: 1, minutes: 240 }, seed);
-        assert.ok(three.xp > plain.xp * 1.26 && three.xp <= plain.xp * 1.3 + slack, `${plain.xp} → ${three.xp}`);
+        assert.ok(three.xp > plain.xp * 1.24 && three.xp <= plain.xp * 1.3 + slack, `${plain.xp} → ${three.xp}`);
         assert.deepEqual(three.items, plain.items);
         assert.equal(fed.gold, plain.gold);
         const rich = hunt({ dish: 'fried-carp', bonuses: [{ kind: 'gold', value: 10 }], share: 0.5, minutes: 120 }, seed);

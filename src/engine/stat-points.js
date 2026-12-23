@@ -8,8 +8,9 @@
 // autoPointsOf), so the numbers have one place.
 
 import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
-import { autoPointsOf, gearKey, gearLists, pointSpreadOf, statAsOf, summonsFromMana } from './gear.js';
+import { gearKey, pointSpreadOf, statAsOf, summonsFromMana } from './gear.js';
 import { weaponStatsOf } from './side-stats.js';
+import { statGivesOf } from './stat-gives.js';
 import { ownStatsOf, pointSources, spentPoints } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -48,12 +49,11 @@ export function pointsMissing(character, content) {
 }
 
 // Whether the points of a character lie as „Rozdaj według klasy” put them
-// before 23.12.2026, when what it suggests changed for some lines
-// (`pointSpread`): in the parts of the stats its class or a form of its line
-// lives by (autoPoints), but for what rounding level after level may move.
-// Where the game gives the points out by itself, they go out anew by the
-// suggestion of today (engineCharacter in the server); a player's own spread
-// is never touched.
+// before 23.12.2026, where what it suggests changed (`before.spread`): in the
+// parts of its class's old suggestion or of a form's of its line, but for
+// what rounding level after level may move. Where the game gives the points
+// out by itself, they go out anew by the suggestion of today
+// (engineCharacter in the server); a player's own spread is never touched.
 /**
  * @param {Character} character
  * @param {Content} content
@@ -61,24 +61,25 @@ export function pointsMissing(character, content) {
  */
 export function spreadBefore(character, content) {
   const sum = spentPoints(character);
+  const known = content.statPoints.before.spread;
   if (sum === 0) return false;
-  /** @param {Record<string, number>} parts */
+  /** @param {Record<string, number> | undefined} parts */
   const lies = (parts) => {
+    if (!parts) return false;
     const all = Object.values(parts).reduce((total, value) => total + value, 0);
-    return all > 0 && content.statIds.every((/** @type {string} */ stat) => Math.abs((character.points[stat] ?? 0) - (sum * (parts[stat] ?? 0)) / all) <= Math.max(4, 0.05 * sum));
+    return content.statIds.every((/** @type {string} */ stat) => Math.abs((character.points[stat] ?? 0) - (sum * (parts[stat] ?? 0)) / all) <= Math.max(4, 0.05 * sum));
   };
   if (lies(pointSpreadOf(/** @type {{ classId: string, evolution?: string | null }} */ (character), content))) return false;
-  /** @type {Record<string, any> | null} */
-  let form = evolutionOf(character, content);
-  while (form) {
-    if (lies(autoPointsOf(gearKey(character.classId, form.id, content), content))) return true;
-    form = form.from ? content.evolutionsById[form.from] : null;
-  }
-  return lies(autoPointsOf(character.classId, content));
+  for (let form = evolutionOf(character, content); form; form = form.from ? content.evolutionsById[form.from] : null) if (lies(known[form.id])) return true;
+  return lies(known[character.classId]);
 }
 
 // What a stat gives this character, in one sentence for the sliders and the
-// stats screen: in its class's words, or those of a small extra.
+// stats screen: the stat its weapon hits with (`main`, and `mainQuick` where
+// it gives its speed and its dodge too, as the Łowca's Siła), another its
+// class or line lives by (its class's words, those of the forms whose
+// summons have their HP from the mana, so from Mądrość, or `own`), and any
+// other (`side`).
 /**
  * @param {string} stat
  * @param {Character} character
@@ -86,22 +87,13 @@ export function spreadBefore(character, content) {
  * @returns {string}
  */
 export function statSentence(stat, character, content) {
-  const words = content.statPoints.texts[stat];
+  const { main, mainQuick, texts } = content.statPoints;
+  const words = texts[stat];
   const key = gearKey(character.classId, character.evolution, content);
-  if (weaponStatsOf(key, content).includes(stat)) {
-    // The weapons that hit with it for everyone, or another kind that does
-    // for this line (the Strzelec Burzy's bow with Intelekt).
-    const { weapons } = gearLists(key, content);
-    const usual = content.bases.some((/** @type {Record<string, any>} */ base) => base.scaling === stat && weapons.includes(base.family ?? base.id));
-    return usual ? words.own : (words.hits ?? words.own);
-  }
-  if (ownStatsOf(character, content).includes(stat)) {
-    // The summons of the Arkanista's and the Druid's lines have their HP from
-    // the mana, so from Mądrość.
-    if (words.summons && summonsFromMana(evolutionOf(character, content)?.id, content)) return words.summons;
-    return words.quick ?? words.own;
-  }
-  return words.side ?? words.own;
+  if (weaponStatsOf(key, content).includes(stat)) return (statGivesOf(character, content)[stat]?.speed ?? 0) > 0 ? mainQuick : main;
+  if (!ownStatsOf(character, content).includes(stat)) return words.side ?? words.own;
+  if (words.summons && summonsFromMana(evolutionOf(character, content)?.id, content)) return words.summons;
+  return words[character.classId] ?? words.own ?? words.side;
 }
 
 // Whether an affix of an item is of a stat outside the class of who wears it

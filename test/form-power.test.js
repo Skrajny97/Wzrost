@@ -47,8 +47,10 @@ describe('the strength of the forms in the Moc', () => {
     assert.equal(character.evolution, 'arcanist');
     const values = valuesOf({ character, equipped });
     const unit = playerCombatant({ character, equipped, name: 'x' }, content);
-    const { pool, ratio } = unit.skills.find((skill) => skill.id === 'mana-mirror').params;
-    assert.ok(Math.abs(values.shield - pool * ratio * unit.maxMana) < 1e-6);
+    // At most as much as its card says of the maximum HP (`most`).
+    const { pool, ratio, most } = unit.skills.find((skill) => skill.id === 'mana-mirror').params;
+    assert.ok(most > 0 && most <= 0.5, `${most}`);
+    assert.ok(Math.abs(values.shield - Math.min(pool * ratio * unit.maxMana, most * unit.maxHp)) < 1e-6);
     assert.equal(exactPower(values, content), exactPower({ ...values, maxHp: values.maxHp + values.shield, shield: 0 }, content));
     for (const [classId, path] of [['warrior', null], ['archer', null], ['mage', 'fireball'], ['cleric', null], ['shadow', null]]) assert.equal(valuesOf(playerOf('realistic', classId, 75, content, 0, path)).shield, 0, classId);
   });

@@ -136,8 +136,11 @@ export function measure(job, game = games(), sets = 2) {
       if (!player) continue;
       const copy = { ...player, character: { ...player.character, skills: {} } };
       const by = numbers(copy, game.bare) / numbers(player, game.content);
-      const duels = by * inDuels(player, copy, `${level}:${set}`, game);
-      const alone = by * 1.1 ** (onExplorations(player, `${level}:${set}`, false, game) - onExplorations(copy, `${level}:${set}`, true, game));
+      // A draw of its own for each form: the same few for all would decide
+      // for all alike.
+      const seed = `${job.formId ?? job.path}:${level}:${set}`;
+      const duels = by * inDuels(player, copy, seed, game);
+      const alone = by * 1.1 ** (onExplorations(player, seed, false, game) - onExplorations(copy, seed, true, game));
       found.push([duels, alone]);
     }
   }

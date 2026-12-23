@@ -305,7 +305,7 @@ const ID_KEYS = new Set(
   keys type types mode condition feature features flag start column default renameAt language firstCase errand relation ids auto xpFoes
   leaderPotion hpFrom playId package schedule parts sections ways beats stoppedBy clip fx fxTone spot blessings reels scroll mineralTop fact count topic switch
   hut master first at trade trades loves dislikes friends quarrels joints house alsoHouse aim beside built company helper here notIn opened
-  opens person relief room store talk to together speaker glade quick`.split(/\s+/),
+  opens person relief room store talk to together speaker glade quick shines uphill`.split(/\s+/),
 );
 // Keys never read as texts, the swear filter's lists among them
 // (data/chat.json `words` and `wordsEn`), the words "@" tags a whole guild

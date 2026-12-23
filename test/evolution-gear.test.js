@@ -130,12 +130,13 @@ describe('Ewolucje, które zmieniają broń (988)', () => {
     // Since 2.12.2026 its own blows are weaker and its summons stronger
     // (the author: „jej siła ma z nich wynikać”): 0.48 of a Mag's, 0.8 before.
     const held = upgradedItem(equipped.find((item) => item.slot === 'weapon'), content);
-    assert.equal(necromancer.weaponDamage, 0.48);
+    const share = necromancer.weaponDamage;
+    assert.equal(share, 0.48);
     const base = statBlend((held.damage.min + held.damage.max) / 2, totals.intellect, statDamagePerPoint(150, content.classesById.shadow.statDamage), statDamageShare(150, content.balance));
     // Below its kostur's own numbers since 22.12.2026, when its critical
     // blows got stronger instead (balance.statRule).
     assert.ok(base > 0.6 && base < 1.25, String(base));
-    assert.deepEqual([unit.weapon.min, unit.weapon.max], [Math.round(held.damage.min * 0.48 * base), Math.round(held.damage.max * 0.48 * base)]);
+    assert.deepEqual([unit.weapon.min, unit.weapon.max], [Math.round(held.damage.min * share * base), Math.round(held.damage.max * share * base)]);
   });
 });
 

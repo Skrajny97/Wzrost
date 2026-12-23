@@ -6,6 +6,7 @@
       "nameFemale": "Barbarian",
       "strong": "Deals huge damage to a single enemy.",
       "weak": "Does worse against many enemies at once.",
+      "style": { "text": "The less HP you have, the harder you hit. In a party enemies strike others too, so you show your full strength less often." },
       "trait": {
         "name": "Fury",
         "text": "The less HP, the more damage: up to +30% at 10% HP.",
@@ -16,7 +17,8 @@
       "name": "Gladiator",
       "nameFemale": "Gladiator",
       "strong": "Does best when there are many enemies.",
-      "weak": "Does worse against one strong enemy.",
+      "weak": "Does worse against great bosses.",
+      "style": { "text": "Thanks to your speed and dodge, a duel with you is hard to win. You hit harder with every enemy you defeat, but in the Expedition Gate only one boss waits, so it does not help you there." },
       "trait": {
         "name": "Spectacle",
         "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%.",
@@ -28,6 +30,7 @@
       "nameFemale": "Guardian",
       "strong": "Protects the party: draws the blows and can take a lot.",
       "weak": "Deals less damage.",
+      "style": { "text": "You draw the blows and shield those who fight beside you. In return you deal less damage, and damage is what counts against a Gate boss." },
       "trait": {
         "name": "Bulwark",
         "text": "+10% armour and magic resistance, and enemies strike the Guardian more often than the rest of the party.",
@@ -39,6 +42,7 @@
       "nameFemale": "Sniper",
       "strong": "Starts a fight strongly and does best against one enemy.",
       "weak": "Does worse against many enemies at once.",
+      "style": { "text": "Your shots deal huge damage to a single enemy, so you do best against the Gate's bosses. You neither heal nor shield your allies, so in the Pact Tower you help them less than others do." },
       "trait": {
         "name": "Cold Blood",
         "text": "Critical hits deal 25% more, and the first shot of a fight is always critical.",
@@ -50,6 +54,7 @@
       "nameFemale": "Storm Archer",
       "strong": "Does best when there are many enemies.",
       "weak": "Does worse against one strong enemy.",
+      "style": { "text": "Your lightning strikes all enemies at once, and several of them wait on every floor of a Tower. In a duel there is only one opponent, so that advantage is gone." },
       "trait": {
         "name": "Charged Arrowheads",
         "text": "Every arrow has a 15% chance to add 30% lightning damage.",
@@ -61,6 +66,7 @@
       "nameFemale": "Huntress",
       "strong": "Stops a dangerous enemy and hunts beasts and birds well.",
       "weak": "Deals less damage.",
+      "style": { "text": "You hurt beasts and birds more than anyone else does, and on explorations you meet them often. There are none in the Arena, and few among the Gate's bosses." },
       "trait": {
         "name": "Tracker",
         "text": "+10% damage against beasts and birds, and 10% more materials from creatures.",
@@ -72,6 +78,7 @@
       "nameFemale": "Elementalist",
       "strong": "Deals heavy damage, even to many enemies at once.",
       "weak": "Has weaker defences.",
+      "style": { "text": "You deal huge damage both to bosses and to whole enemy teams. But you have little HP, so in the Solo Tower, where no one shields you, you are easier to defeat." },
       "trait": {
         "name": "Conduit of the Elements",
         "text": "Fire, frost and lightning spells are 15% stronger, and their effects last a turn longer.",
@@ -82,6 +89,7 @@
       "name": "Ice Lord",
       "strong": "Slows and weakens many enemies at once.",
       "weak": "Deals less damage.",
+      "style": { "text": "You slow enemies down and weaken their blows, and your whole party gains from it. In return you deal less damage than other Mages, so you take less HP off a Gate boss." },
       "trait": {
         "name": "Winter's Breath",
         "text": "Chilled enemies deal 10% less damage, and the character takes 15% less damage from frost.",
@@ -93,6 +101,7 @@
       "nameFemale": "Arcanist",
       "strong": "Can take a lot: a mana shield and an elemental catch the blows.",
       "weak": "Does worse against many enemies at once.",
+      "style": { "text": "Your summons fight for you and take the blows, but calling them takes a moment. That is why you do best in a long fight with a boss and when you have companions beside you." },
       "trait": {
         "name": "Arcana",
         "text": "Max mana +15%, and 3% of mana returns every turn.",
@@ -103,7 +112,8 @@
       "name": "Healer",
       "nameFemale": "Healer",
       "strong": "Heals the whole party and once a fight raises a fallen ally.",
-      "weak": "Does worse in long fights.",
+      "weak": "Deals little damage.",
+      "style": { "text": "You heal the whole party, so with companions you last through even the longest explorations. But you deal less damage than others to your Arena rivals and to the Gate's bosses." },
       "trait": {
         "name": "Caretaker",
         "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
@@ -113,8 +123,9 @@
     "inquisitor": {
       "name": "Inquisitor",
       "nameFemale": "Inquisitor",
-      "strong": "Does best against many enemies, especially spirits.",
+      "strong": "Burns every enemy, spirits and demons the most.",
       "weak": "Does not heal or strengthen the party.",
+      "style": { "text": "You hurt spirits and demons more than anyone else does, and every week at least two of them are the Gate's bosses. In the Arena you fight other players, so that advantage is gone." },
       "trait": {
         "name": "Zeal",
         "text": "Sacred damage is 20% higher, and 40% higher against spirits.",
@@ -126,6 +137,7 @@
       "nameFemale": "Priestess",
       "strong": "Strengthens the party from the start and heals it with song.",
       "weak": "Deals less damage.",
+      "style": { "text": "You heal and strengthen everyone who fights beside you. In the Solo Tower and against Gate bosses you stand without a party, so there is no one to help." },
       "trait": {
         "name": "Anointing",
         "text": "Blessing's bonuses are 25% greater and are split less thinly in a party.",
@@ -137,6 +149,7 @@
       "nameFemale": "Assassin",
       "strong": "Quickly finishes off a single enemy, even one at the back.",
       "weak": "Does worse against many enemies at once.",
+      "style": { "text": "You quickly defeat enemies one after another and need no help with it, so the Solo Tower suits you well. You neither heal nor shield your allies, so in a party you help less than others do." },
       "trait": {
         "name": "Deadly Precision",
         "text": "Critical hits deal 30% more, and a poisoned target takes 10% more.",
@@ -148,6 +161,7 @@
       "nameFemale": "Poisoner",
       "strong": "Slowly kills even strong enemies with poison.",
       "weak": "Does worse in short fights.",
+      "style": { "text": "Your poison takes HP from many enemies at once for several moves, and several of them wait on every floor of the Solo Tower. In a party enemies fall faster, so the poison has no time to do all its work." },
       "trait": {
         "name": "Toxins",
         "text": "Poison deals 25% more and lasts a turn longer, and the character takes 20% less damage from poison.",
@@ -159,6 +173,7 @@
       "nameFemale": "Night Dancer",
       "strong": "Slips past blows and can counter quickly.",
       "weak": "Does worse against magic, which cannot be dodged.",
+      "style": { "text": "You move faster than others and are hard to hit, so in the Arena you give your rivals a lot of trouble. But you do not heal your wounds, so long boss fights are harder for you." },
       "trait": {
         "name": "Shadow Step",
         "text": "+10% speed, and after every dodge the next blow is 50% stronger.",
@@ -182,7 +197,7 @@
       "nameFemale": "Arena Champion",
       "description": "The terror of the arena, known to the crowd by name. Every enemy defeated adds to their strength.",
       "strong": "Does best when there are many enemies.",
-      "weak": "Does worse against one strong enemy.",
+      "weak": "Does worse against great bosses.",
       "trait": {
         "name": "Ovation",
         "text": "Every enemy defeated gives +8% damage until the end of the fight, up to +40%, and heals 5% of max HP.",
@@ -362,7 +377,7 @@
       "name": "Arena Legend",
       "description": "Every arena chants the Legend's name. With every enemy defeated, the Legend fights better.",
       "strong": "Breaks up crowds of enemies and strengthens the whole party.",
-      "weak": "Does worse against one strong enemy.",
+      "weak": "Does worse against great bosses.",
       "trait": {
         "name": "Glory",
         "text": "+10% damage for every enemy defeated, up to +60%, and 8% of max HP back.",
@@ -545,7 +560,7 @@
       "nameFemale": "Immortal",
       "description": "A champion who rises after every fall. The crowds at the arenas chant their name.",
       "strong": "Quickly deals with many enemies at once.",
-      "weak": "Does worse in a long fight against one strong enemy.",
+      "weak": "Does worse in a long fight with a great boss.",
       "trait": {
         "name": "Eternal Glory",
         "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
@@ -731,7 +746,7 @@
       "nameFemale": "Champion of the Gods",
       "description": "Chosen by the gods themselves. Wherever they stand to fight, the whole party grows stronger.",
       "strong": "Does best in a party when there are many enemies.",
-      "weak": "Does worse against one strong enemy.",
+      "weak": "Does worse against great bosses.",
       "trait": {
         "name": "Divine Glory",
         "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
@@ -1043,8 +1058,8 @@
       "name": "Renewal",
       "style": "healing",
       "description": "The prayer does not end with a single word. Strength keeps returning long after it.",
-      "effect": "Once per fight, when someone in the party is below {below%} HP, heals everyone in the party by {heal%.1} of their max HP. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
-      "brief": "Once a fight, when things get dangerous, it heals the party at once and over a few moves."
+      "effect": "When someone in the party is missing at least {heal%.1} HP, heals everyone in the party by {heal%.1} of their max HP. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%.1} of their max HP each turn.",
+      "brief": "Every few moves, when someone is hurt, it heals the whole party at once and for a while after."
     },
     "miracle": {
       "name": "Miracle",
@@ -1277,8 +1292,8 @@
       "name": "Great Renewal",
       "style": "healing",
       "description": "The Miracle Worker's prayer raises the whole party from its knees. Wounds keep healing long after it.",
-      "effect": "Once per fight, when someone in the party is below {below%} HP, heals everyone in the party by {heal%.1} of their max HP. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
-      "brief": "Once a fight, when things get dangerous, it heals the party at once and long after."
+      "effect": "When someone in the party is missing at least {heal%.1} HP, heals everyone in the party by {heal%.1} of their max HP. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%.1} of their max HP each turn.",
+      "brief": "Every few moves, when someone is hurt, it heals the whole party at once and long after."
     },
     "life-aura": {
       "name": "Aura of Life",
@@ -1525,8 +1540,8 @@
       "name": "Miraculous Healing",
       "style": "healing",
       "description": "The Saint raises their hands, and the party rises from its knees stronger than before the fight.",
-      "effect": "Once per fight, when someone in the party is below {below%} HP, removes harmful effects from the party and heals everyone by {heal%.1} of their max HP. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
-      "brief": "Once a fight, when things get dangerous, it heals and cleanses the party at once and long after."
+      "effect": "When someone in the party is missing at least {heal%.1} HP, removes bad effects from the party and heals everyone by {heal%.1} of their max HP. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%.1} of their max HP each turn.",
+      "brief": "Every few moves, when someone is hurt, it cleanses the whole party and heals it at once and long after."
     },
     "holy-light": {
       "name": "Holy Light",
@@ -1790,8 +1805,8 @@
       "name": "Divine Healing",
       "style": "healing",
       "description": "The Archangel spreads their arms, and light falls on the party like rain.",
-      "effect": "When someone in the party is below {below%} HP, removes bad effects from the party and heals everyone by {heal%.1} of their max HP. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of their max HP each turn.",
-      "brief": "Every so often, when things get dangerous, it heals and cleanses the party at once and long after."
+      "effect": "When someone in the party is missing at least {heal%.1} HP, removes bad effects from the party and heals everyone by {heal%.1} of their max HP. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%.1} of their max HP each turn.",
+      "brief": "Every few moves, when someone is hurt, it cleanses the whole party and heals it at once and long after."
     },
     "wings-of-light": {
       "name": "Wings of Light",
@@ -2057,8 +2072,8 @@
       "name": "Breath of Life",
       "style": "healing",
       "description": "The Seraph breathes the warmth of the sun into the party. Wounds close, and the weary rise as if the fight had only begun.",
-      "effect": "When someone in the party is below {below%} HP, removes bad effects from the party and heals everyone by {heal%} of their max HP. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of their max HP each turn.",
-      "brief": "Every so often, when things get dangerous, it heals and cleanses the whole party."
+      "effect": "When someone in the party is missing at least {heal%.1} HP, removes bad effects from the party and heals everyone by {heal%.1} of their max HP. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%.1} of their max HP each turn.",
+      "brief": "Every few moves, when someone is hurt, it heals and cleanses the whole party."
     },
     "fiery-sword": {
       "name": "Fiery Sword",
@@ -2147,6 +2162,12 @@
     "waiting": "Evolution awaits at class level {level}.",
     "notReady": "Before the evolution, choose a side path and spend your Skill Points.",
     "growth": "Growth per class level",
+    "atOnce": "At once after the evolution",
+    "atOnceParts": { "hp": "HP {from} → {to}", "blow": "strength of blows +{share}%" },
+    "style": "Fighting style",
+    "shines": "You shine here",
+    "uphill": "You struggle here",
+    "places": {"company": "Explorations with companions", "duels": "Arena duels", "teams": "Arena teams", "tower": "Solo Tower", "alliance": "Pact Tower", "bosses": "Expedition Gate"},
     "trait": "Trait",
     "skills": "Skills",
     "wise": "Wisdom strengthens this further.",

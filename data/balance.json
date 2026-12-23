@@ -5,7 +5,7 @@
     "scalingMax": 2.5,
     "armorPerEndurance": 3,
     "armorAffixWeight": 2,
-    "magicResistPerStat": { "will": 2 },
+   
     "dodgePerDexterity": 3,
     "dodgeCap": 0.3,
     "dexPierce": 0.75,
@@ -28,12 +28,13 @@
     "targetWeights": { "front": 50, "middle": 30, "back": 20 },
     "unarmed": { "attackName": "Cios pięścią", "damageFactor": 0.5, "variance": 0.3 },
     "statDamage": {
-      "$comment": "Broń daje mniej, statystyka główna więcej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”; autor: „Chodzi o to by broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych statystyk a nie jakieś poziomy”). Baza ciosu postaci (gracza, gracza Drużyny, obrońcy Areny i wojen gildii, najemnika) to (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy z data/classes.json (obrażenia za punkt statystyki, którą bije broń, także liczonej za inną, jak Zręczność Nekromanty za Intelekt; u formy z własnym statDamage w evolutions.json razy jej część). Potem, jak dotąd, razy mnożnik ze statystyki 1 + 2,5 × P / (P + K), a u form, których broń bije słabiej (weaponDamage w evolutions.json), razy ich część. Najmniejszy i największy cios zachowują swój stosunek. Część rośnie prosto od 0 na fromLevel do share na fullLevel, więc do 25. poziomu postaci cios jest jak dawniej (początek gry bez zmian). Pięści (postać bez broni), towarzysze, podgląd umiejętności w panelu autora i stwory bez zmian.",
+      "$comment": "Broń daje mniej, statystyka główna więcej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”; autor: „Chodzi o to by broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych statystyk a nie jakieś poziomy”). Baza ciosu postaci (gracza, gracza Drużyny, obrońcy Areny i wojen gildii, najemnika) to (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy z data/classes.json (obrażenia za punkt statystyki, którą bije broń, także liczonej za inną, jak Zręczność Nekromanty za Intelekt; u formy z własnym statDamage w evolutions.json razy jej część). Potem, jak dotąd, razy mnożnik ze statystyki 1 + 2,5 × P / (P + K), a u form, których broń bije słabiej (weaponDamage w evolutions.json), razy ich część. Najmniejszy i największy cios zachowują swój stosunek. Część rośnie prosto od 0 na fromLevel (1. poziom, do 23.12.2026 25.) do share na fullLevel. Pięści (postać bez broni) biją statystyką broni klasy, bez tej części. Podgląd umiejętności w panelu autora i stwory bez zmian.",
       "share": 0.667,
       "fromLevel": 1,
       "fullLevel": 50
     },
     "summonThrough": 1,
+    "manaPerMove": 0.003,
     "soloShare": {
       "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
       "companions": 0.5,
@@ -41,22 +42,17 @@
     }
   },
   "character": {
-    "hpBase": 42,
+    "hpBase": 65,
     "hpPerVitality": 5,
-    "manaBase": 20,
-    "manaPerWisdom": 5
+    "manaBase": 20
   },
   "statRule": {
-    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Punkt statystyki, którą klasa żyje (jej podpowiedź i jej poziomy, ownStatsOf w src/engine/stats.js), działa w całości, a każdej innej jak others punktu. hp, armor i magicResist mówią, ile daje punkt. Mądrość wzmacnia ciosy, leczenie i osłony, a Percepcja siłę krytyka: o 1% za każdą setną część K poziomu postaci (combat.kBase + kPerLevel × poziom). Sam poziom daje levelHp klasy × poziom × (1 + poziom / levelHpDouble) HP. Do poziomu fromLevel wszystko działa jak dawniej (początek gry bez zmian), na fullLevel w całości, a pomiędzy rośnie prosto.",
+    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich, więc nową formę od razu widać po HP. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz.",
     "pointsPerLevel": 14,
-    "fromLevel": 25,
     "fullLevel": 50,
-    "others": 0.1,
-    "levelHpDouble": 60,
-    "hp": { "vitality": 3.5, "endurance": 1, "will": 1 },
-    "armor": { "endurance": 3, "will": 1 },
-    "magicResist": { "will": 2, "endurance": 1 },
-    "companionLevelHp": 0.25
+    "levelHp": 15.5,
+    "evolutionHp": [1.17, 1.4, 1.72, 2.03, 2.34],
+    "companionLevelHp": 0.4
   },
   "skills": {
     "unlockClassLevel": 10,
@@ -322,5 +318,5 @@
     "hard": { "damage": 1.5, "hp": 1.5, "xp": 0.5, "gold": 0.5 },
     "hell": { "damage": 3, "hp": 3, "xp": 1.25, "gold": 1.25, "drop": 0.5 }
   },
-  "sideStats": { "strengthHp": 3, "intellectResist": 4, "per": 50, "step": 0.01, "cap": 0.1 }
+  "sideStats": { "per": 50, "step": 0.01, "cap": 0.1 }
 }

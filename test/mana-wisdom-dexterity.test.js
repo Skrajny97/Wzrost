@@ -6,11 +6,11 @@
 // players' duels pay the same since 1495 A (until then as before:
 // balance.skills.duelManaCost). Mądrość
 // strengthens the healing and mana potions, in every fight, in the threat
-// and from the bag, and the stats screen says so: by the same share as the
-// blows, the heals and the shields since 23.12.2026 (statForce; until then
-// 1% for every 20 points, at most 50%). A point of Zręczność gives 3 of
-// dodge rating instead of 2, and the creatures keep 2
-// (balance.monsters.dodgePerDexterity).
+// and from the bag, and the stats screen says so: since 23.12.2026 by the
+// points against K of the level, as much as the class's table says
+// (stat-gives.js; until then 1% for every 20 points, at most 50%). A point
+// of Zręczność gives a Łucznik and a Cień 3 of dodge rating, and the
+// creatures keep 2 (balance.monsters.dodgePerDexterity).
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -22,8 +22,8 @@ import {
   faintChances,
   monsterCombatant,
   playerCombatant,
+  kValue,
   simulateFight,
-  statForce,
   statShares,
 } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
@@ -48,17 +48,17 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
     const { skills, combat, monsters } = content.balance;
     assert.deepEqual(skills.manaCost, { base: 1, share: 0.06, manaShareFactor: 2 });
     assert.equal(skills.duelManaCost, undefined);
-    assert.equal(combat.dodgePerDexterity, 3);
+    for (const agile of ['archer', 'shadow']) assert.equal(content.classesById[agile].statGives.dexterity.dodge, 3);
     assert.equal(combat.dodgeCap, 0.3);
     assert.equal(monsters.dodgePerDexterity, 2);
   });
 
-  test('Mądrość: the potions restore more by the very share its blows get, each point as the one before', () => {
+  test('Mądrość: the potions restore more by the points against K of the level, each point as the one before', () => {
     const at = (wisdom) => unitOf(wise(wisdom));
     const [none, some, more] = [at(0), at(200), at(400)];
-    for (const unit of [none, some, more]) assert.ok(Math.abs((unit.potionBonus ?? 0) - statForce(unit.wisdom, 12, content.balance)) < 1e-4);
+    const per = content.classesById.warrior.statGives.wisdom.potions / kValue(12, content.balance);
+    assert.ok(Math.abs(some.potionBonus - (none.potionBonus ?? 0) - 200 * per) < 2e-4);
     assert.ok(Math.abs(more.potionBonus - 2 * some.potionBonus + (none.potionBonus ?? 0)) < 2e-4);
-    assert.ok(Math.abs((1 + some.potionBonus) / (1 + (none.potionBonus ?? 0)) - some.damageScale / none.damageScale) < 1e-4);
   });
 
   test('a healing potion heals and a mana potion restores a share more with Mądrość, in the fight', () => {
@@ -114,14 +114,13 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
     assert.equal(cost(inDuel, 'elemental-summon'), cost(fighter, 'elemental-summon'));
   });
 
-  test('Zręczność: 3 of dodge rating a point for the characters, 2 for the creatures as before', () => {
+  test('Zręczność: 3 of dodge rating a point for a Łucznik, 2 for the creatures as before', () => {
     const { character, equipped } = typicalCharacter('archer', 60, content);
-    const archer = playerCombatant({ character, equipped, name: 'Mira' }, content);
-    const asBefore = playerCombatant({ character, equipped, name: 'Mira' }, { ...content, balance: { ...content.balance, combat: { ...content.balance.combat, dodgePerDexterity: 2 } } });
-    assert.ok(Math.abs(archer.dodgeRating / asBefore.dodgeRating - 1.5) < 1e-9);
+    const rating = (points) => playerCombatant({ character: { ...character, points: { ...character.points, dexterity: points } }, equipped, name: 'Mira' }, content).dodgeRating;
+    assert.ok(Math.abs(rating(500) - rating(400) - 300) < 1e-9);
     // The creatures keep their number, not the characters'.
     const wolf = monsterCombatant({ monsterId: 'wolf', level: 60, id: 'e0' }, content);
-    const shared = monsterCombatant({ monsterId: 'wolf', level: 60, id: 'e0' }, { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, dodgePerDexterity: undefined } } });
+    const shared = monsterCombatant({ monsterId: 'wolf', level: 60, id: 'e0' }, { ...content, balance: { ...content.balance, monsters: { ...content.balance.monsters, dodgePerDexterity: 3 } } });
     assert.ok(wolf.dodgeRating > 0);
     assert.ok(Math.abs(shared.dodgeRating / wolf.dodgeRating - 1.5) < 1e-9);
   });

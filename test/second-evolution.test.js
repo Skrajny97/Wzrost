@@ -580,13 +580,14 @@ describe('the second forms in fights', () => {
     const burns = (monsterId) => fight(`swiety-ogien:${monsterId}`, [form('grand-inquisitor', { only: [] })], [sturdy(monsterId, 88, 'e0')]).events.some((event) => event.kind === 'effect' && event.effect === 'Oparzenie');
     assert.equal(burns('wraith'), true);
     assert.equal(burns('boar'), false);
-    // Poisoned by a spider and burned by a wisp, the Cudotwórca's heal takes both off.
-    const cleansed = Array.from({ length: 12 }, (_, seed) => fight(`laska:${seed}`, [form('miracle-worker', { only: ['great-renewal'], hpShare: 0.75 })], [sturdy('spider', 88, 'e0'), sturdy('wisp', 88, 'e1')])).find(
-      (result) => result.events.filter((event) => event.kind === 'cleanse').length >= 2,
-    );
-    assert.ok(cleansed, 'a heal that took two effects off');
-    const heal = cleansed.events.findIndex((event) => event.skill === 'great-renewal');
-    assert.deepEqual(cleansed.events.slice(heal).filter((event) => event.kind === 'cleanse').map((event) => event.cleared).sort().slice(0, 2), ['Oparzenie', 'Zatrucie']);
+    // Poisoned by a spider and burned by a wisp, the Cudotwórca's heal takes
+    // both off at once (it heals every few moves since 23.12.2026, so it may
+    // take off one alone too).
+    const taken = Array.from({ length: 24 }, (_, seed) => fight(`laska:${seed}`, [form('miracle-worker', { only: ['great-renewal'], hpShare: 0.75 })], [sturdy('spider', 88, 'e0'), sturdy('wisp', 88, 'e1')])).flatMap((result) => {
+      const heals = result.events.filter((event) => event.skill === 'great-renewal').map((event) => event.t);
+      return heals.map((t) => result.events.filter((event) => event.kind === 'cleanse' && event.t === t).map((event) => event.cleared).sort());
+    });
+    assert.ok(taken.some((names) => names.includes('Oparzenie') && names.includes('Zatrucie')), 'a heal that took two effects off');
     // Widmowy krok raises the dodge above the cap (here by 30 points, to see it).
     const missed = (feat) => {
       let dodges = 0;
