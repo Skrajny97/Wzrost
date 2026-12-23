@@ -344,8 +344,7 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 // teams of characters were not equal: the allies won four battles in five.
 // `soloBonus`: false for an attack on a boss whose damage goes into a bar
 // shared by many (the Postrach Krainy, world-boss.js; the Bestia Gildii,
-// guild-beast.js), where the Kleryk's Samotność counts only at a part
-// (1407 B; balance.combat.soloShare.bosses).
+// guild-beast.js), where the Kleryk's Samotność does not count (1407 B).
 // `duel`: the players' duels' own rules (settlement.json arena.duel, 1498
 // A; the Arena and the sieges' fights, pvp-arena.js, and the guild wars'
 // battles, guild-wars.js), or null: from move `healFade.from` on, every
