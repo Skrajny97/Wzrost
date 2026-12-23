@@ -717,7 +717,7 @@ export function mountGuildWar(container, { landsAlone = false, onLeague = null }
             'button',
             {
               type: 'button',
-              class: 'button button--world button--small war-back',
+              class: 'button button--world button--small step-back',
               onClick: () => {
                 stop();
                 back();

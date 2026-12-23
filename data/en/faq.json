@@ -30,6 +30,9 @@
     "character": {
       "label": "Go to Character"
     },
+    "stats": {
+      "label": "Go to the Stats"
+    },
     "skills": {
       "label": "Go to Skills"
     },
@@ -102,6 +105,22 @@
     "evolution-change": {
       "question": "Can I change the evolution I chose?",
       "answer": "Yes, at the Hermit's in the Settlement. The first change is free, and each one after it costs gold. You start the new evolution's skills from zero, and the points from the old ones come back to spend."
+    },
+    "stat-points": {
+      "question": "Where do my stat points come from and how do I spend them?",
+      "answer": "Each class level gives you your class's two main statistics. Each character level gives you 14 points to spend as you like. You do it on the Character screen, in the Stats tab:\n- “Spend by class” spends them at once the way the game suggests.\n- “Spend with sliders” lets you choose where and how many. The green mark by a slider is the suggestion.\n- “Spend points automatically” does the same after every level.\nStatistics outside your class give only a small extra: from character level 50 their point counts in a fight as a tenth."
+    },
+    "blow-from": {
+      "question": "What makes a blow stronger: the weapon or the statistic?",
+      "answer": "Both, but the statistic more. From character level 50 about two thirds of a blow come from the statistic your weapon hits with, and the rest from the weapon itself. So a new weapon raises your damage, but points in your main statistic give more.\n- A sword and an axe hit with Strength, a dagger and a bow with Dexterity, a staff and an aspergillum with Intellect.\n- Some evolutions hit with their weapon by another statistic. Its description on the Stats screen tells you so.\n- Wisdom strengthens every blow, and Perception your critical hits."
+    },
+    "stat-reset": {
+      "question": "Can I change the points I spent?",
+      "answer": "Yes, with “Reset points” on the Stats screen. Up to character level 20 it is free, and later it uses up a Scroll of Oblivion. The System gives you a scroll for every evolution, and the Hermit in the Settlement sells the next one."
+    },
+    "stat-anew": {
+      "question": "Why does the game ask me to spend my points anew?",
+      "answer": "Statistics work differently now: the class gives only two main ones, and the rest is up to you. That is why every character spends all its points once more. Nothing is lost: whoever would have fewer points than before was given the difference.\n- The rest of the game waits until you spend all the points.\n- An exploration under way ends the old way. The game asks about the points only after it.\n- Not sure what to choose? “Spend by class” does it for you, and you can change the points later.\nFor two weeks from the change the Enchantress changes affixes of statistics outside your class for free, each once."
     },
     "skin": {
       "question": "How do I change my character's skin tone or sex?",

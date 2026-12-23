@@ -16,7 +16,8 @@
  * The moment of the sweep called by the event at `at` (a `skill` event with
  * `targets`):
  * - `targets`: the cards its look lands on: its targets, a foe whose blow a
- *   summon took as that summon's card;
+ *   summon took as that summon's card, and the foe too when the blow felled
+ *   the summon and went on;
  * - `struck`: the cards its blows reach (not those that dodge or block them);
  * - `blows`: its blows in the order they land, the dodged ones too, each
  *   `{ target, hit }`;
@@ -72,6 +73,12 @@ export function sweepMoment(events, at, cardOf) {
     const earlier = events[back];
     if (earlier.kind === 'skill' && earlier.actor === event.actor && earlier.skill === event.skill) turn += 1;
   }
-  const targets = (event.targets ?? []).map((/** @type {string} */ id) => decoys.get(id) ?? id);
+  // A blow that felled the summon goes on at its summoner with what it has
+  // left (balance.combat.summonThrough), so the look lands on both.
+  const targets = (event.targets ?? []).flatMap((/** @type {string} */ id) => {
+    const card = decoys.get(id);
+    if (!card) return [id];
+    return struck.includes(id) ? [card, id] : [card];
+  });
   return { targets, struck, blows, affected, felled, turn };
 }

@@ -284,6 +284,7 @@
   "statPointsGained": ["Free stat points gained: +{points}"],
   "statPointsWaiting": ["Free stat points gained: +{points} (you can spend them from level {unlockLevel})"],
   "statPointsAuto": ["Stat points gained: +{points}. They were spent by class on their own."],
+  "classStatsGained": ["Your class added: {stats}"],
   "timePointsGained": ["Time Points gained: +{time}"],
   "levelHeal": ["You levelled up. Your HP and Mana are restored."],
   "levelHealFemale": ["You levelled up. Your HP and Mana are restored."],

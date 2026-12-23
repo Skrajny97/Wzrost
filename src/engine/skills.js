@@ -19,6 +19,7 @@
 // 100) does the same once more, with a higher top level, and so does the
 // third (class level 200).
 
+import { WISE, wiseParams } from './combatant.js';
 import { counted, decimalText, word } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -305,9 +306,15 @@ export const packValues = (params) =>
     ),
   );
 
+// A heal's, a shield's or a like share as the cards write it: a whole
+// percent, and below 10% with one decimal, or what Mądrość adds to a small
+// one (Psalm's 2% a move) would be lost in the rounding.
+/** @param {number} share */
+const shownShare = (share) => (share < 0.1 ? Math.round(share * 1000) / 1000 : Math.round(share * 100) / 100);
+
 // What a healing stance (Psalm, Aura życia) gives back in all its moves:
-// its share of the max HP each move, as its card writes it (a whole
-// percent), times its moves, so that the card's sum is its own „3 × 21%”.
+// its share of the max HP each move, as its card writes it (shownShare),
+// times its moves, so that the card's sum is its own „3 × 21%”.
 // It waits for someone of the party missing that much (combat.js, by the
 // exact share, at most a percent apart), and its card names the number as
 // `{healTotal%}` (#508, the author, 19.12.2026: „Aura życia jest opisana w
@@ -319,12 +326,12 @@ export const packValues = (params) =>
 export const regenValues = (params) => {
   if (!params.regen || params.heal === undefined || typeof params.turns !== 'number') return {};
   const turns = Math.round(params.turns);
-  const total = (/** @type {number} */ share) => (Math.round(share * 100) * turns) / 100;
+  const total = (/** @type {number} */ share) => shownShare(share) * turns;
   return { healTotal: Array.isArray(params.heal) ? params.heal.map(total) : total(params.heal) };
 };
 
 // The skill's effect in words at its numbers. {name} is a whole number,
-// {name%} a percent, {name%.1} a percent with one decimal, {name pp}
+// {name%} a percent (a small heal or shield with one decimal, shownShare), {name%.1} a percent with one decimal, {name pp}
 // percentage points, {name.1} one decimal, {cooldown} the cooldown,
 // {critPower%} the power with a critical hit and {name|one|few|many} the
 // number with its words in their form (counted, text.js); the decimals and
@@ -336,20 +343,22 @@ export const regenValues = (params) => {
  * @param {Skill} skill
  * @param {Record<string, any>} params
  * @param {Content} content
+ * @param {number} [critical] how many times harder the character's critical hit is, its Percepcja in it (combatant.js)
  * @returns {string}
  */
-export function skillText(template, skill, params, content) {
+export function skillText(template, skill, params, content, critical = content.balance.combat.critMultiplier) {
   // A critical hit as the fight deals it (combat.js): with the crit damage
   // of the trait of the skill's evolution (Egzekucja: Zabójcza precyzja;
   // the code review, 12.11.2026: the card left it out).
   const evolution = skill.evolution ? content.evolutionsById?.[skill.evolution] : null;
   const critDamage = evolution?.trait?.params?.critDamage ?? 0;
   /** @type {Record<string, any>} */
-  const values = { ...params, ...packValues(params), ...regenValues(params), cooldown: skill.cooldown, critPower: (params.power ?? 0) * content.balance.combat.critMultiplier * (1 + critDamage) };
+  const values = { ...params, ...packValues(params), ...regenValues(params), cooldown: skill.cooldown, critPower: (params.power ?? 0) * critical * (1 + critDamage) };
   return counted(template, values).replace(/\{(\w+)(%\.1|%| pp|\.1)?\}/g, (whole, name, format) => {
     const value = values[name];
     if (typeof value !== 'number') return whole;
     if (format === '%.1') return `${decimalText(value * 100, content)}%`;
+    if (format === '%' && (name === 'healTotal' || WISE.includes(name))) return `${decimalText((name === 'healTotal' ? value : shownShare(value)) * 100, content)}%`;
     if (format === '%') return `${Math.round(value * 100)}%`;
     if (format === ' pp') return word(content, '{value} pkt proc.', { value: Math.round(value * 100) });
     if (format === '.1') return decimalText(value, content);
@@ -423,15 +432,26 @@ export function skillCost(skill, content, params = skill.params, maxMana = null)
 }
 
 // A skill's card: what it does at a level and, below the top, at the next;
-// its cost for a character of `maxMana` (skillCost).
+// its cost for a character of `maxMana` (skillCost). Its heals and shields
+// with the share more the character's Mądrość gives them (`force`, the
+// combatant's wisdomForce; combatant.js) and its critical hit as many times
+// harder as its Percepcja makes it (`critical`), so that the card says what
+// the fight does.
 /**
  * @param {Skill} skill
  * @param {number} level
  * @param {Content} content
  * @param {number | null} [maxMana]
+ * @param {number} [force]
+ * @param {number} [critical]
  */
-export function skillView(skill, level, content, maxMana = null) {
+export function skillView(skill, level, content, maxMana = null, force = 0, critical = undefined) {
   const top = topLevel(skill, content);
+  /** @param {number} at */
+  const effectAt = (at) => {
+    const params = skillParams(skill, at, content);
+    return skillText(skill.effect, skill, force > 0 ? wiseParams(params, 1 + force) : params, content, critical);
+  };
   const shown = Math.max(1, level);
   return {
     id: skill.id,
@@ -451,8 +471,8 @@ export function skillView(skill, level, content, maxMana = null) {
     // 0: not learned; the card then shows the effect at level 1.
     level,
     maxLevel: top,
-    effect: skillText(skill.effect, skill, skillParams(skill, shown, content), content),
-    next: level > 0 && level < top ? skillText(skill.effect, skill, skillParams(skill, level + 1, content), content) : null,
+    effect: effectAt(shown),
+    next: level > 0 && level < top ? effectAt(level + 1) : null,
     cost: skillCost(skill, content, skillParams(skill, shown, content), maxMana),
   };
 }
@@ -466,13 +486,17 @@ export function skillView(skill, level, content, maxMana = null) {
 // something to do there: a path to pick or a point to spend. `evolution`:
 // the first evolution's class level and `need`, what the skills still need
 // before it (evolutionBlock's code, or null). `maxMana`: the character's,
-// for the skills' costs (skillCost).
+// for the skills' costs (skillCost), and `force`, the share more its Mądrość
+// gives their heals and shields, and `critical`, its critical hit
+// (skillView).
 /**
  * @param {Character} character
  * @param {Content} content
  * @param {number | null} [maxMana]
+ * @param {number} [force]
+ * @param {number} [critical]
  */
-export function skillsView(character, content, maxMana = null) {
+export function skillsView(character, content, maxMana = null, force = 0, critical = undefined) {
   const learned = character.skills ?? {};
   const points = skillPoints(character, content);
   const { paths, secondClassLevel } = content.balance.skills;
@@ -488,7 +512,7 @@ export function skillsView(character, content, maxMana = null) {
           open: true,
           evolution: evolution.id,
           chosen: evolution.skills,
-          options: evolution.skills.map((/** @type {string} */ id, /** @type {number} */ index) => ({ ...skillView(content.skillsById[id], learned[id] ?? 0, content, maxMana), path: evolutionName, state: index === 0 ? 'main' : 'second' })),
+          options: evolution.skills.map((/** @type {string} */ id, /** @type {number} */ index) => ({ ...skillView(content.skillsById[id], learned[id] ?? 0, content, maxMana, force, critical), path: evolutionName, state: index === 0 ? 'main' : 'second' })),
         },
       ]
     : levels.map((classLevel) => {
@@ -508,7 +532,7 @@ export function skillsView(character, content, maxMana = null) {
           classLevel,
           open: character.classLevel >= classLevel,
           chosen: known,
-          options: options.map((skill) => ({ ...skillView(skill, learned[skill.id] ?? 0, content, maxMana), state: stateOf(skill) })),
+          options: options.map((skill) => ({ ...skillView(skill, learned[skill.id] ?? 0, content, maxMana, force, critical), state: stateOf(skill) })),
         };
       });
   const raisable = Object.entries(learned).some(([id, level]) => content.skillsById[id] && level < topLevel(content.skillsById[id], content));

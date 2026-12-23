@@ -501,7 +501,7 @@ const SHEETS = {
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
-  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good .button', ready: '.craft-pieces', words: true }],
+  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good:first-of-type .button', ready: '.craft-pieces', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so.
@@ -596,11 +596,13 @@ const SHEETS = {
   ],
   '#/postac/statystyki': [
     { name: 'Parametry dodatkowe', tap: '.combat-extra', ready: `h2.sheet-title:text-is("${said('Parametry dodatkowe')}")`, words: true },
-    // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026).
-    { name: 'Rozdaj ręcznie', anew: true, tap: `button:text-is("${said('Rozdaj ręcznie')}")`, ready: '.manual-list > .manual-stat:first-child .manual-input', words: true },
+    // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026),
+    // or "Rozdaj suwakami" where STATS_BY_HAND is on (stat-points.js).
+    { name: 'Rozdaj ręcznie', anew: true, tap: '.stat-actions > .button:nth-child(2)', ready: '.manual-list > .manual-stat:first-child .manual-input, .sheet--points > .sheet-body > .points-list > .points-stat:first-child .points-input', words: true },
   ],
-  // The entry with the long address, unfolded.
-  '#/co-nowego/wszystkie': [{ name: 'długi adres', tap: '.news-small > summary', ready: '.news-small[open] .news-link' }],
+  // The entry with the long address, unfolded on the page itself (`within`),
+  // with no window over it.
+  '#/co-nowego/wszystkie': [{ name: 'długi adres', within: '#screen', tap: '.news-small > summary', ready: '.news-small[open] .news-link' }],
   // The card of the bag's first item, the newest, of the longest name, with
   // "Wystaw na Targowisku" by "Sprzedaj" (27.11.2026), and the sheet it goes
   // up from; the Ustawienia after them, that sheet closed; the
@@ -613,6 +615,10 @@ const SHEETS = {
     { name: 'Zgłoś błąd', tap: `#sheet button:text-is("${said('Zgłoś błąd')}")`, ready: `h2.sheet-title:text-is("${said('Zgłoś błąd')}")`, words: true },
     { name: 'zrzut ekranu', pick: '#sheet input[type="file"]', ready: '.bug-shot-preview' },
     { name: 'Osiągnięcia', anew: true, tap: '.character-achievements', ready: '.achievements-claim-all', words: true },
+    // What of the Materiały lies elsewhere, over the pocket's own: on the
+    // Stół rozbiórki and in the Skrzynia Konta, both in big numbers
+    // (23.12.2026). On the page itself, that sheet closed.
+    { name: 'Materiały gdzie indziej', within: '#screen', anew: true, tap: pocket('Materiały').tap, ready: '.bag-elsewhere .link-button:nth-child(2)', words: true },
   ],
 };
 
@@ -1019,8 +1025,10 @@ async function main() {
   // Three amulets of one name and big numbers in the bag, one of them put on
   // the companion, for its amulet's slot on its page and the comparison. The
   // last at +10 and raised by the Kowal: "przekuty u Żelisława" at the end
-  // of its line and "Bez ulepszeń" over its comparison (#331, #332).
-  for (const [index, affixes] of [[{ stat: 'strength', value: 9876 }, { stat: 'vitality', value: 8765 }], [{ stat: 'dexterity', value: 7654 }, { stat: 'perception', value: 6543 }], [{ stat: 'endurance', value: 5432 }]].entries()) {
+  // of its line and "Bez ulepszeń" over its comparison (#331, #332). Siła
+  // and Intelekt on it, as one of them is no stat of any class: „Za darmo”
+  // beside „Nosi …” in the Zaklinaczka's list whatever the companion's class.
+  for (const [index, affixes] of [[{ stat: 'strength', value: 9876 }, { stat: 'vitality', value: 8765 }], [{ stat: 'dexterity', value: 7654 }, { stat: 'perception', value: 6543 }], [{ stat: 'endurance', value: 5432 }, { stat: 'strength', value: 4321 }, { stat: 'intellect', value: 3210 }]].entries()) {
     const data = JSON.stringify({ base: 'amulet', slot: 'amulet', level: 146, rarity: 'legendary', affixes, implicit: { stat: 'will', value: 4321 }, ...(index === 2 && { upgrade: 10, raised: true }) });
     sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${data}', 1 FROM characters WHERE name = '${name}'`);
   }
@@ -1138,8 +1146,9 @@ async function main() {
   sql(`UPDATE characters SET herbs = '${JSON.stringify(herbs)}', pantry = '${JSON.stringify(pantry)}' WHERE name = '${name}'`);
   // The Skrzynia Konta's Spiżarnia (#328, 13.12.2026): a dish and a fish in
   // the chest with big numbers, the fish one the character has too.
-  for (const [good, count] of [['zurek', 98765], ['roach', 1234567]]) {
-    sql(`INSERT INTO chest_goods (user_id, character_id, kind, good, count) SELECT user_id, id, 'pantry', '${good}', ${count} FROM characters WHERE name = '${name}'`);
+  // And materials there, beside those on the Stół rozbiórki (above).
+  for (const [kind, good, count] of [['pantry', 'zurek', 98765], ['pantry', 'roach', 1234567], ['material', 'material:common', 1234567], ['material', 'material:epic', 98765]]) {
+    sql(`INSERT INTO chest_goods (user_id, character_id, kind, good, count) SELECT user_id, id, '${kind}', '${good}', ${count} FROM characters WHERE name = '${name}'`);
   }
   const relations = { enchantress: 760, gamehost: 180, herbalist: 699, merchant: 1234567, innkeeper: 1399, headman: 30 };
   const setRelations = Object.entries(relations)
@@ -1415,11 +1424,12 @@ async function main() {
             const button = view.locator(step.tap).first();
             await button.click({ timeout: 3000 }).catch(() => button.evaluate((element) => element.click()));
           } else await view.locator(step.tap).click({ timeout: 5000 });
-          await view.locator(`#sheet[open] ${step.ready}`).waitFor({ timeout: step.timeout ?? 5000 });
+          await view.locator(`${step.within ?? '#sheet[open]'} ${step.ready}`).first().waitFor({ timeout: step.timeout ?? 5000 });
           await view.waitForTimeout(500);
-          await check(trail.join(' › '), '#sheet', step.words);
+          // With no window over it the page is looked at whole.
+          await check(trail.join(' › '), step.within ? null : '#sheet', step.words);
         }
-        if (steps.length > 0) {
+        if (steps.length > 0 && !steps.at(-1).within) {
           trail.push('Zamknij');
           await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
           await view.locator('#sheet').waitFor({ state: 'hidden', timeout: 5000 });
@@ -1432,6 +1442,32 @@ async function main() {
         await view.waitForTimeout(1500);
         await settle(view);
       }
+    }
+    // The points given anew before anything else (stat-points.js), where
+    // STATS_BY_HAND is on: the request over the whole screen and its sliders,
+    // as a character from before the change sees them.
+    const byHand = await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
+    if (byHand) {
+      const trail = ['punkty na nowo'];
+      try {
+        sql(`UPDATE characters SET points = '{"strength":100}' WHERE name = '${name}'`);
+        await view.goto(`${BASE}/#/walka`);
+        await view.reload();
+        await view.locator('#sheet[open].sheet--request .points-choice').first().waitFor({ timeout: 10000 });
+        await view.waitForTimeout(500);
+        await check(trail[0], '#sheet', true);
+        trail.push('suwaki');
+        await view.locator('.points-choice').nth(1).click({ timeout: 5000 });
+        await view.locator('.points-others > summary').click({ timeout: 5000 });
+        await view.waitForTimeout(800);
+        await check(trail.join(' › '), '#sheet', true);
+      } catch (error) {
+        problems += 1;
+        console.log(`✖ ${size.name} ${trail.join(' › ')}`);
+        console.log(`    start: ${error.message.split('\n')[0]}`);
+      }
+      // Its points wait again for the next size, as those of new levels do.
+      sql(`UPDATE characters SET points = '{"anew":{"points":{}}}' WHERE name = '${name}'`);
     }
     if (errors.length > 0) {
       problems += errors.length;

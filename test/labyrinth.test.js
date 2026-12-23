@@ -1086,7 +1086,8 @@ describe('the Artefakty', () => {
   });
 
   test('the Rdzeń in the character\'s stats (the `core` source) and fights; the gem raises it; companions untouched', () => {
-    const character = newCharacter('archer', { level: 80, classLevel: 60 });
+    // With points in Witalność, which no class level gives since 22.12.2026.
+    const character = newCharacter('archer', { level: 80, classLevel: 60, points: { vitality: 200 } });
     const core = {
       absorbed: [
         { element: 'fire', size: 'medium', rarity: 'epic', traits: ['damage', 'main-stat'], upgrade: 5 },

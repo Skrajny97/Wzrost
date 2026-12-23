@@ -13,6 +13,7 @@
     "spellPower": 1.5,
     "critPerPerception": 2,
     "critCap": 0.5,
+    "critCurve": { "cap": 1, "slow": 2 },
     "critMultiplier": 1.5,
     "reflectCap": 0.75,
     "healDanger": 0.25,
@@ -28,10 +29,11 @@
     "unarmed": { "attackName": "Cios pięścią", "damageFactor": 0.5, "variance": 0.3 },
     "statDamage": {
       "$comment": "Broń daje mniej, statystyka główna więcej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”; autor: „Chodzi o to by broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych statystyk a nie jakieś poziomy”). Baza ciosu postaci (gracza, gracza Drużyny, obrońcy Areny i wojen gildii, najemnika) to (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy z data/classes.json (obrażenia za punkt statystyki, którą bije broń, także liczonej za inną, jak Zręczność Nekromanty za Intelekt; u formy z własnym statDamage w evolutions.json razy jej część). Potem, jak dotąd, razy mnożnik ze statystyki 1 + 2,5 × P / (P + K), a u form, których broń bije słabiej (weaponDamage w evolutions.json), razy ich część. Najmniejszy i największy cios zachowują swój stosunek. Część rośnie prosto od 0 na fromLevel do share na fullLevel, więc do 25. poziomu postaci cios jest jak dawniej (początek gry bez zmian). Pięści (postać bez broni), towarzysze, podgląd umiejętności w panelu autora i stwory bez zmian.",
-      "share": 0.5,
+      "share": 0.667,
       "fromLevel": 25,
       "fullLevel": 50
     },
+    "summonThrough": 1,
     "soloShare": {
       "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
       "companions": 0.5,
@@ -39,10 +41,22 @@
     }
   },
   "character": {
-    "hpBase": 30,
+    "hpBase": 42,
     "hpPerVitality": 5,
     "manaBase": 20,
     "manaPerWisdom": 5
+  },
+  "statRule": {
+    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Punkt statystyki, którą klasa żyje (jej podpowiedź i jej poziomy, ownStatsOf w src/engine/stats.js), działa w całości, a każdej innej jak others punktu. hp, armor i magicResist mówią, ile daje punkt. Mądrość wzmacnia ciosy, leczenie i osłony, a Percepcja siłę krytyka: o 1% za każdą setną część K poziomu postaci (combat.kBase + kPerLevel × poziom). Sam poziom daje levelHp klasy × poziom × (1 + poziom / levelHpDouble) HP. Do poziomu fromLevel wszystko działa jak dawniej (początek gry bez zmian), na fullLevel w całości, a pomiędzy rośnie prosto.",
+    "pointsPerLevel": 14,
+    "fromLevel": 25,
+    "fullLevel": 50,
+    "others": 0.1,
+    "levelHpDouble": 60,
+    "hp": { "vitality": 3.5, "endurance": 1, "will": 1 },
+    "armor": { "endurance": 3, "will": 1 },
+    "magicResist": { "will": 2, "endurance": 1 },
+    "companionLevelHp": 0.25
   },
   "skills": {
     "unlockClassLevel": 10,
@@ -298,7 +312,7 @@
   },
   "cultivation": { "xpFactor": 0.667, "minutes": { "min": 10, "step": 10, "max": 480 }, "firstLevelMinutes": 240, "lastLevelMinutes": 1200, "levelRoundMinutes": 5, "maxLevel": 100, "levelBonus": 0.01, "meditationBonus": 0.5 },
   "parties": { "size": 3, "xpCost": 0, "classSpread": 30, "highClassSpread": { "above": 100, "spread": 50 } },
-  "companions": { "classLevelCurve": [[100, 1.4], [330, 1.4], [390, 1]] },
+  "companions": { "classLevelCurve": [[100, 1.4], [330, 1.4], [390, 1]], "recall": { "days": 7, "most": 4 } },
   "journal": { "reports": 50, "towerReports": 50, "portalReports": 40 },
   "challenge": {
     "fromLevel": 10,
@@ -308,6 +322,6 @@
     "hard": { "damage": 1.5, "hp": 1.5, "xp": 0.5, "gold": 0.5 },
     "hell": { "damage": 3, "hp": 3, "xp": 1.25, "gold": 1.25, "drop": 0.5 }
   },
-  "sideStats": { "strengthHp": 1, "intellectResist": 4, "per": 50, "step": 0.01, "cap": 0.1 },
+  "sideStats": { "strengthHp": 3, "intellectResist": 4, "per": 50, "step": 0.01, "cap": 0.1 },
   "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
 }

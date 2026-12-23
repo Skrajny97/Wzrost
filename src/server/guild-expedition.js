@@ -298,8 +298,7 @@ function tabTexts() {
   return { ...texts, lead: filled(texts.lead, numbers), how: texts.how.map((line) => filled(line, numbers)) };
 }
 
-// A chest as the tab lists it; a Brama's boss's with its `title`, and
-// `full` false for one of a boss the character did not attack.
+// A chest as the tab lists it; a Brama's boss's with its `title`.
 const chestView = (chest) => ({
   week: chest.week,
   stage: chest.stage,
@@ -307,7 +306,7 @@ const chestView = (chest) => ({
   name: monsterName(chest.guardian.monsterId),
   item: chest.item,
   until: chest.until,
-  ...(chest.gate && { gate: true, boss: chest.boss, title: chest.title, weekly: chest.weekly, full: chest.full }),
+  ...(chest.gate && { gate: true, boss: chest.boss, title: chest.title, weekly: chest.weekly }),
 });
 
 // The Wyprawa for the tab: outside a guild only the chests it may still
@@ -555,7 +554,7 @@ export async function claimGuildExpeditionChest(context) {
     wornSlots: equippedItems(player).map((worn) => worn.slot),
   };
   const { gold, materials, item, goods: supplies } = chest.gate
-    ? gateChest({ ...opener, stage: chest.boss, full: chest.full, boss: chest.guardian, seed: `${row.id}:gate:${week}:${stage}` }, content())
+    ? gateChest({ ...opener, stage: chest.boss, boss: chest.guardian, seed: `${row.id}:gate:${week}:${stage}` }, content())
     : expeditionChest({ ...opener, guardian: chest.guardian, seed: `${row.id}:expedition:${week}:${stage}` }, content());
   if ((chest.item || item) && bagPlaces(player) >= bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);

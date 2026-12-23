@@ -48,8 +48,10 @@ function posterFor(area) {
 const lostOf = (trips) => trips.filter((trip) => trip.faint).length / trips.length;
 
 describe('the estimate\'s explorations', () => {
-  // A Cień of level 300 with companions, who loses some of them.
-  const one = realistic('shadow', 300, 0);
+  // A Cień of level 300 with companions, who loses some of them; with gear a
+  // rarity lower since the statistics of 22.12.2026, as the realistic one
+  // loses none.
+  const one = realistic('shadow', 300, 0, { model: 'low' });
   const samples = threatSamples(inputOf(one), one.local);
   const chances = (extra = {}, from = samples) => faintChances(inputOf(one, extra), one.local, from);
 

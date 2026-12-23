@@ -36,7 +36,7 @@ const RESULTS = { true: 'Zwycięstwo', false: 'Porażka', null: 'Odwrót', draw:
 const MOVES = new Set(['hit', 'crit', 'dodge']);
 // 964: the marks a stance leaves on its card while it holds (skill-fx.js
 // `stance`: the Zniknięcie's faint figure, the Cień-sobowtór's shadow; the
-// fifth forms' Ostatni szał and Oko burzy, and the Noc bez gwiazd's dark
+// fifth forms' Szał bestii and Oko burzy, and the Noc bez gwiazd's dark
 // over every card of the party).
 const STANCE_MARKS = ['unit--vanished', 'unit--doubled', 'unit--frenzy', 'unit--stormeye', 'unit--starless'];
 const SPEED_KEY = 'wzrost.fight-speed';

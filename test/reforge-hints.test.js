@@ -98,9 +98,9 @@ test('a form whose summons take their HP from its mana counts Mądrość as impo
     { stat: 'wisdom', value: 40 },
     { stat: 'will', value: 60 },
   ];
-  for (const { id, key } of summoners) assert.deepEqual(marks(affixHints(ring, key, id)), ['★', '★', 'worth'], id);
-  // A Mag of another line still reforges its Mądrość first.
-  assert.deepEqual(marks(affixHints(ring, gearKey('mage', 'archmage', content()), 'archmage')), ['★', 'worth', '']);
+  // Since 22.12.2026 Mądrość strengthens the blows of every Mag, and Wola
+  // gives it HP: both are its own stats (3336, 3353).
+  for (const { id, key } of [...summoners, { id: 'archmage', key: gearKey('mage', 'archmage', content()) }]) assert.deepEqual(marks(affixHints(ring, key, id)).slice(0, 2), ['★', '★'], id);
 });
 
 // What a point of each stat gives a typical character of a class at a level,
@@ -111,7 +111,10 @@ function wearer(classId, level) {
   return { character, equipped, count, form: character.evolution ?? null, key: gearKey(classId, character.evolution, content()), gains: powerPerPoint(count, equipped, content()) };
 }
 
-test('a Kleryk is not told to reforge the Zręczność that gives it more Moc than anything else', () => {
+// Until 22.12.2026 the speed of its Zręczność gave a Kleryk more Moc than its
+// own stats did (the author, 21.12.2026: „przecież to nie jego statystyka”).
+// Since the statistics' rule a stat outside the class counts a tenth.
+test('a Kleryk is told to reforge Zręczność, a stat of others, by its Moc too', () => {
   const robe = [
     { stat: 'dexterity', value: 200 },
     { stat: 'intellect', value: 200 },
@@ -120,9 +123,12 @@ test('a Kleryk is not told to reforge the Zręczność that gives it more Moc th
   ];
   for (const level of [200, 300]) {
     const { key, form, gains } = wearer('cleric', level);
-    assert.ok(gains.dexterity > gains.intellect && gains.dexterity > gains.perception, `level ${level}`);
-    assert.deepEqual(marks(affixHints(robe, key, form)), ['worth', '★', '', '★'], 'by the spread of points alone, as it was');
-    assert.deepEqual(marks(affixHints(robe, key, form, gains)), ['★', '★', 'worth', '★'], `level ${level}`);
+    assert.ok(gains.dexterity < gains.intellect / 2 && gains.dexterity < gains.vitality / 2, `level ${level}`);
+    for (const by of [undefined, gains]) {
+      const [dexterity, intellect, , vitality] = marks(affixHints(robe, key, form, by));
+      assert.deepEqual([intellect, vitality], ['★', '★'], `level ${level}`);
+      assert.notEqual(dexterity, '★', `level ${level}`);
+    }
   }
 });
 

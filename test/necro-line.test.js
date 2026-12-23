@@ -48,18 +48,22 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     // nowa”): the Nekromanta's ×0.73 and the Truciciel's ×0.5 are the Arena
     // census's tuning on the live characters of these forms, the Licz's
     // numbers the ladder's and the model's (an evolution never weakens a
-    // skill).
-    assert.deepEqual(skill('raise-dead').params.power, [1.048, 1.888]);
-    assert.deepEqual(skill('curse-of-decay').params.dotPower, [0.2368, 0.3788]);
+    // skill). Since 22.12.2026 all the forms are evened out on the players'
+    // own characters with the new statistics (DECISIONS.md, „Balans
+    // wszystkich form”): the Nekromanta's skills and Dotyk śmierci are
+    // stronger, Armia umarłych hits as before.
+    assert.deepEqual(skill('raise-dead').params.power, [1.42, 2.57]);
+    assert.deepEqual(skill('curse-of-decay').params.dotPower, [0.45, 0.73]);
     assert.deepEqual(skill('army-of-dead').params.power, [2.456, 3.549]);
-    assert.deepEqual(skill('raise-dead').params.hp, [0.2245, 0.3368]);
+    assert.deepEqual(skill('raise-dead').params.hp, [0.28, 0.42]);
     assert.deepEqual(skill('army-of-dead').params.hp, [0.425, 0.5759]);
-    // The knight comes every 8 of the Licz's moves (11 before) and stands 6
-    // (4 before); the skeleton stands 6 (5 before).
-    assert.deepEqual([skill('army-of-dead').cooldown, skill('army-of-dead').params.turns], [8, 6]);
-    assert.deepEqual([skill('raise-dead').cooldown, skill('raise-dead').params.turns], [8, 6]);
+    // The knight comes every 10 of the Licz's moves and stands 5, as the
+    // Król Nawii's Legion since #539, so that he beats his previous form
+    // (8 and 6 until 22.12.2026); the skeleton stands 5 (6 until then).
+    assert.deepEqual([skill('army-of-dead').cooldown, skill('army-of-dead').params.turns], [10, 5]);
+    assert.deepEqual([skill('raise-dead').cooldown, skill('raise-dead').params.turns], [8, 5]);
     // The poison is a share of the summon's own blow, so it grew with it.
-    assert.deepEqual(skill('raise-dead').params.dotPower, [0.1579, 0.2527]);
+    assert.deepEqual(skill('raise-dead').params.dotPower, [0.22, 0.36]);
     assert.deepEqual(skill('curse-of-decay').params.decay, [0.03, 0.06]);
     assert.deepEqual(skill('army-of-dead').params.dotPower, [0.4045, 0.556]);
     // Dotyk śmierci half as strong again gave the Licz 80% of its duels on
@@ -74,8 +78,8 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
     // and its poison are at 90% of their numbers of 0.7.25. Since 0.7.60
     // Dotyk śmierci ×1.1 with the Licz's other skill (above), and Czarny
     // jad's poison ×1.1 with that of Zatrute ostrze, from which it grows.
-    assert.deepEqual(skill('death-touch').params.power, [1.415, 2.022]);
-    assert.deepEqual(skill('black-venom').params.dotPower, [0.2541, 0.3026]);
+    assert.deepEqual(skill('death-touch').params.power, [3.85, 4.5]);
+    assert.deepEqual(skill('black-venom').params.dotPower, [0.29, 0.3]);
     // The staff hits at 48% of a Mage's in the whole line, the Truciciel's
     // dagger at 70% of its own.
     for (const id of ['necromancer', 'lich', 'navia-king', 'navia-emperor']) assert.equal(content.evolutionsById[id].weaponDamage, 0.48, id);
@@ -84,8 +88,8 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
 
   test('the skills\' words give the new numbers, in Polish and in English, at the first and the top level', () => {
     const words = {
-      'raise-dead': [['za 105% obrażeń', 'for 105% damage'], ['za 189% obrażeń', 'for 189% damage']],
-      'curse-of-decay': [['traci po 24% obrażeń', 'loses 24% of'], ['traci po 38% obrażeń', 'loses 38% of']],
+      'raise-dead': [['za 142% obrażeń', 'for 142% damage'], ['za 257% obrażeń', 'for 257% damage']],
+      'curse-of-decay': [['traci po 45% obrażeń', 'loses 45% of'], ['traci po 73% obrażeń', 'loses 73% of']],
       'army-of-dead': [['za 246% obrażeń', 'for 246% damage'], ['za 355% obrażeń', 'for 355% damage']],
     };
     for (const [lang, index] of [['pl', 0], ['en', 1]]) {

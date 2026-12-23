@@ -1,11 +1,13 @@
 // Poboczne statystyki (1218 B and D, the author 20.11.2026, both marked on
 // the review page at once; src/engine/side-stats.js): Siła or Intelekt the
-// weapons of a class or a form do not hit with. Side Siła gives a point of
-// maximum HP a point in every fight and 1% more of the explorations'
+// weapons of a class or a form do not hit with. Side Siła gives 3 points of
+// maximum HP a point in every fight (one before 22.12.2026) and 1% more of the explorations'
 // resources for every 50 points, side Intelekt 4 of the Odporność na magię
 // a point (#193; a point of resistance to every element for every 2 points
 // before) and 1% more of the professions' XP for every 50 points, each
-// share at most 10% (balance.sideStats). By the
+// share at most 10% (balance.sideStats). In a fight, from the 50th level on,
+// each such point counts for a tenth (balance.statRule: a stat the class does
+// not live by), out of it whole. By the
 // class or the form, never by the weapon held; a stat a form counts as
 // another (`as`) or its skills' stat (skillStat) is none.
 
@@ -30,11 +32,12 @@ const unitOf = (character, data = content, equipped = [], extra = {}) => playerC
 const per = content.balance.sideStats.intellectResist;
 // The Odporność na magię Wola gives every class since 1587 A (9.12.2026,
 // balance.combat.magicResistPerStat), beside the side Intelekt's.
-const fromStats = (totals) => statMagicResist(totals, content.balance).reduce((sum, part) => sum + part.value, 0);
+const fromStats = (acting, level = 60) => statMagicResist(acting, level, content.balance).reduce((sum, part) => sum + part.value, 0);
+const hpPer = content.balance.sideStats.strengthHp;
 
 describe('Poboczne statystyki (1218)', () => {
   test('the numbers in the data', () => {
-    assert.deepEqual(content.balance.sideStats, { strengthHp: 1, intellectResist: 4, per: 50, step: 0.01, cap: 0.1 });
+    assert.deepEqual(content.balance.sideStats, { strengthHp: 3, intellectResist: 4, per: 50, step: 0.01, cap: 0.1 });
   });
 
   test('by the class or the form: the weapon\'s stat, a stat counted as another and the skills\' stat are none', () => {
@@ -62,16 +65,17 @@ describe('Poboczne statystyki (1218)', () => {
     assert.deepEqual(ids('warrior', 'barbarian'), ['intellect']);
   });
 
-  test('B: side Siła gives a point of HP a point, side Intelekt 4 of the Odporność na magię a point', () => {
+  test('B: side Siła gives 3 HP a point as it acts in a fight, side Intelekt 4 of the Odporność na magię', () => {
     for (const classId of ['warrior', 'archer', 'mage', 'cleric', 'shadow']) {
       const character = hero(classId);
-      const { totals } = computeStats(character, [], content);
+      const { acting } = computeStats(character, [], content);
       const side = sideStatIds(character, content);
       const unit = unitOf(character);
       const plain = unitOf(character, noFights);
-      assert.equal(unit.maxHp - plain.maxHp, side.includes('strength') ? totals.strength : 0, classId);
-      assert.equal(unit.magicResist, (side.includes('intellect') ? Math.round(Math.round(totals.intellect) * per) : 0) + fromStats(totals), classId);
-      assert.equal(plain.magicResist, fromStats(totals), classId);
+      // Rounded once, with the rest of the HP and of the resistance.
+      assert.ok(Math.abs(unit.maxHp - plain.maxHp - (side.includes('strength') ? acting.strength * hpPer : 0)) <= 1, classId);
+      assert.ok(Math.abs(unit.magicResist - (side.includes('intellect') ? acting.intellect * per : 0) - fromStats(acting)) <= 1, classId);
+      assert.equal(plain.magicResist, fromStats(acting), classId);
       // The weapon's own stat gives as before.
       assert.equal(unit.damageScale, plain.damageScale, classId);
     }
@@ -97,19 +101,20 @@ describe('Poboczne statystyki (1218)', () => {
 
   test('B: from the stats with the potions\' shares, before the trait raises the resistance', () => {
     const boosted = hero('warrior');
-    const { totals } = computeStats(boosted, [], content);
+    const { acting } = computeStats(boosted, [], content);
+    const near = (one, other) => assert.ok(Math.abs(one - other) <= 3, `${one} ${other}`);
     const unit = unitOf(boosted, content, [], { statBoost: { intellect: 0.5 } });
-    assert.equal(unit.magicResist, Math.round(Math.round(totals.intellect * 1.5) * per) + fromStats(totals));
+    near(unit.magicResist, acting.intellect * 1.5 * per + fromStats(acting));
     // A potion's Wola raises the resistance Wola gives the same way.
     const willed = unitOf(boosted, content, [], { statBoost: { will: 0.5 } });
-    assert.equal(willed.magicResist, Math.round(Math.round(totals.intellect) * per) + fromStats({ will: totals.will * 1.5 }));
+    near(willed.magicResist, acting.intellect * per + fromStats({ ...acting, will: acting.will * 1.5 }));
     // Opoka (the Strażnik's bulwark): +10% of the resistance, the side's and
     // Wola's too.
     const guardian = hero('warrior', { evolution: 'guardian' });
     const share = content.evolutionsById.guardian.trait.params.resist;
     const guarded = unitOf(guardian);
-    const own = computeStats(guardian, [], content).totals;
-    assert.equal(guarded.magicResist, Math.round((Math.round(Math.round(own.intellect) * per) + fromStats(own)) * (1 + share)));
+    const own = computeStats(guardian, [], content).acting;
+    near(guarded.magicResist, (own.intellect * per + fromStats(own)) * (1 + share));
   });
 
   test('D: 1% for every whole 50 points, at most 10%; nothing from a stat that is no side stat', () => {
@@ -147,14 +152,18 @@ describe('Poboczne statystyki (1218)', () => {
   test('the stats screen: what each side stat gives, and none for the Wielki Inkwizytor', () => {
     const warrior = hero('warrior', { points: { strength: 300, intellect: 600 } });
     const shares = statShares(warrior, [], content);
-    const intellect = computeStats(warrior, [], content).totals.intellect;
-    assert.equal(shares.intellect.resist, Math.round(Math.round(intellect) * per));
+    const { totals, acting } = computeStats(warrior, [], content);
+    const intellect = totals.intellect;
+    const resist = Math.round(acting.intellect * per);
+    assert.equal(shares.intellect.resist, resist);
     assert.equal(shares.intellect.professionXp, 0.1);
     assert.equal(shares.strength.resources, undefined);
     const side = extraValues(warrior, [], content).side;
     assert.deepEqual(side.ids, ['intellect']);
-    assert.deepEqual([side.strength, side.intellect, side.hp, side.resist], [0, intellect, 0, Math.round(Math.round(intellect) * per)]);
-    assert.deepEqual(side.rule, content.balance.sideStats);
+    assert.deepEqual([side.strength, side.intellect, side.hp, side.resist], [0, intellect, 0, resist]);
+    // A point as it acts at this level: a tenth of the rule's.
+    const { others } = content.balance.statRule;
+    assert.deepEqual(side.rule, { ...content.balance.sideStats, strengthHp: hpPer * others, intellectResist: per * others });
     const inquisitor = hero('cleric', { level: 150, classLevel: 150, evolution: 'grand-inquisitor' });
     assert.deepEqual(extraValues(inquisitor, [], content).side.ids, []);
   });

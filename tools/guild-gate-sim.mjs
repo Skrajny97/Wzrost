@@ -8,24 +8,27 @@
 // with HP to spare. It only weighs the levels against each other: how much
 // HP a boss has comes from the members' own attacks (gateMeasure).
 //
-// The week: a guild of `size` members of `level`, the classes in turn, 30%
-// of them weaker equipped (`low`), 50% realistic and 20% the best the game
-// allows (bestPlayerOf: every profession at 100, +10, divine and
-// legendary), each fighting every boss it meets with its own measured
-// attack (two fights differ by about 6%; a blow p times as strong takes
-// p^1.1 of the HP, measured), a boss's bar taken from such measures beside
-// the last three of the week, as the game takes it (gateStrength). The
-// kinds of guild (KINDS): how many of the members play on how many days,
-// whether a day in the game is a day of attacks, and whether they play the
-// podcięcia and the zbiórka. On a day it attacks a member makes all three
-// attacks 85% of the time. A boss counts the members who were in the game
-// in the last activeDays days. Attacks go to the oldest boss standing.
+// The week: a guild of `size` members, each as strong as the members of the
+// live game were measured (tools/gate-census.mjs, 23.12.2026: quartiles
+// 0.92, 1.40 and 2.31 of the usual of their level, the strongest third with
+// 55% of a guild's strength), the classes in turn. The bar is taken from the
+// measures of those in the game in the last activeDays days, as the game
+// takes it (gateStrength); two fights differ by about 6%, a blow p times as
+// strong takes p^1.1 of the HP. The members come at the hours they come at
+// in the live game (HOURS) and attack at once, three times in nine of ten
+// cases (2.9 attacks on average). The kinds of guild (KINDS): on how many
+// days its members play, on how many of those they attack while something
+// stands before the Brama, and how much the podcięcia and the zbiórka add.
+// Attacks go to the oldest boss standing.
 //
-//   node tools/guild-gate-sim.mjs                          the week, sizes 3, 5, 10 and 20, levels 50, 100, 200 and 300
-//   node tools/guild-gate-sim.mjs --levels 200 --sizes 5 --weeks 400
-//   node tools/guild-gate-sim.mjs --closes                 a missed boss closes the way to the boss of the week
+//   node tools/guild-gate-sim.mjs                          the week of each kind of guild, sizes 3, 5, 10, 20 and 35
+//   node tools/guild-gate-sim.mjs --sizes 35 --weeks 400
+//   node tools/guild-gate-sim.mjs --bar 1.5                the days' bars so many times as long
 //   node tools/guild-gate-sim.mjs --days 1.1,1.2,1.2,1.3,1.3,1.4 --week 2.2   other numbers of attacks
+//   node tools/guild-gate-sim.mjs --closes                 a missed boss closes the way to the boss of the week
 //   node tools/guild-gate-sim.mjs --above 1                strength above the usual counts in full
+//   node tools/guild-gate-sim.mjs --needed                 what part of the members counted has to attack for a boss to fall, at a few lengths of the bar
+//   node tools/guild-gate-sim.mjs --most                   how often a boss falls when 40 to 90% of the members counted attack it
 //   node tools/guild-gate-sim.mjs --route                  today's route of minutes: how many attacks of such a guild its guardians take
 //   node tools/guild-gate-sim.mjs --rewards                what a full week gives, against today's
 //   node tools/guild-gate-sim.mjs --typical [--write]      the usual damage of each level [into data/guilds.json]
@@ -40,19 +43,30 @@ import { loadData } from './validate-data.mjs';
 
 const CLASSES = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
 const TYPICAL_LEVELS = [5, 10, 20, 30, 40, 50, 60, 75, 90, 100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500];
-const MODELS = [['low', 0.3], ['realistic', 0.5], ['best', 0.2]];
 const POWER = 1.1;
 const NOISE = 0.06;
+// The strengths measured in the live game: a log-normal of this middle and
+// spread has their quartiles.
+const STRENGTH = { middle: 1.4, spread: 0.68 };
+// The share of the attacking members that make all three attacks.
+const THREE = 0.93;
+// The first moment of a member's day: [hour, share of those who play that
+// day in the game by then] (the live game, 14–20.12.2026).
+const HOURS = [[0, 0], [1, 0.23], [3, 0.33], [6, 0.43], [8, 0.55], [9, 0.63], [10, 0.69], [12, 0.81], [15, 0.89], [18, 0.93], [20, 0.96], [22, 0.98], [24, 1]];
 
 // The kinds of guild: `mix` [share of members, share of days in the game],
-// `idle` the share of such days without an attack, `tactics` whether the
-// podcięcia (about 1.28 times the damage) and the zbiórka (1.3 times, for
-// 60% of the attacks) are played.
+// `strikes` the share of such days it attacks on, `tactics` what the
+// podcięcia and the zbiórka add to the damage on average. „aktywna” and
+// „zwykła” are the two halves of the live game's guilds of ten and more; on
+// a day their Bestia stood whole 93% of the active members attacked it, on
+// 21 and 22.12.2026, when what stood fell, at least 70% and 53%. The other
+// two are a guild that plays all together and one where every second member
+// only looks in.
 export const KINDS = {
-  zgrana: { mix: [[1, 0.95]], idle: 0, tactics: true },
-  aktywna: { mix: [[0.8, 0.92], [0.2, 0.6]], idle: 0.05, tactics: false },
-  zwykła: { mix: [[0.6, 0.9], [0.25, 0.6], [0.15, 0.2]], idle: 0.08, tactics: false },
-  luźna: { mix: [[0.4, 0.9], [0.3, 0.5], [0.3, 0.15]], idle: 0.15, tactics: false },
+  zgrana: { mix: [[1, 0.96]], strikes: 0.96, tactics: 1.3 },
+  aktywna: { mix: [[0.9, 0.97], [0.1, 0.65]], strikes: 0.9, tactics: 1.25 },
+  zwykła: { mix: [[0.64, 0.95], [0.32, 0.6], [0.04, 0.2]], strikes: 0.8, tactics: 1.2 },
+  luźna: { mix: [[0.5, 0.9], [0.3, 0.5], [0.2, 0.2]], strikes: 0.5, tactics: 1.1 },
 };
 
 const option = (args, name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
@@ -78,111 +92,140 @@ export function measureTypical(level, content) {
   return Math.round(rounded);
 }
 
-// The members' strengths at a level: for each class and model, its attack on
-// every boss of the pool against the usual damage of the level.
-function strengthsAt(level, content) {
-  const pool = gatePool(content);
-  const typical = engine.gateTypical(level, content);
-  const found = new Map();
-  for (const classId of CLASSES) {
-    for (const [model] of MODELS) {
-      const one = playerFor(model, classId, level, 0, content);
-      found.set(`${classId}:${model}`, new Map(pool.map((boss, index) => [boss.monsterId, attack(one, level, boss, `gate:${classId}:${model}:${index}`, content) / typical])));
-    }
-  }
-  return found;
+// A guild's members: their classes in turn and their strengths as measured
+// in the live game, one of each even part of it so a small guild is not all
+// strong or all weak by luck.
+const normal = (rng) => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
+function guildOf(size, rng) {
+  const first = rng.int(0, CLASSES.length - 1);
+  return Array.from({ length: size }, (_, index) => ({ classId: CLASSES[(index + first) % CLASSES.length], strength: STRENGTH.middle * Math.exp(STRENGTH.spread * normal(rng)) }));
+}
+const noisy = (rng) => Math.exp(NOISE * normal(rng));
+const barOf = (stage, measured, content) => engine.gateTuning(stage, content).attacks * engine.strikeHpGrowth(content) * measured.reduce((sum, [strength, before]) => sum + engine.gateStrength(strength, before, content), 0);
+const attacksOf = (rng) => (rng.chance(THREE) ? 3 : rng.int(1, 2));
+const blowOf = (member, at, tactics, rng, content) => member.strength * noisy(rng) * (engine.classOfDay(member.classId, at, content) ? content.guilds.classDay.power ** POWER : 1) * tactics;
+
+function hourOf(rng) {
+  const share = rng.next();
+  const next = HOURS.findIndex(([, by]) => by >= share);
+  const [from, low] = HOURS[Math.max(0, next - 1)];
+  const [to, high] = HOURS[Math.max(1, next)];
+  return from + ((to - from) * (share - low)) / (high - low);
 }
 
-// One week: the stage states of the bosses, the share of its day's attacks
-// each took when it fell on its day, and whether the boss of the week fell.
-function playWeek({ size, kind, strengths, monday, seed }, content) {
+// One week of a guild: for each boss that fell its day and hour; for each
+// boss of a day the part of those in the game that day who came before it
+// fell, and the attackers against the members counted.
+export function playWeek({ size, kind, monday, seed }, content) {
   const rng = engine.createRng(seed);
   const gate = content.guilds.gate;
-  const noise = () => Math.exp(NOISE * Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next()));
-  // Which members have which model and which days goes by the draw, so a
-  // guild of three is not always the same three.
-  const spread = (index, list, at) => {
-    let left = ((index + at) / size) % 1;
-    for (const [value, share] of list) {
-      if (left < share) return value;
-      left -= share;
-    }
-    return list.at(-1)[0];
-  };
-  const [first, second, third] = [rng.next() * size, rng.next() * size, rng.int(0, 4)];
-  const members = Array.from({ length: size }, (_, index) => ({
-    classId: CLASSES[(index + third) % CLASSES.length],
-    model: spread(index, MODELS, first),
-    days: spread(index, kind.mix.map(([share, days]) => [days, share]), second),
-  }));
-  const hits = (member, boss) => strengths.get(`${member.classId}:${member.model}`).get(boss.monsterId);
+  const stages = engine.gateStages(content);
+  const place = rng.next();
+  const members = guildOf(size, rng).map((member, index) => {
+    let left = ((index + place) / size) % 1;
+    const own = kind.mix.find(([share]) => (left -= share) < 0) ?? kind.mix.at(-1);
+    return { ...member, days: own[1], past: [] };
+  });
   const seen = Array.from({ length: gate.activeDays }, () => members.map((member) => rng.chance(member.days)));
-  const bosses = engine.gateBosses({ seed }, content);
-  const stages = bosses.length;
   const left = new Map();
+  const counted = new Map();
+  const attackers = new Map();
   const fell = new Map();
-  // The strengths measured for each member as the last three bosses came.
-  const past = new Map(members.map((member) => [member, []]));
+  const days = [];
   const come = (stage) => {
-    const counted = members.filter((_, index) => seen.slice(-gate.activeDays).some((day) => day[index]));
-    const strong = (counted.length > 0 ? counted : members.slice(0, 1)).map((member) => {
-      const measured = hits(member, bosses[stage - 1]) * noise();
-      const strength = engine.gateStrength(measured, past.get(member).slice(-3), content);
-      past.get(member).push(measured);
-      return strength;
-    });
-    const { attacks } = engine.gateTuning(stage, content);
-    left.set(stage, attacks * strong.reduce((sum, one) => sum + one, 0) * engine.strikeHpGrowth(content));
+    const active = members.filter((_, index) => seen.slice(-gate.activeDays).some((day) => day[index]));
+    const some = active.length > 0 ? active : members.slice(0, 1);
+    counted.set(stage, some.length);
+    left.set(stage, barOf(stage, some.map((member) => {
+      const measured = member.strength * noisy(rng);
+      const before = member.past.slice(-3);
+      member.past.push(measured);
+      return [measured, before];
+    }), content));
   };
   for (let day = 0; day < 7; day++) {
     if (day < stages - 1) come(day + 1);
     const today = members.map((member) => rng.chance(member.days));
     seen.push(today);
-    const now = monday + day * 86400000 + 12 * 3600000;
-    const order = [];
-    const tries = members.map((_, index) => (today[index] && !rng.chance(kind.idle) ? (rng.chance(0.85) ? 3 : rng.int(1, 2)) : 0));
-    for (let round = 0; round < 3; round++) order.push(...shuffled(members.map((_, index) => index).filter((index) => tries[index] > round), rng));
-    for (const [place, index] of order.entries()) {
-      const states = engine.gateStates({ day, fallen: fell.keys() }, content);
-      const stage = states.findIndex((state) => state === 'late' || state === 'today') + 1;
-      if (stage === 0) break;
-      if (!left.has(stage)) come(stage);
-      let power = engine.classOfDay(members[index].classId, now, content) ? content.guilds.classDay.power : 1;
-      if (kind.tactics) power *= 1.28 * (rng.chance(0.6) ? content.guilds.rally.power : 1);
-      left.set(stage, left.get(stage) - hits(members[index], bosses[stage - 1]) * noise() * power ** POWER);
-      if (left.get(stage) <= 0) fell.set(stage, { onDay: stage === stages || stage === day + 1, share: (place + 1) / order.length });
+    const midnight = monday + day * 86400000;
+    const here = members.flatMap((member, index) => (today[index] ? [{ member, hour: hourOf(rng) }] : [])).sort((a, b) => a.hour - b.hour);
+    for (const { member, hour } of here) {
+      if (!rng.chance(kind.strikes)) continue;
+      for (let attacks = attacksOf(rng); attacks > 0; attacks--) {
+        const stage = engine.gateStates({ day, fallen: fell.keys() }, content).findIndex((state) => state === 'late' || state === 'today') + 1;
+        if (stage === 0) break;
+        if (!left.has(stage)) come(stage);
+        left.set(stage, left.get(stage) - blowOf(member, midnight + 12 * 3600000, kind.tactics, rng, content));
+        attackers.set(stage, (attackers.get(stage) ?? new Set()).add(member));
+        if (left.get(stage) <= 0) fell.set(stage, { day, hour });
+      }
+    }
+    if (day < stages - 1 && here.length > 0) {
+      const end = fell.get(day + 1)?.hour ?? Infinity;
+      days.push({ fell: end < Infinity, hour: end, could: here.filter((one) => one.hour <= end).length / here.length, by: (attackers.get(day + 1)?.size ?? 0) / counted.get(day + 1) });
     }
   }
-  return { fell, stages, open: Array.from({ length: stages - 1 }, (_, index) => fell.has(index + 1)).every(Boolean) };
+  return { fell, stages, days, attackers, members, open: Array.from({ length: stages - 1 }, (_, index) => fell.has(index + 1)).every(Boolean) };
 }
 
-export function simulateGate({ level, sizes, weeks }, content) {
-  const strengths = strengthsAt(level, content);
-  const monday = engine.questPeriod('weekly', Date.UTC(2026, 11, 23, 12), content).startsAt;
-  const rows = [];
-  for (const size of sizes) {
-    for (const [name, kind] of Object.entries(KINDS)) {
-      const played = Array.from({ length: weeks }, (_, week) => playWeek({ size, kind, strengths, monday, seed: `gate:${level}:${size}:${name}:${week}` }, content));
-      const stages = played[0].stages;
-      const daily = Array.from({ length: stages - 1 }, (_, index) => index + 1);
-      const onDay = daily.map((stage) => mean(played.map((one) => (one.fell.get(stage)?.onDay ? 1 : 0))));
-      const shares = played.flatMap((one) => daily.filter((stage) => one.fell.get(stage)?.onDay).map((stage) => one.fell.get(stage).share));
-      rows.push({
-        level,
+const someMonday = (content) => engine.questPeriod('weekly', Date.UTC(2026, 11, 23, 12), content).startsAt;
+const quantile = (values, share) => [...values].sort((a, b) => a - b)[Math.floor((values.length - 1) * share)];
+
+export function simulateGate({ sizes, weeks }, content) {
+  const monday = someMonday(content);
+  return sizes.flatMap((size) =>
+    Object.entries(KINDS).map(([name, kind]) => {
+      const played = Array.from({ length: weeks }, (_, week) => playWeek({ size, kind, monday, seed: `gate:${size}:${name}:${week}` }, content));
+      const days = played.flatMap((one) => one.days);
+      const met = played.filter((one) => one.open);
+      return {
         size,
         kind: name,
-        onDay: mean(onDay),
-        first: onDay[0],
-        last: onDay.at(-1),
-        share: mean(shares),
-        beaten: mean(played.map((one) => daily.filter((stage) => one.fell.has(stage)).length)),
-        open: mean(played.map((one) => (one.open ? 1 : 0))),
-        weekly: mean(played.map((one) => (one.fell.has(stages) ? 1 : 0))),
-        weeklyShare: mean(played.filter((one) => one.fell.has(stages)).map((one) => one.fell.get(stages).share)),
-      });
+        onDay: mean(days.map((one) => (one.fell ? 1 : 0))),
+        hours: [0.25, 0.5, 0.75].map((share) => quantile(days.filter((one) => one.fell).map((one) => one.hour), share)),
+        could: mean(days.map((one) => one.could)),
+        by: mean(days.map((one) => one.by)),
+        open: met.length / played.length,
+        weekly: mean(played.map((one) => (one.fell.has(one.stages) ? 1 : 0))),
+        weeklyMet: mean(met.map((one) => (one.fell.has(one.stages) ? 1 : 0))),
+      };
+    }),
+  );
+}
+
+// What part of the members counted has to attack for the boss of `stage` to
+// fall, as they come one after another at random (`three`: all of them make
+// three attacks): the middle of many guilds, or null when all of them are
+// not enough in most.
+export function gateNeeded({ size, stage, tactics, three = false, tries = 300 }, content) {
+  const rng = engine.createRng(`needed:${size}:${stage}:${tactics}:${three}`);
+  const at = someMonday(content) + (stage - 1) * 86400000 + 12 * 3600000;
+  const parts = Array.from({ length: tries }, () => {
+    const members = guildOf(size, rng);
+    let left = barOf(stage, members.map((member) => [member.strength * noisy(rng), []]), content);
+    for (const [index, member] of members.entries()) {
+      for (let attacks = three ? 3 : attacksOf(rng); attacks > 0; attacks--) left -= blowOf(member, at, tactics, rng, content);
+      if (left <= 0) return (index + 1) / size;
     }
+    return Infinity;
+  });
+  const middle = quantile(parts, 0.5);
+  return Number.isFinite(middle) ? middle : null;
+}
+
+// How often the boss of `stage` falls on its day when the part `most` of the
+// members counted attacks it.
+export function gateFalls({ size, stage, tactics, most, tries = 400 }, content) {
+  const rng = engine.createRng(`falls:${size}:${stage}:${tactics}:${most}`);
+  const at = someMonday(content) + (stage - 1) * 86400000 + 12 * 3600000;
+  let fallen = 0;
+  for (let one = 0; one < tries; one++) {
+    const members = guildOf(size, rng);
+    let left = barOf(stage, members.map((member) => [member.strength * noisy(rng), []]), content);
+    for (const member of members.slice(0, Math.round(size * most))) for (let attacks = attacksOf(rng); attacks > 0; attacks--) left -= blowOf(member, at, tactics, rng, content);
+    if (left <= 0) fallen += 1;
   }
-  return rows;
+  return fallen / tries;
 }
 
 // Today's route (guild-expedition.js): how many attacks of the same guild
@@ -224,6 +267,7 @@ function main(args) {
   const gate = data.guilds.gate;
   if (args.includes('--days')) numbers(option(args, 'days')).forEach((attacks, index) => { gate.days[index].attacks = attacks; });
   if (args.includes('--week')) gate.week.attacks = Number(option(args, 'week'));
+  if (args.includes('--bar')) for (const day of gate.days) day.attacks *= Number(option(args, 'bar'));
   if (args.includes('--closes')) gate.missedWaits = false;
   if (args.includes('--above')) gate.strength.above = Number(option(args, 'above'));
   if (args.includes('--active')) gate.activeDays = Number(option(args, 'active'));
@@ -244,7 +288,7 @@ function main(args) {
     return;
   }
   const levels = numbers(option(args, 'levels', '50,100,200,300'));
-  const sizes = numbers(option(args, 'sizes', '3,5,10,20'));
+  const sizes = numbers(option(args, 'sizes', '3,5,10,20,35'));
   if (args.includes('--route')) {
     for (const level of levels) console.log(`poz. ${level}: ${sizes.map((size) => `${size} os.: ${routeAttacks(level, size, content).map((one) => one.toFixed(1)).join(' / ')}`).join('   ')}`);
     return;
@@ -258,14 +302,28 @@ function main(args) {
     return;
   }
   const weeks = Number(option(args, 'weeks', '300'));
-  const pct = (value) => `${Math.round(100 * value)}%`.padStart(5);
-  console.log('poz.  osób  gildia    w swoim dniu (pn → sb)   ataków dnia  pokonanych  boss tyg. przyszedł  pokonany  ataków niedzieli');
-  for (const level of levels) {
-    for (const row of simulateGate({ level, sizes, weeks }, content)) {
-      console.log(
-        `${String(row.level).padStart(4)}  ${String(row.size).padStart(4)}  ${row.kind.padEnd(8)}  ${pct(row.onDay)} (${pct(row.first)} →${pct(row.last)})      ${pct(row.share)}       ${row.beaten.toFixed(1)} z 6     ${pct(row.open)}            ${pct(row.weekly)}      ${pct(row.weeklyShare)}`,
-      );
+  const pct = (value) => (value === null ? '>100%' : `${Math.round(100 * value)}%`).padStart(6);
+  if (args.includes('--needed') || args.includes('--most')) {
+    const stages = Array.from({ length: engine.gateStages(content) }, (_, index) => index + 1);
+    const head = `${stages.map((stage) => `dzień ${stage} (${engine.gateTuning(stage, content).attacks})`).join('  ')}`;
+    for (const size of sizes) {
+      console.log(`\n${size} policzonych członków: ${head}`);
+      const row = (title, value) => console.log(`  ${title.padEnd(46)} ${stages.map((stage) => pct(value(stage))).join(' ')}`);
+      if (args.includes('--needed')) {
+        row('musi zaatakować, 3 ataki każdy', (stage) => gateNeeded({ size, stage, tactics: 1.25, three: true }, content));
+        row('musi zaatakować, 2,9 ataku średnio', (stage) => gateNeeded({ size, stage, tactics: 1.25 }, content));
+        row('2,9 ataku, bez podcięć i zbiórek', (stage) => gateNeeded({ size, stage, tactics: 1 }, content));
+      }
+      if (args.includes('--most')) for (const most of [0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) row(`atakuje ${Math.round(100 * most)}%: boss pada`, (stage) => gateFalls({ size, stage, tactics: 1.25, most }, content));
     }
+    return;
+  }
+  const clock = (hour) => `${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor((hour % 1) * 60)).padStart(2, '0')}`;
+  console.log('osób  gildia     boss w swoim dniu  godzina upadku (25 / 50 / 75%)  weszło przed upadkiem  atakujący z liczonych  Nemezis przychodzi  pada  (gdy przyszła)');
+  for (const row of simulateGate({ sizes, weeks }, content)) {
+    console.log(
+      `${String(row.size).padStart(4)}  ${row.kind.padEnd(8)}  ${pct(row.onDay)}             ${row.hours.map((hour) => (hour === undefined ? '  -  ' : clock(hour))).join(' / ')}             ${pct(row.could)}                 ${pct(row.by)}                 ${pct(row.open)}             ${pct(row.weekly)}  ${pct(row.weeklyMet)}`,
+    );
   }
 }
 

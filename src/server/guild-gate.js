@@ -16,10 +16,10 @@
 // size.max fights of a few milliseconds, once a boss and guild. Each
 // attack is one fight at the character's own level, attacksPerDay a Polish
 // day on all the bosses together, saved only while the character, its place
-// in the guild and the boss are as read (atomic.js). Whoever attacked a
-// boss opens its chest once it fell, and the members who did not, but were
-// in the guild as it fell, a part of it (gateChests); a character opens one
-// chest a week and stage, whatever its guild.
+// in the guild and the boss are as read (atomic.js). Once a boss fell,
+// every member who was in the guild then opens the same chest, and so does
+// whoever attacked it and has left since (gateChests); a character opens
+// one chest a week and stage, whatever its guild.
 
 import {
   GATE_STAGE,
@@ -166,18 +166,18 @@ async function gateState(db, { guild, row, route, now }) {
 }
 
 // The chests of bosses the character may open, this week's and the last
-// one's: those it attacked, in whatever guild (`full`), and those that fell
-// while it was in its guild. The first part starts from the character's own
-// hits, the second from its guild's two weeks, so neither reads the other
-// guilds' (it runs on every look at the guild's dots).
-export const GATE_CHESTS_SQL = `SELECT g.id, g.stage, g.monster_id, g.area_id, e.week, 1 AS full
+// one's: those it attacked, in whatever guild, and those that fell while it
+// was in its guild. The first part starts from the character's own hits, the
+// second from its guild's two weeks, so neither reads the other guilds' (it
+// runs on every look at the guild's dots).
+export const GATE_CHESTS_SQL = `SELECT g.id AS boss, g.stage, g.monster_id, g.area_id, e.week
   FROM guild_expedition_hits h JOIN guild_expedition_guardians g ON g.id = h.guardian_id JOIN guild_expeditions e ON e.id = g.expedition_id
   WHERE h.character_id = ?1 AND h.day >= ?2 AND h.created_at >= ?4 AND g.stage > ${GATE_STAGE} AND g.hp <= 0
   UNION
-  SELECT g.id, g.stage, g.monster_id, g.area_id, e.week, 0 AS full
+  SELECT g.id AS boss, g.stage, g.monster_id, g.area_id, e.week
   FROM guild_members m JOIN guild_expeditions e ON e.guild_id = m.guild_id AND e.week IN (?2, ?3) JOIN guild_expedition_guardians g ON g.expedition_id = e.id
   WHERE m.character_id = ?1 AND g.stage > ${GATE_STAGE} AND g.hp <= 0 AND m.joined_at <= g.fallen_at
-  ORDER BY full DESC, week, stage`;
+  ORDER BY week, stage, boss`;
 
 export async function gateChests(db, row, { current, previous, nextEndsAt }) {
   const [found, opened] = await db.batch([
@@ -195,14 +195,13 @@ export async function gateChests(db, row, { current, previous, nextEndsAt }) {
       const weekly = gateWeekly(boss, content());
       return [
         {
-          id: one.id,
+          id: one.boss,
           week: one.week,
           stage: one.stage,
           boss,
           guardian: { monsterId: one.monster_id, areaId: one.area_id },
           gate: true,
           weekly,
-          full: one.full === 1,
           item: false,
           title: [filled(weekly ? words().chestNemesis : words().chest, { day: words().dayNames[boss - 1], name: monsterName(one.monster_id) }), one.week !== current.key && words().chestPast].filter(Boolean).join(', '),
           until: one.week === current.key ? nextEndsAt : current.endsAt,
@@ -212,7 +211,7 @@ export async function gateChests(db, row, { current, previous, nextEndsAt }) {
     .sort((a, b) => a.week.localeCompare(b.week) || a.stage - b.stage);
 }
 
-// What the full chest of a boss may hold for a character of `row`'s level,
+// What the chest of a boss may hold for a character of `row`'s level,
 // in one line ("1928 złota, 6 materiałów, przedmiot epicki–mityczny (15%
 // szans)").
 function prize(stage, row) {

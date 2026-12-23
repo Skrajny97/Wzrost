@@ -1958,6 +1958,18 @@ a.button {
   font-size: 15px;
 }
 
+/* One step back inside a view or a sheet, by its own name: another item of
+   the Kuźnia's and the Zaklinaczka's sheets, the list of a war's teams, the
+   summary of the Podbój's panel. */
+.step-back {
+  display: inline-flex;
+  align-self: flex-start;
+  justify-self: start;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+}
+
 .button--danger {
   border: 1px solid rgba(239, 154, 133, 0.7);
   background: rgba(239, 154, 133, 0.12);
@@ -3024,8 +3036,18 @@ a.segmented-option {
 }
 
 .item-row > .verdict,
-.item-row > .chip {
+.item-row > .chip,
+.item-row > .item-row-chips {
   margin-left: auto;
+}
+
+/* Two tags of one item, one under the other. */
+.item-row-chips {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
 }
 
 /* The Kowadło part of the item card. */
@@ -11866,48 +11888,17 @@ button.skill-row {
   gap: 12px;
 }
 
-/* The Gildia page's heading over its picture, as the Ewolucja's, and the
-   way back to the Społeczność above it. */
-.guild-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0 0 8px;
-}
-
-.guild-heading {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
-  box-sizing: border-box;
+/* A page's picture under its heading with „Powrót”: the Gildia's outside a
+   guild, the Drzewko ewolucji's. */
+.place-picture {
   width: 100%;
-  aspect-ratio: 2 / 1;
   max-width: 560px;
+  aspect-ratio: 2 / 1;
   margin: 0 auto 12px;
-  padding: 12px 14px;
-  overflow: hidden;
   border: 1px solid var(--bark-line);
   border-radius: 6px;
-}
-
-.guild-heading::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: var(--place-art) center / cover no-repeat;
   image-rendering: pixelated;
-  opacity: 0.85;
-}
-
-.guild-heading::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(to top, rgba(13, 17, 11, 0.85), rgba(13, 17, 11, 0) 55%);
 }
 
 /* The Ewolucja tab's heading over its spring with the ceremonial table:
@@ -16275,14 +16266,23 @@ button.farm-plot {
   letter-spacing: 0.04em;
 }
 
-/* A chest waits behind the tab: a gold dot in its corner. */
+/* A chest waits behind the tab: the tab in gold with a dot in the middle of
+   its top. In the corner the dot of the right column lay under the tabs at
+   the edge of the game (.edge-tabs) and a player saw a dot on the book with
+   nothing to show what it was about (23.12.2026). */
+.encyclopedia-tabs .encyclopedia-tab--ready {
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: var(--gold);
+}
+
 .encyclopedia-tab--ready::after {
   content: '';
   position: absolute;
   top: 5px;
-  right: 5px;
-  width: 8px;
-  height: 8px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
   border-radius: 50%;
   background: var(--gold);
 }
@@ -19747,14 +19747,6 @@ button.tale-seal-face {
 
 /* The Zaklinaczka's sheet: rows to tap for the item, its affix and the
    material, then the affix before and after. */
-.settlement-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  justify-self: start;
-  color: var(--text-muted);
-}
-
 .settlement-reforge-item {
   padding: 4px 0 8px;
   border-bottom: 1px solid var(--line);
@@ -26208,6 +26200,18 @@ button.tcard-slot {
   height: 96px;
 }
 
+/* On the narrowest phones twice its size, so the words get their room. */
+@media (max-width: 359px) {
+  .shop-space-art {
+    width: 80px;
+  }
+
+  .shop-space-art .sprite {
+    width: 64px;
+    height: 64px;
+  }
+}
+
 .shop-space-count {
   margin: 0;
   font-size: 15px;
@@ -26219,6 +26223,92 @@ button.tcard-slot {
 
 .shop-space-change {
   white-space: nowrap;
+}
+
+/* The price's icon stays beside its words on a narrow phone. */
+.shop-item--space .shop-price {
+  flex-wrap: nowrap;
+}
+
+.shop-item--space .shop-price svg {
+  flex: none;
+}
+
+/* The card opened from the queue it lengthens, marked for a moment. */
+.shop-item--space {
+  transition:
+    border-color 600ms,
+    box-shadow 600ms;
+}
+
+.shop-item--pointed {
+  border-color: var(--system);
+  box-shadow:
+    0 0 0 1px var(--system),
+    0 0 20px rgba(143, 227, 239, 0.3);
+}
+
+/* The way from a queue to its longer one in the Sklep Systemu
+   (space-offers.js, spaceRow): one look in the Obóz and in the Profesje, the
+   whole row to tap. */
+.space-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid var(--system-line);
+  border-radius: 4px;
+  background: rgba(143, 227, 239, 0.1);
+  color: var(--text);
+  font-family: var(--font-world);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.space-row:active {
+  border-color: var(--system);
+  background: rgba(143, 227, 239, 0.2);
+}
+
+.space-row .sprite {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.space-row > svg {
+  flex: none;
+  color: var(--system);
+}
+
+.space-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.space-row-text strong {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.space-row-text span {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.space-row-price {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .shop-items {
@@ -31061,15 +31151,6 @@ a.social-button {
   font-size: 19px;
 }
 
-/* The way back from the teams to the war. */
-.war-back {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: 4px;
-  font-size: 17px;
-}
-
 /* The war's picture: the Arena at night, dim at the top and the bottom of
    the picture, which is half as tall as the card is wide. */
 .war-hero {
@@ -32208,14 +32289,6 @@ a.social-button {
   border-color: rgba(217, 180, 90, 0.55);
 }
 
-.war-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: start;
-  width: auto;
-}
-
 /* The teams the game drew for the evening, folded. */
 .war-teams-body {
   display: grid;
@@ -32614,6 +32687,29 @@ button.core-socket {
   cursor: pointer;
 }
 
+/* How high its numbers were drawn, along the top of a taken socket: its
+   level's badge stands below. */
+.core-socket > .core-socket-roll {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  border: 1px solid #0b0f09;
+  border-radius: 0;
+  background: #3a4034;
+}
+
+.core-socket--taken > .labyrinth-art {
+  margin-top: 4px;
+}
+
+/* The same on an Artefakt's card, with the share beside it. */
+.core-roll-note {
+  display: grid;
+  gap: 5px;
+}
+
 button.core-socket:focus-visible {
   outline: 2px solid var(--system);
   outline-offset: 2px;
@@ -32866,7 +32962,8 @@ button.core-socket:focus-visible {
   transform: rotate(45deg);
 }
 
-.core-synthesis-roll {
+.core-roll {
+  display: block;
   position: relative;
   height: 4px;
   overflow: hidden;
@@ -32892,7 +32989,7 @@ button.core-socket:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.core-synthesis-roll::after {
+.core-roll::after {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
@@ -37469,7 +37566,7 @@ button.core-socket:focus-visible {
   filter: drop-shadow(0 0 4px #ff3a1a) drop-shadow(0 0 12px rgba(232, 70, 47, 0.65));
 }
 
-/* The Ostatni szał: the Niepowstrzymany's card burning crimson while the
+/* The Szał bestii: the Niepowstrzymany's card burning crimson while the
    frenzy lasts. */
 .unit--frenzy {
   box-shadow: inset 0 0 20px rgba(150, 14, 18, 0.7), 0 0 0 1px rgba(255, 96, 56, 0.75), 0 0 14px rgba(232, 70, 47, 0.6);
@@ -40950,6 +41047,35 @@ button.core-socket:focus-visible {
   color: var(--icon-muted);
 }
 
+/* Those sent away not long ago, below the companions: the same card, not a
+   way anywhere, with "Zawołaj z powrotem" under it on a phone and at its
+   end on a wider screen. */
+.quarters-departed {
+  margin-top: 20px;
+}
+
+.quarters-gone {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+  padding: 10px 12px;
+}
+
+.quarters-gone .button {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 600px) {
+  .quarters-gone {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .quarters-gone .button {
+    grid-column: auto;
+  }
+}
+
 /* A companion's own page (companion-page.js, 1287 B): on a phone who it is
    and its numbers first, then its equipment and skills; on a computer the
    equipment and skills on the left, as the figure on the Postać, and who
@@ -41156,6 +41282,31 @@ button.core-socket:focus-visible {
 
 .companion-actions {
   flex-wrap: wrap;
+}
+
+/* "Zwolnij na zawsze", a quieter button on a line of its own at the end of the
+   card, away from the switch of the explorations (a player pressed the one
+   for the other, 23.12.2026); and what its window says under the first
+   sentence. */
+.companion-dismiss-line {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.companion-dismiss {
+  margin-top: 10px;
+  color: var(--text-muted);
+}
+
+.companion-dismiss-more {
+  display: grid;
+  gap: 8px;
+}
+
+.companion-dismiss-more p {
+  margin: 0;
 }
 
 /* The companion's Ekwipunek: its bust, never a whole figure (the author,
@@ -43858,13 +44009,6 @@ button.siege-tag {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.conquest-back-panel {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .conquest-territory-head {
@@ -50752,7 +50896,7 @@ a.wq-order:active {
   width: 100%;
   min-height: 46px;
   padding: 6px 12px;
-  border: 1px dashed var(--bark-line);
+  border: 1px solid var(--bark-line);
   border-radius: 6px;
   background: rgba(13, 17, 11, 0.5);
   color: var(--text);
@@ -50790,7 +50934,6 @@ a.wq-order:active {
   color: var(--text-muted);
 }
 .wq-more--done {
-  border-style: solid;
   border-color: var(--gold);
 }
 .wq-more--done .wq-check {
@@ -50798,9 +50941,6 @@ a.wq-order:active {
 }
 .wq-more--done .wq-check svg {
   color: #14190f;
-}
-.wq-more--next {
-  border-style: solid;
 }
 .wq-stands {
   display: grid;
@@ -51010,12 +51150,6 @@ a.wq-job:active .wq-job-art {
   font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
-}
-.wq-row .wq-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--system);
 }
 /* What a work takes or brings: small pictures with numbers, side by side. */
 .wq-goods-title {
@@ -51664,4 +51798,685 @@ button.ranking-guild {
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* The points of the statistics (stat-points.js; DECISIONS.md, "Rozdawanie
+   punktów od nowa"). Green is the class, as in the Statystyki's bars (what
+   it gives by itself and what it suggests), the System's blue the
+   player's. */
+.sheet--points {
+  max-height: 94vh;
+  max-height: 94dvh;
+}
+
+.sheet--points .sheet-body {
+  gap: 8px;
+  padding-top: 14px;
+  padding-bottom: 0;
+}
+
+.points-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  margin: -8px calc(-1 * var(--gutter) ) 0;
+  padding: 0 var(--gutter) 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.points-left {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.points-left-number {
+  color: var(--system);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.points-left-bar {
+  height: 4px;
+  background: #1d2519;
+}
+
+.points-left-fill {
+  display: block;
+  height: 4px;
+  background: var(--system);
+}
+
+.points-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.points-buttons .button {
+  min-height: 38px;
+  padding-block: 4px;
+}
+
+.points-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.points-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.points-list {
+  display: grid;
+  gap: 4px 20px;
+}
+
+.points-stat {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 0 10px;
+  padding: 4px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.points-list > .points-stat:last-child {
+  border-bottom: 0;
+}
+
+.points-art {
+  grid-row: span 2;
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.points-art--small {
+  width: 24px;
+  height: 24px;
+}
+
+.points-name {
+  align-self: end;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.points-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.points-class {
+  color: var(--leaf);
+}
+
+.points-input {
+  width: 66px;
+  min-height: 32px;
+  padding: 2px 8px;
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.points-text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.points-stat .points-text {
+  grid-column: 2 / -1;
+}
+
+.points-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+}
+
+.points-step {
+  min-height: 36px;
+  font-size: 20px;
+}
+
+.points-track {
+  display: flex;
+  align-items: center;
+}
+
+.points-fixed {
+  flex: 0 0 auto;
+  height: 6px;
+  border-radius: 3px 0 0 3px;
+  background: var(--src-class);
+}
+
+.points-had {
+  flex: 0 0 auto;
+  height: 6px;
+  background: rgba(143, 227, 239, 0.45);
+}
+
+.points-fixed--key {
+  display: inline-block;
+  width: 20px;
+  border-radius: 3px;
+}
+
+.points-own-key {
+  display: inline-block;
+  width: 20px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--system);
+}
+
+.points-range {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.points-slider {
+  display: block;
+  height: 38px;
+}
+
+.points-mark {
+  width: 8px;
+  height: 8px;
+  background: var(--leaf);
+  transform: rotate(45deg);
+}
+
+.points-range .points-mark {
+  position: absolute;
+  bottom: 1px;
+  left: calc(14px + var(--at) * (100% - 28px) - 4px);
+  pointer-events: none;
+}
+
+.points-others {
+  border-top: 1px solid var(--line);
+}
+
+.points-others > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.points-others > summary::-webkit-details-marker {
+  display: none;
+}
+
+.points-others-icons {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.points-others > summary svg {
+  color: var(--text-muted);
+  transform: rotate(90deg);
+}
+
+.points-others[open] > summary svg {
+  transform: rotate(-90deg);
+}
+
+.points-bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 6px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--system-line);
+  background: var(--bg-deep);
+}
+
+.points-preview {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+.points-change {
+  display: grid;
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.points-change strong {
+  font-size: 16px;
+}
+
+.points-change-name,
+.points-change-by {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.points-change-by--up {
+  color: var(--system);
+}
+
+.points-rest {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* The request. */
+.sheet--request .sheet-body {
+  gap: 14px;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
+}
+
+.points-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: linear-gradient(#24301f, #141b11);
+}
+
+.points-portrait {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--bg-deep);
+}
+
+.points-hero p {
+  margin: 0;
+}
+
+.points-hero-number {
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.points-hero-text {
+  font-size: 17px;
+}
+
+.points-hero-who {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.points-choices {
+  display: grid;
+  gap: 10px;
+}
+
+.points-choice {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--bark);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.points-choice--main {
+  border-color: var(--system-line);
+  background: var(--system-fill);
+}
+
+.points-choice-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.points-choice--main .points-choice-title {
+  color: var(--system);
+}
+
+.points-choice-text {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.points-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.points-spread-one {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.1;
+}
+
+.points-spread-one b {
+  display: block;
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.points-spread-one small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* The line on the exploration the points wait for, and in its report. */
+.points-trip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--system-text);
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.points-trip svg {
+  flex: none;
+  color: var(--system);
+}
+
+:root[data-layout='desktop'] .sheet--points {
+  width: min(820px, calc(100vw - 64px));
+  max-width: 820px;
+  max-height: 94vh;
+}
+
+:root[data-layout='desktop'] .sheet--request {
+  width: min(560px, calc(100vw - 64px));
+  max-width: 560px;
+}
+
+:root[data-layout='desktop'] .points-spread {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: none;
+}
+
+:root[data-layout='desktop'] .sheet--points .points-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root[data-layout='desktop'] .sheet--points .points-top {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+:root[data-layout='desktop'] .sheet--points .points-left-bar {
+  grid-row: 2;
+}
+
+:root[data-layout='desktop'] .sheet--points .points-buttons {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+:root[data-layout='desktop'] .sheet--points:not(.sheet--request) .points-bottom {
+  grid-template-columns: minmax(0, 1fr) 220px;
+  align-items: center;
+}
+
+
+.stat-name .points-art {
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  vertical-align: -6px;
+}
+
+.stat-name .points-mark {
+  display: inline-block;
+  margin: 0 3px 0 8px;
+  vertical-align: 2px;
+}
+
+.points-side {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.points-auto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.points-auto p {
+  margin: 0;
+}
+
+/* The one-time request and its sliders fill the screen. */
+.sheet.sheet--forced {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(120% 70% at 50% 0%, rgba(143, 227, 239, 0.05), transparent 60%),
+    repeating-linear-gradient(125deg, transparent 0 6px, rgba(37, 48, 31, 0.45) 6px 7px);
+}
+
+.sheet--forced .sheet-close {
+  display: none;
+}
+
+.sheet--forced .sheet-body {
+  min-height: 100%;
+}
+
+.sheet--forced .points-top {
+  background: var(--bg);
+}
+
+.points-forced-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.points-forced-top .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-height: 40px;
+}
+
+.points-forced-name {
+  color: var(--accent);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.points-forced-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.points-forced-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+}
+
+.sheet--forced.sheet--request .points-hero {
+  align-items: flex-end;
+  min-height: 176px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 14px var(--gutter);
+  border-width: 1px 0;
+  border-radius: 0;
+  background: linear-gradient(to top, rgba(13, 17, 11, 0.92), rgba(13, 17, 11, 0.1) 75%), url('/art/places/system-grove.png') 50% 60% / 576px auto;
+  image-rendering: pixelated;
+}
+
+.sheet--forced .points-hero > div {
+  text-shadow: 0 1px 4px #000;
+}
+
+.sheet--forced .sheet-title {
+  padding-right: 0;
+}
+
+.points-send {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.points-still {
+  margin: 0;
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.sheet--forced .points-bottom {
+  margin-top: auto;
+}
+
+:root[data-layout='desktop'] .sheet.sheet--forced {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+
+:root[data-layout='desktop'] .sheet--forced .points-top {
+  background: none;
+}
+
+:root[data-layout='desktop'] .sheet--forced .sheet-body {
+  width: min(840px, 100%);
+  margin: 0 auto;
+  min-height: 0;
+  padding-top: 40px;
+}
+
+:root[data-layout='desktop'] .sheet--forced.sheet--request .sheet-body {
+  width: min(640px, 100%);
+}
+
+:root[data-layout='desktop'] .sheet--forced.sheet--request .points-hero {
+  min-height: 210px;
+  margin: 0;
+  border-width: 1px;
+  border-radius: 4px;
+  background-size: 100% 100%, 768px auto;
+}
+
+:root[data-layout='desktop'] .sheet--forced .points-bottom {
+  margin: 8px 0 0;
+  border: 1px solid var(--system-line);
+  padding: 12px 16px;
+}
+
+:root[data-layout='desktop'] .sheet--points .points-bottom > .button {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+/* The FAQ within the window of the request. */
+.points-faq {
+  display: grid;
+  gap: 14px;
+}
+
+/* A report looked through before the points are given anew (lootFirst): the
+   way on is its button, and the rest of the game waits. */
+:root[data-loot-first] #view-game > :not(#topbar, #screen),
+:root[data-loot-first] .chat-bubble,
+:root[data-loot-first] .topbar-middle,
+:root[data-loot-first] .topbar-right > :not(.settings-button),
+:root[data-loot-first] .activity-row,
+:root[data-loot-first] .screen--game .back-button {
+  display: none;
+}
+
+/* The Zaklinaczka's free changes of affixes (3338). */
+.settlement-free-cost {
+  margin: 0;
+  color: var(--system);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.chip--free {
+  border-color: var(--system);
+  color: var(--system);
 }

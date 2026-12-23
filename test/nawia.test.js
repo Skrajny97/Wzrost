@@ -41,7 +41,9 @@ describe('the traits of Nawia, on both sides', () => {
     assert.equal(misses(null).length, 0);
     const foggy = fight(allies, enemies, 'mgla', { missChance: 0.2 });
     const missed = foggy.events.filter((event) => event.kind === 'dodge' && event.missed === true);
-    const share = (side) => missed.filter((event) => event.actor === side).length / blowsOf(foggy, side).length;
+    // The share over five fights: one of 160 blows may stand far off.
+    const five = ['mgla', 'mgla-2', 'mgla-3', 'mgla-4', 'mgla-5'].map((seed) => fight(allies, enemies, seed, { missChance: 0.2 }));
+    const share = (side) => five.reduce((sum, one) => sum + one.events.filter((event) => event.kind === 'dodge' && event.missed === true && event.actor === side).length, 0) / five.reduce((sum, one) => sum + blowsOf(one, side).length, 0);
     for (const side of ['a0', 'e0']) assert.ok(share(side) > 0.12 && share(side) < 0.3, `${side}: ${share(side)}`);
     const names = { a0: allies[0].name, e0: enemies[0].name };
     const said = (event) => content.texts.fogMiss.map((text) => text.replaceAll('{actor}', names[event.actor]).replaceAll('{target}', names[event.target]));

@@ -118,6 +118,15 @@ function traitList(artifact) {
   );
 }
 
+// How high in its rarity's range an Artefakt's numbers were drawn: the bar of
+// it, and on a card the share with it (a player through the author,
+// 23.12.2026: it stood only in the Synteza, „Byłoby to przydatne pod kątem
+// wyboru samego artefaktu. Tak samo już wchłonięte artefakty nie pokazują
+// poziomu wartości, a chętnie bym powymieniała wszystkie słabsze”).
+const rollShare = (artifact) => Math.round((artifact.roll ?? 0) * 100);
+const rollBar = (artifact, className = '') => h('span', { class: ['core-roll', className].filter(Boolean).join(' '), vars: { '--rarity': artifact.rarityColor, '--roll': `${rollShare(artifact)}%` }, 'aria-hidden': 'true' });
+const rollNote = (artifact) => h('div', { class: 'core-roll-note muted small' }, h('span', { text: t('Wylosowane wartości: {percent}% zakresu', { percent: rollShare(artifact) }) }), rollBar(artifact));
+
 // Whether an Artefakt's numbers have the gem of the Rdzeń in them, where the
 // Rdzeń has one: those absorbed have, those of the Skrytka not yet (a
 // moderator, 16.12.2026, of a pospolity Artefakt in the Rdzeń and a rzadki
@@ -203,6 +212,7 @@ export function mountCore(container, options) {
           onClick: () => openAbsorbed(artifact),
         },
         labyrinthArt(`artifact-${artifact.element}`, 24, artifactPlaceholder(artifact.color)),
+        rollBar(artifact, 'core-socket-roll'),
         artifact.upgrade > 0 && h('span', { class: 'core-socket-level', 'aria-hidden': 'true', text: `+${artifact.upgrade}` }),
       );
       return chip;
@@ -218,7 +228,7 @@ export function mountCore(container, options) {
         class: 'muted small core-sockets-hint',
         text:
           view.absorbed.length > 0
-            ? `${t('Kolor ramki to rzadkość Artefaktu, a liczba to poziom ulepszenia.')} ${simple ? t('Stuknij Artefakt w gnieździe, żeby zobaczyć, ile daje Mocy.') : t('Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.')}`
+            ? `${t('Ramka pokazuje rzadkość Artefaktu, liczba ulepszenie, a pasek to, jak wysoko wylosowały się jego wartości.')} ${simple ? t('Stuknij Artefakt w gnieździe, żeby zobaczyć, ile daje Mocy.') : t('Stuknij Artefakt w gnieździe, żeby zobaczyć jego cechy.')}`
             : t('Rdzeń nie ma jeszcze Artefaktów. Wchłoń je ze Skrytki poniżej.'),
       }),
       simple && view.absorbed.length > 0 && h('p', { class: 'core-power' }, h('span', { text: t('Rdzeń daje postaci Mocy:') }), ' ', coreChange(view.power.core)),
@@ -610,7 +620,7 @@ export function mountCore(container, options) {
         h('span', { class: 'core-synthesis-sockets', 'aria-hidden': 'true' }, sockets),
         h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
       );
-      return h('li', { class: 'core-synthesis-cell' }, button, h('span', { class: 'core-synthesis-roll', vars: { '--rarity': artifact.rarityColor, '--roll': `${Math.round((artifact.roll ?? 0) * 100)}%` }, 'aria-hidden': 'true' }));
+      return h('li', { class: 'core-synthesis-cell' }, button, rollBar(artifact));
     };
     return [
       h('h2', { class: 'section-title', text: t('Synteza') }),
@@ -842,6 +852,7 @@ export function mountCore(container, options) {
           h('span', { class: 'muted small', text: t('{rarity} · {element} · gniazda: {sockets}', { rarity: artifact.rarityName, element: artifact.elementName, sockets: artifact.sockets }) }),
         ),
       ),
+      rollNote(artifact),
       traitList(artifact),
       gemNote(artifact, view.gem),
       h('div', { class: 'core-actions' }, actions),
@@ -954,6 +965,7 @@ export function mountCore(container, options) {
       ),
       power,
       next,
+      rollNote(artifact),
       artifact.ability && h('p', { class: 'core-ability small', text: t('Zdolność: {name}', { name: artifact.ability.name }) }),
       detailsFold(t('Cechy'), [traitList(artifact), gemNote(artifact, view.gem)]),
       h('div', { class: 'core-actions' }, actions),

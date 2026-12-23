@@ -15,7 +15,7 @@
 // layer goes and the sheet stands as it stood under it, the open chest in
 // it (gate-chest-plan.js says when each part plays).
 //
-// The Nemezis's chest is bigger and darker, its light violet; half a chest
+// The Nemezis's chest is bigger and darker, its light violet; an empty one
 // is quieter; from the second in a row on all of it is short. A tap, Escape
 // or the phone's "back" ends it at once, and so does the page out of sight.
 // With "Oszczędne animacje" or none, on a page out of sight, or before the
@@ -384,23 +384,23 @@ let lastOpened = -Infinity;
  * The opening of a chest over its sheet, drawn already with what it held;
  * resolves once it is over. Nothing where the animations are saved or off.
  * @param {{
- *   sheet: HTMLDialogElement, picture: HTMLImageElement, scale: number, chest: ChestKind, half: boolean,
+ *   sheet: HTMLDialogElement, picture: HTMLImageElement, scale: number, chest: ChestKind, empty: boolean,
  *   from: { left: number, top: number, width: number, height: number } | null, dusk: boolean, gold: { element: HTMLElement | null, value: number, format: (value: number) => string },
  *   name: HTMLElement | null, item: { rarity: string, color: string } | null, slots: HTMLElement[], label: string,
  * }} chest `from`: where the chest stood in its niche, `dusk`: the sheet was
  * opened now (the page darkens with it), `slots`: the item's, then the goods'
  */
-export async function fxGateChest({ sheet, picture, scale, chest: kind, half, from, dusk, gold, name, item, slots, label }) {
+export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, from, dusk, gold, name, item, slots, label }) {
   const art = GATE_CHESTS[kind];
   const weekly = kind === 'week';
   const pictures = ready.get(art.id);
   if (!gameFxOn() || !fullMotion() || document.hidden || !pictures || !sheet.isConnected) return;
   const quick = performance.now() - lastOpened < IN_A_ROW;
   const goods = item ? slots.slice(1) : slots;
-  const plan = gateChestPlan({ pieces: goods.length, rarity: item?.rarity, weekly, half, quick });
+  const plan = gateChestPlan({ pieces: goods.length, rarity: item?.rarity, weekly, empty, quick });
   const { arrive, burst, glare, dims, total } = plan;
   const tone = weekly ? VIOLET : GOLD;
-  const strength = half ? 0.5 : 1;
+  const strength = empty ? 0.5 : 1;
 
   const run = createRun();
   const stage = h('dialog', { class: 'gate-stage', 'aria-label': label });
@@ -503,7 +503,7 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, half, fr
     const shaking = burst - arrive;
     const recoil = quick ? 240 : 360;
     move(chest, trembling(plan.jolts, shaking / (shaking + recoil), weekly), { start: arrive, duration: shaking + recoil, fill: 'none' });
-    move(crack, cracking(plan.jolts, half ? 0.6 : 1), { start: arrive, duration: shaking });
+    move(crack, cracking(plan.jolts, empty ? 0.6 : 1), { start: arrive, duration: shaking });
     move(shut, [{ opacity: 1 }, { opacity: 0 }], { start: burst, duration: 1 });
     move(open, [{ opacity: 0 }, { opacity: 1 }], { start: burst, duration: 1 });
     move(lidShut, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], { start: burst, duration: 80, easing: EASE_IN });
@@ -539,7 +539,7 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, half, fr
       layer.append(flash);
       move(flash, [{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 0.95 * strength, transform: 'scale(0.9)', offset: 0.16 }, { opacity: 0, transform: 'scale(1.35)' }], { start: burst - 20, duration: quick ? 320 : 460, easing: 'ease-out' });
       goes(burst + 460, flash, shut, lidShut);
-      if (!half) {
+      if (!empty) {
         const shine = centred(rays(tone.light, 18), mouth, box.width * (quick ? 2.2 : 2.6));
         chest.before(shine);
         const time = Math.max(700, dims + 160 - burst);
@@ -573,13 +573,13 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, half, fr
       move(slot, [{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'scale(1.14)', offset: 0.4 }, { opacity: 1, transform: 'scale(1)' }], { start: start + flight - 16, duration: 240, easing: EASE_OUT, fill: 'backwards' });
       when(start + flight, () => spray.sparks(places[index], { count: quick ? 4 : 7, colors: ['#fffdf0', slot.style.getPropertyValue('--rarity') || '#ffe08a'], speed: [30, 90], life: [0.2, 0.4] }));
     });
-    const amount = (half ? 0.4 : 1) * (quick ? 0.6 : 1) * (kind === 'day' ? 1 : 1.5);
+    const amount = (empty ? 0.4 : 1) * (quick ? 0.6 : 1) * (kind === 'day' ? 1 : 1.5);
     when(burst + 30, () => {
       const wide = box.width * 0.5;
       // Coins only where it held gold; else more of the light's sparks.
       if (gold.value > 0) {
-        spray.coins(mouth, { count: Math.round(26 * amount), wide, speed: half ? [90, 170] : [130, 270] });
-        if (!half) spray.coins(mouth, { count: Math.round(22 * amount), wide, speed: [90, 200], over: quick ? 0.2 : 0.5 });
+        spray.coins(mouth, { count: Math.round(26 * amount), wide, speed: empty ? [90, 170] : [130, 270] });
+        if (!empty) spray.coins(mouth, { count: Math.round(22 * amount), wide, speed: [90, 200], over: quick ? 0.2 : 0.5 });
       }
       spray.sparks(mouth, { count: Math.round((gold.value > 0 ? 40 : 80) * amount), colors: tone.specks, speed: [60, 210], wide });
       if (goldPlace) spray.home(mouth, { x: goldPlace.left - 18, y: goldPlace.top + goldPlace.height / 2 }, { count: quick ? 5 : 9, over: (plan.gold.time * 0.6) / 1000, flight: quick ? 0.32 : 0.46 });

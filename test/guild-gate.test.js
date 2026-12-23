@@ -4,7 +4,7 @@
 // guild that beat them all; a missed boss waiting (or, by the other rule,
 // closing the way); a bar taken from the members' own attacks, which a
 // member of any level brings down alike; the chests' gold, pieces and
-// items, a part of it for the members who did not attack; and through the
+// items, the same for the members who did not attack; and through the
 // API the boss of the day, three attacks a day on all of them, the fall
 // with its chests, the boss of the week, the Sława, the dots, a full bag,
 // and the week the bosses are turned on in, on any day of it, for a guild in
@@ -37,6 +37,7 @@ import {
   withGateWords,
 } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
+import { gateFalls, gateNeeded, simulateGate } from '../tools/guild-gate-sim.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -65,7 +66,39 @@ describe('the week of bosses', () => {
   test('each boss of the day takes more than the one before, the boss of the week the most', () => {
     const attacks = [...rules.days, rules.week].map((boss) => boss.attacks);
     assert.deepEqual(attacks, [...attacks].sort((a, b) => a - b));
-    assert.ok(rules.week.attacks >= 1.3 * rules.days.at(-1).attacks);
+    assert.ok(rules.week.attacks >= 1.05 * rules.days.at(-1).attacks);
+  });
+
+  // The author, 23.12.2026: „trzeba tak ustawić żeby było po co bić w sensie
+  // zbić go rzeczywiście” (tools/guild-gate-sim.mjs, on the strengths, the
+  // podcięcia and the attacks of the live game's guilds).
+  test('a boss falls only when most of the members counted attack it, and then it does', () => {
+    const falls = (stage, most, size = 20) => gateFalls({ size, stage, tactics: 1.25, most, tries: 200 }, content);
+    const stages = rules.days.map((_, index) => index + 1);
+    for (const stage of stages) {
+      assert.ok(falls(stage, 0.4) < 0.1, `${stage}: ${falls(stage, 0.4)}`);
+      assert.ok(falls(stage, 0.5) < 0.3, `${stage}: ${falls(stage, 0.5)}`);
+      assert.ok(falls(stage, 0.8) > 0.75, `${stage}: ${falls(stage, 0.8)}`);
+      assert.ok(falls(stage, 1) > 0.99, `${stage}: ${falls(stage, 1)}`);
+    }
+    // The boss of the week asks for more of them, but not for all.
+    assert.ok(falls(7, 0.6) < 0.15, `${falls(7, 0.6)}`);
+    assert.ok(falls(7, 0.9) > 0.85, `${falls(7, 0.9)}`);
+    // The same part of a guild of any size, two or three of three included.
+    for (const size of [3, 5, 10, 35]) for (const stage of [1, 3, 6, 7]) {
+      const part = gateNeeded({ size, stage, tactics: 1.25 }, content);
+      assert.ok(part !== null && part > 0.5, `${size}, ${stage}: ${part}`);
+    }
+  });
+
+  test('a guild that plays beats all six and meets the boss of the week, one where few attack does not', () => {
+    const rows = Object.fromEntries(simulateGate({ sizes: [20], weeks: 80 }, content).map((row) => [row.kind, row]));
+    assert.ok(rows.aktywna.onDay > 0.85 && rows.aktywna.open > 0.95, JSON.stringify(rows.aktywna));
+    assert.ok(rows.aktywna.weekly > 0.4, JSON.stringify(rows.aktywna));
+    assert.ok(rows.zgrana.weekly > rows.aktywna.weekly && rows.aktywna.weekly > rows.zwykła.weekly, JSON.stringify(rows));
+    assert.ok(rows.luźna.onDay < 0.1, JSON.stringify(rows.luźna));
+    // Most of those who come in the day come before it falls.
+    assert.ok(rows.aktywna.could > 0.7, JSON.stringify(rows.aktywna));
   });
 
   test('the states of a day: those to come, today\'s, the missed ones and the boss of the week', () => {
@@ -137,7 +170,7 @@ describe('the week of bosses', () => {
   test('the chests: gold and pieces each day, now and then an item from epic to mythic, on Sunday surely one from legendary to divine', () => {
     const boss = { monsterId: 'x', areaId: content.areas[3].id };
     for (const level of [10, 60, 250]) {
-      const open = (stage, seed, full = true) => gateChest({ stage, level, classId: 'mage', classLevel: level, boss, full, seed }, content);
+      const open = (stage, seed) => gateChest({ stage, level, classId: 'mage', classLevel: level, boss, seed }, content);
       let items = 0;
       for (let seed = 0; seed < 400; seed += 1) {
         const day = open(2, seed);
@@ -157,12 +190,6 @@ describe('the week of bosses', () => {
         assert.ok(Object.keys(week.materials).every((key) => rarityIndex(key.split(':')[1]) >= rarityIndex('epic')));
         assert.deepEqual(open(7, seed), week);
       }
-      // Without an attack: a part of the gold and the pieces, nothing else.
-      const half = open(7, 1, false);
-      assert.equal(half.item, null);
-      assert.equal(half.gold, Math.round(open(7, 1).gold * rules.absentShare));
-      assert.equal(pieces(half.materials), Math.ceil(rules.week.fine * rules.absentShare));
-      assert.deepEqual(half.goods, { herbs: {}, pantry: {}, potions: {} });
     }
   });
 
@@ -214,7 +241,7 @@ describe('the week of bosses through the API', () => {
   const idOf = async (name) => (await first('SELECT id FROM characters WHERE name = ?', name)).id;
   const seen = (name) => run('UPDATE characters SET seen_at = ? WHERE name = ?', now, name);
   // A boss brought down to its last HP, so the next attack fells it.
-  const weaken = (stage) => run('UPDATE guild_expedition_guardians SET hp = 1 WHERE stage = ?', GATE_STAGE + stage);
+  const weaken = (stage) => run('UPDATE guild_expedition_guardians SET hp = 1 WHERE stage = ? AND hp > 0', GATE_STAGE + stage);
   async function fell(login, stage) {
     await view(login);
     await weaken(stage);
@@ -301,25 +328,25 @@ describe('the week of bosses through the API', () => {
     assert.equal((await view('lowczyni')).attacks.left, 3);
   });
 
-  test('a fallen boss gives the full chest to who attacked it and a half to the other members then, once', async () => {
+  test('a fallen boss gives the same chest to every member then, also without an attack, once', async () => {
     const fallen = await fell('lowczyni', 1);
     assert.equal(fallen.gate.bosses[0].state, 'fallen');
     assert.equal(fallen.gate.bosses[0].fallenBy, 'Łowczyni');
     assert.equal(fallen.gate.bosses[0].prize, undefined);
-    assert.deepEqual(fallen.chests.map((chest) => [chest.boss, chest.full]), [[1, true]]);
+    assert.deepEqual(fallen.chests.map((chest) => chest.boss), [1]);
     assert.equal(await dot('tropiciel'), true);
     // One who joins after the fall gets none of it.
     now += 60000;
     await player('nowa', 'Nowa', 30);
     await join('nowa', 'Nowa');
     assert.deepEqual((await view('nowa')).chests, []);
-    const full = await claim('lowczyni', 11);
-    assert.equal(full.status, 200, JSON.stringify(full.data).slice(0, 300));
-    assert.equal(full.data.chest.gold, gateChestPlan({ stage: 1, level: 40, classLevel: 40 }, content).gold);
-    assert.equal(full.data.chest.materials.reduce((sum, one) => sum + one.count, 0), rules.days[0].pieces);
-    const half = await claim('tropiciel', 11);
-    assert.equal(half.data.chest.gold, gateChestPlan({ stage: 1, level: 50, classLevel: 50, full: false }, content).gold);
-    assert.equal(half.data.chest.item, null);
+    const own = await claim('lowczyni', 11);
+    assert.equal(own.status, 200, JSON.stringify(own.data).slice(0, 300));
+    assert.equal(own.data.chest.gold, gateChestPlan({ stage: 1, level: 40, classLevel: 40 }, content).gold);
+    assert.equal(own.data.chest.materials.reduce((sum, one) => sum + one.count, 0), rules.days[0].pieces);
+    const absent = await claim('tropiciel', 11);
+    assert.equal(absent.data.chest.gold, gateChestPlan({ stage: 1, level: 50, classLevel: 50 }, content).gold);
+    assert.equal(absent.data.chest.materials.reduce((sum, one) => sum + one.count, 0), rules.days[0].pieces);
     assert.equal((await claim('tropiciel', 11)).status, 409);
     assert.equal((await claim('nowa', 11)).status, 404);
     // The Kronika's line.
@@ -329,9 +356,27 @@ describe('the week of bosses through the API', () => {
   test('who left the guild keeps the chest of a boss it attacked, and opens one a stage in a week', async () => {
     await fell('tropiciel', 1);
     await as('tropiciel', 'POST', '/api/guild/leave');
-    assert.deepEqual((await view('tropiciel')).chests.map((chest) => [chest.boss, chest.full]), [[1, true]]);
+    assert.deepEqual((await view('tropiciel')).chests.map((chest) => chest.boss), [1]);
     assert.deepEqual((await view('tropiciel')).gate.bosses, []);
     assert.equal((await claim('tropiciel', 11)).status, 200);
+  });
+
+  test('who changes guilds in a week opens one chest a stage, though the bosses of both fell', async () => {
+    await fell('tropiciel', 1);
+    await as('tropiciel', 'POST', '/api/guild/leave');
+    now += 60000;
+    await player('wilczyca', 'Wilczyca', 45);
+    await as('wilczyca', 'POST', '/api/guild/found', { name: 'Wataha', tag: 'WA' });
+    await as('wilczyca', 'POST', '/api/guild/invite', { name: 'Tropiciel' });
+    const [{ guildId: other }] = (await as('tropiciel', 'GET', '/api/guild')).data.invites;
+    assert.equal((await as('tropiciel', 'POST', '/api/guild/accept', { guildId: other })).status, 200);
+    now += 60000;
+    await fell('wilczyca', 1);
+    assert.equal((await first('SELECT COUNT(*) AS n FROM guild_expedition_guardians WHERE stage = 11 AND hp <= 0')).n, 2);
+    assert.deepEqual((await view('tropiciel')).chests.map((chest) => chest.boss), [1]);
+    assert.equal((await claim('tropiciel', 11)).status, 200);
+    assert.deepEqual((await view('tropiciel')).chests, []);
+    assert.equal((await claim('tropiciel', 11)).status, 409);
   });
 
   test('a missed boss waits beside the next one, and the boss of the week comes on Sunday once all six fell', async () => {
@@ -371,13 +416,17 @@ describe('the week of bosses through the API', () => {
     assert.deepEqual((await view('lowczyni')).chests, []);
   });
 
-  test('a chest with an item waits while the bag is full', async () => {
+  test('the Nemezis leaves an item to every member; a chest with one waits while the bag is full', async () => {
     for (let stage = 1; stage <= 6; stage += 1) {
       now = noon(stage - 1);
       await fell('lowczyni', stage);
     }
     now = noon(6);
     await fell('lowczyni', 7);
+    // The Nemezis's item is sure also for one who attacked none of them.
+    const absent = (await claim('tropiciel', 17)).data.chest;
+    assert.ok(rarityIndex(absent.item.rarity) >= rarityIndex('legendary'), absent.item.rarity);
+    assert.equal(absent.gold, gateChestPlan({ stage: 7, level: 50, classLevel: 50 }, content).gold);
     const item = JSON.stringify(generateItem({ baseId: 'ring', level: 1 }, createRng('pełno'), content));
     const id = await idOf('Łowczyni');
     await (await db()).batch(await Promise.all(Array.from({ length: 200 }, async () => (await db()).prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(id, item, now))));

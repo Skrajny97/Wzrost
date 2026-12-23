@@ -10,8 +10,8 @@
 // longer together: they only follow each other closer.
 //
 // From the second chest in a row on (`quick`) all of it is shorter, but a
-// legendary, mythic or divine item keeps its whole moment. Half a chest
-// (`half`: the boss fell without a blow of the character's) trembles less.
+// legendary, mythic or divine item keeps its whole moment. A chest with
+// nothing in it (`empty`: the Podbój's of too short a hold) trembles less.
 
 export const RARITY_RANKS = ['common', 'rare', 'unique', 'epic', 'legendary', 'mythic', 'divine'];
 /** The place of a rarity among them. @param {string | null | undefined} rarity */
@@ -29,12 +29,12 @@ export const LEGENDARY = 4;
  */
 
 /**
- * @param {{ pieces?: number, rarity?: string | null, weekly?: boolean, half?: boolean, quick?: boolean }} chest
+ * @param {{ pieces?: number, rarity?: string | null, weekly?: boolean, empty?: boolean, quick?: boolean }} chest
  * @returns {Plan}
  */
-export function gateChestPlan({ pieces = 0, rarity = null, weekly = false, half = false, quick = false }) {
+export function gateChestPlan({ pieces = 0, rarity = null, weekly = false, empty = false, quick = false }) {
   const arrive = quick ? 220 : 340;
-  const tremble = quick ? 280 : weekly ? 840 : half ? 540 : 820;
+  const tremble = quick ? 280 : weekly ? 840 : empty ? 540 : 820;
   const burst = arrive + tremble;
   const gold = { start: burst + (quick ? 80 : 160), time: quick ? 380 : 680 };
   // The goods: 120 ms apart, all of them out within `window`.
@@ -49,7 +49,7 @@ export function gateChestPlan({ pieces = 0, rarity = null, weekly = false, half 
   const glare = burst + 420;
   if (!rarity) {
     const total = landed + (quick ? 200 : 360);
-    return { arrive, jolts: quick ? 1 : half ? 2 : 3, burst, glare, dims: Math.max(glare, total - 340), gold, pieces: times, item: null, total };
+    return { arrive, jolts: quick ? 1 : empty ? 2 : 3, burst, glare, dims: Math.max(glare, total - 340), gold, pieces: times, item: null, total };
   }
   const rank = rarityRank(rarity);
   const whole = !quick || rank >= LEGENDARY;

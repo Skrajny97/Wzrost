@@ -17,6 +17,7 @@ import { characterView, engineCharacter, loadPlayer, requireBuildPlayer, require
 import { content } from './content.js';
 import { evolutionsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { pointsJson } from './stat-points.js';
 import { evolutionTestsFor } from './test-mode.js';
 
 const conflict = () => new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
@@ -122,7 +123,7 @@ export async function decidePointsReset(context) {
   const db = context.env.DB;
   const result = await db
     .prepare('UPDATE characters SET points = ?, points_undo = ?, evolution_reset = 0, version = version + 1 WHERE id = ? AND version = ?')
-    .bind(reset ? '{}' : row.points, reset && row.evolution_undo ? row.points : null, row.id, row.version)
+    .bind(reset ? pointsJson(row, {}) : row.points, reset && row.evolution_undo ? row.points : null, row.id, row.version)
     .run();
   if (result.meta.changes !== 1) throw conflict();
   const fresh = await loadPlayer(db, session.userId);

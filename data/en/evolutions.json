@@ -462,7 +462,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to twice the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises a fallen ally once a fight, and healing smites creatures."
       }
     },
@@ -745,7 +745,7 @@
       "weak": "Deals much less damage without a party.",
       "trait": {
         "name": "Walls of the World",
-        "text": "+60% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage.",
+        "text": "+45% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage.",
         "brief": "Takes most of the blows, and while it stands the whole party takes less damage."
       }
     },
@@ -1402,7 +1402,7 @@
       "name": "Earthquake",
       "style": "area",
       "description": "The Colossus strikes the ground with the shield. The earth cracks, and the front rank of enemies is knocked off its feet.",
-      "effect": "A shield blow to the ground deals {power%} damage to every enemy, without a miss, and {single%} to a single enemy. Every enemy in front may lose its next turn ({stunChance%} chance).",
+      "effect": "A shield blow to the ground deals {power%} damage to every enemy, without a miss, and {single%} to a single enemy. It ignores {armorIgnore%} of the armour of those hit. Every enemy in front may lose its next turn ({stunChance%} chance).",
       "brief": "A shield blow to the ground that hits every enemy and may stun those in front.",
       "params": {
         "stunLabel": "stunned"
@@ -1818,8 +1818,8 @@
       "name": "Clairvoyance",
       "style": "dodge",
       "description": "The Seer sees every blow before it falls. The party steps aside and answers.",
-      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it.",
-      "brief": "For a few moves the whole party dodges blows more often, even spells, and hits back after a dodge."
+      "effect": "For {turns|turn|turns|turns} the whole party dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow at once strikes back for {counter%} damage, unless a summon dealt it. Every turn each recovers {heal%.1} of max HP.",
+      "brief": "For a few moves the whole party dodges blows more often, even spells, hits back after a dodge and recovers HP."
     },
     "fate-reversal": {
       "name": "Reversal of Fate",
@@ -1884,9 +1884,9 @@
       "brief": "Burns every enemy, partly through armour; the less HP it has, the harder it hits."
     },
     "last-frenzy": {
-      "name": "Last Frenzy",
+      "name": "Beast Frenzy",
       "style": "empowerment",
-      "description": "When the blood already flows in streams, the Unstoppable is only getting started. This frenzy may be the last, but no one comes out of it unscathed.",
+      "description": "When blood starts to flow, the beast wakes in the Unstoppable. It roars, and whoever stands in its way does not come out unscathed.",
       "effect": "When the character’s HP falls below {below%}, they fly into a frenzy for {turns|turn|turns|turns}: they deal {damage%} more damage and heal by {lifesteal%} of the damage dealt.",
       "brief": "In danger, it rages for a few moves, hitting harder and healing from its blows."
     },
@@ -2091,8 +2091,8 @@
       "name": "Book of Fate",
       "style": "empowerment",
       "description": "The cards of the book of fate circle around the party. Each shows a blow before it falls, and the place where to strike.",
-      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it.",
-      "brief": "For a few moves the party deals more damage, dodges more often and hits back after a dodge."
+      "effect": "For {turns|turn|turns|turns} the cards of the book of fate guide the party: everyone deals {chorus%} more damage and dodges blows {evasion pp} more often, including spells and blows that cannot be dodged, and whoever dodges a blow counterattacks at once for {counter%} damage, unless a summon dealt it. Every turn each recovers {heal%.1} of max HP.",
+      "brief": "For a few moves the party deals more damage, dodges more often, hits back after a dodge and recovers HP."
     },
     "last-harvest": {
       "name": "Last Harvest",
@@ -2149,6 +2149,7 @@
     "growth": "Growth per class level",
     "trait": "Trait",
     "skills": "Skills",
+    "wise": "Wisdom strengthens this further.",
     "choose": "Choose evolution",
     "confirm": "The evolution is for good. Only a resident of the Settlement will be able to change it. Choose {name}?",
     "ceremony": "Evolution: {name}",
@@ -2159,8 +2160,10 @@
     "busy": "The character is on an exploration. You can choose the evolution after it returns.",
     "resetTitle": "Reset your stats?",
     "resetText": "A new class may need different stats. A reset puts every point spent back in the pool: from character levels and from class levels, spent by hand and with “Spend by class”.",
+    "resetTextHand": "A new class may need different stats. A reset puts every point spent back in the pool, and you spend them anew.",
     "resetTextSimple": "A new class may need different stats. A reset takes back every point spent, and the simplified mode spends them again by the new class at once.",
     "resetPool": "Points to spend anew: {points} ({character} from character levels, {class} from class levels).",
+    "resetPoolHand": "Points to spend anew: {points}.",
     "resetPoolBonus": "Points to spend anew: {points} ({character} from character levels, {class} from class levels, {bonus} from events).",
     "resetWarning": "This reset is free, once, and does not use up a Scroll of Oblivion. Decide now: you will not get this choice later.",
     "reset": "Reset",

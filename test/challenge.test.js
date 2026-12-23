@@ -156,7 +156,9 @@ describe('the Piekielna wyprawa in the engine', () => {
   });
 
   test('the threat estimate counts its creatures, stronger than the Trudna\'s', () => {
-    const { character, equipped } = typicalCharacter('warrior', 40, content);
+    // At level 32 (40 until 22.12.2026): with the new statistics neither
+    // fells a character of level 40 there.
+    const { character, equipped } = typicalCharacter('warrior', 32, content);
     const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders', avoidRare: true };
     const hard = faintChances({ ...input, hard: true }, content);
     const hellish = faintChances({ ...input, hard: 'hell' }, content);
