@@ -365,6 +365,12 @@ describe('the second forms in fights', () => {
     const struck = fight('zniwo-cios', [form('necromancer', { only: [] })], [foe('wolf', 88, 'e0', { hp: 1 }), sturdy('boar', 88, 'e1')]);
     assert.ok(struck.events.some((event) => event.kind === 'kill' && event.target === 'e0'));
     assert.ok(!struck.events.some((event) => event.kind === 'summon'));
+    // The last foe to fall ends the fight, so it does not rise (the audit of
+    // the duel's rules, 23.12.2026: a won duel closed with a rising).
+    const last = fight('zniwo-ostatni', [necromancer], [foe('wolf', 88, 'e0', { hp: 1, speed: 50 })]);
+    assert.equal(last.won, true);
+    assert.equal(last.events.at(-1).kind, 'kill');
+    assert.ok(!last.events.some((event) => event.kind === 'summon' && event.skill === 'risen'));
   });
 
   test('Wskrzeszenie: a skeleton warrior that strikes and poisons; Klątwa rozkładu poisons every foe and wears its armour away', () => {
