@@ -24,10 +24,10 @@ import { gearKey, statAsOf } from './gear.js';
 // By the points against K of the character's own level (kValue), so a point
 // is worth as much at every level and none goes to waste, so many times
 // points/K: `blows` (every blow and skill), `plain` (the blows without a
-// skill), `skills`, `heals` (the heals and the shields), `potions`,
+// skill), `skills`, `heals` (the heals and the shields),
 // `critPower`. And `recovery`, up to this share of the missing HP more after
 // a won fight on an exploration (recoveryShare).
-export const STAT_EFFECTS = ['hp', 'armor', 'magicResist', 'mana', 'dodge', 'crit', 'effectResist', 'speed', 'blows', 'plain', 'skills', 'heals', 'potions', 'critPower', 'recovery'];
+export const STAT_EFFECTS = ['hp', 'armor', 'magicResist', 'mana', 'dodge', 'crit', 'effectResist', 'speed', 'blows', 'plain', 'skills', 'heals', 'critPower', 'recovery'];
 
 /** @type {WeakMap<Content, Map<string, Gives>>} */
 const cache = new WeakMap();

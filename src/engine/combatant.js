@@ -4,7 +4,7 @@
 
 import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
-import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, levelShare, maxHp, maxMana, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
+import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, levelShare, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
 import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
@@ -175,10 +175,12 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const abilities = core?.abilities ?? {};
   // (Żniwo, the Nekromanta's trait grown from Toksyny, gives none.)
   const shelter = feat?.resist ? /** @type {Record<string, string>} */ ({ winter: 'frost', toxins: 'poison' })[feat.kind] : undefined;
-  // Mądrość's share more of what its healing and mana potions restore, and
-  // the Zielnik Wiesny's share on top of it (the Bractwa module: the
-  // character's `potionPower`, engineCharacter).
-  const potions = Math.round(((1 + force('potions')) * (1 + (character.potionPower ?? 0)) - 1) * 10000) / 10000;
+  // Mądrość's share more of what its healing and mana potions restore, the
+  // same for every class (balance.potionWisdom: the potions belong to
+  // Alchemia, not to the balance of the classes), from the totals with the
+  // week's and the potions' shares, and the Zielnik Wiesny's share on top of
+  // it (the Bractwa module: the character's `potionPower`, engineCharacter).
+  const potions = Math.round(((1 + potionBonus(totals.wisdom, balance)) * (1 + (character.potionPower ?? 0)) - 1) * 10000) / 10000;
   // The skills' cost (skillMana): a skill priced in a share of the maximum
   // mana pays manaShareFactor times that share (balance.skills.manaCost,
   // 20.11.2026: twice).

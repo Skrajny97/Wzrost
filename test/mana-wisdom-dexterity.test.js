@@ -6,9 +6,9 @@
 // players' duels pay the same since 1495 A (until then as before:
 // balance.skills.duelManaCost). Mądrość
 // strengthens the healing and mana potions, in every fight, in the threat
-// and from the bag, and the stats screen says so: since 23.12.2026 by the
-// points against K of the level, as much as the class's table says
-// (stat-gives.js; until then 1% for every 20 points, at most 50%). A point
+// and from the bag, and the stats screen says so: 1% for every 20 points, at
+// most 50%, the same for every class (balance.potionWisdom: the potions
+// belong to Alchemia, not to the balance of the classes). A point
 // of Zręczność gives a Łucznik and a Cień 3 of dodge rating, and the
 // creatures keep 2 (balance.monsters.dodgePerDexterity).
 
@@ -22,7 +22,7 @@ import {
   faintChances,
   monsterCombatant,
   playerCombatant,
-  kValue,
+  potionBonus,
   simulateFight,
   statShares,
 } from '../src/engine/index.js';
@@ -45,20 +45,20 @@ const drunk = (result, effect) => result.events.find((event) => event.kind === '
 
 describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
   test('the numbers in the data', () => {
-    const { skills, combat, monsters } = content.balance;
+    const { skills, potionWisdom, combat, monsters } = content.balance;
     assert.deepEqual(skills.manaCost, { base: 1, share: 0.06, manaShareFactor: 2 });
     assert.equal(skills.duelManaCost, undefined);
+    assert.deepEqual(potionWisdom, { per: 20, step: 0.01, cap: 0.5 });
     for (const agile of ['archer', 'shadow']) assert.equal(content.classesById[agile].statGives.dexterity.dodge, 3);
     assert.equal(combat.dodgeCap, 0.3);
     assert.equal(monsters.dodgePerDexterity, 2);
   });
 
-  test('Mądrość: the potions restore more by the points against K of the level, each point as the one before', () => {
-    const at = (wisdom) => unitOf(wise(wisdom));
-    const [none, some, more] = [at(0), at(200), at(400)];
-    const per = content.classesById.warrior.statGives.wisdom.potions / kValue(12, content.balance);
-    assert.ok(Math.abs(some.potionBonus - (none.potionBonus ?? 0) - 200 * per) < 2e-4);
-    assert.ok(Math.abs(more.potionBonus - 2 * some.potionBonus + (none.potionBonus ?? 0)) < 2e-4);
+  test('Mądrość: 1% more of what the potions restore for every whole 20 points, at most 50%, for every class', () => {
+    const at = (wisdom) => potionBonus(wisdom, content.balance);
+    assert.deepEqual([at(0), at(19), at(20), at(39), at(245), at(999), at(1000), at(5000)], [0, 0, 0.01, 0.01, 0.12, 0.49, 0.5, 0.5]);
+    assert.equal(potionBonus(500, { ...content.balance, potionWisdom: undefined }), 0);
+    for (const { statGives } of content.classes) assert.ok(Object.values(statGives).every((effects) => effects.potions === undefined));
   });
 
   test('a healing potion heals and a mana potion restores a share more with Mądrość, in the fight', () => {

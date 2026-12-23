@@ -105,7 +105,6 @@
         "plain": { "type": "number", "minimum": 0 },
         "skills": { "type": "number", "minimum": 0 },
         "heals": { "type": "number", "minimum": 0 },
-        "potions": { "type": "number", "minimum": 0 },
         "critPower": { "type": "number", "minimum": 0 },
         "recovery": { "type": "number", "minimum": 0 }
       }

@@ -12,6 +12,7 @@ import { describe, test } from 'node:test';
 import {
   STAT_EFFECTS,
   autoDistribute,
+  buildContent,
   combatValues,
   computeStats,
   critChance,
@@ -35,8 +36,10 @@ import {
   weaponShareOf,
   weaponStatsOf,
 } from '../src/engine/index.js';
-import { playerOf } from '../tools/difficulty-sim.mjs';
+import { bestPlayerOf, playerOf } from '../tools/difficulty-sim.mjs';
+import { loadData } from '../tools/validate-data.mjs';
 import { content } from './helpers/content.js';
+import { partsOf, usualCharacters } from './helpers/usual-characters.js';
 
 const { balance } = content;
 const ids = content.statIds;
@@ -58,8 +61,10 @@ const asOf = (character) => statAsOf(gearKey(character.classId, character.evolut
 const mainOf = (player) => playerCombatant(player, content).weapon.scaling;
 // The points of a few levels: of five, at the start of the game of fewer.
 const few = (level) => balance.statRule.pointsPerLevel * Math.min(5, Math.ceil(level / 5));
-// How much stronger in a fight: the blows and what it stands, together.
-const strength = (player) => Math.log(exactPower(values(player), content));
+// How much stronger in a fight: the blows and what it stands, together,
+// without the potions, which Mądrość strengthens alike for every class and
+// no more past its limit (balance.potionWisdom).
+const strength = (player) => Math.log(exactPower({ ...values(player), potions: 0 }, content));
 
 describe('where the points come from', () => {
   test('a character level gives everybody 14 to give out, a class level none', () => {
@@ -209,6 +214,83 @@ describe("the class's own statistics give the most", () => {
   });
 });
 
+// What a point gives, on the characters of the game as they usually are
+// (test/helpers/usual-characters.js), from the first levels on, with their
+// blows counted fine, so that no rounding hides it. Their gear and
+// professions give them more of some statistics than the simulations'
+// players have, and a point of a statistic one has much of gives less.
+describe('on the characters as they are, a point gives what the game says', () => {
+  const FINE = 1000;
+  const raw = loadData();
+  for (const cls of raw.classes) cls.statDamage = cls.statDamage.map(([level, points]) => [level, points * FINE]);
+  const fine = buildContent(raw);
+  // What a tenth of all its points more in each statistic adds, from the
+  // spread the game advises; the best spread in tenths over the main one,
+  // Witalność and the second; and the advice against it.
+  const judged = usualCharacters(fine, FINE).map((one) => {
+    const { advice, main, second, as } = partsOf(one.character, fine);
+    const spread = (parts) => combatValues({ ...one.character, points: Object.fromEntries(ids.map((stat) => [stat, (one.sum * (parts[stat] ?? 0)) / 10])) }, one.equipped, fine);
+    const force = (parts) => Math.log(exactPower({ ...spread(parts), potions: 0 }, fine));
+    const more = (stat) => ({ ...advice, [stat]: (advice[stat] ?? 0) + 0.5 });
+    const advised = force(advice);
+    const gain = Object.fromEntries(ids.filter((stat) => !as[stat]).map((stat) => [stat, 2 * (force(more(stat)) - advised)]));
+    let best = advised;
+    for (let mine = 0; mine <= 10; mine++) for (let life = 0; mine + life <= 10; life++) best = Math.max(best, force({ [main]: mine, vitality: life, [second]: 10 - mine - life }));
+    const blow = (stat) => spread(more(stat)).damage / spread(advice).damage - 1;
+    return { ...one, name: `${one.character.evolution ?? one.character.classId} ${one.character.level}`, level: one.character.level, main, second, gain, loss: best - advised, allLife: force({ vitality: 10 }) - advised, wiser: blow('wisdom') / blow(main), own: ownStatsOf(one.character, fine) };
+  });
+  // From the two hundredth level on the game has a few characters of each
+  // class, whose gear gives them many times more of the main statistic than
+  // their own points do.
+  const usual = judged.filter(({ level }) => level < 200);
+
+  test('the main statistic, Witalność and the second one of the class are worth about as much', () => {
+    for (const { name, level, gain, main, second } of usual) {
+      const [mine, life, other] = [gain[main], gain.vitality, gain[second]];
+      assert.ok(life <= (level < 10 ? 1.6 : 1.4) * mine && life >= 0.6 * mine, `${name}: Witalność ${(life / mine).toFixed(2)} of the main one`);
+      assert.ok(other <= 1.2 * Math.max(mine, life) && other >= 0.38 * mine, `${name}: ${second} ${(other / mine).toFixed(2)} of the main one`);
+    }
+  });
+
+  test('no other statistic is worth more than two thirds of the main one', () => {
+    for (const { name, gain, main, own } of usual) {
+      for (const stat of Object.keys(gain).filter((one) => !own.includes(one))) assert.ok(gain[stat] <= 0.67 * gain[main], `${name}: ${stat} ${(gain[stat] / gain[main]).toFixed(2)} of the main one`);
+    }
+  });
+
+  test('„Rozdaj według klasy” is within a few hundredths of the best spread there is, and all in Witalność never beats it', () => {
+    for (const { name, loss } of judged) assert.ok(loss <= 0.045, `${name}: ${(100 * loss).toFixed(1)}% more elsewhere`);
+    for (const { name, allLife } of usual) assert.ok(allLife < 0, `${name}: all in Witalność`);
+    for (const { id } of content.classes) {
+      const these = judged.filter(({ character }) => character.classId === id);
+      const mean = these.reduce((sum, { loss }) => sum + loss, 0) / these.length;
+      assert.ok(mean <= 0.022, `${id}: ${(100 * mean).toFixed(1)}% on average`);
+    }
+  });
+
+  test('a point of Mądrość never strengthens the blows more than one of the main statistic, not even with the best gear', () => {
+    for (const { name, wiser } of judged) assert.ok(wiser <= 0.6, `${name}: ${wiser.toFixed(2)}`);
+    for (const level of LATE) {
+      for (const cls of ['mage', 'cleric']) {
+        const { character, equipped } = bestPlayerOf(cls, level, content);
+        const points = few(level) * 4;
+        const main = mainOf({ character, equipped, name: 'x' });
+        const at = (stat) => combatValues({ ...character, points: { ...character.points, [stat]: (character.points[stat] ?? 0) + points } }, equipped, content).damage;
+        assert.ok(at('wisdom') <= at(main), `${cls} ${level}`);
+      }
+    }
+  });
+
+  test('a statistic never names an effect that nothing the class has could use', () => {
+    const heals = (params) => ['heal', 'hot', 'partyHeal', 'partyShield', 'afterHeal', 'wall', 'chorus', 'afterChorus', 'reflect'].some((key) => params?.[key] !== undefined);
+    const uses = (classId) => [...content.skills, ...content.evolutionSkills].some((skill) => (skill.classId ?? content.evolutionsById[skill.evolution]?.classId) === classId && heals(skill.params));
+    for (const { id, statGives } of content.classes) if (!uses(id)) for (const [stat, effects] of Object.entries(statGives)) assert.equal(effects.heals, undefined, `${id} ${stat}`);
+    // The Strażnik and the Bastion strike with none of their skills: a side
+    // Intelekt strengthens what these skills hold back and heal.
+    assert.ok(statGivesOf({ classId: 'warrior', evolution: 'guardian' }, content).intellect.heals > 0);
+  });
+});
+
 describe('the classes keep their characters', () => {
   test('the Wojownik has the most HP and the Mag the least from a point, a Wojownik the most Pancerz', () => {
     const per = (classId, stat, effect) => content.classesById[classId].statGives[stat][effect] ?? 0;
@@ -225,7 +307,7 @@ describe('the classes keep their characters', () => {
         }
       }
       if (id !== 'cleric') for (const effect of ['heals', 'recovery']) assert.ok(per('cleric', 'wisdom', effect) > per(id, 'wisdom', effect), `${id} ${effect}`);
-      if (id !== 'mage') assert.ok(per('mage', 'wisdom', 'blows') > per(id, 'wisdom', 'blows'), id);
+      if (id !== 'mage') assert.ok(per('mage', 'wisdom', 'speed') > per(id, 'wisdom', 'speed'), id);
     }
   });
 
