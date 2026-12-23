@@ -585,7 +585,6 @@ describe('the Bractwa module through the API', () => {
         const feats = (value) => db().then((one) => one.prepare('UPDATE characters SET feats = ?').bind(JSON.stringify(value)).run());
         const stored = async () => JSON.parse((await row()).settlement);
         const claim = (master) => call('POST', '/api/brotherhoods/chapter', { cookie, body: { master } });
-        const waiting = async () => (await call('GET', '/api/character', { cookie })).data.character.settlementWaiting;
         await feats({ herbs: 7 });
         await repute({ herbalists: 0 });
         const look = await call('GET', '/api/brotherhoods', { cookie });
@@ -607,9 +606,8 @@ describe('the Bractwa module through the API', () => {
         assert.deepEqual((await stored()).masters.wiesna.open, { fact: 'herbs', base: 7, at: (await stored()).masters.wiesna.open.at });
         assert.equal((await claim('wiesna')).data.error.code, 'trial_not_done');
         assert.equal((await claim('nobody')).data.error.code, 'no_master');
-        // 20 herbs gathered since: the dot at the Osada, and „Odbierz”.
+        // 20 herbs gathered since: „Odbierz”. No dot, as nothing of the glade leads to the chapters now.
         await feats({ herbs: 27 });
-        assert.equal(await waiting(), true);
         const claimed = await claim('wiesna');
         assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
         assert.deepEqual([claimed.data.claimed.title, claimed.data.claimed.reputation, claimed.data.claimed.gift], ['Mięta czy melisa', 25, null]);
@@ -625,7 +623,6 @@ describe('the Bractwa module through the API', () => {
           ['jarogniew', ['Cicho']],
           ['sobieslawa', ['Cudzy towar']],
         ]);
-        assert.equal(await waiting(), false);
         assert.equal((await claim('wiesna')).status, 409);
         // At Znajomy the Osada's look opens it, counting from then on.
         await (await db()).prepare("UPDATE characters SET settlement = json_set(settlement, '$.reputation.herbalists', 50)").run();
@@ -662,11 +659,14 @@ describe('the Bractwa module through the API', () => {
         const look = await call('GET', '/api/brotherhoods', { cookie });
         // The seat's words say the chapters give reputation too.
         assert.match(look.data.brotherhoods.panel.how, /rozdziały opowieści mistrza/);
-        assert.deepEqual([(await character()).brotherhoodsWaiting, (await character()).osadaWaiting], [false, false]);
-        // Wiesna's first trial done: the Teren Bractw's dot, not the Osada's own, and the tab's.
-        await (await db()).prepare('UPDATE characters SET feats = ?').bind(JSON.stringify({ herbs: 23 })).run();
+        // The glade not seen yet: the Teren Bractw's dot, not the Osada's own, and the tab's.
         const ready = await character();
         assert.deepEqual([ready.brotherhoodsWaiting, ready.osadaWaiting, ready.settlementWaiting], [true, false, true]);
+        // A standing's reward waits in the Osada, where „Akceptacja Bractw” stays.
+        await repute({ herbalists: 60 });
+        assert.equal((await character()).osadaWaiting, true);
+        assert.equal((await call('POST', '/api/settlement/brotherhoods/reward', { cookie, body: { brotherhood: 'herbalists' } })).status, 200);
+        assert.equal((await character()).osadaWaiting, false);
       });
 
       test('a trial counts what the character can do: below Górnictwo’s level, hours on explorations', async () => {

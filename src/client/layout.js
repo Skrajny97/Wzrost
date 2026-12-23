@@ -708,7 +708,7 @@ const PARTS = {
       const grounds = Boolean(state.character.brotherhoodsWaiting);
       return [
         { id: 'osada', label: t('Osada'), icon: 'house', href: '#/osada', ready: Boolean(state.character.osadaWaiting), readyText: t('coś czeka') },
-        { id: 'bractwa', label: state.content.brotherhoodsGlade.name, icon: 'banner', href: GROUNDS, ready: grounds, readyText: t('nagroda czeka') },
+        { id: 'bractwa', label: state.content.brotherhoodsGlade.name, icon: 'banner', href: GROUNDS, ready: grounds, readyText: t('coś czeka') },
       ];
     }
     return (state.content.settlementPlaces ?? []).map((place) => ({ id: place.id, label: place.name, icon: PLACE_ICONS[place.id] ?? 'house', href: `#/osada/${place.id}`, lock: place.soon && t('wkrótce') }));

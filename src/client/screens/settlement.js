@@ -1948,13 +1948,12 @@ export function mountSettlement(container, { params = {} } = {}) {
         { class: 'settlement-board-view' },
         // On a computer the title and the Akceptacja Bractw stand beside the
         // board (styles.css), on a phone above it. With the Bractwa module
-        // (#366) the Osada lies under the Świat, and the Akceptacja Bractw
-        // moves to the seats of the Teren Bractw (screens/brotherhoods.js).
+        // (#366) the Osada lies under the Świat.
         h(
           'div',
           { class: 'settlement-board-side' },
           pageHeading(t('Osada: {name}', { name: data.name }), data.description, { back: worldOn() ? WORLD : null }),
-          !worldOn() && standingsPanel(),
+          standingsPanel(),
         ),
         h(
           'div',

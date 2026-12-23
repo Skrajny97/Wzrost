@@ -7,6 +7,7 @@ import {
   areaFor,
   autoDistribute,
   bagCapacity,
+  feastNear,
   shorterRest,
   spacePlaces,
   builderSpirit,
@@ -72,7 +73,6 @@ import {
   gainedTimePoints,
   goodStock,
   standingRewardsDue,
-  talesWaiting,
   ownDiscoveries,
   canonicalCounts,
   canonicalForeign,
@@ -369,7 +369,7 @@ async function canonicalMaterials(db, row) {
 // A character's row with its items, activities and camp buildings.
 async function playerOf(db, row) {
   await canonicalMaterials(db, row);
-  const [items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored, orders] = await db.batch([
+  const [items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored, orders, glade] = await db.batch([
     db.prepare('SELECT id, slot, data FROM items WHERE character_id = ? ORDER BY id').bind(row.id),
     db.prepare('SELECT * FROM activities WHERE character_id = ?').bind(row.id),
     db.prepare('SELECT * FROM avatar_activities WHERE character_id = ?').bind(row.id),
@@ -411,6 +411,9 @@ async function playerOf(db, row) {
     db.prepare('SELECT id, data FROM storage_items WHERE character_id = ? ORDER BY id').bind(row.id),
     // The orders of its queues in the Profesje (work-orders.js).
     db.prepare('SELECT * FROM work_orders WHERE character_id = ? ORDER BY id').bind(row.id),
+    // From when something waits on the brotherhoods' glade, and which feasts
+    // were kept there (brotherhood-place.js), only with the Bractwa module.
+    ...(brotherhoodsOn() ? [db.prepare("SELECT json_extract(state, '$.waits') AS waits, json_extract(state, '$.feasts') AS feasts FROM brotherhood_places WHERE character_id = ?").bind(row.id)] : []),
   ]);
   // Its guild's patron goes with the row, as weekFor reads the row alone.
   if (parcels.results[0]?.guild_patron) row.guild_patron = parcels.results[0].guild_patron;
@@ -431,6 +434,8 @@ async function playerOf(db, row) {
       ),
       activities.results[0] ?? null,
     ),
+    // What waits on the brotherhoods' glade (gladeWaiting), null before the first visit there.
+    glade: glade?.results[0] ?? null,
     // The items of the Przechowalnia, the oldest first, each with its own id
     // there (not an item's of the bag).
     stored: stored.results.map((item) => ({ id: item.id, ...JSON.parse(item.data) })),
@@ -1110,7 +1115,7 @@ export function settlementReroll(row, stored, board, orderId, now) {
 // at hand while the character is away, so every order counts then too.
 // Without `brotherhoods` the Osada's own, the brotherhoods' rewards apart
 // (the Świat's squares with the Bractwa module, characterView).
-function settlementWaiting(row, items, now, parcels = 0, { brotherhoods = true } = {}) {
+function settlementWaiting(row, items, now, parcels = 0) {
   if (!settlementOpen(row)) return false;
   if (parcels > 0) return true;
   const stored = JSON.parse(row.settlement ?? '{}');
@@ -1118,24 +1123,31 @@ function settlementWaiting(row, items, now, parcels = 0, { brotherhoods = true }
   if (stored.wanted?.taken?.beaten) return true;
   // An item of the Pustelnik's Komora Czasu with its time up (#548).
   if (chamberReady(stored.chamber, now)) return true;
-  if (brotherhoods && brotherhoodsWaiting(row)) return true;
+  if (standingWaiting(row)) return true;
   const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {} }, now);
   const goods = settlementGoods(row, items, now);
   const weekly = board.weekly && !board.weekly.done ? board.weekly.order : null;
   return [...board.slots.map((slot) => slot.order), weekly].some((order) => order && goodStock(order, goods, content()) >= order.count);
 }
 
-// Whether a brotherhood's reward for a new standing (593 A and B) or, with
-// the Bractwa module (#366), a master's chapter whose trial is done waits:
-// part of the Osada tab's dot, and with the module the Teren Bractw
-// square's on the Świat (src/client/screens/brotherhoods.js).
-function brotherhoodsWaiting(row) {
-  if (!settlementOpen(row)) return false;
+// Whether a brotherhood's reward for a new standing (593 A and B) waits in
+// the Osada's „Akceptacja Bractw”: part of the Osada tab's dot.
+function standingWaiting(row) {
   const stored = JSON.parse(row.settlement ?? '{}');
   const rewarded = stored.rewarded ?? {};
-  if (content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, stored.reputation?.[one.id] ?? 0, rewarded[one.id] ?? 0, content()))) return true;
-  // A master's chapter, its reward waiting (brotherhood-tales.js).
-  return brotherhoodsOn() && talesWaiting(stored, JSON.parse(row.feats ?? '{}'), content());
+  return content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, stored.reputation?.[one.id] ?? 0, rewarded[one.id] ?? 0, content()));
+}
+
+// Whether something waits on the brotherhoods' glade (the Bractwa module,
+// brotherhood-place.js), for the Teren Bractw's square on the Świat: the
+// first visit, whatever its people wait with (waitsFrom, reckoned when the
+// place was last kept), or an old feast not kept yet.
+function gladeWaiting({ row, glade }, now) {
+  if (!settlementOpen(row) || !content().brotherhoodPlace) return false;
+  if (!glade) return true;
+  if (glade.waits !== null && glade.waits <= now) return true;
+  const day = questPeriod('daily', now, content()).key;
+  return feastNear({ feasts: JSON.parse(glade.feasts ?? '{}') }, day, content())?.in === 0;
 }
 
 // What a period's quests are drawn from: the character as it is, whether its
@@ -2168,8 +2180,8 @@ export function characterView(player, now) {
   // With the Bractwa module (#366) what waits on the Teren Bractw and what
   // in the Osada itself apart, for the Świat's two squares; the tab's dot
   // is either. Without it, the Osada's dot as before.
-  const grounds = brotherhoodsOn() ? brotherhoodsWaiting(row) : null;
-  const osada = settlementWaiting(row, items, now, player.marketWaiting, { brotherhoods: grounds === null });
+  const grounds = brotherhoodsOn() ? gladeWaiting(player, now) : null;
+  const osada = settlementWaiting(row, items, now, player.marketWaiting);
   const character = engineCharacter(row);
   const spent = spentPoints(character);
   const equipped = equippedItems(player);

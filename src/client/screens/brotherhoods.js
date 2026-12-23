@@ -77,7 +77,7 @@ export function mountWorld(container) {
       squareDoors(
         [
           { id: 'osada', art: 'world-settlement', name: t('Osada'), hash: '#/osada', dot: osada ? t('coś czeka') : null },
-          { id: 'bractwa', art: 'world-brotherhoods', name: glade.name, hash: GROUNDS, dot: grounds ? t('nagroda czeka') : null },
+          { id: 'bractwa', art: 'world-brotherhoods', name: glade.name, hash: GROUNDS, dot: grounds ? t('coś czeka') : null },
         ],
         { label: t('Świat'), guide: 'world', open: (event, hash) => openView(event, hash, WORLD_KEY) },
       ),

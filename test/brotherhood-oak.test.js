@@ -114,3 +114,16 @@ test('Noc Kupały: two people the player names become friends, but not two who h
   assert.equal(e.prospectOf(next, 'goworek', 'herb-room', content).friend, 'nawojka');
   assert.equal(e.takeRoad({ ...next, rooms: { ...next.rooms, 'hunters-store': { ...next.rooms.kitchen, level: 2 } }, people: { ...next.people, stronislawa: { ...next.people.stronislawa, room: 'hunters-store' } } }, 'forest', ['nawojka', 'goworek'], content)?.roads[0].friends, true);
 });
+
+test('what waits for the player: a full room by its hour, the wagon and those on the road by theirs, a thanks at once', () => {
+  const quiet = (change = {}) => { const place = fresh({ boughs: {}, ...change }); for (const room of Object.values(place.rooms)) room.aim = 'house'; return place; };
+  assert.equal(e.waitsFrom(quiet(), content), null);
+  const room = quiet();
+  room.rooms['herb-room'].aim = 'you';
+  const at = e.waitsFrom(room, content);
+  assert.ok(at > 12 * HOUR && at < 3 * DAY, `${at / HOUR} h`);
+  const later = e.placeAt(room, { now: at, day: 'd1', levels: LEVELS, seed: 's' }, content);
+  assert.ok(e.pileOf(later.rooms['herb-room']) > 0.9 * e.roomHolds(later, 'herb-room', content));
+  assert.equal(e.waitsFrom(quiet({ wagon: { ...room.wagon, until: 5 * HOUR, comes: { back: 'gold', hours: 2 } } }), content), 5 * HOUR);
+  assert.equal(e.waitsFrom(quiet({ taught: [{ master: 'wiesna', person: 'gniewko' }] }), content), quiet().at);
+});

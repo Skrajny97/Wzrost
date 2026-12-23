@@ -12,7 +12,7 @@
 
 import { liked, likedMore } from './brotherhood-life.js';
 import { boughGrown, oakOf } from './brotherhood-place.js';
-import { HOUR, areFriends, atHand, atTable, goodOf, haveQuarrelled, houseNeeds, knownKeys, placeRules, roomOf, tradesOf } from './brotherhood-work.js';
+import { HOUR, areFriends, atHand, atTable, goodOf, haveQuarrelled, houseNeeds, knownKeys, minutesAnHour, pileOf, placeRules, roomHolds, roomOf, tradesOf } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -199,4 +199,32 @@ function giftsOf(place, { minutes, levels, seed }, content) {
     if (good) goods[`${kind}:${key}`] = { ...good, count: good.count + (goods[`${kind}:${key}`]?.count ?? 0) };
   }
   return Object.values(goods);
+}
+
+// What waits for the player.
+
+/**
+ * The moment from which something on the glade waits for the player, for the
+ * dot at the Świat: now with a trouble, a thanks to hear, an acorn to use or
+ * goods brought and not taken, else when the wagon or somebody from the road
+ * comes back or a room is full. Null while nothing will by itself. A feast
+ * waits by its day (`feastNear`).
+ * @param {Place} place
+ * @param {Content} content
+ * @returns {number | null}
+ */
+export function waitsFrom(place, content) {
+  const thanks = place.asks.some((ask) => ask.done) || place.taught.length > 0;
+  if (place.trouble || thanks || leavesReady(place, content).length > 0) return place.at;
+  /** @type {number[]} */
+  const times = place.roads.map((road) => (road.back ? place.at : road.until));
+  if (place.wagon.comes) times.push(place.wagon.until ?? place.at);
+  for (const [id, record] of Object.entries(place.rooms)) {
+    if (record.aim !== 'you' || !record.make) continue;
+    const pace = minutesAnHour(place, id, { fed: 1, sharp: 1 }, content);
+    const left = roomHolds(place, id, content) - pileOf(record);
+    if (left <= 1e-9 && pileOf(record) > 0) times.push(place.at);
+    else if (pace > 0) times.push(place.at + Math.ceil(left / pace) * HOUR);
+  }
+  return times.length > 0 ? Math.min(...times) : null;
 }

@@ -98,6 +98,7 @@ import {
   wagonLeaves,
   wagonWeek,
   waitingIn,
+  waitsFrom,
   wantsHome,
   wayCost,
   wayGains,
@@ -152,8 +153,11 @@ async function readPlace(db, row, now) {
   return { place: startPlace({ now, day, levels: levelsOf(row), seed: String(row.id), standings }, content()), version: null, moved: true };
 }
 
-// The writes that keep a place, only while the one read is still there.
-function placeWrites(db, row, place, version) {
+// The writes that keep a place, only while the one read is still there, with
+// the moment something there waits for the player from (`waits`): the
+// character's view reads it alone, for the dot at the Świat (characters.js).
+function placeWrites(db, row, now, version) {
+  const place = { ...now, waits: waitsFrom(now, content()) };
   if (version === null) return [db.prepare('INSERT INTO brotherhood_places (character_id, state) VALUES (?, ?)').bind(row.id, JSON.stringify(place))];
   return [
     assertion(db, '(SELECT version FROM brotherhood_places WHERE character_id = ?) = ?', [row.id, version]),

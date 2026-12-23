@@ -62,6 +62,7 @@ import { createRng } from './rng.js';
  * @property {{ id: string, beside: string, until: number, week: number }} [feast] The last feast kept: who sat beside the player, till when its evening goes on and till when it helps.
  * @property {[string, string][]} [friends] Those who became friends on a feast.
  * @property {string[]} [leaves] The oak's privileges taken.
+ * @property {number | null} [waits] The moment something waits for the player from, as kept (waitsFrom).
  * @property {{ id: string, talks: string[], gifts: number, scenes: number }} day What was done on the narrator's day `id`.
  */
 /** @typedef {{ kind: string, key: string, count: number }} Good */

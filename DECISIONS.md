@@ -3672,7 +3672,7 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 
 ## Bractwa: przekazanie modułu, od ocen autora do „włącz” (23.12.2026)
 
-**Nic z tego nie włącza się bez jasnego słowa autora.** Kod polany stoi na gałęzi `ccr-brac-place` (kroki od pierwszego do piątego, za flagą `BROTHERHOODS`). Ta strona mówi, co zrobić z odpowiedziami, co przełącza flaga i co trzeba zrobić w dniu, w którym autor powie „włącz”.
+**Nic z tego nie włącza się bez jasnego słowa autora.** Kod polany (kroki od pierwszego do piątego) stoi na gałęzi roboczej za flagą `BROTHERHOODS`. Ta strona mówi, co zrobić z odpowiedziami, co przełącza flaga i co trzeba zrobić w dniu, w którym autor powie „włącz”.
 
 ### Kolejność odpowiedzi autora
 
@@ -3693,7 +3693,8 @@ Odpowiedzi można brać w tej kolejności, bo późniejsze rysunki i testy zale�
 Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na wersji testowej. Działa tylko razem z `SETTLEMENT`. Włączona zmienia naraz:
 
 - **Świat i Teren Bractw.** Zakładka Osady staje się Światem z dwoma kwadratami, a Teren Bractw to polana z chatami (`/api/brotherhoods/place…`, tabela `brotherhood_places`).
-- **Panel „Akceptacja Bractw” znika z Osady,** a z nim przycisk „Odbierz” przy nagrodzie za stopień. Miał być na ekranach siedzib, do których z nowej polany nic już nie prowadzi (zob. niżej).
+- **Panel „Akceptacja Bractw”** z nagrodą za stopień zostaje w Osadzie jak dziś, a jego kropka świeci przy Osadzie. Przez chwilę flaga przenosiła go na ekrany siedzib, do których z nowej polany nic już nie prowadzi, więc nagrody nie dałoby się odebrać (poprawione 23.12.2026).
+- **Kropka przy Terenie Bractw** świeci przed pierwszą wizytą, a potem, gdy na polanie coś czeka: kłopot, podziękowanie, żołądź, pełna izba, wóz albo ktoś z powrotem z drogi, i w dni święta, którego jeszcze nie było (`waitsFrom` w `src/engine/brotherhood-oak.js`).
 - **Stary moduł:** stopnie Brat i Mistrz, rangi, dary i opowieści mistrzów, Kontrakty Kupców, tytuły w Osiągnięciach. Dąb zastępuje stopnie, rangi, dary i Kontrakty.
 - **Trofea:** stwory zostawiają trofea, Encyklopedia ma ich zakładkę, a Sala trofeów liczy trofea zamiast całych rodzin (1871 A; 3369 E pyta autora, czy zostaje przy rodzinach). Do tego Łowisko.
 - **24 zdarzenia Bractw na wyprawach** (1810 A), które są na razie tylko na gałęzi roboczej.
@@ -3701,15 +3702,13 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 
 ### Do zrobienia przed włączeniem
 
-1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Przy łączeniu z gałęzią roboczą kolidują cztery pliki: `DECISIONS.md`, `data/en/scope.json`, `src/client/art.js` i `src/client/screens/brotherhoods.js` (tam są jeszcze zwarte ekrany siedzib z 19.12.2026, zastąpione przez polanę).
+1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Od 23.12.2026 moduł jest też na gałęzi roboczej, za wyłączoną flagą.
 2. **Policzyć przywileje od nowa:** `node tools/brotherhood-oak-worth.mjs`. Założenia, których silnik nie mierzy, są opisane na początku pliku. Suma po roku ma być blisko 15% dnia. Dziś, po 3369 A do H, wychodzi około 23% przy najlepszej kolejności wybierania i 16% przy losowej, razem z towarem polany.
 3. **Zbudować działanie przywilejów w reszcie gry,** każdy tam, gdzie mówi lista w raporcie do 3369. Dwie zasady: „Twoje listy gończe” płacą według wybranej krainy, a przy „Oszczędnym kowalu” rozbiórka nie oddaje więcej części, niż przedmiot kosztował.
 4. **W tym samym kroku usunąć** Brata i Mistrza, rangi, dary i Kontrakty (`merchant-contracts.js`, `contracts.js`, `ranks`, `rewards` i `perks` w `brotherhoodsModule`) razem z ich testami.
-5. **Oddać graczom panel stopni i nagrodę za stopień.** Najprościej: „Akceptacja Bractw” zostaje w Osadzie jak dziś.
-6. **Kropka przy Świecie** nie wie jeszcze o polanie: liczy tylko nagrody za stopnie i stare opowieści (`brotherhoodsWaiting` w `src/server/characters.js`).
-7. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Potrzebny jest nowy tekst, zgoda autora na polski i nowe nagrania.
-8. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
-9. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
+5. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Potrzebny jest nowy tekst, zgoda autora na polski i nowe nagrania.
+6. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
+7. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
 
 **Pytania do autora, na które nie ma odpowiedzi:**
 

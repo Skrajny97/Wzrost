@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
+import { waitsFrom } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -460,6 +461,25 @@ for (const on of [true, false]) {
       assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
       assert.deepEqual((await look()).oak, { leaves: [first], ready: [] });
       assert.equal((await post('leaf', { leaf: 'nothing' })).status, 409);
+    });
+
+    test('the dot at the Świat: before the first visit, and whenever something on the glade waits', async () => {
+      const dot = async () => (await call('GET', '/api/character', { cookie })).data.character.brotherhoodsWaiting;
+      assert.equal(await dot(), true, 'nobody has been there yet');
+      // On the days of a feast not kept yet the dot is there anyway.
+      const { feast } = await look();
+      const calm = feast?.in === 0;
+      assert.equal(await dot(), calm);
+      const waits = async (change) => {
+        const place = await state();
+        change(place);
+        place.waits = waitsFrom(place, content);
+        await keep(place);
+        return dot();
+      };
+      assert.equal(await waits((place) => { place.boughs.smiths = content.brotherhoodPlace.oak.acorns.smiths[0]; }), true, 'an acorn');
+      assert.equal(await waits((place) => { place.boughs = {}; place.leaves = ['transfer']; place.roads = [{ way: 'forest', who: ['gniewko'], until: Date.now() + HOUR, back: false }]; }), calm, 'still on the road');
+      assert.equal(await waits((place) => { place.roads[0].until = Date.now() - HOUR; }), true, 'back');
     });
 
     test('a feast is kept only on its days, and then everybody is under the oak', async () => {
