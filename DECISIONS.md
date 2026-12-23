@@ -3782,6 +3782,7 @@ Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-s
 2. Zmęczona osoba miała podpowiedź, żeby przenieść ją do łóżka, także wtedy, gdy na polanie nie było jeszcze żadnej sypialni. Podpowiedź o łóżku pokazuje się teraz tylko wtedy, gdy łóżko jest.
 3. Łowisko trwa godzinę dla każdego, tak jak chciał autor (2249) i jak mówi narrator. Od 20. do 24. poziomu trwało pół godziny, bo tyle trwa tam najdłuższa eksploracja.
 4. Obraz dębu w wąskim oknie na zwykłym monitorze był tak mały, że nazwy konarów i przywilejów zachodziły na siebie. Teraz wypełnia okno.
+5. Samouczki Osady (20. poziom) i Labiryntu stawały przy zakładce Świat: narrator szukał dawnej zakładki Osady i nie znajdował. Teraz wskazuje Świat, a z niego sam prowadzi dalej.
 
 **Dane poprawia się od teraz wprost w plikach JSON.** Skrypty, którymi powstały, były robocze i nie ma ich w repozytorium.
 

@@ -251,3 +251,20 @@ test("the Portale and the Szybkie Polowanie go on from the Walka's board of squa
   narrator.narrate();
   globalThis.location.hash = '#/walka';
 });
+
+// With the Bractwa module the Osada's tab opens the Świat with its two
+// squares: the tab the narrator points at leads there, and he goes on to the
+// Osada, or to the Labirynt in its Sala prób, by himself.
+test('the Osada and the Labirynt go on from the Świat of the Bractwa module', () => {
+  state.user = { skipTutorials: false };
+  const others = (chapter) => state.content.tutorial.lines.filter((line) => line.chapter !== chapter).map((line) => line.id);
+  for (const [chapter, welcome, level, target] of [['settlement', 'settlement-welcome', 20, '#/osada'], ['labyrinth', 'labyrinth-welcome', 60, '#/osada/trial-hall']]) {
+    state.character = { ...character({ read: [...others(chapter), welcome], level, features: ['community', 'labyrinth'] }), labyrinth: {} };
+    globalThis.location.hash = '#/swiat';
+    narrator.narrate('#/swiat');
+    assert.equal(globalThis.location.hash, target, chapter);
+  }
+  state.character = null;
+  narrator.narrate();
+  globalThis.location.hash = '#/walka';
+});

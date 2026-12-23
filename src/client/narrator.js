@@ -205,6 +205,14 @@ const settlementDue = (hash, read) =>
   !read.has('settlement-ending');
 const settlementTour = (hash, read) => settlementDue(hash, read) && read.has('settlement-welcome');
 const settlementHere = (hash, read) => onSettlement(hash) && settlementTour(hash, read);
+// [Bractwa]
+// Where the Bractwa module is on, the Osada's tab opens the Świat with its
+// two squares (screens/brotherhoods.js): the narrator goes on from there.
+const onWorld = (hash) => hash === '#/swiat';
+// [Bractwa: else]
+// const onWorld = () => false;
+// [/Bractwa]
+const settlementTrip = (hash, read) => (onWorld(hash) && settlementTour(hash, read) && !read.has('settlement-board') ? '#/osada' : null);
 // After the board's tour, each of the Osada's places is told on its first
 // visit, step by step (the author: "Samouczek Osady by obejmował wszystko
 // krok po kroku"): the Karczma, the Zaklinaczka, the Pustelnik, the
@@ -340,7 +348,7 @@ const labyrinthHere = (hash, read) => onLabyrinth(hash) && labyrinthTour(hash, r
 // From any of the Osada's screens, which the lead opens, on to the Sala prób
 // at its Labirynt tab (its first, screens/settlement.js).
 const labyrinthTrip = (hash, read) =>
-  hash.startsWith('#/osada') && !onLabyrinth(hash) && labyrinthTour(hash, read) && !read.has('labyrinth-map') ? '#/osada/trial-hall' : null;
+  (hash.startsWith('#/osada') || onWorld(hash)) && !onLabyrinth(hash) && labyrinthTour(hash, read) && !read.has('labyrinth-map') ? '#/osada/trial-hall' : null;
 // No chapter waits: only then a line of a single place comes (the Osada's,
 // Szybkie Polowanie's, the Gildia's, the Warownia's and the other places').
 const chaptersDone = (read) =>
@@ -599,8 +607,9 @@ const BEATS = {
   'crafting-ending': { when: craftingHere },
   // The Osada chapter, after the Rzemiosło.
   'settlement-welcome': { when: settlementDue },
-  'settlement-lead': { place: '.nav-item[href="#/osada"]', when: (hash, read) => settlementTour(hash, read) && !hash.startsWith('#/osada') },
-  'settlement-board': { place: mark('osada-board'), when: settlementHere },
+  // Its tab, whatever it opens.
+  'settlement-lead': { place: '#nav-main > .nav-item[data-tab="osada"]', when: (hash, read) => settlementTour(hash, read) && !hash.startsWith('#/osada') && !onWorld(hash) },
+  'settlement-board': { place: mark('osada-board'), go: settlementTrip, when: settlementHere },
   // At the Akceptacja Bractw over the board, where the standings are.
   'settlement-brotherhoods': { place: mark('osada-standings'), when: settlementHere },
   'settlement-ending': {
@@ -696,8 +705,8 @@ const BEATS = {
   // fighters with the HP they carry, the day's levels and its rewards.
   'labyrinth-welcome': { when: labyrinthDue },
   'labyrinth-lead': {
-    place: '.nav-item[href="#/osada"]',
-    when: (hash, read) => labyrinthTour(hash, read) && !hash.startsWith('#/osada') && !read.has('labyrinth-map'),
+    place: '#nav-main > .nav-item[data-tab="osada"]',
+    when: (hash, read) => labyrinthTour(hash, read) && !hash.startsWith('#/osada') && !onWorld(hash) && !read.has('labyrinth-map'),
   },
   'labyrinth-map': { place: mark('labyrinth-map'), go: labyrinthTrip, when: labyrinthHere },
   'labyrinth-wounds': { place: mark('labyrinth-party'), when: labyrinthHere },
