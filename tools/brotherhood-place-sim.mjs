@@ -178,8 +178,9 @@ function dayOf(place, roads, timber) {
 // The most the finished place can bring in a day at `level`, with the huts' `ways`: people moved about till no move adds to it, with the best
 // of a few sets of roads.
 const ROADS = [[], [['forest', ['zegota']]], [['forest', ['zegota', 'dzierzka']]], [['mine', ['dobrochna']]], [['forest', ['zegota', 'dzierzka']], ['mine', ['dobrochna']]], [['forest', ['zegota', 'dzierzka']], ['mine', ['dobrochna', 'pakoslawa']]]];
-export const BEST_WAYS = { hunters: 'far-trails', merchants: 'great-market', herbalists: 'great-garden', smiths: 'good-steel' };
-export function mostWorth(level, ways = BEST_WAYS, timber = 0.6) {
+// The way of each hut that adds the most by itself, whichever ways the data has.
+export const bestWays = (level) => Object.fromEntries(content.brotherhoodPlace.huts.filter((hut) => hut.ways.length > 1).map((hut) => [hut.id, hut.ways.map((way) => [mostWorth(level, { [hut.id]: way.id }), way.id]).sort((a, b) => b[0] - a[0])[0][1]]));
+export function mostWorth(level, ways = bestWays(level), timber = 0.6) {
   const { people, rooms, levels } = content.brotherhoodPlace; const start = e.startPlace({ now: 0, day: '0', levels: levelsAt(level), seed: 's' }, content); let best = 0;
   for (const roads of ROADS) {
     let place = { ...start, ways, works: 44, opened: ['fire', 'notebook'], stores: { food: 200, tools: 150, medicine: 15 }, rooms: Object.fromEntries(rooms.map(({ id }) => [id, { ...start.rooms.kitchen, level: levels }])), people: Object.fromEntries(people.map((one) => [one.id, start.people[one.id] ?? { room: null, points: 0, tired: 0 }])) };

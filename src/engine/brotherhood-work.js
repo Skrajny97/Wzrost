@@ -162,6 +162,15 @@ export function fitOf(place, personId, roomId, content) {
 }
 
 /**
+ * What a hut has become: the way chosen for it, as the data has it now. One
+ * the data no longer has counts as not chosen, so the player chooses again.
+ * @param {Place} place
+ * @param {any} hut
+ * @returns {Record<string, any> | null}
+ */
+export const wayOf = (place, hut) => hut.ways.find((/** @type {any} */ way) => way.id === place.ways[hut.id]) ?? null;
+
+/**
  * What the huts' ways add of a power (`powers` of each way in the data),
  * those chosen so far together; 0 without any.
  * @param {Place} place
@@ -169,7 +178,7 @@ export function fitOf(place, personId, roomId, content) {
  * @param {Content} content
  * @returns {number}
  */
-export const wayPower = (place, name, content) => rules(content).huts.reduce((/** @type {number} */ sum, /** @type {any} */ hut) => sum + (hut.ways.find((/** @type {any} */ way) => way.id === place.ways[hut.id])?.powers[name] ?? 0), 0);
+export const wayPower = (place, name, content) => rules(content).huts.reduce((/** @type {number} */ sum, /** @type {any} */ hut) => sum + (wayOf(place, hut)?.powers[name] ?? 0), 0);
 
 /**
  * What a power of the rooms is at the levels they have now (`powers` in the

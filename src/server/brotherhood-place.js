@@ -89,6 +89,7 @@ import {
   wantsHome,
   wayCost,
   wayGains,
+  wayOf,
   wayPower,
   waysOpen,
   workCost,
@@ -461,7 +462,7 @@ export function placeView(player, place, now) {
     huts: huts.map((hut) => {
       const own = rooms.filter((room) => room.hut === hut.id && place.rooms[room.id]);
       const cellar = own.find((room) => room.at === 'cellar');
-      return { id: hut.id, brotherhood: hut.brotherhood, name: hut.name, floors: own.filter((room) => room.at === 'floor').map(roomView), cellar: cellar ? roomView(cellar) : null, way: place.ways[hut.id] ? wayView(place.ways[hut.id]) : null, ways: waysOpen(place, hut.id, game).map((way) => wayView(way.id)) };
+      return { id: hut.id, brotherhood: hut.brotherhood, name: hut.name, floors: own.filter((room) => room.at === 'floor').map(roomView), cellar: cellar ? roomView(cellar) : null, way: wayOf(place, hut) ? wayView(place.ways[hut.id]) : null, ways: waysOpen(place, hut.id, game).map((way) => wayView(way.id)) };
     }),
     people: Object.entries(place.people).map(([id, one]) => {
       const person = personOf(id, game);

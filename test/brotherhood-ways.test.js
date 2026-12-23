@@ -20,48 +20,70 @@ function whole(change = {}) {
   return { ...place, works: 44, stores: { food: 250, tools: 190, medicine: 20 }, ...change };
 }
 const pace = (place, room) => e.minutesAnHour(place, room, { fed: 1, sharp: 1 }, content);
-const chosen = (hut, way) => ({ ...whole(), ways: { [hut]: way } });
+// The rules with ways of the tests' own: which ways the game has, and what each gives, is a matter of data alone.
+const withWays = (hut, ways) => ({ ...content, brotherhoodPlace: { ...rules, huts: rules.huts.map((one) => ({ ...one, ways: one.id === hut ? ways : [] })) } });
+const TWO = [{ id: 'one', powers: { allMore: 0.1 } }, { id: 'other', powers: { allMore: 0.2 } }];
 
 test('a hut chooses one of its two ways once all its rooms stand, for good', () => {
+  const two = withWays('merchants', TWO);
   const place = whole();
   const { granary, ...rooms } = place.rooms;
-  assert.deepEqual(e.waysOpen({ ...place, rooms }, 'merchants', content), [], 'the Spichlerz is missing');
-  assert.equal(e.waysOpen(place, 'merchants', content).length, 2);
-  assert.equal(e.chooseWay(place, 'merchants', 'good-steel', content), null, 'not another hut\'s way');
-  const next = e.chooseWay(place, 'merchants', 'tavern', content);
-  assert.equal(next.ways.merchants, 'tavern');
-  assert.equal(e.chooseWay(next, 'merchants', 'great-market', content), null);
-  assert.equal(e.waysOpen(next, 'smiths', content).length, 2, 'the others still choose');
+  assert.deepEqual(e.waysOpen({ ...place, rooms }, 'merchants', two), [], 'the Spichlerz is missing');
+  assert.equal(e.waysOpen(place, 'merchants', two).length, 2);
+  assert.equal(e.chooseWay(place, 'merchants', 'a third', two), null);
+  const next = e.chooseWay(place, 'merchants', 'other', two);
+  assert.equal(next.ways.merchants, 'other');
+  assert.equal(e.wayPower(next, 'allMore', two), 0.2);
+  assert.equal(e.chooseWay(next, 'merchants', 'one', two), null);
+  for (const hut of rules.huts) assert.equal(e.waysOpen(place, hut.id, content).length, hut.ways.length, hut.id);
 });
 
-test('what each way does', () => {
+test('a way the data no longer has: the hut chooses again, and with fewer than two there is nothing to choose', () => {
+  const place = { ...whole(), ways: { merchants: 'gone' } };
+  const two = withWays('merchants', TWO);
+  assert.equal(e.wayPower(place, 'allMore', two), 0);
+  assert.equal(e.chooseWay(place, 'merchants', 'one', two).ways.merchants, 'one');
+  for (const ways of [[], TWO.slice(0, 1)]) assert.deepEqual(e.waysOpen(place, 'merchants', withWays('merchants', ways)), []);
+});
+
+test('what each power of a way does', () => {
   const place = whole();
-  assert.equal(e.houseNeeds(chosen('hunters', 'big-kitchen'), content).food, e.houseNeeds(place, content).food / 2);
-  assert.ok(pace(chosen('hunters', 'big-kitchen'), 'kitchen') > pace(place, 'kitchen'));
-  const brings = (one) => e.roadBrings(e.takeRoad(one, 'forest', ['zegota'], content).roads[0], { levels: LEVELS, seed: 's', mayFind: false }, content).goods[0].count;
-  assert.ok(Math.abs(brings(chosen('hunters', 'far-trails')) / brings(place) - 1.5) < 0.02);
-  const market = chosen('merchants', 'great-market');
-  assert.ok(e.dearer(market, market.wagon.dear, content) > e.dearer(place, place.wagon.dear, content));
-  assert.deepEqual([e.dearer(place, place.wagon.next, content), e.dearer(market, market.wagon.next, content)], [1, 1.75]);
-  assert.equal(e.restAfter(chosen('merchants', 'tavern'), content), e.restAfter(place, content) + 1);
-  assert.ok(pace(chosen('merchants', 'tavern'), 'gallery') > pace(place, 'gallery'));
-  assert.ok(pace(chosen('herbalists', 'great-garden'), 'drying-loft') > 1.19 * pace(place, 'drying-loft'));
-  assert.equal(pace(chosen('herbalists', 'great-garden'), 'forge'), pace(place, 'forge'));
-  // The Lecznica: half the sleep, and nobody ever unwell.
-  const slept = (one) => e.moveTo(one, 'gniewko', 'smiths-beds', content).people.gniewko.asleep;
-  assert.equal(slept(chosen('herbalists', 'infirmary')), slept(place) / 2);
-  let well = chosen('herbalists', 'infirmary');
-  for (let day = 1; day < 90; day += 1) well = { ...at(well, day * DAY, `2027-03-${day}`), trouble: null };
-  assert.equal(well.unwell, null);
-  assert.equal(e.houseNeeds(chosen('smiths', 'good-steel'), content).tools, 0);
-  assert.ok(pace(chosen('smiths', 'good-steel'), 'kitchen') > pace(place, 'kitchen'));
-  assert.equal(pace(chosen('smiths', 'deep-mine'), 'gallery'), 2 * pace(place, 'gallery'));
+  // A place whose Strażnica has a way with these powers alone, and its rules.
+  const having = (powers) => [{ ...whole(), ways: { hunters: 'one' } }, withWays('hunters', [{ id: 'one', powers }, TWO[1]])];
+  const paceOf = (room, powers) => e.minutesAnHour(having(powers)[0], room, { fed: 1, sharp: 1 }, having(powers)[1]);
+  const near = (one, other) => assert.ok(Math.abs(one - other) < 0.001 * other, `${one} against ${other}`);
+  near(e.houseNeeds(...having({ eatsLess: 0.5 })).food, e.houseNeeds(place, content).food / 2);
+  assert.equal(e.houseNeeds(...having({ wearsLess: 1 })).tools, 0);
+  assert.ok(paceOf('drying-loft', { 'more:drying-loft': 0.2 }) > 1.1 * pace(place, 'drying-loft'));
+  assert.equal(paceOf('forge', { 'more:drying-loft': 0.2 }), pace(place, 'forge'));
+  for (const room of ['kitchen', 'forge', 'gallery']) assert.ok(paceOf(room, { allMore: 0.05 }) > pace(place, room) && paceOf(room, { mood: 0.05 }) > pace(place, room), room);
+  assert.equal(e.restAfter(...having({ longerDays: 1 })), e.restAfter(place, content) + 1);
+  const brings = (one, game) => e.roadBrings(e.takeRoad(one, 'forest', ['zegota'], game).roads[0], { levels: LEVELS, seed: 's', mayFind: false }, game).goods[0].count;
+  assert.ok(Math.abs(brings(...having({ roadsMore: 0.5 })) / brings(place, content) - 1.5) < 0.02);
+  // The market: more for the goods of this week, and of the next one as well.
+  const { wagon } = place;
+  const [market, both] = having({ dearer: 0.25, dearSoon: 1 });
+  assert.deepEqual([wagon.dear, wagon.next].map((kind) => e.dearer(place, kind, content)), [1.5, 1]);
+  assert.deepEqual([wagon.dear, wagon.next].map((kind) => e.dearer(market, kind, both)), [1.75, 1.75]);
+  // Half the sleep, and nobody ever unwell.
+  const slept = (one, game) => e.moveTo(one, 'gniewko', 'smiths-beds', game).people.gniewko.asleep;
+  assert.equal(slept(...having({ sleepsLess: 0.5 })), slept(place, content) / 2);
+  const illDays = (one, game) => {
+    let [well, ill] = [one, 0];
+    for (let day = 1; day < 90; day += 1) {
+      well = { ...e.placeAt(well, { now: day * DAY, day: `2027-03-${day}`, levels: LEVELS, seed: 's' }, game), trouble: null };
+      if (well.unwell || Object.values(well.people).some((person) => person.sick)) ill += 1;
+    }
+    return ill;
+  };
+  assert.equal(illDays(...having({ neverIll: 1 })), 0);
+  assert.ok(illDays(place, content) > 0);
   assert.ok(e.offersOf('gallery', { roomLevel: 1, levels: LEVELS, week: 1, seed: 's', any: true }, content).length > 9);
 });
 
 test('the two ways of a hut tempt alike: neither is worth much more than the other to whoever plays best', () => {
   const plain = mostWorth(120, {});
-  for (const hut of rules.huts) {
+  for (const hut of rules.huts.filter((each) => each.ways.length === 2)) {
     const [one, other] = hut.ways.map((way) => (mostWorth(120, { [hut.id]: way.id }) - plain) / INCOME[120][0]);
     assert.ok(one > 0.003 && other > 0.003 && Math.max(one, other) / Math.min(one, other) < 2, `${hut.id}: ${one} ${other}`);
   }

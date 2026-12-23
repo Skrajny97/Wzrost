@@ -418,12 +418,13 @@ for (const on of [true, false]) {
         kept.people.gniewko.points = 600;
       });
       const smiths = view.huts.find((hut) => hut.id === 'smiths');
-      assert.deepEqual(smiths.ways.map((way) => way.name), ['good-steel', 'deep-mine'].map((id) => words.ways[id].name));
+      const [first, second] = content.brotherhoodPlace.huts.find((hut) => hut.id === 'smiths').ways.map((way) => way.id);
+      assert.deepEqual(smiths.ways.map((way) => way.name), [first, second].map((id) => words.ways[id].name));
       assert.deepEqual(view.huts.filter((hut) => hut.ways.length > 0).map((hut) => hut.id), ['smiths']);
-      const taps = await Promise.all([1, 2].map(() => post('way', { hut: 'smiths', way: 'deep-mine' })));
+      const taps = await Promise.all([1, 2].map(() => post('way', { hut: 'smiths', way: second })));
       assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
-      assert.equal((await post('way', { hut: 'smiths', way: 'good-steel' })).status, 409);
-      assert.equal((await look()).huts.find((hut) => hut.id === 'smiths').way.id, 'deep-mine');
+      assert.equal((await post('way', { hut: 'smiths', way: first })).status, 409);
+      assert.equal((await look()).huts.find((hut) => hut.id === 'smiths').way.id, second);
       // The room in care says who has it, and is taken back.
       assert.deepEqual(roomIn(await look(), 'forge').carers, ['gniewko']);
       assert.equal((await post('care', { room: 'forge', person: 'stronislawa' })).status, 409);

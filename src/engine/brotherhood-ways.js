@@ -13,7 +13,7 @@
 
 import { likedMore } from './brotherhood-life.js';
 import { moveTo } from './brotherhood-place.js';
-import { makes, personOf, placeRules, roomOf, tradesOf } from './brotherhood-work.js';
+import { makes, personOf, placeRules, roomOf, tradesOf, wayOf } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -22,7 +22,8 @@ const rules = placeRules;
 
 /**
  * The two ways a hut can take now, or none: all its rooms stand and nothing
- * was chosen yet.
+ * was chosen yet. A hut with fewer than two in the data has nothing to
+ * choose from and stays as it is.
  * @param {Place} place
  * @param {string} hutId
  * @param {Content} content
@@ -30,7 +31,7 @@ const rules = placeRules;
  */
 export function waysOpen(place, hutId, content) {
   const hut = rules(content).huts.find((/** @type {any} */ one) => one.id === hutId);
-  if (!hut || place.ways[hutId]) return [];
+  if (!hut || hut.ways.length < 2 || wayOf(place, hut)) return [];
   return rules(content).rooms.filter((/** @type {any} */ room) => room.hut === hutId).every((/** @type {any} */ room) => place.rooms[room.id]) ? hut.ways : [];
 }
 

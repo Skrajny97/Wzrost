@@ -114,6 +114,7 @@ export {
   wagonLeaves,
   wagonWeek,
   wantsHome,
+  wayOf,
   wayPower,
   waitingIn,
   workersOf,
