@@ -1,11 +1,11 @@
 // The Arena's three week tables (duels, teams, cards) in the live game, in
 // sums (a player, 23.12.2026: „Może by tak mniejszy zasięg poziomów
 // poszczególnych lig?”): how many characters play by level, the leagues a
-// rule would cut the tables into (each league takes ten levels after ten
-// from the top until it holds at least so many characters), how those
-// leagues would hold a week later, what a week's rewards sum up to, and how
-// closely a deck's strength goes with its character's level. Only reading,
-// with the deploy's Cloudflare token.
+// rule would cut the tables into (as narrow as can be with at least so many
+// characters in each), how the leagues set by one week's players would hold
+// the next week's, what a week's rewards sum up to and whose Punkty Systemu
+// would fall, and how closely a deck's strength goes with its character's
+// level. Only reading, with the deploy's Cloudflare token.
 // The repository and its logs are public, so it prints no name, no id and
 // nothing of one character: counts of at least MIN characters (smaller
 // bands are joined), means over at least MIN, sums and shares.
@@ -97,28 +97,33 @@ function bands(levels, width) {
   return list;
 }
 
-// The leagues of `levels`: ten levels after ten from the top, a league
-// closed once it holds `least` characters and spans `span` levels, or holds
-// `crowd` of them; the rest at the bottom joins the last league. Gives the
-// lowest level of each, the highest league first (the last from 1).
-function cut(levels, least, span = 10, crowd = least) {
-  const cells = new Map();
-  for (const level of levels) cells.set(cellOf(level), (cells.get(cellOf(level)) ?? 0) + 1);
-  const floors = [];
-  let count = 0;
-  let from = null;
-  for (let cell = Math.max(0, ...cells.keys()); cell >= 1; cell -= 1) {
-    from ??= cell;
-    count += cells.get(cell) ?? 0;
-    if ((count >= least && (from - cell + 1) * 10 >= span) || count >= crowd) {
-      floors.push((cell - 1) * 10 + 1);
-      count = 0;
-      from = null;
+// The leagues of `levels`: the ladder of levels cut at tens so that each
+// character has as few levels around it as can be (the sum of the leagues'
+// spans, each times its characters, the least), a league holding `least`
+// characters at least, and one of ten levels alone `crowd` of them. With
+// `floors` each league there is cut further alone, so none ever moves.
+// Gives the lowest level of each, the highest league first (the last from 1).
+function cut(levels, least, crowd, floors = [1]) {
+  return floors.flatMap((floor, index) => {
+    const mine = levels.filter((level) => level >= floor && (index === 0 || level < floors[index - 1]));
+    if (mine.length < 2 * least) return [floor];
+    const top = index === 0 ? cellOf(Math.max(...mine)) : (floors[index - 1] - 1) / 10;
+    const low = floor === 1 ? cellOf(Math.min(...mine)) : cellOf(floor);
+    // best[c]: the least cost of the cells c to the top, and its floors.
+    const best = [];
+    best[top + 1] = { cost: 0, floors: [] };
+    for (let from = top; from >= low; from -= 1) {
+      let count = 0;
+      for (let to = from; to <= top; to += 1) {
+        count += mine.filter((level) => cellOf(level) === to).length;
+        const above = best[to + 1];
+        if (!above || count < least || (to === from && count < crowd)) continue;
+        const cost = above.cost + count * (to - from + 1);
+        if (!best[from] || cost < best[from].cost || (cost === best[from].cost && above.floors.length + 1 < best[from].floors.length)) best[from] = { cost, floors: [...above.floors, from === low ? floor : (from - 1) * 10 + 1] };
+      }
     }
-  }
-  if (floors.length === 0) return [1];
-  floors[floors.length - 1] = 1;
-  return floors;
+    return best[low]?.floors ?? [floor];
+  });
 }
 const leagueAt = (level, floors) => floors.findIndex((floor) => level >= floor);
 const sizesOf = (levels, floors) => floors.map((_, index) => levels.filter((level) => leagueAt(level, floors) === index).length);
@@ -130,15 +135,19 @@ const show = (levels, floors) =>
 // A week's rewards over a table cut in leagues (`parts`: lists of
 // { level, rating }): each part's places by rating, the Punkty Systemu at
 // `shares`[league], everything but the items at `share` (teams, cards).
-const smooth = (count) => Array.from({ length: count }, (_, index) => (count === 1 ? 1 : 1 - (0.75 * index) / (count - 1)));
+// The share of a league, the first whole, the last a quarter, never more
+// than a quarter less than the one above.
+const smooth = (count) => Array.from({ length: count }, (_, index) => 1 - Math.min(0.25, 0.75 / Math.max(1, count - 1)) * index);
 function rewards(parts, shares, share) {
-  const all = { points: 0, gold: 0, legendary: 0, epic: 0 };
+  const all = { points: 0, gold: 0, legendary: 0, epic: 0, own: new Map() };
   parts.forEach((part, league) =>
     [...part]
       .sort((a, b) => b.rating - a.rating || a.id - b.id)
       .forEach((one, index) => {
         const reward = engine.arenaReward(index + 1, one.level, content);
-        all.points += Math.round(share * Math.round(reward.systemPoints * shares[league]));
+        const points = Math.round(share * Math.round(reward.systemPoints * shares[league]));
+        all.points += points;
+        all.own.set(one.id, points);
         all.gold += Math.round(reward.gold * share);
         if (reward.itemRarity) all[reward.itemRarity] += 1;
       }),
@@ -161,16 +170,11 @@ function quarters(list) {
 const thisWeek = engine.arenaWeek(now, content).key;
 const weekBack = (weeks) => engine.arenaWeek(engine.arenaWeek(now, content).startsAt + DAY / 2 - weeks * 7 * DAY, content).key;
 const VARIANTS = [
-  ['co najmniej 10', 10],
-  ['co najmniej 12', 12],
-  ['co najmniej 15', 15],
-  ['co najmniej 20', 20],
-  ['co najmniej 25', 25],
-  ['co najmniej 30', 30],
-  ['co najmniej 10, węższe niż 20 poziomów od 20 postaci', 10, 20, 20],
-  ['co najmniej 10, węższe niż 20 poziomów od 30 postaci', 10, 20, 30],
-  ['co najmniej 15, węższe niż 20 poziomów od 30 postaci', 15, 20, 30],
-  ['co najmniej 20, węższe niż 20 poziomów od 40 postaci', 20, 20, 40],
+  ['co najmniej 10, dziesiątka sama od 20', 10, 20],
+  ['co najmniej 12, dziesiątka sama od 24', 12, 24],
+  ['co najmniej 12, dziesiątka sama od 30', 12, 30],
+  ['co najmniej 15, dziesiątka sama od 30', 15, 30],
+  ['co najmniej 20, dziesiątka sama od 40', 20, 40],
 ];
 
 console.log(`== Tabele tygodnia Areny (tydzień od ${thisWeek}; stan na ${new Date(now + DAY / 24).toISOString().slice(0, 16)}, czas polski)`);
@@ -201,16 +205,22 @@ for (const [name, table, frozen, share] of [
       const after = rewards(parts, smooth(parts.length), share);
       console.log(`  ${title}: lig ${floors.length}: ${show(levels, floors)}`);
       console.log(`    nagrody tygodnia: ${told(after)} (Punkty ${pct(after.points / before.points - 1)}, złoto ${pct(after.gold / before.gold - 1)})`);
+      const spans = floors.map((floor, index) => 10 * ((index ? (floors[index - 1] - 1) / 10 : cellOf(Math.max(...levels))) - (index === floors.length - 1 ? cellOf(Math.min(...levels)) : cellOf(floor)) + 1));
+      const moves = list.map((one) => after.own.get(one.id) - before.own.get(one.id));
+      const less = moves.filter((move) => move < 0);
+      console.log(`    rozpiętość: ${spans.join(', ')}, średnio dla postaci ${Math.round(sum(parts.map((part, index) => part.length * spans[index])) / list.length)}; Punktów Systemu więcej ma ${few(moves.filter((move) => move > 0).length)} postaci, tyle samo ${few(moves.filter((move) => move === 0).length)}, mniej ${few(less.length)}${less.length >= MIN ? ` (średnio o ${(-mean(less)).toFixed(1)})` : ''}`);
     }
   }
-  // The leagues a week's players would set for the week after it.
-  console.log(`\n-- ${name}: ligi ustalone z tabeli tygodnia i postacie następnego`);
+  // The leagues a week's players would set for the week after it, and what
+  // they are cut into as that week's own players come.
+  console.log(`\n-- ${name}: ligi ustalone z tabeli poprzedniego tygodnia, a potem podzielone przez postacie tego tygodnia`);
   for (let index = 0; index + 1 < weeks.length; index += 1) {
     const [week, before] = [weeks[index], weeks[index + 1]];
-    for (const least of [10, 12, 15, 20]) {
-      const floors = cut(tables[name].get(before).map((one) => one.level), least);
-      const sizes = sizesOf(tables[name].get(week).map((one) => one.level), floors);
-      console.log(`  co najmniej ${least}, tydzień od ${week}: lig ${sizes.length}, po ${sizes.map(few).join(', ')}`);
+    for (const [title, ...rule] of VARIANTS) {
+      const own = tables[name].get(week).map((one) => one.level);
+      const first = cut(tables[name].get(before).map((one) => one.level), ...rule);
+      const after = cut(own, ...rule, first);
+      console.log(`  tydzień od ${week}, ${title}: ustalonych ${first.length} (${sizesOf(own, first).map(few).join(', ')}), po podziałach ${after.length}: ${show(own, after)}`);
     }
   }
 }
@@ -268,8 +278,8 @@ if (pairs.length >= 10) {
   // How far the decks of one league differ: by level, and by the strength
   // itself (leagues of as many characters by the decks' order).
   const whole = Math.sqrt(mean(pairs.map(([, one]) => (one - mean(pairs.map(([, other]) => other))) ** 2)));
-  for (const least of [10, 15, 20]) {
-    const floors = cut(levels, least);
+  for (const least of [10, 12, 15]) {
+    const floors = cut(levels, least, 2 * least);
     const inside = floors.map((_, index) => pairs.filter(([level]) => leagueAt(level, floors) === index).map(([, strength]) => strength));
     const within = Math.sqrt(sum(inside.flatMap((part) => part.map((one) => (one - mean(part)) ** 2))) / pairs.length);
     console.log(`  ligi po co najmniej ${least} według poziomu: odchylenie siły talii w lidze to ${pct(within / whole)} odchylenia w całej tabeli`);
