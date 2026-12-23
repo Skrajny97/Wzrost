@@ -179,8 +179,8 @@
 // random number, so a fight without them goes as before.
 
 import { damageOf } from './damage-kinds.js';
-import { armorPierce, cappedChance, critChance, reduction, spellPower, strongerShare } from './formulas.js';
-import { healingParts } from './potions.js';
+import { armorPierce, cappedChance, critChance, reduction, spellPower } from './formulas.js';
+import { healingParts, potionShare } from './potions.js';
 import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
 import { say, word } from './text.js';
 
@@ -646,7 +646,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       log(() => ({ t, kind: 'potion', effect: 'revive', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkRevive', actions, { ...vars, amount }) }));
     } else {
       const before = unit.mana;
-      unit.mana = Math.min(unit.maxMana ?? 0, unit.mana + Math.round(strongerShare(potion.amount, 1 + (unit.potionBonus ?? 0)) * (unit.maxMana ?? 0)));
+      unit.mana = Math.min(unit.maxMana ?? 0, unit.mana + Math.round(potionShare(potion.amount, unit.potionBonus ?? 0) * (unit.maxMana ?? 0)));
       const amount = unit.mana - before;
       log(() => ({ t, kind: 'potion', effect: 'mana', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkMana', actions, { ...vars, amount }) }));
     }

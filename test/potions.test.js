@@ -82,14 +82,14 @@ describe('potions in fights', () => {
   // The author, 23.12.2026: „nawet leczenie powyżej 50% wydaje się
   // absurdalne. A wystarczy tak naprawdę zrobić częstsze a mniejsze leczenie
   // i tyle”.
-  test('a strong healing potion gives back at most 35% of max HP at once and the rest over the next three moves, never the whole', () => {
+  test('a strong healing potion gives back at most 35% of max HP at once and the rest over the next three moves, never more than there is', () => {
     for (const potion of content.potions.filter((one) => one.effect.heal))
       for (const bonus of [0, 0.2, 0.6, 3]) {
         const { share, now, later, moves } = healingParts(potion.effect.heal, bonus, content);
-        assert.ok(share < 1, `${potion.name} at +${bonus}: ${share}`);
+        assert.ok(share <= 1, `${potion.name} at +${bonus}: ${share}`);
+        assert.ok(Math.abs(share - Math.min(1, potion.effect.heal * (1 + bonus))) < 1e-9, `${potion.name}: +${bonus} is what the Statystyki say`);
         assert.ok(now <= 0.35 && later <= 0.35, `${potion.name} at +${bonus}: ${now} at once, ${later} a move`);
         assert.ok(Math.abs(now + later * moves - share) < 1e-9, `${potion.name}: nothing of it lost`);
-        if (bonus > 0) assert.ok(share > potion.effect.heal, `${potion.name}: Mądrość adds to it`);
       }
     const ally = fighter('warrior', null, 0.6);
     const balm = { id: 'great-healing-balm', accusative: 'Wielki balsam leczenia', amount: 0.85, below: 0.4 };
