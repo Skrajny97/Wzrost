@@ -731,6 +731,33 @@ describe('the third forms in fights', () => {
     near(nextOn(sealed) / nextOn(fight('pieczec', [withParam(sealer, 'holy-seal', 'damage', 0)], [sturdy('wraith', 'e0', { hp: 150000 })])), 1 + paramOf(sealer, 'holy-seal', 'damage'), 0.02, 'Pieczęć świętości');
   });
 
+  // The audit of 23.12.2026: a sealed healer went on casting heals that
+  // gave 0 HP, move after move, and paid their mana.
+  test('Pieczęć świętości: the sealed one casts no heal that would give it nothing, and strikes instead', () => {
+    // With HP enough to wear the healer down to where it calls for a heal.
+    const sealer = { ...form('demon-slayer', { only: ['holy-seal'] }), hp: 400000, maxHp: 400000 };
+    const saint = { ...form('saint', { id: 'e0' }), side: 'enemy' };
+    const heals = new Set(saint.skills.filter((skill) => skill.kind === 'heal' || (skill.kind === 'stance' && skill.params.regen && skill.params.chorus === undefined)).map((skill) => skill.id));
+    assert.ok(heals.size > 0);
+    let sealedFights = 0;
+    let blows = 0;
+    for (let index = 0; index < 12; index++) {
+      const result = fight(`zapieczetowany:${index}`, [sealer], [saint]);
+      const seal = result.events.findIndex((event) => event.skill === 'holy-seal' && event.kind === 'skill');
+      if (seal < 0) continue;
+      sealedFights += 1;
+      const later = result.events.slice(seal + 1).filter((event) => event.actor === 'e0');
+      assert.deepEqual(later.filter((event) => heals.has(event.skill) && ['heal', 'skill'].includes(event.kind) && event.target === 'e0').map((event) => `${event.skill}: ${event.text}`), [], `fight ${index}`);
+      assert.ok(!later.some((event) => event.kind === 'heal' && event.amount === 0), `fight ${index}`);
+      blows += later.filter((event) => BLOWS.includes(event.kind)).length;
+    }
+    assert.ok(sealedFights >= 6, `sealed in ${sealedFights} fights`);
+    assert.ok(blows > 0);
+    // Not sealed, it heals as before, in the same fights.
+    const open = fight('zapieczetowany:0', [withParam(sealer, 'holy-seal', 'seal', false)], [saint]);
+    assert.ok(open.events.filter((event) => event.actor === 'e0' && event.kind === 'heal' && event.amount > 0).length >= 2);
+  });
+
   test('Proroctwo: the party starts the fight blessed; Hymn heals the party and strengthens its blows; Wizja: the party dodges more', () => {
     const prophet = form('prophet', { only: [], position: 'back' });
     const friend = form('arena-legend', { only: [], id: 'a1', position: 'front' });
