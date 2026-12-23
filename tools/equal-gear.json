@@ -1,6 +1,6 @@
 [
  {
-  "name": "leczenie bez marnowania",
+  "name": "końcowe liczby",
   "set": {
    "balance.combat.critCurve": {
     "cap": 1,
@@ -434,7 +434,7 @@
     0.97,
     1
    ],
-   "skill:divine-healing.below": 0.45,
+   "skill:divine-healing.below": 0.5,
    "skill:divine-healing.heal": 1,
    "skill:breath-of-life.below": 0.6,
    "skill:breath-of-life.heal": 1,
@@ -461,12 +461,12 @@
     0.1
    ],
    "skill:miraculous-healing.hot": [
-    0.17,
-    0.19
+    0.174,
+    0.184
    ],
    "skill:holy-light.partyHeal": [
-    0.035,
-    0.04
+    0.031,
+    0.033
    ],
    "skill:hymn.heal": [
     0.046,
@@ -885,8 +885,8 @@
     2.6
    ],
    "skill:elemental-summon.power": [
-    3.1,
-    3.15
+    2.9,
+    3.3
    ],
    "form:healer.weaponDamage": 1.4,
    "skill:judgement.power": [
@@ -915,16 +915,16 @@
     2.82
    ],
    "skill:death-mark.echo": [
-    0.41,
-    0.45
+    0.33,
+    0.46
    ],
    "skill:black-venom.dotPower": [
     0.29,
     0.3
    ],
    "skill:toxic-slime.dotPower": [
-    0.21,
-    0.22
+    0.185,
+    0.225
    ],
    "skill:blade-dance.dodge": [
     0.693,
@@ -1229,12 +1229,12 @@
     8.4
    ],
    "skill:holy-light.power": [
-    1.05,
-    1.15
+    1.15,
+    1.3
    ],
    "skill:holy-light.single": [
-    1.1,
-    1.2
+    1.35,
+    1.5
    ],
    "form:saint.weaponDamage": 1.55,
    "skill:last-judgment.power": [
@@ -1263,12 +1263,12 @@
     0.64
    ],
    "skill:death-touch.power": [
-    4.2,
-    4.4
+    3.85,
+    4.5
    ],
    "skill:death-touch.dotPower": [
-    0.72,
-    0.76
+    0.66,
+    0.78
    ],
    "skill:death-touch.drain": [
     0.34,
@@ -1403,12 +1403,12 @@
     7.05
    ],
    "skill:wings-of-light.flare": [
-    1.8,
-    1.9
+    1.7,
+    1.8
    ],
    "skill:wings-of-light.flareSingle": [
-    2.5,
-    2.7
+    2.3,
+    2.5
    ],
    "form:archangel.weaponDamage": 1.55,
    "skill:day-of-wrath.power": [
@@ -1473,12 +1473,12 @@
     0.65
    ],
    "skill:last-frenzy.damage": [
-    0.38,
-    0.38
+    0.34,
+    0.4
    ],
    "skill:last-frenzy.lifesteal": [
-    0.155,
-    0.16
+    0.14,
+    0.165
    ],
    "skill:gods-hurricane.power": [
     1.4,
@@ -1667,12 +1667,12 @@
     0.4
    ],
    "skill:thousand-shadows.power": [
-    7.3,
-    7.55
+    6.7,
+    7.7
    ],
    "skill:thousand-shadows.single": [
-    22,
-    22.95
+    20.5,
+    23.4
    ],
    "skill:starless-night.eclipse": [
     0.67,
