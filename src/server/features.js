@@ -298,7 +298,7 @@ export const buildingOn = (building) => (!building.settlement || settlement) && 
 // STATS_BY_HAND is "on": the class gives its two main stats by itself, the
 // character's levels give points, every character gives them anew once before
 // anything else (stat-points.js), and an affix of a stat outside its class is
-// changed free once for two weeks (3338). Off everywhere until the balance
-// goes out with it („nowe statystyki mają być razem z pełnym balansem
-// wdrażane”); off, everything is as before it.
+// changed free once for two weeks (3338). It goes out in one release with
+// the balance („nowe statystyki mają być razem z pełnym balansem
+// wdrażane”).
 export const statsByHandOn = () => statsByHand;

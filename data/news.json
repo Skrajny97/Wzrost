@@ -3484,6 +3484,15 @@
       "id": "0.8.63",
       "title": "Wersja 0.8.63",
       "body": "- Wierzchowce chodzą teraz o wiele płynniej: Kuc, Koń wierzchowy, Rumak, Tygrys szablozębny, Żubr, Renifer, Jeleń i konie towarzyszy. Wyglądają tak samo jak dotąd, a każdy ma swój własny krok.\n- Rysunki w grze ważą teraz o jedną trzecią mniej, a wyglądają dokładnie tak samo. Przy słabszym internecie wczytają się szybciej.\n- Na iPhonie po powrocie do gry ekran zostaje tam, gdzie był, zamiast przeskakiwać na samą górę."
+    },
+    {
+      "id": "0.8.64",
+      "title": "Wersja 0.8.64",
+      "body": "- O swoich statystykach decydujesz teraz Ty. Klasa daje dwie główne, a każdy poziom postaci 14 punktów, które rozdajesz według uznania. Dlatego każda postać rozda wszystkie swoje punkty na nowo: suwakami albo jednym stuknięciem według klasy. Gra poprosi o to, gdy nie trwa żadna wyprawa, a do tego czasu reszta poczeka. Nikt nie ma mniej punktów niż przedtem.\n- Każda statystyka klasy coś teraz daje. Mądrość wzmacnia ciosy, leczenie i osłony, Percepcja trafienia krytyczne, a Wytrzymałość i Wola dają też trochę HP. Statystyki spoza klasy to tylko mały dodatek.\n- Od 50. poziomu dwie trzecie ciosu zależy od statystyki, a jedna trzecia od broni.\n- Zaklinaczka przez dwa tygodnie zmieni za darmo afiksy statystyk spoza Twojej klasy, każdy raz.\n- W Statystykach włączysz „Rozdawaj punkty automatycznie”: po każdym poziomie rozejdą się same według klasy.\n- Wszystkie klasy i formy są policzone na nowo. W tym samym ekwipunku klasy wygrywają teraz od 44 do 56% pojedynków, a przedtem od 25 do 71%. Prawie każda forma wyraźnie wygrywa ze swoją poprzednią. Nowe liczby umiejętności są na kartach.\n- Łucznik i Cień częściej i mocniej trafiają krytycznie, ale zwykły cios mają słabszy. Wojownik, Mag i Kleryk rzadko trafiają krytycznie i, poza linią Gladiatora, rzadko unikają. Za to więcej znoszą.\n- Święty, Archanioł i Serafin mają mocniejsze zwykłe ciosy, a słabsze umiejętności, które zadają obrażenia.",
+      "big": {
+        "name": "Statystyki i siła klas od nowa",
+        "art": "art/squares/hermit-evolution"
+      }
     }
   ]
 }

@@ -2753,6 +2753,13 @@
     "0.8.63": {
       "title": "Version 0.8.63",
       "body": "- Mounts now walk far more smoothly: the Pony, the Riding Horse, the Steed, the Sabre-Toothed Tiger, the European Bison, the Reindeer, the Stag and the companions' horses. They look the same as before, and each has a gait of its own.\n- The pictures in the game are now a third smaller and look exactly the same. On a weaker connection they load faster.\n- On iPhone, the screen now stays where you left it when you come back to the game, instead of jumping to the top."
+    },
+    "0.8.64": {
+      "title": "Version 0.8.64",
+      "body": "- Your statistics are up to you now. Your class gives two main ones, and every character level gives 14 points to spend as you like. That is why every character spends all its points anew: with sliders, or by class with one tap. The game asks for it when no exploration is under way, and the rest waits until then. Nobody has fewer points than before.\n- Every statistic of your class gives something now. Wisdom strengthens blows, healing and shields, Perception your critical hits, and Endurance and Will also give some HP. Statistics outside your class are only a small extra.\n- From level 50 two thirds of a blow come from the statistic and one third from the weapon.\n- For two weeks the Enchantress changes affixes of statistics outside your class for free, each once.\n- On the Stats screen you can turn on “Spend points automatically”: after every level they go out by class on their own.\n- All classes and forms have new numbers. In the same gear the classes now win 44 to 56% of their duels, before 25 to 71%. Almost every form clearly beats its previous one. The new numbers of the skills are on their cards.\n- The Archer and the Shadow land critical hits more often and harder, but their plain blow is weaker. The Warrior, the Mage and the Cleric seldom land critical hits and, but for the Gladiator's line, seldom dodge. In return they withstand more.\n- The Saint, the Archangel and the Seraph have stronger plain blows and weaker skills that deal damage.",
+      "big": {
+        "name": "Statistics and class balance anew"
+      }
     }
   }
 }
