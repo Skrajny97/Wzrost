@@ -192,17 +192,17 @@ export function maxHp(fromStats, classLevel, perClassLevel, balance, fromLevel =
   return Math.round(balance.character.hpBase + fromStats + perClassLevel.hp * classLevel + fromLevel);
 }
 
-// The HP a character has from its level alone, the same for every class
-// (balance.statRule.levelHp a level, a level worth the more the higher it
-// is: twice as much at levelHpDouble; built up over the first levels,
-// levelShare), times as much as its form gives (formHpOf). The rest of its HP
+// The HP a character has from its level alone, the same for every class and
+// as much for every level (balance.statRule.levelHp; built up over the first
+// ones, levelShare), times as much as its form gives and as each evolution
+// adds (formHpOf and evolvedLevelHp in stat-gives.js). The rest of its HP
 // comes from Witalność, and that differs by the class (statGives), as do the
 // HP of a class level.
 /**
  * @param {number} level
  * @param {Balance} balance
  */
-export const levelHp = (level, balance) => levelShare(level, balance) * balance.statRule.levelHp * level * (1 + level / balance.statRule.levelHpDouble);
+export const levelHp = (level, balance) => levelShare(level, balance) * balance.statRule.levelHp * level;
 
 // Mana grows with the statistics (Mądrość) and, so that every class can use
 // its skills, with each class level, by as much as the class gives.

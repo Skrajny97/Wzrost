@@ -10,7 +10,7 @@ import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
 import { learnedSkills, manaCostRule, skillMana } from './skills.js';
 import { weaponStatsOf } from './side-stats.js';
-import { formHpOf, given, givenShare, recoveryShare, statGivesOf } from './stat-gives.js';
+import { evolvedLevelHp, formHpOf, given, givenShare, recoveryShare, statGivesOf } from './stat-gives.js';
 import { computeStats, ownStatsOf } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -123,10 +123,11 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // companion's (a companion's character has no core).
   const core = character.core ? coreEffects(character.core, key, content) : null;
   // The HP of the stats and of the level alone, both as many times more as the
-  // form gives (formHpOf). A companion gets a part of the level's
-  // (`levelHpShare`, companionCharacter).
+  // form gives (formHpOf), and the level's more after each evolution
+  // (evolvedLevelHp). A companion gets a part of the level's (`levelHpShare`,
+  // companionCharacter).
   const formHp = formHpOf(character, content);
-  const hpBase = maxHp(formHp * gives('hp'), character.classLevel, perClassLevel, balance, formHp * levelHp(character.level, balance) * (character.levelHpShare ?? 1));
+  const hpBase = maxHp(formHp * gives('hp'), character.classLevel, perClassLevel, balance, formHp * evolvedLevelHp(character, content) * levelHp(character.level, balance) * (character.levelHpShare ?? 1));
   const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
   // The evolution's trait (evolutions.js) works in fights (combat.js); some
   // shape the character itself: Opoka's armour and magic resistance, Arkana's

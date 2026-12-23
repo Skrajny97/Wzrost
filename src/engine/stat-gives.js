@@ -121,3 +121,17 @@ export function formHpOf(character, content) {
   for (let form = evolutionOf(character, content); form; form = form.from ? content.evolutionsById[form.from] : null) if (form.hp !== undefined) return form.hp;
   return 1;
 }
+
+// How many times more HP a level gives after so many evolutions, the same
+// for every class (balance.statRule.evolutionHp, by the form's stage; 1
+// before the first): so a new form is felt in the HP at once.
+/**
+ * @param {Record<string, any>} character
+ * @param {Content} content
+ * @returns {number}
+ */
+export function evolvedLevelHp(character, content) {
+  const form = evolutionOf(character, content);
+  const { evolutionHp } = content.balance.statRule;
+  return form ? evolutionHp[Math.min(form.stage ?? 1, evolutionHp.length) - 1] : 1;
+}

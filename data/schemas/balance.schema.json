@@ -269,13 +269,13 @@
     "statRule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pointsPerLevel", "fullLevel", "levelHp", "levelHpDouble", "companionLevelHp"],
+      "required": ["pointsPerLevel", "fullLevel", "levelHp", "evolutionHp", "companionLevelHp"],
       "properties": {
         "$comment": { "type": "string" },
         "pointsPerLevel": { "type": "integer", "minimum": 1, "description": "Punkty do rozdania za poziom postaci, tyle samo dla każdego." },
         "fullLevel": { "type": "integer", "minimum": 2, "description": "Poziom, od którego własna szybkość klasy (ownSpeed) i mana za poziom (levelMana) działają w całości; rosną prosto od zera na 1. poziomie." },
-        "levelHp": { "type": "number", "minimum": 0, "description": "HP za poziom postaci, każdej klasie tyle samo: levelHp × poziom × (1 + poziom / levelHpDouble), razy hp formy (evolutions.json)." },
-        "levelHpDouble": { "type": "integer", "minimum": 1, "description": "Poziom, na którym jeden poziom daje dwa razy tyle HP co na początku." },
+        "levelHp": { "type": "number", "minimum": 0, "description": "HP za każdy poziom postaci, każdej klasie tyle samo, razy evolutionHp stopnia ewolucji i hp formy (evolutions.json)." },
+        "evolutionHp": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number", "minimum": 1 }, "description": "Ile razy więcej HP daje poziom po pierwszej, drugiej, trzeciej, czwartej i piątej ewolucji niż przed nimi, tak samo u każdej klasy." },
         "companionLevelHp": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaką część HP za sam poziom postaci dostaje towarzysz, który nie ma profesji." }
       },
       "description": "Wspólne zasady statystyk (src/engine/formulas.js, src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Co i ile daje punkt, mówi tabela każdej klasy (statGives w classes.json)."

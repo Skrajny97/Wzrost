@@ -191,7 +191,8 @@
         }
       }
     },
-    "texts": { "type": "object", "properties": { "places": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } } }, "additionalProperties": { "type": "string" } }
+    "texts": { "type": "object", "properties": { "atOnceParts": { "type": "object", "additionalProperties": false, "required": ["hp", "blow"], "properties": { "hp": { "type": "string", "minLength": 1 }, "blow": { "type": "string", "minLength": 1 } }, "description": "Co forma daje tej postaci od razu (atOnceOf w evolutions.js): hp: maks. HP przed ewolucją i po niej ({from}, {to}), blow: o ile procent mocniejsze są ciosy ({share})." },
+          "places": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } } }, "additionalProperties": { "type": "string" } }
   },
   "definitions": {
     "effects": {
