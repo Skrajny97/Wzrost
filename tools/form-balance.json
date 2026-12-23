@@ -128,38 +128,70 @@
    "set": {}
   },
   {
-   "name": "m100",
+   "name": "Z54",
    "set": {
-    "settlement.arena.duel.maxMoves": 100
+    "skill:blizzard.slow": [
+     0.45,
+     0.54
+    ],
+    "form:ice-lord.hp": 1.39,
+    "form:ice-lord.weaponDamage": 1.01
    }
   },
   {
-   "name": "m120",
+   "name": "Z54a",
    "set": {
-    "settlement.arena.duel.maxMoves": 120
+    "skill:blizzard.slow": [
+     0.45,
+     0.54
+    ],
+    "form:ice-lord.hp": 1.598,
+    "form:ice-lord.weaponDamage": 1.212
    }
   },
   {
-   "name": "m100_h10",
+   "name": "Z54b",
    "set": {
-    "settlement.arena.duel.maxMoves": 100,
-    "settlement.arena.duel.healFade.from": 10,
-    "settlement.arena.duel.healFade.perMove": 0.03
+    "skill:blizzard.slow": [
+     0.45,
+     0.54
+    ],
+    "form:ice-lord.hp": 1.737,
+    "form:ice-lord.weaponDamage": 1.414
    }
   },
   {
-   "name": "m120_h10",
+   "name": "Z54c",
    "set": {
-    "settlement.arena.duel.maxMoves": 120,
-    "settlement.arena.duel.healFade.from": 10,
-    "settlement.arena.duel.healFade.perMove": 0.03
+    "skill:blizzard.slow": [
+     0.45,
+     0.54
+    ],
+    "form:ice-lord.hp": 1.946,
+    "form:ice-lord.weaponDamage": 1.616
    }
   },
   {
-   "name": "heal10",
+   "name": "Z60b",
    "set": {
-    "settlement.arena.duel.healFade.from": 10,
-    "settlement.arena.duel.healFade.perMove": 0.03
+    "skill:blizzard.slow": [
+     0.5,
+     0.6
+    ],
+    "form:ice-lord.hp": 1.598,
+    "form:ice-lord.weaponDamage": 1.212
+   }
+  },
+  {
+   "name": "G_cd6",
+   "set": {
+    "skill:barbed-arrow.cooldown": 6
+   }
+  },
+  {
+   "name": "G_nostun",
+   "set": {
+    "skill:barbed-arrow.stun": false
    }
   }
  ],

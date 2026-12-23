@@ -2826,7 +2826,7 @@ index 7bad4a298..176d0a03c 100644
            "required": ["companions", "players"],
            "properties": {
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index f005b63ef..98f23c15b 100644
+index f005b63ef..260301f09 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -377,11 +377,10 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
@@ -2898,6 +2898,35 @@ index f005b63ef..98f23c15b 100644
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
        actor.harmony.fresh.clear();
      }
+@@ -3163,10 +3146,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+ 
+     let actor = /** @type {Unit} */ (earliest(alive));
+     if (actor === lastActor && streak >= tuning.maxConsecutiveMoves) {
+       actor = earliest(alive.filter((unit) => unit !== actor)) ?? actor;
+     }
++    const ran = { actor: lastActor, streak };
+     streak = actor === lastActor ? streak + 1 : 1;
+     lastActor = actor;
+     actions += 1;
+     const t = Math.round(actor.next);
+     actor.next += actor.interval;
+@@ -3206,10 +3190,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     if (evolving && isChilled(actor) && !unstoppable(actor)) {
+       const monarch = units.find((unit) => unit.side !== actor.side && unit.hp > 0 && unit.feat?.freeze);
+       if (monarch && lands(monarch, actor, monarch.feat.freeze)) {
+         log(() => ({ t, kind: 'stun', target: actor.id, label: monarch.feat.freezeLabel, hp: actor.hp, text: say(texts, 'frozenMove', actions, { target: actor.name }) }));
+         actor.moves += 1;
++        // A lost move is no move of its own: the count of moves in a row
++        // stays where it stood, so after three moves of its rival the frozen
++        // unit is asked again (the audit of the duel's rules, 23.12.2026:
++        // the count began anew, and a rival of the Lodowy Król watched up to
++        // fifteen moves in a row).
++        ({ actor: lastActor, streak } = ran);
+         continue;
+       }
+     }
+     if (evolving) {
+       evolutionMove(actor, t);
 diff --git a/src/server/characters.js b/src/server/characters.js
 index 36e116ac7..30bb2069e 100644
 --- a/src/server/characters.js
