@@ -8,7 +8,7 @@ import { bonusList } from '../bonuses.js';
 import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
 import { bindingNote, sureToBind } from '../binding.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
-import { atHand, costUse, haveText, inChest, needAtHand, withChest } from '../chest-goods.js';
+import { atHand, chestPieces, costUse, haveText, inChest, needAtHand, withChest } from '../chest-goods.js';
 import { chestPut } from '../chest-put.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
@@ -342,6 +342,8 @@ export function findMark(item) {
 // while the page is open.
 let bagTab = 'items';
 
+// The kind of goods in the Skrzynia Konta (chest-goods.js) of each pocket.
+const POCKET_GOODS = { materials: 'material', parts: 'part', herbs: 'herb', potions: 'potion', minerals: 'mineral', pantry: 'pantry' };
 // How the bag's items and materials are sorted (the author: "dodaj tez
 // jakas opcje sortowania w plecaku"), each tab its own choice, kept on the
 // device: in the order the game gives them (items the newest first,
@@ -802,9 +804,35 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       bagActions(bag),
       h('div', { class: 'bag-pockets', role: 'group', 'aria-label': t('Zawartość plecaka') }, pockets.map(pocket)),
       h('p', { class: 'bag-pocket-caption', text: pockets.find(([id]) => id === shown)?.[1] ?? '' }),
-      (grids[shown] ?? grids.items)(),
+      POCKET_GOODS[shown] ? withChest([POCKET_GOODS[shown]], () => h('div', { class: 'bag-pocket-body' }, elsewhere(shown), grids[shown]())) : (grids[shown] ?? grids.items)(),
     );
   }
+
+  // What of the pocket shown lies elsewhere: in the Skrzynia Konta, whose
+  // goods the workshops count as at hand (chest-goods.js), and the materials
+  // waiting on the Stół rozbiórki. Without it a pocket whose goods were used
+  // up or ordered looked robbed, while the workshop still had them (a
+  // player's report, 23.12.2026: „znikły mi z podglądu, a w warsztacie dalej
+  // mam do przeróbki”).
+  function elsewhere(id) {
+    const chest = chestPieces(POCKET_GOODS[id]);
+    const waiting = waitingPieces(id);
+    const table = state.character.camp.buildings.find((building) => building.crafts);
+    if (chest === 0 && waiting === 0) return null;
+    return h(
+      'p',
+      { class: 'bag-elsewhere' },
+      waiting > 0 && h('a', { class: 'link-button', href: table ? `#/oboz/${table.id}` : '#/oboz', text: t('W kolejce Stołu rozbiórki: {count} szt.', { count: formatNumber(waiting) }) }),
+      chest > 0 && h('a', { class: 'link-button', href: '#/oboz/skrzynia-konta', text: t('W Skrzyni Konta: {count} szt.', { count: formatNumber(chest) }) }),
+    );
+  }
+
+  // The materials on the Stół rozbiórki, for their pocket alone.
+  const waitingPieces = (id) => (id === 'materials' ? state.character.crafting.queue.filter((order) => order.kind === 'material').reduce((sum, order) => sum + order.count, 0) : 0);
+
+  // An empty pocket: where its goods come from (`hint`), or only that it is
+  // empty when the character has them elsewhere, as said right over it.
+  const emptyPocket = (id, hint) => h('p', { class: 'muted', text: chestPieces(POCKET_GOODS[id]) + waitingPieces(id) > 0 ? t('Ta kieszeń plecaka jest pusta.') : hint });
 
   // How full the bag is, a bar beside its title; red once full.
   function bagMeter(used, capacity) {
@@ -998,7 +1026,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
 
   // The parts for the Warsztat, a slot for each, outside the bag's room too.
   function partsGrid(parts) {
-    if (parts.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze części. Stół rozbiórki robi je z materiałów i rozebranych przedmiotów.') });
+    if (parts.length === 0) return emptyPocket('parts', t('Nie masz jeszcze części. Stół rozbiórki robi je z materiałów i rozebranych przedmiotów.'));
     return [
       h('p', { class: 'bag-note', text: t('Części nie zajmują miejsca w plecaku.') }),
       h(
@@ -1064,7 +1092,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // The gems and ores of Górnictwo, a slot for each, outside the bag's room
   // too, framed in their rarity's colour.
   function mineralsGrid(minerals) {
-    if (minerals.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze kamieni ani kruszców. Wydobędziesz je w Górnictwie.') });
+    if (minerals.length === 0) return emptyPocket('minerals', t('Nie masz jeszcze kamieni ani kruszców. Wydobędziesz je w Górnictwie.'));
     return [
       h('p', { class: 'bag-note', text: t('Kamienie i kruszce nie zajmują miejsca w plecaku.') }),
       h(
@@ -1185,7 +1213,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     // The meal at work (cooking.js), with the time of explorations it still works for.
     const meal = state.character.meal;
     const mealNote = meal && h('p', { class: 'bag-note cook-bonus', text: t('Posiłek: {dish}, {bonus}. Jeszcze {time} wypraw.', { dish: meal.name, bonus: meal.bonus, time: formatMinutes(meal.left) }) });
-    if (pantry.length === 0) return [mealNote, h('p', { class: 'muted', text: t('Spiżarnia jest pusta. Ryby złowisz w Rybołówstwie, a plony zbierzesz w Rolnictwie.') })];
+    if (pantry.length === 0) return [mealNote, emptyPocket('pantry', t('Spiżarnia jest pusta. Ryby złowisz w Rybołówstwie, a plony zbierzesz w Rolnictwie.'))];
     const tile = (good) =>
       h(
         'li',
@@ -1337,7 +1365,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
 
   // The materials from beaten creatures, a slot for each stack, outside the bag's room.
   function materialsGrid(materials) {
-    if (materials.length === 0) return h('p', { class: 'muted', text: t(MATERIALS_HINT) });
+    if (materials.length === 0) return emptyPocket('materials', t(MATERIALS_HINT));
     return [
       h('p', { class: 'bag-note', text: t('Materiały nie zajmują miejsca w plecaku.') }),
       h(
@@ -1392,7 +1420,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // goods of the other tabs they take none of the bag's places (29.11.2026),
   // as the line over them says.
   function herbsGrid(herbs) {
-    if (herbs.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze ziół. Zbierzesz je w Zielarstwie.') });
+    if (herbs.length === 0) return emptyPocket('herbs', t('Nie masz jeszcze ziół. Zbierzesz je w Zielarstwie.'));
     return [
       h('p', { class: 'bag-note', text: t('Zioła nie zajmują miejsca w plecaku.') }),
       h('ul', { class: 'bag-grid' }, stackTiles('herbs', herbs)),
@@ -1403,7 +1431,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // tab since 15.12.2026, #337): like the herbs they take none of the bag's
   // places, as the line over them says.
   function potionsGrid(potions) {
-    if (potions.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze mikstur. Uwarzysz je w Alchemii.') });
+    if (potions.length === 0) return emptyPocket('potions', t('Nie masz jeszcze mikstur. Uwarzysz je w Alchemii.'));
     return [
       h('p', { class: 'bag-note', text: t('Mikstury nie zajmują miejsca w plecaku.') }),
       h('ul', { class: 'bag-grid' }, stackTiles('potions', potions)),

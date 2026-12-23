@@ -2768,6 +2768,28 @@ a.segmented-option {
   font-size: 13px;
 }
 
+/* A pocket's goods, and over them the line on what of it lies elsewhere. */
+.bag-pocket-body {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-width: 0;
+}
+
+.bag-elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.bag-elsewhere .link-button {
+  color: var(--gold);
+  text-align: left;
+  text-decoration: none;
+}
+
 /* The Spiżarnia's groups, Potrawy over Składniki (24.11.2026). */
 .bag-group-title {
   margin: 4px 0 0;
