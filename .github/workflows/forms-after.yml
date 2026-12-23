@@ -1,0 +1,59 @@
+# The forms after the balance of 0.8.64 (tools/forms-after.mjs): what the
+# players did before it and after it, and the same characters played over by
+# the rules of 0.8.62 and by today's, in both Wieże, on the Brama's bosses
+# and in duels. Run on a push of the tool to the work branch, and again with
+# "Re-run" later. Only reads; prints forms, counts and middles of groups of
+# at least 3 characters, and seals what is of fewer (the repository is
+# public).
+name: Formy po zmianie
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/forms-after.mjs, .github/workflows/forms-after.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  forms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      # The live game's own database: not all at once.
+      max-parallel: 3
+      matrix:
+        include:
+          - { part: real, stage: 0 }
+          - { part: replay, stage: 3 }
+          - { part: across, stage: 0 }
+          - { part: replay, stage: 4 }
+          - { part: replay, stage: 5 }
+          - { part: replay, stage: 2 }
+          - { part: duels, stage: 3 }
+          - { part: duels, stage: 4 }
+          - { part: duels, stage: 2 }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The game of before the change, 0.8.62, beside today's.
+      - name: Gra sprzed zmiany
+        run: |
+          git worktree add --detach ../old b3272580b
+          ln -s "$PWD/node_modules" ../old/node_modules
+      - name: Formy po zmianie
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PART: ${{ matrix.part }}
+          STAGE: ${{ matrix.stage }}
+          OLD: ../old
+        run: node tools/forms-after.mjs
