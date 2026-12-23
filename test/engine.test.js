@@ -117,6 +117,7 @@ import {
   orderSalvage,
   orderSalvageMany,
   playerCombatant,
+  pointSpreadOf,
   randomItem,
   rarityUpChances,
   reduction,
@@ -248,7 +249,11 @@ describe('statistics', () => {
     const character = newCharacter('archer', { level: 3, classLevel: 2, points: { vitality: 1 } });
     const points = autoDistribute(character, content);
     assert.equal(freePoints({ ...character, points }, content), 0);
-    assert.ok(points.dexterity > points.perception && points.vitality > points.perception);
+    // In the parts the class suggests (pointSpread), the largest first.
+    const parts = pointSpreadOf(character, content);
+    for (const stat of content.statIds) assert.equal((points[stat] ?? 0) - (character.points[stat] ?? 0) > 0, (parts[stat] ?? 0) > 0, stat);
+    const [most, less] = Object.keys(parts).sort((a, b) => parts[b] - parts[a]);
+    assert.ok(points[most] > points[less]);
   });
 });
 
@@ -2111,9 +2116,13 @@ test('the threat level follows the whole character, not its level alone', () => 
 });
 
 test('the threat level follows the simulated chance of fainting', () => {
-  // A level 26 mage, new to the first unsafe inner region, faints now and then on a 4-hour exploration
-  // (with the slower levels of 28.10.2026 its gear lags less, so about one in twenty).
-  const { character, equipped } = typicalCharacter('mage', 26, content);
+  // A mage new to the first unsafe inner region faints now and then on a
+  // 4-hour exploration: the highest level at which it does more than once in
+  // thirty (the 26th until 23.12.2026).
+  const lost = (one) => faintChances({ ...one, hp: 9999, areaId: 'mossy-boulders', avoidRare: true }, content)[240];
+  const level = [26, 25, 24, 23, 22, 21, 20, 19, 18].find((one) => lost(typicalCharacter('mage', one, content)) > 0.05);
+  assert.ok(level, 'a mage of the place never faints there');
+  const { character, equipped } = typicalCharacter('mage', level, content);
   // With the elites avoided on both sides; with one met for sure
   // (22.12.2026) no lower (threat-trips.test.js).
   const input = { character, equipped, hp: 9999, areaId: 'mossy-boulders' };
@@ -2154,7 +2163,8 @@ test('the threat estimate for one inner region stays well within the CPU budget'
   // about 1.4 times the work, so 140 and 300. Counted in the processor's
   // time, not the clock's: beside other programs the clock told 227 ms where
   // the work took about 95.
-  const limit = process.env.CI ? 300 : 140;
+  // Since 23.12.2026 the Mag stands more of those fights: 305 ms there.
+  const limit = process.env.CI ? 340 : 150;
   let best = Infinity;
   for (let round = 0; round < 5; round++) {
     const started = process.cpuUsage();

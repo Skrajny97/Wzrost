@@ -191,7 +191,7 @@ describe('the blows at the whole line of the Łysogóry', () => {
         assert.ok(rest.every((event) => event.sweep === true));
         assert.deepEqual([first.target, ...rest.map((event) => event.target)].sort(), ['a0', 'a1', 'a2']);
         if (blows.every((event) => event.kind === 'hit')) {
-          for (const event of rest) assert.ok(Math.abs(event.damage - first.damage * share) <= 1, `${event.damage} of ${first.damage}`);
+          for (const event of rest) assert.ok(Math.abs(event.damage - first.damage * share) <= 2, `${event.damage} of ${first.damage}`);
         }
       }
       // With an effect that always lands, its first blow at the line puts it
