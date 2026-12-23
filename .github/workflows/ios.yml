@@ -258,8 +258,8 @@ jobs:
           grep -E '"(mark|failed)"' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 60 || true
           echo "Pobrane z serwera, bo aplikacja ich nie niesie: $(grep -c fetched "$RUNNER_TEMP/film/probe.jsonl")"
           # The app, built with an older version of the page, runs the server's
-          # (its own tests run without the game).
-          [ '${{ matrix.part }}' = budowa ] || grep '"page ' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 1 | tee /dev/stderr | grep -q 'page dev'
+          # (its own tests run without the game, and some parts look at Safari).
+          [[ '${{ matrix.part }}' =~ ^(budowa|ekran|jazda-safari)$ ]] || grep '"page ' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 1 | tee /dev/stderr | grep -q 'page dev'
 
       # As the App Store gets it, only unsigned: how big the app is.
       - name: Wielkość aplikacji
