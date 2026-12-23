@@ -921,10 +921,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           // kazdym poziomem umiejetnosci daje z tego wiecej osłony").
           // Lodowa zbroja slows those who strike it (`slow`); Tarcza
           // żywiołów burns, slows or shocks them (`retort`, in strike).
-          const taken = Math.min(unit.mana, Math.round((unit.maxMana ?? 0) * p.pool));
+          // The forms' shields hold up to a share of the maximum HP (`most`,
+          // 23.12.2026: with every point in Mądrość one held 1.6 times the
+          // HP) and take no more mana than that asks for.
+          const most = p.most ? p.most * unit.maxHp : Infinity;
+          const taken = Math.min(unit.mana, Math.round((unit.maxMana ?? 0) * p.pool), Math.ceil(most / p.ratio));
           unit.mana -= taken;
           unit.shield = {
-            points: Math.round(taken * p.ratio * faded() * duelBlow(unit)),
+            points: Math.round(Math.min(taken * p.ratio, most) * faded() * duelBlow(unit)),
             reflect: p.reflect,
             ...(p.slow && { slow: p.slow }),
             ...(p.retort && { retort: { burn: p.burn, burnTicks: p.burnTicks, frost: p.frost, shock: p.shock, label: p.shockLabel } }),

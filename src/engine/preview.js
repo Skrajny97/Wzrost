@@ -86,7 +86,7 @@ export function combatValues(character, equipped, content) {
 // it takes times what it makes of a point); 0 without one.
 /** @param {{ maxMana: number, skills?: { params?: Record<string, any> }[] }} unit */
 export const manaShield = (unit) =>
-  (unit.skills ?? []).reduce((sum, { params }) => sum + (params?.pool && params.ratio && !params.hpFrom ? params.pool * params.ratio * unit.maxMana : 0), 0);
+  (unit.skills ?? []).reduce((sum, { params }) => sum + (params?.pool && params.ratio && !params.hpFrom ? Math.min(params.pool * params.ratio * unit.maxMana, params.most ? params.most * unit.maxHp : Infinity) : 0), 0);
 
 // How many times stronger a form's skills and trait make a character than
 // those of its class before the evolution make it, with the same numbers
