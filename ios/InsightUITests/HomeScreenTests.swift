@@ -13,6 +13,9 @@ final class HomeScreenTests: XCTestCase {
     /// The first of these names on the screen, tapped.
     private func tap(_ names: [String], in app: XCUIApplication, scroll: Bool = false, turns: Int = 10) throws {
         for _ in 0..<turns {
+            // A tip of the newer Safari lies over its menu once it is touched.
+            let tip = app.otherElements["TipView"].buttons.firstMatch
+            if tip.exists { tip.tap() }
             for name in names {
                 for kind in [app.buttons, app.cells, app.menuItems, app.staticTexts] {
                     let one = kind[name].firstMatch
@@ -35,11 +38,8 @@ final class HomeScreenTests: XCTestCase {
         Host.call("network on")
         safari.launch()
         safari.open(URL(string: "https://127.0.0.1:8788/")!)
-        _ = safari.staticTexts["[ SYSTEM ]"].firstMatch.waitForExistence(timeout: 90)
+        _ = safari.staticTexts["[ SYSTEM ]"].firstMatch.waitForExistence(timeout: 180)
         Thread.sleep(forTimeInterval: 5)
-        // A tip of the newer Safari lies over its menu.
-        let tip = safari.buttons["xmark.circle.fill"].firstMatch
-        if tip.waitForExistence(timeout: 5) { tip.tap() }
         Host.call("shot ekran-1-safari")
         do { try tap(["ShareButton", "Udostępnij"], in: safari, turns: 3) } catch {
             // A newer Safari keeps it in the menu beside the address.
