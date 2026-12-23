@@ -20,6 +20,11 @@
 // every form of it in their own gear (tools/forms-after.mjs), the fourth and
 // fifth stage those of the third with their class level raised;
 // ROSTER=model: the realistic players of tools/difficulty-sim.mjs.
+// STANDINGS=<stage>: what the spreads PROPOSED below do to the order of the
+// forms: every form of the stage with today's spread and then with the one
+// proposed, all of them at once: the highest floor of both Wieże, how much
+// stronger creatures it stands, the duels won against the others, the
+// boss's damage against the stage's mean.
 // Only reads. The repository and its logs are public: only spreads, forms and
 // means over at least 3 characters. An error says only where it was.
 // Run by .github/workflows/spread-census.yml.
@@ -64,8 +69,44 @@ const LISTED = {
   'shadow:1': QUICK,
   'shadow:2': QUICK,
 };
-const listed = (line, main, own) =>
-  LISTED[line].split(' ').map((text) => Object.fromEntries([...text.matchAll(/([A-Z])(\d+)/g)].map(([, letter, part]) => [LETTERS[letter], Number(part)]))).filter((weights) => Object.keys(weights)[0] === main && Object.keys(weights).every((stat) => own.includes(stat)));
+// The classes before their evolution, where a point of Witalność is worth
+// the most.
+const FIRST = {
+  warrior: 'S5V5 S4V6 S4V5E1 S4V5W1 S3V6E1 S3V7 S3V5E1W1 S4V4E1W1 S3V4E2W1',
+  archer: 'Z5V5 Z4V6 Z6V4 Z3V7 Z4V5P1 Z3V6P1 Z5V4P1',
+  mage: 'I5V5 I4V6 I6V4 I3V7 I4V5W1 I4V5M1 I5V4W1 I3V5W2 I3V6W1 I3V6M1',
+  cleric: 'I3V6M1 I4V6 I5V5 I3V7 I2V7M1 I4V5M1 I3V5M2 I3V5E1M1 I2V6M2',
+  shadow: 'Z5V5 Z4V6 Z6V4 Z3V7 Z4V5P1 Z3V6P1 Z5V4P1',
+};
+const spreadOf = (text) => Object.fromEntries([...text.matchAll(/([A-Z])(\d+)/g)].map(([, letter, part]) => [LETTERS[letter], Number(part)]));
+// The spreads proposed: by a line's first form, or the form a line has its
+// own from; none stays as today. `best`: near the best of each line, without
+// a form that loses by it; `mild`: only the lines whose spread of today is
+// clearly worse than it could be, by the smallest change.
+const PROPOSED = {
+  best: {
+    barbarian: 'S7V3', guardian: 'S6V4',
+    sniper: 'Z7V2P1', 'storm-archer': 'I7V2P1',
+    elementalist: 'I4V4M2', 'ice-lord': 'I4V4M2', arcanist: 'I4V4M2',
+    healer: 'I4V4M2', inquisitor: 'I6V3M1',
+    assassin: 'Z7V2P1', poisoner: 'Z7V3', necromancer: 'I7V2P1', 'night-dancer': 'Z7V2P1',
+  },
+  mild: {
+    barbarian: 'S5V3E1W1', guardian: 'S5V3E1W1',
+    elementalist: 'I4V4M2', 'ice-lord': 'I4V4M2', arcanist: 'I4V4M2',
+    inquisitor: 'I4V4M2', poisoner: 'Z6V4',
+  },
+};
+const proposedFor = (formId, which) => {
+  for (let form = content.evolutionsById[formId]; form; form = form.from ? content.evolutionsById[form.from] : null) {
+    if (PROPOSED[which]?.[form.id]) return spreadOf(PROPOSED[which][form.id]);
+    // A form that hits with another stat has its own spread from there.
+    if (form.autoPoints) return null;
+  }
+  return null;
+};
+const listed = (line, main, own, early = false) =>
+  (early ? FIRST[line.split(':')[0]] : LISTED[line]).split(' ').map(spreadOf).filter((weights) => Object.keys(weights)[0] === main && Object.keys(weights).every((stat) => own.includes(stat)));
 const LEAST = 3;
 const DAY = 24 * 3600000;
 
@@ -227,11 +268,40 @@ function measure({ fighter, index, form, classLevel, spreads, whole }) {
   });
 }
 
+// One character as one form among the others of its stage, all with today's
+// spreads or all with those proposed.
+function stand({ fighter, index, form, classLevel, proposed }) {
+  const by = (id) => proposedFor(id, proposed);
+  const one = asForm(fighter, form, classLevel, by(form));
+  const stage = stageOf(form);
+  const mates = ['warrior', 'archer'].map((classId, at) => {
+    const own = formsAt(stage).filter((id) => content.evolutionsById[id].classId === classId);
+    return asForm(fighter, own[at === 0 ? own.length - 1 : 0], classLevel);
+  });
+  const plan = playerOf('realistic', one.character.classId, Math.max(30, one.character.level), content, 0).plan;
+  const companions = companionsOf(plan, one.character.level, index, content);
+  const twice = (measured) => mean([0, 1, 2].map(measured));
+  return {
+    solo: twice((at) => climb(one, `${index}:${at}`, [])),
+    party: twice((at) => climb(one, `${index}:${at}`, mates)),
+    lone: twice((at) => hardest(one, `lone:${index}:${at}`, [])),
+    team: twice((at) => hardest(one, `team:${index}:${at}`, companions)),
+    duels: mean(formsAt(stage).filter((id) => id !== form).flatMap((id) => {
+      const rival = asForm(fighter, id, classLevel, by(id));
+      return [0, 1, 2].flatMap((at) => [
+        SCORE[engine.arenaDuel({ attacker: one, defender: rival, seed: `stand:${index}:${at}` }, content, { record: false }).result],
+        1 - SCORE[engine.arenaDuel({ attacker: rival, defender: one, seed: `stand:${index}:${at}:d` }, content, { record: false }).result],
+      ]);
+    })),
+    boss: mean(bosses().map((boss, at) => engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { ...boss, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `boss:${index}:${at}` }, content).damage)),
+  };
+}
+
 if (!isMainThread) {
   parentPort.on('message', (job) => {
     if (!job) return process.exit(0);
     try {
-      parentPort.postMessage({ key: job.key, out: measure(job) });
+      parentPort.postMessage({ key: job.key, out: job.stand ? stand(job) : measure(job) });
     } catch (error) {
       const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
       parentPort.postMessage({ key: job.key, failed: places.slice(0, 5).join(', ') });
@@ -281,6 +351,30 @@ function spreadsOver(own, main) {
   return found;
 }
 
+async function standings(stage, roster) {
+  const forms = formsAt(stage);
+  const people = roster(stage, MANY);
+  const rows = {};
+  for (const proposed of ['today', 'best', 'mild']) {
+    const jobs = forms.flatMap((form) => people.map(({ fighter, classLevel }, index) => ({ stand: true, fighter, index, form, classLevel, proposed })));
+    const out = await run(jobs);
+    const boss = people.map((_, index) => mean(jobs.flatMap((job, at) => (job.index === index && out[at] ? [out[at].boss] : []))));
+    for (const form of forms) {
+      const own = jobs.flatMap((job, at) => (job.form === form && out[at] ? [{ ...out[at], boss: out[at].boss / boss[job.index] }] : []));
+      if (own.length >= LEAST) (rows[form] ??= []).push(Object.fromEntries(Object.keys(own[0]).map((key) => [key, mean(own.map((one) => one[key]))])));
+    }
+  }
+  console.log(`=== układ form ${ROSTER}, etap ${stage}, ${people.length} postaci: dziś -> podziały bliskie najlepszym -> łagodna zmiana, wszystkie formy naraz`);
+  const NAMES = [['solo', 'Solo piętro', 1, 0], ['party', 'Przymierzy', 1, 0], ['lone', 'samotnie (stopnie po 10%)', 1, 1], ['team', 'z towarzyszami', 1, 1], ['duels', 'pojedynki %', 100, 0], ['boss', 'boss ×', 1, 2]];
+  for (const form of forms) {
+    if (!rows[form]) continue;
+    const own = ['best', 'mild'].map((which) => proposedFor(form, which)).map((one) => (one ? words(one) : '-')).join(' / ');
+    console.log(`  ${content.evolutionsById[form].name.padEnd(20)} ${own.padEnd(40)} ${NAMES.map(([key, label, times, digits]) => `${label} ${rows[form].map((one) => (times * one[key]).toFixed(digits)).join('->')}`).join(' | ')}`);
+  }
+  const apart = (values) => Math.sqrt(mean(values.map((value) => (value - mean(values)) ** 2)));
+  console.log(`  rozrzut form: ${NAMES.map(([key, label, times, digits]) => `${label} ${[0, 1, 2].map((at) => (times * apart(Object.values(rows).map((row) => row[at][key]))).toFixed(digits + 1)).join('->')}`).join(' | ')}`);
+}
+
 async function main() {
   const [classId, which] = LINE.split(':');
   const first = content.evolutions.filter((form) => form.classId === classId && !form.from)[Number(which)];
@@ -289,7 +383,7 @@ async function main() {
   const started = performance.now();
   const people = ROSTER === 'real' ? await live() : [];
   const LIFTED = { 4: 350, 5: 450 };
-  const LEVELS = { 0: [16, 24, 32, 40, 48], 1: [58, 66, 80], 2: [108, 126, 150], 3: [205, 232, 262], 4: [288, 305, 330], 5: [385, 410, 440] };
+  const LEVELS = { 0: [12, 20, 28, 36, 46], 1: [58, 66, 80], 2: [108, 126, 150], 3: [205, 232, 262], 4: [288, 305, 330], 5: [385, 410, 440] };
   const roster = (stage, count) => {
     if (stage === 0) return LEVELS[0].flatMap((level) => Array.from({ length: Math.ceil(count / 5) }, (_, set) => ({ fighter: { level, set }, classLevel: level })));
     if (ROSTER !== 'real') {
@@ -302,6 +396,11 @@ async function main() {
     const some = own.length <= count ? own : Array.from({ length: count }, (_, at) => own[Math.floor(((at + 0.5) * own.length) / count)]);
     return some.map(({ fighter }) => ({ fighter, classLevel: Math.max(LIFTED[stage] ?? 0, fighter.character.classLevel) }));
   };
+  if (process.env.STANDINGS) {
+    await standings(Number(process.env.STANDINGS), roster);
+    console.log(`  (${Math.round((performance.now() - started) / 1000)} s)`);
+    return;
+  }
   // The stages of the line that live by the same stats together: a line that
   // changes its weapon has its own spread from there.
   const segments = [];
@@ -324,7 +423,7 @@ async function main() {
   const worth = (gain) => mean(KEYS.filter((key) => gain[key] !== undefined).map((key) => gain[key])) + 0.1 * gain.boss;
   const joined = (gains) => Object.fromEntries(Object.keys(gains[0]).map((key) => [key, mean(gains.map((gain) => gain[key]))]));
   for (const { own, main, today, forms } of segments) {
-    const all = LIST ? listed(LINE, main, own) : spreadsOver(own, main);
+    const all = LIST ? listed(LINE, main, own, forms[0].startsWith(BEFORE)) : spreadsOver(own, main);
     const nameOf = (form) => content.evolutionsById[form]?.name ?? `${content.classesById[classId].name} przed ewolucją`;
     const tried = async (spreads, count, whole) => {
       const jobs = forms.flatMap((form) => roster(form.startsWith(BEFORE) ? 0 : stageOf(form), count).map(({ fighter, classLevel }, index) => ({ fighter, index, form, classLevel, spreads, whole })));

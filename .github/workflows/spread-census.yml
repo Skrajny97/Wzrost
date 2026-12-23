@@ -3,13 +3,14 @@
 # on model players and on the live game's characters. Run on a push of the
 # tool to the work branch, and again with "Re-run" later. Only reads; prints
 # spreads, forms and means over at least 3 characters (the repository is
-# public).
+# public). Only on a push of this file: the tool also serves
+# spread-standings.yml.
 name: Podział punktów według klasy
 
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/spread-census.mjs, .github/workflows/spread-census.yml]
+    paths: [.github/workflows/spread-census.yml]
   workflow_dispatch:
 
 permissions:
@@ -24,8 +25,8 @@ jobs:
       # The live game's own database: not all at once.
       max-parallel: 6
       matrix:
-        roster: [real, model]
-        line: ['warrior:0', 'warrior:1', 'warrior:2', 'archer:0', 'archer:1', 'archer:2', 'mage:0', 'mage:1', 'mage:2', 'cleric:0', 'cleric:1', 'cleric:2', 'shadow:0', 'shadow:1', 'shadow:2']
+        roster: [model]
+        line: ['warrior:0', 'archer:0', 'mage:0', 'cleric:0', 'shadow:0']
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -39,11 +40,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ROSTER: ${{ matrix.roster }}
           LINE: ${{ matrix.line }}
-          # The second run: the best spreads of the first one on more
-          # characters with other fights, and the classes before their
-          # evolutions.
+          # The third run: the classes before their first evolution. The
+          # second had every line, STAGES 0 to 5 and MANY 24, on both rosters.
           LIST: 1
-          SALT: 'second:'
-          STAGES: 0,1,2,3,4,5
-          MANY: 24
+          SALT: 'third:'
+          STAGES: 0
+          MANY: 60
         run: node tools/spread-census.mjs
