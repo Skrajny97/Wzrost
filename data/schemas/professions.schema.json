@@ -2287,6 +2287,16 @@
           },
           "description": "Kolejne rozszerzenia, kupowane po kolei."
         },
+        "returns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bought", "until"],
+          "properties": {
+            "bought": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Ostatni polski dzień zakupu, po którym miejsc nie da się oddać." },
+            "until": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Ostatni polski dzień, w którym kupione miejsca można oddać." }
+          },
+          "description": "Zwrot miejsc kupionych, zanim gra ograniczyła godziny kolejki."
+        },
         "game": {
           "type": "object",
           "additionalProperties": false,
