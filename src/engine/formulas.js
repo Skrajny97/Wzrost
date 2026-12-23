@@ -279,7 +279,7 @@ export function levelHp(level, cls, balance) {
  * @param {number[][]} points
  * @returns {number}
  */
-function betweenPoints(x, points) {
+export function betweenPoints(x, points) {
   const next = points.findIndex(([at]) => at >= x);
   if (next <= 0) return next === 0 ? points[0][1] : points[points.length - 1][1];
   const [[a, from], [b, to]] = [points[next - 1], points[next]];

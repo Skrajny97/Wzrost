@@ -4,7 +4,7 @@
 
 import { coreEffects } from './core.js';
 import { evolutionOf, levelHpOf, perClassLevelOf } from './evolutions.js';
-import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, maxHp, maxMana, recoveryShare, speed, statBlend, statDamageShare, statForce, statRule, weaponDamage } from './formulas.js';
+import { betweenPoints, budget, cappedChance, creatureMagicResist, damageScale, levelHp, maxHp, maxMana, recoveryShare, speed, statBlend, statDamageShare, statForce, statRule, weaponDamage } from './formulas.js';
 import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
@@ -138,7 +138,8 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // none).
   const { share: ruled } = statRule(character.level, balance);
   const ownSpeed = ruled > 0 && cls.ownSpeed && !ownStatsOf(character, content).includes(agile) ? ruled * cls.ownSpeed : 0;
-  const manaMax = maxMana(totals.wisdom, character.classLevel, perClassLevel, balance) + Math.round(ruled * (cls.levelMana ?? 0) * character.level);
+  const levelMana = Array.isArray(cls.levelMana) ? betweenPoints(character.level, cls.levelMana) : ruled * (cls.levelMana ?? 0);
+  const manaMax = maxMana(totals.wisdom, character.classLevel, perClassLevel, balance) + Math.round(levelMana * character.level);
   // Mądrość strengthens every blow, heal, shield and healing and mana potion,
   // Percepcja the critical blows (statForce).
   const wisdomForce = statForce(totals.wisdom, character.level, balance);

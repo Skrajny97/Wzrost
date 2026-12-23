@@ -2816,7 +2816,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (foe.potions?.heal) healPotion(foe, t);
       if (foe.rally) rally(foe, t);
     }
-    if (actor.feat?.kind === 'arcana') actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
+    // A trait that gives mana back each move (Arkana's; Żniwo's, whose blow
+    // alone does little in a long fight once the mana is out).
+    if (actor.feat?.regen) actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
     // Harmonia żywiołów: the elements of the unit's last move count from now.
     if (actor.harmony) {
       for (const element of actor.harmony.fresh) actor.harmony.used.add(element);

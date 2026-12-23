@@ -1002,14 +1002,14 @@
       "name": "Elemental Ray",
       "style": "area",
       "description": "Fire, frost and lightning twine into a single ray.",
-      "effect": "The ray hits every enemy for {power%} damage, split evenly between fire, frost and lightning. The frost slows those hit: a single enemy by {slow%}, several by {slowMany%}.",
+      "effect": "The ray hits every enemy for {power%} damage, or a single enemy for {single%}, split evenly between fire, frost and lightning. The frost slows those hit: a single enemy by {slow%}, several by {slowMany%}.",
       "brief": "A ray of fire, frost and lightning hits every enemy and slows them down."
     },
     "blizzard": {
       "name": "Blizzard",
       "style": "control",
       "description": "Frost does more than slow. An enemy that stops freezes on the spot.",
-      "effect": "A frost spell on all enemies deals {power%} damage. It slows those hit: a single enemy by {slow%}, several by {slowMany%}. Every enemy hit may freeze and lose its next turn ({stunChance%} chance). Those hit stay chilled until the end of the fight.",
+      "effect": "A frost spell on all enemies deals {power%} damage, or {single%} to a single enemy. It slows those hit: a single enemy by {slow%}, several by {slowMany%}. Every enemy hit may freeze and lose its next turn ({stunChance%} chance). Those hit stay chilled until the end of the fight.",
       "brief": "Frost lashes every enemy, slows and chills them, and sometimes freezes them for a move.",
       "params": {
         "stunLabel": "frozen"

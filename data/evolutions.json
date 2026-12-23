@@ -130,8 +130,8 @@
       "growth": { "intellect": 3, "wisdom": 2 },
       "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
       "perClassLevel": { "hp": 3, "mana": 4 },
-      "weaponDamage": 0.75,
-      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03 } },
+      "weaponDamage": 0.65,
+      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03, "lure": true } },
       "skills": ["mana-mirror", "elemental-summon"]
     },
     {
@@ -1216,12 +1216,12 @@
       "name": "Promień Żywiołów",
       "style": "grupa",
       "description": "Ogień, mróz i błyskawica splatają się w jeden promień.",
-      "effect": "Promień trafia każdego wroga za {power%} obrażeń, po równo od ognia, mrozu i elektryczności. Mróz spowalnia trafionych: jednego wroga o {slow%}, a kilku o {slowMany%}.",
+      "effect": "Promień trafia każdego wroga za {power%} obrażeń, a jednego wroga za {single%}, po równo od ognia, mrozu i elektryczności. Mróz spowalnia trafionych: jednego wroga o {slow%}, a kilku o {slowMany%}.",
       "brief": "Promień ognia, mrozu i elektryczności trafia wszystkich wrogów i ich spowalnia.",
       "kind": "sweep",
       "mana": 16,
       "cooldown": 4,
-      "params": { "power": [1.04, 2.19], "category": "magical", "elements": "fire frost lightning", "slow": [0.5, 0.69], "slowMany": [0.4, 0.5] }
+      "params": { "power": [0.9, 1.8], "single": [1.3, 2.6], "category": "magical", "elements": "fire frost lightning", "slow": [0.5, 0.69], "slowMany": [0.4, 0.5] }
     },
     {
       "id": "blizzard",
@@ -1230,12 +1230,12 @@
       "name": "Zamieć",
       "style": "kontrola",
       "description": "Mróz nie tylko spowalnia. Wróg, który się zatrzyma, zamarza w miejscu.",
-      "effect": "Zaklęcie mrozu na wszystkich wrogów zadaje {power%} obrażeń. Spowalnia trafionych: jednego wroga o {slow%}, a kilku o {slowMany%}. Każdy trafiony ma {stunChance%} szans zamarznąć i stracić najbliższy ruch. Trafieni zostają wychłodzeni do końca walki.",
+      "effect": "Zaklęcie mrozu na wszystkich wrogów zadaje {power%} obrażeń, a na jednego wroga {single%}. Spowalnia trafionych: jednego wroga o {slow%}, a kilku o {slowMany%}. Każdy trafiony ma {stunChance%} szans zamarznąć i stracić najbliższy ruch. Trafieni zostają wychłodzeni do końca walki.",
       "brief": "Mróz smaga wszystkich wrogów, spowalnia ich i wychładza, a czasem zamraża na ruch.",
       "kind": "sweep",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [0.98, 1.68], "category": "magical", "element": "frost", "slow": [0.6405, 0.7625], "slowMany": [0.5, 0.6], "stunChance": [0.05, 0.2], "stunLabel": "zamarznięty", "chill": true }
+      "params": { "power": [0.9, 1.55], "single": [1.35, 2.3], "category": "magical", "element": "frost", "slow": [0.6405, 0.7625], "slowMany": [0.5, 0.6], "stunChance": [0.05, 0.2], "stunLabel": "zamarznięty", "chill": true }
     },
     {
       "id": "ice-lance",
@@ -1275,7 +1275,7 @@
       "mana": 18,
       "manaShare": 0.25,
       "cooldown": 8,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [1.5, 1.8], "summon": "elemental", "summonName": "Żywiołak" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.6, "power": [2.2, 2.7], "summon": "elemental", "summonName": "Żywiołak" }
     },
     {
       "id": "renewal",
@@ -1661,7 +1661,7 @@
       "mana": 20,
       "manaShare": 0.125,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.66, 1.96], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [2.63, 2.78], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
     },
     {
       "id": "bear-summon",
