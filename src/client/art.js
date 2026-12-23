@@ -1261,8 +1261,7 @@ export const SPRITES = {
     ids: ['hunting-ground'],
   },
   // The masters' tales drawn (#504): each brotherhood's wax seal
-  // (seal-<brotherhood>, 40×40), the scroll a chapter is read on
-  // (tale-scroll, 128×160) and the chapters' illustrations
+  // (seal-<brotherhood>, 40×40) and the chapters' illustrations
   // (chapter-<master>-<chapter>, 160×96); without its picture a seal is a
   // disc in its brotherhood's colour and a chapter has no illustration.
   'brotherhoods-tale': {
@@ -1270,7 +1269,7 @@ export const SPRITES = {
     height: 160,
     fit: true,
     ids: [
-      'seal-herbalists', 'seal-smiths', 'seal-hunters', 'seal-merchants', 'tale-scroll',
+      'seal-herbalists', 'seal-smiths', 'seal-hunters', 'seal-merchants',
       'chapter-wiesna-mint', 'chapter-wiesna-sickle', 'chapter-wiesna-goats', 'chapter-wiesna-kupala', 'chapter-wiesna-zorka',
       'chapter-wiesna-rue', 'chapter-wiesna-herbarium', 'chapter-twardosz-tongs', 'chapter-twardosz-beard', 'chapter-twardosz-scar',
       'chapter-twardosz-lump', 'chapter-twardosz-knife', 'chapter-twardosz-hammer', 'chapter-twardosz-mark', 'chapter-jarogniew-quiet', 'chapter-jarogniew-lynx', 'chapter-jarogniew-aurochs',
@@ -1786,10 +1785,6 @@ export function taleArt(id) {
   const [width, height] = id.startsWith('chapter-') ? [160, 96] : [40, 40];
   return h('img', { src: `/art/brotherhoods-tale/${id}.png`, alt: '', width, height, class: 'sprite tale-art', decoding: 'async', draggable: 'false' });
 }
-
-// Whether the scroll a chapter is read on is drawn (styles.css lays it
-// round the chapter as a border image, .tale-show-scroll--art).
-export const taleScrollDrawn = () => available['brotherhoods-tale'].has('tale-scroll');
 
 // The file of a creature's drawing, for a canvas, or null while it is not
 // there.

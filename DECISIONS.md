@@ -3776,6 +3776,8 @@ Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-s
 
 **Tła zdarzeń Bractw** (23.12.2026). Zdarzenie, które mówi, gdzie się dzieje, stoi na własnym tle, na wyprawie i w Księdze, a pozostałe dziewięć na tle krainy, w której się trafiło. `scene` w `data/events.json` to teraz obrazek zdarzeń, kraina albo miejsce (`eventScene` w `src/client/art.js`; z kwadratowego obrazka miejsca widać środek). Nowe są cztery tła z PixelLab: targ w wiosce, rozstaj w lesie, leśna droga i pod mostem.
 
+**Zwój opowieści** (23.12.2026, uwaga autora przy 3421: „ten zwój wygląda tragicznie na ekranie telefonu, rozpikselowany i cienie paskudne”). Rysunek zwoju miał 106 × 129 pikseli i rozciągał się na cały ekran: rogi dwa razy, a środek prawie cztery, więc piksele miały różną wielkość, a cieniowanie zamieniało się w plamy. Rysunku już nie ma. Rozdział leży na tym samym pergaminie z drążkami co kwestie narratora, a ilustracja ma zawsze całą liczbę pikseli ekranu na swój piksel (`showChapter` w `src/client/brotherhood-tale.js`). Czeka na ocenę autora razem z drugą wersją, z rolkami z pergaminu.
+
 **Pierwsza wizyta** (23.12.2026): nowa postać z 20. poziomem przeszła polanę od pierwszej kwestii narratora do pierwszego zebranego towaru, podarunku, żołędzia i nocy, na telefonie i na komputerze. Poprawione:
 
 1. Dąb wołał wykrzyknikiem na święto, choć w domu brakowało jedzenia na stół. Teraz znak przy dębie, kropka na pieczęci i kropka przy Terenie Bractw świecą dopiero, gdy da się nakryć stół (`ready` w widoku święta, `feastFood` w zapisie miejsca), a okno dębu mówi, ile dni święto jeszcze potrwa.
@@ -3804,7 +3806,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Od 23.12.2026 moduł jest też na gałęzi roboczej, za wyłączoną flagą.
 2. **Zrobione 23.12.2026:** przywileje działają w reszcie gry i są policzone na balansie 0.8.64, a stary moduł zniknął (oba punkty wyżej). Po następnym dużym balansie: `node tools/brotherhood-oak-worth.mjs`.
 3. **Migracja 0310** (`keep_hours` w ofertach Targowiska) wchodzi sama z pierwszym wdrożeniem gałęzi i nic nie zmienia bez przywileju.
-4. **Oceny autora:** wygląd Księgi Bractw (3420), dary mistrzów (3421) i cztery nowe tła zdarzeń.
+4. **Ocena autora:** zwój opowieści. Księgę Bractw (3420), dary mistrzów (3421) i cztery tła zdarzeń (3422) już przyjął.
 5. **Zrobione 23.12.2026:** pierwsza wizyta, FAQ i sprawdzenie układu polany z oknami na dziewięciu rozmiarach ekranu (`npm run dev -- --var BROTHERHOODS:on`, potem `node tools/layout-check.cjs <adres> --only bractwa,swiat,faq`; polanę w pełnym rozkwicie zakłada `tools/glade-scene.mjs`).
 
 ### W dniu, w którym autor powie „włącz”
