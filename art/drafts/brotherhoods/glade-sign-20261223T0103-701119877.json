@@ -1,0 +1,14 @@
+{
+  "id": "glade-sign",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small pixel art prop for a game map, the signpost alone, no rocks, no grass, no ground, no background, no shadow, no people: an old wooden signpost at a forest path, one thick crooked post with bark on it and three rough arrow-shaped boards nailed one under another, pointing left, right and left, the boards completely blank without any letters or signs, a coil of rope hanging on the post, seen straight from the front, about 26 pixels wide and 36 pixels tall, crisp dark outline, muted natural colours, big simple readable shapes, no text",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.024185569510353937
+  },
+  "images": 1
+}
