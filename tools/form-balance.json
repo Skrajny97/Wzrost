@@ -128,70 +128,15 @@
    "set": {}
   },
   {
-   "name": "Z54",
+   "name": "H_cd6",
    "set": {
-    "skill:blizzard.slow": [
-     0.45,
-     0.54
-    ],
-    "form:ice-lord.hp": 1.39,
-    "form:ice-lord.weaponDamage": 1.01
+    "skill:harpoon.cooldown": 6
    }
   },
   {
-   "name": "Z54a",
+   "name": "H_nostun",
    "set": {
-    "skill:blizzard.slow": [
-     0.45,
-     0.54
-    ],
-    "form:ice-lord.hp": 1.598,
-    "form:ice-lord.weaponDamage": 1.212
-   }
-  },
-  {
-   "name": "Z54b",
-   "set": {
-    "skill:blizzard.slow": [
-     0.45,
-     0.54
-    ],
-    "form:ice-lord.hp": 1.737,
-    "form:ice-lord.weaponDamage": 1.414
-   }
-  },
-  {
-   "name": "Z54c",
-   "set": {
-    "skill:blizzard.slow": [
-     0.45,
-     0.54
-    ],
-    "form:ice-lord.hp": 1.946,
-    "form:ice-lord.weaponDamage": 1.616
-   }
-  },
-  {
-   "name": "Z60b",
-   "set": {
-    "skill:blizzard.slow": [
-     0.5,
-     0.6
-    ],
-    "form:ice-lord.hp": 1.598,
-    "form:ice-lord.weaponDamage": 1.212
-   }
-  },
-  {
-   "name": "G_cd6",
-   "set": {
-    "skill:barbed-arrow.cooldown": 6
-   }
-  },
-  {
-   "name": "G_nostun",
-   "set": {
-    "skill:barbed-arrow.stun": false
+    "skill:harpoon.stun": false
    }
   }
  ],
