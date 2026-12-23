@@ -1,0 +1,17 @@
+{
+  "id": "brotherhoods-oak",
+  "payload": {
+    "text": "When you see a speech bubble over somebody, they want something from you. The more people like you, the faster the oak grows. For its acorns you choose privileges that work in the whole game. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/brotherhoods-oak-20261223T1048-0.mp3",
+    "audio/drafts/narrationEn/brotherhoods-oak-20261223T1048-1.mp3"
+  ],
+  "credits": 452
+}

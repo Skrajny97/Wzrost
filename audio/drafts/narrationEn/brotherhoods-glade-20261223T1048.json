@@ -1,0 +1,17 @@
+{
+  "id": "brotherhoods-glade",
+  "payload": {
+    "text": "Beyond the Crossroads lies the glade of the four Brotherhoods: the Herbalists, the Smiths, the Hunters and the Merchants. Four masters and a few others live here, and more will come with time. From today you have a say in who works where. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/brotherhoods-glade-20261223T1048-0.mp3",
+    "audio/drafts/narrationEn/brotherhoods-glade-20261223T1048-1.mp3"
+  ],
+  "credits": 546
+}
