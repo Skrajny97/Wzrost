@@ -6,26 +6,27 @@
 // (ARENA, CARDS; features.js), from the Arena's level, in the Osada.
 //
 // Asynchronous, as the duels (pvp-arena.js): the player picks one of three
-// rivals of a similar card rating, characters of other accounts with a deck
-// saved in the Salon Gier (card_decks), and plays a match of Talia Systemu
-// against that deck, its cards at the rival's levels, the server laying the
-// rival's cards as Szczęsny on his higher tiers, openly before the player's
-// turn, with the rival's hero card (rivalSkill in src/engine/cards.js); for
-// laying first, the defending deck's cards have defenceBonus more Atak and
-// Życie (915 B). The player's own deck defends it so while it is away. Five
-// matches a Polish day, each counted at its start; one running at a time,
-// apart from the Salon's (card_matches). What the match puts at stake for both card
-// ratings is fixed at its start, and both move at its end: a match given up
-// is lost. Its defender sees it among its deck's last defences, those since
-// its last visit marked new. "Losuj innych" draws other rivals a few times
-// a day. The week's card table is frozen on Monday at Polish midnight, as
-// the duels', and each place's reward, half of the duels' (900 A), is
-// claimed once with "Odbierz"; a new month moves every card rating halfway
-// back to the start. Every request of the Karty catches up so first
-// (catchUp). Each turn is one request, saved only over the match as read
-// (its version): two taps play one turn, and two taps on "Graj" start one
-// match. The reserve may be drawn anew once a match before the first turn,
-// as at the Salon's table (redrawCardArena). Tables:
+// rivals of a near level and a similar card rating, characters of other
+// accounts with a deck saved in the Salon Gier (card_decks), and plays a
+// match of Talia Systemu against that deck, its cards at the rival's levels,
+// the server laying the rival's cards as Szczęsny on his higher tiers, openly
+// before the player's turn, with the rival's hero card (rivalSkill in
+// src/engine/cards.js); for laying first, the defending deck's cards have
+// defenceBonus more Atak and Życie (915 B). The player's own deck defends it
+// so while it is away. Five matches a Polish day, each counted at its start;
+// one running at a time, apart from the Salon's (card_matches). What the
+// match puts at stake for both card ratings is fixed at its start, and both
+// move at its end: a match given up is lost. Its defender sees it among its
+// deck's last defences, those since its last visit marked new. "Losuj innych"
+// draws other rivals a few times a day. The week's card table, in leagues by
+// the character's level as the duels' (arena-leagues.js), is frozen on Monday
+// at Polish midnight, as theirs, and each place's reward, half of the duels'
+// (900 A), is claimed once with "Odbierz"; a new month moves every card
+// rating halfway back to the start. Every request of the Karty catches up so
+// first (catchUp). Each turn is one request, saved only over the match as
+// read (its version): two taps play one turn, and two taps on "Graj" start
+// one match. The reserve may be drawn anew once a match before the first
+// turn, as at the Salon's table (redrawCardArena). Tables:
 // migrations/0128_card_arena.sql.
 
 import {
@@ -62,7 +63,9 @@ import {
   turnBlock,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
+import { closingStatements, dueStatement, frozenShare, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
 import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
+import { rivalCandidates } from './arena-rivals.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardGameOf, deckSlots, effectDecksOf, heroOf, heroView } from './cards.js';
 import { characterView, engineCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
@@ -70,7 +73,6 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn, cardsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
-import { OWN_CHARACTERS } from './roles.js';
 import { requireOpen } from './settlement.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -100,22 +102,19 @@ const fairRival = (rival, row) => rival.user_id !== row.user_id && ['player', 'a
 
 // Every request of the Karty first catches up with time, in one batch, as
 // the duels' (pvp-arena.js): the weeks gone by frozen once for everyone,
-// with the place and card rating of each character that finished a match
-// in them; a new month moving the ratings of the months before toward the
-// start; the matches finished more than keepDays ago gone.
+// with the league, place and card rating of each character that finished a
+// match in them, and this week's leagues set (closingStatements); a new month
+// moving the ratings of the months before toward the start; the matches
+// finished more than keepDays ago gone.
 async function catchUp(db, now) {
-  const week = arenaWeek(now, content()).key;
   const season = arenaSeason(now, content()).index;
   const { start } = rules().rating;
-  const { results: seasons } = await db.prepare('SELECT DISTINCT season FROM card_arena_ratings WHERE season < ?').bind(season).all();
+  const [{ results: seasons }, closing] = await Promise.all([
+    db.prepare('SELECT DISTINCT season FROM card_arena_ratings WHERE season < ?').bind(season).all(),
+    closingStatements(db, 'cards', now),
+  ]);
   await db.batch([
-    db
-      .prepare(
-        `INSERT OR IGNORE INTO card_arena_weeks (character_id, week, place, rating)
-         SELECT character_id, week, ROW_NUMBER() OVER (PARTITION BY week ORDER BY rating DESC, character_id), rating
-         FROM card_arena_ratings r WHERE week IS NOT NULL AND week < ? AND NOT EXISTS (SELECT 1 FROM card_arena_weeks w WHERE w.week = r.week)`,
-      )
-      .bind(week),
+    ...closing,
     ...seasons.map(({ season: from }) =>
       db
         .prepare('UPDATE card_arena_ratings SET rating = ? + CAST(ROUND((rating - ?) * ?) AS INTEGER), season = ? WHERE season = ?')
@@ -174,24 +173,11 @@ async function decksOf(db, ids, defenders = []) {
   return found;
 }
 
-// The characters a rival is drawn from: those fair to `row`, with a deck
-// saved or not (the author, 3.12.2026: „Niech automatycznie sie tam
-// wyswietlają i bronią choćby defaultową talią”), the nearest to `rating`
-// first (one that never played has the start rating), at most rivals.pool
-// of them; among as near ones the order `seed` gives, as in the duels.
-async function rivalCandidates(db, row, rating, seed) {
-  const { start } = rules().rating;
-  const mix = 1 + (parseInt(seed.slice(0, 8), 16) % 999983);
-  const { results } = await db
-    .prepare(
-      `SELECT c.id, COALESCE(r.rating, ?) AS rating FROM characters c LEFT JOIN card_arena_ratings r ON r.character_id = c.id
-       WHERE c.${OWN_CHARACTERS} AND c.user_id <> ? AND c.level >= ?
-       ORDER BY ABS(COALESCE(r.rating, ?) - ?), (c.id * ?) % 1000003 LIMIT ?`,
-    )
-    .bind(start, row.user_id, unlockLevel(), start, rating, mix, rules().rivals.pool)
-    .all();
-  return results;
-}
+// The characters a rival is drawn from (arena-rivals.js): those fair to
+// `row`, with a deck saved or not (the author, 3.12.2026: „Niech
+// automatycznie sie tam wyswietlają i bronią choćby defaultową talią”), of a
+// near level, as the duels' (3413 A), the nearest to `rating` first.
+const candidatesFor = (db, row, rating, seed) => rivalCandidates(db, { ratings: 'card_arena_ratings', start: rules().rating.start, pool: rules().rivals.pool }, row, rating, seed);
 
 // The rivals offered, as stored (ids), each read as it is now with the deck
 // it defends with; those no longer fair left out.
@@ -219,7 +205,7 @@ async function offeredRivals(db, row, record) {
   const kept = await rivalsOf(db, row, record);
   if (kept.length >= rules().rivals.count) return { record, rivals: kept };
   const seed = newSeed();
-  const drawn = drawCardRivals(await rivalCandidates(db, row, record.rating, seed), seed, content()).map((one) => one.id);
+  const drawn = drawCardRivals(await candidatesFor(db, row, record.rating, seed), seed, content()).map((one) => one.id);
   if (drawn.length <= kept.length) return { record, rivals: kept };
   const next = { ...record, rivals: JSON.stringify(drawn) };
   const saved = await db.prepare('UPDATE card_arena_ratings SET rivals = ? WHERE character_id = ? AND rivals = ?').bind(next.rivals, row.id, record.rivals).run();
@@ -301,43 +287,33 @@ function runningView(match) {
   return { rival: JSON.parse(match.rival), stakes: JSON.parse(match.stakes).attacker, ...matchView(JSON.parse(match.state), content()) };
 }
 
-// The Karty for the page: the character's card rating and place on this
-// week's table, the matches left today, its deck (its strength, its types,
-// whether it has taken Szczęsny's starter deck), its saved decks (938) and
-// hero card, the rivals
-// offered and the draws of others left today, its deck's last defences (at
-// a look), this week's table (the first table.size and its own place), the
-// rewards of the places and those waiting for "Odbierz", the season's end,
-// the running match, the numbers of the rules, the words of the tab and
-// those of the cards' table (types, lines).
+// The Karty for the page: the character's card rating, its league and place
+// in it on this week's table, the matches left today, its deck (its strength,
+// its types, whether it has taken Szczęsny's starter deck), its saved decks
+// (938) and hero card, the rivals offered and the draws of others left today,
+// its deck's last defences (at a look), this week's table of its league
+// (leagueTable: the first table.size and its own place), the rewards of the
+// places in it and those waiting for "Odbierz", the season's end, the running
+// match, the numbers of the rules, the words of the tab and those of the
+// cards' table (types, lines).
 async function cardArenaView(db, player, record, rivals, now, defences = null) {
   const { row } = player;
   const data = rules();
   const cards = content().cards;
   const week = arenaWeek(now, content());
-  const [[table, own, due], running, decks, saved] = await Promise.all([
-    db.batch([
-      db
-        .prepare(
-          `SELECT r.character_id AS id, r.rating, c.name, c.class_id, c.level FROM card_arena_ratings r JOIN characters c ON c.id = r.character_id
-           WHERE r.week = ? ORDER BY r.rating DESC, r.character_id LIMIT ?`,
-        )
-        .bind(week.key, data.table.size),
-      db
-        .prepare('SELECT COUNT(*) + 1 AS place FROM card_arena_ratings WHERE week = ? AND (rating > ? OR (rating = ? AND character_id < ?))')
-        .bind(week.key, record.rating, record.rating, row.id),
-      db.prepare('SELECT week, place FROM card_arena_weeks WHERE character_id = ? AND claimed_at IS NULL ORDER BY week').bind(row.id),
-    ]),
+  const [[all, floors, due], running, decks, saved] = await Promise.all([
+    db.batch([...leagueReads(db, 'cards', week), dueStatement(db, 'cards', row.id)]),
     runningMatch(db, row.id),
     decksOf(db, [row.id]),
     // The saved decks, one played with a tap (938).
     cardCollection(db, row.id).then((collection) => deckSlots(db, row.id, collection)),
   ]);
-  const place = record.week === week.key ? own.results[0].place : null;
+  const { place, league, share, table } = await leagueTable(db, 'cards', week, { row, record, size: data.table.size }, [all, floors]);
   const deck = decks.get(row.id) ?? null;
   return {
     rating: record.rating,
     place,
+    league,
     matches: { left: cardMatchesLeft(record, now, content()), perDay: data.matchesPerDay, endsAt: arenaDay(now, content()).endsAt },
     deck: deck && { strength: deckStrength(deck, content()), types: deckTypeCounts(deck, content()) },
     decks: saved,
@@ -348,14 +324,11 @@ async function cardArenaView(db, player, record, rivals, now, defences = null) {
     rivals: rivals.map((rival) => rivalView(rival, record.rating)),
     rerolls: { left: cardRerollsLeft(record, now, content()), perDay: data.rivals.rerollsPerDay },
     defences,
-    table: {
-      endsAt: week.endsAt,
-      rows: table.results.map((one, index) => ({ place: index + 1, id: one.id, name: one.name, classId: one.class_id, level: one.level, rating: one.rating, own: one.id === row.id })),
-      own: place === null ? null : { place, rating: record.rating },
-    },
+    table,
     rewards: {
-      tiers: cardArenaRewardTiers(row.level, content()).map(rewardView),
-      due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, ...rewardView(cardArenaReward(frozen.place, row.level, content())) })),
+      league: table.league.number,
+      tiers: cardArenaRewardTiers(row.level, content(), share).map(rewardView),
+      due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, league: frozen.league ?? null, ...rewardView(cardArenaReward(frozen.place, row.level, content(), frozenShare(frozen))) })),
     },
     season: { endsAt: arenaSeason(now, content()).endsAt },
     match: running ? runningView(running) : null,
@@ -368,7 +341,7 @@ async function cardArenaView(db, player, record, rivals, now, defences = null) {
       deckSize: cards.deckSize,
     },
     // With "Przelosuj rezerwę" and its line, as at the Salon's table.
-    texts: { ...data.texts, redraw: cards.texts.redraw },
+    texts: { ...data.texts, ...leagueWords(), redraw: cards.texts.redraw },
     // The cards' table, as the Salon's tab has it (cards.js).
     types: cards.types,
     lines: cards.lines,
@@ -510,7 +483,7 @@ async function finish(db, player, match, state, now, extra = {}) {
   const { floor } = rules().rating;
   const seed = newSeed();
   const recent = match.rival_id === null ? [] : [match.rival_id];
-  const next = drawCardRivals(await rivalCandidates(db, row, Math.max(floor, record.rating + change.attacker), seed), seed, content(), recent).map((one) => one.id);
+  const next = drawCardRivals(await candidatesFor(db, row, Math.max(floor, record.rating + change.attacker), seed), seed, content(), recent).map((one) => one.id);
   const week = arenaWeek(now, content()).key;
   const rival = JSON.parse(match.rival);
   const last = { at: now, result: state.result, rounds: state.round, rival: { id: rival.id, name: rival.name, classId: rival.classId, className: rival.className, level: rival.level } };
@@ -523,11 +496,11 @@ async function finish(db, player, match, state, now, extra = {}) {
       assertion(db, 'NOT EXISTS (SELECT 1 FROM card_arena_weeks WHERE week = ?)', [week]),
       db
         .prepare(
-          `UPDATE card_arena_ratings SET rating = MAX(?, rating + ?), week = ?, rivals = ?,
+          `UPDATE card_arena_ratings SET rating = MAX(?, rating + ?), ${WEEK_LEVEL_SET}, week = ?, rivals = ?,
              last_match = json_set(?, '$.before', rating, '$.after', MAX(?, rating + ?), '$.change', MAX(?, rating + ?) - rating)
            WHERE character_id = ?`,
         )
-        .bind(floor, change.attacker, week, JSON.stringify(next), JSON.stringify(last), floor, change.attacker, floor, change.attacker, row.id),
+        .bind(floor, change.attacker, ...weekLevelBinds(week, row.level), week, JSON.stringify(next), JSON.stringify(last), floor, change.attacker, floor, change.attacker, row.id),
       db.prepare(`UPDATE card_arena_ratings SET rating = MAX(?, rating + ?) WHERE character_id = ${rivalNow}`).bind(floor, change.defender, row.id),
       db
         .prepare(
@@ -658,7 +631,7 @@ export async function rerollCardArena(context) {
   if (cardRerollsLeft(record, now, content()) <= 0) throw new ApiError(409, 'no_rerolls', texts().rerollsUsed);
   const offered = JSON.parse(record.rivals);
   const seed = newSeed();
-  const drawn = drawCardRivals(await rivalCandidates(db, row, record.rating, seed), seed, content(), offered).map((one) => one.id);
+  const drawn = drawCardRivals(await candidatesFor(db, row, record.rating, seed), seed, content(), offered).map((one) => one.id);
   if (drawn.every((id) => offered.includes(id))) throw new ApiError(409, 'no_others', texts().noOthers);
   const today = arenaDay(now, content()).key;
   await atomically(
@@ -678,9 +651,9 @@ export async function rerollCardArena(context) {
 }
 
 // POST /api/cards/arena/claim { week }: the reward of the character's place
-// on a frozen week's card table, once: its Punkty Systemu and the gold for
-// its level now, half of the duels' (cardArenaReward), and the podium's item
-// into the bag (arena-rewards.js).
+// on a frozen week's card table, once: its Punkty Systemu (its league's
+// share) and the gold for its level now, half of the duels'
+// (cardArenaReward), and the podium's item into the bag (arena-rewards.js).
 export async function claimCardArenaReward(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -690,10 +663,10 @@ export async function claimCardArenaReward(context) {
   const db = context.env.DB;
   const now = context.now;
   await catchUp(db, now);
-  const frozen = await db.prepare('SELECT place FROM card_arena_weeks WHERE character_id = ? AND week = ? AND claimed_at IS NULL').bind(row.id, week).first();
+  const frozen = await dueStatement(db, 'cards', row.id, week).first();
   const gone = () => new ApiError(409, 'no_reward', texts().noReward);
   if (!frozen) throw gone();
-  const reward = cardArenaReward(frozen.place, row.level, content());
+  const reward = cardArenaReward(frozen.place, row.level, content(), frozenShare(frozen));
   const item = claimedItem(player, reward, `${row.id}:card-arena:${week}`, now);
   await atomically(
     db,

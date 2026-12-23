@@ -2764,6 +2764,10 @@
     "0.8.65": {
       "title": "Version 0.8.65",
       "body": "- Mounts no longer fall to pieces right after the game is updated.\n- Underlined words all over the game have become buttons, and players' names and items in reports now stand on small plates. They work as before.\n- The Sabre-Toothed Tiger now walks smoothly too, and its paws bend as they did before.\n- The “Add to favourites” button on an item's card is easier to see. A favourite item never goes to the Disassembly Table or the scrap dealer."
+    },
+    "0.8.66": {
+      "title": "Version 0.8.66",
+      "body": "- Mounts no longer flicker or lose their heads for a moment on iPhones and slower phones.\n- Arena: the leagues now cover fewer levels, so you compete for your place with characters of a similar level. Teams and Cards have their own leagues too, and every league has its own podium and rewards.\n- In Teams and Cards your rivals are now of a level similar to yours too, as in the duels.\n- A level gained during the week no longer moves you to another league.\n- The steps for adding the game to an iPhone’s home screen now use the same words as the phone."
     }
   }
 }
