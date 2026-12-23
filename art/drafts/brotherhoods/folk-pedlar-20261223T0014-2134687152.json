@@ -1,0 +1,14 @@
+{
+  "id": "folk-pedlar",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tiny full-body game map figure standing upright, about 34 pixels tall, seen from the front and slightly from above, big simple readable shapes, crisp dark outline, muted natural colours, slavic village clothes, the figure alone, no shadow, no ground, no background, no text: a cheerful wandering pedlar with a curly ginger beard and a wide grey felt hat, a patched green coat, a big wooden frame pack on his back full of hammers, sickles and a hanging pan, a walking stick in his hand",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02395633148129781
+  },
+  "images": 1
+}
