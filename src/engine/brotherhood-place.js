@@ -170,7 +170,7 @@ export function keepFeast(place, { day, today }, content) {
 export function startPlace({ now, day, levels, seed, standings = {} }, content) {
   const { huts, people, oak, house } = rules(content);
   /** @type {Place} */
-  const place = { at: hourBefore(now), rooms: {}, people: {}, stores: { food: house.food.first, tools: house.tools.first, medicine: house.medicine.first }, lack: {}, wagon: { load: 0, back: 'timber', until: null, comes: null, driver: null, dear: null, next: null, week: 0 }, roads: [], roadsGone: 0, heard: [], foundIn: null, sites: [], weekly: {}, works: 0, boughs: {}, feasts: {}, trouble: null, troubled: [], unwell: null, asks: [], wish: null, opened: [], slowTill: 0, guests: [], later: {}, looked: hourBefore(now), day: { id: day, talks: [], gifts: 0, scenes: 0 } };
+  const place = { at: hourBefore(now), rooms: {}, people: {}, stores: { food: house.food.first, tools: house.tools.first, medicine: house.medicine.first }, lack: {}, wagon: { load: 0, back: 'timber', until: null, comes: null, driver: null, dear: null, next: null, week: 0 }, ways: {}, taught: [], roads: [], roadsGone: 0, heard: [], foundIn: null, sites: [], weekly: {}, works: 0, boughs: {}, feasts: {}, trouble: null, troubled: [], unwell: null, asks: [], wish: null, opened: [], slowTill: 0, guests: [], later: {}, looked: hourBefore(now), day: { id: day, talks: [], gifts: 0, scenes: 0 } };
   for (const hut of huts) {
     const [make = null] = offersOf(hut.first, { roomLevel: 1, levels, week: 0, seed }, content);
     place.rooms[hut.first] = { level: 1, aim: hut.aim, make, told: true, piles: {}, gathered: now, round: 0 };
@@ -232,7 +232,7 @@ function lookedAt(place, personId, roomId, beside, content) {
   const person = personOf(personId, content);
   const first = (/** @type {'friends' | 'quarrels'} */ what) => beside.find((id) => person[what].includes(id) || personOf(id, content)[what].includes(personId)) ?? null;
   const afraid = isHeldBack(place, personId, roomId, content);
-  const own = !afraid && fitOf(personId, roomId, content) === rules(content).work.own;
+  const own = !afraid && fitOf(place, personId, roomId, content) === rules(content).work.own;
   const friend = first('friends');
   const quarrel = first('quarrels');
   return { mark: Math.max(-1, Math.min(2, (own ? 2 : 0) + (friend ? 1 : 0) - (quarrel ? 1 : 0))), own, friend, quarrel, ...(afraid && { afraid }) };

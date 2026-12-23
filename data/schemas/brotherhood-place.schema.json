@@ -31,7 +31,8 @@
     "life",
     "troubles",
     "standing",
-    "roads"
+    "roads",
+    "learning"
   ],
   "properties": {
     "$comment": {
@@ -48,7 +49,8 @@
           "name",
           "master",
           "first",
-          "aim"
+          "aim",
+          "ways"
         ],
         "properties": {
           "id": {
@@ -71,6 +73,31 @@
               "house",
               "you"
             ]
+          },
+          "ways": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "powers"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "powers": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  },
+                  "minProperties": 1
+                }
+              }
+            }
           }
         }
       },
@@ -1804,6 +1831,38 @@
               }
             }
           }
+        }
+      }
+    },
+    "learning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hours",
+        "masterPace",
+        "quick",
+        "quickTimes",
+        "points"
+      ],
+      "properties": {
+        "hours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "masterPace": {
+          "type": "number"
+        },
+        "quick": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quickTimes": {
+          "type": "number"
+        },
+        "points": {
+          "type": "number"
         }
       }
     }

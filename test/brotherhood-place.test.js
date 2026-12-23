@@ -356,7 +356,7 @@ test('the pace (tools/brotherhood-place-sim.mjs): the accepted growth, nobody ev
   assert.ok(opens(15) > 320 && opens(15) < 420, `15: ${opens(15)}`);
   assert.ok(opens(30) > 700 && opens(30) < 860, `30: ${opens(30)}`);
   assert.ok(worthOf(log.slice(-14)) < INCOME[120][0] / 10);
-  assert.ok(mostWorth(120).worth < INCOME[120][0] / 10);
+  assert.ok(mostWorth(120) < INCOME[120][0] / 10);
 });
 
 test('a careless player: whoever sets rooms, moves people and builds at random for months loses nobody, still grows, and can put it right at any time', () => {

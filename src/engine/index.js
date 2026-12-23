@@ -78,11 +78,13 @@ export * from './brotherhood-rewards.js';
 export * from './brotherhood-tales.js';
 export * from './brotherhood-place.js';
 export { atHand } from './brotherhood-work.js';
+export { carersFor, chooseWay, giveCare, hearTaught, learnFrom, pupilsFor, waysOpen } from './brotherhood-ways.js';
 export { beyondKnown, handsOf, roadBrings, roadFood, roadOf, roadsGathered, roadsMost, roadsOpen, sayingOf, takeRoad, travellersFor } from './brotherhood-roads.js';
 export { answerTrouble, askCost, askHours, askOf, bedsFree, giveMedicine, handsFor, isAsAsked, lineOf, meetAsk, nextAsk, takeIn, troubleOf, troublePlace, wayCost, wayGains, withAsk, withGuests, withTrouble } from './brotherhood-life.js';
 export {
   CARGOES,
   aimRoom,
+  dearNow,
   dearer,
   drivenBy,
   driverOf,
@@ -104,11 +106,15 @@ export {
   restAfter,
   roomHolds,
   roomOf,
+  pupilOf,
   storeHolds,
+  tradesOf,
   wagonBrings,
   wagonEmptied,
   wagonLeaves,
   wagonWeek,
+  wantsHome,
+  wayPower,
   waitingIn,
   workersOf,
 } from './brotherhood-work.js';

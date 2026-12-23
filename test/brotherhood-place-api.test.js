@@ -39,7 +39,7 @@ for (const on of [true, false]) {
 
     if (!on) {
       test('its addresses are not there', async () => {
-        for (const [method, path] of [['GET', ''], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
+        for (const [method, path] of [['GET', ''], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road'], ['POST', '/way'], ['POST', '/teach'], ['POST', '/care']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
         assert.equal((await (await db()).prepare('SELECT COUNT(*) AS n FROM brotherhood_places').first()).n, 0);
       });
       return;
@@ -375,7 +375,7 @@ for (const on of [true, false]) {
         for (let nth = 0; nth < 30; nth += 1) {
           await changed((kept) => {
             kept.people.dobrochna = { room: null, points: 0, tired: 0 };
-            kept.roads = [{ way: 'mine', who: ['dobrochna'], until: kept.at, back: true, nth, haul: 1 }];
+            kept.roads = [{ way: 'mine', who: ['dobrochna'], own: ['dobrochna'], until: kept.at, back: true, nth, haul: 1, more: 1 }];
           });
           const { roads } = (await post('gather', { room: 'roads' })).data;
           if (roads[0].goods.some((good) => good.kind === 'mineral')) return true;
@@ -392,7 +392,7 @@ for (const on of [true, false]) {
       await look();
       const kept = JSON.parse((await base.prepare('SELECT state FROM brotherhood_places WHERE character_id = ?').bind(id).first()).state);
       for (let nth = 0; nth < 30; nth += 1) {
-        const now = { ...kept, people: { ...kept.people, dobrochna: { room: null, points: 0, tired: 0 } }, roads: [{ way: 'mine', who: ['dobrochna'], until: kept.at, back: true, nth, haul: 1 }] };
+        const now = { ...kept, people: { ...kept.people, dobrochna: { room: null, points: 0, tired: 0 } }, roads: [{ way: 'mine', who: ['dobrochna'], own: ['dobrochna'], until: kept.at, back: true, nth, haul: 1, more: 1 }] };
         await base.prepare('UPDATE brotherhood_places SET state = ? WHERE character_id = ?').bind(JSON.stringify(now), id).run();
         const { roads } = (await post('gather', { room: 'roads' })).data;
         assert.ok(roads[0].goods.every((good) => good.kind === 'resource'), `${nth}`);

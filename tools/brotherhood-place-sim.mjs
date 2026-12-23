@@ -50,6 +50,22 @@ function lived(start, { spend, d }) {
   return place;
 }
 
+// What each hut becomes (`ways`: the player's own by the hut, else the first), somebody to learn beside each master, and the rooms of
+// those with ten hearts in their care.
+function madeOf(start, { ways = {}, teach = true, care = true }, spend) {
+  let place = start;
+  for (const hut of content.brotherhoodPlace.huts) {
+    const open = e.waysOpen(place, hut.id, content);
+    const way = ways[hut.id] === undefined ? open[0]?.id : ways[hut.id];
+    if (open.length > 0 && way && spend('droga chaty')) place = e.chooseWay(place, hut.id, way, content) ?? place;
+  }
+  if (care) for (const room of Object.keys(place.rooms)) if (!place.rooms[room].care) { const [id] = e.carersFor(place, room, content); if (id && spend('opieka')) place = e.giveCare(place, room, id, content) ?? place; }
+  // Whoever works in a strange trade beside a master may as well learn it, once the most is built: meanwhile the master does only half.
+  if (teach && place.works >= 30) for (const hut of content.brotherhoodPlace.huts) { if (Object.values(place.people).some((one) => one.learns?.master === hut.master)) continue; const id = e.pupilsFor(place, hut.master, content).find((one) => place.people[one].room === hut.first && e.atHand(place, one)); if (id && spend('nauka')) place = e.learnFrom(place, id, hut.master, content) ?? place; }
+  for (const { master } of [...place.taught]) place = e.hearTaught(place, master, content)?.place ?? place;
+  return place;
+}
+
 // Somebody sent on the road that brings the most in their trade, the tired to the lake.
 function sent(place) {
   const open = e.roadsOpen(place, content); const tired = Object.keys(place.people).filter((id) => e.isTired(place, id, content) && e.atHand(place, id));
@@ -124,6 +140,7 @@ export function play(player, level, days, { standings = {} } = {}) {
         else if (place.stores[store] > enough * 1.5 && on.length > 0 && spend('izba')) { const id = on.at(-1); const offers = e.offersOf(id, { roomLevel: place.rooms[id].level, levels, week: e.wagonWeek(now, content), seed }, content); place = e.aimRoom(place, id, { aim: 'you', make: place.rooms[id].make ?? offers.at(-1), offers }, content); } }
       for (const id of rooms()) if (!place.rooms[id].told && spend('izba')) { const offers = e.offersOf(id, { roomLevel: place.rooms[id].level, levels, week: e.wagonWeek(now, content), seed }, content); place = e.aimRoom(place, id, { aim: 'you', make: offers.at(-1), offers }, content); }
       place = asked(place, { spend });
+      place = madeOf(place, player, spend);
       if (place.roads.length < e.roadsMost(place, content).roads && place.stores.food > e.houseNeeds(place, content).food * 2 && spend('droga')) place = sent(place);
       for (const id of e.talkers(place, { day, seed: 's' }, content)) place = e.talkTo(place, id, { day, seed: 's' }, content)?.place ?? place;
       place = e.keepFeast(place, { day, today }, content) ?? place;
@@ -137,24 +154,49 @@ export function play(player, level, days, { standings = {} } = {}) {
   return { log, marks };
 }
 
-// The most the finished place can bring in a day at `level`: every room at its top and for the player, nobody ever tired, everything in the
-// house's stores, and people moved about till no move adds to the goods' worth.
-export function mostWorth(level) {
-  const { people, rooms, levels, worth } = content.brotherhoodPlace; const start = e.startPlace({ now: 0, day: '0', levels: levelsAt(level), seed: 's' }, content);
-  let place = { ...start, rooms: Object.fromEntries(rooms.map(({ id }) => [id, { ...start.rooms.kitchen, level: levels }])), people: Object.fromEntries(people.map((one) => [one.id, start.people[one.id] ?? { room: null, points: 0, tired: 0 }])) };
-  const value = (one) => rooms.reduce((sum, { id, kind }) => sum + (kind ? ((e.minutesAnHour(one, id, { fed: 1, sharp: 1 }, content) * 24) / 60) * worth[kind] * e.explorationGold(level, content) : 0), 0);
-  for (let better = true; better; ) {
-    better = false;
-    const tries = [...people.flatMap(({ id }) => rooms.filter((room) => room.trades.length > 0).map((room) => e.moveTo(place, id, room.id, content)))];
-    for (const next of tries) if (next && value(next) > value(place) + 0.01) { place = next; better = true; break; }
+// What the finished place brings in a day at best, in hours of exploration gold: every room at its top, each splitting its work between the
+// house (what it needs, from the cheapest goods), the player and the wagon (its room for a week, averaged over what may be dear), the roads
+// as given, sleep and illness as their share of the days. `timber`: what wood, stone and ore are worth to somebody whose glade is built.
+function dayOf(place, roads, timber) {
+  const { rooms, worth, rest, wagon, house } = content.brotherhoodPlace; const days = e.restAfter(place, content); const sleep = (rest.hours * (1 - e.wayPower(place, 'sleepsLess', content))) / 24;
+  const healthy = Boolean(e.wayPower(place, 'neverIll', content)); const awake = 1 - sleep / (days + sleep) - (healthy ? 0 : 0.006);
+  const away = new Set(roads.flatMap(([, who]) => who)); const here = { ...place, people: Object.fromEntries(Object.entries(place.people).map(([id, one]) => [id, away.has(id) ? { ...one, away: Infinity } : one])) };
+  const list = rooms.filter((room) => room.kind).map((room) => ({ kind: room.kind, house: room.house, worth: worth[room.kind], minutes: e.minutesAnHour(here, room.id, { fed: 1, sharp: 1 }, content) * 24 * awake }));
+  const need = { food: e.houseNeeds(place, content).food + roads.reduce((sum, [, who]) => sum + e.roadFood(place, who.length, content), 0), tools: e.houseNeeds(here, content).tools, medicine: healthy ? 0 : 0.12 };
+  let sum = 0;
+  for (const [way, who] of roads) {
+    const brought = e.roadBrings({ way, who, own: who.filter((id) => e.tradesOf(place, id, content).some((trade) => e.roadOf(way, content).trades.includes(trade))), nth: 0, haul: 2, more: 1 + e.wayPower(place, 'roadsMore', content) }, { levels: levelsAt(120), seed: 'day', mayFind: false }, content);
+    for (const good of brought.goods) sum += (timber * good.count) / (wagon.timberPerLevelHour * 120); for (const [store, count] of Object.entries(brought.stores)) need[store] -= count;
   }
-  return { worth: value(place), rooms: Object.fromEntries(rooms.map(({ id }) => [id, e.workersOf(place, id).length])) };
+  for (const store of Object.keys(need)) { for (const room of list.filter((one) => one.house === store).sort((a, b) => a.worth - b.worth)) { const minutes = Math.min(room.minutes, Math.max(0, need[store]) / house[store].perMinute); room.minutes -= minutes; need[store] -= minutes * house[store].perMinute; } if (need[store] > 0.01) return -1; }
+  const kinds = [...new Set(list.map((room) => room.kind).filter((kind) => kind !== 'gold'))]; const times = wagon.dearer + e.wayPower(place, 'dearer', content); const holds = (wagon.holds * Math.max(1, e.roomPower(place, 'wagonHolds', content))) / 7;
+  const dear = e.wayPower(place, 'dearSoon', content) ? kinds.flatMap((one, at) => kinds.slice(at + 1).map((other) => [one, other])) : kinds.map((one) => [one]);
+  for (const week of dear) { let room = holds; for (const { kind, worth: price, minutes } of [...list].map((one) => ({ ...one, on: Math.max(one.worth, wagon.least) * (week.includes(one.kind) ? times : 1) })).sort((a, b) => b.on - b.worth - (a.on - a.worth))) { const on = Math.max(price, wagon.least) * (week.includes(kind) ? times : 1); const load = on > price ? Math.min(minutes, (room * 60) / on) : 0; room -= (load / 60) * on; sum += ((load / 60) * on + ((minutes - load) / 60) * price) / dear.length; } }
+  return sum;
+}
+
+// The most the finished place can bring in a day at `level`, with the huts' `ways`: people moved about till no move adds to it, with the best
+// of a few sets of roads.
+const ROADS = [[], [['forest', ['zegota']]], [['forest', ['zegota', 'dzierzka']]], [['mine', ['dobrochna']]], [['forest', ['zegota', 'dzierzka']], ['mine', ['dobrochna']]], [['forest', ['zegota', 'dzierzka']], ['mine', ['dobrochna', 'pakoslawa']]]];
+export const BEST_WAYS = { hunters: 'far-trails', merchants: 'great-market', herbalists: 'great-garden', smiths: 'good-steel' };
+export function mostWorth(level, ways = BEST_WAYS, timber = 0.6) {
+  const { people, rooms, levels } = content.brotherhoodPlace; const start = e.startPlace({ now: 0, day: '0', levels: levelsAt(level), seed: 's' }, content); let best = 0;
+  for (const roads of ROADS) {
+    let place = { ...start, ways, works: 44, opened: ['fire', 'notebook'], stores: { food: 200, tools: 150, medicine: 15 }, rooms: Object.fromEntries(rooms.map(({ id }) => [id, { ...start.rooms.kitchen, level: levels }])), people: Object.fromEntries(people.map((one) => [one.id, start.people[one.id] ?? { room: null, points: 0, tired: 0 }])) };
+    for (const { id, master, trade } of people) if (!master && !place.people[id].room) place = e.moveTo(place, id, rooms.find((room) => room.trades.includes(trade) && e.workersOf(place, room.id).length < 3)?.id ?? 'granary', content) ?? place;
+    let worth = dayOf(place, roads, timber);
+    for (let better = true; better; ) { better = false; for (const { id } of people) for (const room of rooms) { const next = room.trades.length > 0 && e.moveTo(place, id, room.id, content); const day = next ? dayOf(next, roads, timber) : -1; if (day > worth + 1e-6) { place = next; worth = day; better = true; } } }
+    best = Math.max(best, worth);
+  }
+  return best * e.explorationGold(level, content);
 }
 
 export const worthOf = (days) => days.reduce((sum, { got }) => sum + Object.values(got).reduce((all, one) => all + one.worth, 0), 0) / Math.max(1, days.length);
 if (process.argv[1]?.endsWith('brotherhood-place-sim.mjs')) {
   const level = Number(process.argv[2] ?? 120);
-  const most = mostWorth(level); console.log(`Najwięcej z gotowego miejsca na poziomie ${level}, gdy wszystko idzie dla gracza: ${Math.round(most.worth)} złota na dobę = ${((most.worth / INCOME[level][0]) * 100).toFixed(1)}% dnia`, JSON.stringify(most.rooms));
+const share = (gold) => `${((gold / INCOME[level][0]) * 100).toFixed(2)}% dnia`; const plain = mostWorth(level, {});
+  console.log(`Gotowe miejsce na poziomie ${level} przy najlepszej grze: ${share(plain)}, z drogami chat ${share(mostWorth(level))}`);
+  if (process.argv[3] === 'ways') { for (const hut of content.brotherhoodPlace.huts) console.log(hut.name.padEnd(20), hut.ways.map((way) => `${content.brotherhoodWords.ways[way.id].name} +${(((mostWorth(level, { [hut.id]: way.id }) - plain) / INCOME[level][0]) * 100).toFixed(2)}`).join(', ')); process.exit(0); }
   for (const [name, player] of Object.entries(PLAYERS)) {
     const { log, marks } = play(player, level, 900); console.log(`\n${name}, poziom ${level}`);
     for (const d of [7, 30, 60, 90, 180, 270, 365, 730]) {

@@ -20,7 +20,10 @@ import {
   brotherhoodStandingOf,
   buildable,
   buildersFor,
+  carersFor,
   chooseInScene,
+  chooseWay,
+  dearNow,
   dearer,
   drivenBy,
   driverOf,
@@ -28,6 +31,7 @@ import {
   feedHouse,
   forHouse,
   gatherRoom,
+  giveCare,
   giveBrew,
   giveMedicine,
   giveTo,
@@ -35,6 +39,7 @@ import {
   goodPrice,
   handsFor,
   haveSupper,
+  hearTaught,
   heartFills,
   heartsOf,
   helpsItself,
@@ -42,6 +47,7 @@ import {
   isAsAsked,
   isTired,
   knownKeys,
+  learnFrom,
   materialView,
   meetAsk,
   minutesAnHour,
@@ -52,6 +58,8 @@ import {
   placeAt,
   professionState,
   prospectOf,
+  pupilOf,
+  pupilsFor,
   questPeriod,
   roadFood,
   roadOf,
@@ -70,6 +78,7 @@ import {
   takeRoad,
   talkTo,
   talkers,
+  tradesOf,
   travellersFor,
   troubleOf,
   wagonBrings,
@@ -77,8 +86,11 @@ import {
   wagonLeaves,
   wagonWeek,
   waitingIn,
+  wantsHome,
   wayCost,
   wayGains,
+  wayPower,
+  waysOpen,
   workCost,
   workersOf,
 } from '../engine/index.js';
@@ -159,7 +171,7 @@ const goodsOptions = (row, place, roomId) => ({ level: row.level, seed: roomSeed
 
 // What a room can make for this character this week.
 const offersIn = (row, place, roomId, now) =>
-  offersOf(roomId, { roomLevel: place.rooms[roomId].level, levels: levelsOf(row), week: wagonWeek(now, content()), seed: String(row.id) }, content());
+  offersOf(roomId, { roomLevel: place.rooms[roomId].level, levels: levelsOf(row), week: wagonWeek(now, content()), seed: String(row.id), any: roomOf(roomId, content()).kind === 'mineral' && wayPower(place, 'anyGem', content()) > 0 }, content());
 
 // What of the Spiżarnia goes into the house's food, and how many portions
 // one gives, the commonest goods first.
@@ -301,6 +313,9 @@ function guestView(place, id) {
   return { id, name: person.name, trade: person.trade, rooms: rules().rooms.filter((room) => room.trades.includes(person.trade)).map((room) => ({ name: room.name, stands: Boolean(place.rooms[room.id]) })), friends: named('friends'), quarrels: named('quarrels') };
 }
 
+// One of a hut's two ways, as the page shows it.
+const wayView = (id) => ({ id, ...content().brotherhoodWords.ways[id] });
+
 // What a room is for in one word, for the page's texts: its goods' kind or
 // the first of its powers.
 const givesOf = (room) => room.kind ?? Object.keys(room.powers)[0];
@@ -368,7 +383,8 @@ function roadsView(row, place) {
   const { hours, other, together, ways } = rules().roads;
   if (most === 0) return { most: 0, opens: roomOf('hunters-store', game).name };
   const words = game.brotherhoodWords.roads;
-  const perHour = rules().wagon.timberPerLevelHour * row.level;
+  const more = 1 + wayPower(place, 'roadsMore', game);
+  const perHour = rules().wagon.timberPerLevelHour * row.level * more;
   const free = travellersFor(place, ways[0].id, game);
   const back = roadsGathered(place, { levels: levelsOf(row), seed: String(row.id), mayFind: false, week: 0 }, game)?.roads ?? [];
   return {
@@ -385,8 +401,8 @@ function roadsView(row, place) {
       id: way.id,
       name: words[way.id].name,
       gives: words[way.id].gives,
-      brings: [...Object.entries(way.gives.resources ?? {}).map(([key, share]) => ({ kind: 'resource', key, name: game.resourcesById[key].name, count: share * perHour })), ...Object.entries(way.gives.house ?? {}).map(([key, count]) => ({ kind: 'store', key, count: count * roomPower(place, 'haul', game) }))],
-      own: free.filter((id) => way.trades.includes(personOf(id, game).trade)),
+      brings: [...Object.entries(way.gives.resources ?? {}).map(([key, share]) => ({ kind: 'resource', key, name: game.resourcesById[key].name, count: share * perHour })), ...Object.entries(way.gives.house ?? {}).map(([key, count]) => ({ kind: 'store', key, count: count * roomPower(place, 'haul', game) * more }))],
+      own: free.filter((id) => tradesOf(place, id, game).some((trade) => way.trades.includes(trade))),
       rests: Boolean(way.rests),
     })),
     who: free.map((id) => ({ id, friends: free.filter((one) => personOf(id, game).friends.includes(one) || personOf(one, game).friends.includes(id)), quarrels: free.filter((one) => personOf(id, game).quarrels.includes(one) || personOf(one, game).quarrels.includes(id)) })),
@@ -400,7 +416,7 @@ function roadsView(row, place) {
 export function placeView(player, place, now) {
   const { row } = player;
   const game = content();
-  const { huts, rooms, house, wagon, weekly, gift } = rules();
+  const { huts, rooms, house, wagon, weekly, gift, learning } = rules();
   const day = dayOf(now);
   const dots = talkers(place, { day, seed: String(row.id) }, game);
   const need = houseNeeds(place, game);
@@ -427,6 +443,9 @@ export function placeView(player, place, now) {
         aim: record.aim,
         told: record.told,
         helps: helpsItself(place, room.id, game) && record.aim !== 'house',
+        care: record.care ?? null,
+        home: Boolean(record.care) && record.aim !== 'house' && wantsHome(place, room.id, game),
+        carers: record.care ? [] : carersFor(place, room.id, game),
         house: room.house,
         makes: record.make && goodView({ kind: room.kind, key: record.make }),
         aDay: { house: aDay.house, wagon: aDay.wagon },
@@ -442,7 +461,7 @@ export function placeView(player, place, now) {
     huts: huts.map((hut) => {
       const own = rooms.filter((room) => room.hut === hut.id && place.rooms[room.id]);
       const cellar = own.find((room) => room.at === 'cellar');
-      return { id: hut.id, brotherhood: hut.brotherhood, name: hut.name, floors: own.filter((room) => room.at === 'floor').map(roomView), cellar: cellar ? roomView(cellar) : null };
+      return { id: hut.id, brotherhood: hut.brotherhood, name: hut.name, floors: own.filter((room) => room.at === 'floor').map(roomView), cellar: cellar ? roomView(cellar) : null, way: place.ways[hut.id] ? wayView(place.ways[hut.id]) : null, ways: waysOpen(place, hut.id, game).map((way) => wayView(way.id)) };
     }),
     people: Object.entries(place.people).map(([id, one]) => {
       const person = personOf(id, game);
@@ -451,7 +470,9 @@ export function placeView(player, place, now) {
         id,
         name: person.name,
         hut: person.hut,
-        trade: person.trade,
+        trades: tradesOf(place, id, game),
+        learns: one.learns ? { master: one.learns.master, left: Math.ceil((learning.hours - one.learns.hours) / (24 * (learning.quick.includes(id) ? learning.quickTimes : 1))) } : null,
+        ...(person.master && { teaches: Object.keys(place.people).find((other) => place.people[other].learns?.master === id) ?? null, teachesNow: pupilOf(place, id, game) !== null, pupils: pupilsFor(place, id, game), taught: place.taught.some((news) => news.master === id), teachesTrade: person.trade }),
         master: Boolean(person.master),
         room: one.room,
         isNew: !one.room && !one.placed,
@@ -491,7 +512,8 @@ export function placeView(player, place, now) {
       driver: driverOf(place, game),
       drivers: buildersFor(place, game),
       quick: wagon.driver.quick,
-      dear: place.wagon.dear,
+      dear: dearNow(place, game).filter(Boolean),
+      times: wagon.dearer + wayPower(place, 'dearer', game),
       next: roomPower(place, 'foresight', game) ? place.wagon.next : null,
       ready: place.wagon.until ? null : wagonGoods,
       leaves: wagonLeaves(now, game),
@@ -805,4 +827,36 @@ export const sendOnRoad = (context) =>
     const next = takeRoad(place, body.way, Array.isArray(body.who) ? body.who.filter((id) => isHere(place, id)) : [], content());
     if (!next) throw new ApiError(409, 'no_road', NOT_NOW);
     return { place: next, extra: { gone: { way: roadOf(body.way, content()).id, who: body.who } } };
+  });
+
+// POST /api/brotherhoods/place/way { hut, way }: what a hut becomes, for good.
+export const chooseHutWay = (context) =>
+  changePlace(context, (place, body) => {
+    const next = typeof body.hut === 'string' ? chooseWay(place, body.hut, body.way, content()) : null;
+    if (!next) throw new ApiError(409, 'no_way', NOT_NOW);
+    return { place: next, extra: { way: wayView(body.way) } };
+  });
+
+// POST /api/brotherhoods/place/teach { master, person }: somebody goes to
+// learn beside a master; without a person the master tells who has learnt.
+export const teachAtPlace = (context) =>
+  changePlace(context, (place, body) => {
+    if (!isHere(place, body.master)) throw new ApiError(404, 'not_there', 'Nie ma tu takiej osoby albo izby.');
+    if (body.person === undefined) {
+      const heard = hearTaught(place, body.master, content());
+      if (!heard) throw new ApiError(409, 'nothing_new', 'Ta osoba nie ma dziś nic nowego do powiedzenia.');
+      return { place: heard.place, extra: { taught: { master: body.master, person: heard.person, text: wordsOf(body.master).ends } } };
+    }
+    const next = isHere(place, body.person) ? learnFrom(place, body.person, body.master, content()) : null;
+    if (!next) throw new ApiError(409, 'no_pupil', NOT_NOW);
+    return { place: next, extra: { learns: { master: body.master, person: body.person, text: wordsOf(body.master).starts } } };
+  });
+
+// POST /api/brotherhoods/place/care { room, person }: a room is given into
+// the care of somebody with ten hearts, or (person null) taken back.
+export const careAtPlace = (context) =>
+  changePlace(context, (place, body) => {
+    const next = typeof body.room === 'string' && (body.person === null || isHere(place, body.person)) ? giveCare(place, body.room, body.person, content()) : null;
+    if (!next) throw new ApiError(409, 'no_care', NOT_NOW);
+    return { place: next, extra: { care: { room: body.room, person: body.person, text: body.person ? wordsOf(body.person).care : null } } };
   });

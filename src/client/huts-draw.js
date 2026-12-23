@@ -396,7 +396,7 @@ export class HutsPicture {
       const spots = scared ? AWAY : PLACES;
       everybody.forEach((id, index) => {
         const one = place.people.find((person) => person.id === id);
-        list.push({ id, trade: mends.includes(id) ? 'forging' : one?.trade, spot: room.x + sideOf(room) + (spots[everybody.length] ?? spots[5])[Math.min(index, 4)], floor: room.y + ROOM.height - 5, inside: true, room: room.id, scared, sleeps: sleep.includes(id), mends: mends.includes(id), seed: [...id].reduce((sum, letter) => sum * 31 + letter.charCodeAt(0), 7) % 997 });
+        list.push({ id, trade: mends.includes(id) ? 'forging' : one?.trades[0], spot: room.x + sideOf(room) + (spots[everybody.length] ?? spots[5])[Math.min(index, 4)], floor: room.y + ROOM.height - 5, inside: true, room: room.id, scared, sleeps: sleep.includes(id), mends: mends.includes(id), seed: [...id].reduce((sum, letter) => sum * 31 + letter.charCodeAt(0), 7) % 997 });
       });
     }
     // Whoever builds stands at the scaffolding with a hammer's beat.

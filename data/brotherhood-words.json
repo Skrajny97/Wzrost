@@ -1,5 +1,5 @@
 {
-  "$comment": "Słowa ludzi z Terenu Bractw i kłopotów na polanie (moduł Bractw, za flagą BROTHERHOODS; src/engine/brotherhood-life.js). people: lines to zdania według serc, każde pada tylko raz; asks to prośby po ich id z brotherhood-place.json: says prośba, thanks podziękowanie, need czego trzeba, gdy nie da się tego pokazać obrazkiem, button napis na przycisku, gdy nie jest to zwykłe „Daj”; tired, sick, lost, glad: co mówi zmęczony, chory, w nie swojej izbie i w dobry dzień; scene: scena z wyborem (when kiedy i co widać, says co mówi, choices trzy wyjścia: you co robisz, then co na to mówi ta osoba albo speaker, after co jest potem). troubles: says co się stało, a ways dwa wyjścia: do napis, after jak się skończyło. roads: drogi w świat: name nazwa, gives co przynosi, said zdania po powrocie, każde raz. Wszystkie zdania osób i kłopotów przyjął autor (3358 i wcześniejsze), a drogi czekają na jego ocenę (3363).",
+  "$comment": "Słowa ludzi z Terenu Bractw i kłopotów na polanie (moduł Bractw, za flagą BROTHERHOODS; src/engine/brotherhood-life.js). people: lines to zdania według serc, każde pada tylko raz; asks to prośby po ich id z brotherhood-place.json: says prośba, thanks podziękowanie, need czego trzeba, gdy nie da się tego pokazać obrazkiem, button napis na przycisku, gdy nie jest to zwykłe „Daj”; tired, sick, lost, glad: co mówi zmęczony, chory, w nie swojej izbie i w dobry dzień; scene: scena z wyborem (when kiedy i co widać, says co mówi, choices trzy wyjścia: you co robisz, then co na to mówi ta osoba albo speaker, after co jest potem). troubles: says co się stało, a ways dwa wyjścia: do napis, after jak się skończyło. roads: drogi w świat: name nazwa, gives co przynosi, said zdania po powrocie, każde raz. Wszystkie zdania osób i kłopotów przyjął autor (3358 i wcześniejsze), a drogi (3363), dwie drogi chat (ways, 3366) i zdania o nauce i opiece (starts, ends, care, 3367) czekają na jego ocenę.",
   "people": {
     "gniewko": {
       "lines": {
@@ -52,7 +52,8 @@
             "after": "Od tej pory co rano rozpalają we dwóch."
           }
         ]
-      }
+      },
+      "care": "Naprawdę cała izba? To ja najpierw zamiotę."
     },
     "stronislawa": {
       "lines": {
@@ -104,7 +105,8 @@
             "after": "Od tej pory Stronisława przy gotowaniu opowiada Ci o mężu."
           }
         ]
-      }
+      },
+      "care": "I tak wszystkiego tu pilnuję. Ale miło, że to mówisz."
     },
     "dobrochna": {
       "lines": {
@@ -156,7 +158,8 @@
             "after": "Po tygodniu przyjeżdża jej mąż i sam wkłada jej obrączkę na palec."
           }
         ]
-      }
+      },
+      "care": "Dobrze. Od jutra nikt nie zaczyna pracy, zanim nie obejrzę sufitu."
     },
     "dzierzka": {
       "lines": {
@@ -209,7 +212,8 @@
             "after": "Od tej pory Twardosz sam podkuwa kobyłę, a Dzierżka przywozi mu za to węgiel."
           }
         ]
-      }
+      },
+      "care": "Izba to nie wóz, ale też ma dach. Dam sobie radę."
     },
     "nawojka": {
       "lines": {
@@ -261,7 +265,8 @@
             "after": "Mszczuj co wieczór przykrywa grządki, a potem piją razem herbatę."
           }
         ]
-      }
+      },
+      "care": "Dopilnuję, żeby każdy się wyspał. Znam na to trzy różne herbaty."
     },
     "mszczuj": {
       "lines": {
@@ -313,7 +318,8 @@
             "after": "Mszczuj oddał młot Gniewkowi i pokazuje mu, jak nim uderzać."
           }
         ]
-      }
+      },
+      "care": "Dobrze. Kto jest zmęczony, to widać. Nie trzeba tego słyszeć."
     },
     "goworek": {
       "lines": {
@@ -365,7 +371,8 @@
             "after": "Od tej pory Stronisława pyta go przy kolacji, co złowił, i słucha do końca."
           }
         ]
-      }
+      },
+      "care": "Będzie tu taki porządek, że nikt mi w to nie uwierzy."
     },
     "przeclaw": {
       "lines": {
@@ -417,7 +424,8 @@
             "after": "Rano moneta znów leżała u Przecława. Od tej pory bracia podrzucają ją sobie co noc."
           }
         ]
-      }
+      },
+      "care": "Policzyłem wszystko i zapisałem. Możesz spać spokojnie."
     },
     "pakoslawa": {
       "lines": {
@@ -468,7 +476,8 @@
             "after": "Koza co tydzień przechodzi na drugą stronę drogi. Nikt jej już nie musi prowadzić."
           }
         ]
-      }
+      },
+      "care": "Przypilnuję jak swojego. A swojego pilnuję lepiej niż pożyczonego."
     },
     "zegota": {
       "lines": {
@@ -521,7 +530,8 @@
             "after": "Obok czerwonej chusty wisi teraz latarnia i Żegota trafia do domu także po ciemku."
           }
         ]
-      }
+      },
+      "care": "Jedną izbę zapamiętam. Zawieszę na drzwiach swoją czapkę."
     },
     "mikora": {
       "lines": {
@@ -572,7 +582,8 @@
             "after": "Dziecko wyzdrowiało. Mikora mówi teraz na głos wszystko, co wsypuje do kotła, nawet gdy nikogo przy nim nie ma."
           }
         ]
-      }
+      },
+      "care": "Zapiszę na drzwiach, kto kiedy śpi. Drzwi przynajmniej nie zgubię."
     },
     "wojslaw": {
       "lines": {
@@ -624,7 +635,8 @@
             "after": "Gdy dzwonek się odzywa, obaj bracia podnoszą głowy."
           }
         ]
-      }
+      },
+      "care": "Pod moim okiem nic się tu nie zmarnuje. Nawet gwóźdź."
     },
     "twardosz": {
       "asks": {
@@ -638,7 +650,9 @@
           "thanks": "No. Tak ma być.",
           "need": "Zapas narzędzi ma być pełny co najmniej do połowy."
         }
-      }
+      },
+      "starts": "Niech przyjdzie. Przez miesiąc będę kuł wolniej, bo trzeba wszystko pokazać.",
+      "ends": "Wczoraj przy kowadle nie miałem nic do poprawienia. Nauka skończona."
     },
     "wiesna": {
       "asks": {
@@ -651,7 +665,9 @@
           "says": "Jemioła rośnie tak wysoko, że sama po nią nie wejdę. Przyniesiesz mi kilka gałązek?",
           "thanks": "Jedną powieszę nad drzwiami, a z reszty będą leki."
         }
-      }
+      },
+      "starts": "Chętnie pokażę, co jest na co. Pokrzywę każdy poznaje od razu, z resztą trwa to dłużej.",
+      "ends": "Postawiłam na stole dziesięć słoików bez podpisów. Wszystkie nazwane dobrze."
     },
     "jarogniew": {
       "asks": {
@@ -665,7 +681,9 @@
           "thanks": "Każda skóra ma swój hak. Znajdę je nawet po ciemku.",
           "need": "Skład łowców ma mieć drugi poziom."
         }
-      }
+      },
+      "starts": "Zaczniemy od chodzenia po cichu. To trwa najdłużej.",
+      "ends": "Dziś w lesie nie słyszałem za sobą żadnych kroków. Myślałem, że zostałem sam."
     },
     "sobieslawa": {
       "asks": {
@@ -679,7 +697,9 @@
           "thanks": "Oddała dwa worki? No to teraz ja jestem jej winna jeden.",
           "button": "Zapytaj Pakosławę"
         }
-      }
+      },
+      "starts": "Na początek ważenie. Kto nie umie ważyć, ten nie umie sprzedawać.",
+      "ends": "Sprzedaliśmy dziś cały wóz mąki i nikt nie pytał mnie o cenę."
     }
   },
   "troubles": {
@@ -988,6 +1008,40 @@
         "Młotki leżą tu od największego do najmniejszego. W środku jednego brakuje.",
         "Ktoś liczył tu dni i robił kreski na ścianie. Skończył na stu czterdziestu, bo dalej nie ma już ściany."
       ]
+    }
+  },
+  "ways": {
+    "big-kitchen": {
+      "name": "Wielka kuchnia",
+      "gives": "Nic się tu nie marnuje. Dom zużywa o połowę mniej jedzenia, a Kuchnia daje o jedną piątą więcej."
+    },
+    "far-trails": {
+      "name": "Dalekie szlaki",
+      "gives": "Z każdej drogi ludzie przynoszą o połowę więcej."
+    },
+    "great-market": {
+      "name": "Wielki targ",
+      "gives": "Co tydzień Kupcy dają więcej za dwa rodzaje towaru, a nie za jeden, i płacą za nie prawie dwa razy tyle co zwykle."
+    },
+    "tavern": {
+      "name": "Karczma",
+      "gives": "Wieczorem jest gdzie posiedzieć. Wszyscy mają lepszy nastrój i męczą się o dzień później."
+    },
+    "infirmary": {
+      "name": "Lecznica",
+      "gives": "Nikt już nie choruje, a zmęczony wstaje wypoczęty po połowie tego czasu co zwykle."
+    },
+    "great-garden": {
+      "name": "Wielki ogród",
+      "gives": "Zielnik, Suszarnia i Warzelnia dają o jedną piątą więcej."
+    },
+    "good-steel": {
+      "name": "Dobra stal",
+      "gives": "Narzędzia się nie zużywają, a wszyscy na polanie pracują trochę szybciej, o jedną dwudziestą."
+    },
+    "deep-mine": {
+      "name": "Głęboka sztolnia",
+      "gives": "Sztolnia daje dwa razy więcej, a Ty wybierasz dowolny kamień albo kruszec, który znasz."
     }
   }
 }

@@ -13,7 +13,7 @@
 // the server's.
 
 import { createRng } from './rng.js';
-import { HOUR, atHand, knownKeys, personOf, placeRules, powerOf, stocked } from './brotherhood-work.js';
+import { HOUR, atHand, knownKeys, personOf, placeRules, powerOf, stocked, tradesOf, wayPower } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -67,9 +67,11 @@ export const roadFood = (place, people, content) => (powerOf(place, 'freeFood', 
  */
 export function travellersFor(place, way, content) {
   const { trades } = roadOf(way, content);
-  const strange = (/** @type {string} */ id) => (trades.includes(personOf(id, content).trade) ? 0 : 1);
+  const strange = (/** @type {string} */ id) => (knowsRoad(place, id, trades, content) ? 0 : 1);
   return Object.keys(place.people).filter((id) => !personOf(id, content).master && atHand(place, id)).sort((a, b) => strange(a) - strange(b));
 }
+
+const knowsRoad = (/** @type {Place} */ place, /** @type {string} */ id, /** @type {string[]} */ trades, /** @type {Content} */ content) => tradesOf(place, id, content).some((trade) => trades.includes(trade));
 
 /**
  * The place with somebody gone down a road, or null where it cannot be: too
@@ -92,7 +94,7 @@ export function takeRoad(place, way, who, content) {
   return {
     ...place,
     stores: { ...place.stores, food: place.stores.food - food },
-    roads: [...place.roads, { way: open.id, who: going, until, back: false, nth: place.roadsGone, haul: powerOf(place, 'haul', content) }],
+    roads: [...place.roads, { way: open.id, who: going, until, back: false, nth: place.roadsGone, own: going.filter((id) => knowsRoad(place, id, open.trades, content)), haul: powerOf(place, 'haul', content), more: 1 + wayPower(place, 'roadsMore', content) }],
     roadsGone: place.roadsGone + 1,
     people: { ...place.people, ...Object.fromEntries(going.map((id) => [id, { ...place.people[id], away: until }])) },
   };
@@ -119,13 +121,12 @@ export const roadsEnd = (content) => (place) => {
  * How much the travellers bring, in people of the road's own trade: friends
  * together a little more, those who have quarrelled a little less.
  * @param {string[]} who
- * @param {string} way
+ * @param {string[]} own Those of them whose trade it is.
  * @param {Content} content
  */
-export function handsOf(who, way, content) {
+export function handsOf(who, own, content) {
   const { other, together } = rulesOf(content);
-  const { trades } = roadOf(way, content);
-  const hands = who.reduce((sum, id) => sum + (trades.includes(personOf(id, content).trade) ? 1 : other), 0);
+  const hands = who.reduce((sum, id) => sum + (own.includes(id) ? 1 : other), 0);
   const pair = (/** @type {'friends' | 'quarrels'} */ what) => who.some((id) => who.some((one) => one !== id && personOf(id, content)[what].includes(one)));
   return hands * (1 + (pair('friends') ? together : 0) - (pair('quarrels') ? together : 0));
 }
@@ -148,19 +149,19 @@ export function beyondKnown(kind, levels, content) {
  * What a finished road has brought a character: goods, and what goes into
  * the house's stores. `mayFind`: the account has had no find this week;
  * `found` tells that it has one now. The same seed always brings the same.
- * @param {Pick<Road, 'way' | 'who' | 'nth' | 'haul'>} road
+ * @param {Pick<Road, 'way' | 'who' | 'own' | 'nth' | 'haul' | 'more'>} road
  * @param {{ levels: Levels, seed: string, mayFind: boolean }} options
  * @param {Content} content
  * @returns {{ goods: Good[], stores: Partial<Record<HouseStore, number>>, found: boolean }}
  */
-export function roadBrings({ way, who, nth, haul }, { levels, seed, mayFind }, content) {
-  const { chance, own } = rulesOf(content).find;
-  const { gives, find, luck = 1, trades } = roadOf(way, content);
-  const hands = handsOf(who, way, content);
+export function roadBrings({ way, who, own, nth, haul, more }, { levels, seed, mayFind }, content) {
+  const chances = rulesOf(content).find;
+  const { gives, find, luck = 1 } = roadOf(way, content);
+  const hands = handsOf(who, own, content) * more;
   const perHour = placeRules(content).wagon.timberPerLevelHour * levels.character;
   const goods = Object.entries(gives.resources ?? {}).map(([key, hours]) => ({ kind: 'resource', key, count: Math.max(1, Math.round(Number(hours) * perHour * hands)) }));
   const stores = Object.fromEntries(Object.entries(gives.house ?? {}).map(([store, count]) => [store, Math.max(1, Math.round(Number(count) * hands * haul))]));
-  const lucky = Boolean(find) && createRng(`${seed}:find:${nth}`).next() < (who.some((id) => trades.includes(personOf(id, content).trade)) ? own : chance) * luck;
+  const lucky = Boolean(find) && createRng(`${seed}:find:${nth}`).next() < (own.length > 0 ? chances.own : chances.chance) * luck;
   const found = lucky && mayFind;
   if (found) goods.push({ kind: find.kind, key: beyondKnown(find.kind, levels, content), count: find.count });
   return { goods, stores, found };

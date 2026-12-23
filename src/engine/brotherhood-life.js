@@ -19,7 +19,7 @@
 // returns a new place.
 
 import { createRng } from './rng.js';
-import { HOUR, atHand, backToWork, bedFor, fitOf, houseNeeds, inBed, isTired, knownKeys, personOf, placeRules, powerOf, restAfter, roomOf, stocked, storeHolds, workersOf } from './brotherhood-work.js';
+import { HOUR, atHand, backToWork, bedFor, fitOf, houseNeeds, inBed, isTired, knownKeys, personOf, placeRules, powerOf, restAfter, roomOf, stocked, storeHolds, tradesOf, wayPower, workersOf } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -357,7 +357,7 @@ export function isAsAsked(place, need, { person }, content) {
     return Boolean(room && works(person, room) && workersOf(place, room).length > 1);
   }
   if (need.at) return works(need.at.person, need.at.room) && (!need.without || !works(need.without.person, need.without.room));
-  if (need.helper) return workersOf(place, need.helper).some((id) => id !== person && !personOf(id, content).master && !roomOf(need.helper, content).trades.includes(personOf(id, content).trade));
+  if (need.helper) return workersOf(place, need.helper).some((id) => id !== person && !personOf(id, content).master && !roomOf(need.helper, content).trades.some((/** @type {string} */ trade) => tradesOf(place, id, content).includes(trade)));
   if (need.relief) return Boolean(place.people[person].asleep) && workersOf(place, need.relief).some((id) => !personOf(id, content).master);
   if (need.stock) {
     const { store, days, share, count } = need.stock;
@@ -489,8 +489,8 @@ export function lineOf(place, personId, content) {
   const is = /** @type {Record<string, boolean>} */ ({
     sick: place.unwell === personId,
     tired: works && isTired(place, personId, content),
-    lost: works && fitOf(personId, one.room ?? '', content) < rules(content).work.own,
-    glad: works && !isTired(place, personId, content) && fitOf(personId, one.room ?? '', content) === rules(content).work.own && one.points >= per * 4,
+    lost: works && fitOf(place, personId, one.room ?? '', content) < rules(content).work.own,
+    glad: works && !isTired(place, personId, content) && fitOf(place, personId, one.room ?? '', content) === rules(content).work.own && one.points >= per * 4,
   });
   const hearts = Object.keys(words.lines ?? {}).filter((at) => one.points >= per * Number(at) ** 2);
   return [...['sick', 'tired', 'lost', 'glad'].filter((key) => is[key] && words[key]), ...(atHand(place, personId) && place.unwell !== personId ? hearts : [])].find((key) => !one.said?.includes(key) && isTrue(place, personId, person.true?.[key])) ?? null;
@@ -572,7 +572,7 @@ export function lifeOnNewDay(place, { day, levels, seed }, content) {
     next = fallenIll(next, content);
     if (rng.next() < life.troubleChance) next = withTrouble(next, { month: Number(day.slice(5, 7)), seed: today }, content);
     const well = Object.keys(next.people).filter((id) => !personOf(id, content).master && next.people[id].room && atHand(next, id) && next.trouble?.person !== id);
-    if (!next.unwell && well.length > 0 && rng.next() < life.unwellChance) next = { ...next, unwell: rng.pick(well) };
+    if (!next.unwell && well.length > 0 && rng.next() < life.unwellChance && !wayPower(next, 'neverIll', content)) next = { ...next, unwell: rng.pick(well) };
   }
   next = withGuests(withAsk(next, { levels, seed: today }, content), content);
   return { ...next, wish: wishOf(next, { levels, seed: today }, content) };

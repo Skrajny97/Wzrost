@@ -7,7 +7,8 @@
     "$comment",
     "people",
     "troubles",
-    "roads"
+    "roads",
+    "ways"
   ],
   "properties": {
     "$comment": {
@@ -131,6 +132,18 @@
                 }
               }
             }
+          },
+          "starts": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ends": {
+            "type": "string",
+            "minLength": 1
+          },
+          "care": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -201,6 +214,27 @@
               "minLength": 1
             },
             "minItems": 1
+          }
+        }
+      }
+    },
+    "ways": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "gives"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gives": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

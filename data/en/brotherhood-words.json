@@ -51,7 +51,8 @@
             "after": "From now on the two of them light it together every morning."
           }
         ]
-      }
+      },
+      "care": "Really, the whole room? Then I'll sweep it first."
     },
     "stronislawa": {
       "lines": {
@@ -103,7 +104,8 @@
             "after": "From now on Stronisława tells you about her husband while she cooks."
           }
         ]
-      }
+      },
+      "care": "I look after everything here anyway. But it's nice of you to say so."
     },
     "dobrochna": {
       "lines": {
@@ -155,7 +157,8 @@
             "after": "A week later her husband comes and puts the ring on her finger himself."
           }
         ]
-      }
+      },
+      "care": "All right. From tomorrow nobody starts work before I've looked at the ceiling."
     },
     "dzierzka": {
       "lines": {
@@ -207,7 +210,8 @@
             "after": "From now on Twardosz shoes the mare himself, and Dzierżka brings him coal in return."
           }
         ]
-      }
+      },
+      "care": "A room isn't a wagon, but it has a roof too. I'll manage."
     },
     "nawojka": {
       "lines": {
@@ -259,7 +263,8 @@
             "after": "Mszczuj covers the beds every evening, and then they drink tea together."
           }
         ]
-      }
+      },
+      "care": "I'll see that everybody gets their sleep. I know three different teas for that."
     },
     "mszczuj": {
       "lines": {
@@ -310,7 +315,8 @@
             "after": "Mszczuj gave the hammer to Gniewko and is showing him how to strike with it."
           }
         ]
-      }
+      },
+      "care": "All right. You can see when somebody is tired. You don't have to hear it."
     },
     "goworek": {
       "lines": {
@@ -361,7 +367,8 @@
             "after": "From now on Stronisława asks him at supper what he caught, and listens to the end."
           }
         ]
-      }
+      },
+      "care": "It'll be so tidy here that nobody will believe me."
     },
     "przeclaw": {
       "lines": {
@@ -413,7 +420,8 @@
             "after": "In the morning the coin was on Przecław's table again. Since then the brothers have been slipping it to each other every night."
           }
         ]
-      }
+      },
+      "care": "I've counted everything and written it down. You can sleep in peace."
     },
     "pakoslawa": {
       "lines": {
@@ -464,7 +472,8 @@
             "after": "Every week the goat crosses to the other side of the road. Nobody has to lead her any more."
           }
         ]
-      }
+      },
+      "care": "I'll look after it as if it were mine. And I look after what's mine better than after what's borrowed."
     },
     "zegota": {
       "lines": {
@@ -516,7 +525,8 @@
             "after": "Next to the red scarf there's now a lantern, and Żegota finds his way home even in the dark."
           }
         ]
-      }
+      },
+      "care": "I'll remember one room. I'll hang my cap on the door."
     },
     "mikora": {
       "lines": {
@@ -566,7 +576,8 @@
             "after": "The child got better. Mikora now says out loud everything he puts in the cauldron, even when nobody is there."
           }
         ]
-      }
+      },
+      "care": "I'll write on the door who sleeps when. At least I won't lose the door."
     },
     "wojslaw": {
       "lines": {
@@ -617,7 +628,8 @@
             "after": "When the bell rings, both brothers look up."
           }
         ]
-      }
+      },
+      "care": "Nothing will go to waste here under my eye. Not even a nail."
     },
     "twardosz": {
       "asks": {
@@ -631,7 +643,9 @@
           "thanks": "Well. That's how it should be.",
           "need": "The store of tools is to be at least half full."
         }
-      }
+      },
+      "starts": "Let them come. For a month I'll forge more slowly, because everything has to be shown.",
+      "ends": "There was nothing for me to correct at the anvil yesterday. The learning is over."
     },
     "wiesna": {
       "asks": {
@@ -644,7 +658,9 @@
           "says": "Mistletoe grows so high that I can't climb up for it myself. Will you bring me a few sprigs?",
           "thanks": "I'll hang one over the door, and the rest will be medicine."
         }
-      }
+      },
+      "starts": "I'll gladly show what is good for what. Everybody knows nettles at once, the rest takes longer.",
+      "ends": "I put ten jars without labels on the table. All of them were named right."
     },
     "jarogniew": {
       "asks": {
@@ -658,7 +674,9 @@
           "thanks": "Every hide has its own hook. I'll find them even in the dark.",
           "need": "The Hunters' Store is to be at the second level."
         }
-      }
+      },
+      "starts": "We'll start with walking quietly. That takes the longest.",
+      "ends": "In the forest today I heard no steps behind me. I thought I'd been left alone."
     },
     "sobieslawa": {
       "asks": {
@@ -672,7 +690,9 @@
           "thanks": "She gave back two sacks? Well, now I'm the one who owes her one.",
           "button": "Ask Pakosława"
         }
-      }
+      },
+      "starts": "Weighing comes first. Whoever can't weigh can't sell.",
+      "ends": "We sold a whole wagon of flour today and nobody asked me about the price."
     }
   },
   "troubles": {
@@ -981,6 +1001,40 @@
         "The hammers here lie in a row from the biggest to the smallest. One is missing in the middle.",
         "Somebody counted the days here with lines on the wall. They stopped at a hundred and forty, because the wall ends there."
       ]
+    }
+  },
+  "ways": {
+    "big-kitchen": {
+      "name": "Big kitchen",
+      "gives": "Nothing goes to waste here. The house uses half as much food, and the Kitchen gives a fifth more."
+    },
+    "far-trails": {
+      "name": "Far trails",
+      "gives": "People bring back half as much again from every road."
+    },
+    "great-market": {
+      "name": "Great market",
+      "gives": "Every week the Merchants give more for two kinds of goods instead of one, and pay nearly twice as much as usual for them."
+    },
+    "tavern": {
+      "name": "Tavern",
+      "gives": "There's a place to sit in the evening. Everybody is in a better mood and gets tired a day later."
+    },
+    "infirmary": {
+      "name": "Infirmary",
+      "gives": "Nobody falls ill any more, and the tired are rested in half the usual time."
+    },
+    "great-garden": {
+      "name": "Great garden",
+      "gives": "The Herb Room, the Drying Loft and the Still Room give a fifth more."
+    },
+    "good-steel": {
+      "name": "Good steel",
+      "gives": "Tools don't wear out, and everybody on the glade works a little faster, by a twentieth."
+    },
+    "deep-mine": {
+      "name": "Deep mine",
+      "gives": "The Mine Gallery gives twice as much, and you choose any gem or ore you know."
     }
   }
 }
