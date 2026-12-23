@@ -79,11 +79,17 @@ export function mountGuildBoard(container, { board, mounts, asked }) {
 function mountCourt(container, board) {
   const { texts } = board;
   const title = h('h1', { class: 'page-title', tabindex: '-1', text: t('Gildia') });
-  const heading = h('div', { class: 'page-heading guild-board-heading' }, title, h('p', { class: 'page-subtitle', text: texts.lead }));
+  const words = h('div', { class: 'page-heading-text' }, title, h('p', { class: 'page-subtitle', text: texts.lead }));
+  const heading = h(
+    'div',
+    { class: 'page-heading page-heading--back guild-board-heading' },
+    words,
+    h('a', { class: 'button button--system back-button', href: '#/spolecznosc' }, icon('back', { size: 20 }), t('Powrót')),
+  );
   const strip = guildFameStrip((guild) => {
     fill(title, `${guild.name} `, guildTag(guild.tag));
     // Its leader has its name to change (rename.js).
-    if (guild.renaming) heading.append(h('p', { class: 'page-subtitle', text: guild.renaming }));
+    if (guild.renaming) words.append(h('p', { class: 'page-subtitle', text: guild.renaming }));
   });
   const court = guildBoardArt(board.art);
   const map = h(
@@ -95,11 +101,7 @@ function mountCourt(container, board) {
     board.places.map((place) => placeLink(board, place)),
   );
   const list = h('nav', { class: 'guild-board-list', 'aria-label': texts.places }, h('h2', { class: 'guild-board-list-title', text: texts.places }), h('ul', {}, board.places.map((place) => placeRow(board, place))));
-  fill(
-    container,
-    h('a', { class: 'link-button guild-back', href: '#/spolecznosc' }, icon('back', { size: 16 }), t('Społeczność')),
-    h('div', { class: 'guild-board-view' }, h('div', { class: 'guild-board-side' }, heading, strip, list), map),
-  );
+  fill(container, h('div', { class: 'guild-board-view' }, h('div', { class: 'guild-board-side' }, heading, strip, list), map));
 
   // The dots follow what waits in the guild, asked for at once here.
   const redraw = () => {

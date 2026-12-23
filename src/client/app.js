@@ -212,8 +212,9 @@ const ROUTES = [
   { pattern: /^#\/kandydat\/(?<id>[^/]+)$/, nav: 'main', tab: 'osada', part: () => 'tavern', mount: mountCandidatePage },
   // The Encyklopedia, from its book in the top bar, at one of its tabs.
   { pattern: /^#\/encyklopedia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'encyklopedia', mount: mountEncyclopedia },
-  // The Sklep Systemu, from its stall in the top bar, at one of its tabs.
-  { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
+  // The Sklep Systemu, from its stall in the top bar, at one of its tabs, or
+  // at one Rozszerzenie from the queue it lengthens (space-offers.js).
+  { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+)(?:\/(?<card>[a-z]+))?)?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
   // The FAQ (faq.js), or it at one of its questions.
   { pattern: /^#\/faq(?:\/(?<id>\d{1,9}))?$/, nav: 'main', tab: null, lit: 'faq', mount: mountFaq },
   // "Co nowego?" (screens/news.js): the bigger changes, every entry, or one.

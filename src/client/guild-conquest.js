@@ -722,7 +722,7 @@ export function mountConquest(container) {
     return h(
       'div',
       { class: 'conquest-territory' },
-      back && h('button', { type: 'button', class: 'link-button conquest-back-panel', onClick: () => showPanel(null) }, icon('back', { size: 16 }), texts.summary),
+      back && h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: () => showPanel(null) }, icon('back', { size: 18 }), texts.summary),
       h(
         'div',
         { class: 'conquest-territory-head' },

@@ -7,11 +7,13 @@
 // places, and everything that ended collected at once with one mini-game.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
+const cosmetics = JSON.parse(readFileSync(new URL('../data/cosmetics.json', import.meta.url), 'utf8'));
 const HOUR = 3600000;
 
 describe('the queue of orders on the page', () => {
@@ -38,6 +40,7 @@ describe('the queue of orders on the page', () => {
       disconnect() {}
     };
     globalThis.HTMLElement ??= globalThis.Node;
+    state.content = { ...state.content, cosmetics };
     globalThis.window.scrollTo = () => {};
     globalThis.Node.prototype.replaceWith ??= function replaceWith(node) {
       this.before(node);
@@ -88,6 +91,9 @@ describe('the queue of orders on the page', () => {
       timePointsGain: { since: Date.now(), minutes: 30 },
       equipment: {},
       bag: [],
+      bagCapacity: 60,
+      camp: { queueSize: 3 },
+      space: { bag: false, queue: false, chest: false, chestSlots: 60 },
       activity: own.work ?? null,
       professions: {
         haste: 0,
@@ -148,7 +154,7 @@ describe('the queue of orders on the page', () => {
     character({ own: { work, waiting: [setting(3, work.endsAt), setting(4, work.endsAt + HOUR)], left: 22 * HOUR } });
     const full = queueOf('postac').root;
     assert.equal(byClass(full, 'wq-order--add').length, 0);
-    assert.match(texts(full, 'wq-more').join(), /Więcej miejsc5 zleceń zamiast 3 za 500 Punktów Systemu/);
+    assert.deepEqual(texts(full, 'space-row'), ['Dłuższa kolejka zleceń5 zleceń zamiast 3500']);
     // And the steps of a new order lead back.
     queueOf('postac', 'nowe');
     assert.deepEqual(went, ['#/profesje/kolejka/postac']);
@@ -230,21 +236,15 @@ describe('the queue of orders on the page', () => {
     assert.equal(away.find((node) => node.tagName === 'BUTTON' && node.textContent === 'Wznów').length, 0);
   });
 
-  test('more places are bought by their step, only with the points for them', async () => {
+  test('more places are sold in the Sklep Systemu: the way there says the next step, and is gone with the last', () => {
     character({ own: { work: dig(0.5) } });
-    const { root } = queueOf('postac');
-    byClass(root, 'wq-more').at(-1).click();
-    await settled();
-    assert.match(dialog.textContent, /5 zleceń zamiast 3, na zawsze.*na 18 h naprzód zamiast 15 h.*620 Punktów Systemu.*do 8 zleceń i 24 h, za kolejne 500/);
-    await press(dialog, 'Kup za 500 Punktów Systemu');
-    assert.deepEqual(sent.find((one) => one.path.endsWith('/places')).body, { step: 1 });
+    const [row] = byClass(queueOf('postac').root, 'space-row');
+    assert.deepEqual([row.getAttribute('href'), row.getAttribute('data-guide')], ['#/sklep/rozszerzenia/places', 'queue-places']);
+    assert.equal(byClass(queueOf('postac').root, 'wq-more').length, 0);
     character({ own: { work: dig(0.5) }, places: 5, next: { step: 2, places: 8, hours: 24, price: 500 }, later: null, points: 120 });
-    byClass(queueOf('postac').root, 'wq-more').at(-1).click();
-    await settled();
-    assert.match(dialog.textContent, /Brakuje jeszcze 380 Punktów Systemu\./);
-    assert.doesNotMatch(dialog.textContent, /za kolejne/);
-    const [buy] = dialog.find((node) => node.tagName === 'BUTTON' && node.textContent.startsWith('Kup za'));
-    assert.notEqual(buy.getAttribute('disabled'), null);
+    assert.deepEqual(texts(queueOf('postac').root, 'space-row'), ['Dłuższa kolejka zleceń8 zleceń zamiast 5500']);
+    character({ own: { work: dig(0.5) }, places: 8, next: null, later: null });
+    assert.equal(byClass(queueOf('postac').root, 'space-row').length, 0);
   });
 
   test('the bought places are given back from the queue, while they can be', async () => {

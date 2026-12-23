@@ -22049,3 +22049,14 @@ Pomysł gracza (poz. 91) przekazany przez autora: „na chwilę obecną poziom s
 
 1. **Teraz** pasek z Syntezy stoi też na karcie Artefaktu w Skrytce, w okienku wchłoniętego („Wylosowane wartości: 72% zakresu”) i na samym gnieździe Rdzenia, u góry, bo na dole jest poziom ulepszenia. Także w trybie uproszczonym.
 2. **Kod:** `rollBar` i `rollNote` w `src/client/screens/core.js`, `.core-roll` w `src/client/styles.css`. **Test:** `test/core-range-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Przyciski zamiast odnośników, część pierwsza (0.8.63, 23.12.2026)
+
+Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innych widoków” (strona Gildii) i „Dwa różne typy odnośników do kupienia kolejek” (Obóz i Profesje). Autor: „chodzi o to ze rozne style odnośników i brzydkie są, a do tego powinno przenosić do sklepu systemu do rozszerzeń jak sie chce zlecenia w wiekszej ilosci dawać” i „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ładne przyciski”.
+
+1. **„Powrót”.** Strona Gildii (poza gildią i nad grodem) oraz Drzewko ewolucji mają po lewej nazwę, a po prawej ten sam „Powrót” co inne ekrany. Obrazek stoi pod nagłówkiem. Krok wstecz wewnątrz okna („Inny przedmiot” w Kuźni i u Zaklinaczki, „Podbój Twojej gildii”, powrót do drużyn wojny) to mały przycisk z własną nazwą (`step-back`).
+2. **Jeden wiersz do dłuższej kolejki** w Obozie (gdy kolejka budowy jest pełna) i w kolejce Profesji: ikona, nazwa, „5 zleceń zamiast 3”, cena i strzałka (`spaceRow` w `src/client/space-offers.js`). Innych miejsc, które odsyłają po więcej miejsca do sklepu, gra nie ma.
+3. **Sklep Systemu.** Wiersz otwiera zakładkę Rozszerzenia przy swojej karcie (`#/sklep/rozszerzenia/queue` i `…/places`), która przez chwilę świeci. Sklep otwarty z kolejki ma „Powrót”, który do niej wraca, tak jak przycisk wstecz w telefonie.
+4. **Dłuższa kolejka zleceń** to czwarta karta Rozszerzeń: następny krok (5, potem 8 zleceń) z godzinami i ceną, a po obu „Kupione”. Widać ją, gdy postać ma otwarte Profesje. Miejsca, godziny, ceny i zasady się nie zmieniły (3143 A), a okno „Więcej miejsc” w kolejce znikło. „Oddaj kupione miejsca” zostaje w kolejce.
+5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
+6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.

@@ -1,7 +1,7 @@
 // The Gildia's own page (#/gildia; src/server/guilds.js), opened from its
 // tab in the Społeczność (the author: "Wygeneruj też tło do zakładki
 // Gildii, ona powinna uruchamiać osobną stronę ... raczej strony z tłem"):
-// its picture behind the heading, the way back to the Społeczność, the
+// its heading with „Powrót” to the Społeczność, its picture, the
 // invitations waiting for this character; its guild with the members, the
 // leader and the deputies marked, each with when it was last online as in
 // the Znajomi and the Sława it brought the guild this week, under a
@@ -62,7 +62,7 @@ import { CLASS_ICONS } from '../icons.js';
 import { narrate } from '../narrator.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state } from '../state.js';
-import { confirmAction, foldPart, framedName, guildTag, toast, withButton } from '../ui.js';
+import { confirmAction, foldPart, framedName, guildTag, pageHeading, toast, withButton } from '../ui.js';
 import { sortButtons } from './character.js';
 import { seenTag } from './friends.js';
 import { lockedScreen } from './locked.js';
@@ -154,13 +154,12 @@ export function mountGuildPage(container, context) {
   // the first tab had them, with no tabs.
   const board = state.content.guildBoard;
   if (board && state.character.guildTag) return mountGuildBoard(container, { board, mounts: BOARD_MOUNTS, asked: context?.params?.tab ?? null });
+  const heading = pageHeading(t('Gildia'), null, { back: '#/spolecznosc' });
   const art = placeArt(state.content.guildPlace);
-  const heading = h('div', { class: `page-heading${art ? ' guild-heading' : ''}` }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Gildia') }));
-  if (art) heading.style.setProperty('--place-art', `url("${art}")`);
-  const back = h('a', { class: 'link-button guild-back', href: '#/spolecznosc' }, icon('back', { size: 16 }), t('Społeczność'));
+  const picture = art && h('div', { class: 'place-picture', 'aria-hidden': 'true', vars: { '--place-art': `url("${art}")` } });
   if (board) {
     const body = h('div', { class: 'guild-body' });
-    fill(container, back, heading, body);
+    fill(container, heading, picture, body);
     const part = mountGuild(body);
     return { unmount: () => part.unmount() };
   }
@@ -171,7 +170,7 @@ export function mountGuildPage(container, context) {
   // Społeczność's does (styles.css).
   const picker = h('div', { class: 'community-picker guild-picker' }, row);
   const body = h('div', { class: 'guild-body' });
-  fill(container, back, heading, picker, body);
+  fill(container, heading, picture, picker, body);
   const topbar = $('.topbar');
   const stick = () => picker.style.setProperty('--community-top', `${topbar?.offsetHeight ?? 0}px`);
   const watcher = topbar && typeof ResizeObserver === 'function' ? new ResizeObserver(stick) : null;

@@ -692,7 +692,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       chestTold(['part'], () => head.isConnected && pickElement(itemId));
       fill(
         body,
-        h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
+        h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
         head,
         // A new element takes the place of the old one, on a weapon and on
         // armour alike (#342; from #193 armour kept its first).
@@ -789,7 +789,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         const ready = chosen !== null && (free || (cost.goldShort === 0 && cost.materialReady));
         fill(
           body,
-          h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
+          h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
           h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
           // The cost first, seen at once.
           free ? h('p', { class: 'settlement-free-cost', text: t('Ten afiks zmienisz za darmo, raz.') }) : cost.element,
@@ -1299,7 +1299,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         const ready = cost.goldShort === 0 && cost.materialReady;
         fill(
           body,
-          h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
+          h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
           h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
           h(
             'p',

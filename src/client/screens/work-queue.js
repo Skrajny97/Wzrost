@@ -22,6 +22,7 @@ import { orbField } from '../orbs.js';
 import { workFigure, workScene } from '../scenes.js';
 import { settingForm } from '../setting-form.js';
 import { playSound } from '../sound.js';
+import { spaceRow } from '../space-offers.js';
 import { activityFinished, call, serverNow, state, timePointsNow } from '../state.js';
 import { skipControl } from '../time.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from '../ui.js';
@@ -260,7 +261,8 @@ export function mountWorkQueue(container, { params, navigate }) {
       stands && !away && standsCard(),
       tiles.length > 0 && path(tiles, Boolean(running || first), !running && others.length > 0),
       running && ended.length > 0 && collectBox(navigate),
-      morePlaces(),
+      // The places to buy: five, then eight (3143 A), in the Sklep Systemu.
+      spaceRow('places', 'queue-places'),
       givenPlaces(),
     );
     fresh = null;
@@ -445,45 +447,6 @@ export function mountWorkQueue(container, { params, navigate }) {
     paths.push({ draw });
     lines.observe(box);
     return box;
-  }
-
-  // The places to buy: five, then eight (3143 A).
-  function morePlaces() {
-    const { queue } = character().professions;
-    const { next, places } = queue;
-    if (!next) return null;
-    return h(
-      'button',
-      { type: 'button', class: 'wq-more', 'data-guide': 'queue-places', onClick: () => placesSheet(next, places) },
-      icon('lock', { size: 20 }),
-      h('span', {}, h('strong', { text: t('Więcej miejsc') }), h('small', { text: t('{next} zleceń zamiast {now} za {price} Punktów Systemu', { next: next.places, now: places, price: count(next.price) }) })),
-      icon('chevron', { size: 18 }),
-    );
-  }
-  function placesSheet(next, places) {
-    const have = character().systemPoints;
-    const { hours, later } = character().professions.queue;
-    openSheet(
-      h('h2', { class: 'sheet-title', text: t('Więcej miejsc w kolejce') }),
-      h('p', { class: 'sheet-text', text: t('{next} zleceń zamiast {now}, na zawsze: dla tej postaci i jej Awatarów, we wszystkich profesjach.', { next: next.places, now: places }) }),
-      h('p', { class: 'sheet-text', text: t('Kolejkę ustawisz wtedy na {next} h naprzód zamiast {now} h.', { next: next.hours, now: hours }) }),
-      h('p', { class: 'wq-row' }, h('span', { text: t('Masz') }), h('b', { class: 'wq-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), countOf(have, 'Punkt Systemu', 'Punkty Systemu', 'Punktów Systemu'))),
-      h('button', {
-        type: 'button',
-        class: 'button button--system',
-        disabled: have < next.price,
-        text: t('Kup za {price} Punktów Systemu', { price: count(next.price) }),
-        onClick: (event) =>
-          withButton(event.currentTarget, async () => {
-            await call('POST', '/api/professions/queue/places', { step: next.step });
-            closeSheet();
-            playSound('system');
-            toast(t('Każda kolejka mieści teraz {count} zleceń.', { count: next.places }));
-          }),
-      }),
-      have < next.price && h('p', { class: 'muted', text: t('Brakuje jeszcze {points} Punktów Systemu.', { points: count(next.price - have) }) }),
-      later && h('p', { class: 'muted', text: t('Potem możesz dokupić miejsca do {places} zleceń i {hours} h, za kolejne {price}.', { places: later.places, hours: later.hours, price: count(later.price) }) }),
-    );
   }
 
   // The bought places given back, for a week after the queues got their

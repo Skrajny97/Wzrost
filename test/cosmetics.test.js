@@ -745,7 +745,7 @@ describe('the Rozszerzenia of the Sklep Systemu', () => {
     ({ cookie } = await signUp('poszerzacz'));
   });
 
-  test('the page has the three offers', async () => {
+  test('the page has the three offers, and the words of the fourth, sold with the queue of the Profesje', async () => {
     const { space } = (await call('GET', '/api/content')).data.cosmetics;
     assert.deepEqual(
       Object.entries(space).map(([kind, offer]) => [kind, offer.name, offer.price, offer.plus]),
@@ -753,8 +753,12 @@ describe('the Rozszerzenia of the Sklep Systemu', () => {
         ['bag', 'Większy Plecak', 1000, 50],
         ['chest', 'Większa Skrzynia Konta', 1000, 100],
         ['queue', 'Dłuższa kolejka budowy', 500, 2],
+        // Its steps and their prices: work-orders.test.js.
+        ['places', 'Dłuższa kolejka zleceń', undefined, undefined],
       ],
     );
+    await create('Mira', { points: 1000 });
+    assert.deepEqual(refusal(await buy('places')), [400, 'invalid_space']);
   });
 
   test('the Większy Plecak: 50 more places for this character, from the first level, once', async () => {
