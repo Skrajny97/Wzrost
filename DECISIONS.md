@@ -21987,9 +21987,16 @@ Wiadomość gracza przekazana przez autora: „Godzina 9 rano, Boss z bramy wypr
 1. **Było:** kto nie zaatakował bossa, dostawał połowę złota i materiałów, bez przedmiotu i zapasów.
 2. **Jest:** każdy, kto był w gildii, gdy boss padł, otwiera taką samą skrzynię: całe złoto, materiały, przedmiot z tą samą szansą (u Nemezis na pewno) i zapasy. Powodem do bicia jest samo pokonanie bossa: gdy prawie nikt nie zaatakuje, boss stoi i skrzyni nie ma dla nikogo.
 3. **Bez zmian.** Kto dołączył po upadku bossa, nie dostaje jego skrzyni. Kto bossa zaatakował, a potem odszedł z gildii, swoją skrzynię zachowuje. Kto w tygodniu zmieni gildię, otwiera jedną skrzynię na etap tygodnia, nawet gdy padli bossowie obu gildii.
-4. **Skrzynie, które już czekają,** też są całe, bo zawartość liczy się przy otwarciu. Połówki otwarte przed tą wersją zostają połówkami.
+4. **Skrzynie, które już czekają,** też są całe, bo zawartość liczy się przy otwarciu. O połówkach otwartych wcześniej mówi punkt 7.
 5. **Usunięte:** `absentShare`, `chestHalf` i słabsze otwarcie połowy skrzyni. Słabiej (`empty`) otwiera się już tylko pusta skrzynia z Podboju.
 6. **Kod:** `gateChestPlan` w `src/engine/guild-gate.js`, `GATE_CHESTS_SQL` w `src/server/guild-gate.js`, słowa w `data/guilds.json` (`gate.texts.how`). **Testy:** `test/guild-gate.test.js`, `test/gate-chest.test.js`, `test/gate-chest-page.test.js`.
+7. **Druga połowa otwartych wcześniej połówek (0.8.64).** Decyzja autora (23.12.2026): „B: tak, każdy z nich dostanie brakującą połowę złota i materiałów”.
+   - **Kto:** każdy, kto otworzył skrzynię bossa Bramy przed tą wersją i tego bossa nie atakował. Do południa 23.12 było takich skrzyń około połowy otwartych.
+   - **Co:** dokładnie reszta: złoto i sztuki materiałów z całej skrzyni bez wydanej połowy, na poziomie postaci z chwili odbioru. Bez przedmiotu i zapasów.
+   - **Jak:** w Bramie, jak każda inna skrzynia (kropka, wnęka albo „Skrzynie”), z nazwą „Druga połowa: Wtorek, …”. Otwiera się ciszej, jak pusta. Raz, do 3.01.2027 włącznie, także po zmianie gildii.
+   - **Skrzynia bossa z innej gildii,** którego miejsce zajmuje jeszcze stojący boss obecnej, czeka w „Skrzynie”. Dotąd zasłaniała stojącego bossa i nie dało się jej odebrać przed końcem tygodnia.
+   - **Technicznie:** migracja 0292 dodaje kolumnę `whole` (0: według starej zasady, 1: cała). Nowy kod zawsze zapisuje 1, więc skrzynia otwarta między migracją a nowym kodem też się liczy.
+   - **Do usunięcia od 4.01.2027:** `GATE_HALVES_SQL`, `gateOtherHalf`, `half`, `quiet`, `chestHalf` i `chestHalfLine` (sama kolumna może zostać).
 
 ## Brama Wypraw: mocniejsi bossowie (0.8.63, 23.12.2026)
 

@@ -2630,6 +2630,7 @@
             "chestTitle",
             "chest",
             "chestNemesis",
+            "chestHalf",
             "chestPast",
             "chestUntil",
             "claim",
@@ -2646,6 +2647,7 @@
             "fallenLine",
             "fallenNemesis",
             "chestLine",
+            "chestHalfLine",
             "out",
             "startTitle",
             "startLine",
@@ -2885,6 +2887,10 @@
               "type": "string",
               "minLength": 1
             },
+            "chestHalf": {
+              "type": "string",
+              "minLength": 1
+            },
             "chestPast": {
               "type": "string",
               "minLength": 1
@@ -2962,6 +2968,10 @@
               "minLength": 1
             },
             "chestLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chestHalfLine": {
               "type": "string",
               "minLength": 1
             },

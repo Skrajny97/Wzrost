@@ -179,20 +179,37 @@ export const GATE_CHESTS_SQL = `SELECT g.id AS boss, g.stage, g.monster_id, g.ar
   WHERE m.character_id = ?1 AND g.stage > ${GATE_STAGE} AND g.hp <= 0 AND m.joined_at <= g.fallen_at
   ORDER BY week, stage, boss`;
 
+// The chests opened as a half before 0.8.64 (the author, 23.12.2026: „B:
+// tak, każdy z nich dostanie brakującą połowę złota i materiałów”): those
+// written down by the old code (`whole` 0, migration 0292) of a boss the
+// character never attacked. The other half of each waits as a chest of its
+// own, `half`, until the last day of the one it belongs to, whatever guild
+// the character is in now. The bosses came on 22.12.2026, so all of them are
+// of that week and open until the end of the next one: this query, `half`
+// here, in guild-expedition.js and guild-gate.js of the page, gateOtherHalf,
+// `chestHalf` and `chestHalfLine` can go from Monday 4 January 2027 on.
+const GATE_HALVES_SQL = `SELECT g.id AS boss, g.stage, g.monster_id, g.area_id, x.week, 1 AS half
+  FROM guild_expedition_chests x JOIN guild_expedition_guardians g ON g.id = x.guardian_id
+  WHERE x.character_id = ?1 AND x.week IN (?2, ?3) AND x.stage > ${GATE_STAGE} AND x.whole = 0 AND x.claimed_at >= ?4
+    AND NOT EXISTS (SELECT 1 FROM guild_expedition_hits h WHERE h.character_id = x.character_id AND h.guardian_id = x.guardian_id AND h.created_at >= ?4)`;
+
 export async function gateChests(db, row, { current, previous, nextEndsAt }) {
-  const [found, opened] = await db.batch([
+  const [found, opened, halves] = await db.batch([
     db.prepare(GATE_CHESTS_SQL).bind(row.id, previous.key, current.key, row.created_at),
     db.prepare('SELECT week, stage FROM guild_expedition_chests WHERE character_id = ? AND claimed_at >= ?').bind(row.id, row.created_at),
+    db.prepare(GATE_HALVES_SQL).bind(row.id, previous.key, current.key, row.created_at),
   ]);
   const seen = new Set(opened.results.map((one) => `${one.week}:${one.stage}`));
-  return found.results
+  return [...found.results, ...halves.results]
     .flatMap((one) => {
       const key = `${one.week}:${one.stage}`;
-      if (seen.has(key)) return [];
+      if (!one.half && seen.has(key)) return [];
       seen.add(key);
       // The boss's place in its week; `stage` stays the one written down.
       const boss = one.stage - GATE_STAGE;
       const weekly = gateWeekly(boss, content());
+      const named = { day: words().dayNames[boss - 1], name: monsterName(one.monster_id) };
+      const title = one.half ? filled(words().chestHalf, weekly ? { ...named, day: words().nemesis } : named) : filled(weekly ? words().chestNemesis : words().chest, named);
       return [
         {
           id: one.boss,
@@ -203,7 +220,8 @@ export async function gateChests(db, row, { current, previous, nextEndsAt }) {
           gate: true,
           weekly,
           item: false,
-          title: [filled(weekly ? words().chestNemesis : words().chest, { day: words().dayNames[boss - 1], name: monsterName(one.monster_id) }), one.week !== current.key && words().chestPast].filter(Boolean).join(', '),
+          half: one.half === 1,
+          title: [title, one.week !== current.key && words().chestPast].filter(Boolean).join(', '),
           until: one.week === current.key ? nextEndsAt : current.endsAt,
         },
       ];
