@@ -39,7 +39,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ROSTER: ${{ matrix.roster }}
           LINE: ${{ matrix.line }}
-          FEW: 4
-          MANY: 9
-          BEST: 9
+          # The second run: the best spreads of the first one on more
+          # characters with other fights, and the classes before their
+          # evolutions.
+          LIST: 1
+          SALT: 'second:'
+          STAGES: 0,1,2,3,4,5
+          MANY: 24
         run: node tools/spread-census.mjs
