@@ -83,7 +83,8 @@ export function likedOnTheWay(place, meetings, content) {
 /**
  * Whether what somebody says or lives through is true now (`true` in the
  * data): the room they work in, who works beside them, who lives here, what
- * is built, and what the player has done for them.
+ * is built, and what the player has done for them. A request says so of its
+ * own words.
  * @param {Place} place
  * @param {string} personId
  * @param {{ room?: string[], notIn?: string[], beside?: string, here?: string[], built?: string, opened?: string, wagon?: true } | undefined} so
@@ -319,7 +320,8 @@ function canBeAsked(place, need, levels, content) {
 
 /**
  * What somebody would ask for next: the first of their requests that is not
- * behind the player, with the hearts for it, and possible now.
+ * behind the player, with the hearts for it, possible now and true (`true`:
+ * the room and the people its words speak of are there).
  * @param {Place} place
  * @param {string} personId
  * @param {Levels} levels
@@ -329,7 +331,7 @@ function canBeAsked(place, need, levels, content) {
 export function nextAsk(place, personId, levels, content) {
   const { per } = rules(content).hearts;
   const one = place.people[personId];
-  return personOf(personId, content).asks.find((/** @type {any} */ ask) => !one.asked?.includes(ask.id) && one.points >= per * ask.hearts * ask.hearts && canBeAsked(place, ask.need, levels, content)) ?? null;
+  return personOf(personId, content).asks.find((/** @type {any} */ ask) => !one.asked?.includes(ask.id) && one.points >= per * ask.hearts * ask.hearts && canBeAsked(place, ask.need, levels, content) && isTrue(place, personId, ask.true)) ?? null;
 }
 
 /**

@@ -534,7 +534,7 @@
         "mark": { "goods": [{ "kind": "part", "key": "star-shard", "count": 5 }] }
       },
       "jarogniew": {
-        "claw": { "item": { "base": "pendant", "rarity": "epic" } },
+        "claw": { "item": { "base": "fang-charm", "rarity": "epic" } },
         "horn": { "item": { "base": "aurochs-horn", "rarity": "legendary" } }
       },
       "sobieslawa": {
@@ -1873,6 +1873,9 @@
           "hearts": 7,
           "need": {
             "leaves": true
+          },
+          "true": {
+            "here": ["dzierzka"]
           }
         }
       ],
@@ -1921,6 +1924,9 @@
               "key": "rye",
               "count": 10
             }
+          },
+          "true": {
+            "built": "brewery"
           }
         },
         {
@@ -1930,6 +1936,9 @@
             "house": {
               "tools": 10
             }
+          },
+          "true": {
+            "built": "brewery"
           }
         },
         {
@@ -2105,6 +2114,9 @@
             "resources": {
               "wood": 300
             }
+          },
+          "true": {
+            "built": "gallery"
           }
         },
         {
@@ -2486,6 +2498,9 @@
           "hearts": 7,
           "need": {
             "gold": 0.5
+          },
+          "true": {
+            "here": ["przeclaw"]
           }
         }
       ],

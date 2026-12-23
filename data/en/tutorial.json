@@ -923,7 +923,8 @@
     "brotherhoods-people": {
       "text": [
         "Hold somebody and carry them to another room. Everybody works best at their own trade, and whoever gets tired has to get some sleep."
-      ]
+      ],
+      "voice": "audio/narration/en/brotherhoods-people.mp3"
     },
     "brotherhoods-oak": {
       "text": [

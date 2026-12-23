@@ -296,8 +296,8 @@
           "goats": { "title": "The Neighbour's Goats", "story": "A neighbour brings two sick goats, and Wiesna puts them back on their feet with chamomile tea. She says goats are the best patients, because they never ask whether the medicine will be bitter." },
           "kupala": { "title": "Kupala Night", "story": "You dry herbs together in the attic. Wiesna admits that as a girl she found a fern flower on Kupala Night. She never told anyone about it, because nobody would have believed her anyway. She wears the fern wreath in its memory." },
           "zorka": { "title": "Zorka", "story": "Zorka, the miller's daughter, comes to the Garden wanting to learn. Wiesna puts her in your care for a few days. She says the best teacher is someone who has only just started." },
-          "rue": { "title": "The Rue Wreath", "story": "Every newcomer to the Brotherhood was once welcomed with a wreath of rue. Wiesna weaves one for you, and Zorka carries it through the whole Garden." },
-          "herbarium": { "title": "The Herbarium", "story": "Wiesna gives you the herbarium of recipes she has gathered for twenty years. Between its pages lies the dried fern flower from that night. Now you teach Zorka, and Wiesna finally has time for her own garden." }
+          "rue": { "title": "The Rue Wreath", "story": "Every newcomer to the Brotherhood was once welcomed with a wreath of rue. Wiesna weaves one for you, and Zorka carries it through the whole Garden. With the wreath you get Draughts against Hexes." },
+          "herbarium": { "title": "The Herbarium", "story": "Wiesna gives you a herbarium of the herbs she has gathered for twenty years. Between its pages lies the dried fern flower from that night. Now you teach Zorka, and Wiesna finally has time for her own garden." }
         }
       },
       "twardosz": {
@@ -309,8 +309,8 @@
           "scar": { "title": "The Scar", "story": "He tells how lightning struck the anvil he was forging at during a storm. He survived, and since then he does not even light the hearth when a storm comes." },
           "lump": { "title": "The Lump", "story": "Where the lightning struck, the anvil melted into a lump of iron. Twardosz keeps it under the bench and says he has never seen harder iron in his life." },
           "knife": { "title": "The First Knife", "story": "Twardosz shows you a crooked knife he forged as a boy. His father told him to carry it until he forged a better one. He has forged hundreds of better ones since, and still carries this one." },
-          "hammer": { "title": "The Thunder Hammer", "story": "Together you forge a hammer from the lump he kept under the bench. Twardosz gives it to you. He says one lightning bolt is enough for his lifetime." },
-          "mark": { "title": "The Mark on the Anvil", "story": "Twardosz strikes his mark into your anvil, which he does only for masters. From what is left of the lump he forges a small anvil for your Camp." }
+          "hammer": { "title": "The Thunder Hammer", "story": "Together you forge a hammer from the lump he kept under the bench. Twardosz lifts it once and puts it straight down. He says one lightning bolt is enough for his lifetime." },
+          "mark": { "title": "The Mark on the Anvil", "story": "Twardosz strikes his mark into your anvil, which he does only for masters. The splinters left of the lump are for you too." }
         }
       },
       "jarogniew": {
@@ -336,7 +336,7 @@
           "candle": { "title": "One Candle", "story": "Sobiesława keeps the Company's accounts herself, in the evenings, by a single candle. She says that whoever counts their own money sleeps well." },
           "supper": { "title": "Supper", "story": "Merchants from the lowlands have come. At supper Sobiesława seats you beside her and introduces you as a partner of the Company, though the books don't say so yet." },
           "seal": { "title": "The Seal", "story": "Sobiesława gives you the Company's amber seal. From today your seal on a contract means as much as hers." },
-          "partner": { "title": "Partner", "story": "Sobiesława writes you into the Company's books as a partner. You also get her amber scale, because a partner weighs their own goods." }
+          "partner": { "title": "Partner", "story": "Sobiesława writes you into the Company's books as a partner. You also get the amber with the fly from her. She says it is what she started with, and it served her well." }
         }
       }
     },

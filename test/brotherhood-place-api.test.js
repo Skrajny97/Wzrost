@@ -118,7 +118,7 @@ for (const on of [true, false]) {
       assert.deepEqual([herbs['fern-blossom'], herbs.comfrey, Object.keys(herbs).length], [1, 3, 1 + content.herbs.filter((herb) => herb.level <= 12).length]);
       const items = (await bag()).slice(before);
       assert.deepEqual(items.map((item) => [item.base, item.rarity, item.level, item.bound]), [
-        ['pendant', 'epic', 60, true],
+        ['fang-charm', 'epic', 60, true],
         ['aurochs-horn', 'legendary', 60, true],
         ['signet-ring', 'epic', 60, true],
         ['amber-charm', 'legendary', 60, true],

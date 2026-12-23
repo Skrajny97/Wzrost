@@ -966,7 +966,8 @@
       "chapter": "settlement",
       "text": [
         "Przytrzymaj kogoś i przenieś go do innej izby. Każdy najlepiej pracuje w swoim fachu, a kto się zmęczy, musi się wyspać."
-      ]
+      ],
+      "voice": "audio/narration/brotherhoods-people.mp3"
     },
     {
       "id": "brotherhoods-oak",

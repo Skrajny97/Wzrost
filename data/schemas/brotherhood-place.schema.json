@@ -941,6 +941,16 @@
                   "type": "integer",
                   "minimum": 1
                 },
+                "true": {
+                  "type": "object",
+                  "description": "Co musi już być na polanie, żeby prośba miała sens: izba (built) albo osoby (here), o których mówi.",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "built": { "type": "string" },
+                    "here": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+                  }
+                },
                 "need": {
                   "type": "object",
                   "additionalProperties": false,

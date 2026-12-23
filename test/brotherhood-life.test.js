@@ -121,6 +121,23 @@ test('whoever feels unwell is well after a medicine or a bed the same day, and e
   assert.equal(at(ill, 5).people.gniewko.sick, undefined);
 });
 
+test('nobody asks about a room that is not built yet, or for somebody who has not come', () => {
+  const asked = [];
+  for (const person of content.brotherhoodPlace.people) {
+    for (const ask of person.asks.filter((one) => one.true)) {
+      const before = person.asks.map((one) => one.id).filter((id) => id !== ask.id);
+      const ready = whole();
+      ready.people[person.id] = { ...ready.people[person.id], points: e.pointsAt(10, content), asked: before };
+      assert.equal(e.nextAsk(ready, person.id, LEVELS, content)?.id, ask.id, `${person.id} ${ask.id}`);
+      const { [ask.true.built]: _room, ...rooms } = ready.rooms;
+      const people = Object.fromEntries(Object.entries(ready.people).filter(([id]) => !ask.true.here?.includes(id)));
+      assert.equal(e.nextAsk({ ...ready, rooms, people }, person.id, LEVELS, content), null, `${person.id} ${ask.id}`);
+      asked.push(ask.id);
+    }
+  }
+  assert.deepEqual(asked, ['socks', 'rye', 'barrel', 'props', 'shoes']);
+});
+
 // How things are for a request that is met by how it is on the glade.
 const MEET = {
   pierogi: (p) => e.moveTo(p, 'gniewko', 'kitchen', content),

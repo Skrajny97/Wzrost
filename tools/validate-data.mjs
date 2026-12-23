@@ -119,6 +119,8 @@ function checkBrotherhoodPlace(errors, data) {
     const said = words.people[person.id];
     known(person.id, Object.values(person.true ?? {}).flatMap((so) => [so.beside, so.here]), people, 'nieznana osoba');
     known(person.id, [...Object.values(person.true ?? {}).flatMap((so) => [so.room, so.notIn, so.built]), person.quirk?.room], rooms, 'nieznana izba');
+    known(person.id, person.asks.flatMap((ask) => ask.true?.here ?? []), people, 'nieznana osoba');
+    known(person.id, person.asks.map((ask) => ask.true?.built), rooms, 'nieznana izba');
     known(person.id, Object.keys(person.true ?? {}), new Set([...Object.keys(said ?? {}), ...Object.keys(said?.lines ?? {})]), 'nie ma takiego zdania');
     for (const { id, need } of person.asks) {
       known(`${person.id}: ${id}`, [need.goods?.key], goods, 'nieznany towar');
