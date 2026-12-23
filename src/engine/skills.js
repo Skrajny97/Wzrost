@@ -343,16 +343,17 @@ export const regenValues = (params) => {
  * @param {Skill} skill
  * @param {Record<string, any>} params
  * @param {Content} content
+ * @param {number} [critical] how many times harder the character's critical hit is, its Percepcja in it (combatant.js)
  * @returns {string}
  */
-export function skillText(template, skill, params, content) {
+export function skillText(template, skill, params, content, critical = content.balance.combat.critMultiplier) {
   // A critical hit as the fight deals it (combat.js): with the crit damage
   // of the trait of the skill's evolution (Egzekucja: Zabójcza precyzja;
   // the code review, 12.11.2026: the card left it out).
   const evolution = skill.evolution ? content.evolutionsById?.[skill.evolution] : null;
   const critDamage = evolution?.trait?.params?.critDamage ?? 0;
   /** @type {Record<string, any>} */
-  const values = { ...params, ...packValues(params), ...regenValues(params), cooldown: skill.cooldown, critPower: (params.power ?? 0) * content.balance.combat.critMultiplier * (1 + critDamage) };
+  const values = { ...params, ...packValues(params), ...regenValues(params), cooldown: skill.cooldown, critPower: (params.power ?? 0) * critical * (1 + critDamage) };
   return counted(template, values).replace(/\{(\w+)(%\.1|%| pp|\.1)?\}/g, (whole, name, format) => {
     const value = values[name];
     if (typeof value !== 'number') return whole;
@@ -433,21 +434,23 @@ export function skillCost(skill, content, params = skill.params, maxMana = null)
 // A skill's card: what it does at a level and, below the top, at the next;
 // its cost for a character of `maxMana` (skillCost). Its heals and shields
 // with the share more the character's Mądrość gives them (`force`, the
-// combatant's wisdomForce; combatant.js), so that the card says what the
-// fight does.
+// combatant's wisdomForce; combatant.js) and its critical hit as many times
+// harder as its Percepcja makes it (`critical`), so that the card says what
+// the fight does.
 /**
  * @param {Skill} skill
  * @param {number} level
  * @param {Content} content
  * @param {number | null} [maxMana]
  * @param {number} [force]
+ * @param {number} [critical]
  */
-export function skillView(skill, level, content, maxMana = null, force = 0) {
+export function skillView(skill, level, content, maxMana = null, force = 0, critical = undefined) {
   const top = topLevel(skill, content);
   /** @param {number} at */
   const effectAt = (at) => {
     const params = skillParams(skill, at, content);
-    return skillText(skill.effect, skill, force > 0 ? wiseParams(params, 1 + force) : params, content);
+    return skillText(skill.effect, skill, force > 0 ? wiseParams(params, 1 + force) : params, content, critical);
   };
   const shown = Math.max(1, level);
   return {
@@ -484,14 +487,16 @@ export function skillView(skill, level, content, maxMana = null, force = 0) {
 // the first evolution's class level and `need`, what the skills still need
 // before it (evolutionBlock's code, or null). `maxMana`: the character's,
 // for the skills' costs (skillCost), and `force`, the share more its Mądrość
-// gives their heals and shields (skillView).
+// gives their heals and shields, and `critical`, its critical hit
+// (skillView).
 /**
  * @param {Character} character
  * @param {Content} content
  * @param {number | null} [maxMana]
  * @param {number} [force]
+ * @param {number} [critical]
  */
-export function skillsView(character, content, maxMana = null, force = 0) {
+export function skillsView(character, content, maxMana = null, force = 0, critical = undefined) {
   const learned = character.skills ?? {};
   const points = skillPoints(character, content);
   const { paths, secondClassLevel } = content.balance.skills;
@@ -507,7 +512,7 @@ export function skillsView(character, content, maxMana = null, force = 0) {
           open: true,
           evolution: evolution.id,
           chosen: evolution.skills,
-          options: evolution.skills.map((/** @type {string} */ id, /** @type {number} */ index) => ({ ...skillView(content.skillsById[id], learned[id] ?? 0, content, maxMana, force), path: evolutionName, state: index === 0 ? 'main' : 'second' })),
+          options: evolution.skills.map((/** @type {string} */ id, /** @type {number} */ index) => ({ ...skillView(content.skillsById[id], learned[id] ?? 0, content, maxMana, force, critical), path: evolutionName, state: index === 0 ? 'main' : 'second' })),
         },
       ]
     : levels.map((classLevel) => {
@@ -527,7 +532,7 @@ export function skillsView(character, content, maxMana = null, force = 0) {
           classLevel,
           open: character.classLevel >= classLevel,
           chosen: known,
-          options: options.map((skill) => ({ ...skillView(skill, learned[skill.id] ?? 0, content, maxMana, force), state: stateOf(skill) })),
+          options: options.map((skill) => ({ ...skillView(skill, learned[skill.id] ?? 0, content, maxMana, force, critical), state: stateOf(skill) })),
         };
       });
   const raisable = Object.entries(learned).some(([id, level]) => content.skillsById[id] && level < topLevel(content.skillsById[id], content));

@@ -204,7 +204,7 @@ describe('on an exploration', () => {
     // Since the statistics of 22.12.2026 (HP of the level itself) hardly any
     // of these end in a faint (6% before, over the five classes), so the
     // place's own strength is measured with gear a rarity lower. Characters
-    // made like the players' own fainted there neither before nor since
+    // made like the players' own hardly ever fainted there, before or since
     // (DECISIONS.md, „Balans wszystkich form”).
     const model = 'low-nocompgear';
     const hunts = 60;

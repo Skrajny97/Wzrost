@@ -1053,6 +1053,8 @@ export function companionValues(companion, owner, content, gear = null) {
     boost: companionBoost(companionClassLevel(at), content),
     // The share more its Mądrość gives its skills' heals and shields.
     wisdomForce: unit.wisdomForce ?? 0,
+    // How many times harder its critical hit is, its Percepcja in it.
+    critical: tuning.critMultiplier + (unit.critPower ?? 0),
   };
 }
 
