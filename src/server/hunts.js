@@ -1784,6 +1784,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // own; none after a faint (faintForfeit).
   const trophyGain = trophiesWon(row, hunt.forfeit ? [] : fightsBeaten(hunt.fights, content()), `${activity.seed}:${row.id}`);
   if (trophyGain.line) report.system = [...report.system, trophyGain.line];
+  if (trophyGain.won.length > 0) report.trophies = trophyGain.won.map((monsterId) => content().trophyByMonster[monsterId]).map(({ id, name }) => ({ id, name }));
   // The parts of the oak's Części z elit (oak.js), of every elite beaten.
   const elites = hunt.forfeit ? 0 : hunt.fights.filter((fight) => fight.elite && fight.won).length;
   const eliteParts = elites * leafOf(row, 'elite-parts');

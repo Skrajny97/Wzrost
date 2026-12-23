@@ -18643,6 +18643,8 @@ button.tale-seal-face {
 .tale-show {
   --d0: 0.45s;
   --lines: 3;
+  /* A pixel of the illustration (brotherhood-tale.js). */
+  --edge: 2px;
   position: fixed;
   inset: 0;
   z-index: 70;
@@ -18755,9 +18757,9 @@ button.tale-seal-face {
   z-index: 1;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 420px);
   max-height: 100%;
-  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.55));
   animation: tale-unroll 0.9s calc(var(--d0) - 0.75s) ease-out both;
 }
 
@@ -18774,7 +18776,16 @@ button.tale-seal-face {
   }
 }
 
-/* The narrator's parchment (.narrator-sheet), here with the chapter on it. */
+/* An end of the parchment, rolled up, drawn in the illustration's pixels
+   (brotherhood-tale.js, drawRoll). */
+.tale-show-roll {
+  position: relative;
+  z-index: 1;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* One even tone, a thin edge, and the roll's shade over the first pixels. */
 .tale-show-paper {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -18782,6 +18793,8 @@ button.tale-seal-face {
   min-height: 0;
   overflow-y: auto;
   padding: 16px 18px;
+  background: linear-gradient(#d3bf92, #d3bf92) 0 0 / 100% calc(2 * var(--edge)) no-repeat, #ecdfc0;
+  box-shadow: inset var(--edge) 0 #a98a58, inset calc(-1 * var(--edge)) 0 #a98a58;
   color: #33281c;
   overscroll-behavior: contain;
 }
@@ -18875,6 +18888,12 @@ button.tale-seal-face {
 
 .tale-show-gift .item-name {
   color: inherit;
+}
+
+.tale-show-power {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 /* The last to come in, after the words (brotherhood-tale.js waits for it
