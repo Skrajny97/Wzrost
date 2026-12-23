@@ -17459,20 +17459,47 @@ button.farm-plot {
   flex-wrap: wrap;
   gap: 1px;
   margin: 2px 0 4px;
-  color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.24);
 }
 
-.huts-hearts .is-full {
+.huts-hearts > span {
+  position: relative;
+  display: block;
+}
+
+.huts-hearts svg {
+  display: block;
+}
+
+/* As much of the heart as somebody feels, from its foot up. */
+.huts-heart-full {
+  position: absolute;
+  inset: 0;
   color: #d8525c;
+  clip-path: inset(calc(100% - var(--full)) 0 0 0);
+  transition: clip-path 1s ease-out;
 }
 
-.huts-hearts .is-full svg {
+.huts-heart-full svg {
   fill: currentColor;
 }
 
-.huts-hearts span,
-.huts-hearts svg {
-  display: block;
+.huts-hearts .is-growing {
+  animation: huts-heart 0.5s ease-in-out 2;
+}
+
+@keyframes huts-heart {
+  50% {
+    transform: scale(1.28);
+  }
+}
+
+.calm .huts-heart-full {
+  transition: none;
+}
+
+.calm .huts-hearts .is-growing {
+  animation: none;
 }
 
 .huts-ask {

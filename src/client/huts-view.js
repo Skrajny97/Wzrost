@@ -117,6 +117,8 @@ export function mountHuts(container, { title, back }) {
   // has gone to what went wrong once.
   let staged = null;
   let shown = false;
+  // Everybody's hearts as the player has last seen them.
+  const felt = new Map();
   const canvas = h('canvas', { class: 'huts-canvas', 'aria-hidden': 'true' });
   const over = h('div', { class: 'huts-over' });
   const world = h('div', { class: 'huts-world' }, canvas, over);
@@ -136,6 +138,7 @@ export function mountHuts(container, { title, back }) {
       const answer = await call('GET', '/api/brotherhoods/place');
       if (gone) return;
       ({ place } = answer);
+      for (const one of place.people) if (!felt.has(one.id)) felt.set(one.id, one.hearts);
       failure = null;
     } catch (error) {
       if (gone) return;
@@ -418,7 +421,18 @@ export function mountHuts(container, { title, back }) {
   }
 
   const says = (text) => h('blockquote', { class: 'huts-says', text });
-  const hearts = (count) => h('span', { class: 'huts-hearts', role: 'img', 'aria-label': t('Serca: {count} z 10', { count }) }, Array.from({ length: 10 }, (_, at) => h('span', { class: at < count ? 'is-full' : '' }, icon('heart', { size: 17 }))));
+  // Somebody's hearts, the next one as full as it is; what has been done for
+  // them since the player last saw them fills it before the player's eyes.
+  function hearts(id) {
+    const { hearts: now } = personNow(id);
+    const before = Math.min(now, felt.get(id) ?? now);
+    felt.set(id, now);
+    const share = (count, at) => `${Math.round(Math.max(0, Math.min(1, count - at)) * 100)}%`;
+    const row = Array.from({ length: 10 }, (_, at) => h('span', {}, icon('heart', { size: 18 }), h('span', { class: 'huts-heart-full' }, icon('heart', { size: 18 }))));
+    row.forEach((heart, at) => heart.style.setProperty('--full', share(before, at)));
+    if (now > before) setTimeout(() => row.forEach((heart, at) => { heart.style.setProperty('--full', share(now, at)); heart.classList.toggle('is-growing', now > at && before < at + 1); }), 250);
+    return h('span', { class: 'huts-hearts', role: 'img', 'aria-label': t('Serca: {count} z 10', { count: Math.floor(now) }) }, row);
+  }
   const face = (id) => h('img', { src: hutsArt(`folk-${id}`), alt: '', class: 'sprite', draggable: 'false' });
   const faces = (ids) => h('span', { class: 'huts-faces' }, ids.map(face));
   // Any herb, dish or stone, as the first of its kind.
@@ -497,11 +511,11 @@ export function mountHuts(container, { title, back }) {
     const up = !one.asleep && !one.sick && !one.busy;
     const loved = one.tastes.filter((each) => each.taste === 'loved').map(({ name }) => name);
     openSheet(
-      h('div', { class: 'huts-person-head' }, face(id), h('div', {}, h('h2', { class: 'sheet-title', text: one.name }), hearts(one.hearts), h('p', { class: 'huts-room-level', text: doing }), here && !here.bed && line(outlook(here)), one.standsIn && line(t('Zastępuje kogoś, kto śpi albo buduje.')))),
+      h('div', { class: 'huts-person-head' }, face(id), h('div', {}, h('h2', { class: 'sheet-title', text: one.name }), hearts(id), h('p', { class: 'huts-room-level', text: doing }), here && !here.bed && line(outlook(here)), one.standsIn && line(t('Zastępuje kogoś, kto śpi albo buduje.')))),
       (words ?? (one.ask && !one.ask.now ? one.ask.says : null)) && says(words ?? one.ask.says),
       more,
       !words && one.ask && askCard(id, one.ask),
-      one.unwell && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Źle się dziś czuje. Bez leku albo łóżka jutro będzie mieć gorączkę.') }), h('button', { type: 'button', class: 'button button--world', disabled: place.house.medicine.have < 1, text: t('Podaj lek'), onClick: () => change('medicine', { person: id }, () => personSheet(id)) })),
+      one.unwell && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Źle się dziś czuje. Bez leku albo łóżka jutro będzie mieć gorączkę.') }), h('button', { type: 'button', class: 'button button--world', disabled: place.house.medicine.have < 1, text: t('Podaj lek'), onClick: () => change('medicine', { person: id }, () => personSheet(id, null, h('p', { class: 'huts-asks', text: t('Po leku czuje się już dobrze.') }))) })),
       one.tired && up && h('p', { class: 'huts-asks', text: t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać, ale możesz przenieść tę postać do łóżka już teraz.') }),
       one.tired && up && !one.builds && place.brew?.ready && h('button', { type: 'button', class: 'button button--world', text: t('Podaj napar z Warzelni'), onClick: () => change('brew', { person: id }, () => personSheet(id)) }),
       place.bag && !one.busy && h('section', { class: 'huts-build huts-gift' }, one.birthday && h('p', { class: 'huts-asks', text: t('Dziś ma urodziny. Każdy podarunek liczy się podwójnie.') }), one.wish && h('p', { class: 'huts-wish' }, goodArt(one.wish), h('span', { text: t('Najlepszy podarunek na dziś: {good}.', { good: goodName(one.wish) }) })), loved.length > 0 && line(t('Lubi najbardziej: {goods}.', { goods: loved.join(', ') })), h('button', { type: 'button', class: 'button button--world', disabled: place.bag.length === 0, text: t('Daj podarunek'), onClick: () => giftSheet(id) })),
@@ -556,7 +570,7 @@ export function mountHuts(container, { title, back }) {
     const answer = await change('scene', { person: id, choice }, null);
     if (!answer) return;
     const { speaker, then, after } = answer.chose;
-    openSheet(h('div', { class: 'huts-person-head' }, face(speaker), h('div', {}, h('h2', { class: 'sheet-title', text: nameOf(speaker) }), speaker === id && hearts(personNow(id).hearts))), says(then), h('p', { class: 'huts-happened', text: after }), h('button', { type: 'button', class: 'button button--world', text: t('Dobrze'), onClick: closeSheet }));
+    openSheet(h('div', { class: 'huts-person-head' }, face(speaker), h('div', {}, h('h2', { class: 'sheet-title', text: nameOf(speaker) }), speaker === id && hearts(id))), says(then), h('p', { class: 'huts-happened', text: after }), h('button', { type: 'button', class: 'button button--world', text: t('Dobrze'), onClick: closeSheet }));
   }
 
   // What has gone wrong, and its two ways out: what each takes, who goes and

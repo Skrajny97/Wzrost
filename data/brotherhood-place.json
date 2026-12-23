@@ -1064,7 +1064,7 @@
         "until": "fire"
       },
       "sceneAt": {
-        "dark": 0.45,
+        "dark": 0.34,
         "cold": true
       }
     },

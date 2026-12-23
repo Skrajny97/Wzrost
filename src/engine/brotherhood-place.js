@@ -56,6 +56,17 @@ export function heartsOf(points, content) {
 }
 
 /**
+ * How full the next heart is, from 0 to 1; 0 with all ten.
+ * @param {number} points
+ * @param {Content} content
+ */
+export function heartFills(points, content) {
+  const hearts = heartsOf(points, content);
+  const [from, to] = [pointsAt(hearts, content), pointsAt(hearts + 1, content)];
+  return hearts >= rules(content).hearts.most ? 0 : Math.max(0, Math.min(1, (points - from) / (to - from)));
+}
+
+/**
  * The points a person has at exactly so many hearts.
  * @param {number} hearts
  * @param {Content} content
