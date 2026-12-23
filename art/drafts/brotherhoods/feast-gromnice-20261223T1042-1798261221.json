@@ -1,0 +1,14 @@
+{
+  "id": "feast-gromnice",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, natural warm colours, very simple big shapes readable at a tiny size, one tall thick yellow beeswax candle with a bright flame, a blue ribbon and a sprig of green box tied around it, standing in a round clay holder, the item alone, no hands, no people, no ground, no background, no letters, no text",
+  "style": "src/client/art/resources/wood.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023332187517378068
+  },
+  "images": 1
+}

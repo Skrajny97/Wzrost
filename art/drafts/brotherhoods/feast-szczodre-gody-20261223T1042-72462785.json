@@ -1,0 +1,14 @@
+{
+  "id": "feast-szczodre-gody",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, natural warm colours, very simple big shapes readable at a tiny size, a carol singers' big eight-pointed star of red and gold paper with a shining yellow middle and coloured ribbons, on a short wooden stick, the item alone, no hands, no people, no ground, no background, no letters, no text",
+  "style": "src/client/art/resources/wood.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023239750037087337
+  },
+  "images": 1
+}

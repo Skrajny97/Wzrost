@@ -1,0 +1,14 @@
+{
+  "id": "feast-green-feast",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, natural warm colours, very simple big shapes readable at a tiny size, a bunch of fresh young birch branches with bright green leaves tied together with a red ribbon, the item alone, no hands, no people, no ground, no background, no letters, no text",
+  "style": "src/client/art/resources/wood.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023367113361782498
+  },
+  "images": 1
+}
