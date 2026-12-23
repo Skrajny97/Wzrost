@@ -22070,6 +22070,12 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
 6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.
 
+## Wierzchowce w kawałkach zaraz po wydaniu (0.8.65, 23.12.2026)
+
+Gracze zgłosili po 0.8.64 konie pocięte na kawałki (autor: „u wielu osób jest to zgłoszenie z animacjami”). Telefon trzyma obrazki gry i po wydaniu pierwszy raz pokazuje jeszcze stary (`src/client/_headers`, `stale-while-revalidate`), a 0.8.64 dała wierzchowcom nowe arkusze z inną liczbą i wielkością klatek pod tymi samymi adresami. Nowa gra cięła więc stary arkusz nowymi liczbami, aż do ponownego otwarcia gry.
+
+Adres każdego arkusza w scenach ma teraz liczbę klatek i ich wymiary (`sheetUrl` w `src/client/scenes.js`), więc arkusz z innymi wymiarami jest dla telefonu nowym obrazkiem. Obrazki dalej są trzymane na telefonie tak jak dotąd. Pilnuje tego `test/client.test.js`.
+
 ## „Dodaj do ulubionych” lepiej widoczne (0.8.65, 23.12.2026)
 
 Gracz szukał na karcie przedmiotu ulubionych i nie zauważył szarej gwiazdki. Autor: „można trochę uwydatnić opcję "Ulubiony"” i „może nie aż przycisk pełnej szerokości, ale bardziej widoczne, tylko bez przesady”.

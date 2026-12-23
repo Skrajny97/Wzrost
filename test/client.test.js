@@ -493,6 +493,20 @@ test("every mount's trot has its sheet and a saddle in each frame", () => {
   }
 });
 
+// A phone shows a picture from its own store for a day before it asks for the
+// new one (_headers), so a sheet drawn anew at the same address was cut by the
+// new numbers: the horses of 0.8.64 stood in pieces at the first look after
+// the release. A sheet's address has its frames and their size, in every
+// place that shows one.
+test("a sheet's address changes with its frames and their size", async () => {
+  const { sheetUrl } = await import('../src/client/scenes.js');
+  const horse = { frames: 24, width: 139, height: 119 };
+  assert.equal(sheetUrl('art/scenes/mounts/horse.png', horse), '/art/scenes/mounts/horse.png?24x139x119');
+  for (const changed of [{ frames: 8 }, { width: 126 }, { height: 108 }]) assert.notEqual(sheetUrl('a.png', { ...horse, ...changed }), sheetUrl('a.png', horse));
+  const source = readFileSync(join(CLIENT, 'scenes.js'), 'utf8');
+  assert.doesNotMatch(source, /`\/\$\{(sheet\.file|trot\.file|layer\.file|one)\}`/, 'a sheet shown at its bare address (sheetUrl)');
+});
+
 // Every rider is drawn at its own scale (walk.rider.scales, scenes.js ride),
 // so that all riders are of one size (the author, 16.12.2026: „przeskaluj
 // proporcje tak, by wszystkie postaci były tej samej wielkości”): a scale for
