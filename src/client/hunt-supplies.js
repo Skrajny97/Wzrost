@@ -10,7 +10,7 @@
 
 import { dishSprite, potionSprite } from './art.js';
 import { h, icon } from './dom.js';
-import { formatMinutes } from './format.js';
+import { countOf, formatMinutes } from './format.js';
 import { t } from './i18n.js';
 import { simpleMode } from './power.js';
 import { askMealSwap } from './meal.js';
@@ -115,6 +115,8 @@ function mealPicker(character) {
   // they make: how many times its bonuses work and for how long.
   const atOnce = dishes[0].stacks.length;
   const fullest = dishes[0].stacks[atOnce - 1];
+  // How long one portion works: 4 hours, 8 with the oak's Syta potrawa.
+  const lasts = countOf(dishes[0].stacks[0].minutes / 60, 'godzina', 'godziny', 'godzin');
   const stored = keptChoice(MEAL_KEY, character);
   const storedPortions = Number(keptChoice(MEAL_PORTIONS_KEY, character));
   // How many portions a dish picked starts at: as many as last chosen,
@@ -218,13 +220,13 @@ function mealPicker(character) {
       // The simplified mode's rule in one line (#299).
       h('p', {
         class: 'muted',
-        text: simpleMode() ? t('Potrawa działa przez 4 godziny wypraw. Inna potrawa zastępuje poprzednią.') : t('Zjedzona potrawa działa przez 4 godziny wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie pierwszych {strong} się sumują, a każda kolejna wydłuża posiłek ({most} porcji działa ×{strong} przez {time}). Każda porcja przywraca pełny czas. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.', {
+        text: simpleMode() ? t('Potrawa działa przez {time} wypraw. Inna potrawa zastępuje poprzednią.', { time: lasts }) : t('Zjedzona potrawa działa przez {lasts} wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie pierwszych {strong} się sumują, a każda kolejna wydłuża posiłek ({most} porcji działa ×{strong} przez {time}). Każda porcja przywraca pełny czas. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.', {
+          lasts,
           most: atOnce,
           strong: fullest.strength,
           time: formatMinutes(fullest.minutes),
         }),
       }),
-      character.oak?.longer && h('p', { class: 'muted', text: t('Syta potrawa: Twój posiłek działa dwa razy dłużej.') }),
     ),
     chosen: () => picked?.id ?? null,
     // The dish eaten, or else the one at work, and what to call when another
@@ -320,7 +322,8 @@ function sidePicker(character) {
 function withSide(meal, side) {
   const again = side.beside(meal.eats);
   if (again) meal.changed(again);
-  return { ...meal, element: h('div', { class: 'stack' }, meal.element, side.element), side: side.side };
+  meal.element.append(side.element);
+  return { ...meal, side: side.side };
 }
 // [/Bractwa]
 

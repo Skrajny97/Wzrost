@@ -1015,7 +1015,7 @@
     "work": 30,
     "feast": 40,
     "standing": 2,
-    "parts": { "scraps": 30, "straps": 28, "fittings": 22, "shards": 13, "amber": 5, "bloodstone": 2 },
+    "parts": { "scraps": 32, "straps": 30, "fittings": 23, "shards": 12, "amber": 2.5, "bloodstone": 0.5 },
     "gems": { "emerald": 60, "sapphire": 30, "ruby": 10 },
     "goods": { "legendary": 4, "mythic": 1 },
     "shortcutFrom": 240,

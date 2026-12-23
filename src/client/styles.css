@@ -48062,6 +48062,15 @@ button.siege-tag {
   background: var(--gold);
 }
 
+.ex-node-trail {
+  position: absolute;
+  top: 28px;
+  left: calc(50% - 50px);
+  z-index: 2;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 2px #000);
+}
+
 .ex-node.area-tile--locked .area-circle,
 .ex-node.area-next-land--shut .area-circle {
   border-color: var(--bark-line);

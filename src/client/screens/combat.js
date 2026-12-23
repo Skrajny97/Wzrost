@@ -10,6 +10,9 @@
 import { areaArt } from '../area-art.js';
 import { landArt, materialSprite, monsterSprite } from '../art.js';
 // [Bractwa]
+import { hutsArt } from '../art.js';
+// [/Bractwa]
+// [Bractwa]
 import { trophySprite } from '../art.js';
 // [/Bractwa]
 import { bonusList } from '../bonuses.js';
@@ -1133,6 +1136,12 @@ export function mountCombat(container, { params, navigate }) {
       if (!areaOpen(place, character) || !(place.id === sought || (place.dangers ?? []).some((danger) => wanted.has(danger.monsterId)))) continue;
       tiles[index].append(h('span', { class: 'ex-node-dot', role: 'img', 'aria-label': place.id === sought ? t('List gończy') : t('zadanie') }));
     }
+    // [Bractwa]
+    // The place the oak's Ślad elity marks today, by its own picture.
+    for (const [index, place] of region.areas.entries()) {
+      if (areaOpen(place, character) && eliteTrail(place.id)) tiles[index].append(h('img', { class: 'ex-node-trail', src: hutsArt('perk-elite-mark'), alt: t('Ślad elity'), width: 32, height: 32, draggable: 'false' }));
+    }
+    // [/Bractwa]
     const path = h('div', { class: 'area-path ex-nodes' }, tiles);
     let goldTo = -1;
     for (const [index, place] of region.areas.entries()) if ((place.dangers ?? []).some((danger) => met.has(danger.monsterId))) goldTo = index;
@@ -2421,7 +2430,7 @@ export function mountCombat(container, { params, navigate }) {
         area,
         first,
         stale: render,
-        marks: [t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel }), signedArea(region.id, area.id) && signChipText()],
+        marks: [t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel }), signedArea(region.id, area.id) && signChipText(), eliteTrail(area.id) && t('Ślad elity')],
         openCreatures: () =>
           dangersSheet(area, false, h('div', { class: 'ex-window' }, h('p', { class: 'region-description', text: area.description }), chestButton(area))),
         poster: character.wanted?.areaId === area.id && wantedStrip(character, true),
