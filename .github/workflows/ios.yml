@@ -17,6 +17,10 @@ on:
         description: 'Tylko te części, np. [{"part":"budowa","os":"xcode-27","ios":"27"}]; puste: wszystkie stałe'
         type: string
         default: ''
+      game:
+        description: 'Gra z tego commita albo gałęzi, np. main, w tej aplikacji i tych testach; puste: ta sama'
+        type: string
+        default: ''
   push:
     branches: [ccr-4b1a11f5-e89xyi]
     paths: ['ios/**', '.github/workflows/ios.yml']
@@ -58,6 +62,16 @@ jobs:
           ]') }}
     steps:
       - uses: actions/checkout@v6
+      # Before a build goes to TestFlight: the very game it is made of.
+      - name: Gra z innego commita
+        if: inputs.game
+        env:
+          GAME: ${{ inputs.game }}
+        run: |
+          git fetch -q --depth 1 origin "$GAME"
+          rm -rf src data migrations tools
+          git checkout -q FETCH_HEAD -- src data migrations tools wrangler.jsonc
+          echo "Gra: $(git rev-parse --short=9 FETCH_HEAD)"
       - uses: actions/setup-node@v6
         with:
           node-version: 22
