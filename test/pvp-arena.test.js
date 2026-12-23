@@ -664,7 +664,10 @@ describe('the Arena through the API', () => {
     const { numbers } = open.data.arena;
     assert.equal(numbers.tempo, Math.round(duelTempo(25, 25, content) * 10) / 10);
     assert.deepEqual([numbers.fadeFrom, numbers.fadeEnd, numbers.reflect, numbers.moves], [20, 70, 75, content.settlement.arena.duel.maxMoves]);
-    assert.match(open.data.arena.texts.rules, /\{tempo\}.*\{fadeFrom\}.*\{fadeEnd\}.*\{reflect\}.*\{moves\}/s);
+    // How much weaker the summons of the forms up to the third stage strike
+    // in a duel (1711 A), told in the rules since the audit of 23.12.2026.
+    assert.equal(numbers.summonLess, Math.round((1 - content.settlement.arena.duel.summonPower) * 100));
+    assert.match(open.data.arena.texts.rules, /\{tempo\}.*\{summonLess\}.*\{fadeFrom\}.*\{fadeEnd\}.*\{reflect\}.*\{moves\}/s);
     await run('UPDATE characters SET level = 100 WHERE id = ?', ala.id);
     assert.equal((await arena(ala)).data.arena.numbers.tempo, Math.round(duelTempo(100, 100, content) * 10) / 10);
   });
