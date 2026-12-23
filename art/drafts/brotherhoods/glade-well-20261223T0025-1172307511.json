@@ -1,0 +1,14 @@
+{
+  "id": "glade-well",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small pixel art building for a game map, the well alone, no rocks around it, no grass, no ground, no background, no shadow, no people: a small old slavic village well, a low round ring of grey field stones, two dark log posts and a tiny steep straw roof over it, one wooden bucket hanging on a rope, seen straight from the front and slightly from above, about 30 pixels wide and 42 pixels tall, crisp dark outline, muted natural colours, big simple readable shapes, no snow, no text",
+  "style": "src/client/art/monsters/stone-knight.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02341819912423028
+  },
+  "images": 1
+}
