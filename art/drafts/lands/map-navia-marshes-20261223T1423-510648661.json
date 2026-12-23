@@ -1,0 +1,14 @@
+{
+  "id": "map-navia-marshes",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: the misty marshes of the slavic underworld: a maze of still black water and low islands of grey grass, dead willows, thick violet fog lying in the hollows, half sunken dead trunks, a few tiny pale blue ghost lights, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of ghostly teal, grey fog and deep violet, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/navia-marshes.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
