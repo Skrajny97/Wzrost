@@ -65,7 +65,9 @@ describe('potions in fights', () => {
     const [drunk, ...more] = drinks(result, 'heal');
     assert.ok(drunk, 'drunk');
     assert.equal(more.length, 0, 'once a fight');
-    assert.equal(drunk.amount, Math.round(0.2 * ally.maxHp));
+    // And a little more with its few points of Mądrość.
+    assert.equal(drunk.amount, Math.round(0.2 * (1 + (ally.potionBonus ?? 0)) * ally.maxHp));
+    assert.ok(drunk.amount < 0.21 * ally.maxHp);
     assert.equal(drunk.text, `Mira wypija Mniejszą miksturę leczenia: +${drunk.amount} HP.`);
     // The blow before it took HP below 40%.
     const before = result.events[result.events.indexOf(drunk) - 1];
@@ -224,7 +226,8 @@ describe('potions in fights', () => {
     // Focus: Intelekt and Mądrość 10% higher, and the mana they give.
     const unit = (statBoost) => playerCombatant({ character, equipped, name: 'Mira', statBoost }, content);
     const [before, after] = [unit(null), unit({ intellect: 0.1, wisdom: 0.1 })];
-    assert.ok(after.maxMana > before.maxMana && after.wisdom === Math.round(before.wisdom * 1.1), `${before.wisdom} → ${after.wisdom}`);
+    assert.ok(after.maxMana > before.maxMana && after.damageScale > before.damageScale);
+    assert.ok(Math.abs(after.wisdomForce / before.wisdomForce - 1.1) < 0.01, `${before.wisdomForce} → ${after.wisdomForce}`);
     assert.equal(after.maxHp, before.maxHp);
   });
 
