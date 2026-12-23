@@ -881,7 +881,7 @@ Autor zauważył dwie postacie o tym samym imieniu na dwóch kontach i poprosił
     - ekran jedzie od 0,9 do 2,2 s, zależnie od odległości, łagodnie na początku i na końcu,
     - podświetlenie płynie z miejsca poprzedniego pergaminu do następnego razem z ekranem, co najmniej 0,7 s, także na tym samym ekranie,
     - dopiero potem wchodzi narrator i rozwija się pergamin.
-5. **Instalacja na iPhonie** (uwaga testerki). W nowym Safari „Udostępnij” jest w menu strony, pod kreseczkami obok adresu, a nie pod „…”. Instrukcja wymienia teraz kreseczki, a trzy kropki zostały jako wariant ze starszych wersji. Tak samo przy nazwie pozycji: „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”.
+5. **Instalacja na iPhonie** (uwaga testerki). W nowym Safari „Udostępnij” jest w menu strony, pod kreseczkami obok adresu, a nie pod „…”. Instrukcja wymienia teraz kreseczki, a trzy kropki zostały jako wariant ze starszych wersji. Tak samo przy nazwie pozycji: „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”. *Poprawione 23.12.2026 według tego, co pokazują iPhone’y w symulatorze Apple: pozycja nazywa się „Do ekranu głównego” (iOS 18, 26 i 27), „Udostępnij” jest na dole ekranu (18), pod „…” po prawej stronie adresu (26) albo pod kreseczkami po lewej (27). Starszych systemów nie dało się obejrzeć, dlatego krok podaje też znak przy pozycji: kwadrat z plusem.*
 6. **Następne miejsce czeka na koniec poprzedniego.** Po „Dalej” gra zapisuje przeczytany pergamin, a odpowiedź serwera wywoływała następne miejsce, zanim pergamin się zwinął. Stąd skok podświetlenia i ekranu, wyraźniejszy przy wolnej sieci w telefonie. Zwijający się pergamin sam teraz uruchamia następną kwestię.
 
 ## Kamera narratora i przełącznik animacji (24.10.2026)
@@ -22094,7 +22094,7 @@ Autor: „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ł
 3. **Podkreślone zostają** adresy, które autor i gracze piszą na czacie i w „Co nowego?”, strony prawne w zdaniach (Regulamin, Polityka prywatności) i „zbuduj Kwatery w obozie” w Karczmie, bo o to podkreślenie prosił autor. Linki mają kolor Systemu zamiast niebieskiego i fioletowego z przeglądarki.
 4. **Test:** `test/client.test.js` pilnuje, żeby w stylach gry nie przybyło podkreślonych odnośników.
 
-## Węższe ligi na Arenie, także w drużynach i kartach (0.8.65, 23.12.2026)
+## Węższe ligi na Arenie, także w drużynach i kartach (0.8.66, 23.12.2026)
 
 Gracz: „Może by tak mniejszy zasięg poziomów poszczególnych lig? Obecnie jest 47–88 (u mnie), a myślę że lepiej pasowałoby maksymalnie 20 poziomów różnicy, a jak będzie więcej graczy to co 10. No i w grach karcianych też przydałoby się jakiekolwiek rozdzielenie graczy ze względu na poziom”. Autor przekazał to i dopisał: „W drużynach podobnie”. Od teraz wszystkie trzy tabele tygodnia mają ligi według jednej zasady. Zastępuje ona cztery równe ligi pojedynków (1707 B) i jedną tabelę w drużynach i kartach.
 
@@ -22118,7 +22118,7 @@ Gracz: „Może by tak mniejszy zasięg poziomów poszczególnych lig? Obecnie j
 10. **Bez zmian:** oceny, sezony i liczba walk. Rywale w drużynach i kartach: zob. następny wpis (3413 A).
 11. **Kod:** `src/engine/arena-leagues.js`, `src/server/arena-leagues.js` (jeden dla trzech Aren) i `src/client/arena-league.js`. **Testy:** `test/arena-leagues.test.js`. Obejrzane na 320, 390, 1366 i 1920 px.
 
-## Rywale z podobnego poziomu w drużynach i kartach (3413 A, 0.8.65, 23.12.2026)
+## Rywale z podobnego poziomu w drużynach i kartach (3413 A, 0.8.66, 23.12.2026)
 
 Autor, 23.12.2026, wybrał 3413 A: w drużynach i kartach gra losuje rywali z podobnego poziomu, tak jak w pojedynkach (1706 A).
 

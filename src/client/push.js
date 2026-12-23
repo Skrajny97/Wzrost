@@ -352,7 +352,7 @@ export function pushRow() {
   if (!supported()) {
     hint.textContent =
       onIphone() && !runsAsApp()
-        ? t('Na iPhonie przychodzą do gry dodanej do ekranu początkowego. Dodaj ją przyciskiem „Zainstaluj jako aplikację” i otwórz z ikony Insight.')
+        ? t('Na iPhonie przychodzą do gry dodanej do ekranu głównego. Dodaj ją przyciskiem „Zainstaluj jako aplikację” i otwórz z ikony Insight.')
         : t('Ta przeglądarka ich nie obsługuje. Otwórz grę w Chrome albo w Safari.');
     return row(h('span', { class: 'status-muted', text: t('Niedostępne') }));
   }
