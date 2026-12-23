@@ -17,6 +17,10 @@
 // given their points against „Rozdaj według klasy”, and what the affixes they
 // wear add to (spreads), as means over the class's characters.
 //
+// And each character as each form against itself as the form it evolved from,
+// that one with its skills at their top (ladder): an evolution must not
+// weaken (the author's 3004–3006 A).
+//
 // At the first stage also every character of it seen in the last week, in the
 // Arena or not, in three parts by how much its affixes and professions give
 // (thirds): most new players have little of either. What each part has, and
@@ -467,12 +471,51 @@ function measure(fighters, game, label) {
   }
 }
 
+// --- Each form against its previous one ---
+
+// Each character as each form of the stage against itself as the form it
+// evolved from (at the first stage as its class without an evolution), with
+// the skills of that one at their top: the share won, over all the
+// characters. Nothing for fewer than LEAST of them.
+/** @param {{ character: Any, equipped: Any[] }[]} fighters @param {Any} game @param {string} label */
+function ladder(fighters, game, label) {
+  console.log(`\n=== ${label}: ${STAGE}. etap, każda forma przeciw swojej poprzedniej ===`);
+  if (fighters.length < LEAST) return console.log('–');
+  /** @type {Record<string, string[]>} */
+  const lines = Object.fromEntries(CLASSES.map((id) => [id, []]));
+  for (const { id } of forms) {
+    const form = game.evolutionsById[id];
+    const from = form.from ? game.evolutionsById[form.from] : null;
+    const top = from ? game.evolutionStages[STAGE - 2].skillMaxLevel : game.balance.skills.maxLevel;
+    const root = game.skills.filter((/** @type {Any} */ skill) => skill.classId === form.classId && !skill.evolution).map((/** @type {Any} */ skill) => skill.id);
+    const known = from ? from.skills : [form.path, root.find((/** @type {string} */ skill) => skill !== form.path)];
+    let won = 0;
+    let duels = 0;
+    for (const [index, fighter] of fighters.entries()) {
+      const mine = as(fighter, form, game);
+      const theirs = as(fighter, from ?? { ...form, skills: known }, game);
+      theirs.character.skills = Object.fromEntries(known.map((/** @type {string} */ skill) => [skill, top]));
+      if (!from) delete theirs.character.evolution;
+      for (const attacks of [true, false]) {
+        for (let seed = 0; seed < SEEDS; seed++) {
+          const duel = engine.arenaDuel({ attacker: attacks ? mine : theirs, defender: attacks ? theirs : mine, seed: `ladder:${index}:${id}:${attacks}:${seed}` }, game, { record: false });
+          won += attacks ? SCORE[duel.result] : 1 - SCORE[duel.result];
+          duels += 1;
+        }
+      }
+    }
+    lines[form.classId].push(`${form.name} ${pct(won, duels)}`);
+  }
+  for (const id of CLASSES) console.log(`  ${className[id]}: ${lines[id].join(', ')}`);
+}
+
 const fighters = (await loadCharacters()).filter((one) => stageOf(one.character.evolution) === STAGE);
 const started = performance.now();
 const label = process.env.PROPOSAL === '1' ? 'propozycja' : 'gra teraz';
 const parts = STAGE === 1 ? thirds(await loadCharacters(true)) : [];
 measure(fighters, content, label);
 if (process.env.PROPOSAL !== '1') {
+  ladder(fighters, content, label);
   spreads(fighters);
   makeup(fighters);
   if (parts.length > 0) {
@@ -494,6 +537,7 @@ if (process.env.PROPOSAL === '1' && existsSync(sets)) {
     for (const [path, value] of Object.entries(set)) put(data, path, value);
     const game = engine.buildContent(data);
     measure(fighters, game, name);
+    ladder(fighters, game, name);
     if (/** @type {any} */ (engine).ownStatsOf) firstDay(fighters, game, name);
     for (const [who, some] of parts) measure(sampled(some), game, `${name}, ${who}`);
   }
