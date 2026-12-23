@@ -4,18 +4,18 @@
 // of the Arena in the Osada beside its duels (pvp-arena.js) and its Karty
 // (card-arena.js), where ARENA and TEAM_ARENA are on, from the Arena's
 // level. As the duels, asynchronous: the player picks one of three teams of
-// a similar team rating and fights it at once, the rival's team defending
-// itself as it is saved now, and only the two team ratings move. A team is
-// the character with the companions who go on its explorations
-// (teamCompanions in the engine, at most two); only a character with one at
-// least fights here or is offered as a rival. Five fights a day, rivals
-// drawn again "Losuj innych", the week's table in leagues by level, as the
-// duels' (arena-leagues.js), with its rewards (the duels' at rewards.share),
-// the monthly season, and the last defences with
-// their playbacks, each in tables of its own (0202_team_arena.sql), by the
-// rules of data/settlement.json (arena.teams). A team fight counts for no
-// quest of the narrator's ("Stocz … pojedynków na Arenie") and no
-// achievement of the duels.
+// a near level and a similar team rating and fights it at once, the rival's
+// team defending itself as it is saved now, and only the two team ratings
+// move. A team is the character with the companions who go on its
+// explorations (teamCompanions in the engine, at most two); only a character
+// with one at least fights here or is offered as a rival. Five fights a day,
+// rivals drawn again "Losuj innych", the week's table in leagues by level, as
+// the duels' (arena-leagues.js), with its rewards (the duels' at
+// rewards.share), the monthly season, and the last defences with their
+// playbacks, each in tables of its own (0202_team_arena.sql), by the rules of
+// data/settlement.json (arena.teams). A team fight counts for no quest of the
+// narrator's ("Stocz … pojedynków na Arenie") and no achievement of the
+// duels.
 
 import {
   arenaDay,
@@ -45,6 +45,7 @@ import {
 } from '../engine/index.js';
 import { closingStatements, dueStatement, frozenShare, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
 import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
+import { rivalCandidates } from './arena-rivals.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, engineCharacter, loadCharacter, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
@@ -52,7 +53,6 @@ import { toHex } from './encoding.js';
 import { teamArenaOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { fighterOf } from './pvp-arena.js';
-import { OWN_CHARACTERS } from './roles.js';
 import { ownerLevels, requireOpen } from './settlement.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -133,23 +133,11 @@ async function recordOf(db, row, now) {
   return record.results[0];
 }
 
-// The characters a rival is drawn from: those fair to `row` in `week`
-// (fairRival), the nearest to `rating` first (one that never fought has
-// the start rating), at most rivals.pool of them; among as near ones the
-// order `seed` gives.
-async function rivalCandidates(db, row, rating, seed, week) {
-  const { start } = rules().rating;
-  const mix = 1 + (parseInt(seed.slice(0, 8), 16) % 999983);
-  const { results } = await db
-    .prepare(
-      `SELECT c.id, COALESCE(r.rating, ?) AS rating FROM characters c LEFT JOIN team_arena_ratings r ON r.character_id = c.id
-       WHERE c.${OWN_CHARACTERS} AND c.user_id <> ? AND c.level >= ? AND (r.week IS ? OR ${HAS_TEAM})
-       ORDER BY ABS(COALESCE(r.rating, ?) - ?), (c.id * ?) % 1000003 LIMIT ?`,
-    )
-    .bind(start, row.user_id, unlockLevel(), week, start, rating, mix, rules().rivals.pool)
-    .all();
-  return results;
-}
+// The characters a rival is drawn from (arena-rivals.js): those fair to
+// `row` in `week` (fairRival) of a near level, as the duels' (3413 A), the
+// nearest to `rating` first.
+const candidatesFor = (db, row, rating, seed, week) =>
+  rivalCandidates(db, { ratings: 'team_arena_ratings', start: rules().rating.start, pool: rules().rivals.pool, who: `r.week IS ? OR ${HAS_TEAM}`, binds: [week] }, row, rating, seed);
 
 // The rivals offered, as stored (ids), each read as it is now; those no
 // longer fair in `week` (without a team now and off its table, too) left
@@ -174,7 +162,7 @@ async function offeredRivals(db, row, record, week) {
   const kept = await rivalsOf(db, row, record, week);
   if (kept.length >= rules().rivals.count) return { record, rivals: kept };
   const seed = newSeed();
-  const drawn = drawRivals(await rivalCandidates(db, row, record.rating, seed, week), seed, own()).map((one) => one.id);
+  const drawn = drawRivals(await candidatesFor(db, row, record.rating, seed, week), seed, own()).map((one) => one.id);
   if (drawn.length <= kept.length) return { record, rivals: kept };
   const next = { ...record, rivals: JSON.stringify(drawn) };
   const saved = await db.prepare('UPDATE team_arena_ratings SET rivals = ? WHERE character_id = ? AND rivals = ?').bind(next.rivals, row.id, record.rivals).run();
@@ -395,7 +383,7 @@ export async function teamArenaFight(context) {
   const before = { attacker: record.rating, defender: rivalRecord?.rating ?? rules().rating.start };
   const changes = ratingChanges(before.attacker, before.defender, battle.result, own());
   const after = { attacker: before.attacker + changes.attacker, defender: before.defender + changes.defender };
-  const next = drawRivals(await rivalCandidates(db, row, after.attacker, seed, week), seed, own(), [rivalId]).map((one) => one.id);
+  const next = drawRivals(await candidatesFor(db, row, after.attacker, seed, week), seed, own(), [rivalId]).map((one) => one.id);
   const today = arenaDay(now, content()).key;
   const { floor } = rules().rating;
   const look = characterLook(rival.row);
@@ -458,7 +446,7 @@ export async function rerollTeamArena(context) {
   const offered = JSON.parse(record.rivals);
   const seed = newSeed();
   const week = weekNow(now);
-  const drawn = drawRivals(await rivalCandidates(db, row, record.rating, seed, week), seed, own(), offered).map((one) => one.id);
+  const drawn = drawRivals(await candidatesFor(db, row, record.rating, seed, week), seed, own(), offered).map((one) => one.id);
   if (drawn.every((id) => offered.includes(id))) throw new ApiError(409, 'no_others', texts().noOthers);
   const today = arenaDay(now, content()).key;
   await atomically(

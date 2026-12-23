@@ -3497,7 +3497,7 @@
     {
       "id": "0.8.65",
       "title": "Wersja 0.8.65",
-      "body": "- Arena: ligi obejmują teraz mniej poziomów, więc o miejsce walczysz z postaciami bliższymi Twojemu poziomowi. Swoje ligi mają też Drużyny i Karty, a każda liga ma własne podium i nagrody.\n- Poziomy zdobyte w trakcie tygodnia nie przenoszą Cię już do innej ligi."
+      "body": "- Arena: ligi obejmują teraz mniej poziomów, więc o miejsce walczysz z postaciami bliższymi Twojemu poziomowi. Swoje ligi mają też Drużyny i Karty, a każda liga ma własne podium i nagrody.\n- W Drużynach i Kartach rywale też mają teraz poziom podobny do Twojego, tak jak w pojedynkach.\n- Poziomy zdobyte w trakcie tygodnia nie przenoszą Cię już do innej ligi."
     }
   ]
 }

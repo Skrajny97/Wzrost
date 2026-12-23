@@ -6,27 +6,28 @@
 // (ARENA, CARDS; features.js), from the Arena's level, in the Osada.
 //
 // Asynchronous, as the duels (pvp-arena.js): the player picks one of three
-// rivals of a similar card rating, characters of other accounts with a deck
-// saved in the Salon Gier (card_decks), and plays a match of Talia Systemu
-// against that deck, its cards at the rival's levels, the server laying the
-// rival's cards as Szczęsny on his higher tiers, openly before the player's
-// turn, with the rival's hero card (rivalSkill in src/engine/cards.js); for
-// laying first, the defending deck's cards have defenceBonus more Atak and
-// Życie (915 B). The player's own deck defends it so while it is away. Five
-// matches a Polish day, each counted at its start; one running at a time,
-// apart from the Salon's (card_matches). What the match puts at stake for both card
-// ratings is fixed at its start, and both move at its end: a match given up
-// is lost. Its defender sees it among its deck's last defences, those since
-// its last visit marked new. "Losuj innych" draws other rivals a few times
-// a day. The week's card table, in leagues by the character's level as the
-// duels' (arena-leagues.js), is frozen on Monday at Polish midnight, as
-// theirs, and each place's reward, half of the duels' (900 A), is claimed
-// once with "Odbierz"; a new month moves every card rating halfway back to
-// the start. Every request of the Karty catches up so first (catchUp). Each
-// turn is one request, saved only over the match as read (its version): two
-// taps play one turn, and two taps on "Graj" start one match. The reserve may
-// be drawn anew once a match before the first turn, as at the Salon's table
-// (redrawCardArena). Tables: migrations/0128_card_arena.sql.
+// rivals of a near level and a similar card rating, characters of other
+// accounts with a deck saved in the Salon Gier (card_decks), and plays a
+// match of Talia Systemu against that deck, its cards at the rival's levels,
+// the server laying the rival's cards as Szczęsny on his higher tiers, openly
+// before the player's turn, with the rival's hero card (rivalSkill in
+// src/engine/cards.js); for laying first, the defending deck's cards have
+// defenceBonus more Atak and Życie (915 B). The player's own deck defends it
+// so while it is away. Five matches a Polish day, each counted at its start;
+// one running at a time, apart from the Salon's (card_matches). What the
+// match puts at stake for both card ratings is fixed at its start, and both
+// move at its end: a match given up is lost. Its defender sees it among its
+// deck's last defences, those since its last visit marked new. "Losuj innych"
+// draws other rivals a few times a day. The week's card table, in leagues by
+// the character's level as the duels' (arena-leagues.js), is frozen on Monday
+// at Polish midnight, as theirs, and each place's reward, half of the duels'
+// (900 A), is claimed once with "Odbierz"; a new month moves every card
+// rating halfway back to the start. Every request of the Karty catches up so
+// first (catchUp). Each turn is one request, saved only over the match as
+// read (its version): two taps play one turn, and two taps on "Graj" start
+// one match. The reserve may be drawn anew once a match before the first
+// turn, as at the Salon's table (redrawCardArena). Tables:
+// migrations/0128_card_arena.sql.
 
 import {
   arenaDay,
@@ -64,6 +65,7 @@ import {
 import { featGains } from './achievements.js';
 import { closingStatements, dueStatement, frozenShare, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
 import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
+import { rivalCandidates } from './arena-rivals.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardGameOf, deckSlots, effectDecksOf, heroOf, heroView } from './cards.js';
 import { characterView, engineCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
@@ -71,7 +73,6 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn, cardsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
-import { OWN_CHARACTERS } from './roles.js';
 import { requireOpen } from './settlement.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -172,24 +173,11 @@ async function decksOf(db, ids, defenders = []) {
   return found;
 }
 
-// The characters a rival is drawn from: those fair to `row`, with a deck
-// saved or not (the author, 3.12.2026: „Niech automatycznie sie tam
-// wyswietlają i bronią choćby defaultową talią”), the nearest to `rating`
-// first (one that never played has the start rating), at most rivals.pool
-// of them; among as near ones the order `seed` gives, as in the duels.
-async function rivalCandidates(db, row, rating, seed) {
-  const { start } = rules().rating;
-  const mix = 1 + (parseInt(seed.slice(0, 8), 16) % 999983);
-  const { results } = await db
-    .prepare(
-      `SELECT c.id, COALESCE(r.rating, ?) AS rating FROM characters c LEFT JOIN card_arena_ratings r ON r.character_id = c.id
-       WHERE c.${OWN_CHARACTERS} AND c.user_id <> ? AND c.level >= ?
-       ORDER BY ABS(COALESCE(r.rating, ?) - ?), (c.id * ?) % 1000003 LIMIT ?`,
-    )
-    .bind(start, row.user_id, unlockLevel(), start, rating, mix, rules().rivals.pool)
-    .all();
-  return results;
-}
+// The characters a rival is drawn from (arena-rivals.js): those fair to
+// `row`, with a deck saved or not (the author, 3.12.2026: „Niech
+// automatycznie sie tam wyswietlają i bronią choćby defaultową talią”), of a
+// near level, as the duels' (3413 A), the nearest to `rating` first.
+const candidatesFor = (db, row, rating, seed) => rivalCandidates(db, { ratings: 'card_arena_ratings', start: rules().rating.start, pool: rules().rivals.pool }, row, rating, seed);
 
 // The rivals offered, as stored (ids), each read as it is now with the deck
 // it defends with; those no longer fair left out.
@@ -217,7 +205,7 @@ async function offeredRivals(db, row, record) {
   const kept = await rivalsOf(db, row, record);
   if (kept.length >= rules().rivals.count) return { record, rivals: kept };
   const seed = newSeed();
-  const drawn = drawCardRivals(await rivalCandidates(db, row, record.rating, seed), seed, content()).map((one) => one.id);
+  const drawn = drawCardRivals(await candidatesFor(db, row, record.rating, seed), seed, content()).map((one) => one.id);
   if (drawn.length <= kept.length) return { record, rivals: kept };
   const next = { ...record, rivals: JSON.stringify(drawn) };
   const saved = await db.prepare('UPDATE card_arena_ratings SET rivals = ? WHERE character_id = ? AND rivals = ?').bind(next.rivals, row.id, record.rivals).run();
@@ -495,7 +483,7 @@ async function finish(db, player, match, state, now, extra = {}) {
   const { floor } = rules().rating;
   const seed = newSeed();
   const recent = match.rival_id === null ? [] : [match.rival_id];
-  const next = drawCardRivals(await rivalCandidates(db, row, Math.max(floor, record.rating + change.attacker), seed), seed, content(), recent).map((one) => one.id);
+  const next = drawCardRivals(await candidatesFor(db, row, Math.max(floor, record.rating + change.attacker), seed), seed, content(), recent).map((one) => one.id);
   const week = arenaWeek(now, content()).key;
   const rival = JSON.parse(match.rival);
   const last = { at: now, result: state.result, rounds: state.round, rival: { id: rival.id, name: rival.name, classId: rival.classId, className: rival.className, level: rival.level } };
@@ -643,7 +631,7 @@ export async function rerollCardArena(context) {
   if (cardRerollsLeft(record, now, content()) <= 0) throw new ApiError(409, 'no_rerolls', texts().rerollsUsed);
   const offered = JSON.parse(record.rivals);
   const seed = newSeed();
-  const drawn = drawCardRivals(await rivalCandidates(db, row, record.rating, seed), seed, content(), offered).map((one) => one.id);
+  const drawn = drawCardRivals(await candidatesFor(db, row, record.rating, seed), seed, content(), offered).map((one) => one.id);
   if (drawn.every((id) => offered.includes(id))) throw new ApiError(409, 'no_others', texts().noOthers);
   const today = arenaDay(now, content()).key;
   await atomically(

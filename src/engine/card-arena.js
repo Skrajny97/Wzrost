@@ -12,12 +12,12 @@
 // rating of its own from rating.start, moved as in chess (Elo), the
 // attacker's by attackK and the defender's by the smaller defenceK, never
 // below rating.floor; matchesPerDay matches a Polish day, each counted at
-// its start; three rivals of a similar rating, drawn anew with "Losuj
-// innych" a few times a day; the week's table, frozen on Monday at Polish
-// midnight, with rewards of rewards.share of the duels' (the author's 900 A:
-// half); the season a month. What a match puts at stake is fixed at its
-// start (cardRatingStakes) and moves the ratings at its end. Pure: the
-// server gives the time and the seeds.
+// its start; three rivals of a near level and a similar rating, drawn anew
+// with "Losuj innych" a few times a day; the week's table, frozen on Monday
+// at Polish midnight, with rewards of rewards.share of the duels' (the
+// author's 900 A: half); the season a month. What a match puts at stake is
+// fixed at its start (cardRatingStakes) and moves the ratings at its end.
+// Pure: the server gives the time and the seeds.
 
 import { cardStrength, cardType } from './cards.js';
 import { arenaDay, arenaReward, arenaRewardTiers } from './pvp-arena.js';

@@ -5,7 +5,8 @@
 // the arena unlock's character level (unlocks.json), in the Osada.
 //
 // Asynchronous: the player never waits for the rival. Five fights a Polish
-// day: the player picks one of three rivals of a similar rating (other
+// day: the player picks one of three rivals of a near level and a similar
+// rating (other
 // accounts' characters, played or set aside, at the Arena's level at least)
 // and fights the rival's character as it is saved now, with the result and
 // its log at once. A few times a day it may draw other rivals instead
@@ -61,13 +62,13 @@ import { assertion, atomically } from './atomic.js';
 import { featGains } from './achievements.js';
 import { closingStatements, dueStatement, frozenShare, leagueReads, leagueTable, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
 import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
+import { rivalCandidates } from './arena-rivals.js';
 import { cardArenaBrief } from './card-arena.js';
 import { characterView, engineCharacter, equippedItems, fightStats, loadCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
-import { OWN_CHARACTERS } from './roles.js';
 import { requireOpen } from './settlement.js';
 import { teamArenaBrief } from './team-arena.js';
 
@@ -128,29 +129,9 @@ async function recordOf(db, row, now) {
   return record.results[0];
 }
 
-// The characters a rival is drawn from: those fair to `row` (fairRival)
-// whose level is near its own (1706 A: at most rivals.levelShare of the
-// higher of the two levels apart, and at low levels rivals.levelMin
-// levels), the nearest to `rating` first (one that never fought has the
-// start rating), at most rivals.pool of them. When fewer are that near,
-// those nearest in level fill the pool. Among as near ones the order
-// `seed` gives, so a crowd at the start rating does not always offer the
-// same few.
-async function rivalCandidates(db, row, rating, seed) {
-  const { start } = rules().rating;
-  const { pool, levelShare, levelMin } = rules().rivals;
-  const mix = 1 + (parseInt(seed.slice(0, 8), 16) % 999983);
-  const { results } = await db
-    .prepare(
-      `SELECT c.id, COALESCE(r.rating, ?) AS rating FROM characters c LEFT JOIN arena_ratings r ON r.character_id = c.id
-       WHERE c.${OWN_CHARACTERS} AND c.user_id <> ? AND c.level >= ?
-       ORDER BY CASE WHEN ABS(c.level - ?) <= MAX(?, ? * MAX(c.level, ?)) THEN 0 ELSE ABS(c.level - ?) END,
-         ABS(COALESCE(r.rating, ?) - ?), (c.id * ?) % 1000003 LIMIT ?`,
-    )
-    .bind(start, row.user_id, unlockLevel(), row.level, levelMin, levelShare, row.level, row.level, start, rating, mix, pool)
-    .all();
-  return results;
-}
+// The characters a rival is drawn from (arena-rivals.js): those fair to
+// `row` (fairRival) of a near level, the nearest to `rating` first.
+const candidatesFor = (db, row, rating, seed) => rivalCandidates(db, { ratings: 'arena_ratings', start: rules().rating.start, pool: rules().rivals.pool }, row, rating, seed);
 
 // The rivals offered, as stored (ids), each read as it is now; those no
 // longer fair left out.
@@ -174,7 +155,7 @@ async function offeredRivals(db, row, record) {
   const kept = await rivalsOf(db, row, record);
   if (kept.length >= rules().rivals.count) return { record, rivals: kept };
   const seed = newSeed();
-  const drawn = drawRivals(await rivalCandidates(db, row, record.rating, seed), seed, content()).map((one) => one.id);
+  const drawn = drawRivals(await candidatesFor(db, row, record.rating, seed), seed, content()).map((one) => one.id);
   if (drawn.length <= kept.length) return { record, rivals: kept };
   const next = { ...record, rivals: JSON.stringify(drawn) };
   const saved = await db.prepare('UPDATE arena_ratings SET rivals = ? WHERE character_id = ? AND rivals = ?').bind(next.rivals, row.id, record.rivals).run();
@@ -418,7 +399,7 @@ export async function arenaFight(context) {
   const before = { attacker: record.rating, defender: rivalRecord?.rating ?? rules().rating.start };
   const changes = ratingChanges(before.attacker, before.defender, duel.result, content());
   const after = { attacker: before.attacker + changes.attacker, defender: before.defender + changes.defender };
-  const next = drawRivals(await rivalCandidates(db, row, after.attacker, seed), seed, content(), [rivalId]).map((one) => one.id);
+  const next = drawRivals(await candidatesFor(db, row, after.attacker, seed), seed, content(), [rivalId]).map((one) => one.id);
   const today = arenaDay(now, content()).key;
   const { floor } = rules().rating;
   const last = {
@@ -473,7 +454,7 @@ export async function arenaFight(context) {
 // losować z podobnych Punktami Areny ludzi spośród puli”, 874),
 // rivals.rerollsPerDay times a Polish day, without using up a fight. They
 // are drawn from the same pool around the character's rating as any
-// rivals (rivalCandidates), those not offered now first (drawRivals). A
+// rivals (candidatesFor), those not offered now first (drawRivals). A
 // draw that brings nobody new, with too few characters around the rating,
 // is refused and not counted. The rivals and the day's count are saved in
 // one batch over the record as read, so two taps make one draw. Gives the
@@ -489,7 +470,7 @@ export async function rerollArenaRivals(context) {
   if (rerollsLeft(record, now, content()) <= 0) throw new ApiError(409, 'no_rerolls', texts().rerollsUsed);
   const offered = JSON.parse(record.rivals);
   const seed = newSeed();
-  const drawn = drawRivals(await rivalCandidates(db, row, record.rating, seed), seed, content(), offered).map((one) => one.id);
+  const drawn = drawRivals(await candidatesFor(db, row, record.rating, seed), seed, content(), offered).map((one) => one.id);
   if (drawn.every((id) => offered.includes(id))) throw new ApiError(409, 'no_others', texts().noOthers);
   const today = arenaDay(now, content()).key;
   await atomically(

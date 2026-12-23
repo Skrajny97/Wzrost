@@ -5,10 +5,10 @@
 // „moduł Areny drużynowej, w której gracz walczy z innymi graczami wraz z
 // posiadanymi towarzyszami. To da więcej sensu istnienia modułowi
 // towarzyszy.” As the duels (pvp-arena.js): asynchronous, three rivals of a
-// similar rating, the rival's team defending itself as it is saved, and
-// only the ratings change. A team is the character with the companions who
-// go on its explorations (teamCompanions), all at full HP. Pure: the seed
-// and the time are the server's.
+// near level and a similar rating, the rival's team defending itself as it is
+// saved, and only the ratings change. A team is the character with the
+// companions who go on its explorations (teamCompanions), all at full HP.
+// Pure: the seed and the time are the server's.
 
 import { simulateFight } from './combat.js';
 import { combatantView } from './combatant.js';

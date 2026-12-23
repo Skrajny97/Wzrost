@@ -13,14 +13,12 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import { arenaReward, arenaWeek, cardArenaReward, createRng, cutLeagues, leagueLevels, leagueOf, leaguePlaces, leagueShare, teamArenaReward } from '../src/engine/index.js';
-import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
+import { arenaCrowd, crowd } from './helpers/arena-crowd.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const { leagues } = content.settlement.arena;
 const DAY = 24 * 60 * 60 * 1000;
-// `count` characters at each of the levels: { 45: 20, 55: 8 }.
-const crowd = (counts) => Object.entries(counts).flatMap(([level, count]) => Array.from({ length: count }, () => Number(level)));
 const sizes = (levels, floors) => floors.map((_, index) => levels.filter((level) => leagueOf(level, floors) === index + 1).length);
 
 describe('the leagues of an Arena week', () => {
@@ -165,36 +163,18 @@ describe('the leagues of an Arena week', () => {
 });
 
 describe('the leagues of the three Arenas through the API', () => {
-  const { call, db, signUp } = useServer({ SETTLEMENT: 'on', ARENA: 'on', TEAM_ARENA: 'on', CARDS: 'on' });
-  const run = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).run();
-  const first = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).first();
-  const all = async (sql, ...binds) => (await (await db()).prepare(sql).bind(...binds).all()).results;
+  const server = useServer({ SETTLEMENT: 'on', ARENA: 'on', TEAM_ARENA: 'on', CARDS: 'on' });
+  const { call } = server;
+  const { run, first, all, player, others: made } = arenaCrowd(server);
+  // On Bolek's account.
+  const others = (levels) => made(bolek, levels);
   let ala;
   let bolek;
-
-  async function player(login, name, classId, level) {
-    const { cookie } = await signUp(login);
-    await call('POST', '/api/character', { cookie, body: { name, classId, appearance: 'female' } });
-    const companions = companionsOf({ ...playerOf('realistic', classId, level, content).plan, companions: 1 }, level, 0, content).map((one, n) => ({ ...one, id: `${name}-${n}`, name: `${name} ${n + 1}` }));
-    await run('UPDATE characters SET level = ?, class_level = ?, tutorial = NULL, settlement = ? WHERE name = ?', level, level, JSON.stringify({ companions }), name);
-    assert.equal((await call('POST', '/api/cards/starter', { cookie })).status, 200);
-    return { cookie, id: (await first('SELECT id FROM characters WHERE name = ?', name)).id };
-  }
 
   beforeEach(async () => {
     ala = await player('ligaala', 'Ala', 'warrior', 45);
     bolek = await player('ligabolek', 'Bolek', 'mage', 45);
   });
-
-  // Characters of these levels, set aside on Bolek's account.
-  let made = 0;
-  async function others(levels) {
-    const columns = (await all('PRAGMA table_info(characters)')).map((one) => one.name).filter((name) => name !== 'id');
-    const rows = levels.map((level) => [`Inny${(made += 1)}`, level]);
-    const taken = { role: "'aside'", name: "json_extract(j.value, '$[0]')", name_key: "lower(json_extract(j.value, '$[0]'))", level: "json_extract(j.value, '$[1]')", class_level: "json_extract(j.value, '$[1]')" };
-    await run(`INSERT INTO characters (${columns.join(', ')}) SELECT ${columns.map((column) => taken[column] ?? `c.${column}`).join(', ')} FROM json_each(?) j, characters c WHERE c.id = ?`, JSON.stringify(rows), bolek.id);
-    return (await all('SELECT id FROM characters WHERE name IN (SELECT json_extract(value, \'$[0]\') FROM json_each(?)) ORDER BY id', JSON.stringify(rows))).map((one) => one.id);
-  }
 
   const ARENAS = [
     {

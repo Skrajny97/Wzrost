@@ -31,3 +31,9 @@ UPDATE card_arena_ratings SET week_level = (SELECT level FROM characters WHERE i
 -- before keep none (NULL): one table, and the whole reward.
 ALTER TABLE team_arena_weeks ADD COLUMN league INTEGER;
 ALTER TABLE card_arena_weeks ADD COLUMN league INTEGER;
+
+-- The rivals of the teams and the cards come from near levels now, as the
+-- duels' (src/server/arena-rivals.js): those offered before are drawn anew
+-- at the next look.
+UPDATE team_arena_ratings SET rivals = '[]';
+UPDATE card_arena_ratings SET rivals = '[]';
