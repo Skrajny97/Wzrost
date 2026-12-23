@@ -2752,7 +2752,7 @@
     },
     "0.8.63": {
       "title": "Version 0.8.63",
-      "body": "- Mounts now walk far more smoothly: the Pony, the Riding Horse, the Steed, the Sabre-Toothed Tiger, the European Bison, the Reindeer, the Stag and the companions' horses. They look the same as before, and each has a gait of its own.\n- The pictures in the game are now a third smaller and look exactly the same. On a weaker connection they load faster.\n- On iPhone, the screen now stays where you left it when you come back to the game, instead of jumping to the top.\n- The backpack now says how many materials wait in the queue of the Disassembly Table and how many goods lie in the Account Chest. Tap the line to go there."
+      "body": "- Mounts now walk far more smoothly: the Pony, the Riding Horse, the Steed, the Sabre-Toothed Tiger, the European Bison, the Reindeer, the Stag and the companions' horses. They look the same as before, and each has a gait of its own.\n- The pictures in the game are now a third smaller and look exactly the same. On a weaker connection they load faster.\n- On iPhone, the screen now stays where you left it when you come back to the game, instead of jumping to the top.\n- The backpack now says how many materials wait in the queue of the Disassembly Table and how many goods lie in the Account Chest. Tap the line to go there.\n- Expedition Gate: when a boss falls, every guild member gets the same chest, even without an attack. This goes for the chests already waiting for you too."
     }
   }
 }
