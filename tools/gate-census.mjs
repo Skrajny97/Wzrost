@@ -75,7 +75,7 @@ const quartiles = (list, show = plain) => {
 };
 const share = (list) => (new Set(list.map(([guild]) => guild)).size < MIN_GUILDS ? 'mniej niż 3 gildie' : pct(mean(list.map(([, value]) => value))));
 
-const members = await sql('członkowie', "SELECT m.character_id AS id, m.guild_id AS guild, m.joined_at AS joined, c.seen_at AS seen, c.class_id AS class, c.level FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.role = 'player'");
+const members = await sql('członkowie', "SELECT m.character_id AS id, m.guild_id AS guild, m.joined_at AS joined, c.seen_at AS seen, c.class_id AS class, c.level FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.role IN ('player', 'aside')");
 const bosses = await sql(
   'bossowie',
   `SELECT g.id, g.stage - ${engine.GATE_STAGE} AS stage, e.guild_id AS guild, e.starts, g.monster_id AS monster, g.level, g.max_hp AS max, g.hp, g.created_at AS came, g.fallen_at AS fell, g.strengths FROM guild_expedition_guardians g JOIN guild_expeditions e ON e.id = g.expedition_id WHERE g.stage > ${engine.GATE_STAGE}`,
@@ -94,7 +94,6 @@ for (const [table, column, id, own = ''] of [
   ['guild_beast_hits', 'created_at', 'character_id'],
   ['arena_fights', 'created_at', 'attacker_id'],
   ['team_arena_fights', 'created_at', 'attacker_id'],
-  ['guild_trials', 'taken_at', 'character_id'],
   ['guild_trials', 'done_at', 'character_id'],
   ['conquest_attacks', 'at', 'character_id'],
   ['chat_messages', 'created_at', 'character_id'],
@@ -102,7 +101,7 @@ for (const [table, column, id, own = ''] of [
 ]) {
   const rows = await sql(
     table,
-    `SELECT e.${id} AS id, MIN(e.${column}) AS at, MAX(e.${column}) AS last, COUNT(*) AS n FROM ${table} e JOIN guild_members m ON m.character_id = e.${id} WHERE ${own}e.${column} >= ? GROUP BY e.${id}, CAST((e.${column} + 3600000) / 3600000 AS INTEGER)`,
+    `SELECT e.${id} AS id, MIN(e.${column}) AS at, MAX(e.${column}) AS last, COUNT(*) AS n FROM ${table} e JOIN guild_members m ON m.character_id = e.${id} WHERE ${own}e.${column} >= ? AND (e.${column} + 3600000) % 86400000 <> 0 GROUP BY e.${id}, CAST((e.${column} + 3600000) / 3600000 AS INTEGER)`,
     [midnight(11)],
   );
   events.push(...rows);
