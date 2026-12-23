@@ -15,6 +15,7 @@
 import { goldArt, timePointsArt } from './art.js';
 import { streakSettled } from './daily-streak.js';
 import { h, icon } from './dom.js';
+import { filmPlayer } from './film.js';
 import { formatNumber } from './format.js';
 import { fxWigiliaGift } from './game-fx.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
@@ -66,11 +67,11 @@ function giftPart(view, again) {
 // The window: the film, its sound and „Pomiń”, and the gift once the film
 // ends or is skipped. The film starts with its sound where the effects'
 // volume is up and the browser lets it play, else silent; while its sound
-// plays, the game's music steps back (duckMusic), as for the narrator.
+// plays, the game's music steps back (duckMusic), as for the narrator. The
+// gift comes also where the film cannot play (film.js).
 let shown = null;
 function openWigilia(view) {
   const film = h('video', { class: 'wigilia-film', poster: rules().poster, preload: 'auto', playsinline: true, 'aria-label': words().film });
-  film.src = rules().film;
   const gift = h('div', { class: 'wigilia-gift', hidden: true });
   const soundButton = h('button', { type: 'button', class: 'wigilia-control wigilia-sound' });
   const skipButton = h('button', { type: 'button', class: 'wigilia-control wigilia-skip' }, icon('skip', { size: 18 }), h('span', { text: words().skip }));
@@ -82,46 +83,45 @@ function openWigilia(view) {
   const showGift = () => {
     gift.hidden = false;
     skipButton.hidden = true;
+    root.classList.remove('wigilia--still');
     root.classList.add('wigilia--gift');
     duckMusic(false);
   };
+  const player = filmPlayer(film, {
+    src: rules().film,
+    seconds: rules().filmSeconds,
+    onStill: () => root.classList.add('wigilia--still'),
+    onEnd: showGift,
+    onChange: sound,
+  });
   const play = () => {
     gift.hidden = true;
     skipButton.hidden = false;
-    root.classList.remove('wigilia--gift');
-    film.currentTime = 0;
+    root.classList.remove('wigilia--gift', 'wigilia--still');
     const loud = effectsVolume() > 0;
-    film.muted = !loud;
     if (loud) film.volume = volumeGain(effectsVolume());
-    film.play().catch(() => {
-      // No sound without a tap first: the film silent, „Włącz dźwięk” to
-      // hear it.
-      film.muted = true;
-      film.play().catch(showGift);
-      sound();
-    });
+    player.start(loud);
     sound();
   };
   soundButton.addEventListener('click', () => {
-    film.muted = !film.muted;
-    if (!film.muted) film.volume = volumeGain(Math.max(effectsVolume(), 40));
-    sound();
+    root.classList.remove('wigilia--still');
+    if (film.muted) film.volume = volumeGain(Math.max(effectsVolume(), 40));
+    player.sound(film.muted);
   });
   // The film's last picture, its curtain closed, stands under the gift as
   // a picture of its own (the stage's background, styles.css): no seeking
   // to the film's end, which waits for its whole file.
   skipButton.addEventListener('click', () => {
-    film.pause();
+    player.stop();
     showGift();
   });
-  film.addEventListener('ended', showGift);
-  film.addEventListener('play', sound);
-  film.addEventListener('pause', sound);
+  const back = () => document.hidden || player.back();
+  document.addEventListener('visibilitychange', back);
   const root = h(
     'div',
     { class: 'wigilia' },
     h('header', { class: 'wigilia-head' }, h('p', { class: 'wigilia-label' }, icon('snowflake', { size: 14 }), h('span', { text: words().label })), h('h2', { class: 'sheet-title wigilia-title', text: words().title })),
-    h('div', { class: 'wigilia-stage', vars: { '--curtain': `url("${rules().curtain}")` } }, film, h('span', { class: 'wigilia-snow', 'aria-hidden': 'true' })),
+    h('div', { class: 'wigilia-stage', vars: { '--curtain': `url("${rules().curtain}")`, '--poster': `url("${rules().poster}")` } }, film, h('span', { class: 'wigilia-snow', 'aria-hidden': 'true' })),
     gift,
     h('span', { class: 'wigilia-ornament', 'aria-hidden': 'true' }, icon('snowflake', { size: 112 })),
     h('div', { class: 'wigilia-controls' }, soundButton, skipButton),
@@ -132,7 +132,8 @@ function openWigilia(view) {
   dialog.classList.add('sheet--wigilia');
   shown = { fill, showGift };
   afterSheet(() => {
-    film.pause();
+    document.removeEventListener('visibilitychange', back);
+    player.stop();
     duckMusic(false);
     dialog.classList.remove('sheet--wigilia');
     shown = null;

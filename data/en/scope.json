@@ -1106,7 +1106,7 @@
     "src/client/screens/skills.js",
     "src/server/translate.js",
     "src/engine/weeks.js",
-    "src/server/weeks.js", "src/engine/winter.js", "src/server/winter.js", "src/client/winter-calendar.js", "src/engine/andrzejki.js", "src/server/andrzejki.js", "src/client/andrzejki.js", "src/engine/wigilia.js", "src/server/wigilia.js", "src/client/wigilia.js", "src/engine/newyear.js", "src/server/newyear.js", "src/client/newyear.js", "src/client/fireworks.js", "src/client/board-fireworks.js",
+    "src/server/weeks.js", "src/engine/winter.js", "src/server/winter.js", "src/client/winter-calendar.js", "src/engine/andrzejki.js", "src/server/andrzejki.js", "src/client/andrzejki.js", "src/engine/wigilia.js", "src/server/wigilia.js", "src/client/wigilia.js", "src/client/film.js", "src/engine/newyear.js", "src/server/newyear.js", "src/client/newyear.js", "src/client/fireworks.js", "src/client/board-fireworks.js",
     "src/client/weeks.js",
     "src/engine/labyrinth.js",
     "src/engine/core.js",

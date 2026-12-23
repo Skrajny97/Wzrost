@@ -6752,6 +6752,7 @@ Autor, 11.12.2026: „animację superową, taką naprawdę efektowną z Mikołaj
    - tło portretu „Izba z kominkiem” (1674, wersja 1, `bg-izba`) i chowaniec Bałwanek (1679, `snowman`). Oba mają w `data/cosmetics.json` wydarzenie `wigilia`, więc Sklep Systemu ich nie sprzedaje.
 4. **Okno.** W tym czasie okno otwiera się samo przy wejściu do gry, po oknach serii dni i kalendarza Szczodrych Godów:
    - najpierw film z Mikołajem (1680, `src/client/video/wigilia/`), z dźwiękiem, gdy przeglądarka na to pozwala, a inaczej bez dźwięku i z przyciskiem „Włącz dźwięk”; na czas dźwięku filmu muzyka gry się ścisza, jak przy narratorze,
+   - prezent przychodzi zawsze, także gdy film się nie odtworzy (23.12.2026, `src/client/film.js`): film, który nie rusza z dźwiękiem, gra wyciszony, a gdy i to się nie uda, kończy się zaraz po starcie albo nie ma pliku, przez 5 sekund stoi jego pierwszy obraz i pokazuje się prezent; na plik, który nie dochodzi, okno czeka tyle, ile trwa film (`filmSeconds`),
    - „Pomiń” albo koniec filmu odsłania prezent na obrazie zamkniętej kurtyny (`kurtyna.jpg`), ostatniej klatce filmu. Gra nie przewija filmu na koniec, bo serwer lokalny nie obsługuje zapytań o fragment pliku,
    - przyciski pod filmem chowają się przy prezencie, ale zostawiają swoje miejsce, więc okno nie skacze. Na najwęższych telefonach (poniżej 360 px) obrazki i odstępy są mniejsze, żeby nazwy mieściły się całymi słowami,
    - przy odebraniu linijki prezentu rozbłyskują (`fxWigiliaGift`, z efektami gry),
