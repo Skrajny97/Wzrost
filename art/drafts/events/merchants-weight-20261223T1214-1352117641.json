@@ -1,0 +1,14 @@
+{
+  "id": "merchants-weight",
+  "tool": "pixellab generate-image-v2",
+  "description": "a village salt seller, a stout man about fifty in a blue vest over a grey shirt and a fur-trimmed cap worn high above his brows, natural fair skin with only slightly rosy cheeks, a short grey beard, his face turned to the viewer in even daylight, both eyes wide open and clearly drawn with white eyeballs and dark pupils, no shadow on the face, standing behind a small wooden table, brass scales on the table with white salt in one pan and a small iron weight in the other, one hand sneaking to the scales, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted earthy colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029015567567614
+  },
+  "images": 4
+}
