@@ -1,0 +1,14 @@
+{
+  "id": "style-company",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small bright campfire, tall orange and yellow flames over two crossed brown logs, a small fantasy role-playing game icon, rich saturated colours, clear bold silhouette, clean shading with light from the upper left, thin dark outline, the single object alone, centred, filling the canvas, no frame, no background, no letters",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023368163295745852
+  },
+  "images": 1
+}
