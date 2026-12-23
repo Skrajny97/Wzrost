@@ -190,7 +190,7 @@
       "screen": "stats",
       "switch": "stats",
       "question": "Skąd mam punkty statystyk i jak je rozdać?",
-      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nStatystyki spoza Twojej klasy dają tylko mały dodatek: od 50. poziomu postaci ich punkt liczy się w walce jak jedna dziesiąta."
+      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nStatystyki spoza Twojej klasy dają tylko mały dodatek: ich punkt liczy się w walce jak jedna dziesiąta."
     },
     {
       "id": "blow-from",
@@ -198,7 +198,7 @@
       "screen": "stats",
       "switch": "stats",
       "question": "Co daje mocniejszy cios: broń czy statystyka?",
-      "answer": "Jedno i drugie, ale statystyka więcej. Od 50. poziomu postaci około dwie trzecie ciosu zależy od statystyki, którą bije Twoja broń, a reszta od samej broni. Nowa broń podniesie więc obrażenia, ale punkty w głównej statystyce dadzą więcej.\n- Mieczem i toporem bijesz Siłą, sztyletem i łukiem Zręcznością, a kosturem i kropidłem Intelektem.\n- Niektóre ewolucje biją swoją bronią inną statystyką. Powie Ci o tym jej opis w Statystykach.\n- Mądrość wzmacnia każdy cios, a Percepcja trafienia krytyczne."
+      "answer": "Jedno i drugie. Na początku gry więcej daje broń, a z każdym poziomem coraz więcej statystyka, którą ta broń bije. Od 50. poziomu postaci zależy od niej około dwie trzecie ciosu, więc nowa broń podniesie obrażenia, ale punkty w głównej statystyce dadzą więcej.\n- Mieczem i toporem bijesz Siłą, sztyletem i łukiem Zręcznością, a kosturem i kropidłem Intelektem.\n- Niektóre ewolucje biją swoją bronią inną statystyką. Powie Ci o tym jej opis w Statystykach.\n- Mądrość wzmacnia każdy cios, a Percepcja trafienia krytyczne."
     },
     {
       "id": "stat-reset",

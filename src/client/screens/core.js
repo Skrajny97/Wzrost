@@ -374,7 +374,7 @@ export function mountCore(container, options) {
   function numbersCard() {
     const parts = [resonanceCard(true), effectsCard(true)].filter(Boolean);
     if (parts.length === 0) return null;
-    return h('section', { class: 'card core-numbers' }, detailsFold(t('Szczegóły: wszystkie liczby'), parts));
+    return h('section', { class: 'card core-numbers' }, detailsFold(t('Szczegóły: wszystkie liczby'), parts, { keep: 'core' }));
   }
 
   function resonanceCard(folded = false) {

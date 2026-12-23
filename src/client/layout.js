@@ -101,7 +101,7 @@ export function buildTopbar(onSettings) {
   // On a computer the camp's resources and the Punkty Czasu stand beside the
   // gold, always in sight (505 A; the player: "Sporo jest jeszcze miejsca na
   // HUD'zie na PC"); on a phone they wait in the list under it, and
-  // styles.css hides them there. A tap on them opens the list too.
+  // styles.css hides them there.
   const stock = [
     ...state.content.resources.map((resource) => ({ id: resource.id, name: resource.name, art: resourceArt(resource.id, STOCK_ICON) })),
     { id: 'time', name: t('Punkty Czasu'), art: timePointsArt(STOCK_ICON) },
@@ -109,6 +109,12 @@ export function buildTopbar(onSettings) {
     const value = h('span', { class: 'gold-stock-value' });
     return { ...entry, value, element: h('span', { class: `gold-stock gold-stock--${entry.id}`, title: entry.name }, entry.art, value) };
   });
+  // On a computer nothing opens under them (23.12.2026, the author:
+  // „niepotrzebnie klikalne są te rzeczy na komputerowym widoku”): the list
+  // would only say again what the bar shows; the whole amounts and the time
+  // to the next Punkt Czasu show under the mouse (updateTopbar).
+  const goldRow = h('span', { class: 'gold-row', title: t('Złoto') }, goldArt(TOPBAR_ICON), gold);
+  const pointsRow = h('span', { class: 'points', title: t('Punkty Systemu') }, icon(SYSTEM_POINTS_ICON, { size: TOPBAR_ICON }), points);
   const goldButton = h(
     'button',
     {
@@ -117,10 +123,10 @@ export function buildTopbar(onSettings) {
       'aria-label': t('Złoto, Punkty Systemu i zasoby'),
       'aria-expanded': 'false',
       'aria-controls': 'wallet-list',
-      onClick: () => showWallet(wallet.hidden),
+      onClick: () => showWallet(wallet.hidden && !desktopLayout()),
     },
-    h('span', { class: 'gold-row', title: t('Złoto') }, goldArt(TOPBAR_ICON), gold),
-    h('span', { class: 'points', title: t('Punkty Systemu') }, icon(SYSTEM_POINTS_ICON, { size: TOPBAR_ICON }), points),
+    goldRow,
+    pointsRow,
     stock.map((entry) => entry.element),
   );
   // The narrator waits with his quests between the levels and the gold.
@@ -234,6 +240,8 @@ export function buildTopbar(onSettings) {
     gold,
     points,
     stock,
+    goldRow,
+    pointsRow,
     goldButton,
     wallet,
     timeNote,
@@ -290,7 +298,13 @@ const playLine = (character) => (character?.play ? t('Za czas w grze: {points} z
 export function showWallet(open) {
   if (!topbar) return;
   topbar.wallet.hidden = !open;
-  topbar.goldButton.setAttribute('aria-expanded', String(open));
+  // On a computer it is no button to a reader of the screen either.
+  const still = desktopLayout();
+  topbar.goldButton.tabIndex = still ? -1 : 0;
+  for (const [name, value] of Object.entries({ role: still ? 'group' : null, 'aria-expanded': still ? null : String(open), 'aria-controls': still ? null : 'wallet-list' })) {
+    if (value === null) topbar.goldButton.removeAttribute(name);
+    else topbar.goldButton.setAttribute(name, value);
+  }
   topbar.walletKey = null;
   if (open) refreshWallet();
 }
@@ -396,6 +410,14 @@ document.addEventListener('keydown', (event) => {
   if (!topbar.avatarDrop.hidden) showAvatarDrop(false);
 });
 
+// The words under the mouse, not changed while it is over them: changed every
+// second, they went out and came back each time (a player, 16.11.2026: „co
+// sekundę znika stara wartość i się nowa pojawia”); they show the moment the
+// mouse came, and count on once it leaves.
+function tip(element, words) {
+  if (element.title !== words && !element.matches(':hover')) element.title = words;
+}
+
 export function updateTopbar(now = serverNow()) {
   const character = state.character;
   if (!topbar || !character) return;
@@ -409,17 +431,13 @@ export function updateTopbar(now = serverNow()) {
   // The resources and the Punkty Czasu beside the gold on a computer, the
   // hourglass saying under the mouse when the next point comes.
   const time = timePointsNow(character, now);
+  tip(topbar.goldRow, `${t('Złoto')}: ${formatNumber(character.gold)}`);
+  tip(topbar.pointsRow, `${t('Punkty Systemu')}: ${formatNumber(character.systemPoints)}`);
   const stocked = topbar.stock.map((entry) => {
     const amount = entry.id === 'time' ? time.points : (character.resources[entry.id] ?? 0);
     say(entry.value, formatShort(amount));
-    // Not while the mouse is over it: a pointer's words changed every second
-    // went out and came back each time (a player, 16.11.2026: „co sekundę
-    // znika stara wartość i się nowa pojawia”); they show the moment the
-    // mouse came, and count on once it leaves.
-    if (entry.id === 'time' && !entry.element.matches(':hover')) {
-      const play = playLine(character);
-      entry.element.title = t('{name}: +1 za {time}', { name: entry.name, time: formatCountdown(time.nextAt - now) }) + (play ? `\n${play}` : '');
-    }
+    const play = entry.id === 'time' ? playLine(character) : '';
+    tip(entry.element, entry.id === 'time' ? t('{name}: +1 za {time}', { name: entry.name, time: formatCountdown(time.nextAt - now) }) + (play ? `\n${play}` : '') : `${entry.name}: ${formatNumber(amount)}`);
     return `, ${entry.name}: ${formatNumber(amount)}`;
   });
   topbar.goldButton.setAttribute(

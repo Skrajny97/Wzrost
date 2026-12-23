@@ -456,13 +456,14 @@ describe('the fifth forms in fights', () => {
     }
     // As the whole Druid line since 0.5.11 (test/druid-summons.test.js): the
     // summons draw the foes' blows and have 75% of the character's maximum HP
-    // on top; as the Pradruid's since 1271 B, its Wisdom gives them HP only,
-    // and no strength of its own in duels.
+    // on top, and no strength of its own in duels; Mądrość gives them HP by
+    // the mana alone since 23.12.2026.
     const elder = content.evolutionsById['elder-druid'];
     const father = content.evolutionsById['wilds-father'];
     assert.equal(father.trait.params.lure, true);
     assert.equal(father.trait.params.summonLife, elder.trait.params.summonLife);
-    assert.deepEqual([father.trait.params.wisdomPower, elder.trait.params.wisdomPower], [false, false]);
+    assert.deepEqual([father.trait.params.wisdomPer, elder.trait.params.wisdomPer], [undefined, undefined]);
+    assert.ok(father.trait.params.summonHp > elder.trait.params.summonHp);
     assert.deepEqual([father.duelPower, father.duelSummonPower], [undefined, undefined]);
     // In the Wieże its oaks' roots slow at 37% of their strength, a share of
     // its own since 1271 B (the Pradruid's 1.15, 2 since #414; both a fifth before), so it

@@ -70,11 +70,12 @@ import {
   fireUnitsMade,
   freePoints,
   earnedPoints,
-  autoPointsOf,
   mainStatsOf,
   ownStatsOf,
   pointsMissing,
+  pointSpreadOf,
   pointValues,
+  spreadBefore,
   statSentence,
   gainedTimePoints,
   goodStock,
@@ -1535,6 +1536,9 @@ export function engineCharacter(row) {
   // A character that has not given its points anew yet counts with all of
   // them spread by its class (stat-points.js).
   if (byClass) character.bonusPoints += pointsMissing(character, content());
+  // Where the game gives the points out by itself and what it suggests has
+  // changed since, all of them go out anew by the suggestion of today.
+  if ((simple || character.autoPoints) && spreadBefore(character, content())) character.points = {};
   if ((simple || character.autoPoints || byClass) && freePoints(character, content()) > 0) character.points = autoDistribute(character, content());
   return character;
 }
@@ -2246,7 +2250,7 @@ function givingView(player, character, sources, now) {
   const state = anewState(row, player.activity, now);
   const waits = state !== null && state !== 'quiet';
   const main = mainStatsOf(character, game);
-  const shares = autoPointsOf(gearKey(character.classId, character.evolution, game), game);
+  const shares = pointSpreadOf(character, game);
   const own = ownStatsOf(character, game);
   const suggested = game.statIds.filter((id) => shares[id] > 0 && !main.includes(id)).sort((a, b) => shares[b] - shares[a]);
   const order = [...new Set([...main, ...suggested, ...own, ...game.statIds])];

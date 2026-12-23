@@ -27279,9 +27279,9 @@ button.tcard-slot {
 }
 
 /* The gold over Punkty Systemu and beside them the camp's resources and the
-   Punkty Czasu, always in sight (505 A): one button, which still opens the
-   list with the time to the next Punkt Czasu. */
+   Punkty Czasu, always in sight (505 A), and nothing to press (layout.js). */
 :root[data-layout='desktop'] .gold {
+  cursor: default;
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: auto auto;
@@ -27293,9 +27293,6 @@ button.tcard-slot {
   border-radius: 6px;
 }
 
-:root[data-layout='desktop'] .gold:not([aria-expanded='true']):hover {
-  background: rgba(143, 227, 239, 0.06);
-}
 
 :root[data-layout='desktop'] .gold-stock {
   display: flex;
@@ -51501,7 +51498,7 @@ button.ranking-guild {
 
 .points-stat {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-content: start;
   align-items: center;
   gap: 0 10px;
@@ -51515,14 +51512,9 @@ button.ranking-guild {
 
 .points-art {
   grid-row: span 2;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   image-rendering: pixelated;
-}
-
-.points-art--small {
-  width: 24px;
-  height: 24px;
 }
 
 .points-name {
@@ -51657,7 +51649,7 @@ button.ranking-guild {
 
 .points-others-icons {
   display: inline-flex;
-  gap: 4px;
+  gap: 2px;
   margin-left: auto;
 }
 
@@ -51888,10 +51880,8 @@ button.ranking-guild {
 
 
 .stat-name .points-art {
-  width: 24px;
-  height: 24px;
-  margin-right: 8px;
-  vertical-align: -6px;
+  margin-right: 10px;
+  vertical-align: -9px;
 }
 
 .stat-name .points-mark {
@@ -51904,6 +51894,16 @@ button.ranking-guild {
   margin: 14px 0 0;
   color: var(--text-muted);
   font-size: 14px;
+}
+/* What the green mark by a stat means, once over them all. */
+.points-side--mark {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+.points-side--mark .points-mark {
+  flex: none;
 }
 
 .points-auto {

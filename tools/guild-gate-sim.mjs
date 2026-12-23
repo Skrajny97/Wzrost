@@ -77,9 +77,8 @@ const playerFor = (model, classId, level, set, content) => (model === 'best' ? b
 
 // Every boss the Brama may bring, in the first of its places.
 export function gatePool(content) {
-  const found = new Map();
-  for (const area of content.areas) for (const id of [area.elite, area.champion]) if (id && !found.has(id)) found.set(id, { monsterId: id, areaId: area.id });
-  return [...found.values()];
+  const { days, week } = engine.gatePool(content);
+  return [...days, ...week].map(({ monsterId, areaIds }) => ({ monsterId, areaId: areaIds[0] }));
 }
 
 const attack = (one, level, boss, seed, content) =>

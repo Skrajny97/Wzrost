@@ -346,7 +346,7 @@ export async function drinkPotion(context) {
     if (player.activity?.kind === 'hunt') requireIdle(player, now);
     const { hp, maxHp, combatant } = currentHp(player, now);
     if (hp >= maxHp) throw new ApiError(409, 'full_hp', 'Postać ma pełne HP.');
-    // With Mądrość's share more, as in the fights (balance.potionWisdom).
+    // With Mądrość's share more, as in the fights (potionBonus, combatant.js).
     const healed = Math.min(maxHp - hp, Math.round(potion.effect.heal * (1 + (combatant.potionBonus ?? 0)) * maxHp));
     // Resting goes on from the HP the potion gave.
     also = { sql: 'hp = ?, hp_at = ?', binds: [hp + healed, now] };

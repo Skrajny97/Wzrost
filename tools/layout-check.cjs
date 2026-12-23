@@ -56,13 +56,15 @@
 // long-named, and the creation of a new one.
 // Run against a dev server (npm run dev) from the repo folder whose local D1
 // the server uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>]
+//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>] [--simple] [--sizes 390,1366]
 // Where BROTHERHOODS is on (npm run dev -- --var BROTHERHOODS:on) also the
 // Świat, the Teren Bractw grown to its full (tools/glade-scene.mjs) with its
 // windows, and its Łowisko.
 // --only: the game's screens whose address has one of these words
 // (bractwa,swiat), and none of those before the game.
 // Exit code 1 when a screen has a problem; the "…" cuts never fail it.
+// --simple: the same screens in the simplified mode, its "Szczegóły" unfolded;
+// --sizes: only the screens of these widths.
 // --lang (Polish by default): the browser's language, so the accounts and
 // the page take it where the game offers English (src/client/i18n.js); the
 // names of tabs and sheets it looks for are then their English
@@ -89,6 +91,10 @@ const said = (polish) => ENGLISH[polish] || polish;
 // A pocket of the bag on the Postać tab (1878 A): a button with a picture
 // and a count, named by its label ("Zioła: 12").
 const pocket = (polish) => ({ name: said(polish), tap: `.bag-pocket[aria-label^="${said(polish)}:"]` });
+const simpleAt = args.indexOf('--simple');
+const SIMPLE = simpleAt >= 0 && args.splice(simpleAt, 1).length > 0;
+const sizesAt = args.indexOf('--sizes');
+const WIDTHS = sizesAt >= 0 ? args.splice(sizesAt, 2)[1].split(',').map(Number) : null;
 const BASE = args[0] ?? 'http://localhost:8787';
 const OUT = args[1] ?? null;
 // The local D1 of the folder it runs from, as tools/first-steps.cjs.
@@ -104,7 +110,7 @@ const SIZES = [
   { name: 'tablet 768', width: 768, height: 1024, mobile: true },
   { name: 'komputer 1366', width: 1366, height: 768, mobile: false },
   { name: 'komputer 1920', width: 1920, height: 1080, mobile: false },
-];
+].filter((size) => !WIDTHS || WIDTHS.includes(size.width));
 const SCREENS = [
   '#/postac',
   '#/postac/statystyki',
@@ -605,7 +611,8 @@ const SHEETS = {
     { name: 'Parametry dodatkowe', tap: '.combat-extra', ready: `h2.sheet-title:text-is("${said('Parametry dodatkowe')}")`, words: true },
     // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026),
     // or "Rozdaj suwakami" where STATS_BY_HAND is on (stat-points.js).
-    { name: 'Rozdaj ręcznie', anew: true, tap: '.stat-actions > .button:nth-child(2)', ready: '.manual-list > .manual-stat:first-child .manual-input, .sheet--points > .sheet-body > .points-list > .points-stat:first-child .points-input', words: true },
+    // Not in the simplified mode, which gives the points itself.
+    { name: 'Rozdaj ręcznie', byHand: true, anew: true, tap: '.stat-actions > .button:nth-child(2)', ready: '.manual-list > .manual-stat:first-child .manual-input, .sheet--points > .sheet-body > .points-list > .points-stat:first-child .points-input', words: true },
   ],
   // The entry with the long address, unfolded on the page itself (`within`),
   // with no window over it.
@@ -1105,7 +1112,7 @@ async function main() {
   TRANSLATED.add(page_);
   SHEETS[page_] = [
     { name: 'Amulet', tap: '[data-guide="companion-slot-amulet"]', ready: '.item-list:has(.wear-choice)', words: true },
-    { name: 'porównanie', tap: '#sheet .item-list > li:first-child .wear-choice > summary', ready: '.wear-choice[open] .preview-list', words: true },
+    { name: 'porównanie', tap: '#sheet .item-list > li:first-child .wear-choice > summary', ready: SIMPLE ? '.wear-choice[open] .simple-more' : '.wear-choice[open] .preview-list', words: true },
     // Its weapon's slot, with the way to the Zaklinaczka under the Kowadło
     // (1.12.2026), as on the character's own item card.
     { name: 'Broń', anew: true, tap: '[data-guide="companion-slot-weapon"]', ready: '.compare a.way-row[href="#/osada/enchanter"]', words: true },
@@ -1359,6 +1366,9 @@ async function main() {
       const found = await view.evaluate(audit, frame);
       const bad = found.filter((one) => one.kind !== 'cut');
       const cut = found.filter((one) => one.kind === 'cut');
+      // A number the page could not count (NaN) or a word it did not have.
+      const odd = await view.evaluate((where) => (document.querySelector(where)?.innerText ?? '').match(/.{0,30}(?:\bNaN\b|\bundefined\b|\[object |\bInfinity\b).{0,30}/g) ?? [], frame ?? 'main');
+      for (const text of odd) bad.push({ kind: 'zła wartość', where: frame ?? 'main', text });
       if (bad.length > 0) {
         problems += bad.length;
         console.log(`✖ ${size.name} ${screen}`);
@@ -1415,9 +1425,16 @@ async function main() {
     view.on('pageerror', (error) => errors.push(error.message));
     await view.goto(`${BASE}/${SCREENS[0]}`);
     await view.waitForTimeout(2500);
+    if (SIMPLE) {
+      const status = await view.evaluate(async () => (await fetch('/api/character/simple', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"on":true}' })).status);
+      if (status >= 400) throw new Error(`Tryb uproszczony się nie włączył (${status}).`);
+      await view.reload();
+      await view.waitForTimeout(1500);
+    }
     await settle(view);
-    // A step only for a phone's layout (`phone`) or a computer's (`desktop`).
-    const fits = (step) => typeof step === 'string' || ((!step.phone || size.mobile) && (!step.desktop || !size.mobile));
+    // A step only for a phone's layout (`phone`) or a computer's (`desktop`),
+    // or not for the simplified mode (`byHand`).
+    const fits = (step) => typeof step === 'string' || (!(SIMPLE && step.byHand) && (!step.phone || size.mobile) && (!step.desktop || !size.mobile));
     for (const screen of SCREENS) {
       await view.goto(`${BASE}/${screen}`);
       await view.waitForTimeout(1500);
@@ -1441,6 +1458,14 @@ async function main() {
         } else await button.evaluate((element) => element.click());
         await view.waitForTimeout(typeof tab === 'string' ? 500 : (tab.wait ?? 500));
         await check(`${screen} › ${named}`, null, TRANSLATED.has(screen));
+      }
+      if (SIMPLE) {
+        const more = await view.locator('main .simple-more:not([open]) > summary').count();
+        for (let left = more; left > 0; left -= 1) await view.locator('main .simple-more:not([open]) > summary').first().evaluate((element) => element.click());
+        if (more > 0) {
+          await view.waitForTimeout(400);
+          await check(`${screen} › szczegóły`, null, TRANSLATED.has(screen));
+        }
       }
       if (FOLDS[screen]) {
         // Each one opened leaves the selector, so always the first closed one;
@@ -1503,7 +1528,7 @@ async function main() {
     // STATS_BY_HAND is on: the request over the whole screen and its sliders,
     // as a character from before the change sees them.
     const byHand = !ONLY && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
-    if (byHand) {
+    if (byHand && !SIMPLE) {
       const trail = ['punkty na nowo'];
       try {
         sql(`UPDATE characters SET points = '{"strength":100}' WHERE name = '${name}'`);

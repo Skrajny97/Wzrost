@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Siła form dla Mocy",
+  "description": "Ile razy silniejszą czynią postać umiejętności i cecha każdej formy, niż mówią same liczby postaci. Zapisuje je node tools/form-power.mjs --write.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "forms"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "forms": {
+      "type": "object",
+      "description": "Forma (evolutions.json) i jej liczba: 1,5 to postać o połowę silniejsza od takiej samej z umiejętnościami klasy przed ewolucją.",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 50
+      }
+    }
+  }
+}
