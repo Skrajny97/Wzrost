@@ -1,0 +1,32 @@
+# The Brama Wypraw's bosses in sums (tools/gate-census.mjs): how many fell,
+# when in the day, and how many members got to hit them. Run on a push of
+# the tool to the work branch, and again with "Re-run" later. Only reads;
+# prints counts, quartiles and shares over at least 3 guilds, no names (the
+# repository is public).
+name: Brama w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/gate-census.mjs, .github/workflows/gate-census.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      # The tool runs the engine with the game's data (ajv).
+      - run: npm ci
+      - name: Bossowie Bramy z bazy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/gate-census.mjs
