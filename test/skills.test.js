@@ -40,10 +40,12 @@ const moves = (result) => result.events.filter((event) => event.actor === 'a0' &
 describe('skills', () => {
   test('a skill grows evenly from level 1 to 20', () => {
     const strike = content.skillsById['power-strike'];
-    assert.equal(skillParams(strike, 1, content).power, 1.3);
-    assert.ok(Math.abs(skillParams(strike, 20, content).power - 1.78) < 1e-9);
-    assert.ok(Math.abs(skillParams(strike, 10, content).power - (1.3 + 0.48 * (9 / 19))) < 1e-9);
-    assert.ok(Math.abs(skillParams(strike, 99, content).power - 1.78) < 1e-9);
+    const [first, last] = strike.params.power;
+    assert.ok(last > first);
+    assert.equal(skillParams(strike, 1, content).power, first);
+    assert.ok(Math.abs(skillParams(strike, 20, content).power - last) < 1e-9);
+    assert.ok(Math.abs(skillParams(strike, 10, content).power - (first + (last - first) * (9 / 19))) < 1e-9);
+    assert.ok(Math.abs(skillParams(strike, 99, content).power - last) < 1e-9);
     assert.equal(skillParams(strike, 5, content).armorIgnore > skillParams(strike, 4, content).armorIgnore, true);
   });
 
@@ -72,14 +74,15 @@ describe('skills', () => {
     const shield = content.skillsById['mana-shield'];
     const [low, top] = [1, content.balance.skills.maxLevel].map((level) => skillParams(shield, level, content));
     assert.equal(low.pool, top.pool);
-    assert.deepEqual([low.ratio, top.ratio], [1.6, 2.5]);
+    assert.deepEqual([low.ratio, top.ratio], shield.params.ratio);
+    assert.ok(top.ratio > low.ratio);
     const result = fight('osłona-20', [withSkill('mage', 'mana-shield', { hpShare: 0.45, skillLevel: 20 })], [sturdy('boar', 12, 'e0')]);
     const mage = withSkill('mage', 'mana-shield');
     const taken = Math.round(mage.maxMana * top.pool);
     const on = result.events.find((event) => event.kind === 'skill' && event.skill === 'mana-shield');
-    assert.equal(on.shield, Math.round(taken * 2.5));
+    assert.equal(on.shield, Math.round(taken * top.ratio));
     assert.equal(on.text, `Mira: Osłona many. Osłona za ${taken} many przyjmie ${on.shield} obrażeń.`);
-    assert.match(skillView(shield, 20, content).effect, /równe 250% wziętej many/);
+    assert.ok(skillView(shield, 20, content).effect.includes(`równe ${Math.round(top.ratio * 100)}% wziętej many`));
   });
 
   test('Skill Points come with each class level from the tenth to the 49th, one per level of a skill', () => {
@@ -160,13 +163,14 @@ describe('skills', () => {
     const open = skillsView(warrior(10), content);
     assert.equal(open.ready, true);
     assert.deepEqual(open.pools[0].options.map((skill) => skill.name), ['Potężny cios', 'Szeroki zamach', 'Nieugięty']);
-    assert.match(open.pools[0].options[0].effect, /^Cios za 130% obrażeń, który pomija 20% pancerza celu\.$/);
+    const [first] = content.skillsById['power-strike'].params.power;
+    assert.equal(open.pools[0].options[0].effect, `Cios za ${Math.round(first * 100)}% obrażeń, który pomija 20% pancerza celu.`);
     assert.equal(open.pools[0].options[0].cost, 'Koszt: 10 many, najwyżej co 3. ruch.');
     const chosen = skillsView(warrior(12, { 'power-strike': 2 }), content);
     assert.deepEqual(chosen.pools[0].chosen, ['power-strike']);
     assert.equal(chosen.points, 1);
     assert.equal(chosen.ready, true);
-    assert.match(chosen.pools[0].options[0].next, /^Cios za 13[1-9]% obrażeń/);
+    assert.ok(Number(chosen.pools[0].options[0].next.match(/^Cios za (\d+)% obrażeń/)[1]) > Math.round(first * 100));
     assert.equal(skillsView(warrior(11, { 'power-strike': 3 }), content).ready, false);
     assert.equal(skillsView(warrior(9), content).ready, false);
   });
@@ -376,10 +380,11 @@ describe('skills', () => {
     assert.equal(blessed.events[0].skill, 'blessing');
     assert.equal(blessed.events[0].t, 0);
     // Alone, the cleric has the whole bonus of level 1.
-    assert.equal(blessed.events[0].text, 'Mira: Błogosławieństwo. Do końca walki pancerz +11%, odporność na magię +11%, obrażenia +6%.');
+    const percent = (id, key) => Math.round([content.skillsById[id].params[key]].flat()[0] * 100);
+    assert.equal(blessed.events[0].text, `Mira: Błogosławieństwo. Do końca walki pancerz +${percent('blessing', 'armor')}%, odporność na magię +${percent('blessing', 'resist')}%, obrażenia +${percent('blessing', 'damage')}%.`);
     const coated = fight('jad', [withSkill('shadow', 'poisoned-blade')], [sturdy('boar', 12, 'e0')]);
     assert.equal(coated.events[0].skill, 'poisoned-blade');
-    assert.equal(coated.events[0].text, 'Mira: Zatrute ostrze. Do końca walki każdy cios ma 45% szans na Zatrucie: 16% obrażeń ciosu co ruch przez 3 ruchy.');
+    assert.equal(coated.events[0].text, `Mira: Zatrute ostrze. Do końca walki każdy cios ma ${percent('poisoned-blade', 'dotChance')}% szans na Zatrucie: ${percent('poisoned-blade', 'dotPower')}% obrażeń ciosu co ruch przez 3 ruchy.`);
     assert.ok(coated.events.some((event) => event.kind === 'effect' && event.actor === 'a0' && event.effect === 'Zatrucie'));
     // So do a mana shield and the dance of shadows when they wake.
     const shielded = fight('osłona-opis', [withSkill('mage', 'mana-shield', { hpShare: 0.45 })], [sturdy('boar', 12, 'e0')]);
@@ -388,7 +393,7 @@ describe('skills', () => {
     assert.equal(shield.text, `Mira: Osłona many. Osłona za ${paid} many przyjmie ${shield.shield} obrażeń.`);
     const danced = fight('taniec-opis', [withSkill('shadow', 'shadow-dance', { hpShare: 0.45 })], [sturdy('wolf', 12, 'e0')]);
     const dance = danced.events.find((event) => event.kind === 'skill' && event.skill === 'shadow-dance');
-    assert.equal(dance.text, 'Mira: Taniec cieni. Przez 3 ciosy wrogów unik rośnie o 50 pkt proc., a każdy unik daje kontrę za 115% obrażeń.');
+    assert.equal(dance.text, `Mira: Taniec cieni. Przez 3 ciosy wrogów unik rośnie o ${percent('shadow-dance', 'dodge')} pkt proc., a każdy unik daje kontrę za ${percent('shadow-dance', 'counter')}% obrażeń.`);
   });
 
   test('a pinning shot takes a move, a frost gust slows everyone', () => {

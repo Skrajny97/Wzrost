@@ -15,7 +15,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 3,
-    "params": { "power": [1.3, 1.78], "armorIgnore": [0.2, 0.4] }
+    "params": { "power": [1.24, 2.0], "armorIgnore": [0.2, 0.4] }
   },
   {
     "id": "wide-sweep",
@@ -33,7 +33,7 @@
     "kind": "sweep",
     "mana": 12,
     "cooldown": 3,
-    "params": { "power": [0.7, 1.0], "single": [1.15, 1.6] }
+    "params": { "power": [0.76, 1.22], "single": [1.27, 2.0] }
   },
   {
     "id": "unyielding",
@@ -50,7 +50,7 @@
     "weak": "Nie zadaje obrażeń.",
     "kind": "guard",
     "mana": 12,
-    "params": { "below": 0.5, "heal": [0.05, 0.08], "armor": [0.8, 1.3], "turns": [3, 4] }
+    "params": { "below": 0.5, "heal": [0.042, 0.064], "armor": [0.66, 1.04], "turns": [3, 4] }
   },
   {
     "id": "aimed-shot",
@@ -68,7 +68,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 3,
-    "params": { "power": [1.35, 1.9], "undodgeable": true, "critBonus": [0.15, 0.3] }
+    "params": { "power": [1.35, 1.92], "undodgeable": true, "critBonus": [0.15, 0.3] }
   },
   {
     "id": "arrow-rain",
@@ -86,7 +86,7 @@
     "kind": "sweep",
     "mana": 12,
     "cooldown": 3,
-    "params": { "power": [0.85, 1.2], "single": [1.45, 2.0] }
+    "params": { "power": [0.89, 1.2], "single": [1.52, 2.0] }
   },
   {
     "id": "pinning-shot",
@@ -104,7 +104,7 @@
     "kind": "strike",
     "mana": 12,
     "cooldown": 4,
-    "params": { "power": [0.85, 1.17], "stun": true, "stunLabel": "przyszpilony" }
+    "params": { "power": [0.78, 0.98], "stun": true, "stunLabel": "przyszpilony" }
   },
   {
     "id": "fireball",
@@ -123,7 +123,7 @@
     "mana": 12,
     "cooldown": 3,
     "params": {
-      "power": [1.35, 1.95],
+      "power": [1.52, 1.88],
       "category": "magical",
       "element": "fire",
       "dotEffect": "burning",
@@ -148,7 +148,7 @@
     "kind": "sweep",
     "mana": 14,
     "cooldown": 3,
-    "params": { "power": [0.4, 0.6], "category": "magical", "element": "frost", "slow": [0.46, 0.65] }
+    "params": { "power": [0.55, 0.88], "category": "magical", "element": "frost", "slow": [0.46, 0.65] }
   },
   {
     "id": "mana-shield",
@@ -165,7 +165,7 @@
     "weak": "Nie zadaje obrażeń.",
     "kind": "shield",
     "mana": 0,
-    "params": { "below": 0.5, "pool": 0.3, "ratio": [1.6, 2.5] }
+    "params": { "below": 0.5, "pool": 0.3, "ratio": [1.7, 2.7] }
   },
   {
     "id": "prayer-of-health",
@@ -183,7 +183,7 @@
     "kind": "heal",
     "mana": 14,
     "once": true,
-    "params": { "heal": [0.22, 0.34] }
+    "params": { "heal": [0.21, 0.32] }
   },
   {
     "id": "exorcism",
@@ -201,7 +201,7 @@
     "kind": "sweep",
     "mana": 12,
     "cooldown": 3,
-    "params": { "power": [0.65, 0.95], "single": [1.3, 1.95], "category": "magical", "element": "sacred", "stunChance": [0.1, 0.2], "stunLabel": "sparaliżowany" }
+    "params": { "power": [0.62, 1.0], "single": [1.24, 2.05], "category": "magical", "element": "sacred", "stunChance": [0.1, 0.2], "stunLabel": "sparaliżowany" }
   },
   {
     "id": "blessing",
@@ -218,7 +218,7 @@
     "weak": "Sama nie leczy ani nie zadaje ciosów.",
     "kind": "buff",
     "mana": 15,
-    "params": { "armor": [0.11, 0.3], "resist": [0.11, 0.3], "damage": [0.055, 0.15], "crowd": 0.5 }
+    "params": { "armor": [0.11, 0.3], "resist": [0.11, 0.3], "damage": [0.08, 0.19], "crowd": 0.5 }
   },
   {
     "id": "backstab",
@@ -236,7 +236,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 4,
-    "params": { "power": [1.2, 1.47], "alwaysCrit": true, "target": "back" }
+    "params": { "power": [1.0, 1.19], "alwaysCrit": true, "target": "back" }
   },
   {
     "id": "poisoned-blade",
@@ -253,7 +253,7 @@
     "weak": "Słabsza w krótkich walkach.",
     "kind": "coat",
     "mana": 12,
-    "params": { "dotEffect": "poisoned", "dotChance": [0.45, 0.65], "dotPower": [0.16, 0.25], "dotTicks": 3 }
+    "params": { "dotEffect": "poisoned", "dotChance": [0.45, 0.65], "dotPower": [0.147, 0.217], "dotTicks": 3 }
   },
   {
     "id": "shadow-dance",
@@ -270,6 +270,6 @@
     "weak": "Działa tylko przez kilka ciosów wroga.",
     "kind": "evade",
     "mana": 12,
-    "params": { "below": 0.5, "dodge": [0.5, 0.69], "counter": [1.15, 1.8], "hits": 3 }
+    "params": { "below": 0.5, "dodge": [0.5, 0.69], "counter": [1.12, 1.98], "hits": 3 }
   }
 ]
