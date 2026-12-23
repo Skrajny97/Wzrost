@@ -1,0 +1,14 @@
+{
+  "id": "herbalists-oak",
+  "tool": "pixellab generate-image-v2",
+  "description": "one old oak tree drawn small enough to fit whole in the picture, its round crown with half of the leaves turned brown well inside the picture with empty space on every side, a big rusty iron nail driven into the bark of its thick trunk with dark sap running down from it, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08051531484391955
+  },
+  "images": 4
+}

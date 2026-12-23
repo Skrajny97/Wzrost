@@ -1,0 +1,14 @@
+{
+  "id": "smiths-mountain-forge",
+  "tool": "pixellab generate-image-v2",
+  "description": "a very old thin blacksmith with a long white beard and a worn leather apron holding an unfinished glowing blade in tongs over a small round iron fire bowl on three legs full of glowing coals, tired trembling hands, thin smoke rising, the man and the whole fire bowl well inside the picture with empty space on every side, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted dark colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08042843670315213
+  },
+  "images": 4
+}
