@@ -25,6 +25,7 @@
 
 import * as engine from '../src/engine/index.js';
 import { loadData } from './validate-data.mjs';
+import { givenPoints } from './given-points.mjs';
 import { climb } from './form-climbs.mjs';
 import { groupOf } from './proposals/skills-knobs.mjs';
 import { readFileSync, existsSync } from 'node:fs';
@@ -89,7 +90,7 @@ const parse = (text, fallback) => {
     return fallback;
   }
 };
-const statPoints = (stored) => Object.fromEntries(Object.entries(stored ?? {}).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
+const statPoints = (stored) => Object.fromEntries(Object.entries(givenPoints(stored)).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
 const coreOf = (text) => {
   const stored = parse(text, {});
   const absorbed = (Array.isArray(stored.absorbed) ? stored.absorbed : []).filter((artifact) => engine.knownArtifact(artifact, content));

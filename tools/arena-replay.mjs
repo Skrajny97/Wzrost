@@ -89,6 +89,7 @@ import { loadData } from './validate-data.mjs';
 import { GEAR_SETS, playerOf } from './difficulty-sim.mjs';
 import * as engine from '../src/engine/index.js';
 import { proposalVariants, put } from './proposal-variants.mjs';
+import { givenPoints } from './given-points.mjs';
 import { sealed } from './seal.mjs';
 
 const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
@@ -197,7 +198,7 @@ const VARIANTS = [
 // The characters of the Arena, as engineCharacter makes them (their
 // Rdzeń's Artefakty and gem as where the Labirynt is on, as in the game),
 // and the items they wear, as regearWorn remakes them.
-const statPoints = (stored) => Object.fromEntries(Object.entries(stored ?? {}).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
+const statPoints = (stored) => Object.fromEntries(Object.entries(givenPoints(stored)).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
 const parse = (text, fallback) => {
   try {
     return JSON.parse(text ?? '') ?? fallback;

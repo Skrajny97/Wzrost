@@ -15,6 +15,7 @@
 
 import { sealed } from './seal.mjs';
 import { readFileSync } from 'node:fs';
+import { givenPoints } from './given-points.mjs';
 
 const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
 const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
@@ -144,7 +145,7 @@ const spread = await sql(
 );
 const byGroup = new Map();
 for (const row of spread) {
-  const points = JSON.parse(row.points ?? '{}');
+  const points = givenPoints(JSON.parse(row.points ?? '{}'));
   const total = statList.reduce((sum, [id]) => sum + (Number(points[id]) || 0), 0);
   if (total <= 0) continue;
   const shares = Object.fromEntries(statList.map(([id]) => [id, (Number(points[id]) || 0) / total]));

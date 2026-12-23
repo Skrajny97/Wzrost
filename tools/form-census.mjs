@@ -32,6 +32,7 @@
 
 import { loadData } from './validate-data.mjs';
 import { evolvedSkills } from './evolution-sim.mjs';
+import { givenPoints } from './given-points.mjs';
 import * as engine from '../src/engine/index.js';
 import { sealed } from './seal.mjs';
 
@@ -77,7 +78,7 @@ const parse = (text, fallback) => {
     return fallback;
   }
 };
-const statPoints = (stored) => Object.fromEntries(Object.entries(stored ?? {}).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
+const statPoints = (stored) => Object.fromEntries(Object.entries(givenPoints(stored)).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
 const coreOf = (text) => {
   const stored = parse(text, {});
   const absorbed = (Array.isArray(stored.absorbed) ? stored.absorbed : []).filter((artifact) => engine.knownArtifact(artifact, content));

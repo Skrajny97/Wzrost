@@ -38,6 +38,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { loadData } from './validate-data.mjs';
 import { playerOf } from './difficulty-sim.mjs';
 import { put } from './proposal-variants.mjs';
+import { givenPoints } from './given-points.mjs';
 import * as engine from '../src/engine/index.js';
 
 /** @typedef {Record<string, any>} Any */
@@ -135,7 +136,7 @@ async function loadCharacters() {
         xp: row.xp,
         classLevel: row.class_level,
         classXp: row.class_xp,
-        points: parse(row.points, {}),
+        points: givenPoints(parse(row.points, {})),
         bonusPoints: row.bonus_points ?? 0,
         position: row.position,
         skills: parse(row.skills, {}),
