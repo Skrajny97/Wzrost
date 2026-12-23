@@ -21855,3 +21855,12 @@ Autor: „Pomyśl nad modułem Osady. Ja na pewno chciałbym żeby trafiła tam 
     - szkic planszy Osady i ekranu miejsca, kolejność prac i 20 pytań z zaleceniami (E1–E9, O1–O11).
 2. **Nic z niego nie wchodzi do gry** przed odpowiedziami autora.
 3. **Liczby z krzywej.** 50. poziom klasy przychodzi według obecnej krzywej po ok. 80 godzinach wypraw, przy ok. 44. poziomie postaci, a 100. po ok. 400 godzinach.
+
+## Lżejsze rysunki (0.8.63, 23.12.2026)
+
+Rysunki gry ważyły 75,3 MB, teraz 51,0 MB, bez zmiany ani jednego widocznego piksela.
+
+1. **Co się zmieniło.** Rysunek, który ma najwyżej 256 kolorów, jest zapisany jako PNG z paletą zamiast z pełnym kolorem na każdy piksel. Dotyczy to 4660 z 8547 plików. Nazwy plików są te same.
+2. **Narzędzie:** `python3 tools/thin-art.py` pokazuje, ile da się zyskać, a z `--write` zapisuje pliki. Każdy nowy plik odczytuje z powrotem i porównuje ze starym: przezroczystość w każdym pikselu, kolor w każdym widocznym. Można je puszczać po każdej nowej partii grafik.
+3. **Czego nie rusza:** plików, które już mają paletę (Smok, Turoń i Bies są czytane wprost po jej numerach, `src/client/flight.js`, tak samo jak niektóre narzędzia do chodów), rysunków o większej liczbie kolorów i plików z profilem kolorów.
+4. **Sprawdzenie:** poza samym narzędziem 700 rysunków porównano w Chromium, piksel po pikselu, bez różnic.
