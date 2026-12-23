@@ -245,7 +245,7 @@ function measure({ fighter, index, form, classLevel, variant }) {
     team: again((time) => hardest(one, `team:${index}:${time}`, companions)),
     duels: mean(rivals.flatMap((id) => {
       const rival = asForm(fighter, id, classLevel, variant, index + 1);
-      return Array.from({ length: seeds }, (_, time) => [duel(one, rival, `duel:${index}:${time}`), 1 - duel(rival, one, `duel:${index}:${time}:d`)]).flat();
+      return Array.from({ length: seeds }, (_, time) => [duel(one, rival, `duel:${index}:${form}:${id}:${time}`), 1 - duel(rival, one, `duel:${index}:${id}:${form}:${time}`)]).flat();
     })),
     boss: bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
   };

@@ -95,7 +95,7 @@ index 1d6b203dd..38bb0a6bd 100644
      "offhands": ["misericorde"],
      "armor": ["hood", "tunic"]
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 9a42dd5b8..061420379 100644
+index 9a42dd5b8..11cf0dc38 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
 @@ -1002,14 +1002,14 @@
@@ -103,7 +103,7 @@ index 9a42dd5b8..061420379 100644
        "style": "area",
        "description": "Fire, frost and lightning twine into a single ray.",
 -      "effect": "The ray hits every enemy for {power%} damage, split evenly between fire, frost and lightning. The frost slows those hit by {slow%}.",
-+      "effect": "The ray hits every enemy for {power%} damage, split evenly between fire, frost and lightning. The frost slows those hit: a single enemy by {slow%}, several by {slowMany%}.",
++      "effect": "The ray hits every enemy for {power%} damage, or a single enemy for {single%}, split evenly between fire, frost and lightning. The frost slows those hit: a single enemy by {slow%}, several by {slowMany%}.",
        "brief": "A ray of fire, frost and lightning hits every enemy and slows them down."
      },
      "blizzard": {
@@ -111,7 +111,7 @@ index 9a42dd5b8..061420379 100644
        "style": "control",
        "description": "Frost does more than slow. An enemy that stops freezes on the spot.",
 -      "effect": "A frost spell on all enemies deals {power%} damage and slows them by {slow%}. Every enemy hit may freeze and lose its next turn ({stunChance%} chance). Those hit stay chilled until the end of the fight.",
-+      "effect": "A frost spell on all enemies deals {power%} damage. It slows those hit: a single enemy by {slow%}, several by {slowMany%}. Every enemy hit may freeze and lose its next turn ({stunChance%} chance). Those hit stay chilled until the end of the fight.",
++      "effect": "A frost spell on all enemies deals {power%} damage, or {single%} to a single enemy. It slows those hit: a single enemy by {slow%}, several by {slowMany%}. Every enemy hit may freeze and lose its next turn ({stunChance%} chance). Those hit stay chilled until the end of the fight.",
        "brief": "Frost lashes every enemy, slows and chills them, and sometimes freezes them for a move.",
        "params": {
          "stunLabel": "frozen"
@@ -138,18 +138,20 @@ index 09a8997a1..79e78d0e4 100644
      "strong": "Best when there are many enemies.",
      "weak": "Deals little damage to a single enemy."
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 43bcbb198..6b66ca766 100644
+index 43bcbb198..1dc840b4d 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
-@@ -130,7 +130,7 @@
+@@ -130,8 +130,8 @@
        "growth": { "intellect": 3, "wisdom": 2 },
        "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
        "perClassLevel": { "hp": 3, "mana": 4 },
 -      "weaponDamage": 0.6,
-+      "weaponDamage": 0.75,
-       "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03 } },
+-      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03 } },
++      "weaponDamage": 0.65,
++      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03, "lure": true } },
        "skills": ["mana-mirror", "elemental-summon"]
      },
+     {
 @@ -143,7 +143,7 @@
        "strong": "Leczy całą drużynę, a raz na walkę podnosi poległego.",
        "weak": "Słabiej radzi sobie w długich walkach.",
@@ -543,13 +545,13 @@ index 43bcbb198..6b66ca766 100644
        "style": "grupa",
        "description": "Ogień, mróz i błyskawica splatają się w jeden promień.",
 -      "effect": "Promień trafia każdego wroga za {power%} obrażeń, po równo od ognia, mrozu i elektryczności. Mróz spowalnia trafionych o {slow%}.",
-+      "effect": "Promień trafia każdego wroga za {power%} obrażeń, po równo od ognia, mrozu i elektryczności. Mróz spowalnia trafionych: jednego wroga o {slow%}, a kilku o {slowMany%}.",
++      "effect": "Promień trafia każdego wroga za {power%} obrażeń, a jednego wroga za {single%}, po równo od ognia, mrozu i elektryczności. Mróz spowalnia trafionych: jednego wroga o {slow%}, a kilku o {slowMany%}.",
        "brief": "Promień ognia, mrozu i elektryczności trafia wszystkich wrogów i ich spowalnia.",
        "kind": "sweep",
        "mana": 16,
        "cooldown": 4,
 -      "params": { "power": [0.95, 2], "category": "magical", "elements": "fire frost lightning", "slow": [0.5, 0.69] }
-+      "params": { "power": [1.04, 2.19], "category": "magical", "elements": "fire frost lightning", "slow": [0.5, 0.69], "slowMany": [0.4, 0.5] }
++      "params": { "power": [0.9, 1.8], "single": [1.3, 2.6], "category": "magical", "elements": "fire frost lightning", "slow": [0.5, 0.69], "slowMany": [0.4, 0.5] }
      },
      {
        "id": "blizzard",
@@ -558,13 +560,13 @@ index 43bcbb198..6b66ca766 100644
        "style": "kontrola",
        "description": "Mróz nie tylko spowalnia. Wróg, który się zatrzyma, zamarza w miejscu.",
 -      "effect": "Zaklęcie mrozu na wszystkich wrogów zadaje {power%} obrażeń i spowalnia ich o {slow%}. Każdy trafiony ma {stunChance%} szans zamarznąć i stracić najbliższy ruch. Trafieni zostają wychłodzeni do końca walki.",
-+      "effect": "Zaklęcie mrozu na wszystkich wrogów zadaje {power%} obrażeń. Spowalnia trafionych: jednego wroga o {slow%}, a kilku o {slowMany%}. Każdy trafiony ma {stunChance%} szans zamarznąć i stracić najbliższy ruch. Trafieni zostają wychłodzeni do końca walki.",
++      "effect": "Zaklęcie mrozu na wszystkich wrogów zadaje {power%} obrażeń, a na jednego wroga {single%}. Spowalnia trafionych: jednego wroga o {slow%}, a kilku o {slowMany%}. Każdy trafiony ma {stunChance%} szans zamarznąć i stracić najbliższy ruch. Trafieni zostają wychłodzeni do końca walki.",
        "brief": "Mróz smaga wszystkich wrogów, spowalnia ich i wychładza, a czasem zamraża na ruch.",
        "kind": "sweep",
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [0.98, 1.68], "category": "magical", "element": "frost", "slow": [0.6405, 0.7625], "stunChance": [0.05, 0.2], "stunLabel": "zamarznięty", "chill": true }
-+      "params": { "power": [0.98, 1.68], "category": "magical", "element": "frost", "slow": [0.6405, 0.7625], "slowMany": [0.5, 0.6], "stunChance": [0.05, 0.2], "stunLabel": "zamarznięty", "chill": true }
++      "params": { "power": [0.9, 1.55], "single": [1.35, 2.3], "category": "magical", "element": "frost", "slow": [0.6405, 0.7625], "slowMany": [0.5, 0.6], "stunChance": [0.05, 0.2], "stunLabel": "zamarznięty", "chill": true }
      },
      {
        "id": "ice-lance",
@@ -582,7 +584,7 @@ index 43bcbb198..6b66ca766 100644
        "manaShare": 0.25,
        "cooldown": 8,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [2.9, 3.3], "summon": "elemental", "summonName": "Żywiołak" }
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [1.5, 1.8], "summon": "elemental", "summonName": "Żywiołak" }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.6, "power": [2.2, 2.7], "summon": "elemental", "summonName": "Żywiołak" }
      },
      {
        "id": "renewal",
@@ -744,7 +746,7 @@ index 43bcbb198..6b66ca766 100644
        "manaShare": 0.125,
        "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.53, 2.57], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.66, 1.96], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [2.63, 2.78], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
      },
      {
        "id": "bear-summon",
@@ -1542,6 +1544,25 @@ index 31e8f6e41..a9027ef83 100644
      },
      "skills": {
        "type": "object",
+diff --git a/data/schemas/classes.schema.json b/data/schemas/classes.schema.json
+index 005bd7b3e..1de855221 100644
+--- a/data/schemas/classes.schema.json
++++ b/data/schemas/classes.schema.json
+@@ -34,9 +34,11 @@
+         "description": "HP za sam poziom postaci: levelHp × poziom × (1 + poziom / statRule.levelHpDouble), od poziomów z balance.statRule (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). Jedna liczba na każdy poziom albo punkty [poziom postaci, liczba] rosnącym poziomem, prosto między dwoma (23.12.2026). Dobrane tak, żeby zwykła postać klasy znosiła tyle co przed zmianą statystyk."
+       },
+       "levelMana": {
+-        "type": "number",
+-        "minimum": 0,
+-        "description": "Mana za poziom postaci u klasy, która nie żyje Mądrością (od poziomów z balance.statRule), żeby starczało jej na umiejętności."
++        "anyOf": [
++          { "type": "number", "minimum": 0 },
++          { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": [{ "type": "integer", "minimum": 1 }, { "type": "number", "minimum": 0 }] } }
++        ],
++        "description": "Mana za poziom postaci u klasy, która nie żyje Mądrością, żeby starczało jej na umiejętności: jedna liczba (od poziomów z balance.statRule) albo punkty [poziom postaci, liczba] rosnącym poziomem, prosto między dwoma (23.12.2026)."
+       },
+       "ownSpeed": {
+         "type": "number",
 diff --git a/data/skills.json b/data/skills.json
 index 2629a097f..33ac0976f 100644
 --- a/data/skills.json
@@ -1740,3 +1761,39 @@ index 6e914d4f9..8ab5ef182 100644
      if (lone) unit.aloneBonus = alone * share;
      unit.soloSmite = smites * part;
      unit.aloneSteal = steals * part;
+diff --git a/src/engine/combatant.js b/src/engine/combatant.js
+index 2c4221fe8..525feae8e 100644
+--- a/src/engine/combatant.js
++++ b/src/engine/combatant.js
+@@ -4,7 +4,7 @@
+ 
+ import { coreEffects } from './core.js';
+ import { evolutionOf, levelHpOf, perClassLevelOf } from './evolutions.js';
+-import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, maxHp, maxMana, recoveryShare, speed, statBlend, statDamageShare, statForce, statRule, weaponDamage } from './formulas.js';
++import { betweenPoints, budget, cappedChance, creatureMagicResist, damageScale, levelHp, maxHp, maxMana, recoveryShare, speed, statBlend, statDamageShare, statForce, statRule, weaponDamage } from './formulas.js';
+ import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
+ import { imbueShare, upgradedItem, wornNow } from './items.js';
+ import { gearLevel, midGameShare } from './progression.js';
+@@ -138,7 +138,8 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+   // none).
+   const { share: ruled } = statRule(character.level, balance);
+   const ownSpeed = ruled > 0 && cls.ownSpeed && !ownStatsOf(character, content).includes(agile) ? ruled * cls.ownSpeed : 0;
+-  const manaMax = maxMana(totals.wisdom, character.classLevel, perClassLevel, balance) + Math.round(ruled * (cls.levelMana ?? 0) * character.level);
++  const levelMana = Array.isArray(cls.levelMana) ? betweenPoints(character.level, cls.levelMana) : ruled * (cls.levelMana ?? 0);
++  const manaMax = maxMana(totals.wisdom, character.classLevel, perClassLevel, balance) + Math.round(levelMana * character.level);
+   // Mądrość strengthens every blow, heal, shield and healing and mana potion,
+   // Percepcja the critical blows (statForce).
+   const wisdomForce = statForce(totals.wisdom, character.level, balance);
+diff --git a/src/engine/formulas.js b/src/engine/formulas.js
+index 1e7bb0e4c..03478e890 100644
+--- a/src/engine/formulas.js
++++ b/src/engine/formulas.js
+@@ -279,7 +279,7 @@ export function levelHp(level, cls, balance) {
+  * @param {number[][]} points
+  * @returns {number}
+  */
+-function betweenPoints(x, points) {
++export function betweenPoints(x, points) {
+   const next = points.findIndex(([at]) => at >= x);
+   if (next <= 0) return next === 0 ? points[0][1] : points[points.length - 1][1];
+   const [[a, from], [b, to]] = [points[next - 1], points[next]];
