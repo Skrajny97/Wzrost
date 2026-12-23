@@ -17,6 +17,11 @@
 // given their points against „Rozdaj według klasy”, and what the affixes they
 // wear add to (spreads), as means over the class's characters.
 //
+// At the first stage also every character of it seen in the last week, in the
+// Arena or not, in three parts by how much its affixes and professions give
+// (thirds): most new players have little of either. What each part has, and
+// how its characters do as each class, a sample of them spread evenly.
+//
 // Only reads the live database. The repository and its logs are public, so
 // it prints only means over all characters of a stage, in whole percent, and
 // nothing at all for fewer than LEAST of them; no names, ids, guilds or
@@ -50,6 +55,9 @@ const LEAST = 3;
 // The duels of a pair of forms on one character, each way.
 const SEEDS = Number(process.env.SEEDS ?? 2);
 const CLASSES = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+// The most characters of a third of the stage that fight.
+const SAMPLE = 20;
 
 // Never what was read: only the kind of an error and where in the code.
 /** @param {unknown} error @returns {never} */
@@ -84,8 +92,9 @@ const parse = (text, fallback) => {
   }
 };
 
-/** @returns {Promise<{ character: Any, equipped: Any[] }[]>} */
-async function loadCharacters() {
+/** @param {boolean} [everyone] every character of the stage seen in the last week, not only the Arena's
+ * @returns {Promise<{ character: Any, equipped: Any[] }[]>} */
+async function loadCharacters(everyone = false) {
   if (FAKE) {
     // Each class and path, at three levels of the stage.
     const levels = { 1: [50, 65, 85], 2: [95, 125, 160], 3: [190, 230, 270], 4: [290, 320, 350], 5: [370, 410, 450] }[STAGE] ?? [50];
@@ -122,8 +131,8 @@ async function loadCharacters() {
   const mine = forms.map((/** @type {Any} */ form) => form.id);
   const rows = await select(
     `SELECT c.id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.skills, c.evolution, c.professions, c.core
-     FROM arena_ratings r JOIN characters c ON c.id = r.character_id WHERE c.evolution IN (${mine.map(() => '?').join(', ')})`,
-    mine,
+     FROM ${everyone ? 'characters c' : 'arena_ratings r JOIN characters c ON c.id = r.character_id'} WHERE c.evolution IN (${mine.map(() => '?').join(', ')})${everyone ? " AND c.role = 'player' AND c.seen_at > ?" : ''}`,
+    everyone ? [...mine, Date.now() - WEEK] : mine,
   );
   const byId = new Map();
   for (const row of rows) {
@@ -262,9 +271,9 @@ function spreads(fighters) {
 // their items against the model player's of the same form and level, their
 // skills' levels and what their Rdzeń adds. One line of means over all the
 // stage's characters, nothing for fewer than LEAST of them.
-/** @param {{ character: Any, equipped: Any[] }[]} fighters */
-function makeup(fighters) {
-  console.log(`\n=== z czego jest postać: ${STAGE}. etap, średnio po postaciach etapu ===`);
+/** @param {{ character: Any, equipped: Any[] }[]} fighters @param {string} [who] */
+function makeup(fighters, who = '') {
+  console.log(`\n=== z czego jest postać${who}: ${STAGE}. etap, średnio po postaciach etapu ===`);
   if (fighters.length < LEAST) return console.log('–');
   const PLACES = 8;
   const worn = Array.from({ length: PLACES }, () => 0);
@@ -308,6 +317,24 @@ function makeup(fighters) {
   console.log(`  wobec modelu: ${[['pancerz', items.armor], ['odporność na magię', items.magicResist], ['broń', items.weapon]].map(([name, sum]) => `${name} ${Math.round(100 * Math.exp(Number(sum) / n))}%`).join(', ')}`);
   console.log(`  umiejętności: ${skills.map((sum) => pct(sum, n)).join(', ')} pełnego poziomu; Rdzeń: ${Object.entries(core).map(([name, sum]) => `${name} ${(sum / n).toFixed(3)}`).join(', ') || '–'}`);
 }
+
+// How much a character's affixes and professions give, a level.
+/** @param {{ character: Any, equipped: Any[] }} fighter @returns {number} */
+const development = ({ character, equipped }) =>
+  Object.values(engine.computeStats(character, equipped, content).sources).reduce((/** @type {number} */ sum, /** @type {Any} */ { equipment, professions }) => sum + equipment + professions, 0) / character.level;
+
+// The stage's characters in three equal parts by it, the least developed
+// first, each with its name; none for fewer than LEAST in a part.
+/** @param {{ character: Any, equipped: Any[] }[]} fighters @returns {[string, { character: Any, equipped: Any[] }[]][]} */
+function thirds(fighters) {
+  const sorted = fighters.map((fighter) => ({ fighter, value: development(fighter) })).sort((a, b) => a.value - b.value).map(({ fighter }) => fighter);
+  const size = Math.floor(sorted.length / 3);
+  if (size < LEAST) return [];
+  return [['najsłabiej rozwinięta trzecia część', sorted.slice(0, size)], ['środkowa trzecia część', sorted.slice(size, sorted.length - size)], ['najlepiej rozwinięta trzecia część', sorted.slice(sorted.length - size)]];
+}
+// At most SAMPLE of a part, spread evenly over it.
+/** @template T @param {T[]} list @returns {T[]} */
+const sampled = (list) => (list.length <= SAMPLE ? list : Array.from({ length: SAMPLE }, (_, k) => list[Math.floor(((k + 0.5) * list.length) / SAMPLE)]));
 
 // --- The first day of a proposal ---
 
@@ -443,10 +470,20 @@ function measure(fighters, game, label) {
 const fighters = (await loadCharacters()).filter((one) => stageOf(one.character.evolution) === STAGE);
 const started = performance.now();
 const label = process.env.PROPOSAL === '1' ? 'propozycja' : 'gra teraz';
+const parts = STAGE === 1 ? thirds(await loadCharacters(true)) : [];
 measure(fighters, content, label);
 if (process.env.PROPOSAL !== '1') {
   spreads(fighters);
   makeup(fighters);
+  if (parts.length > 0) {
+    const usual = fighters.reduce((sum, fighter) => sum + development(fighter), 0) / fighters.length;
+    console.log(`\n=== rozwój postaci: ${STAGE}. etap, wszystkie z ostatniego tygodnia, wobec średniej z Areny ===`);
+    for (const [who, some] of parts) console.log(`  ${who}: ${pct(some.reduce((sum, fighter) => sum + development(fighter), 0) / usual, some.length)} punktów z przedmiotów i profesji`);
+  }
+  for (const [who, some] of parts) {
+    makeup(some, `, ${who}`);
+    measure(sampled(some), content, `${label}, ${who}`);
+  }
 }
 const sets = new URL('./equal-gear.json', import.meta.url);
 if (process.env.PROPOSAL === '1' && existsSync(sets)) {
@@ -458,5 +495,6 @@ if (process.env.PROPOSAL === '1' && existsSync(sets)) {
     const game = engine.buildContent(data);
     measure(fighters, game, name);
     if (/** @type {any} */ (engine).ownStatsOf) firstDay(fighters, game, name);
+    for (const [who, some] of parts) measure(sampled(some), game, `${name}, ${who}`);
   }
 }
