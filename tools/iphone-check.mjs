@@ -8,7 +8,8 @@
 // report, the Ustawienia and how to put the game on the phone. Each step
 // leaves a screenshot, and is wrong when something it waits for does not
 // come, when the page can be moved sideways, when the narrator shows
-// something off the screen, or when a screen meant to stand whole scrolls.
+// something off the screen, when a screen meant to stand whole scrolls, or
+// when one read further down is elsewhere after the player was away.
 // report.md lists the steps with what the page complained about. Two or
 // three minutes; run by the "iPhone (WebKit)" workflow before a release that
 // touches the look, or at a computer from the repo folder whose local D1 the
@@ -216,6 +217,31 @@ await step('Ta sama postać na 60. poziomie', async () => {
 // ---- The screens ----
 
 const text = () => page.evaluate(() => document.querySelector('#screen')?.innerText.trim().length ?? 0);
+// Read further down, a screen stands there still when the player has been away
+// and comes back: it is drawn anew then, and Safari took it to its top (inPlace,
+// src/client/dom.js).
+async function keepsItsPlace() {
+  const [before, after] = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const away = (hidden) => {
+      Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+      Object.defineProperty(document, 'visibilityState', { value: hidden ? 'hidden' : 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    scrollTo(0, 260);
+    await wait(300);
+    const stood = scrollY;
+    away(true);
+    await wait(300);
+    away(false);
+    await wait(1500);
+    const stands = scrollY;
+    scrollTo(0, 0);
+    await wait(100);
+    return [stood, stands];
+  });
+  if (Math.abs(after - before) > 1) throw new Error(`po powrocie do gry ekran przeskakuje: był ${Math.round(before)} px od góry, jest ${Math.round(after)} px`);
+}
 // A screen by its address: its own part (`selector`) shown, and words on it.
 const screen = (label, hash, selector, how) =>
   step(
@@ -230,6 +256,7 @@ const screen = (label, hash, selector, how) =>
         await page.waitForTimeout(300);
       }
       if ((await text()) < 10) throw new Error('ekran jest pusty');
+      await keepsItsPlace();
     },
     how,
   );
@@ -242,6 +269,10 @@ await step(
     await page.tap('[data-guide="start"]');
     await page.waitForSelector('#screen .scene-walk');
     await page.waitForTimeout(1500);
+    // On a lower phone it is longer than the screen.
+    await page.setViewportSize({ width: 390, height: 600 });
+    await keepsItsPlace().finally(() => page.setViewportSize({ width: 390, height: 844 }));
+    await page.waitForTimeout(500);
   },
   { whole: true },
 );
