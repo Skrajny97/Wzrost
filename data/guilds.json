@@ -491,6 +491,76 @@
       "how": "Obok łuku stoi Skrzynia Bestii. Za 2, 3 i 5 pokonanych bossów dnia są w niej materiały i zapasy, a za wszystkich sześciu także przedmiot Twojej klasy."
     }
   },
+  "map": {
+    "$comment": "Mapa za Bramą: nowa Brama Wypraw (src/engine/guild-map.js; flaga GUILD_MAP; DECISIONS.md, „Leże Bestii i Mapa za Bramą”). Autor (23.12.2026): „ja myslalem o wyprawach po 5 członków poziomowo rozdzielanych takich jak normalna eksploracja albo coś porównywalnego”. seats, hours: miejsca w piątce i ile godzin trwa wyprawa. band: najwięcej poziomów klasy różnicy w jednym zakresie, a powyżej above więcej. size: most miejsc najwyżej na mapie; rows: miejsc na drodze przy tylu dniach przed niedzielą (od 0), w pełnym tygodniu co najmniej ostatnia liczba; tripsPerPlace wypraw na miejsce; playing część członków, która siada danego dnia; perFive ilu ich siada w jednej piątce; tall: najwyżej tyle miejsc na jednej drodze, przy większej liczbie dróg jest więcej. fights: walki wyprawy (road: stwory z okolicy, guard: strażnik miejsca), rest: część straconego HP wracająca po walce, blow: jaka część siły stworów idzie w ciosy (reszta w HP), groups: ile stworów na drodze przy tylu walczących, forFighters: ile razy silniejsze stwory przy tylu walczących. aims: jaka część piątek ma wygrywać w miejscu danego rzędu i przy drzwiach Serca, zanim cokolwiek osłabi strażników. measure: próba siły przy otwarciu miejsca: fives piątek z zakresu, trips wypraw, first siła na początek, step krok, kept część siły z dawnych tygodni, poniżej której nie schodzi. heart.weaker: o ile w sumie słabną strażnicy Serca za wszystkie miejsca z effect heart. lands.least: z ilu pierwszych krain losuje się mapę słabej gildii. chest i great: skrzynia miejsca (i druga na miejscu) oraz wielka skrzynia Serca; rzadkości jako wagi. Cel: aktywnemu graczowi około 15% legendarnych i 25% mitycznych przedmiotów w tygodniu więcej na każdym poziomie (tools/loot-flow.mjs, tools/guild-map-sim.mjs). kinds: miejsca, w każdym rzecz dla gildii (guild) i dla piątki (chest); effect sight odsłania całą mapę, heart osłabia strażników Serca, a rzecz dla gildii zawsze otwiera dalszą drogę.",
+    "seats": 5,
+    "hours": 4,
+    "band": {"spread": 50, "highSpread": {"above": 100, "spread": 75}},
+    "size": {"most": 12, "rows": [1, 1, 1, 2, 2, 3, 3], "tripsPerPlace": 2.4, "playing": 0.75, "perFive": 3.3, "tall": 4},
+    "fights": [{ "kind": "road" }, { "kind": "road" }, { "kind": "guard" }],
+    "rest": 0.5,
+    "blow": 0.7,
+    "groups": [1, 2, 2, 3, 3],
+    "forFighters": {"damage": [1, 1.7, 2.2, 2.7, 3.1], "hp": [1, 2.2, 3.4, 4.7, 6]},
+    "aims": {"places": [0.9, 0.85, 0.8, 0.8], "door": 0.7},
+    "measure": {"fives": 24, "trips": 200, "first": 8, "step": 0.06, "kept": 0.5},
+    "heart": {"weaker": 0.15},
+    "lands": {"least": 4},
+    "chest": {
+      "gold": {"base": 30, "perLevel": 14},
+      "pieces": 6,
+      "fine": 0,
+      "itemChance": 0.12,
+      "items": [
+        {"fromLevel": 1, "rarities": {"epic": 87.5, "legendary": 11.8, "mythic": 0.7}},
+        {"fromLevel": 50, "rarities": {"epic": 84.7, "legendary": 14, "mythic": 1.2, "divine": 0.1}},
+        {"fromLevel": 100, "rarities": {"epic": 82, "legendary": 15.7, "mythic": 2, "divine": 0.3}},
+        {"fromLevel": 150, "rarities": {"epic": 79.5, "legendary": 17, "mythic": 3, "divine": 0.5}},
+        {"fromLevel": 200, "rarities": {"epic": 77, "legendary": 18.5, "mythic": 3.8, "divine": 0.7}},
+        {"fromLevel": 250, "rarities": {"epic": 74.6, "legendary": 20, "mythic": 4.5, "divine": 0.9}},
+        {"fromLevel": 300, "rarities": {"epic": 72, "legendary": 21.5, "mythic": 5.4, "divine": 1.1}},
+        {"fromLevel": 400, "rarities": {"epic": 67.5, "legendary": 24.5, "mythic": 6.5, "divine": 1.5}}
+      ]
+    },
+    "great": {
+      "gold": {"base": 120, "perLevel": 50},
+      "pieces": 0,
+      "fine": 6,
+      "itemChance": 1,
+      "items": [
+        {"fromLevel": 1, "rarities": {"epic": 80, "legendary": 18, "mythic": 2}},
+        {"fromLevel": 50, "rarities": {"epic": 73.3, "legendary": 23, "mythic": 3.4, "divine": 0.3}},
+        {"fromLevel": 100, "rarities": {"epic": 57.3, "legendary": 32.3, "mythic": 9.2, "divine": 1.2}},
+        {"fromLevel": 150, "rarities": {"epic": 41, "legendary": 41.3, "mythic": 15, "divine": 2.7}},
+        {"fromLevel": 200, "rarities": {"epic": 25.5, "legendary": 50, "mythic": 20.5, "divine": 4}},
+        {"fromLevel": 250, "rarities": {"epic": 11.5, "legendary": 59.5, "mythic": 23.5, "divine": 5.5}},
+        {"fromLevel": 300, "rarities": {"epic": 7, "legendary": 60.5, "mythic": 26.5, "divine": 6}},
+        {"fromLevel": 400, "rarities": {"epic": 3, "legendary": 59, "mythic": 31, "divine": 7}}
+      ]
+    },
+    "kinds": [
+      { "id": "bridge", "name": "Zerwany Most", "guild": "Naprawimy most", "chest": "Przeszukamy brzeg" },
+      { "id": "watchtower", "effect": "sight", "name": "Strażnica", "guild": "Rozpalimy ogień", "chest": "Przeszukamy piwnice" },
+      { "id": "chapel", "effect": "heart", "name": "Kapliczka", "guild": "Zapalimy świece", "chest": "Zajrzymy pod podłogę" },
+      { "id": "smithy", "effect": "heart", "name": "Leśna Kuźnia", "guild": "Naostrzymy broń", "chest": "Przetrząśniemy skład" },
+      { "id": "mill", "name": "Stary Młyn", "guild": "Otworzymy śluzę", "chest": "Wejdziemy na strych" },
+      { "id": "camp", "effect": "heart", "name": "Puste Obozowisko", "guild": "Rozbijemy obóz", "chest": "Przejrzymy wozy" },
+      { "id": "ford", "name": "Bród", "guild": "Ułożymy kamienie", "chest": "Wyłowimy kufer" },
+      { "id": "circle", "effect": "heart", "name": "Kamienny Krąg", "guild": "Postawimy głazy", "chest": "Rozkopiemy kurhan" },
+      { "id": "cave", "name": "Jaskinia", "guild": "Przebijemy przejście", "chest": "Zejdziemy głębiej" },
+      { "id": "manor", "name": "Zrujnowany Dwór", "guild": "Odgruzujemy trakt", "chest": "Przeszukamy komnaty" },
+      { "id": "lodge", "name": "Leśniczówka", "guild": "Wytyczymy ścieżkę", "chest": "Zajrzymy do spiżarni" },
+      { "id": "graves", "effect": "heart", "name": "Stare Cmentarzysko", "guild": "Uspokoimy duchy", "chest": "Otworzymy kryptę" }
+    ],
+    "deeds": {
+      "road": "Otworzy się dalsza droga.",
+      "sight": "Mgła opadnie i cała gildia zobaczy dalszą drogę.",
+      "heart": "Otworzy się dalsza droga, a strażnicy Serca osłabną o {percent}%.",
+      "last": "Otworzy się droga do Serca mapy.",
+      "lastHeart": "Otworzy się droga do Serca mapy, a jego strażnicy osłabną o {percent}%.",
+      "second": "Każdy z Was dostanie drugą skrzynię."
+    }
+  },
   "beast": {
     "$comment": "Bestia Gildii (src/engine/guild-beast.js, src/server/guild-beast.js, src/client/guild-beast.js; DECISIONS.md, „Bestia Gildii”). Autor: „344 A”: cotygodniowe polowanie całej gildii na jedną ogromną bestię, bez grania w tym samym czasie. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Bestia to czempion jednego z regionów, losowany z ziarna gildii i tygodnia, na zaokrąglonym średnim poziomie postaci członków z chwili, gdy przychodzi (pierwsze spojrzenie albo atak w tygodniu). HP bestii: członkowie z tej chwili × memberAttacks × damage, tak że memberAttacks typowych ataków jednej postaci zbija 1/członków paska. Na początku memberAttacks było 12 (3 ataki dziennie przez 4 dni); od 18.11.2026 jest 48, cztery razy więcej (autor: „Zrób 4 razy więcej HP, 2 razy to za mało bedzie skoro w trójkę pokonalismy Bestię w jeden dzień”), czyli więcej niż tydzień ataków postaci typowej, bo prawdziwe postacie biją mocniej od typowych z symulacji: trzy postacie zbiły bestię na 36 typowych ataków w jeden dzień, 9 atakami. Od 21.12.2026 (0.8.40) jest 144, trzy razy więcej (autor: „Bestia w Gildii musi być średnio około pewnie ze 3 razy silniejsza. Aktualnie padła w jeden dzień w mojej gildii.”); bestia, która już stoi, zostaje przy swoim HP, a trzy razy silniejsze przychodzą od następnego tygodnia. Kto dołączy do gildii, gdy bestia tygodnia już stoi, dokłada jej część członka, jak w Próbach i Wyprawie: memberAttacks × damage razy (7 − dzień tygodnia) / 7, raz w tygodniu (counted; 0.2.72). damage: [poziom bestii, średnie obrażenia jednego ataku], zmierzone typowymi postaciami z tools/simulate.mjs (typicalCharacter): pięć klas, czterech czempionów, po 40 walk na każdą parę; między punktami po prostej, poniżej pierwszego jak w pierwszym, powyżej ostatniego proporcjonalnie do poziomu. Od 9.12.2026 (0.6.77) części zbroi dają własną Odporność na magię, więc postacie dłużej stoją przed bestiami, które biją magią: każdy punkt damage urósł o tyle, o ile więcej zadają teraz typowe postacie tymi samymi walkami (od 0 do 6%), i bestia pada w tym samym tempie co dotąd. Od 11.12.2026 (0.7.23, 1686 A) części zbroi dają Odporność na magię mniej więcej równą swojemu Pancerzowi, a czary postaci omijają 70% Odporności celu, więc punkty urosły znowu: o 6% na 10. poziomie i o 14–16,5% od 30. (między pomiarami na 10., 30., 50., 100., 150. i 200. poziomie po prostej). Od 12.12.2026 (0.7.26, 1689 A) czary postaci nie omijają już Odporności celu, tylko biją o 50% mocniej, a stwory, także bestie, mają więcej Odporności na magię, więc punkty spadły tymi samymi walkami: o 0,9% na 10. poziomie i o 0,55% na 200. (między pomiarami po prostej). attacksPerDay: ataki postaci na dobę (od północy czasu polskiego), osobno od wejść do Wież, liczone na postać, także po zmianie gildii. chests (bosses: próg w Leżu, zob. den): Skrzynia Bestii dla każdego członka gildii z tygodnia bestii, także bez ataku (autor, 18.11.2026: „Niech każdy w Gildii dostaje skrzynie bestii nie tylko ten kto atakował”): dla każdego, kogo bestia liczy (counted: w gildii, gdy przyszła, albo dołączył, zanim padła), i każdej postaci, która ją zaatakowała, jedna na tydzień (po zmianie gildii w tygodniu liczy się najlepsza z jej bestii); liczy się pierwsza skrzynia, której share (część paska zbita przez gildię) bestia osiągnęła, a share 1 to bestia powalona. item: przedmiot klasy postaci, który może ona założyć, na jej poziomie, z rzadkością jak w skrzyni czempiona. materials: ile razy losuje się materiał bestii (jej trofeum), każdy raz jak po pokonanym czempionie, na poziomie bestii, co najmniej jedna sztuka, a poniżej poziomu balance.json rewards.trophiesFrom tyle samo sztuk ordinary; ordinary: sztuki materiałów zwykłych stworów krainy bestii, każda jak zostawiają je walki jednego z jej miejsc. Od 1.12.2026 materials 0 i ordinary 12, 9, 6, 3 zamiast 4, 3, 2, 1 losowań trofeum (autor: „Za dużo też zewsząd leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów.. Sprawdź te ilości w gildii i wszędzie”; DECISIONS.md, „Wersja 0.5.89”). Poniżej najmniejszego share skrzyni nie ma. Skrzynię otwiera się od upadku bestii albo od końca tygodnia, najpóźniej do końca następnego tygodnia. texts: słowa karty Bestii i odpowiedzi gry; {…} wypełnia gra.",
     "attacksPerDay": 3,

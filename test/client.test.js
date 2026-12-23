@@ -374,6 +374,8 @@ test('every sprite on the list has its file at its size, and every class has its
     hermit: ['chamber-room'],
     // The Brama Wypraw's scene, lit and at dusk (guild-gate.js).
     gate: ['scene', 'dusk'],
+    // The same of the Leże Bestii (GUILD_DEN).
+    den: ['scene', 'dusk'],
   };
   // The riders drawn in the large box (walk.rider.large in
   // data/animations.json: a cloak or a bow reaching out) are of its size.

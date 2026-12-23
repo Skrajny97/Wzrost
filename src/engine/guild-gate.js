@@ -235,14 +235,14 @@ export function gateChestPlan({ stage, level, classLevel }, content) {
 }
 
 // The materials of a chest: `pieces` of the boss's land and `fine` of the
-// better ones.
+// better ones (the Mapa za Bramą's too, guild-map.js).
 /**
  * @param {{ pieces: number, fine: number }} counts
  * @param {{ level: number, regionId: string }} place
  * @param {ReturnType<typeof createRng>} rng
  * @param {Content} content
  */
-function drawnPieces({ pieces, fine }, { level, regionId }, rng, content) {
+export function drawnPieces({ pieces, fine }, { level, regionId }, rng, content) {
   /** @type {Record<string, number>} */
   let materials = {};
   for (let piece = 0; piece < pieces; piece++) {
