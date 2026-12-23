@@ -1616,10 +1616,20 @@
     },
     "companions": {
       "type": "object",
-      "description": "Towarzysze z Kwater w walce (src/engine/companions.js); ich werbunek, cechy i relacja są w settlement.json.",
+      "description": "Towarzysze z Kwater w walce i po zwolnieniu (src/engine/companions.js); ich werbunek, cechy i relacja są w settlement.json.",
       "additionalProperties": false,
-      "required": ["classLevelCurve"],
+      "required": ["classLevelCurve", "recall"],
       "properties": {
+        "recall": {
+          "type": "object",
+          "description": "Zwolnionego towarzysza można w Kwaterach zawołać z powrotem za darmo, z tą samą relacją, do końca dnia, który przypada days dni po zwolnieniu, a czeka tam najwyżej most ostatnich (23.12.2026: gracz wziął dawne „Odpraw” za wysłanie na wyprawę).",
+          "additionalProperties": false,
+          "required": ["days", "most"],
+          "properties": {
+            "days": { "type": "integer", "minimum": 1 },
+            "most": { "type": "integer", "minimum": 1 }
+          }
+        },
         "classLevelCurve": {
           "type": "array",
           "description": "O ile mocniej biją i ile więcej HP mają towarzysze postaci według jej poziomu klasy (autor 19.11.2026: „trzeba też w obliczu zmian wzmocnić towarzyszy jakoś, bo po zmianach - bez drużyny ciezko bedzie walczyć” i „to wypadaloby też wzmocnić towarzyszy od 100ego”). Punkty [poziom klasy, mnożnik] rosnąco po poziomie klasy, między punktami liniowo, przed pierwszym ×1, za ostatnim jak w ostatnim; pusta lista to ×1. Mnożnik dotyczy ciosów (broni) i maks. HP towarzysza, każdego z osobna. Liczy się poziom klasy postaci, której towarzysz walczy, jak przy stworach (na wyprawie z chwili wyruszenia). Działa wszędzie, gdzie walczą towarzysze: wyprawy i ich zdarzenia, Labirynt, Portale, Wieża Drużyn, Sala prób i szacowanie zagrożenia; karta towarzysza w Kwaterach i w Karczmie pokazuje HP z nim. Liczby z symulacji (tools/difficulty-sim.mjs): postać z dwoma towarzyszami ma radzić sobie mniej więcej jak Drużyna trzech graczy tego samego poziomu, nie łatwiej.",

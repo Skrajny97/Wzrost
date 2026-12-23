@@ -3,8 +3,8 @@
 // czytelna, trzeba to dobrze zrobić w tych Kwaterach”), from its card in
 // the camp's Kwatery (companions.js): who it is and the levels it fights
 // at (its character's), its relation and talks, its gift, whether it goes
-// on the explorations, "Odpraw"; its numbers in a fight (1288: „Statystyki
-// Towarzysza na jego karcie”); its equipment in every slot of the
+// on the explorations, "Zwolnij na zawsze"; its numbers in a fight (1288:
+// „Statystyki Towarzysza na jego karcie”); its equipment in every slot of the
 // character's but the Rdzeń, drawn as the character's Ekwipunek, each slot
 // opening its item's card with the Kowadło, the way to the Zaklinaczka
 // (1.12.2026) and the bag's items for it, each
@@ -178,8 +178,10 @@ function skillsCard(companion) {
 // high on a phone: its face, the relation, whether it goes on the
 // explorations, its profession with the week's gift and its story, a
 // wound; the actions in one row ("Porozmawiaj", "Odbierz prezent", the
-// stay's switch, "Odpraw"); what it told in talks, folded.
-function statusCard(companion, apply) {
+// stay's switch); what it told in talks, folded; and at the end, on a line
+// of its own away from the switch, "Zwolnij na zawsze" (`until`: when one
+// sent away now can be called back until).
+function statusCard(companion, until, apply) {
   const bust = companionBust(companion.classId, companion.appearance, companion.form);
   const wounded = woundedText(companion);
   const work = [companion.profession && t('Profesja: {name}.', { name: companion.profession }), companion.gift && giftText(companion.gift)].filter(Boolean).join(' ');
@@ -206,10 +208,10 @@ function statusCard(companion, apply) {
       talkButton(companion, apply),
       companion.gift && giftButton(companion, apply),
       stayButton(companion, apply),
-      dismissButton(companion, apply, () => leaveView(QUARTERS, 1, CAMP_HISTORY)),
     ),
     companion.bond.talked && h('p', { class: 'muted small', text: t('Następna rozmowa jutro.') }),
     talksFold(companion.bond),
+    h('div', { class: 'companion-dismiss-line' }, dismissButton(companion, until, apply, () => leaveView(QUARTERS, 1, CAMP_HISTORY))),
   );
 }
 
@@ -272,7 +274,7 @@ export function mountCompanionPage(container, { params }) {
         'div',
         { class: 'companion-page' },
         h('div', { class: 'companion-side' }, gearCard(companion), skillsCard(companion)),
-        h('div', { class: 'companion-main' }, statusCard(companion, apply), statsCard(companion)),
+        h('div', { class: 'companion-main' }, statusCard(companion, companions.recallUntil, apply), statsCard(companion)),
       ),
     );
   }
@@ -609,8 +611,8 @@ export function mountCompanionPage(container, { params }) {
           class: 'muted small',
           text:
             companion.appearance === 'female'
-              ? t('To, co nosiła w tym miejscu, wróci do plecaka. Przy odprawie odda wszystko, co od Ciebie dostała.')
-              : t('To, co nosił w tym miejscu, wróci do plecaka. Przy odprawie odda wszystko, co od Ciebie dostał.'),
+              ? t('To, co nosiła w tym miejscu, wróci do plecaka. Gdy ją zwolnisz, odda wszystko, co od Ciebie dostała.')
+              : t('To, co nosił w tym miejscu, wróci do plecaka. Gdy go zwolnisz, odda wszystko, co od Ciebie dostał.'),
         }),
       ),
     );

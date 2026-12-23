@@ -38765,6 +38765,35 @@ button.core-socket:focus-visible {
   color: var(--icon-muted);
 }
 
+/* Those sent away not long ago, below the companions: the same card, not a
+   way anywhere, with "Zawołaj z powrotem" under it on a phone and at its
+   end on a wider screen. */
+.quarters-departed {
+  margin-top: 20px;
+}
+
+.quarters-gone {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+  padding: 10px 12px;
+}
+
+.quarters-gone .button {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 600px) {
+  .quarters-gone {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .quarters-gone .button {
+    grid-column: auto;
+  }
+}
+
 /* A companion's own page (companion-page.js, 1287 B): on a phone who it is
    and its numbers first, then its equipment and skills; on a computer the
    equipment and skills on the left, as the figure on the Postać, and who
@@ -38971,6 +39000,36 @@ button.core-socket:focus-visible {
 
 .companion-actions {
   flex-wrap: wrap;
+}
+
+/* "Zwolnij na zawsze", quiet and on a line of its own at the end of the
+   card, away from the switch of the explorations (a player pressed the one
+   for the other, 23.12.2026); and what its window says under the first
+   sentence. */
+.companion-dismiss-line {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.companion-dismiss {
+  min-height: 44px;
+  margin-top: 6px;
+  border-bottom: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-decoration: underline dashed 1px;
+  text-underline-offset: 4px;
+}
+
+.companion-dismiss-more {
+  display: grid;
+  gap: 8px;
+}
+
+.companion-dismiss-more p {
+  margin: 0;
 }
 
 /* The companion's Ekwipunek: its bust, never a whole figure (the author,
