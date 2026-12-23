@@ -60,7 +60,7 @@ if (!isMainThread) {
     // A character in every form of its stage against its own rivals.
     parentPort.postMessage(swaps.map(({ me, stage, rivals }) => {
       const forms = stage === 0 ? content.classes.map((one) => `class:${one.id}`) : content.evolutions.filter((one) => (one.stage ?? 1) === stage).map((one) => one.id);
-      return { stage, shares: Object.fromEntries(forms.map((form) => {
+      return { me, stage, shares: Object.fromEntries(forms.map((form) => {
         const one = { ...asForm(fighters[me], form, me), name: fighters[me].name };
         let score = 0;
         for (const j of rivals) for (let seed = 0; seed < 2; seed++) score += SCORE[engine.arenaDuel({ attacker: one, defender: fighters[j], seed: `swap:${me}:${j}:a:${seed}` }, content, { record: false }).result] + 1 - SCORE[engine.arenaDuel({ attacker: fighters[j], defender: one, seed: `swap:${me}:${j}:d:${seed}` }, content, { record: false }).result];
@@ -224,16 +224,31 @@ async function main() {
         if (!magical[me] && magical[rival]) add(`kind|${one.band}`, me, mine, judged);
       }
     }
+    let played = [];
     if (mode === 'auto' && process.env.SWAP !== '0') {
       const rivalsOf = fighters.map(() => []);
       for (const [i, j] of pairs) { rivalsOf[i].push(j); rivalsOf[j].push(i); }
       const swaps = fighters.flatMap((_, me) => (rivalsOf[me].length > 0 ? [{ me, stage: about[me].stage, rivals: rivalsOf[me].slice(0, 12) }] : []));
       const shared = Array.from({ length: count }, (_, place) => swaps.filter((_one, index) => index % count === place));
       const done = (await Promise.all(shared.map((part) => new Promise((finish, broken) => { const worker = new Worker(new URL(import.meta.url), { workerData: { fighters, pairs: [], swaps: part } }); worker.on('message', finish); worker.on('error', broken); })))).flat();
+      played = done;
       for (const stage of [0, 1, 2, 3, 4, 5]) {
         const these = done.filter((one) => one.stage === stage);
         if (these.length < LEAST) continue;
         for (const form of Object.keys(these[0].shares)) console.log(`SW ${JSON.stringify([stage, form, these.length, Number((these.reduce((sum, one) => sum + one.shares[form], 0) / these.length).toFixed(3))])}`);
+      }
+    }
+    // Those who play a form, in it and in the average form of their class and of
+    // the stage: what of their share is the form's and what their own gear's.
+    if (mode === 'auto' && process.env.SWAP !== '0') {
+      const own = new Map();
+      for (const one of played) own.set(about[one.me].form, [...(own.get(about[one.me].form) ?? []), one]);
+      const average = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+      for (const [form, these] of own) {
+        if (these.length < LEAST) continue;
+        const classId = about[these[0].me].classId;
+        const same = (id) => (id.startsWith('class:') ? id.slice(6) : content.evolutionsById[id].classId) === classId;
+        console.log(`SO ${JSON.stringify([form, these.length, ...[(one) => one.shares[form], (one) => average(Object.entries(one.shares).filter(([id]) => same(id)).map(([, share]) => share)), (one) => average(Object.values(one.shares))].map((of) => Number(average(these.map(of)).toFixed(3)))])}`);
       }
     }
     const rows = [...groups].map(([key, one]) => [key, one.who.size, one.n, Number((one.score / one.n).toFixed(3)), Number((one.judged / one.n).toFixed(3))]).filter(([, who]) => who >= LEAST);
