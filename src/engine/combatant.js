@@ -64,7 +64,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const { acting: stats, bonuses } = computeStats(character, equipped, content);
   const week = character.weekStats ?? null;
   const shares = week && statBoost ? Object.fromEntries([...new Set([...Object.keys(week), ...Object.keys(statBoost)])].map((stat) => [stat, (week[stat] ?? 0) + (statBoost[stat] ?? 0)])) : (week ?? statBoost);
-  const totals = shares ? Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, Math.round(value * (1 + (shares[stat] ?? 0)))])) : stats;
+  const totals = shares ? Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, shares[stat] ? Math.round(value * (1 + shares[stat])) : value])) : stats;
   const weaponItem = equipped.find((item) => item.slot === 'weapon');
   // A form whose class's weapons hit with another stat (gear.js, 988), and
   // a form that takes another class's kind, whose stat in Zręczność's place

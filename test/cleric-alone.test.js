@@ -68,7 +68,7 @@ const englishTexts = JSON.parse(readFileSync(new URL('../data/en/texts.json', im
 const SHARES = {
   'miracle-worker': 0.25,
   'high-priest': 0.25,
-  saint: 1.6,
+  saint: 1.25,
   prophet: 1.25,
   archangel: 2,
   seer: 1.5,

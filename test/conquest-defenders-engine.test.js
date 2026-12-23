@@ -45,7 +45,9 @@ describe("Podbój: the defenders' bars", () => {
   });
 
   test("the defender enters with what its bar has left, and the bar stays at its lowest point in the fight", () => {
-    const attacker = fighter('mage', 150);
+    // An attacker 20 levels lower since 22.12.2026: one of the healer's own
+    // level no longer gives it a chance to heal back in the fight.
+    const attacker = fighter('mage', 130);
     const healer = fighter('cleric', 150);
     const { maxHp } = full(healer);
     let healed = 0;

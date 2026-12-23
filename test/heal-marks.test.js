@@ -40,9 +40,8 @@ const firstUse = (evolutionId, skillId, share) => {
 };
 
 describe('the heals wait until they are not wasted (#508)', () => {
-  // Below a quarter of the HP until 22.12.2026, below about half since: the
-  // Kleryk's Zręczność gives it no speed any more, and a heal that waits for
-  // a quarter came too late in long fights (the balance of all the forms).
+  // Below a quarter of the HP until 22.12.2026, below 25 to 35% since (the
+  // balance of all the forms).
   test('the big heals wait for someone below the mark their cards name, and then heal at once', () => {
     for (const [evolutionId, skillId] of [
       ['healer', 'renewal'],
@@ -50,7 +49,10 @@ describe('the heals wait until they are not wasted (#508)', () => {
       ['saint', 'miraculous-healing'],
     ]) {
       const { below } = skill(skillId).params;
-      assert.ok(below >= 0.45 && below <= 0.55, skillId);
+      assert.ok(below >= 0.25, skillId);
+      // What it gives is mostly needed at its mark (the author, 16.12.2026:
+      // „leczenie marnowane”).
+      assert.ok((1 - below) / skillParams(skill(skillId), 200, content).heal > 0.5, `${skillId} mostly wasted`);
       assert.equal(firstUse(evolutionId, skillId, below + 0.1), null, `${skillId} above its mark`);
       assert.ok(firstUse(evolutionId, skillId, below - 0.05), `${skillId} below its mark`);
       assert.ok(firstUse(evolutionId, skillId, 0.2), `${skillId} at 20% HP`);

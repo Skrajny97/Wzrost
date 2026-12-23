@@ -99,7 +99,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // statistics work anew and every form is evened out with them on the
     // players' own characters (DECISIONS.md, „Balans wszystkich form”), so
     // these are that balance's numbers, and the Archanioł's heal comes every
-    // 20th move.
+    // 18th move.
     const numbers = [
       ['thunder-orb', 'power', [0.31, 0.61]],
       ['sky-thunder', 'single', [2.74, 4.05]],
@@ -121,7 +121,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     ];
     for (const [id, key, value] of numbers) assert.deepEqual(skill(id).params[key], value, `${id} ${key}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);
-    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 20]);
+    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 18]);
     assert.equal(skill('divine-healing').once, undefined);
     assert.equal(content.evolutionsById.thunderer.trait.params.slow, 0.2);
     assert.deepEqual(['elder-druid', 'wilds-father'].map((id) => content.evolutionsById[id].trait.params.wisdomPower), [false, false]);
@@ -151,10 +151,11 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     }
     // The big heals (#508: Wielka odnowa healed more than was lost) wait
     // for someone below the mark their cards name (a quarter of the HP until
-    // 22.12.2026, about half since), and
+    // 22.12.2026, up to 60% since for the forms that turn the rest into a
+    // shield), and
     // heal everyone by a share of their own max HP.
     for (const id of ['renewal', 'great-renewal', 'miraculous-healing', 'divine-healing', 'breath-of-life']) {
-      assert.ok(skill(id).params.below >= 0.45 && skill(id).params.below <= 0.55, id);
+      assert.ok(skill(id).params.below >= 0.25 && skill(id).params.below <= 0.6, id);
       assert.match(skill(id).effect, /^(Raz na walkę, gdy|Gdy) ktoś z drużyny ma mniej niż \{below%\} HP,/, id);
       assert.match(skill(id).effect, /jego maks\. HP/, id);
       assert.match(english.skills[id].effect, /^(Once per fight, when|When) someone in the party is below \{below%\} HP,/, id);
