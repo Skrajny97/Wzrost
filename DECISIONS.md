@@ -3665,7 +3665,7 @@ Autor po pytaniach 3115–3122 ze strony ocen. Przyjęte: 3115 A, 3116 A, 3117 A
 
 ## Statystyki: co robią i kto je daje (22.12.2026)
 
-Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Punkty 2, 4, 6 i 8 zmieniły się 23.12.2026 („Statystyki i balans raz a porządnie”, 0.8.67): zasada działa od 1. poziomu, a nie od 25., a Mądrość nie ma już osobnych dróg do leczenia, mikstur i przywołańców.
+Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Punkty 2–8 zastąpiło 23.12.2026 „Statystyki i balans raz a porządnie” (0.8.67): każda klasa ma własną tabelę, ile daje jej punkt każdej statystyki. Punkt 1 obowiązuje dalej.
 
 1. **Kto daje punkty.** Poziom postaci: 14 punktów do rozdania, każdemu tyle samo (`balance.statRule.pointsPerLevel`, `pointSources` w `src/engine/stats.js`). Poziom klasy: dwie główne statystyki klasy (`growth` w `data/classes.json` i `data/evolutions.json`), razem 4 punkty, a po kolejnych ewolucjach 5, 6, 7, 8 i 9.
 2. **Statystyki klasy.** To te z podpowiedzi formy i te, które daje jej poziom klasy (`ownStatsOf`). Punkt takiej statystyki działa w całości, każdej innej jak jedna dziesiąta (`others`). Zasoby z wypraw i doświadczenie profesji z pobocznej Siły i Intelektu idą po pełnych punktach, jak dotąd.
@@ -22162,26 +22162,47 @@ Autor, 23.12.2026, wybrał 3413 A: w drużynach i kartach gra losuje rywali z po
 
 ## Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)
 
-Autor: „te statystyki i balans zrób raz a porządnie” i „full focus oraz zasoby na wyrównanie, zbalansowanie i ogarnięcie tego logicznie, nie łatanie, całościowo” (23.12.2026). Do gry wchodzi dopiero, gdy przeczyta jeden opis całości i się zgodzi. Zmienia zasady z 22.12.2026 („Statystyki: co robią i kto je daje”, punkty 2–6 i 8).
+Autor: „te statystyki i balans zrób raz a porządnie” i „full focus oraz zasoby na wyrównanie, zbalansowanie i ogarnięcie tego logicznie, nie łatanie, całościowo” (23.12.2026). Do gry wchodzi dopiero, gdy przeczyta jeden opis całości i się zgodzi. Zastępuje zasady z 22.12.2026 („Statystyki: co robią i kto je daje”, punkty 2–8).
 
-**Statystyki**
+Pierwsza wersja (jedna zasada dla wszystkich, obca statystyka liczona jak jedna dziesiąta, a różnice wyrównywane dziesiątkami liczb umiejętności) przepadła. Autor (23.12.2026): „u jednej klasy statystyka może dawać coś innego niż u drugiej i w innym stopniu. Czy zapomniałeś o tym i znowu na około wszystko robisz?”, „niech te poboczne statystyki, w które gracz może rozdawać punkty też coś dają każdej klasie”, „Mi chodzi przede wszystkim o to, by wszystko miało sens, a nie, że później jakieś leczenie 150% HP albo bezużyteczne statystyki, które nic nie zmieniają albo poboczne statystyki dające więcej niż główne” i „I w tym tkwi cała sztuka - to ma mieć i sens dla gracza i zgadzać się balansem”.
 
-1. **Jedna zasada od pierwszego poziomu.** Do 23.12.2026 statystyka spoza klasy działała do 25. poziomu w całości, a Mądrość i Percepcja nic wtedy nie wzmacniały. Mag zyskiwał więc na początku gry więcej z Siły i Zręczności niż z Intelektu, a Mądrość dawała mu samą manę. Teraz obca statystyka liczy się na każdym poziomie jak jedna dziesiąta, a Mądrość i Percepcja działają od razu. Statystyki klasy są na każdym poziomie najwięcej warte (`test/stat-rule.test.js`).
-2. **Mądrość to jeden procent.** Tyle samo wzmacnia ciosy, leczenie, osłony i mikstury (`statForce`). Druga droga zniknęła wszędzie: mikstury miały własny przelicznik z granicą 50%, leczenia Kleryka dodawały „oraz 1 HP za każde 10 Mądrości”, a przywołańce Pradruida i Ojca Puszczy dostawały HP z Mądrości drugi raz, poza maną. Liczby tych leczeń są podzielone przez to, co zwykle dokłada im Mądrość, a cechy obu Druidów dają HP od razu, więc zwykła postać ma tyle co przedtem.
-3. **Statystyka główna w ciosie** rośnie od 1. poziomu (było od 25.) do dwóch trzecich na 50. Na początku gry więcej daje broń.
-4. **Odzysk HP Kleryka po walce** to część tego, czego nie odzyskują inni: `wisdom` × M / (M + K poziomu), zwykle razem 33–46% brakującego HP. Nigdy nie dochodzi do całości, a każdy punkt coś daje. Przedtem punkt dawał stałe 0,2% i od około 60. poziomu wszystko ponad 100% przepadało.
-5. **Pięści** biją statystyką broni klasy, a nie Siłą.
-6. **Klasy przed pierwszą ewolucją** są wyrównane od nowa: pierwsze umiejętności i to, ile w ciosie daje punkt statystyki na każdym poziomie. Kleryk przegrywał na Arenie prawie wszystko (0–23% wygranych), Mag wygrywał 23–34%. Teraz od 25. poziomu, od którego działa Arena, każda klasa wygrywa mniej więcej od 40 do 60%, a na samotnych wyprawach wszystkie znoszą podobnie silne stwory.
+**Co daje punkt**
 
-**Podpowiedzi i punkty już rozdane**
+1. **Każda klasa ma własną tabelę** (`statGives` w `data/classes.json`, zmiany linii w `data/evolutions.json`, kod w `src/engine/stat-gives.js`): ile daje jej jeden punkt każdej z ośmiu statystyk. Każda statystyka robi jedną zrozumiałą rzecz, u jednych mocniej, u innych słabiej:
+   - **Siła:** główna Wojownika (każdy cios i umiejętność). Pozostałym wzmacnia zwykłe ciosy.
+   - **Zręczność:** główna Łucznika i Cienia, daje im też szybkość i uniki. Pozostałym trochę szybkości i uniku, a linii Gladiatora trzy razy więcej, bo dostaje ją z poziomami klasy.
+   - **Intelekt:** główna Maga i Kleryka. Pozostałym wzmacnia umiejętności.
+   - **Mądrość:** Klerykowi przede wszystkim leczenie, osłony i odzysk HP po walce, Magowi ciosy, obu manę. Pozostałym mikstury i trochę odzysku HP po walce.
+   - **Percepcja:** szansa na krytyk, Łucznikowi i Cieniowi dwa razy większa i razem z siłą krytyka.
+   - **Witalność:** HP, Wojownikowi najwięcej, Magowi najmniej.
+   - **Wytrzymałość:** pancerz, Wojownikowi najwięcej i razem z odpornością na magię.
+   - **Wola:** odporność na magię i na efekty.
+   Siła i Intelekt, którymi broń nie bije, dawały do 0.8.66 HP i odporność na magię (1218 B), czyli to samo co Witalność i Wola, tylko mniej. Dodatek poza walką (1218 D: zasoby z wypraw i doświadczenie profesji) zostaje.
+2. **Kto bije inną statystyką** (Łowca, Strzelec Burzy, Nekromanta, Wielki Inkwizytor), ma ją w miejscu dawnej głównej, ze wszystkim, co tamta dawała.
+3. **HP** to: stała podstawa, HP za poziomy klasy, a do tego punkty i sam poziom postaci. Sam poziom daje każdej klasie tyle samo. Przedtem Łucznik i Cień mieli z samego poziomu nawet trzy czwarte swojego HP, a Wojownik miał go na późnych poziomach o połowę mniej niż oni. Forma ma jedną liczbę `hp`, która mnoży i punkty, i HP z poziomu. Wojownik ma na każdym poziomie najwięcej HP i pancerza.
+4. **Po ewolucji ten sam punkt daje więcej**: statystyka główna i Witalność, więc skok widać od razu w Statystykach. Żadna liczba nie spada ani z poziomem, ani przy ewolucji.
+5. **Jedna podpowiedź dla wszystkich klas:** cztery punkty na dziesięć w główną statystykę, cztery w Witalność, dwa w drugą statystykę klasy (`autoPoints`). Tabele są tak dobrane, że od pierwszej ewolucji ta podpowiedź traci do najlepszego możliwego podziału najwyżej 7% Mocy.
 
-7. **Co podpowiada gra** (`pointSpread` w `data/classes.json` i `data/evolutions.json`) jest teraz osobno od tego, które statystyki są „własne” (`autoPoints`, `ownStatsOf`).
-8. **Kto rozdał punkty po staremu.** Każda postać powyżej 20. poziomu dostaje Zwój Niepamięci (migracja 0296, jak przy zmianach ewolucji z 15.11.2026), więc rozda punkty od nowa za darmo, kiedy zechce. Nic nikomu nie blokuje gry. W trybie uproszczonym i przy „Rozdawaj punkty automatycznie” punkty rozłożone według starej podpowiedzi idą od razu według nowej (`spreadBefore`). Podziału zrobionego ręcznie gra nie rusza.
+**Zasady sensu**, których pilnuje `test/stat-sense.test.js` dla każdej klasy i linii na każdym poziomie:
+
+6. Punkty z kilku poziomów w każdej statystyce coś zmieniają w liczbie, którą gracz widzi, i nigdy niczego nie zabierają. Od 20. poziomu poboczna statystyka daje najwyżej około połowy tego co główna, a wcześniej nigdy więcej niż ona. Druga statystyka klasy i Witalność są warte swoich punktów.
+7. Żadna szansa, redukcja ani odzysk HP nie dochodzi do 100%. Odzysk HP po walce i leczenie rosną z Mądrością tak, że każdy punkt coś daje, ale całości nie przekroczą (`recoveryShare`, `strongerShare`).
+8. **Leczenie: mniejsze, a częstsze.** Autor (23.12.2026): „nawet leczenie powyżej 50% wydaje się absurdalne. A wystarczy tak naprawdę zrobić częstsze a mniejsze leczenie i tyle”. Jedno leczenie, razem z Mądrością, przywraca najwyżej około jednej trzeciej HP, tak samo tarcza z umiejętności używanej co kilka ruchów, a poległy wstaje z mniej niż połową. Modlitwa o zdrowie i duże leczenia linii Uzdrowiciela działają co kilka ruchów zamiast raz na walkę, gdy tylko brakuje tyle HP, ile leczą. Mikstury tak samo (`healingParts` w `src/engine/potions.js`): w walce mikstura przywraca od razu najwyżej 35% HP, a resztę w trzech następnych ruchach pijącego. Gdy walka skończy się wcześniej, reszta wraca od razu po niej. Nikt nie traci: Duża mikstura, Balsam Jagny i Wielki balsam dają razem tyle co dotąd (50, 70 i 85%), a z Mądrością o tyle więcej, ile mówią Statystyki, najwyżej całość.
+9. Osłona z many zatrzymuje najwyżej połowę maks. HP, więc nie opłaca się wkładać w Mądrość wszystkiego.
 
 **Moc**
 
-9. **Moc liczy też osłonę z many i siłę formy.** Osłona z many wchodzi do niej jak HP, bo tym jest w walce. Umiejętności i cecha formy wchodzą jako jedna liczba (`data/form-power.json`), którą mierzy `tools/form-power.mjs`: postać staje do walki z własną kopią o tych samych liczbach, ale bez umiejętności i cechy, w pojedynkach i sama na wyprawach. Przedtem żadna ewolucja nie podnosiła Mocy, a Arkaniście, którego biją przywołańce, spadała o jedną piątą.
-10. **Wieża Przymierzy** waży pomocników samymi liczbami, jak dotąd, więc jej trudność się nie zmienia.
+10. **Moc liczy wszystko, co dają statystyki:** ciosy zwykłe i umiejętności po połowie, osłonę z many jak HP, a leczenie, odzysk HP i mikstury trochę. Umiejętności i cecha formy wchodzą jako jedna liczba (`data/form-power.json`), którą mierzy `tools/form-power.mjs`: postać staje do walki z własną kopią o tych samych liczbach, ale bez umiejętności i cechy, w pojedynkach i sama na wyprawach. Przedtem żadna ewolucja nie podnosiła Mocy, a Arkaniście, którego biją przywołańce, spadała o jedną piątą. Zwykły tryb ocenia przedmiot (▲▼) po tych samych wartościach.
+11. **Wieża Przymierzy** waży pomocników samymi liczbami, jak dotąd.
+
+**Punkty już rozdane**
+
+12. Każda postać powyżej 20. poziomu dostaje Zwój Niepamięci (migracja 0296), więc rozda punkty od nowa za darmo, kiedy zechce. Nic nikomu nie blokuje gry. W trybie uproszczonym i przy „Rozdawaj punkty automatycznie” punkty rozłożone według starej podpowiedzi idą od razu według nowej (`spreadBefore`, stare podpowiedzi w `before.spread` w `data/stat-points.json`). Podziału zrobionego ręcznie gra nie rusza.
+
+**Mocne i słabsze strony**
+
+13. Autor (23.12.2026): „nie musimy wyrównywać form idealnie, ale musisz jasno dać pewne przewagi, że jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w czymś innym i analogicznie reszta” oraz „Koniecznie też wtedy trzeba poinformować jakkolwiek graczy o tym, że klasa radzi sobie lepiej tu lub tu w jakimś sensownym miejscu i w odpowiedni sposób (nie łopatologicznie, tylko ładnie)”. Każda z piętnastu linii ma jeden lub dwa rodzaje walk, w których jest wyraźnie mocniejsza od innych form swojej ewolucji, i jeden lub dwa, w których jest wyraźnie słabsza, te same od pierwszej do piątej formy. Średnio wszystkie formy jednej ewolucji są tak samo mocne. Strony wzięły się z pomiaru walk, a nie z głowy.
+14. **Gdzie gracz to widzi** (`style` pierwszej formy linii: dwa zdania i miejsca; `src/client/fight-style.js`): na karcie ewolucji i na Drzewku ewolucji, a po pierwszej ewolucji także w Statystykach (3428 i 3429 przyjęte). Bez liczb. Przy wyborze klasy nic o tym nie ma (3427 odrzucone, autor: „nowy gracz nie ma pojęcia zielonego o grze i nic mu to nie powie”). Zdania są proste i mówią, skąd bierze się mocna i słabsza strona, zgodnie z tym, co robią wszystkie formy linii. Pierwsza wersja, pełna przenośni, przepadła (3430: „zdania często irracjonalne”).
 
 ## Brama Wypraw: rodzaje bossów (0.8.67, szkic, 23.12.2026)
 

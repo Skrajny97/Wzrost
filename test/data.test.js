@@ -13,7 +13,6 @@ test('the validator catches broken references and schema errors', () => {
   data.classes[0].autoPoints = { strength: 1 };
   assert.deepEqual(validateData(data), [
     'classes.json: podpowiedź warrior ma 1 części zamiast 10',
-    'classes.json: rozkład punktów warrior daje "vitality", którym ta postać nie żyje',
     'regions.json: windfalls-edge ma nieznanego potwora "dragon"',
   ]);
 

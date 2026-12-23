@@ -1,10 +1,12 @@
 // When the heals go out, and what their cards say of it (#508, the author,
 // 19.12.2026): the companion's Wielka odnowa went out when someone fell
 // below half the HP and „odnawia więcej hp niż postać traci”, and the Aura
-// życia's card was „opisana w sposób kompletnie niezrozumiały”. The big
-// heals of the Uzdrowiciel's line now wait for someone below a quarter of
-// the HP (`below`, the mark their cards name), every other heal for
-// someone missing at least what it gives back, the number on its card.
+// życia's card was „opisana w sposób kompletnie niezrozumiały”. Every heal
+// waits for someone missing at least what it gives back, the number on its
+// card. The big heals of the Uzdrowiciel's line, which gave back up to 70% of
+// the HP and so waited for someone below a mark of their own, are small and
+// come every few moves since 23.12.2026 (the author: „wystarczy tak naprawdę
+// zrobić częstsze a mniejsze leczenie”).
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -40,22 +42,26 @@ const firstUse = (evolutionId, skillId, share) => {
 };
 
 describe('the heals wait until they are not wasted (#508)', () => {
-  // Below a quarter of the HP until 22.12.2026, below 25 to 35% since (the
-  // balance of all the forms).
-  test('the big heals wait for someone below the mark their cards name, and then heal at once', () => {
-    for (const [evolutionId, skillId, mark] of [
-      ['healer', 'renewal', 0.25],
-      ['miracle-worker', 'great-renewal', 0.35],
-      ['saint', 'miraculous-healing', 0.35],
+  test('the heals of the Uzdrowiciel\'s line wait for someone missing what they give back, then heal at once and again after a few moves', () => {
+    for (const [evolutionId, skillId] of [
+      ['healer', 'renewal'],
+      ['miracle-worker', 'great-renewal'],
+      ['saint', 'miraculous-healing'],
+      ['archangel', 'divine-healing'],
+      ['seraph', 'breath-of-life'],
     ]) {
-      const { below } = skill(skillId).params;
-      assert.equal(below, mark, skillId);
-      // What it gives is mostly needed at its mark (the author, 16.12.2026:
-      // „leczenie marnowane”).
-      assert.ok((1 - below) / skillParams(skill(skillId), 200, content).heal > 0.5, `${skillId} mostly wasted`);
-      assert.equal(firstUse(evolutionId, skillId, below + 0.1), null, `${skillId} above its mark`);
-      assert.ok(firstUse(evolutionId, skillId, below - 0.05), `${skillId} below its mark`);
+      const { heal } = skillParams(skill(skillId), STAGES[content.evolutionsById[evolutionId].stage][2], content);
+      assert.equal(firstUse(evolutionId, skillId, 1 - 0.6 * heal), null, `${skillId}: too little missing`);
+      assert.ok(firstUse(evolutionId, skillId, 1 - 1.6 * heal), `${skillId}: enough missing`);
       assert.ok(firstUse(evolutionId, skillId, 0.2), `${skillId} at 20% HP`);
+      // A friend at a fifth of its HP is healed as long as it needs it.
+      const healer = form(evolutionId, { only: [skillId], id: 'a0' });
+      const friend = form(evolutionId, { only: [], id: 'a1' });
+      const { events } = simulateFight({ allies: [healer, { ...friend, hp: Math.round(0.2 * friend.maxHp) }], enemies: [gentle(healer.level)], rng: createRng(`znowu:${skillId}`), content, record: true, maxActions: 60 });
+      // No longer hurt enough for another at the end.
+      const after = events.findLast((event) => event.target === 'a1' && event.hp !== undefined).hp / friend.maxHp;
+      const given = healer.skills.find((one) => one.id === skillId).params.heal;
+      assert.ok(1 - after < given + 0.02, `${skillId}: ${(100 * after).toFixed(0)}% HP at the end`);
     }
   });
 

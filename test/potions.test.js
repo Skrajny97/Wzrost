@@ -18,6 +18,7 @@ import {
   faintChances,
   fightPotions,
   fightsText,
+  healingParts,
   kindLine,
   monsterCombatant,
   playerCombatant,
@@ -65,7 +66,9 @@ describe('potions in fights', () => {
     const [drunk, ...more] = drinks(result, 'heal');
     assert.ok(drunk, 'drunk');
     assert.equal(more.length, 0, 'once a fight');
-    assert.equal(drunk.amount, Math.round(0.2 * ally.maxHp));
+    // And a little more with its few points of Mądrość.
+    assert.equal(drunk.amount, Math.round(healingParts(0.2, ally.potionBonus ?? 0, content).now * ally.maxHp));
+    assert.ok(drunk.amount < 0.21 * ally.maxHp);
     assert.equal(drunk.text, `Mira wypija Mniejszą miksturę leczenia: +${drunk.amount} HP.`);
     // The blow before it took HP below 40%.
     const before = result.events[result.events.indexOf(drunk) - 1];
@@ -74,6 +77,34 @@ describe('potions in fights', () => {
     assert.deepEqual(result.drunk, ['lesser-healing']);
     // Without potions the fight draws the same numbers as before.
     assert.equal(drinks(fight('lecz', ally), 'heal').length, 0);
+  });
+
+  // The author, 23.12.2026: „nawet leczenie powyżej 50% wydaje się
+  // absurdalne. A wystarczy tak naprawdę zrobić częstsze a mniejsze leczenie
+  // i tyle”.
+  test('a strong healing potion gives back at most 35% of max HP at once and the rest over the next three moves, never more than there is', () => {
+    for (const potion of content.potions.filter((one) => one.effect.heal))
+      for (const bonus of [0, 0.2, 0.6, 3]) {
+        const { share, now, later, moves } = healingParts(potion.effect.heal, bonus, content);
+        assert.ok(share <= 1, `${potion.name} at +${bonus}: ${share}`);
+        assert.ok(Math.abs(share - Math.min(1, potion.effect.heal * (1 + bonus))) < 1e-9, `${potion.name}: +${bonus} is what the Statystyki say`);
+        assert.ok(now <= 0.35 && later <= 0.35, `${potion.name} at +${bonus}: ${now} at once, ${later} a move`);
+        assert.ok(Math.abs(now + later * moves - share) < 1e-9, `${potion.name}: nothing of it lost`);
+      }
+    const ally = fighter('warrior', null, 0.6);
+    const balm = { id: 'great-healing-balm', accusative: 'Wielki balsam leczenia', amount: 0.85, below: 0.4 };
+    const whole = Math.round(healingParts(0.85, ally.potionBonus ?? 0, content).share * ally.maxHp);
+    const result = fight('balsam', { ...ally, potions: { heal: balm } });
+    const [drunk] = drinks(result, 'heal');
+    assert.equal(drunk.amount, Math.round(0.35 * ally.maxHp));
+    const sips = result.events.filter((event) => event.kind === 'drain' && event.target === ally.id && event.text.includes('dalej działa'));
+    assert.ok(sips.length >= 1 && sips.length <= 3, `${sips.length} sips`);
+    assert.equal(sips[0].text, `Wielki balsam leczenia dalej działa: Mira odzyskuje ${sips[0].amount} HP.`);
+    const got = drunk.amount + sips.reduce((sum, event) => sum + event.amount, 0);
+    assert.ok(got <= whole + 2 && (got >= whole - 2 || sips.at(-1).hp === ally.maxHp), `${got} of ${whole}`);
+    // Each of them as one of the drinker's own moves begins, or as the won
+    // fight ends.
+    assert.ok(result.events.indexOf(sips[0]) > result.events.indexOf(drunk));
   });
 
   test('Borowina, the trait of Czarne Bagno, makes healing give back 5% more HP', () => {
@@ -224,7 +255,8 @@ describe('potions in fights', () => {
     // Focus: Intelekt and Mądrość 10% higher, and the mana they give.
     const unit = (statBoost) => playerCombatant({ character, equipped, name: 'Mira', statBoost }, content);
     const [before, after] = [unit(null), unit({ intellect: 0.1, wisdom: 0.1 })];
-    assert.ok(after.maxMana > before.maxMana && after.wisdom === Math.round(before.wisdom * 1.1), `${before.wisdom} → ${after.wisdom}`);
+    assert.ok(after.maxMana > before.maxMana && after.damageScale > before.damageScale);
+    assert.ok(Math.abs(after.wisdomForce / before.wisdomForce - 1.1) < 0.01, `${before.wisdomForce} → ${after.wisdomForce}`);
     assert.equal(after.maxHp, before.maxHp);
   });
 

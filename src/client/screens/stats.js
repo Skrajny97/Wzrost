@@ -33,7 +33,7 @@ const EFFECTS = [
   // Mądrość gives the heals and the shields.
   { key: 'plain', label: 'zwykłe ciosy', format: percentPoints },
   { key: 'skillPower', label: 'umiejętności', format: percentPoints },
-  { key: 'wisdomForce', label: 'leczenie i osłony', format: percentPoints },
+  { key: 'wisdomForce', label: 'siła leczenia i osłon', format: percentPoints },
   { key: 'maxHp', label: 'maks. HP', format: (v) => `+${formatNumber(v)}` },
   { key: 'regen', label: 'regeneracja', format: (v) => `+${formatPrecise(v)} HP/min` },
   { key: 'reduction', label: 'redukcja obrażeń', format: percentPoints },

@@ -4,8 +4,7 @@
 // sposób (nie łopatologicznie, tylko ładnie)”): a sentence of its fighting
 // and the places of the game it shines in and has it harder, as small
 // pictures with their names. On the card of an evolution, in the
-// Statystyki, in the Drzewko ewolucji and, by the three ways of a class, at
-// the choice of the class.
+// Statystyki and in the Drzewko ewolucji.
 
 import { h } from './dom.js';
 import { state } from './state.js';
@@ -27,41 +26,19 @@ export const styleBlock = (style) =>
 // Drzewko ewolucji.
 export const styleMarks = (style) => h('span', { class: 'style-marks' }, style.shines.map((id) => h('span', { class: 'style-mark', title: texts().places[id] }, placeOfStyle(id), h('span', { class: 'visually-hidden', text: texts().places[id] }))));
 
-// The part of the Statystyki: how the character's line fights, or, before
-// its first evolution, the ways it may take.
+// The part of the Statystyki: how the character's line fights. Before the
+// first evolution there is nothing yet: the names of the places tell a new
+// player nothing (the author, 23.12.2026: „nowy gracz nie ma pojęcia
+// zielonego o grze i nic mu to nie powie”).
 export function fightStyleSection(character) {
   const style = character.evolution?.current?.style;
-  const ways = !style && !character.evolution?.current && classWays(character.classId, { female: character.appearance === 'female' });
   return (
-    (style || ways) &&
+    style &&
     h(
       'section',
       { class: 'fight-style-section', 'aria-labelledby': 'fight-style-title' },
       h('h2', { class: 'section-title', id: 'fight-style-title', text: texts().style }),
-      h('div', { class: 'card fight-style-card' }, style ? styleBlock(style) : ways),
-    )
-  );
-}
-
-// The three ways of a class, each its first evolution's name with the places
-// it shines in. `female`: the names of a woman's look.
-export function classWays(classId, { female = false } = {}) {
-  const ways = state.content.classes.find((one) => one.id === classId)?.ways?.filter((way) => way.style) ?? [];
-  return (
-    ways.length > 0 &&
-    h(
-      'span',
-      { class: 'class-ways' },
-      h('span', { class: 'class-ways-name', text: texts().ways }),
-      ways.map((way) =>
-        h(
-          'span',
-          { class: 'class-way' },
-          h('span', { class: 'class-way-arts', 'aria-hidden': 'true' }, way.style.shines.slice(0, 2).map(placeOfStyle)),
-          h('span', { class: 'class-way-words' }, h('strong', { text: (female && way.nameFemale) || way.name }), h('span', { class: 'class-way-places', text: way.style.shines.map((id) => texts().places[id]).join(', ') })),
-        ),
-      ),
-      h('span', { class: 'class-ways-hint', text: texts().waysHint.replace('{level}', String(state.content.classEvolutionLevels[0])) }),
+      h('div', { class: 'card fight-style-card' }, styleBlock(style)),
     )
   );
 }

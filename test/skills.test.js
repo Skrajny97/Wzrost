@@ -9,6 +9,7 @@ import {
   evolvedSkills,
   learnBlock,
   monsterCombatant,
+  levelHp,
   playerCombatant,
   raiseBlock,
   sharedBonus,
@@ -230,15 +231,14 @@ describe('skills', () => {
     const unit = (classId, level, classLevel) =>
       playerCombatant({ character: { classId, level, classLevel, points: {}, position: 'front' }, equipped: [], name: 'Mira' }, content);
     for (const cls of content.classes) {
-      // A character level alone adds nothing.
-      assert.equal(unit(cls.id, 11, 10).maxHp, unit(cls.id, 10, 10).maxHp);
-      assert.equal(unit(cls.id, 11, 10).maxMana, unit(cls.id, 10, 10).maxMana);
+      // A character level alone adds HP, to every class alike.
+      assert.ok(Math.abs(unit(cls.id, 11, 10).maxHp - unit(cls.id, 10, 10).maxHp - (levelHp(11, content.balance) - levelHp(10, content.balance))) <= 1);
       // A class level adds its class's share; its stats grow too.
       const before = unit(cls.id, 10, 10);
       const after = unit(cls.id, 10, 11);
-      const { hpPerVitality, manaPerWisdom } = content.balance.character;
-      assert.equal(after.maxHp - before.maxHp, cls.perClassLevel.hp + hpPerVitality * (cls.growth.vitality ?? 0));
-      assert.equal(after.maxMana - before.maxMana, cls.perClassLevel.mana + manaPerWisdom * (cls.growth.wisdom ?? 0));
+      const { vitality, wisdom } = cls.statGives;
+      assert.equal(after.maxHp - before.maxHp, cls.perClassLevel.hp + vitality.hp * (cls.growth.vitality ?? 0));
+      assert.equal(after.maxMana - before.maxMana, cls.perClassLevel.mana + wisdom.mana * (cls.growth.wisdom ?? 0));
     }
     // The warrior gains the most HP, the mage the most mana.
     const growth = (id) => content.classesById[id].perClassLevel;
@@ -285,17 +285,21 @@ describe('skills', () => {
     assert.ok(blows.every((event) => event.t === three.events[start].t && event.skill === 'arrow-rain'));
   });
 
-  test('a prayer heals the wounded cleric a lot on its move, once a fight', () => {
+  // „wystarczy tak naprawdę zrobić częstsze a mniejsze leczenie” (the author,
+  // 23.12.2026): once a fight and up to 40% of the HP until then.
+  test('a prayer heals the wounded cleric a little on its move, again and again, with its rest between', () => {
     const cleric = withSkill('cleric', 'prayer-of-health', { hpShare: 0.3 });
     const result = fight('modlitwa', [cleric], [sturdy('boar', 12, 'e0')]);
-    const prayers = result.events.filter((event) => event.kind === 'heal' && event.skill === 'prayer-of-health');
-    assert.equal(prayers.length, 1);
+    const own = moves(result);
+    const prayed = own.map((event, index) => (event.kind === 'heal' && event.skill === 'prayer-of-health' ? index : -1)).filter((index) => index >= 0);
+    const { cooldown } = content.skillsById['prayer-of-health'];
+    assert.ok(prayed.length >= 2, `${prayed}`);
+    for (let i = 1; i < prayed.length; i += 1) assert.ok(prayed[i] - prayed[i - 1] >= cooldown, `${prayed}`);
     const { heal } = skillParams(content.skillsById['prayer-of-health'], 1, content);
-    assert.ok(prayers[0].amount >= Math.round(heal * cleric.maxHp));
-    assert.match(prayers[0].text, /Modlitwa o zdrowie/);
-    assert.equal(skillView(content.skillsById['prayer-of-health'], 1, content).cost, 'Koszt: 14 many, raz na walkę.');
-    // It heals more than the warrior's guard, which gives armour instead.
-    assert.ok(heal > skillParams(content.skillsById.unyielding, 20, content).heal * 2);
+    const first = own[prayed[0]];
+    assert.ok(first.amount >= Math.round(heal * cleric.maxHp) && first.amount < 0.2 * cleric.maxHp, `${first.amount} of ${cleric.maxHp}`);
+    assert.match(first.text, /Modlitwa o zdrowie/);
+    assert.equal(skillView(content.skillsById['prayer-of-health'], 1, content).cost, 'Koszt: 14 many, najwyżej co 6. ruch.');
   });
 
   test('a guard wakes once below its mark: a little HP back and much more armour for a few of its moves', () => {
@@ -310,7 +314,8 @@ describe('skills', () => {
       woke += guards.length;
       if (guards.length === 0) continue;
       const [guard] = guards;
-      assert.ok(guard.amount <= Math.round(heal * warrior.maxHp));
+      // A little more with its Mądrość (wiseParams).
+      assert.ok(guard.amount <= Math.round(1.1 * heal * warrior.maxHp));
       assert.deepEqual([guard.armor, guard.turns], [Math.round(armor * 100), Math.round(turns)]);
       const fade = result.events.findIndex((event) => event.kind === 'fade' && event.skill === 'unyielding');
       if (fade < 0) continue;
@@ -404,7 +409,7 @@ describe('skills', () => {
     assert.deepEqual(slow.targets, ['e0', 'e1']);
     // The author: the slow grows by 1% with each level of the skill.
     const said = (level) => skillView(content.skillsById['frost-gust'], level, content).effect.match(/spowolniony o (\d+)%/)[1];
-    assert.deepEqual([1, 2, 20].map(said), ['46', '47', '65']);
+    assert.deepEqual([1, 2, 20].map(said), ['50', '51', '69']);
   });
 
   test('a fireball burns with fire whatever the staff', () => {

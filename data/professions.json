@@ -723,6 +723,8 @@
     "fightForms": ["walkę", "walki", "walk"],
     "minutesPerFight": 15,
     "healBelow": 0.4,
+    "atOnce": 0.35,
+    "restMoves": 3,
     "healBelowChoices": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7],
     "buffLabels": {
       "speed": "Szybkość: ruchy w walkach +{bonus}%",
@@ -736,6 +738,7 @@
     },
     "texts": {
       "drinkHeal": ["{actor} wypija {potion}: +{amount} HP."],
+      "sipHeal": ["{potion} dalej działa: {actor} odzyskuje {amount} HP."],
       "drinkMana": ["{actor} wypija {potion}: +{amount} many."],
       "drunkHeal": ["Postać wypija {potion}: +{amount} HP."],
       "drunkSpeed": ["Postać wypija {potion}. Ruchy szybsze o {bonus}% przez {fights}."],
@@ -1055,7 +1058,7 @@
       "level": 45,
       "herbs": { "comfrey": 3, "cranberry": 2 },
       "effect": { "heal": 0.5 },
-      "description": "Gęsty rubinowy wywar z Żywokostu i Żurawiny. Zrasta nawet głębokie rany: leczy 50% maks. HP."
+      "description": "Gęsty rubinowy wywar z Żywokostu i Żurawiny. Zrasta nawet głębokie rany: leczy 50% maks. HP. W walce 35% wraca od razu, a reszta w trzech następnych ruchach."
     },
     {
       "id": "greater-mana",
@@ -1140,7 +1143,7 @@
       "level": 75,
       "herbs": { "comfrey": 3, "cranberry": 2, "fern-blossom": 1 },
       "effect": { "heal": 0.7 },
-      "description": "Gęsty, czerwony balsam z Żywokostu, Żurawiny i Kwiatu paproci według przepisu Jagny. Zrasta nawet najgłębsze rany: leczy 70% maks. HP."
+      "description": "Gęsty, czerwony balsam z Żywokostu, Żurawiny i Kwiatu paproci według przepisu Jagny. Zrasta nawet najgłębsze rany: leczy 70% maks. HP. W walce 35% wraca od razu, a reszta w trzech następnych ruchach."
     },
     {
       "id": "fern-brew",
@@ -1167,7 +1170,7 @@
       "level": 105,
       "herbs": { "comfrey": 3, "adders-tongue": 2 },
       "effect": { "heal": 0.85 },
-      "description": "Gęsty, karmazynowy balsam z Żywokostu i Nasięźrzału. Zrasta nawet najgłębsze rany: leczy 85% maks. HP."
+      "description": "Gęsty, karmazynowy balsam z Żywokostu i Nasięźrzału. Zrasta nawet najgłębsze rany: leczy 85% maks. HP. W walce 35% wraca od razu, a reszta w trzech następnych ruchach."
     },
     {
       "id": "bison-hide-brew",

@@ -241,3 +241,15 @@ export function weaponDamage(baseBudget, damageFactor, balance) {
  * @param {number} max
  */
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+// A share of a whole (of the maximum HP or mana, of the damage) made `times`
+// stronger in its odds, share : rest: a small one by almost `times`, a large
+// one by less, and none ever over the whole, so no heal gives back more HP
+// than there are and every point still gives something (the author,
+// 23.12.2026: „jakieś leczenie 150% HP”). A share of the whole or more stays
+// as it is.
+/**
+ * @param {number} share
+ * @param {number} times
+ */
+export const strongerShare = (share, times) => (share <= 0 || share >= 1 ? share : (share * times) / (1 + share * (times - 1)));

@@ -72,7 +72,7 @@
       "vitality": { "hp": 2.2 },
       "endurance": { "armor": 1 },
       "intellect": {},
-      "wisdom": { "blows": 0.8, "mana": 3, "heals": 0.8, "potions": 0.8 },
+      "wisdom": { "blows": 0.8, "mana": 3, "heals": 0.8, "potions": 0.3 },
       "perception": { "crit": 1 },
       "will": { "magicResist": 2, "effectResist": 2 }
     },
@@ -101,7 +101,7 @@
       "vitality": { "hp": 2.5 },
       "endurance": { "armor": 1.5 },
       "intellect": {},
-      "wisdom": { "heals": 1.2, "recovery": 0.5, "blows": 0.6, "mana": 4, "potions": 1.2 },
+      "wisdom": { "heals": 1.2, "recovery": 0.5, "blows": 0.6, "mana": 4, "potions": 0.3 },
       "perception": { "crit": 1 },
       "will": { "magicResist": 2, "effectResist": 2 }
     },
