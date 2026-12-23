@@ -3,7 +3,8 @@
 // different elites from Monday to Saturday and a champion on Sunday for a
 // guild that beat them all; a missed boss waiting (or, by the other rule,
 // closing the way); a bar taken from the members' own attacks, which a
-// member of any level brings down alike; the chests' gold, pieces and
+// member of any level brings down alike, without the podcięcia's part for
+// a member counted alone; the chests' gold, pieces and
 // items, the same for the members who did not attack; and through the
 // API the boss of the day, three attacks a day on all of them, the fall
 // with its chests, the boss of the week, the Sława, the dots, a full bag,
@@ -15,8 +16,11 @@ import { beforeEach, describe, test } from 'node:test';
 
 import {
   GATE_STAGE,
+  beastAttackDamage,
+  conquestGuardianHp,
   createRng,
   expeditionChest,
+  expeditionGuardian,
   gateBosses,
   gateChest,
   gateChestPlan,
@@ -32,6 +36,7 @@ import {
   gateTypical,
   gateWeekly,
   generateItem,
+  guildBeast,
   guildExpedition,
   questPeriod,
   strikeHpGrowth,
@@ -47,6 +52,9 @@ const DAY = 24 * 3600000;
 const rarityIndex = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
 const pieces = (materials) => Object.values(materials).reduce((sum, count) => sum + count, 0);
 const kinds = (missedWaits) => ({ ...content, guilds: { ...content.guilds, gate: { ...rules, missedWaits } } });
+// The bar of `stage` for the members counted (`strengths`), `growth` times
+// as long: with strikeHpGrowth what every guild's boss had until 0.8.66.
+const grown = (stage, level, strengths, growth) => Math.max(1, Math.round(gateTuning(stage, content).attacks * strengths.reduce((sum, one) => sum + one, 0) * gateTypical(level, content) * growth));
 
 describe('the week of bosses', () => {
   test('six different elites and a champion at the end, each in a place of its own, none of the week before', () => {
@@ -141,14 +149,65 @@ describe('the week of bosses', () => {
     assert.equal(gateStrength(3, [], content), 1 + 2 * above);
     // The gear taken off for the boss's coming.
     assert.equal(gateStrength(0.01, [1.2, 1], content), kept * 1.1);
-    const one = gateMaxHp({ stage: 1, level: 60, strengths: [1] }, content);
-    assert.equal(one, Math.round(gateTuning(1, content).attacks * gateTypical(60, content) * strikeHpGrowth(content)));
-    assert.ok(Math.abs(gateMaxHp({ stage: 1, level: 60, strengths: [1, 1, 1] }, content) - 3 * one) <= 2);
+    const two = gateMaxHp({ stage: 1, level: 60, strengths: [1, 1] }, content);
+    assert.equal(two, Math.round(2 * gateTuning(1, content).attacks * gateTypical(60, content) * strikeHpGrowth(content)));
+    assert.ok(Math.abs(gateMaxHp({ stage: 1, level: 60, strengths: [1, 1, 1, 1, 1, 1] }, content) - 3 * two) <= 2);
+  });
+
+  const everyStage = Array.from({ length: gateStages(content) }, (_, index) => index + 1);
+  // Members as strong as the live game's (its quartiles), a very weak one
+  // and a usual one, in turn.
+  const MEASURED = [0.92, 1.4, 2.31, 0.1, 1];
+  const counted = (size) => Array.from({ length: size }, (_, index) => gateStrength(MEASURED[index % MEASURED.length], [], content));
+
+  test('two and more members counted: the bar grows by the classes of the day and the podcięcia, as it did', () => {
+    for (const size of [2, 3, 5, 10, 20, 35]) for (const stage of everyStage) for (const level of [8, 60, 250, 600]) {
+      const strengths = counted(size);
+      assert.equal(gateMaxHp({ stage, level, strengths }, content), grown(stage, level, strengths, strikeHpGrowth(content)), `${size} members, stage ${stage}, level ${level}`);
+    }
+  });
+
+  // A podcięcie strengthens only the Cios of another player's member
+  // (strikePower), so no attack of a member counted alone ever has it. With
+  // its part in the bar the boss took 2.8 to 3.7 of that member's own plain
+  // attacks, of three a day (the review of 0.8.66).
+  test('one member counted: the bar grows by the classes of the day alone, as no podcięcie can help it', () => {
+    const { classDay, undercut } = content.guilds;
+    assert.ok(undercut.hp > 1 && strikeHpGrowth(content) > classDay.hp);
+    for (const stage of everyStage) for (const level of [8, 60, 250, 600]) for (const measured of MEASURED) {
+      const strengths = [gateStrength(measured, [], content)];
+      assert.equal(gateMaxHp({ stage, level, strengths }, content), grown(stage, level, strengths, classDay.hp), `stage ${stage}, level ${level}, strength ${measured}`);
+    }
+    // In its own plain attacks: fewer than it has in a day, for every boss.
+    for (const stage of everyStage) assert.ok(gateTuning(stage, content).attacks * classDay.hp < rules.attacksPerDay, `stage ${stage}`);
+  });
+
+  // The same in play (tools/guild-gate-sim.mjs: a guild of one as strong as
+  // the live game's members, 2.9 attacks a day and no rally). With the
+  // podcięcia's part the boss fell on its day in 0.89 of the tries on Monday,
+  // 0.45 on Saturday and 0.47 on Sunday.
+  test('a member counted alone fells the boss of each day and the Nemezis with its own attacks, without the rally', () => {
+    const falls = (stage) => gateFalls({ size: 1, stage, tactics: 1, most: 1, tries: 200 }, content);
+    for (const stage of everyStage.slice(0, -1)) assert.ok(falls(stage) > 0.88, `${stage}: ${falls(stage)}`);
+    assert.ok(falls(everyStage.at(-1)) > 0.78, `${falls(everyStage.at(-1))}`);
+  });
+
+  test('the Bestia, the Podbój and the route of minutes keep both growths, for one member too', () => {
+    const { classDay, undercut, beast, conquest, expedition } = content.guilds;
+    const both = classDay.hp * undercut.hp;
+    assert.equal(strikeHpGrowth(content), both);
+    for (const level of [8, 60, 250]) {
+      const typical = beastAttackDamage(level, content);
+      assert.equal(guildBeast({ seed: 'a', levels: [level] }, content).maxHp, Math.round(beast.memberAttacks * typical * both));
+      for (const kind of conquest.kinds) assert.equal(conquestGuardianHp({ members: 1, level, kind }, content), Math.round(kind.attacks * typical * both), kind.id);
+      const { guardians } = guildExpedition({ levels: [level] }, content);
+      assert.equal(expeditionGuardian({ stage: 1, level, members: 1, guardians }, content).maxHp, Math.round(expedition.guardians[0].attacks * typical * both));
+    }
   });
 
   test('a member far below the others\' level takes off as much of the bar as one of theirs', () => {
     const [{ monsterId, areaId }] = gateBosses({ seed: 'levels' }, content);
-    const maxHp = gateMaxHp({ stage: 1, level: 150, strengths: [40] }, content);
+    const maxHp = gateMaxHp({ stage: 1, level: 150, strengths: Array.from({ length: 40 }, () => 1) }, content);
     const part = (level) => {
       const one = playerOf('realistic', 'warrior', level, content, 0);
       return gateFight({ character: one.character, equipped: one.equipped, name: 'x', boss: { monsterId, areaId, level: 150, hp: maxHp, maxHp }, seed: 'a' }, content).damage / maxHp;
@@ -295,15 +354,22 @@ describe('the week of bosses through the API', () => {
   test('the bar counts the members in the game lately, each by its own attack', async () => {
     await run('UPDATE characters SET seen_at = ? WHERE name = ?', now - 5 * DAY, 'Tropiciel');
     await view('lowczyni');
-    const alone = await first('SELECT max_hp, strengths, members FROM guild_expedition_guardians WHERE stage = 11');
+    const alone = await first('SELECT max_hp, strengths, members, level FROM guild_expedition_guardians WHERE stage = 11');
     assert.equal(alone.members, 1);
     assert.deepEqual(JSON.parse(alone.strengths).map(([id]) => id), [await idOf('Łowczyni')]);
+    // No podcięcie can help the one counted: only the classes of the day
+    // make its bar longer.
+    const [[own, measured]] = JSON.parse(alone.strengths);
+    assert.equal(alone.max_hp, grown(1, alone.level, [gateStrength(measured, [], content)], content.guilds.classDay.hp));
     now = noon(1);
     await seen('Tropiciel');
     await view('lowczyni');
-    const both = await first('SELECT max_hp, strengths, members FROM guild_expedition_guardians WHERE stage = 12');
+    const both = await first('SELECT max_hp, strengths, members, level FROM guild_expedition_guardians WHERE stage = 12');
     assert.equal(both.members, 2);
     assert.ok(both.max_hp > alone.max_hp, `${both.max_hp} ${alone.max_hp}`);
+    // For two the podcięcia too, as before.
+    const strengths = JSON.parse(both.strengths).map(([id, strength]) => gateStrength(strength, id === own ? [measured] : [], content));
+    assert.equal(both.max_hp, grown(2, both.level, strengths, strikeHpGrowth(content)));
   });
 
   test('three attacks a day on all the bosses together; a boss that is not there and a fourth attack are refused', async () => {
