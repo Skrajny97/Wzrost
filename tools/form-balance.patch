@@ -1689,7 +1689,7 @@ index 2629a097f..33ac0976f 100644
    }
  ]
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index 6e914d4f9..2f37ff391 100644
+index 6e914d4f9..8ab5ef182 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -2694,10 +2694,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
@@ -1708,7 +1708,18 @@ index 6e914d4f9..2f37ff391 100644
            for (const unit of slowed) unit.next += delay * unit.interval;
            if (slowed.length > 0) {
              const one = slowed.length === 1;
-@@ -3011,8 +3014,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2813,7 +2816,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       if (foe.potions?.heal) healPotion(foe, t);
+       if (foe.rally) rally(foe, t);
+     }
+-    if (actor.feat?.kind === 'arcana') actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
++    // A trait that gives mana back each move (Arkana's; Żniwo's, whose blow
++    // alone does little in a long fight once the mana is out).
++    if (actor.feat?.regen) actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
+     // Harmonia żywiołów: the elements of the unit's last move count from now.
+     if (actor.harmony) {
+       for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
+@@ -3011,8 +3016,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
    // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”); since
    // 23.12.2026 on these at a part of it (`soloShare.bosses`), as against
@@ -1719,7 +1730,7 @@ index 6e914d4f9..2f37ff391 100644
    //
    // Leczenie razi (the trait's `aloneSmite`, 1487 B) and Ciosy leczą
    // (`aloneSteal`, 1489 B, 4.12.2026: the form heals by that share of what
-@@ -3042,7 +3045,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3042,7 +3047,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      // companion's share is the companions' (#416), as the character's beside
      // its companions.
      const others = mates.filter((other) => other.isPlayer).length - (unit.companion ? 1 : 0);

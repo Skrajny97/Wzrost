@@ -137,14 +137,22 @@ const orderOf = (key) => {
   const taken = Object.keys(auto).filter((stat) => stat !== 'vitality').sort((a, b) => auto[b] - auto[a] || plain.statIds.indexOf(a) - plain.statIds.indexOf(b));
   return [...taken, ...plain.statIds.filter((stat) => stat !== 'vitality' && !taken.includes(stat))];
 };
-function asForm({ character: own, equipped }, formId, classLevel, variant) {
+// The skills of a class before its evolution: those of one of its three
+// paths, its own first and the next one's after it.
+function skillsBefore(classId, classLevel, turn) {
+  const own = content.skills.filter((skill) => skill.classId === classId && !skill.evolution).map((skill) => skill.id);
+  const points = Math.max(0, Math.min(classLevel, 49) - 9);
+  const top = content.balance.skills.maxLevel;
+  return { ...(points > 0 && { [own[turn % 3]]: Math.min(top, points) }), ...(points > top && { [own[(turn + 1) % 3]]: Math.min(top, points - top) }) };
+}
+function asForm({ character: own, equipped }, formId, classLevel, variant, turn = 0) {
   const classId = classOf(formId);
   const form = formId.startsWith(BEFORE) ? null : content.evolutionsById[formId];
   const key = engine.gearKey(classId, form?.id, content);
   const [from, to] = [orderOf(engine.gearKey(own.classId, own.evolution, content)), orderOf(key)];
   const stat = Object.fromEntries(from.map((id, index) => [id, to[index]]));
   const { evolution: _was, ...kept } = own;
-  const character = { ...kept, classId, ...(form && { evolution: form.id }), classLevel, position: content.classesById[classId].position, skills: form ? evolvedSkills(form, classLevel, content) : typicalCharacter(classId, own.level, content).character.skills, points: {} };
+  const character = { ...kept, classId, ...(form && { evolution: form.id }), classLevel, position: content.classesById[classId].position, skills: form ? evolvedSkills(form, classLevel, content) : skillsBefore(classId, classLevel, turn), points: {} };
   character.points = engine.autoDistribute(character, content);
   const weights = spreadFor(formId, variant);
   if (weights) {
@@ -210,14 +218,16 @@ const SCORE = { win: 1, draw: 0.5, loss: 0 };
 
 function measure({ fighter, index, form, classLevel, variant }) {
   use({ variant, form });
-  const one = asForm(fighter, form, classLevel, variant);
+  const one = asForm(fighter, form, classLevel, variant, index);
   const rivals = formsAt(STAGE).filter((id) => id !== form);
   const lines = { warrior: formsAt(STAGE).filter((id) => classOf(id) === 'warrior').at(-1), archer: formsAt(STAGE).find((id) => classOf(id) === 'archer') };
   const mates = [lines.warrior, lines.archer].map((id) => asForm(fighter, id, classLevel, variant));
   const plan = playerOf('realistic', one.character.classId, Math.max(30, one.character.level), content, 0).plan;
   const companions = companionsOf(plan, one.character.level, index, content);
   const from = STAGE === 0 ? null : (content.evolutionsById[form].from ?? BEFORE + classOf(form));
-  const past = from ? asForm(fighter, from, classLevel, variant) : null;
+  // The path the first form grows from, for the class before it.
+  const path = STAGE === 1 ? content.skills.filter((skill) => skill.classId === classOf(form) && !skill.evolution).findIndex((skill) => skill.id === content.evolutionsById[form].path) : 0;
+  const past = from ? asForm(fighter, from, classLevel, variant, Math.max(0, path)) : null;
   let judged = 0;
   const duel = (attacker, defender, seed) => {
     const fought = engine.arenaDuel({ attacker, defender, seed: `${SALT}${seed}` }, content, { record: false });
@@ -234,15 +244,20 @@ function measure({ fighter, index, form, classLevel, variant }) {
     lone,
     team: again((time) => hardest(one, `team:${index}:${time}`, companions)),
     duels: mean(rivals.flatMap((id) => {
-      const rival = asForm(fighter, id, classLevel, variant);
+      const rival = asForm(fighter, id, classLevel, variant, index + 1);
       return Array.from({ length: seeds }, (_, time) => [duel(one, rival, `duel:${index}:${time}`), 1 - duel(rival, one, `duel:${index}:${time}:d`)]).flat();
     })),
     boss: bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
   };
   const judge = judged / (rivals.length * seeds * 2);
+  // What it is by the numbers: its blows in a time and its HP over those of
+  // the stage's first form on the same character, and what it keeps out.
+  const [now, first] = [one, asForm(fighter, formsAt(STAGE)[0], classLevel, variant)].map((of) => engine.combatValues(of.character, of.equipped, content));
+  const kit = { blow: (now.damage * now.speed * now.spell) / (first.damage * first.speed * first.spell), hp: now.maxHp / first.maxHp, armor: now.reduction, resist: now.magicResist, dodge: now.dodge, crit: now.crit, will: now.effectResist, blowsToFall: first.maxHp / (first.damage * first.spell) };
   return {
     ...found,
     judge,
+    ...kit,
     ...(past && {
       prev: mean(Array.from({ length: 6 }, (_, time) => [duel(one, past, `prev:${index}:${time}`), 1 - duel(past, one, `prev:${index}:${time}:d`)]).flat()),
       step: 1.1 ** (lone - hardest(past, `lone:${index}:0`, [])),
@@ -363,7 +378,7 @@ async function main() {
       if (own.length < LEAST) continue;
       const row = Object.fromEntries(Object.keys(own[0]).map((key) => {
         const values = own.map((one) => one[key]);
-        return [key, Number(mean(values).toFixed(['duels', 'boss', 'judge', 'prev'].includes(key) ? 4 : 2))];
+        return [key, Number(mean(values).toFixed(['solo', 'party', 'lone', 'team'].includes(key) ? 2 : 4))];
       }));
       console.log(`FB ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, form, ...row })}`);
     }
