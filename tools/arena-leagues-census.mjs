@@ -100,8 +100,9 @@ function bands(levels, width) {
 // The leagues of `levels`: the ladder of levels cut at tens so that each
 // character has as few levels around it as can be (the sum of the leagues'
 // spans, each times its characters, the least), a league holding `least`
-// characters at least, and one of ten levels alone `crowd` of them. With
-// `floors` each league there is cut further alone, so none ever moves.
+// characters at least, ten levels counting as twenty unless `crowd` are in
+// them (cutLeagues of the game's src/engine/arena-leagues.js). With `floors`
+// each league there is cut further alone, so none ever moves.
 // Gives the lowest level of each, the highest league first (the last from 1).
 function cut(levels, least, crowd, floors = [1]) {
   return floors.flatMap((floor, index) => {
@@ -117,8 +118,8 @@ function cut(levels, least, crowd, floors = [1]) {
       for (let to = from; to <= top; to += 1) {
         count += mine.filter((level) => cellOf(level) === to).length;
         const above = best[to + 1];
-        if (!above || count < least || (to === from && count < crowd)) continue;
-        const cost = above.cost + count * (to - from + 1);
+        if (!above || count < least) continue;
+        const cost = above.cost + count * (count >= crowd ? to - from + 1 : Math.max(2, to - from + 1));
         if (!best[from] || cost < best[from].cost || (cost === best[from].cost && above.floors.length + 1 < best[from].floors.length)) best[from] = { cost, floors: [...above.floors, from === low ? floor : (from - 1) * 10 + 1] };
       }
     }
@@ -136,8 +137,9 @@ const show = (levels, floors) =>
 // { level, rating }): each part's places by rating, the Punkty Systemu at
 // `shares`[league], everything but the items at `share` (teams, cards).
 // The share of a league, the first whole, the last a quarter, never more
-// than a quarter less than the one above.
-const smooth = (count) => Array.from({ length: count }, (_, index) => 1 - Math.min(0.25, 0.75 / Math.max(1, count - 1)) * index);
+// than a quarter less than the one above: slowly at the top (`curve` 2, the
+// game's) or evenly (1).
+const smooth = (count, curve = 2) => Array.from({ length: count }, (_, index) => (count === 1 ? 1 : Math.max(1 - 0.25 * index, 1 - 0.75 * (index / (count - 1)) ** curve)));
 function rewards(parts, shares, share) {
   const all = { points: 0, gold: 0, legendary: 0, epic: 0, own: new Map() };
   parts.forEach((part, league) =>
@@ -172,9 +174,7 @@ const weekBack = (weeks) => engine.arenaWeek(engine.arenaWeek(now, content).star
 const VARIANTS = [
   ['co najmniej 10, dziesiątka sama od 20', 10, 20],
   ['co najmniej 12, dziesiątka sama od 24', 12, 24],
-  ['co najmniej 12, dziesiątka sama od 30', 12, 30],
   ['co najmniej 15, dziesiątka sama od 30', 15, 30],
-  ['co najmniej 20, dziesiątka sama od 40', 20, 40],
 ];
 
 console.log(`== Tabele tygodnia Areny (tydzień od ${thisWeek}; stan na ${new Date(now + DAY / 24).toISOString().slice(0, 16)}, czas polski)`);
@@ -205,11 +205,29 @@ for (const [name, table, frozen, share] of [
       const after = rewards(parts, smooth(parts.length), share);
       console.log(`  ${title}: lig ${floors.length}: ${show(levels, floors)}`);
       console.log(`    nagrody tygodnia: ${told(after)} (Punkty ${pct(after.points / before.points - 1)}, złoto ${pct(after.gold / before.gold - 1)})`);
+      const even = rewards(parts, smooth(parts.length, 1), share);
+      console.log(`    przy równym spadku udziałów: Punkty Systemu ${even.points} (${pct(even.points / before.points - 1)})`);
+      if (name === 'Pojedynki') {
+        const old = new Map(today.flatMap((part, index) => part.map((one) => [one.id, 1 - 0.25 * index])));
+        for (const [how, curve] of [['wolniejszym u góry', 2], ['równym', 1]]) {
+          const shares = smooth(parts.length, curve);
+          const moves = list.map((one) => Math.round(30 * shares[leagueAt(one.level, floors)]) - Math.round(30 * old.get(one.id)));
+          console.log(`    za to samo 1. miejsce przy spadku ${how}: mniej u ${few(moves.filter((move) => move < 0).length)} postaci (najwięcej o ${Math.max(0, -Math.min(...moves))}), więcej u ${few(moves.filter((move) => move > 0).length)}`);
+        }
+      }
       const spans = floors.map((floor, index) => 10 * ((index ? (floors[index - 1] - 1) / 10 : cellOf(Math.max(...levels))) - (index === floors.length - 1 ? cellOf(Math.min(...levels)) : cellOf(floor)) + 1));
       const moves = list.map((one) => after.own.get(one.id) - before.own.get(one.id));
       const less = moves.filter((move) => move < 0);
       console.log(`    rozpiętość: ${spans.join(', ')}, średnio dla postaci ${Math.round(sum(parts.map((part, index) => part.length * spans[index])) / list.length)}; Punktów Systemu więcej ma ${few(moves.filter((move) => move > 0).length)} postaci, tyle samo ${few(moves.filter((move) => move === 0).length)}, mniej ${few(less.length)}${less.length >= MIN ? ` (średnio o ${(-mean(less)).toFixed(1)})` : ''}`);
     }
+  }
+  // This week's leagues as the game would set them now: from the players of
+  // the week before and of this one.
+  if (weeks[0] === thisWeek && weeks.length > 1) {
+    const own = tables[name].get(thisWeek);
+    const both = new Map([...tables[name].get(weeks[1]), ...own].map((one) => [one.id, one.level]));
+    const floors = cut(own.map((one) => one.level), 12, 24, cut([...both.values()], 12, 24));
+    console.log(`\n-- ${name}: ligi tego tygodnia z postaci obu tygodni (${both.size}), co najmniej 12: ${floors.length}: ${show(own.map((one) => one.level), floors)}`);
   }
   // The leagues a week's players would set for the week after it, and what
   // they are cut into as that week's own players come.
