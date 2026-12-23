@@ -22202,7 +22202,7 @@ Pierwsza wersja (jedna zasada dla wszystkich, obca statystyka liczona jak jedna 
 **Mocne i słabsze strony**
 
 13. Autor (23.12.2026): „nie musimy wyrównywać form idealnie, ale musisz jasno dać pewne przewagi, że jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w czymś innym i analogicznie reszta” oraz „Koniecznie też wtedy trzeba poinformować jakkolwiek graczy o tym, że klasa radzi sobie lepiej tu lub tu w jakimś sensownym miejscu i w odpowiedni sposób (nie łopatologicznie, tylko ładnie)”. Każda z piętnastu linii ma jeden lub dwa rodzaje walk, w których jest wyraźnie mocniejsza od innych form swojej ewolucji, i jeden lub dwa, w których jest wyraźnie słabsza, te same od pierwszej do piątej formy. Średnio wszystkie formy jednej ewolucji są tak samo mocne. Strony wzięły się z pomiaru walk, a nie z głowy.
-14. **Gdzie gracz to widzi** (`style` pierwszej formy linii: jedno, dwa zdania i miejsca; `src/client/fight-style.js`): na karcie ewolucji, w Statystykach, na Drzewku ewolucji i przy wyborze klasy (trzy drogi klasy). Bez liczb. Makiety: 3427–3430.
+14. **Gdzie gracz to widzi** (`style` pierwszej formy linii: dwa zdania i miejsca; `src/client/fight-style.js`): na karcie ewolucji i na Drzewku ewolucji, a po pierwszej ewolucji także w Statystykach (3428 i 3429 przyjęte). Bez liczb. Przy wyborze klasy nic o tym nie ma (3427 odrzucone, autor: „nowy gracz nie ma pojęcia zielonego o grze i nic mu to nie powie”). Zdania są proste i mówią, skąd bierze się mocna i słabsza strona, zgodnie z tym, co robią wszystkie formy linii. Pierwsza wersja, pełna przenośni, przepadła (3430: „zdania często irracjonalne”).
 
 ## Brama Wypraw: rodzaje bossów (0.8.67, szkic, 23.12.2026)
 
