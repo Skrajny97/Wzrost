@@ -1,0 +1,57 @@
+import XCTest
+
+/// Only by hand (ios.yml, a row with the part "ekran"): the game added to
+/// the home screen from Safari, as players without the app have it. Whether
+/// its page runs under the clock there too, as it does in the app.
+@MainActor
+final class HomeScreenTests: XCTestCase {
+    private let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+    private let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    override func setUp() async throws { continueAfterFailure = false }
+
+    /// The first of these names on the screen, tapped.
+    private func tap(_ names: [String], in app: XCUIApplication, scroll: Bool = false) throws {
+        let any = app.descendants(matching: .any).matching(NSPredicate(format: "(label IN %@ OR identifier IN %@) AND elementType IN %@", names, names, [XCUIElement.ElementType.button, .cell, .menuItem, .staticText, .other].map(\.rawValue)))
+        for turn in 0..<8 {
+            if any.firstMatch.waitForExistence(timeout: turn == 0 ? 20 : 3), any.firstMatch.isHittable {
+                any.firstMatch.tap()
+                return
+            }
+            if scroll { app.swipeUp() }
+        }
+        let seen = (app.buttons.allElementsBoundByIndex + app.cells.allElementsBoundByIndex).prefix(60).map { "\($0.identifier)=\($0.label)" }.joined(separator: " | ")
+        print("▶︎ no \(names[0]); on the screen: \(seen)")
+        Host.call("shot ekran-\(names[0].lowercased().filter(\.isLetter))-failed")
+        throw Game.NotThere(description: names[0])
+    }
+
+    func testAddedFromSafari() throws {
+        Host.call("network on")
+        safari.launch()
+        safari.open(URL(string: "https://127.0.0.1:8788/")!)
+        Thread.sleep(forTimeInterval: 12)
+        Host.call("shot ekran-1-safari")
+        do { try tap(["ShareButton", "Udostępnij"], in: safari) } catch {
+            // A newer Safari keeps it in the menu beside the address.
+            try tap(["MoreMenuButton", "PageFormatMenuButton", "Więcej", "Menu strony"], in: safari)
+            try tap(["Udostępnij", "ShareButton", "Udostępnij…"], in: safari)
+        }
+        Thread.sleep(forTimeInterval: 3)
+        try tap(["Do ekranu początkowego", "Dodaj do ekranu początkowego", "Add to Home Screen"], in: safari, scroll: true)
+        Thread.sleep(forTimeInterval: 3)
+        Host.call("shot ekran-2-dodaj")
+        try tap(["Dodaj", "Add"], in: safari)
+        Thread.sleep(forTimeInterval: 4)
+        XCUIDevice.shared.press(.home)
+        let icon = home.icons.matching(NSPredicate(format: "label == %@", "Insight")).firstMatch
+        for _ in 0..<5 where !(icon.exists && icon.isHittable) {
+            home.swipeLeft()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        print("▶︎ icons: \(home.icons.allElementsBoundByIndex.map(\.label).filter { $0.contains("Insight") })")
+        icon.tap()
+        Thread.sleep(forTimeInterval: 12)
+        Host.call("shot ekran-3-gra")
+    }
+}

@@ -196,6 +196,12 @@ jobs:
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/FilmTests
 
+      # Only by hand: the game added to the home screen from Safari.
+      - name: Gra z ekranu początkowego
+        timeout-minutes: 12
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'ekran' }}
+        run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/HomeScreenTests
+
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         with:
