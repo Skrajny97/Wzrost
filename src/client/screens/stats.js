@@ -300,7 +300,7 @@ export function mountStats(container) {
         detailsFold(t('Szczegóły: atrybuty i wartości bojowe'), [
           h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, statRows(character, sources, widest, false)),
           combatValues(character),
-        ]),
+        ], { keep: 'stats' }),
       );
       return;
     }

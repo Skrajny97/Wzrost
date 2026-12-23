@@ -1573,7 +1573,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             detailsFold(t('Pełny opis'), [
               h('p', { class: 'muted', text: starWords('intro', { upgrade, max, percent: Math.round(content.bonus * 100) }) }),
               h('p', { class: 'muted', text: starWords('rule') }),
-            ]),
+            ], { keep: 'stars' }),
           ]
         : [
             h('p', { class: 'muted', text: starWords('intro', { upgrade, max, percent: Math.round(content.bonus * 100) }) }),
@@ -1748,7 +1748,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           // In the simplified mode what the resident does, in one line, and
           // the story under "Pełny opis" (#299).
           simpleMode() && resident.brief
-            ? [h('p', { class: 'muted settlement-resident-story', text: resident.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'muted settlement-resident-story', text: resident.story }))]
+            ? [h('p', { class: 'muted settlement-resident-story', text: resident.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'muted settlement-resident-story', text: resident.story }), { keep: 'story' })]
             : h('p', { class: 'muted settlement-resident-story', text: resident.story }),
         ),
       ),

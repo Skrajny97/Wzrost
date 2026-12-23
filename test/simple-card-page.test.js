@@ -108,4 +108,29 @@ describe('the simplified card of an item the character cannot wear', () => {
     assert.equal(dialog.find((node) => has(node, 'simple-more')).length, 0);
     assert.ok(why() > body().findIndex((node) => has(node, 'favorite-row')));
   });
+
+  // The Statystyki draw themselves anew with every news of the character and
+  // every tap on a stat: „Szczegóły” closed under the player's finger.
+  test('a fold the player opened on a page stays open when the page is drawn anew, until the player leaves it', async () => {
+    const { detailsFold } = await import('../src/client/power.js');
+    const isOpen = (fold) => fold.open === true || fold.attributes.open !== undefined;
+    const toggled = (fold, open) => {
+      fold.open = open;
+      for (const listener of [fold.listeners.toggle].flat()) listener({ currentTarget: fold });
+    };
+    const drawn = (keep) => detailsFold('Szczegóły', [], { keep });
+    globalThis.location.hash = '#/postac/statystyki';
+    const fold = drawn('stats');
+    assert.equal(isOpen(fold), false);
+    toggled(fold, true);
+    assert.equal(isOpen(drawn('stats')), true);
+    // Another fold of the page, and one that is not kept, stay closed.
+    assert.equal(isOpen(drawn('traits')), false);
+    assert.equal(isOpen(detailsFold('Szczegóły', [])), false);
+    toggled(drawn('stats'), false);
+    assert.equal(isOpen(drawn('stats')), false);
+    toggled(drawn('stats'), true);
+    globalThis.location.hash = '#/postac';
+    assert.equal(isOpen(drawn('stats')), false);
+  });
 });

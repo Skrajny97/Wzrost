@@ -22078,6 +22078,12 @@ Gracz zapytał, czemu Arcydruid nie ma zielonej kropki przy Mądrości. Znak pok
 
 Nad statystykami klasy stoi teraz jedno zdanie: „Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.” Przy Mądrości postaci, której przywołańce mają HP z many, ekran mówi też o ich HP. Same podpowiedzi sprawdza osobny pomiar: u Arcydruida Intelekt z Mądrością wypada lepiej niż dzisiejszy podział.
 
+## Tryb uproszczony: „Szczegóły” zostają otwarte (0.8.67, 23.12.2026)
+
+Autor: „Mam nadzieję, że nie zapomniałeś o trybie uproszczonym i żeby w nim wszystko działało”. Przegląd ekranów w tym trybie znalazł błąd: Statystyki, strona towarzysza, Umiejętności, Ewolucja, Rdzeń, mieszkańcy i Awatar rysują się od nowa po każdej nowej wiadomości z serwera i po stuknięciu statystyki, a otwarte „Szczegóły” zwijały się wtedy same. Teraz zostają otwarte, dopóki gracz nie zejdzie z ekranu (`keep` w `detailsFold`, `src/client/power.js`). Zielonych znaków i zdania o nich w tym trybie nie ma, bo punkty rozdaje gra.
+
+`tools/layout-check.cjs` umie teraz przejść wszystkie ekrany w trybie uproszczonym (`--simple`) i na wybranych szerokościach (`--sizes 390,1366`), a na każdym ekranie szuka też „NaN” i „undefined”.
+
 ## Wierzchowce w kawałkach zaraz po wydaniu (0.8.65, 23.12.2026)
 
 Gracze zgłosili po 0.8.64 konie pocięte na kawałki (autor: „u wielu osób jest to zgłoszenie z animacjami”). Telefon trzyma obrazki gry i po wydaniu pierwszy raz pokazuje jeszcze stary (`src/client/_headers`, `stale-while-revalidate`), a 0.8.64 dała wierzchowcom nowe arkusze z inną liczbą i wielkością klatek pod tymi samymi adresami. Nowa gra cięła więc stary arkusz nowymi liczbami, aż do ponownego otwarcia gry.
