@@ -8,6 +8,8 @@
     "before",
     "quietTo",
     "freeReforgeDays",
+    "main",
+    "mainQuick",
     "texts"
   ],
   "properties": {
@@ -20,7 +22,8 @@
       "required": [
         "level",
         "classLevel",
-        "growth"
+        "growth",
+        "spread"
       ],
       "description": "Ile punktów dawała stara zasada.",
       "properties": {
@@ -32,6 +35,7 @@
           "type": "integer",
           "minimum": 0
         },
+        "spread": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } }, "description": "Podpowiedzi „Rozdaj według klasy” sprzed 0.8.67 u klas i form, u których się zmieniły." },
         "growth": {
           "type": "object",
           "additionalProperties": {
@@ -55,35 +59,21 @@
       "minimum": 1,
       "description": "Ile dni od zmiany trwa darmowa zmiana afiksów u Zaklinaczki."
     },
+    "main": { "type": "string", "minLength": 1, "description": "Co daje statystyka, którą bije broń postaci." },
+    "mainQuick": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej też szybkość i uniki." },
     "texts": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "own"
-        ],
+        "minProperties": 1,
+        "description": "Co daje statystyka, którą broń postaci nie bije: own u postaci, która nią żyje (albo pod id klasy, a summons u formy z przywołańcami z many), side u każdej innej.",
         "properties": {
-          "own": {
-            "type": "string",
-            "minLength": 1
-          },
-          "side": {
-            "type": "string",
-            "minLength": 1
-          },
-          "hits": {
-            "type": "string",
-            "minLength": 1
-          },
-          "quick": {
-            "type": "string",
-            "minLength": 1
-          },
-          "summons": {
-            "type": "string",
-            "minLength": 1
-          }
+          "own": { "type": "string", "minLength": 1 },
+          "side": { "type": "string", "minLength": 1 },
+          "mage": { "type": "string", "minLength": 1 },
+          "cleric": { "type": "string", "minLength": 1 },
+          "summons": { "type": "string", "minLength": 1 }
         }
       }
     }
