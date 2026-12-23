@@ -633,7 +633,7 @@
       "type": "object",
       "description": "Wigilia: prezent od Mikołaja (pomysł autora 11.12.2026; src/engine/wigilia.js).",
       "additionalProperties": false,
-      "required": ["from", "until", "film", "poster", "curtain", "rewards", "texts"],
+      "required": ["from", "until", "film", "filmSeconds", "poster", "curtain", "rewards", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "from": {
@@ -659,6 +659,7 @@
           }
         },
         "film": { "type": "string", "pattern": "^/video/[a-z0-9/-]+\\.mp4$", "description": "Film z Mikołajem, w src/client." },
+        "filmSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "Długość filmu w sekundach: koniec dużo wcześniejszy znaczy, że film się nie odtworzył." },
         "poster": { "type": "string", "pattern": "^/video/[a-z0-9/-]+\\.jpg$", "description": "Pierwszy obraz filmu, zanim ruszy." },
         "curtain": { "type": "string", "pattern": "^/video/[a-z0-9/-]+\\.jpg$", "description": "Ostatni obraz filmu, zamknięta kurtyna: pod prezentem, gdy film się skończy albo zostanie pominięty." },
         "rewards": {

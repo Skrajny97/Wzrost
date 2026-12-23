@@ -44265,9 +44265,15 @@ button.siege-tag {
 }
 
 /* Under the gift the film's last picture, the closed curtain, is the
-   stage's own background (wigilia.js): the film itself steps aside. */
-.wigilia--gift .wigilia-film {
+   stage's own background (wigilia.js): the film itself steps aside, and so
+   it does where it cannot play, for its first picture. */
+.wigilia--gift .wigilia-film,
+.wigilia--still .wigilia-film {
   visibility: hidden;
+}
+
+.wigilia--still .wigilia-stage {
+  background-image: var(--poster);
 }
 
 /* Snow lying on the frame's top edge, a little over its sides: lumps of two

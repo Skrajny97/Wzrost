@@ -650,7 +650,7 @@ export function publicContent() {
       decorationCategories: game.winter.decorationCategories,
       snow: game.winter.snow ?? null,
       andrzejki: { texts: game.winter.andrzejki.texts, omens: game.winter.andrzejki.omens.map(({ id, name, kind }) => ({ id, name, kind })) },
-      wigilia: { texts: game.winter.wigilia.texts, film: game.winter.wigilia.film, poster: game.winter.wigilia.poster, curtain: game.winter.wigilia.curtain },
+      wigilia: { texts: game.winter.wigilia.texts, film: game.winter.wigilia.film, filmSeconds: game.winter.wigilia.filmSeconds, poster: game.winter.wigilia.poster, curtain: game.winter.wigilia.curtain },
       // Niebo życzeń (newyear.js), only where it is on (features.js).
       newyear: newYearOn() ? newYearContent(game) : null,
     },

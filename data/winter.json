@@ -300,10 +300,11 @@
     }
   },
   "wigilia": {
-    "$comment": "Wigilia (pomysł autora 11.12.2026; DECISIONS.md, „Wigilia: prezent od Mikołaja”; src/engine/wigilia.js, src/server/wigilia.js, src/client/wigilia.js). Raz na postać, przy wejściu do gry od from do until (czas polski, miesiąc i dzień, godzina), gra pokazuje film z Mikołajem (film, poster) i jego prezent: rewards, zapisane jak dzień kalendarza: goldMinutes to złoto jak za tyle minut wypraw na poziomie postaci, decoration to ozdoba Obozu z decorations, a cosmetics to tło portretu i chowaniec z cosmetics.json. Gdzie WIGILIA to test (wersja testowa), prezent czeka o każdej porze, raz dziennie.",
+    "$comment": "Wigilia (pomysł autora 11.12.2026; DECISIONS.md, „Wigilia: prezent od Mikołaja”; src/engine/wigilia.js, src/server/wigilia.js, src/client/wigilia.js). Raz na postać, przy wejściu do gry od from do until (czas polski, miesiąc i dzień, godzina), gra pokazuje film z Mikołajem (film, poster, długość w sekundach filmSeconds) i jego prezent: rewards, zapisane jak dzień kalendarza: goldMinutes to złoto jak za tyle minut wypraw na poziomie postaci, decoration to ozdoba Obozu z decorations, a cosmetics to tło portretu i chowaniec z cosmetics.json. Gdzie WIGILIA to test (wersja testowa), prezent czeka o każdej porze, raz dziennie.",
     "from": { "month": 12, "day": 24, "hour": 16 },
     "until": { "month": 12, "day": 25, "hour": 3 },
     "film": "/video/wigilia/mikolaj.mp4",
+    "filmSeconds": 21.5,
     "poster": "/video/wigilia/mikolaj.jpg",
     "curtain": "/video/wigilia/kurtyna.jpg",
     "rewards": { "systemPoints": 100, "timePoints": 100, "goldMinutes": 480, "decoration": "sanie", "cosmetics": ["bg-izba", "snowman"] },

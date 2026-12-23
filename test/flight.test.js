@@ -71,7 +71,7 @@ test('the Turoń and the Bies walk without a stop: no picture twice in a row, no
 });
 
 test('a picture that is not of palette numbers is left to the browser', async () => {
-  assert.ok((await sheet('art/mounts/dragon.png')) === null, 'the picture on its card has colours of its own');
+  assert.ok((await sheet('art/board-fortress/fortress.png')) === null, 'more colours than a palette holds');
 });
 
 test('the light of an aura is full about the picture and fades to nothing at its reach', () => {
