@@ -107,10 +107,16 @@ const words = {
   // Who holds the Mac's memory: `top` counts also what is compressed or lent
   // to the graphics, which `ps` leaves out.
   async memory(name) {
-    const [{ stdout: top }, { stdout: vm }] = await Promise.all([run('top', ['-l', '1', '-o', 'mem', '-n', '14', '-stats', 'mem,command']), run('vm_stat')]);
+    const [{ stdout: top }, { stdout: vm }, { stdout: ps }] = await Promise.all([run('top', ['-l', '1', '-o', 'mem', '-n', '14', '-stats', 'mem,command']), run('vm_stat'), run('ps', ['-axo', 'time=,comm='])]);
+    // Processor time so far, in seconds, of those who draw the page.
+    const used = {};
+    for (const [, minutes, seconds, path] of ps.matchAll(/^\s*(\d+):([\d.]+)\s+(.*)$/gm)) {
+      const process = ['WebKit.WebContent', 'WebKit.GPU', 'SimRenderServer', 'SimMetalHost', 'Insight.app/Insight'].find((one) => path.includes(one));
+      if (process) used[process] = Math.round((used[process] ?? 0) + Number(minutes) * 60 + Number(seconds));
+    }
     const pages = Object.fromEntries([...vm.matchAll(/^"?([^":]+)"?:\s+(\d+)\./gm)].map(([, key, count]) => [key, Math.round((Number(count) * 16384) / 1048576)]));
     const at = new Date().toISOString().slice(11, 19);
-    appendFileSync(join(out, 'pamiec.jsonl'), `${JSON.stringify({ at, name, free: pages['Pages free'], wired: pages['Pages wired down'], compressor: pages['Pages occupied by compressor'], compressed: pages['Pages stored in compressor'], anonymous: pages['Anonymous pages'], file: pages['File-backed pages'], top: top.slice(top.indexOf('\nMEM')).trim().split('\n').slice(1).map((line) => line.trim().replace(/\s+/, ' ')) })}\n`);
+    appendFileSync(join(out, 'pamiec.jsonl'), `${JSON.stringify({ at, name, used, free: pages['Pages free'], wired: pages['Pages wired down'], compressor: pages['Pages occupied by compressor'], compressed: pages['Pages stored in compressor'], anonymous: pages['Anonymous pages'], file: pages['File-backed pages'], top: top.slice(top.indexOf('\nMEM')).trim().split('\n').slice(1).map((line) => line.trim().replace(/\s+/, ' ')) })}\n`);
   },
   async network(state) {
     if (state === 'off') closeDoor();

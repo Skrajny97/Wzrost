@@ -37,7 +37,7 @@ export async function newcomer({ base, sql, login, password }) {
   await post('/api/auth/register', { login, email: `${login}@insight.test`, password, adult: true });
   await sql(`UPDATE users SET email_confirmed_at = 1 WHERE login = ${quoted(login)}`);
   await post('/api/auth/login', { identifier: login, password });
-  await post('/api/character', { name: 'Wierzba', classId: 'archer', appearance: 'female' });
+  await post('/api/character', { name: `Wierzba${Date.now().toString(36).replace(/\d/g, (digit) => 'abcdefghij'[digit]).slice(-6)}`, classId: 'archer', appearance: 'female' });
   return { login, password };
 }
 

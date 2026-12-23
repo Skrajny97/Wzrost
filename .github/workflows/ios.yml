@@ -184,7 +184,7 @@ jobs:
 
       # Only by hand: where the memory goes on a new player's first screens.
       - name: Pamięć we wprowadzeniu
-        timeout-minutes: 25
+        timeout-minutes: 35
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'pamiec' }}
         run: |
           bash "$RUNNER_TEMP/tests.sh" InsightUITests/MemoryTests
