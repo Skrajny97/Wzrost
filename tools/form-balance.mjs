@@ -23,7 +23,7 @@
 // (with two allies), how much stronger creatures it stands on explorations
 // alone and with companions (steps of a tenth), the share of the duels won
 // against every other form of the stage, the damage of an attack on the
-// Brama's bosses; and beside them the share of its duels the judge ends
+// Brama's bosses, the battles of three on three (`battle`); and beside them the share of its duels the judge ends
 // (`judge`) and what the form gives over the one before it on the same
 // character: the duels won against it (`prev`) and how much stronger
 // creatures it stands alone (`step`). One line of numbers a form and variant.
@@ -250,6 +250,20 @@ function measure({ fighter, index, form, classLevel, variant }) {
     boss: bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
   };
   const judge = judged / (rivals.length * seeds * 2);
+  // The battles of three on three, each side with the same two companions;
+  // three pairs of them take turns, so that no kind of help decides it all.
+  const battle = STAGE === 0 ? null : (() => {
+    const { level } = one.character;
+    const pairs = ['warrior', 'mage', 'cleric'].map((id, set) => companionsOf(playerOf('realistic', id, Math.max(30, level), content, set).plan, level, set, content).slice(0, 2));
+    const all = formsAt(STAGE);
+    return mean(rivals.flatMap((id) => {
+      const [mine, theirs] = [one, asForm(fighter, id, classLevel, variant, index + 1)].map((of) => ({ ...of, companions: pairs[(index + all.indexOf(form) + all.indexOf(id)) % 3] }));
+      return Array.from({ length: REPEAT }, (_, time) => [
+        SCORE[engine.teamBattle({ attacker: mine, defender: theirs, seed: `${SALT}battle:${index}:${form}:${id}:${time}` }, content, { record: false }).result],
+        1 - SCORE[engine.teamBattle({ attacker: theirs, defender: mine, seed: `${SALT}battle:${index}:${id}:${form}:${time}` }, content, { record: false }).result],
+      ]).flat();
+    }));
+  })();
   // What it is by the numbers: its blows in a time and its HP over those of
   // the stage's first form on the same character, and what it keeps out.
   const [now, first] = [one, asForm(fighter, formsAt(STAGE)[0], classLevel, variant)].map((of) => engine.combatValues(of.character, of.equipped, content));
@@ -257,6 +271,7 @@ function measure({ fighter, index, form, classLevel, variant }) {
   return {
     ...found,
     judge,
+    ...(battle !== null && { battle }),
     ...kit,
     ...(past && {
       prev: mean(Array.from({ length: 6 }, (_, time) => [duel(one, past, `prev:${index}:${time}`), 1 - duel(past, one, `prev:${index}:${time}:d`)]).flat()),
