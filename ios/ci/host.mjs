@@ -93,8 +93,9 @@ const words = {
   async 'confirm-email'() {
     await sql('UPDATE users SET email_confirmed_at = 1 WHERE id = (SELECT MAX(id) FROM users)');
   },
-  async seed() {
-    return JSON.stringify(await seed({ base: inside.origin, sql, login: `gracz${randomBytes(3).toString('hex')}`, password: randomBytes(9).toString('hex') }));
+  // `seed old`: a character whose points wait to be given anew.
+  async seed(kind) {
+    return JSON.stringify(await seed({ base: inside.origin, sql, points: kind !== 'old', login: `gracz${randomBytes(3).toString('hex')}`, password: randomBytes(9).toString('hex') }));
   },
   async network(state) {
     if (state === 'off') closeDoor();

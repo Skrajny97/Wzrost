@@ -187,7 +187,7 @@ jobs:
         run: bash "$RUNNER_TEMP/tests.sh" InsightTests/StoreTests
 
       - name: Droga nowego gracza
-        timeout-minutes: 15
+        timeout-minutes: 25
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'droga' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/JourneyTests
 

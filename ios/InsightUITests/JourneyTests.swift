@@ -71,6 +71,36 @@ final class JourneyTests: XCTestCase {
         }
     }
 
+    /// A character from before the points were given by hand: the window it
+    /// has to go through before anything else, which nothing closes.
+    func testPointsAnew() throws {
+        struct Account: Decodable { let login: String, password: String }
+        Host.call("network on")
+        let account = try JSONDecoder().decode(Account.self, from: Data(Host.call("seed old", timeout: 240).utf8))
+        let game = Game.launch(fresh: true)
+        try game.wait(for: "#view-auth")
+        _ = game.see("""
+            document.querySelector('#login-identifier').value = '\(account.login)';
+            document.querySelector('#login-password').value = '\(account.password)';
+            document.querySelector('#login-form').requestSubmit();
+            return true;
+            """)
+        try step("09 points anew") {
+            try game.wait(for: ".sheet--forced .points-choice--main")
+            game.rest(2)
+        }
+        try step("10 points by hand") {
+            try game.tap(".points-choice:not(.points-choice--main)", toSee: ".sheet--points .points-stat")
+            game.rest(2)
+        }
+        try step("11 points by the class") {
+            try game.tap(".points-forced-top > .button", toSee: ".points-choice--main")
+            try game.tap(".points-choice--main")
+            try game.wait("the window closed") { !game.shows(".sheet--forced") }
+            game.rest(3)
+        }
+    }
+
     /// What the narrator points at, tapped as he asks, until the page is where
     /// it should be (tools/first-steps.cjs does the same in a browser).
     /// The machine stands still for a minute and a half at times, so he is
