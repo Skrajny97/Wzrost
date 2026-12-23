@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'stat-points',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'stat-points', 'form-power',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -455,6 +455,12 @@ function checkReferences(data) {
     if (sum !== 10) errors.push(`${file}: rozkład punktów ${id} ma ${sum} części zamiast 10`);
     for (const stat of Object.keys(spread)) if (!own.has(stat)) errors.push(`${file}: rozkład punktów ${id} daje "${stat}", którym ta postać nie żyje`);
   };
+  // The strength of each form for the Moc (form-power.json): all of them, no
+  // other.
+  const powers = data['form-power'].forms;
+  for (const form of data.evolutions.evolutions) if (powers[form.id] === undefined) errors.push(`form-power.json: brakuje formy "${form.id}" (node tools/form-power.mjs --write)`);
+  for (const id of Object.keys(powers)) if (!data.evolutions.evolutions.some((form) => form.id === id)) errors.push(`form-power.json: nieznana forma "${id}"`);
+
   for (const cls of data.classes) {
     statKeys('classes', cls.id, cls.baseStats, { all: true });
     statKeys('classes', cls.id, cls.growth);
