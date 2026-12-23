@@ -1,0 +1,14 @@
+{
+  "id": "scene-village-market",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, a slavic village market in the late afternoon: a row of simple wooden market stalls with striped and plain canvas awnings on the left and on the right, baskets of apples and cabbages, clay pots, sacks and barrels under the awnings, low timber cottages with thatched roofs behind them, a trodden earth square in front, the lower middle of the picture calm and empty so that one figure can stand there, wide panorama for a background, clear readable shapes, no readable text, no border, no frame, no people, no animals, muted palette of warm browns, dusty reds and deep greens",
+  "style": "src/client/art/places/wanted-board.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
