@@ -548,7 +548,7 @@ export function mountHuts(container, { title, back }) {
   // met on explorations, each a line that opens on its picture, what
   // happened, what the player chose and what came of it.
   function bookCard({ book }) {
-    if (book.pages.length === 0) return h('section', { class: 'huts-build huts-book' }, h('h3', { class: 'section-title', text: t('Księga Bractw') }), line(t('Zapiszą się tu Twoje spotkania z wypraw, które dotyczą tego Bractwa.')));
+    if (book.pages.length === 0) return h('section', { class: 'huts-build huts-book' }, h('h3', { class: 'section-title', text: t('Księga Bractw') }), line(t('Tu zapiszą się zdarzenia z Twoich wypraw związane z tym Bractwem.')));
     const page = (one) => {
       const opened = h('div', { class: 'huts-book-page' });
       return h(
@@ -559,7 +559,7 @@ export function mountHuts(container, { title, back }) {
         opened,
       );
     };
-    return h('section', { class: 'huts-build huts-book' }, h('div', { class: 'huts-book-head' }, h('h3', { class: 'section-title', text: t('Księga Bractw') }), h('span', { class: 'huts-book-count', text: t('{count} z {of} spotkań', { count: book.pages.length, of: book.of }) })), h('div', { class: 'huts-book-pages' }, book.pages.map(page)));
+    return h('section', { class: 'huts-build huts-book' }, h('div', { class: 'huts-book-head' }, h('h3', { class: 'section-title', text: t('Księga Bractw') }), h('span', { class: 'huts-book-count', text: t('{count} z {of} zdarzeń', { count: book.pages.length, of: book.of }) })), h('div', { class: 'huts-book-pages' }, book.pages.map(page)));
   }
 
   async function hear(master, chapter) {
