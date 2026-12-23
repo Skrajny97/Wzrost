@@ -3908,6 +3908,7 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 5. **Od iPhone’a:** ekran bez sieci z „Spróbuj ponownie” (słowa z `offline.html`), krótkie drgnięcia telefonu przy nagrodach i minigrach, okno udostępniania, strony regulaminu w przeglądarce nad grą, ikona i ekran startowy z logo gry.
 6. **Sprawdzone w symulatorze:** moduły strony, zapis ustawień, dźwięki, muzyka, filmy i obrazki na płótnie działają pod własnym adresem aplikacji, więc wyjście awaryjne z planu (otwieranie strony insightrpg.com) nie jest potrzebne. Nowy gracz przechodzi rejestrację, wprowadzenie i pierwszą wyprawę, a po powrocie z poczty gra sama widzi potwierdzony adres. Film i przejście gry powstają na iOS 18, a aplikację buduje i sprawdza też najnowszy system (iOS 26), na którym darmowej maszynie GitHuba brakuje pamięci na całą grę.
 7. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
+8. **Zegar i wycięcie ekranu** (23.12.2026). W aplikacji strona sięga pod zegar, a tam nic nie da się stuknąć. Okno „Rozdaj punkty na nowo” (0.8.64) wypełnia cały ekran, więc „Wróć”, FAQ i „Wyloguj” wypadły właśnie tam. Teraz górny pas zostaje pusty, a najwyższe okna (Wigilia, Niebo życzeń, punkty statystyk) kończą się pod zegarem. W przeglądarce nic się nie zmienia, bo tam ten pas ma 0. Pilnuje tego `test/safe-area.test.js`: każde okno na prawie cały ekran musi zostawiać miejsce u góry.
 
 ## Aplikacja na iPhone’a: logowanie, powiadomienia i zakupy (etap 3, 22.12.2026)
 
@@ -4338,6 +4339,7 @@ Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że tera
    - **Uniesiona noga zawsze się zgina** w kolanie i nad kopytem, a łapa kota podwija się cała. To, co zwisa, nie kołysze się samo: broda Żubra idzie tylko z głową.
    - **Obrazki są od razu w wielkości gry**, więc przeglądarka niczego nie skaluje.
    - **Tygrys** ma za wzór pierwszy obrazek swojego dotychczasowego chodu (`art/references/mounts/sabertooth-walk.png`), bo w pierwszym rysunku brakuje mu ogona i części łap.
+   - **Tygrys, trzecie podejście (po 3364; 3391, przyjęte 23.12.2026, w grze od 0.8.65):** autor o 3364: „to wygląda jakby mu się łapa przednia wyrywała całkowicie nie powinno tak być”. Przednia łapa była wycięta dopiero pod łokciem i kołysała się od punktu wysoko w grzbiecie, a futro barku stało w miejscu, więc góra łapy odjeżdżała od niego do 21 pikseli. Teraz łokieć porusza się tylko o kilka pikseli i futro barku z pręgami idzie razem z nim, przedramię i nadgarstek zginają się jak w dotychczasowym chodzie, a długość łapy jest stała. Krok ma 20 obrazków zamiast 24, żeby tygrys nie musiał sięgać tak daleko.
    - **Wodze** jeźdźców Renifera i Jelenia są narysowane od nowa pod nowy krok, także tych w strojach dawnych bogów (`tools/reindeer-reins.py`).
 3. **Konie obok siebie nie idą już w jednym takcie (brakujący szczegół).** Każdy w drużynie jest w innej chwili kroku, jak Smoki.
 4. **Rysuje sama grafika telefonu** (`src/client/strip.js`, `move` w `src/client/scene-clock.js`). Obrazki kroku leżą na jednym płótnie, które przesuwa się za okienkiem o jeden obrazek. Stare i nowe położenie przypadają na tę samą chwilę animacji, więc ekran nigdy nie pokaże połówek dwóch obrazków (dziesięciotysięczna część kroku przerwy dawała je raz na około 400 klatek). Zwykłe `step-end` też nie ma stanu pośredniego, ale WebKit robi je na wątku strony, trzy razy drożej. Strona nic przy tym nie liczy, dlatego płynniejszy koń kosztuje ją mniej niż dotychczasowy: pięciu jeźdźców 32 ms na sekundę zamiast 57, a jeden 23 zamiast 40 (Chromium, bez aur; z aurami tyle co dotąd).
@@ -22073,6 +22075,18 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 Gracz szukał na karcie przedmiotu ulubionych i nie zauważył szarej gwiazdki. Autor: „można trochę uwydatnić opcję "Ulubiony"” i „może nie aż przycisk pełnej szerokości, ale bardziej widoczne, tylko bez przesady”.
 
 Zamiast szarej pigułki stoi mały przycisk ze złotą gwiazdką: „Dodaj do ulubionych”, a po stuknięciu złoty „Ulubiony” z tym samym zdaniem co dotąd. Kod: `favoriteToggle` w `src/client/screens/character.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Przyciski zamiast odnośników, część druga (0.8.65, 23.12.2026)
+
+Autor: „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ładne przyciski”. Część pierwsza jest wyżej. Tę autor przyjął na stronie ocen (3404–3406).
+
+1. **Trzy formy zamiast podkreślenia.**
+    - Mały przycisk (`quiet-button`) na drobną rzecz: „wszystkie”, „najwięcej”, „nadmiar”, „Anuluj”, „Zgłoś słowa”, „Pokaż całość”, „Zaznacz najsłabsze”, „Nie pamiętam hasła”, a także „Jak to działa?” ze znakiem zapytania i „Zbiórka”, „Ataki”, „Zasady” pod Bramą Wypraw.
+    - Wiersz ze strzałką (`wayRow` w `src/client/ui.js`) tam, gdzie słowa prowadzą w inne miejsce: „W Skrzyni Konta: 1245 szt.”, „Twój towarzysz czeka w Kwaterach.”, „Zaklnij u Zaklinaczki”, „Przejdź do Kowadła”, „Pełne raporty są w Dzienniku”.
+    - Imię albo przedmiot na jasnej plakietce we własnym kolorze (`name-button`, w listach i na czacie `chat-name`): stuknięcie pokazuje postać, towarzysza albo przedmiot.
+2. **„Bezpieczniej: …” i podpowiedź o „Unikaj…”** na ekranie miejsca to też małe przyciski, a „Pomiń wprowadzenie” ma ramkę na pergaminie narratora.
+3. **Podkreślone zostają** adresy, które autor i gracze piszą na czacie i w „Co nowego?”, strony prawne w zdaniach (Regulamin, Polityka prywatności) i „zbuduj Kwatery w obozie” w Karczmie, bo o to podkreślenie prosił autor. Linki mają kolor Systemu zamiast niebieskiego i fioletowego z przeglądarki.
+4. **Test:** `test/client.test.js` pilnuje, żeby w stylach gry nie przybyło podkreślonych odnośników.
 
 ## Węższe ligi na Arenie, także w drużynach i kartach (0.8.65, 23.12.2026)
 

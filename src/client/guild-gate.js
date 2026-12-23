@@ -118,7 +118,7 @@ export function mountGuildGate(container, first) {
         h('h2', { class: 'sheet-title', text: texts.fightTitle }),
         h('p', { class: 'sheet-text', text: attackText(made) }),
         arena.element,
-        made.log.length > 0 && h('details', { class: 'guild-beast-log' }, h('summary', { class: 'how-toggle', text: texts.log }), h('ol', {}, made.log.map((line) => h('li', { text: line })))),
+        made.log.length > 0 && h('details', { class: 'guild-beast-log' }, h('summary', { class: 'quiet-button how-toggle', text: texts.log }), h('ol', {}, made.log.map((line) => h('li', { text: line })))),
       );
       dialog.addEventListener('close', () => arena.stop(), { once: true });
       afterSheet(() => blow(answer, made));
@@ -349,7 +349,7 @@ export function mountGuildGate(container, first) {
     return h(
       'div',
       { class: 'gate-links' },
-      links.map(([id, name, open]) => h('button', { type: 'button', class: 'gate-link', 'data-tool': id, text: name, onClick: open })),
+      links.map(([id, name, open]) => h('button', { type: 'button', class: 'quiet-button gate-link', 'data-tool': id, text: name, onClick: open })),
     );
   }
 
@@ -399,7 +399,7 @@ export function mountGuildGate(container, first) {
     openSheet(
       h('h2', { class: 'sheet-title', text: texts.title }),
       h('ul', { class: 'gate-rules' }, texts.how.map((line) => h('li', { text: line }))),
-      strike && h('details', { class: 'how-more' }, h('summary', { class: 'how-toggle', text: texts.howStrikes }), strike.texts.how.map((line) => h('p', { class: 'muted', text: line }))),
+      strike && h('details', { class: 'how-more' }, h('summary', { class: 'quiet-button how-toggle', text: texts.howStrikes }), strike.texts.how.map((line) => h('p', { class: 'muted', text: line }))),
     );
   }
 

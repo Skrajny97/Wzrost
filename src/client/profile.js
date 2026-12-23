@@ -61,7 +61,7 @@ export async function openProfile(name, { onChange, mention } = {}) {
         profile.worldBossTitle && h('p', { class: 'profile-boss-title' }, icon('trophy', { size: 16 }), h('span', { text: profile.worldBossTitle })),
         h('p', { class: 'profile-levels', text: t('{className} · poziom {level} · klasa {classLevel}', { className: profile.className, level: profile.level, classLevel: profile.classLevel }) }),
         // Its guild, whose card a tap opens (guild-apply.js).
-        profile.guild && h('p', { class: 'profile-levels' }, h('button', { type: 'button', class: 'link-button', text: t('Gildia: {name} [{tag}]', { name: profile.guild.name, tag: profile.guild.tag }), onClick: (event) => withButton(event.currentTarget, () => openGuildCard(profile.guild.id)) })),
+        profile.guild && h('p', { class: 'profile-levels' }, h('button', { type: 'button', class: 'name-button', text: t('Gildia: {name} [{tag}]', { name: profile.guild.name, tag: profile.guild.tag }), onClick: (event) => withButton(event.currentTarget, () => openGuildCard(profile.guild.id)) })),
       ),
     ),
     profile.relation?.state !== 'self' && friendship(profile, onChange, mention),

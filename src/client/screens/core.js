@@ -665,7 +665,7 @@ export function mountCore(container, options) {
         weakest >= count &&
           h('button', {
             type: 'button',
-            class: 'link-button',
+            class: 'quiet-button',
             text: t('Zaznacz najsłabsze: {count}', { count: formatNumber(weakest) }),
             onClick: () => {
               synthesis.chosen = new Set(sorted.slice(0, weakest).map((artifact) => artifact.id));
@@ -675,7 +675,7 @@ export function mountCore(container, options) {
         chosen.length > 0 &&
           h('button', {
             type: 'button',
-            class: 'link-button',
+            class: 'quiet-button',
             text: t('Odznacz wszystkie'),
             onClick: () => {
               synthesis.chosen = new Set();

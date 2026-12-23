@@ -19,7 +19,7 @@ import { openView } from './history.js';
 import { language, t } from './i18n.js';
 import { simpleMode } from './power.js';
 import { call, serverNow } from './state.js';
-import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, confirmAction, openSheet, toast, wayRow, withButton } from './ui.js';
 
 // The address of a hired companion's own page (app.js), and the depth the
 // camp's views keep on the browser history (camp.js), so its "Powrót" and
@@ -369,13 +369,10 @@ export function mountQuarters(holder) {
         { class: 'stack' },
         h('h2', { class: 'section-title', text: t('Towarzysze: {count} z {all}', { count: hired.length, all: places }) }),
         hired.length === 0
-          ? h(
-              'p',
-              { class: 'muted' },
-              t('Nikt tu jeszcze nie mieszka. Towarzyszy zwerbujesz w '),
-              h('a', { href: '#/osada/tavern/companions', text: t('Karczmie') }),
-              t(' w Osadzie.'),
-            )
+          ? [
+              h('p', { class: 'muted', text: t('Nikt tu jeszcze nie mieszka. Towarzyszy zwerbujesz w Karczmie, w Osadzie.') }),
+              wayRow('#/osada/tavern/companions', t('Przejdź do Karczmy')),
+            ]
           : [
               h('p', { class: 'muted', text: t('Stuknij towarzysza, żeby zobaczyć jego statystyki, ekwipunek i umiejętności.') }),
               talkAllButton(hired, apply),

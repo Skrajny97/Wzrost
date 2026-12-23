@@ -129,8 +129,8 @@ export function spiritSaleSheet(spirit, good, back) {
     h(
       'p',
       { class: 'builder-spirit-quick' },
-      h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(range.most) }),
-      surplus !== null && h('button', { type: 'button', class: 'link-button', text: t('nadmiar'), onClick: () => set(surplus) }),
+      h('button', { type: 'button', class: 'quiet-button', text: t('wszystkie'), onClick: () => set(range.most) }),
+      surplus !== null && h('button', { type: 'button', class: 'quiet-button', text: t('nadmiar'), onClick: () => set(surplus) }),
     ),
     h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: back }), sell),
   );

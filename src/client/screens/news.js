@@ -156,7 +156,7 @@ function mountChange(container, id) {
     // A long text is folded, so the votes and the comments stay near.
     const more = h('button', {
       type: 'button',
-      class: 'change-quiet change-more',
+      class: 'quiet-button change-more',
       'aria-expanded': 'false',
       text: t('Pokaż całość'),
       hidden: true,
@@ -425,7 +425,7 @@ function mountTalk(id) {
         message.role && h('span', { class: `chat-role chat-role--${message.role}`, text: `(${message.role})` }),
         h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
         h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: stamp(message.createdAt) }),
-        h('button', { type: 'button', class: 'change-quiet', text: message.own ? t('Usuń') : t('Zgłoś'), onClick: (event) => withButton(event.currentTarget, async () => (message.own ? remove(message) : openComment(message))) }),
+        h('button', { type: 'button', class: 'quiet-button', text: message.own ? t('Usuń') : t('Zgłoś'), onClick: (event) => withButton(event.currentTarget, async () => (message.own ? remove(message) : openComment(message))) }),
       ),
       h('p', { class: 'chat-text' }, hasWay(message) ? withWays(message) : message.text),
       ...translation(message),

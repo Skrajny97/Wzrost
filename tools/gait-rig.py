@@ -118,6 +118,121 @@ class GaitLeg(Limb):
         return angle, now
 
 
+def firm(leg):
+    """A leg without the single pixels that stick out of it where its skin is
+    drawn apart over a bent joint: all of it is two pixels wide at least."""
+    full = np.pad(leg != 0, 1)
+    square = full[:-1, :-1] & full[1:, :-1] & full[:-1, 1:] & full[1:, 1:]
+    return np.where(square[:-1, :-1] | square[1:, :-1] | square[:-1, 1:] | square[1:, 1:], leg, 0).astype(np.uint32)
+
+
+def plugged(out):
+    """No single clear pixel in the middle of it, for the background to glint
+    through: it takes the darkest colour beside it."""
+    around = np.stack([np.pad(out, 1)[a, b] for a, b in ((slice(0, -2), slice(1, -1)), (slice(2, None), slice(1, -1)), (slice(1, -1), slice(0, -2)), (slice(1, -1), slice(2, None)))])
+    light = sum((around >> s & 255).astype(int) for s in (24, 16, 8))
+    darkest = np.take_along_axis(around, light.argmin(0)[None], 0)[0]
+    return np.where((out == 0) & np.all(around != 0, axis=0), darkest, out).astype(np.uint32)
+
+
+def lined(leg, trunk, line):
+    """A leg with its dark line wherever it stands out of the body: a turned
+    paw shows sides that lay on the leg in the drawing."""
+    full = np.pad((leg != 0) | (trunk != 0), 1)
+    edge = ~(full[:-2, 1:-1] & full[2:, 1:-1] & full[1:-1, :-2] & full[1:-1, 2:])
+    light = sum((leg >> s & 255).astype(int) for s in (24, 16, 8))
+    return np.where((leg != 0) & edge & (light > 150), np.uint32(line), leg).astype(np.uint32)
+
+
+def curve(keys):
+    """A smooth line through `keys` (where, what), with the slope of its ends
+    given as the last of the first and the last key."""
+    x, y = [np.array([key[k] for key in keys], float) for k in (0, 1)]
+    n, h = len(x), np.diff(x)
+    rows, right = np.zeros((n, n)), np.zeros(n)
+    rows[0, 0] = rows[-1, -1] = 1
+    right[0], right[-1] = keys[0][2], keys[-1][2]
+    for k in range(1, n - 1):
+        rows[k, k - 1:k + 2] = 1 / h[k - 1], 2 / h[k - 1] + 2 / h[k], 1 / h[k]
+        right[k] = 3 * ((y[k] - y[k - 1]) / h[k - 1] ** 2 + (y[k + 1] - y[k]) / h[k] ** 2)
+    slope = np.linalg.solve(rows, right)
+
+    def at(value):
+        k = int(np.clip(np.searchsorted(x, value) - 1, 0, n - 2))
+        s = (value - x[k]) / h[k]
+        return float((2 * s ** 3 - 3 * s ** 2 + 1) * y[k] + (s ** 3 - 2 * s ** 2 + s) * h[k] * slope[k] + (3 * s ** 2 - 2 * s ** 3) * y[k + 1] + (s ** 3 - s ** 2) * h[k] * slope[k + 1])
+    return at
+
+
+class Arm(Limb):
+    """A cat's foreleg. Its `points`: a place in the shoulder, the elbow, the
+    wrist, the knuckles, the tip of the paw. The elbow goes a few pixels, and
+    the coat of the shoulder with it (gait's `body`), so the leg grows out of
+    the shoulder in every picture; under it the forearm swings and the paw is
+    folded back under the wrist as it is carried forward. While the paw stands
+    the road leads it; in the air the turns pass through those of `swing`,
+    (when, forearm, hand, paw) in degrees backward, into the next stand."""
+
+    def __init__(self, points, plan):
+        super().__init__(points, soft=plan['supple'])
+        self.plan = plan
+        self.fore, self.hand, self.paw = [np.array(b, float) - np.array(a, float) for a, b in zip(points[1:], points[2:])]
+        self.rest_turn = [math.degrees(heading(bone)) for bone in (self.fore, self.hand)]
+        ends = [self.standing(part) for part in (0.0, 0.001, 0.999, 1.0)]
+        share = (1 - plan['carry']) / plan['carry']
+
+        def swung(k, keys):
+            first = (0.0, ends[3][k], (ends[3][k] - ends[2][k]) / 0.001 * share)
+            last = (1.0, ends[0][k], (ends[1][k] - ends[0][k]) / 0.001 * share)
+            return curve([first, *keys, last])
+
+        self.lines = [swung(k, [(key[0], key[k + 1]) for key in plan['swing']]) for k in (0, 1, 2)]
+        self.rise = swung(3, plan['lifted'])
+
+    def standing(self, part):
+        """As it stands: the turns of the forearm, the hand and the paw, and
+        how much lower the elbow is, so that the leg is a straight strut."""
+        plan = self.plan
+        far = plan['far'] * math.cos(math.pi * part)
+        foot = plan['roll'] * float(smooth(np.float64(part), plan['off'], 1.04))
+        toe = np.array([plan['stand'] + plan['travel'] * (0.5 - part), 0.0])
+        knuckles = self.points[-1] + toe - turn(self.paw, (0, 0), foot)
+        strut = (length(self.fore) + length(self.hand)) * 0.9995
+        low = knuckles[1] - math.sqrt(strut ** 2 - (knuckles[0] - self.points[1][0] - far) ** 2) - self.points[1][1]
+        return *self.bend((far, low), toe, foot), low
+
+    def bend(self, elbow, toe, foot):
+        tip = self.points[-1] + (toe - np.array(elbow))
+        way = tip - turn(self.paw, (0, 0), foot) - self.points[1]
+        one, two = length(self.fore), length(self.hand)
+        far = min(length(way), one + two - 0.01)
+        line, open_ = math.degrees(heading(way)), math.degrees(math.acos(max(-1, min(1, (one ** 2 + far ** 2 - two ** 2) / (2 * one * far)))))
+        upper = line - open_
+        wrist = self.points[1] + one * np.array([math.cos(math.radians(upper)), math.sin(math.radians(upper))])
+        lower = math.degrees(heading(tip - turn(self.paw, (0, 0), foot) - wrist))
+        return [tidy(upper - self.rest_turn[0]), tidy(lower - self.rest_turn[1]), foot]
+
+    def stood(self, phase, low):
+        """The leg at this phase of its stride: the turn and the place of each
+        of its points, and how far the elbow goes in the shoulder, which the
+        back takes `low` lower: the leg stays a strut, the shoulder blade
+        gives."""
+        phase %= 1
+        plan, carry = self.plan, self.plan['carry']
+        if phase >= carry:
+            part = (phase - carry) / (1 - carry)
+            elbow = (-plan['far'] * math.cos(math.pi * part), self.rise(part))
+            return *self.pose([0, *[line(part) for line in self.lines]], self.points[0] + elbow), (elbow[0], elbow[1] - low)
+        part = phase / carry
+        *turns, down = self.standing(part)
+        elbow = (plan['far'] * math.cos(math.pi * part), down)
+        goal = want = np.array([plan['stand'] + plan['travel'] * (0.5 - part), 0.0])
+        for _ in range(12):
+            angle, now = self.pose([0, *self.bend(elbow, want, turns[2])], self.points[0] + elbow)
+            want = want + (self.points[-1] + goal - now[-1]) * 0.8
+        return angle, now, (elbow[0], elbow[1] - low)
+
+
 def hoof(phase, plan, front):
     """A hoof at this phase of its own stride: how far ahead of its middle
     place, how high, how it is turned (its toe down), how far the knee is
@@ -199,6 +314,10 @@ class Animal:
         for name, others in plan.get('without', {}).items():
             for other in others:
                 mask[name] &= ~mask[other]
+        self.shine = {}
+        for x, y in plan.get('shine', ()):
+            self.shine[x, y] = whole[y, x]
+            whole[y, x] = min(whole[y - 1, x], whole[y + 1, x], whole[y, x - 1], whole[y, x + 1])
         body = (whole != 0) & ~np.any(list(mask.values()), axis=0)
         for piece in pieces(body)[1:]:
             # A great one is the trunk behind the saddle.
@@ -345,9 +464,15 @@ def gait(animal, frame, count):
     rear = -croup * math.cos(4 * math.pi * (t - 0.31)) - all_of_it * math.cos(4 * math.pi * (t - 0.18))
     height = lambda x: rear + (front - rear) * np.clip((np.asarray(x, float) - plan['back'][0]) / (plan['back'][1] - plan['back'][0]), -0.2, 1.3)
     down = round(float(height(plan['seat'][0])) * plan['scale'])
-    out = {}
+    out, arms = {}, {}
     for name, (points, top, middle, moment) in plan['legs'].items():
         front_leg = name.startswith('fore')
+        if front_leg and 'arm' in plan:
+            # `middle`: how far the leg of the far side is from the near one.
+            arm = Arm(points, {**plan, **plan['arm']})
+            turns, nodes, arms[name] = arm.stood(t - moment, float(height(points[1][0])))
+            out[name] = firm(animal.hung(name, arm, turns, nodes + np.array(middle), middle))
+            continue
         ahead, up, foot, fold, even = hoof(t - moment, plan, front_leg)
         still, root = (0, 20) if front_leg else plan.get('root', (0, 24))
         leg = GaitLeg(points, front_leg, soft=plan.get('supple', 4) if front_leg else plan.get('soft', 4), root=root, still=still)
@@ -362,6 +487,8 @@ def gait(animal, frame, count):
             toe[1] = min(toe[1], middle[1] - 3 * min(1, abs(foot - even) / 30))
         turns, nodes = leg.stand(top, toe, foot, fold, (-slide, 0.0))
         out[name] = animal.hung(name, leg, turns, nodes)
+        if 'arm' in plan:
+            out[name] = firm(out[name])
         if name == 'hind':
             hock = round(float(nodes[np.argmax(leg.bone == 2)][1]) * plan['scale'])
 
@@ -392,6 +519,11 @@ def gait(animal, frame, count):
             (bx, by), (wide, deep), much = plan['blade']
             lean = math.cos(2 * math.pi * (t - plan['legs']['fore'][3] - plan['carry'] / 2))
             dy = dy - much * lean * np.exp(-((x - bx) / wide) ** 2 - ((y - by) / deep) ** 2)
+        if arms:
+            # The coat of the shoulder goes with the elbow under it.
+            (behind, back, front, before), (over, under) = plan['arm']['coat']
+            with_it = smooth(x, behind, back) * (1 - smooth(x, front, before)) * smooth(y, over, under)
+            dx, dy = dx + arms['fore'][0] * with_it, dy + arms['fore'][1] * with_it
         if 'loop' in plan:
             # The loop of the reins hangs behind the head's nod.
             loop = smooth(x, *plan['loop'][:2]) * smooth(y, *plan['loop'][2:])
@@ -429,15 +561,29 @@ def gait(animal, frame, count):
     lower = down / plan['scale']
     saddle = lambda x, y: (np.zeros_like(x), np.full(x.shape, lower))
     trunk = animal.bent('body', body)
+    if arms:
+        # The breast under the reins too, where its coat is drawn together.
+        x0, y0, x1, y1 = plan['arm']['breast']
+        breast = (animal.x > x0) & (animal.y > y0) & (animal.x < x1) & (animal.y < y1)
+        trunk = np.where(breast, lined(trunk, trunk, plan['line']), trunk).astype(np.uint32)
+    for name in arms:
+        out[name] = lined(out[name], trunk, plan['line'])
     if 'buttock' in plan:
         out['hind'] = eased(out['hind'], trunk, round(plan['buttock'] * plan['scale']), hock, np.uint32(plan['line']))
-    layers = [out['hind_far'], out['fore_far'], animal.hung('tail', tail, *tail.pose(sway, at)), trunk, out['hind'], out['fore'], *[animal.bent(name, field) for name, field in (('mane', mane), ('beard', beard)) if name in animal.parts], animal.bent('saddle', saddle), animal.stiff('stirrup', (0, lower, 5 * math.sin(2 * math.pi * (2 * t - 0.4)), plan['strap']))]
+    swing = (0, lower, 5 * math.sin(2 * math.pi * (2 * t - 0.4)), plan['strap'])
+    stirrup = animal.stiff('stirrup', swing)
+    for (x, y), colour in animal.shine.items():
+        # A light on the metal is one pixel in every picture.
+        x, y = turn((x + 0.5, y + 0.5 + lower), (plan['strap'][0], plan['strap'][1] + lower), swing[2])
+        stirrup[math.floor(y * plan['scale']), math.floor(x * plan['scale']) + plan.get('room', (0, 0))[0]] = colour
+    layers = [out['hind_far'], out['fore_far'], animal.hung('tail', tail, *tail.pose(sway, at)), trunk, out['hind'], out['fore'], *[animal.bent(name, field) for name, field in (('mane', mane), ('beard', beard)) if name in animal.parts], animal.bent('saddle', saddle), stirrup]
     # Where the reins of the riders meet its own (tools/reindeer-reins.py).
     bit = None
     if 'bit' in plan:
         dx, dy = body(*(np.array([[value + 0.5]]) for value in plan['bit']))
         bit = [round(float(value + moved[0, 0]) * plan['scale']) for value, moved in zip(plan['bit'], (dx, dy))]
-    return together(layers), down, bit
+    out = together(layers)
+    return plugged(out) if arms else out, down, bit
 
 
 # ---- The grey horse the companions ride ----
@@ -546,7 +692,7 @@ PONY = {
 # Out of the first picture of its walk of November 2026, whose legs, paws and
 # tail are drawn whole (art/references/mounts/sabertooth-walk.png).
 SABERTOOTH = {
-    'drop': [(153, 108), (151, 114)],
+    'drop': [(153, 108), (151, 114)], 'shine': [(110, 67), (111, 68)],
     'dots': True, 'scale': 0.95,
     'cut': {
         'tail': [(55, 43), (50, 48), (44, 53), (40, 57), (33, 57), (29, 54), (27, 47), (23, 45), (18, 46), (19, 55), (24, 60), (31, 65), (40, 65), (47, 62), (52, 59), (55, 56), (55, 51), (57, 46)],
@@ -600,15 +746,25 @@ SABERTOOTH = {
     ],
     'ink': {'K': (16, 8, 8), 'S': (38, 16, 20), 'm': (208, 102, 38), 'd': (182, 86, 37), 'R': (154, 73, 38), 'c': (187, 117, 66), 'B': (176, 139, 108), 'L': (192, 161, 123), 'D': (149, 114, 94)},
     'flesh': [(60, 50), (64, 41), (78, 34), (100, 32), (126, 30), (150, 23), (165, 30), (156, 62), (150, 75), (143, 78), (126, 81), (100, 79), (88, 74), (80, 75), (66, 70), (61, 62)],
-    'copies': {'hind_far': 'hind', 'fore_far': 'fore'}, 'shoulder': {'fore_far': [(127, 80), (126, 62), (128, 51), (133, 55), (137, 59), (140, 62), (141, 68), (143, 80)]},
+    'copies': {'hind_far': 'hind', 'fore_far': 'fore'}, 'shoulder': {'fore_far': [(127, 80), (126, 62), (128, 55), (132, 60), (135, 64), (138, 70), (142, 78), (143, 80)]},
     'far': [(16, 8, 12), (36, 18, 22), (112, 86, 74), (140, 108, 90), (158, 122, 98), (176, 140, 108)], 'dyed': True, 'bright': 170, 'rim': 3, 'dim': 0.8, 'hoof': {'hind': 200, 'fore': 200}, 'line': 0x100808FF,
     'legs': {
         'hind': ([(68, 46), (74, 70), (60, 88), (62, 106), (73, 112.6)], (68, 46), (74, 112.6), 0.0),
-        'fore': ([(136, 40), (134, 74), (137, 97), (139, 107), (151, 114)], (136, 40), (149, 114), 0.25),
+        'fore': ([(134, 58), (134, 76), (138, 99), (141, 109), (151, 114)], None, (0, 0), 0.25),
         'hind_far': ([(68, 46), (74, 70), (60, 88), (62, 106), (73, 112.6)], (74, 45.4), (81, 110.8), 0.5),
-        'fore_far': ([(136, 40), (134, 74), (137, 97), (139, 107), (151, 114)], (142, 39.4), (156, 111.6), 0.75),
+        'fore_far': ([(134, 58), (134, 76), (138, 99), (141, 109), (151, 114)], None, (4, -2.4), 0.75),
     },
-    'buttock': 56, 'slide': 0.12, 'carry': 0.62, 'sink': 0, 'roll': 30, 'curl': 46, 'tuck': (125, 95, 0.36, 0.36, 0.97), 'supple': 7, 'reach': 5, 'lift': (6, 5), 'fold': 52,
+    'arm': {
+        # The elbow goes so `far` ahead and behind, and in the air it is so
+        # much lower (when, how much).
+        'far': 7.0, 'stand': -7.0, 'supple': 5, 'roll': 26, 'off': 0.76,
+        'swing': [(0.09, 25, 76, 54), (0.2, 11, 84, 90), (0.38, -12, 80, 106), (0.6, -36, 62, 90), (0.82, -42, 4, 24)], 'lifted': [(0.12, -3.2), (0.35, -3.6), (0.6, -3.0)],
+        # Where it takes the coat with it: wholly from the second column to
+        # the third, not before the first nor after the fourth; from the upper
+        # row on, wholly from the lower.
+        'coat': ((112, 128, 141, 157), (34, 74)), 'breast': (140, 63, 164, 84),
+    },
+    'buttock': 56, 'slide': 0.12, 'carry': 0.62, 'sink': 0, 'roll': 30, 'curl': 46, 'reach': 5, 'lift': (6, 5), 'fold': 52,
     'heave': (0.8, 0.8, 0.9), 'blade': ((132, 32), (13, 14), 1.9),
     'back': (68, 134), 'neck': ((134, 46), (160, 28)), 'nod': 2.0, 'skull': (174, 38), 'loop': (158, 168, 50, 58),
     'seat': (93, 37), 'strap': (107, 48),
@@ -719,7 +875,7 @@ STAG = {
 
 
 # How many pictures each has in a stride: a small one steps quicker.
-PLANS = {'sabertooth': (SABERTOOTH, 24), 'bison': (BISON, 24), 'reindeer': (REINDEER, 24), 'stag': (STAG, 24), 'horse': (HORSE, 24), 'companion-horse': (GREY, 24), 'steed': (STEED, 24), 'pony': (PONY, 20)}
+PLANS = {'sabertooth': (SABERTOOTH, 20), 'bison': (BISON, 24), 'reindeer': (REINDEER, 24), 'stag': (STAG, 24), 'horse': (HORSE, 24), 'companion-horse': (GREY, 24), 'steed': (STEED, 24), 'pony': (PONY, 20)}
 
 
 def frames(name, image):
