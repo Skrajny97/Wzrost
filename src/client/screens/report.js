@@ -775,7 +775,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
                     'button',
                     {
                       type: 'button',
-                      class: 'link-button item-name',
+                      class: 'name-button item-name',
                       vars: { '--rarity': best.color },
                       'aria-label': t('{name}: pokaż przedmiot', { name: best.name }),
                       onClick: () => findSheet(best),
@@ -990,7 +990,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
                 'button',
                 {
                   type: 'button',
-                  class: 'link-button item-name',
+                  class: 'name-button item-name',
                   vars: { '--rarity': item.color },
                   'aria-label': t('{name}: pokaż przedmiot', { name: item.name }),
                   onClick: () => (part.own ? findSheet(item) : openSheet(itemDetails(item))),

@@ -2085,7 +2085,7 @@ export function mountCombat(container, { params, navigate }) {
     };
     // Opens the condensed screen's "Opcje wyprawy" (compactPage below).
     let openOptions = null;
-    const avoidLink = h('button', { type: 'button', class: 'threat-avoid', onClick: toAvoid });
+    const avoidLink = h('button', { type: 'button', class: 'quiet-button threat-avoid', onClick: toAvoid });
     const adviceLine = h('p', { class: 'threat-gauge-advice', hidden: true });
     let safer = null;
     const saferLink = h('a', {

@@ -22060,3 +22060,15 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 4. **Dłuższa kolejka zleceń** to czwarta karta Rozszerzeń: następny krok (5, potem 8 zleceń) z godzinami i ceną, a po obu „Kupione”. Widać ją, gdy postać ma otwarte Profesje. Miejsca, godziny, ceny i zasady się nie zmieniły (3143 A), a okno „Więcej miejsc” w kolejce znikło. „Oddaj kupione miejsca” zostaje w kolejce.
 5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
 6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.
+
+## Przyciski zamiast odnośników, część druga (23.12.2026, czeka na zgodę autora)
+
+Autor: „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ładne przyciski”. Część pierwsza jest wyżej. Ta zmienia wygląd wielu ekranów, więc do gry wchodzi dopiero po jego zgodzie na stronie ocen.
+
+1. **Trzy formy zamiast podkreślenia.**
+    - Mały przycisk (`quiet-button`) na drobną rzecz: „wszystkie”, „najwięcej”, „nadmiar”, „Anuluj”, „Zgłoś słowa”, „Pokaż całość”, „Zaznacz najsłabsze”, „Nie pamiętam hasła”, a także „Jak to działa?” ze znakiem zapytania i „Zbiórka”, „Ataki”, „Zasady” pod Bramą Wypraw.
+    - Wiersz ze strzałką (`wayRow` w `src/client/ui.js`) tam, gdzie słowa prowadzą w inne miejsce: „W Skrzyni Konta: 1245 szt.”, „Twój towarzysz czeka w Kwaterach.”, „Zaklnij u Zaklinaczki”, „Przejdź do Kowadła”, „Pełne raporty są w Dzienniku”.
+    - Imię albo przedmiot na jasnej plakietce we własnym kolorze (`name-button`, w listach i na czacie `chat-name`): stuknięcie pokazuje postać, towarzysza albo przedmiot.
+2. **„Bezpieczniej: …” i podpowiedź o „Unikaj…”** na ekranie miejsca to też małe przyciski, a „Pomiń wprowadzenie” ma ramkę na pergaminie narratora.
+3. **Podkreślone zostają** adresy, które autor i gracze piszą na czacie i w „Co nowego?”, strony prawne w zdaniach (Regulamin, Polityka prywatności) i „zbuduj Kwatery w obozie” w Karczmie, bo o to podkreślenie prosił autor. Linki mają kolor Systemu zamiast niebieskiego i fioletowego z przeglądarki.
+4. **Test:** `test/client.test.js` pilnuje, żeby w stylach gry nie przybyło podkreślonych odnośników.

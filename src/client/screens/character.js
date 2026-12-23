@@ -28,7 +28,7 @@ import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, serverNo
 import { scrapperSheet } from '../scrapper.js';
 import { slideInRow } from '../slide-row.js';
 import { itemTip, setTipRenderer } from '../item-tip.js';
-import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemLink, systemPanel, toast, withButton } from '../ui.js';
+import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemLink, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import { bust } from './select.js';
 import { bagListing } from '../market-sell.js';
 import { wearersFrame } from './market.js';
@@ -820,10 +820,10 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const table = state.character.camp.buildings.find((building) => building.crafts);
     if (chest === 0 && waiting === 0) return null;
     return h(
-      'p',
+      'div',
       { class: 'bag-elsewhere' },
-      waiting > 0 && h('a', { class: 'link-button', href: table ? `#/oboz/${table.id}` : '#/oboz', text: t('W kolejce Stołu rozbiórki: {count} szt.', { count: formatNumber(waiting) }) }),
-      chest > 0 && h('a', { class: 'link-button', href: '#/oboz/skrzynia-konta', text: t('W Skrzyni Konta: {count} szt.', { count: formatNumber(chest) }) }),
+      waiting > 0 && wayRow(table ? `#/oboz/${table.id}` : '#/oboz', t('W kolejce Stołu rozbiórki: {count} szt.', { count: formatNumber(waiting) })),
+      chest > 0 && wayRow('#/oboz/skrzynia-konta', t('W Skrzyni Konta: {count} szt.', { count: formatNumber(chest) })),
     );
   }
 
@@ -2617,14 +2617,9 @@ export function enchanterLink(item, { id = item.id, away = false } = {}) {
     h('p', { class: 'compare-title', text: t('Zaklinaczka') }),
     h('p', { class: 'system-hint', text: hint }),
     !away &&
-      h('a', {
-        class: 'link-button',
-        href: '#/osada/enchanter',
-        onClick: () => {
-          state.enchantItem = id;
-          closeSheet();
-        },
-        text: reforge || imbue ? t('Zaklnij u Zaklinaczki') : starWords('cardButton'),
+      wayRow('#/osada/enchanter', reforge || imbue ? t('Zaklnij u Zaklinaczki') : starWords('cardButton'), () => {
+        state.enchantItem = id;
+        closeSheet();
       }),
   );
 }
@@ -2670,7 +2665,7 @@ function anvilPart(item, busy, open, { send, reopen }) {
       anvil.cap === 0
         ? t('Zbuduj Kowadło w obozie, żeby ulepszać przedmioty.')
         : t('Kowadło na poziomie {level} ulepsza do +{level}. Rozbuduj je w obozie, żeby iść wyżej.', { level: anvil.cap });
-    return h('div', { class: 'compare anvil' }, title, h('p', { class: 'system-hint', text: hint }), h('a', { class: 'link-button', href: '#/oboz/anvil', onClick: closeSheet, text: t('Przejdź do Kowadła') }));
+    return h('div', { class: 'compare anvil' }, title, h('p', { class: 'system-hint', text: hint }), wayRow('#/oboz/anvil', t('Przejdź do Kowadła'), closeSheet));
   }
   const mine = atHand(state.character);
   const have = Object.fromEntries(walletEntries(mine).map((entry) => [entry.id, entry]));

@@ -357,7 +357,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           playersOpen = fold.open;
         },
       },
-      h('summary', { class: 'how-toggle', text: say(texts.lotteryPlayers, { tickets: lottery.players.length }) }),
+      h('summary', { class: 'quiet-button how-toggle', text: say(texts.lotteryPlayers, { tickets: lottery.players.length }) }),
       h(
         'ul',
         { class: 'casino-player-list' },
@@ -365,7 +365,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           h(
             'li',
             {},
-            h('button', { type: 'button', class: 'link-button', text: player.name, onClick: () => openProfile(player.name) }),
+            h('button', { type: 'button', class: 'name-button', text: player.name, onClick: () => openProfile(player.name) }),
             player.guildTag && [' ', guildTag(player.guildTag)],
             player.multiplier > 1 && [' ', h('span', { class: 'casino-player-multiplier', text: times(player.multiplier) })],
           ),

@@ -269,7 +269,7 @@ function openNewYear() {
       tiles,
       gives,
       h('div', { class: 'newyear-days' }, day(words().eveDay, eveLit, view.eve), day(words().newDay, !view.eve && got, !view.eve), h('span', { class: 'newyear-both' }, icon('trophy', { size: 16 }), h('span', { text: words().both }))),
-      !view.eve && h('button', { type: 'button', class: 'link-button newyear-again', onClick: show }, icon('play', { size: 16 }), words().show),
+      !view.eve && h('button', { type: 'button', class: 'quiet-button newyear-again', onClick: show }, icon('play', { size: 16 }), words().show),
     );
   }
 

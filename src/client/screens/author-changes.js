@@ -98,7 +98,7 @@ export function createChangeRatings({ read, write, render }) {
     await load();
     await unfold(unfolded);
   };
-  const quiet = (text, run) => h('button', { type: 'button', class: 'change-quiet', text, onClick: (event) => withButton(event.currentTarget, run) });
+  const quiet = (text, run) => h('button', { type: 'button', class: 'quiet-button', text, onClick: (event) => withButton(event.currentTarget, run) });
 
   const commentItem = (comment) =>
     h(

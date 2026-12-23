@@ -27,7 +27,7 @@ export function howItWorks(lead, rest, { system = false } = {}) {
     'div',
     { class: 'how' },
     lead && line(lead),
-    h('details', { class: `how-more${system ? ' how-more--system' : ''}` }, h('summary', { class: 'how-toggle', text: t('Jak to działa?') }), [rest].flat().map(line)),
+    h('details', { class: `how-more${system ? ' how-more--system' : ''}` }, h('summary', { class: 'quiet-button how-toggle' }, icon('help', { size: 16 }), t('Jak to działa?')), [rest].flat().map(line)),
   );
 }
 
@@ -87,6 +87,15 @@ export function splitLead(text) {
 // A System message's way to where it points (the author: 314 A), as a
 // button under its words.
 export const systemLink = (href, text) => h('a', { class: 'button button--system button--small system-action', href, text });
+
+// The way to another place of the game that its words name („W Skrzyni
+// Konta: 1245 szt.”), the whole row to tap: one of the three forms that took
+// the place of underlined links (the author, 23.12.2026: „wszędzie z takich
+// hiperlinków trzeba zrezygnować i dać ładne przyciski”). The others are
+// classes alone: `quiet-button`, a small button for a small thing („wszystkie”,
+// „Zgłoś słowa”), and `name-button`, a name on a plate of its own colour that
+// shows what it names (styles.css).
+export const wayRow = (href, text, onClick = null) => h('a', { class: 'way-row', href, onClick }, h('span', { text }), icon('chevron', { size: 18 }));
 
 // The tag of a character's guild in square brackets beside its name, or
 // nothing (the author: "koło nicka na czacie ogólnym i wszędzie powinien
