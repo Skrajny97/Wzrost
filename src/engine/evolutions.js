@@ -216,7 +216,7 @@ export function perClassLevelOf(character, content) {
 /**
  * @param {Character} character
  * @param {Content} content
- * @returns {{ levelHp?: number }}
+ * @returns {{ levelHp?: number | number[][] }}
  */
 export function levelHpOf(character, content) {
   let form = evolutionOf(character, content);

@@ -27,9 +27,11 @@
         }
       },
       "levelHp": {
-        "type": "number",
-        "minimum": 0,
-        "description": "HP za sam poziom postaci: levelHp × poziom × (1 + poziom / statRule.levelHpDouble), od poziomów z balance.statRule (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). Dobrane tak, żeby zwykła postać klasy znosiła tyle co przed zmianą statystyk."
+        "anyOf": [
+          { "type": "number", "minimum": 0 },
+          { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": [{ "type": "integer", "minimum": 1 }, { "type": "number", "minimum": 0 }] } }
+        ],
+        "description": "HP za sam poziom postaci: levelHp × poziom × (1 + poziom / statRule.levelHpDouble), od poziomów z balance.statRule (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). Jedna liczba na każdy poziom albo punkty [poziom postaci, liczba] rosnącym poziomem, prosto między dwoma (23.12.2026). Dobrane tak, żeby zwykła postać klasy znosiła tyle co przed zmianą statystyk."
       },
       "levelMana": {
         "type": "number",
