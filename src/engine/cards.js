@@ -56,6 +56,7 @@ import { isUnlocked } from './unlocks.js';
 /** @typedef {{ key: number, id: string, level: number, used: boolean }} EffectCard A side's effect card in a match (976, 977): its place among the side's effects, its id and level, and whether it is played. */
 /** @typedef {{ key: number, target?: number }} EffectUse An effect card played in a round: its key, and the side's own card it works on (target own: the card's key) or the other side's line (target rival). */
 /** @typedef {EffectUse & { id: string, kind: string, power: number, misses?: number }} EffectLog An effect card as a round's account tells it: its id, kind and strength, and how many blows Mgła made miss. */
+/** @typedef {{ owned?: Iterable<string>, maxed?: Iterable<string>, back?: Iterable<string>, complete?: boolean }} CardHave What a source of cards asks of the character's collection (cardHave): the cards it has got, those done, those below their top level again for copies it gave away, and whether every card is done. */
 /** @typedef {{ classId: string, stage: number, used: boolean }} Hero A side's hero: its class, its evolution's stage (0 for none) and whether its skill is used. */
 /** @typedef {{ card: number, target?: number, type?: string, swap?: number }} SkillUse A hero's skill as a turn uses it: the player's card it works on, and the rival's line aimed at (aim), the new type (shift) or the reserve's card swapped in (swap). */
 /** @typedef {SkillUse & { kind: string }} RivalPlan The rival's hero's skill in this round (rivalSkill, 900 A): its kind, the rival's card it works on, and the player's line aimed at (aim), the new type (shift) or the reserve's card swapped in (swap). */
@@ -310,6 +311,113 @@ export function cardView(id, level, content, extra = {}) {
   };
 }
 
+// --- What the character has, for the sources of cards -----------------------
+
+// The collection as every source of cards weighs it (23.12.2026): `ids`, the
+// cards of the set (every creature's, or every effect card), `copies` those
+// the character holds and `given` its own copies that left it (the Skrzynia
+// Konta, the Targowisko, the Wymiana). A copy given away counts as still
+// there (`had`), so giving cards away changes nothing in what the sources
+// prefer: `owned` the cards got, `maxed` those done (their top level had),
+// and the collection `complete` once every card of the set is done, and it
+// stays so. `back`: the cards below their top level now, some of whose
+// copies were given away: the preference may leave them out, and then each
+// comes at the odds of any card in a plain draw, no more often (drawCard).
+/**
+ * @param {Iterable<string>} ids
+ * @param {Map<string, number>} copies
+ * @param {Map<string, number>} given
+ * @param {Content} content
+ * @returns {{ had: Map<string, number>, owned: string[], maxed: string[], back: string[], complete: boolean }}
+ */
+export function cardHave(ids, copies, given, content) {
+  const top = cardRules(content).stats.maxLevel;
+  const all = [...ids];
+  /** @type {Map<string, number>} */
+  const had = new Map();
+  for (const id of all) {
+    const count = (copies.get(id) ?? 0) + (given.get(id) ?? 0);
+    if (count > 0) had.set(id, count);
+  }
+  const maxed = all.filter((id) => (had.get(id) ?? 0) >= top);
+  return {
+    had,
+    owned: [...had.keys()],
+    maxed,
+    back: all.filter((id) => (given.get(id) ?? 0) > 0 && (copies.get(id) ?? 0) < top),
+    complete: all.length > 0 && maxed.length === all.length,
+  };
+}
+
+// The place of `roll` (0 to 1) in a list, all alike.
+/**
+ * @template T
+ * @param {T[]} list
+ * @param {number} roll
+ * @returns {T}
+ */
+const placeOf = (list, roll) => list[Math.min(list.length - 1, Math.floor(roll * list.length))];
+
+// One card of a source by one draw (`roll`): of `from`, the cards it
+// prefers, all alike. A card of `back` it leaves out has the place it would
+// have in a plain draw among `all` the source's cards (one in all of them),
+// and the rest of the roll is the preferred ones'. Null when it falls on
+// none.
+/**
+ * @param {string[]} all
+ * @param {string[]} from
+ * @param {Set<string>} back
+ * @param {number} roll
+ * @returns {string | null}
+ */
+function drawCard(all, from, back, roll) {
+  const preferred = new Set(from);
+  const apart = back.size > 0 ? all.filter((id) => back.has(id) && !preferred.has(id)) : [];
+  const share = apart.length > 0 ? apart.length / all.length : 0;
+  if (roll < share) return placeOf(apart, roll / share);
+  return from.length > 0 ? placeOf(from, (roll - share) / (1 - share)) : null;
+}
+
+// One card of `pools` (each rarity's weight and cards) by two draws: its
+// rarity by the weights, then a card of it. While the collection is not
+// `complete`, one that is not done (`maxed`): of the rarity drawn, else, when
+// that one has none left, of the others by their weights; none of `found`,
+// and a card of `back` as in drawCard. Once it is complete, or when nothing
+// is left that is not done, any card of the rarity, all alike: a copy past
+// the top level. `least`: only the rarities from that place of `pools` up,
+// while they have a card (the last card of a pack). Null without cards.
+/**
+ * @param {{ weight: number, ids: string[] }[]} pools
+ * @param {[number, number]} rolls
+ * @param {CardHave & { found?: Iterable<string>, least?: number }} have
+ * @returns {string | null}
+ */
+function drawByWeight(pools, [rarityRoll, cardRoll], { maxed = [], back = [], complete = false, found = [], least = 0 }) {
+  const out = new Set(found);
+  const done = new Set(complete ? [] : maxed);
+  const gone = new Set(complete ? [] : back);
+  const open = pools.map(({ weight, ids }, place) => {
+    const all = ids.filter((id) => !out.has(id));
+    return { weight, place, all, left: all.filter((id) => !done.has(id)) };
+  });
+  /** @param {typeof open} among */
+  const upper = (among) => (among.some((pool) => pool.place >= least) ? among.filter((pool) => pool.place >= least) : among);
+  /** @param {typeof open} among @param {number} roll */
+  const weighed = (among, roll) => {
+    let mark = roll * among.reduce((sum, pool) => sum + pool.weight, 0);
+    const at = among.findIndex((pool) => (mark -= pool.weight) < 0);
+    const pool = at < 0 ? among[among.length - 1] : among[at];
+    // The rest of the roll, a draw of its own again.
+    return { pool, rest: Math.min(1 - Number.EPSILON, Math.max(0, 1 + mark / pool.weight)) };
+  };
+  const some = open.filter((pool) => pool.weight > 0 && pool.all.length > 0);
+  if (some.length === 0) return null;
+  const { pool, rest } = weighed(upper(some), rarityRoll);
+  const missing = some.filter((one) => one.left.length > 0);
+  const from = pool.left.length > 0 ? pool.left : missing.length > 0 ? weighed(upper(missing), rest).pool.left : pool.all.filter((id) => !gone.has(id));
+  return drawCard(pool.all, from, gone, cardRoll);
+}
+
 // A pack of cards found instead of a card (drops.packShare): what the
 // finders below give for it, never a creature's id.
 export const PACK = '+pack';
@@ -334,24 +442,26 @@ export function dropKind(roll, chance, content) {
 // (903) leaves, a pack of cards (PACK) or null: one roll for each creature,
 // so the draws after it never hang on what it is; by its kind's chance (an
 // elite and a champion more often, and theirs are the better cards; the
-// Labirynt's guardian by the guardians', `guardian`), never of a card at its
-// top level (`maxed`) nor of a creature that is no card. The pack's share of
-// the chance comes whatever the card's level.
+// Labirynt's guardian by the guardians', `guardian`), never of a creature that
+// is no card nor of one it has just left (`found`), and of a card at its top
+// level (`maxed`, and not of `back`) only once the collection is `complete`,
+// as a copy past it. The pack's share of the chance comes whatever the
+// card's level.
 /**
  * @param {string} id
  * @param {Rng} rng
- * @param {{ maxed?: string[], guardian?: boolean, more?: number }} options
+ * @param {{ maxed?: string[], back?: string[], complete?: boolean, found?: string[], guardian?: boolean, more?: number }} options
  * @param {Content} content
  * @returns {string | null}
  */
-export function cardDrop(id, rng, { maxed = [], guardian = false, more = 0 }, content) {
+export function cardDrop(id, rng, { maxed = [], back = [], complete = false, found = [], guardian = false, more = 0 }, content) {
   const roll = rng.next();
   const rules = cardRules(content);
   if (!rules || !isCard(id, content)) return null;
   // `more`: a meal's share more of the chance (cooking.js, 999.4).
   const kind = dropKind(roll, (guardian ? rules.drops.guardian : rules.drops[cardKind(id, content)]) * (1 + more), content);
   if (kind === 'pack') return PACK;
-  return kind === 'card' && !maxed.includes(id) ? id : null;
+  return kind === 'card' && !found.includes(id) && (complete || !maxed.includes(id) || back.includes(id)) ? id : null;
 }
 
 // A report's sentence of a card left (the data's, by its place in the
@@ -418,22 +528,28 @@ export const cardComes = (rng, chance) => rng.next() < chance;
 // every source (902 B, 903): one draw among the cards of `pool` the
 // character has not got yet (`owned` holds those it has), all alike; once it
 // has them all, among those it has below their top level. Never one at its
-// top level (`maxed`) nor one just given (`found`, as an exploration's
-// cards). Null when none is left.
+// top level (`maxed`) while the collection is not `complete`; once it is
+// (the author, 23.12.2026: „po zapełnieniu i wbiciu kart na 5 poziom otwiera
+// się możliwość zbierania kart właśnie na sprzedaż jako duplikaty”), any
+// card of the pool, all alike. Never one just given (`found`, as an
+// exploration's cards); a card of `back` as in drawCard. Null when none is
+// left.
 /**
  * @param {string[]} pool
  * @param {Rng} rng
- * @param {{ owned?: Iterable<string>, maxed?: Iterable<string>, found?: Iterable<string> }} [have]
+ * @param {CardHave & { found?: Iterable<string> }} [have]
  * @returns {string | null}
  */
-export function pickCard(pool, rng, { owned = [], maxed = [], found = [] } = {}) {
+export function pickCard(pool, rng, { owned = [], maxed = [], back = [], complete = false, found = [] } = {}) {
   const roll = rng.next();
+  const out = new Set(found);
+  const all = pool.filter((id) => !out.has(id));
+  if (complete) return drawCard(all, all, new Set(), roll);
   const mine = new Set(owned);
-  const out = new Set([...maxed, ...found]);
-  const left = pool.filter((id) => !out.has(id));
+  const done = new Set(maxed);
+  const left = all.filter((id) => !done.has(id));
   const fresh = left.filter((id) => !mine.has(id));
-  const from = fresh.length > 0 ? fresh : left;
-  return from.length > 0 ? from[Math.min(from.length - 1, Math.floor(roll * from.length))] : null;
+  return drawCard(all, fresh.length > 0 ? fresh : left, new Set(back), roll);
 }
 
 // A source's roll and its card at once (an exploration's lower lands, 902
@@ -443,7 +559,7 @@ export function pickCard(pool, rng, { owned = [], maxed = [], found = [] } = {})
 /**
  * @param {string[]} pool
  * @param {Rng} rng
- * @param {{ chance: number, owned?: Iterable<string>, maxed?: Iterable<string>, found?: Iterable<string> }} source
+ * @param {CardHave & { chance: number, found?: Iterable<string> }} source
  * @param {Content} [content]
  * @returns {string | null}
  */
@@ -459,41 +575,54 @@ export function cardFrom(pool, rng, { chance, ...have }, content) {
 // game's creatures, of every land. Each card first draws its rarity by the
 // pack's weights (cards.json pack.weights), the last one only among the
 // rarities from pack.lastAtLeast up, then one card of that rarity, all
-// alike; never one at its top level (`maxed`), never one twice in a pack. A
-// rarity with no card left to draw is skipped (its weight shared by the
-// others), and the last card takes any rarity once none from its floor up
-// is left. From the day's seed; fewer cards when fewer are left.
+// alike; never one twice in a pack. While the collection is not complete it
+// gives the cards that are not done, as long as any is left: a rarity with
+// none left gives way to the others, and the last card takes any rarity once
+// none from its floor up is left. Once every card is done, or none that is
+// not is left for this pack, the rest are plain draws, copies past the top
+// level (drawByWeight), so a pack always has its cards. From the pack's seed.
 /**
- * @param {{ maxed: Iterable<string>, seed: string, count: number }} draw
+ * @param {CardHave & { seed: string, count: number }} draw
  * @param {Content} content
  * @returns {string[]}
  */
-export function packCards({ maxed, seed, count }, content) {
+export function packCards({ seed, count, ...have }, content) {
   const { weights, lastAtLeast } = cardRules(content).pack;
   const rng = createRng(`${seed}:pack`);
-  const out = new Set(maxed);
   /** @type {Map<string, string[]>} */
-  const byRarity = new Map();
-  for (const id of cardHomes(content).keys()) byRarity.set(cardRarity(id, content), [...(byRarity.get(cardRarity(id, content)) ?? []), id]);
-  const floor = content.rarities.findIndex((/** @type {Record<string, any>} */ rarity) => rarity.id === lastAtLeast);
+  const byRarity = new Map(content.rarities.map((/** @type {{ id: string }} */ rarity) => [rarity.id, []]));
+  for (const id of cardHomes(content).keys()) byRarity.get(cardRarity(id, content))?.push(id);
+  const pools = [...byRarity].map(([rarity, ids]) => ({ weight: weights[rarity] ?? 0, ids }));
+  const floor = Math.max(0, content.rarities.findIndex((/** @type {Record<string, any>} */ rarity) => rarity.id === lastAtLeast));
   /** @type {string[]} */
   const cards = [];
   for (let index = 0; index < count; index += 1) {
     // Always both draws, so the next card never hangs on what this one gave.
     const rarityRoll = rng.next();
     const cardRoll = rng.next();
-    const left = (/** @type {string} */ rarity) => (byRarity.get(rarity) ?? []).filter((id) => !out.has(id) && !cards.includes(id));
-    const open = content.rarities.filter((/** @type {Record<string, any>} */ rarity) => (weights[rarity.id] ?? 0) > 0 && left(rarity.id).length > 0);
-    const last = index === count - 1 && floor > 0 ? open.filter((/** @type {Record<string, any>} */ rarity) => content.rarities.indexOf(rarity) >= floor) : [];
-    const from = last.length > 0 ? last : open;
-    if (from.length === 0) break;
-    const total = from.reduce((/** @type {number} */ sum, /** @type {Record<string, any>} */ rarity) => sum + weights[rarity.id], 0);
-    let mark = rarityRoll * total;
-    const rarity = from.find((/** @type {Record<string, any>} */ one) => (mark -= weights[one.id]) < 0) ?? from.at(-1);
-    const pool = left(rarity.id);
-    cards.push(pool[Math.min(pool.length - 1, Math.floor(cardRoll * pool.length))]);
+    const card = drawByWeight(pools, [rarityRoll, cardRoll], { ...have, found: cards, least: index === count - 1 ? floor : 0 });
+    if (card !== null) cards.push(card);
   }
   return cards;
+}
+
+// A pack of cards opened (902 C, 977.3 B), from its seed: its creatures
+// (packCards) and, by its chance, an effect card (packEffect) in place of
+// one of them: the first that is done, if any is, else the first. Once the
+// effect cards are complete, a copy past the top level takes no place of a
+// creature's card still missing: none comes then.
+/**
+ * @param {{ cards: CardHave, effects: CardHave, seed: string }} draw
+ * @param {Content} content
+ * @returns {{ cards: string[], effect: string | null }}
+ */
+export function openPack({ cards: have, effects, seed }, content) {
+  const drawn = packCards({ ...have, seed, count: cardRules(content).pack.cards }, content);
+  const effect = packEffect({ ...effects, seed }, content);
+  const done = new Set(have.maxed ?? []);
+  const place = drawn.findIndex((id) => done.has(id));
+  if (!effect || (effects.complete && place < 0)) return { cards: drawn, effect: null };
+  return { cards: drawn.filter((_, index) => index !== Math.max(0, place)), effect };
 }
 
 // The pack's odds of each rarity (902 C, as a booster's): the share of every
@@ -658,19 +787,24 @@ export const tierStake = (tier, level, content) => tier.stake * stakeBase(level,
 
 // The card the first win over a tier gives (873 A): a card of the tier's
 // rarity, first one the character has not got, then one it has fewest
-// copies of; drawn from `seed`. Null when the game has no card of it.
+// copies of (`had`, the copies it gave away too: cardHave; those past the
+// top level count for none more), a card of `back` as in drawCard; drawn
+// from `seed`. Null when the game has no card of it.
 /**
  * @param {Record<string, any>} tier
- * @param {Map<string, number>} owned the copies the character has, by card
+ * @param {Map<string, number>} had the copies the character has had, by card
  * @param {string} seed
  * @param {Content} content
+ * @param {Iterable<string>} [back]
  * @returns {string | null}
  */
-export function firstWinCard(tier, owned, seed, content) {
+export function firstWinCard(tier, had, seed, content, back = []) {
   const fitting = [...cardHomes(content).keys()].filter((id) => cardRarity(id, content) === tier.firstWin.rarity).sort();
   if (fitting.length === 0) return null;
-  const fewest = Math.min(...fitting.map((id) => owned.get(id) ?? 0));
-  return createRng(`${seed}:first-win`).pick(fitting.filter((id) => (owned.get(id) ?? 0) === fewest));
+  const top = cardRules(content).stats.maxLevel;
+  const count = (/** @type {string} */ id) => Math.min(top, had.get(id) ?? 0);
+  const fewest = Math.min(...fitting.map(count));
+  return drawCard(fitting, fitting.filter((id) => count(id) === fewest), new Set(back), createRng(`${seed}:first-win`).next());
 }
 
 // --- The hero --------------------------------------------------------------
@@ -788,71 +922,69 @@ export function effectDeckBlock(ids, owned, content) {
 }
 
 // An effect card of a rarity for the character (first wins on Szczęsny's
-// tiers, 977.3 B): one it has not got first, never one at its top level, of
-// the rarity asked; null when none is left.
+// tiers, 977.3 B), of the rarity asked, as every source picks (pickCard):
+// one it has not got first, one at its top level only once every effect card
+// is; null when none is left.
 /**
  * @param {string} rarity
- * @param {{ owned: Iterable<string>, maxed: Iterable<string> }} have
+ * @param {CardHave} have
  * @param {string} seed
  * @param {Content} content
  * @returns {string | null}
  */
-export function effectOfRarity(rarity, { owned, maxed }, seed, content) {
+export function effectOfRarity(rarity, have, seed, content) {
   const pool = (effectRules(content)?.cards ?? []).filter((/** @type {{ rarity: string }} */ one) => one.rarity === rarity).map((/** @type {{ id: string }} */ one) => one.id);
-  return pickCard(pool, createRng(`${seed}:effect`), { owned, maxed });
+  return pickCard(pool, createRng(`${seed}:effect`), have);
 }
 
 // An effect card drawn by `rng` with the chance `chance`: one of a rarity
-// drawn by the effects' weights, then one of that rarity, all alike; never
-// one at its top level (`maxed`). Null for none.
+// drawn by the effects' weights, then one of that rarity, as a pack's card
+// (drawByWeight): one at its top level only once every effect card is, as a
+// copy past it. Null for none.
 /**
  * @param {{ next: () => number }} rng
  * @param {number} chance
- * @param {Iterable<string>} maxed
+ * @param {CardHave} have
  * @param {Record<string, any>} rules
  * @returns {string | null}
  */
-function drawEffect(rng, chance, maxed, rules) {
+function drawEffect(rng, chance, have, rules) {
   const comes = rng.next() < chance;
   const rarityRoll = rng.next();
   const cardRoll = rng.next();
   if (!comes) return null;
-  const out = new Set(maxed);
-  const left = (/** @type {string} */ rarity) => rules.cards.filter((/** @type {{ id: string, rarity: string }} */ one) => one.rarity === rarity && !out.has(one.id)).map((/** @type {{ id: string }} */ one) => one.id);
-  const open = Object.keys(rules.weights).filter((rarity) => rules.weights[rarity] > 0 && left(rarity).length > 0);
-  if (open.length === 0) return null;
-  const total = open.reduce((sum, rarity) => sum + rules.weights[rarity], 0);
-  let mark = rarityRoll * total;
-  const rarity = open.find((one) => (mark -= rules.weights[one]) < 0) ?? /** @type {string} */ (open.at(-1));
-  const pool = left(rarity);
-  return pool[Math.min(pool.length - 1, Math.floor(cardRoll * pool.length))];
+  const pools = Object.keys(rules.weights).map((rarity) => ({
+    weight: rules.weights[rarity],
+    ids: rules.cards.filter((/** @type {{ rarity: string }} */ one) => one.rarity === rarity).map((/** @type {{ id: string }} */ one) => one.id),
+  }));
+  return drawByWeight(pools, [rarityRoll, cardRoll], have);
 }
 
 // An effect card in the day's pack (977.3 B), with the chance packChance
 // (drawEffect). Null for none.
 /**
- * @param {{ maxed: Iterable<string>, seed: string }} draw
+ * @param {CardHave & { seed: string }} draw
  * @param {Content} content
  * @returns {string | null}
  */
-export function packEffect({ maxed, seed }, content) {
+export function packEffect({ seed, ...have }, content) {
   const rules = effectRules(content);
   if (!rules) return null;
-  return drawEffect(createRng(`${seed}:pack-effect`), rules.packChance, maxed, rules);
+  return drawEffect(createRng(`${seed}:pack-effect`), rules.packChance, have, rules);
 }
 
 // A rare effect card of an exploration or of a Labyrinth guardian beaten
 // (977.3 B), with the chance `chance` (effects.drops; drawEffect). Null for
 // none.
 /**
- * @param {{ maxed: Iterable<string>, seed: string, chance: number }} draw
+ * @param {CardHave & { seed: string, chance: number }} draw
  * @param {Content} content
  * @returns {string | null}
  */
-export function effectDrop({ maxed, seed, chance }, content) {
+export function effectDrop({ seed, chance, ...have }, content) {
   const rules = effectRules(content);
   if (!rules || !(chance > 0)) return null;
-  return drawEffect(createRng(`${seed}:effect-drop`), Math.min(1, chance), maxed, rules);
+  return drawEffect(createRng(`${seed}:effect-drop`), Math.min(1, chance), have, rules);
 }
 
 // What a side's effect card of the round does to the blows (roundHits):

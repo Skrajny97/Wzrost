@@ -19,7 +19,7 @@
 
 import { canonicalCounts, cardAfter, isUnlocked, itemView, knownStack, materialView } from '../engine/index.js';
 import { assertion, characterChanged } from './atomic.js';
-import { busyCards, cardNames, faceOf, freeManyCondition, goodsWords, heldCards, heldManyCondition, knownCard, ownedCards, setManyCopies } from './card-goods.js';
+import { busyCards, cardNames, faceOf, freeManyCondition, givenAway, goodsWords, heldCards, heldManyCondition, knownCard, leaving, ownedCards, setManyCopies } from './card-goods.js';
 import { cardCollection, cardsHere, effectCollection } from './cards.js';
 import { bagCapacityOf, bagItems, characterView, loadPlayer, requireNotInSetting, requireOffRack, requireUnbound, UNBOUND } from './characters.js';
 import { requireChatter } from './chat.js';
@@ -443,7 +443,8 @@ export const addedStacks = (column) =>
 // read, cardsHeld) have statements of their own, as many: each character's
 // rows of them exactly as read and none of those it gives in a match
 // running now, then each row as it is after the trade (cardAfter: of the
-// copies given, those from others first; those got as from others).
+// copies given, those from others first; those got as from others), and its
+// own copies among those given counted (givenAway).
 function exchange(db, trade, now, sides, cards) {
   const conditions = ["t.state = 'locked'", 't.version = ?'];
   const binds = [trade.version];
@@ -537,7 +538,8 @@ function exchange(db, trade, now, sides, cards) {
           return [id, cardAfter(before, side.offer[field]?.[id] ?? 0, got, got)];
         }),
       );
-      cardMoves.push(...setManyCopies(db, kind, side.id, finals, now));
+      const own = Object.fromEntries(given.map((id) => [id, leaving(held.get(id), side.offer[field][id]).own]));
+      cardMoves.push(...setManyCopies(db, kind, side.id, finals, now), ...givenAway(db, kind, side.id, own));
     }
   }
   return db.batch([

@@ -911,10 +911,10 @@ function settingOut(one, week, area, id, content) {
 // creatures leave, and of the players' stats in the fights; on a Drużyna's
 // trip every member's is the same, as they set out at once. `cards`:
 // Talia Systemu's cards (cards.js), where the game has
-// it on (the server's CARDS): { maxed: the creatures whose card the
-// character has at its top level, owned: those whose card it has at all,
-// xp and gold: the collection's shares more of the XP and gold
-// (card-collection.js, cardExplorationBonus; 884 A) }; each creature beaten
+// it on (the server's CARDS): what the character has, as the sources weigh
+// it (cardHave: owned, maxed, back, complete), and xp and gold, the
+// collection's shares more of the XP and gold (card-collection.js,
+// cardExplorationBonus; 884 A); each creature beaten
 // may leave its card (874 A), and each fight won, but the wanted's, may give
 // a card of a creature of a land lower than the place's (902 B), one the
 // character has not got first; all drawn from a seed of their own, so the
@@ -1377,7 +1377,7 @@ export function simulateHunt(
         summary.materials = addCounts(summary.materials, materialDrops(enemy.monsterId, enemy.level, weight, lootRng, content, null, seat?.materials ?? 0));
         // A card of the creature (874 A), not of the wanted's target nor
         // twice of one creature in an exploration.
-        const card = cardRng && !meeting ? cardDrop(enemy.monsterId, cardRng, { maxed: [...cards.maxed ?? [], ...cardsFound], more: fed.cards }, content) : null;
+        const card = cardRng && !meeting ? cardDrop(enemy.monsterId, cardRng, { maxed: cards.maxed, back: cards.back, complete: cards.complete, found: cardsFound, more: fed.cards }, content) : null;
         if (card === PACK) {
           summary.packs = (summary.packs ?? 0) + 1;
           packsFound += 1;
@@ -1388,8 +1388,9 @@ export function simulateHunt(
       }
       // And once for the fight, but the wanted's, a card of a creature of a
       // lower land (902 B): one the character has not got first, none at its
-      // top level, none it found on this exploration.
-      const lower = cardRng && !meeting ? cardFrom(lowerCards, cardRng, { chance: content.cards.drops.lower * (1 + fed.cards), owned: cards.owned ?? [], maxed: cards.maxed ?? [], found: cardsFound }, content) : null;
+      // top level before the collection is complete (pickCard), none it found
+      // on this exploration.
+      const lower = cardRng && !meeting ? cardFrom(lowerCards, cardRng, { chance: content.cards.drops.lower * (1 + fed.cards), owned: cards.owned, maxed: cards.maxed, back: cards.back, complete: cards.complete, found: cardsFound }, content) : null;
       if (lower === PACK) {
         summary.packs = (summary.packs ?? 0) + 1;
         packsFound += 1;

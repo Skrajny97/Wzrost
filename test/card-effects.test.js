@@ -178,7 +178,7 @@ describe('Karty efektów w partii (977.2 A)', () => {
 });
 
 describe('Skąd karty efektów (977.3 B)', () => {
-  test('the pack\'s effect card comes by its chance, by the weights, never at its top level', () => {
+  test('the pack\'s effect card comes by its chance, by the weights, at its top level only once all of them are', () => {
     let count = 0;
     const seen = new Set();
     for (let index = 0; index < 2000; index += 1) {
@@ -191,10 +191,17 @@ describe('Skąd karty efektów (977.3 B)', () => {
     assert.ok(Math.abs(count / 2000 - rules.packChance) < 0.04, String(count));
     assert.deepEqual([...seen].sort(), Object.keys(rules.weights).sort());
     const all = rules.cards.map((one) => one.id);
-    assert.equal(packEffect({ maxed: all, seed: 'pakiet:1' }, content), null);
+    // One left below the top level: that one, whenever one comes.
+    const last = rules.cards.find((one) => one.rarity === 'epic').id;
+    const drawn = (have) => Array.from({ length: 400 }, (_, index) => packEffect({ ...have, seed: `pakiet:${index}` }, content)).filter(Boolean);
+    const left = drawn({ maxed: all.filter((id) => id !== last) });
+    assert.ok(left.length > 60 && left.every((id) => id === last));
+    // All of them at the top: as with none, by the weights.
+    assert.deepEqual(drawn({ maxed: all, complete: true }), drawn({}));
     // A tier's first win: one of its rarity the character has not got first.
     const commons = rules.cards.filter((one) => one.rarity === 'common').map((one) => one.id);
     assert.equal(effectOfRarity('common', { owned: [commons[0]], maxed: [] }, 'pierwsza', content), commons[1]);
     assert.equal(effectOfRarity('common', { owned: commons, maxed: commons }, 'pierwsza', content), null);
+    assert.ok(commons.includes(effectOfRarity('common', { owned: all, maxed: all, complete: true }, 'pierwsza', content)));
   });
 });

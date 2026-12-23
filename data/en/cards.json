@@ -132,6 +132,7 @@
       "pick": "Play an effect card: at most one a round, each once a match.",
       "once": "You play each effect card once a match, at most one a round.",
       "packChance": "With a {chance}% chance, one of the cards in the pack is an effect card.",
+      "packComplete": "You have collected every effect card at the top level, so it will be an extra copy, to sell or trade.",
       "builder": "Effect cards: {count} of {slots} chosen. Tap a card to add it or take it off.",
       "inDeckNone": "No effect cards in this deck. You can add them in “Build deck”.",
       "targetOwn": "Point at your card on the table.",
@@ -159,6 +160,7 @@
       "A match for a stake: win and you take twice the stake, a draw gives the stake back. You play for a stake at most 10 times a day. The first win of the day at each tier also gives the day's reward, and your first win over a tier gives a creature card and an effect card: the higher the tier, the rarer they are. Training is without a stake and without rewards.",
       "New cards are rarely left by creatures you beat on explorations and in the Labyrinth, more often by elites, champions and guardians. The same card won again raises its level, up to level 5: each level means more Attack and Life.",
       "Every fight you win on an exploration may also give a card of a creature from a lower land. Now and then a card drops for work in a profession, for an attack on the Beast or a boss of the Expedition Gate and for a completed Guild Trial: a card of a creature from the lands at your level or lower. From these sources, the cards you do not have yet come first.",
+      "A card at level 5 no longer drops until you have collected every creature card at level 5. Once your collection is complete, you get extra copies of cards: sell them on the Marketplace, trade them with others or keep them. Effect cards work the same way, separately from creature cards. A card you sell or give away does not drop more often because of it.",
       "Every day Szczęsny sells a pack of three random creature cards from all the lands, and sometimes an effect card takes the place of one of them. Each card has its own rarity, from common to divine, and the last card in the pack is at least unique. The pack costs as much gold as 4 hours of exploring bring at your level, and a second one the same day three times as much. A good relation with Szczęsny cuts the price by up to 40%. Every pack you buy, every Lottery ticket and every gift improves the relation.",
       "Your collection gives a lasting bonus: every 10 different cards add +1% XP and +1% gold from explorations, up to +15%, from 150 cards. It works from the moment you win a card. You can see your collection and its bonus in the Encyclopedia, under “Cards”.",
       "In the Settlement you can also play the residents: each plays at their own place, with their own deck. Their decks fill the gaps between Szczęsny's tiers, and the hermit Sambor's deck is stronger even than tier V. Matches for a stake with the residents count towards the same 10 a day. Your first win for a stake against a resident gives a card from their deck that you don't have, and every later one a 10% chance of a card from their deck.",
@@ -186,7 +188,9 @@
       "relation": "Your relation with Szczęsny: {standing}, price −{discount}%.",
       "noDiscount": "With a better relation with Szczęsny you pay less, up to {most}%.",
       "openedFound": "You tear the pack open and lay the cards on the table.",
-      "found": "Packs from explorations and other activities to open: {count}."
+      "found": "Packs from explorations and other activities to open: {count}.",
+      "complete": "You have collected every creature card at the top level. From now on you get extra copies, to sell or trade.",
+      "extra": "Extra copies: {cards}."
     },
     "redraw": {
       "button": "Redraw reserve",
@@ -255,7 +259,8 @@
       "type": ["Type: {type}. Hits {beats} cards {percent}% harder."],
       "level": ["Level {level} of {max}: Attack {attack}, Life {life}."],
       "copies": ["Copies won: {copies}. One more raises the card to level {next}."],
-      "copiesTop": ["Copies won: {copies}. This is the top level: the card no longer drops on explorations."],
+      "copiesTop": ["Copies won: {copies}. This is the top level. Extra copies come only once every creature card is at the top level."],
+      "copiesExtra": ["Copies won: {copies}. This is the top level, so each next one is an extra copy, to sell or trade."],
       "places": ["Where it drops: {land} ({places})."],
       "chance": ["A beaten creature leaves this card with a {percent}% chance."],
       "bonusNow": ["Collection bonus: +{xp}% XP and +{gold}% gold from explorations, for good."],
