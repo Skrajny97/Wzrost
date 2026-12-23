@@ -8,9 +8,9 @@
 // autoPointsOf), so the numbers have one place.
 
 import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
-import { gearKey, gearLists, statAsOf, summonsFromMana } from './gear.js';
+import { autoPointsOf, gearKey, gearLists, pointSpreadOf, statAsOf, summonsFromMana } from './gear.js';
 import { weaponStatsOf } from './side-stats.js';
-import { ownStatsOf, pointSources } from './stats.js';
+import { ownStatsOf, pointSources, spentPoints } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character as the engine gets it (classId, level, classLevel, points…). */
@@ -45,6 +45,36 @@ export function pointsMissing(character, content) {
   const from = pointSources(character, content);
   const now = spans.reduce((sum, span) => sum + /** @type {number[]} */ (Object.values(span.growth)).reduce((all, value) => all + value, 0) * span.levels, 0) + from.character + from.class;
   return Math.max(0, Math.round(was - now));
+}
+
+// Whether the points of a character lie as „Rozdaj według klasy” put them
+// before 23.12.2026, when what it suggests changed for some lines
+// (`pointSpread`): in the parts of the stats its class or a form of its line
+// lives by (autoPoints), but for what rounding level after level may move.
+// Where the game gives the points out by itself, they go out anew by the
+// suggestion of today (engineCharacter in the server); a player's own spread
+// is never touched.
+/**
+ * @param {Character} character
+ * @param {Content} content
+ * @returns {boolean}
+ */
+export function spreadBefore(character, content) {
+  const sum = spentPoints(character);
+  if (sum === 0) return false;
+  /** @param {Record<string, number>} parts */
+  const lies = (parts) => {
+    const all = Object.values(parts).reduce((total, value) => total + value, 0);
+    return all > 0 && content.statIds.every((/** @type {string} */ stat) => Math.abs((character.points[stat] ?? 0) - (sum * (parts[stat] ?? 0)) / all) <= Math.max(4, 0.05 * sum));
+  };
+  if (lies(pointSpreadOf(/** @type {{ classId: string, evolution?: string | null }} */ (character), content))) return false;
+  /** @type {Record<string, any> | null} */
+  let form = evolutionOf(character, content);
+  while (form) {
+    if (lies(autoPointsOf(gearKey(character.classId, form.id, content), content))) return true;
+    form = form.from ? content.evolutionsById[form.from] : null;
+  }
+  return lies(autoPointsOf(character.classId, content));
 }
 
 // What a stat gives this character, in one sentence for the sliders and the

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, test } from 'node:test';
 
-import { autoDistribute, autoPointsOf } from '../src/engine/index.js';
+import { autoDistribute, pointSpreadOf } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
@@ -28,7 +28,7 @@ before(async () => {
 });
 
 // A Kleryk with `pool` points to give anew, as the server shows her.
-const shares = autoPointsOf('cleric', content);
+const shares = pointSpreadOf({ classId: 'cleric', evolution: null }, content);
 const stat = (id) => ({ id, accusative: id, text: `Co daje ${id}.`, own: Boolean(shares[id]), main: ['wisdom', 'intellect'].includes(id), share: shares[id] ?? 0, fixed: 0, had: 0 });
 const kleryk = (pool, when = 'now') => ({
   id: 1,
@@ -57,7 +57,7 @@ describe('the points given anew, on the page', () => {
 
   test('the spread it suggests is the one the server gives by the class', () => {
     for (const cls of content.classes) {
-      const parts = autoPointsOf(cls.id, content);
+      const parts = pointSpreadOf({ classId: cls.id, evolution: null }, content);
       const stats = content.statIds.map((id) => ({ id, share: parts[id] ?? 0 }));
       for (const level of [2, 13, 57, 300]) {
         const character = { classId: cls.id, evolution: null, level, classLevel: 1, points: {} };
